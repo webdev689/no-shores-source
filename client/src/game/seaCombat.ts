@@ -543,7 +543,7 @@ export class SeaCombat {
     });
     const cues = this.naval.takeCues();
     this.shake.take(cues, now);
-    playCues(worldOutput(), cues, eye, this.orbit.yaw);
+    playCues(worldOutput(), cues, eye, [this.window.leftM, this.window.topM]);
   }
 
   /** The fight's lights (its flashes, fires and blasts) as the last frame drew them, as lamps in world metres. */

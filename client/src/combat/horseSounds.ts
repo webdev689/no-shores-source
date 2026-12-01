@@ -16,6 +16,9 @@ export type Length = (cue: string) => number | null;
 const GALLOP_SPEED = 8;
 /** A horse standing this long snorts, and again each time as long. */
 export const SNORT_S = 9;
+/** A stride's next is heard this share of its recording on: a little under it, so a stride played a little faster
+ *  (its pitch strayed, `worldSounds.ts`) or a frame late never leaves a gap between hoofbeats, a limp. */
+export const STRIDE_SHARE = 0.94;
 /** A rider that moved farther than this in a frame was placed afresh, not ridden. */
 const LEAP_M = 3;
 /** Slower than this a horse stands. */
@@ -103,14 +106,15 @@ export class HorseSounds {
           const lasts = this.length(cue);
           if (lasts !== null && lasts > 0) {
             hear(cue, feet, id);
-            kept.stride = lasts;
+            kept.stride = lasts * STRIDE_SHARE;
           }
         }
         if (boosting > 0 && kept.boosting <= 0) hear('horse.boost', feet, id);
         kept.standing = speed < STILL_SPEED ? kept.standing + seconds : 0;
         if (kept.standing >= SNORT_S) {
           hear('horse.snort', feet, id);
-          kept.standing = 0;
+          // The next a while later, never the same nine seconds on.
+          kept.standing = -Math.random() * SNORT_S * 0.5;
         }
       } else kept.standing = 0;
       [kept.mounted, kept.at, kept.boosting] = [mounted, feet, boosting];

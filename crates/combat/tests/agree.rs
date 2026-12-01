@@ -31,6 +31,8 @@ const SCRIPT: [Phase; 11] = [
 
 /// The player's health as the script begins: short of its most, so the drink takes.
 const WOUNDED: f64 = 60.0;
+/// Its Grace as the script begins: worn, so it mends, as the browser must mend it.
+const WORN: f64 = 60.0;
 
 /// The still foe the player fights, 3 m north of where it starts.
 pub fn foe() -> Fighter {
@@ -42,7 +44,7 @@ pub fn run_script() -> Vec<Fighter> {
     let sword = Arms { melee: WeaponClass::Sword, ranged: None, off_hand: OffHand::Shield };
     let bow = Arms { melee: WeaponClass::Fists, ranged: Some(Ranged::Bow), off_hand: OffHand::Empty };
     let mut fighters = Vec::new();
-    let mut player = Fighter { health: WOUNDED, ..combat::fighter::player(standing(0.0, 2.0), sword) };
+    let mut player = Fighter { health: WOUNDED, grace: WORN, ..combat::fighter::player(standing(0.0, 2.0), sword) };
     let view = [(2, foe())];
     for (ticks, forward, sideways, yaw, stroke, guard, dodge, shoot, aim, arms, heal) in SCRIPT {
         for tick in 0..ticks {
@@ -98,6 +100,7 @@ fn the_scripted_fight_swings_guards_dodges_shoots_and_drinks() {
     }
     let last = fighters.last().expect("a fight");
     assert_eq!((last.health, last.charges), (WOUNDED + 40.0, 2), "the drink healed 40 and spent a charge");
+    assert!(last.grace > WORN, "its Grace mended");
     assert_eq!(fighters.iter().filter_map(|fighter| fighter.target).next(), Some(2), "its lock takes the foe");
 }
 

@@ -33,12 +33,12 @@ fn a_dodge_pressed_on_a_blows_own_tick_is_kept_and_taken_the_tick_after() {
 #[test]
 fn a_press_made_while_held_fast_is_kept_eight_ticks_and_no_longer() {
     let mut staggered = player_at(0.0, 0.0);
-    staggered.action = Action::Staggered { left: 5, cause: Cause::Poise };
+    staggered.action = Action::Staggered { left: 5, cause: Cause::Felled };
     let pressed_once = [vec![dodging(0.0, 0.0, 1.0)], vec![idle(0.0); 9]].concat();
     let (_, happenings) = script(staggered, &pressed_once);
     assert_eq!(tick_of(&happenings, |each| *each == Happening::Dodged), Some(5), "as the stagger ends");
     let mut longer = staggered;
-    longer.action = Action::Staggered { left: u32::from(PRESS_KEPT) + 2, cause: Cause::Poise };
+    longer.action = Action::Staggered { left: u32::from(PRESS_KEPT) + 2, cause: Cause::Felled };
     let (_, happenings) = script(longer, &pressed_once);
     assert!(happenings.is_empty(), "a press older than {PRESS_KEPT} ticks is let go: {happenings:?}");
 }
@@ -96,7 +96,7 @@ fn a_flinch_can_be_dodged_out_of_from_its_eighth_tick_and_blow_on_blow_does_not_
         kind: BlowKind::Swing(Stroke::Down),
         from: [0.0, -1.0],
         damage: 5.0,
-        poise: 1.0,
+        grace: 1.0,
         guard: 1.0,
         parryable: true,
         blockable: true,
@@ -106,11 +106,11 @@ fn a_flinch_can_be_dodged_out_of_from_its_eighth_tick_and_blow_on_blow_does_not_
         element: 0,
         crit: false,
     };
-    let struck = suffer(&midway, &blow, &Verdict::Hit { damage: 5.0, poise: 1.0 });
+    let struck = suffer(&midway, &blow, &Verdict::Hit { damage: 5.0, grace: 1.0 });
     assert_eq!(struck.action, Action::Flinch { left: 5 }, "a second blow does not start the flinch again");
     let mut reloading = player_at(0.0, 0.0);
     reloading.action = Action::Reload { left: 100 };
-    let struck = suffer(&reloading, &blow, &Verdict::Hit { damage: 5.0, poise: 1.0 });
+    let struck = suffer(&reloading, &blow, &Verdict::Hit { damage: 5.0, grace: 1.0 });
     assert_eq!(struck.action, Action::Reload { left: 100 }, "nor does a blow load a gun sooner");
 }
 
@@ -140,8 +140,8 @@ fn a_look_or_a_push_that_is_no_number_never_reaches_the_fight() {
 }
 
 #[test]
-fn a_click_that_cannot_swing_for_want_of_stamina_never_holds_a_guard_pressed_after_it_down() {
-    let spent = combat::Fighter { stamina: 0.0, ..player_at(0.0, 0.0) };
-    let (_, happenings) = script(spent, &[swinging(0.0, Stroke::Down), guarding(0.0)]);
+fn a_click_that_cannot_swing_in_a_swap_never_holds_a_guard_pressed_after_it_down() {
+    let swapping = combat::Fighter { swap: 10, ..player_at(0.0, 0.0) };
+    let (_, happenings) = script(swapping, &[swinging(0.0, Stroke::Down), guarding(0.0)]);
     assert_eq!(happenings, [(1, Happening::Guarded { window: true })]);
 }

@@ -44,7 +44,7 @@ kind and its rank, and the captain's 2,000 is gone ([[Gear]], "A kill's pay").
 | Defense | Each armour piece has a defense level: its item level times its rarity's share (as Attack's) without Prestige, or 20 + its Prestige ÷ 3 with it. Its Defense is 45 times that times its slot's share: head 0.275, torso 0.30, arms 0.225, legs 0.20, a shield 0.15 more | Destiny 1's raid armour at 30: helm 372, gauntlets 304, chest 406, legs 270, which those shares give within a point |
 | What Defense does | The player's defense level is their Defense ÷ 45. A foe's blow strikes 1.07 times harder for each of its levels above that | The same rule as Attack's, turned round: Destiny 1's Defense scaled against the attacker's level |
 | A foe above the player | Its blows strike a quarter harder for each level the player is below it, up to double at four | Destiny 1's higher foes struck harder; its numbers were never measured |
-| Poise and stamina | Unchanged by gear's power | Power is about who wins the exchange of health, not how a body moves |
+| Poise and stamina | Unchanged by gear's power (replaced in part by [[Grace as Claude Builds It]]) | Power is about who wins the exchange of health, not how a body moves |
 
 ### Nodes
 
@@ -85,26 +85,26 @@ A Fruit of Dagon gives an item 5,000 XP.
 
 | Perk | Kind | Does |
 |---|---|---|
-| Light Grip | Handling, melee | A swing costs 15% less stamina |
-| Weighted | Handling, melee | Blows fill poise 20% more |
+| Light Grip | Handling, melee (replaced in part by [[Grace as Claude Builds It]]) | A swing costs 15% less stamina |
+| Weighted | Handling, melee (replaced in part by [[Grace as Claude Builds It]]) | Blows fill poise 20% more |
 | Keen Edge | Handling, melee | A guard lets half again as much of a blow through |
 | Quick Hands | Handling, ranged | Reloads 15% faster |
 | Steady Draw | Handling, ranged | An aimed shot strikes 10% harder |
 | Light Stock | Handling, ranged | Aiming slows the player to two thirds of their pace, not half |
-| Balanced | Finish | While drawn, a dodge costs 10% less stamina |
-| Steady | Finish | While drawn, blows fill the player's poise 10% less |
+| Balanced | Finish (replaced in part by [[Grace as Claude Builds It]]) | While drawn, a dodge costs 10% less stamina |
+| Steady | Finish (replaced in part by [[Grace as Claude Builds It]]) | While drawn, blows fill the player's poise 10% less |
 | Honed | Finish | Its blows and shots strike 5% harder |
-| Bloodletter | Perk, any weapon | A kill with the weapon gives back 20 stamina |
+| Bloodletter | Perk, any weapon (replaced in part by [[Grace as Claude Builds It]]) | A kill with the weapon gives back 20 stamina |
 | Executioner | Perk, any weapon | Blows on a staggered foe strike 15% harder; a riposte, the stagger's own answer, is not counted, as combat does not count the stagger in it |
 | Riposte Master | Perk, melee | A riposte strikes 25% harder |
 | Opportunist | Perk, melee | A counter, after a perfect dodge, strikes 25% harder |
-| Guardbreaker | Perk, melee | A blow on a guard costs it 30% more stamina |
+| Guardbreaker | Perk, melee (replaced in part by [[Grace as Claude Builds It]]) | A blow on a guard costs it 30% more stamina |
 | Point Blank | Perk, ranged | A shot at a foe within 5 m strikes 20% harder |
 | Long Shot | Perk, ranged | A shot at a foe past 20 m strikes 15% harder |
-| Second Wind | Perk, armour | Stamina comes back 15% faster |
-| Sure Footing | Perk, armour | A dodge costs 15% less stamina |
-| Bulwark | Perk, a loadout with a shield | A guard pays 15% less stamina for a blow |
-| Unshaken | Perk, armour | Poise holds 15% more |
+| Second Wind | Perk, armour (replaced in part by [[Grace as Claude Builds It]]) | Stamina comes back 15% faster |
+| Sure Footing | Perk, armour (replaced in part by [[Grace as Claude Builds It]]) | A dodge costs 15% less stamina |
+| Bulwark | Perk, a loadout with a shield (replaced in part by [[Grace as Claude Builds It]]) | A guard pays 15% less stamina for a blow |
+| Unshaken | Perk, armour (replaced in part by [[Grace as Claude Builds It]]) | Poise holds 15% more |
 | Hardy | Perk, armour | Telegraphed blows strike 10% softer, the share a guard lets through as well |
 | Forager | Perk, armour | Gathering takes one more of a resource |
 | Scholar | Perk, armour | 10% more XP |
@@ -114,13 +114,13 @@ Each Atheric has its own, which no other item offers:
 | Atheric | Slot | Its own |
 |---|---|---|
 | The Drowned Oath | Sword | Undertow: blows on a foe below half its health strike 30% harder |
-| Lanternfall | Thunderlock | Last Light: a kill reloads it at once and gives back 25 stamina |
-| The Last Bell | Warhammer | Tolling: a foe it staggers by poise stays staggered half again as long |
+| Lanternfall | Thunderlock (replaced in part by [[Grace as Claude Builds It]]) | Last Light: a kill reloads it at once and gives back 25 stamina |
+| The Last Bell | Warhammer (replaced in part by [[Grace as Claude Builds It]]) | Tolling: a foe it staggers by poise stays staggered half again as long |
 | Gullwing | Bow | Updraft: a draw reaches full power in half a second |
-| The Reefwall | Shield | Coral Guard: a blow it blocks gives back 10 stamina |
-| Crown of the Drowned | Head | Deep Breath: below half health, stamina comes back half again as fast |
+| The Reefwall | Shield (replaced in part by [[Grace as Claude Builds It]]) | Coral Guard: a blow it blocks gives back 10 stamina |
+| Crown of the Drowned | Head (replaced in part by [[Grace as Claude Builds It]]) | Deep Breath: below half health, stamina comes back half again as fast |
 | Wreckhide | Torso | Barnacle: blows from behind strike a third softer |
-| Tidecaller's Grips | Arms | Ebb: a parry gives back 30 stamina |
+| Tidecaller's Grips | Arms (replaced in part by [[Grace as Claude Builds It]]) | Ebb: a parry gives back 30 stamina |
 | Driftwalkers | Legs | Slipstream: a counter after a perfect dodge strikes half again as hard as a counter does, Opportunist's included (1.875 times with both) |
 
 Replaced in part by [[The Perk Pass as Claude Shapes It]]: each Atheric weapon has an intrinsic and an own node of its
@@ -213,7 +213,7 @@ these are Claude's numbers for them.
 | When it is rolled | As the weapon is made: a Vestige opened, a vendor's ware stocked, a Test Ground grant | It is part of what the weapon is, so it never changes |
 | How effective | A blow on a shield: ×3 with its own element, ×0.5 with another, ×1 with none | The owner: very effective, less effective, normal. Three times makes the right element plainly the answer; half makes the wrong one worse than none, as the owner was offered |
 | Who carries a shield | One patrol foe in five, of an element chosen evenly | The owner: sometimes |
-| How much it holds | Half the foe's health; it does not come back; a blow it holds whole fills no poise | Enough that the right element saves real time, little enough that any weapon breaks it |
+| How much it holds | Half the foe's health; it does not come back; a blow it holds whole fills no poise (replaced in part by [[Grace as Claude Builds It]]) | Enough that the right element saves real time, little enough that any weapon breaks it |
 
 ### Vestiges
 

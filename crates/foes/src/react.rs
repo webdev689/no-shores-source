@@ -1,8 +1,8 @@
 //! A foe's answers to blows at it, the fight the game adds to DFO's brain. Seeing a swing begin or a shot loosed at
 //! it, a foe waits its reaction time (a swing's at the fight's pace), then parries (pressing its guard so the parry
-//! window spans the landing), blocks, dodges aside, or takes it, by its shares and what its stamina and its own action
-//! allow. And the openings a fight gives it: the riposte a parry earned, the counter a perfect dodge earned, and a
-//! target spent in its own swing's follow-through, staggered, down or drawing a bow.
+//! window spans the landing), blocks, dodges aside, or takes it, by its shares and what its own action allows. And
+//! the openings a fight gives it: the riposte a parry earned, the counter a perfect dodge earned, and a target spent
+//! in its own swing's follow-through, staggered, down or drawing a bow.
 
 use crate::brain::Brain;
 use crate::dice::Purpose;
@@ -14,7 +14,7 @@ use combat::fighter::{Action, Attack, Fighter};
 use combat::shots::{foe_speed, shot_numbers};
 use combat::sight::{apart, bearing, off};
 use combat::strike::{reach_of, stroke_reach};
-use combat::tuning::{BODY_RADIUS, DODGE_STAMINA, parry_window};
+use combat::tuning::{BODY_RADIUS, parry_window};
 use combat::{CombatInput, FighterId, Stroke};
 use core::f64::consts::FRAC_PI_2;
 
@@ -71,7 +71,7 @@ impl Reactions {
     }
 }
 
-/// Whether a fighter would swing now: ready, with stamina.
+/// Whether a fighter would swing now: ready.
 fn can_swing(action: &Action) -> bool {
     matches!(action, Action::Idle | Action::Guard { .. } | Action::Parry { .. })
 }
@@ -98,7 +98,7 @@ pub fn shot_at(shooter: &Fighter, at: [f64; 2]) -> bool {
 const SHOT_AIMED: f64 = 0.2;
 
 /// The answer it settles on for a threat its reaction time has passed, if any: whether the blow is at it at all, then
-/// its shares, then what its action and stamina allow, then whether there is time.
+/// its shares, then what its action allows, then whether there is time.
 fn weigh(here: &Here<'_, '_>, threat: &Threat) -> Option<Defence> {
     let tick = here.tick();
     let striker = here.enemy(threat.by)?;
@@ -154,9 +154,6 @@ fn weigh(here: &Here<'_, '_>, threat: &Threat) -> Option<Defence> {
         (Answer::Dodge, Action::Attack(own)) if own.elapsed + 1 != own.strike => answer,
         _ => return None,
     };
-    if answer == Answer::Dodge && fighter.stamina < DODGE_STAMINA {
-        return None;
-    }
     let span = PRESS_LEAD.1 - PRESS_LEAD.0 + 1;
     let lead = PRESS_LEAD.0 + ((here.dice.roll(Purpose::Press) * span as f64) as u64).min(span - 1);
     let press = tick.max(lands.saturating_sub(lead));
@@ -235,7 +232,7 @@ pub fn opening(
     engaged: bool,
 ) -> Option<(FighterId, CombatInput)> {
     let fighter = &here.fighter;
-    if !can_swing(&fighter.action) || fighter.stamina <= 0.0 || here.numbers.shooter {
+    if !can_swing(&fighter.action) || here.numbers.shooter {
         return None;
     }
     let reach = reach_of(fighter) + BODY_RADIUS;

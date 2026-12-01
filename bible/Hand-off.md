@@ -15,8 +15,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
   back to it
 - #292 Hand-off: #285 merged and deployed
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
-- #305 Character creation gains Skyrim's hair and beards, and one standard brow (draft)
-- #328 The Lattice's armour drawn in every move, so a pistolet no longer leaves its wearer naked
+- #333 The Old Saltworm and Errata rendered; Gullwing's storm kept rare; hand-off after #321
 
 ## Built
 
@@ -39,7 +38,8 @@ releases the desktop app when its code changed ([[The Rooms Deploy When Their Co
 - **The fight**: [[Combat]], [[Foes]], [[Enemies]] (the Grey Tithe and the [[Lattice]], territories and arrivals by
   airship and crown), [[Navmesh]], [[Arts]], [[Factions]], [[Revives]].
 - **Gear**: [[Gear]], Vestiges and [[Item Pictures]], house pieces dropping in the world and its dungeons, the
-  keepers' screens after Destiny 2's, the [[Shipyard]], [[Guilds]] and [[Outposts]].
+  keepers' screens after Destiny 2's, the [[Shipyard]], [[Guilds]] and [[Outposts]]; the dyes gone through one by one,
+  four of them moving (#317).
 - **The sea**: [[Sailing]], [[Naval Combat]], [[Hulls]], [[Ship Power]], [[Crew]].
 - **Story and activities**: the [[Prologue]], [[Quests]] with the houses' roads, the welcome's gifts, the hordes,
   the riding escort and the riding and sailing lessons, [[Dungeons]], [[Breaches]] (the
@@ -59,6 +59,12 @@ Sessions test offline and picture headless. Headless Chromium can lose the game'
 the cores, and SwiftShader is too slow to show the world, so these wait on a real GPU, an ear or a hand. Nothing is
 yet played by hand or with other players in a deployed room.
 
+- **Grace** (#332): low health's grey at the view's edges and the death screen's drain in a real frame, in a dungeon
+  and a run as on the land (the scene's own pass: uiShot does not draw it, and no QA hook sets the player's health for
+  webgpu-shot); Grace Felled's words striking in on a phone, which may run past a view under about 480 px for 0.12 s;
+  the heartbeat, the toll, and Grace Felled's crack and blow by ear; Grace played by hand, its balance above all: foes
+  now swing whatever their Grace, so a player who turtles is felled, and the dev page's bots lose Marrow's heroic last
+  wave.
 - **The helm's half sail** (#314): the sails standing half raised, and the step's line on the ship's plate, in a sea
   fight and the World Editor.
 - **Timed on a real GPU**: the game in and out of its worker; the hub with some 125 figures; the wreck with every
@@ -112,6 +118,11 @@ yet played by hand or with other players in a deployed room.
 
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
+- **Making the repository private**, asked and not decided: GitHub Actions is free only for public repositories, and
+  a private one's monthly allowance ($12 of compute on Free, $18 on Pro, about 2,000 to 3,000 minutes) is some half a
+  day of this repository's runs (1,511 runs in the week to 30 November); the GitHub Pages copy needs a paid plan once
+  private. Before flipping it: a budget for Actions, or the heavy workflows moved to public mirrors as the forge's
+  renders are, and the Pages copy moved or dropped.
 - **Mission 1 live**: walk it in the Test Room (its three entries: the whole mission, the introduction alone, the
   caves), then say whether it ships live; shipping it is `"live": true` in `content/quests/missions.json`
   ([[Mission 1 Plays in the Test Room Before It Ships Live]]).
@@ -658,7 +669,7 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 - **Fight-life's voice blurb system**, which the owner named for [[Speech]], could not be read, so the likeness is
   unchecked.
 - **The rules on foot**: swimming, which the water has in TypeScript, moves into the `movement` crate; the walker gets
-  a body in the water ([[Water]]); running's stamina and casting's harm ([[Combat]]).
+  a body in the water ([[Water]]); casting's harm ([[Combat]]).
 - **The enemies** ([[Enemies]], [[Server]]): a garrison stands within its room's 70 m navmesh, not its whole section;
   a player waiting near a fallen group in a dungeon, a run or a mission keeps it from standing again; a rejoin loses the
   player's place, any fight and its foes; the boarding fight on a deck that the deck crews are for. None is tested in a
@@ -712,4 +723,24 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
     on one and NE on the other.
   - Repo checks: the html script check reads `.append(`'s receiver by its last name only, and a bare package import
     that resolves to CSS (`@fontsource-variable/pixelify-sans`) passes as a script.
-
+- **The armour shaders, one by one (#317, merged on the owner's yes; its own run's deploys failed on Cloudflare's API,
+  "an unknown error" (10002) and "a malformed response", and #305's run deployed it with everything else)**
+  ([[The Armour Shaders Are Gone Through One by One]]): tested offline only, the Appearance screen pictured headless,
+  audited by three reviewers and each finding fixed with a test seen failing first or put to the owner. Not seen on a
+  real GPU, played by hand or in a deployed room: the four moving dyes on a figure in the world, another player, first
+  person and the faction capes; the Lamplighters' cloth in the cities; a dye dropping in play; the rank 2 Vestige
+  arriving and opening Legendary. Left: every figure wearing one moving dye moves in step (no stable figure id in the
+  card's uniform); Veiled Dusk's shadows barely show on its own near-black legs; the Appearance screen clips the
+  highest embers; the figure looks' readers of the embers pad (arrival, death, the Veiled shimmer, the contact shade)
+  have no behaviour test; the motion's hash has a TypeScript and a WGSL body.
+- **Braids start on the head, standing cloaks clear the legs (#325, merged and deployed on the owner's yes)**, the
+  owner's reports ("The cloak has a lot of clipping when standing idle", "One of the new hairstyles looks off on certain
+  rotations": the Warrior's, from the side; then "Fix everything" for every braided style). Each tail lies on the head
+  for its first 8 cm (`hair.py`, `hairapart.py` counts hair apart from the head: 0 in every style); a still move's
+  cloak is pushed back level past the legs (`drape.Cloak._lie_off`, `cloakclip.py`: 0 leg texels). The 3962 strips
+  they re-key were drawn on the public forge mirror (run 46575201997), laid in over main's tables and uploaded through
+  `forge-stage.yml`; the environment now allows `productionresultssa19.blob.core.windows.net`, where the mirror's
+  artifacts download from. Tested offline and the uploads checked on R2; not seen in the game. Left: the Tails' tails
+  now kick out at the shoulder (the owner: "Fine as it is"); a cloak in a moving move still meets the legs where the
+  rig's leg shapes are thinner than the calves; the forge's `layin.py` lays only the Lattice, so a mirror redraw of
+  other layers is laid in by hand.

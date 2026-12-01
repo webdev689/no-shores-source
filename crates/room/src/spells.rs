@@ -260,7 +260,7 @@ impl Room {
             kind: BlowKind::Spell(spell.kind),
             from: [from[0], from[1]],
             damage: damage * self.spell_times(spell.art),
-            poise: 0.0,
+            grace: 0.0,
             guard: 0.0,
             parryable: false,
             blockable: false,

@@ -167,7 +167,7 @@ test('from a phone to a wide screen nothing in a notice with a key overlaps, all
       line: 'Head, torso, arm and leg armour. Press {key} to put it on.',
       opens: 'Open Character',
     }),
-    notice('A Stormcallers fragment to choose', {
+    notice('A Stormcallers core to choose', {
       key: 'character',
       line: "Press {key}, then choose it on the Art's screen.",
       opens: 'Open Character',

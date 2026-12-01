@@ -120,9 +120,9 @@ the player's fight (`PlayerFight`), the foes' figures (`FoeFigures`), the fight'
   for its own time or for as many seconds as asked (ten minutes at most), through the room's own door, as a spell or a
   perk will: the icons show on the foes' plates and under the vitals, and the rules act on them. Only a course's room
   grants them; a node's refuses.
-- **Arts.** The player joins with every Art at level 5 owning every fragment. The panel wears an Art, sets each slot of
+- **Arts.** The player joins with every Art at level 5 owning every core. The panel wears an Art, sets each slot of
   its Core and each Art's level (a row of buttons, 1 to 5: a press sets that level, the one shown too, and owns every
-  fragment of that Art again), showing the room's word on all of them, and a button fills
+  core of that Art again), showing the room's word on all of them, and a button fills
   the Anima and readies both Tenets at once, so every spell can be tried in turn ([[Arts]]). After each ask the room's
   next word sets every list back to what it holds, so a choice it refused does not stay shown. The ability bar stands at
   the bottom left, beside the weapons. An Anima's release pushes the view in and frames the screen in its element, as in
@@ -244,33 +244,33 @@ the player's fight (`PlayerFight`), the foes' figures (`FoeFigures`), the fight'
   weapon's longest stroke (`Fighting.reach`) and a stroke's height. A companion or a boarding hand under it is no foe.
   The shots left stand beside a ranged one while it shows ([[Interface]]).
 - **The display.** It lays its own sheet over the [[Interface]]'s kit. The compass across the top's middle, turned with
-  the view; health, stamina and poise as long thin pointed bars at the top left, a faint strip holding what a loss took
-  before it drains, the health's frame flashing blood at a quarter or less and the stamina's flashing when a swing or a
-  dodge is pressed with none; the Arts and the weapons in hand and in the other loadout at the bottom left; the soft
-  lock's target marked at its chest; the target's plate (level, name, health and poise track) under the compass (below
-  the boss bar while one shows); over the living foe nearest the crosshair within 6 degrees of its body, the one locked
-  and those fought in the last 6 s, but never a Boss, its plate ([[Fewer Plates Show, Sized by Rank, After Destiny]]):
-  its level, its type's name with an Elite's or a Miniboss's mark, and its health in red, orange or yellow by rank,
-  sized by rank, a "?" while it is suspicious or searching and a "!" for a second as it turns alert, no plate over
-  another's; under the compass, for the nearest living Boss alert or struck, the boss bar: its level, name and faction,
-  "Phase n of 3", and its health in yellow marked at 2/3 and 1/3 ([[Enemies]]); words where each blow met the body for
-  each blow and what it came to (its damage, Blocked, Parry, Riposte, Counter, Perfect dodge, Staggered, Guard broken,
-  Crit, Slain, a foe's Feint), gold or green when it is good for the player and red when bad, those said together (a
-  stroke over each foe it struck) each standing clear of the rest; in first person, words about the player under the
-  crosshair; an arrow at the screen's edge toward a foe out of view that swings, winds up or draws at the player; round
-  the head of a foe at a blow at the player that can be parried (1.6 m over a man-sized foe's feet, higher on a Miniboss
-  or a Boss), a ring closing from 90 px across onto a fixed one 24 px across exactly as the blow lands, each 4 px wide
-  over a dark edge, with a gold band on the fixed ring out to where the parry window opens, gold once a press of the
-  guard would parry it (no band, and never gold, while the player's guard could open no window: a ranged weapon in hand,
-  or hard on the heels of a parry missed) ([[Foes Show a Closing Parry Ring]],
-  [[First Person Widens and Its Weapon Sways, and the Parry Ring Reads Bolder]]), and round one winding up an iron blow
-  a red mark with no ring; the head as its figure is drawn, 1.5 m off at least in first person; the band faint, edged by
-  a hard 2 px gold line where the window opens; each kept on the screen, its widest 6 px inside the edge, where the head
-  stands beyond it or behind the eye, set at the edge the way it lies as a threat's arrow is and clear of the vitals and
-  the Arts; a figure a blow harms flashing ([[Struck Figures Flash, and DFO's Blood Comes Over]]) as the [[Game]] has
-  it; a red edge when the player is struck; and, while the player lies dead, how long until they stand again at the
-  start, or, with `?room=`, "Reconnecting…" while the page joins its room again, or that the room sent the player away
-  and why.
+  the view; health over Grace as long thin pointed bars at the top left, a faint strip holding what a loss took
+  before it drains, health's frame flashing blood and Grace's pulsing pale gold at a quarter or less, and "Grace
+  Felled" across the view while the player is Felled; the Arts and the weapons in hand and in the other loadout at
+  the bottom left; the soft lock's target marked at its chest; the target's plate (level, name, health and Grace
+  track) under the compass (below the boss bar while one shows); over the living foe nearest the crosshair within
+  6 degrees of its body, the one locked and those fought in the last 6 s, but never a Boss, its plate
+  ([[Fewer Plates Show, Sized by Rank, After Destiny]]): its level, its type's name with an Elite's or a Miniboss's
+  mark, and its health in red, orange or yellow by rank, sized by rank, a "?" while it is suspicious or searching and a
+  "!" for a second as it turns alert, no plate over another's; under the compass, for the nearest living Boss alert or
+  struck, the boss bar: its level, name and faction, "Phase n of 3", and its health in yellow marked at 2/3 and 1/3
+  ([[Enemies]]); words where each blow met the body for each blow and what it came to (its damage, Blocked, Parry,
+  Riposte, Counter, Perfect dodge, Felled, Guard broken, Crit, Slain, a foe's Feint), gold or green when it is good for
+  the player and red when bad, those said together (a stroke over each foe it struck) each standing clear of the rest;
+  in first person, words about the player under the crosshair; an arrow at the screen's edge toward a foe out of view
+  that swings, winds up or draws at the player; round the head of a foe at a blow at the player that can be parried (1.6
+  m over a man-sized foe's feet, higher on a Miniboss or a Boss), a ring closing from 90 px across onto a fixed one
+  24 px across exactly as the blow lands, each 4 px wide over a dark edge, with a gold band on the fixed ring out to
+  where the parry window opens, gold once a press of the guard would parry it (no band, and never gold, while the
+  player's guard could open no window: a ranged weapon in hand, or hard on the heels of a parry missed)
+  ([[Foes Show a Closing Parry Ring]], [[First Person Widens and Its Weapon Sways, and the Parry Ring Reads Bolder]]),
+  and round one winding up an iron blow a red mark with no ring; the head as its figure is drawn, 1.5 m off at least in
+  first person; the band faint, edged by a hard 2 px gold line where the window opens; each kept on the screen, its
+  widest 6 px inside the edge, where the head stands beyond it or behind the eye, set at the edge the way it lies as a
+  threat's arrow is and clear of the vitals and the Arts; a figure a blow harms flashing
+  ([[Struck Figures Flash, and DFO's Blood Comes Over]]) as the [[Game]] has it; a red edge when the player is struck;
+  and, while the player lies dead, how long until they stand again at the start, or, with `?room=`, "Reconnecting…"
+  while the page joins its room again, or that the room sent the player away and why.
 - **Presses.** Every press of the swing, the guard or the dodge reaches the fight's rules, even one let go within a
   frame; a press of one guard key while the other is held is a fresh press, so it can parry. The swing's stroke is
   the chain's next that reaches the locked foe ([[Combat]], "Swings"). Alone, Escape pauses the fight.

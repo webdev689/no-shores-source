@@ -17,6 +17,7 @@ import { MARK_FLOATS, type TelegraphMark, marksMesh } from './marks.ts';
 import { Sparks } from './sparks.ts';
 import { type AnimaScreen, QUIET, showAnimaEdge } from './animaMoment.ts';
 import { type HealScreen, QUIET_HEAL, showHealEdge } from './healLight.ts';
+import { LOW_HEALTH } from './lowHealth.ts';
 import { type Drawn, SpellLooks, castLookOf } from './spellLooks.ts';
 import { IMPACT_SPARKS, type Struck, Tracers, othersArrows } from './tracers.ts';
 import { type GroundAt, shotBodies } from '../player/crosshair.ts';
@@ -173,8 +174,9 @@ export class FightEffects {
   }
 }
 
-/** Takes both edges off the player's screen: the fight is left. */
+/** Takes both edges, and low health, off the player's screen: the fight is left. */
 export function quietEdges(): void {
   showAnimaEdge(QUIET);
   showHealEdge(QUIET_HEAL);
+  LOW_HEALTH.quiet();
 }

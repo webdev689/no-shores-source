@@ -157,10 +157,10 @@ export class KerraCall {
   /** She sets out toward the player once her word is due here, nothing else holding the view, from a way she can walk
    *  in their sight: the player turned to see her come. */
   private begin(you: You, here: CallHere): void {
-    // The introduction alone, launched from the Test Room: its reel at once in Overlook, and the walk done as it ends.
+    // The introduction alone, launched from the Test Room: its reel at once wherever the player stands, with no way
+    // to Overlook first, and the walk done as it ends.
     if (walking()?.reelOnly) {
-      const overlook = here.node.id === FIRST_NODE && here.node.kind === 'social';
-      if (overlook && !this.alone && !here.held && this.voice.reel) {
+      if (!this.alone && !here.held && this.voice.reel) {
         this.alone = true;
         void this.voice.reel(INTRODUCTION).then(endWalk);
       }

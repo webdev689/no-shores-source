@@ -38,14 +38,11 @@ const SCRIPT: readonly Phase[] = [
 ];
 
 /** A fighter's numbers in the combat crate's order: a player standing at (0, 2) facing south with a sword and shield,
- *  wounded to 60 of 100 health, with all three healing charges. */
+ *  wounded to 60 of 100 health, their Grace whole at 100, with all three healing charges. */
 function startingPlayer(): Float64Array {
   const fighter = new Float64Array(FIGHTER_FLOATS);
   fighter.set([0, 2, 0, 0, 0, 0, Math.PI, 0, 0, 0, 1]);
-  fighter.set(
-    [0, SWORD_AND_SHIELD, 1, 60, 100, 100, 0, 0, 40, 0, 0, Math.PI, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0],
-    BODY_FLOATS,
-  );
+  fighter.set([0, SWORD_AND_SHIELD, 1, 60, 100, 60, 100, 0, 0, Math.PI, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0], BODY_FLOATS);
   fighter[DRINKS_AT] = 3;
   return fighter;
 }
@@ -53,7 +50,7 @@ function startingPlayer(): Float64Array {
 /** A glance at the still foe 3 m north of the player's start. */
 function foeGlance(): Float64Array {
   const glance = new Float64Array(GLANCE_FLOATS);
-  glance.set([0, -3, 0, Math.PI, 0, 0, Math.PI, 1, 2, 1, 70, 70, 100, 0, 35, 0, 0]);
+  glance.set([0, -3, 0, Math.PI, 0, 0, Math.PI, 1, 2, 1, 70, 70, 35, 35, 0, 0]);
   return glance;
 }
 
@@ -130,7 +127,11 @@ test("an item's fight numbers come from the room's stats; none for no kind, unkn
   const sword = rules.itemStats(2, []);
   assert.equal(sword.length, 15, "the room's stats, as the page reads them");
   assert.equal(sword[0], 1, 'a sword fights as a Melee loadout');
-  assert.ok((rules.itemStats(2, ['light_grip'])[6] ?? 0) < (sword[6] ?? 0), 'Light Grip: a swing costs less');
+  assert.deepEqual(
+    [sword[6], rules.itemStats(2, ['light_grip'])[6]],
+    [0, 3],
+    'Light Grip: a blow landed mends 3 Grace',
+  );
   assert.deepEqual([...rules.itemStats(2, ['no_such_trait', ''])], [...sword], 'an unknown trait counts nothing');
   assert.equal(rules.itemStats(0, []).length, 0);
   assert.equal(rules.itemStats(99, []).length, 0);

@@ -558,7 +558,6 @@ export class WreckRun {
       blocks: this.course,
       player: fight.player,
       firstPerson,
-      pressed: shown.pressed,
       parryOpen: fight.parryOpen,
       parryWindow: fight.parryWindow,
       abilities: fight.abilities,

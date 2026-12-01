@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import traits from '../../../content/gear/traits.json' with { type: 'json' };
 import { item, state } from '../network/gearForTests.ts';
 import { HORSE, KINDS, traitOf } from '../player/gear.ts';
 import { glyphDrawn } from '../ui/glyphs.ts';
@@ -20,7 +21,7 @@ const reefwall = item({ named: 'the_reefwall', kind: KINDS.indexOf('sword_and_sh
 
 test('an Atheric names its intrinsic, and no other item has one', () => {
   assert.equal(intrinsicOf(reefwall)?.name, 'Coral Guard');
-  assert.match(intrinsicOf(reefwall)?.words ?? '', /15 stamina/);
+  assert.match(intrinsicOf(reefwall)?.words ?? '', /15 Grace/);
   assert.equal(intrinsicOf(item({ named: 'harpooner' })), null, "a Legendary's");
   assert.equal(intrinsicOf(item({})), null, 'a rolled piece');
 });
@@ -128,7 +129,7 @@ test("a card's perk is its glyph and its short line, its cost apart in red: neve
   );
   assert.deepEqual(
     own.map((text) => [text.words, text.colour]),
-    [['Parry: +30 stamina', INK.faint]],
+    [['Parry: +30 Grace', INK.faint]],
     'no note, dim while it waits',
   );
 });
@@ -218,4 +219,20 @@ test('the node the keys moved to is the one tried, over the one under a pointer 
   assert.deepEqual(nodeAimed(ui('node-0-1', 'node-1-0', true), columns), { column: 1, node: 0 });
   assert.deepEqual(nodeAimed(ui('node-0-1', 'node-1-0', false), columns), { column: 0, node: 1 }, 'a click’s focus');
   assert.equal(nodeAimed(ui('', '', false), columns), null);
+});
+
+test('every trait that moves Grace shows its own words on a card, short and whole, and none speaks of stamina or poise', () => {
+  const graced = traits.traits.filter((each) => /grace/i.test(JSON.stringify(each)));
+  assert.ok(graced.length >= 20, `the Grace traits: ${graced.length}`);
+  for (const each of traits.traits) {
+    const trait = traitOf(each.id);
+    const shown = [
+      ...textsOf(traitNode({ ...trait, kind: 1 }, 1, true)),
+      ...textsOf(traitNode({ ...trait, kind: 1 }, 1)),
+    ].map((text) => text.words);
+    assert.ok(!shown.some((words) => /stamina|poise/i.test(words)), `${each.id}: ${shown.join(' | ')}`);
+    if (!graced.includes(each)) continue;
+    assert.ok(shown.includes(trait.short), `${each.id} shows "${trait.short}": ${shown.join(' | ')}`);
+    assert.ok(shown.includes(trait.gives), `${each.id} shows "${trait.gives}": ${shown.join(' | ')}`);
+  }
 });

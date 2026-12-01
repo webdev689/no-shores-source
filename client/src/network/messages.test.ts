@@ -71,9 +71,9 @@ test('a welcome and a snapshot the server wrote read back to the bit', async () 
   const stood = floatsOf(rules.standing(1.5, -2.25));
   assert.ok(read[0]?.body.every((number, index) => Math.abs(number - (stood[index] ?? 0)) <= 0.0005 + 1e-9));
   assert.deepEqual([snapshot.dressed, snapshot.plates, snapshot.ships], [dressed, plates, []]);
-  // The second player's fighter: a sword drawn, its lock on foe 12, stamina spent.
+  // The second player's fighter: a sword drawn, its lock on foe 12, some Grace worn.
   const fighting = fighterView(snapshot.players[1]?.fighter ?? []);
-  assert.deepEqual([fighting.target, fighting.stamina, fighting.health, fighting.side], [12, 88, 100, 'players']);
+  assert.deepEqual([fighting.target, fighting.grace, fighting.health, fighting.side], [12, 88, 100, 'players']);
   assert.equal(fighting.x, walked.x);
   // The brute, staggered by a parry, 40 of its 130 health gone, its lock on the player; let down from airship 3 at
   // tick 1230, landing at 1290.

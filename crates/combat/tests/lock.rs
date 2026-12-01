@@ -82,9 +82,9 @@ fn a_sweep_does_not_move_the_lock_and_a_parry_turns_it_on_the_parried() {
     use combat::{Stroke, Verdict};
     let mut me = player_at(0.0, 0.0);
     me.target = Some(2);
-    let swept = answered(&me, 3, &Verdict::Hit { damage: 1.0, poise: 1.0 });
+    let swept = answered(&me, 3, &Verdict::Hit { damage: 1.0, grace: 1.0 });
     assert_eq!(swept.target, Some(2), "the lock stays on the one it held");
-    assert_eq!(answered(&player_at(0.0, 0.0), 3, &Verdict::Hit { damage: 1.0, poise: 1.0 }).target, Some(3));
+    assert_eq!(answered(&player_at(0.0, 0.0), 3, &Verdict::Hit { damage: 1.0, grace: 1.0 }).target, Some(3));
     let attack = combat::fighter::Attack {
         stroke: Stroke::Down,
         elapsed: 24,

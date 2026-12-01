@@ -96,7 +96,7 @@ const HOME = {
   'home.fightArts':
     'Then master an Art. Storm is agile and deadly, Divine heals and empowers your allies, and Shadow deals in the mystic and the unseen.',
   'home.fightParry': 'Parry and riposte',
-  'home.fightPoise': 'Stamina and poise',
+  'home.fightGrace': 'Fell their Grace',
   'home.fightRanged': 'Ranged weapons',
   'home.fightThree': 'Storm, Divine and Shadow',
   'home.gearHead': 'Power you earn',
@@ -185,7 +185,7 @@ const GAME = {
   'game.fightHead': 'Combat',
   'game.fightAlt': 'Two fighters squaring off by firelight on a hamlet path at night, blades raised.',
   'game.fightTiming':
-    'Fights on foot are about timing. Hold your guard, parry a blow just as it lands and answer with a riposte, or dodge clean through it. Stamina and poise decide who breaks first.',
+    'Fights on foot are about timing. Hold your guard, parry a blow just as it lands and answer with a riposte, or dodge clean through it. Grace decides who is felled first.',
   'game.fightSwings':
     'Chain side cuts, overheads and thrusts, and your blows turn to the foe you are fighting. Switch to ranged weapons when a fight calls for distance, and play in first or third person.',
   'game.fightFoes':
@@ -195,7 +195,7 @@ const GAME = {
   'game.artsThree':
     'Three Arts shape how you fight. Storm is agile and deadly, Divine heals and empowers your allies, and Shadow is the Art of the mystic.',
   'game.artsParts':
-    'Each Art has three parts: its Anima, a powerful main cast; two Tenets, its lesser casts; and a Core of fragments that makes it your own.',
+    'Each Art has three parts: its Anima, a powerful main cast; two Tenets, its lesser casts; and a Core, set with cores, that makes it your own.',
   'game.artsFactions':
     'The Stormcallers, the Lamplighters and the Veiled each keep one Art. Pledge to one, follow its road to earn your Art, and raise it level by level up to five.',
   'game.artsCape':

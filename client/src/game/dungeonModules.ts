@@ -9,6 +9,7 @@ import type { MeshBuilder, Point } from '../models/model.ts';
 import { cross, dot, minus } from '../models/vector.ts';
 import { type Climate, DRESSING_ARCHIVE } from '../textures/climate.ts';
 import type { StyleKey } from './dungeonLayout.ts';
+import { pieceFlames } from './dungeonFlames.ts';
 import { COLOUR, IRON, ROLE } from './dungeonMesh.ts';
 import { TILE_M } from './dungeonUv.ts';
 
@@ -279,19 +280,13 @@ export function layModule(
   place: Place,
   pictureOf: (part: number) => readonly number[],
 ): void {
-  const [shiftX, shiftY] = place.footprint ? footprintShift(place.footprint, place.turns) : [0, 0];
   const { positions, normals, uvs } = module;
   const perZ = place.stretch || place.fit ? perZOf(module) : null;
   const scale = place.stretch ? place.stretch.to - place.stretch.from : 1;
-  const corner = (vertex: number): Point => {
-    const local: Point = [
-      positions[vertex * 3],
-      positions[vertex * 3 + 1],
-      laidHeight(positions[vertex * 3 + 2], place) + (place.slope ?? 0) * positions[vertex * 3],
-    ];
-    const [x, y, z] = turnAbout(local, place.turns);
-    return [x + shiftX + place.origin[0], y + shiftY + place.origin[1], z + place.origin[2]];
-  };
+  const corner = (vertex: number): Point =>
+    placedPoint(place, [positions[vertex * 3], positions[vertex * 3 + 1], positions[vertex * 3 + 2]]);
+  // Its open flames are the game's fire, lit where `pieceFlames` finds them (dungeonDressing.ts), not drawn here.
+  const { burnt } = pieceFlames(module);
   const mapping = (vertex: number): readonly [number, number] => {
     const rise = laidHeight(positions[vertex * 3 + 2], place) - positions[vertex * 3 + 2];
     const tile = PART_TILE_M[module.parts[vertex]] ?? TILE_M;
@@ -307,6 +302,7 @@ export function layModule(
     return stretch * (fit && fit.scale > 0 && stretched(z, place.stretch) >= fit.above ? 1 / fit.scale : 1);
   };
   for (let first = 0; first + 2 < module.indices.length; first += 3) {
+    if (burnt.has(first / 3)) continue;
     const vertices = [module.indices[first], module.indices[first + 1], module.indices[first + 2]];
     const corners = vertices.map(corner);
     const across = cross(minus(corners[1], corners[0]), minus(corners[2], corners[0]));
@@ -327,6 +323,13 @@ export function layModule(
     });
     mesh.tri(pictureOf(module.parts[vertices[0]]), corners, normal, vertices.map(mapping), kept);
   }
+}
+
+/** A point of a piece's own frame where `place` lays it: raised as its height is laid, sheared, turned and moved. */
+export function placedPoint(place: Place, [x, y, z]: Point): Point {
+  const [shiftX, shiftY] = place.footprint ? footprintShift(place.footprint, place.turns) : [0, 0];
+  const [east, south, up] = turnAbout([x, y, laidHeight(z, place) + (place.slope ?? 0) * x], place.turns);
+  return [east + shiftX + place.origin[0], south + shiftY + place.origin[1], up + place.origin[2]];
 }
 
 // The book turns the dressing set to the island's climate, as it turns the dungeon's own sets.

@@ -460,7 +460,7 @@ test('a beast plays and warms its own five moves, and is marked by its own heigh
 
 test('a staggered beast’s stars circle over its own height, not a man’s', () => {
   const figures = new FoeFigures(roster);
-  const staggered = { kind: 'staggered', left: 20, cause: 'poise' } as const;
+  const staggered = { kind: 'staggered', left: 20, cause: 'felled' } as const;
   figures.cards(ratFight(staggered), forge, { x: 0, y: 0 }, 0, 1, 1 / 60, new Flashes());
   const eye = [0, 0, 1.6] as const;
   const expected: number[] = [];

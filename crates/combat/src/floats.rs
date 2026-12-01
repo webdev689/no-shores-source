@@ -10,13 +10,13 @@ use crate::trim::{TRIM_FLOATS, Trim};
 use movement::floats::{BODY_FLOATS, CONTROLS_FLOATS};
 use movement::{Body, Controls};
 
-/// The fight's own numbers after the body's: side, arms, weight, health and its most, stamina and its rest, poise,
-/// its most, its rest and its immunity, aim, target (id + 1, 0 none), an unused 0, the lock's unseen count, the
-/// riposte's foe (id + 1) and ticks, counter, punished, missed parry, the buttons (held, the presses kept, the swap's
-/// ticks and a double pistolet's right shot gone, in one number), blows, might; then the action's kind and its numbers;
-/// then the shots its Ranged weapon has left (+ 1, 0 for none counted: a foe's never run dry); then its drinks (the
-/// healing charges held, the drink's press kept and held, in one number) and the meter toward the next charge.
-pub const COMBAT_FLOATS: usize = 23 + 1 + ACTION_NUMBERS + 1 + 2;
+/// The fight's own numbers after the body's: side, arms, weight, health and its most, Grace, its whole, its rest and
+/// its immunity, aim, target (id + 1, 0 none), the lock's unseen count, the riposte's foe (id + 1) and ticks, counter,
+/// punished, missed parry, the buttons (held, the presses kept, the swap's ticks and a double pistolet's right shot
+/// gone, in one number), blows, might; then the action's kind and its numbers; then the shots its Ranged weapon has
+/// left (+ 1, 0 for none counted: a foe's never run dry); then its drinks (the healing charges held, the drink's press
+/// kept and held, in one number) and the meter toward the next charge.
+pub const COMBAT_FLOATS: usize = 20 + 1 + ACTION_NUMBERS + 1 + 2;
 const ACTION_NUMBERS: usize = 10;
 /// A whole fighter: its body, the fight's numbers, its statuses, then its gear's trim.
 pub const FIGHTER_FLOATS: usize = BODY_FLOATS + COMBAT_FLOATS + STATUS_FLOATS + TRIM_FLOATS;
@@ -24,9 +24,9 @@ pub const FIGHTER_FLOATS: usize = BODY_FLOATS + COMBAT_FLOATS + STATUS_FLOATS + 
 /// aimed shot is laid on (none for the look), and a drink asked.
 pub const INTENT_FLOATS: usize = CONTROLS_FLOATS + 10;
 /// A glance at a fighter, all another browser needs to draw it and mark it: x, y, z, facing, the body's mode,
-/// crouched, aim, side, arms, weight, health and its most, stamina, poise and its most, target (id + 1), then the
-/// action's kind and numbers.
-pub const GLANCE_FLOATS: usize = 17 + ACTION_NUMBERS;
+/// crouched, aim, side, arms, weight, health and its most, Grace and its whole, target (id + 1), then the action's kind
+/// and numbers.
+pub const GLANCE_FLOATS: usize = 16 + ACTION_NUMBERS;
 
 /// The most a swap's ticks are kept as, in the buttons' number's six bits for them.
 const SWAP_MOST: u32 = 0x3f;
@@ -180,9 +180,8 @@ fn action_from(kind: f64, numbers: &[f64]) -> Action {
         6 => {
             let cause = match count(at(1)) {
                 1 => Cause::Parried,
-                2 => Cause::GuardBroken,
-                3 => Cause::Charged,
-                _ => Cause::Poise,
+                2 => Cause::Charged,
+                _ => Cause::Felled,
             };
             Action::Staggered { left: ticks(0), cause }
         }
@@ -234,17 +233,12 @@ impl Fighter {
             f64::from(self.weight as u8),
             self.health,
             self.health_max,
-            self.stamina,
-            f64::from(self.stamina_rest),
-            self.poise,
-            self.poise_max,
-            f64::from(self.poise_rest),
-            f64::from(self.poise_immune),
+            self.grace,
+            self.grace_max,
+            f64::from(self.grace_rest),
+            f64::from(self.grace_immune),
             self.aim,
             none_or_id(self.target),
-            // Slot 13 of the fight's numbers is unused and always 0, so every number after it stays where the page
-            // reads it.
-            0.0,
             f64::from(self.lock_unseen),
             riposte.0,
             riposte.1,
@@ -278,8 +272,8 @@ impl Fighter {
             .into_iter()
             .find(|weight| f64::from(*weight as u8) == at(2))
             .unwrap_or(Weight::Medium);
-        let (held, drinks) = (count(at(20)), count(at(25 + ACTION_NUMBERS)));
-        let meter = at(26 + ACTION_NUMBERS);
+        let (held, drinks) = (count(at(17)), count(at(22 + ACTION_NUMBERS)));
+        let meter = at(23 + ACTION_NUMBERS);
         Fighter {
             side,
             body,
@@ -287,20 +281,18 @@ impl Fighter {
             weight,
             health: at(3),
             health_max: at(4),
-            stamina: at(5),
-            stamina_rest: count(at(6)),
-            poise: at(7),
-            poise_max: at(8),
-            poise_rest: count(at(9)),
-            poise_immune: count(at(10)),
-            action: action_from(at(23), &combat[24..24 + ACTION_NUMBERS]),
-            aim: at(11),
-            target: id_or_none(at(12)),
-            lock_unseen: count(at(14)),
-            riposte: id_or_none(at(15)).map(|foe| (foe, count(at(16)))),
-            counter: count(at(17)),
-            punished: count(at(18)),
-            missed_parry: count(at(19)),
+            grace: at(5),
+            grace_max: at(6),
+            grace_rest: count(at(7)),
+            grace_immune: count(at(8)),
+            action: action_from(at(20), &combat[21..21 + ACTION_NUMBERS]),
+            aim: at(9),
+            target: id_or_none(at(10)),
+            lock_unseen: count(at(11)),
+            riposte: id_or_none(at(12)).map(|foe| (foe, count(at(13)))),
+            counter: count(at(14)),
+            punished: count(at(15)),
+            missed_parry: count(at(16)),
             held: Held {
                 attack: held & 1 != 0,
                 guard: held & 2 != 0,
@@ -309,11 +301,11 @@ impl Fighter {
                 heal: drinks >> 6 & 1 != 0,
             },
             kept: kept_of(held, drinks),
-            blows: count(at(21)),
+            blows: count(at(18)),
             swap: held >> 19 & SWAP_MOST,
             fired_right: held >> 25 & 1 != 0,
-            might: at(22),
-            ammo: id_or_none(at(24 + ACTION_NUMBERS)),
+            might: at(19),
+            ammo: id_or_none(at(21 + ACTION_NUMBERS)),
             ally: false,
             charges: u8::try_from(drinks & 3).unwrap_or_default().min(crate::tuning::CHARGES),
             meter: if meter.is_finite() { meter.clamp(0.0, 1.0) } else { 0.0 },
@@ -344,9 +336,8 @@ impl Fighter {
             f64::from(self.weight as u8),
             self.health,
             self.health_max,
-            self.stamina,
-            self.poise,
-            self.poise_max,
+            self.grace,
+            self.grace_max,
             none_or_id(self.target),
             kind,
         ];
@@ -370,35 +361,13 @@ impl Fighter {
             ..movement::standing(at(0), at(1))
         };
         full[..BODY_FLOATS].copy_from_slice(&body.to_floats());
-        let combat = [
-            at(7),
-            at(8),
-            at(9),
-            at(10),
-            at(11),
-            at(12),
-            0.0,
-            at(13),
-            at(14),
-            0.0,
-            0.0,
-            at(6),
-            at(15),
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            1.0,
-            at(16),
-        ];
+        // Side, arms, weight, health and its most, Grace and its whole; aim and target; might 1; the action's kind.
+        let mut combat = [0.0; 21];
+        combat[..7].copy_from_slice(&[at(7), at(8), at(9), at(10), at(11), at(12), at(13)]);
+        (combat[9], combat[10], combat[19], combat[20]) = (at(6), at(14), 1.0, at(15));
         full[BODY_FLOATS..BODY_FLOATS + combat.len()].copy_from_slice(&combat);
         let actions = BODY_FLOATS + combat.len();
-        full[actions..actions + ACTION_NUMBERS].copy_from_slice(&floats[17..]);
+        full[actions..actions + ACTION_NUMBERS].copy_from_slice(&floats[16..]);
         // A glance carries no statuses and no trim: the fighter seen reads as holding none, untrimmed.
         full[FIGHTER_FLOATS - TRIM_FLOATS..].copy_from_slice(&crate::trim::Trim::PLAIN.to_floats());
         Fighter::from_floats(&full)

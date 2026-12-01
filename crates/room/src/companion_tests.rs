@@ -200,7 +200,7 @@ fn a_player_never_harms_a_companion_and_one_beaten_down_is_knocked_out_rests_eig
         kind: BlowKind::Swing(Stroke::Down),
         from: [0.0, 0.0],
         damage: 500.0,
-        poise: 0.0,
+        grace: 0.0,
         guard: 0.0,
         parryable: true,
         blockable: true,
@@ -210,7 +210,7 @@ fn a_player_never_harms_a_companion_and_one_beaten_down_is_knocked_out_rests_eig
         element: 0,
         crit: false,
     };
-    let hit = Verdict::Hit { damage: 500.0, poise: 0.0 };
+    let hit = Verdict::Hit { damage: 500.0, grace: 0.0 };
     room.settle(&blow(player), How::Swing, id, hit, Some(gear::Slot::Melee));
     room.settle(&blow(other), How::Swing, id, hit, None);
     assert_eq!(room.foes[&id].fighter.health, before.health, "neither their player nor another's companion");
@@ -280,7 +280,7 @@ fn a_companion_strikes_and_is_struck_as_a_player_matched_to_their_level_with_bra
 }
 
 #[test]
-fn weathered_gives_a_companion_more_health_and_steady_nerve_more_poise() {
+fn weathered_gives_a_companion_more_health_and_steady_nerve_more_grace() {
     let mut room = room();
     let (player, ids) = with_officers(&mut room, &[Post::FirstMate, Post::Bosun], 5);
     let officers = &mut room.players.get_mut(&player).unwrap().character.crew.officers;
@@ -291,7 +291,8 @@ fn weathered_gives_a_companion_more_health_and_steady_nerve_more_poise() {
     let plain = |post| ::foes::spawn(foe_type(type_of(post)).unwrap(), Rank::Major, 0.0, 0.0, 0.0).0;
     let (weathered, steady) = (standing[&ids[0]].1, standing[&ids[1]].1);
     assert!((weathered.health_max - plain(Post::FirstMate).health_max * 1.15).abs() < 1e-9);
-    assert!((steady.poise_max - plain(Post::Bosun).poise_max * 1.2).abs() < 1e-9);
+    assert!((steady.grace_max - plain(Post::Bosun).grace_max * 1.2).abs() < 1e-9);
+    assert_eq!(steady.grace, steady.grace_max, "standing whole");
     assert!((steady.health_max - plain(Post::Bosun).health_max).abs() < 1e-9, "their health their type's");
 }
 
@@ -328,7 +329,7 @@ fn the_fights_heat_counts_what_a_companion_deals_kills_and_takes_as_a_players() 
         kind: BlowKind::Swing(Stroke::Down),
         from: [0.0, 0.0],
         damage,
-        poise: 0.0,
+        grace: 0.0,
         guard: 0.0,
         parryable: true,
         blockable: true,
@@ -338,7 +339,7 @@ fn the_fights_heat_counts_what_a_companion_deals_kills_and_takes_as_a_players() 
         element: 0,
         crit: false,
     };
-    let hit = |damage| Verdict::Hit { damage, poise: 0.0 };
+    let hit = |damage| Verdict::Hit { damage, grace: 0.0 };
     let rest = room.director.heat;
     room.settle(&blow(companion, 20.0), How::Swing, foe, hit(20.0), None);
     let dealt = room.director.heat;
@@ -371,7 +372,7 @@ fn a_companions_blows_and_kill_fill_their_leaders_healing_meter_as_their_xp_is_s
         kind: BlowKind::Swing(Stroke::Down),
         from: [0.0, 0.0],
         damage: left / 2.0,
-        poise: 0.0,
+        grace: 0.0,
         guard: 0.0,
         parryable: true,
         blockable: true,
@@ -382,7 +383,7 @@ fn a_companions_blows_and_kill_fill_their_leaders_healing_meter_as_their_xp_is_s
         crit: false,
     };
     for _ in 0..3 {
-        room.settle(&blow, How::Swing, foe, Verdict::Hit { damage: left / 2.0, poise: 0.0 }, None);
+        room.settle(&blow, How::Swing, foe, Verdict::Hit { damage: left / 2.0, grace: 0.0 }, None);
     }
     assert!(room.foes[&foe].fighter.dead(), "the companion fells the foe");
     let fighter = room.players[&player].fighter;
@@ -407,7 +408,7 @@ fn an_officer_knocked_out_rests_through_a_return_to_another_room_and_comes_ashor
         kind: BlowKind::Swing(Stroke::Down),
         from: [0.0, 0.0],
         damage: 500.0,
-        poise: 0.0,
+        grace: 0.0,
         guard: 0.0,
         parryable: true,
         blockable: true,
@@ -417,7 +418,7 @@ fn an_officer_knocked_out_rests_through_a_return_to_another_room_and_comes_ashor
         element: 0,
         crit: false,
     };
-    room.settle(&blow, How::Swing, id, Verdict::Hit { damage: 500.0, poise: 0.0 }, None);
+    room.settle(&blow, How::Swing, id, Verdict::Hit { damage: 500.0, grace: 0.0 }, None);
     room.tick();
     let kept = room.kept_character(player).unwrap();
     let back_in = |minute: u64| {

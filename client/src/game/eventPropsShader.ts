@@ -391,7 +391,8 @@ fn shade(in: Out, at_dx: vec3f, at_dy: vec3f) -> vec4f {
   if in.material == CRYSTAL {
     return vec4f(crystal_colour(facing, in.from_eye, in.glow * glow_motion(in.from_eye, in.prop, true), sun), 1.0);
   }
-  // A ghost (a piece of decoration being placed) is washed in its tint, its fire too.
+  // A ghost (a piece of decoration being placed) is washed in its tint, its glow too (a lantern's glass); its flames
+  // burn no fire while it is held (eventPropsPack.ts propFires).
   let tint = look.yzw;
   let ghost = any(tint > vec3f(0.0));
   // A fire is its own light, not lit by the sky's, and so is a boss ring's ghost-light, which never flickers.

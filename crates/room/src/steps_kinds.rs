@@ -24,8 +24,8 @@ const WAVE_BEARINGS: u32 = 12;
 /// How far round its figure an ambush stands, and the reach of the mesh it is baked round, metres.
 const AMBUSH_OUT: f64 = 6.0;
 const AMBUSH_REACH: f64 = 30.0;
-/// A ward never staggers: its poise is past any blow's.
-const WARD_POISE: f64 = 1.0e9;
+/// A ward is never felled: its Grace is past any blow's.
+const WARD_GRACE: f64 = 1.0e9;
 /// The streams a wave's, an ambush's and an unseen step's watchers' draws come from.
 const WAVE_STREAM: u64 = 0x7761_7665;
 const AMBUSH_STREAM: u64 = 0x616d_6275;
@@ -234,7 +234,7 @@ impl Room {
             combat::arms::BARE_HANDS,
             Weight::Massive,
             WARD_HEALTH,
-            WARD_POISE,
+            WARD_GRACE,
         );
         fighter.ally = true;
         let id = self.next_id();

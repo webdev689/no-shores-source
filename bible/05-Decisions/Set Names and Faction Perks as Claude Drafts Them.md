@@ -50,4 +50,4 @@ already has. Three a faction: two for weapons, one for armour.
 | Lamplighters (Divine) | Lightbearer | armour | Your healing charges restore 15% more health. |
 | The Veiled (Shadow) | Nightfall | weapon | A riposte Veils you for 3 seconds. |
 | The Veiled (Shadow) | From the Dark | weapon | Your first blow while Veiled crits. |
-| The Veiled (Shadow) | Shade Step | armour | While Veiled, a dodge costs 20% less stamina. |
+| The Veiled (Shadow) | Shade Step (replaced in part by [[Grace as Claude Builds It]]) | armour | While Veiled, a dodge costs 20% less stamina. |

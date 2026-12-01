@@ -8,8 +8,8 @@ use crate::{FighterId, How, PlayerId, Room, loadout_arms};
 use combat::{BlowKind, Fighter, Ranged, Status, Verdict};
 use gear::{At, Item, Kind, Rarity, Slot};
 
-pub(super) const HIT: Verdict = Verdict::Hit { damage: 10.0, poise: 0.0 };
-pub(super) const KILL: Verdict = Verdict::Hit { damage: 5_000.0, poise: 0.0 };
+pub(super) const HIT: Verdict = Verdict::Hit { damage: 10.0, grace: 0.0 };
+pub(super) const KILL: Verdict = Verdict::Hit { damage: 5_000.0, grace: 0.0 };
 pub(super) const WORN: u32 = 88;
 
 /// A room with a player wearing a Breach's Legendary of `kind` whose first column offers `perk`, bought and chosen,
@@ -153,7 +153,7 @@ fn resonance_exposes_the_foe_whose_blow_was_perfectly_dodged() {
 
 #[test]
 fn lattice_wall_exposes_the_striker_of_a_blocked_blow() {
-    let blocked = Verdict::Blocked { damage: 1.0, stamina: 5.0 };
+    let blocked = Verdict::Blocked { damage: 1.0, grace: 5.0 };
     let (mut room, player, [foe, other]) = room_wearing(Kind::SwordAndShield, "lattice_wall");
     room.settle(&blow(other, SWING), How::Swing, player, HIT, None);
     assert!(!has(&room, other, Status::Expose), "a blow that landed");

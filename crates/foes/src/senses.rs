@@ -13,7 +13,7 @@ use crate::noises::stir_of;
 use crate::roles::Numbers;
 use crate::share::sooner;
 use crate::tuning::{
-    ENGAGE_RANGE, FOE_PACE, HUNT, OFF_FLOOR_NEAR, SHOOT_RANGE, SIGHT_ARC, SIGHT_GAIN, STOREYS_APART_M,
+    ENGAGE_RANGE, FOE_PACE, GUARD_RESERVE, HUNT, OFF_FLOOR_NEAR, SHOOT_RANGE, SIGHT_ARC, SIGHT_GAIN, STOREYS_APART_M,
 };
 use combat::lock::sees;
 use combat::sight::{apart, bearing, off};
@@ -45,6 +45,12 @@ impl Here<'_, '_> {
     #[must_use]
     pub fn feet(&self) -> [f64; 3] {
         [self.fighter.body.x, self.fighter.body.y, self.fighter.body.z]
+    }
+
+    /// Whether it raises a guard: it bears one, and has more than `GUARD_RESERVE` of its Grace to pay for it.
+    #[must_use]
+    pub fn keeps_guard(&self) -> bool {
+        self.numbers.block > 0.0 && self.fighter.grace > GUARD_RESERVE * self.fighter.grace_max
     }
 
     /// The most of a player's walk or run it asks of itself: a foe's share (`FOE_PACE`), an ally's whole.

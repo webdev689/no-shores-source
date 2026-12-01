@@ -8,7 +8,6 @@ use crate::power::Loosed;
 use crate::{PlayerId, Room};
 use combat::fighter::{Action, FighterId};
 use combat::judge::Blow;
-use combat::tuning::STAMINA;
 use combat::{BlowKind, Status, Trim, Verdict, ticks};
 use gear::{Character, Slot};
 
@@ -160,37 +159,37 @@ pub fn trim_by<'a>(traits: impl IntoIterator<Item = &'a str>, forged: impl Fn(&s
     let mut trim = Trim::PLAIN;
     for id in traits {
         match id {
-            "light_grip" => trim.swing_stamina *= 0.85,
-            "weighted" => trim.poise_given *= 1.2,
+            "light_grip" => trim.hit_grace += 3.0,
+            "weighted" => trim.grace_given *= 1.2,
             "keen_edge" => trim.guard_through *= 1.5,
             "quick_hands" => trim.reload *= 0.85,
             "steady_draw" => trim.aimed *= 1.1,
             // Two thirds of the pace aiming, not half.
             "light_stock" => trim.aim_pace *= 4.0 / 3.0,
-            "balanced" => trim.drawn_dodge_stamina *= 0.9,
-            "steady" => trim.drawn_poise_taken *= 0.9,
+            "balanced" => trim.drawn_dodge_grace *= 1.25,
+            "steady" => trim.drawn_grace_taken *= 0.9,
             "honed" => trim.damage *= 1.05,
-            "bloodletter" => trim.kill_stamina += 20.0,
+            "bloodletter" => trim.kill_grace += 20.0,
             "executioner" => trim.on_staggered *= 1.15,
             "riposte_master" => trim.riposte *= 1.25,
             "opportunist" => trim.counter *= 1.25,
             "guardbreaker" => trim.guard_wear *= 1.3,
             "point_blank" => trim.point_blank *= 1.2,
             "long_shot" => trim.long_shot *= 1.15,
-            "second_wind" => trim.regen *= 1.15,
-            "sure_footing" => trim.dodge_stamina *= 0.85,
-            "bulwark" => trim.guard_stamina *= 0.85,
-            // Poise holding 15% more: each blow fills it as much less.
-            "unshaken" => trim.poise_taken /= 1.15,
+            "second_wind" => trim.mend *= 1.15,
+            "sure_footing" => trim.dodge_grace *= 1.5,
+            "bulwark" => trim.guard_grace *= 0.85,
+            // Grace holding 15% more: each blow takes as much less of it.
+            "unshaken" => trim.grace_taken /= 1.15,
             "hardy" => trim.telegraph_taken *= 0.9,
             // The perks that give and take: each trims two numbers, one each way.
             "heavy_head" => {
                 trim.damage *= 1.12;
-                trim.swing_stamina *= 1.2;
+                trim.mend *= 0.8;
             }
             "feather_edge" => {
-                trim.swing_stamina *= 0.75;
-                trim.poise_given *= 0.85;
+                trim.hit_grace += 5.0;
+                trim.grace_given *= 0.85;
             }
             "overdrawn" => {
                 trim.aimed *= 1.2;
@@ -202,28 +201,29 @@ pub fn trim_by<'a>(traits: impl IntoIterator<Item = &'a str>, forged: impl Fn(&s
             }
             "reckless" => {
                 trim.damage *= 1.1;
-                trim.drawn_poise_taken *= 1.2;
+                trim.drawn_grace_taken *= 1.2;
             }
             "guarded" => {
-                trim.drawn_poise_taken *= 0.8;
+                trim.drawn_grace_taken *= 0.8;
                 trim.damage *= 0.95;
             }
             "undertow" => trim.on_low *= 1.3,
             "last_light" => {
                 trim.kill_reload = true;
-                trim.kill_stamina += 25.0;
+                trim.kill_grace += 25.0;
             }
             "tolling" => trim.stagger_given *= 1.5,
             // Coral Guard's bite back and Riptide's Expose are the room's (`atheric.rs`); their numbers here are trims.
-            "coral_guard" => trim.block_stamina += 15.0,
+            "coral_guard" => trim.block_grace += 15.0,
             "riptide" => trim.riposte *= 1.5,
-            "deep_breath" => trim.regen_low *= 1.5,
+            "deep_breath" => trim.mend_low *= 1.5,
             "barnacle" => trim.behind_taken *= 2.0 / 3.0,
-            "ebb" => trim.parry_stamina += 30.0,
+            "ebb" => trim.parry_grace += 30.0,
             "slipstream" => trim.counter *= 1.5,
-            // The factions' armour perks that trim: Lightbearer's healing charges and Shade Step's veiled dodge.
+            // The factions' armour perks that trim: Lightbearer's healing charges and Shade Step's veiled perfect
+            // dodge.
             "lightbearer" => trim.drink_heal *= 1.15,
-            "shade_step" => trim.veiled_dodge_stamina *= 0.8,
+            "shade_step" => trim.veiled_dodge_grace *= 2.0,
             // The Breaches' armour perks that trim: Crystal Skin's blows taken while hale, Lattice Shell's while low.
             "crystal_skin" => trim.hale_taken *= CRYSTAL_SKIN_TAKEN.at(forged(id)),
             "lattice_shell" => trim.low_taken *= LATTICE_SHELL_TAKEN.at(forged(id)),
@@ -297,14 +297,12 @@ impl Room {
         Blow { damage: blow.damage * range, ..blow }
     }
 
-    /// What a verdict sets off of a player's perks: a parry or a block gives the defender back stamina, a block with
+    /// What a verdict sets off of a player's perks: a parry or a block gives the defender back Grace, a block with
     /// Lattice Wall drawn, a perfect dodge in Resonance and a parry in Fracture Expose the foe who struck, a guard
-    /// broken in Shardburst Exposes every foe near the wearer, and a kill gives its striker stamina and may reload
-    /// their weapon at once.
+    /// felled in Shardburst Exposes every foe near the wearer, a blow that lands gives its striker Grace, and a kill
+    /// gives its striker Grace and may reload their weapon at once.
     pub(crate) fn perks_after(&mut self, striker: FighterId, defender: FighterId, verdict: &Verdict, killed: bool) {
-        let back = |fighter: &mut combat::Fighter, stamina: f64| {
-            fighter.stamina = (fighter.stamina + stamina).min(STAMINA);
-        };
+        let back = |fighter: &mut combat::Fighter, grace: f64| fighter.mend(grace);
         // Each Breach perk that goes off, by whether it is Forged.
         let (mut squall_step, mut exposes_striker, mut shardburst) = (false, None, None);
         let guarding = self.striking(defender);
@@ -314,11 +312,11 @@ impl Room {
             let worn = |id: &str| character.has_trait(id).then(|| character.forged_trait(id));
             match verdict {
                 Verdict::Parried => {
-                    back(&mut found.fighter, trim.parry_stamina);
+                    back(&mut found.fighter, trim.parry_grace);
                     exposes_striker = worn("fracture");
                 }
                 Verdict::Blocked { .. } => {
-                    back(&mut found.fighter, trim.block_stamina);
+                    back(&mut found.fighter, trim.block_grace);
                     exposes_striker = character
                         .has_drawn_trait("lattice_wall", guarding)
                         .then(|| character.forged_drawn_trait("lattice_wall", guarding));
@@ -353,14 +351,20 @@ impl Room {
                 self.give(foe, Status::Expose, None, Some(defender));
             }
         }
+        // A shot gives what the loadout it was loosed from gives, whatever is drawn as it lands.
+        let loosed = self.shot_loosed.map(|loosed| loosed.trim);
+        // A blow that harmed: one a shield held whole, or too far below its foe to touch it, mends nothing.
+        let landed = matches!(*verdict, Verdict::Hit { damage, .. } | Verdict::GuardBroken { damage } if damage > 0.0);
+        if landed && let Some(found) = self.players.get_mut(&striker) {
+            let trim = loosed.unwrap_or(found.fighter.trim);
+            back(&mut found.fighter, trim.hit_grace);
+        }
         if !killed {
             return;
         }
-        // A shot's kill gives what the loadout it was loosed from gives, whatever is drawn as it lands.
-        let loosed = self.shot_loosed.map(|loosed| loosed.trim);
         if let Some(found) = self.players.get_mut(&striker) {
             let trim = loosed.unwrap_or(found.fighter.trim);
-            back(&mut found.fighter, trim.kill_stamina);
+            back(&mut found.fighter, trim.kill_grace);
             if trim.kill_reload && matches!(found.fighter.action, Action::Reload { .. }) {
                 found.fighter.action = Action::Idle;
             }

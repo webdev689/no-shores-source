@@ -18,20 +18,15 @@ import type { RoomLink, Snapshot } from '../network/roomConnection.ts';
 import type { CombatRules, Fired, Glanced } from '../rules/combatRules.ts';
 import { BODY_FLOATS, type Body, type Controls, type MovementRules, bodyOf } from '../rules/movementRules.ts';
 import { type FighterView, fighterView, glanceFrom, glanceView, intentOf, trimmed } from '../rules/fighters.ts';
+import { ACTION_AT, ARMS_AT, BLOWS_AT, MISSED_PARRY_AT } from '../rules/fighters.ts';
 import type { AbilityState } from './abilityBar.ts';
 import { type AimRing, abilitiesAt } from './casting.ts';
 import { EVENT } from './cues.ts';
 import { Foresight } from './foresight.ts';
 import { SpellEffects } from './spellEffects.ts';
 
-/** Where the combat crate keeps, in a fighter's whole numbers, its arms, its swings so far (a swing begun moves it on)
- *  and its action's kind (0 at rest, 1 swinging, 12 for the dead), a swing's stroke the first of its numbers. */
-const ARMS_AT = BODY_FLOATS + 1;
-const BLOWS_AT = BODY_FLOATS + 21;
-const ACTION_AT = BODY_FLOATS + 23;
-/** Where it keeps the ticks since a parry window passed unused (0 once a press may open another), and where its arms
- *  code keeps the ranged weapon's number. */
-const MISSED_PARRY_AT = BODY_FLOATS + 19;
+/** Where an arms code keeps the ranged weapon's number. A swing begun moves the swings so far on (`BLOWS_AT`); the
+ *  action's kind is 0 at rest, 1 swinging, 12 for the dead, a swing's stroke the first of its numbers. */
 const RANGED_SHIFT = 8;
 const IDLE = 0;
 const ATTACK = 1;

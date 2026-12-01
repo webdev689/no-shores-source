@@ -90,7 +90,7 @@ export const interfaceVolume = (): number => volumeOf(VOLUME_KEY, VOLUME_FIRST);
 
 export function setInterfaceVolume(volume: number): void {
   const kept = keepVolume(VOLUME_KEY, volume);
-  if (master) master.gain.value = kept * LEVEL;
+  if (master) eased(master, kept * LEVEL);
 }
 
 /** The world's volume, 0 to 1. */
@@ -98,7 +98,7 @@ export const worldVolume = (): number => volumeOf(WORLD_KEY, WORLD_FIRST);
 
 export function setWorldVolume(volume: number): void {
   const kept = keepVolume(WORLD_KEY, volume);
-  if (world) world.gain.value = kept;
+  if (world) eased(world, kept);
 }
 
 /** Where the world's sounds play: this engine's context, through the world's volume; null before the first press or
@@ -112,9 +112,14 @@ export function worldOutput(): { readonly audio: AudioContext; readonly out: Aud
 /** The master volume over every sound, 0 to 1. */
 export const masterVolume = (): number => volumeOf(ALL_KEY, ALL_FIRST);
 
+/** A volume moved to `level` over a few hundredths of a second: set at once while a slider is dragged, it zippers. */
+function eased(node: GainNode, level: number): void {
+  node.gain.setTargetAtTime(level, node.context.currentTime, 0.015);
+}
+
 export function setMasterVolume(volume: number): void {
   const kept = keepVolume(ALL_KEY, volume);
-  if (all) all.gain.value = kept;
+  if (all) eased(all, kept);
 }
 
 /** The music's volume, 0 to 1. */
@@ -122,7 +127,7 @@ export const musicVolume = (): number => volumeOf(MUSIC_KEY, MUSIC_FIRST);
 
 export function setMusicVolume(volume: number): void {
   const kept = keepVolume(MUSIC_KEY, volume);
-  if (music) music.gain.value = kept;
+  if (music) eased(music, kept);
 }
 
 /** The ambience's volume, 0 to 1. */
@@ -130,7 +135,7 @@ export const ambienceVolume = (): number => volumeOf(AMBIENCE_KEY, AMBIENCE_FIRS
 
 export function setAmbienceVolume(volume: number): void {
   const kept = keepVolume(AMBIENCE_KEY, volume);
-  if (ambience) ambience.gain.value = kept;
+  if (ambience) eased(ambience, kept);
 }
 
 /** A bus of this engine's, through its volume; null before the first press or key wakes it, or with it silenced. */

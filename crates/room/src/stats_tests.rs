@@ -19,10 +19,10 @@ fn a_sword_fights_with_its_class_numbers() {
     let held = weapon(WeaponClass::Sword);
     assert_eq!(trim, Trim::PLAIN);
     assert_eq!(sword.loadout, Loadout::Melee);
-    assert_eq!([sword.impact, sword.stamina], [held.damage * PLAYER_HARM, held.stamina]);
+    assert_eq!([sword.impact, sword.hit_grace], [held.damage * PLAYER_HARM, 0.0], "a plain blade mends nothing");
     assert_eq!(sword.reach, combat::strike::stroke_reach(WeaponClass::Sword, Stroke::DownLeft, true));
     assert!(sword.reach > held.reach, "a player's blow reaches past its class's own, to a body's middle");
-    assert_eq!(sword.poise, held.weight * POISE_PER_WEIGHT);
+    assert_eq!(sword.grace, held.weight * GRACE_PER_WEIGHT);
     assert_eq!(sword.rate, 1.0 / (f64::from(swing_ticks(WeaponClass::Sword).1) * TICK_SECONDS));
     assert_eq!(sword.hands, Hands::Free, "a sword alone leaves the left hand for a torch");
     assert_eq!([sword.aimed, sword.ammo, sword.aim_pace], [0.0; 3], "a blade shoots nothing");
@@ -32,13 +32,15 @@ fn a_sword_fights_with_its_class_numbers() {
 fn traits_move_the_numbers_they_trim() {
     let (plain, _) = stats(Kind::Sword, NONE);
     let (light, trim) = stats(Kind::Sword, ["light_grip"]);
-    assert_eq!(trim.swing_stamina, 0.85);
-    assert!((light.stamina - plain.stamina * 0.85).abs() < 1e-9, "Light Grip costs 15% less a swing");
+    assert_eq!(trim.hit_grace, 3.0);
+    assert_eq!(light.hit_grace, 3.0, "Light Grip mends 3 Grace a blow landed");
     let (heavy, _) = stats(Kind::Sword, ["heavy_head", "honed"]);
     assert!((heavy.impact - plain.impact * 1.12 * 1.05).abs() < 1e-9, "both strike harder, together");
-    assert!(heavy.stamina > plain.stamina, "Heavy Head's cost stands beside its gain");
+    assert!(heavy.mend < plain.mend, "Heavy Head's cost stands beside its gain");
     let (weighted, _) = stats(Kind::Sword, ["weighted"]);
-    assert!((weighted.poise - plain.poise * 1.2).abs() < 1e-9);
+    assert!((weighted.grace - plain.grace * 1.2).abs() < 1e-9);
+    let (feather, _) = stats(Kind::Sword, ["feather_edge"]);
+    assert!(feather.hit_grace == 5.0 && (feather.grace - plain.grace * 0.85).abs() < 1e-9, "it gives and it takes");
 }
 
 #[test]
@@ -59,7 +61,7 @@ fn a_gun_shoots_its_shot_and_carries_its_ammunition() {
     assert_eq!(gun.loadout, Loadout::Ranged);
     assert_eq!(gun.impact, damage * PLAYER_HARM * combat::shots::QUICK_POWER, "a quick shot's share");
     assert_eq!(gun.aimed, gun.impact * combat::shots::AIMED_POWER, "a gun aims at once to its full power");
-    assert_eq!([gun.flight, gun.stamina, gun.reach], [speed, 0.0, 0.0]);
+    assert_eq!([gun.flight, gun.hit_grace, gun.reach], [speed, 0.0, 0.0]);
     assert_eq!(gun.ammo, f64::from(gear::ammo::capacity(Kind::Thunderlock).expect("a gun carries shots")));
     assert_eq!(gun.hands, Hands::Both, "held in both hands, no torch");
     assert!(stats(Kind::Thunderlock, ["quick_hands"]).0.rate > gun.rate, "Quick Hands reloads sooner");
@@ -84,12 +86,15 @@ fn armour_has_no_weapon_numbers_but_moves_the_body_its_perks_trim() {
     let (helm, trim) = stats(Kind::Head, ["second_wind", "unshaken"]);
     assert_eq!(helm.loadout, Loadout::None);
     assert_eq!([helm.impact, helm.rate, helm.ammo], [0.0; 3]);
-    assert!((trim.regen - 1.15).abs() < 1e-9 && (trim.poise_taken - 1.0 / 1.15).abs() < 1e-9);
-    assert_eq!(plain.stamina_back, 45.0, "a body rests back 45 stamina a second");
-    assert_eq!([plain.dodge_cost, plain.poise_held, plain.healing], [DODGE_STAMINA, PLAYER_POISE, DRINK_HEALS]);
-    assert!((helm.stamina_back - 45.0 * 1.15).abs() < 1e-9, "Second Wind: back 15% faster");
-    assert!((helm.poise_held - PLAYER_POISE * 1.15).abs() < 1e-9, "Unshaken: poise holds 15% more");
-    assert_eq!(stats(Kind::Legs, ["sure_footing"]).0.dodge_cost, DODGE_STAMINA * 0.85);
+    assert!((trim.mend - 1.15).abs() < 1e-9 && (trim.grace_taken - 1.0 / 1.15).abs() < 1e-9);
+    assert_eq!(plain.mend, 25.0, "a body at rest mends 25 Grace a second");
+    assert_eq!(
+        [plain.dodge_mend, plain.grace_held, plain.healing],
+        [DODGE_MEND * PLAYER_GRACE, PLAYER_GRACE, DRINK_HEALS]
+    );
+    assert!((helm.mend - 25.0 * 1.15).abs() < 1e-9, "Second Wind: mends 15% faster");
+    assert!((helm.grace_held - PLAYER_GRACE * 1.15).abs() < 1e-9, "Unshaken: Grace holds 15% more");
+    assert_eq!(stats(Kind::Legs, ["sure_footing"]).0.dodge_mend, DODGE_MEND * PLAYER_GRACE * 1.5);
     assert!((stats(Kind::Torso, ["lightbearer"]).0.healing - DRINK_HEALS * 1.15).abs() < 1e-9);
 }
 
@@ -117,7 +122,7 @@ fn an_items_trim_is_what_wearing_it_trims_a_player() {
 }
 
 /// The ticks at which a player holding `kind`'s arms, trimmed by `traits`, swings or shoots, holding a stroke or the
-/// trigger for `ticks` ticks as combat steps them, their stamina kept full.
+/// trigger for `ticks` ticks as combat steps them.
 fn paced(kind: Kind, traits: &[&str], ticks: u32) -> Vec<u32> {
     let (shown, trim) = stats(kind, traits.iter().copied());
     let mut fighter = combat::fighter::player(movement::standing(0.0, 0.0), loadout_arms(kind));
@@ -131,7 +136,6 @@ fn paced(kind: Kind, traits: &[&str], ticks: u32) -> Vec<u32> {
     for tick in 0..ticks {
         let (next, happening) = step_fighter(&fighter, &intent, &around);
         fighter = next;
-        fighter.stamina = combat::tuning::STAMINA;
         if matches!(happening, Some(Happening::Swung(_) | Happening::Loosed(_))) {
             at.push(tick);
         }
@@ -179,7 +183,7 @@ fn a_blows_impact_is_what_the_room_strikes_a_foe_of_level_0_with() {
         kind: BlowKind::Swing(Stroke::DownLeft),
         from: [0.0, 0.0],
         damage: weapon(WeaponClass::Sword).damage,
-        poise: 0.0,
+        grace: 0.0,
         guard: 0.0,
         parryable: true,
         blockable: true,
@@ -198,17 +202,17 @@ fn a_blows_impact_is_what_the_room_strikes_a_foe_of_level_0_with() {
 fn a_weapons_finish_moves_the_body_while_it_is_drawn() {
     let (plain, _) = stats(Kind::Sword, NONE);
     let (reckless, _) = stats(Kind::Sword, ["reckless"]);
-    assert!(reckless.impact > plain.impact && reckless.poise_held < plain.poise_held, "it gives and it takes");
+    assert!(reckless.impact > plain.impact && reckless.grace_held < plain.grace_held, "it gives and it takes");
     let (balanced, trim) = stats(Kind::Sword, ["balanced"]);
     let mut fighter = combat::fighter::player(movement::standing(0.0, 0.0), loadout_arms(Kind::Sword));
     fighter.trim = trim;
     assert!(
-        (balanced.dodge_cost - fighter.dodge_stamina()).abs() < 1e-9,
-        "a dodge with it drawn costs what combat takes"
+        (balanced.dodge_mend - fighter.dodge_mend()).abs() < 1e-9,
+        "a perfect dodge with it drawn mends what combat mends"
     );
-    assert!(balanced.dodge_cost < plain.dodge_cost);
+    assert!(balanced.dodge_mend > plain.dodge_mend);
     let (guarded, _) = stats(Kind::Bow, ["guarded"]);
-    assert!(guarded.poise_held > stats(Kind::Bow, NONE).0.poise_held, "a bow's finish too");
+    assert!(guarded.grace_held > stats(Kind::Bow, NONE).0.grace_held, "a bow's finish too");
 }
 
 #[test]

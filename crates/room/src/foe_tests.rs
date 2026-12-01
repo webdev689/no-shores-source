@@ -152,7 +152,7 @@ fn turns_at(dominating: bool) -> (usize, f64, f64) {
                 kind: BlowKind::Swing(Stroke::Down),
                 from: [0.0, 0.0],
                 damage: 25.0,
-                poise: 0.0,
+                grace: 0.0,
                 guard: 0.0,
                 parryable: true,
                 blockable: true,
@@ -162,7 +162,7 @@ fn turns_at(dominating: bool) -> (usize, f64, f64) {
                 element: 0,
                 crit: false,
             };
-            room.settle(&blow, How::Swing, brute, Verdict::Hit { damage: 25.0, poise: 0.0 }, None);
+            room.settle(&blow, How::Swing, brute, Verdict::Hit { damage: 25.0, grace: 0.0 }, None);
             room.foes.get_mut(&brute).unwrap().fighter.health = room.foes[&brute].fighter.health_max;
         }
         let whole = room.players[&player].fighter.health_max;

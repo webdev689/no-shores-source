@@ -252,10 +252,7 @@ impl Room {
     pub(crate) fn scrivener_warded(&self, id: FighterId, after: combat::Fighter) -> combat::Fighter {
         let Some(fight) = self.breach.as_ref().map(|breach| &breach.fights.choir) else { return after };
         match fight.warded.filter(|_| fight.scrivener == Some(id)) {
-            Some(held) => {
-                let action = if after.dead() { combat::Action::Idle } else { after.action };
-                combat::Fighter { health: held, action, ..after }
-            }
+            Some(held) => combat::Fighter { health: held, ..after.held_from_death() },
             None => after,
         }
     }

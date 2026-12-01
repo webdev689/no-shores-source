@@ -19,9 +19,8 @@ const view: FighterView = {
   arms: 0,
   health: 100,
   healthMax: 100,
-  stamina: 100,
-  poise: 0,
-  poiseMax: 40,
+  grace: 100,
+  graceMax: 100,
   target: null,
   action: { kind: 'idle' },
 };
@@ -126,10 +125,10 @@ test('a foe’s plate shows its debuffs beside its bar', () => {
 test('the vitals show the player’s buffs under their bars, and never rest while a buff holds', () => {
   const vitals = new Vitals();
   const hasted = { ...view, statuses: { ...none, haste: 360 } };
-  for (let frame = 0; frame < 12; frame++) vitals.update(hasted, 0.5, false, false);
+  for (let frame = 0; frame < 12; frame++) vitals.update(hasted, 0.5, false);
   assert.equal(vitals.resting, false, 'awake while Hasted');
   assert.ok(allOf(vitals.node()).some((node) => node.label?.startsWith('Hasted')));
-  for (let frame = 0; frame < 12; frame++) vitals.update({ ...view, statuses: none }, 0.5, false, false);
+  for (let frame = 0; frame < 12; frame++) vitals.update({ ...view, statuses: none }, 0.5, false);
   assert.equal(vitals.resting, true, 'at rest once it ends');
 });
 

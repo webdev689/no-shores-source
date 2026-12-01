@@ -78,7 +78,7 @@ fn send(room: &mut Room, player: PlayerId, input: Input) {
 fn provoke(room: &mut Room, player: PlayerId, struck: bool) {
     let boss = boss_of(room);
     if struck {
-        let seen = ::foes::Seen::Struck { by: player, verdict: combat::Verdict::Hit { damage: 1.0, poise: 0.0 } };
+        let seen = ::foes::Seen::Struck { by: player, verdict: combat::Verdict::Hit { damage: 1.0, grace: 0.0 } };
         ::foes::notice(&mut room.foes.get_mut(&boss).unwrap().brain, boss, &seen, room.clock);
     }
     for _ in 0..900 {

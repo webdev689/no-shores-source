@@ -21,7 +21,7 @@ pub struct Shot {
 }
 
 /// What each weapon's shot does: speed (0 for a ball, which arrives at once), damage at a full draw, weight against
-/// poise and guards, and the ticks before it shoots again: the first person's firing frames and its reload.
+/// Grace and guards, and the ticks before it shoots again: the first person's firing frames and its reload.
 #[must_use]
 pub fn shot_numbers(ranged: Ranged) -> (f64, f64, f64, u32) {
     match ranged {

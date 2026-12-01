@@ -18,6 +18,11 @@ import {
 
 type Send = (ops: AudioOp[], transfer: Transferable[]) => void;
 
+/** How far the worker's clock runs ahead of the page's last word: the page's clock steps by its audio callbacks (10 ms
+ *  to 20 ms) and a batch takes time to cross, so a sound begun at the page's own now would reach it already past, its
+ *  attack cut to a click. Every sound begins this much later instead. */
+const CLOCK_LEAD_S = 0.025;
+
 /** One frame of the stand-ins' talk with the page: the calls waiting to go, and what each number stands for here. */
 class Link {
   private ops: AudioOp[] = [];
@@ -272,11 +277,16 @@ class StandBuffer extends StandIn {
     target.set(this.getChannelData(channel).subarray(start, start + target.length));
   }
   /** shortcut: its samples are copied to the page, not moved, so the game still reads them; were the page's memory
-   *  to tell, move them once the game is found never to read a buffer it has played. */
+   *  to tell, move them once the game is found never to read a buffer it has played. The copy itself is moved, never
+   *  copied a second time on its way. */
   override ship(): void {
     if (this.shipped) return;
     this.shipped = true;
-    link?.say(['buffer', this.id, this.channels.map((data) => data.slice()), this.sampleRate]);
+    const copies = this.channels.map((data) => data.slice());
+    link?.say(
+      ['buffer', this.id, copies, this.sampleRate],
+      copies.map((copy) => copy.buffer),
+    );
   }
 }
 
@@ -320,12 +330,12 @@ class StandContext extends EventTarget {
   get state(): AudioContextState {
     return link?.heard.state ?? 'suspended';
   }
-  /** The page's clock as it last said, run on since while it runs; never backwards. */
+  /** The page's clock as it last said, run on since while it runs, and CLOCK_LEAD_S ahead of it; never backwards. */
   get currentTime(): number {
     const heard = link?.heard;
     if (!heard) return 0;
     const since = heard.state === 'running' ? (performance.timeOrigin + performance.now() - heard.at) / 1000 : 0;
-    this.shown = Math.max(this.shown, heard.time + Math.max(0, since));
+    this.shown = Math.max(this.shown, heard.time + Math.max(0, since) + CLOCK_LEAD_S);
     return this.shown;
   }
 

@@ -139,7 +139,7 @@ fn a_foe_stood_on_the_wreck_fights_at_its_own_rank_s_strength_as_anywhere() {
         let (foe, same) = (&story.foes[&on_wreck], &plain.foes[&anywhere]);
         assert_eq!(foe.brain.rank, same.brain.rank);
         assert_eq!(foe.fighter.health_max, same.fighter.health_max, "type {number} at its own health");
-        assert_eq!(foe.fighter.poise_max, same.fighter.poise_max);
+        assert_eq!(foe.fighter.grace_max, same.fighter.grace_max);
     }
 }
 
@@ -238,7 +238,7 @@ fn a_tithe_mate_brought_in_at_major_rank_is_a_major_in_every_way_the_rules_read(
     let numbers = foe.brain.numbers();
     assert!(!numbers.elite && !numbers.feints, "no elite's look or blows");
     assert_eq!(numbers.shapes, major.shapes, "a Major's blows");
-    assert_eq!(foe.fighter.poise_max, major.poise);
+    assert_eq!(foe.fighter.grace_max, major.grace);
     let elite = ::foes::foe_type(11).expect("a type").numbers(Rank::Elite, 1);
     assert!(major.health < elite.health, "a Major's health, under an elite's");
 }

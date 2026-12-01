@@ -26,6 +26,8 @@ export const walking = (): Readonly<Walk> | null => walk;
 
 /** Begins a walk at `task` of the story, its test rooms named by `instance`. */
 export function beginWalk(instance: string, task: number, reelOnly = false): void {
+  // Begun at the Launch and again as its mark is taken: the one walk, as far as it has gone.
+  if (walk?.instance === instance) return;
   walk = { instance, task, reelOnly, entered: false };
 }
 

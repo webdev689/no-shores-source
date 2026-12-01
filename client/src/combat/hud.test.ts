@@ -14,7 +14,10 @@ import { vitalsDepth } from './hudLayout.ts';
 import type { GearState } from '../network/gearMessages.ts';
 import { KINDS, WORN } from '../player/gear.ts';
 import { cameraOf } from './plateSight.ts';
-import { allOf, coloursDrawn, fakeInterface, laidOf, wordsIn } from './nodes.test.ts';
+import { allOf, fakeInterface, fakeRenderer, laidOf, wordsIn } from './nodes.test.ts';
+import { drawLaid } from '../ui/drawLaid.ts';
+import type { UiRenderer } from '../ui/uiRenderer.ts';
+import { withMotionReduced } from './page.test.ts';
 
 const standing: FighterView = {
   x: 0,
@@ -28,9 +31,8 @@ const standing: FighterView = {
   arms: 0,
   health: 100,
   healthMax: 100,
-  stamina: 100,
-  poise: 0,
-  poiseMax: 35,
+  grace: 100,
+  graceMax: 100,
   target: null,
   action: { kind: 'idle' },
 };
@@ -47,13 +49,23 @@ const bare = (more: Partial<HudFrame> = {}): HudFrame => ({
   events: [],
   player: 1,
   firstPerson: false,
-  pressed: false,
   lost: null,
   groundAt: null,
   ...more,
 });
 /** The display's nodes as `hud` last kept them, drawn by an interface over a 1280 by 720 view. */
 const drawn = (hud: Hud, width = 1280, height = 720): Node => hud.node(fakeInterface(width, height));
+
+test('the veil stands alone, so a display fallen away for a death still says the link is joining again', () => {
+  const hud = new Hud();
+  hud.update(bare({ own: dead, rejoining: true }), 1 / 60);
+  const alone = hud.veilAlone();
+  assert.ok(alone && wordsIn(alone).includes('Reconnecting…'), 'the veil alone says it');
+  assert.ok(!wordsIn(hud.node(fakeInterface(1280, 720), false)).includes('Reconnecting…'), 'the rest leaves it out');
+  assert.ok(wordsIn(drawn(hud)).includes('Reconnecting…'), 'and the whole display holds it');
+  hud.update(bare({ own: standing }), 1 / 60);
+  assert.equal(hud.veilAlone(), null, 'none while nothing is to be said');
+});
 
 test('the veil is blood for a death, plain for a link joining again or lost, and none otherwise', () => {
   assert.equal(veilOf({ own: standing, lost: null }), null);
@@ -98,7 +110,7 @@ test('words over the world carry a hard outline all round, and the display stand
   const hud = new Hud();
   hud.update(
     bare({
-      own: { ...standing, action: { kind: 'overreach', left: 20 } },
+      own: { ...standing, grace: 0, action: { kind: 'staggered', left: 20, cause: 'felled' } },
       ammo: 4,
       crosshair: { reticle: 'pistolet', charge: null, reach: null },
     }),
@@ -106,7 +118,7 @@ test('words over the world carry a hard outline all round, and the display stand
   );
   const root = drawn(hud);
   const words = allOf(root).filter((node) => node.text);
-  assert.ok(words.length >= 2, 'the poise’s word and the shots');
+  assert.ok(words.length >= 3, 'Grace’s word, Grace Felled and the shots');
   assert.ok(
     words.every((node) => node.text?.edge === 'halo'),
     'each outlined',
@@ -118,11 +130,28 @@ test('words over the world carry a hard outline all round, and the display stand
   );
 });
 
-test('with reduced motion asked for, neither the low health nor the empty stamina blinks: each holds its warning', () => {
-  // The vitals' own clock: a warning shown with motion reduced stands every frame (see vitals.ts' barNode).
-  const hud = new Hud();
-  hud.update(bare({ own: { ...standing, health: 10, stamina: 0 }, pressed: true }), 1 / 60);
-  assert.ok(coloursDrawn(drawn(hud)).size > 0);
+/** The keys of the tiles `root` draws: a warning's frame is the tile keyed by its bar's name and height. */
+function tilesDrawn(root: Node): Set<string> {
+  const keys = new Set<string>();
+  const renderer = {
+    ...fakeRenderer(),
+    tileTexels: (key: string) => (keys.add(key), { x: 0, y: 0, width: 1, height: 1, layer: 0 }),
+  } as unknown as UiRenderer;
+  const state = { clock: 0, field: () => null, focused: () => false, state: () => 'rest' as const };
+  drawLaid(renderer, laidOf(root), 1, { ...state, fieldScroll: new Map() });
+  return keys;
+}
+
+test('with reduced motion asked for, neither the low health nor the low Grace blinks: each holds its warning', () => {
+  withMotionReduced(true, () => {
+    const hud = new Hud();
+    // A second of frames, longer than a blink's whole round.
+    for (let frame = 0; frame < 60; frame++) {
+      hud.update(bare({ own: { ...standing, health: 10, grace: 10 } }), 1 / 60);
+      const tiles = tilesDrawn(drawn(hud));
+      assert.ok(tiles.has('bar frame health 12') && tiles.has('bar frame grace 10'), `both warn at frame ${frame}`);
+    }
+  });
 });
 
 test('the plates on foot are the sizes the sea draws its own at, a Minor’s bar short and thin, an Elite’s long', () => {
@@ -226,7 +255,6 @@ test('the display holds the soft lock’s foe’s plate wherever it stands, and 
       events: [],
       player: 1,
       firstPerson: false,
-      pressed: false,
       lost: null,
       groundAt: groundAt ?? null,
     };
@@ -331,7 +359,6 @@ test("the compass marks where the roads' next goal stands, at its bearing or hel
     events: [],
     player: 1,
     firstPerson: false,
-    pressed: false,
     lost: null,
     groundAt: null,
   };
@@ -358,7 +385,6 @@ test('an arrow to a threat off the screen stands clear of what the page keeps be
       events: [],
       player: 1,
       firstPerson: false,
-      pressed: false,
       lost: null,
       groundAt: null,
     },
@@ -398,7 +424,6 @@ test('the screen’s red edge comes for a blow the player takes, never for their
     events: [],
     player: 1,
     firstPerson: false,
-    pressed: false,
     lost: null,
     groundAt: null,
   };
@@ -446,7 +471,6 @@ test('a resize across the display’s steps lays its corners again each way, and
     events: [],
     player: 1,
     firstPerson: false,
-    pressed: false,
     lost: null,
     groundAt: null,
   });

@@ -112,7 +112,8 @@ code:
 What a player wears and how it makes them stronger, after Destiny 1 at launch
 ([[Gear and Power Follow Destiny 1 Vanilla]]): items of five rarities whose nodes are unlocked by XP and bought with
 materials, armour whose Prestige carries the player past level 20, and sealed Vestiges opened in a social space. Every
-number is one of [[Gear as Claude Shapes It]].
+number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
+[[Grace as Claude Builds It]]'s, by [[Stamina and Poise Become Grace, After Sekiro's Posture]].
 
 ## How it works
 
@@ -267,16 +268,16 @@ number is one of [[Gear as Claude Shapes It]].
   weapon's stroke or trigger and holds the rates to it. Damage is a player's on a foe of level 0, half again as the
   room strikes a foe (`PLAYER_HARM`), before the Attack and the levels weigh it. A Melee loadout's: a diagonal blow's
   damage (a pair's at its pair's share), blows a second, how far the blow reaches from the feet to a body's middle, the
-  poise it fills and the stamina a swing costs. A Ranged one's: a quick shot's damage (three fifths of its weapon's, a
-  bow's two fifths) and a full draw's, shots a second (the tick a reload ends begins nothing, so the next shot comes a
-  tick after it; a pair of pistolets fires twice, the left a brace's gap and a tick after the right, then reloads), the
-  poise a shot fills (its weight's alone), the shots it carries (`ammo::capacity`), how fast an arrow or a bolt flies (a
-  ball at once) and the share of the pace kept aiming. How either is held: a hand free (the page says nothing of it), a
-  shield, a pair, or both hands (a two-handed blade, a bow, a crossbow, a thunderlock). Any item's body numbers, which
-  armour shows: the stamina back a second resting, a dodge's cost, the poise held before a stagger and a healing
-  charge's share; a weapon's with its finish's trims while it is drawn. The browser asks them of the room's module
-  (`fighter_item_stats`), as it predicts the player's fighter; an Atheric's intrinsic counts only at its catalogue
-  entry's rarity, as the room counts it.
+  Grace it takes from a foe and the Grace a blow it lands mends. A Ranged one's: a quick shot's damage (three fifths of
+  its weapon's, a bow's two fifths) and a full draw's, shots a second (the tick a reload ends begins nothing, so the
+  next shot comes a tick after it; a pair of pistolets fires twice, the left a brace's gap and a tick after the right,
+  then reloads), the Grace a shot takes (its weight's alone), the shots it carries (`ammo::capacity`), how fast an arrow
+  or a bolt flies (a ball at once) and the share of the pace kept aiming. How either is held: a hand free (the page says
+  nothing of it), a shield, a pair, or both hands (a two-handed blade, a bow, a crossbow, a thunderlock). Any item's
+  body numbers, which armour shows: the Grace mended a second resting, what a perfect dodge mends, the Grace held before
+  a fell and a healing charge's share; a weapon's with its finish's trims while it is drawn. The browser asks them of
+  the room's module (`fighter_item_stats`), as it predicts the player's fighter; an Atheric's intrinsic counts only at
+  its catalogue entry's rarity, as the room counts it.
 - **Items as themselves.** A Boss's kill always leaves each player who struck it an item, not sealed, and a Miniboss's
   35 times in 100, each beside its Vestige and by a roll of its own, raised by the tier as the Vestige is
   (`vestige::found_items`, `loot_kill`). It is made as a Vestige of its rank's colours, opened, would make it, for any
@@ -364,7 +365,8 @@ number is one of [[Gear as Claude Shapes It]].
 - **Perks.** The traits a player's worn gear gives make a trim of combat's numbers, which their fighter carries, so
   their browser predicts it to the bit ([[Combat]]). The room adds what only it knows the moment of: Honed, Executioner,
   Undertow, Exploit, Attuned, Thunderhead, Shared Flame and From the Dark as a blow is struck, Point Blank and Long Shot
-  by the ground a shot covered, the stamina a kill, a parry or a block gives back, with Last Light's reload, the verbs
+  by the ground a shot covered, the Grace a blow landed, a kill, a parry or a block gives back, with Last Light's
+  reload, the verbs
   ("Verbs", below) and the Atherics' own ("Atherics", below). A player's
   perks are the armour's and the drawn loadout's alone: the other loadout's wait until it is drawn, and drawing its
   sends the new trim to them at once. A shot takes the Ranged loadout's, a swing the drawn one's. No weapon's perk
@@ -402,11 +404,12 @@ number is one of [[Gear as Claude Shapes It]].
   Great Axe, Longshore the Greatsword, Mooring Chain, Breakwater, Stormpetrel, Harpooner, Quarterdeck, Signal Pair the
   double pistolet and Broadside. Eleven Atheric weapons, one or more for each family ("Atherics", below).
 - **Perks that give and take**, as Destiny 1's rolls traded one strength for another, offered among their column's
-  others and trimmed as any perk is: Heavy Head (Melee handling) strikes 12% harder for a swing 20% dearer; Feather
-  Edge (Melee handling) swings for 25% less stamina and fills a foe's poise 15% less; Overdrawn (Ranged handling) aims
-  20% harder and reloads 20% slower; Hair Trigger (Ranged handling) reloads 25% faster and aims 10% softer; Reckless
-  (finish) strikes 10% harder while blows fill the player's poise 20% more with it drawn; Guarded (finish) the
-  other way, 20% less poise for 5% softer.
+  others and trimmed as any perk is: Heavy Head (Melee handling) strikes 12% harder for Grace that mends 20% slower
+  while it is drawn; Feather Edge (Melee handling) mends 5 Grace a blow landed and takes 15% less of a foe's from a
+  blow that lands; Overdrawn (Ranged handling) aims 20% harder and reloads 20% slower; Hair Trigger (Ranged handling)
+  reloads 25% faster and aims 10% softer; Reckless (finish) strikes 10% harder while blows that land take 20% more of
+  the player's Grace with it drawn; Guarded (finish) the other way, 20% less Grace lost for 5% softer. A guard's Grace
+  is Bulwark's and Guardbreaker's alone.
 - **A character kept with two hands** is read once into the loadouts (`gear::old_hands`), losing nothing. The main
   hand's piece takes its slot by its kind: a sword, dagger or mace with a shield beside it becomes its "& Shield",
   beside its twin their pair; a lone dagger becomes Double Daggers, an axe a Great Axe. A named weapon takes its named
@@ -445,8 +448,8 @@ player while they are in it (`room::perks`). A blow lands when it strikes, is bl
   reach (none beside them alone); Shared Flame (weapon) strikes 10% harder while its striker is Linked; Lightbearer
   (armour) heals 15% more with each healing charge, a trim. The Veiled's: Nightfall (melee) Veils its striker for 3 s
   on a riposte that lands; From the Dark (weapon) crits a blow or shot struck or loosed while its striker is Veiled,
-  the one that ends the veil; Shade Step (armour) makes a dodge while Veiled cost 20% less stamina, a trim. Shared
-  Flame and From the Dark take the striker's statuses as the blow is struck or the shot loosed. Every number is
+  the one that ends the veil; Shade Step (armour) makes a perfect dodge while Veiled mend twice the Grace, a trim.
+  Shared Flame and From the Dark take the striker's statuses as the blow is struck or the shot loosed. Every number is
   Claude's, in [[Gear as Claude Shapes It]] ("The factions' perks").
 - **The Breaches' perks** ([[Breaches Roll From a Perk Pool of Their Own]]). Thirteen perks, the Breaches' own
   (`breach` in `content/gear/traits.json`), which no shared pool and no faction offers and which fit only a Breach's
@@ -516,12 +519,12 @@ shape.
     Charged.
   - The Drowned Oath, a sword. Undertow: blows on a foe below half its health strike 30% harder. Pulled Under: a kill
     strikes the foes within 4 m of the slain for a third of the blow, in Cosmic, and Exposes each it lands on.
-  - Lanternfall, a thunderlock. Last Light: a kill reloads it at once and gives back 25 stamina. Lantern's Wake: a
+  - Lanternfall, a thunderlock. Last Light: a kill reloads it at once and gives back 25 Grace. Lantern's Wake: a
     kill bursts in Blaze, half the shot on the foes within 4 m of the slain. No Vestige or Shape gives it: it comes
     from its Atheric bounty alone ([[Passages]]).
-  - The Last Bell, a warhammer. Tolling: a foe it staggers by poise stays staggered half again as long. Knell: a blow
-    that staggers a foe by poise strikes the foes within 5 m of it for a quarter of the blow, in Volt.
-  - The Reefwall, a Sword & Shield. Coral Guard: a blow it blocks gives back 15 stamina and bites its striker for a
+  - The Last Bell, a warhammer. Tolling: a foe it fells stays Felled half again as long. Knell: a blow that fells a
+    foe strikes the foes within 5 m of it for a quarter of the blow, in Volt.
+  - The Reefwall, a Sword & Shield. Coral Guard: a blow it blocks gives back 15 Grace and bites its striker for a
     fifth of the blow. Riptide: a riposte strikes 50% harder and Exposes its foe.
   - Saltfang, Double Daggers. Thousand Cuts: each swing in a row landed on one foe strikes 10% harder than the last,
     to 50%, its row counted as Exposing Strikes' is ("Verbs"). Bleed the Tide: a kill gives Haste for 4 s.
@@ -550,7 +553,7 @@ shape.
   the Anima as any kill does, counts for the worn Art by the element it carries (Recharge, Zeal, Dread: [[Arts]]), and
   pays and shares as a kill of that loadout's; the Crit status crits it as it does any blow.
 - **Where they play.** What a trim can hold is in the trim, which the browser predicts: Undertow, Last Light, Tolling,
-  Coral Guard's stamina and Riptide's 50%. The rest is the room's alone, as the verbs are (`room::atheric`); what it
+  Coral Guard's Grace and Riptide's 50%. The rest is the room's alone, as the verbs are (`room::atheric`); what it
   counts (Call and Answer's shot, Swell's kills and their time, The Ninth's swings, the rows Thousand Cuts shares
   with Exposing Strikes, and Strikethrough's row of shots on one foe) is kept for each player while they are in the
   room. Every Hand is the room's too, as a foe's shield takes the shot (`Room::shielded`).
@@ -924,8 +927,8 @@ the Tack in
   drawn alike) and a sea island's dungeon. A Breach's foes are drawn so too, its encounters' and its Waking's, each from
   its own number (`breach_shield`), but never its bells or Watchers. A foe a Boss calls stands with none, as does a
   public event's. While it holds, a blow wears the shield and not the foe's health: three times as hard with the
-  shield's own element, half as hard with another, as hard as on health with none. A blow the shield holds whole fills
-  no poise; what a guard pays in stamina is paid as ever. What a breaking shield cannot hold reaches health. A broken
+  shield's own element, half as hard with another, as hard as on health with none. A blow the shield holds whole takes
+  no Grace; what a guard pays in Grace is paid as ever. What a breaking shield cannot hold reaches health. A broken
   shield grows back whole once no blow has landed on its foe for ten seconds, as long as a blow still shares a kill
   (`SHIELD_REGROWS`); one worn but not broken stays as it is, and one the Lodestone strips does not come back
   ([[Breaches]]).
@@ -944,7 +947,7 @@ the Tack in
   drop the same way. The tier Elite is not the foe rank Elite (`Difficulty::Elite`, `Rank::Elite`).
 - **A garrison's foes** ([[Garrisons Take the Gear Loop's Levels and Shields]], [[Enemies]]) each stand at a level
   drawn evenly from their island's band, from the node's id, raised by the room's difficulty; a Boss's called foes at
-  its level. The level sets a foe's power against a player's gear, as above; its rank multiplies its health, poise,
+  its level. The level sets a foe's power against a player's gear, as above; its rank multiplies its health, Grace,
   might and defence on top ([[Foes]]). A node with no island stands its foes at level 0.
 
 ## Where it came from
@@ -1093,7 +1096,7 @@ Officers ashore fight beside their player, as DFO's crew companions did
 - **Power.** They fight at the officer's level as a player matched to it would: a weapon of 15 Attack a level, armour
   of 45 Defense a level and 15% more again, their health their type's, and the land's ×1.5 on their blows and ×0.75
   on a foe's, as a player's. Weathered gives 15% more health, Brawler
-  10% more harm, Steady Nerve 20% more poise.
+  10% more harm, Steady Nerve 20% more Grace.
 - **Never killed.** No player harms them. A blow that would leave one at 1 health or less holds them at 1: they leave
   the fight and rest eight minutes, kept with the officer so a return to this room or another keeps it
   ([[The Audit's Leftovers Are Fixed as Claude Suggested]]), then come ashore again while still on duty ashore. One
@@ -1113,8 +1116,8 @@ Officers ashore fight beside their player, as DFO's crew companions did
   would take it past is lost, a crate refund among it.
 - A loadout's traits work whichever of its hands strikes, and every trait worn counts once however many pieces give
   it. Until a drawn loadout's new trim reaches the browser, the player's own screen predicts them by the old one.
-- A swing's kill gives the stamina of the loadout drawn as it lands. A shot keeps what it was loosed with: its Attack,
-  element and trim (a kill's stamina, Last Light's reload), and the perks of the item it left, wherever that item is
+- A swing's kill gives the Grace of the loadout drawn as it lands. A shot keeps what it was loosed with: its Attack,
+  element and trim (a kill's Grace, Last Light's reload), and the perks of the item it left, wherever that item is
   as it lands (`Room::shot_loosed`), so Gullwing's arrow leaps though Gullwing is put away as it flies.
 - A leap, a burst, a bite or a shot struck again is a share of its blow as it struck: a blow on a foe four or more
   levels above its player does nothing ([[Gear]], "Kills"), so it sets off none.

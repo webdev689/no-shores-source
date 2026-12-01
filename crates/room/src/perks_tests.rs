@@ -1,5 +1,5 @@
-//! Perks in the room: worn traits make the trim a player's fighter carries; a kill, a parry and a block give stamina
-//! back; and the perks a blow takes on as it is struck.
+//! Perks in the room: worn traits make the trim a player's fighter carries; a blow landed, a kill, a parry and a block
+//! give Grace back; and the perks a blow takes on as it is struck.
 
 use super::*;
 use crate::perks::trim_of;
@@ -30,7 +30,7 @@ fn wearing(traits: &[&str], chosen: u8) -> gear::Character {
 fn worn_traits_trim_the_fight_and_only_chosen_bought_ones() {
     assert_eq!(trim_of(&gear::Character::starting(), Slot::Melee), Trim::PLAIN, "the starting kit trims nothing");
     let light = trim_of(&wearing(&["light_grip", "weighted", "keen_edge"], 0), Slot::Melee);
-    assert_eq!(light, Trim { swing_stamina: 0.85, ..Trim::PLAIN });
+    assert_eq!(light, Trim { hit_grace: 3.0, ..Trim::PLAIN });
     let keen = trim_of(&wearing(&["light_grip", "weighted", "keen_edge"], 2), Slot::Melee);
     assert_eq!(keen, Trim { guard_through: 1.5, ..Trim::PLAIN });
 }
@@ -52,31 +52,81 @@ fn trimmed(room: &mut Room, player: PlayerId, trim: Trim) {
 }
 
 #[test]
-fn a_kill_gives_back_stamina_and_reloads_with_last_light() {
+fn a_kill_gives_back_grace_and_reloads_with_last_light() {
     let (mut room, player, brute) = room_with_brute();
-    trimmed(&mut room, player, Trim { kill_stamina: 25.0, kill_reload: true, ..Trim::PLAIN });
-    let mut tired = *room.fighter(player).expect("in");
-    tired.stamina = 40.0;
-    tired.action = combat::Action::Reload { left: 90 };
-    room.set_fighter(player, tired);
-    room.perks_after(player, brute, &combat::Verdict::Hit { damage: 999.0, poise: 0.0 }, true);
+    trimmed(&mut room, player, Trim { kill_grace: 25.0, kill_reload: true, ..Trim::PLAIN });
+    let mut worn = *room.fighter(player).expect("in");
+    worn.grace = 40.0;
+    worn.action = combat::Action::Reload { left: 90 };
+    room.set_fighter(player, worn);
+    room.perks_after(player, brute, &combat::Verdict::Hit { damage: 999.0, grace: 0.0 }, true);
     let after = room.fighter(player).expect("in");
-    assert_eq!((after.stamina, after.action), (65.0, combat::Action::Idle));
-    room.perks_after(player, brute, &combat::Verdict::Hit { damage: 1.0, poise: 0.0 }, false);
-    assert_eq!(room.fighter(player).expect("in").stamina, 65.0, "no kill, nothing back");
+    assert_eq!((after.grace, after.action), (65.0, combat::Action::Idle));
+    room.perks_after(player, brute, &combat::Verdict::Hit { damage: 1.0, grace: 0.0 }, false);
+    assert_eq!(room.fighter(player).expect("in").grace, 65.0, "no kill, nothing back");
 }
 
 #[test]
-fn a_parry_and_a_block_give_back_stamina() {
+fn a_blow_that_lands_mends_its_strikers_grace_with_light_grip_and_never_past_whole() {
     let (mut room, player, brute) = room_with_brute();
-    trimmed(&mut room, player, Trim { parry_stamina: 30.0, block_stamina: 10.0, ..Trim::PLAIN });
-    let mut tired = *room.fighter(player).expect("in");
-    tired.stamina = 20.0;
-    room.set_fighter(player, tired);
+    trimmed(&mut room, player, Trim { hit_grace: 3.0, ..Trim::PLAIN });
+    let mut worn = *room.fighter(player).expect("in");
+    worn.grace = 40.0;
+    room.set_fighter(player, worn);
+    let grace = |room: &Room| room.fighter(player).expect("in").grace;
+    room.perks_after(player, brute, &combat::Verdict::Hit { damage: 1.0, grace: 0.0 }, false);
+    assert_eq!(grace(&room), 43.0, "a blow landed");
+    room.perks_after(player, brute, &combat::Verdict::GuardBroken { damage: 1.0 }, false);
+    assert_eq!(grace(&room), 46.0, "a guard felled is a blow landed");
+    let held_whole = combat::Verdict::Hit { damage: 0.0, grace: 0.0 };
+    for verdict in [combat::Verdict::Blocked { damage: 1.0, grace: 0.0 }, combat::Verdict::Parried, held_whole] {
+        room.perks_after(player, brute, &verdict, false);
+        assert_eq!(grace(&room), 46.0, "{verdict:?} did not land");
+    }
+    let mut nearly = *room.fighter(player).expect("in");
+    nearly.grace = 99.0;
+    room.set_fighter(player, nearly);
+    room.perks_after(player, brute, &combat::Verdict::Hit { damage: 1.0, grace: 0.0 }, false);
+    assert_eq!(grace(&room), 100.0, "never past its whole");
+}
+
+#[test]
+fn a_parry_and_a_block_give_back_grace() {
+    let (mut room, player, brute) = room_with_brute();
+    trimmed(&mut room, player, Trim { parry_grace: 30.0, block_grace: 10.0, ..Trim::PLAIN });
+    let mut worn = *room.fighter(player).expect("in");
+    worn.grace = 20.0;
+    room.set_fighter(player, worn);
     room.perks_after(brute, player, &combat::Verdict::Parried, false);
-    assert_eq!(room.fighter(player).expect("in").stamina, 50.0, "Ebb");
-    room.perks_after(brute, player, &combat::Verdict::Blocked { damage: 1.0, stamina: 5.0 }, false);
-    assert_eq!(room.fighter(player).expect("in").stamina, 60.0, "Coral Guard");
+    assert_eq!(room.fighter(player).expect("in").grace, 50.0, "Ebb");
+    room.perks_after(brute, player, &combat::Verdict::Blocked { damage: 1.0, grace: 5.0 }, false);
+    assert_eq!(room.fighter(player).expect("in").grace, 60.0, "Coral Guard");
+}
+
+#[test]
+fn a_block_judged_before_the_guard_wore_low_fells_it_and_gives_nothing_back() {
+    let (mut room, player, brute) = room_with_brute();
+    trimmed(&mut room, player, Trim { block_grace: 15.0, ..Trim::PLAIN });
+    let mut worn = *room.fighter(player).expect("in");
+    worn.grace = 5.0;
+    room.set_fighter(player, worn);
+    let attack = combat::fighter::Attack {
+        stroke: combat::Stroke::Down,
+        elapsed: 0,
+        strike: 24,
+        end: 60,
+        swing: combat::fighter::Swing::Plain,
+        left_hand: false,
+    };
+    let blow = combat::judge::swing_blow(brute, room.fighter(brute).expect("standing"), &attack, player);
+    // Judged when the player's guard held 20; it holds 5 as it settles.
+    let blocked = combat::Verdict::Blocked { damage: 1.0, grace: 15.0 };
+    room.settle(&blow, crate::judging::how_of_swing(&attack, player), player, blocked, None);
+    let after = room.fighter(player).expect("in");
+    assert!(after.felled(), "{:?}", after.action);
+    assert_eq!(after.grace, 0.0, "Coral Guard gives nothing back for a guard felled");
+    let kinds: Vec<_> = room.events.iter().map(|event| event.kind).collect();
+    assert!(kinds.contains(&EventKind::GuardBroken) && !kinds.contains(&EventKind::Blocked), "{kinds:?}");
 }
 
 #[test]
@@ -97,7 +147,7 @@ fn a_blow_takes_on_its_strikers_perks_as_it_is_struck() {
     let harm = crate::power::PLAYER_HARM;
     assert!(close(room.empower(blow, brute).damage, blow.damage * harm * 1.05), "Honed");
     let mut staggered = *room.fighter(brute).expect("standing");
-    staggered.action = combat::Action::Staggered { left: 30, cause: Cause::Poise };
+    staggered.action = combat::Action::Staggered { left: 30, cause: Cause::Felled };
     staggered.health = staggered.health_max / 3.0;
     room.set_fighter(brute, staggered);
     assert!(close(room.empower(blow, brute).damage, blow.damage * harm * 1.05 * 1.15 * 1.3), "Executioner, Undertow");
@@ -127,7 +177,7 @@ fn a_players_trim_reaches_their_fighter_with_their_next_input() {
     room.retrim(player);
     room.input(player, Input { sequence: 1, arms: 2, ..Input::default() }).unwrap();
     room.tick();
-    assert_eq!(room.fighter(player).expect("in").trim.swing_stamina, 0.85);
+    assert_eq!(room.fighter(player).expect("in").trim.hit_grace, 3.0);
 }
 
 #[test]
@@ -147,7 +197,7 @@ fn a_kept_character_comes_back_into_the_room_trimmed() {
     // As kept, but for the body it would leave with (`left.rs`).
     let back = room.kept_character(player).and_then(|text| gear::Character::from_json(&text));
     assert_eq!(back.map(|character| gear::Character { left: None, ..character }.to_json()), Some(kept));
-    assert_eq!(room.fighter(player).expect("in").trim.swing_stamina, 0.85);
+    assert_eq!(room.fighter(player).expect("in").trim.hit_grace, 3.0);
     assert!(!room.restore_character(player, "not a character"));
     assert!(!room.restore_character(player + 1, &gear::Character::starting().to_json()));
 }

@@ -1,13 +1,13 @@
 //! The dodge: a low fast hop the way the keys point (straight back with none), facing the lock's target, that blows
-//! pass through for most of its flight, the first stretch of which is perfect and earns a counter. No dodge from the
-//! air, the saddle or an empty stamina bar, and none catches a ledge.
+//! pass through for most of its flight, the first stretch of which is perfect, earning a counter and mending Grace. It
+//! costs nothing; no dodge from the air or the saddle, and none catches a ledge.
 
 mod common;
 
 use combat::arms::Stroke;
 use combat::fighter::{Action, Attack, Swing};
 use combat::judge::{suffer, swing_blow};
-use combat::tuning::{COUNTER_TICKS, DODGE_PERFECT, DODGE_SAFE, DODGE_STAMINA, DODGE_TICKS};
+use combat::tuning::{COUNTER_TICKS, DODGE_MEND, DODGE_PERFECT, DODGE_SAFE, DODGE_TICKS};
 use combat::{CombatInput, Happening, Intent, Verdict, judge};
 use common::{dodging, foe_at, idle, player_at, run, run_on};
 use core::f64::consts::{FRAC_PI_2, PI};
@@ -21,7 +21,7 @@ fn a_dodge_hops_about_three_metres_the_way_the_keys_point_and_lands() {
     let (fighter, happenings) = run(player_at(0.0, 0.0), dodging(0.0, 0.0, 1.0), 1, None);
     assert_eq!(happenings, vec![(0, Happening::Dodged)]);
     assert_eq!(fighter.body.mode, Mode::Air);
-    assert!((fighter.stamina - (100.0 - DODGE_STAMINA)).abs() < 1e-9);
+    assert_eq!(fighter.grace, fighter.grace_max, "a dodge costs nothing");
     let (landed, _) = run(fighter, idle(0.0), DODGE_TICKS, None);
     assert!(landed.body.x > 2.8 && landed.body.x < 3.4 && landed.body.y.abs() < 1e-9, "east 3 m: {}", landed.body.x);
     assert_eq!(landed.body.mode, Mode::Ground);
@@ -50,8 +50,11 @@ fn blows_pass_through_the_hops_safe_stretch_and_its_first_part_is_perfect() {
     assert_eq!(judge(&blow, &plain), Verdict::Dodged { perfect: false });
     let (late, _) = run(begun, idle(0.0), DODGE_SAFE.1 + 1, None);
     assert!(matches!(judge(&blow, &late), Verdict::Hit { .. }));
-    let countered = suffer(&perfect, &blow, &Verdict::Dodged { perfect: true });
+    let worn = combat::Fighter { grace: 50.0, ..perfect };
+    let countered = suffer(&worn, &blow, &Verdict::Dodged { perfect: true });
     assert_eq!(countered.counter, COUNTER_TICKS);
+    assert!((countered.grace - (50.0 + DODGE_MEND * 100.0)).abs() < 1e-9, "a perfect dodge mends 15 of 100");
+    assert_eq!(suffer(&worn, &blow, &Verdict::Dodged { perfect: false }).grace, 50.0, "a plain one mends none");
     let (_, happenings) = run(countered, common::swinging(0.0, Stroke::Up), DODGE_TICKS, None);
     let swung = happenings.iter().find_map(|(_, happening)| match happening {
         Happening::Swung(attack) => Some(attack.swing),
@@ -61,7 +64,7 @@ fn blows_pass_through_the_hops_safe_stretch_and_its_first_part_is_perfect() {
 }
 
 #[test]
-fn no_dodge_from_the_air_the_saddle_or_an_empty_stamina_bar() {
+fn no_dodge_from_the_air_or_the_saddle_and_one_however_worn() {
     let jumping =
         Intent { controls: Controls { yaw: 0.0, jump: true, ..Controls::default() }, combat: CombatInput::default() };
     let (in_air, _) = run(player_at(0.0, 0.0), jumping, 15, None);
@@ -70,9 +73,8 @@ fn no_dodge_from_the_air_the_saddle_or_an_empty_stamina_bar() {
     let mounted =
         Intent { controls: Controls { mounted: true, sideways: 1.0, ..Controls::default() }, ..dodging(0.0, 0.0, 1.0) };
     assert!(run(player_at(0.0, 0.0), mounted, 1, None).1.is_empty());
-    let mut tired = player_at(0.0, 0.0);
-    tired.stamina = 0.0;
-    assert!(run(tired, dodging(0.0, 0.0, 1.0), 1, None).1.is_empty());
+    let worn = combat::Fighter { grace: 1.0, ..player_at(0.0, 0.0) };
+    assert_eq!(run(worn, dodging(0.0, 0.0, 1.0), 1, None).1, vec![(0, Happening::Dodged)]);
 }
 
 #[test]

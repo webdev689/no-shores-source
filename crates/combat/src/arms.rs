@@ -1,5 +1,5 @@
 //! What a fighter holds, read from the forge's layer names, and how each weapon fights: its reach, damage, weight
-//! against poise and guard, stamina, and DFO's swing law for how long a swing takes and when its blow lands.
+//! against Grace and a guard, and DFO's swing law for how long a swing takes and when its blow lands.
 
 use crate::ticks;
 
@@ -50,14 +50,13 @@ pub struct Arms {
 
 pub const BARE_HANDS: Arms = Arms { melee: WeaponClass::Fists, ranged: None, off_hand: OffHand::Empty };
 
-/// A melee weapon's numbers: reach in metres, damage, weight against poise and a guard (a long blade is 1), the
-/// stamina a swing costs, how quickly it comes round (a sword is 1), and whether it takes both hands.
+/// A melee weapon's numbers: reach in metres, damage, weight against Grace and a guard (a long blade is 1), how quickly
+/// it comes round (a sword is 1), and whether it takes both hands.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Weapon {
     pub reach: f64,
     pub damage: f64,
     pub weight: f64,
-    pub stamina: f64,
     pub handling: f64,
     pub two_handed: bool,
 }
@@ -67,18 +66,18 @@ pub struct Weapon {
 /// outdoes another at everything.
 #[must_use]
 pub const fn weapon(class: WeaponClass) -> Weapon {
-    let (reach, damage, weight, stamina, handling, two_handed) = match class {
-        WeaponClass::Fists => (1.0, 6.0, 0.6, 6.0, 0.9, false),
-        WeaponClass::Dagger => (1.3, 9.0, 0.7, 8.0, 0.9, false),
-        WeaponClass::Sword => (1.8, 14.0, 1.0, 12.0, 1.0, false),
-        WeaponClass::Mace => (1.6, 15.0, 1.5, 14.0, 1.03, false),
-        WeaponClass::Flail => (1.8, 16.0, 1.5, 15.0, 1.05, false),
-        WeaponClass::Axe => (2.0, 22.0, 1.25 * 1.15, 20.0, 1.05, true),
-        WeaponClass::Warhammer => (2.0, 24.0, 1.5 * 1.15, 22.0, 1.06, true),
-        WeaponClass::Staff => (2.2, 13.0, 1.15, 14.0, 0.97, true),
-        WeaponClass::Greatsword => (2.3, 21.0, 1.2 * 1.15, 21.0, 1.06, true),
+    let (reach, damage, weight, handling, two_handed) = match class {
+        WeaponClass::Fists => (1.0, 6.0, 0.6, 0.9, false),
+        WeaponClass::Dagger => (1.3, 9.0, 0.7, 0.9, false),
+        WeaponClass::Sword => (1.8, 14.0, 1.0, 1.0, false),
+        WeaponClass::Mace => (1.6, 15.0, 1.5, 1.03, false),
+        WeaponClass::Flail => (1.8, 16.0, 1.5, 1.05, false),
+        WeaponClass::Axe => (2.0, 22.0, 1.25 * 1.15, 1.05, true),
+        WeaponClass::Warhammer => (2.0, 24.0, 1.5 * 1.15, 1.06, true),
+        WeaponClass::Staff => (2.2, 13.0, 1.15, 0.97, true),
+        WeaponClass::Greatsword => (2.3, 21.0, 1.2 * 1.15, 1.06, true),
     };
-    Weapon { reach, damage, weight, stamina, handling, two_handed }
+    Weapon { reach, damage, weight, handling, two_handed }
 }
 
 /// DFO's swing law at an average speed: one strike frame lasts 3 x (115 - 50) / 980 seconds, times the weapon's
@@ -145,15 +144,15 @@ impl Stroke {
     }
 }
 
-/// How a stroke changes its weapon's blow: reach added, the half-width of its arc in radians, and its damage, poise
-/// and guard shares. A thrust reaches furthest in a narrow arc; a chop breaks poise and guards; a sweep crosses the
+/// How a stroke changes its weapon's blow: reach added, the half-width of its arc in radians, and its damage, Grace
+/// and guard shares. A thrust reaches furthest in a narrow arc; a chop fells Grace and guards; a sweep crosses the
 /// widest arc. A blow strikes every fighter of another side its reach and arc hold.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct StrokeShape {
     pub reach: f64,
     pub half_arc: f64,
     pub damage: f64,
-    pub poise: f64,
+    pub grace: f64,
     pub guard: f64,
 }
 
@@ -161,13 +160,13 @@ pub struct StrokeShape {
 pub fn stroke_shape(stroke: Stroke) -> StrokeShape {
     let degrees = core::f64::consts::PI / 180.0;
     match stroke {
-        Stroke::Up => StrokeShape { reach: 0.5, half_arc: 20.0 * degrees, damage: 1.0, poise: 0.8, guard: 1.0 },
-        Stroke::Down => StrokeShape { reach: 0.0, half_arc: 35.0 * degrees, damage: 1.15, poise: 1.4, guard: 1.5 },
+        Stroke::Up => StrokeShape { reach: 0.5, half_arc: 20.0 * degrees, damage: 1.0, grace: 0.8, guard: 1.0 },
+        Stroke::Down => StrokeShape { reach: 0.0, half_arc: 35.0 * degrees, damage: 1.15, grace: 1.4, guard: 1.5 },
         Stroke::Left | Stroke::Right => {
-            StrokeShape { reach: -0.1, half_arc: 70.0 * degrees, damage: 0.85, poise: 0.9, guard: 1.0 }
+            StrokeShape { reach: -0.1, half_arc: 70.0 * degrees, damage: 0.85, grace: 0.9, guard: 1.0 }
         }
         Stroke::DownLeft | Stroke::DownRight => {
-            StrokeShape { reach: 0.0, half_arc: 50.0 * degrees, damage: 1.0, poise: 1.0, guard: 1.0 }
+            StrokeShape { reach: 0.0, half_arc: 50.0 * degrees, damage: 1.0, grace: 1.0, guard: 1.0 }
         }
     }
 }

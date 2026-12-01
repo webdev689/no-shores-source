@@ -24,7 +24,7 @@ const TEST_GROUND = [
   [692, 720],
   [1240, 1080],
 ] as const;
-/** The widest word poise says ("Staggered"), at the words' size and the names'; four buffs at once. */
+/** The word Grace says ("Felled"), with room to spare, at the words' size and the names'; four buffs at once. */
 const WORD_PX = { base: 80, wide: 160 };
 const BUFFS = 4;
 
@@ -32,26 +32,23 @@ const meets = (one: Box, other: Box) =>
   Math.max(one[0], other[0]) < Math.min(one[2], other[2]) && Math.max(one[1], other[1]) < Math.min(one[3], other[3]);
 
 /** The vitals' pieces in a view, as the layout lays them at its step and zoom: each bar (a player's health and
- *  stamina 100, poise 40), poise's word beside it, the healing charges' three diamonds and the buffs' row under
+ *  Grace 100), Grace's word beside it, the healing charges' three diamonds and the buffs' row under
  *  them. */
 function vitalsOf(width: number, height: number): Record<string, Box> {
   const { wide, zoom, length } = hudLayout(width, height);
   const sizes = wide ? VITAL_SIZES.wide : VITAL_SIZES.base;
   const left = CORNER.side * zoom;
   let top = CORNER.top * zoom;
-  const bar = (name: 'health' | 'stamina' | 'poise', most: number): Box => {
+  const bar = (name: 'health' | 'grace', most: number): Box => {
     const tall = sizes[name] * zoom;
     const box: Box = [left, top, left + barLength(length, most, 100, sizes[name]) * zoom, top + tall];
     top += tall + sizes.gap * zoom;
     return box;
   };
-  const [health, stamina, poise] = [bar('health', 100), bar('stamina', 100), bar('poise', 40)];
-  const wordLeft = poise[2] + (tipOf(sizes.poise) + 6) * zoom;
+  const [health, grace] = [bar('health', 100), bar('grace', 100)];
   const lineHeight = (wide ? 22 : 12) * zoom;
-  const middle = (poise[1] + poise[3]) / 2;
-  const word: Box = wide
-    ? [wordLeft, poise[1], wordLeft + WORD_PX.wide, poise[1] + lineHeight]
-    : [wordLeft, middle - lineHeight / 2, wordLeft + WORD_PX.base * zoom, middle + lineHeight / 2];
+  const wordTop = grace[3] + 2 * zoom;
+  const word: Box = [grace[2] - (wide ? WORD_PX.wide : WORD_PX.base) * zoom, wordTop, grace[2], wordTop + lineHeight];
   const [pip, pipGap] = [sizes.drinks * zoom, sizes.gap * zoom];
   const drinks: Box = [left, top, left + 3 * pip + 2 * pipGap, top + pip];
   top += pip + sizes.gap * zoom;
@@ -62,10 +59,10 @@ function vitalsOf(width: number, height: number): Record<string, Box> {
     left + (BUFFS * icon + (BUFFS - 1) * 6 * zoom),
     top + 4 * zoom + icon + 4 * zoom,
   ];
-  return { health, stamina, poise, word, drinks, buffs };
+  return { health, grace, word, drinks, buffs };
 }
 
-/** The compass's strip and the boss bar under it (its plate and its poise's word), as the layout stands them, at its
+/** The compass's strip and the boss bar under it (its plate and its Grace's word), as the layout stands them, at its
  *  zoom past 1440p as the corners stand. */
 function columnOf(width: number, height: number): Record<string, Box> {
   const { compassTop, zoom } = hudLayout(width, height);
@@ -79,7 +76,7 @@ function columnOf(width: number, height: number): Record<string, Box> {
   };
 }
 
-test('at every screen and in the Test Ground’s view, no vital, buff or poise’s word meets the compass or the boss bar', () => {
+test('at every screen and in the Test Ground’s view, no vital, buff or Grace’s word meets the compass or the boss bar', () => {
   for (const [width, height] of [...SCREENS, ...TEST_GROUND]) {
     const vitals = vitalsOf(width, height);
     const column = columnOf(width, height);
@@ -89,6 +86,10 @@ test('at every screen and in the Test Ground’s view, no vital, buff or poise�
           !meets(box, against),
           `${width}×${height}: ${name} ${box.join(',')} meets ${other} ${against.join(',')}`,
         );
+    assert.ok(
+      !meets(vitals.word ?? [0, 0, 0, 0], vitals.drinks ?? [0, 0, 0, 0]),
+      `${width}×${height}: Felled clears the charges`,
+    );
     const right = Math.max(...Object.values(vitals).map((box) => box[2]));
     assert.ok(right <= width - CORNER.side, `${width}×${height}: the vitals stay in the view`);
   }
@@ -112,7 +113,7 @@ test('in a view too narrow to hold them beside the compass, its column steps dow
   assert.equal(hudLayout(1240, 1080).stacked, false, 'the Test Ground at 1920 holds them side by side');
 });
 
-test('each bar is as long as what it holds: stamina as long as health, poise two fifths, never shorter than its points', () => {
+test('each bar is as long as what it holds: Grace 100 as long as health 100, 40 two fifths, never shorter than its points', () => {
   assert.equal(barLength(333, 100, 100, 10), 333);
   assert.equal(barLength(333, 40, 100, 8), 133);
   assert.equal(barLength(20, 40, 100, 8), tipOf(8) * 2 + 8);

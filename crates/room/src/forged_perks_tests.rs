@@ -71,7 +71,7 @@ fn forged_bloom_splinter_shardburst_and_crystal_sight_reach_further() {
 #[test]
 fn forged_exposes_and_charges_last_half_again_as_long() {
     let broken = Verdict::GuardBroken { damage: 5.0 };
-    let blocked = Verdict::Blocked { damage: 1.0, stamina: 5.0 };
+    let blocked = Verdict::Blocked { damage: 1.0, grace: 5.0 };
     let (mut room, player, [foe, other]) = room_forged(Kind::Sword, "shatterpoint");
     swing(&mut room, player, &[foe], broken);
     let lasting = room.lasts(foe, Status::Expose);

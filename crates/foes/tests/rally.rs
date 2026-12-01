@@ -184,14 +184,14 @@ fn a_foe_defending_its_ground_fights_only_near_its_place_or_one_that_struck_it()
     assert!(room.swings(10).is_empty());
     assert_eq!(room.brain(10).fights(), Some(PLAYER), "its target kept");
     // Struck by another than the one it fights, it keeps its ground; struck by its target, it goes after it.
-    room.tell(10, Seen::Struck { by: 77, verdict: Verdict::Hit { damage: 1.0, poise: 0.0 } });
+    room.tell(10, Seen::Struck { by: 77, verdict: Verdict::Hit { damage: 1.0, grace: 0.0 } });
     room.run(120, &mut still(0.0));
     assert!(
         room.distance(10, PLAYER) > 15.0,
         "another's blow draws it off nothing: {:.1} m",
         room.distance(10, PLAYER)
     );
-    room.tell(10, Seen::Struck { by: PLAYER, verdict: Verdict::Hit { damage: 1.0, poise: 0.0 } });
+    room.tell(10, Seen::Struck { by: PLAYER, verdict: Verdict::Hit { damage: 1.0, grace: 0.0 } });
     room.run(120, &mut still(0.0));
     assert!(room.distance(10, PLAYER) < 16.0 - 3.0, "struck, it came on: {:.1} m", room.distance(10, PLAYER));
 }

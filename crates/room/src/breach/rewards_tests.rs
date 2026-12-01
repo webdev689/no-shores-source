@@ -26,7 +26,7 @@ pub(super) fn swing(striker: FighterId) -> Blow {
         kind: BlowKind::Swing(Stroke::Down),
         from: [0.0, 0.0],
         damage: 10.0,
-        poise: 10.0,
+        grace: 10.0,
         guard: 0.0,
         parryable: true,
         blockable: true,

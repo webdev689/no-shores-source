@@ -67,6 +67,11 @@ The [[Test Ground]] shows them.
   clear of the body.
 - **A cloak** (`rigcape.py`, [[Cloaks Hang From the Neck Down the Back, Rigged to the Body]]): in a move of one key (a
   crouch, a sit, a guard) it falls until it rests, so a body bent far over shows it hanging, never caught mid-fall.
+  There its rig keeps it off capsules round the bones, no fatter than a limb's middle, and the legs of a still move
+  are fitted to each view, so a calf or a knee may reach past them; once it rests, the cloth below its yoke is pushed
+  back, level the way the back faces, past any leg behind it (`drape.py` `Cloak._lie_off`), so from behind no leg
+  shows through it. Astride and lying it is left as it rests. `cloakclip.py` counts, on the composed strips, the leg
+  texels drawn over a cloak's near panel inside its outline from the back and the back three-quarters.
   Its lining is its own cloth, graded as bright as its outside (`clothes.py` `LINING_GRADE`), so an inside turned to
   the eye takes the dye, never black ([[A Cloak's Inside Is as Bright as Its Outside]]).
 - **The dodge roll**: drawn by DFO for No Shores, outside its own studio, on both adult bodies and what they wear, but

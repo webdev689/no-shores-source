@@ -16,6 +16,9 @@ code:
   - crates/combat/src/shots.rs#BRACE_GAP
   - crates/combat/src/fighter.rs#loaded
   - crates/combat/src/tuning.rs#PARRY_WINDOW
+  - crates/combat/src/tuning.rs#PLAYER_GRACE
+  - crates/combat/src/judge.rs#fell
+  - crates/combat/src/fighter.rs#dodge_mend
   - crates/combat/src/status.rs#Statuses
   - crates/room/src/statuses.rs#give
   - crates/room/src/perks.rs#verbs_after
@@ -32,14 +35,15 @@ code:
 
 How fighters fight, as Soulframe has it, with DFO's swings and its foes' telegraphed blows
 ([[Combat Is Soulframe's, With DFO's Enhanced AI]]): a guard held and a parry pressed just as a blow lands, a dodge's
-hop that blows pass through, stamina and poise, and a soft lock that steers a fighter's blows at the foe it fights.
+hop that blows pass through, Grace after Sekiro's Posture ([[Stamina and Poise Become Grace, After Sekiro's Posture]]),
+and a soft lock that steers a fighter's blows at the foe it fights.
 Players and foes fight by the same rules, which the [[Server]] decides and each browser predicts for its own player.
 
 ## How it works
 
 - **One crate for every machine.** The `combat` crate holds the rules, beside [[Movement]]'s, and steps a fighter in the
-  same whole ticks of 1/60 s. A fighter is a body and everything a fight keeps for it: what it holds, health, stamina,
-  poise, what it is doing, its aim and its soft lock's target, and its side: the players', or an enemy faction's by its
+  same whole ticks of 1/60 s. A fighter is a body and everything a fight keeps for it: what it holds, health, Grace,
+  what it is doing, its aim and its soft lock's target, and its side: the players', or an enemy faction's by its
   number ([[Enemies]]); fighters of different sides are each other's foes. An ally the rules drive on the players' side
   fights by a foe's rules, not a player's: a player's longer reach, wider parry window, flinch and aimed shot are a
   player's own. What a fighter does to others is the host's to ask: its tick says when a blow lands, and the host
@@ -53,17 +57,17 @@ Players and foes fight by the same rules, which the [[Server]] decides and each 
   its weapon's element, which only a foe's shield weighs, in the room ([[Gear]], "Elements and shields";
   [[Weapons Carry Blaze, Volt or Cosmic, and Foes Carry Shields]]).
 
-| Weapon | Reach (m) | Damage | Weight | Stamina | Blow lands / swing ends (ticks) |
-|---|---|---|---|---|---|
-| Fists | 1.0 | 6 | 0.6 | 6 | 16 / 40 |
-| Dagger | 1.3 | 9 | 0.7 | 8 | 16 / 40 |
-| Sword | 1.8 | 14 | 1.0 | 12 | 18 / 45 |
-| Mace | 1.6 | 15 | 1.5 | 14 | 18 / 46 |
-| Flail | 1.8 | 16 | 1.5 | 15 | 19 / 47 |
-| Axe (two hands) | 2.0 | 22 | 1.44 | 20 | 20 / 50 |
-| Warhammer (two hands) | 2.0 | 24 | 1.73 | 22 | 20 / 50 |
-| Staff (two hands) | 2.2 | 13 | 1.15 | 14 | 18 / 46 |
-| Greatsword (two hands) | 2.3 | 21 | 1.38 | 21 | 20 / 50 |
+| Weapon | Reach (m) | Damage | Weight | Blow lands / swing ends (ticks) |
+|---|---|---|---|---|
+| Fists | 1.0 | 6 | 0.6 | 16 / 40 |
+| Dagger | 1.3 | 9 | 0.7 | 16 / 40 |
+| Sword | 1.8 | 14 | 1.0 | 18 / 45 |
+| Mace | 1.6 | 15 | 1.5 | 18 / 46 |
+| Flail | 1.8 | 16 | 1.5 | 19 / 47 |
+| Axe (two hands) | 2.0 | 22 | 1.44 | 20 / 50 |
+| Warhammer (two hands) | 2.0 | 24 | 1.73 | 20 / 50 |
+| Staff (two hands) | 2.2 | 13 | 1.15 | 18 / 46 |
+| Greatsword (two hands) | 2.3 | 21 | 1.38 | 20 / 50 |
 
 A player's weapon reaches a tenth further than the table's reach; a foe's reaches as far as it says. Bare fists reach
 1.0 m for everyone ([[A Player's Melee Weapon Reaches a Tenth Further]]).
@@ -76,7 +80,7 @@ A player's weapon reaches a tenth further than the table's reach; a foe's reache
   the third frame begins. A player's pair comes round in four fifths of its lone weapon's time, each blow 0.9 of its
 damage (`PAIR_PACE`, `PAIR_DAMAGE`), about an eighth more a second for a left hand with no shield
 ([[Pairs Swing Faster, Foes' Guns Strike Two Thirds and Faction Gear Has No Weekly Limit]]); a foe's pair swings
-as its lone weapon. Holding the button swings again as each blow ends. A swing costs its stamina, and while it is
+as its lone weapon. Holding the button swings again as each blow ends. A swing costs nothing, and while it is
   struck the fighter moves at a third of its pace. The player's swings chain the side cut (left), the overhead (down)
   and the thrust (up) in turn, starting over at the side cut after a second without a swing; a stroke that does not
   reach the locked foe gives way to the next in the chain that does
@@ -84,12 +88,21 @@ as its lone weapon. Holding the button swings again as each blow ends. A swing c
   chain: a stroke asked out of turn becomes the chain's next, the page's own standing only where its view of the foe,
   within a quarter of a metre of a stroke's reach, could have chosen it (`chain.rs`,
   [[The Audit's Leftovers Are Fixed as Claude Suggested]]). A foe's strokes come by chance. Up thrusts half a metre
-  further, in a narrow arc; down chops, heavier on poise and half again on a guard; left and right sweep the widest arc;
+  further, in a narrow arc; down chops, heavier on Grace and half again on a guard; left and right sweep the widest arc;
   the diagonals slash between. A blow strikes every fighter of another side within its reach and arc (close in, almost
   any way it faces), near the striker's height, with no block between them, each taking the whole blow; the soft lock's
   target first, then the nearest.
-- **Stamina.** 100. It comes back at 45 a second once it has rested half a second since it was last spent, slower
-  behind a guard. A fighter with none cannot swing or dodge; spending never takes it below none.
+- **Grace.** After Sekiro's Posture: what blows wear down and a rest mends. A player's is 100, a foe's its type's
+  ([[Foes]]). A blow blocked takes its weight against a guard (a weapon's weight times ten, by its stroke's guard
+  share: a chop's half again; a shield pays six tenths of it); a blow that lands takes its weight against Grace (the
+  weight times ten by its stroke's share, half again from behind, a counter's twice). A swing, a dodge, a parry,
+  running and a shot cost nothing. Once a second and a half pass with none lost, it mends a quarter of its whole a
+  second, half again faster behind a raised guard, and slower as health falls: at half health three quarters as fast,
+  at none half. A perfect dodge mends 15% of it at once. Nothing mends it past its whole.
+- **Grace Felled.** At none the fighter is Felled: staggered for its weight's time (light 84 ticks, medium 72, heavy
+  60, massive 48; a player is medium, 1.2 s), taking a quarter more from every blow. Its Grace stands whole as the
+  stagger ends, and for three seconds after no blow that lands wears it, though a guard still pays. A blow that lands on
+  an overreached foe fells it whatever its Grace; a foe winding up an iron blow loses none and is not felled by one.
 - **The guard and the parry.** Holding the guard raises it; pressing it opens a parry window of a quarter of a second
   (15 ticks, [[The Prologue Is Reworked With Real Armour, a Bow, the Storm and No Elites]]; a foe's 9, as it reads a
   swing at the fight's pace, [[Foes]]), which stays open for its
@@ -99,34 +112,30 @@ as its lone weapon. Holding the button swings again as each blow ends. A swing c
   the stagger's quarter more), struck through the deflect at once if a swing can start then, else the deflect plays on.
   A press within half a second of a window left unused opens none, so mashing the button does not parry. After the
   window the guard blocks: a blade's guard covers 60 degrees either side, a shield's 80; a blade lets a fifth of the
-  blow through, a shield a twentieth; the guard pays the blow's weight in stamina (a shield six tenths of it), and a
-  blow it cannot pay for breaks it, staggering the fighter for 48 ticks with half the blow through. Guarding, a fighter
+  blow through, a shield a twentieth; the guard pays the blow's weight in Grace (a shield six tenths of it), and a
+  blow it cannot pay for breaks it: the fighter is Felled, half the blow through. Guarding, a fighter
   moves at under half its pace. Iron blows and shots are never parried, iron blows never blocked, and shots blocked only
   by a shield.
 - **The dodge.** A press dodges: a low, fast hop (3 m/s up, 10 m/s along) the way the keys point, or straight back with
-  none, landing about 3 m away. It costs 22 stamina, needs the ground under it, and is not taken on horseback. The
+  none, landing about 3 m away. It costs nothing, needs the ground under it, and is not taken on horseback. The
   rules face it to the soft lock's target if there is one, so a fighter hops aside still facing its foe, its guard and
   its back where they were; its figure is drawn facing the way it hops, so its roll goes that way
   ([[A Locked-On Dodge Rolls the Way It Goes]]). Blows pass through it from 1 to 18 ticks after the press; one that
-  lands within 12 is a perfect dodge, giving back 15 stamina and earning a counter: the next swing within 48 ticks
-  strikes half again as hard and twice as heavily. A dodge cancels a swing's wind-up or its follow-through (never the
-  blow's own tick), a bow's draw, and a flinch from its eighth tick; a swing, a guard or another dodge may follow it 18
-  ticks after the press, as it lands. The movement rules carry the hop with no steering, so it slides along a wall and
-  falls off a ledge, and never catches a lip. From a crouch under a ceiling too low to stand, the hop stays crouched,
-  as a crouched jump does.
-- **Poise.** A blow that lands fills its fighter's poise meter by its weapon's weight times ten, by its stroke's share,
-  half again from behind. Full, the fighter staggers (light 84 ticks, medium 72, heavy 60, massive 48), takes a quarter
-  more from every blow, and no new poise stagger begins until three seconds after. The meter drains a quarter a second
-  after two seconds untouched. A player struck flinches for a quarter of a second, losing a swing's wind-up; a foe
-  stands through a blow until its poise breaks. A blow on a player already flinching does not start the flinch again,
-  and a blow in a swing's follow-through or a reload does not flinch at all (that would end it sooner). While no
-  poise stagger can begin, blows do not fill the meter; an overreached foe staggers at the first blow whatever.
+  lands within 12 is a perfect dodge, mending 15% of the fighter's Grace and earning a counter: the next swing within
+  48 ticks strikes half again as hard and twice as heavily. A dodge cancels a swing's wind-up or its follow-through
+  (never the blow's own tick), a bow's draw, and a flinch from its eighth tick; a swing, a guard or another dodge may
+  follow it 18 ticks after the press, as it lands. The movement rules carry the hop with no steering, so it slides along
+  a wall and falls off a ledge, and never catches a lip. From a crouch under a ceiling too low to stand, the hop stays
+  crouched, as a crouched jump does.
+- **Blows that land.** A player struck flinches for a quarter of a second, losing a swing's wind-up; a foe stands
+  through a blow until its Grace is felled. A blow on a player already flinching does not start the flinch again, and
+  a blow in a swing's follow-through or a reload does not flinch at all (that would end it sooner).
 - **Presses kept.** A press of the attack, the guard, the dodge or the drink is kept 8 ticks: one made while the fighter
   is busy (a dodge on a blow's own tick, a guard late in a wind-up, a swing in a dodge's air) is acted on as soon as it
   can be, and a click in a weapon swap is kept until the swap ends ("The swap", below). A click with the weapon put away
   draws it and swings it on the same tick ([[The Drawing Click Swings, and the Player's Own Hits Show at Once]]). The
   newest press wins over a button only held: a click of the attack swings out of a held guard, and a riposte is struck
-  through one. A click that cannot swing yet, for want of stamina, riding off the ground or in a swap, holds no guard
+  through one. A click that cannot swing yet, riding off the ground or in a swap, holds no guard
   down: the guard rises and stays up until the swing can start. A swing, a guard, a draw or a shot starts only with the
   hands free, on foot or in the air, never hanging from a lip, climbing a wall or going over one ([[Movement]]). The
   guard, held or pressed, cuts a swing's follow-through short once its blow has landed, as the dodge does.
@@ -145,11 +154,12 @@ as its lone weapon. Holding the button swings again as each blow ends. A swing c
   swap pressed after the click lets it go, and a click after them is kept. A blow that sets the fighter reeling (a
   flinch, a stagger, a fall) stops the keeping: the click runs out in 8 ticks as any press does.
 - **Gear's trim.** A fighter carries what its armour and the loadout it has drawn trim of these numbers ([[Gear]],
-  "Perks"; the other loadout trims nothing until it is drawn): what a swing, a dodge (and a dodge with a weapon drawn)
-  and a guard's blow cost; how fast stamina comes back, and again below half health; a reload's time, a bow's draw to
-  full power and the pace kept while aiming; what its blows do (a riposte, a counter, an aimed shot, the poise they
-  fill, what a guard lets through and pays, how long a stagger they cause lasts); and how blows land on it (the poise
-  they fill, and again with a weapon drawn; from behind; telegraphed, through a guard as well). Nothing trimmed is these
+  "Perks"; the other loadout trims nothing until it is drawn): what a perfect dodge mends (and again with a weapon
+  drawn, and Veiled) and what a guard's blow takes; how fast Grace mends, and again below half health; a reload's time,
+  a bow's draw to full power and the pace kept while aiming; what its blows do (a riposte, a counter, an aimed shot,
+  the Grace they take, what a guard lets through and pays, how long a fell they cause lasts); how blows land on it (the
+  Grace they take, and again with a weapon drawn; from behind; telegraphed, through a guard as well); and the Grace it
+  is given back, which the room adds (a blow of its that lands, a kill, a parry, a block). Nothing trimmed is these
   numbers; a foe's never are. A riposte is the stagger's own answer: the stagger's extra harm, and a striker's trim on a
   staggered foe, never count in it. A snapshot leaves the trim out of each fighter; the room sends a player theirs with
   their gear, and their browser puts it back before it predicts them. A fighter stood again after death keeps its trim.
@@ -347,7 +357,7 @@ The timings are set against shipped games and what a person can do, measured or 
 | Parry window 15 ticks (250 ms) from the press, kept if let go | Sekiro's deflect 200 ms; Lies of P 155 ms; Stellar Blade 150 ms | A read of the blow a little kinder than those games', as the owner asked; a tap counts, as theirs does |
 | No window for 30 ticks after one unused | Sekiro and Lies of P reset after 500 ms | Mashing does not parry; the guard still blocks |
 | Dodge safe 1 to 18 ticks (300 ms), perfect within 12 (200 ms) | A backstep or quickstep's 230 to 300 ms; Stellar Blade's perfect dodge 150 ms, more with upgrades | A short hop; the perfect stretch a little inside the parry window, so the two reads feel alike |
-| Stamina back at 45 a second after 0.5 s; a dodge 22 of 100 | The Souls games' 37 to 45 a second | Four dodges from full, back in about two seconds |
+| Grace mends a quarter of its whole a second after 1.5 s untouched, half again behind a guard, slower hurt; a felled fighter whole again as its stagger ends | Sekiro's Posture, which settles faster guarding and slower at low vitality, and resets after a break | Seven of a sword's chops, as a foe strikes a raised guard, fell a player's; a parry costs nothing, so it is what keeps Grace whole |
 | A sword's blow 18 ticks (300 ms) after a player's press; a foe's 21 (350 ms) after its swing begins | For Honor's quickest light, 400 ms, "reactable" | A foe's swing can be answered by a person who watches for it, as the owner asked a little more easily than a player's is by a foe |
 | A press kept 8 ticks | Fighting games' 5 to 10 frame buffers | A press a moment early is not lost |
 | Lock takes within 9 m and 70 degrees; lets go past 15 m, after 1.5 s unseen | FromSoftware's 15 m lock and its keep time; God of War's on-screen targeting | Holds through a moment behind a pillar, and follows the look |
@@ -360,7 +370,7 @@ human limits, read at the swings' pace ([[Foes]]).
 
 - Gear's power and the rest of its perks reach a blow in the rooms ([[Gear]]): a fight stepped alone, with no room, has
   its trims but not those.
-- Running costs no stamina.
+- Running, climbing and swimming cost no Grace.
 - A reload is not cut short by a dodge; a press made in one waits for it to end (8 ticks at most).
 - Statuses run down as their fighter steps, a tick for each of its player's inputs, not by the room's clock: inputs
   taken to catch up after a stall (three a tick at most) run them down faster for a moment. It stays bounded, and a

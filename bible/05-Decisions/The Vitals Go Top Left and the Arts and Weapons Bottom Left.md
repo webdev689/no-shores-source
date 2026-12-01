@@ -24,10 +24,11 @@ The owner sent two pictures with it:
 
 ## What it settles
 
-- **The vitals** (health, stamina and poise) move to the top left and are redesigned after the first picture, in
-  the Enhanced Plus kit ([[Interface]]). This replaces [[The Vitals Keep Their Panel Under DFO's Compass]]'s
-  window at the bottom left. DFO's compass stays across the top's middle, with the boss bar and the target's plate
-  under it.
+- **The vitals** (health, stamina and poise; replaced in part: Health and Grace, two bars,
+  [[Stamina and Poise Become Grace, After Sekiro's Posture]]) move to the top left and are redesigned after the first
+  picture, in the Enhanced Plus kit ([[Interface]]). This replaces
+  [[The Vitals Keep Their Panel Under DFO's Compass]]'s window at the bottom left. DFO's compass stays across the
+  top's middle, with the boss bar and the target's plate under it.
 - **The arts and weapons** move to the bottom left, after the second picture: the arts as icons with their keys,
   and the weapons drawn as their own pictures with their ammunition, in the Enhanced Plus kit ([[Interface]]).
 - **It is as detailed as it can be.** How each piece is drawn, and where everything else on the display goes to make
