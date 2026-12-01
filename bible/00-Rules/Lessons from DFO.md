@@ -25,7 +25,7 @@ merges).
 | The world had a fixed size, widened later | The Tamriel-wide baseline: map bounds hard-coded to the Bay, then unpicked | No fixed world size in the code's keys or bounds |
 | Other authors' work was ported, then replaced | The Own Work page's record of retired folders; a ship system ported off a mod's compiled code | [[Own Work]] |
 | Prototype pages piled up at the root | 26 HTML entry pages at the repository root | The game's page is `client/index.html`, and each other page has a folder of its own under `client/`; the layout check holds the top level to a fixed list ([[Code Map]]) |
-| Formatting and types covered part of the code | ~349 format commits; a formatter list of owned folders; types only at "the seams" | Prettier and rustfmt format the code, and strict TypeScript and the Rust compiler check the game's, with no list of owned folders; Prettier leaves `content/` and `bible/` alone, and nothing formats the Python under `tools/` ([[Toolchain]]) |
+| Formatting and types covered part of the code | ~349 format commits; a formatter list of owned folders; types only at "the seams" | Prettier and rustfmt format the code, and strict TypeScript and the Rust compiler check the game's, with no list of owned folders; Prettier leaves `content/`, `bible/`, `crates/` (rustfmt's) and the kept folders alone, and nothing formats the Python under `tools/` ([[Toolchain]]) |
 
 ## What DFO got right, and we keep
 
@@ -33,5 +33,5 @@ merges).
 - Owner decisions recorded in the owner's words.
 - One command that tells you whether a change is done.
 - Determinism treated as a requirement, not a hope.
-- Outside work held out of the tree: the assets check keeps media out of git outside `bible/Attachments/`, and
-  review holds the rest ([[Own Work]]).
+- Outside work held out of the tree: the assets check keeps media out of git outside `bible/Attachments/` and the
+  kept folders (the Sprite Forge's own, kept as shipped), and review holds the rest ([[Own Work]]).

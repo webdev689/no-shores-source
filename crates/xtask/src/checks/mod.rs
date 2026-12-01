@@ -1,5 +1,5 @@
-//! The structure checks. Each but the python check, which runs `python3`, is a pure function over the repository's
-//! files, tested on made-up input beside it.
+//! The structure checks. Each is a function over the repository's files, tested on made-up input beside it; all but
+//! the python check, which runs `python3`, are pure.
 
 mod assets;
 mod client_tests;

@@ -27,8 +27,8 @@ What a merge deploys, from `main` once its check passes (`ci.yml`): the rooms' w
 rooms; then, once the rooms have deployed or had nothing to deploy, the client goes to GitHub Pages and the site to
 Cloudflare ([[The Page Publishes Only After the Rooms Deploy]]); the Discord bot deploys once the rooms' workflow has
 had its turn; and the desktop app releases and the Reddit app updates ([[Desktop App]], [[Discord Bot]],
-[[Reddit App]]). The rooms, the bot, the desktop app and the Reddit app each go out only when what it is built from
-changed since its last deploy.
+[[Reddit App]]). The accounts, the rooms, the bot, the desktop app and the Reddit app each go out only when what it is
+built from changed since its last deploy.
 
 The repo checks (8) run first, as they take a second, in the whole check
 and in `rest`. Then each part, like the whole check, stops at its first failing step, in the order a failure is cheapest
@@ -51,8 +51,9 @@ runs before a push is in [[Making a Change]]; the whole check is CI's.
 2. **format**: rustfmt, then Prettier.
 3. **lints**: clippy on every crate and target, then ESLint; warnings are errors. Clippy also refuses clocks and
    every float method the platform may round its own way, such as `sin`, `exp` and `powf` ([[Agree to the Bit]]).
-4. **types**: TypeScript, strict, for the client, the tests and the build's settings, the server's shell, the Reddit
-   app, the site and the desktop app's shell: the six configs `npm run -s types` names.
+4. **types**: TypeScript, strict, for the client, the tests, the build's settings and three tools
+   (`tsconfig.node.json`), the server's shell, the Reddit app, the site and the desktop app's shell: the six configs
+   `npm run -s types` names.
 5. **shaders**: every shader the client compiles, written out by `npm run shaders` into `target/shaders/` and
    validated as WGSL with naga, the front end wgpu builds on ([[Every Shader Is Checked Offline]]). WebGPU reports a
    shader that fails to compile only as a warning, so this is where a broken one is caught. A shader's code is the

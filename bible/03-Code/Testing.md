@@ -4,11 +4,12 @@ type: reference
 # Testing
 
 Tests say what the code does ([[Tests Check Behaviour]]). They run in `cargo xtask check`, which CI runs on every pull
-request's head, in three parts at once; before a push, the tests of what changed and `cargo xtask repo` run
+request's head, in three parts at once; before a push, what [[Making a Change]] (step 5) names runs
 ([[CI Is the Check Before a Merge]], [[Main Deploys What Its Pull Request Passed, and the Check Runs in Three Parts]]).
 But the asset pipelines' tests run in their own workflows, as their tools change: `tools/flora`'s, `tools/islands`',
 `tools/dungeon`'s, `tools/modules`' (`test_kit.py`), `tools/freesound`'s, `tools/ships`' (`ships.yml`), the forge
-figures' (`tools/test_forge_figures.py`, `figures.yml`) and the Lattice's (`tools/test_forge_lattice.py`, whose
+figures' (`tools/test_forge_figures.py`, in `figures.yml`, which runs only on a push of
+`tools/forge/figures-request.txt` or by hand) and the Lattice's (`tools/test_forge_lattice.py`, whose
 `MergeFoe` cases CI runs too). `tools/item-pictures/test_pixels.py` ([[Item Pictures]]), `tools/modules/test_bake.py`
 and `tools/rewrap/test_rewrap.py` run in no workflow. The build
 tools' own tests beside them (`tools/*.test.mjs`) run with the TypeScript tests. `client/src/ships/shipTags.test.ts`

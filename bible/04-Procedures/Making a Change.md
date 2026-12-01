@@ -9,10 +9,12 @@ type: procedure
 4. **Update the note** of every system whose behaviour changed, or write one ([[Writing Notes]]).
 5. **Run `cargo xtask repo` and the tests of what changed** until they pass, after the last edit (`npm ci` once
    first): `node --test` on each TypeScript test of what changed, and `cargo test -p` on each crate changed, after a
-   wire change on every crate that `cargo tree -i` lists for the changed crate; and on each crate changed
-   `cargo clippy -q -p <crate> --all-targets -- -D warnings`, which the push guard does not run. The kit's pre-push hook
-   then runs the quick checks on what the push changes (the types, ESLint, `cargo check`) and refuses the push at the
-   first that fails ([[Toolkit]], "Push guard"). CI runs the whole `cargo xtask check` on the pull request
+   wire change on every crate that `cargo tree -i` lists for the changed crate; `npm run -s types` and
+   `npx eslint <file>` on each script changed; and on each crate changed
+   `cargo clippy -q -p <crate> --all-targets -- -D warnings`, which the push guard does not run. In a cloud session the
+   kit's pre-push hook then runs the quick checks on what the push changes (the types, ESLint, `cargo check`) and
+   refuses the push at the first that fails ([[Toolkit]], "Push guard"); on the owner's computer, and in a commit
+   never pushed, nothing runs them but this step. CI runs the whole `cargo xtask check` on the pull request
    ([[CI Is the Check Before a Merge]]).
 6. **Open a pull request.** Its description says what changed, why, and how it was tested. History goes here, not
    in the code or the bible. A change a player would notice carries `## Patch notes: <title>`, a list in plain words,
@@ -21,9 +23,9 @@ type: procedure
    test, file and number they name exists on the head.
 7. **Ask the owner**, then merge with a merge commit once CI is green on the branch's latest commit, and delete the
    branch ([[Branches and Merging]]). Every merge into `main` and every deploy waits for the owner's yes, every time
-   ([[Review by the Owner and Claude]], [[Ask Before Deploying]]). A merge deploys the page, the website, the rooms,
-   the Discord bot and the Reddit app, and releases the desktop app, each as [[Checks]] says, so its yes covers them
-   ([[The Rooms Deploy When Their Code Changes]], [[The Discord Bot Deploys on Each Merge]],
+   ([[Review by the Owner and Claude]], [[Ask Before Deploying]]). A merge deploys the page, the website, the accounts,
+   the rooms, the Discord bot and the Reddit app, and releases the desktop app, each as [[Checks]] says, so its yes
+   covers them ([[The Rooms Deploy When Their Code Changes]], [[The Discord Bot Deploys on Each Merge]],
    [[The Reddit App Updates on Each Merge]], [[The Desktop App Releases With Each Merge That Changes It]]).
 
 ## Done means

@@ -14,10 +14,16 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #277 The game's copy on GitHub Pages starts again at webdev689.github.io: the bucket answers it and a sign-in comes
   back to it
 - #292 Hand-off: #285 merged and deployed
-- Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once; #335 World 2.0 grows every
-  town with its own buildings, and Daggerfall's town blocks go; #345 Reddit setup: AutoModerator's rules are written
-  one at a time when Reddit refuses the page; #348 The three Animas roam with their casters
+- Draft #93 The toolkit's first review: workers start on a free disk and a tested claude-mem; pictures never share a
+  port or a dev server
+- Draft #114 The gear message carries the pledge once
+- Draft #335 World 2.0 grows every town with its own buildings, and Daggerfall's town blocks go
+- Draft #345 Reddit setup: AutoModerator's rules are written one at a time when Reddit refuses the page
+- Draft #348 The three Animas roam with their casters: Tempest hovers and aims, the Sunwell walks, the Shadow Lashes
+  crack
+- #349 Record how a phone plays: a thumb stick, a tap to swing and a swipe to dodge
 - #350 The bible reviewed: notes match the code, Interface split, decisions linked, the hand-off cut to what is left
+- #351 Record the owner's weapon stat tiers and their 72 picks
 
 ## Built
 
@@ -112,9 +118,9 @@ yet played by hand or with other players in a deployed room.
   bought at the Quartermaster's and a Vestige opened at the Reader's; the water's order at a coast; the travel's hover
   and prompt on the pad; a road walked end to end; the plants' sway in a high wind; the Drowned Vale's light, tuned on
   SwiftShader pictures; a keeper's lit mark beating.
-- **Not yet tried live**: the chat; the Reddit app, no version of which has run on Reddit (nor is it known whether
-  Reddit fetches the welcome post's picture); the accounts' password hashing on Cloudflare's Free plan; the Lattice's
-  figures' night shading and glow and the seal's wave, never looked at in the game.
+- **Not yet tried live**: the chat; the Reddit app on the subreddit (main's CI uploads and installs it; whether Reddit
+  fetches the welcome post's picture is unchecked); the accounts' password hashing on Cloudflare's Free plan; the
+  Lattice's figures' night shading and glow and the seal's wave, never looked at in the game.
 - **The desktop app**: a Windows or Mac installer run, an update installed, a Discord sign-in in its window, the
   AppImage on Ubuntu 23.10 or later.
 - **From the merged pull requests**, each tested offline only (its pull request says what was built and checked):
@@ -158,9 +164,10 @@ yet played by hand or with other players in a deployed room.
   - #274: the bounty's poster at 24 px, the lamp and the banner at 16 by 24 in the feed's 44 px well; thirty places on
     the Materials shelf at small views.
   - #229 and #266, the dungeons on a real GPU and by hand: storeys, flights, galleries and light by storey, the
-    third-person camera on a flight, the 3D map's ink and its frame cost, a walk through a three-storey dungeon and its
-    vault; five storeys, warrens, the ring, T, round and diamond rooms, the dread, the gilt rite in each seal's room,
-    the entrance facades, the region dungeons' tiles and cards with their skulls.
+    third-person camera on a flight, the 3D map's ink and its frame cost, the published stair and balustrade pieces, a
+    walk through a three-storey dungeon and its vault; five storeys, warrens, the ring, T, round and diamond rooms, the
+    dread, the gilt rite in each seal's room, the entrance facades, the region dungeons' tiles and cards with their
+    skulls.
   - #216: docking and undocking, parked ships ashore and at sea, the tiles and their icons, the console, the
     Playlist's crests.
   - #228, #233 and #241, the lights on a real GPU: at sea, in the city, under ground and on land. Never pictured: a
@@ -209,8 +216,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 - **The repository's settings**: a ruleset on `main` (a pull request and the `check` status, no force-push or
   deletion); secret scanning with push protection, private vulnerability reporting and Dependabot alerts; Actions
   asking approval for outside contributors, with a read-only default token; interaction limits to collaborators. A
-  session cannot read `main`'s protection (the API answers 403). A pattern scan of every branch's history found no key
-  (tested offline, not exhaustive).
+  `main` has no protection: the API reads it `protected: false`, and the repository has no ruleset. A pattern scan of
+  every branch's history found no key (tested offline, not exhaustive).
 - **Security and deploys found by the tooling audit** (each needs the owner's named approval, as a rule on keys,
   security or deploys does): any branch's push runs the asset workflows (`modules.yml`, flora, ships, wreck, freesound,
   dungeon-modules, island-modules; lattice on every branch but main) with `CLOUDFLARE_TOKEN`, which writes the bucket
@@ -239,8 +246,7 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   anvil, a helm, shears, a ship's wheel, a key), over them in the world another (an eye, a sword, a shield, a needle,
   an anchor, a locked chest); which set both should wear is the owner's
   ([[The Map Legends as Claude Builds Them]]).
-- **Writes to R2 that need the owner's named yes**: a test upload for R2's own `Cache-Control`; the Lattice's armour
-  and weapons (#299), every move, both bodies and first person, which publish with the repository's Cloudflare key.
+- **A write to R2 that needs the owner's named yes**: a test upload for R2's own `Cache-Control`.
 - **The codebase audit's three calls** (asked in its session, none decided): signing out everywhere ends a player's
   chat within a minute but leaves them playing in a room or at sea until they leave; in a public Gauntlet the first
   runner at the far end ends the round, so one who came later and is still within their own 90 s is paid no cache;
@@ -251,6 +257,9 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   owner's.
 - **Old pull requests**: #93, #114 and #159 share no history with `main`, which was rewritten since, so none can merge
   as it stands; #292 only says #285 merged, which `main`'s hand-off already holds. Closing them is the owner's.
+- **The assets check and its rule**: [[Generated Files Stay Out of Git]] lets only the [[Sprite Forge]] hold a file over
+  1 MB, but the check also passes `tools/claude-toolkit/` (`checks/mod.rs`): the rule's words or the check, the owner's
+  to say.
 - **A format check before a push**: the push guard runs no `cargo fmt --all --check`, so #295's CI failed on
   formatting a push let through; adding it is a new check, the owner's to agree.
 - **Publishing from a branch**: `modules.yml` bakes and publishes to R2 on a push from any branch that touches its
@@ -451,16 +460,16 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   embers; the figure looks' readers of the embers pad (arrival, death, the Veiled shimmer, the contact shade) have no
   behaviour test; the motion's hash has a TypeScript and a WGSL body.
 - **The longest system notes**: Interface (1,485 lines, some 150 of them its `code:`), Dungeons (1,181), Gear (1,143),
-  Server (1,079) and Game (1,042) want splitting or tightening; Dungeons, Server and Game once #335 and #348, which edit
-  them, have merged.
+  Server (1,079) and Game (1,042) want splitting or tightening; Interface, Dungeons, Server and Game once #335 and #348,
+  which edit them, have merged.
 - **Status lines left in notes an open pull request edits** ("unchecked", "tested offline"): five in [[Layouts]] and
   one in [[Server]] (the Saltgrass Downs' size); move them here once #335 and #348 merge.
 - **Gaps against DFO**, cut from the system notes' limits: Enhanced Plus's other themes (Stone, Iron, Ember, Forest,
   Night) and a settings screen to choose them; DFO's setting to keep the vitals shown when whole; the compass's places
   on a narrow screen; compass marks for the player's own boats, a party, the way out, a profession's nodes and Detect
   spells; the helm bar under the compass with the target card under it; the battery rose (bow and stern, the side
-  struck outlined red); passkeys; DFO's crown waters and notoriety at sea, and its captains wandering between
-  waypoints.
+  struck outlined red); passkeys; a pad button for the land's held map; DFO's crown waters and notoriety at sea, and its
+  captains wandering between waypoints.
 - **DFO's newest site.** `MckaySea/website.df.source`, a fork pushed after `Lattymoy/website.df.source`, stays unread:
   attaching it was refused as another account's. The second pass followed `Lattymoy/website.df.source` at 375ba209.
 - **The cloud environment.** A session runs on the Default environment: its network is unrestricted, so R2's public
@@ -507,10 +516,10 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   driver (`tools/claude-toolkit/dungeon-plan.ts`) waits on the game's own drawn "Enter" through `__ui()`; a dungeon has
   not been pictured with it since, nor the entrances' two WebGPU fixes on a node.
 - **The public events' last pictures**, left for later by the owner: the raid's waves marching, a store plundered,
-  Marrow, the Tithe giving up and a failed raid; the Fissure's growth sinking, the Warden, the last minute, the seal
-  and a failed Fissure; the chest, the result and the reward feed; night; the banner at 1280x720, 1000x600, 390x844
-  and 844x390. Pictured and still wrong: a store's bar shows through a house's wall (the bars are interface marks with
-  no depth). Headless frames took 11 to
+  the tithe-taker counting and leaving, Marrow, the Tithe giving up and a failed raid; the Fissure's growth sinking, the
+  scar risen, the Warden, the last minute, the seal and a failed Fissure; the chest, the result and the reward feed;
+  night; the banner at 1280x720, 1000x600, 390x844 and 844x390. Pictured and still wrong: a store's bar shows through a
+  house's wall (the bars are interface marks with no depth). Headless frames took 11 to
   30 s, so a pass needs several runs under the 2-hour limit (observation 0095). Dev play: `&public=`, `&speed=`,
   `&bots=`. #97's one clock can replace the events' own schedule.
 - **The boxing's cost**: a leaning spire of the cities keeps within 13 m only, as boxes square to the world stack up a
@@ -613,7 +622,7 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 - **The held map** ([[Held Map]]): a quest's goals beyond the keepers it names tracked on it; on land, the relief past
   the camera's 2 km read off the worker's exact ground, and lakes, which only the 1 km grid holds.
 - **Touch**: no touch layer yet, so the sea fight and the wreck's fights need keys or a pad, and no card shows by touch
-  ([[Interface]], "Limits").
+  ([[Menu]], "Limits").
 - **The Lattice's other props**: its sixteen props are pictures only; four of the events' modules are built from
   their parts, and the rest wait on where its corrupted areas lie.
 - **The audit's findings left** (the audit's pull request lists each with its evidence), each needing the owner's word

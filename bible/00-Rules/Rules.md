@@ -11,7 +11,7 @@ something DFO Online taught us ([[Lessons from DFO]]). A new rule needs the owne
 | Rule | In short | Checked by |
 |---|---|---|
 | [[Own Work]] | Everything in the repo is made by us or by our tools | assets check, review |
-| [[Agree to the Bit]] | The game's rules are written once, in Rust, and run the same on the server and in the browser | lints, tests |
+| [[Agree to the Bit]] | The game's rules are written once, in Rust, and run the same on the server and in the browser | lints, tests, review |
 | [[Small Files]] | A source file holds 600 lines at most, a test file 800 | size check |
 | [[Names Say What They Are]] | Names are spelled out | clippy, ESLint |
 | [[Comments Say Why]] | Eight lines at most, and no history | comments check |

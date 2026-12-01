@@ -40,7 +40,9 @@ only close. The owner asked for it to come over, Come Sail Away's port with it, 
 The lantern's picture DFO read from Daggerfall's files, and the mod's prefabs it hung them on: the lanterns are drawn
 on our own hulls. The crew's night watch and the lookout's cry, and DFO's struck pirate showing its lanterns, which the
 decision does not ask for. A lantern lit by a
-ship's guns firing. The stern windows lit with the lanterns: our hulls' windows are not told apart in their meshes.
+ship's guns firing. The stern windows burn with the lanterns by a decision of their own
+([[Night Sight Reaches Every Sighting at Sea, Stern Windows Burn, and Fight Effects Improve]]; [[Hulls]], "Stern
+windows").
 
 ## Our version
 

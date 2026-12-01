@@ -66,6 +66,9 @@ owner has said "later" or "not now", the owner's words follow the question.
     limit until they take some out. Should it?
   - Away from an event, the compass still marks its ground from anywhere in the zone. Should it?
   - Away from an event, the tracker still counts down a chest left lying there. Should it?
+- **The Lattice at sea** ([[The Ruined Cities' Waters Are the Lattice's, and Their Ruins Are Overtaken]]): Lattice
+  ships come later. The owner: "Grey tithe only for now. Lattice ships come later".
+  - When do Lattice ships sail the seas, beside the Grey Tithe's?
 - **The one mystery**
   ([[The Mystery Is Called the Axis, the Keepers Are Named, and Each Bounty Carries a Line of Its Tale]]); the owner's
   premise ([[No Shores]]) is "for later".
@@ -139,8 +142,8 @@ owner has said "later" or "not now", the owner's words follow the question.
   - Are the dungeons' rooms and their encounters as wanted?
   - Should the timers keep the rows DFO's timers window laid?
   - How should a run's modifiers bear on how hard its foes press?
-- **The Passages' depth** ([[Passages]]): the dungeons go five storeys deep. Should a Passage go deeper than one
-  storey?
+- **The Passages' depth** ([[Passages]]): a dungeon goes up to five storeys deep, a Passage one, by Claude's call
+  ([[Dungeons as Claude Builds Them]], "Passages under ground"). Should a Passage go deeper than one storey?
 - **Patrol zones**:
   - May two sections of a patrol zone overlap a little? Two on the Cairn Straits' island overlap by 0.3 m. The owner:
     "Leave for now".

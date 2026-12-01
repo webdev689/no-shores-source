@@ -146,10 +146,10 @@ Every moment of an Elite Dungeon's seals and Court a player meets, headless. Bui
 (`QA_NOFOES=1 bash tools/claude-toolkit/dungeon-qa-build.sh <dir>`; `roomModuleShipped.test.ts` holds the shipped
 module to no QA hook), serve a development page from a worktree of its own (`npx vite --port <free port>`, so edits
 elsewhere do not reload it), write the plan with `tools/claude-toolkit/encounter-plan.ts` and run it with the picture
-driver. The two scripts' headers say the hooks, the moments and the arguments. The plan goes into the run with `&run=`
-and opens the QA hooks with `&spawn=`; it asks each stand again until `__qaWhere` stands there, failing if it never
-does, and turns the camera with `__qaLook`. A frame takes some 20 s, so a dungeon's two dozen pictures take about an
-hour.
+driver. `dungeon-qa-build.sh`'s header says the hooks, `encounter-plan.ts`'s the moments and the arguments. The plan
+goes into the run with `&run=` and opens the QA hooks with `&spawn=`; it asks each stand again until `__qaWhere` stands
+there, failing if it never does, and turns the camera with `__qaLook`. A frame takes some 20 s, so a dungeon's two dozen
+pictures take about an hour.
 
 ## Interface pictures
 

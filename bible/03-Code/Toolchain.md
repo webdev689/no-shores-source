@@ -79,9 +79,9 @@ The co-dev's Claude Code toolkit lives in `tools/claude-toolkit/` ([[The Co-Dev'
 session starts, from the repository's root, with
 `KIT_DIR=$PWD/tools/claude-toolkit REPO_DIR=$PWD bash tools/claude-toolkit/install-all.sh`, which installs its plugins,
 MCP servers and hooks and ends with a check of every tool. Without `REPO_DIR`, Serena follows whatever folder the
-session starts in, and the install turns no impeccable hooks on, adds no `safe.directory`, restores no toolkit data
-and installs no Rust toolchain. A session on the owner's own computer goes without it
-([[The Kit Runs Only in Cloud Sessions]]). How to use each tool and worker: [[Toolkit]]. Its working folders,
+session starts in, and the install turns no impeccable hooks on, adds no `safe.directory`, restores no toolkit data,
+installs no Rust toolchain and lays no git hooks, so no commit or push guard. A session on the owner's own computer goes
+without it ([[The Kit Runs Only in Cloud Sessions]]). How to use each tool and worker: [[Toolkit]]. Its working folders,
 `graphify-out/` and `.serena/`, are ignored by git.
 
 ## Python

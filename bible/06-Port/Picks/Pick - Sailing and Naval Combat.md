@@ -81,5 +81,5 @@ DFO's sailing (its port of Come Sail Away, [[Come Sail Away's Sailing Comes Over
 3. Boarding, ramming, crew, quays and ports. Built: ramming and hulls kept apart, by DFO's `navalRam.js` and
    `navalRams.js` ([[Naval Combat]]); the fight of many ships in a fleet room on the [[Server]]; boarding a struck
    ship ([[Sinking and Boarding]], "Striking, and boarding"); [[Crew]]; and the port cities, where a ship docks, moors
-   and is repaired ([[Sailing]], [[Naval Combat]]).
+   and is repaired ([[Sailing]], [[Sinking and Boarding]]).
 4. Hostile ships on the Overworld, and the pan to combat when one comes for the player. Built: [[Naval Combat]].

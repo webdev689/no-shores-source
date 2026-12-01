@@ -59,5 +59,5 @@ Still open: how long the Axis stays unseen, and what calls in the deep ([[Open Q
 
 Built ([[Lore]], [[Activities]]; Claude's calls in [[The Open Questions' Answers as Claude Builds Them]]).
 
-Replaces in part [[Every Line Reads as Spoken, and the Lore Is Detailed, Mysterious and Gripping]]: Soundings names the
-Axis once, in "The Green", in the words of one it takes.
+Replaces in part [[Every Line Reads as Spoken, and the Lore Is Detailed, Mysterious and Gripping]]: the mystery has a
+name, the Axis, which a line may say.
