@@ -104,6 +104,7 @@ function fakeSound() {
         gain: {
           setValueAtTime: (to: number, when: number) => void faded.push({ at: when, to }),
           linearRampToValueAtTime: (to: number, when: number) => void faded.push({ at: when, to }),
+          setTargetAtTime: (to: number, when: number) => void faded.push({ at: when, to }),
         },
         connect: (to: unknown) => void (gain.to = to),
         disconnect: () => undefined,
@@ -137,6 +138,10 @@ function fakeSound() {
   return { output: { audio, out: {} as AudioNode }, play, played, stopped, listener, faded };
 }
 
+/** The voices given way to nearer ones: each faded and stopped a few hundredths of a second on, never cut. */
+const gaveWay = (played: readonly { id: string; until: number | null }[]) =>
+  played.filter((one) => one.until !== null && one.until > 10 && one.until < 10.1);
+
 const hit = (over: Partial<FightEvent> = {}): FightEvent => ({
   tick: 1n,
   kind: EVENT.hit,
@@ -161,7 +166,7 @@ test("the player's sword cuts a foe where the foe stands, the listener at the ey
     "east, up and south are the listener's x, y and z; the Grey Tithe's foe cries out",
   );
   const rate = played[0]?.rate ?? 0;
-  assert.ok(rate !== 1 && Math.abs(rate - 1) <= 0.04, 'a blow strays a little in pitch');
+  assert.ok(rate !== 1 && Math.abs(rate - 1) <= 0.06 + 1e-9, 'a blow strays a little in pitch');
   assert.deepEqual([listener.positionX.value, listener.positionY.value, listener.positionZ.value], [0, 2, 3]);
   assert.deepEqual([listener.forwardX.value, listener.forwardZ.value], [0, -1], 'yaw 0 looks north');
 });
@@ -251,12 +256,12 @@ test('an unpicked cue plays nothing and takes no voice', () => {
 });
 
 test('at most sixteen sounds at once: the farthest gives way to a nearer one, a farther one is not heard', () => {
-  const { output, play, played, stopped } = fakeSound();
+  const { output, play, played } = fakeSound();
   const sounds = new WorldSounds(() => output, play);
   const landed = Array.from({ length: 20 }, (unused, index) => ({ at: [20 - index, 3, 2] as const, rarity: null }));
   sounds.frame({ ...frameOf(), landed });
   assert.equal(played.length, 20);
-  assert.equal(stopped.length, 4, 'the four farthest stopped for nearer ones');
+  assert.equal(gaveWay(played).length, 4, 'the four farthest faded out for nearer ones, never cut');
   sounds.frame({ ...frameOf(), landed: [{ at: [30, 3, 2], rarity: null }] });
   assert.equal(played.length, 20, 'a farther one waits for none');
   assert.equal(voiceToDrop([1, 9, 4], 5, 3), 1);
@@ -368,7 +373,7 @@ test("the player's own fell is heard once at their feet, a crack and a low blow;
 });
 
 test('a cue heard whole ranks as near among sixteen voices: a far bell is heard over nearer swings, and stays', () => {
-  const { output, play, played, stopped } = fakeSound();
+  const { output, play, played } = fakeSound();
   const sounds = new WorldSounds(() => output, play);
   const near = Array.from({ length: 16 }, (unused, index) => ({ at: [index + 1, 3, 2] as const, rarity: null }));
   sounds.frame({ ...frameOf(), landed: near });
@@ -377,9 +382,17 @@ test('a cue heard whole ranks as near among sixteen voices: a far bell is heard 
     played.some((one) => one.id === 'breach.bell.wake'),
     'the far bell is heard',
   );
-  assert.deepEqual(stopped, ['drop.land'], 'the farthest landing gave way');
+  assert.deepEqual(
+    gaveWay(played).map((one) => one.id),
+    ['drop.land'],
+    'the farthest landing gave way',
+  );
   sounds.frame({ ...frameOf(), landed: [{ at: [0.5, 3, 2], rarity: null }] });
-  assert.deepEqual(stopped, ['drop.land', 'drop.land'], "a nearer one takes a landing's place, not the bell's");
+  assert.deepEqual(
+    gaveWay(played).map((one) => one.id),
+    ['drop.land', 'drop.land'],
+    "a nearer one takes a landing's place, not the bell's",
+  );
 });
 
 test("another rider's boost is heard as it begins, from their body as the room last stepped it", () => {
@@ -559,9 +572,36 @@ test('heard from the head, steps sound as the third-person camera heard them and
   assert.deepEqual(heardAs('horse.snort', false), heardAs('hit.blade', false), 'a horse snorting is no step');
 });
 
-test("a fight's blow is heard through its level, whole within a blow's reach", () => {
+test("a fight's blow is heard through its level, whole within a blow's reach", (t) => {
+  // Its stray drawn at the middle, none: the level as written.
+  t.mock.method(Math, 'random', () => 0.5);
   const { output, play, played } = fakeSound();
   new WorldSounds(() => output, play).frame(frameOf({ events: [hit()] }));
   const blow = played.find((one) => one.id === 'hit.blade');
   assert.deepEqual([blow?.near, blow?.level], [4, 1.5]);
+});
+
+test('a one-shot strays in pitch and level, a run of it never one recording over and over; a note asked for keeps', (t) => {
+  let draw = 0;
+  t.mock.method(Math, 'random', () => [0, 0, 1, 1][draw++ % 4] ?? 0.5);
+  const { output, play, played } = fakeSound();
+  const sounds = new WorldSounds(() => output, play);
+  sounds.frame({
+    ...frameOf(),
+    heard: [
+      { cue: 'pistol.shot', at: [1, 3, 2] },
+      { cue: 'pistol.shot', at: [2, 3, 2] },
+      { cue: 'element.cosmic', at: [1, 3, 2], rate: 1.5 },
+    ],
+  });
+  const shots = played.filter((one) => one.id === 'pistol.shot');
+  assert.equal(new Set(shots.map((one) => one.rate)).size, shots.length, 'each shot at a pitch of its own');
+  assert.ok(
+    shots.every((one) => Math.abs(one.rate - 1) <= 0.06 + 1e-9),
+    'within six per cent',
+  );
+  assert.deepEqual(
+    played.filter((one) => one.id === 'element.cosmic').map((one) => one.rate),
+    [1.5],
+  );
 });

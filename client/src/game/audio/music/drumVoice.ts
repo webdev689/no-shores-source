@@ -63,7 +63,9 @@ export function buildDrum(
   gain.gain.linearRampToValueAtTime(peak, when + drum.attack);
   gain.gain.exponentialRampToValueAtTime(0.0001, ends);
   const out = connect(gain);
-  source.start(when);
+  // A noise drum begins somewhere in its second of noise, so two hits of a snare or a hat are never the same one.
+  if (drum.kind === 'noise') (source as AudioBufferSourceNode).start(when, Math.random() * 0.9);
+  else source.start(when);
   source.stop(ends + 0.02);
   const layers = own ? drumLayers(audio, drum, when, peak, connect) : [];
   source.onended = () => out.disconnect();

@@ -210,7 +210,7 @@ export class PatrolBreakablesView implements Drawer {
     const dust: BreakableShown[] = [];
     for (const kept of this.kept) {
       const { shown, broke } = heardFrame(kept.seen, kept.laid, kept.layout.id, this.clock);
-      playCues(worldOutput(), broke, shot.eye, shot.yaw);
+      playCues(worldOutput(), broke, shot.eye, [0, 0]);
       const standingKey = shown.map(({ fallen }) => (fallen === null ? 's' : 'b')).join('');
       const smashedKey = shown.map(({ fallen }) => (fallen === null ? '' : fallen.toFixed(3))).join(',');
       const rebuilt = (stands: boolean, was: Owned | null): Owned => {

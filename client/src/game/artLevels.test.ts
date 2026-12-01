@@ -84,7 +84,7 @@ test('the Core counts and locks the fragments not owned, and refuses them before
   const conduction = art(1).core[1];
   assert.ok(conduction);
   const card = fragmentCard(art(1), conduction, null, 1, howHad(1));
-  assert.equal(card.kind, 'Storm fragment, not owned');
+  assert.equal(card.kind, 'Storm core, not owned');
   assert.match(
     card.words,
     /Choose it on the Stormcallers' road, raise the Art at the Stormcallers' counter, or buy it there from their first rank\.$/,

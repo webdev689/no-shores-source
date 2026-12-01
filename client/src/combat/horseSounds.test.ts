@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import listed from '../../../content/audio/freesound.json' with { type: 'json' };
-import { HORSE_CUES, HorseSounds, type Rider, SNORT_S } from './horseSounds.ts';
+import { HORSE_CUES, HorseSounds, type Rider, SNORT_S, STRIDE_SHARE } from './horseSounds.ts';
 import type { StepGround } from './worldCues.ts';
 
 const FLAT = { blocks: [] };
@@ -55,7 +55,9 @@ test("a stride is heard as the last one's recording ends, whatever the speed wit
   for (const speed of [2, 7]) {
     const sounds = new HorseSounds(paced, every);
     sounds.frame([rider], 1 / 60, FLAT, () => undefined);
-    assert.equal(count(ride(sounds, rider, 2, speed), 'horse.walk.ground'), 2 / STRIDE_S, `at ${speed} m/s`);
+    // A stride a recording, each heard a little before the last one's ends (STRIDE_SHARE): never a gap, a limp.
+    const strides = count(ride(sounds, rider, 2, speed), 'horse.walk.ground');
+    assert.ok(strides > 2 / STRIDE_S && strides <= Math.ceil(2 / (STRIDE_S * STRIDE_SHARE)), `${strides} at ${speed}`);
   }
   let come: number | null = null;
   const sounds = new HorseSounds(() => come, every);
@@ -92,7 +94,9 @@ test("on wood, only the wreck's timber, a horse sounds as on stone", () => {
   assert.ok(count(heard, 'horse.walk.stone') >= 3, heard.join());
 });
 
-test('mounting whinnies, getting down is heard, a horse standing snorts now and then, and on foot it is silent', () => {
+test('mounting whinnies, getting down is heard, a horse standing snorts now and then, and on foot it is silent', (t) => {
+  // Each snort's next drawn at its soonest, so two come within the time.
+  t.mock.method(Math, 'random', () => 0);
   const sounds = new HorseSounds(paced, every);
   const heard: string[] = [];
   const hear = (cue: string) => heard.push(cue);

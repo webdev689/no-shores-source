@@ -1,11 +1,12 @@
 // The light a city's glowing solids give, and a layout's (its solids are among the city's works), as the land's fires
 // and lamps (../sky/lamps.ts): a brazier's, a hoop's, a camp's or a watchtower's fire burning on its coals; a
-// lantern's glass glowing, no flame seen, its light at the lantern; a sconce's and a wall brazier's open flame; the
-// Beacon's great fire burning round the foot of its glass; a sunstone breathing. A ruin has none: its glow is put out
-// (the city crate's `ruins`).
+// lantern's glass glowing, no flame seen, its light at the lantern; a module's every open flame (a candle's, a
+// brazier's, a sconce's); the Beacon's great fire burning round the foot of its glass; a sunstone breathing. A ruin
+// has none: its glow is put out (the city crate's `ruins`).
 import { coalsFire, type FirePlace, glowLamp, type LampPlace, lanternLamp, seedAt } from '../sky/lamps.ts';
-import { moduleLights } from './moduleLights.ts';
-import { moduleHeight, moduleName, OPEN_MODULE_FLAMES } from './modules.ts';
+import { moduleFlames } from './moduleFlames.ts';
+import { LIGHT_CELL_M, moduleLights } from './moduleLights.ts';
+import { moduleHeight } from './modules.ts';
 import type { CityPlan, Solid } from './plan.ts';
 import { solidTurn } from './solidMesh.ts';
 
@@ -34,26 +35,31 @@ function lantern(into: CityLights, middle: Point, largest: number): void {
   into.lamps.push(lanternLamp(middle, largest));
 }
 
-/** A module's lanterns, one at each of its flames (`moduleLights`), stretched and turned as its solid is; before its
- *  mesh has come, one at its middle. */
+/** A module's light, stretched and turned as its solid is: the game's fire at each of its flames (`moduleFlames`), and
+ *  a lamp at each of its lit cells (`moduleLights`), a fire's seeded as the flame nearest it, its lanterns' glass's
+ *  and any with no flame near a lantern's, so a chapel's rows of candles burn each its own fire but light as one,
+ *  and a lantern hung by them flickers as a lantern; before its meshes have come, a lantern at its middle. */
 function moduleLanterns(solid: Solid & { readonly shape: 'module' }, into: CityLights, middle: Point): void {
   const stretch = solid.size[2] / moduleHeight(solid.module);
-  const open = OPEN_MODULE_FLAMES.get(moduleName(solid.module));
-  const light = (spot: Point) => (open ? openFlame(into, spot, open * stretch) : lantern(into, spot, MODULE_GLASS_M));
-  const flames = (moduleLights(solid.module) ?? []).filter((each) => each.kind === 'fire');
-  if (flames.length === 0) return light(middle);
-  for (const flame of flames) {
-    const turned = solidTurn(solid, [flame.at[0], flame.at[1], flame.at[2] * stretch]);
-    light([solid.at[0] + turned[0], solid.at[1] + turned[1], solid.at[2] + turned[2]]);
+  const place = (local: Point): Point => {
+    const turned = solidTurn(solid, [local[0], local[1], local[2] * stretch]);
+    return [solid.at[0] + turned[0], solid.at[1] + turned[1], solid.at[2] + turned[2]];
+  };
+  const fires = (moduleFlames(solid.module)?.flames ?? []).map((flame): FirePlace => {
+    const foot = place(flame.at);
+    return { at: foot, sizeM: flame.sizeM * stretch, seed: seedAt(foot), casts: false };
+  });
+  into.fires.push(...fires);
+  const lit = (moduleLights(solid.module) ?? []).filter((each) => each.kind === 'fire');
+  if (lit.length === 0) return lantern(into, middle, MODULE_GLASS_M);
+  for (const light of lit) {
+    const spot = place(light.at);
+    const away = (fire: FirePlace) => Math.hypot(...fire.at.map((part, axis) => part - (spot[axis] ?? 0)));
+    const near = !light.enclosed
+      ? fires.filter((fire) => away(fire) < LIGHT_CELL_M).sort((one, other) => away(one) - away(other))[0]
+      : undefined;
+    into.lamps.push(near ? glowLamp(spot, MODULE_GLASS_M, near.seed, 'fire') : lanternLamp(spot, MODULE_GLASS_M));
   }
-}
-
-/** An open flame of a module into `into`: the game's fire `sizeM` tall standing round its glow's middle, and its
- *  light a fire's lamp there, seeded alike. */
-function openFlame(into: CityLights, middle: Point, sizeM: number): void {
-  const seed = seedAt(middle);
-  into.fires.push({ at: [middle[0], middle[1], middle[2] - sizeM / 2], sizeM, seed, casts: false });
-  into.lamps.push(glowLamp(middle, MODULE_GLASS_M, seed, 'fire'));
 }
 
 /** The Beacon's great fire round the foot of its glass, a fire along each side of a ring, the first side's seeded as

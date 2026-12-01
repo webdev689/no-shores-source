@@ -188,8 +188,8 @@ export function giftsBetween(before: Kept, after: Kept): Notice[] {
         icon,
         ...CHARACTER,
       })),
-      ...(choosing > 0 ? [{ title: `A ${art.name} fragment to choose`, line: choose, icon, ...CHARACTER }] : []),
-      ...(paid > 0 ? [{ title: `No ${art.name} fragment left to choose`, line: `${price} Aurem instead.`, icon }] : []),
+      ...(choosing > 0 ? [{ title: `A ${art.name} core to choose`, line: choose, icon, ...CHARACTER }] : []),
+      ...(paid > 0 ? [{ title: `No ${art.name} core left to choose`, line: `${price} Aurem instead.`, icon }] : []),
     ];
   });
   const pledged = houseGiftGiven(before, after);

@@ -40,7 +40,7 @@ test('each frame writes the sky it is drawn under: a dungeon entered straight fr
   const shown = { figures: [], shot } as unknown as FootFrame;
   const fight = { under: { drawInto: () => undefined }, over: { drawInto: () => undefined } };
   const size = { width: 64, height: 36 };
-  drawers.drawRun(shown, size, 1, fight, { drawInto: () => undefined });
+  drawers.drawRun(shown, size, 1, fight, { drawInto: () => undefined, fires: [] });
   assert.ok((written.at(-1)?.darkM ?? 0) > 0, 'the run draws under its own dark');
   const foot = { held: { cache: null, encounter: null }, finds: { drawn: [] } } as unknown as Foot;
   drawers.draw(foot, shown, size, 2, fight);
@@ -73,7 +73,10 @@ test("low health's grey edge drains a run's frame and a dungeon's as it drains t
     const shown = { figures: [], shot } as unknown as FootFrame;
     const fight = { under: { drawInto: () => undefined }, over: { drawInto: () => undefined } };
     const size = { width: 64, height: 36 };
-    drawers.drawRun(shown, size, 1, fight, { drawInto: () => undefined }, undefined, { drain: 0.25, edge: 0.6 });
+    drawers.drawRun(shown, size, 1, fight, { drawInto: () => undefined, fires: [] }, undefined, {
+      drain: 0.25,
+      edge: 0.6,
+    });
     const foot = { held: { cache: null, encounter: null }, finds: { drawn: [] } } as unknown as Foot;
     drawers.draw(foot, shown, size, 2, fight, undefined, { edge: 0.4 });
     assert.deepEqual(encoded, [
@@ -118,5 +121,77 @@ test('a player who falls with the map open has it shut, so the death screen show
     assert.equal(DUNGEON_MAP.open, false);
   } finally {
     DUNGEON_MAP.leave();
+  }
+});
+
+test("a candle piece placed in a home burns the game's fire indoors in the home's scene, theirs alone; a held one none", async () => {
+  const { EventPropsDraw } = await import('./eventPropsDraw.ts');
+  const { DungeonScene } = await import('./dungeonScene.ts');
+  const { Flames } = await import('../cinema/flames.ts');
+  const { CITY_LAMPS } = await import('../sky/lamps.ts');
+  const { codeDwellings, pieceProp, shellProp } = await import('./decor/dwellingLooks.ts');
+  // The pieces a home stands, as the game makes them once its forged props' table is read.
+  codeDwellings({});
+  const stand: object = new Proxy(function stub() {}, {
+    get: (_target, key) =>
+      key === 'then'
+        ? undefined
+        : key === Symbol.toPrimitive
+          ? () => 0
+          : key === 'createRenderPipelineAsync'
+            ? () => new Promise(() => undefined)
+            : stand,
+    apply: () => stand,
+  });
+  const gpu = { device: stand, context: stand, format: 'bgra8unorm' } as unknown as Gpu;
+  const fetched = globalThis.fetch;
+  globalThis.fetch = () => new Promise(() => undefined);
+  const drawing = DungeonScene.prototype.draw;
+  const handed: (readonly object[])[] = [];
+  DungeonScene.prototype.draw = function (_shot, _size, _time, drawers) {
+    handed.push(drawers);
+  };
+  const city = {};
+  try {
+    // The city's own fire, burning behind the home.
+    CITY_LAMPS.set(city, [], [{ at: [500, 500, 0], sizeM: 1, seed: 1, casts: true }]);
+    const props = new EventPropsDraw(gpu);
+    const drawers = new DungeonDrawers(
+      gpu,
+      { drawInto: () => undefined } as unknown as FigureView,
+      new Promise(() => undefined),
+      () => null,
+    );
+    const shot = { eye: [1, 1, 1.7], yaw: 0, pitch: 0, fov: 1, near: 0.1, far: 500 } as const;
+    const shown = { figures: [], shot } as unknown as FootFrame;
+    const fight = { under: { drawInto: () => undefined }, over: { drawInto: () => undefined } };
+    const size = { width: 64, height: 36 };
+    const placed = { piece: 'votive-rack', x: 2, y: 3, z: 0, turn: 0, size: 1 };
+    // As the game draws a home each frame: the room's props set, then drawn by the run's drawers, which draw them.
+    const frame = () => {
+      props.set([shellProp('home'), pieceProp(placed), pieceProp({ ...placed, x: 4 }, [0.2, 0.9, 0.3])]);
+      drawers.drawRun(shown, size, 1, fight, props);
+      const last = handed.at(-1) ?? [];
+      for (const drawer of last)
+        (drawer as { drawInto: (...args: unknown[]) => void }).drawInto(stand, new Float32Array(16), shot, 1, stand);
+      return last.filter((drawer) => drawer instanceof Flames);
+    };
+    frame();
+    const burning = frame();
+    assert.equal(burning.length, 1, "the home's fires are drawn");
+    const [flames] = burning as InstanceType<typeof Flames>[];
+    assert.equal(flames?.count, 12, "the placed rack's twelve candles; none of the held one's, none of the city's");
+    assert.equal(flames?.indoors, true, 'indoors: no smoke, no wind');
+    assert.ok(
+      flames?.lamps.length === 0 && props.fires.every((fire) => Math.hypot(fire.at[0] - 2, fire.at[1] - 3) < 1),
+      'at the placed rack, their light its lamps',
+    );
+    const kept = props.fires;
+    frame();
+    assert.equal(props.fires, kept, 'a frame like the last works out no fires again');
+  } finally {
+    DungeonScene.prototype.draw = drawing;
+    globalThis.fetch = fetched;
+    CITY_LAMPS.set(city, []);
   }
 });

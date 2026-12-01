@@ -82,8 +82,10 @@ over B5, no note's partials reach past 6 kHz, no struck tone over
   (`depthOf`): a high note dulls rather than rings, or folds back into the band as a whine; a low or middle note
   keeps its voice's whole depth. Each General MIDI family has a voice; a harp, pizzicato, timpani, bells and a few
   more have their own articulation. Channel 9 is the drums: a sine falling in pitch, or a band of noise.
-- **The player.** It wakes ten times a second and schedules the next quarter second's notes at their exact times. A
-  page that stalls past that skips the gap. A song loops on its bar line to the tick; a song written as takes plays,
+- **The player.** It wakes ten times a second and schedules the next half second's notes at their exact times (a
+  reel's score the next second and a half, `SongPlayer`'s `ahead`). A page come late past what it scheduled skips the
+  gap, never setting a note in the past. A layer coming back eases in over 50 ms; each noise drum begins at its own
+  point in its noise. A song loops on its bar line to the tick; a song written as takes plays,
   at each seam, the take its arranger chooses, again on the bar line and to the tick. A score may give a track its
   own voice: unison copies a few cents apart, spread across the stereo, with a sub an octave under. Drums may carry a
   beater's click or a skin's body. Every song is high-passed at 30 Hz. A song may play through a press: a compressor
@@ -225,7 +227,8 @@ on, and the sky over it.
 - **Stings.** A boss engaged plays its wake if its score has one, straight into its first phase. A boss fallen plays
   its fall; the player dead plays the score's defeat. A fight that ends plays the family's cadence, or its victory
   if the player killed a foe in it; a family has two of each, heard in its own turn (`stingOf`). A sting holds the
-  next song until it ends; where none is written, silence stands in.
+  next song until it ends; where none is written, silence stands in. A sting coming while another still sounds (a boss
+  falling in his wake) plays on a second player, the first fading over a beat, never cut where it stands.
 - **Calm pieces.** Out of danger a calm piece comes now and then, played whole and once through, the ambience at 0.8
   under it; none in rain or snow, a storm or fog, and a sky turning foul fades the one playing. Each place has its own
   pieces and silences (`RESTS`): at sea the sky's two in turn (the sea at night's once dusk is gone, the still sea's in
@@ -443,9 +446,12 @@ on, and the sky over it.
   to 4 kHz), 3.5 on average. A song begun where it already stands, or a page that stalled past its window, sounds a held
   note (a voice holding at least half its peak: a pad, a drone, a held chord) still sounding there on from that moment
   for what is left of it (`SongPlayer.pump`), so it is never lost; a plucked or struck note or a drum has rung already
-  and is never struck again off its beat. The score is kept in step with the reel by the clocks' whole drift since it
-  began, every frame's lag counted, and begun again where the reel stands once that passes 0.3 s (`OUT_OF_STEP_S`),
-  so a slow device's small lag is caught up now and then, never every frame. A skip falls to nothing over 1.2 s,
+  and is never struck again off its beat. The reel moves as far as its score's clock each frame (`ReelSound.step`), so a
+  frame cut short (`FRAME_MOST_S`) never leaves its pictures behind their music; whether it moves is its own frame's
+  say, so a frame on which the score's clock stood still (the page's clock steps by its callbacks) never dips it. A
+  plate not drawn yet holds the pictures alone, which catch up once it is: the sound never waits on one. The score is
+  begun again where the reel stands only once the clocks jump apart past 0.3 s (`OUT_OF_STEP_S`: a menu held the reel,
+  a hidden tab). A skip falls to nothing over 1.2 s,
   through the fade to black and the black, never cut; a reel stopped falls in a tenth of a second; and as a reel ends
   its sound is let go with it (`ReelSound.release`), never held for frames that may not come.
 - **The Drowned Vale** (`valeParts.ts`, `valeTakes.ts`, `valeScore.ts`, `valeBosses.ts`, `valeCalm.ts`;

@@ -147,7 +147,7 @@ navmesh square round each such place the first time it is wanted ([[Navmesh]]), 
 place, fights there and walks back to its post as a garrison's group does.
 
 A reward gives Aurem (`aurem`, any quest's), the Art (`art`, its Anima with it, worn at once), a Tenet (`tenet`: 1 or
-2, in the Art's order), fragments to choose (`fragments`: how many choices), the first horse (`horse`: the Bay,
+2, in the Art's order), cores to choose (`fragments`: how many choices), the first horse (`horse`: the Bay,
 worn where none is, never a second), the first ship (`ship`: the Sloop, never a second; [[Shipyard]]), or a keeper's
 gift (`gift`, by its name: `weapons`, `armour`, `vestige`, `cloak`, `dye` or `letter`; below, "The opening"). Which Art
 is the quest's house's. A task's reward is given as it ends; a goal may carry one of its own (`reward` beside its other
@@ -395,14 +395,14 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
 
 - **Kept in the character** (`gear`, `quests.rs`), **by id**: for each quest by its `id`, the task reached by its task's
   `id` (so a quest or task added anywhere in the file keeps every save's place), each of that task's goals' counts, and
-  whether it is done; and for each Art, the fragment choices waiting. A new character begins every quest at its first
+  whether it is done; and for each Art, the core choices waiting. A new character begins every quest at its first
   task; one that holds no place in a quest (kept before it was laid out) reads at the quest's `kept` task, else its
   first; and one kept on a task this room does not hold (a task renamed keeps its old id in `was`) reads at the quest's
   `kept` task too, else its first, so the opening's round, before `kept`, is never walked twice. The keepers' gifts
   given are kept by name (`gifts`) and the Weaponsmith's slots still free (`free`), so none is given twice whatever the
   place reads as.
 - **Read leniently**: a quest log of a shape this room cannot read reads as one kept before (above) and is written back
-  as it was. A fragment choice waiting for an Art none of whose fragments is left to own is paid at its price as soon as
+  as it was. A core choice waiting for an Art none of whose cores is left to own is paid at its price as soon as
   the room answers any ask.
 - **The quest walked**: with no pledge, the opening, until it is done; pledged, the pledged house's road, until it is
   done; else none. A switch walks the new house's road from where it was left; every road keeps its place.
@@ -414,7 +414,7 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
 - **The Arts earned** (`gear`, `arts.rs`): for each Art, whether the Art, its first Tenet and its second are earned,
   one bit each. A character made before keeps all three of every Art. A new character has none, and wears none: the
   room casts nothing it has not earned, and refuses to wear an Art not earned. The Test Ground's player earns every one.
-- **Fragment choices**: an ask names an Art and one of its fragments not owned; with a choice waiting for that Art, it
+- **Core choices**: an ask names an Art and one of its cores not owned; with a choice waiting for that Art, it
   becomes owned and the choice is spent. It is answered anywhere.
 
 ## On the wire
@@ -425,7 +425,7 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
   fallen. 64 speaks with a keeper (`column`: a house's
   number, or 10 the Mage, 11 the vault, 12 the Armorsmith, 13 the Weaponsmith, 14 the Tailor, 15 the Tack, 16 the
   Harbourmaster, 17 the Postmaster), answered only within reach of that counter; 18 the stranger, answered anywhere in
-  a social space; 65 chooses a fragment (`column`: the Art's number, `node`: the fragment's place in its Art's list).
+  a social space; 65 chooses a core (`column`: the Art's number, `node`: the core's place in its Art's list).
   At sea, a course message's ask 4 says the held map was raised at the helm, for the sailing lesson.
 - **Whose word**: the gear message says whether its character is the player's own as their account keeps it
   (`claimed`). A player who sends an input before any token keeps no character, so the one the room holds is theirs
@@ -436,7 +436,7 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
 - **The gear message** carries, at the end of its table: the quest walked (`quest`, its place in the file counted
   from 1, 0 for none), its task (`quest_task`), that task's goals' counts (`quest_counts`), each quest done
   (`quests_done`, 1 or 0 by place), each Art's earned bits (`arts_earned`: 1 the Art, 2 its first Tenet, 4 its
-  second), each Art's fragment choices waiting (`fragment_choices`), where the task's first unmet goal with a
+  second), each Art's core choices waiting (`fragment_choices`), where the task's first unmet goal with a
   place stands in the player's room (`quest_at`: x, y and reach, empty when none is here; at sea, the Harbourmaster's
   hulk while the sailing lesson asks a ball in it), and the keeper offering the quest walked while it waits
   (`quest_offered`, their number as ask 64's, 0 for none).
@@ -474,7 +474,7 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
   shows the same card in its hover card, a quest done with every box of its last task ticked, one waiting saying whom it
   is acquired from (`bookCard`); the tracker's steps wear the card's box.
 - **What is noticed**: a quest acquired shows in the Acquired feed under its banner ([[Interface]], "Acquired"); it,
-  each step done and a quest done, each gift and each Art, Tenet or fragment a
+  each step done and a quest done, each gift and each Art, Tenet or core a
   road gives, stand as notices at the foot of the screen (`stepsBetween`, `giftsBetween`).
 - **Marks**: every objective has a waypoint on the compass, on land and at sea, its distance under it, and on foot a
   mark on the screen where it points ([[Every Objective Has a Waypoint on the Compass, on Land and at Sea]];
@@ -530,8 +530,8 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
   ward (`quest_ward`) at its place with its health, and the puzzle's points (`quest_points`), each lit or not, with
   "Use" and its name within reach; the tracker shows the running clock (`quest_clock`) while it is up; and a goal's line
   is said as it fails (`quest_fails`).
-- **Locks**: the Art's screen and the ability bar show an Art, a Tenet or a Core fragment not earned locked, saying
-  which road earns it; a fragment choice waiting is offered on the Art's screen, its unowned fragments to choose from.
+- **Locks**: the Art's screen and the ability bar show an Art, a Tenet or a core not earned locked, saying
+  which road earns it; a core choice waiting is offered on the Art's screen, its unowned cores to choose from.
 
 ## Atheric quests
 
@@ -690,6 +690,6 @@ company of up to four:
 - **A road's group stands again 120 s** (the garrison's stand-again) after it fell, while its goal is unmet. Where its
   place's middle stands off the mesh (inside a building or a heap of stones), it stands round the nearest point within
   the place's reach that the mesh holds. **Land** is told only once the sea says the player's ship lies at the island,
-  and an isle's kills count for its goals only after that. A fragment a road gives past those its Art has left to
+  and an isle's kills count for its goals only after that. A core a road gives past those its Art has left to
   choose is its price at the counter in Aurem (7,500).
 - **A character made before** that reaches its road's third task wears the road's Art from then, as every player does.

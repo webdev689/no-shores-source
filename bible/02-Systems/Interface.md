@@ -279,7 +279,7 @@ below).
   band's row with an empty match at the left, so the middle stays centred where both fit and moves left of it, never
   under it, where they do not, at the band's top, clear of a window's footer presses in the screen's bottom 77 px (the
   menu's Close); under 900 px it is left out, the line naming the key already. They come for a keeper's
-  gift, a road's reward (an Art, a Tenet, a fragment to choose, or its Aurem), a quest acquired, a step done (a
+  gift, a road's reward (an Art, a Tenet, a core to choose, or its Aurem), a quest acquired, a step done (a
   lesson's steps tick in the tracker alone: [[A Lesson's Steps Tick in the Tracker Alone, Not at the Foot]]), a quest
   done, and a Legendary or Atheric piece or Vestige found (the rest, a Legendary dye, barding or ship's dress bought
   among them, stand in the Acquired feed); the armour's gift tells the Character key, the horse's the Mount key. One
@@ -638,7 +638,7 @@ below).
   keep; an arrow at the edge keeps clear of the corners where they were laid the frame before, and reads the HUD's key
   strip only while it shows.
 - **Status icons** ([[Combat]], "Statuses"): each a 12 by 12 pixel glyph drawn as the elements' are, in its element's
-  colours (Crit a burst and Linked two rings in Blaze; Expose a diamond cracked through, the mark the Arts' fragments
+  colours (Crit a burst and Linked two rings in Blaze; Expose a diamond cracked through, the mark the Arts' cores
   give it, and Veiled a crescent in Cosmic; Charge a crackling bolt and Haste two chevrons in Volt), over a thin line
   in the element's colour that shrinks from the most time it held since it began or was refreshed. Each is labelled
   with what it is and the whole seconds it has left. The player's buffs (Crit, Haste, Linked, Veiled) stand in a row
@@ -1066,7 +1066,7 @@ never while a press is held. Each press is an ask the room answers.
   Along its foot what its presses do. Where the menu is wide, every card's words stand at 22, as the menu's labels do,
   in a card 440 px wide. It shows only for a pointer that moves or a focus the keys moved: a page built anew under a
   resting pointer, or a focus a click left, opens none over what the player looks at. Any other card of the menu (an
-  Art's, a fragment's, an emblem's) keeps its icon over its number.
+  Art's, a core's, an emblem's) keeps its icon over its number.
 - **The stats** ([[The Inspect Panel Follows Destiny's Weapon Page, Its Stats Shown and Its Nodes Square]],
   [[The Inspect Panel as Claude Shapes It]]), as Destiny 1's weapon page draws them: each name in capitals set right
   against a bone bar on a faint track, its value beside it (`statBars.ts`), a page's bar 10 px tall (14 at the larger
@@ -1156,7 +1156,7 @@ never while a press is held. Each press is an ask the room answers.
   notice at the foot stands too. Currency, XP, each faction's reputation ("Reputation") and an Art's XP
   ([[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]) stand as short lines over the rows, as Destiny
   shows them: the count, its word where the icon alone is not enough, and its icon, with no band; five stand at most,
-  apart from the rows' six, so a kill's lines never push its drops out. An Art's level, a fragment of its Core, the
+  apart from the rows' six, so a kill's lines never push its drops out. An Art's level, one of its cores, the
   ship's materials and a module gained are rows. Prestige is not a gain: it is what the armour worn is worth. At sea the
   feed reads the gear the sea sends (`Sea.gear`), which the menu there does not show: what a piece gathered held, the
   ship's XP from a sinking, an officer won, and a boarder's kills.
@@ -1473,11 +1473,13 @@ either view, facing the camera's way ([[Both Views Hear Alike, the Fights Are Lo
 fight's sounds are whole within 4 m, fading past it, at one and a half times their recording; steps, a horse's too,
 whole within 2 m at two-thirds, as the third-person camera heard them; a public event's cues whole within 2 m. The World
 volume passes through a limiter that holds peaks at about half of full scale. At most 16 play at once: the farthest
-gives way to a nearer one. One fighter's cue plays once in 0.1 s, and a step, a swing, a blow and a horse's stray up to
-4% in pitch. A figure first seen makes no sound for what it was already doing. In the game they play through the
-interface's engine at the World volume, beside the interface's in Settings (80% at first); nothing new plays while a
-menu is open on foot or the page is hidden, and nothing at sea but on a boarded deck.
-The Test Ground makes its own sound at full volume on the first click into its view.
+gives way to a nearer one. One fighter's cue plays once in 0.1 s, and every one-shot but a tonal or a scene's own (the
+ambience's, a drop's chime among them, a Breach's notes and tolls, the story's, the interface's, a respawn) strays up to
+6% in pitch and 1.5 dB in level, a note asked for keeping its own; a voice given way to a nearer one fades over 30 ms; a
+recording cut late is played from its sound (`Measured.onset`). A figure first seen makes no sound for what it was
+already doing. In the game they play through the interface's engine at the World volume, beside the interface's in
+Settings (80% at first); nothing new plays while a menu is open on foot or the page is hidden, and nothing at sea but on
+a boarded deck. The Test Ground makes its own sound at full volume on the first click into its view.
 
 ## At a dungeon's entrance
 
@@ -1780,8 +1782,10 @@ to <its boss>'s fall"). Each of the three is a walk of the story (`storyWalk.ts`
 story's first task, the same marked `#reel`, or the mission's test run at its way down. While a walk runs, every place
 on the story's way the page goes to is its test copy at the task the room last told (`nodeAddress`, the mission's mouth
 in `dungeonTrips`), and leaving goes on along the story's way (Overlook to the mission's patrol zone at its landing, the
-zone back to Overlook), never out to sea; the walk ends where the story is done, and back in the Test Room. The
-introduction alone plays its reel at once in Overlook, no call, and ends as it ends (`KerraCall`, `INTRODUCTION`).
+zone back to Overlook), never out to sea; the walk ends where the story is done, and back in the Test Room. A walk
+begins at the Launch itself (`walkKept`), so the arrival after the title already goes into its copy, and a walk's way
+to its next place enters it as a dungeon is entered, on foot. The introduction alone plays its reel at once wherever
+the player stands, with no way to Overlook first, no call, and ends as it ends (`KerraCall`, `INTRODUCTION`).
 Launch waits, saying "A test run starts from your character in play. Finish its prologue first.", while
 the character in play is none or has not played the prologue, as arriving on foot would mark it past; a screen opened at
 the Test Room for an account no longer a developer's shows the characters. Launch keeps the test room in the tab and
@@ -1943,7 +1947,7 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
   room module's rules (`activitiesAt`, its `untilDay` and `untilShapeGoes`) at the rooms' clock (`roomNow`), the page
   taking off the seconds gone. The
   footer: Click (Acquire) while a quest waits there, Hold (Buy; Open at the Mage's), the Character key as bound (Open
-  Character), Esc (Dismiss); while a fragment
+  Character), Esc (Dismiss); while a core
   is chosen it says Esc (Back) and offers Back, which steps back as Escape does. Arrow keys move among the tiles, Enter
   presses, Escape steps back, and the focus goes back where it came from. In a room narrower than 600 px, as on a phone,
   the keeper stands over the rest, a third of its height, head and shoulders, their name a step smaller, the line they
@@ -1978,8 +1982,8 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
   PLEDGE (a press, priced when it is a switch, or "Pledged"), CAPE (the faction's cape, a Legendary cloak worn at any
   level, sold only to the pledged and not while nine cloaks are carried; kept says so), ART (the faction's Art: its
   level as five pips, its bar, and when the bar is full a Rise press with the rise's price that opens a choice of the
-  fragments not owned, each said as it works at the level the rise makes; with all six owned it rises at once, "No
-  fragment left to choose"), FRAGMENTS (the Art's six, owned lit, the rest with their price, dim only before the first
+  cores not owned, each said as it works at the level the rise makes; with all six owned it rises at once, "No
+  core left to choose"), CORES (the Art's six, owned lit, the rest with their price, dim only before the first
   rank, from which they are sold), then ARMOUR and WEAPONS (the faction's four armour pieces and two weapons as the room
   makes them, each card naming the colour it is drawn in; dim with "From rank 2" or "From rank 3" until the rank, then
   "From level 20" below the level they are made at, "Slot full" while its slot is full). The rows scroll
@@ -2325,8 +2329,8 @@ page.
 - The world's sounds play on foot, on the Test Ground and on a boarded deck at sea; nowhere else at sea.
 - The Acquired feed shows no level of the player's own gained, only an Art's.
 - The Art's, Appearance and keepers' screens draw no soft glow: the Art's emblem opens without the glow that swelled
-  round it, the Anima breathes as a ring, a fragment just set flares as a white ring and wash, and the worn Art's and
-  the focused one's outlines are drawn diamonds round their emblems. A fragment not owned and a ware not had stand
+  round it, the Anima breathes as a ring, a core just set flares as a white ring and wash, and the worn Art's and
+  the focused one's outlines are drawn diamonds round their emblems. A core not owned and a ware not had stand
   dimmed and tinted grey, not wholly grey. Within the Core's open flyout the arrows reach the screen's other tiles
   too, as they move to the nearest that way anywhere on a drawn page; Escape still closes the flyout first.
 - No touch layer yet, and so none of DFO's narrow-screen places for the compass. The pad has no way to the land's

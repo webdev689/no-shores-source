@@ -49,14 +49,14 @@ import { chime, play } from './uiSounds.ts';
 
 /** What the footer says the screen's presses and keys do. */
 export const ARTS_HINTS: readonly Hint[] = [
-  ['Click', 'Wear an Art or set a fragment'],
+  ['Click', 'Wear an Art or set a core'],
   ['Arrows', 'Move'],
   ['Enter', 'Choose'],
   ['Esc', 'Back'],
 ];
 /** What a card's foot says its tile's press does. */
 const CHANGE: readonly Hint[] = [['Click', 'Change it']];
-const CHOOSE: readonly Hint[] = [['Click', 'Choose a fragment']];
+const CHOOSE: readonly Hint[] = [['Click', 'Choose a core']];
 const SET: readonly Hint[] = [['Click', 'Set it here']];
 const TAKE: readonly Hint[] = [['Click', 'Choose it']];
 /** A cell's tile and its picture, a slot's on a short screen and elsewhere, in pixels. */
@@ -528,10 +528,7 @@ function choiceRow(context: MenuContext, art: Art, look: ArtLook, state: ArtsSta
     direction: 'column',
     opacity: rise,
     offset: [0, Math.round(8 * (1 - rise))],
-    children: [
-      heading(`Choose a fragment · ${waiting} waiting`, look, 'grow'),
-      { gap: 11, wrap: true, children: tiles },
-    ],
+    children: [heading(`Choose a core · ${waiting} waiting`, look, 'grow'), { gap: 11, wrap: true, children: tiles }],
   };
 }
 

@@ -14,6 +14,8 @@ const unwritten: Scores = { ...scores, families: { ...scores.families, green: nu
 /** An audio context that builds nothing, keeping when each source was asked to start. */
 function fakeAudio() {
   const starts: number[] = [];
+  /** Sources stopped at once, with no time: a note cut where it stands. */
+  const cut = { count: 0 };
   const oscillators: { frequency: { value: number } }[] = [];
   const param = () => ({
     value: 0,
@@ -24,7 +26,12 @@ function fakeAudio() {
   });
   const node = (more: object) => ({ connect: (to: unknown) => to, disconnect() {}, ...more });
   const source = (more: object) =>
-    node({ start: (when: number) => starts.push(when), stop() {}, onended: null, ...more });
+    node({
+      start: (when: number) => starts.push(when),
+      stop: (when?: number) => void (when === undefined && cut.count++),
+      onended: null,
+      ...more,
+    });
   const audio = {
     currentTime: 0,
     sampleRate: 44100,
@@ -43,12 +50,12 @@ function fakeAudio() {
     createBuffer: (_channels: number, length: number) => ({ getChannelData: () => new Float32Array(length) }),
     createPeriodicWave: () => ({}),
   };
-  return { audio: audio as unknown as BaseAudioContext, starts, oscillators };
+  return { audio: audio as unknown as BaseAudioContext, starts, oscillators, cut };
 }
 
 /** A director over a fake output, run frame by frame on its own clock; what it lowered the ambience to, each time. */
 function directed(made: () => Scores = () => scores, random: () => number = Math.random) {
-  const { audio, starts, oscillators } = fakeAudio();
+  const { audio, starts, oscillators, cut } = fakeAudio();
   const ducks: number[] = [];
   let now = 0;
   const out = audio.createGain();
@@ -70,7 +77,7 @@ function directed(made: () => Scores = () => scores, random: () => number = Math
   /** Whether a note of `pitch` on the piano has sounded since the count `from` of oscillators made. */
   const sounded = (pitch: string, from = 0) =>
     oscillators.slice(from).some((each) => each.frequency.value === noteToHz(midiNote(pitch)) * fmVoice(0).car);
-  return { frames, starts, ducks, clock: () => now, sounded, made: () => oscillators.length };
+  return { frames, starts, ducks, clock: () => now, sounded, made: () => oscillators.length, cut: () => cut.count };
 }
 
 const island: Hearing = {
@@ -232,6 +239,16 @@ test("a boss plays its own score from its wake, lowering the ambience most, and 
   frames({ ...island, foes: [{ ...thule, health: 0 }] }, 0.5);
   frames(island, 4);
   assert.ok(starts.length > before, 'the hymn plays as he falls');
+});
+
+test("a boss's fall coming while his wake still sounds lets the wake fade, never cut where it stands", () => {
+  const { frames, cut } = directed();
+  const thule = brute({ id: 7, name: 'Captain Brannoc Thule', rank: 5, engaged: true });
+  frames({ ...island, foes: [thule] }, 1);
+  const before = cut();
+  // Felled a second into his wake: the fall's sting is asked for while the wake rings.
+  frames({ ...island, foes: [{ ...thule, health: 0 }] }, 0.1);
+  assert.equal(cut() - before, 0, 'no note of the wake cut at once');
 });
 
 test('a fight opens on a take other than the one the last fight opened on', () => {

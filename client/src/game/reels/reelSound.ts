@@ -46,6 +46,9 @@ const STILL_S = 0.4;
 const OUT_OF_STEP_S = 0.3;
 /** How far a slow device's creeping lag may carry the score from the reel's time before it is begun again. */
 const CREEP_S = 2;
+/** How far ahead the reel's score is scheduled: it never changes its layers, so a long window costs nothing, and a
+ *  worker's long frame (Overlook still building as the reel starts) never leaves its notes late. */
+const SCORE_AHEAD_S = 1.5;
 /** The plates' sounds held under this, dBFS, about the loudest call's peak: a recording's pop or click (the burning
  *  wreck's crackle, turned up with its bed to the bed's loudness) is held there, never leaping 30 dB over the scene. */
 export const SCAPE_LIMIT_DB = -18;
@@ -128,6 +131,8 @@ export class ReelSound {
   private drift = 0;
   /** The part of it come by jumps, not a slow device's creep: a stall, the reel held still, a clock stopped. */
   private jolted = 0;
+  /** The music's clock at the last step (`step`), null before its score sounds. */
+  private stepAt: number | null = null;
 
   constructor(parts: ReelSoundParts) {
     this.parts = {
@@ -166,7 +171,7 @@ export class ReelSound {
     level.gain.value = 0;
     if (this.ceiling?.bus !== bus.out) this.ceiling = { bus: bus.out, node: ceilingOn(bus.audio, bus.out) };
     level.connect(this.ceiling.node);
-    const player = new SongPlayer(bus.audio, level);
+    const player = new SongPlayer(bus.audio, level, { ahead: SCORE_AHEAD_S });
     player.play(song, bus.audio.currentTime + START_LEAD_S - this.time, { loop: false });
     this.music = { audio: bus.audio, player, level };
     [this.audioAt, this.drift, this.jolted] = [null, 0, 0];
@@ -214,13 +219,27 @@ export class ReelSound {
     this.dropMusic(STOP_S);
   }
 
+  /** How far the reel moves this frame: as far as its score's clock has run while the score sounds and the reel
+   *  moves, so a frame cut short (`FRAME_MOST_S`) never leaves the pictures behind their music for the score to be
+   *  begun again; else the frame's own `seconds`, none while the reel is held. */
+  step(seconds: number): number {
+    const music = this.fell ? null : this.music;
+    const last = this.stepAt;
+    this.stepAt = music ? music.audio.currentTime : null;
+    const stopped = music?.audio.state === 'suspended' || music?.audio.state === 'closed';
+    if (seconds <= 0 || !music || last === null || stopped) return seconds;
+    return Math.max(0, music.audio.currentTime - last);
+  }
+
   /** Whether it still sounds. */
   get playing(): boolean {
     return this.plan !== null;
   }
 
-  /** One frame, `seconds` on: every level written, the scapes' beds kept going and their calls sounded. */
-  frame(seconds: number): void {
+  /** One frame, `seconds` on: every level written, the scapes' beds kept going and their calls sounded. `moving`: the
+   *  reel's time moves this frame, as its own frame's time says, though its score's clock stood still a frame (the
+   *  page's clock steps by its audio callbacks); held (a menu over it), its score and beds fall quiet. */
+  frame(seconds: number, moving = seconds > 0): void {
     const plan = this.plan;
     if (!plan) return;
     this.time = this.started ? this.time + seconds : Math.min(0, this.time + seconds);
@@ -237,7 +256,6 @@ export class ReelSound {
     const engine = this.live();
     const now = engine?.audio.currentTime ?? 0;
     // Only while the reel's time moves are the score and the beds heard.
-    const moving = seconds > 0;
     if (this.music && !this.fell)
       heard(this.music.level.gain, moving ? musicLevelAt(plan, this.time) : 0, this.music.audio.currentTime);
     if (!engine) return;

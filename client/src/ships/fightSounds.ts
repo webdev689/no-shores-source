@@ -3,6 +3,7 @@
 // navalSounds.js NAVAL_SOUND_RANGE): each sound full within its near reach, falling off past it, gone past its most.
 // A gun far off is heard as the far roll across the water rather than the near report, crossfaded between, the roll
 // once a volley (DFO's navalHost.js THE MIX).
+import { audioPoint } from '../listener.ts';
 import { playSample } from '../soundSamples.ts';
 import type { Cue } from './fightFeel.ts';
 
@@ -41,23 +42,19 @@ export interface SoundOutput {
 
 type Play = typeof playSample;
 
-/** The cues heard from the eye (`eye`, the cues' own metres) looking along `yaw` (radians clockwise from north); a
- *  jar of the eye is none. Answers how many played. */
+/** The cues heard from the eye (`eye`, the cues' own metres, counted from `from` in the world's); a jar of the eye is
+ *  none. Answers how many played. */
 export function playCues(
   output: SoundOutput | null,
   cues: readonly Cue[],
   eye: readonly [number, number, number],
-  yaw: number,
+  from: readonly [number, number],
   play: Play = playSample,
 ): number {
   if (!output || cues.length === 0) return 0;
   const { audio, out } = output;
-  const listener = audio.listener;
-  // The world's east, south and up are the listener's x, z and y.
-  if (listener.positionX as AudioParam | undefined) {
-    [listener.positionX.value, listener.positionY.value, listener.positionZ.value] = [eye[0], eye[2], eye[1]];
-    [listener.forwardX.value, listener.forwardY.value, listener.forwardZ.value] = [Math.sin(yaw), 0, -Math.cos(yaw)];
-  }
+  // The listener is the ambience's (`listen`), at the eye every frame; each cue is placed in its frame, counted from
+  // the world's origin as the cues' own frame (a sea fight's window, `from`) is not.
   let played = 0;
   const sound = (cue: string, spot: Cue['at'], gain: number) => {
     const reach = SEA_SOUNDS[cue] ?? OTHER;
@@ -69,7 +66,8 @@ export function playCues(
       refDistance: reach.nearM,
       maxDistance: reach.mostM,
     });
-    [panner.positionX.value, panner.positionY.value, panner.positionZ.value] = [spot[0], spot[2], spot[1]];
+    const world = [spot[0] + from[0], spot[1] + from[1], spot[2]] as const;
+    [panner.positionX.value, panner.positionY.value, panner.positionZ.value] = audioPoint(audio, world);
     const level = audio.createGain();
     level.gain.value = gain;
     level.connect(panner);
