@@ -1,6 +1,7 @@
 // The Saltworm Warrens' hollow wall as it gave way (crates/room/src/saltfang.rs): a ragged bore broken through the wall
 // face the room chose, its dark mouth rimmed with broken stones of the wall's own rock, and rubble fallen out across
-// the floor before it. Laid as a dungeon's dressing laid again when it changes (`DungeonView.setPieces`), from the room's word.
+// the floor before it. Laid as a dungeon's dressing laid again when it changes (`DungeonView.setPieces`), from the
+// room's word.
 import type { MeshBuilder } from '../models/model.ts';
 import type { Hollow } from '../network/bossRingMessages.ts';
 import { COLOUR, lookAt } from './dungeonMesh.ts';
