@@ -72,8 +72,8 @@ export function artsNodes(
     ...levels,
     { children: [press(ui, 'tg:arts:fill', 'Fill the Anima, ready the Tenets', () => ask({ kind: ASKS.grantArts }))] },
     hint(
-      'R casts the Anima, Q and G the Tenets. Every Art starts at level 5 owning every fragment; a level picked owns ' +
-        'them all again. A fragment set in another slot is refused.',
+      'R casts the Anima, Q and G the Tenets. Every Art starts at level 5 owning every core; a level picked owns ' +
+        'them all again. A core set in another slot is refused.',
     ),
   ];
 }

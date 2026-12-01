@@ -12,6 +12,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 - [[Braziers, Fire Pits and Candles Burn the Game's Own Fire, Each Flame Its Own]]
 - [[Unique Furniture Is Earned Across the Game, and a Keeper in Overlook Sells the Rest]]
+- [[The Arts' Fragments Are Called Cores]]
 - [[Props Wear the Procedural Textures, Not Flat Colour]]
 - [[Every Dungeon Hides a Vault Behind a Cracked Wall]]
 - [[The Ship's Cabin and Overlook's Homes Are Decorated as DFO's Was, Refined]]

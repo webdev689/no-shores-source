@@ -54,8 +54,9 @@ code:
 # Arts
 
 The Arts are the game's subclasses ([[Arts Are Overlook's Subclasses]]): Storm, Divine and Shadow, each with an
-Anima, two Tenets and a Core of fragments ([[Arts and Loadouts as Claude Shapes Them]]). Every name, word and number
-the client shows comes from `content/arts/arts.json`, the file the rules read too, the fragments' numbers with it.
+Anima, two Tenets and a Core of cores ([[Arts and Loadouts as Claude Shapes Them]],
+[[The Arts' Fragments Are Called Cores]]). Every name, word and number
+the client shows comes from `content/arts/arts.json`, the file the rules read too, the cores' numbers with it.
 An Art, its Anima and each Tenet are earned on its house's road ([[Quests]]): a new character wears none until
 then, and a character made before earns them all. This note covers what the player sees (the Art's screen in the menu,
 the Art's diamond on the Character page, the ability bar on the HUD), how the rules cast each spell, how the browser
@@ -76,29 +77,29 @@ asks for a cast, and how each spell looks.
   their right ends: ANIMA (one large tile) and TENETS (two tiles), each over the key bound to cast it (R, Q and G at
   first; the pad's button drawn on its cap while the pad was played last), and CORE (three slots), the Core's heading
   counting what is set and owned ("Core · 1 of 3 · 2 owned") and its rule as long as the line above. Under the
-  Core, each fragment set is written out: its name in the element's light, what it does after it.
+  Core, each core set is written out: its name in the element's light, what it does after it.
 - **The level** ([[Factions]]): the worn Art's name carries five pips lit to its level, read aloud as "Level n". Under
   the three Arts' diamonds (each with its own small pips, so they never move) its bar fills with the XP its deeds
   earn: "3,200 of 8,000", then, full, "Ready to rise at the Stormcallers' counter", or "Highest level", in brass when
   full or at level 5, with the faction's emblem small at its end, its card naming the faction and what its counter
-  does. The element's line says the share the spells hold ("Spells at 70%"). Spell and fragment cards give their
+  does. The element's line says the share the spells hold ("Spells at 70%"). Spell and core cards give their
   numbers at the level worn, the harm and healing by its power and how long a spell and its buffs last by its lasting
-  (the Sunwell's healing a second too), with what differs at level 5 muted under them; the rest as written. A fragment
+  (the Sunwell's healing a second too), with what differs at level 5 muted under them; the rest as written. A core
   not owned stands dim under a padlock, its card saying how it is had ("Raise the Art at the Stormcallers' counter, or
   buy it there from their first rank."), and choosing it in a slot's flyout is refused before it is asked, with the
   refusal's sound and words. Until the room has said where the player stands, every Art shows level 1 with every
-  fragment owned, so the screen locks nothing the room would allow.
+  core owned, so the screen locks nothing the room would allow.
 - **Tiles** are the menu's gear tiles ([[Interface]]), their bevel and glow in the Art's element where an item's are in
   its rarity. A spell's tile is no press: it takes the focus for its card, and its key stands on a keycap centred
   under it, half over its frame, as on the bar. An empty Core slot keeps its frame whole and its mark faint.
-- **Cards.** Each spell, fragment and Art shows a card beside its row (the Arts' diamonds, the Anima and Tenets, the
+- **Cards.** Each spell, core and Art shows a card beside its row (the Arts' diamonds, the Anima and Tenets, the
   Core's slots, a flyout) so it never covers the next tile, drawn as the gear's cards are, its band in the element:
-  the name, Anima, Tenet or fragment, the element's glyph and name, the picture, then for a spell its recharge large
+  the name, Anima, Tenet or core, the element's glyph and name, the picture, then for a spell its recharge large
   ("Recharge": under a minute in seconds, "38 s", else minutes and seconds, "8:20") over its numbers (damage, radius,
   reach, how long it lasts and the rest), and what it does.
-- **The Core.** Pressing a slot opens its flyout beside it, as a gear slot's does: the Art's six fragments. The one
+- **The Core.** Pressing a slot opens its flyout beside it, as a gear slot's does: the Art's six cores. The one
   set in this slot is set in brass. One set in another slot is dimmed, its slot's number in its corner, and refused
-  with the refusal's sound: a fragment is never set twice. Choosing another asks the room to set it, and the flyout
+  with the refusal's sound: a core is never set twice. Choosing another asks the room to set it, and the flyout
   closes; the slot stands in brass until the room's word comes, then flares white and in the element over 0.36 s with
   a bell, as a gain chimes.
 - **Asks.** The screen changes nothing itself. It asks the room `{ kind: 'wearArt', art }` or
@@ -109,14 +110,14 @@ asks for a cast, and how each spell looks.
 - **Sizes.** The face keeps its grid: 11 for words, 22 for headings, words and keycaps where the menu is wide, 33 for
   the Art's name (55 where wide). The pictures stand at whole multiples of their cells: the large emblem's 24 cells
   and its 32-cell frame at 8 (7 on a short screen, 11 on a wide one, 10 where wide but under 1000 px tall), the three
-  Arts' at 2 (3 wide), the Character page's at 4 everywhere, the Anima's icon at 3, and the Tenets' and fragments' at
+  Arts' at 2 (3 wide), the Character page's at 4 everywhere, the Anima's icon at 3, and the Tenets' and cores' at
   4. The screen starts at its top, 66 px down (33 on a short screen, 88 wide, 44 wide but under 1000 px tall), so
   nothing stands on half a pixel and its words stay above the foot. Past 1440p the menu doubles, the
   screen with it.
 - **Pictures** are drawn pixel by pixel in the Art's element: its outline, a deep shade, the body, its light and a
   white heat, and brass for a frame's points. The emblems are 24 cells square in a diamond: Storm a forked bolt,
   Divine a sun with wings, Shadow a crescent holding a raven's eye. An Anima's icon is 24 square, a Tenet's and a
-  fragment's 12. Fragments share three marks: a diamond broken open is Expose, a four-point spark is Crit, an arrow
+  core's 12. Cores share three marks: a diamond broken open is Expose, a four-point spark is Crit, an arrow
   turning round the icon is a cooldown given back.
 - **The scene** is made by the page, cell by cell, each cell one of the four stops of the element's glow or none, at 4
   px a cell (6 where the menu is wide). Storm is a stormy sky over a ridge, rain slanting under it, four forked bolts
@@ -155,20 +156,20 @@ asks for a cast, and how each spell looks.
 ## In the rules
 
 - **Worn and kept.** A character wears one Art, Storm from the start, and keeps for each Art a Core (three slots,
-  each holding a fragment's place in its Art's list or nothing), a level from 1 to 5, XP toward the next and the
-  fragments it owns. All are saved with the character; a save without them wears Storm at level 1 with every Core
+  each holding a core's place in its Art's list or nothing), a level from 1 to 5, XP toward the next and the
+  cores it owns. All are saved with the character; a save without them wears Storm at level 1 with every Core
   empty, one from before levels owns what its Cores held
   ([[Characters Made Before the Arts' Levels Start Every Art at Level 1]]), and a broken one is made whole
   on reading ([[Gear]]).
-- **Levels.** Kills fill the worn Art's bar, and its faction raises it a level for a price, a fragment of the
-  player's choice owned at each rise; the faction also sells fragments ([[Factions]]). The level weighs every spell's
+- **Levels.** Kills fill the worn Art's bar, and its faction raises it a level for a price, a core of the
+  player's choice owned at each rise; the faction also sells cores ([[Factions]]). The level weighs every spell's
   harm and healing and how long it and what it gives last, at 0.6 of the numbers below at level 1 up to the numbers
   below at level 5 ([[Factions]], "Power by level"). A spell keeps its Art's shares and Core from its cast: a spell
   still out after a swap keeps the Core of the Art that cast it, and Linked heals by the share of the Sunwell that gave
-  it, even after its caster leaves. The cards show each number with the worn Core folded in, and a fragment's words
-  name its seconds at the level worn. A Test Ground player starts every Art at level 5 owning every fragment.
+  it, even after its caster leaves. The cards show each number with the worn Core folded in, and a core's words
+  name its seconds at the level worn. A Test Ground player starts every Art at level 5 owning every core.
 - **A room without Arts.** A room told to forbid them (`Room::forbid_arts`), as the prologue's wreck's is
-  (`Room::story_wreck`), takes no cast and charges nothing, a kill's share included; no fragment of a Core works; a blow
+  (`Room::story_wreck`), takes no cast and charges nothing, a kill's share included; no core works; a blow
   in an Art's element is no more than another; and the player's gear says Art 0, its Anima and Tenets empty.
 - **The story's Storm.** On the wreck, once the wisp engulfs the player, the room gives them the Storm
   (`Room::story_storm`): its Arts work again, and the Storm is worn, its Anima (Tempest) and both Tenets (Quicken,
@@ -182,7 +183,7 @@ asks for a cast, and how each spell looks.
   holds for that player alone, and ends with the horde, by its fall, the player's or a leave ([[Quests]], "A house's
   horde").
 - **Asks.** The room answers `wearArt` and `setCore` as it does the gear's asks, in turn with the player's inputs.
-  An unknown Art is refused (answer 110), a slot outside 0 to 2 (111), a fragment outside 0 to 5 (112), one set
+  An unknown Art is refused (answer 110), a slot outside 0 to 2 (111), a core outside 0 to 5 (112), one set
   already in another slot of that Art (113), and one not owned (114). Only the worn Art's Core changes its spells.
 - **Charge.** The room keeps each player's Anima and Tenets while they are in it, as shares from 0 to 1, and an
   account's for ten minutes after it leaves, as it left them: they are its again as it rejoins, or empty if it now
@@ -243,7 +244,7 @@ The numbers are an Art's at level 5.
   charge or an ask changes them; between, the browser runs each share on by its recharge times `recharge`
   (`abilitiesAt`).
 - **The asks** are numbered 40 (`wearArt`, the Art in `column`), 41 (`setCore`, the Art in `column`, the slot in
-  `slot`, the fragment in `node`) and, in the Test Ground alone, 36 (the Anima full and the Tenets ready).
+  `slot`, the core in `node`) and, in the Test Ground alone, 36 (the Anima full and the Tenets ready).
 
 ## In the browser
 
@@ -271,7 +272,7 @@ The numbers are an Art's at level 5.
   do (below). The fight keeps the last spell the player cast, with the room tick it was asked at, so an Anima's sigil
   starts as it is asked.
 - **The Test Ground** has an Arts panel: the Art worn, each Art's level (a grant, 42, setting it with no XP and every
-  fragment owned, the Test Ground alone), each Core slot, and a button that fills the Anima and readies
+  core owned, the Test Ground alone), each Core slot, and a button that fills the Anima and readies
   the Tenets, so every spell can be tried at once ([[Test Ground]]). After each ask, the room's next word sets every
   list back to what it holds, so a refused choice does not stay shown.
 
@@ -372,7 +373,7 @@ The numbers are an Art's at level 5.
 
 - An Art is looked at only once worn: its diamond's card names its spells.
 - The scene is the same for every player of an Art; it is not the player's figure, as Destiny's is.
-- A fragment cannot be taken out of a slot, only replaced by another.
+- A core cannot be taken out of a slot, only replaced by another.
 - The bar shows the Art's abilities alone, no buffs or debuffs.
 - Another player's first cast shows the forge's own spark until the room sends a spell of theirs; after they change
   Art, their next cast shows the old Art's colour until its spell comes.

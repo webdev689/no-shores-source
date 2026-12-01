@@ -18,6 +18,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #305 Character creation gains Skyrim's hair and beards, and one standard brow (draft)
 - #321 The owner's Atheric pass: each one's home, quests, the Hard Breach's own, the Compendium gives them back
 - #328 The Lattice's armour drawn in every move, so a pistolet no longer leaves its wearer naked
+- #334 The Arts' fragments are called cores wherever a player reads them
 
 ## Built
 

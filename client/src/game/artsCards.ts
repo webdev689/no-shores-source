@@ -171,7 +171,7 @@ export function fragmentCard(
   return {
     name: fragment.name,
     rarity: 0,
-    kind: `${art.name} fragment${howHad ? ', not owned' : ''}`,
+    kind: `${art.name} core${howHad ? ', not owned' : ''}`,
     big: null,
     rows: fragmentNumbers(fragment, level, held),
     element: art.element,
@@ -191,7 +191,7 @@ export function slotCard(art: Art, slot: number): Card {
     rows: [],
     element: art.element,
     traits: [],
-    words: 'Empty. Set a fragment here.',
+    words: 'Empty. Set a core here.',
     compare: null,
   };
 }
