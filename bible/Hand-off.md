@@ -220,21 +220,20 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
     headings, which puts the Cabinetmaker's section below the fold. Not seen on a real GPU or in a deployed room.
 - **The Atheric pass**
   ([[Each Atheric Has One Home, Seven Come From Quests, the Hard Breach Gets Its Own, and the Compendium Gives Them Back]],
-  #321). The owner said yes to every draft and asked for it built whole before they are told again. Merged on #321's
-  branch: each Atheric drops only from its home, a Legendary where a place has none of the slot (the catalogue's
-  `given` flag keeps the quest Atherics and Errata out of every Vestige, drop and Shape's ware); the Compendium's
-  Atherics tab and the take-back (ask 104, refusal 186); Errata, the Hard Steward's pistolet (how 11); the quest
-  framework with Gullwing, Driftwalkers, The Reefwall and Deepwatch as first built. Still being built by headless
-  workers in `~/wt/` (briefs and code maps in `~/wt/reports/`): the quests' fix round (`atheric-quests`: a keeper's
-  quest taken only by Take, its tests' home, timings), Widow's Walk (`widows-walk`), then Saltfang (`saltfang`). Held
-  for the owner's yes, as they are art renders and publishing paths: Errata's forge recipe (local branch
-  `errata-forge`, `~/wt/reports/errata-forge.patch`; its layers rendered on the owner's PC) and the Old Saltworm's
-  body. To put to the owner at the end: storms over the Saltgrass Downs stand about 0.07% of the time (the quests
-  worker's probe, unchecked), so Gullwing's last step waits on rare weather. Worker branches live only in this
-  container until merged. The same pull request removes the box under a weapon's stats, as the owner asked
-  ([[A Weapon's Page Shows No Box Under Its Stats]]). A merge of main whose forge changes would start the modules
-  workflow is pushed marked `[skip actions]` with `ALLOW_PUBLISH=1`, as the owner said yes to, then CI runs on the
-  next ordinary push.
+  #321), built whole on the owner's yes to every draft, waiting on their merge yes. Each Atheric drops only from its
+  home, a Legendary where a place has none of the slot; the Compendium's Atherics tab and the take-back (ask 104,
+  refusal 186); Errata, the Hard Steward's pistolet (how 11); the quests' framework with Gullwing, Driftwalkers, The
+  Reefwall and Deepwatch (ask 105); Saltfang (the Warrens' hollow wall, the Worm's Throat, the Old Saltworm, foe type
+  54); Widow's Walk at Grey Point Light (its stair, lamp, door and the Long Wait); no box under a weapon's stats
+  ([[A Weapon's Page Shows No Box Under Its Stats]]). Tested offline on the merged head; CI on the pull request.
+  - Renders on the owner's PC, each a publishing yes: Errata's layers (the recipe comes back with
+    `git revert b3eb0141e`; until then Errata is drawn gilded) and the Old Saltworm (77 frames, the command in #321;
+    until then a stand-in).
+  - Not pictured: the worm in its den; Widow's Walk's fires, the Reeve and the lamp since it was raised. To judge: the
+    lamp reads as a glowing block, the opened wall's bore as a flat dark face.
+  - Put to the owner: Gullwing's last step waits on a storm over the Downs, about one a day there (unchecked probe).
+  - A merge of main whose forge, sound or ship changes would start a publishing workflow is pushed marked
+    `[skip actions]` with `ALLOW_PUBLISH=1` only on the owner's yes for that push; CI then runs on the next push.
 - **Mission 1, Under the Downs (#316, merged on the owner's yes; the rooms, the accounts, the page and the site
   deployed, the bot and the desktop app with nothing to deploy)**, held for the Test Room
   ([[Mission 1 as Claude Builds It]], [[Mission 1 Plays in the Test Room Before It Ships Live]]): tested offline only,
