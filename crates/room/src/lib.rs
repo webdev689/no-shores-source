@@ -31,6 +31,7 @@ mod dungeon_gaps;
 pub mod dungeon_ground;
 mod dungeon_lines;
 mod dungeon_room;
+mod empty_room;
 pub use dungeon_room::{balustrade_blocks, unbroken_rooms};
 pub mod encounter_plan;
 pub mod encounters;
@@ -43,6 +44,7 @@ pub mod flotsam;
 mod foes;
 pub mod friendlies;
 mod garrison;
+mod gathering;
 mod grants;
 mod guild_book;
 mod guild_room;
@@ -70,6 +72,7 @@ pub mod public;
 mod quests;
 mod recharge;
 mod respawns;
+mod restoring;
 mod revive;
 mod riding;
 mod room_kind;
@@ -127,8 +130,10 @@ use foes::Foe;
 use judging::{Check, Group, Pending, how_of_swing};
 pub use land::sites::NodeKind;
 #[cfg(test)]
+use movement::Block;
+use movement::Body;
+#[cfg(test)]
 use movement::standing;
-use movement::{Block, Body};
 use players::Player;
 pub use reach::{Section, Standing};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -298,102 +303,6 @@ pub struct Room {
 }
 
 impl Room {
-    /// An empty room on its floor and navmesh (`garrison.rs` bakes it), its blocks, its spawns and its section.
-    pub(crate) fn on(
-        floor: Floor,
-        blocks: Vec<Block>,
-        spawn_points: Vec<(f64, f64)>,
-        section: Option<Section>,
-        nav: navmesh::NavMesh,
-    ) -> Self {
-        Room {
-            blocks: blocks.into(),
-            floor,
-            spawn_points,
-            landings: Vec::new(),
-            beacons: Vec::new(),
-            takes_foe_asks: section.is_none(),
-            arts: true,
-            story: false,
-            test: false,
-            dwelling: false,
-            section,
-            clock: 0,
-            next_fighter: 1,
-            joins: 0,
-            players: BTreeMap::new(),
-            foes: BTreeMap::new(),
-            quiet: BTreeSet::new(),
-            shots: Vec::new(),
-            pending: Vec::new(),
-            groups: BTreeMap::new(),
-            next_group: 1,
-            events: Vec::new(),
-            chain_from: None,
-            shot_loosed: None,
-            verdicts: Vec::new(),
-            ended_telegraphs: Vec::new(),
-            spawns: Vec::new(),
-            swings: Vec::new(),
-            loosed: Vec::new(),
-            sweep: Vec::new(),
-            lines: Vec::new(),
-            board: ::foes::Board::default(),
-            director: ::foes::Director::default(),
-            nav,
-            ways: BTreeMap::new(),
-            seed: SEED,
-            foes_most: FOES_MOST,
-            garrison: Vec::new(),
-            encounter: None,
-            world_seed: SEED,
-            rolls: 0,
-            past: VecDeque::new(),
-            counters: None,
-            stall: None,
-            resource_nodes: Vec::new(),
-            foe_sites: Vec::new(),
-            unvisited: BTreeMap::new(),
-            drops: Vec::new(),
-            spells: spells::Spells::default(),
-            difficulty: gear::Difficulty::Normal,
-            patrol: false,
-            gathered: std::collections::BTreeMap::new(),
-            finds: finds::Finds::default(),
-            entrances: Vec::new(),
-            unshipped: Vec::new(),
-            test_story: None,
-            place: None,
-            source: gear::Source::World,
-            run: None,
-            landing_struck: BTreeSet::new(),
-            island: None,
-            ashore: companions::Ashore::default(),
-            goals: None,
-            isle: None,
-            clearing: None,
-            facing: core::f64::consts::PI,
-            cache: None,
-            ways_out: None,
-            minute: 0,
-            shape_spots: Vec::new(),
-            public: None,
-            inert: BTreeSet::new(),
-            inert_ways: BTreeMap::new(),
-            names: BTreeMap::new(),
-            quests: quests::QuestGround::default(),
-            guilds: guild_book::Guilds::default(),
-            encounters: None,
-            outpost: None,
-            breach: None,
-            breach_gate: None,
-            respawning: revive::Respawning::default(),
-            arrivals: arrivals::Arrivals::default(),
-            passage: None,
-            ring: None,
-        }
-    }
-
     pub(crate) fn next_id(&mut self) -> FighterId {
         let id = self.next_fighter;
         self.next_fighter += 1;
