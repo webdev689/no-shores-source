@@ -32,6 +32,11 @@ or summons them beside them to run about and attack enemies on their own, the ow
 
 > "Held, cracked like whips"
 
+Shown the three moves drawn on both bodies, on the forge's page of pictures, and asked of each whether it reads as
+hovering mid-air aiming the hand, as calling to the sun, and as cracking a whip, the owner answered each: "Yes, as
+pictured". Asked whether to render them for both bodies in every outfit, armour, hair and cloak on the free public
+copy of the forge and publish them: "Yes, render and publish".
+
 ## What it settles
 
 - **Each Art's main spell, its Anima, has an animation of its own**, made with the [[Sprite Forge]].
@@ -41,6 +46,8 @@ or summons them beside them to run about and attack enemies on their own, the ow
   they cast it. It is seen in first person.
 - **Shadow's Anima becomes something entirely new**: two shadow lashes the player holds, one in each hand, and cracks
   like whips at enemies while running about. They are seen in first person.
+- **The three moves are drawn as the owner saw them**: the hover, the call to the sun and the crack, rendered for
+  every outfit and published.
 - The rest is Claude's: [[The Roaming Animas as Claude Builds Them]].
 
 Replaces in part [[Arts Are Overlook's Subclasses]]: the three Animas as it described them, and, for the Animas, every
