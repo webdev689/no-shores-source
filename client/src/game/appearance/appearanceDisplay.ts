@@ -62,7 +62,7 @@ function pictureOf(
   void entry.asked.then((picture) => {
     entry.come = picture;
     // Named by what it draws, so a picture asked for again after it was let go lies where it lay in the atlas.
-    if (picture) named.set(picture, `forge ${numberOf(key)}`);
+    if (picture) named.set(picture, `forge ${key}`);
   });
   kept.set(key, entry);
   if (kept.size > KEPT_MOST) kept.delete(kept.keys().next().value ?? '');
@@ -84,13 +84,6 @@ export function horseOf(forge: Cards, dress: Dress, view = HORSE_VIEW): Picture 
 /** Each picture's name for the atlas, by the picture it is. */
 const named = new WeakMap<Picture, string>();
 let pictures = 0;
-/** Each drawing's number, by what it draws. */
-const numbers = new Map<string, number>();
-const numberOf = (key: string): number => {
-  let number = numbers.get(key);
-  if (number === undefined) numbers.set(key, (number = pictures++));
-  return number;
-};
 /** Where each picture's drawn pixels lie, found once. */
 const bounds = new WeakMap<Picture, readonly [number, number, number, number]>();
 function boundsOf(picture: Picture): readonly [number, number, number, number] {
@@ -143,7 +136,8 @@ function stood(picture: Picture | null, scale: number, box: readonly [number, nu
 }
 
 /** What the display last drew, so a view or a dress still drawn leaves the last one standing; and the scale each
- *  dress's figure is drawn at, fixed by its first view so a turn never jumps. */
+ *  dress's figure is drawn at, fixed by its first view so a turn never jumps, and let go as its pictures are once
+ *  `KEPT_MOST` other dresses have been shown since. */
 const shown = { figure: null as Picture | null, scale: 1 };
 const scales = new Map<string, number>();
 
@@ -166,7 +160,9 @@ export function displayNode(
   if (figure) {
     // Scaled to nine tenths of the height, so its head stands clear of the frame.
     const scale = scales.get(dressKey) ?? scaleIn(figure, [width, Math.round(height * 0.9)]);
+    scales.delete(dressKey);
     scales.set(dressKey, scale);
+    if (scales.size > KEPT_MOST) scales.delete(scales.keys().next().value ?? '');
     [shown.figure, shown.scale] = [figure, scale];
   }
   return { direction: 'column', children: [stood(shown.figure, shown.scale, figureBox, still)] };

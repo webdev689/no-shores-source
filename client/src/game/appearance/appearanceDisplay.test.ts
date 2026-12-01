@@ -86,6 +86,36 @@ test('the display draws the figure alone, standing clear of its frame at the top
   assert.ok(height > 0 && height <= 450, `the figure stands within nine tenths of the display: ${height}`);
 });
 
+test("a dress's scale goes with its pictures once as many others have been shown; its picture keeps its atlas name", async () => {
+  const tall: Picture = {
+    width: 10,
+    height: 100,
+    pixels: new Uint8ClampedArray(10 * 100 * 4).fill(255),
+    root: [5, 99],
+  };
+  const { forge } = countingForge(() => Promise.resolve(tall));
+  const figureOf = (node: ReturnType<typeof displayNode>) => {
+    const drawn = node?.children?.[0];
+    const figure = drawn && typeof drawn === 'object' ? drawn.children?.[0] : null;
+    return figure && typeof figure === 'object' ? figure : null;
+  };
+  const come = () => new Promise((done) => setTimeout(done));
+  const first = plainDress('human', 0.4);
+  displayNode(forge, first, 300, 500, 0, true);
+  await come();
+  const once = figureOf(displayNode(forge, first, 300, 500, 0, true));
+  assert.equal(once?.height, 400, 'four times its height in a display 500 high');
+  const others = Array.from({ length: 96 }, (_unused, index) => plainDress('human', 0.5 + index / 1000));
+  for (const dress of others) displayNode(forge, dress, 300, 500, 0, true);
+  await come();
+  for (const dress of others) displayNode(forge, dress, 300, 500, 0, true);
+  displayNode(forge, first, 300, 1000, 0, true);
+  await come();
+  const again = figureOf(displayNode(forge, first, 300, 1000, 0, true));
+  assert.equal(again?.height, 900, 'shown again long after, it is scaled afresh for the display it stands in');
+  assert.equal(again?.picture?.key, once?.picture?.key, 'asked again, its picture lies where it lay in the atlas');
+});
+
 test("the display's figure carries the motions its picture is marked with, still where less motion is asked for", async () => {
   const shown = async (moves: number | undefined, still: boolean, skin: number) => {
     const picture: Picture = {
