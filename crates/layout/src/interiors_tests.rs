@@ -103,11 +103,22 @@ fn a_room_s_table_stands_clear_of_the_way_in_at_its_door() {
     let door =
         Door { top: [0.0, 2.3, 0.0], sill: [-0.63, 0.05, 0.0], sill_end: [0.62, 0.05, 0.0], out: [0.0, 0.0, -1.0] };
     let (xs, zs) = ([-6.0, 6.0], [0.5, 4.5]);
-    let at = table_at(xs, zs, &[door], 0.0).expect("a place for the table");
-    assert!(at[0].abs() >= 0.62 + 0.6 + 0.9, "clear of the door's way in: {at:?}");
+    let at = table_at(xs, zs, &[door], 0.0, None).expect("a place for the table");
+    assert!(at[0].abs() >= 0.62 + BODY_M + 0.9, "clear of the door's way in: {at:?}");
     assert!(at[0] - 0.9 >= xs[0] && at[0] + 0.9 <= xs[1], "within the room: {at:?}");
     // With no door, in the middle.
-    assert_eq!(table_at(xs, zs, &[], 0.0), Some([0.0, 2.5]));
+    assert_eq!(table_at(xs, zs, &[], 0.0, None), Some([0.0, 2.5]));
+}
+
+#[test]
+fn a_room_s_table_and_chairs_stand_clear_of_its_stair() {
+    // A room 8.4 m by 5.6 m with no door, its stair along its longer side.
+    let room = Room { cells: [0; 4], xs: [-4.2, 4.2], zs: [-5.0, 0.6], base: 0.0, top: 6.7 };
+    let stair = stair_of(&room, &[]);
+    let at = table_at(room.xs, room.zs, &[], room.base, Some(stair)).expect("a place for the table");
+    let [west, north, east, south] = stair.clear_of(0.0);
+    let clear = at[0] + 0.9 < west || at[0] - 0.9 > east || at[1] + 1.4 < north || at[1] - 1.4 > south;
+    assert!(clear, "the table and chairs round {at:?} stand on the stair's floor {:?}", stair.clear_of(0.0));
 }
 
 #[test]
@@ -120,10 +131,22 @@ fn a_stair_leaves_a_bodys_room_before_its_foot_where_its_room_is_long_enough() {
     let inner = [room.zs[0] + INSET_M + LINING_M, room.zs[1] - INSET_M - LINING_M];
     let before = if stair.way > 0.0 { stair.start - inner[0] } else { inner[1] - stair.start };
     assert!((before - FOOT_ROOM_M).abs() < 1e-9, "{before} m before its foot");
-    // A room too short for it keeps what it can.
-    let short = Room { zs: [-3.0, 3.0], ..room };
-    let stair = stair_of(&short, &[]);
-    let [low, high] = stair.run();
-    let ends = if stair.along_x { short.xs } else { short.zs };
-    assert!(low >= ends[0] && high <= ends[1], "within the room: {low}..{high}");
+    // A room too short for it keeps what it can: 7 m along its stair leaves less floor before the foot and a metre past
+    // the top; 6 m leaves the least, its run still within the lining.
+    for (long, least) in [(7.0, false), (6.0, true)] {
+        let short = Room { xs: [-long / 2.0, long / 2.0], zs: [-2.5, 2.5], ..room };
+        let stair = stair_of(&short, &[]);
+        assert!(stair.along_x, "the stair runs along the room's longer side");
+        let inner = [short.xs[0] + INSET_M + LINING_M, short.xs[1] - INSET_M - LINING_M];
+        let [low, high] = stair.run();
+        let (before, past) =
+            if stair.way > 0.0 { (low - inner[0], inner[1] - high) } else { (inner[1] - high, low - inner[0]) };
+        assert!(low >= inner[0] - 1e-9 && high <= inner[1] + 1e-9, "within the lining: {low}..{high} in {inner:?}");
+        assert!(before < FOOT_ROOM_M, "{long} m: less than the whole foot room, {before} m");
+        if least {
+            assert!((before - 0.2).abs() < 1e-9, "{long} m: the least floor before the foot, {before} m");
+        } else {
+            assert!((past - 1.0).abs() < 1e-9, "{long} m: a metre past the top, {past} m");
+        }
+    }
 }

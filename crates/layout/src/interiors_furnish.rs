@@ -52,16 +52,10 @@ pub(super) fn furnish(
                 let middle = [(door.sill[0] + door.sill_end[0]) / 2.0, (door.sill[2] + door.sill_end[2]) / 2.0];
                 (middle[0] - at[0]).abs() + (middle[1] - at[1]).abs() < 2.2 && door.sill[1] < room.base + 0.8
             });
-            // Clear by its reach of the stair, a body's width beside it and the floor before its foot.
+            // Clear by its reach of the floor the stair keeps.
             let on_stair = stair.is_some_and(|stair| {
-                let [low, high] = stair.run();
-                let (along, across) = if stair.along_x { (at[0], at[1]) } else { (at[1], at[0]) };
-                let (before, after) = if stair.way > 0.0 { (FOOT_ROOM_M + 0.4, 0.8) } else { (0.8, FOOT_ROOM_M + 0.4) };
-                let reach = FURNITURE_REACH_M;
-                along > low - before - reach
-                    && along < high + after + reach
-                    && across > stair.side[0] - 0.4 - reach
-                    && across < stair.side[1] + 0.4 + reach
+                let [west, north, east, south] = stair.clear_of(FURNITURE_REACH_M);
+                at[0] > west && at[0] < east && at[1] > north && at[1] < south
             });
             if !by_door && !on_stair {
                 slots.push((at, facing));
@@ -89,7 +83,7 @@ pub(super) fn furnish(
         place(kit, model, at, facing);
     }
     let middle = (xs[1] - xs[0] > 3.5 && zs[1] - zs[0] > 3.5 && purpose != 14)
-        .then(|| table_at(xs, zs, doors, room.base))
+        .then(|| table_at(xs, zs, doors, room.base, stair))
         .flatten();
     if let Some(middle) = middle {
         place(kit, TABLE, middle, [0.0, 1.0]);
@@ -99,9 +93,15 @@ pub(super) fn furnish(
 }
 
 /// Where a room's table and its two chairs stand (x and z within `xs` and `zs`): its middle, or the nearest point to
-/// it along the room's longer side that leaves each ground-floor door's way in clear, a body's width either side of
-/// the door and two and a half metres in; none where no point does.
-pub(super) fn table_at(xs: [f64; 2], zs: [f64; 2], doors: &[Door], base: f64) -> Option<[f64; 2]> {
+/// it that leaves clear each ground-floor door's way in (a body's width either side of the door and two and a half
+/// metres in) and the floor its stair keeps; none where no point does.
+pub(super) fn table_at(
+    xs: [f64; 2],
+    zs: [f64; 2],
+    doors: &[Door],
+    base: f64,
+    stair: Option<Stair>,
+) -> Option<[f64; 2]> {
     // The table and its chairs, a metre before and behind it, from their middle.
     const HALF: [f64; 2] = [0.9, 1.4];
     let ways: Vec<[f64; 4]> = doors
@@ -109,27 +109,28 @@ pub(super) fn table_at(xs: [f64; 2], zs: [f64; 2], doors: &[Door], base: f64) ->
         .filter(|door| door.sill[1] < base + 0.8)
         .map(|door| {
             let (along, across) = if door.out[2].abs() > 0.5 { (0, 2) } else { (2, 0) };
-            let span =
-                [door.sill[along].min(door.sill_end[along]) - 0.6, door.sill[along].max(door.sill_end[along]) + 0.6];
+            let span = [
+                door.sill[along].min(door.sill_end[along]) - BODY_M,
+                door.sill[along].max(door.sill_end[along]) + BODY_M,
+            ];
             let inward = [door.sill[across], door.sill[across] - door.out[across] * 2.5];
             let deep = [inward[0].min(inward[1]), inward[0].max(inward[1])];
             if along == 0 { [span[0], deep[0], span[1], deep[1]] } else { [deep[0], span[0], deep[1], span[1]] }
         })
+        .chain(stair.map(|stair| stair.clear_of(0.0)))
         .collect();
     let middle = [(xs[0] + xs[1]) / 2.0, (zs[0] + zs[1]) / 2.0];
-    let along_x = xs[1] - xs[0] >= zs[1] - zs[0];
-    let reach = if along_x { (xs[1] - xs[0]) / 2.0 - HALF[0] } else { (zs[1] - zs[0]) / 2.0 - HALF[1] };
-    (0_u32..)
-        .map(|step| f64::from(step) * 0.25)
-        .take_while(|shift| *shift <= reach)
-        .flat_map(|shift| [shift, -shift])
-        .map(|shift| if along_x { [middle[0] + shift, middle[1]] } else { [middle[0], middle[1] + shift] })
-        .find(|at| {
-            ways.iter().all(|way| {
-                at[0] + HALF[0] < way[0]
-                    || at[0] - HALF[0] > way[2]
-                    || at[1] + HALF[1] < way[1]
-                    || at[1] - HALF[1] > way[3]
-            })
+    // Every point a quarter metre apart the table may stand at in the room, nearest the middle first.
+    let shifts = |reach: f64| (0_u32..).map(|step| f64::from(step) * 0.25).take_while(move |shift| *shift <= reach);
+    let reach = [(xs[1] - xs[0]) / 2.0 - HALF[0], (zs[1] - zs[0]) / 2.0 - HALF[1]];
+    let mut spots: Vec<[f64; 2]> = shifts(reach[0])
+        .flat_map(|x| [x, -x])
+        .flat_map(|x| shifts(reach[1]).flat_map(|z| [z, -z]).map(move |z| [middle[0] + x, middle[1] + z]))
+        .collect();
+    spots.sort_by(|a, b| distance(*a, middle).total_cmp(&distance(*b, middle)));
+    spots.into_iter().find(|at| {
+        ways.iter().all(|way| {
+            at[0] + HALF[0] < way[0] || at[0] - HALF[0] > way[2] || at[1] + HALF[1] < way[1] || at[1] - HALF[1] > way[3]
         })
+    })
 }

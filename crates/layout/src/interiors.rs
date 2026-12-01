@@ -8,6 +8,7 @@
 
 use crate::book::{Book, Door, Measure, Wing};
 use crate::collide::Box3;
+use crate::field::distance;
 use crate::pieces::Kit;
 use crate::seat::Seated;
 use city::solids::{Material, Shape, Solid};
@@ -35,10 +36,11 @@ const RISE_M: f64 = 0.2;
 const RUN_M: f64 = 0.3;
 const STAIR_WIDTH_M: f64 = 1.2;
 const WELL_BESIDE_M: f64 = 0.6;
-/// The floor a stair leaves before its foot where its room is long enough, so a body walks straight onto it, and the
-/// most a piece of furniture reaches from where it stands, metres.
+/// The floor a stair leaves before its foot where its room is long enough, so a body walks straight onto it, the
+/// most a piece of furniture reaches from where it stands (a bed's 1.27 m), and a body's width, metres.
 const FOOT_ROOM_M: f64 = 0.9;
-const FURNITURE_REACH_M: f64 = 1.15;
+const FURNITURE_REACH_M: f64 = 1.3;
+const BODY_M: f64 = 0.7;
 /// The building types a body walks into: shops, guild halls, temples, taverns, palaces and houses (not a barn or a
 /// keep's tower).
 const WALKED_INTO: std::ops::RangeInclusive<u8> = 0..=20;
@@ -349,6 +351,20 @@ impl Stair {
     fn run(&self) -> [f64; 2] {
         let end = self.start + self.way * (STOREY_M / RISE_M).round() * RUN_M;
         [self.start.min(end), self.start.max(end)]
+    }
+
+    /// The floor it keeps clear, `[x, z, x, z]` low corner first, plan metres: its run, a body's width beside it, the
+    /// floor before its foot and a body's width more, and the landing past its top, each `reach` further.
+    fn clear_of(&self, reach: f64) -> [f64; 4] {
+        let [low, high] = self.run();
+        let (before, after) = if self.way > 0.0 { (FOOT_ROOM_M + BODY_M, 0.8) } else { (0.8, FOOT_ROOM_M + BODY_M) };
+        let along = [low - before - reach, high + after + reach];
+        let across = [self.side[0] - BODY_M - reach, self.side[1] + BODY_M + reach];
+        if self.along_x {
+            [along[0], across[0], along[1], across[1]]
+        } else {
+            [across[0], along[0], across[1], along[1]]
+        }
     }
 }
 
