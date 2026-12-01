@@ -144,15 +144,15 @@ impl Room {
         if self.quests.node.as_deref() != Some(NODE) {
             return;
         }
-        let mut walk = core::mem::take(&mut self.quests.walk);
-        // `night_at` reads the world start from the room while the walk is out of it.
-        self.quests.walk.started_ms = walk.started_ms;
-        if walk.light.is_none() {
-            walk.light = self.light_of();
-            walk.door = walk.light.and_then(|(middle, _)| self.door_of(middle)).map(|block| (block, true));
+        if self.quests.walk.light.is_none() {
+            let light = self.light_of();
+            self.quests.walk.door = light.and_then(|(middle, _)| self.door_of(middle)).map(|block| (block, true));
+            self.quests.walk.light = light;
         }
+        let night = self.quests.walk.light.is_some_and(|(middle, _)| self.night_at(middle[1]));
+        let mut walk = core::mem::take(&mut self.quests.walk);
         if let Some((middle, floor)) = walk.light {
-            self.keep_walk(&mut walk, middle, floor);
+            self.keep_walk(&mut walk, (middle, floor), night);
         }
         self.keep_door(&mut walk);
         self.quests.walk = walk;
@@ -208,8 +208,7 @@ impl Room {
         naval::night::is_night(daylight_at(y, unix_s))
     }
 
-    fn keep_walk(&mut self, walk: &mut Walk, middle: [f64; 2], floor: f64) {
-        let night = self.night_at(middle[1]);
+    fn keep_walk(&mut self, walk: &mut Walk, (middle, floor): ([f64; 2], f64), night: bool) {
         match walk.phase {
             Phase::Dark | Phase::Won | Phase::Lost if !night => {
                 walk.phase = Phase::Dark;
