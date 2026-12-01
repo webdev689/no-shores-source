@@ -8,6 +8,7 @@
  */
 
 import type { Keeper } from './keeping.ts';
+import { throatGate } from './hollow.ts';
 import { breachRun } from './roomNames.ts';
 import type { RoomDoor } from './roomDoor.ts';
 
@@ -34,10 +35,14 @@ export const FORGET_AGAIN_MS = 60_000;
 /** Why a run turns away a character whose company's gate has not opened. */
 export const GATE_SHUT = 'The Sunken Gate is not open to your company yet.';
 
+/** The words one room's host asks of another's: a Breach's run's gate opened and its company's progress, and the
+ *  Saltworm Warrens' run's wall given way to an account (`hollow.ts`). */
+export type Word = 'opened' | 'inside' | 'hollow';
+
 /** A patrol zone's room with a gate, as the run's host speaks to it: the run's own words, and the gate's answer; the
  *  zone named, as its room opens for the word if no one has joined it since an eviction or a deploy. */
 export interface Zone {
-  breachWord(kind: 'opened' | 'inside', text: string, zone: string): Promise<boolean>;
+  breachWord(kind: Word, text: string, zone: string): Promise<boolean>;
 }
 
 /** A Durable Object's storage, as a Breach keeps in it what outlives its room. */
@@ -164,7 +169,7 @@ export class Breach {
   }
 
   /** The other room's word heard at the Unix ms `now` (`breachHeard`), and what it changed stored. */
-  heard(room: RoomDoor, kind: 'opened' | 'inside', text: string, now: number): boolean {
+  heard(room: RoomDoor, kind: Word, text: string, now: number): boolean {
     const heard = breachHeard(room, kind, text, Math.floor(now / 60_000));
     this.store(now);
     return heard;
@@ -173,6 +178,8 @@ export class Breach {
   /** Keeps the keeper's ways in: in a run, its gate's word; anywhere, a player launched for a run of this zone. */
   keep(keeper: Keeper): void {
     if (this.run) keeper.behindGate(async () => ((await this.gateOpen()) ? '' : GATE_SHUT));
+    const throat = throatGate(this.name, (run, account) => this.deps.zone(run).breachWord('hollow', account, run));
+    if (throat) keeper.behindGate(throat);
     keeper.arrivingLaunched((player, account) => this.launchedHere(player, account));
   }
 
@@ -244,7 +251,8 @@ export class Breach {
 
 /** A zone's or a run's room taking a Breach's word from the other (`Zone`): a run's gate opened, or how far it came;
  *  given the Unix minute first, as an empty zone's room does not tick and a gate's day is judged by its clock. */
-export function breachHeard(room: RoomDoor, kind: 'opened' | 'inside', text: string, minute: number): boolean {
+export function breachHeard(room: RoomDoor, kind: Word, text: string, minute: number): boolean {
+  if (kind === 'hollow') return room.hollowLets(text);
   room.minute(minute);
   return kind === 'opened' ? room.breachOpened(text) : room.breachInside(text);
 }

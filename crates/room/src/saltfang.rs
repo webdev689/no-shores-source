@@ -59,6 +59,8 @@ pub struct Wall {
     pub facing: f64,
     rows: BTreeMap<PlayerId, (u32, u64, [u64; 2])>,
     pub open: bool,
+    /// Every account the run has kept: the Throat lets in no other.
+    company: BTreeSet<String>,
 }
 
 /// The Worm's Throat as it goes: its way's points from the way in to the den, the den's span (west, north, east,
@@ -111,7 +113,14 @@ impl Room {
         self.quests.spoilless.insert(id);
         self.names.insert(id, HOLLOW_WALL);
         if let Some(run) = self.run.as_mut() {
-            run.saltfang = Some(Saltfang::Wall(Wall { foe: Some(id), at, facing, rows: BTreeMap::new(), open: false }));
+            run.saltfang = Some(Saltfang::Wall(Wall {
+                foe: Some(id),
+                at,
+                facing,
+                rows: BTreeMap::new(),
+                open: false,
+                company: BTreeSet::new(),
+            }));
         }
     }
 
@@ -255,8 +264,9 @@ impl Room {
         }
     }
 
-    /// Each tick of a hidden mission: the wall kept whole, as nothing it takes harms it; in the Throat the clock begun
-    /// with the first player, its waves, its den and its worm, and the run won or lost.
+    /// Each tick of a hidden mission: the wall kept whole, as nothing it takes harms it, and every account the run
+    /// keeps counted of its company; in the Throat the clock begun with the first player, its waves, its den and its
+    /// worm, and the run won or lost.
     pub(crate) fn keep_saltfang(&mut self) {
         let Some(mut saltfang) = self.run.as_mut().and_then(|run| run.saltfang.take()) else { return };
         match &mut saltfang {
@@ -264,12 +274,21 @@ impl Room {
                 if let Some(foe) = wall.foe.and_then(|id| self.foes.get_mut(&id)) {
                     foe.fighter.health = foe.fighter.health_max;
                 }
+                wall.company.extend(self.players.values().filter_map(|found| found.owner.clone()));
             }
             Saltfang::Throat(throat) => self.keep_throat(throat),
         }
         if let Some(run) = self.run.as_mut() {
             run.saltfang = Some(saltfang);
         }
+    }
+
+    /// Whether the Throat lets in a character of `account` from this run: only once its wall has given way, and only
+    /// one of its company, an account it has kept. The Throat's host asks the run's room this (`server/hollow.ts`).
+    #[must_use]
+    pub fn hollow_lets(&self, account: &str) -> bool {
+        let Some(Saltfang::Wall(wall)) = self.run.as_ref().and_then(|run| run.saltfang.as_ref()) else { return false };
+        wall.open && wall.company.contains(account)
     }
 
     fn keep_throat(&mut self, throat: &mut Throat) {

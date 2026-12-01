@@ -363,3 +363,17 @@ test('a story mission’s run reads back as its zone and its id at Normal, and e
   ])
     assert.equal(nodeOfRoom(other), null, other);
 });
+
+test('the Worm’s Throat reads as a run of the Saltworm Warrens at Elite, and behind no other place', () => {
+  const none = { dungeon: null, playlist: null, guild: null, breach: null, mission: null };
+  assert.deepEqual(nodeOfRoom('node-saltworm-warrens--worms-throat--run-k3j4h5g6'), {
+    id: 'saltworm-warrens',
+    seas: 'elite',
+    run: 'k3j4h5g6',
+    ...none,
+    throat: true,
+  });
+  assert.equal(nodeOfRoom('node-barrow-halls--worms-throat--run-k3j4h5g6'), null);
+  assert.equal(nodeOfRoom('node-saltworm-warrens--worms-throat'), null, 'only ever a run');
+  assert.equal(nodeOfRoom('node-saltworm-warrens--elite--worms-throat--run-k3j4h5g6'), null);
+});

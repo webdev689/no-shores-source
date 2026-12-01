@@ -217,6 +217,18 @@ pub extern "C" fn room_gates(level: u32, prologue: u32) -> u64 {
     hand_over(gates_json(u8::try_from(level).unwrap_or(u8::MAX), prologue != 0).into_bytes())
 }
 
+/// Whether the open room, the Saltworm Warrens' run, lets a character of the account written at `address`, `length`
+/// bytes long, into the Worm's Throat behind its wall (`Room::hollow_lets`); 1 if so, 0 if not or in any other room.
+///
+/// # Safety
+/// `address` must point at `length` readable bytes, as `reserve` gives.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn room_hollow_lets(address: *const u8, length: usize) -> u32 {
+    // SAFETY: the caller wrote `length` bytes at `address`, in memory `reserve` handed out.
+    let account = String::from_utf8_lossy(unsafe { std::slice::from_raw_parts(address, length) }).into_owned();
+    u32::from(crate::on_land(|room| room.hollow_lets(&account)).unwrap_or(false))
+}
+
 #[cfg(test)]
 mod tests {
     use super::{activities_json, gates_json, open_run};

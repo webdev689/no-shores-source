@@ -117,6 +117,7 @@ fn thirty_swings_in_a_row_with_twin_daggers_break_the_wall_and_another_target_or
         swing_at(&mut room, player, wall);
     }
     assert!(!opened(&room), "29 in a row");
+    assert!(!room.hollow_lets("account-a"), "the Throat lets no one in while the wall stands");
     assert!(room.fighter(wall).is_some_and(|foe| foe.health == foe.health_max), "nothing it takes harms it");
     swing_at(&mut room, player, other);
     swing_at(&mut room, player, wall);
@@ -125,6 +126,8 @@ fn thirty_swings_in_a_row_with_twin_daggers_break_the_wall_and_another_target_or
         swing_at(&mut room, player, wall);
     }
     assert!(opened(&room), "30 in a row: it gives way");
+    assert!(room.hollow_lets("account-a"), "its company may go in now");
+    assert!(!room.hollow_lets("account-b"), "an account the run never kept may not");
     assert!(wall_foe(&room).is_none() && !room.foes.contains_key(&wall), "its foe gone, a mouth open");
     // Another weapon never breaks it.
     let mut room = warrens(Difficulty::Elite);

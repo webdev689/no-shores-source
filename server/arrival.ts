@@ -162,7 +162,7 @@ export function arrives(
     // whatever the seas; out of the node's own dungeon or run at the seas it was gone into at, or a patrol's dungeon's
     // to its patrol at the easier seas it was gone into from.
     // The Worm's Throat from its Elite Dungeon's run at its tier, through the wall the run's room opened.
-    if (to.throat) return was.run !== null && !was.throat && was.seas === to.seas && was.playlist === null;
+    if (to.throat) return was.run === to.run && !was.throat && was.seas === to.seas && was.playlist === null;
     if (inside(to))
       return !inside(was) && (was.seas === to.seas || harder(to, was) || (to.dungeon === null && to.run !== null));
     // A run started at sea is left back to the sea, never onto its dungeon's island.

@@ -34,6 +34,9 @@ export interface RoomDoor {
   breachInside(word: string): boolean;
   /** In a patrol's room with a Breach's gate: whether a run's gate has opened, its Spire woken by its company. */
   breachOpened(run: string): boolean;
+  /** In the Saltworm Warrens' run: whether its wall has given way and `account` is of its company, so the Throat
+   *  behind it lets them in (crates/room/src/saltfang.rs `hollow_lets`). */
+  hollowLets(account: string): boolean;
   /** In a Breach's run: how far its company has come, as JSON (`{"tier","encounter"}`), or `null`. */
   breachProgress(): string;
   /** What a run's or a gate's Breach keeps past the room's life, as JSON (`kept_json`), or `null`. */
@@ -268,6 +271,7 @@ interface RoomExports {
   room_breach_company(player: number, address: number, length: number): number;
   room_breach_inside(address: number, length: number): number;
   room_breach_opened(address: number, length: number): number;
+  room_hollow_lets(address: number, length: number): number;
   room_breach_progress(): bigint;
   room_breach_kept(): bigint;
   room_breach_restore(address: number, length: number): number;
@@ -415,6 +419,7 @@ export function startRoomDoor(module: WebAssembly.Module): RoomDoor {
       openWith((address, length) => exports.room_breach_company(player >>> 0, address, length), word),
     breachInside: (word) => openWith(exports.room_breach_inside, word),
     breachOpened: (run) => openWith(exports.room_breach_opened, run),
+    hollowLets: (account) => openWith(exports.room_hollow_lets, account),
     breachProgress: () => new TextDecoder().decode(take(exports.room_breach_progress())),
     breachKept: () => new TextDecoder().decode(take(exports.room_breach_kept())),
     breachRestore: (kept) => openWith(exports.room_breach_restore, kept),

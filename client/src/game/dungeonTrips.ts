@@ -259,7 +259,10 @@ export function dungeonTrips(
       const place = from.patrol.id;
       const ask = { throat: place, name: THROAT_NAME };
       const outside = { node: from.patrol, text: foot.text };
-      const room = roomOf(`node-${place}--worms-throat`, 'elite', true);
+      // Named for the Warrens run it lies behind, by its instance: the Throat's host asks that run who may come in.
+      const instance = nodeOfRoom(from.room)?.run;
+      if (!instance) return;
+      const room = async () => `node-${place}--worms-throat--run-${instance}`;
       const work = into(outside, { number: from.number, ask }, 'elite', room, (layout, fell) => away(fell));
       game.travel({ kind: 'enter', node: `${place}--worms-throat`, name: THROAT_NAME }, work);
     },
@@ -283,6 +286,15 @@ export function dungeonTrips(
           return into({ node: laid, text: '' }, { number: 0, ask }, where.seas, async () => place, away)();
         });
         game.travel({ kind: 'join', node: `${node.id}--delve`, name: node.name }, work);
+        return;
+      }
+      // A member's Worm's Throat is joined by its name, and left back to its Elite Dungeon at Elite, before its door.
+      if (where.throat) {
+        const ask = { throat: node.id, name: THROAT_NAME };
+        const work = opened((laid) =>
+          into({ node: laid, text: '' }, { number: 0, ask }, 'elite', async () => place, toNode(laid, 'elite', 0))(),
+        );
+        game.travel({ kind: 'join', node: `${node.id}--worms-throat`, name: THROAT_NAME }, work);
         return;
       }
       // A member's mission run is joined by its name, and left back to its zone at Normal.
