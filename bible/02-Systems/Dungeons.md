@@ -453,7 +453,7 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   there is no way through it.". It is come into from that run alone, out again the way that run is left; a company
   member's Throat is joined from the Roster as a dungeon run is (`nodeOfRoom` reads it), but its gate lets in only one
   of that Warrens run's company. Its way is laid as a mission's is,
-  `Dungeon::forge_linear` on the lane `throat:<place>`, three blocks of the Mines of a storey each; its foes stand at
+  `Dungeon::forge_linear` on the lane `throat:<place>`, three blocks of the Mines of a storey each, its rooms named the Old Bore and its last the Den; its foes stand at
   the week's Elite level and drop nothing, and it is gated as the week's Elite Dungeon is. Its clock begins with its
   first player it plays (a joiner its host has yet to let in starts nothing) and runs six minutes whatever happens, sent
   as an Elite Dungeon's Fury's countdown with no seals (none once the worm falls), which the page's banner reads as
