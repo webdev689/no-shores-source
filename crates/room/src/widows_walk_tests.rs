@@ -370,3 +370,13 @@ fn the_door_is_shut_by_day_and_open_by_the_rooms_night_and_the_room_walks_its_bo
     room.tick();
     assert!(!through(&room), "and shuts again by day");
 }
+
+#[test]
+fn a_tick_judges_the_night_by_the_world_start_not_the_minute() {
+    let (mut room, _) = light_room(1, 30, false);
+    // The minute says day, the world time the host gave says night: the lamp follows the world time.
+    let night_minute = minute_when(true);
+    room.set_world_start(night_minute as f64 * 60_000.0);
+    room.tick();
+    assert_eq!(room.quests.walk.phase, Phase::Burning);
+}

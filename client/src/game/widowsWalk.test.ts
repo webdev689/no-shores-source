@@ -116,3 +116,15 @@ test('the prediction takes the leaf out by night and stands it again at the end 
 test("the fires lit fill the banner's bar as danger", () => {
   assert.equal(walkBanner([lamp(WALK_PHASE.waiting), fire(0, FIRE.lit)])?.bar?.danger, true);
 });
+
+test("a Fissure's spires are laid again over the door's change", async () => {
+  const { SpireCourse } = await import('./fissureSpires.ts');
+  const boxes: Block[] = [{ minX: 0, minY: 0, maxX: 1, maxY: 1, top: 1, bottom: 0 }];
+  const laid: (readonly Block[])[] = [];
+  const course = new SpireCourse(boxes, [{ setCourse: (blocks) => laid.push(blocks) }]);
+  course.frame(null, () => 0);
+  assert.equal(laid.length, 0, 'nothing changed');
+  boxes.push({ minX: 5, minY: 5, maxX: 6, maxY: 6, top: 2, bottom: 0 });
+  course.frame(null, () => 0);
+  assert.equal(laid.at(-1)?.length, 2, 'laid again with the door shut among them');
+});

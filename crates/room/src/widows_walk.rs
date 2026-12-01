@@ -145,6 +145,8 @@ impl Room {
             return;
         }
         let mut walk = core::mem::take(&mut self.quests.walk);
+        // `night_at` reads the world start from the room while the walk is out of it.
+        self.quests.walk.started_ms = walk.started_ms;
         if walk.light.is_none() {
             walk.light = self.light_of();
             walk.door = walk.light.and_then(|(middle, _)| self.door_of(middle)).map(|block| (block, true));
