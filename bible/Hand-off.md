@@ -39,7 +39,8 @@ releases the desktop app when its code changed ([[The Rooms Deploy When Their Co
 - **The fight**: [[Combat]], [[Foes]], [[Enemies]] (the Grey Tithe and the [[Lattice]], territories and arrivals by
   airship and crown), [[Navmesh]], [[Arts]], [[Factions]], [[Revives]].
 - **Gear**: [[Gear]], Vestiges and [[Item Pictures]], house pieces dropping in the world and its dungeons, the
-  keepers' screens after Destiny 2's, the [[Shipyard]], [[Guilds]] and [[Outposts]].
+  keepers' screens after Destiny 2's, the [[Shipyard]], [[Guilds]] and [[Outposts]]; the dyes gone through one by one,
+  four of them moving (#317).
 - **The sea**: [[Sailing]], [[Naval Combat]], [[Hulls]], [[Ship Power]], [[Crew]].
 - **Story and activities**: the [[Prologue]], [[Quests]] with the houses' roads, the welcome's gifts, the hordes,
   the riding escort and the riding and sailing lessons, [[Dungeons]], [[Breaches]] (the
@@ -112,6 +113,11 @@ yet played by hand or with other players in a deployed room.
 
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
+- **Making the repository private**, asked and not decided: GitHub Actions is free only for public repositories, and
+  a private one's monthly allowance ($12 of compute on Free, $18 on Pro, about 2,000 to 3,000 minutes) is some half a
+  day of this repository's runs (1,511 runs in the week to 30 November); the GitHub Pages copy needs a paid plan once
+  private. Before flipping it: a budget for Actions, or the heavy workflows moved to public mirrors as the forge's
+  renders are, and the Pages copy moved or dropped.
 - **Mission 1 live**: walk it in the Test Room (its three entries: the whole mission, the introduction alone, the
   caves), then say whether it ships live; shipping it is `"live": true` in `content/quests/missions.json`
   ([[Mission 1 Plays in the Test Room Before It Ships Live]]).
@@ -178,6 +184,17 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   formatting a push let through; adding it is a new check, the owner's to agree.
 
 ## Next
+
+- **The armour shaders, one by one (#317, merged on the owner's yes; its own run's deploys failed on Cloudflare's API,
+  "an unknown error" (10002) and "a malformed response", and #305's run deployed it with everything else)**
+  ([[The Armour Shaders Are Gone Through One by One]]): tested offline only, the Appearance screen pictured headless,
+  audited by three reviewers and each finding fixed with a test seen failing first or put to the owner. Not seen on a
+  real GPU, played by hand or in a deployed room: the four moving dyes on a figure in the world, another player, first
+  person and the faction capes; the Lamplighters' cloth in the cities; a dye dropping in play; the rank 2 Vestige
+  arriving and opening Legendary. Left: every figure wearing one moving dye moves in step (no stable figure id in the
+  card's uniform); Veiled Dusk's shadows barely show on its own near-black legs; the Appearance screen clips the
+  highest embers; the figure looks' readers of the embers pad (arrival, death, the Veiled shimmer, the contact shade)
+  have no behaviour test; the motion's hash has a TypeScript and a WGSL body.
 
 - **Mission 1, Under the Downs (#316, merged on the owner's yes; the rooms, the accounts, the page and the site
   deployed, the bot and the desktop app with nothing to deploy)**, held for the Test Room
