@@ -153,6 +153,13 @@ export class FootHorses {
     return mounted ? null : told;
   }
 
+  /** Lets go of every horse's card as the player leaves the room: its numbers are never used again. */
+  leave(forge: Pick<Cards, 'forget'>): void {
+    for (const numbered of this.cardOf.values()) forge.forget(numbered);
+    this.cardOf.clear();
+    this.drawn.clear();
+  }
+
   /** Rides the player's own horse, the weapon put away, and gives the room `UNTAKEN_S` to take it. */
   private ride(walker: Walker): void {
     walker.player = { ...walker.player, mounted: true, drawn: false };

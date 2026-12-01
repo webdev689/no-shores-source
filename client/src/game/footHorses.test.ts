@@ -209,3 +209,18 @@ test('a rider numbered as one in the room left first shows their own horse, not 
   const drawn = new FootHorses().frame(walker(), fight(), seen, { dressOf: () => entered }, shown(cards));
   assert.equal((drawn.cards[0]?.card as unknown as { dress: Dress } | undefined)?.dress, entered);
 });
+
+test('a room left lets go of every horse’s card it drew', () => {
+  const [carded, forgot] = [new Set<number>(), new Set<number>()];
+  const cards = {
+    frames: () => 4,
+    forget: (id: number) => forgot.add(id),
+    card: (id: number) => (carded.add(id), { width: 64, height: 64 } as unknown as Card),
+  } as unknown as Cards;
+  const horses = new FootHorses();
+  const seen = [horse([1, 0, 0]), horse([20, 0, 0], { player: OTHER })];
+  horses.frame(walker(), fight(), seen, { dressOf: () => plainDress('human', 0.6) }, shown(cards));
+  horses.leave(cards);
+  assert.equal(carded.size, 2);
+  assert.deepEqual(forgot, carded);
+});
