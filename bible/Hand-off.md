@@ -185,17 +185,6 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
-- **The armour shaders, one by one (#317, merged on the owner's yes; its own run's deploys failed on Cloudflare's API,
-  "an unknown error" (10002) and "a malformed response", and #305's run deployed it with everything else)**
-  ([[The Armour Shaders Are Gone Through One by One]]): tested offline only, the Appearance screen pictured headless,
-  audited by three reviewers and each finding fixed with a test seen failing first or put to the owner. Not seen on a
-  real GPU, played by hand or in a deployed room: the four moving dyes on a figure in the world, another player, first
-  person and the faction capes; the Lamplighters' cloth in the cities; a dye dropping in play; the rank 2 Vestige
-  arriving and opening Legendary. Left: every figure wearing one moving dye moves in step (no stable figure id in the
-  card's uniform); Veiled Dusk's shadows barely show on its own near-black legs; the Appearance screen clips the
-  highest embers; the figure looks' readers of the embers pad (arrival, death, the Veiled shimmer, the contact shade)
-  have no behaviour test; the motion's hash has a TypeScript and a WGSL body.
-
 - **Mission 1, Under the Downs (#316, merged on the owner's yes; the rooms, the accounts, the page and the site
   deployed, the bot and the desktop app with nothing to deploy)**, held for the Test Room
   ([[Mission 1 as Claude Builds It]], [[Mission 1 Plays in the Test Room Before It Ships Live]]): tested offline only,
@@ -670,4 +659,13 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
     on one and NE on the other.
   - Repo checks: the html script check reads `.append(`'s receiver by its last name only, and a bare package import
     that resolves to CSS (`@fontsource-variable/pixelify-sans`) passes as a script.
-
+- **The armour shaders, one by one (#317, merged on the owner's yes; its own run's deploys failed on Cloudflare's API,
+  "an unknown error" (10002) and "a malformed response", and #305's run deployed it with everything else)**
+  ([[The Armour Shaders Are Gone Through One by One]]): tested offline only, the Appearance screen pictured headless,
+  audited by three reviewers and each finding fixed with a test seen failing first or put to the owner. Not seen on a
+  real GPU, played by hand or in a deployed room: the four moving dyes on a figure in the world, another player, first
+  person and the faction capes; the Lamplighters' cloth in the cities; a dye dropping in play; the rank 2 Vestige
+  arriving and opening Legendary. Left: every figure wearing one moving dye moves in step (no stable figure id in the
+  card's uniform); Veiled Dusk's shadows barely show on its own near-black legs; the Appearance screen clips the
+  highest embers; the figure looks' readers of the embers pad (arrival, death, the Veiled shimmer, the contact shade)
+  have no behaviour test; the motion's hash has a TypeScript and a WGSL body.
