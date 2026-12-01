@@ -114,16 +114,23 @@ export function smokeClearM(fire: Fire, wind: Wind, stops: Stops): number {
  *  its great lamp's smoke would climb. */
 const ROOF_REACH_M = 60;
 
-/** Whether a solid among `stops` stands straight over `fire` within `ROOF_REACH_M` (a ceiling, a roof, a cave's
- *  roof): under it the fire burns in still air, the sky's wind never reaching it. Along an edge, either end roofed
- *  roofs it. */
+/** Whether a solid among `stops` stands straight over `fire`'s middle within `ROOF_REACH_M` (a ceiling, a roof, a
+ *  cave's roof, an eave, an awning), or the fire stands inside one (a building stored as one box): under it the fire
+ *  burns in still air, the sky's wind never reaching it. Along an edge, either end roofed roofs it. */
 export function roofedOver(fire: Fire, stops: Stops): boolean {
-  const { at } = fire;
+  const { at, sizeM } = fire;
   const along = fire.along ?? ([0, 0, 0] as Point);
+  // Looked down on from the roof's reach over its middle, not up from its base: a ray from inside a solid never meets
+  // it, so a fire inside a building stored as one box would burn in the open; its base, sunk a little in its coals,
+  // would be roofed by them.
+  const middle = sizeM / 2;
   return (fire.along ? [0, 1] : [0]).some(
     (share) =>
-      stops([at[0] + along[0] * share, at[1] + along[1] * share, at[2] + along[2] * share], [0, 0, 1], ROOF_REACH_M) !==
-      null,
+      stops(
+        [at[0] + along[0] * share, at[1] + along[1] * share, at[2] + along[2] * share + middle + ROOF_REACH_M],
+        [0, 0, -1],
+        ROOF_REACH_M,
+      ) !== null,
   );
 }
 

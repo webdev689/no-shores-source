@@ -61,11 +61,11 @@ test("a crystal lying across a cell's edge is one lamp, not one each side of it"
 
 test("a crystal's lamp is as bright as the crystal glows: a dark root lights little, a lit point fully; a fire always", () => {
   const asIs = (local: readonly [number, number, number]) => local;
-  const root = breachLamp({ at: [0, 0, 0], kind: 'crystal', glow: 0.075 }, 1, 1, asIs);
-  const point = breachLamp({ at: [0, 0, 0], kind: 'crystal', glow: 0.15 }, 1, 1, asIs);
+  const root = breachLamp({ at: [0, 0, 0], kind: 'crystal', glow: 0.075, flame: false }, 1, 1, asIs);
+  const point = breachLamp({ at: [0, 0, 0], kind: 'crystal', glow: 0.15, flame: false }, 1, 1, asIs);
   assert.ok((root.light[0] ?? 0) * 3.9 < (point.light[0] ?? 0), 'a root at half the glow lights a quarter as much');
   assert.equal(point.light[0], 1);
-  const fire = breachLamp({ at: [0, 0, 0], kind: 'fire', glow: 0 }, 1, 2, asIs);
+  const fire = breachLamp({ at: [0, 0, 0], kind: 'fire', glow: 0, flame: true }, 1, 2, asIs);
   assert.equal(fire.light[0], 1);
   assert.equal(fire.reachM, 20, 'its reach scaled with its piece');
 });

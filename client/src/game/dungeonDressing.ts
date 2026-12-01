@@ -49,9 +49,9 @@ export type Dressing = Kitted & {
 /** The flames `piece` burns where `place` lays it, raised `rise` metres to its storey's floor: each as tall as its
  *  tongues stand there. */
 function flamesLaid(piece: ModuleMesh, place: Place, rise: number): FlameAt[] {
-  return pieceFlames(piece).flames.map(({ foot, top }) => {
-    const [x, y, z] = placedPoint(place, foot);
-    return { at: [x, y, z + rise], sizeM: placedPoint(place, top)[2] - z };
+  return pieceFlames(piece).flames.map(({ at, sizeM }) => {
+    const [x, y, z] = placedPoint(place, at);
+    return { at: [x, y, z + rise], sizeM: placedPoint(place, [at[0], at[1], at[2] + sizeM])[2] - z };
   });
 }
 

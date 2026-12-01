@@ -2,7 +2,8 @@
 // scene, its figures lit by its torches; and a Breach's run, its spaces over the dark as the event props draw them,
 // under its own sky and lamps.
 import { cityClimate } from '../city/plan.ts';
-import { EVENT_LAMPS, carriedLight, lampsRound } from '../sky/lamps.ts';
+import { Flames } from '../cinema/flames.ts';
+import { EVENT_LAMPS, type FirePlace, carriedLight, lampsRound, relightFires } from '../sky/lamps.ts';
 import { runLightAt, runSky, undergroundSky } from './breachLook.ts';
 import { ENTRANCE_MODELS, type Entrance } from './entrances.ts';
 import { EntranceView } from './entranceView.ts';
@@ -71,6 +72,13 @@ export class DungeonDrawers {
   private readonly assets: Promise<CityAssets | null>;
   /** The forged props' table, once read. */
   props: PropTable | null = null;
+  /** The fires a home's, the cabin's or a Breach run's pieces burn, indoors (no smoke, no wind): made the first time
+   *  any burns, lit again only as the pieces' fires change, the ids of those burning by their keys. */
+  private runFires: { flames: Flames | null; fires: readonly FirePlace[]; ids: Map<string, number[]> } = {
+    flames: null,
+    fires: [],
+    ids: new Map(),
+  };
   /** The passage zone shown under ground, its pieces laid from the passages' pack while it has come. */
   private passage: {
     readonly now: PiecesNow;
@@ -292,16 +300,17 @@ export class DungeonDrawers {
     };
   }
 
-  /** One frame in a Breach's run: its spaces and pieces as `props` draws them over the dark, the fight's blood under
-   *  the figures and its marks over them; all of it under the run's own sky (underground, no sun), lit by the lamps
-   *  nearest the eye of those the pieces give (EVENT_LAMPS) and the light `carried`, the figures lit as the stone
-   *  round them is; `after` and `drain` as a dungeon's. */
+  /** One frame in a Breach's run, or in a home's or the cabin's room: its spaces and pieces as `props` draws them over
+   *  the dark, the game's fire burning indoors at each of their flames (theirs alone, none of the land's), the fight's
+   *  blood under the figures and its marks over them; all of it under the run's own sky (underground, no sun), lit by
+   *  the lamps nearest the eye of those the pieces give (EVENT_LAMPS) and the light `carried`, the figures lit as the
+   *  stone round them is; `after` and `drain` as a dungeon's. */
   drawRun(
     shown: FootFrame,
     size: { width: number; height: number },
     time: number,
     fight: { under: Drawer; over: Drawer },
-    props: Drawer,
+    props: Drawer & { readonly fires: readonly FirePlace[] },
     after?: (encoder: GPUCommandEncoder, view: GPUTextureView, over: Overlay) => void,
     drain = 0,
     carried: {
@@ -325,6 +334,12 @@ export class DungeonDrawers {
       },
       fight.over,
     ];
+    const burning = this.runFires;
+    if (burning.fires !== props.fires && (burning.flames || props.fires.length > 0)) {
+      burning.flames ??= Object.assign(new Flames(this.gpu), { indoors: true });
+      [burning.fires, burning.ids] = [props.fires, relightFires(burning.flames, burning.ids, props.fires)];
+    }
+    if (burning.flames && burning.flames.count > 0) drawers.push(burning.flames);
     const over = { width: size.width, height: size.height, light: runLightAt(sky, lamps) };
     const drawn = { look: sky, lamps };
     this.scene.draw(

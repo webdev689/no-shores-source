@@ -1,8 +1,10 @@
-// A module's open flames, found apart from its glowing surface: each piece of its glow (triangles joined by a corner)
-// that rises taller than it is wide to a point is a flame (a candle's, a sconce's, a brazier's tongues, a fire pit's),
-// and burns the game's own fire in its place, sized to it. A lantern's glass (a box), a brazier's coals and a
-// crucible's bed (lower than wide), a banner's painted flame (flat) and a chapel's glowing core (no point) keep their
-// glow. Read from the meshes as they come, so no module is baked again for it.
+// An open flame among a mesh's glowing triangles, found apart from the rest of its glow: each piece of glow (triangles
+// joined by a corner) that rises taller than it is wide to a point is a flame (a candle's, a sconce's, a brazier's
+// tongues, a fire pit's), and burns the game's own fire in its place, sized to it. A lantern's glass (a box), a
+// brazier's coals and a crucible's bed (lower than wide), a banner's painted flame (flat) and a chapel's glowing core
+// (no point) keep their glow. The one finder for the city's modules (here), the events' and homes' pieces
+// (../game/eventPropsPack.ts) and the dungeons' pieces (../game/dungeonFlames.ts), read from the meshes as they come,
+// so nothing is baked again for it.
 
 import { moduleMesh, moduleShape } from './modules.ts';
 
@@ -30,6 +32,9 @@ const FLAT_MOST = 0.3;
  *  across. A lantern's glass is as wide at its top as anywhere. */
 const POINT_SHARE = 0.15;
 const POINT_MOST = 0.6;
+/** Tongues whose feet stand nearer than this share of the taller's height are one fire: a ritual circle's, 0.46 at
+ *  the most, are; a great hearth's, 0.59 at the least, each burn their own. */
+const FEET_SHARE = 0.5;
 /** Corners nearer than this, metres, are one corner: a mesh's faces are often cut apart along their edges. */
 const SAME_M = 0.001;
 
@@ -48,13 +53,14 @@ export function flamesIn(
   lit: (triangle: number) => boolean = () => true,
 ): FlamesFound {
   const pieces = piecesOf(positions, triangles, lit).filter((piece) => isFlame(piece, positions));
-  // A brazier's flame is three tongues, each its own piece: those whose boxes meet are one fire.
+  // A brazier's flame is several tongues, each its own piece: those whose boxes meet, or whose feet stand close, are
+  // one fire.
   const fires: Piece[] = [];
   for (const piece of pieces) {
     let joined = piece;
     // A joined box may grow to meet a fire it missed before: joined again until it meets none.
     for (;;) {
-      const meets = fires.filter((fire) => [0, 1, 2].every((axis) => meet(fire.box, joined.box, axis)));
+      const meets = fires.filter((fire) => oneFire(fire.box, joined.box));
       if (meets.length === 0) break;
       joined = {
         triangles: [...joined.triangles, ...meets.flatMap((fire) => fire.triangles)],
@@ -78,6 +84,16 @@ export function flamesIn(
 
 const meet = (one: readonly number[], other: readonly number[], axis: number) =>
   one[axis]! <= other[axis + 3]! && other[axis]! <= one[axis + 3]!;
+/** Whether two tongues' boxes are one fire: they meet, or their feet (the middles of their bottoms) stand nearer than
+ *  `FEET_SHARE` of the taller's height, rising from one bed (a ritual circle's thin tongues). */
+const oneFire = (one: readonly number[], other: readonly number[]) =>
+  [0, 1, 2].every((axis) => meet(one, other, axis)) ||
+  Math.hypot(
+    (one[0]! + one[3]! - other[0]! - other[3]!) / 2,
+    (one[1]! + one[4]! - other[1]! - other[4]!) / 2,
+    one[2]! - other[2]!,
+  ) <
+    FEET_SHARE * Math.max(one[5]! - one[2]!, other[5]! - other[2]!);
 
 /** The lit triangles in pieces, joined where they share a corner or stand on the same spot. */
 function piecesOf(

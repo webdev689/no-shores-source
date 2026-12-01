@@ -387,3 +387,15 @@ test('a far fire packs its glows alone, as `fireGlows` gives them, frame after f
     });
   }
 });
+
+test("a fire inside a building stored as one solid is indoors; one sunk a little in its brazier's coals is not", () => {
+  const smokes = (fire: Fire, blocks: Parameters<typeof surfacesOf>[0]) => {
+    const into = new Float32Array(4096 * 12);
+    const written = packFires([fire], 3, [6, 0], [0, 0, 0], into, surfacesOf(blocks));
+    return [...Array(written.shown).keys()].some((slot) => (into[slot * 12 + 3] ?? 0) % PART_KINDS === PART.smoke);
+  };
+  const hall = [{ minX: 0, maxX: 20, minY: 10, maxY: 30, bottom: 0, top: 8 }];
+  assert.equal(smokes({ ...FIRE, seed: 31 }, hall), false, 'inside the one box a hall is stored as, no smoke');
+  const coals = [{ minX: 9.5, maxX: 10.5, minY: 19.5, maxY: 20.5, bottom: 2, top: 3.1 }];
+  assert.equal(smokes({ ...FIRE, seed: 32 }, coals), true, 'on its coals in the open, it smokes');
+});

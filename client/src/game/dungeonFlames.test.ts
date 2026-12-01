@@ -76,14 +76,14 @@ test("a piece's pointed glow burns as a fire, its tongues that meet as one, whil
   );
   const { flames, burnt } = pieceFlames(piece);
   assert.equal(flames.length, 2, 'the candle and the brazier, each one fire');
-  const [candle, brazier] = [...flames].sort((one, other) => one.foot[0] - other.foot[0]);
+  const [candle, brazier] = [...flames].sort((one, other) => one.at[0] - other.at[0]);
   assert.ok(candle && brazier);
   assert.deepEqual(
-    candle.foot.map((value) => Math.round(value * 1000) / 1000),
+    candle.at.map((value) => Math.round(value * 1000) / 1000),
     [0, 0, 0.5],
   );
-  assert.ok(Math.abs(candle.top[2] - candle.foot[2] - 0.07) < 1e-6, 'as tall as its flame');
-  assert.ok(Math.abs(brazier.foot[2] - 1) < 1e-6 && Math.abs(brazier.top[2] - 1.4) < 1e-6, 'its tallest tongue');
+  assert.ok(Math.abs(candle.sizeM - 0.07) < 1e-6, 'as tall as its flame');
+  assert.ok(Math.abs(brazier.at[2] - 1) < 1e-6 && Math.abs(brazier.sizeM - 0.4) < 1e-6, 'its tallest tongue');
   assert.equal(burnt.size, 6 * 4, "the four flames' triangles, and none of the glass's, the wax's or the coals'");
 });
 

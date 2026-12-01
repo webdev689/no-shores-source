@@ -1,18 +1,22 @@
 // Where a module gives light, read from its own surfaces: its crystal, its fire (the `glow` material: candles, a
 // hearth, a lantern) and its stained glass, each gathered into a lamp a few metres across, at the middle of what of it
-// lies there. A Breach's run is lit by these (eventProps.ts `propLamps`), so a module rebuilt lights where it now
-// burns, with no list of lamps kept beside it.
+// lies there; its open flames' glow (moduleFlames.ts) apart from the rest of its glow (a lantern's glass, coals), so a
+// lantern beside a candle lights as a lantern. A Breach's run is lit by these (eventProps.ts `propLamps`), so a module
+// rebuilt lights where it now burns, with no list of lamps kept beside it.
+import { moduleFlames } from './moduleFlames.ts';
 import { moduleMesh, moduleParts, moduleShape } from './modules.ts';
 
 type Point = readonly [number, number, number];
 
 /** What a module's light is: a crystal's red, a fire's warmth, or the light through stained glass. */
 export type LightKind = 'crystal' | 'fire' | 'glass';
-/** A lamp of a module's own frame: where, its kind, and (a crystal's) how bright it glows, 0 to 1. */
+/** A lamp of a module's own frame: where, its kind, (a crystal's) how bright it glows, 0 to 1, and whether it is its
+ *  open flames' light (a fire's, gathered from their glow alone). */
 export interface ModuleLight {
   readonly at: Point;
   readonly kind: LightKind;
   readonly glow: number;
+  readonly flame: boolean;
 }
 
 /** The materials that give light, by their kind. */
@@ -20,21 +24,28 @@ const KINDS: Readonly<Record<string, LightKind>> = { crystal: 'crystal', glow: '
 /** How wide a cell of the module's frame is gathered into one lamp, metres: a row of candles is one light. */
 export const LIGHT_CELL_M = 3;
 
-/** The lamps of a module's groups, each a material and its mesh: one for every cell its lit vertices fall in, at
- *  their middle, a crystal's glowing as its vertices do on the whole. */
+/** The lamps of a module's groups, each a material, its mesh and the corners of its open flames, if any: one for every
+ *  cell its lit vertices fall in, at their middle, a crystal's glowing as its vertices do on the whole, a cell's
+ *  flames' its own. */
 export function lightsOf(
-  groups: readonly { readonly material: string; readonly positions: Float32Array; readonly glows: Uint8Array }[],
+  groups: readonly {
+    readonly material: string;
+    readonly positions: Float32Array;
+    readonly glows: Uint8Array;
+    readonly flames?: ReadonlySet<number>;
+  }[],
   parts: readonly (readonly number[])[] = [],
 ): ModuleLight[] {
-  type Gathered = { kind: LightKind; sum: [number, number, number]; glow: number; count: number };
+  type Gathered = { kind: LightKind; flame: boolean; sum: [number, number, number]; glow: number; count: number };
   const cells = new Map<string, Gathered>();
-  for (const { material, positions, glows } of groups) {
+  for (const { material, positions, glows, flames } of groups) {
     const kind = KINDS[material];
     if (!kind) continue;
     for (let vertex = 0; vertex < positions.length / 3; vertex++) {
       const [x, y, z] = [positions[vertex * 3] ?? 0, positions[vertex * 3 + 1] ?? 0, positions[vertex * 3 + 2] ?? 0];
-      const key = `${kind}:${Math.floor(x / LIGHT_CELL_M)}:${Math.floor(y / LIGHT_CELL_M)}:${Math.floor(z / LIGHT_CELL_M)}`;
-      const cell = cells.get(key) ?? { kind, sum: [0, 0, 0], glow: 0, count: 0 };
+      const flame = flames?.has(vertex) ?? false;
+      const key = `${kind}:${flame}:${Math.floor(x / LIGHT_CELL_M)}:${Math.floor(y / LIGHT_CELL_M)}:${Math.floor(z / LIGHT_CELL_M)}`;
+      const cell = cells.get(key) ?? { kind, flame, sum: [0, 0, 0], glow: 0, count: 0 };
       cells.set(key, cell);
       [cell.sum[0], cell.sum[1], cell.sum[2]] = [cell.sum[0] + x, cell.sum[1] + y, cell.sum[2] + z];
       cell.glow += (glows[vertex] ?? 0) / 127;
@@ -50,6 +61,7 @@ export function lightsOf(
     const near = merged.find(
       (one) =>
         one.kind === cell.kind &&
+        one.flame === cell.flame &&
         Math.hypot(...middle(one).map((part, axis) => part - (spot[axis] ?? 0))) < LIGHT_CELL_M,
     );
     if (!near) merged.push({ ...cell, sum: [...cell.sum] });
@@ -62,7 +74,12 @@ export function lightsOf(
       [near.glow, near.count] = [near.glow + cell.glow, near.count + cell.count];
     }
   }
-  return merged.map((light) => ({ at: outOf(parts, middle(light)), kind: light.kind, glow: light.glow / light.count }));
+  return merged.map((light) => ({
+    at: outOf(parts, middle(light)),
+    kind: light.kind,
+    glow: light.glow / light.count,
+    flame: light.flame,
+  }));
 }
 
 /** How far out of a solid's face a lamp moved out of it stands, metres. */
@@ -96,8 +113,12 @@ export function moduleLights(module: number): readonly ModuleLight[] | null {
   for (const [group, material] of moduleShape(module).materials.entries()) {
     if (!KINDS[material]) continue;
     const mesh = moduleMesh(module, group);
-    if (!mesh) return null;
-    groups.push({ material, positions: mesh.positions, glows: mesh.glows });
+    const burnt = material === 'glow' ? moduleFlames(module)?.burnt.get(group) : undefined;
+    if (!mesh || (material === 'glow' && !burnt)) return null;
+    const flames = new Set(
+      [...(burnt ?? [])].flatMap((triangle) => [0, 1, 2].map((k) => mesh.triangles[triangle * 3 + k] ?? 0)),
+    );
+    groups.push({ material, positions: mesh.positions, glows: mesh.glows, flames });
   }
   const lights = lightsOf(groups, moduleParts(module));
   known.set(module, lights);
