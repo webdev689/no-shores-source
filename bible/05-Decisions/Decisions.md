@@ -509,6 +509,8 @@ a decision is a record. How to add one: [[Recording a Decision]].
 Claude's choices where the owner handed a system over ("take some autonomy"), each the owner's to change. They
 are not decisions: each links the owner's decision it builds on, and is typed `claude-calls`.
 
+- [[The Phone's Controls as Claude Builds Them]], by
+  [[On a Phone the Game Plays With a Thumb Stick, a Tap to Swing and a Swipe to Dodge]]
 - [[Grace as Claude Builds It]], by [[Stamina and Poise Become Grace, After Sekiro's Posture]]
 - [[Unique Furniture as Claude Drafts It]] (a draft for the owner to review)
 - [[A Player's Feedback as Claude Acts On It]], by [[A Player's Feedback Is Claude's to Act On, in Full]]

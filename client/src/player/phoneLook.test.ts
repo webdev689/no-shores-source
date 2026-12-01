@@ -1,17 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { onScreen, type Shot } from '../game/camera.ts';
-import {
-  AIM_REACH,
-  aimOf,
-  bearingTo,
-  cameraYawEased,
-  PHONE_CAMERA,
-  tapGround,
-  walkAlong,
-  walkOf,
-  wrapped,
-} from './phoneLook.ts';
+import { AIM_REACH, aimOf, bearingTo, cameraYawEased, PHONE_CAMERA, walkAlong, walkOf, wrapped } from './phoneLook.ts';
 
 const near = (actual: number, expected: number, within = 1e-6) =>
   assert.ok(Math.abs(actual - expected) < within, `${actual} is not ${expected}`);
@@ -46,23 +35,6 @@ test('the camera swings behind a walk ahead of it, never for a walk across or ba
   // Across the turn of the circle it swings the short way.
   assert.ok(cameraYawEased(3, 0.1, { bearing: -3, lean: 1 }, null) > 3);
   assert.ok(PHONE_CAMERA.pitch > 0.5, 'high and angled down');
-});
-
-test('a tap meets the ground where the shot projects that ground', () => {
-  const shot: Shot = { eye: [0, 8, 6], yaw: 0, pitch: 0.7, fov: 0.87, near: 0.1, far: 1000 };
-  const size = { width: 390, height: 844 };
-  for (const point of [
-    [0, 0, 0],
-    [3, -4, 0],
-    [-2, 2, 0],
-  ] as const) {
-    const seen = onScreen(shot, size, point)!;
-    const ground = tapGround(shot, { x: seen[0], y: seen[1] }, size.width, size.height, 0)!;
-    near(ground.x, point[0], 1e-6);
-    near(ground.y, point[1], 1e-6);
-  }
-  const level = { ...shot, pitch: 0.2 };
-  assert.equal(tapGround(level, { x: 195, y: 0 }, size.width, size.height, 0), null, 'over the horizon');
 });
 
 test('a tap aims a swing at its spot, or at a foe near it; a bow or gun aims itself at the foe ahead', () => {

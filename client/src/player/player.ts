@@ -86,8 +86,7 @@ export function newPlayer(movement: MovementRules, x: number, y: number): Player
  * moves in whole ticks of the movement rules; the view turns every frame.
  * `swinging` says a swing is under way, which turns the figure to the view; `toward` is the bearing to the soft lock's
  * target, which a figure on foot faces however it walks; `aiming` says a ranged weapon is held up to aim, which eases
- * the camera into aiming's view. On a phone the stick walks the way it leans on the screen, the camera following on its
- * own, and the look turns to `aimed` (a tap's, or a bow's own aim), else the foe fought, the walk or the facing.
+ * the camera into aiming's view. On a phone the look turns to `aimed`, a tap's or a bow's own (`phoneLook.ts`).
  */
 export function updatePlayer(
   player: Player,

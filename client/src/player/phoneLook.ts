@@ -1,8 +1,8 @@
-// The phone's camera and look ([[On a Phone the Game Plays With a Thumb Stick, a Tap to Swing and a Swipe to Dodge]]).
-// The camera stands high and angled down and swings round behind the way the player walks by itself; the look, which
-// the fight's blows, shots, casts and soft lock follow, is the phone's own, apart from the camera: toward a tapped
-// spot or foe, the foe a bow or gun aims itself at, the foe fought, the way walked, or the way the figure faces.
-import { frameOf, type Shot } from '../game/camera.ts';
+// The phone's camera and look. The camera stands high and angled down and swings round behind the way the player walks
+// by itself; the look, which the fight's blows, shots, casts and soft lock follow, is the phone's own, apart from the
+// camera: toward a tapped spot or foe, the foe a bow or gun aims itself at, the foe fought, the way walked, or the way
+// the figure faces.
+import type { Seen } from './phone.ts';
 import type { Spot } from './touch.ts';
 import { eased, type ViewMode } from './playerCamera.ts';
 
@@ -61,16 +61,25 @@ export const phoneView = (view: ViewMode, upright: boolean, seconds: number): Vi
   eased({ ...view, firstPerson: false, distance: upright ? PHONE_CAMERA.upright : PHONE_CAMERA.sideways }, seconds);
 
 /** Where a tap at `spot` on a view `width` by `height` CSS pixels, drawn from `shot`, meets the level `floor`: the
- *  ray `onScreen` (`camera.ts`) projects along, turned back. Null where the ray never comes down to it. */
+ *  ray the game's `onScreen` (`game/camera.ts`) projects along, turned back. Null where it never comes down to it. */
 export function tapGround(
-  shot: Shot,
+  shot: Seen,
   spot: Spot,
   width: number,
   height: number,
   floor: number,
 ): { x: number; y: number } | null {
   if (width <= 0 || height <= 0) return null;
-  const { forward, right, up } = frameOf(shot);
+  // The shot's axes, as `frameOf` (`game/camera.ts`) lays them: right a quarter turn clockwise of the bearing.
+  const [cosYaw, sinYaw, cosPitch, sinPitch] = [
+    Math.cos(shot.yaw),
+    Math.sin(shot.yaw),
+    Math.cos(shot.pitch),
+    Math.sin(shot.pitch),
+  ];
+  const forward = [cosPitch * sinYaw, -cosPitch * cosYaw, -sinPitch];
+  const right = [cosYaw, sinYaw, 0];
+  const up = [sinPitch * sinYaw, -sinPitch * cosYaw, cosPitch];
   const half = Math.tan(shot.fov / 2);
   const across = ((spot.x / width) * 2 - 1) * half * (width / height);
   const upward = (1 - (spot.y / height) * 2) * half;
@@ -85,7 +94,8 @@ export function tapGround(
 const pitchAt = (feet: Point, target: Point): number =>
   -Math.atan2(target.z + CHEST - (feet.z + CHEST), Math.hypot(target.x - feet.x, target.y - feet.y));
 
-/** The foe a bow or gun aims itself at from `feet`: the one nearest `seed`'s bearing within the aim's cone and reach. */
+/** The foe a bow or gun aims itself at from `feet`: the one nearest `seed`'s bearing within the aim's cone and
+ *  reach. */
 function aimedFoe(feet: Point, seed: number, foes: Iterable<Point>): Point | null {
   let best: Point | null = null;
   let bestTurn: number = AIM_REACH.cone;
@@ -98,10 +108,10 @@ function aimedFoe(feet: Point, seed: number, foes: Iterable<Point>): Point | nul
   return best;
 }
 
-/** Where the phone's look turns for a blow or a shot from feet `feet`: a tap's ground point `tapped` (a foe within reach
- *  of it, that foe), and with a bow or gun drawn (`ranged`) the foe nearest that way within the cone, else the foe
- *  fought (`locked`) or the nearest one ahead of `look`; level, but at a foe aimed at. Null where nothing turns it: no
- *  tap, and no ranged weapon to aim. */
+/** Where the phone's look turns for a blow or a shot from feet `feet`: a tap's ground point `tapped` (a foe within
+ *  reach of it, that foe), and with a bow or gun drawn (`ranged`) the foe nearest that way within the cone, else the
+ *  foe fought (`locked`) or the nearest one ahead of `look`; level, but at a foe aimed at. Null where nothing turns it:
+ *  no tap, and no ranged weapon to aim. */
 export function aimOf(
   feet: Point,
   tapped: { x: number; y: number } | null,

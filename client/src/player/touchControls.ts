@@ -1,5 +1,4 @@
-// The phone's touches as the controls the game hears, where the player is
-// ([[On a Phone the Game Plays With a Thumb Stick, a Tap to Swing and a Swipe to Dodge]]). On foot the stick walks and,
+// The phone's touches as the controls the game hears, where the player is. On foot the stick walks and,
 // leant to its rim, runs; a tap swings (with a bow or a gun drawn, fires), or uses the thing tapped; a hold guards
 // (draws the bow), its start the guard's press that times the parry; a swipe dodges its way. At the helm the stick
 // steers and sails. In a sea fight the stick steers and sets the sails, and the gesture finger held brings the guns to

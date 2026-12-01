@@ -1,0 +1,32 @@
+---
+type: claude-calls
+date: 2026-12-01
+status: in force
+---
+# The Phone's Controls as Claude Builds Them
+
+> "I want you to build this now in full to 100%, no exceptions. Take autonomy and make this the best that it can be.
+> Come back when everything is 100% and as detailed as possible."
+
+The owner's ask, after [[On a Phone the Game Plays With a Thumb Stick, a Tap to Swing and a Swipe to Dodge]]. These
+are Claude's choices in building it, each the owner's to change; how it all works is in [[Touch]].
+
+## What it settles
+
+| Call | Chosen | Why |
+|---|---|---|
+| Which screens are a phone's | A finger for a pointer on a view whose shorter side is under 600 CSS px; `&phone=1` and `&phone=0` | The owner chose phones only; a tablet's shorter side is 744 px or more |
+| Where the stick stands | Where the left thumb lands, low on the left; it reaches 52 px and follows a thumb drawn past its rim | A thumb never has to find a fixed ring, and never slides off it |
+| Running | The stick leant to 90% of its rim | No sprint button to reach for |
+| A tap and a hold | A tap is lifted within 0.18 s; the guard rises, and its press is timed, once the hold passes that | Pressed as the finger lands, every swing's tap would raise the guard, which a tap holds up for its whole quarter-second parry window ([[Combat]]), delaying each swing |
+| A swipe | 40 px within 0.35 s; the dodge goes that way on the screen | Long enough that a tap that slips is no dodge |
+| More fingers | Only the first finger off the stick and the interface plays; any more are ignored | Two gestures at once would fight over one guard |
+| The camera | 0.7 rad down, 8.5 m back upright and 7 m sideways; it swings behind the walk only as far as the walk goes ahead of it, and turns to the foe fought | A walk across the view or toward the camera never sets the camera circling |
+| Where a blow goes | Toward the spot tapped (a foe within 2.5 m of it, that foe), held 0.45 s through the wind-up; else the foe fought, the walk, or the figure's facing | Tapping a foe strikes it, and tapping beside another turns the soft lock to it |
+| How a bow or gun aims itself | At the foe nearest the tap's way or the look, within 45° and 40 m, else the foe fought; at its chest; level with none | The owner chose that it aims itself |
+| Dusk Daggers' ring | Laid on the foe fought, else 6 m ahead along the look | No crosshair stands on a phone's view |
+| A waiting line of dialogue | A tap moves it on, and swings nothing | As a click on the PC |
+| Scrolling a window | A finger moved 10 px within 0.35 s scrolls, and a flick carries on and slows | As a phone's own lists scroll |
+| An item's details | A finger held still 0.5 s, its lift pressing nothing | A phone has no right button |
+| A card | A tapped thing keeps its card shown | A phone has no pointer to hover |
+| The menu on a phone | 8 px from the edges; tabs in two rows of four; the banner's Aurem under its words, no banner held sideways; the Character page's columns stacked, the figure first; the Guild page one column | The PC's windows, built for a phone's narrow screen, as the owner chose |

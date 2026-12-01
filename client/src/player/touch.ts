@@ -1,7 +1,6 @@
-// The phone's touches as the game reads them ([[On a Phone the Game Plays With a Thumb Stick, a Tap to Swing and a
-// Swipe to Dodge]]): the thumb that lands low on the left is a thumb stick; the first other finger off the interface is
-// the gesture finger, whose tap, hold and swipe the controls read (`touchControls.ts`). Fed each finger's moves in the
-// page's CSS pixels and seconds, and read once a frame.
+// The phone's touches as the game reads them: the thumb that lands low on the left is a thumb stick; the first other
+// finger off the interface is the gesture finger, whose tap, hold and swipe the controls read (`touchControls.ts`). Fed
+// each finger's moves in the page's CSS pixels and seconds, and read once a frame.
 
 /** The gestures' measures, CSS pixels and seconds. */
 export const TOUCH = {

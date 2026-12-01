@@ -1,9 +1,6 @@
-// Whether the game plays as on a phone, with the phone's own controls and interface
-// ([[On a Phone the Game Plays With a Thumb Stick, a Tap to Swing and a Swipe to Dodge]]): a finger the pointer, on a
-// view whose shorter side is under 600 CSS px, held upright or sideways. A tablet's is wider and keeps the PC's.
+// Whether the game plays as on a phone, with the phone's own controls and interface: a finger the pointer, on a view
+// whose shorter side is under 600 CSS px, held upright or sideways. A tablet's is wider and keeps the PC's.
 // `&phone=1` asks for it on any screen and `&phone=0` never, so it can be played and pictured on a computer.
-
-import type { Shot } from '../game/camera.ts';
 
 /** The shorter side of a view, CSS px, under which a finger plays as on a phone. */
 export const PHONE_SIDE = 600;
@@ -19,9 +16,19 @@ export function phoneAsked(search: string): boolean | null {
 export const phoneOf = (width: number, height: number, coarse: boolean, asked: boolean | null = null): boolean =>
   asked ?? (coarse && Math.min(width, height) > 0 && Math.min(width, height) < PHONE_SIDE);
 
+/** A camera as the phone aims a tap through it: its eye, its bearing (0 north, a quarter turn east), how far below
+ *  the horizon it looks, and its field of view's height, radians; the game's own shots (`game/camera.ts`) are these. */
+export interface Seen {
+  readonly eye: readonly [number, number, number];
+  readonly yaw: number;
+  readonly pitch: number;
+  readonly fov: number;
+}
+
 /** Whether the game plays as on a phone now, whether the phone is held upright, the view's size in CSS px, and the
- *  shot it was last drawn from on foot, which a tap is aimed through: set each frame (`phoneFrame`, the foot's frame). */
-export const PHONE: { on: boolean; upright: boolean; width: number; height: number; shot: Shot | null } = {
+ *  shot it was last drawn from on foot, which a tap is aimed through: set each frame (`phoneFrame`, the foot's
+ *  frame). */
+export const PHONE: { on: boolean; upright: boolean; width: number; height: number; shot: Seen | null } = {
   on: false,
   upright: true,
   width: 0,

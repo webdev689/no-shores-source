@@ -22,12 +22,6 @@ owner has said "later" or "not now", the owner's words follow the question.
     hostile ships on the map keep to night sight too?
   - By night a hostile ship that comes for a player still meets them from 750 m. Should it keep to night sight?
   - By night a player still joins other players' fight from 750 m. Should that keep to night sight?
-- **A phone's other controls**
-  ([[On a Phone the Game Plays With a Thumb Stick, a Tap to Swing and a Swipe to Dodge]]):
-  - How does a phone draw and sheathe a weapon, change loadout, crouch and whistle for the horse?
-  - How does it open the map, the menu and the chat?
-  - At sea, how does it brace, board, burst and change the shot?
-  - Where do health, Grace and the compass stand on its screen?
 - **The lights' look** ([[Sky]], [[Hulls]]). Each is the owner's to judge:
   - The lanterns' glass and the stern windows burn a flat orange, by day too. Is that how they should look?
   - A dark ship's panes read pale. Is that how they should look?

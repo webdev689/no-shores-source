@@ -323,11 +323,7 @@ test("a phone's fingers on the canvas walk, swing, guard and dodge as the contro
   const was = PHONE.on;
   PHONE.on = true;
   try {
-    const input = new Input(
-      canvas,
-      () => false,
-      (x, y) => x > 350 && y < 40,
-    );
+    const input = new Input(canvas, () => false, { takes: (x, y) => x > 350 && y < 40 });
     const finger = (kind: string, id: number, x: number, y: number) =>
       listening.get(kind)?.({ pointerType: 'touch', pointerId: id, clientX: x, clientY: y });
     finger('pointerdown', 1, 100, 700);

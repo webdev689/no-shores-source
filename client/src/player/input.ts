@@ -145,12 +145,12 @@ export class Input {
   private touchHeld: ReadonlySet<Action> = new Set();
 
   /** Listens on `canvas`; while `typing` says words are being typed into the interface, or a key (by its bound name)
-   *  is another's (a held piece's placer), keys are not the game's; a finger that lands where the interface `takes`
-   *  it (CSS pixels) is not the game's either. */
+   *  is another's (a held piece's placer), keys are not the game's; a finger that lands where the drawn interface
+   *  `takes` it (CSS pixels) is not the game's either. */
   constructor(
     canvas: HTMLCanvasElement,
     typing: (name: string) => boolean = () => false,
-    takes: (x: number, y: number) => boolean = () => false,
+    drawn: { takes(x: number, y: number): boolean } = { takes: () => false },
   ) {
     this.canvas = canvas;
     const press = (name: string) => {
@@ -184,7 +184,7 @@ export class Input {
     canvas.addEventListener('pointerdown', (event) => {
       if (!touching(event)) return;
       const [x, y, now] = finger(event);
-      const taken = this.windowUp !== null || takes(x, y);
+      const taken = this.windowUp !== null || drawn.takes(x, y);
       this.touch.press(event.pointerId, x, y, now, canvas.clientWidth, canvas.clientHeight, taken);
     });
     canvas.addEventListener('pointermove', (event) => {
