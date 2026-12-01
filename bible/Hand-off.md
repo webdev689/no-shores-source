@@ -227,9 +227,10 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   54); Widow's Walk at Grey Point Light (its stair, lamp, door and the Long Wait); no box under a weapon's stats
   ([[A Weapon's Page Shows No Box Under Its Stats]]). Tested offline on the merged head; CI on the pull request.
   - Rendered on GitHub's runners once the repository went public, on the owner's "You can render" (#333): the Old
-    Saltworm, rebuilt as one ringed tube, and Errata in hand, holstered and as its picture, the three runs chained so
-    each publishes over the manifest before it. Errata in first person still shows the plain pistolet: its own frames
-    (`fpguns.py`'s variants, `heldPictures.ts`) are not drawn.
+    Saltworm, rebuilt as one ringed tube, and Errata in hand, holstered and as its picture, and in first person
+    (`GunErrata`, the forge workflow's `firstperson: pistolet|GunErrata`), the runs chained so each publishes over the
+    manifest before it. The lamp is an iron frame round its fire and the opened wall's bore has a throat; both are
+    being pictured.
   - Not pictured: the worm in its den; Widow's Walk's fires, the Reeve and the lamp since it was raised. To judge: the
     lamp reads as a glowing block, the opened wall's bore as a flat dark face.
   - Gullwing's last step waits on a storm over the Downs, about one a day there: the owner said "Keep it rare".

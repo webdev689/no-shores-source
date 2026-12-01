@@ -231,8 +231,9 @@ A run asked for may also draw the first person's dagger and sword blade layers (
 `weapon|metals`, the weapon `dagger` or `sword`, the metals empty for every make), for the right hand and the left's
 twin, into the studio's `forge/WEAPON02/layers` or `forge/WEAPON04/layers`, with a limit of 90 minutes (every make of
 both weapons is reckoned at about 40 on four cores, from one record's time); the hands are not drawn again, and the wear
-maps are not, as the game reads none. `fplayers.py --check` checks, without rendering, that every record is cut from
-the canvas it was rendered on.
+maps are not, as the game reads none. A run `pistolet|<layers>` draws instead those finishes of the first person's
+pistolet alone (`fpheldforge.py` with `specs/PISTOLET.json`, `GunErrata` Errata's) into `forge/held`.
+`fplayers.py --check` checks, without rendering, that every record is cut from the canvas it was rendered on.
 The weapons take under a minute on four cores; `weaponart.py --check` checks their layout without rendering.
 
 The `figures` workflow draws figure strips for both bodies and publishes them, only when a run is asked for: by hand
