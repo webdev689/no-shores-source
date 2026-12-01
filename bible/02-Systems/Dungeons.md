@@ -589,10 +589,11 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   is drawn again (`Breakables::lies_smashed`); one smash in five turns up
   a search's Aurem, an Ammo box, a healing drink or now and then a Minor's Vestige ([[Gear]], "A find"). They stand
   again with the walls.
-- **Its pots, urns and barrels** (`dungeon_pots.rs`): one to three in a cluster in a room's corners, one cluster for
-  each nine cells, one to three, never on a doorway's, the way in's, the portal's or the main way's cell nor in the
-  way in's, the end's, a seal's or a vault's room: clay in the crypts, sanctums and barrows, barrels in the mines,
-  a mix in the rest. They break as the light props do, after them on the wire.
+- **Its pots, urns and barrels** (`dungeon_pots.rs`): two or three in a cluster in every free corner of a room
+  ([[More Breakables Stand in the Dungeons]]), clear of the first place a chest may stand in it, never on a doorway's,
+  the way in's, the portal's or the main way's cell nor in the way in's, the end's, a seal's or a vault's room: clay in
+  the crypts, sanctums and barrows, barrels in the mines, a mix in the rest. They break as the light props do, after
+  them on the wire.
 - **The entrances**: a patrol's room lays its six dungeons' entrances as it starts ([[Server]], "A patrol"), from
   the node's id, beside its ways and never on them
   ([[The Landing Zones' Map Is the Held Map, and No Dungeon Stands on a Road]]), apart from where bodies land and what

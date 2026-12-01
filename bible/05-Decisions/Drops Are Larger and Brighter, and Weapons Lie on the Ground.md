@@ -56,3 +56,6 @@ Links: [[Gear]], [[Combat]], [[Loot Drops Are Seen, and Ranged Weapons Carry Amm
 [[Commons Drop as Themselves, Never as Vestiges]].
 
 Replaced in part by [[Ranged Picks Off and Melee Kills, After Vermintide]]: there is no Ammo crate.
+
+Replaced in part by [[Weapon and Armour Drops Lie at a Quarter Over Their Size]]: a weapon or armour piece lies
+at 1.25 times, not 1.7.

@@ -78,3 +78,6 @@ Claude's choices for the hidden vault every dungeon keeps behind cracked walls
 | Choice | Chosen | Why |
 |---|---|---|
 | Its look | Each puff a round pixel picture nine cells across, densest and palest at its middle, its rim ragged, turned to the eye, its cells thinned away as it settles (as the guns' smoke is laid), stone's grey and wood's or clay's brown | Flat squares read as a pale box, not dust |
+
+Replaced in part by [[More Breakables Stand in the Dungeons]]: a cluster of two or three stands in every free corner
+of a room.

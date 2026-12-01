@@ -462,7 +462,13 @@ export class MusicDirector {
         ? leaving.nextBar(now)
         : Math.max(now + START_LEAD_S, this.holdUntil);
     const player = waiting ?? this.free(now);
-    if (playing && !waiting) playing.player.fade(0, when, beatOf(playing.song));
+    // Every other song still sounding gives way there over a beat: the one playing, and one still fading out from the
+    // last fight, whose own fade would run on over the new song in its own tempo.
+    for (const other of this.players) {
+      const beat = other.song ? beatOf(other.song) : 0;
+      if (other !== player && !other.idle(now) && (other.fadingUntil ?? Infinity) > when + beat)
+        other.fade(0, when, beat);
+    }
     // A fight's song come out of silence fades in, never cutting in whole: its danger over two bars, a blow's over one.
     const fadeIn = loop && !leaving ? (roles.has('combat') ? 1 : FADE_IN_BARS) * barOf(song) : 0;
     player.play(song, Math.max(when, this.holdUntil), { roles, level, loop, fadeIn });

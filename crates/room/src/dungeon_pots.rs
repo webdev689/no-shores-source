@@ -1,10 +1,11 @@
-//! The pots, urns and barrels a dungeon's rooms stand, as Zelda's and Diablo's do: a few in a cluster in a corner of
-//! a room, clay in the crypts, the sanctums and the barrows, barrels in the mines, and each other style a mix, never on
-//! a doorway's cell or the way's, nor in the way in's, the end's (the Court's), a seal's or a vault's room. Each is a
-//! solid of the room's ground and breaks as a light prop does (`breakables.rs`).
+//! The pots, urns and barrels a dungeon's rooms stand, as Zelda's and Diablo's do: two or three in a cluster in every
+//! free corner of a room, clay in the crypts, the sanctums and the barrows, barrels in the mines, and each other style
+//! a mix, never on a doorway's cell or the way's, nor in the way in's, the end's (the Court's), a seal's or a vault's
+//! room. Each is a solid of the room's ground and breaks as a light prop does (`breakables.rs`).
 
 use crate::dungeon_ground::DungeonGround;
 use crate::dungeon_ground::breakables::Kind;
+use crate::finds::{CHEST_HALF_DEEP_M, CHEST_HALF_WIDE_M, ChestPlace, against_walls};
 use dungeon::{CELL_M, Cell, Dungeon, SIDES, Side};
 
 /// A pot's, an urn's and a barrel's half-width and height (m).
@@ -14,10 +15,6 @@ pub const BARREL: [f64; 2] = [0.3, 0.9];
 /// How far a cluster's first piece stands off each of its corner's walls, and the gap between two pieces (m).
 const OFF_WALL_M: f64 = 0.12;
 const GAP_M: f64 = 0.06;
-/// A room stands a cluster for each so many of its cells, at least one and at most `MOST_CLUSTERS`; a cluster holds
-/// one to three.
-const CELLS_A_CLUSTER: usize = 9;
-const MOST_CLUSTERS: usize = 3;
 /// How far a piece keeps clear of every rock and solid but its own cluster's, so a body passes round it (m).
 const CLEAR_M: f64 = 0.1;
 
@@ -48,14 +45,11 @@ pub(crate) fn pots_of(dungeon: &Dungeon, ground: &DungeonGround, kept: &[usize])
             continue;
         }
         let kinds = kinds_of(dungeon.looks[room.look].key);
-        let wanted = (room.cells.len() / CELLS_A_CLUSTER).clamp(1, MOST_CLUSTERS);
-        let mut clusters = 0;
+        // The first place a chest may stand in the room is kept clear, so its pots never take the last a block has.
+        let chest = room.cells.iter().find_map(|&cell| against_walls(dungeon, ground, cell).first().map(chest_box));
         for &cell in &room.cells {
-            if clusters == wanted {
-                break;
-            }
             let Some((one, other)) = corner_of(dungeon, cell) else { continue };
-            let count = 1 + hash(cell, 0, 3);
+            let count = 2 + hash(cell, 0, 2);
             let pieces = cluster(dungeon, cell, (one, other), count, kinds);
             let storey = dungeon.storey_of(cell);
             let clear = |at: &[f64; 6], so_far: &[(Kind, [f64; 6])]| {
@@ -63,15 +57,22 @@ pub(crate) fn pots_of(dungeon: &Dungeon, ground: &DungeonGround, kept: &[usize])
                 let half = (at[2] - at[0]) / 2.0;
                 ground.clear_between(middle, middle, half + CLEAR_M, storey)
                     && so_far.iter().all(|(_, other)| apart(at, other) >= CLEAR_M)
+                    && chest.is_none_or(|chest| apart(at, &chest) >= CLEAR_M)
             };
             let fits: Vec<(Kind, [f64; 6])> = pieces.into_iter().filter(|(_, at)| clear(at, &laid)).collect();
-            if !fits.is_empty() {
-                laid.extend(fits);
-                clusters += 1;
-            }
+            laid.extend(fits);
         }
     }
     laid
+}
+
+/// A chest's box as it stands at its place (x, y, floor, facing): its width along the wall it backs onto.
+fn chest_box(&[x, y, floor, facing]: &ChestPlace) -> [f64; 6] {
+    // Facing north or south (a bearing of 0 or pi), its wall runs east and west.
+    let across_x = libm::sin(facing).abs() < 0.5;
+    let [half_x, half_y] =
+        if across_x { [CHEST_HALF_WIDE_M, CHEST_HALF_DEEP_M] } else { [CHEST_HALF_DEEP_M, CHEST_HALF_WIDE_M] };
+    [x - half_x, y - half_y, x + half_x, y + half_y, floor, floor + 1.0]
 }
 
 /// How far apart two boxes lie across, 0 where they meet.
