@@ -124,8 +124,16 @@ class GraceTrack {
   readonly meter = new Meter({ pieceLeast: PIECE_LEAST.foe });
   private last: { id: number; state: GraceState; word: string } | null = null;
   private reading: { state: GraceState; fill: number; word: string } = { state: 'empty', fill: 1, word: '' };
-  /** Seconds since the shown foe was Felled, Infinity before. */
+  /** Seconds since the shown foe was Felled, Infinity before; and whether it was shown since the last `keep`. */
   private broke = Infinity;
+  private seen = false;
+
+  /** A frame's turn: a track not shown in the last frame, or whose foe is gone, forgets it, so a foe turned back to
+   *  later is read afresh and never breaks for a fell it did not see. */
+  keep(present: ReadonlySet<number>): void {
+    if (!this.seen || (this.last && !present.has(this.last.id))) this.last = null;
+    this.seen = false;
+  }
 
   /** What the track says, and whether it flashes as its foe is Felled. */
   get shown(): { readonly state: GraceState; readonly breaking: boolean } {
@@ -133,6 +141,7 @@ class GraceTrack {
   }
 
   show(id: number, view: FighterView, seconds: number): void {
+    this.seen = true;
     this.reading = graceTrackOf(view);
     const { state, fill, word } = this.reading;
     if (this.last?.id !== id) this.meter.forget(fill);
@@ -258,6 +267,7 @@ export class FoePlate {
   keep(present: ReadonlySet<number>): void {
     for (const id of this.seen?.keys() ?? []) if (!present.has(id)) this.seen?.delete(id);
     this.debuffs.keep(present);
+    this.grace?.keep(present);
   }
 
   /** The plate as `look` lays it: its level in a square at the left and, to its right, its name above its health and

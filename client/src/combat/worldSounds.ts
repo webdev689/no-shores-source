@@ -278,7 +278,10 @@ export class WorldSounds {
     if (this.down && !down) hear('respawn', walker.feet, fight.player);
     this.down = down;
     const fell = felled(own);
-    if (fell && !this.felled) for (const cue of FELLED_CUES) hear(cue, walker.feet, fight.player);
+    // Felled through the guard, the guard's own break is the crack already heard.
+    const cracked = frame.events.some((event) => event.kind === EVENT.guardBroken && event.defender === fight.player);
+    for (const cue of fell && !this.felled ? FELLED_CUES : [])
+      if (!(cracked && cue === 'guard.break')) hear(cue, walker.feet, fight.player);
     this.felled = fell;
     if (output) this.playHeard(output, heard, frame.eye);
   }

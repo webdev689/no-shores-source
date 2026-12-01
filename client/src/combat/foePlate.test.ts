@@ -103,6 +103,14 @@ test('the track breaks and flashes as its foe is Felled, never as the plate turn
   assert.deepEqual(plate.graceShown, { state: 'staggered', breaking: false }, 'turned onto one already Felled');
   plate.show(rat(2), 1 / 60);
   assert.deepEqual(plate.graceShown, { state: 'empty', breaking: false }, 'whole again as the stagger ends: not drawn');
+  // Shown, then off the plate for a frame while another fells it, then turned back to: no break it did not see.
+  const present = new Set([1, 2]);
+  plate.keep(present);
+  plate.show(rat(1, { grace: 20 }), 1 / 60);
+  plate.keep(present);
+  plate.keep(present);
+  plate.show(rat(1, felled), 1 / 60);
+  assert.deepEqual(plate.graceShown, { state: 'staggered', breaking: false }, 'turned back to one Felled unseen');
 });
 
 test('the plate remembers each foe’s health: one turned back to loses from where its bar stood, a new one as whole', () => {

@@ -355,6 +355,16 @@ test("the player's own fell is heard once at their feet, a crack and a low blow;
       ['story.thud', [0, 0, 0]],
     ],
   );
+  played.length = 0;
+  const broken = { ...hit({ striker: FOE, defender: PLAYER, amount: 0 }), kind: EVENT.guardBroken };
+  const fresh = new WorldSounds(() => output, play);
+  fresh.frame(frameOf());
+  fresh.frame(frameOf({ own: felled, events: [broken] }));
+  assert.deepEqual(
+    played.map(({ id }) => id),
+    ['guard.break', 'story.thud'],
+    'felled through the guard: its break is the one crack heard',
+  );
 });
 
 test('a cue heard whole ranks as near among sixteen voices: a far bell is heard over nearer swings, and stays', () => {

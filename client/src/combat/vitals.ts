@@ -158,6 +158,11 @@ export class Vitals {
     return { low: this.wasLow.health, graceLow: this.wasLow.grace, felled: this.felled };
   }
 
+  /** How many of Grace's pieces are falling, as it breaks. */
+  felledPieces(): number {
+    return this.bars.grace.meter.pieces.filter((piece) => piece.age === 0).length;
+  }
+
   /** Whether the vitals stand at rest, out of sight. */
   get resting(): boolean {
     return this.fade.resting;

@@ -50,7 +50,7 @@ export class GraceFelled {
 
   /** Steps it on `seconds`, for the player's own fighter `own`. */
   update(own: FighterView | null, seconds: number): void {
-    const now = felled(own) && own?.action.kind !== 'dead';
+    const now = felled(own);
     if (now && this.struck === Infinity) {
       [this.struck, this.ended] = [0, Infinity];
       announce('Grace felled');

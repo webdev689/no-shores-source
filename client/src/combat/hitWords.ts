@@ -197,7 +197,9 @@ export class Words {
     if (young && young.said.amount !== undefined && said.amount !== undefined) {
       const { crit = false, killed = false } = young.said;
       const amount = young.said.amount + said.amount;
-      const tags = [...new Set([...young.said.tags, ...said.tags])];
+      // Holds is said only of a number with nothing else to say.
+      const joined = [...new Set([...young.said.tags, ...said.tags])];
+      const tags = joined.length > 1 ? joined.filter((tag) => tag !== HOLDS) : joined;
       young.said = { ...young.said, amount, tags, crit: crit || !!said.crit, killed: killed || !!said.killed };
       [young.frames, young.life] = [0, lifeOf(young.said)];
       return;

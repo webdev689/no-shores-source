@@ -96,6 +96,10 @@ test('blows on one foe in quick succession add into one number, popped again; a 
   assert.deepEqual(words.standing[0]?.tags, ['Felled'], 'the blow that fells keeps its word as it adds in');
   words.say({ ...blow, amount: 1 }, [0, 0, 0], 1, 0.5);
   assert.deepEqual(words.standing[0]?.tags, ['Felled'], 'and a blow after it keeps it too');
+  const held = new Words();
+  held.say({ ...blow, tags: [HOLDS] }, [0, 0, 0], 1, 0.5);
+  held.say({ ...blow, tags: ['Felled'] }, [0, 0, 0], 1, 0.5);
+  assert.deepEqual(held.standing[0]?.tags, ['Felled'], 'a wind-up held, then felled: it no longer holds');
   const across = shown?.x ?? 0;
   assert.ok(across > 100 + 2 * WORD_THROW_PX, `thrown right, its near edge clear of the blow: ${across}`);
   words.update(project, 800, 600, (WORD_FRAMES.plain + 2) * FRAME);

@@ -9,7 +9,9 @@ import type { FighterView } from '../rules/fighters.ts';
 import type { MovementRules } from '../rules/movementRules.ts';
 import { Fighting } from './fighting.ts';
 import { FADE_S, GraceFelled, STRIKE_S } from './graceFelled.ts';
-import { allOf, wordsIn } from './nodes.test.ts';
+import { allOf, fakeInterface, wordsIn } from './nodes.test.ts';
+import type { MarkedFoe } from './foePlate.ts';
+import { Hud, type HudFrame } from './hud.ts';
 import { withMotionReduced } from './page.test.ts';
 import { Vitals } from './vitals.ts';
 
@@ -107,6 +109,7 @@ test('as the player is Felled the Grace bar breaks into pieces, says Felled besi
     'a screen reader reads its meter as Felled',
   );
   assert.deepEqual(wordsIn(vitals.node().children?.[1]), ['FELLED']);
+  assert.equal(vitals.felledPieces(), 2, 'its Grace breaks into two pieces that fall');
   for (const view of views.slice(fellAt + 1, stoodAt + 2)) vitals.update(view, TICK, false);
   assert.ok(
     bar().some((node) => node.label === 'Grace: 100%'),
@@ -123,13 +126,30 @@ test('with motion reduced, Grace Felled neither strikes in nor flashes the view�
   });
 });
 
-test('another player’s fell never shows it: only the fighter the display is given', () => {
-  const shown = new GraceFelled();
-  shown.update(null, TICK);
-  assert.deepEqual(shown.nodes(1280, 1), []);
-  const other = views[fellAt];
-  assert.ok(other);
-  // The display is given the player's own fighter alone (Hud.update's `own`); a fell on another never reaches it.
-  shown.update({ ...other, action: { kind: 'idle' } }, TICK);
-  assert.deepEqual(shown.nodes(1280, 1), []);
+test('another fighter’s fell never shows it: the display reads only the player’s own fighter', () => {
+  const felledView = views[fellAt];
+  assert.ok(felledView);
+  const hud = new Hud(undefined, null);
+  const standing = { ...felledView, grace: 100, action: { kind: 'idle' } as const };
+  const other: MarkedFoe = { id: 99, name: 'Other', view: felledView, rank: 1, faction: '', phase: 1, alert: 0 };
+  const frame = (own: FighterView): HudFrame => ({
+    own,
+    foes: [other],
+    where: () => null,
+    matrix: new Float32Array(16),
+    width: 1280,
+    height: 720,
+    events: [],
+    player: 1,
+    firstPerson: false,
+    lost: null,
+    groundAt: null,
+  });
+  const fui = fakeInterface();
+  const said = (own: FighterView) => {
+    hud.update(frame(own), TICK);
+    return allOf(hud.node(fui)).some((node) => node.label === 'Grace felled');
+  };
+  assert.equal(said(standing), false, 'a felled fighter beside the player shows nothing');
+  assert.equal(said(felledView), true, 'the player’s own fell does');
 });
