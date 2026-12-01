@@ -184,8 +184,8 @@ in its role's place, a lunge and a sweep, and as a Miniboss charges and leaps as
 is of the Grey Tithe's side, so the Warrens' own foes coming down the Throat never fight it. The room burrows it:
 after 15 seconds of fighting, idle between its blows, it goes under, 6 m below its floor and thinking nothing, out of
 every reach; 3 seconds on it rises 2 m from the living player nearest it and fights on. It is drawn from its own forge
-pictures once they are published ([[Sprite Forge]], [[Lattice]]), its moves played as a Lattice foe's are, and until
-then as a plain bare figure in the salt's dun and grey.
+pictures ([[Sprite Forge]], [[Lattice]]), its moves played as a Lattice foe's are; where they are missing, as a plain
+bare figure in the salt's dun and grey.
 
 The Lattice's hands are those of the forge's weapons of the same reach: the [[Lattice]]'s own blades, emitter, maul and
 anchor are drawn and dressed over them. A foe may stand under a name of its own in place of its type's, sent with it: a
