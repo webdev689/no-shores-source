@@ -1,2 +1,2 @@
-https://github.com/webdev689/no-shores-forge/releases/download/forge-stage-f4d8af1aaa0d/forge-stage-f4d8af1aaa0d.tar
-f4d8af1aaa0deda7a008ffaf5684536aaa7fa19da244b133b3bc20dc7c0798d6
+https://github.com/webdev689/no-shores-forge/releases/download/forge-stage-ef4a4ff5dd7a/forge-stage-ef4a4ff5dd7a.tar
+ef4a4ff5dd7ad463773fed51eaecadb05523818eeb534e16429a547227ae4bed

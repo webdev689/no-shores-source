@@ -734,25 +734,13 @@ class Cloak(Drape):
     def snapshot(self, W, fighter):
         """What the cloak hangs on at one key: the surfaces under it (the body, what is worn under it, an armour's
         plates, a full skirt it hangs clear of), its collar, and the way the body faces. Rigged (`RIG`), once its rig
-        is made, nothing is read off the skin: a key gives only the horse under it, astride."""
-        import cloth
+        is made, a key gives only the horse under it, astride, and its surfaces as a call (`skin`), read only by a
+        still move (`carry`), while the body still stands in its one key."""
         if RIG and getattr(self, 'rig', None) is not None:
-            return {'extra': self._ridden(W, fighter)}
-        P, N, under = surfaces(fighter, self.over, self.rigid)
-        if mounted(fighter):   # astride, it falls over the horse's back and rump
-            hp, hn = horse_points()
-            P, N, under = np.concatenate([P, hp]), np.concatenate([N, hn]), np.concatenate([under, np.ones(len(hp), bool)])
-        if self.clear is not None:   # a full skirt's outside, which it hangs clear of
-            self.clear.update(W, fighter)
-            g = self.clear.verts[:self.clear.rows * self.clear.cols]
-            n = _grid_out(g, self.clear.rows, self.clear.cols, np.array(W['pelvis'])[:3, 3], Frame(W).up)
-            P, N, under = np.concatenate([P, g]), np.concatenate([N, n]), np.concatenate([under, np.ones(len(g), bool)])
+            return {'extra': self._ridden(W, fighter), 'skin': lambda: self._skin(W, fighter)}
+        P, N, open_ = self._skin(W, fighter)
         F = Frame(W)
         neck = np.array(W['neck'])[:3, 3]
-        # the air kept out of the body: its spine's joints lie inside it whatever it does
-        air, out = cloth.outside(P, inside=[np.array(W[j])[:3, 3] for j in ('pelvis', 'spine', 'chest')])
-        open_ = under & air
-        N = np.where(((N * out).sum(axis=1) < -0.2)[:, None], -N, N)   # a triangle turned inside out by a bend
         ring = self._collar(W, P[open_], N[open_])
         shot = {'P': P, 'N': N, 'open': open_, 'pin': self._yoke(ring, P[open_], N[open_], W), 'F': F, 'neck': neck}
         if mounted(fighter):   # what its first guess lies over astride: the rider's trunk and legs, and the horse
@@ -762,6 +750,24 @@ class Cloak(Drape):
             if getattr(self, 'cut_from', None) is None:   # the body standing, which its rig is made on
                 self._cut_shot = shot
         return shot
+
+    def _skin(self, W, fighter):
+        """The surfaces it lies on at one key (points, the way out of each, and which are open to the air): the body,
+        what is worn under it, an armour's plates, the horse astride, a full skirt it hangs clear of."""
+        import cloth
+        P, N, under = surfaces(fighter, self.over, self.rigid)
+        if mounted(fighter):   # astride, it falls over the horse's back and rump
+            hp, hn = horse_points()
+            P, N, under = np.concatenate([P, hp]), np.concatenate([N, hn]), np.concatenate([under, np.ones(len(hp), bool)])
+        if self.clear is not None:   # a full skirt's outside, which it hangs clear of
+            self.clear.update(W, fighter)
+            g = self.clear.verts[:self.clear.rows * self.clear.cols]
+            n = _grid_out(g, self.clear.rows, self.clear.cols, np.array(W['pelvis'])[:3, 3], Frame(W).up)
+            P, N, under = np.concatenate([P, g]), np.concatenate([N, n]), np.concatenate([under, np.ones(len(g), bool)])
+        # the air kept out of the body: its spine's joints lie inside it whatever it does
+        air, out = cloth.outside(P, inside=[np.array(W[j])[:3, 3] for j in ('pelvis', 'spine', 'chest')])
+        N = np.where(((N * out).sum(axis=1) < -0.2)[:, None], -N, N)   # a triangle turned inside out by a bend
+        return P, N, under & air
 
     def _ridden(self, W, fighter):
         """Astride, the horse under it as a capsule round its barrel and rump (rigcape.py `horse`), else none."""
@@ -914,6 +920,45 @@ class Cloak(Drape):
         extras = [s.get('extra', ()) for s in shots]
         X = self.rig.swing(anim, Ws, PACE.get(anim, PACE_ELSE), extras)
         self.states = [self.rig.grid(x, W, e) for x, W, e in zip(X, Ws, extras)]
+        if len(shots) == 1:   # a still move: below its yoke it lies clear of the legs (rigcape.py `STILL_VERSION`)
+            self._lie_off(self.states[0], shots[0], Ws[0])
+
+    def _lie_off(self, G, shot, W, reach=0.3, step=0.01):
+        """Its cloth below the yoke (`G`, rows by columns) pushed out past the legs of one key (`shot`, joints `W`):
+        the rig keeps it off capsules no fatter than the limbs' middles, so a still move's legs, fitted to its view,
+        reach past them into the hem, and a shin can stand through it, the cloth's points either side of it. Looking
+        from each point the way the back faces, level, out to `reach`, no leg may lie: each goes back past the last of
+        a leg it would pass through, `ease` beyond, the push smoothed across the cloth, all of a piece, and all of it
+        the one way, so its edges never fan out."""
+        import cloth
+        import rigcape
+        # astride, its hem lies on the horse, whose flanks would read as legs; lying, its back faces the ground
+        if shot.get('extra') or 'under' in shot or Frame(W).stand < 0.5:
+            return
+        P, N, open_ = shot['skin']() if 'skin' in shot else (shot['P'], shot['N'], shot['open'])
+        P, N = P[open_], N[open_]
+        bones = rigcape.TRUNK + rigcape.LIMBS
+        near = np.argmin([np.linalg.norm(P - rigcape._closest(P, np.array(W[a])[:3, 3], np.array(W[b])[:3, 3]), axis=1)
+                          for a, b in bones], axis=0)
+        legs = [i for i, (a, b) in enumerate(bones) if (a, b) in rigcape.LIMBS and a.startswith(('thigh', 'shin'))]
+        leg = np.isin(near, legs)
+        if not leg.any():
+            return
+        on = cloth.Surface(P[leg], N[leg])
+        F = G[self.yoke_rows:]
+        back = Frame(W).y   # level, so a body leant back pushes it out behind, never down into the legs
+        X = F.reshape(-1, 3)
+        push = np.zeros(len(X))
+        for t in np.arange(0.0, reach, step):
+            d, i = on.tree.query(X + back * t, distance_upper_bound=0.06)
+            j = np.flatnonzero(np.isfinite(d))
+            j = j[((X[j] + back * t - on.P[i[j]]) * on.N[i[j]]).sum(axis=1) < self.ease]   # in a leg, or on it
+            push[j] = t + step + self.ease
+        push = push.reshape(F.shape[:2])
+        push = np.maximum(push, blur(blur(push, 2, 0, 'edge'), 2, 1, 'edge'))
+        F = F + push[..., None] * back
+        F[..., 2] = np.maximum(F[..., 2], 0.005)   # never under the floor, as the rig keeps it (rigcape.py `_at`)
+        G[self.yoke_rows:] = F
 
     def _hang(self, shots, anim, Ws):
         """Hang it on the first of `shots` (one a key, `snapshot`, with each key's joints `Ws`) and carry it through

@@ -46,34 +46,35 @@ CRANIUM = (0.0, -0.03, 1.69)   # the bald head's cranium at rest (anatomy.HEAD):
 HAIRLINE = ([0.0, 0.55, 0.95, 1.35, 1.7, 2.1, 2.6, math.pi], [1.706, 1.7, 1.68, 1.668, 1.655, 1.63, 1.596, 1.586])
 # each style: the cap's push at the crown and at its edge; what falls loose (its length below the root at the back
 # and beside the face, how far round from the back it hangs, its flare); a tail's (its root's height and way round
-# from the back, its length, its girth at the root and the tip, how braided, how far it stands out from its root)
+# from the back, its length, its girth at the root and the tip, how braided, how far it stands out from its root, and
+# how far below its root it lies on the head before it clears the body: `lie`)
 STYLE = {
     'crop': {'cap': (0.009, 0.003)},
     'shoulder': {'cap': (0.011, 0.004), 'fall': {'back': 0.19, 'side': 0.115, 'span': 2.1, 'flare': 0.012}},
     'tied': {'cap': (0.006, 0.0025), 'tails': [{'z': 1.678, 'at': 0.0, 'length': 0.21, 'girth': (0.017, 0.011),
-                                                'braid': 0.0, 'kick': 0.025}]},
+                                                'braid': 0.0, 'kick': 0.025, 'lie': 0.08}]},
     'long': {'cap': (0.01, 0.004), 'fall': {'back': 0.37, 'side': 0.14, 'span': 1.95, 'flare': 0.02}},
     'short': {'cap': (0.012, 0.0045), 'fall': {'back': 0.095, 'side': 0.075, 'span': 2.0, 'flare': 0.008}},
     'braid': {'cap': (0.006, 0.0025), 'tails': [{'z': 1.655, 'at': 0.0, 'length': 0.36, 'girth': (0.017, 0.008),
-                                                 'braid': 1.0, 'kick': 0.025}]},
-    'tails': {'cap': (0.007, 0.003), 'tails': [{'z': 1.63, 'at': a, 'length': 0.1, 'girth': (0.028, 0.022),
-                                                'braid': 0.0, 'kick': 0.004} for a in (1.4, -1.4)]},
+                                                 'braid': 1.0, 'kick': 0.025, 'lie': 0.08}]},
+    'tails': {'cap': (0.007, 0.003), 'tails': [{'z': 1.67, 'at': a, 'length': 0.14, 'girth': (0.028, 0.022),
+                                                'braid': 0.0, 'kick': 0.004, 'lie': 0.08} for a in (1.4, -1.4)]},
     # after Skyrim's. A cap may be shaved (`shave`: a strip over the top, the crown alone, or one side below the
     # parting), and raised in knots (`knots`: each a dome at a point of the head as built, its radius and height) or in
     # a braid wound round it (`ring`: its height at the brow and at the back, how high and wide it stands, its twists)
     'topknot': {'cap': (0.008, 0.003), 'shave': ('crown', 1.72),
                 'knots': [((0.0, 0.01, 1.775), 0.028, 0.044), ((0.0, 0.045, 1.752), 0.018, 0.03)]},
     'warrior': {'cap': (0.011, 0.004), 'fall': {'back': 0.19, 'side': 0.115, 'span': 2.1, 'flare': 0.012},
-                'tails': [{'z': 1.672, 'at': a, 'length': 0.24, 'girth': (0.019, 0.013), 'braid': 1.0, 'kick': 0.012}
-                          for a in (2.45, -2.45)]},
+                'tails': [{'z': 1.672, 'at': a, 'length': 0.24, 'girth': (0.019, 0.013), 'braid': 1.0, 'kick': 0.012,
+                           'lie': 0.08} for a in (2.45, -2.45)]},
     'crest': {'cap': (0.05, 0.012), 'shave': ('strip', 0.036)},
     'crown': {'cap': (0.004, 0.002), 'ring': (1.735, 1.69, 0.024, 0.009, 9)},
     'bun': {'cap': (0.006, 0.0025), 'knots': [((0.0, 0.058, 1.675), 0.036, 0.05)]},
     'sidebraid': {'cap': (0.006, 0.0025), 'shave': ('side', 0.025, 1.75),
                   'tails': [{'z': 1.655, 'at': 0.0, 'length': 0.42, 'girth': (0.017, 0.008), 'braid': 1.0,
-                             'kick': 0.025}]},
+                             'kick': 0.025, 'lie': 0.08}]},
     'ponytail': {'cap': (0.009, 0.003), 'tails': [{'z': 1.765, 'at': 0.0, 'length': 0.27, 'girth': (0.022, 0.01),
-                                                   'braid': 0.0, 'kick': 0.05}]},
+                                                   'braid': 0.0, 'kick': 0.05, 'lie': 0.08}]},
 }
 # a style shaved on one side is drawn again shaved on the other (`<layer>_l`), for the views drawn mirrored
 TWINNED = ('sidebraid',)
@@ -450,7 +451,10 @@ class Tail(Hang, Drape):
             q2, qh = F.to2(line, mid)
             way = np.arctan2(q2[:, 1], q2[:, 0])
             need = self.reach(fighter, F, mid, qh, way) + self.ease + girth
-            R = np.maximum(np.linalg.norm(q2, axis=1), need)
+            free = np.linalg.norm(q2, axis=1)
+            # its tie lies on the head where it is tied: it clears the body fully only from `lie` down
+            need = free + (need - free) * np.clip(T * t['length'] / t['lie'], 0.0, 1.0) ** 2
+            R = np.maximum(free, need)
             for i in range(1, rows):
                 R[i] = max(R[i], R[i - 1] * self.fall)
             centre = mid + (np.cos(way)[:, None] * F.x + np.sin(way)[:, None] * F.y) * R[:, None] + F.up * qh[:, None]

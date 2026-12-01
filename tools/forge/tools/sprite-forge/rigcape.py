@@ -36,7 +36,7 @@ SETTLE = 1.0           # seconds it hangs at the first key before the move begin
 # fall from where the cut lay on the back, more than `SETTLE` brings down
 STILL = 12.0           # the most seconds it falls
 RESTS = 1e-5           # metres a step: no point moving further than this, it is at rest
-STILL_VERSION = 1      # raised whenever a still move's cloak hangs differently: those strips alone drawn again
+STILL_VERSION = 2      # raised whenever a still move's cloak hangs differently: those strips alone drawn again
 REST = 0.25            # seconds it comes to rest at each key, so a frame shows it hanging, never thrown
 CYCLES = 2             # a move that goes round is carried round this many times, the last drawn
 ITERS = 8              # the passes a step puts its lengths and its capsules right
