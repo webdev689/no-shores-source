@@ -4,6 +4,13 @@
 use crate::on_land;
 use room::PlayerId;
 
+/// Makes the open room on land a home's or a cabin's (`Room::make_dwelling`), before anyone joins it. 1 if a room on
+/// land is open.
+#[unsafe(no_mangle)]
+pub extern "C" fn room_make_dwelling() -> u32 {
+    u32::from(on_land(room::Room::make_dwelling).is_some())
+}
+
 /// A player's purse as JSON, handed over (`hand_over`); empty with no land room open or no such player.
 #[unsafe(no_mangle)]
 pub extern "C" fn room_dwelling_purse(player: PlayerId) -> u64 {

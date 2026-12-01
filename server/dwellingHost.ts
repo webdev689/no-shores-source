@@ -37,7 +37,10 @@ export type DwellingAccounts = Pick<Characters, 'home' | 'dwelling' | 'settleDwe
 /** What the host needs of the room it runs in. */
 export interface DwellingParts {
   readonly name: string;
-  readonly room: Pick<RoomDoor, 'dwellingPurse' | 'dwellingSettle' | 'standBlock' | 'takeBlock' | 'open'>;
+  readonly room: Pick<
+    RoomDoor,
+    'dwellingPurse' | 'dwellingSettle' | 'standBlock' | 'takeBlock' | 'open' | 'makeDwelling'
+  >;
   readonly accounts: DwellingAccounts;
   /** Sends words to a player, if they are still here. */
   readonly send: (player: number, words: string) => void;
@@ -254,7 +257,7 @@ export async function openDwelling(parts: DwellingParts): Promise<DwellingHost |
   const kind = dwellingOf(parts.name)?.kind;
   if (!kind) return null;
   const [x, y] = dwellingIn(kind).arrive;
-  if (!parts.room.open({ x, y }, wallsOf(dwellingIn(kind)))) return null;
+  if (!parts.room.open({ x, y }, wallsOf(dwellingIn(kind))) || !parts.room.makeDwelling()) return null;
   const host = new DwellingHost(parts);
   await host.read();
   return host;
