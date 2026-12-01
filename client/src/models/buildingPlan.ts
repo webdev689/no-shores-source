@@ -74,7 +74,7 @@ export function planOf(measure: BuildingMeasure): Plan {
 
 /** A building's own seed: its first draw says whether its pitched roofs are gabled or hipped, the rest place its
  *  chimneys. */
-export const seedOf = (id: number): number => (id * 2246822519) >>> 0;
+export const seedOf = (id: number): number => Math.imul(id, 2246822519) >>> 0;
 
 /** Whether a door opens onto this mass's top at its eaves: a door whose sill stands at the top, the mass within two
  *  metres before it. Such a mass is a terrace, built flat. */

@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import type { BuildingMeasure, BuildingTable } from './tables.ts';
-import { buildingBox, buildingMasses } from './buildingPlan.ts';
+import { buildingBox, buildingMasses, seedOf } from './buildingPlan.ts';
 import { buildingModel } from './buildings.ts';
 import { buildingTable, idsOf, rayHit, vertexOf } from './fixtures.test.ts';
 
@@ -116,4 +116,11 @@ test("a building's box is its table's, its sides named as a mass's", () => {
     top: measure.max[1],
   });
   assert.equal(buildingBox(buildingTable, 99999), null);
+});
+
+test("a building's seed is its id times the hash's factor in 32 bits, whatever its id, so a port reads the same", () => {
+  for (const id of [0, 1, 41000, 999_999, 1_000_000_000, 1_000_000_839, 2 ** 32 - 1]) {
+    const exact = Number((BigInt(id) * 2246822519n) & 0xffffffffn);
+    assert.equal(seedOf(id), exact, `id ${id}`);
+  }
 });
