@@ -16,6 +16,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #292 Hand-off: #285 merged and deployed
 - #346 The houses send their own north to the Tithe's sea, and the compass points there from home waters
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
+- #348 The three Animas roam with their casters: Tempest hovers and aims, the Sunwell walks, the Shadow Lashes crack
 
 ## Built
 
@@ -60,6 +61,10 @@ Sessions test offline and picture headless. Headless Chromium can lose the game'
 the cores, and SwiftShader is too slow to show the world, so these wait on a real GPU, an ear or a hand. Nothing is
 yet played by hand or with other players in a deployed room.
 
+- **The roaming Animas** (#348): Tempest's hover and its orbs following the aim, the Sunwell's ring at the
+  feet and its sun's shaft, the Shadow Lashes drawn from the hands and their cracks, each in third and first
+  person, in a real frame and by hand; the hover's lift over stairs and slopes; the cast standing in for the
+  forge's moves until they are published.
 - **Grace** (#332): low health's grey at the view's edges and the death screen's drain in a real frame, in a dungeon
   and a run as on the land (the scene's own pass: uiShot does not draw it, and no QA hook sets the player's health for
   webgpu-shot); Grace Felled's words striking in on a phone, which may run past a view under about 480 px for 0.12 s;
@@ -119,6 +124,10 @@ yet played by hand or with other players in a deployed room.
 
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
+- **The Animas' forge moves**, held on the branch `ccr-ef02f0b2-ciavt1-forge` (two commits over
+  #348's head, its patch in #348): a push starts the forge's publishing run, so it waits for the owner's
+  yes, then the full figures render of `hover`, `suncall`, `lashr` and `lashl` (and their twins on the move) on
+  the mirror; and whether to search Freesound for a whip's crack for the lashes.
 - **Making the repository private**, asked and not decided: GitHub Actions is free only for public repositories, and
   a private one's monthly allowance ($12 of compute on Free, $18 on Pro, about 2,000 to 3,000 minutes) is some half a
   day of this repository's runs (1,511 runs in the week to 30 November); the GitHub Pages copy needs a paid plan once
