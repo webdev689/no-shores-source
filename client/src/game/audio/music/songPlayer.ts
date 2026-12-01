@@ -14,9 +14,12 @@ import { type Note, type Press, ROLES, type Role, type Song, TICKS_PER_BEAT, typ
 import { PARTIALS_HZ, type Struck, type SynthVoice, bodyInto, lowpassInto, synthNote } from './synth.ts';
 import { VOICES } from './voices.ts';
 
-/** How far ahead each wake schedules, and how often it wakes: the window must outlast the wait. */
-export const LOOKAHEAD_S = 0.25;
+/** How far ahead each wake schedules, and how often it wakes: the window must outlast the wait, a worker's long frame
+ *  (a place still building) among them. A song that never changes its layers (a reel's) may take a longer one. */
+export const LOOKAHEAD_S = 0.5;
 const PUMP_MS = 100;
+/** How long a layer coming back takes to come in, seconds: a long note it left ringing jumps back no faster, a pop. */
+const LAYER_IN_S = 0.05;
 /** How long a hush takes to fall silent, seconds. */
 const HUSH_S = 0.1;
 /** The music's trim under its volume: the FM bank's oscillators sum hot. */
@@ -162,15 +165,18 @@ export class SongPlayer {
   private changes: { readonly at: number; readonly roles: ReadonlySet<Role> }[] = [];
   private stopAt: number | null = null;
   private startedAt = 0;
+  private readonly ahead: number;
 
   /** `timed`: pumped by its own timer, as in the game; `clock`: the time it schedules against (a render's own);
-   *  `arranger`: who chooses the takes, shared by players that should remember the same fights. */
+   *  `arranger`: who chooses the takes, shared by players that should remember the same fights; `ahead`: how far
+   *  ahead it schedules (LOOKAHEAD_S). */
   constructor(
     audio: BaseAudioContext,
     out: AudioNode,
-    { timed = true, clock = () => audio.currentTime, arranger = new Arranger() } = {},
+    { timed = true, clock = () => audio.currentTime, arranger = new Arranger(), ahead = LOOKAHEAD_S } = {},
   ) {
     this.audio = audio;
+    this.ahead = ahead;
     this.timed = timed;
     this.clock = clock;
     this.arranger = arranger;
@@ -312,7 +318,7 @@ export class SongPlayer {
     this.changes = [...this.changes.filter((change) => change.at < when), { at: when, roles }];
     const beat = (this.playing?.secondsPerTick ?? 0) * TICKS_PER_BEAT;
     for (const [role, layer] of this.layers)
-      layer.ramp.to(roles.has(role) ? 1 : 0, when, roles.has(role) ? 0.005 : LAYER_FADE_BEATS * beat, now);
+      layer.ramp.to(roles.has(role) ? 1 : 0, when, roles.has(role) ? LAYER_IN_S : LAYER_FADE_BEATS * beat, now);
   }
 
   /** The layers playing at `time`. */
@@ -330,14 +336,14 @@ export class SongPlayer {
     const { secondsPerTick: tickSeconds, ticksPerBar } = song;
     const take = this.take === null ? null : song.form?.takes[this.take];
     const length = take ? (take.first + take.bars) * ticksPerBar : song.durationTicks;
-    const ahead = LOOKAHEAD_S / tickSeconds;
+    const ahead = this.ahead / tickSeconds;
     const nowTick = (now - this.origin) / tickSeconds;
     const toTick = Math.min(nowTick + ahead, length);
-    // A page that stalled past the window, or a song begun where it already stands, skips the gap: the notes in it
-    // would all sound at once. A held note (a drone, a pad, a held chord) still sounding past it sounds on from now for
-    // what is left of it, so it is never lost until its next note; a plucked or struck one, or a drum, has rung
-    // already, and struck again off its beat it would be heard as a new note.
-    if (nowTick - this.cursor > ahead) {
+    // A page come late past what it scheduled (a stall), or a song begun where it already stands, skips the gap: the
+    // notes in it would all sound at once. A held note (a drone, a pad, a held chord) still sounding past it sounds on
+    // from now for what is left of it, so it is never lost until its next note; a plucked or struck one, or a drum, has
+    // rung already, and struck again off its beat it would be heard as a new note.
+    if (nowTick > this.cursor) {
       for (const note of notesInWindow(song.notes, this.cursor, nowTick)) {
         const left = note.tick + note.duration - nowTick;
         if (left > 0 && this.held(note) && this.rolesAt(now).has(note.role))

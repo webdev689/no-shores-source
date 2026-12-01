@@ -56,6 +56,8 @@ export const RECORDED_BEDS: Readonly<Record<Exclude<Bed, 'gulls'>, Recorded>> = 
 const RECORDED_WINDOW_S = 4;
 /** Each play of a bed fades into the next, at equal power. */
 const RECORDED_FADE_S = 3;
+/** How long before its fade a recorded bed's next play begins (`playBed`). */
+const RECORDED_EARLY_S = 0.5;
 const FADE_IN = Float32Array.from({ length: 64 }, (unused, step) => Math.sin((Math.PI / 2) * (step / 63)));
 const FADE_OUT = FADE_IN.slice().reverse();
 /** The one-shots, each at the loudness of the sound it took the place of over its loudest SHOT_WINDOW_S, its peak
@@ -339,11 +341,16 @@ export class Ambience {
    *  never dips. */
   private playBed(engine: Engine, recorded: Recorded, built: BedGraph, now: number): void {
     const playing = built.play;
-    if (playing && now < playing.endsAt - RECORDED_FADE_S) return;
+    // Half a second before its fade, so a late tick never finds the last play's recording ended mid-fade, a click.
+    if (playing && now < playing.endsAt - RECORDED_FADE_S - RECORDED_EARLY_S) return;
     const { audio } = engine;
     const fade = built.waiting ?? audio.createGain();
     const like = { measured: recorded.loudness, windowS: RECORDED_WINDOW_S, most: Infinity };
-    const source = this.play(audio, fade, recorded.cue, 1, { when: now, like });
+    // Each play begins at a point drawn anew, short of its last two fades, and plays to its end: a short recording's
+    // cycle (the storm's rain) is never heard coming round again.
+    let skipped = 0;
+    const from = (seconds: number) => (skipped = Math.max(0, seconds - 2 * RECORDED_FADE_S) * this.random());
+    const source = this.play(audio, fade, recorded.cue, 1, { when: now, like, from });
     built.waiting = source?.buffer ? null : fade;
     if (!source?.buffer) return;
     fade.gain.setValueCurveAtTime(FADE_IN, now, RECORDED_FADE_S);
@@ -353,7 +360,7 @@ export class Ambience {
       playing.fade.gain.setValueCurveAtTime(FADE_OUT, now, RECORDED_FADE_S);
     }
     source.addEventListener('ended', () => fade.disconnect());
-    built.play = { fade, source, endsAt: now + source.buffer.duration };
+    built.play = { fade, source, endsAt: now + source.buffer.duration - skipped };
   }
 
   /** A bed's gain, made the first time its level rises, so silent beds cost nothing. */

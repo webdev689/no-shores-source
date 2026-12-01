@@ -110,8 +110,12 @@ its every sound a Freesound recording the owner picked
   before its plate does, the last falling with the music into the black; they fall 8 dB under each of the teller's
   lines. While a reel plays the world's own ambience is drawn back to 0.15, and comes back as the view does.
 - **Beds.** A recording played over and over, 14 to 30 s at a time from a point drawn anew, each play fading into
-  the next over 4 s at equal power, so a short one (the rain's patter, Saltmere's gutters) is never heard coming round
-  from the same start; one shorter than 8 s loops on itself instead, so no copies of it overlap. A bed is wide
+  the next over 4 s at equal power, begun half a second before its fade so a late tick never cuts the last mid-fade;
+  a short one (the rain's patter, Saltmere's gutters) is never heard coming round from the same start, and one its
+  stretch would hear whole begins at a point drawn anew and plays to its end. One shorter than 8 s loops on itself
+  instead, so no copies of it overlap. A long recording comes a megabyte at a time, its last part the file's last
+  whole megabyte, so no short tail is ever a bed's play on its own, looped. The prologue's recorded beds begin each
+  play anew too. A bed is wide
   about the ear or stands at a point through a panner: the nearest shore, the harbour, the nearest river within 400 m,
   or a city's streets; where there is no such place near, it is silent. Each breathes on slow waves that never come
   round within an hour. Wind, grass and leaves gust: a gust swells them, wandering without a beat.
@@ -123,7 +127,9 @@ its every sound a Freesound recording the owner picked
   in the hull or the rigging, or at the ear. Where there is no such spot near, it is not called. A call is heard
   through its own panner (by the ear's shape, HRTF, within 60 m; panned beyond), darkened by the air with distance,
   and sent to the place's room, more of it the farther it is. At most 20 sound at once; thunder is counted apart
-  (below).
+  (below). A thunder coming while another still rolls begins 1 to 5 s into its recording, so copies of the one roll
+  never line up and phase; one alone is heard whole. A bed's play strays 4% in speed either way, as well as beginning
+  anew, so one recording's rain is never the same take come round.
 - **Rooms.** Each place answers in its own way: a forest's long, soft tail; a valley's echoes; the plaza's walls; the
   open steppe's short, dry air. Each room's reverberation is made once a sample rate and kept, so a place coming
   back (a doorway in a Breach's run) costs nothing.

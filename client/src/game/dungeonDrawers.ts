@@ -206,7 +206,7 @@ export class DungeonDrawers {
     this.view.setBreakables(breaks.shown);
     BREAK_DUST.shown = breaks.shown;
     if (foot.dungeon) standWallBlocks(foot.dungeon.layout, foot.held.broken);
-    playCues(worldOutput(), breaks.broke, shown.shot.eye, shown.shot.yaw);
+    playCues(worldOutput(), breaks.broke, shown.shot.eye, [0, 0]);
     const laid = this.piecesLaid();
     // The Warrens' hollow wall, once it has given way, broken open where it stood (`hollowMesh.ts`).
     const hollow = foot.held.hollow?.open && foot.dungeon ? layHollow(foot.dungeon.layout, foot.held.hollow) : null;

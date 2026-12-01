@@ -132,13 +132,20 @@ export const WHOLE_MOST_M = 160;
  *  out over the last of it, so no long recording keeps a voice from the fight. */
 export const HEARD_MOST_S = 5;
 const HEARD_FADE_S = 0.5;
+/** How long a voice given way to a nearer sound takes to fall silent, seconds: cut at once, it clicks. */
+const GIVE_WAY_S = 0.03;
 /** The most sounds at once: past it, the farthest gives way. */
 const MOST_VOICES = 16;
 /** The same cue from the same fighter is heard once in this long (seconds), so a flurry is not a buzz. */
 const GAP_S = 0.1;
-/** How far a step's, a swing's or a blow's pitch strays either way, as a share of it, so a run of them never drones. */
-const STRAY = 0.08;
-const STRAYS = /^(step|swing|hit|horse)\./;
+/** How far a one-shot's pitch strays, as a share of it (half either way), and its level, in decibels, so a run of
+ *  the same shot, blow or step is never heard as one recording over and over. */
+const STRAY = 0.12;
+const STRAY_DB = 3;
+/** Cues whose pitch and level are their own, never strayed: the ambience's (a drop's chime among them), a Breach's
+ *  notes and tolls, the story's, the interface's and a respawn. A cue played at a pitch asked for (a bell's note) keeps
+ *  it too. A drop's thud strays, so several landing together are never one recording stacked. */
+const STEADY = /^(amb|breach|story|ui|respawn)\b/;
 /** A figure that moved farther than this in a frame was placed afresh, not walked. */
 const LEAP_M = 3;
 /** A shot or spell first seen within this many ticks of its start is heard starting. */
@@ -208,7 +215,7 @@ export class WorldSounds {
   private castSent: object | null = null;
   private boxesTaken: number | null = null;
   private down = false;
-  private voices: { readonly source: AudioBufferSourceNode; readonly distance: number }[] = [];
+  private voices: { readonly source: AudioBufferSourceNode; readonly fade: GainNode; readonly distance: number }[] = [];
   /** When each foe voice in the last VOICE_WINDOW_S began, and when each foe last spoke, on `clock`. */
   private voiceStarts: number[] = [];
   private readonly spoke = new Map<number, number>();
@@ -464,16 +471,18 @@ export class WorldSounds {
     // Placed in the listener's frame, whose origin the ambience may have moved to the player's ship.
     [panner.positionX.value, panner.positionY.value, panner.positionZ.value] = audioPoint(audio, place);
     panner.connect(out);
-    const fade = short || level !== 1 ? audio.createGain() : null;
-    if (fade) fade.gain.value = level;
-    fade?.connect(panner);
-    const source = this.play(audio, fade ?? panner, cue, STRAYS.test(cue) ? 1 + (Math.random() - 0.5) * STRAY : rate);
+    const strays = rate === 1 && !STEADY.test(cue);
+    // Every voice plays through a gain of its own, so one given way to another is faded out, never cut to a click.
+    const fade = audio.createGain();
+    fade.gain.value = level * (strays ? 10 ** (((Math.random() - 0.5) * STRAY_DB) / 20) : 1);
+    fade.connect(panner);
+    const source = this.play(audio, fade, cue, strays ? 1 + (Math.random() - 0.5) * STRAY : rate);
     if (!source) {
-      fade?.disconnect();
+      fade.disconnect();
       panner.disconnect();
       return false;
     }
-    if (short && fade) {
+    if (short) {
       const end = audio.currentTime + HEARD_MOST_S;
       fade.gain.setValueAtTime(level, end - HEARD_FADE_S);
       fade.gain.linearRampToValueAtTime(0, end);
@@ -481,14 +490,15 @@ export class WorldSounds {
     }
     const stopped = drop === null ? null : this.voices[drop];
     if (stopped) {
-      stopped.source.stop();
+      stopped.fade.gain.setTargetAtTime(0, audio.currentTime, GIVE_WAY_S / 3);
+      stopped.source.stop(audio.currentTime + GIVE_WAY_S);
       this.voices = this.voices.filter((voice) => voice !== stopped);
     }
-    const voice = { source, distance: ranked };
+    const voice = { source, fade, distance: ranked };
     this.voices.push(voice);
     source.addEventListener('ended', () => {
       this.voices = this.voices.filter((each) => each !== voice);
-      fade?.disconnect();
+      fade.disconnect();
       panner.disconnect();
     });
     return true;

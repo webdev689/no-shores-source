@@ -1425,11 +1425,13 @@ either view, facing the camera's way ([[Both Views Hear Alike, the Fights Are Lo
 fight's sounds are whole within 4 m, fading past it, at one and a half times their recording; steps, a horse's too,
 whole within 2 m at two-thirds, as the third-person camera heard them; a public event's cues whole within 2 m. The World
 volume passes through a limiter that holds peaks at about half of full scale. At most 16 play at once: the farthest
-gives way to a nearer one. One fighter's cue plays once in 0.1 s, and a step, a swing, a blow and a horse's stray up to
-4% in pitch. A figure first seen makes no sound for what it was already doing. In the game they play through the
-interface's engine at the World volume, beside the interface's in Settings (80% at first); nothing new plays while a
-menu is open on foot or the page is hidden, and nothing at sea but on a boarded deck.
-The Test Ground makes its own sound at full volume on the first click into its view.
+gives way to a nearer one. One fighter's cue plays once in 0.1 s, and every one-shot but a tonal or a scene's own (the
+ambience's, a drop's chime among them, a Breach's notes and tolls, the story's, the interface's, a respawn) strays up to
+6% in pitch and 1.5 dB in level, a note asked for keeping its own; a voice given way to a nearer one fades over 30 ms; a
+recording cut late is played from its sound (`Measured.onset`). A figure first seen makes no sound for what it was
+already doing. In the game they play through the interface's engine at the World volume, beside the interface's in
+Settings (80% at first); nothing new plays while a menu is open on foot or the page is hidden, and nothing at sea but on
+a boarded deck. The Test Ground makes its own sound at full volume on the first click into its view.
 
 ## At a dungeon's entrance
 
@@ -1732,8 +1734,10 @@ to <its boss>'s fall"). Each of the three is a walk of the story (`storyWalk.ts`
 story's first task, the same marked `#reel`, or the mission's test run at its way down. While a walk runs, every place
 on the story's way the page goes to is its test copy at the task the room last told (`nodeAddress`, the mission's mouth
 in `dungeonTrips`), and leaving goes on along the story's way (Overlook to the mission's patrol zone at its landing, the
-zone back to Overlook), never out to sea; the walk ends where the story is done, and back in the Test Room. The
-introduction alone plays its reel at once in Overlook, no call, and ends as it ends (`KerraCall`, `INTRODUCTION`).
+zone back to Overlook), never out to sea; the walk ends where the story is done, and back in the Test Room. A walk
+begins at the Launch itself (`walkKept`), so the arrival after the title already goes into its copy, and a walk's way
+to its next place enters it as a dungeon is entered, on foot. The introduction alone plays its reel at once wherever
+the player stands, with no way to Overlook first, no call, and ends as it ends (`KerraCall`, `INTRODUCTION`).
 Launch waits, saying "A test run starts from your character in play. Finish its prologue first.", while
 the character in play is none or has not played the prologue, as arriving on foot would mark it past; a screen opened at
 the Test Room for an account no longer a developer's shows the characters. Launch keeps the test room in the tab and
