@@ -43,3 +43,25 @@ test('a window up takes every touch', () => {
   const acts = touchActs(read({ stick: { x: 1, y: 0 }, tap: { x: 1, y: 1 } }), 'menu', false);
   assert.equal(acts.held.size + acts.taps.size, 0);
 });
+
+test('at the helm and in a sea fight a way presses only leant as far as the pad stick must lean, heard however small', () => {
+  for (const [context, ahead, port] of [
+    ['helm', 'sailOn', 'steerLeft'],
+    ['fight', 'sailsUp', 'fightLeft'],
+  ] as const) {
+    const steering = touchActs(read({ stick: { x: -0.9, y: 0.3 } }), context, false);
+    assert.ok(steering.held.has(port) && !steering.held.has(ahead), `${context}: steering a little ahead sets no sail`);
+    assert.equal(steering.amounts.get(ahead), 0.3);
+    assert.ok(touchActs(read({ stick: { x: 0, y: 0.6 } }), context, false).held.has(ahead));
+  }
+  assert.ok(
+    touchActs(read({ stick: { x: 0, y: 0.3 } }), 'foot', false).held.has('forward'),
+    'on foot it walks at once',
+  );
+});
+
+test('in a sea fight the aim stays held the frame its finger lifts, so the fire comes while it is aimed', () => {
+  const lift = touchActs(read({ lifted: { x: 1, y: 1 } }), 'fight', false);
+  assert.ok(lift.held.has('aim') && lift.taps.has('fire'));
+  assert.ok(!touchActs(read({}), 'fight', false).held.has('aim'), 'and lets it go the next');
+});

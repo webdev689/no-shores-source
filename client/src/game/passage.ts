@@ -146,6 +146,12 @@ export class Passage {
     return this.destination;
   }
 
+  /** Where the voyage under way is set for, a point chosen (a tap, a click, the map, a landing); none at rest, or
+   *  sailing straight on along the helm's heading, which is set for no point. */
+  get setFor(): Point2 | null {
+    return this.voyage && !this.straight ? this.destination : null;
+  }
+
   /** Whether a voyage stopped short of its destination waits to be resumed. */
   get stoppedShort(): boolean {
     return !this.voyage && this.destination !== null;

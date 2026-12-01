@@ -4,6 +4,7 @@
 // once it lies where it can; another course given meanwhile lets the landing go.
 import type { Point2 } from '../overworld/ground.ts';
 import type { Pick } from '../overworld/overworldPick.ts';
+import { PHONE } from '../player/phone.ts';
 import { HOSTILE_PREFIX } from './seaHostiles.ts';
 import type { Landfall } from './seaLaw.ts';
 import type { SeaLevel } from './seaView.ts';
@@ -36,8 +37,9 @@ export interface ClickContext {
 /** What a click that met `pick` does in the view switched to (`level`): a port's icon, or its region's land, asks to
  *  dock there, another region or a coast with no port to go ashore; a sea island's water asks to go ashore on it; a
  *  hostile ship's mark sets the chase. Only the Oversea view sails to a point clicked: at sea level the helm's keys
- *  sail. */
-export function clickAtSea(pick: Pick, level: SeaLevel, here: ClickContext): SeaClick {
+ *  sail, but on a phone (`tapped`), where the helm is the stick or a tap where to sail, a tap on the sea sails there
+ *  in either view. */
+export function clickAtSea(pick: Pick, level: SeaLevel, here: ClickContext, tapped = PHONE.on): SeaClick {
   if (pick.kind === 'none') return null;
   if (pick.kind === 'mark') {
     if (pick.id.startsWith(HOSTILE_PREFIX)) return { kind: 'chase', id: pick.id };
@@ -48,7 +50,7 @@ export function clickAtSea(pick: Pick, level: SeaLevel, here: ClickContext): Sea
   const isle = here.isleAt(point);
   if (isle) return { kind: 'ask', aim: { kind: 'isle', ...isle } };
   if (pick.kind === 'land') return { kind: 'ask', aim: landingOn(here, point) };
-  return level === 'oversea' ? { kind: 'sail', point } : null;
+  return level === 'oversea' || tapped ? { kind: 'sail', point } : null;
 }
 
 /** The landing on the open landmass at `point`: its port's within the port's region (anywhere on an island with no

@@ -133,6 +133,9 @@ export class Input {
   context: Context = 'foot';
   /** The pad's part of the last frame alone, for what hears the keys as they come and the pad each frame. */
   padAlone: InputFrame = IDLE;
+  /** The phone's part of the last frame alone, its fingers' and its drawn buttons', for the sea fight, which hears it
+   *  each frame as it hears the pad's. */
+  touchAlone: InputFrame = IDLE;
   /** The phone's fingers, and what they did by the last frame, for what draws the stick and reads a tap's place. */
   readonly touch = new TouchPad();
   touchNow: TouchRead = NO_TOUCH;
@@ -320,6 +323,15 @@ export class Input {
       locked: this.locked || BINDS.device === 'pad' || PHONE.on,
       touched: (action) => touchHeld.has(action) || touchReleased.has(action),
       tapAt: this.touchNow.tap,
+    };
+    this.touchAlone = {
+      ...IDLE,
+      held: (action) => touchHeld.has(action),
+      pressed: (action) => touchPressed.has(action),
+      released: (action) => touchReleased.has(action),
+      amount: touchAmount,
+      lookX: acts.look.x,
+      lookY: -acts.look.y,
     };
     this.padAlone = {
       ...IDLE,

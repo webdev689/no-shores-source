@@ -97,6 +97,11 @@ export function clickedOnLine(locked: boolean): boolean {
   return true;
 }
 
+/** What a control does pressed where the player is, as its key's press does, or Escape's: none until the controls are
+ *  heard (`listenForControls`). A phone's drawn buttons press the controls they stand for through it. */
+let pressing: (id: BindId | 'escape') => void = () => undefined;
+export const pressControl = (id: BindId | 'escape'): void => pressing(id);
+
 /** Hears the keys and the pad's presses for what `game` does with them. */
 export function listenForControls(game: Controlled): void {
   const { playing, input, ui, hud, story, change } = game;
@@ -170,6 +175,7 @@ export function listenForControls(game: Controlled): void {
     else if (acts('respawn') && flow.mode === 'foot') game.respawn();
     else if (acts('seaView') && flow.mode === 'sea') sea?.switchLevel();
   };
+  pressing = (id) => act((one) => one === id, id === 'escape');
   addEventListener('keydown', (event) => {
     const key = keyNameOf(event);
     if (ui.typing) return;
