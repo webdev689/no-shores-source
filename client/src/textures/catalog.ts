@@ -490,15 +490,8 @@ const CATALOG: Readonly<Record<number, string>> = {
   1067: '64x128*2 - 64x128',
   1069: '64x64*4',
   1074: '64x128*4',
-  // their snowed twins (climate.ts SNOWED_SETS), each SNOWED_TWIN past its set: the wall sets the looks wear and the
-  // roofs, worn where a town's ground lies under the land's snow
-  1560: '64x128*2 - 64x128',
-  1561: '64x128*2 - 64x128',
-  1563: '64x128*2 - 64x128',
-  1564: '64x128*2 - 64x128',
-  1565: '64x128*2 - 64x128',
-  1566: '64x128*2 - 64x128',
-  1567: '64x128*2 - 64x128',
+  // the roofs' snowed twin (climate.ts SNOWED_SETS), SNOWED_TWIN past them: worn where a town's ground lies under the
+  // land's snow
   1569: '64x64*4',
 };
 

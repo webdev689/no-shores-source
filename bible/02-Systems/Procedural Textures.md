@@ -136,21 +136,21 @@ turns a dungeon set.
 The town's buildings wear the game's own sets ([[Town Library]]): eight wall sets, 1060 to 1067, each its walls
 (records 0 and 1) and its window (record 3; record 2 is left empty, as no building wears one), the roofs (1069) and
 the doors (1074). They take no climate's or season's turn: a town wears one look for its climate. Where a town stands
-on snowy heights its roofs are snowed over
+on snowy heights its roofs are to be snowed over
 ([[Village Houses Face Their Street, the Port Cities Keep Today's Number, and Roofs Snow on Snowy Heights]]).
-The roofs and the wall sets the looks wear have snowed twins 500 further on (1560, 1561, 1563 to 1567 and 1569, a
-range of their own, since the sets stand in a row), painted as a winter set is: the roofs blanketed, the walls with a
-little snow on their tops, sills and ledges over their own picture. `snowedArchive(archive, ground, snowLine)` gives the
-archive a building's set takes: its twin where its ground stands where the land's snow lies at least half, 100 m below
-the snow line, the middle of the land's 200 m fade (`SNOW_FADE_M`), else itself. `pictureUses` carries each set to its
-twin.
+The roofs alone take a snowed twin, 1569, 500 further on (a range of its own, apart from the sets numbered in a row),
+painted as a winter roof is: blanketed, the roof showing through in the hollows. The walls and doors keep their own
+pictures on snowy ground. `snowedArchive(archive, ground, snowLine)` gives the archive a building's set takes: the
+roofs' twin where its ground stands where the land's snow lies at least half, 100 m below the snow line, the middle of
+the land's 200 m fade (`SNOW_FADE_M`), else itself. `pictureUses` carries the roofs to their twin. No drawer calls
+`snowedArchive` yet: the towns' drawer is to pass it each building's ground height and its landmass's snow line.
 
 ## Same bytes everywhere
 
 The maths is IEEE arithmetic only. Sine, cosine, exp, log, atan2, pow and hypot are written out (`portableMath.ts`)
 as V8 computes them, since ECMAScript lets each engine round its own. The pictures DFO Online also paints are the
 bytes its own painter gives: the tests pin 78 of them. The mines, the caverns, the dressing and the props'
-surfaces are the game's own: the tests pin all 72 of their pictures, and all 57 of the town's and their twins.
+surfaces are the game's own: the tests pin all 72 of their pictures, and all 32 of the town's and the roofs' twin's 4.
 
 ## Limits
 

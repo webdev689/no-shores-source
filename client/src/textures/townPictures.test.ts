@@ -23,7 +23,7 @@ function paint(archive: number, record: number): Picture {
   return picture;
 }
 
-/** Every picture the town's buildings wear, and its snowed twin where it has one, as `archive.record`. */
+/** Every picture the town's buildings wear, and the roofs' snowed twins, as `archive.record`. */
 const worn = new Set<string>();
 for (const building of Object.values(townBuildings()))
   for (const look of [...building.walls, ...building.roofs, building.glass, building.doorLook])
@@ -42,7 +42,7 @@ const town = [...worn]
   .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 
 /** [archive, record, the first 16 hex digits of the SHA-256 of the picture's RGBA and of its glass]: every picture the
- *  town wears and every snowed twin, as the painter gives them in Node. */
+ *  town wears and the roofs' snowed twins, as the painter gives them in Node. */
 // prettier-ignore
 const TOWN_PICTURES: readonly (readonly [number, number, string, string | null])[] = [
   [1060, 0, '769ec573cfa0ade6', null], [1060, 1, 'fd7c5238bfe970c3', null],
@@ -61,23 +61,12 @@ const TOWN_PICTURES: readonly (readonly [number, number, string, string | null])
   [1069, 2, 'c8755c1cce7bd0b3', null], [1069, 3, 'd91bfc1b25a6c2f0', null],
   [1074, 0, 'd9857e6cd4cfefc2', null], [1074, 1, '5a524c2eae5f93a8', null],
   [1074, 2, 'a61f0cc22644fcd3', null], [1074, 3, '99c76557603bf4ff', null],
-  [1560, 0, '42f9c5285b46cd1b', null], [1560, 1, 'dec986d2d4ec0ec2', null],
-  [1560, 3, 'fb9a3acefb6802b9', 'a6a450dd46a1c662'], [1561, 0, '7472c07aa6dc8b38', null],
-  [1561, 1, 'd3f5531caedf65f2', null], [1561, 3, '10c1f13bda0c2545', '01cd1e613be39b7d'],
-  [1563, 0, '03aa4309116c7237', null], [1563, 1, '872dbfca1c74787a', null],
-  [1563, 3, 'bf44e9bd91eb824e', 'a6a450dd46a1c662'], [1564, 0, 'd5aa952deb4d3ada', null],
-  [1564, 1, '89fff3312f9a7fc9', null], [1564, 3, '62df4f59aca9f878', 'a6a450dd46a1c662'],
-  [1565, 0, '4c38d96a088f23a1', null], [1565, 1, 'de643632e7957df5', null],
-  [1565, 3, '7dc5fc7e5c6755ac', '5397b2db9e5ab619'], [1566, 0, 'ad044cdf58e356c7', null],
-  [1566, 1, '47896d8fd64a9b73', null], [1566, 3, '414ed05b1f47a13d', '01cd1e613be39b7d'],
-  [1567, 0, 'f4d3c0e254580847', null], [1567, 1, '6610e941cbdee0cf', null],
-  [1567, 3, '17d4412a00881665', 'd1fa7eeb736d96a6'], [1569, 0, 'af7ff3dd299c0f27', null],
-  [1569, 1, '56a65f8636490e1c', null], [1569, 2, 'fd60af4e9cc032fe', null],
-  [1569, 3, '517c3987331d14b4', null],
+  [1569, 0, 'af7ff3dd299c0f27', null], [1569, 1, '56a65f8636490e1c', null],
+  [1569, 2, 'fd60af4e9cc032fe', null], [1569, 3, '517c3987331d14b4', null],
 ];
 
-test('the town wears 32 pictures, and 25 snowed twins of them', () => {
-  assert.equal(town.length, 57, `${town.length} pictures: the wall sets' 24, 4 roofs, 4 doors and 25 twins`);
+test("the town wears 32 pictures, and the roofs' 4 snowed twins", () => {
+  assert.equal(town.length, 36, `${town.length} pictures: the wall sets' 24, 4 roofs, 4 doors and the roofs' 4 twins`);
 });
 
 // one test an archive, each a fraction of a second
@@ -100,7 +89,7 @@ for (const archive of new Set(town.map(([set]) => set)))
     );
   });
 
-test("each town window's glass stands inside its frame, the snowed twins' too", () => {
+test("each town window's glass stands inside its frame", () => {
   let checked = 0;
   for (const [archive, record] of town) {
     const picture = paint(archive, record);
@@ -127,47 +116,45 @@ test("each town window's glass stands inside its frame, the snowed twins' too", 
     );
     checked++;
   }
-  assert.equal(checked, 15, 'the eight wall sets and the seven twins');
+  assert.equal(checked, 8, 'the eight wall sets');
 });
 
-test('a snowed twin is its own set with snow: the roofs nearly covered, the walls a little, their windows kept', () => {
-  assert.deepEqual(SNOWED_SETS, [1060, 1061, 1063, 1064, 1065, 1066, 1067, 1069], 'the sets the looks wear');
-  for (const set of SNOWED_SETS) {
-    const twin = snowedArchive(set, 0, 0);
-    assert.ok(twin >= 1500 && twin < 1600, `${set}'s twin ${twin} is in a range of its own`);
-    assert.equal(summerOf(twin), set, `${twin} is ${set} snowed`);
-    for (const record of [0, 1, 2, 3]) {
-      assert.deepEqual(pictureSize(twin, record), pictureSize(set, record), `${twin}.${record} keeps ${set}'s size`);
-      if (!pictureSize(set, record)) continue;
-      const [from, to] = [paint(set, record), paint(twin, record)];
-      let n = 0;
-      let lift = 0;
-      for (let offset = 0; offset < from.rgba.length; offset += 4)
-        if (colourAt(from.rgba, offset) !== colourAt(to.rgba, offset)) {
-          n++;
-          for (let channel = 0; channel < 3; channel++)
-            lift += (to.rgba[offset + channel] - from.rgba[offset + channel]) / 3;
-        }
-      const share = n / (from.rgba.length / 4);
-      const [least, most] = set === 1069 ? [0.6, 1] : [0.02, 0.6];
-      assert.ok(share > least && share <= most, `${twin}.${record}: snow over ${share.toFixed(3)} of it`);
-      assert.ok(lift / n > 20, `${twin}.${record}: lighter where the snow lies (${(lift / n).toFixed(1)})`);
-      assert.deepEqual(to.glass, from.glass, `${twin}.${record} keeps its panes`);
-    }
+test("the roofs' snowed twin is the roofs with snow over nearly all of them, the walls and doors take none", () => {
+  assert.deepEqual(SNOWED_SETS, [1069], 'the roofs alone');
+  const twin = snowedArchive(1069, 0, 0);
+  assert.equal(twin, 1569, 'in a range of its own');
+  assert.equal(summerOf(twin), 1069, `${twin} is 1069 snowed`);
+  for (const record of [0, 1, 2, 3]) {
+    assert.deepEqual(pictureSize(twin, record), pictureSize(1069, record), `${twin}.${record} keeps 1069's size`);
+    const [from, to] = [paint(1069, record), paint(twin, record)];
+    let n = 0;
+    let lift = 0;
+    for (let offset = 0; offset < from.rgba.length; offset += 4)
+      if (colourAt(from.rgba, offset) !== colourAt(to.rgba, offset)) {
+        n++;
+        for (let channel = 0; channel < 3; channel++)
+          lift += (to.rgba[offset + channel] - from.rgba[offset + channel]) / 3;
+      }
+    const share = n / (from.rgba.length / 4);
+    assert.ok(share > 0.6, `${twin}.${record}: snow over ${share.toFixed(3)} of it`);
+    assert.ok(lift / n > 20, `${twin}.${record}: lighter where the snow lies (${(lift / n).toFixed(1)})`);
   }
-  assert.ok(uses.get('1564.0')?.has('wall'), 'the uses carry a set to its twin, as to a winter turn');
-  assert.equal(snowedArchive(1074, 0, 0), 1074, 'the doors take no snow');
-  assert.equal(snowedArchive(1062, 0, 0), 1062, 'nor the bricks no look wears');
+  assert.ok(uses.get('1569.0')?.has('roof'), 'the uses carry the roofs to their twin, as to a winter turn');
+  for (const set of [1060, 1061, 1062, 1063, 1064, 1065, 1066, 1067, 1074]) {
+    assert.equal(snowedArchive(set, 3000, 1200), set, `${set} keeps itself on snowy ground`);
+    assert.equal(pictureSize(set + 500, 0), null, `${set} has no twin`);
+  }
   assert.equal(snowedArchive(312, 0, 0), 312, "nor Daggerfall's sets");
 });
 
-test("a town's set takes its snowed twin where its ground lies at least half under the land's snow", () => {
+test("a town's roofs take their snowed twin where their ground lies at least half under the land's snow", () => {
   // The land fades its snow in over the SNOW_FADE_M below its snow line (smoothstep), so it is half at the middle.
   const half = 1200 - SNOW_FADE_M / 2;
-  assert.equal(snowedArchive(1064, half - 0.01, 1200), 1064, 'below half its snow');
-  assert.equal(snowedArchive(1064, half, 1200), 1564, 'at half');
+  assert.equal(snowedArchive(1069, half - 0.01, 1200), 1069, 'below half its snow');
+  assert.equal(snowedArchive(1069, half, 1200), 1569, 'at half');
   assert.equal(snowedArchive(1069, 3000, 1200), 1569, 'high above the line');
-  assert.equal(snowedArchive(1067, 9000, Infinity), 1067, "where the land's snow line is never reached");
+  assert.equal(snowedArchive(1060, 3000, 1200), 1060, 'a wall set on snowy ground keeps itself');
+  assert.equal(snowedArchive(1069, 9000, Infinity), 1069, "where the land's snow line is never reached");
 });
 
 test("the wall sets' unworn third record is catalogued nowhere and paints nothing", () => {

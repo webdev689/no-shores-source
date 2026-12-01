@@ -73,10 +73,10 @@ export function climateArchive(archive: number, record: number, climate: Climate
   return season === 'winter' && winter ? archive + 1 : archive;
 }
 
-/** The town's own sets its looks wear that take snow: the wall sets of houses and halls, and the roofs. */
-export const SNOWED_SETS: readonly number[] = [1060, 1061, 1063, 1064, 1065, 1066, 1067, 1069];
-/** How far past its set a snowed twin is filed: a range of its own, since the sets stand in a row and a twin one
- *  further on would take its neighbour's number. */
+/** The town's own sets that take snow: the roofs alone, as the owner decided; the walls keep their own pictures. */
+export const SNOWED_SETS: readonly number[] = [1069];
+/** How far past its set a snowed twin is filed: a range of its own, apart from the town's sets numbered in a row, not
+ *  Daggerfall's winter one further on. */
 export const SNOWED_TWIN = 500;
 
 /** The archive a town building's set takes on ground `groundM` high, where its land's snow line is `snowLineM` (never
