@@ -7,6 +7,7 @@ import { BODY_FLOATS } from '../rules/movementRules.ts';
 import { EVENT } from './cues.ts';
 import {
   BEATS_AT_SHARE,
+  CAUSE_KEPT_S,
   BEATS_NEAR_NONE,
   EASE_OFF_S,
   HEART_CUE,
@@ -104,6 +105,9 @@ test('the last blow names its foe or the foul water, and nothing it cannot tell'
   assert.equal(low.cause, 'Drowned in the foul water');
   low.frame(hurt(50, { events: [blow(EVENT.hit, 99)] }));
   assert.equal(low.cause, null, 'a striker the page cannot name');
+  low.frame(hurt(50, { events: [blow(EVENT.hit)] }));
+  low.frame(hurt(80, { seconds: CAUSE_KEPT_S + 0.1 }));
+  assert.equal(low.cause, null, 'a harm long past, standing, is no cause of a later death');
   low.frame(hurt(50, { events: [blow(EVENT.hit)] }));
   low.quiet();
   assert.equal(low.cause, null, 'left with the place');

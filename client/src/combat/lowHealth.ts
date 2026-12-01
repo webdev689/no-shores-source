@@ -21,6 +21,8 @@ export const BEATS_NEAR_NONE = 120;
  *  seconds. */
 export const EASE_OFF_S = 0.6;
 export const FLARE_S = 0.35;
+/** How long after the last harm, standing, the death screen still names it: a death later says nothing of it. */
+export const CAUSE_KEPT_S = 5;
 /** How deep it stands at the share: deeper from there to whole near none. */
 const DEPTH_AT_SHARE = 0.4;
 /** The heart's recording (the prologue's, `cinema/ambience.ts`) and the toll's (a Breach's Steward, one deep bell). */
@@ -88,6 +90,7 @@ export class LowHealth {
   private easing: { from: number; spent: number } | null = null;
   private told = false;
   private beating = false;
+  private sinceHarm = 0;
 
   /** Moves on a frame; answers what is heard at the player's feet now: a heartbeat as it falls, the toll as death's
    *  words come. */
@@ -97,8 +100,11 @@ export class LowHealth {
     this.told = hurt.told;
     if (toll) heard.push({ cue: TOLL_CUE, at: hurt.feet, whole: true });
     const harms = hurt.events.filter((event) => event.defender === hurt.player && HARMS.has(event.kind));
+    this.sinceHarm = harms.length > 0 ? 0 : this.sinceHarm + hurt.seconds;
     for (const event of harms)
       if (event.striker !== hurt.player) this.cause = blowWords(event, (id) => hurt.foes.get(id)?.name);
+    const standing = hurt.own && hurt.own.action.kind !== 'dead' && !hurt.told;
+    if (standing && this.sinceHarm > CAUSE_KEPT_S) this.cause = null;
     const own = hurt.own;
     if (hurt.atSea || !own || own.action.kind === 'dead' || hurt.told) {
       this.quiet(false);

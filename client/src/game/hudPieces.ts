@@ -93,15 +93,13 @@ export function warningNode(view: HudView, count: string): Node {
   };
 }
 
-/** One of the long thin rules either side of death's word, in the bars' frame language: a stone line, lit over shaded,
- *  ending at each end in a brass point, the outer one the larger; `left` has its outer end at the left. */
 /** One of the long thin rules either side of death's word, in the bars' frame language: a stone line, lit over shaded
  *  on an outline, ending at each end in an outlined brass point, the outer one the larger; `left` has its outer end at
  *  the left. */
 function ruleDrawn(left: boolean): Drawing {
   return (ui, box, scale, clip, fade) => {
     const pen = { ui, box, scale, clip, fade };
-    const middle = box.y + Math.floor(box.height / 2) * scale;
+    const middle = box.y + Math.floor(box.height / scale / 2) * scale;
     // A diamond `size` CSS pixels across (odd), its middle `from` CSS pixels in from the rule's outer end, in `tone`
     // (its upper half lit, its lower shaded) or all in one colour.
     const point = (size: number, from: number, tone: { lit: string; shade: string } | string) => {

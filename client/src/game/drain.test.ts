@@ -64,7 +64,7 @@ test("a dungeon's scene let go gives back the drain's copy of the picture", () =
   assert.equal(counting.live(), before);
 });
 
-test('with motion reduced the world stands grey at once as the player dies, and in colour at once as they stand', () => {
+test('with motion reduced the world goes grey at once as the player dies, and back at once as they stand', () => {
   const drain = new Drain();
   drain.toward(true, true);
   assert.equal(drain.share, 1);
