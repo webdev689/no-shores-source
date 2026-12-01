@@ -309,6 +309,24 @@ test('a dungeon left leads nowhere from the next place under ground, a passage z
   assert.equal(ways.length, 3, 'in, and no way out of it from the passage zone');
 });
 
+test('a dungeon gone back into when the way out failed is left by its exit door again', async () => {
+  const here = { foot: standing(patrol, 'normal') as object | null };
+  const { trips, ways, settled } = recorded(here);
+  trips.enter(1, 'Gloamford Bastion');
+  await settled();
+  trips.leave();
+  await settled();
+  // The patrol could not be reached: the way back stands the player in the same dungeon's room again, by no trip of
+  // these, as a new place on foot.
+  here.foot = { ...here.foot };
+  trips.leave();
+  await settled();
+  assert.deepEqual(
+    ways.map((way) => way[0]),
+    ['into', 'onto', 'onto'],
+  );
+});
+
 test('a dungeon is shown with the entrance gone in by, so its exit door wears that door', async () => {
   const entrance = { x: 10, y: 20, ground: 3, yaw: 0.5, model: 4 };
   for (const node of [patrol, elite('krakens-grotto', 'Kraken’s Grotto')]) {
