@@ -520,6 +520,10 @@ fn a_hollow_wall_is_a_rock_wall_of_a_room_neither_door_nor_portal_and_the_same_f
         assert_eq!(dungeon.room_at(wall.cell), Some(wall.room));
         assert!(wall.room != dungeon.way_in.room && wall.room != dungeon.end(), "nor the way in's room nor the end");
         assert_ne!(Some(wall.room), dungeon.hidden, "never sealed in the hidden vault");
+        let in_cell = |at: [f64; 3]| dungeon.cell_at(at) == wall.cell;
+        assert!(!dungeon.props.iter().any(|prop| in_cell(prop.at)), "no prop stands before it");
+        assert!(!dungeon.fixtures.iter().any(|fixture| in_cell(fixture.at)), "nor a fixture");
+        assert!(!dungeon.landmarks.iter().any(|placed| placed.cells.contains(&wall.cell)), "nor a set piece");
         assert!(dungeon.beside(wall.cell, wall.side).is_none_or(|next| dungeon.cells[next] == Cell::Rock));
         assert_ne!((wall.cell, wall.side), (dungeon.way_in.cell, dungeon.way_in.side));
         assert_ne!((wall.cell, wall.side), (dungeon.portal.cell, dungeon.portal.side));

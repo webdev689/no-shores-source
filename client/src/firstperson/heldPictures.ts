@@ -76,6 +76,9 @@ const GUN_ARCHIVE = { thunderlock: 'THUNDERLOCK', pistolet: 'PISTOLET' } as cons
  *  cut. */
 const CARRY_SUNK = 4;
 
+/** Each finish's first-person gun layer (fpguns.py `object_name`). */
+const GUN_LAYER = { plain: 'Gun', gilded: 'GunGilded', errata: 'GunErrata' } as const;
+
 /** A gun's frame (`record` 0 its shot, 1 its carry at a run): the gun as drawn, plain or gilded, under the hands in the
  *  gauntlets worn. It sits flush in the screen's bottom right corner, sunk a little below its foot. */
 export async function gunPicture(
@@ -90,7 +93,7 @@ export async function gunPicture(
   const [archive, own, layer] =
     shooter.kind === 'crossbow'
       ? (['CROSSBOW', 0, `Crossbow${forgeName(crossbowMetal(shooter.metal))}`] as const)
-      : ([GUN_ARCHIVE[shooter.kind], record, shooter.gilded ? 'GunGilded' : 'Gun'] as const);
+      : ([GUN_ARCHIVE[shooter.kind], record, GUN_LAYER[shooter.finish]] as const);
   const ownPath = heldPath(archive, own, frame, layer);
   const laid = await withHands(source, ownPath, (look) => heldPath(archive, own, frame, look), hands, hardened);
   if (!laid) return null;

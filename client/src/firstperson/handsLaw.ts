@@ -6,11 +6,12 @@ import { type Direction, RECORD_OF, takesBothHands } from './weaponMachine.ts';
 export type Hand = 'right' | 'left';
 export const otherHand = (hand: Hand): Hand => (hand === 'left' ? 'right' : 'left');
 
-/** A gun or a crossbow in the hand: its kind, its metal (`Iron`; null for a gun) and whether it is gilded. */
+/** A gun or a crossbow in the hand: its kind, its metal (`Iron`; null for a gun) and its finish (a gun's gilded, or
+ *  Errata's own). */
 export interface Shooter {
   readonly kind: ShooterKind;
   readonly metal: string | null;
-  readonly gilded: boolean;
+  readonly finish: 'plain' | 'gilded' | 'errata';
 }
 
 /** What a hand holds in first person: a weapon that swings (bare hands and a bow among them), one that fires, a
@@ -36,12 +37,9 @@ const SHOOTERS: ReadonlySet<string> = new Set(['thunderlock', 'pistolet', 'cross
 export function holdingOf(layer: string): Holding | null {
   const [head = '', ...rest] = layer.replace(/_l$/, '').split('_');
   if (SHOOTERS.has(head)) {
-    const metal = rest.find((part) => part !== 'gilded');
-    const shooter = {
-      kind: head as ShooterKind,
-      metal: metal ? forgeName(metal) : null,
-      gilded: rest.includes('gilded'),
-    };
+    const finish: Shooter['finish'] = rest.includes('gilded') ? 'gilded' : rest.includes('errata') ? 'errata' : 'plain';
+    const metal = rest.find((part) => part !== finish);
+    const shooter = { kind: head as ShooterKind, metal: metal ? forgeName(metal) : null, finish };
     return { kind: 'shooter', shooter };
   }
   if (head === 'shield') {

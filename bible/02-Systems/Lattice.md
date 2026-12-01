@@ -86,12 +86,11 @@ rendered and published the five foes the [[Public Events]] use and the death wav
   hide crusted with salt from a mound of salt on the floor, and a round maw of teeth turned in, one fang half as long
   again. It grows no crystal and its layers are named for it (`PREFIX`): `saltworm_coils` and `saltworm_jaw`. Its
   moves turn the trunk alone: `saltworm_stand`, `_idle` (12 frames), `_crawl` (12), `_lunge` (12), `_sweep` (14),
-  `_slam` (14), `_hurt` (4) and `_stagger` (8), each attack held a frame or more coiled before it lands. It is not in
-  `jobs.py`: its strips are rendered on the owner's PC, `python -I ../lattice/render.py --enemy saltworm --anims
-  saltworm_stand,saltworm_idle,saltworm_crawl,saltworm_lunge,saltworm_sweep,saltworm_slam,saltworm_hurt,saltworm_stagger
-  --out <folder>` from `tools/forge/`, then laid in and published as the Lattice's are. The game plays it from body
-  `saltworm` once `saltworm_idle` is published, its moves as a Lattice foe's (`latticeMove`), and until then a plain
-  stand-in (`SALTWORM_STAND_IN`).
+  `_slam` (14), `_hurt` (4) and `_stagger` (8), each attack held a frame or more coiled before it lands. Its body is one
+  tube, each segment a run of balls carried past both joints into its neighbours', ringed proud twice a segment. The
+  lattice workflow renders it as a foe of its own (`jobs.py` `OWN`: a job a move, no wave), and its strips are
+  published. The game plays it from body `saltworm` wherever `saltworm_idle` is published, its moves as a Lattice
+  foe's (`latticeMove`), else a plain stand-in (`SALTWORM_STAND_IN`).
 - **The Lattice's armour** (`armoury.py`), in Daedric's place
   ([[The Lattice's Armour and Weapons Take Daedric's Place]]): a set registered beside the forge's own, every piece
   its own make, built from the forge's armour kit (its bands, plates, blades, cuffs and helm shells), so it is graded

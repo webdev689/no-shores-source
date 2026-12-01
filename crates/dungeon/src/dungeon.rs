@@ -376,7 +376,8 @@ impl Dungeon {
     /// The wall a worm bored hollow, drawn on the lane `hollow:<seed>` so it is the same for the same seed: a room
     /// cell's side on rock, in a room off the main way where one has such a side (else in any room but the way in's
     /// and the end), never the hidden vault, that is neither the exit door nor the return portal, nor a stone's, nor
-    /// holds a torch. It changes nothing of the dungeon. None for a dungeon with no such wall.
+    /// holds a torch, in a cell no prop, fixture or set piece stands in, so nothing hangs before it. It changes nothing
+    /// of the dungeon. None for a dungeon with no such wall.
     #[must_use]
     pub fn hollow_wall(&self, seed: u32) -> Option<WallDoor> {
         let doors = [(self.way_in.cell, self.way_in.side), (self.portal.cell, self.portal.side)];
@@ -391,6 +392,11 @@ impl Dungeon {
                     && (torch.at[2] - floor).abs() < crate::STOREY_M
             })
         };
+        let furnished = |cell: usize| {
+            self.props.iter().any(|prop| self.cell_at(prop.at) == cell)
+                || self.fixtures.iter().any(|fixture| self.cell_at(fixture.at) == cell)
+                || self.landmarks.iter().any(|placed| placed.cells.contains(&cell))
+        };
         let walls = |room: usize| {
             let found = &self.rooms[room];
             let faces = found.cells.iter().flat_map(|&cell| SIDES.into_iter().map(move |side| (cell, side)));
@@ -398,7 +404,7 @@ impl Dungeon {
                 |cell: usize, side: Side| self.beside(cell, side).is_some_and(|next| found.stones.contains(&next));
             faces
                 .filter(|&(cell, side)| self.rock_beside(cell, side) && !doors.contains(&(cell, side)))
-                .filter(|&(cell, side)| !stone(cell, side) && !lit(cell, side))
+                .filter(|&(cell, side)| !stone(cell, side) && !lit(cell, side) && !furnished(cell))
                 .map(|(cell, side)| WallDoor { cell, side, room })
                 .collect::<Vec<WallDoor>>()
         };

@@ -15,6 +15,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
   back to it
 - #292 Hand-off: #285 merged and deployed
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
+- #333 The Old Saltworm and Errata rendered; Gullwing's storm kept rare; hand-off after #321
 
 ## Built
 
@@ -239,18 +240,24 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
     headings, which puts the Cabinetmaker's section below the fold. Not seen on a real GPU or in a deployed room.
 - **The Atheric pass**
   ([[Each Atheric Has One Home, Seven Come From Quests, the Hard Breach Gets Its Own, and the Compendium Gives Them Back]],
-  #321), built whole on the owner's yes to every draft, waiting on their merge yes. Each Atheric drops only from its
+  #321, merged on the owner's yes; its deploys follow main's CI, unchecked), built whole on the owner's yes to every
+  draft. Each Atheric drops only from its
   home, a Legendary where a place has none of the slot; the Compendium's Atherics tab and the take-back (ask 104,
   refusal 186); Errata, the Hard Steward's pistolet (how 11); the quests' framework with Gullwing, Driftwalkers, The
   Reefwall and Deepwatch (ask 105); Saltfang (the Warrens' hollow wall, the Worm's Throat, the Old Saltworm, foe type
   54); Widow's Walk at Grey Point Light (its stair, lamp, door and the Long Wait); no box under a weapon's stats
   ([[A Weapon's Page Shows No Box Under Its Stats]]). Tested offline on the merged head; CI on the pull request.
-  - Renders on the owner's PC, each a publishing yes: Errata's layers (the recipe comes back with
-    `git revert b3eb0141e`; until then Errata is drawn gilded) and the Old Saltworm (77 frames, the command in #321;
-    until then a stand-in).
+  - Rendered on GitHub's runners once the repository went public, on the owner's "You can render" (#333): the Old
+    Saltworm, rebuilt as one ringed tube, and Errata in hand, holstered and as its picture, and in first person
+    (`GunErrata`, the forge workflow's `firstperson: pistolet|GunErrata`), the runs chained so each publishes over the
+    manifest before it, laid again over main's newer tables after its merges. The lamp is an iron frame round its fire,
+    pictured reading as a lamp (its core a flat yellow, its iron textured as stone). Saltfang's wall stands clear of
+    racks, chests and set pieces, and its bore has a throat out of the wall to a stone lip, its far end the darkest:
+    pictured as a stepped frame before its last change (a darker far end, a rounder outline), which is not pictured;
+    a page-drawn wall timber may still cross it.
   - Not pictured: the worm in its den; Widow's Walk's fires, the Reeve and the lamp since it was raised. To judge: the
     lamp reads as a glowing block, the opened wall's bore as a flat dark face.
-  - Put to the owner: Gullwing's last step waits on a storm over the Downs, about one a day there (unchecked probe).
+  - Gullwing's last step waits on a storm over the Downs, about one a day there: the owner said "Keep it rare".
   - A merge of main whose forge, sound or ship changes would start a publishing workflow is pushed marked
     `[skip actions]` with `ALLOW_PUBLISH=1` only on the owner's yes for that push; CI then runs on the next push.
 - **Mission 1, Under the Downs (#316, merged on the owner's yes; the rooms, the accounts, the page and the site

@@ -141,6 +141,12 @@ class Jobs(unittest.TestCase):
         self.assertEqual(sum(job['check'] for job in planned), 1)
         self.assertTrue(planned[0]['check'])
 
+    def test_the_old_saltworm_plans_a_job_a_move_and_no_wave(self):
+        planned = jobs.jobs(['saltworm'])
+        self.assertEqual([job['move'] for job in planned], jobs.moves_of('saltworm'))
+        self.assertTrue(all(job['foe'] == 'saltworm' and 'beast' not in job for job in planned))
+        self.assertEqual([job['check'] for job in planned], [True] + [False] * (len(planned) - 1))
+
     def test_a_request_naming_none_still_plans_the_wave(self):
         self.assertEqual(jobs.jobs([]), [{'foe': 'wave', 'move': 'wave', 'check': True}])
 
