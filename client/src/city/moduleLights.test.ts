@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { breachLamp, propLamps } from './eventProps.ts';
+import { flamesIn } from './moduleFlames.ts';
 import { LIGHT_CELL_M, lightsOf } from './moduleLights.ts';
 
 const group = (material: string, points: readonly (readonly number[])[], glow = 0) => ({
@@ -61,11 +62,11 @@ test("a crystal lying across a cell's edge is one lamp, not one each side of it"
 
 test("a crystal's lamp is as bright as the crystal glows: a dark root lights little, a lit point fully; a fire always", () => {
   const asIs = (local: readonly [number, number, number]) => local;
-  const root = breachLamp({ at: [0, 0, 0], kind: 'crystal', glow: 0.075 }, 1, 1, asIs);
-  const point = breachLamp({ at: [0, 0, 0], kind: 'crystal', glow: 0.15 }, 1, 1, asIs);
+  const root = breachLamp({ at: [0, 0, 0], kind: 'crystal', glow: 0.075, enclosed: false }, 1, 1, asIs);
+  const point = breachLamp({ at: [0, 0, 0], kind: 'crystal', glow: 0.15, enclosed: false }, 1, 1, asIs);
   assert.ok((root.light[0] ?? 0) * 3.9 < (point.light[0] ?? 0), 'a root at half the glow lights a quarter as much');
   assert.equal(point.light[0], 1);
-  const fire = breachLamp({ at: [0, 0, 0], kind: 'fire', glow: 0 }, 1, 2, asIs);
+  const fire = breachLamp({ at: [0, 0, 0], kind: 'fire', glow: 0, enclosed: false }, 1, 2, asIs);
   assert.equal(fire.light[0], 1);
   assert.equal(fire.reachM, 20, 'its reach scaled with its piece');
 });
@@ -108,4 +109,38 @@ test('a lamp inside two overlapping solids leaves them both, through the nearest
   const inside = (box: number[]) =>
     x > box[0]! && x < box[3]! && y > box[1]! && y < box[4]! && z > box[2]! && z < box[5]!;
   assert.ok(!inside([0, 0, 0, 10, 1, 5]) && !inside([0, 0.9, 0, 10, 3, 5]), `in neither: ${lamp?.at.join(', ')}`);
+});
+
+test("a lantern's glass is lit apart from the candles by it, while a brazier's coals light with its tongues as one", () => {
+  // A box of glass and a lump of coals (narrowing to its top), each in a cell with a candle's flame.
+  const box = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => [k & 1 ? 0.2 : 0, k & 2 ? 0.2 : 0, k & 4 ? 0.26 : 0]);
+  const boxTriangles = [
+    0, 1, 3, 0, 3, 2, 4, 5, 7, 4, 7, 6, 0, 1, 5, 0, 5, 4, 2, 3, 7, 2, 7, 6, 0, 2, 6, 0, 6, 4, 1, 3, 7, 1, 7, 5,
+  ];
+  const lump = [
+    [0, 0.1, 0],
+    [0.2, 0.1, 0],
+    [0.1, 0, 0],
+    [0.1, 0.2, 0],
+    [0.1, 0.1, 0.2],
+  ];
+  const lumpTriangles = [0, 2, 4, 2, 1, 4, 1, 3, 4, 3, 0, 4];
+  const found = (points: number[][], triangles: number[]) => flamesIn(Float32Array.from(points.flat()), triangles);
+  assert.equal(found(box, boxTriangles).glass.size, 12, "the lantern's glass");
+  assert.equal(found(lump, lumpTriangles).glass.size, 0, 'coals are no glass');
+  const candle = [
+    [0.5, 0.5, 1],
+    [0.52, 0.5, 1],
+    [0.51, 0.52, 1],
+    [0.51, 0.51, 1.07],
+  ];
+  const glow = group('glow', [...candle, ...box]);
+  const enclosed = new Set([4, 5, 6, 7, 8, 9, 10, 11]);
+  const lights = lightsOf([{ ...glow, enclosed }]);
+  assert.deepEqual(
+    lights.map((light) => light.enclosed),
+    [false, true],
+    'the candle a fire, the glass a lantern',
+  );
+  assert.equal(lightsOf([glow]).length, 1, 'with no glass, one light');
 });

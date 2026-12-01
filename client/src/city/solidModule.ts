@@ -2,7 +2,7 @@
 import { normalised, type Vector } from './mesh.ts';
 import { moduleFlames } from './moduleFlames.ts';
 import { moduleMesh, moduleShape } from './modules.ts';
-import { type Face, SOLID_TEXELS_PER_METRE, type Surface, type Uv } from './solidMesh.ts';
+import type { Face, Uv } from './solidMesh.ts';
 
 /** A surface's normal once the surface is stretched up by `stretch`: scaled by the stretch's inverse, as a slope is,
  *  so a pressed-down stair's bevels are lit, and their pictures laid, as they stand rather than as they were baked. */
@@ -11,13 +11,14 @@ export function stretchedNormal([x, y, z]: Vector, stretch: number): Vector {
 }
 
 /** A module's surface group as Blender made it, smooth where it was smooth, stretched up by `stretch` (a stair fitted
- *  to its rise), its picture laid from the axis each triangle faces most, as rock's is; none until its mesh has
- *  come, and none of a flame's glow (moduleFlames.ts), where the drawn fire burns instead. */
-export function moduled(module: number, group: number, stretch: number, surface: Surface): Face[] {
+ *  to its rise), its picture laid from the axis each triangle faces most, as rock's is, `scale` times a metre
+ *  across and up (as solidMesh.ts reckons it from the surface's picture); none until its mesh has come, and none of a
+ *  flame's glow (moduleFlames.ts), where the drawn fire burns instead. */
+export function moduled(module: number, group: number, stretch: number, scale: readonly [number, number]): Face[] {
   const mesh = moduleMesh(module, group);
   if (!mesh) return [];
   const burnt = moduleShape(module).materials[group] === 'glow' ? moduleFlames(module)?.burnt.get(group) : undefined;
-  const [scaleU, scaleV] = [SOLID_TEXELS_PER_METRE / surface.width, SOLID_TEXELS_PER_METRE / surface.height];
+  const [scaleU, scaleV] = scale;
   const point = (index: number): Vector => [
     mesh.positions[index * 3],
     mesh.positions[index * 3 + 1],

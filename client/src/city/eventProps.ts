@@ -425,7 +425,7 @@ export function propLamps(props: readonly EventProp[]): LampPlace[] {
         seed,
       });
     // Any other module's flames (an outpost's fire pit's, its braziers') light round them as a fire does, the game's
-    // fire burning at each (eventPropsPack.ts `propFires`).
+    // fire burning at each (eventPropsPack.ts `propFires`); its lanterns' glass as a lantern does.
     else if (moduleNumber(each.module) >= 0)
       for (const lit of moduleLights(moduleNumber(each.module)) ?? [])
         if (lit.kind === 'fire')
@@ -434,6 +434,7 @@ export function propLamps(props: readonly EventProp[]): LampPlace[] {
             reachM: LAMPS.flameReachM * each.scale,
             light: fire(strength),
             seed: seed + lit.at[0],
+            motion: lit.enclosed ? 'lantern' : 'fire',
           });
   });
   return lamps;

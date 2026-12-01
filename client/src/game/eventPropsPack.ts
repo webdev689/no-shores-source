@@ -117,14 +117,32 @@ export function withoutFlames<Packed extends { indices: Uint32Array; vertices: A
   return { ...packed, indices, crystalFrom: packed.crystalFrom - burnt.size * 3 };
 }
 
-/** The game's fire at each flame of `props` made ready to draw and standing whole; their light is the props' lamps'. */
+/** The game's fire at each flame of `props` made ready to draw and standing whole; their light is the props' lamps'.
+ *  A piece held to be placed (a ghost, washed in its tint) burns none: it is not yet lit. */
 export function propFires(props: readonly EventProp[]): FirePlace[] {
   return props.flatMap((prop) =>
-    prop.rise < 1 || prop.glow <= 0
+    !burns(prop)
       ? []
       : (FLAMES.get(prop.module) ?? []).map((flame): FirePlace => {
           const foot = propPoint(prop, flame.at);
           return { at: foot, sizeM: flame.sizeM * prop.scale, seed: seedAt(foot), casts: false };
         }),
   );
+}
+
+const burns = (prop: EventProp) => prop.rise >= 1 && prop.glow > 0 && !prop.tint;
+
+/** Whether `one` and `other` burn the same fires (`propFires`), told without allocating: each prop the same, or
+ *  standing alike where either burns. */
+export function sameFires(one: readonly EventProp[], other: readonly EventProp[]): boolean {
+  if (one === other) return true;
+  if (one.length !== other.length) return false;
+  for (let index = 0; index < one.length; index++) {
+    const a = one[index]!;
+    const b = other[index]!;
+    if (a === b || (!burns(a) && !burns(b))) continue;
+    if (burns(a) !== burns(b) || a.module !== b.module || a.turn !== b.turn || a.scale !== b.scale) return false;
+    if (a.at[0] !== b.at[0] || a.at[1] !== b.at[1] || a.at[2] !== b.at[2]) return false;
+  }
+  return true;
 }

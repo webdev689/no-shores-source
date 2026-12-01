@@ -89,3 +89,20 @@ test("a votive rack placed in a home burns a fire at each of its candles, and no
   assert.equal(glowing(withoutFlames('decor-dawn-lantern', lantern)), glowing(lantern), 'an enclosed light');
   assert.deepEqual(propFires([pieceProp({ piece: 'dawn-lantern', x: 0, y: 0, z: 0, turn: 0, size: 1 })]), []);
 });
+
+test("a ritual circle's tongues, their feet close though they do not meet, burn as one fire; a hearth's apart, each its own", () => {
+  const built = new Built();
+  // The sanctum's ritual circle: three thin tongues whose feet stand within half the tallest's height.
+  for (const [x, y, tall] of [
+    [3.226, 3.335, 0.252],
+    [3.051, 3.187, 0.216],
+    [3.226, 3.172, 0.383],
+  ] as const)
+    built.frustum('glow', 6, [0.03, 0], [1, 1 + tall], false, [x, y]);
+  // A great hearth's two tongues, further apart than half their height.
+  for (const x of [6, 6.36]) built.frustum('glow', 6, [0.08, 0], [1, 1.6], false, [x, 0]);
+  withoutFlames('flames-feet', packBuilt(built, [9, 1, 2]));
+  const fires = propFires([standing('flames-feet', { at: [0, 0, 0] })]).sort((one, other) => one.at[0] - other.at[0]);
+  assert.equal(fires.length, 3, 'the circle one fire, the hearth two');
+  assert.ok(Math.abs((fires[0]?.sizeM ?? 0) - 0.383) < 1e-3, 'the circle as tall as its tallest tongue');
+});

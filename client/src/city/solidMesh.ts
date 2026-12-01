@@ -490,7 +490,10 @@ export function solidFaces(solid: Solid, surface: Surface): Face[] {
     case 'tunnelmouth':
       return rock(solid, surface);
     case 'module':
-      return moduled(solid.module, solid.group, height / moduleHeight(solid.module), surface);
+      return moduled(solid.module, solid.group, height / moduleHeight(solid.module), [
+        SOLID_TEXELS_PER_METRE / surface.width,
+        SOLID_TEXELS_PER_METRE / surface.height,
+      ]);
   }
 }
 

@@ -36,9 +36,9 @@ function lantern(into: CityLights, middle: Point, largest: number): void {
 }
 
 /** A module's light, stretched and turned as its solid is: the game's fire at each of its flames (`moduleFlames`), and
- *  a lamp at each of its lit cells (`moduleLights`), a fire's seeded as the flame nearest it, a lantern's elsewhere, so
- *  a chapel's rows of candles burn each its own fire but light as one; before its meshes have come, a lantern at its
- *  middle. */
+ *  a lamp at each of its lit cells (`moduleLights`), a fire's seeded as the flame nearest it, its lanterns' glass's
+ *  and any with no flame near a lantern's, so a chapel's rows of candles burn each its own fire but light as one,
+ *  and a lantern hung by them flickers as a lantern; before its meshes have come, a lantern at its middle. */
 function moduleLanterns(solid: Solid & { readonly shape: 'module' }, into: CityLights, middle: Point): void {
   const stretch = solid.size[2] / moduleHeight(solid.module);
   const place = (local: Point): Point => {
@@ -55,7 +55,9 @@ function moduleLanterns(solid: Solid & { readonly shape: 'module' }, into: CityL
   for (const light of lit) {
     const spot = place(light.at);
     const away = (fire: FirePlace) => Math.hypot(...fire.at.map((part, axis) => part - (spot[axis] ?? 0)));
-    const near = fires.filter((fire) => away(fire) < LIGHT_CELL_M).sort((one, other) => away(one) - away(other))[0];
+    const near = !light.enclosed
+      ? fires.filter((fire) => away(fire) < LIGHT_CELL_M).sort((one, other) => away(one) - away(other))[0]
+      : undefined;
     into.lamps.push(near ? glowLamp(spot, MODULE_GLASS_M, near.seed, 'fire') : lanternLamp(spot, MODULE_GLASS_M));
   }
 }

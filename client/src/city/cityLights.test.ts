@@ -157,7 +157,7 @@ const glassBox = (first: number) => ({
   ].map((corner) => corner + first),
 });
 
-test("each candle's flame burns the game's fire in place of its glowing shape, lit by one lamp; a lantern's glass stays", async (context) => {
+test("each candle's flame burns the game's fire in place of its glowing shape, lit by one lamp; a lantern's glass stays, a lantern's light", async (context) => {
   // Every module's every group stands in as two candles' flames a metre apart and a lantern's glass.
   const parts = [flamePoint(0, 0), flamePoint(1, 5), glassBox(10)];
   const mesh = meshFile(
@@ -180,10 +180,12 @@ test("each candle's flame burns the game's fire in place of its glowing shape, l
     ],
   );
   assert.ok(fires.every((fire) => !fire.casts));
-  assert.equal(lamps.length, 1, 'a row of candles is one light');
-  assert.equal(lamps[0]?.motion, 'fire');
+  const [candles, glass] = [...lamps].sort((one, other) => one.at[0] - other.at[0]);
+  assert.equal(lamps.length, 2, "a row of candles is one light, the lantern's glass by them another");
+  assert.deepEqual([candles?.motion, glass?.motion], ['fire', 'lantern'], 'an enclosed light flickers as a lantern');
+  assert.ok(Math.abs((candles?.at[0] ?? NaN) - 10.5) < 1e-6, "the candles' light at their middle");
   assert.ok(
-    fires.some((fire) => fire.seed === lamps[0]?.seed),
+    fires.some((fire) => fire.seed === candles?.seed),
     'flickering with a flame of it',
   );
 });

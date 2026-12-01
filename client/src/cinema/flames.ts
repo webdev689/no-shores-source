@@ -280,9 +280,9 @@ export class Flames {
     this.view = device.createBuffer({ size: 144, usage: BUFFER_USAGE.uniform | BUFFER_USAGE.copyDestination });
   }
 
-  /** Lights a fire `sizeM` tall (half a metre to four) with its base at `base` (world metres); gives its id. With
-   *  `along`, the run in metres of an edge burning from `base` (a rail, a spar), it burns all along that edge. Without
-   *  `casts`, its light is not among `lamps`: its place lights a lamp of its own, seeded alike. */
+  /** Lights a fire `sizeM` tall (drawn `FIRE_LEAST_M` tall at the least) with its base at `base` (world metres); gives
+   *  its id. With `along`, the run in metres of an edge burning from `base` (a rail, a spar), it burns all along that
+   *  edge. Without `casts`, its light is not among `lamps`: its place lights a lamp of its own, seeded alike. */
   light(base: Point, sizeM: number, seed: number, along?: Point, casts = true): number {
     const id = this.nextId++;
     const fire = { at: base, sizeM: Math.max(sizeM, FIRE_LEAST_M), seed, ...(along ? { along } : {}) };
