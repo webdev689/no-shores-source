@@ -152,6 +152,16 @@ Each is had once a character, as Lanternfall's is.
 | The Throat's clock begins with the first player it lets in; its waves come every 25 s, 2 to 4 by the living players, 7 cells ahead of the foremost, never more than 10 standing, at the week's Elite level; its end is a portal home that pays nothing more | "Foes coming all the while and the clock stopping for nothing" |
 | The Throat's rooms are named the Old Bore, its last the Den | The draft's words |
 | The Old Saltworm stands with the Grey Tithe, so the Warrens' foes never fight it; it lunges and sweeps, as a Miniboss also charges and leaps, and every 15 s burrows 6 m down for 3 s, rising 2 m from its nearest foe; until its art is rendered it is drawn as a plain figure in grey and dun, a Miniboss's size | A worm of the Warrens; the fight reads while its art waits |
+| Grey Point Light alone gets a timber stair, square flights clockwise round the tower from its north-west corner, never steeper than 0.65, a post at each corner, from a stone arch at its foot to a gallery 8.4 m across with an iron rail 1 m high, open where the stair lands; the old lighthouse stays as it was | "Climb the stair to the gallery" |
+| Grey Point's lantern room stands open between eight iron posts; the lamp is drawn only while the room lights it | "A lamp nobody lit burns in the light's gallery" |
+| Night at the light is the sky's own night there, by the same clock the page draws; by night the door's leaf stands open, by day it is shut and blocks the way | "By night ... the door at its foot opens" |
+| The company is up to four living players within the light's place as the Long Wait begins, kept by account, so one who drops and comes back is still of it | "Alone or a company of up to four" |
+| Six fire points 32 m out; the signal-men are Runner Minors at the company's highest level (22 at least), walking 18 m along the shore at 2.4 m/s and kindling 8 s after reaching their fire; the first comes at 5 s, then one every 14 s alone or 28/(n+1) s for a company of n; 8 come for one player and 3 more for each other | "Each 25 m or more away, and each must be downed before he lights his warning fire" |
+| The Reeve lands on the gallery's west side 6 s after the last signal-man falls, a Miniboss toughened as an event's great foe, never straying 12 m from it | "Then the Tithe Reeve lands, to be downed on the gallery" |
+| Dawn, the whole company gone, or the Reeve lost loses the night as three fires do; a lost night puts the lamp out until the next | "Three fires lit losing the night" |
+| Within 45 m of the light the banner reads "The Long Wait", its bar the fires lit of three, filling red, its line what comes | The fight reads |
+| The crossbow lies against the rail for each of the company who has not had it; taken up, let lie or sent to the mail, it is had | "Lies against the rail where the lamp burned" |
+| The hint is the last margin of Moorhold's chapter in the Veiled's book: "Some nights a lamp nobody lit burns at Grey Point, and the door at its foot stands open until morning." | "A line in the Veiled's book hints at it"; a house's book is a chapter a task |
 
 It builds on [[Breaches]]' rewards and on [[Atheric Gear Plays Like Destiny's Exotics, and Every Model Is Worn]] and
 changes where Atherics come from in [[Gear]] ("Vestiges", "Vendors") and in
