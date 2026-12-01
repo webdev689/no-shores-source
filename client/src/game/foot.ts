@@ -498,7 +498,6 @@ export class Foot {
       blocks: this.boxes,
       player: fight.player,
       firstPerson,
-      pressed: shown.pressed,
       parryOpen: fight.parryOpen,
       parryWindow: fight.parryWindow,
       abilities: fight.abilities,

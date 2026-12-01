@@ -28,6 +28,7 @@ import { CORNER } from '../plus/barFrame.ts';
 import { type HudLayout, hudLayout } from './hudLayout.ts';
 import { Crosshair, type CrosshairFrame } from './reticle.ts';
 import { Vitals } from './vitals.ts';
+import { GraceFelled } from './graceFelled.ts';
 import { blockedBy, clearOf, clipOf, meets, project, sidesOf, spanOf, veilOf } from './hudPlace.ts';
 import { type PlatedPlayer, PlayerPlates } from './playerPlates.ts';
 import { type ArmsShown, LOADOUT_KEYS, WeaponRows } from './weapons.ts';
@@ -36,8 +37,8 @@ import { rideAbilities } from './rideBoost.ts';
 
 /** What the display is drawn from each frame: the player's fighter, the foes, every fighter's place by number, how the
  *  camera projects a point, the canvas's size in CSS pixels, the fight's events since the last frame, whether the view
- *  is the player's own eyes, whether a swing or a dodge was pressed since the last frame, why the link to the room
- *  was lost (null while it holds), and whether it is joining the room again. */
+ *  is the player's own eyes, why the link to the room was lost (null while it holds), and whether it is joining the
+ *  room again. */
 export interface HudFrame {
   readonly own: FighterView | null;
   readonly foes: readonly MarkedFoe[];
@@ -48,7 +49,6 @@ export interface HudFrame {
   readonly events: readonly FightEvent[];
   readonly player: number;
   readonly firstPerson: boolean;
-  readonly pressed: boolean;
   readonly lost: string | null;
   readonly rejoining?: boolean;
   /** Whether the room stands the fallen again only as they ask (the game's rooms, `footRevive.ts`), whose own death
@@ -100,7 +100,7 @@ const FIRST_KEYS: HudKeys = { arts: ABILITY_KEYS, loadouts: LOADOUT_KEYS, boost:
 
 /** A foe winding up an iron blow this near is told to be dodged. */
 const IRON_NEAR_M = 12;
-/** How long the stamina bar flashes for a swing or a dodge asked with none, and the screen's edge for a blow taken. */
+/** How long the screen's edge flashes for a blow taken. */
 const FLASH_SECONDS = 0.45;
 /** A view shorter than this (CSS pixels at its zoom) takes the public banner short, clear of the crosshair. */
 const SHORT_VIEW = 480;
@@ -136,7 +136,7 @@ const TOPS = ['fight-compass', 'fight-banner', 'fight-boss', 'fight-target'] as 
 /** The fight's display over the view, kept each frame from a `HudFrame` and drawn as a layer of the interface. */
 export class Hud {
   private readonly vitals = new Vitals();
-  private target = new FoePlate({ poise: true, remembers: 'whole' });
+  private target = new FoePlate({ grace: true, remembers: 'whole' });
   private foeBars = new FoeBars();
   /** The plates over other players, and the one the crosshair rests on within reach. */
   readonly playerPlates = new PlayerPlates();
@@ -156,7 +156,7 @@ export class Hud {
   private readonly beside: () => readonly Box[];
   /** The foes whose iron wind-up the player has been told of, until it ends. */
   private readonly ironTold = new Set<number>();
-  private staminaFlash = 0;
+  private readonly graceFelled = new GraceFelled();
   private hurtFlash = 0;
   /** What the last frame showed: its view, the veil, the shots, the compass's heading, the lock's mark, the target's
    *  share shown, the parry rings and the arrows at the edge. */
@@ -218,7 +218,7 @@ export class Hud {
    *  other foes in the next. */
   forget(): void {
     [this.target, this.foeBars, this.foeTarget] = [
-      new FoePlate({ poise: true, remembers: 'whole' }),
+      new FoePlate({ grace: true, remembers: 'whole' }),
       new FoeBars(),
       new FoeTarget(),
     ];
@@ -278,7 +278,8 @@ export class Hud {
     const under = frame.foes.find((foe) => foe.id === this.foeBars.under)?.view ?? null;
     this.crosshair.update(frame.crosshair ?? null, own, under, frame.events, frame.player, seconds);
     this.markTarget(frame, chosen, boss, seconds);
-    this.vitals.update(own, seconds, this.staminaFlash > 0, !!chosen || !!boss);
+    this.vitals.update(own, seconds, !!chosen || !!boss);
+    this.graceFelled.update(own, seconds);
     const caps = this.caps();
     if (frame.abilities)
       this.abilities?.update(frame.abilities, seconds, UNABLE.has(own?.action.kind ?? ''), caps.arts);
@@ -324,16 +325,12 @@ export class Hud {
     });
   }
 
-  /** The stamina bar flashes for a swing or a dodge asked with no stamina; the screen's edge, red, for a blow taken
-   *  (never for a drink's heal). */
+  /** The screen's edge flashes red for a blow taken (never for a drink's heal). */
   private flash(frame: HudFrame, seconds: number): void {
-    const { own } = frame;
-    if (frame.pressed && own && own.stamina <= 0) this.staminaFlash = FLASH_SECONDS;
     const struck = frame.events.some(
       (event) => event.defender === frame.player && event.amount > 0 && event.kind !== EVENT.healed,
     );
     if (struck) this.hurtFlash = FLASH_SECONDS;
-    this.staminaFlash = Math.max(0, this.staminaFlash - seconds);
     this.hurtFlash = Math.max(0, this.hurtFlash - seconds);
   }
 
@@ -531,6 +528,7 @@ export class Hud {
             callTop(this.view.height, Math.max(0, ...column.map((piece) => piece.bottom)), zoom, this.bossSpan),
             zoom,
           ),
+        ...this.graceFelled.nodes(this.view.width, zoom),
         this.veil && veilNode(this.veil),
         animaEdgeNode(),
         healEdgeNode(),

@@ -1,6 +1,6 @@
 // The world's sounds: each fighter's swings, blows, guards, shots, steps, jumps and rolls, the Arts' spells and the
-// statuses they give, the drops landing and the player standing again, heard where each happens. A cue plays only once
-// its recording is picked on the sound sheet (soundSamples.ts); until then it is silent, never stood in for.
+// statuses they give, the drops landing, the player Felled and standing again, heard where each happens. A cue plays
+// only once its recording is picked on the sound sheet (soundSamples.ts); until then it is silent, never stood in for.
 
 import type { GlowLook } from '../elementGlow.ts';
 import type { FightEvent } from '../network/messages.ts';
@@ -22,6 +22,7 @@ import {
   airCue,
   armsOf,
   eventCues,
+  FELLED_CUES,
   isAnima,
   isGun,
   orbBurst,
@@ -35,6 +36,7 @@ import {
   voiceCue,
   voiceOf,
 } from './worldCues.ts';
+import { felled } from './vitals.ts';
 
 type Point = readonly [number, number, number];
 
@@ -207,6 +209,7 @@ export class WorldSounds {
   private castSent: object | null = null;
   private boxesTaken: number | null = null;
   private down = false;
+  private felled = false;
   private voices: { readonly source: AudioBufferSourceNode; readonly distance: number }[] = [];
   /** When each foe voice in the last VOICE_WINDOW_S began, and when each foe last spoke, on `clock`. */
   private voiceStarts: number[] = [];
@@ -274,6 +277,9 @@ export class WorldSounds {
     const down = own?.action.kind === 'dead' || fight.standing.kind === 'dead';
     if (this.down && !down) hear('respawn', walker.feet, fight.player);
     this.down = down;
+    const fell = felled(own);
+    if (fell && !this.felled) for (const cue of FELLED_CUES) hear(cue, walker.feet, fight.player);
+    this.felled = fell;
     if (output) this.playHeard(output, heard, frame.eye);
   }
 

@@ -93,3 +93,26 @@ test('a vital’s frame is laid as a tile of its pixels, clear where it draws no
   assert.equal(pixels[3], 0, 'the corner clear');
   assert.notDeepEqual(pixels, barFramePixels(10, BAR_TONES.stone), 'blood is its own picture');
 });
+
+test('a bar shattered breaks what it held and its lost strip into its two pieces at once; still, with motion reduced', () => {
+  const meter = new Meter({ pieceLeast: PIECE_LEAST.vital });
+  meter.set(1, 0);
+  meter.set(0.3, 1 / 60);
+  meter.set(0, 1 / 60);
+  meter.shatter();
+  assert.deepEqual(
+    meter.pieces.map(({ left, width, age }) => [left, Number(width.toFixed(3)), age]),
+    [
+      [0, 0.55, 0],
+      [0.55, 0.45, 0],
+    ],
+    'from the strip that held at whole',
+  );
+  assert.deepEqual(meter.shown, { share: 0, at: 0 }, 'the strip gone with them');
+  withMotionReduced(true, () => {
+    const still = new Meter({ pieceLeast: PIECE_LEAST.vital });
+    still.set(0.4, 0);
+    still.shatter();
+    assert.ok(still.pieces.every((piece) => piece.age === Infinity));
+  });
+});

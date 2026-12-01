@@ -17,9 +17,8 @@ const swinging: FighterView = {
   arms: 2,
   health: 100,
   healthMax: 100,
-  stamina: 100,
-  poise: 0,
-  poiseMax: 35,
+  grace: 100,
+  graceMax: 100,
   target: null,
   action: { kind: 'attack', stroke: 1, elapsed: 20, strike: 24, end: 60, swing: 'plain', leftHand: false },
 };

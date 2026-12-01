@@ -11,12 +11,11 @@ export interface BarTone {
   readonly tip: string;
 }
 
-/** The frame's looks: plain stone, gone to blood for a warning, lit white for a flash, and brass for an opening. */
+/** The frame's looks: plain stone, gone to blood for a warning, and pale gold for Grace running low. */
 export const BAR_TONES = {
   stone: { lit: TONES.stoneLit, shade: TONES.stoneDim, tip: TONES.brassHi },
-  brass: { lit: TONES.brassHi, shade: TONES.brassLo, tip: '#fff6d0' },
   blood: { lit: '#e0584a', shade: '#7a1d16', tip: '#ff8a76' },
-  light: { lit: '#ffffff', shade: '#c9c4b6', tip: '#ffffff' },
+  grace: { lit: '#f6e9bf', shade: '#9c8a52', tip: '#fff8dc' },
 } as const satisfies Record<string, BarTone>;
 
 /** How far the display's corner pieces stand in from the view's side, top and foot, in CSS pixels at their own size. */
@@ -29,8 +28,8 @@ export const COMPANY_TOP = 96;
  *  the room kept under those for the buffs' row, at each step, in CSS pixels: the thin bars' sizes, the vitals' on
  *  foot and the ship's at sea. */
 export const VITAL_SIZES = {
-  base: { health: 12, stamina: 10, poise: 8, gap: 4, drinks: 12, buffs: 34 },
-  wide: { health: 16, stamina: 14, poise: 10, gap: 5, drinks: 16, buffs: 46 },
+  base: { health: 12, grace: 10, gap: 4, drinks: 12, buffs: 34 },
+  wide: { health: 16, grace: 14, gap: 4, drinks: 16, buffs: 46 },
 } as const;
 
 /** How many pixels the frame takes along the bar's top and foot: its outline and its stone line. */

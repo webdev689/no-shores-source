@@ -35,9 +35,8 @@ const view = (over: Partial<FighterView> = {}): FighterView => ({
   arms: SWORD,
   health: 100,
   healthMax: 100,
-  stamina: 100,
-  poise: 10,
-  poiseMax: 10,
+  grace: 100,
+  graceMax: 100,
   target: null,
   action: { kind: 'idle' },
   ...over,
@@ -340,6 +339,21 @@ test("the ammo pickup plays at the feet as the room's count of boxes taken rises
     played.map(({ id, at }) => [id, at]),
     [['ammo.refill', [0, 0, 0]]],
     'once, for the third box: not for the two already taken, a rejoin counting afresh or the gear going',
+  );
+});
+
+test("the player's own fell is heard once at their feet, a crack and a low blow; a stagger by a parry is not", () => {
+  const { output, play, played } = fakeSound();
+  const sounds = new WorldSounds(() => output, play);
+  const felled = view({ grace: 0, action: { kind: 'staggered', left: 60, cause: 'felled' } });
+  const parried = view({ action: { kind: 'staggered', left: 20, cause: 'parried' } });
+  for (const own of [view(), parried, view(), felled, felled, view()]) sounds.frame(frameOf({ own }));
+  assert.deepEqual(
+    played.map(({ id, at }) => [id, at]),
+    [
+      ['guard.break', [0, 0, 0]],
+      ['story.thud', [0, 0, 0]],
+    ],
   );
 });
 

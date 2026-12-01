@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Action, FighterView } from '../rules/fighters.ts';
-import { FoePlate, type MarkedFoe, plateTier, poiseTrackOf, THIRDS, wardOf } from './foePlate.ts';
+import { FoePlate, type MarkedFoe, graceTrackOf, plateTier, THIRDS, wardOf } from './foePlate.ts';
 import { ELEMENTS } from '../player/gear.ts';
 import { FILLS } from '../plus/tones.ts';
 import { pieceAt } from '../plus/barLoss.ts';
@@ -20,9 +20,8 @@ const view: FighterView = {
   arms: 0,
   health: 100,
   healthMax: 100,
-  stamina: 100,
-  poise: 0,
-  poiseMax: 30,
+  grace: 100,
+  graceMax: 100,
   target: null,
   action: { kind: 'idle' },
 };
@@ -49,31 +48,37 @@ const rat = (id: number, changes: Partial<FighterView> = {}): MarkedFoe => ({
   level: 7,
 });
 
-test('the poise track: nothing to say at rest, filling toward a break, iron red, staggered white, open after a miss', () => {
-  assert.deepEqual(poiseTrackOf(view), { state: 'empty', fill: 0, word: '' });
-  assert.deepEqual(poiseTrackOf({ ...view, action: windUp(false) }), { state: 'filling', fill: 0, word: '' });
-  assert.deepEqual(poiseTrackOf({ ...view, poise: 12, action: windUp(false) }), {
-    state: 'filling',
-    fill: 0.4,
-    word: '',
+test('the Grace track: nothing to say while whole, draining as blows land, iron red, Felled, open after a miss', () => {
+  assert.deepEqual(graceTrackOf(view), { state: 'empty', fill: 1, word: '' });
+  assert.deepEqual(graceTrackOf({ ...view, action: windUp(false) }), { state: 'worn', fill: 1, word: '' });
+  assert.deepEqual(graceTrackOf({ ...view, grace: 40 }), { state: 'worn', fill: 0.4, word: '' }, 'Grace worn');
+  assert.equal(graceTrackOf({ ...view, grace: 140 }).fill, 1, 'never past whole');
+  assert.deepEqual(graceTrackOf({ ...view, grace: 60, action: windUp(true) }), {
+    state: 'iron',
+    fill: 0.6,
+    word: 'Iron',
   });
-  assert.deepEqual(poiseTrackOf({ ...view, poise: 12 }), { state: 'filling', fill: 0.4, word: '' }, 'poise taken');
-  assert.equal(poiseTrackOf({ ...view, poise: 45, action: windUp(false) }).fill, 1, 'never past full');
-  assert.deepEqual(poiseTrackOf({ ...view, action: windUp(true) }), { state: 'iron', fill: 1, word: 'Iron' });
-  const staggered = { kind: 'staggered', left: 30, cause: 'poise' } as const;
-  assert.deepEqual(poiseTrackOf({ ...view, action: staggered }), { state: 'staggered', fill: 1, word: 'Staggered' });
-  const charged = { kind: 'staggered', left: 30, cause: 'charged' } as const;
-  assert.deepEqual(poiseTrackOf({ ...view, action: charged }), { state: 'staggered', fill: 1, word: 'Charged' });
-  assert.deepEqual(poiseTrackOf({ ...view, action: { kind: 'overreach', left: 30 } }), {
-    state: 'open',
+  const felled = { kind: 'staggered', left: 30, cause: 'felled' } as const;
+  assert.deepEqual(graceTrackOf({ ...view, grace: 0, action: felled }), {
+    state: 'staggered',
     fill: 0,
+    word: 'Felled',
+  });
+  const parried = { kind: 'staggered', left: 30, cause: 'parried' } as const;
+  assert.deepEqual(graceTrackOf({ ...view, action: parried }), { state: 'staggered', fill: 1, word: 'Staggered' });
+  const charged = { kind: 'staggered', left: 30, cause: 'charged' } as const;
+  assert.deepEqual(graceTrackOf({ ...view, action: charged }), { state: 'staggered', fill: 1, word: 'Charged' });
+  assert.deepEqual(graceTrackOf({ ...view, action: { kind: 'overreach', left: 30 } }), {
+    state: 'open',
+    fill: 1,
     word: 'Open',
   });
   assert.deepEqual(
-    poiseTrackOf({ ...view, poise: 15, action: windUp(false, true) }),
-    { state: 'filling', fill: 0.5, word: '' },
+    graceTrackOf({ ...view, grace: 50, action: windUp(false, true) }),
+    { state: 'worn', fill: 0.5, word: '' },
     'a feint tells no more on the track than on the ground',
   );
+  assert.deepEqual(graceTrackOf({ ...view, grace: 0, graceMax: 0 }), { state: 'empty', fill: 1, word: '' }, 'no Grace');
 });
 
 /** How many pieces a plate's health has falling. */
@@ -85,17 +90,19 @@ const drawn = (plate: FoePlate, kind: 'overhead' | 'target' = 'overhead') => {
   return made ? coloursDrawn(made) : new Set<string>();
 };
 
-test('the track flashes as its foe breaks into a stagger, never as the plate turns onto one already staggered', () => {
-  const plate = new FoePlate({ poise: true, remembers: 'whole' });
-  const staggered = { action: { kind: 'staggered', left: 30, cause: 'poise' } } as const;
-  plate.show(rat(1, { poise: 20, action: windUp(false) }), 0);
-  assert.deepEqual(plate.poiseShown, { state: 'filling', breaking: false });
-  plate.show(rat(1, staggered), 1 / 60);
-  assert.deepEqual(plate.poiseShown, { state: 'staggered', breaking: true }, 'this foe broke');
-  plate.show(rat(2, staggered), 1 / 60);
-  assert.deepEqual(plate.poiseShown, { state: 'staggered', breaking: false }, 'turned onto one already staggered');
+test('the track breaks and flashes as its foe is Felled, never as the plate turns onto one already Felled', () => {
+  const plate = new FoePlate({ grace: true, remembers: 'whole' });
+  const felled = { grace: 0, action: { kind: 'staggered', left: 30, cause: 'felled' } } as const;
+  plate.show(rat(1, { grace: 20, action: windUp(false) }), 0);
+  assert.deepEqual(plate.graceShown, { state: 'worn', breaking: false });
+  plate.show(rat(1, felled), 1 / 60);
+  assert.deepEqual(plate.graceShown, { state: 'staggered', breaking: true }, 'this foe was Felled');
+  const pieces = plate.graceMeter?.pieces.filter((piece) => pieceAt(piece.age, 'left')) ?? [];
+  assert.equal(pieces.length, 2, 'its Grace breaks into pieces that fall');
+  plate.show(rat(2, felled), 1 / 60);
+  assert.deepEqual(plate.graceShown, { state: 'staggered', breaking: false }, 'turned onto one already Felled');
   plate.show(rat(2), 1 / 60);
-  assert.deepEqual(plate.poiseShown, { state: 'empty', breaking: false }, 'nothing to say: not drawn');
+  assert.deepEqual(plate.graceShown, { state: 'empty', breaking: false }, 'whole again as the stagger ends: not drawn');
 });
 
 test('the plate remembers each foe’s health: one turned back to loses from where its bar stood, a new one as whole', () => {
@@ -132,15 +139,15 @@ test('the boss bar, which comes before any blow, takes a Boss it first shows as 
 });
 
 test('a shield’s ward stands over its foe’s health from the bar’s left end, its share of the whole health, in its element; gone once broken', () => {
-  const plate = new FoePlate({ poise: true, remembers: 'whole' });
+  const plate = new FoePlate({ grace: true, remembers: 'whole' });
   const shielded = (left: number) => ({ ...rat(1), shield: { element: 2, left, most: 50 } });
   const ward = written(faded(ELEMENTS[2]?.colour ?? '', 0.9));
   plate.show(shielded(50), 1 / 60);
   assert.ok(drawn(plate, 'target').has(ward), 'drawn in Volt');
   assert.deepEqual(wardOf(shielded(50)), { share: 0.5, element: 2 });
   assert.deepEqual(wardOf(shielded(20)), { share: 0.2, element: 2 }, 'as it wears');
-  // A blow the shield holds whole fills no poise in the room, and the track under the ward says nothing.
-  assert.equal(poiseTrackOf(shielded(20).view).state, 'empty');
+  // A blow the shield holds whole takes no Grace in the room, and the track under the ward says nothing.
+  assert.equal(graceTrackOf(shielded(20).view).state, 'empty');
   plate.show(shielded(0), 1 / 60);
   assert.equal(drawn(plate, 'target').has(ward), false, 'broken');
   plate.show(rat(2), 1 / 60);

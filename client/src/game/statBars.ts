@@ -24,8 +24,7 @@ function widthsOf(
 }
 
 /** Whether a change is for the better. */
-const better = (row: StatRow): boolean =>
-  row.from === null ? true : row.less ? row.value < row.from : row.value > row.from;
+const better = (row: StatRow): boolean => row.from === null || row.value > row.from;
 
 /** A stat's bar: the part both share in bone, then what was gained or lost. */
 function barNode(row: StatRow, height: number): Node {

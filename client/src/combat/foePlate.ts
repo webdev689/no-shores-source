@@ -86,23 +86,26 @@ export function plateBand(foe: Pick<MarkedFoe, 'rank' | 'view'>): RankBand | 'gr
   return foe.view.side === 'players' ? 'green' : rankBand(foe.rank);
 }
 
-/** What the poise track under a foe's health says: nothing to say (not drawn), its poise filling toward a break, an
- *  iron blow wound up (no poise stops it), staggered, or open after a blow that found no one. */
-export type PoiseState = 'empty' | 'filling' | 'iron' | 'staggered' | 'open';
+/** What the Grace track under a foe's health says: nothing to say (not drawn), its Grace worn, an iron blow wound up
+ *  (no blow wears it then), staggered (Felled, parried or charged), or open after a blow that found no one. */
+export type GraceState = 'empty' | 'worn' | 'iron' | 'staggered' | 'open';
 
-/** The poise track's reading of a foe: its state, how full it stands (0 to 1) and the word under it. A feint reads
- *  as any wind-up: the track tells no more than the ground does. */
-export function poiseTrackOf(view: FighterView): { state: PoiseState; fill: number; word: string } {
+/** The Grace track's reading of a foe: its state, how much of its Grace stands (0 to 1, full whole) and the word under
+ *  it. A feint reads as any wind-up: the track tells no more than the ground does. */
+export function graceTrackOf(view: FighterView): { state: GraceState; fill: number; word: string } {
   const { action } = view;
+  // A figure with no Grace (a ward the players keep) has nothing to say.
+  if (view.graceMax <= 0) return { state: 'empty', fill: 1, word: '' };
+  const fill = Math.max(0, Math.min(1, view.grace / Math.max(1, view.graceMax)));
   if (action.kind === 'staggered') {
-    return { state: 'staggered', fill: 1, word: action.cause === 'charged' ? 'Charged' : 'Staggered' };
+    const word = action.cause === 'felled' ? 'Felled' : action.cause === 'charged' ? 'Charged' : 'Staggered';
+    return { state: 'staggered', fill, word };
   }
-  if (action.kind === 'overreach') return { state: 'open', fill: 0, word: 'Open' };
-  if (action.kind === 'telegraph' && action.iron) return { state: 'iron', fill: 1, word: 'Iron' };
-  const fill = Math.max(0, Math.min(1, view.poise / Math.max(1, view.poiseMax)));
-  return action.kind === 'telegraph' || fill > 0
-    ? { state: 'filling', fill, word: '' }
-    : { state: 'empty', fill: 0, word: '' };
+  if (action.kind === 'overreach') return { state: 'open', fill, word: 'Open' };
+  if (action.kind === 'telegraph' && action.iron) return { state: 'iron', fill, word: 'Iron' };
+  return action.kind === 'telegraph' || fill < 1
+    ? { state: 'worn', fill, word: '' }
+    : { state: 'empty', fill, word: '' };
 }
 
 /** Each plate's level square, as large as a ship's emblem square at the same scale, inside a 2 px edge. */
@@ -111,38 +114,44 @@ const SQUARE_SCALE = { overhead: 2, target: 3, boss: 4 } as const;
 export type PlateKind = keyof typeof SQUARE_SCALE;
 /** The light either side of a third's dark mark, so it reads over a bar's empty trough as well as over its fill. */
 const THIRD_EDGE = faded(TONES.wordDim, 0.6);
-/** How long the poise track flashes as its foe breaks into a stagger, in seconds. */
-const POISE_FLASH = 0.45;
+/** How long the Grace track flashes as its foe is Felled, in seconds. */
+const FELL_FLASH = 0.45;
 
-/** The poise track: a thin bar under the health, its word centred under it. It flashes only as the foe it shows breaks
- *  into a stagger, never as the plate turns onto one already staggered. */
-class PoiseTrack {
-  private last: { id: number; state: PoiseState } | null = null;
-  private reading: { state: PoiseState; fill: number; word: string } = { state: 'empty', fill: 0, word: '' };
-  /** Seconds since the shown foe broke, Infinity before. */
+/** The Grace track: a thin bar under the health, its word centred under it, its loss holding and draining as health's
+ *  does. As its foe is Felled it breaks into pieces that fall and flashes, never as the plate turns onto one already
+ *  Felled. */
+class GraceTrack {
+  readonly meter = new Meter({ pieceLeast: PIECE_LEAST.foe });
+  private last: { id: number; state: GraceState; word: string } | null = null;
+  private reading: { state: GraceState; fill: number; word: string } = { state: 'empty', fill: 1, word: '' };
+  /** Seconds since the shown foe was Felled, Infinity before. */
   private broke = Infinity;
 
-  /** What the track says, and whether it flashes as its foe breaks. */
-  get shown(): { readonly state: PoiseState; readonly breaking: boolean } {
-    return { state: this.reading.state, breaking: this.broke < POISE_FLASH };
+  /** What the track says, and whether it flashes as its foe is Felled. */
+  get shown(): { readonly state: GraceState; readonly breaking: boolean } {
+    return { state: this.reading.state, breaking: this.broke < FELL_FLASH };
   }
 
   show(id: number, view: FighterView, seconds: number): void {
-    this.reading = poiseTrackOf(view);
-    const { state } = this.reading;
-    if (this.last?.id !== id || this.last.state !== state) {
-      this.broke = state === 'staggered' && this.last?.id === id ? 0 : Infinity;
-      this.last = { id, state };
+    this.reading = graceTrackOf(view);
+    const { state, fill, word } = this.reading;
+    if (this.last?.id !== id) this.meter.forget(fill);
+    this.meter.set(fill, seconds);
+    const fell = word === 'Felled' && this.last?.id === id && this.last.word !== 'Felled';
+    if (fell) this.meter.shatter();
+    if (this.last?.id !== id || this.last.state !== state || this.last.word !== word) {
+      this.broke = fell ? 0 : Infinity;
+      this.last = { id, state, word };
     } else this.broke += seconds;
   }
 
   /** The track, `scale` times its size; it keeps its room while it has nothing to say, so the plate never jumps. */
   node(scale: number): Node {
-    const { state, fill, word } = this.reading;
+    const { state, word } = this.reading;
+    const meter = this.meter;
     const colour =
-      state === 'iron' ? '#ff6a5a' : state === 'staggered' ? '#ffffff' : state === 'open' ? '#f1c04f' : undefined;
-    const flash =
-      state === 'staggered' && !motionReduced() && this.broke < POISE_FLASH ? 1 - this.broke / POISE_FLASH : 0;
+      state === 'iron' ? '#ff6a5a' : state === 'staggered' ? FILLS.grace : state === 'open' ? '#f1c04f' : undefined;
+    const flash = !motionReduced() && this.broke < FELL_FLASH ? 1 - this.broke / FELL_FLASH : 0;
     return {
       width: 'grow',
       height: 6 * scale,
@@ -157,14 +166,15 @@ class PoiseTrack {
               const sunk = BEVELS.sunk.match(/rgba?\([^)]*\)|#[0-9a-f]+/gi) ?? [];
               edges(pen, box, state === 'open' ? ['rgba(241,192,79,0.9)'] : sunk);
               paintBox(pen, inner, TONES.groundTrack);
-              const filled = span({ ...pen, box: inner }, 0, fill);
-              if (state === 'iron') hatch(pen, filled);
-              else if (state !== 'open') paintBox(pen, filled, state === 'staggered' ? '#ffffff' : FILLS.poise);
+              const trough = { ...pen, box: inner };
+              if (state === 'iron') hatch(pen, span(trough, 0, meter.shown.share));
+              else drawMeter(trough, meter, FILLS.grace, 'faint');
+              const lit = span(trough, 0, Math.max(meter.shown.at, 0.02));
               for (let step = 1; flash > 0 && step <= 3; step++)
                 ring(
                   pen,
-                  grownBy(filled, (step - 1) * edge),
-                  `rgba(255,255,255,${(0.9 * flash * flash * (4 - step)) / 3})`,
+                  grownBy(lit, (step - 1) * edge),
+                  `rgba(255,248,220,${(0.9 * flash * flash * (4 - step)) / 3})`,
                 );
             },
       children: word
@@ -179,11 +189,11 @@ class PoiseTrack {
   }
 }
 
-/** What a plate holds besides its level, name and health: a poise track under the health; and whether its health breaks
+/** What a plate holds besides its level, name and health: a Grace track under the health; and whether its health breaks
  *  off in pieces and remembers each foe's, for a plate that turns from foe to foe, taking a foe it first shows as
  *  whole (a plate that comes with the first blow, after it lands) or as found (one that comes before any blow). */
 export interface PlateParts {
-  readonly poise?: boolean;
+  readonly grace?: boolean;
   readonly remembers?: 'whole' | 'found';
 }
 
@@ -201,7 +211,7 @@ export interface PlateLook {
 /** A foe's plate on the display. */
 export class FoePlate {
   readonly health: Meter;
-  private readonly poise: PoiseTrack | null;
+  private readonly grace: GraceTrack | null;
   private readonly debuffs = new StatusRow('Debuffs');
   /** The share of health the plate last showed of each foe it remembers, so a foe it turns back to loses from where
    *  its bar stood; and the share a foe first shown is taken at (null for as found). */
@@ -213,14 +223,19 @@ export class FoePlate {
 
   constructor(parts: PlateParts = {}) {
     this.health = new Meter({ pieceLeast: parts.remembers ? PIECE_LEAST.foe : null });
-    this.poise = parts.poise ? new PoiseTrack() : null;
+    this.grace = parts.grace ? new GraceTrack() : null;
     this.seen = parts.remembers ? new Map() : null;
     this.firstSeen = parts.remembers === 'whole' ? 1 : null;
   }
 
-  /** What the poise track says, if the plate has one. */
-  get poiseShown(): { readonly state: PoiseState; readonly breaking: boolean } | null {
-    return this.poise?.shown ?? null;
+  /** What the Grace track says, if the plate has one. */
+  get graceShown(): { readonly state: GraceState; readonly breaking: boolean } | null {
+    return this.grace?.shown ?? null;
+  }
+
+  /** The Grace track's bar, if the plate has one. */
+  get graceMeter(): Meter | null {
+    return this.grace?.meter ?? null;
   }
 
   /** The foe shown last. */
@@ -235,7 +250,7 @@ export class FoePlate {
     [this.foe, this.alert] = [foe, alert];
     this.health.set(share, seconds);
     this.seen?.set(foe.id, Math.max(0, Math.min(1, share)));
-    this.poise?.show(foe.id, foe.view, seconds);
+    this.grace?.show(foe.id, foe.view, seconds);
     this.debuffs.show(foe.id, foeDebuffs(foe.statuses));
   }
 
@@ -246,7 +261,7 @@ export class FoePlate {
   }
 
   /** The plate as `look` lays it: its level in a square at the left and, to its right, its name above its health and
-   *  the poise track under that, its debuffs beside it. */
+   *  the Grace track under that, its debuffs beside it. */
   node(look: PlateLook): Node | null {
     const foe = this.foe;
     if (!foe) return null;
@@ -347,7 +362,7 @@ export class FoePlate {
           markAt(trough, share, { css: TONES.outline, width: 2, over: 4, side: TONES.groove, rightOnly: true });
       },
     };
-    const poise = this.poise?.node(zoom);
+    const grace = this.grace?.node(zoom);
     const spacer: Node = { height: 'grow' };
     const body: Node = {
       direction: 'column',
@@ -358,7 +373,7 @@ export class FoePlate {
         title,
         overhead ? spacer : null,
         health,
-        poise && { padding: [kind === 'boss' ? 3 * zoom : 0, 0, 0, 0], width: 'grow', children: [poise] },
+        grace && { padding: [kind === 'boss' ? 3 * zoom : 0, 0, 0, 0], width: 'grow', children: [grace] },
       ],
     };
     const debuffs = this.debuffs.node(24 * zoom, 3 * zoom, zoom);

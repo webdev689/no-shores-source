@@ -52,7 +52,8 @@ export const BEVELS = {
 
 /** A bar's fill by what it measures: a foe's or a ship's health in the band its rank is drawn in, a companion's in blue
  *  (`ally`) and another fighting on the players' side in green,
- *  and the player's three vitals. */
+ *  the player's two vitals (Grace a pale gold, light apart from health's red and a press's brass), and a ship's
+ *  crew. */
 export const FILLS = {
   red: '#c8382f',
   orange: '#e07a2a',
@@ -60,8 +61,8 @@ export const FILLS = {
   ally: '#3f86c8',
   green: '#4fae4a',
   health: '#b53a2e',
-  stamina: '#2f9152',
-  poise: '#c08a3e',
+  grace: '#e6d39a',
+  crew: '#2f9152',
   // A ship's sails, in a dusky bone the bar's light words still read on.
   sails: '#9c8f68',
 } as const;

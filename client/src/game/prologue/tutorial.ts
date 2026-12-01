@@ -308,12 +308,12 @@ const FACING_RAD = (60 * Math.PI) / 180;
 const ANSWERABLE = new Set(['idle', 'guard']);
 
 /** Whether a press now would meet `foe`'s blow for `lesson`: the player standing on their feet, alive, doing nothing
- *  a press must wait out; for a dodge with stamina for it, and for a parry aimed at the blow, as the rules judge a
- *  guard (crates/combat/src/judge.rs), whichever way the body stands. */
+ *  a press must wait out (a dodge needs nothing more), and for a parry aimed at the blow, as the rules judge a guard
+ *  (crates/combat/src/judge.rs), whichever way the body stands. */
 export function answerable(teaching: Teaching, foe: FighterView): boolean {
   const { own, lesson } = teaching;
   if (!own || !ANSWERABLE.has(own.action.kind) || own.mode !== 'ground' || own.health <= 0) return false;
-  if (lesson === 'dodge') return own.stamina > 0;
+  if (lesson === 'dodge') return true;
   const toward = Math.atan2(foe.x - own.x, -(foe.y - own.y));
   return Math.abs(Math.atan2(Math.sin(toward - own.aim), Math.cos(toward - own.aim))) <= FACING_RAD;
 }

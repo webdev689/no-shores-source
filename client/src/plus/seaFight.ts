@@ -131,6 +131,6 @@ export function seaFightWords(model: SeaFightModel) {
  *  the crew at stamina's. */
 export const SHIP_BARS = {
   hull: { base: VITAL_SIZES.base.health, wide: VITAL_SIZES.wide.health, alert: BAR_TONES.blood },
-  sail: { base: VITAL_SIZES.base.stamina, wide: VITAL_SIZES.wide.stamina, alert: BAR_TONES.blood },
-  crew: { base: VITAL_SIZES.base.stamina, wide: VITAL_SIZES.wide.stamina, alert: BAR_TONES.blood },
+  sail: { base: VITAL_SIZES.base.grace, wide: VITAL_SIZES.wide.grace, alert: BAR_TONES.blood },
+  crew: { base: VITAL_SIZES.base.grace, wide: VITAL_SIZES.wide.grace, alert: BAR_TONES.blood },
 } as const;

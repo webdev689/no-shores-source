@@ -19,9 +19,8 @@ const standing = (x: number, action: Action = { kind: 'idle' }): FighterView => 
   arms: 0,
   health: 100,
   healthMax: 100,
-  stamina: 100,
-  poise: 0,
-  poiseMax: 30,
+  grace: 100,
+  graceMax: 100,
   target: null,
   action,
 });
