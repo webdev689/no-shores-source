@@ -41,3 +41,10 @@ export function phoneFrame(width: number, height: number, coarse: boolean, asked
   PHONE.on = phoneOf(width, height, coarse, asked);
   [PHONE.upright, PHONE.width, PHONE.height] = [height >= width, width, height];
 }
+
+/** Whether this page plays as a phone, read from the page itself: for what is chosen before the first frame. */
+export function phoneNow(): boolean {
+  const page = globalThis as { innerWidth?: number; innerHeight?: number; location?: { search: string } };
+  const coarse = globalThis.matchMedia?.('(pointer: coarse)').matches ?? false;
+  return phoneOf(page.innerWidth ?? 0, page.innerHeight ?? 0, coarse, phoneAsked(page.location?.search ?? ''));
+}
