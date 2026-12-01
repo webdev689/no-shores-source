@@ -1,12 +1,11 @@
 import type { FightEvent } from '../network/messages.ts';
 import type { FighterView } from '../rules/fighters.ts';
-import type { Block, Body } from '../rules/movementRules.ts';
 import { PLATES } from '../plus/barLayout.ts';
 import { COMPASS, headingOf, type PlaceMark } from '../plus/compass.ts';
 import { compassNode } from './compassNode.ts';
 import type { Child, Node } from '../ui/node.ts';
 import type { Interface } from '../ui/ui.ts';
-import { ABILITY_KEYS, AbilityBar, type AbilityState, type ArtPictures } from './abilityBar.ts';
+import { AbilityBar, type ArtPictures } from './abilityBar.ts';
 import { ammoNode } from './ammoCounter.ts';
 import { animaEdgeNode } from './animaMoment.ts';
 import { healEdgeNode } from './healLight.ts';
@@ -27,77 +26,17 @@ import { ItemPictures } from '../player/itemPictures.ts';
 import { UNABLE } from './casting.ts';
 import { CORNER } from '../plus/barFrame.ts';
 import { type HudLayout, hudLayout } from './hudLayout.ts';
-import { Crosshair, type CrosshairFrame } from './reticle.ts';
+import { Crosshair } from './reticle.ts';
 import { Vitals } from './vitals.ts';
 import { GraceFelled } from './graceFelled.ts';
 import { blockedBy, clearOf, clipOf, meets, project, sidesOf, spanOf, veilOf } from './hudPlace.ts';
-import { type PlatedPlayer, PlayerPlates } from './playerPlates.ts';
-import { type ArmsShown, LOADOUT_KEYS, WeaponRows } from './weapons.ts';
+import { PlayerPlates } from './playerPlates.ts';
+import { WeaponRows } from './weapons.ts';
 import { type CapFace, ShipAbilityBar } from './shipAbilityBar.ts';
 import { rideAbilities } from './rideBoost.ts';
+import { FIRST_KEYS, type HudFrame, type HudKeys } from './hudFrame.ts';
 
-/** What the display is drawn from each frame: the player's fighter, the foes, every fighter's place by number, how the
- *  camera projects a point, the canvas's size in CSS pixels, the fight's events since the last frame, whether the view
- *  is the player's own eyes, why the link to the room was lost (null while it holds), and whether it is joining the
- *  room again. */
-export interface HudFrame {
-  readonly own: FighterView | null;
-  readonly foes: readonly MarkedFoe[];
-  readonly where: (id: number) => readonly [number, number, number] | null;
-  readonly matrix: ArrayLike<number>;
-  readonly width: number;
-  readonly height: number;
-  readonly events: readonly FightEvent[];
-  readonly player: number;
-  readonly firstPerson: boolean;
-  readonly lost: string | null;
-  readonly rejoining?: boolean;
-  /** Whether the room stands the fallen again only as they ask (the game's rooms, `footRevive.ts`), whose own death
-   *  screen tells of it: then no veil does. */
-  readonly asksToRespawn?: boolean;
-  /** The crosshair: a ranged one while it aims or is out in first person, the melee one while a melee weapon is
-   *  drawn. */
-  readonly crosshair?: CrosshairFrame | null;
-  /** The shots left, beside the crosshair, while the Ranged loadout is drawn; null while they are not shown. */
-  readonly ammo?: number | null;
-  /** The Ranged loadout's capacity, by which few shots left read as low; null unknown. */
-  readonly ammoMost?: number | null;
-  /** Whether a press of the player's guard now could open a parry window (Fighting's parryOpen), and how many ticks
-   *  that window stays open, as the rules give it (Fighting's parryWindow); with none, no ring shows. */
-  readonly parryOpen?: boolean;
-  readonly parryWindow?: number;
-  /** The blocks of the place, which no plate over a figure is seen through. */
-  readonly blocks?: readonly Block[];
-  /** The land's height under a point (null where none is known), which no plate over a figure is seen through either;
-   *  null for a place with no land of its own. */
-  readonly groundAt: ((x: number, y: number) => number | null) | null;
-  /** The Art's abilities as the bar shows them (Fighting's abilities); none hides the bar. */
-  readonly abilities?: AbilityState | null;
-  /** The player's body while they ride, whose boost's ring stands in the Art's place; none on foot. */
-  readonly rider?: Body | null;
-  /** Whether the player has just stepped onto an Ammo box they cannot take, their ammunition full (DropsShown's
-   *  ammoFull). */
-  readonly ammoFull?: boolean;
-  /** The loadouts as the weapons' rows show them; none hides them. */
-  readonly arms?: ArmsShown | null;
-  /** The zone's public event as the display shows it; none where the zone holds none. */
-  readonly public?: PublicShown | null;
-  /** Where the houses' roads' next goal stands in the room (x, y), which the compass marks; none for none. */
-  readonly questAt?: readonly [number, number] | null;
-  /** Every other player as their plate over their head is drawn; none for none. */
-  readonly players?: readonly PlatedPlayer[];
-}
-
-/** The keycaps of the Art's abilities (the Anima's, then each Tenet's), of the two loadouts and of a rider's boost: a
- *  key's name, or a pad's button with `pad:` before it. */
-export interface HudKeys {
-  readonly arts: readonly [string, string, string];
-  readonly loadouts: readonly [string, string];
-  readonly boost: string;
-}
-
-/** The keys the game binds at first, for a display given none. */
-const FIRST_KEYS: HudKeys = { arts: ABILITY_KEYS, loadouts: LOADOUT_KEYS, boost: 'Space' };
+export type { HudFrame, HudKeys } from './hudFrame.ts';
 
 /** A foe winding up an iron blow this near is told to be dodged. */
 const IRON_NEAR_M = 12;
