@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import type { ForgedModel } from './model.ts';
 import { buildingModel, withoutDoors } from './buildings.ts';
 import { doorAxes } from './frame.ts';
-import { buildingTable, dot, idsOf, rayHit, vertexOf, woundOutward } from './fixtures.test.ts';
+import { drawnTable as buildingTable, planTable, dot, idsOf, rayHit, vertexOf, woundOutward } from './fixtures.test.ts';
 
 const ids = idsOf(buildingTable);
 const models = new Map<number, ForgedModel>();
@@ -18,8 +18,8 @@ const modelOf = (id: number): ForgedModel => {
 };
 const minus = (a: readonly number[], b: readonly number[]): number[] => a.map((value, i) => value - b[i]);
 
-test('every town building a block places is measured: a plan inside its grid, each wing no higher at its eaves than its ridge', () => {
-  assert.equal(ids.length, 387);
+test('every building of the fixture and the plan library is measured: a plan inside its grid, each wing no higher at its eaves than its ridge', () => {
+  assert.equal(ids.length, 387 + idsOf(planTable).length);
   for (const id of ids) {
     const measure = buildingTable[id];
     assert.ok(measure.plan.length > 0, `${id}: a plan`);
