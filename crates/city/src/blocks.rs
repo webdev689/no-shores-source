@@ -1,5 +1,6 @@
-//! The RMB blocks a city may stand, by the prefix of their names, read from `content/world/rmb/index.json`. The plan
-//! only names a block for each cell; the browser reads the block's buildings and props from the same table.
+//! The town library's blocks a city may stand, by the family key their names begin with, read from
+//! `content/world/town/index.json`. The plan only names a block for each cell; the browser reads the block's buildings
+//! and props from the same library.
 
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -23,7 +24,7 @@ struct Index {
 impl Blocks {
     /// Reads the table's index.
     pub fn from_index(text: &str) -> Result<Self, String> {
-        let index: Index = serde_json::from_str(text).map_err(|error| format!("the RMB index: {error}"))?;
+        let index: Index = serde_json::from_str(text).map_err(|error| format!("the town library's index: {error}"))?;
         Ok(Self { by_prefix: index.prefixes.into_iter().map(|(prefix, entry)| (prefix, entry.blocks)).collect() })
     }
 
@@ -50,9 +51,9 @@ mod tests {
 
     #[test]
     fn blocks_are_read_by_prefix_from_the_index() {
-        let text = r#"{"prefixes":{"RESI":{"kind":"Houses only","blocks":["RESIAA00.RMB","RESIAA01.RMB"]},"TVRN":{"blocks":["TVRNAL01.RMB"]}}}"#;
+        let text = r#"{"prefixes":{"HOME":{"kind":"Houses along lanes","blocks":["HOME00","HOME01"]},"TAVN":{"blocks":["TAVN00"]}}}"#;
         let blocks = Blocks::from_index(text).unwrap();
-        assert_eq!(blocks.family(&["TVRN", "RESI"]), ["TVRNAL01.RMB", "RESIAA00.RMB", "RESIAA01.RMB"]);
-        assert!(blocks.family(&["TEMP"]).is_empty());
+        assert_eq!(blocks.family(&["TAVN", "HOME"]), ["TAVN00", "HOME00", "HOME01"]);
+        assert!(blocks.family(&["TMPL"]).is_empty());
     }
 }

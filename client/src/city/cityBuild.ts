@@ -5,7 +5,7 @@
 import type { WindowFrameOf } from '../models/buildings.ts';
 import type { BuildingTable, KitTable, PropTable } from '../models/tables.ts';
 import { climateArchive, type ForgedTables, pictureUses, type PictureUse, windowFrameOf } from '../textures/picture.ts';
-import { type RmbBlock, groundTiles, placed } from './blocks.ts';
+import { type TownBlock, groundTiles, placed } from './blocks.ts';
 import { buildingMassesOf, type Placed } from './cityBuildings.ts';
 import {
   cellIndex,
@@ -127,7 +127,7 @@ export type CityData = {
 export function buildCity(
   plan: CityPlan,
   climate: CityClimate,
-  blocks: ReadonlyMap<string, RmbBlock>,
+  blocks: ReadonlyMap<string, TownBlock>,
   tables: CityTables,
 ): CityData {
   return finished(cityBuildSteps(plan, climate, blocks, tables));
@@ -138,7 +138,7 @@ export function buildCity(
 export function* cityBuildSteps(
   plan: CityPlan,
   climate: CityClimate,
-  blocks: ReadonlyMap<string, RmbBlock>,
+  blocks: ReadonlyMap<string, TownBlock>,
   tables: CityTables,
 ): Generator<void, CityData> {
   const origin = plan.centre;

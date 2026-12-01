@@ -2,7 +2,7 @@
 // road between lawns, the landmark's ground paved), with a skirt down its open sides, so the land's 1 km smoothing
 // never shows a terrace floating or buried. And what of the land the city keeps clear: its pads and every solid's
 // footprint.
-import { groundTiles, type RmbBlock, TILES } from './blocks.ts';
+import { groundTiles, type TownBlock, TILES } from './blocks.ts';
 import { addPolygon, type MeshData } from './mesh.ts';
 import { CELL_M, type CityPlan, type PlanCell, type Solid, solidReach } from './plan.ts';
 import { SOLID_TEXELS_PER_METRE } from './solidMesh.ts';
@@ -59,7 +59,7 @@ function platedCells(plan: CityPlan): Map<number, PlanCell & { level: number }> 
  *  (side x 16) tiles a row. */
 export function groundPlates(
   plan: CityPlan,
-  blocks: ReadonlyMap<string, RmbBlock>,
+  blocks: ReadonlyMap<string, TownBlock>,
   groundLayers: readonly number[],
   paving: number,
 ): { tops: Float32Array; tiles: Uint8Array; width: number } {
@@ -69,7 +69,7 @@ export function groundPlates(
 /** The plates as `groundPlates` lays them, a cell a step (`steps.ts`). */
 export function* groundPlateSteps(
   plan: CityPlan,
-  blocks: ReadonlyMap<string, RmbBlock>,
+  blocks: ReadonlyMap<string, TownBlock>,
   groundLayers: readonly number[],
   paving: number,
 ): Generator<void, { tops: Float32Array; tiles: Uint8Array; width: number }> {

@@ -34,7 +34,7 @@ land.open(
   'continent-1',
   await content('land/continent-1.json'),
   true,
-  texts.rmbText,
+  texts.townText,
   texts.buildersText,
 );
 const downs = (JSON.parse(land.layouts()) as NodeLayout[]).find((layout) => layout.id === 'saltgrass-downs');

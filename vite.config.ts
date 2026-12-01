@@ -12,7 +12,7 @@ const WORLD_FILE = /^\/(layout|land\/[a-z0-9-]+)\.json$/;
  *  nodes' briefs, the list of nodes open to players and the islands' regions. */
 const READ_ONLY_TABLES = ['briefs', 'open', 'regions'];
 /** What the dev server only reads: Daggerfall's RMB town blocks, the forged models' measures and the tables above. */
-const READ_ONLY_FILE = new RegExp(`^/(rmb/[a-z]+|forged/[a-z]+|${READ_ONLY_TABLES.join('|')})\\.json$`);
+const READ_ONLY_FILE = new RegExp(`^/(town/[a-z]+|forged/[a-z]+|${READ_ONLY_TABLES.join('|')})\\.json$`);
 
 async function bodyOf(request: IncomingMessage): Promise<string> {
   const parts: Buffer[] = [];
@@ -83,7 +83,7 @@ function worldFiles(): Plugin {
         'layout.json',
         ...READ_ONLY_TABLES.map((table) => `${table}.json`),
         ...(await listed('land')).map((file) => `land/${file}`),
-        ...(await listed('rmb')).map((file) => `rmb/${file}`),
+        ...(await listed('town')).map((file) => `town/${file}`),
       ])
         this.emitFile({
           type: 'asset',

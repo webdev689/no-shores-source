@@ -195,7 +195,7 @@ fn draw(
 fn unlaid(
     continent: &world::layout::Continent,
     edits: land::edits::Edits,
-    blocks: &city::rmb::Blocks,
+    blocks: &city::blocks::Blocks,
     builders: &bake::Builders,
     ids: &[String],
 ) -> Result<Vec<String>, String> {
@@ -271,7 +271,7 @@ fn slots_of(
     continent: &world::layout::Continent,
     text: &str,
     regions: &[Region],
-    blocks: &city::rmb::Blocks,
+    blocks: &city::blocks::Blocks,
     builders: &bake::Builders,
     (words, used): (&[&str; 8], &BTreeSet<String>),
 ) -> Result<Vec<(usize, Node)>, String> {
@@ -369,7 +369,7 @@ fn island_of(islands: &[Value], id: &str) -> Option<usize> {
 fn run() -> Result<String, String> {
     let world = world::layout::parse(&read("content/world/layout.json")?).map_err(|error| error.to_string())?;
     let builders = bake::builders(&root())?;
-    let blocks = city::rmb::Blocks::from_index(&read("content/world/rmb/index.json")?)?;
+    let blocks = city::blocks::Blocks::from_index(&read("content/world/town/index.json")?)?;
     let mut islands: Vec<Value> =
         serde_json::from_str(&read("content/world/regions.json")?).map_err(|error| format!("regions.json: {error}"))?;
     let texts: Vec<String> = world

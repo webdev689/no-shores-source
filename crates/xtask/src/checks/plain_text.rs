@@ -8,7 +8,7 @@ pub const CONTENT_ROOT: &str = "content/";
 const PAGES: [&str; 5] = [
     "content/lore/",
     "content/world/briefs.json",
-    "content/world/rmb/",
+    "content/world/town/",
     "content/world/land/",
     "content/audio/sounds.json",
 ];

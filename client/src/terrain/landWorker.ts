@@ -93,7 +93,7 @@ function answer(rules: LandRules, ticket: number, request: LandRequest): void {
           request.id,
           request.editsText,
           request.keep,
-          request.rmbText,
+          request.townText,
           request.buildersText,
         )
       : request.kind === 'settle'

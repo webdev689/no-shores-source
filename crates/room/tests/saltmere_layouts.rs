@@ -33,7 +33,7 @@ fn settled() -> &'static (Vec<Layout>, Ground) {
         let world = world::layout::parse(&read("content/world/layout.json")).expect("the layout parses");
         let continent = world.continents.into_iter().find(|each| each.id == "continent-1").expect("continent 1");
         let edits = land::edits::parse(&read("content/world/land/continent-1.json")).expect("its edits parse");
-        let blocks = city::rmb::Blocks::from_index(&read("content/world/rmb/index.json")).expect("the RMB index reads");
+        let blocks = city::blocks::Blocks::from_index(&read("content/world/town/index.json")).expect("the town library's index reads");
         let builders = bake::builders(&root()).expect("the builders read");
         let mut landmass = land::landmass::generate(&continent, edits).expect("the continent generates");
         city::settle(&mut landmass, &blocks).expect("its city settles");
@@ -248,7 +248,7 @@ fn a_caverns_chamber_faces_its_tunnel_under_a_roof_no_higher_than_the_rock_round
 #[ignore = "a measure, printed"]
 fn measure_overlaps_and_landings() {
     let world = world::layout::parse(&read("content/world/layout.json")).expect("the layout parses");
-    let blocks = city::rmb::Blocks::from_index(&read("content/world/rmb/index.json")).expect("the RMB index reads");
+    let blocks = city::blocks::Blocks::from_index(&read("content/world/town/index.json")).expect("the town library's index reads");
     let builders = bake::builders(&root()).expect("the builders read");
     for continent in &world.continents {
         let Ok(text) = std::fs::read_to_string(root().join(format!("content/world/land/{}.json", continent.id))) else {

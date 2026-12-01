@@ -4,7 +4,7 @@ import type { RockShape } from '../rules/rockMesh.ts';
 import type { Climate, Season } from '../textures/picture.ts';
 import type { Grain } from './walkGrain.ts';
 
-/** A cell's side in metres: one RMB block. */
+/** A cell's side in metres: one town block. */
 export const CELL_M = 102.4;
 
 /** A solid's shape and what it takes: a column's faces round and its top's share of its base, a dome's faces round,

@@ -1,4 +1,4 @@
-//! The set pieces of the areas no RMB block stands: each made of the forged props (tents, carts, crates, rocks, ruins,
+//! The set pieces of the areas no town block stands: each made of the forged props (tents, carts, crates, rocks, ruins,
 //! gate arches, cave mouths, boats) and the city's solids (stone, timber, glow), stood on the ground round the area's
 //! middle and turned to face the way it is entered, so every area reads as a place with a story: a landing with its
 //! jetty and lantern, a camp behind its palisade round a fire, a watchtower with a brazier on the heights.
@@ -137,7 +137,7 @@ pub fn turn_along(toward: [f64; 2]) -> f64 {
 }
 
 /// Builds an area's set piece, facing `toward` (a unit vector): the way it is entered, or for a gate the way it
-/// leads. Areas of RMB blocks and kinds with no piece of their own are left as they are.
+/// leads. Areas of town blocks and kinds with no piece of their own are left as they are.
 pub fn build(kit: &mut Kit, area: &Area, toward: [f64; 2], seaward: [f64; 2]) {
     match area.kind {
         AreaKind::Landing => crate::pieces_coast::landing(kit, area, seaward),

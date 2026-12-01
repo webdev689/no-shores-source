@@ -42,15 +42,16 @@ code:
 
 Every patrol area and instance a continent draws is laid out from its claim on the land by the same rules on the
 server and in every browser ([[Patrol Areas Are Laid Out With RMB, and Missions Run Through Them]]): its places, the
-ways between them, villages of Daggerfall's RMB blocks, the land carved into basins and canyons under cliffs, great
-works of stone across its canyons, buildings a body walks into, the sites its activities will stand on, and the
-section a body may walk. Destiny's Cosmodrome is the reference for the feel: large regions joined to one another,
-bounded by rock and walls rather than open ground. How it is laid out is Claude's ([[The World as Claude Shapes It]]).
+ways between them, villages of the town library's blocks ([[Town Library]]), the land carved into basins and canyons
+under cliffs, great works of stone across its canyons, buildings a body walks into, the sites its activities will stand
+on, and the section a body may walk. Destiny's Cosmodrome is the reference for the feel: large regions joined to one
+another, bounded by rock and walls rather than open ground. How it is laid out is Claude's
+([[The World as Claude Shapes It]]).
 
 ## The brief
 
 `content/world/briefs.json` gives each node a line on its character and the areas it holds, by kind and name, in the
-order they are placed: a hamlet (one to four RMB blocks), a farm, a ruin, a keep, a graveyard, a coven, a shrine, a
+order they are placed: a hamlet (one to four town blocks), a farm, a ruin, a keep, a graveyard, a coven, a shrine, a
 camp, a watchtower, a lighthouse, open wilds, a dock, a mill, a quarry, a wreck, a graveyard of ships, the bones of
 something enormous, a causeway, a cave's mouth, an instance's way in and the arena it ends in, and a plot. A node with
 no brief is open ground to arrive on and fight over; an outpost site's is a landing, a plot and an arena (The Landing,

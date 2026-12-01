@@ -1,5 +1,5 @@
 import type { Gpu } from '../gpu.ts';
-import { blockFiles, parseBlockFile, type RmbBlock } from '../city/blocks.ts';
+import { blockFiles, parseBlockFile, type TownBlock } from '../city/blocks.ts';
 import type { CityTables } from '../city/cityBuild.ts';
 import { standIn } from '../standIns.ts';
 import { CityView } from '../city/cityView.ts';
@@ -26,11 +26,11 @@ import { cityPlantings } from './cityPlants.ts';
 import { grassShare } from './graphicsChoices.ts';
 import { clearedForWorks, forgetWorksCleared, onWorksCleared } from './titheWorks.ts';
 
-/** The forged models' tables and the RMB blocks read so far, shared by every landmass's city. */
+/** The forged models' tables and the town blocks read so far, shared by every landmass's city. */
 export interface CityAssets {
   readonly tables: CityTables;
   readonly indexText: string;
-  readonly blocks: Map<string, RmbBlock>;
+  readonly blocks: Map<string, TownBlock>;
 }
 
 /** The drawers that stand on a landmass besides the land: its city, its nodes' layouts near the eye and its nature,
@@ -116,19 +116,23 @@ function layoutDrawer(
   };
 }
 
-/** Reads the forged models' tables and the RMB index once, and the modules' meshes, or null where the pages do not
- *  serve them. */
+/** Reads the forged models' tables, the town's buildings joining the forged ones, and the town library's index once,
+ *  and the modules' meshes, or null where the pages do not serve them. */
 export async function loadCityAssets(base: string): Promise<CityAssets | null> {
   const read = (path: string) => worldText(base, path);
   try {
-    const [buildings, props, indexText] = await Promise.all([
+    const [buildings, townBuildings, props, indexText] = await Promise.all([
       read('forged/buildings.json'),
+      read('town/buildings.json'),
       read('forged/props.json'),
-      read('rmb/index.json'),
+      read('town/index.json'),
       loadModules(),
     ]);
     return {
-      tables: { buildings: JSON.parse(buildings), props: JSON.parse(props) } as CityTables,
+      tables: {
+        buildings: { ...JSON.parse(buildings), ...JSON.parse(townBuildings) },
+        props: JSON.parse(props),
+      } as CityTables,
       indexText,
       blocks: new Map(),
     };
@@ -143,12 +147,12 @@ async function blocksOf(
   base: string,
   assets: CityAssets,
   names: readonly string[],
-): Promise<ReadonlyMap<string, RmbBlock>> {
+): Promise<ReadonlyMap<string, TownBlock>> {
   const missing = names.filter((name) => !assets.blocks.has(name));
   const files = blockFiles(assets.indexText, missing);
   await Promise.all(
     files.map(async (file) => {
-      for (const block of parseBlockFile(await worldText(base, `rmb/${file}`))) assets.blocks.set(block.name, block);
+      for (const block of parseBlockFile(await worldText(base, `town/${file}`))) assets.blocks.set(block.name, block);
     }),
   );
   return assets.blocks;

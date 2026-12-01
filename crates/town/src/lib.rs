@@ -1,0 +1,74 @@
+//! World 2.0's settlement stages at a block's scale (DFO's `src/world/gen2/settle/settlementGen.js`, read as the
+//! specification): each block's lanes (stage D), its plots along them (E), a building of our own on each plot (F) and
+//! its yards, wells, fields, graves and fences (G), on a 102.4 m square of 16 x 16 ground tiles. The blocks are
+//! written once as the town library (`content/world/town/`), in the form the cities, the layouts and the page read,
+//! and every building's plan with them, drawn by the Building Forge and furnished as a walk-in building is.
+
+pub mod families;
+pub mod ground;
+pub mod lay;
+pub mod library;
+pub mod plans;
+
+use serde::Serialize;
+
+/// A block's side, metres: the city's cell (`city::grid::CELL_M`).
+pub const BLOCK_M: f64 = 102.4;
+/// A block's ground tiles a side, and a tile's side, metres.
+pub const TILES: usize = 16;
+pub const TILE_M: f64 = BLOCK_M / TILES as f64;
+/// The first of the town's buildings' model ids: past every forged model's.
+pub const FIRST_ID: u32 = 1_000_000_000;
+
+/// One block as the town library keeps it: a building is `[model, x, y, z, yaw, building type, record]`, a prop
+/// `[model, x, y, z, yaw, scale]`, x east of the block's west edge and y south of its north edge, yaw in degrees
+/// clockwise from north turning the model's +z toward east; its ground is 16 x 16 tiles, base64.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Block {
+    pub name: String,
+    pub buildings: Vec<[f64; 7]>,
+    pub props: Vec<[f64; 6]>,
+    pub ground: String,
+}
+
+/// A stream of draws in [0, 1), the same on every machine for the same seed.
+#[derive(Debug, Clone)]
+pub struct Draws {
+    seed: u32,
+    count: i64,
+}
+
+impl Draws {
+    #[must_use]
+    pub fn new(seed: u32) -> Self {
+        Self { seed, count: 0 }
+    }
+
+    /// The next draw in [0, 1).
+    pub fn next(&mut self) -> f64 {
+        self.count += 1;
+        land::exact::rand01(self.seed, &[self.count])
+    }
+
+    /// A draw between two values.
+    pub fn between(&mut self, low: f64, high: f64) -> f64 {
+        low + (high - low) * self.next()
+    }
+
+    /// A whole number from `low` to `high`, both included.
+    pub fn whole(&mut self, low: u32, high: u32) -> u32 {
+        low + ((f64::from(high - low + 1) * self.next()) as u32).min(high - low)
+    }
+
+    /// Whether a draw falls under `share`.
+    pub fn chance(&mut self, share: f64) -> bool {
+        self.next() < share
+    }
+}
+
+/// A number rounded to the hundredth, as the library writes it.
+#[must_use]
+pub fn hundredth(value: f64) -> f64 {
+    let rounded = libm::round(value * 100.0) / 100.0;
+    if rounded == 0.0 { 0.0 } else { rounded }
+}

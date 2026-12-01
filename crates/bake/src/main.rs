@@ -1,11 +1,11 @@
 //! The bake, run as `npm run bake` before the server runs or is bundled. It reads `content/world/layout.json`, each
-//! landmass's edits in `content/world/land/`, the RMB index in `content/world/rmb/index.json` if there is one and the
-//! open list in `content/world/open.json`, and writes each node's file and the index of them into `generated/nodes/`,
-//! which git leaves out.
+//! landmass's edits in `content/world/land/`, the town library's index in `content/world/town/index.json` if there is
+//! one and the open list in `content/world/open.json`, and writes each node's file and the index of them into
+//! `generated/nodes/`, which git leaves out.
 #![allow(clippy::print_stdout, reason = "a command-line tool reports to the terminal")]
 
 use bake::{Builders, Listed, NodeFile, builders, ids_problem, lock, nodes_of};
-use city::rmb::Blocks;
+use city::blocks::Blocks;
 use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -101,8 +101,8 @@ fn bake() -> Result<String, String> {
     let root = root();
     let content = root.join("content/world");
     let layout = world::layout::parse(&read(&content.join("layout.json"))?).map_err(|error| error.to_string())?;
-    let rmb = content.join("rmb/index.json");
-    let blocks = if rmb.is_file() { Blocks::from_index(&read(&rmb)?)? } else { Blocks::default() };
+    let town = content.join("town/index.json");
+    let blocks = if town.is_file() { Blocks::from_index(&read(&town)?)? } else { Blocks::default() };
     let builders = builders(&root)?;
     let mut continents = Vec::new();
     for continent in layout.continents {

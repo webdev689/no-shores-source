@@ -148,8 +148,8 @@ first; a name that would cover another is left out. In 3D they lie on the land a
 behind the camera is broken there.
 
 The land is carved as the game stands on it. Each landmass opened for shaping is settled in its worker with the
-same texts as the game's (the RMB blocks, the forged models' tables and the nodes' briefs), so its city and its
-nodes' [[Layouts]] are planned and laid on it, and its ground is the game's to the bit. After every stroke, place
+same texts as the game's (the town library's blocks, the forged models' tables and the nodes' briefs), so its city and
+its nodes' [[Layouts]] are planned and laid on it, and its ground is the game's to the bit. After every stroke, place
 change, undo or redo the worker settles it again and plans the layouts again, off the page's thread: about 3.5 s
 for continent 1 on a cloud session's machine (WebAssembly, measured under node), then 0.15 s to cut them down to
 what the editor draws. Until then the views show

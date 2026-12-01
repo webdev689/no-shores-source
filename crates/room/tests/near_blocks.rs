@@ -17,7 +17,7 @@ fn saltgrass() -> bake::NodeFile {
     let continent = layout.continents.iter().find(|continent| continent.id == "continent-1");
     let edits = land::edits::parse(&read("content/world/land/continent-1.json")).expect("the edits parse");
     let builders = bake::builders(&root).expect("the builders read");
-    let city = city::rmb::Blocks::from_index(&read("content/world/rmb/index.json")).expect("the RMB index reads");
+    let city = city::blocks::Blocks::from_index(&read("content/world/town/index.json")).expect("the town library's index reads");
     let nodes = bake::nodes_of(continent.expect("continent-1"), edits, &city, &builders);
     nodes.expect("continent-1 bakes").into_iter().find(|node| node.id == NODE).expect("the Saltgrass Downs bake")
 }

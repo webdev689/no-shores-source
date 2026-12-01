@@ -478,6 +478,18 @@ const CATALOG: Readonly<Record<number, string>> = {
   1321: '64x64*6',
   1421: '64x64*6',
   1025: '64x64*8',
+  // the town's own buildings (crates/town): eight wall sets, each its walls and its window (record 3), the roofs and
+  // the doors
+  1060: '64x128*4',
+  1061: '64x128*4',
+  1062: '64x128*4',
+  1063: '64x128*4',
+  1064: '64x128*4',
+  1065: '64x128*4',
+  1066: '64x128*4',
+  1067: '64x128*4',
+  1069: '64x64*4',
+  1074: '64x128*4',
 };
 
 /** A record's size in texels and its frames (an animated record has more than one). */

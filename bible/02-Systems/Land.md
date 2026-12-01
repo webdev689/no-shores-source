@@ -198,8 +198,8 @@ sea's swell ([[Water]]) over the land's margin at a moment of world time.
 responsive while a continent generates: about 1.5 s for 200,000 km² and 4 s for 500,000 km² on one core.
 
 One landmass at a time is open for shaping. The editor also generates the others as previews (`keep: false`), which
-leave the open one alone. The open landmass has its city settled on it, as the bake settles it: planned with the RMB
-index's blocks when the caller passes the index's text, else with none, which gives the same terraces and walls. The
+leave the open one alone. The open landmass has its city settled on it, as the bake settles it: planned with the town
+library's blocks when the caller passes its index's text, else with none, which gives the same terraces and walls. The
 city is settled again whenever the ground is laid again (new edits, or the water run after a stroke), and a city that
 cannot be planned is listed among the landmass's problems. The door answers for the open landmass:
 

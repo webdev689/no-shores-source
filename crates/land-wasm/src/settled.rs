@@ -4,16 +4,16 @@
 
 use super::{OPEN, hand_over, header_of, read};
 use city::Plan;
-use city::rmb::Blocks;
+use city::blocks::Blocks;
 use land::landmass::Landmass;
 use layout::Layout;
-use layout::book::{Book, Measure, RmbBlock};
+use layout::book::{Book, Measure, TownBlock};
 use layout::brief::{Brief, Briefs};
 use serde_json::{Value, json};
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 
-/// The RMB blocks the open landmass was opened with, what its layouts are built with, its city's plan, or why it
+/// The town blocks the open landmass was opened with, what its layouts are built with, its city's plan, or why it
 /// could not be planned, and its layouts.
 #[derive(Debug, Default)]
 struct Settled {
@@ -29,20 +29,20 @@ thread_local! {
     static CITY: RefCell<Settled> = RefCell::new(Settled::default());
 }
 
-/// The RMB blocks a request names: its `rmb`, the RMB index's JSON, or no blocks for none.
+/// The town blocks a request names: its `rmb`, the town library's index's JSON, or no blocks for none.
 pub fn blocks_from(request: &Value) -> Result<Blocks, String> {
-    if request["rmb"].is_null() { Ok(Blocks::default()) } else { Blocks::from_index(&request["rmb"].to_string()) }
+    if request["town"].is_null() { Ok(Blocks::default()) } else { Blocks::from_index(&request["town"].to_string()) }
 }
 
-/// What a request gives the layouts to build with: `rmbBlocks`, the RMB table's block files' lists; `forged`, the
+/// What a request gives the layouts to build with: `townBlocks`, the town library's block files' lists; `forged`, the
 /// forged tables (`buildings`, `props` and the props' `parts`); `briefs`, every node's brief; `regions`, the
 /// regions' table that names each brief's region. Each missing part is empty.
 pub fn book_from(request: &Value) -> Result<(Book, Briefs), String> {
     let mut book = Book::default();
-    if let Some(files) = request["rmbBlocks"].as_array() {
+    if let Some(files) = request["townBlocks"].as_array() {
         for file in files {
-            let blocks: Vec<RmbBlock> =
-                serde_json::from_value(file.clone()).map_err(|error| format!("an RMB block file: {error}"))?;
+            let blocks: Vec<TownBlock> =
+                serde_json::from_value(file.clone()).map_err(|error| format!("a town block file: {error}"))?;
             book.blocks.extend(blocks.into_iter().map(|block| (block.name.clone(), block)));
         }
     }
@@ -219,7 +219,7 @@ mod tests {
     use super::*;
 
     /// A square continent with its city on the east coast, and a node inland.
-    const OPENED: &str = r#"{ "id": "square", "keep": true, "rmb": null,
+    const OPENED: &str = r#"{ "id": "square", "keep": true, "town": null,
         "edits": { "strokes": [], "city": { "id": "harbour", "name": "Harbour", "centre": [319000, 360000], "motif": "beacon" } },
         "layout": { "continents": [{ "id": "square", "outline": [[200000, 300000], [320000, 300000], [320000, 420000], [200000, 420000]] }], "isles": [] } }"#;
 
@@ -257,7 +257,7 @@ mod tests {
         let continent = world.continents.into_iter().find(|continent| continent.id == "continent-1").unwrap();
         let edits = land::edits::parse(&read("content/world/land/continent-1.json")).unwrap();
         let builders = bake::builders(&root).unwrap();
-        let blocks = Blocks::from_index(&read("content/world/rmb/index.json")).unwrap();
+        let blocks = Blocks::from_index(&read("content/world/town/index.json")).unwrap();
         let mut landmass = land::landmass::generate(&continent, edits).unwrap();
         keep_blocks(blocks.clone(), builders.book.clone(), builders.briefs.clone());
         settle(&mut landmass);
@@ -283,14 +283,18 @@ mod tests {
     fn the_page_s_builders_lay_continent_2_as_the_bake_does() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let read = |path: &str| std::fs::read_to_string(root.join(path)).unwrap();
-        let index: Value = serde_json::from_str(&read("content/world/rmb/index.json")).unwrap();
+        let index: Value = serde_json::from_str(&read("content/world/town/index.json")).unwrap();
         let files: std::collections::BTreeSet<&str> =
             index["blocks"].as_array().unwrap().iter().map(|row| row[1].as_str().unwrap()).collect();
-        let blocks: Vec<String> = files.iter().map(|file| read(&format!("content/world/rmb/{file}"))).collect();
+        let blocks: Vec<String> = files.iter().map(|file| read(&format!("content/world/town/{file}"))).collect();
+        // the forged buildings joined by the town's, as the page joins them
+        let mut buildings: Value = serde_json::from_str(&read("content/forged/buildings.json")).unwrap();
+        let town_buildings: Value = serde_json::from_str(&read("content/world/town/buildings.json")).unwrap();
+        buildings.as_object_mut().unwrap().extend(town_buildings.as_object().unwrap().clone());
         let members = format!(
-            r#"{{"rmbBlocks":[{}],"forged":{{"buildings":{},"props":{},"parts":{}}},"briefs":{},"regions":{}}}"#,
+            r#"{{"townBlocks":[{}],"forged":{{"buildings":{},"props":{},"parts":{}}},"briefs":{},"regions":{}}}"#,
             blocks.join(","),
-            read("content/forged/buildings.json"),
+            buildings,
             read("content/forged/props.json"),
             read("content/forged/parts.json"),
             read("content/world/briefs.json"),
@@ -301,11 +305,11 @@ mod tests {
         assert_eq!(briefs, builders.briefs);
         let world = world::layout::parse(&read("content/world/layout.json")).unwrap();
         let continent = world.continents.into_iter().find(|continent| continent.id == "continent-2").unwrap();
-        let rmb = Blocks::from_index(&read("content/world/rmb/index.json")).unwrap();
+        let town = Blocks::from_index(&read("content/world/town/index.json")).unwrap();
         let lay = |book: &Book, briefs: &Briefs| {
             let edits = land::edits::parse(&read("content/world/land/continent-2.json")).unwrap();
             let mut landmass = land::landmass::generate(&continent, edits).unwrap();
-            city::settle(&mut landmass, &rmb).unwrap();
+            city::settle(&mut landmass, &town).unwrap();
             layout::settle::settle(&mut landmass, book, briefs)
         };
         assert!(lay(&book, &briefs) == lay(&builders.book, &builders.briefs), "the page's layouts are the bake's");

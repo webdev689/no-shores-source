@@ -109,7 +109,7 @@ generated and shaped, before any city stands on it:
 
 1. **The footprint.** 48 rays out from the landmark, 25 m a step, until the sea, a lake, ground steeper than 0.45, or
    the city's radius of 3,456 m (half DFO's Imperial City). Each ray's reach is smoothed with its neighbours'.
-2. **The cells.** A grid square to the world of Daggerfall's RMB blocks, 102.4 m a side, its middle cell on the
+2. **The cells.** A grid square to the world of the town library's blocks, 102.4 m a side, its middle cell on the
    landmark. A cell inside the footprint is built on unless any of it is shore.
 3. **The terraces.** Every built cell is levelled to its ground's mean, rounded to 0.25 m. A cell whose ground spans
    more than 14 m, or whose level would stand more than 12 m from a built neighbour's, is left as it is.
@@ -119,8 +119,9 @@ generated and shaped, before any city stands on it:
 5. **The districts.** Seeds sown by World 2.0's rules: markets near the middle and the avenues, the noble quarter and
    temples on high ground, guilds midway out, the harbour by the shore, houses everywhere else. Each built cell joins
    the nearest seed, the borders wandering a little.
-6. **The blocks.** Each district's cells are filled with Daggerfall's RMB blocks of its kinds, as its towns mix them
-   (taverns among houses, shops round a market), never the same block beside itself ([[RMB Blocks]]).
+6. **The blocks.** Each district's cells are filled with the town library's blocks of its kinds, World 2.0's lanes,
+   plots and buildings of our own (taverns among houses, shops round a market square), never the same block beside
+   itself ([[Town Library]]).
 7. **The works.** The wall along the footprint where the land holds it, 16 m high, a round tower every sixth piece
    and a gatehouse at each gate, each piece footed on the lowest ground under it and as much taller, so none is
    walked under on a slope; a quay along the shore and piers out to sea; a retaining wall wherever a terrace
@@ -253,10 +254,10 @@ within 0.45 m of it ([[What a Body Meets Keeps to What Is Drawn]]).
 ## How it is drawn
 
 `CityView` is a drawer for the game's scene, drawn into the scene's own pass. It is handed a plan, the continent's
-climate (`cityClimate` of its biome), the RMB blocks the plan names and the forged tables; `drawInto`
-draws a frame; `cleared(x, y)` is true on the pads and under every solid's footprint, the quays and piers among
-them, for nature to keep off. Every position is measured from the city's middle, so the GPU's floats keep their
-precision 3 km out.
+climate (`cityClimate` of its biome), the town library's blocks the plan names and the forged tables, the town's
+buildings among them; `drawInto` draws a frame; `cleared(x, y)` is true on the pads and under every solid's footprint,
+the quays and piers among them, for nature to keep off. Every position is measured from the city's middle, so the GPU's
+floats keep their precision 3 km out.
 
 **Built a few steps a frame.** The game hands a city over with `beginCity`: its drawing is worked out in small steps
 (`cityBuildSteps`: a cell's pieces, a model forged, a piece's masses and its crystal, a solid, 4,096 vertices laid) and
@@ -289,7 +290,7 @@ pictures laid at 24 texels a metre, coarser than the forged models' 40, so their
 plaza and across the city. Natural rock is drawn as its lumps' triangles, each lit flat so it reads as faceted crags,
 its picture laid from the axis each triangle faces most; it wears its material's picture as any solid does, rubble for
 rock, which a layout's stone turns to its own (the Downs' chalk). A block's model stands at its cell's corner plus its
-placement, at the cell's level, turned by its yaw ([[RMB Blocks]]).
+placement, at the cell's level, turned by its yaw ([[Town Library]]).
 
 **The ground.** Every levelled cell has a plate at its level at every distance, so the 1 km land's smoothing never
 shows a terrace floating or buried. A block's cell wears its ground tiles in the climate's terrain set, turned as
@@ -551,7 +552,8 @@ building's place to the centimetre in the page, the same on every machine.
 ## Limits
 
 - Only the social space is walked; the city's blocks stand no colliders.
-- Streets are the RMB blocks' own; an avenue is an open paved cell, not a street drawn through the blocks.
+- Streets are the town library's blocks' own lanes; an avenue is an open paved cell, not a street drawn through the
+  blocks.
 - A leaning or rolled solid's box is square round all of it, so a body meets it a little early.
 - The parapet hides the city just below it from back on the plaza: from a spawn, 4 m in, the city shows from about
   250 m out, and all of it only from the parapet itself.

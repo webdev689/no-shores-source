@@ -46,7 +46,7 @@ Replaced in part by [[World 2.0 Grows Every Town With Its Own Buildings, and Dag
 areas' villages are grown by World 2.0 with its own buildings, not laid out with RMB.
 ## What it settles
 
-- Villages, ruins and outposts are built from Daggerfall's RMB blocks ([[RMB Blocks]]) inside the patrol areas and
+- Villages, ruins and outposts are built from Daggerfall's RMB blocks ([[Town Library]]) inside the patrol areas and
   the mission sections, by World 2.0's steps at a village's scale; the port cities stay as they are ([[Cities]]).
 - The work now is the layout generator. Patrol areas will hold public events, beacons, resource nodes and more, later;
   story missions come later.

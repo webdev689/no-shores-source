@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { BuildingTable, PropTable } from '../models/tables.ts';
-import type { RmbBlock } from './blocks.ts';
+import type { TownBlock } from './blocks.ts';
 import { CELL_M, type CityLight, type CityPlan } from './plan.ts';
 import {
   BUILDING_CLEAR_M,
@@ -18,7 +18,7 @@ const TILE_M = CELL_M / 16;
 const tiles = Array.from({ length: 256 }, (_slot, tile) =>
   Math.floor(tile / 16) === 7 || Math.floor(tile / 16) === 8 || tile % 16 === 3 ? 1 : 2,
 );
-const block: RmbBlock = { name: 'TEST', buildings: [], props: [], ground: btoa(String.fromCharCode(...tiles)) };
+const block: TownBlock = { name: 'TEST', buildings: [], props: [], ground: btoa(String.fromCharCode(...tiles)) };
 /** A house of 10 m square standing over the street's north edge, and a well on it. */
 const house: StandingPiece = { id: 7, at: [40, 41], yaw: 0 };
 const well: StandingPiece = { id: 8, at: [80, 50], yaw: Math.PI / 2 };

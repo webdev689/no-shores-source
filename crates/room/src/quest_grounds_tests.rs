@@ -18,7 +18,7 @@ fn baked() -> Vec<bake::NodeFile> {
     let read = |path: &str| std::fs::read_to_string(root.join(path)).expect("the content reads");
     let layout = world::layout::parse(&read("content/world/layout.json")).expect("the world's layout");
     let continent = layout.continents.into_iter().find(|it| it.id == "continent-1").expect("the first landmass");
-    let blocks = city::rmb::Blocks::from_index(&read("content/world/rmb/index.json")).expect("the blocks' index");
+    let blocks = city::blocks::Blocks::from_index(&read("content/world/town/index.json")).expect("the blocks' index");
     let builders = bake::builders(&root).expect("the layouts' builders");
     let edits = land::edits::parse(&read("content/world/land/continent-1.json")).expect("its edits");
     bake::nodes_of(&continent, edits, &blocks, &builders).expect("its nodes bake")

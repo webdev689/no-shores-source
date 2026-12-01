@@ -141,14 +141,14 @@ export interface GroundPatch {
 /** The land crate, running in WebAssembly. Each call throws with the reason when it cannot answer. */
 export interface LandRules {
   /** Generates one continent of a layout with its edits file's text on it (null for none). Kept, it stays open for
-   *  strokes, its city settled on it with the blocks of the RMB index's text (none for null); not kept, it is a
-   *  preview and the open one stays open. */
+   *  strokes, its city settled on it with the blocks of the town library's index text (none for null); not kept, it is
+   *  a preview and the open one stays open. */
   open(
     layoutText: string,
     id: string,
     editsText: string | null,
     keep?: boolean,
-    rmbText?: string | null,
+    townText?: string | null,
     buildersText?: string | null,
   ): LandView;
   /** One dab on the open landmass; `starts` begins a new stroke. */
@@ -331,10 +331,10 @@ export async function startLand(moduleBytes: BufferSource): Promise<LandRules> {
     }
   };
   return {
-    open: (layoutText, id, editsText, keep = true, rmbText = null, buildersText = null) => {
+    open: (layoutText, id, editsText, keep = true, townText = null, buildersText = null) => {
       const named = `{"id":${JSON.stringify(id)},"keep":${keep},"edits":${editsText ?? 'null'}`;
       const builders = buildersText ? `,${buildersText}` : '';
-      const request = `${named},"rmb":${rmbText ?? 'null'}${builders},"layout":${layoutText}}`;
+      const request = `${named},"town":${townText ?? 'null'}${builders},"layout":${layoutText}}`;
       return takeView(exports, send(exports.land_open, request));
     },
     dab: (brush, point, starts) =>

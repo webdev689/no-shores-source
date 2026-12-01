@@ -14,7 +14,7 @@ fn patrols() -> Vec<bake::NodeFile> {
     let read = |path: &str| std::fs::read_to_string(root.join(path)).expect("the world's files");
     let layout = world::layout::parse(&read("content/world/layout.json")).expect("the layout parses");
     let builders = bake::builders(&root).expect("the builders read");
-    let city = city::rmb::Blocks::from_index(&read("content/world/rmb/index.json")).expect("the RMB index reads");
+    let city = city::blocks::Blocks::from_index(&read("content/world/town/index.json")).expect("the town library's index reads");
     let continents = sweep::sample(layout.continents.iter(), 1);
     let mut found = Vec::new();
     for continent in continents {

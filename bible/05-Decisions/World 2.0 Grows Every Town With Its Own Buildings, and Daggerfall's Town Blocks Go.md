@@ -20,6 +20,9 @@ status: in force
 > roofs in the town's style, pitched or hipped roofs, ledges and balconies, their own rooms inside. Our own work;
 > plainer than today's at first."
 
+> Asked to go on to the first stage's plan: "I want you to take autonomy and do everything to 100%. Come back when
+> this is finished in full"
+
 ## What it settles
 
 - **World 2.0 grows every town** along its ground, with its own streets, plots and buildings: the three port cities,
@@ -27,7 +30,7 @@ status: in force
   ([[Pick - World 2.0 Settlements]]).
 - **The buildings are World 2.0's own**, made from their plots: walls and roofs in the town's style, pitched or hipped
   roofs, ledges and balconies, and rooms of their own inside. They are plainer than today's at first.
-- **Daggerfall's town blocks leave the game**: nothing of them is left ([[Pick - RMB Blocks]], [[RMB Blocks]]).
+- **Daggerfall's town blocks leave the game**: nothing of them is left ([[Pick - RMB Blocks]], [[Town Library]]).
 
 It replaces in part [[Every Island Is Seen Whole and Reached by Nodes]] (RMB's town blocks laying out the towns) and
 [[Patrol Areas Are Laid Out With RMB, and Missions Run Through Them]] (RMB laying out the patrol areas' villages), and

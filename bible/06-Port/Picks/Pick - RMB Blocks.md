@@ -16,7 +16,7 @@ Daggerfall's 920 town blocks, which DFO reads from the game's files to fill ever
 ## What comes over
 
 - Every block's building and prop placements and ground tiles, read once with DFO's own readers and checked against
-  its layout to the hundredth of a degree, as JSON in `content/world/rmb/` ([[RMB Blocks]],
+  its layout to the hundredth of a degree, as JSON in `content/world/rmb/` ([[Town Library]],
   [[Every Island Is Seen Whole and Reached by Nodes]]: "We will also utilize world 2.0/RMB").
 
 ## What stays behind

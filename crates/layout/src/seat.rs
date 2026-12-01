@@ -1,10 +1,10 @@
-//! An RMB block stood on open land. The block is turned by quarter turns, so its buildings stay square to the world,
+//! An town block stood on open land. The block is turned by quarter turns, so its buildings stay square to the world,
 //! but nothing else of it is square: each building is seated on its own footprint, level with the highest ground
 //! under it and on a stone plinth where the ground falls away, a building the land cannot hold (water, too steep, past
 //! the section) is left out, props stand on the ground where they are, and only the block's streets and yards are
 //! laid on the land, never its grass.
 
-use crate::book::{Book, RmbBlock, ground_tiles};
+use crate::book::{Book, TownBlock, ground_tiles};
 use crate::field::{Field, Water, distance};
 use city::grid::CELL_M as BLOCK_M;
 use city::solids::{Material, Shape, Solid};
@@ -153,7 +153,7 @@ fn under(ground: &Ground, print: [f64; 4], grow: f64) -> Option<(f64, f64)> {
 
 /// How many square metres of a block's buildings the land would hold, the block standing at `at` turned `turns`.
 #[must_use]
-pub fn fit(book: &Book, block: &RmbBlock, field: &Field, section: &[bool], at: [f64; 2], turns: u8) -> f64 {
+pub fn fit(book: &Book, block: &TownBlock, field: &Field, section: &[bool], at: [f64; 2], turns: u8) -> f64 {
     block
         .buildings
         .iter()
@@ -177,7 +177,7 @@ pub fn fit(book: &Book, block: &RmbBlock, field: &Field, section: &[bool], at: [
 pub fn seat(
     seating: &mut Seating,
     book: &Book,
-    block: &RmbBlock,
+    block: &TownBlock,
     ground: &Ground,
     field: &Field,
     section: &[bool],

@@ -4,9 +4,10 @@ import type { ForgedModel, MeshBuilder } from '../models/model.ts';
 import type { PropTable } from '../models/tables.ts';
 import type { StyleKey } from './dungeonLayout.ts';
 
-/** The entrance models by their number (0 to 5), and the height each one's Daggerfall block stands it at: DUNGAA00
- *  stands 42000 at 2.5 m, DUNGAA01 42001 at 4.8 m, the dungeon blocks stand 43601 at 0.775 m and 43602 at 0.475 m, and
- *  the ruins stand the cave mouths 43603 at 1.2 m and 43604 at 1.225 m (content/world/rmb/places.json). */
+/** The entrance models by their number (0 to 5), and the height each stands its origin at: the boulder 42000 at 2.5 m
+ *  and the great tree 42001 at 4.8 m (on the wire only, never drawn), the mounds 43601 at 0.775 m and 43602 at 0.475 m
+ *  and the cave mouths 43603 at 1.2 m and 43604 at 1.225 m, as the town library's cave blocks stand them
+ *  (content/world/town/caves.json, crates/town's `lay::MOUTHS`). */
 export const ENTRANCE_MODELS: readonly number[] = [42000, 42001, 43601, 43602, 43603, 43604];
 export const ENTRANCE_LIFTS_M: readonly number[] = [2.5, 4.8, 0.775, 0.475, 1.2, 1.225];
 /** How near a door's middle E reaches it, metres across the ground. */
@@ -17,7 +18,7 @@ export const BEFORE_DOOR_M = 1.5;
 type Point = readonly [number, number, number];
 
 /** An entrance as the room gives it: where it stands on the ground, the model's yaw (radians clockwise from north,
- *  turning its +z as an RMB block's yaw does) and which of the six models it is. */
+ *  turning its +z as a town block's yaw does) and which of the six models it is. */
 export interface Entrance {
   readonly x: number;
   readonly y: number;

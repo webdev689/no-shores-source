@@ -1,4 +1,4 @@
-//! What a layout builds with: the RMB blocks' contents (`content/world/rmb/*.json`), each building's and prop's place
+//! What a layout builds with: the town blocks' contents (`content/world/town/*.json`), each building's and prop's place
 //! in its block, the forged models' boxes (`content/forged/buildings.json`, `props.json`), which say how much ground
 //! each one stands on, and the boxes each prop's drawn shape fills (`parts.json`). The browser hands the same texts
 //! to its worker, so both read the same numbers.
@@ -6,11 +6,11 @@
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
-/// One RMB block's pieces, as `content/world/rmb/` keeps them: a building is
+/// One town block's pieces, as `content/world/town/` keeps them: a building is
 /// `[model, x, y, z, yaw, building type, record]`, a prop `[model, x, y, z, yaw, scale]`, x east of the block's west
 /// edge and y south of its north edge, yaw in degrees clockwise from north; its ground is 16 x 16 tiles, base64.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
-pub struct RmbBlock {
+pub struct TownBlock {
     pub name: String,
     pub buildings: Vec<[f64; 7]>,
     pub props: Vec<[f64; 6]>,
@@ -63,7 +63,7 @@ pub struct Door {
 /// The blocks by name and the models' boxes by id.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Book {
-    pub blocks: BTreeMap<String, RmbBlock>,
+    pub blocks: BTreeMap<String, TownBlock>,
     pub buildings: BTreeMap<u32, Measure>,
     pub props: BTreeMap<u32, Measure>,
     /// The boxes of its own frame (low x, y, z, then high) a prop's drawn shape fills, for each prop its box alone
@@ -72,10 +72,10 @@ pub struct Book {
 }
 
 impl Book {
-    /// Adds one of the RMB table's block files: a JSON list of blocks.
+    /// Adds one of the town library's block files: a JSON list of blocks.
     pub fn add_blocks(&mut self, text: &str) -> Result<(), String> {
-        let blocks: Vec<RmbBlock> =
-            serde_json::from_str(text).map_err(|error| format!("an RMB block file: {error}"))?;
+        let blocks: Vec<TownBlock> =
+            serde_json::from_str(text).map_err(|error| format!("a town block file: {error}"))?;
         for block in blocks {
             self.blocks.insert(block.name.clone(), block);
         }
@@ -104,7 +104,7 @@ impl Book {
 
     /// The blocks whose names start with any of the prefixes, in name order.
     #[must_use]
-    pub fn family(&self, prefixes: &[&str]) -> Vec<&RmbBlock> {
+    pub fn family(&self, prefixes: &[&str]) -> Vec<&TownBlock> {
         self.blocks.values().filter(|block| prefixes.iter().any(|prefix| block.name.starts_with(prefix))).collect()
     }
 
@@ -119,7 +119,7 @@ impl Book {
 /// The ground tiles of a block, 16 x 16 bytes row by row from the north-west: each byte a tile's record, plus 64
 /// when it is rotated and 128 when it is flipped.
 #[must_use]
-pub fn ground_tiles(block: &RmbBlock) -> Vec<u8> {
+pub fn ground_tiles(block: &TownBlock) -> Vec<u8> {
     decode_base64(&block.ground)
 }
 
@@ -159,12 +159,12 @@ mod tests {
     fn blocks_and_measures_are_read_from_their_tables() {
         let mut book = Book::default();
         book.add_blocks(
-            r#"[{"name":"FARMAA00.RMB","buildings":[[520,54.4,28.65,0,90,21,0]],"props":[],"ground":"AgIC"}]"#,
+            r#"[{"name":"FARM00","buildings":[[520,54.4,28.65,0,90,21,0]],"props":[],"ground":"AgIC"}]"#,
         )
         .unwrap();
         book.buildings = Book::measures(r#"{"520": {"min":[-5,0,-3],"max":[5,4,3],"grid":[1,1]}}"#).unwrap();
         assert_eq!(book.family(&["FARM"]).len(), 1);
         assert_eq!(book.measure(520, true).map(|measure| measure.max[0]), Some(5.0));
-        assert_eq!(ground_tiles(&book.blocks["FARMAA00.RMB"]), [2, 2, 2]);
+        assert_eq!(ground_tiles(&book.blocks["FARM00"]), [2, 2, 2]);
     }
 }

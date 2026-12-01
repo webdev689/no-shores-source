@@ -10,7 +10,7 @@ import { POOL_TEXEL_M } from './nightLights.ts';
 import { skyUniformFor } from '../sky/skyUniform.ts';
 import { type Gpu, TEXTURE_USAGE } from '../gpu.ts';
 import { FAR, ShadowMap } from '../shadow.ts';
-import type { RmbBlock } from './blocks.ts';
+import type { TownBlock } from './blocks.ts';
 import {
   type Chunk,
   cityBuildSteps,
@@ -160,7 +160,7 @@ export class CityView implements CityDrawer {
 
   /** Draws this city from now on, in its climate's pictures; the blocks by name, the forged tables parsed. Built in
    *  one go: a build that fails throws. */
-  setCity(plan: CityPlan, climate: CityClimate, blocks: ReadonlyMap<string, RmbBlock>, tables: CityTables): void {
+  setCity(plan: CityPlan, climate: CityClimate, blocks: ReadonlyMap<string, TownBlock>, tables: CityTables): void {
     this.beginCity(plan, climate, blocks, tables);
     this.keepBuilding(Infinity);
   }
@@ -170,7 +170,7 @@ export class CityView implements CityDrawer {
   beginCity(
     plan: CityPlan,
     climate: CityClimate,
-    blocks: ReadonlyMap<string, RmbBlock>,
+    blocks: ReadonlyMap<string, TownBlock>,
     tables: CityTables,
     whole: () => void = () => undefined,
   ): void {

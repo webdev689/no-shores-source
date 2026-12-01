@@ -4,11 +4,11 @@
 // street ends beside it, never in or before a building, nor in a prop, and never nearer another lamp than
 // STREET_APART_M.
 import type { BuildingTable, PropTable } from '../models/tables.ts';
-import { groundTiles, type RmbBlock, TILE_M, TILES } from './blocks.ts';
+import { groundTiles, type TownBlock, TILE_M, TILES } from './blocks.ts';
 import { cellCorner, type CityLight, type CityPlan, type PlanCell } from './plan.ts';
 import { finished } from './steps.ts';
 
-/** A street's ground tile: plain dirt, the terrain set's record 1 (`content/world/rmb`: streets are dirt). */
+/** A street's ground tile: plain dirt, the terrain set's record 1 (`content/world/town`: streets are dirt). */
 const DIRT = 1;
 /** How far in from the street's edge a post stands, metres. */
 const EDGE_INSET_M = 0.6;
@@ -90,7 +90,7 @@ const SIDES = [
  */
 export function streetLamps(
   plan: CityPlan,
-  blocks: ReadonlyMap<string, RmbBlock>,
+  blocks: ReadonlyMap<string, TownBlock>,
   tables: { readonly buildings: BuildingTable; readonly props: PropTable },
   piecesOf: (cell: PlanCell) => readonly StandingPiece[],
 ): CityLight[] {
@@ -100,7 +100,7 @@ export function streetLamps(
 /** The lamps as `streetLamps` places them, a block a step (`steps.ts`). */
 export function* streetLampSteps(
   plan: CityPlan,
-  blocks: ReadonlyMap<string, RmbBlock>,
+  blocks: ReadonlyMap<string, TownBlock>,
   tables: { readonly buildings: BuildingTable; readonly props: PropTable },
   piecesOf: (cell: PlanCell) => readonly StandingPiece[],
 ): Generator<void, CityLight[]> {

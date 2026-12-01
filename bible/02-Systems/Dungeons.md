@@ -614,7 +614,7 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
 | 43603 | the ruin blocks | 1.2 |
 | 43604 | the ruin blocks | 1.225 |
 
-  Its yaw turns the model's +z as an RMB block's does, so its door (the forged props' `doors` quad) faces the way it
+  Its yaw turns the model's +z as a town block's does, so its door (the forged props' `doors` quad) faces the way it
   stands beside, else the ring's middle. Every player of the patrol's room is sent them in their gear. A player joins
   the patrol's room 1.5 m before an entrance's door, facing away from it, by `?entrance=<number>` on its address, or in
   a page playing alone by the room's `room_join_at`.

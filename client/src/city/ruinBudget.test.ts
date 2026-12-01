@@ -3,42 +3,48 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import type { BuildingTable, PropTable } from '../models/tables.ts';
 import { startLand } from '../rules/landRules.ts';
-import { parseBlockFile, type RmbBlock } from './blocks.ts';
+import { parseBlockFile, type TownBlock } from './blocks.ts';
 import { buildCity, type Chunk, type CityData } from './cityBuild.ts';
 import { chunkDraws, withinMiddle } from './crystalInstances.ts';
 import type { CityPlan } from './plan.ts';
 import { NEAR_M } from './tiers.ts';
 
 const content = (path: string) => readFile(new URL(`../../../content/${path}`, import.meta.url), 'utf8');
+/** Two JSON objects' texts as one object's, as the page joins the forged buildings and the town's (landTexts.ts). */
+const joinedTables = (first: string, second: string): string =>
+  `${first.slice(0, first.lastIndexOf('}'))},${second.slice(second.indexOf('{') + 1)}`;
 const LAND_WASM = new URL('../../../target/wasm32-unknown-unknown/release/land_wasm.wasm', import.meta.url);
 /** The six ruined cities' continents. */
 const RUINS = ['continent-2', 'continent-3', 'continent-5', 'continent-6', 'continent-7', 'continent-8'];
 
 /** The ruins' plans as the land's worker plans them, their blocks and the forged tables, from the repository's
  *  files. */
-async function ruinsForBudget(): Promise<{ plans: CityPlan[]; blocks: Map<string, RmbBlock>; tables: object }> {
+async function ruinsForBudget(): Promise<{ plans: CityPlan[]; blocks: Map<string, TownBlock>; tables: object }> {
   const land = await startLand(
     await readFile(LAND_WASM).catch(() => {
       throw new Error('land_wasm.wasm is not built: run `npm run wasm` first');
     }),
   );
-  const rmbText = await content('world/rmb/index.json');
-  const index = JSON.parse(rmbText) as { blocks: readonly (readonly [string, string])[] };
+  const townText = await content('world/town/index.json');
+  const index = JSON.parse(townText) as { blocks: readonly (readonly [string, string])[] };
   const files = [...new Set(index.blocks.map((row) => row[1]))].sort();
-  const texts = await Promise.all(files.map((file) => content(`world/rmb/${file}`)));
-  const [buildings, props, briefs] = await Promise.all([
+  const texts = await Promise.all(files.map((file) => content(`world/town/${file}`)));
+  const [forgedBuildings, townBuildings, props, briefs] = await Promise.all([
     content('forged/buildings.json'),
+    content('world/town/buildings.json'),
     content('forged/props.json'),
     content('world/briefs.json'),
   ]);
-  const builders = `"rmbBlocks":[${texts.join(',')}],"forged":{"buildings":${buildings},"props":${props}},"briefs":${briefs}`;
+  // the forged buildings joined by the town's, as the page joins them
+  const buildings = joinedTables(forgedBuildings, townBuildings);
+  const builders = `"townBlocks":[${texts.join(',')}],"forged":{"buildings":${buildings},"props":${props}},"briefs":${briefs}`;
   const layout = await content('world/layout.json');
   const plans: CityPlan[] = [];
   for (const continent of RUINS) {
-    land.open(layout, continent, await content(`world/land/${continent}.json`), true, rmbText, builders);
+    land.open(layout, continent, await content(`world/land/${continent}.json`), true, townText, builders);
     plans.push(JSON.parse(land.cityPlan() ?? 'null') as CityPlan);
   }
-  const blocks = new Map<string, RmbBlock>();
+  const blocks = new Map<string, TownBlock>();
   for (const text of texts) for (const block of parseBlockFile(text)) blocks.set(block.name, block);
   const tables = { buildings: JSON.parse(buildings) as BuildingTable, props: JSON.parse(props) as PropTable };
   return { plans, blocks, tables };

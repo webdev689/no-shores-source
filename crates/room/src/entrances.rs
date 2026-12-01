@@ -113,7 +113,7 @@ pub(crate) const MODELS: [Model; 6] = [
 ];
 
 /// An entrance: where it stands (x, y and the ground's height there), its model's yaw (radians clockwise from north,
-/// turning its +z as an RMB block's yaw does), and which of MODELS it is.
+/// turning its +z as a town block's yaw does), and which of MODELS it is.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Entrance {
     pub at: [f64; 3],

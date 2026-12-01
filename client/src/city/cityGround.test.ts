@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import type { BuildingTable, PropTable } from '../models/tables.ts';
-import { parseBlockFile, type RmbBlock, TILES } from './blocks.ts';
+import { parseBlockFile, type TownBlock, TILES } from './blocks.ts';
 import { buildCity, cityBuildSteps, detailRuns, retaining, runs } from './cityBuild.ts';
 import { clearedGround, groundPlates, PAVED_TILE, plateSkirts, sideOf } from './cityGround.ts';
 import { MASS_FLOATS, MASS_RUIN } from './cityMasses.ts';
@@ -26,8 +26,8 @@ function madePlan(): CityPlan {
     { column: 2, row: 2, ground: 'level', level: 30, use: 'landmark' },
     { column: 1, row: 2, ground: 'level', level: 30, use: 'avenue' },
     { column: 0, row: 2, ground: 'level', level: 30, use: 'avenue' },
-    { column: 2, row: 1, ground: 'level', level: 30, use: 'block', district: 'harbour', block: 'TVRNAL01.RMB' },
-    { column: 3, row: 1, ground: 'level', level: 24, use: 'block', district: 'residential', block: 'RESIAA00.RMB' },
+    { column: 2, row: 1, ground: 'level', level: 30, use: 'block', district: 'harbour', block: 'TAVN01' },
+    { column: 3, row: 1, ground: 'level', level: 24, use: 'block', district: 'residential', block: 'HOME00' },
     { column: 2, row: 0, ground: 'shore', use: 'open' },
   ];
   const quay: Solid = {
@@ -88,10 +88,10 @@ function madePlan(): CityPlan {
   };
 }
 
-function blocksOf(): Map<string, RmbBlock> {
-  const blocks = new Map<string, RmbBlock>();
+function blocksOf(): Map<string, TownBlock> {
+  const blocks = new Map<string, TownBlock>();
   for (const file of ['taverns.json', 'homes.json'])
-    for (const block of parseBlockFile(content(`world/rmb/${file}`))) blocks.set(block.name, block);
+    for (const block of parseBlockFile(content(`world/town/${file}`))) blocks.set(block.name, block);
   return blocks;
 }
 
@@ -118,7 +118,7 @@ test("each levelled cell gets a plate at its level, its tiles its block's or pav
     const slot = ((row * TILES + k) * plates.width + column * TILES + k) * 2;
     return [plates.tiles[slot], plates.tiles[slot + 1]];
   };
-  const tavern = parseBlockFile(content('world/rmb/taverns.json')).find((block) => block.name === 'TVRNAL01.RMB');
+  const tavern = parseBlockFile(content('world/town/taverns.json')).find((block) => block.name === 'TAVN01');
   assert.ok(tavern);
   assert.ok(tile(2, 1, 3)[0] >= 100, "a block's cell wears its terrain tiles");
   assert.deepEqual(tile(1, 2, 7), [7, PAVED_TILE], "an avenue's middle is paved");
@@ -158,12 +158,15 @@ test("a plate's skirt hangs only on the sides with nothing as high beside it", (
 
 test('a made-up city is built: every piece of its blocks placed near, its masses and hulls, its solids', () => {
   const tables = {
-    buildings: JSON.parse(content('forged/buildings.json')) as BuildingTable,
+    buildings: {
+      ...JSON.parse(content('forged/buildings.json')),
+      ...JSON.parse(content('world/town/buildings.json')),
+    } as BuildingTable,
     props: JSON.parse(content('forged/props.json')) as PropTable,
   };
   const blocks = blocksOf();
   const data = buildCity(madePlan(), { climate: 'temperate', season: 'summer' }, blocks, tables);
-  const pieces = ['TVRNAL01.RMB', 'RESIAA00.RMB'].reduce((sum, name) => {
+  const pieces = ['TAVN01', 'HOME00'].reduce((sum, name) => {
     const block = blocks.get(name);
     return sum + (block ? block.buildings.length + block.props.length : 0);
   }, 0);
@@ -236,7 +239,10 @@ function drawingFingerprint(data: ReturnType<typeof buildCity>): string {
 }
 
 const TABLES = {
-  buildings: JSON.parse(content('forged/buildings.json')) as BuildingTable,
+  buildings: {
+    ...JSON.parse(content('forged/buildings.json')),
+    ...JSON.parse(content('world/town/buildings.json')),
+  } as BuildingTable,
   props: JSON.parse(content('forged/props.json')) as PropTable,
 };
 const TEMPERATE = { climate: 'temperate', season: 'summer' } as const;
@@ -273,7 +279,7 @@ test('a city built a few steps a frame, at any budget, is the very city built in
 
 test("a port city's drawing is as it was before ruins were laid", () => {
   const port = buildCity({ ...madePlan(), ruined: false, wrecks: [] }, TEMPERATE, blocksOf(), TABLES);
-  assert.equal(drawingFingerprint(port), 'ad495f2a');
+  assert.equal(drawingFingerprint(port), 'bab46e39');
   assert.ok(!port.ruined && [...port.near.values()].flat().every((each) => each.cut === 0));
 });
 

@@ -3,7 +3,7 @@
 //! section and spawns, an exact window of the ground over the section and past it, and the boxes a body runs into
 //! there.
 
-use city::rmb::Blocks;
+use city::blocks::Blocks;
 use city::stations::StationKind;
 use land::edits::Edits;
 use land::ground::Ground;
@@ -176,7 +176,7 @@ fn answers_gear(kind: StationKind) -> bool {
     kind != StationKind::Chandler
 }
 
-/// What a continent's layouts are built with: the RMB blocks' contents and the forged models' boxes, and every
+/// What a continent's layouts are built with: the town blocks' contents and the forged models' boxes, and every
 /// node's brief.
 #[derive(Debug, Clone, Default)]
 pub struct Builders {
@@ -318,17 +318,20 @@ pub fn lock(nodes: &mut [NodeFile], open: &[String]) {
     }
 }
 
-/// What the layouts are built with: every RMB block file beside the index, the forged models' boxes and the briefs,
-/// each left empty where the repository holds none, under the repository's `root`.
+/// What the layouts are built with: every town block file beside the index, the forged models' boxes with the town's
+/// buildings' plans among the buildings', and the briefs, each left empty where the repository holds none, under the
+/// repository's `root`.
 pub fn builders(root: &Path) -> Result<Builders, String> {
     let mut builders = Builders::default();
-    let rmb = root.join("content/world/rmb");
-    if rmb.is_dir() {
-        let mut files: Vec<PathBuf> = std::fs::read_dir(&rmb)
-            .map_err(|error| format!("{}: {error}", rmb.display()))?
+    let town = root.join("content/world/town");
+    if town.is_dir() {
+        let mut files: Vec<PathBuf> = std::fs::read_dir(&town)
+            .map_err(|error| format!("{}: {error}", town.display()))?
             .filter_map(|entry| entry.ok().map(|entry| entry.path()))
             .filter(|path| {
-                path.extension().is_some_and(|extension| extension == "json") && !path.ends_with("index.json")
+                path.extension().is_some_and(|extension| extension == "json")
+                    && !path.ends_with("index.json")
+                    && !path.ends_with("buildings.json")
             })
             .collect();
         files.sort();
@@ -342,6 +345,10 @@ pub fn builders(root: &Path) -> Result<Builders, String> {
         if path.is_file() {
             *table = layout::book::Book::measures(&read_text(&path)?)?;
         }
+    }
+    let town_buildings = town.join("buildings.json");
+    if town_buildings.is_file() {
+        builders.book.buildings.extend(layout::book::Book::measures(&read_text(&town_buildings)?)?);
     }
     let parts = forged.join("parts.json");
     if parts.is_file() {

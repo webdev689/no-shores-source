@@ -119,6 +119,15 @@ export const WALL_FAMILIES: Readonly<Record<number, WallFamily>> = {
   458: { face: 'blocks', material: 'stone', moss: 0.08, vines: 0.1, window: { kind: 'lattice', frame: 'woodRed', lead: 'woodRed' } },
   461: { face: 'blocks', material: 'stone', posts: 'wood', vines: 0.08, window: { kind: 'gothic', frame: 'wood', lead: 'iron' } },
   464: { face: 'blocks', material: 'stoneDark', vines: 0.7, window: { kind: 'lattice', frame: 'iron', lead: 'iron' } },
+  // ---- the town's own buildings (crates/town), each family an archive of the game's own -------------------------
+  1060: { face: 'plaster', material: 'plasterWhite', frame: 'timber', brace: true, window: { kind: 'shutters', frame: 'woodPale', lead: 'woodPale', shutters: 'clothGreen', sill: 'stone' } },
+  1061: { face: 'blocks', material: 'stone', quoin: 'stoneDark', foot: 'stoneDark', window: { kind: 'lattice', frame: 'iron', lead: 'iron' } },
+  1062: { face: 'bricks', material: 'brick', quoin: 'stone', window: { kind: 'grid', frame: 'woodDark', lead: 'woodDark', sill: 'stone' } },
+  1063: { face: 'stucco', material: 'plaster', foot: 'stone', window: { kind: 'shutters', frame: 'woodPale', lead: 'woodPale', shutters: 'woodOlive', sill: 'stone' } },
+  1064: { face: 'rubble', material: 'cobbleBrown', quoin: 'stone', window: { kind: 'shutters', frame: 'stone', lead: 'woodDark', shutters: 'clothGreen' } },
+  1065: { face: 'planks', material: 'wood', foot: 'stone', window: { kind: 'grid', frame: 'woodDark', lead: 'woodDark' } },
+  1066: { face: 'herringbone', material: 'brickDark', frame: 'timber', brace: true, window: { kind: 'lattice', frame: 'iron', lead: 'iron' } },
+  1067: { face: 'plaster', material: 'sandstone', quoin: 'brickTan', top: 'brickTan', window: { kind: 'arch', frame: 'sandstone', lead: 'iron' } },
 };
 
 /** The city specials: a painted timber frame round plaster panels, its colour the record's own. */

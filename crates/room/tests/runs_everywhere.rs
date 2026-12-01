@@ -52,7 +52,7 @@ fn fails_on(only: &str) -> Vec<(String, &'static str, String)> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let read = |path: &str| std::fs::read_to_string(root.join(path)).expect("the world's files are in the repository");
     let world = world::layout::parse(&read("content/world/layout.json")).expect("the layout parses");
-    let city = city::rmb::Blocks::from_index(&read("content/world/rmb/index.json")).expect("the RMB index reads");
+    let city = city::blocks::Blocks::from_index(&read("content/world/town/index.json")).expect("the town library's index reads");
     let wanted = [
         ("Test Ledge", RunKind::Ledge, RunPlace::Rock),
         ("Test Gorge", RunKind::Gorge, RunPlace::Beyond),

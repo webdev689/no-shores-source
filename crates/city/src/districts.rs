@@ -1,9 +1,10 @@
 //! Stages C and D: World 2.0's districts, each kind seeded where its rule wants it and every built cell given to the
-//! nearest seed, then each district's cells filled with RMB blocks of its own kinds, as Daggerfall's towns mix them.
+//! nearest seed, then each district's cells filled with the town library's blocks of its own kinds, mixed as a town's
+//! are.
 
 use crate::footprint::Footprint;
 use crate::grid::{CELL_M, Grid, REACH_CELLS, SIDE_CELLS, index};
-use crate::rmb::Blocks;
+use crate::blocks::Blocks;
 use crate::terraces::Footing;
 use crate::{Use, footprint::Stop};
 use land::exact::{noise2, rand01};
@@ -33,17 +34,13 @@ const SEEDS: [(District, usize); 6] = [
 
 /// The blocks a district stands, as shares out of ten: its own kinds first, then the houses and shops round them.
 fn mix(district: District) -> &'static [(u32, &'static [&'static str])] {
-    const SHOPS: &[&str] = &["ALCH", "ARMR", "BANK", "BOOK", "CLOT", "FURN", "GEMS", "GENR", "LIBR", "PAWN", "WEAP"];
-    const GUILDS: &[&str] = &[
-        "MAGE", "FIGH", "DARK", "THIE", "KCAN", "KDRA", "KFLA", "KHAW", "KHOR", "KOWL", "KRAV", "KROS", "KSCA", "KWHE",
-    ];
     match district {
-        District::Market => &[(3, &["MARK"]), (5, SHOPS), (2, &["TVRN"])],
-        District::Noble => &[(4, &["PALA"]), (4, &["MANR"]), (2, &["BANK", "LIBR", "GEMS"])],
-        District::Temple => &[(5, &["TEMP"]), (2, &["GRVE"]), (3, &["RESI"])],
-        District::Guild => &[(5, GUILDS), (2, SHOPS), (3, &["RESI"])],
-        District::Harbour => &[(4, &["TVRN"]), (2, &["GENR", "PAWN", "MARK"]), (4, &["RESI"])],
-        District::Residential => &[(7, &["RESI"]), (2, SHOPS), (1, &["TVRN"])],
+        District::Market => &[(3, &["MRKT"]), (5, &["SHOP"]), (2, &["TAVN"])],
+        District::Noble => &[(4, &["PALC"]), (4, &["MANR"]), (2, &["BANK"])],
+        District::Temple => &[(5, &["TMPL"]), (2, &["GRVE"]), (3, &["HOME"])],
+        District::Guild => &[(5, &["HALL"]), (2, &["SHOP"]), (3, &["HOME"])],
+        District::Harbour => &[(4, &["TAVN"]), (2, &["SHOP", "MRKT"]), (4, &["HOME"])],
+        District::Residential => &[(7, &["HOME"]), (2, &["SHOP"]), (1, &["TAVN"])],
     }
 }
 
@@ -135,7 +132,7 @@ pub fn fill(grid: &Grid, footings: &[Footing], uses: &mut [Use], footprint: &Foo
         let (column, row) = (at % SIDE_CELLS, at / SIDE_CELLS);
         let roll = (rand01(seed, &[5, column as i64, row as i64]) * 10.0) as u32;
         let mut share = 0;
-        let mut family: &[&str] = &["RESI"];
+        let mut family: &[&str] = &["HOME"];
         for (part, prefixes) in mix(district) {
             share += part;
             if roll < share {

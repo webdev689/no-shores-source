@@ -49,10 +49,24 @@ const ROOFS: Readonly<Record<number, readonly (readonly [RoofKind, string])[]>> 
     ['slate', 'slate'],
     ['shingles', 'shingle'],
   ],
+  // the town's own buildings (crates/town)
+  1069: [
+    ['slate', 'slate'],
+    ['tiles', 'roofTile'],
+    ['shingles', 'shingle'],
+    ['straw', 'thatch'],
+  ],
 };
 
 /** Each climate's doors, record by record. */
 const DOORS: Readonly<Record<number, readonly (readonly [DoorOptions['kind'], string])[]>> = {
+  // the town's own buildings (crates/town)
+  1074: [
+    ['strapped', 'woodDark'],
+    ['xbrace', 'woodPale'],
+    ['clad', 'wood'],
+    ['grille', 'woodDark'],
+  ],
   74: [
     ['strapped', 'woodPale'],
     ['xbrace', 'woodPale'],

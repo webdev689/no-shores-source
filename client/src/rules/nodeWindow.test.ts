@@ -112,7 +112,7 @@ test('the runs over three nodes’ windows, cut by the land’s door, move to th
       continent,
       editsText,
       true,
-      laidOut ? texts.rmbText : null,
+      laidOut ? texts.townText : null,
       laidOut ? texts.buildersText : null,
     );
     const laid = JSON.parse(land.layouts()) as { id: string; spawns: [number, number][] }[];

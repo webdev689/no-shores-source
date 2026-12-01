@@ -159,9 +159,9 @@ fn content(path: &str) -> serde_json::Value {
 }
 
 #[test]
-fn the_entrance_models_are_the_forged_props_doors_raised_as_the_dungeon_blocks_raise_them() {
+fn the_entrance_models_are_the_forged_props_doors_raised_as_the_cave_blocks_raise_them() {
     let props = content("forged/props.json");
-    let places = content("world/rmb/places.json");
+    let caves = content("world/town/caves.json");
     let near = |first: f64, second: &serde_json::Value| (first - second.as_f64().expect("a number")).abs() < 1e-9;
     for model in MODELS {
         let prop = &props[model.id.to_string()];
@@ -174,24 +174,18 @@ fn the_entrance_models_are_the_forged_props_doors_raised_as_the_dungeon_blocks_r
         let normal = door["n"].as_array().expect("a normal");
         assert!(model.normal.iter().zip(normal).all(|(own, theirs)| near(*own, theirs)), "{}'s normal", model.id);
         let mut stood = 0;
-        for block in places.as_array().expect("blocks") {
-            if !block["name"].as_str().is_some_and(|name| name.starts_with("DUNG") || name.starts_with("RUIN")) {
-                continue;
-            }
-            for row in ["buildings", "props"].iter().flat_map(|rows| block[rows].as_array().into_iter().flatten()) {
+        for block in caves.as_array().expect("blocks") {
+            for row in block["props"].as_array().into_iter().flatten() {
                 if row[0].as_u64() == Some(u64::from(model.id)) {
                     assert!(near(model.lift, &row[3]), "{} stands {} up in {}", model.id, row[3], block["name"]);
                     stood += 1;
                 }
             }
         }
-        assert!(stood > 0, "a dungeon or a ruin block stands {}", model.id);
+        // the boulder and the great tree stand only by their numbers on the wire: no block stands them
+        let drawn = !matches!(model.id, 42000 | 42001);
+        assert_eq!(stood > 0, drawn, "a cave block stands {} only if it is drawn", model.id);
     }
-    let first = |name: &str| {
-        let block = places.as_array().expect("blocks").iter().find(|block| block["name"] == name).expect(name);
-        block["buildings"][0][0].as_u64()
-    };
-    assert_eq!((first("DUNGAA00.RMB"), first("DUNGAA01.RMB")), (Some(42000), Some(42001)));
 }
 
 #[test]

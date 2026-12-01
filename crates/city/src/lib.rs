@@ -1,5 +1,5 @@
 //! A port city's plan from its site, the same on the server and in every browser: World 2.0's settlement stages at a
-//! city's scale (footprint, ways in, districts, terraces), its cells filled with Daggerfall's RMB blocks for the
+//! city's scale (footprint, ways in, districts, terraces), its cells filled with the town library's blocks for the
 //! forged models, its wall and harbour, its landmark, and its social space. Only the social space is walked; the rest
 //! is seen. A city that is not a port is planned the same way and then laid in ruins (`ruins`).
 
@@ -20,7 +20,7 @@ pub mod mail;
 pub mod modules;
 pub mod overtaken;
 pub mod ramps;
-pub mod rmb;
+pub mod blocks;
 pub mod rock;
 pub mod ruins;
 pub mod social;
@@ -34,7 +34,7 @@ use crate::districts::{District, fill};
 use crate::footprint::{Footprint, SHORE_M};
 use crate::grid::{Grid, SIDE_CELLS, index};
 use crate::landmarks::{Site, landmark};
-use crate::rmb::Blocks;
+use crate::blocks::Blocks;
 use crate::social::{Social, plaza};
 use crate::solids::Solid;
 use crate::terraces::{Footing, footings, rounded};
@@ -59,7 +59,7 @@ pub enum Use {
     Landmark,
     /// An avenue or a gate's square.
     Avenue,
-    /// A block of a district: the RMB block that stands in it.
+    /// A block of a district: the town block that stands in it.
     Block { district: District, block: String },
 }
 

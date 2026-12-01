@@ -9,7 +9,7 @@ import {
   groundTiles,
   parseBlockFile,
   placed,
-  type RmbBlock,
+  type TownBlock,
   TILE_M,
   TILES,
   toWorld,
@@ -17,8 +17,11 @@ import {
 } from './blocks.ts';
 
 const content = (path: string): string => readFileSync(new URL(`../../../content/${path}`, import.meta.url), 'utf8');
-const buildings = JSON.parse(content('forged/buildings.json')) as BuildingTable;
-const taverns = parseBlockFile(content('world/rmb/taverns.json'));
+const buildings = {
+  ...JSON.parse(content('forged/buildings.json')),
+  ...JSON.parse(content('world/town/buildings.json')),
+} as BuildingTable;
+const taverns = parseBlockFile(content('world/town/taverns.json'));
 const known = new Map<number, ReturnType<typeof buildingMasses>>();
 const massesOf = (id: number) => known.get(id) ?? known.set(id, buildingMasses(buildings, id)).get(id) ?? [];
 
@@ -39,7 +42,7 @@ test("an unturned model faces north, the way a block's rows count against", () =
 test("a block's ground decodes to records, quarter turns and flips read as half turns, markers as grass", () => {
   const bytes = new Uint8Array(256);
   bytes.set([1, 1 | 64, 3 | 128, 7 | 64 | 128, 60]);
-  const block: RmbBlock = { name: 'MADE.RMB', buildings: [], props: [], ground: btoa(String.fromCharCode(...bytes)) };
+  const block: TownBlock = { name: 'MADE00', buildings: [], props: [], ground: btoa(String.fromCharCode(...bytes)) };
   const tiles = groundTiles(block);
   assert.equal(tiles.length, TILES * TILES);
   assert.deepEqual(tiles.slice(0, 5), [
@@ -54,16 +57,16 @@ test("a block's ground decodes to records, quarter turns and flips read as half 
 test('the files a plan needs are named from the index', () => {
   const index = JSON.stringify({
     blocks: [
-      ['TVRNAL01.RMB', 'taverns.json'],
-      ['RESIAA00.RMB', 'homes.json'],
+      ['TAVN01', 'taverns.json'],
+      ['HOME00', 'homes.json'],
     ],
   });
-  assert.deepEqual(blockFiles(index, ['RESIAA00.RMB', 'TVRNAL01.RMB', 'NONE.RMB']), ['homes.json', 'taverns.json']);
+  assert.deepEqual(blockFiles(index, ['HOME00', 'TAVN01', 'NONE00']), ['homes.json', 'taverns.json']);
 });
 
 /** Each ground-floor door of a block, placed: whether two metres out from it is a dirt or edge tile, and clear of
  *  every building of the block. */
-function doorsOf(block: RmbBlock): { onDirt: boolean; clear: boolean }[] {
+function doorsOf(block: TownBlock): { onDirt: boolean; clear: boolean }[] {
   const tiles = groundTiles(block);
   const places = block.buildings.map((row) => ({ row, place: placed([0, 0], 0, row) }));
   const doors: { onDirt: boolean; clear: boolean }[] = [];
@@ -98,18 +101,18 @@ function doorsOf(block: RmbBlock): { onDirt: boolean; clear: boolean }[] {
   return doors;
 }
 
-test('every ground-floor door of TVRNAL01 opens onto its street, dirt or a dirt edge, clear of every building', () => {
-  const block = taverns.find((each) => each.name === 'TVRNAL01.RMB');
+test('every ground-floor door of TAVN01 opens onto its lane, dirt or a dirt edge, clear of every building', () => {
+  const block = taverns.find((each) => each.name === 'TAVN01');
   assert.ok(block);
   const doors = doorsOf(block);
-  assert.ok(doors.length >= 15, `${doors.length} doors`);
+  assert.ok(doors.length >= 7, `${doors.length} doors`);
   assert.ok(
     doors.every((door) => door.onDirt && door.clear),
     JSON.stringify(doors),
   );
 });
 
-test('across the tavern blocks nine doors in ten open onto dirt, as the RMB note says', () => {
+test('across the tavern blocks nine doors in ten open onto dirt, as the towns stood before', () => {
   const doors = taverns.flatMap(doorsOf);
   const onDirt = doors.filter((door) => door.onDirt).length;
   assert.ok(onDirt / doors.length >= 0.9, `${onDirt} of ${doors.length}`);

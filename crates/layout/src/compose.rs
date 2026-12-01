@@ -1,10 +1,10 @@
-//! Which RMB blocks each area stands and how: a hamlet is a tavern, houses, a shop and a temple in a cluster of one to
+//! Which town blocks each area stands and how: a hamlet is a tavern, houses, a shop and a temple in a cluster of one to
 //! four blocks; a farm, a ruin, a keep, a graveyard, a coven, a shrine and a cave's mouth are each one block of their
 //! kind. Every block is tried at all four quarter turns (and a cluster in each of its shapes) and stands where the
 //! land holds most of its buildings. No block is used twice in one layout.
 
 use crate::areas::Area;
-use crate::book::{Book, RmbBlock};
+use crate::book::{Book, TownBlock};
 use crate::brief::AreaKind;
 use crate::field::Field;
 use crate::seat::{Seating, fit, seat};
@@ -15,25 +15,23 @@ use std::collections::BTreeSet;
 
 /// The block families an area of a kind stands, one list a block: a hamlet's tavern, houses, shop and temple.
 fn families(kind: AreaKind, blocks: u8) -> Vec<&'static [&'static str]> {
-    const ONE_BLOCK_TOWNS: &[&str] = &["WAY0", "WAY1", "WAY2", "WAY3", "WAY5", "WAY6", "WAY7", "WAY8"];
-    const SHOPS: &[&str] = &["GENR", "ALCH", "ARMR", "WEAP", "CLOT", "PAWN"];
     match kind {
-        AreaKind::Hamlet if blocks <= 1 => vec![ONE_BLOCK_TOWNS],
+        AreaKind::Hamlet if blocks <= 1 => vec![&["VILL"]],
         AreaKind::Hamlet => {
-            [&["TVRN"][..], &["RESI"], SHOPS, &["TEMP"]].into_iter().take(usize::from(blocks.min(4))).collect()
+            [&["TAVN"][..], &["HOME"], &["SHOP"], &["TMPL"]].into_iter().take(usize::from(blocks.min(4))).collect()
         }
         AreaKind::Farm => vec![&["FARM"]],
         AreaKind::Ruin => vec![&["RUIN"]],
-        AreaKind::Keep => vec![&["CAST"]],
+        AreaKind::Keep => vec![&["KEEP"]],
         AreaKind::Graveyard => vec![&["GRVE"]],
-        AreaKind::Coven => vec![&["WITC"]],
-        AreaKind::Shrine => vec![&["SHRI"]],
-        AreaKind::Cave => vec![&["DUNG"]],
+        AreaKind::Coven => vec![&["COVN"]],
+        AreaKind::Shrine => vec![&["SHRN"]],
+        AreaKind::Cave => vec![&["CAVE"]],
         _ => Vec::new(),
     }
 }
 
-/// Whether an area of a kind stands RMB blocks.
+/// Whether an area of a kind stands town blocks.
 #[must_use]
 pub fn stands_blocks(kind: AreaKind) -> bool {
     !families(kind, 1).is_empty()
@@ -97,11 +95,11 @@ pub fn stand(
     for (number, area) in areas.iter().enumerate().filter(|(number, _)| !moduled.get(*number).copied().unwrap_or(false))
     {
         let lists = families(area.kind, blocks_wanted.get(number).copied().unwrap_or(1));
-        let chosen: Vec<&RmbBlock> = lists
+        let chosen: Vec<&TownBlock> = lists
             .iter()
             .enumerate()
             .filter_map(|(slot, prefixes)| {
-                let family: Vec<&RmbBlock> =
+                let family: Vec<&TownBlock> =
                     book.family(prefixes).into_iter().filter(|block| !used.contains(&block.name)).collect();
                 if family.is_empty() {
                     return None;

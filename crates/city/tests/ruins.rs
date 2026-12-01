@@ -49,7 +49,7 @@ fn of_the_nine_cities_only_the_port_cities_stand() {
 #[test]
 fn overlook_is_planned_as_it_was() {
     let (mut landmass, _) = land_of("continent-1");
-    let plan = city::settle(&mut landmass, &city::rmb::Blocks::default()).expect("plans").expect("a city");
+    let plan = city::settle(&mut landmass, &city::blocks::Blocks::default()).expect("plans").expect("a city");
     assert!(!plan.ruined && plan.wrecks.is_empty());
     assert_eq!(plan.name, "Overlook");
     assert!(!plan.social.stations.is_empty(), "a port city keeps its counters");
@@ -67,7 +67,7 @@ fn overlook_is_planned_as_it_was() {
 #[test]
 fn a_ruin_keeps_its_site_and_breaks_what_stands_on_it() {
     let (landmass, city) = land_of("continent-6");
-    let blocks = city::rmb::Blocks::default();
+    let blocks = city::blocks::Blocks::default();
     let ruin = plan_as(&city, &landmass.surface, &blocks, true).expect("the ruin plans");
     let port = plan_as(&city, &landmass.surface, &blocks, false).expect("the port plans");
     // Its site and plan by the same rules: the land, its nodes and the plaza's floor stand where they were.
@@ -142,7 +142,7 @@ fn a_ruin_keeps_its_site_and_breaks_what_stands_on_it() {
 #[test]
 fn a_ruin_is_overtaken_by_the_lattices_crystal_and_its_plaza_kept_clear() {
     let (landmass, city) = land_of("continent-6");
-    let blocks = city::rmb::Blocks::default();
+    let blocks = city::blocks::Blocks::default();
     let ruin = plan_as(&city, &landmass.surface, &blocks, true).expect("the ruin plans");
     let port = plan_as(&city, &landmass.surface, &blocks, false).expect("the port plans");
     let crystal = |solids: &[city::solids::Solid]| {
@@ -188,7 +188,7 @@ fn every_ruins_crown_stands_on_what_its_landmark_kept() {
             continue;
         }
         let landmass = land::landmass::generate(continent, edits).expect("the continent generates");
-        let ruin = plan_as(&city, &landmass.surface, &city::rmb::Blocks::default(), true).expect("the ruin plans");
+        let ruin = plan_as(&city, &landmass.surface, &city::blocks::Blocks::default(), true).expect("the ruin plans");
         let (crystal, kept): (Vec<&city::solids::Solid>, Vec<&city::solids::Solid>) =
             ruin.landmark.iter().partition(|solid| solid.material == Material::Crystal);
         let bodies: Vec<_> =
