@@ -338,11 +338,14 @@ pub fn plan(
         .iter()
         .map(|zone| [zone.fire[0], zone.fire[1], zone.fire[0], zone.fire[1], landings::FIRE_REACH_M])
         .collect();
+    // And the runs' cut floors, so no pier stands in a run's way.
+    let run_cuts = sculpt.runs.iter().map(|&[x1, y1, x2, y2, half, ..]| [x1, y1, x2, y2, half]);
     let cuts: Vec<[f64; 5]> = caverns
         .iter()
         .flat_map(caverns::Cavern::floors)
         .chain(ledges.iter().map(ledges::Ledge::cut))
         .chain(fires.iter().copied())
+        .chain(run_cuts)
         .collect();
     works::build(&mut kit, &areas, (&paths, works::Kept { ways: &kept, cuts: &cuts }), &sculpt.outcrops, &carved);
     for cavern in &caverns {

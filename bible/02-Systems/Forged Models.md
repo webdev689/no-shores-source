@@ -14,7 +14,7 @@ code:
   - client/src/models/doors.ts#withDoors
   - client/src/models/parts.ts#partBuilder
   - content/world/town/buildings.json
-  - client/src/models/forgedBuildings.json
+  - content/fixtures/forgedBuildings.json
   - content/forged/props.json
   - content/forged/roomkit.json
   - content/forged/parts.json
@@ -37,7 +37,7 @@ but one: the well house (props 43202 and 43204), whose posts run up to carry its
 
 | Table | Pieces | What it measures |
 |---|---|---|
-| `content/world/town/buildings.json` | 851 | The box, a plan of wings on a 0.4 m grid (each wing's eaves, ridge and rectangles, its covered ways, steps and platforms), the pictures the walls, roofs and glass wear, and the doors, by model id from 1,000,000,000 |
+| `content/world/town/buildings.json` | 840 | The box, a plan of wings on a 0.4 m grid (each wing's eaves, ridge and rectangles, its covered ways, steps and platforms), the pictures the walls, roofs and glass wear, and the doors, by model id from 1,000,000,000 |
 | `props.json` | 434 | The box, the three pictures the piece wears most, its doors, a board's top cover, a canopy bed's bedding and a tall rock's relief |
 | `parts.json` | 255 | The boxes a prop's drawn shape fills (14,671), for each piece its box alone does not keep to, written from the forge |
 | `roomkit.json` | 751 | The box, the pictures, each face square to an axis as a rectangle on its plane, each sloped face as its triangles, and the doors |
@@ -46,7 +46,7 @@ A page fetches and parses the table it needs and hands it to the layer, which re
 
 DFO's 387 buildings, measured from Daggerfall's, no longer stand in the game
 ([[World 2.0 Grows Every Town With Its Own Buildings, and Daggerfall's Town Blocks Go]]). Their table is kept as
-`client/src/models/forgedBuildings.json`, a fixture the drawer's and the textures' tests build from, so the forge
+`content/fixtures/forgedBuildings.json`, a fixture the drawer's and the textures' tests build from, so the forge
 keeps building every part of a plan (covered ways, steps, curved halls) the town's buildings do not use yet.
 
 ## The model

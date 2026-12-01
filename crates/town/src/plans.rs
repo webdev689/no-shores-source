@@ -1,5 +1,5 @@
 //! A building of our own: its plan made from its plot, in the form the forged buildings' table keeps a building
-//! (the Forged Models note), so the Building Forge draws it (walls windowed a storey apart, its pitched
+//! (`client/src/models/tables.ts`), so the Building Forge draws it (walls windowed a storey apart, its pitched
 //! masses gabled or hipped by its own seed, a flat one with a parapet) and a walk-in building is furnished from it.
 //! Its front is its -z side, where its door opens; a balcony stands over the door on an upper floor, a ledge runs round
 //! its other three sides, and a lower wing may stand behind it, as World 2.0's prefabs are massed.

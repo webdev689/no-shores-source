@@ -30,7 +30,7 @@ const NODE_RUN_HASH = pinned('node.run');
 type Phase = readonly [number, number, number, number, boolean, boolean];
 
 /** Where the run over a whaleback of the Saltgrass Downs starts, and the bearing it runs on, across the whaleback. */
-const OVER_A_WHALEBACK = { from: [2_807_142, 1_208_188], bearing: 1.04 } as const;
+const OVER_A_WHALEBACK = { from: [2_807_140, 1_208_189], bearing: 1.04 } as const;
 
 /** Each run starts at `from`, or at its node's first spawn where none is given. */
 const RUNS: readonly {

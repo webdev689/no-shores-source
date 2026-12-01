@@ -1,4 +1,4 @@
-//! An town block stood on open land. The block is turned by quarter turns, so its buildings stay square to the world,
+//! A town block stood on open land. The block is turned by quarter turns, so its buildings stay square to the world,
 //! but nothing else of it is square: each building is seated on its own footprint, level with the highest ground
 //! under it and on a stone plinth where the ground falls away, a building the land cannot hold (water, too steep, past
 //! the section) is left out, props stand on the ground where they are, and only the block's streets and yards are

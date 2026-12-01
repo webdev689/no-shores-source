@@ -139,8 +139,23 @@ pub fn measured(ledge: &Ledge, ground: &Ground, carved: &Sculpts) -> Option<(u32
         .find(|socket| socket.name == "top")
         .map_or(0.0, |top| top.at[2]);
     let rises = (LEAST_RISE_M - 1.0..=MOST_RISE_M).contains(&(top_m - foot_m)) && top_m - foot_m <= baked + 1e-9;
-    (rises && walked && under_steps).then_some((number, run, foot_m, top_m))
+    // The high floor walked on from the stair's top, no steeper than a body walks, so a ledge never lands at a
+    // terrace's edge.
+    let onto = (1..=(ONTO_M / ONTO_STEP_M) as i32).all(|step| {
+        let at = |step: i32| {
+            let reach = OVER_M + f64::from(step) * ONTO_STEP_M;
+            land([ledge.edge[0] + ledge.way[0] * reach, ledge.edge[1] + ledge.way[1] * reach])
+        };
+        (at(step) - at(step - 1)).abs() <= ONTO_STEP_M * ONTO_GRADE
+    });
+    (rises && walked && under_steps && onto).then_some((number, run, foot_m, top_m))
 }
+
+/// How far past a stair's top the high floor is walked, metres, the step it is sampled at, and the steepest grade it
+/// may take there: under a body's (`movement`'s slope, 1.19).
+const ONTO_M: f64 = 3.0;
+const ONTO_STEP_M: f64 = 0.25;
+const ONTO_GRADE: f64 = 1.0;
 
 /// How far apart the slot's floor and the land under a stair are sampled, and the most they may rise between two
 /// samples, or stand over the stair's steps, metres: a body's step.

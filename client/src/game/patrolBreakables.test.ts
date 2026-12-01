@@ -66,19 +66,26 @@ test("a patrol's barrel stands drawn in its box, walls the page's walk, and smas
   const barrel = breakables[number];
   assert.ok(barrel, 'a barrel stands');
   const [minX, minY, maxX, maxY, bottom, top] = barrel.at;
+  // Drawn about a point beside it, as the page draws about the eye: 32-bit positions hold only a quarter metre this far
+  // out from [0, 0].
+  const origin = [Math.floor(minX), Math.floor(minY)] as const;
   const laid = breakables.map((each) => [each.kind, each.at] as const);
   const seen = new BreaksSeen();
   const bits = Array.from({ length: Math.ceil(breakables.length / 8) }, () => 0);
   const drawn = (clock: number, standing: boolean) => {
     const mesh = meshBuilder();
     const shown = seen.frame(laid, bits, clock).shown.filter((each) => each.index === number);
-    layBreakables(mesh, downs, shown, { models: [], clay: [312, 1], wood: [364, 1] }, [0, 0], standing);
+    layBreakables(mesh, downs, shown, { models: [], clay: [312, 1], wood: [364, 1] }, origin, standing);
     return mesh.model().positions;
   };
   const standing = drawn(0, true);
   assert.ok(standing.length > 0, 'drawn standing');
   for (let vertex = 0; vertex < standing.length; vertex += 3) {
-    const [x = 0, y = 0, z = 0] = [standing[vertex], standing[vertex + 1], standing[vertex + 2]];
+    const [x = 0, y = 0, z = 0] = [
+      standing[vertex] + origin[0],
+      standing[vertex + 1] + origin[1],
+      standing[vertex + 2],
+    ];
     assert.ok(x > minX - 0.05 && x < maxX + 0.05 && y > minY - 0.05 && y < maxY + 0.05, 'within its box');
     assert.ok(z >= bottom - 0.01 && z <= top + 0.01);
   }
@@ -87,7 +94,7 @@ test("a patrol's barrel stands drawn in its box, walls the page's walk, and smas
   const lying = drawn(1 + CRUMBLE_S + 0.1, false);
   assert.ok(lying.length > 0, 'its staves drawn where it fell');
   for (let vertex = 0; vertex < lying.length; vertex += 3) {
-    const [x = 0, y = 0, z = 0] = [lying[vertex], lying[vertex + 1], lying[vertex + 2]];
+    const [x = 0, y = 0, z = 0] = [lying[vertex] + origin[0], lying[vertex + 1] + origin[1], lying[vertex + 2]];
     const across = Math.hypot(Math.max(minX - x, 0, x - maxX), Math.max(minY - y, 0, y - maxY));
     assert.ok(
       across < 1.5 && z < bottom + 0.2,

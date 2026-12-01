@@ -62,3 +62,13 @@ hips by the building's seed, or a flat one with a parapet; a ledge round three s
 upper floor; a lower wing behind. Their walls, windows, roofs and doors are the game's own texture sets: eight wall
 sets (1060 to 1067, record 3 each one's window), the roofs (1069) and the doors (1074), painted by the game's own
 painters ([[Procedural Textures]]).
+
+## The seed
+
+Each block's draws are seeded by its family's key, its number and the library's own seed (`town::SEED`). The layouts
+answer any change of blocks across a whole continent: a hamlet's track leaves its block another way, a climb takes
+another heading, a run no longer fits where it did. Of the first ten seeds tried, the chosen one met continent 1's
+layout tests best; the layouts were then mended until every one of the rooms' tests held with it (their ways, stairs,
+keeps, ledges and works kept clear of what the blocks stand). A change to the library is tried the same way:
+regenerate at a few seeds and run the rooms' tests; what fails at every seed is the layouts' to mend, what fails at
+some is the seed's.

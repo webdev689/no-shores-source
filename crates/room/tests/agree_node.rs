@@ -25,7 +25,7 @@ struct Run {
 }
 
 /// Where the run over a whaleback of the Saltgrass Downs starts, and the bearing it runs on, across the whaleback.
-const OVER_A_WHALEBACK: ([f64; 2], f64) = ([2_807_142.0, 1_208_188.0], 1.04);
+const OVER_A_WHALEBACK: ([f64; 2], f64) = ([2_807_140.0, 1_208_189.0], 1.04);
 
 const RUNS: [Run; 4] = [
     // Across the plaza into its parapet; vault it onto the terrace beyond; jump; run east along the terrace.

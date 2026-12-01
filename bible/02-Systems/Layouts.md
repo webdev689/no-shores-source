@@ -111,13 +111,16 @@ from the sea, fresh water and the claim's edge), then:
    windows a hole through its wall and the lining, its picture on both faces and its panes clear, so the room is seen
    into and out of through it. The planks stand 3 cm over the highest ground under the room (7 cm over its base at
    least, 40 cm at most), so neither the land nor the model's own floor shows through, and a body walks on them. A wing
-   tall enough has an upper floor on a slab and a stair of 0.2 m risers up to it, along a long wall and from whichever
-   end leaves every door clear: none in its wall within a metre of its run or the landing at its top, none in the end
-   wall at its foot. The well over it is 0.45 m wider than the steps on each side, more than a body's radius, so a head
-   going up beside their edge clears the slab. Its main room is furnished by its kind: a tavern's counter, hearth and
-   benches, a house's bed, hearth and wardrobe, a temple's benches and lectern, a shop's counter and shelves, a table
-   and chairs in the middle. Stone steps lead down from a door whose sill stands over the ground. Wings too low to stand
-   in, outdoor steps and platforms stay solid.
+   tall enough has an upper floor on a slab and a stair of 0.2 m risers, 1.2 m wide, up to it, along a long wall and
+   from whichever end leaves every door clear: none in its wall within a metre of its run or the landing at its top,
+   none in the end wall at its foot. It leaves 0.9 m of floor before its foot where the room is long enough, so a body
+   walks straight onto it. The well over it is 0.6 m wider than the steps on each side, so a body anywhere across them
+   clears the slab. Its main room is furnished by its kind: a tavern's counter, hearth and benches, a house's bed,
+   hearth and wardrobe, a temple's benches and lectern, a shop's counter and shelves, each kept off the stair, the
+   floor before it and a body's width beside it by its reach; and a table and chairs in the middle, or along the room's
+   longer side where a door's way in (a body's width either side of it, 2.5 m in) would cross them. Stone steps lead
+   down from a door whose sill stands over the ground. Wings too low to stand in, outdoor steps and platforms stay
+   solid.
 4. **The set pieces** of the kinds no block stands, each of forged props and the city's solids, facing the way it
    is entered: a landing's boardwalk, lanterns, stores and a beached boat; a gate's stone arch between palisades; a
    camp's palisade round tents and a fire, its gap toward the path, no stake within a cell and a metre (9 m) of the
@@ -136,8 +139,10 @@ from the sea, fresh water and the claim's edge), then:
    and bridged; two ways crossing at one place, the second's deck lying on the first's, cross by the first bridge alone
    (`pieces_land.rs` `deck_over`). A way too steep for its tier is laid as a footpath, then stepped; an area no way
    reached is
-   joined to the nearest that is. A way that ends at an area's middle stops short of what stands there (a gate's
-   arch, a tower, a hull, the wilds' standing stone), so the piece stays; in a patrol area, where two or more ways
+   joined to the nearest that is. A block's ways end at its street tile nearest its middle that keeps a track's
+   half-width and a metre off every building (the nearest of all where none does). A way that ends at an area's
+   middle stops short of what stands there (a gate's arch, a tower, a hull, the wilds' standing stone), a way of one
+   straight segment as any other, so the piece stays; in a patrol area, where two or more ways
    stop at that rim, a footpath runs round it from each way's end to the next by bearing, the widest gap between them
    left open, so the ways meet as a body walks round the piece (`clearing::round_rim`; not round a plot). Each is laid
    as close round as it keeps on dry walkable land a way's half-width and a metre off every building, every prop over
@@ -162,7 +167,8 @@ from the sea, fresh water and the claim's edge), then:
    bend; and once the ways are laid, every prop whose footprint reaches onto a way's width, the set pieces' small solids
    in a way's path (a lantern, a fire's stones), with what stands on them, and each building not walked into that a way
    runs through near its block (a yard's wall), with its pad and plinth, are left out, and a way bends round the corner
-   of a building walked into rather than graze it. A way may not cross a cell reaching under a building walked into, nor
+   of a building walked into rather than graze it, a point of its own within its half-width of one pushed out past it
+   where that leaves it clear of the rest. A way may not cross a cell reaching under a building walked into, nor
    one whose middle stands under anything else or within a metre of it (`KEEP_OFF_M`), each taken at least a cell wide
    so a thin wall never slips between the grid's cells; and a work's or a wall's turned pieces are laid in lengths whose
    boxes keep close to them, each kept off the ways, as the drystone walls, the climbs' kerbs, the viaduct's piers and
@@ -239,8 +245,8 @@ from the sea, fresh water and the claim's edge), then:
 7. **The great works**, across and along the canyons, so they make the ways and the bounds, each where a work as wide
    as the great wall would keep 12 m off every outcrop (the outcrops are placed first), its pieces' boxes off every
    way's walked width and 2 m off each floor cut into the rock before them (a cavern's tunnel and hollow, a ledge's
-   slot up to its stair's top), so none stands in a cavern or over a stair: a colossal
-   ruined wall of ashlar dammed across the longest track's straightest run (the next run's where its wall would
+   slot up to its stair's top, a run's passages and beats), so none stands in a cavern, over a stair or in a run: a
+   colossal ruined wall of ashlar dammed across the longest track's straightest run (the next run's where its wall would
    cross another way but at its breach), as high as the lower of its canyon's two
    cliff tops (each the highest the carved land stands within its face) and 10 m over, its ends sunk in the cliffs,
    buttressed and battlemented, a breach broken through it where the track runs; a viaduct carried over another canyon
@@ -431,7 +437,8 @@ keep, past its edge.
   climbs) and battlemented (merlons 0.9 m wide and 1.2 m tall every 2 m on the walls' outer halves, behind the
   wall-walk), and a round turret 11 m tall, taller than the walls, stands at each corner of its ward that its way keeps
   clear of: 1.5 m off the turret's side, and 1.2 m off its box (as the run's clearing measures it, below), so no
-  turret is laid that the clearing would take away from under its merlons.
+  turret is laid that the clearing would take away from under its merlons. A keep is found only where its ward holds
+  its climb and a turret at every corner its climb does not come onto.
 - **What a body climbs** (`run_climbs`), square to the world so each box is its piece: in a keep's ward a stair of 0.2 m
   risers up the inside of the wall its way keeps furthest from to a wall-walk along it 8.4 m up, a parapet's height
   under the wall's top, and at its end a short stair onto a round turret's top at the corner, 11 m up and ringed with
@@ -581,7 +588,8 @@ Its slot, a raised floor 6.8 m wide at the low floor's level, runs from there to
 rock runs on past the stair, the slot is a cleft leading to its foot. The cliff stair ([[Modules]]) stands in it, its
 top landing 3 m onto the high floor, past where the slot and the floor blend. The shortest are tried first, twelve at
 most, each measured on the land with its slot cut: one is kept only where its stair climbs 3 to 24 m there, its slot's
-floor runs from its start to the stair's foot without a step, and no land stands over the steps as they climb. Up to
+floor runs from its start to the stair's foot without a step, no land stands over the steps as they climb, and the
+high floor runs on 3 m past the stair's top no steeper than 1 in 1, so a ledge never lands at a terrace's edge. Up to
 three are cut, 60 m apart, each keeping every stair cut before it climbing and its slot off every run's line. The
 stair's top landing (3 m, from the high floor's edge) stands at the highest the land does under it. The map joins each
 ledge's two nearest places by a `Stair`.

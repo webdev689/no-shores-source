@@ -340,6 +340,10 @@ fn fits(setting: &Setting, run: &Run, taken: &[[f64; 7]]) -> bool {
     if !ramp_clear(run, setting.areas) {
         return false;
     }
+    // A keep's ward holds its climb and its turrets: a way past a corner would leave one out.
+    if run.kind == RunKind::Keep && !crate::run_halls::ward_holds(run) {
+        return false;
+    }
     let beyond = run.place == RunPlace::Beyond;
     if beyond && off_ring(setting.claim, run.door) < OUT_PAST_M {
         return false;

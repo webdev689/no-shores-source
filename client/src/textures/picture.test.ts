@@ -18,9 +18,9 @@ import { TERRAIN_ARCHIVES } from './recipes/ground.ts';
 const table = <Table>(name: string): Table =>
   JSON.parse(readFileSync(new URL(`../../../content/forged/${name}.json`, import.meta.url), 'utf8')) as Table;
 /** The forged buildings as DFO measured them, which the game no longer stands: which of Daggerfall's pictures are
- *  walls, roofs and windows, as the recipes paint them (models/forgedBuildings.json). */
+ *  walls, roofs and windows, as the recipes paint them (content/fixtures/forgedBuildings.json). */
 const forgedBuildings = <Table>(): Table =>
-  JSON.parse(readFileSync(new URL('../models/forgedBuildings.json', import.meta.url), 'utf8')) as Table;
+  JSON.parse(readFileSync(new URL('../../../content/fixtures/forgedBuildings.json', import.meta.url), 'utf8')) as Table;
 const uses = pictureUses({ buildings: forgedBuildings(), props: table('props'), roomkit: table('roomkit') });
 
 function paint(archive: number, record: number, frame = 0): Picture {

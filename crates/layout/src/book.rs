@@ -1,7 +1,7 @@
 //! What a layout builds with: the town blocks' contents (`content/world/town/*.json`), each building's and prop's place
 //! in its block, the models' boxes (the town's `content/world/town/buildings.json`, the forged `props.json`), which say
-//! how much ground each one stands on, and the boxes each prop's drawn shape fills (`parts.json`). The browser hands the same texts
-//! to its worker, so both read the same numbers.
+//! how much ground each one stands on, and the boxes each prop's drawn shape fills (`parts.json`). The browser hands
+//! the same texts to its worker, so both read the same numbers.
 
 use serde::Deserialize;
 use std::collections::BTreeMap;

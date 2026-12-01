@@ -341,8 +341,7 @@ mod tests {
                 let share = f64::from(tenth) / 10.0;
                 let at =
                     [pair[0][0] + (pair[1][0] - pair[0][0]) * share, pair[0][1] + (pair[1][1] - pair[0][1]) * share];
-                let off = at[1] - 0.0;
-                assert!(at[0].abs() > 5.0 + reach || off >= reach - 1e-9, "{at:?} grazes the house: {ways:?}");
+                assert!(at[0].abs() > 5.0 + reach || at[1] >= reach - 1e-9, "{at:?} grazes the house: {ways:?}");
             }
         }
     }

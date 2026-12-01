@@ -5,7 +5,9 @@ import { readFileSync } from 'node:fs';
 import type { BuildingTable, KitTable, PropTable } from './tables.ts';
 
 const read = (url: URL): unknown => JSON.parse(readFileSync(url, 'utf8'));
-export const buildingTable = read(new URL('./forgedBuildings.json', import.meta.url)) as BuildingTable;
+export const buildingTable = read(
+  new URL('../../../content/fixtures/forgedBuildings.json', import.meta.url),
+) as BuildingTable;
 export const propTable = read(new URL('../../../content/forged/props.json', import.meta.url)) as PropTable;
 export const kitTable = read(new URL('../../../content/forged/roomkit.json', import.meta.url)) as KitTable;
 

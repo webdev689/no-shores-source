@@ -19,9 +19,8 @@ pub const TILES: usize = 16;
 pub const TILE_M: f64 = BLOCK_M / TILES as f64;
 /// The first of the town's buildings' model ids: past every forged model's.
 pub const FIRST_ID: u32 = 1_000_000_000;
-/// The library's seed, mixed into every block's: of the first ten tried, the one whose blocks lay continent 1's zones
-/// as their checks ask (every way clear of the walls, every door and upper floor walked to, every run a brief asks for
-/// found, a lookout's ruin on the rock). The layouts answer a change of blocks anywhere, so another may fail them.
+/// The library's seed, mixed into every block's: of the first ten tried, the one whose blocks met continent 1's layout
+/// tests best. The layouts answer a change of blocks anywhere on a continent, so another seed shifts what they find.
 pub const SEED: u32 = 4 << 16;
 
 /// One block as the town library keeps it: a building is `[model, x, y, z, yaw, building type, record]`, a prop

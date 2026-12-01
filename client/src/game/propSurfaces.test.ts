@@ -9,7 +9,7 @@ import { DRAW_SHADER, PART_SURFACES } from '../islands/isleShader.ts';
 import { PLAIN_SURFACES } from '../city/plainColours.ts';
 import { CLOTH_COLOURS, pictureBook } from '../city/pictures.ts';
 import props from '../../../content/forged/props.json' with { type: 'json' };
-import buildings from '../models/forgedBuildings.json' with { type: 'json' };
+import buildings from '../../../content/fixtures/forgedBuildings.json' with { type: 'json' };
 import roomkit from '../../../content/forged/roomkit.json' with { type: 'json' };
 import { PALETTE_RGB } from '../textures/palette.ts';
 import {

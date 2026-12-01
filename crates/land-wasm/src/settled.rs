@@ -35,8 +35,8 @@ pub fn blocks_from(request: &Value) -> Result<Blocks, String> {
 }
 
 /// What a request gives the layouts to build with: `townBlocks`, the town library's block files' lists; `forged`, the
-/// town's buildings (`buildings`) and the forged props' tables (`props` and their `parts`); `briefs`, every node's brief; `regions`, the
-/// regions' table that names each brief's region. Each missing part is empty.
+/// town's buildings (`buildings`) and the forged props' tables (`props` and their `parts`); `briefs`, every node's
+/// brief; `regions`, the regions' table that names each brief's region. Each missing part is empty.
 pub fn book_from(request: &Value) -> Result<(Book, Briefs), String> {
     let mut book = Book::default();
     if let Some(files) = request["townBlocks"].as_array() {
