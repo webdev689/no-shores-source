@@ -3,12 +3,12 @@
 // lantern's glass glowing, no flame seen, its light at the lantern; a module's every open flame (a candle's, a
 // brazier's, a sconce's); the Beacon's great fire burning round the foot of its glass; a sunstone breathing. A ruin
 // has none: its glow is put out (the city crate's `ruins`).
-import { coalsFire, type FirePlace, glowLamp, type LampPlace, lanternLamp, seedAt } from '../sky/lamps.ts';
+import { bowlFire, type FirePlace, glowLamp, type LampPlace, lanternLamp, seedAt } from '../sky/lamps.ts';
 import { moduleFlames } from './moduleFlames.ts';
 import { LIGHT_CELL_M, moduleLights } from './moduleLights.ts';
 import { moduleHeight } from './modules.ts';
 import type { CityPlan, Solid } from './plan.ts';
-import { solidTurn } from './solidMesh.ts';
+import { isCoals, solidTurn } from './solidMesh.ts';
 
 type Point = readonly [number, number, number];
 
@@ -18,11 +18,6 @@ export interface CityLights {
   readonly fires: FirePlace[];
 }
 
-/** How wide, metres, a glowing solid that is no lantern stands at the least: coals a fire burns on (a brazier's, a
- *  hoop's, a watchtower's). A pyramid is always a camp fire's. */
-const COALS_LEAST_M = 0.65;
-/** How wide a glowing solid stands at the least to be a lantern room's glass (the lighthouse's), not coals. */
-const LANTERN_ROOM_LEAST_M = 2;
 /** How wide a glowing column stands at the least to be the Beacon's glass, its fire burning round its foot. */
 const BEACON_LEAST_M = 8;
 /** The Beacon's fires round its foot, each along one side of the ring, how tall they burn and how far out. */
@@ -92,8 +87,7 @@ function lightOf(solid: Solid, into: CityLights, modules: Set<string>): void {
   }
   if (solid.shape === 'dome') into.lamps.push(glowLamp(middle, largest, seedAt(middle), 'stone'));
   else if (solid.shape === 'column' && wide >= BEACON_LEAST_M) beacon(solid, into, middle, largest);
-  else if (solid.shape === 'pyramid' || (wide >= COALS_LEAST_M && wide < LANTERN_ROOM_LEAST_M))
-    into.fires.push(coalsFire([solid.at[0], solid.at[1], solid.at[2] + height], wide, height));
+  else if (isCoals(solid)) into.fires.push(bowlFire(solid.at, wide, height));
   else lantern(into, middle, largest);
 }
 

@@ -22,11 +22,17 @@ Said of the 3D light fixtures:
 > no smoke at all and smoke rising straight, never leaning with the wind: "No smoke at all", the option that read: "As
 > built now: a fire indoors shows its flames and embers, no smoke."
 
+> Told after the pass merged that "The braizers in the town are STILL a 3d object", and asked whether they meant "the
+> four big ones in the plaza, two either side of the obelisk": "Yes, the plaza's four". Asked what should show under the
+> fire in those braziers' bowls instead of the solid glowing lump of coals: "Only the fire", the option that read: "The
+> glowing lump goes; the game's fire burns down into the bowl, filling it."
+
 ## What it settles
 
 - Every brazier, fire pit and candle, wherever it stands, burns the game's own fire at each of its flames, in place of
   a solid glowing shape.
 - Inside an interior (a dungeon, a home, the cabin, under a roof), a fire draws no smoke at all.
+- A brazier's coals are not drawn: the fire fills its bowl.
 
 Builds on [[A Player's Feedback as Claude Acts On It]] ("Candles, braziers in pairs, a glow beside glass"), which kept
 these glowing shapes, and on [[Lights as Claude Builds Them]].
@@ -48,3 +54,4 @@ these glowing shapes, and on [[Lights as Claude Builds Them]].
 | Where a fire is inside | A solid straight over it within 60 m (a ceiling, a roof, a cave's roof); under ground, a Breach's run, a home and the cabin have no wind at all, their pieces' fires burned by their own scene apart from the land's | The place's solids on foot already hold its smoke short of walls |
 | Which fires the roof test counts indoors | A solid within 60 m straight over a fire's middle, or the fire standing inside one solid (a building stored as one box), keeps it indoors; an eave, an awning or a bridge over a fire does too, as "under a roof". Checked on Overlook's own solids: 62 of its 84 fires stand under one (its hall's 13 m roof, a candle stall's awning 2 m up, the Beacon's eight under its crown 24 m up); none stands inside a box. An island's solids were not checked | The owner's words name "under a roof" among the interiors; a ray from inside a solid never meets it, so the test looks down from the roof's reach |
 | What a fire inside draws | Its embers and its tongues rise straight, as in a calm | The owner's "No smoke at all" settles the smoke |
+| Every bed of coals as the plaza's braziers | A hoop's, a camp fire's and a watchtower's coals in a city's or a layout's plan are not drawn either, the fire filling them; an island's camp embers, drawn by its own meshes, keep theirs | "Everywhere": the owner named the plaza's four; the islands' embers are another drawer's, left for the owner to see |

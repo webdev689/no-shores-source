@@ -467,8 +467,23 @@ function arch(half: [number, number], height: number, opening: number, surface: 
   return faces;
 }
 
-/** The solid's faces in its own frame. */
+/** How wide, metres, a glowing solid that is no lantern stands at the least: coals a fire burns on (a brazier's, a
+ *  hoop's, a watchtower's). A pyramid is always a camp fire's. */
+export const COALS_LEAST_M = 0.65;
+/** How wide a glowing solid stands at the least to be a lantern room's glass (the lighthouse's), not coals. */
+export const LANTERN_ROOM_LEAST_M = 2;
+
+/** Whether a glowing solid is coals a fire burns on (a plaza's brazier's, a hoop's, a camp's, a watchtower's): it is
+ *  not drawn, the game's fire burning down into its bowl in its place (`bowlFire`). */
+export function isCoals(solid: Solid): boolean {
+  if (solid.material !== 'glow' || solid.shape === 'module' || solid.shape === 'dome') return false;
+  const wide = Math.max(solid.size[0], solid.size[1]);
+  return solid.shape === 'pyramid' || (wide >= COALS_LEAST_M && wide < LANTERN_ROOM_LEAST_M);
+}
+
+/** The solid's faces in its own frame; none for coals, whose fire is drawn in their place. */
 export function solidFaces(solid: Solid, surface: Surface): Face[] {
+  if (isCoals(solid)) return [];
   const half: [number, number] = [solid.size[0] / 2, solid.size[1] / 2];
   const height = solid.size[2];
   switch (solid.shape) {

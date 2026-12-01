@@ -51,15 +51,26 @@ test('a lantern shows no flame, its glass glowing, its light at the lantern', ()
   assert.ok((lamp?.reachM ?? 0) >= 9 && (lamp?.reachM ?? 0) < 12, `a lantern reaches ${lamp?.reachM} m`);
 });
 
-test("a brazier's, a hoop's and a camp's coals burn a fire on them that casts its own light", () => {
+test("a brazier's, a hoop's and a camp's coals are not drawn: the game's fire fills their bowl, casting its own light", () => {
   const brazier = solid('glow', [0, 0, 1.6], [1.1, 0.35, 0.7], column);
   const camp = solid('glow', [10, 0, 0], [0.4, 0.4, 0.35], { shape: 'pyramid', top: 0.2 });
   const tower = solid('glow', [20, 0, 5], [1.2, 1.2, 1.4]);
+  const glass = solid('glow', [30, 0, 5], [0.5, 0.5, 0.6]);
   const { lamps, fires } = glowLights(plan([], [camp, tower], [brazier]));
   assert.equal(lamps.length, 0);
   assert.equal(fires.length, 3);
   assert.ok(fires.every((fire) => fire.casts && fire.sizeM >= 0.5 && fire.sizeM <= 4));
-  assert.ok(Math.abs((fires[1]?.at[2] ?? 0) - (5 + 1.4 * 0.8)) < 1e-9, 'on its coals');
+  // The plaza's brazier: its fire stands at its coals' foot and burns as high as it did on them.
+  const inBowl = fires[2];
+  assert.equal(inBowl?.at[2], 1.6, "at the coals' foot, down in the bowl");
+  assert.ok(
+    Math.abs((inBowl?.at[2] ?? 0) + (inBowl?.sizeM ?? 0) - (1.6 + 0.7 * 0.8 + 1.1 * 1.2)) < 1e-9,
+    'its top as before',
+  );
+  const surface = { width: 1, height: 1 } as Parameters<typeof solidFaces>[1];
+  for (const coals of [brazier, camp, tower])
+    assert.equal(solidFaces(coals, surface).length, 0, 'the coals are not drawn');
+  assert.ok(solidFaces(glass, surface).length > 0, "a lantern's glass still is");
 });
 
 test("the Beacon's fire burns round the foot of its glass, its light one great lamp; a sunstone breathes", () => {
