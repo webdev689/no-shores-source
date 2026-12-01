@@ -83,3 +83,22 @@ test('in a dungeon the parchment is raised bare once the view is in the eyes, in
   map.footFrame(0.03, { ...foot, eyes: true, sheet: { up: false, inside } });
   assert.equal(told.at(-1), 'lowered');
 });
+
+test('a fight met at sea on the way down to the helm, or with its map up, lets the map go, so the player is free after it', () => {
+  const frame = { free: true, viewport: { width: 1, height: 1 }, dpr: 1, hands: null };
+  const fightingOf = (sea: Sea) =>
+    ({ ...sea, fight: {}, view: { atHelm: false, helmView: false }, position: [0, 0] }) as unknown as Sea;
+  const step = (map: HelmMap, here: Sea) =>
+    map.frame(here, 1 / 60, frame as unknown as Parameters<HelmMap['frame']>[2], {} as Parameters<HelmMap['frame']>[3]);
+  // On the way down, the fight takes the view back off the helm before it stands there.
+  const descending = helm();
+  descending.map.open(descending.sea);
+  step(descending.map, fightingOf(descending.sea));
+  assert.ok(!descending.map.busy, 'nothing is left wanted');
+  // Up, the fight takes every key that would lower it.
+  const up = helm();
+  const raised = { shown: true, drop: () => (raised.shown = false), frame: () => assert.fail('drawn over the fight') };
+  Object.assign(up.map, { map: raised });
+  step(up.map, fightingOf(up.sea));
+  assert.ok(!raised.shown && !up.map.busy, 'put away');
+});
