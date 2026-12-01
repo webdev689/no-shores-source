@@ -364,9 +364,10 @@ export class StoryFight {
     this.combat.lightInto(pass);
   }
 
-  /** Ends the fight on the land worker: the captains and their balls are gone. */
+  /** Ends the fight on the land worker: the captains and their balls are gone. A worker that has failed keeps no fight
+   *  to end, and the story goes on past it, so its refusal is only told. */
   end(): Promise<void> {
     CITY_LAMPS.set(this, (this.lit = []));
-    return this.land.fightEnd();
+    return this.land.fightEnd().catch((error: unknown) => console.error('the story fight could not be ended:', error));
   }
 }

@@ -208,6 +208,15 @@ test('a step the rules refuse is thrown from the next frame, for the director to
   assert.throws(() => fight.frame({ ...input, time: 0.1 }), /no fight is on/);
 });
 
+test('a fight ended on a land worker that has failed ends quietly, for the story to go on past it', async (context) => {
+  const told = context.mock.method(console, 'error', () => undefined);
+  const land = door([]);
+  Object.assign(land, { fightEnd: () => Promise.reject(new Error('the land worker failed')) });
+  const fight = await begunOn(land);
+  await assert.doesNotReject(fight.end());
+  assert.equal(told.mock.callCount(), 1, 'told once');
+});
+
 test("the story fight draws its see-through puffs and its puffs' light after the water, as the sea's fight does", async () => {
   const drawn: string[] = [];
   const marks = {
