@@ -497,6 +497,9 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[Each Atheric Has One Home, Seven Come From Quests, the Hard Breach Gets Its Own, and the Compendium Gives Them Back]]
 - [[A Weapon's Page Shows No Box Under Its Stats]]
 - [[World 2.0 Grows Every Town With Its Own Buildings, and Daggerfall's Town Blocks Go]]
+- [[The Towns Grow Along Their Ground Before Their Pull Request Merges]]
+- [[Each Town Keeps One Look, Suited to Its Climate]]
+- [[The Town Library Stays in Git]]
 
 ## Claude's calls
 
