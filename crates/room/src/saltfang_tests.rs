@@ -91,6 +91,8 @@ fn the_hollow_wall_stands_only_in_the_warrens_run_at_elite_on_a_wall_its_layout_
     let door = laid.hollow_wall(seed).expect("a hollow wall");
     let [x, y] = laid.on_wall(door);
     assert!(libm::hypot(hollow[0] - x, hollow[1] - y) < dungeon::CELL_M / 2.0, "against its wall");
+    let near = room.finds.places.iter().filter(|place| libm::hypot(place[0] - hollow[0], place[1] - hollow[1]) < 3.0);
+    assert_eq!(near.count(), 0, "no chest stands at its foot");
     assert_eq!(laid.room_at(door.cell), Some(door.room));
     // The layout is the pinned one: the wall stands on it and changes nothing of the run's posts.
     let posts = |room: &Room| room.garrison.iter().map(|post| post.at).collect::<Vec<_>>();

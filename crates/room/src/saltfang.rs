@@ -103,6 +103,9 @@ pub fn throat_laid(place: &str) -> Option<Dungeon> {
     Some(laid)
 }
 
+/// How far from the hollow wall's foot no chest of the room's stands (m).
+const CHEST_CLEAR_M: f64 = 3.0;
+
 impl Room {
     /// Stands the hollow wall in an Elite run of the Warrens at Elite, on the wall `laid` draws from its seed.
     pub(crate) fn lay_hollow_wall(&mut self, laid: &Dungeon, seed: u32) {
@@ -112,6 +115,12 @@ impl Room {
         let off = CELL_M / 2.0 - OFF_WALL_M;
         let at = [x + toward_x * off, y + toward_y * off, laid.floor_of(door.cell)];
         let facing = combat::sight::bearing([at[0], at[1]], [x, y]);
+        // No chest of the room's stands at its foot: the wall is found by striking it, never beside a chest. The chests
+        // are drawn on the room's first tick, after this.
+        let clear = |place: &crate::finds::ChestPlace| libm::hypot(place[0] - at[0], place[1] - at[1]) >= CHEST_CLEAR_M;
+        let (places, groups) =
+            self.finds.places.iter().zip(&self.finds.groups).filter(|(place, _)| clear(place)).unzip();
+        (self.finds.places, self.finds.groups) = (places, groups);
         let Some(foe_type) = ::foes::foe_type(ENFORCER) else { return };
         let id = self.stand_foe(foe_type, Rank::Major, at, facing, None);
         // Nothing it takes harms it: too much health for any tick's blows to end, made whole again each tick.
