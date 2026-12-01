@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import type { BuildingMeasure, BuildingTable } from './tables.ts';
 import { buildingBox, buildingMasses, seedOf } from './buildingPlan.ts';
 import { buildingModel } from './buildings.ts';
-import { buildingTable, idsOf, rayHit, vertexOf } from './fixtures.test.ts';
+import { drawnTable as buildingTable, planTable, idsOf, rayHit, vertexOf } from './fixtures.test.ts';
 
 const ids = idsOf(buildingTable);
 
@@ -103,6 +103,31 @@ test("a mass's roof is the model's: a gable's ridge runs to the roof's ends, a h
   assert.deepEqual([...kinds].sort(), ['gable', 'hip'], 'both roofs among forty seeds');
   const [flat] = buildingMasses({ 1: house(3.2) }, 1);
   assert.deepEqual([flat.roof, flat.ridge], ['flat', 3]);
+});
+
+test("a library plan's pitched roof runs its eaves out 0.3 m past its walls at the front and the sides, its box leaving room", () => {
+  let pitched = 0;
+  for (const id of idsOf(planTable)) {
+    const roofed = buildingMasses(planTable, id).filter((mass) => mass.roof !== 'flat');
+    if (!roofed.length) continue;
+    const main = roofed.reduce((high, mass) => (mass.eaves > high.eaves ? mass : high));
+    const model = buildingModel(planTable, id, { doors: false });
+    assert.ok(model, `${id}: a model`);
+    let reach = { west: Infinity, east: -Infinity, south: Infinity };
+    for (let k = 0; k < model.positions.length / 3; k++) {
+      const [x, y, z] = vertexOf(model, k);
+      if (y < main.eaves - 0.01 || z < main.south - 0.5 || z > main.north + 0.5) continue;
+      reach = { west: Math.min(reach.west, x), east: Math.max(reach.east, x), south: Math.min(reach.south, z) };
+    }
+    for (const [side, got, wall, out] of [
+      ['west', reach.west, main.west, -0.3],
+      ['east', reach.east, main.east, 0.3],
+      ['south', reach.south, main.south, -0.3],
+    ] as const)
+      assert.ok(Math.abs(got - (wall + out)) < 0.02, `${id}: its ${side} eaves at ${got}, its wall at ${wall}`);
+    pitched++;
+  }
+  assert.ok(pitched > 500, `${pitched} pitched plans`);
 });
 
 test("a building's box is its table's, its sides named as a mass's", () => {

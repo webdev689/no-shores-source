@@ -58,7 +58,7 @@ pub fn library(props: &Props) -> Library {
 }
 
 /// A value with every whole number written as one, as the forged tables write them.
-fn tidy(value: Value) -> Value {
+pub(crate) fn tidy(value: Value) -> Value {
     match value {
         Value::Number(number) => match number.as_f64() {
             Some(float) if float.fract() == 0.0 && float.abs() < 9e15 => json!(float as i64),
@@ -70,7 +70,7 @@ fn tidy(value: Value) -> Value {
     }
 }
 
-fn line(value: &impl serde::Serialize) -> String {
+pub(crate) fn line(value: &impl serde::Serialize) -> String {
     let value = serde_json::to_value(value).expect("a block or a plan always serializes");
     serde_json::to_string(&tidy(value)).expect("a value always serializes")
 }

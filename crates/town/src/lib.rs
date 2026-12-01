@@ -19,6 +19,12 @@ pub mod site;
 pub mod streets;
 pub mod ways;
 
+pub mod kinds;
+pub mod looks;
+pub mod plan_library;
+
+pub use plan_library::plans_library;
+
 use serde::Serialize;
 
 /// A block's side, metres: the city's cell (`city::grid::CELL_M`).

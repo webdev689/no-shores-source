@@ -19,6 +19,8 @@ const BALCONY_M: f64 = 0.25;
 /// A door's width and height, and how high a chimney may stand over the highest ridge.
 const DOOR_M: [f64; 2] = [1.25, 2.25];
 const CHIMNEY_M: f64 = 0.6;
+/// The least a library plan's pitched roof rises over its eaves: the drawer lays one rising 0.5 m or less flat.
+pub const LEAST_RISE_M: f64 = 0.6;
 
 /// The game's own texture archives the town's buildings wear (`client/src/textures/catalog.ts`): eight wall sets from
 /// `WALL_SETS`, each its walls (records 0 and 1) and its window (record 3); the roofs and the doors, four records each.
@@ -109,9 +111,22 @@ fn squares(metres: f64, least: u32) -> u32 {
     (libm::round(metres / CELL_M) as u32).max(least)
 }
 
-/// A building's plan from its shape.
+/// A building's plan from its shape, as the block library lays it.
 #[must_use]
 pub fn plan(shape: &Shape) -> Plan {
+    made(shape, false)
+}
+
+/// A building's plan from its shape, as the plan library keeps it: its box takes in its eaves' overhang, a square of
+/// open ground round its walls; a rear wing stands a storey lower than the main one, so a single storey has none; a
+/// ledge follows a rear wing's notch; and a pitched roof rises at least `LEAST_RISE_M`.
+#[must_use]
+pub fn library_plan(shape: &Shape) -> Plan {
+    made(shape, true)
+}
+
+/// A plan, with the plan library's fixes or without them.
+fn made(shape: &Shape, fixed: bool) -> Plan {
     let (columns, rows) = (squares(shape.width, 12), squares(shape.depth, 12));
     let (width, depth) = (f64::from(columns) * CELL_M, f64::from(rows) * CELL_M);
     let balcony = shape.balcony && shape.storeys >= 2;
@@ -120,22 +135,12 @@ pub fn plan(shape: &Shape) -> Plan {
     let eaves = crate::hundredth(f64::from(shape.storeys) * STOREY_M + shape.lofty + EAVES_OVER_M);
     let ridge_of = |eaves: f64, rect: [u32; 4]| {
         let span = f64::from((rect[2] - rect[0]).min(rect[3] - rect[1])) * CELL_M;
-        crate::hundredth(eaves + shape.pitch * span / 2.0)
+        let rise = shape.pitch * span / 2.0;
+        crate::hundredth(eaves + if fixed && rise > 0.0 { rise.max(LEAST_RISE_M) } else { rise })
     };
     let mut wings = Vec::new();
-    if shape.ledge {
-        // three strips round the sides and back: no wing's squares lie under another's, as a walk-in building's rooms
-        // and a body's walls are made from each wing's rectangles alone
-        wings.push(Wing {
-            low: None,
-            platform: true,
-            eaves: LEDGE_M,
-            ridge: LEDGE_M,
-            rects: vec![[0, front, 1, rows], [columns - 1, front, columns, rows], [1, rows - 1, columns - 1, rows]],
-        });
-    }
     let (main, rear) = match shape.rear {
-        Some(rear) if rows - front - side >= 20 => {
+        Some(rear) if rows - front - side >= 20 && (!fixed || shape.storeys >= 2) => {
             let split = front + libm::round(f64::from(rows - front - side) * (1.0 - rear.depth)) as u32;
             let wide = (libm::round(f64::from(columns - 2 * side) * rear.width) as u32).max(8);
             let rect = if rear.left {
@@ -143,12 +148,41 @@ pub fn plan(shape: &Shape) -> Plan {
             } else {
                 [columns - side - wide, split, columns - side, rows - side]
             };
-            ([side, front, columns - side, split], Some(rect))
+            ([side, front, columns - side, split], Some((rect, split, wide, rear.left)))
         }
         _ => ([side, front, columns - side, rows - side], None),
     };
+    if shape.ledge {
+        // strips round the sides and back: no wing's squares lie under another's, as a walk-in building's rooms
+        // and a body's walls are made from each wing's rectangles alone
+        let rects =
+            match rear {
+                Some((_, split, wide, left)) if fixed => {
+                    // round a rear wing's notch, laid as if the wing stood on the left and turned over if not
+                    let strips = [
+                        [0, front, 1, rows],
+                        [1, rows - 1, wide + 2, rows],
+                        [wide + 1, split + 1, wide + 2, rows - 1],
+                        [wide + 1, split, columns, split + 1],
+                        [columns - 1, front, columns, split],
+                    ];
+                    strips
+                        .iter()
+                        .map(|&[first, top, last, bottom]| {
+                            if left {
+                                [first, top, last, bottom]
+                            } else {
+                                [columns - last, top, columns - first, bottom]
+                            }
+                        })
+                        .collect()
+                }
+                _ => vec![[0, front, 1, rows], [columns - 1, front, columns, rows], [1, rows - 1, columns - 1, rows]],
+            };
+        wings.push(Wing { low: None, platform: true, eaves: LEDGE_M, ridge: LEDGE_M, rects });
+    }
     wings.push(Wing { low: None, platform: false, eaves, ridge: ridge_of(eaves, main), rects: vec![main] });
-    if let Some(rect) = rear {
+    if let Some((rect, ..)) = rear {
         let low_eaves = crate::hundredth(f64::from(shape.storeys.saturating_sub(1).max(1)) * STOREY_M + EAVES_OVER_M);
         wings.push(Wing {
             low: None,
@@ -179,15 +213,23 @@ pub fn plan(shape: &Shape) -> Plan {
         sill_end: [crate::hundredth(door_x + DOOR_M[0]), 0.0, face],
         out: [0.0, 0.0, -1.0],
     };
+    // the library's plans stand in a square of open ground, so the drawer runs their eaves out over it
+    let margin = u32::from(fixed);
+    for wing in &mut wings {
+        for rect in &mut wing.rects {
+            *rect = rect.map(|edge| edge + margin);
+        }
+    }
+    let (half_x, half_z) = ((width / 2.0) + f64::from(margin) * CELL_M, (depth / 2.0) + f64::from(margin) * CELL_M);
     let top = wings.iter().map(|wing| wing.ridge).fold(0.0, f64::max);
     let set = WALL_SETS + shape.look.wall;
     let wall = |record: u32| [set, record, 64, 128];
     let roof = [ROOFS, shape.look.roof, 64, 64];
     let window = wall(WINDOW_RECORD);
     Plan {
-        min: [crate::hundredth(-width / 2.0), 0.0, crate::hundredth(-depth / 2.0)],
-        max: [crate::hundredth(width / 2.0), crate::hundredth(top + CHIMNEY_M), crate::hundredth(depth / 2.0)],
-        grid: [columns, rows],
+        min: [crate::hundredth(-half_x), 0.0, crate::hundredth(-half_z)],
+        max: [crate::hundredth(half_x), crate::hundredth(top + CHIMNEY_M), crate::hundredth(half_z)],
+        grid: [columns + 2 * margin, rows + 2 * margin],
         walls: vec![wall(0), wall(1)],
         glass: window,
         roofs: vec![roof],
@@ -272,5 +314,20 @@ mod tests {
         let solid: Vec<&Wing> = built.plan.iter().filter(|wing| !wing.platform).collect();
         assert_eq!(solid[0].eaves, solid[0].ridge);
         assert!(solid[1].eaves < solid[0].eaves, "{solid:?}");
+    }
+
+    #[test]
+    fn a_library_plan_keeps_no_rear_wing_on_one_storey_and_a_low_pitch_rises_its_least() {
+        let one = library_plan(&shape(1));
+        assert_eq!(one.plan.iter().filter(|wing| !wing.platform).count(), 1, "{one:?}");
+        let low = library_plan(&Shape { pitch: 0.05, ..shape(2) });
+        for wing in low.plan.iter().filter(|wing| !wing.platform) {
+            assert!((wing.ridge - wing.eaves - LEAST_RISE_M).abs() < 1e-9, "{wing:?}");
+        }
+        // the box takes in a square of open ground round the walls
+        let (old, new) = (plan(&shape(2)), low);
+        assert_eq!([old.grid[0] + 2, old.grid[1] + 2], new.grid);
+        assert!((new.min[0] - (old.min[0] - CELL_M)).abs() < 1e-9 && (new.max[2] - (old.max[2] + CELL_M)).abs() < 1e-9);
+        assert_eq!(old.doors, new.doors, "the door stands where it stood");
     }
 }
