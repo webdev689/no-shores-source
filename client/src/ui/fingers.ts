@@ -1,0 +1,77 @@
+// The fingers on the interface, as a phone's screens take them: the interface follows one finger at a time, the first
+// that lands on it, and hears no other (a thumb on the stick, a finger on the world), so a button held is never let go
+// by another finger's moves. A followed finger that moves up or down past a press's slop before it would be a long
+// press drags what scrolls under it, pressing nothing, and flicked, the scroll carries on and slows; one held still
+// past the long press is the press's own, to drag what it holds.
+import type { UiEvent } from './uiEvent.ts';
+
+/** How far a finger moves, interface pixels, before it scrolls rather than presses; how long it may wait first,
+ *  seconds; and how fast a flick's carry slows (a share of its speed a second) and stops (pixels a second). */
+export const FINGER = { slop: 10, longPress: 0.35, slowing: 4, stop: 20 } as const;
+
+/** Scrolls what scrolls at `x`, `y` by `pixels` (down positive), answering whether anything did. */
+type Scroll = (x: number, y: number, pixels: number) => boolean;
+
+export class Fingers {
+  /** The finger followed: where it went down, where it is, when, and whether it scrolls. */
+  private finger: { id: number; x0: number; y0: number; y: number; at: number; dragging: boolean } | null = null;
+  /** How far it dragged this frame, interface pixels, its speed over the last frames (pixels a second), and the
+   *  carry once it lifted. */
+  private moved = 0;
+  private speed = 0;
+  private carry: { x: number; y: number; speed: number } | null = null;
+
+  /** Whether the interface hears `event` at `clock` seconds: a mouse's or a pen's always; a finger's while it is the
+   *  one followed, or as it lands with none followed. One landing on the interface (`hits`) is followed from then
+   *  until it lifts, and stops any carry, as a finger stops a list; one landing on the world is heard going down (so
+   *  a press away from a window shuts it) and no more. */
+  heard(event: UiEvent, clock: number, hits: (x: number, y: number) => boolean): boolean {
+    const id = 'finger' in event ? event.finger : undefined;
+    if (id === undefined) return true;
+    if (event.kind === 'down') {
+      if (this.finger) return false;
+      if (hits(event.x, event.y)) {
+        this.finger = { id, x0: event.x, y0: event.y, y: event.y, at: clock, dragging: false };
+        [this.carry, this.speed, this.moved] = [null, 0, 0];
+      }
+      return true;
+    }
+    if (id !== this.finger?.id) return false;
+    if (event.kind === 'up' || event.kind === 'cancel') this.lift();
+    return true;
+  }
+
+  /** The finger followed moved to `y` at `clock`; answers whether it scrolls, so its press is let go unpressed. */
+  move(y: number, clock: number, scroll: Scroll): boolean {
+    const finger = this.finger;
+    if (!finger) return false;
+    const early = clock - finger.at <= FINGER.longPress;
+    if (!finger.dragging && early && Math.abs(y - finger.y0) > FINGER.slop) finger.dragging = true;
+    if (finger.dragging) {
+      const pixels = finger.y - y;
+      if (scroll(finger.x0, finger.y0, pixels)) this.moved += pixels;
+    }
+    finger.y = y;
+    return finger.dragging;
+  }
+
+  /** The finger lifted, or the browser took it back: a drag carries on at its speed. */
+  private lift(): void {
+    const finger = this.finger;
+    this.finger = null;
+    if (finger?.dragging && Math.abs(this.speed) > FINGER.stop)
+      this.carry = { x: finger.x0, y: finger.y0, speed: this.speed };
+  }
+
+  /** A frame `seconds` long, its events heard: a drag's speed is taken, and a carry scrolls on and slows, stopping
+   *  once slow. */
+  frame(seconds: number, scroll: Scroll): void {
+    if (seconds > 0 && this.finger?.dragging) this.speed = (this.speed + this.moved / seconds) / 2;
+    this.moved = 0;
+    const carry = this.carry;
+    if (!carry) return;
+    const went = scroll(carry.x, carry.y, carry.speed * seconds);
+    carry.speed *= Math.exp(-FINGER.slowing * seconds);
+    if (!went || Math.abs(carry.speed) < FINGER.stop) this.carry = null;
+  }
+}

@@ -2,6 +2,7 @@
 // HTML, Now or Later"): they open over the view when a field is taken by a touch or the pad, type into it as a
 // keyboard's keys would, and go once the field loses the focus, a keyboard's key is pressed, B is, or Done is.
 import { erased, type FieldState, typed } from './field.ts';
+import { ARROWS } from './focus.ts';
 import type { Child, Node } from './node.ts';
 import type { Box } from './quads.ts';
 
@@ -111,4 +112,14 @@ export function screenKeysNode(keys: ScreenKeys, view: Box, over: Box | null, pa
       children: row.map((key, column) => keyNode(key, rowIndex, column)),
     })),
   };
+}
+
+/** The keys the game draws after the pad's `button` other than A: B puts them away, the cross walks them, `speak`
+ *  saying the key it reaches. */
+export function keysAfterPad(keys: ScreenKeys, button: string, speak: (words: string) => void): ScreenKeys | null {
+  if (button === 'back') return null;
+  const [across, down] = ARROWS[`arrow${button}`] ?? [0, 0];
+  const moved = movedOn(keys, across, down);
+  speak(keyLabel(keyAt(moved), moved.shift));
+  return moved;
 }

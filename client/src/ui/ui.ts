@@ -5,22 +5,14 @@
 import { announce } from './announce.ts';
 import { DOUBLE, edited, emptyField, type FieldState, keyed, placeNear, typed, wordAt } from './field.ts';
 import { ARROWS, inside, modalOf, reachable, scrollToShow, stepped, toward } from './focus.ts';
+import { Fingers } from './fingers.ts';
 import { hitAt, keptIn, pressedOutside, scrolledAt, targetAt } from './hit.ts';
 import { layout, sidesOf } from './layout.ts';
 import type { Laid, Node } from './node.ts';
 import { PadCursor } from './padCursor.ts';
 import type { State } from './paint.ts';
 import type { Box } from './quads.ts';
-import {
-  keyAt,
-  keyLabel,
-  keysFor,
-  movedOn,
-  pressed,
-  SCREEN_KEY,
-  type ScreenKeys,
-  screenKeysNode,
-} from './screenKeys.ts';
+import { keyAt, keysAfterPad, keysFor, pressed, SCREEN_KEY, type ScreenKeys, screenKeysNode } from './screenKeys.ts';
 import { type PadButton, type Typing, type UiEvent, inwardOf, typingOf } from './uiEvent.ts';
 import type { UiRenderer } from './uiRenderer.ts';
 import { WindowMotion } from './windowMotion.ts';
@@ -73,6 +65,9 @@ export class Interface {
   /** How far the pad's right stick scrolled this frame, in the interface's pixels (down positive). */
   stickScroll = 0;
   private readonly scrolls = new Map<string, number>();
+  /** The finger the interface follows on a phone, scrolling what scrolls under it. */
+  private readonly fingers = new Fingers();
+  private readonly scrollAt = (x: number, y: number, by: number) => scrolledAt(this.laid, x, y, by, this.scrolls);
   private readonly fields = new Map<string, FieldState>();
   /** Fields whose words were asked for or set since the last draw: kept though they are not laid. */
   private readonly asked = new Set<string>();
@@ -124,6 +119,7 @@ export class Interface {
       else if (!typing && ((event.kind === 'key' && !keys) || (event.kind === 'pad' && !pad))) continue;
       else this.hear(inwardOf(event, this.inward), free);
     }
+    this.fingers.frame(seconds, this.scrollAt);
     this.padFrame(seconds, pad || this.typing !== null);
     this.screenKeysHeard();
     const over = free && this.pointer ? targetAt(this.laid, this.pointer.x, this.pointer.y) : null;
@@ -358,16 +354,20 @@ export class Interface {
   }
 
   private hear(event: UiEvent, free: boolean): void {
+    if (!this.fingers.heard(event, this.clock, (x, y) => hitAt(this.laid, x, y) !== null)) return;
     switch (event.kind) {
       case 'pointer':
         // The page's own jump as the pointer is let go is no move of the mouse.
         if (this.padCursor.out && event.still) return;
         this.padCursor.away();
         this.pointer = { x: event.x, y: event.y };
+        // A finger that scrolls presses and selects nothing.
+        if (this.fingers.move(event.y, this.clock, this.scrollAt)) [this.held, this.selecting] = [null, null];
         if (this.selecting) this.selectTo(this.selecting, event.x);
         return;
       case 'leave':
-        if (!this.padCursor.out) this.pointer = null;
+        // A finger lifted leaves its place as the pointer's, so what it tapped keeps its card.
+        if (!this.padCursor.out && this.way !== 'touch') this.pointer = null;
         return;
       case 'down':
         this.padCursor.away();
@@ -530,15 +530,9 @@ export class Interface {
 
   /** The pad on the keys the game draws: its cross walks them, A presses the one it stands on, B puts them away. */
   private padOnKeys(button: PadButton): void {
-    const keys = this.screen;
-    if (!keys) return;
-    if (button === 'back') this.screen = null;
-    else if (button === 'accept') this.pressScreenKey(keyAt(keys));
-    else {
-      const [across, down] = ARROWS[`arrow${button}`] ?? [0, 0];
-      this.screen = movedOn(keys, across, down);
-      this.speak(keyLabel(keyAt(this.screen), this.screen.shift));
-    }
+    if (!this.screen) return;
+    if (button === 'accept') this.pressScreenKey(keyAt(this.screen));
+    else this.screen = keysAfterPad(this.screen, button, this.speak);
   }
 
   /** Where the pad's cursor comes out and acts while it is away: the focus, else where the pointer was, else the
