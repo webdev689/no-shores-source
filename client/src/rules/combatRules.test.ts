@@ -106,7 +106,10 @@ test('a stroke reaches as far as the combat crate says: a sword’s thrust farth
   const rules = startCombatRules(compiled);
   assert.ok(Math.abs(rules.strokeReach(SWORD_AND_SHIELD, 6, false) - (1.8 + 0.5 + 0.35)) < 1e-12);
   assert.ok(Math.abs(rules.strokeReach(SWORD_AND_SHIELD, 3, false) - (1.8 - 0.1 + 0.35)) < 1e-12);
-  assert.ok(Math.abs(rules.strokeReach(SWORD_AND_SHIELD, 6, true) - (1.8 * 1.1 + 0.5 + 0.35)) < 1e-12, 'a player’s');
+  assert.ok(
+    Math.abs(rules.strokeReach(SWORD_AND_SHIELD, 6, true) - (2.3 + 0.5 + 0.35)) < 1e-12,
+    'a player’s Sword & Shield: its High reach',
+  );
   assert.equal(rules.strokeReach(SWORD_AND_SHIELD, 0, true), 0, 'no stroke');
   const degrees = (stroke: number) => Math.round((rules.strokeArc(stroke) * 180) / Math.PI);
   assert.deepEqual(
@@ -125,7 +128,7 @@ test('the parry window a press opens is the combat crate’s: a quarter of a sec
 test("an item's fight numbers come from the room's stats; none for no kind, unknown traits counting nothing", () => {
   const rules = startCombatRules(compiled);
   const sword = rules.itemStats(2, []);
-  assert.equal(sword.length, 15, "the room's stats, as the page reads them");
+  assert.equal(sword.length, 21, "the room's stats, as the page reads them");
   assert.equal(sword[0], 1, 'a sword fights as a Melee loadout');
   assert.deepEqual(
     [sword[6], rules.itemStats(2, ['light_grip'])[6]],

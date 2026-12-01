@@ -54,11 +54,11 @@ directions at random: down, down and left, left, right, down and right, or up. I
 swing the rules begin once the last blow has landed starts the strike again, a pair's from the other hand, so no held
 swing is lost to the frames' rounding; one the rules end early (a dodge, a flinch, a guard) ends in the first person at
 once, and a bow's draw let go too soon to shoot is put away without a loose. A swing takes five of DFO's strike frames,
-and its blow lands as the third begins: a frame lasts 0.149 s for a sword, three quarters of DFO's swing law at an
-average Speed ([[Combat]]). A dagger and bare hands come round quicker; a mace, a flail and the two-handed weapons
-slower. In a fight the rules' own swing paces each strike, whatever the weapon: its blow's frame shows on the tick they
-land it and it ends with their swing, and a pair's flurry, drawn from the hand already raised, lands when they land it.
-The strike's own frames run faster than that
+and its blow lands as the third begins: a frame lasts 0.15 s for a sword, a fifth of its loadout's Balanced swing,
+and each weapon a player's lone loadout gives is timed by its Speed ([[Combat]]); a dagger and bare hands by three
+quarters of DFO's swing law. In a fight the rules' own swing paces each strike, whatever the weapon: its blow's frame
+shows on the tick they land it and it ends with their swing, and a pair's flurry, drawn from the hand already raised,
+lands when they land it. The strike's own frames run faster than that
 ([[First Person Strikes Faster Without Arcs, and Arcs Follow the Drawn Blow]]): the first is held until a quarter of the
 way to the blow, the first two run through the last three quarters of that time, the third shows as the blow lands, and
 the last two run over a little over half that time after. The weapon is then at rest while the swing runs out. Bare

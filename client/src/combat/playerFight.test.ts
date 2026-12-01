@@ -263,9 +263,9 @@ test('a gun fires in the first person only as the rules let its shot go: with no
     for (let tick = 0; tick < 10; tick++) frame(controls());
     return shown.filter((each) => each.attackPressed).length;
   };
-  assert.equal(fighting.own?.ammo, 12, 'a full pistolet');
+  assert.equal(fighting.own?.ammo, 10, 'a full pistolet: its Low ammo');
   assert.equal(pull(), 1, 'loaded, the shot plays once, as the rules let it go');
-  assert.equal(fighting.own?.ammo, 11);
+  assert.equal(fighting.own?.ammo, 9);
   // The hands are loaded as the rules' reload ends, never during it: a quicker reload or a kill can end it early.
   assert.equal(fighting.own?.action.kind, 'reload');
   loads.count = 0;

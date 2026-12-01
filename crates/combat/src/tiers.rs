@@ -46,23 +46,23 @@ pub struct RangedTiers {
 #[must_use]
 pub fn melee_tiers(arms: Arms) -> Option<MeleeTiers> {
     use OffHand::{Empty, Shield, Torch, Weapon};
-    use Tier::{Balanced as B, High as H, Low as L, VeryHigh as V};
+    use Tier::{Balanced, High, Low, VeryHigh};
     use WeaponClass::{Axe, Dagger, Flail, Greatsword, Mace, Staff, Sword, Warhammer};
     let left = if arms.off_hand == Torch { Empty } else { arms.off_hand };
     let (damage, speed, reach, mitigation) = match (arms.melee, left) {
-        (Sword, Shield) => (B, B, H, H),
-        (Dagger, Shield) => (B, B, B, H),
-        (Mace, Shield) => (H, L, H, H),
-        (Dagger, Weapon) => (L, H, L, B),
-        (Sword, Weapon) => (B, B, B, B),
-        (Mace, Weapon) => (B, L, H, B),
-        (Sword, Empty) => (B, B, B, B),
-        (Mace, Empty) => (H, L, H, L),
-        (Flail, Empty) => (B, H, H, L),
-        (Staff, Empty) => (B, H, V, B),
-        (Axe, Empty) => (V, L, H, L),
-        (Greatsword, Empty) => (V, B, B, B),
-        (Warhammer, Empty) => (V, L, V, L),
+        (Sword, Shield) => (Balanced, Balanced, High, High),
+        (Dagger, Shield) => (Balanced, Balanced, Balanced, High),
+        (Mace, Shield) => (High, Low, High, High),
+        (Dagger, Weapon) => (Low, High, Low, Balanced),
+        (Sword, Weapon) => (Balanced, Balanced, Balanced, Balanced),
+        (Mace, Weapon) => (Balanced, Low, High, Balanced),
+        (Sword, Empty) => (Balanced, Balanced, Balanced, Balanced),
+        (Mace, Empty) => (High, Low, High, Low),
+        (Flail, Empty) => (Balanced, High, High, Low),
+        (Staff, Empty) => (Balanced, High, VeryHigh, Balanced),
+        (Axe, Empty) => (VeryHigh, Low, High, Low),
+        (Greatsword, Empty) => (VeryHigh, Balanced, Balanced, Balanced),
+        (Warhammer, Empty) => (VeryHigh, Low, VeryHigh, Low),
         _ => return None,
     };
     Some(MeleeTiers { damage, speed, reach, mitigation })
@@ -71,13 +71,13 @@ pub fn melee_tiers(arms: Arms) -> Option<MeleeTiers> {
 /// The tiers of a Ranged loadout.
 #[must_use]
 pub fn ranged_tiers(ranged: Ranged) -> RangedTiers {
-    use Tier::{Balanced as B, High as H, Low as L, VeryHigh as V};
+    use Tier::{Balanced, High, Low, VeryHigh};
     let (damage, range, ammo, reload) = match ranged {
-        Ranged::Bow => (B, H, H, B),
-        Ranged::Crossbow => (H, B, B, L),
-        Ranged::Pistolet => (V, L, L, H),
-        Ranged::DoublePistolet => (L, B, B, B),
-        Ranged::Thunderlock => (B, H, L, L),
+        Ranged::Bow => (Balanced, High, High, Balanced),
+        Ranged::Crossbow => (High, Balanced, Balanced, Low),
+        Ranged::Pistolet => (VeryHigh, Low, Low, High),
+        Ranged::DoublePistolet => (Low, Balanced, Balanced, Balanced),
+        Ranged::Thunderlock => (Balanced, High, Low, Low),
     };
     RangedTiers { damage, range, ammo, reload }
 }
@@ -118,8 +118,9 @@ pub fn swing_ticks(speed: Tier) -> (u32, u32) {
 #[must_use]
 pub fn drop_off(ranged: Ranged, metres: f64) -> f64 {
     let (whole, half) = ranged_tiers(ranged).range.of(RANGE);
-    // `max` before `min` takes a distance that is not a number as none flown.
-    1.0 - 0.5 * ((metres - whole) / (half - whole)).max(0.0).min(1.0)
+    let fallen = (metres - whole) / (half - whole);
+    // A distance that is not a number is none flown.
+    if fallen.is_nan() { 1.0 } else { 1.0 - 0.5 * fallen.clamp(0.0, 1.0) }
 }
 
 #[cfg(test)]
