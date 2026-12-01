@@ -64,7 +64,7 @@ pub const CRATES: &[CrateRule] = &[
     },
     CrateRule {
         name: "protocol",
-        workspace: &["combat", "gear", "movement", "naval", "room", "sailing"],
+        workspace: &["combat", "fishing", "gear", "movement", "naval", "room", "sailing"],
         outside: &["flatbuffers"],
         door: true,
     },

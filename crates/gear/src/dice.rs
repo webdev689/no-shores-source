@@ -68,6 +68,8 @@ pub enum Purpose {
     Furniture = 3_400,
     /// Whether an Atheric quest's find drops (the quest's place added).
     AthericQuest = 3_500,
+    /// A fishing cast's catch and the act's own dice (`fishing::catch`), its draws in turn added.
+    Fishing = 3_600,
 }
 
 /// One player's dice for one tick of one room.

@@ -7,6 +7,7 @@ publish.workspace = true
 description = "Gear and power, the same on the server and in every browser: items, their rarity, nodes and costs, Prestige and level, Attack and Defense, Vestiges and what a player keeps."
 
 [dependencies]
+fishing = { path = "../fishing" }
 serde.workspace = true
 serde_json.workspace = true
 libm.workspace = true

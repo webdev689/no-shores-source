@@ -106,6 +106,9 @@ code:
   - client/src/player/sourceLooks.ts#rareSet
   - client/src/player/sourceLooks.ts#rolledMetal
   - crates/room/src/run_room.rs#dungeon_run
+  - crates/gear/src/catches.rs#Catches
+  - crates/gear/src/catches.rs#land_weapon
+  - client/src/network/fishMessages.ts#fishOf
 ---
 # Gear
 
@@ -955,9 +958,10 @@ the Tack in
 Every item and Vestige keeps the content it came from (`gear::Source`), as the owner chose
 ([[Armour and Weapon Looks Belong to the Content That Gives Them]]; Claude's calls in
 [[The Playlist and Its Dungeons as Claude Shapes Them]]): the world, a faction, a dungeon, an Elite Dungeon, an Abyss
-Dungeon, a sea dungeon or a Breach. Its looks follow it ("Looks", below), and its card and its page name it ("From",
-capitalised: "The world", "An Elite Dungeon"; a faction's piece its faction, "The Veiled", `earnedFrom`), but a ship's
-module's, which keeps no look of a content. A Vestige's line says it too ("Head, level 20, from an Abyss Dungeon.").
+Dungeon, a sea dungeon, a Breach or the water. Its looks follow it ("Looks", below), and its card and its page name it
+("From", capitalised: "The world", "An Elite Dungeon"; a faction's piece its faction, "The Veiled", `earnedFrom`), but a
+ship's module's, which keeps no look of a content. A Vestige's line says it too ("Head, level 20, from an Abyss
+Dungeon.").
 
 - **The room's content** (`Room.source`): a patrol's dungeon, shared or a run at any tier, is a dungeon's; an Elite
   Dungeon's run at Normal or Elite an Elite Dungeon's, and at Abyss an Abyss Dungeon's; a sea island's dungeon a sea
@@ -974,8 +978,16 @@ module's, which keeps no look of a content. A Vestige's line says it too ("Head,
   a Vestige for want of room is of the content it dropped in; one found elsewhere keeps its item's.
 - **Kept with the character**: written only when not the world's, so a save without it reads as the world's; a named
   piece reads as its entry's content whenever it was kept (`old_hands::unfit`).
+- **The water** ([[Fishing]]): a weapon brought up on a fishing line is coloured as a Minor foe's drop at the water's
+  level, gated by that level as every drop is, a melee or ranged weapon, and kept as a found item is
+  (`Character::land_weapon`). It looks as the world's, since the looks' table holds none of its own, and its card
+  says it came "From: The water".
 - **On the wire**: `source` at the end of `GearItem` and `GearVestige`, by `Source`'s numbers (0 the world to 6 a
-  Breach).
+  Breach, 7 the water).
+- **Fish** are kept apart from the materials (`gear::catches`): each kind's count up to 999, the biggest of each
+  caught in centimetres, whether the rod is held (the Angler gives it), and the rod's skin, 0 the plain rod. A
+  character who never fished writes none of it. On the wire at the end of `Gear`: `fish`, `fish_biggest`, `rod` and
+  `rod_skin`.
 
 ## Looks
 
