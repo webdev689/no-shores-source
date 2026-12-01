@@ -17,6 +17,9 @@ use movement::Terrain;
 use navmesh::NavMesh;
 use std::collections::BTreeMap;
 
+#[path = "widows_walk.rs"]
+pub mod widows_walk;
+
 /// The stream a road's groups draw their levels and shields from, apart from the garrison's.
 const QUEST_STREAM: u64 = 0x7175_6573_7473;
 /// How far apart the rings are that a group's place is looked for in when its middle is off the mesh, metres: within
@@ -66,6 +69,8 @@ pub(crate) struct QuestGround {
     pub lore: Option<&'static gear::lore::LoreDef>,
     /// The quests read for both lanes (`gear::quests`): the file's, unless a test gives its own.
     pub defs: Option<&'static QuestsDef>,
+    /// Widow's Walk, the hidden mission at Grey Point Light (`widows_walk.rs`).
+    pub walk: widows_walk::Walk,
 }
 
 /// The side of the sea a hostile ship sails for, by its faction (the foes crate's), as a goal names it.
@@ -321,6 +326,7 @@ impl Room {
     /// within `STAND_AGAIN`; and a group no player here pursues, fighting no one, is sent away.
     pub(crate) fn keep_quests(&mut self) {
         self.keep_storm_steps();
+        self.keep_widows_walk();
         let Some(node) = self.quests.node.as_deref() else { return };
         let (mut reached, mut near, mut pursued) = (Vec::new(), Vec::new(), Vec::new());
         let defs = self.quest_defs();

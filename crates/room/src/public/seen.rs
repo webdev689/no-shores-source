@@ -123,6 +123,8 @@ impl Room {
     /// The marks: the hamlet's stores always; the rest of the event running or showing its result.
     fn public_marks(&self, public: &Public, running: Option<&Running>, seen: &mut PublicSeen) {
         let mark = |kind: u8, id: u32, at: [f64; 3], health: f32, state: u8| PublicMark { kind, id, at, health, state };
+        // Widow's Walk's lamp and fires, drawn as the events' marks are (`widows_walk.rs`).
+        self.walk_marks(&mut seen.marks);
         let raid = running.and_then(|running| if let Play::Raid(raid) = &running.play { Some(raid) } else { None });
         if let Some(ground) = public.grounds.raid.as_ref().filter(|_| raid.is_none()) {
             for (at, store) in ground.stores.iter().enumerate() {

@@ -68,7 +68,7 @@ Houses":
 |---|---|---|---|
 | The Old Beacon Rolls | Stormcallers | storm blue, the bolt | a chapter for each task of "The Stolen Storm" |
 | The Keeper's Hours | Lamplighters | dark amber, the lantern | a chapter for each task of "The Keeper's Lamp" |
-| Unwritten | The Veiled | dusk purple, the moon | a chapter for each task of "What the Tithe Writes" |
+| Unwritten | The Veiled | dusk purple, the moon | a chapter for each task of "What the Tithe Writes"; Moorhold's last margin hints at Widow's Walk ([[Quests]], "Hidden missions") |
 
 Each house's book's twelve chapters come one as each task of its road is done, in the road's order, the last as the road
 ends. Together they tell where each Art came from.

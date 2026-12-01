@@ -30,7 +30,8 @@ export interface Banner {
   /** A dim line under the rest: who stands inside a Breach's encounter, or its way on. */
   readonly elsewhere?: string;
   readonly objective: string;
-  readonly bar: { readonly share: number; readonly label: string } | null;
+  /** Its bar; `danger` fills it red whatever the tone, for a count that loses as it fills (Widow's Walk's fires). */
+  readonly bar: { readonly share: number; readonly label: string; readonly danger?: boolean } | null;
   readonly heroic: { readonly text: string; readonly clock: string; readonly met: boolean } | null;
   readonly bonus: { readonly text: string; readonly state: 'holds' | 'met' | 'lost' | 'warns' } | null;
 }
@@ -214,7 +215,7 @@ export class PublicBanner {
               children: [
                 line({ words: banner.objective }),
                 { width: 'grow' },
-                banner.bar && line({ words: banner.bar.label, colour: tone }),
+                banner.bar && line({ words: banner.bar.label, colour: banner.bar.danger ? URGENT : tone }),
               ],
             },
           ]
@@ -237,7 +238,7 @@ export class PublicBanner {
               ],
             },
             banner.objective !== '' && line({ words: banner.objective }, { padding: [3 * zoom, 0, 0, 0] }),
-            banner.bar && this.barNode(banner.bar.label, tone, zoom),
+            banner.bar && this.barNode(banner.bar.label, banner.bar.danger ? URGENT : tone, zoom),
             banner.heroic && this.heroicNode(banner.heroic, zoom, still),
             banner.bonus && bonusNode(banner.bonus, tone, zoom),
             !!banner.elsewhere && line({ words: banner.elsewhere, colour: TONES.wordDim }),
