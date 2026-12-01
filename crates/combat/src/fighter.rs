@@ -299,9 +299,9 @@ impl Fighter {
     }
 
     /// Its Grace mended by `amount`, never past its whole; none while it is Felled, whose Grace stands whole as the
-    /// fell ends.
+    /// fell ends, nor once it is dead.
     pub fn mend(&mut self, amount: f64) {
-        if !self.felled() && amount.is_finite() && amount > 0.0 {
+        if !self.felled() && !self.dead() && amount.is_finite() && amount > 0.0 {
             self.grace = (self.grace + amount).min(self.grace_max);
         }
     }
@@ -341,6 +341,19 @@ impl Fighter {
     #[must_use]
     pub fn dead(&self) -> bool {
         matches!(self.action, Action::Dead { .. })
+    }
+
+    /// Stood up from a death something held off (a ward, a test room's floor): idle; a fell its last blow began is over
+    /// with the death, so its Grace stands whole, as at a fell's end.
+    #[must_use]
+    pub fn held_from_death(mut self) -> Fighter {
+        if self.dead() {
+            self.action = Action::Idle;
+            if self.grace <= 0.0 {
+                self.grace = self.grace_max;
+            }
+        }
+        self
     }
 
     /// Whether blows pass through it now: in its dodge's safe stretch. And whether this is the perfect stretch.

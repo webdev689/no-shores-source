@@ -426,7 +426,8 @@ export class Foot {
       riders: [{ id: fight.player, feet, facing, mounted, boosting }, ...ridersOf(others, fight.others)],
     });
     const told = (this.standing.kind === 'dead' && this.standing.told) || this.fell !== null;
-    const ownHurt = { player: fight.player, own: fight.own, foes: fight.foes, events, told, feet, seconds };
+    const nameOf = (id: number) => foes.marked(fight).find((foe) => foe.id === id)?.name;
+    const ownHurt = { player: fight.player, own: fight.own, nameOf, events, told, quiet: paused, feet, seconds };
     const hurt = LOW_HEALTH.frame({ ...ownHurt, atSea: this.atSea });
     this.sounds.frame({
       seconds,

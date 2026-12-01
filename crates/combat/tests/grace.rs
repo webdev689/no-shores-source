@@ -221,3 +221,77 @@ fn grace_its_whole_its_rest_and_its_immunity_cross_each_to_its_own_place_and_a_g
     assert_eq!((seen.grace, seen.grace_max, seen.grace_rest, seen.grace_immune), (37.5, 90.0, 0, 0));
     assert_eq!((seen.health, seen.aim, seen.target), (worn.health, worn.aim, worn.target));
 }
+
+/// A fighter Felled, its stagger well under way.
+fn felled_at(fighter: combat::Fighter) -> combat::Fighter {
+    combat::Fighter {
+        grace: 0.0,
+        action: Action::Staggered { left: 40, cause: Cause::Felled },
+        grace_immune: 220,
+        ..fighter
+    }
+}
+
+#[test]
+fn a_late_parry_or_guard_broken_leaves_a_fell_under_way_on_either_side() {
+    let blow = swing_blow(2, &foe_at(0.0, -1.5, PI), &CHOP, 1);
+    let defender = felled_at(player_at(0.0, 0.0));
+    let parried = suffer(&defender, &blow, &Verdict::Parried);
+    assert_eq!((parried.action, parried.riposte), (defender.action, None), "the fell runs on, no riposte");
+    let broken = suffer(&defender, &blow, &Verdict::GuardBroken { damage: 3.0 });
+    assert_eq!((broken.action, broken.grace_immune), (defender.action, 220), "not felled again");
+    assert_eq!(broken.health, defender.health - 3.0, "the blow still lands");
+    let striker = felled_at(foe_at(0.0, -1.5, PI));
+    let answered = combat::judge::answered(&striker, 1, &Verdict::Parried);
+    assert_eq!(answered.action, striker.action, "a striker felled since it swung stays felled");
+}
+
+#[test]
+fn a_block_judged_a_moment_ago_that_costs_what_is_left_now_is_a_guard_felled() {
+    let blow = swing_blow(2, &foe_at(0.0, -1.5, PI), &CHOP, 1);
+    let (raised, _) = run(player_at(0.0, 0.0), guarding(0.0), 20, None);
+    let then = judge(&blow, &raised);
+    assert!(matches!(then, Verdict::Blocked { .. }), "{then:?}");
+    let now = combat::Fighter { grace: 5.0, ..raised };
+    let settled = combat::judge::judged_now(&blow, then, &now);
+    assert_eq!(settled, judge(&blow, &now), "as judge would have it now: {settled:?}");
+    assert!(matches!(settled, Verdict::GuardBroken { .. }));
+    assert_eq!(combat::judge::judged_now(&blow, then, &raised), then, "one it can still pay stays a block");
+}
+
+#[test]
+fn a_blow_that_wears_no_grace_never_fells_a_fighter_at_none() {
+    let blow = swing_blow(1, &player_at(0.0, 2.0), &CHOP, 2);
+    let at_none = combat::Fighter { grace: 0.0, ..foe_at(0.0, 0.0, 0.0) };
+    let held_whole = suffer(&at_none, &blow, &Verdict::Hit { damage: 0.0, grace: 0.0 });
+    assert!(!held_whole.felled(), "{:?}", held_whole.action);
+}
+
+#[test]
+fn a_foe_winding_up_an_iron_blow_loses_no_grace_and_is_not_felled() {
+    let order = combat::TelegraphOrder {
+        shape: combat::Shape::Slam,
+        windup: 60,
+        iron: true,
+        feint_at: None,
+        bearing: 0.0,
+        ahead: 0.0,
+    };
+    let winding = combat::Fighter {
+        grace: 5.0,
+        action: Action::Telegraph(combat::Telegraph::begin(&order, [0.0, 0.0, 0.0])),
+        ..foe_at(0.0, 0.0, 0.0)
+    };
+    let blow = swing_blow(1, &player_at(0.0, 2.0), &CHOP, 2);
+    let struck = suffer(&winding, &blow, &Verdict::Hit { damage: 1.0, grace: 50.0 });
+    assert_eq!(struck.grace, 5.0);
+    assert!(matches!(struck.action, Action::Telegraph(_)), "{:?}", struck.action);
+}
+
+#[test]
+fn nothing_mends_the_grace_of_the_dead() {
+    let mut dead =
+        combat::Fighter { grace: 10.0, health: 0.0, action: Action::Dead { elapsed: 0 }, ..player_at(0.0, 0.0) };
+    dead.mend(50.0);
+    assert_eq!(dead.grace, 10.0);
+}

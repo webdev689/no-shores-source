@@ -118,21 +118,29 @@ const THIRD_EDGE = faded(TONES.wordDim, 0.6);
 const FELL_FLASH = 0.45;
 
 /** The Grace track: a thin bar under the health, its word centred under it, its loss holding and draining as health's
- *  does. As its foe is Felled it breaks into pieces that fall and flashes, never as the plate turns onto one already
- *  Felled. */
+ *  does, and remembered for each foe as its plate remembers health. As its foe is Felled it breaks into pieces that
+ *  fall and flashes, never as the plate turns onto one already Felled. */
 class GraceTrack {
   readonly meter = new Meter({ pieceLeast: PIECE_LEAST.foe });
+  /** The share the track last showed of each foe, and the share a foe first shown is taken at (null for as found). */
+  private readonly seen = new Map<number, number>();
+  private readonly firstSeen: number | null;
   private last: { id: number; state: GraceState; word: string } | null = null;
   private reading: { state: GraceState; fill: number; word: string } = { state: 'empty', fill: 1, word: '' };
   /** Seconds since the shown foe was Felled, Infinity before; and whether it was shown since the last `keep`. */
   private broke = Infinity;
-  private seen = false;
+  private shownSince = false;
+
+  constructor(firstSeen: number | null) {
+    this.firstSeen = firstSeen;
+  }
 
   /** A frame's turn: a track not shown in the last frame, or whose foe is gone, forgets it, so a foe turned back to
-   *  later is read afresh and never breaks for a fell it did not see. */
+   *  later is read afresh and never breaks for a fell it did not see; a foe gone is forgotten, its number another's. */
   keep(present: ReadonlySet<number>): void {
-    if (!this.seen || (this.last && !present.has(this.last.id))) this.last = null;
-    this.seen = false;
+    if (!this.shownSince || (this.last && !present.has(this.last.id))) this.last = null;
+    this.shownSince = false;
+    for (const id of this.seen.keys()) if (!present.has(id)) this.seen.delete(id);
   }
 
   /** What the track says, and whether it flashes as its foe is Felled. */
@@ -141,11 +149,12 @@ class GraceTrack {
   }
 
   show(id: number, view: FighterView, seconds: number): void {
-    this.seen = true;
+    this.shownSince = true;
     this.reading = graceTrackOf(view);
     const { state, fill, word } = this.reading;
-    if (this.last?.id !== id) this.meter.forget(fill);
+    if (this.last?.id !== id) this.meter.forget(this.seen.get(id) ?? this.firstSeen ?? fill);
     this.meter.set(fill, seconds);
+    this.seen.set(id, fill);
     const fell = word === 'Felled' && this.last?.id === id && this.last.word !== 'Felled';
     if (fell) this.meter.shatter();
     if (this.last?.id !== id || this.last.state !== state || this.last.word !== word) {
@@ -178,11 +187,11 @@ class GraceTrack {
               const trough = { ...pen, box: inner };
               if (state === 'iron') hatch(pen, span(trough, 0, meter.shown.share));
               else drawMeter(trough, meter, FILLS.grace, 'faint');
-              const lit = span(trough, 0, Math.max(meter.shown.at, 0.02));
+              // A fell's flash rings the whole track, its Grace broken out of it.
               for (let step = 1; flash > 0 && step <= 3; step++)
                 ring(
                   pen,
-                  grownBy(lit, (step - 1) * edge),
+                  grownBy(inner, (step - 1) * edge),
                   `rgba(255,248,220,${(0.9 * flash * flash * (4 - step)) / 3})`,
                 );
             },
@@ -232,9 +241,9 @@ export class FoePlate {
 
   constructor(parts: PlateParts = {}) {
     this.health = new Meter({ pieceLeast: parts.remembers ? PIECE_LEAST.foe : null });
-    this.grace = parts.grace ? new GraceTrack() : null;
     this.seen = parts.remembers ? new Map() : null;
     this.firstSeen = parts.remembers === 'whole' ? 1 : null;
+    this.grace = parts.grace ? new GraceTrack(this.firstSeen) : null;
   }
 
   /** What the Grace track says, if the plate has one. */

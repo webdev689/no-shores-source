@@ -16,7 +16,7 @@ among them: those still need the owner ([[Ask Before Deploying]]).
 | Call | Chosen | Why |
 |---|---|---|
 | Hardy and a blocked telegraphed blow | Hardy softens every telegraphed blow, the share a guard lets through as well | Its words say telegraphed blows strike softer, and a guard's share is one of them |
-| Executioner and ripostes | A riposte is not counted | Combat does not count the stagger in a riposte, which is the stagger's own answer; so Executioner rewards a stagger earned by poise |
+| Executioner and ripostes | A riposte is not counted (replaced in part by [[Grace as Claude Builds It]]) | Combat does not count the stagger in a riposte, which is the stagger's own answer; so Executioner rewards a stagger earned by poise |
 | Opportunist with Slipstream | They multiply, to 1.875 times on a counter | Slipstream's words: half again as hard as a counter does, Opportunist's counter among them; an Atheric's own is meant to stack |
 | Sessions | One with a username or Discord lapses after 30 days unseen; a guest's never does; any account with a way back in may sign out everywhere | A guest's token is its only way back, so it cannot lapse; the rest can sign in again |
 | The Workers plan | A sign-in keeps PBKDF2 at 100,000 iterations | The most a Worker derives; fewer would weaken every password to save a plan's CPU |

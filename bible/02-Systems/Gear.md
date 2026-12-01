@@ -107,7 +107,8 @@ code:
 What a player wears and how it makes them stronger, after Destiny 1 at launch
 ([[Gear and Power Follow Destiny 1 Vanilla]]): items of five rarities whose nodes are unlocked by XP and bought with
 materials, armour whose Prestige carries the player past level 20, and sealed Vestiges opened in a social space. Every
-number is one of [[Gear as Claude Shapes It]].
+number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
+[[Grace as Claude Builds It]]'s, by [[Stamina and Poise Become Grace, After Sekiro's Posture]].
 
 ## How it works
 
@@ -394,11 +395,12 @@ number is one of [[Gear as Claude Shapes It]].
   Great Axe, Longshore the Greatsword, Mooring Chain, Breakwater, Stormpetrel, Harpooner, Quarterdeck, Signal Pair the
   double pistolet and Broadside. Ten Atherics, one or more for each family ("Atherics", below).
 - **Perks that give and take**, as Destiny 1's rolls traded one strength for another, offered among their column's
-  others and trimmed as any perk is: Heavy Head (Melee handling) strikes 12% harder for Grace that mends 20% slower;
-  Feather Edge (Melee handling) mends 5 Grace a blow landed and takes 15% less of a foe's; Overdrawn (Ranged handling)
-  aims 20% harder and reloads 20% slower; Hair Trigger (Ranged handling) reloads 25% faster and aims 10% softer;
-  Reckless (finish) strikes 10% harder while blows take 20% more of the player's Grace with it drawn; Guarded (finish)
-  the other way, 20% less Grace lost for 5% softer.
+  others and trimmed as any perk is: Heavy Head (Melee handling) strikes 12% harder for Grace that mends 20% slower
+  while it is drawn; Feather Edge (Melee handling) mends 5 Grace a blow landed and takes 15% less of a foe's from a
+  blow that lands; Overdrawn (Ranged handling) aims 20% harder and reloads 20% slower; Hair Trigger (Ranged handling)
+  reloads 25% faster and aims 10% softer; Reckless (finish) strikes 10% harder while blows that land take 20% more of
+  the player's Grace with it drawn; Guarded (finish) the other way, 20% less Grace lost for 5% softer. A guard's Grace
+  is Bulwark's and Guardbreaker's alone.
 - **A character kept with two hands** is read once into the loadouts (`gear::old_hands`), losing nothing. The main
   hand's piece takes its slot by its kind: a sword, dagger or mace with a shield beside it becomes its "& Shield",
   beside its twin their pair; a lone dagger becomes Double Daggers, an axe a Great Axe. A named weapon takes its named

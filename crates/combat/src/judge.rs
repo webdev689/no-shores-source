@@ -188,6 +188,19 @@ pub fn judge(blow: &Blow, defender: &Fighter) -> Verdict {
     Verdict::Hit { damage: taken(defender, blow, behind), grace: blow.grace * if behind { GRACE_BEHIND } else { 1.0 } }
 }
 
+/// A verdict judged against the defender as its striker saw it, settled on the defender as it stands now: a block that
+/// costs more Grace than is left now is a guard felled, as `judge` would have had it.
+#[must_use]
+pub fn judged_now(blow: &Blow, verdict: Verdict, defender: &Fighter) -> Verdict {
+    match verdict {
+        Verdict::Blocked { grace, .. } if grace > 0.0 && grace >= defender.grace && !defender.staggered() => {
+            let behind = off(defender.aim, bearing([defender.body.x, defender.body.y], blow.from)) > BEHIND;
+            Verdict::GuardBroken { damage: taken(defender, blow, behind) * FELLED_THROUGH }
+        }
+        other => other,
+    }
+}
+
 /// A blow's damage as this fighter takes it: more while staggered (but a riposte, the stagger's own answer, does not
 /// count it twice) or overreached; less from behind, telegraphed, or while it is hale or low as its gear trims.
 fn taken(defender: &Fighter, blow: &Blow, behind: bool) -> f64 {
@@ -223,11 +236,14 @@ pub fn suffer(defender: &Fighter, blow: &Blow, verdict: &Verdict) -> Fighter {
     }
     match *verdict {
         Verdict::Parried => {
-            // The riposte is at the fighter it parried, so the lock takes that one.
+            // The riposte is at the fighter it parried, so the lock takes that one. A parry judged against the guard as
+            // it stood a moment ago leaves a fell since then to run its course.
             next.target = Some(blow.striker);
-            next.action = Action::Parry { elapsed: 0 };
-            next.riposte = Some((blow.striker, PARRIED));
-            next.missed_parry = 0;
+            if !next.felled() {
+                next.action = Action::Parry { elapsed: 0 };
+                next.riposte = Some((blow.striker, PARRIED));
+                next.missed_parry = 0;
+            }
         }
         Verdict::Blocked { damage, grace } => {
             next.health -= damage;
@@ -242,7 +258,9 @@ pub fn suffer(defender: &Fighter, blow: &Blow, verdict: &Verdict) -> Fighter {
         }
         Verdict::GuardBroken { damage } => {
             next.health -= damage;
-            fell(&mut next, blow);
+            if !next.staggered() {
+                fell(&mut next, blow);
+            }
         }
         Verdict::Dodged { perfect } => {
             if perfect {
@@ -268,12 +286,14 @@ fn landed(next: &mut Fighter, blow: &Blow, damage: f64, grace: f64) {
     let iron_windup = matches!(next.action, Action::Telegraph(telegraph) if telegraph.iron);
     let drawn = if next.arms == crate::arms::BARE_HANDS { 1.0 } else { next.trim.drawn_grace_taken };
     let worn = grace * next.trim.grace_taken * drawn;
-    if !iron_windup && next.grace_immune == 0 && worn > 0.0 {
+    let wears = !iron_windup && next.grace_immune == 0 && worn > 0.0;
+    if wears {
         next.grace = (next.grace - worn).max(0.0);
         next.grace_rest = 0;
     }
+    // Only a blow that wore Grace fells by it: a spell, or a blow a shield held whole, does not.
     let may_fell = (next.grace_immune == 0 || next.punished > 0) && !next.staggered();
-    if may_fell && (next.punished > 0 || next.grace <= 0.0) && !iron_windup {
+    if may_fell && (next.punished > 0 || (wears && next.grace <= 0.0)) && !iron_windup {
         fell(next, blow);
     } else if blow.knocks_down && !next.felled() {
         next.action = Action::Down { left: KNOCKED_DOWN };
@@ -311,6 +331,8 @@ fn flinches(action: &Action) -> bool {
 pub fn answered(striker: &Fighter, defender: FighterId, verdict: &Verdict) -> Fighter {
     let mut next = *striker;
     match verdict {
+        // A fell under way since the striker swung runs its course.
+        Verdict::Parried if next.felled() => {}
         Verdict::Parried => next.action = Action::Staggered { left: PARRIED, cause: Cause::Parried },
         // A blow that lands on several leaves the lock where it was; a lock takes the one struck only if it had none.
         Verdict::Hit { .. } | Verdict::Blocked { .. } | Verdict::GuardBroken { .. } => {

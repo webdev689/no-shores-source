@@ -6,7 +6,9 @@ import { ELEMENTS } from '../player/gear.ts';
 import { FILLS } from '../plus/tones.ts';
 import { pieceAt } from '../plus/barLoss.ts';
 import { faded } from './barDraw.ts';
-import { coloursDrawn, wordsIn, written } from './nodes.test.ts';
+import { coloursDrawn, fakeRenderer, laidOf, wordsIn, written } from './nodes.test.ts';
+import { drawLaid } from '../ui/drawLaid.ts';
+import { QUAD_FLOATS } from '../ui/quads.ts';
 
 const view: FighterView = {
   x: 0,
@@ -90,6 +92,24 @@ const drawn = (plate: FoePlate, kind: 'overhead' | 'target' = 'overhead') => {
   return made ? coloursDrawn(made) : new Set<string>();
 };
 
+/** How wide the flash's ring stands round the target plate's Grace track (its quads in the flash's cream). */
+function flashRingWide(plate: FoePlate): number {
+  const renderer = fakeRenderer();
+  const made = plate.node({ kind: 'target', width: 340 });
+  assert.ok(made);
+  const state = { clock: 0, field: () => null, focused: () => false, state: () => 'rest' as const };
+  drawLaid(renderer, laidOf(made), 1, { ...state, fieldScroll: new Map() });
+  const data = renderer.quads.data;
+  let [left, right] = [Infinity, -Infinity];
+  for (let index = 0; index < renderer.quads.count; index++) {
+    const quad = data.subarray(index * QUAD_FLOATS, (index + 1) * QUAD_FLOATS);
+    const [x = 0, , width = 0, , , , , , red = 0, green = 0, blue = 0] = quad;
+    if (Math.round(red * 255) !== 255 || Math.round(green * 255) !== 248 || Math.round(blue * 255) !== 220) continue;
+    [left, right] = [Math.min(left, x), Math.max(right, x + width)];
+  }
+  return right - left;
+}
+
 test('the track breaks and flashes as its foe is Felled, never as the plate turns onto one already Felled', () => {
   const plate = new FoePlate({ grace: true, remembers: 'whole' });
   const felled = { grace: 0, action: { kind: 'staggered', left: 30, cause: 'felled' } } as const;
@@ -99,6 +119,7 @@ test('the track breaks and flashes as its foe is Felled, never as the plate turn
   assert.deepEqual(plate.graceShown, { state: 'staggered', breaking: true }, 'this foe was Felled');
   const pieces = plate.graceMeter?.pieces.filter((piece) => pieceAt(piece.age, 'left')) ?? [];
   assert.equal(pieces.length, 2, 'its Grace breaks into pieces that fall');
+  assert.ok(flashRingWide(plate) > 300, 'its flash rings the whole track, not the empty fill at its left end');
   plate.show(rat(2, felled), 1 / 60);
   assert.deepEqual(plate.graceShown, { state: 'staggered', breaking: false }, 'turned onto one already Felled');
   plate.show(rat(2), 1 / 60);
@@ -128,6 +149,22 @@ test('the plate remembers each foe’s health: one turned back to loses from whe
   for (let frame = 0; frame < 120; frame++) plate.show(rat(2, { health: 85 }), 1 / 60);
   plate.show(rat(1, { health: 40 }), 1 / 60);
   assert.equal(lost(), 100, 'gone and come again, a foe is forgotten: its number may be another’s');
+});
+
+test('the Grace track remembers each foe as the health does: a foe first shown reads its first blow from whole', () => {
+  const plate = new FoePlate({ grace: true, remembers: 'whole' });
+  const lost = () => Math.round((plate.graceMeter?.shown.at ?? 0) * 100);
+  plate.show(rat(1, { grace: 70 }), 0);
+  assert.equal(lost(), 100, 'first shown after its first blow: taken as whole, so the blow reads');
+  for (let frame = 0; frame < 120; frame++) plate.show(rat(1, { grace: 70 }), 1 / 60);
+  plate.show(rat(2, { grace: 85 }), 1 / 60);
+  for (let frame = 0; frame < 120; frame++) plate.show(rat(2, { grace: 85 }), 1 / 60);
+  plate.show(rat(1, { grace: 40 }), 1 / 60);
+  assert.equal(lost(), 70, 'the first again: its loss starts where its own track stood');
+  plate.keep(new Set([2]));
+  plate.show(rat(2, { grace: 85 }), 1 / 60);
+  plate.show(rat(1, { grace: 40 }), 1 / 60);
+  assert.equal(lost(), 100, 'gone and come again, a foe is forgotten');
 });
 
 test('a plate over a figure neither remembers nor breaks off pieces: it reads its foe as it first finds it', () => {

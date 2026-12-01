@@ -12,7 +12,7 @@ import { loadStylePack, type ModulePack, PASSAGE_PACK } from './dungeonModules.t
 import type { PassagePlan } from '../rules/passageRules.ts';
 import type { PieceState } from './passages/passagePieces.ts';
 import type { Climate } from '../textures/climate.ts';
-import { DungeonScene } from './dungeonScene.ts';
+import { type Drained, DungeonScene } from './dungeonScene.ts';
 import { breathersOf, breathMarks, DungeonBreath, NO_BREATH } from './dungeonBreath.ts';
 import { DungeonView } from './dungeonView.ts';
 import { BreaksSeen } from './dungeonBreakables.ts';
@@ -170,9 +170,9 @@ export class DungeonDrawers {
   /** One frame in a dungeon: its floor and cache, the fight's blood under the figures and its marks over them, the
    *  flames of its torches, fixtures and lamps over all of it (its scene draws them), the figures lit by its lights and
    *  the one `carried` in the player's left hand; `after` may draw over the finished picture, in the light where the
-   *  eye stands, and all of it drains toward grey by `drain`. The player (`you`, `seconds` since the last frame) is
-   *  walked on the dungeon's map, inked on the held parchment while it is up (`you.sheet`, where its map lies), as
-   *  `after` draws it (`drawMap`). */
+   *  eye stands, and all of it drains toward grey as `drained` says. The player (`you`, `seconds` since the last
+   *  frame) is walked on the dungeon's map, inked on the held parchment while it is up (`you.sheet`, where its map
+   *  lies), as `after` draws it (`drawMap`). */
   draw(
     foot: Foot,
     shown: FootFrame,
@@ -180,7 +180,7 @@ export class DungeonDrawers {
     time: number,
     fight: { under: Drawer; over: Drawer },
     after?: (encoder: GPUCommandEncoder, view: GPUTextureView, over: Overlay) => void,
-    drain = 0,
+    drained: Drained = {},
     carried: {
       readonly left: string | null | undefined;
       readonly feet: readonly [number, number, number];
@@ -233,7 +233,7 @@ export class DungeonDrawers {
       drawers,
       sky,
       after && ((encoder, view) => after(encoder, view, over)),
-      drain,
+      drained,
     );
   }
 
@@ -295,7 +295,7 @@ export class DungeonDrawers {
   /** One frame in a Breach's run: its spaces and pieces as `props` draws them over the dark, the fight's blood under
    *  the figures and its marks over them; all of it under the run's own sky (underground, no sun), lit by the lamps
    *  nearest the eye of those the pieces give (EVENT_LAMPS) and the light `carried`, the figures lit as the stone
-   *  round them is; `after` and `drain` as a dungeon's. */
+   *  round them is; `after` and `drained` as a dungeon's. */
   drawRun(
     shown: FootFrame,
     size: { width: number; height: number },
@@ -303,7 +303,7 @@ export class DungeonDrawers {
     fight: { under: Drawer; over: Drawer },
     props: Drawer,
     after?: (encoder: GPUCommandEncoder, view: GPUTextureView, over: Overlay) => void,
-    drain = 0,
+    drained: Drained = {},
     carried: {
       readonly left: string | null | undefined;
       readonly feet: readonly [number, number, number];
@@ -334,7 +334,7 @@ export class DungeonDrawers {
       drawers,
       drawn,
       after && ((encoder, view) => after(encoder, view, over)),
-      drain,
+      drained,
     );
   }
 }

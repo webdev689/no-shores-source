@@ -26,10 +26,11 @@ function hurt(health: number, more: Partial<OwnHurt> = {}): OwnHurt {
   return {
     player: 1,
     own: { health, healthMax: 100, action: STANDING },
-    foes: new Map([[7, { name: 'Drowned Warden' }]]),
+    nameOf: (id) => (id === 7 ? 'Drowned Warden' : undefined),
     events: [],
     told: false,
     atSea: false,
+    quiet: false,
     feet: [0, 0, 0],
     seconds: 1 / 60,
     ...more,
@@ -90,13 +91,29 @@ test('never at sea, and dead it gives way to the death screen, which tolls as it
   assert.equal(low.depth, 0, 'none on a struck ship in a sea fight');
   low.frame(hurt(10));
   assert.ok(lowHealthNode(low, false));
+  const grey = low.grey;
   const dead = { health: 0, healthMax: 100, action: { kind: 'dead' } } as unknown as OwnHurt['own'];
   const heard = low.frame(hurt(0, { own: dead, told: true, events: [blow(EVENT.killed)] }));
   assert.deepEqual(heard, [{ cue: TOLL_CUE, at: [0, 0, 0], whole: true }]);
   assert.equal(low.depth, 0);
   assert.equal(lowHealthNode(low, false), null);
+  assert.equal(low.grey, grey, "its grey edges held under the death's drain, no colour back at the corners");
   assert.equal(low.cause, 'Slain by Drowned Warden', 'the foe as its plate names it');
   assert.deepEqual(low.frame(hurt(0, { own: dead, told: true })), [], 'tolled once');
+  low.frame(hurt(100));
+  assert.equal(low.grey, 0, 'standing again, the edges let go');
+});
+
+test('a death with a menu up tolls once the menu is gone, and not after the player stands', () => {
+  const low = new LowHealth();
+  const dead = { health: 0, healthMax: 100, action: { kind: 'dead' } } as unknown as OwnHurt['own'];
+  assert.deepEqual(low.frame(hurt(0, { own: dead, told: true, quiet: true })), [], 'quiet under the menu');
+  assert.deepEqual(low.frame(hurt(0, { own: dead, told: true })), [{ cue: TOLL_CUE, at: [0, 0, 0], whole: true }]);
+  assert.deepEqual(low.frame(hurt(0, { own: dead, told: true })), [], 'once');
+  low.frame(hurt(0, { own: dead, told: true, quiet: true }));
+  low.frame(hurt(100, { quiet: true }));
+  assert.deepEqual(low.frame(hurt(0, { own: dead, told: true, quiet: true })), [], 'a second death, under a menu');
+  assert.deepEqual(low.frame(hurt(100)), [], 'stood again before the menu went: owed no more');
 });
 
 test('the last blow names its foe or the foul water, and nothing it cannot tell', () => {

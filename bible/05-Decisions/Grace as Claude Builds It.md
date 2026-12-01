@@ -26,6 +26,7 @@ them. How it works is in [[Combat]] ("Grace"), [[Foes]], [[Gear]] and [[Interfac
 | A perfect dodge | Mends 15% of the fighter's Grace | It gave back 15 stamina; the reward stays |
 | An overreached foe, an iron wind-up | The first blow on an overreached foe fells it whatever its Grace; a foe winding up an iron blow loses none | As poise had them |
 | A Boss's roar into a phase | Its Grace whole again | Its poise was refilled |
+| A fighter held from death (a Boss's ward, the Scrivener's, a test room's floor) | It stands, its Grace whole if the blow left it none | That blow felled it as it killed it; held from the death, the fell is over with it |
 
 ### Foes
 
@@ -37,14 +38,14 @@ them. How it works is in [[Combat]] ("Grace"), [[Foes]], [[Gear]] and [[Interfac
 
 ### Gear
 
-Every trait keeps its name and its place; what it does moves to Grace. Words are the item's own ([[Gear]], "Traits").
+Every trait keeps its name and its place; what it does moves to Grace. Words are the item's own ([[Gear]], "Perks").
 
 | Trait | Was | Now |
 |---|---|---|
 | Light Grip | A swing costs 15% less stamina | Each blow it lands mends 3 of your Grace |
-| Weighted | Blows fill a foe's poise 20% more | Your blows take 20% more of a foe's Grace |
+| Weighted | Blows fill a foe's poise 20% more | Your blows that land take 20% more of a foe's Grace |
 | Balanced | Drawn, a dodge costs 10% less | While it is drawn, a perfect dodge mends 25% more Grace |
-| Steady | Drawn, blows fill your poise 10% less | While it is drawn, blows take 10% less of your Grace |
+| Steady | Drawn, blows fill your poise 10% less | While it is drawn, blows that land take 10% less of your Grace |
 | Bloodletter | A kill gives back 20 stamina | A kill with it gives back 20 Grace |
 | Guardbreaker | Blows drain 30% more stamina from a guard | Your blows take 30% more Grace from a foe's guard |
 | Second Wind | Stamina back 15% faster | Your Grace mends 15% faster |
@@ -52,10 +53,10 @@ Every trait keeps its name and its place; what it does moves to Grace. Words are
 | Bulwark | Blocking costs 15% less stamina | Blocking a blow takes 15% less of your Grace |
 | Unshaken | Poise holds 15% more | Your Grace holds 15% more against blows that land |
 | Shade Step | Veiled, a dodge costs 20% less | While Veiled, a perfect dodge mends twice the Grace |
-| Heavy Head's cost | A swing costs 20% more stamina | Your Grace mends 20% slower |
-| Feather Edge | A swing costs 25% less; poise 15% less | Each blow it lands mends 5 of your Grace; your blows take 15% less of a foe's Grace |
-| Reckless's cost | Drawn, blows fill your poise 20% more | While it is drawn, blows take 20% more of your Grace |
-| Guarded | Drawn, blows fill your poise 20% less | While it is drawn, blows take 20% less of your Grace |
+| Heavy Head's cost | A swing costs 20% more stamina | While it is drawn, your Grace mends 20% slower |
+| Feather Edge | A swing costs 25% less; poise 15% less | Each blow it lands mends 5 of your Grace; your blows that land take 15% less of a foe's Grace |
+| Reckless's cost | Drawn, blows fill your poise 20% more | While it is drawn, blows that land take 20% more of your Grace |
+| Guarded | Drawn, blows fill your poise 20% less | While it is drawn, blows that land take 20% less of your Grace |
 | Last Light (Lanternfall) | A kill reloads it and gives back 25 stamina | A kill reloads it at once and gives back 25 Grace |
 | Tolling (The Last Bell) | A foe it staggers by poise stays staggered half again as long | A foe it fells stays Felled half again as long |
 | Coral Guard (The Reefwall) | A blocked blow gives back 15 stamina and bites its striker | A blow it blocks gives back 15 Grace, and its striker takes a fifth of it back |
@@ -74,7 +75,7 @@ held, in place of Stamina back, Dodge cost and Poise held.
 |---|---|---|
 | The vitals | Two bars, Health over Grace, in the same stone frames with brass tips; Health 12 px tall and Grace 10, 4 px apart (16 and 14, 5 apart, at the larger step); Grace's as long as what it holds beside health's most | The owner's two bars, in the kit the vitals already wear |
 | Grace's colour | A pale gold, its lost strip holding and draining as health's does | Grace as light, apart from health's red and the brass of a press |
-| Grace's words | "Felled" beside its bar while the player is Felled; none otherwise | Poise said Iron, Staggered or Open, foes' states a player's bar never needed |
+| Grace's words | "Felled" under its bar's right end while the player is Felled; none otherwise | Poise said Iron, Staggered or Open, foes' states a player's bar never needed |
 | Grace's warning | At a quarter or less its frame pulses pale gold | As health's frame flashes blood at a quarter |
 | Grace Felled | Across the view under its middle, "GRACE FELLED" in pale gold capitals, widely spaced, between two long thin rules ending in brass points, over a dark band fading at its ends; it strikes in from a little larger in 0.12 s, stands while the fighter is Felled and fades over 0.3 s; the Grace bar breaks into pieces that fall, and fills again as the stagger ends; the view's edges flash pale gold once; a crack and a low blow are heard; a screen reader hears "Grace felled" | The owner's new element, in the vitals' own frame language, under the middle so the foe that felled the player stays in sight |
 | A foe felled | Its plate's Grace breaks and says "Felled"; the player's number on it carries "Felled" | One word for the one thing, on both sides |

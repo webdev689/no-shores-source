@@ -69,6 +69,21 @@ function clickOn(ui: Interface, hud: Hud, laid: Laid[], id: string): Laid[] {
   ]);
 }
 
+test("death's rules give way to its word in a phone's view, and stand at their length in a wide one", () => {
+  const [ui, hud] = [new Interface(renderer()), new Hud()];
+  hud.veil(null);
+  hud.reach({ kind: 'dead', secondsDead: 1, canRespawn: false, respawnIn: 3, fell: true, told: true });
+  const narrow = laidAt(ui, hud, 390, 844);
+  const row = ['death-rule-left', 'death-rule-right'].map((id) => boxOf(narrow, id));
+  const word = narrow.find((each) => each.node.text && words([each]).includes('FALLEN'))?.box;
+  for (const box of [...row, word]) {
+    assert.ok(box, 'laid');
+    assert.ok(box.x >= 0 && box.x + box.width <= 390, `${box.x}..${box.x + box.width} in 390`);
+  }
+  const wide = laidAt(ui, hud, 1280, 720);
+  assert.equal(boxOf(wide, 'death-rule-left')?.width, 256, 'a fifth of the view');
+});
+
 test('the warning counts down, death offers Respawn only once it may, and the vignette lets clicks reach the world', () => {
   const [ui, hud] = [new Interface(renderer()), new Hud()];
   hud.veil(null);

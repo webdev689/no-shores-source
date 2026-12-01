@@ -61,6 +61,12 @@ export class GraceFelled {
     else this.ended += seconds;
   }
 
+  /** Lets go of a fell under way: the player left the place, or foot, and comes back to a view that never saw it
+   *  end. */
+  forget(): void {
+    [this.struck, this.ended] = [Infinity, Infinity];
+  }
+
   /** How it shows now. */
   get shown(): FelledShown {
     const still = motionReduced();
@@ -78,15 +84,19 @@ export class GraceFelled {
   nodes(width: number, zoom: number): Node[] {
     const { opacity, size, edge } = this.shown;
     if (opacity <= 0) return [];
-    const rule = (): Node =>
-      thinBarNode({
+    // The rules give way to the words in a narrow view.
+    const rule = (): Node => ({
+      ...thinBarNode({
         name: 'felled-rule',
         label: '',
         length: RULE.length,
         height: RULE.height,
         zoom,
         fill: (pen: Pen) => paintBox(pen, pen.box, FILLS.grace),
-      });
+      }),
+      width: 'grow',
+      maxWidth: RULE.length * zoom,
+    });
     const band: Node = {
       id: 'grace-felled',
       label: 'Grace felled',

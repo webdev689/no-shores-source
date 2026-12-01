@@ -216,8 +216,9 @@ export class Hud {
   }
 
   /** Forgets every foe the display kept (its target, plates and wind-ups told): a room left, its foes' numbers mean
-   *  other foes in the next. */
+   *  other foes in the next; and a fell of the player's under way, left with foot or the room. */
   forget(): void {
+    this.graceFelled.forget();
     [this.target, this.foeBars, this.foeTarget] = [
       new FoePlate({ grace: true, remembers: 'whole' }),
       new FoeBars(),

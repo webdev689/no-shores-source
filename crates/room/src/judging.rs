@@ -219,6 +219,8 @@ impl Room {
         if before.dead() || ally {
             return;
         }
+        // Judged against the defender as its striker saw it: a block it cannot pay for now fells its guard.
+        let verdict = combat::judge::judged_now(blow, verdict, &before);
         let harms = matches!(verdict, Verdict::Hit { .. } | Verdict::Blocked { .. } | Verdict::GuardBroken { .. });
         if let Some(found) = self.players.get_mut(&defender).filter(|_| harms) {
             found.struck_at = Some(self.clock);

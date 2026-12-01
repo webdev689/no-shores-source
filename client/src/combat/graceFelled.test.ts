@@ -9,7 +9,7 @@ import type { FighterView } from '../rules/fighters.ts';
 import type { MovementRules } from '../rules/movementRules.ts';
 import { Fighting } from './fighting.ts';
 import { FADE_S, GraceFelled, STRIKE_S } from './graceFelled.ts';
-import { allOf, fakeInterface, wordsIn } from './nodes.test.ts';
+import { allOf, fakeInterface, laidOf, wordsIn } from './nodes.test.ts';
 import type { MarkedFoe } from './foePlate.ts';
 import { Hud, type HudFrame } from './hud.ts';
 import { withMotionReduced } from './page.test.ts';
@@ -96,6 +96,30 @@ test('Grace Felled strikes in from a size larger, stands while the player is Fel
   } finally {
     page.document = was;
   }
+});
+
+test("Grace Felled's rules give way to its words in a narrow view, and stand whole in a wide one", () => {
+  const shown = new GraceFelled();
+  shown.update(views[fellAt] as FighterView, TICK);
+  const spans = (width: number) => {
+    const [band] = shown.nodes(width, 1);
+    assert.ok(band);
+    return laidOf(band, width, 720)
+      .filter((each) => each.node !== band)
+      .map((each) => [each.box.x, each.box.x + each.box.width]);
+  };
+  // The Test Ground's view between its panels, as the words strike in at their larger size.
+  for (const [left, right] of spans(692)) assert.ok(left >= 0 && right <= 692, `${left}..${right} in 692`);
+  const [rule] = spans(1280);
+  assert.equal((rule?.[1] ?? 0) - (rule?.[0] ?? 0), 150, 'whole in a wide view');
+});
+
+test('a fell left under way (foot or the place left) shows nothing on coming back', () => {
+  const shown = new GraceFelled();
+  shown.update(views[fellAt] as FighterView, TICK);
+  shown.forget();
+  shown.update(views[stoodAt] as FighterView, TICK);
+  assert.deepEqual(shown.nodes(1280, 1), []);
 });
 
 test('as the player is Felled the Grace bar breaks into pieces, says Felled beside it, and fills again as it ends', () => {

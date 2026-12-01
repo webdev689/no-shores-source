@@ -14,7 +14,10 @@ import { vitalsDepth } from './hudLayout.ts';
 import type { GearState } from '../network/gearMessages.ts';
 import { KINDS, WORN } from '../player/gear.ts';
 import { cameraOf } from './plateSight.ts';
-import { allOf, coloursDrawn, fakeInterface, laidOf, wordsIn } from './nodes.test.ts';
+import { allOf, fakeInterface, fakeRenderer, laidOf, wordsIn } from './nodes.test.ts';
+import { drawLaid } from '../ui/drawLaid.ts';
+import type { UiRenderer } from '../ui/uiRenderer.ts';
+import { withMotionReduced } from './page.test.ts';
 
 const standing: FighterView = {
   x: 0,
@@ -127,11 +130,28 @@ test('words over the world carry a hard outline all round, and the display stand
   );
 });
 
+/** The keys of the tiles `root` draws: a warning's frame is the tile keyed by its bar's name and height. */
+function tilesDrawn(root: Node): Set<string> {
+  const keys = new Set<string>();
+  const renderer = {
+    ...fakeRenderer(),
+    tileTexels: (key: string) => (keys.add(key), { x: 0, y: 0, width: 1, height: 1, layer: 0 }),
+  } as unknown as UiRenderer;
+  const state = { clock: 0, field: () => null, focused: () => false, state: () => 'rest' as const };
+  drawLaid(renderer, laidOf(root), 1, { ...state, fieldScroll: new Map() });
+  return keys;
+}
+
 test('with reduced motion asked for, neither the low health nor the low Grace blinks: each holds its warning', () => {
-  // The vitals' own clock: a warning shown with motion reduced stands every frame (see vitals.ts' barNode).
-  const hud = new Hud();
-  hud.update(bare({ own: { ...standing, health: 10, grace: 10 } }), 1 / 60);
-  assert.ok(coloursDrawn(drawn(hud)).size > 0);
+  withMotionReduced(true, () => {
+    const hud = new Hud();
+    // A second of frames, longer than a blink's whole round.
+    for (let frame = 0; frame < 60; frame++) {
+      hud.update(bare({ own: { ...standing, health: 10, grace: 10 } }), 1 / 60);
+      const tiles = tilesDrawn(drawn(hud));
+      assert.ok(tiles.has('bar frame health 12') && tiles.has('bar frame grace 10'), `both warn at frame ${frame}`);
+    }
+  });
 });
 
 test('the plates on foot are the sizes the sea draws its own at, a Minor’s bar short and thin, an Elite’s long', () => {

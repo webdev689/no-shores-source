@@ -159,15 +159,18 @@ export function deathNode(ui: Interface, shown: DeathShown, respawn: () => void,
     gap: 10,
     float: { to: 'screen' },
     children: [
+      // The rules give way to the word in a narrow view.
       {
         direction: 'row',
+        width: 'grow',
+        alignX: 'center',
         alignY: 'center',
         gap: 22,
         through: true,
         children: [
-          { width: rule, height: RULE_HIGH, draw: ruleDrawn(true) },
+          { id: 'death-rule-left', width: 'grow', maxWidth: rule, height: RULE_HIGH, draw: ruleDrawn(true) },
           said(shown.title, { size: 4, colour: BONE, tracking: 10, edge: 'halo' }),
-          { width: rule, height: RULE_HIGH, draw: ruleDrawn(false) },
+          { id: 'death-rule-right', width: 'grow', maxWidth: rule, height: RULE_HIGH, draw: ruleDrawn(false) },
         ],
       },
       shown.cause !== null && { through: true, children: [said(shown.cause, { colour: BONE, edge: 'halo' })] },

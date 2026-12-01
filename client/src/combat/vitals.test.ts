@@ -5,7 +5,7 @@ import { LOSS_DRAIN, LOSS_HOLD, LOSS_HOLD_MOST, type Loss, stepLoss } from '../p
 import { LOW_SHARE } from '../plus/meter.ts';
 import { FILLS, TONES } from '../plus/tones.ts';
 import type { Node } from '../ui/node.ts';
-import { allOf, fakeRenderer, wordsIn } from './nodes.test.ts';
+import { allOf, fakeRenderer, laidOf, wordsIn } from './nodes.test.ts';
 import {
   calmFor,
   CHARGE_FLASH_SECONDS,
@@ -166,6 +166,20 @@ test('Grace says Felled beside its bar while the player is Felled, and nothing o
   assert.ok(allOf(vitals.node()).some((node) => node.label === 'Grace: Felled'));
   vitals.update({ ...fighter, action: { kind: 'staggered', left: 30, cause: 'parried' } }, 1 / 60, false);
   assert.deepEqual([vitals.warnings.felled, word()], [false, []], 'a parried stagger is no fell');
+});
+
+test('Felled stands under the Grace bar’s right end, clear of the healing charges beside it', () => {
+  const vitals = new Vitals();
+  vitals.update({ ...fighter, grace: 0, action: { kind: 'staggered', left: 30, cause: 'felled' } }, 1 / 60, false);
+  const laid = laidOf(vitals.node());
+  const boxOf = (found: (node: Node) => boolean) => laid.find((each) => found(each.node))?.box;
+  const grace = boxOf((node) => node.label?.startsWith('Grace:') ?? false);
+  const word = boxOf((node) => node.text?.words === 'FELLED');
+  const charges = boxOf((node) => node.label?.startsWith('Healing charges') ?? false);
+  assert.ok(grace && word && charges);
+  assert.equal(word.x + word.width, grace.x + grace.width, 'its right end under the bar’s');
+  assert.ok(word.y >= grace.y + grace.height, 'under the bar');
+  assert.ok(word.x >= charges.x + charges.width, 'clear of the charges');
 });
 
 test('health low flashes its frame blood, Grace at a quarter pulses its frame pale gold', () => {

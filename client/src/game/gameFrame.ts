@@ -345,7 +345,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       ...{ carried, bare, blocks: here.boxes },
       drain: drain.share,
       dark: shown.dark,
-      edge: LOW_HEALTH.grey,
+      // The edges grey with the low health vignette alone: none while the held map, the tour or a reel hides it.
+      edge: looking || told || playing.after.reel ? 0 : LOW_HEALTH.grey,
     };
     const ships = [...moored.ships, ...fleet.ships];
     // Each material node as the forge draws it, standing while the room stands it for the player, or gathered.
@@ -365,9 +366,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     };
     // Under ground a node (a vein's) stands among the figures, lit by the torches as they are.
     const below = nodes.length > 0 ? { ...shown, figures: [...shown.figures, ...nodes] } : shown;
-    if (here.dungeon) parts.dungeons.draw(here, below, size, clock, fight, hands, more.drain, carried, you);
-    else if (underground)
-      parts.dungeons.drawRun(shown, size, clock, fight, parts.eventProps, hands, more.drain, carried);
+    if (here.dungeon) parts.dungeons.draw(here, below, size, clock, fight, hands, more, carried, you);
+    else if (underground) parts.dungeons.drawRun(shown, size, clock, fight, parts.eventProps, hands, more, carried);
     else scene.draw(shown.shot, size, clock, seconds, standing(ships, cards, fight), more);
     showStanding(shown.standing, here.fell);
     const run = here.run && runPlaceWords(here.run.plan, here.held.breach, here.run.tier);

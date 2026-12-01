@@ -65,13 +65,15 @@ export function blowWords(event: FightEvent, nameOf: (id: number) => string | un
 export interface OwnHurt {
   readonly player: number;
   readonly own: Pick<FighterView, 'health' | 'healthMax' | 'action'> | null;
-  /** The foes by their numbers, each with its plate's name. */
-  readonly foes: ReadonlyMap<number, { readonly name?: string }>;
+  /** A foe's name as its plate shows it, by its number. */
+  readonly nameOf: (id: number) => string | undefined;
   readonly events: readonly FightEvent[];
   /** Whether death's words stand now: the fall in the fight, or a death past the edge once it is told. */
   readonly told: boolean;
   /** On a struck ship's deck in a sea fight, where none of it shows. */
   readonly atSea: boolean;
+  /** Whether the world's sounds are quiet now (a menu is up): the toll waits for them. */
+  readonly quiet: boolean;
   readonly feet: Point;
   readonly seconds: number;
 }
@@ -88,7 +90,10 @@ export class LowHealth {
   cause: string | null = null;
   /** The depth it eased off from, and how long ago; null while it does not ease off. */
   private easing: { from: number; spent: number } | null = null;
+  /** The depth its grey edges hold at through a death, none while standing. */
+  private held = 0;
   private told = false;
+  private tolling = false;
   private beating = false;
   private sinceHarm = 0;
 
@@ -96,20 +101,28 @@ export class LowHealth {
    *  words come. */
   frame(hurt: OwnHurt): HeardSound[] {
     const heard: HeardSound[] = [];
-    const toll = hurt.told && !this.told;
+    // The toll waits out a menu that quiets the world, and is owed no more once death's words are gone.
+    this.tolling = hurt.told && (this.tolling || !this.told);
     this.told = hurt.told;
-    if (toll) heard.push({ cue: TOLL_CUE, at: hurt.feet, whole: true });
+    if (this.tolling && !hurt.quiet) {
+      heard.push({ cue: TOLL_CUE, at: hurt.feet, whole: true });
+      this.tolling = false;
+    }
     const harms = hurt.events.filter((event) => event.defender === hurt.player && HARMS.has(event.kind));
     this.sinceHarm = harms.length > 0 ? 0 : this.sinceHarm + hurt.seconds;
-    for (const event of harms)
-      if (event.striker !== hurt.player) this.cause = blowWords(event, (id) => hurt.foes.get(id)?.name);
+    for (const event of harms) if (event.striker !== hurt.player) this.cause = blowWords(event, hurt.nameOf);
     const standing = hurt.own && hurt.own.action.kind !== 'dead' && !hurt.told;
     if (standing && this.sinceHarm > CAUSE_KEPT_S) this.cause = null;
     const own = hurt.own;
-    if (hurt.atSea || !own || own.action.kind === 'dead' || hurt.told) {
+    const dead = own?.action.kind === 'dead' || hurt.told;
+    if (hurt.atSea || !own || dead) {
+      // Dead, its grey edges stand on under the death's drain as it rises, so no colour comes back at the corners.
+      const held = dead && !hurt.atSea ? Math.max(this.held, this.depth) : 0;
       this.quiet(false);
+      this.held = held;
       return heard;
     }
+    this.held = 0;
     const share = own.health / Math.max(1, own.healthMax);
     const depth = lowDepth(share);
     this.flare = harms.length > 0 && depth > 0 ? 1 : Math.max(0, this.flare - hurt.seconds / FLARE_S);
@@ -138,8 +151,8 @@ export class LowHealth {
 
   /** Takes it off the view at once: the player left the place, or died. `forget` lets go of the last blow too. */
   quiet(forget = true): void {
-    [this.depth, this.flare, this.phase, this.easing, this.beating] = [0, 0, 0, null, false];
-    if (forget) [this.cause, this.told] = [null, false];
+    [this.depth, this.flare, this.phase, this.easing, this.beating, this.held] = [0, 0, 0, null, false, 0];
+    if (forget) [this.cause, this.told, this.tolling] = [null, false, false];
   }
 
   /** How strongly the vignette stands now, 0 to 1: its depth, swelling with the heart and a blow's flare; held at its
@@ -152,9 +165,9 @@ export class LowHealth {
     );
   }
 
-  /** How grey the world's edges stand now, 0 to 1 (the scene's drain draws it). */
+  /** How grey the world's edges stand now, 0 to 1 (the scene's drain draws it); held through a death. */
   get grey(): number {
-    return 0.85 * this.depth;
+    return 0.85 * Math.max(this.depth, this.held);
   }
 }
 

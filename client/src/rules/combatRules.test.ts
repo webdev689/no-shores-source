@@ -42,7 +42,7 @@ const SCRIPT: readonly Phase[] = [
 function startingPlayer(): Float64Array {
   const fighter = new Float64Array(FIGHTER_FLOATS);
   fighter.set([0, 2, 0, 0, 0, 0, Math.PI, 0, 0, 0, 1]);
-  fighter.set([0, SWORD_AND_SHIELD, 1, 60, 100, 100, 100, 0, 0, Math.PI, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0], BODY_FLOATS);
+  fighter.set([0, SWORD_AND_SHIELD, 1, 60, 100, 60, 100, 0, 0, Math.PI, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0], BODY_FLOATS);
   fighter[DRINKS_AT] = 3;
   return fighter;
 }

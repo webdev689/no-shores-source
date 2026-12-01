@@ -104,6 +104,32 @@ fn a_parry_and_a_block_give_back_grace() {
 }
 
 #[test]
+fn a_block_judged_before_the_guard_wore_low_fells_it_and_gives_nothing_back() {
+    let (mut room, player, brute) = room_with_brute();
+    trimmed(&mut room, player, Trim { block_grace: 15.0, ..Trim::PLAIN });
+    let mut worn = *room.fighter(player).expect("in");
+    worn.grace = 5.0;
+    room.set_fighter(player, worn);
+    let attack = combat::fighter::Attack {
+        stroke: combat::Stroke::Down,
+        elapsed: 0,
+        strike: 24,
+        end: 60,
+        swing: combat::fighter::Swing::Plain,
+        left_hand: false,
+    };
+    let blow = combat::judge::swing_blow(brute, room.fighter(brute).expect("standing"), &attack, player);
+    // Judged when the player's guard held 20; it holds 5 as it settles.
+    let blocked = combat::Verdict::Blocked { damage: 1.0, grace: 15.0 };
+    room.settle(&blow, crate::judging::how_of_swing(&attack, player), player, blocked, None);
+    let after = room.fighter(player).expect("in");
+    assert!(after.felled(), "{:?}", after.action);
+    assert_eq!(after.grace, 0.0, "Coral Guard gives nothing back for a guard felled");
+    let kinds: Vec<_> = room.events.iter().map(|event| event.kind).collect();
+    assert!(kinds.contains(&EventKind::GuardBroken) && !kinds.contains(&EventKind::Blocked), "{kinds:?}");
+}
+
+#[test]
 fn a_blow_takes_on_its_strikers_perks_as_it_is_struck() {
     let (mut room, player, brute) = room_with_brute();
     trimmed(&mut room, player, Trim { damage: 1.05, on_staggered: 1.15, on_low: 1.3, point_blank: 1.2, ..Trim::PLAIN });

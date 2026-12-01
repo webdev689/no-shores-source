@@ -4,7 +4,7 @@
 //! whole company, and what one player cannot do alone in the Breach is let be.
 
 use crate::{PlayerId, Room};
-use combat::fighter::{Action, Fighter};
+use combat::fighter::Fighter;
 
 /// What a player's blow on a foe strikes times in a test room, beyond every other room's weighing.
 pub const TEST_HARM: f64 = 10.0;
@@ -53,12 +53,9 @@ impl Room {
     }
 
     /// A fighter as a blow left it, its health never below 1 for a player in a test room, so they never fall.
-    pub(crate) fn floored(&self, id: PlayerId, mut after: Fighter) -> Fighter {
+    pub(crate) fn floored(&self, id: PlayerId, after: Fighter) -> Fighter {
         if self.test && self.players.contains_key(&id) {
-            after.health = after.health.max(1.0);
-            if after.dead() {
-                after.action = Action::Idle;
-            }
+            return Fighter { health: after.health.max(1.0), ..after.held_from_death() };
         }
         after
     }

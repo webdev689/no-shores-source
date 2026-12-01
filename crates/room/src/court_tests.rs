@@ -504,3 +504,14 @@ fn the_warded_boss_a_storey_off_its_post_makes_back_for_it() {
     let (_, (_, intent)) = intents.iter().find(|(id, _)| *id == boss).expect("the Boss thinks");
     assert_eq!(intent.controls.forward, 1.0, "it runs, never stands off its post");
 }
+
+#[test]
+fn a_boss_held_from_death_by_its_ward_stands_with_its_grace_whole() {
+    let (mut room, _, boss) = court();
+    let fighter = room.foes[&boss].fighter;
+    // The blow that would have killed it felled it first: no Grace, and dead.
+    let killed = Fighter { health: 0.0, grace: 0.0, action: Action::Dead { elapsed: 0 }, ..fighter };
+    let stood = room.warded(boss, killed);
+    assert_eq!(stood.action, Action::Idle);
+    assert_eq!((stood.health, stood.grace), (fighter.health_max * WARDS[0], fighter.grace_max));
+}
