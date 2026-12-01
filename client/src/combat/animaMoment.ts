@@ -1,12 +1,13 @@
 // An Anima's moment, as a Super is cast in the games that have one: while the player's own cast charges, its Art's
 // sigil lights ring by ring at their feet; at the release every screen sees the sigil flare, a ring burst out across
-// the ground and the Art's own flourish (lightning from the sky, the sun's shaft, a raven's dusk), and the caster's own
-// screen takes a frame of the element round its edge and a push in. No flash fills the screen, and none comes faster
-// than an Anima can be cast.
+// the ground and the Art's own flourish (lightning from the sky, the sun called down onto its caster, the lashes rising
+// out of dusk in both hands), and the caster's own screen takes a frame of the element round its edge and a push in. No
+// flash fills the screen, and none comes faster than an Anima can be cast.
 import { GLOW_RAMPS, type GlowElement, type GlowLook } from '../elementGlow.ts';
 import { SPELLS } from '../network/artMessages.ts';
 import type { Lands } from './spellLands.ts';
-import { BLAZE, COSMIC, type Frame, type Point, VOLT, apartFrom, seenFrom, shoulderOf } from './spellPlaces.ts';
+import { GRIP_REST, inWorld } from '../player/animaPoses.ts';
+import { BLAZE, COSMIC, type Frame, type Point, VOLT, apartFrom, seenFrom } from './spellPlaces.ts';
 import { sigilSprite, sigilState } from './spellPictures.ts';
 import { BODY, CELL_M, LIGHT, groundSprite } from './spellPixels.ts';
 import { motionReduced } from '../plus/kit.ts';
@@ -17,7 +18,7 @@ import { paintBox } from './barDraw.ts';
 const ANIMAS: ReadonlyMap<number, { readonly art: number; readonly look: GlowElement }> = new Map([
   [SPELLS.tempest, { art: 1, look: VOLT }],
   [SPELLS.sunwell, { art: 2, look: BLAZE }],
-  [SPELLS.duskraven, { art: 3, look: COSMIC }],
+  [SPELLS.shadowLashes, { art: 3, look: COSMIC }],
 ]);
 /** A cast's charge, as the room holds it (ticks), and how long past it a sigil waits for its release before it lets go
  *  (a cast refused or lost; seconds). */
@@ -29,9 +30,11 @@ const SIGIL_CELL_M = 1.5 * CELL_M;
 const ONE_RELEASE_S = 2;
 /** Sparks are thrown only from farther from the eye than this (metres). */
 const NEAR_EYE_M = 2;
-/** The Sunwell's sun stands this high over the ground and this far along its caster's aim from its middle (metres). */
+/** The Sunwell's sun rides this high over its caster's feet and this far along their aim (metres); called down, it
+ *  falls onto them from this high. */
 const SUN_UP_M = 3.5;
 const SUN_AHEAD_M = 1.5;
+const CALLED_FROM_M = 14;
 /** The caster's screen at each frame after the release: the edge frame's opacity, and the view's push in. */
 const EDGE_STEPS = [0.25, 0.25, 0.17, 0.17, 0.09, 0.09] as const;
 const PUSH_STEPS = [
@@ -43,7 +46,7 @@ const FRAME_S = 1 / 60;
 /** The Anima a spell is, if it is one. */
 export const animaOf = (spell: number) => ANIMAS.get(spell) ?? null;
 
-/** Where the Sunwell's sun stands over a well at `well` cast aiming along `aim`: ahead of its caster, high in their
+/** Where the Sunwell's sun rides over its caster's feet at `well`, aiming along `aim`: ahead of them, high in their
  *  view, never straight over their head. */
 export function sunAbove(well: Point, aim: number): Point {
   return [well[0] + Math.sin(aim) * SUN_AHEAD_M, well[1] - Math.cos(aim) * SUN_AHEAD_M, well[2] + SUN_UP_M];
@@ -122,19 +125,22 @@ export class AnimaMoments {
       lands.add('pillar', lift(feet, 9), VOLT, clock, { to: feet, seed: caster });
       burst(lift(feet, 0.1), 30, VOLT);
     } else if (anima.look === BLAZE) {
+      // The sun called down: a broad shaft onto its caster from on high (through their own eyes it would run through
+      // the eye: theirs falls ahead, where the sun will ride), and the light bursting at their feet.
       const sun = sunAbove(feet, aim);
+      const onto = seenFrom(frame.eye, feet) ? lift(sun, -sun[2] + feet[2]) : feet;
+      lands.add('pillar', lift(onto, CALLED_FROM_M), BLAZE, clock, { to: onto, size: 1.6 });
       lands.add('pillar', sun, BLAZE, clock, { to: lift(sun, -sun[2] + feet[2]) });
-      burst(lift(sun, -sun[2] + feet[2] + 0.1), 30, BLAZE);
+      burst(lift(onto, 0.1), 30, BLAZE);
     } else if (!seenFrom(frame.eye, feet)) {
-      // Through the caster's own eyes the raven's dusk would stand against the eye: only the ring and sigil show.
-      const shoulder = shoulderOf(feet, aim);
-      lands.add('pop', shoulder, COSMIC, clock);
-      for (let puff = 0; puff < 3; puff++) {
-        const turn = (puff / 3) * 2 * Math.PI + caster;
-        const place: Point = [feet[0] + Math.sin(turn) * 0.7, feet[1] - Math.cos(turn) * 0.7, feet[2] + 0.4];
-        lands.add('smoke', place, COSMIC, clock, { seed: caster * 3 + puff, size: 1.6 });
+      // The lashes rise out of dusk in both hands; through the caster's own eyes the dusk would stand against the eye.
+      for (const side of [-1, 1]) {
+        const [right, ahead, up] = GRIP_REST;
+        const grip = inWorld(feet, aim, [right * side, ahead, up]);
+        lands.add('pop', grip, COSMIC, clock);
+        lands.add('smoke', lift(grip, -0.4), COSMIC, clock, { seed: caster * 3 + side, size: 1.6 });
+        burst(grip, 14, COSMIC);
       }
-      burst(shoulder, 24, COSMIC);
     }
     if (caster === frame.own) [this.own, this.charging] = [{ look: anima.look, from: clock }, null];
   }

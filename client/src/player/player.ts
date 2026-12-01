@@ -40,6 +40,9 @@ export interface Player {
   readonly facing: number;
   /** How far the camera has eased into aiming's view, 0 to 1. */
   readonly aim: number;
+  /** How high a Tempest holds the figure, and the eyes with it, over where the body stands (metres;
+   *  `combat/hover.ts`). */
+  readonly lift?: number;
 }
 
 /** A cast lasts its four frames at 0.125 s each. */
@@ -151,11 +154,29 @@ export function updatePlayer(
   const facing = acting ? yaw : locked ? toward : body.mode !== 'ground' ? body.facing : walked;
   const blend = carry / movement.tickSeconds;
   const aim = aimEased(player.aim, aiming, seconds);
-  return { body, previous, blend, carry, queued, yaw, pitch, view, mounted, drawn, loadout, cast, act, facing, aim };
+  const { lift } = player;
+  return {
+    body,
+    previous,
+    blend,
+    carry,
+    queued,
+    yaw,
+    pitch,
+    view,
+    mounted,
+    drawn,
+    loadout,
+    cast,
+    act,
+    facing,
+    aim,
+    lift,
+  };
 }
 
 /** The body as drawn: eased from the tick before toward the last, so it moves smoothly at any frame rate, a move over
- *  a lip too while the same move goes on. */
+ *  a lip too while the same move goes on; held up by its lift while a Tempest holds it aloft. */
 export function shownBody(player: Player): Body {
   const { body, previous, blend } = player;
   const between = (from: number, to: number) => from + (to - from) * blend;
@@ -164,7 +185,7 @@ export function shownBody(player: Player): Body {
     ...body,
     x: between(previous.x, body.x),
     y: between(previous.y, body.y),
-    z: between(previous.z, body.z),
+    z: between(previous.z, body.z) + (player.lift ?? 0),
     crouch: between(previous.crouch, body.crouch),
     over: body.over && going ? { ...body.over, progress: between(going.progress, body.over.progress) } : body.over,
   };

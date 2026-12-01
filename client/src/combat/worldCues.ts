@@ -245,24 +245,26 @@ export function statusCues(
 }
 
 const SPELL_CUES: Readonly<Record<number, readonly string[]>> = {
-  [SPELLS.tempest]: ['spell.tempest', 'anima.storm'],
+  [SPELLS.tempest]: ['anima.storm'],
   [SPELLS.quicken]: ['spell.quicken'],
   [SPELLS.arcLash]: ['spell.arclash'],
   [SPELLS.sunwell]: ['spell.sunwell', 'anima.divine'],
   [SPELLS.mend]: ['spell.mend'],
   [SPELLS.dawnflare]: ['spell.dawnflare'],
-  [SPELLS.duskraven]: ['spell.duskraven', 'spell.duskraven.fire', 'anima.shadow'],
+  [SPELLS.shadowLashes]: ['spell.duskraven', 'spell.duskraven.fire', 'anima.shadow'],
   [SPELLS.duskDaggers]: ['spell.daggers'],
   [SPELLS.vanish]: ['spell.vanish'],
-  [SPELLS.bolt]: ['spell.ravenbolt'],
+  [SPELLS.orb]: ['spell.tempest'],
+  [SPELLS.crack]: ['spell.ravenbolt'],
 };
 
-/** A spell as it first appears: its own cue, the Duskraven's fire under its raven, and an Anima's release with it. */
+/** A spell as it first appears: its own cue (each Tempest orb loosed from the hand, each lash's crack), and an
+ *  Anima's release; the Shadow Lashes rise with the raven and the fire the owner picked for Shadow's Anima. */
 export const spellCues = (kind: number): readonly string[] => SPELL_CUES[kind] ?? [];
 
 /** Whether a spell kind is an Anima, whose cast gathers before it is released. */
 export const isAnima = (kind: number): boolean =>
-  kind === SPELLS.tempest || kind === SPELLS.sunwell || kind === SPELLS.duskraven;
+  kind === SPELLS.tempest || kind === SPELLS.sunwell || kind === SPELLS.shadowLashes;
 
-/** A Tempest orb gone before its time had struck what it sought, and bursts. */
-export const orbBurst = (kind: number, age: number, life: number): boolean => kind === SPELLS.tempest && age < life - 2;
+/** A Tempest orb gone before its time had struck what it sought, or reached where it was aimed, and bursts. */
+export const orbBurst = (kind: number, age: number, life: number): boolean => kind === SPELLS.orb && age < life - 2;

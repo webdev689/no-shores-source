@@ -17,8 +17,9 @@ import { FightEffects } from '../combat/fightEffects.ts';
 import { FoeFigures } from '../combat/foeFigures.ts';
 import { PlayerFight } from '../combat/playerFight.ts';
 import { castLookOf, hastedIn, veiledIn } from '../combat/spellLooks.ts';
+import { SPARK_MOVES } from '../player/castMoves.ts';
 import { crosshairPoint } from '../player/crosshair.ts';
-import { figureMuzzle, screenMuzzle } from '../combat/tracers.ts';
+import { figureMuzzle, screenFists, screenMuzzle } from '../combat/tracers.ts';
 import { Hud } from '../combat/hud.ts';
 import { readFace } from '../ui/faceReader.ts';
 import { stopped } from '../ui/page.ts';
@@ -447,7 +448,7 @@ async function start(): Promise<void> {
         placed.frame === null ? frameAt(clock, moveFrames, fps) : Math.min(placed.frame, moveFrames - 1);
       const number = numberOf.get(placed);
       // Another player's cast's spark glows in their Art, as the player's own does.
-      const glow = number !== undefined && placed.anim === 'cast' ? castLookOf(fighting, number) : 0;
+      const glow = number !== undefined && SPARK_MOVES.has(placed.anim) ? castLookOf(fighting, number) : 0;
       const card = forge.card(placed.id, placed.dress, placed.anim, view, shownFrame, flip, glow);
       const flash = effects.flashes.flashOf(number ?? -1);
       const moved: Vector = number === undefined ? [0, 0, 0] : shift(number, otherViews.get(number) ?? null);
@@ -480,6 +481,7 @@ async function start(): Promise<void> {
         ...foes.overheads(cameraOf(camera).eye, clock),
       ],
       drawn: { foes: foes.placed, others },
+      ownHands: screenFists(camera, aspect, inFirstPerson ? firstPerson.fists : null),
     });
     sounds.frame({
       seconds,

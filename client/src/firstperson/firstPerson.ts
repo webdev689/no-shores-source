@@ -57,8 +57,6 @@ import {
   ridePlace,
 } from './riding.ts';
 import {
-  CAST_SEQUENCE,
-  CAST_STEP,
   MUZZLE,
   SWORD_DROP,
   SWORD_RIGHT,
@@ -70,6 +68,7 @@ import {
   zoomedOnScreen,
 } from './fpPlaces.ts';
 import type { Armed, FirstPersonState } from './fpState.ts';
+import { animaWanted, castSteps, knuckleAt } from './animaHands.ts';
 import type { AttackInput } from './weaponMachine.ts';
 
 export type { FirstPersonState } from './fpState.ts';
@@ -94,6 +93,8 @@ interface Wanted {
   readonly place: (picture: Picture) => Omit<ScreenQuad, 'texture'>;
   readonly tip?: readonly [number, number];
   readonly hand?: Hand;
+  /** Where on a fist's picture a lash leaves it, under the Shadow Lashes (`animaHands.ts`). */
+  readonly knuckle?: readonly [number, number];
   /** Held still on the screen, never swayed: a hand on a wall's stone, the horse and its reins. */
   readonly still?: true;
 }
@@ -146,6 +147,7 @@ export class FirstPerson {
   /** How far a shield or a torch has ducked out of a strike's way, 0 held to 1 gone below the screen. */
   private duck = 0;
   private castClock: number | null = null;
+  private cast = castSteps(false);
   private wasCasting = false;
   private flameClock = 0;
   private shield = SHIELD_REST;
@@ -234,11 +236,12 @@ export class FirstPerson {
       hands: state.armour.gauntlets ? forgeName(state.armour.gauntlets) : null,
       feet: state.armour.boots ? forgeName(state.armour.boots) : null,
     };
-    if (state.casting && !this.wasCasting && !this.hands.busy) this.castClock = 0;
+    if (state.casting && !this.wasCasting && !this.hands.busy)
+      [this.castClock, this.cast] = [0, castSteps(state.calling)];
     this.wasCasting = state.casting;
     if (this.castClock !== null) {
       this.castClock += seconds;
-      if (this.castClock >= CAST_SEQUENCE.length * CAST_STEP) this.castClock = null;
+      if (this.castClock >= this.cast.records.length * this.cast.step) this.castClock = null;
     }
     this.lower = lowerStep(this.lower, state.climbing, seconds);
     const look = { yaw: state.yaw ?? 0, pitch: state.pitch ?? 0, fov: state.fov ?? 0, aspect: this.aspect };
@@ -304,7 +307,7 @@ export class FirstPerson {
 
   private wantedNow(state: FirstPersonState, worn: Worn, drop: number, sway: number, shot: RideShot | null): Wanted[] {
     if (this.castClock !== null) {
-      const record = CAST_SEQUENCE[Math.floor(this.castClock / CAST_STEP)] ?? 0;
+      const record = this.cast.records[Math.floor(this.castClock / this.cast.step)] ?? 0;
       const element = state.element ?? 'magic';
       const glow = state.castGlow ?? null;
       const ask = () => castPicture(this.source, element, record, worn.hands, glow);
@@ -314,6 +317,9 @@ export class FirstPerson {
         { key, ask, place: castPlace(record, element, true) },
       ];
     }
+    const light = { element: state.element ?? 'shock', glow: state.castGlow ?? null };
+    const anima = animaWanted(state.anima, this.source, worn, drop, light);
+    if (anima) return anima;
     const wanted: Wanted[] = shot ? this.rideWanted(shot, worn) : [];
     // On a horse an empty hand holds its rein, not its fist up.
     const views = this.hands.views().filter((view) => !shot || holds(view.holding));
@@ -516,6 +522,20 @@ export class FirstPerson {
     const placed = quad && swayedQuad(quad, this.swayed, sighting.still);
     const muzzle = placed ? ([placed.x + sighting.tip[0], placed.y + sighting.tip[1]] as const) : this.drawnMuzzle;
     return muzzle && zoomedOnScreen(muzzle[0], muzzle[1], this.zoom);
+  }
+
+  /** Where the Shadow Lashes leave the fists on the design screen, left then right, zoomed as the hands are; none
+   *  unless both fists are drawn holding them. */
+  get fists(): readonly [readonly [number, number], readonly [number, number]] | null {
+    const fistAt = (hand: Hand) => {
+      const wanted = this.wanted.find((each) => each.knuckle && each.hand === hand);
+      const kept = wanted?.knuckle && this.kept.get(wanted.key);
+      if (!wanted?.knuckle || !kept) return null;
+      const [x, y] = knuckleAt(swayedQuad(wanted.place(kept.picture), this.swayed), wanted.knuckle);
+      return zoomedOnScreen(x, y, this.zoom);
+    };
+    const [left, right] = [fistAt('left'), fistAt('right')];
+    return left && right ? [left, right] : null;
   }
 
   /** A kept weapon picture's outline field in `look`, made the first time it glows in it: its blade where a blade is

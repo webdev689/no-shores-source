@@ -1,0 +1,321 @@
+// The three Animas drawn as they go with their casters, in their Art's element. Tempest: a ball of lightning crackling
+// in its caster's raised hand, arcs leaping off it, a ring of static on the ground under them and sparks dropping to
+// it as they hover; and each orb it looses, trailing, flaring as it leaves the hand. The Sunwell: its ring of light
+// turning round its caster's feet wherever they walk, its sun riding high before them. The Shadow Lashes: two lashes
+// of dusk, forked at their ends, hanging from the caster's grips and trailing as they run, flung back over the
+// shoulder, cracked straight out at what they strike, and falling back. Through the caster's own eyes the hand's storm
+// is the first person's and the lashes leave the first person's fists.
+import { SPELLS } from '../network/artMessages.ts';
+import { sunAbove } from './animaMoment.ts';
+import { type Crack, HOVER_M, LASH_REACH_M, RAISED_HAND, crackOf, gripAt, inWorld } from '../player/animaPoses.ts';
+import type { Kept, Where } from './spellDrawers.ts';
+import type { KeptSpell } from './spellEffects.ts';
+import type { Lands } from './spellLands.ts';
+import {
+  boltLine,
+  colourOf,
+  groundRing,
+  groundStrip,
+  groundWidth,
+  jagged,
+  lineRibbon,
+  trailLine,
+} from './spellLines.ts';
+import { afterimageSprite, reticleSprite } from './spellPictures.ts';
+import {
+  BLAZE,
+  CHEST_M,
+  COSMIC,
+  type Frame,
+  type Point,
+  type SeenPlayer,
+  STRIKE_HZ,
+  VOLT,
+  seenFrom,
+} from './spellPlaces.ts';
+import {
+  BODY,
+  CELL_M,
+  GLINTS,
+  HOT,
+  LIGHT,
+  STAR,
+  billboard,
+  hashOf,
+  novaSprite,
+  orbSprite,
+  stepOf,
+  sunSprite,
+} from './spellPixels.ts';
+
+/** An orb's trail and its afterimage's age (seconds). */
+const TRAIL_S = 0.25;
+const AFTER_S = 3 / 60;
+/** The storm in the hand: its arcs, how far they leap (metres), and how they fade. */
+const HAND_ARCS = 3;
+const ARC_M = 0.55;
+const ARC_LOOK = { core: 0.02, glow: 0.07, opacity: 1 } as const;
+/** The ring of static under a hovering caster (metres), its joints, and how often a spark drops to it (seconds). */
+const STATIC_M = 0.9;
+const STATIC_JOINTS = 16;
+const DROP_EVERY_S = 0.22;
+/** The Sunwell: its sun's bob and turn (radians a second), its ring's dashes and their share of each twelfth, the
+ *  ring's turn, its inner glow's three bands (metres) pulsing in four steps a second, and a Linked player's beam: a
+ *  metre falling onto their head. */
+const SUN_BOB = 1.6;
+const SUN_TURN = 0.6;
+const DASHES = 12;
+const DASH_SHARE = 0.55;
+const RING_TURN = 0.5;
+const BAND_M = 0.2;
+const BAND_PULSES = [
+  [HOT, LIGHT, BODY],
+  [LIGHT, HOT, LIGHT],
+  [BODY, LIGHT, HOT],
+  [LIGHT, BODY, LIGHT],
+] as const;
+const BEAM = { core: 0.04, glow: 0.12, opacity: 1 } as const;
+const BEAM_M = 1;
+const HEAD_M = 1.9;
+/** A lash: its joints, its length at rest (metres), how wide it and its core are (two figure pixels and one), the
+ *  share of it that forks, how far its prongs spread, and the least it stands across far off. */
+const LASH_JOINTS = 16;
+const LASH_M = 2.8;
+const LASH_WIDE = 2 * CELL_M;
+const LASH_CORE = CELL_M;
+const FORK_SHARE = 0.18;
+const FORK_M = 0.14;
+const LASH_LEAST = 0.0024;
+/** The last stretch of a lasting spell, in which it blinks out (ticks). */
+const ENDING_TICKS = 30;
+
+const shareOf = (spell: KeptSpell) => Math.min(1, spell.age / Math.max(1, spell.life));
+const strikeOf = (frame: Frame, spell: KeptSpell) => Math.floor(frame.clock * STRIKE_HZ) + spell.id * 7;
+const lift = (point: Point, up: number): Point => [point[0], point[1], point[2] + up];
+const mix = (from: Point, to: Point, share: number): Point => [
+  from[0] + (to[0] - from[0]) * share,
+  from[1] + (to[1] - from[1]) * share,
+  from[2] + (to[2] - from[2]) * share,
+];
+const blinking = (frame: Frame, spell: KeptSpell) =>
+  spell.life >= 4 * ENDING_TICKS && spell.life - spell.age < ENDING_TICKS && Math.floor(frame.clock * 15) % 2 === 1;
+const casterOf = (frame: Frame, spell: KeptSpell) => frame.players.find((player) => player.id === spell.caster);
+/** Whether the eye looks out through `caster`'s own eyes. */
+const ownEyes = (frame: Frame, caster: SeenPlayer) => caster.id === frame.own && seenFrom(frame.eye, caster.feet);
+
+/** Tempest's storm: a ball crackling in the caster's raised hand, arcs off it, a ring of static under them and sparks
+ *  dropping to it; through the caster's own eyes, the arcs off the first person's hand. */
+export function storm(frame: Frame, spell: KeptSpell, { at, first, kept }: Where, lands: Lands): void {
+  const caster = casterOf(frame, spell);
+  const feet = caster?.feet ?? lift(at, -CHEST_M - HOVER_M);
+  const hovering = lift(feet, caster?.lift ?? 0);
+  const mine = caster && ownEyes(frame, caster);
+  const hand = mine ? frame.ownHands?.[1] : inWorld(hovering, caster?.aim ?? 0, RAISED_HAND);
+  const strike = strikeOf(frame, spell);
+  if (hand && !blinking(frame, spell)) {
+    if (!mine) billboard(frame.out, orbSprite(strike), VOLT, hand, frame.eye, { cell: 0.75 * CELL_M });
+    for (let arc = 0; arc < HAND_ARCS; arc++) {
+      const turn = hashOf(strike, arc, 1) * 2 * Math.PI;
+      const rise = (hashOf(strike, arc, 2) - 0.3) * ARC_M;
+      const out = ARC_M * (0.5 + 0.5 * hashOf(strike, arc, 3));
+      const end: Point = [hand[0] + Math.sin(turn) * out, hand[1] - Math.cos(turn) * out, hand[2] + rise];
+      boltLine(frame.out, frame.eye, jagged(hand, end, 4, 0.08, strike * 13 + arc), VOLT, ARC_LOOK);
+    }
+  }
+  if (first && hand) lands.add('pop', hand, VOLT, frame.clock, { size: 0.8 });
+  const ring: Point[] = [];
+  for (let joint = 0; joint <= STATIC_JOINTS; joint++) {
+    const angle = (joint / STATIC_JOINTS) * 2 * Math.PI;
+    const out = STATIC_M + (hashOf(strike, joint % STATIC_JOINTS) - 0.5) * 0.25;
+    ring.push([feet[0] + Math.sin(angle) * out, feet[1] - Math.cos(angle) * out, feet[2]]);
+  }
+  groundStrip(frame.ground, ring, groundWidth(frame.eye, feet, 0.08), colourOf(VOLT, BODY, 0.7));
+  if (caster && caster.lift > 0.2 && frame.clock - kept.markAt >= DROP_EVERY_S) {
+    kept.markAt = frame.clock;
+    const turn = hashOf(spell.id, kept.marked++) * 2 * Math.PI;
+    const from = lift(hovering, 0.1);
+    const to: Point = [feet[0] + Math.sin(turn) * STATIC_M, feet[1] - Math.cos(turn) * STATIC_M, feet[2]];
+    lands.add('zap', from, VOLT, frame.clock, { to, seed: spell.id * 11 + kept.marked });
+  }
+  if (!mine) frame.sparks.trail(lift(hovering, 0.2), VOLT, frame.seconds * 0.5);
+}
+
+/** A Tempest orb: a white-hot heart in Volt's steps, its rim broken and arcs thrown off it, an afterimage behind it on
+ *  a trail that narrows and darkens, and Volt motes; it pops as it leaves the hand; a diamond broken at its corners
+ *  blinks over the foe it makes for. */
+export function orb(frame: Frame, spell: KeptSpell, { at, first, trail }: Where, lands: Lands): void {
+  const strike = strikeOf(frame, spell);
+  const sought = frame.foes.find((foe) => foe.id === spell.seeks);
+  if (sought) billboard(frame.out, reticleSprite(Math.floor(frame.clock * 8)), VOLT, lift(sought.feet, 2.3), frame.eye);
+  trailLine(frame.out, frame.eye, trail, VOLT, TRAIL_S, 1.4);
+  const old = trail.find((point) => point.age >= AFTER_S);
+  if (old) billboard(frame.out, afterimageSprite(strike), VOLT, old.at, frame.eye);
+  billboard(frame.out, orbSprite(strike), VOLT, at, frame.eye);
+  if (first) lands.add('pop', at, VOLT, frame.clock, { size: 0.8 });
+  frame.sparks.trail(at, VOLT, frame.seconds);
+}
+
+/** The Sunwell: twelve dashes turning on its ring at its caster's feet and three bands inside pulsing, its sun riding
+ *  high before them, and a beam falling onto each other Linked head within it. */
+export function sunwell(frame: Frame, spell: KeptSpell, { at, first, kept }: Where): void {
+  const caster = casterOf(frame, spell);
+  // The player's own ring stands where the page draws them, never a round trip behind.
+  const feet = caster?.feet ?? at;
+  const sun = lift(sunAbove(feet, caster?.aim ?? kept.aim), Math.round(Math.sin(frame.clock * SUN_BOB) * 3) * CELL_M);
+  kept.mark = sun;
+  if (spell.age < 4) billboard(frame.out, novaSprite(0), BLAZE, sun, frame.eye, { cell: 1.5 * CELL_M });
+  else if (!blinking(frame, spell)) billboard(frame.out, sunSprite(frame.clock * SUN_TURN), BLAZE, sun, frame.eye);
+  if (first) frame.sparks.burst(sun, [0, 0], 20, BLAZE);
+  const turn = frame.clock * RING_TURN;
+  const edge = groundWidth(frame.eye, feet, 0.14);
+  for (let dash = 0; dash < DASHES; dash++) {
+    const from = turn + (dash / DASHES) * 2 * Math.PI;
+    const arc = [from, from + ((2 * Math.PI) / DASHES) * DASH_SHARE] as const;
+    groundRing(frame.ground, feet, spell.radius - edge, spell.radius, colourOf(BLAZE, LIGHT, 1), arc);
+  }
+  const pulse = BAND_PULSES[Math.floor(frame.clock * 4) % BAND_PULSES.length] ?? BAND_PULSES[0];
+  const band = groundWidth(frame.eye, feet, BAND_M);
+  pulse.forEach((stop, ring) => {
+    const outer = spell.radius - edge - ring * band;
+    groundRing(frame.ground, feet, outer - band, outer, colourOf(BLAZE, stop, 0.55));
+  });
+  for (const player of frame.players) {
+    const inside = Math.hypot(player.feet[0] - feet[0], player.feet[1] - feet[1]) <= spell.radius;
+    // Never on the player's own head: from their camera it would stand in the middle of their view.
+    if (!inside || player.id === frame.own || (player.statuses?.linked ?? 0) <= 0) continue;
+    const head = lift(player.feet, HEAD_M);
+    boltLine(frame.out, frame.eye, [lift(head, BEAM_M), head], BLAZE, BEAM);
+  }
+}
+
+/** A lash at rest from `grip`, lying away along `way` (a unit across the ground) and curling to `side` (+1 the
+ *  caster's right), dropped to `ground`, swaying by `clock`. */
+function lashAtRest(grip: Point, way: readonly [number, number], side: number, ground: number, clock: number): Point[] {
+  const across = [-way[1] * side, way[0] * side] as const;
+  return Array.from({ length: LASH_JOINTS + 1 }, (unused, joint) => {
+    const share = joint / LASH_JOINTS;
+    const along = LASH_M * share * 0.85;
+    const sway = Math.sin(clock * 2.2 + share * 6 + side) * 0.18 * share + 0.25 * share;
+    const fallen = Math.min(1, share / 0.3);
+    const up = ground + 0.03 + (grip[2] - ground - 0.03) * (1 - fallen * (2 - fallen));
+    return [grip[0] + way[0] * along + across[0] * sway, grip[1] + way[1] * along + across[1] * sway, up];
+  });
+}
+
+/** A lash cracking from `grip` along `ahead` (a unit across the ground): flung back and up over the shoulder through
+ *  its first frames, straight out to `tip` as it lands, falling back to `rest` after. */
+function lashCracking(grip: Point, ahead: readonly [number, number], crack: Crack, tip: Point, rest: Point[]): Point[] {
+  const { share } = crack;
+  if (share >= 0.6) {
+    const back = (share - 0.6) / 0.4;
+    return rest.map((point, joint) => mix(mix(grip, tip, joint / LASH_JOINTS), point, back));
+  }
+  if (share >= 0.375) {
+    return Array.from({ length: LASH_JOINTS + 1 }, (unused, joint) => {
+      const along = joint / LASH_JOINTS;
+      return lift(mix(grip, tip, along), -0.12 * Math.sin(along * Math.PI));
+    });
+  }
+  // Swung from behind and low over the top toward ahead: the tip turns through the upright plane along the aim.
+  const turn = (0.12 + (share / 0.375) * 0.75) * Math.PI;
+  return Array.from({ length: LASH_JOINTS + 1 }, (unused, joint) => {
+    const along = joint / LASH_JOINTS;
+    const lag = turn - along * 0.9;
+    const reach = LASH_M * 0.8 * along;
+    const out = -Math.cos(lag) * reach;
+    return [grip[0] + ahead[0] * out, grip[1] + ahead[1] * out, grip[2] + Math.sin(lag) * reach];
+  });
+}
+
+/** A lash laid along `points`: its body two figure pixels wide in dusk, its core in the element's light (white-hot as
+ *  it cracks), its last stretch split into two prongs. */
+function layLash(frame: Frame, points: readonly Point[], hot: boolean): void {
+  const forkAt = Math.round(LASH_JOINTS * (1 - FORK_SHARE));
+  const stem = points.slice(0, forkAt + 1);
+  const end = points[points.length - 1];
+  const from = points[forkAt];
+  if (!end || !from) return;
+  const [alongX, alongY] = [end[0] - from[0], end[1] - from[1]];
+  const length = Math.hypot(alongX, alongY) || 1;
+  const prongs = [-1, 1].map((side) =>
+    points.slice(forkAt).map((point, joint, tail) => {
+      const spread = (FORK_M * side * joint) / Math.max(1, tail.length - 1);
+      return [point[0] - (alongY / length) * spread, point[1] + (alongX / length) * spread, point[2]] as Point;
+    }),
+  );
+  for (const line of [stem, ...prongs]) {
+    lineRibbon(frame.out, frame.eye, line, LASH_WIDE, colourOf(COSMIC, BODY, 1), LASH_LEAST);
+    lineRibbon(frame.out, frame.eye, line, LASH_CORE, colourOf(COSMIC, hot ? HOT : LIGHT, 1), LASH_LEAST / 2);
+  }
+}
+
+/** The Shadow Lashes in their caster's hands: each grip where the figure's frame holds it (the first person's fists
+ *  through the caster's own eyes), each lash at rest, or cracking as the caster's swing in that hand goes, out to the
+ *  foe its crack struck first or its full reach ahead. */
+export function shadowLashes(frame: Frame, spell: KeptSpell, { at, first }: Where, lands: Lands): void {
+  const caster = casterOf(frame, spell);
+  if (!caster || blinking(frame, spell)) return;
+  const mine = ownEyes(frame, caster);
+  const crack = crackOf(caster.action);
+  const [east, south] = [Math.sin(caster.aim), -Math.cos(caster.aim)];
+  const ground = caster.feet[2];
+  const struck = frame.foes.find((foe) => foe.id === crackStruck(frame, caster.id));
+  const chest = lift(caster.feet, CHEST_M);
+  const reached: Point = [chest[0] + east * LASH_REACH_M, chest[1] + south * LASH_REACH_M, chest[2]];
+  const tip = struck ? lift(struck.feet, CHEST_M) : reached;
+  for (const left of [false, true]) {
+    const grip =
+      (mine ? frame.ownHands?.[left ? 0 : 1] : null) ?? inWorld(caster.feet, caster.aim, gripAt(left, crack));
+    // Through the caster's own eyes a lash at rest lies ahead, where they can see it, not trailing behind them.
+    const way = mine ? ([east, south] as const) : ([-east, -south] as const);
+    const rest = lashAtRest(grip, way, left ? -1 : 1, ground, frame.clock);
+    const cracking = crack && crack.left === left ? crack : null;
+    const points = cracking ? lashCracking(grip, [east, south], cracking, tip, rest) : rest;
+    layLash(frame, points, !!cracking && cracking.share >= 0.375 && cracking.share < 0.6);
+    if (first) lands.add('smoke', grip, COSMIC, frame.clock, { seed: spell.id * 3 + (left ? 1 : 0) });
+  }
+  if (first) frame.sparks.burst(at, [0, 0], 16, COSMIC);
+}
+
+/** The foe the newest crack of `caster`'s struck first, if one did. */
+function crackStruck(frame: Frame, caster: number): number | null {
+  return frame.cracks.get(caster) ?? null;
+}
+
+/** A lash's crack: as it lands, its tip flashes white-hot where it reaches, a star there for its first frames, sparks
+ *  of dusk thrown off it. */
+export function crack(frame: Frame, spell: KeptSpell, { first }: Where, lands: Lands): void {
+  const struck = frame.foes.find((foe) => foe.id === spell.seeks);
+  const tip = struck ? lift(struck.feet, CHEST_M) : spell.heads;
+  if (!tip) return;
+  if (spell.age < 4) billboard(frame.out, GLINTS[HOT - stepOf(shareOf(spell), 3)] ?? STAR, COSMIC, tip, frame.eye);
+  if (!first) return;
+  frame.sparks.burst(tip, [0, 0], 12, COSMIC);
+  lands.add('impact', tip, COSMIC, frame.clock, { size: struck ? 0.9 : 0.6 });
+}
+
+/** What the Animas leave the frame after the room lets them go: an orb that ends before its time struck, or reached
+ *  where it was aimed, and bursts; one spent at its time pops; the storm pops in the hand; the lashes go up in smoke
+ *  at the grips; the sun bursts. */
+export function animaEnded(frame: Frame, spell: KeptSpell, last: Point, kept: Kept, lands: Lands): boolean {
+  const { clock, sparks } = frame;
+  const early = spell.age < spell.life - 2;
+  switch (spell.kind) {
+    case SPELLS.orb:
+      lands.add(early ? 'nova' : 'pop', spell.at, VOLT, clock, { seed: spell.id });
+      if (early) sparks.burst(spell.at, [0, 0], 16, VOLT);
+      return true;
+    case SPELLS.tempest:
+      lands.add('pop', last, VOLT, clock, { size: 1.2 });
+      return true;
+    case SPELLS.shadowLashes:
+      lands.add('smoke', last, COSMIC, clock, { seed: spell.id, size: 1.4 });
+      lands.add('pop', last, COSMIC, clock, { size: 1.2 });
+      return true;
+    case SPELLS.sunwell:
+      if (kept.mark) lands.add('impact', kept.mark, BLAZE, clock, { size: 2.5 });
+      return true;
+    default:
+      return false;
+  }
+}

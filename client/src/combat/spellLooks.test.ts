@@ -8,14 +8,26 @@ import { MARK_FLOATS } from './marks.ts';
 import { Sparks } from './sparks.ts';
 import { SpellEffects } from './spellEffects.ts';
 import { SpellLooks, castLookOf, elementOfArt, hastedIn, veiledIn } from './spellLooks.ts';
-import { facesLeft, lashEnd, lashed, onBody, shoulderOf } from './spellPlaces.ts';
+import { facesLeft, lashEnd, lashed, onBody } from './spellPlaces.ts';
+import { CRACK_KEYS, GRIP_REST, LASH_REACH_M, gripAt, inWorld } from '../player/animaPoses.ts';
+import type { Action } from '../rules/fighters.ts';
 
 type Point = readonly [number, number, number];
 
 const OWN = 1;
 const OTHER = 2;
 const EYE: Point = [0, 8, 1.6];
-const NONE: Statuses = { crit: 0, expose: 0, charge: 0, haste: 0, linked: 0, veiled: 0, chargeImmune: 0 };
+const NONE: Statuses = {
+  crit: 0,
+  expose: 0,
+  charge: 0,
+  haste: 0,
+  linked: 0,
+  veiled: 0,
+  tempest: 0,
+  lashes: 0,
+  chargeImmune: 0,
+};
 
 const spellOf = (kind: number, art: number, more: Partial<SeenSpell> = {}): SeenSpell => ({
   id: 10 + kind,
@@ -40,6 +52,7 @@ function fightOf({
   others = new Map<number, { body: object; fighter: Float64Array | null }>(),
   foes = new Map<number, object>(),
   tick = 100,
+  action = { kind: 'idle' } as Action,
 }: {
   spells?: SpellEffects;
   own?: Statuses;
@@ -47,13 +60,14 @@ function fightOf({
   others?: Map<number, { body: object; fighter: Float64Array | null }>;
   foes?: Map<number, object>;
   tick?: number;
+  action?: Action;
 } = {}): Fighting {
   const [x, y, z] = feet;
   const fight = {
     roomTick: tick,
     spells,
     player: OWN,
-    own: { x, y, z, aim: 0, statuses: own },
+    own: { x, y, z, aim: 0, statuses: own, action },
     others,
     foes,
     castSent: null,
@@ -104,10 +118,15 @@ test('a picture flying across the view to the left is mirrored; one flying right
   assert.equal(facesLeft(eye, place, [-1, 0]), true);
 });
 
-test("a raven sits off its caster's right shoulder, as the room seats it", () => {
-  const [x, y, z] = shoulderOf([5, 5, 1], 0);
-  assert.ok(Math.abs(x - 5.45) < 1e-9 && Math.abs(y - 5) < 1e-9, 'aiming north, the right is east');
-  assert.equal(z, 3);
+test("a lash's grip hangs at the hip at rest, is thrown back over the shoulder as its crack begins, left mirrored", () => {
+  assert.deepEqual(gripAt(false, null), GRIP_REST);
+  assert.deepEqual(gripAt(true, null), [-GRIP_REST[0], GRIP_REST[1], GRIP_REST[2]], 'the left is the right mirrored');
+  assert.deepEqual(gripAt(false, { left: false, share: 0.05 }), CRACK_KEYS[0], 'thrown back as it begins');
+  assert.deepEqual(gripAt(false, { left: false, share: 0.4 }), CRACK_KEYS[2], 'cracked out as its blow lands');
+  assert.deepEqual(gripAt(true, { left: false, share: 0.4 }), [-GRIP_REST[0], GRIP_REST[1], GRIP_REST[2]], 'the other');
+  const [x, y, z] = inWorld([5, 5, 1], 0, [0.3, 0.45, 1.1]);
+  assert.ok(Math.abs(x - 5.3) < 1e-9 && Math.abs(y - 4.55) < 1e-9, 'aiming north: right is east, ahead is north');
+  assert.ok(Math.abs(z - 2.1) < 1e-9);
 });
 
 test("a Charged foe's crackle stands just in front of its figure's card, across it and up it", () => {
@@ -140,9 +159,10 @@ test("every spell is drawn, each in its element's own stops alone", () => {
     [SPELLS.sunwell, 2, { radius: 10 }],
     [SPELLS.mend, 2, {}],
     [SPELLS.dawnflare, 2, { heads: [10, 0, 1] }],
-    [SPELLS.duskraven, 3, {}],
+    [SPELLS.shadowLashes, 3, {}],
     [SPELLS.vanish, 3, {}],
-    [SPELLS.bolt, 3, {}],
+    [SPELLS.orb, 1, {}],
+    [SPELLS.crack, 3, { heads: [0, -5.5, 1.1], age: 1 }],
   ];
   for (const [kind, art, more] of kinds) {
     const looks = new SpellLooks(new Sparks(() => 0.5), () => 0.5);
@@ -196,7 +216,7 @@ test('spells are drawn no longer once the room stops sending snapshots', () => {
   assert.equal(looks.marks(fight, EYE, 0.1, 1.3).length, 0, 'past a quarter of a second, gone');
 });
 
-test("the Sunwell's sun stands ahead of its caster, high in their view, never over their head", () => {
+test("the Sunwell's sun rides ahead of its caster, high in their view, never over their head", () => {
   const looks = new SpellLooks(new Sparks(() => 0.5), () => 0.5);
   const well = spellOf(SPELLS.sunwell, 2, { at: [0, 0, 0], radius: 10, age: 60, life: 720 });
   const out = looks.marks(fightOf({ spells: withSpells(well) }), [0, 3, 1.9], 0, 3);
@@ -207,9 +227,65 @@ test("the Sunwell's sun stands ahead of its caster, high in their view, never ov
   assert.ok(highest.y < -0.8, 'ahead of its caster (north, the way they aim)');
 });
 
+test("the Sunwell's ring goes with its caster as the page draws them, never a round trip behind", () => {
+  const looks = new SpellLooks(new Sparks(() => 0.5), () => 0.5);
+  const well = spellOf(SPELLS.sunwell, 2, { at: [0, 0, 0], radius: 10, age: 60, life: 720 });
+  const out = looks.marks(fightOf({ spells: withSpells(well), feet: [20, 0, 0] }), [20, 14, 3], 0, 3);
+  let [west, east] = [Infinity, -Infinity];
+  for (let start = 0; start < out.length; start += MARK_FLOATS)
+    if ((out[start + 2] ?? 1) < 0.1) [west, east] = [Math.min(west, out[start] ?? 0), Math.max(east, out[start] ?? 0)];
+  assert.ok(Math.abs((west + east) / 2 - 20) < 0.5, `its ring round the caster at x 20: ${west} to ${east}`);
+});
+
+test("Tempest crackles in its hovering caster's raised hand over a ring of static on the ground below", () => {
+  const looks = new SpellLooks(new Sparks(() => 0.5), () => 0.5);
+  const storm = spellOf(SPELLS.tempest, 1, { at: [0, 0, 2.3], age: 60, life: 480 });
+  const fight = fightOf({ spells: withSpells(storm), own: { ...NONE, tempest: 400 } });
+  const out = looks.marks(fight, EYE, 0, 3);
+  const heights: number[] = [];
+  for (let start = 0; start < out.length; start += MARK_FLOATS) heights.push(out[start + 2] ?? 0);
+  assert.ok(
+    heights.some((z) => z < 0.1),
+    'static on the ground',
+  );
+  assert.ok(
+    heights.some((z) => z > 2),
+    'the storm in the hand, held up by the hover',
+  );
+  for (const colour of coloursIn(out)) assert.ok(stopsOf(2).has(colour), 'in Volt');
+});
+
+test('the Shadow Lashes hang from their caster’s grips at rest and crack out to their reach as the swing lands', () => {
+  const marks = (action: Action) => {
+    const looks = new SpellLooks(new Sparks(() => 0.5), () => 0.5);
+    const lashes = spellOf(SPELLS.shadowLashes, 3, { at: [0, 0, 1.1], age: 60, life: 600 });
+    const fight = fightOf({ spells: withSpells(lashes), own: { ...NONE, lashes: 500 }, action });
+    return looks.marks(fight, [6, 3, 2], 0, 3);
+  };
+  const northmost = (out: readonly number[]) => {
+    let north = Infinity;
+    for (let start = 0; start < out.length; start += MARK_FLOATS) north = Math.min(north, out[start + 1] ?? 0);
+    return north;
+  };
+  const rest = marks({ kind: 'idle' });
+  assert.ok(northmost(rest) > -1, 'at rest they trail behind, south of their caster');
+  const swing = {
+    kind: 'attack',
+    stroke: 1,
+    elapsed: 10,
+    strike: 9,
+    end: 24,
+    swing: 'plain',
+    leftHand: false,
+  } as const;
+  const cracked = northmost(marks(swing));
+  assert.ok(cracked < -(LASH_REACH_M - 0.8), `cracked out north to its reach: ${cracked}`);
+  for (const colour of coloursIn(rest)) assert.ok(stopsOf(3).has(colour), 'in Cosmic');
+});
+
 test('an orb that ends before its time bursts where it struck; the frame after, its nova is drawn', () => {
   const looks = new SpellLooks(new Sparks(() => 0.5), () => 0.5);
-  const orb = spellOf(SPELLS.tempest, 1, { at: [0, -6, 1.1], age: 40, life: 240 });
+  const orb = spellOf(SPELLS.orb, 1, { at: [0, -6, 1.1], age: 40, life: 240 });
   looks.marks(fightOf({ spells: withSpells(orb), tick: 100 }), EYE, TICK, 1);
   const after = looks.marks(fightOf({ spells: withSpells(), tick: 101 }), EYE, TICK, 1 + TICK);
   assert.ok(after.length > 0, 'its nova');
@@ -279,7 +355,7 @@ test("a player's cast glows in the Art of the last spell of theirs the room sent
 
 test("the player's own Anima takes their screen as it is released: an edge frame and a push in, then quiet", () => {
   const looks = new SpellLooks(new Sparks(() => 0.5), () => 0.5);
-  const fight = fightOf({ spells: withSpells(spellOf(SPELLS.duskraven, 3, { age: 2, life: 720 })) });
+  const fight = fightOf({ spells: withSpells(spellOf(SPELLS.shadowLashes, 3, { age: 2, life: 600 })) });
   looks.marks(fight, EYE, TICK, 1);
   assert.equal(looks.screen.look, 3);
   assert.ok(looks.screen.edge > 0 && looks.screen.edge <= 0.25, 'a faint frame, never a flash');

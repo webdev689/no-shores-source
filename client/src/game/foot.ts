@@ -7,7 +7,7 @@ import { Fighting } from '../combat/fighting.ts';
 import { FoeFigures } from '../combat/foeFigures.ts';
 import { PlayerFight } from '../combat/playerFight.ts';
 import type { Vector } from '../combat/swingArcs.ts';
-import { figureMuzzle, screenMuzzle } from '../combat/tracers.ts';
+import { figureMuzzle, screenFists, screenMuzzle } from '../combat/tracers.ts';
 import { WorldSounds } from '../combat/worldSounds.ts';
 import type { Difficulty } from '../heldmap/heldMap.ts';
 import { DROPPED, type GearState } from '../network/gearMessages.ts';
@@ -431,6 +431,7 @@ export class Foot {
       drawn: { foes: foes.placed, others: this.otherPlayers.placed },
       more: dropped.marks,
       riders: [{ id: fight.player, feet, facing, mounted, boosting }, ...ridersOf(others, fight.others)],
+      ownHands: screenFists(kicked, aspect, walker.fists),
     });
     const told = (this.standing.kind === 'dead' && this.standing.told) || this.fell !== null;
     const nameOf = (id: number) => foes.marked(fight).find((foe) => foe.id === id)?.name;

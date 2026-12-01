@@ -8,11 +8,13 @@ import arts from '../../../content/arts/arts.json' with { type: 'json' };
 import type { GlowLook } from '../elementGlow.ts';
 import type { FightEvent } from '../network/messages.ts';
 import { Glides } from '../player/glide.ts';
-import { type Statuses, statusesOf } from '../rules/fighters.ts';
+import { type Statuses, fighterView, statusesOf } from '../rules/fighters.ts';
 import { AnimaMoments, type AnimaScreen, QUIET, animaOf } from './animaMoment.ts';
 import { chainMarks, chainVerdict } from './chainLooks.ts';
 import { EVENT, HOW } from './cues.ts';
 import { HealLights, type HealScreen, QUIET_HEAL } from './healLight.ts';
+import { liftIn } from './hover.ts';
+import { SPELLS } from '../network/artMessages.ts';
 import type { Fighting } from './fighting.ts';
 import { motionReduced } from '../plus/kit.ts';
 import type { Sparks } from './sparks.ts';
@@ -54,19 +56,43 @@ export function elementOfArt(art: number | undefined): GlowLook {
   return element === 1 || element === 2 || element === 3 ? element : 0;
 }
 
-/** Every player in the fight: the player's own fighter as the page predicts it, the others where `drawn` has their
- *  figures (as the room sent them, with none). */
-function playersOf(fight: Fighting, drawn: Drawn | null): SeenPlayer[] {
+/** Every player in the fight at `clock`: the player's own fighter as the page predicts it, the others where `drawn`
+ *  has their figures (as the room sent them, with none), each with what they are doing and how high a Tempest holds
+ *  them. */
+function playersOf(fight: Fighting, drawn: Drawn | null, clock: number): SeenPlayer[] {
   const own = fight.own;
+  const lift = (id: number) => liftIn(fight, id, clock);
   const seen: SeenPlayer[] = own
-    ? [{ id: fight.player, feet: [own.x, own.y, own.z], aim: own.aim, statuses: own.statuses }]
+    ? [
+        {
+          id: fight.player,
+          feet: [own.x, own.y, own.z],
+          aim: own.aim,
+          statuses: own.statuses,
+          action: own.action,
+          lift: lift(fight.player),
+        },
+      ]
     : [];
   for (const [id, other] of fight.others) {
     const { x, y, z } = drawn?.others.get(id) ?? other.body;
     const statuses = other.fighter ? statusesOf(other.fighter) : undefined;
-    seen.push({ id, feet: [x, y, z], aim: other.body.facing, statuses });
+    const action = other.fighter ? fighterView(other.fighter).action : undefined;
+    seen.push({ id, feet: [x, y, z], aim: other.body.facing, statuses, action, lift: lift(id) });
   }
   return seen;
+}
+
+/** The foe each caster's newest lash's crack struck first, by the caster's number. */
+function cracksOf(fight: Fighting): Map<number, number> {
+  const newest = new Map<number, { readonly age: number; readonly seeks: number | null }>();
+  for (const spell of fight.spells.spells.values()) {
+    const was = newest.get(spell.caster);
+    if (spell.kind === SPELLS.crack && (!was || spell.age < was.age)) newest.set(spell.caster, spell);
+  }
+  const struck = new Map<number, number>();
+  for (const [caster, { seeks }] of newest) if (seeks !== null) struck.set(caster, seeks);
+  return struck;
 }
 
 /** Every foe in the fight but those still arriving, which no spell meets until they land, where `drawn` has its
@@ -168,9 +194,17 @@ export class SpellLooks {
   }
 
   /** The marks of every spell in `fight`, and of the statuses that show, seen from `eye`: `seconds` the frame's (none
-   *  while the fight waits) and `clock` the page's, each figure where `drawn` has it. The answer is the looks' own and
+   *  while the fight waits) and `clock` the page's, each figure where `drawn` has it, and the first person's fists
+   *  where `ownHands` lays them in the world (left, then right) while it shows them. The answer is the looks' own and
    *  holds until the next call. */
-  marks(fight: Fighting, eye: Point, seconds: number, clock: number, drawn: Drawn | null = null): number[] {
+  marks(
+    fight: Fighting,
+    eye: Point,
+    seconds: number,
+    clock: number,
+    drawn: Drawn | null = null,
+    ownHands: readonly [Point, Point] | null = null,
+  ): number[] {
     if (fight.roomTick !== this.tick) [this.tick, this.since] = [fight.roomTick, 0];
     else this.since += seconds;
     const { ground, standing } = this;
@@ -183,7 +217,7 @@ export class SpellLooks {
       this.heals.clear();
       return ground.laid();
     }
-    const [players, foes] = [playersOf(fight, drawn), foesOf(fight, drawn)];
+    const [players, foes] = [playersOf(fight, drawn, clock), foesOf(fight, drawn)];
     const frame: Frame = {
       ground,
       out: standing,
@@ -195,6 +229,8 @@ export class SpellLooks {
       players,
       foes,
       own: fight.player,
+      ownHands,
+      cracks: cracksOf(fight),
     };
     const jobs: Job[] = [];
     this.spells(fight, frame, jobs);

@@ -2,7 +2,7 @@
 // drawing holds. The drawers, the marks a spell leaves as it lands and the Anima's moment all lay theirs through it.
 import arts from '../../../content/arts/arts.json' with { type: 'json' };
 import type { GlowElement } from '../elementGlow.ts';
-import type { Statuses } from '../rules/fighters.ts';
+import type { Action, Statuses } from '../rules/fighters.ts';
 import type { Sparks } from './sparks.ts';
 import { type Laid, hashOf } from './spellPixels.ts';
 
@@ -22,9 +22,6 @@ const BODY_RADIUS_M = 0.35;
 const OVER_CARD_M = 0.45;
 /** A chest's share of the way up `onBody` reaches. */
 export const CHEST_UP = 0.6;
-/** A raven's place off its caster's right shoulder, as the room keeps it (metres). */
-const SHOULDER_SIDE_M = 0.45;
-const SHOULDER_UP_M = 2;
 /** Arc Lash's bolts, and half its cone (radians). */
 export const LASH_BOLTS = 5;
 const lash: { readonly key: string; readonly coneDegrees?: number } | undefined = arts.arts
@@ -32,13 +29,15 @@ const lash: { readonly key: string; readonly coneDegrees?: number } | undefined 
   ?.tenets.find((tenet) => tenet.key === 'arcLash');
 export const LASH_HALF = ((lash?.coneDegrees ?? 0) * Math.PI) / 360;
 
-/** A player as the spells' looks need them: their number, where their figure's feet are drawn, where they aim, and
- *  their statuses. */
+/** A player as the spells' looks need them: their number, where their figure's feet stand (on the ground, under any
+ *  hover), where they aim, their statuses, what they are doing, and how high a Tempest holds their figure. */
 export interface SeenPlayer {
   readonly id: number;
   readonly feet: Point;
   readonly aim: number;
   readonly statuses: Statuses | undefined;
+  readonly action?: Action;
+  readonly lift: number;
 }
 
 /** A foe as the spells' looks need it: its number and where its figure's feet are drawn. */
@@ -49,7 +48,8 @@ export interface SeenFoe {
 
 /** One frame of drawing: the vertices laid on the ground (drawn first) and standing up (drawn after, far to near),
  *  the eye, the frame's seconds and the effects' clock, the fight's sparks and a random source, every player and foe,
- *  and the player's own number. */
+ *  the player's own number, the first person's fists in the world (left, then right) while it shows them, and the foe
+ *  each caster's newest lash's crack struck first. */
 export interface Frame {
   readonly ground: Laid;
   readonly out: Laid;
@@ -61,6 +61,8 @@ export interface Frame {
   readonly players: readonly SeenPlayer[];
   readonly foes: readonly SeenFoe[];
   readonly own: number;
+  readonly ownHands?: readonly [Point, Point] | null;
+  readonly cracks: ReadonlyMap<number, number>;
 }
 
 /** Whether a way across the ground runs to the left as an eye at `eye` sees `place`: a picture facing along it is
@@ -68,12 +70,6 @@ export interface Frame {
 export function facesLeft(eye: Point, place: Point, way: readonly [number, number]): boolean {
   const [toX, toY] = [place[0] - eye[0], place[1] - eye[1]];
   return way[0] * -toY + way[1] * toX < 0;
-}
-
-/** Where a raven sits off the right shoulder of a body at `feet` aiming along `aim`, as the room seats it. */
-export function shoulderOf(feet: Point, aim: number): Point {
-  const [east, south] = [Math.sin(aim), -Math.cos(aim)];
-  return [feet[0] - south * SHOULDER_SIDE_M, feet[1] + east * SHOULDER_SIDE_M, feet[2] + SHOULDER_UP_M];
 }
 
 /** A point over a figure standing at `feet` as an eye at `eye` sees it: `aside` of the way across it (0 to 1), `high`

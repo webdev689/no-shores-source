@@ -1,5 +1,5 @@
 // The pictures a spell leaves as it lands and as an Anima is cast: the impact star, a flame's burst, the mark over the
-// foe a raven's bolt seeks, an orb's afterimage, and each Art's sigil on the ground. Each is made cell by cell in its
+// foe a Tempest's orb seeks, an orb's afterimage, and each Art's sigil on the ground. Each is made cell by cell in its
 // element's four stops, as the spells' own pictures are, and made once for each of its steps.
 import {
   BODY,
@@ -77,7 +77,7 @@ export function flameSprite(step: number): Sprite {
 
 const RETICLES = new Map<number, Sprite>();
 
-/** The mark over a foe a raven's bolt is flying at: a diamond broken open at its corners, 11 cells, its edge lit and
+/** The mark over a foe a Tempest's orb is making for: a diamond broken open at its corners, 11 cells, its edge lit and
  *  white-hot in turn by `step`. */
 export function reticleSprite(step: number): Sprite {
   const shown = step % 2;

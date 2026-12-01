@@ -73,7 +73,7 @@ export function howHad(art: number): string {
 
 /** The spells whose own life the room scales by the level's lasting; every spell's harm and healing it scales by the
  *  level's power, and nothing else of a spell. */
-export const LASTING_LIFE: ReadonlySet<string> = new Set(['sunwell', 'duskraven', 'duskDaggers']);
+export const LASTING_LIFE: ReadonlySet<string> = new Set(['tempest', 'sunwell', 'shadowLashes', 'duskDaggers']);
 /** The fragments whose seconds more the room scales by the lasting, as it adds them to what they lengthen. */
 export const LASTING_MORE: ReadonlySet<string> = new Set(['gale', 'radiance', 'night', 'blades', 'dread']);
 /** What a spell or fragment gives and for how long, in seconds as combat's status.rs holds it (Momentum's Crit lasts
@@ -87,7 +87,7 @@ export const GIVES: Readonly<Record<string, readonly [label: string, seconds: nu
   resolve: ['Crit lasts', 5],
   searing: ['Exposes for', 6],
   overload: ['Exposes for', 6],
-  duskraven: ['Exposes for', 6],
+  shadowLashes: ['Exposes for', 6],
   duskDaggers: ['Exposes for', 6],
   vanish: ['Veil lasts', 4],
 };
@@ -102,7 +102,7 @@ type Numbered = { readonly key: string; readonly [field: string]: string | numbe
 export const CORE_FOLDS: Readonly<
   Record<string, readonly (readonly [key: string, field: string, from: string, how: 'set' | 'add' | 'times'])[]>
 > = {
-  pursuit: [['tempest', 'orbs', 'orbs', 'add']],
+  pursuit: [['tempest', 'orbEveryS', 'orbEveryS', 'set']],
   conduction: [['arcLash', 'givesS', 'chargeTimes', 'times']],
   gale: [
     ['quicken', 'radius', 'radius', 'set'],
@@ -113,7 +113,7 @@ export const CORE_FOLDS: Readonly<
     ['sunwell', 'radius', 'moreRadius', 'add'],
     ['sunwell', 'lifeS', 'moreS', 'add'],
   ],
-  hunger: [['duskraven', 'healShare', 'healShare', 'set']],
+  hunger: [['shadowLashes', 'healShare', 'healShare', 'set']],
   night: [['vanish', 'givesS', 'moreS', 'add']],
   blades: [
     ['duskDaggers', 'radius', 'moreRadius', 'add'],

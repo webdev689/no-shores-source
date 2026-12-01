@@ -14,6 +14,8 @@ const NAMES = {
   haste: 'Haste',
   linked: 'Linked',
   veiled: 'Veiled',
+  tempest: 'Tempest',
+  lashes: 'Lashes',
 } as const;
 /** The longest a status may be asked for, in seconds. */
 const LONGEST_SECONDS = 600;

@@ -2,6 +2,7 @@ import type { Mode } from '../rules/movementRules.ts';
 import { SHOOTER_FEEL, type ShooterFeel, type ShooterKind } from '../firstperson/shotMachine.ts';
 import { BOW_LOOSED, STRIKE_PACE } from '../firstperson/weaponMachine.ts';
 import type { StrokeDirection } from '../rules/fighters.ts';
+import { type AnimaDoing, animaMove } from './animaShown.ts';
 import type { Placed } from './figures.ts';
 
 /** A swing's direction, as the first-person weapon draws it. */
@@ -33,8 +34,11 @@ export interface Doing {
     readonly lands?: number;
     readonly reload?: boolean;
   } | null;
-  /** A cast's progress 0..1, or null. */
+  /** A cast's progress 0..1, or null, and the move it plays as its own (an Anima's), the forge's cast where unsaid. */
   readonly cast: number | null;
+  readonly castMove?: string;
+  /** What an Anima holds the figure to: aloft, or a lash cracking (`animaShown.ts`). */
+  readonly anima?: AnimaDoing | null;
   /** A move chosen by hand in the panel, and its progress 0..1. */
   readonly act: { readonly anim: string; readonly progress: number } | null;
   /** What the fight holds the figure to, and how far through it, 0..1; null when nothing does. */
@@ -379,7 +383,10 @@ export function shownMove(
     return doing.speed > 10 ? loop('horsegallop', WALK_FRAME / 4) : loop('horsewalk', WALK_FRAME / 2);
   }
   if (doing.mode === 'air') return { anim: 'jump', frame: jumpFrame(doing.vz), frameSeconds: 0 };
-  if (doing.cast !== null) return byProgress(moved('cast'), doing.cast);
+  // An Anima's cast plays its own move where the forge draws it; aloft, the hover; a lash's crack, its hand's.
+  const castMove = doing.castMove && draws(doing.castMove, null) ? doing.castMove : 'cast';
+  if (doing.cast !== null) return byProgress(moved(castMove), doing.cast);
+  if (doing.anima) return { ...animaMove(doing.anima, frames, (anim) => draws(anim, null), moved), frameSeconds: 0 };
   const kit = kitOf(doing.drawn ? doing.right : null, doing.drawn ? doing.left : null, draws);
   const { blow } = doing;
   if (blow?.reload && kit.reload && draws(kit.reload, doing.right)) return byProgress(moved(kit.reload), blow.progress);

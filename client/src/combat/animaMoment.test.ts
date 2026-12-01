@@ -4,11 +4,12 @@ import { SPELLS } from '../network/artMessages.ts';
 import { animaEdgeNode, animaOf, animaScreen, pushedIn, QUIET, showAnimaEdge, sunAbove } from './animaMoment.ts';
 import { coloursDrawn } from './nodes.test.ts';
 
-test('the Animas are Tempest, the Sunwell and the Duskraven, each in its Art and element', () => {
+test('the Animas are Tempest, the Sunwell and the Shadow Lashes, each in its Art and element', () => {
   assert.deepEqual(animaOf(SPELLS.tempest), { art: 1, look: 2 });
   assert.deepEqual(animaOf(SPELLS.sunwell), { art: 2, look: 1 });
-  assert.deepEqual(animaOf(SPELLS.duskraven), { art: 3, look: 3 });
+  assert.deepEqual(animaOf(SPELLS.shadowLashes), { art: 3, look: 3 });
   assert.equal(animaOf(SPELLS.quicken), null);
+  assert.equal(animaOf(SPELLS.orb), null, "an orb is the Tempest's, not an Anima of its own");
 });
 
 test("a release takes its caster's screen in held steps: the edge frame for 6 frames, the push in back over 20", () => {

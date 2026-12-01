@@ -51,15 +51,19 @@ export interface AbilityState {
   readonly recharge?: number;
   /** Whether the room holds the worn Art unbounded for the player (a house's horde running): nothing costs. */
   readonly unbounded?: boolean;
+  /** The share of the player's Anima's time left while it goes with them (1 as it is cast, 0 as it ends); none while
+   *  none is out. */
+  readonly out?: number;
 }
 
-/** What the bar shows: the Art, how many of the Anima's rows are lit from the bottom, whether it is full, each
- *  Tenet's recharge, which of the Anima and the Tenets its road has not yet earned, and whether the room holds the Art
- *  unbounded. */
+/** What the bar shows: the Art, how many of the Anima's rows are lit from the bottom, whether it is full or out (its
+ *  rows then its time left, draining as a Super's does), each Tenet's recharge, which of the Anima and the Tenets its
+ *  road has not yet earned, and whether the room holds the Art unbounded. */
 export interface AbilityShown {
   readonly art: number;
   readonly animaRows: number;
   readonly animaFull: boolean;
+  readonly animaOut: boolean;
   readonly tenets: readonly [Sweep, Sweep];
   readonly locked: readonly [boolean, boolean, boolean];
   readonly unbounded: boolean;
@@ -83,12 +87,14 @@ export const tenetShown = (charged: number, rechargeS: number): Sweep =>
 /** What the bar shows for `state`. */
 export function abilityBarOf(state: AbilityState): AbilityShown {
   const tenets = arts.arts.find((art) => art.id === state.art)?.tenets ?? [];
-  const charged = share(state.animaShare);
+  const out = state.out === undefined ? null : share(state.out);
+  const charged = out ?? share(state.animaShare);
   const lockedOf = (bit: number) => ((state.earned ?? 0b111) & bit) === 0;
   return {
     art: state.art,
-    animaRows: Math.floor(charged * ANIMA_ROWS + EPSILON),
-    animaFull: charged >= 1,
+    animaRows: out === null ? Math.floor(charged * ANIMA_ROWS + EPSILON) : Math.ceil(charged * ANIMA_ROWS - EPSILON),
+    animaFull: out === null && charged >= 1,
+    animaOut: out !== null,
     tenets: [
       tenetShown(state.tenets[0], (tenets[0]?.rechargeS ?? 0) * (state.recharge ?? 1)),
       tenetShown(state.tenets[1], (tenets[1]?.rechargeS ?? 0) * (state.recharge ?? 1)),
@@ -163,7 +169,9 @@ export class AbilityBar {
     const unable = this.unable;
     const free = shown.unbounded && !unable ? 'unbounded, ' : '';
     const lock = (index: number, how: string) => (shown.locked[index] ? `earned on ${roadOf(art.id)}` : free + how);
-    const animaWords = shown.animaFull ? 'ready' : `charging, ${Math.floor(share(this.state.animaShare) * 100)}%`;
+    const left = Math.ceil(share(this.state.out ?? 0) * 100);
+    const charging = `charging, ${Math.floor(share(this.state.animaShare) * 100)}%`;
+    const animaWords = shown.animaOut ? `out, ${left}% left` : shown.animaFull ? 'ready' : charging;
     return [
       `${art.anima.name} (${capWords(this.keys[0])}), ${lock(0, unable ? 'cannot be cast now' : animaWords)}`,
       ...shown.tenets.map((tenet, index) => {
@@ -222,7 +230,8 @@ export class AbilityBar {
     const diamond = DIAMOND_CELLS * unit;
     const icon = ANIMA_ROWS * unit;
     const [animaLocked] = shown.locked;
-    const full = shown.animaFull && !animaLocked;
+    // Out, it glows as it does full while its time drains from the top.
+    const full = (shown.animaFull || shown.animaOut) && !animaLocked;
     const lit = animaLocked ? 0 : Math.round((shown.animaRows / ANIMA_ROWS) * icon);
     const anima = layered(diamond, [
       ...framed(

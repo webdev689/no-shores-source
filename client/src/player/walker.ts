@@ -6,6 +6,7 @@ import type { Climb } from '../firstperson/climbHands.ts';
 import { ART_LIGHTS } from '../firstperson/fpFrames.ts';
 import type { Pace } from '../firstperson/weaponMachine.ts';
 import type { Look } from '../network/messages.ts';
+import { SPELLS } from '../network/artMessages.ts';
 import { type Action, type FighterView } from '../rules/fighters.ts';
 import type { Body, MovementRules } from '../rules/movementRules.ts';
 import type { CardAt, Cards } from './cards.ts';
@@ -20,6 +21,8 @@ import { RUNNING } from './others.ts';
 import { CAST_SECONDS, type Player, shownBody, updatePlayer } from './player.ts';
 import { drinkMoves, likelyMoves, Loop, type Shown, shownMove, steadyMoves } from './playerMoves.ts';
 import { Whistle } from './whistle.ts';
+import { type AnimaDoing, animaHolds, castMoveOf, fpAnimaOf } from './animaShown.ts';
+import { SPARK_MOVES } from './castMoves.ts';
 
 /** Nearer than this, the third-person camera is inside the figure, so it is not drawn. */
 export const HIDE_FIGURE_M = 0.6;
@@ -59,6 +62,9 @@ export interface FightShown {
   readonly handsSeconds?: number;
   /** Whether the rules hold the arms `outfit` holds, as they do once they take them up at rest. */
   readonly holds?: (outfit: Outfit) => boolean;
+  /** What the player's Anima holds them to (`animaShown.ts`), and how high a Tempest holds them (`combat/hover.ts`). */
+  readonly anima?: AnimaDoing | null;
+  readonly lift?: number;
 }
 
 /** The strokes struck so far after this frame's swing: a swing begins where there was none, or where the last one
@@ -67,8 +73,9 @@ export function strokesAfter(strokes: number, swingWas: number | null, progress:
   return progress !== null && (swingWas === null || progress < swingWas) ? strokes + 1 : strokes;
 }
 
-/** Neither hand glows. */
+/** Neither hand glows; both glow in dusk, holding the Shadow Lashes. */
 const NO_GLOW = [0, 0] as const;
+const LASH_GLOW = [3, 3] as const;
 
 /** The dress the figure shows: on a wall or a ledge the hands hold on, so the weapon is worn, not held. */
 export function shownDress(dress: Dress, holding: boolean): Dress {
@@ -142,6 +149,8 @@ export class Walker {
   spareGlow: GlowLook = 0;
   /** The element the last cast glows in: its Art's. */
   castGlow: GlowLook = 0;
+  /** The spell of the cast playing (none for none): an Anima's plays its own move and first-person hands. */
+  castSpell: number | null = null;
   /** Whether a horse is worn in the Mount slot, as the page reads it from the gear the room sends (`ridesIn`). */
   rides = false;
   /** Set when the mount key was pressed with no horse to ride, until the page has said so. */
@@ -197,6 +206,12 @@ export class Walker {
     return this.inFirstPerson ? this.firstPerson.muzzle : null;
   }
 
+  /** Where the first person's fists hold the Shadow Lashes on the design screen (left, then right) while the view is
+   *  the player's own eyes, or null. */
+  get fists(): readonly [readonly [number, number], readonly [number, number]] | null {
+    return this.inFirstPerson ? this.firstPerson.fists : null;
+  }
+
   /** The metres walked on the ground so far, which the first person's bob and the footsteps keep time by. */
   get walked(): number {
     return this.stride;
@@ -250,11 +265,11 @@ export class Walker {
     return refused;
   }
 
-  /** Plays a cast in `glow`, its Art's element: the figure's cast move, its spark in that colour, and the first
-   *  person's casting hands, lit by the Art's light. None on horseback, or while one plays. */
-  beginCast(glow: GlowLook): void {
+  /** Plays a cast of `spell` in `glow`, its Art's element: the figure's cast move (an Anima's own), its spark in that
+   *  colour, and the first person's casting hands, lit by the Art's light. None on horseback, or while one plays. */
+  beginCast(glow: GlowLook, spell: number | null = null): void {
     if (this.player.mounted || this.player.cast !== null) return;
-    this.castGlow = glow;
+    [this.castGlow, this.castSpell] = [glow, spell];
     this.player = { ...this.player, cast: 0 };
   }
 
@@ -303,6 +318,7 @@ export class Walker {
    *  posed, and the figure held to what the fight holds it to, facing where its arms point, or a dodge the way it
    *  goes. The hands zoom with the view by `zoom`. */
   show(controls: InputFrame, seconds: number, clock: number, fight: FightShown | null = null, zoom = 1): void {
+    this.player = { ...this.player, lift: fight?.lift ?? 0 };
     const { you, forge, firstPerson, player } = this;
     const body = shownBody(player);
     const own = fight?.own ?? null;
@@ -315,13 +331,16 @@ export class Walker {
     const worn = shownDress(you.dress, holding);
     // The weapon the frame before held, unless the rules already hold the one worn: drawn by a swing's own click.
     const kept = fighting && fight?.holds?.(worn.outfit) ? worn.outfit : this.dress.outfit;
-    const drinking = own?.action.kind === 'drink';
+    // The weapon goes away for a drink, and while an Anima holds the hands (`animaShown.ts`).
+    const drinking = own?.action.kind === 'drink' || animaHolds(own);
     this.whistle.frame(seconds, this.stillOnFoot() && (!own || own.action.kind === 'idle'));
     const drawn = drawnInFight({ holding, kept: kept.drawn, worn: worn.outfit.drawn, drinking, drank: this.drank });
     this.drank = drinking;
     const dress = fighting
       ? { ...worn, outfit: { ...worn.outfit, right: kept.right, left: kept.left, grip: kept.grip, drawn } }
-      : worn;
+      : animaHolds(own)
+        ? { ...worn, outfit: { ...worn.outfit, drawn: false } }
+        : worn;
     if (!fighting) this.shownGlow = this.glow;
     const { outfit } = dress;
     const speed = Math.hypot(body.vx, body.vy);
@@ -338,7 +357,9 @@ export class Walker {
     if (fight && own && shooter && own.action.kind !== 'reload') firstPerson.loaded();
     const free = swings && !(own && HELD.has(own.action.kind));
     this.fightStroke = own?.action.kind === 'attack' ? own.action.stroke : null;
-    firstPerson.glow = outfit.drawn ? this.shownGlow : NO_GLOW;
+    // The fists glow in dusk while they hold the Shadow Lashes.
+    const lashes = (own?.statuses?.lashes ?? 0) > 0;
+    firstPerson.glow = outfit.drawn ? this.shownGlow : lashes ? LASH_GLOW : NO_GLOW;
     firstPerson.update(fight?.handsSeconds ?? seconds, this.button(controls, free, shooter, fight), {
       right: outfit.right,
       left: outfit.left,
@@ -348,6 +369,8 @@ export class Walker {
       running: speed > (player.mounted ? GALLOP : RUNNING),
       stride: this.stride,
       casting: player.cast !== null,
+      calling: this.castSpell === SPELLS.sunwell,
+      anima: fpAnimaOf(fight?.anima ?? null, own),
       ...(this.castGlow ? { element: ART_LIGHTS[this.castGlow], castGlow: this.castGlow } : {}),
       climbing: holding ? 0 : 1,
       climb: climbOf(body),
@@ -406,6 +429,8 @@ export class Walker {
           lands: swing.lands,
         },
         cast: player.cast === null ? null : player.cast / CAST_SECONDS,
+        castMove: castMoveOf(this.castSpell),
+        anima: fight?.anima ?? null,
         act: player.act
           ? { anim: player.act.anim, progress: player.act.elapsed / player.act.seconds }
           : whistling === null
@@ -484,7 +509,7 @@ export class Walker {
     const body = shownBody(player);
     const [x, y, z] = [body.x + shift[0], body.y + shift[1], body.z + shift[2]];
     const { view, flip } = viewOf(you.facing, x, y, eyeX, eyeY);
-    const glow = this.look.anim === 'cast' ? this.castGlow : this.glowing[0];
+    const glow = SPARK_MOVES.has(this.look.anim) ? this.castGlow : this.glowing[0];
     const card = this.forge.card(you.id, this.dress, this.look.anim, view, this.look.frame, flip, glow);
     return card && { card, ...cardStand(x, y, eyeX, eyeY), z, flip, surge: this.surge, ...(flash ? { flash } : {}) };
   }

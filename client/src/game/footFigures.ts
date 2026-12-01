@@ -7,7 +7,9 @@ import type { FightEffects } from '../combat/fightEffects.ts';
 import type { Fighting } from '../combat/fighting.ts';
 import type { Flashes } from '../combat/flashes.ts';
 import type { FoeFigures } from '../combat/foeFigures.ts';
+import { liftIn } from '../combat/hover.ts';
 import { castLookOf, hastedIn, veiledIn } from '../combat/spellLooks.ts';
+import { SPARK_MOVES } from '../player/castMoves.ts';
 import type { Smear, Vector } from '../combat/swingArcs.ts';
 import type { CardAt, Cards } from '../player/cards.ts';
 import { type Dress, weaponGlow } from '../player/dressing.ts';
@@ -67,20 +69,24 @@ export function otherCards(
     const frames = forge.frames(placed.dress.body, placed.anim);
     const frame = placed.frame === null ? frameAt(clock, frames, OTHERS_FPS) : Math.min(placed.frame, frames - 1);
     // A cast's spark glows in the caster's Art, and a drawn weapon in its element, as the player's own do.
-    const glow = placed.anim === 'cast' ? castLookOf(fight, number) : weaponGlow(placed.dress);
-    const feet = [placed.x, placed.y, placed.z] as const;
+    const glow = SPARK_MOVES.has(placed.anim) ? castLookOf(fight, number) : weaponGlow(placed.dress);
+    // A Tempest holds them aloft: the figure is drawn up there, over where the room stands them.
+    const lifted = liftIn(fight, number, clock);
+    const feet = [placed.x, placed.y, placed.z + lifted] as const;
     const card = forge.card(placed.id, placed.dress, placed.anim, view, frame, flip, glow, feet);
     const flash = effects.flashes.flashOf(number);
     const [veiled, hasted] = [veiledIn(fight, number), hastedIn(fight, number)];
     const moved = feel.shift(number, feel.otherViews.get(number) ?? null);
-    const atFeet: Vector = [placed.x + moved[0], placed.y + moved[1], placed.z + moved[2]];
+    const atFeet: Vector = [placed.x + moved[0], placed.y + moved[1], placed.z + lifted + moved[2]];
     feel.drawnAt.set(number, { feet: atFeet, anim: placed.anim, flip });
     // One dead of a fall leans to face the eye, so it shows whole seen from the ledge above.
     const theirs = fight.others.get(number)?.standing;
     const facesEye = theirs?.kind === 'dead' && theirs.fell;
     const stand = cardStand(atFeet[0], atFeet[1], eyeX, eyeY, feel.nearest);
     const arrival = folk.arrivals.shareOf(number, clock);
-    if (card) cards.push({ card, ...stand, z: atFeet[2], flip, flash, veiled, hasted, facesEye, arrival });
+    // Aloft, no shade lies under the feet: the ring of static on the ground is the Tempest's own.
+    const hovers = lifted > 0.05;
+    if (card) cards.push({ card, ...stand, z: atFeet[2], flip, flash, veiled, hasted, facesEye, arrival, hovers });
   }
   otherGlides.keep(new Set(folk.otherPlayers.placed.keys()));
   const seconds = frameTicks * folk.tickSeconds;
@@ -153,7 +159,8 @@ export function ownCard(
   const statuses = fight.own?.statuses;
   const [charged, exposed] = [(statuses?.charge ?? 0) > 0, (statuses?.expose ?? 0) > 0];
   const looks = { veiled: veiledIn(fight, fight.player), charged, exposed, smear: feel.smear(fight.player), arrival };
-  return { ...own, ...looks, hasted: hastedIn(fight, fight.player), facesEye: walker.fall !== null };
+  const hovers = (walker.player.lift ?? 0) > 0.05;
+  return { ...own, ...looks, hasted: hastedIn(fight, fight.player), facesEye: walker.fall !== null, hovers };
 }
 
 /** Where every figure is placed from this frame (x, y) and how near the eye one may stand: while a cutscene holds the

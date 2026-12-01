@@ -149,7 +149,17 @@ export function fightScene(width: number, height: number, dead = false): { frame
     graceMax: 100,
     target: 13,
     ammo: 4,
-    statuses: { crit: 300, expose: 0, charge: 0, haste: 600, linked: 0, veiled: 0, chargeImmune: 0 },
+    statuses: {
+      crit: 300,
+      expose: 0,
+      charge: 0,
+      haste: 600,
+      linked: 0,
+      veiled: 0,
+      tempest: 0,
+      lashes: 0,
+      chargeImmune: 0,
+    },
     action: dead ? { kind: 'dead', elapsed: 60 } : { kind: 'idle' },
   };
   const foes = (struck: boolean): MarkedFoe[] => [

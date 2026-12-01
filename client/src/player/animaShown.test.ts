@@ -1,0 +1,115 @@
+import { strict as assert } from 'node:assert';
+import { test } from 'node:test';
+import { SPELLS } from '../network/artMessages.ts';
+import type { Action, FighterView, Statuses } from '../rules/fighters.ts';
+import { animaDoing, animaHolds, castMoveOf, fpAnimaOf } from './animaShown.ts';
+import { type Doing, shownMove } from './playerMoves.ts';
+
+const NONE: Statuses = {
+  crit: 0,
+  expose: 0,
+  charge: 0,
+  haste: 0,
+  linked: 0,
+  veiled: 0,
+  tempest: 0,
+  lashes: 0,
+  chargeImmune: 0,
+};
+const fighter = (statuses: Partial<Statuses>, action: Action = { kind: 'idle' }): FighterView => ({
+  x: 0,
+  y: 0,
+  z: 0,
+  facing: 0,
+  mode: 'ground',
+  crouched: false,
+  aim: 0,
+  side: 'players',
+  arms: 0,
+  health: 100,
+  healthMax: 100,
+  grace: 100,
+  graceMax: 100,
+  target: null,
+  action,
+  statuses: { ...NONE, ...statuses },
+});
+const crack = (elapsed: number, leftHand: boolean): Action => ({
+  kind: 'attack',
+  stroke: 1,
+  elapsed,
+  strike: 9,
+  end: 24,
+  swing: 'plain',
+  leftHand,
+});
+const doing: Doing = {
+  mode: 'ground',
+  moving: false,
+  running: false,
+  crouched: false,
+  mounted: false,
+  speed: 0,
+  vz: 0,
+  over: 0,
+  drawn: false,
+  right: null,
+  left: null,
+  blow: null,
+  cast: null,
+  act: null,
+};
+const frames = () => 4;
+const drawsAll = (_anim: string) => true;
+const drawsNone = (anim: string) => !['hover', 'suncall', 'lashr', 'lashl'].includes(anim);
+
+test('each Anima casts with its own move, every other spell the cast', () => {
+  assert.equal(castMoveOf(SPELLS.tempest), 'hover');
+  assert.equal(castMoveOf(SPELLS.sunwell), 'suncall');
+  assert.equal(castMoveOf(SPELLS.shadowLashes), 'lashr');
+  assert.equal(castMoveOf(SPELLS.quicken), 'cast');
+  assert.equal(castMoveOf(null), 'cast');
+  const calling = { ...doing, cast: 0.6, castMove: 'suncall' };
+  assert.deepEqual(shownMove(calling, frames, drawsAll), { anim: 'suncall', frame: 2, frameSeconds: 0 });
+  assert.equal(shownMove(calling, frames, drawsNone).anim, 'cast', 'the cast stands in until the forge draws it');
+});
+
+test('aloft, the figure hovers on its orbs’ beat, an orb leaving on the first frame', () => {
+  const aloft = fighter({ tempest: 300 });
+  assert.deepEqual(animaDoing(aloft, 1), { kind: 'hover', share: 0 }, 'an orb leaves as the storm begins');
+  assert.deepEqual(animaDoing(aloft, 16), { kind: 'hover', share: 0.5 }, 'half a beat on');
+  assert.deepEqual(animaDoing(aloft, 31), { kind: 'hover', share: 0 }, 'the next orb');
+  const shown = (age: number, draws = drawsAll) =>
+    shownMove({ ...doing, anima: animaDoing(aloft, age) }, frames, draws);
+  assert.deepEqual(shown(1), { anim: 'hover', frame: 0, frameSeconds: 0 });
+  assert.deepEqual(shown(24), { anim: 'hover', frame: 3, frameSeconds: 0 });
+  assert.deepEqual(shown(24, drawsNone), { anim: 'cast', frame: 2, frameSeconds: 0 }, "the cast's thrust stands in");
+});
+
+test("a lash's crack plays its hand's move through its four frames, its twin on the move, the cast standing in", () => {
+  const lashing = (action: Action) => animaDoing(fighter({ lashes: 300 }, action), null);
+  assert.equal(lashing({ kind: 'idle' }), null, 'at rest the figure stands and runs as it would');
+  assert.deepEqual(lashing(crack(12, true)), { kind: 'crack', left: true, share: 0.5 });
+  const frameAt = (elapsed: number) =>
+    shownMove({ ...doing, anima: lashing(crack(elapsed, false)) }, frames, drawsAll).frame;
+  assert.deepEqual([0, 5, 9, 15, 23].map(frameAt), [0, 1, 2, 3, 3], 'cracked out as its blow lands');
+  const moving = { ...doing, moving: true, anima: lashing(crack(10, true)) };
+  assert.equal(shownMove(moving, frames, drawsAll, (anim) => `${anim}walk`).anim, 'lashlwalk');
+  assert.equal(shownMove({ ...doing, anima: lashing(crack(10, false)) }, frames, drawsNone).anim, 'cast');
+});
+
+test('an Anima holds the hands while it is aloft or lashing, and the first person shows it so', () => {
+  assert.equal(animaHolds(fighter({})), false);
+  assert.equal(animaHolds(fighter({ tempest: 1 })), true);
+  assert.equal(animaHolds(fighter({ lashes: 1 })), true);
+  assert.equal(animaHolds(null), false);
+  const lashes = fighter({ lashes: 200 });
+  assert.deepEqual(fpAnimaOf(null, lashes), { kind: 'lashes', crack: null }, 'both fists up at rest');
+  const cracking = fighter({ lashes: 200 }, crack(6, false));
+  assert.deepEqual(fpAnimaOf(animaDoing(cracking, null), cracking), {
+    kind: 'lashes',
+    crack: { left: false, frame: 1 },
+  });
+  assert.deepEqual(fpAnimaOf({ kind: 'hover', share: 0.4 }, fighter({ tempest: 9 })), { kind: 'hover', share: 0.4 });
+  assert.equal(fpAnimaOf(null, fighter({})), null);
+});

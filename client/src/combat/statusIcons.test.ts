@@ -6,7 +6,17 @@ import { allOf } from './nodes.test.ts';
 import { foeDebuffs, ownBuffs, StatusClock, StatusRow, statusNode, statusPixels, statusWords } from './statusIcons.ts';
 import { Vitals } from './vitals.ts';
 
-const none: Statuses = { crit: 0, expose: 0, charge: 0, haste: 0, linked: 0, veiled: 0, chargeImmune: 0 };
+const none: Statuses = {
+  crit: 0,
+  expose: 0,
+  charge: 0,
+  haste: 0,
+  linked: 0,
+  veiled: 0,
+  tempest: 0,
+  lashes: 0,
+  chargeImmune: 0,
+};
 const view: FighterView = {
   x: 0,
   y: 0,
@@ -140,4 +150,15 @@ test('past 1440p an icon’s line stands at twice its size with the rest of the 
     return laid ? laid.height : undefined;
   };
   assert.deepEqual([heightOf(1), heightOf(2)], [2, 4]);
+});
+
+test('the Anima holding the player stands first in their buff row, with its own glyph and words', () => {
+  const held = { ...none, tempest: 300, haste: 60 };
+  assert.deepEqual(
+    ownBuffs(held).map((buff) => buff.name),
+    ['tempest', 'haste'],
+  );
+  assert.equal(statusWords({ name: 'lashes', left: 120, faded: false }), 'Shadow Lashes, 2 s left');
+  for (const name of ['tempest', 'lashes'] as const) assert.ok(statusPixels(name).some((value) => value > 0));
+  assert.ok(STATUSES.includes('tempest') && STATUSES.includes('lashes'));
 });

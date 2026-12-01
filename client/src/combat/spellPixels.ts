@@ -368,46 +368,6 @@ export const FIRE_BIRD: BirdShape = {
   edge: BODY,
 };
 
-/** The Duskraven: a raven of light, its wedge of a tail and long beak, white-hot only at its eye. */
-export const RAVEN: BirdShape = {
-  width: 29,
-  height: 21,
-  body: [5.5, 2],
-  head: [5.5, 1.4, 2.1],
-  beak: [
-    [7.2, 2.2],
-    [11, 0.8],
-    [7.2, 0.1],
-  ],
-  tail: [
-    [-4.5, 1],
-    [-12, 2.6],
-    [-12, -2.8],
-    [-4.5, -1.1],
-  ],
-  shoulder: [2.5, -3, 1.2],
-  tips: [
-    [
-      [0, 9.5],
-      [-5, 8.5],
-    ],
-    [
-      [1.5, 5],
-      [-4.5, 4],
-    ],
-    [
-      [0, -8.5],
-      [-5, -7.5],
-    ],
-    [
-      [1.5, -3.5],
-      [-4.5, -3],
-    ],
-  ],
-  eye: [6.5, 2],
-  edge: BODY,
-};
-
 /** A bird's outline flickers in this many patterns; each beat's shape and each pattern of it are made once. */
 const FLICKERS = 8;
 const BIRDS = new Map<BirdShape, Map<number, Sprite>>();

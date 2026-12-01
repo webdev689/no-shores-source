@@ -20,6 +20,7 @@ import { BODY_FLOATS, type Body, type Controls, type MovementRules, bodyOf } fro
 import { type FighterView, fighterView, glanceFrom, glanceView, intentOf, trimmed } from '../rules/fighters.ts';
 import { ACTION_AT, ARMS_AT, BLOWS_AT, MISSED_PARRY_AT } from '../rules/fighters.ts';
 import type { AbilityState } from './abilityBar.ts';
+import { animaOf } from './animaMoment.ts';
 import { type AimRing, abilitiesAt } from './casting.ts';
 import { EVENT } from './cues.ts';
 import { Foresight } from './foresight.ts';
@@ -295,9 +296,14 @@ export class Fighting {
     return this.link.arts ?? null;
   }
 
-  /** The Arts as the ability bar shows them now: the room's last word, each share run on to the room's clock. */
+  /** The Arts as the ability bar shows them now: the room's last word, each share run on to the room's clock, and the
+   *  time left of the player's own Anima while it goes with them. */
   get abilities(): AbilityState | null {
-    return abilitiesAt(this.artsTaken, this.artsAt, this.roomTick);
+    const state = abilitiesAt(this.artsTaken, this.artsAt, this.roomTick);
+    const out = [...this.spells.spells.values()].find(
+      (spell) => spell.caster === this.player && animaOf(spell.kind) !== null,
+    );
+    return state && out ? { ...state, out: 1 - out.age / Math.max(1, out.life) } : state;
   }
 
   /** Asks the room, with the next tick's input, to stand the player again once fallen: where a respawn stands them

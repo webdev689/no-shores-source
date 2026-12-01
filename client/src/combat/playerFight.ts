@@ -6,6 +6,8 @@ import type { MovementRules } from '../rules/movementRules.ts';
 import { CastKeys } from './casting.ts';
 import { type Reticle, reticleOf } from './reticle.ts';
 import type { Fighting } from './fighting.ts';
+import { liftIn, stormAge } from './hover.ts';
+import { animaDoing } from '../player/animaShown.ts';
 
 type Point = readonly [number, number, number];
 type Outfit = Walker['wornDress']['outfit'];
@@ -78,14 +80,18 @@ export class PlayerFight {
     const { player, you } = walker;
     const free = player.body.mode === 'ground' || player.body.mode === 'air';
     const ready = hands && free && !player.mounted;
+    // While an Anima holds the hands the weapon stays away: the swing's button cracks the lashes, aloft nothing does.
+    const [aloft, lashing] = [(fight.own?.statuses?.tempest ?? 0) > 0, (fight.own?.statuses?.lashes ?? 0) > 0];
+    const animaHeld = aloft || lashing;
     // The click that draws the weapon swings it too: the fight is told it is out before the ticks that swing it.
-    const drawing = ready && !you.dress.outfit.drawn && controls.pressed('swing');
+    const drawing = ready && !animaHeld && !you.dress.outfit.drawn && controls.pressed('swing');
     if (drawing) this.tellArms({ ...walker.wornDress.outfit, drawn: true });
-    const armed = ready && (you.dress.outfit.drawn || drawing);
+    const armed = ready && !animaHeld && (you.dress.outfit.drawn || drawing);
     const shooter = SHOOTERS.test(you.dress.outfit.right ?? '');
     const ranged = armed && shooter;
     const aiming = ranged && controls.held('swing');
-    const guards = hands && free && !player.mounted && !ranged;
+    const guards = hands && free && !player.mounted && !ranged && !animaHeld;
+    const swings = (armed && !shooter) || (ready && lashing);
     // Each press is the fight's even when let go within the frame; one of the guard's two keys pressed while the other
     // is held is a fresh press.
     const floorAt = (x: number, y: number) => steps.standing(x, y).z;
@@ -93,15 +99,16 @@ export class PlayerFight {
     // A cast under way holds off a drink, as the room does: sent, aimed, or its move still playing.
     const casting = this.castKeys.waiting || walker.player.cast !== null;
     fight.press({
-      swing: armed && !shooter && controls.held('swing'),
+      swing: swings && controls.held('swing'),
       shoot: ranged && controls.held('guard'),
       guard: guards && controls.held('guard'),
       dodge: hands && controls.pressed('dodge'),
       heal: hands && controls.pressed('heal') && !casting,
       pitch: -player.pitch,
       aim: aiming,
-      mark: aiming ? markOf() : null,
-      swingPressed: armed && !shooter && controls.pressed('swing'),
+      // Aloft, every input says where the crosshair lies, and the Tempest's orbs follow it.
+      mark: aiming || aloft ? markOf() : null,
+      swingPressed: swings && controls.pressed('swing'),
       shootPressed: ranged && controls.pressed('guard'),
       guardPressed: guards && controls.pressed('guard'),
     });
@@ -120,6 +127,8 @@ export class PlayerFight {
       aiming,
       handsSeconds,
       holds: (outfit: Outfit) => fight.own?.arms === this.armsOf(outfit),
+      anima: animaDoing(fight.own, stormAge(fight, fight.player)),
+      lift: liftIn(fight, fight.player, clock),
     };
     [fight.swingsBegun, fight.drawsDropped, fight.shotsLoosed] = [0, 0, 0];
     walker.show(controls, seconds, clock, shown, zoomOf());
@@ -188,6 +197,6 @@ export class PlayerFight {
     fight.cast(cast, !grounds);
     if (grounds) return;
     const element = arts.arts.find((art) => art.id === state?.art)?.element ?? 0;
-    if (cast.spell > 0 && (element === 1 || element === 2 || element === 3)) walker.beginCast(element);
+    if (cast.spell > 0 && (element === 1 || element === 2 || element === 3)) walker.beginCast(element, cast.spell);
   }
 }

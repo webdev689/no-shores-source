@@ -194,14 +194,15 @@ test('a status as it is given, not while it lasts, and Exposed, Charged and Hast
   ]);
 });
 
-test("a spell as it appears, an Anima with its Art's release, and an orb that bursts before its time", () => {
-  assert.deepEqual(spellCues(SPELLS.tempest), ['spell.tempest', 'anima.storm']);
+test("a spell as it appears, an Anima with its Art's release, each orb loosed, and an orb that bursts early", () => {
+  assert.deepEqual(spellCues(SPELLS.tempest), ['anima.storm']);
+  assert.deepEqual(spellCues(SPELLS.orb), ['spell.tempest'], 'each orb its own cast');
   assert.deepEqual(spellCues(SPELLS.sunwell), ['spell.sunwell', 'anima.divine']);
-  assert.deepEqual(spellCues(SPELLS.duskraven), ['spell.duskraven', 'spell.duskraven.fire', 'anima.shadow']);
-  assert.deepEqual(spellCues(SPELLS.bolt), ['spell.ravenbolt']);
-  assert.ok(orbBurst(SPELLS.tempest, 30, 240));
-  assert.ok(!orbBurst(SPELLS.tempest, 239, 240), 'spent at its time');
-  assert.ok(!orbBurst(SPELLS.bolt, 30, 240));
+  assert.deepEqual(spellCues(SPELLS.shadowLashes), ['spell.duskraven', 'spell.duskraven.fire', 'anima.shadow']);
+  assert.deepEqual(spellCues(SPELLS.crack), ['spell.ravenbolt'], 'a dark quick cast as each crack goes out');
+  assert.ok(orbBurst(SPELLS.orb, 30, 240));
+  assert.ok(!orbBurst(SPELLS.orb, 239, 240), 'spent at its time');
+  assert.ok(!orbBurst(SPELLS.tempest, 30, 240), 'the storm itself never bursts');
 });
 
 test('every cue the world can play is one the Freesound list searches for', () => {

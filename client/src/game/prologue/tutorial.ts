@@ -29,9 +29,9 @@ export const reminder = (): string => `${askedKey('guard')} parries a blow as it
 const REMIND_S = 6;
 /** Once each of the Storm's abilities is first cast, how long the fight runs on before the next is asked, seconds
  *  counted while a foe stands to try it on: long enough for Quicken's Haste (6 s) to run out twice. Cast again, the
- *  next is asked once its moment has played out, this long after (Tempest's orbs live 4 s). */
+ *  next is asked once its moment has played out, this long after (Tempest holds its caster aloft 8 s). */
 export const STORM_PAUSE_S = 12;
-export const AGAIN_PAUSE_S = 6;
+export const AGAIN_PAUSE_S = 9;
 
 /** Where the player's sword and shield are: on the deck, in their pack, or worn. */
 export type Arms = 'lying' | 'carried' | 'worn';

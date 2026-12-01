@@ -75,8 +75,9 @@ export interface FighterView {
   readonly meter?: number;
 }
 
-/** The statuses, in the combat crate's order (crates/combat/src/status.rs). */
-export const STATUSES = ['crit', 'expose', 'charge', 'haste', 'linked', 'veiled'] as const;
+/** The statuses, in the combat crate's order (crates/combat/src/status.rs): the verbs, the buffs, and the two an
+ *  Anima holds its caster in, aloft in a Tempest and the Shadow Lashes in hand. */
+export const STATUSES = ['crit', 'expose', 'charge', 'haste', 'linked', 'veiled', 'tempest', 'lashes'] as const;
 export type StatusName = (typeof STATUSES)[number];
 /** The ticks each status has left (0 for none), and the ticks left of the immunity a Charge leaves after it. */
 export type Statuses = Readonly<Record<StatusName, number>> & { readonly chargeImmune: number };

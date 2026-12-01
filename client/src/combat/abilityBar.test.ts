@@ -211,3 +211,15 @@ test('the unbounded glow swells slowly, and stands still where less motion is as
     globalThis.matchMedia = media;
   }
 });
+
+test("while the player's Anima is out its diamond glows as full and drains with its time, never ready", () => {
+  const out = abilityBarOf({ art: STORM, animaShare: 0, tenets: [1, 1], out: 0.5 });
+  assert.equal(out.animaOut, true);
+  assert.equal(out.animaFull, false, 'not ready to cast again');
+  assert.equal(out.animaRows, ANIMA_ROWS / 2);
+  assert.equal(abilityBarOf({ art: STORM, animaShare: 0, tenets: [1, 1], out: 0.01 }).animaRows, 1, 'a row to the end');
+  assert.equal(abilityBarOf({ art: STORM, animaShare: 0, tenets: [1, 1] }).animaOut, false);
+  const bar = new AbilityBar(() => null);
+  bar.update({ art: STORM, animaShare: 0, tenets: [1, 1], out: 0.42 });
+  assert.match(bar.words()[0] ?? '', /Tempest \(R\), out, 42% left/);
+});
