@@ -278,9 +278,11 @@ impl Room {
     }
 
     /// A player leaving: an account's Anima and Tenets kept as they left them, with the Art it wore, so a rejoin does
-    /// not ready the Tenets afresh. The room keeps as many as it holds players, the oldest let go first, and forgets
-    /// one gone `KEPT_TICKS`.
-    pub(crate) fn keep_casting(&mut self, gone: &Player) {
+    /// not ready the Tenets afresh; an Anima the story's Storm owes them, theirs ending as they go, kept full. The room
+    /// keeps as many as it holds players, the oldest let go first, and forgets one gone `KEPT_TICKS`.
+    pub(crate) fn keep_casting(&mut self, player: PlayerId, gone: &Player) {
+        let owed = self.spells.owed.remove(&player);
+        let casting = if owed { Casting { anima: 1.0, ..gone.casting } } else { gone.casting };
         let Some(owner) = gone.owner.clone() else { return };
         let (clock, kept) = (self.clock, &mut self.spells.kept);
         kept.retain(|_, (_, _, left)| clock < left.saturating_add(KEPT_TICKS));
@@ -290,7 +292,7 @@ impl Room {
         {
             kept.remove(&oldest);
         }
-        kept.insert(owner, (gone.casting, gone.character.arts.worn, clock));
+        kept.insert(owner, (casting, gone.character.arts.worn, clock));
     }
 
     /// An account's Anima and Tenets given back as it rejoins within `KEPT_TICKS`: as it left them, or empty if it

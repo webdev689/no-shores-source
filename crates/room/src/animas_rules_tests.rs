@@ -463,3 +463,38 @@ fn the_sunwell_is_cast_from_horseback_as_before() {
     }
     assert_eq!(seen(&room, SUNWELL).len(), 1);
 }
+
+#[test]
+fn a_weapons_swing_begun_before_the_lashes_take_hold_lands_as_a_crack() {
+    let (mut room, player) = room_with_player();
+    wearing(&mut room, player, 3, &[]);
+    let foe = stand_foe(&mut room, 0.0, -2.0, 1000.0);
+    room.ask_cast(player, Some(crate::arts::Cast { spell: LASHES, aim: None }));
+    for _ in 0..12 {
+        room.tick();
+    }
+    send(&mut room, player, Controls::default(), CombatInput { attack: Some(Stroke::Down), ..CombatInput::default() });
+    assert!(matches!(room.fighter(player).expect("in").action, Action::Attack(_)), "the sword swung, lashes not yet");
+    for _ in 0..12 {
+        send(&mut room, player, Controls::default(), CombatInput::default());
+    }
+    assert!(left(&room, player, Status::Lashes) > 0, "the lashes out before its blow");
+    for _ in 0..40 {
+        send(&mut room, player, Controls::default(), CombatInput::default());
+    }
+    let blow = arts().art(3).expect("Shadow").anima.damage * PLAYER_HARM;
+    assert!((1000.0 - health(&room, foe) - blow).abs() < 1e-6, "struck once, as a crack: {}", health(&room, foe));
+    assert!(left(&room, foe, Status::Expose) > 0);
+}
+
+#[test]
+fn a_player_leaving_while_the_storys_charge_waits_keeps_it_full() {
+    let (mut room, player) = room_with_player();
+    room.players.get_mut(&player).expect("in").owner = Some("an account".to_owned());
+    wearing(&mut room, player, 1, &[]);
+    cast(&mut room, player, TEMPEST, None, 0);
+    room.story = true;
+    assert!(room.story_storm(player));
+    room.part(player);
+    assert_eq!(room.spells.kept.get("an account").map(|kept| kept.0.anima), Some(1.0));
+}

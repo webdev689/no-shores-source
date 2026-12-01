@@ -30,7 +30,7 @@ change. How it all works now is in [[Arts]], [[First Person]] and [[Sprite Forge
 | The hands | When Tempest or the Lashes take hold, any guard, draw or shot in hand ends at once, and none is raised, drawn or loosed while the Anima is out, whatever the input says |
 | The Lodestone | Taking it up lets Tempest or the Lashes go, as a recast's replacing does, and neither is cast while it is borne: the hands are the stone's. The Sunwell, which leaves the hands free, is cast and kept as before. A hovering or lashing player strikes no Breach's bell for the Anima's time, as spells pass the bells by |
 | Horseback | No mounting while Tempest or the Lashes are out, and neither is released for a rider; the Sunwell as before |
-| A crack in flight | A crack begun under the Lashes lands as a crack, with that cast's Core, whatever the clock does after it began |
+| A crack in flight | A crack begun under the Lashes lands as a crack, with that cast's Core, whatever the clock does after it began; a weapon's swing begun before they took hold lands as a crack, the weapon being put away |
 | An orb's reach | An orb flies 30 m at most and seeks only foes within 30 m of its caster. Each tick it seeks the foe nearest the caster's current aim line, from their hand along the aim, within 4 m of it, else makes for the point the crosshair is on |
 | The crosshair's mark | Taken only within 30 m of the caster and ahead of the look, the pitch held as the look's is; otherwise the point 30 m along the look stands in |
 | A recast's orbs | A recast keeps the beat: its first orb leaves no sooner than one beat after the last orb of the Tempest it replaces |

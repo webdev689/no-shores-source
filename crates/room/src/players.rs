@@ -512,7 +512,7 @@ impl Room {
     pub(crate) fn part(&mut self, player: PlayerId) {
         self.keep_round_part(player);
         if let Some(gone) = self.players.remove(&player) {
-            self.keep_casting(&gone);
+            self.keep_casting(player, &gone);
             self.keep_body(player, &gone);
         }
     }
