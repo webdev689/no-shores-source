@@ -2,19 +2,32 @@
 // that lands on it, and hears no other (a thumb on the stick, a finger on the world), so a button held is never let go
 // by another finger's moves. A followed finger that moves up or down past a press's slop before it would be a long
 // press drags what scrolls under it, pressing nothing, and flicked, the scroll carries on and slows; one held still
-// past the long press is the press's own, to drag what it holds.
+// past the long press is the press's own, to drag what it holds; one held still longer is a right-click (an item's
+// details), its lift then pressing nothing.
 import type { UiEvent } from './uiEvent.ts';
 
 /** How far a finger moves, interface pixels, before it scrolls rather than presses; how long it may wait first,
  *  seconds; and how fast a flick's carry slows (a share of its speed a second) and stops (pixels a second). */
-export const FINGER = { slop: 10, longPress: 0.35, slowing: 4, stop: 20 } as const;
+export const FINGER = { slop: 10, longPress: 0.35, rightClick: 0.5, slowing: 4, stop: 20 } as const;
 
 /** Scrolls what scrolls at `x`, `y` by `pixels` (down positive), answering whether anything did. */
 type Scroll = (x: number, y: number, pixels: number) => boolean;
 
 export class Fingers {
-  /** The finger followed: where it went down, where it is, when, and whether it scrolls. */
-  private finger: { id: number; x0: number; y0: number; y: number; at: number; dragging: boolean } | null = null;
+  /** The finger followed: where it went down, where it is, when, whether it scrolls, and whether it was held long
+   *  enough to right-click. */
+  private finger: {
+    id: number;
+    x0: number;
+    y0: number;
+    x: number;
+    y: number;
+    at: number;
+    dragging: boolean;
+    long: boolean;
+  } | null = null;
+  /** Whether the finger that lifted last had right-clicked, so its lift presses nothing. */
+  heldLong = false;
   /** How far it dragged this frame, interface pixels, its speed over the last frames (pixels a second), and the
    *  carry once it lifted. */
   private moved = 0;
@@ -27,11 +40,12 @@ export class Fingers {
    *  a press away from a window shuts it) and no more. */
   heard(event: UiEvent, clock: number, hits: (x: number, y: number) => boolean): boolean {
     const id = 'finger' in event ? event.finger : undefined;
+    if (event.kind === 'down') this.heldLong = false;
     if (id === undefined) return true;
     if (event.kind === 'down') {
       if (this.finger) return false;
       if (hits(event.x, event.y)) {
-        this.finger = { id, x0: event.x, y0: event.y, y: event.y, at: clock, dragging: false };
+        this.finger = { id, x0: event.x, y0: event.y, x: event.x, y: event.y, at: clock, dragging: false, long: false };
         [this.carry, this.speed, this.moved] = [null, 0, 0];
       }
       return true;
@@ -41,10 +55,12 @@ export class Fingers {
     return true;
   }
 
-  /** The finger followed moved to `y` at `clock`; answers whether it scrolls, so its press is let go unpressed. */
-  move(y: number, clock: number, scroll: Scroll): boolean {
+  /** The finger followed moved to `x`, `y` at `clock`; answers whether it scrolls, so its press is let go
+   *  unpressed. */
+  move(x: number, y: number, clock: number, scroll: Scroll): boolean {
     const finger = this.finger;
     if (!finger) return false;
+    finger.x = x;
     const early = clock - finger.at <= FINGER.longPress;
     if (!finger.dragging && early && Math.abs(y - finger.y0) > FINGER.slop) finger.dragging = true;
     if (finger.dragging) {
@@ -59,19 +75,26 @@ export class Fingers {
   private lift(): void {
     const finger = this.finger;
     this.finger = null;
+    this.heldLong = finger?.long ?? false;
     if (finger?.dragging && Math.abs(this.speed) > FINGER.stop)
       this.carry = { x: finger.x0, y: finger.y0, speed: this.speed };
   }
 
-  /** A frame `seconds` long, its events heard: a drag's speed is taken, and a carry scrolls on and slows, stopping
-   *  once slow. */
-  frame(seconds: number, scroll: Scroll): void {
-    if (seconds > 0 && this.finger?.dragging) this.speed = (this.speed + this.moved / seconds) / 2;
+  /** A frame `seconds` long at `clock`, its events heard: a drag's speed is taken, a carry scrolls on and slows,
+   *  stopping once slow, and where the finger has been held still long enough, answers where, once: a right-click. */
+  frame(seconds: number, clock: number, scroll: Scroll): { x: number; y: number } | null {
+    const finger = this.finger;
+    if (seconds > 0 && finger?.dragging) this.speed = (this.speed + this.moved / seconds) / 2;
     this.moved = 0;
     const carry = this.carry;
-    if (!carry) return;
-    const went = scroll(carry.x, carry.y, carry.speed * seconds);
-    carry.speed *= Math.exp(-FINGER.slowing * seconds);
-    if (!went || Math.abs(carry.speed) < FINGER.stop) this.carry = null;
+    if (carry) {
+      const went = scroll(carry.x, carry.y, carry.speed * seconds);
+      carry.speed *= Math.exp(-FINGER.slowing * seconds);
+      if (!went || Math.abs(carry.speed) < FINGER.stop) this.carry = null;
+    }
+    const still = finger && Math.hypot(finger.x - finger.x0, finger.y - finger.y0) <= FINGER.slop;
+    if (!finger || finger.dragging || finger.long || !still || clock - finger.at < FINGER.rightClick) return null;
+    finger.long = true;
+    return { x: finger.x, y: finger.y };
   }
 }

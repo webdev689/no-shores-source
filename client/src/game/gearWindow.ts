@@ -37,7 +37,7 @@ import {
   setGearScreenOpen,
 } from './gearScreen.ts';
 import { cardFloat } from './gearCardFloat.ts';
-import { TAB_PRESSES, bannerNode, footerNode, screenNode, tabId, tabsNode, topNode } from './gearShell.ts';
+import { PHONE_VIEW, TAB_PRESSES, bannerNode, footerNode, screenNode, tabId, tabsNode, topNode } from './gearShell.ts';
 import { inventoryPage } from './inventoryPage.ts';
 import { Comparing, ITEM_NAME, itemPage } from './itemPage.ts';
 import { HOURGLASS, Journal, type JournalSource } from './journalPage.ts';
@@ -453,9 +453,11 @@ export function startGearWindow(
           ? journal.hourglass(frame)
           : accountMark(frame, account, figure.picture, toAccount, sizes.ratio),
       ),
-      // An item's page on a short screen takes the banner's room back; a station's crest holds what it shows.
+      // An item's page on a short screen takes the banner's room back, as every page does on a phone held sideways; a
+      // station's crest holds what it shows.
       (named !== null || bannerGear !== null) &&
         !(item && sizes.short) &&
+        layer.height >= PHONE_VIEW.height &&
         station === null &&
         bannerNode(frame, emblemOf(bannerGear?.emblem ?? 0), named, bannerGear, gear, shown !== 'inventory', sizes),
     ];

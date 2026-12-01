@@ -120,7 +120,10 @@ export class Interface {
       else if (!typing && ((event.kind === 'key' && !keys) || (event.kind === 'pad' && !pad))) continue;
       else this.hear(inwardOf(event, this.inward), free);
     }
-    this.fingers.frame(seconds, this.scrollAt);
+    // A finger held still long enough on a phone right-clicks what it holds.
+    const long = this.fingers.frame(seconds, this.clock, this.scrollAt);
+    const longId = long && targetAt(this.laid, long.x, long.y)?.node.id;
+    if (longId) this.rightClicks.add(longId);
     this.padFrame(seconds, pad || this.typing !== null);
     this.screenKeysHeard();
     const over = free && this.pointer ? targetAt(this.laid, this.pointer.x, this.pointer.y) : null;
@@ -363,7 +366,7 @@ export class Interface {
         this.padCursor.away();
         this.pointer = { x: event.x, y: event.y };
         // A finger that scrolls presses and selects nothing.
-        if (this.fingers.move(event.y, this.clock, this.scrollAt)) [this.held, this.selecting] = [null, null];
+        if (this.fingers.move(event.x, event.y, this.clock, this.scrollAt)) [this.held, this.selecting] = [null, null];
         if (this.selecting) this.selectTo(this.selecting, event.x);
         return;
       case 'leave':
@@ -431,7 +434,8 @@ export class Interface {
     this.padCursor.pressing = false;
     if (!this.held) return;
     this.dropped = { id: this.held, x, y };
-    if (free && targetAt(this.laid, x, y)?.node.id === this.held) this.clicks.add(this.held);
+    const long = this.fingers.heldLong;
+    if (free && !long && targetAt(this.laid, x, y)?.node.id === this.held) this.clicks.add(this.held);
     this.held = null;
   }
 

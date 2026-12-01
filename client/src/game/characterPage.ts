@@ -6,6 +6,7 @@
 // dismantled by holding F (never a horse), the Mount's with the bardings beneath; a right press (or X) on any opens the
 // item's page.
 
+import { PHONE_VIEW } from './gearShell.ts';
 import { ASKS, type GearItem, type GearState } from '../network/gearMessages.ts';
 import { ELEMENTS, HORSE, MOUNT_SLOT, RANGED_SLOT, RARITIES, itemName, slotName } from '../player/gear.ts';
 import { LARGE_CAP } from '../player/iconFit.ts';
@@ -566,12 +567,20 @@ export function characterPage(context: MenuContext, open: number | null, choose:
       ...ARMOUR.map((slot, place) => slotNode(context, slot, open, choose, false, place >= ARMOUR.length - 2)),
     ],
   };
+  // On a phone's narrow view the three stand one over another, the figure first.
+  const stacked = room.width < PHONE_VIEW.width;
+  const figure = middleNode(context, Math.min(middle, room.width), open !== null);
   return {
     width: 'grow',
     minHeight: room.height,
     direction: 'column',
     // The three columns stand from their tops, together in the middle of the room.
     alignY: 'center',
-    children: [{ gap: 24, children: [left, middleNode(context, middle, open !== null), right] }],
+    alignX: stacked ? 'center' : undefined,
+    children: [
+      stacked
+        ? { direction: 'column', gap: 24, alignX: 'center', children: [figure, left, right] }
+        : { gap: 24, children: [left, figure, right] },
+    ],
   };
 }

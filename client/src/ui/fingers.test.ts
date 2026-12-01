@@ -65,3 +65,20 @@ test('a finger held past a long press does not scroll, so what it holds can be d
   assert.ok(ui.pressing('row1'), 'still held');
   assert.deepEqual(ui.drag('row1'), { x: 10, y: 5 });
 });
+
+test('a finger held still long enough right-clicks what it holds, and its lift then presses nothing', () => {
+  const { ui, step } = fakeInterface(390, 844);
+  step(screen);
+  step(screen, [{ kind: 'down', x: 60, y: 10, button: 0, touch: true, finger: 4 }]);
+  step(screen, [], FINGER.rightClick / 2);
+  assert.ok(!ui.rightClicked('button'), 'not yet');
+  step(screen, [], FINGER.rightClick);
+  assert.ok(ui.rightClicked('button'));
+  step(screen, []);
+  assert.ok(!ui.rightClicked('button'), 'once');
+  step(screen, [{ kind: 'up', x: 60, y: 10, button: 0, finger: 4 }]);
+  assert.ok(!ui.clicked('button'), 'the lift is no click');
+  step(screen, [{ kind: 'down', x: 60, y: 10, button: 0 }]);
+  step(screen, [{ kind: 'up', x: 60, y: 10, button: 0 }]);
+  assert.ok(ui.clicked('button'), "the mouse's next click is its own");
+});

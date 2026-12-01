@@ -33,15 +33,20 @@ const BANNER_SCALE = 4;
 export const BANNER_HEIGHT = SIGN_CELLS * BANNER_SCALE;
 /** The tabs' height, and the room the account's mark and the top line's gaps take beside them. */
 const TAB_HEIGHT = 48;
-/** How far the menu stands in from the screen's edges. */
+/** How far the menu stands in from the screen's edges, and on a phone's narrow or short view. */
 const INSET: readonly [number, number] = [32, 24];
+const PHONE_INSET: readonly [number, number] = [8, 8];
+/** A view narrower or shorter than this is a phone's, its menu standing nearly to its edges. */
+export const PHONE_VIEW = { width: 600, height: 480 } as const;
+/** Under this wide, as on a phone, the banner's Aurem stands under its words, not beside them. */
+const NARROW_BANNER = 560;
 
 /** The id of a tab's press. */
 export const tabId = (tab: Tab): string => `tab-${tab}`;
 
 /** The tabs filling the top, each a whole number of pixels wide; the chosen one a lit brass press, and one `marked`
  *  wearing Destiny's small diamond for what is new on it. Keycaps show where the menu is wide enough; narrower, a tab
- *  to come says so under its name, and narrower still its words step down. */
+ *  to come says so under its name, narrower still its words step down, and on a phone the tabs stand in two rows. */
 export function tabsNode(
   ui: Interface,
   chosen: string,
@@ -50,7 +55,9 @@ export function tabsNode(
   capSize = 1,
   marked: (tab: Tab) => boolean = () => false,
 ): Node {
-  const each = Math.floor((width - 36) / TABS.length);
+  const rows = view.width < PHONE_VIEW.width ? 2 : 1;
+  const perRow = Math.ceil(TABS.length / rows);
+  const each = rows === 1 ? Math.floor((width - 36) / TABS.length) : Math.floor((width - 3 * (perRow - 1)) / perRow);
   const keys = view.width >= 1500 && !(view.width >= 2400 && view.height >= 1300);
   // The names step down together under 1100 px, or where one would not fit its tab, its keycap beside it.
   const cap = (opens?: 'character' | 'inventory') =>
@@ -62,52 +69,56 @@ export function tabsNode(
   // On a narrow view a name at 1x that would run past its tab sits closer to its edges, its letters tight.
   const tight =
     size === 1 && TABS.some((tab) => ui.renderer.measure(TAB_PRESSES[tab].label.toUpperCase(), 1) + 16 > each);
-  const step = TABS.length > 1 ? Math.floor((width - each * TABS.length) / (TABS.length - 1)) : 0;
+  const step = perRow > 1 ? Math.floor((width - each * perRow) / (perRow - 1)) : 0;
+  const tabs = TABS.map((tab): Node => {
+    const { label, opens, later } = TAB_PRESSES[tab];
+    const key = opens ? boundCap(opens) : '';
+    const id = tabId(tab);
+    const picked = tab === chosen;
+    const name = words(label.toUpperCase(), size, picked ? INK.brassLit : later ? INK.faint : undefined, {
+      ...(tight && { tracking: 0 }),
+    });
+    const soon = later !== undefined && words('Later', 1, INK.brass);
+    return {
+      id,
+      press: true,
+      role: picked ? 'primary' : 'button',
+      label: `${label}${later ? ', later' : ''}${marked(tab) ? ', new' : ''}`,
+      keys: ['ArrowLeft', 'ArrowRight'],
+      width: each,
+      height: TAB_HEIGHT,
+      padding: [0, tight ? 2 : 8],
+      alignX: 'center',
+      alignY: 'center',
+      direction: keys ? 'row' : 'column',
+      gap: keys ? 8 : 0,
+      children: [
+        name,
+        keys &&
+          key !== '' &&
+          (key.startsWith('pad:') ? padCap(key.slice('pad:'.length), capSize) : keycap(key, capSize)),
+        soon,
+        picked && {
+          width: 'grow',
+          height: 2,
+          fill: INK.brassLit,
+          float: { to: 'parent', anchor: [0, 1], at: [0, 1], x: 0, y: -2 },
+        },
+        ui.focused(id) && ui.keyFocused && focusRing(each, TAB_HEIGHT),
+        marked(tab) && {
+          float: { to: 'parent', anchor: [1, 0], at: [1, 0], x: -6, y: 6 },
+          children: [pixelNode('lore new', NEW_SVG, NEW_PIXELS, 10)],
+        },
+      ],
+    };
+  });
+  const row = (children: Node[]): Node => ({ width: 'grow', gap: step, children });
+  if (rows === 1) return row(tabs);
   return {
     width: 'grow',
-    gap: step,
-    children: TABS.map((tab): Node => {
-      const { label, opens, later } = TAB_PRESSES[tab];
-      const key = opens ? boundCap(opens) : '';
-      const id = tabId(tab);
-      const picked = tab === chosen;
-      const name = words(label.toUpperCase(), size, picked ? INK.brassLit : later ? INK.faint : undefined, {
-        ...(tight && { tracking: 0 }),
-      });
-      const soon = later !== undefined && words('Later', 1, INK.brass);
-      return {
-        id,
-        press: true,
-        role: picked ? 'primary' : 'button',
-        label: `${label}${later ? ', later' : ''}${marked(tab) ? ', new' : ''}`,
-        keys: ['ArrowLeft', 'ArrowRight'],
-        width: each,
-        height: TAB_HEIGHT,
-        padding: [0, tight ? 2 : 8],
-        alignX: 'center',
-        alignY: 'center',
-        direction: keys ? 'row' : 'column',
-        gap: keys ? 8 : 0,
-        children: [
-          name,
-          keys &&
-            key !== '' &&
-            (key.startsWith('pad:') ? padCap(key.slice('pad:'.length), capSize) : keycap(key, capSize)),
-          soon,
-          picked && {
-            width: 'grow',
-            height: 2,
-            fill: INK.brassLit,
-            float: { to: 'parent', anchor: [0, 1], at: [0, 1], x: 0, y: -2 },
-          },
-          ui.focused(id) && ui.keyFocused && focusRing(each, TAB_HEIGHT),
-          marked(tab) && {
-            float: { to: 'parent', anchor: [1, 0], at: [1, 0], x: -6, y: 6 },
-            children: [pixelNode('lore new', NEW_SVG, NEW_PIXELS, 10)],
-          },
-        ],
-      };
-    }),
+    direction: 'column',
+    gap: 3,
+    children: [row(tabs.slice(0, perRow)), row(tabs.slice(perRow))],
   };
 }
 
@@ -125,6 +136,7 @@ export function bannerNode(
 ): Node {
   const room = ui.boxOf('gear-banner')?.width ?? 0;
   const cells = Math.floor(room / BANNER_SCALE);
+  const narrow = room > 0 && room < NARROW_BANNER;
   const level = known ? `Level ${characterOf(known).level}` : '';
   const power = gear && `${named ? `${level} · ` : ''}Prestige ${gear.prestige} · Defense ${gear.defense}`;
   const shadow = { edge: 'shadow' as const };
@@ -142,8 +154,11 @@ export function bannerNode(
           {
             width: 'grow',
             height: 'grow',
-            padding: [0, 40, 0, 108],
+            padding: narrow ? [0, 12, 0, 96] : [0, 40, 0, 108],
             alignY: 'center',
+            // On a phone the Aurem stands under the words, where the banner's width holds it.
+            direction: narrow ? 'column' : 'row',
+            gap: narrow ? 4 : 0,
             children: [
               {
                 width: 'grow',
@@ -213,7 +228,8 @@ export function screenNode(
   body: Node,
   foot: Node,
 ): Node[] {
-  const [across, down] = INSET;
+  const phone = view.width < PHONE_VIEW.width || view.height < PHONE_VIEW.height;
+  const [across, down] = phone ? PHONE_INSET : INSET;
   return [
     {
       id: 'gear-scrim',
