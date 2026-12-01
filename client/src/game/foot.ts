@@ -60,6 +60,7 @@ import { judgeReachBy, reaches } from './reach.ts';
 export type { AtEntrance, FootContext, FootFight, FootFrame, Uses } from './footPlace.ts';
 import type { NodeInfo } from './worldData.ts';
 import { mapMarksOf } from './mapMarks.ts';
+import { LOW_HEALTH } from '../combat/lowHealth.ts';
 
 /**
  * The player on foot in one node: standing on its real ground, among its city's walls, inside its section, fighting
@@ -107,6 +108,8 @@ export class Foot {
   private readonly feel: AttackFeel;
   private readonly drops = shownDrops(() => this.context);
   private readonly sounds = new WorldSounds(worldOutput);
+  /** On a struck ship's deck in a sea fight (`deckFight.ts`), whose hull warns of harm, not low health's screen. */
+  atSea = false;
   /** The player's fall in a social space, once the room says they fell: the held shot, the tumble, its sounds. */
   private readonly falling = new FallWatch();
   private readonly arrivals = new Arrivals();
@@ -429,6 +432,10 @@ export class Foot {
       more: dropped.marks,
       riders: [{ id: fight.player, feet, facing, mounted, boosting }, ...ridersOf(others, fight.others)],
     });
+    const told = (this.standing.kind === 'dead' && this.standing.told) || this.fell !== null;
+    const nameOf = (id: number) => foes.marked(fight).find((foe) => foe.id === id)?.name;
+    const ownHurt = { player: fight.player, own: fight.own, nameOf, events, told, quiet: paused, feet, seconds };
+    const hurt = LOW_HEALTH.frame({ ...ownHurt, atSea: this.atSea });
     this.sounds.frame({
       seconds,
       quiet: paused,
@@ -452,7 +459,7 @@ export class Foot {
       ground: { blocks: this.boxes, groundAt, sea },
       landed: dropped.landed,
       boxesTaken: gearHeard?.boxesTaken ?? null,
-      heard: [...shownPublic.sounds, ...found.sounds],
+      heard: [...shownPublic.sounds, ...found.sounds, ...hurt],
       riders,
     });
     const playerFall = { id: fight.player, feet, tumbling: !!walker.fall?.tumbling };
@@ -506,7 +513,6 @@ export class Foot {
       blocks: this.boxes,
       player: fight.player,
       firstPerson,
-      pressed: shown.pressed,
       parryOpen: fight.parryOpen,
       parryWindow: fight.parryWindow,
       abilities: fight.abilities,
@@ -546,7 +552,8 @@ export class Foot {
 
   /** The player's own fall in the fight, as the death screen tells it; null while they stand (`footRevive.ts`). */
   get fell(): Fallen | null {
-    return fallenOf(this.fight.own, this.fight.player, this.held, this.nameOf, this.publicView.fall);
+    const fell = fallenOf(this.fight.own, this.fight.player, this.held, this.nameOf, this.publicView.fall);
+    return fell && { ...fell, cause: LOW_HEALTH.cause };
   }
 
   /** Another player's name, as their plate says it ('' for a guest). */

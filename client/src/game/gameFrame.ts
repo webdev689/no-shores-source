@@ -56,6 +56,8 @@ import { chatInRun, chatOpen, holdOnPlayer, platedPlayers, socialUp } from './so
 import { interfaceScale } from '../ui/interfaceSize.ts';
 import { drawnWhole, frameDrawn, setBehindVeil, standIns } from '../standIns.ts';
 import { aheadTaken, FRAME_MOST_S, lateSeconds } from './lateTicks.ts';
+import { LOW_HEALTH } from '../combat/lowHealth.ts';
+import { motionReduced } from '../plus/kit.ts';
 
 /** What the frames read and change as the game goes: the flow, the mode's own pieces, the open landmass and its
  *  drawers, whether the place behind the veil is ready and how long it has waited, whether the map is wanted, and the
@@ -123,7 +125,9 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // ally comes; Respawn's key works either way.
     const [dead, wasDead] = [greyed(shown) || fallen !== null, drain.dead];
     if (greyed(shown) && !wasDead) document.exitPointerLock();
-    drain.toward(dead);
+    drain.toward(dead, motionReduced());
+    // The fight's display falls away as the player dies.
+    footView.fallAway(dead);
   };
   /** Out of a Breach's run by any way (to another place on foot, or to the ship), its modules are let go, drawn and
    *  read. */
@@ -341,6 +345,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       ...{ carried, bare, blocks: here.boxes },
       drain: drain.share,
       dark: shown.dark,
+      // The edges grey with the low health vignette alone: none while the held map, the tour or a reel hides it.
+      edge: looking || told || playing.after.reel ? 0 : LOW_HEALTH.grey,
     };
     const ships = [...moored.ships, ...fleet.ships];
     // Each material node as the forge draws it, standing while the room stands it for the player, or gathered.
@@ -360,9 +366,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     };
     // Under ground a node (a vein's) stands among the figures, lit by the torches as they are.
     const below = nodes.length > 0 ? { ...shown, figures: [...shown.figures, ...nodes] } : shown;
-    if (here.dungeon) parts.dungeons.draw(here, below, size, clock, fight, hands, more.drain, carried, you);
-    else if (underground)
-      parts.dungeons.drawRun(shown, size, clock, fight, parts.eventProps, hands, more.drain, carried);
+    if (here.dungeon) parts.dungeons.draw(here, below, size, clock, fight, hands, more, carried, you);
+    else if (underground) parts.dungeons.drawRun(shown, size, clock, fight, parts.eventProps, hands, more, carried);
     else scene.draw(shown.shot, size, clock, seconds, standing(ships, cards, fight), more);
     showStanding(shown.standing, here.fell);
     const run = here.run && runPlaceWords(here.run.plan, here.held.breach, here.run.tier);

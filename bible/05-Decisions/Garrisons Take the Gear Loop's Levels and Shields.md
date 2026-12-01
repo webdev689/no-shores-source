@@ -26,8 +26,8 @@ status: in force
   by the seas; one foe in five carries an elemental shield
   ([[Weapons Carry Blaze, Volt or Cosmic, and Foes Carry Shields]]); and a kill pays XP, Aurem and Vestiges as the gear
   loop's camps did ([[Gear]]). The camps give way.
-- A foe's island level sets its power against a player's gear; its rank still scales its health, poise, might,
-  defence and telegraphs.
+- A foe's island level sets its power against a player's gear; its rank still scales its health, poise (replaced in
+  part: poise is Grace, [[Stamina and Poise Become Grace, After Sekiro's Posture]]), might, defence and telegraphs.
 - The gear loop's pull request merges first; the enemy system's carries it and merges after.
 - A Boss or a Miniboss never carries a shield; a Minor, Major or Elite garrison foe may, one in five.
 - A garrison foe's level is drawn evenly from its island's band, whatever its rank.

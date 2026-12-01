@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 
 const SWORDSMAN: u8 = ::foes::roster::COLLECTOR;
 pub(super) const SWING: BlowKind = BlowKind::Swing(Stroke::Down);
-const HIT: Verdict = Verdict::Hit { damage: 10.0, poise: 0.0 };
+const HIT: Verdict = Verdict::Hit { damage: 10.0, grace: 0.0 };
 /// The item `room_wearing` puts on the player.
 const WORN: u32 = 99;
 
@@ -55,7 +55,7 @@ pub(super) fn blow(player: PlayerId, kind: BlowKind) -> Blow {
         kind,
         from: [0.0, 0.0],
         damage: 10.0,
-        poise: 0.0,
+        grace: 0.0,
         guard: 0.0,
         parryable: true,
         blockable: true,
@@ -117,7 +117,7 @@ fn a_loadouts_perks_work_only_while_it_is_drawn() {
     let plain = room.empower(blow(player, SWING), other).damage;
     let exploited = room.empower(blow(player, SWING), exposed).damage;
     assert!((exploited - plain * EXPLOIT_TIMES).abs() < 1e-9, "the sword's Exploit with the sword drawn");
-    swing(&mut room, player, &[other], Verdict::Hit { damage: 5_000.0, poise: 0.0 });
+    swing(&mut room, player, &[other], Verdict::Hit { damage: 5_000.0, grace: 0.0 });
     assert!(!has(&room, player, Status::Crit), "the bow's Keen Eye waits for the bow");
     let fighter = *room.fighter(player).expect("in");
     room.set_fighter(player, Fighter { arms: loadout_arms(Kind::Bow), ..fighter });
@@ -127,19 +127,19 @@ fn a_loadouts_perks_work_only_while_it_is_drawn() {
 
 #[test]
 fn no_weapons_perk_fires_on_a_spells_kill() {
-    let kill = Verdict::Hit { damage: 5_000.0, poise: 0.0 };
+    let kill = Verdict::Hit { damage: 5_000.0, grace: 0.0 };
     for perk in ["bloodletter", "keen_eye", "spellfeed"] {
         let (mut room, player, [first, second]) = room_wearing(Kind::Sword, perk);
         let found = room.players.get_mut(&player).expect("in");
         found.casting.tenets = [0.5, 0.5];
-        found.fighter.stamina = 10.0;
+        found.fighter.grace = 10.0;
         room.settle(&blow(player, BlowKind::Spell(1)), How::Spell, first, kill, Some(Slot::Melee));
         let found = room.player(player).expect("in");
-        let unmoved = (found.fighter.stamina, found.casting.tenets, found.fighter.statuses.has(Status::Crit));
+        let unmoved = (found.fighter.grace, found.casting.tenets, found.fighter.statuses.has(Status::Crit));
         assert_eq!(unmoved, (10.0, [0.5, 0.5], false), "{perk} on a spell's kill");
         swing(&mut room, player, &[second], kill);
         let found = room.player(player).expect("in");
-        let moved = (found.fighter.stamina, found.casting.tenets, found.fighter.statuses.has(Status::Crit));
+        let moved = (found.fighter.grace, found.casting.tenets, found.fighter.statuses.has(Status::Crit));
         assert_ne!(moved, unmoved, "{perk} on a swing's kill");
     }
 }
@@ -228,7 +228,7 @@ fn a_players_first_shot_to_land_on_a_foe_exposes_it_with_marked_shot() {
     shoot(&mut room, other, Ranged::Bow, first, HIT);
     assert!(has(&room, first, Status::Expose), "each player marks a foe their own once");
 
-    shoot(&mut room, player, Ranged::Bow, second, Verdict::Hit { damage: 5_000.0, poise: 0.0 });
+    shoot(&mut room, player, Ranged::Bow, second, Verdict::Hit { damage: 5_000.0, grace: 0.0 });
     shoot(&mut room, player, Ranged::Bow, first, HIT);
     assert_eq!(room.player(player).expect("in").counts.marked, [first], "a foe that fell is forgotten");
 
@@ -257,7 +257,7 @@ fn every_fifth_shot_that_lands_charges_with_shocking_rounds() {
 
 #[test]
 fn a_kill_gives_crit_with_keen_eye_and_cuts_the_tenets_with_spellfeed() {
-    let kill = Verdict::Hit { damage: 5_000.0, poise: 0.0 };
+    let kill = Verdict::Hit { damage: 5_000.0, grace: 0.0 };
     let (mut room, player, [first, _]) = room_wearing(Kind::Sword, "keen_eye");
     swing(&mut room, player, &[first], HIT);
     assert!(!has(&room, player, Status::Crit), "no kill");

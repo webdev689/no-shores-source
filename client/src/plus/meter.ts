@@ -56,6 +56,17 @@ export class Meter {
     Object.assign(next, { left: bite.left, width: bite.width, age: 0 });
   }
 
+  /** Breaks the bar: what it holds and its lost strip fall as its two pieces, and the strip is gone (none with no
+   *  pieces, or with motion reduced). */
+  shatter(): void {
+    const [first, second] = this.pieces;
+    const held = this.shown.at;
+    if (!first || !second || held <= 0 || motionReduced()) return;
+    Object.assign(first, { left: 0, width: held * 0.55, age: 0 });
+    Object.assign(second, { left: held * 0.55, width: held * 0.45, age: 0 });
+    this.loss = stepLoss(null, this.loss?.share ?? 0, 0);
+  }
+
   /** Forgets what the bar lost: it shows another figure from now, which last stood at `from` (null for nothing known,
    *  when its first frame sets the strip on the bar). */
   forget(from: number | null = null): void {

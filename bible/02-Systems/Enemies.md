@@ -191,12 +191,12 @@ The Lattice's hands are those of the forge's weapons of the same reach: the [[La
 anchor are drawn and dressed over them. A foe may stand under a name of its own in place of its type's, sent with it: a
 public event's Warden and Marrow, and the Fissure's crystal growth.
 
-The roles as a Major: Skirmisher 45 health, 18 poise; Swordsman 70, 35; Brute 130, 70; Archer 50, 18; Captain 160,
+The roles as a Major: Skirmisher 45 health, 18 Grace; Swordsman 70, 35; Brute 130, 70; Archer 50, 18; Captain 160,
 60 (with [[Foes]]' other numbers for each).
 
 ## Ranks
 
-| Rank | Bar | Health | Poise | Might | Reaction | Parry, block, dodge | Telegraphed blows | Tier |
+| Rank | Bar | Health | Grace | Might | Reaction | Parry, block, dodge | Telegraphed blows | Tier |
 |---|---|---|---|---|---|---|---|---|
 | Minor | red | ×0.6 | ×0.7 | ×0.9 | 4 ticks slower | ×0.5 | none; a shooter never aims | ordinary |
 | Major | orange | ×1 | ×1 | ×1 | as its role | ×1 | half its role's, rounded up, gap-closers last | ordinary |
@@ -236,10 +236,10 @@ elite tier is [[Foes]]' (quicker wind-ups and cooldowns, one blow in three iron,
 
   Each change of phase is a roar of 1.2 s (an iron ring about its feet) as soon as it is free, owed until its wind-up
   begins (a foe knocked down first roars once it stands), and as it begins the phase's numbers hold (its wind-ups,
-  cooldowns, might, chains and blows), its poise is refilled and the foes its phase names called; a Boss killed in the
+  cooldowns, might, chains and blows), its Grace is made whole and the foes its phase names called; a Boss killed in the
   step its roar begins calls none. Phases advance one at a time, so a blow that cuts through two roars twice.
 
-Each Boss: 1,120 health, 210 poise. Thule fights with an ebony sword, Corvane with an iron flail and a kite shield.
+Each Boss: 1,120 health, 210 Grace. Thule fights with an ebony sword, Corvane with an iron flail and a kite shield.
 
 ## In a room
 
@@ -481,17 +481,17 @@ comes, how high it hangs, and the ticks it set out, hangs, lets its last go and 
   (`shiftedExactly`): out at sea, some 2,800 km from the world's origin, a 32-bit matrix rounds its offset to a quarter
   metre, enough to shake a plate some 30 px as the camera moves.
 - **The boss bar**: for the nearest living Boss that is alert or struck, the same plate wide across the top of the
-  screen: its level, its name and faction, "Phase n of 3", its health in yellow marked at 2/3 and 1/3, and its poise
+  screen: its level, its name and faction, "Phase n of 3", its health in yellow marked at 2/3 and 1/3, and its Grace
   track under it. A Boss has no plate over its head.
 - **The target plate**: the foe the player is fighting (struck, locked or winding up at them), the same plate at the
-  top with its poise track under its health, beneath the boss bar while one shows; it fades 6 s after the last
+  top with its Grace track under its health, beneath the boss bar while one shows; it fades 6 s after the last
   exchange ([[Interface]]).
 - **A blow's harm reads** on the target plate and the boss bar as a strip held where the bar stood and a piece
   breaking off and falling; a blow's number carries what it did besides ([[Interface]]).
 - **Its debuffs** stand beside the bar of every plate of it, over its head, on the target plate and on the boss bar:
   an icon for its Expose in Cosmic purple and its Charge in Volt blue, and once a Charge ends, a faded Charge while it
   cannot be Charged again, each over a thin line that shrinks as its time runs out ([[Combat]], "Statuses";
-  [[Interface]]). A Charged foe's poise track says "Charged". A Veiled player is no foe's target ([[Foes]]).
+  [[Interface]]). A Charged foe's Grace track says "Charged". A Veiled player is no foe's target ([[Foes]]).
 - **A group's break** shows in how its foes move, with no blurb over them
   ([[Foes Fight in Groups That Lead, Break and Give Ground, After Bungie]]): the broken fall back or run, and the one
   that rages charges in, its guard down.

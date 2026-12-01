@@ -56,7 +56,7 @@ fn swing(striker: FighterId, damage: f64) -> Blow {
         kind: BlowKind::Swing(Stroke::Down),
         from: [0.0, 0.0],
         damage,
-        poise: 0.0,
+        grace: 0.0,
         guard: 0.0,
         parryable: true,
         blockable: true,
@@ -262,7 +262,7 @@ fn boarded(character: &Character, falls: bool) -> Character {
     if falls {
         let foe = *room.foes.keys().next().expect("its crew");
         let blow = swing(foe, 1.0e9);
-        room.settle(&blow, How::Swing, boarder, Verdict::Hit { damage: 1.0e9, poise: 0.0 }, None);
+        room.settle(&blow, How::Swing, boarder, Verdict::Hit { damage: 1.0e9, grace: 0.0 }, None);
         room.players.get_mut(&boarder).expect("aboard").fighter.health = 100.0;
         room.players.get_mut(&boarder).expect("aboard").fighter.action = combat::Action::Idle;
     }
@@ -294,7 +294,7 @@ fn landed(room: &mut Room, player: PlayerId, how: How) {
     room.clock += 1;
     let foe = crate::arts::arts_tests::stand_foe(room, 0.0, -1.5, 1.0e9);
     let blow = swing(player, 10.0);
-    room.settle(&blow, how, foe, Verdict::Hit { damage: 10.0, poise: 0.0 }, Some(Slot::Melee));
+    room.settle(&blow, how, foe, Verdict::Hit { damage: 10.0, grace: 0.0 }, Some(Slot::Melee));
 }
 
 #[test]
@@ -325,7 +325,7 @@ fn driftwalkers_are_found_in_flotsam_brought_to_the_armorsmith_and_earned_on_isl
     // One counter's swing landing on two foes in its arc is one counter.
     landed(&mut room, player, How::Counter);
     let second = crate::arts::arts_tests::stand_foe(&mut room, 1.0, -1.5, 1.0e9);
-    let hit = Verdict::Hit { damage: 10.0, poise: 0.0 };
+    let hit = Verdict::Hit { damage: 10.0, grace: 0.0 };
     room.settle(&swing(player, 10.0), How::Counter, second, hit, Some(Slot::Melee));
     assert_eq!(held(&of(&room, player), "driftwalkers"), Some((2, 1)), "one swing, two foes");
     let character = counted(of(&room, player), "driftwalkers", 48);
@@ -438,7 +438,7 @@ fn the_reefwall_is_taken_from_the_armorsmith_its_pieces_found_brought_and_temper
     let player = kept(&mut room, &character);
     let foe = crate::arts::arts_tests::stand_foe(&mut room, 0.0, -1.5, 1.0e9);
     let block = |room: &mut Room, player: PlayerId, foe| {
-        room.settle(&swing(foe, 10.0), How::Swing, player, Verdict::Blocked { damage: 0.0, stamina: 0.0 }, None);
+        room.settle(&swing(foe, 10.0), How::Swing, player, Verdict::Blocked { damage: 0.0, grace: 0.0 }, None);
         room.players.get_mut(&player).expect("in").fighter.health = 1.0e9;
     };
     block(&mut room, player, foe);

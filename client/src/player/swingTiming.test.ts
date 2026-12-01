@@ -17,7 +17,7 @@ const compiled = new WebAssembly.Module(
 function holding(arms: number): Float64Array {
   const fighter = new Float64Array(FIGHTER_FLOATS);
   fighter.set([0, 2, 0, 0, 0, 0, Math.PI, 0, 0, 0, 1]);
-  fighter.set([0, arms, 1, 100, 100, 100, 0, 0, 40, 0, 0, Math.PI, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0], BODY_FLOATS);
+  fighter.set([0, arms, 1, 100, 100, 100, 100, 0, 0, Math.PI, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0], BODY_FLOATS);
   return fighter;
 }
 

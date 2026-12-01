@@ -69,6 +69,21 @@ function clickOn(ui: Interface, hud: Hud, laid: Laid[], id: string): Laid[] {
   ]);
 }
 
+test("death's rules give way to its word in a phone's view, and stand at their length in a wide one", () => {
+  const [ui, hud] = [new Interface(renderer()), new Hud()];
+  hud.veil(null);
+  hud.reach({ kind: 'dead', secondsDead: 1, canRespawn: false, respawnIn: 3, fell: true, told: true });
+  const narrow = laidAt(ui, hud, 390, 844);
+  const row = ['death-rule-left', 'death-rule-right'].map((id) => boxOf(narrow, id));
+  const word = narrow.find((each) => each.node.text && words([each]).includes('FALLEN'))?.box;
+  for (const box of [...row, word]) {
+    assert.ok(box, 'laid');
+    assert.ok(box.x >= 0 && box.x + box.width <= 390, `${box.x}..${box.x + box.width} in 390`);
+  }
+  const wide = laidAt(ui, hud, 1280, 720);
+  assert.equal(boxOf(wide, 'death-rule-left')?.width, 256, 'a fifth of the view');
+});
+
 test('the warning counts down, death offers Respawn only once it may, and the vignette lets clicks reach the world', () => {
   const [ui, hud] = [new Interface(renderer()), new Hud()];
   hud.veil(null);
@@ -80,13 +95,15 @@ test('the warning counts down, death offers Respawn only once it may, and the vi
   hud.onRespawn(() => (risen += 1));
   // A fall plays out before death is told; then the words say how.
   hud.reach({ kind: 'dead', secondsDead: 1, canRespawn: false, respawnIn: 3, fell: true, told: false });
-  assert.ok(!words(frame(ui, hud)).includes('YOU DIED'));
+  assert.ok(!words(frame(ui, hud)).includes('FALLEN'));
   // Told, the seconds before Respawn may be pressed are counted.
   hud.reach({ kind: 'dead', secondsDead: 1, canRespawn: false, respawnIn: 3, fell: true, told: true });
-  assert.ok(words(frame(ui, hud)).includes('You fell. Respawn in 3 s'));
+  laid = frame(ui, hud);
+  assert.ok(words(laid).includes('FALLEN') && words(laid).includes('You fell. Respawn in 3 s'));
   hud.reach({ kind: 'dead', secondsDead: 1, canRespawn: false, respawnIn: 3, fell: false, told: true });
   laid = frame(ui, hud);
-  assert.ok(words(laid).includes('Respawn…') && words(laid).includes('You strayed too far. Respawn in 3 s'));
+  assert.ok(words(laid).includes('LOST') && words(laid).includes('You strayed too far. Respawn in 3 s'));
+  assert.ok(words(laid).includes('Respawn') && !words(laid).includes('Respawn…'), 'no dots while it waits');
   laid = clickOn(ui, hud, laid, 'hud:respawn');
   assert.equal(risen, 0);
   hud.reach({ kind: 'dead', secondsDead: 5, canRespawn: true, respawnIn: 0, fell: false, told: true });
@@ -96,8 +113,33 @@ test('the warning counts down, death offers Respawn only once it may, and the vi
   // Where the place stands them again itself, no Respawn waits greyed: the words say when.
   hud.reach({ kind: 'dead', secondsDead: 50, canRespawn: false, respawnIn: 0, fell: true, told: true, waits: true });
   laid = frame(ui, hud);
-  assert.ok(!words(laid).includes('Respawn…') && !words(laid).includes('Respawn'));
+  assert.ok(!words(laid).includes('Respawn'));
   assert.ok(words(laid).includes('You fell. You stand again when the encounter ends.'));
+});
+
+test('a fall in the fight names what struck it, and Respawn fills as the wait runs out, then is pressed', () => {
+  const [ui, hud] = [new Interface(renderer()), new Hud()];
+  hud.veil(null);
+  let risen = 0;
+  hud.onRespawn(() => (risen += 1));
+  const fallen = { offered: true, canRespawn: false, waited: 0.5, line: 'Respawn in 2 s', cause: 'Slain by Ada' };
+  hud.reach({ kind: 'inside' }, fallen);
+  let laid = frame(ui, hud);
+  assert.ok(['FALLEN', 'Slain by Ada', 'Respawn in 2 s', 'Respawn'].every((each) => words(laid).includes(each)));
+  const press = laid.find((each) => each.node.id === 'hud:respawn');
+  assert.ok(press?.node.disabled && press.node.draw, 'greyed, its face filling');
+  clickOn(ui, hud, laid, 'hud:respawn');
+  assert.equal(risen, 0);
+  hud.reach({ kind: 'inside' }, { ...fallen, canRespawn: true, waited: 1, line: 'You fell.', cause: null });
+  laid = frame(ui, hud);
+  assert.ok(!words(laid).includes('Slain by Ada'), 'nothing where the page cannot tell');
+  assert.equal(laid.find((each) => each.node.id === 'hud:respawn')?.node.draw, undefined, 'full: the primary face');
+  clickOn(ui, hud, laid, 'hud:respawn');
+  assert.equal(risen, 1);
+  // An ally reviving: no Respawn at all, the line saying who.
+  hud.reach({ kind: 'inside' }, { offered: false, canRespawn: false, line: 'Cal is reviving you  40%' });
+  laid = frame(ui, hud);
+  assert.ok(!words(laid).includes('Respawn') && words(laid).includes('Cal is reviving you  40%'));
 });
 
 test('a mark is pressed by its ring, its name and note under it; a held one points and hides its note', () => {

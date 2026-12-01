@@ -15,10 +15,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
   back to it
 - #292 Hand-off: #285 merged and deployed
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
-- #305 Character creation gains Skyrim's hair and beards, and one standard brow (draft)
-- #321 The owner's Atheric pass: each one's home, quests, the Hard Breach's own, the Compendium gives them back
-- #328 The Lattice's armour drawn in every move, so a pistolet no longer leaves its wearer naked
-- #334 The Arts' fragments are called cores wherever a player reads them
+- #332 Grace: stamina and poise become one stat, after Sekiro's Posture
 
 ## Built
 
@@ -62,6 +59,12 @@ Sessions test offline and picture headless. Headless Chromium can lose the game'
 the cores, and SwiftShader is too slow to show the world, so these wait on a real GPU, an ear or a hand. Nothing is
 yet played by hand or with other players in a deployed room.
 
+- **Grace** (#332): low health's grey at the view's edges and the death screen's drain in a real frame, in a dungeon
+  and a run as on the land (the scene's own pass: uiShot does not draw it, and no QA hook sets the player's health for
+  webgpu-shot); Grace Felled's words striking in on a phone, which may run past a view under about 480 px for 0.12 s;
+  the heartbeat, the toll, and Grace Felled's crack and blow by ear; Grace played by hand, its balance above all: foes
+  now swing whatever their Grace, so a player who turtles is felled, and the dev page's bots lose Marrow's heroic last
+  wave.
 - **The helm's half sail** (#314): the sails standing half raised, and the step's line on the ship's plate, in a sea
   fight and the World Editor.
 - **Timed on a real GPU**: the game in and out of its worker; the hub with some 125 figures; the wreck with every
@@ -663,7 +666,7 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 - **Fight-life's voice blurb system**, which the owner named for [[Speech]], could not be read, so the likeness is
   unchecked.
 - **The rules on foot**: swimming, which the water has in TypeScript, moves into the `movement` crate; the walker gets
-  a body in the water ([[Water]]); running's stamina and casting's harm ([[Combat]]).
+  a body in the water ([[Water]]); casting's harm ([[Combat]]).
 - **The enemies** ([[Enemies]], [[Server]]): a garrison stands within its room's 70 m navmesh, not its whole section;
   a player waiting near a fallen group in a dungeon, a run or a mission keeps it from standing again; a rejoin loses the
   player's place, any fight and its foes; the boarding fight on a deck that the deck crews are for. None is tested in a

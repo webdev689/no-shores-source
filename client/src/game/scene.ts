@@ -296,8 +296,8 @@ export class GameScene {
    *  water (world metres), which it keeps out of and foams round, and the water's ripples follow `focus` (world
    *  metres; the eye unless said). The sky is the weather's over the eye, in the open sea's air `atSea`, else the
    *  landmass's. Last, the whole picture blurs by a
-   *  deviation of `blur` device pixels, drains toward grey by `drain` and darkens by `dark` (each 0 to 1), under
-   *  whatever the interface draws over it. */
+   *  deviation of `blur` device pixels, drains toward grey by `drain`, darkens by `dark` and greys toward its edges by
+   *  `edge` (each 0 to 1), under whatever the interface draws over it. */
   draw(
     shot: Shot,
     size: { width: number; height: number },
@@ -317,6 +317,7 @@ export class GameScene {
       readonly blur?: number;
       readonly drain?: number;
       readonly dark?: number;
+      readonly edge?: number;
       /** A place drawn alone (a passage's hollow): none of the open landmass's ground or sea under or round it, and its
        *  sky its own climate's over where it lies in the world. */
       readonly bare?: Alone | null;
@@ -470,7 +471,7 @@ export class GameScene {
     more.after?.(encoder, shown, { width: size.width, height: size.height, light: SKY_NOW.current.held });
     perfZone('blur and drain');
     this.blur.encode(encoder, canvas, more.blur ?? 0);
-    this.drain.encode(encoder, canvas, more.drain ?? 0, more.dark ?? 0);
+    this.drain.encode(encoder, canvas, more.drain ?? 0, more.dark ?? 0, more.edge ?? 0);
     this.gpu.device.queue.submit([encoder.finish()]);
   }
 

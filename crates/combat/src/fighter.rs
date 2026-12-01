@@ -1,9 +1,9 @@
-//! A fighter: its body, what it holds, its health, stamina and poise, what it is doing, and the windows a fight opens
+//! A fighter: its body, what it holds, its health and Grace, what it is doing, and the windows a fight opens
 //! for it. And what its player or its brain asks of it each tick.
 
 use crate::arms::{Arms, Stroke};
 use crate::shapes::{Telegraph, TelegraphOrder};
-use crate::tuning::{PLAYER_HEALTH, PLAYER_POISE, STAMINA};
+use crate::tuning::{PLAYER_GRACE, PLAYER_HEALTH};
 use movement::{Body, Controls};
 
 /// A fighter's number in a room: players and foes share one count, never reused while the room lives.
@@ -39,7 +39,7 @@ impl Side {
     }
 }
 
-/// How heavy a fighter is: how long a broken poise staggers it.
+/// How heavy a fighter is: how long a fell staggers it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Weight {
     Light = 0,
@@ -49,7 +49,7 @@ pub enum Weight {
 }
 
 impl Weight {
-    /// How long a broken poise staggers a fighter this heavy: the light longest.
+    /// How long a fell staggers a fighter this heavy: the light longest.
     #[must_use]
     pub fn stagger_ticks(self) -> u32 {
         match self {
@@ -82,13 +82,13 @@ pub struct Attack {
     pub left_hand: bool,
 }
 
-/// Why a fighter is staggered.
+/// Why a fighter is staggered: its Grace felled (by a blow that landed or through its guard), its blow parried, or a
+/// Charge.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Cause {
-    Poise = 0,
+    Felled = 0,
     Parried = 1,
-    GuardBroken = 2,
-    Charged = 3,
+    Charged = 2,
 }
 
 /// What a fighter is doing. Every timer counts ticks.
@@ -174,14 +174,12 @@ pub struct Fighter {
     pub weight: Weight,
     pub health: f64,
     pub health_max: f64,
-    pub stamina: f64,
-    /// Ticks since stamina was last spent.
-    pub stamina_rest: u32,
-    pub poise: f64,
-    pub poise_max: f64,
-    /// Ticks since a blow last filled the poise, and ticks left when no poise stagger can begin.
-    pub poise_rest: u32,
-    pub poise_immune: u32,
+    /// Its Grace, what blows wear down and a rest mends, and its whole.
+    pub grace: f64,
+    pub grace_max: f64,
+    /// Ticks since a blow last wore its Grace, and ticks left while no blow wears it: a fell and the stretch after.
+    pub grace_rest: u32,
+    pub grace_immune: u32,
     pub action: Action,
     /// The bearing its arms point: where it swings and guards. Its body faces it while it fights.
     pub aim: f64,
@@ -245,10 +243,10 @@ pub struct CombatInput {
     pub telegraph: Option<TelegraphOrder>,
 }
 
-/// A fresh fighter for a side, standing in `body`, with what it holds, its weight, health and poise; its stamina full
-/// and its aim where it faces.
+/// A fresh fighter for a side, standing in `body`, with what it holds, its weight, health and Grace, both whole, and
+/// its aim where it faces.
 #[must_use]
-pub fn fighter(side: Side, body: Body, arms: Arms, weight: Weight, health: f64, poise: f64) -> Fighter {
+pub fn fighter(side: Side, body: Body, arms: Arms, weight: Weight, health: f64, grace: f64) -> Fighter {
     Fighter {
         side,
         body,
@@ -256,12 +254,10 @@ pub fn fighter(side: Side, body: Body, arms: Arms, weight: Weight, health: f64, 
         weight,
         health,
         health_max: health,
-        stamina: STAMINA,
-        stamina_rest: 0,
-        poise: 0.0,
-        poise_max: poise,
-        poise_rest: 0,
-        poise_immune: 0,
+        grace,
+        grace_max: grace,
+        grace_rest: 0,
+        grace_immune: 0,
         action: Action::Idle,
         aim: body.facing,
         target: None,
@@ -288,18 +284,32 @@ pub fn fighter(side: Side, body: Body, arms: Arms, weight: Weight, health: f64, 
 /// A player's fighter, as one joins a room or stands again: every healing charge full.
 #[must_use]
 pub fn player(body: Body, arms: Arms) -> Fighter {
-    let fresh = fighter(Side::Players, body, arms, Weight::Medium, PLAYER_HEALTH, PLAYER_POISE);
+    let fresh = fighter(Side::Players, body, arms, Weight::Medium, PLAYER_HEALTH, PLAYER_GRACE);
     Fighter { charges: crate::tuning::CHARGES, ..fresh }
 }
 
 impl Fighter {
-    /// What a dodge costs it: a dodge's stamina, trimmed by its perks, by its drawn weapon's balance (bare hands have
-    /// none) and, while it is Veiled, by Shade Step.
+    /// What a perfect dodge mends of its Grace: a share of its whole, trimmed by its perks, by its drawn weapon's
+    /// balance (bare hands have none) and, while it is Veiled, by Shade Step.
     #[must_use]
-    pub fn dodge_stamina(&self) -> f64 {
-        let drawn = if self.arms == crate::arms::BARE_HANDS { 1.0 } else { self.trim.drawn_dodge_stamina };
-        let veiled = if self.statuses.has(crate::Status::Veiled) { self.trim.veiled_dodge_stamina } else { 1.0 };
-        crate::tuning::DODGE_STAMINA * self.trim.dodge_stamina * drawn * veiled
+    pub fn dodge_mend(&self) -> f64 {
+        let drawn = if self.arms == crate::arms::BARE_HANDS { 1.0 } else { self.trim.drawn_dodge_grace };
+        let veiled = if self.statuses.has(crate::Status::Veiled) { self.trim.veiled_dodge_grace } else { 1.0 };
+        crate::tuning::DODGE_MEND * self.grace_max * self.trim.dodge_grace * drawn * veiled
+    }
+
+    /// Its Grace mended by `amount`, never past its whole; none while it is Felled, whose Grace stands whole as the
+    /// fell ends, nor once it is dead.
+    pub fn mend(&mut self, amount: f64) {
+        if !self.felled() && !self.dead() && amount.is_finite() && amount > 0.0 {
+            self.grace = (self.grace + amount).min(self.grace_max);
+        }
+    }
+
+    /// Whether its Grace is felled: staggered with none left.
+    #[must_use]
+    pub fn felled(&self) -> bool {
+        matches!(self.action, Action::Staggered { cause: Cause::Felled, .. })
     }
 
     /// Whether a player fights as it: on the players' side, and no ally the rules drive.
@@ -331,6 +341,19 @@ impl Fighter {
     #[must_use]
     pub fn dead(&self) -> bool {
         matches!(self.action, Action::Dead { .. })
+    }
+
+    /// Stood up from a death something held off (a ward, a test room's floor): idle; a fell its last blow began is over
+    /// with the death, so its Grace stands whole, as at a fell's end.
+    #[must_use]
+    pub fn held_from_death(mut self) -> Fighter {
+        if self.dead() {
+            self.action = Action::Idle;
+            if self.grace <= 0.0 {
+                self.grace = self.grace_max;
+            }
+        }
+        self
     }
 
     /// Whether blows pass through it now: in its dodge's safe stretch. And whether this is the perfect stretch.

@@ -295,7 +295,7 @@ impl Room {
             kind: BlowKind::Telegraph(Shape::Ring),
             from,
             damage,
-            poise: 0.0,
+            grace: 0.0,
             guard: 0.0,
             parryable: false,
             blockable: false,
@@ -305,7 +305,7 @@ impl Room {
             element: 0,
             crit: false,
         };
-        self.settle(&blow, crate::How::Telegraph, player, Verdict::Hit { damage, poise: 0.0 }, None);
+        self.settle(&blow, crate::How::Telegraph, player, Verdict::Hit { damage, grace: 0.0 }, None);
     }
 
     /// How far a seal has come, 0 to 1.

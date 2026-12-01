@@ -79,7 +79,7 @@ impl Deref for Shapes {
     }
 }
 
-/// A foe's numbers: the forge layers in its right and left hands, its health, poise, weight and might; the ticks from
+/// A foe's numbers: the forge layers in its right and left hands, its health, Grace, weight and might; the ticks from
 /// seeing a swing begin to answering it, and the shares of swings it parries, blocks and dodges (the rest it takes);
 /// the telegraphed blows it throws; whether it is elite (TELL's higher tier: quicker wind-ups and cooldowns, one blow
 /// in three iron, chains), feints, runs when badly hurt, or shoots; how many phases it fights in; and how many times
@@ -89,7 +89,7 @@ pub struct Numbers {
     pub right: &'static str,
     pub left: &'static str,
     pub health: f64,
-    pub poise: f64,
+    pub grace: f64,
     pub weight: Weight,
     pub might: f64,
     pub reaction: u64,
@@ -109,7 +109,7 @@ const PLAIN: Numbers = Numbers {
     right: "",
     left: "",
     health: 1.0,
-    poise: 1.0,
+    grace: 1.0,
     weight: Weight::Medium,
     might: 1.0,
     reaction: 16,
@@ -126,14 +126,14 @@ const PLAIN: Numbers = Numbers {
 };
 
 /// Each role's numbers as a Major. A skirmisher lives by not being hit and runs when it is; a swordsman's shield takes
-/// blows; a brute stands through them until its poise breaks; an archer keeps its distance; a captain does
+/// blows; a brute stands through them until its Grace is felled; an archer keeps its distance; a captain does
 /// everything, and its blade's whole set.
 #[must_use]
 pub fn numbers(role: Role) -> Numbers {
     match role {
         Role::Skirmisher => Numbers {
             health: 45.0,
-            poise: 18.0,
+            grace: 18.0,
             weight: Weight::Light,
             reaction: 15,
             parry: 0.05,
@@ -144,7 +144,7 @@ pub fn numbers(role: Role) -> Numbers {
         },
         Role::Swordsman => Numbers {
             health: 70.0,
-            poise: 35.0,
+            grace: 35.0,
             parry: 0.15,
             block: 0.35,
             dodge: 0.1,
@@ -153,7 +153,7 @@ pub fn numbers(role: Role) -> Numbers {
         },
         Role::Brute => Numbers {
             health: 130.0,
-            poise: 70.0,
+            grace: 70.0,
             weight: Weight::Heavy,
             might: 1.1,
             reaction: 20,
@@ -162,7 +162,7 @@ pub fn numbers(role: Role) -> Numbers {
         },
         Role::Archer => Numbers {
             health: 50.0,
-            poise: 18.0,
+            grace: 18.0,
             weight: Weight::Light,
             reaction: 18,
             dodge: 0.25,
@@ -174,7 +174,7 @@ pub fn numbers(role: Role) -> Numbers {
         // (`ranks::DEFENCE_MOST`) that each of those ranks parries, blocks and dodges more than the one below.
         Role::Captain => Numbers {
             health: 160.0,
-            poise: 60.0,
+            grace: 60.0,
             weight: Weight::Heavy,
             might: 1.2,
             reaction: 14,
@@ -188,17 +188,6 @@ pub fn numbers(role: Role) -> Numbers {
 }
 
 impl Numbers {
-    /// Whether it raises a guard at all: such a foe keeps stamina for it, and backs off before its poise breaks.
-    #[must_use]
-    pub fn guards(&self) -> bool {
-        self.parry + self.block > 0.0
-    }
-
-    #[must_use]
-    pub fn defends(&self) -> bool {
-        self.guards() || self.dodge > 0.0
-    }
-
     /// The ticks it takes to read a swing begun at it: its reaction at the fight's pace. Every swing takes this share
     /// of the swing law's time (`SWING_PACE`), and so does reading one, so it answers a swing in time as often as at
     /// the law's own pace; a shot is not sped up, and is read in its whole reaction.

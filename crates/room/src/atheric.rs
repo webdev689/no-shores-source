@@ -176,8 +176,9 @@ impl Room {
         if riptide && landed(verdict) && swing && blow.riposte() && !after.dead() {
             self.give(defender, Status::Expose, None, Some(player));
         }
-        let staggered = matches!(verdict, Verdict::Hit { .. }) && after.staggered() && !before.staggered();
-        if staggered && !after.dead() && self.perk_on(blow, "knell") {
+        // A blow that fells, landed or through the guard, rings out.
+        let felled = matches!(verdict, Verdict::Hit { .. } | Verdict::GuardBroken { .. }) && after.felled();
+        if felled && !before.staggered() && !after.dead() && self.perk_on(blow, "knell") {
             self.burst(blow, defender, hand, KNELL, Element::Volt);
         }
         if ninth_burst {
@@ -322,7 +323,7 @@ impl Room {
             kind: BlowKind::Spell(CHAIN),
             from: at,
             damage: raw * self.power_on(player, hand, foe),
-            poise: 0.0,
+            grace: 0.0,
             guard: 0.0,
             parryable: false,
             blockable: false,

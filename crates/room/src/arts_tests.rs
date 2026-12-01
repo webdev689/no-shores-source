@@ -221,7 +221,7 @@ fn in_a_room_without_arts_no_fragment_works_and_a_kill_charges_nothing() {
         striker: player,
         ..combat::judge::swing_blow(player, room.fighter(player).expect("in"), &crate::arts::arts_tests::chop(), foe)
     };
-    room.arts_after(&blow, &defender, &combat::judge::Verdict::Hit { damage: 5_000.0, poise: 0.0 }, true);
+    room.arts_after(&blow, &defender, &combat::judge::Verdict::Hit { damage: 5_000.0, grace: 0.0 }, true);
     let after = casting(&room, player);
     assert_eq!((after.anima, after.tenets), (0.0, [0.5, 0.5]), "a kill charges nothing");
 }
@@ -311,7 +311,7 @@ fn a_crit_out_of_vanish_gives_back_half_its_cooldown_with_hunt() {
         kind: combat::BlowKind::Swing(combat::Stroke::Down),
         from: [0.0, 2.0],
         damage: 10.0,
-        poise: 0.0,
+        grace: 0.0,
         guard: 0.0,
         parryable: true,
         blockable: true,
@@ -321,7 +321,7 @@ fn a_crit_out_of_vanish_gives_back_half_its_cooldown_with_hunt() {
         element: 0,
         crit: true,
     };
-    let hit = combat::Verdict::Hit { damage: 10.0, poise: 0.0 };
+    let hit = combat::Verdict::Hit { damage: 10.0, grace: 0.0 };
     room.settle(&blow, crate::How::Swing, foe, hit, None);
     let back = casting(&room, player).tenets[1];
     assert!((0.5..0.52).contains(&back), "half back, {back}");

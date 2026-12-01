@@ -82,6 +82,10 @@ export function voiceCue(voice: Voice, moment: VoiceMoment, recorded: (cue: stri
   return moment === 'alert' && !recorded(own) ? 'foe.alert' : own;
 }
 
+/** The player's own Grace felled: a crack (a guard's breaking) and a low blow, from the recordings the fight and the
+ *  story already play; no recording of its own. */
+export const FELLED_CUES = ['guard.break', 'story.thud'] as const;
+
 /** A cue an event calls for, heard where its striker or its defender stands. */
 export interface EventCue {
   readonly cue: string;

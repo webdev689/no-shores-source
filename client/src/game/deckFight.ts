@@ -247,6 +247,7 @@ export class DeckFight {
       return deckLink(sea, boarder);
     };
     const foot = await stand(onBoarded, deckNode(hullDeck, 'The deck', side), deckFloats(hullDeck), link, { uses });
+    foot.atSea = true;
     const fight = new DeckFight(foot, boarder, hullDeck, sea, near);
     [fight.before, fight.heard, fight.tickSeconds] = [before, heard, context.movement.tickSeconds];
     return fight;

@@ -57,8 +57,9 @@ async function decodedMeasured(audio: BaseAudioContext, bytes: ArrayBuffer) {
   return { buffer, measured: measuredOf(channelsOf(buffer), buffer.sampleRate) };
 }
 
-/** The ambience's cues heard as play's own short sounds too: a common drop's chime. */
-const PLAYED_TOO = new Set(['amb.breach.crystal']);
+/** The ambience's and the story's cues heard as play's own short sounds too: a common drop's chime, Grace Felled's
+ *  low blow and low health's heart. */
+const PLAYED_TOO: ReadonlySet<string> = new Set(['amb.breach.crystal', 'story.thud', 'story.heartbeat']);
 
 /** Whether a cue is fetched as soon as the sound wakes: the short sounds of play, not the ambience or the story's,
  *  so none of play's is silent the first time it is heard. */

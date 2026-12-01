@@ -112,6 +112,8 @@ code:
   - client/src/combat/callout.ts#Callout
   - client/src/combat/vitals.ts#Vitals
   - client/src/combat/vitals.ts#chargesShown
+  - client/src/combat/graceFelled.ts#GraceFelled
+  - client/src/plus/meter.ts#Meter
   - client/src/combat/hudLayout.ts#hudLayout
   - client/src/combat/hudLayout.ts#barLength
   - client/src/plus/barFrame.ts#barFrameCells
@@ -127,7 +129,7 @@ code:
   - client/src/plus/barLoss.ts#stepLoss
   - client/src/plus/barLoss.ts#pieceAt
   - client/src/combat/foeTarget.ts#FoeTarget
-  - client/src/combat/foePlate.ts#poiseTrackOf
+  - client/src/combat/foePlate.ts#graceTrackOf
   - client/src/combat/plateSight.ts#coneWant
   - client/src/combat/plateSight.ts#aimedFoe
   - client/src/combat/plateSight.ts#bodyDegrees
@@ -366,8 +368,7 @@ below).
   widths, each line's glyphs and each colour read are kept across frames (bounded, emptied whole when full), and a
   node whose box, frame and shadows fall outside its clip is not drawn.
 - **The heads-up display** is a layer of its own (`Hud`): the place's name, the edge's warning and its darkening,
-  death's words and Respawn (for a fall in a fight, the seconds to Respawn, who revives the player or why no Respawn
-  comes, `fallenNode`; [[Revives]], "On the page"), the key strip's panel, the task tracker, the
+  the death screen (below), the key strip's panel, the task tracker, the
   toasts, the status line, the compass, the marks with their rings, glyphs and arrows, the ships' plates, the offers
   at the foot of the screen, Manage's panel, the prompt for E and the leave held in its place, the veil (the loading
   screen, `loadingNode`, with the trip's words; [[One Loading Screen Covers Every Trip Until the Place Is Ready]]) and
@@ -376,6 +377,22 @@ below).
   presses and panels take it. A mark's glyph is drawn into a picture in the mended face (`CANVAS_FACE`), which holds the
   ones Pixelify lacks. It gives way to the fight's display as that says it shows, and to the dialogue box while a named
   speaker's words are up (`speaking`).
+- **The death screen** (`deathNode`; a fall in a fight, `fallenNode`; [[Revives]], "On the page"). As the player dies
+  the world drains of colour (`drain.ts`) and the screen darkens to its edges over 1.2 s, and the fight's display falls
+  away over the same 1.2 s (`FootView.fallAway`), coming back as they stand. Across the middle, "FALLEN" in bone white
+  capitals at four times the words' size, widely spaced, between two long thin rules (a fifth of the view's width, at
+  most 300 px, giving way to the word in a narrow view) in the bars' frame language: a stone line lit over shaded,
+  ending in a brass point at each end, the outer the larger. Straying too far it says "LOST". Under it, for a fall in a
+  fight, what struck the last blow where the page knows it from the fight's events on the player: "Slain by" the foe's
+  name as its plate shows it, or "Drowned in the foul water"; nothing where it cannot tell (another player, a fall).
+  Then the line of the wait or who stands the player again (`deathWords`: "You fell. Respawn in 3 s", "You strayed too
+  far.", "You fell. You stand again when the encounter ends."; in a fight `fallen.line`). Then Respawn, the primary
+  press, greyed while it waits, its face filling in brass left to right as the wait runs out and pressable once full; no
+  Respawn at all where none comes (an ally reviving, a darkness zone, no revives left, a place that stands its fallen).
+  A low toll is heard as the words come (a Breach's Steward's bell, `breach.toll`), or as a menu that quiets the world
+  closes over them. With motion reduced nothing drains, darkens over time, falls away or fills: it stands, and Respawn
+  stands greyed until it may be pressed. Respawn's key, Enter and the pad's A press it; each word stands as text a
+  screen reader reads, and the press is labelled Respawn.
 - **The menu.** The menu's frame (its tabs, the account's mark, the banner, the footer and the world dimmed behind
   it), the Character, Inventory, Journal, Compendium, Ship, Social, Guild and Settings pages, an item's page, the hover
   card, the holds and their bursts, what the player gains and the company on the heads-up display are one layer of the
@@ -473,7 +490,8 @@ below).
   from the top left, an engraved line and a dark lip, with a brass fitting and its rivet at each corner. It reaches
   6 px outside its box, so it takes no room.
 - **The palette** names each tone for what it is: the stone from lit to dark, the brass from lit to dark, the grounds
-  and the words; and each bar's fill (`FILLS`): red, orange and yellow by rank, and the three vitals
+  and the words; and each bar's fill (`FILLS`): red, orange and yellow by rank, the two vitals (Grace a pale
+  gold) and a ship's crew
   ([[The Bars and the Fight Wear the Plus Kit]]).
 - **Emblems and marks** are our own pictures, drawn pixel for pixel in the palette and shown at whole multiples: the
   Grey Tithe's balance in grey stone, by faction number (a friendly ship's plate bears none), on
@@ -568,25 +586,37 @@ below).
   the fight lays it on the fight's own clock, however its steps bunch between frames, eased over a third of a second, a
   jump of more than 60 m/s left out ([[A Player's Feedback as Claude Acts On It]]). The compass hides
   with the view while the held map is up at the helm.
-- **The vitals** stand at the top left, 28 px in and 14 down, after a souls-like display: three long thin bars, health
-  over stamina over poise, each in a fine stone frame whose ends come to a point at a brass tip (`plus/barFrame.ts`),
-  drawn pixel for pixel and never scaled. Health is 12 px tall, stamina 10 and poise 8, 4 px apart (16, 14 and 10, 5
-  apart, at the larger step). Health's bar is 26% of the view's width, 150 to 600 px, kept 16 px clear of the
-  compass; stamina's and poise's are as long as what they hold beside health's most. No words stand on health or
-  stamina; poise says Iron, Staggered or Open beside its bar, and each bar is labelled with its name and its share.
-  Health at a quarter or less flashes its frame to blood; stamina's lights white for a swing or a dodge asked with none;
-  poise's turns brass while open. Under the bars stand the healing charges ([[Combat]], "Healing charges"):
-  three diamonds 12 px tall (16 at the larger step), as far apart as the bars, each drawn cell by cell as the bars'
-  frames are (`plus/barFrame.ts`), an outline over a stone line lit on its upper half and shaded on its lower, the
-  inside the bars' see-through track. A charge held is whole in health's red, and the next fills from its foot by
-  whole pixel rows in a pale health red as the player's blows fill its meter. A diamond brightens in two steps over
-  0.4 s, near white and then pale red, as a charge is gained or drunk (not under reduced motion). A screen reader
-  reads them as a meter, "Healing charges", with how many of the three are held and how far the next has filled,
-  to a whole percent while the diamond fills in whole pixel rows
-  ([[Three Healing Charges, Refilled by Blows and Kills]]). Whole and untouched for 4 s (health
-  and stamina short of no whole point, no poise taken, all three charges held), with no buff and no foe on the target
-  plate or the boss bar, the vitals rest out of sight in six steps over 1.2 s; the first point lost or spent brings
-  them back in two.
+- **The vitals** stand at the top left, 28 px in and 14 down, after a souls-like display: two long thin bars, health
+  over Grace ([[Stamina and Poise Become Grace, After Sekiro's Posture]]; Claude's calls in
+  [[Grace as Claude Builds It]]), each in a fine stone frame whose ends come to a point at a brass tip
+  (`plus/barFrame.ts`), drawn pixel for pixel and never scaled. Health is 12 px tall and Grace 10, 4 px apart (16 and
+  14, 5 apart, at the larger step). Health's bar is 26% of the view's width, 150 to 600 px, kept 16 px clear of the
+  compass; Grace's is as long as what it holds beside health's most. Health is red and Grace a pale gold, each with its
+  lost strip holding and draining and its bites breaking off. No words stand on the bars; each is labelled for a screen
+  reader with its name and its share, as a meter. Health at a quarter or less flashes its frame to blood; Grace at a
+  quarter or less pulses its frame pale gold (with motion reduced both hold lit). While the player is Felled, "Felled"
+  stands in pale gold under Grace's bar at its right end, the bar breaks into two pieces that fall (not under reduced
+  motion), and it fills again as the stagger ends. Under the bars stand the healing charges ([[Combat]], "Healing
+  charges"): three diamonds 12 px tall (16 at the larger step), as far apart as the bars, each drawn cell by cell as the
+  bars' frames are (`plus/barFrame.ts`), an outline over a stone line lit on its upper half and shaded on its lower, the
+  inside the bars' see-through track. A charge held is whole in health's red, and the next fills from its foot by whole
+  pixel rows in a pale health red as the player's blows fill its meter. A diamond brightens in two steps over 0.4 s,
+  near white and then pale red, as a charge is gained or drunk (not under reduced motion). A screen reader reads them as
+  a meter, "Healing charges", with how many of the three are held and how far the next has filled, to a whole percent
+  while the diamond fills in whole pixel rows ([[Three Healing Charges, Refilled by Blows and Kills]]). Whole and
+  untouched for 4 s (health and Grace short of no whole point, all three charges held), with no buff and no foe on the
+  target plate or the boss bar, the vitals rest out of sight in six steps over 1.2 s; the first point lost brings them
+  back in two.
+- **Grace Felled** (`combat/graceFelled.ts`): when the player's own Grace runs out and they are Felled, "GRACE FELLED"
+  stands across the view under its middle (its middle 64% of the way down, so the foe that felled them stays in sight),
+  in pale gold capitals widely spaced, between two long thin rules in the vitals' stone frame ending in brass points
+  (150 px, giving way to the words in a narrow view), over a dark band fading in steps at its ends. It strikes in from a
+  size larger in 0.12 s, stands while the player is Felled and fades in three steps over 0.3 s once they stand again;
+  the view's edges flash pale gold once as it strikes, and a crack and a low blow are heard at their feet (the guard's
+  breaking and the story's thud, no recording of its own). A screen reader hears "Grace felled". With motion reduced
+  nothing strikes in, breaks or flashes: the words stand and fade. It is the player's own: another's fell never shows
+  it, and the small words the fell or a guard broken under it would say over the player are left to it. A fell under way
+  as the player leaves the place, or foot, is forgotten with it.
 - **The Arts and weapons** stand at the bottom left, 28 px in and 22 up, after Destiny's. The Arts' icons come first
   ([[Arts]], "The ability bar"). Right of them, under a thin brass rule, the weapon in hand is drawn as its forge
   picture (see "Pictures" below) in a 116 by 36 px box (164 by 52 at the larger step), laid level with its point or
@@ -621,8 +651,8 @@ below).
   ship's, pale. A frame that takes a real bite (1.5% of a vital, 0.5% of a foe's health, 1% of a hull) breaks the
   span off as a piece that falls in two halves, each in eight hard steps to its turn and eight more down and away,
   fading (0.56 s, 0.64 s); two pieces fall in turn, so blows in quick succession each have their own. The vitals'
-  health and stamina, the target plate, the boss bar and ships' plates break pieces off; the plates over figures and
-  the poise do not.
+  health and Grace, the target plate, the boss bar, their Grace tracks and ships' plates break pieces off; the plates
+  over figures do not. A bar felled breaks whole: what it held and its strip fall at once as its two pieces.
 - **The target plate** shows the foe the player is fighting: the one their blow last reached (of several struck at
   once, the soft lock's foe, else the first struck), the one their soft lock takes, or one beginning a telegraphed blow
   at them (unless they struck another in the last 2 s). It stands 6 s
@@ -630,15 +660,18 @@ below).
   bar shows. It remembers the health it last showed of each foe, so one turned back to loses from where its own bar
   stood, and one first shown is taken as whole, the plate coming with the first blow. The boss bar remembers its
   Bosses alike, but takes one it first shows as it finds it, as it comes before any blow.
-- **The poise track**, a thin bar under the target's and the boss bar's health: the poise filling toward a break in
-  brass; an iron blow wound up, full and hatched in red, "Iron"; staggered, full and white, "Staggered" ("Charged"
-  for a Charge), flashing as the foe it shows breaks and never as the plate turns onto one already staggered; open
-  after a blow that found no one, a brass edge, "Open". With nothing to say it keeps its room unseen.
+- **The Grace track**, a thin bar under the target's and the boss bar's health: the foe's Grace in pale gold, full while
+  whole, draining as blows land and block, its lost strip holding as health's does and remembered for each foe as the
+  health is; an iron blow wound up, hatched in red, "Iron"; Felled, empty, "Felled" in pale gold, breaking into pieces
+  and its whole track flashing as the foe it shows is Felled, never as the plate turns onto one already Felled; another
+  stagger "Staggered" ("Charged" for a Charge); open after a blow that found no one, a brass edge, "Open". Whole and
+  with nothing to say, it keeps its room unseen. A blow that fells a foe says "Felled" over it among the player's
+  numbers; "Guard broken" still says a foe's guard broke.
 - **A foe's shield** ([[Gear]], "Elements and shields") lies over its health on every plate (over a figure, the
   target's and the boss bar), as DFO's Enhanced HUD laid a boss's ward: from the bar's left end, as long as the share
   of the foe's whole health it holds still, lit along its top and dark along its foot in its element's colours, Blaze
   orange, Volt blue, Cosmic violet (`wardOf`). It is gone once broken. What it takes from the player's own blows is
-  said in its element's colour; a blow it holds whole fills no poise, so the poise track says nothing of it.
+  said in its element's colour; a blow it holds whole takes no Grace, so the Grace track says nothing of it.
 - **Plates over figures are never overbearing**, and few show at once, after Destiny's
   ([[Fewer Plates Show, Sized by Rank, After Destiny]]; Claude's calls in [[Plates as Claude Shows Them]]). The cone
   round the crosshair shows one plate (`aimedFoe`): the foe whose body the crosshair is on, the nearest of them if
@@ -678,7 +711,9 @@ below).
   compass and its marks move only as the view turns.
 - **Its layers**, back to front: what stands over the world (the plates over figures, nearest in front, the parry
   rings, the words, the arrows), then the compass's column, then a raid's call, then the veil over the whole display:
-  blood while the player lies dead, plain while the link to the room is lost or joining again. The display never
+  blood while the player lies dead where the place stands them again unasked (the story's wreck, whose display never
+  falls away; on foot the death screen tells of a death instead), plain while the link to the room is lost or joining
+  again, which stands though the rest has fallen away (`Hud.veilAlone`). The display never
   stands over the game's own windows. An arrow to a threat off the screen that would fall on the vitals stands just
   below them, and one that would fall on the Arts and weapons, or on the game's key strip, just above them.
 - **The top keeps clear.** The fight's words over the world (a number, "Dodge!") stand under the compass's column and
@@ -702,13 +737,25 @@ below).
 - **Foul water's edge.** While an Ascent's foul water harms the player (from the room's harm told to them, while
   their feet stay on its floor), the view's edge turns sick green, drawn as the struck edge is: it rises over 0.25 s, is
   held from one harm to the next (1.5 s), and fades over 0.6 s from the moment they leave it.
+- **Low health** (`combat/lowHealth.ts`), on foot only, never at the helm, in a sea fight or on a struck ship's deck
+  (the hull has its own warning): at or under the kit's low share of health (a quarter, as the vitals' frame flashes) a
+  blood vignette closes in from the view's edges under the rest of the display, deeper as health falls (two layers, a
+  rim and a wider reach that grows with the square of its depth), swelling with each heartbeat, from 70 a minute at
+  the share to 120 near none. The world's colour thins toward the edges, drawn in the scene's last pass with death's
+  grey (`drain.ts`, from a third of the way out to the corners). The heart is heard at the player's feet at the same
+  pace (the prologue's recorded `story.heartbeat`, played as the fight's own sounds play a cue). Each blow taken while
+  low flares it for 0.35 s. Once health is back over the share it eases off over 0.6 s; dead, the vignette and the
+  heart are gone at once and the death screen stands, the grey edges held under death's drain as it rises so no colour
+  comes back at the corners, until the player stands again. While the held map, the stranger's tour or a reel hides
+  the vignette, the edges stand in colour too. With motion reduced it holds still at its depth: no swell, no flare (the
+  heart is still heard).
 - **Words** over the world or a fill (plates' names, the vitals' words, the veil's) carry a hard 1 px outline all
   round (a word's `halo` edge, `ui/drawLaid.ts`), as a ship's plate strokes its words, so they read over bright sky. The
   [[Game]]'s place name and key strip, laid straight on the world too, carry the same outline.
 - **A foe's plate**, after the owner's reference: its level in a chip square at the left, the number half the square
   high (over a figure; on the soft lock's and the boss bar's, 22 px on the face's grid), the square empty for a foe of
   no level; to its right its name above a thin track, the meter in its rank's
-  colour. Over each foe, the soft lock's (with its poise under the health) and the boss bar's are this one plate at
+  colour. Over each foe, the soft lock's (with its Grace under the health) and the boss bar's are this one plate at
   three sizes. Over a figure its width and bar go with its foe's rank (`OVERHEAD_SIZES`), all 26 px tall: a Major's
   140 px with an 8 px bar under the whole name; a Minor's as wide, since "? Crossbowman" fills it in the face, but its
   bar 6 px and only three fifths as long, still a row of its red and of a shield's colour when drawn at three quarters
@@ -1024,18 +1071,19 @@ never while a press is held. Each press is an ask the room answers.
   [[The Inspect Panel as Claude Shapes It]]), as Destiny 1's weapon page draws them: each name in capitals set right
   against a bone bar on a faint track, its value beside it (`statBars.ts`), a page's bar 10 px tall (14 at the larger
   words) and a card's 6 (8). The numbers are the room's own, asked of its rules through the combat rules' WebAssembly
-  once the game has them (`setItemRules`, `itemStats.ts`; [[Gear]], "Stats"), each trait the item gives trimming
-  them: a Melee weapon's Damage, Speed, Reach, Poise and Swing cost; a Ranged one's Damage, Aimed, Fire rate, Poise,
-  Pace aiming and Ammo, a count with no bar; a weapon whose finish moves the body while it is drawn, or one set beside
-  it that does, Dodge cost and Poise held after them; an armour piece's or the cloak's Stamina back, Dodge cost, Poise
-  held and Healing ([[The Inspect Panel's Hints Are Plain Verbs, and Impact Is Damage]]). Nothing stands under a
-  weapon's rows ([[A Weapon's Page Shows No Box Under Its Stats]]). A bar is the most any
-  kind of its loadout reaches with no traits and three tenths again (a body's own number and three fifths again, Pace
-  aiming the whole pace). Beside another item or another choice of nodes, the part both share stands in bone and what
-  changes past it in green where it is better and red where it is worse, solid either way, a cost better as it falls,
-  the change's words signed after the value as the two numbers are shown ("22.1 +1.1"). A horse and a ship's module
-  have none, and before the rules come no card or page shows rows; rules that lay the numbers out otherwise than the
-  page reads them give none, never misread.
+  once the game has them (`setItemRules`, `itemStats.ts`; [[Gear]], "Stats"), each trait the item gives trimming them: a
+  Melee weapon's Damage, Speed, Reach, Grace (what a blow takes of a foe's) and, where a trait gives one, Mend on hit
+  (what a blow it lands mends of the wielder's), a count with no bar; a Ranged one's Damage, Aimed, Fire rate, Grace,
+  Pace aiming and Ammo, a count with no bar; a weapon that moves the body while it is drawn (its finish, Heavy Head's
+  slower mending), or one set beside it that does, Grace back, Dodge mend and Grace held, each it moves, after them;
+  an armour piece's or the cloak's Grace back (a second, resting), Dodge mend (a perfect dodge's), Grace held and
+  Healing, more better on every row ([[The Inspect Panel's Hints Are Plain Verbs, and Impact Is Damage]]). Nothing
+  stands under a weapon's rows ([[A Weapon's Page Shows No Box Under Its Stats]]). A bar is the most any kind of its
+  loadout reaches with no traits and three tenths again (a body's own number and three fifths again, Pace aiming the
+  whole pace). Beside another item or another choice of nodes, the part both share stands in bone and what changes past
+  it in green where it is better and red where it is worse, solid either way, the change's words signed after the value
+  as the two numbers are shown ("22.1 +1.1"). A horse and a ship's module have none, and before the rules come no card
+  or page shows rows; rules that lay the numbers out otherwise than the page reads them give none, never misread.
 - **An item's page** lies over the menu, as Destiny 1's weapon page does. Its head is the item's tile (its picture,
   element and gauge, gilded once full), its name large and its kind, level, pips and element, on a band of its rarity
   fading to the right over a rule of it. Under it, at the left, its words, upright and faint, over a rule; Attack or
@@ -1788,7 +1836,7 @@ lost strip and falling pieces), and the ship's bar is built of the Arts' bar's o
 
 - **The ship's plate**, at the top left, is the vitals' long thin bars, as on foot
   ([[The Sea Fight's Ship Plate Wears the Vitals' Thin Bars]]; `thinBarNode`, the one build both wear): Hull over Sails
-  over Crew (hull red as health and at its height, sails bone, crew green as stamina, both at stamina's height), each as
+  over Crew (hull red as health and at its height, sails bone, crew green, both at Grace's height), each as
   long as the vitals' health is laid for the view, stepping and doubling with the display, with no words inside; a
   reader hears each by its name and percentage. The hull's frame flashes blood at a quarter or less as health's does.
   Under them the helm's step in the plate's dim words (Row back, Stop, Row forward, Sail 50% or Sail 100%), heard as
@@ -2223,7 +2271,7 @@ page.
   the held map's marks. A word's soft shade past its hard outline is not drawn, as a blur has no crisp form, nor a
   chosen mark's or a ship's mark's blur (a chosen mark's glow is a drawn
   gradient); the fight's glows (the soft lock's mark, the charged crosshair, a full Anima, a ready Tenet or ship's
-  ability, the poise's break, the struck edge's red) stand in hard rings and bands instead.
+  ability, a Grace track's break, the struck edge's red) stand in hard rings and bands instead.
 - The account's username and password are the game's own drawn fields, which a browser's password manager cannot
   see. In Chromium its store is asked instead, through its credential manager (`SIGN_INS`): a sign-in that works is
   offered to be kept, and a kept one fills a guest's empty fields, the player choosing among several; elsewhere the
@@ -2237,7 +2285,7 @@ page.
 - A plate over a figure shrinks with its distance, but its words keep the face's 11 px, never smaller; so does its
   alert's mark. A blow's number pops at sizes between the face's steps for its first four frames, as no whole step is
   1.4 times another. A ship's plate writes its name at the face's 11 and 22 px, outlined a pixel round.
-- The small words in capitals of the fight's display and the menu (a boss's faction and phase, the poise's word,
+- The small words in capitals of the fight's display and the menu (a boss's faction and phase, the Grace track's word,
   the weapons' counts, the menu's headings and labels) keep the face's own spacing, not a wider one; the heads-up
   display's take theirs (`Text.tracking`).
 - The Anima's edge frame, and a drink's red edge as its heal comes ([[Combat]], "Healing charges"), are drawn with

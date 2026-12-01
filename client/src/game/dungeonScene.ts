@@ -22,6 +22,12 @@ import { SAMPLES } from '../water/waterView.ts';
 export const DARK_RGB = [0.01, 0.01, 0.015] as const;
 const DARK: GPUColor = [...DARK_RGB, 1];
 
+/** How a frame drains toward grey: the whole picture (a death's), and its edges (low health's), each 0 to 1. */
+export interface Drained {
+  readonly drain?: number;
+  readonly edge?: number;
+}
+
 export class DungeonScene {
   private readonly gpu: Gpu;
   private readonly copy: DepthCopy;
@@ -47,8 +53,9 @@ export class DungeonScene {
   /** Draws one frame from `shot` into the canvas: each drawer into one pass, measured from the eye as the game's
    *  scene measures it, under no sun's shadow; then each drawer's over the picture (the blows' arcs, the see-through
    *  marks) and its light; `after` may draw over the finished picture (the first person's hands), and all of it
-   *  drains toward grey by `drain` (0 to 1), as the game's scene does. Every frame writes the sky it is drawn under
-   *  (`sky`), so none draws under the last frame's (a dungeon's after a Breach's run's). */
+   *  drains toward grey by `drained.drain` (0 to 1), its edges by `drained.edge`, as the game's scene does. Every
+   *  frame writes the sky it is drawn under (`sky`), so none draws under the last frame's (a dungeon's after a Breach's
+   *  run's). */
   draw(
     shot: Shot,
     size: { width: number; height: number },
@@ -56,7 +63,7 @@ export class DungeonScene {
     handed: readonly Drawer[],
     sky: { readonly look: SkyLook; readonly lamps: readonly Lamp[] },
     after?: (encoder: GPUCommandEncoder, view: GPUTextureView) => void,
-    drain = 0,
+    drained: Drained = {},
   ): void {
     const { device } = this.gpu;
     const flames = DUNGEON_FLAMES.current;
@@ -112,7 +119,7 @@ export class DungeonScene {
     perfZone('hands');
     after?.(later, shown);
     perfZone('drain');
-    this.drain.encode(later, canvas, drain);
+    this.drain.encode(later, canvas, drained.drain ?? 0, 0, drained.edge ?? 0);
     device.queue.submit([encoder.finish(), later.finish()]);
   }
 

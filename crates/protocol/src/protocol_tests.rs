@@ -30,7 +30,7 @@ pub fn players() -> Vec<Seen> {
     let sword = Arms { melee: WeaponClass::Sword, ranged: None, off_hand: OffHand::Empty };
     let mut fighting = player(walked, sword);
     fighting.target = Some(12);
-    fighting.stamina = 88.0;
+    fighting.grace = 88.0;
     fighting = combat::give(&fighting, combat::Status::Veiled, 150, Some(7)).unwrap();
     fighting = combat::give(&fighting, combat::Status::Haste, 30, Some(7)).unwrap();
     vec![

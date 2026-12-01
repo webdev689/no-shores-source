@@ -22,7 +22,8 @@ status: in force
 
 - Overlook's combat follows Soulframe: a soft lock with no button that steers a fighter's blows at the foe it fights; a
   guard held, and a parry pressed just as a blow lands, staggering the striker open to a riposte; a directional dodge
-  that blows pass through, a perfect one earning a counter; stamina and poise.
+  that blows pass through, a perfect one earning a counter; stamina and poise. (Replaced in part: stamina and poise
+  are one stat, Grace, [[Stamina and Poise Become Grace, After Sekiro's Posture]].)
 - DFO's Enhanced AI comes over for the foes, built upon so they guard, parry, dodge and riposte too: its navmesh, its
   tactics and its telegraphed blows ([[Pick - Enhanced AI]]).
 - The design's details are Claude's calls under the owner's autonomy, recorded in [[Combat]] and [[Foes]].

@@ -45,7 +45,7 @@ test("an item's numbers are the room's, moved by the traits it gives", () => {
   const light = statsOf(kind('sword'), ['light_grip']);
   assert.ok(plain && light);
   assert.equal(plain.loadout, LOADOUT.melee);
-  assert.ok(Math.abs(light.stamina - plain.stamina * 0.85) < 1e-9, 'Light Grip: a swing costs 15% less');
+  assert.equal(light.hitGrace, plain.hitGrace + 3, 'Light Grip: each blow it lands mends 3 of your Grace');
   assert.equal(statsOf(kind('bow'), [])?.loadout, LOADOUT.ranged);
   assert.equal(statsOf(0, []), null, 'no kind is no item');
 });
@@ -61,15 +61,20 @@ test('an item gives its intrinsic and each column’s chosen node, bought; a nod
 
 test("a weapon's bars name what it does in a fight, a bow's with its ammunition, armour's what a body keeps", () => {
   const labels = (shown: ReturnType<typeof sheetOf>) => shown?.rows.map((row) => row.label);
-  assert.deepEqual(labels(sheetOf(sword(0))), ['Damage', 'Speed', 'Reach', 'Poise', 'Swing cost']);
+  assert.deepEqual(labels(sheetOf(sword(0))), ['Damage', 'Speed', 'Reach', 'Grace', 'Mend on hit']);
+  assert.deepEqual(
+    labels(sheetOf(item({ kind: kind('sword') }))),
+    ['Damage', 'Speed', 'Reach', 'Grace'],
+    'none mended',
+  );
   const bow = sheetOf(item({ kind: kind('bow') }));
-  assert.deepEqual(labels(bow), ['Damage', 'Aimed', 'Fire rate', 'Poise', 'Pace aiming', 'Ammo']);
+  assert.deepEqual(labels(bow), ['Damage', 'Aimed', 'Fire rate', 'Grace', 'Pace aiming', 'Ammo']);
   const ammo = bow?.rows.at(-1);
   assert.ok(ammo && !ammo.bar && ammo.said === '30', "its ammunition a count, as Destiny's magazine, no bar");
   assert.deepEqual(labels(sheetOf(item({ kind: kind('head') }))), [
-    'Stamina back',
-    'Dodge cost',
-    'Poise held',
+    'Grace back',
+    'Dodge mend',
+    'Grace held',
     'Healing',
   ]);
   assert.equal(sheetOf(item({ kind: HORSE })), null, 'a horse has no stats');
@@ -79,12 +84,11 @@ test("a weapon's bars name what it does in a fight, a bow's with its ammunition,
     assert.ok(row.share > 0 && row.share <= 1, `${row.label} stands within its bar: ${row.share}`);
 });
 
-test('beside another, each bar says what changes, signed, a cost better as it falls', () => {
+test('beside another, each bar says what changes, signed', () => {
   const light = sheetOf(sword(0), statsOf(kind('sword'), []));
-  const cost = light?.rows.find((row) => row.label === 'Swing cost');
-  assert.ok(cost && cost.from !== null && cost.value < cost.from);
-  assert.equal(cost.less, true);
-  assert.match(cost.change, /^−\d/, 'it fell');
+  const mend = light?.rows.find((row) => row.label === 'Mend on hit');
+  assert.ok(mend && mend.from === 0 && mend.value === 3, 'Light Grip mends 3 where the plain sword mends none');
+  assert.match(mend.change, /^\+3$/, 'it rose');
   assert.equal(light?.rows.find((row) => row.label === 'Speed')?.change, '', 'no change, no words');
   const heavy = sheetOf(sword(0), null, givenTraits(sword(0), { column: 0, node: 1 }));
   const plain = sheetOf(sword(0));
@@ -125,52 +129,52 @@ test('a weapon whose finish moves the body while drawn shows it, and shows what 
   const finished = (finish: string) =>
     item({ kind: kind('sword'), columns: [column(2, [finish])], bought: 1, chosen: [0] });
   const labels = (shown: ReturnType<typeof sheetOf>) => shown?.rows.map((row) => row.label) ?? [];
-  assert.ok(!labels(sheetOf(sword(0))).includes('Poise held'), 'a plain sword moves no body');
+  assert.ok(!labels(sheetOf(sword(0))).includes('Grace held'), 'a plain sword moves no body');
   const reckless = sheetOf(finished('reckless'), statsOf(kind('sword'), ['honed']));
-  const held = reckless?.rows.find((row) => row.label === 'Poise held');
-  assert.ok(held && held.change.startsWith('−'), 'Reckless takes poise as it gives harm');
-  assert.ok(sheetOf(finished('balanced'))?.rows.some((row) => row.label === 'Dodge cost'));
+  const held = reckless?.rows.find((row) => row.label === 'Grace held');
+  assert.ok(held && held.change.startsWith('−'), 'Reckless takes Grace as it gives harm');
+  const balanced = sheetOf(finished('balanced'))?.rows.find((row) => row.label === 'Dodge mend');
+  const body = statsOf(kind('head'), []);
+  assert.ok(balanced && body && balanced.value > body.dodgeMend, 'Balanced: a perfect dodge mends more');
 });
 
 test("on Inspect neither piece's nodes count: their swords stand equal, though the looking player's has Light Grip", () => {
   const mine = sword(0);
   const theirs = item({ kind: kind('sword'), rarity: 3, columns: [], at: 2 });
-  const cost = (card: ReturnType<typeof cardOf>) => card.sheet?.rows.find((row) => row.label === 'Swing cost');
-  assert.equal(cost(cardOf(theirs, mine, true))?.change, '', 'nodes aside, the same sword costs the same');
+  const mend = (card: ReturnType<typeof cardOf>) => card.sheet?.rows.find((row) => row.label === 'Mend on hit');
+  assert.equal(mend(cardOf(theirs, mine, true)), undefined, 'nodes aside, neither sword mends on a hit');
   assert.match(
-    cost(cardOf(theirs, mine))?.change ?? '',
-    /^\+/,
+    mend(cardOf(theirs, mine))?.change ?? '',
+    /^−/,
     'with the player’s own nodes counted it would read worse',
   );
 });
 
-test('a bar names its change in green where it is better and red where worse, a cost better as it falls', () => {
+test('a bar names its change in green where it is better and red where worse, more Grace better on each', () => {
   const spanColour = (row: StatRow) => {
     const node = statRowNode(row, 1, true);
     const spans = JSON.stringify(node);
     return spans.includes(INK.gain) ? 'gain' : spans.includes(INK.loss) ? 'loss' : 'none';
   };
   const light = sheetOf(sword(0), statsOf(kind('sword'), []));
-  const heavy = sheetOf(sword(0), null, givenTraits(sword(0), { column: 0, node: 1 }));
-  const plain = sheetOf(sword(0));
-  assert.ok(light && heavy && plain);
-  const costOf = (sheet: NonNullable<typeof light>) => sheet.rows.find((row) => row.label === 'Swing cost');
-  assert.equal(spanColour(costOf(light) as StatRow), 'gain', 'a swing costing less is better');
+  assert.ok(light);
+  const mendOf = (sheet: NonNullable<typeof light>) => sheet.rows.find((row) => row.label === 'Mend on hit');
+  assert.equal(spanColour(mendOf(light) as StatRow), 'gain', 'a blow that mends Grace is better');
   const tried = sheetOf(
     sword(0),
     statsOf(kind('sword'), givenTraits(sword(0))),
     givenTraits(sword(0), { column: 0, node: 1 }),
   );
+  assert.ok(tried);
+  assert.equal(spanColour(mendOf(tried) as StatRow), 'loss', 'mending none in its place is worse');
   assert.equal(
-    spanColour(tried?.rows.find((row) => row.label === 'Swing cost') as StatRow),
-    'loss',
-    'costing more is worse',
-  );
-  assert.equal(
-    spanColour(tried?.rows.find((row) => row.label === 'Damage') as StatRow),
+    spanColour(tried.rows.find((row) => row.label === 'Damage') as StatRow),
     'gain',
     'striking harder is better',
   );
+  const back = tried.rows.find((row) => row.label === 'Grace back');
+  assert.ok(back, "Heavy Head's cost shows: its Grace back");
+  assert.equal(spanColour(back), 'loss', 'Grace mending slower is worse');
 });
 
 test("a weapon's sheet holds its rows alone, with no box under them saying how it is held", () => {

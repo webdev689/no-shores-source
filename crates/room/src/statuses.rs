@@ -80,8 +80,8 @@ impl Room {
         let cruel = cruelty.filter(|_| defender.statuses.has(Status::Expose) && crits(blow, striker, defender));
         let times = times(blow, striker, defender) * cruel.map_or(1.0, |cruelty| cruelty.crit_times);
         match verdict {
-            Verdict::Hit { damage, poise } => Verdict::Hit { damage: damage * times, poise },
-            Verdict::Blocked { damage, stamina } => Verdict::Blocked { damage: damage * times, stamina },
+            Verdict::Hit { damage, grace } => Verdict::Hit { damage: damage * times, grace },
+            Verdict::Blocked { damage, grace } => Verdict::Blocked { damage: damage * times, grace },
             Verdict::GuardBroken { damage } => Verdict::GuardBroken { damage: damage * times },
             other => other,
         }

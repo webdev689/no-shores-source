@@ -29,7 +29,7 @@ fn strike(room: &mut Room, player: PlayerId, foe: FighterId, damage: f64) {
         kind: BlowKind::Swing(Stroke::Down),
         from: [0.0, 0.0],
         damage,
-        poise: 0.0,
+        grace: 0.0,
         guard: 0.0,
         parryable: true,
         blockable: true,
@@ -39,7 +39,7 @@ fn strike(room: &mut Room, player: PlayerId, foe: FighterId, damage: f64) {
         element: 0,
         crit: false,
     };
-    room.settle(&blow, How::Swing, foe, Verdict::Hit { damage, poise: 0.0 }, Some(gear::Slot::Melee));
+    room.settle(&blow, How::Swing, foe, Verdict::Hit { damage, grace: 0.0 }, Some(gear::Slot::Melee));
 }
 
 /// A point in the end room, by its first cell's middle.
@@ -179,7 +179,7 @@ fn fury_weighs_the_foes_blows_a_tenth_more_every_thirty_seconds_from_eight_minut
         kind: BlowKind::Swing(Stroke::Down),
         from: [0.0, 0.0],
         damage: 10.0,
-        poise: 0.0,
+        grace: 0.0,
         guard: 0.0,
         parryable: true,
         blockable: true,
@@ -503,4 +503,15 @@ fn the_warded_boss_a_storey_off_its_post_makes_back_for_it() {
     let intents = room.think_foes(&noticed);
     let (_, (_, intent)) = intents.iter().find(|(id, _)| *id == boss).expect("the Boss thinks");
     assert_eq!(intent.controls.forward, 1.0, "it runs, never stands off its post");
+}
+
+#[test]
+fn a_boss_held_from_death_by_its_ward_stands_with_its_grace_whole() {
+    let (mut room, _, boss) = court();
+    let fighter = room.foes[&boss].fighter;
+    // The blow that would have killed it felled it first: no Grace, and dead.
+    let killed = Fighter { health: 0.0, grace: 0.0, action: Action::Dead { elapsed: 0 }, ..fighter };
+    let stood = room.warded(boss, killed);
+    assert_eq!(stood.action, Action::Idle);
+    assert_eq!((stood.health, stood.grace), (fighter.health_max * WARDS[0], fighter.grace_max));
 }

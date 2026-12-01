@@ -121,8 +121,8 @@ impl Room {
     }
 
     /// A blow as gear's power makes it against its defender: a player's swing on a foe by the Attack of the loadout
-    /// it struck with (`striking`), a foe's on a player by their Defense; both by their levels. Its poise and the
-    /// stamina it costs a guard are the weapon's own.
+    /// it struck with (`striking`), a foe's on a player by their Defense; both by their levels. The Grace it takes and
+    /// the Grace it costs a guard are the weapon's own.
     pub(crate) fn empower(&self, blow: Blow, defender: FighterId) -> Blow {
         // A blow of the fists, bare or beside a bow or a gun, carries none of a weapon's element.
         let fists = |striker: &crate::Player| striker.fighter.arms.melee == WeaponClass::Fists;

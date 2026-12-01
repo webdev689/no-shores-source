@@ -12,6 +12,8 @@ export type Standing =
       readonly canRespawn: boolean;
       /** Whole seconds left before Respawn may be pressed: 0 once it may, or where the room never takes it. */
       readonly respawnIn: number;
+      /** How much of the wait for Respawn has passed, 0 to 1 (Respawn's face fills with it). */
+      readonly waited?: number;
       /** Dead by a fall in a social space, not by straying. */
       readonly fell: boolean;
       /** Whether death is told yet: the darkened edge, the words and Respawn, which wait for a fall to play. */
@@ -44,7 +46,8 @@ export function standingOf(
   const canRespawn = respawnTicks !== null && ticks >= respawnTicks;
   const respawnIn = respawnTicks === null ? 0 : Math.ceil(Math.max(0, respawnTicks - ticks) / TICKS_A_SECOND);
   const waits = respawnTicks === null && { waits: true as const };
-  return { kind, secondsDead, canRespawn, respawnIn, fell, told: told || !fell, ...waits };
+  const waited = respawnTicks === null ? 0 : Math.min(1, ticks / Math.max(1, respawnTicks));
+  return { kind, secondsDead, canRespawn, respawnIn, waited, fell, told: told || !fell, ...waits };
 }
 
 /** How dark the screen's edge grows once death is told. */
@@ -56,8 +59,29 @@ export function greyed(standing: Standing): boolean {
   return standing.kind === 'dead';
 }
 
-/** The words under "You died": how the player died, and where the place stands them again itself (`waits`), when;
- *  else, while Respawn may not yet be pressed, the seconds left before it may (`respawnIn`). */
+/** What the death screen says and offers: its word across the middle, what struck the last blow where the page knows
+ *  it, the line under it, and Respawn: whether it is offered at all, whether it may be pressed, and how much of its
+ *  wait has passed (0 to 1). */
+export interface DeathShown {
+  readonly title: string;
+  readonly cause: string | null;
+  readonly line: string;
+  readonly offered: boolean;
+  readonly canRespawn: boolean;
+  readonly waited: number;
+}
+
+/** A death past the section's edge as the death screen tells it: "FALLEN" for a fall, "LOST" for straying too far,
+ *  and over it how, and the wait or who stands the player again (`deathWords`). */
+export function standingDeath(standing: Extract<Standing, { kind: 'dead' }>): DeathShown {
+  const { fell, waits = false, respawnIn, canRespawn } = standing;
+  const line = deathWords(fell, waits, respawnIn);
+  const waited = standing.waited ?? (canRespawn ? 1 : 0);
+  return { title: fell ? 'FALLEN' : 'LOST', cause: null, line, offered: !waits, canRespawn, waited };
+}
+
+/** The words under the death screen's word: how the player died, and where the place stands them again itself
+ *  (`waits`), when; else, while Respawn may not yet be pressed, the seconds left before it may (`respawnIn`). */
 export function deathWords(fell: boolean, waits = false, respawnIn = 0): string {
   const how = fell ? 'You fell.' : 'You strayed too far.';
   if (waits) return `${how} You stand again when the encounter ends.`;

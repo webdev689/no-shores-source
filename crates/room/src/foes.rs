@@ -413,7 +413,7 @@ impl Room {
     }
 
     /// The fight's heat eases a tick; every foe thinks over the room as it stands, then steps by its intent; what each
-    /// set off lands as a player's would. A foe roaring into a new phase has its poise refilled, one walking back to
+    /// set off lands as a player's would. A foe roaring into a new phase has its Grace made whole, one walking back to
     /// its post heals, and the foes a foe calls come once every foe has stepped.
     pub(crate) fn step_foes(&mut self) {
         self.director.step();
@@ -433,8 +433,8 @@ impl Room {
             let calls = brain.take_calls();
             let Some(foe) = self.foes.get_mut(&id) else { continue };
             let mut fighter = Fighter { target, might: brain.might(), ..foe.fighter };
-            if calls.refill_poise {
-                fighter.poise = 0.0;
+            if calls.refill_grace {
+                fighter.grace = fighter.grace_max;
             }
             if calls.cleanse {
                 fighter = combat::status::cleansed(&fighter);
