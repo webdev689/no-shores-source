@@ -69,7 +69,9 @@ change. How it all works now is in [[Arts]], [[First Person]] and [[Sprite Forge
 | The closing pop | The storm's last pop is at the settled hand |
 | One star | A crack's struck foe has one star, where its hit lands; a crack that strikes nothing flashes its own |
 | Footsteps aloft | None, on any page |
-| The knuckles | Where a lash leaves a first-person fist is measured on each of the fist's pictures (at rest and each frame of the crack); the storm's spot on the aimed hand on each of its pictures |
+| The knuckles | Where a lash leaves a first-person fist is read off that fist's own picture, whatever set's gauntlets it is drawn in: the middle of its topmost opaque rows, or of its side's as the crack's last frame throws it out. The storm's spot on the aimed hand is measured on each of its pictures |
+| The storm's arcs through the eyes | A quarter as long and as thin as seen on a figure: the hand is a forearm from the eye |
+| A crack's arc | A crack of the lashes draws no weapon's swing arc: the lash is its own |
 
 Replaces in part [[Arts and Loadouts as Claude Shapes Them]] (the three Animas' rows, Pursuit, Hunger and Dread)
 and the calls of [[Each House's Lore Book Tells Its Art's Origin]] on the hounds, the first Sunwell and the first

@@ -301,7 +301,8 @@ The numbers are an Art's at level 5.
   throw for a crack. Another player's figure shows the move their page sends, lifted by their status on every page and
   facing their aim aloft, their weapon put away while an Anima holds them. Whatever is drawn on or from a hovering
   player is lifted with them: their plate, Quicken's bolts, Arc Lash, a Linked beam. A crack is heard as the lash's own
-  crack, never the weapon's swing. The first person's own: [[First Person]], "Under an Anima".
+  crack, never the weapon's swing, and draws no weapon's arc. The first person's own: [[First Person]], "Under an
+  Anima".
 - **A room joined afresh** forgets a cast still waiting to be sent, the room's word on the Arts, the keys' wait and
   any aim: nothing from the old room goes to the new one.
 - **The bar** is the fight display's, in the game and the Test Ground alike, written each frame from the room's word
@@ -339,7 +340,8 @@ The numbers are an Art's at level 5.
   (below), and where the page has no points it stands where the room holds it. A ring of static lies on the ground
   under the caster, 1.8 m across, jagged by each strike, and a spark drops to it every 0.22 s while they hang aloft;
   Volt motes fall off them. It pops in the hand as it comes, and at the settled hand as it goes. Through the caster's
-  own eyes it crackles at the first person's aimed hand, its arcs and its pop drawn there. Each orb is 21 cells, a
+  own eyes it crackles at the first person's aimed hand, its arcs (a quarter as long and as thin, a forearm from
+  the eye) and its pop drawn there. Each orb is 21 cells, a
   white-hot heart in Volt's steps, its rim broken and three arcs thrown off it at each strike, with an afterimage of
   itself on every other row three frames behind, trailing a line that narrows and darkens in three steps over a quarter
   of a second, and Volt motes; a diamond broken at its corners blinks over the foe it makes for. It pops as it leaves
@@ -372,7 +374,7 @@ The numbers are an Art's at level 5.
   measured points for the move, view and frame the figure shows, mirrored with its card, the fist a hand's length
   (0.1 m) on from the wrist along the forearm, seen where the picture shows it. The forge's keys
   (`player/animaPoses.ts`) stand in only until the points have come, or where they lack the move. Through the caster's
-  own eyes they leave the first person's fists, at the knuckles measured on each fist's picture: two figure pixels wide
+  own eyes they leave the first person's fists, at the knuckles read off each fist's own picture: two figure pixels wide
   in Cosmic's body over a core a pixel wide in its light, the last 18% of each split into two prongs spreading 0.14 m.
   At rest each drops to the ground and trails 2.4 m behind its caster, curling to its side and swaying; seen through the
   caster's own eyes it lies ahead, where they can see it. Through a crack, its lash is flung back and up over the

@@ -64,6 +64,9 @@ const AFTER_S = 3 / 60;
 const HAND_ARCS = 3;
 const ARC_M = 0.55;
 const ARC_LOOK = { core: 0.02, glow: 0.07, opacity: 1 } as const;
+/** Through the caster's own eyes the hand is a forearm from the eye: its arcs leap this share as far, as thin. */
+const OWN_ARCS = 0.25;
+const OWN_ARC_LOOK = { core: ARC_LOOK.core * OWN_ARCS, glow: ARC_LOOK.glow * OWN_ARCS, opacity: 1 } as const;
 /** The ring of static under a hovering caster (metres), its joints, and how often a spark drops to it (seconds). */
 const STATIC_M = 0.9;
 const STATIC_JOINTS = 16;
@@ -137,12 +140,14 @@ export function storm(frame: Frame, spell: KeptSpell, { at, first, kept }: Where
   const strike = strikeOf(frame, spell);
   if (hand && !blinking(frame, spell)) {
     if (!mine) billboard(frame.out, orbSprite(strike), VOLT, hand, frame.eye, { cell: 0.75 * CELL_M });
+    const [leap, look] = mine ? [ARC_M * OWN_ARCS, OWN_ARC_LOOK] : [ARC_M, ARC_LOOK];
     for (let arc = 0; arc < HAND_ARCS; arc++) {
       const turn = hashOf(strike, arc, 1) * 2 * Math.PI;
-      const rise = (hashOf(strike, arc, 2) - 0.3) * ARC_M;
-      const out = ARC_M * (0.5 + 0.5 * hashOf(strike, arc, 3));
+      const rise = (hashOf(strike, arc, 2) - 0.3) * leap;
+      const out = leap * (0.5 + 0.5 * hashOf(strike, arc, 3));
       const end: Point = [hand[0] + Math.sin(turn) * out, hand[1] - Math.cos(turn) * out, hand[2] + rise];
-      boltLine(frame.out, frame.eye, jagged(hand, end, 4, 0.08, strike * 13 + arc), VOLT, ARC_LOOK);
+      const jag = jagged(hand, end, 4, 0.08 * (mine ? OWN_ARCS : 1), strike * 13 + arc);
+      boltLine(frame.out, frame.eye, jag, VOLT, look);
     }
   }
   if (first && hand) lands.add('pop', hand, VOLT, frame.clock, { size: 0.8 });

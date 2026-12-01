@@ -300,7 +300,7 @@ async function start(): Promise<void> {
     ),
   );
   // A development page lays drops of every kind for its pictures, beside the room's, and stands the player's eye to
-  // see them (`qaDrops.ts`): `__qaDrops(laid, { yaw, pitch, view })`.
+  // see them (`qaDrops.ts`): `__qaDrops(laid, { yaw, pitch, view })`; `__qaOwn()` reads the player's fighter.
   let qaLaid: GearDrop[] = [];
   let qaNumbered = 90_000;
   if (import.meta.env.DEV)
@@ -310,6 +310,7 @@ async function start(): Promise<void> {
         const { body, yaw } = player.player;
         qaLaid = qaDrops(laid, [body.x, body.y, body.z], yaw, (qaNumbered += 100));
       },
+      __qaOwn: () => ({ own: fighting.own, locked: input.locked, look: player.look, facing: you.facing }),
     });
   // The foes' figures, apart from the panel's figures; they and other players are drawn gliding between the room's
   // snapshots.

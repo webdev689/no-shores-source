@@ -17,14 +17,18 @@ export type FpAnima =
   | { readonly kind: 'hover'; readonly share: number }
   | { readonly kind: 'lashes'; readonly crack: { readonly left: boolean; readonly frame: number } | null };
 
-/** A picture the first person wants, as `firstPerson.ts` keeps them; a fist's `knuckle` is where on its picture (its
- *  share across, then down, as drawn unmirrored) a lash leaves it, and the aimed hand's where its storm crackles. */
+/** Where on a hand's picture an Anima leaves it: a share across, then down, as drawn unmirrored; or the edge of a
+ *  fist its knuckles lead with, read off the picture itself (`knuckleOn`), whatever set's gauntlets it is drawn in. */
+export type Knuckle = readonly [number, number] | 'top' | 'left';
+
+/** A picture the first person wants, as `firstPerson.ts` keeps them; a fist's `knuckle` is where on its picture a
+ *  lash leaves it, and the aimed hand's where its storm crackles. */
 export interface AnimaWanted {
   readonly key: string;
   readonly ask: () => Promise<Picture | null>;
   readonly place: (picture: Picture) => Omit<ScreenQuad, 'texture'>;
   readonly hand?: Hand;
-  readonly knuckle?: readonly [number, number];
+  readonly knuckle?: Knuckle;
 }
 
 /** The call to the sun's records and how long each shows (seconds): both hands raised into the fire, held and
@@ -51,15 +55,11 @@ const FIST_CRACK = 5;
 const CRACK_FIST_FRAMES = [1, 2, 3, 4] as const;
 /** While one fist cracks, the other lowers by this share of its own height. */
 const OTHER_LOWERS = 0.12;
-/** Where a lash leaves a fist's picture, at its knuckles, as measured on the forge's pictures (share across, then
- *  down): at rest, and through a crack's four frames, the last thrown out to the side. */
-const KNUCKLE_REST: readonly [number, number] = [0.25, 0.14];
-const CRACK_KNUCKLES: readonly (readonly [number, number])[] = [
-  [0.74, 0.46],
-  [0.65, 0.14],
-  [0.54, 0.1],
-  [0.08, 0.72],
-];
+/** The edge of a fist's picture its knuckles lead with: its top at rest and up through a crack, its side as the
+ *  crack's last frame throws it out. */
+const CRACK_KNUCKLES: readonly Knuckle[] = ['top', 'top', 'top', 'left'];
+/** The opaque rows or columns at a fist's edge whose middle its knuckles are. */
+const KNUCKLE_ROWS = 4;
 /** Where the storm crackles in the aimed hand's picture, by its record, as measured on the forge's pictures: in the
  *  light gathered at the palm, and at the fingers as an orb is loosed. */
 const PALMS: Readonly<Record<number, readonly [number, number]>> = { 3: [0.74, 0.62], 4: [0.7, 0.66], 5: [0.42, 0.45] };
@@ -92,7 +92,7 @@ export function animaWanted(
     const [record, frame] = cracking
       ? [FIST_CRACK, CRACK_FIST_FRAMES[cracking.frame] ?? CRACK_FIST_FRAMES[0]]
       : [FIST_REST, 0];
-    const knuckle = cracking ? (CRACK_KNUCKLES[cracking.frame] ?? KNUCKLE_REST) : KNUCKLE_REST;
+    const knuckle = cracking ? (CRACK_KNUCKLES[cracking.frame] ?? 'top') : 'top';
     const lower = anima.crack && !cracking ? OTHER_LOWERS : 0;
     return {
       key: `weapon|fists|lash|${worn.hands}|${worn.feet}|${record}-${frame}|${left}|${hand}`,
@@ -102,6 +102,31 @@ export function animaWanted(
       knuckle,
     };
   });
+}
+
+const knuckles = new WeakMap<Picture, readonly [number, number]>();
+
+/** Where a fist's knuckles are on its picture, as a share across and down: the middle of its opaque pixels in the
+ *  rows (or columns) at its `edge`, a little in. Read once a picture. */
+export function knuckleOn(picture: Picture, edge: Knuckle): readonly [number, number] {
+  if (typeof edge !== 'string') return edge;
+  const known = knuckles.get(picture);
+  if (known) return known;
+  const { width, height, pixels } = picture;
+  const opaque = (x: number, y: number) => (pixels[(y * width + x) * 4 + 3] ?? 0) > 0;
+  const [rows, across] = edge === 'top' ? [height, width] : [width, height];
+  const lit = (line: number, step: number) => (edge === 'top' ? opaque(step, line) : opaque(line, step));
+  let first = -1;
+  for (let line = 0; line < rows && first < 0; line++)
+    for (let step = 0; step < across; step++) if (lit(line, step)) first = line;
+  let [sum, count] = [0, 0];
+  for (let line = Math.max(0, first); line < Math.min(rows, first + KNUCKLE_ROWS); line++)
+    for (let step = 0; step < across; step++) if (lit(line, step)) [sum, count] = [sum + step, count + 1];
+  const middle = count > 0 ? sum / count / across : 0.5;
+  const into = (Math.max(0, first) + KNUCKLE_ROWS / 2) / rows;
+  const found = edge === 'top' ? ([middle, into] as const) : ([into, middle] as const);
+  knuckles.set(picture, found);
+  return found;
 }
 
 /** Where on the design screen a fist's lash leaves it, as its picture lies at `quad`: at its knuckle, mirrored with a

@@ -67,7 +67,7 @@ import {
   zoomedOnScreen,
 } from './fpPlaces.ts';
 import type { Armed, FirstPersonState } from './fpState.ts';
-import { animaWanted, castSteps, knuckleAt } from './animaHands.ts';
+import { animaWanted, castSteps, knuckleAt, knuckleOn } from './animaHands.ts';
 import type { AttackInput } from './weaponMachine.ts';
 
 export type { FirstPersonState } from './fpState.ts';
@@ -506,7 +506,8 @@ export class FirstPerson {
       const wanted = this.wanted.find((each) => each.knuckle && each.hand === hand);
       const kept = wanted?.knuckle && this.kept.get(wanted.key);
       if (!wanted?.knuckle || !kept) return null;
-      const [x, y] = knuckleAt(swayedQuad(wanted.place(kept.picture), this.swayed), wanted.knuckle);
+      const knuckle = knuckleOn(kept.picture, wanted.knuckle);
+      const [x, y] = knuckleAt(swayedQuad(wanted.place(kept.picture), this.swayed), knuckle);
       return zoomedOnScreen(x, y, this.zoom);
     };
     const [left, right] = [fistAt('left'), fistAt('right')];

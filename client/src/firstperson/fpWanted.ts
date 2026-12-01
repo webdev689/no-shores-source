@@ -5,6 +5,7 @@ import { type FrameSource, type Picture, type Worn, runPicture } from './fpFrame
 import { atOwnPlace } from './fpPlaces.ts';
 import type { Hand } from './handsLaw.ts';
 import { flaskPicture } from './heldPictures.ts';
+import type { Knuckle } from './animaHands.ts';
 
 /** A picture wanted on the screen: what names it, how it is composed, where it lies once it is, where on it a
  *  ranged weapon's muzzle (or its arrow's head) is, and for a weapon the hand that holds it, which may glow. */
@@ -15,7 +16,7 @@ export interface Wanted {
   readonly tip?: readonly [number, number];
   readonly hand?: Hand;
   /** Where on a fist's picture a lash leaves it, under the Shadow Lashes (`animaHands.ts`). */
-  readonly knuckle?: readonly [number, number];
+  readonly knuckle?: Knuckle;
   /** Held still on the screen, never swayed: a hand on a wall's stone, the horse and its reins. */
   readonly still?: true;
 }
