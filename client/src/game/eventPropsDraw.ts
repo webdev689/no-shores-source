@@ -9,14 +9,14 @@ import type { Drawer } from './scene.ts';
 import { BUFFER_USAGE, type Gpu, SHADER_STAGE } from '../gpu.ts';
 import { LIGHT_DEPTH, LIGHT_TARGET } from '../combat/lightLayer.ts';
 import { ShadowMap, farPlace, shadowLayouts } from '../shadow.ts';
-import { EVENT_LAMPS, type LampPlace } from '../sky/lamps.ts';
+import { CITY_LAMPS, EVENT_LAMPS, type LampPlace } from '../sky/lamps.ts';
 import { skyUniformFor } from '../sky/skyUniform.ts';
 import { SAMPLES } from '../water/waterView.ts';
 import { type EventProp, OPENS, propLamps } from '../city/eventProps.ts';
 import { loadModuleOf, loadModules, moduleNumber, moduleShape } from '../city/modules.ts';
 import { surfacesOf } from '../city/surfaces.ts';
 import { BannerCloth, type Hung } from './guild/bannerCloth.ts';
-import { STRIDE, packLips, packModule } from './eventPropsPack.ts';
+import { STRIDE, packLips, packModule, propFires, withoutFlames } from './eventPropsPack.ts';
 import { LOOK, PROPS_CAST_SHADER, PROPS_SHADER } from './eventPropsShader.ts';
 import { PYLON_MODULE, pylonModule } from './bossRingLook.ts';
 import { codeModule, codedLamps, codedModule } from './codedModules.ts';
@@ -191,10 +191,11 @@ export class EventPropsDraw implements Drawer {
     this.cloth.set(hung);
   }
 
-  /** The props the next frames draw (eventProps.ts), and the lamps their crystal lights. */
+  /** The props the next frames draw (eventProps.ts), the lamps their crystal lights and the fires their flames burn. */
   set(props: readonly EventProp[]): void {
     this.props = props;
     EVENT_LAMPS.current = props.length > 0 ? [...propLamps(props), ...codedLamps(props)] : NO_LAMPS;
+    CITY_LAMPS.set(this, [], propFires(props));
   }
 
   /** Lets go of the modules `gone` names, made ready to draw before: a Breach's run's, once the player is out of it. */
@@ -215,7 +216,8 @@ export class EventPropsDraw implements Drawer {
     if (!this.ready && !codedModule(name)) return null;
     const number = moduleNumber(name);
     const coded = codedModule(name)?.() ?? null;
-    const packed = coded ?? (number >= 0 ? packModule(number) : null);
+    const whole = coded ?? (number >= 0 ? packModule(number) : null);
+    const packed = whole && withoutFlames(name, whole);
     if (!packed) {
       // A group of its that failed to come is asked for again, a while after it failed.
       if (number >= 0) void loadModuleOf(name);

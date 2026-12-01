@@ -424,8 +424,8 @@ export function propLamps(props: readonly EventProp[]): LampPlace[] {
         light: CHEST_LIGHT,
         seed,
       });
-    // Any other module's flames (an outpost's fire pit's, its braziers') light round them as a fire does, each its
-    // own glowing part flickering with its light.
+    // Any other module's flames (an outpost's fire pit's, its braziers') light round them as a fire does, the game's
+    // fire burning at each (eventPropsPack.ts `propFires`).
     else if (moduleNumber(each.module) >= 0)
       for (const lit of moduleLights(moduleNumber(each.module)) ?? [])
         if (lit.kind === 'fire')

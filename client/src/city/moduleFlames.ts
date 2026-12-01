@@ -1,0 +1,171 @@
+// A module's open flames, found apart from its glowing surface: each piece of its glow (triangles joined by a corner)
+// that rises taller than it is wide to a point is a flame (a candle's, a sconce's, a brazier's tongues, a fire pit's),
+// and burns the game's own fire in its place, sized to it. A lantern's glass (a box), a brazier's coals and a
+// crucible's bed (lower than wide), a banner's painted flame (flat) and a chapel's glowing core (no point) keep their
+// glow. Read from the meshes as they come, so no module is baked again for it.
+
+import { moduleMesh, moduleShape } from './modules.ts';
+
+type Point = readonly [number, number, number];
+
+/** A flame of a module, in its own frame: the middle of its foot, and how tall it burns, metres. */
+export interface ModuleFlame {
+  readonly at: Point;
+  readonly sizeM: number;
+}
+
+/** A glowing surface's flames, and its triangles (by their number, the first corner's place over three) they stood in,
+ *  which are not drawn: the fire burns there instead. */
+export interface FlamesFound {
+  readonly flames: readonly ModuleFlame[];
+  readonly burnt: ReadonlySet<number>;
+}
+
+/** How much taller than wide a piece stands at the least to be a flame: a wall brazier's, the squattest, is 1.3. */
+const TALLER_LEAST = 1.25;
+/** How thin across one way, as a share of the other, a piece is at the most to be flat (a banner's flame): never a
+ *  flame. */
+const FLAT_MOST = 0.3;
+/** A flame rises to a point: what of it stands in this top share of its height is at most `POINT_MOST` of its width
+ *  across. A lantern's glass is as wide at its top as anywhere. */
+const POINT_SHARE = 0.15;
+const POINT_MOST = 0.6;
+/** Corners nearer than this, metres, are one corner: a mesh's faces are often cut apart along their edges. */
+const SAME_M = 0.001;
+
+/** A piece of glow: its triangles, and the box round its corners (west, north, bottom, east, south, top). */
+interface Piece {
+  readonly triangles: number[];
+  readonly box: number[];
+  readonly corners: number[];
+}
+
+/** The flames among the triangles of `triangles` (three corners each, into `positions`, three floats a corner) that
+ *  `lit` says glow (every one where none is given). */
+export function flamesIn(
+  positions: ArrayLike<number>,
+  triangles: ArrayLike<number>,
+  lit: (triangle: number) => boolean = () => true,
+): FlamesFound {
+  const pieces = piecesOf(positions, triangles, lit).filter((piece) => isFlame(piece, positions));
+  // A brazier's flame is three tongues, each its own piece: those whose boxes meet are one fire.
+  const fires: Piece[] = [];
+  for (const piece of pieces) {
+    const meets = fires.filter((fire) => [0, 1, 2].every((axis) => meet(fire.box, piece.box, axis)));
+    const joined: Piece = {
+      triangles: [...piece.triangles, ...meets.flatMap((fire) => fire.triangles)],
+      box: [0, 1, 2, 3, 4, 5].map((side) =>
+        (side < 3 ? Math.min : Math.max)(piece.box[side]!, ...meets.map((fire) => fire.box[side]!)),
+      ),
+      corners: [],
+    };
+    fires.splice(0, fires.length, ...fires.filter((fire) => !meets.includes(fire)), joined);
+  }
+  return {
+    flames: fires.map(({ box }) => ({
+      at: [(box[0]! + box[3]!) / 2, (box[1]! + box[4]!) / 2, box[2]!],
+      sizeM: box[5]! - box[2]!,
+    })),
+    burnt: new Set(fires.flatMap((fire) => fire.triangles)),
+  };
+}
+
+const meet = (one: readonly number[], other: readonly number[], axis: number) =>
+  one[axis]! <= other[axis + 3]! && other[axis]! <= one[axis + 3]!;
+
+/** The lit triangles in pieces, joined where they share a corner or stand on the same spot. */
+function piecesOf(
+  positions: ArrayLike<number>,
+  triangles: ArrayLike<number>,
+  lit: (triangle: number) => boolean,
+): Piece[] {
+  const parent = new Map<number, number>();
+  const root = (corner: number): number => {
+    let top = corner;
+    while (parent.get(top) !== undefined && parent.get(top) !== top) top = parent.get(top)!;
+    parent.set(corner, top);
+    return top;
+  };
+  const join = (one: number, other: number) => parent.set(root(one), root(other));
+  const bySpot = new Map<string, number>();
+  const spot = (corner: number) =>
+    [0, 1, 2].map((axis) => Math.round((positions[corner * 3 + axis] ?? 0) / SAME_M)).join();
+  const count = Math.floor(triangles.length / 3);
+  for (let triangle = 0; triangle < count; triangle++) {
+    if (!lit(triangle)) continue;
+    const corners = [0, 1, 2].map((k) => triangles[triangle * 3 + k] ?? 0);
+    for (const corner of corners) {
+      if (parent.has(corner)) continue;
+      parent.set(corner, corner);
+      const key = spot(corner);
+      const same = bySpot.get(key);
+      if (same === undefined) bySpot.set(key, corner);
+      else join(corner, same);
+    }
+    join(corners[0]!, corners[1]!);
+    join(corners[0]!, corners[2]!);
+  }
+  const pieces = new Map<number, Piece>();
+  for (let triangle = 0; triangle < count; triangle++) {
+    if (!lit(triangle)) continue;
+    const first = triangles[triangle * 3] ?? 0;
+    const piece = pieces.get(root(first)) ?? {
+      triangles: [],
+      box: [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity],
+      corners: [],
+    };
+    pieces.set(root(first), piece);
+    piece.triangles.push(triangle);
+    for (let k = 0; k < 3; k++) {
+      const corner = triangles[triangle * 3 + k] ?? 0;
+      piece.corners.push(corner);
+      for (let axis = 0; axis < 3; axis++) {
+        const value = positions[corner * 3 + axis] ?? 0;
+        piece.box[axis] = Math.min(piece.box[axis]!, value);
+        piece.box[axis + 3] = Math.max(piece.box[axis + 3]!, value);
+      }
+    }
+  }
+  return [...pieces.values()];
+}
+
+/** Whether a piece of glow is a flame: taller than wide, round rather than flat, and rising to a point. */
+function isFlame({ box, corners }: Piece, positions: ArrayLike<number>): boolean {
+  const [across, deep, tall] = [box[3]! - box[0]!, box[4]! - box[1]!, box[5]! - box[2]!];
+  const wide = Math.max(across, deep);
+  if (tall < TALLER_LEAST * wide || Math.min(across, deep) < FLAT_MOST * wide) return false;
+  const top = box[5]! - POINT_SHARE * tall;
+  const high = corners.filter((corner) => (positions[corner * 3 + 2] ?? 0) >= top);
+  const spread = (axis: number) => {
+    const values = high.map((corner) => positions[corner * 3 + axis] ?? 0);
+    return Math.max(...values) - Math.min(...values);
+  };
+  return Math.max(spread(0), spread(1)) <= POINT_MOST * wide;
+}
+
+/** A module's flames, and for each of its glowing groups the triangles they stood in. */
+export interface ModuleFlames {
+  readonly flames: readonly ModuleFlame[];
+  readonly burnt: ReadonlyMap<number, ReadonlySet<number>>;
+}
+
+const known = new Map<number, ModuleFlames>();
+
+/** A module's flames, worked out once its glowing meshes have come; null before (asked again the next frame). */
+export function moduleFlames(module: number): ModuleFlames | null {
+  const kept = known.get(module);
+  if (kept) return kept;
+  const flames: ModuleFlame[] = [];
+  const burnt = new Map<number, ReadonlySet<number>>();
+  for (const [group, material] of moduleShape(module).materials.entries()) {
+    if (material !== 'glow') continue;
+    const mesh = moduleMesh(module, group);
+    if (!mesh) return null;
+    const found = flamesIn(mesh.positions, mesh.triangles);
+    flames.push(...found.flames);
+    burnt.set(group, found.burnt);
+  }
+  const found = { flames, burnt };
+  known.set(module, found);
+  return found;
+}
