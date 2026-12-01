@@ -113,13 +113,45 @@ test("the sidebar's own widgets come first, the flair list in the order members 
   assert.match(subreddit.widgetTexts.get(replies)!, /^Replies from the developers show here\./);
 });
 
-test('with the wiki off its pages wait, and the checklist says to turn it on', async () => {
+test('with the wiki off its pages are written all the same, and the checklist says to turn it on', async () => {
   const subreddit = new SubredditForTests();
   subreddit.heldFacts = { ...subreddit.heldFacts, wiki: false };
   const built = await runLayout(subreddit, subreddit, 'NoShores', true, NOW);
-  assert.equal(subreddit.wiki.size, 0);
+  assert.ok(subreddit.wiki.has('index'));
   assert.equal(built.steps[0]!.done, false);
   assert.match(built.steps[0]!.text, /Turn on the wiki/);
+  assert.match(subreddit.wiki.get(CHECKLIST_PAGE)!.content, /Turn on the wiki/);
+});
+
+test("a part Reddit refuses is reported in Reddit's words, and every part after it is still made", async () => {
+  const subreddit = new SubredditForTests();
+  subreddit.refuse = (write) => (write === 'widget Play No Shores' ? 'INVALID_COLOR: bad button colour' : undefined);
+  const built = await runLayout(subreddit, subreddit, 'NoShores', true, NOW);
+  assert.equal(built.finished, true);
+  assert.deepEqual(built.refused, ['Sidebar widgets, Play No Shores: Reddit said "INVALID_COLOR: bad button colour"']);
+  assert.ok(built.lines.includes(built.refused[0]!));
+  assert.equal(subreddit.posts.size, 1, 'the welcome post is made');
+  assert.ok(subreddit.wiki.has(CHECKLIST_PAGE), 'the wiki is written');
+  assert.ok(
+    subreddit.widgetList.some((each) => each.name === 'Known issues'),
+    'the other widgets are made',
+  );
+
+  subreddit.refuse = () => undefined;
+  const again = await runLayout(subreddit, subreddit, 'NoShores', true, NOW + 1);
+  assert.deepEqual(again.refused, []);
+  assert.ok(
+    subreddit.widgetList.some((each) => each.name === 'Play No Shores'),
+    'a second run makes it',
+  );
+});
+
+test('a refused wiki is tried once, not page by page, and the welcome post is still made', async () => {
+  const subreddit = new SubredditForTests();
+  subreddit.refuse = (write) => (write.startsWith('wiki ') ? 'WIKI_DISABLED' : undefined);
+  const built = await runLayout(subreddit, subreddit, 'NoShores', true, NOW);
+  assert.deepEqual(built.refused, ['Wiki index: Reddit said "WIKI_DISABLED"']);
+  assert.equal(subreddit.posts.size, 1);
 });
 
 test('one build runs at a time, and a claim left by a build that died is taken over after ten minutes', async () => {

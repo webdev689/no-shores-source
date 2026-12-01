@@ -27,6 +27,8 @@ const CLAIM_MS = 10 * 60_000;
 /** A chain renews its claim every step, seconds apart, so one that went quiet this long has died. */
 const CHAIN_CLAIM_MS = 2 * 60_000;
 const CLAIM = 'layout:claim';
+/** What Reddit refused in the current chain, so its later steps do not ask again and its result can say so. */
+const REFUSED = 'layout:refused';
 
 /**
  * How a build in steps keeps time: it stops before a write once the clock passes `stopAt`, and the next step of the
@@ -89,7 +91,13 @@ export interface Outcome {
   readonly finished: boolean;
   /** What the subreddit holds of each kind of part, however many steps made it, and the notes of this run. */
   readonly held: readonly string[];
+  /** Each part Reddit refused, with Reddit's own words; the rest of the setup went on without it. */
+  readonly refused: readonly string[];
 }
+
+/** Reddit's words for a refusal, on one line. */
+const saidBy = (error: unknown) =>
+  (error instanceof Error ? error.message : String(error)).replace(/\s+/g, ' ').trim().slice(0, 300);
 
 /** How many parts of one kind were made, kept as found, and left out because a moderator deleted them. */
 interface Tally {
@@ -101,6 +109,8 @@ interface Tally {
 class Layout {
   private readonly tallies = new Map<string, Tally>();
   private readonly notes: string[] = [];
+  /** Refusals in this chain, by part: Reddit's words. */
+  readonly refusals = new Map<string, string>();
 
   private readonly store: Store;
   private readonly building: boolean;
@@ -110,6 +120,26 @@ class Layout {
     this.store = store;
     this.building = building;
     this.pace = pace;
+  }
+
+  /**
+   * Runs one part or section. A refusal from Reddit is kept with Reddit's words and the setup goes on without it; a
+   * part Reddit refused earlier in the same chain is not asked for again until the setup is run again.
+   */
+  async attempt<T>(what: string, run: () => Promise<T>): Promise<T | undefined> {
+    if (this.refusals.has(what)) return undefined;
+    try {
+      return await run();
+    } catch (error) {
+      if (error instanceof Paused) throw error;
+      console.error(`No Shores: ${what} failed`, error);
+      this.refusals.set(what, saidBy(error));
+      return undefined;
+    }
+  }
+
+  refused(): string[] {
+    return [...this.refusals].map(([what, said]) => `${what}: Reddit said "${said}"`);
   }
 
   /** Stops the build before its next write once its step's time is up. */
@@ -137,10 +167,14 @@ class Layout {
       return found?.id;
     }
     const adopted = existing.find((each) => each.name === name);
-    tally[adopted ? 'kept' : 'made']++;
-    if (!this.building) return adopted?.id;
+    if (!this.building) {
+      tally[adopted ? 'kept' : 'made']++;
+      return adopted?.id;
+    }
     this.due();
-    const id = adopted ? adopted.id : await make();
+    const id = adopted ? adopted.id : await this.attempt(`${kind}, ${name}`, make);
+    if (!id) return undefined;
+    tally[adopted ? 'kept' : 'made']++;
     await this.store.set(`part:${key}`, id);
     return id;
   }
@@ -189,37 +223,67 @@ export async function runLayout(
   if (building) {
     const claim = readClaim(await store.get(CLAIM));
     if (claim && claim.chain !== chain && live(claim, now)) {
-      return { lines: [], steps: [], ran: false, finished: false, held: [] };
+      return { lines: [], steps: [], ran: false, finished: false, held: [], refused: [] };
     }
     await store.set(CLAIM, JSON.stringify({ chain, at: now }));
   }
   const layout = new Layout(store, building, pace);
+  if (building) {
+    const earlier = readRefused(await store.get(REFUSED), chain);
+    for (const [what, said] of earlier) layout.refusals.set(what, said);
+  }
   let paused = false;
   try {
-    await rules(layout, reddit);
-    const postFlairs = await flairs(layout, reddit, 'post', POST_FLAIRS);
-    const userFlairs = await flairs(layout, reddit, 'user', USER_FLAIRS);
-    await founder(layout, reddit, store, userFlairs.get('founder'));
-    await widgets(layout, reddit, store, subreddit, postFlairs);
-    const facts = await reddit.facts();
-    if (facts.wiki) {
-      await page(layout, reddit, 'index', guidePage(subreddit), true);
-      await page(layout, reddit, 'config/automoderator', automodConfig(), undefined);
-      for (const key of Object.keys(BOARDS) as BoardKey[]) {
-        await page(layout, reddit, BOARDS[key].page, boardPage(key, await entriesOf(store, key)), true);
-      }
-    } else layout.note('Wiki: off, so its pages wait.', 'Wiki: off, so its pages wait.');
-    await guide(layout, reddit, store, subreddit, postFlairs.get('announcement'));
-    const taken = steps(facts);
-    if (facts.wiki) await page(layout, reddit, CHECKLIST_PAGE, checklistPage(subreddit, taken), false);
-    return { lines: layout.lines(), steps: taken, ran: true, finished: true, held: layout.held() };
+    // Each section stands alone: one Reddit refuses is reported, and the sections after it are still made.
+    await layout.attempt('Rules', () => rules(layout, reddit));
+    const postFlairs = (await layout.attempt('Post flairs', () => flairs(layout, reddit, 'post', POST_FLAIRS))) ?? none;
+    const userFlairs = (await layout.attempt('User flairs', () => flairs(layout, reddit, 'user', USER_FLAIRS))) ?? none;
+    await layout.attempt('Founder flair', () => founder(layout, reddit, store, userFlairs.get('founder')));
+    await layout.attempt('Sidebar', () => widgets(layout, reddit, store, subreddit, postFlairs));
+    await layout.attempt('Welcome post', () => guide(layout, reddit, store, subreddit, postFlairs.get('announcement')));
+    const facts = await layout.attempt("Reading the subreddit's settings", () => reddit.facts());
+    const taken = facts ? steps(facts) : [];
+    // Moderators may write the wiki while it is off, and its pages are written then too; members read them once it
+    // is on, which the checklist says. One page refused leaves the others; with the index refused, none is tried.
+    const pages: [string, string, boolean | undefined][] = [
+      ['index', guidePage(subreddit), true],
+      ['config/automoderator', automodConfig(), undefined],
+    ];
+    for (const key of Object.keys(BOARDS) as BoardKey[]) {
+      pages.push([BOARDS[key].page, boardPage(key, await entriesOf(store, key)), true]);
+    }
+    if (facts) pages.push([CHECKLIST_PAGE, checklistPage(subreddit, taken), false]);
+    for (const [name, content, listed] of pages) {
+      await layout.attempt(`Wiki ${name}`, () => page(layout, reddit, name, content, listed));
+      if (name === 'index' && layout.refusals.has('Wiki index')) break;
+    }
+    const refused = layout.refused();
+    const lines = [...layout.lines(), ...refused];
+    return { lines, steps: taken, ran: true, finished: true, held: layout.held(), refused };
   } catch (error) {
     if (!(error instanceof Paused)) throw error;
     paused = true;
-    return { lines: layout.lines(), steps: [], ran: true, finished: false, held: layout.held() };
+    return { lines: layout.lines(), steps: [], ran: true, finished: false, held: layout.held(), refused: [] };
   } finally {
-    // A paused chain keeps its claim for its next step; a finished or failed build gives it up.
-    if (building) await store.set(CLAIM, paused ? JSON.stringify({ chain, at: pace!.clock() }) : '');
+    // A paused chain keeps its claim and its refusals for its next step; a finished or failed build gives both up.
+    if (building) {
+      const refusals = paused ? JSON.stringify({ chain, said: [...layout.refusals] }) : '';
+      await store.set(REFUSED, refusals);
+      await store.set(CLAIM, paused ? JSON.stringify({ chain, at: pace!.clock() }) : '');
+    }
+  }
+}
+
+const none: ReadonlyMap<string, string> = new Map();
+
+/** The refusals kept by an earlier step of the same chain; another chain's are not this one's. */
+function readRefused(saved: string | undefined, chain: string): [string, string][] {
+  if (!saved) return [];
+  try {
+    const kept = JSON.parse(saved) as { chain?: unknown; said?: unknown };
+    return kept.chain === chain && Array.isArray(kept.said) ? (kept.said as [string, string][]) : [];
+  } catch {
+    return [];
   }
 }
 
@@ -262,11 +326,13 @@ async function founder(layout: Layout, reddit: Reddit, store: Store, flairId: st
   if (await store.get('given:founder')) return;
   const [top] = await reddit.moderators();
   if (!top || top.flair) return;
+  if (layout.isBuilding) {
+    if (!flairId) return;
+    layout.due();
+    await reddit.setUserFlair(top.name, flairId);
+    await store.set('given:founder', top.name);
+  }
   layout.note(`Founder flair: give it to u/${top.name}.`, `Founder flair: given to u/${top.name}.`);
-  if (!layout.isBuilding || !flairId) return;
-  layout.due();
-  await reddit.setUserFlair(top.name, flairId);
-  await store.set('given:founder', top.name);
 }
 
 async function widgets(
@@ -328,10 +394,11 @@ async function page(layout: Layout, reddit: Reddit, name: string, content: strin
   }
   if (found && evened(found.content) === evened(content)) return;
   const fresh = !found || blank;
+  if (layout.isBuilding) {
+    layout.due();
+    await reddit.writeWikiPage(name, content, !found, listed);
+  }
   layout.note(`Wiki ${name}: ${fresh ? 'write' : 'rewrite'} it.`, `Wiki ${name}: ${fresh ? 'written' : 'rewritten'}.`);
-  if (!layout.isBuilding) return;
-  layout.due();
-  await reddit.writeWikiPage(name, content, !found, listed);
 }
 
 /**
@@ -346,17 +413,18 @@ async function guide(layout: Layout, reddit: Reddit, store: Store, subreddit: st
     const found = await reddit.item(recorded);
     if (!found || found.gone) return layout.note('Guide post: left out, deleted by hand.', 'Guide post: left out.');
     if ((await store.get('part:guidePost:words')) === words) return;
-    layout.note('Guide post: update its words.', 'Guide post: words updated.');
-    if (!layout.isBuilding) return;
+    if (layout.isBuilding) {
+      layout.due();
+      await reddit.editPost(recorded, post);
+      await store.set('part:guidePost:words', words);
+    }
+    return layout.note('Guide post: update its words.', 'Guide post: words updated.');
+  }
+  if (layout.isBuilding) {
     layout.due();
-    await reddit.editPost(recorded, post);
+    const id = await reddit.post(post, { flairId, pin: 1, lock: true });
+    await store.set('part:guidePost', id);
     await store.set('part:guidePost:words', words);
-    return;
   }
   layout.note('Guide post: post it and pin it first.', 'Guide post: posted and pinned first.');
-  if (!layout.isBuilding) return;
-  layout.due();
-  const id = await reddit.post(post, { flairId, pin: 1, lock: true });
-  await store.set('part:guidePost', id);
-  await store.set('part:guidePost:words', words);
 }

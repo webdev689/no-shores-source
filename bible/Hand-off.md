@@ -35,8 +35,9 @@ releases the desktop app when its code changed ([[The Rooms Deploy When Their Co
   characters each.
 - **The world**: three living port cities and six ruins overtaken by the Lattice, Overlook's hub, nodes walked a
   section at a time, the [[Overworld]] ([[Cities]], [[Reach]], [[Layouts]], [[Modules]], [[Islands]], [[Held Map]]).
-- **The fight**: [[Combat]], [[Foes]], [[Enemies]] (the Grey Tithe and the [[Lattice]], territories and arrivals by
-  airship and crown), [[Navmesh]], [[Arts]], [[Factions]], [[Revives]].
+- **The fight**: [[Combat]] with Grace ([[Stamina and Poise Become Grace, After Sekiro's Posture]]), [[Foes]],
+  [[Enemies]] (the Grey Tithe and the [[Lattice]], territories and arrivals by airship and crown), [[Navmesh]],
+  [[Arts]], [[Factions]], [[Revives]].
 - **Gear**: [[Gear]], Vestiges and [[Item Pictures]], house pieces dropping in the world and its dungeons, the
   keepers' screens after Destiny 2's, the [[Shipyard]], [[Guilds]] and [[Outposts]]; the dyes gone through one by one,
   four of them moving (#317).
@@ -187,8 +188,17 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   as it stands; closing them is the owner's.
 - **A format check before a push**: the push guard runs no `cargo fmt --all --check`, so #295's CI failed on
   formatting a push let through; adding it is a new check, the owner's to agree.
+- **Publishing from a branch**: `modules.yml` bakes and publishes to R2 on a push from any branch that touches its
+  paths, and main now holds sprite-forge files among them, so every branch that merges main meets the push guard's
+  refusal. Giving its push trigger `branches: [main]` (a branch can still run it by hand) is a workflow change, the
+  owner's to agree; until then such a merge is pushed with `[skip actions]` on the owner's yes, as #332's were.
 
 ## Next
+
+- **After Grace (#332)**: the waiting foes' line wanders round its target over a minute (on main too), so
+  `crates/foes/tests/groups.rs` checks the first half minute: anchoring it is foe AI work; a rank's yellow health and
+  Grace's pale gold sit close on a foe's plate; `combat/hud.ts` (593 lines), `combat/fighting.ts` (591) and
+  `game/foot.ts` (587) stand near the 600-line cap.
 
 - **The Lattice's suit in every move (#328)**, the owner's report from the Test Room (a pistolet left a
   wearer of the Lattice's armour naked): it was drawn in 82 of the 110 moves every other set has, and a piece not
