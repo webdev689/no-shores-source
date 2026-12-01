@@ -153,6 +153,18 @@ pub fn holders_of(layout: &layout::Layout) -> Vec<[f64; 7]> {
     held.collect()
 }
 
+/// A patrol's breakables as its room lays them: its pots, urns and barrels, and of its light props those of the
+/// families that smash (`dungeon::models::smashed`), in the layout's order, as the page keeps them.
+#[must_use]
+pub fn breakables_of(layout: &layout::Layout) -> Vec<layout::breakables::Breakable> {
+    let smashes = |each: &&layout::breakables::Breakable| {
+        each.prop.is_none_or(|prop| {
+            layout.seating.props.get(prop).is_some_and(|seated| dungeon::models::smashed(seated.model))
+        })
+    };
+    layout.breakables.iter().filter(smashes).cloned().collect()
+}
+
 /// A layout's places: its areas, then its runs at their mouths, but a run named as one of its areas is, whose name
 /// names that area alone.
 #[must_use]

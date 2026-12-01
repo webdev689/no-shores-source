@@ -10,8 +10,22 @@ import { Breach, breachAsked, breachRoom, restoring, toldBreach } from './breach
 import { type Count, MESSAGE_MOST, admitsFrom, counted, tellsTaken } from './budget.ts';
 import { delveAsk } from './delveHost.ts';
 import { entranceOf, joinedRoom, roomName, sessionHash } from './joinRequest.ts';
-import { Keeper, partFrom, TOKEN, TOKEN_WAIT_MS } from './keeping.ts';
+import { type Keep, Keeper, TOKEN, TOKEN_WAIT_MS } from './keeping.ts';
+import { partFrom, partWhenSettled } from './partFrom.ts';
 import { keptRoomOn } from './keptRoom.ts';
+import { landOn } from './islandLanding.ts';
+import { type DwellingHost, cabinArrives, openDwelling } from './dwellingHost.ts';
+import { dwellingOf } from '../client/src/game/decor/dwellings.ts';
+import {
+  AGAIN,
+  ELSEWHERE,
+  LAND_WAIT_MS,
+  MINUTE_MS,
+  PRESENT_EVERY_MS,
+  RENAMED_EVERY_MS,
+  RUN_LINGER_MS,
+  SHUT,
+} from './roomTimes.ts';
 import { OutpostHost, outpostGround } from './outpostHost.ts';
 import { openPassageRoom, passagesOf, websOn } from './passageHost.ts';
 import {
@@ -43,30 +57,6 @@ interface Env {
   /** The accounts' keeper of characters (`accounts/worker.ts`), through a service binding. */
   readonly ACCOUNTS: Service<CharacterKeeper>;
 }
-
-/** A minute, milliseconds: the rooms' clock (`gear::clock`) counts in them. */
-const MINUTE_MS = 60_000;
-
-/** How long an emptied run's room stays as its company left it, through a dropped connection, before it is
- *  forgotten. */
-const RUN_LINGER_MS = 60_000;
-
-/** How often the sea says again who is there: half of how long the accounts keep its word. */
-const PRESENT_EVERY_MS = 30_000;
-/** How often a player's token, sent again, names them anew at most. */
-const RENAMED_EVERY_MS = 5_000;
-
-/** How long a sea island's dungeon holds a player for the sea's word that they landed: a token's wait, a claim's own
- *  waits, and the sea's answer. */
-const LAND_WAIT_MS = 20_000;
-
-/** The close code for a player whose character joined another room. */
-const ELSEWHERE = 4001;
-/** The close code for a player the room turns away and tells why: its gate shuts to their character, or its node is
- *  locked. */
-const SHUT = 4003;
-/** The close code for a player a run cannot keep for now, the accounts not answering: the page joins again. */
-const AGAIN = 1013;
 
 /**
  * One room on Cloudflare: a Durable Object for each room's name (`roomNames.ts`), keeping the room in WebAssembly:
@@ -138,6 +128,8 @@ export class RoomHost extends DurableObject<Env> {
   private aboard: Aboard | null = null;
   /** At a guild's outpost, what stands its plot and runs its players' errands with the accounts. */
   private outpost: OutpostHost | null = null;
+  /** In a home's or a cabin's room, what keeps its pieces and answers its owner's asks (`dwellingHost.ts`). */
+  private dwelling: DwellingHost | null = null;
   /** Where a join stands: a patrol zone's gates crossing to the others (`?from=`) or its landing zones. */
   private places: JoinPlaces = joinPlacesOf(null, false);
 
@@ -222,7 +214,13 @@ export class RoomHost extends DurableObject<Env> {
     if (held.door !== null) setTimeout(() => !held.signed && this.outOfDoor(server), TOKEN_WAIT_MS);
     // In a run no one plays before the room keeps their character, nor in a sea island's dungeon before the sea says
     // they are landed on its island: their inputs are taken in their order and stand still until then.
-    if (privateRun(this.name) || passageRoom(this.name) || this.name.startsWith('sea-dungeon-') || this.outpost)
+    if (
+      privateRun(this.name) ||
+      passageRoom(this.name) ||
+      this.name.startsWith('sea-dungeon-') ||
+      this.outpost ||
+      this.dwelling
+    )
       this.guarded(() => this.room.hold(player, true), false);
     // A sea island's dungeon whose sea never says the player landed sends them off to join again, rather than hold
     // them.
@@ -266,9 +264,11 @@ export class RoomHost extends DurableObject<Env> {
         const owned = this.guarded(() => this.room.own(player, account), false);
         // Kept, a run's player plays; a sea island's dungeon's waits on the sea's word that they are landed.
         if (owned && !this.name.startsWith('sea-dungeon-')) this.guarded(() => this.room.hold(player, false), false);
-        if (owned && this.island) void this.landOn(this.island, player, account);
+        const landing = { name: this.name, ashore: this.ashore, room: this.room, guard, letGo: this.letGo };
+        if (owned && this.island) void landOn(this.env.ROOMS, this.island, player, account, landing);
         if (owned) this.shore.own(player, account, seaRoom(this.name));
         if (owned) void this.aboard?.owned(player, account);
+        if (owned) this.dwelling?.owned(player, account);
         return owned;
       },
     });
@@ -283,7 +283,7 @@ export class RoomHost extends DurableObject<Env> {
     // The game's nodes, dungeons, islands and the sea keep characters (at sea, with their ship's hurts): the Test
     // Ground grants gear to try it, a test room gives its test character, and a fleet room is the World Editor's.
     const seas = seaRoom(name);
-    const kinds = ['node-', 'sea-dungeon-', 'region-dungeon-', 'isle-', 'passage-'];
+    const kinds = ['node-', 'sea-dungeon-', 'region-dungeon-', 'isle-', 'passage-', 'home-', 'cabin-'];
     const keeps = kinds.some((kind) => name.startsWith(kind)) || seas !== null;
     const away = (player: number, why?: string, rejoinable?: boolean) => {
       const socket = [...this.players].find(([, held]) => held.player === player)?.[0];
@@ -331,6 +331,15 @@ export class RoomHost extends DurableObject<Env> {
       this.island = opened?.island ?? null;
       this.shore.stand(placeOf(this.name, null, this.island));
       return opened?.opened ?? false;
+    }
+    if (dwellingOf(name)) {
+      const send = (player: number, words: string) =>
+        [...this.players].find(([, held]) => held.player === player)?.[0].send(words);
+      const saveWith = (player: number, keep: Keep) => this.keeper?.saveWith(player, keep) ?? Promise.resolve(false);
+      this.dwelling = await openDwelling({ name, room: this.room, accounts: this.env.ACCOUNTS, send, saveWith });
+      this.keeper?.behindGate((account) => this.dwelling?.gate(account) ?? Promise.resolve(''));
+      if (dwellingOf(name)?.kind === 'cabin') this.keeper?.judgingArrivals(cabinArrives(name));
+      return this.dwelling !== null && this.room.reseed(seeds);
     }
     const node = /^node-(.+)$/.exec(name)?.[1];
     // A guild dungeon's run opens only while its guild's Delve Gate stands at its tier (`delveHost.ts`).
@@ -391,30 +400,6 @@ export class RoomHost extends DurableObject<Env> {
       this.guarded(() => this.room.standAtSpawn(held.player), false);
   }
 
-  /** Asks the sea whether a player's account is landed on this room's island: landed, they may scavenge and gather, a
-   *  new landing a new visit, and in its dungeon play; not, they are let go. A sea that does not answer lets nobody go
-   *  from the island, and lands nobody; its dungeon lets them go to join again, as it plays no one the sea has not
-   *  answered for. */
-  private async landOn(
-    island: { readonly id: number; readonly seed: string; readonly sea: string },
-    player: number,
-    account: string,
-  ): Promise<void> {
-    const landed = await this.env.ROOMS.getByName(island.sea)
-      .landed(island.id, island.seed, account)
-      .catch(() => null);
-    if (landed !== null && landed > 0) {
-      this.ashore.add(player);
-      this.guarded(() => this.room.hold(player, false), false);
-      this.guarded(() => this.room.land(account, landed), false);
-      return;
-    }
-    const dungeon = this.name.startsWith('sea-dungeon-');
-    const socket = [...this.players].find(([, held]) => held.player === player)?.[0];
-    if (socket && landed === 0) this.dismiss(socket, 1008, 'your ship does not lie at this island');
-    else if (socket && dungeon) this.dismiss(socket, AGAIN, 'the sea did not answer');
-  }
-
   private message(socket: WebSocket, message: string | ArrayBuffer): void {
     const held = this.players.get(socket);
     // A flood still arriving when its socket was let go of costs nothing more.
@@ -454,6 +439,8 @@ export class RoomHost extends DurableObject<Env> {
       this.guarded(() => this.room.noneKept(player), undefined);
     }
     if (!within) return this.dismiss(socket, 1008, 'too many messages');
+    if (typeof message === 'string' && this.dwelling && message.startsWith('{') && message.length <= MESSAGE_MOST)
+      return void this.dwelling.heard(player, message).catch((error: unknown) => console.error('dwelling:', error));
     const taken = tellsTaken(count) ? this.guarded(() => this.room.taken(count.taken), new Uint8Array()) : null;
     if (taken?.length) socket.send(taken);
     // The token again, from a player who took a username since: they are named anew, once in a while at most.
@@ -474,6 +461,12 @@ export class RoomHost extends DurableObject<Env> {
     if (answer !== 'taken' && answer !== 'too soon' && answer !== 'refused') this.dismiss(socket, 1008, answer);
   }
 
+  /** Lets a player go by their number, if their socket is still here. */
+  private readonly letGo = (player: number, code: number, reason: string): void => {
+    const socket = [...this.players].find(([, held]) => held.player === player)?.[0];
+    if (socket) this.dismiss(socket, code, reason);
+  };
+
   /** Closes a socket and takes its player out at once, so no snapshot is sent to it while it closes. */
   private dismiss(socket: WebSocket, code: number, reason: string): void {
     this.left(socket);
@@ -485,6 +478,7 @@ export class RoomHost extends DurableObject<Env> {
     if (!held) return;
     this.players.delete(socket);
     this.ashore.delete(held.player);
+    this.dwelling?.left(held.player);
     this.shore.left(held.player);
     const token = held.token;
     // After any word on the water still in flight, so leaving is the last the accounts hear.
@@ -492,9 +486,7 @@ export class RoomHost extends DurableObject<Env> {
       void (held.presenting ?? Promise.resolve()).then(() => this.env.ACCOUNTS.present(token, null)).catch(() => false);
     const keeper = this.tester ?? this.keeper;
     const part = () => partFrom(this.room, keeper, held.player, (call) => this.guarded(call, undefined));
-    // At an outpost, the last save waits for what the player's errands give back.
-    if (this.outpost) void this.outpost.settled(held.player).then(part);
-    else part();
+    partWhenSettled({ outpost: this.outpost, dwelling: this.dwelling }, held.player, part);
     this.breach?.left(held.player);
     const others = this.open().filter((each) => each !== socket);
     if (others.length === 0 && this.ticking) {

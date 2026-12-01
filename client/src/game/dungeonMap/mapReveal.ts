@@ -16,9 +16,20 @@ export const REVEAL = { trailM: 1, everyS: 0.2, fillM: 3, sightM: 20, rays: 144,
 /** A solid as sight meets it: its footprint and the heights it stands between (m). */
 type Solid = { minX: number; minY: number; maxX: number; maxY: number; bottom: number; top: number };
 
-/** A layout's solids, each box's footprint, bottom and top. */
+/** A layout's solids, each box's footprint, bottom and top; and the hidden vault's walls, so the map shows its room
+ *  only once the player walks into it. Sight is sampled a step apart, so a wall is taken as thick as a step and as
+ *  wide as its doorway's whole side, jambs and all, which no line slips past. */
 function solidsOf(layout: DungeonLayout): Solid[] {
-  return layout.boxes.map(([minX, minY, maxX, maxY, bottom, top]) => ({ minX, minY, maxX, maxY, bottom, top }));
+  const solids = layout.boxes.map(([minX, minY, maxX, maxY, bottom, top]) => ({ minX, minY, maxX, maxY, bottom, top }));
+  for (const [kind, [minX, minY, maxX, maxY, bottom, top]] of layout.breakables ?? []) {
+    if (kind !== 0) continue;
+    const jambs = layout.cell / 2 - layout.doorway.half;
+    const alongX = maxX - minX >= maxY - minY;
+    const thick = (low: number, high: number) => Math.max(0, REVEAL.sightStep - (high - low)) / 2;
+    const [growX, growY] = alongX ? [jambs, thick(minY, maxY)] : [thick(minX, maxX), jambs];
+    solids.push({ minX: minX - growX, minY: minY - growY, maxX: maxX + growX, maxY: maxY + growY, bottom, top });
+  }
+  return solids;
 }
 
 /** The walked and seen cells of one dungeon, storey-major, and the trail they were found from. */

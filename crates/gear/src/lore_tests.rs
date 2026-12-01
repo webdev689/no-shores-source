@@ -146,3 +146,21 @@ fn each_houses_book_gives_a_chapter_for_every_task_of_its_road_in_order_the_last
         assert_eq!(tasks, road_tasks, "{}: a chapter a task, in the road's order", book.id);
     }
 }
+
+#[test]
+fn each_hidden_vault_opened_gives_the_next_chapter_of_the_walls_book_in_order_and_none_once_all_are_held() {
+    let file = lore();
+    let book = file.books.iter().find(|book| book.id == "what-the-walls-kept").expect("the walls' book");
+    assert_eq!(book.chapters.len(), 12);
+    assert!(book.chapters.iter().all(|chapter| chapter.found == Found::HiddenVault), "every chapter in a hidden vault");
+    let mut character = Character::starting();
+    for chapter in &book.chapters {
+        let key = key_of(&book.id, &chapter.id);
+        assert_eq!(character.find_hidden_lore(file), Some(key.clone()), "in reading order");
+        assert!(character.finds_lore(&key));
+    }
+    assert_eq!(character.find_hidden_lore(file), None, "none once all twelve are held");
+    let mut missing_one = Character::starting();
+    missing_one.keep_lore(&key_of(&book.id, &book.chapters[0].id));
+    assert_eq!(missing_one.find_hidden_lore(file), Some(key_of(&book.id, &book.chapters[1].id)), "the first not held");
+}

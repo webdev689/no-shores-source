@@ -76,6 +76,9 @@ export function dungeonPipelines(gpu: Gpu): DungeonPipelines {
       { binding: 3, visibility: SHADER_STAGE.fragment, sampler: { type: 'filtering' } },
       { binding: 4, visibility: SHADER_STAGE.fragment, buffer: { type: 'read-only-storage' } },
       { binding: 5, visibility: SHADER_STAGE.fragment, buffer: { type: 'read-only-storage' } },
+      // the props' surfaces (surfaces.ts) the plain colours wear, and their sampler
+      { binding: 6, visibility: SHADER_STAGE.fragment, texture: { sampleType: 'float', viewDimension: '2d-array' } },
+      { binding: 7, visibility: SHADER_STAGE.fragment, sampler: { type: 'filtering' } },
     ],
   });
   const module = gpu.device.createShaderModule({ code: DUNGEON_SHADER });

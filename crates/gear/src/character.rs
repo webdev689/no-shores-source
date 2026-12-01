@@ -5,7 +5,7 @@
 
 use crate::catalogue::catalogue;
 use crate::item::Item;
-use crate::kinds::{Group, Kind, Slot, Stock};
+use crate::kinds::{Kind, Slot, Stock};
 use crate::power;
 use crate::rarity::Rarity;
 use crate::source::Source;
@@ -283,6 +283,9 @@ pub struct Character {
     /// level: laid for their player, never kept here nor saved.
     #[serde(skip)]
     pub laid: Option<Vec<(crate::item::Item, u8)>>,
+    /// The furniture they own to decorate with, by its catalogue id, each with how many (`furniture.rs`).
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub furniture: std::collections::BTreeMap<String, u16>,
     /// The Ammo boxes walked over and taken in this room, which the page plays the ammo pickup by, never saved: the
     /// ammunition cannot tell, as a shot spent in the same tick hides what a box gave back.
     #[serde(skip)]
@@ -400,6 +403,7 @@ impl Character {
             last: None,
             passage: None,
             atheric_bounties: crate::atheric_bounty::Bounties::default(),
+            furniture: std::collections::BTreeMap::new(),
             laid: None,
             boxes_taken: 0,
             testing: false,
@@ -525,52 +529,6 @@ impl Character {
     #[must_use]
     pub fn attack(&self, loadout: Slot) -> Option<u32> {
         self.worn(loadout).and_then(Item::attack)
-    }
-
-    /// The traits the gear worn gives while a loadout is drawn (`Slot::Melee` or `Slot::Ranged`), each once however
-    /// many items give it: the armour's and that loadout's. A loadout is one item with one set of perks, so the other
-    /// one's wait until it is drawn.
-    #[must_use]
-    pub fn traits(&self, drawn: Slot) -> Vec<&str> {
-        let mut traits: Vec<&str> = self.drawing(drawn).flat_map(Item::active_traits).collect();
-        traits.sort_unstable();
-        traits.dedup();
-        traits
-    }
-
-    /// Whether the gear worn gives a trait while a loadout is drawn.
-    #[must_use]
-    pub fn has_drawn_trait(&self, id: &str, drawn: Slot) -> bool {
-        self.drawing(drawn).any(|item| item.active_traits().any(|active| active == id))
-    }
-
-    /// Whether the armour worn gives a trait, whichever loadout is drawn.
-    #[must_use]
-    pub fn has_trait(&self, id: &str) -> bool {
-        self.all_worn()
-            .any(|(slot, item)| slot.group() == Group::Armour && item.active_traits().any(|active| active == id))
-    }
-
-    /// Whether the gear worn gives a trait at its Forged grade while a loadout is drawn: a piece of the armour or that
-    /// loadout giving it forges it (`Item::forges`), whatever else gives it plain.
-    #[must_use]
-    pub fn forged_drawn_trait(&self, id: &str, drawn: Slot) -> bool {
-        self.drawing(drawn).any(|item| item.forges(id) && item.active_traits().any(|active| active == id))
-    }
-
-    /// Whether the armour worn gives a trait at its Forged grade, whichever loadout is drawn.
-    #[must_use]
-    pub fn forged_trait(&self, id: &str) -> bool {
-        self.all_worn().any(|(slot, item)| {
-            slot.group() == Group::Armour && item.forges(id) && item.active_traits().any(|active| active == id)
-        })
-    }
-
-    /// Everything worn that gives its traits while a loadout is drawn: the armour and that loadout; never the ship's
-    /// modules, whose traits are the ship's (`ship_traits`).
-    fn drawing(&self, drawn: Slot) -> impl Iterator<Item = &Item> {
-        let gives = move |slot: &Slot| slot.group() == Group::Armour || *slot == drawn;
-        self.all_worn().filter(move |(slot, _)| gives(slot)).map(|(_, item)| item)
     }
 
     /// Adds XP to the player and to the items that earn it, a tenth more with Scholar worn. Past level 20 every

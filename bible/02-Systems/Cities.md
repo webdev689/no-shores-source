@@ -20,6 +20,7 @@ code:
   - content/world/social.json
   - crates/city/src/courtyard.rs#courtyard
   - crates/city/src/hub/mod.rs#overlook
+  - crates/city/src/hub/homes.rs#homes
   - crates/city/src/hub/ground.rs#walks
   - crates/city/src/hub/walks.rs#floors
   - crates/city/src/hub/dress.rs#dress
@@ -312,30 +313,31 @@ whole arrays (504 layers, some 44 MB), the least lately worn let go first (`kept
 and water are painted in the shader on the texels a picture would have, 24 a metre
 ([[The Hub's Fidelity Goes Beyond the Limits, by Procedural Textures]]): wrought iron's hammer marks, pits and rust,
 most on what faces up; gilding burnished and worn through to the bronze; bone's grain and yellowing; cloth's dye under
-a weave of uneven threads, taken unevenly; still water (`water`: a fountain, a trough) deep green-blue, its face
-stirring slowly. A picture is lighter or darker in patches some metres wide, so its repeats do not line up. A walk's
-flagstones (`path`) wear their own picture over the paving's, the flags in courses, lighter and warmer, so a way reads
-apart from the ground; a garden's lawn (`lawn`) and a working yard's trodden earth (`earth`) wear their climate's own
-grass and dirt. A lawn and earth take their pattern on top from the world, not the piece, so their pieces join as one
-surface where they meet or overlap (`solidMesh.ts`, `grounded`). The plan names a grain for each walk piece and for
-the hub's paving (`grains`: a turn within a half turn, so a walk laid either way along one line runs one, a point on
-its middle line, and the width whole pictures fit across; `walkGrain.ts`), and a top with a grain takes its pattern
-from it. A walk's flags run along it, whole pictures across it from edge to edge and measured along it from the city's
-origin, so its pieces join along its way while a diagonal walk's courses still run with it. Where walks meet, the
-round and fillets take the grain of the walk on top there, so it runs on unbroken and the others meet it at its edge:
-a walk running straight through the joint, capped there where another stands over it, else the one standing highest.
-The plaza's paving and the walks' floors beside it share one grain, so the pattern carries across their seams. Every
-other piece of flagstones (a round's border) keeps the world's pattern. Pieces of a different grain never lie level: a
-joint's pieces stand 2 mm over the world's flagstones and over every other joint's they reach, the walks' strips over
-every joint and over each other walk leaving the same joint, and a cap over them all; a stone band laid across another
-in the paving stands 5 mm over it. The glow is lit warm and unshaded, brighter at night, moving with its own light
-([[Sky]], "Lamps"). Each glowing solid gives light by its shape and size (`cityLights.ts`,
-[[Lights as Claude Builds Them]]): coals (a brazier's, a hoop's, a pyramid's camp fire, a watchtower's) burn the
-game's fire on them, as tall as they are wide and a fifth more, casting its own light; a lantern (narrower than 0.65
-m: a station's, a courtyard's, a mail rack's, a lamp post's at each of its glows) shows no flame, its glass glowing
-and flickering with its lamp at the glass ([[An Enclosed Light Hides Its Flame]]); a sconce's candle and a wall
-brazier, and the raised lamp of the Beacon's keeper's statue, burn the game's fire where their mesh's glowing flame
-stands, lit by a fire's lamp, the glowing shape itself
+a weave of uneven threads, taken unevenly. Gold, iron, bone and every cloth also wear their surface over that, gilt
+brass, wrought iron, bone and the weave ([[Procedural Textures]], "The props' surfaces"), read at the same uv; still
+water (`water`: a fountain, a trough) deep green-blue, its face stirring slowly. A picture is lighter or darker in
+patches some metres wide, so its repeats do not line up. A walk's flagstones (`path`) wear their own picture over the
+paving's, the flags in courses, lighter and warmer, so a way reads apart from the ground; a garden's lawn (`lawn`) and a
+working yard's trodden earth (`earth`) wear their climate's own grass and dirt. A lawn and earth take their pattern on
+top from the world, not the piece, so their pieces join as one surface where they meet or overlap (`solidMesh.ts`,
+`grounded`). The plan names a grain for each walk piece and for the hub's paving (`grains`: a turn within a half turn,
+so a walk laid either way along one line runs one, a point on its middle line, and the width whole pictures fit across;
+`walkGrain.ts`), and a top with a grain takes its pattern from it. A walk's flags run along it, whole pictures across it
+from edge to edge and measured along it from the city's origin, so its pieces join along its way while a diagonal walk's
+courses still run with it. Where walks meet, the round and fillets take the grain of the walk on top there, so it runs
+on unbroken and the others meet it at its edge: a walk running straight through the joint, capped there where another
+stands over it, else the one standing highest. The plaza's paving and the walks' floors beside it share one grain, so
+the pattern carries across their seams. Every other piece of flagstones (a round's border) keeps the world's pattern.
+Pieces of a different grain never lie level: a joint's pieces stand 2 mm over the world's flagstones and over every
+other joint's they reach, the walks' strips over every joint and over each other walk leaving the same joint, and a cap
+over them all; a stone band laid across another in the paving stands 5 mm over it. The glow is lit warm and unshaded,
+brighter at night, moving with its own light ([[Sky]], "Lamps"). Each glowing solid gives light by its shape and size
+(`cityLights.ts`, [[Lights as Claude Builds Them]]): coals (a brazier's, a hoop's, a pyramid's camp fire, a
+watchtower's) burn the game's fire on them, as tall as they are wide and a fifth more, casting its own light; a lantern
+(narrower than 0.65 m: a station's, a courtyard's, a mail rack's, a lamp post's at each of its glows) shows no flame,
+its glass glowing and flickering with its lamp at the glass ([[An Enclosed Light Hides Its Flame]]); a sconce's candle
+and a wall brazier, and the raised lamp of the Beacon's keeper's statue, burn the game's fire where their mesh's glowing
+flame stands, lit by a fire's lamp, the glowing shape itself
 left undrawn (`OPEN_MODULE_FLAMES`, `solidMesh.ts`, [[A Player's Feedback as Claude Acts On It]]), so the flame seen is
 the drawn fire alone; the Beacon's 22 m glass burns eight great fires round its foot and lights one great lamp; a
 lantern room wider than 2 m (a lighthouse's) is its glass alone; a dome (a sunstone) breathes. A city's lights are laid
@@ -401,6 +403,16 @@ SwiftShader at 1280 x 720:
 | The Beacon, 280 m off | 462,486 | 153 |
 | The sea, 3 km off the harbour | 413,188 | 3 |
 | 400 m up, 8 km out | 415,338 | 3 |
+
+## Homes
+
+Overlook's homes are the plank doors under the arcades of the hub's two stone ranges (`hub::homes`): each plain range
+(`tools/modules/ranges.py`) sets a door under every other arch on its arcade's back wall, three to a range, three
+ranges a side, eighteen in all. They are named by their range, `west` on the West Court's side and `east` on the Forge
+Yard's, and numbered from the sea landward, `west-1` to `east-9`; the plan holds each door's middle, where one stands
+1.2 m before it on the walked floor under the arcade, and the way they face to it, which the page reads to offer it
+and the city crate's test checks stands clear on the ring. Each is bought, entered and decorated as [[Decorating]]
+says.
 
 ## Ruins
 

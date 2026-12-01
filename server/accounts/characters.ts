@@ -14,6 +14,7 @@ import type { Stuff } from '../../client/src/game/guild/outpostLaw.ts';
 import { type Deposited, deliver, deposit, outpostFor, soundHorn, takeStores } from './outpostStores.ts';
 import { guildTagOf, present, usernameOf } from './people.ts';
 import { hashOf } from './secrets.ts';
+import { type DwellingChange, type Home, MARKED, dwellingKept, dwellingKeeping, homeOf } from './homes.ts';
 
 /** How long a hold lasts past its room's last save. */
 export const HOLD_MS = 60_000;
@@ -79,6 +80,12 @@ export interface Characters {
   /** The account a session's token is for and its username, when it is a developer's (`developers.ts`); null
    *  otherwise, or when the token is no session. */
   developer(token: string): Promise<{ account: string; name: string | null } | null>;
+  /** What a home's or a cabin's room asks (`homes.ts`): who owns a home, a dwelling as kept, and a change to one kept
+   *  in one batch with its asker's save: kept, refused (the dwelling or the home is no longer as the change needs,
+   *  and nothing is saved), or lost (another holds the character now). */
+  home(key: string): Promise<Home | null>;
+  dwelling(space: string): ReturnType<typeof dwellingKept>;
+  settleDwelling(change: DwellingChange): Promise<'kept' | 'refused' | 'lost'>;
 }
 
 /** The characters on a database, with a clock, a way to wait and the bot that says who is a developer. */
@@ -108,14 +115,14 @@ export function characters(
   });
   // The account's vault, saved beside its character only while `holder` still holds it (the vault's statement goes
   // first in each batch, as a release lets the holder go).
-  const vaultSaved = (account: string, holder: string, vault: string) =>
+  const vaultSaved = (account: string, holder: string, vault: string, also = '', ...more: unknown[]) =>
     database
       .prepare(
         `INSERT INTO vaults (account_id, body, saved_at) SELECT ?1, ?2, ?3
-         WHERE EXISTS (SELECT 1 FROM characters WHERE account_id = ?1 AND holder = ?4)
+         WHERE EXISTS (SELECT 1 FROM characters WHERE account_id = ?1 AND holder = ?4) ${also}
          ON CONFLICT (account_id) DO UPDATE SET body = excluded.body, saved_at = excluded.saved_at`,
       )
-      .bind(account, vault, now(), holder);
+      .bind(account, vault, now(), holder, ...more);
   return {
     /** Those a player may share a run's room with, whom it lets in beside them: their company's members longest there
      *  first, or the player alone, then those it was found for with them. */
@@ -130,6 +137,32 @@ export function characters(
     takeStores: (account, room, stuff, amount, rid) => takeStores(database, account, room, stuff, amount, now(), rid),
     soundHorn: (account, room, rid) => soundHorn(database, account, room, now(), rid),
     outpost: (room) => outpostFor(database, room),
+    home: (key) => homeOf(database, key),
+    dwelling: (space) => dwellingKept(database, space),
+    /** Keeps a dwelling's change, its asker's character and the account's vault in one batch: all of it, or none. */
+    async settleDwelling(change) {
+      const { account, holder, body, vault, space, rid } = change;
+      if (body.length > BODY_MOST || vault.length > BODY_MOST) return 'refused';
+      const saved = await database.batch([
+        ...dwellingKeeping(database, change, now()),
+        vaultSaved(account, holder, vault, `AND ${MARKED(5, 6)}`, space, rid),
+        database
+          .prepare(
+            `UPDATE characters SET body = ?1, held_until = ?2, saved_at = ?3 WHERE account_id = ?4 AND holder = ?5
+             AND ${MARKED(6, 7)}`,
+          )
+          .bind(body, now() + HOLD_MS, now(), account, holder, space, rid),
+      ]);
+      if (saved.at(-1)?.meta.changes === 1) {
+        await creditGuild(database, account, body).catch((error: unknown) => console.error('guild credit:', error));
+        return 'kept';
+      }
+      const holds = await database
+        .prepare('SELECT 1 FROM characters WHERE account_id = ?1 AND holder = ?2')
+        .bind(account, holder)
+        .first();
+      return holds ? 'refused' : 'lost';
+    },
     async developer(token) {
       const account = await live(token);
       if (account === null || !(await isDeveloper(database, bot, account))) return null;

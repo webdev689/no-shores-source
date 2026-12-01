@@ -9,14 +9,13 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 
 ## Open pull requests
 
-- #323 The subreddit's own app, laid out like the Discord
 - #159 The rooms' worker tests wait for what they check, not for the clock
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
 - #277 The game's copy on GitHub Pages starts again at webdev689.github.io: the bucket answers it and a sign-in comes
   back to it
 - #292 Hand-off: #285 merged and deployed
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
-- #305 Character creation gains Skyrim's hair and beards, and one standard brow (draft)
+- #311 Unique furniture across the game, a furniture keeper in Overlook, and a Compendium tab (draft)
 
 ## Built
 
@@ -112,6 +111,11 @@ yet played by hand or with other players in a deployed room.
 
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
+- **#301, then #311, to merge**: both drafts, CI green on their heads (Next); #311 is stacked on #301. Drafts to read:
+  the lore book "What the Walls Kept" (twelve chapters, `content/lore/lore.json`); the calls notes
+  [[Decorating and Homes as Claude Builds Them]], [[The Hidden Vaults and Breakables as Claude Builds Them]] and
+  [[Prop Textures as Claude Paints Them]]; and #311's "Unique Furniture as Claude Drafts It" (the 24 pieces, Hollis
+  Thorne the Cabinetmaker, and every source's rate).
 - **Mission 1 live**: walk it in the Test Room (its three entries: the whole mission, the introduction alone, the
   caves), then say whether it ships live; shipping it is `"live": true` in `content/quests/missions.json`
   ([[Mission 1 Plays in the Test Room Before It Ships Live]]).
@@ -125,8 +129,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   `DEVVIT_AUTH_TOKEN` and the variable `REDDIT_SUBREDDIT` are set up (unchecked: a session cannot read them). Once #323
   is merged and the app updated, pick No Shores: set up the subreddit in the subreddit's moderator menu and follow the
   checklist it opens.
-- **Branches**: delete `ccr-9e470c58-pm6nyz` (#211, merged) and `ccr-c7c30290-wwnvc5` (#221, merged); a session
-  cannot.
+- **Branches**: delete `ccr-9e470c58-pm6nyz` (#211, merged) and `ccr-c7c30290-wwnvc5` (#221, merged), and once #301
+  merges `textures` and `breakables-out` (both whole in it); a session cannot.
 - **The repository is public, under webdev689**: `main` has no protection. In Settings: a ruleset on `main` (a pull
   request and the `check` status, no force-push or deletion); secret scanning with push protection, private
   vulnerability reporting and Dependabot alerts; Actions asking approval for outside contributors, with a read-only
@@ -179,6 +183,24 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **#301 (draft), branch `ccr-ed63f3c3-qjwoc1`**, tested offline only, CI green: decorating (Overlook's homes, the
+  cabin, DFO's placer), every dungeon's hidden vault (a story mission's run too), the dungeons' and the patrols'
+  breakables with the break's dust, and the props' procedural textures. Audited by four reviewers, each finding fixed by
+  its own worker and merged. The cabin's mesh is published (`ships` run 114) and drawn by it.
+  - Not pictured: a city's stall, banner and lamp (Overlook's hub never draws whole headless); a dungeon's pots; a
+    mission's cracked wall.
+  - To judge as a player sees it: the break's dust reads as a large opaque cloud from close by; the outpost hall's
+    shields are flat discs; a Breach gate's side walls are near black; a candle's wax sinks into its table.
+  - Frame cost on a real GPU: the props' surfaces; falling pieces rebuild the smashed mesh each frame.
+  - The ships run builds the Sloop as mesh `49355ee0…`, which ships.json does not name (`b68a71f6…`); R2 serves both.
+  - Near the 600-line cap: worker.ts, keeping.ts, game.ts, gameFrame.ts, cityView.ts and isleView.ts.
+- **#311 (draft), branch `claude/ccr-ed63f3c3-qjwoc1-v76a5f`, on #301**, tested offline only
+  (its decision note in `bible/05-Decisions`): 24 unique pieces, each a
+  model of its own, found from the factions' packages, Elite and Abyss dungeons, public events and the raid, the
+  Breach, world foes and every hidden vault; Hollis Thorne sells the ordinary pieces in the West Court; decorating
+  places what is held; a "Found:" toast; the Compendium's Furniture tab, each piece pictured from its model.
+  - To judge: the Thunderhead Basin's cloud reads as lumps of stone; the counter has no shop sign; the keeper stands
+    in the West Court, not an alcove (a call). Not seen on a real GPU or in a deployed room.
 - **Mission 1, Under the Downs (#316, merged on the owner's yes; the rooms, the accounts, the page and the site
   deployed, the bot and the desktop app with nothing to deploy)**, held for the Test Room
   ([[Mission 1 as Claude Builds It]], [[Mission 1 Plays in the Test Room Before It Ships Live]]): tested offline only,

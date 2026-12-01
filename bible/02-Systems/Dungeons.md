@@ -3,6 +3,9 @@ type: system
 status: live
 code:
   - crates/dungeon/src/lib.rs#of_patrol
+  - crates/dungeon/src/hidden.rs#hidden_walls
+  - crates/room/src/breakables.rs#Breakables
+  - client/src/game/dungeonBreakables.ts#breakablesMesh
   - crates/room/src/playlist_run.rs#playlist_run
   - crates/dungeon/src/lib.rs#style_of
   - crates/dungeon/src/names.rs#named
@@ -237,7 +240,17 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
 - **The vaults** (`vaults`): one in a dungeon of two or three blocks, two in one of four or five, each a room off the
   main way but the way in's and the end, on the deepest storey it can, a dead end first, then the farthest along the
   walk. Before a vault is furnished, its first open cell away from its doorways with a rock wall no torch hangs on is
-  kept clear (`keep_chest_place`), so its gold chest always has a place.
+  kept clear (`keep_chest_place`), so its gold chest always has a place; a vault of one cell, which has none away from
+  its doorway, stands its chest in that cell.
+- **The hidden vault** (`hidden`, `hidden.rs`; [[Every Dungeon Hides a Vault Behind a Cracked Wall]], Claude's calls in
+  [[The Hidden Vaults and Breakables as Claude Builds Them]]): every forged dungeon hides one vault behind cracked
+  walls, the first of its vaults whose walling off leaves every other room the walk reaches still reached from the way
+  in. Where none is, the off-way room that can be walled off, nearest the vaults' order, takes the last vault's place;
+  where no room off the main way can be (a dungeon of two blocks now and then), a vault of 2 by 2 cells, else 1 by 2,
+  else 1 by 1, is carved into the rock one corridor cell from a room but the way in's and the end (the way in's, in a
+  dungeon of two rooms alone), a ring of rock round it, before the dungeon is lit, and lit by a torch of its own. Its
+  walls (`hidden_walls`) stand one in each of its doorways, filling the 1.6 m between the jambs, as deep as they are
+  on the corridor's side, from the floor to the doorway's frame. A hand-made dungeon hides none, holding no vault.
 - **The way in** is in the first room of the way in's block that has a cell with rock beside it, at the cell nearest
   its middle, its quiet cells first: the exit door stands on that rock (never a stone), 1.4 m wide and 2.4 m high, and
   a body arrives 0.4 m past that cell's middle, about 2 m in from the door, facing into the room.
@@ -472,8 +485,9 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   seals are broken: "Encounters") alone on the end room's cell nearest its middle; a band of
   two to four in each other room past the way in's, one foe for each ten of its cells (`posts_for`), on its free cells
   nearest its middle, its quiet cells first, round its props. When the bands and the Reeve would pass the room's 24
-  foes, the rooms of the main way stand theirs first, the most that fit spread evenly along it; then each vault while
-  foes remain, so a vault is guarded; then the other rooms, the most that fit spread evenly along the walk.
+  foes (never in the hidden vault, which its walls keep shut), the rooms of the main way stand theirs first, the most
+  that fit spread evenly along it; then each vault while foes remain, so a vault is guarded; then the other rooms, the
+  most that fit spread evenly along the walk.
 - **The cache** stands 1.6 m from the end foe's post, facing it, the first of the eight ways round it, north first,
   that is open floor with nothing between where the whole chest the page draws keeps clear: 0.9 m wide and reaching
   0.82 m behind its front with its lid thrown open, it keeps off rock and every solid, and out of the portal's cell
@@ -488,19 +502,40 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   calls in [[Chests and Searchable Containers as Claude Builds Them]]): every dungeon's room, whatever runs it, lays
   the places a chest may stand (`of_dungeon`): against each rock wall of each cell of every room past the way in's but
   the end, and never an Elite Dungeon's seal's room, its back 0.5 m off the wall and facing into the room, its box
-  (0.9 by 0.5 m) clear of rock and every solid; none on a doorway's cell, the way in's or the portal's, one holding a
-  prop, a fixture or a landmark, or under a torch (`against_walls`). It stands a chest for each storey of each block
-  (`dungeon_chests`), each in a room of its own, the dead ends its generator names first (`chest_rooms`) and then
-  rooms drawn on the room's loot seed, and where rooms run short a room holds a second, two cells from every other;
-  a vault's chest in each of its generator's vaults (no seal's room is a vault), against the wall its furnishing kept
-  clear (`stand_vault`), and no plain chest there. Each draw rolls on a lane of its own,
-  wider than the most chests a dungeon stands. A dungeon's chest pays more than a patrol's, a vault's the most, but of
-  the island's resource less, half what it held ([[Gear]], "A find";
+  (0.9 by 0.5 m) clear of rock and every solid; none on a doorway's cell (but a room's only cell), the way in's or the
+  portal's, one holding a prop, a fixture or a landmark, or under a torch (`against_walls`). It stands a chest for each
+  storey of each block (`dungeon_chests`), each in a room of its own, the dead ends its generator names first
+  (`chest_rooms`) and then rooms drawn on the room's loot seed, and where rooms run short a room holds a second, two
+  cells from every other; a vault's chest in each of its generator's vaults (no seal's room is a vault), against the
+  wall its furnishing kept clear (`stand_vault`), and no plain chest there; the hidden vault's chest is the best a
+  dungeon holds, refused and sent to no page while every wall of its room stands, as is any container searchable in it.
+  Each draw rolls on a lane of its own, wider than the most chests a dungeon stands. A dungeon's chest pays more than a
+  patrol's, a vault's the most, but of the island's resource less, half what it held ([[Gear]], "A find";
   [[A Character Carries 999 of Each Material, and Dungeons Give Half the Island's Resource]]). Each player's gear counts
   the chests they have opened of all it stands, and the screen names them under the place's name ("Chests 2 of 5"). It
   makes one of its props of the holding families in four searchable, 16 at most, none in a seal's room nor one that rock
   and solids leave no body room to stand beside. All are drawn again as the cache shuts, when the end foe stands again,
   never at an Abyss wipe. Each player opens each once, as a patrol's ([[Server]], "Chests and containers").
+- **The hidden vault's walls** (`breakables.rs`): solids of the room's ground after the Forge's boxes, so a body, a
+  shot and a look stop at them, and the navmesh is baked with them standing. Any player's hit breaks one: a swing
+  whose stroke reaches its face nearest them, a shot stopping within 0.15 m of it, and each Art that strikes (an orb
+  or a bolt that touches it, spent on it; Arc Lash's cone, the Dawnflare's path and Dusk Daggers' ring that reach it);
+  a foe's blow never does. One broken drops out of the ground, every player is told (`Broke`), and the snapshot
+  carries what is broken, a bit each (`broken`). They stand again as the chests are drawn again, never at an Abyss
+  wipe, a wall waiting while a living player stands in its box or in the vault. Opening the vault's chest pays the
+  hidden vault's grade ([[Gear]], "A find") and the next chapter of "What the Walls Kept" ([[Lore]]).
+- **What smashes** (`models::smashed`; [[More Things Break, Inside and Outside the Dungeons, as in Zelda and Diablo]]):
+  its light props, benches, chairs, tables, cabinets, shelves, racks and crates no more than 2 m across and 1.6 m high,
+  but in an Elite Dungeon's seals' rooms and its end room and but a piece candles burn on, are breakables after the
+  walls. Any player's hit smashes one as it breaks a wall, and every player's gear is sent again; one searchable pays
+  its search to whoever smashed it, once, and is searchable to no one while it lies smashed, keeping its number if it
+  is drawn again (`Breakables::lies_smashed`); one smash in five turns up
+  a search's Aurem, an Ammo box, a healing drink or now and then a Minor's Vestige ([[Gear]], "A find"). They stand
+  again with the walls.
+- **Its pots, urns and barrels** (`dungeon_pots.rs`): one to three in a cluster in a room's corners, one cluster for
+  each nine cells, one to three, never on a doorway's, the way in's, the portal's or the main way's cell nor in the
+  way in's, the end's, a seal's or a vault's room: clay in the crypts, sanctums and barrows, barrels in the mines,
+  a mix in the rest. They break as the light props do, after them on the wire.
 - **The entrances**: a patrol's room lays its six dungeons' entrances as it starts ([[Server]], "A patrol"), from
   the node's id, beside its ways and never on them
   ([[The Landing Zones' Map Is the Held Map, and No Dungeon Stands on a Road]]), apart from where bodies land and what
@@ -808,6 +843,10 @@ as standing none (`readDungeon`).
   on, all of it edge on). A flame mirrored is as bright however far it burns and as small as it looks from there
   (`flame_image`), so a dark lake still shows the far torches, unless rock stands between: the line to each is
   walked cell by cell (`rock_between`). A slow ripple moves it all.
+- **The plain pieces** (wax, a vault chest's gold and the hidden vault's chest's silver, the dread's blood, bones and
+  shrouds, a pot's clay and its shards) are their colour times their surface ([[Procedural Textures]], "The props'
+  surfaces"), laid on the axis each face looks along most: wax, gilt, earth, bone, the weave and fired clay. A
+  cracked wall's soot and its dust are shadow and haze, and wear none.
 - **The dread** (`dungeonDread.ts`), drawn by the page alone where no body meets it: blood pooled on floors and smeared
   down corridors, more the deeper the storey; in the dread rooms bones scattered and marks on the walls (a handprint
   or four scratches), the marks now and then in corridors too; from the ceiling as it is drawn over them, a vault's,
@@ -932,7 +971,21 @@ as standing none (`readDungeon`).
   where it stands, built in one mesh, lit by the torches, a vault's with its hinge and latch in the heroic chest's
   gold (`COLOUR.gold`, lit as a surface) where a plain one's are iron; one the player opens swings its lid over 0.6 s
   to the model's 77 degrees, short of upright, coming no nearer the wall behind it than 0.36 m, clear of the kits there,
-  none more than 0.3 m proud (`foundChest`), and stands open 4 seconds before it goes.
+  none more than 0.3 m proud (`foundChest`), and stands open 4 seconds before it goes. The hidden vault's wears silver
+  with a pale sheen of its own where a vault's is gold; the room sends it only once a wall of its room is broken.
+- **The hidden vault's walls** (`dungeonBreakables.ts`, from the layout's `breakables`): each standing in its doorway
+  room's own wall picture, three dark jagged cracks and a branch off each on both its faces, from its foot to near its
+  lintel. One the snapshot says broke crumbles over 1.5 s, its stones falling from the top course down and settling at
+  its foot in pale dust, heard as the rock tumble, and lies as rubble until it stands again; one already broken as the
+  dungeon is first heard lies as rubble at once. The prediction breaks them as the bits say (`setBroken`).
+- **What smashes** is not baked with the floor: each stands as its own model, built again as one smashes, its planks
+  thrown a little up and out of its box to lie flat within about a metre of its foot over 1.5 s, heard as breaking
+  wood. A pot or an urn is turned on a lathe in fired clay and shatters into clay shards, heard as stone tumbling; a
+  barrel in the climate's timber with two iron hoops (`dungeonVessels.ts`). A break's dust is see-through puffs
+  among the fight's marks, each a round pixel picture densest at its middle, fraying cell by cell to nothing
+  (`combat/breakDust.ts`); a wall's stones lie as low irregular rubble. The
+  camera keeps short of a standing wall, prop, pot, urn or barrel, and the crosshair stops on one; once smashed, both
+  pass (`seenBlocks`, `seenBreakables`, the foot's `seenCourse`).
 - **The props** (`layout.props`): each forged prop laid by `layModel` as the city lays one, lit by the torches; the
   `boxes` past the jambs and pillars are their solids, which the camera keeps short of and nothing draws.
 - **Its pictures**, every one painted by the procedural textures: each look's sets (records 0 to 4, each turned by

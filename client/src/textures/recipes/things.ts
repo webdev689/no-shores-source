@@ -17,6 +17,7 @@ import { cracks, grime } from '../weathering.ts';
 import { paintDungeon } from './dungeons.ts';
 import { paintDungeonRock } from './dungeonRock.ts';
 import { paintDressing } from './dressing.ts';
+import { paintSurface } from './surfaces.ts';
 import { paintSurfaceKind } from './rooms.ts';
 import { kitMats } from './thingMats.ts';
 
@@ -275,6 +276,7 @@ export function paintThing(ctx: RecipeContext): Job | Rendered | null {
   if (archive < 500 && (set === 22 || set === 23 || set === 24)) return paintDungeon(ctx);
   if (archive < 500 && (set === 19 || set === 20)) return paintDungeonRock(ctx);
   if (archive >= 1000 && set === 21) return paintDressing(ctx);
+  if (archive >= 1000 && set === 25) return paintSurface(ctx);
   const roof = ROOFS[archive]?.[record % 4];
   if (roof) {
     const mats = kitMats(roof[1]);

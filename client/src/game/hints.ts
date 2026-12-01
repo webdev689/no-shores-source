@@ -331,13 +331,18 @@ export const withoutLeave = (strip: Strip): Strip => ({
 
 /** The strip on foot where the held map can be raised (not in the story, nor on a ship's deck, nor down): the map's
  *  before the leave's, or before the strip's last where the leave's is not shown; and at rest, where the leave's is,
- *  the chat's just before the strip's last, so it is the first to give way where the strip has too little room. */
-export function withMapAndChat(strip: Strip): Strip {
+ *  the chat's just before the strip's last, so it is the first to give way where the strip has too little room. With
+ *  no `map` (a home's or a cabin's room, which has none), the chat's alone. */
+export function withMapAndChat(strip: Strip, map = true): Strip {
   const { hints } = strip;
   const leave = hints.findIndex(([names]) => names === 'leave');
   const place = leave >= 0 ? leave : hints.length - 1;
   const chat = leave >= 0 ? [CHAT] : [];
-  return { ...strip, hints: [...hints.slice(0, place), MAP, ...hints.slice(place, -1), ...chat, ...hints.slice(-1)] };
+  const shown = map ? [MAP] : [];
+  return {
+    ...strip,
+    hints: [...hints.slice(0, place), ...shown, ...hints.slice(place, -1), ...chat, ...hints.slice(-1)],
+  };
 }
 
 /** What the player is doing at sea, for the keys shown: fighting and aiming the guns, choosing a landing, at the helm

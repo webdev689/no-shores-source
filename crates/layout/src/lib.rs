@@ -7,6 +7,7 @@
 pub mod areas;
 pub mod basins;
 pub mod book;
+pub mod breakables;
 pub mod brief;
 pub mod carve;
 pub mod caverns;
@@ -113,6 +114,9 @@ pub struct Layout {
     pub basins: Vec<basins::Basin>,
     /// What a body runs into, once the layout is laid on the ground: west, north, east, south, top and bottom.
     pub boxes: Vec<collide::Box3>,
+    /// In a patrol area, what a player's hit breaks: its light props and the pots and barrels it stands.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub breakables: Vec<breakables::Breakable>,
     /// The kinds of its climate's nature it plants, and where.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub plantings: Vec<plantings::Planting>,
@@ -501,6 +505,7 @@ pub fn plan(
         sculpt,
         basins,
         boxes: Vec::new(),
+        breakables: Vec::new(),
         plantings,
         map,
     }

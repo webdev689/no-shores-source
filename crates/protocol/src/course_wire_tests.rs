@@ -40,7 +40,11 @@ fn a_step_of_a_walk_on_deck_and_the_helm_cross_in_a_course_message() {
     builder.finish(short, None);
     assert!(read_sea_input(builder.finished_data()).is_err(), "a step's controls are all its numbers");
     let mut builder = flatbuffers::FlatBufferBuilder::new();
-    let odd = messages::Course::create(&mut builder, &messages::CourseArgs { helm: 4, ..Default::default() });
+    let cabin = messages::Course::create(&mut builder, &messages::CourseArgs { helm: 4, ..Default::default() });
+    builder.finish(cabin, None);
+    assert_eq!(read_sea_input(builder.finished_data()), Ok(SeaInput::LeaveHelmAtCabin), "left at the cabin's doors");
+    let mut builder = flatbuffers::FlatBufferBuilder::new();
+    let odd = messages::Course::create(&mut builder, &messages::CourseArgs { helm: 5, ..Default::default() });
     builder.finish(odd, None);
     assert!(read_sea_input(builder.finished_data()).is_err(), "the helm is left or taken, or a chase, nothing else");
     assert_eq!(read_sea_input(&chase_bytes(7)), Ok(SeaInput::Chase(Some(7))), "a chase of ship 7");

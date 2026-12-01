@@ -64,6 +64,8 @@ pub enum Purpose {
     EmblemDrop = 3_200,
     /// Whether a dye found in play drops: from a dungeon, a playlist, an event, a foe or a package (`cosmetics.rs`).
     CosmeticDrop = 3_300,
+    /// Which piece a find of furniture is (`furniture::furniture_find`).
+    Furniture = 3_400,
 }
 
 /// One player's dice for one tick of one room.

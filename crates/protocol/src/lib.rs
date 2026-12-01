@@ -230,6 +230,8 @@ pub enum SeaInput {
     Orders(Orders),
     Walk(u32, Controls),
     LeaveHelm,
+    /// The helm left as the player comes back up from their cabin, standing at its doors.
+    LeaveHelmAtCabin,
     TakeHelm,
     /// The hostile ship it chases, by that ship's number, or none.
     Chase(Option<u32>),
@@ -265,7 +267,12 @@ pub fn read_sea_input(bytes: &[u8]) -> Result<SeaInput, String> {
         1 => return Ok(SeaInput::LeaveHelm),
         2 => return Ok(SeaInput::TakeHelm),
         3 => return Ok(SeaInput::Chase(Some(course.chase()).filter(|&ship| ship != 0))),
-        other => return Err(format!("the helm is left (1) or taken (2), or a chase (3), not {other}")),
+        4 => return Ok(SeaInput::LeaveHelmAtCabin),
+        other => {
+            return Err(format!(
+                "the helm is left (1, 4 at the cabin's doors) or taken (2), or a chase (3), not {other}"
+            ));
+        }
     }
     if let Some(walk) = course.walk() {
         let numbers: Vec<f64> = walk.iter().collect();

@@ -12,6 +12,7 @@ function seaJoining() {
     position: [0, 0],
     hull: {},
     passage: { pace: 1, room: null },
+    aboard: { drop: () => undefined },
     sendLie: () => undefined,
   };
   const room = () => ({

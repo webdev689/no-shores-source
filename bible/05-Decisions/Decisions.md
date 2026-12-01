@@ -10,6 +10,10 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 ## In force
 
+- [[Props Wear the Procedural Textures, Not Flat Colour]]
+- [[Every Dungeon Hides a Vault Behind a Cracked Wall]]
+- [[The Ship's Cabin and Overlook's Homes Are Decorated as DFO's Was, Refined]]
+- [[More Things Break, Inside and Outside the Dungeons, as in Zelda and Diablo]]
 - [[A Helmet Toggle in a Gameplay Tab Bares the Head to Everyone]]
 - [[The Game's Own People Wear the New Hair and Beards, as Claude Chooses]]
 - [[Every Figure With Hair Wears One Standard Brow]]
@@ -554,6 +558,9 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
 - [[Foes Answer Every Blow as Claude Fixes It]]
 - [[Rank-Ups and the XP Bar as Claude Builds Them]]
 - [[The Text Pass as Claude Makes It]]
+- [[Decorating and Homes as Claude Builds Them]]
+- [[The Hidden Vaults and Breakables as Claude Builds Them]]
+- [[Prop Textures as Claude Paints Them]]
 - [[Mission 1 as Claude Builds It]]
 - [[The Compendium, Triumphs and Titles as Claude Builds Them]]
 - [[The Subreddit as Claude Builds It]]

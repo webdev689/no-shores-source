@@ -98,6 +98,18 @@ export class CharacterKeeper extends WorkerEntrypoint<Env> implements Characters
   developer(token: string): ReturnType<Characters['developer']> {
     return this.kept.developer(token);
   }
+
+  home(...asked: Parameters<Characters['home']>): ReturnType<Characters['home']> {
+    return this.kept.home(...asked);
+  }
+
+  dwelling(...asked: Parameters<Characters['dwelling']>): ReturnType<Characters['dwelling']> {
+    return this.kept.dwelling(...asked);
+  }
+
+  settleDwelling(...asked: Parameters<Characters['settleDwelling']>): ReturnType<Characters['settleDwelling']> {
+    return this.kept.settleDwelling(...asked);
+  }
 }
 
 /** A Discord member's linked character, for the Discord bot alone: reached only through its service binding. */

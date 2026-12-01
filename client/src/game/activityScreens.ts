@@ -2,6 +2,7 @@
 // card E opens at a dungeon's entrance and the Playlist a port's island's tile opens, drawn as a layer of the
 // interface. It keeps the last word of the character any room sent, so the screens read the same at sea as ashore, and
 // builds their words from the rules (`activityWords.ts`), never judging a rule itself.
+import { dwellingTrips } from './decor/dwellingTrips.ts';
 import type { Layer } from '../ui/stack.ts';
 import { enterAskedRun } from './runAsked.ts';
 import { enterTestRun } from './characters/testLaunch.ts';
@@ -382,7 +383,7 @@ export function startActivities(
   return {
     trips,
     screens,
-    onFoot: { ...trips, enter: (number, name) => screens.card(number, name) },
+    onFoot: { ...trips, ...dwellingTrips(game), enter: (number, name) => screens.card(number, name) },
     heed: (here, shut, onFoot) => {
       if (here.shut) return (shut(here.shut), true);
       if (takeWipe(here.held, onFoot)) trips.fell();

@@ -185,7 +185,11 @@ def main():
         sys.exit(f'the manifest names no ship {name!r}')
     # Her helm stays where her export measured it from her model; the Sloop's, by its old number.
     helm_aft = ship.get('deck', {}).get('helm', [0.0, HELM_AFT_M])[1]
+    # Her cabin's entrance stays where her export found it (`Cabin.Entrance`), or where it was set for the Sloop.
+    cabin = ship.get('deck', {}).get('cabin')
     ship['deck'] = deck_of(mesh_triangles(published(manifest, ship['mesh'])), helm_aft)
+    if cabin is not None:
+        ship['deck']['cabin'] = cabin
     write_manifest(manifest)
     cells = sum(height is not None for line in ship['deck']['heights_cm'] for height in line)
     print(f"{name}: a deck of {ship['deck']['columns']} by {ship['deck']['rows']} cells, {cells} to stand on")

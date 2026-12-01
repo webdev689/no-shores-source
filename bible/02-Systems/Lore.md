@@ -60,6 +60,8 @@ as the pages disagree ([[Soundings Follows the Breach, and Valeguard's Chapel St
   - `breach`: as a Breach's encounter is first won or its hidden chest first opened, the Breach's id and the find's
     key ([[Breaches]]).
   - `lamp`: as the character lights their first lamp in the passages ([[Passages]]).
+  - `hidden_vault`: as a dungeon's hidden vault's chest is opened, the first of them the character does not hold, in
+    reading order ([[Dungeons]]).
 
 It holds the houses' three books ([[Each House's Lore Book Tells Its Art's Origin]]), in one category, "The Three
 Houses":
@@ -83,6 +85,11 @@ How they are written, detailed and shown rather than explained:
 The Grey Tithe's ships fly their colours and flag, grey canvas under the balance, and the lore says so: the tally
 ships fly the balance at the masthead as every Tithe ship does
 ([[The Prologue Shows the Chart That Disagrees, and the Grey Tithe Sail Under Their Colours]]).
+
+In "Under the Islands" (the key), "What the Walls Kept" (stone brown, the key) holds twelve chapters, Claude's drafts
+for the owner's review ([[Every Dungeon Hides a Vault Behind a Cracked Wall]]): the masons who cut the cracked walls
+under the islands, the Grey Tithe's count of the chambers behind them, and those who broke them first. Each hidden
+vault's chest opened gives the next not held, in reading order; with all twelve held, none.
 
 The Breaches' category, "The Breaches", holds *Soundings* (deep teal, the spire), the Drowned Vale's ten chapters: one
 at each of its encounters' first clear and the Descent's, and one in each hidden chest (`found` of kind `breach`, by

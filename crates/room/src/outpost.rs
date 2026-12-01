@@ -264,6 +264,10 @@ impl Room {
     }
 }
 
+/// A home's or a cabin's room, which its host keeps as an outpost's host keeps its plot.
+#[path = "dwelling.rs"]
+pub mod dwelling;
+
 #[cfg(test)]
 #[path = "outpost_tests.rs"]
 mod tests;

@@ -5,6 +5,7 @@ import cosmetics from '../../../content/gear/cosmetics.json' with { type: 'json'
 import factions from '../../../content/gear/factions.json' with { type: 'json' };
 import { climateArchive, pictureSize, type Climate, type PictureUse, type Season } from '../textures/picture.ts';
 import type { CityClimate, ClothMaterial, SolidMaterial } from './plan.ts';
+import type { DetailKind } from '../textures/surfaceList.ts';
 
 /** Layers the array holds for pictures; the four above them are the plain colours. WebGPU's default limit is 256. */
 export const PICTURE_LAYERS = 252;
@@ -168,6 +169,11 @@ export type BookPicture = {
   readonly uses: readonly PictureUse[];
   readonly tint: Tint | null;
   readonly guess: readonly [number, number, number];
+  /** Painted as a surface's detail about its mean (`asDetail`), for a prop to tint, not as its own colour: keeping
+   *  its own hues, its light alone, or quiet (`DetailKind`). */
+  readonly detail?: DetailKind;
+  /** Lifted where it is faint (`liftFaint`): a stall's timber, which a wall's picture is painted as. */
+  readonly lift?: boolean;
 };
 
 export type PictureBook = {
@@ -212,6 +218,7 @@ export type PictureWant = {
   weight: number;
   uses: Set<PictureUse>;
   readonly tint?: Tint | null;
+  readonly lift?: boolean;
 };
 
 /**
@@ -235,9 +242,10 @@ export function pictureBook(
     weight: number,
     uses: readonly PictureUse[],
     tint: Tint | null = null,
+    lift = false,
   ): string => {
-    const key = tint ? `${archive}.${record}*${tint.join(',')}` : `${archive}.${record}`;
-    const found = turned.get(key) ?? { archive, record, weight: 0, uses: new Set<PictureUse>(), tint };
+    const key = `${archive}.${record}${tint ? `*${tint.join(',')}` : ''}${lift ? '^' : ''}`;
+    const found = turned.get(key) ?? { archive, record, weight: 0, uses: new Set<PictureUse>(), tint, lift };
     found.weight += weight;
     for (const use of uses) found.uses.add(use);
     turned.set(key, found);
@@ -247,12 +255,14 @@ export function pictureBook(
   const groundKeys = new Map<number, string>();
   for (const record of groundRecords) groundKeys.set(record, want(terrain, record, first, []));
   const materialKeys = new Map<Pictured, string>();
-  const chosen = ([archive, record, use, tint]: Choice): string => {
+  const chosen = ([archive, record, use, tint]: Choice, lift = false): string => {
     const turnedArchive = inSeason(archive, record, climate.season);
-    return want(turnedArchive, record, first / 2, [use], turnedArchive === archive ? (tint ?? null) : null);
+    return want(turnedArchive, record, first / 2, [use], turnedArchive === archive ? (tint ?? null) : null, lift);
   };
+  // The solids' timber (a stall, a crate) is a prop's and lifted where faint, kept apart from the walls that wear the
+  // same picture.
   for (const [material, choice] of Object.entries(MATERIALS[climate.climate]) as [Pictured, Choice][])
-    materialKeys.set(material, chosen(choice));
+    materialKeys.set(material, chosen(choice, material === 'timber'));
   const terraceKey = chosen(TERRACES[climate.climate]);
   const rubbleKey = chosen(RUBBLE[climate.climate]);
   const chalkKey = chalky ? chosen(CHALK) : rubbleKey;
@@ -279,6 +289,7 @@ export function pictureBook(
       height: size?.height ?? LAYER_SIZE,
       uses,
       tint,
+      ...(each.lift ? { lift: true } : {}),
       guess: tint
         ? ([0, 1, 2].map((channel) => Math.min(1, guess[channel] * tint[channel])) as [number, number, number])
         : guess,

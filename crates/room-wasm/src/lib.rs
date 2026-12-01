@@ -27,6 +27,7 @@ mod snapshot_door;
 pub use snapshot_door::snapshot;
 mod aboard_door;
 mod dress_door;
+mod dwelling_door;
 mod fighter_door;
 mod finds_door;
 mod fleet_door;
@@ -277,9 +278,12 @@ pub fn input(player: PlayerId, bytes: &[u8]) -> i32 {
                     sea.charted(player);
                     return TAKEN;
                 }
-                Ok(helm @ (SeaInput::LeaveHelm | SeaInput::TakeHelm)) => {
-                    let asked =
-                        if helm == SeaInput::LeaveHelm { sea.leave_helm(player) } else { sea.take_helm(player) };
+                Ok(helm @ (SeaInput::LeaveHelm | SeaInput::LeaveHelmAtCabin | SeaInput::TakeHelm)) => {
+                    let asked = match helm {
+                        SeaInput::LeaveHelm => sea.leave_helm(player),
+                        SeaInput::LeaveHelmAtCabin => sea.leave_helm_at_cabin(player),
+                        _ => sea.take_helm(player),
+                    };
                     return match asked {
                         Ok(()) => TAKEN,
                         Err(HelmRefused::NoSuchPlayer) => NO_SUCH_PLAYER,

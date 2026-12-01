@@ -45,6 +45,8 @@ export const EVENT = {
   revived: 35,
   checkpoint: 36,
   fellBack: 37,
+  /** A player's hit broke something (crates/room/src/breakables.rs), the amount its number among the room's. */
+  broke: 70,
 } as const;
 export const HOW = { swing: 1, riposte: 2, counter: 3, shot: 6, spell: 7, leap: 8, burst: 9, bite: 10 } as const;
 
