@@ -18,11 +18,15 @@ Said of the 3D light fixtures:
 > already burns on wall sconces, one at each flame, sized to it), a modelled 3D flame, or another game's version:
 > "Own fire, no wind smoke inside interiors".
 
+> Asked, once it was built, what a fire's smoke should do indoors (dungeons, homes, the cabin, under a roof), between
+> no smoke at all and smoke rising straight, never leaning with the wind: "No smoke at all", the option that read: "As
+> built now: a fire indoors shows its flames and embers, no smoke."
+
 ## What it settles
 
 - Every brazier, fire pit and candle, wherever it stands, burns the game's own fire at each of its flames, in place of
   a solid glowing shape.
-- Inside an interior, a fire's smoke is not blown by the wind.
+- Inside an interior (a dungeon, a home, the cabin, under a roof), a fire draws no smoke at all.
 
 Builds on [[A Player's Feedback as Claude Acts On It]] ("Candles, braziers in pairs, a glow beside glass"), which kept
 these glowing shapes, and on [[Lights as Claude Builds Them]].
@@ -41,4 +45,4 @@ these glowing shapes, and on [[Lights as Claude Builds Them]].
 | A dungeon piece's fire's size and seed | As tall as its tallest tongue, its base at its foot's middle; seeded by where it stands | "Sized to it"; no light of the layout's stands for it |
 | A dungeon piece's fire's light | None past its own glow: the dungeon's lights stay its layout's | A room's many candles would each crowd out a light |
 | Where a fire is inside | A solid straight over it within 60 m (a ceiling, a roof, a cave's roof); under ground, a Breach's run, a home and the cabin have no wind at all | The place's solids on foot already hold its smoke short of walls |
-| What a fire inside draws | No smoke at all; its embers and its tongues rise straight, as in a calm | "No wind smoke inside interiors", read both ways: no wind, and no smoke; smoke under a chapel's roof lay as dark blots on its wall |
+| What a fire inside draws | Its embers and its tongues rise straight, as in a calm | The owner's "No smoke at all" settles the smoke |
