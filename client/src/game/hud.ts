@@ -25,7 +25,8 @@ import { type Strip, type StripRow, hintsFor } from './hints.ts';
 import { stripFit, stripFoot, stripNode } from './keyStrip.ts';
 import { FEED_RISE } from './acquiredFeed.ts';
 import { LeaveHold } from './leaveHold.ts';
-import { countdownText, DEAD_SHADE, deathWords, type Standing, vignette, WARNING_SECONDS } from './hudLaw.ts';
+import { countdownText, DEAD_SHADE, type Standing, standingDeath, vignette, WARNING_SECONDS } from './hudLaw.ts';
+import { DRAIN_S } from './drain.ts';
 import type { Fallen } from './footRevive.ts';
 import { markNodes, type ScreenMark } from './hudMarks.ts';
 import { capFace, Tween } from './hudParts.ts';
@@ -60,7 +61,7 @@ export interface Besides {
   readonly map: boolean;
 }
 
-/** How long the edge's darkening and the veil take to change, seconds. */
+/** How long the edge's darkening (as the world drains in death, `DRAIN_S`) and the veil take to change, seconds. */
 const SHADE_S = 0.4;
 export const VEIL_S = 0.7;
 /** The most entries the key strip holds, the key to every control last among them. */
@@ -162,7 +163,8 @@ export class Hud {
    *  saying how they died; and their fall in the fight, darkened as a death told. */
   reach(standing: Standing, fallen: Fallen | null = null): void {
     [this.standing, this.fallen] = [standing, fallen];
-    this.shade.set(fallen && standing.kind === 'inside' ? DEAD_SHADE : vignette(standing, WARNING_SECONDS), now());
+    const shade = fallen && standing.kind === 'inside' ? DEAD_SHADE : vignette(standing, WARNING_SECONDS);
+    this.shade.set(shade, now(), fallen || standing.kind === 'dead' ? DRAIN_S : SHADE_S);
   }
 
   /** What Respawn does. */
@@ -332,7 +334,7 @@ export class Hud {
     // The dungeon's map covers the view, and only the controls' sheet stands over it.
     this.tasks.covered(this.veilShown || PAPER.node !== null, clock);
     if (PAPER.node) return { width: 'grow', height: 'grow', children: [PAPER.node, this.controls.node(ui, view)] };
-    const shade = this.shade.value(clock);
+    const shade = this.shade.value(clock, still);
     const standing = this.standing;
     const children: Child[] = [
       shade > 0 && {
@@ -387,14 +389,8 @@ export class Hud {
       noticesNode(ui, view, this.noticeStack.rows, clock, still),
       standing.kind === 'dead' &&
         standing.told &&
-        deathNode(
-          ui,
-          deathWords(standing.fell, standing.waits, standing.respawnIn),
-          standing.canRespawn,
-          () => this.respawnWanted(),
-          !standing.waits,
-        ),
-      standing.kind !== 'dead' && this.fallen && fallenNode(ui, this.fallen, () => this.respawnWanted()),
+        deathNode(ui, standingDeath(standing), () => this.respawnWanted(), still),
+      standing.kind !== 'dead' && this.fallen && fallenNode(ui, this.fallen, () => this.respawnWanted(), still),
       this.veilNode(width, clock, still),
       !this.quiet && (this.leaving.node(view, this.title, this.leaveWarning) ?? this.usePrompt.node(view)),
       this.seaSight.node(),

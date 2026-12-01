@@ -4,14 +4,16 @@
 // what they are handed.
 import { NOTICE_LOOK, type NoticeRow, slidIn } from '../plus/notices.ts';
 import { TONES } from '../plus/tones.ts';
-import type { Node } from '../ui/node.ts';
+import type { Drawing, Node } from '../ui/node.ts';
 import type { Interface } from '../ui/ui.ts';
 import { withKey } from './controls.ts';
-import { edged } from '../combat/barDraw.ts';
+import { edged, paintBox } from '../combat/barDraw.ts';
+import { BAR_TONES } from '../plus/barFrame.ts';
 import type { BannerTone } from '../combat/publicBanner.ts';
 import { footer, header, hudPress, ruleUnder, said } from './hudParts.ts';
 import type { ShipPanel } from './shipPanel.ts';
 import type { Fallen } from './footRevive.ts';
+import type { DeathShown } from './hudLaw.ts';
 
 /** The view as the display lays itself against it: its size, whether its words take their larger step (1500 by 900
  *  or more) and stand doubled (2400 by 1300 or more), and what else holds the screen: the fight's display on foot and
@@ -33,7 +35,12 @@ export interface HudView {
 
 export const DIM = 'rgba(242,239,230,0.68)';
 const WARN = '#f0b545';
-const DEAD = '#d8574a';
+/** Death's word in bone white, and Respawn's face as its wait fills it: brass, the primary face showing through. */
+const BONE = TONES.wordDim;
+const WAIT_FILL = 'rgba(192,138,62,0.72)';
+/** The rules either side of death's word: the longest, CSS pixels, and how tall their brass points stand. */
+const RULE_MOST = 300;
+const RULE_HIGH = 13;
 
 /** The place's name and kind at the top left, clear of the compass; at the top right while the fight's display holds
  *  the left, and gone while a boss's bar, the ships' plates or the sea fight's readout hold the top, or a public
@@ -86,9 +93,65 @@ export function warningNode(view: HudView, count: string): Node {
   };
 }
 
-/** Death's words over the middle of the view and the press to rise again, waiting while it may not yet; none at all
- *  where no Respawn comes (`offered` false: a darkness zone, or an ally reviving the player). */
-export function deathNode(ui: Interface, why: string, canRespawn: boolean, respawn: () => void, offered = true): Node {
+/** One of the long thin rules either side of death's word, in the bars' frame language: a stone line, lit over shaded,
+ *  ending at each end in a brass point, the outer one the larger; `left` has its outer end at the left. */
+/** One of the long thin rules either side of death's word, in the bars' frame language: a stone line, lit over shaded
+ *  on an outline, ending at each end in an outlined brass point, the outer one the larger; `left` has its outer end at
+ *  the left. */
+function ruleDrawn(left: boolean): Drawing {
+  return (ui, box, scale, clip, fade) => {
+    const pen = { ui, box, scale, clip, fade };
+    const middle = box.y + Math.floor(box.height / 2) * scale;
+    // A diamond `size` CSS pixels across (odd), its middle `from` CSS pixels in from the rule's outer end, in `tone`
+    // (its upper half lit, its lower shaded) or all in one colour.
+    const point = (size: number, from: number, tone: { lit: string; shade: string } | string) => {
+      const half = (size - 1) / 2;
+      const centre = left ? box.x + from * scale : box.x + box.width - (from + 1) * scale;
+      for (let row = -half; row <= half; row++) {
+        const reach = half - Math.abs(row);
+        const strip = {
+          x: centre - reach * scale,
+          y: middle + row * scale,
+          width: (2 * reach + 1) * scale,
+          height: scale,
+        };
+        paintBox(pen, strip, typeof tone === 'string' ? tone : row <= 0 ? tone.lit : tone.shade);
+      }
+    };
+    const line = (y: number, colour: string) =>
+      paintBox(
+        pen,
+        { x: box.x + 6 * scale, y: middle + y * scale, width: box.width - 12 * scale, height: scale },
+        colour,
+      );
+    for (const [y, colour] of [
+      [-2, TONES.outline],
+      [-1, TONES.stoneHi],
+      [0, TONES.stoneDim],
+      [1, TONES.outline],
+    ] as const)
+      line(y, colour);
+    const brass = { lit: BAR_TONES.stone.tip, shade: TONES.brass };
+    for (const [size, from] of [
+      [RULE_HIGH, (RULE_HIGH + 1) / 2],
+      [7, box.width / scale - 5],
+    ] as const) {
+      point(size + 2, from, TONES.outline);
+      point(size, from, brass);
+    }
+  };
+}
+
+/** Death's words over the middle of the view: its word between two long rules, what struck the last blow where the
+ *  page knows it, the line of the wait or who stands the player again, and Respawn, its face filling as the wait runs
+ *  out and pressable once full (`still`, with motion reduced, it stands unfilled until then); none at all where no
+ *  Respawn comes (`offered` false: a darkness zone, an ally reviving the player, a place that stands its fallen). */
+export function deathNode(ui: Interface, shown: DeathShown, respawn: () => void, still: boolean): Node {
+  const rule = Math.round(Math.min(RULE_MOST, ui.size.width * 0.2));
+  // Respawn's face fills left to right as its wait runs out; still, it stands as it is.
+  const filling = !still && !shown.canRespawn && shown.waited > 0;
+  const fill: Drawing = (renderer, box, scale, clip, fade) =>
+    paintBox({ ui: renderer, box, scale, clip, fade }, { ...box, width: box.width * shown.waited }, WAIT_FILL);
   return {
     width: 'grow',
     height: 'grow',
@@ -98,16 +161,28 @@ export function deathNode(ui: Interface, why: string, canRespawn: boolean, respa
     gap: 10,
     float: { to: 'screen' },
     children: [
-      { through: true, children: [said('YOU DIED', { size: 4, colour: DEAD, tracking: 5 })] },
       {
+        direction: 'row',
+        alignY: 'center',
+        gap: 22,
+        through: true,
+        children: [
+          { width: rule, height: RULE_HIGH, draw: ruleDrawn(true) },
+          said(shown.title, { size: 4, colour: BONE, tracking: 10, edge: 'halo' }),
+          { width: rule, height: RULE_HIGH, draw: ruleDrawn(false) },
+        ],
+      },
+      shown.cause !== null && { through: true, children: [said(shown.cause, { colour: BONE, edge: 'halo' })] },
+      shown.line !== '' && {
         padding: [0, 0, 10, 0],
         through: true,
-        children: [said(why, { colour: DIM })],
+        children: [said(shown.line, { colour: DIM, edge: 'halo' })],
       },
-      offered &&
-        hudPress(ui, 'hud:respawn', canRespawn ? 'Respawn' : 'Respawn…', respawn, {
+      shown.offered &&
+        hudPress(ui, 'hud:respawn', 'Respawn', respawn, {
           role: 'primary',
-          disabled: !canRespawn,
+          disabled: !shown.canRespawn,
+          ...(filling && { draw: fill }),
         }),
     ],
   };
@@ -115,8 +190,10 @@ export function deathNode(ui: Interface, why: string, canRespawn: boolean, respa
 
 /** A fall in the fight over the middle of the view: death's words over the line `fallen` tells, and Respawn where
  *  it is offered. */
-export function fallenNode(ui: Interface, fallen: Fallen, respawn: () => void): Node {
-  return deathNode(ui, fallen.line, fallen.canRespawn, respawn, fallen.offered);
+export function fallenNode(ui: Interface, fallen: Fallen, respawn: () => void, still: boolean): Node {
+  const { offered, canRespawn, line, cause = null } = fallen;
+  const waited = fallen.waited ?? (canRespawn ? 1 : 0);
+  return deathNode(ui, { title: 'FALLEN', cause, line, offered, canRespawn, waited }, respawn, still);
 }
 
 /** The line of what is happening: under the compass at sea, under the place's name at the top right on foot, and in

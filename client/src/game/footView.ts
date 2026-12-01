@@ -6,7 +6,10 @@ import type { BannerTone } from '../combat/publicBanner.ts';
 import type { Box as Laid } from '../ui/quads.ts';
 import { abilityPictures } from './artsCards.ts';
 import { hudKeys } from './controls.ts';
-import { capFace } from './hudParts.ts';
+import { capFace, Tween } from './hudParts.ts';
+import { DRAIN_S } from './drain.ts';
+import { motionReduced } from '../plus/kit.ts';
+import { ease } from '../ui/ease.ts';
 import { MarkDraw } from '../combat/markDraw.ts';
 import type { Gpu } from '../gpu.ts';
 import type { Stack } from '../ui/stack.ts';
@@ -48,6 +51,8 @@ export class FootView {
   private readonly hud: Hud;
   /** Whether the fight's display shows: on foot only. */
   private showing = false;
+  /** How far the display has fallen away as the player died: 0 standing, 1 gone, over the world's drain. */
+  private readonly away = new Tween(0, DRAIN_S, ease);
   private blood: { readonly foot: FootShown; readonly drawn: FightBlood; readonly origin: Point } | null = null;
 
   /** The display is a layer of `stack` under the game's own; `beside` answers where the game's own pieces over the
@@ -73,7 +78,10 @@ export class FootView {
     );
     stack.under((ui) => {
       laidBy = ui;
-      return this.showing ? this.hud.node(ui) : null;
+      const gone = this.away.value(performance.now() / 1000, motionReduced());
+      if (!this.showing || gone >= 1) return null;
+      const node = this.hud.node(ui);
+      return gone > 0 ? { width: 'grow', height: 'grow', through: true, opacity: 1 - gone, children: [node] } : node;
     });
   }
 
@@ -188,6 +196,11 @@ export class FootView {
   /** The plates over other players, and the one the crosshair rests on within reach. */
   get playerPlates(): PlayerPlates {
     return this.hud.playerPlates;
+  }
+
+  /** Lets the display fall away while the player is `dead`, and stands it again once they are not. */
+  fallAway(dead: boolean): void {
+    this.away.set(dead ? 1 : 0, performance.now() / 1000);
   }
 
   /** Hides the fight's display for this frame alone, its drawing kept: as while the held map is up. */

@@ -1,12 +1,13 @@
 // In death the world drains to grey, and comes back in colour on respawn or on leaving. It is drawn into the scene's
 // own picture, last, so the interface the game draws over it keeps its colour. The look is CSS's filter
-// `grayscale(0.92) brightness(0.72) contrast(1.05)`, eased out over 1.4 s each way. The same pass darkens the picture
-// as the player arrives and their view blinks open (`arrivals.ts`).
+// `grayscale(0.92) brightness(0.72) contrast(1.05)`, eased out over 1.2 s each way, or at once with motion reduced. The
+// same pass darkens the picture as the player arrives and their view blinks open (`arrivals.ts`), and thins the world's
+// colour toward the view's edges at low health (`combat/lowHealth.ts`).
 import { BUFFER_USAGE, type Gpu, TEXTURE_USAGE } from '../gpu.ts';
 import { easeOut } from '../ui/ease.ts';
 
 /** How long the world takes to drain, or to come back, in seconds. */
-export const DRAIN_S = 1.4;
+export const DRAIN_S = 1.2;
 
 /** The drain at its fullest: how grey, how bright and how much contrast. */
 const FULL = { grey: 0.92, bright: 0.72, contrast: 1.05 } as const;
@@ -21,18 +22,18 @@ export function drainOf(share: number): { grey: number; bright: number; contrast
 }
 
 /** How far the world is drained: toward full while the player is dead, back toward none once they are not. A turn
- *  mid-way starts from where it stands and takes the share of 1.4 s it has left to go, as CSS reverses a transition. */
+ *  mid-way starts from where it stands and takes the share of 1.2 s it has left to go, as CSS reverses a transition. */
 export class Drain {
   private from = 0;
   private to = 0;
   private length = 0;
   private elapsed = 0;
 
-  /** Drains toward grey while `dead`, else back toward colour. */
-  toward(dead: boolean): void {
+  /** Drains toward grey while `dead`, else back toward colour; `still` (motion reduced), there at once. */
+  toward(dead: boolean, still = false): void {
     const to = dead ? 1 : 0;
     if (to === this.to) return;
-    this.from = this.share;
+    this.from = still ? to : this.share;
     this.to = to;
     this.length = DRAIN_S * Math.abs(to - this.from);
     this.elapsed = 0;
@@ -56,7 +57,7 @@ export class Drain {
 }
 
 export const DRAIN_SHADER = /* wgsl */ `
-struct Drain { grey: f32, bright: f32, contrast: f32, dark: f32 }
+struct Drain { grey: f32, bright: f32, contrast: f32, dark: f32, edge: f32 }
 @group(0) @binding(0) var<uniform> drain: Drain;
 @group(0) @binding(1) var picture: texture_2d<f32>;
 
@@ -66,11 +67,12 @@ struct Drain { grey: f32, bright: f32, contrast: f32, dark: f32 }
 }
 
 // CSS's three functions in turn on the picture's stored values, each kept within 0 to 1 as a filter keeps them; then
-// darkened.
+// darkened. The edge's grey thins the colour from a third of the way out to the corners.
 @fragment fn drain_fragment(@builtin(position) position: vec4f) -> @location(0) vec4f {
   let colour = textureLoad(picture, vec2i(position.xy), 0).rgb;
   let luma = dot(colour, vec3f(0.2126, 0.7152, 0.0722));
-  let grey = mix(colour, vec3f(luma), drain.grey);
+  let out = length(position.xy / vec2f(textureDimensions(picture)) * 2.0 - 1.0) / sqrt(2.0);
+  let grey = mix(colour, vec3f(luma), max(drain.grey, drain.edge * smoothstep(0.3, 1.0, out)));
   let bright = clamp(grey * drain.bright, vec3f(0.0), vec3f(1.0));
   let contrast = clamp((bright - 0.5) * drain.contrast + 0.5, vec3f(0.0), vec3f(1.0));
   return vec4f(contrast * (1.0 - drain.dark), 1.0);
@@ -93,17 +95,18 @@ export class DrainView {
       fragment: { module, entryPoint: 'drain_fragment', targets: [{ format: gpu.format }] },
     });
     this.uniform = gpu.device.createBuffer({
-      size: 16,
+      size: 32,
       usage: BUFFER_USAGE.uniform | BUFFER_USAGE.copyDestination,
     });
   }
 
-  /** Drains `target`, the picture as drawn, by `share` and darkens it by `dark` (0 to 1); at none it records
-   *  nothing. */
-  encode(encoder: GPUCommandEncoder, target: GPUTexture, share: number, dark = 0): void {
-    if (share <= 0 && dark <= 0) return;
+  /** Drains `target`, the picture as drawn, by `share`, darkens it by `dark` and greys its edges by `edge` (each 0 to
+   *  1); at none it records nothing. */
+  encode(encoder: GPUCommandEncoder, target: GPUTexture, share: number, dark = 0, edge = 0): void {
+    if (share <= 0 && dark <= 0 && edge <= 0) return;
     const { grey, bright, contrast } = drainOf(Math.min(1, Math.max(0, share)));
-    this.gpu.device.queue.writeBuffer(this.uniform, 0, new Float32Array([grey, bright, contrast, Math.min(1, dark)]));
+    const values = [grey, bright, contrast, Math.min(1, dark), Math.min(1, edge)];
+    this.gpu.device.queue.writeBuffer(this.uniform, 0, new Float32Array([...values, 0, 0, 0]));
     const held = this.heldFor(target);
     const size = [target.width, target.height];
     encoder.copyTextureToTexture({ texture: target }, { texture: held.texture }, size);

@@ -17,7 +17,7 @@ import {
 } from './footRevive.ts';
 
 /** Where a fighter's action is among its numbers, after its body and its glance (rules/fighters.ts). */
-const ACTION_AT = BODY_FLOATS + 23;
+const ACTION_AT = BODY_FLOATS + 20;
 const DEAD = 12;
 
 /** A player seen at (x, y, z), fallen for `elapsed` ticks, or standing; dead past the section where `strayed`. */
@@ -93,14 +93,17 @@ test('the fallen are told the seconds to Respawn, then may press it; never in th
     {
       offered: true,
       canRespawn: false,
+      waited: 0,
       line: 'Respawn in 4 s',
     },
   );
+  assert.equal(fallenOf(lying(RESPAWN_TICKS / 4), 1, word(), () => '')?.waited, 0.25, "Respawn's face a quarter full");
   assert.deepEqual(
     fallenOf(lying(RESPAWN_TICKS), 1, word(), () => ''),
     {
       offered: true,
       canRespawn: true,
+      waited: 1,
       line: 'You fell.',
     },
   );
