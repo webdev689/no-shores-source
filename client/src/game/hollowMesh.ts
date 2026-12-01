@@ -23,7 +23,7 @@ const unit = (a: Point): Point => {
  *  wall to its lip, flaring wider by `flare` there (the wall's face is solid, so the bore's depth is laid before
  *  it). */
 export const OFF_WALL_M = 0.45;
-export const BORE = { half: 0.8, tall: 1.05, middle: 1.15, points: 14, deep: 0.7, flare: 1.3 } as const;
+export const BORE = { half: 0.8, tall: 1.05, middle: 1.15, points: 24, deep: 0.7, flare: 1.15 } as const;
 /** How far proud of the wall's face the mouth's dark is laid, so the face never shows through it (m). */
 const PROUD_M = 0.03;
 /** The rubble fallen out before it: how many stones, and how far out across the floor they lie at most (m). */
@@ -62,7 +62,9 @@ export function layHollow(layout: DungeonLayout, hollow: Hollow): (mesh: MeshBui
     rim.forEach((point, nth) => {
       const next = rim[(nth + 1) % rim.length] ?? point;
       const corners = [middle, add(point, out, PROUD_M), add(next, out, PROUD_M)];
-      mesh.tri(DARK, corners, out, corners.map(uvOf(out, top)));
+      // Its far end turned from the room's light, the darkest of it, so it reads deepest; a face to the light read
+      // nearer.
+      mesh.tri(DARK, corners, [-out[0], -out[1], -out[2]], corners.map(uvOf(out, top)));
     });
     // The throat: a ring a step out and wider, soot from the mouth to halfway, the wall's rock on to the lip.
     const ring = (point: Point, step: number): Point =>
