@@ -426,7 +426,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     seconds: number,
     size: { width: number; height: number },
   ) => {
-    host.padFrame(input.padAlone, seconds);
+    host.padFrame({ pad: input.padAlone, touch: input.touchAlone }, seconds);
     const left = host.frame(controls, seconds, size);
     // The story's player rides no horse and is told nothing of one: a press there is dropped with nothing said.
     walker.takeNoHorse();

@@ -5,6 +5,7 @@
 // steers and sails. In a sea fight the stick steers and sets the sails, and the gesture finger held brings the guns to
 // bear, dragged turns their aim, and lifted fires. A tap also moves a waiting line of the dialogue on.
 import type { BindId, Context } from './binds.ts';
+import { LEAN } from './pad.ts';
 import type { Spot, TouchRead, Way } from './touch.ts';
 
 /** What the touches do this frame: the controls held, how far each is pressed (a lean), the controls pressed for this
@@ -24,6 +25,11 @@ const STICK_WAYS: Partial<Record<Context, readonly [BindId, BindId, BindId, Bind
   helm: ['sailOn', 'heaveTo', 'steerLeft', 'steerRight'],
   fight: ['sailsUp', 'sailsDown', 'fightLeft', 'fightRight'],
 };
+
+/** Where the stick's ways press only once leant as far as the pad's stick must be (`LEAN`): at the helm a press of
+ *  up sets sail and down heaves to, and in a sea fight each steps the sails and either way puts the helm hard over, so
+ *  a thumb steering a little off straight neither sets sail nor heaves to. Their lean is heard however small. */
+const LEANT_TO_PRESS: ReadonlySet<Context> = new Set(['helm', 'fight']);
 
 /** The touches `read` as controls in `context`: with a ranged weapon drawn on foot (`ranged`), a tap and a hold are
  *  the guard's, which fires it; a tap on a thing `usable` says can be used uses it. */
@@ -46,9 +52,10 @@ export function touchActs(
       [left, -read.stick.x],
       [right, read.stick.x],
     ];
+    const least = LEANT_TO_PRESS.has(context) ? LEAN : Number.MIN_VALUE;
     for (const [id, lean] of leans)
       if (lean > 0) {
-        held.add(id);
+        if (lean >= least) held.add(id);
         amounts.set(id, Math.min(1, lean));
       }
   }
@@ -62,7 +69,9 @@ export function touchActs(
     else if (read.holdBegan) taps.add('guard');
     if (read.swipe) taps.add('dodge');
   } else if (context === 'fight') {
-    if (read.pressing) held.add('aim');
+    // The aim stays held through the frame its finger lifts, so the fire comes while it is aimed; the next frame lets
+    // it go, as the pad's trigger let go does, which holds fire only where nothing fired.
+    if (read.pressing || read.lifted) held.add('aim');
     if (read.lifted) taps.add('fire');
     look = read.drag;
   }

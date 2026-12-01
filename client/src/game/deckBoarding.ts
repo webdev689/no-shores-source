@@ -4,6 +4,7 @@
 // is the sea's fight's again, at the player's own ship.
 import type { CardAt } from '../player/cards.ts';
 import { handsFree, type InputFrame } from '../player/input.ts';
+import { PHONE } from '../player/phone.ts';
 import { deckControls } from '../player/whistle.ts';
 import type { FightCaptain, FightView } from '../rules/fightRules.ts';
 import { cellHeight, type Lying } from '../ships/deck.ts';
@@ -100,6 +101,8 @@ export class Boarding {
     const hands = handsFree(input.controls, input.paused);
     const how = { paused: input.paused, hands, aspect: width / Math.max(1, height) };
     const frame = fight.frame(deckControls(input.controls), input.seconds, input.time, how);
+    // A phone's next tap on its deck is aimed through the shot it sees there, in the deck's own frame, as the fight's.
+    if (PHONE.on) PHONE.shot = frame.shot;
     // Its deck is laid on it at its true size, as the sea's fight draws it once its view is down.
     const { captain, lying } = fight.boarded(view, 1);
     const laid = laidOnDeck(frame, lying);

@@ -1,0 +1,276 @@
+// The helm and the sea fight on a phone, as the owner chose phones to play them: the helm's presses as buttons by the
+// right thumb, clear of the stick low on the left, in place of the ship's console, which is laid for a wide screen; a
+// mark where a tap set the course, until it is reached or let go; and in a sea fight the buttons the guns and the ship
+// use beside the gesture finger's aim: holding fire, the brace held, the burst, the shot's kind and the boarding when
+// it is offered. Each button is pressed by the finger that lands on it and held while it stays, whatever other finger
+// steers or aims meanwhile.
+import type { Point2 } from '../overworld/ground.ts';
+import { forwardOf, poseOf, projectPoint, type Viewport } from '../overworld/overworldCamera.ts';
+import { edgeHold } from '../overworld/overworldMarks.ts';
+import { TONES } from '../plus/tones.ts';
+import type { Spot } from '../player/touch.ts';
+import type { Child, Node } from '../ui/node.ts';
+import type { Box } from '../ui/quads.ts';
+import type { Interface } from '../ui/ui.ts';
+import type { Shot } from './camera.ts';
+import { DIM } from './hudPieces.ts';
+import { hudPress, said } from './hudParts.ts';
+import type { SeaLevel } from './seaView.ts';
+import { type ConsoleActions, type ConsoleState, bearingWords } from './shipConsole.ts';
+
+/** A touch target's least side, CSS px, and the gap between two. */
+const TARGET = 44;
+const GAP = 8;
+/** How far the buttons stand in from the view's edges, and how wide each is. */
+const INSET = 12;
+const BUTTON_WIDE = 148;
+const BRASS = '#f3cf86';
+
+/** A finger the interface took, by its id, where it is now on the view (CSS px). */
+export type Finger = Spot & { readonly id: number };
+
+/** The fingers the interface took, as the page's touches keep them: put in place as the sea's pointer is heard
+ *  (`seaPointer`). */
+export const TAKEN: { fingers: () => readonly Finger[] } = { fingers: () => [] };
+
+/** Where the course set stands on the picture last drawn at sea, CSS px, set each sea frame on a phone; none with no
+ *  course set. */
+export const COURSE: { at: Spot | null } = { at: null };
+
+/** The phone's buttons as the fingers on them press and hold them, read once a frame: a button is pressed as a finger
+ *  lands on it and held while one stays on it. The interface hears one pointer, which a second finger's press moves,
+ *  so a button held while the stick steers is told by its own finger. */
+export class FingerPresses {
+  private seen = new Set<number>();
+  private laid: string[] = [];
+  private shown: string[] = [];
+  private readonly held = new Set<string>();
+  private readonly pressed = new Set<string>();
+  private readonly released = new Set<string>();
+
+  /** The fingers down now, over the buttons laid the frame before, each where `boxOf` laid it (in the interface's
+   *  pixels, `inward` of them to a CSS pixel). */
+  frame(fingers: readonly Finger[], boxOf: (id: string) => Box | null, inward = 1): void {
+    const wasHeld = new Set(this.held);
+    [this.laid, this.shown] = [this.shown, []];
+    this.held.clear();
+    this.pressed.clear();
+    this.released.clear();
+    for (const id of this.laid) {
+      const box = boxOf(id);
+      const fingersOn = box
+        ? fingers.filter(({ x, y }) => {
+            const [across, down] = [x * inward - box.x, y * inward - box.y];
+            return across >= 0 && down >= 0 && across <= box.width && down <= box.height;
+          })
+        : [];
+      if (fingersOn.length > 0) this.held.add(id);
+      if (fingersOn.some((finger) => !this.seen.has(finger.id))) this.pressed.add(id);
+    }
+    for (const id of wasHeld) if (!this.held.has(id)) this.released.add(id);
+    this.seen = new Set(fingers.map((finger) => finger.id));
+  }
+
+  /** A button laid this frame, read at the next. */
+  lay(id: string): void {
+    this.shown.push(id);
+  }
+
+  isPressed(id: string): boolean {
+    return this.pressed.has(id);
+  }
+
+  isHeld(id: string): boolean {
+    return this.held.has(id);
+  }
+
+  /** Let go this frame, or gone from the view while held. */
+  isReleased(id: string): boolean {
+    return this.released.has(id);
+  }
+}
+
+/** One of the phone's buttons: its words, and what its press does, or what holding it does as it goes down (`true`)
+ *  and up (`false`). */
+export interface PhoneButton {
+  readonly id: string;
+  readonly words: string;
+  readonly press?: () => void;
+  readonly hold?: (down: boolean) => void;
+  readonly primary?: boolean;
+  readonly disabled?: boolean;
+}
+
+/** A button as the console's own presses look, acted by the finger on it (`presses`). */
+function buttonNode(ui: Interface, presses: FingerPresses, button: PhoneButton): Node {
+  const { id, disabled = false } = button;
+  presses.lay(id);
+  if (!disabled && presses.isPressed(id)) button.press?.();
+  if (button.hold && !disabled && presses.isPressed(id)) button.hold(true);
+  if (button.hold && presses.isReleased(id)) button.hold(false);
+  const role = button.primary || (button.hold && presses.isHeld(id)) ? 'primary' : 'button';
+  return hudPress(ui, id, button.words, () => undefined, {
+    role,
+    disabled,
+    width: BUTTON_WIDE,
+    minHeight: TARGET,
+    alignX: 'center',
+    padding: [8, 10],
+  });
+}
+
+/** How many buttons stand abreast: one held upright, three held sideways, where the view is low and wide. */
+const abreastOn = (ui: Interface): number => (ui.size.width > ui.size.height ? 3 : 1);
+
+/** The buttons in a column by the right thumb held upright, three abreast held sideways, at the view's foot right, with
+ *  `over` (the helm's card) above them: clear of the stick, which takes the left of the view's lower part. */
+export function thumbColumn(
+  ui: Interface,
+  presses: FingerPresses,
+  buttons: readonly (PhoneButton | false | null)[],
+  over: Child = null,
+): Node {
+  const abreast = abreastOn(ui);
+  const shown = buttons.filter((button): button is PhoneButton => !!button);
+  const rows: Node[] = [];
+  for (let first = 0; first < shown.length; first += abreast)
+    rows.push({
+      gap: GAP,
+      children: shown.slice(first, first + abreast).map((button) => buttonNode(ui, presses, button)),
+    });
+  return {
+    direction: 'column',
+    alignX: 'end',
+    gap: GAP,
+    float: { to: 'screen', at: [1, 1], anchor: [1, 1], x: -INSET, y: -INSET },
+    children: [over, ...rows],
+  };
+}
+
+/** What the helm's card says: the ship's name and heading, what it is doing, and where it is bound. */
+function helmCard(state: ConsoleState, width: number): Node {
+  const doing = state.sailing ? 'Under way' : state.resumable ? 'Hove to' : 'At anchor';
+  const pace = state.sailing ? ` · ×${state.paceNow}` : '';
+  const bound = state.bound !== null ? `Bound for ${state.bound}` : state.line !== doing ? state.line : '';
+  return {
+    id: 'phone:helm',
+    role: 'window',
+    solid: true,
+    direction: 'column',
+    width,
+    gap: 3,
+    padding: [8, 10],
+    label: `${state.name}. ${doing}. ${bound}`,
+    children: [
+      {
+        width: 'grow',
+        gap: 8,
+        children: [
+          { width: 'grow', children: [said(state.name, { colour: BRASS, wrap: false, ellipsis: true })] },
+          said(bearingWords(state.heading, state.wind).heading, { wrap: false }),
+        ],
+      },
+      said(`${doing}${pace}`, { colour: TONES.ink, wrap: false }),
+      bound !== '' && said(bound, { colour: DIM }),
+    ],
+  };
+}
+
+/** What the phone's helm reaches: the console's presses, a landing offered where the ship lies ('dock', 'ashore', or
+ *  none) and what asks after it, and a control pressed as its key is (`pressControl`). */
+export interface PhoneHelmActs extends ConsoleActions {
+  readonly landfall: 'dock' | 'ashore' | null;
+  readonly land: () => void;
+}
+
+/** The helm on a phone: its card over its buttons. The view's switch and the map; at sea level sailing on; stopping
+ *  and resuming a voyage; docking or going ashore where the sea offers it; and at sea level Manage and leaving the
+ *  helm, as the console's sea level offers them. The stick steers and sails, and a tap on the sea sails there. */
+export function phoneHelmNode(ui: Interface, presses: FingerPresses, state: ConsoleState, act: PhoneHelmActs): Node {
+  const sealevel = state.level === 'sealevel';
+  const other: SeaLevel = sealevel ? 'oversea' : 'sealevel';
+  const abreast = abreastOn(ui);
+  const card = helmCard(state, abreast * BUTTON_WIDE + (abreast - 1) * GAP);
+  return thumbColumn(
+    ui,
+    presses,
+    [
+      { id: 'phone:view', words: sealevel ? 'Oversea view' : 'Sealevel view', press: () => act.level(other) },
+      { id: 'phone:map', words: 'Map', press: act.map },
+      sealevel && !state.sailing && { id: 'phone:sail-on', words: 'Sail on', press: act.sailOn, primary: true },
+      (state.sailing || state.resumable) && {
+        id: 'phone:voyage',
+        words: state.sailing ? 'Stop' : 'Resume voyage',
+        press: act.voyage,
+      },
+      act.landfall !== null && {
+        id: 'phone:land',
+        words: act.landfall === 'dock' ? 'Dock' : 'Go ashore',
+        press: act.land,
+        primary: true,
+      },
+      sealevel && { id: 'phone:manage', words: 'Manage', press: act.manage, disabled: !state.canManage },
+      sealevel && { id: 'phone:leave', words: 'Leave the helm', press: act.leave, disabled: !state.canLeave },
+    ],
+    card,
+  );
+}
+
+/** The sea fight's buttons on a phone: holding fire while the guns are aimed, the brace held, the burst, the shot's
+ *  kind stepped on, and boarding while it is offered. The stick steers and sets the sails; the gesture finger held
+ *  brings the guns to bear, dragged turns the aim, and lifted fires. */
+export interface PhoneFight {
+  readonly aiming: boolean;
+  /** The shot loaded, by its kind ('round'). */
+  readonly load: string;
+  readonly boardable: boolean;
+  readonly act: (id: 'holdFire' | 'brace' | 'burst' | 'shotNext', down: boolean) => void;
+  readonly board: () => void;
+}
+
+export function phoneFightNode(ui: Interface, presses: FingerPresses, fight: PhoneFight): Node {
+  const kind = `${fight.load.charAt(0).toUpperCase()}${fight.load.slice(1)}`;
+  return thumbColumn(ui, presses, [
+    fight.aiming && { id: 'phone:hold-fire', words: 'Hold fire', press: () => fight.act('holdFire', true) },
+    fight.boardable && { id: 'phone:board', words: 'Board', press: fight.board, primary: true },
+    { id: 'phone:brace', words: 'Brace', hold: (down) => fight.act('brace', down) },
+    { id: 'phone:burst', words: 'Burst', hold: (down) => fight.act('burst', down) },
+    {
+      id: 'phone:shot',
+      words: `Shot: ${kind}`,
+      press: () => {
+        fight.act('shotNext', true);
+        fight.act('shotNext', false);
+      },
+    },
+  ]);
+}
+
+/** Where the course set for `setFor` stands on a picture drawn from `shot` `viewport` wide: on it, or held at its edge
+ *  while off it; none with no course set. */
+export function courseOnPicture(setFor: Point2 | null, shot: Shot, viewport: Viewport): Spot | null {
+  if (!setFor) return null;
+  const pose = poseOf({ eye: [...shot.eye], forward: forwardOf(shot.yaw, -shot.pitch) }, shot.fov);
+  const shown = projectPoint(pose, viewport, [setFor[0], setFor[1], 0]);
+  const held = edgeHold(shown, viewport.width, viewport.height, TARGET);
+  return held ? { x: held.x, y: held.y } : { x: shown.x, y: shown.y };
+}
+
+/** The mark where the course is set, a brass ring round its point, `spot` (CSS px) on a view `inward` interface pixels
+ *  to each: it lets the fingers through. */
+export function courseMarkNode(spot: Spot, inward = 1): Node {
+  const side = 22;
+  return {
+    id: 'phone:course',
+    through: true,
+    label: 'Course set',
+    width: side,
+    height: side,
+    alignX: 'center',
+    alignY: 'center',
+    outline: { width: 3, colour: BRASS },
+    fill: 'rgba(5,6,8,0.35)',
+    float: { to: 'screen', x: spot.x * inward - side / 2, y: spot.y * inward - side / 2, z: 1 },
+    children: [{ width: 6, height: 6, fill: BRASS }],
+  };
+}

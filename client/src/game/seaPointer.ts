@@ -2,10 +2,13 @@ import type { HeldMap } from '../heldmap/heldMap.ts';
 import type { Pick } from '../overworld/overworldPick.ts';
 import { wheelNotches } from '../overworld/overworldInput.ts';
 import type { Sea } from './sea.ts';
-import { BINDS, keyNameOf, keyUpNameOf } from '../player/input.ts';
+import { BINDS, IDLE, type InputFrame, keyNameOf, keyUpNameOf } from '../player/input.ts';
 import { gearScreenOpen } from './gearScreen.ts';
 import { chatOpen } from './social/social.ts';
 import { FIGHT_CONTROLS, type SeaCombat } from './seaCombat.ts';
+import { PHONE } from '../player/phone.ts';
+import { TAKEN } from './phoneSea.ts';
+import type { TouchPad } from '../player/touch.ts';
 
 /** What the sea's pointer reaches: whether the player is at sea with no menu up, the sea, the held map (raised at the
  *  helm or on land), and whether the pointer is over the interface the game draws, whose press it is then. */
@@ -24,23 +27,31 @@ export interface SeaPointing {
  */
 export function seaPointer(
   canvas: HTMLCanvasElement,
-  input: { readonly locked: boolean },
+  input: { readonly locked: boolean; readonly touch: { kindOf: TouchPad['kindOf']; others: TouchPad['others'] } },
   pointing: SeaPointing,
 ): void {
   const { sea, map, overInterface } = pointing;
-  const atSea = () => pointing.atSea() && !overInterface();
+  TAKEN.fingers = () => input.touch.others();
+  // On a phone the fingers are the touch controls' (`Input`), which already left the interface its own: the sea and
+  // the map hear the gesture finger alone, so the stick's thumb neither turns the view nor sails anywhere, and in a
+  // fight not even that, which aims the guns.
+  let gesture: number | null = null;
+  const heard = (event: PointerEvent) => !fingerOfPhone(event) || (event.pointerId === gesture && !sea()?.fight);
+  const over = (event: PointerEvent) => !fingerOfPhone(event) && overInterface();
+  const atSea = (event: PointerEvent) => pointing.atSea() && !over(event);
   /** While the map is up, the pointer and the wheel are the map's, but where the interface is over it. */
-  const mapUp = () => (map()?.shown ?? false) && !overInterface();
+  const mapUp = (event: PointerEvent) => (map()?.shown ?? false) && !over(event);
   canvas.addEventListener('pointerdown', (event) => {
-    if (!atSea() && !mapUp()) return;
+    if (fingerOfPhone(event) && input.touch.kindOf(event.pointerId) === 'gesture') gesture = event.pointerId;
+    if (!heard(event) || (!atSea(event) && !mapUp(event))) return;
     // A locked pointer is held already.
     if (!input.locked) canvas.setPointerCapture(event.pointerId);
-    if (mapUp()) map()?.pointerDown(event.offsetX, event.offsetY);
+    if (mapUp(event)) map()?.pointerDown(event.offsetX, event.offsetY);
     else sea()?.pointerDown(event.offsetX, event.offsetY);
   });
   canvas.addEventListener('pointermove', (event) => {
-    if (!atSea() && !mapUp()) return;
-    if (mapUp()) map()?.pointerMove(event.offsetX, event.offsetY);
+    if (!heard(event) || (!atSea(event) && !mapUp(event))) return;
+    if (mapUp(event)) map()?.pointerMove(event.offsetX, event.offsetY);
     else sea()?.pointerMove(event.offsetX, event.offsetY);
   });
   /** A press is let go by whichever took it; neither keeps one after, where the map rose or fell in between. */
@@ -49,23 +60,34 @@ export function seaPointer(
     map()?.pointerCancel();
   };
   canvas.addEventListener('pointerup', (event) => {
-    if (mapUp()) map()?.pointerUp(event.offsetX, event.offsetY);
-    else if (atSea()) {
+    if (!heard(event)) return;
+    gesture = null;
+    if (mapUp(event)) map()?.pointerUp(event.offsetX, event.offsetY);
+    else if (atSea(event)) {
       const pick = sea()?.pointerUp(event.offsetX, event.offsetY);
       if (pick) pointing.clicked(pick);
     }
     forgetPresses();
   });
-  canvas.addEventListener('pointercancel', forgetPresses);
+  canvas.addEventListener('pointercancel', (event) => {
+    if (!heard(event)) return;
+    gesture = null;
+    forgetPresses();
+  });
   // On a struck ship's deck the keys and the pointer are the fight's on foot; what is let go is still the sea fight's.
   const fighting = () => sea()?.fight ?? null;
   fightControls(canvas, () => (overInterface() || sea()?.boarding.onDeck ? null : fighting()), fighting);
   canvas.addEventListener('wheel', (event) => {
-    if (!atSea() && !mapUp()) return;
-    if (mapUp()) map()?.wheel(event.offsetX, event.offsetY, event.deltaY, event.deltaMode);
+    const mapShown = map()?.shown ?? false;
+    if ((!pointing.atSea() && !mapShown) || overInterface()) return;
+    if (mapShown) map()?.wheel(event.offsetX, event.offsetY, event.deltaY, event.deltaMode);
     else sea()?.zoom(wheelNotches(event.deltaY, event.deltaMode, canvas.clientHeight));
   });
 }
+
+/** On a phone, whether `event` is a finger: the touch controls read it (`Input`, `touchActs`), never the pointer's own
+ *  handlers, whose button 0 a finger would press. */
+export const fingerOfPhone = (event: PointerEvent): boolean => PHONE.on && event.pointerType === 'touch';
 
 /** Hands the keys and the pointer to the fight while one is on, ahead of the sea's own controls: its controls as
  *  bound (the helm, the sails, the burst, the brace, the aim and fire, holding fire), a drag to look, the wheel for
@@ -98,6 +120,7 @@ export function fightControls(
   canvas.addEventListener(
     'pointerdown',
     (event) => {
+      if (fingerOfPhone(event)) return;
       const combat = fight();
       if (!combat) return;
       taken(event);
@@ -114,6 +137,7 @@ export function fightControls(
   canvas.addEventListener(
     'pointermove',
     (event) => {
+      if (fingerOfPhone(event)) return;
       const combat = fight();
       if (!combat) return;
       taken(event);
@@ -124,6 +148,7 @@ export function fightControls(
   canvas.addEventListener(
     'pointerup',
     (event) => {
+      if (fingerOfPhone(event)) return;
       const combat = holding();
       held = false;
       if (!combat) return;
@@ -163,4 +188,19 @@ export function holdPointer(canvas: HTMLCanvasElement, pointerId: number): void 
   } catch {
     // A locked pointer, or one the browser no longer has: nothing to hold.
   }
+}
+
+/** The fight hears the pad's and the phone's parts of a frame each frame, the phone's as the pad's, and the phone's
+ *  gesture finger dragged turns the view or the aim as the pointer's drag does; its keys and pointer are heard as they
+ *  come (`fightControls`). While `paused`, only what each lets go, so nothing it held stays held. */
+export function fightHears(
+  fight: { padFrame: SeaCombat['padFrame']; drag: SeaCombat['drag'] },
+  heard: { readonly pad: InputFrame; readonly touch: InputFrame },
+  paused: boolean,
+  seconds: number,
+): void {
+  for (const frame of [heard.pad, heard.touch])
+    fight.padFrame(paused ? { ...IDLE, released: (id) => frame.released(id) } : frame, seconds);
+  const { lookX, lookY } = heard.touch;
+  if (!paused && (lookX || lookY)) fight.drag(lookX, lookY);
 }

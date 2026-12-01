@@ -79,10 +79,14 @@ export const NO_TOUCH: TouchRead = {
   drag: { x: 0, y: 0 },
 };
 
-/** Whether a thumb landing at `x`, `y` on a view `width` by `height` takes the stick: low on the left, a little lower
- *  and narrower held upright, where the left thumb rests. */
+/** Where a thumb takes the stick, shares of the view: left of `right` and below `top`, a little lower and narrower held
+ *  upright, where the left thumb rests. What a phone draws stands clear of it. */
+export const STICK_ZONE = { upright: { right: 0.5, top: 0.42 }, sideways: { right: 0.42, top: 0.3 } } as const;
+
+/** Whether a thumb landing at `x`, `y` on a view `width` by `height` takes the stick (`STICK_ZONE`). */
 export function inStickZone(x: number, y: number, width: number, height: number): boolean {
-  return height >= width ? x < width * 0.5 && y > height * 0.42 : x < width * 0.42 && y > height * 0.3;
+  const zone = height >= width ? STICK_ZONE.upright : STICK_ZONE.sideways;
+  return x < width * zone.right && y > height * zone.top;
 }
 
 /** Where the stick waits while no thumb holds it, drawn there to show where it is. */
@@ -202,6 +206,20 @@ export class TouchPad {
   /** Every finger let go, doing nothing: a window opened over the game, or the page lost the focus. */
   clear(): void {
     for (const id of [...this.fingers.keys()]) this.cancel(id);
+  }
+
+  /** What finger `id` is to the game: the stick, the gesture finger, another (one the interface took among them); none
+   *  for a finger not down. */
+  kindOf(id: number): Finger['kind'] | null {
+    return this.fingers.get(id)?.kind ?? null;
+  }
+
+  /** The fingers down that are neither the stick nor the gesture finger, each by its id where it is now: those the
+   *  interface took, which a phone's drawn buttons are held by. */
+  others(): readonly (Spot & { readonly id: number })[] {
+    return [...this.fingers].flatMap(([id, finger]) =>
+      finger.kind === 'other' ? [{ id, x: finger.x, y: finger.y }] : [],
+    );
   }
 
   /** The touches at `now`, and what the gesture finger did since the last read. */

@@ -8,7 +8,7 @@
 // panel.
 import { BAR_TONES, CORNER, VITAL_SIZES } from '../plus/barFrame.ts';
 import { PIECE_LEAST } from '../plus/barLoss.ts';
-import { UNDER_COMPASS } from '../plus/compass.ts';
+import { COMPASS, UNDER_COMPASS } from '../plus/compass.ts';
 import { EMBLEM_PIXELS, emblemSvg } from '../plus/emblems.ts';
 import { motionReduced } from '../plus/kit.ts';
 import { lowShare, Meter } from '../plus/meter.ts';
@@ -21,6 +21,8 @@ import {
   seaWarnWords,
 } from '../plus/seaFight.ts';
 import { FILLS, TONES } from '../plus/tones.ts';
+import { PHONE } from '../player/phone.ts';
+import { STICK_ZONE } from '../player/touch.ts';
 import { announce } from '../ui/announce.ts';
 import type { Node, Text } from '../ui/node.ts';
 import { lineHeight } from '../ui/text.ts';
@@ -107,13 +109,20 @@ export class SeaFightReadout {
   /** The helm's step last shown, none out of a fight: said as it changes. */
   private helmed: string | null = null;
   private readonly face: CapFace | null;
-  private layout = { length: 0, wide: false, zoom: 1 };
-  /** The ship's abilities at the bottom left. */
+  private layout: { length: number; wide: boolean; zoom: number; compassTop: number } = {
+    ...{ length: 0, wide: false, zoom: 1 },
+    compassTop: COMPASS.top,
+  };
+  /** The ship's abilities at the bottom left; on a phone, whose stick holds the foot's left, under the card. */
   private readonly abilities: ShipAbilityBar;
 
   /** How far down the ships' plates may stand, CSS pixels: under the card and the warning while they show, else under
    *  the compass. */
   under = UNDER_COMPASS;
+  /** How far down the card stands, under the compass wherever the layout stands it (under the vitals on a narrow
+   *  view), and the ship's bar under the card on a phone, CSS pixels. */
+  private cardTop = UNDER_COMPASS;
+  private barTop = UNDER_COMPASS;
 
   /** With `face`, a key on the ship's bar that is no word (a mouse's button, a pad's) stands drawn on its keycap. */
   constructor(face: CapFace | null = null) {
@@ -125,7 +134,7 @@ export class SeaFightReadout {
    *  does not. */
   get reach(): Reach | null {
     const { wide, zoom } = this.layout;
-    const count = this.model ? this.abilities.count : 0;
+    const count = this.model && !PHONE.on ? this.abilities.count : 0;
     if (count === 0) return null;
     const { width, height } = shipBarSize(count, wide, zoom);
     return { right: CORNER.side * zoom + width, up: CORNER.foot * zoom + height };
@@ -133,8 +142,14 @@ export class SeaFightReadout {
 
   /** Lays the bars as the vitals on foot are laid (`combat/hudLayout.ts`): their `length`, and whether they stand at
    *  the larger step or doubled. Unlaid, as in the World Editor, they stand at the first step, 160 px long. */
-  lay(layout: { readonly length: number; readonly wide: boolean; readonly zoom: number }): void {
-    this.layout = { length: layout.length, wide: layout.wide, zoom: layout.zoom };
+  lay(layout: {
+    readonly length: number;
+    readonly wide: boolean;
+    readonly zoom: number;
+    readonly compassTop?: number;
+  }): void {
+    const { length, wide, zoom, compassTop = COMPASS.top * zoom } = layout;
+    this.layout = { length, wide, zoom, compassTop };
   }
 
   /** Shows `model`, or hides the readout for none, at `now` seconds. */
@@ -164,7 +179,12 @@ export class SeaFightReadout {
     this.helmed = helm;
     // The warning under the card, or the compass while none shows: clear of the sight and the ship aimed at; the
     // ships' plates under both.
-    this.under = UNDER_COMPASS + (model && card ? cardTall(card.band === 'ally') + CARD_GAP : 0);
+    const { wide, zoom, compassTop } = this.layout;
+    this.cardTop = UNDER_COMPASS + compassTop - COMPASS.top * zoom;
+    this.under = this.cardTop + (model && card ? cardTall(card.band === 'ally') + CARD_GAP : 0);
+    const count = PHONE.on && model ? this.abilities.count : 0;
+    this.barTop = this.under;
+    if (count > 0) this.under += shipBarSize(count, wide, zoom).height + CARD_GAP;
     if (warn) this.under += warnTall(this.layout.zoom) + CARD_GAP;
   }
 
@@ -183,7 +203,7 @@ export class SeaFightReadout {
     const model = this.model;
     if (!model) return null;
     const said = seaFightWords(model);
-    const cardTop = UNDER_COMPASS;
+    const cardTop = this.cardTop;
     return {
       width: 'grow',
       height: 'grow',
@@ -195,7 +215,7 @@ export class SeaFightReadout {
           width: 'grow',
           direction: 'column',
           alignX: 'center',
-          float: { to: 'screen', y: cardTop, z: 1 },
+          float: { to: 'screen', at: [this.middle(), 0], anchor: [0.5, 0], y: cardTop, z: 1 },
           children: [this.cardNode(model.card, said.state)],
         },
         said.tally !== '' && {
@@ -207,7 +227,8 @@ export class SeaFightReadout {
     };
   }
 
-  /** The ship's abilities at the bottom left, where the Arts' bar stands on foot, at its step and zoom. */
+  /** The ship's abilities at the bottom left, where the Arts' bar stands on foot, at its step and zoom; on a phone,
+   *  whose thumb stick holds the foot's left and its buttons the right, at the top under the card. */
   private abilitiesNode(): Node | null {
     const { wide, zoom } = this.layout;
     const bar = this.abilities.node(wide, zoom);
@@ -215,9 +236,17 @@ export class SeaFightReadout {
       bar && {
         ...bar,
         id: 'fight-ship',
-        float: { to: 'screen', at: [0, 1], anchor: [0, 1], x: CORNER.side * zoom, y: -CORNER.foot * zoom, z: 1 },
+        float: PHONE.on
+          ? { to: 'screen', at: [this.middle(), 0], anchor: [0.5, 0], y: this.barTop, z: 1 }
+          : { to: 'screen', at: [0, 1], anchor: [0, 1], x: CORNER.side * zoom, y: -CORNER.foot * zoom, z: 1 },
       }
     );
+  }
+
+  /** Where across the view the card and the ship's bar stand centred, a share of its width: its middle, but on a phone
+   *  held sideways the middle of what lies right of the stick's zone, which reaches up under them there. */
+  private middle(): number {
+    return PHONE.on && !PHONE.upright ? (1 + STICK_ZONE.sideways.right) / 2 : 0.5;
   }
 
   /** The ship's plate at the top left: the thin bars, and under them the helm's step and the fire's chip while it

@@ -1,6 +1,7 @@
 // A frame at sea, as the game's frames step it (`gameFrame.ts`): the helm's controls, the ship and the fight, the held
 // map, the friendly ships, the crews and the sea's HUD, and a washed-up player taken ashore.
-import { IDLE, type InputFrame, axis } from '../player/input.ts';
+import { type InputFrame, axis } from '../player/input.ts';
+import { PHONE } from '../player/phone.ts';
 import type { CardAt } from '../player/cards.ts';
 import type { Fallen } from './footRevive.ts';
 import type { FrameParts } from './frameParts.ts';
@@ -10,6 +11,8 @@ import { ISLANDS, REGION, type Standing } from './hudLaw.ts';
 import { arrivalFacing } from './nodes.ts';
 import type { Drawer, Overlay } from './scene.ts';
 import type { Sea } from './sea.ts';
+import { fightHears } from './seaPointer.ts';
+import { COURSE, courseOnPicture } from './phoneSea.ts';
 import { showSeaHud } from './seaHud.ts';
 import type { SeaShip } from './seaShips.ts';
 import { deckHeard } from './seaTravel.ts';
@@ -27,6 +30,16 @@ export interface Shared {
   ) => Drawer[];
   readonly showStanding: (shown: Standing, fallen?: Fallen | null) => void;
   readonly outOfRun: () => void;
+}
+
+/** The helm's controls in a frame: steered as far as they lean, sailing on and heaving to as pressed. */
+export function steerAtHelm(here: Pick<Sea, 'helm'>, controls: InputFrame, seconds: number): void {
+  here.helm(
+    axis(controls, 'steerLeft', 'steerRight'),
+    controls.pressed('sailOn'),
+    controls.pressed('heaveTo'),
+    seconds,
+  );
 }
 
 /** The sea's frame for `playing`, drawn with `parts`. */
@@ -47,15 +60,10 @@ export function seaFramer(parts: FrameParts, playing: Playing, shared: Shared) {
     parts.eventProps.hang(null);
     outOfRun();
     // The helm's controls while the sea's own view is up: the map's and the deck's are their own, and a fight's its.
-    if (!paused && !helmMap.shown) {
-      const steer = axis(controls, 'steerLeft', 'steerRight');
-      here.helm(steer, controls.pressed('sailOn'), controls.pressed('heaveTo'), seconds);
-    }
-    // The fight's keys and pointer are heard as they come (`fightControls`); its pad, each frame, and while paused only
-    // what the pad lets go, so nothing it held stays held.
-    const pad = input.padAlone;
-    if (!here.boarding.onDeck)
-      here.fight?.padFrame(paused ? { ...IDLE, released: (id) => pad.released(id) } : pad, seconds);
+    if (!paused && !helmMap.shown) steerAtHelm(here, controls, seconds);
+    const fight = here.fight;
+    if (fight && !here.boarding.onDeck)
+      fightHears(fight, { pad: input.padAlone, touch: input.touchAlone }, paused, seconds);
     const shown = here.frame({
       seconds,
       time: shared.clock(),
@@ -67,6 +75,7 @@ export function seaFramer(parts: FrameParts, playing: Playing, shared: Shared) {
       paused,
     });
     playing.shipScale = shown.shipScale;
+    COURSE.at = PHONE.on ? courseOnPicture(here.passage.setFor, shown.shot, viewport) : null;
     // Alone the sea's word on the gear comes only here; online the room's connection hears it too.
     playing.quests.hear(playing.sea?.gear?.gear);
     playing.quests.frame(seconds, playing.after.past, paused, parts.music.fighting);

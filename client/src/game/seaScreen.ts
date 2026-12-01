@@ -3,11 +3,22 @@
 // tiles of what it holds (`islandPanel.ts`).
 import { SHIP_SPEED } from '../overworld/voyage.ts';
 import { SKY_NOW } from '../sky/skyDriver.ts';
+import { PHONE } from '../player/phone.ts';
 import type { Child } from '../ui/node.ts';
 import type { Layer } from '../ui/stack.ts';
 import type { Interface } from '../ui/ui.ts';
+import { pressControl } from './gameKeys.ts';
 import { REGION } from './hudLaw.ts';
 import type { LandingAim } from './landingAsk.ts';
+import {
+  COURSE,
+  courseMarkNode,
+  FingerPresses,
+  phoneFightNode,
+  phoneHelmNode,
+  TAKEN,
+  thumbColumn,
+} from './phoneSea.ts';
 import type { Sea } from './sea.ts';
 import { landingAskNode, type SeaLandings } from './seaLandings.ts';
 import type { SeaLevel } from './seaView.ts';
@@ -80,8 +91,11 @@ export function consoleShown(sea: Sea | null, mode: string): sea is Sea {
   return !sea.view.helmView && !sea.aboard.active && !sea.boarding.onDeck && !sea.fight && !sea.travelling;
 }
 
-/** The sea's layer. */
+/** The sea's layer. On a phone the helm's presses are buttons by the right thumb in place of the console, with a mark
+ *  where a tap set the course; Repair while Manage is open; putting the map away while it is up; and in a sea fight its
+ *  own buttons (`phoneSea.ts`). */
 export function seaLayer(game: SeaScreenGame): Layer {
+  const presses = new FingerPresses();
   return (ui) => {
     const sea = game.sea();
     const mode = game.mode();
@@ -93,14 +107,56 @@ export function seaLayer(game: SeaScreenGame): Layer {
       heaveTo: () => sea?.helm(0, false, true, 0),
     };
     const asking = game.landings.asking;
+    const phone = PHONE.on;
+    if (phone) presses.frame(TAKEN.fingers(), (id) => ui.boxOf(id), ui.inward);
     return {
       width: 'grow',
       height: 'grow',
       children: [
-        shown && shipConsoleNode(ui, consoleOf(sea, game), actions, ui.size.width),
+        shown && !phone && shipConsoleNode(ui, consoleOf(sea, game), actions, ui.size.width),
+        ...(phone && sea && mode === 'sea' ? phoneSeaNodes(ui, presses, sea, game, actions) : []),
         shown && asking && landingAskNode(ui, asking, (yes) => game.landings.answer(yes)),
         mode === 'landing' && game.island(ui),
       ],
     };
   };
+}
+
+/** What the sea shows a phone where the player is: at the helm its card and buttons and the course's mark; Manage's
+ *  Repair; the map's way back to the sea; a sea fight's buttons (none on a struck ship's deck, which is fought on
+ *  foot). */
+function phoneSeaNodes(
+  ui: Interface,
+  presses: FingerPresses,
+  sea: Sea,
+  game: Pick<SeaScreenGame, 'landings' | 'ship' | 'kept'>,
+  actions: ConsoleActions,
+): Child[] {
+  const fight = sea.fight;
+  if (fight && !sea.boarding.onDeck)
+    return [
+      phoneFightNode(ui, presses, {
+        aiming: fight.aimingNow,
+        load: fight.view.player.guns.load,
+        boardable: sea.sighted?.mayBoard ?? false,
+        act: (id, down) => fight.act(id, down),
+        board: () => pressControl('use'),
+      }),
+    ];
+  if (sea.aboard.managing)
+    return [thumbColumn(ui, presses, [{ id: 'phone:repair', words: 'Repair', press: () => pressControl('repair') }])];
+  if (sea.view.helmView && !sea.travelling)
+    return [
+      thumbColumn(ui, presses, [
+        { id: 'phone:map-away', words: 'Back to the sea', press: () => pressControl('escape') },
+      ]),
+    ];
+  if (!consoleShown(sea, 'sea')) return [];
+  const landfall = sea.landfall;
+  const helm = phoneHelmNode(ui, presses, consoleOf(sea, game), {
+    ...actions,
+    landfall: landfall === null ? null : landfall.kind === 'dock' ? 'dock' : 'ashore',
+    land: () => pressControl('ashore'),
+  });
+  return [helm, COURSE.at && courseMarkNode(COURSE.at, ui.inward)];
 }
