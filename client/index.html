@@ -3,6 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Added to a phone's home screen, the game opens full screen, held either way. -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <meta name="robots" content="noindex" />
     <title>No Shores</title>
     <style>
@@ -15,12 +19,18 @@
         height: 100%;
         background: #000;
         overflow: hidden;
+        /* A phone's drag never bounces the page or pulls it to reload. */
+        overscroll-behavior: none;
       }
       /* The game is one canvas that fills the page. */
       #game {
         display: block;
         width: 100%;
         height: 100%;
+        /* A finger's tap flashes nothing, and a finger held opens no menu of the browser's. */
+        -webkit-tap-highlight-color: transparent;
+        -webkit-touch-callout: none;
+        user-select: none;
       }
     </style>
   </head>
