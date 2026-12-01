@@ -90,6 +90,12 @@ export function asksFlora(
 ): boolean {
   return loading?.cast !== cast || (loading.retryAt !== null && now >= loading.retryAt);
 }
+
+/** Closes the decoded pictures of a load that will never be uploaded, which hold their memory until closed. */
+function closePictures(loaded: LoadedFlora | null | undefined): void {
+  for (const layer of loaded?.layers ?? []) [layer.albedo, layer.normal].forEach((picture) => picture.close());
+}
+
 /** Each form block's dynamic offset, one array a block made once: a draw hands the same array again. */
 const BLOCK_OFFSETS: number[][] = [];
 const blockOffset = (block: number): number[] => (BLOCK_OFFSETS[block] ??= [block * FORM_BLOCK_BYTES]);
@@ -414,7 +420,8 @@ export class NatureView {
     this.frameBuffer.destroy();
     this.dropMeshes();
     for (const grown of [this.slots, this.list, this.corners]) grown.buffer?.destroy();
-    [this.bind, this.loading] = [null, null];
+    this.dropLoading();
+    this.bind = null;
     this.draws.clear();
     this.casts.clear();
   }
@@ -427,10 +434,12 @@ export class NatureView {
     const taken = kept.take(cast);
     if (taken) {
       this.dropMeshes();
-      [this.meshes, this.loading, this.bind] = [taken, null, null];
+      this.dropLoading();
+      [this.meshes, this.bind] = [taken, null];
       return true;
     }
     if (asksFlora(this.loading, cast, performance.now())) {
+      this.dropLoading();
       const loading: { cast: Cast; loaded: LoadedFlora | null; failed: boolean; retryAt: number | null } = {
         cast,
         loaded: null,
@@ -442,9 +451,7 @@ export class NatureView {
         (loaded) => {
           [loading.loaded, loading.failed] = [loaded, !loaded];
           // Come for a view that has moved on or been let go: its pictures are never uploaded, so let them go now.
-          if (this.loading !== loading)
-            for (const layer of loaded?.layers ?? [])
-              [layer.albedo, layer.normal].forEach((picture) => picture.close());
+          if (this.loading !== loading) closePictures(loaded);
         },
         (error: unknown) => {
           [loading.failed, loading.retryAt] = [true, performance.now() + FLORA_RETRY_MS];
@@ -499,6 +506,12 @@ export class NatureView {
       picture.close();
     }
     return texture;
+  }
+
+  /** Lets go of the flora this view asked for: pictures that came but were never uploaded are closed now. */
+  private dropLoading(): void {
+    closePictures(this.loading?.loaded);
+    this.loading = null;
   }
 
   /** Lets go of this view's hold on its biome's flora, kept for another view or dropped (`floraKept`). */
