@@ -22,6 +22,7 @@ export const SITE_PAGES: readonly SitePage[] = [
   { id: 'game', folder: 'game', inBar: true, inFoot: true },
   { id: 'app', folder: 'app', inBar: true, inFoot: true },
   { id: 'panel', folder: 'panel', inBar: false, inFoot: true },
+  { id: 'press', folder: 'press', inBar: false, inFoot: true },
   // served for any address with no page of its own, as `404.html` beside the pages (site.yml)
   { id: 'lost', folder: 'lost', inBar: false, inFoot: false },
 ];
