@@ -284,9 +284,9 @@ The numbers are an Art's at level 5.
   recoloured by its brightness to the Art's element and glowing in it (the forge draws the spark as hanging free, so
   the compositor is told to count it as the weapon, and only the spark is recoloured, never a weapon in the hand);
   in first person both casting hands, under the Art's light
-  (Divine fire, Storm shock, Shadow magic) recoloured the same way. An Anima's cast plays its own move instead where
-  the forge draws it for the figure ([[Sprite Forge]], "The Animas"): Tempest's `hover`, the Sunwell's `suncall`,
-  the Shadow Lashes' `lashr` (a crack as they uncoil); the cast's stands in until then. Another player's cast plays
+  (Divine fire, Storm shock, Shadow magic) recoloured the same way. An Anima's cast plays its own move instead once
+  the forge draws it for the figure: Tempest's `hover`, the Sunwell's `suncall`, the Shadow Lashes' `lashr` (a crack
+  as they uncoil); the cast's stands in until then. Another player's cast plays
   the same, in the Art of the last spell of theirs the room sent.
 - **The Animas' figure.** Aloft, the figure plays the hover on its orbs' beat (an orb leaving as its first frame
   shows), its spark recoloured as the cast's is, the figure, its eyes and its camera drawn up the hover's height

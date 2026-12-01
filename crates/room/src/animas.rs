@@ -19,7 +19,7 @@ const AIM_REACHED: f64 = 1.0;
 /// An orb flies at most this many times its reach's time, curving after the aim.
 const ORB_REACHES: f64 = 1.5;
 /// The raised hand of a Tempest's caster: this far right of its feet, ahead of them and up from them, lifted by the
-/// hover, as the forge poses it (`animas.py`); and a crack's hand, this far to its side of the chest (metres).
+/// hover, as the forge's Anima moves pose it; and a crack's hand, this far to its side of the chest (metres).
 const HAND_SIDE: f64 = 0.28;
 const HAND_AHEAD: f64 = 0.55;
 const HAND_UP: f64 = 1.35;

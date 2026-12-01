@@ -1,5 +1,5 @@
 // Where the Animas hold their caster's hands, in body space (metres: to the right, ahead, up from the feet), as the
-// forge poses them (tools/forge/tools/sprite-forge/animas.py) and the room places them (crates/room/src/animas.rs):
+// forge's Anima moves pose them and the room places them (crates/room/src/animas.rs):
 // Tempest's raised right hand, aimed, its caster hovering; and the Shadow Lashes' grips, hanging at the hips at rest
 // and carried through a crack's four keys (thrown back over the shoulder, brought over at the head, cracked out at the
 // shoulder, followed through low), the left hand the right's mirror. The figure's frames, the lashes drawn from the
