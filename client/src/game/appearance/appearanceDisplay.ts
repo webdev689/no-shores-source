@@ -136,8 +136,8 @@ function stood(picture: Picture | null, scale: number, box: readonly [number, nu
 }
 
 /** What the display last drew, so a view or a dress still drawn leaves the last one standing; and the scale each
- *  dress's figure is drawn at, fixed by its first view so a turn never jumps, and let go as its pictures are once
- *  `KEPT_MOST` other dresses have been shown since. */
+ *  dress's figure is drawn at, fixed by its first view so a turn never jumps, and let go once `KEPT_MOST` other
+ *  dresses have been shown since. */
 const shown = { figure: null as Picture | null, scale: 1 };
 const scales = new Map<string, number>();
 

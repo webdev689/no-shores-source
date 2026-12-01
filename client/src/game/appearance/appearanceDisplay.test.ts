@@ -86,7 +86,7 @@ test('the display draws the figure alone, standing clear of its frame at the top
   assert.ok(height > 0 && height <= 450, `the figure stands within nine tenths of the display: ${height}`);
 });
 
-test("a dress's scale goes with its pictures once as many others have been shown; its picture keeps its atlas name", async () => {
+test("a dress's scale is let go once 96 other dresses have been shown; its picture keeps its atlas name", async () => {
   const tall: Picture = {
     width: 10,
     height: 100,
