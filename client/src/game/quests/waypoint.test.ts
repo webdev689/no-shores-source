@@ -121,6 +121,12 @@ test('a goal done at sea points at the nearest of its kind in sight, and says to
     { kind: 'ruin', at: [400, 0] as const },
   ];
   assert.deepEqual(guide(isle, sea([0, 0], { isles }), CHART).at, [400, 0], 'an isle, not a cove');
+  // In home waters none is ever in sight: the way out to the open sea, for a ship and an isle alike.
+  const open = () => [0, -8_000] as const;
+  assert.deepEqual(guide(ship, sea([0, 0], { open }), CHART), { at: [0, -8_000], notes: [LEGS.open] });
+  assert.deepEqual(guide(isle, sea([0, 0], { open }), CHART).at, [0, -8_000]);
+  assert.deepEqual(guide(ship, sea([0, 0], { hostiles, open }), CHART).at, [300, 0], 'one in sight first');
+  assert.deepEqual(guide(ship, sea([0, 0], { open: () => null }), CHART), { at: null, notes: [LEGS.search] });
 });
 
 test('a goal done anywhere says so and leaves the compass to the next, and gathering points at the nearest materials', () => {

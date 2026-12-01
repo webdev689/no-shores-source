@@ -490,8 +490,11 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
   - a goal with no zone of its own at the nearest place to do it: a talk, a pledge or a buy at the nearest social space
     with its keeper, gathering at the nearest patrol with materials (on its resource's island where it names one); one
     done at sea (a ship of its side beaten, an isle or a cove landed on, wrecks searched, an isle's leader) at the
-    nearest in sight at sea, its step saying "None in sight: sail the open sea" while none is, and "Hold N to return to
-    your ship" from land;
+    nearest in sight at sea; while none is, in home waters, where none ever sails, at the nearest open sea past them,
+    its step saying "Sail out past home waters"
+    ([[The Houses Send Their Own North to the Tithe's Sea, and the Compass Points There From Home Waters]];
+    `openSeaNear`, found again each kilometre the ship sails), and past them at nothing, its step saying "None in
+    sight: sail the open sea"; from land, "Hold N to return to your ship";
   - a goal done anywhere (an Art's spell cast, a piece worn, a riding act but riding up to a counter, and at sea a
     sailing act but the gunnery) at nothing, its step saying "Anywhere"; the stranger, heard anywhere in a social
     space, "Anywhere here" there; riding up to a counter at the counter, as a talk; the gunnery at sea at the sea's
