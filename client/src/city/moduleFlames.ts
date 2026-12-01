@@ -51,15 +51,21 @@ export function flamesIn(
   // A brazier's flame is three tongues, each its own piece: those whose boxes meet are one fire.
   const fires: Piece[] = [];
   for (const piece of pieces) {
-    const meets = fires.filter((fire) => [0, 1, 2].every((axis) => meet(fire.box, piece.box, axis)));
-    const joined: Piece = {
-      triangles: [...piece.triangles, ...meets.flatMap((fire) => fire.triangles)],
-      box: [0, 1, 2, 3, 4, 5].map((side) =>
-        (side < 3 ? Math.min : Math.max)(piece.box[side]!, ...meets.map((fire) => fire.box[side]!)),
-      ),
-      corners: [],
-    };
-    fires.splice(0, fires.length, ...fires.filter((fire) => !meets.includes(fire)), joined);
+    let joined = piece;
+    // A joined box may grow to meet a fire it missed before: joined again until it meets none.
+    for (;;) {
+      const meets = fires.filter((fire) => [0, 1, 2].every((axis) => meet(fire.box, joined.box, axis)));
+      if (meets.length === 0) break;
+      joined = {
+        triangles: [...joined.triangles, ...meets.flatMap((fire) => fire.triangles)],
+        box: [0, 1, 2, 3, 4, 5].map((side) =>
+          (side < 3 ? Math.min : Math.max)(joined.box[side]!, ...meets.map((fire) => fire.box[side]!)),
+        ),
+        corners: [],
+      };
+      fires.splice(0, fires.length, ...fires.filter((fire) => !meets.includes(fire)));
+    }
+    fires.push(joined);
   }
   return {
     flames: fires.map(({ box }) => ({

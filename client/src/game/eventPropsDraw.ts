@@ -9,7 +9,7 @@ import type { Drawer } from './scene.ts';
 import { BUFFER_USAGE, type Gpu, SHADER_STAGE } from '../gpu.ts';
 import { LIGHT_DEPTH, LIGHT_TARGET } from '../combat/lightLayer.ts';
 import { ShadowMap, farPlace, shadowLayouts } from '../shadow.ts';
-import { CITY_LAMPS, EVENT_LAMPS, type LampPlace } from '../sky/lamps.ts';
+import { CITY_LAMPS, EVENT_LAMPS, fireKey, type LampPlace } from '../sky/lamps.ts';
 import { skyUniformFor } from '../sky/skyUniform.ts';
 import { SAMPLES } from '../water/waterView.ts';
 import { type EventProp, OPENS, propLamps } from '../city/eventProps.ts';
@@ -90,6 +90,8 @@ export class EventPropsDraw implements Drawer {
   private tableGroup: GPUBindGroup | null = null;
   private readonly made = new Map<string, Made>();
   private props: readonly EventProp[] = [];
+  /** The fires the props burned at the last `set`, by their keys: set again only as they change. */
+  private burning = '';
   /** The table's rows as written, kept between frames so a frame allocates none. */
   private rows = new Float32Array(16 * PROP_FLOATS);
   /** The props drawn this frame, and those split by whether they open, kept between frames likewise. */
@@ -195,7 +197,10 @@ export class EventPropsDraw implements Drawer {
   set(props: readonly EventProp[]): void {
     this.props = props;
     EVENT_LAMPS.current = props.length > 0 ? [...propLamps(props), ...codedLamps(props)] : NO_LAMPS;
-    CITY_LAMPS.set(this, [], propFires(props));
+    const fires = propFires(props);
+    const burning = fires.map(fireKey).join(';');
+    if (burning !== this.burning) CITY_LAMPS.set(this, [], fires);
+    this.burning = burning;
   }
 
   /** Lets go of the modules `gone` names, made ready to draw before: a Breach's run's, once the player is out of it. */

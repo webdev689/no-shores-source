@@ -35,8 +35,6 @@ function lantern(into: CityLights, middle: Point, largest: number): void {
   into.lamps.push(lanternLamp(middle, largest));
 }
 
-/** A module's lanterns, one at each of its flames (`moduleLights`), stretched and turned as its solid is; before its
- *  mesh has come, one at its middle. */
 /** A module's light, stretched and turned as its solid is: the game's fire at each of its flames (`moduleFlames`), and
  *  a lamp at each of its lit cells (`moduleLights`), a fire's seeded as the flame nearest it, a lantern's elsewhere, so
  *  a chapel's rows of candles burn each its own fire but light as one; before its meshes have come, a lantern at its
