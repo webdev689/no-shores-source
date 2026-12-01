@@ -36,10 +36,10 @@ test('the bore is laid as a dark mouth proud of the face, its broken rim and its
   layHollow(layout, hollow)(mesh);
   const model = mesh.model();
   const archives = new Set(model.parts.map((part) => part.archive));
-  assert.ok(archives.has(COLOUR.shroud), 'its dark mouth');
+  assert.ok(archives.has(COLOUR.soot), 'its dark mouth');
   assert.ok(archives.size >= 2, "and stone of the wall's own look");
   // The mouth's dark stands proud of the face, which would hide it laid behind.
-  const dark = model.parts.find((part) => part.archive === COLOUR.shroud);
+  const dark = model.parts.find((part) => part.archive === COLOUR.soot);
   assert.ok(dark);
   for (let index = dark.start; index < dark.start + dark.count; index++) {
     const vertex = model.indices[index] ?? 0;

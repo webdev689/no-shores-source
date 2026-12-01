@@ -10,6 +10,7 @@ import { type DungeonLayout, storeyAt } from './dungeonLayout.ts';
 import { uvOf } from './dungeonUv.ts';
 
 type Point = readonly [number, number, number];
+const midpoint = (a: Point, b: Point): Point => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
 
 /** How far the wall's foe stood off its face (crates/room/src/saltfang.rs `OFF_WALL_M`), and the bore, metres: its
  *  half width and half height, how high its middle stands, and its rim's points. */
@@ -20,7 +21,7 @@ const PROUD_M = 0.03;
 /** The rubble fallen out before it: how many stones, and how far out across the floor they lie at most (m). */
 const RUBBLE = { count: 7, out: 1.4 } as const;
 /** The dark the bore runs into. */
-const DARK = [COLOUR.shroud, 0] as const;
+const DARK = [COLOUR.soot, 0] as const;
 
 /** The bore's rim on the wall's face, each point ragged by its own draw: middle, the way out of the wall, across. */
 export function rimOf(hollow: Hollow): { face: Point; out: Point; across: Point; rim: Point[] } {
@@ -56,8 +57,8 @@ export function layHollow(layout: DungeonLayout, hollow: Hollow): (mesh: MeshBui
     });
     const draw = drawer(Math.floor(hollow.at[0] * 7 + hollow.at[1] * 13));
     // The rim's broken stones, sunk half into the wall about each rim point.
-    for (const point of rim) {
-      const size = 0.12 + draw() * 0.12;
+    for (const point of [...rim, ...rim.map((point, nth) => midpoint(point, rim[(nth + 1) % rim.length] ?? point))]) {
+      const size = 0.18 + draw() * 0.14;
       const lie: Point = add(point, out, size * 0.2);
       stone(
         mesh,
