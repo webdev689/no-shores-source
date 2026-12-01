@@ -3,8 +3,10 @@
 
 use std::cell::Cell;
 
+use town::districts::District;
 use town::grown::{Plot, Town, WayKind, grow};
-use town::site::{Area, Land, Reach, Site};
+use town::looks::Look;
+use town::site::{Area, CLOSE, Land, Reach, Settlement, Site};
 
 /// Ground rising 0.15 northward (y up), with no water: its contour runs east and west.
 const RISE: f64 = 0.15;
@@ -26,11 +28,15 @@ fn site(seed: u32) -> Site {
         heart: Area { low: [-15.0, -15.0], high: [15.0, 15.0] },
         keep_off: vec![Area { low: [-60.0, 30.0], high: [-35.0, 55.0] }],
         seed,
+        kind: Settlement::Town,
+        look: Look::Temperate,
+        harbour: None,
+        built: CLOSE,
     }
 }
 
-fn district(point: [f64; 2]) -> u8 {
-    u8::from(point[0] > 0.0)
+fn district(point: [f64; 2]) -> District {
+    if point[0] > 0.0 { District::Noble } else { District::Market }
 }
 
 fn grown(land: &impl Land) -> Town {
@@ -228,7 +234,10 @@ fn every_plot_fronts_its_way_within_3_m_of_its_edge() {
 #[test]
 fn every_plot_knows_its_district() {
     let town = grown(&slope());
-    assert!(town.plots.iter().any(|plot| plot.district == 0) && town.plots.iter().any(|plot| plot.district == 1));
+    assert!(
+        town.plots.iter().any(|plot| plot.district == District::Market)
+            && town.plots.iter().any(|plot| plot.district == District::Noble)
+    );
     for plot in &town.plots {
         let centre = [(plot.corners[0][0] + plot.corners[2][0]) / 2.0, (plot.corners[0][1] + plot.corners[2][1]) / 2.0];
         // The corners are rounded to the hundredth: a centre that close to the border may read either side of it.
@@ -332,8 +341,9 @@ fn the_ground_is_sampled_within_a_budget() {
     let (heights, wets) = (Cell::new(0), Cell::new(0));
     let town = grow(&site(11), &Counting { heights: &heights, wets: &wets }, district);
     // The cost grid reads each of its 71 x 71 cells once (5,041 reads of each); each street step reads five heights
-    // and one wetness, each plot kept or nearly kept reads its ground every 2 m (about 60 wetnesses). About 6,000
-    // heights and 7,700 wetnesses today: past 8,000 and 10,000 something reads the ground in a loop it should not.
-    assert!(heights.get() < 8_000, "{} height samples for {} ways", heights.get(), town.ways.len());
-    assert!(wets.get() < 10_000, "{} wet samples for {} plots", wets.get(), town.plots.len());
+    // and one wetness, each plot kept or nearly kept reads its ground every 2 m (about 60 wetnesses); each building
+    // reads the ground under it every 2 m twice (its wetness, its footing) and each prop its own. About 8,500 heights
+    // and 9,200 wetnesses today: past 10,500 and 11,500 something reads the ground in a loop it should not.
+    assert!(heights.get() < 10_500, "{} height samples for {} ways", heights.get(), town.ways.len());
+    assert!(wets.get() < 11_500, "{} wet samples for {} plots", wets.get(), town.plots.len());
 }

@@ -2,6 +2,7 @@
 //! `march`, settlementGen.js 330-350), until water, too steep a climb, the town's reach, another way, the heart or
 //! another district stops them.
 
+use crate::districts::District;
 use crate::site::{Land, Site};
 use crate::ways::{Way, WayKind, Ways, on_ground};
 
@@ -21,13 +22,13 @@ const NEAR_SHARE: f64 = 0.45;
 
 /// What a street is marched over and stops at.
 #[allow(missing_debug_implementations)]
-pub struct Marcher<'a, L: Land, D: Fn([f64; 2]) -> u8> {
+pub struct Marcher<'a, L: Land, D: Fn([f64; 2]) -> District> {
     pub site: &'a Site,
     pub land: &'a L,
     pub district_at: &'a D,
 }
 
-impl<L: Land, D: Fn([f64; 2]) -> u8> Marcher<'_, L, D> {
+impl<L: Land, D: Fn([f64; 2]) -> District> Marcher<'_, L, D> {
     /// Whether a street may stand at a point: within the reach, dry, off the heart and what is kept off.
     fn open(&self, at: [f64; 2], kind: WayKind) -> bool {
         let clear = kind.width() / 2.0;
