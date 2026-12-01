@@ -541,7 +541,8 @@ finished for good (`finish_quest`).
   a weekly drop rolls on the character's first chance of the week alone. A **keeper's**: taken by Take on that keeper's
   screen at their counter at the quest's level (ask 105, `take_quest`), never by a word alone (ask 64 counts only a
   held quest's talk and bring). **Hidden**: a mission finishes it with
-  `finish_quest`, the one call; it has no steps.
+  `finish_quest`, the one call; it has no steps. Saltfang's lies on the ground at the Old Saltworm's jaw for each who
+  has not had it, finished as it is taken ([[Dungeons]], "The Worm's Throat").
 - **The steps.** A lamp lit, a Kindle and a fell in an island's passages (Lanternfall's, [[Passages]]); a fell in a
   patrol node, with a weapon kind and an aimed shot as the killing blow if it says; a **talk** with a keeper or a
   house's leader at their counter; the Waking won; a place of a node reached while a thunderstorm stands over it;

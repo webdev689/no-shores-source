@@ -542,10 +542,11 @@ below).
   and the others at 11, on the face's grid) stand by the bearing the view looks at, the shortest way round; one off the
   strip is hidden, never held at an end. A brass needle marks its middle. Its column stands what comes under it 10 px
   under its rule, 56 px down: a public event's banner ([[Public Events]]), or in an Elite Dungeon its encounters'
-  ([[Dungeons]], "Encounters"), then a boss's bar 26 px under the banner, then the target's plate.
-  A view too narrow for health's bar to stand 150 px long beside the compass stands the whole column under the vitals
-  instead. On foot past 1440p the whole column (the compass, the banner, the boss bar and the target's plate) stands
-  at twice its size, as the corners do. At sea it marks each hostile
+  ([[Dungeons]], "Encounters"), or in the Worm's Throat its name over its clock as m:ss, red in its last minute, and
+  "Reach the den" or "Defeat the Old Saltworm" ([[Dungeons]], "The Worm's Throat"), then a boss's bar 26 px under the
+  banner, then the target's plate. A view too narrow for health's bar to stand 150 px long beside the compass stands the
+  whole column under the vitals instead. On foot past 1440p the whole column (the compass, the banner, the boss bar and
+  the target's plate) stands at twice its size, as the corners do. At sea it marks each hostile
   ship within its own sight (5 km at the helm, farther with the voyage's pace, [[Naval Combat]], "At sea") and every
   other ship within 900 m on its top edge, a bow pointing up, at its bearing on the same quarter turn, so one
   north-east stands under NE; one off the strip is held at the end on the side to turn toward. A mark is red while its

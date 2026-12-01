@@ -27,6 +27,13 @@ code:
   - crates/dungeon/src/props.rs#nearest_middle
   - crates/dungeon/src/torches.rs#Torch
   - crates/room-wasm/src/dungeon_door.rs#dungeon_json
+  - crates/dungeon/src/dungeon.rs#hollow_wall
+  - crates/room/src/saltfang.rs#hollow_struck
+  - crates/room/src/saltfang.rs#throat_run
+  - crates/room/src/saltfang.rs#keep_throat
+  - server/roomNames.ts#THROAT
+  - client/src/game/saltfang.ts#throatBanner
+  - client/src/combat/saltworm.ts#HOLLOW_KNOCK
   - crates/room/src/dungeon_ground.rs#DungeonGround
   - crates/dungeon/src/storeys.rs#spans
   - crates/dungeon/src/hand_made.rs#two_storeys
@@ -417,6 +424,32 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   (`{ "mission": <id> }`) carries `mission`: its id, its mouth's place, each block's storeys, look and square on the
   grid of blocks (`squares`, `blockCells` a side), and each fight's place, room (number, name, storey), block and foes,
   the boss's marked, for the dig's dressing to hang on (below, "A story mission's dig").
+- **Saltfang's hollow wall** (`saltfang.rs`; its quest in [[Quests]], "Atheric quests"). The Saltworm Warrens' run at
+  Elite, and no other run or tier, stands
+  a wall a worm bored hollow on a wall face its layout already has: `Dungeon::hollow_wall` draws it on the lane
+  `hollow:<seed>` from the rock-backed sides of a room off the main way (any room but the way in's and the end where
+  none is off it), never the exit door, the return portal, a stone's side or a side with a torch, so it is the same
+  every run and the layout is the pinned one. Nothing marks it: it is an Enforcer the room keeps still, kept whole and
+  dropping nothing, under the name `Worm-Bored Wall`, standing a body's width off the face and turned into the room.
+  Struck by a swing, it booms a low knock on the page. One player's swings landing on it in a row with twin daggers,
+  from level 22, count as rows of swings are counted (`PerkCounts::in_row`): a swing landing elsewhere or with another
+  weapon breaks the row, one parried or dodged ends it, a sweep striking it beside another foe keeps it. At 30 it gives
+  way: its foe is gone and the wall stands open as a mouth (`Room::hollow`, sent on the snapshot as its foot, facing
+  and 1 once open). The page then marks it with the glass, and E within reach of it enters the Worm's Throat.
+- **The Worm's Throat** (`saltfang.rs`). A run of its own behind the wall, `node-saltworm-warrens--worms-throat--run-
+  <instance>`, opened at Elite alone from `{ "dungeon": { "throat": <place> } }` and entered from the Warrens' run at
+  Elite alone, out again the way that run is left. Its way is laid as a mission's is, `Dungeon::forge_linear` on the
+  lane `throat:<place>`, three blocks of the Mines of a storey each; its foes stand at the week's Elite level and
+  drop nothing, and it is gated as the week's Elite Dungeon is. Its clock begins with its first player and runs six
+  minutes whatever happens, sent as an Elite Dungeon's Fury's countdown with no seals, which the page's banner reads
+  as m:ss, red in its last minute. Every 25 seconds a wave of the Warrens' own foe table comes down it, one for each
+  living player (two to four), standing seven cells of its way ahead of the foremost player (behind them in the den)
+  and hunting the nearest; no more than ten of them stand at once. The Old Saltworm stands in the den, the end room, as
+  a living player comes into it ([[Enemies]], type 54), as a post of its own so the cache by it opens with its portal
+  home as it falls, paying nothing. Downed before the clock runs out, Saltfang lies at its jaw for each player there
+  who has not had it, from level 22: taken, left lying or left behind, the quest is finished and Saltfang kept
+  (`Dropped::Quest`, `finish_quest`). The clock run out, the run is lost: every player in it, and any who comes after,
+  is told Wiped and sent back to the Warrens, nothing more stands, and a new Warrens run stands its wall again.
 
 - **An Elite Dungeon's room** lays its dungeon from its place (`elite_laid`: the seed `elite:<place>` and the style
   `gear::activities` names) in four or five blocks, its Boss alone on the end post. The week's two hold every foe
