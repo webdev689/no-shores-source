@@ -1,5 +1,6 @@
 //! A building's interior: its storeys, its lining, its doors' gaps and its stair.
 
+use super::furnish::table_at;
 use super::*;
 
 fn room(top: f64) -> Room {
