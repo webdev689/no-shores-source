@@ -503,6 +503,9 @@ mod course_wire_tests;
 #[path = "encounter_wire_tests.rs"]
 mod encounter_wire_tests;
 #[cfg(test)]
+#[path = "hollow_wire_tests.rs"]
+mod hollow_wire_tests;
+#[cfg(test)]
 #[path = "horse_wire_tests.rs"]
 mod horse_wire_tests;
 #[cfg(test)]

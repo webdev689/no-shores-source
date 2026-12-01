@@ -222,9 +222,9 @@ impl Character {
     /// An encounter's clear at `tier` in `week` (`find` its place; past the encounters, a hidden chest's). Its first
     /// in the week pays: an encounter a Boss Captain's kill at the tier's level times its reward, Essence and a Breach
     /// Vestige (the last, two and more Essence, a chance at the dye, the horse and a Breach's unique piece of
-    /// furniture, and at Hard at Errata); a chest Essence alone. The lore chapter of its find is kept the first time ever, and the tier's
-    /// emblem at the last encounter's first fall. Each call counts as a triumph's moment, paid or not: the room tells
-    /// it of every encounter won, and of a hidden chest once a week.
+    /// furniture, and at Hard at Errata); a chest Essence alone. The lore chapter of its find is kept the first time
+    /// ever, and the tier's emblem at the last encounter's first fall. Each call counts as a triumph's moment, paid or
+    /// not: the room tells it of every encounter won, and of a hidden chest once a week.
     /// Nothing more for one paid this week, or a week behind the record's.
     pub fn breach_cleared(&mut self, breach: &Breach, tier: Tier, week: u64, find: usize, dice: &Dice) -> Paid {
         let mut paid = Paid::default();

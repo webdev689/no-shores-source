@@ -444,7 +444,8 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   Elite, and no other run or tier, stands
   a wall a worm bored hollow on a wall face its layout already has: `Dungeon::hollow_wall` draws it on the lane
   `hollow:<seed>` from the rock-backed sides of a room off the main way (any room but the way in's and the end where
-  none is off it), never the exit door, the return portal, a stone's side or a side with a torch, so it is the same
+  none is off it), never in the hidden vault, nor the exit door, the return portal, a stone's side or a side with a
+  torch, so it is the same
   every run and the layout is the pinned one. Nothing marks it: it is an Enforcer the room keeps still, with health past
   any tick's blows and made whole each tick, dropping nothing, held by no lock and its blows counting for neither the
   fight's heat nor an Art's charge, under the name `Worm-Bored Wall`, standing a body's width

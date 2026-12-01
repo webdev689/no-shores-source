@@ -375,8 +375,8 @@ impl Dungeon {
 
     /// The wall a worm bored hollow, drawn on the lane `hollow:<seed>` so it is the same for the same seed: a room
     /// cell's side on rock, in a room off the main way where one has such a side (else in any room but the way in's
-    /// and the end), that is neither the exit door nor the return portal, nor a stone's, nor holds a torch. It changes
-    /// nothing of the dungeon. None for a dungeon with no such wall.
+    /// and the end), never the hidden vault, that is neither the exit door nor the return portal, nor a stone's, nor
+    /// holds a torch. It changes nothing of the dungeon. None for a dungeon with no such wall.
     #[must_use]
     pub fn hollow_wall(&self, seed: u32) -> Option<WallDoor> {
         let doors = [(self.way_in.cell, self.way_in.side), (self.portal.cell, self.portal.side)];
@@ -402,8 +402,9 @@ impl Dungeon {
                 .map(|(cell, side)| WallDoor { cell, side, room })
                 .collect::<Vec<WallDoor>>()
         };
-        let rooms: Vec<usize> =
-            (0..self.rooms.len()).filter(|&room| room != self.way_in.room && room != self.end).collect();
+        let rooms: Vec<usize> = (0..self.rooms.len())
+            .filter(|&room| room != self.way_in.room && room != self.end && Some(room) != self.hidden)
+            .collect();
         let off_way = |room: &usize| !self.rooms[*room].cells.iter().any(|cell| self.main_way.contains(cell));
         let off: Vec<WallDoor> = rooms.iter().filter(|room| off_way(room)).flat_map(|&room| walls(room)).collect();
         let found = if off.is_empty() { rooms.iter().flat_map(|&room| walls(room)).collect() } else { off };

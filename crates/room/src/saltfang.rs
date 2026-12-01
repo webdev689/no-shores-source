@@ -196,7 +196,7 @@ impl Room {
         let laid = throat_laid(place)?;
         let level = Weekly::Elite.foes_at();
         let run = crate::run::Run { foes_at: Some(level), place: Some(place.to_owned()), ..crate::run::Run::default() };
-        let mut room = Self::dungeon_ground(&format!("{place}--worms-throat"), &laid, Vec::new(), Some(run))?;
+        let mut room = Self::dungeon_ground(&format!("{place}--worms-throat"), &laid, Vec::new(), &[], Some(run))?;
         room.set_island(island.continent);
         room.place = Some(gear::gate::Place::Week(Weekly::Elite));
         let way: Vec<[f64; 3]> = laid.main_way.iter().map(|&cell| laid.standing_point(cell)).collect();

@@ -147,6 +147,7 @@ Each is had once a character, as Lanternfall's is.
 | Saltfang's row of 30 is broken by a swing parried or dodged; a swing landing on no one is not counted, and shots and Arts neither count nor break it | "Struck 30 times in a row with twin daggers" |
 | Saltfang's swings count, and Saltfang drops, only from level 22 | "From level 22" |
 | The hollow wall knocks with the wooden knock played at half pitch; it is never locked onto, never plated, charges no Art, and shows the glass and E only once open | "Sounds hollow"; "nothing marks it" |
+| The hollow wall stands in a room off the main way, never in the dungeon's hidden vault, so the Throat is not sealed behind cracked walls | "Sounds hollow": found by striking it |
 | The opened wall shows a soot-dark bore with a rim of broken stones of the wall's own rock, rubble before it | The way through, seen |
 | Only the run whose wall gave way goes into its Throat, each of its company once; one let in comes back in on a rejoin while that Throat lasts, and a Throat lost is never entered again by that run. One turned away reads "The wall stands whole: there is no way through it." | "The clock run out, the run fails and the wall stands again next run" |
 | The Throat's clock begins with the first player it lets in; its waves come every 25 s, 2 to 4 by the living players, 7 cells ahead of the foremost, never more than 10 standing, at the week's Elite level; its end is a portal home that pays nothing more | "Foes coming all the while and the clock stopping for nothing" |
