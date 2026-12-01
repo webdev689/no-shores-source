@@ -27,11 +27,6 @@ export function worldText(base: string, path: string): Promise<string> {
   return reading;
 }
 
-/** Two JSON objects' texts as one object's: the forged buildings' table joined by the town's buildings' plans, without
- *  reading either. Both must be objects with at least one member. */
-export const joinedTables = (first: string, second: string): string =>
-  `${first.slice(0, first.lastIndexOf('}'))},${second.slice(second.indexOf('{') + 1)}`;
-
 /** Reads the land's texts; a part the pages do not serve is null, and the land is settled without it. */
 export async function loadLandTexts(base: string): Promise<LandTexts> {
   const read = (path: string) => worldText(base, path);
@@ -40,16 +35,15 @@ export async function loadLandTexts(base: string): Promise<LandTexts> {
   try {
     const index = JSON.parse(townText) as { blocks: readonly (readonly [string, string, ...unknown[]])[] };
     const files = [...new Set(index.blocks.map((row) => row[1]))].sort();
-    const [blockFiles, buildings, townBuildings, props, parts, briefs, regions] = await Promise.all([
+    const [blockFiles, buildings, props, parts, briefs, regions] = await Promise.all([
       Promise.all(files.map((file) => read(`town/${file}`))),
-      read('forged/buildings.json'),
       read('town/buildings.json'),
       read('forged/props.json'),
       read('forged/parts.json'),
       read('briefs.json'),
       read('regions.json'),
     ]);
-    const forged = `{"buildings":${joinedTables(buildings, townBuildings)},"props":${props},"parts":${parts}}`;
+    const forged = `{"buildings":${buildings},"props":${props},"parts":${parts}}`;
     const buildersText = `"townBlocks":[${blockFiles.join(',')}],"forged":${forged},"briefs":${briefs},"regions":${regions}`;
     return { townText, buildersText };
   } catch (error) {

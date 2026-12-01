@@ -4,6 +4,7 @@
 //! is seen. A city that is not a port is planned the same way and then laid in ruins (`ruins`).
 
 pub mod articulation;
+pub mod blocks;
 pub mod board;
 pub mod collision;
 pub mod courtyard;
@@ -20,7 +21,6 @@ pub mod mail;
 pub mod modules;
 pub mod overtaken;
 pub mod ramps;
-pub mod blocks;
 pub mod rock;
 pub mod ruins;
 pub mod social;
@@ -30,11 +30,11 @@ pub mod terraces;
 pub mod walls;
 pub mod ways;
 
+use crate::blocks::Blocks;
 use crate::districts::{District, fill};
 use crate::footprint::{Footprint, SHORE_M};
 use crate::grid::{Grid, SIDE_CELLS, index};
 use crate::landmarks::{Site, landmark};
-use crate::blocks::Blocks;
 use crate::social::{Social, plaza};
 use crate::solids::Solid;
 use crate::terraces::{Footing, footings, rounded};

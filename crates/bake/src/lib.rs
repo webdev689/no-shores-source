@@ -318,9 +318,9 @@ pub fn lock(nodes: &mut [NodeFile], open: &[String]) {
     }
 }
 
-/// What the layouts are built with: every town block file beside the index, the forged models' boxes with the town's
-/// buildings' plans among the buildings', and the briefs, each left empty where the repository holds none, under the
-/// repository's `root`.
+/// What the layouts are built with: every town block file beside the index, the town's buildings' plans, the forged
+/// props' boxes and parts, and the briefs, each left empty where the repository holds none, under the repository's
+/// `root`.
 pub fn builders(root: &Path) -> Result<Builders, String> {
     let mut builders = Builders::default();
     let town = root.join("content/world/town");
@@ -340,15 +340,13 @@ pub fn builders(root: &Path) -> Result<Builders, String> {
         }
     }
     let forged = root.join("content/forged");
-    for (name, table) in [("buildings.json", &mut builders.book.buildings), ("props.json", &mut builders.book.props)] {
-        let path = forged.join(name);
+    for (path, table) in [
+        (town.join("buildings.json"), &mut builders.book.buildings),
+        (forged.join("props.json"), &mut builders.book.props),
+    ] {
         if path.is_file() {
             *table = layout::book::Book::measures(&read_text(&path)?)?;
         }
-    }
-    let town_buildings = town.join("buildings.json");
-    if town_buildings.is_file() {
-        builders.book.buildings.extend(layout::book::Book::measures(&read_text(&town_buildings)?)?);
     }
     let parts = forged.join("parts.json");
     if parts.is_file() {

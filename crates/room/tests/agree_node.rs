@@ -88,7 +88,8 @@ fn nodes_of(continent: &str) -> Vec<bake::NodeFile> {
     let (blocks, builders) = if continent == "continent-6" {
         (city::blocks::Blocks::default(), bake::Builders::default())
     } else {
-        let blocks = city::blocks::Blocks::from_index(&read("content/world/town/index.json")).expect("the town library's index reads");
+        let blocks = city::blocks::Blocks::from_index(&read("content/world/town/index.json"))
+            .expect("the town library's index reads");
         (blocks, bake::builders(&root).expect("the builders read"))
     };
     bake::nodes_of(found, edits, &blocks, &builders).expect("the continent bakes")

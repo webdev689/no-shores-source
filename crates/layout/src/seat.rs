@@ -294,16 +294,18 @@ fn seed_of_block(at: [f64; 2]) -> u32 {
     land::exact::hash32(&[at[0].round() as i64, at[1].round() as i64])
 }
 
+/// How far a way's end keeps off every building, metres: a track's half-width and the metre a way keeps off a wall, so
+/// a way leaving it never runs through a wall beside it.
+const HUB_CLEAR_M: f64 = crate::paths::Tier::Track.width() / 2.0 + crate::paths::KEEP_OFF_M;
+
 /// The point of a seated block nearest its middle that a path can end at: on one of its streets' tiles if it has any,
-/// clear of its buildings, else its middle.
+/// a track's way clear of its buildings where one is (else the nearest), else its middle.
 #[must_use]
 pub fn hub(seating: &Seating, at: [f64; 2]) -> [f64; 2] {
-    seating
-        .tiles
-        .iter()
-        .filter(|tile| distance(tile.at, at) <= BLOCK_M)
-        .min_by(|first, second| distance(first.at, at).total_cmp(&distance(second.at, at)))
-        .map_or(at, |tile| tile.at)
+    let near = || seating.tiles.iter().filter(|tile| distance(tile.at, at) <= BLOCK_M);
+    let clear = |tile: &&Tile| seating.buildings.iter().all(|seated| gap_to(seated.footprint, tile.at) >= HUB_CLEAR_M);
+    let nearest = |first: &&Tile, second: &&Tile| distance(first.at, at).total_cmp(&distance(second.at, at));
+    near().filter(clear).min_by(nearest).or_else(|| near().min_by(nearest)).map_or(at, |tile| tile.at)
 }
 
 #[cfg(test)]
@@ -317,6 +319,32 @@ mod tests {
         let turned_north = turned(north, middle, 1);
         assert!((turned_north[0] - (1000.0 + BLOCK_M / 2.0)).abs() < 1e-9 && (turned_north[1] - 2000.0).abs() < 1e-9);
         assert_eq!(turned(north, middle, 4), turned(north, middle, 0));
+    }
+
+    #[test]
+    fn a_way_ends_on_the_street_tile_nearest_the_middle_that_keeps_a_track_off_every_building() {
+        let tile = |at: [f64; 2]| Tile { at, byte: 1, turns: 0, corners: [0.0; 4] };
+        let house = |footprint: [f64; 4]| Seated {
+            model: 1,
+            at: [0.0; 3],
+            yaw: 0.0,
+            building: true,
+            footprint,
+            purpose: 17,
+            open: true,
+            grounded: true,
+        };
+        // The nearest tile half a metre off a house's wall, the next one well clear of it.
+        let mut seating = Seating {
+            tiles: vec![tile([1.0, 0.0]), tile([0.0, 8.0])],
+            buildings: vec![house([1.5, -5.0, 10.0, 5.0])],
+            ..Seating::default()
+        };
+        assert_eq!(hub(&seating, [0.0, 0.0]), [0.0, 8.0]);
+        // None clear: the nearest all the same; no tile: the middle.
+        seating.buildings.push(house([-6.0, 9.0, 6.0, 14.0]));
+        assert_eq!(hub(&seating, [0.0, 0.0]), [1.0, 0.0]);
+        assert_eq!(hub(&Seating::default(), [3.0, 4.0]), [3.0, 4.0]);
     }
 
     #[test]

@@ -154,6 +154,7 @@ pub struct Family {
     pub props: &'static [u32],
 }
 
+#[allow(clippy::too_many_arguments, reason = "a family is one row of its table, written as one")]
 const fn family(
     key: &'static str,
     kind: &'static str,
@@ -169,7 +170,9 @@ const fn family(
     Family { key, kind, file, variants, scale, lanes, named, houses, yard, props }
 }
 
-use Kind::{Bank, Barn, Chapel, Farmhouse, Gems, Hall, Hut, Library, Manor, Palace, Shop, Shrine, Tavern, Temple, Tower};
+use Kind::{
+    Bank, Barn, Chapel, Farmhouse, Gems, Hall, Hut, Library, Manor, Palace, Shop, Shrine, Tavern, Temple, Tower,
+};
 
 /// Market stalls, crates and barrels.
 const STALLS: &[u32] = &[43725, 41106, 43736, 43731, 43727, 43720, 43702, 43721, 43735];
@@ -192,8 +195,30 @@ const MOUTH: &[u32] = &[41711, 41710, 41712];
 
 /// Every family of the town library, in the order it is written.
 pub const FAMILIES: &[Family] = &[
-    family("HOME", "Houses along lanes", "homes.json", 16, Scale::Town, Lanes::Crossed, &[&[]], [10, 18], Yard::Gardens, &[]),
-    family("TAVN", "A tavern among houses", "taverns.json", 10, Scale::Town, Lanes::Crossed, &[&[Tavern]], [7, 12], Yard::Gardens, &[]),
+    family(
+        "HOME",
+        "Houses along lanes",
+        "homes.json",
+        16,
+        Scale::Town,
+        Lanes::Crossed,
+        &[&[]],
+        [10, 18],
+        Yard::Gardens,
+        &[],
+    ),
+    family(
+        "TAVN",
+        "A tavern among houses",
+        "taverns.json",
+        10,
+        Scale::Town,
+        Lanes::Crossed,
+        &[&[Tavern]],
+        [7, 12],
+        Yard::Gardens,
+        &[],
+    ),
     family(
         "SHOP",
         "Shops among houses",
@@ -218,10 +243,54 @@ pub const FAMILIES: &[Family] = &[
         Yard::Market,
         STALLS,
     ),
-    family("TMPL", "A temple and its yard", "temples.json", 8, Scale::Town, Lanes::Through, &[&[Temple]], [4, 8], Yard::Gardens, TEMPLE_YARD),
-    family("HALL", "A guild hall among houses", "guilds.json", 8, Scale::Town, Lanes::Crossed, &[&[Hall]], [5, 10], Yard::Gardens, &[]),
-    family("MANR", "Great houses and their gardens", "manors.json", 8, Scale::Town, Lanes::Through, &[&[Manor, Manor]], [0, 2], Yard::Gardens, &[]),
-    family("PALC", "A palace and its gardens", "palaces.json", 6, Scale::Town, Lanes::Through, &[&[Palace]], [0, 0], Yard::Gardens, TEMPLE_YARD),
+    family(
+        "TMPL",
+        "A temple and its yard",
+        "temples.json",
+        8,
+        Scale::Town,
+        Lanes::Through,
+        &[&[Temple]],
+        [4, 8],
+        Yard::Gardens,
+        TEMPLE_YARD,
+    ),
+    family(
+        "HALL",
+        "A guild hall among houses",
+        "guilds.json",
+        8,
+        Scale::Town,
+        Lanes::Crossed,
+        &[&[Hall]],
+        [5, 10],
+        Yard::Gardens,
+        &[],
+    ),
+    family(
+        "MANR",
+        "Great houses and their gardens",
+        "manors.json",
+        8,
+        Scale::Town,
+        Lanes::Through,
+        &[&[Manor, Manor]],
+        [0, 2],
+        Yard::Gardens,
+        &[],
+    ),
+    family(
+        "PALC",
+        "A palace and its gardens",
+        "palaces.json",
+        6,
+        Scale::Town,
+        Lanes::Through,
+        &[&[Palace]],
+        [0, 0],
+        Yard::Gardens,
+        TEMPLE_YARD,
+    ),
     family(
         "BANK",
         "A bank, a library or a gem store among houses",
@@ -246,13 +315,90 @@ pub const FAMILIES: &[Family] = &[
         Yard::Gardens,
         FENCES,
     ),
-    family("FARM", "A farmstead and its fields", "farms.json", 8, Scale::Village, Lanes::Path, &[&[Farmhouse, Barn]], [0, 1], Yard::Fields, FENCES),
-    family("RUIN", "A ruin's broken stones", "ruins.json", 8, Scale::Wild, Lanes::Path, &[&[]], [0, 0], Yard::Rubble, RUBBLE),
-    family("KEEP", "A keep's tower and its yard", "keeps.json", 6, Scale::Wild, Lanes::Path, &[&[Tower]], [0, 0], Yard::Keep, KEEP_YARD),
-    family("GRVE", "A graveyard round its chapel", "graveyards.json", 8, Scale::Village, Lanes::Path, &[&[Chapel]], [0, 0], Yard::Graves, GRAVES),
-    family("COVN", "A coven's clearing", "covens.json", 6, Scale::Wild, Lanes::Path, &[&[Hut], &[Hut, Hut]], [0, 0], Yard::Clearing, COVEN),
-    family("SHRN", "A wayside shrine", "shrines.json", 4, Scale::Wild, Lanes::Path, &[&[Shrine]], [0, 0], Yard::Clearing, SHRINE),
-    family("CAVE", "A cave's mouth or a dungeon's way in", "caves.json", 8, Scale::Wild, Lanes::Path, &[&[]], [0, 0], Yard::Mouth, MOUTH),
+    family(
+        "FARM",
+        "A farmstead and its fields",
+        "farms.json",
+        8,
+        Scale::Village,
+        Lanes::Path,
+        &[&[Farmhouse, Barn]],
+        [0, 1],
+        Yard::Fields,
+        FENCES,
+    ),
+    family(
+        "RUIN",
+        "A ruin's broken stones",
+        "ruins.json",
+        8,
+        Scale::Wild,
+        Lanes::Path,
+        &[&[]],
+        [0, 0],
+        Yard::Rubble,
+        RUBBLE,
+    ),
+    family(
+        "KEEP",
+        "A keep's tower and its yard",
+        "keeps.json",
+        6,
+        Scale::Wild,
+        Lanes::Path,
+        &[&[Tower]],
+        [0, 0],
+        Yard::Keep,
+        KEEP_YARD,
+    ),
+    family(
+        "GRVE",
+        "A graveyard round its chapel",
+        "graveyards.json",
+        8,
+        Scale::Village,
+        Lanes::Path,
+        &[&[Chapel]],
+        [0, 0],
+        Yard::Graves,
+        GRAVES,
+    ),
+    family(
+        "COVN",
+        "A coven's clearing",
+        "covens.json",
+        6,
+        Scale::Wild,
+        Lanes::Path,
+        &[&[Hut], &[Hut, Hut]],
+        [0, 0],
+        Yard::Clearing,
+        COVEN,
+    ),
+    family(
+        "SHRN",
+        "A wayside shrine",
+        "shrines.json",
+        4,
+        Scale::Wild,
+        Lanes::Path,
+        &[&[Shrine]],
+        [0, 0],
+        Yard::Clearing,
+        SHRINE,
+    ),
+    family(
+        "CAVE",
+        "A cave's mouth or a dungeon's way in",
+        "caves.json",
+        8,
+        Scale::Wild,
+        Lanes::Path,
+        &[&[]],
+        [0, 0],
+        Yard::Mouth,
+        MOUTH,
+    ),
 ];
 
 /// A family by its key.
@@ -272,14 +418,33 @@ mod tests {
         files.dedup();
         assert_eq!(files.len(), FAMILIES.len());
         for family in FAMILIES {
-            assert!(family.key.len() == 4 && family.key.chars().all(|letter| letter.is_ascii_uppercase()), "{}", family.key);
+            assert!(
+                family.key.len() == 4 && family.key.chars().all(|letter| letter.is_ascii_uppercase()),
+                "{}",
+                family.key
+            );
             assert!(family.variants >= 2, "{}: a city never stands the same block beside itself", family.key);
         }
     }
 
     #[test]
     fn every_kind_but_the_lone_pieces_is_walked_into() {
-        for kind in [Kind::House, Tavern, Temple, Shop(9), Hall, Bank, Library, Gems, Palace, Manor, Farmhouse, Chapel, Shrine, Hut] {
+        for kind in [
+            Kind::House,
+            Tavern,
+            Temple,
+            Shop(9),
+            Hall,
+            Bank,
+            Library,
+            Gems,
+            Palace,
+            Manor,
+            Farmhouse,
+            Chapel,
+            Shrine,
+            Hut,
+        ] {
             assert!(kind.building_type(1) <= 20, "{kind:?}");
         }
         assert!(Barn.building_type(0) > 20 && Tower.building_type(0) > 20);

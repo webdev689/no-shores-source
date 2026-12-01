@@ -21,7 +21,7 @@ the library's blocks and a patrol area's villages stand them ([[Cities]], [[Layo
   its name, file and how many buildings and props it stands.
 - One file per family, one block per line: `{"name", "buildings", "props", "ground"}`.
 - `buildings.json`: every building's plan by model id (from 1,000,000,000), in the forged buildings' form
-  (`content/forged/buildings.json`), which the page, the bake and the land's worker join to the forged buildings.
+  ([[Forged Models]]): the only buildings the page, the bake and the land's worker read.
 
 ## The families
 

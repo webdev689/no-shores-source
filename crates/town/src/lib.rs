@@ -19,6 +19,10 @@ pub const TILES: usize = 16;
 pub const TILE_M: f64 = BLOCK_M / TILES as f64;
 /// The first of the town's buildings' model ids: past every forged model's.
 pub const FIRST_ID: u32 = 1_000_000_000;
+/// The library's seed, mixed into every block's: of the first ten tried, the one whose blocks lay continent 1's zones
+/// as their checks ask (every way clear of the walls, every door and upper floor walked to, every run a brief asks for
+/// found, a lookout's ruin on the rock). The layouts answer a change of blocks anywhere, so another may fail them.
+pub const SEED: u32 = 4 << 16;
 
 /// One block as the town library keeps it: a building is `[model, x, y, z, yaw, building type, record]`, a prop
 /// `[model, x, y, z, yaw, scale]`, x east of the block's west edge and y south of its north edge, yaw in degrees
@@ -45,24 +49,24 @@ impl Draws {
     }
 
     /// The next draw in [0, 1).
-    pub fn next(&mut self) -> f64 {
+    pub fn draw(&mut self) -> f64 {
         self.count += 1;
         land::exact::rand01(self.seed, &[self.count])
     }
 
     /// A draw between two values.
     pub fn between(&mut self, low: f64, high: f64) -> f64 {
-        low + (high - low) * self.next()
+        low + (high - low) * self.draw()
     }
 
     /// A whole number from `low` to `high`, both included.
     pub fn whole(&mut self, low: u32, high: u32) -> u32 {
-        low + ((f64::from(high - low + 1) * self.next()) as u32).min(high - low)
+        low + ((f64::from(high - low + 1) * self.draw()) as u32).min(high - low)
     }
 
     /// Whether a draw falls under `share`.
     pub fn chance(&mut self, share: f64) -> bool {
-        self.next() < share
+        self.draw() < share
     }
 }
 

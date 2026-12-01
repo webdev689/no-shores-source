@@ -13,3 +13,4 @@ content/
 .wrangler/
 .superpowers/
 CLAUDE.local.md
+client/src/models/forgedBuildings.json

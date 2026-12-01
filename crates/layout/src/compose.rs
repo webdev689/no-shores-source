@@ -171,7 +171,8 @@ mod tests {
     fn a_hamlet_of_three_blocks_stands_a_tavern_houses_and_a_shop() {
         let lists = families(AreaKind::Hamlet, 3);
         assert_eq!(lists.len(), 3);
-        assert_eq!(lists[0], &["TVRN"]);
+        assert_eq!(lists[0], &["TAVN"]);
+        assert_eq!(families(AreaKind::Hamlet, 1), [&["VILL"]]);
         assert_eq!(families(AreaKind::Hamlet, 1).len(), 1);
         assert!(families(AreaKind::Wilds, 2).is_empty());
     }

@@ -27,7 +27,8 @@ fn sites() -> &'static [Site] {
             |path: &str| std::fs::read_to_string(root.join(path)).expect("the world's files are in the repository");
         let world = world::layout::parse(&read("content/world/layout.json")).expect("the layout parses");
         let builders = bake::builders(&root).expect("the builders read");
-        let blocks = city::blocks::Blocks::from_index(&read("content/world/town/index.json")).expect("the town library's index reads");
+        let blocks = city::blocks::Blocks::from_index(&read("content/world/town/index.json"))
+            .expect("the town library's index reads");
         let texts: Vec<String> =
             world.continents.iter().map(|each| read(&format!("content/world/land/{}.json", each.id))).collect();
         std::thread::scope(|scope| {

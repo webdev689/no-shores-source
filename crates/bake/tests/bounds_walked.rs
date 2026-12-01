@@ -32,7 +32,8 @@ fn first_landmass() -> &'static Landmass {
         let world = world::layout::parse(&read("content/world/layout.json")).expect("the layout parses");
         let continent = world.continents.iter().find(|it| it.id == "continent-1").expect("the first landmass");
         let builders = bake::builders(&root).expect("the builders read");
-        let blocks = city::blocks::Blocks::from_index(&read("content/world/town/index.json")).expect("the town library's index reads");
+        let blocks = city::blocks::Blocks::from_index(&read("content/world/town/index.json"))
+            .expect("the town library's index reads");
         let edits = land::edits::parse(&read("content/world/land/continent-1.json")).expect("the edits parse");
         let mut landmass = land::landmass::generate(continent, edits).expect("the land generates");
         city::settle(&mut landmass, &blocks).expect("its city settles");

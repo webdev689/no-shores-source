@@ -17,10 +17,7 @@ import {
 } from './blocks.ts';
 
 const content = (path: string): string => readFileSync(new URL(`../../../content/${path}`, import.meta.url), 'utf8');
-const buildings = {
-  ...JSON.parse(content('forged/buildings.json')),
-  ...JSON.parse(content('world/town/buildings.json')),
-} as BuildingTable;
+const buildings = JSON.parse(content('world/town/buildings.json')) as BuildingTable;
 const taverns = parseBlockFile(content('world/town/taverns.json'));
 const known = new Map<number, ReturnType<typeof buildingMasses>>();
 const massesOf = (id: number) => known.get(id) ?? known.set(id, buildingMasses(buildings, id)).get(id) ?? [];

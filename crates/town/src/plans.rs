@@ -1,5 +1,5 @@
 //! A building of our own: its plan made from its plot, in the form the forged buildings' table keeps a building
-//! (`content/forged/buildings.json`), so the Building Forge draws it (walls windowed a storey apart, its pitched
+//! (the Forged Models note), so the Building Forge draws it (walls windowed a storey apart, its pitched
 //! masses gabled or hipped by its own seed, a flat one with a parapet) and a walk-in building is furnished from it.
 //! Its front is its -z side, where its door opens; a balcony stands over the door on an upper floor, a ledge runs round
 //! its other three sides, and a lower wing may stand behind it, as World 2.0's prefabs are massed.
@@ -51,10 +51,14 @@ pub struct Plan {
 pub struct Door {
     #[serde(rename = "type")]
     pub kind: u32,
-    pub a: [f64; 3],
-    pub b: [f64; 3],
-    pub c: [f64; 3],
-    pub n: [f64; 3],
+    #[serde(rename = "a")]
+    pub top: [f64; 3],
+    #[serde(rename = "b")]
+    pub sill: [f64; 3],
+    #[serde(rename = "c")]
+    pub sill_end: [f64; 3],
+    #[serde(rename = "n")]
+    pub out: [f64; 3],
 }
 
 /// A wing: its eaves and ridge, the underside it floats on (a balcony's), whether it is a platform, and its squares.
@@ -120,7 +124,15 @@ pub fn plan(shape: &Shape) -> Plan {
     };
     let mut wings = Vec::new();
     if shape.ledge {
-        wings.push(Wing { low: None, platform: true, eaves: LEDGE_M, ridge: LEDGE_M, rects: vec![[0, front, columns, rows]] });
+        // three strips round the sides and back: no wing's squares lie under another's, as a walk-in building's rooms
+        // and a body's walls are made from each wing's rectangles alone
+        wings.push(Wing {
+            low: None,
+            platform: true,
+            eaves: LEDGE_M,
+            ridge: LEDGE_M,
+            rects: vec![[0, front, 1, rows], [columns - 1, front, columns, rows], [1, rows - 1, columns - 1, rows]],
+        });
     }
     let (main, rear) = match shape.rear {
         Some(rear) if rows - front - side >= 20 => {
@@ -137,9 +149,14 @@ pub fn plan(shape: &Shape) -> Plan {
     };
     wings.push(Wing { low: None, platform: false, eaves, ridge: ridge_of(eaves, main), rects: vec![main] });
     if let Some(rect) = rear {
-        let low_eaves =
-            crate::hundredth(f64::from(shape.storeys.saturating_sub(1).max(1)) * STOREY_M + EAVES_OVER_M);
-        wings.push(Wing { low: None, platform: false, eaves: low_eaves, ridge: ridge_of(low_eaves, rect), rects: vec![rect] });
+        let low_eaves = crate::hundredth(f64::from(shape.storeys.saturating_sub(1).max(1)) * STOREY_M + EAVES_OVER_M);
+        wings.push(Wing {
+            low: None,
+            platform: false,
+            eaves: low_eaves,
+            ridge: ridge_of(low_eaves, rect),
+            rects: vec![rect],
+        });
     }
     if balcony {
         let wide = (columns * 3 / 5).max(8);
@@ -157,10 +174,10 @@ pub fn plan(shape: &Shape) -> Plan {
     let door_x = crate::hundredth(-DOOR_M[0] / 2.0);
     let door = Door {
         kind: 1,
-        a: [door_x, DOOR_M[1], face],
-        b: [door_x, 0.0, face],
-        c: [crate::hundredth(door_x + DOOR_M[0]), 0.0, face],
-        n: [0.0, 0.0, -1.0],
+        top: [door_x, DOOR_M[1], face],
+        sill: [door_x, 0.0, face],
+        sill_end: [crate::hundredth(door_x + DOOR_M[0]), 0.0, face],
+        out: [0.0, 0.0, -1.0],
     };
     let top = wings.iter().map(|wing| wing.ridge).fold(0.0, f64::max);
     let set = WALL_SETS + shape.look.wall;
@@ -211,9 +228,9 @@ mod tests {
             }
         }
         let door = &built.doors[0];
-        assert_eq!(door.n, [0.0, 0.0, -1.0]);
+        assert_eq!(door.out, [0.0, 0.0, -1.0]);
         // the door stands in the main wing's front, behind the balcony's depth
-        assert!((door.b[2] - (-6.0 + 1.2)).abs() < 1e-9, "{door:?}");
+        assert!((door.sill[2] - (-6.0 + 1.2)).abs() < 1e-9, "{door:?}");
         assert!(built.max[1] > built.plan.iter().map(|wing| wing.ridge).fold(0.0, f64::max));
     }
 
@@ -225,7 +242,26 @@ mod tests {
         assert!(two.plan.iter().any(|wing| wing.low == Some(STOREY_M)));
         let one = plan(&shape(1));
         assert!(one.plan.iter().all(|wing| wing.low.is_none()), "a single storey has no balcony");
-        assert!(one.doors[0].b[2] < -5.9, "without a balcony the door stands at the plot's front");
+        assert!(one.doors[0].sill[2] < -5.9, "without a balcony the door stands at the plot's front");
+    }
+
+    #[test]
+    fn no_wing_s_squares_lie_under_another_s() {
+        for storeys in 1..=3 {
+            for ledge in [false, true] {
+                let built = plan(&Shape { ledge, ..shape(storeys) });
+                let rects: Vec<[u32; 4]> = built.plan.iter().flat_map(|wing| wing.rects.iter().copied()).collect();
+                for (number, first) in rects.iter().enumerate() {
+                    for second in &rects[number + 1..] {
+                        let apart = first[2] <= second[0]
+                            || second[2] <= first[0]
+                            || first[3] <= second[1]
+                            || second[3] <= first[1];
+                        assert!(apart, "{first:?} and {second:?}");
+                    }
+                }
+            }
+        }
     }
 
     #[test]

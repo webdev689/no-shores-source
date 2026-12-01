@@ -116,13 +116,12 @@ function layoutDrawer(
   };
 }
 
-/** Reads the forged models' tables, the town's buildings joining the forged ones, and the town library's index once,
- *  and the modules' meshes, or null where the pages do not serve them. */
+/** Reads the town's buildings, the forged props and the town library's index once, and the modules' meshes, or null
+ *  where the pages do not serve them. */
 export async function loadCityAssets(base: string): Promise<CityAssets | null> {
   const read = (path: string) => worldText(base, path);
   try {
-    const [buildings, townBuildings, props, indexText] = await Promise.all([
-      read('forged/buildings.json'),
+    const [buildings, props, indexText] = await Promise.all([
       read('town/buildings.json'),
       read('forged/props.json'),
       read('town/index.json'),
@@ -130,7 +129,7 @@ export async function loadCityAssets(base: string): Promise<CityAssets | null> {
     ]);
     return {
       tables: {
-        buildings: { ...JSON.parse(buildings), ...JSON.parse(townBuildings) },
+        buildings: JSON.parse(buildings),
         props: JSON.parse(props),
       } as CityTables,
       indexText,

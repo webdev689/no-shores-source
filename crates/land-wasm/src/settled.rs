@@ -29,13 +29,13 @@ thread_local! {
     static CITY: RefCell<Settled> = RefCell::new(Settled::default());
 }
 
-/// The town blocks a request names: its `rmb`, the town library's index's JSON, or no blocks for none.
+/// The town blocks a request names: its `town`, the town library's index's JSON, or no blocks for none.
 pub fn blocks_from(request: &Value) -> Result<Blocks, String> {
     if request["town"].is_null() { Ok(Blocks::default()) } else { Blocks::from_index(&request["town"].to_string()) }
 }
 
 /// What a request gives the layouts to build with: `townBlocks`, the town library's block files' lists; `forged`, the
-/// forged tables (`buildings`, `props` and the props' `parts`); `briefs`, every node's brief; `regions`, the
+/// town's buildings (`buildings`) and the forged props' tables (`props` and their `parts`); `briefs`, every node's brief; `regions`, the
 /// regions' table that names each brief's region. Each missing part is empty.
 pub fn book_from(request: &Value) -> Result<(Book, Briefs), String> {
     let mut book = Book::default();
@@ -287,10 +287,7 @@ mod tests {
         let files: std::collections::BTreeSet<&str> =
             index["blocks"].as_array().unwrap().iter().map(|row| row[1].as_str().unwrap()).collect();
         let blocks: Vec<String> = files.iter().map(|file| read(&format!("content/world/town/{file}"))).collect();
-        // the forged buildings joined by the town's, as the page joins them
-        let mut buildings: Value = serde_json::from_str(&read("content/forged/buildings.json")).unwrap();
-        let town_buildings: Value = serde_json::from_str(&read("content/world/town/buildings.json")).unwrap();
-        buildings.as_object_mut().unwrap().extend(town_buildings.as_object().unwrap().clone());
+        let buildings = read("content/world/town/buildings.json");
         let members = format!(
             r#"{{"townBlocks":[{}],"forged":{{"buildings":{},"props":{},"parts":{}}},"briefs":{},"regions":{}}}"#,
             blocks.join(","),

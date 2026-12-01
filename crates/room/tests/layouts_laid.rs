@@ -35,7 +35,8 @@ fn laid() -> &'static Laid {
         let continent = world.continents.into_iter().find(|each| each.id == "continent-1").expect("continent-1");
         let edits = land::edits::parse(&read("content/world/land/continent-1.json")).expect("the edits parse");
         let builders = bake::builders(&root).expect("the builders read");
-        let city = city::blocks::Blocks::from_index(&read("content/world/town/index.json")).expect("the town library's index reads");
+        let city = city::blocks::Blocks::from_index(&read("content/world/town/index.json"))
+            .expect("the town library's index reads");
         let mut landmass = land::landmass::generate(&continent, edits).expect("continent-1 generates");
         city::settle(&mut landmass, &city).expect("its city settles");
         let layouts = layout::settle::settle(&mut landmass, &builders.book, &builders.briefs);
@@ -413,7 +414,8 @@ fn no_city_walls_underside_stands_off_the_ground_on_a_slope() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let read = |path: &str| std::fs::read_to_string(root.join(path)).expect("the world's files are in the repository");
     let world = world::layout::parse(&read("content/world/layout.json")).expect("the layout parses");
-    let city = city::blocks::Blocks::from_index(&read("content/world/town/index.json")).expect("the town library's index reads");
+    let city = city::blocks::Blocks::from_index(&read("content/world/town/index.json"))
+        .expect("the town library's index reads");
     let mut checked = 0;
     for continent in world.continents {
         let edits = land::edits::parse(&read(&format!("content/world/land/{}.json", continent.id))).expect("edits");

@@ -29,10 +29,14 @@ const SLAB_M: f64 = 0.25;
 /// A stair's rise and run a step, and its width.
 const RISE_M: f64 = 0.2;
 const RUN_M: f64 = 0.3;
-const STAIR_WIDTH_M: f64 = 1.0;
-const WELL_BESIDE_M: f64 = 0.45;
-/// The building types a body walks into: shops, guild halls, temples, taverns, palaces and houses (not the graves,
-/// castle pieces and wall pieces Daggerfall files as buildings).
+const STAIR_WIDTH_M: f64 = 1.2;
+const WELL_BESIDE_M: f64 = 0.6;
+/// The floor a stair leaves before its foot where its room is long enough, so a body walks straight onto it, and the
+/// most a piece of furniture reaches from where it stands, metres.
+const FOOT_ROOM_M: f64 = 0.9;
+const FURNITURE_REACH_M: f64 = 1.15;
+/// The building types a body walks into: shops, guild halls, temples, taverns, palaces and houses (not a barn or a
+/// keep's tower).
 const WALKED_INTO: std::ops::RangeInclusive<u8> = 0..=20;
 
 /// A building's frame: its origin and its yaw snapped to a quarter turn, for turning its plan into the world.
@@ -349,10 +353,13 @@ fn stair_of(room: &Room, doors: &[Door]) -> Stair {
     let (lines, ends) = if along_x { (room.zs, room.xs) } else { (room.xs, room.zs) };
     let busy = |near: usize| doors_in(doors, along_x, lines[near], [-1.0, 1.0][near]).len();
     let fewer = if busy(0) <= busy(1) { 0 } else { 1 };
+    // The floor before its foot, as much of it as the room leaves beside the run and a metre past its top.
+    let run = (STOREY_M / RISE_M).round() * RUN_M;
+    let foot = FOOT_ROOM_M.min(ends[1] - ends[0] - 2.0 * (INSET_M + LINING_M) - run - 1.0).max(0.2);
     let options = [(fewer, 1.0), (fewer, -1.0), (1 - fewer, 1.0), (1 - fewer, -1.0)].map(|(near, way)| {
         let inner = if near == 0 { lines[0] + INSET_M + LINING_M } else { lines[1] - INSET_M - LINING_M };
         let side = if near == 0 { [inner, inner + STAIR_WIDTH_M] } else { [inner - STAIR_WIDTH_M, inner] };
-        let start = if way > 0.0 { ends[0] + INSET_M + LINING_M + 0.2 } else { ends[1] - INSET_M - LINING_M - 0.2 };
+        let start = if way > 0.0 { ends[0] + INSET_M + LINING_M + foot } else { ends[1] - INSET_M - LINING_M - foot };
         (Stair { along_x, start, way, side }, near)
     });
     // The first that leaves every door clear: none in its wall beside the run or the landing at its top, and none in
@@ -463,10 +470,16 @@ fn furnish(kit: &mut Kit, frame: &Frame, room: &Room, doors: &[Door], stair: Opt
                 let middle = [(door.sill[0] + door.sill_end[0]) / 2.0, (door.sill[2] + door.sill_end[2]) / 2.0];
                 (middle[0] - at[0]).abs() + (middle[1] - at[1]).abs() < 2.2 && door.sill[1] < room.base + 0.8
             });
+            // Clear by its reach of the stair, a body's width beside it and the floor before its foot.
             let on_stair = stair.is_some_and(|stair| {
                 let [low, high] = stair.run();
                 let (along, across) = if stair.along_x { (at[0], at[1]) } else { (at[1], at[0]) };
-                along > low - 0.8 && along < high + 0.8 && across > stair.side[0] - 0.9 && across < stair.side[1] + 0.9
+                let (before, after) = if stair.way > 0.0 { (FOOT_ROOM_M + 0.4, 0.8) } else { (0.8, FOOT_ROOM_M + 0.4) };
+                let reach = FURNITURE_REACH_M;
+                along > low - before - reach
+                    && along < high + after + reach
+                    && across > stair.side[0] - 0.4 - reach
+                    && across < stair.side[1] + 0.4 + reach
             });
             if !by_door && !on_stair {
                 slots.push((at, facing));
@@ -493,12 +506,50 @@ fn furnish(kit: &mut Kit, frame: &Frame, room: &Room, doors: &[Door], stair: Opt
         let (at, facing) = slots[number * slots.len() / picked.max(1)];
         place(kit, model, at, facing);
     }
-    let middle = [(xs[0] + xs[1]) / 2.0, (zs[0] + zs[1]) / 2.0];
-    if xs[1] - xs[0] > 3.5 && zs[1] - zs[0] > 3.5 && purpose != 14 {
+    let middle = (xs[1] - xs[0] > 3.5 && zs[1] - zs[0] > 3.5 && purpose != 14)
+        .then(|| table_at(xs, zs, doors, room.base))
+        .flatten();
+    if let Some(middle) = middle {
         place(kit, TABLE, middle, [0.0, 1.0]);
         place(kit, CHAIR, [middle[0], middle[1] - 1.0], [0.0, 1.0]);
         place(kit, CHAIR, [middle[0], middle[1] + 1.0], [0.0, -1.0]);
     }
+}
+
+/// Where a room's table and its two chairs stand (x and z within `xs` and `zs`): its middle, or the nearest point to
+/// it along the room's longer side that leaves each ground-floor door's way in clear, a body's width either side of
+/// the door and two and a half metres in; none where no point does.
+fn table_at(xs: [f64; 2], zs: [f64; 2], doors: &[Door], base: f64) -> Option<[f64; 2]> {
+    // The table and its chairs, a metre before and behind it, from their middle.
+    const HALF: [f64; 2] = [0.9, 1.4];
+    let ways: Vec<[f64; 4]> = doors
+        .iter()
+        .filter(|door| door.sill[1] < base + 0.8)
+        .map(|door| {
+            let (along, across) = if door.out[2].abs() > 0.5 { (0, 2) } else { (2, 0) };
+            let span =
+                [door.sill[along].min(door.sill_end[along]) - 0.6, door.sill[along].max(door.sill_end[along]) + 0.6];
+            let inward = [door.sill[across], door.sill[across] - door.out[across] * 2.5];
+            let deep = [inward[0].min(inward[1]), inward[0].max(inward[1])];
+            if along == 0 { [span[0], deep[0], span[1], deep[1]] } else { [deep[0], span[0], deep[1], span[1]] }
+        })
+        .collect();
+    let middle = [(xs[0] + xs[1]) / 2.0, (zs[0] + zs[1]) / 2.0];
+    let along_x = xs[1] - xs[0] >= zs[1] - zs[0];
+    let reach = if along_x { (xs[1] - xs[0]) / 2.0 - HALF[0] } else { (zs[1] - zs[0]) / 2.0 - HALF[1] };
+    (0_u32..)
+        .map(|step| f64::from(step) * 0.25)
+        .take_while(|shift| *shift <= reach)
+        .flat_map(|shift| [shift, -shift])
+        .map(|shift| if along_x { [middle[0] + shift, middle[1]] } else { [middle[0], middle[1] + shift] })
+        .find(|at| {
+            ways.iter().all(|way| {
+                at[0] + HALF[0] < way[0]
+                    || at[0] - HALF[0] > way[2]
+                    || at[1] + HALF[1] < way[1]
+                    || at[1] - HALF[1] > way[3]
+            })
+        })
 }
 
 /// Stone steps down from each ground-floor door whose sill stands over the ground outside it.

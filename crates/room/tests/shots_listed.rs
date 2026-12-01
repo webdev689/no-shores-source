@@ -20,7 +20,8 @@ fn continent_one(briefs: &Briefs) -> (Vec<layout::Layout>, Vec<Vec<[f64; 2]>>, l
         edits.nodes.iter().map(|node| node.ring.iter().map(|point| [point.x as f64, point.y as f64]).collect());
     let claims = claims.collect();
     let builders = bake::builders(&root).expect("the builders read");
-    let city = city::blocks::Blocks::from_index(&read("content/world/town/index.json")).expect("the town library's index reads");
+    let city = city::blocks::Blocks::from_index(&read("content/world/town/index.json"))
+        .expect("the town library's index reads");
     let mut landmass = land::landmass::generate(&continent, edits).expect("continent-1 generates");
     city::settle(&mut landmass, &city).expect("its city settles");
     let layouts = layout::settle::settle(&mut landmass, &builders.book, briefs);

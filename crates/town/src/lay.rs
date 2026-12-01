@@ -89,13 +89,18 @@ impl Lane {
     /// Whether a point lies within `extra` of the lane.
     fn holds(&self, x: f64, y: f64, extra: f64) -> bool {
         let (along, across) = self.parts(x, y);
-        along >= self.from - extra && along <= self.to + extra && (across - self.across(along)).abs() <= self.half + extra
+        along >= self.from - extra
+            && along <= self.to + extra
+            && (across - self.across(along)).abs() <= self.half + extra
     }
 
     /// Whether a rectangle comes within `extra` of the lane.
     fn touches(&self, rect: &Rect, extra: f64) -> bool {
-        let (along, across) =
-            if self.horizontal { ([rect.x0, rect.x1], [rect.y0, rect.y1]) } else { ([rect.y0, rect.y1], [rect.x0, rect.x1]) };
+        let (along, across) = if self.horizontal {
+            ([rect.x0, rect.x1], [rect.y0, rect.y1])
+        } else {
+            ([rect.y0, rect.y1], [rect.x0, rect.x1])
+        };
         let (first, last) = (along[0].max(self.from - extra), along[1].min(self.to + extra));
         if first > last {
             return false;
@@ -111,15 +116,19 @@ impl Lane {
     fn edge(&self, side: f64, along: [f64; 2]) -> f64 {
         let steps = 8;
         (0..=steps)
-            .map(|step| self.across(along[0] + (along[1] - along[0]) * f64::from(step) / f64::from(steps)) + side * self.half)
-            .fold(if side < 0.0 { f64::MAX } else { f64::MIN }, |best, edge| if side < 0.0 { best.min(edge) } else { best.max(edge) })
+            .map(|step| {
+                self.across(along[0] + (along[1] - along[0]) * f64::from(step) / f64::from(steps)) + side * self.half
+            })
+            .fold(if side < 0.0 { f64::MAX } else { f64::MIN }, |best, edge| {
+                if side < 0.0 { best.min(edge) } else { best.max(edge) }
+            })
     }
 }
 
 /// The block's lanes: a main lane through (bent, unless a market's square stands across it), side lanes from it to
 /// the other two edges for a crossed family, or a path from one edge to the middle.
 fn lanes(family: &Family, variant: u32, draws: &mut Draws) -> Vec<Lane> {
-    let horizontal = variant % 2 == 0;
+    let horizontal = variant.is_multiple_of(2);
     let ([main, side], _, _) = family.scale.lanes();
     let straight = family.yard == Yard::Market;
     let bend = if straight { 0.0 } else { draws.between(-BEND_M, BEND_M) };
@@ -127,7 +136,8 @@ fn lanes(family: &Family, variant: u32, draws: &mut Draws) -> Vec<Lane> {
         Lanes::Path => {
             let toward_far = draws.chance(0.5);
             // a path to a clearing, a keep's yard or a mouth stops at its edge
-            let short = if matches!(family.yard, Yard::Clearing | Yard::Keep | Yard::Mouth) { CLEARING_M - 2.0 } else { 0.0 };
+            let short =
+                if matches!(family.yard, Yard::Clearing | Yard::Keep | Yard::Mouth) { CLEARING_M - 2.0 } else { 0.0 };
             let (from, to) = if toward_far { (MIDDLE + short, BLOCK_M) } else { (0.0, MIDDLE - short) };
             vec![Lane { horizontal, half: main / 2.0, from, to, bend: 0.0 }]
         }
@@ -136,7 +146,7 @@ fn lanes(family: &Family, variant: u32, draws: &mut Draws) -> Vec<Lane> {
             let through = Lane { horizontal, half: main / 2.0, from: 0.0, to: BLOCK_M, bend };
             // where the main lane crosses the block's middle, the side lanes meet it
             let meets = through.across(MIDDLE);
-            let roll = draws.next();
+            let roll = draws.draw();
             let mut all = vec![through];
             if roll < 0.75 {
                 all.push(Lane { horizontal: !horizontal, half: side / 2.0, from: 0.0, to: meets, bend: 0.0 });
@@ -164,9 +174,12 @@ fn reserved(family: &Family, lanes: &[Lane]) -> Option<Rect> {
     match family.yard {
         Yard::Market => Some(tiles(5, 11, 5, 11)),
         Yard::Fields | Yard::Graves => Some(far_half(lane.horizontal)),
-        Yard::Clearing | Yard::Keep | Yard::Mouth => {
-            Some(Rect { x0: MIDDLE - CLEARING_M, y0: MIDDLE - CLEARING_M, x1: MIDDLE + CLEARING_M, y1: MIDDLE + CLEARING_M })
-        }
+        Yard::Clearing | Yard::Keep | Yard::Mouth => Some(Rect {
+            x0: MIDDLE - CLEARING_M,
+            y0: MIDDLE - CLEARING_M,
+            x1: MIDDLE + CLEARING_M,
+            y1: MIDDLE + CLEARING_M,
+        }),
         Yard::Gardens | Yard::Rubble => None,
     }
 }
@@ -258,7 +271,7 @@ fn plots(family: &Family, ground: &mut Ground, queue: &[Kind], draws: &mut Draws
     let mut sides: Vec<(usize, f64)> = (0..ground.lanes.len()).flat_map(|lane| [(lane, -1.0), (lane, 1.0)]).collect();
     // the sides are taken in a drawn order, so the first kinds do not always stand in the same place
     for at in (1..sides.len()).rev() {
-        sides.swap(at, (draws.next() * (at + 1) as f64) as usize);
+        sides.swap(at, (draws.draw() * (at + 1) as f64) as usize);
     }
     let start = |ground: &Ground, number: usize, draws: &mut Draws| ground.lanes[number].from + draws.between(1.0, 5.0);
     let mut stood = Vec::new();
@@ -302,15 +315,15 @@ fn round_the_middle(ground: &mut Ground, queue: &[Kind], draws: &mut Draws) -> V
         let size = kind.size();
         let (wide, deep) = (size.width[1], size.depth[1]);
         for attempt in 0..24 {
-            let (at, yaw) = if number == 0 && attempt == 0 {
+            let (at, yaw): ([f64; 2], u32) = if number == 0 && attempt == 0 {
                 ([MIDDLE, MIDDLE], 180)
             } else {
-                let turn = (draws.next() * 4.0) as u32 % 4;
+                let turn = (draws.draw() * 4.0) as u32 % 4;
                 let reach = CLEARING_M + 4.0 + draws.between(0.0, 10.0);
                 let way = [[0.0, -1.0], [1.0, 0.0], [0.0, 1.0], [-1.0, 0.0]][turn as usize];
                 ([MIDDLE + way[0] * reach, MIDDLE + way[1] * reach], [180, 270, 0, 90][turn as usize])
             };
-            let (x, y) = if yaw % 180 == 0 { (wide, deep) } else { (deep, wide) };
+            let (x, y) = if yaw.is_multiple_of(180) { (wide, deep) } else { (deep, wide) };
             let plot = Rect { x0: at[0] - x / 2.0, y0: at[1] - y / 2.0, x1: at[0] + x / 2.0, y1: at[1] + y / 2.0 };
             if ground.free(&plot, number != 0) {
                 ground.plots.push(plot);
@@ -330,7 +343,7 @@ fn shape(kind: Kind, standing: &Standing, scale: Scale, look: Look, draws: &mut 
     let storeys = draws.whole(u32::from(size.storeys[0]), u32::from(storeys_top.max(size.storeys[0]))) as u8;
     let plot = standing.plot;
     let (x, y) = (plot.x1 - plot.x0, plot.y1 - plot.y0);
-    let (width, depth) = if standing.yaw % 180 == 0 { (x, y) } else { (y, x) };
+    let (width, depth) = if standing.yaw.is_multiple_of(180) { (x, y) } else { (y, x) };
     let flat = scale == Scale::Town && kind == Kind::House && draws.chance(0.15);
     let pitch = if flat { 0.0 } else { draws.between(size.pitch[0], size.pitch[1]) };
     let (balcony_share, ledge_share) = match scale {
@@ -371,7 +384,7 @@ fn place_prop(
 /// rubble in clusters, a clearing's ring, a keep's and a mouth's.
 fn yard(family: &Family, variant: u32, ground: &mut Ground, props: &Props, draws: &mut Draws) -> Vec<[f64; 6]> {
     let mut rows = Vec::new();
-    let pick = |draws: &mut Draws, from: &[u32]| from[(draws.next() * from.len() as f64) as usize % from.len()];
+    let pick = |draws: &mut Draws, from: &[u32]| from[(draws.draw() * from.len() as f64) as usize % from.len()];
     let kept = ground.kept;
     match (family.yard, kept) {
         (Yard::Market, Some(square)) => {
@@ -414,7 +427,7 @@ fn yard(family: &Family, variant: u32, ground: &mut Ground, props: &Props, draws
         }
         (Yard::Mouth, Some(_)) => {
             let (model, _) = MOUTHS[variant as usize % MOUTHS.len()];
-            let yaw = [0, 90, 180, 270][(draws.next() * 4.0) as usize % 4];
+            let yaw = [0, 90, 180, 270][(draws.draw() * 4.0) as usize % 4];
             if let Some(foot) = props.get(&model) {
                 let rect = prop_rect(foot, [MIDDLE, MIDDLE], yaw);
                 ground.props.push(rect);
@@ -426,18 +439,29 @@ fn yard(family: &Family, variant: u32, ground: &mut Ground, props: &Props, draws
                 let angle = draws.between(0.0, 2.0 * PI);
                 let reach = draws.between(7.0, CLEARING_M + 6.0);
                 let at = [MIDDLE + reach * libm::cos(angle), MIDDLE + reach * libm::sin(angle)];
-                place_prop(&mut rows, ground, props, (model, at, [0, 90, 180, 270][(draws.next() * 4.0) as usize % 4]), false);
+                place_prop(
+                    &mut rows,
+                    ground,
+                    props,
+                    (model, at, [0, 90, 180, 270][(draws.draw() * 4.0) as usize % 4]),
+                    false,
+                );
             }
         }
         _ => {
             let (clusters, each) = match family.yard {
                 Yard::Rubble => (draws.whole(4, 6), [3, 7]),
+                // a shrine's few offerings close before it, clear of the ring of standing stones a layout lays round
+                // it; a coven's ring round its fire
+                Yard::Clearing if family.key == "SHRN" => (1, [2, 3]),
                 Yard::Clearing => (1, [6, 10]),
                 Yard::Keep => (3, [2, 4]),
                 _ => (u32::from(!family.props.is_empty()) * draws.whole(1, 3), [1, 3]),
             };
             for cluster in 0..clusters {
-                let (centre, reach) = if family.yard == Yard::Clearing {
+                let (centre, reach) = if family.key == "SHRN" {
+                    ([MIDDLE, MIDDLE - 6.5], 2.5)
+                } else if family.yard == Yard::Clearing {
                     ([MIDDLE, MIDDLE], CLEARING_M - 4.0)
                 } else {
                     ([draws.between(12.0, BLOCK_M - 12.0), draws.between(12.0, BLOCK_M - 12.0)], 8.0)
@@ -448,7 +472,7 @@ fn yard(family: &Family, variant: u32, ground: &mut Ground, props: &Props, draws
                         let away = if family.yard == Yard::Clearing { reach } else { draws.between(0.0, reach) };
                         let at = [centre[0] + away * libm::cos(angle), centre[1] + away * libm::sin(angle)];
                         let model = pick(draws, family.props);
-                        let yaw = [0, 90, 180, 270][(draws.next() * 4.0) as usize % 4];
+                        let yaw = [0, 90, 180, 270][(draws.draw() * 4.0) as usize % 4];
                         if place_prop(&mut rows, ground, props, (model, at, yaw), family.yard == Yard::Clearing) {
                             break;
                         }
@@ -466,7 +490,7 @@ fn ground_of(family: &Family, ground: &Ground) -> String {
     let trodden = |x: f64, y: f64| {
         ground.lanes.iter().any(|lane| lane.holds(x, y, TRODDEN_M))
             || (matches!(family.yard, Yard::Clearing | Yard::Keep | Yard::Mouth | Yard::Rubble)
-                && (x - MIDDLE).hypot(y - MIDDLE) <= CLEARING_M)
+                && libm::hypot(x - MIDDLE, y - MIDDLE) <= CLEARING_M)
     };
     let whole_tile = |column: usize, row: usize| {
         let kept = ground.kept?;
@@ -486,8 +510,8 @@ fn ground_of(family: &Family, ground: &Ground) -> String {
 /// The look a block's buildings share: three wall sets and two roofs among them, each building drawing its own door.
 fn look(palette: &([u32; 3], [u32; 2]), draws: &mut Draws) -> Look {
     Look {
-        wall: palette.0[(draws.next() * 3.0) as usize % 3],
-        roof: palette.1[(draws.next() * 2.0) as usize % 2],
+        wall: palette.0[(draws.draw() * 3.0) as usize % 3],
+        roof: palette.1[(draws.draw() * 2.0) as usize % 2],
         door: draws.whole(0, plans::DOOR_RECORDS - 1),
     }
 }
@@ -495,7 +519,7 @@ fn look(palette: &([u32; 3], [u32; 2]), draws: &mut Draws) -> Look {
 /// Lays one block of a family, its buildings' model ids taken from `next_id` up.
 #[must_use]
 pub fn lay(family: &Family, variant: u32, next_id: &mut u32, props: &Props) -> Laid {
-    let mut draws = Draws::new(land::exact::seed_of(variant, family.key));
+    let mut draws = Draws::new(land::exact::seed_of(variant ^ crate::SEED, family.key));
     let lanes = lanes(family, variant, &mut draws);
     let kept = reserved(family, &lanes);
     let mut ground = Ground { lanes, plots: Vec::new(), props: Vec::new(), kept };
@@ -560,7 +584,8 @@ pub fn tiles_read(block: &Block) -> bool {
     let bytes: Vec<u8> = sextets
         .chunks(4)
         .flat_map(|chunk| {
-            let joined = chunk.iter().fold(0_u32, |all, &sextet| (all << 6) | u32::from(sextet)) << (6 * (4 - chunk.len()));
+            let joined =
+                chunk.iter().fold(0_u32, |all, &sextet| (all << 6) | u32::from(sextet)) << (6 * (4 - chunk.len()));
             [(joined >> 16) as u8, (joined >> 8) as u8, joined as u8].into_iter().take(chunk.len().saturating_sub(1))
         })
         .collect();

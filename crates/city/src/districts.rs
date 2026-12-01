@@ -2,9 +2,9 @@
 //! nearest seed, then each district's cells filled with the town library's blocks of its own kinds, mixed as a town's
 //! are.
 
+use crate::blocks::Blocks;
 use crate::footprint::Footprint;
 use crate::grid::{CELL_M, Grid, REACH_CELLS, SIDE_CELLS, index};
-use crate::blocks::Blocks;
 use crate::terraces::Footing;
 use crate::{Use, footprint::Stop};
 use land::exact::{noise2, rand01};

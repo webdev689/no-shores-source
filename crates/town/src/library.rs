@@ -29,7 +29,14 @@ pub fn footprints(table: &str) -> Result<Props, String> {
     read.into_iter()
         .map(|(id, measure)| {
             let id = id.parse::<u32>().map_err(|_| format!("a prop id {id}"))?;
-            Ok((id, Footprint { x: [measure.min[0], measure.max[0]], z: [measure.min[2], measure.max[2]], low: measure.min[1] }))
+            Ok((
+                id,
+                Footprint {
+                    x: [measure.min[0], measure.max[0]],
+                    z: [measure.min[2], measure.max[2]],
+                    low: measure.min[1],
+                },
+            ))
         })
         .collect()
 }

@@ -1,6 +1,6 @@
 //! What a layout builds with: the town blocks' contents (`content/world/town/*.json`), each building's and prop's place
-//! in its block, the forged models' boxes (`content/forged/buildings.json`, `props.json`), which say how much ground
-//! each one stands on, and the boxes each prop's drawn shape fills (`parts.json`). The browser hands the same texts
+//! in its block, the models' boxes (the town's `content/world/town/buildings.json`, the forged `props.json`), which say
+//! how much ground each one stands on, and the boxes each prop's drawn shape fills (`parts.json`). The browser hands the same texts
 //! to its worker, so both read the same numbers.
 
 use serde::Deserialize;
@@ -158,10 +158,8 @@ mod tests {
     #[test]
     fn blocks_and_measures_are_read_from_their_tables() {
         let mut book = Book::default();
-        book.add_blocks(
-            r#"[{"name":"FARM00","buildings":[[520,54.4,28.65,0,90,21,0]],"props":[],"ground":"AgIC"}]"#,
-        )
-        .unwrap();
+        book.add_blocks(r#"[{"name":"FARM00","buildings":[[520,54.4,28.65,0,90,21,0]],"props":[],"ground":"AgIC"}]"#)
+            .unwrap();
         book.buildings = Book::measures(r#"{"520": {"min":[-5,0,-3],"max":[5,4,3],"grid":[1,1]}}"#).unwrap();
         assert_eq!(book.family(&["FARM"]).len(), 1);
         assert_eq!(book.measure(520, true).map(|measure| measure.max[0]), Some(5.0));

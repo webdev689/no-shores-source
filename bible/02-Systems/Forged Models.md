@@ -13,7 +13,8 @@ code:
   - client/src/models/roomKit.ts#kitModel
   - client/src/models/doors.ts#withDoors
   - client/src/models/parts.ts#partBuilder
-  - content/forged/buildings.json
+  - content/world/town/buildings.json
+  - client/src/models/forgedBuildings.json
   - content/forged/props.json
   - content/forged/roomkit.json
   - content/forged/parts.json
@@ -22,8 +23,9 @@ code:
 ---
 # Forged Models
 
-The town buildings, props and room kit that Overlook's towns are built from, each made in code from a measured table
-under its classic model id. They are DFO's Building Forge, Prop Forge and Room Kit ([[Pick - Forged Models]]), brought
+The buildings, props and room kit that Overlook's towns are built from, each made in code from a measured table: the
+props and the room kit under their classic model ids, the buildings by the town library's own plans
+([[Town Library]]). They are DFO's Building Forge, Prop Forge and Room Kit ([[Pick - Forged Models]]), brought
 over whole with the Daggerfall measures and texture archives their plans are built on
 ([[Every Island Is Seen Whole and Reached by Nodes]], an exception to [[Own Work]]). Each builds DFO's shape to the bit,
 but one: the well house (props 43202 and 43204), whose posts run up to carry its ridge where DFO's stop at the eaves
@@ -31,16 +33,21 @@ but one: the well house (props 43202 and 43204), whose posts run up to carry its
 
 ## The tables
 
-`content/forged/` holds four tables, keyed by classic model id:
+`content/forged/` holds three tables, keyed by classic model id, and the town library holds the buildings':
 
 | Table | Pieces | What it measures |
 |---|---|---|
-| `buildings.json` | 387 | The box, a plan of wings on a 0.4 m grid (each wing's eaves, ridge and rectangles, its covered ways, steps and platforms), the pictures the walls, roofs and glass wear, and the doors |
+| `content/world/town/buildings.json` | 851 | The box, a plan of wings on a 0.4 m grid (each wing's eaves, ridge and rectangles, its covered ways, steps and platforms), the pictures the walls, roofs and glass wear, and the doors, by model id from 1,000,000,000 |
 | `props.json` | 434 | The box, the three pictures the piece wears most, its doors, a board's top cover, a canopy bed's bedding and a tall rock's relief |
 | `parts.json` | 255 | The boxes a prop's drawn shape fills (14,671), for each piece its box alone does not keep to, written from the forge |
 | `roomkit.json` | 751 | The box, the pictures, each face square to an axis as a rectangle on its plane, each sloped face as its triangles, and the doors |
 
 A page fetches and parses the table it needs and hands it to the layer, which reads no file itself.
+
+DFO's 387 buildings, measured from Daggerfall's, no longer stand in the game
+([[World 2.0 Grows Every Town With Its Own Buildings, and Daggerfall's Town Blocks Go]]). Their table is kept as
+`client/src/models/forgedBuildings.json`, a fixture the drawer's and the textures' tests build from, so the forge
+keeps building every part of a plan (covered ways, steps, curved halls) the town's buildings do not use yet.
 
 ## The model
 
@@ -115,6 +122,7 @@ normal points in or out), so a doorway is open from outside as well as from insi
 
 - Normals and door frames use the platform's hypotenuse, and prisms, rocks and round pieces its sine, cosine and
   arctangent, as DFO's did. Another engine may round their last bit otherwise. The fidelity test pins Node's bits.
-- Building every building takes about 0.6 s in Node, the props 0.05 s and the room kit 0.1 s. Build a model when a
-  town needs it and keep it. Buildings run from 10 to 5,344 triangles, 206 in the middle.
-- The pictures are Daggerfall's archives and records. Swapping them by climate is not part of this layer.
+- Building DFO's 387 buildings takes about 0.6 s in Node, the props 0.05 s and the room kit 0.1 s. Build a model when
+  a town needs it and keep it. DFO's buildings run from 10 to 5,344 triangles, 206 in the middle.
+- The props' and the room kit's pictures are Daggerfall's archives and records; the town's buildings wear the game's
+  own (1060 to 1074). Swapping them by climate is not part of this layer.

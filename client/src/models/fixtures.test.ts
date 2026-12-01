@@ -1,10 +1,11 @@
-// The forged tables as content/forged holds them, and a ray cast against a model, for this layer's tests. It holds
-// no tests itself.
+// The forged tables, and a ray cast against a model, for this layer's tests: the props and the room kit as
+// content/forged holds them, and the Building Forge's buildings as DFO measured them, which the game no longer stands
+// and these tests alone keep. It holds no tests itself.
 import { readFileSync } from 'node:fs';
 import type { BuildingTable, KitTable, PropTable } from './tables.ts';
 
 const read = (url: URL): unknown => JSON.parse(readFileSync(url, 'utf8'));
-export const buildingTable = read(new URL('../../../content/forged/buildings.json', import.meta.url)) as BuildingTable;
+export const buildingTable = read(new URL('./forgedBuildings.json', import.meta.url)) as BuildingTable;
 export const propTable = read(new URL('../../../content/forged/props.json', import.meta.url)) as PropTable;
 export const kitTable = read(new URL('../../../content/forged/roomkit.json', import.meta.url)) as KitTable;
 

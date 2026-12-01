@@ -95,3 +95,34 @@ fn a_rooms_ceiling_is_a_box_a_body_meets_over_it_to_its_outer_faces_so_no_rain_f
     };
     assert!(built.boxes.iter().any(covers), "a box over the whole room at its ceiling: {:?}", built.boxes);
 }
+
+#[test]
+fn a_room_s_table_stands_clear_of_the_way_in_at_its_door() {
+    // A shallow hall, its door in the middle of its long front wall (z 0, facing -z), as a tavern of our own's.
+    let door =
+        Door { top: [0.0, 2.3, 0.0], sill: [-0.63, 0.05, 0.0], sill_end: [0.62, 0.05, 0.0], out: [0.0, 0.0, -1.0] };
+    let (xs, zs) = ([-6.0, 6.0], [0.5, 4.5]);
+    let at = table_at(xs, zs, &[door], 0.0).expect("a place for the table");
+    assert!(at[0].abs() >= 0.62 + 0.6 + 0.9, "clear of the door's way in: {at:?}");
+    assert!(at[0] - 0.9 >= xs[0] && at[0] + 0.9 <= xs[1], "within the room: {at:?}");
+    // With no door, in the middle.
+    assert_eq!(table_at(xs, zs, &[], 0.0), Some([0.0, 2.5]));
+}
+
+#[test]
+fn a_stair_leaves_a_bodys_room_before_its_foot_where_its_room_is_long_enough() {
+    // A house 10.4 m by 12.4 m, its door in the middle of its front (z -6.2, facing -z).
+    let room = Room { cells: [0; 4], xs: [-5.2, 5.2], zs: [-6.2, 6.2], base: 0.0, top: 6.7 };
+    let door =
+        Door { top: [-0.63, 2.25, -6.2], sill: [-0.63, 0.0, -6.2], sill_end: [0.62, 0.0, -6.2], out: [0.0, 0.0, -1.0] };
+    let stair = stair_of(&room, &[door]);
+    let inner = [room.zs[0] + INSET_M + LINING_M, room.zs[1] - INSET_M - LINING_M];
+    let before = if stair.way > 0.0 { stair.start - inner[0] } else { inner[1] - stair.start };
+    assert!((before - FOOT_ROOM_M).abs() < 1e-9, "{before} m before its foot");
+    // A room too short for it keeps what it can.
+    let short = Room { zs: [-3.0, 3.0], ..room };
+    let stair = stair_of(&short, &[]);
+    let [low, high] = stair.run();
+    let ends = if stair.along_x { short.xs } else { short.zs };
+    assert!(low >= ends[0] && high <= ends[1], "within the room: {low}..{high}");
+}

@@ -13,8 +13,8 @@ fn root() -> std::path::PathBuf {
 }
 
 fn made() -> Library {
-    let props = std::fs::read_to_string(root().join("content/forged/props.json")).unwrap();
-    library(&footprints(&props).unwrap())
+    let props = std::fs::read_to_string(root().join("content/forged/props.json")).expect("the forged props");
+    library(&footprints(&props).expect("their footprints"))
 }
 
 /// A footprint in its own frame (x and z ranges) turned by a yaw of quarter turns and stood at a point: x east and y
@@ -58,7 +58,8 @@ fn every_block_stands_what_its_family_names() {
     for family in FAMILIES {
         for variant in 0..family.variants {
             let name = format!("{}{variant:02}", family.key);
-            let (_, block) = library.blocks.iter().find(|(_, block)| block.name == name).unwrap();
+            let (_, block) =
+                library.blocks.iter().find(|(_, block)| block.name == name).expect("every variant is laid");
             let named = family.named[variant as usize % family.named.len()];
             let types: Vec<u8> = block.buildings.iter().map(|row| row[5] as u8).collect();
             for kind in named {
@@ -90,13 +91,17 @@ fn every_building_stands_within_its_block_clear_of_the_others_its_door_on_trodde
             })
             .collect();
         for (number, (row, own)) in block.buildings.iter().zip(&rects).enumerate() {
-            assert!(own[0] >= 0.0 && own[1] >= 0.0 && own[2] <= BLOCK_M && own[3] <= BLOCK_M, "{}: {row:?} {own:?}", block.name);
+            assert!(
+                own[0] >= 0.0 && own[1] >= 0.0 && own[2] <= BLOCK_M && own[3] <= BLOCK_M,
+                "{}: {row:?} {own:?}",
+                block.name
+            );
             for other in &rects[number + 1..] {
                 assert!(!overlap(*own, *other), "{}: {own:?} and {other:?}", block.name);
             }
             // the ground 1.5 m out of the door: the door is in the plan's -z face, turned by the yaw
             let plan = &library.plans[&(row[0] as u32)];
-            let out = plan.doors[0].b[2] - 1.5;
+            let out = plan.doors[0].sill[2] - 1.5;
             let yaw = row[4].to_radians();
             // a model's +z points (sin yaw, -cos yaw) in the block's east and south
             let (x, y) = (row[1] + out * libm::sin(yaw), row[2] - out * libm::cos(yaw));
@@ -113,8 +118,8 @@ fn every_building_stands_within_its_block_clear_of_the_others_its_door_on_trodde
 
 #[test]
 fn every_prop_stands_within_its_block_clear_of_its_buildings() {
-    let props = std::fs::read_to_string(root().join("content/forged/props.json")).unwrap();
-    let feet = footprints(&props).unwrap();
+    let props = std::fs::read_to_string(root().join("content/forged/props.json")).expect("the forged props");
+    let feet = footprints(&props).expect("their footprints");
     let library = made();
     for (_, block) in &library.blocks {
         let buildings: Vec<[f64; 4]> = block
@@ -128,7 +133,11 @@ fn every_prop_stands_within_its_block_clear_of_its_buildings() {
         for row in &block.props {
             let foot = feet[&(row[0] as u32)];
             let own = rect(foot.x, foot.z, [row[1], row[2]], row[4]);
-            assert!(own[0] >= 0.0 && own[1] >= 0.0 && own[2] <= BLOCK_M && own[3] <= BLOCK_M, "{}: {row:?}", block.name);
+            assert!(
+                own[0] >= 0.0 && own[1] >= 0.0 && own[2] <= BLOCK_M && own[3] <= BLOCK_M,
+                "{}: {row:?}",
+                block.name
+            );
             assert!(!buildings.iter().any(|building| overlap(*building, own)), "{}: {row:?}", block.name);
         }
     }
@@ -138,8 +147,9 @@ fn every_prop_stands_within_its_block_clear_of_its_buildings() {
 fn a_cave_block_stands_a_dungeon_s_mouth_at_its_lift_in_its_middle() {
     let library = made();
     for (_, block) in library.blocks.iter().filter(|(_, block)| block.name.starts_with("CAVE")) {
-        let mouth = block.props.iter().find(|row| MOUTHS.iter().any(|(id, _)| f64::from(*id) == row[0])).unwrap();
-        let lift = MOUTHS.iter().find(|(id, _)| f64::from(*id) == mouth[0]).unwrap().1;
+        let mouth =
+            block.props.iter().find(|row| MOUTHS.iter().any(|(id, _)| f64::from(*id) == row[0])).expect("a mouth");
+        let lift = MOUTHS.iter().find(|(id, _)| f64::from(*id) == mouth[0]).expect("its lift").1;
         assert_eq!((mouth[1], mouth[2], mouth[3]), (BLOCK_M / 2.0, BLOCK_M / 2.0, lift), "{}", block.name);
     }
 }
@@ -149,6 +159,9 @@ fn the_committed_library_is_the_generator_s() {
     let folder = root().join("content/world/town");
     for (name, text) in texts(&made()) {
         let kept = std::fs::read_to_string(folder.join(&name)).unwrap_or_default();
-        assert!(kept == text, "content/world/town/{name} is not the generator's: run `cargo run -p town --bin town_library`");
+        assert!(
+            kept == text,
+            "content/world/town/{name} is not the generator's: run `cargo run -p town --bin town_library`"
+        );
     }
 }

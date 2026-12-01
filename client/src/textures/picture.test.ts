@@ -17,7 +17,11 @@ import { TERRAIN_ARCHIVES } from './recipes/ground.ts';
 
 const table = <Table>(name: string): Table =>
   JSON.parse(readFileSync(new URL(`../../../content/forged/${name}.json`, import.meta.url), 'utf8')) as Table;
-const uses = pictureUses({ buildings: table('buildings'), props: table('props'), roomkit: table('roomkit') });
+/** The forged buildings as DFO measured them, which the game no longer stands: which of Daggerfall's pictures are
+ *  walls, roofs and windows, as the recipes paint them (models/forgedBuildings.json). */
+const forgedBuildings = <Table>(): Table =>
+  JSON.parse(readFileSync(new URL('../models/forgedBuildings.json', import.meta.url), 'utf8')) as Table;
+const uses = pictureUses({ buildings: forgedBuildings(), props: table('props'), roomkit: table('roomkit') });
 
 function paint(archive: number, record: number, frame = 0): Picture {
   const picture = paintPicture(archive, record, frame, uses);
@@ -192,7 +196,7 @@ test("a signpost's and a signboard's board is painted wood as a shop's sign is, 
 test("a building's window stands where windowFrameOf says, its glass inside, in every climate's turn of it", () => {
   // A climate's turn of a picture can hold another kind of window (a shuttered one turned arched): each its own box.
   const glass = new Set(
-    Object.values(table<Record<string, { glass?: readonly number[] }>>('buildings')).flatMap((measure) =>
+    Object.values(forgedBuildings<Record<string, { glass?: readonly number[] }>>()).flatMap((measure) =>
       measure.glass ? [`${measure.glass[0]}.${measure.glass[1]}`] : [],
     ),
   );

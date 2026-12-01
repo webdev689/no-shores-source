@@ -66,8 +66,12 @@ pub fn ground(grass: impl Fn(usize, usize) -> bool, whole: impl Fn(usize, usize)
                 Some(Whole::Paving) => PAVING,
                 Some(Whole::Field) => FIELD,
                 None => {
-                    let corners =
-                        [grass(column, row), grass(column + 1, row), grass(column, row + 1), grass(column + 1, row + 1)];
+                    let corners = [
+                        grass(column, row),
+                        grass(column + 1, row),
+                        grass(column, row + 1),
+                        grass(column + 1, row + 1),
+                    ];
                     let (record, turns) = tile(corners);
                     record | ((turns & 1) << 6) | ((turns >> 1) << 7)
                 }

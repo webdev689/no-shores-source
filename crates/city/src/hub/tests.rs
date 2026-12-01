@@ -15,7 +15,8 @@ pub(crate) fn planned() -> &'static (land::ground::Ground, Plan) {
         let layout = world::layout::parse(&read("content/world/layout.json")).expect("the layout parses");
         let continent = layout.continents.into_iter().find(|continent| continent.id == "continent-1").expect("it");
         let edits = land::edits::parse(&read("content/world/land/continent-1.json")).expect("the edits parse");
-        let blocks = crate::blocks::Blocks::from_index(&read("content/world/town/index.json")).expect("the town library's index");
+        let blocks = crate::blocks::Blocks::from_index(&read("content/world/town/index.json"))
+            .expect("the town library's index");
         let mut landmass = land::landmass::generate(&continent, edits).expect("the continent generates");
         let plan = crate::settle(&mut landmass, &blocks).expect("its city settles").expect("Saltmere has a city");
         (landmass.surface, plan)

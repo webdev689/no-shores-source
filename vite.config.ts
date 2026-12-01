@@ -11,7 +11,7 @@ const WORLD_FILE = /^\/(layout|land\/[a-z0-9-]+)\.json$/;
 /** The world's tables the game only reads, served by the dev server and copied into a build from this one list: the
  *  nodes' briefs, the list of nodes open to players and the islands' regions. */
 const READ_ONLY_TABLES = ['briefs', 'open', 'regions'];
-/** What the dev server only reads: Daggerfall's RMB town blocks, the forged models' measures and the tables above. */
+/** What the dev server only reads: the town library, the forged models' measures and the tables above. */
 const READ_ONLY_FILE = new RegExp(`^/(town/[a-z]+|forged/[a-z]+|${READ_ONLY_TABLES.join('|')})\\.json$`);
 
 async function bodyOf(request: IncomingMessage): Promise<string> {
@@ -22,7 +22,7 @@ async function bodyOf(request: IncomingMessage): Promise<string> {
 
 /**
  * The World Editor and the game read content/world/ under `world/`: the layout and each landmass's edits file, which
- * the dev server also saves on PUT, and the RMB blocks and the forged models' tables, which are only read. A build
+ * the dev server also saves on PUT, and the town library and the forged models' tables, which are only read. A build
  * copies them all in, so the published pages open what is on `main`.
  */
 function worldFiles(): Plugin {

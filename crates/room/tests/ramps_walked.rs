@@ -33,7 +33,8 @@ fn overlook() -> &'static Overlook {
         let layout = world::layout::parse(&read("content/world/layout.json")).expect("the layout parses");
         let continent = layout.continents.into_iter().find(|continent| continent.id == id).expect("the continent");
         let edits = land::edits::parse(&read(&format!("content/world/land/{id}.json"))).expect("the edits parse");
-        let blocks = city::blocks::Blocks::from_index(&read("content/world/town/index.json")).expect("the town library's index reads");
+        let blocks = city::blocks::Blocks::from_index(&read("content/world/town/index.json"))
+            .expect("the town library's index reads");
         let mut landmass = land::landmass::generate(&continent, edits).expect("the continent generates");
         let plan = city::settle(&mut landmass, &blocks).expect("its city settles").expect("Overlook");
         let mut footings = vec![Footing::Outside; SIDE_CELLS * SIDE_CELLS];

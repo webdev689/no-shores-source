@@ -10,61 +10,61 @@
     [
       "HOME01",
       "homes.json",
-      15,
+      11,
       0
     ],
     [
       "HOME02",
       "homes.json",
-      13,
+      14,
       0
     ],
     [
       "HOME03",
       "homes.json",
-      13,
+      11,
       0
     ],
     [
       "HOME04",
       "homes.json",
-      15,
+      14,
       0
     ],
     [
       "HOME05",
       "homes.json",
-      16,
+      11,
       0
     ],
     [
       "HOME06",
       "homes.json",
-      15,
+      12,
       0
     ],
     [
       "HOME07",
       "homes.json",
-      16,
+      12,
       0
     ],
     [
       "HOME08",
       "homes.json",
-      15,
+      13,
       0
     ],
     [
       "HOME09",
       "homes.json",
-      18,
+      10,
       0
     ],
     [
       "HOME10",
       "homes.json",
-      12,
+      10,
       0
     ],
     [
@@ -76,49 +76,49 @@
     [
       "HOME12",
       "homes.json",
-      17,
+      11,
       0
     ],
     [
       "HOME13",
       "homes.json",
-      15,
+      18,
       0
     ],
     [
       "HOME14",
       "homes.json",
-      14,
+      17,
       0
     ],
     [
       "HOME15",
       "homes.json",
-      17,
+      11,
       0
     ],
     [
       "TAVN00",
       "taverns.json",
-      11,
+      13,
       0
     ],
     [
       "TAVN01",
       "taverns.json",
-      8,
+      9,
       0
     ],
     [
       "TAVN02",
       "taverns.json",
-      12,
+      10,
       0
     ],
     [
       "TAVN03",
       "taverns.json",
-      12,
+      11,
       0
     ],
     [
@@ -136,19 +136,19 @@
     [
       "TAVN06",
       "taverns.json",
-      12,
+      10,
       0
     ],
     [
       "TAVN07",
       "taverns.json",
-      10,
+      13,
       0
     ],
     [
       "TAVN08",
       "taverns.json",
-      11,
+      8,
       0
     ],
     [
@@ -160,7 +160,7 @@
     [
       "SHOP00",
       "shops.json",
-      9,
+      8,
       0
     ],
     [
@@ -172,31 +172,31 @@
     [
       "SHOP02",
       "shops.json",
-      9,
+      10,
       0
     ],
     [
       "SHOP03",
       "shops.json",
-      12,
+      11,
       0
     ],
     [
       "SHOP04",
       "shops.json",
-      10,
+      8,
       0
     ],
     [
       "SHOP05",
       "shops.json",
-      9,
+      8,
       0
     ],
     [
       "SHOP06",
       "shops.json",
-      13,
+      12,
       0
     ],
     [
@@ -208,122 +208,122 @@
     [
       "SHOP08",
       "shops.json",
-      11,
+      12,
       0
     ],
     [
       "SHOP09",
       "shops.json",
-      8,
+      11,
       0
     ],
     [
       "SHOP10",
       "shops.json",
-      10,
+      12,
       0
     ],
     [
       "SHOP11",
       "shops.json",
-      11,
+      10,
       0
     ],
     [
       "MRKT00",
       "markets.json",
-      7,
+      8,
       21
     ],
     [
       "MRKT01",
       "markets.json",
-      7,
-      16
+      8,
+      17
     ],
     [
       "MRKT02",
       "markets.json",
       6,
-      20
+      21
     ],
     [
       "MRKT03",
       "markets.json",
       7,
-      20
+      16
     ],
     [
       "MRKT04",
       "markets.json",
-      7,
-      21
+      8,
+      20
     ],
     [
       "MRKT05",
       "markets.json",
       6,
-      16
+      17
     ],
     [
       "MRKT06",
       "markets.json",
-      5,
-      22
+      8,
+      21
     ],
     [
       "MRKT07",
       "markets.json",
-      7,
-      16
+      6,
+      17
     ],
     [
       "TMPL00",
       "temples.json",
-      5,
-      4
+      8,
+      6
     ],
     [
       "TMPL01",
       "temples.json",
-      7,
-      4
+      9,
+      5
     ],
     [
       "TMPL02",
       "temples.json",
-      6,
+      5,
       3
     ],
     [
       "TMPL03",
       "temples.json",
-      5,
-      2
+      6,
+      5
     ],
     [
       "TMPL04",
       "temples.json",
       8,
-      2
+      4
     ],
     [
       "TMPL05",
       "temples.json",
-      8,
+      6,
       3
     ],
     [
       "TMPL06",
       "temples.json",
-      5,
-      2
+      6,
+      3
     ],
     [
       "TMPL07",
       "temples.json",
       8,
-      6
+      2
     ],
     [
       "HALL00",
@@ -334,61 +334,61 @@
     [
       "HALL01",
       "guilds.json",
-      9,
+      7,
       0
     ],
     [
       "HALL02",
       "guilds.json",
-      6,
+      8,
       0
     ],
     [
       "HALL03",
       "guilds.json",
-      10,
+      9,
       0
     ],
     [
       "HALL04",
       "guilds.json",
-      6,
+      8,
       0
     ],
     [
       "HALL05",
       "guilds.json",
-      11,
+      10,
       0
     ],
     [
       "HALL06",
       "guilds.json",
-      10,
+      9,
       0
     ],
     [
       "HALL07",
       "guilds.json",
-      6,
+      11,
       0
     ],
     [
       "MANR00",
       "manors.json",
-      4,
+      3,
       0
     ],
     [
       "MANR01",
       "manors.json",
-      2,
+      3,
       0
     ],
     [
       "MANR02",
       "manors.json",
-      2,
+      3,
       0
     ],
     [
@@ -412,7 +412,7 @@
     [
       "MANR06",
       "manors.json",
-      2,
+      4,
       0
     ],
     [
@@ -425,37 +425,37 @@
       "PALC00",
       "palaces.json",
       1,
-      8
+      2
     ],
     [
       "PALC01",
       "palaces.json",
       1,
-      3
+      2
     ],
     [
       "PALC02",
       "palaces.json",
       1,
-      2
+      3
     ],
     [
       "PALC03",
       "palaces.json",
       1,
-      8
+      2
     ],
     [
       "PALC04",
       "palaces.json",
       1,
-      0
+      2
     ],
     [
       "PALC05",
       "palaces.json",
       1,
-      7
+      2
     ],
     [
       "BANK00",
@@ -466,25 +466,25 @@
     [
       "BANK01",
       "banks.json",
-      7,
+      10,
       0
     ],
     [
       "BANK02",
       "banks.json",
-      9,
+      11,
       0
     ],
     [
       "BANK03",
       "banks.json",
-      9,
+      7,
       0
     ],
     [
       "BANK04",
       "banks.json",
-      6,
+      9,
       0
     ],
     [
@@ -497,49 +497,49 @@
       "VILL00",
       "villages.json",
       8,
-      3
+      1
     ],
     [
       "VILL01",
       "villages.json",
-      10,
-      4
+      11,
+      2
     ],
     [
       "VILL02",
       "villages.json",
       10,
-      1
+      3
     ],
     [
       "VILL03",
       "villages.json",
-      7,
-      1
+      8,
+      5
     ],
     [
       "VILL04",
       "villages.json",
       10,
-      1
+      3
     ],
     [
       "VILL05",
       "villages.json",
-      10,
-      8
+      9,
+      3
     ],
     [
       "VILL06",
       "villages.json",
-      8,
-      3
+      11,
+      1
     ],
     [
       "VILL07",
       "villages.json",
-      10,
-      3
+      8,
+      2
     ],
     [
       "VILL08",
@@ -550,7 +550,7 @@
     [
       "VILL09",
       "villages.json",
-      8,
+      10,
       1
     ],
     [
@@ -575,18 +575,18 @@
       "FARM03",
       "farms.json",
       2,
-      12
+      10
     ],
     [
       "FARM04",
       "farms.json",
       2,
-      23
+      24
     ],
     [
       "FARM05",
       "farms.json",
-      2,
+      3,
       12
     ],
     [
@@ -599,61 +599,61 @@
       "FARM07",
       "farms.json",
       3,
-      12
+      10
     ],
     [
       "RUIN00",
       "ruins.json",
       0,
-      21
+      22
     ],
     [
       "RUIN01",
       "ruins.json",
       0,
-      20
+      30
     ],
     [
       "RUIN02",
       "ruins.json",
       0,
-      19
+      26
     ],
     [
       "RUIN03",
       "ruins.json",
       0,
-      20
+      33
     ],
     [
       "RUIN04",
       "ruins.json",
       0,
-      31
+      22
     ],
     [
       "RUIN05",
       "ruins.json",
       0,
-      29
+      19
     ],
     [
       "RUIN06",
       "ruins.json",
       0,
-      26
+      29
     ],
     [
       "RUIN07",
       "ruins.json",
       0,
-      29
+      32
     ],
     [
       "KEEP00",
       "keeps.json",
       1,
-      5
+      8
     ],
     [
       "KEEP01",
@@ -665,169 +665,169 @@
       "KEEP02",
       "keeps.json",
       1,
-      6
+      7
     ],
     [
       "KEEP03",
       "keeps.json",
       1,
-      6
+      4
     ],
     [
       "KEEP04",
       "keeps.json",
       1,
-      9
+      6
     ],
     [
       "KEEP05",
       "keeps.json",
       1,
-      9
+      8
     ],
     [
       "GRVE00",
       "graveyards.json",
       1,
-      118
+      134
     ],
     [
       "GRVE01",
       "graveyards.json",
       1,
-      114
+      120
     ],
     [
       "GRVE02",
       "graveyards.json",
       1,
-      125
+      112
     ],
     [
       "GRVE03",
       "graveyards.json",
       1,
-      128
+      118
     ],
     [
       "GRVE04",
       "graveyards.json",
       1,
-      129
+      128
     ],
     [
       "GRVE05",
       "graveyards.json",
       1,
-      122
+      109
     ],
     [
       "GRVE06",
       "graveyards.json",
       1,
-      122
+      126
     ],
     [
       "GRVE07",
       "graveyards.json",
       1,
-      121
+      109
     ],
     [
       "COVN00",
       "covens.json",
       1,
-      10
+      9
     ],
     [
       "COVN01",
       "covens.json",
       2,
-      7
+      8
     ],
     [
       "COVN02",
       "covens.json",
       1,
-      7
+      10
     ],
     [
       "COVN03",
       "covens.json",
       2,
-      7
+      8
     ],
     [
       "COVN04",
       "covens.json",
       1,
-      8
+      7
     ],
     [
       "COVN05",
       "covens.json",
       2,
-      8
+      7
     ],
     [
       "SHRN00",
       "shrines.json",
       1,
-      6
+      3
     ],
     [
       "SHRN01",
       "shrines.json",
       1,
-      7
+      2
     ],
     [
       "SHRN02",
       "shrines.json",
       1,
-      5
+      1
     ],
     [
       "SHRN03",
       "shrines.json",
       1,
-      7
+      2
     ],
     [
       "CAVE00",
       "caves.json",
       0,
-      2
+      3
     ],
     [
       "CAVE01",
       "caves.json",
       0,
-      5
+      2
     ],
     [
       "CAVE02",
       "caves.json",
       0,
-      2
+      3
     ],
     [
       "CAVE03",
       "caves.json",
       0,
-      2
+      6
     ],
     [
       "CAVE04",
       "caves.json",
       0,
-      4
+      3
     ],
     [
       "CAVE05",
       "caves.json",
       0,
-      4
+      3
     ],
     [
       "CAVE06",

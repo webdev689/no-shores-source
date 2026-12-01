@@ -158,10 +158,7 @@ test("a plate's skirt hangs only on the sides with nothing as high beside it", (
 
 test('a made-up city is built: every piece of its blocks placed near, its masses and hulls, its solids', () => {
   const tables = {
-    buildings: {
-      ...JSON.parse(content('forged/buildings.json')),
-      ...JSON.parse(content('world/town/buildings.json')),
-    } as BuildingTable,
+    buildings: JSON.parse(content('world/town/buildings.json')) as BuildingTable,
     props: JSON.parse(content('forged/props.json')) as PropTable,
   };
   const blocks = blocksOf();
@@ -239,10 +236,7 @@ function drawingFingerprint(data: ReturnType<typeof buildCity>): string {
 }
 
 const TABLES = {
-  buildings: {
-    ...JSON.parse(content('forged/buildings.json')),
-    ...JSON.parse(content('world/town/buildings.json')),
-  } as BuildingTable,
+  buildings: JSON.parse(content('world/town/buildings.json')) as BuildingTable,
   props: JSON.parse(content('forged/props.json')) as PropTable,
 };
 const TEMPERATE = { climate: 'temperate', season: 'summer' } as const;

@@ -40,9 +40,7 @@ pub(crate) fn end_at_rim(paths: &mut [Path], at: [f64; 2], rim: f64) {
             }
             let ends_here = path.points.last().is_some_and(|&end| distance(end, at) < CELL_M);
             let inside = path.points.iter().rposition(|&point| distance(point, at) >= keep);
-            if let (true, Some(last)) = (ends_here, inside)
-                && last > 0
-            {
+            if let (true, Some(last)) = (ends_here, inside) {
                 // The way's last point outside the rim, then on along its next segment to the rim.
                 let (out, next) = (path.points[last], path.points[last + 1]);
                 let along = |share: f64| [out[0] + (next[0] - out[0]) * share, out[1] + (next[1] - out[1]) * share];
@@ -51,9 +49,12 @@ pub(crate) fn end_at_rim(paths: &mut [Path], at: [f64; 2], rim: f64) {
                 while share + step <= 1.0 && distance(along(share + step), at) >= keep {
                     share += step;
                 }
-                path.points.truncate(last + 1);
-                if share > 0.0 {
-                    path.points.push(along(share));
+                // A way of one straight segment is cut too, as long as some of it is left.
+                if last > 0 || share > 0.0 {
+                    path.points.truncate(last + 1);
+                    if share > 0.0 {
+                        path.points.push(along(share));
+                    }
                 }
             }
             if reversed {
@@ -158,8 +159,9 @@ fn open_ground(field: &Field, prints: &[[f64; 4]], at: [f64; 2], keep: f64) -> b
     land && prints.iter().all(off)
 }
 
-/// Bends each way round the buildings walked into where it would graze one, as it may near its end's yard: where a
-/// segment passes within its half-width of one, a point pushed out to that width is put in at its nearest.
+/// Bends each way round the buildings walked into where it would graze one, as it may near its end's yard: a point of
+/// the way within its half-width of one is pushed out past that width, and where a segment passes within it, a point
+/// pushed out is put in at its nearest.
 pub(crate) fn round_rooms(paths: &mut [Path], seating: &Seating) {
     let prints: Vec<[f64; 4]> =
         seating.buildings.iter().filter(|building| building.open).map(|building| building.footprint).collect();
@@ -169,22 +171,32 @@ pub(crate) fn round_rooms(paths: &mut [Path], seating: &Seating) {
     };
     for path in paths {
         let reach = path.tier.width() / 2.0 + 0.3;
-        // Where a segment's point, in tenths along it, comes within reach of a room: that point pushed out past it.
-        let grazed = |from: [f64; 2], to: [f64; 2]| {
-            (1..10).map(|tenth| f64::from(tenth) / 10.0).find_map(|share| {
-                let point = [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share];
-                prints.iter().find_map(|&print| {
-                    let (off, nearest) = off_print(point, print);
-                    (off > 1e-6 && off < reach).then(|| {
-                        let push = (reach + 0.3) / off;
-                        [nearest[0] + (point[0] - nearest[0]) * push, nearest[1] + (point[1] - nearest[1]) * push]
-                    })
+        // A point within reach of a room, pushed out past it.
+        let pushed = |point: [f64; 2]| {
+            prints.iter().find_map(|&print| {
+                let (off, nearest) = off_print(point, print);
+                (off > 1e-6 && off < reach).then(|| {
+                    let push = (reach + 0.3) / off;
+                    [nearest[0] + (point[0] - nearest[0]) * push, nearest[1] + (point[1] - nearest[1]) * push]
                 })
             })
+        };
+        // Where a segment's point, in tenths along it, comes within reach of a room: that point pushed out past it.
+        let grazed = |from: [f64; 2], to: [f64; 2]| {
+            (1..10)
+                .map(|tenth| f64::from(tenth) / 10.0)
+                .find_map(|share| pushed([from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share]))
         };
         // A point pushed off one room into another's reach would only zig-zag between them: the way is left as it
         // runs there. A segment bends three times at the most.
         let fits = |point: [f64; 2]| prints.iter().all(|&print| off_print(point, print).0 >= reach);
+        // The way's own points between its ends are pushed out first, as its segments then bend.
+        let inner = path.points.len().saturating_sub(1);
+        for point in path.points.iter_mut().take(inner).skip(1) {
+            if let Some(out) = pushed(*point).filter(|&out| fits(out)) {
+                *point = out;
+            }
+        }
         let mut bent = Vec::with_capacity(path.points.len());
         bent.extend(path.points.first().copied());
         for pair in path.points.windows(2) {
@@ -305,6 +317,47 @@ mod tests {
 
     fn way(points: Vec<[f64; 2]>) -> Path {
         Path { tier: Tier::Track, points, crossings: Vec::new(), heights: Vec::new() }
+    }
+
+    #[test]
+    fn a_ways_point_by_a_room_is_pushed_out_past_the_ways_half_width() {
+        // A track bending at a point a metre south of a house walked into.
+        let house = crate::seat::Seated {
+            model: 1,
+            at: [0.0; 3],
+            yaw: 0.0,
+            building: true,
+            footprint: [-5.0, -10.0, 5.0, 0.0],
+            purpose: 17,
+            open: true,
+            grounded: true,
+        };
+        let seating = Seating { buildings: vec![house], ..Seating::default() };
+        let mut ways = vec![way(vec![[-40.0, 10.0], [0.0, 1.0], [40.0, 10.0]])];
+        round_rooms(&mut ways, &seating);
+        let reach = Tier::Track.width() / 2.0 + 0.3;
+        for pair in ways[0].points.windows(2) {
+            for tenth in 0..=10 {
+                let share = f64::from(tenth) / 10.0;
+                let at =
+                    [pair[0][0] + (pair[1][0] - pair[0][0]) * share, pair[0][1] + (pair[1][1] - pair[0][1]) * share];
+                let off = at[1] - 0.0;
+                assert!(at[0].abs() > 5.0 + reach || off >= reach - 1e-9, "{at:?} grazes the house: {ways:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_way_of_one_straight_segment_stops_at_the_rim_too() {
+        // A gate at the middle, a way straight to it from 100 m east, either way round.
+        let mut ways = vec![way(vec![[100.0, 0.0], [0.0, 0.0]]), way(vec![[0.0, 0.0], [0.0, 100.0]])];
+        end_at_rim(&mut ways, [0.0, 0.0], 5.0);
+        let keep = 5.0 + Tier::Track.width() / 2.0 + 1.2;
+        for way in &ways {
+            assert_eq!(way.points.len(), 2, "{way:?}");
+            let nearest = way.points.iter().map(|&point| distance(point, [0.0, 0.0])).fold(f64::INFINITY, f64::min);
+            assert!(nearest >= keep && nearest < keep + 0.3, "stopped at the rim: {way:?}");
+        }
     }
 
     #[test]

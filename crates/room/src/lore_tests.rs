@@ -113,7 +113,8 @@ fn every_landmass() -> &'static [bake::NodeFile] {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let read = |path: &str| std::fs::read_to_string(root.join(path)).expect("the content reads");
         let layout = world::layout::parse(&read("content/world/layout.json")).expect("the world's layout");
-        let blocks = city::blocks::Blocks::from_index(&read("content/world/town/index.json")).expect("the blocks' index");
+        let blocks =
+            city::blocks::Blocks::from_index(&read("content/world/town/index.json")).expect("the blocks' index");
         let builders = bake::builders(&root).expect("the layouts' builders");
         let bake = |continent: &world::layout::Continent| {
             let edits = land::edits::parse(&read(&format!("content/world/land/{}.json", continent.id))).expect("edits");

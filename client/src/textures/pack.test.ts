@@ -6,7 +6,11 @@ import { paintPicture, pictureArchives, pictureSize, pictureUses } from './pictu
 
 const table = <Table>(name: string): Table =>
   JSON.parse(readFileSync(new URL(`../../../content/forged/${name}.json`, import.meta.url), 'utf8')) as Table;
-const uses = pictureUses({ buildings: table('buildings'), props: table('props'), roomkit: table('roomkit') });
+/** The forged buildings as DFO measured them, which the game no longer stands: which of Daggerfall's pictures are
+ *  walls, roofs and windows, as the recipes paint them (models/forgedBuildings.json). */
+const forgedBuildings = <Table>(): Table =>
+  JSON.parse(readFileSync(new URL('../models/forgedBuildings.json', import.meta.url), 'utf8')) as Table;
+const uses = pictureUses({ buildings: forgedBuildings(), props: table('props'), roomkit: table('roomkit') });
 
 const colourAt = (bytes: Uint8Array, offset: number): number =>
   (bytes[offset] << 16) | (bytes[offset + 1] << 8) | bytes[offset + 2];

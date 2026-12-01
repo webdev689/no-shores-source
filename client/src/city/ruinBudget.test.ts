@@ -10,9 +10,6 @@ import type { CityPlan } from './plan.ts';
 import { NEAR_M } from './tiers.ts';
 
 const content = (path: string) => readFile(new URL(`../../../content/${path}`, import.meta.url), 'utf8');
-/** Two JSON objects' texts as one object's, as the page joins the forged buildings and the town's (landTexts.ts). */
-const joinedTables = (first: string, second: string): string =>
-  `${first.slice(0, first.lastIndexOf('}'))},${second.slice(second.indexOf('{') + 1)}`;
 const LAND_WASM = new URL('../../../target/wasm32-unknown-unknown/release/land_wasm.wasm', import.meta.url);
 /** The six ruined cities' continents. */
 const RUINS = ['continent-2', 'continent-3', 'continent-5', 'continent-6', 'continent-7', 'continent-8'];
@@ -29,14 +26,11 @@ async function ruinsForBudget(): Promise<{ plans: CityPlan[]; blocks: Map<string
   const index = JSON.parse(townText) as { blocks: readonly (readonly [string, string])[] };
   const files = [...new Set(index.blocks.map((row) => row[1]))].sort();
   const texts = await Promise.all(files.map((file) => content(`world/town/${file}`)));
-  const [forgedBuildings, townBuildings, props, briefs] = await Promise.all([
-    content('forged/buildings.json'),
+  const [buildings, props, briefs] = await Promise.all([
     content('world/town/buildings.json'),
     content('forged/props.json'),
     content('world/briefs.json'),
   ]);
-  // the forged buildings joined by the town's, as the page joins them
-  const buildings = joinedTables(forgedBuildings, townBuildings);
   const builders = `"townBlocks":[${texts.join(',')}],"forged":{"buildings":${buildings},"props":${props}},"briefs":${briefs}`;
   const layout = await content('world/layout.json');
   const plans: CityPlan[] = [];
