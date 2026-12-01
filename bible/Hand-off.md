@@ -17,6 +17,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once; #335 World 2.0 grows every
   town with its own buildings, and Daggerfall's town blocks go; #345 Reddit setup: AutoModerator's rules are written
   one at a time when Reddit refuses the page; #348 The three Animas roam with their casters
+- #350 The bible reviewed: notes match the code, Interface split, decisions linked, the hand-off cut to what is left
 
 ## Built
 
