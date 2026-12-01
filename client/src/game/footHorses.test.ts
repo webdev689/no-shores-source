@@ -189,3 +189,23 @@ test('the player’s own horse is their figure while they ride, and stands besid
   horses.frame(rider, fight(), [], people, shown(cards, 10.2));
   assert.equal(forgot.length, 2, 'its card let go of each time it goes: as they rode, and again');
 });
+
+test('a rider numbered as one in the room left first shows their own horse, not that room’s', () => {
+  // A forge that shows a card number's last card while its next one composes, as the page's does.
+  const last = new Map<number, Card>();
+  const cards = {
+    frames: () => 4,
+    forget: (id: number) => last.delete(id),
+    card: (id: number, dress: Dress) => {
+      const card = last.get(id) ?? ({ dress } as unknown as Card);
+      last.set(id, card);
+      return card;
+    },
+  } as unknown as Cards;
+  const [left, entered] = [plainDress('human', 0.4), plainDress('human', 0.6)];
+  const seen = [horse([20, 0, 0], { player: OTHER })];
+  new FootHorses().frame(walker(), fight(), seen, { dressOf: () => left }, shown(cards));
+  // The next room numbers its riders afresh: its rider OTHER is another player, the last room's horse never let go.
+  const drawn = new FootHorses().frame(walker(), fight(), seen, { dressOf: () => entered }, shown(cards));
+  assert.equal((drawn.cards[0]?.card as unknown as { dress: Dress } | undefined)?.dress, entered);
+});
