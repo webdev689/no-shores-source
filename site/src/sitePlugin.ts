@@ -2,6 +2,7 @@
 // written into the build. Nothing is drawn into the source tree.
 import type { Plugin } from 'vite';
 import { ART_DIR, PICTURES, pictureOf } from './art/pictures.ts';
+import { CRAWL_FILES } from './crawl.ts';
 import { makePage } from './page.ts';
 import { BOT_ORIGIN } from './panel/panelApi.ts';
 import { pageOfPath, type SitePage } from './siteMap.ts';
@@ -58,9 +59,18 @@ export function sitePlugin(): Plugin {
         const picture = pictureOf(name);
         if (picture) this.emitFile({ type: 'asset', fileName: `${ART_DIR}/${name}.png`, source: picture.png });
       }
+      for (const [fileName, file] of Object.entries(CRAWL_FILES)) {
+        this.emitFile({ type: 'asset', fileName, source: file.text() });
+      }
     },
     configureServer(server) {
       server.middlewares.use((request, response, next) => {
+        const crawlName = (request.url ?? '').slice(1).split('?')[0] ?? '';
+        const crawl = Object.hasOwn(CRAWL_FILES, crawlName) ? CRAWL_FILES[crawlName] : undefined;
+        if (crawl) {
+          response.setHeader('content-type', crawl.type);
+          return response.end(crawl.text());
+        }
         const name = new RegExp(`^/${ART_DIR}/([a-z0-9-]+)\\.png(?:\\?.*)?$`).exec(request.url ?? '')?.[1];
         const picture = name ? pictureOf(name) : null;
         if (!picture) return next();

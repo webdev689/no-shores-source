@@ -13,6 +13,8 @@ code:
   - tools/forge/tools/sprite-forge/quaff.py
   - tools/forge/tools/sprite-forge/whistle.py
   - tools/forge_dyes.mjs
+  - tools/beasts/render.py
+  - tools/beasts/moves.py
   - content/forge/renders.json
 ---
 # Sprite Forge
@@ -133,6 +135,19 @@ those the gear wears (`armourArt.test.ts`).
 
 The Lattice's foes are drawn by it, with their own looks and moves, from beside it: [[Lattice]].
 
+**Wildlife's beasts** (`tools/beasts/`,
+[[Wildlife Roams as Fodder - Giant Rats, Bats, Spiders and Scorpions]]): the forge's own giant rat, bat, spider and
+scorpion (`beasts/`, DFO's creature bodies fitted to Daggerfall's), drawn as figures, without touching `tools/forge/`.
+Each is built with its spec's shape, tints and grade, posed by its own keys (never by its fits to Daggerfall's views,
+which were made for Daggerfall's camera), at 62 pixels a metre times its fitted size (the scorpion at 0.42 of it,
+about 2 m claw to sting), the camera looking down 8 degrees, from the five views. Its moves are its module's walk,
+attack and hurt, its idle (the bat's is its flight; the scorpion's is posed new) and a death posed new for each
+(`moves.py`): the rat rolled onto its side, the bat folding as it falls, the spider sinking with its legs drawn in, the
+scorpion slumping flat; each frame of a death is let down toward lying on the ground by its share of the fall. A move
+is a strip of one layer, `body`, with its depth twin, written as `<beast>/body_<beast>_<move>.png`; its index names the
+body among its `beasts`, so the publish gives it no skin and its colours are its own.
+`python -I ../beasts/render.py --beast rat --out <folder> [--moves idle,walk] [--samples 32]`, from `tools/forge/`.
+
 ## Where it lives
 
 `tools/forge/` holds the forge as DFO laid it out, so its paths work unchanged: the code in `tools/sprite-forge/`, the
@@ -232,12 +247,16 @@ empty for all); a push whose request file is
 nothing: it lays those earlier runs' strips in, in the order named, over the tables `main`'s manifest names, so runs
 drawn from an older manifest publish beside what `main` has published since. A cloud session holds no
 Cloudflare key, so this is how a figure strip reaches R2 from one. It runs a job for each set of layers
-(`layers.py --set`: classic, wardrobe, armour), body and move in parallel, and one for each body's hair and beasts'
-layers in every move (`forge_publish.py jobs`), each with up to 360 minutes and no secret. Each draws from an index
-begun empty, so its move's cell is reckoned from its own layers. One job then lays them all into the published tables
-(`forge_publish.py figures`, held by `tools/test_forge_figures.py`): the classic set's job gives a move its cell, a
-layer drawn in another cell keeps that cell as its own, and a published layer not drawn again keeps the cell its strip
-was drawn in. It publishes only once every job has drawn, and its log ends with the manifest.
+(`layers.py --set`: classic, wardrobe, armour; and the Lattice's suit, `lattice`, drawn by `tools/lattice/armoury.py`),
+body and move in parallel, and one for each body's hair and beasts' layers in every move (`forge_publish.py jobs`),
+each with up to 360 minutes and no secret. Each draws from an index begun empty, so its move's cell is reckoned from
+its own layers. One job then lays them all into the published tables (`forge_publish.py figures`, held by
+`tools/test_forge_figures.py`): the classic set's job gives a move its cell, a layer drawn in another cell keeps that
+cell as its own, and a published layer not drawn again keeps the cell its strip was drawn in; the Lattice's suit is
+laid in last and beside the rest, giving no move already drawn its cell. It publishes only once every job has drawn,
+and its log ends with the manifest. Every armour set is drawn in every move any set is, but the drink, which plays
+only where the whole dress is drawn in it (`modelsWorn.test.ts`): a set missing a move drops out of it, its wearer
+bare.
 `tools/forge_figures_local.py --run <id>` does the same on one machine of the owner's, costing no Actions minutes, as a
 heavy render does ([[Heavy Renders Run on the Owner's PC, Not on Actions]]): it takes the jobs a run finished from its
 artifacts (`gh`), draws the rest side by side, and publishes them with the first person's flask. A heavy redraw may
@@ -251,16 +270,18 @@ uploaded by `forge-stage.yml` with the repository's token, by `python3 -I tools/
 for it, and a request that is `main`'s own asks for nothing
 ([[Heavy Forge Renders May Run on the Public Forge Mirror]]).
 
-The `lattice` workflow runs only when asked: by a push to a branch other than `main` that changes
+The `lattice` workflow renders Wildlife's beasts too, a job a beast (`jobs.py`), when its request names them (`rat`,
+`bat`, `spider`, `scorpion`). It runs only when asked: by a push to a branch other than `main` that changes
 `tools/lattice/render-request.txt`, whose first line names the foes (not when it is `main`'s own, as for the
 figures), or by hand on `main`. Its actions are pinned by
 commit, as `ci.yml`, `pages.yml` and `rooms.yml` pin theirs. A job plans one render job for each move of each foe asked
-for and one for the wave (`tools/lattice/jobs.py`), they render in parallel without the token, and one job pulls the
-tables, lays them all in (`lattice`), adds them to what is published and ends its log with the manifest. A first line
-`publish-from <run id>` renders nothing: the publish job checks that earlier run is this workflow's own, run on this
-repository by a push or by hand, downloads its `lattice-*` artifacts (while GitHub keeps them) and lays them into the
-tables as published now, those `main`'s `content/forge/renders.json` names (the publish job starts from it, not the
-branch's), refusing a body whose name is not lower-case letters and underscores, so the forge's own changes to the
+for, one for each beast asked for, and one for the wave where a Lattice foe is asked for or none is named
+(`tools/lattice/jobs.py`); the first checks the publisher, and they render in parallel without the token, and one job
+pulls the tables, lays them all in (`lattice`), adds them to what is published and ends its log with the manifest. A
+first line `publish-from <run id>` renders nothing: the publish job checks that earlier run is this workflow's own, run
+on this repository by a push or by hand, downloads its `lattice-*` artifacts (while GitHub keeps them) and lays them
+into the tables as published now, those `main`'s `content/forge/renders.json` names (the publish job starts from it, not
+the branch's), refusing a body whose name is not lower-case letters and underscores, so the forge's own changes to the
 tables never need the Lattice rendered again. The forge's runs share one concurrency group (`forge`): one runs at a
 time, and GitHub keeps one more waiting, so a newer run that waits replaces an older one still waiting. The Lattice's
 publish job is in no group, so no forge run cancels it while it waits: every object either uploads is named by its own

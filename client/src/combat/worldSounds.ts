@@ -32,8 +32,8 @@ import {
   stepsBetween,
   struckCue,
   type Voice,
-  VOICES,
   voiceCue,
+  voiceOf,
 } from './worldCues.ts';
 
 type Point = readonly [number, number, number];
@@ -333,7 +333,7 @@ export class WorldSounds {
         statuses: foe.statuses ?? {},
         // An ally's alert is the boarders' business: its cue is a foe noticing the player.
         alert: view.side === 'players' ? 0 : foe.alert,
-        voice: view.side === 'players' ? null : (VOICES[foe.faction] ?? null),
+        voice: view.side === 'players' ? null : voiceOf(foe.type, foe.faction),
       });
     }
     return seen;

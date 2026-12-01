@@ -262,6 +262,9 @@ pub fn settle(landmass: &mut Landmass, book: &Book, briefs: &Briefs) -> Vec<Layo
         }
         layout.boxes = boxes_of(layout, book);
         layout.boxes.extend(crate::grounds::store_boxes(&layout.sites, &|x, y| ground.height_at(x, y)));
+        if layout.kind == NodeKind::Patrol {
+            crate::breakables::mark(layout, book, ground);
+        }
         let floor = |x: f64, y: f64| ground.height_at(x, y);
         crate::chests::keep_clear(&mut layout.sites, &layout.boxes, &layout.seating.props, &floor);
     }

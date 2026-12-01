@@ -58,20 +58,10 @@ struct DeckEntry {
     rows: usize,
     heights_cm: Vec<Vec<Option<i32>>>,
     helm: [f64; 2],
-}
-
-/// The doorstep of each hull's companionway, where its captain comes up from below (x, y in its deck's frame): on its
-/// middle line just forward of the opening before its raised stern deck, measured off its deck's grid (the Sloop's
-/// opens down through its deck; the others' cabin entrance stands on it); behind its wheel for any other.
-fn companionway_of(name: &str) -> Option<[f64; 2]> {
-    let along = match name {
-        "sloop" => 3.6,
-        "schooner" => 4.4,
-        "brig" => 6.4,
-        "frigate" => 7.2,
-        _ => return None,
-    };
-    Some([0.0, along])
+    /// The doorstep of her companionway, where her captain comes up from below and a player stands to open her
+    /// cabin's doors; behind her wheel where none is named.
+    #[serde(default)]
+    cabin: Option<[f64; 2]>,
 }
 
 /// A ship's deck from the manifest's text, or why it does not read.
@@ -86,7 +76,7 @@ pub fn deck_of(text: &str, name: &str) -> Result<Deck, String> {
     let heights = Heights::new(deck.west_m, deck.north_m, deck.cell_m, deck.columns, deck.rows, heights)
         .ok_or_else(|| format!("{name}'s deck grid does not hold its heights"))?;
     let east_south = [deck.west_m + deck.cell_m * deck.columns as f64, deck.north_m + deck.cell_m * deck.rows as f64];
-    let (flag_mast, companionway) = (flag_mast_of(&entry.sails), companionway_of(name).unwrap_or(deck.helm));
+    let (flag_mast, companionway) = (flag_mast_of(&entry.sails), deck.cabin.unwrap_or(deck.helm));
     Ok(Deck { heights, helm: deck.helm, bounds: [[deck.west_m, deck.north_m], east_south], flag_mast, companionway })
 }
 

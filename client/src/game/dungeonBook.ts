@@ -14,11 +14,15 @@ export const PORTAL_FLAG = 256;
 export const WATER_FLAG = 512;
 export const FOUL_FLAG = 1024;
 
-/** The dungeon's own plain layers, below the city's: candle wax, a vault chest's gold and the dread's blood, bone and
- *  shrouds, lit as a surface; an ember's, a lantern's glass, a crystal's and a fungus cap's glow, the daylight down an
- *  open mouth and the eyes in the dark, each drawn as its colour; and the dig's frost, canvas, rope and blackened iron,
- *  lit, and the cold light under its canvas, drawn as its colour. A dungeon's pictures never reach them. */
+/** The dungeon's own plain layers, below the city's: candle wax, a vault chest's gold, the hidden vault's chest's
+ *  silver, a pot's clay, a cracked wall's cracks and the dread's blood, bone and shrouds, lit as a surface; an
+ *  ember's, a lantern's glass, a crystal's and a fungus cap's glow, the daylight down an open mouth and the eyes in the
+ *  dark, each drawn as its colour; and the dig's frost, canvas, rope and blackened iron, lit, and the cold light under
+ *  its canvas, drawn as its colour. A dungeon's pictures never reach them. */
 export const DUNGEON_LAYERS = {
+  clay: 233,
+  silver: 234,
+  crack: 235,
   soot: 236,
   hum: 237,
   rope: 238,
@@ -82,6 +86,9 @@ export function smallBook(climate: CityClimate, wanted: Iterable<Wanted>): Small
       if (archive === COLOUR.glow) return COLOUR_LAYERS.glow;
       if (archive === COLOUR.wax) return DUNGEON_LAYERS.wax;
       if (archive === COLOUR.gold) return DUNGEON_LAYERS.gold;
+      if (archive === COLOUR.silver) return DUNGEON_LAYERS.silver;
+      if (archive === COLOUR.clay) return DUNGEON_LAYERS.clay;
+      if (archive === COLOUR.crack) return DUNGEON_LAYERS.crack;
       if (archive === COLOUR.blood) return DUNGEON_LAYERS.blood;
       if (archive === COLOUR.bone) return DUNGEON_LAYERS.bone;
       if (archive === COLOUR.shroud) return DUNGEON_LAYERS.shroud;

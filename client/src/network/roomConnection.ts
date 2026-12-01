@@ -98,6 +98,8 @@ interface Heard {
   readonly came?: (snapshot: Snapshot, kept: boolean) => void;
   /** The room's word on how many messages it has taken from the socket. */
   readonly taken?: (messages: number) => void;
+  /** Words its host sends as text, past the room's own messages: a home's or a cabin's (`dwellingHost.ts`). */
+  readonly words?: (text: string) => void;
 }
 
 /** Hands on a socket's messages to `heard`. */
@@ -106,6 +108,7 @@ function hear(socket: WebSocket, heard: Heard): void {
   // Each socket is one join: the snapshots it holds to build on start with it.
   const kept = new SnapshotKeeper();
   socket.addEventListener('message', (event: MessageEvent<unknown>) => {
+    if (typeof event.data === 'string') heard.words?.(event.data);
     if (!(event.data instanceof ArrayBuffer)) return;
     const message = readFromRoom(new Uint8Array(event.data));
     const whole = message?.kind === 'snapshot' ? kept.whole(message) : null;
@@ -215,7 +218,15 @@ export class RoomConnection implements RoomLink {
       const told = (shot: Snapshot) => (made ? made.snapshot(shot) : snapshot(shot));
       const came = (shot: Snapshot, kept: boolean) => made?.came(shot, kept);
       const taken = (messages: number) => made?.took(socket, messages);
-      hear(socket, { welcomed, snapshot: told, gear: (sent) => (made ? made.heard(sent) : gear(sent)), came, taken });
+      const words = (text: string) => made?.words?.(text);
+      hear(socket, {
+        welcomed,
+        snapshot: told,
+        gear: (sent) => (made ? made.heard(sent) : gear(sent)),
+        came,
+        taken,
+        words,
+      });
       // The player is told in words; the room's address is for the console.
       socket.addEventListener(
         'error',
@@ -253,7 +264,15 @@ export class RoomConnection implements RoomLink {
     [this.socket, this.sent, this.taken] = [socket, 0, 0];
     const welcomed = (welcome: Welcome) => this.welcomed(socket, welcome);
     const taken = (messages: number) => this.took(socket, messages);
-    hear(socket, { welcomed, snapshot: this.snapshot, gear: (sent) => this.heard(sent), came: this.came, taken });
+    const words = (text: string) => this.words?.(text);
+    hear(socket, {
+      welcomed,
+      snapshot: this.snapshot,
+      gear: (sent) => this.heard(sent),
+      came: this.came,
+      taken,
+      words,
+    });
     this.watch(socket);
   }
 
@@ -272,6 +291,14 @@ export class RoomConnection implements RoomLink {
     [this.plates, this.welcomeUnheard] = [welcome.plates, welcome];
     [this.joins, this.welcomedAt, this.rejoining] = [this.joins + 1, Date.now(), false];
     this.measure.clear();
+  }
+
+  /** Who hears the words the room's host sends as text; none heard while none is set. */
+  words: ((text: string) => void) | null = null;
+
+  /** Sends words to the room's host as text (a home's or a cabin's asks); none while the socket is not open. */
+  say(text: string): void {
+    if (!this.rejoining && this.socket.readyState === WebSocket.OPEN) this.socket.send(text);
   }
 
   named(): void {

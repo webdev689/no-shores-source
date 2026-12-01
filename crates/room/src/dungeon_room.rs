@@ -8,7 +8,7 @@
 //! clear pays (`run_room.rs`).
 
 use crate::dungeon_lines::clear_of;
-use crate::garrison::{DUNGEON, Post, draws_of, index, node_seed};
+use crate::garrison::{DUNGEON, Post, draws_of, index, node_seed, pack_rooms};
 use crate::run::Run;
 use crate::{Floor, NODE_FOES_MOST, PlayerId, Room};
 use ::foes::Rank::{self, Miniboss};
@@ -84,7 +84,9 @@ pub(crate) fn baked(floor: &Floor, blocks: &[Block], first: (f64, f64), section:
             };
             let standing = |(number, &[min_x, min_y, max_x, max_y, bottom, top]): (usize, &[f64; 6])| {
                 let small = max_x - min_x <= FREE_MOST_M && max_y - min_y <= FREE_MOST_M;
-                let free = ground.loose.contains(&number) || (small && !ground.jambs.contains(&number));
+                // The hidden vault's walls are kept whole, as the jambs are, so no path cuts past their ends.
+                let walled = ground.jambs.contains(&number) || ground.is_wall(number);
+                let free = ground.loose.contains(&number) || (small && !walled);
                 let ((min_x, max_x), (min_y, max_y)) = if free {
                     (trimmed(min_x, max_x), trimmed(min_y, max_y))
                 } else {
@@ -106,6 +108,13 @@ pub(crate) fn baked(floor: &Floor, blocks: &[Block], first: (f64, f64), section:
             NavMesh::bake_anchored(&[], floor, bounds, &agent, anchor)
         }
     }
+}
+
+/// The rooms where nothing breaks: an Elite Dungeon's seals' and its Court's, whose pieces fill their floors.
+#[must_use]
+pub fn unbroken_rooms(dungeon: &Dungeon, plan: Option<&crate::encounter_plan::EncounterPlan>) -> Vec<usize> {
+    let Some(plan) = plan else { return Vec::new() };
+    plan.seals.iter().map(|seal| seal.room).chain([dungeon.end()]).collect()
 }
 
 /// A room's band size: as many foes as the cells its props leave free for them.
@@ -134,13 +143,15 @@ fn spread(dungeon: &Dungeon, rooms: &[usize], most: usize) -> Vec<usize> {
     Vec::new()
 }
 
-/// The rooms that stand a band, by walk from the way in: every room past the way in's but the end. When their bands
-/// and the Reeve would pass `most`, the rooms of the main way first, the most that fit spread evenly along it; then
-/// each vault while foes remain, so its room is guarded; then the others, spread evenly along the walk.
+/// The rooms that stand a band, by walk from the way in: every room past the way in's but the end and the hidden vault.
+/// When their bands and the Reeve would pass `most`, the rooms of the main way first, the most that fit spread evenly
+/// along it; then each vault while foes remain, so its room is guarded; then the others, spread evenly along the walk.
 fn band_rooms(dungeon: &Dungeon, most: usize) -> Vec<usize> {
     let end = dungeon.end();
     let mut rooms: Vec<usize> =
         (0..dungeon.rooms.len()).filter(|&room| room != end && room != dungeon.way_in.room).collect();
+    // Nothing waits in the hidden vault: its walls keep every foe out.
+    rooms.retain(|&room| Some(room) != dungeon.hidden);
     rooms.sort_by_key(|&room| (dungeon.rooms[room].walk, room));
     let size = |room: &usize| band_size(dungeon.rooms[*room].cells.len());
     let on_way = |room: &usize| dungeon.rooms[*room].cells.iter().any(|cell| dungeon.main_way.contains(cell));
@@ -192,12 +203,14 @@ impl Room {
         // An Elite Dungeon, whose end is its Boss, lays its encounters: an Ascent's pads are the blocks a body climbs.
         let plan = (end.1 == Rank::Boss).then(|| crate::encounter_plan::plan_encounters(dungeon));
         let pads = plan.as_ref().map(crate::encounter_plan::EncounterPlan::pads).unwrap_or_default();
-        let mut room = Self::dungeon_ground(name, dungeon, pads, run)?;
+        let unbroken = unbroken_rooms(dungeon, plan.as_ref());
+        let mut room = Self::dungeon_ground(name, dungeon, pads, &unbroken, run)?;
         let bands = room.stand_dungeon_garrison(dungeon, levels, end);
         // Its chests keep out of its seals' rooms, whose pieces fill their floors.
         let kept: Vec<usize> = plan.iter().flat_map(|plan| plan.seals.iter().map(|seal| seal.room)).collect();
         if let Floor::Dungeon(ground) = &room.floor {
             room.finds = crate::finds::Finds::of_dungeon(dungeon, ground, &kept);
+            room.finds.breakables = crate::dungeon_ground::breakables::Breakables::of_dungeon(dungeon, ground);
         }
         if let Some(plan) = plan {
             room.lay_encounters(plan, levels);
@@ -211,16 +224,17 @@ impl Room {
         Some(room)
     }
 
-    /// A laid dungeon's room before anything stands in it: its floor, `pads` and its balustrades the blocks a body
-    /// climbs, one spawn at the way in facing in, its ways out, its world seeded by `name`, and `run`. None where its
-    /// floor cannot be made.
+    /// A laid dungeon's room before anything stands in it: its floor, the hidden vault's walls standing and what a hit
+    /// breaks known but in the rooms of `unbroken`; `pads` and its balustrades the blocks a body climbs, one spawn at
+    /// the way in facing in, its ways out, its world seeded by `name`, and `run`. None where its floor cannot be made.
     pub(crate) fn dungeon_ground(
         name: &str,
         dungeon: &Dungeon,
         mut pads: Vec<Block>,
+        unbroken: &[usize],
         run: Option<Run>,
     ) -> Option<Self> {
-        let floor = Floor::of_dungeon(dungeon)?;
+        let floor = Floor::of_dungeon_room(dungeon, unbroken)?;
         pads.extend(balustrade_blocks(dungeon));
         let (width, depth) = (dungeon.columns as f64 * CELL_M, dungeon.rows as f64 * CELL_M);
         let ([x, y], [toward_x, toward_y]) = dungeon.arrival();
@@ -241,9 +255,9 @@ impl Room {
     }
 
     /// Posts the end foe alone at the end room's middle, facing the way in, and a band drawn from the dungeon garrison
-    /// in each room `band_rooms` names, each foe on a cell nearest its room's middle facing out from it; then girds and
-    /// stands them as any garrison, and lays the cache by the end foe. Answers each band's post by its number, with its
-    /// room.
+    /// in each room `band_rooms` names (one time in four Wildlife's pack of as many, `packs.rs`), each foe on a cell
+    /// nearest its room's middle facing out from it; then girds and stands them as any garrison, and lays the cache by
+    /// the end foe. Answers each band's post by its number, with its room.
     pub(crate) fn stand_dungeon_garrison(
         &mut self,
         dungeon: &Dungeon,
@@ -302,6 +316,15 @@ impl Room {
                 arrival: false,
             });
         }
+        // Drawn after the bands, from a stream of their own, so every room's band stays as it was drawn.
+        let rooms: Vec<(usize, usize)> =
+            bands.iter().map(|&(post, room)| (room, self.garrison[post].members.len())).collect();
+        for (&(post, room), pack) in bands.iter().zip(pack_rooms(self.world_seed, &rooms)) {
+            let Some(pack) = pack.filter(|_| room != end) else { continue };
+            for (member, (number, rank)) in self.garrison[post].members.iter_mut().zip(pack.members) {
+                (member.0, member.1) = (number, rank);
+            }
+        }
         self.gird_and_stand(levels);
         self.cache = cache_by(&self.floor, dungeon, reeve);
         bands
@@ -353,7 +376,10 @@ impl Room {
             let (cleared, day) =
                 (gear::objectives::Feat::Cleared { island: self.island, tier: self.difficulty }, self.day());
             for player in players {
-                // Toward the triumphs once a room for each account, however often its cache opens again.
+                self.pay_cache(player, &cache, level);
+                self.pay_clear(player, level);
+                // Toward the triumphs once a room for each account, however often its cache opens again; after the
+                // pay, so the run's roll at a unique piece leaves the cache's and the clear's rolls as they were.
                 let owner = self.players.get(&player).and_then(|found| found.owner.clone());
                 let counted = self.run.as_mut().map(|run| &mut run.triumphs_counted);
                 if owner.clone().is_some_and(|owner| counted.is_some_and(|counted| counted.insert(owner))) {
@@ -361,8 +387,6 @@ impl Room {
                     // A dungeon's dyes' chance, once a room for each account, as its triumphs count.
                     self.find_run_dyes(player);
                 }
-                self.pay_cache(player, &cache, level);
-                self.pay_clear(player, level);
                 // Counted as the clear pays, for those the room keeps, once a day each however often the cache opens.
                 let first =
                     owner.is_some_and(|owner| self.run.as_mut().is_some_and(|run| run.count_clear(&owner, day)));
@@ -378,7 +402,8 @@ impl Room {
         self.cache = Some(Cache { open, ..cache });
     }
 
-    /// A run won, toward a player's triumphs: its kind, tier, island and Elite Dungeon.
+    /// A run won, toward a player's triumphs: its kind, tier, island and Elite Dungeon; and now and then a unique piece
+    /// of furniture, an Abyss one for any dungeon won at Abyss, else an Elite Dungeon's for one won.
     fn count_run(&mut self, player: PlayerId) {
         let Some(run) = self.run.as_ref() else { return };
         let kind = match (&run.pays, self.source) {
@@ -391,8 +416,18 @@ impl Room {
         let mut fields = vec![("kind", kind), ("tier", self.difficulty.name())];
         fields.extend(self.island.map(|island| ("island", island)));
         fields.extend(place.as_deref().map(|place| ("place", place)));
+        let unique = match (self.difficulty, kind) {
+            (gear::Difficulty::Abyss, _) => Some((gear::furniture::UniqueSource::Abyss, gear::furniture::ABYSS_UNIQUE)),
+            (_, "elite" | "playlist") => Some((gear::furniture::UniqueSource::Elite, gear::furniture::ELITE_UNIQUE)),
+            _ => None,
+        };
+        // Rolled only where a piece may come, so every other run's rolls stay as they were.
+        let dice = unique.map(|unique| (unique, self.dice(player)));
         if let Some(found) = self.players.get_mut(&player) {
             found.character.count(&gear::triumphs::Moment::new("run", &fields));
+            if let Some(((source, chance), dice)) = dice {
+                found.character.earn_unique(source, chance, &dice);
+            }
             found.gear_changed = true;
         }
     }
@@ -484,3 +519,7 @@ mod dungeon_room_tests;
 #[cfg(test)]
 #[path = "dungeon_storeys_room_tests.rs"]
 mod dungeon_storeys_room_tests;
+
+#[cfg(test)]
+#[path = "unique_sources_tests.rs"]
+pub(crate) mod unique_sources_tests;

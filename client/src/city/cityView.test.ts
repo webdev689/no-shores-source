@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Gpu } from '../gpu.ts';
+import { CHECKED_BINDINGS } from '../gpuForTests.ts';
 import type { BuildingTable, PropTable } from '../models/tables.ts';
 import { CITY_LAMPS } from '../sky/lamps.ts';
 import { CityView } from './cityView.ts';
@@ -29,7 +30,12 @@ function standInGpu(): { gpu: Gpu; made: Made[] } {
   };
   const device = new Proxy(
     {},
-    { get: (_target, key) => (key === 'createBuffer' || key === 'createTexture' ? owned : stand) },
+    {
+      get: (_target, key) =>
+        key === 'createBuffer' || key === 'createTexture'
+          ? owned
+          : (CHECKED_BINDINGS[key as keyof typeof CHECKED_BINDINGS] ?? stand),
+    },
   );
   Object.assign(globalThis, {
     Worker: class {

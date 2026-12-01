@@ -1,7 +1,9 @@
 // The lore a player has found, as the page keeps it between frames: which chapters they have read, kept in this
 // browser for their account, and a toast for each chapter as it is found. What is found is the rules' word, the last
-// the player's own character was sent (`kept`); the page judges nothing.
+// the player's own character was sent (`kept`); the page judges nothing. It hears the unique pieces of furniture found
+// with it, toasted as the chapters are (`decor/uniquesFound.ts`).
 import type { GearState } from '../../network/gearMessages.ts';
+import { UniquesFound } from '../decor/uniquesFound.ts';
 import { type CategoryShown, LORE, type LoreFile, chapterAt, keyOf, shelfOf } from './loreBook.ts';
 
 /** The browser's key for an account's chapters read. */
@@ -24,6 +26,7 @@ export class Lore {
   private heard: { readonly account: string | null; readonly found: ReadonlySet<number> } | null = null;
   private toasted: { readonly text: string; readonly until: number }[] = [];
   private foundNow: readonly number[] = [];
+  private readonly uniques = new UniquesFound(() => this.now());
 
   constructor(
     keeping: Keeping | null,
@@ -40,8 +43,10 @@ export class Lore {
   hear(gear: GearState | null | undefined): void {
     const now = this.now();
     this.toasted = this.toasted.filter((toast) => toast.until > now);
-    if (!gear || gear.quest?.claimed === false || !gear.lore) return;
+    if (!gear || gear.quest?.claimed === false) return;
     const account = this.account();
+    this.uniques.hear(gear, account);
+    if (!gear.lore) return;
     // The same word heard again, as each frame hears it until the next comes.
     if (gear.lore === this.foundNow && this.heard?.account === account) return;
     const found = new Set(gear.lore);
@@ -59,7 +64,7 @@ export class Lore {
   /** The toasts for the chapters found lately. */
   get toasts(): string[] {
     const now = this.now();
-    return this.toasted.filter((toast) => toast.until > now).map((toast) => toast.text);
+    return [...this.toasted.filter((toast) => toast.until > now).map((toast) => toast.text), ...this.uniques.toasts];
   }
 
   /** The lore as the player has found it, `found` their chapters' numbers (their gear's `lore`, or the last heard). */

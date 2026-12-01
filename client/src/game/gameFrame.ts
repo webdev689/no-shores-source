@@ -1,7 +1,7 @@
 // The game's frames: each one steps and draws the mode the flow is in, on foot or at sea, with the friendly ships round
 // the eye, the held map over the sea while it is up, and the veil lifted once a place has loaded. `game.ts` boots the
 // pieces and keeps the travel; this draws what they hold, as `Playing` has it this frame.
-import { placingStrip } from './guild/decorPlacing.ts';
+import { placingStrip, propsHere } from './guild/decorPlacing.ts';
 import type { CardAt } from '../player/cards.ts';
 import { type InputFrame, handsFree, pressTakenBy } from '../player/input.ts';
 import { continueDialogue, dialogueWaits, speaking } from '../speech/dialogue.ts';
@@ -197,14 +197,14 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // A public event's beat is the music's moment, its props the drawer's, its steps the tracker's.
     if (shown.sting) parts.music.moment(shown.sting);
     const listener = [walker.player.body.x, walker.player.body.y] as const;
-    const underground = !!here.dungeon || !!here.run;
+    const underground = !!here.dungeon || !!here.run || here.node.dwelling !== undefined;
     const band = { musicians: musiciansOf(here.folk), listener };
     // While Kerra's call holds the view the story's theme rises softly over the town, whose murmur draws back.
     const sung = playing.after.hearing();
     if (sung) parts.music.frame(sung, seconds);
     else parts.music.onFoot(parts.world, here.node, shown.fight, seconds, band, underground);
-    // An outpost's structures and decoration are drawn as the events' props are.
-    parts.eventProps.set(here.outpost?.props(shown.props, listener) ?? shown.props ?? []);
+    // An outpost's plot, and a home's or a cabin's room and pieces, are drawn as the events' props are.
+    parts.eventProps.set(propsHere(here, shown.props, listener, walker.player.facing));
     parts.eventProps.hang(here.outpost?.cloth() ?? null);
     if (!here.run) outOfRun();
     // A Breach's run is heard under the ground, as a dungeon is, but by its own spaces (`breachView.ts` tells them).
@@ -332,9 +332,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     });
     const carried = { left: walker.you.dress.outfit.left, feet: [body.x, body.y, body.z] as const };
     const ownShip = { docked: parts.docked(), lies: playing.sea?.passage.ship, hull: parts.builtShip()?.hull };
-    // A dungeon and a Breach's run draw no sea, so no ship lies by them.
-    const lying =
-      here.dungeon || here.run ? [] : shipsLying(here.node, playing.landmass.plan, ownShip, here.held.ships);
+    // A dungeon, a Breach's run, a home and a cabin draw no sea, so no ship lies by them.
+    const lying = underground ? [] : shipsLying(here.node, playing.landmass.plan, ownShip, here.held.ships);
     const moored = mooredShips(lying, clock, water);
     const more = {
       after: hands,
@@ -362,7 +361,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // Under ground a node (a vein's) stands among the figures, lit by the torches as they are.
     const below = nodes.length > 0 ? { ...shown, figures: [...shown.figures, ...nodes] } : shown;
     if (here.dungeon) parts.dungeons.draw(here, below, size, clock, fight, hands, more.drain, carried, you);
-    else if (here.run) parts.dungeons.drawRun(shown, size, clock, fight, parts.eventProps, hands, more.drain, carried);
+    else if (underground)
+      parts.dungeons.drawRun(shown, size, clock, fight, parts.eventProps, hands, more.drain, carried);
     else scene.draw(shown.shot, size, clock, seconds, standing(ships, cards, fight), more);
     showStanding(shown.standing, here.fell);
     const run = here.run && runPlaceWords(here.run.plan, here.held.breach, here.run.tier);
@@ -371,20 +371,20 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       here.node.name,
       run || placeWords(here.node, here.roomName, here.held.revives, here.held.darkness, chests),
     );
-    // As E's other use, a gate takes no one while a menu or the held map is up, the player is down or in a dungeon.
+    // As E's other use, a gate takes no one while a menu or the held map is up, the player is down, in a dungeon or a
+    // home's or a cabin's room.
     const gated = paused || looking || here.fallen || here.mapless;
     playing.through = gated ? null : gateWay(playing.landmass, here.node.id, [body.x, body.y]);
     hud.passageOffer(playing.through?.offer ?? null);
     // N raises a map on foot unless a menu is up, the player has fallen or is in a Breach's run, as `openMap` has it:
     // in a dungeon, the dungeon's; in a passage zone, the web's.
-    const mapless = paused || here.fallen || (here.mapless && !here.dungeon && !parts.passages.standsIn());
+    const mapless = paused || here.fallen || (here.run !== null && !here.dungeon && !parts.passages.standsIn());
     const placing = placingStrip();
     // Fallen in a Breach, the camera follows the company: its key, naming whom, is shown while anyone may be followed.
     const strip = here.followable !== null ? withFollow(shown.hints, here.followable) : shown.hints;
     const zones = (here.node.landings?.length ?? 0) > 1;
-    hud.strip(
-      looking ? stripOf(zones ? 'landZones' : 'landMap') : (placing ?? (mapless ? strip : withMapAndChat(strip))),
-    );
+    const keys = mapless ? strip : withMapAndChat(strip, !here.node.dwelling);
+    hud.strip(looking ? stripOf(zones ? 'landZones' : 'landMap') : (placing ?? keys));
     // The leave held through takes the player to their ship: not under a window, the sheet, the held map or the chat,
     // nor while she speaks; fallen, it says why not.
     const refused = here.fallen ? refusedWords(FALLEN) : null;
@@ -402,8 +402,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     heldHud(hud, footView, told);
     hideSeaHud(hud);
     hud.note(here.roomNote);
-    // A dungeon's floor and a Breach's run are all there before the veil lifts; a node waits for the exact ground round
-    // the player and its city, built a few steps a frame, whole.
+    // A dungeon's floor, a Breach's run and a home's or a cabin's room are all there before the veil lifts; a node
+    // waits for the exact ground round the player and its city, built a few steps a frame, whole.
     return here.mapless || (scene.closeReady(body.x, body.y) && playing.drawers.ready());
   };
 

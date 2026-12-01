@@ -29,6 +29,7 @@ import {
   withoutLayers,
 } from './lattice.ts';
 import { type LatticeShown, WAVE, latticeWaves, layLatticeLooks, waveFade } from './latticeLooks.ts';
+import { beastAnims, beastMove, beastStature, isBeast } from './beasts.ts';
 import { overheadMarks } from './overheads.ts';
 import { MARK, PUBLIC_KIND, PUBLIC_PHASE, type PublicEvent } from '../network/publicMessages.ts';
 import { officerName } from './companions.ts';
@@ -240,8 +241,13 @@ export class FoeFigures {
       const frames = (anim: string) => forge.frames(dress.body, anim);
       const shown = shownMove(doing, frames, draws, walking);
       const changed = this.changed(kept, own?.body ?? '', clock);
-      const ruled = (own && latticeMove(own.body, doing, shown, frames, changed.changed, changed.changing)) || shown;
-      const played = own ? blowPlayedOn(this.blows.get(kept.id) ?? null, view.action, ruled, frames, clock) : null;
+      const beast = isBeast(dress.body) ? dress.body : null;
+      const ruled =
+        (own && latticeMove(own.body, doing, shown, frames, changed.changed, changed.changing)) ||
+        (beast && beastMove(beast, doing, frames)) ||
+        shown;
+      const played =
+        own || beast ? blowPlayedOn(this.blows.get(kept.id) ?? null, view.action, ruled, frames, clock) : null;
       if (played?.held) this.blows.set(kept.id, played.held);
       else this.blows.delete(kept.id);
       const move = played?.shown ?? ruled;
@@ -268,11 +274,11 @@ export class FoeFigures {
         ...['thrust', 'chop', 'swing2h', 'parry', 'hurt', 'death'],
       ];
       // A Lattice foe's every dress it is drawn in, each by the parts it hides and under a name of its own (so one's
-      // queue never drops another's), with only the moves that show it.
+      // queue never drops another's), with only the moves that show it; a beast's own moves.
       if (own)
         for (const { hidden, anims } of latticeDresses(own.body, changed.changed, frames))
           forge.warm(withoutLayers(dress, hidden), () => anims, 0, `${placed.id} ${hidden.join(' ')}`);
-      else forge.warm(dress, likely, 0, placed.id);
+      else forge.warm(dress, beast ? () => beastAnims(beast) : likely, 0, placed.id);
       const moved = feel ? feel.shift(kept.id, kept.view) : ([0, 0, 0] as const);
       const alive = kept.view.action.kind !== 'dead';
       const knocked = flashes.knockOf(kept.id, alive);
@@ -302,7 +308,9 @@ export class FoeFigures {
             : this.dissolving(kept.id, alive, clock);
       const exposed = (kept.statuses?.expose ?? 0) > 0;
       const staggered = action.kind === 'staggered' && action.cause !== 'charged';
-      this.over.set(kept.id, { feet: drawnAt, staggered, exposed: exposed && alive, size });
+      // Its stars and diamond stand where its plate does: over a beast's own height.
+      const overSize = size * (beastStature(kept.type) ?? 1);
+      this.over.set(kept.id, { feet: drawnAt, staggered, exposed: exposed && alive, size: overSize });
       if (own && alive)
         this.lattice.set(kept.id, {
           ...own,
@@ -439,6 +447,7 @@ export class FoeFigures {
           faction: type?.factionName ?? '',
           factionNumber: kept.faction || (type?.faction ?? 0),
           view,
+          ...(beastStature(kept.type) !== undefined && { stature: beastStature(kept.type) }),
         };
       });
   }

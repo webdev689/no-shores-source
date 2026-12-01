@@ -10,6 +10,7 @@ code:
   - client/src/ships/sails.ts#SailRig
   - tools/ships/build_ship.py#HULLS
   - tools/ships/build_cabin.py#build_cabin
+  - tools/ships/export_cabin.py#main
   - tools/ships/paint_ship.py#main
   - tools/ships/export_ship.py#main
   - client/src/ships/lanterns.ts#HULL_LANTERNS
@@ -37,7 +38,7 @@ Every hull keeps what the Sloop's model holds, at its detail:
   ([[Ship Models Live on R2]]).
 - **One deck to walk**, with a raised quarterdeck holding the wheel, a hatch and steps down.
 - **A companionway into the cabin**, the one every ship shares, the Sloop's too, its doors modelled to be entered by
-  ([[Every Ship Matches the Sloop's Detail, With a Cabin to Enter]]); no ship opens its cabin yet (below).
+  ([[Every Ship Matches the Sloop's Detail, With a Cabin to Enter]]), opened at rest (below).
 - **Made small and scaled up**, as the Sloop stands three times its model ([[The Sloop Is About 18 m Long]]).
 
 ## The hulls
@@ -84,7 +85,21 @@ floor kept open for players to furnish later; its walls leaning out as a ship's 
 its forward end, shut over them, and six windows across its stern. `cabin_props.py` furnishes it along its walls and
 stern: frames, a wainscot, a stern bench, a set table on a rug, a curtained bunk and sea chest, a desk, a bookshelf, a
 weapon rack, lanterns, and stores by the stairs. `Cabin.Inside` marks
-where a player stands on coming down, and `Cabin.Exit` the foot of the stairs, where they go back up.
+where a player stands on coming down, and `Cabin.Exit` the foot of the stairs, where they go back up. The `ships`
+workflow builds, paints and publishes it as it does a ship: `export_cabin.py` writes its mesh in a ship's frame (her
+bow east, her starboard south, as the cabin's room stands it) and names it, its source and its two marks in the
+manifest's `cabin`; the game draws it by that mesh, a way in waiting for it ([[Decorating]]); the page's
+`dwellings.ts` keeps where its marks stand, tested against the manifest's, and where its built furniture stands,
+copied from `cabin_props.py`. Leaving it stands the player on her deck at her companionway's doors, facing out
+(the deck's `cabin` spot, `deck_door.rs`).
+
+Each ship's deck entry names where a player stands to open her cabin's doors (`cabin`, in the deck's walk frame), the
+doorstep a boarded deck's captain climbs up at too ([[Naval Combat]], "Its goals"): the
+export measures it from her `Cabin.Entrance` and `deck.py` keeps it; the Sloop, whose model has no companionway,
+keeps the spot set for her on her main deck before her hatch. Walking her deck at rest (no voyage under way: docked,
+anchored or stopped), within 1.2 m of it, E (or the offer over the strip, "Enter cabin") opens her cabin, a room of its
+own for her owner that they decorate as a home is ([[Decorating]]); "Leave" at the foot of its stairs goes back to the
+ship.
 3. `paint_ship.py` sorts its faces into the five parts and lays its UVs; `export_ship.py` measures its waterline,
    guns, boxes, sails and deck, its helm where the model's empty named `Helm` stands, and publishes it to R2 with its
    entry in `content/ships/ships.json`. The `ships` workflow does this for every ship built, from any branch
@@ -147,5 +162,3 @@ Left:
 
 - **The ram**: a ram bow that strikes harder than a stem, for the Tithe Ram.
 - **The Fluyt**: not yet modelled.
-- **Entering the cabin**: the one cabin every ship shares is built and furnished (`build_cabin.py`), and each ship's
-  companionway marks its entrance (`Cabin.Entrance`), but nothing in the game opens it yet.

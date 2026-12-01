@@ -1,6 +1,6 @@
 // Pictures of the Compendium, headless (`tools/uiShot.mjs`): the menu drawn whole as the game starts it, opened at the
-// Compendium over sample lore (`loreForTests.ts`) with some of it found, and over the lore in the repository. The game
-// never imports it.
+// Compendium over sample lore (`loreForTests.ts`) with some of it found, and over the lore in the repository; its
+// Furniture tab; and the display's toast as a unique piece of furniture is found. The game never imports it.
 import type { GearState } from '../../network/gearMessages.ts';
 import { state } from '../../network/gearForTests.ts';
 import type { Node } from '../../ui/node.ts';
@@ -12,6 +12,7 @@ import { Lore } from './lore.ts';
 import { LORE, type LoreFile } from './loreBook.ts';
 import { SAMPLE_LORE } from './loreForTests.ts';
 import { TRIUMPHS } from '../../plus/titles.ts';
+import { Hud } from '../hud.ts';
 
 /** The menu as the game starts it, opened at the Compendium, the player having found `found` of `lore`: built afresh
  *  for each interface a shot draws with. */
@@ -103,3 +104,30 @@ const ALONG: Partial<GearState> = {
 };
 /** The Compendium over a character some way along, for every tab and a seal's page (clicked open by the shots). */
 export const collectionShot = compendiumShot([0, 1, 2, 11, 12], LORE, ALONG);
+
+/** The Furniture tab over a character who has found five unique pieces and holds some ordinary ones (clicked open by
+ *  the shots). */
+export const furnitureShot = compendiumShot([], LORE, {
+  ...ALONG,
+  uniques: ['squall-banner', 'votive-rack', 'seal-stone', 'drowned-bell', 'cracked-relief'],
+  furniture: { bed: 2, chair: 4, crate: 1 },
+});
+
+/** The display as a unique piece is found: the lore's hearing of the room's word toasts it. */
+let found: Hud | null = null;
+export function foundShot(ui: Interface): Node {
+  if (!found) {
+    found = new Hud();
+    found.veil(null);
+    const told = new Lore(
+      null,
+      () => 'arlo-fan',
+      () => 0,
+      LORE,
+    );
+    told.hear(state({ level: 12, prologueDone: true, uniques: [] }));
+    told.hear(state({ level: 12, prologueDone: true, uniques: ['drowned-bell'] }));
+    found.toast(...told.toasts);
+  }
+  return found.node(ui);
+}

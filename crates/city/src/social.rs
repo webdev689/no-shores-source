@@ -55,6 +55,9 @@ pub struct Social {
     /// other piece of ground takes the world's pattern, and every other solid its own.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub grains: Vec<Grain>,
+    /// Overlook's homes, each by its door under its ranges' arcades (`hub::homes`); none in any other city's plaza.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub homes: Vec<crate::hub::homes::HomeDoor>,
 }
 
 /// The way a pattern runs over the top of one of `solids`: that solid's place in the list, its turn (within a half
@@ -170,5 +173,6 @@ pub fn plaza(
         plants: Vec::new(),
         areas: Vec::new(),
         grains: Vec::new(),
+        homes: Vec::new(),
     }
 }

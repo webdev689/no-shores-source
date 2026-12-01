@@ -2,6 +2,7 @@
 // card E opens at a dungeon's entrance and the Playlist a port's island's tile opens, drawn as a layer of the
 // interface. It keeps the last word of the character any room sent, so the screens read the same at sea as ashore, and
 // builds their words from the rules (`activityWords.ts`), never judging a rule itself.
+import { dwellingTrips } from './decor/dwellingTrips.ts';
 import type { Layer } from '../ui/stack.ts';
 import { enterAskedRun } from './runAsked.ts';
 import { enterTestRun } from './characters/testLaunch.ts';
@@ -375,14 +376,15 @@ export function startActivities(
   // task the room last told.
   const toPlace = (id: string) => {
     const node = [...(game.landNodes?.() ?? []), ...nodes].find((each) => each.id === id);
-    if (node) game.travel({ kind: 'land', node: node.id, name: node.name }, () => game.ontoPatrol(node, 0, 'normal'));
+    // Entered as a dungeon is, on foot or at sea: a landing's step is the island's tiles' alone, from the sea.
+    if (node) game.travel({ kind: 'enter', node: node.id, name: node.name }, () => game.ontoPatrol(node, 0, 'normal'));
   };
   const story = () => game.foot()?.gear?.gear?.story ?? null;
   enterTestRun(sessionStorage, nodes, standing, { ...trips, toPlace, story }, () => leaveToCharacters('test'));
   return {
     trips,
     screens,
-    onFoot: { ...trips, enter: (number, name) => screens.card(number, name) },
+    onFoot: { ...trips, ...dwellingTrips(game), enter: (number, name) => screens.card(number, name) },
     heed: (here, shut, onFoot) => {
       if (here.shut) return (shut(here.shut), true);
       if (takeWipe(here.held, onFoot)) trips.fell();

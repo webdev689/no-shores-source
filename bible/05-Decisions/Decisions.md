@@ -10,6 +10,11 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 ## In force
 
+- [[Unique Furniture Is Earned Across the Game, and a Keeper in Overlook Sells the Rest]]
+- [[Props Wear the Procedural Textures, Not Flat Colour]]
+- [[Every Dungeon Hides a Vault Behind a Cracked Wall]]
+- [[The Ship's Cabin and Overlook's Homes Are Decorated as DFO's Was, Refined]]
+- [[More Things Break, Inside and Outside the Dungeons, as in Zelda and Diablo]]
 - [[A Helmet Toggle in a Gameplay Tab Bares the Head to Everyone]]
 - [[The Game's Own People Wear the New Hair and Beards, as Claude Chooses]]
 - [[Every Figure With Hair Wears One Standard Brow]]
@@ -484,15 +489,18 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[The Brineglass Step Counts Brineglass Alone]]
 - [[A Character Carries 999 of Each Material, and Dungeons Give Half the Island's Resource]]
 - [[The Subreddit Is Claude's to Build, as Detailed as the Discord Bot]]
+- [[The Website Gains a Press Kit and Search Basics, and an itch.io Page Is Made Ready]]
 - [[The Reddit App Updates on Each Merge]]
 - [[The Subreddit Gets a Deep Audit and a Design Pass to Draw Players In]]
 - [[The Website Links the Subreddit Beside the Discord]]
+- [[Wildlife Roams as Fodder - Giant Rats, Bats, Spiders and Scorpions]]
 
 ## Claude's calls
 
 Claude's choices where the owner handed a system over ("take some autonomy"), each the owner's to change. They
 are not decisions: each links the owner's decision it builds on, and is typed `claude-calls`.
 
+- [[Unique Furniture as Claude Drafts It]] (a draft for the owner to review)
 - [[A Player's Feedback as Claude Acts On It]], by [[A Player's Feedback Is Claude's to Act On, in Full]]
 - [[The Open Questions' Answers as Claude Builds Them]], by the owner's answers to the Open Questions
 - [[The World as Claude Shapes It]]
@@ -554,6 +562,9 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
 - [[Foes Answer Every Blow as Claude Fixes It]]
 - [[Rank-Ups and the XP Bar as Claude Builds Them]]
 - [[The Text Pass as Claude Makes It]]
+- [[Decorating and Homes as Claude Builds Them]]
+- [[The Hidden Vaults and Breakables as Claude Builds Them]]
+- [[Prop Textures as Claude Paints Them]]
 - [[Mission 1 as Claude Builds It]]
 - [[The Compendium, Triumphs and Titles as Claude Builds Them]]
 - [[The Subreddit as Claude Builds It]]

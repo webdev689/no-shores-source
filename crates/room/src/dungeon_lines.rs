@@ -161,9 +161,9 @@ impl DungeonGround {
             crosses([min_x, min_y, max_x, max_y], self.solid_bottom(*number), top, from, to)
         };
         if cells.peek().is_none() {
-            return (0..self.solids.len()).any(|number| below(&number));
+            return (0..self.solids.len()).filter(|&number| !self.down[number]).any(|number| below(&number));
         }
-        cells.any(|cell| self.near[cell].iter().any(below))
+        cells.any(|cell| self.standing_near(cell).any(|number| below(&number)))
     }
 
     /// How far along a segment (0 to 1) it first enters rock at a column's side, a slab between storeys, the grid's
@@ -197,8 +197,8 @@ impl DungeonGround {
             .filter(|share| *share <= 1.0)
             .map(|share| share.max(0.0));
         let solid = cells()
-            .flat_map(|cell| &self.near[cell])
-            .filter_map(|&number| {
+            .flat_map(|cell| self.standing_near(cell))
+            .filter_map(|number| {
                 let [min_x, min_y, max_x, max_y, _, top] = self.solids[number];
                 inside([min_x, min_y, self.solid_bottom(number)], [max_x, max_y, top], from, to).map(|(enter, _)| enter)
             })

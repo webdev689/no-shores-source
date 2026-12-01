@@ -1,4 +1,5 @@
 import numbers from '../../../../content/guilds/outposts.json' with { type: 'json' };
+import { DECOR_AUREM } from '../decor/catalogue.ts';
 
 /**
  * A guild's outposts, as the accounts keep them and the page shows them (`content/guilds/outposts.json`). An outpost's
@@ -179,9 +180,10 @@ export function decorCap(tier: number): number {
   return numbers.decorCaps[Math.max(0, tier - 1)] ?? 0;
 }
 
-/** What a piece of decoration costs, in Aurem: by how far it reaches. */
+/** What a piece of decoration costs, in Aurem: by how far it reaches, as every piece decorating does
+ *  (`decorLaw.ts`). */
 export function decorPrice(piece: string): number {
-  const { perMetre, least, most } = numbers.decorAurem;
+  const { perMetre, least, most } = DECOR_AUREM;
   return Math.min(most, Math.max(least, Math.round((pieceOf(piece)?.reach ?? 0) * perMetre)));
 }
 

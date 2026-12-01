@@ -6,7 +6,7 @@ import { EVENT_LAMPS, carriedLight, lampsRound } from '../sky/lamps.ts';
 import { runLightAt, runSky, undergroundSky } from './breachLook.ts';
 import { ENTRANCE_MODELS, type Entrance } from './entrances.ts';
 import { EntranceView } from './entranceView.ts';
-import type { DungeonLayout } from './dungeonLayout.ts';
+import { type DungeonLayout, standWallBlocks } from './dungeonLayout.ts';
 import { passagePieceLights, passagePiecesLaid, stylePacks } from './dungeonDressing.ts';
 import { loadStylePack, type ModulePack, PASSAGE_PACK } from './dungeonModules.ts';
 import type { PassagePlan } from '../rules/passageRules.ts';
@@ -15,6 +15,10 @@ import type { Climate } from '../textures/climate.ts';
 import { DungeonScene } from './dungeonScene.ts';
 import { breathersOf, breathMarks, DungeonBreath, NO_BREATH } from './dungeonBreath.ts';
 import { DungeonView } from './dungeonView.ts';
+import { BreaksSeen } from './dungeonBreakables.ts';
+import { BREAK_DUST } from '../combat/breakDust.ts';
+import { playCues } from '../ships/fightSounds.ts';
+import { worldOutput } from './uiSounds.ts';
 import type { Gpu } from '../gpu.ts';
 import type { PropTable } from '../models/tables.ts';
 import type { FigureView } from './figureView.ts';
@@ -50,6 +54,8 @@ export class DungeonDrawers {
   private readonly scene: DungeonScene;
   private readonly breath: DungeonBreath;
   private readonly view: DungeonView;
+  /** What a hit breaks, as the room's snapshots have said it stands. */
+  private readonly breaks = new BreaksSeen();
   private readonly entranceView: EntranceView;
   private readonly figureView: FigureView;
   private readonly gpu: Gpu;
@@ -150,6 +156,8 @@ export class DungeonDrawers {
   /** Lets go of the dungeon last drawn and the scene's targets, once the player is somewhere that is no dungeon. */
   forget(): void {
     DUNGEON_MAP.leave();
+    this.breaks.forget();
+    BREAK_DUST.shown = [];
     [PAPER.node, this.inked] = [null, null];
     this.ink?.release();
     this.view.clear();
@@ -185,6 +193,11 @@ export class DungeonDrawers {
     const mission = !!foot.dungeon && 'mission' in foot.dungeon.ask;
     this.view.setCache(mission ? null : foot.held.cache);
     this.view.setFinds(foot.finds.drawn);
+    const breaks = this.breaks.frame(foot.dungeon?.layout.breakables ?? [], foot.held.broken, time);
+    this.view.setBreakables(breaks.shown);
+    BREAK_DUST.shown = breaks.shown;
+    if (foot.dungeon) standWallBlocks(foot.dungeon.layout, foot.held.broken);
+    playCues(worldOutput(), breaks.broke, shown.shot.eye, shown.shot.yaw);
     const laid = this.piecesLaid();
     this.view.setPieces(laid?.lay ?? null, laid?.key ?? '', laid?.lights);
     this.view.setEncounter(foot.held.encounter);

@@ -159,6 +159,9 @@ test('the map’s M shows in every stance on foot, before the leave’s N; at re
   }
   const pad = hintsFor(withMapAndChat(footStrip(AT_REST)).hints, 'pad', DEFAULTS).map(([keys]) => keys);
   assert.ok(pad.includes('pad:View+Start'), "the pad's chat, both buttons together");
+  const dwelling = words(withMapAndChat(footStrip(AT_REST), false).hints);
+  assert.deepEqual(dwelling.slice(-3), ['N Hold to leave', 'T Chat', 'K All controls'], 'in a home: the chat, no map');
+  assert.ok(!dwelling.includes('M Map'));
 });
 
 test('riding shows how to get down, gallop and boost', () => {

@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import items from '../../../content/gear/items.json' with { type: 'json' };
 import factions from '../../../content/gear/factions.json' with { type: 'json' };
-import type { Outfit } from '../forge/outfit.ts';
+import { ARMOUR_PIECES, type Outfit } from '../forge/outfit.ts';
 import type { GearItem } from '../network/gearMessages.ts';
 import { item, state } from '../network/gearForTests.ts';
 import { wardrobeOf } from './dressing.ts';
@@ -145,4 +145,26 @@ test('the room keeps every armour, garment and weapon layer the page dresses any
   }
   wardrobe = wardrobeOf('male', layers);
   assert.deepEqual(refused.slice(0, 10), [], `${refused.length} dresses the room refuses`);
+});
+
+/** The drink and its walk: played only where the whole dress is drawn in them (walker.ts), so a set may lack them. */
+const WHOLE_OR_NONE = new Set(['quaff', 'quaffwalk']);
+
+test('every armour set is drawn in every move the steel set is, on either body: none drops out of a move', () => {
+  for (const [body, drawn] of Object.entries(BODIES)) {
+    const sets = Object.keys(drawn)
+      .filter((layer) => layer.startsWith('cuirass_'))
+      .map((layer) => layer.slice(8));
+    const moves = (drawn['cuirass_steel'] ?? []).filter((move) => !WHOLE_OR_NONE.has(move));
+    assert.ok(moves.length > 0, `the steel set is drawn on the ${body} body`);
+    for (const set of sets) {
+      const suit = [...ARMOUR_PIECES, 'under', 'face']
+        .map((piece) => `${piece}_${set}`)
+        .filter((layer) => drawn[layer]);
+      for (const layer of suit) {
+        const lacking = moves.filter((move) => !drawn[layer]?.includes(move)).sort();
+        assert.deepEqual(lacking, [], `${layer} on the ${body} body is not drawn in these moves`);
+      }
+    }
+  }
 });

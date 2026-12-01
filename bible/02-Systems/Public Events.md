@@ -151,7 +151,9 @@ by rank), the bonus's tier rolling twice and keeping the better; a Normal one co
 nine, else the vault, else the mail ([[Gear]], "Commons drop as themselves"). Opened by its player, the chest pours its
 Vestige out toward them, to be taken by walking over it ([[Gear]], "Drops"). One opened for them as it lapses puts its
 Vestige in the ten, else the vault, and with no room there either on the ground where the chest stood, as any drop does;
-a leaver's goes to the vault however full, since the ground they leave would lose it.
+a leaver's goes to the vault however full, since the ground they leave would lose it. Any chest, the raid's among
+them, also gives 1 in 8 one of the public events' unique pieces of furniture not yet found, the Fissure Crystals then
+the Tithe Strongbox ([[Decorating]], "Where a unique piece is found").
 
 **The wire.** A snapshot of a zone's room carries `public_event` ([[Server]]), but one built on a base leaves it
 out while it stands as the base's counted on, the page counting its countdowns on alike ("Limits"): the event running or

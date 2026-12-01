@@ -14,8 +14,8 @@ code:
   - client/src/game/isleTiles.ts#isleTiles
   - client/src/groundGrain.ts#TILE_GRAIN_WGSL
   - client/src/islands/isleView.ts#IslesView
-  - client/src/islands/isleView.ts#placedPoint
-  - client/src/islands/isleView.ts#isleBox
+  - client/src/islands/islePlaced.ts#placedPoint
+  - client/src/islands/islePlaced.ts#isleBox
   - client/src/islands/isleShader.ts#pipelinesOf
   - client/src/islands/isleShader.ts#partColours
   - client/src/editor/isleEditor.ts#startIsleEditor
@@ -55,19 +55,24 @@ modules are made in Blender (`tools/islands`); this note is only the drawing.
   The low ground wears the grass tile and the high ground the dirt; a passage's floor of one ground the tile its colour
   is nearest (grass, dirt, sand or stone), a paved one the paving (`groundTilesOf`); the beach the sand, the snow the
   winter grass, and the steep rock the climate's caverns' layered rock, cast from the three axes so a face is not
-  stretched ([[Island Textures as Claude Builds Them]]). A place is warmed (`warm`) until its climate's tiles are
-  painted, at most 5 s; until then the ground is drawn in its plain colours.
+  stretched ([[Island Textures as Claude Builds Them]]). A place is warmed (`warm`) until its climate's tiles and the
+  props' surfaces its modules wear are painted, at most 5 s; until then the ground is drawn in its plain colours and
+  the modules in their colours alone, each a stand-in.
 - **The view.** `IslesView.show(isles)` keeps an island shown before with the same plan; `drawInto` and `castInto`
   have the game scene's drawer's shape. Each island is drawn at its world place, its offset from the eye worked out
   in doubles. The modules are instanced: a kit's pack is one vertex buffer read as the pack holds it, an island's
   placements one instance buffer sorted by module, one draw a module the island wears, each part in the climate's
   colour (the biome kit's own stone and growth, `partColours` in `isleShader.ts`, which holds the shaders); the rock
-  parts (cliffs, stacks, outcrops, boulders, shore rocks) wear the caverns' rock cast on their faces too. Within 1.5 km
-  of its coast an island draws its fine ground and every module, and casts shadows; to 6 km its coarse ground with its
-  trees, cliffs and stacks; to 20 km its coarse ground alone. An island out of view is not drawn at all: its box, made
-  once (`isleBox`), holds its whole ground and every module placed on it at the contract's size, however turned. Its
-  offset from the eye is written to the GPU once the eye moves, not once a pass. `groundAt(x, y)` is the nearest shown
-  island's height there, null off every island.
+  parts (cliffs, stacks, outcrops, boulders, shore rocks) wear the caverns' rock cast on their faces too. Every other
+  part but the ember wears its surface ([[Procedural Textures]], "The props' surfaces") by the uv its kit laid in
+  metres: wood and planks boards, bark bark, leaves leaves, sand and earth earth, grass and moss grass, rope rope,
+  iron wrought iron, stone dressed stone (the kit models its walls' blocks and its columns' drums), snow plaster and
+  cloth the weave (`PART_SURFACES`); a cold ember the stone's. Within 1.5 km of its coast an island draws its fine
+  ground and every module, and casts shadows; to 6 km its coarse ground with its trees, cliffs and stacks; to 20 km its
+  coarse ground alone. An island out of view is not drawn at all: its box, made once (`isleBox`), holds its whole ground
+  and every module placed on it at the contract's size, however turned. Its offset from the eye is written to the GPU
+  once the eye moves, not once a pass. `groundAt(x, y)` is the nearest shown island's height there, null off every
+  island.
 - **The lights.** A module's `ember` glows by itself, moving with its own lamp ([[Sky]], "Lamps"). Each shown
   island's embers give light (`isleLights.ts`, [[Lights as Claude Builds Them]]), laid again as an island is shown or
   gone and as a pack comes: an ember 0.5 m wide or more is coals (a camp fire's), the game's fire burning on them and

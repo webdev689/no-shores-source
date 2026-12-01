@@ -318,6 +318,10 @@ table Gear {
   story_at: [double];
   // The resources whose nodes they gather no more of, their stock full and no gather asked of them (`Room::full_of`).
   full: [ubyte];
+  // The furniture they hold to decorate with: how many of each of content/decor/catalogue.json's pieces in its order,
+  // and the unique pieces they have found, by their places in content/decor/unique.json.
+  furniture: [ushort];
+  uniques: [ushort];
 }
 
 // What a dive has found and not yet kept: its Vestiges and items (as the gear's, numbered 0), its Weapon and Armor

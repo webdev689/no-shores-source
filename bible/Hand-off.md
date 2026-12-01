@@ -9,14 +9,13 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 
 ## Open pull requests
 
-- #323 The subreddit's own app, laid out like the Discord
 - #159 The rooms' worker tests wait for what they check, not for the clock
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
 - #277 The game's copy on GitHub Pages starts again at webdev689.github.io: the bucket answers it and a sign-in comes
   back to it
 - #292 Hand-off: #285 merged and deployed
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
-- #305 Character creation gains Skyrim's hair and beards, and one standard brow (draft)
+- #328 The Lattice's armour drawn in every move, so a pistolet no longer leaves its wearer naked
 
 ## Built
 
@@ -131,9 +130,9 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   `DEVVIT_AUTH_TOKEN` and the variable `REDDIT_SUBREDDIT` are set up (unchecked: a session cannot read them). Once #323
   is merged and the app updated, pick No Shores: set up the subreddit in the subreddit's moderator menu and follow the
   checklist it opens.
-- **Branches**: delete `ccr-9e470c58-pm6nyz` (#211, merged) and `ccr-c7c30290-wwnvc5` (#221, merged); a session
-  cannot.
-- **The repository is public, under webdev689**: `main` has no protection. In Settings: a ruleset on `main` (a pull
+- **Branches**: delete `ccr-9e470c58-pm6nyz` (#211, merged) and `ccr-c7c30290-wwnvc5` (#221, merged), and once #301
+  merges `textures` and `breakables-out` (both whole in it); a session cannot.
+- **The repository is private, under webdev689**: `main` has no protection. In Settings: a ruleset on `main` (a pull
   request and the `check` status, no force-push or deletion); secret scanning with push protection, private
   vulnerability reporting and Dependabot alerts; Actions asking approval for outside contributors, with a read-only
   default token; interaction limits to collaborators. A pattern scan of every branch's history found no key (tested
@@ -185,6 +184,44 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **The Lattice's suit in every move (#328)**, the owner's report from the Test Room (a pistolet left a
+  wearer of the Lattice's armour naked): it was drawn in 82 of the 110 moves every other set has, and a piece not
+  drawn in a move drops out of it. Drawn on the public forge mirror (run 46569674768) in the 28 it lacked: the
+  guns' stances, a shield's guard and block, a pair's moves, the roll and the crossbow's run; laid in here
+  (`layin.py`, its cut now kept to what each job drew) and published by `forge-stage.yml`. Tested offline: the
+  suit kept whole in the pistolet's stance against the new table, and one move pictured from the mirror's
+  strips; not seen in the game. The figures workflow and `tools/forge_figures_local.py` draw the suit as a set
+  of their own from now on, and `modelsWorn.test.ts` holds every set to the steel set's moves.
+  - The fitted lists file only the cloaks and the Lattice's suit under the roll, though every set's roll is
+    published: the forge's records, not the game, lack it.
+- **Wildlife as fodder (#318, merged on the owner's yes; the rooms, the page and the site deployed, the accounts, the
+  bot, the Reddit app and the desktop app with nothing to deploy)**
+  ([[Wildlife Roams as Fodder - Giant Rats, Bats, Spiders and Scorpions]]): the giant rat, bat, spider and scorpion,
+  drawn by the forge's beasts and published to R2; three packs roaming dens on each patrol zone's ways, replaced unseen;
+  a pack in one dungeon room in four; each bar just over its animal; all sixteen of their sounds picked by the owner
+  and published. Tested offline, and played alone in a development build pictured headless; audited by three
+  reviewers, each finding fixed with a test seen failing first. Not seen on a real GPU, played by hand or in a
+  deployed room: a pack crossing a player's path on patrol, a pack replaced unseen, a dungeon's pack room, a Major
+  scorpion's sting knocking a player down, the animals' sounds in the game.
+- **#301 (merged on the owner's yes; deploys unchecked)**, tested offline only, CI green: decorating (Overlook's homes,
+  the cabin, DFO's placer), every dungeon's hidden vault (a story mission's run too), the dungeons' and the patrols'
+  breakables with the break's dust, and the props' procedural textures. Audited by four reviewers, each finding fixed by
+  its own worker and merged. The cabin's mesh is published (`ships` run 114) and drawn by it.
+  - Not pictured: a city's stall, banner and lamp (Overlook's hub never draws whole headless); a dungeon's pots; a
+    mission's cracked wall.
+  - To judge as a player sees it: the break's dust reads as a large opaque cloud from close by; the outpost hall's
+    shields are flat discs; a Breach gate's side walls are near black; a candle's wax sinks into its table.
+  - Frame cost on a real GPU: the props' surfaces; falling pieces rebuild the smashed mesh each frame.
+  - The ships run builds the Sloop as mesh `49355ee0…`, which ships.json does not name (`b68a71f6…`); R2 serves both.
+  - Near the 600-line cap: worker.ts, keeping.ts, game.ts, gameFrame.ts, cityView.ts and isleView.ts.
+- **#311 (merged on the owner's yes; deploys unchecked)**, tested offline only
+  ([[Unique Furniture Is Earned Across the Game, and a Keeper in Overlook Sells the Rest]]): 24 unique pieces, each a
+  model of its own, found from the factions' packages, Elite and Abyss dungeons, public events and the raid, the
+  Breach, world foes and every hidden vault; Hollis Thorne sells the ordinary pieces in the West Court; decorating
+  places what is held; a "Found:" toast; the Compendium's Furniture tab, each piece pictured from its model.
+  - To judge: the Thunderhead Basin's cloud reads as lumps of stone; the counter has no shop sign; the keeper stands
+    in the West Court, not an alcove (a call); the tab's source rows stand apart so a hover card clears the next
+    headings, which puts the Cabinetmaker's section below the fold. Not seen on a real GPU or in a deployed room.
 - **Mission 1, Under the Downs (#316, merged on the owner's yes; the rooms, the accounts, the page and the site
   deployed, the bot and the desktop app with nothing to deploy)**, held for the Test Room
   ([[Mission 1 as Claude Builds It]], [[Mission 1 Plays in the Test Room Before It Ships Live]]): tested offline only,
@@ -495,6 +532,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   - The paper-doll and item pictures of the Lattice's armour pieces are not drawn; what the gear screens show for
     them is unchecked.
   - The sheathed swords and the great axe on the back are the forge's generic ones, not the Lattice's.
+  - The Lattice's weapons are not drawn in a gun's stance, a shield's guard, a pair's moves, the roll or the
+    crossbow's run: held, one falls back to its own moves; worn at the hip or on the back, it is not drawn.
   - The mirror keeps the run's tars on its releases and the stage on its branch `stage-057759626c5e`.
 - **Foe arrivals' leftovers**: tests that tell a smaller group by its make-up, a test of the airship's roll's sign,
   the quest guide pointing at a foe still arriving; the scripted pair in the door test loses the heroic raid's last

@@ -46,6 +46,13 @@ const lattice = (body: string, dyed: Readonly<Record<string, string>>, parts: re
   },
 });
 
+/** A wild animal's body (tools/beasts/): its one picture, coloured as drawn, with nothing worn or held. */
+const beast = (body: string): Clothes => ({
+  body,
+  tone: 0,
+  outfit: { armour: {}, garments: [], dyes: {}, hair: null },
+});
+
 /** The High Assessor's clothes, which each Elite Dungeon's Boss wears too, in a body of its own. */
 const assessor = (body: string): Clothes =>
   clothes(body, 0.4, every('iron'), { breeches: 'Grey', dwynnen_surcoat: 'Grey', formal_cloak: 'Grey' });
@@ -62,7 +69,7 @@ const WARDEN_BODIES: readonly string[] = [
  *  and brown breeches. The Lattice's foes wear what the ruined ports' people wore when it took them, torn and soaked;
  *  the Tithe-Taker, a Grey Tithe officer, a dark coat over grey under a grey cloak; Bailiff Hask, iron over leather.
  *  The Grey Tithe's bareheaded men are bearded: the Runner in stubble, the Tithe-Taker in a moustache, the Deckhand,
- *  the Hookman and the Bosun in a full beard. */
+ *  the Hookman and the Bosun in a full beard. Wildlife wear their own hides. */
 const CLOTHES: Readonly<Record<number, Clothes>> = {
   1: clothes(
     'male',
@@ -199,6 +206,11 @@ const CLOTHES: Readonly<Record<number, Clothes>> = {
     { helm: 'iron', pauldrons: 'iron', cuirass: 'iron', gauntlets: 'leather', greaves: 'iron', boots: 'leather' },
     { shirt_long_v: 'Grey', breeches: 'Grey', formal_tunic: 'Grey', formal_cloak: 'DarkBrown' },
   ),
+  // Wildlife: the giant rat, bat, spider and scorpion (combat/beasts.ts).
+  50: beast('rat'),
+  51: beast('bat'),
+  52: beast('spider'),
+  53: beast('scorpion'),
 };
 
 /** A type's dress: its own clothes, with the weapons the rules' roster puts in its hands drawn. Null for a type with

@@ -1,6 +1,8 @@
 // A landmass's node layouts as the layout crate serialises them (the land worker hands them over as JSON), and what
 // the game reads off them: each node's section and spawns, and which layouts stand near a point.
 import type { Pad, Solid } from '../city/plan.ts';
+import { breakablesOf } from './smashing.ts';
+import type { LaidBreakable } from '../laidBreakable.ts';
 
 type Point = readonly [number, number];
 
@@ -98,6 +100,8 @@ export interface NodeLayout {
   readonly stone?: string;
   /** The land it carves: its claim, and the wings (capsules `[x1, y1, x2, y2, half]`) that carry it past its ring. */
   readonly sculpt?: { readonly claim: readonly Point[]; readonly wings?: readonly (readonly number[])[] };
+  /** In a patrol area, what a player's hit breaks; none written when it has none. */
+  readonly breakables?: readonly LaidBreakable[];
 }
 
 /** The track's and the footpath's widths, metres, as the layout crate lays them. */
@@ -173,6 +177,8 @@ interface Placed {
    *  playing alone keeps those that hold things. */
   readonly chests?: readonly (readonly [number, number, number])[];
   readonly holderProps?: readonly (readonly [number, number, number, number, number, number])[];
+  /** A patrol's breakables, as its room lays them. */
+  readonly breakables?: readonly LaidBreakable[];
 }
 
 /** The drawn nodes with each laid node's section, spawns and places in place of the ring it was drawn with, its
@@ -194,7 +200,7 @@ export function laidNodes<Node extends Placed>(drawn: readonly Node[], layouts: 
     const foes = laid.sites.flatMap(({ kind, at }) => (kind === 'foes' ? [at] : []));
     const folk = laid.sites.flatMap(({ kind, at, radius }) => (kind === 'folk' ? [{ at, radius }] : []));
     const paths = laid.paths.map((path) => path.points);
-    const finds = laid.kind === 'patrol' ? findsOf(laid) : {};
+    const finds = laid.kind === 'patrol' ? { ...findsOf(laid), breakables: breakablesOf(laid) } : {};
     const [places, doors, landings] = [placesOf(laid), doorsOf(laid), landingsOf(laid)];
     return {
       ...node,

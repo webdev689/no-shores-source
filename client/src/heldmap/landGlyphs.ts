@@ -1,6 +1,7 @@
 // The land map's icon glyphs, in the game's own devices: each keeper's coin in their sign's board colour with the
 // device their sign carries (a star for the Mage, a key for the vaults, an anvil, a helm, open shears, a horseshoe, a
-// ship's wheel, candles: tools/modules/adorn.py), the Postmaster's a sealed letter on the slate of his vest, each
+// ship's wheel, candles: tools/modules/adorn.py), the Postmaster's a sealed letter on the slate of his vest, the
+// Cabinetmaker's a chair on timber, each
 // faction's with its banner's emblem, the bounty board's sign, a mark for each site the land's map shows (where players
 // land, gates, doors, the passages' mouths, dungeons, public events, foes, beacons, resources), and the passages'
 // lamps and deals, a deal by its kind on the passages' ringed disc. Each is painted about the origin in units,
@@ -19,6 +20,7 @@ export type KeeperGlyph =
   | 'harbourmaster'
   | 'chandler'
   | 'mail'
+  | 'cabinetmaker'
   | 'stormcallers'
   | 'lamplighters'
   | 'veiled';
@@ -44,7 +46,19 @@ export type LandGlyph = KeeperGlyph | SiteGlyph | ResourceGlyph;
  *  town, the factions, the ways in and through (where players land, gates, doors, the passages' mouths, dungeons),
  *  what is met on the land, and the passages' lamps and deals. */
 export const GLYPH_GROUPS: readonly (readonly LandGlyph[])[] = [
-  ['mage', 'vault', 'weaponsmith', 'armorsmith', 'tailor', 'tack', 'harbourmaster', 'mail', 'chandler', 'board'],
+  [
+    'mage',
+    'vault',
+    'weaponsmith',
+    'armorsmith',
+    'tailor',
+    'tack',
+    'harbourmaster',
+    'mail',
+    'cabinetmaker',
+    'chandler',
+    'board',
+  ],
   ['stormcallers', 'lamplighters', 'veiled'],
   ['landing', 'gate', 'door', 'passage', 'dungeon'],
   ['event', 'beacon', 'foes', 'resource'],
@@ -85,6 +99,8 @@ const COINS: Readonly<Record<KeeperGlyph, readonly [coin: string, device: string
   chandler: ['#6e4d2c', BONE],
   // He keeps no stall, so no sign's board: the blue of his vest (keepers.ts) a third of the way toward the ink.
   mail: ['#3b4a5c', BONE],
+  // He keeps no stall either: the timber of his counter.
+  cabinetmaker: ['#5a3d22', GOLD],
   stormcallers: [CLOTH.stormcallers, BONE],
   lamplighters: [CLOTH.lamplighters, PARCHMENT],
   veiled: [CLOTH.veiled, BONE],
@@ -272,6 +288,10 @@ const KEEPER_DEVICES: Readonly<Record<KeeperGlyph, (painter: Painter, coin: stri
     line(painter, 0.9, [-4.4, -3], [0, 0.6], [4.4, -3]);
     painter.fillStyle = CLOTH.crimson;
     disc(painter, [0, 0.6], 1.4);
+  },
+  cabinetmaker: (painter) => {
+    line(painter, 1, [-2, -4.2], [-2, 3.8]);
+    line(painter, 1, [-2, 0.4], [2.6, 0.4], [2.6, 3.8]);
   },
   harbourmaster: (painter) => {
     ring(painter, [0, 0], 3.0, 1.1);
