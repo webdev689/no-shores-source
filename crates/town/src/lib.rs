@@ -4,20 +4,28 @@
 //! written once as the town library (`content/world/town/`), in the form the cities, the layouts and the page read,
 //! and every building's plan with them, drawn by the Building Forge and furnished as a walk-in building is. The crate
 //! also grows towns along their ground (`grown::grow`): roads in by the least climb, streets turned to the contour,
-//! lanes off them, and plots turned to every way.
+//! lanes off them, plots turned to every way, buildings from the plan library facing their ways with their yards; or a
+//! small place (a farm, a keep, a graveyard, a coven, a shrine, a ruin) at the end of its path.
 
+pub mod built;
 pub mod costs;
+pub mod districts;
 pub mod families;
+pub mod footings;
 pub mod ground;
 pub mod grown;
 pub mod index;
 pub mod lay;
 pub mod library;
+pub mod outposts;
 pub mod plans;
 pub mod plots;
+pub mod props;
 pub mod site;
+pub mod standing;
 pub mod streets;
 pub mod ways;
+pub mod yards;
 
 pub mod kinds;
 pub mod looks;

@@ -3,6 +3,8 @@
 
 use land::ground::{Ground, WaterAt};
 
+use crate::looks::Look;
+
 /// The ground a town grows on: its height at a point, and whether water stands there. A pair of closures is one,
 /// so tests grow towns on made-up ground; the land's own [`Ground`] is one too.
 pub trait Land {
@@ -111,6 +113,33 @@ pub struct Site {
     /// Boxes nothing is grown on: a landmark, a plaza that is not its heart.
     pub keep_off: Vec<Area>,
     pub seed: u32,
+    /// What it grows into.
+    pub kind: Settlement,
+    /// The look its buildings wear, by its climate.
+    pub look: Look,
+    /// Where its harbour meets the water, if it has one: its warehouses stand by it and its plots stand close there.
+    pub harbour: Option<[f64; 2]>,
+    /// The share of its plots built at its heart, by the roads in and by the harbour; fewer toward its reach, the rest
+    /// gardens. `CLOSE` for a village; a city sets its own.
+    pub built: f64,
+}
+
+/// A close town's share of plots built at its heart.
+pub const CLOSE: f64 = 0.9;
+
+/// What a site grows into: a town (a city's streets and districts), a hamlet (a spine street between its ways in),
+/// or one of the small places at a village's scale. A cave grows nothing: its mouth is its set piece's.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Settlement {
+    Town,
+    Hamlet,
+    Farm,
+    Keep,
+    Graveyard,
+    Coven,
+    Shrine,
+    Ruin,
+    Cave,
 }
 
 impl Site {

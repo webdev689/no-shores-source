@@ -3,6 +3,7 @@
 
 use serde::Serialize;
 
+use crate::districts::District;
 use crate::index::{Buckets, bounds};
 use crate::site::{Land, Site};
 use crate::ways::{Ways, to_segment};
@@ -24,8 +25,10 @@ const WET_READ_M: f64 = 2.0;
 /// A plot: a rectangle turned to its way, its front toward it.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Plot {
-    /// The way it fronts (its number among the town's ways) and its side of it (1 its left, -1 its right).
+    /// The way it fronts (its number among the town's ways), its sample along it (a plot's width apart from the
+    /// way's start), and its side of it (1 its left, -1 its right).
     pub way: usize,
+    pub sample: usize,
     pub side: i8,
     /// Its corners in turn round it: the front and back of one side, then the back and front of the other.
     pub corners: [[f64; 2]; 4],
@@ -34,11 +37,11 @@ pub struct Plot {
     pub facing: [f64; 2],
     pub width: f64,
     pub depth: f64,
-    pub district: u8,
+    pub district: District,
 }
 
 /// A rectangle's corners in turn round it, from its centre, its facing (a unit vector) and its half sizes.
-fn corners(centre: [f64; 2], facing: [f64; 2], half_width: f64, half_depth: f64) -> [[f64; 2]; 4] {
+pub(crate) fn corners(centre: [f64; 2], facing: [f64; 2], half_width: f64, half_depth: f64) -> [[f64; 2]; 4] {
     let across = [-facing[1], facing[0]];
     [[1.0, 1.0], [1.0, -1.0], [-1.0, -1.0], [-1.0, 1.0]].map(|[a, b]| {
         [
@@ -72,7 +75,7 @@ pub fn overlap(first: &[[f64; 2]; 4], second: &[[f64; 2]; 4]) -> bool {
 }
 
 /// Whether a point lies inside a convex ring of four.
-fn inside(ring: &[[f64; 2]; 4], at: [f64; 2]) -> bool {
+pub(crate) fn inside(ring: &[[f64; 2]; 4], at: [f64; 2]) -> bool {
     let side = |k: usize| {
         let (from, to) = (ring[k], ring[(k + 1) % 4]);
         (to[0] - from[0]) * (at[1] - from[1]) - (to[1] - from[1]) * (at[0] - from[0])
@@ -92,7 +95,7 @@ fn cross(first: [[f64; 2]; 2], second: [[f64; 2]; 2]) -> bool {
 
 /// How near a segment comes to a rectangle: 0 where it enters or crosses it, else the least of its ends' distances to
 /// the rectangle's sides and the rectangle's corners' to it (World 2.0's `wayGap`, a segment at a time).
-fn gap(ring: &[[f64; 2]; 4], from: [f64; 2], to: [f64; 2]) -> f64 {
+pub(crate) fn gap(ring: &[[f64; 2]; 4], from: [f64; 2], to: [f64; 2]) -> f64 {
     let sides = || (0..4).map(|k| [ring[k], ring[(k + 1) % 4]]);
     if inside(ring, from) || inside(ring, to) || sides().any(|side| cross(side, [from, to])) {
         return 0.0;
@@ -102,7 +105,7 @@ fn gap(ring: &[[f64; 2]; 4], from: [f64; 2], to: [f64; 2]) -> f64 {
 }
 
 /// The plots along every way, each with the district it stands in.
-pub fn plots(site: &Site, land: &impl Land, ways: &Ways, district_at: impl Fn([f64; 2]) -> u8) -> Vec<Plot> {
+pub fn plots(site: &Site, land: &impl Land, ways: &Ways, district_at: impl Fn([f64; 2]) -> District) -> Vec<Plot> {
     let widest = ways.list.iter().map(|way| way.width).fold(0.0, f64::max) / 2.0 + OFF_WAY_M;
     let kept: Vec<[[f64; 2]; 4]> = site.keep_off.iter().chain([&site.heart]).map(crate::site::Area::corners).collect();
     let mut plots = Vec::new();
@@ -146,6 +149,7 @@ pub fn plots(site: &Site, land: &impl Land, ways: &Ways, district_at: impl Fn([f
                 grown.push(spaced);
                 plots.push(Plot {
                     way: number,
+                    sample,
                     side,
                     corners: bare.map(|corner| corner.map(hundredth)),
                     front: front.map(hundredth),
@@ -162,19 +166,27 @@ pub fn plots(site: &Site, land: &impl Land, ways: &Ways, district_at: impl Fn([f
 
 /// Whether the ground under a plot is dry: read on a lattice over it no coarser than `WET_READ_M`, its corners and
 /// edges included.
-fn dry_under(land: &impl Land, ring: &[[f64; 2]; 4]) -> bool {
+pub(crate) fn dry_under(land: &impl Land, ring: &[[f64; 2]; 4]) -> bool {
+    lattice(ring, WET_READ_M).into_iter().all(|at| !land.wet(at[0], at[1]))
+}
+
+/// Points over a ring of four (a parallelogram), its corners and edges included, no more than `step` apart.
+pub(crate) fn lattice(ring: &[[f64; 2]; 4], step: f64) -> Vec<[f64; 2]> {
     let [first, second, _, last] = *ring;
     let reads = |to: [f64; 2]| {
         let (across, down) = (to[0] - first[0], to[1] - first[1]);
-        libm::ceil((across * across + down * down).sqrt() / WET_READ_M) as usize + 1
+        libm::ceil((across * across + down * down).sqrt() / step) as usize + 1
     };
     let (deep, wide) = (reads(second), reads(last));
-    (0..deep).all(|i| {
-        (0..wide).all(|j| {
+    let mut out = Vec::with_capacity(deep * wide);
+    for i in 0..deep {
+        for j in 0..wide {
             let (back, along) = (i as f64 / (deep - 1) as f64, j as f64 / (wide - 1) as f64);
-            let x = first[0] + (second[0] - first[0]) * back + (last[0] - first[0]) * along;
-            let y = first[1] + (second[1] - first[1]) * back + (last[1] - first[1]) * along;
-            !land.wet(x, y)
-        })
-    })
+            out.push([
+                first[0] + (second[0] - first[0]) * back + (last[0] - first[0]) * along,
+                first[1] + (second[1] - first[1]) * back + (last[1] - first[1]) * along,
+            ]);
+        }
+    }
+    out
 }

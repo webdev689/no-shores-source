@@ -193,11 +193,11 @@ fn rounded(land: &impl Land, points: &[[f64; 3]], steepest: f64) -> Vec<[f64; 3]
     out
 }
 
-/// The road in from a way in to the heart: found by least climb, held to a road's steepest where the ground allows
-/// it, else the least climbing there is; thinned and rounded. None where no way reaches the heart at all.
+/// The way of `kind` in from a way in to the heart (a road in to a town, a street in to a hamlet, a lane to a farm):
+/// found by least climb, held to its kind's steepest where the ground allows it, else the least climbing there is;
+/// thinned and rounded. None where no way reaches the heart at all.
 #[must_use]
-pub fn road_in(grid: &Grid, site: &Site, land: &impl Land, gate: [f64; 2]) -> Option<Way> {
-    let kind = WayKind::Road;
+pub fn road_in(grid: &Grid, site: &Site, land: &impl Land, gate: [f64; 2], kind: WayKind) -> Option<Way> {
     let (steepest, clear) = (kind.steepest(), kind.width() / 2.0);
     let mut points =
         grid.find(site, gate, steepest, true, clear).or_else(|| grid.find(site, gate, steepest, false, clear))?;
