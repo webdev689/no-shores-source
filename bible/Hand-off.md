@@ -727,3 +727,14 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   card's uniform); Veiled Dusk's shadows barely show on its own near-black legs; the Appearance screen clips the
   highest embers; the figure looks' readers of the embers pad (arrival, death, the Veiled shimmer, the contact shade)
   have no behaviour test; the motion's hash has a TypeScript and a WGSL body.
+- **Braids start on the head, standing cloaks clear the legs (#325, merged and deployed on the owner's yes)**, the
+  owner's reports ("The cloak has a lot of clipping when standing idle", "One of the new hairstyles looks off on certain
+  rotations": the Warrior's, from the side; then "Fix everything" for every braided style). Each tail lies on the head
+  for its first 8 cm (`hair.py`, `hairapart.py` counts hair apart from the head: 0 in every style); a still move's
+  cloak is pushed back level past the legs (`drape.Cloak._lie_off`, `cloakclip.py`: 0 leg texels). The 3962 strips
+  they re-key were drawn on the public forge mirror (run 46575201997), laid in over main's tables and uploaded through
+  `forge-stage.yml`; the environment now allows `productionresultssa19.blob.core.windows.net`, where the mirror's
+  artifacts download from. Tested offline and the uploads checked on R2; not seen in the game. Left: the Tails' tails
+  now kick out at the shoulder (the owner: "Fine as it is"); a cloak in a moving move still meets the legs where the
+  rig's leg shapes are thinner than the calves; the forge's `layin.py` lays only the Lattice, so a mirror redraw of
+  other layers is laid in by hand.
