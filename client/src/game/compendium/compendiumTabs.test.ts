@@ -14,6 +14,7 @@ import { sizesOf } from '../gearNodes.ts';
 import { COMPENDIUM_TABS, Compendium, type CompendiumTab, compendiumTabId } from './compendiumPage.ts';
 import { Lore } from './lore.ts';
 import { SAMPLE_LORE, storage } from './loreForTests.ts';
+import { TAKE_OUT_PRICES } from './athericsTab.ts';
 import { NOT_FOUND, UNFOUND_GROUND } from './collection.ts';
 import { SEAL_BACK, TITLE_WEAR, sealId } from './titlesTab.ts';
 
@@ -460,4 +461,9 @@ test('a quick second click takes no second copy out: the page waits for the room
   gear = { ...gear, answered: 5 };
   click('compendium-named-the_last_bell');
   assert.equal(asked.length, 2, 'the room answered: the next click takes another');
+});
+
+test("the take-out prices a card says are the rules' own, as the protocol's tests write them", async () => {
+  const written = await readFile(new URL('../../../../target/protocol/take_out.json', import.meta.url), 'utf8');
+  assert.deepEqual(JSON.parse(written), { ...TAKE_OUT_PRICES });
 });
