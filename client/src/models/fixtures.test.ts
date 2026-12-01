@@ -14,6 +14,21 @@ export const planTable = read(
 ) as BuildingTable;
 /** Both, for the drawer's invariants: their ids never meet, the library's running from 1,100,000,000. */
 export const drawnTable: BuildingTable = { ...buildingTable, ...planTable };
+/** The plan library's rows: each look's plans by kind, `[id, width, depth, storeys]`, smallest first. */
+const planIndex = read(new URL('../../../content/world/town/plans/index.json', import.meta.url)) as {
+  plans: Record<string, Record<string, readonly (readonly number[])[]>>;
+};
+/** The fixture and the smallest and largest plan of each look and kind, for the drawer's ray casts, which every
+ *  plan of every size would only slow: a look's plans of one kind differ in size and draws, not in how they are
+ *  built. */
+export const rayTable: BuildingTable = {
+  ...buildingTable,
+  ...Object.fromEntries(
+    Object.values(planIndex.plans)
+      .flatMap((kinds) => Object.values(kinds).flatMap((rows) => [rows[0]?.[0], rows[rows.length - 1]?.[0]]))
+      .map((id) => [String(id), planTable[String(id)]]),
+  ),
+};
 export const propTable = read(new URL('../../../content/forged/props.json', import.meta.url)) as PropTable;
 export const kitTable = read(new URL('../../../content/forged/roomkit.json', import.meta.url)) as KitTable;
 
