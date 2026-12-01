@@ -75,9 +75,7 @@ code:
   - crates/naval/src/fight_events.rs#Event
   - crates/naval/src/captain/odds.rs#wary_takes
   - crates/room/src/battle.rs#Fights
-  - crates/room/src/flotsam.rs#Flotsam
   - client/src/game/seaWord.ts#SeaWord
-  - client/src/network/seaHarbour.ts#harbourOf
   - crates/naval/src/fight.rs#ambush
   - client/src/game/prologue/fightAtSea.ts#StoryFight
   - client/src/ships/fightLamps.ts#FightLamps
@@ -334,13 +332,13 @@ kept apart by its own hull's box. A captain sizing up a ship reckons their hit s
 
 ## Night sight
 
-By night a ship is seen as far as her lanterns show her ([[Ships' Lanterns Come Over From DFO]], [[Sailing]],
+By night a ship is seen as far as its lanterns show it ([[Ships' Lanterns Come Over From DFO]], [[Sailing]],
 "Lanterns at night"). By day a captain sees a ship, and a player sights a clash, from 750 m; by night a lit ship only to
 650 m and a dark one only to 220 m, never farther than by day (`night_sight`). A Tithe ship runs dark, and a friendly
 one once it flees. Night is when the daylight is 0.375 or less, as the lamps are half up through the dusk ([[Sky]]).
 
 - **The captains' lookouts.** Each room tells its fights the daylight where they lie (`light_fight`), and a captain
-  sees a ship as she shows; the one it fights it keeps on to 1.35 times that.
+  sees a ship as it shows; the one it fights it keeps on to 1.35 times that.
 - **The player's.** The page asks the same rule, compiled to WebAssembly, of the sky where the eye is
   (`SkyLaw.nightSight`): by night the compass marks a ship, the sea marks a hostile ship and the voyage names one, a
   chase picks one, and the held map marks another player's ship, only within that sight of the player's ship; by day
@@ -348,13 +346,12 @@ one once it flees. Night is when the daylight is 0.375 or less, as the lamps are
 - **The sea's.** It holds as a ship is sighted at sea
   ([[Night Sight Reaches Every Sighting at Sea, Stern Windows Burn, and Fight Effects Improve]]): a player joins a
   clash of a Tithe ship and a merchant within the sight each ship shows (`clash::sighted`); and a hostile ship at sea
-  comes for a player, whose ship always shows her lanterns, only within a lit ship's sight (`come_for`), each read under
+  comes for a player, whose ship always shows its lanterns, only within a lit ship's sight (`come_for`), each read under
   the daylight where it lies.
 
 ## How a fight ends
 
-A fight at sea ends in a sinking or a boarding, and a lost one washes the player up at a port city:
-[[Sinking and Boarding]].
+What floats, boarding and washing up: [[Sinking and Boarding]].
 
 ## Ramming
 
@@ -634,7 +631,7 @@ ashore ([[Server]], "Parked ships") is out of play: no hostile ship sights, chas
   and up to 19.2 in the strongest, past the 12 m/s at most a player's ship near it is held to (×1), so in a strong wind
   a player may not come up with it.
 - **Joining.** A player not fighting, and not in Overlook's home waters, who comes within 750 m of any ship of such a
-  fight (by night as far as her lanterns show her, "Night sight"), or of a fight with players in it, joins it: their
+  fight (by night as far as its lanterns show it, "Night sight"), or of a fight with players in it, joins it: their
   ship heaves to there and is put into it with the hurts it keeps, beside the friendly ship, and
   its captains choose whom to fight by their own law, the one each fights reckoned nearer ("Many in a fight"). It is
   won once every Tithe ship is beaten: each pays as a Tithe ship beaten, nothing is paid or lost for the friendly ship

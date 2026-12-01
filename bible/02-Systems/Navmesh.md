@@ -218,8 +218,8 @@ climbing after them, is fingerprinted natively (`crates/room-wasm/src/climb_door
   rock-to-wall gaps of 0.7 to 0.95 m, which the 0.4 m cell cannot open, and pockets more than 0.8 m off the mesh,
   where a foe walks the last stretch straight.
 - The nearest point does not check a line of sight, so behind a thin wall it may answer the far side.
-- The grid's cells stay 0.25 m however large the room, so a bake's time and memory grow with its area. Tested
-  offline, natively and in Node's WebAssembly: the [[Test Ground]]'s course, its 115 links among it, bakes in about
+- The grid's cells stay 0.25 m however large the room, so a bake's time and memory grow with its area. Measured natively
+  and in Node's WebAssembly: the [[Test Ground]]'s course, its 115 links among it, bakes in about
   90 and 100 ms, its links some 6 ms of that natively; a node's 70 m square in 85 to 95 ms natively, and 115 ms in
   WebAssembly; an open field 200 m across in about 0.9 and 1.2 s, needing some 170 MB while it bakes.
 - A node's room bakes every box inside its square, links and all: its layout's, and its city's where any reach in

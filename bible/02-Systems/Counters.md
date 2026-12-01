@@ -20,6 +20,8 @@ code:
   - client/src/game/bountyFaces.ts#bountyFacePixels
   - client/src/game/bountyTiles.ts#bountyTileNode
   - client/src/game/bountyTiles.ts#bountyCardNode
+  - client/src/game/keepers.ts
+  - crates/city/src/board.rs
 ---
 # Counters
 

@@ -3,6 +3,7 @@ type: system
 status: live
 code:
   - client/src/ui/paint.ts#PaintedRole
+  - client/src/game/companyHud.ts#CompanyHud
   - client/src/game/playlistScreen.ts#PlaylistView
   - client/src/game/playlistCrest.ts#drawCrest
   - client/src/game/shipConsole.ts#shipConsoleNode
@@ -292,6 +293,8 @@ below).
   presses and panels take it. A mark's glyph is drawn into a picture in the mended face (`CANVAS_FACE`), which holds the
   ones Pixelify lacks. It gives way to the fight's display as that says it shows, and to the dialogue box while a named
   speaker's words are up (`speaking`).
+- **The company on the heads-up display** (`companyHud.ts`): each other member's nameplate under the place's name,
+  with where they are, and an invite waiting; it stands over the veil, so the company shows while the player travels.
 - **The death screen** (`deathNode`; a fall in a fight, `fallenNode`; [[Revives]], "On the page"). As the player dies
   the world drains of colour (`drain.ts`) and the screen darkens to its edges over 1.2 s, and the fight's display falls
   away over the same 1.2 s (`FootView.fallAway`), coming back as they stand. Across the middle, "FALLEN" in bone white
@@ -434,7 +437,8 @@ below).
     top's middle (under the compass while no card shows), never over the sight or the ship aimed at, written over the
     sea with no panel as the game's other warnings are, each captain's plate over its masthead; DFO's messages are
     notices (`plus/notices.ts`: a panel at the top right, under the status line, its right edge 28 px in as the chip's,
-    its edge in the toast's yellow, three at most, sliding in from the edge in steps), and the hints the fight's keys;
+    its edge in the toast's yellow, its words at the face's 11 px, three at most, sliding in from the edge in steps),
+    and the hints the fight's keys;
   - the ship's deck: the place line (its goals, then once they are met its hold's take, on its second line) and the
     hints, as on foot;
   - washing up: its notice, then the veil's own words; on land the sea's own pieces go (`seaHud.ts` `hideSeaHud`):
@@ -741,7 +745,7 @@ below).
   Use says what it does, with Use's key or button, so the strip leaves it out. At sea: in the Oversea view the click to
   sail there, the map and the switch to sea level; at sea level the helm's controls and the switch back (the console
   names its own presses' keys); in Manage, the drag, the wheel and Manage's key back; on the deck, the click to look
-  round as on foot, run, jump and Use to take the helm, whose offer by the wheel says "Enter cabin" instead at her
+  round as on foot, run, jump and Use to take the helm, whose offer by the wheel says "Enter cabin" instead at the
   cabin's doors while no voyage is under way; at the map, the drag, the wheel, its click, Set sail and Escape;
   choosing a landing, the click, Enter for the lit tile and Escape; with the land's held map raised, the drag, the wheel
   and its key or Escape to close it (the pad's B); in a fight, the helm, the sails, the burst, the aim and the brace,
@@ -1449,8 +1453,8 @@ Kerra coming to the player for a word of the story: [[Quests]], "Kerra's call".
   display's take theirs (`Text.tracking`).
 - The Anima's edge frame, and a drink's red edge as its heal comes ([[Combat]], "Healing charges"), are drawn with
   the fight's display, under the game's own windows, not over them.
-- The fight's display tells a screen reader nothing: its labels (each vital, status, ability and weapon) are not
-  read, as the interface speaks only what is focused.
+- A screen reader hears none of the fight's display's labels (each vital, status, ability and weapon): the interface
+  speaks only what is focused and the moments it announces (below), and they are neither.
 - A boss's name strikes in by fading alone, not growing in, which the face's whole steps cannot. The tap's soft dark
   glow is not drawn, only its hard shadow. What each of the held map's seas does is told only to a screen reader, in
   the press's label.

@@ -12,6 +12,9 @@ code:
   - crates/room/src/harbour.rs#Repair
   - client/src/game/deckBoarding.ts
   - client/src/game/deckFight.ts
+  - client/src/network/seaHarbour.ts#harbourOf
+  - crates/room-wasm/src/deck_door.rs
+  - client/src/ships/spars.ts
 ---
 # Sinking and Boarding
 
@@ -70,7 +73,7 @@ damage stays until repaired. Each is a rule the owner chose
     Major's 4, 4 of an Elite's or a Miniboss's 5, 5 of a Boss's 6).
   - **Its captain fallen**. Its captain waits below deck, unseen, and once that many have fallen climbs up at its
     companionway (the opening before its raised stern deck: the Sloop's down through its deck, the others' cabin
-    entrance), on the doorstep facing its bow: the deck's `cabin` spot, where a player opens her cabin's doors too
+    entrance), on the doorstep facing its bow: the deck's `cabin` spot, where a player opens its cabin's doors too
     ([[Hulls]]; read by `deck_door.rs` and tested against each hull's deck grid). It climbs for 0.9 s
     (`Bringer::Below`), drawn rising from 1.8 m under the planks to where it stands, a step on wood heard as it begins,
     untouched meanwhile as any foe arriving is. It is the Tithe-Mate at the ship's rank (a Major's for a Minor's ship),
@@ -94,9 +97,9 @@ damage stays until repaired. Each is a rule the owner chose
   they stood at when they boarded. Its deck room fights with the boarder's character, the real one even when the
   accounts answer after boarding, and gives it back with what was won aboard. The sea's snapshot carries each deck to
   its boarders alone: their numbers there, the ship's hull, its deck room's own snapshot, the ticks its won deck holds
-  them yet, and its goals; their gear while aboard is its deck room's, at the sea's minute, sent through the sea's link,
-  and the sea's once more as they step off; and every boarder's dress is sent again as each one comes over its side, who
-  had no welcome to bring it.
+  them yet, and its goals; their gear while aboard is its deck room's, at the sea's minute ([[Naval Combat]], "The
+  sea's minute"), sent through the sea's link, and the sea's once more as they step off; and every boarder's dress is
+  sent again as each one comes over its side, who had no welcome to bring it.
 - **The fight on a struck deck, on the page** (`deckBoarding.ts`, `deckFight.ts`). Once the sea says the player stands
   on the struck ship's deck, the page plays on foot there exactly as on land: the same `Foot`, controls, first and third
   person, display, bars and marks, its crew drawn as the land's foes and the other boarders as players. Its link is the

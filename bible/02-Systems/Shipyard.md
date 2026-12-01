@@ -34,8 +34,8 @@ every call of Claude's in [[The Ships at the Harbourmaster as Claude Shapes Them
   from the Harbourmaster" comes after the round of the counters, its reward `"ship": true` ([[Quests]]). The Sloop
   comes fitted with a plain module in each slot that wears none (one bought before it keeps its slot). One who walked
   past that task with no ship is handed it as their character is read; one who pledged to a house before it, which
-  leaves the opening off their road, takes it at the Harbourmaster's counter, free (`ship_task_left`); a save from
-  before fleets keeps and sails the Sloop.
+  leaves the opening off their road, takes it at the Harbourmaster's counter, free (`ship_task_left`); a save that
+  holds no fleet keeps and sails the Sloop (`Fleet::kept_before`).
 - **A save is read whole.** A fleet the room cannot read keeps no ship, holding what was kept so it is written back as
   it was, and the character's quests say whether the Sloop is due; a dress laid that the player does not keep, or on a
   part it is not for, is the part's start entry again (`dress_kept`).

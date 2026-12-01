@@ -132,8 +132,8 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   [[Ship Power]]), a rarity, a level (1 to 20; a
   Legendary or Atheric is 20), its XP and the nodes bought and chosen. A faction's armour or weapon keeps the traits it
   rolled as it was made ("Verbs", "The factions' perks"), checked as a rolled item's are, its faction's perks among its
-  perk columns' pools; one whose save holds no rolled traits keeps the traits
-  its entry writes. A Breach's armour or weapon
+  perk columns' pools; it never follows its catalogue entry, which writes no traits, so it keeps those stored with it.
+  A Breach's armour or weapon
   (`breach`) keeps the traits it rolled too, the Breaches' perks its perk columns' pool, and one of those gone gives
   way to another of them ("The Breaches' perks"). Any other named item follows its
   catalogue entry: in
@@ -374,7 +374,7 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   sends the new trim to them at once. A shot takes the Ranged loadout's, a swing the drawn one's. No weapon's perk
   touches a spell or its kill.
 - **Asks** ride the player's inputs and are answered in turn. A city's social space serves each at its own counter: a
-  Vestige opened at the Mage's, the vault at a vault's, a ware at its vendor's ([[Interface]]), a bounty taken
+  Vestige opened at the Mage's, the vault at a vault's, a ware at its vendor's ([[Counters]]), a bounty taken
   or turned in at the bounty board's (`CounterKind::Board`, [[Activities]]), and a letter taken at the mail's
   (`CounterKind::Mail`); the [[Test Ground]] serves them all within reach of its stall. The Test Ground alone hands
   out gear.

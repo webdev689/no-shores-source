@@ -118,7 +118,7 @@ code:
 ---
 # Dungeons
 
-The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from a seed
+The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a seed
 ([[DFO's Dungeons 2.0 Comes Over, Within the Patrol Areas]], [[Pick - Dungeons 2.0]]), gone deeper and darker
 ([[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]). The choices are Claude's
 ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude Builds It]]).
@@ -129,8 +129,8 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   crate. Its maths is + - * /, comparisons and rounding down to a whole number, each exact in IEEE-754, and every
   draw is made on a lane of its own: Mulberry32 over a seed
   that is the FNV-1a hash of the lane's name, as DFO's lanes draw ([[Agree to the Bit]]).
-- **A patrol's three.** `of_patrol` gives each its seed, from the patrol's id and its number, and its style; the
-  three take three different styles of the six, shuffled by the patrol's id. `named` names every dungeon but an Elite
+- **A patrol's six.** `of_patrol` gives each its seed, from the patrol's id and its number, and its style; the
+  six take the six styles, one each, in an order shuffled by the patrol's id. `named` names every dungeon but an Elite
   Dungeon by its seed and its first style, on a lane of its own: "The Weeping Ossuary", "Gallowmere Crypt", "The
   Catacombs of Ysolde" (`names.rs`). The page asks for the name alone with `nameOnly` (`dungeonName`).
 - **Laid where no patrol is.** A place that is no patrol, as a sea island, lays its dungeon by its own seed and a
@@ -376,7 +376,7 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   takes them, so its aim, shots and marks stop on a rail as the rules' do), props (each its model, its origin and its
   yaw), landmarks (each its
   module, its turned footprint's north-west corner and its quarter turns clockwise) and glows (each x, y, z and its
-  kind: the fixtures' kinds, then 6 spirit, 7 daylight, 8 water, 9 rune); null for a number past the patrol's three or a
+  kind: the fixtures' kinds, then 6 spirit, 7 daylight, 8 water, 9 rune); null for a number past the patrol's six or a
   place that is no Elite Dungeon. An Elite Dungeon's answers its encounters too (above, "Encounters"): each seal's
   kind, room, pieces, pads (min x, min y, max x, max y, top, bottom), drowned cells and doorways' middles (x, y, z);
   the anchors; and
@@ -404,7 +404,7 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
 
 | Run of | Its world seeds from | Levels | End foe | First clear pays | Modifiers | Gated as |
 |---|---|---|---|---|---|---|
-| A patrol's dungeon (an island's patrol, numbers 0 to 2) | `<patrol>--dungeon-<n>` | its island's band | the Reeve, a Miniboss | the day's, that day, when it opened as the day's | the day's, at Elite or Abyss when it opened as the day's | a patrol's dungeon |
+| A patrol's dungeon (an island's patrol, numbers 0 to 5) | `<patrol>--dungeon-<n>` | its island's band | the Reeve, a Miniboss | the day's, that day, when it opened as the day's | the day's, at Elite or Abyss when it opened as the day's | a patrol's dungeon |
 | An Elite Dungeon at Normal | `<place>--elite-dungeon` | its island's band | its Boss | nothing more | none | an Elite Dungeon |
 | An Elite Dungeon at Elite or Abyss, only this week's of that tier | the same | every foe at 26 or 30 | its Boss | the week's | the week's | the week's dungeon |
 | A playlist's run of any Elite Dungeon, at Elite or Abyss | the same | every foe at one of its bands' levels | its Boss | the playlist's daily, and a clear toward its weekly, once a run | the day's (and at Abyss one more) | the playlist's band |
@@ -1135,7 +1135,7 @@ as standing none (`readDungeon`).
 - A landmark's storey is its first solid's (the wire gives a landmark no height of its own).
 - What a dungeon costs: `load_of_opening_the_deepest_dungeons` (`room-wasm/src/load_tests.rs`, ignored, run by hand
   in release) prints the slowest forge and the slowest opening (ground, navmesh bake, garrison and encounters) over
-  the 18 Elite Dungeons, the largest and deepest a room opens.
+  the 18 Elite Dungeons.
 - The navmesh reads its ground between the cells' centres, but never blended across an edge higher than a body's
   step (`edged_height_at`), so a path over a room standing on a room below keeps to its own floor.
 - The dread is drawn by cell, not round the props: a mark or eyes may stand on a wall behind a prop, and a pool under

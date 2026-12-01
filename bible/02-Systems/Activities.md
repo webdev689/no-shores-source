@@ -438,9 +438,9 @@ keep their engine ([[The Journal Holds the Quests, the Bounties at Its Side and 
   ([[Menu]], "Acquired";
   [[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]).
 - **At sea** the sea's room keeps its sailors' characters ([[Accounts]], "At sea") and counts each captain's ship
-  that goes down, sunk or taken (a ship taken is scuttled once her boarders leave her), on the character it keeps for
-  each player who fought her, once each however often they are listed, by the water she went down in (its
-  continent's id, none off every water) and her captain's rank, on the sea's day (`Sea::count_down`,
+  that goes down, sunk or taken (a ship taken is scuttled once its boarders leave it), on the character it keeps for
+  each player who fought it, once each however often they are listed, by the water it went down in (its
+  continent's id, none off every water) and its captain's rank, on the sea's day (`Sea::count_down`,
   `gear::objectives::count_ship_down`), one fighting on a captain's deck among them: stepping off, they keep it
   (`step_off`). A count that moves is saved and sent to the player at once, their gear written at the sea's minute so
   its bounties are the day's (`sea_gear_bytes`), by a room that holds that sailor alone, so it carries their own

@@ -117,9 +117,10 @@ interface, the Test Ground's and the editors' panels too, is laid at the ratio i
   page keeps a key's own work (scroll, find, the focus moving) from every key of the game's unless words are typed,
   the browser's shortcuts and function keys aside, and a wheel's and a right click's on the canvas always.
 - **What the game finds in the worker** stands in for the page (`pageAway`): storage read there and each change sent
-  to the page's at once; the page's address, its size, its media queries and its document; the pads, as the page read
-  them each frame (`navigator.getGamepads`, which a worker lacks); the canvas, its pointer's lock and capture asked of
-  the page. The game's own code runs unchanged: the stand-ins answer as a page's do.
+  to the page's at once, a save the game makes as the tab closes among them; the page's address, its size, its media
+  queries and its document; the pads, as the page read them each frame (`navigator.getGamepads`, which a worker lacks);
+  the canvas, its pointer's lock and capture asked of the page. The game's own code runs unchanged: the stand-ins answer
+  as a page's do.
 - **Sound** is made on the page's audio, its cues sent ahead by the worker (`soundAway`, `AudioHost`): every node,
   parameter and buffer the game's sound code makes there is a number the page keeps, each call sent with the rest of
   its task's and carried out on the page; the page's clock is sent back now and then, and the worker runs it on
@@ -679,19 +680,19 @@ sails out from its berth ("Landings").
   `plus/notices.ts`) for 6 s, several at once: who joins the fight ("Player 4 joined the fight.", "The Tithe Schooner
   joined the fight.", its hull as the room tells it), a captain striking ("The Tithe Brig gives up.
   …"), the boarding ("Boarders away."), a piece of what floats gathered that gave nothing ("No room for the chest.";
-  what one held goes to the Acquired feed, [[Interface]]), and washing up ("Your ship went down. Washed up at Sunspire.
-  Your ship lies in its roadstead.", or "Beaten aboard the ship. …"). Washed up, the fight's view goes back up, the ship
-  lies where the room moored it, and once the landmass of that port city is open the player walks into its social space
-  behind the veil, in the same words ("Washed up at Sunspire. Your ship lies in its roadstead."), standing there as on
-  arriving (`flow.ts`, `wash-up`). Manage's panel shows the ship's hull, canvas and men (men only once its build has a
-  crew) as the sea keeps them, its voyage's state under "Now", and a Repair part: R asks for its repair, which the panel
-  shows with its seconds left ("Repairing · 13 s"), "The ship is whole", or where it is had ("Repair: free, at rest
-  within 3 km of a port city", the rules' own reach from the waters' table; out of the sea, "Repair at sea, near a port
-  city"). The chase's meeting reach and the voyage's hold reach come from that table too (`SeaFacts`); it holds every
-  ship's name as well, which the page's own names (`shipBars.ts` `shipName`) are tested against. A voyage set at Elite
-  or Abyss sails the one sea, `sea`, at Normal, as every voyage does; its tier sets the places it lands at. The
-  ship's voyage sails at the way its kept canvas leaves it, as the room sails it (`seaLaw.ts` `followed`). Back at sea
-  after a session, it lies where the room last kept it.
+  what one held goes to the Acquired feed, [[Menu]], "Acquired"), and washing up ("Your ship went down. Washed up at
+  Sunspire. Your ship lies in its roadstead.", or "Beaten aboard the ship. …"). Washed up, the fight's view goes back
+  up, the ship lies where the room moored it, and once the landmass of that port city is open the player walks into its
+  social space behind the veil, in the same words ("Washed up at Sunspire. Your ship lies in its roadstead."), standing
+  there as on arriving (`flow.ts`, `wash-up`). Manage's panel shows the ship's hull, canvas and men (men only once its
+  build has a crew) as the sea keeps them, its voyage's state under "Now", and a Repair part: R asks for its repair,
+  which the panel shows with its seconds left ("Repairing · 13 s"), "The ship is whole", or where it is had ("Repair:
+  free, at rest within 3 km of a port city", the rules' own reach from the waters' table; out of the sea, "Repair at
+  sea, near a port city"). The chase's meeting reach and the voyage's hold reach come from that table too (`SeaFacts`);
+  it holds every ship's name as well, which the page's own names (`shipBars.ts` `shipName`) are tested against. A voyage
+  set at Elite or Abyss sails the one sea, `sea`, at Normal, as every voyage does; its tier sets the places it lands at.
+  The ship's voyage sails at the way its kept canvas leaves it, as the room sails it (`seaLaw.ts` `followed`). Back at
+  sea after a session, it lies where the room last kept it.
 - **Friendly ships** sail between the three port cities all the time ([[World Map]], "Traffic";
   `friendlyShips.ts`). The game asks the waters' rules where they are at world time, seconds since the Unix epoch by
   the browser's clock (the sea room sends none), four times a second within the sea view's reach of the ship (its far
@@ -833,7 +834,7 @@ the pictures and probes of the [[Toolkit]] do.
   makes the player a guest or keeps their session, and the node's room keeps their character. A page with no session
   (the accounts out of reach, or a local server with no `?accounts=`) is sent away by each room that keeps characters
   five seconds after it joins, as from a shut gate: "Sign in to play online.". Their gear shows in
-  the menu ([[Interface]]), I for Character and O for Inventory, and its presses ride their inputs as asks. Played
+  the menu ([[Menu]]), I for Character and O for Inventory, and its presses ride their inputs as asks. Played
   alone, the room in the game's worker keeps no gear.
 - **A run's room** ([[Activities]]) is its dungeon's room's name and an instance (`runOf`): eight letters or digits
   the page draws at random (`runInstance`). A company member's run of the same dungeon at the same tier is found
@@ -1012,7 +1013,6 @@ the arriving player's view blinks open: dark for 0.3 s, open to 15% dark by 0.5 
 
 ## Limits
 
-- A save the game makes as the tab closes is sent from the worker to the page's storage.
 - The samples of a sound the game fills itself are held twice: copied to the page, not moved. A recording is held
   once, on the page, the worker keeping only its shape and how it measures ([[Interface]], "How recordings load").
 - A browser that cannot hand its canvas to a worker says so and does not start.
