@@ -21,6 +21,8 @@ export interface ModuleFlame {
 export interface FlamesFound {
   readonly flames: readonly ModuleFlame[];
   readonly burnt: ReadonlySet<number>;
+  /** The triangles of its enclosed lights' glass (`isGlass`): a lantern's, lit as a lantern, never as a fire. */
+  readonly glass: ReadonlySet<number>;
 }
 
 /** How much taller than wide a piece stands at the least to be a flame: a wall brazier's, the squattest, is 1.3. */
@@ -52,7 +54,9 @@ export function flamesIn(
   triangles: ArrayLike<number>,
   lit: (triangle: number) => boolean = () => true,
 ): FlamesFound {
-  const pieces = piecesOf(positions, triangles, lit).filter((piece) => isFlame(piece, positions));
+  const all = piecesOf(positions, triangles, lit);
+  const pieces = all.filter((piece) => isFlame(piece, positions));
+  const glass = new Set(all.filter((piece) => isGlass(piece, positions)).flatMap((piece) => piece.triangles));
   // A brazier's flame is several tongues, each its own piece: those whose boxes meet, or whose feet stand close, are
   // one fire.
   const fires: Piece[] = [];
@@ -79,6 +83,7 @@ export function flamesIn(
       sizeM: box[5]! - box[2]!,
     })),
     burnt: new Set(fires.flatMap((fire) => fire.triangles)),
+    glass,
   };
 }
 
@@ -165,10 +170,30 @@ function isFlame({ box, corners }: Piece, positions: ArrayLike<number>): boolean
   return Math.max(spread(0), spread(1)) <= POINT_MOST * wide;
 }
 
+/** How wide at its top, as a share of its widest, a piece that is no flame stands at the least to be a lantern's glass
+ *  (a box, 1): a brazier's coals and a ball of glow narrow to their top (0.5 at the most among the modules). */
+const GLASS_TOP_LEAST = 0.9;
+
+/** Whether a piece of glow is an enclosed light's glass: no flame, as tall as it is wide at the least, and as wide at
+ *  its top as anywhere. */
+function isGlass(piece: Piece, positions: ArrayLike<number>): boolean {
+  const { box, corners } = piece;
+  const wide = Math.max(box[3]! - box[0]!, box[4]! - box[1]!);
+  const tall = box[5]! - box[2]!;
+  if (tall < wide || isFlame(piece, positions)) return false;
+  const high = corners.filter((corner) => (positions[corner * 3 + 2] ?? 0) >= box[5]! - POINT_SHARE * tall);
+  const spread = (axis: number) => {
+    const values = high.map((corner) => positions[corner * 3 + axis] ?? 0);
+    return Math.max(...values) - Math.min(...values);
+  };
+  return Math.max(spread(0), spread(1)) >= GLASS_TOP_LEAST * wide;
+}
+
 /** A module's flames, and for each of its glowing groups the triangles they stood in. */
 export interface ModuleFlames {
   readonly flames: readonly ModuleFlame[];
   readonly burnt: ReadonlyMap<number, ReadonlySet<number>>;
+  readonly glass: ReadonlyMap<number, ReadonlySet<number>>;
 }
 
 const known = new Map<number, ModuleFlames>();
@@ -178,7 +203,7 @@ export function moduleFlames(module: number): ModuleFlames | null {
   const kept = known.get(module);
   if (kept) return kept;
   const flames: ModuleFlame[] = [];
-  const burnt = new Map<number, ReadonlySet<number>>();
+  const [burnt, glass] = [new Map<number, ReadonlySet<number>>(), new Map<number, ReadonlySet<number>>()];
   for (const [group, material] of moduleShape(module).materials.entries()) {
     if (material !== 'glow') continue;
     const mesh = moduleMesh(module, group);
@@ -186,8 +211,9 @@ export function moduleFlames(module: number): ModuleFlames | null {
     const found = flamesIn(mesh.positions, mesh.triangles);
     flames.push(...found.flames);
     burnt.set(group, found.burnt);
+    glass.set(group, found.glass);
   }
-  const found = { flames, burnt };
+  const found = { flames, burnt, glass };
   known.set(module, found);
   return found;
 }
