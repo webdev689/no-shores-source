@@ -492,6 +492,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[The Reddit App Updates on Each Merge]]
 - [[The Subreddit Gets a Deep Audit and a Design Pass to Draw Players In]]
 - [[The Website Links the Subreddit Beside the Discord]]
+- [[Wildlife Roams as Fodder - Giant Rats, Bats, Spiders and Scorpions]]
 
 ## Claude's calls
 

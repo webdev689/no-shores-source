@@ -1384,6 +1384,220 @@
       "picked": 535320
     },
     {
+      "id": "foe.rat.alert",
+      "use": "A giant rat squeaks as it spots the player",
+      "query": "rat squeak",
+      "seconds": [
+        0.1,
+        2.0
+      ],
+      "skip": [
+        288941,
+        445958,
+        468442
+      ],
+      "picked": 536753
+    },
+    {
+      "id": "foe.rat.attack",
+      "use": "A giant rat hisses as it bites",
+      "query": "rodent",
+      "seconds": [
+        0.1,
+        2.0
+      ],
+      "skip": [
+        435748,
+        800274,
+        860985
+      ],
+      "picked": 798054
+    },
+    {
+      "id": "foe.rat.hurt",
+      "use": "A giant rat squeals, struck",
+      "query": "rat squeal",
+      "seconds": [
+        0.1,
+        1.5
+      ],
+      "skip": [
+        168567,
+        288941
+      ],
+      "picked": 468442
+    },
+    {
+      "id": "foe.rat.death",
+      "use": "A giant rat gives a dying squeal",
+      "query": "rat squeal death",
+      "seconds": [
+        0.3,
+        3.0
+      ],
+      "picked": 168567
+    },
+    {
+      "id": "foe.bat.alert",
+      "use": "A giant bat screeches as it spots the player",
+      "query": "bat screech",
+      "seconds": [
+        0.1,
+        2.0
+      ],
+      "skip": [
+        445958
+      ],
+      "picked": 788212
+    },
+    {
+      "id": "foe.bat.attack",
+      "use": "A giant bat chitters as it bites",
+      "query": "bat",
+      "seconds": [
+        0.1,
+        2.0
+      ],
+      "skip": [
+        71168,
+        684607,
+        851452
+      ],
+      "picked": 223608
+    },
+    {
+      "id": "foe.bat.hurt",
+      "use": "A giant bat shrieks, struck",
+      "query": "bat squeak",
+      "seconds": [
+        0.1,
+        1.5
+      ],
+      "skip": [
+        468442
+      ],
+      "picked": 445958
+    },
+    {
+      "id": "foe.bat.death",
+      "use": "A giant bat gives a dying shriek",
+      "query": "screech",
+      "seconds": [
+        0.3,
+        3.0
+      ],
+      "skip": [
+        128530,
+        383084,
+        872582
+      ],
+      "picked": 170154
+    },
+    {
+      "id": "foe.spider.alert",
+      "use": "A giant spider hisses as it spots the player",
+      "query": "spider hiss",
+      "seconds": [
+        0.1,
+        2.0
+      ],
+      "picked": 760564
+    },
+    {
+      "id": "foe.spider.attack",
+      "use": "A giant spider chitters as it bites",
+      "query": "creature hiss",
+      "seconds": [
+        0.1,
+        2.0
+      ],
+      "skip": [
+        874259
+      ],
+      "picked": 557554
+    },
+    {
+      "id": "foe.spider.hurt",
+      "use": "A giant spider screeches, struck",
+      "query": "insect screech",
+      "seconds": [
+        0.1,
+        1.5
+      ],
+      "picked": 502211
+    },
+    {
+      "id": "foe.spider.death",
+      "use": "A giant spider dies with a wet crunch",
+      "query": "insect death",
+      "seconds": [
+        0.3,
+        3.0
+      ],
+      "skip": [
+        167073,
+        244495
+      ],
+      "picked": 414746
+    },
+    {
+      "id": "foe.scorpion.alert",
+      "use": "A giant scorpion clicks its claws as it spots the player",
+      "query": "insect click",
+      "seconds": [
+        0.1,
+        2.0
+      ],
+      "skip": [
+        674028,
+        866472
+      ],
+      "picked": 194145
+    },
+    {
+      "id": "foe.scorpion.attack",
+      "use": "A giant scorpion rattles as it stings",
+      "query": "rattle",
+      "seconds": [
+        0.1,
+        2.0
+      ],
+      "skip": [
+        138327,
+        164650,
+        861004
+      ],
+      "picked": 87583
+    },
+    {
+      "id": "foe.scorpion.hurt",
+      "use": "A giant scorpion hisses, struck",
+      "query": "insect hiss",
+      "seconds": [
+        0.1,
+        1.5
+      ],
+      "skip": [
+        205754
+      ],
+      "picked": 760564
+    },
+    {
+      "id": "foe.scorpion.death",
+      "use": "A giant scorpion dies with a crack of its shell",
+      "query": "shell crack",
+      "seconds": [
+        0.3,
+        3.0
+      ],
+      "skip": [
+        150479,
+        336632,
+        390321
+      ],
+      "picked": 627927
+    },
+    {
       "id": "arrival.airship.engine",
       "use": "A Grey Tithe airship's combustible thrusters: rumbling as it comes in, opening up as it flies on",
       "query": "rocket engine",

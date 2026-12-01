@@ -117,6 +117,9 @@ pub fn open_node(text: &[u8]) -> bool {
             node.breakables.into_iter().map(|each| (each.kind, each.at, each.boxes)).collect();
         room.lay_breakables(&laid);
     }
+    // Its dens lie clear of its sites, places, landings and public events, so they are laid once all are set; and
+    // after its dungeons' entrances, which keep clear of its sites, so the dens move none of them.
+    room.lay_dens();
     if node.kind == NodeKind::Dungeon {
         room.lay_elite_entrance(&node.id);
     }

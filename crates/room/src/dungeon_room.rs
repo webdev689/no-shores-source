@@ -8,7 +8,7 @@
 //! clear pays (`run_room.rs`).
 
 use crate::dungeon_lines::clear_of;
-use crate::garrison::{DUNGEON, Post, draws_of, index, node_seed};
+use crate::garrison::{DUNGEON, Post, draws_of, index, node_seed, pack_rooms};
 use crate::run::Run;
 use crate::{Floor, NODE_FOES_MOST, PlayerId, Room};
 use ::foes::Rank::{self, Miniboss};
@@ -255,9 +255,9 @@ impl Room {
     }
 
     /// Posts the end foe alone at the end room's middle, facing the way in, and a band drawn from the dungeon garrison
-    /// in each room `band_rooms` names, each foe on a cell nearest its room's middle facing out from it; then girds and
-    /// stands them as any garrison, and lays the cache by the end foe. Answers each band's post by its number, with its
-    /// room.
+    /// in each room `band_rooms` names (one time in four Wildlife's pack of as many, `packs.rs`), each foe on a cell
+    /// nearest its room's middle facing out from it; then girds and stands them as any garrison, and lays the cache by
+    /// the end foe. Answers each band's post by its number, with its room.
     pub(crate) fn stand_dungeon_garrison(
         &mut self,
         dungeon: &Dungeon,
@@ -315,6 +315,15 @@ impl Room {
                 anchor: None,
                 arrival: false,
             });
+        }
+        // Drawn after the bands, from a stream of their own, so every room's band stays as it was drawn.
+        let rooms: Vec<(usize, usize)> =
+            bands.iter().map(|&(post, room)| (room, self.garrison[post].members.len())).collect();
+        for (&(post, room), pack) in bands.iter().zip(pack_rooms(self.world_seed, &rooms)) {
+            let Some(pack) = pack.filter(|_| room != end) else { continue };
+            for (member, (number, rank)) in self.garrison[post].members.iter_mut().zip(pack.members) {
+                (member.0, member.1) = (number, rank);
+            }
         }
         self.gird_and_stand(levels);
         self.cache = cache_by(&self.floor, dungeon, reeve);

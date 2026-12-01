@@ -9,6 +9,8 @@ import { rosterOf } from '../rules/roster.ts';
 import type { Fighting, KeptFoe } from './fighting.ts';
 import { Flashes } from './flashes.ts';
 import { FoeFigures } from './foeFigures.ts';
+import { beastStature } from './beasts.ts';
+import { overheadMarks } from './overheads.ts';
 import { latticeWaves } from './latticeLooks.ts';
 import { blowPhase } from './latticeStrikes.ts';
 
@@ -423,4 +425,50 @@ test('a Lattice foe’s telegraphed blow strikes and lands once the rules end it
     drawn.some(({ anim, phase }) => anim === 'husk_lunge' && phase === 'strike');
   assert.ok(!struck(played({ kind: 'idle' }, 20)), 'a feint strikes nothing');
   assert.ok(!struck(played({ kind: 'idle' }, null, 'aimed')), 'nor does an aimed shot, drawn and loosed');
+});
+
+const GIANT_RAT = 50;
+/** A giant rat (Wildlife) where `fightWith` stands its Collector, Minor, doing `action`. */
+function ratFight(action?: KeptFoe['view']['action']) {
+  const fight = fightWith(3, -4, 10);
+  const kept = fight.foes.get(7);
+  if (kept)
+    fight.foes.set(7, {
+      ...kept,
+      type: GIANT_RAT,
+      rank: 1,
+      faction: 4,
+      view: action ? { ...kept.view, action } : kept.view,
+    });
+  return fight;
+}
+
+test('a beast plays and warms its own five moves, and is marked by its own height', () => {
+  const warmed: string[] = [];
+  const watching = {
+    ...forge,
+    warm: (_dress: unknown, anims: () => string[]) => warmed.push(...anims()),
+  } as unknown as Cards;
+  const figures = new FoeFigures(roster);
+  figures.cards(ratFight(), watching, { x: 0, y: 0 }, 0, 1, 1 / 60, new Flashes());
+  assert.equal(figures.placed.get(7)?.anim, 'rat_idle');
+  assert.deepEqual(warmed, ['rat_idle', 'rat_walk', 'rat_attack', 'rat_hurt', 'rat_death']);
+  const [marked] = figures.marked(ratFight());
+  assert.equal(marked?.stature, beastStature(GIANT_RAT), 'its bar over its own height');
+  assert.equal(figures.marked(fightWith(3, -4, 10))[0]?.stature, undefined, 'a Collector stands a man');
+});
+
+test('a staggered beast’s stars circle over its own height, not a man’s', () => {
+  const figures = new FoeFigures(roster);
+  const staggered = { kind: 'staggered', left: 20, cause: 'poise' } as const;
+  figures.cards(ratFight(staggered), forge, { x: 0, y: 0 }, 0, 1, 1 / 60, new Flashes());
+  const eye = [0, 0, 1.6] as const;
+  const expected: number[] = [];
+  const feet = figures.placed.get(7);
+  overheadMarks(expected, [feet?.x ?? 0, feet?.y ?? 0, feet?.z ?? 0], eye, 0, {
+    staggered: true,
+    exposed: false,
+    size: beastStature(GIANT_RAT) ?? 1,
+  });
+  assert.deepEqual(figures.overheads(eye, 0), expected);
 });
