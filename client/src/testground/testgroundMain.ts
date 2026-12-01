@@ -98,11 +98,13 @@ async function start(): Promise<void> {
   );
   movement.setCourse(STOOD);
   // The fight's rules and a room in the page are the room crate itself, in WebAssembly.
+  // Each part has an instance of its own, made asynchronously: Chromium refuses a module this size made on the page.
   const roomModule = await WebAssembly.compile(await (await fetchRoomWasm(import.meta.env.BASE_URL)).arrayBuffer());
-  const combatRules = startCombatRules(roomModule);
+  const roomInstance = () => WebAssembly.instantiate(roomModule, {});
+  const combatRules = startCombatRules(await roomInstance());
   combatRules.setCourse(STOOD);
   // Each foe's name and hands are the rules' roster's; its type's dress is made once.
-  const roster = rosterOf(roomModule);
+  const roster = rosterOf(await roomInstance());
   // The fight's display is drawn by the game over the view, in an interface of its own the view's size; it hears
   // nothing. The panels either side hear the canvas.
   let ui: Interface | null = null;
@@ -276,7 +278,10 @@ async function start(): Promise<void> {
   };
   const link = roomUrl
     ? await RoomConnection.open(roomUrl, received, gearReceived)
-    : LocalRoom.open(roomModule, START, STOOD, received, gearReceived, { stall: STALL, nodes: RESOURCE_NODES });
+    : LocalRoom.open(await roomInstance(), START, STOOD, received, gearReceived, {
+        stall: STALL,
+        nodes: RESOURCE_NODES,
+      });
   const fighting = new Fighting(combatRules, link);
   fight = fighting;
   // The room in the page runs one tick at once, so the player's fighter and gear are known before they first play.

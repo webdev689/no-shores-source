@@ -2,6 +2,7 @@ import { PROTOCOL } from '../../../generated/messages/ts/version.ts';
 import { FIGHTER_FLOATS, GLANCE_FLOATS, INTENT_FLOATS } from './fighters.ts';
 import { type Block, blockFloats } from './movementRules.ts';
 import { BrokenCourse, type LaidBox } from './brokenCourse.ts';
+import { exportsOf } from '../../../server/roomExports.ts';
 
 /** The address of the room's rules a page serves under `base`. It names the protocol, which hashes the fight's
  *  layouts, so a cache never hands a new page an old `room.wasm`. */
@@ -153,8 +154,8 @@ export function checkSizes(sizes: CombatSizes): void {
 
 /** Starts the fight's rules from the compiled `room-wasm` module; refused, with a word why, if they are not the
  *  page's own. */
-export function startCombatRules(module: WebAssembly.Module): CombatRules {
-  const exports = new WebAssembly.Instance(module, {}).exports as unknown as FightExports;
+export function startCombatRules(module: WebAssembly.Module | WebAssembly.Instance): CombatRules {
+  const exports = exportsOf(module) as unknown as FightExports;
   const lend = <T>(bytes: Uint8Array, use: (address: number) => T): T => {
     const address = exports.reserve(bytes.length);
     new Uint8Array(exports.memory.buffer, address, bytes.length).set(bytes);

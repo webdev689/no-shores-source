@@ -15,7 +15,9 @@ import { InspectWindow } from './social/inspectWindow.ts';
 import { INSPECTED } from './social/socialShots.ts';
 
 // The fight numbers are the room's rules', as in the game.
-setItemRules(startCombatRules(await WebAssembly.compileStreaming(fetchRoomWasm(import.meta.env.BASE_URL))));
+setItemRules(
+  startCombatRules((await WebAssembly.instantiateStreaming(fetchRoomWasm(import.meta.env.BASE_URL), {})).instance),
+);
 
 /** A column of `traits` (an upgrade's none) of a kind, unlocked at `xp`, costing a Legendary's node. */
 const column = (kind: number, traits: readonly string[], unlocks: number, last = false): GearColumn => ({
