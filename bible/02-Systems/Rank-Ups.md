@@ -6,6 +6,8 @@ code:
   - client/src/game/rankUps.ts#RankWatch
   - client/src/game/rankNotice.ts#rankNoticeNode
   - client/src/game/xpBar.ts#XpBar
+  - content/gear/emblems.json
+  - content/gear/shipyard.json
 ---
 # Rank-Ups
 

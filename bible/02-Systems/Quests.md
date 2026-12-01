@@ -94,6 +94,15 @@ code:
   - client/src/city/doorModule.ts#lightDoorModule
   - client/src/game/welcome/kerraCall.ts
   - client/src/game/welcome/framing.ts
+  - content/gear/factions.json
+  - content/gear/resources.json
+  - content/arts/arts.json
+  - content/quests/missions.json
+  - server/roomNames.ts
+  - content/story/underDowns.json
+  - client/src/game/reels/reelPlayer.ts
+  - client/src/game/quests/waypoint.ts
+  - crates/protocol/gear.fbs
 ---
 # Quests
 
@@ -228,14 +237,14 @@ before the player until it ends; a menu opened mid-call holds her words where th
 She sets out 11 m off, from the way to the town's middle (else the first way round of dry ground on the player's floor,
 every metre of it in clear sight of them), and walks at the stranger's pace to 2.2 m before them; the player is turned
 to see her come, never finding her beside them. From the moment she sets out the keys are held, as for the welcome after
-the shore: no key moves, looks or acts but Continue, Escape and the menu keys, so W and S walk no one while her replies
-wait (they move the choice, [[Speech]]). The town's murmur draws back (every other one of its folk heard) and the
-story's theme rises softly in its quiet layers.
+the shore ([[Prologue]], "After the shore"): no key moves, looks or acts but Continue, Escape and the menu keys, so W
+and S walk no one while her replies wait (they move the choice, [[Speech]]). The town's murmur draws back (every other
+one of its folk heard) and the story's theme rises softly in its quiet layers.
 
-As she stops before them they are framed face to face as after the shore (`framing.ts`), the pair's lamp over them,
-the HUD hidden as in any cutscene. Her greeting is said in the dialogue box; for her first talk her own line leads into
-the introduction, and once it is moved on (Continue, or Auto's hold) the reel plays as a scene
-(`game/reels/reelPlayer.ts`, the owner's timing in
+As she stops before them they are framed face to face as after the shore ([[Prologue]], "After the shore";
+`framing.ts`), the pair's lamp over them, the HUD hidden as in any cutscene. Her greeting is said in the dialogue box;
+for her first talk her own line leads into the introduction, and once it is moved on (Continue, or Auto's hold) the reel
+plays as a scene (`game/reels/reelPlayer.ts`, the owner's timing in
 [[Mission 1 Is Claude's to Build in Full, Its Introduction Runs Longer, and Hask Wears Tithe Gear]]):
 the framed pair fades to black over 1.2 s as the town's murmur falls away; the
 black holds 0.6 s as the first plate's sounds and the story's song come in; the first plate rises out of it over 2.5 s,
@@ -354,13 +363,14 @@ apart ([[A Lesson's Steps Tick in the Tracker Alone, Not at the Foot]]); the tas
   the fight's own task: the step, then the way home. A Tithe ship met during the lesson is fought on its own task.
 - **Bring it home**: docking at Overlook enters its social space, which meets it.
 
-Each lesson's task pays a mission's clear as it is done, as every task that sends the player out does. A save kept
-before the lessons keeps its place by its task's id: one on the round rides once it is done, one on **Take your ship**
-or later is not sent back, and one that pledges midway through a lesson walks its house's road from then on.
+Each lesson's task pays a mission's clear as it is done, as every task that sends the player out does. A save keeps
+its place by its task's id, whatever tasks stand before it: one on the round rides once it is done, one on **Take your
+ship** or later is not sent back to **Ride the Bay**, and one that pledges midway through a lesson walks its house's
+road from then on.
 
 Every save keeps its place. A save on `arm-yourself` (a Melee weapon and the four armour pieces bought) reads on
 **Put them on** (its `was`), its counts at nothing. A save on **Put them on** never
-given the Weaponsmith's choice, is given the Ranged weapon the task asks for, free at her counter once, as her gift is
+given the Weaponsmith's choice is given the Ranged weapon the task asks for, free at her counter once, as her gift is
 (`give_gifts_due`). A save kept partway round the counters with no gift recorded is
 given, as it is read, the gift of each keeper it has heard, and the rest as it hears them. One who pledges
 before the round is done is given, as they pledge, every gift the opening's tasks still held, the Weaponsmith's choice
@@ -604,7 +614,7 @@ finished for good (`finish_quest`).
 |---|---|---|
 | Lanternfall (thunderlock), from 27 | The Cold Lantern in Saltmere's passages ([[Passages]]) | a lamp; 5 Kindles; 100 foes with a thunderlock; lamp 4 kindled |
 | Gullwing (bow), from 25 | The Storm-Split Stave, as the company fills the Spire in the Waking ([[Breaches]]), 1 in 10, once a week | Arlo Kestrel, the Stormcallers' keeper; 150 foes in the Saltgrass Downs downed by an aimed arrow; the Waking won again; the High Downs under a thunderstorm |
-| Driftwalkers (legs), from 20 | The Drift Soles, in the flotsam of an Elite, Miniboss or Boss ship the player sank ([[Naval Combat]]), 1 in 20 | the Armorsmith; five sea islands scavenged; 50 counters after a perfect dodge; a boarding won, its colours cut, without falling |
+| Driftwalkers (legs), from 20 | The Drift Soles, in the flotsam of an Elite, Miniboss or Boss ship the player sank ([[Sinking and Boarding]]), 1 in 20 | the Armorsmith; five sea islands scavenged; 50 counters after a perfect dodge; a boarding won, its colours cut, without falling |
 | The Reefwall (sword and shield), from 22 | The Armorsmith | Living Coral from Factor Odile Coralle at Elite ([[Dungeons]]), Reef Iron in the flotsam of a Boss ship (a Frigate) the player fought, the Old Boss from Marrow ([[Public Events]]); brought to the Armorsmith; 100 blows blocked with a sword and shield; 25 ripostes with one |
 | Deepwatch (staff), from 24 | The Mage | the Keeper's Lens from a reliquary past depth 10 in Saltmere's passages ([[Passages]]), the Lightship's Chain in the flotsam of any ship sunk in the Lattice's waters, the Drowned Log from Pearl-Keeper Isolde Varne at Elite; brought to the Mage; 100 Tenets in the Abyss Playlist |
 | Widow's Walk, Saltfang | Hidden missions | none: the mission gives it |

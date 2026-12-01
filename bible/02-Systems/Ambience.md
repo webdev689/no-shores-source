@@ -92,7 +92,7 @@ its every sound a Freesound recording the owner picked
   the fog's wind, the swell, hulls creaking all round, a slap, one bell and no voice; the ledger, its pen laid down,
   the room's air, the wind outside, timbers settling and dust sifting down; the two ports the desert's sand on the
   left, snow, ice cracking and singing and a cold sea on the right; Overlook the surf and the swell at night, the
-  beacon's fire high and far, a ship's bell twice as she comes in; Thule's orders the mine's air and the pit's low hum
+  beacon's fire high and far, a ship's bell twice as it comes in; Thule's orders the mine's air and the pit's low hum
   growing, water dripping, dust falling now and then. Every sound is a recording the owner picked for the world, the
   sea, the story or a Breach (the room's air the drowned chapel's, the hum the Spire's), never one synthesised
   ([[Every Sound Comes From Freesound, and the Music Rests Between Pieces]]); a sound with no pick (a candle, paper,

@@ -140,13 +140,13 @@ on Cloudflare.
   ground there where it stands clear, else on the ground under them, facing as they faced, seen by everyone in the room,
   and a page's ride is let through only from within 4 m of it, 2 m up or down.
 - **The whistle** (ask 102, heard at once and answered with no word) begins for one on foot with a horse to ride whose
-  horse is not already coming. They stand still on the ground, alive, doing nothing of the fight's and casting nothing.
-  Moving, leaving the ground, any action of the fight's, a cast or a fall stops it. While it lasts the room shows them
-  in `whistle`, its four frames over its 120 ticks, and it never shows a page's whistle otherwise. At its end the horse
-  gallops from where it stands, when that is within 40 m on a clear way. Else it tries 40 m behind the bearing the
-  player last looked along, then 30, 20 and 12 m. It tries behind first, then 30, 60 and 90 degrees to either side,
-  never ahead, each on the player's own level first and then on higher ground there. Else it stands called at their
-  side at once. A way is clear tried at every stride of the
+  horse is not already coming, only while they stand still on the ground, alive, doing nothing of the fight's and
+  casting nothing (`whistles_on`). Moving, leaving the ground, any action of the fight's, a cast or a fall stops it.
+  While it lasts the room shows them in `whistle`, its four frames over its 120 ticks, and it never shows a page's
+  whistle otherwise. At its end the horse gallops from where it stands, when that is within 40 m on a clear way. Else it
+  tries 40 m behind the bearing the player last looked along, then 30, 20 and 12 m. It tries behind first, then
+  30, 60 and 90 degrees to either side, never ahead, each on the player's own level first and then on higher ground
+  there. Else it stands called at their side at once. A way is clear tried at every stride of the
   gallop (0.2 m), as it runs it: no wall across it, room for the horse's 1.6 m there among the blocks, no rise or drop
   steeper than a body walks, ground over the sea on land and an island, and inside the section where the room has one,
   the way ending within 2 m of the player's level, so a horse on the ground under a bridge or another floor is not
@@ -374,7 +374,8 @@ will take it, by the room's own tick.
   soon fights come, when the first ship is sighted, how long ships stay in sight and how long a voyage is held under
   ×60. Its players are 20 in each kind of water of the world's layout, each voyaging at ×60 straight out 150 km and
   back for ten minutes: sailing on whatever they sight, chasing every ship they sight (the room told), or turning away
-  from a ship coming for them. It asserts nothing.
+  from a ship coming for them. It prints those figures, and asserts only that it set players out and that no
+  player's first fight begins in home waters.
 - **How its fights end** ([[Sinking and Boarding]]; [[Naval Combat]], "Many in a fight"): a fight holds any number of
   players (`battle.rs`), joined by a player not fighting or a hostile ship at sea within 750 m of it; a captain's ship
   that sinks lays what floats for each player who fought it (`flotsam.rs`); a struck captain may be boarded, its deck a
@@ -1024,6 +1025,8 @@ so every decision is Rust and the shell only carries bytes and time.
   sea, or one of its company's.
 - A landing is judged by the island the ship lies off, not by the side of it the page shows, so a player may land at
   any node of an island they have sailed to.
+- A full sea of sockets each asking for the costliest course it may holds about a third of the sea's time: 40
+  snapshots a second against 57, with 63 such sockets on the local runtime (tested offline).
 - The first whole snapshots after a join can be larger than a datagram's 1,100 bytes. `node tools/wireSizes.mjs`
   prints what every node's room that takes players sends a tick with its garrison and one player running and
   swinging, raw and as the WebSocket deflates it.

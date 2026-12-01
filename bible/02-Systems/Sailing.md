@@ -216,8 +216,8 @@ picture's grain, the picture's lightness about its mean kept:
   and brighter against the dark, glowing amber, brightest at its middle, and a soft halo stands round it, brighter at
   night (`ShipModels`). Its glass and its light, a lamp ([[Sky]], "Lamps at sea"), flicker alike as a lantern, seeded by
   the ship (`shipSeed`: its hull and its slot of that hull's model), so no two ships drawn in a frame flicker in step;
-  its light falls on its deck and hull, the sea round it and the people aboard. Her other lanterns, at her quarters and
-  her door ([[Hulls]], "Lanterns"), burn and light alike. A ship settled more than three metres into the sea, sinking, a
+  its light falls on its deck and hull, the sea round it and the people aboard. Its other lanterns, at its quarters and
+  its door ([[Hulls]], "Lanterns"), burn and light alike. A ship settled more than three metres into the sea, sinking, a
   wreck, and a ship running dark ("Lanterns at night") have their lanterns out
   ([[Every Light Is Redesigned and Animated, and Each Casts Light]], [[Lights as Claude Builds Them]]).
 - **Its stripe** is 0.6 m deep along the line through the mouths of its upper tier of guns, rising with its sheer.
@@ -322,21 +322,22 @@ the ports, the Sloops moored at Overlook's pier, the players' ships and hostile 
 through the dusk with the lamps ([[Sky]], "Lamps at sea").
 
 - **Who runs dark.** The Grey Tithe's ships sail with their lanterns out ([[Pirates Are Replaced by the Grey Tithe]]),
-  and a friendly ship running from an attack puts hers out: a merchant fleeing the Tithe ship she clashed with, as the
-  room sends her (`Friendly.dark`), and a friendly captain fleeing in a player's fight (`runs_dark`).
-- **Her stern windows.** A lit ship's stern windows burn with her lanterns, and a dark ship's stay dark
+  and a friendly ship running from an attack puts its own out: a merchant fleeing the Tithe ship it clashed with, as the
+  room sends it (`Friendly.dark`), and a friendly captain fleeing in a player's fight (`runs_dark`).
+- **Its stern windows.** A lit ship's stern windows burn with its lanterns, and a dark ship's stay dark
   ([[Night Sight Reaches Every Sighting at Sea, Stern Windows Burn, and Fight Effects Improve]], [[Hulls]], "Stern
   windows").
 - **Near.** Each of a lit ship's lanterns is a lamp reaching 13 m, hung where the ship lies in the frame that draws
   it before that frame lights the sky's lamps, so its light never trails a moving ship (`ShipModels.hang`); the
-  nearest sixteen of the sky's lamps lit, lighting her deck and the water round her ("Its lanterns" above). A sea
+  nearest sixteen of the sky's lamps lit, lighting its deck and the water round it ("Its lanterns" above). A sea
   fight's flashes and fires light from the frame before, as the fight makes them while it draws.
-- **Far.** Past 45 m a lit ship shows up to four of her lanterns (her first, her last and spread between) as warm points
+- **Far.** Past 45 m a lit ship shows up to four of its lanterns (its first, its last and spread between) as warm points
   over the water, fading in over 45 m, half a metre across or 0.004 of their distance, whichever is more, so a ship
-  reads across the sea at night as her lanterns (`GlowPoints`).
+  reads across the sea at night as its lanterns (`GlowPoints`).
 - **Seen by them.** By night a lit ship is spotted far and a dark one only close ([[Naval Combat]], "Night sight"): by
   the captains in a fight, the player's marks, a player joining a clash, and a hostile ship choosing whom to come for. A
-  dark ship drawn past it is still clicked and chased
+  dark ship drawn farther off than a dark one is seen by night ([[Naval Combat]], "Night sight") is still clicked and
+  chased
   ([[The Sea Fight's Camera Keeps Its Zoom, and a Hostile Ship Seen by Night Is One to Click]]).
 
 ## Its deck

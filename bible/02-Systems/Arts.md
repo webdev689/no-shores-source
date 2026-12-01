@@ -89,7 +89,7 @@ asks for a cast, and how each spell looks.
   buy it there from their first rank."), and choosing it in a slot's flyout is refused before it is asked, with the
   refusal's sound and words. Until the room has said where the player stands, every Art shows level 1 with every
   core owned, so the screen locks nothing the room would allow.
-- **Tiles** are the menu's gear tiles ([[Interface]]), their bevel and glow in the Art's element where an item's are in
+- **Tiles** are the menu's gear tiles ([[Menu]]), their bevel and glow in the Art's element where an item's are in
   its rarity. A spell's tile is no press: it takes the focus for its card, and its key stands on a keycap centred
   under it, half over its frame, as on the bar. An empty Core slot keeps its frame whole and its mark faint.
 - **Cards.** Each spell, core and Art shows a card beside its row (the Arts' diamonds, the Anima and Tenets, the
@@ -158,7 +158,7 @@ asks for a cast, and how each spell looks.
 - **Worn and kept.** A character wears one Art, Storm from the start, and keeps for each Art a Core (three slots,
   each holding a core's place in its Art's list or nothing), a level from 1 to 5, XP toward the next and the
   cores it owns. All are saved with the character; a save without them wears Storm at level 1 with every Core
-  empty, one saved without levels owns what its Cores held
+  empty, one with no cores owned listed owns what its Cores held, one without levels starts every Art at level 1
   ([[Characters Made Before the Arts' Levels Start Every Art at Level 1]]), and a broken one is made whole
   on reading ([[Gear]]).
 - **Levels.** Kills fill the worn Art's bar, and its faction raises it a level for a price, a core of the

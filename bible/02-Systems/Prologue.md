@@ -389,7 +389,7 @@ the cutscenes, the camera's moves, the nameplate, the fires and the lines are th
   secret, and publishes the mesh, the light and the model to R2 from a second job that only uploads them
   ([[Toolchain]]). It keeps the layout it wrote (artifact `wreck-level`), which a commit takes whole once the run has
   published: a build on another machine can lay the ground a hair differently, and the game walks the ground the mesh
-  was built with. The layout holds the Brig's mainmast stump (`masts`, from `BRIG_MAINMAST_X` as her stern half lies)
+  was built with. The layout holds the Brig's mainmast stump (`masts`, from `BRIG_MAINMAST_X` as its stern half lies)
   and each boarder's rank as `wreck_level.py`'s zones give it.
 - **The layout** is `content/prologue/wreck.json`, written by the export: the mesh's and the light's keys on R2, the
   ground's blocks, each heap's block, the fires, where the sea is not drawn (`dry`), where the player wakes, the

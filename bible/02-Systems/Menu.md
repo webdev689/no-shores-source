@@ -55,13 +55,25 @@ code:
   - client/src/game/rosterRows.ts#actionsFor
   - client/src/game/playerDetails.ts#detailsNode
   - client/src/game/companyJoin.ts#companyJoin
-  - client/src/game/companyHud.ts#CompanyHud
   - client/src/game/appearanceButton.ts#emblemCard
   - client/src/game/appearance/appearancePage.ts#appearancePage
   - client/src/game/appearance/appearanceDisplay.ts#displayNode
   - client/src/game/appearance/bardingTile.ts#bardingPicture
   - client/src/forge/cosmetics.ts#rampOf
   - client/src/player/elementGlyphs.ts#elementSvg
+  - content/audio/sounds.json
+  - client/src/game/quests/activeQuest.ts
+  - client/src/game/compendium/kindGlyphs.ts
+  - client/src/game/compendium/furnitureTab.ts
+  - content/decor/unique.json
+  - client/src/game/decor/piecePicture.ts
+  - client/src/plus/sealShield.ts
+  - client/src/game/compendium/compendiumShots.ts
+  - client/src/game/compendium/loreForTests.ts
+  - tools/uiShot.mjs
+  - client/src/ui/interfaceSize.ts
+  - client/src/game/desktopSettings.ts
+  - client/src/game/gameplayChoices.ts
 ---
 # Menu
 
@@ -492,8 +504,6 @@ never while a press is held. Each press is an ask the room answers.
   as a trip to the hub opens Overlook's, and the one left put back should the join fail; the ship stays where it lies.
   In a fight at sea or fallen, the player goes to them once it is over. The Roster is asked for again every 15 seconds
   while it is seen.
-- **The company on the heads-up display**: each other member's nameplate under the place's name, with where they are,
-  and an invite waiting; it stands over the veil, so the company shows while the player travels.
 - **Settings** ([[The Key Strip Is a Compact Panel, a Held Key Leaves, and Settings Has Tabs]], `settingsPage.ts`) is
   set out in tabs, as other games set theirs out: Graphics, Audio, Controls, Gameplay and Account down a rail at its
   left, each its name in capitals at the names' size, the one shown a lit brass press edged with a brass bar, as the
