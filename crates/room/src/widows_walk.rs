@@ -370,7 +370,7 @@ impl Room {
         let at = walk.fires[fire].0;
         let out = bearing(middle, [at[0], at[1]]);
         // Along the shore one way or the other, whichever is dry, by turns.
-        let side = if walk.men.len() % 2 == 0 { 1.0 } else { -1.0 };
+        let side = if walk.men.len().is_multiple_of(2) { 1.0 } else { -1.0 };
         let start = |side: f64| {
             let along = out + side * core::f64::consts::FRAC_PI_2;
             [at[0] + libm::sin(along) * COME_ALONG_M, at[1] - libm::cos(along) * COME_ALONG_M]
