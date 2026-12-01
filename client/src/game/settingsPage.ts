@@ -15,6 +15,8 @@ import type { Kept } from '../network/accounts.ts';
 import { type ScreenMarked, markCharacters } from './characters/characterMark.ts';
 import { API_LIST, desktopNodes } from './desktopSettings.ts';
 import { bindingColumns, bindingWords } from './controlsSheet.ts';
+import { touchColumns } from './touchSheet.ts';
+import { PHONE } from '../player/phone.ts';
 import { fillNode } from './gearHold.ts';
 import { INK, words } from './gearNodes.ts';
 import type { PlainContext } from './menuPage.ts';
@@ -438,7 +440,8 @@ function controlsNode({ ui, room, sizes }: PlainContext, rebinding: Rebinding): 
   const said = bindingWords(rebinding);
   // The room the rail and its gap leave, less the panel's own padding and frame.
   const rail = sizes.name > 1 ? RAIL_WIDE + 20 : RAIL + 14;
-  const inside = Math.max(0, room.width - rail - 2 * 24 - 4);
+  // Stacked (a phone), the panel has the whole width, inside its narrower padding.
+  const inside = Math.max(0, room.width < STACK_BELOW ? room.width - 2 * 14 - 4 : room.width - rail - 2 * 24 - 4);
   const { node: pace, chosen } = choice(ui, DIALOGUE_LIST, dialoguePace(), PACES);
   if (chosen !== dialoguePace()) setDialoguePace(chosen === 'auto' ? 'auto' : 'click');
   const paceSaid = PACES.find((option) => option.value === chosen)?.words ?? chosen;
@@ -448,9 +451,14 @@ function controlsNode({ ui, room, sizes }: PlainContext, rebinding: Rebinding): 
       settingRow('Dialogue', { ...pace, label: `Dialogue, ${paceSaid}` }),
       hintNode('Auto moves lines on by themselves. Lines in a fight always do.'),
       { height: 14 },
-      headingNode('Controls', reset),
-      said === '' ? hintNode('Choose a key or button, then press its new one.') : answerNode(said),
-      { gap: 24, wrap: true, children: bindingColumns(ui, rebinding, 1, inside) },
+      // A phone binds nothing: it shows its touches.
+      ...(PHONE.on
+        ? [headingNode('Controls'), { gap: 24, wrap: true, children: touchColumns(1, inside) }]
+        : [
+            headingNode('Controls', reset),
+            said === '' ? hintNode('Choose a key or button, then press its new one.') : answerNode(said),
+            { gap: 24, wrap: true, children: bindingColumns(ui, rebinding, 1, inside) },
+          ]),
     ],
     10,
   );

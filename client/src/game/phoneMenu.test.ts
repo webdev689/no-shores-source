@@ -5,7 +5,8 @@ import type { GearState } from '../network/gearMessages.ts';
 import { startCombatRules } from '../rules/combatRules.ts';
 import { Stack } from '../ui/stack.ts';
 import { Interface, type UiEvent } from '../ui/ui.ts';
-import { fakeInterface, phoneMisfits } from '../ui/uiForTests.ts';
+import { fakeInterface, phoneMisfits, wordsOf } from '../ui/uiForTests.ts';
+import { PHONE } from '../player/phone.ts';
 import { OPEN_AT, TABS, type View } from './gearScreen.ts';
 import { sampleGear } from './gearShots.ts';
 import { startGearWindow } from './gearWindow.ts';
@@ -92,10 +93,13 @@ test("on a phone Settings' every tab and the Compendium's every book stand in th
     const { ui, open, tap, misfits } = phoneMenu(width, height);
     const found: string[] = [];
     open('settings');
+    PHONE.on = true;
     for (const tab of ['graphics', 'audio', 'controls', 'gameplay', 'account']) {
       tap(`settings-${tab}`);
       found.push(...misfits().map((misfit) => `settings ${tab}: ${misfit}`));
+      if (tab === 'controls') assert.ok(wordsOf(ui.laid).includes('Swipe'), "Controls shows the phone's touches");
     }
+    PHONE.on = false;
     open('compendium');
     const books = ui.laid.flatMap((each) => (each.node.id?.match(/^compendium-tab-/) ? [each.node.id] : []));
     assert.ok(books.length >= 8, 'the Compendium shows its books');
