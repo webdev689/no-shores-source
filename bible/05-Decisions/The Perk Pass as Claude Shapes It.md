@@ -39,9 +39,9 @@ Five reworked, five new: one or more for each family (blades, blunt, pairs, shie
 |---|---|---|---|---|
 | Gullwing | Bow | short, mithril | **Storm Gull**: an aimed shot that lands leaps as lightning to up to 3 more foes within 8 m of the last, each struck for half its harm in Volt | **Squall Line**: every foe a leap strikes is Charged |
 | The Drowned Oath | Sword | ebony | **Undertow**: blows on a foe below half its health strike 30% harder | **Pulled Under**: a kill drags the foes within 4 m of the slain under: each struck for a third of the blow, in Cosmic, and Exposed |
-| Lanternfall | Thunderlock | gilded | **Last Light**: a kill reloads it at once and gives back 25 stamina | **Lantern's Wake**: a kill bursts in Blaze: foes within 4 m of the slain take half the shot's harm |
-| The Last Bell | Warhammer | orcish | **Tolling**: a foe it staggers by poise stays staggered half again as long | **Knell**: a blow that staggers by poise rings out: foes within 5 m of the struck take a quarter of it, in Volt |
-| The Reefwall | Sword & Shield | adamantium, kite | **Coral Guard**: a blow it blocks gives back 15 stamina, and its striker takes a fifth of it back | **Riptide**: a riposte strikes 50% harder and Exposes its foe |
+| Lanternfall | Thunderlock (replaced in part by [[Grace as Claude Builds It]]) | gilded | **Last Light**: a kill reloads it at once and gives back 25 stamina | **Lantern's Wake**: a kill bursts in Blaze: foes within 4 m of the slain take half the shot's harm |
+| The Last Bell | Warhammer (replaced in part by [[Grace as Claude Builds It]]) | orcish | **Tolling**: a foe it staggers by poise stays staggered half again as long | **Knell**: a blow that staggers by poise rings out: foes within 5 m of the struck take a quarter of it, in Volt |
+| The Reefwall | Sword & Shield (replaced in part by [[Grace as Claude Builds It]]) | adamantium, kite | **Coral Guard**: a blow it blocks gives back 15 stamina, and its striker takes a fifth of it back | **Riptide**: a riposte strikes 50% harder and Exposes its foe |
 | Saltfang | Double Daggers | daedric | **Thousand Cuts**: each swing in a row landed on one foe strikes 10% harder than the last, to 50%; the row ends as Exposing Strikes' does | **Bleed the Tide**: a kill gives Haste for 4 s |
 | Widow's Walk | Crossbow | mithril | **Vigil**: a shot at a foe past 20 m is a crit | **Long Wait**: a kill gives Veiled for 3 s |
 | Brass Chorus | Double Pistolet | gilded | **Call and Answer**: every second shot that lands strikes 40% harder | **Encore**: a kill gives back two shots |
@@ -101,12 +101,12 @@ Destiny 1's rolls traded one strength for another; these are offered among their
 
 | Perk | Column | Fits | Gives | Takes |
 |---|---|---|---|---|
-| Heavy Head | Handling | Melee | Blows strike 12% harder | A swing costs 20% more stamina |
-| Feather Edge | Handling | Melee | A swing costs 25% less stamina | Blows fill poise 15% less |
+| Heavy Head | Handling (replaced in part by [[Grace as Claude Builds It]]) | Melee | Blows strike 12% harder | A swing costs 20% more stamina |
+| Feather Edge | Handling (replaced in part by [[Grace as Claude Builds It]]) | Melee | A swing costs 25% less stamina | Blows fill poise 15% less |
 | Overdrawn | Handling | Ranged | An aimed shot strikes 20% harder | Reloads 20% slower |
 | Hair Trigger | Handling | Ranged | Reloads 25% faster | An aimed shot strikes 10% softer |
-| Reckless | Finish | Any weapon | Blows and shots strike 10% harder | While drawn, blows fill your poise 20% more |
-| Guarded | Finish | Any weapon | While drawn, blows fill your poise 20% less | Blows and shots strike 5% softer |
+| Reckless | Finish (replaced in part by [[Grace as Claude Builds It]]) | Any weapon | Blows and shots strike 10% harder | While drawn, blows fill your poise 20% more |
+| Guarded | Finish (replaced in part by [[Grace as Claude Builds It]]) | Any weapon | While drawn, blows fill your poise 20% less | Blows and shots strike 5% softer |
 | Heavy Charge | Handling | Guns | Balls hole a hull 15% more | Guns reload 8% slower |
 | Hot Guns | Handling | Guns | Guns reload 18% faster | Broadsides scatter 12% more |
 | Run Out | Perk | Guns | Guns reload 12% faster | Balls cut down 10% more of your men |

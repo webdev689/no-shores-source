@@ -80,7 +80,7 @@ strikes ([[Public Events]]).
   is the ticks from seeing a swing begin to answering it; the shares say how often it parries, blocks or dodges a swing
   at it, the rest it takes. As a Major:
 
-| Role | Health | Poise | Weight | Might | Reaction | Parry / block / dodge | Its telegraphed blows |
+| Role | Health | Grace | Weight | Might | Reaction | Parry / block / dodge | Its telegraphed blows |
 |---|---|---|---|---|---|---|---|
 | Skirmisher | 45 | 18 | light | 1.0 | 15 | 5% / - / 45% | lunge |
 | Swordsman | 70 | 35 | medium | 1.0 | 16 | 15% / 35% / 10% | sweep, lunge |
@@ -287,15 +287,16 @@ strikes ([[Public Events]]).
   the ring's gap by its share. A dominating player meets more foes at once; one being beaten, fewer.
 - **Swings.** A chop into a raised guard, a sweep when two or more stand in reach before it, a thrust at the edge of
   reach, otherwise a slash, chop or thrust by chance. Its wait before a swing begins in reach and runs on while its
-  target sways out to 0.3 m past it. A foe that guards keeps 30 stamina for its guard; short of a swing and that, it
-  hands its turn on. Blocked twice running by a guard still raised and facing it, it stops swinging into it: it winds up
-  a telegraphed blow if it may, else steps round toward the side the guard faced away from as it was walled, at 0.7 of a
-  walk, keeping to that side, and strikes from outside the guard; walled off 2 s, it chops at the guard again. A new
-  target starts its count afresh. A foe's riposte after its own parry, its counter after a perfect dodge, and, in its
-  turn, a swing at a target spent in its own swing's follow-through, staggered or tending a bow (not one knocked down:
-  the iron blow already punished that), are struck at once with a chop.
+  target sways out to 0.3 m past it. A swing costs it nothing: low on Grace it swings all the same; a foe that blocks
+  raises its guard only with more than three tenths of its Grace left, so pressed hard its guard drops and blows land
+  ([[Grace as Claude Builds It]]). Blocked twice running by a guard still raised and facing it, it stops swinging into
+  it: it winds up a telegraphed blow if it may, else steps round toward the side the guard faced away from as it was
+  walled, at 0.7 of a walk, keeping to that side, and strikes from outside the guard; walled off 2 s, it chops at the
+  guard again. A new target starts its count afresh. A foe's riposte after its own parry, its counter after a perfect
+  dodge, and, in its turn, a swing at a target spent in its own swing's follow-through, staggered or tending a bow (not
+  one knocked down: the iron blow already punished that), are struck at once with a chop.
 - **Backing off and running.** A quarter of its health lost inside 3 s (counted from its health at its level as it
-  stands), or, for a foe that guards or dodges, its poise four fifths full: it hands its turn on and walks out to a ring
+  stands): it hands its turn on and walks out to a ring
   2 m farther, then holds it facing its target, for 2 s in all, at most once in 10 s.
 - **Shooters.** A shooter shoots its own weapon: a bow drawn 1.0 s, a crossbow 1.3 s, a pistolet 1.2 s, a thunderlock
   1.5 s, aiming up for a bolt's or arrow's fall, 0.5 to 1.5 s between shots; its shots strike as a foe's do in

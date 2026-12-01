@@ -188,10 +188,10 @@ Their courses, number and pace are replaced by
   beam, from its draught to 1 m over its guns.
 - **The readout**: its plate at the top left, where the vitals stand on foot
   ([[The Sea Fight's Ship Plate Wears the Vitals' Thin Bars]]): Hull over Sails over Crew, the hull at health's height
-  and the others at stamina's, each as long as the vitals' health, with no words inside, as the vitals have none; its
-  fire and brace chips and its battery rose under them, as the buffs stand under the vitals, the laid side glowing
-  gold (the brace chip and the rose replaced by the ship's bar at the bottom left,
-  [[A Ship's Abilities Stand at the Bottom Left, as the Arts Do]]; the helm's step stands under them too,
+  and the others at stamina's (Grace's now, [[Grace as Claude Builds It]]), each as long as the vitals' health, with no
+  words inside, as the vitals have none; its fire and brace chips and its battery rose under them, as the buffs stand
+  under the vitals, the laid side glowing gold (the brace chip and the rose replaced by the ship's bar at the bottom
+  left, [[A Ship's Abilities Stand at the Bottom Left, as the Arts Do]]; the helm's step stands under them too,
   [[The Helm Rows, Stops and Sets Half or Full Sail, and Sails Run Twice as Fast in Sea Fights]]). In a fight the
   place's name gives way to them, as it does to the ships' plates. The card stands under the compass on the ship its
   laid guns fall on, else the nearest. The volley's tally stands under the sight for 4 s, the fight's status line at the

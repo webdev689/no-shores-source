@@ -80,7 +80,7 @@ fn a_guard_pays_grace_for_what_it_blocks_lets_a_little_through_and_is_felled_whe
     assert_eq!(felled.grace, 0.0);
     let mut immune = worn;
     immune.grace_immune = 30;
-    assert_eq!(judge(&blow, &immune), Verdict::Blocked { damage: 14.0 * 1.15 * 0.2, grace: 0.0 }, "just after a fell");
+    assert!(matches!(judge(&blow, &immune), Verdict::GuardBroken { .. }), "a guard pays even just after a fell");
 }
 
 #[test]

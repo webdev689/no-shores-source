@@ -21,7 +21,7 @@ them. How it works is in [[Combat]] ("Grace"), [[Foes]], [[Gear]] and [[Interfac
 | How much | A player 100; a foe its type's old poise (a Skirmisher or an Archer 18, a Swordsman 35, a Captain 60, a Brute 70) times its rank's | A player's guard keeps the blows it held on 100 stamina; foes keep how many blows open them |
 | What wears it | A blow blocked: its weight against a guard (a sword's 10, a chop half again, a shield six tenths of it). A blow that lands: its weight against poise as before (half again from behind, a counter twice) | The guard's stamina and the blow's poise, merged; a parry costs nothing, so it is what keeps Grace whole |
 | What does not | A swing, a dodge, a parry, running, a shot fired | Sekiro's Posture: only blocking and being struck wear it |
-| Grace Felled | At none the fighter is Felled: staggered its weight's time (a player 1.2 s), taking a quarter more from every blow; felled through a guard, half the blow lands. Its Grace stands whole as the stagger ends, and no blow wears it for 3 s after | The guard broken and the poise stagger were two ends of one thing; the 3 s keeps a fighter from being felled over and over |
+| Grace Felled | At none the fighter is Felled: staggered its weight's time (a player 1.2 s), taking a quarter more from every blow; felled through a guard, half the blow lands. Its Grace stands whole as the stagger ends, and for 3 s after no blow that lands wears it, though a guard still pays | The guard broken and the poise stagger were two ends of one thing; the 3 s keeps a fighter from being felled over and over by blows that land, as poise's did; a guard that paid nothing would have stood free for 3 s |
 | Mending | Once 1.5 s pass with none lost, a quarter of its whole a second; half again faster behind a raised guard; slower as health falls, half as fast at none | Sekiro's Posture settles faster behind the guard and slower at low vitality; a hurt fighter's Grace comes back slowly, which the low health screen shows |
 | A perfect dodge | Mends 15% of the fighter's Grace | It gave back 15 stamina; the reward stays |
 | An overreached foe, an iron wind-up | The first blow on an overreached foe fells it whatever its Grace; a foe winding up an iron blow loses none | As poise had them |
@@ -31,8 +31,8 @@ them. How it works is in [[Combat]] ("Grace"), [[Foes]], [[Gear]] and [[Interfac
 
 | Choice | Chosen | Why |
 |---|---|---|
-| Its guard | A foe that blocks raises its guard whatever its Grace; a blow its Grace cannot pay fells it through the guard | It kept 30 stamina for its guard; under Grace, pressing a guard until it breaks is Sekiro's way in |
-| Backing off | A foe that defends itself backs off to mend with a fifth of its Grace left, at most once in 10 s | It backed off with its poise four fifths full; the cooldown keeps a hurt foe from never coming back in |
+| Its guard | A foe that blocks raises its guard only with more than three tenths of its Grace left | It kept 30 stamina of 100 for its guard: pressed hard, its guard drops and blows land, so pressure pays |
+| Backing off | By its health alone, as before; Grace worn low sends a foe nowhere | It backed off with its poise four fifths full, but Grace is worn by blocks too: a guarding foe walked out just before its guard broke, and pressing a guard until it breaks is the reward Sekiro's Posture gives |
 | Swings and dodges | Need nothing: a foe low on Grace still swings and dodges | Nothing costs them; a foe that stopped swinging once struck hard was a foe that never struck back |
 
 ### Gear

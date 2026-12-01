@@ -59,7 +59,7 @@ pub(crate) fn hold_ground(brain: &mut Brain, here: &Here<'_, '_>, board: &mut Bo
         brain.plan = Plan::Wait;
     }
     brain.ready_at = None;
-    let guard = here.numbers.block > 0.0;
+    let guard = here.keeps_guard();
     let left = apart(here.at(), [home.at[0], home.at[1]]);
     let back = (left > HOME_REACHED).then(|| way_to(here, home.at)).flatten();
     let ask = back.map_or_else(|| Ask::facing(sight.toward), |way| Ask::stepping(way, 1.0, sight.toward));

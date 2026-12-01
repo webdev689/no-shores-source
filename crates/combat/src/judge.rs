@@ -172,8 +172,9 @@ pub fn judge(blow: &Blow, defender: &Fighter) -> Verdict {
                 return Verdict::Parried;
             }
             if blockable {
-                // Just after a fell no blow wears Grace, through a guard or not.
-                let worn = if defender.grace_immune > 0 { 0.0 } else { blow.guard * share * defender.trim.guard_grace };
+                // A guard pays even just after a fell: the stretch after one keeps only blows that land from wearing
+                // it.
+                let worn = blow.guard * share * defender.trim.guard_grace;
                 if worn > 0.0 && worn >= defender.grace {
                     return Verdict::GuardBroken { damage: taken(defender, blow, behind) * FELLED_THROUGH };
                 }

@@ -19,7 +19,7 @@ made under that word, and the owner may change any of it. Numbers reference Dest
 | Kinds | Melee: `sword_and_shield`, `dagger_and_shield`, `double_daggers`, `sword`, `double_swords`, `staff`, `mace`, `double_mace`, `mace_and_shield`, `great_axe`, `greatsword`, `flail`, `warhammer`. Ranged: `bow`, `crossbow`, `pistolet`, `double_pistolet`, `thunderlock`. Armour and the cloak are unchanged |
 | Slots | `melee`, `ranged`, then head, torso, arms, legs, cloak. A loadout is one item: one Attack, one element, one set of perks |
 | How each fights | The pairs fight as the old pairs did (two daggers, swords or maces alternate hands); "& Shield" holds the weapon with a shield, which blocks as a shield did (80°, blocks shots); a single sword or mace leaves the left hand free; the great axe fights as the axe |
-| Greatsword | Its own class: reach 2.3 m, 24 damage, weight 1.3 x 1.15, stamina 21, handling 1.06, two-handed; drawn with the sword's pictures in the two-handed hilt blows, in first person with the sword's |
+| Greatsword | Its own class: reach 2.3 m, 24 damage, weight 1.3 x 1.15, stamina 21, handling 1.06, two-handed; drawn with the sword's pictures in the two-handed hilt blows, in first person with the sword's (replaced in part by [[Grace as Claude Builds It]]) |
 | Bare fists | Reach 1.0 m in a player's hands as in a foe's: the owner's tenth further ([[A Player's Melee Weapon Reaches a Tenth Further]]) is for weapons |
 | Double pistolet | Two shots, one from each hand, before one reload 1.5 times a pistolet's; each shot 0.85 of a pistolet's damage |
 | Defense | Comes from armour alone; the share a shield had is spread over the four armour pieces |

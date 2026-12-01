@@ -529,8 +529,8 @@ the cutscenes, the camera's moves, the nameplate, the fires and the lines are th
     rules judge a guard): the room, the bodies, the figures, the storm, the sea, the fires and the barks stand still
     (the beat's `still`), the world drains a little toward grey, and "Press F to parry" breathes on the screen until F
     or the left button is pressed with the pointer the game's, which lets the blow play on into the parry (`Freeze`).
-    Once a parry is made, the next blow freezes at most 10 ticks before it lands (the player on their feet with stamina
-    left, facing any way), "Press V to dodge", until V or the side button. A blow answered never freezes again, and one
+    Once a parry is made, the next blow freezes at most 10 ticks before it lands (the player on their feet, facing any
+    way), "Press V to dodge", until V or the side button. A blow answered never freezes again, and one
     no press could answer passes; a lesson the answer did not meet (a parry spoiled by a press left unused) is asked
     again of the next. A dodge is made by any dodge that gets the player clear of the blow, perfect or not
     (`DodgeWatch`): the room's word that a blow passed through it, or the player seen dodging while the boarder's blow

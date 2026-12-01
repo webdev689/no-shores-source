@@ -242,7 +242,7 @@ pub(crate) fn cover_from(here: &Here<'_, '_>, board: &Board, sight: &Sight) -> O
 
 /// Holding the cover it fell back to: it runs there, then stands facing its target, its guard up if it bears a shield.
 pub(crate) fn hide_at(here: &Here<'_, '_>, cover: [f64; 3], sight: &Sight) -> Ask {
-    let guard = here.numbers.block > 0.0;
+    let guard = here.keeps_guard();
     let way = (apart(here.at(), flat(cover)) > HOME_REACHED).then(|| way_to(here, cover)).flatten();
     way.map_or_else(|| Ask::facing(sight.toward).guarded(guard), |way| Ask::walking(way, 1.0, true))
 }

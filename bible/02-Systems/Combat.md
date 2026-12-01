@@ -101,8 +101,8 @@ as its lone weapon. Holding the button swings again as each blow ends. A swing c
   at none half. A perfect dodge mends 15% of it at once. Nothing mends it past its whole.
 - **Grace Felled.** At none the fighter is Felled: staggered for its weight's time (light 84 ticks, medium 72, heavy
   60, massive 48; a player is medium, 1.2 s), taking a quarter more from every blow. Its Grace stands whole as the
-  stagger ends, and no blow wears it for three seconds after. A blow that lands on an overreached foe fells it whatever
-  its Grace; a foe winding up an iron blow loses none and is not felled by one.
+  stagger ends, and for three seconds after no blow that lands wears it, though a guard still pays. A blow that lands on
+  an overreached foe fells it whatever its Grace; a foe winding up an iron blow loses none and is not felled by one.
 - **The guard and the parry.** Holding the guard raises it; pressing it opens a parry window of a quarter of a second
   (15 ticks, [[The Prologue Is Reworked With Real Armour, a Bow, the Storm and No Elites]]; a foe's 9, as it reads a
   swing at the fight's pace, [[Foes]]), which stays open for its

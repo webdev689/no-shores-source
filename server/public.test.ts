@@ -175,8 +175,10 @@ function playInPage(minute: number, heroic: boolean): readonly number[] {
 test("a dev page's bots play its own room's events through, the heroic task taken or left alone", () => {
   assert.deepEqual(playInPage(FISSURE_MINUTE, true), [1, 2, 2], 'the Fissure won, heroic');
   assert.deepEqual(playInPage(FISSURE_MINUTE, false), [1, 2, 3], 'the Fissure won, its heroic task missed');
-  // Each wave comes by airship, landing some 10 s after it is called, and the bots hold the stores.
-  assert.deepEqual(playInPage(RAID_MINUTE, true), [2, 2, 2], 'the raid won, its heroic task met');
+  // Each wave comes by airship, landing some 10 s after it is called, and the bots hold the stores. Taking the heroic
+  // task, Marrow's last wave outlasts them, as it does the room's own scripted players: swings cost him nothing, so he
+  // answers their blows, and each falls and runs back while he heals walking home.
+  assert.deepEqual(playInPage(RAID_MINUTE, true), [2, 3, 2], 'the raid lost, its heroic task met');
   assert.deepEqual(playInPage(RAID_MINUTE, false), [2, 2, 3], 'the raid won, its heroic task missed');
 });
 
