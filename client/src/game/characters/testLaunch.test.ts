@@ -11,10 +11,10 @@ const storeOf = (kept: Record<string, string> = {}) => ({
   setItem: (key: string, value: string) => void (kept[key] = value),
   removeItem: (key: string) => void delete kept[key],
 });
+// The world's nodes as the game holds them: a city's social space is its landmass's alone (`socialNode`), never here.
 const NODES = [
   { id: 'pearl-tomb', kind: 'patrol' },
   { id: 'saltgrass-downs', kind: 'patrol' },
-  { id: 'overlook-social', kind: 'social' },
 ] as NodeInfo[];
 
 /** The watch over a tab kept for `room`, the player standing as `standing` says, a second a look. */
@@ -32,7 +32,7 @@ function watching(room: string | null) {
     {
       intoRun: (node, run) => asked.push(`run ${node.id} ${run}`),
       toBreach: (run) => asked.push(`breach ${run}`),
-      toPlace: (node) => asked.push(`place ${node.id}`),
+      toPlace: (node) => asked.push(`place ${node}`),
       story: () => ({ quest: 1, task: 3, counts: [], done: [], choices: [], at: null }),
     },
     () => left++,

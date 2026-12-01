@@ -9,6 +9,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 
 ## Open pull requests
 
+- #323 The subreddit's own app, laid out like the Discord
 - #159 The rooms' worker tests wait for what they check, not for the clock
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
 - #277 The game's copy on GitHub Pages starts again at webdev689.github.io: the bucket answers it and a sign-in comes
@@ -20,8 +21,9 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 
 ## Built
 
-All on `main` and deployed: a merge deploys the page, the site, the rooms and the bot, and releases the desktop app
-when its code changed ([[The Rooms Deploy When Their Code Changes]], [[The Discord Bot Deploys on Each Merge]],
+All on `main` and deployed: a merge deploys the page, the site, the rooms and the bot, updates the Reddit app, and
+releases the desktop app when its code changed ([[The Rooms Deploy When Their Code Changes]],
+[[The Discord Bot Deploys on Each Merge]], [[The Reddit App Updates on Each Merge]],
 [[The Desktop App Releases With Each Merge That Changes It]]).
 
 - **The scaffold**: the client on WebGPU, the Rust repo checks, CI, this vault, the [[Pick List]] and [[Decisions]],
@@ -120,6 +122,10 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   redirects (unchecked whether done); press Build in the panel's Server layout and follow its checklist in #staff,
   first a fuller invite (the bot's first lacks Manage Threads, Mute Members and the two thread permissions). The
   Developer role appears once the layout is built again.
+- **The subreddit** ([[Reddit App]], #323): the owner says the subreddit, the app `noshores-bot`, the secret
+  `DEVVIT_AUTH_TOKEN` and the variable `REDDIT_SUBREDDIT` are set up (unchecked: a session cannot read them). Once #323
+  is merged and the app updated, pick No Shores: set up the subreddit in the subreddit's moderator menu and follow the
+  checklist it opens.
 - **Branches**: delete `ccr-9e470c58-pm6nyz` (#211, merged) and `ccr-c7c30290-wwnvc5` (#221, merged); a session
   cannot.
 - **The repository is public, under webdev689**: `main` has no protection. In Settings: a ruleset on `main` (a pull

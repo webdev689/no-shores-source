@@ -1,0 +1,10 @@
+{
+  // The subreddit's app: strict like the rest of the server, with Node's types, since Devvit runs it as a Node server.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts", "vite.config.ts"],
+  "exclude": ["src/**/*.test.ts", "src/**/*ForTests.ts", "dist"]
+}

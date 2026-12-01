@@ -15,8 +15,8 @@ rules are Rust, with the server the sole authority. Everything else is in the Ob
   and the tests of what changed (after `npm ci` once); the kit's pre-push hook refuses a push whose quick checks fail.
   CI runs the whole check, and a merge waits for it to be green.
 - **Ask before merging or deploying.** A pull request for each change; merge into `main`, deploy or release only
-  after the owner says yes, every time. A merge deploys the page, the site, the rooms and the bot, and releases the
-  desktop app when its code changed, so its yes covers them.
+  after the owner says yes, every time. A merge deploys the page, the site, the rooms and the bot, updates the Reddit
+  app, and releases the desktop app when its code changed, so its yes covers them.
 - **Follow the rules** in `bible/00-Rules/Rules.md`. A new rule or check needs the owner's agreement.
 - **Verify before claiming.** Before saying something is not in the source, check the file it would be in; until
   then call the claim "unchecked". Say "tested offline" or "tested live"; never call something fixed without the

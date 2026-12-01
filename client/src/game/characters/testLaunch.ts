@@ -30,8 +30,8 @@ export function enterTestRun(
   ways: {
     readonly intoRun: (node: NodeInfo, run: string) => void;
     readonly toBreach: (run: string) => void;
-    /** Onto a place on the story's way, which a walk of it joins as its test copy (`storyWalk.ts`). */
-    readonly toPlace?: (node: NodeInfo) => void;
+    /** Onto a place on the story's way, by its id, which a walk of it joins as its test copy (`storyWalk.ts`). */
+    readonly toPlace?: (node: string) => void;
     /** The story lane as the room last told it, whose task a walk's next copy begins at. */
     readonly story?: () => QuestState | null;
   },
@@ -47,7 +47,9 @@ export function enterTestRun(
   const [room = null, mark] = takeTestRun(tab)?.split('#') ?? [];
   const named = room === null ? null : nodeOfRoom(room);
   const node = named && nodes.find((each) => each.id === named.id);
-  if (room === null || !named?.test || !node) return;
+  // A copy on the story's way is walked though its place is not among the world's nodes: Overlook's social space is
+  // its landmass's alone (`socialNode`), found as the walk goes there.
+  if (room === null || !named?.test || (!node && named.story === undefined)) return;
   // A copy on the story's way begins a walk of it, which goes on through its copies until it ends.
   if (named.story !== undefined) beginWalk(room.slice(-8), named.story, mark === 'reel');
   const walk = named.story !== undefined;
@@ -76,7 +78,7 @@ export function enterTestRun(
     }
     askedAt = clock.now();
     if (named.breach !== null) ways.toBreach(room);
-    else if (named.run === null) ways.toPlace?.(node);
-    else ways.intoRun(node, room);
+    else if (named.run === null) ways.toPlace?.(named.id);
+    else if (node) ways.intoRun(node, room);
   }, LOOK_EVERY_MS);
 }

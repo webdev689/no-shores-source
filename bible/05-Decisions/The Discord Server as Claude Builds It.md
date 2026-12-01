@@ -29,7 +29,7 @@ built by the bot's server layout ([[Discord Bot]], "The server layout"). The own
 | Server settings | Verification medium, new members told of mentions only, every upload scanned, Discord's join messages and tips off | The bot welcomes; members are not buzzed for every message |
 | Welcome screen | #welcome, #rules, #announcements, #general, #looking-for-group, under the website's line on the game | What a newcomer sees before the first channel |
 | Embeds | Lantern gold for welcome and news, sea blue for patch notes, brass for rules and help | The colour says what kind of message it is |
-| The guide in #welcome | What No Shores is (the website's words) with its share picture, where everything is, how a captain is kept, Play, Website and The World; then the ping buttons | Everything a newcomer needs in one place |
+| The guide in #welcome | What No Shores is (the website's words) with its share picture, where everything is, how a captain is kept, Play, Website, The World and Reddit; then the ping buttons | Everything a newcomer needs in one place |
 | The code of conduct | Eight numbered rules (be decent, keep it clean, no spam or advertising, play fair, respect privacy, the right channel, English in public channels, Discord's rules) and warning, timeout, kick, ban | Numbered so a moderator can name the rule; English so moderators can read every public channel |
 | Announcements | A ping line, one headline, two or three sentences, two buttons at most | Short enough to read in the notification |
 | Patch notes | One post an update: a line, then New, Changed, Fixed, and Known issues when there are any | Members learn where to look |
