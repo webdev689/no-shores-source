@@ -250,8 +250,11 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   - Rendered on GitHub's runners once the repository went public, on the owner's "You can render" (#333): the Old
     Saltworm, rebuilt as one ringed tube, and Errata in hand, holstered and as its picture, and in first person
     (`GunErrata`, the forge workflow's `firstperson: pistolet|GunErrata`), the runs chained so each publishes over the
-    manifest before it. The lamp is an iron frame round its fire and the opened wall's bore has a throat; both are
-    being pictured.
+    manifest before it, laid again over main's newer tables after its merges. The lamp is an iron frame round its fire,
+    pictured reading as a lamp (its core a flat yellow, its iron textured as stone). Saltfang's wall stands clear of
+    racks, chests and set pieces, and its bore has a throat out of the wall to a stone lip, its far end the darkest:
+    pictured as a stepped frame before its last change (a darker far end, a rounder outline), which is not pictured;
+    a page-drawn wall timber may still cross it.
   - Not pictured: the worm in its den; Widow's Walk's fires, the Reeve and the lamp since it was raised. To judge: the
     lamp reads as a glowing block, the opened wall's bore as a flat dark face.
   - Gullwing's last step waits on a storm over the Downs, about one a day there: the owner said "Keep it rare".
