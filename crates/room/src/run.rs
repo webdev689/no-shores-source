@@ -60,6 +60,8 @@ pub struct Run {
     pub triumphs_counted: std::collections::BTreeSet<String>,
     /// A story mission's run, its fights as they go (`mission.rs`).
     pub mission: Option<mission::Mission>,
+    /// Saltfang's hidden mission: the Warrens' hollow wall, or the Worm's Throat behind it (`saltfang.rs`).
+    pub saltfang: Option<saltfang::Saltfang>,
     /// The patrol zone a patrol's dungeon belongs to, by its node's id, whose dyes its foes drop as the zone's own
     /// (`Room::felled_zone`); none for any other run.
     pub zone: Option<String>,
@@ -183,3 +185,7 @@ mod playlist_run;
 #[path = "mission.rs"]
 mod mission;
 pub use mission::{Mission, fight_rooms, mission_laid};
+
+#[path = "saltfang.rs"]
+pub mod saltfang;
+pub use saltfang::throat_laid;

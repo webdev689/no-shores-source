@@ -258,6 +258,7 @@ impl Room {
             self.perks_after(blow.striker, defender, &verdict, after.dead());
         }
         self.verbs_after(blow, defender, &verdict, after.dead());
+        self.hollow_struck(blow, defender, &verdict);
         self.arts_after(blow, &before, &verdict, after.dead() && self.foes.contains_key(&defender));
         if after.dead() && self.foes.contains_key(&defender) {
             self.recharge_kill(defender);

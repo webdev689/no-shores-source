@@ -363,11 +363,50 @@ impl Dungeon {
     }
 
     /// A wall door's middle at its foot, (x, y), just off its wall.
-    fn on_wall(&self, door: WallDoor) -> [f64; 2] {
+    #[must_use]
+    pub fn on_wall(&self, door: WallDoor) -> [f64; 2] {
         let [x, y] = self.centre(door.cell);
         let [dx, dy] = door.side.unit();
         let off = CELL_M / 2.0 - EXIT_OFF_WALL_M;
         [x + dx * off, y + dy * off]
+    }
+
+    /// The wall a worm bored hollow, drawn on the lane `hollow:<seed>` so it is the same for the same seed: a room
+    /// cell's side on rock, in a room off the main way where one has such a side (else in any room but the way in's
+    /// and the end), that is neither the exit door nor the return portal, nor a stone's, nor holds a torch. It changes
+    /// nothing of the dungeon. None for a dungeon with no such wall.
+    #[must_use]
+    pub fn hollow_wall(&self, seed: u32) -> Option<WallDoor> {
+        let doors = [(self.way_in.cell, self.way_in.side), (self.portal.cell, self.portal.side)];
+        let lit = |cell: usize, side: Side| {
+            let [x, y] = self.centre(cell);
+            let half = CELL_M / 2.0;
+            let floor = self.floor_of(cell);
+            self.torches.iter().any(|torch| {
+                torch.wall == side
+                    && (torch.at[0] - x).abs() <= half
+                    && (torch.at[1] - y).abs() <= half
+                    && (torch.at[2] - floor).abs() < crate::STOREY_M
+            })
+        };
+        let walls = |room: usize| {
+            let found = &self.rooms[room];
+            let faces = found.cells.iter().flat_map(|&cell| SIDES.into_iter().map(move |side| (cell, side)));
+            let stone =
+                |cell: usize, side: Side| self.beside(cell, side).is_some_and(|next| found.stones.contains(&next));
+            faces
+                .filter(|&(cell, side)| self.rock_beside(cell, side) && !doors.contains(&(cell, side)))
+                .filter(|&(cell, side)| !stone(cell, side) && !lit(cell, side))
+                .map(|(cell, side)| WallDoor { cell, side, room })
+                .collect::<Vec<WallDoor>>()
+        };
+        let rooms: Vec<usize> =
+            (0..self.rooms.len()).filter(|&room| room != self.way_in.room && room != self.end).collect();
+        let off_way = |room: &usize| !self.rooms[*room].cells.iter().any(|cell| self.main_way.contains(cell));
+        let off: Vec<WallDoor> = rooms.iter().filter(|room| off_way(room)).flat_map(|&room| walls(room)).collect();
+        let found = if off.is_empty() { rooms.iter().flat_map(|&room| walls(room)).collect() } else { off };
+        let mut lane = crate::lane::Lane::named(&format!("hollow:{seed}"));
+        (!found.is_empty()).then(|| found[lane.below(found.len())])
     }
 
     /// A storey's plane as movement walls bodies in it: each cell's floor where it is open (a flight's and a Void's
