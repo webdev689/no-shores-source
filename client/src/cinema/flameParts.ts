@@ -110,6 +110,19 @@ export function smokeClearM(fire: Fire, wind: Wind, stops: Stops): number {
   return Math.min(...clear);
 }
 
+/** Whether a solid among `stops` stands straight over `fire` within the height its smoke rolls up to (a ceiling, a
+ *  roof, a cave's roof): under it the fire burns in still air, the sky's wind never reaching it. Along an edge, either
+ *  end roofed roofs it. */
+export function roofedOver(fire: Fire, stops: Stops): boolean {
+  const { at, sizeM: size } = fire;
+  const height = (0.6 + 0.9 * Math.sqrt(size)) * SMOKE_LIFE_S;
+  const along = fire.along ?? ([0, 0, 0] as Point);
+  return (fire.along ? [0, 1] : [0]).some(
+    (share) =>
+      stops([at[0] + along[0] * share, at[1] + along[1] * share, at[2] + along[2] * share], [0, 0, 1], height) !== null,
+  );
+}
+
 /** The fire's parts at `seconds` in a `wind` (m/s east and south). Its tongues wander in height, sway and lean a
  *  little downwind, and throw wisps from their tips that rise and fade; its smoke rolls up in a column that widens,
  *  thins and leans further, rising straight once it has drifted `clearM` downwind; its embers swirl up in the heat and

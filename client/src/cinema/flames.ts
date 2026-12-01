@@ -12,6 +12,7 @@ import {
   fireGlows,
   fireParts,
   type Point,
+  roofedOver,
   smokeClearM,
   type Stops,
   type Wind,
@@ -72,6 +73,19 @@ function clearOf(fire: Fire, wind: Wind, stops: Stops): number {
   const clearM = smokeClearM(fire, wind, stops);
   clearedOf.set(fire, { wind, stops, clearM });
   return clearM;
+}
+
+/** Whether each fire stands under a roof, as last measured against its place's solids. */
+const roofedOf = new WeakMap<Fire, { readonly stops: Stops; readonly roofed: boolean }>();
+const STILL: Wind = [0, 0];
+
+/** Whether `fire` stands under one of `stops` (`roofedOver`): measured again only as the place's solids change. */
+function underRoof(fire: Fire, stops: Stops): boolean {
+  const known = roofedOf.get(fire);
+  if (known?.stops === stops) return known.roofed;
+  const roofed = roofedOver(fire, stops);
+  roofedOf.set(fire, { stops, roofed });
+  return roofed;
 }
 
 /** The fire's packed parts at `time`, worked out again only when its frame turns or it comes near or goes `far`; a
@@ -145,8 +159,8 @@ const NOTHING = new Float64Array(0);
 
 /** The fires' parts at `time`, each as `PART_FLOATS` floats measured from `eye`, into `into` from its start: every
  *  fire's smoke, wisps, flames and embers, then every glow, a fire past where its tongues read its glow alone; its
- *  smoke held short of `stops`, the place's solids, where there are any. Gives how many of each were written; past
- *  the buffer's room, parts are left out before any glow is. */
+ *  smoke held short of `stops`, the place's solids, where there are any, and rising straight under one. Gives how
+ *  many of each were written; past the buffer's room, parts are left out before any glow is. */
 export function packFires(
   fires: Iterable<Fire>,
   time: number,
@@ -159,7 +173,10 @@ export function packFires(
   const all: Packed[] = [];
   for (const fire of fires) {
     const away = Math.hypot(fire.at[0] - eye[0], fire.at[1] - eye[1], fire.at[2] - eye[2]);
-    if (away <= GLOW_READS_M * fire.sizeM) all.push(packedFire(fire, time, wind, farFire(fire, eye), stops));
+    if (away > GLOW_READS_M * fire.sizeM) continue;
+    // Under a roof (a ceiling, a cave's) the sky's wind never reaches a fire: its smoke and embers rise straight.
+    const blowing = stops && underRoof(fire, stops) ? STILL : wind;
+    all.push(packedFire(fire, time, blowing, farFire(fire, eye), stops));
   }
   const glows = Math.min(
     most,

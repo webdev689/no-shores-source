@@ -37,3 +37,8 @@ these glowing shapes, and on [[Lights as Claude Builds Them]].
 | A Breach's glowing candle sticks stay | The Choir's candles are glowing columns with flat tops, not flames over wax, and keep their glow | They have no flame to burn at |
 | The forged hearths have no fire | The catalogue's Hearth and Great Hearth are forged models with no glowing part, so nothing burns in them | No flame is drawn in them to replace |
 | A piece burns no fire while it rises | A prop still rising (an event's) or put out burns none | A fire would hang in the air over a piece not yet stood |
+| Which of a dungeon piece's glow is a flame | A run of its glow taller than wide that rises to a point; tongues whose boxes meet are one fire; glass (as wide at its top), coals and an open mouth's far plane keep their glow | The pieces are published meshes; their shape says which glow is a flame without building them again |
+| A dungeon piece's fire's size and seed | As tall as its tallest tongue, its base at its foot's middle; seeded by where it stands | "Sized to it"; no light of the layout's stands for it |
+| A dungeon piece's fire's light | None past its own glow: the dungeon's lights stay its layout's | A room's many candles would each crowd out a light |
+| Where a fire is inside | A solid straight over it within the height its smoke climbs (a ceiling, a roof, a cave's roof); under ground, a Breach's run, a home and the cabin have no wind at all | The place's solids on foot already hold its smoke short of walls |
+| What the wind leaves be inside | Its smoke, its embers and its tongues' lean alike, as in a calm | "No wind smoke inside interiors": no wind reaches in |

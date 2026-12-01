@@ -112,6 +112,27 @@ test('smoke blown at a wall rises up its face, never through it, and blows on fr
   assert.ok(packedEast < 12, `packed against the place's solids, the smoke stays west of the wall (${packedEast})`);
 });
 
+test('under a roof, the wind leaves a fire be: its smoke and embers rise straight, as in a calm', () => {
+  const blown = [6, 0] as const;
+  // A ceiling 3 m over the fire's base, wide over it; and the same ceiling well clear to the side of a fire in the
+  // open.
+  const ceiling = [{ minX: 0, maxX: 20, minY: 10, maxY: 30, bottom: 6, top: 6.3 }];
+  const east = (into: Float32Array, written: { shown: number }) =>
+    Math.max(...[...Array(written.shown).keys()].map((slot) => into[slot * 12] ?? 0));
+  const indoors = { ...FIRE, seed: 21 };
+  const [roofed, calm] = [new Float32Array(4096 * 12), new Float32Array(4096 * 12)];
+  const underRoof = packFires([indoors], 3, blown, [0, 0, 0], roofed, surfacesOf(ceiling));
+  const stillAir = packFires([{ ...indoors }], 3, CALM, [0, 0, 0], calm);
+  assert.ok(
+    Math.abs(east(roofed, underRoof) - east(calm, stillAir)) < 1e-6,
+    'under the ceiling it burns as in still air',
+  );
+  const outside = { ...FIRE, at: [40, 20, 3] as const, seed: 22 };
+  const open = new Float32Array(4096 * 12);
+  const inOpen = packFires([outside], 3, blown, [0, 0, 0], open, surfacesOf(ceiling));
+  assert.ok(east(open, inOpen) > 43, 'in the open beside it, its smoke still leans with the wind');
+});
+
 test('smoke is lit by the flames only while it is low over them', () => {
   const smoke = fireParts(FIRE, 3, CALM).smoke;
   for (const puff of smoke) assert.ok(puff.age < 0.28 ? puff.warmth > 0 : puff.warmth === 0);
