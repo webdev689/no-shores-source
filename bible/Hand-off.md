@@ -15,7 +15,6 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
   back to it
 - #292 Hand-off: #285 merged and deployed
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
-- #333 The Old Saltworm and Errata rendered; Gullwing's storm kept rare; hand-off after #321
 
 ## Built
 
@@ -240,8 +239,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
     headings, which puts the Cabinetmaker's section below the fold. Not seen on a real GPU or in a deployed room.
 - **The Atheric pass**
   ([[Each Atheric Has One Home, Seven Come From Quests, the Hard Breach Gets Its Own, and the Compendium Gives Them Back]],
-  #321, merged on the owner's yes; its deploys follow main's CI, unchecked), built whole on the owner's yes to every
-  draft. Each Atheric drops only from its
+  #321 and #333, each merged on the owner's yes; their deploys follow main's CI, unchecked), built whole on the
+  owner's yes to every draft. Each Atheric drops only from its
   home, a Legendary where a place has none of the slot; the Compendium's Atherics tab and the take-back (ask 104,
   refusal 186); Errata, the Hard Steward's pistolet (how 11); the quests' framework with Gullwing, Driftwalkers, The
   Reefwall and Deepwatch (ask 105); Saltfang (the Warrens' hollow wall, the Worm's Throat, the Old Saltworm, foe type
