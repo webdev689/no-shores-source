@@ -480,6 +480,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[The Brineglass Step Counts Brineglass Alone]]
 - [[A Character Carries 999 of Each Material, and Dungeons Give Half the Island's Resource]]
 - [[Each Atheric Has One Home, Seven Come From Quests, the Hard Breach Gets Its Own, and the Compendium Gives Them Back]]
+- [[A Weapon's Page Shows No Box Under Its Stats]]
 
 ## Claude's calls
 

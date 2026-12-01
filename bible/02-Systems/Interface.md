@@ -1020,9 +1020,8 @@ never while a press is held. Each press is an ask the room answers.
   them: a Melee weapon's Damage, Speed, Reach, Poise and Swing cost; a Ranged one's Damage, Aimed, Fire rate, Poise,
   Pace aiming and Ammo, a count with no bar; a weapon whose finish moves the body while it is drawn, or one set beside
   it that does, Dodge cost and Poise held after them; an armour piece's or the cloak's Stamina back, Dodge cost, Poise
-  held and Healing ([[The Inspect Panel's Hints Are Plain Verbs, and Impact Is Damage]]). On the page, under a
-  weapon's rows, how it is held where that changes how it plays (blocks with its shield, a pair whose blows or shots
-  take turns, two-handed) and "Strikes at once" for a gun. A bar is the most any
+  held and Healing ([[The Inspect Panel's Hints Are Plain Verbs, and Impact Is Damage]]). Nothing stands under a
+  weapon's rows ([[A Weapon's Page Shows No Box Under Its Stats]]). A bar is the most any
   kind of its loadout reaches with no traits and three tenths again (a body's own number and three fifths again, Pace
   aiming the whole pace). Beside another item or another choice of nodes, the part both share stands in bone and what
   changes past it in green where it is better and red where it is worse, solid either way, a cost better as it falls,

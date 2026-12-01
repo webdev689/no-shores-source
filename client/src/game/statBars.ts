@@ -80,23 +80,7 @@ export function statSheetNode(sheet: StatSheet, size: number, wide: boolean): No
     width: 'grow',
     direction: 'column',
     gap: wide ? 9 : 6,
-    children: [
-      ...sheet.rows.map((row) => statRowNode(row, size, wide)),
-      wide &&
-        sheet.notes.length > 0 && {
-          width: 'grow',
-          gap: 6,
-          wrap: true,
-          alignX: 'end',
-          padding: [4, 0, 0, 0],
-          children: sheet.notes.map((note): Node => ({
-            padding: [1, 7],
-            fill: 'rgba(163,152,128,0.12)',
-            outline: { width: 1, colour: 'rgba(163,152,128,0.25)' },
-            children: [{ text: { words: note, size, colour: INK.faint } }],
-          })),
-        },
-    ],
+    children: sheet.rows.map((row) => statRowNode(row, size, wide)),
   };
 }
 
