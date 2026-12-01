@@ -4,13 +4,15 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 import type { JsonObject, MenuItemRequest, OnCommentCreateRequest, UiResponse } from '@devvit/web/shared';
-import { context, createServer, getServerPort, settings } from '@devvit/web/server';
+import type { TaskRequest } from '@devvit/web/server';
+import { context, createServer, getServerPort, scheduler, settings } from '@devvit/web/server';
 
 import { developerReplied, markState, postCrewCall, postNews, strikeItem, topModerator } from '../actions.ts';
 import type { Answer } from '../actions.ts';
-import { CHECKLIST_PAGE, runLayout } from '../layout/build.ts';
+import { runLayout, setupRunning } from '../layout/build.ts';
 import type { State } from '../law/words.ts';
 import { STATES } from '../law/words.ts';
+import { setupStep } from '../setup.ts';
 import { DevvitReddit } from './devvitPort.ts';
 import { sendJson } from './send.ts';
 import { announcementForm, patchNotesForm, setupForm, stateForm, strikeForm } from './forms.ts';
@@ -30,8 +32,6 @@ const answered = (answer: Answer): UiResponse => ({
   ...(answer.url ? { navigateTo: answer.url } : {}),
 });
 
-const wikiUrl = (page: string) => `https://www.reddit.com/r/${context.subredditName}/wiki/${page}`;
-
 async function setupMenu(): Promise<UiResponse> {
   const port = new DevvitReddit();
   if (!(await topModerator(port, context.username))) {
@@ -42,22 +42,50 @@ async function setupMenu(): Promise<UiResponse> {
   return { showForm: { name: 'setupForm', form: setupForm(context.subredditName, plan.lines) } };
 }
 
+/** Build starts the setup's chain of steps in the background, and the moderator is told where its result will come. */
 async function setupBuild(): Promise<UiResponse> {
   const port = new DevvitReddit();
   if (!(await topModerator(port, context.username))) return { showToast: 'Only the top moderator sets it up.' };
-  const outcome = await runLayout(port, port, context.subredditName, true, Date.now());
-  if (!outcome.ran) return { showToast: 'A setup is running already. Try again in a few minutes.' };
-  const open = outcome.steps.filter((step) => !step.done).length;
-  if (!outcome.steps[0]?.done) return { showToast: 'Set up. Turn on the wiki in Mod Tools, then run the setup again.' };
-  return {
-    showToast: open ? `Set up. ${open} steps are yours: here they are.` : 'Set up, and nothing is left to do.',
-    navigateTo: wikiUrl(CHECKLIST_PAGE),
+  if (await setupRunning(port, Date.now())) {
+    return { showToast: 'A setup is running already. Its Modmail message comes when it is done.' };
+  }
+  await runSetupStep({ chain: String(Date.now()), step: 1 }, new Date());
+  return { showToast: 'Building. It takes a minute or two; a Modmail message brings the checklist when it is done.' };
+}
+
+async function runSetupStep(data: { chain: string; step: number }, runAt: Date): Promise<void> {
+  await scheduler.runJob({ name: 'setup-step', data, runAt });
+}
+
+async function setupStepRoute(body: JsonObject): Promise<JsonObject> {
+  const data = (body as unknown as TaskRequest<{ chain: string; step: number }>).data;
+  const port = new DevvitReddit();
+  const ask = {
+    subreddit: context.subredditName,
+    chain: data.chain,
+    step: data.step,
+    now: Date.now(),
+    clock: () => Date.now(),
   };
+  try {
+    await setupStep(port, port, ask, () =>
+      runSetupStep({ chain: data.chain, step: data.step + 1 }, new Date(Date.now() + 1000)),
+    );
+  } catch (error) {
+    console.error('No Shores: a setup step failed', error);
+    await port.notify(
+      'The No Shores setup stopped',
+      `Reddit refused part of the setup of r/${context.subredditName}, so it stopped. Run it again from the ` +
+        'moderator menu: it carries on from where it stopped, and makes nothing twice.',
+    );
+  }
+  return {};
 }
 
 const ROUTES: Record<string, Route> = {
   '/internal/menu/setup': setupMenu,
   '/internal/form/setup': setupBuild,
+  '/internal/cron/setup-step': setupStepRoute,
   '/internal/menu/strike': async (body) => ({
     showForm: { name: 'strikeForm', form: strikeForm, data: { itemId: (body as MenuItemRequest).targetId } },
   }),

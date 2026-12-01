@@ -1,0 +1,51 @@
+// The setup as a chain of steps in the background: Build starts it, each step runs the layout for under Reddit's 30
+// seconds and asks for the next, and the last sends the moderators a Modmail message with the result and the
+// checklist, so a long first setup never depends on the screen that started it.
+
+import type { Pace } from './layout/build.ts';
+import { runLayout } from './layout/build.ts';
+import { setupReport } from './law/guide.ts';
+import type { Reddit, Store } from './port.ts';
+
+/** How long a step writes before it stops, leaving room under Reddit's 30 seconds for the step's last call. */
+export const STEP_MS = 20_000;
+
+/** A chain still unfinished after this many steps is stopped, and the moderators told. */
+export const MOST_STEPS = 20;
+
+export interface StepAsk {
+  readonly subreddit: string;
+  readonly chain: string;
+  readonly step: number;
+  readonly now: number;
+  readonly clock: () => number;
+}
+
+export type StepOutcome = 'busy' | 'paused' | 'done' | 'stopped';
+
+/** One step of a setup chain; `next` asks for the step after it. */
+export async function setupStep(
+  reddit: Reddit,
+  store: Store,
+  ask: StepAsk,
+  next: () => Promise<void>,
+): Promise<StepOutcome> {
+  if (ask.step > MOST_STEPS) {
+    await reddit.notify(
+      'The No Shores setup stopped',
+      `The setup of r/${ask.subreddit} was still unfinished after ${MOST_STEPS} steps, so it stopped. Run it again ` +
+        'from the moderator menu: it carries on from where it stopped.',
+    );
+    return 'stopped';
+  }
+  const pace: Pace = { chain: ask.chain, stopAt: ask.now + STEP_MS, clock: ask.clock };
+  const outcome = await runLayout(reddit, store, ask.subreddit, true, ask.now, pace);
+  if (!outcome.ran) return 'busy';
+  if (!outcome.finished) {
+    await next();
+    return 'paused';
+  }
+  const wiki = outcome.steps[0]?.done ?? false;
+  await reddit.notify('No Shores: the setup is done', setupReport(ask.subreddit, outcome.lines, outcome.steps, wiki));
+  return 'done';
+}

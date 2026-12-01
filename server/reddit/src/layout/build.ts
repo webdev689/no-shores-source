@@ -24,6 +24,41 @@ import type { Named, Reddit, Store } from '../port.ts';
 
 /** A build that died keeps its claim this long before another may take over. */
 const CLAIM_MS = 10 * 60_000;
+const CLAIM = 'layout:claim';
+
+/**
+ * How a build in steps keeps time: it stops before a write once the clock passes `stopAt`, and the next step of the
+ * same chain carries on, the parts already made kept. Reddit answers a request within 30 seconds, and a first build
+ * takes longer.
+ */
+export interface Pace {
+  readonly chain: string;
+  readonly stopAt: number;
+  readonly clock: () => number;
+}
+
+/** Thrown before a write once a step's time is up; never seen outside this file. */
+class Paused extends Error {}
+
+/** Whose build holds the claim, and since when; an old claim, a bare time, belongs to no chain. */
+function readClaim(saved: string | undefined): { chain: string; at: number } | undefined {
+  if (!saved) return undefined;
+  try {
+    const parsed = JSON.parse(saved) as unknown;
+    if (typeof parsed === 'number') return { chain: '', at: parsed };
+    const claim = parsed as { chain?: unknown; at?: unknown };
+    if (typeof claim.chain === 'string' && typeof claim.at === 'number') return { chain: claim.chain, at: claim.at };
+  } catch {
+    return undefined;
+  }
+  return undefined;
+}
+
+/** Whether a build holds a live claim, so a new one would be turned away. */
+export async function setupRunning(store: Store, now: number): Promise<boolean> {
+  const claim = readClaim(await store.get(CLAIM));
+  return !!claim && now - claim.at < CLAIM_MS;
+}
 
 /** The wiki page the checklist is written to. */
 export const CHECKLIST_PAGE = 'noshores/setup';
@@ -35,6 +70,8 @@ export interface Outcome {
   readonly steps: readonly Step[];
   /** False when another build was running, so this one did nothing. */
   readonly ran: boolean;
+  /** False when a step's time ran out first; the next step of its chain carries on. */
+  readonly finished: boolean;
 }
 
 /** How many parts of one kind were made, kept as found, and left out because a moderator deleted them. */
@@ -50,10 +87,17 @@ class Layout {
 
   private readonly store: Store;
   private readonly building: boolean;
+  private readonly pace: Pace | undefined;
 
-  constructor(store: Store, building: boolean) {
+  constructor(store: Store, building: boolean, pace: Pace | undefined) {
     this.store = store;
     this.building = building;
+    this.pace = pace;
+  }
+
+  /** Stops the build before its next write once its step's time is up. */
+  due() {
+    if (this.building && this.pace && this.pace.clock() > this.pace.stopAt) throw new Paused();
   }
 
   private tally(kind: string): Tally {
@@ -78,6 +122,7 @@ class Layout {
     const adopted = existing.find((each) => each.name === name);
     tally[adopted ? 'kept' : 'made']++;
     if (!this.building) return adopted?.id;
+    this.due();
     const id = adopted ? adopted.id : await make();
     await this.store.set(`part:${key}`, id);
     return id;
@@ -105,20 +150,25 @@ class Layout {
   }
 }
 
-/** Runs the setup, or with `building` false only says what it would do. */
+/** Runs the setup, or with `building` false only says what it would do; with a pace, as one step of a chain. */
 export async function runLayout(
   reddit: Reddit,
   store: Store,
   subreddit: string,
   building: boolean,
   now: number,
+  pace?: Pace,
 ): Promise<Outcome> {
+  const chain = pace?.chain ?? `once:${now}`;
   if (building) {
-    const claimed = Number(await store.get('layout:claim'));
-    if (claimed && now - claimed < CLAIM_MS) return { lines: [], steps: [], ran: false };
-    await store.set('layout:claim', String(now));
+    const claim = readClaim(await store.get(CLAIM));
+    if (claim && claim.chain !== chain && now - claim.at < CLAIM_MS) {
+      return { lines: [], steps: [], ran: false, finished: false };
+    }
+    await store.set(CLAIM, JSON.stringify({ chain, at: now }));
   }
-  const layout = new Layout(store, building);
+  const layout = new Layout(store, building, pace);
+  let paused = false;
   try {
     await rules(layout, reddit);
     const postFlairs = await flairs(layout, reddit, 'post', POST_FLAIRS);
@@ -136,9 +186,14 @@ export async function runLayout(
     await guide(layout, reddit, store, subreddit, postFlairs.get('announcement'));
     const taken = steps(facts);
     if (facts.wiki) await page(layout, reddit, CHECKLIST_PAGE, checklistPage(subreddit, taken), false);
-    return { lines: layout.lines(), steps: taken, ran: true };
+    return { lines: layout.lines(), steps: taken, ran: true, finished: true };
+  } catch (error) {
+    if (!(error instanceof Paused)) throw error;
+    paused = true;
+    return { lines: layout.lines(), steps: [], ran: true, finished: false };
   } finally {
-    if (building) await store.set('layout:claim', '');
+    // A paused chain keeps its claim for its next step; a finished or failed build gives it up.
+    if (building) await store.set(CLAIM, paused ? JSON.stringify({ chain, at: pace!.clock() }) : '');
   }
 }
 
@@ -183,6 +238,7 @@ async function founder(layout: Layout, reddit: Reddit, store: Store, flairId: st
   if (!top || top.flair) return;
   layout.note(`Founder flair: give it to u/${top.name}.`, `Founder flair: given to u/${top.name}.`);
   if (!layout.isBuilding || !flairId) return;
+  layout.due();
   await reddit.setUserFlair(top.name, flairId);
   await store.set('given:founder', top.name);
 }
@@ -246,7 +302,9 @@ async function page(layout: Layout, reddit: Reddit, name: string, content: strin
   if (found && evened(found.content) === evened(content)) return;
   const fresh = !found || blank;
   layout.note(`Wiki ${name}: ${fresh ? 'write' : 'rewrite'} it.`, `Wiki ${name}: ${fresh ? 'written' : 'rewritten'}.`);
-  if (layout.isBuilding) await reddit.writeWikiPage(name, content, !found, listed);
+  if (!layout.isBuilding) return;
+  layout.due();
+  await reddit.writeWikiPage(name, content, !found, listed);
 }
 
 /**
@@ -263,12 +321,14 @@ async function guide(layout: Layout, reddit: Reddit, store: Store, subreddit: st
     if ((await store.get('part:guidePost:words')) === words) return;
     layout.note('Guide post: update its words.', 'Guide post: words updated.');
     if (!layout.isBuilding) return;
+    layout.due();
     await reddit.editPost(recorded, post);
     await store.set('part:guidePost:words', words);
     return;
   }
   layout.note('Guide post: post it and pin it first.', 'Guide post: posted and pinned first.');
   if (!layout.isBuilding) return;
+  layout.due();
   const id = await reddit.post(post, { flairId, pin: 1, lock: true });
   await store.set('part:guidePost', id);
   await store.set('part:guidePost:words', words);

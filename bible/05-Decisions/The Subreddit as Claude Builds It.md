@@ -18,7 +18,7 @@ Claude's choices for the No Shores subreddit ([[The Subreddit Is Claude's to Bui
 | Choice | Chosen | Why |
 |---|---|---|
 | The app | A Devvit app, Reddit's own platform | It runs on Reddit with no server of ours, and Reddit asks no API approval of it |
-| Setup | One menu item, for the top moderator: a plan first, then Build | Everything made in one press, nothing made unseen |
+| Setup | One menu item, for the top moderator: a plan first, then Build, which runs in the background in steps and sends the result in Modmail | Everything made in one press, nothing made unseen, and the result arrives however long Reddit takes |
 | Rules | The Discord's eight, with "Flair every post" for "the right channel" and "Reddit's rules apply" | One code of conduct for both places |
 | Removal reasons | One a rule, titled by its number | A moderator names the rule a member broke |
 | Post flairs | Discussion, Question, Bug Report, Suggestion, Screenshot or Clip, Looking for Crew | The Discord's channels, as flairs |

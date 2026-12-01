@@ -47,6 +47,7 @@ export class SubredditForTests implements Reddit, Store {
   notes: string[] = [];
   bans: { username: string; days: number; reason: string; message: string }[] = [];
   notices: string[] = [];
+  noticeBodies: string[] = [];
   writes: string[] = [];
   kept = new Map<string, string>();
   private next = 0;
@@ -164,8 +165,9 @@ export class SubredditForTests implements Reddit, Store {
   async ban(username: string, days: number, reason: string, message: string) {
     this.bans.push({ username, days, reason, message });
   }
-  async notify(subject: string) {
+  async notify(subject: string, body: string) {
     this.notices.push(subject);
+    this.noticeBodies.push(body);
   }
   async get(key: string) {
     return this.kept.get(key);

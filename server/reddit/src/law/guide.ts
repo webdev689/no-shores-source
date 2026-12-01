@@ -188,3 +188,29 @@ export function checklistPage(subreddit: string, taken: readonly Step[]): string
     LATER_STEPS.map((text) => `- ${text}`).join('\n'),
   ].join('\n\n');
 }
+
+/**
+ * The Modmail message a finished setup sends, so the moderators see the result however long it took: what is there
+ * now, and every step only they can take, with the checklist's address once the wiki holds it.
+ */
+export function setupReport(
+  subreddit: string,
+  lines: readonly string[],
+  taken: readonly Step[],
+  wiki: boolean,
+): string {
+  const open = taken.filter((step) => !step.done);
+  return [
+    `The No Shores setup of r/${subreddit} is done. What it holds now:`,
+    lines.map((line) => `- ${line}`).join('\n'),
+    open.length ? '**What only a moderator can do, in Mod Tools:**' : '**Nothing is left for you to do in Mod Tools.**',
+    open.map((step) => `- ${step.text}`).join('\n'),
+    '**Worth checking too:**',
+    UNSEEN_STEPS.map((text) => `- ${text}`).join('\n'),
+    wiki
+      ? `The checklist is kept at ${wikiUrl(subreddit, 'noshores/setup')}, ticked each time the setup runs.`
+      : 'Turn on the wiki, then run the setup again: the guide, the boards, AutoModerator and the checklist wait for it.',
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+}
