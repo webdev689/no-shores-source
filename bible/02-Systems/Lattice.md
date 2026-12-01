@@ -195,8 +195,9 @@ workflow renders every move of every foe and the wave this way, a job a move, an
 - The Heart's pictures are not published: only the five foes the events use are rendered. A push to a branch other
   than `main` that names it in `tools/lattice/render-request.txt` renders it.
 - Where its foes appear (the Fissure) and their numbers are the rules' ([[Public Events as Claude Builds Them]]).
-- The Lattice's armour is on hold, drawn standing still on the man's and the woman's bodies only; its every move,
-  first person and its weapons and shields are not yet drawn, and the game still names Daedric.
+- The Lattice's weapons are drawn in the moves of the full render only: in a gun's stance, a shield's guard, a pair's
+  moves, the roll and the crossbow's run, a Lattice weapon held falls back to its own moves and one worn at the hip or
+  on the back is not drawn. Its suit is drawn in every move.
 - The props are pictures only, not placed in the world, except what the public events draw ([[Modules]]): the
   Fissure, its scar, the growth and the shard are meshes built from the props' own shards, clusters, crusts and
   boulders.

@@ -9,6 +9,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import forge_figures_local  # noqa: E402
 import forge_publish  # noqa: E402
 
 OLD = {'frames': 4, 'cell': [103, 116], 'root': [51, 111]}
@@ -108,6 +109,13 @@ class Jobs(unittest.TestCase):
         self.assertEqual(len(got), 2 * 2)
         with self.assertRaises(SystemExit):
             forge_publish.jobs('walk', 'wardrobe;rm -rf')
+
+    def test_each_job_draws_as_the_workflow_does_the_lattice_by_its_armoury(self):
+        for job in forge_publish.jobs('walk', 'armour,lattice'):
+            got = forge_figures_local.command(job, 'out')[2:]
+            tool = ['../lattice/armoury.py'] if job['set'] == 'lattice' else \
+                ['tools/sprite-forge/layers.py', '--set', 'armour']
+            self.assertEqual(got, [*tool, '--body', job['body'], '--anims', 'walk', '--out', 'out'])
 
     def test_a_move_not_named_plainly_stops_it(self):
         with self.assertRaises(SystemExit):

@@ -21,15 +21,19 @@ FORGE = os.path.join(HERE, 'forge')
 REPO = 'webdev689/no-shores-source'
 
 
+def command(job, out):
+    """The job's draw, as the workflow's render step runs it from tools/forge/: the Lattice's suit by its armoury."""
+    tool = ['../lattice/armoury.py'] if job['set'] == 'lattice' else ['tools/sprite-forge/layers.py', '--set', job['set']]
+    return [sys.executable, '-I', *tool, '--body', job['body'], '--anims', job['anims'], '--out', out]
+
+
 def draw(job, work, threads):
     """One job as the workflow's render step draws it, into the folder its artifact would unpack to."""
     out = os.path.join(work, f"figures-{job['name']}")
     os.makedirs(out, exist_ok=True)
     env = {**os.environ, 'FORGE_LOOKS': os.path.join(out, 'forgeLooks.json'), 'FORGE_THREADS': str(threads)}
     with open(os.path.join(work, f"{job['name']}.log"), 'w') as log:
-        code = subprocess.run([sys.executable, '-I', 'tools/sprite-forge/layers.py', '--set', job['set'], '--body',
-                               job['body'], '--anims', job['anims'], '--out', out], cwd=FORGE, env=env, stdout=log,
-                              stderr=subprocess.STDOUT).returncode
+        code = subprocess.run(command(job, out), cwd=FORGE, env=env, stdout=log, stderr=subprocess.STDOUT).returncode
     print(f"{job['name']}: {'drawn' if code == 0 else f'FAILED ({code}), see its .log'}", flush=True)
     return code == 0
 
