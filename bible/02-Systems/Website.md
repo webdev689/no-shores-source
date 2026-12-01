@@ -54,15 +54,17 @@ DFO Online's ([[The Website Is at noshores.online, After DFO's]], [[Pick - Websi
   not explained ([[The Game Shows the Mystery and Explains Almost None of It]]): the site names the Grey Tithe and
   hints at the ruined ports, and says nothing of what the crystal is.
 - **Links by name.** A link names a page or an outside place (`data-to="play"`). The outside places are named once:
-  Play, the game at `noshores.online/play/`, and the Discord, the No Shores server's invite. A place with no address
+  Play, the game at `noshores.online/play/`, the Discord, the No Shores server's invite, and the subreddit,
+  `reddit.com/r/noshores` ([[The Website Links the Subreddit Beside the Discord]]). A place with no address
   has its links left out of the page, and a section that needs it (`data-needs`) left out whole; the tests check both
   against a stand-in list of places.
-- **The frame.** Every page gets the same bar (the logo, The World, The Game, Download, the Discord, Play), a skip link,
-  and a foot in columns: the logo, the line "A pirate sandbox in a shared world." (Claude's, from the owner's own words
-  for the game in [[No Shores]]) and "© Vestige Studios" ([[Copyright Held by Vestige Studios]]); the pages by name, the
-  Discord bot's among them; then Play and the Discord. A tab reads "The World | No Shores"; Home's, its own line. Each
-  page's head carries the tags a shared link unfolds into on Discord and elsewhere: its title and description, its
-  address, and the share picture, Home's scene twice its size with the logo over its sky.
+- **The frame.** Every page gets the same bar (the logo, The World, The Game, Download, the Discord, Reddit, Play), a
+  skip link, and a foot in columns: the logo, the line "A pirate sandbox in a shared world." (Claude's, from the owner's
+  own words for the game in [[No Shores]]) and "© Vestige Studios" ([[Copyright Held by Vestige Studios]]); the pages by
+  name, the Discord bot's among them; then Play, the Discord and Reddit, in one row from 1024 pixels wide. A tab reads
+  "The World | No Shores"; Home's, its own line. Each page's head carries the tags a shared link unfolds into on Discord
+  and elsewhere: its title and description, its address, and the share picture, Home's scene twice its size with the
+  logo over its sky.
 - **Pictures drawn by code.** Every picture is drawn at build time in Node, each from a fixed seed, so it is the same
   at every build, and written as a small paletted PNG into the build, never into git
   ([[Generated Files Stay Out of Git]]). They are drawn the way DFO's are: skies dithered band into band through an
@@ -90,7 +92,7 @@ DFO Online's ([[The Website Is at noshores.online, After DFO's]], [[Pick - Websi
   beside a few lines and its facts as tags (Overlook, a ship of your own, steel and the Arts, gear, dungeons, events
   and guilds), in turn left and right; a band of numbers, each from the premise or a decision (nine continents, three
   port cities remain, three Arts, six dungeon styles); the story's opening in the owner's words; three steps to start
-  playing; a call to the Discord; and the premise's last lines with Play.
+  playing; a call to the community, to the Discord and the subreddit; and the premise's last lines with Play.
 - **Download** offers the [[Desktop App]]'s installers for Windows, Mac (Apple silicon and Intel), Linux's AppImage and
   Ubuntu and Debian, each by its name that never moves (`siteMap.ts` `DOWNLOADS`), what opening an unsigned one asks
   on each system, and Play in the browser ([[The Website Offers the Desktop App's Downloads]]). Home's hero offers it

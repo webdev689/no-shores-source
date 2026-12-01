@@ -9,18 +9,21 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 
 ## Open pull requests
 
+- #323 The subreddit's own app, laid out like the Discord
 - #159 The rooms' worker tests wait for what they check, not for the clock
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
 - #277 The game's copy on GitHub Pages starts again at webdev689.github.io: the bucket answers it and a sign-in comes
   back to it
 - #292 Hand-off: #285 merged and deployed
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
+- #305 Character creation gains Skyrim's hair and beards, and one standard brow (draft)
 - #321 The owner's Atheric pass: each one's home, quests, the Hard Breach's own, the Compendium gives them back
 
 ## Built
 
-All on `main` and deployed: a merge deploys the page, the site, the rooms and the bot, and releases the desktop app
-when its code changed ([[The Rooms Deploy When Their Code Changes]], [[The Discord Bot Deploys on Each Merge]],
+All on `main` and deployed: a merge deploys the page, the site, the rooms and the bot, updates the Reddit app, and
+releases the desktop app when its code changed ([[The Rooms Deploy When Their Code Changes]],
+[[The Discord Bot Deploys on Each Merge]], [[The Reddit App Updates on Each Merge]],
 [[The Desktop App Releases With Each Merge That Changes It]]).
 
 - **The scaffold**: the client on WebGPU, the Rust repo checks, CI, this vault, the [[Pick List]] and [[Decisions]],
@@ -119,6 +122,10 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   redirects (unchecked whether done); press Build in the panel's Server layout and follow its checklist in #staff,
   first a fuller invite (the bot's first lacks Manage Threads, Mute Members and the two thread permissions). The
   Developer role appears once the layout is built again.
+- **The subreddit** ([[Reddit App]], #323): the owner says the subreddit, the app `noshores-bot`, the secret
+  `DEVVIT_AUTH_TOKEN` and the variable `REDDIT_SUBREDDIT` are set up (unchecked: a session cannot read them). Once #323
+  is merged and the app updated, pick No Shores: set up the subreddit in the subreddit's moderator menu and follow the
+  checklist it opens.
 - **Branches**: delete `ccr-9e470c58-pm6nyz` (#211, merged) and `ccr-c7c30290-wwnvc5` (#221, merged); a session
   cannot.
 - **The repository is public, under webdev689**: `main` has no protection. In Settings: a ruleset on `main` (a pull
@@ -175,15 +182,21 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 - **The Atheric pass**
   ([[Each Atheric Has One Home, Seven Come From Quests, the Hard Breach Gets Its Own, and the Compendium Gives Them Back]],
-  #321). The owner said yes to every draft and asked for it built whole before they are told again. On #321's branch:
-  each Atheric drops only from its home, a Legendary where a place has none of the slot, and the catalogue's `given`
-  flag keeps the seven quest Atherics (and Errata, when it lands) out of every Vestige, drop and Shape's ware. Being
-  built by headless workers in `~/wt/` (briefs and code maps in `~/wt/reports/`), each merged into #321's branch as it
-  is audited: the Compendium's Atheric section and take-back (`atheric-homes`), the Atheric quest framework with
-  Gullwing, Driftwalkers, The Reefwall and Deepwatch (`atheric-quests`); then Errata (`errata`), and the hidden missions
-  Widow's Walk (`widows-walk`) and Saltfang (`saltfang`). The Old Saltworm, Saltfang's foe, needs a new Sprite Forge
-  body and a figures render, which runs on the owner's PC: ask once its forge code is ready. Worker branches live only
-  in this container until merged.
+  #321). The owner said yes to every draft and asked for it built whole before they are told again. Merged on #321's
+  branch: each Atheric drops only from its home, a Legendary where a place has none of the slot (the catalogue's
+  `given` flag keeps the quest Atherics and Errata out of every Vestige, drop and Shape's ware); the Compendium's
+  Atherics tab and the take-back (ask 104, refusal 186); Errata, the Hard Steward's pistolet (how 11); the quest
+  framework with Gullwing, Driftwalkers, The Reefwall and Deepwatch as first built. Still being built by headless
+  workers in `~/wt/` (briefs and code maps in `~/wt/reports/`): the quests' fix round (`atheric-quests`: a keeper's
+  quest taken only by Take, its tests' home, timings), Widow's Walk (`widows-walk`), then Saltfang (`saltfang`). Held
+  for the owner's yes, as they are art renders and publishing paths: Errata's forge recipe (local branch
+  `errata-forge`, `~/wt/reports/errata-forge.patch`; its layers rendered on the owner's PC) and the Old Saltworm's
+  body. To put to the owner at the end: storms over the Saltgrass Downs stand about 0.07% of the time (the quests
+  worker's probe, unchecked), so Gullwing's last step waits on rare weather. Worker branches live only in this
+  container until merged. The same pull request removes the box under a weapon's stats, as the owner asked
+  ([[A Weapon's Page Shows No Box Under Its Stats]]). A merge of main whose forge changes would start the modules
+  workflow is pushed marked `[skip actions]` with `ALLOW_PUBLISH=1`, as the owner said yes to, then CI runs on the
+  next ordinary push.
 - **Mission 1, Under the Downs (#316, merged on the owner's yes; the rooms, the accounts, the page and the site
   deployed, the bot and the desktop app with nothing to deploy)**, held for the Test Room
   ([[Mission 1 as Claude Builds It]], [[Mission 1 Plays in the Test Room Before It Ships Live]]): tested offline only,

@@ -134,6 +134,8 @@ export const ASKS = {
   whistle: 102,
   /** An Atheric ever held taken back out of the Compendium, by its catalogue id in `named`: anywhere. */
   takeOut: 104,
+  /** The Atheric quest a keeper offers taken, by their number in `column` as `speakWith`'s: at their counter. */
+  takeQuest: 105,
   /** The Harbourmaster's asks, the hull's number in `column`: a hull bought, a ship kept sailed, a dress bought by its
    *  number in `item`, a dress kept laid on a ship (`item` the dress), and a ship named (its words' places in `node`
    *  and `slot`, 255 for no first word; `count` 1 for a renaming at the shipyard's price, 0 for the first, free name).

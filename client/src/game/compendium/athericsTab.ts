@@ -18,11 +18,15 @@ const ATHERIC = rarityNumber('atheric');
 /** Every Atheric of the catalogue. */
 const ATHERICS: readonly Named[] = (items.items as readonly Named[]).filter((named) => named.rarity === 'atheric');
 
-/** What taking one out costs, as the rules ask (`gear::compendium`): a weapon, an armour piece, a ship's module. */
+/** What taking one out costs, as the rules ask (`gear::compendium`, held to them by a test against what the protocol's
+ *  tests write): a weapon's Aurem, an armour piece's or a ship module's, and the Essence or Heartwood besides. */
+export const TAKE_OUT_PRICES = { weaponAurem: 10_000, pieceAurem: 6_000, essence: 3, heartwood: 3 } as const;
+const { weaponAurem, pieceAurem, essence, heartwood } = TAKE_OUT_PRICES;
+/** What a card says taking one out costs: a weapon, an armour piece, a ship's module. */
 export const TAKE_OUT_COST = {
-  weapon: 'Taking one out costs 10,000 Aurem and 3 Weapon Essence.',
-  armour: 'Taking one out costs 6,000 Aurem and 3 Armour Essence.',
-  module: 'Taking one out costs 6,000 Aurem and 3 Heartwood.',
+  weapon: `Taking one out costs ${weaponAurem.toLocaleString('en')} Aurem and ${essence} Weapon Essence.`,
+  armour: `Taking one out costs ${pieceAurem.toLocaleString('en')} Aurem and ${essence} Armour Essence.`,
+  module: `Taking one out costs ${pieceAurem.toLocaleString('en')} Aurem and ${heartwood} Heartwood.`,
 } as const;
 /** What a card's press says, where an Atheric ever held can be taken back out. */
 export const TAKE_OUT = 'Take one out';

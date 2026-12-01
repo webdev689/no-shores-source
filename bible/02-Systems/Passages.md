@@ -317,8 +317,7 @@ one whose dive downed a lamp's guard before a reload finds it down still in a ro
   a character of level 27 or more on Saltmere who holds none and has not finished its bounty, each zone rolling only on
   the character's first cache of it in a week (`ThisWeek::passage_finds`). 27 is the least level that harms every
   foe of depth 20, as a test holds it to the band and `power::gap`. Kept at a lamp, lit or gone
-  home from, the bounty is held and its first step done (a reliquary's cache paid past depth 10 gives Deepwatch's
-  Keeper's Lens to one gathering its pieces, [[Quests]]), shown in the Acquired feed ([[Interface]], "Acquired"); then
+  home from, the bounty is held and its first step done, shown in the Acquired feed ([[Interface]], "Acquired"); then
   five Kindle missions finished on Saltmere, 100 foes brought down there with a thunderlock, and the fourth lamp
   kindled: at its last step it stands cold for the holder (`lamp_cold`), held 3 s as a Kindle's dead lamp is, a wave of
   the Tithe coming at its guard's fall and every 30 s after while they have not lit it (`keep_cold_lamp`); the last step
@@ -342,6 +341,8 @@ player is down; and `FoesNear`, a hold begun with a foe within 8 m of its piece.
 
 ## On the server
 
+- **The Keeper's Lens**: a reliquary's cache paid past depth 10 on Saltmere gives Deepwatch's Keeper's Lens to one
+  gathering its pieces ([[Quests]], "Atheric quests").
 - **A zone's room** is named `passage-<island>-w<week>-z<zone>` for its first public room, `--2` to `--9` after it
   for the next when one is full (eight accounts), and `--run-<instance>` for a company's route ([[Server]], "A passage
   zone's room"). It opens from its name with `open_passage`, this week's web alone; last week's answers "The passage

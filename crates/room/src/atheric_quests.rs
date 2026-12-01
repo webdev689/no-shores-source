@@ -85,14 +85,14 @@ impl Room {
         told.count() <= 1
     }
 
-    /// Each tick of a patrol node: a player at a quest's storm step, standing in its place of this node while a
-    /// thunderstorm stands over them, as the browser's sky draws it there (the land's climate, the world's clock),
-    /// has it done.
+    /// Each tick of a patrol node: a living player at a quest's storm step, standing in its place of this node while
+    /// a thunderstorm stands over them, as the browser's sky draws it there (the land's climate, the world's clock),
+    /// has it done; one fallen there strings nothing.
     pub(crate) fn keep_storm_steps(&mut self) {
         let Some(node) = self.quests.node.clone() else { return };
         let world_s = sky::clock::world_seconds(self.minute as f64 * 60_000.0);
         let mut done = Vec::new();
-        for (id, found) in &self.players {
+        for (id, found) in self.players.iter().filter(|(_, found)| !found.fighter.dead()) {
             for bounty in bounties() {
                 let at = found.character.atheric_bounties.held.get(&bounty.id).map(|(step, _)| usize::from(*step));
                 let Some(step) = at.and_then(|at| bounty.steps.get(at)) else { continue };
@@ -113,3 +113,7 @@ impl Room {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "atheric_quests_tests.rs"]
+mod tests;

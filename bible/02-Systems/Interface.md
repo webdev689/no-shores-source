@@ -1023,9 +1023,8 @@ never while a press is held. Each press is an ask the room answers.
   them: a Melee weapon's Damage, Speed, Reach, Poise and Swing cost; a Ranged one's Damage, Aimed, Fire rate, Poise,
   Pace aiming and Ammo, a count with no bar; a weapon whose finish moves the body while it is drawn, or one set beside
   it that does, Dodge cost and Poise held after them; an armour piece's or the cloak's Stamina back, Dodge cost, Poise
-  held and Healing ([[The Inspect Panel's Hints Are Plain Verbs, and Impact Is Damage]]). On the page, under a
-  weapon's rows, how it is held where that changes how it plays (blocks with its shield, a pair whose blows or shots
-  take turns, two-handed) and "Strikes at once" for a gun. A bar is the most any
+  held and Healing ([[The Inspect Panel's Hints Are Plain Verbs, and Impact Is Damage]]). Nothing stands under a
+  weapon's rows ([[A Weapon's Page Shows No Box Under Its Stats]]). A bar is the most any
   kind of its loadout reaches with no traits and three tenths again (a body's own number and three fifths again, Pace
   aiming the whole pace). Beside another item or another choice of nodes, the part both share stands in bone and what
   changes past it in green where it is better and red where it is worse, solid either way, a cost better as it falls,
@@ -1306,15 +1305,15 @@ never while a press is held. Each press is an ask the room answers.
 - **The company on the heads-up display**: each other member's nameplate under the place's name, with where they are,
   and an invite waiting; it stands over the veil, so the company shows while the player travels.
 - **Settings** ([[The Key Strip Is a Compact Panel, a Held Key Leaves, and Settings Has Tabs]], `settingsPage.ts`) is
-  set out in tabs, as other games set theirs out: Graphics, Audio, Controls and Account down a rail at its left, each
-  its name in capitals at the names' size, the one shown a lit brass press edged with a brass bar, as the menu's own
-  tabs are. Beside the rail the tab's panel scrolls on its own, so the rail stands still; a tab newly shown stands
-  from its top, its list of resolutions shut, its words at the face's 11 px, and the one last shown is kept while the
-  page is open, the credits put away and a binding under way given up each time it is opened. The page keeps room
-  for the whole rail, so on a short view the menu's body scrolls to the exits rather than cut them off; under 600 px
-  across, the tabs stand in a row over the panel and the exits under it. At the rail's foot stand Switch character
-  (online alone; "The character screen" below), Exit to Menu and Exit to Desktop, each held ("Hold to exit to the
-  menu"), in the warn role; the account's mark shows Account, from
+  set out in tabs, as other games set theirs out: Graphics, Audio, Controls, Gameplay and Account down a rail at its
+  left, each its name in capitals at the names' size, the one shown a lit brass press edged with a brass bar, as the
+  menu's own tabs are. Beside the rail the tab's panel scrolls on its own, so the rail stands still; a tab newly
+  shown stands from its top, its list of resolutions shut, its words at the face's 11 px, and the one last shown is
+  kept while the page is open, the credits put away and a binding under way given up each time it is opened. The page
+  keeps room for the whole rail, so on a short view the menu's body scrolls to the exits rather than cut them off;
+  under 600 px across, the tabs stand in a row over the panel and the exits under it. At the rail's foot stand Switch
+  character (online alone; "The character screen" below), Exit to Menu and Exit to Desktop, each held ("Hold to exit to
+  the menu"), in the warn role; the account's mark shows Account, from
   Settings too. Exit to Menu loads the page at its title, the tap to start, keeping the rooms asked for in its
   address, the place, the story's start and any fragment taken off (`titleAddress`), and where nothing is taken off,
   loads it again. Exit to Desktop closes the window where the browser lets a page close its own (the
@@ -1342,6 +1341,11 @@ never while a press is held. Each press is an ask the room answers.
     on by itself and that lines said in a fight always do; then every control as the sheet of every control lists it,
     each key and button bound anew there the same way ("Binding a control"), and Reset to defaults; its line says what a
     waiting key wants or what the last binding came to.
+  - **Gameplay** ([[A Helmet Toggle in a Gameplay Tab Bares the Head to Everyone]]): under Appearance, whether the
+    player's helm is drawn ("Helmet": Shown, the first, or Hidden), kept in this browser (`gameplayChoices.ts`), a
+    line under it saying that hidden, everyone sees the head bare and the helm still protects. Hidden, the figure is
+    dressed without it on foot and on the character screen, and the room passes that dress on to other players; an
+    item's own picture keeps its helm.
   - **Account** ([[Accounts]]): whether the player is a guest, signed in, or linked with Discord; a username and
     password to keep a guest by or sign in with; Discord; and signing out, here or everywhere, each held. Under it,
     the players blocked, each with a press to unblock them, and the muted.
@@ -1861,12 +1865,14 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
   running from it, "REPUTATION" and the rank over its far end, the details in a card on the emblem's hover or focus;
   a keeper of no faction their own mark and a plain rule. Under it the currencies they deal in, each its glyph and
   count (Aurem; Shapes at Shape's; at a faction's the materials an Art's rise takes), named by a card. The menu's
-  banner is left out and the screen stands to the window's edges. Under the crest, in a scroll of its own, the quest
-  they offer (below), then the Atheric quest they offer (the Armorsmith the Reefwall from level 22, the Mage Deepwatch
-  from 24, to one who neither holds it nor has finished it: `athericOfferNode`): its card with every step to come, the
-  keeper's words of it in quotes and Take at its foot, a word with them (ask 64) that the room answers by giving it
-  ([[Quests]], "Atheric quests"); the screen of a keeper a held Atheric quest's talk or bring is said to tells the room
-  the word as it opens, as a road's talk does; and their wares in rows under engraved headings, each a
+  banner is left out and the screen stands to the window's edges. Under the crest, in a scroll of its own, the Atheric
+  quest they offer at the scroll's head (the Armorsmith the Reefwall from level 22, the Mage Deepwatch from 24, to one
+  who neither holds it nor has finished it: `athericOfferNode`), laid as a road's offer is: its card with every step to
+  come and Take at its foot (ask 105, which the room answers by giving it; a word alone gives none; a focus on Take
+  goes to the ware beside it once it is taken), and beside it the Atheric's name over a rule, the keeper's words of it
+  in italics, and its tile framed in gold ([[Quests]], "Atheric quests"); then the quest they offer (below); the screen
+  of a keeper a held Atheric quest's talk or bring is said to tells the room the word as it opens, as a road's talk
+  does, even while their road quest waits to be acquired; and their wares in rows under engraved headings, each a
   gear tile held to buy, its price under it, red with "Not enough" when short, a card on hover or focus; a ware that
   cannot be asked for says why under its price (a level not reached, a pack full), and "Not enough" is only for one the
   room would sell. At the foot "Stock refresh" and the time to the next daily reset, 09:00 UTC, for the smiths, the

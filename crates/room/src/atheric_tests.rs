@@ -532,3 +532,16 @@ fn strikethrough_strikes_every_third_shot_in_a_row_on_one_foe_again_in_full_in_c
     }
     assert!(told(&room, How::Again).is_empty(), "not without its node");
 }
+
+#[test]
+fn a_shot_on_a_foe_already_fallen_strikes_no_one_and_breaks_strikethroughs_row() {
+    let shot = BlowKind::Shot(Ranged::Pistolet);
+    let (mut room, player, foes) = room_with("errata", true, &[0.0, 3.0]);
+    landed(&mut room, player, shot, foes[1], Verdict::Hit { damage: 1.0e9, poise: 0.0 });
+    for _ in 0..2 {
+        landed(&mut room, player, shot, foes[0], HIT);
+    }
+    landed(&mut room, player, shot, foes[1], HIT);
+    landed(&mut room, player, shot, foes[0], HIT);
+    assert!(told(&room, How::Again).is_empty(), "the row broken by the shot on the fallen");
+}

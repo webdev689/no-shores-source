@@ -17,6 +17,18 @@ fn owns(character: &crate::Character, item: &str) -> bool {
     character.items.values().any(|(each, _)| each.named.as_deref() == Some(item))
 }
 
+/// At a keeper's counter.
+const AT_COUNTER: crate::asks::Here = crate::asks::Here { social: true, day: 0, pledge: 0, rank: 0, week: 0 };
+const ARMORSMITH: u8 = 12;
+
+fn take(character: &mut crate::Character) -> bool {
+    character.ask(crate::Ask::TakeQuest { keeper: ARMORSMITH }, AT_COUNTER, &dice(0)).is_ok()
+}
+
+fn speak(character: &mut crate::Character) -> bool {
+    character.ask(crate::Ask::Speak { keeper: ARMORSMITH }, AT_COUNTER, &dice(0)).is_ok()
+}
+
 fn dice(seed: u64) -> Dice {
     Dice { seed, tick: 0, player: 0 }
 }
@@ -76,13 +88,21 @@ fn the_waking_rolls_the_stave_once_a_week_one_time_in_ten_from_level_twenty_five
 }
 
 #[test]
-fn a_keepers_quest_is_taken_by_a_word_at_its_level_and_its_pieces_come_once_each_in_any_order() {
+fn a_keepers_quest_is_taken_by_take_at_its_level_never_by_a_word_and_its_pieces_come_once_each_in_any_order() {
     let mut low = twenty();
-    assert!(!low.speak_to_quests("armorsmith"), "level 20");
+    assert!(!take(&mut low), "level 20");
     let mut character = high();
-    assert!(character.speak_to_quests("armorsmith"));
+    assert!(!speak(&mut character), "a word takes nothing");
+    assert!(character.atheric_bounties.held.is_empty());
+    let afield = character.ask(
+        crate::Ask::TakeQuest { keeper: ARMORSMITH },
+        crate::asks::Here { social: false, ..AT_COUNTER },
+        &dice(0),
+    );
+    assert!(afield.is_err() && character.atheric_bounties.held.is_empty(), "at her counter alone");
+    assert!(take(&mut character));
     assert_eq!(character.atheric_bounties.held.keys().collect::<Vec<_>>(), ["the_reefwall"]);
-    assert!(!character.speak_to_quests("armorsmith"), "held");
+    assert!(!take(&mut character), "held");
     assert!(character.find_now(At::Boss { foe: 32, elite: false }, 9, &dice(1)).is_empty(), "Elite alone");
     assert_eq!(character.find_now(At::Marrow, 9, &dice(1)).len(), 1);
     assert!(character.find_now(At::Marrow, 9, &dice(2)).is_empty(), "each once");
@@ -91,7 +111,8 @@ fn a_keepers_quest_is_taken_by_a_word_at_its_level_and_its_pieces_come_once_each
     assert!(character.find_now(At::Sank { rank: 4, lattice: false }, 9, &dice(1)).is_empty());
     assert_eq!(character.find_now(At::Boss { foe: 32, elite: true }, 9, &dice(1)).len(), 1);
     assert_eq!(character.atheric_bounties.held.get("the_reefwall"), Some(&(1, 0)), "brought next");
-    assert!(character.speak_to_quests("armorsmith"));
+    assert!(speak(&mut character), "a word counts the bring");
+    assert_eq!(character.atheric_bounties.held.get("the_reefwall"), Some(&(2, 0)));
     for _ in 0..100 {
         character.toward_bounties(Toward::Blocked { weapon: Some(Kind::SwordAndShield) });
     }
@@ -101,7 +122,7 @@ fn a_keepers_quest_is_taken_by_a_word_at_its_level_and_its_pieces_come_once_each
     }
     assert!(owns(&character, "the_reefwall") && character.atheric_bounties.finished.contains("the_reefwall"));
     assert!(character.atheric_bounties.pieces.is_empty(), "the pieces go with the quest");
-    assert!(!character.speak_to_quests("armorsmith"), "once a character");
+    assert!(!take(&mut character), "once a character");
 }
 
 #[test]
@@ -109,7 +130,8 @@ fn five_different_islands_count_and_one_twice_counts_once() {
     let mut character = high();
     let soles = Found { quest: "driftwalkers".to_owned(), piece: None };
     assert!(character.take_found(&soles));
-    assert!(character.speak_to_quests("armorsmith"), "the soles brought, and the Reefwall taken");
+    assert!(speak(&mut character), "the soles brought");
+    assert!(!character.atheric_bounties.held.contains_key("the_reefwall"), "and the Reefwall not taken by the word");
     assert_eq!(bounties()[2].steps[1].kind, StepKind::Scavenge);
     for isle in [1, 2, 2, 3, 4] {
         character.toward_bounties(Toward::Scavenged { isle });

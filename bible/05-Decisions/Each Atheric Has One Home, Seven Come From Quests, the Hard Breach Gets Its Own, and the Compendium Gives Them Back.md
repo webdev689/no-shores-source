@@ -9,39 +9,47 @@ status: in force
 > atheric quests, etc"
 
 Shown the eighteen Atherics, what each does and where each comes from now (an Atheric drop leaning to its content's,
-else any of its slot's; Shape's two a week; Lanternfall's bounty), the owner answered:
+else any of its slot's; Shape's two a week; Lanternfall's bounty), the owner chose among options, each option's words
+given after its name as they were shown:
 
-> Asked what an Atheric quest should look like (Lanternfall's way, a rare find and then steps in its place, as
-> Destiny 1's Thorn bounty; a hidden mission found inside an activity, as Destiny 1's Black Spindle or Destiny 2's
-> Outbreak Perfected; or pieces gathered across several activities and brought to someone who makes it): all three.
+> Asked what an Atheric quest should look like, choosing any of "Lanternfall's way" (a rare item drops in one place,
+> then steps there, like Destiny 1's Thorn bounty), "Hidden mission" (a secret run tucked inside an activity, like
+> Destiny 1's Black Spindle or Destiny 2's Outbreak Perfected) and "Pieces across the game" (parts from several
+> activities brought to someone who makes the Atheric): "Hidden mission,Pieces across the game,Lanternfall's way"
 
-> Asked whether an Atheric that belongs to one activity can be got anywhere else: "Only there"
+> Asked whether an Atheric that belongs to one activity can be got anywhere else: "Only there" (its activity is the
+> one place it ever drops)
 
 > Asked whether Shape keeps selling Atherics on weekends: "Only ones that arent tied to quests"
 
 > Asked whether an Atheric's quest is the only way to it, or it drops after too: "Only once, can be reobtained in the
 > compendium for a cost. Atherics need a seperate section. Melee, ranged, armor"
 
-> Asked what taking one back out of the Compendium costs (as Destiny 2's Collections took Glimmer and Legendary
-> Shards; Shapes; or a rare token): "Like Destiny 2". Asked which can be taken back: "Every Atheric". Asked whether the
-> ship's Atherics join the new section: "Yes, a Ship part".
+> Asked what taking one back out of the Compendium costs: "Like Destiny 2" (Aurem plus a little Essence, as Destiny 2's
+> Collections took Glimmer and Legendary Shards). Asked which can be taken back: "Every Atheric" (any Atheric ever
+> held, whether it dropped, was bought or came from a quest). Asked whether the ship's Atherics join the new section:
+> "Yes, a Ship part" (four parts: Melee, Ranged, Armour, Ship).
 
 > Asked where each Atheric comes from, one by one: The Last Bell "Elite Dungeons", The Drowned Oath "Abyss Dungeons",
 > The Reefwall "Atheric quest", Saltfang "Atheric quest", Deepwatch "Atheric quest", The Ninth Wave "Abyss Dungeons",
-> Gullwing "Atheric quest", Widow's Walk "Atheric quest", Brass Chorus "Outside dungeons", Crown of the Drowned "Abyss
-> Dungeons", Wreckhide "Elite Dungeons", Tidecaller's Grips "Abyss Dungeons", Driftwalkers "Atheric quest", Kraken's
-> Roar, Leviathan's Rib, Stormcaller's Sheet and The Spider's Web "Sea salvage".
+> Gullwing "Atheric quest", Widow's Walk "Atheric quest", Brass Chorus "Outside dungeons" (patrols, the sea, missions
+> and public events), Crown of the Drowned "Abyss Dungeons", Wreckhide "Elite Dungeons", Tidecaller's Grips "Abyss
+> Dungeons", Driftwalkers "Atheric quest", Kraken's Roar, Leviathan's Rib, Stormcaller's Sheet and The Spider's Web
+> "Sea salvage" (sunk ships, island wreckage, a sea Breach's hold). Elite Dungeons were shown as the 18, the Elite of
+> the week and the Elite Playlist; Abyss Dungeons as the week's Abyss and the Abyss Playlist.
 
-> Asked what an Atheric drop gives in a place with no Atheric of its slot (a ranged one in an Elite Dungeon): "A
-> Legendary". Asked how the six new quests are settled: "Draft them for me", nothing built until the owner says yes.
+> Asked what an Atheric drop gives in a place with no Atheric of its slot: "A Legendary" (the drop comes as a Legendary
+> instead, so that place drops Atherics less often). Asked how the six new quests are settled: "Draft them for me" (a
+> draft of all six to read; nothing built until a yes to it).
 
 And then:
 
 > "We also need to give the hard breach its own rare atheric drop"
 
-> Asked what it is: "A new Ranged weapon". Asked where in the Hard Drowned Vale it drops: "The Steward only", as Atheon
-> dropped Vex Mythoclast. Asked whether Shape may ever sell it: "Never". Asked how its two perks are settled: "Draft
-> them for me".
+> Asked what it is: "A new Ranged weapon" (a nineteenth Atheric of its own). Asked where in the Hard Drowned Vale it
+> drops: "The Steward only" (the last boss, as Atheon dropped Vex Mythoclast). Asked whether Shape may ever sell it:
+> "Never" (only the Hard Breach gives it, and the Compendium once earned). Asked how its two perks are settled: "Draft
+> them for me" (its perks and look drafted beside the quests, for a yes).
 
 Shown Claude's drafts of the six quests and of the Hard Breach's Atheric (below), the owner answered:
 
@@ -126,6 +134,12 @@ Each is had once a character, as Lanternfall's is.
 | Strikethrough's row ends on a shot that strikes no one or is dodged, and begins again after each third (the 3rd, 6th, 9th strike again) | "Every third shot in a row to land" |
 | Strikethrough's strike again is the shot's whole damage before a crit, judged as every Atheric's extra blow is: the shot's own crit does not carry to it, the Crit status still crits it, a dodge passes it, a shield takes it as Cosmic | "In full, in Cosmic", as Gear.md judges leaps, bursts and bites |
 | An Errata waiting in the mail counts as held, so a second never drops | "Until kept" |
+| A thunderstorm stands over the High Downs while the sky's storm there is above none | The decision's words; the sky judges a storm |
+| The Reefwall's tempering is two steps in order: 100 blocks, then 25 ripostes | One count at a time, as Lanternfall's steps are |
+| A find outside the passages is held at once, its quest begun, told by a notice with its words | It has no haul to lose it in |
+| The pieces' names and words: Living Coral ("Still growing. It does not like the air."), Reef Iron ("Keel iron the reef took, and gave back harder."), The Old Boss ("A shield-boss older than the Tithe. Marrow never knew what he carried."), The Keeper's Lens ("Cracked glass from the lightship's lamp. It still finds the light."), The Lightship's Chain ("Three links of the anchor chain. The Lattice never let them rust."), The Drowned Log ("The keeper's last nights, in ink the sea could not lift.") | Short, in the game's voice |
+| The keepers' offers: "A shield that grew. Bring me what it grew from, and I'll set it." (the Armorsmith) and "The lightship keeper's staff, broken in three when the lightship went down. Find the pieces." (the Mage), each taken only by pressing Take | The drafts' words |
+| A kill counts for its killing blow's striker alone; a counter counts once a swing | So a shared kill or a sweep counts once |
 | Errata is drawn in old Vale silver (128, 132, 140) with dark rosewood and eight red crystal shards thinning toward the muzzle; until its layers are rendered on the owner's PC it shows gilded | The decision's look |
 | The Atherics tab stands before Weapons in the Compendium | Destiny 2's Collections keep the exotics first |
 | One click takes a copy out, its cost on the card, with no confirm | As Destiny 2's Collections do |

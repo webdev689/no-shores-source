@@ -21,7 +21,7 @@ import factions from '../../../../content/gear/factions.json' with { type: 'json
 /** The keepers' longer words, by scene, checked against the cast as every scene is. */
 const SCENES = scenesOf(houses, castOf(cast));
 /** The card's words in italics, a step lighter than the faint words so they read on its dark ground. */
-const SAID = '#d9d2bf';
+export const SAID = '#d9d2bf';
 /** The card's ground, under its band: the reference's dark olive, as the menu's stone would wear it. */
 const GROUND = '#1b1912';
 /** An objective's box, its edge and its tick. */

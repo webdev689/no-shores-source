@@ -108,3 +108,21 @@ export function shareCard(): Sheet {
     }
   return card;
 }
+
+/**
+ * The subreddit's banner: the hero's lower band, 10 wide to 3 high as Reddit asks, its lights lit, three times its
+ * size. The ships at anchor sit at its middle, which Reddit keeps at every width; the town stands to the right.
+ */
+export function redditBanner(): Sheet {
+  const { back, lights } = heroLayers();
+  const scale = 3;
+  const band = Math.round((back.width * 3) / 10);
+  const top = back.height - band;
+  const banner = makeSheet(back.width * scale, band * scale);
+  for (let row = 0; row < banner.height; row++)
+    for (let column = 0; column < banner.width; column++) {
+      const from = (top + Math.floor(row / scale)) * back.width + Math.floor(column / scale);
+      banner.cells[row * banner.width + column] = lights.cells[from] || back.cells[from] || '';
+    }
+  return banner;
+}

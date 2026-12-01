@@ -250,8 +250,22 @@ fn errata_falls_from_the_hard_steward_alone_one_first_clear_in_ten_until_it_is_k
         }
     }
     assert_eq!(weeks.len(), 1, "kept once, never again: {weeks:?}");
-    let rolls = (0..2_000).filter(|seed| Dice { seed: *seed, ..DICE }.roll(Purpose::Breach, 10) < 0.1).count();
-    assert!((150..250).contains(&rolls), "about one Hard clear in ten: {rolls} in 2000");
+    // Through the Steward's clear itself, each character's own dice: about one first Hard clear in ten.
+    let kept = (0..2_000)
+        .filter(|seed| {
+            let mut fresh = Character::starting();
+            fresh.breach_cleared(&DROWNED_VALE, Tier::Hard, WEEK, LAST, &Dice { seed: *seed, ..DICE });
+            holds_errata(&fresh)
+        })
+        .count();
+    assert!((150..250).contains(&kept), "about one Hard clear in ten: {kept} in 2000");
+    // A second Hard clear in the week rolls nothing, even on dice that would have given it.
+    let rolled = |seed: &u64| Dice { seed: *seed, ..DICE }.roll(Purpose::Breach, 10) < 0.1;
+    let [lucky, unlucky] = [(0..).find(rolled), (0..).find(|seed| !rolled(seed))].map(|seed| seed.expect("a seed"));
+    let mut again = Character::starting();
+    again.breach_cleared(&DROWNED_VALE, Tier::Hard, WEEK, LAST, &Dice { seed: unlucky, ..DICE });
+    again.breach_cleared(&DROWNED_VALE, Tier::Hard, WEEK, LAST, &Dice { seed: lucky, ..DICE });
+    assert!(!holds_errata(&again), "the week's first Hard clear alone rolls it");
 }
 
 #[test]

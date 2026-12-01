@@ -36,9 +36,22 @@ fn the_asks_numbers_are_written_for_the_page() {
         ("WEAR_TITLE", gear_wire::WEAR_TITLE),
         ("WHISTLE", gear_wire::WHISTLE),
         ("TAKE_OUT", gear_wire::TAKE_OUT),
+        ("TAKE_QUEST", gear_wire::TAKE_QUEST),
     ];
     let listed: Vec<String> = asks.iter().map(|(name, number)| format!("\"{name}\":{number}")).collect();
     let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
     std::fs::create_dir_all(folder).expect("the folder");
     std::fs::write(format!("{folder}/asks.json"), format!("{{{}}}", listed.join(","))).expect("written");
+}
+
+/// What taking an Atheric back out of the Compendium costs, for the page's cards to hold their prices to.
+#[test]
+fn the_take_out_prices_are_written_for_the_page() {
+    use gear::compendium::{ESSENCE, HEARTWOOD, PIECE_AUREM, WEAPON_AUREM};
+    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
+    std::fs::create_dir_all(folder).expect("the folder");
+    let written = format!(
+        "{{\"weaponAurem\":{WEAPON_AUREM},\"pieceAurem\":{PIECE_AUREM},\"essence\":{ESSENCE},\"heartwood\":{HEARTWOOD}}}"
+    );
+    std::fs::write(format!("{folder}/take_out.json"), written).expect("written");
 }

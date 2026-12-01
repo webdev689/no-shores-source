@@ -1,0 +1,89 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "noshores-bot",
+  "server": {
+    "dir": "dist/server",
+    "entry": "index.cjs"
+  },
+  "permissions": {
+    "http": {
+      "enable": false
+    },
+    "redis": true,
+    "reddit": {
+      "enable": true,
+      "scope": "moderator"
+    },
+    "media": true
+  },
+  "settings": {
+    "subreddit": {
+      "crewCall": {
+        "type": "boolean",
+        "label": "Post the weekly Crew Call each Monday, pinned fourth",
+        "defaultValue": false
+      }
+    }
+  },
+  "menu": {
+    "items": [
+      {
+        "label": "No Shores: set up the subreddit",
+        "description": "Rules, flairs, sidebar, wiki and guide post, shown before anything is made",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/setup"
+      },
+      {
+        "label": "No Shores: post patch notes",
+        "description": "Flaired, pinned, in the same shape every time",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/patch-notes"
+      },
+      {
+        "label": "No Shores: post an announcement",
+        "description": "Flaired and pinned",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/announcement"
+      },
+      {
+        "label": "No Shores: remove for a rule",
+        "description": "Removes it, tells its author why and counts a strike",
+        "location": ["post", "comment"],
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/strike"
+      },
+      {
+        "label": "No Shores: mark its state",
+        "description": "Known Issue or Fixed for a bug; Planned, Added or Declined for an idea",
+        "location": "post",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/state"
+      }
+    ]
+  },
+  "forms": {
+    "setupForm": "/internal/form/setup",
+    "strikeForm": "/internal/form/strike",
+    "stateForm": "/internal/form/state",
+    "patchNotesForm": "/internal/form/patch-notes",
+    "announcementForm": "/internal/form/announcement"
+  },
+  "triggers": {
+    "onAppInstall": "/internal/triggers/install",
+    "onCommentCreate": "/internal/triggers/comment-create"
+  },
+  "scheduler": {
+    "tasks": {
+      "crew-call": {
+        "endpoint": "/internal/cron/crew-call",
+        "cron": "0 17 * * 1"
+      }
+    }
+  },
+  "scripts": {
+    "build": "vite build --config vite.config.ts"
+  }
+}
