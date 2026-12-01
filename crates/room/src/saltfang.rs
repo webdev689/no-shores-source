@@ -39,6 +39,8 @@ const RISE_OFF_M: f64 = 2.0;
 /// The Throat's blocks, a storey each, and how far off a wall the hollow wall's foe stands (m), a body's width.
 const THROAT_STOREYS: [usize; 3] = [1, 1, 1];
 const OFF_WALL_M: f64 = 0.45;
+/// The hollow wall's foe's health: past any tick's blows, so it never falls.
+const WALL_HEALTH: f64 = 1.0e15;
 
 /// The hidden mission in a run: the Warrens' hollow wall, or the Throat behind it.
 #[derive(Clone, Debug, PartialEq)]
@@ -101,6 +103,10 @@ impl Room {
         let facing = combat::sight::bearing([at[0], at[1]], [x, y]);
         let Some(foe_type) = ::foes::foe_type(ENFORCER) else { return };
         let id = self.stand_foe(foe_type, Rank::Major, at, facing, None);
+        // Nothing it takes harms it: too much health for any tick's blows to end, made whole again each tick.
+        if let Some(foe) = self.foes.get_mut(&id) {
+            (foe.fighter.health, foe.fighter.health_max) = (WALL_HEALTH, WALL_HEALTH);
+        }
         self.inert.insert(id);
         self.quests.spoilless.insert(id);
         self.names.insert(id, HOLLOW_WALL);
@@ -154,9 +160,8 @@ impl Room {
     #[must_use]
     pub fn hollow(&self) -> Option<[f64; 5]> {
         match self.run.as_ref()?.saltfang.as_ref()? {
-            Saltfang::Wall(wall) => {
-                Some([wall.at[0], wall.at[1], wall.at[2], wall.facing, f64::from(u8::from(wall.open))])
-            }
+            // Never sent while it stands, so no page knows where it is till it has given way.
+            Saltfang::Wall(wall) => wall.open.then_some([wall.at[0], wall.at[1], wall.at[2], wall.facing, 1.0]),
             Saltfang::Throat(_) => None,
         }
     }
@@ -226,7 +231,7 @@ impl Room {
     /// The Throat's ticks left on its clock: all of them before anyone came, none once it ran out.
     #[must_use]
     pub fn throat_left(&self) -> Option<u64> {
-        let throat = self.throat()?;
+        let throat = self.throat().filter(|throat| !throat.won)?;
         Some(throat.started.map_or(THROAT_TICKS, |started| (started + THROAT_TICKS).saturating_sub(self.clock)))
     }
 

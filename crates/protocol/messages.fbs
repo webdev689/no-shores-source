@@ -701,9 +701,9 @@ table Snapshot {
   boss_ring: [double];
   // On land, every player's horse standing or galloping (Horse), whole in each snapshot; none ridden or away.
   horses: [Horse];
-  // In the Saltworm Warrens' run at Elite, its hollow wall (crates/room/src/saltfang.rs): its foot's x, y and z, the
-  // way it faces into its room (radians clockwise from north), and 1 once it has given way or 0 while it stands.
-  // Empty in any other room.
+  // In the Saltworm Warrens' run at Elite, its hollow wall once it has given way (crates/room/src/saltfang.rs): its
+  // foot's x, y and z, the way it faces into its room (radians clockwise from north), and 1. Empty while it stands,
+  // so no page knows where it is, and in any other room.
   hollow: [double];
 }
 

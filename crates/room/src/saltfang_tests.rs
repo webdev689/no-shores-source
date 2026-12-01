@@ -75,11 +75,12 @@ fn opened(room: &Room) -> bool {
 #[test]
 fn the_hollow_wall_stands_only_in_the_warrens_run_at_elite_on_a_wall_its_layout_already_has() {
     let normal = warrens(Difficulty::Normal);
-    assert!(normal.hollow().is_none(), "none at Normal");
+    assert!(wall_foe(&normal).is_none(), "none at Normal");
     let room = warrens(Difficulty::Elite);
-    let hollow = room.hollow().expect("the wall at Elite");
-    assert_eq!(hollow[4], 0.0, "standing");
-    let foe = wall_foe(&room).expect("its foe");
+    let foe = wall_foe(&room).expect("the wall at Elite");
+    assert!(room.hollow().is_none(), "no page is told where it stands till it gives way");
+    let body = room.fighter(foe).expect("standing").body;
+    let hollow = [body.x, body.y];
     assert_eq!(room.names.get(&foe), Some(&HOLLOW_WALL));
     assert!(room.inert.contains(&foe) && room.quests.spoilless.contains(&foe), "still, and drops nothing");
     // On the wall the run's own layout has: its foot a body's width off the face the dungeon draws from its seed.
@@ -99,10 +100,10 @@ fn the_hollow_wall_stands_only_in_the_warrens_run_at_elite_on_a_wall_its_layout_
     let other = "barrow-halls";
     let minute = week_of(other, Weekly::Elite).expect("its week");
     let barrows = Room::dungeon_run(&RunOf::Elite { place: other.into() }, Difficulty::Elite, minute).expect("a run");
-    assert!(barrows.hollow().is_none(), "the Warrens' alone");
+    assert!(wall_foe(&barrows).is_none(), "the Warrens' alone");
     if let Some(minute) = week_of(WARRENS, Weekly::Abyss) {
         let abyss = Room::dungeon_run(&RunOf::Elite { place: WARRENS.into() }, Difficulty::Abyss, minute);
-        assert!(abyss.expect("the Warrens at Abyss").hollow().is_none(), "nor at Abyss");
+        assert!(wall_foe(&abyss.expect("the Warrens at Abyss")).is_none(), "nor at Abyss");
     }
 }
 
@@ -133,6 +134,10 @@ fn thirty_swings_in_a_row_with_twin_daggers_break_the_wall_and_another_target_or
         swing_at(&mut room, player, wall);
     }
     assert!(!opened(&room), "a sword's swings count nothing");
+    // Not the hardest blow a tick holds either: struck for ten million, it stands, whole again on the tick.
+    strike(&mut room, player, wall, 1.0e7);
+    room.tick();
+    assert!(room.fighter(wall).is_some_and(|foe| !foe.dead() && foe.health == foe.health_max), "it never falls");
 }
 
 /// The Worm's Throat with the players `characters` kept in it, on its first tick.
@@ -213,6 +218,7 @@ fn the_worms_throat_runs_to_the_den_where_the_old_saltworm_burrows_rises_and_fal
     }
     room.tick();
     assert!(room.throat().expect("the Throat").won, "downed before the clock ran out");
+    assert!(room.encounter_seen().is_none(), "its clock gone from the banner once won");
     let lying =
         |room: &Room, player| room.drops_for(player).filter(|drop| matches!(drop.what, Dropped::Quest(..))).count();
     assert_eq!((lying(&room, players[0]), lying(&room, players[1])), (1, 0), "for the one who has not had it");
@@ -254,5 +260,5 @@ fn the_clock_run_out_sends_the_company_back_and_a_new_runs_wall_stands_again() {
     assert!(room.take_events().iter().any(|event| event.kind == EventKind::Wiped && event.defender == late));
     assert!(!room.player(players[0]).expect("in").character.atheric_bounties.finished.contains(QUEST));
     let again = warrens(Difficulty::Elite);
-    assert_eq!(again.hollow().map(|hollow| hollow[4]), Some(0.0), "the wall stands again next run");
+    assert!(wall_foe(&again).is_some() && again.hollow().is_none(), "the wall stands again next run");
 }
