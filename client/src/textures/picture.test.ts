@@ -3,25 +3,10 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { catalogArchives, catalogRecords } from './catalog.ts';
 import { PALETTE_RGB } from './palette.ts';
-import {
-  climateArchive,
-  paintPicture,
-  pictureSize,
-  pictureUses,
-  summerOf,
-  windowFrameOf,
-  type Picture,
-} from './picture.ts';
+import { climateArchive, paintPicture, pictureSize, summerOf, windowFrameOf, type Picture } from './picture.ts';
 import { CLIMATES, SEASONS } from './climate.ts';
 import { TERRAIN_ARCHIVES } from './recipes/ground.ts';
-
-const table = <Table>(name: string): Table =>
-  JSON.parse(readFileSync(new URL(`../../../content/forged/${name}.json`, import.meta.url), 'utf8')) as Table;
-/** The forged buildings as DFO measured them, which the game no longer stands: which of Daggerfall's pictures are
- *  walls, roofs and windows, as the recipes paint them (content/fixtures/forgedBuildings.json). */
-const forgedBuildings = <Table>(): Table =>
-  JSON.parse(readFileSync(new URL('../../../content/fixtures/forgedBuildings.json', import.meta.url), 'utf8')) as Table;
-const uses = pictureUses({ buildings: forgedBuildings(), props: table('props'), roomkit: table('roomkit') });
+import { forgedBuildings, testUses as uses, townBuildings } from './fixtures.test.ts';
 
 function paint(archive: number, record: number, frame = 0): Picture {
   const picture = paintPicture(archive, record, frame, uses);
@@ -47,10 +32,10 @@ function changed(from: Picture, to: Picture): { share: number; lift: number } {
   return { share: n / (from.rgba.length / 4), lift: n ? lift / n : 0 };
 }
 
-test("the catalog holds Daggerfall's 6,713 records, the dressing's 24, the props' 8 surfaces and the town's 40, each with its size", () => {
+test("the catalog holds Daggerfall's 6,713 records, the dressing's 24, the props' 8 surfaces, the town's 32 and their 25 snowed twins", () => {
   let records = 0;
-  for (const archive of catalogArchives()) records += catalogRecords(archive)?.length ?? 0;
-  assert.equal(records, 6713 + 24 + 8 + 40);
+  for (const archive of catalogArchives()) records += catalogRecords(archive)?.filter((size) => size).length ?? 0;
+  assert.equal(records, 6713 + 24 + 8 + 32 + 25);
   assert.deepEqual(pictureSize(302, 0), { width: 64, height: 64, frames: 1 });
   assert.deepEqual(pictureSize(87, 0), { width: 64, height: 40, frames: 4 });
   assert.equal(pictureSize(99999, 0), null);
@@ -196,7 +181,7 @@ test("a signpost's and a signboard's board is painted wood as a shop's sign is, 
 test("a building's window stands where windowFrameOf says, its glass inside, in every climate's turn of it", () => {
   // A climate's turn of a picture can hold another kind of window (a shuttered one turned arched): each its own box.
   const glass = new Set(
-    Object.values(forgedBuildings<Record<string, { glass?: readonly number[] }>>()).flatMap((measure) =>
+    Object.values({ ...forgedBuildings(), ...townBuildings() }).flatMap((measure) =>
       measure.glass ? [`${measure.glass[0]}.${measure.glass[1]}`] : [],
     ),
   );

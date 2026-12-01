@@ -2,7 +2,7 @@
 // kit name (and the climate and season turns of those), and the ground's twelve sets. A picture is the same bytes
 // every time and in every engine: its seed is its archive and record.
 import { catalogRecords, pictureSize } from './catalog.ts';
-import { CLIMATES, SEASONS, climateArchive, setInfo } from './climate.ts';
+import { CLIMATES, SEASONS, SNOWED_SETS, SNOWED_TWIN, climateArchive, setInfo } from './climate.ts';
 import { finish } from './finish.ts';
 import { sin } from './portableMath.ts';
 import type { Materials } from './materials.ts';
@@ -53,7 +53,7 @@ const SIDE: readonly PictureUse[] = ['wall', 'wall', 'ceiling', 'floor', 'wall',
 const TERRAIN_SET = 2;
 
 /** Every picture the forged tables name, with the uses they name it for, carried to each climate's and season's
- *  turn of it. The ground's own sets are painted whole and need none. */
+ *  turn of it, and a town's set to its snowed twin. The ground's own sets are painted whole and need none. */
 export function pictureUses(tables: ForgedTables): PictureUses {
   const named = new Map<string, Set<PictureUse>>();
   const note = (look: Look | undefined, use: PictureUse): void => {
@@ -84,13 +84,15 @@ export function pictureUses(tables: ForgedTables): PictureUses {
   for (const [key, uses] of named) {
     const [archive, record] = key.split('.').map(Number);
     if (setInfo(archive).set === TERRAIN_SET) continue;
+    // a town's set turns to its snowed twin where its ground lies under snow, as a set turns to its winter
+    const twin = SNOWED_SETS.includes(archive) ? [`${archive + SNOWED_TWIN}.${record}`] : [];
     for (const climate of CLIMATES)
-      for (const season of SEASONS) {
-        const turn = `${climateArchive(archive, record, climate, season)}.${record}`;
-        const kept = wanted.get(turn) ?? new Set<PictureUse>();
-        for (const use of uses) kept.add(use);
-        wanted.set(turn, kept);
-      }
+      for (const season of SEASONS)
+        for (const turn of [`${climateArchive(archive, record, climate, season)}.${record}`, ...twin]) {
+          const kept = wanted.get(turn) ?? new Set<PictureUse>();
+          for (const use of uses) kept.add(use);
+          wanted.set(turn, kept);
+        }
   }
   return wanted;
 }
@@ -105,10 +107,13 @@ export function pictureArchives(uses: PictureUses): number[] {
   return [...archives].sort((a, b) => a - b);
 }
 
-const isRoofSet = (archive: number): boolean => archive < 500 && archive % 100 === 69;
+/** Daggerfall's roofs and the town's own (1069). */
+const isRoofSet = (archive: number): boolean => (archive < 500 || archive >= 1000) && archive % 100 === 69;
 
-/** A winter archive's summer one: the exterior set it is the snowed turn of, or null. */
+/** A winter archive's summer one: the exterior set it is the snowed turn of, or the town's set a snowed twin is of;
+ *  else null. */
 export function summerOf(archive: number): number | null {
+  if (archive >= 1000) return SNOWED_SETS.includes(archive - SNOWED_TWIN) ? archive - SNOWED_TWIN : null;
   const set = archive % 100;
   if (archive >= 500 || set === 2 || set === 3 || set === 4) return null;
   const summer = archive - 1;

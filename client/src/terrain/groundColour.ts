@@ -1,7 +1,7 @@
 // How the land is coloured: its classes (the biome's low ground, highland, bare rock, snow, a beach, the bed under
 // water), each wearing its ground tile's grain, and the biome's woods over them. WGSL for the terrain's shader, which
 // declares `view`, `ground_tiles` and `tile_sampler`.
-import { TILE_GRAIN_WGSL } from '../groundGrain.ts';
+import { SNOW_FADE_M, TILE_GRAIN_WGSL } from '../groundGrain.ts';
 
 export { TILE_LAYERS, TILE_M, TILE_TURN, WIDE_TILE_M } from '../groundGrain.ts';
 
@@ -90,7 +90,7 @@ fn land_colour(bed: f32, slope: f32, coast: f32, at: vec2f, normal: vec3f, dirt_
   var land = vec4f(view.ground.rgb * grass_grain, raised(grass_grain));
   land = meet(land, vec4f(HIGHLAND * dirt_grain, raised(dirt_grain)), smoothstep(200.0, 1600.0, bed));
   land = meet(land, vec4f(rock_colour(at, bed, chalk) * stone, raised(stone) + ROCK_STANDS), smoothstep(0.3, 0.55, slope));
-  let snow_line = smoothstep(view.ground.w - 200.0, view.ground.w, bed);
+  let snow_line = smoothstep(view.ground.w - ${SNOW_FADE_M.toFixed(1)}, view.ground.w, bed);
   land = meet(land, vec4f(SNOW * snow_grain, SNOW_SETTLES - raised(snow_grain)), snow_line);
   let low = 1.0 - smoothstep(1.5, 3.0, bed);
   let beach = (1.0 - smoothstep(60.0, 140.0, coast)) * low * (1.0 - smoothstep(0.12, 0.3, slope));

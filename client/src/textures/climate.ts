@@ -3,6 +3,8 @@
 // Daggerfall Unity's ClimateSwaps.ApplyClimate does. The game files its own sets the same way 1000 further on, past
 // every archive Daggerfall has: Daggerfall's 121 and 321 are arches, so the game's set 21 cannot take their numbers.
 
+import { SNOW_FADE_M } from '../groundGrain.ts';
+
 export type Climate = 'desert' | 'mountain' | 'temperate' | 'swamp';
 export type Season = 'summer' | 'winter' | 'rain';
 
@@ -69,4 +71,17 @@ export function climateArchive(archive: number, record: number, climate: Climate
     return base + info.set;
   }
   return season === 'winter' && winter ? archive + 1 : archive;
+}
+
+/** The town's own sets its looks wear that take snow: the wall sets of houses and halls, and the roofs. */
+export const SNOWED_SETS: readonly number[] = [1060, 1061, 1063, 1064, 1065, 1066, 1067, 1069];
+/** How far past its set a snowed twin is filed: a range of its own, since the sets stand in a row and a twin one
+ *  further on would take its neighbour's number. */
+export const SNOWED_TWIN = 500;
+
+/** The archive a town building's set takes on ground `groundM` high, where its land's snow line is `snowLineM` (never
+ *  reached: Infinity): its snowed twin where the land's snow lies at least half, else itself. */
+export function snowedArchive(archive: number, groundM: number, snowLineM: number): number {
+  const snowed = groundM >= snowLineM - SNOW_FADE_M / 2 && SNOWED_SETS.includes(archive);
+  return snowed ? archive + SNOWED_TWIN : archive;
 }
