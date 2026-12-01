@@ -9,7 +9,8 @@ type: procedure
 4. **Update the note** of every system whose behaviour changed, or write one ([[Writing Notes]]).
 5. **Run `cargo xtask repo` and the tests of what changed** until they pass, after the last edit (`npm ci` once
    first): `node --test` on each TypeScript test of what changed, and `cargo test -p` on each crate changed, after a
-   wire change on every crate that `cargo tree -i` lists for the changed crate. The kit's pre-push hook then runs the
+   wire change on every crate that `cargo tree -i` lists for the changed crate; and on each crate changed
+   `cargo clippy -q -p <crate> --all-targets -- -D warnings`, which the push guard does not run. The kit's pre-push hook then runs the
    quick checks on what the push changes (the types, ESLint, `cargo check`) and refuses the push at the first that
    fails ([[Toolkit]], "Push guard"). CI runs the whole `cargo xtask check` on the pull request
    ([[CI Is the Check Before a Merge]]).
