@@ -1,8 +1,9 @@
 // Where the Shadow Lashes hold their caster's hands while the drawn figure's own are not known, in body space (metres:
-// to the right, ahead, up from the feet): hanging at the hips at rest and carried through a crack's four keys (thrown
-// back over the shoulder, brought over at the head, cracked out at the shoulder, followed through low), the left hand
-// the right's mirror. The figure's frames, the lashes drawn from the hands and the first person's strike all read a
-// crack's progress through the same breakpoints, its blow landing where the rules' swing strikes.
+// to the right, ahead, up from the feet), as the forge's Anima moves pose them
+// (tools/forge/tools/sprite-forge/animas.py): hanging at the hips at rest and carried through a crack's four keys
+// (thrown back over the shoulder, brought over at the head, cracked out at the shoulder, followed through low), the
+// left hand the right's mirror. The figure's frames, the lashes drawn from the hands and the first person's strike all
+// read a crack's progress through the same breakpoints, its blow landing where the rules' swing strikes.
 import arts from '../../../content/arts/arts.json' with { type: 'json' };
 import type { Action } from '../rules/fighters.ts';
 

@@ -1,4 +1,4 @@
-// What an Anima holds a player's figure to, and the forge moves it plays, once the forge draws them:
+// What an Anima holds a player's figure to, and the forge moves it plays (tools/forge/tools/sprite-forge/animas.py):
 // Tempest's hover, rising as it is cast and hanging with the right hand raised and aimed, thrust out as each orb
 // leaves it; the call to the sun, both arms sweeping up to the sky as the Sunwell is cast; and the Shadow Lashes'
 // cracks, a hand thrown back over the shoulder and snapped out, the right and the left in turn, the lashes uncoiling

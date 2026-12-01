@@ -1,6 +1,6 @@
-// The moves a cast plays on a player's figure, by name, as the forge draws them: the cast itself, and each Anima's own:
-// Tempest's hover, the call to the sun, and the Shadow Lashes' cracks, each with its twin on the move where the forge
-// draws one. Kept apart so the figures' worker reads them without the Arts.
+// The moves a cast plays on a player's figure, by name, as the forge draws them: the cast itself, and each Anima's own
+// (tools/forge/tools/sprite-forge/animas.py): Tempest's hover, the call to the sun, and the Shadow Lashes' cracks, each
+// with its twin on the move where the forge draws one. Kept apart so the figures' worker reads them without the Arts.
 
 export const CAST_MOVE = 'cast';
 export const HOVER_MOVE = 'hover';
