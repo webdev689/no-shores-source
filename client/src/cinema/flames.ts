@@ -101,37 +101,86 @@ function packedFire(fire: Fire, time: number, wind: Wind, far: boolean, stops: S
   const known = packedOf.get(fire);
   if (known?.frame === frame && known.far === far) return known;
   if (far) return farPacked(fire, time, frame, known);
-  const parts = far
-    ? { smoke: [], wisps: [], tongues: [], embers: [], held: 0, glows: fireGlows(fire, time) }
-    : fireParts(fire, time, wind, stops ? clearOf(fire, wind, stops) : Infinity);
-  const shown: number[] = [];
-  const glows: number[] = [];
+  const parts = fireParts(fire, time, wind, stops ? clearOf(fire, wind, stops) : Infinity);
+  const smoke = smoky ? parts.smoke : NO_SMOKE;
+  const count = smoke.length + parts.wisps.length + parts.tongues.length + parts.embers.length;
+  // Written over what it packed last where the counts hold: a near fire is packed again at each turn of its frame.
+  const sized = (kept: Float64Array | undefined, many: number) =>
+    kept?.length === many * PART_FLOATS ? kept : new Float64Array(many * PART_FLOATS);
+  const shown = sized(known?.shown, count);
+  const glows = sized(known?.glows, parts.glows.length);
+  const seed = Math.trunc(fire.seed) * 131;
   let part = 0;
-  const add = (into: number[], place: Point, kind: number, ...rest: number[]) =>
-    into.push(...place, kind + PART_KINDS * (Math.abs(Math.trunc(fire.seed) * 131 + part++) % NOISE_SEEDS), ...rest);
-  for (const puff of smoky ? parts.smoke : [])
-    add(shown, puff.position, PART.smoke, puff.radius, 0, 0, 0, puff.age, puff.warmth, puff.opacity, puff.radius);
-  for (const wisp of parts.wisps)
-    add(shown, wisp.position, PART.wisp, wisp.radius, 0, 0, 0, wisp.heat, parts.held, 0, wisp.radius);
-  for (const tongue of parts.tongues.toReversed())
-    add(shown, tongue.position, PART.tongue, tongue.width, tongue.height, ...tongue.lean, parts.held, 0, 0, 1);
-  for (const ember of parts.embers)
-    add(
+  let slot = 0;
+  /** Writes the next part into `into` at its slot: where it stands, its kind and noise seed, and its shape (its size,
+   *  height and lean, as its kind reads them); answers where the four numbers of its look go. */
+  const add = (
+    into: Float64Array,
+    place: Point,
+    kind: number,
+    size: number,
+    height: number,
+    across: number,
+    along: number,
+  ) => {
+    const first = slot * PART_FLOATS;
+    into[first] = place[0];
+    into[first + 1] = place[1];
+    into[first + 2] = place[2];
+    into[first + 3] = kind + PART_KINDS * (Math.abs(seed + part++) % NOISE_SEEDS);
+    into[first + 4] = size;
+    into[first + 5] = height;
+    into[first + 6] = across;
+    into[first + 7] = along;
+    slot += 1;
+    return first + 8;
+  };
+  /** The four numbers of the look of the part just added (its age, warmth or colour, and its strength). */
+  const look = (into: Float64Array, from: number, first: number, second: number, third: number, strength: number) => {
+    into[from] = first;
+    into[from + 1] = second;
+    into[from + 2] = third;
+    into[from + 3] = strength;
+  };
+  for (const puff of smoke)
+    look(
       shown,
-      ember.position,
-      PART.ember,
-      ember.texels / 2 / FIRE_TEXELS_PER_METRE,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      ember.brightness,
+      add(shown, puff.position, PART.smoke, puff.radius, 0, 0, 0),
+      puff.age,
+      puff.warmth,
+      puff.opacity,
+      puff.radius,
     );
+  for (const wisp of parts.wisps)
+    look(shown, add(shown, wisp.position, PART.wisp, wisp.radius, 0, 0, 0), wisp.heat, parts.held, 0, wisp.radius);
+  for (let index = parts.tongues.length - 1; index >= 0; index--) {
+    const tongue = parts.tongues[index];
+    if (!tongue) continue;
+    const [across, along] = tongue.lean;
+    look(
+      shown,
+      add(shown, tongue.position, PART.tongue, tongue.width, tongue.height, across, along),
+      parts.held,
+      0,
+      0,
+      1,
+    );
+  }
+  for (const ember of parts.embers) {
+    const radius = ember.texels / 2 / FIRE_TEXELS_PER_METRE;
+    look(shown, add(shown, ember.position, PART.ember, radius, 0, 0, 0), 0, 0, 0, ember.brightness);
+  }
+  slot = 0;
   for (const glow of parts.glows)
-    add(glows, glow.position, PART.glow, glow.reach, 0, 0, 0, ...GLOW_COLOUR, glow.strength);
-  const packed = { frame, far, shown: Float64Array.from(shown), glows: Float64Array.from(glows) };
+    look(
+      glows,
+      add(glows, glow.position, PART.glow, glow.reach, 0, 0, 0),
+      GLOW_COLOUR[0],
+      GLOW_COLOUR[1],
+      GLOW_COLOUR[2],
+      glow.strength,
+    );
+  const packed = { frame, far, shown, glows };
   packedOf.set(fire, packed);
   return packed;
 }
@@ -160,6 +209,7 @@ function farPacked(fire: Fire, time: number, frame: number, known: Packed | unde
   return packed;
 }
 const NOTHING = new Float64Array(0);
+const NO_SMOKE: readonly never[] = [];
 
 /** The fires' parts at `time`, each as `PART_FLOATS` floats measured from `eye`, into `into` from its start: every
  *  fire's smoke, wisps, flames and embers, then every glow, a fire past where its tongues read its glow alone; its

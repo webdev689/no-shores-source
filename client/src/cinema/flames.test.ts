@@ -399,3 +399,16 @@ test("a fire inside a building stored as one solid is indoors; one sunk a little
   const coals = [{ minX: 9.5, maxX: 10.5, minY: 19.5, maxY: 20.5, bottom: 2, top: 3.1 }];
   assert.equal(smokes({ ...FIRE, seed: 32 }, coals), true, 'on its coals in the open, it smokes');
 });
+
+test('a near fire packed again at each turn of its frame packs just what a fire never packed before does', () => {
+  const kept = { ...FIRE, sizeM: 2, seed: 23 };
+  const packed = (fire: Fire, time: number) => {
+    const into = new Float32Array(MOST_PARTS * 12);
+    const written = packFires([fire], time, [3, 1], [0, 0, 0], into);
+    return Array.from(into.subarray(0, (written.shown + written.glows) * 12));
+  };
+  for (let time = 0; time < 3; time += 0.05) {
+    const again = packed(kept, time);
+    assert.deepEqual(again, packed({ ...kept }, time), `at ${time.toFixed(2)} s`);
+  }
+});
