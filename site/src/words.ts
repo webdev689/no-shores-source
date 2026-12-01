@@ -195,7 +195,7 @@ const GAME = {
   'game.artsThree':
     'Three Arts shape how you fight. Storm is agile and deadly, Divine heals and empowers your allies, and Shadow is the Art of the mystic.',
   'game.artsParts':
-    'Each Art has three parts: its Anima, a powerful main cast; two Tenets, its lesser casts; and a Core of fragments that makes it your own.',
+    'Each Art has three parts: its Anima, a powerful main cast; two Tenets, its lesser casts; and a Core, set with cores, that makes it your own.',
   'game.artsFactions':
     'The Stormcallers, the Lamplighters and the Veiled each keep one Art. Pledge to one, follow its road to earn your Art, and raise it level by level up to five.',
   'game.artsCape':

@@ -46,7 +46,7 @@ test('a faction piece’s card says the colour it is drawn in, and the cape’s 
 
 test('unpledged, the first pledge is free and no cape is sold', () => {
   const rows = factionRows(STORM, state({ standing: standing({}), factionWares: SOLD }), false);
-  assert.deepEqual(headings(rows), ['Reputation', 'Pledge', 'Art', 'Fragments', 'Armour', 'Weapons']);
+  assert.deepEqual(headings(rows), ['Reputation', 'Pledge', 'Art', 'Cores', 'Armour', 'Weapons']);
   const pledge = row(rows, 'Pledge')?.wares[0];
   assert.deepEqual([pledge?.price, pledge?.ask], [null, { kind: ASKS.pledge, column: STORM }]);
 });
@@ -129,7 +129,7 @@ test('ready with every fragment owned, the Rise asks at once with no fragment to
   const rise = row(rows, 'Art')?.wares.find((ware) => ware.key === 'rise');
   assert.deepEqual(rise?.ask, { kind: ASKS.riseArt, column: STORM, node: 255 });
   assert.equal(rise?.opens, undefined);
-  assert.equal(rise?.note, 'No fragment left to choose');
+  assert.equal(rise?.note, 'No core left to choose');
   assert.equal(row(rows, 'Rise'), undefined, 'no choice is shown');
 });
 
@@ -149,7 +149,7 @@ test('a rise that needs fragments is short without them; at the highest level th
 });
 
 test('fragments owned or sold are lit; the rest are sold from rank 1', () => {
-  const low = row(factionRows(STORM, state({ standing: standing({ artOwned: [1, 0, 0] }) }), false), 'Fragments');
+  const low = row(factionRows(STORM, state({ standing: standing({ artOwned: [1, 0, 0] }) }), false), 'Cores');
   assert.deepEqual(
     low?.wares.slice(0, 2).map((ware) => [ware.dim, ware.note, ware.ask]),
     [
@@ -158,7 +158,7 @@ test('fragments owned or sold are lit; the rest are sold from rank 1', () => {
     ],
   );
   const ranked = standing({ reputation: [100_000, 0, 0] });
-  const sold = row(factionRows(STORM, state({ standing: ranked, aurem: 7_500 }), false), 'Fragments')?.wares[0];
+  const sold = row(factionRows(STORM, state({ standing: ranked, aurem: 7_500 }), false), 'Cores')?.wares[0];
   assert.equal(sold?.dim, false, 'one that may be bought is lit, as the armour is');
   assert.deepEqual(sold?.ask, { kind: ASKS.buyFragment, column: STORM, node: 0 });
   assert.deepEqual(sold?.price, { amount: 7_500, currency: 'aurem' });
@@ -248,7 +248,7 @@ test("away from a social space the room sends no faction's pieces, and no gear r
     state({ standing: standing({ pledge: STORM, reputation: [9 * RANK, 0, 0] }) }),
     false,
   );
-  assert.deepEqual(headings(rows), ['Reputation', 'Pledge', 'Art', 'Fragments']);
+  assert.deepEqual(headings(rows), ['Reputation', 'Pledge', 'Art', 'Cores']);
 });
 
 test('a faction whose name begins "The" is named once in a sentence: pledge, package and its words alike', () => {

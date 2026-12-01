@@ -81,7 +81,7 @@ function levelBlock(context: MenuContext, art: Art, look: ArtLook): Node {
             rows: [],
             element: art.element,
             traits: [],
-            words: `${faction.words} Raise the ${art.name} Art and buy its fragments at their counter.`,
+            words: `${faction.words} Raise the ${art.name} Art and buy its cores at their counter.`,
             compare: null,
           },
           null,
