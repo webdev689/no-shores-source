@@ -112,7 +112,10 @@ export class FootView {
     this.hud.forget();
     const [x, y] = foot.node.spawns[0] ?? foot.node.centre;
     const origin: Point = [x, y, 0];
-    const surfaces = surfacesOf(foot.boxes, (east, south, up) => groundAt(east, south, up) ?? 0);
+    const surfaces = surfacesOf(
+      () => foot.boxes,
+      (east, south, up) => groundAt(east, south, up) ?? 0,
+    );
     this.blood = { foot, drawn: new FightBlood(this.gpu, surfaces, location.search, origin, SAMPLES), origin };
     return this.blood;
   }

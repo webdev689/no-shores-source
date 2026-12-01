@@ -204,6 +204,8 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     if (continent && continent !== playing.landmass.id)
       showLandmass(await openLandmass(land, world, landTexts, continent));
   };
+  /** The landmass left opened again and drawn: the land's worker holds one, and a way back stands on its ground. */
+  const putBack = async (left: Landmass) => showLandmass(await openLandmass(land, world, landTexts, left.id));
   const charting = new Charting(
     continents,
     (id) => openLandmass(land, world, landTexts, id),
@@ -300,7 +302,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
       trips.enterSeaDungeon,
     );
   const { travel, behindVeil, retry, tell, wayOut } = startTravel({
-    ...{ playing, hud, goFoot, goSea, showLandmass, intoDungeon, intoBreach, ontoPatrol },
+    ...{ playing, hud, goFoot, goSea, putBack, intoDungeon, intoBreach, ontoPatrol },
     ...{ ashore: () => ashore, zoneBack: () => passages.rejoin() },
     backAshore: async (held) => {
       await goInto(() => isleFoot(held, ashoreWord));
@@ -379,7 +381,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
       landmass: () => playing.landmass,
       world,
       open: landOf,
-      put: showLandmass,
+      put: putBack,
       travel,
       intoDungeon: trips.join,
       intoRegion: trips.joinRegion,

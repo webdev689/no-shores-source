@@ -127,16 +127,13 @@ export function dungeonTrips(
    *  the company's run of it or a new one, laid by its week's seed and style; out before the gate at `gate`. */
   enterDelve(key: string, tier: number, gate: Omit<AtEntrance, 'number'>): void;
 } {
-  /** The way out of the dungeon the player is in, kept as they went in with the foot it is of; `fell` when their
-   *  company fell. */
-  let out: { readonly from: TripFoot | null; readonly way: (fell: boolean) => void } | null = null;
-  /** Out of the dungeon stood in by the way it was gone into, once: none from a place it is not the way out of. */
-  const leave = (fell: boolean) => {
-    const foot = game.foot();
-    const way = foot?.dungeon && out?.from === foot ? out.way : null;
-    out = null;
-    way?.(fell);
-  };
+  /** The way out of the dungeon last gone into, kept with its room's name; `fell` when their company fell. Kept by the
+   *  room, not the place on foot, so a dungeon stood in again when the way out of it failed is left the same way. */
+  let out: { readonly room: string; readonly way: (fell: boolean) => void } | null = null;
+  /** The way out of the dungeon stood in: none from a place it is not the way out of. */
+  const wayOut = (foot: TripFoot | null) => (foot?.dungeon && out?.room === foot.dungeon.room ? out.way : null);
+  /** Out of the dungeon stood in by the way it was gone into. */
+  const leave = (fell: boolean) => wayOut(game.foot())?.(fell);
   /** A dungeon's room at `seas` from its name before any run: shared at Normal unless it is `always` a run, else the
    *  company's run of it or a new one. */
   const roomOf = (base: string, seas: Difficulty, always: boolean) => async () =>
@@ -184,9 +181,10 @@ export function dungeonTrips(
     ) =>
     async () => {
       const layout = askLayout(await game.module, dungeon.ask);
-      await game.intoDungeon(outside, { ...dungeon, room: await room() }, layout, seas);
+      const named = await room();
+      await game.intoDungeon(outside, { ...dungeon, room: named }, layout, seas);
       await game.drawers.show(layout, outside.node, entrance);
-      out = { from: game.foot(), way: (fell) => away(layout, fell) };
+      out = { room: named, way: (fell) => away(layout, fell) };
     };
   /** Into a region's dungeon at `tier` by its run, from the sea or by a company member's place; out back onto the
    *  sea. */
@@ -257,7 +255,7 @@ export function dungeonTrips(
     throat: () => {
       const foot = game.foot();
       const from = foot?.dungeon;
-      const away = foot && from && out?.from === foot ? out.way : null;
+      const away = wayOut(foot);
       if (!foot || !from || !away) return;
       const place = from.patrol.id;
       const ask = { throat: place, name: THROAT_NAME };

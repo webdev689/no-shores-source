@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import type { Gpu } from '../gpu.ts';
 import type { ShipMesh } from '../ships/shipMesh.ts';
 import { VERTEX_BYTES } from '../ships/shipMesh.ts';
-import { brokenMesh, settledDepth } from './wrecks.ts';
+import { brokenMesh, settledDepth, Wrecks } from './wrecks.ts';
 
 test("a wreck keeps every face under its masts' stumps, and settles to its deck", () => {
   const heights = [0, 1, 2, 9, 12];
@@ -20,4 +21,19 @@ test("a wreck keeps every face under its masts' stumps, and settles to its deck"
     const depth = settledDepth(ship);
     assert.ok(depth > 1 && depth < 3, `${ship} settles ${depth} m`);
   }
+});
+
+test('a wreck whose ship did not come is asked for again by the next ruin, not left undrawn for good', async (context) => {
+  let asked = 0;
+  context.mock.method(globalThis, 'fetch', () => {
+    asked++;
+    return Promise.resolve(new Response(null, { status: 404 }));
+  });
+  const wreck = { ship: 'schooner', at: [0, 0], heading: 0, heel: 0 } as const;
+  const settled = () => new Promise((resolve) => setTimeout(resolve, 0));
+  new Wrecks({} as Gpu, [wreck]);
+  await settled();
+  new Wrecks({} as Gpu, [wreck]);
+  await settled();
+  assert.equal(asked, 2, 'the second ruin fetches the ship again');
 });

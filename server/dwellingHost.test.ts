@@ -14,6 +14,9 @@ import { roomOf } from './keepingForTests.ts';
 import { partFrom, partWhenSettled } from './partFrom.ts';
 import { type RoomDoor, startRoomDoor } from './roomDoor.ts';
 import { HOME_PRICE } from '../client/src/game/decor/dwellings.ts';
+import { ASKS } from '../client/src/network/gearMessages.ts';
+import { inputBytes, readFromRoom } from '../client/src/network/messages.ts';
+import { intentOf } from './intentForTests.ts';
 
 const compiled = new WebAssembly.Module(
   await readFile(new URL('../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)).catch(() => {
@@ -428,4 +431,26 @@ test("a home's door lets in its owner, and others as its owner lets them: their 
   assert.equal(await cabin.host.gate(ben), '', 'its entry kept');
   assert.equal(await (await opened(`cabin-${ada.replaceAll('-', '')}`, kept)).host.gate(ben), '', 'and read again');
   assert.ok(host instanceof DwellingHost);
+});
+
+test('a home is no Test Ground: a grant asked there changes nothing, and a newcomer joins as a starting character', async () => {
+  const { kept, tokens } = await people();
+  const { room, join } = await opened('home-west-3', kept);
+  const ada = await join(tokens['Ada'] ?? '', 300);
+  const grant = inputBytes(1, {
+    intent: intentOf({ forward: 0 }),
+    look: { anim: 'idle', frame: 0, facing: 0 },
+    arms: 0,
+    seen: 0n,
+    ask: { kind: ASKS.grantNamed, named: 'lanternfall' },
+  });
+  room.input(ada, grant);
+  for (let tick = 0; tick < 24; tick += 1) room.tick();
+  const gear = readFromRoom(room.gear(ada));
+  assert.ok(gear?.kind === 'gear', 'its gear sent');
+  assert.ok(!gear.items.some((item) => item.named === 'lanternfall'), 'nothing granted in a home');
+  const newcomer = room.join();
+  room.tick();
+  const first = readFromRoom(room.gear(newcomer));
+  assert.ok(first?.kind === 'gear' && !first.items.some((item) => item.named), 'no Test Ground kit');
 });

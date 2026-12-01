@@ -26,9 +26,20 @@ export class AudioHost {
     [this.reply, this.made] = [reply, made];
   }
 
+  /** Whether the sound is shut for good: the game has stopped, and no press wakes it again. */
+  closed = false;
+
+  /** Shuts the sound for good, cutting off whatever plays: the game has stopped. */
+  close(): void {
+    this.closed = true;
+    void this.audio?.close().catch(() => undefined);
+    this.audio = null;
+  }
+
   /** Makes the context on the player's press or key, as a browser lets sound start only then, and wakes it again on a
    *  later one, should the browser have stopped it; says the clock either way. */
   wake(): void {
+    if (this.closed) return;
     if (!this.audio) {
       let audio: AudioContext;
       try {

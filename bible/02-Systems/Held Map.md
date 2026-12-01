@@ -243,6 +243,8 @@ on ([[The Held Map Comes to the Social Spaces and Every Land Area]]).
   hardest difficulty open below it, and Set sail takes that one, so no voyage sails for a sea room whose gate would turn
   the player away.
 - **Turning back.** Escape on the way down to the helm turns the view back before the map is raised.
+- **A fight met.** A sea fight that begins on the way down to the helm lets the way down go, and one that begins with
+  the map up lowers it as Escape does: the fight takes every key, and nothing is left up over it or after it.
 - **Lowering.** Over 0.36 s, from wherever the painting is; then the view flies back up to the sea's, and a
   destination set, the ship sets sail for it as it does, at ×200, a planned voyage's pace
   ([[The Sea Has Two Views, Docking Asks First, and an Island's Nodes Stand in a Panel]]). The voyage can be stopped

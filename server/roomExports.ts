@@ -34,6 +34,7 @@ export interface RoomExports {
   room_sea_landed(id: number, low: number, high: number, address: number, length: number): number;
   room_isle_check_landings(): number;
   room_make_test(story: number): number;
+  room_make_dwelling(): number;
   room_isle_land(address: number, length: number, landing: number): number;
   room_isle_plan(low: number, high: number, address: number, length: number): bigint;
   room_isle_heights(low: number, high: number, x: number, y: number, address: number, length: number): bigint;

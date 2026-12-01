@@ -58,3 +58,24 @@ fn furniture_is_bought_at_the_cabinetmakers_counter_alone_into_what_the_player_h
     let purse = room.dwelling_purse(player).expect("a purse");
     assert!(purse.starts_with(r#"{"aurem":932,"furniture":{"bed":1}"#), "{purse}");
 }
+
+#[test]
+fn a_dwelling_is_no_test_ground_it_grants_nothing_and_stands_no_foe_asked_for() {
+    use crate::asks::Grant;
+    let mut room = Room::new(Vec::new(), (0.0, 0.0));
+    assert!(room.is_test_ground(), "a course's room on open ground is the Test Ground");
+    room.make_dwelling();
+    assert!(!room.is_test_ground());
+    assert!(!room.takes_foe_asks, "no foe stood for a player's ask");
+    let player = room.join().expect("a room with space");
+    let joined = room.players[&player].character.to_json();
+    let mut starting = Room::new(Vec::new(), (0.0, 0.0));
+    starting.make_dwelling();
+    let fresh = starting.join().expect("a room with space");
+    assert_eq!(joined, starting.players[&fresh].character.to_json(), "a newcomer joins as anyone starts");
+    assert_ne!(joined, gear::Character::test_grounds().to_json(), "not with the Test Ground's kit");
+    let before = room.players[&player].character.to_json();
+    room.answer(player, Asked::Grant(Grant::Materials(u16::MAX)));
+    room.answer(player, Asked::Grant(Grant::Xp(1_000_000)));
+    assert_eq!(room.players[&player].character.to_json(), before, "nothing granted");
+}

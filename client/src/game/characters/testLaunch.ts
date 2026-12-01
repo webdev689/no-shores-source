@@ -71,10 +71,15 @@ export function enterTestRun(
   let [inside, askedAt, asked] = [false, -Infinity, 0];
   const stop = clock.every(() => {
     kept ??= take();
-    if (!kept) return;
+    const rooms = standing();
+    // A Launch is kept only from the title's character screen, which is gone before the player first stands anywhere:
+    // none kept by then, none comes in this page.
+    if (!kept) {
+      if (rooms !== null) stop();
+      return;
+    }
     const { room, named, node } = kept;
     const walk = named.story !== undefined;
-    const rooms = standing();
     if (rooms === null) return;
     if (walk) heardTask(ways.story?.()?.task);
     // The introduction alone plays wherever the player stands (`KerraCall`), so it is the test as soon as they do.

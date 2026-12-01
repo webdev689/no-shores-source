@@ -574,6 +574,7 @@ export class Foot {
     this.link.close?.();
     this.otherPlayers.clear();
     this.foes.forget(this.context.forge);
+    this.horses.leave(this.context.forge);
     this.arrivals.clear();
     this.plaza?.close();
     this.outpost?.stop();

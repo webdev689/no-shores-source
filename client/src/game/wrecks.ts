@@ -48,14 +48,17 @@ export function brokenMesh(mesh: ShipMesh, stump: number): ShipMesh {
 const views = new Map<Hull, Promise<ShipView>>();
 
 function viewOf(gpu: Gpu, ship: Hull): Promise<ShipView> {
-  let view = views.get(ship);
-  if (!view) {
-    const stump = Math.max(...deckHeights(ship)) + STUMP_OVER_DECK_M;
-    view = loadShip(ship).then((mesh) =>
-      ShipView.open(gpu, brokenMesh(mesh, stump), [], hullPaint(HULL_NAMES.indexOf(ship)), 1),
-    );
-    views.set(ship, view);
-  }
+  const kept = views.get(ship);
+  if (kept) return kept;
+  const stump = Math.max(...deckHeights(ship)) + STUMP_OVER_DECK_M;
+  const view = loadShip(ship).then((mesh) =>
+    ShipView.open(gpu, brokenMesh(mesh, stump), [], hullPaint(HULL_NAMES.indexOf(ship)), 1),
+  );
+  // A view that failed to come is let go, so the next ruin asks again rather than stand without it for good.
+  view.catch(() => {
+    if (views.get(ship) === view) views.delete(ship);
+  });
+  views.set(ship, view);
   return view;
 }
 

@@ -51,11 +51,12 @@ function headersOf(name: string, object: DownloadObject): Headers {
   return headers;
 }
 
-/** Whether a range R2 could not read lies within a file of `size`: null where it is not written as bytes, which
- *  HTTP has ignored. */
+/** Whether a range R2 could not read lies within a file of `size`: null where it is not written as bytes, or ends
+ *  before it starts, which HTTP has ignored. */
 export function within(range: string, size: number): boolean | null {
   const asked = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
   if (!asked || (asked[1] === '' && asked[2] === '')) return null;
+  if (asked[1] !== '' && asked[2] !== '' && Number(asked[2]) < Number(asked[1])) return null;
   return asked[1] === '' ? Number(asked[2]) > 0 : Number(asked[1]) < size;
 }
 

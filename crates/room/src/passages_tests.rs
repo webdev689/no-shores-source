@@ -636,3 +636,12 @@ fn a_lamp_lit_counts_once_a_week_toward_lighting_saltmeres_lamps() {
     let (_, _, room, player) = lit_lamp();
     assert_eq!(gear::triumphs::progress_of(&room.players[&player].character, "lamplit-ways"), 1);
 }
+
+#[test]
+fn a_diver_who_leaves_a_zone_is_forgotten_by_number() {
+    let (week, plan, mut room) = zone_room(Deal::Skirmish, None, Route::Public);
+    let player = diver(&mut room, week, &plan);
+    assert!(room.zone().expect("a zone").arrived.contains_key(&player), "arrived");
+    room.leave(player);
+    assert!(!room.zone().expect("a zone").arrived.contains_key(&player), "a number never comes back, so none is kept");
+}

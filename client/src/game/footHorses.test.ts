@@ -189,3 +189,38 @@ test('the player’s own horse is their figure while they ride, and stands besid
   horses.frame(rider, fight(), [], people, shown(cards, 10.2));
   assert.equal(forgot.length, 2, 'its card let go of each time it goes: as they rode, and again');
 });
+
+test('a rider numbered as one in the room left first shows their own horse, not that room’s', () => {
+  // A forge that shows a card number's last card while its next one composes, as the page's does.
+  const last = new Map<number, Card>();
+  const cards = {
+    frames: () => 4,
+    forget: (id: number) => last.delete(id),
+    card: (id: number, dress: Dress) => {
+      const card = last.get(id) ?? ({ dress } as unknown as Card);
+      last.set(id, card);
+      return card;
+    },
+  } as unknown as Cards;
+  const [left, entered] = [plainDress('human', 0.4), plainDress('human', 0.6)];
+  const seen = [horse([20, 0, 0], { player: OTHER })];
+  new FootHorses().frame(walker(), fight(), seen, { dressOf: () => left }, shown(cards));
+  // The next room numbers its riders afresh: its rider OTHER is another player, the last room's horse never let go.
+  const drawn = new FootHorses().frame(walker(), fight(), seen, { dressOf: () => entered }, shown(cards));
+  assert.equal((drawn.cards[0]?.card as unknown as { dress: Dress } | undefined)?.dress, entered);
+});
+
+test('a room left lets go of every horse’s card it drew', () => {
+  const [carded, forgot] = [new Set<number>(), new Set<number>()];
+  const cards = {
+    frames: () => 4,
+    forget: (id: number) => forgot.add(id),
+    card: (id: number) => (carded.add(id), { width: 64, height: 64 } as unknown as Card),
+  } as unknown as Cards;
+  const horses = new FootHorses();
+  const seen = [horse([1, 0, 0]), horse([20, 0, 0], { player: OTHER })];
+  horses.frame(walker(), fight(), seen, { dressOf: () => plainDress('human', 0.6) }, shown(cards));
+  horses.leave(cards);
+  assert.equal(carded.size, 2);
+  assert.deepEqual(forgot, carded);
+});
