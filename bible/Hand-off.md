@@ -9,14 +9,16 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 
 ## Open pull requests
 
+- #335 World 2.0 grows every town with its own buildings, and Daggerfall's town blocks go
 - #159 The rooms' worker tests wait for what they check, not for the clock
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
 - #277 The game's copy on GitHub Pages starts again at webdev689.github.io: the bucket answers it and a sign-in comes
   back to it
 - #292 Hand-off: #285 merged and deployed
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
-- #330 Braziers, fire pits and candles burn the game's own fire, each flame its own (draft)
-- #335 World 2.0 grows every town with its own buildings, and Daggerfall's town blocks go
+- #305 Character creation gains Skyrim's hair and beards, and one standard brow (draft)
+- #321 The owner's Atheric pass: each one's home, quests, the Hard Breach's own, the Compendium gives them back
+- #328 The Lattice's armour drawn in every move, so a pistolet no longer leaves its wearer naked
 
 ## Built
 
@@ -179,15 +181,9 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
-- **World 2.0's towns (#335)**: the owner's decision that World 2.0 grows every town with its own buildings and
-  Daggerfall's town blocks go ([[World 2.0 Grows Every Town With Its Own Buildings, and Daggerfall's Town Blocks Go]]),
-  in six stages ([[World 2.0's Towns as Claude Builds Them]]). Next: stage 1, the town plan in the rules, its plan
-  written from DFO's World 2.0 (`webdev689/dfo-online-reference` at `4383c9cb`; [[Porting from DFO]] still names
-  its old home). The streets' props and the rooms' furniture stay Daggerfall's measured models: not settled.
-- **The Lattice's suit in every move (#328, merged on the owner's yes; the page and the site deployed, the Reddit app
-  uploaded, the rooms, accounts, bot and desktop app with nothing to deploy)**, the owner's report from the Test Room (a
-  pistolet left a wearer of the Lattice's armour naked): it was drawn in 82 of the 110 moves every other set has, and a
-  piece not drawn in a move drops out of it. Drawn on the public forge mirror (run 46569674768) in the 28 it lacked: the
+- **The Lattice's suit in every move (#328)**, the owner's report from the Test Room (a pistolet left a
+  wearer of the Lattice's armour naked): it was drawn in 82 of the 110 moves every other set has, and a piece not
+  drawn in a move drops out of it. Drawn on the public forge mirror (run 46569674768) in the 28 it lacked: the
   guns' stances, a shield's guard and block, a pair's moves, the roll and the crossbow's run; laid in here
   (`layin.py`, its cut now kept to what each job drew) and published by `forge-stage.yml`. Tested offline: the
   suit kept whole in the pistolet's stance against the new table, and one move pictured from the mirror's
@@ -195,6 +191,22 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   of their own from now on, and `modelsWorn.test.ts` holds every set to the steel set's moves.
   - The fitted lists file only the cloaks and the Lattice's suit under the roll, though every set's roll is
     published: the forge's records, not the game, lack it.
+- **World 2.0's towns (#335, open)**
+  ([[World 2.0 Grows Every Town With Its Own Buildings, and Daggerfall's Town Blocks Go]], [[Town Library]]):
+  `crates/town` lays 140 blocks of 17 families and 840 buildings of our own into `content/world/town/`, which the
+  cities' districts and the patrol areas stand; `content/world/rmb/` is gone and DFO's
+  forged buildings stand only as the tests' fixture (`content/fixtures/`). Where the new blocks met the layouts, the
+  layouts were mended: a block's ways end a track's width off its buildings and bend off walk-in rooms, a way of one
+  segment stops at a gate's rim, a stair leaves floor before its foot and is wider, furniture keeps off stairs and
+  doors, a keep's ward holds its turrets, a ledge lands on walkable floor, the works keep off the runs; `town::SEED` is
+  the library's seed (the note's "The seed"). Tested offline with main merged: every test of town, layout, city, bake,
+  land-wasm and room, and the whole JavaScript suite. Not seen on a real GPU or played by hand: the buildings in each
+  climate, walking in and up a stair, a hamlet and a port city whole.
+  - The branch holds no merge of main: merging main trips the push guard on `modules.yml` (above). GitHub checks the
+    pull request merged with main.
+  - The streets' props and the rooms' furniture are still the forged props (Daggerfall's measured models): not
+    settled. The buildings are plainer than the forged ones were (no covered ways, outdoor steps or curved halls); the
+    drawer still builds those, its fixture keeping them tested.
 - **Wildlife as fodder (#318, merged on the owner's yes; the rooms, the page and the site deployed, the accounts, the
   bot, the Reddit app and the desktop app with nothing to deploy)**
   ([[Wildlife Roams as Fodder - Giant Rats, Bats, Spiders and Scorpions]]): the giant rat, bat, spider and scorpion,
