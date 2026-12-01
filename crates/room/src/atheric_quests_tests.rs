@@ -1,25 +1,22 @@
 //! Each Atheric quest driven from its start to its Atheric through the rooms that play it: the Waking's fill, a
 //! keeper's word at their counter, a patrol node's kills by aimed arrows, a storm over a place, the sea's sinkings and
 //! flotsam, islands scavenged, a boarding won, an Elite run's Boss at Elite, the raid's Marrow, a passage reliquary
-//! and an Abyss Playlist's Tenets. It sits under the boarding tests to reach the sea's own test rig.
+//! and an Abyss Playlist's Tenets. Where a count runs long, the character starts just short of the step's number and
+//! the last ones are driven through the room. The sea's, the raid's and the Breach's rigs are their own modules'.
 
-use super::super::tests::{met, ticks as sea_ticks, vessel_mut};
-use super::strike as strike_colours;
+use super::STORM_LEAST;
 use crate::asks::{Asked, Counter, CounterKind};
+use crate::battle::Sank;
 use crate::flotsam::{Floating, Flotsam};
 use crate::judging::How;
 use crate::public::fixture::strike;
-use crate::quests::atheric::STORM_LEAST;
 use crate::quests::quests_tests::{joined, node_room, stand_at};
-use crate::sea::decks::HOLD_TICKS;
-use crate::sea::ports::Sank;
 use crate::{PlayerId, Room, RunOf};
 use combat::fighter::FighterId;
 use combat::{Blow, BlowKind, Ranged, Stroke, Verdict};
 use gear::vendor::Vendor;
 use gear::{Ask, At, Character, Item, Kind, Rarity, Slot};
 use movement::Terrain;
-use naval::fight::PLAYER;
 use naval::ranks::{Commission, GREY_TITHE, Rank};
 use std::collections::BTreeMap;
 
@@ -91,6 +88,23 @@ fn owns(character: &Character, item: &str) -> bool {
     character.items.values().any(|(each, _)| each.named.as_deref() == Some(item))
 }
 
+/// Takes the quest a keeper (by the number ask 64 sends) offers at their counter in Overlook's social space, by the
+/// Take of their screen (ask 105): answered done.
+fn taken(character: &Character, kind: CounterKind, keeper: u8) -> Character {
+    let mut room = node_room("harbour-social", &[]);
+    room.counters = Some(vec![Counter { kind, at: [10.0, 0.0] }]);
+    let player = joined(&mut room, character, [10.0, 1.0]);
+    room.answer(player, Asked::Gear(Ask::TakeQuest { keeper }));
+    assert_eq!(room.player(player).expect("in").answer, 0, "taken");
+    of(&room, player)
+}
+
+/// Sets a held quest's count, as though the step's earlier ones were done.
+fn counted(mut character: Character, quest: &str, count: u32) -> Character {
+    character.atheric_bounties.held.get_mut(quest).expect("held").1 = count;
+    character
+}
+
 /// A word with a keeper (by the number ask 64 sends) at their counter in Overlook's social space: answered done.
 fn spoken(character: &Character, kind: CounterKind, keeper: u8) -> Character {
     let mut room = node_room("harbour-social", &[]);
@@ -153,9 +167,9 @@ fn storm_minute(climate: &str) -> u64 {
 #[test]
 fn gullwing_is_found_in_the_waking_brought_to_arlo_kestrel_earned_on_the_downs_and_strung_under_a_storm() {
     let character = wielding(high(), Kind::Bow);
-    // Found one time in ten as the Spire fills: the first of the room's seeds from 30 that rolls it (34 does), the four
-    // before it rolling nothing.
-    let found = (30..200).map(|seed| waking(&character, seed)).find(|after| held(after, "gullwing").is_some());
+    // Found one time in ten as the Spire fills (the chance and the week, gear's tests): the room's seeds from 34 roll
+    // it.
+    let found = (34..200).map(|seed| waking(&character, seed)).find(|after| held(after, "gullwing").is_some());
     let character = found.expect("the stave found in a Waking");
     assert_eq!(held(&character, "gullwing"), Some((0, 0)));
     let character = spoken(&character, CounterKind::Faction(1), 1);
@@ -165,7 +179,11 @@ fn gullwing_is_found_in_the_waking_brought_to_arlo_kestrel_earned_on_the_downs_a
     let player = kept(&mut downs, &character);
     arrow_kill(&mut downs, player, false);
     assert_eq!(held(&of(&downs, player), "gullwing"), Some((1, 0)), "an arrow loosed unaimed counts nothing");
-    for _ in 0..150 {
+    arrow_kill(&mut downs, player, true);
+    assert_eq!(held(&of(&downs, player), "gullwing"), Some((1, 1)), "an aimed arrow's kill counts");
+    let mut downs = node_room("saltgrass-downs", &[("The High Downs", [0.0, 0.0], 30.0)]);
+    let player = kept(&mut downs, &counted(character, "gullwing", 148));
+    for _ in 0..2 {
         arrow_kill(&mut downs, player, true);
     }
     assert_eq!(held(&of(&downs, player), "gullwing"), Some((2, 0)), "150 aimed arrows' kills");
@@ -234,13 +252,8 @@ fn gathered(character: Character, rank: Rank, seed: u32, lattice: bool) -> Chara
 
 /// A boarding of a Tithe ship won with its colours cut; the player falls aboard first if `falls`.
 fn boarded(character: &Character, falls: bool) -> Character {
-    let (mut sea, player) = met(20.0, Rank::Minor);
-    sea.harbour.characters.insert(player, character.clone());
-    strike_colours(&mut sea, player);
-    vessel_mut(&mut sea, player, PLAYER).ship.ahead = 0.0;
-    sea.board(player).expect("boarded");
-    let boarder = sea.decks.boarded[0].aboard[&player];
-    let room = &mut sea.decks.boarded[0].room;
+    let (mut sea, player) = crate::sea::Sea::boarded_for_tests(character.clone());
+    let (room, boarder) = sea.deck_for_tests(player);
     if falls {
         let foe = *room.foes.keys().next().expect("its crew");
         let blow = swing(foe, 1.0e9);
@@ -248,14 +261,8 @@ fn boarded(character: &Character, falls: bool) -> Character {
         room.players.get_mut(&boarder).expect("aboard").fighter.health = 100.0;
         room.players.get_mut(&boarder).expect("aboard").fighter.action = combat::Action::Idle;
     }
-    for foe in room.foes.values_mut() {
-        foe.fighter.action = combat::Action::Dead { elapsed: 0 };
-    }
-    room.take_deck();
-    sea_ticks(&mut sea, 2);
-    sea_ticks(&mut sea, HOLD_TICKS as usize + 1);
-    assert!(!sea.on_deck(player), "stepped off");
-    sea.harbour.characters[&player].clone()
+    sea.take_deck_for_tests(player);
+    sea.character_for_tests(player).expect("kept").clone()
 }
 
 /// A wreck of the `nth` island, by its place in the island's list, scavenged by the character landed there.
@@ -295,11 +302,13 @@ fn driftwalkers_are_found_in_flotsam_brought_to_the_armorsmith_and_earned_on_isl
     let character = found.into_iter().find(|after| held(after, "driftwalkers").is_some()).expect("the soles found");
     let character = spoken(&character, CounterKind::Vendor(Vendor::Armorsmith), 12);
     assert_eq!(held(&character, "driftwalkers"), Some((1, 0)), "brought to the Armorsmith");
+    assert_eq!(held(&character, "the_reefwall"), None, "the word takes not the Reefwall she offers: Take does");
 
+    // Three islands scavenged on before; then a fourth twice, and a fifth.
     let mut character = character;
-    for island in [(0, 0), (1, 0), (1, 1), (2, 0), (3, 0)] {
-        character = scavenged(&character, island);
-    }
+    character.atheric_bounties.isles.insert("driftwalkers".to_owned(), [u64::MAX, u64::MAX - 1, u64::MAX - 2].into());
+    let character = counted(character, "driftwalkers", 3);
+    let character = scavenged(&scavenged(&character, (1, 0)), (1, 1));
     assert_eq!(held(&character, "driftwalkers"), Some((1, 4)), "four islands, one of them twice");
     let character = scavenged(&character, (4, 0));
     assert_eq!(held(&character, "driftwalkers"), Some((2, 0)), "five islands");
@@ -314,7 +323,10 @@ fn driftwalkers_are_found_in_flotsam_brought_to_the_armorsmith_and_earned_on_isl
     let hit = Verdict::Hit { damage: 10.0, poise: 0.0 };
     room.settle(&swing(player, 10.0), How::Counter, second, hit, Some(Slot::Melee));
     assert_eq!(held(&of(&room, player), "driftwalkers"), Some((2, 1)), "one swing, two foes");
-    for _ in 0..49 {
+    let character = counted(of(&room, player), "driftwalkers", 48);
+    let mut room = node_room("harbour-social", &[]);
+    let player = kept(&mut room, &character);
+    for _ in 0..2 {
         landed(&mut room, player, How::Counter);
     }
     let character = of(&room, player);
@@ -394,10 +406,18 @@ fn marrow(character: &Character) -> Character {
 
 #[test]
 fn the_reefwall_is_taken_from_the_armorsmith_its_pieces_found_brought_and_tempered_with_a_sword_and_shield() {
-    let character = spoken(&wielding(high(), Kind::SwordAndShield), CounterKind::Vendor(Vendor::Armorsmith), 12);
+    let armorsmith = CounterKind::Vendor(Vendor::Armorsmith);
+    let character = wielding(high(), Kind::SwordAndShield);
+    let mut counter = node_room("harbour-social", &[]);
+    counter.counters = Some(vec![Counter { kind: armorsmith, at: [10.0, 0.0] }]);
+    let player = joined(&mut counter, &character, [10.0, 1.0]);
+    counter.answer(player, Asked::Gear(Ask::Speak { keeper: 12 }));
+    assert_eq!(held(&of(&counter, player), "the_reefwall"), None, "a word alone takes nothing: Take does");
+    stand_at(&mut counter, player, [60.0, 0.0]);
+    counter.answer(player, Asked::Gear(Ask::TakeQuest { keeper: 12 }));
+    assert_ne!(counter.player(player).expect("in").answer, 0, "Take is asked at her counter alone");
+    let character = taken(&character, armorsmith, 12);
     assert_eq!(held(&character, "the_reefwall"), Some((0, 0)), "taken at the Armorsmith's counter");
-    let character = elite_boss(&character, "coral-halls", 32, gear::Difficulty::Normal);
-    assert_eq!(held(&character, "the_reefwall"), Some((0, 0)), "Coralle at Normal gives no coral");
     let character = elite_boss(&character, "coral-halls", 32, gear::Difficulty::Elite);
     assert_eq!(held(&character, "the_reefwall"), Some((0, 1)), "the Living Coral");
     let character = gathered(character, Rank::Boss, 3, false);
@@ -406,21 +426,29 @@ fn the_reefwall_is_taken_from_the_armorsmith_its_pieces_found_brought_and_temper
     assert_eq!(held(&character, "the_reefwall"), Some((1, 0)), "the Old Boss from Marrow, all three held");
     let pieces = &character.atheric_bounties.pieces["the_reefwall"];
     assert_eq!(pieces.iter().map(String::as_str).collect::<Vec<_>>(), ["living_coral", "old_boss", "reef_iron"]);
-    let character = spoken(&character, CounterKind::Vendor(Vendor::Armorsmith), 12);
+    let character = spoken(&character, armorsmith, 12);
     assert_eq!(held(&character, "the_reefwall"), Some((2, 0)), "brought to the Armorsmith");
 
     let mut room = node_room("harbour-social", &[]);
     let player = kept(&mut room, &character);
     let foe = crate::arts::arts_tests::stand_foe(&mut room, 0.0, -1.5, 1.0e9);
-    for _ in 0..100 {
-        let blow = swing(foe, 10.0);
-        room.settle(&blow, How::Swing, player, Verdict::Blocked { damage: 0.0, stamina: 0.0 }, None);
+    let block = |room: &mut Room, player: PlayerId, foe| {
+        room.settle(&swing(foe, 10.0), How::Swing, player, Verdict::Blocked { damage: 0.0, stamina: 0.0 }, None);
         room.players.get_mut(&player).expect("in").fighter.health = 1.0e9;
-    }
+    };
+    block(&mut room, player, foe);
+    assert_eq!(held(&of(&room, player), "the_reefwall"), Some((2, 1)), "a blow blocked");
+    let character = counted(of(&room, player), "the_reefwall", 99);
+    let mut room = node_room("harbour-social", &[]);
+    let player = kept(&mut room, &character);
+    let foe = crate::arts::arts_tests::stand_foe(&mut room, 0.0, -1.5, 1.0e9);
+    block(&mut room, player, foe);
     assert_eq!(held(&of(&room, player), "the_reefwall"), Some((3, 0)), "100 blows blocked");
-    for _ in 0..25 {
-        landed(&mut room, player, How::Riposte);
-    }
+    landed(&mut room, player, How::Riposte);
+    let character = counted(of(&room, player), "the_reefwall", 24);
+    let mut room = node_room("harbour-social", &[]);
+    let player = kept(&mut room, &character);
+    landed(&mut room, player, How::Riposte);
     let tempered = of(&room, player);
     assert!(owns(&tempered, "the_reefwall") && tempered.atheric_bounties.finished.contains("the_reefwall"));
 }
@@ -480,26 +508,17 @@ fn reliquary(character: &Character) -> Character {
 
 /// A sinking's flotsam in the Lattice's waters, laid by the sea as it knows them from its chart.
 fn lattice_flotsam(character: Character) -> Character {
-    let layout = world::layout::parse(include_str!("../../../content/world/layout.json")).expect("the layout");
+    // One island, continent-2, whose water the Lattice holds (`world::waters`).
+    let text = r#"{ "continents": [{ "id": "continent-2", "outline": [[100000, 100000], [200000, 100000], [200000, 200000], [100000, 200000]] }], "isles": [] }"#;
+    let layout = world::layout::parse(text).expect("the layout");
     let mut sea = crate::sea::Sea::new(&layout, crate::deck::test_deck(), 7, &[]);
-    let lattice =
-        |at: [f64; 2]| sea.chart.water(at).is_some_and(|(water, _)| water.holder == world::waters::Holder::Lattice);
-    let at = (0..400_i32)
-        .flat_map(|x| (0..400_i32).map(move |y| [f64::from(x) * 2_500.0, f64::from(y) * 2_500.0]))
-        .find(|at| lattice(*at))
-        .expect("the Lattice's waters");
-    sea.harbour.characters.insert(1, character);
-    sea.lay_flotsam(&Sank { at, ..sank(Rank::Minor, vec![1], 5) }, (1, 0));
-    assert!(sea.harbour.flotsam.pieces.iter().all(|piece| piece.lattice), "marked the Lattice's");
-    let legs: Vec<(PlayerId, [[f64; 2]; 2])> =
-        sea.harbour.flotsam.pieces.iter().map(|piece| (1, [piece.at; 2])).collect();
-    sea.harbour.flotsam.tick(1, &legs, &mut sea.harbour.characters);
-    sea.harbour.characters.remove(&1).expect("theirs")
+    let at = sea.lattice_point_for_tests().expect("the Lattice's waters");
+    sea.sunk_and_gathered_for_tests(&Sank { at, ..sank(Rank::Minor, vec![1], 5) }, character)
 }
 
 #[test]
 fn deepwatch_is_taken_from_the_mage_its_pieces_found_brought_and_woken_in_the_abyss_playlist() {
-    let character = spoken(&high(), CounterKind::Mage, 10);
+    let character = taken(&high(), CounterKind::Mage, 10);
     assert_eq!(held(&character, "deepwatch"), Some((0, 0)), "taken at the Mage's counter");
     let character = reliquary(&character);
     assert_eq!(held(&character, "deepwatch"), Some((0, 1)), "the Keeper's Lens");
@@ -507,6 +526,8 @@ fn deepwatch_is_taken_from_the_mage_its_pieces_found_brought_and_woken_in_the_ab
     assert_eq!(held(&character, "deepwatch"), Some((0, 1)), "no chain from a ship outside the Lattice's waters");
     let character = lattice_flotsam(character);
     assert_eq!(held(&character, "deepwatch"), Some((0, 2)), "the Lightship's Chain");
+    let character = elite_boss(&character, "pearl-tomb", 22, gear::Difficulty::Normal);
+    assert_eq!(held(&character, "deepwatch"), Some((0, 2)), "Isolde Varne at Normal gives no log");
     let character = elite_boss(&character, "pearl-tomb", 22, gear::Difficulty::Elite);
     assert_eq!(held(&character, "deepwatch"), Some((1, 0)), "the Drowned Log from Isolde Varne");
     let mut character = spoken(&character, CounterKind::Mage, 10);
@@ -526,7 +547,13 @@ fn deepwatch_is_taken_from_the_mage_its_pieces_found_brought_and_woken_in_the_ab
     let mut room = Room::dungeon_run(&run, gear::Difficulty::Abyss, FRIDAY_NINE).expect("the Abyss Playlist");
     let player = kept(&mut room, &character);
     crate::arts::arts_tests::wearing(&mut room, player, 2, &[]);
-    for _ in 0..100 {
+    crate::arts::arts_tests::cast(&mut room, player, 5, None, 0);
+    assert_eq!(held(&of(&room, player), "deepwatch"), Some((2, 1)), "a Tenet in the Abyss Playlist");
+    let character = counted(of(&room, player), "deepwatch", 98);
+    let mut room = Room::dungeon_run(&run, gear::Difficulty::Abyss, FRIDAY_NINE).expect("the Abyss Playlist");
+    let player = kept(&mut room, &character);
+    crate::arts::arts_tests::wearing(&mut room, player, 2, &[]);
+    for _ in 0..2 {
         room.ready_arts(player);
         crate::arts::arts_tests::cast(&mut room, player, 5, None, 0);
     }

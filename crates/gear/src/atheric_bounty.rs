@@ -7,6 +7,7 @@
 //! in any order, each dropped once, surely, to one holding the quest at that step. The last step done, the Atheric is
 //! kept as found. A step kind is code (`StepKind`); which quest uses it is data.
 
+use crate::asks::{Done, Here, Refusal};
 use crate::character::{Character, UnknownKeys};
 use crate::dice::{Dice, Purpose};
 use crate::kinds::Kind;
@@ -455,20 +456,27 @@ impl Character {
         }
     }
 
-    /// A word with a keeper or a house's leader at their counter, by key: takes each quest they offer that the
-    /// character is of the level for and holds not and has not finished, and counts toward a step said to them.
-    /// Whether anything was taken or counted.
-    pub fn speak_to_quests(&mut self, key: &str) -> bool {
-        let level = self.level();
-        let mut moved = false;
-        for bounty in bounties() {
-            let offers = bounty.keeper.as_deref() == Some(key) && !bounty.hidden && level >= bounty.level;
-            if offers && self.atheric_bounties.free(&bounty.id) {
-                self.atheric_bounties.held.insert(bounty.id.clone(), (0, 0));
-                moved = true;
-            }
+    /// Takes the Atheric quest a keeper offers, by the number ask 64 sends, at their counter (ask 105): one of their
+    /// own the character is of the level for and holds not and has not finished. A word alone takes none.
+    ///
+    /// # Errors
+    ///
+    /// No such keeper; not at their counter; nothing they offer the character now.
+    pub fn take_quest(&mut self, keeper: u8, here: Here) -> Result<Option<Done>, Refusal> {
+        let key = crate::quest_defs::keeper_key(keeper).ok_or(Refusal::NoSuchKeeper)?;
+        if !here.social {
+            return Err(Refusal::NotHere);
         }
-        self.toward_bounties(Toward::Talk { to: key }) || moved
+        let level = self.level();
+        let offered = bounties().iter().find(|bounty| {
+            bounty.keeper.as_deref() == Some(key)
+                && !bounty.hidden
+                && level >= bounty.level
+                && self.atheric_bounties.free(&bounty.id)
+        });
+        let bounty = offered.ok_or(Refusal::NothingOffered)?;
+        self.atheric_bounties.held.insert(bounty.id.clone(), (0, 0));
+        Ok(None)
     }
 
     /// Counts what a room saw toward each held quest's step, one step at a time; the last step done, the quest is

@@ -396,8 +396,10 @@ export function keeperScreen(
     motionReduced(),
     FIGURE_KEPT,
   );
-  const atheric = athericOfferNode(context.ui, context.gear, kind, COUNTERS[kind], ask, { width, size: text });
-  const offer = offerNode(context, kind, width, stage.narrow, ask, atheric ? [atheric, ...body] : body);
+  // The Atheric quest they offer stands at the scroll's head, the whole body's width, a road's offer under it.
+  const view = { width, size: text, narrow: stage.narrow, waiting: pending !== null };
+  const atheric = athericOfferNode(context.ui, context.gear, kind, COUNTERS[kind], ask, view);
+  const offer = offerNode(context, kind, width, stage.narrow, ask, body);
   // An acquired quest's tile shares the top row only while the crest beside it keeps its least width (its emblem, a
   // bar and the purse); else it stands under the crest, as on a phone.
   const [crestMost, crestLeast, tileRoom] = text > 1 ? [760, 280, 420] : [520, 200, 300];
@@ -421,7 +423,7 @@ export function keeperScreen(
         scroll: true,
         direction: 'column',
         gap: text > 1 ? 22 : 14,
-        children: offer.rows,
+        children: atheric ? [atheric, ...offer.rows] : offer.rows,
       },
       foot,
     ],

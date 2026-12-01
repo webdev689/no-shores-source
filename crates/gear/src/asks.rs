@@ -179,6 +179,10 @@ pub enum Ask {
     TakeOut {
         named: u16,
     },
+    /// Takes the Atheric quest a keeper offers (`atheric_bounty`), by the number `Speak` sends: at their counter.
+    TakeQuest {
+        keeper: u8,
+    },
 }
 
 pub use crate::refusal::Refusal;
@@ -253,6 +257,7 @@ impl Character {
             Ask::TakeAllLetters => self.take_all_letters(here),
             Ask::Ship(ask) => self.ship_ask(ask, here),
             Ask::TakeOut { named } => self.take_out(named),
+            Ask::TakeQuest { keeper } => self.take_quest(keeper, here),
         }
         .map(|done| {
             self.collected.extend(held);

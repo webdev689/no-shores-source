@@ -113,3 +113,7 @@ impl Room {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "atheric_quests_tests.rs"]
+mod tests;
