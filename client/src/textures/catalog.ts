@@ -478,18 +478,21 @@ const CATALOG: Readonly<Record<number, string>> = {
   1321: '64x64*6',
   1421: '64x64*6',
   1025: '64x64*8',
-  // the town's own buildings (crates/town): eight wall sets, each its walls and its window (record 3), the roofs and
-  // the doors
-  1060: '64x128*4',
-  1061: '64x128*4',
-  1062: '64x128*4',
-  1063: '64x128*4',
-  1064: '64x128*4',
-  1065: '64x128*4',
-  1066: '64x128*4',
-  1067: '64x128*4',
+  // the town's own buildings (crates/town): eight wall sets, each its walls (records 0 and 1) and its window (record 3,
+  // record 2 left empty: no building wears one), the roofs and the doors
+  1060: '64x128*2 - 64x128',
+  1061: '64x128*2 - 64x128',
+  1062: '64x128*2 - 64x128',
+  1063: '64x128*2 - 64x128',
+  1064: '64x128*2 - 64x128',
+  1065: '64x128*2 - 64x128',
+  1066: '64x128*2 - 64x128',
+  1067: '64x128*2 - 64x128',
   1069: '64x64*4',
   1074: '64x128*4',
+  // the roofs' snowed twin (climate.ts SNOWED_SETS), SNOWED_TWIN past them: worn where a town's ground lies under the
+  // land's snow
+  1569: '64x64*4',
 };
 
 /** A record's size in texels and its frames (an animated record has more than one). */
@@ -499,16 +502,21 @@ export interface PictureSize {
   readonly frames: number;
 }
 
-const parsed = new Map<number, readonly PictureSize[]>();
+const parsed = new Map<number, readonly (PictureSize | null)[]>();
 
 /** An archive's records, or null for an archive the catalog does not hold. */
-export function catalogRecords(archive: number): readonly PictureSize[] | null {
+export function catalogRecords(archive: number): readonly (PictureSize | null)[] | null {
   const kept = parsed.get(archive);
   if (kept) return kept;
   const text = CATALOG[archive];
   if (text === undefined) return null;
-  const records: PictureSize[] = [];
+  const records: (PictureSize | null)[] = [];
   for (const part of text.split(' ')) {
+    // a record the archive leaves empty keeps its place, so the records after it keep their numbers
+    if (part === '-') {
+      records.push(null);
+      continue;
+    }
     const match = /^(\d+)x(\d+)(?:f(\d+))?(?:\*(\d+))?$/.exec(part);
     if (!match) throw new Error(`textures catalog: bad entry '${part}' in archive ${archive}`);
     for (let k = 0; k < Number(match[4] ?? 1); k++)

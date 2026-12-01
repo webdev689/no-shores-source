@@ -1,16 +1,9 @@
 import { strict as assert } from 'node:assert';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { paintPicture, pictureUses } from './picture.ts';
+import { paintPicture } from './picture.ts';
+import { testUses as uses } from './fixtures.test.ts';
 
-const table = <Table>(name: string): Table =>
-  JSON.parse(readFileSync(new URL(`../../../content/forged/${name}.json`, import.meta.url), 'utf8')) as Table;
-/** The forged buildings as DFO measured them, which the game no longer stands: which of Daggerfall's pictures are
- *  walls, roofs and windows, as the recipes paint them (content/fixtures/forgedBuildings.json). */
-const forgedBuildings = <Table>(): Table =>
-  JSON.parse(readFileSync(new URL('../../../content/fixtures/forgedBuildings.json', import.meta.url), 'utf8')) as Table;
-const uses = pictureUses({ buildings: forgedBuildings(), props: table('props'), roomkit: table('roomkit') });
 const digest = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex').slice(0, 16);
 
 /**
