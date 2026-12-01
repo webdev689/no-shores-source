@@ -137,3 +137,24 @@ fn the_rail_stands_round_the_gallery_but_where_the_stair_lands() {
         .collect();
     assert_eq!(rails.len() as u32, RAIL_LENGTHS - 3, "three lengths left open where the stair lands");
 }
+
+#[test]
+fn another_lighthouse_keeps_its_own_shape_with_no_stair_door_or_rail() {
+    let ground = level_ground();
+    let book = Book::default();
+    let area = Area {
+        kind: AreaKind::Lighthouse,
+        name: "Shore Light".into(),
+        at: [0.0, 0.0],
+        radius: 30.0,
+        leads_to: None,
+        crosses: false,
+    };
+    let mut seating = Seating::default();
+    let mut kit = Kit { ground: &ground, book: &book, seed: 3, draws: 0, into: &mut seating };
+    lighthouse(&mut kit, &area);
+    assert!(seating.walls.is_empty(), "no door's leaf");
+    assert!(!seating.solids.iter().any(|solid| matches!(solid.shape, city::solids::Shape::Arch { .. })), "no door");
+    assert!(!seating.solids.iter().any(|solid| solid.material == city::solids::Material::Timber), "no stair");
+    assert_eq!(seating.solids.len(), 6, "its tower, gallery, glowing lantern room, dome and hut");
+}

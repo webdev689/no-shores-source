@@ -119,9 +119,51 @@ pub fn wreck(kit: &mut Kit, area: &Area, seaward: [f64; 2]) {
     fire(kit, ahead(middle, toward, -18.0, -0.6), 1.4);
 }
 
-/// A lighthouse on the point: a tall tapering stone tower, a railed gallery round a lantern room that glows (open at
-/// `ROOMS_LAMP`), a stair winding up outside the tower to the gallery through a door at its foot, a keeper's hut.
+/// A lighthouse on the point: a tall tapering stone tower, a gallery, a lantern room that glows, a keeper's hut.
+/// `ROOMS_LAMP` is built as Widow's Walk asks (`widows_light`).
 pub fn lighthouse(kit: &mut Kit, area: &Area) {
+    if area.name == ROOMS_LAMP {
+        widows_light(kit, area);
+        return;
+    }
+    let middle = area.at;
+    let base = kit.height(middle) - 1.0;
+    let height = 22.0 + kit.draw() * 6.0;
+    kit.solid(Solid::upright(
+        Shape::Column { sides: 16, top: 0.7 },
+        [middle[0], middle[1], base],
+        [7.0, 7.0, height],
+        Material::Plaster,
+    ));
+    let top = base + height;
+    kit.solid(Solid::upright(
+        Shape::Column { sides: 16, top: 1.0 },
+        [middle[0], middle[1], top],
+        [6.2, 6.2, 0.4],
+        Material::Stone,
+    ));
+    kit.solid(Solid::upright(
+        Shape::Column { sides: 8, top: 1.0 },
+        [middle[0], middle[1], top + 0.4],
+        [3.0, 3.0, 2.6],
+        Material::Glow,
+    ));
+    kit.solid(Solid::upright(
+        Shape::Dome { sides: 12 },
+        [middle[0], middle[1], top + 3.0],
+        [3.6, 3.6, 1.8],
+        Material::Iron,
+    ));
+    let hut = ahead(middle, [0.0, 1.0], 9.0, kit.draw() * 6.0);
+    let hut_base = kit.height(hut) - 0.3;
+    kit.solid(Solid::upright(Shape::Block, [hut[0], hut[1], hut_base], [5.0, 4.0, 2.8], Material::Stone));
+    kit.solid(Solid::upright(Shape::Gable, [hut[0], hut[1], hut_base + 2.8], [5.4, 4.4, 1.8], Material::Roof));
+}
+
+/// Grey Point Light, as Widow's Walk asks: the tower and its hut, a railed gallery round a lantern room open between
+/// iron posts for the lamp its room lights, and a stair winding up outside the tower to the gallery through a door at
+/// its foot.
+fn widows_light(kit: &mut Kit, area: &Area) {
     let middle = area.at;
     let base = kit.height(middle) - 1.0;
     let height = 22.0 + kit.draw() * 6.0;
@@ -138,22 +180,12 @@ pub fn lighthouse(kit: &mut Kit, area: &Area) {
         [GALLERY_M, GALLERY_M, GALLERY_DEPTH_M],
         Material::Stone,
     ));
-    if area.name == ROOMS_LAMP {
-        // Its lantern room open between iron posts, so the lamp its room lights is seen burning in it.
-        for nth in 0..LANTERN_POSTS {
-            let angle = std::f64::consts::TAU * f64::from(nth) / f64::from(LANTERN_POSTS);
-            let at = ahead(middle, [0.0, -1.0], 1.35, angle);
-            let post =
-                Solid::upright(Shape::Block, [at[0], at[1], top + GALLERY_DEPTH_M], [0.14, 0.14, 2.5], Material::Iron);
-            kit.solid(post.turned(angle));
-        }
-    } else {
-        kit.solid(Solid::upright(
-            Shape::Column { sides: 8, top: 1.0 },
-            [middle[0], middle[1], top + GALLERY_DEPTH_M],
-            [3.0, 3.0, 2.5],
-            Material::Glow,
-        ));
+    for nth in 0..LANTERN_POSTS {
+        let angle = std::f64::consts::TAU * f64::from(nth) / f64::from(LANTERN_POSTS);
+        let at = ahead(middle, [0.0, -1.0], 1.35, angle);
+        let post =
+            Solid::upright(Shape::Block, [at[0], at[1], top + GALLERY_DEPTH_M], [0.14, 0.14, 2.5], Material::Iron);
+        kit.solid(post.turned(angle));
     }
     kit.solid(Solid::upright(
         Shape::Dome { sides: 12 },

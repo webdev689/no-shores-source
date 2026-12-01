@@ -133,12 +133,9 @@ export async function enterNode(
         ({ boxes, ground } = await standOn(context, rules.combat, rect));
       }
       const text = nodeText(node, rect, ground, boxes, await context.land.grounds(node.id));
-      // shortcut: a Fissure's spires drop from the prediction until the next frame lays them again over the door's
-      // change (`SpireCourse`); hand the door to SpireCourse if a frame's gap ever shows.
-      door = doorKeeper(boxes, (blocks) => {
-        context.movement.setCourse(blocks);
-        rules.combat.setCourse(blocks);
-      });
+      // The door changes these blocks in place; the zone's course (`SpireCourse`) lays them again, with any
+      // Fissure's spires, the frame after: one place builds the course.
+      door = doorKeeper(boxes);
       const link = connection ?? (await openNodeAlone(module, node, text, heard, arriving?.number, seas));
       return { link, boxes: door.blocks, text, dungeon: null, seas, outpost, launchedFor: arriving?.breach };
     };

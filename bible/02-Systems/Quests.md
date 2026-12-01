@@ -608,12 +608,13 @@ company of up to four:
   in the Veiled's book hints at it ([[Lore]]).
 - **The Long Wait.** A player of 22 or more standing on the gallery (within 3.85 m of the tower's middle, on its floor)
   while the lamp burns begins it; the company is every living player within the light's place, nearest first, up to
-  four. Its foes stand at the company's highest level, 22 at least. Six warning-fire points stand 32 m round the light
-  on dry ground. Signal-men (the Tithe's Runners, Minor) come one at a time, the first 5 s in, then every 14 s alone,
-  every 28 / (company + 1) s for a company; eight come for one, three more for each other of the company. Each comes
-  in 18 m along the shore from a cold fire no other makes for, walks to it at 2.4 m/s fighting no one, and kindles it
-  in 8 s; downed before then, his fire stays cold. Three fires lit and the night is lost: the Tithe are gone and the
-  lamp is out until the next night. Dawn, or the whole company gone from the room, loses it too.
+  four, held by their accounts, so one who drops and comes back is still of it. Its foes stand at the company's highest
+  level, 22 at least. Six warning-fire points stand 32 m round the light on dry ground. Signal-men (the Tithe's Runners,
+  Minor) come one at a time, the first 5 s in, then every 14 s alone, every 28 / (company + 1) s for a company; eight
+  come for one, three more for each other of the company. Each comes in 18 m along the shore from a cold fire no other
+  makes for, walks to it at 2.4 m/s fighting no one, and kindles it in 8 s; downed before then, his fire stays cold.
+  Three fires lit, never a fourth, and the night is lost: the Tithe are gone and the lamp is out until the next night.
+  Dawn, or none of the company in the room, loses it too.
 - **The Reeve.** Every signal-man downed or done, 6 s later the Tithe Reeve (the Reeve, Miniboss, toughened for the
   company as an event's great foe is) lands on the gallery by airship, posted there with a 12 m leash, and hunts the
   nearest player. A square of navmesh is baked round the light the first time the Long Wait begins there (as a public

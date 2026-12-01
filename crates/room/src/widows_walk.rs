@@ -1,10 +1,10 @@
-//! Widow's Walk, the hidden mission at Grey Point Light in the Saltgrass Downs (bible: Quests, "Hidden missions"). By
-//! the room's own night a lamp nobody lit burns in the light's gallery and the door at its foot stands open. A player
-//! of `LEAST_LEVEL` or more on the gallery begins the Long Wait with the company round the light: Tithe signal-men
-//! come along the shore, each to a warning-fire point `FIRE_OUT_M` out, and kindle it unless downed first.
-//! `FIRES_LOSE` fires lit lose the night, the lamp gone until the next. Every signal-man downed, the Tithe Reeve lands
-//! on the gallery; downed, the crossbow lies against the rail for each of the company who has not had it, given as the
-//! framework's one call gives it (`gear::Character::finish_quest`).
+//! Widow's Walk, the hidden mission at Grey Point Light in the Saltgrass Downs. By the room's own night a lamp nobody
+//! lit burns in the light's gallery and the door at its foot stands open. A player of `LEAST_LEVEL` or more on the
+//! gallery begins the Long Wait with the company round the light: Tithe signal-men come along the shore, each to a
+//! warning-fire point `FIRE_OUT_M` out, and kindle it unless downed first. `FIRES_LOSE` fires lit lose the night, the
+//! lamp gone until the next. Every signal-man downed, the Tithe Reeve lands on the gallery; downed, the crossbow lies
+//! against the rail for each of the company who has not had it, given as the framework's one call gives it
+//! (`gear::Character::finish_quest`).
 
 use crate::public::PublicMark;
 use crate::sighting::daylight_at;
@@ -104,7 +104,7 @@ pub(crate) struct Walk {
     door: Option<(movement::Block, bool)>,
     pub(crate) phase: Phase,
     spent: bool,
-    pub(crate) company: Vec<PlayerId>,
+    pub(crate) company: Vec<String>,
     pub(crate) fires: Vec<([f64; 3], bool)>,
     men: Vec<Man>,
     to_come: u32,
@@ -176,9 +176,9 @@ impl Room {
             return;
         }
         if want {
-            self.blocks.push(leaf);
-        } else if let Some(at) = self.blocks.iter().position(|block| *block == leaf) {
-            self.blocks.remove(at);
+            self.stand_block(leaf);
+        } else {
+            self.take_block(leaf);
         }
         walk.door = Some((leaf, want));
     }
@@ -193,7 +193,7 @@ impl Room {
     }
 
     /// Keeps the wall's time at the room's first tick, milliseconds since 1970, as its host gives it.
-    pub fn set_world_start(&mut self, unix_ms: f64) {
+    pub fn set_world_start_ms(&mut self, unix_ms: f64) {
         self.quests.walk.started_ms = Some(unix_ms);
     }
 
@@ -225,6 +225,19 @@ impl Room {
         }
     }
 
+    /// Who a player is to the company: their account, so one who drops and comes back is still of it; a player of no
+    /// account (a room played alone), their number.
+    fn company_member(&self, player: PlayerId) -> Option<String> {
+        let found = self.players.get(&player)?;
+        Some(found.owner.clone().unwrap_or_else(|| format!("player {player}")))
+    }
+
+    /// The company's players in the room now.
+    fn of_company(&self, walk: &Walk) -> Vec<PlayerId> {
+        let ids = self.players.keys().copied();
+        ids.filter(|id| self.company_member(*id).is_some_and(|member| walk.company.contains(&member))).collect()
+    }
+
     /// Whether a player stands on the gallery.
     fn on_gallery(&self, player: PlayerId, middle: [f64; 2], floor: f64) -> bool {
         self.players.get(&player).is_some_and(|found| {
@@ -252,10 +265,10 @@ impl Room {
             .filter(|(far, _)| *far <= reach)
             .collect();
         round.sort_by(|one, two| one.0.total_cmp(&two.0).then(one.1.cmp(&two.1)));
-        walk.company = round.into_iter().take(COMPANY_MOST).map(|(_, id)| id).collect();
+        let taken: Vec<PlayerId> = round.into_iter().take(COMPANY_MOST).map(|(_, id)| id).collect();
+        walk.company = taken.iter().filter_map(|id| self.company_member(*id)).collect();
         let company = walk.company.len();
-        walk.level = walk
-            .company
+        walk.level = taken
             .iter()
             .filter_map(|id| self.players.get(id).map(|found| found.character.level()))
             .fold(LEAST_LEVEL, u8::max);
@@ -300,7 +313,7 @@ impl Room {
 
     /// One tick of the Long Wait or the Reeve's fight.
     fn play_walk(&mut self, walk: &mut Walk, middle: [f64; 2], floor: f64) {
-        if !walk.company.iter().any(|id| self.players.contains_key(id)) {
+        if self.of_company(walk).is_empty() {
             self.lose_walk(walk);
             return;
         }
@@ -365,7 +378,9 @@ impl Room {
             }
             match man.kindled {
                 Some(tick) if self.clock >= tick => {
-                    if !walk.fires[man.fire].1 {
+                    // The night is lost at the last fire it takes: two kindled on one tick never light one past it.
+                    let lit = walk.fires.iter().filter(|(_, lit)| *lit).count();
+                    if lit < FIRES_LOSE {
                         walk.fires[man.fire].1 = true;
                     }
                 }
@@ -423,7 +438,7 @@ impl Room {
         walk.phase = Phase::Won;
         let Some(named) = gear::catalogue::catalogue().named(QUEST) else { return };
         let rail = [middle[0] + RAIL_AT_M, middle[1], floor];
-        for player in walk.company.clone() {
+        for player in self.of_company(walk) {
             let Some(found) = self.players.get(&player) else { continue };
             let character = &found.character;
             if character.level() < LEAST_LEVEL || character.atheric_bounties.finished.contains(QUEST) {

@@ -68,3 +68,25 @@ fn the_lights_door_is_written_for_the_page() {
     );
     std::fs::write(format!("{folder}/light_door.json"), written).expect("written");
 }
+
+/// Widow's Walk's marks among the zone's public event marks, and its phases, for the page's to hold its own to.
+#[test]
+fn the_walks_marks_are_written_for_the_page() {
+    use room::sighting::widows_walk::{COLD, FIRES_LOSE, LAMP, LIT, Phase, WARNING_FIRE};
+    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
+    std::fs::create_dir_all(folder).expect("the folder");
+    let phases = [
+        ("dark", Phase::Dark),
+        ("burning", Phase::Burning),
+        ("waiting", Phase::Waiting),
+        ("reeve", Phase::Reeve),
+        ("won", Phase::Won),
+        ("lost", Phase::Lost),
+    ];
+    let phases: Vec<String> = phases.iter().map(|(name, phase)| format!("\"{name}\":{}", *phase as u8)).collect();
+    let written = format!(
+        "{{\"lamp\":{LAMP},\"fire\":{WARNING_FIRE},\"phases\":{{{}}},\"cold\":{COLD},\"lit\":{LIT},\"firesLose\":{FIRES_LOSE}}}",
+        phases.join(",")
+    );
+    std::fs::write(format!("{folder}/walk_marks.json"), written).expect("written");
+}

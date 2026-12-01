@@ -168,8 +168,9 @@ export class WalkView {
 
 /** The door's leaf as the page's movement and fight keep it, as the room does (widows_walk.rs `keep_door`): found
  *  among the node's boxes by its place the first time the lamp is seen, taken out while the light is lit by night
- *  and stood again at the end by day, `changed` told each time so the course is laid again. */
-export function doorKeeper(boxes: readonly Block[], changed: (blocks: readonly Block[]) => void) {
+ *  and stood again at the end by day, in place, `changed` told each time; the zone's course (`SpireCourse`) lays
+ *  them again for the movement and the fight. */
+export function doorKeeper(boxes: readonly Block[], changed: (blocks: readonly Block[]) => void = () => undefined) {
   const blocks = [...boxes];
   let leaf: Block | null = null;
   let shut = true;

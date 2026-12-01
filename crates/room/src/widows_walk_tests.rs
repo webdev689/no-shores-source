@@ -140,7 +140,7 @@ fn a_night_at_the_light_from_the_lamp_to_the_crossbow_once_a_character() {
     up_on_the_gallery(&mut room, player);
     room.tick();
     assert_eq!(room.quests.walk.phase, Phase::Waiting, "the Long Wait begins on the gallery");
-    assert_eq!(room.quests.walk.company, [player]);
+    assert_eq!(room.quests.walk.company, [format!("player {player}")]);
     assert_eq!(lamp(&room).map(|mark| mark.id), Some(SIGNAL_MEN_ALONE), "what comes: every signal-man");
     let mut came = 0;
     while room.quests.walk.phase == Phase::Waiting {
@@ -236,7 +236,8 @@ fn a_company_meets_more_signal_men_sooner_and_each_who_has_not_had_it_gets_their
     stand(&mut room, players[2], [AT[0] + 90.0, AT[1], 0.0]);
     room.players.get_mut(&players[1]).expect("the player").character.atheric_bounties.finished.insert(QUEST.into());
     room.tick();
-    assert_eq!(room.quests.walk.company, players[..2], "those round the light");
+    let members: Vec<String> = players[..2].iter().map(|player| format!("player {player}")).collect();
+    assert_eq!(room.quests.walk.company, members, "those round the light");
     assert_eq!(lamp(&room).map(|mark| mark.id), Some(SIGNAL_MEN_ALONE + SIGNAL_MEN_MORE));
     assert!(gap(2) < gap(1));
     while room.quests.walk.phase != Phase::Won {
@@ -318,10 +319,11 @@ fn a_foe_walks_the_lights_stair_from_its_door_to_the_gallery_on_the_rooms_navmes
 
 #[test]
 fn the_rooms_night_at_the_light_is_the_night_its_sky_draws_there_at_dusk_and_dawn() {
-    let mut room = Room::node(Floor::Flat, Vec::new(), section());
-    // The wall's time at the room's first tick, as the host gives it (server/worker.ts `startTicking`), off the minute.
+    let (mut room, _) = light_room(1, 30, false);
+    // The wall's time at the room's first tick, as the host gives it (server/worker.ts `startTicking`), off the minute;
+    // the room's minute held, as its host sets it only now and then.
     let started = 29_000_000.0 * 60_000.0 + 17_345.0;
-    room.set_world_start(started);
+    room.set_world_start_ms(started);
     // The page's sky there: the welcome's epoch (`winds::epoch_of`) and the snapshot's tick at 1/60 s a tick
     // (roomConnection.ts, worldClock.ts), at the eye in world metres (scene.ts `airOf`), through land-wasm's
     // `sky_numbers`, which reads `heavens_at`'s daylight.
@@ -329,9 +331,9 @@ fn the_rooms_night_at_the_light_is_the_night_its_sky_draws_there_at_dusk_and_daw
     let (mut turns, mut last) = (0, None);
     for tick in (0..216_000_u64).step_by(20) {
         room.clock = tick;
-        room.minute = ((started / 1000.0 + tick as f64 / 60.0) / 60.0) as u64;
+        room.keep_widows_walk();
         let drawn = naval::night::is_night(sky::heavens::heavens_at(AT[1], epoch + tick as f64 / 60.0).daylight());
-        assert_eq!(room.night_at(AT[1]), drawn, "at tick {tick}");
+        assert_eq!(room.quests.walk.phase != Phase::Dark, drawn, "the lamp at tick {tick}");
         turns += usize::from(last.is_some_and(|was| was != drawn));
         last = Some(drawn);
     }
@@ -339,36 +341,43 @@ fn the_rooms_night_at_the_light_is_the_night_its_sky_draws_there_at_dusk_and_daw
 }
 
 #[test]
-fn the_door_is_shut_by_day_and_open_by_the_rooms_night_and_the_room_walks_its_bodies_by_it() {
-    let (mut room, _) = light_room(1, 30, false);
+fn the_door_is_shut_by_day_and_open_by_the_rooms_night_and_a_body_walks_into_it_or_through_it() {
+    let (mut room, players) = light_room(1, 30, false);
     room.tick();
     let (door, way) = layout::pieces_coast::light_door(AT);
-    let leaf = [
-        door[0] + way[0] * layout::pieces_coast::DOOR_LEAF_OUT_M,
-        door[1] + way[1] * layout::pieces_coast::DOOR_LEAF_OUT_M,
-    ];
-    room.tick();
-    // Head high over the stair's first steps, under the arch's crown.
-    let ground = room.quests.walk.door.map_or(0.0, |(leaf, _)| leaf.bottom) + 2.2;
-    let through = |room: &Room| {
-        let (from, to) = ([leaf[0] - 1.0, leaf[1], ground], [leaf[0] + 1.0, leaf[1], ground]);
-        combat::sight::clear_line(&room.blocks, &room.floor, from, to)
-    };
     use layout::pieces_coast as coast;
     let off = [door[0] - AT[0] - DOOR_AT_M[0], door[1] - AT[1] - DOOR_AT_M[1]];
     assert!(off.iter().all(|metres| metres.abs() < 1e-9), "the door where the layout stands it");
     let leaves = [DOOR_LEAF_OUT_M, DOOR_LEAF_ACROSS_M, DOOR_LEAF_HIGH_M];
     let laid = [coast::DOOR_LEAF_OUT_M, coast::DOOR_LEAF_ACROSS_M, coast::DOOR_LEAF_HIGH_M];
     assert!(leaves.iter().zip(laid).all(|(one, two)| (one - two).abs() < 1e-9), "its leaf as the layout lays it");
-    assert!(room.quests.walk.door.is_some(), "the leaf found among the node's boxes");
-    assert!(!through(&room), "by day the shut leaf stops a body at the stair's foot");
+    let (leaf, _) = room.quests.walk.door.expect("the leaf found among the node's boxes");
+    let leaf_x = door[0] + way[0] * DOOR_LEAF_OUT_M;
+    // A body on the stair's foot walks east into the doorway for a second and a half.
+    let mut next = 0;
+    let mut walked = |room: &mut Room| {
+        let foot = leaf.bottom + 0.3;
+        stand(room, players[0], [door[0] - 0.7, door[1], foot]);
+        let east = combat::Intent {
+            controls: movement::Controls { forward: 1.0, yaw: core::f64::consts::FRAC_PI_2, ..Default::default() },
+            ..combat::Intent::default()
+        };
+        for _ in 0..90 {
+            next += 1;
+            let input = crate::Input { sequence: next, intent: east, ..crate::Input::default() };
+            room.input(players[0], input).expect("taken");
+            room.tick();
+        }
+        room.players[&players[0]].fighter.body.x
+    };
+    assert!(walked(&mut room) < leaf_x, "by day the shut leaf stops a body at the stair's foot");
     room.minute = minute_when(true);
     room.tick();
     assert_eq!(room.quests.walk.phase, Phase::Burning);
-    assert!(through(&room), "by night the door stands open");
+    assert!(walked(&mut room) > leaf_x + 1.0, "by night the door stands open and a body goes through onto the stair");
     room.minute = minute_when(false);
     room.tick();
-    assert!(!through(&room), "and shuts again by day");
+    assert!(walked(&mut room) < leaf_x, "and shuts again by day");
 }
 
 #[test]
@@ -376,7 +385,55 @@ fn a_tick_judges_the_night_by_the_world_start_not_the_minute() {
     let (mut room, _) = light_room(1, 30, false);
     // The minute says day, the world time the host gave says night: the lamp follows the world time.
     let night_minute = minute_when(true);
-    room.set_world_start(night_minute as f64 * 60_000.0);
+    room.set_world_start_ms(night_minute as f64 * 60_000.0);
     room.tick();
     assert_eq!(room.quests.walk.phase, Phase::Burning);
+}
+
+#[test]
+fn a_member_who_drops_and_comes_back_is_still_of_the_company_and_gets_their_crossbow() {
+    let (mut room, players) = light_room(2, 30, true);
+    assert!(room.own(players[0], "one") && room.own(players[1], "two"));
+    room.tick();
+    up_on_the_gallery(&mut room, players[0]);
+    stand(&mut room, players[1], [AT[0] + 10.0, AT[1], 0.0]);
+    room.tick();
+    assert_eq!(room.quests.walk.company, ["one", "two"]);
+    room.leave(players[1]);
+    room.tick();
+    assert_eq!(room.quests.walk.phase, Phase::Waiting, "one of the company is still here");
+    let back = room.join().expect("room for them");
+    room.players.get_mut(&back).expect("the player").character = at_level(30);
+    assert!(room.own(back, "two"));
+    while room.quests.walk.phase != Phase::Won {
+        room.tick();
+        down_the_signal_men(&mut room, players[0]);
+        if let Some(reeve) = room.quests.walk.reeve.filter(|reeve| !room.arriving(*reeve) && alive(&room, *reeve)) {
+            strike(&mut room, players[0], reeve, 1.0e9);
+        }
+    }
+    assert_eq!(crossbows(&room, back).len(), 1, "back under a new number, theirs still lies for them");
+}
+
+#[test]
+fn two_fires_kindled_on_one_tick_never_light_one_past_the_third() {
+    let (mut room, players) = light_room(1, 30, true);
+    room.tick();
+    up_on_the_gallery(&mut room, players[0]);
+    room.tick();
+    // Two signal-men out, neither's fire lit yet; then every fire but theirs and one lit, and both made to finish
+    // kindling on the same tick.
+    ticks(&mut room, FIRST_SIGNAL_TICKS + gap(1) + 30);
+    assert!(room.quests.walk.men.len() >= 2, "two signal-men out");
+    let theirs: Vec<usize> = room.quests.walk.men.iter().map(|man| man.fire).collect();
+    let others: Vec<usize> = (0..room.quests.walk.fires.len()).filter(|fire| !theirs.contains(fire)).collect();
+    for fire in others.iter().take(FIRES_LOSE - 1) {
+        room.quests.walk.fires[*fire].1 = true;
+    }
+    let clock = room.clock;
+    for man in &mut room.quests.walk.men {
+        man.kindled = Some(clock + 1);
+    }
+    ticks(&mut room, 2);
+    assert_eq!(room.quests.walk.lit(), FIRES_LOSE, "the night lost at the third, never a fourth");
 }
