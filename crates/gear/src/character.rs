@@ -5,7 +5,7 @@
 
 use crate::catalogue::catalogue;
 use crate::item::Item;
-use crate::kinds::{Group, Kind, Slot, Stock};
+use crate::kinds::{Kind, Slot, Stock};
 use crate::power;
 use crate::rarity::Rarity;
 use crate::source::Source;
@@ -86,89 +86,7 @@ impl Vestige {
     }
 }
 
-/// Every material a player holds: Aurem, each stock's fragments and Essence, Fruit of Dagon, and each island's
-/// resource in the catalogue's order.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize, Serialize)]
-pub struct Materials {
-    pub aurem: u32,
-    pub weapon_fragments: u16,
-    pub armor_fragments: u16,
-    pub weapon_essence: u16,
-    pub armor_essence: u16,
-    pub fruit: u16,
-    pub resources: Vec<u16>,
-    /// The ship's own materials (`ship::materials`).
-    #[serde(default)]
-    pub ship: crate::ship::materials::ShipStock,
-    /// Shapes, which only Shape takes (`shape.rs`).
-    #[serde(default)]
-    pub shapes: u16,
-    /// Keys this room does not know, from a later room's save, written back as read, so a room rolled back to
-    /// this one or later keeps them.
-    #[serde(flatten)]
-    pub unknown: crate::character::UnknownKeys,
-}
-
-impl Materials {
-    #[must_use]
-    pub fn fragments(&self, stock: Stock) -> u16 {
-        match stock {
-            Stock::Weapon => self.weapon_fragments,
-            Stock::Armor => self.armor_fragments,
-            Stock::Ship => 0,
-        }
-    }
-
-    #[must_use]
-    pub fn essence(&self, stock: Stock) -> u16 {
-        match stock {
-            Stock::Weapon => self.weapon_essence,
-            Stock::Armor => self.armor_essence,
-            Stock::Ship => 0,
-        }
-    }
-
-    #[must_use]
-    pub fn resource(&self, index: usize) -> u16 {
-        self.resources.get(index).copied().unwrap_or(0)
-    }
-
-    /// Adds Aurem, up to its most.
-    pub fn add_aurem(&mut self, aurem: u32) {
-        self.aurem = self.aurem.saturating_add(aurem).min(AUREM_MOST);
-    }
-
-    /// Adds fragments, Essence or a resource to a stock, up to its most; how much was taken.
-    pub fn add(&mut self, what: Stuff, count: u16) -> u16 {
-        let held = match what {
-            Stuff::Fragments(Stock::Weapon) => &mut self.weapon_fragments,
-            Stuff::Fragments(Stock::Armor) => &mut self.armor_fragments,
-            Stuff::Essence(Stock::Weapon) => &mut self.weapon_essence,
-            Stuff::Essence(Stock::Armor) => &mut self.armor_essence,
-            // A ship's materials are its own stock's.
-            Stuff::Fragments(Stock::Ship) | Stuff::Essence(Stock::Ship) => return 0,
-            Stuff::Fruit => &mut self.fruit,
-            Stuff::Resource(index) => {
-                if self.resources.len() <= index {
-                    self.resources.resize(index + 1, 0);
-                }
-                &mut self.resources[index]
-            }
-        };
-        let taken = count.min(STOCK_MOST.saturating_sub(*held));
-        *held += taken;
-        taken
-    }
-}
-
-/// A stock of material other than Aurem.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Stuff {
-    Fragments(Stock),
-    Essence(Stock),
-    Fruit,
-    Resource(usize),
-}
+pub use crate::materials::{Materials, Stuff};
 
 /// The keys of a kept object that this room's rules do not read.
 pub type UnknownKeys = serde_json::Map<String, serde_json::Value>;
@@ -283,6 +201,12 @@ pub struct Character {
     /// level: laid for their player, never kept here nor saved.
     #[serde(skip)]
     pub laid: Option<Vec<(crate::item::Item, u8)>>,
+    /// The furniture they own to decorate with, by its catalogue id, each with how many (`furniture.rs`).
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub furniture: std::collections::BTreeMap<String, u16>,
+    /// The unique pieces of furniture they have found, by id (`content/decor/unique.json`), never a count.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
+    pub uniques: std::collections::BTreeSet<String>,
     /// The Ammo boxes walked over and taken in this room, which the page plays the ammo pickup by, never saved: the
     /// ammunition cannot tell, as a shot spent in the same tick hides what a box gave back.
     #[serde(skip)]
@@ -400,6 +324,8 @@ impl Character {
             last: None,
             passage: None,
             atheric_bounties: crate::atheric_bounty::Bounties::default(),
+            furniture: std::collections::BTreeMap::new(),
+            uniques: std::collections::BTreeSet::new(),
             laid: None,
             boxes_taken: 0,
             testing: false,
@@ -525,52 +451,6 @@ impl Character {
     #[must_use]
     pub fn attack(&self, loadout: Slot) -> Option<u32> {
         self.worn(loadout).and_then(Item::attack)
-    }
-
-    /// The traits the gear worn gives while a loadout is drawn (`Slot::Melee` or `Slot::Ranged`), each once however
-    /// many items give it: the armour's and that loadout's. A loadout is one item with one set of perks, so the other
-    /// one's wait until it is drawn.
-    #[must_use]
-    pub fn traits(&self, drawn: Slot) -> Vec<&str> {
-        let mut traits: Vec<&str> = self.drawing(drawn).flat_map(Item::active_traits).collect();
-        traits.sort_unstable();
-        traits.dedup();
-        traits
-    }
-
-    /// Whether the gear worn gives a trait while a loadout is drawn.
-    #[must_use]
-    pub fn has_drawn_trait(&self, id: &str, drawn: Slot) -> bool {
-        self.drawing(drawn).any(|item| item.active_traits().any(|active| active == id))
-    }
-
-    /// Whether the armour worn gives a trait, whichever loadout is drawn.
-    #[must_use]
-    pub fn has_trait(&self, id: &str) -> bool {
-        self.all_worn()
-            .any(|(slot, item)| slot.group() == Group::Armour && item.active_traits().any(|active| active == id))
-    }
-
-    /// Whether the gear worn gives a trait at its Forged grade while a loadout is drawn: a piece of the armour or that
-    /// loadout giving it forges it (`Item::forges`), whatever else gives it plain.
-    #[must_use]
-    pub fn forged_drawn_trait(&self, id: &str, drawn: Slot) -> bool {
-        self.drawing(drawn).any(|item| item.forges(id) && item.active_traits().any(|active| active == id))
-    }
-
-    /// Whether the armour worn gives a trait at its Forged grade, whichever loadout is drawn.
-    #[must_use]
-    pub fn forged_trait(&self, id: &str) -> bool {
-        self.all_worn().any(|(slot, item)| {
-            slot.group() == Group::Armour && item.forges(id) && item.active_traits().any(|active| active == id)
-        })
-    }
-
-    /// Everything worn that gives its traits while a loadout is drawn: the armour and that loadout; never the ship's
-    /// modules, whose traits are the ship's (`ship_traits`).
-    fn drawing(&self, drawn: Slot) -> impl Iterator<Item = &Item> {
-        let gives = move |slot: &Slot| slot.group() == Group::Armour || *slot == drawn;
-        self.all_worn().filter(move |(slot, _)| gives(slot)).map(|(_, item)| item)
     }
 
     /// Adds XP to the player and to the items that earn it, a tenth more with Scholar worn. Past level 20 every

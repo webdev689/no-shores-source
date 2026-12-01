@@ -1,6 +1,7 @@
 // The Compendium's tab icons, Destiny's way of sorting by icon: each tab's thing drawn small over its name, 12 cells
 // shown at twice their size. The Titles a seal's shield, the Lore a bound book, the Emblems a hanging banner, the
-// Cosmetics a dye pot; the Weapons, Armour, Ship and Materials take the glyphs their tiles already draw.
+// Cosmetics a dye pot, the Furniture a chair; the Weapons, Armour, Ship and Materials take the glyphs their tiles
+// already draw.
 import { glyphSvg } from '../gearGlyphs.ts';
 import { kindSvg } from './kindGlyphs.ts';
 
@@ -62,12 +63,27 @@ const MAPS: Readonly<Record<string, readonly string[]>> = {
     '..abddddda..',
     '...aaaaaa...',
   ],
+  furniture: [
+    '..aaaaaaa...',
+    '..abbbbba...',
+    '..abcccba...',
+    '..abcccba...',
+    '..abcccba...',
+    '..abbbbbaaa.',
+    '..abbbbbbbba',
+    '..aaaaaaaaaa',
+    '..ac.....ca.',
+    '..ac.....ca.',
+    '..ac.....ca.',
+    '..aa.....aa.',
+  ],
 };
 const PALETTES: Readonly<Record<string, readonly string[]>> = {
   titles: ['#0b0c0f', '#fbe3a0', '#a8741f', '#1d3557', '#e0b050'],
   lore: ['#0b0c0f', '#8a5a32', '#e9e4d9', '#5a3a1e', '#8d97a3', '#c9c2b0'],
   emblems: ['#0b0c0f', '#7a2a2a', '#c04a3a', '#d86a5a', '#e0b050', '#8a5a32'],
   cosmetics: ['#0b0c0f', '#8d97a3', '#4f7fb8', '#2f5a8a', '#e9e4d9', '#6a5fc0'],
+  furniture: ['#0b0c0f', '#b07a44', '#7a4e26'],
 };
 
 /** Rows of letters as an SVG picture, each cell a square. */

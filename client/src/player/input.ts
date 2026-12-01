@@ -121,8 +121,9 @@ export class Input {
   /** The pad's part of the last frame alone, for what hears the keys as they come and the pad each frame. */
   padAlone: InputFrame = IDLE;
 
-  /** Listens on `canvas`; while `typing` says words are being typed into the interface, keys are not the game's. */
-  constructor(canvas: HTMLCanvasElement, typing: () => boolean = () => false) {
+  /** Listens on `canvas`; while `typing` says words are being typed into the interface, or a key (by its bound name)
+   *  is another's (a held piece's placer), keys are not the game's. */
+  constructor(canvas: HTMLCanvasElement, typing: (name: string) => boolean = () => false) {
     this.canvas = canvas;
     const press = (name: string) => {
       if (!this.down.has(name)) this.pressedSince.add(name);
@@ -136,7 +137,7 @@ export class Input {
     addEventListener('keydown', (event) => {
       const name = keyNameOf(event);
       if (event.code) wentDown.set(event.code, name);
-      if (typing()) return;
+      if (typing(name)) return;
       press(name);
       if (this.locked && event.key === ' ') event.preventDefault();
     });

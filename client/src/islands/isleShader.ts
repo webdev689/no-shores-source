@@ -10,6 +10,7 @@ import { SAMPLES } from '../water/waterView.ts';
 import { TILE_GRAIN_WGSL } from '../groundGrain.ts';
 import { GROUND_FLOATS } from './isleGround.ts';
 import { kitOfClimate, PARTS, VERTEX_BYTES } from './isleModules.ts';
+import { type SurfaceName, surfaceLayer, surfaceWgsl } from '../textures/surfaceList.ts';
 
 /** Floats an instance: where it stands (x, y, z), its scale, its turn's sine and cosine, its lift, and whether its
  *  ember stands cold. */
@@ -67,6 +68,32 @@ const KIT_PARTS: Readonly<Record<string, Readonly<Record<string, Colour>>>> = {
   },
 };
 
+/** The surface each part wears (surfaces.ts), tinted its colour: a part with none (the rock, which wears the caverns'
+ *  rock cast on its faces, and an ember) is its colour alone. The stone wears dressed stone, no joint in it: the kit
+ *  models its walls' blocks and its columns' drums itself. */
+export const PART_SURFACES: Readonly<Partial<Record<string, SurfaceName>>> = {
+  sand: 'earth',
+  earth: 'earth',
+  grass: 'grass',
+  bark: 'bark',
+  leaf: 'leaves',
+  leafAlt: 'leaves',
+  wood: 'timber',
+  plank: 'timber',
+  rope: 'rope',
+  iron: 'iron',
+  stone: 'dressed',
+  stoneAlt: 'dressed',
+  moss: 'grass',
+  snow: 'plaster',
+  cloth: 'weave',
+};
+/** Each part's surface's layer in WGSL, or NO_SURFACE. */
+const SURFACE_OF = PARTS.map((part) => {
+  const surface = PART_SURFACES[part];
+  return surface ? `${surfaceLayer(surface)}u` : 'NO_SURFACE';
+}).join(', ');
+
 /** The colour each part wears on an island of `climate`, in `PARTS` order. */
 export function partColours(climate: string): Colour[] {
   const own = KIT_PARTS[kitOfClimate(climate) ?? ''] ?? {};
@@ -99,6 +126,9 @@ ${SHADOW_WGSL}
 ${COMMON}
 @group(0) @binding(2) var ground_tiles: texture_2d_array<f32>;
 @group(0) @binding(3) var tile_sampler: sampler;
+${surfaceWgsl(0, 4)}
+const NO_SURFACE = 4294967295u;
+const SURFACE_OF = array<u32, ${PARTS.length}>(${SURFACE_OF});
 ${TILE_GRAIN_WGSL}
 ${LIGHT_MOTION_WGSL}
 const SAND = vec3f(0.84, 0.76, 0.56);
@@ -122,6 +152,8 @@ struct Lit {
   @location(2) local: vec3f,
   @location(3) @interpolate(flat) part: u32,
   @location(4) @interpolate(flat) cold: f32,
+  // A module's uv, metres, as its kit laid it.
+  @location(5) uv: vec2f,
 };
 
 // value_noise is the shared WGSL's.
@@ -157,6 +189,7 @@ fn ground_vertex(@location(0) position: vec3f, @location(1) normal: vec3f) -> Li
   out.local = position;
   out.part = 0u;
   out.cold = 0.0;
+  out.uv = vec2f(0.0);
   return out;
 }
 
@@ -167,6 +200,7 @@ fn module_vertex(
   @location(2) part: vec4u,
   @location(3) at: vec4f,
   @location(4) turn: vec4f,
+  @location(5) uv: vec2f,
 ) -> Lit {
   var out: Lit;
   out.from_eye = placed(position, at, turn);
@@ -177,6 +211,7 @@ fn module_vertex(
   out.local = out.from_eye - isle.offset.xyz;
   out.part = part.x;
   out.cold = turn.w;
+  out.uv = uv;
   return out;
 }
 
@@ -234,6 +269,8 @@ fn ground_fragment(surface: Lit, @builtin(front_facing) front: bool) -> @locatio
 
 @fragment
 fn module_fragment(surface: Lit, @builtin(front_facing) front: bool) -> @location(0) vec4f {
+  let uv_dx = dpdx(surface.uv);
+  let uv_dy = dpdy(surface.uv);
   // An ember glows by itself; one stood cold (a lamp unlit) is the kit's stone, lit as any.
   let own = isle.parts[surface.part];
   let cold = own.w > 0.5 && surface.cold > 0.5;
@@ -243,7 +280,12 @@ fn module_fragment(surface: Lit, @builtin(front_facing) front: bool) -> @locatio
   // The rock (cliffs, stacks, boulders, a hollow's walls) wears the climate's caverns' rock cast on its faces.
   let rock_grain = isle_rock(surface.local, normal);
   let rocky = surface.part == ${PARTS.indexOf('rock')}u || surface.part == ${PARTS.indexOf('rockAlt')}u;
-  let colour = wears.rgb * (0.9 + 0.2 * grain) * select(vec3f(1.0), rock_grain, rocky);
+  var colour = wears.rgb * (0.9 + 0.2 * grain) * select(vec3f(1.0), rock_grain, rocky);
+  // A cold ember wears the stone it stands in for.
+  let layer = select(SURFACE_OF[min(surface.part, ${PARTS.length - 1}u)], SURFACE_OF[${PARTS.indexOf('stone')}], cold);
+  if layer != NO_SURFACE {
+    colour *= surface_metric(layer, surface.uv, uv_dx, uv_dy);
+  }
   if wears.w > 0.5 {
     return vec4f(colour * ember_motion(surface.from_eye, surface.local), 1.0);
   }
@@ -282,6 +324,7 @@ const MODULE_LAYOUTS: GPUVertexBufferLayout[] = [
       { shaderLocation: 0, offset: 0, format: 'float32x3' },
       { shaderLocation: 1, offset: 12, format: 'snorm8x4' },
       { shaderLocation: 2, offset: 24, format: 'uint8x4' },
+      { shaderLocation: 5, offset: 16, format: 'float32x2' },
     ],
   },
   {
@@ -320,6 +363,8 @@ export function pipelinesOf(gpu: Gpu): Pipelines {
       { binding: 1, visibility: both, buffer: { type: 'uniform' } },
       { binding: 2, visibility: 0x2, texture: { viewDimension: '2d-array' } },
       { binding: 3, visibility: 0x2, sampler: {} },
+      { binding: 4, visibility: 0x2, texture: { viewDimension: '2d-array' } },
+      { binding: 5, visibility: 0x2, sampler: {} },
     ],
   });
   const { caster, receiver } = shadowLayouts(device);

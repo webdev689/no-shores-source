@@ -413,6 +413,7 @@ pub(crate) fn counter_of(found: &NodeCounter) -> Option<Counter> {
         "tailor" => CounterKind::Tailor,
         "tack" => CounterKind::Tack,
         "mail" => CounterKind::Mail,
+        "cabinetmaker" => CounterKind::Cabinetmaker,
         _ => CounterKind::Faction(faction()?.id),
     };
     Some(Counter { kind, at: found.at })

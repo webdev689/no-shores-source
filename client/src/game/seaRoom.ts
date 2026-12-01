@@ -103,6 +103,8 @@ export class SeaRoom {
   private waitingFacing = false;
   /** The helm left while a course waited: sent just after it, so the room takes the course from the helm. */
   private leaveWaiting = false;
+  /** Whether the helm waiting to be left is left at the cabin's doors, back up from the cabin. */
+  private leaveAtCabin = false;
   /** A travel asked and not yet answered, which no course takes the place of; and the room's answer, until taken
    *  (crates/room/src/sea_travel.rs: 0 taken, else why it was refused). */
   private travelAsked = false;
@@ -354,16 +356,17 @@ export class SeaRoom {
     if (sent !== null && (this.tick === null || this.tick < sent + COURSE_SENT_APART_TICKS)) return;
     this.link.send(waiting);
     [this.waitingCourse, this.waitingFacing, this.courseSentAt] = [null, false, this.tick ?? 0];
-    if (this.leaveWaiting) this.leaveHelm();
+    if (this.leaveWaiting) this.leaveHelm(this.leaveAtCabin);
   }
 
   /** The player leaves the helm, to walk its deck while its helmsman keeps its course: a facing still waiting to be
    *  sent is let go, since the room turns no ship off the helm, and a course still waiting is sent first, since the
    *  helmsman takes none that turns it. */
-  leaveHelm(): void {
+  leaveHelm(atCabin = false): void {
+    this.leaveAtCabin = atCabin;
     if (this.waitingFacing) [this.waitingCourse, this.waitingFacing] = [null, false];
     this.leaveWaiting = this.waitingCourse !== null;
-    if (!this.leaveWaiting) this.link.send(helmBytes(true));
+    if (!this.leaveWaiting) this.link.send(helmBytes(true, atCabin));
   }
 
   /** Tells the room the hostile ship the player chases, by its number, or none. */

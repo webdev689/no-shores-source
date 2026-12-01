@@ -1,5 +1,6 @@
 // What the helm's and the map's controls do, from the HUD's presses and the keys: the map raised at the helm or over
 // the land, Manage, the helm left and taken again, the voyage stopped or resumed, and a mark chosen at sea.
+import { comingUpBy, enterOwnCabin } from './decor/dwellingTrips.ts';
 import { DUNGEON_MAP } from './dungeonMap/dungeonMap.ts';
 import type { Playing } from './gameFrame.ts';
 import { gearScreenOpen } from './gearWindow.ts';
@@ -28,8 +29,8 @@ export function helmControls(playing: Playing, input: { lock(): void }, game: He
     mouths: game.passages.mouths(foot.node),
   });
   /** Takes the view down to the ship's helm, where the map is raised; on foot, raises the map of the land there, the
-   *  pointer let go to pan it, or in a passage zone the web's, under ground too; none in a dungeon or a Breach's run,
-   *  under no land. */
+   *  pointer let go to pan it, or in a passage zone the web's, under ground too; none in a dungeon, a Breach's run or a
+   *  home's or a cabin's room, under no land. */
   const openMap = () => {
     const { flow, sea, foot } = playing;
     if (flow.mode === 'sea' && sea) playing.helmMap.open(sea);
@@ -56,10 +57,23 @@ export function helmControls(playing: Playing, input: { lock(): void }, game: He
     if (playing.flow.mode === 'sea' && playing.sea?.leaveHelm()) input.lock();
   };
 
-  /** Takes the helm again, at its wheel. */
+  /** Takes the helm again, at its wheel; or, at rest, goes down into the cabin at its doors. */
   const takeHelm = () => {
-    if (playing.flow.mode === 'sea') playing.sea?.takeHelm();
+    if (playing.flow.mode !== 'sea') return;
+    const sea = playing.sea;
+    if (sea?.aboard.atCabin && !sea.passage.sailing) enterOwnCabin();
+    else sea?.takeHelm();
   };
+
+  // Back up from the cabin, the player walks their deck from its doors once the sea's view and room are ready.
+  // shortcut: tried every quarter second for 20 s, as the sea comes up behind the veil; hook its arrival if that drags.
+  comingUpBy(() => {
+    const tries = (left: number) => {
+      if (playing.flow.mode === 'sea' && playing.sea?.leaveHelm(true)) return input.lock();
+      if (left > 0) setTimeout(() => tries(left - 1), 250);
+    };
+    tries(80);
+  });
 
   /** Stops the voyage under way, or resumes the one stopped. */
   const stopOrResume = () => {

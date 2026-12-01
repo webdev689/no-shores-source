@@ -47,7 +47,7 @@ code:
   - crates/room/src/perks.rs#PerkCounts
   - crates/room/src/power.rs#drawn
   - crates/room/src/power.rs#perk_on
-  - crates/gear/src/character.rs#has_drawn_trait
+  - crates/gear/src/character_traits.rs#has_drawn_trait
   - crates/gear/src/asks.rs#Ask
   - crates/gear/src/vestige.rs#dropped
   - crates/room/src/dungeon_room.rs#keep_cache
@@ -290,7 +290,10 @@ number is one of [[Gear as Claude Shapes It]].
   resource and a Vestige one time in four, coloured as a Major's (`CHEST`); a dungeon's chest 60 Aurem, 1 to 3 of the
   resource and a Vestige 40 times in 100, coloured as an Elite's (`DUNGEON_CHEST`); a dungeon's vault's chest 150
   Aurem, 2 or 3 of the resource, a sure Vestige coloured as a Miniboss's and an item as itself one time in four
-  (`VAULT_CHEST`), under a Boss's drop; a container searched 8 Aurem, one of the resource one time in two (one time in
+  (`VAULT_CHEST`), under a Boss's drop; the hidden vault's chest 300 Aurem, 3 or 4 of the resource, a sure Vestige
+  coloured as a Boss's and an item as itself one time in two (`HIDDEN_CHEST`), still under a Boss's sure item; a prop
+  smashed turns something up one time in five (`Character::smash`): a search's Aurem, an Ammo box, a healing drink or
+  a Minor's Vestige; a container searched 8 Aurem, one of the resource one time in two (one time in
   four in a dungeon, `DUNGEON_SEARCH`) and a Vestige one time in twenty, coloured as a Minor's. A dungeon's finds hold
   half the island's resource they held, so a dungeon run again is no easy farm of it
   ([[A Character Carries 999 of Each Material, and Dungeons Give Half the Island's Resource]]). A harder voyage raises
@@ -324,6 +327,9 @@ number is one of [[Gear as Claude Shapes It]].
   (`Character::kitted`). A character kept before keeps its gear.
 - **Each player's gear** is held by the room they are in ([[Server]]), a new character's as they join, and sent to
   them alone whenever it changes, every column of every item spelled out so the browser draws it without the rules.
+- **Furniture** ([[Decorating]]). A character also keeps the ordinary pieces of furniture they hold, by catalogue id
+  with how many (99 of a piece at most), and the unique pieces they have found, by id, never a count; the gear message
+  carries both, each catalogue piece's count in its order and the places of the unique pieces found.
 - **Hands.** A player holds only what a loadout they wear puts in their hands, the fists with no Melee worn, or a
   torch beside a loadout that leaves the left hand free; the browser draws the hands from the loadout drawn, in a
   metal its rarity likes.

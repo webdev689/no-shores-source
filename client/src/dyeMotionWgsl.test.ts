@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
-import { CLOTH_CASES } from './city/cityShaders.ts';
+import { CLOTH_CASES } from './city/plainColours.ts';
 import { COLOUR_LAYERS } from './city/pictures.ts';
 import { cosmeticRamp } from './forge/cosmetics.ts';
 import { DYE_FORMULAS, EMBER_PAD } from './forge/dyeMotion.ts';

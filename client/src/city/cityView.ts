@@ -39,6 +39,7 @@ import { glowLights } from './cityLights.ts';
 import { type CityClimate, type CityPlan } from './plan.ts';
 import { stepWithin } from './steps.ts';
 import { CitySelector, type Modelled, sameCells, type Seen, solidsOf } from './citySelect.ts';
+import { surfaceBindings, surfacesOf } from './surfaces.ts';
 
 /** What the scene hands a drawer each frame: the eye in world metres, and how it looks. */
 export interface CityShot {
@@ -142,6 +143,8 @@ export class CityView implements CityDrawer {
   constructor(gpu: Gpu, wreckScale: () => number = () => 1) {
     this.gpu = gpu;
     this.pipelines = cityPipelines(gpu);
+    // The props' surfaces every city wears, made once with the view, not with a city it lets go.
+    surfacesOf(gpu);
     this.wreckScale = wreckScale;
   }
 
@@ -310,6 +313,7 @@ export class CityView implements CityDrawer {
         },
         { binding: 5, resource: tiles.createView() },
         ...poolBindings(device, poolMap),
+        ...surfaceBindings(this.gpu),
       ],
     });
     const modelVertices = buffer(data.models.vertices, CITY_BUFFER_USAGE.vertex);

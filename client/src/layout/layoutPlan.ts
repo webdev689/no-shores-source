@@ -4,6 +4,7 @@
 // paths are the terrain's to draw (the game's groundPaint.ts).
 import { type CityPlan, CELL_M, type Pad, type PlanCell, type Piece } from '../city/plan.ts';
 import { type NodeLayout, PATH_WIDTH_M } from './layouts.ts';
+import { breakablesOf } from './smashing.ts';
 
 /** How far round a building nothing wild grows, metres: its yard, its eaves' drip and the lane past its door. */
 const YARD_CLEAR_M = 10;
@@ -105,17 +106,20 @@ function yards(layouts: readonly NodeLayout[]): Pad[] {
   );
 }
 
-/** The layouts as one plan the city layer draws, or null when they hold nothing to draw. */
-export function planOfLayouts(layouts: readonly NodeLayout[]): CityPlan | null {
-  const pieces: Piece[] = layouts.flatMap((layout) =>
-    [...layout.buildings, ...layout.props].map((seated) => ({
+/** The layouts as one plan the city layer draws, or null when they hold nothing to draw; `breakingApart`, leaving
+ *  out each patrol's props that break, which the game draws as they stand or lie smashed (game/patrolBreakables.ts). */
+export function planOfLayouts(layouts: readonly NodeLayout[], breakingApart = false): CityPlan | null {
+  const pieces: Piece[] = layouts.flatMap((layout) => {
+    const breaking = new Set(breakingApart ? breakablesOf(layout).flatMap((each) => each.prop ?? []) : []);
+    const props = layout.props.filter((_prop, number) => !breaking.has(number));
+    return [...layout.buildings, ...props].map((seated) => ({
       model: seated.model,
       building: seated.building,
       open: seated.open,
       at: seated.at,
       yaw: seated.yaw,
-    })),
-  );
+    }));
+  });
   // Rubble wears the zone's own stone where its brief names one (pictures.ts CHALK).
   const solids = layouts.flatMap((layout) =>
     [...layout.solids, ...layout.rooms].map((solid) =>

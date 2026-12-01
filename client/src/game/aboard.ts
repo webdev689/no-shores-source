@@ -28,6 +28,8 @@ const MIDDLE = [0, 1.2, 3] as const;
 /** How near the spot behind its wheel the player stands to take the helm, metres: the sea room's own reach
  *  (crates/room/src/deck.rs `WHEEL_REACH_M`), which judges it. */
 export const WHEEL_REACH_M = 0.8;
+/** How near the cabin's doors a player opens them, metres. */
+export const CABIN_REACH_M = 1.2;
 /** How long the room has to say the player is off the helm before the leave is taken back, seconds. */
 const LEAVING_S = 2;
 /** A stand-in's moves loop at this many frames a second. */
@@ -45,7 +47,8 @@ export interface AboardContext {
 
 /** What it needs of the sea room: the walk's, and to leave or take the helm, and its word that the player is off it. */
 export interface HelmRoom extends DeckRoom {
-  leaveHelm(): void;
+  /** Leaves the helm; at the cabin's doors, back up from the cabin. */
+  leaveHelm(atCabin?: boolean): void;
   takeHelm(): void;
   /** The player's gear as the sea last sent it, null before its first word. */
   readonly gearSent: GearState | null;
@@ -129,6 +132,14 @@ export class Aboard {
     return body.mode === 'ground' && Math.hypot(body.x - helmX, body.y - helmY) <= WHEEL_REACH_M;
   }
 
+  /** Whether the player stands at the doors of their ship's cabin, near enough to open them. */
+  get atCabin(): boolean {
+    if (!this.walking || !this.view || this.view.at < 1) return false;
+    const { body } = this.context.walker.player;
+    const [doorX, doorY] = this.deck.cabin;
+    return body.mode === 'ground' && Math.hypot(body.x - doorX, body.y - doorY) <= CABIN_REACH_M;
+  }
+
   /** Whether the walk is seen through the player's own eyes, the hands drawn and the figure not. */
   get firstPerson(): boolean {
     return this.walking && (this.view?.at ?? 0) >= 1 && this.context.walker.inFirstPerson;
@@ -148,11 +159,13 @@ export class Aboard {
       this.view = { ...this.view, going: this.view.going === 'down' ? 'up' : 'down' };
   }
 
-  /** The player leaves the helm and stands behind its wheel; answers whether they did. */
-  leaveHelm(room: HelmRoom): boolean {
+  /** The player leaves the helm and stands behind its wheel, or at its cabin's doors back up from the cabin; answers
+   *  whether they did. */
+  leaveHelm(room: HelmRoom, atCabin = false): boolean {
     if (this.view) return false;
-    room.leaveHelm();
-    this.walk = new DeckWalk(this.context.movement, this.context.walker, this.deck, room);
+    room.leaveHelm(atCabin);
+    const spot = atCabin ? this.deck.cabin : this.deck.helm;
+    this.walk = new DeckWalk(this.context.movement, this.context.walker, this.deck, room, spot);
     [this.heardOff, this.sinceLeft] = [false, 0];
     this.view = { kind: 'deck', at: 0, going: 'down' };
     return true;

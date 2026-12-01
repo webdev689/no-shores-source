@@ -84,6 +84,12 @@
     "postmasterHello3": [{ "who": "postmaster", "say": "Nothing posted here goes missing. I would know." }],
     "postmasterHello4": [{ "who": "postmaster", "say": "Mind the parcels. Half of them are still damp." }],
     "postmasterThanks1": [{ "who": "postmaster", "say": "Signed for. Try to keep hold of it this time." }],
-    "postmasterThanks2": [{ "who": "postmaster", "say": "There. One less parcel on my shelves." }]
+    "postmasterThanks2": [{ "who": "postmaster", "say": "There. One less parcel on my shelves." }],
+    "cabinetmakerHello1": [{ "who": "cabinetmaker", "say": "Every piece here I made, or mended. Sit on anything you like." }],
+    "cabinetmakerHello2": [{ "who": "cabinetmaker", "say": "A home's only walls until you fill it. I can help with that." }],
+    "cabinetmakerHello3": [{ "who": "cabinetmaker", "say": "Mind the shavings. Good wood leaves a lot of them." }],
+    "cabinetmakerThanks1": [{ "who": "cabinetmaker", "say": "Built to outlast you. Most of mine do." }],
+    "cabinetmakerThanks2": [{ "who": "cabinetmaker", "say": "Yours now. It'll stand wherever you put it." }],
+    "cabinetmakerShort1": [{ "who": "cabinetmaker", "say": "Good timber isn't cheap. Come back with more Aurem." }]
   }
 }

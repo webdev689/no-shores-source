@@ -28,7 +28,7 @@ const WARREN_TORCHES_EVERY: usize = 9;
 impl Dungeon {
     /// A torch in the middle of the first wall of a cell that has one, never over the exit door or the portal, nor
     /// within `TORCH_APART_M` of another of its room's; whether it stood.
-    fn torch_on(&mut self, cell: usize) -> bool {
+    pub(crate) fn torch_on(&mut self, cell: usize) -> bool {
         let doors = [(self.way_in.cell, self.way_in.side), (self.portal.cell, self.portal.side)];
         let Some(wall) = SIDES.into_iter().find(|&side| self.rock_beside(cell, side) && !doors.contains(&(cell, side)))
         else {

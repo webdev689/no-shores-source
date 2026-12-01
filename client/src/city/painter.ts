@@ -18,7 +18,10 @@ const keyOf = (picture: {
   record: number;
   uses: readonly string[];
   tint: readonly number[] | null;
-}): string => `${picture.archive}.${picture.record}:${picture.uses.join(',')}*${picture.tint?.join(',') ?? ''}`;
+  detail?: string;
+  lift?: boolean;
+}): string =>
+  `${picture.archive}.${picture.record}:${picture.uses.join(',')}*${picture.tint?.join(',') ?? ''}${picture.detail ? `~${picture.detail}` : ''}${picture.lift ? '^' : ''}`;
 
 /** What painting has done so far: layers painted of all, and the slowest and total time a picture took. */
 export type PaintProgress = { painted: number; total: number; slowestMs: number; totalMs: number; doneAt: number };
@@ -67,6 +70,8 @@ export class CityPainter {
           record: picture.record,
           uses: picture.uses,
           tint: picture.tint,
+          detail: picture.detail,
+          lift: picture.lift,
         });
       }
     });

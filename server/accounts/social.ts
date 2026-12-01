@@ -4,6 +4,7 @@
  * username, as a player is found by theirs.
  */
 
+import { homesSeen } from './homes.ts';
 import type { Db } from './database.ts';
 import { done, friendAsk, said, type Answer } from './friends.ts';
 import { guildAsk, guildOf, guildRead } from './guilds.ts';
@@ -109,6 +110,7 @@ export async function socialAsk(
 export async function socialRead(database: Db, own: string, path: string, now: number): Promise<Answer> {
   if (path === 'roster') return { status: 200, body: await rosterOf(database, own, now) };
   if (path === 'guild') return { status: 200, body: await guildRead(database, own, now) };
+  if (path === 'homes') return { status: 200, body: { homes: await homesSeen(database, own) } };
   if (path === 'outposts') {
     const guild = await guildOf(database, own);
     if (!guild) return said(404, 'Not in a guild.');
