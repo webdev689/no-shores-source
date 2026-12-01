@@ -236,6 +236,7 @@ export class Fighting {
     this.sentLately = [];
     [this.castQueued, this.castSent, this.artsTaken, this.artsAt] = [null, null, null, 0];
     this.foes.clear();
+    this.spared.clear();
     this.others.clear();
     this.spells.clear();
     this.arrivals = [];
