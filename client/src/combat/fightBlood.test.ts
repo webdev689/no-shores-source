@@ -22,6 +22,14 @@ test('blood thrown short of a block, or upward under the open sky, meets nothing
   assert.equal(surfaces([0, 0, 1], [0, 0, 1], 4), null);
 });
 
+test('blood meets the boxes a place has as it is thrown: once a crate is smashed, the ground under it', () => {
+  let standing = [CRATE];
+  const live = surfacesOf(() => standing);
+  assert.deepEqual(live([2.5, 0, 1.5], [0, 0, -1], 3), { distance: 0.5, normal: [0, 0, 1] }, 'on the crate');
+  standing = [];
+  assert.deepEqual(live([2.5, 0, 1.5], [0, 0, -1], 3), { distance: 1.5, normal: [0, 0, 1] }, 'not in mid-air');
+});
+
 /** Land rising to the east, half a metre a metre, with a crate standing 1.5 m on it. */
 const RISING = (x: number) => 10 + x * 0.5;
 const onLand = surfacesOf([{ ...CRATE, top: 12.75 }], RISING);

@@ -51,9 +51,11 @@ function landHit(groundAt: LandAt, from: Vector, direction: Vector, reach: numbe
 
 /** The ground and the course's blocks as boxes from their undersides to their tops: the nearest surface a ray meets
  *  entering it, with that face's normal. The ground is open ground at height zero, or the land `groundAt` gives. A ray
- *  starting inside a box does not meet it. */
-export function surfacesOf(blocks: readonly Block[], groundAt?: LandAt): Surfaces {
+ *  starting inside a box does not meet it. Blocks given as a function are read for each ray: a place's boxes change as
+ *  its breakables are smashed. */
+export function surfacesOf(blocks: readonly Block[] | (() => readonly Block[]), groundAt?: LandAt): Surfaces {
   return (from, direction, reach) => {
+    const standing = typeof blocks === 'function' ? blocks() : blocks;
     let nearest: SurfaceHit | null = null;
     const keep = (distance: number, normal: Vector) => {
       if (distance >= 0 && distance <= reach && (!nearest || distance < nearest.distance))
@@ -85,7 +87,7 @@ export function surfacesOf(blocks: readonly Block[], groundAt?: LandAt): Surface
       }
       leave = Math.min(leave, Math.max(one, other));
     };
-    for (const block of boxesNear(blocks, westmost, northmost, eastmost, southmost)) {
+    for (const block of boxesNear(standing, westmost, northmost, eastmost, southmost)) {
       if (block.maxX < westmost || block.minX > eastmost || block.maxY < northmost || block.minY > southmost) continue;
       if (block.top < lowest || block.bottom > highest) continue;
       enter = -Infinity;
