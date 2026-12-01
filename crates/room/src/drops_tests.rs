@@ -222,7 +222,7 @@ fn a_players_shots_spend_their_gears_ammunition_and_at_none_the_room_refuses_the
     let player = room.join().expect("a room with space");
     hold(&mut room, player, Kind::Pistolet);
     if let Some(found) = room.players.get_mut(&player) {
-        found.character.ammo = 2 * AMMO_FULL / 12;
+        found.character.ammo = 2 * AMMO_FULL / gear::ammo::capacity(Kind::Pistolet).expect("a gun carries shots");
     }
     for sequence in 1..=600 {
         room.input(player, trigger(sequence, &room)).expect("taken");

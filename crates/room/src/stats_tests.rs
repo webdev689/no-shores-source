@@ -1,12 +1,12 @@
-//! An item's fight numbers: a weapon's are its class's as combat swings or shoots it, its traits move them as they
-//! trim a player wearing it, and armour has only its trim.
+//! An item's fight numbers: a weapon's are its loadout's tiers as combat swings or shoots it, its traits move them as
+//! they trim a player wearing it, and armour has only its trim.
 
 use super::*;
 use crate::foes::Foe;
 use crate::perks::trim_of;
 use crate::power::PLAYER_HARM;
 use crate::{FighterId, Room};
-use combat::arms::{PAIR_PACE, weapon};
+use combat::arms::{WeaponClass, weapon};
 use combat::{Blow, BlowKind, CombatInput, Happening, Intent, Surroundings, step_fighter};
 use gear::{At, Item, Rarity, Slot};
 use std::collections::BTreeMap;
@@ -14,18 +14,20 @@ use std::collections::BTreeMap;
 const NONE: [&str; 0] = [];
 
 #[test]
-fn a_sword_fights_with_its_class_numbers() {
+fn a_sword_fights_by_its_balanced_tiers() {
     let (sword, trim) = stats(Kind::Sword, NONE);
     let held = weapon(WeaponClass::Sword);
     assert_eq!(trim, Trim::PLAIN);
     assert_eq!(sword.loadout, Loadout::Melee);
-    assert_eq!([sword.impact, sword.hit_grace], [held.damage * PLAYER_HARM, 0.0], "a plain blade mends nothing");
-    assert_eq!(sword.reach, combat::strike::stroke_reach(WeaponClass::Sword, Stroke::DownLeft, true));
-    assert!(sword.reach > held.reach, "a player's blow reaches past its class's own, to a body's middle");
-    assert_eq!(sword.grace, held.weight * GRACE_PER_WEIGHT);
-    assert_eq!(sword.rate, 1.0 / (f64::from(swing_ticks(WeaponClass::Sword).1) * TICK_SECONDS));
+    assert_eq!([sword.impact, sword.hit_grace], [21.0, 0.0], "a Balanced blow, and a plain blade mends nothing");
+    assert_eq!(sword.reach, combat::strike::stroke_reach(loadout_arms(Kind::Sword), Stroke::DownLeft, true));
+    assert!((sword.reach - (2.0 + combat::tuning::BODY_RADIUS)).abs() < 1e-12, "Balanced reach, to a body's middle");
+    assert_eq!(sword.grace, held.weight * GRACE_PER_WEIGHT, "a blow's Grace stays its class's");
+    assert_eq!(sword.rate, 1.0 / 0.75, "a Balanced swing");
+    assert!((sword.mitigation - 0.8).abs() < 1e-12, "a Balanced guard stops four fifths");
+    assert_eq!(sword.tiers, [2.0; 4]);
     assert_eq!(sword.hands, Hands::Free, "a sword alone leaves the left hand for a torch");
-    assert_eq!([sword.aimed, sword.ammo, sword.aim_pace], [0.0; 3], "a blade shoots nothing");
+    assert_eq!([sword.aimed, sword.ammo, sword.aim_pace, sword.range], [0.0; 4], "a blade shoots nothing");
 }
 
 #[test]
@@ -44,14 +46,19 @@ fn traits_move_the_numbers_they_trim() {
 }
 
 #[test]
-fn a_pair_swings_faster_and_lighter_than_its_lone_blade() {
-    let (lone, _) = stats(Kind::Sword, NONE);
-    let (pair, _) = stats(Kind::DoubleSwords, NONE);
-    assert_eq!(pair.hands, Hands::Pair);
-    assert!((pair.impact - lone.impact * PAIR_DAMAGE).abs() < 1e-9);
-    assert!(pair.rate > lone.rate && pair.rate <= lone.rate / PAIR_PACE + 0.1, "about 1 / PAIR_PACE as often");
-    assert_eq!(stats(Kind::SwordAndShield, NONE).0.hands, Hands::Shield);
-    assert_eq!(stats(Kind::Greatsword, NONE).0.hands, Hands::Both);
+fn each_melee_loadout_shows_its_tiers_numbers() {
+    let (daggers, _) = stats(Kind::DoubleDaggers, NONE);
+    assert_eq!([daggers.impact, daggers.rate], [15.0, 1.0 / 0.6], "Low damage, High speed");
+    assert_eq!(daggers.tiers, [1.0, 3.0, 1.0, 2.0]);
+    assert_eq!(daggers.hands, Hands::Pair);
+    let (hammer, _) = stats(Kind::Warhammer, NONE);
+    assert_eq!([hammer.impact, hammer.rate], [36.0, 1.0 / 0.9], "Very High damage, Low speed");
+    assert!((hammer.reach - (2.6 + combat::tuning::BODY_RADIUS)).abs() < 1e-12, "Very High reach");
+    assert!((hammer.mitigation - 2.0 / 3.0).abs() < 1e-12, "a Low guard lets a third through");
+    assert_eq!(hammer.hands, Hands::Both);
+    let (shielded, _) = stats(Kind::SwordAndShield, NONE);
+    assert!((shielded.mitigation - 0.95).abs() < 1e-12, "a High guard: a shield's");
+    assert_eq!(shielded.hands, Hands::Shield);
 }
 
 #[test]
@@ -59,8 +66,12 @@ fn a_gun_shoots_its_shot_and_carries_its_ammunition() {
     let (gun, _) = stats(Kind::Thunderlock, NONE);
     let (speed, damage, _, _) = shot_numbers(Ranged::Thunderlock);
     assert_eq!(gun.loadout, Loadout::Ranged);
-    assert_eq!(gun.impact, damage * PLAYER_HARM * combat::shots::QUICK_POWER, "a quick shot's share");
+    assert!((gun.impact - 18.0).abs() < 1e-9, "half its Balanced aimed shot's 36");
+    assert!((gun.impact - damage * PLAYER_HARM * combat::shots::player_power(Ranged::Thunderlock)).abs() < 1e-9);
     assert_eq!(gun.aimed, gun.impact * combat::shots::AIMED_POWER, "a gun aims at once to its full power");
+    assert_eq!([gun.range, gun.ammo], [35.0, 10.0], "High range, Low ammo");
+    assert_eq!(gun.tiers, [2.0, 3.0, 1.0, 1.0]);
+    assert!((gun.rate - 1.0 / 2.4).abs() < 1e-9, "a Low reload: a shot every 2.4 s");
     assert_eq!([gun.flight, gun.hit_grace, gun.reach], [speed, 0.0, 0.0]);
     assert_eq!(gun.ammo, f64::from(gear::ammo::capacity(Kind::Thunderlock).expect("a gun carries shots")));
     assert_eq!(gun.hands, Hands::Both, "held in both hands, no torch");
@@ -68,10 +79,11 @@ fn a_gun_shoots_its_shot_and_carries_its_ammunition() {
 }
 
 #[test]
-fn a_bow_strikes_two_thirds_of_a_quick_share_and_draws_to_twice_it() {
+fn a_bow_strikes_half_its_aimed_shot_quick_and_draws_to_all_of_it() {
     let (bow, _) = stats(Kind::Bow, NONE);
-    assert!((bow.impact - 10.8).abs() < 1e-9, "the room's 27, two thirds of it, a quick shot's share of that");
-    assert!((bow.aimed - 21.6).abs() < 1e-9, "a full draw strikes twice a quick shot");
+    assert!((bow.impact - 18.0).abs() < 1e-9, "half a Balanced aimed shot's 36");
+    assert!((bow.aimed - 36.0).abs() < 1e-9, "a full draw strikes twice a quick shot");
+    assert!((bow.rate - 1.0 / 1.8).abs() < 1e-9, "a Balanced reload: a shot every 1.8 s");
     assert_eq!(bow.aim_pace, AIM_PACE);
     let (stocked, _) = stats(Kind::Bow, ["light_stock", "overdrawn"]);
     assert!((stocked.aim_pace - 2.0 / 3.0).abs() < 1e-9, "Light Stock keeps two thirds of the pace");
@@ -226,8 +238,33 @@ fn every_ranged_weapons_quick_shots_strike_less_a_second_than_any_melee_loadouts
     };
     let (melee, ranged) = (rates(Loadout::Melee), rates(Loadout::Ranged));
     let weakest = melee.iter().copied().min_by(|a, b| a.1.total_cmp(&b.1)).expect("melee loadouts");
-    assert_eq!(weakest.0, Kind::DaggerAndShield, "a dagger beside a shield strikes least: {melee:?}");
+    assert_eq!(weakest.0, Kind::DoubleMace, "a Balanced blow at Low speed strikes least: {melee:?}");
     for (kind, quick) in ranged {
         assert!(quick < weakest.1, "{kind:?}'s quick shots strike {quick:.2} a second, a dagger's {:.2}", weakest.1);
     }
+}
+
+#[test]
+fn each_ranged_kinds_ammunition_is_its_ammo_tiers() {
+    for kind in [Kind::Bow, Kind::Crossbow, Kind::Pistolet, Kind::DoublePistolet, Kind::Thunderlock] {
+        let ranged = loadout_arms(kind).ranged.expect("a Ranged kind");
+        let carried = gear::ammo::capacity(kind).expect("it carries shots");
+        assert_eq!(carried, ranged_tiers(ranged).ammo.of(combat::tiers::AMMO), "{kind:?}");
+    }
+}
+
+#[test]
+fn a_players_shot_strikes_less_the_further_it_flew_by_its_range() {
+    let shot = |metres| {
+        let blow = Blow {
+            kind: BlowKind::Shot(Ranged::Pistolet),
+            damage: 40.0,
+            ..combat::judge::shot_blow(
+                &combat::shots::loose(1, Ranged::Pistolet, [0.0, 0.0, 1.1], 0.0, 0.0, 1.0),
+                [0.0, 0.0],
+            )
+        };
+        Room::at_range(blow, metres, &Trim::PLAIN).damage
+    };
+    assert_eq!([shot(8.0), shot(25.0), shot(55.0)], [40.0, 20.0, 20.0], "a Low range: whole to 10 m, half by 25");
 }

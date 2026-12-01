@@ -31,9 +31,9 @@ const SCRIPT: readonly Phase[] = [
   [40, 0, 0, 0, 0, false, false, false, false, false, false],
   [50, 0, 0, -0.2, 0, false, false, false, true, true, false],
   [1, 0, 0, -0.2, 0, false, false, true, true, true, false],
-  [40, 0, 0, -0.2, 0, false, false, false, false, true, false],
+  [110, 0, 0, -0.2, 0, false, false, false, false, true, false],
   [1, 0, 0, -0.2, 0, false, false, true, false, true, false],
-  [40, 0, 0, -0.2, 0, false, false, false, false, true, false],
+  [110, 0, 0, -0.2, 0, false, false, false, false, true, false],
   [70, -1, 0, -0.2, 0, false, false, false, false, true, true],
 ];
 

@@ -82,7 +82,7 @@ fn can_swing(action: &Action) -> bool {
 pub fn swung_at(striker: &Fighter, me: FighterId, at: [f64; 2]) -> bool {
     let Action::Attack(attack) = striker.action else { return false };
     let from = [striker.body.x, striker.body.y];
-    let reach = stroke_reach(striker.arms.melee, attack.stroke, striker.is_player());
+    let reach = stroke_reach(striker.arms, attack.stroke, striker.is_player());
     let aimed =
         striker.target == Some(me) || off(striker.aim, bearing(from, at)) <= stroke_shape(attack.stroke).half_arc + 0.5;
     apart(from, at) <= reach + THREAT_MARGIN && aimed

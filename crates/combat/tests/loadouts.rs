@@ -49,7 +49,9 @@ fn a_double_pistolet_fires_right_then_left_before_one_long_reload() {
     assert_eq!(Arms::from_code(arms.code()), arms);
     let (_, damage, _, reload) = shot_numbers(Ranged::DoublePistolet);
     let (_, single, _, single_reload) = shot_numbers(Ranged::Pistolet);
-    assert!((damage - single * 0.85).abs() < 1e-12 && reload == single_reload * 3 / 2);
+    assert!((damage - single * 0.85).abs() < 1e-12 && reload == single_reload * 3 / 2, "a foe's brace");
+    // A player's reloads at its loadout's Reload speed.
+    let reload = combat::tiers::ranged_tiers(Ranged::DoublePistolet).reload.of(combat::tiers::RELOAD);
     let mut gunner = player_at(0.0, 0.0);
     gunner.arms = BRACE;
     let ticks = BRACE_GAP + reload + 4;

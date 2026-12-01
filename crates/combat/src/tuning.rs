@@ -2,7 +2,7 @@
 
 use crate::arms::OffHand;
 
-const DEGREES: f64 = core::f64::consts::PI / 180.0;
+pub(crate) const DEGREES: f64 = core::f64::consts::PI / 180.0;
 
 /// A player's health; a foe's is its kind's.
 pub const PLAYER_HEALTH: f64 = 100.0;

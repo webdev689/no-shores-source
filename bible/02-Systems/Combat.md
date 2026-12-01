@@ -12,6 +12,9 @@ code:
   - crates/combat/src/shapes.rs#Telegraph
   - crates/combat/src/shots.rs#fly
   - crates/combat/src/arms.rs#arms_of
+  - crates/combat/src/tiers.rs#melee_tiers
+  - crates/combat/src/tiers.rs#ranged_tiers
+  - crates/combat/src/tiers.rs#drop_off
   - crates/combat/src/fighter.rs#holding
   - crates/combat/src/shots.rs#BRACE_GAP
   - crates/combat/src/fighter.rs#loaded
@@ -69,22 +72,42 @@ Players and foes fight by the same rules, which the [[Server]] decides and each 
 | Staff (two hands) | 2.2 | 13 | 1.15 | 18 / 46 |
 | Greatsword (two hands) | 2.3 | 21 | 1.38 | 20 / 50 |
 
-A player's weapon reaches a tenth further than the table's reach; a foe's reaches as far as it says. Bare fists reach
-1.0 m for everyone ([[A Player's Melee Weapon Reaches a Tenth Further]]).
+The table is a foe's weapon. A player's fights by the tiers the owner gave its Melee loadout (`tiers.rs`,
+[[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]), each tier one number for every loadout; only its
+blow's weight against Grace stays its class's. A player's companion fights by the table, reaching a tenth further
+than it says, and bare fists reach 1.0 m for everyone ([[A Player's Melee Weapon Reaches a Tenth Further]]).
 
-Each weapon type's own tiers of damage, speed, reach and block, and of a shot's damage, range, ammunition and reload,
-are decided but not built yet ([[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]): the numbers above
-stand until they are.
+| A player's | Low | Balanced | High | Very High |
+|---|---|---|---|---|
+| Damage, a blow | 10 | 14 | 18 | 24 |
+| Speed, a swing start to end | 0.9 s | 0.75 s | 0.6 s | |
+| Reach | 1.45 m | 2.0 m | 2.3 m | 2.6 m |
+| Mitigation, a raised guard | 50° either side, a third through | 60°, a fifth through | 80°, a twentieth through, six tenths of the Grace | |
+
+| Loadout | Damage | Speed | Reach | Mitigation |
+|---|---|---|---|---|
+| Sword & Shield | Balanced | Balanced | High | High |
+| Dagger & Shield | Balanced | Balanced | Balanced | High |
+| Mace & Shield | High | Low | High | High |
+| Double Daggers | Low | High | Low | Balanced |
+| Double Swords | Balanced | Balanced | Balanced | Balanced |
+| Double Mace | Balanced | Low | High | Balanced |
+| Sword | Balanced | Balanced | Balanced | Balanced |
+| Mace | High | Low | High | Low |
+| Flail | Balanced | High | High | Low |
+| Staff | Balanced | High | Very High | Balanced |
+| Great Axe | Very High | Low | High | Low |
+| Greatsword | Very High | Balanced | Balanced | Balanced |
+| Warhammer | Very High | Low | Very High | Low |
 
 - **Swings.** DFO's swing law times them, a player's swing taking three quarters of its time at the owner's word
   ([[Melee Swings a Quarter Faster, Strikes All in Reach, and the Lock Lets Go Past 70°]]), a
   foe's seven eighths (`FOE_SWING_PACE`), so a person has a little longer to see a foe's blow come and parry it
-  ([[A Foe's Plain Swing Takes Seven Eighths of Its Time]]); a player's companions swing as players do: five strike
-  frames, each 0.15 s for a sword, shorter or longer by the weapon's handling and a two-handed weight; the blow lands as
-  the third frame begins. A player's pair comes round in four fifths of its lone weapon's time, each blow 0.9 of its
-damage (`PAIR_PACE`, `PAIR_DAMAGE`), about an eighth more a second for a left hand with no shield
-([[Pairs Swing Faster, Foes' Guns Strike Two Thirds and Faction Gear Has No Weekly Limit]]); a foe's pair swings
-as its lone weapon. Holding the button swings again as each blow ends. A swing costs nothing, and while it is
+  ([[A Foe's Plain Swing Takes Seven Eighths of Its Time]]); a player's companions swing at a player's pace: five
+  strike frames, each 0.15 s for a sword, shorter or longer by the weapon's handling and a two-handed weight; the blow
+  lands as the third frame begins. A player's own swing takes its loadout's Speed, its blow landing two fifths of the
+  way, as the third frame of five begins; a pair's hands take turns, its pace and blow its tiers' alone. A foe's pair
+  swings as its lone weapon. Holding the button swings again as each blow ends. A swing costs nothing, and while it is
   struck the fighter moves at a third of its pace. The player's swings chain the side cut (left), the overhead (down)
   and the thrust (up) in turn, starting over at the side cut after a second without a swing; a stroke that does not
   reach the locked foe gives way to the next in the chain that does
@@ -116,10 +139,10 @@ as its lone weapon. Holding the button swings again as each blow ends. A swing c
   the stagger's quarter more), struck through the deflect at once if a swing can start then, else the deflect plays on.
   A press within half a second of a window left unused opens none, so mashing the button does not parry. After the
   window the guard blocks: a blade's guard covers 60 degrees either side, a shield's 80; a blade lets a fifth of the
-  blow through, a shield a twentieth; the guard pays the blow's weight in Grace (a shield six tenths of it), and a
-  blow it cannot pay for breaks it: the fighter is Felled, half the blow through. Guarding, a fighter
-  moves at under half its pace. Iron blows and shots are never parried, iron blows never blocked, and shots blocked only
-  by a shield.
+  blow through, a shield a twentieth; the guard pays the blow's weight in Grace (a shield six tenths of it); a
+  player's guard is their loadout's Mitigation instead (above), and a blow it cannot pay for breaks it: the fighter is
+  Felled, half the blow through. Guarding, a fighter moves at under half its pace. Iron blows and shots are never
+  parried, iron blows never blocked, and shots blocked only by a shield.
 - **The dodge.** A press dodges: a low, fast hop (3 m/s up, 10 m/s along) the way the keys point, or straight back with
   none, landing about 3 m away. It costs nothing, needs the ground under it, and is not taken on horseback. The
   rules face it to the soft lock's target if there is one, so a fighter hops aside still facing its foe, its guard and
@@ -222,14 +245,11 @@ A bow, a crossbow or a gun raises no guard: the guard's button fires it ([[Range
   ([[Aiming, the Figure Faces Straight Ahead]]). A fresh pull fires onto the aim's mark, the point under its player's
   crosshair, an arrow laid for its fall; with no mark, along the look, and with one inside the fighter's own
   round across the ground (looking straight down at its feet), down onto it along the look's bearing. A player's
-  quick shot strikes three fifths of its weapon's damage (`QUICK_POWER`), so without perks every Ranged weapon's quick
-  shots strike less a second than any Melee loadout's blows; an aimed shot strikes twice a quick one: a crossbow's or a
-  gun's at once, a bow's by its draw, from a quick shot's power at none to twice it at a full second
-  ([[Ranged Picks Off and Melee Kills, After Vermintide]]). A foe's drawn shot strikes the weapon's whole damage
-  times its might (a ball two thirds of it, below). A player's bow strikes two thirds of the bow's damage before those
-  shares, quick or aimed (`PLAYER_BOW`): its quick shots
-  come every 0.6 s and would otherwise outstrike every gun. Letting the aim go lowers the weapon
-  unfired.
+  aimed shot strikes its loadout's Damage (table below), and a quick shot half of it (`QUICK_POWER`), so without perks
+  every Ranged weapon's quick shots strike less a second than any Melee loadout's blows
+  ([[Ranged Picks Off and Melee Kills, After Vermintide]]); a crossbow's or a gun's aims at once, a bow's by its draw,
+  from a quick shot's power at none to twice it at a full second. A foe's drawn shot strikes the weapon's whole damage
+  times its might (a ball two thirds of it, below). Letting the aim go lowers the weapon unfired.
 - **In flight.** An arrow flies at 45 m/s and a bolt at 55, each falling 6 m/s² as it flies, until a block, the
   ground the room stands bodies on (a node's land, its hills included), a dungeon's wall where it first enters one,
   or a body stops it; a pistolet's or
@@ -239,10 +259,15 @@ A bow, a crossbow or a gun raises no guard: the guard's button fires it ([[Range
   upright cylinder 0.35 m across its middle (0.7 m wide) and 1.8 m tall; a shot strikes only what lies ahead of where it
   flew from, and one coming down over a head meets its top. One loosed inside the ground (a cliff's face) stops where it
   is loosed.
-- **Reloading.** A shot comes again after the first person's firing and reload: a bow's 0.6 s, a crossbow's 1.6, a
-  pistolet's 1.9, a thunderlock's 2.2. A double pistolet fires its right, then its left once the right's firing frames
-  have played (0.5 s, the pistolet's in first person), and only then reloads both, for 2.85 s, half again a
-  pistolet's. While a quick shot's weapon reloads it stays pointed where it fired; an aimed shot's faces the look.
+- **Drop-off.** A player's shot strikes less the further it flew, by its loadout's Range: whole out to a first
+  distance, falling evenly to half by a second, and half beyond (table below); the room weighs it where the shot lands,
+  with Point Blank and Long Shot ([[Gear]], "Perks").
+- **Reloading.** A player's shot comes again by its loadout's Reload speed, firing frames and reload together: every
+  2.4 s at Low, 1.8 s at Balanced, 1.2 s at High; a bow draws to full in its Balanced second. A double pistolet fires
+  its right, then its left once the right's firing frames have played (0.5 s, the pistolet's in first person), and only
+  then reloads both. A foe's comes again after its weapon's own firing and reload: a bow's 0.6 s, a crossbow's 1.6, a
+  pistolet's 1.9, a thunderlock's 2.2, a double pistolet's both 2.85. While a quick shot's weapon reloads it stays
+  pointed where it fired; an aimed shot's faces the look.
 - **Ammunition.** A player's fighter carries the shots its Ranged weapon has left, which their gear keeps ([[Gear]],
   "Ammo"); each shot spends one, a double pistolet's right and left one each, and at none a pull fires nothing, quick
   or aimed, though the weapon is still raised. The room sets the count from the gear before each step and the browser
@@ -250,13 +275,24 @@ A bow, a crossbow or a gun raises no guard: the guard's button fires it ([[Range
 - **In an element.** The player's own shots, and the blows they land for harm, take their weapon's element
   ([[Weapon Glow]]).
 
-| Weapon | Quick shot | Aimed in full |
-|---|---|---|
-| Bow (a foe's arrow 18) | 7.2 | 14.4, after a second's draw |
-| Crossbow (a foe's bolt 26) | 15.6 | 31.2 |
-| Pistolet | 18 | 36 |
-| Double pistolet, each shot | 15.3 | 30.6 |
-| Thunderlock | 27 | 54 |
+| A player's | Low | Balanced | High | Very High |
+|---|---|---|---|---|
+| Damage, an aimed shot (a quick one half) | 20 | 24 | 30.7 | 36 |
+| Range: whole out to, half by | 10 m, 25 m | 20 m, 40 m | 35 m, 60 m | |
+| Ammo | 10 | 16 | 30 | |
+| Reload speed, a shot every | 2.4 s | 1.8 s | 1.2 s | |
+
+| Loadout | Damage | Range | Ammo | Reload speed |
+|---|---|---|---|---|
+| Bow | Balanced | High | High | Balanced |
+| Crossbow | High | Balanced | Balanced | Low |
+| Pistolet | Very High | Low | Low | High |
+| Double Pistolet | Low | Balanced | Balanced | Balanced |
+| Thunderlock | Balanced | High | Low | Low |
+
+A foe's arrow strikes 18, a bolt 26, a pistolet's ball 30 and a thunderlock's 45 (a ball two thirds of it, above), a
+double pistolet's each 25.5. Every damage here is before the room's half again on a foe ([[Gear]], "Power"), so the
+weapon's page shows a player's half again: a Balanced blow 21, a Balanced aimed shot 36.
 
 ## Statuses
 

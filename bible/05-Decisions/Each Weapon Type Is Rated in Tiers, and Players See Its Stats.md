@@ -38,7 +38,11 @@ status: in force
 
 Asked which drop-off Range means, the owner chose "#2" (offered as "The shot hits less hard the further it flies.").
 The owner then picked a tier for every stat of every weapon type on a page made for it, and said: "And stat picks
-are done".
+are done". Shown the number Claude proposed for each tier, with what the picks then do (the Greatsword the strongest
+blade a second, the Double Mace the weakest, the bow a slow one, an aimed thunderlock no longer keeping pace with a
+two-handed weapon and an aimed pistolet outpacing every blade but the Greatsword), the owner answered:
+
+> "Approved. Once everything is locked in. I want to go over the perks"
 
 ## What it settles
 
@@ -49,7 +53,29 @@ are done".
 - **Reload speed** sets both a weapon's reload and a bow's draw.
 - **Range** sets drop-off: a shot hits less hard the further it flies.
 - **Players see these stats.**
-- **They come into the game once the planning is done.** What number each tier stands for is not yet settled.
+- **Each tier is one number for every weapon type**, as the weapon's page shows it (a player's blow on a foe, half
+  again as the room strikes):
+
+| Melee | Low | Balanced | High | Very High |
+|---|---|---|---|---|
+| Damage, a blow | 15 | 21 | 27 | 36 |
+| Speed, a swing | 0.90 s | 0.75 s | 0.60 s | |
+| Reach | 1.45 m | 2.0 m | 2.3 m | 2.6 m |
+| Mitigation, a blocked blow | a third gets through, 50° either side | a fifth, 60° | a twentieth, 80°, at less Grace | |
+
+| Ranged | Low | Balanced | High | Very High |
+|---|---|---|---|---|
+| Damage, an aimed shot (a quick one half) | 30 | 36 | 46 | 54 |
+| Range: whole out to, half by, half beyond | 10 m, 25 m | 20 m, 40 m | 35 m, 60 m | |
+| Ammo | 10 | 16 | 30 | |
+| Reload speed, from one shot to the next (a bow's draw) | 2.4 s (1.4 s) | 1.8 s (1.0 s) | 1.2 s (0.6 s) | |
+
+- **Only players' weapons change;** foes keep theirs.
+- **A pair's speed and damage come from its picks alone;** its hands still take turns.
+- **Only a shield blocks shots,** as before.
+- **Each weapon keeps the Grace its blows take.**
+- **The weapon's page leads with the eight stats,** each its tier and its number, and the rows it showed stay under
+  them.
 
 The owner's picks:
 
@@ -77,5 +103,12 @@ The owner's picks:
 | Double Pistolet | Low | Balanced | Balanced | Balanced |
 | Thunderlock | Balanced | High | Low | Low |
 
-Builds on [[Weapons Are a Melee and a Ranged Loadout]] and [[Ranged Picks Off and Melee Kills, After Vermintide]];
-how the weapons fight today is in [[Combat]], and their page in [[Gear]].
+Builds on [[Weapons Are a Melee and a Ranged Loadout]]. Replaces in part
+[[Ranged Picks Off and Melee Kills, After Vermintide]] (a quick shot strikes half an aimed one, the ammunition is the
+tiers', and an aimed shot keeps pace with a blade only as the tiers have it),
+[[A Player's Melee Weapon Reaches a Tenth Further]] and
+[[Melee Swings a Quarter Faster, Strikes All in Reach, and the Lock Lets Go Past 70°]] (a player's loadout reaches and
+swings by its tiers),
+[[Pairs Swing Faster, Foes' Guns Strike Two Thirds and Faction Gear Has No Weekly Limit]] and
+[[The Balance and Economy Pass as Claude Shapes It]] (a player's pair and bow strike by their tiers). How the weapons
+fight is in [[Combat]], and their page in [[Gear]] and [[Interface]].

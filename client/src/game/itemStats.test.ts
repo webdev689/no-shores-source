@@ -59,18 +59,26 @@ test('an item gives its intrinsic and each column’s chosen node, bought; a nod
   assert.deepEqual(givenTraits(gullwing), ['storm_gull'], 'an Atheric always gives its intrinsic');
 });
 
-test("a weapon's bars name what it does in a fight, a bow's with its ammunition, armour's what a body keeps", () => {
+test("a weapon's bars lead with its four tiered stats, then what else it does; armour's what a body keeps", () => {
   const labels = (shown: ReturnType<typeof sheetOf>) => shown?.rows.map((row) => row.label);
-  assert.deepEqual(labels(sheetOf(sword(0))), ['Damage', 'Speed', 'Reach', 'Grace', 'Mend on hit']);
+  assert.deepEqual(labels(sheetOf(sword(0))), ['Damage', 'Speed', 'Reach', 'Mitigation', 'Grace', 'Mend on hit']);
   assert.deepEqual(
     labels(sheetOf(item({ kind: kind('sword') }))),
-    ['Damage', 'Speed', 'Reach', 'Grace'],
+    ['Damage', 'Speed', 'Reach', 'Mitigation', 'Grace'],
     'none mended',
   );
   const bow = sheetOf(item({ kind: kind('bow') }));
-  assert.deepEqual(labels(bow), ['Damage', 'Aimed', 'Fire rate', 'Grace', 'Pace aiming', 'Ammo']);
-  const ammo = bow?.rows.at(-1);
-  assert.ok(ammo && !ammo.bar && ammo.said === '30', "its ammunition a count, as Destiny's magazine, no bar");
+  assert.deepEqual(labels(bow), ['Damage', 'Range', 'Ammo', 'Reload speed', 'Aimed', 'Grace', 'Pace aiming']);
+  const ammo = bow?.rows.find((row) => row.label === 'Ammo');
+  assert.ok(ammo && !ammo.bar && ammo.said === 'High 30', "its ammunition a count, as Destiny's magazine, no bar");
+  const hammer = sheetOf(item({ kind: kind('warhammer') }))?.rows ?? [];
+  assert.deepEqual(
+    hammer.map((row) => row.tier),
+    ['Very High', 'Low', 'Very High', 'Low', ''],
+    'each stat says its tier; Grace has none',
+  );
+  assert.equal(hammer[0]?.said, 'Very High 36', 'the tier before the number');
+  assert.equal(hammer[3]?.said, 'Low 67%', 'a Low guard stops two thirds');
   assert.deepEqual(labels(sheetOf(item({ kind: kind('head') }))), [
     'Grace back',
     'Dodge mend',

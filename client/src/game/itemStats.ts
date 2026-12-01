@@ -25,6 +25,14 @@ const FIELDS = [
   'dodgeMend',
   'graceHeld',
   'healing',
+  'mitigation',
+  'range',
+  // Its tiers, 1 Low to 4 Very High, 0 for none: Damage, then a Melee loadout's Speed, Reach and Mitigation, a Ranged
+  // one's Range, Ammo and Reload speed (`Stats::tiers`).
+  'tier1',
+  'tier2',
+  'tier3',
+  'tier4',
 ] as const;
 type Field = (typeof FIELDS)[number];
 export type ItemStats = Readonly<Record<Field, number>>;
@@ -99,6 +107,8 @@ export interface StatRow {
   readonly fromShare: number | null;
   /** The change's words, signed: "+2.1", "−0.4"; empty where nothing changes as shown. */
   readonly change: string;
+  /** Its weapon type's tier on this stat ("High"), empty where it has none. */
+  readonly tier: string;
 }
 
 /** What an item's numbers show: its rows. */
@@ -107,30 +117,36 @@ export interface StatSheet {
 }
 
 /** A number's row: its name, its field, the places it is shown to (a share shown in hundredths, as a percentage), its
- *  unit, and whether it is a count with no bar. */
+ *  unit, whether it is a count with no bar, and the field holding its weapon type's tier. */
 interface Stat {
   readonly label: string;
   readonly field: Field;
   readonly places: number;
   readonly unit?: '/s' | ' m' | '%';
   readonly count?: boolean;
+  readonly tier?: Field;
 }
 
+/** A tier's words, by its number. */
+const TIERS = ['', 'Low', 'Balanced', 'High', 'Very High'] as const;
+
 const MELEE: readonly Stat[] = [
-  { label: 'Damage', field: 'impact', places: 1 },
-  { label: 'Speed', field: 'rate', places: 2, unit: '/s' },
-  { label: 'Reach', field: 'reach', places: 1, unit: ' m' },
+  { label: 'Damage', field: 'impact', places: 1, tier: 'tier1' },
+  { label: 'Speed', field: 'rate', places: 2, unit: '/s', tier: 'tier2' },
+  { label: 'Reach', field: 'reach', places: 1, unit: ' m', tier: 'tier3' },
+  { label: 'Mitigation', field: 'mitigation', places: 0, unit: '%', tier: 'tier4' },
   { label: 'Grace', field: 'grace', places: 1 },
 ];
 /** What a melee blow it lands mends of its wielder's Grace, shown only where it mends some: a few points, no bar. */
 const MEND_ON_HIT: Stat = { label: 'Mend on hit', field: 'hitGrace', places: 1, count: true };
 const RANGED: readonly Stat[] = [
-  { label: 'Damage', field: 'impact', places: 1 },
+  { label: 'Damage', field: 'impact', places: 1, tier: 'tier1' },
+  { label: 'Range', field: 'range', places: 0, unit: ' m', tier: 'tier2' },
+  { label: 'Ammo', field: 'ammo', places: 0, count: true, tier: 'tier3' },
+  { label: 'Reload speed', field: 'rate', places: 2, unit: '/s', tier: 'tier4' },
   { label: 'Aimed', field: 'aimed', places: 1 },
-  { label: 'Fire rate', field: 'rate', places: 2, unit: '/s' },
   { label: 'Grace', field: 'grace', places: 1 },
   { label: 'Pace aiming', field: 'aimPace', places: 0, unit: '%' },
-  { label: 'Ammo', field: 'ammo', places: 0, count: true },
 ];
 const BODY: readonly Stat[] = [
   { label: 'Grace back', field: 'mend', places: 1, unit: '/s' },
@@ -188,15 +204,17 @@ function rowOf(stat: Stat, stats: ItemStats, compared: ItemStats | null): StatRo
   const top = mostOf(stats.loadout, stat) || 1;
   const value = stats[stat.field];
   const from = compared ? compared[stat.field] : null;
+  const tier = stat.tier ? (TIERS[stats[stat.tier]] ?? '') : '';
   return {
     label: stat.label,
     value,
-    said: wordsOf(stat, shown(stat, value)),
+    said: `${tier ? `${tier} ` : ''}${wordsOf(stat, shown(stat, value))}`,
     bar: !stat.count,
     share: Math.min(1, value / top),
     from,
     fromShare: from === null ? null : Math.min(1, from / top),
     change: from === null ? '' : changeOf(stat, from, value),
+    tier,
   };
 }
 

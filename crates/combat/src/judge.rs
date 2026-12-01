@@ -2,7 +2,7 @@
 //! opens a riposte; a guard takes the blow at a cost in Grace, or is felled; a dodge lets it pass, and a perfect one
 //! earns a counter and mends Grace; anything else lands, wearing Grace until the fighter is felled.
 
-use crate::arms::{OffHand, PAIR_DAMAGE, Ranged, Stroke, stroke_shape, weapon};
+use crate::arms::{OffHand, Ranged, Stroke, stroke_shape, weapon};
 use crate::fighter::{Action, Attack, Cause, Fighter, FighterId, Swing};
 use crate::shapes::{Shape, Telegraph, numbers};
 use crate::sight::{bearing, off};
@@ -83,8 +83,8 @@ pub fn swing_blow(striker_id: FighterId, striker: &Fighter, attack: &Attack, def
     let shape = stroke_shape(attack.stroke);
     let riposte = attack.swing == Swing::Riposte(defender);
     let counter = attack.swing == Swing::Counter;
-    let pair = if striker.swings_a_pair() { PAIR_DAMAGE } else { 1.0 };
-    let damage = held.damage * shape.damage * striker.might * pair;
+    let blow = striker.tiers().map_or(held.damage, |tiers| tiers.damage.of(crate::tiers::BLOW));
+    let damage = blow * shape.damage * striker.might;
     let weight = held.weight * GRACE_PER_WEIGHT;
     let trim = &striker.trim;
     Blow {
@@ -164,7 +164,7 @@ pub fn judge(blow: &Blow, defender: &Fighter) -> Verdict {
     let toward = bearing([defender.body.x, defender.body.y], blow.from);
     let behind = off(defender.aim, toward) > BEHIND;
     if let Some(window) = defender.guarding() {
-        let (arc, chip, share) = crate::tuning::guard_of(defender.arms.off_hand);
+        let (arc, chip, share) = defender.guard();
         let shield = defender.arms.off_hand == OffHand::Shield;
         let blockable = blow.blockable && (shield || !matches!(blow.kind, BlowKind::Shot(_)));
         if off(defender.aim, toward) <= arc {

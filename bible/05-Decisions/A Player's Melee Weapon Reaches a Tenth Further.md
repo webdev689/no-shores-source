@@ -17,3 +17,6 @@ Asked how much further, the owner chose "+10% each". Asked whose weapons, the ow
   a greatsword 2.53 m.
 - A foe's weapon keeps its class's reach, so foes close and hold their rings as before ([[Enemies]]).
 - A foe guards or dodges a player's blow by its true reach, and the swing's arc is drawn to it.
+
+Replaced in part by [[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]: a player's Melee loadout reaches
+by its Reach tier; a companion's weapon still reaches a tenth further than its class's.

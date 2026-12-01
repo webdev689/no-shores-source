@@ -6,10 +6,11 @@
 use crate::perks::trim_by;
 use crate::power::{PLAYER_HARM, loadout_arms};
 use combat::Trim;
-use combat::arms::{OffHand, PAIR_DAMAGE, Ranged, Stroke, WeaponClass, pair_swing_ticks, swing_ticks, weapon};
+use combat::arms::{Arms, OffHand, Ranged, Stroke, weapon};
 use combat::shots::{BRACE_GAP, DRAW_FULL, aimed_power, player_power, shot_numbers};
 use combat::step::AIM_PACE;
 use combat::strike::stroke_reach;
+use combat::tiers::{RANGE, RELOAD, Tier, ranged_tiers};
 use combat::tuning::{DODGE_MEND, DRINK_HEALS, GRACE_MEND, GRACE_PER_WEIGHT, PLAYER_GRACE};
 use gear::Kind;
 use movement::TICK_SECONDS;
@@ -67,10 +68,17 @@ pub struct Stats {
     pub grace_held: f64,
     /// The share of the most health a healing charge restores.
     pub healing: f64,
+    /// The share of a blow its raised guard stops.
+    pub mitigation: f64,
+    /// How far its shot strikes whole, in metres.
+    pub range: f64,
+    /// Its tiers, 1 Low to 4 Very High, 0 where it has none: Damage, then a Melee loadout's Speed, Reach and
+    /// Mitigation, a Ranged one's Range, Ammo and Reload speed.
+    pub tiers: [f64; 4],
 }
 
 /// How many numbers `Stats` crosses as.
-pub const STATS_FLOATS: usize = 15;
+pub const STATS_FLOATS: usize = 21;
 
 impl Stats {
     /// Its numbers, in order, for a browser's door.
@@ -92,6 +100,12 @@ impl Stats {
             self.dodge_mend,
             self.grace_held,
             self.healing,
+            self.mitigation,
+            self.range,
+            self.tiers[0],
+            self.tiers[1],
+            self.tiers[2],
+            self.tiers[3],
         ]
     }
 }
@@ -105,7 +119,7 @@ pub fn stats<'a>(kind: Kind, traits: impl IntoIterator<Item = &'a str>) -> (Stat
     let arms = loadout_arms(kind);
     let fights = match arms.ranged {
         Some(ranged) => shooting(kind, ranged, &trim),
-        None if kind.weapon() => swinging(arms.melee, arms.off_hand, kind, &trim),
+        None if kind.weapon() => swinging(arms, kind, &trim),
         None => ZERO,
     };
     // A weapon's finish trims the body while it is drawn (`Fighter::dodge_mend`, `judge`'s Grace taken).
@@ -136,14 +150,20 @@ const ZERO: Stats = Stats {
     dodge_mend: 0.0,
     grace_held: 0.0,
     healing: 0.0,
+    mitigation: 0.0,
+    range: 0.0,
+    tiers: [0.0; 4],
 };
 
-/// A Melee loadout's numbers, as `judge::swing_blow` and the step weigh and pace a player's swing.
-fn swinging(class: WeaponClass, off_hand: OffHand, kind: Kind, trim: &Trim) -> Stats {
-    let held = weapon(class);
-    let pair = off_hand == OffHand::Weapon;
-    let (_, ends) = if pair { pair_swing_ticks(class) } else { swing_ticks(class) };
-    let hands = match off_hand {
+/// A Melee loadout's numbers, as `judge::swing_blow` weighs a player's blow, the step paces their swing and `judge`
+/// guards them: by the loadout's tiers.
+fn swinging(arms: Arms, kind: Kind, trim: &Trim) -> Stats {
+    let held = weapon(arms.melee);
+    let fighter = combat::fighter::player(movement::standing(0.0, 0.0), arms);
+    let tiers = fighter.tiers();
+    let (_, ends) = fighter.swing_ticks();
+    let (_, through, _) = fighter.guard();
+    let hands = match arms.off_hand {
         OffHand::Shield => Hands::Shield,
         OffHand::Weapon => Hands::Pair,
         _ if held.two_handed => Hands::Both,
@@ -152,22 +172,30 @@ fn swinging(class: WeaponClass, off_hand: OffHand, kind: Kind, trim: &Trim) -> S
     };
     Stats {
         loadout: Loadout::Melee,
-        impact: held.damage * if pair { PAIR_DAMAGE } else { 1.0 } * PLAYER_HARM * trim.damage,
+        impact: tiers.map_or(held.damage, |tiers| tiers.damage.of(combat::tiers::BLOW)) * PLAYER_HARM * trim.damage,
         rate: 1.0 / (f64::from(ends.max(1)) * TICK_SECONDS),
-        reach: stroke_reach(class, Stroke::DownLeft, true),
+        reach: stroke_reach(arms, Stroke::DownLeft, true),
         grace: held.weight * GRACE_PER_WEIGHT * trim.grace_given,
         hit_grace: trim.hit_grace,
         hands,
+        mitigation: 1.0 - through,
+        tiers: tiers.map_or([0.0; 4], |tiers| numbered([tiers.damage, tiers.speed, tiers.reach, tiers.mitigation])),
         ..ZERO
     }
+}
+
+/// Tiers as their numbers, 1 Low to 4 Very High.
+fn numbered(tiers: [Tier; 4]) -> [f64; 4] {
+    tiers.map(|tier| f64::from(tier as u8))
 }
 
 /// A Ranged loadout's numbers, as the step looses a player's shot and reloads after it: the tick its reload ends
 /// begins nothing, so the next shot comes a tick later; a pair of pistolets fires the right, the left a brace's gap and
 /// a tick later, then reloads both.
 fn shooting(kind: Kind, ranged: Ranged, trim: &Trim) -> Stats {
-    let (speed, damage, weight, reload) = shot_numbers(ranged);
-    let reload = (f64::from(reload) * trim.reload).round().max(1.0);
+    let (speed, damage, weight, _) = shot_numbers(ranged);
+    let tiers = ranged_tiers(ranged);
+    let reload = (f64::from(tiers.reload.of(RELOAD)) * trim.reload).round().max(1.0);
     let pair = ranged == Ranged::DoublePistolet;
     let cycle = if pair { f64::from(BRACE_GAP) + reload + 2.0 } else { reload + 1.0 };
     let shots = if pair { 2.0 } else { 1.0 };
@@ -189,6 +217,8 @@ fn shooting(kind: Kind, ranged: Ranged, trim: &Trim) -> Stats {
         } else {
             Hands::Both
         },
+        range: tiers.range.of(RANGE).0,
+        tiers: numbered([tiers.damage, tiers.range, tiers.ammo, tiers.reload]),
         ..ZERO
     }
 }

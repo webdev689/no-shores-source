@@ -318,21 +318,31 @@ impl Fighter {
         self.side.is_players() && !self.ally
     }
 
-    /// Whether it swings a player's pair (`arms::PAIR_PACE`): a foe's pair swings as its lone weapon.
+    /// The tiers of the Melee loadout a player holds; none for a foe, an ally the rules drive, or bare fists.
     #[must_use]
-    pub fn swings_a_pair(&self) -> bool {
-        self.is_player() && self.arms.off_hand == crate::arms::OffHand::Weapon
+    pub fn tiers(&self) -> Option<crate::tiers::MeleeTiers> {
+        if self.is_player() { crate::tiers::melee_tiers(self.arms) } else { None }
     }
 
-    /// The ticks from its swing's start to its blow landing, and to its end: a player's pair's at `arms::PAIR_PACE`, a
-    /// foe's at `arms::FOE_SWING_PACE`; a player's companions swing as players do.
+    /// Its raised guard's arc either side, the share of a blow it lets through, and the share of the blow's weight it
+    /// pays in Grace: a player's by their loadout's Mitigation, anyone else's by what the left hand holds.
+    #[must_use]
+    pub fn guard(&self) -> (f64, f64, f64) {
+        self.tiers().map_or_else(
+            || crate::tuning::guard_of(self.arms.off_hand),
+            |tiers| tiers.mitigation.of(crate::tiers::GUARD),
+        )
+    }
+
+    /// The ticks from its swing's start to its blow landing, and to its end: a player's by their loadout's Speed, a
+    /// foe's at `arms::FOE_SWING_PACE`; a player's companions swing as a player's weapon of their class does.
     #[must_use]
     pub fn swing_ticks(&self) -> (u32, u32) {
         let melee = self.arms.melee;
-        if !self.side.is_players() {
+        if let Some(tiers) = self.tiers() {
+            crate::tiers::swing_ticks(tiers.speed)
+        } else if !self.side.is_players() {
             crate::arms::foe_swing_ticks(melee)
-        } else if self.swings_a_pair() {
-            crate::arms::pair_swing_ticks(melee)
         } else {
             crate::arms::swing_ticks(melee)
         }
