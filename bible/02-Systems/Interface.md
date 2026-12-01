@@ -1078,12 +1078,14 @@ never while a press is held. Each press is an ask the room answers.
   slower mending), or one set beside it that does, Grace back, Dodge mend and Grace held, each it moves, after them;
   an armour piece's or the cloak's Grace back (a second, resting), Dodge mend (a perfect dodge's), Grace held and
   Healing, more better on every row ([[The Inspect Panel's Hints Are Plain Verbs, and Impact Is Damage]]). Nothing
-  stands under a weapon's rows ([[A Weapon's Page Shows No Box Under Its Stats]]). A bar is the most any kind of its
-  loadout reaches with no traits and three tenths again (a body's own number and three fifths again, Pace aiming the
-  whole pace). Beside another item or another choice of nodes, the part both share stands in bone and what changes past
-  it in green where it is better and red where it is worse, solid either way, the change's words signed after the value
-  as the two numbers are shown ("22.1 +1.1"). A horse and a ship's module have none, and before the rules come no card
-  or page shows rows; rules that lay the numbers out otherwise than the page reads them give none, never misread.
+  stands under a weapon's rows ([[A Weapon's Page Shows No Box Under Its Stats]]). A weapon's tiered stats, Mitigation,
+  Range and Reload speed among them, are decided but not shown yet
+  ([[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]). A bar is the most any kind of its loadout reaches
+  with no traits and three tenths again (a body's own number and three fifths again, Pace aiming the whole pace). Beside
+  another item or another choice of nodes, the part both share stands in bone and what changes past it in green where it
+  is better and red where it is worse, solid either way, the change's words signed after the value as the two numbers
+  are shown ("22.1 +1.1"). A horse and a ship's module have none, and before the rules come no card or page shows rows;
+  rules that lay the numbers out otherwise than the page reads them give none, never misread.
 - **An item's page** lies over the menu, as Destiny 1's weapon page does. Its head is the item's tile (its picture,
   element and gauge, gilded once full), its name large and its kind, level, pips and element, on a band of its rarity
   fading to the right over a rule of it. Under it, at the left, its words, upright and faint, over a rule; Attack or

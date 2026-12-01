@@ -72,6 +72,10 @@ Players and foes fight by the same rules, which the [[Server]] decides and each 
 A player's weapon reaches a tenth further than the table's reach; a foe's reaches as far as it says. Bare fists reach
 1.0 m for everyone ([[A Player's Melee Weapon Reaches a Tenth Further]]).
 
+Each weapon type's own tiers of damage, speed, reach and block, and of a shot's damage, range, ammunition and reload,
+are decided but not built yet ([[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]): the numbers above
+stand until they are.
+
 - **Swings.** DFO's swing law times them, a player's swing taking three quarters of its time at the owner's word
   ([[Melee Swings a Quarter Faster, Strikes All in Reach, and the Lock Lets Go Past 70°]]), a
   foe's seven eighths (`FOE_SWING_PACE`), so a person has a little longer to see a foe's blow come and parry it
