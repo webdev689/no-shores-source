@@ -17,6 +17,7 @@ looked like a temperate one, and no roof took snow in winter, where Daggerfall's
 
 - **One look per town**: a town's buildings keep to its own walls and roofs.
 - **Suited to its climate**: sandstone in the desert, timber in the swamp, stone in the mountains.
-- **Winter**: the roofs take snow.
+- **Winter**: the roofs take snow. Replaced in part: the game has no winter, so roofs take snow on snowy heights
+  ([[Village Houses Face Their Street, the Port Cities Keep Today's Number, and Roofs Snow on Snowy Heights]]).
 
 Links: [[Cities]], [[Procedural Textures]], [[Town Library]].
