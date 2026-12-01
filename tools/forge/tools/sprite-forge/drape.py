@@ -927,11 +927,14 @@ class Cloak(Drape):
         """Its cloth below the yoke (`G`, rows by columns) pushed out past the legs of one key (`shot`, joints `W`):
         the rig keeps it off capsules no fatter than the limbs' middles, so a still move's legs, fitted to its view,
         reach past them into the hem, and a shin can stand through it, the cloth's points either side of it. Looking
-        from each point the way the back faces, out to `reach`, no leg may lie: each goes back past the last of a leg
-        it would pass through, `ease` beyond, the push smoothed across the cloth, all of a piece, and all of it the one
-        way, so its edges never fan out."""
+        from each point the way the back faces, level, out to `reach`, no leg may lie: each goes back past the last of
+        a leg it would pass through, `ease` beyond, the push smoothed across the cloth, all of a piece, and all of it
+        the one way, so its edges never fan out."""
         import cloth
         import rigcape
+        # astride, its hem lies on the horse, whose flanks would read as legs; lying, its back faces the ground
+        if shot.get('extra') or 'under' in shot or Frame(W).stand < 0.5:
+            return
         P, N, open_ = shot['skin']() if 'skin' in shot else (shot['P'], shot['N'], shot['open'])
         P, N = P[open_], N[open_]
         bones = rigcape.TRUNK + rigcape.LIMBS
@@ -943,7 +946,7 @@ class Cloak(Drape):
             return
         on = cloth.Surface(P[leg], N[leg])
         F = G[self.yoke_rows:]
-        back = self._axes(W)[1]
+        back = Frame(W).y   # level, so a body leant back pushes it out behind, never down into the legs
         X = F.reshape(-1, 3)
         push = np.zeros(len(X))
         for t in np.arange(0.0, reach, step):

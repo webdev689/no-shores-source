@@ -78,8 +78,7 @@ def main():
             if s.strip(cloak, anim) is None:
                 print(f'{args.body} {anim} {cloak}: no strip')
                 continue
-            frames = len(s.own['anims'][anim]['frames']) if isinstance(s.own['anims'][anim]['frames'], list) \
-                else s.own['anims'][anim]['frames']
+            frames = s.own['anims'][anim]['frames']
             for view in map(int, args.views.split(',')):
                 for key in range(frames):
                     bad, fo, fs = through(s, cloak, under, anim, view, key)

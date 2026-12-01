@@ -67,8 +67,8 @@ The [[Test Ground]] shows them.
   crouch, a sit, a guard) it falls until it rests, so a body bent far over shows it hanging, never caught mid-fall.
   There its rig keeps it off capsules round the bones, no fatter than a limb's middle, and the legs of a still move
   are fitted to each view, so a calf or a knee may reach past them; once it rests, the cloth below its yoke is pushed
-  back, the way the back faces, past any leg behind it (`drape.py` `Cloak._lie_off`), so from behind no leg shows
-  through it. `cloakclip.py` counts, on the composed strips, the leg texels drawn over a cloak inside its outline
+  back, level the way the back faces, past any leg behind it (`drape.py` `Cloak._lie_off`), so from behind no leg
+  shows through it. Astride and lying it is left as it rests. `cloakclip.py` counts, on the composed strips, the leg texels drawn over a cloak inside its outline
   from the back and the back three-quarters.
   Its lining is its own cloth, graded as bright as its outside (`clothes.py` `LINING_GRADE`), so an inside turned to
   the eye takes the dye, never black ([[A Cloak's Inside Is as Bright as Its Outside]]).
