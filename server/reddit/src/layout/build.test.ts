@@ -5,7 +5,8 @@ import { automodConfig } from '../law/automod.ts';
 import { POST_FLAIRS, RULES, USER_FLAIRS } from '../law/words.ts';
 import { SubredditForTests } from '../subredditForTests.ts';
 import { BOARDS } from '../law/boards.ts';
-import { CHECKLIST_PAGE, runLayout } from './build.ts';
+import { CHECKLIST_PAGE } from '../law/guide.ts';
+import { runLayout } from './build.ts';
 
 const NOW = 1_000_000;
 

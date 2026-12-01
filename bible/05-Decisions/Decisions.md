@@ -489,6 +489,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[The Brineglass Step Counts Brineglass Alone]]
 - [[A Character Carries 999 of Each Material, and Dungeons Give Half the Island's Resource]]
 - [[The Subreddit Is Claude's to Build, as Detailed as the Discord Bot]]
+- [[The Website Gains a Press Kit and Search Basics, and an itch.io Page Is Made Ready]]
 - [[The Reddit App Updates on Each Merge]]
 - [[The Subreddit Gets a Deep Audit and a Design Pass to Draw Players In]]
 - [[The Website Links the Subreddit Beside the Discord]]

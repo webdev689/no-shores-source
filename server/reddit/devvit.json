@@ -80,7 +80,8 @@
       "crew-call": {
         "endpoint": "/internal/cron/crew-call",
         "cron": "0 17 * * 1"
-      }
+      },
+      "setup-step": "/internal/cron/setup-step"
     }
   },
   "scripts": {

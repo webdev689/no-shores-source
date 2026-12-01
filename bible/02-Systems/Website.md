@@ -28,6 +28,12 @@ code:
   - site/src/art/heroScene.ts#heroLayers
   - site/src/art/logo.ts#iconSheet
   - site/src/art/logo.ts#serverIconSheet
+  - site/src/art/pressArt.ts#PRESS_PICTURES
+  - site/src/art/pressArt.ts#itchCover
+  - site/src/art/pressArt.ts#itchBanner
+  - site/press/index.html
+  - site/src/crawl.ts#sitemapXml
+  - site/src/crawl.ts#robotsTxt
   - site/src/site.css
   - site/wrangler.jsonc
   - .github/workflows/site.yml
@@ -42,10 +48,10 @@ DFO Online's ([[The Website Is at noshores.online, After DFO's]], [[Pick - Websi
 
 ## How it works
 
-- **Pages.** Home (`/`), The World (`/world/`), The Game (`/game/`), Download (`/app/`) and the Discord bot
-  (`/panel/`), one folder each under `site/` with its `index.html`. The site map lists them; a new page is one entry
-  there, its folder and its words. `npm run site` serves them on port 5174; `npm run site:build` builds them into
-  `target/site/`, and `cargo xtask check` builds them too ([[Checks]]).
+- **Pages.** Home (`/`), The World (`/world/`), The Game (`/game/`), Download (`/app/`), the Discord bot (`/panel/`) and
+  the press kit (`/press/`), one folder each under `site/` with its `index.html`. The site map lists them; a new page is
+  one entry there, its folder and its words. `npm run site` serves them on port 5174; `npm run site:build` builds them
+  into `target/site/`, and `cargo xtask check` builds them too ([[Checks]]).
 - **Words by name.** A page never spells a sentence. It names its words (`data-t="world.title"`, or
   `data-t-alt` for a picture's alt text) and the build fills them in from one table. The premise is the owner's
   ([[No Shores]]), split into passages and never reworded; Home and The World say it. Every other line tells a
@@ -65,6 +71,17 @@ DFO Online's ([[The Website Is at noshores.online, After DFO's]], [[Pick - Websi
   "The World | No Shores"; Home's, its own line. Each page's head carries the tags a shared link unfolds into on Discord
   and elsewhere: its title and description, its address, and the share picture, Home's scene twice its size with the
   logo over its sky.
+- **The press kit** ([[The Website Gains a Press Kit and Search Basics, and an itch.io Page Is Made Ready]]): the pitch
+  and the fact sheet (developer, genre, platforms, players, controls, where to play), "What is No Shores?" and the five
+  rows of what you do in Home's own words, and the pictures, each a link that downloads it at full size
+  (`data-art-link`): the logo four times its size on a clear ground, the share picture, Home's scene lit three times its
+  size, the server icon, and five scenes four times theirs; then the Discord and the subreddit. Each picture's tile
+  keeps one shape, the picture fitted whole inside it.
+- **Search.** The build writes `robots.txt`, which lets everything be read and names the sitemap, and `sitemap.xml`,
+  each page in the foot and the game at `/play/` (`crawl.ts`). Every page but the lost one names its own address as
+  canonical, and Home is a schema.org VideoGame in tags that run nothing: its name, description, address, share
+  picture, genre, the four platforms, multiplayer and Vestige Studios. Those links carry `vite-ignore`, so the build
+  never takes a page's address for a file to bundle, and every address stays the site's own.
 - **Pictures drawn by code.** Every picture is drawn at build time in Node, each from a fixed seed, so it is the same
   at every build, and written as a small paletted PNG into the build, never into git
   ([[Generated Files Stay Out of Git]]). They are drawn the way DFO's are: skies dithered band into band through an
@@ -86,7 +103,9 @@ DFO Online's ([[The Website Is at noshores.online, After DFO's]], [[Pick - Websi
   the lights layer and the logo have clear cells. The logo is drawn cell for cell from
   the game's own picture of it, shown at whole-number scale; the tab's icon is its first letter. The Discord server's
   icon (`server-icon`) is that letter on a night with the moon's halo behind it, 112 pixels drawn nine times over,
-  the letter kept clear of the round crop Discord gives every server icon; the bot's layout sets it.
+  the letter kept clear of the round crop Discord gives every server icon; the bot's layout sets it. The itch.io
+  cover (`itch-cover`, 630 by 500) is the middle of Home's bay, lit, twice its size, the logo twice its size over its
+  sky, and its page banner (`itch-banner`, 1200 by 400) the bay's band the same way (`pressArt.ts`).
 - **Home, after DFO's.** The scene with the logo, the premise's first line, a line saying what the game is, Play and
   the Discord, and what it runs on; "What is No Shores?"; five numbered rows of what a player does, each a picture
   beside a few lines and its facts as tags (Overlook, a ship of your own, steel and the Arts, gear, dungeons, events
