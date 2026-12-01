@@ -27,7 +27,7 @@ import type { Block, MovementRules } from '../../rules/movementRules.ts';
 import { rosterOf } from '../../rules/roster.ts';
 import { type Shot, shotOfOrbit } from '../camera.ts';
 import type { FootFight, FootFrame } from '../foot.ts';
-import { figuresEye } from '../footFigures.ts';
+import { fightShown, figureWhere, figuresEye, strikersOf } from '../footFigures.ts';
 import { footStrip, onFoot, withoutLeave } from '../hints.ts';
 import { worldOutput } from '../uiSounds.ts';
 import type { GearHere } from '../gearScreen.ts';
@@ -518,15 +518,7 @@ export class WreckRun {
       shots: effects.shotsHeard,
       eye: ear,
       yaw: shot.yaw,
-      walker: {
-        feet: [body.x, body.y, body.z],
-        walked: walker.walked,
-        drawn: walker.you.dress.outfit.drawn,
-        mounted: walker.player.mounted,
-        boosting: walker.player.body.boosting ?? 0,
-        look: effects.ownLook,
-        pulled: shown.pulled,
-      },
+      walker: walker.heard(effects.ownLook, shown.pulled),
       others: new Map(),
       foes: foes.placed,
       // The wreck is timber throughout: every step on it is on planks.
@@ -534,33 +526,14 @@ export class WreckRun {
       landed: [],
       boxesTaken: null,
     });
-    const handsOf = (dress: Dress | null | undefined) => ({
-      right: dress?.outfit.right ?? null,
-      left: dress?.outfit.left ?? null,
-    });
-    const strikers = [
-      { id: fight.player, player: true, view: fight.own, ...handsOf(walker.you.dress), looks: walker.glowing },
-      ...[...fight.foes.values()].map((kept) => ({ id: kept.id, view: kept.view, ...handsOf(foes.dressOf(kept)) })),
-    ];
+    const ownLooks = { dress: walker.you.dress, looks: walker.glowing };
+    const strikers = strikersOf(fight, ownLooks, foes, new Map(), new Map());
     const swings = feel.arcsMesh(clock, strikers, drawnAt, shot.eye, firstPerson, shot.eye);
     effects.showEdges();
     const ownView = fight.own;
-    const where = (id: number): readonly [number, number, number] | null => {
-      if (id === fight.player && ownView) return [ownView.x, ownView.y, ownView.z];
-      const figure = foes.placed.get(id);
-      return figure ? [figure.x, figure.y, figure.z] : null;
-    };
+    const where = figureWhere(fight, foes.placed);
     const fought: FootFight = {
-      own: ownView,
-      foes: foes.marked(fight),
-      where,
-      events,
-      blocks: this.course,
-      player: fight.player,
-      firstPerson,
-      parryOpen: fight.parryOpen,
-      parryWindow: fight.parryWindow,
-      abilities: fight.abilities,
+      ...fightShown(fight, foes, where, events, this.course, firstPerson),
       ammo: sights ? (ownView?.ammo ?? null) : null,
       ammoMost: null,
       crosshair: crosshairOf(shown.reticle, sights, ownView, fight.reach),

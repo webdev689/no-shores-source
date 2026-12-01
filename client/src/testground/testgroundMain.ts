@@ -49,7 +49,7 @@ import { SLOTS, heldElements, worn } from '../player/gear.ts';
 import { gearOutfit, otherLoadout, spareOutfit } from '../player/gearLooks.ts';
 import { type Dress, plainDress, wardrobeOf } from '../player/dressing.ts';
 import { CARD_NEAREST_M, type Placed, cardStand, eyeOf, frameAt, viewOf } from '../player/figures.ts';
-import { type Orbit, cameraOf, viewProjection } from '../editor/orbit.ts';
+import { cameraOf, viewProjection } from '../editor/orbit.ts';
 import { Input } from '../player/input.ts';
 import { type Player, newPlayer, playerCamera, shownBody } from '../player/player.ts';
 import { AIM, type AimPlace, type ViewMode, handsZoom } from '../player/playerCamera.ts';
@@ -65,6 +65,7 @@ import { SceneView } from './sceneView.ts';
 import { ViewTexture } from './viewTexture.ts';
 import { PagePanels } from './pagePanels.ts';
 import { FeelPanel } from './feelPanel.ts';
+import { aboveGround, bloodCamera, element } from './testgroundView.ts';
 
 /** How fast a figure set turning round turns, in radians a second: a full turn in 8 seconds. */
 const SPIN = (2 * Math.PI) / 8;
@@ -72,27 +73,6 @@ const SPIN = (2 * Math.PI) / 8;
 const PLAYER_ID = 1;
 /** How long each frame of a move chosen in the panel plays on the player. */
 const ACT_FRAME = 0.2;
-
-/** The Test Ground's ground is flat at 0, and its camera keeps this far over it (metres): an aiming view looking up
- *  from behind the shoulder stays above the ground. */
-const GROUND_CLEARANCE_M = 0.25;
-function aboveGround(orbit: Orbit): Orbit {
-  const eyeZ = orbit.targetZ + Math.sin(orbit.pitch) * orbit.distance;
-  return eyeZ >= GROUND_CLEARANCE_M ? orbit : { ...orbit, targetZ: orbit.targetZ + GROUND_CLEARANCE_M - eyeZ };
-}
-
-function element<T extends Element>(selector: string): T {
-  const found = document.querySelector<T>(selector);
-  if (!found) throw new Error(`the page has no ${selector}`);
-  return found;
-}
-
-/** The blood's camera for an orbit: the Test Ground's world is near its origin, so the blood keeps it as it is. */
-function bloodCamera(orbit: Orbit, aspect: number) {
-  const { eye, right } = cameraOf(orbit);
-  const focus = [orbit.targetX, orbit.targetY, orbit.targetZ] as const;
-  return { viewProjection: viewProjection(orbit, aspect), focus, eye, right };
-}
 
 async function start(): Promise<void> {
   const canvas = element<HTMLCanvasElement>('#ground');

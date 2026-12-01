@@ -494,6 +494,16 @@ export class Walker {
     return { attackHeld: false, attackPressed: fight.loosed, attackReleased: false, aimHeld: fight.aiming };
   }
 
+  /** What the world's sounds hear of the figure: its feet as drawn, how far it has walked, whether its weapon is out,
+   *  whether it rides and how long its horse's boost still runs, the element its weapon glows in (`look`), and whether
+   *  a bow's string is `pulled`. */
+  heard(look: GlowLook, pulled: boolean): Heard {
+    const body = shownBody(this.player);
+    const { mounted } = this.player;
+    const [drawn, boosting] = [this.you.dress.outfit.drawn, this.player.body.boosting ?? 0];
+    return { feet: [body.x, body.y, body.z], walked: this.walked, drawn, mounted, boosting, look, pulled };
+  }
+
   /** The player's own figure as an eye at (eyeX, eyeY) sees it, or null before its first frame is composed, and in
    *  first person unless `watched` (a cutscene's camera sees them whatever their own view). Its card stands a body's
    *  radius toward the eye. */
@@ -530,6 +540,17 @@ export function mountAsked<Controls extends { pressed(action: Control): boolean 
     refused: true,
     whistles: false,
   };
+}
+
+/** What the world's sounds hear of the player's own figure (`Walker.heard`). */
+interface Heard {
+  readonly feet: readonly [number, number, number];
+  readonly walked: number;
+  readonly drawn: boolean;
+  readonly mounted: boolean;
+  readonly boosting: number;
+  readonly look: GlowLook;
+  readonly pulled: boolean;
 }
 
 /** The forge's move of the whistle, hand to mouth. */

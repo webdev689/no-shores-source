@@ -17,7 +17,6 @@ import {
   FramePainter,
   castPicture,
   forgeName,
-  runPicture,
   weaponPicture,
 } from './fpFrames.ts';
 import {
@@ -35,13 +34,13 @@ import {
 } from './fpMotion.ts';
 import { type HandView, type HandsEvents, Hands, SWAY_FRAMES, SWAY_RECORD, type Swing, everyView } from './hands.ts';
 import { type Hand, type HandsPlan, type Holding, handsPlan } from './handsLaw.ts';
+import { type Wanted, flaskWanted, runWanted } from './fpWanted.ts';
 import {
   FLASK_FRAMES,
   LIGHT_FRAMES,
   SHIELD_FRAMES,
   crossbowPicture,
   flaskFrame,
-  flaskPicture,
   gunPicture,
   lightPicture,
   shieldPicture,
@@ -84,20 +83,6 @@ const JOLT = { landed: 2, blocked: 4, seconds: 3 / 60, rim: 1 / 60 } as const;
 
 /** What the first person draws with: a texture a picture or an outline's field, and the quads over the scene. */
 export type QuadDrawer = Pick<FirstPersonView, 'texture' | 'glow' | 'forget' | 'draw'>;
-
-/** A picture wanted on the screen: what names it, how it is composed, where it lies once it is, where on it a
- *  ranged weapon's muzzle (or its arrow's head) is, and for a weapon the hand that holds it, which may glow. */
-interface Wanted {
-  readonly key: string;
-  readonly ask: () => Promise<Picture | null>;
-  readonly place: (picture: Picture) => Omit<ScreenQuad, 'texture'>;
-  readonly tip?: readonly [number, number];
-  readonly hand?: Hand;
-  /** Where on a fist's picture a lash leaves it, under the Shadow Lashes (`animaHands.ts`). */
-  readonly knuckle?: readonly [number, number];
-  /** Held still on the screen, never swayed: a hand on a wall's stone, the horse and its reins. */
-  readonly still?: true;
-}
 
 /** A composed picture kept on the GPU: its texture, and its outline's field in each element it has glowed in. */
 interface Kept {
@@ -325,9 +310,10 @@ export class FirstPerson {
     const views = this.hands.views().filter((view) => !shot || holds(view.holding));
     const drinking = state.drinking ?? null;
     if (this.lower < LOWERED_GONE) {
-      if (drinking !== null) wanted.push(this.flaskWanted(worn, flaskFrame(drinking), drop));
+      if (drinking !== null) wanted.push(flaskWanted(this.source, worn, flaskFrame(drinking), drop));
       else if (state.running && !shot && (!this.plan || this.hands.bareAtRest)) {
-        for (const left of [false, true]) wanted.push(this.runWanted(worn, runFrameAt(state.stride, left), left, drop));
+        for (const left of [false, true])
+          wanted.push(runWanted(this.source, worn, runFrameAt(state.stride, left), left, drop));
       } else {
         if (this.plan?.held) wanted.push(this.heldWanted(this.plan.held, worn, drop));
         wanted.push(...views.map((view) => this.viewWanted(view, worn, drop, sway)));
@@ -397,23 +383,6 @@ export class FirstPerson {
     return { key, ask: () => lightPicture(this.source, light, worn.hands, frame), place };
   }
 
-  private runWanted(worn: Worn, frame: number, left: boolean, drop: number): Wanted {
-    return {
-      key: `run|${worn.hands}|${frame}`,
-      ask: () => runPicture(this.source, worn.hands, frame),
-      place: atOwnPlace(left, drop),
-    };
-  }
-
-  /** The healing flask in the right hand at the drink's frame `frame`. */
-  private flaskWanted(worn: Worn, frame: number, drop: number): Wanted {
-    return {
-      key: `flask|${worn.hands}|${frame}`,
-      ask: () => flaskPicture(this.source, worn.hands, frame),
-      place: atOwnPlace(false, drop),
-    };
-  }
-
   /** The hands on a wall as the climb places them: each fist, opening as it reaches or lets go, and the arm reaching
    *  out while the look is away from the wall. */
   private climbWanted(worn: Worn): Wanted[] {
@@ -463,9 +432,9 @@ export class FirstPerson {
 
   /** Asks for every picture a new look shows, so a swing's frames are ready before it needs them. */
   private prefetch(worn: Worn, mounted: boolean): void {
-    for (let frame = 0; frame < RUN_FRAMES; frame++) this.request(this.runWanted(worn, frame, false, 0));
+    for (let frame = 0; frame < RUN_FRAMES; frame++) this.request(runWanted(this.source, worn, frame, false, 0));
     // The flask's too, so a drink shows from its first frame.
-    for (let frame = 0; frame < FLASK_FRAMES; frame++) this.request(this.flaskWanted(worn, frame, 0));
+    for (let frame = 0; frame < FLASK_FRAMES; frame++) this.request(flaskWanted(this.source, worn, frame, 0));
     if (mounted) for (const shot of RIDE_AHEAD) for (const wanted of this.rideWanted(shot, worn)) this.request(wanted);
     if (this.plan) this.prefetchHands(this.plan, worn);
   }

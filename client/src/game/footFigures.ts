@@ -24,6 +24,8 @@ import type { PlacedLoop } from '../player/playerMoves.ts';
 import type { Walker } from '../player/walker.ts';
 import type { GearState } from '../network/gearMessages.ts';
 import type { FighterView } from '../rules/fighters.ts';
+import type { Block } from '../rules/movementRules.ts';
+import type { HudFrame } from '../combat/hud.ts';
 import { OTHERS_FPS, folkCards } from './footRoom.ts';
 import { helmetShown, shownOutfit } from './gameplayChoices.ts';
 
@@ -161,6 +163,33 @@ export function ownCard(
   const looks = { veiled: veiledIn(fight, fight.player), charged, exposed, smear: feel.smear(fight.player), arrival };
   const hovers = (walker.player.lift ?? 0) > 0.05;
   return { ...own, ...looks, hasted: hastedIn(fight, fight.player), facesEye: walker.fall !== null, hovers };
+}
+
+/** The fight's display as every place on foot shows it: the player's own fighter, the foes marked, where each figure
+ *  stands, the frame's events, the blocks that hide what lies behind them, whether through the player's own eyes, the
+ *  parry's window and the ability bar. */
+export function fightShown(
+  fight: Fighting,
+  foes: FoeFigures,
+  where: HudFrame['where'],
+  events: HudFrame['events'],
+  blocks: readonly Block[],
+  firstPerson: boolean,
+): Pick<HudFrame, 'own' | 'foes' | 'where' | 'events' | 'blocks' | 'player' | 'firstPerson' | 'parryOpen'> &
+  Pick<HudFrame, 'parryWindow' | 'abilities'> {
+  const { own, player, parryOpen, parryWindow, abilities } = fight;
+  return {
+    own,
+    foes: foes.marked(fight),
+    where,
+    events,
+    blocks,
+    player,
+    firstPerson,
+    parryOpen,
+    parryWindow,
+    abilities,
+  };
 }
 
 /** Where every figure is placed from this frame (x, y) and how near the eye one may stand: while a cutscene holds the
