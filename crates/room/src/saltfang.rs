@@ -89,11 +89,18 @@ pub struct Throat {
     told: BTreeSet<PlayerId>,
 }
 
-/// The Throat's way laid: its seed is its place's, in the mines' style throughout.
+/// The Throat's way laid: its seed is its place's, in the mines' style throughout, its rooms named as the decision
+/// names them ("down the old bore", "in the den"), not as the mines' are.
 #[must_use]
 pub fn throat_laid(place: &str) -> Option<Dungeon> {
     let style = dungeon::style_of(gear::activities::elite_dungeon(place)?.style)?;
-    Some(Dungeon::forge_linear(dungeon::lane::named(&format!("throat:{place}")), style, style, &THROAT_STOREYS))
+    let mut laid =
+        Dungeon::forge_linear(dungeon::lane::named(&format!("throat:{place}")), style, style, &THROAT_STOREYS);
+    for found in &mut laid.rooms {
+        "the Old Bore".clone_into(&mut found.name);
+    }
+    "the Den".clone_into(&mut laid.rooms[laid.end].name);
+    Some(laid)
 }
 
 impl Room {

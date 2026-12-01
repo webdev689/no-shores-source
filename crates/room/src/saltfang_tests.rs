@@ -3,7 +3,9 @@
 //! Saltworm going under and rising, downed for Saltfang; and the clock run out, the company sent back and the wall
 //! standing again in a new run.
 
-use super::{BURROW_EVERY, BURROWED_TICKS, HOLLOW_WALL, QUEST, ROW_BREAKS, Saltfang, THROAT_TICKS, WARRENS};
+use super::{
+    BURROW_EVERY, BURROWED_TICKS, HOLLOW_WALL, QUEST, ROW_BREAKS, Saltfang, THROAT_TICKS, WARRENS, throat_laid,
+};
 use crate::public::fixture::strike;
 use crate::{Dropped, EventKind, PlayerId, Room, RunOf};
 use combat::fighter::FighterId;
@@ -336,4 +338,13 @@ fn saltfang_falls_on_the_den_floor_though_the_worm_dies_under_it() {
     assert!(room.throat().expect("the Throat").won);
     let drop = room.drops_for(players[0]).find(|drop| matches!(drop.what, Dropped::Quest(..))).expect("Saltfang");
     assert!((drop.at[2] - floor).abs() < 0.5, "on the floor, not {} m under it", floor - drop.at[2]);
+}
+
+#[test]
+fn the_throats_rooms_are_named_for_the_old_bore_and_its_end_for_the_den() {
+    let laid = throat_laid(WARRENS).expect("the Warrens have an Elite run");
+    for (at, found) in laid.rooms.iter().enumerate() {
+        let want = if at == laid.end { "the Den" } else { "the Old Bore" };
+        assert_eq!(found.name, want, "room {at}");
+    }
 }
