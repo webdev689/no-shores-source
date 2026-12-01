@@ -214,6 +214,10 @@ pub fn plan(
     clearing::round_rooms(&mut paths, &seating);
     clearing::keep_off_paths(&mut seating, &paths, &|x, y| ground.height_at(x, y));
     let mut kit = pieces::Kit { ground, book, seed: seed ^ 0xB41D, draws: 0, into: &mut seating };
+    // Widow's Walk's light is made over once its ways are laid, which it then leaves as they are.
+    for area in areas.iter().filter(|area| area.kind == AreaKind::Lighthouse && area.name == pieces_coast::ROOMS_LAMP) {
+        pieces_coast::widows_light(&mut kit, area);
+    }
     for path in &paths {
         for &banks in &path.crossings {
             if brief.heights {

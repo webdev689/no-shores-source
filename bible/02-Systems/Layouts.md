@@ -355,17 +355,21 @@ from the sea, fresh water and the claim's edge), then:
 
 **The lighthouse** (`pieces_coast.rs` `lighthouse`) is a tapering plaster tower 7 m across and 22 to 28 m tall, a
 stone gallery 6.2 m across on its top round a glowing lantern room 3 m across under an iron dome, and a keeper's hut
-9 m off. Grey Point Light alone (`widows_light`, for Widow's Walk) has a gallery 8.4 m across and 0.5 m deep round a
-lantern room open between eight iron posts, its hut 13 m off, and a rail, a stair and a door. An iron rail 1 m high
+9 m off. Grey Point Light alone (`widows_light`, for Widow's Walk) is made over once its ways are laid round it as round
+any lighthouse, so the plan (the ways, their grading and the ground they carve) is the one it would be: a gallery 8.4 m
+across and 0.5 m deep round a lantern room open between eight iron posts, and a rail, a stair and a door; its tower,
+dome and hut stand as planned. An iron rail 1 m high
 stands round the gallery 3.95 m out, in 32 lengths, open 1.15 m either side of where the stair lands. The stair winds up
 outside the tower, clockwise from its north-west corner: timber flights 1.4 m wide square to the world round a square
 8.6 m across (clear of the gallery's edge), in risers of 0.2 m, never steeper than 0.65, a landing at each corner, a
-timber post past each corner's landing from the ground to the gallery (clear of the door's way), and the last flight
-half a side long, ending on a landing that reaches in over the gallery's edge. A stone arch at its foot is the door, its
-opening 1.76 m wide and 2.47 m to its crown; the page hangs its leaf there (open, it stands out west along the north
-jamb), and its box shut, 0.1 m thick across the whole opening 0.2 m up the way, is one of the node's boxes, nothing
-drawn ([[Quests]], "Hidden missions"). Every step, landing, post, rail and the gallery stands deep enough to be a box a
-body stands on or runs into, and a navmesh baked round the light walks from the ground at the door to the gallery.
+timber post in each landing's outer corner from the ground to the gallery (clear of the door's way), a carriage under
+each flight laid on from its landing that its steps rest on (so nothing of it hangs in the air, as `held_planned` asks),
+and the last flight half a side long, ending on a landing that reaches in over the gallery's edge. A stone arch at its
+foot is the door, its opening 1.76 m wide and 2.47 m to its crown; the page hangs its leaf there (open, it stands out
+west along the north jamb), and its box shut, 0.1 m thick across the whole opening 0.2 m up the way, is one of the
+node's boxes, nothing drawn ([[Quests]], "Hidden missions"). Every step, landing, post, rail and the gallery stands deep
+enough to be a box a body stands on or runs into, and a navmesh baked round the light walks from the ground at the door
+to the gallery.
 
 ## Runs
 

@@ -30,6 +30,7 @@ fn light_blocks() -> Vec<Block> {
     let mut seating = layout::seat::Seating::default();
     let mut kit = layout::pieces::Kit { ground: &ground, book: &book, seed: 11, draws: 0, into: &mut seating };
     layout::pieces_coast::lighthouse(&mut kit, &area);
+    layout::pieces_coast::widows_light(&mut kit, &area);
     let ring = vec![[-200.0, -200.0], [200.0, -200.0], [200.0, 200.0], [-200.0, 200.0]];
     let boxes = layout::collide::seated_boxes(&seating, &ring, &book);
     boxes.iter().map(Block::from_floats).collect()

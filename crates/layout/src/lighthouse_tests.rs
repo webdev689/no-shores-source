@@ -32,6 +32,7 @@ fn built(at: [f64; 2], seed: u32) -> (Seating, Vec<Box3>, f64) {
     let mut seating = Seating::default();
     let mut kit = Kit { ground: &ground, book: &book, seed, draws: 0, into: &mut seating };
     lighthouse(&mut kit, &area);
+    widows_light(&mut kit, &area);
     let floor = ground.height_at(at[0], at[1]);
     let ring = vec![
         [at[0] - 60.0, at[1] - 60.0],

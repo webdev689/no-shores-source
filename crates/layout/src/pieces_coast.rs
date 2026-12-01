@@ -120,12 +120,8 @@ pub fn wreck(kit: &mut Kit, area: &Area, seaward: [f64; 2]) {
 }
 
 /// A lighthouse on the point: a tall tapering stone tower, a gallery, a lantern room that glows, a keeper's hut.
-/// `ROOMS_LAMP` is built as Widow's Walk asks (`widows_light`).
+/// `ROOMS_LAMP` is built so too while the ways are planned round it, and made over once they are (`widows_light`).
 pub fn lighthouse(kit: &mut Kit, area: &Area) {
-    if area.name == ROOMS_LAMP {
-        widows_light(kit, area);
-        return;
-    }
     let middle = area.at;
     let base = kit.height(middle) - 1.0;
     let height = 22.0 + kit.draw() * 6.0;
@@ -160,20 +156,20 @@ pub fn lighthouse(kit: &mut Kit, area: &Area) {
     kit.solid(Solid::upright(Shape::Gable, [hut[0], hut[1], hut_base + 2.8], [5.4, 4.4, 1.8], Material::Roof));
 }
 
-/// Grey Point Light, as Widow's Walk asks: the tower and its hut, a railed gallery round a lantern room open between
-/// iron posts for the lamp its room lights, and a stair winding up outside the tower to the gallery through a door at
-/// its foot.
-fn widows_light(kit: &mut Kit, area: &Area) {
+/// Grey Point Light made over for Widow's Walk once the ways are laid round it as round any lighthouse, so the plan
+/// (its ways, their grading and the ground they carve) is the same as it would be: its gallery widened and railed, its
+/// lantern room opened between iron posts for the lamp its room lights, and a stair winding up outside the tower to
+/// the gallery through a door at its foot. Its tower, dome and hut stand as the plan built them.
+pub fn widows_light(kit: &mut Kit, area: &Area) {
     let middle = area.at;
-    let base = kit.height(middle) - 1.0;
-    let height = 22.0 + kit.draw() * 6.0;
-    kit.solid(Solid::upright(
-        Shape::Column { sides: 16, top: 0.7 },
-        [middle[0], middle[1], base],
-        [7.0, 7.0, height],
-        Material::Plaster,
-    ));
-    let top = base + height;
+    let at_middle = |solid: &Solid| (solid.at[0] - middle[0]).abs() < 1e-9 && (solid.at[1] - middle[1]).abs() < 1e-9;
+    let Some(tower) = kit.into.solids.iter().find(|solid| at_middle(solid) && solid.material == Material::Plaster)
+    else {
+        return;
+    };
+    let top = tower.at[2] + tower.size[2];
+    // The plan's gallery and glowing lantern room give way to the widened gallery and the open one.
+    kit.into.solids.retain(|solid| !(at_middle(solid) && matches!(solid.material, Material::Stone | Material::Glow)));
     kit.solid(Solid::upright(
         Shape::Column { sides: 16, top: 1.0 },
         [middle[0], middle[1], top],
@@ -187,18 +183,8 @@ fn widows_light(kit: &mut Kit, area: &Area) {
             Solid::upright(Shape::Block, [at[0], at[1], top + GALLERY_DEPTH_M], [0.14, 0.14, 2.5], Material::Iron);
         kit.solid(post.turned(angle));
     }
-    kit.solid(Solid::upright(
-        Shape::Dome { sides: 12 },
-        [middle[0], middle[1], top + 3.0],
-        [3.6, 3.6, 1.8],
-        Material::Iron,
-    ));
     let landed = light_stair(kit, middle, top + GALLERY_DEPTH_M);
     gallery_rail(kit, middle, top + GALLERY_DEPTH_M, landed);
-    let hut = ahead(middle, [0.0, 1.0], HUT_OUT_M, kit.draw() * 6.0);
-    let hut_base = kit.height(hut) - 0.3;
-    kit.solid(Solid::upright(Shape::Block, [hut[0], hut[1], hut_base], [5.0, 4.0, 2.8], Material::Stone));
-    kit.solid(Solid::upright(Shape::Gable, [hut[0], hut[1], hut_base + 2.8], [5.4, 4.4, 1.8], Material::Roof));
 }
 
 /// The light whose lamp its room lights, by night and while the mission it begins is fought (the room's
@@ -235,11 +221,12 @@ pub const DOOR_LEAF_OUT_M: f64 = 0.2;
 pub const DOOR_LEAF_THICK_M: f64 = 0.1;
 pub const DOOR_LEAF_ACROSS_M: f64 = DOOR[0] * 0.8;
 pub const DOOR_LEAF_HIGH_M: f64 = DOOR[2] * DOOR_OPENING;
-/// How far each corner's post stands out from the corner's middle, along each axis, metres: past the landing and the
-/// door's jamb.
-const POST_OUT_M: f64 = STAIR_WIDTH_M / 2.0 + 0.4;
-/// How far the keeper's hut stands from the tower, metres: clear of the stair's corners.
-const HUT_OUT_M: f64 = 13.0;
+/// Each corner's post: how thick, and how far out from the corner's middle along each axis, metres: in the landing's
+/// outer corner, which it holds up, and off the door's way past the first.
+const POST_M: f64 = 0.25;
+const POST_OUT_M: f64 = (STAIR_WIDTH_M - POST_M) / 2.0;
+/// A flight's carriage's depth, metres.
+const CARRIAGE_M: f64 = 0.15;
 
 /// The corners of the square the stair winds round, as it climbs them: north-west, north-east, south-east, south-west,
 /// each at the middle of the stair's width.
@@ -295,6 +282,11 @@ fn light_stair(kit: &mut Kit, middle: [f64; 2], floor: f64) -> [f64; 2] {
             Material::Timber,
         );
         built.push(landing);
+        // A carriage under the flight, laid on from its landing, that its steps rest on.
+        let middle_of = [(start[0] + end[0]) / 2.0, (start[1] + end[1]) / 2.0];
+        let across = if way[0] == 0.0 { [STAIR_WIDTH_M, run] } else { [run, STAIR_WIDTH_M] };
+        let carriage = [middle_of[0], middle_of[1], level(nth) - GALLERY_DEPTH_M + 0.05];
+        built.push(Solid::upright(Shape::Block, carriage, [across[0], across[1], CARRIAGE_M], Material::Timber));
         if nth == full {
             // The last step's landing reaches in over the gallery's edge.
             let (out, inner) = (along(middle, end), RAIL_OUT_M - 0.1);
@@ -311,11 +303,16 @@ fn light_stair(kit: &mut Kit, middle: [f64; 2], floor: f64) -> [f64; 2] {
     for nth in 0..4 {
         let corner = stair_corner(middle, nth);
         let out = [(corner[0] - middle[0]).signum(), (corner[1] - middle[1]).signum()];
-        // Out past the landing's corner, so the first corner's post stands clear of the door's line.
+        // In the landing's outer corner, so the first corner's post stands clear of the door's way.
         let post = [corner[0] + out[0] * POST_OUT_M, corner[1] + out[1] * POST_OUT_M];
         let ground = kit.height(post) - 0.5;
         let column = Shape::Column { sides: 6, top: 1.0 };
-        built.push(Solid::upright(column, [post[0], post[1], ground], [0.4, 0.4, floor - ground], Material::Timber));
+        built.push(Solid::upright(
+            column,
+            [post[0], post[1], ground],
+            [POST_M, POST_M, floor - ground],
+            Material::Timber,
+        ));
     }
     let (door, way) = light_door(middle);
     let arch = Shape::Arch { opening: DOOR_OPENING };
