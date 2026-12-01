@@ -18,7 +18,7 @@ use navmesh::NavMesh;
 use std::collections::BTreeMap;
 
 #[path = "widows_walk.rs"]
-pub(crate) mod widows_walk;
+pub mod widows_walk;
 
 /// The stream a road's groups draw their levels and shields from, apart from the garrison's.
 const QUEST_STREAM: u64 = 0x7175_6573_7473;

@@ -55,3 +55,16 @@ fn the_take_out_prices_are_written_for_the_page() {
     );
     std::fs::write(format!("{folder}/take_out.json"), written).expect("written");
 }
+
+/// Widow's Walk's door at Grey Point Light, for the page's leaf and its prediction to hold their own numbers to.
+#[test]
+fn the_lights_door_is_written_for_the_page() {
+    use room::sighting::widows_walk::{DOOR_AT_M, DOOR_LEAF_ACROSS_M, DOOR_LEAF_HIGH_M, DOOR_LEAF_OUT_M};
+    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
+    std::fs::create_dir_all(folder).expect("the folder");
+    let [east, south] = DOOR_AT_M;
+    let written = format!(
+        "{{\"at\":[{east},{south}],\"leafOut\":{DOOR_LEAF_OUT_M},\"across\":{DOOR_LEAF_ACROSS_M},\"high\":{DOOR_LEAF_HIGH_M}}}"
+    );
+    std::fs::write(format!("{folder}/light_door.json"), written).expect("written");
+}

@@ -599,9 +599,13 @@ finishes its Atheric quest through the framework's one call (`finish_quest`), on
 **Widow's Walk** (`room::quests::widows_walk`), at Grey Point Light in the Saltgrass Downs, from level 22, alone or a
 company of up to four:
 
-- **The lamp.** By the room's own night (`sighting::daylight_at` at the light at the room's minute, judged by
-  `naval::night::is_night`, the sky the page draws), a lamp nobody lit burns in the light's gallery and the door at its
-  foot stands open; by day there is no lamp and the door is shut. A line in the Veiled's book hints at it ([[Lore]]).
+- **The lamp.** By the room's own night (`sighting::daylight_at` at the light's world metres, at the world time its
+  host's epoch and its tick say, as the page's sky reads its welcome's epoch and the snapshot's tick; the minute's
+  before a host gives one; judged by `naval::night::is_night`), a lamp nobody lit burns in the light's gallery and the
+  door at its foot stands open; by day there is no lamp and the door is shut. The shut leaf is a box of the node's
+  (the layout lays it, nothing drawn): the room takes it out of its blocks by night and stands it again, at their end,
+  by day, as a Breach's seal opens, and the page's prediction does the same from the lamp's mark (`doorKeeper`). A line
+  in the Veiled's book hints at it ([[Lore]]).
 - **The Long Wait.** A player of 22 or more standing on the gallery (within 3.85 m of the tower's middle, on its floor)
   while the lamp burns begins it; the company is every living player within the light's place, nearest first, up to
   four. Its foes stand at the company's highest level, 22 at least. Six warning-fire points stand 32 m round the light
@@ -629,8 +633,8 @@ company of up to four:
 - **One find a weekly roll**: a once-a-week find rolls on the character's first chance of the week, found or not.
 - **Widow's Walk's signal-men walk the room's navmesh**, straight where it holds no way, so one may walk through a
   rock between his start and his fire. Dawn ends a night still fought, lost.
-- **Grey Point's door is the page's alone**: its leaf has no box, so a body walks through it shut by day, as it may
-  climb the tower's wall anyway.
+- **Grey Point's door shuts only the way in**: a body may still climb the tower's wall round it by day. The node's
+  own navmesh is baked with it shut; the light's square, baked by night, with it open.
 - **Online only.** A page playing alone (`?offline`) keeps no character, so it walks no road, as it keeps no gear.
 - **Saves by id**: a road is kept by its quest's id and its place by its task's id; a task the file no longer holds
   reads as its quest's first.

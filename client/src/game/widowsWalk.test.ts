@@ -4,7 +4,10 @@ import { moduleMesh, moduleNumber, moduleShape } from '../city/modules.ts';
 import { propLamps } from '../city/eventProps.ts';
 import type { PublicMark } from '../network/publicMessages.ts';
 import type { PublicFrame } from './publicView.ts';
-import { FIRE, KINDLED_CUE, WALK_MARK, WALK_PHASE, WalkView, walkBanner, walkProps } from './widowsWalk.ts';
+import { readFile } from 'node:fs/promises';
+import { DOOR_LEAF, LIGHT_DOOR } from '../city/doorModule.ts';
+import type { Block } from '../rules/movementRules.ts';
+import { FIRE, KINDLED_CUE, WALK_MARK, WALK_PHASE, WalkView, doorKeeper, walkBanner, walkProps } from './widowsWalk.ts';
 
 // The marks as the room sends them (crates/room/src/widows_walk.rs `walk_marks`): the lamp over the gallery, its
 // number the signal-men to come, its state the phase; each fire 32 m out, cold or lit.
@@ -78,4 +81,38 @@ test('near the light the banner tells the fires lit of three and what comes, and
   const begun = view.over(quiet, [lamp(WALK_PHASE.waiting)], [LIGHT[0] + 20, LIGHT[1], 0], flat);
   assert.equal(begun.shown?.banner?.title, 'The Long Wait');
   assert.equal(begun.shown?.beat, 'begun', 'it slides in as the Long Wait begins');
+});
+
+test("the door's numbers are the room's, as its test writes them", async () => {
+  const written = await readFile(new URL('../../../target/protocol/light_door.json', import.meta.url), 'utf8');
+  assert.deepEqual(JSON.parse(written), LIGHT_DOOR);
+  assert.equal(DOOR_LEAF.wideM, LIGHT_DOOR.across, 'the leaf drawn across the opening its box closes');
+});
+
+test('the prediction takes the leaf out by night and stands it again at the end by day, as the room does', () => {
+  const leafAt = [LIGHT[0] + LIGHT_DOOR.at[0] + LIGHT_DOOR.leafOut, LIGHT[1] + LIGHT_DOOR.at[1]];
+  const leaf: Block = {
+    minX: (leafAt[0] ?? 0) - 0.05,
+    minY: (leafAt[1] ?? 0) - LIGHT_DOOR.across / 2,
+    maxX: (leafAt[0] ?? 0) + 0.05,
+    maxY: (leafAt[1] ?? 0) + LIGHT_DOOR.across / 2,
+    top: 2.2,
+    bottom: -0.3,
+  };
+  const wall: Block = { minX: 0, minY: 0, maxX: 1, maxY: 1, top: 1, bottom: 0 };
+  const laid: (readonly Block[])[] = [];
+  const door = doorKeeper([leaf, wall], (blocks) => laid.push([...blocks]));
+  door.keep([lamp(WALK_PHASE.dark)]);
+  assert.equal(laid.length, 0, 'shut by day, as baked');
+  door.keep([lamp(WALK_PHASE.burning)]);
+  assert.deepEqual(laid.at(-1), [wall], 'open by night');
+  door.keep([lamp(WALK_PHASE.lost)]);
+  assert.equal(laid.length, 1, 'open all night, the night lost or not');
+  door.keep([lamp(WALK_PHASE.dark)]);
+  assert.deepEqual(laid.at(-1), [wall, leaf], 'shut again by day, at the end as the room stands it');
+  assert.deepEqual(door.blocks, [wall, leaf]);
+});
+
+test("the fires lit fill the banner's bar as danger", () => {
+  assert.equal(walkBanner([lamp(WALK_PHASE.waiting), fire(0, FIRE.lit)])?.bar?.danger, true);
 });

@@ -112,6 +112,18 @@ fn the_doors_opening_lets_a_body_through_onto_the_stairs_first_step() {
         .filter(|found| found[0] < door[0] && door[0] < found[2] && found[1] < door[1] && door[1] < found[3]);
     let low = over.filter(|found| found[5] > ground + 0.3).map(|found| found[5]).fold(f64::MAX, f64::min);
     assert!(low > ground + 0.2 + 1.8, "a body walks through the door upright, its head under {low}");
+    // Its leaf shut is a box across the whole opening, as high as a body, and nothing drawn: the room opens it.
+    let leaf = [door[0] + DOOR_LEAF_OUT_M, door[1]];
+    let shut = seating
+        .walls
+        .iter()
+        .find(|wall| wall[0] < leaf[0] && leaf[0] < wall[2] && wall[1] < leaf[1] && leaf[1] < wall[3]);
+    let shut = shut.expect("the leaf's box");
+    assert!(
+        shut[3] - shut[1] >= DOOR_LEAF_ACROSS_M - 1e-9 && shut[4] - shut[5] > 2.0,
+        "across the opening, a body's height"
+    );
+    assert!(boxes.contains(shut), "a box a body meets");
 }
 
 #[test]

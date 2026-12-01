@@ -6,6 +6,8 @@
 import type { Banner, BannerBeat } from '../combat/publicBanner.ts';
 import type { HeardSound } from '../combat/worldSounds.ts';
 import type { EventProp } from '../city/eventProps.ts';
+import { LIGHT_DOOR } from '../city/doorModule.ts';
+import type { Block } from '../rules/movementRules.ts';
 import type { PublicMark } from '../network/publicMessages.ts';
 import type { PublicFrame } from './publicView.ts';
 
@@ -24,10 +26,10 @@ export const NEAR_LIGHT_M = 45;
 const LAMP = { underM: 1.0, scale: 2.2, burns: [0.6, 40] as const } as const;
 /** A warning fire burns this high over its woodpile's foot, its light reaching this far, metres. */
 const FIRE_BURNS = [0.8, 12] as const;
-/** The door's hinge from the light's middle, metres: its opening's north jamb at the stair's foot (pieces_coast.rs
- *  `light_door`: the stair's first corner 5 m north-west, half its width on), at the arch's face toward the stair;
- *  shut, the leaf runs south across the opening, and open it swings back against the stair's first steps. */
-const DOOR_HINGE = [-4.05, -5.85] as const;
+/** The door's hinge from the light's middle, metres: its opening's north jamb where the room keeps the leaf's box
+ *  (`LIGHT_DOOR`); shut, the leaf runs south across the opening, and open it swings back against the stair's first
+ *  steps. */
+const DOOR_HINGE = [LIGHT_DOOR.at[0] + LIGHT_DOOR.leafOut, LIGHT_DOOR.at[1] - LIGHT_DOOR.across / 2] as const;
 const DOOR_SHUT = Math.PI / 2;
 const DOOR_OPEN = Math.PI / 2 - 1.75;
 /** What is heard as a fire is lit. */
@@ -62,8 +64,9 @@ export function walkProps(marks: readonly PublicMark[], floor: (x: number, y: nu
   if (!lamp) return [];
   const burning = PHASES_BURNING.includes(lamp.state);
   const hinge = [lamp.at[0] + DOOR_HINGE[0], lamp.at[1] + DOOR_HINGE[1]] as const;
+  const open = lamp.state !== WALK_PHASE.dark;
   const props = [
-    burnt('light-door', [hinge[0], hinge[1], floor(hinge[0], hinge[1])], { turn: burning ? DOOR_OPEN : DOOR_SHUT }),
+    burnt('light-door', [hinge[0], hinge[1], floor(hinge[0], hinge[1])], { turn: open ? DOOR_OPEN : DOOR_SHUT }),
   ];
   if (burning) {
     const foot: Point = [lamp.at[0], lamp.at[1], lamp.at[2] - LAMP.underM];
@@ -87,7 +90,8 @@ export function walkBanner(marks: readonly PublicMark[]): Banner | null {
   )
     return null;
   const lit = litOf(marks);
-  const bar = { share: Math.min(1, lit / FIRES_LOSE), label: `Fires lit ${lit} / ${FIRES_LOSE}` };
+  // The fires lit fill it red, as a clock running out: a fuller bar is the night nearer lost.
+  const bar = { share: Math.min(1, lit / FIRES_LOSE), label: `Fires lit ${lit} / ${FIRES_LOSE}`, danger: true };
   const shared = { title: 'The Long Wait', place: 'Grey Point Light', clock: '', heroic: null, bonus: null };
   if (lamp.state === WALK_PHASE.won)
     return {
@@ -160,4 +164,35 @@ export class WalkView {
       shown: { ...shown, banner, beat: beat ?? shown.beat },
     };
   }
+}
+
+/** The door's leaf as the page's movement and fight keep it, as the room does (widows_walk.rs `keep_door`): found
+ *  among the node's boxes by its place the first time the lamp is seen, taken out while the light is lit by night
+ *  and stood again at the end by day, `changed` told each time so the course is laid again. */
+export function doorKeeper(boxes: readonly Block[], changed: (blocks: readonly Block[]) => void) {
+  const blocks = [...boxes];
+  let leaf: Block | null = null;
+  let shut = true;
+  return {
+    blocks: blocks as readonly Block[],
+    keep(marks: readonly PublicMark[]): void {
+      const lamp = lampOf(marks);
+      if (!lamp) return;
+      const place = [lamp.at[0] + LIGHT_DOOR.at[0] + LIGHT_DOOR.leafOut, lamp.at[1] + LIGHT_DOOR.at[1]];
+      leaf ??=
+        blocks.find(
+          (block) =>
+            Math.hypot(
+              (block.minX + block.maxX) / 2 - (place[0] ?? 0),
+              (block.minY + block.maxY) / 2 - (place[1] ?? 0),
+            ) < 0.1 && Math.abs(block.maxY - block.minY - LIGHT_DOOR.across) < 0.1,
+        ) ?? null;
+      const want = lamp.state === WALK_PHASE.dark;
+      if (!leaf || want === shut) return;
+      if (want) blocks.push(leaf);
+      else blocks.splice(blocks.indexOf(leaf), 1);
+      shut = want;
+      changed(blocks);
+    },
+  };
 }

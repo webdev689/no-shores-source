@@ -360,7 +360,8 @@ the stair lands. The stair winds up outside the tower, clockwise from its north-
 square to the world round a square 8.6 m across (clear of the gallery's edge), in risers of 0.2 m, never steeper than
 0.65, a landing at each corner, a timber post at each corner from the ground to the gallery, and the last flight half
 a side long, ending on a landing that reaches in over the gallery's edge. A stone arch at its foot is the door, its
-opening 1.76 m wide and 2.47 m to its crown; the page hangs its leaf there ([[Quests]], "Hidden missions"). Every
+opening 1.76 m wide and 2.47 m to its crown; the page hangs its leaf there, and its box shut, 0.1 m thick across the
+whole opening 0.2 m up the way, is one of the node's boxes, nothing drawn ([[Quests]], "Hidden missions"). Every
 step, landing, post, rail and the gallery stands deep enough to be a box a body stands on or runs into, and a navmesh
 baked round the light walks from the ground at the door to the gallery.
 

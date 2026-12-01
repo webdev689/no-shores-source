@@ -315,3 +315,58 @@ fn a_foe_walks_the_lights_stair_from_its_door_to_the_gallery_on_the_rooms_navmes
     let round = room.nav.find_path(gallery, far).expect("a way round the gallery");
     assert!(round.iter().all(|point| (point[2] - gallery[2]).abs() < 0.5), "on the gallery all the way");
 }
+
+#[test]
+fn the_rooms_night_at_the_light_is_the_night_its_sky_draws_there_at_dusk_and_dawn() {
+    let mut room = Room::node(Floor::Flat, Vec::new(), section());
+    // The wall's time at the room's first tick, as the host gives it (server/worker.ts `startTicking`), off the minute.
+    let started = 29_000_000.0 * 60_000.0 + 17_345.0;
+    room.set_world_start(started);
+    // The page's sky there: the welcome's epoch (`winds::epoch_of`) and the snapshot's tick at 1/60 s a tick
+    // (roomConnection.ts, worldClock.ts), at the eye in world metres (scene.ts `airOf`), through land-wasm's
+    // `sky_numbers`, which reads `heavens_at`'s daylight.
+    let epoch = crate::winds::epoch_of(started);
+    let (mut turns, mut last) = (0, None);
+    for tick in (0..216_000_u64).step_by(20) {
+        room.clock = tick;
+        room.minute = ((started / 1000.0 + tick as f64 / 60.0) / 60.0) as u64;
+        let drawn = naval::night::is_night(sky::heavens::heavens_at(AT[1], epoch + tick as f64 / 60.0).daylight());
+        assert_eq!(room.night_at(AT[1]), drawn, "at tick {tick}");
+        turns += usize::from(last.is_some_and(|was| was != drawn));
+        last = Some(drawn);
+    }
+    assert!(turns >= 2, "a dusk and a dawn within the hour, {turns}");
+}
+
+#[test]
+fn the_door_is_shut_by_day_and_open_by_the_rooms_night_and_the_room_walks_its_bodies_by_it() {
+    let (mut room, _) = light_room(1, 30, false);
+    room.tick();
+    let (door, way) = layout::pieces_coast::light_door(AT);
+    let leaf = [
+        door[0] + way[0] * layout::pieces_coast::DOOR_LEAF_OUT_M,
+        door[1] + way[1] * layout::pieces_coast::DOOR_LEAF_OUT_M,
+    ];
+    room.tick();
+    // Head high over the stair's first steps, under the arch's crown.
+    let ground = room.quests.walk.door.map_or(0.0, |(leaf, _)| leaf.bottom) + 2.2;
+    let through = |room: &Room| {
+        let (from, to) = ([leaf[0] - 1.0, leaf[1], ground], [leaf[0] + 1.0, leaf[1], ground]);
+        combat::sight::clear_line(&room.blocks, &room.floor, from, to)
+    };
+    use layout::pieces_coast as coast;
+    let off = [door[0] - AT[0] - DOOR_AT_M[0], door[1] - AT[1] - DOOR_AT_M[1]];
+    assert!(off.iter().all(|metres| metres.abs() < 1e-9), "the door where the layout stands it");
+    let leaves = [DOOR_LEAF_OUT_M, DOOR_LEAF_ACROSS_M, DOOR_LEAF_HIGH_M];
+    let laid = [coast::DOOR_LEAF_OUT_M, coast::DOOR_LEAF_ACROSS_M, coast::DOOR_LEAF_HIGH_M];
+    assert!(leaves.iter().zip(laid).all(|(one, two)| (one - two).abs() < 1e-9), "its leaf as the layout lays it");
+    assert!(room.quests.walk.door.is_some(), "the leaf found among the node's boxes");
+    assert!(!through(&room), "by day the shut leaf stops a body at the stair's foot");
+    room.minute = minute_when(true);
+    room.tick();
+    assert_eq!(room.quests.walk.phase, Phase::Burning);
+    assert!(through(&room), "by night the door stands open");
+    room.minute = minute_when(false);
+    room.tick();
+    assert!(!through(&room), "and shuts again by day");
+}

@@ -30,6 +30,13 @@ pub const COMPANY_MOST: usize = 4;
 pub const GALLERY_REACH_M: f64 = 3.85;
 const FLOOR_READ_M: f64 = 3.0;
 pub const RAIL_AT_M: f64 = 3.4;
+/// The door at the light's foot (the layout's `light_door` and `DOOR_LEAF_*`): its middle from the tower's, and its
+/// leaf shut, this far east of it (the stair's first flight runs east), across this much of the opening and this tall
+/// from the arch's foot; the page draws the leaf where the room keeps its box. Metres.
+pub const DOOR_AT_M: [f64; 2] = [-4.3, -5.0];
+pub const DOOR_LEAF_OUT_M: f64 = 0.2;
+pub const DOOR_LEAF_ACROSS_M: f64 = 1.76;
+pub const DOOR_LEAF_HIGH_M: f64 = 2.465;
 /// How far under the gallery's floor a body's feet still count as on it, metres.
 const ON_FLOOR_M: f64 = 0.3;
 /// The warning-fire points: how many, how far from the light, tried round it at `FIRE_TRIES` bearings for dry ground.
@@ -91,7 +98,10 @@ struct Man {
 /// come, and the tick the next comes; the Reeve, and the tick he comes; and the level its foes stand at.
 #[derive(Debug, Default)]
 pub(crate) struct Walk {
+    started_ms: Option<f64>,
     light: Option<([f64; 2], f64)>,
+    /// The door's leaf as the node's boxes hold it shut, and whether it stands among the room's blocks now.
+    door: Option<(movement::Block, bool)>,
     pub(crate) phase: Phase,
     spent: bool,
     pub(crate) company: Vec<PlayerId>,
@@ -137,11 +147,38 @@ impl Room {
         let mut walk = core::mem::take(&mut self.quests.walk);
         if walk.light.is_none() {
             walk.light = self.light_of();
+            walk.door = walk.light.and_then(|(middle, _)| self.door_of(middle)).map(|block| (block, true));
         }
         if let Some((middle, floor)) = walk.light {
             self.keep_walk(&mut walk, middle, floor);
         }
+        self.keep_door(&mut walk);
         self.quests.walk = walk;
+    }
+
+    /// The door's leaf among the node's boxes: the box across the opening at its place.
+    fn door_of(&self, middle: [f64; 2]) -> Option<movement::Block> {
+        let at = [middle[0] + DOOR_AT_M[0] + DOOR_LEAF_OUT_M, middle[1] + DOOR_AT_M[1]];
+        self.blocks.iter().copied().find(|block| {
+            let centre = [(block.min_x + block.max_x) / 2.0, (block.min_y + block.max_y) / 2.0];
+            apart(centre, at) < 0.1 && (block.max_y - block.min_y - DOOR_LEAF_ACROSS_M).abs() < 0.1
+        })
+    }
+
+    /// The door shut by day and open by night, as a Breach's seal is: its leaf's box taken out of the room's blocks
+    /// and stood among them again at the end, as the page's prediction does (`widowsWalk.ts` `DoorKeeper`).
+    fn keep_door(&mut self, walk: &mut Walk) {
+        let Some((leaf, shut)) = walk.door else { return };
+        let want = walk.phase == Phase::Dark;
+        if want == shut {
+            return;
+        }
+        if want {
+            self.blocks.push(leaf);
+        } else if let Some(at) = self.blocks.iter().position(|block| *block == leaf) {
+            self.blocks.remove(at);
+        }
+        walk.door = Some((leaf, want));
     }
 
     /// The light's middle, by its place, and its gallery's floor: the top of what stands there over the ground.
@@ -153,9 +190,20 @@ impl Room {
         (floor > movement::Terrain::height_at(&self.floor, x, y) + 1.0).then_some((middle, floor))
     }
 
-    /// Whether it is night at the light, as the room judges the sky: none while the room has no minute.
+    /// Keeps the wall's time at the room's first tick, milliseconds since 1970, as its host gives it.
+    pub fn set_world_start(&mut self, unix_ms: f64) {
+        self.quests.walk.started_ms = Some(unix_ms);
+    }
+
+    /// Whether it is night at `y`, as the page's sky draws it there: the world time its welcome's epoch and this
+    /// tick say (roomConnection.ts), else, before its host gives it, the minute's.
     pub(crate) fn night_at(&self, y: f64) -> bool {
-        self.minute > 0 && naval::night::is_night(daylight_at(y, self.minute as f64 * 60.0))
+        let unix_s = match self.quests.walk.started_ms {
+            Some(started) => started / 1000.0 + self.clock as f64 * movement::TICK_SECONDS,
+            None if self.minute > 0 => self.minute as f64 * 60.0,
+            None => return false,
+        };
+        naval::night::is_night(daylight_at(y, unix_s))
     }
 
     fn keep_walk(&mut self, walk: &mut Walk, middle: [f64; 2], floor: f64) {

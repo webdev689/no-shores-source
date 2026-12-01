@@ -181,6 +181,14 @@ const STAIR_STEEPEST: f64 = 0.65;
 /// metres.
 pub const DOOR: [f64; 3] = [STAIR_WIDTH_M + 0.8, 0.5, 2.9];
 const DOOR_OPENING: f64 = 0.85;
+/// The door's leaf shut, as the room keeps it shut by day and opens it by night (`room::sighting::widows_walk`): a box
+/// a body runs into and nothing drawn (the page draws the leaf), across the arch's opening (0.8 of its width, as
+/// `city::collision` opens an arch), this far up the way from the arch's middle, this thick, and from the arch's foot
+/// to its crown. Metres.
+pub const DOOR_LEAF_OUT_M: f64 = 0.2;
+pub const DOOR_LEAF_THICK_M: f64 = 0.1;
+pub const DOOR_LEAF_ACROSS_M: f64 = DOOR[0] * 0.8;
+pub const DOOR_LEAF_HIGH_M: f64 = DOOR[2] * DOOR_OPENING;
 /// How far the keeper's hut stands from the tower, metres: clear of the stair's corners.
 const HUT_OUT_M: f64 = 13.0;
 
@@ -262,6 +270,17 @@ fn light_stair(kit: &mut Kit, middle: [f64; 2], floor: f64) -> [f64; 2] {
     let (door, way) = light_door(middle);
     let arch = Shape::Arch { opening: DOOR_OPENING };
     built.push(Solid::upright(arch, [door[0], door[1], foot - 0.3], DOOR, Material::Stone).turned(turn_along(way)));
+    // The stair runs east from its foot, so the leaf's box is square to the world.
+    let leaf = ahead(door, way, DOOR_LEAF_OUT_M, 0.0);
+    let (half_thick, half_across) = (DOOR_LEAF_THICK_M / 2.0, DOOR_LEAF_ACROSS_M / 2.0);
+    kit.into.walls.push([
+        leaf[0] - half_thick,
+        leaf[1] - half_across,
+        leaf[0] + half_thick,
+        leaf[1] + half_across,
+        foot - 0.3 + DOOR_LEAF_HIGH_M,
+        foot - 0.3,
+    ]);
     for solid in built {
         kit.solid(solid);
     }
