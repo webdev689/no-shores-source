@@ -16,7 +16,6 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #292 Hand-off: #285 merged and deployed
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 - #305 Character creation gains Skyrim's hair and beards, and one standard brow (draft)
-- #321 The owner's Atheric pass: each one's home, quests, the Hard Breach's own, the Compendium gives them back
 - #328 The Lattice's armour drawn in every move, so a pistolet no longer leaves its wearer naked
 
 ## Built
@@ -220,7 +219,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
     headings, which puts the Cabinetmaker's section below the fold. Not seen on a real GPU or in a deployed room.
 - **The Atheric pass**
   ([[Each Atheric Has One Home, Seven Come From Quests, the Hard Breach Gets Its Own, and the Compendium Gives Them Back]],
-  #321), built whole on the owner's yes to every draft, waiting on their merge yes. Each Atheric drops only from its
+  #321, merged on the owner's yes; its deploys follow main's CI, unchecked), built whole on the owner's yes to every
+  draft. Each Atheric drops only from its
   home, a Legendary where a place has none of the slot; the Compendium's Atherics tab and the take-back (ask 104,
   refusal 186); Errata, the Hard Steward's pistolet (how 11); the quests' framework with Gullwing, Driftwalkers, The
   Reefwall and Deepwatch (ask 105); Saltfang (the Warrens' hollow wall, the Worm's Throat, the Old Saltworm, foe type
@@ -231,7 +231,7 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
     until then a stand-in).
   - Not pictured: the worm in its den; Widow's Walk's fires, the Reeve and the lamp since it was raised. To judge: the
     lamp reads as a glowing block, the opened wall's bore as a flat dark face.
-  - Put to the owner: Gullwing's last step waits on a storm over the Downs, about one a day there (unchecked probe).
+  - Gullwing's last step waits on a storm over the Downs, about one a day there: the owner said "Keep it rare".
   - A merge of main whose forge, sound or ship changes would start a publishing workflow is pushed marked
     `[skip actions]` with `ALLOW_PUBLISH=1` only on the owner's yes for that push; CI then runs on the next push.
 - **Mission 1, Under the Downs (#316, merged on the owner's yes; the rooms, the accounts, the page and the site

@@ -55,6 +55,10 @@ Shown Claude's drafts of the six quests and of the Hard Breach's Atheric (below)
 
 > "Perfection. Lets do this right and be as detailed as possible. Come back when everything is 100% completed"
 
+Told, once it was built, that Gullwing's last step waits on a storm over the Saltgrass Downs, about one short storm a
+day there, and asked whether that is how rare it should be: "Keep it rare" (the last step waits on the Downs' own
+weather).
+
 ## What it settles
 
 - **Each Atheric has one home, and drops only there.**
