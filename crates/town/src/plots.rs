@@ -17,8 +17,9 @@ const SETBACK_M: f64 = 1.0;
 const APART_M: f64 = 1.0;
 /// How far past a way's edge a plot keeps, metres.
 const OFF_WAY_M: f64 = 0.2;
-/// The ground's wetness is read on a lattice this many points a side over each plot.
-const WET_READS: usize = 5;
+/// The ground's wetness is read over each plot at most this far apart, metres: water narrower than it may pass
+/// between the reads.
+const WET_READ_M: f64 = 2.0;
 
 /// A plot: a rectangle turned to its way, its front toward it.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -159,15 +160,20 @@ pub fn plots(site: &Site, land: &impl Land, ways: &Ways, district_at: impl Fn([f
     plots
 }
 
-/// Whether the ground under a plot is dry: read on a lattice over it, its corners and edges included.
+/// Whether the ground under a plot is dry: read on a lattice over it no coarser than `WET_READ_M`, its corners and
+/// edges included.
 fn dry_under(land: &impl Land, ring: &[[f64; 2]; 4]) -> bool {
     let [first, second, _, last] = *ring;
-    let share = |at: usize| at as f64 / (WET_READS - 1) as f64;
-    (0..WET_READS).all(|i| {
-        (0..WET_READS).all(|j| {
-            let (along, back) = (share(i), share(j));
-            let x = first[0] + (second[0] - first[0]) * along + (last[0] - first[0]) * back;
-            let y = first[1] + (second[1] - first[1]) * along + (last[1] - first[1]) * back;
+    let reads = |to: [f64; 2]| {
+        let (across, down) = (to[0] - first[0], to[1] - first[1]);
+        libm::ceil((across * across + down * down).sqrt() / WET_READ_M) as usize + 1
+    };
+    let (deep, wide) = (reads(second), reads(last));
+    (0..deep).all(|i| {
+        (0..wide).all(|j| {
+            let (back, along) = (i as f64 / (deep - 1) as f64, j as f64 / (wide - 1) as f64);
+            let x = first[0] + (second[0] - first[0]) * back + (last[0] - first[0]) * along;
+            let y = first[1] + (second[1] - first[1]) * back + (last[1] - first[1]) * along;
             !land.wet(x, y)
         })
     })

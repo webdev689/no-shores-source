@@ -124,14 +124,18 @@ fn grade(from: [f64; 3], to: [f64; 3]) -> f64 {
     if run > 0.0 { (to[2] - from[2]).abs() / run } else { 0.0 }
 }
 
+/// How far a dropped point's ground may stand off the height its thinned way gives it there, metres.
+const HEIGHT_KEPT_M: f64 = 0.25;
+
 /// A point at a place on the ground, rounded to the hundredth with the ground's height there.
 pub fn on_ground(land: &impl Land, at: [f64; 2]) -> [f64; 3] {
     let (x, y) = (hundredth(at[0]), hundredth(at[1]));
     [x, y, hundredth(land.height(x, y))]
 }
 
-/// A line with every point dropped that lies within `tolerance` of the chord its kept neighbours make, where that
-/// chord climbs no steeper than `steepest` (Douglas and Peucker, held to a grade); its ends kept.
+/// A line with every point dropped that lies within `tolerance` of the chord its kept neighbours make, and within
+/// `HEIGHT_KEPT_M` of the height the chord gives it there, where that chord climbs no steeper than `steepest`
+/// (Douglas and Peucker, held to the ground and a grade); its ends kept.
 fn thinned(points: &[[f64; 3]], tolerance: f64, steepest: f64) -> Vec<[f64; 3]> {
     let mut kept = vec![false; points.len()];
     let mut spans = vec![(0, points.len() - 1)];
@@ -141,11 +145,23 @@ fn thinned(points: &[[f64; 3]], tolerance: f64, steepest: f64) -> Vec<[f64; 3]> 
         if last <= first + 1 {
             continue;
         }
-        let ends = ([points[first][0], points[first][1]], [points[last][0], points[last][1]]);
-        let (far, off) = (first + 1..last)
-            .map(|at| (at, to_segment([points[at][0], points[at][1]], ends.0, ends.1)))
+        let (from, to) = (points[first], points[last]);
+        let span = [to[0] - from[0], to[1] - from[1]];
+        let length = span[0] * span[0] + span[1] * span[1];
+        // How far a point strays from the chord, as a share of what may be dropped: across it, or above or below it.
+        let off = |point: [f64; 3]| {
+            let share = if length > 0.0 {
+                land::exact::clamp(((point[0] - from[0]) * span[0] + (point[1] - from[1]) * span[1]) / length, 0.0, 1.0)
+            } else {
+                0.0
+            };
+            let across = to_segment([point[0], point[1]], [from[0], from[1]], [to[0], to[1]]) / tolerance;
+            across.max((point[2] - land::exact::lerp(from[2], to[2], share)).abs() / HEIGHT_KEPT_M)
+        };
+        let (far, most) = (first + 1..last)
+            .map(|at| (at, off(points[at])))
             .fold((first + 1, -1.0), |best, next| if next.1 > best.1 { next } else { best });
-        if off > tolerance || grade(points[first], points[last]) > steepest {
+        if most > 1.0 || grade(from, to) > steepest {
             spans.push((far, last));
             spans.push((first, far));
         }
@@ -193,9 +209,13 @@ pub fn road_in(grid: &Grid, site: &Site, land: &impl Land, gate: [f64; 2]) -> Op
     for _ in 0..3 {
         points = rounded(land, &points, limit);
     }
+    let end = points[points.len() - 1];
     points.dedup_by(|later, earlier| {
         let (across, down) = (later[0] - earlier[0], later[1] - earlier[1]);
         across * across + down * down < 0.25
     });
+    // Its end in the heart stays where the search found it, whatever stood within half a metre of it.
+    let last = points.len() - 1;
+    points[last] = end;
     Some(Way { kind, width: kind.width(), points })
 }

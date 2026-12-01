@@ -50,7 +50,8 @@ impl<L: Land, D: Fn([f64; 2]) -> u8> Marcher<'_, L, D> {
     /// A way of `kind` marched from `start` toward `heading` (a unit vector), off the way `parent`; None where it
     /// makes fewer than three points.
     pub fn march(&self, ways: &Ways, start: [f64; 2], heading: [f64; 2], kind: WayKind, parent: usize) -> Option<Way> {
-        if !self.open(start, kind) {
+        let near = |at: [f64; 2]| ways.near(at, SPACING_M * NEAR_SHARE, parent);
+        if !self.open(start, kind) || near(start) {
             return None;
         }
         let district = (self.district_at)(start);
@@ -73,10 +74,7 @@ impl<L: Land, D: Fn([f64; 2]) -> u8> Marcher<'_, L, D> {
                 (across, down) = (across / size, down / size);
             }
             let next = [x + across * STEP_M, y + down * STEP_M];
-            if !self.open(next, kind) || (self.district_at)(next) != district {
-                break;
-            }
-            if length > 0.0 && ways.near(next, SPACING_M * NEAR_SHARE, parent) {
+            if !self.open(next, kind) || (self.district_at)(next) != district || near(next) {
                 break;
             }
             let point = on_ground(self.land, next);

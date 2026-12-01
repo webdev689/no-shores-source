@@ -231,7 +231,59 @@ fn every_plot_knows_its_district() {
     assert!(town.plots.iter().any(|plot| plot.district == 0) && town.plots.iter().any(|plot| plot.district == 1));
     for plot in &town.plots {
         let centre = [(plot.corners[0][0] + plot.corners[2][0]) / 2.0, (plot.corners[0][1] + plot.corners[2][1]) / 2.0];
-        assert_eq!(plot.district, district(centre));
+        // The corners are rounded to the hundredth: a centre that close to the border may read either side of it.
+        if centre[0].abs() > 0.01 {
+            assert_eq!(plot.district, district(centre));
+        }
+    }
+}
+
+#[test]
+fn no_street_or_lane_crosses_into_another_district() {
+    let town = grown(&slope());
+    for way in town.ways.iter().filter(|way| way.kind != WayKind::Road) {
+        let first = district([way.points[0][0], way.points[0][1]]);
+        assert!(way.points.iter().all(|point| district([point[0], point[1]]) == first), "a {:?} crosses", way.kind);
+    }
+}
+
+/// Level ground with a hump 10 m high across the way from the south gate, its sides 0.1.
+fn hump() -> impl Land {
+    (|_x: f64, y: f64| (10.0 - (y + 90.0).abs() * 0.1).max(0.0), |_x: f64, _y: f64| false)
+}
+
+#[test]
+fn a_road_over_a_hump_keeps_the_ground_s_heights_between_its_points() {
+    let land = hump();
+    let town = grown(&land);
+    let road = &town.ways[0];
+    for pair in road.points.windows(2) {
+        for step in 1..10 {
+            let share = f64::from(step) / 10.0;
+            let at = [0, 1, 2].map(|axis| pair[0][axis] + (pair[1][axis] - pair[0][axis]) * share);
+            let ground = land.height(at[0], at[1]);
+            assert!((at[2] - ground).abs() <= 0.5, "the road passes {:.2} m off its ground", at[2] - ground);
+        }
+    }
+}
+
+/// The slope with a stream 2 m wide running north and south at x = 21.5.
+fn slope_and_stream() -> impl Land {
+    (|_x: f64, y: f64| RISE * y, |x: f64, _y: f64| (20.5..22.5).contains(&x))
+}
+
+#[test]
+fn no_plot_straddles_a_narrow_stream() {
+    let land = slope_and_stream();
+    let town = grown(&land);
+    for plot in &town.plots {
+        let xs = plot.corners.map(|corner| corner[0]);
+        let (west, east) =
+            (xs.iter().copied().fold(f64::INFINITY, f64::min), xs.iter().copied().fold(f64::NEG_INFINITY, f64::max));
+        assert!(
+            east < 20.5 || west >= 22.5 || over(plot, 41).iter().all(|at| !land.wet(at[0], at[1])),
+            "a plot spans the stream"
+        );
     }
 }
 
@@ -280,8 +332,8 @@ fn the_ground_is_sampled_within_a_budget() {
     let (heights, wets) = (Cell::new(0), Cell::new(0));
     let town = grow(&site(11), &Counting { heights: &heights, wets: &wets }, district);
     // The cost grid reads each of its 71 x 71 cells once (5,041 reads of each); each street step reads five heights
-    // and one wetness, each plot kept or nearly kept reads 25 wetnesses. About 6,100 and 6,300 today: past 8,000
-    // something reads the ground in a loop it should not.
+    // and one wetness, each plot kept or nearly kept reads its ground every 2 m (about 60 wetnesses). About 6,000
+    // heights and 7,700 wetnesses today: past 8,000 and 10,000 something reads the ground in a loop it should not.
     assert!(heights.get() < 8_000, "{} height samples for {} ways", heights.get(), town.ways.len());
-    assert!(wets.get() < 8_000, "{} wet samples for {} plots", wets.get(), town.plots.len());
+    assert!(wets.get() < 10_000, "{} wet samples for {} plots", wets.get(), town.plots.len());
 }

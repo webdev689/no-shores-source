@@ -128,3 +128,18 @@ impl Site {
         self.keep_off.iter().any(|area| area.grown(by).contains(at))
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_reach_of_rays_turns_from_x_toward_y() {
+        let reach = Reach::Rays(vec![10.0, 20.0, 30.0, 40.0]);
+        assert_eq!(reach.toward([5.0, 0.2]), 10.0);
+        assert_eq!(reach.toward([0.1, 3.0]), 20.0);
+        assert_eq!(reach.toward([-2.0, 0.0]), 30.0);
+        assert_eq!(reach.toward([0.0, -1.0]), 40.0);
+        assert_eq!(reach.most(), 40.0);
+    }
+}
