@@ -1,0 +1,107 @@
+---
+type: claude-calls
+date: 2026-12-01
+status: in force
+---
+# The Sea, Islands and Fishing as Claude Builds Them
+
+The owner decided [[Fishing Comes From DFO's Rod, Off the Deck Too, and a Keeper in Overlook Trades Fish]],
+[[The Tithe Takes Its Tenth, Derelicts Are Boarded, Storms Are Seen Coming, and Strikes and Events Come to Sea]] and
+[[Islands Show What Is on Them, the Tithe Keeps Storehouses, and Charts Lead to Buried Caches]], and handed them over:
+"This is your baby, take autonomy and dwvelop this." Everything below is Claude's, and the owner may change any of it.
+How each part works is in its system note.
+
+## Fishing
+
+| Call | Choice |
+|---|---|
+| The act | DFO's rod, as on its last branch: hold Use to draw back, let go to cast along the look, 3 to 12 m; a wait of 5 to 30 s, quicker in the first and last hours of daylight, slower in a storm; nibbles dip the float, and a strike at one scares the fish and the wait runs on; at the bite a moment to strike; a small fish comes straight in, a fighter darts and rests by its kind, tiring while reeled with the look on it, the line straining off it, the hook slipping at full strain |
+| Who decides | The act is written once, in Rust: the room runs it from the player's own inputs and rolls the catch, and the page plays the same act ahead of it ([[Agree to the Bit]]) |
+| Where | From any shore or standing in water, ashore anywhere but a port city's streets, and off the deck of the player's ship at sea while it lies at rest; never in a fight |
+| The rod | Given by the Angler at the first meeting, carried as a tool, never a weapon; it comes out when Use is held at the water's edge |
+| The fish | Nineteen kinds of the game's own, each with its waters, hours and weather (the table below); each kind is kept as a count, up to 999 |
+| Schools | Off the deck: a school shows as broken water and diving birds, within 3 km of the ship; a cast into one bites sooner and its fish fight harder, and the Gilded Albacore bites only there |
+| Trophies | One catch in 50 is a trophy of its kind, its size kept in the Compendium |
+| A weapon from the water | One catch in 40 brings up a weapon in place of a fish, a Vestige rolled as the world's loot at the water's level |
+
+| Fish | Where | Rarity |
+|---|---|---|
+| Grey Char, Frostjaw Cod | Shore, cold waters (tundra, highland, steppe) | Common |
+| Ice Pike | Shore, cold waters | Uncommon |
+| Pale Sturgeon | Shore, cold waters | Rare |
+| Saltmere Herring, Copper Bream | Shore, mild waters (woodland, temperate coast, swamp) | Common |
+| Mud Eel | Shore, mild waters | Uncommon |
+| Ghost Carp | Shore, mild waters | Rare |
+| Sandfin Mullet, Reef Snapper | Shore, warm waters (desert, savanna, rainforest) | Common |
+| Parrot Wrasse | Shore, warm waters | Uncommon |
+| Sunscale Grouper | Shore, warm waters | Rare |
+| Silver Mackerel, Bluefin Bonito | Off the deck | Common |
+| Lantern Squid | Off the deck, at night | Uncommon |
+| Pale Swordfish | Off the deck | Rare |
+| Gilded Albacore | Off the deck, in a school | Rare |
+| Moonscale Eel | Anywhere, at night | Rare |
+| Storm Marlin | Off the deck, in a storm | Legendary |
+
+## The Angler
+
+| Call | Choice |
+|---|---|
+| Who | Wenna Brack, the Angler, at a counter on Overlook's quay |
+| Her trade | Fish turned in, each ware priced in kinds of fish: the common in tens, the rare by the one |
+| Her wares | Unique furniture for a home or the cabin (mounted fish, a net hung with floats, a tackle chest, a ship in a bottle, a jar of lantern squid); ship dress (a paint, a stripe, a canvas and a pennant); shaders; an emblem with its banner; rod skins; and a title for a catch of every kind |
+
+## The Tithe's tenth
+
+| Call | Choice |
+|---|---|
+| Who hails | A Tithe ship of Minor or Major rank that comes for a player hails first; an Elite or greater comes on as before |
+| No mercy | A ship whose voyage is set for Overlook is never hailed ([[The Grey Tithe Take a Tenth, and Overlook Does Not Pay]]) |
+| The hail | The Tithe ship heaves to off the player's bow and names what it would take; the player has 30 s to pay or refuse |
+| What it takes | A tenth, rounded down, of the Aurem and of every count carried: materials, ship materials and fish. Items and Vestiges are never taken |
+| Paid | The ship sails off, and no Tithe ship hails that player again for ten minutes |
+| Refused, or silence | The fight begins, as a ship that refuses is taken whole |
+| Run | Sailing off is running: the ship gives chase and fights if it closes, and gives up once it loses sight of them |
+
+## Derelicts
+
+| Call | Choice |
+|---|---|
+| What | Barren shipwrecks adrift in hostile water, hulls of the game's own ships stripped, holed and listing, made in Blender |
+| How many | Rolled as the islands are, rarer: at most one near a ship, fading once nothing holds it for ten minutes |
+| Boarding | The ship at rest within 40 m asks "Board the derelict?"; yes goes below into its dungeon |
+| Inside | A dungeon style of its own, the hold: decks, holds, a gun deck, the orlop, a flooded bilge and the captain's cabin, its pieces made in Blender as the dungeons' are |
+| Who is aboard | A Tithe salvage crew and the wildlife that nests in a wreck; the salvage crew's master in the captain's cabin |
+| What it holds | The dungeon's cache and hidden vault as every dungeon's, ship materials, and a chart one time in three |
+
+## Storms
+
+| Call | Choice |
+|---|---|
+| Where | Wherever the sky's storm runs high: the storm drawn overhead is the storm at sea |
+| Seen coming | From 20 km, a dark tower of cloud with rain hanging under it and lightning inside; the held map shades the storms within 30 km |
+| Inside | The swell rises, the wind and rain come up and lightning strikes near; the hull and canvas wear slowly, and a close strike hurts the ship |
+| What it washes up | A find bobs up near a ship inside every 60 to 90 s: ship materials, Heartwood more often, now and then a module or a chart; the Storm Marlin bites only there |
+| Home waters | A storm there is drawn and felt but hurts no ship |
+
+## Sea strikes and public events at sea
+
+| Call | Choice |
+|---|---|
+| The strike | The Grey Tithe's flagship, Captain Brannoc Thule's Frigate, with a Brig and a Schooner at its side, at a place in the Tithe's waters that moves each day |
+| For a fleet | Every player who sails in joins the fight, up to four ships |
+| Its fight | The escorts first; at half its hull the flagship calls two more; sunk or struck, it leaves the strike's chest for each player who fought |
+| Its pay | Vestiges, ship modules, ship materials, and a unique piece of furniture of its own, its first each week paying more |
+| Events at sea | Scheduled as the land's, in each Tithe water by turns: a convoy to sink before it makes port, and a merchantman of the houses to save from Tithe guns |
+| Taking part | Sailing within 2 km for 30 s, or firing on an event's ship; paid as the land's events are |
+
+## Islands
+
+| Call | Choice |
+|---|---|
+| Signs | Smoke stands over a guards' camp, the Tithe's flag flies over an island they hold, a beacon burns over a storehouse, and a reef wreck lies off a cove whose wrecks hold a module; each is seen from 6 km and more |
+| On the map | A found island's mark names its kind |
+| The storehouse | An island kind of its own, one in sixteen: a walled yard of the Tithe's with a storehouse, its flag and beacon, guarded more heavily than an isle; its hoard opened once by each character, paying Aurem, ship materials, materials and now and then a module or a chart |
+| Charts | Found in derelicts, sea dungeons, storehouse hoards and storms; up to three held; each marks one place at sea and what is buried there |
+| The chart's island | Stands for its holder at the chart's place once they sail near, and is held while they are |
+| Digging | E held at the chart's mark digs up the cache |
+| Wrong charts | One chart in four is wrong: half mark an island that is not there, half mark a spot where nothing is buried |

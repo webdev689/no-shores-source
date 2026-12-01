@@ -10,6 +10,9 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 ## In force
 
+- [[Fishing Comes From DFO's Rod, Off the Deck Too, and a Keeper in Overlook Trades Fish]]
+- [[The Tithe Takes Its Tenth, Derelicts Are Boarded, Storms Are Seen Coming, and Strikes and Events Come to Sea]]
+- [[Islands Show What Is on Them, the Tithe Keeps Storehouses, and Charts Lead to Buried Caches]]
 - [[The Houses Send Their Own North to the Tithe's Sea, and the Compass Points There From Home Waters]]
 - [[Stamina and Poise Become Grace, After Sekiro's Posture]]
 - [[Braziers, Fire Pits and Candles Burn the Game's Own Fire, Each Flame Its Own]]
@@ -508,6 +511,8 @@ a decision is a record. How to add one: [[Recording a Decision]].
 Claude's choices where the owner handed a system over ("take some autonomy"), each the owner's to change. They
 are not decisions: each links the owner's decision it builds on, and is typed `claude-calls`.
 
+- [[The Sea, Islands and Fishing as Claude Builds Them]], by the three decisions of 2026-12-01 on the sea, the islands
+  and fishing
 - [[Grace as Claude Builds It]], by [[Stamina and Poise Become Grace, After Sekiro's Posture]]
 - [[Unique Furniture as Claude Drafts It]] (a draft for the owner to review)
 - [[A Player's Feedback as Claude Acts On It]], by [[A Player's Feedback Is Claude's to Act On, in Full]]
