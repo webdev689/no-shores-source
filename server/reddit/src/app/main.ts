@@ -12,6 +12,7 @@ import { CHECKLIST_PAGE, runLayout } from '../layout/build.ts';
 import type { State } from '../law/words.ts';
 import { STATES } from '../law/words.ts';
 import { DevvitReddit } from './devvitPort.ts';
+import { sendJson } from './send.ts';
 import { announcementForm, patchNotesForm, setupForm, stateForm, strikeForm } from './forms.ts';
 
 type Route = (body: JsonObject) => Promise<UiResponse | JsonObject>;
@@ -153,8 +154,7 @@ async function handle(request: IncomingMessage, response: ServerResponse) {
       answer = { showToast: 'That did not work. Reddit said no or did not answer; try again in a moment.' };
     }
   }
-  response.writeHead(status, { 'Content-Type': 'application/json' });
-  response.end(JSON.stringify(answer));
+  sendJson(response, status, answer);
 }
 
 createServer(handle).listen(getServerPort());
