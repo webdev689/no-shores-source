@@ -8,6 +8,7 @@ code:
   - server/reddit/src/app/main.ts#setupBuild
   - server/reddit/src/app/devvitPort.ts#DevvitReddit
   - server/reddit/src/app/forms.ts#strikeForm
+  - server/reddit/src/app/send.ts#sendJson
   - server/reddit/src/port.ts#Reddit
   - server/reddit/src/layout/build.ts#runLayout
   - server/reddit/src/actions.ts#strikeItem
@@ -58,7 +59,7 @@ the way the Discord bot does. Reddit itself fetches the welcome post's picture w
 | The law (`law/`) | Plain TypeScript the tests run: the rules, removal reasons, flairs and Play widget (`words.ts`); the welcome post, the wiki guide and the checklist (`guide.ts`); the boards (`boards.ts`); the AutoModerator config (`automod.ts`); the strike ladder (`strikes.ts`); and the posts, cards and comments the app writes (`posts.ts`). |
 | The port (`port.ts`) | What the app asks of Reddit and its store, in its own words. `app/devvitPort.ts` answers it with Devvit's client; the tests answer it with a subreddit held in memory. |
 | The boards (`boards.ts`) | A board's entries in the store, rewritten to its wiki page and its sidebar widget on each change. A write that fails is logged and left for the next change; it never undoes the act it follows. |
-| The server (`app/main.ts`) | Each menu item, form, trigger and scheduled task in `devvit.json` is a POST to one route, answered with a form, a toast or a page to open. A route that throws answers with a toast saying to try again. |
+| The server (`app/main.ts`) | Each menu item, form, trigger and scheduled task in `devvit.json` is a POST to one route, answered with a form, a toast or a page to open, as JSON that states its length (`app/send.ts`): Reddit's runtime refuses a reply without one. A route that throws answers with a toast saying to try again. |
 | Rich text (`app/richText.ts`) | The welcome post's blocks as Reddit's rich text, the one way a post opens on a picture; Reddit's Markdown takes none. |
 | The build | `vite.config.ts` bundles the server into one CommonJS file, `dist/server/index.cjs`, the form Devvit loads. |
 
