@@ -14,6 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, 'lattice'), os.path.join(HERE, 'beasts')]
 import forge_publish  # noqa: E402
 import jobs  # noqa: E402
+import layin  # noqa: E402
 import moves  # noqa: E402
 
 NORD = [[61.6, 55.1, 38.2], [183.0, 140.0, 88.0]]
@@ -150,6 +151,29 @@ class Jobs(unittest.TestCase):
 class Moves(unittest.TestCase):
     def test_each_death_has_a_share_of_its_fall_for_each_frame(self):
         moves.frames_check()
+
+class Cut(unittest.TestCase):
+    def test_a_job_keeps_only_the_lattice_strips_it_drew(self):
+        """Begun from a published index that names the Lattice already, a job keeps only what its folder holds."""
+        cell = {'frames': 1, 'cell': [37, 29], 'root': [18, 113]}
+        index = {'bodies': {
+            'male': {'anims': {'roll': cell, 'idle': cell},
+                     'layers': {'body': ['idle', 'roll'], 'cuirass_lattice': ['idle', 'roll']},
+                     'cells': {'cuirass_lattice': {'idle': cell, 'roll': cell}, 'cuirass_steel': {'roll': cell}}},
+            'female': {'anims': {'idle': cell}, 'layers': {'axe_lattice': ['idle']}, 'cells': {}}}}
+        with tempfile.TemporaryDirectory() as folder:
+            with open(os.path.join(folder, 'forgeLooks.json'), 'w') as file:
+                json.dump(index, file)
+            os.makedirs(os.path.join(folder, 'male'))
+            open(os.path.join(folder, 'male', 'cuirass_lattice_roll.png'), 'w').close()
+            layin.cut(folder)
+            with open(os.path.join(folder, 'forgeLooks.json')) as file:
+                got = json.load(file)['bodies']
+        self.assertEqual(list(got), ['male'])
+        self.assertEqual(got['male']['layers'], {'cuirass_lattice': ['roll']})
+        self.assertEqual(got['male']['cells'], {'cuirass_lattice': {'roll': cell}})
+        self.assertEqual(got['male']['anims'], {'roll': cell})
+
 
 if __name__ == '__main__':
     unittest.main()
