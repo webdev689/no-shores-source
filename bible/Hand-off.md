@@ -204,6 +204,12 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **The Test Ground stops at load in Chromium**: the room module is 8,431,259 bytes on `main` (8,439,491 with
+  #348), over Chromium's 8 MiB bound on `new WebAssembly.Instance` on a page's main thread, so headless Chromium
+  stops with "WebAssembly.Instance is disallowed on the main thread"; the game itself instantiates it in its worker.
+  Unchecked in desktop Chrome. The pictures for #348 were taken with Chromium's
+  `--enable-features=WebAssemblyUnlimitedSyncCompilation` in a scratch copy of the driver. A fix instantiates the
+  room module asynchronously (`WebAssembly.instantiate`) on the Test Ground's page.
 - **After Grace (#332)**: the waiting foes' line wanders round its target over a minute (on main too), so
   `crates/foes/tests/groups.rs` checks the first half minute: anchoring it is foe AI work; a rank's yellow health and
   Grace's pale gold sit close on a foe's plate; `combat/hud.ts` (593 lines), `combat/fighting.ts` (591) and
