@@ -1,5 +1,5 @@
 ---
-id: 442
+id: 447
 title: "coloursDrawn cannot see a bar's warning frame: frames are tiles tinted white, so a warning test on colours checks nothing"
 status: open
 type: friction

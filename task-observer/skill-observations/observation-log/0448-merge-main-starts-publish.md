@@ -1,5 +1,5 @@
 ---
-id: 443
+id: 448
 title: "Merging main into a branch now carries sprite-forge files that start modules.yml, so the pre-push guard refuses every such push without ALLOW_PUBLISH"
 status: open
 type: friction

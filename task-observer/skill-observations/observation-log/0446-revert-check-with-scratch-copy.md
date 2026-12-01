@@ -1,5 +1,5 @@
 ---
-id: 441
+id: 446
 title: "A revert check undone with `git checkout <file>` restores the index, which silently drops any uncommitted edit in that file"
 status: open
 type: friction
