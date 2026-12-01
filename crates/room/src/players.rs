@@ -67,7 +67,8 @@ pub struct Shown {
 /// hands hold (`combat::Arms` as its code); the room tick of the last snapshot their screen showed; a foe to stand
 /// before them, or every foe sent away, if they asked (the Test Ground's panel), and the foe's level (0 for none: it
 /// fights by combat's own numbers); whether they ask to respawn, fallen; an ask of their gear; a spell they cast;
-/// whether a menu is open on their screen; and whether they hold Use to revive a fallen ally (`revive.rs`).
+/// whether a menu is open on their screen; whether they hold Use to revive a fallen ally (`revive.rs`); and the
+/// rod's buttons (`angling.rs`).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Input {
     pub sequence: u32,
@@ -83,6 +84,8 @@ pub struct Input {
     pub cast: Option<crate::arts::Cast>,
     pub menu: bool,
     pub revive: bool,
+    /// The rod's buttons (`angling::ROD_HELD`, `angling::ROD_PUT_AWAY`).
+    pub rod: u8,
 }
 
 /// What a player asks of the room's foes: one of a type (the roster's number) at a rank (its number; a rank the type
@@ -219,6 +222,9 @@ pub struct Player {
     pub(crate) judged_moved: bool,
     /// Their patrol task, while they stay in the room (`patrol_tasks.rs`).
     pub patrol: crate::patrol_tasks::Patrol,
+    /// Their line at the water, and whether their last input held Use for the rod (`angling.rs`).
+    pub angling: Option<crate::angling::Angling>,
+    pub(crate) rod_held: bool,
 }
 
 impl Player {
@@ -277,6 +283,8 @@ impl Player {
             judged: crate::judged::mark(&character),
             judged_moved: false,
             patrol: crate::patrol_tasks::Patrol::default(),
+            angling: None,
+            rod_held: false,
             character,
         }
     }

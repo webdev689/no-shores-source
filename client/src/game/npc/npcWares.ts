@@ -27,6 +27,7 @@ import { factionRows } from './factionRows.ts';
 import { CATALOGUE, type CataloguePiece } from '../decor/catalogue.ts';
 import { decorPrice } from '../decor/decorLaw.ts';
 import { FURNITURE_MOST } from '../decor/dwellings.ts';
+import { FISH, bitesWords, sizeWords } from '../fishing/fishWords.ts';
 
 /** What a ware's tile shows: an item's own picture (a horse's too), a Vestige, a dye's colours, an emblem, a
  *  barding's mark, an Art or one of its fragments, a faction's package, or a piece of furniture's own model. */
@@ -39,7 +40,8 @@ export type WarePicture =
   | { readonly kind: 'art'; readonly art: number }
   | { readonly kind: 'fragment'; readonly art: number; readonly fragment: number }
   | { readonly kind: 'package' }
-  | { readonly kind: 'piece'; readonly id: string };
+  | { readonly kind: 'piece'; readonly id: string }
+  | { readonly kind: 'fish'; readonly fish: number };
 
 /** A price: how much, in what, and anything more the keeper takes beside it. */
 export interface Price {
@@ -336,6 +338,33 @@ function furnitureWare(gear: GearState, piece: CataloguePiece, place: number, ra
   };
 }
 
+/** The Angler's rows: her wares, none yet, and the player's fish held, each with its picture, its count and their
+ *  biggest, ready to trade. */
+function anglerRows(gear: GearState): Row[] {
+  const held = FISH.flatMap((fish, kind) => {
+    const count = gear.fish?.[kind] ?? 0;
+    if (count === 0) return [];
+    const biggest = gear.fishBiggest?.[kind] ?? 0;
+    const ware: Ware = {
+      key: `fish-${fish.id}`,
+      name: fish.name,
+      rarity: null,
+      picture: { kind: 'fish', fish: kind },
+      about: bitesWords(fish),
+      words: biggest > 0 ? `Biggest ${sizeWords(biggest)}.` : '',
+      price: null,
+      short: false,
+      note: `Held ×${count}`,
+      ask: null,
+    };
+    return [ware];
+  });
+  return [
+    { heading: 'Wares', wares: [], empty: 'Trades in fish.' },
+    { heading: 'Your fish', wares: held, empty: 'Land a fish and bring it here.' },
+  ];
+}
+
 /** A keeper's rows of wares; `choosing`, a faction's Art waits on the fragment its rise takes. */
 export function rowsOf(kind: KeeperKind, gear: GearState, choosing = false): Row[] {
   const faction = KEEPERS[kind].faction;
@@ -360,6 +389,8 @@ export function rowsOf(kind: KeeperKind, gear: GearState, choosing = false): Row
       return shapeRows(gear);
     case 'cabinetmaker':
       return furnitureRows(gear);
+    case 'angler':
+      return anglerRows(gear);
     default:
       return [];
   }
@@ -370,7 +401,7 @@ export function rowsOf(kind: KeeperKind, gear: GearState, choosing = false): Row
 export function purseOf(kind: KeeperKind, gear: GearState): Coin[] {
   if (kind === 'shape') return [{ glyph: 'shapes', amount: gear.shapes ?? 0, name: 'Shapes' }];
   const aurem: Coin = { glyph: 'aurem', amount: gear.aurem, name: 'Aurem' };
-  if (KEEPERS[kind].faction === undefined) return kind === 'mage' || kind === 'mail' ? [] : [aurem];
+  if (KEEPERS[kind].faction === undefined) return ['mage', 'mail', 'angler'].includes(kind) ? [] : [aurem];
   const stocks = ['weapon-fragments', 'armor-fragments', 'weapon-essence', 'armor-essence'] as const;
   return [
     aurem,

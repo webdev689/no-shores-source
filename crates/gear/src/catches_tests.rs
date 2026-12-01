@@ -59,3 +59,14 @@ fn a_weapon_from_the_water_is_kept_as_found_loot_at_the_waters_level() {
         }
     }
 }
+
+#[test]
+fn the_angler_gives_the_rod_at_her_counter_once() {
+    let mut character = Character::starting();
+    let at = |social| crate::Here { social, day: 0, pledge: 0, rank: 0, week: 0 };
+    let dice = dice(1);
+    assert_eq!(character.ask(crate::Ask::TakeRod, at(false), &dice), Err(crate::Refusal::NotHere));
+    assert!(character.ask(crate::Ask::TakeRod, at(true), &dice).is_ok());
+    assert!(character.catches.rod);
+    assert_eq!(character.ask(crate::Ask::TakeRod, at(true), &dice), Err(crate::Refusal::AlreadyBought));
+}

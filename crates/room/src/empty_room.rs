@@ -99,6 +99,7 @@ impl Room {
             arrivals: arrivals::Arrivals::default(),
             passage: None,
             ring: None,
+            pond: None,
         }
     }
 }

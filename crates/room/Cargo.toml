@@ -8,6 +8,7 @@ description = "A shared space on the server: its players, each player's inputs t
 
 [dependencies]
 gear = { path = "../gear" }
+fishing = { path = "../fishing" }
 isle = { path = "../isle" }
 combat = { path = "../combat" }
 dungeon = { path = "../dungeon" }

@@ -4,6 +4,7 @@
 //! of the land and judges each player against its section every tick. It has no network and no clock: whatever hosts
 //! the room hands it inputs and ticks, and sends out what it sees.
 
+pub mod angling;
 mod arrivals;
 mod arts;
 pub mod asks;
@@ -300,6 +301,8 @@ pub struct Room {
     pub(crate) passage: Option<passages::Passage>,
     /// A ringed world boss's post, where its ring rises round its fight (`boss_ring.rs`).
     pub(crate) ring: Option<boss_ring::Ring>,
+    /// The Test Ground's pond, fished in (`angling.rs`).
+    pub(crate) pond: Option<angling::Pond>,
 }
 
 impl Room {
@@ -415,6 +418,7 @@ impl Room {
         self.keep_arrivals();
         self.keep_patrol();
         self.keep_gathering();
+        self.keep_angling();
         self.keep_horses();
         self.keep_finds();
         self.keep_opening();

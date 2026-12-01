@@ -128,5 +128,13 @@
       "y": 19,
       "resource": 1
     }
-  ]
+  ],
+  "pond": {
+    "what": "a pond south of the start to fish in, its surface at the ground's height",
+    "minX": 2,
+    "maxX": 14,
+    "minY": 22,
+    "maxY": 34,
+    "surface": 0
+  }
 }

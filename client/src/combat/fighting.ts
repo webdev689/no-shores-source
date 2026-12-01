@@ -69,6 +69,12 @@ export interface FightButtons {
   readonly guardPressed?: boolean;
 }
 
+/** A tick's rod: its buttons for the input (`angling::ROD_HELD`, `ROD_PUT_AWAY`), and whether its line is out. */
+export interface RodTick {
+  readonly rod: number;
+  readonly out: boolean;
+}
+
 const NO_BUTTONS: FightButtons = { swing: false, shoot: false, guard: false, dodge: false, pitch: 0 };
 
 /** One input kept until the room takes it: its intent and the fighters it was predicted among, so a replay takes the
@@ -127,6 +133,11 @@ export class Fighting {
   private respawnAsked = false;
   /** Whether Use is held over a fallen ally beside the player, sent with each tick's input (`footRevive.ts`). */
   reviving = false;
+  /** The rod at the water (`footFishing.ts`): each tick's input's buttons for it, and whether its line holds the
+   *  fight's buttons, as the room's does while a line is out (crates/room/src/angling.rs). */
+  angling: ((sequence: number, yaw: number, swing: boolean, pitch: number) => RodTick) | null = null;
+  /** The number of the player's last input the room has shown taken. */
+  acknowledged = 0;
   /** Whether a menu is open on the player's screen, sent with each input for others to see over their head. */
   menuOpen = false;
   /** The seconds a slow frame ran past the page's cap, set each frame on foot: the player's own ticks and a room in
@@ -355,6 +366,8 @@ export class Fighting {
     this.ahead += 1;
     const asked: Asked = { intent, view, arms, tick: Number(this.seen) + this.ahead, fired: null, foresaw: false };
     const sequence = this.prediction.next(asked);
+    const rod = this.angling?.(sequence, controls.yaw, this.buttons.swing, pitch) ?? { rod: 0, out: false };
+    if (rod.out) intent.set(intentOf(controls, { pitch }));
     // Rejoining, the link sends nothing: what is asked then waits for the first input the new room takes.
     const holding = this.link.rejoining === true;
     const spawned = holding ? undefined : this.spawnsQueued.shift();
@@ -370,6 +383,7 @@ export class Fighting {
       spawnLevel: spawned?.level ?? 0,
       respawn: this.respawnAsked && !holding,
       revive: this.reviving && !holding,
+      rod: rod.rod,
       menu: this.menuOpen,
       ...(gear === undefined ? {} : { ask: gear }),
       ...(cast === null ? {} : { cast }),
@@ -446,6 +460,7 @@ export class Fighting {
         // The snapshot leaves out the player's trim: it is theirs from their gear.
         const whole = trimmed(seen.fighter, this.link.trim);
         this.standing = seen.standing;
+        this.acknowledged = seen.acknowledged;
         const dead = seen.standing.kind === 'dead';
         this.fighter = this.prediction.corrected(whole, seen.acknowledged, (fighter, asked) => {
           // The room took every input after a death as the body lying, whatever the input asked.

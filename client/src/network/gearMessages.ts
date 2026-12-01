@@ -6,7 +6,7 @@ import { type GearLetter, mailOf } from './mailMessages.ts';
 import { type QuestState, questOf, storyOf } from './questMessages.ts';
 import { FIND_ASKS, type FindState, findsOf } from './findMessages.ts';
 import { FURNITURE_ASKS, type FurnitureState, furnitureOf } from './furnitureMessages.ts';
-import { type FishState, fishOf } from './fishMessages.ts';
+import { FISH_ASKS, type FishState, fishOf } from './fishMessages.ts';
 import { type PatrolState, patrolOf } from './patrolMessages.ts';
 import { LORE_ASKS, type LoreState, loreOf } from './loreMessages.ts';
 import { PASSAGE_ASKS, type PassageGearState, passagesOf } from './passageMessages.ts';
@@ -109,6 +109,7 @@ export const ASKS = {
   ...PASSAGE_ASKS,
   ...FIND_ASKS,
   ...FURNITURE_ASKS,
+  ...FISH_ASKS,
   /** A return to the player's ship, which the room answers (107 yes, or 103 its character not yet given it, 105
    *  fallen, 106 struck in the last ten seconds, 109 no ship kept yet) before the page leaves for the sea. */
   toShip: 73,

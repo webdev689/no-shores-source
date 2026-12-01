@@ -6,8 +6,9 @@ import keepers from '../../../../content/story/keepers.json' with { type: 'json'
 import { type Line, castOf, scenesOf } from '../../speech/cast.ts';
 import type { VoiceProfile } from '../../speech/voice.ts';
 
-/** When a keeper speaks: as their screen opens, after a ware bought, and after a refusal for want of the price. */
-export type Moment = 'Hello' | 'Thanks' | 'Short';
+/** When a keeper speaks: as their screen opens, after a ware bought, after a refusal for want of the price, and as
+ *  they give a gift at the first meeting (the Angler's rod). */
+export type Moment = 'Hello' | 'Thanks' | 'Short' | 'Gift';
 
 const CAST = castOf(cast);
 /** The keepers' scenes, checked against the cast. */

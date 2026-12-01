@@ -52,6 +52,8 @@ import { type InBreach, bearing } from './breachView.ts';
 import { FollowCamera, fallPlayed, followable, livingAmong } from '../player/followCamera.ts';
 import { placingFolk, roomNote } from './footRoom.ts';
 import { enterNode } from './footEntries.ts';
+import { FootFishing } from './fishing/footFishing.ts';
+import { anglerHere } from './fishing/anglerHere.ts';
 import { type FootParts, type FootPeople, footOnDeck, startFoot } from './footStarts.ts';
 import { judgeReachBy, reaches } from './reach.ts';
 
@@ -140,6 +142,8 @@ export class Foot {
   readonly hold = footHold(() => ({ fight: this.fight, body: this.context.walker.player.body }));
   /** Everyone's horse standing or galloping, the player's own ridden by E (`footHorses.ts`). */
   private readonly horses = new FootHorses();
+  /** The rod at the water (`fishing/footFishing.ts`). */
+  readonly fishing: FootFishing;
   /** What E does on a sea island where the player stands: a wreck scavenged, the dungeon's door. */
   uses: Uses | null = null;
 
@@ -169,6 +173,8 @@ export class Foot {
     const placing = placingFolk(this.folk, (id) => context.forge.forget(id));
     this.plaza = opened.dungeon || opened.run ? null : new PlazaLife(node, placing, this.floor);
     this.outpost = outpostAt(node, opened, context, parts.combat, people.held);
+    this.fishing = new FootFishing(parts.combat);
+    parts.fight.angling = this.fishing.tick;
     this.publicView = new PublicView(node.id, this.feel, {
       boxes: opened.boxes,
       courses: [context.movement, parts.combat],
@@ -439,14 +445,17 @@ export class Foot {
     const revive = reviveHere(fight, this.held, own, able && !urgent, controls, this.nameOf, may);
     const find = findUse(own, gearHeard, (asked) => fight.askGear(asked));
     const chest = this.publicView.use(chests, feet, (asked) => fight.askGear(asked), clock);
-    const first = urgent ?? revive.use ?? chest ?? find;
+    this.fishing.heard(this.held.anglers, fight.player, fight.acknowledged);
+    const angle = this.fishing.offer(anglerHere(this.node, walker, gear?.gear ?? null, able, fight.menuOpen));
+    const first = (this.fishing.line.out ? angle : null) ?? urgent ?? revive.use ?? chest ?? find;
     const afoot = useOnFoot(x, y, placeUse, counters, gear, here, trips, speak) ?? this.horses.use;
-    this.using = able ? (first ?? afoot) : null;
+    this.using = able ? (first ?? afoot ?? angle) : null;
+    this.fishing.hold(controls.held('use') && this.using !== null && this.using === angle);
     // Use let go, as bound (a key, the pad's button, or the page's focus lost): a gather under way is let go of.
     if (!controls.held('use')) this.hold.release();
     const gathered = this.using?.held ?? this.hold.share(clock, able && !mounted, gearHeard);
     const using = this.using;
-    this.prompt.show(using?.words ?? null, revive.share ?? gathered, using?.idle === true, using?.under ?? null);
+    this.prompt.show(using?.words || null, revive.share ?? gathered, using?.idle === true, using?.under ?? null);
     const held = gear?.gear;
     // The room leaves an Ammo box lying while the ammunition is full, whether a Ranged weapon is worn or not.
     const full = (held?.ammoShare ?? 1) >= 1;

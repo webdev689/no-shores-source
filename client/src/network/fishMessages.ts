@@ -2,6 +2,9 @@
 // gear_state_wire): what the fishing prompt, the toasts, the Compendium's Fish tab and the Angler read.
 import type { Gear } from '../../../generated/messages/ts/overlook/wire/gear.ts';
 
+/** The Angler's ask: the rod taken, at her counter, at the first meeting. */
+export const FISH_ASKS = { takeRod: 106 } as const;
+
 /** Each kind's count and its biggest in centimetres, by its place in content/fishing/fish.json; whether the rod is
  *  held, and its skin (0 the plain rod). */
 export interface FishState {

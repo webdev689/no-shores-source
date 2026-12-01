@@ -27,6 +27,7 @@ import {
 import type { MenuContext } from '../menuPage.ts';
 import { shapesSvg } from './npcMarks.ts';
 import { pieceNode } from '../decor/piecePicture.ts';
+import { fishSvg } from '../fishing/fishGlyph.ts';
 import { type Price, type Row, type Ware, type WarePicture, priceWord, wareCard } from './npcWares.ts';
 
 /** A tile's picture box, in pixels: the menu's cell's; and its tile and holder, a step larger where the menu is
@@ -94,6 +95,8 @@ function pictureOf(context: MenuContext, picture: WarePicture, name: string, loo
     }
     case 'piece':
       return pieceNode(picture.id, TILE_PX);
+    case 'fish':
+      return svgNode(`fish ${picture.fish}`, fishSvg(picture.fish), size);
   }
 }
 

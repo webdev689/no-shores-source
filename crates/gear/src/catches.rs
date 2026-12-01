@@ -95,6 +95,14 @@ impl Character {
     pub fn take_rod(&mut self) -> bool {
         !std::mem::replace(&mut self.catches.rod, true)
     }
+
+    /// The rod taken from the Angler at her counter: refused away from it, and once held.
+    pub(crate) fn take_rod_at(&mut self, here: crate::Here) -> Result<Option<crate::asks::Done>, crate::Refusal> {
+        if !here.social {
+            return Err(crate::Refusal::NotHere);
+        }
+        self.take_rod().then_some(None).ok_or(crate::Refusal::AlreadyBought)
+    }
 }
 
 #[cfg(test)]
