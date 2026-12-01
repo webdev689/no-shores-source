@@ -141,6 +141,8 @@ test('the course set is marked where it lies on the picture, held at the edge wh
   );
   const behind = courseOnPicture([0, 300], shot, view);
   assert.ok(behind && behind.y >= 844 - 44 - 1, 'behind the eye it is held at the foot');
+  const above = courseOnPicture([0, -300], { ...shot, pitch: 1.2 }, view);
+  assert.ok(above && above.y >= 96, 'held at the top, it stands under the compass');
   assert.equal(courseOnPicture(null, shot, view), null);
 });
 

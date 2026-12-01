@@ -18,6 +18,9 @@ import { hudPress, said } from './hudParts.ts';
 import type { SeaLevel } from './seaView.ts';
 import { type ConsoleActions, type ConsoleState, bearingWords } from './shipConsole.ts';
 
+/** How far down a course mark held at the picture's top edge stands, clear of the compass and the sea's word, as the
+ *  sea's own marks are held (`seaMarks.ts`). */
+const HELD_TOP = 96;
 /** A touch target's least side, CSS px, and the gap between two. */
 const TARGET = 44;
 const GAP = 8;
@@ -280,7 +283,7 @@ export function courseOnPicture(setFor: Point2 | null, shot: Shot, viewport: Vie
   if (!setFor) return null;
   const pose = poseOf({ eye: [...shot.eye], forward: forwardOf(shot.yaw, -shot.pitch) }, shot.fov);
   const shown = projectPoint(pose, viewport, [setFor[0], setFor[1], 0]);
-  const held = edgeHold(shown, viewport.width, viewport.height, TARGET);
+  const held = edgeHold(shown, viewport.width, viewport.height, TARGET, HELD_TOP);
   return held ? { x: held.x, y: held.y } : { x: shown.x, y: shown.y };
 }
 
