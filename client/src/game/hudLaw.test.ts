@@ -5,6 +5,7 @@ import { startMovementRules } from '../rules/movementRules.ts';
 import {
   countdownText,
   deathWords,
+  standingDeath,
   greyed,
   placeWords,
   RESPAWN_SECONDS,
@@ -35,7 +36,7 @@ test("a standing's ticks read as seconds, and Respawn is offered after 4 s dead"
   assert.deepEqual(standingOf('warned', 540), { kind: 'warned', secondsLeft: 9 });
   const strayed = { fell: false, told: true };
   const dead = (secondsDead: number, canRespawn: boolean, respawnIn: number) =>
-    ({ kind: 'dead', secondsDead, canRespawn, respawnIn, ...strayed }) as const;
+    ({ kind: 'dead', secondsDead, canRespawn, respawnIn, waited: secondsDead / 4, ...strayed }) as const;
   assert.deepEqual(standingOf('dead', 120), dead(2, false, 2));
   assert.deepEqual(standingOf('dead', 240), dead(4, true, 0));
   assert.deepEqual(standingOf('dead', 60, true, false), {
@@ -43,6 +44,7 @@ test("a standing's ticks read as seconds, and Respawn is offered after 4 s dead"
     secondsDead: 1,
     canRespawn: false,
     respawnIn: 3,
+    waited: 0.25,
     fell: true,
     told: false,
   });
@@ -118,6 +120,7 @@ test("the warning's count and the wait to respawn are the reach rules' own, read
     secondsDead: (dead - 1) / 60,
     canRespawn: false,
     respawnIn: 1,
+    waited: (dead - 1) / dead,
     fell: false,
     told: true,
   });
@@ -157,4 +160,26 @@ test('the world goes grey as the player dies, a fall as a death in a fight, befo
   assert.equal(greyed(standingOf('dead', 0, false)), true, 'a death by straying');
   assert.equal(greyed(standingOf('warned', 300)), false);
   assert.equal(greyed(standingOf('inside', 0)), false);
+});
+
+test('the death screen says FALLEN for a fall and LOST for straying, its Respawn filling as the wait runs out', () => {
+  const fell = standingOf('dead', 60, true, true);
+  assert.ok(fell.kind === 'dead');
+  assert.deepEqual(standingDeath(fell), {
+    title: 'FALLEN',
+    cause: null,
+    line: 'You fell. Respawn in 3 s',
+    offered: true,
+    canRespawn: false,
+    waited: 0.25,
+  });
+  const strayed = standingOf('dead', 300, false);
+  assert.ok(strayed.kind === 'dead');
+  assert.deepEqual(
+    [standingDeath(strayed).title, standingDeath(strayed).line, standingDeath(strayed).waited],
+    ['LOST', 'You strayed too far.', 1],
+  );
+  const waits = standingOf('dead', 60, true, true, null);
+  assert.ok(waits.kind === 'dead');
+  assert.equal(standingDeath(waits).offered, false, 'no Respawn where the place stands its fallen');
 });

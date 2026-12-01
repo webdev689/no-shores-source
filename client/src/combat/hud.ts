@@ -10,6 +10,7 @@ import { ABILITY_KEYS, AbilityBar, type AbilityState, type ArtPictures } from '.
 import { ammoNode } from './ammoCounter.ts';
 import { animaEdgeNode } from './animaMoment.ts';
 import { healEdgeNode } from './healLight.ts';
+import { lowHealthNode } from './lowHealth.ts';
 import { EVENT, edgeArrow, parryCue, threatens } from './cues.ts';
 import { FoeBars, type MarkedFoe, type PlateViewing } from './foeBars.ts';
 import { FoePlate, headShare, lockHeight } from './foePlate.ts';
@@ -534,6 +535,7 @@ export class Hud {
         this.veil && veilNode(this.veil),
         animaEdgeNode(),
         healEdgeNode(),
+        lowHealthNode(),
       ],
     };
   }

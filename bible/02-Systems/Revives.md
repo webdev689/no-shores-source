@@ -89,8 +89,10 @@ shows what the room says.
   door's.
 - **The fallen ally's mark** (`fallenMarks`): a faceted shell of light round a glowing eye, after Destiny's Ghost,
   1.1 m over the body, lit, so it beats and shows through walls ([[What a Player Can Use Wears Its Mark Over It]]).
-- **The player fallen** (`fallenOf`): the world greys and the screen's edge darkens, the pointer kept to look round
-  while an ally comes, and death's words stand over the view: "YOU DIED", then "Respawn in 3 s" and Respawn waiting,
+- **The player fallen** (`fallenOf`): the world greys and the screen's edge darkens over 1.2 s and the fight's display
+  falls away, the pointer kept to look round while an ally comes, and the death screen stands over the view
+  ([[Interface]], "The death screen"): "FALLEN" between two brass-pointed rules, what struck the last blow where the
+  page knows it ("Slain by" the foe), then "Respawn in 3 s" and Respawn waiting, its face filling as the wait runs out,
   "You fell." and Respawn once it may be pressed (the respawn key, Enter or the pad's A, the keys' "dead" context), "Ada
   is reviving you  40%" while an ally holds, or "Darkness zone. Only an ally can raise you." and "No revives left. Down
   for the rest of the run." with no Respawn. The key strip shows Respawn only once it may be pressed. The place line

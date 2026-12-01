@@ -365,16 +365,31 @@ below).
   widths, each line's glyphs and each colour read are kept across frames (bounded, emptied whole when full), and a
   node whose box, frame and shadows fall outside its clip is not drawn.
 - **The heads-up display** is a layer of its own (`Hud`): the place's name, the edge's warning and its darkening,
-  death's words and Respawn (for a fall in a fight, the seconds to Respawn, who revives the player or why no Respawn
-  comes, `fallenNode`; [[Revives]], "On the page"), the key strip's panel, the task tracker, the
+  the death screen (below), the key strip's panel, the task tracker, the
   toasts, the status line, the compass, the marks with their rings, glyphs and arrows, the ships' plates, the offers
   at the foot of the screen, Manage's panel, the prompt for E and the leave held in its place, the veil (the loading
   screen, `loadingNode`, with the trip's words; [[One Loading Screen Covers Every Trip Until the Place Is Ready]]) and
   the sheet of every control. Each stands where the page's sheet stood it, gives way as it did, and eases, slides and
-  flashes as it did. Words laid over the world, and the darkened edge, let a click through to the world; the marks,
-  presses and panels take it. A mark's glyph is drawn into a picture in the mended face (`CANVAS_FACE`), which holds the
-  ones Pixelify lacks. It gives way to the fight's display as that says it shows, and to the dialogue box while a named
-  speaker's words are up (`speaking`).
+  flashes as it did.
+- **The death screen** (`deathNode`; a fall in a fight, `fallenNode`; [[Revives]], "On the page"). As the player dies
+  the world drains of colour (`drain.ts`) and the screen darkens to its edges over 1.2 s, and the fight's display falls
+  away over the same 1.2 s (`FootView.fallAway`), coming back as they stand. Across the middle, "FALLEN" in bone white
+  capitals at four times the words' size, widely spaced, between two long thin rules (a fifth of the view's width, at
+  most 300 px) in the bars' frame language: a stone line lit over shaded, ending in a brass point at each end, the
+  outer the larger. Straying too far it says "LOST". Under it, for a fall in a fight, what struck the last blow where
+  the page knows it from the fight's events on the player: "Slain by" the foe's name as its plate shows it, or
+  "Drowned in the foul water"; nothing where it cannot tell (another player, a fall). Then the line of the wait or who
+  stands the player again (`deathWords`: "You fell. Respawn in 3 s", "You strayed too far.", "You fell. You stand
+  again when the encounter ends."; in a fight `fallen.line`). Then Respawn, the primary press, greyed while it waits,
+  its face filling in brass left to right as the wait runs out and pressable once full; no Respawn at all where none
+  comes (an ally reviving, a darkness zone, no revives left, a place that stands its fallen). A low toll is heard as
+  the words come (a Breach's Steward's bell, `breach.toll`). With motion reduced nothing drains, darkens over time,
+  falls away or fills: it stands, and Respawn stands greyed until it may be pressed. Respawn's key, Enter and the pad's
+  A press it as before; each word stands as text a screen reader reads, and the press is labelled Respawn. Words laid
+  over the world, and the darkened edge, let a click through to the world; the marks, presses and panels take it. A
+  mark's glyph is drawn into a picture in the mended face (`CANVAS_FACE`), which holds the ones Pixelify lacks. It gives
+  way to the fight's display as that says it shows, and to the dialogue box while a named speaker's words are up
+  (`speaking`).
 - **The menu.** The menu's frame (its tabs, the account's mark, the banner, the footer and the world dimmed behind
   it), the Character, Inventory, Journal, Compendium, Ship, Social, Guild and Settings pages, an item's page, the hover
   card, the holds and their bursts, what the player gains and the company on the heads-up display are one layer of the
@@ -673,7 +688,8 @@ below).
   compass and its marks move only as the view turns.
 - **Its layers**, back to front: what stands over the world (the plates over figures, nearest in front, the parry
   rings, the words, the arrows), then the compass's column, then a raid's call, then the veil over the whole display:
-  blood while the player lies dead, plain while the link to the room is lost or joining again. The display never
+  blood while the player lies dead (as the display falls away for the death screen), plain while the link to the room
+  is lost or joining again. The display never
   stands over the game's own windows. An arrow to a threat off the screen that would fall on the vitals stands just
   below them, and one that would fall on the Arts and weapons, or on the game's key strip, just above them.
 - **The top keeps clear.** The fight's words over the world (a number, "Dodge!") stand under the compass's column and
@@ -697,6 +713,16 @@ below).
 - **Foul water's edge.** While an Ascent's foul water harms the player (from the room's harm told to them, while
   their feet stay on its floor), the view's edge turns sick green, drawn as the struck edge is: it rises over 0.25 s, is
   held from one harm to the next (1.5 s), and fades over 0.6 s from the moment they leave it.
+- **Low health** (`combat/lowHealth.ts`), on foot only, never at the helm, in a sea fight or on a struck ship's deck
+  (the hull has its own warning): at or under the kit's low share of health (a quarter, as the vitals' frame flashes) a
+  blood vignette closes in from the view's edges under the rest of the display, deeper as health falls (two layers, a
+  rim and a wider reach that grows with the square of its depth), swelling with each heartbeat, from 70 a minute at
+  the share to 120 near none. The world's colour thins toward the edges, drawn in the scene's last pass with death's
+  grey (`drain.ts`, from a third of the way out to the corners). The heart is heard at the player's feet at the same
+  pace (the prologue's recorded `story.heartbeat`, played as the fight's own sounds play a cue). Each blow taken while
+  low flares it for 0.35 s. Once health is back over the share it eases off over 0.6 s; dead, it is gone at once and
+  the death screen stands. With motion reduced it holds still at its depth: no swell, no flare (the heart is still
+  heard).
 - **Words** over the world or a fill (plates' names, the vitals' words, the veil's) carry a hard 1 px outline all
   round (a word's `halo` edge, `ui/drawLaid.ts`), as a ship's plate strokes its words, so they read over bright sky. The
   [[Game]]'s place name and key strip, laid straight on the world too, carry the same outline.
