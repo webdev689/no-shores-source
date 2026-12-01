@@ -23,15 +23,15 @@
       "anima": {
         "key": "tempest",
         "name": "Tempest",
-        "text": "Six orbs of lightning leave you and seek the nearest enemies, turning to another when theirs falls.",
+        "text": "You rise and hover, your hand raised: orbs of lightning leave it and follow your aim, seeking the enemy nearest where you aim.",
         "rechargeS": 500,
-        "orbs": 6,
-        "releaseOverS": 1,
+        "lifeS": 8,
+        "orbEveryS": 0.5,
+        "hoverM": 1.2,
         "reach": 30,
-        "speed": 14,
-        "turnPerS": 4,
-        "lifeS": 4,
-        "damage": 48
+        "speed": 18,
+        "turnPerS": 6,
+        "damage": 20
       },
       "tenets": [
         {
@@ -52,7 +52,7 @@
         }
       ],
       "core": [
-        { "key": "pursuit", "name": "Pursuit", "text": "Tempest sends two more orbs.", "orbs": 2 },
+        { "key": "pursuit", "name": "Pursuit", "text": "Tempest looses an orb every 0.4 s, not every 0.5 s.", "orbEveryS": 0.4 },
         { "key": "conduction", "name": "Conduction", "text": "Arc Lash's Charge lasts 50% longer.", "chargeTimes": 1.5 },
         { "key": "momentum", "name": "Momentum", "text": "Quicken also gives you Crit while it lasts." },
         { "key": "recharge", "name": "Recharge", "text": "Each Volt kill takes 4% off your Tenets' cooldowns.", "cooldownShare": 0.04 },
@@ -69,7 +69,7 @@
       "anima": {
         "key": "sunwell",
         "name": "Sunwell",
-        "text": "An orb of sun hangs where you cast it, linking every player near it: healing them and raising their damage.",
+        "text": "You call down the sun: a ring of its light goes with you, linking every player inside it: healing them and raising their damage.",
         "rechargeS": 417,
         "lifeS": 12,
         "radius": 10
@@ -109,15 +109,15 @@
       "element": 3,
       "blurb": "A master of the mystic.",
       "anima": {
-        "key": "duskraven",
-        "name": "Duskraven",
-        "text": "A raven of dusk follows you, its bolts making enemies take more damage and healing you for half what they deal.",
+        "key": "shadowLashes",
+        "name": "Shadow Lashes",
+        "text": "Two lashes of shadow, forked at their ends, one in each hand. Run, and crack them at the enemies before you: they take more damage, and you heal half of what the lashes deal.",
         "rechargeS": 455,
-        "lifeS": 12,
-        "everyS": 0.8,
-        "reach": 22,
-        "speed": 30,
-        "damage": 16,
+        "lifeS": 10,
+        "crackS": 0.4,
+        "reach": 5.5,
+        "coneDegrees": 110,
+        "damage": 14,
         "healShare": 0.5
       },
       "tenets": [
@@ -141,11 +141,11 @@
         }
       ],
       "core": [
-        { "key": "hunger", "name": "Hunger", "text": "The Duskraven heals you all it deals, not half.", "healShare": 1 },
+        { "key": "hunger", "name": "Hunger", "text": "The Shadow Lashes heal you all they deal, not half.", "healShare": 1 },
         { "key": "night", "name": "Night", "text": "Vanish's veil lasts 2 s longer.", "moreS": 2 },
         { "key": "blades", "name": "Blades", "text": "Dusk Daggers reach 1.5 m further and last 2 s longer.", "moreRadius": 1.5, "moreS": 2 },
         { "key": "hunt", "name": "Hunt", "text": "A crit out of Vanish gives back half its cooldown.", "cooldownShare": 0.5 },
-        { "key": "dread", "name": "Dread", "text": "Each Cosmic kill on an Exposed enemy keeps the Duskraven 2 s longer.", "moreS": 2 },
+        { "key": "dread", "name": "Dread", "text": "Each Cosmic kill on an Exposed enemy keeps the Shadow Lashes 2 s longer.", "moreS": 2 },
         { "key": "cruelty", "name": "Cruelty", "text": "Your crits on Exposed enemies deal 10% more.", "critTimes": 1.1 }
       ]
     }

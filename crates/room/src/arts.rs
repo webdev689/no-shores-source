@@ -40,19 +40,21 @@ impl Cast {
 }
 
 /// A player's Arts in the room: how far the Anima has charged and each Tenet recharged (1 is ready), a cast waiting
-/// its release with the ticks left to it, and whether a crit out of Vanish may still give back its cooldown (Hunt).
+/// its release with the ticks left to it, whether a crit out of Vanish may still give back its cooldown (Hunt), and
+/// where their last input aimed, which a Tempest's orbs follow (`animas.rs`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Casting {
     pub anima: f64,
     pub tenets: [f64; 2],
     pub releasing: Option<(Cast, u32)>,
     pub hunting: bool,
+    pub aimed: crate::Aimed,
 }
 
 /// A new room starts the Anima empty and the Tenets ready.
 impl Default for Casting {
     fn default() -> Self {
-        Casting { anima: 0.0, tenets: [1.0, 1.0], releasing: None, hunting: false }
+        Casting { anima: 0.0, tenets: [1.0, 1.0], releasing: None, hunting: false, aimed: crate::Aimed::default() }
     }
 }
 
@@ -161,6 +163,8 @@ impl Room {
         let mut due = Vec::new();
         let slower = self.recharge_times();
         let unbounded: Vec<PlayerId> = self.players.keys().copied().filter(|id| self.unbounded(*id)).collect();
+        // An Anima out charges no other until it ends, as a Super drains in Destiny.
+        let out: Vec<PlayerId> = self.players.keys().copied().filter(|id| self.anima_out(*id)).collect();
         for (id, found) in &mut self.players {
             let Some(art) = found.character.worn_art() else { continue };
             let casting = &mut found.casting;
@@ -169,7 +173,9 @@ impl Room {
                 (casting.anima, casting.tenets) = (1.0, [1.0; 2]);
                 (found.gear_changed, found.gear_urgent) = (true, true);
             }
-            casting.anima = filled(casting.anima, tick_of(art.anima.recharge_s * slower));
+            if !out.contains(id) {
+                casting.anima = filled(casting.anima, tick_of(art.anima.recharge_s * slower));
+            }
             for (share, tenet) in casting.tenets.iter_mut().zip(&art.tenets) {
                 *share = filled(*share, tick_of(tenet.recharge_s * slower));
             }
@@ -202,9 +208,9 @@ impl Room {
     }
 
     /// What a player's blow that landed on `defender` (as it stood before it) gives back of their Arts: a crit out of
-    /// Vanish half its cooldown (Hunt); and, a kill, the Anima its share, 3% of the Tenets for a weapon's kill with
-    /// Spellfeed on its loadout (`perk_on`), a Volt kill 4% of the Tenets (Recharge), a Blaze kill while Linked 5%
-    /// (Zeal), and a Cosmic kill on an Exposed foe 2 s more of the Duskraven (Dread).
+    /// Vanish half its cooldown (Hunt); and, a kill, the Anima its share (none while one is out), 3% of the Tenets for
+    /// a weapon's kill with Spellfeed on its loadout (`perk_on`), a Volt kill 4% of the Tenets (Recharge), a Blaze kill
+    /// while Linked 5% (Zeal), and a Cosmic kill on an Exposed foe 2 s more of the Shadow Lashes (Dread).
     pub(crate) fn arts_after(&mut self, blow: &Blow, defender: &Fighter, verdict: &Verdict, killed: bool) {
         if !self.arts {
             return;
@@ -213,6 +219,7 @@ impl Room {
         let spellfeed = self.perk_on(blow, "spellfeed");
         let Some(striker) = self.players.get(&blow.striker).map(|found| found.fighter) else { return };
         let element = Element::from_number(blow.element);
+        let out = self.anima_out(blow.striker);
         let mut dread = false;
         if let Some(found) = self.players.get_mut(&blow.striker) {
             let (character, casting) = (&found.character, &mut found.casting);
@@ -226,7 +233,9 @@ impl Room {
             if !killed {
                 return;
             }
-            casting.anima = filled(casting.anima, arts().cast.anima_kill_share);
+            if !out {
+                casting.anima = filled(casting.anima, arts().cast.anima_kill_share);
+            }
             if spellfeed {
                 casting.cut(SPELLFEED_SHARE);
             }
@@ -240,7 +249,7 @@ impl Room {
             found.gear_changed = true;
         }
         if dread {
-            self.keep_ravens(blow.striker);
+            self.keep_lashes(blow.striker);
         }
     }
 
@@ -253,7 +262,8 @@ impl Room {
         }
         // A new Art starts empty, as a new subclass does in Destiny: else its charge would fill at another Art's pace.
         if found.character.arts.worn != worn {
-            found.casting = Casting { anima: 0.0, tenets: [0.0, 0.0], releasing: None, hunting: false };
+            found.casting =
+                Casting { anima: 0.0, tenets: [0.0, 0.0], releasing: None, hunting: false, ..found.casting };
         }
         0
     }
@@ -296,6 +306,9 @@ impl Room {
     }
 }
 
+#[cfg(test)]
+#[path = "animas_tests.rs"]
+mod animas_tests;
 #[cfg(test)]
 #[path = "arts_tests.rs"]
 pub(crate) mod arts_tests;

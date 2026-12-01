@@ -16,6 +16,8 @@ impl Room {
         self.struck(id, happening.as_ref());
         match happening {
             Some(Happening::Swung(attack)) => self.swings.push((id, attack)),
+            // A lash's crack is the Shadow Lashes' own blow, judged as the spell (`animas.rs`).
+            Some(Happening::Struck(attack)) if combat::anima::lashing(fighter) => self.crack(id, fighter, &attack),
             Some(Happening::Struck(attack)) => {
                 self.break_by_swing(id, fighter, &attack);
                 self.sweep = struck(id, fighter, &attack, view, &self.blocks, &self.floor);

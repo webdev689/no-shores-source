@@ -324,12 +324,15 @@ impl Fighter {
         self.is_player() && self.arms.off_hand == crate::arms::OffHand::Weapon
     }
 
-    /// The ticks from its swing's start to its blow landing, and to its end: a player's pair's at `arms::PAIR_PACE`, a
-    /// foe's at `arms::FOE_SWING_PACE`; a player's companions swing as players do.
+    /// The ticks from its swing's start to its blow landing, and to its end: a lash's crack at its own pace
+    /// (`anima::LASH_TICKS`), a player's pair's at `arms::PAIR_PACE`, a foe's at `arms::FOE_SWING_PACE`; a player's
+    /// companions swing as players do.
     #[must_use]
     pub fn swing_ticks(&self) -> (u32, u32) {
         let melee = self.arms.melee;
-        if !self.side.is_players() {
+        if crate::anima::lashing(self) {
+            crate::anima::LASH_TICKS
+        } else if !self.side.is_players() {
             crate::arms::foe_swing_ticks(melee)
         } else if self.swings_a_pair() {
             crate::arms::pair_swing_ticks(melee)

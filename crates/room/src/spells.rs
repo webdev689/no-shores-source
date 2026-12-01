@@ -1,8 +1,9 @@
 //! The Arts' nine spells in the room, cast by players alone: each as `content/arts/arts.json` has it, changed by the
 //! fragments in the caster's Core, striking foes in its Art's element with the power of the caster's best worn weapon,
 //! its blows weighed and its kills paid as a weapon's are. A spell that lasts or moves is an entity the snapshot sends
-//! every player: Tempest's orbs, the Sunwell, the Dawnflare, the Duskraven and its bolts, and Dusk Daggers' ring; one
-//! that acts at once (Quicken, Arc Lash, Mend, Vanish) shows as one for half a second, so every screen can draw it.
+//! every player: each Anima going with its caster (`animas.rs`), Tempest's orbs and the lashes' cracks, the Dawnflare
+//! and Dusk Daggers' ring; one that acts at once (Quicken, Arc Lash, Mend, Vanish) shows as one for half a second, so
+//! every screen can draw it.
 
 use crate::arts::{Cast, spell_power};
 use crate::judging::How;
@@ -16,8 +17,9 @@ use combat::{BlowKind, Fighter, Status, Trim, Verdict, ticks};
 use gear::arts::{CORE_SLOTS, FragmentDef, SpellDef, arts, held_fragment};
 use movement::{Body, Mode, TICK_SECONDS, TUNING};
 
-/// A Duskraven's bolt, beside the nine spells' own numbers (1 Tempest to 9 Vanish).
-pub const BOLT: u8 = 10;
+/// A Tempest's orb and a lash's crack, beside the nine spells' own numbers (1 Tempest to 9 Vanish).
+pub const ORB: u8 = 10;
+pub const CRACK: u8 = 11;
 /// How long a spell that acts at once shows: half a second.
 const FLASH_TICKS: u32 = 30;
 /// How far behind the caster the Dawnflare sets out, so it strafes past them (metres).
@@ -26,22 +28,13 @@ const FLARE_BEHIND: f64 = 3.0;
 const STRIKE_REACH: f64 = 0.25;
 /// How far above or below its foe's feet a spell along the ground (a cone, a ring, a flight) still reaches it.
 pub(crate) const SPELL_HEIGHT: f64 = 2.0;
-/// Tempest's orbs leave fanned over this arc ahead, rising at this angle (radians).
-const ORB_FAN: f64 = core::f64::consts::FRAC_PI_2;
-const ORB_RISE: f64 = 0.3;
-/// The Duskraven rides this far right of its caster's aim, this high over their feet (metres).
-const SHOULDER_SIDE: f64 = 0.45;
-const SHOULDER_UP: f64 = 2.0;
-/// A bolt flies at most this many times its reach before it is spent.
-const BOLT_REACHES: f64 = 2.0;
 /// A body slower than this rolls back, as one standing still does (m/s).
 const STILL: f64 = 0.1;
 
-/// A spell in the room: its number, its kind (its spell's number, or `BOLT`), its caster, its Art and spell, where it
-/// is and its velocity (m/s, for what flies), where it heads and the foe it seeks, the ticks it has lasted of its life,
-/// how far it reaches, where it set off, the ticks before it leaves its caster (an orb waiting its turn), the foes it
-/// struck on this pass, and its caster's Art's shares as it was cast (`Character::art_shares`): of its healing, and of
-/// how long it and what it gives last.
+/// A spell in the room: its number, its kind (its spell's number, `ORB` or `CRACK`), its caster, its Art and spell,
+/// where it is and its velocity (m/s, for what flies), where it heads and the foe it seeks, the ticks it has lasted of
+/// its life, how far it reaches, where it set off, the foes it struck on this pass, and its caster's Art's shares as
+/// it was cast (`Character::art_shares`): of its healing, and of how long it and what it gives last.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Spell {
     pub id: u32,
@@ -57,7 +50,6 @@ pub(crate) struct Spell {
     pub life: u32,
     pub radius: f64,
     pub from: [f64; 3],
-    pub wait: u32,
     pub struck: Vec<FighterId>,
     pub shares: (f64, f64),
     /// The casting Art's Core as it was cast: what it set after changes nothing already out.
@@ -81,7 +73,6 @@ impl Spell {
             life,
             radius,
             from: at,
-            wait: 0,
             struck,
             shares: (1.0, 1.0),
             core: [None; CORE_SLOTS],
@@ -89,31 +80,34 @@ impl Spell {
     }
 
     /// A fragment of its Art, by its key, if the Core it was cast with holds it.
-    fn fragment(&self, key: &str) -> Option<&'static FragmentDef> {
+    pub(crate) fn fragment(&self, key: &str) -> Option<&'static FragmentDef> {
         held_fragment(self.art, self.core, key)
     }
 
     /// `ticks` weighed by the lasting share its Art held as it was cast.
-    fn last(&self, ticks: u32) -> u32 {
+    pub(crate) fn last(&self, ticks: u32) -> u32 {
         combat::ticks(f64::from(ticks) / 60.0 * self.shares.1)
     }
 }
 
-/// The room's spells, the number the next takes, the players whose Duskravens a kill keeps longer this tick (Dread),
-/// each Linked fighter's healing share from the Sunwell that Linked it, and each account's Arts as it left, with the
-/// Art it wore and the tick it left (`arts::keep_casting`).
+/// The room's spells, the number the next takes, the players whose Shadow Lashes a kill keeps longer this tick (Dread),
+/// the casters with an Anima out as the spells began this tick's step, each Linked fighter's healing share from the
+/// Sunwell that Linked it, and each account's Arts as it left, with the Art it wore and the tick it left
+/// (`arts::keep_casting`).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct Spells {
     pub list: Vec<Spell>,
     next: u32,
     kept_longer: Vec<PlayerId>,
+    out: Vec<PlayerId>,
     pub linked: std::collections::BTreeMap<FighterId, f64>,
     pub kept: std::collections::BTreeMap<String, (crate::Casting, u8, u64)>,
 }
 
-/// A spell as every player sees it: its number, its kind (1 Tempest's orb to 9 Vanish's veil, 10 a Duskraven's bolt),
-/// its caster, its Art, where it is, where it heads (a Dawnflare's end, Arc Lash's reach ahead), the foe it seeks,
-/// the ticks it has lasted of its life, and how far it reaches (a ring's or a well's radius, a cone's length).
+/// A spell as every player sees it: its number, its kind (1 Tempest to 9 Vanish's veil, 10 a Tempest's orb, 11 a lash's
+/// crack), its caster, its Art, where it is, where it heads (a Dawnflare's end, Arc Lash's or a crack's reach ahead),
+/// the foe it seeks or a crack struck first, the ticks it has lasted of its life, and how far it reaches (a ring's or a
+/// well's radius, a cone's or a crack's length).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SpellSeen {
     pub id: u32,
@@ -171,17 +165,10 @@ fn ahead_of(fighter: &Fighter) -> [f64; 2] {
     [libm::sin(fighter.aim), -libm::cos(fighter.aim)]
 }
 
-/// Where a Duskraven rides: at its caster's right shoulder.
-fn shoulder_of(fighter: &Fighter) -> [f64; 3] {
-    let [east, south] = ahead_of(fighter);
-    let body = fighter.body;
-    [body.x - south * SHOULDER_SIDE, body.y + east * SHOULDER_SIDE, body.z + SHOULDER_UP]
-}
-
 impl Room {
-    /// Every spell, those still waiting to leave their caster aside.
+    /// Every spell.
     pub fn spells_seen(&self) -> impl Iterator<Item = SpellSeen> + '_ {
-        self.spells.list.iter().filter(|spell| spell.wait == 0).map(|spell| SpellSeen {
+        self.spells.list.iter().map(|spell| SpellSeen {
             id: spell.id,
             kind: spell.kind,
             caster: spell.caster,
@@ -195,7 +182,7 @@ impl Room {
         })
     }
 
-    fn add_spell(&mut self, spell: Spell) {
+    pub(crate) fn add_spell(&mut self, spell: Spell) {
         self.spells.next = self.spells.next.wrapping_add(1).max(1);
         self.spells.list.push(Spell { id: self.spells.next, ..spell });
     }
@@ -223,17 +210,6 @@ impl Room {
         living.filter(|(_, found)| near(&found.fighter.body)).map(|(id, _)| *id).collect()
     }
 
-    /// The living foe of a faction whose chest is nearest `at`, within `reach`, that a spell may seek: never one the
-    /// Arts pass by (`arts_pass_by`), nor one across a boss's ring.
-    pub(crate) fn nearest_foe(&self, at: [f64; 3], reach: f64) -> Option<FighterId> {
-        let sought = |id: FighterId, foe: &Fighter| enemy(foe) && !self.arts_pass_by(id) && !self.untouched(id);
-        let living = self.foes.iter().filter(|(id, foe)| {
-            sought(**id, &foe.fighter) && self.reaches(at, &foe.fighter.body, reach, f64::INFINITY)
-        });
-        let measured = living.map(|(id, foe)| (*id, distance(at, foe.fighter.chest())));
-        measured.filter(|(_, far)| *far <= reach).min_by(|first, second| first.1.total_cmp(&second.1)).map(|(id, _)| id)
-    }
-
     pub(crate) fn heal(&mut self, player: PlayerId, amount: f64) {
         let amount = amount * self.heal_times();
         if let Some(found) = self.players.get_mut(&player).filter(|found| !found.fighter.dead()) {
@@ -245,7 +221,7 @@ impl Room {
     /// A spell's blow on a living foe from `from`, `damage` before power: its share by its Art's level at the cast, in
     /// its Art's element, by the caster's best weapon's Attack, judged against the foe as it stands and settled as a
     /// weapon's blow is; none on a foe across a boss's ring from its caster. Answers the health it took.
-    fn spell_strikes(&mut self, spell: &Spell, foe: FighterId, from: [f64; 3], damage: f64) -> Option<f64> {
+    pub(crate) fn spell_strikes(&mut self, spell: &Spell, foe: FighterId, from: [f64; 3], damage: f64) -> Option<f64> {
         if self.arts_pass_by(foe) || self.ring_parts_fighters(spell.caster, foe) {
             return None;
         }
@@ -303,9 +279,12 @@ impl Room {
         let (power, lasting) = shares;
         let made =
             |at, life, radius| Spell { shares, core, ..Spell::new(cast.spell, caster, art.id, def, at, life, radius) };
+        if cast.ability() == 0 {
+            self.end_anima(caster);
+        }
         let last = |ticks: u32| combat::ticks(f64::from(ticks) / 60.0 * lasting);
         match def.key.as_str() {
-            "tempest" => self.tempest(made(chest, ticks(def.life_s), def.reach), fighter.aim),
+            "tempest" => self.tempest(made(animas::hand_of(&fighter, def.hover_m), last(ticks(def.life_s)), def.reach)),
             "quicken" => {
                 let gale = held("gale");
                 let radius = gale.map_or(def.radius, |gale| gale.radius);
@@ -352,7 +331,7 @@ impl Room {
                 let velocity = [ahead[0] * speed, ahead[1] * speed, 0.0];
                 self.add_spell(Spell { velocity, heads: Some(heads), ..flare });
             }
-            "duskraven" => self.add_spell(made(shoulder_of(&fighter), last(ticks(def.life_s)), def.reach)),
+            "shadowLashes" => self.raise_lashes(made(chest, last(ticks(def.life_s)), def.reach)),
             "duskDaggers" => {
                 let blades = held("blades");
                 let at = self.daggers_at(feet, cast.aim, def.reach);
@@ -368,19 +347,6 @@ impl Room {
                 self.add_spell(made(feet, FLASH_TICKS, def.roll));
             }
             _ => {}
-        }
-    }
-
-    /// Tempest's orbs, each leaving its caster in turn over its release, fanned out ahead.
-    fn tempest(&mut self, orb: Spell, aim: f64) {
-        let def = orb.def;
-        let count = def.orbs + orb.fragment("pursuit").map_or(0, |pursuit| pursuit.orbs);
-        let over = ticks(def.release_over_s);
-        for nth in 0..count {
-            let bearing = aim + ORB_FAN * ((f64::from(nth) + 0.5) / f64::from(count) - 0.5);
-            let flat = libm::cos(ORB_RISE) * def.speed;
-            let velocity = [libm::sin(bearing) * flat, -libm::cos(bearing) * flat, libm::sin(ORB_RISE) * def.speed];
-            self.add_spell(Spell { velocity, wait: over * nth / count, ..orb.clone() });
         }
     }
 
@@ -456,3 +422,7 @@ fn enemy(fighter: &Fighter) -> bool {
 
 #[path = "spell_steps.rs"]
 mod spell_steps;
+
+#[path = "animas.rs"]
+mod animas;
+pub use animas::Aimed;

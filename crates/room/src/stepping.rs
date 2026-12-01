@@ -63,6 +63,7 @@ impl Room {
                 *asked = asked.map(|asked| chain::stroke(found.chain, asked, &fighter, &view));
                 let (next, happening) = player_tick(id, &fighter, &input.intent, &view, &self.blocks, &self.floor);
                 (found.fighter, found.chain) = (next, found.chain.after(&next));
+                found.casting.aimed = crate::Aimed::of(&input.intent.combat);
                 found.shown = input.shown;
                 found.remember(seen);
                 (found.reviving, found.respawn_asked) = (input.revive, found.respawn_asked || input.respawn);

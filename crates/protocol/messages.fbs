@@ -458,11 +458,11 @@ table Naval {
   left: double;
 }
 
-// A spell every player sees: its number in the room; its kind (its spell's number among the Arts', 1 Tempest's orb to
-// 9 Vanish's veil, 10 a Duskraven's bolt); the player who cast it; its Art (1 Storm, 2 Divine, 3 Shadow); where it is
-// (x, y, z); where it heads (a Dawnflare's end, Arc Lash's reach ahead; none for the rest); the foe it seeks (0 none);
-// the ticks it has lasted and its whole life in ticks; and how far it reaches (a ring's or a well's radius, a cone's
-// length).
+// A spell every player sees: its number in the room; its kind (its spell's number among the Arts', 1 Tempest to 9
+// Vanish's veil, 10 a Tempest's orb, 11 a lash's crack); the player who cast it; its Art (1 Storm, 2 Divine, 3
+// Shadow); where it is (x, y, z); where it heads (a Dawnflare's end, Arc Lash's or a crack's reach ahead; none for the
+// rest); the foe it seeks or a crack struck first (0 none); the ticks it has lasted and its whole life in ticks; and
+// how far it reaches (a ring's or a well's radius, a cone's or a crack's length).
 table Spell {
   id: uint;
   kind: ubyte;

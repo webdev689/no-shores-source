@@ -12,7 +12,8 @@ use movement::{Controls, Mode};
 #[must_use]
 pub fn can_drink(fighter: &Fighter, controls: Controls) -> bool {
     let footed = fighter.body.mode == Mode::Ground && !controls.mounted;
-    let free = fighter.swap == 0;
+    // Aloft in a Tempest the hands cast (`anima.rs`).
+    let free = fighter.swap == 0 && !crate::anima::aloft(fighter);
     fighter.is_player() && footed && free && fighter.charges > 0 && fighter.health < fighter.health_max
 }
 

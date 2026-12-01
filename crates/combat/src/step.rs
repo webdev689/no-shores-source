@@ -3,6 +3,7 @@
 //! moved by the movement rules as that allows (faster Hasted), and its aim turned. What it does to others is the
 //! host's: a blow that lands now is said, and the host judges it.
 
+use crate::anima;
 use crate::arms::Ranged;
 use crate::fighter::{Action, Attack, CombatInput, Fighter, Held, Intent, Kept, Swing};
 use crate::shapes::Telegraph;
@@ -199,7 +200,7 @@ fn reeled(action: Action) -> Option<Action> {
 
 /// Whether a fighter can raise a guard: never with a bow, a crossbow or a gun in hand.
 fn guards(fighter: &Fighter) -> bool {
-    fighter.arms.ranged.is_none() && hands_free(fighter)
+    fighter.arms.ranged.is_none() && hands_free(fighter) && !anima::holds_hands(fighter)
 }
 
 /// Whether the hands are free to fight: on foot or in the air, never holding a wall or a lip or going over one.
@@ -331,6 +332,10 @@ fn begin<B: Near + ?Sized>(next: &mut Fighter, intent: &Intent, around: &Surroun
         crate::drink::begin_drink(next);
         return None;
     }
+    // Held by an Anima: aloft, the hands cast and begin nothing; holding the lashes, they only crack (`anima.rs`).
+    if anima::holds_hands(next) {
+        return swing(next, intent);
+    }
     if let Some(order) = input.telegraph.filter(|_| !next.is_player()) {
         let body = next.body;
         next.action = Action::Telegraph(Telegraph::begin(&order, [body.x, body.y, body.z]));
@@ -388,7 +393,7 @@ fn swing(next: &mut Fighter, intent: &Intent) -> Option<Happening> {
     } else {
         Swing::Plain
     };
-    let left_hand = next.arms.off_hand == crate::arms::OffHand::Weapon && next.blows % 2 == 1;
+    let left_hand = anima::takes_turns(next) && next.blows % 2 == 1;
     next.blows = next.blows.wrapping_add(1);
     next.kept.attack = 0;
     next.kept.stroke = None;
@@ -401,12 +406,12 @@ fn swing(next: &mut Fighter, intent: &Intent) -> Option<Happening> {
 fn can_swing(next: &Fighter, intent: &Intent) -> bool {
     let stroke = intent.combat.attack.is_some() || (next.kept.attack > 0 && next.kept.stroke.is_some());
     let riding_aloft = intent.controls.mounted && next.body.mode != Mode::Ground;
-    stroke && hands_free(next) && !riding_aloft && next.swap == 0
+    stroke && hands_free(next) && !riding_aloft && next.swap == 0 && !anima::aloft(next)
 }
 
 fn can_dodge<B: Near + ?Sized>(next: &Fighter, controls: Controls, around: &Surroundings<'_, B>) -> bool {
     let footed = next.body.mode == Mode::Ground || touching_down(&next.body, around);
-    footed && !controls.mounted
+    footed && !controls.mounted && !anima::aloft(next)
 }
 
 /// The dodge's hop: the way the controls point (straight back with none), fast and low, facing the lock's target if
@@ -539,6 +544,7 @@ fn move_body<B: Near + ?Sized>(next: &mut Fighter, controls: Controls, around: &
     let allowed = match next.action {
         _ if next.statuses.has(crate::Status::Charge) => still(controls),
         Action::Idle | Action::Reload { .. } => controls,
+        Action::Attack(_) if anima::lashing(next) => controls,
         Action::Attack(_) => slowed(controls, ATTACK_PACE),
         Action::Guard { .. } | Action::Parry { .. } => slowed(controls, GUARD_PACE),
         Action::Draw { .. } => slowed(controls, (AIM_PACE * next.trim.aim_pace).min(1.0)),
@@ -552,12 +558,12 @@ fn move_body<B: Near + ?Sized>(next: &mut Fighter, controls: Controls, around: &
         }
         _ => still(controls),
     };
-    let pace = crate::status::pace(next);
+    let (pace, allowed) = (crate::status::pace(next), anima::gliding(next, allowed));
     let body = step_body_paced(&next.body, &allowed, around.blocks, around.terrain, TICK_SECONDS, pace);
     let fighting = matches!(
         next.action,
         Action::Attack(_) | Action::Guard { .. } | Action::Parry { .. } | Action::Draw { .. } | Action::Telegraph(_)
-    );
+    ) || anima::aloft(next);
     next.body = if fighting && body.mode == Mode::Ground { Body { facing: next.aim, ..body } } else { body };
 }
 

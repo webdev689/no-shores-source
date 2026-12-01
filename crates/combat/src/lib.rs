@@ -5,6 +5,7 @@
 //! Veiled), and a player's healing charges. A fighter steps by whole ticks of the movement rules, so a server and a
 //! browser predicting its own player step it alike. Who a blow reaches and what it does is the host's to ask, here.
 
+pub mod anima;
 pub mod arms;
 pub mod drink;
 pub mod fighter;
