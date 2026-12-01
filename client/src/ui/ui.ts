@@ -3,11 +3,11 @@
 // as they build this frame's tree, which is then laid out and drawn. Events are plain data, so the interface runs
 // wherever the game does; a page's events reach it through `canvasEvents.ts`.
 import { announce } from './announce.ts';
-import { DOUBLE, edited, emptyField, type FieldState, keyed, placeNear, typed, wordAt } from './field.ts';
+import { DOUBLE, edited, emptyField, type FieldState, keyed, placeInLaid, typed, wordAt } from './field.ts';
 import { ARROWS, inside, modalOf, reachable, scrollToShow, stepped, toward } from './focus.ts';
 import { Fingers } from './fingers.ts';
 import { hitAt, keptIn, pressedOutside, scrolledAt, targetAt } from './hit.ts';
-import { layout, sidesOf } from './layout.ts';
+import { layout } from './layout.ts';
 import type { Laid, Node } from './node.ts';
 import { PadCursor } from './padCursor.ts';
 import type { State } from './paint.ts';
@@ -469,15 +469,11 @@ export class Interface {
   }
 
   /** The place in field `laid`'s words nearest `x`, as its words are drawn: stars for a hidden one. */
+  /** The place in field `laid`'s words nearest `x`, as its words are drawn: stars for a hidden one. */
   private placeAt(laid: Laid, x: number): number {
     const id = laid.node.id ?? '';
-    const { text } = this.fieldOf(id);
-    const size = laid.node.field?.size ?? 1;
-    const left = laid.box.x + sidesOf(laid.node.padding)[3];
-    const shown = (place: number) =>
-      laid.node.field?.secret ? '*'.repeat([...text.slice(0, place)].length) : text.slice(0, place);
-    const units = x - left + (this.fieldScroll.get(id) ?? 0);
-    return placeNear(text, units, (place) => this.renderer.measure(shown(place), size));
+    const units = x + (this.fieldScroll.get(id) ?? 0);
+    return placeInLaid(laid, this.fieldOf(id).text, units, (words, size) => this.renderer.measure(words, size));
   }
 
   private edit(change: (state: FieldState, most: number) => FieldState): void {
