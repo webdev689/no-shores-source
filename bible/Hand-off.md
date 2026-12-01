@@ -22,7 +22,6 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - Draft #348 The three Animas roam with their casters: Tempest hovers and aims, the Sunwell walks, the Shadow Lashes
   crack
 - #349 Record how a phone plays: a thumb stick, a tap to swing and a swipe to dodge
-- #350 The bible reviewed: notes match the code, Interface split, decisions linked, the hand-off cut to what is left
 - #351 Record the owner's weapon stat tiers and their 72 picks
 
 ## Built
@@ -462,6 +461,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 - **The longest system notes**: Interface (1,485 lines, some 150 of them its `code:`), Dungeons (1,181), Gear (1,143),
   Server (1,079) and Game (1,042) want splitting or tightening; Interface, Dungeons, Server and Game once #335 and #348,
   which edit them, have merged.
+- **Decisions.md's lists are gone** (#350): Decisions.base's three views list the decisions. #335 and #348 each add a
+  line to the old lists, so merging `main` into either meets a conflict there: drop the list line, keep the rest.
 - **Status lines left in notes an open pull request edits** ("unchecked", "tested offline"): five in [[Layouts]] and
   one in [[Server]] (the Saltgrass Downs' size); move them here once #335 and #348 merge.
 - **Gaps against DFO**, cut from the system notes' limits: Enhanced Plus's other themes (Stone, Iron, Ember, Forest,
