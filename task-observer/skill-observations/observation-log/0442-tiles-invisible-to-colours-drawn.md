@@ -1,0 +1,18 @@
+---
+id: 442
+title: "coloursDrawn cannot see a bar's warning frame: frames are tiles tinted white, so a warning test on colours checks nothing"
+status: open
+type: friction
+skill: []
+proposes_skill: []
+target_file: ["client/src/combat/nodes.test.ts"]
+siblings_checked: "client/src/combat/hud.test.ts (reduced-motion warning test), client/src/combat/barDraw.ts barFrame (tileTexels keyed `bar frame <name> <height>`), vitals.test.ts"
+area: "no-shores-source, the display's tests"
+date: 2026-12-01
+session_context: "An auditor found the reduced-motion warning test never turned reduced motion on and asserted only that some colour was drawn. A first rewrite compared colours and found no warning colour at all: barFrame paints through a tile whose quads are tinted [1,1,1]. The fixed test reads the tile keys drawn (a local tilesDrawn helper in hud.test.ts)."
+parked_until:
+resolved:
+resolution:
+proposed_rule: "A display test of a bar's warning reads the tile keys drawn, not the colours; tilesDrawn could move to nodes.test.ts beside coloursDrawn if a second test needs it."
+reference: "branch ccr-8cdedb43-qy8156"
+commands_verified: "npx tsx --test client/src/combat/hud.test.ts (fails at frame 28 with motionReduced() dropped from vitals.ts' alert)"
