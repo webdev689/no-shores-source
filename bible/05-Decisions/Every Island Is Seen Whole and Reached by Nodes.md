@@ -63,8 +63,9 @@ exception to [[Own Work]] (B), or are given our own plans, keys and palette (A):
 - **Building.** The models and the procedural texture system on DFO's branch `ccr-cab30c1a-oddrwb` come over whole
   and become a staple of the project, with the Daggerfall measures their plans are built on, the Daggerfall texture
   archives and palette their pictures are filed under, and RMB's town blocks. World 2.0 and RMB lay out the towns.
-  This is an exception to [[Own Work]]; for these, it holds where [[Our Own Keys for Materials, Places and Items]] and
-  [[Readers of Our Own Formats Only]] differ.
+  Replaced in part by [[World 2.0 Grows Every Town With Its Own Buildings, and Daggerfall's Town Blocks Go]]: World
+  2.0 grows every town with its own buildings, and RMB's town blocks go. This is an exception to [[Own Work]]; for
+  these, it holds where [[Our Own Keys for Materials, Places and Items]] and [[Readers of Our Own Formats Only]] differ.
 - **A section's edge** warns the player to go back. A player who does not go back dies and is asked to respawn.
 - **The Overworld** comes over from DFO, for travel across the sea and for the bird's-eye view of an island. The places
   the player is taken to are nodes, by kind: missions, dungeons, social spaces, patrol areas, world bosses and more.

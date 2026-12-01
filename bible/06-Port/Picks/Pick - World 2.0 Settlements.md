@@ -1,7 +1,7 @@
 ---
 type: pick
 area: Engine and World
-verdict: Cut
+verdict: Its streets, plots and buildings come over by the owner's choice
 effort: M
 status: ported
 dfo_paths:
@@ -22,7 +22,8 @@ plots and buildings, with its terrain shaped as part of it.
 
 ## What stays behind
 
-- Its streets, plots and prefab buildings: a port city fills its cells with RMB blocks instead.
+- Nothing of the town itself: its streets, plots and buildings come over, and grow every town
+  ([[World 2.0 Grows Every Town With Its Own Buildings, and Daggerfall's Town Blocks Go]]).
 - Its region sampler and Daggerfall-shaped records.
 
 ## Our version

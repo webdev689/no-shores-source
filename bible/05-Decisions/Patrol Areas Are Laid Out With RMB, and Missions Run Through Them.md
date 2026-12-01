@@ -41,6 +41,9 @@ reference:
 >
 > Im really pushing for maximum detail, geometry and hand craftedness. We're pushing this beyond limits"
 
+
+Replaced in part by [[World 2.0 Grows Every Town With Its Own Buildings, and Daggerfall's Town Blocks Go]]: the patrol
+areas' villages are grown by World 2.0 with its own buildings, not laid out with RMB.
 ## What it settles
 
 - Villages, ruins and outposts are built from Daggerfall's RMB blocks ([[RMB Blocks]]) inside the patrol areas and

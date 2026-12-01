@@ -1,7 +1,7 @@
 ---
 type: pick
 area: Engine and World
-verdict: Can't as a reader; brought over once as data by the owner's choice
+verdict: Can't as a reader; brought over once as data by the owner's choice, and leaves the game by it
 effort: M
 status: ported
 dfo_paths:
@@ -26,4 +26,6 @@ Daggerfall's 920 town blocks, which DFO reads from the game's files to fill ever
 
 ## Our version
 
-The city planner fills its cells with these blocks by district ([[Cities]]).
+None, once the towns are grown: World 2.0 grows every town with its own buildings, and the blocks leave the game
+([[World 2.0 Grows Every Town With Its Own Buildings, and Daggerfall's Town Blocks Go]]). Until then the city planner
+fills its cells with these blocks by district ([[Cities]]).
