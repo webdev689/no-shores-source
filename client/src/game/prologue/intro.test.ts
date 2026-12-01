@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { InputFrame } from '../../player/input.ts';
 import type { Landmass } from '../landmass.ts';
+import { frameDrawn, WHOLE_FRAMES } from '../../standIns.ts';
 import type { Tick } from './beat.ts';
 import { beginPrompt, Intro, type TitleGate } from './intro.ts';
 import { takeHandPrompt } from './shore.ts';
@@ -33,9 +34,16 @@ const tick = (seconds: number): Tick => ({
 
 const PROMPT = 'Press any key to begin';
 
-/** The intro over a stage of the test's own, writing down what it lays over the view and where its camera stands. */
-function intro(gate: TitleGate | null = null) {
+/** The frames drawn whole, nothing standing in, or not: as the game's frame says before the next. */
+const drawnWhole = (whole: boolean) => {
+  for (let frame = 0; frame < WHOLE_FRAMES; frame++) frameDrawn(whole);
+};
+
+/** The intro over a stage of the test's own, writing down what it lays over the view and where its camera stands;
+ *  Saltmere's town stands, and its frames are drawn whole, unless the test says otherwise. */
+function intro(gate: TitleGate | null = null, town = { stands: true }) {
   Object.assign(globalThis, { window: globalThis });
+  drawnWhole(true);
   const shown: string[] = [];
   const quiet = () => undefined;
   const stage = new Stage({
@@ -43,11 +51,13 @@ function intro(gate: TitleGate | null = null) {
       fade: (opacity: number, _seconds: number, colour = 'black') => shown.push(`${colour} ${opacity}`),
       showTitle: (shownNow: boolean) => shown.push(shownNow ? 'title' : 'no title'),
       showPrompt: (text: string | null) => shown.push(text ?? 'no prompt'),
+      showLoading: (loading: boolean) => shown.push(loading ? 'loading' : 'no loading'),
     },
     ambience: { set: quiet, whoosh: quiet },
     birds: { clear: quiet, flock: quiet },
     keepClose: quiet,
     landmass: () => SALTMERE,
+    landDrawers: () => ({ ready: () => town.stands }),
     scene: { groundAt: () => 0, land: null, sky: { told: null } },
     roster: [],
   } as unknown as StageParts);
@@ -84,7 +94,67 @@ test('a skip goes straight to the title, the black coming down first', () => {
   play(0.25);
   assert.ok(!shown.includes('title'), 'the title waits for the black');
   play(0.5);
-  assert.deepEqual(shown.slice(-3), ['white 0', 'black 0', 'title'], 'the black lifts on the title');
+  assert.deepEqual(shown.slice(-2), ['black 0', 'title'], 'the black lifts on the title');
+  assert.ok(!shown.includes('loading'), 'a town already standing is not waited on');
+});
+
+test('skipped before Saltmere’s town stands, the black holds, the logo over it, until the town stands', () => {
+  const town = { stands: false };
+  const { beat, shown, heights, play } = intro(null, town);
+  play(1);
+  beat.skip?.();
+  const skipped = shown.length;
+  play(5);
+  assert.ok(!shown.includes('title'), 'no title over an island without its town');
+  assert.ok(!shown.slice(skipped).includes('black 0'), 'the black never lifts');
+  assert.ok(shown.includes('loading'), 'the logo shows over the black while the town comes');
+  assert.ok((heights.at(-1) ?? 0) < 400, 'the title’s shot is drawn under the black, so its town is built and seen');
+  town.stands = true;
+  play(0.5);
+  assert.deepEqual(shown.slice(-3), ['no loading', 'black 0', 'title'], 'the black lifts on the title once it stands');
+});
+
+test('the town standing but a frame still drawing what stands in for it, the black waits on that too', () => {
+  const { beat, shown, play } = intro();
+  play(1);
+  beat.skip?.();
+  drawnWhole(false);
+  play(3);
+  assert.ok(!shown.includes('title'));
+  drawnWhole(true);
+  play(0.5);
+  assert.ok(shown.includes('title'));
+});
+
+test('a town that never stands is waited on no longer than the game’s veil waits', () => {
+  const { beat, shown, play } = intro(null, { stands: false });
+  play(1);
+  beat.skip?.();
+  play(19);
+  assert.ok(!shown.includes('title'));
+  play(2);
+  assert.ok(shown.includes('title'), 'the title rises with its town still coming');
+});
+
+test('played through, the cloud holds its white while the town comes, then the black, and the glide plays whole', () => {
+  const town = { stands: false };
+  const { beat, shown, heights, play } = intro(null, town);
+  play(7.5);
+  assert.ok(shown.includes('white 0.92'), 'into the cloud');
+  assert.equal(shown.at(-1), 'white 0.92', 'the white holds a second more, the camera flying on in it');
+  play(1);
+  assert.equal(shown.at(-1), 'black 1', 'then the black comes down over it');
+  assert.equal(beat.skippable, false);
+  play(3);
+  assert.ok(shown.includes('loading'));
+  town.stands = true;
+  play(0.25);
+  assert.deepEqual(shown.slice(-3), ['white 0', 'no loading', 'black 0'], 'the black lifts once the town stands');
+  assert.ok((heights.at(-1) ?? 0) > 900, 'on the glide from its start, in the cloud');
+  play(14);
+  assert.ok(!shown.slice(0, -1).includes('title'), 'and the title rises only at its end');
+  play(1.5);
+  assert.ok(shown.includes('title'));
 });
 
 test('at the title any key begins, Space with the rest', () => {
