@@ -314,7 +314,8 @@ def lattice(folders):
 
 # The forge's sets of layers (layers.py --set), each drawn by a run of its own: the classic set first, as it draws the
 # body, whose cell a move takes; the hair and the beasts' bodies are few, so each draws every move asked for at once.
-SETS = ('classic', 'wardrobe', 'armour', 'hair', 'beast')
+# The Lattice's suit last: drawn by its own armoury (tools/lattice/armoury.py), laid in beside every other set's.
+SETS = ('classic', 'wardrobe', 'armour', 'hair', 'beast', 'lattice')
 WHOLE_SETS = ('hair', 'beast')
 FIGURE_BODIES = ('male', 'female')
 
@@ -340,19 +341,20 @@ def jobs(moves, sets=''):
     return out
 
 
-def merge_figures(looks, own, claimed):
+def merge_figures(looks, own, claimed, beside=False):
     """A figures job's index (`own`: layers.py's for one set's layers in some moves, begun empty, so each move's cell
     is reckoned from that set's layers alone) laid into the forge's. The first job laid in for a body's move replaces
     what was published of it: its cell becomes the move's, and a published layer it did not draw keeps the cell its
     strip was drawn in as its own until a later job draws it. A layer drawn in a cell other than the move's keeps that
-    cell as its own. `claimed` holds the (body, move) pairs laid in so far."""
+    cell as its own. `claimed` holds the (body, move) pairs laid in so far. A job laid in `beside` what is published
+    (the Lattice's suit) gives no move already drawn its cell."""
     place = lambda c: (c['cell'], c['root'])   # noqa: E731
     for name, body in own['bodies'].items():
         kept = looks['bodies'].setdefault(name, {})
         moves_of, cells, anims = (kept.setdefault(k, {}) for k in ('layers', 'cells', 'anims'))
         for anim, cell in body.get('anims', {}).items():
             drew = [layer for layer, moves in body.get('layers', {}).items() if anim in moves]
-            if (name, anim) not in claimed:
+            if (name, anim) not in claimed and not (beside and anim in anims):
                 claimed.add((name, anim))
                 old = anims.get(anim)
                 for layer, moves in moves_of.items():
@@ -398,7 +400,7 @@ def figures(folders):
             continue
         with open(index) as file:
             own = json.load(file)
-        merge_figures(looks, own, claimed)
+        merge_figures(looks, own, claimed, beside='-lattice-' in f'-{os.path.basename(folder)}')
         for name, body in own['bodies'].items():
             if not re.fullmatch(r'[a-z_]+', name) or name not in FIGURE_BODIES:
                 sys.exit(f'a figures job names a body {name!r}: only the figures\' bodies')

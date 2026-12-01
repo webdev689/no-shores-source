@@ -15,7 +15,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
   back to it
 - #292 Hand-off: #285 merged and deployed
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
-- #318 Wildlife: giant rats, bats, spiders and scorpions as fodder
+- #328 The Lattice's armour drawn in every move, so a pistolet no longer leaves its wearer naked
 
 ## Built
 
@@ -126,7 +126,7 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   checklist it opens.
 - **Branches**: delete `ccr-9e470c58-pm6nyz` (#211, merged) and `ccr-c7c30290-wwnvc5` (#221, merged), and once #301
   merges `textures` and `breakables-out` (both whole in it); a session cannot.
-- **The repository is public, under webdev689**: `main` has no protection. In Settings: a ruleset on `main` (a pull
+- **The repository is private, under webdev689**: `main` has no protection. In Settings: a ruleset on `main` (a pull
   request and the `check` status, no force-push or deletion); secret scanning with push protection, private
   vulnerability reporting and Dependabot alerts; Actions asking approval for outside contributors, with a read-only
   default token; interaction limits to collaborators. A pattern scan of every branch's history found no key (tested
@@ -178,6 +178,25 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **The Lattice's suit in every move (#328)**, the owner's report from the Test Room (a pistolet left a
+  wearer of the Lattice's armour naked): it was drawn in 82 of the 110 moves every other set has, and a piece not
+  drawn in a move drops out of it. Drawn on the public forge mirror (run 46569674768) in the 28 it lacked: the
+  guns' stances, a shield's guard and block, a pair's moves, the roll and the crossbow's run; laid in here
+  (`layin.py`, its cut now kept to what each job drew) and published by `forge-stage.yml`. Tested offline: the
+  suit kept whole in the pistolet's stance against the new table, and one move pictured from the mirror's
+  strips; not seen in the game. The figures workflow and `tools/forge_figures_local.py` draw the suit as a set
+  of their own from now on, and `modelsWorn.test.ts` holds every set to the steel set's moves.
+  - The fitted lists file only the cloaks and the Lattice's suit under the roll, though every set's roll is
+    published: the forge's records, not the game, lack it.
+- **Wildlife as fodder (#318, merged on the owner's yes; the rooms, the page and the site deployed, the accounts, the
+  bot, the Reddit app and the desktop app with nothing to deploy)**
+  ([[Wildlife Roams as Fodder - Giant Rats, Bats, Spiders and Scorpions]]): the giant rat, bat, spider and scorpion,
+  drawn by the forge's beasts and published to R2; three packs roaming dens on each patrol zone's ways, replaced unseen;
+  a pack in one dungeon room in four; each bar just over its animal; all sixteen of their sounds picked by the owner
+  and published. Tested offline, and played alone in a development build pictured headless; audited by three
+  reviewers, each finding fixed with a test seen failing first. Not seen on a real GPU, played by hand or in a
+  deployed room: a pack crossing a player's path on patrol, a pack replaced unseen, a dungeon's pack room, a Major
+  scorpion's sting knocking a player down, the animals' sounds in the game.
 - **#301 (merged on the owner's yes; deploys unchecked)**, tested offline only, CI green: decorating (Overlook's homes,
   the cabin, DFO's placer), every dungeon's hidden vault (a story mission's run too), the dungeons' and the patrols'
   breakables with the break's dust, and the props' procedural textures. Audited by four reviewers, each finding fixed by
@@ -507,6 +526,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   - The paper-doll and item pictures of the Lattice's armour pieces are not drawn; what the gear screens show for
     them is unchecked.
   - The sheathed swords and the great axe on the back are the forge's generic ones, not the Lattice's.
+  - The Lattice's weapons are not drawn in a gun's stance, a shield's guard, a pair's moves, the roll or the
+    crossbow's run: held, one falls back to its own moves; worn at the hip or on the back, it is not drawn.
   - The mirror keeps the run's tars on its releases and the stage on its branch `stage-057759626c5e`.
 - **Foe arrivals' leftovers**: tests that tell a smaller group by its make-up, a test of the airship's roll's sign,
   the quest guide pointing at a foe still arriving; the scripted pair in the door test loses the heroic raid's last
