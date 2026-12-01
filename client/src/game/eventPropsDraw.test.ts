@@ -59,10 +59,10 @@ test('every material a module may wear has a colour of its own in the drawer, no
   assert.deepEqual(missing, []);
 });
 
-test("a ghost's fire is washed in its tint too: a Lamp Post's flame being placed shows green or red", () => {
+test("a ghost's glow is washed in its tint too: a Lamp Post's glass being placed shows green or red", () => {
   const shade = /fn shade[^]*?\n}\n/.exec(PROPS_SHADER)?.[0] ?? '';
   const fire = /if in\.material == \d+u \{\n\s*let flame[^]*?\n {2}}\n/.exec(shade)?.[0] ?? '';
-  assert.ok(fire.includes('tint'), "the fire's early return takes the tint");
+  assert.ok(fire.includes('tint'), "the glow's early return takes the tint");
   assert.ok(shade.indexOf('look.yzw') < shade.indexOf(fire), 'read before it');
 });
 

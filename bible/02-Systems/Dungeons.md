@@ -885,14 +885,20 @@ as standing none (`readDungeon`).
   under a glowing cap. Each is shaped by where it stands, so no two are alike.
 - **Its flames** are fires, the prologue's ([[Cinema]], "Flames"), not the mesh's: one out of each torch's cup, over a
   brazier's embers, on each candle's wick, and along a hearth (`torchFlame`, `fixtureFlames`), each seeded by its
-  light's number, so a flame and the light it casts flicker together ([[Lights as Claude Builds Them]]). A caged
+  light's number, so a flame and the light it casts flicker together ([[Lights as Claude Builds Them]]). A kit
+  piece's or a landmark's open flames (a chandelier's or an altar's candles, a high seat's braziers, a hearth's or a
+  rack's fire) burn the same fire, one at each flame and as tall as it, seeded by where it stands, in place of their
+  glowing shape; they light nothing past their own glow, the dungeon's lights staying its layout's
+  ([[Braziers, Fire Pits and Candles Burn the Game's Own Fire, Each Flame Its Own]]). A flame is found in the piece's
+  mesh as it comes (`dungeonFlames.ts`): a run of its glow taller than wide that rises to a point, tongues that
+  meet one fire. They draw no smoke and burn as in a calm: no wind blows under ground. Every fire there is drawn
+  0.2 m tall at the least, so a candle's reads as a flame. A caged
   lantern (the hanging fixture, the passages' lamp and dead lamps) burns no fire: its glass glows and flickers with
   its light ([[An Enclosed Light Hides Its Flame]]). The dungeon's scene draws the flames over the finished picture
   (`DUNGEON_FLAMES`), hidden by whatever stands nearer; past where its tongues read, a flame is its glow alone.
-- **Glows and water** (`dungeonShaders.ts`): an ember, a lantern's glass, a kit piece's or a landmark's flame, a
-  crystal, a fungus cap and the open portal move with the light nearest them its cluster lists, an ember and glass
-  flickering with their light, the rest breathing (`nearest_seed`). A crystal's and a lantern's glass glow by each
-  triangle's own facing,
+- **Glows and water** (`dungeonShaders.ts`): an ember, a lantern's glass, a crystal, a fungus cap and the open
+  portal move with the light nearest them its cluster lists, an ember and glass flickering with their light, the
+  rest breathing (`nearest_seed`). A crystal's and a lantern's glass glow by each triangle's own facing,
   from 0.55 of their glow edge on to all of it square to the eye, lifted a little toward it by the lights round them,
   so a crystal's faces differ. Their glows peak at 1, so no facet clips. Still water lies over its bed, its cell's
   floor picture (`WATER_FLAG`): through it the bed, darker and bluer, lit as a floor is; in it the room, brighter

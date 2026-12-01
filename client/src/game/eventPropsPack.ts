@@ -1,6 +1,9 @@
 // A module's surfaces packed as the props' drawer (eventPropsDraw.ts) takes them: one vertex list, each vertex its
 // material, one triangle list with the crystal's last, and the lips of a module that opens the land.
+import { type EventProp, propPoint } from '../city/eventProps.ts';
+import { flamesIn, type ModuleFlame } from '../city/moduleFlames.ts';
 import { moduleMesh, moduleMouth, moduleShape } from '../city/modules.ts';
+import { type FirePlace, seedAt } from '../sky/lamps.ts';
 
 /** The materials a module's surface may wear, numbered as the shader knows them: tools/modules/kit.py MATERIALS, in
  *  its order (a test reads it). */
@@ -87,4 +90,59 @@ export function packLips(module: number): Float32Array | null {
     })
     .sort((one, other) => (one[0] ?? 0) - (other[0] ?? 0));
   return Float32Array.from(stations.flat());
+}
+
+/** Each module's flames (moduleFlames.ts) by its name, found as it is made ready to draw (`withoutFlames`). */
+const FLAMES = new Map<string, readonly ModuleFlame[]>();
+
+/** A module packed to draw (a baked one's or one made on the page) without its flames' glowing shapes, its flames
+ *  kept for `propFires`, which burn the game's fire there instead. */
+export function withoutFlames<Packed extends { indices: Uint32Array; vertices: ArrayBuffer; crystalFrom: number }>(
+  name: string,
+  packed: Packed,
+): Packed {
+  const view = new DataView(packed.vertices);
+  const positions = new Float32Array((packed.vertices.byteLength / STRIDE) * 3);
+  for (let corner = 0; corner < positions.length / 3; corner++)
+    for (let axis = 0; axis < 3; axis++)
+      positions[corner * 3 + axis] = view.getFloat32(corner * STRIDE + axis * 4, true);
+  const glow = DRAWN_MATERIALS.indexOf('glow');
+  const plain = packed.crystalFrom / 3;
+  const lit = (triangle: number) =>
+    triangle < plain && view.getUint8((packed.indices[triangle * 3] ?? 0) * STRIDE + 16) === glow;
+  const { flames, burnt } = flamesIn(positions, packed.indices, lit);
+  FLAMES.set(name, flames);
+  if (burnt.size === 0) return packed;
+  const indices = packed.indices.filter((_corner, index) => !burnt.has(Math.floor(index / 3)));
+  return { ...packed, indices, crystalFrom: packed.crystalFrom - burnt.size * 3 };
+}
+
+/** The game's fire at each flame of `props` made ready to draw and standing whole; their light is the props' lamps'.
+ *  A piece held to be placed (a ghost, washed in its tint) burns none: it is not yet lit. */
+export function propFires(props: readonly EventProp[]): FirePlace[] {
+  return props.flatMap((prop) =>
+    !burns(prop)
+      ? []
+      : (FLAMES.get(prop.module) ?? []).map((flame): FirePlace => {
+          const foot = propPoint(prop, flame.at);
+          return { at: foot, sizeM: flame.sizeM * prop.scale, seed: seedAt(foot), casts: false };
+        }),
+  );
+}
+
+const burns = (prop: EventProp) => prop.rise >= 1 && prop.glow > 0 && !prop.tint;
+
+/** Whether `one` and `other` burn the same fires (`propFires`), told without allocating: each prop the same, or
+ *  standing alike where either burns. */
+export function sameFires(one: readonly EventProp[], other: readonly EventProp[]): boolean {
+  if (one === other) return true;
+  if (one.length !== other.length) return false;
+  for (let index = 0; index < one.length; index++) {
+    const a = one[index]!;
+    const b = other[index]!;
+    if (a === b || (!burns(a) && !burns(b))) continue;
+    if (burns(a) !== burns(b) || a.module !== b.module || a.turn !== b.turn || a.scale !== b.scale) return false;
+    if (a.at[0] !== b.at[0] || a.at[1] !== b.at[1] || a.at[2] !== b.at[2]) return false;
+  }
+  return true;
 }

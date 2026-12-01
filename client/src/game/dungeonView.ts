@@ -7,7 +7,7 @@ import { CITY_BUFFER_USAGE } from '../city/cityGpu.ts';
 import { modelBuffers } from '../city/cityModels.ts';
 import { CityPainter, painting } from '../city/painter.ts';
 import { Flames } from '../cinema/flames.ts';
-import { CARRIED_SEED, HAND_M } from '../sky/lamps.ts';
+import { CARRIED_SEED, HAND_M, seedAt } from '../sky/lamps.ts';
 import { standIn } from '../standIns.ts';
 import { MATERIALS } from '../city/pictures.ts';
 import type { CityClimate } from '../city/plan.ts';
@@ -23,7 +23,16 @@ import { type DungeonLayout, SIDE_STEPS, STOREY_M, storeysOf, storeyUnder, type 
 import { reachOf, seenFrom, type Spaces, spaceAt, spacesOf } from './dungeonSpaces.ts';
 import { dressingOf } from './dungeonDressing.ts';
 import { joinedOn } from './dungeonJoins.ts';
-import { burningOf, cellWords, LIGHT_KINDS, type Light, lightAt, moodOf, NearestLights } from './dungeonLight.ts';
+import {
+  burningOf,
+  cellWords,
+  type FlameAt,
+  LIGHT_KINDS,
+  type Light,
+  lightAt,
+  moodOf,
+  NearestLights,
+} from './dungeonLight.ts';
 import { dungeonMesh } from './dungeonMesh.ts';
 import type { StoreyPlane } from './dungeonStoreyPlanes.ts';
 import { layDread } from './dungeonDread.ts';
@@ -66,6 +75,8 @@ type Drawn = {
   readonly portalLight: Light;
   /** A passage zone's pieces' lights as they burn now, numbered after the portal's. */
   pieceLights: readonly Light[];
+  /** The open flames its pieces burn (`Dressing.flames`), lit with its lights' own. */
+  readonly dressed: readonly FlameAt[];
   /** Picks the lights each frame is lit by. */
   picker: NearestLights;
   /** What joins its storeys, for the spaces each light and surface lies in (`dungeonSpaces.ts`). */
@@ -117,15 +128,19 @@ export class DungeonView {
     this.gpu = gpu;
     this.pipelines = dungeonPipelines(gpu);
     this.flames = new Flames(gpu);
+    this.flames.indoors = true;
   }
 
-  /** Lights a fire for each flame the lights burn from, seeded by the light's number. */
-  private lightFlames(lights: readonly Light[]): void {
+  /** Lights a fire for each flame the lights burn from, seeded by the light's number, and for each its pieces burn
+   *  (`Dressing.flames`), seeded by where it stands: those light nothing past their own glow, the dungeon's lights
+   *  being its layout's. */
+  private lightFlames(lights: readonly Light[], dressed: readonly FlameAt[]): void {
     this.flames.clear();
     for (const { number, flames } of lights)
       flames?.forEach((flame, index) =>
         this.flames.light(flame.at, flame.sizeM, number + index * FLAME_SEED_STEP, flame.along),
       );
+    for (const flame of dressed) this.flames.light(flame.at, flame.sizeM, seedAt(flame.at), flame.along);
   }
 
   /** Picks each frame's lights from the dungeon's, a passage's pieces' and the carried one's, and the portal's while
@@ -279,13 +294,14 @@ export class DungeonView {
       ...(storeysOf(layout) > 1 ? { space: reachOf(layout, spaces, portalAt, LIGHT_KINDS.portal.reach) } : {}),
     };
     const floor = this.buffersOf(model, book);
-    this.lightFlames(burning);
+    this.lightFlames(burning, dressing.flames);
     DUNGEON_FLAMES.current = this.flames;
     this.drawn = {
       layout,
       burning,
       portalLight,
       pieceLights: [],
+      dressed: dressing.flames,
       picker: new NearestLights(burning, portalLight),
       spaces,
       book,
@@ -322,7 +338,7 @@ export class DungeonView {
     const after = drawn.portalLight.number + 1;
     drawn.pieceLights = lit.map((light, index) => ({ ...light, number: after + index }));
     drawn.picker = this.pickerOf(drawn);
-    this.lightFlames([...drawn.burning, ...drawn.pieceLights]);
+    this.lightFlames([...drawn.burning, ...drawn.pieceLights], drawn.dressed);
     for (const buffer of [drawn.pieces?.vertices, drawn.pieces?.indices]) buffer?.destroy();
     const mesh = meshBuilder();
     lay?.(mesh);

@@ -112,6 +112,32 @@ test('smoke blown at a wall rises up its face, never through it, and blows on fr
   assert.ok(packedEast < 12, `packed against the place's solids, the smoke stays west of the wall (${packedEast})`);
 });
 
+test('under a roof, a fire draws no smoke and the wind leaves it be: it burns as in a calm', () => {
+  const blown = [6, 0] as const;
+  // A ceiling 3 m over the fire's base, wide over it; and the same ceiling well clear to the side of a fire in the
+  // open.
+  const ceiling = [{ minX: 0, maxX: 20, minY: 10, maxY: 30, bottom: 6, top: 6.3 }];
+  const east = (into: Float32Array, written: { shown: number }) =>
+    Math.max(...[...Array(written.shown).keys()].map((slot) => into[slot * 12] ?? 0));
+  const smoke = (into: Float32Array, written: { shown: number }) =>
+    [...Array(written.shown).keys()].filter((slot) => (into[slot * 12 + 3] ?? 0) % PART_KINDS === PART.smoke).length;
+  const roofedFire = { ...FIRE, seed: 21 };
+  const [roofed, indoors] = [new Float32Array(4096 * 12), new Float32Array(4096 * 12)];
+  const underRoof = packFires([roofedFire], 3, blown, [0, 0, 0], roofed, surfacesOf(ceiling));
+  const allIndoors = packFires([{ ...roofedFire }], 3, CALM, [0, 0, 0], indoors, null, true);
+  assert.equal(smoke(roofed, underRoof), 0, 'no smoke under the ceiling');
+  assert.equal(smoke(indoors, allIndoors), 0, "nor in a dungeon's rooms, all indoors");
+  assert.ok(
+    Math.abs(east(roofed, underRoof) - east(indoors, allIndoors)) < 1e-6,
+    'under the ceiling it burns as in still air',
+  );
+  const outside = { ...FIRE, at: [40, 20, 3] as const, seed: 22 };
+  const open = new Float32Array(4096 * 12);
+  const inOpen = packFires([outside], 3, blown, [0, 0, 0], open, surfacesOf(ceiling));
+  assert.ok(smoke(open, inOpen) > 0, 'in the open beside it, it smokes');
+  assert.ok(east(open, inOpen) > 43, 'and its smoke leans with the wind');
+});
+
 test('smoke is lit by the flames only while it is low over them', () => {
   const smoke = fireParts(FIRE, 3, CALM).smoke;
   for (const puff of smoke) assert.ok(puff.age < 0.28 ? puff.warmth > 0 : puff.warmth === 0);
@@ -360,4 +386,16 @@ test('a far fire packs its glows alone, as `fireGlows` gives them, frame after f
       assert.equal(into[first + 11], Math.fround(glow.strength));
     });
   }
+});
+
+test("a fire inside a building stored as one solid is indoors; one sunk a little in its brazier's coals is not", () => {
+  const smokes = (fire: Fire, blocks: Parameters<typeof surfacesOf>[0]) => {
+    const into = new Float32Array(4096 * 12);
+    const written = packFires([fire], 3, [6, 0], [0, 0, 0], into, surfacesOf(blocks));
+    return [...Array(written.shown).keys()].some((slot) => (into[slot * 12 + 3] ?? 0) % PART_KINDS === PART.smoke);
+  };
+  const hall = [{ minX: 0, maxX: 20, minY: 10, maxY: 30, bottom: 0, top: 8 }];
+  assert.equal(smokes({ ...FIRE, seed: 31 }, hall), false, 'inside the one box a hall is stored as, no smoke');
+  const coals = [{ minX: 9.5, maxX: 10.5, minY: 19.5, maxY: 20.5, bottom: 2, top: 3.1 }];
+  assert.equal(smokes({ ...FIRE, seed: 32 }, coals), true, 'on its coals in the open, it smokes');
 });

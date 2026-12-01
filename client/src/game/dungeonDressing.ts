@@ -9,9 +9,19 @@ import { joinedOn } from './dungeonJoins.ts';
 import { type KitPlacement, kitsOf } from './dungeonKits.ts';
 import { placedLandmarks } from './dungeonLandmarks.ts';
 import { type DungeonLayout, ROCK, STAIR, styleAt, type StyleKey, VOID } from './dungeonLayout.ts';
-import { LIGHT_KINDS, type Light } from './dungeonLight.ts';
+import { pieceFlames } from './dungeonFlames.ts';
+import { type FlameAt, LIGHT_KINDS, type Light } from './dungeonLight.ts';
 import { box, COLOUR, type Kitted, lookAt } from './dungeonMesh.ts';
-import { layModule, loadStylePack, type ModuleMesh, type ModulePack, PARTS, partPicture } from './dungeonModules.ts';
+import {
+  layModule,
+  loadStylePack,
+  type ModuleMesh,
+  type ModulePack,
+  PARTS,
+  partPicture,
+  type Place,
+  placedPoint,
+} from './dungeonModules.ts';
 import { storeyKits } from './dungeonStoreyKits.ts';
 import { raised, type StoreyPlane, storeyPlanes } from './dungeonStoreyPlanes.ts';
 import type { PassagePiece } from '../rules/passageRules.ts';
@@ -28,9 +38,22 @@ export async function stylePacks(
 }
 
 /** What a dungeon is dressed in: the mesh's own pieces its kits stand in place of, the landmarks' cells whose floor
- *  the piece lays, and the laying of each storey's pieces into a mesh raised to its floor (the top storey's, unless
- *  named), the pieces that join the storeys with the top storey's. */
-export type Dressing = Kitted & { readonly lay: (mesh: MeshBuilder, plane?: StoreyPlane) => void };
+ *  the piece lays, the laying of each storey's pieces into a mesh raised to its floor (the top storey's, unless
+ *  named), the pieces that join the storeys with the top storey's, and the open flames its pieces burn, where they
+ *  stand in the dungeon (`pieceFlames`). */
+export type Dressing = Kitted & {
+  readonly lay: (mesh: MeshBuilder, plane?: StoreyPlane) => void;
+  readonly flames: readonly FlameAt[];
+};
+
+/** The flames `piece` burns where `place` lays it, raised `rise` metres to its storey's floor: each as tall as its
+ *  tongues stand there. */
+function flamesLaid(piece: ModuleMesh, place: Place, rise: number): FlameAt[] {
+  return pieceFlames(piece).flames.map(({ at, sizeM }) => {
+    const [x, y, z] = placedPoint(place, at);
+    return { at: [x, y, z + rise], sizeM: placedPoint(place, [at[0], at[1], at[2] + sizeM])[2] - z };
+  });
+}
 
 /** The props' plans a storey's kits keep clear of: one list for every storey, or each storey's own. */
 export type PropPlans = readonly Rect[] | ((plane: StoreyPlane) => readonly Rect[]);
@@ -79,12 +102,28 @@ export function dressingOf(
     const look = lookAt(within, cell);
     return (part: number) => partPicture(part, look, climate);
   };
+  const kitPiece = (within: DungeonLayout, { module, cell }: KitPlacement) =>
+    packs.get(styleAt(within, cell) ?? within.style)?.modules.get(module);
   const layKits = (mesh: MeshBuilder, within: DungeonLayout, kits: readonly KitPlacement[]) => {
-    for (const { module, place, cell } of kits) {
-      const piece = packs.get(styleAt(within, cell) ?? within.style)?.modules.get(module);
-      if (piece) layModule(mesh, piece, place, pictured(within, cell));
+    for (const kit of kits) {
+      const piece = kitPiece(within, kit);
+      if (piece) layModule(mesh, piece, kit.place, pictured(within, kit.cell));
     }
   };
+  // Laid as `lay` lays them: each storey's pieces raised to its floor, the joining pieces where they stand.
+  const flames = [
+    ...storeys.flatMap(({ plane, placed, landmarks }) => [
+      ...placed.flatMap((kit) => {
+        const piece = kitPiece(plane.layout, kit);
+        return piece ? flamesLaid(piece, kit.place, plane.floor) : [];
+      }),
+      ...landmarks.flatMap(({ piece, place }) => (piece ? flamesLaid(piece, place, plane.floor) : [])),
+    ]),
+    ...joins.placed.flatMap((kit) => {
+      const piece = kitPiece(layout, kit);
+      return piece ? flamesLaid(piece, kit.place, 0) : [];
+    }),
+  ];
   const lay = (mesh: MeshBuilder, plane: StoreyPlane | undefined = planes[0]) => {
     const storey = storeys[plane?.storey ?? 0];
     if (!storey) return;
@@ -123,6 +162,7 @@ export function dressingOf(
     courses: joins.courses,
     rails: joins.rails,
     lay,
+    flames,
   };
 }
 
