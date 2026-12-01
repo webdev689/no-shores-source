@@ -18,6 +18,8 @@ import { VOICES } from './voices.ts';
  *  (a place still building) among them. A song that never changes its layers (a reel's) may take a longer one. */
 export const LOOKAHEAD_S = 0.5;
 const PUMP_MS = 100;
+/** How long a layer coming back takes to come in, seconds: a long note it left ringing jumps back no faster, a pop. */
+const LAYER_IN_S = 0.05;
 /** How long a hush takes to fall silent, seconds. */
 const HUSH_S = 0.1;
 /** The music's trim under its volume: the FM bank's oscillators sum hot. */
@@ -316,7 +318,7 @@ export class SongPlayer {
     this.changes = [...this.changes.filter((change) => change.at < when), { at: when, roles }];
     const beat = (this.playing?.secondsPerTick ?? 0) * TICKS_PER_BEAT;
     for (const [role, layer] of this.layers)
-      layer.ramp.to(roles.has(role) ? 1 : 0, when, roles.has(role) ? 0.005 : LAYER_FADE_BEATS * beat, now);
+      layer.ramp.to(roles.has(role) ? 1 : 0, when, roles.has(role) ? LAYER_IN_S : LAYER_FADE_BEATS * beat, now);
   }
 
   /** The layers playing at `time`. */

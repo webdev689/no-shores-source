@@ -277,11 +277,16 @@ class StandBuffer extends StandIn {
     target.set(this.getChannelData(channel).subarray(start, start + target.length));
   }
   /** shortcut: its samples are copied to the page, not moved, so the game still reads them; were the page's memory
-   *  to tell, move them once the game is found never to read a buffer it has played. */
+   *  to tell, move them once the game is found never to read a buffer it has played. The copy itself is moved, never
+   *  copied a second time on its way. */
   override ship(): void {
     if (this.shipped) return;
     this.shipped = true;
-    link?.say(['buffer', this.id, this.channels.map((data) => data.slice()), this.sampleRate]);
+    const copies = this.channels.map((data) => data.slice());
+    link?.say(
+      ['buffer', this.id, copies, this.sampleRate],
+      copies.map((copy) => copy.buffer),
+    );
   }
 }
 

@@ -57,8 +57,13 @@ async function decodedMeasured(audio: BaseAudioContext, bytes: ArrayBuffer) {
   return { buffer, measured: measuredOf(channelsOf(buffer), buffer.sampleRate) };
 }
 
-/** Whether a cue is fetched as soon as the sound wakes: the short sounds of play, not the ambience or the story's. */
-export const fetchedAtWake = (id: string): boolean => !id.startsWith('amb.') && !id.startsWith('story.');
+/** The ambience's cues heard as play's own short sounds too: a common drop's chime. */
+const PLAYED_TOO = new Set(['amb.breach.crystal']);
+
+/** Whether a cue is fetched as soon as the sound wakes: the short sounds of play, not the ambience or the story's,
+ *  so none of play's is silent the first time it is heard. */
+export const fetchedAtWake = (id: string): boolean =>
+  PLAYED_TOO.has(id) || (!id.startsWith('amb.') && !id.startsWith('story.'));
 
 /** A sound's files: a Freesound pick's one, or each variant of one of DFO's own. */
 export const keysOf = (sound: { readonly key: string } | { readonly keys: readonly string[] }): readonly string[] =>
