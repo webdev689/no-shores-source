@@ -183,8 +183,9 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
 - **The climb to level 20.** A character's level asks 1,000 times the level for each to 5 (10,000 XP), then more
   each level (27% more for each past 4), 654,000 in all, some 17.5 hours of the patrol zone's XP
   ([[The Climb to Level 20 Takes 15 to 20 Hours, Slower Past the First Levels]]; `power::xp_for_level`). A ship's and
-  an officer's levels keep the old climb, 1,000 times the level each, 190,000 to 20 (`crew_xp_for_level`). A save kept
-  before the slower climb is moved onto it as it is read, at its level and as far toward the next (`power::slowed`).
+  an officer's levels ask 1,000 times the level each, 190,000 to 20 (`crew_xp_for_level`). A save without the slower
+  climb's mark (`slower_climb`) is moved onto it as it is read, at its level and as far toward the next
+  (`power::slowed`).
 - **Level and Prestige.** XP alone reaches level 20. Past it, the Prestige of the four armour pieces worn sets the
   level, to 30 ([[Prestige Stays as Built, With a Costly Infusion]]).
   A Rare at level 20 carries 13 to 15, a Legendary 18 to 27 (a Breach's to 28 from Normal, to 30
@@ -334,7 +335,7 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   ([[The Stranger Welcomes the Player, and a Quest Walks Them Round Overlook]]), dressed by the prologue's end in
   plain clothes (below); the Test Ground's player, and the
   scripted players that try the public events, wear a level 1 Normal sword and level 1 Normal armour
-  (`Character::kitted`). A character kept before keeps its gear.
+  (`Character::kitted`). A kept character keeps its gear.
 - **Each player's gear** is held by the room they are in ([[Server]]), a new character's as they join, and sent to
   them alone whenever it changes, every column of every item spelled out so the browser draws it without the rules.
 - **Furniture** ([[Decorating]]). A character also keeps the ordinary pieces of furniture they hold, by catalogue id
@@ -505,7 +506,7 @@ shape.
     had once, never from a Vestige or a ware ([[Breaches]], "Rewards").
   A piece given its own way stands in no Vestige's pool nor Shape's (`Catalogue::vestige_pool`).
 - **Taken back out.** Every Atheric the character has ever held (`named:<id>` in the Compendium's record, or held now)
-  is taken back out of the Compendium as Destiny 2's Collections give an exotic back ([[Interface]], "Compendium"):
+  is taken back out of the Compendium as Destiny 2's Collections give an exotic back ([[Menu]], "Compendium"):
   ask 104 names it by its catalogue id in `named`, anywhere on foot with no counter (`gear::compendium`). A weapon
   costs 10,000 Aurem and 3 Weapon Essence, an armour piece 6,000 Aurem and 3 Armour Essence, a ship's module 6,000
   Aurem and 3 Heartwood: the Essence what a dismantled Atheric gives back, so taking one out to dismantle it makes
@@ -572,7 +573,7 @@ DFO's spoils ([[Pick - Loot Drops]]), with no Ammo crate ([[Ranged Picks Off and
 - **What drops.** For each player who earned a kill: their Vestiges, if any dropped (by its rank, "Vestiges" above),
   and their items as themselves ("Commons drop as themselves", "Items as themselves"); an Ammo box by the foe's rank
   (Minor one in five, Major 35 in 100, Elite 60 in 100, a Miniboss or a Boss always) (`room::drops`).
-- **At sea** ([[Naval Combat]], "How a fight ends"), what floats where a captain's ship sank is the same law's: a
+- **At sea** ([[Sinking and Boarding]]), what floats where a captain's ship sank is the same law's: a
   ship drops as one foe of its rank and level does, its Vestige and Ammo box in the first piece laid for each
   player, and a boarded hold as one foe a rank higher, items from a Miniboss or a Boss kept as on land; every piece
   holds the ship's salvage ([[Ship Power]]). A kill on a boarded deck leaves no Vestige or item: the hold is the
@@ -709,7 +710,7 @@ are not among them: a keeper is reached across their counter, and the marks over
   leaves the mail unsaid. A post makes room for its own letter only, so a mailbox a later build kept fuller loses no
   more than one letter a post. 50 is more than the carried ten and the vault's twenty Vestiges together, and keeps a
   save far under what the [[Accounts]] keep.
-- **Taking.** At the mail counter in Overlook's plaza only ([[Interface]], "The social space's counters"), free: 71
+- **Taking.** At the mail counter in Overlook's plaza only ([[Counters]]), free: 71
   takes one letter by its number in `item`, its Vestige into the carried ten or its item into its slot's nine, each
   numbered anew; refused while there is no room ("Vestiges full.", "Slot full."), and a letter not there is refused as
   "No such letter." 72 takes every letter there is room for, oldest first, leaving the rest, and is refused only when it
@@ -723,7 +724,7 @@ are not among them: a keeper is reached across their counter, and the marks over
 - **Capacity.** A Ranged loadout carries shots: a bow 30, a crossbow 15, a pistolet 12, a double pistolet 18, a
   thunderlock 8 (`gear::ammo`, [[Ranged Picks Off and Melee Kills, After Vermintide]]). The character keeps the
   ammunition as a share of the full capacity, in 720 parts every capacity divides, so another Ranged weapon worn keeps
-  the same share; a character kept before ammunition reads full.
+  the same share; a save with no ammunition kept reads full.
 - **Spent.** Each shot spends one shot's parts; at none the weapon will not fire ([[Combat]], "Shots"). Foes never run
   dry.
 - **Back.** Only an Ammo box gives any back, a quarter of the capacity, at least one shot of any kind, but for the
@@ -747,7 +748,7 @@ the factions' counters are in [[Factions]].
   mace & shield, double mace, flail, warhammer, great axe and staff) and every Ranged one (the bow, crossbow,
   pistolet, double pistolet and thunderlock), each drawn on the figure and in first person. Their screens show them
   under "To start": the Armorsmith's first, the Weaponsmith's after her day's wares, or first while her gift is owed
-  ([[Interface]], "The keepers' rows"). A smith's stock is numbered the day's six first, then the starter stock
+  ([[Counters]], "The keepers' rows"). A smith's stock is numbered the day's six first, then the starter stock
   (`gear::vendor::stock`).
 - **The keepers' gifts**
   ([[Keepers Give Gifts, the House Arts Come With a Horde, Escorts Ride, and the Horse and Ship Are Taught]];
@@ -797,12 +798,12 @@ the factions' counters are in [[Factions]].
 ## Emblems
 
 An emblem is a cosmetic after Destiny's ([[Cosmetics Follow Destiny, Shown in Many Places]]): a sign and the nameplate
-it heads, shown beside a player's name wherever others see it ([[Interface]], "Emblems"). Its catalogue is
+it heads, shown beside a player's name wherever others see it ([[Emblems]]). Its catalogue is
 `content/gear/emblems.json`, numbered by its order on the wire, each with a name, a rarity, words, where it comes from
 and its art (`gear::emblems`).
 
 - **Kept and worn.** A player keeps every emblem they have had, as Destiny's kiosks kept them, and wears one, both in
-  their character; a character kept before emblems reads with the starting one, one wearing an emblem it does not
+  their character; a save with no emblems reads with the starting one, one wearing an emblem it does not
   keep wears the starting one, and an emblem gone from the file is let go of as the character is read (a worn one
   giving way to the Plain Sail) ([[The Emblems Are Gone Through One by One]]).
 - **Where each comes from** (`EmblemSource`): the Plain Sail at the start; the Founder's to every character while
@@ -884,13 +885,13 @@ the Tack in
   of the counters asks the player to speak with her, and that goal's own reward (`"horse": true` in
   `content/quests/quests.json`) is the Bay Horse, given by the room as she is spoken with at her counter, for
   nothing. It is worn in the Mount slot, or carried where one is worn already, and never a second: one who keeps a
-  Bay already is given none. A character already past that goal is given nothing new. A character kept while coats were
-  cosmetics is given, as it is read, a horse in the pack for each coat it kept and the one it wore worn in the Mount
-  slot; one kept before cosmetics wore the Bay, so it is given the Bay Horse worn. The coats leave its cosmetics, and a
-  room with horses marks every character's cosmetics (`horses`), so this is done once: a coat found beside the mark is
-  what a room from before horses wrote back as its own default, and is dropped, so a room rolled back and forward gives
-  no horse; a coat bought from the older room meanwhile is dropped with it, and a character made there is read as one
-  from before horses (the Bay worn). A room rolled back past the welcome to Overlook resets an opening task it does not
+  Bay already is given none. A character already past that goal is given nothing new. A save whose
+  cosmetics hold coats and lack the horses' mark (`horses`) is given, as it is read, a horse in the pack for each coat
+  it kept and the one it wore worn in the Mount slot; a save with no cosmetics reads as wearing the Bay, so it is given
+  the Bay Horse worn. The coats leave its cosmetics, and every room with horses writes the mark, so this is done once:
+  a coat found beside the mark is a room without horses writing back its own default, and is dropped, so a room rolled
+  back and forward gives no horse; a coat bought in the rolled-back room is dropped with it, and a character made there
+  is read as unmarked (the Bay worn). A room rolled back past the welcome to Overlook resets an opening task it does not
   know to its own first, so a new character rolled back and forward reads on "Hear the three houses": the round of the
   counters and the gifts it had not yet given are lost to it.
 
@@ -1121,7 +1122,7 @@ Officers ashore fight beside their player, as DFO's crew companions did
   as it lands (`Room::shot_loosed`), so Gullwing's arrow leaps though Gullwing is put away as it flies.
 - A leap, a burst, a bite or a shot struck again is a share of its blow as it struck: a blow on a foe four or more
   levels above its player does nothing ([[Gear]], "Kills"), so it sets off none.
-- The menu ([[Interface]], "The menu") shows gear on foot in a room; offline, no room keeps
+- The menu ([[Menu]]) shows gear on foot in a room; offline, no room keeps
   gear, so it says so. The Test Ground keeps its own panel, with the grants.
 - Gear is kept between visits only in the game's node rooms, for a page with a session ([[Accounts]]).
 - A look is chosen, not drawn for each item: by a rolled item's rarity, level, name and number, a named item's

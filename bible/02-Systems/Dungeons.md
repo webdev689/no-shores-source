@@ -1033,8 +1033,8 @@ as standing none (`readDungeon`).
   `Snapshot.cache` and facing its way, fitted to 0.9 by 0.5 m, its lid shut or open to 77 degrees.
 - **The chests to find** (`chestsMesh`, `finds.ts`): the cache's chest at each the room stands for the player, centred
   where it stands, built in one mesh, lit by the torches, a vault's with its hinge and latch in the heroic chest's
-  gold (`COLOUR.gold`, lit as a surface) where a plain one's are iron; one the player opens swings its lid over 0.6 s
-  to the model's 77 degrees, short of upright, coming no nearer the wall behind it than 0.36 m, clear of the kits there,
+  gold (`COLOUR.gold`, lit as a surface) where a plain one's are iron; one the player opens swings its lid open over
+  0.6 s as the cache's, short of upright, coming no nearer the wall behind it than 0.36 m, clear of the kits there,
   none more than 0.3 m proud (`foundChest`), and stands open 4 seconds before it goes. The hidden vault's wears silver
   with a pale sheen of its own where a vault's is gold; the room sends it only once a wall of its room is broken.
 - **The hidden vault's walls** (`dungeonBreakables.ts`, from the layout's `breakables`): each standing in its doorway
@@ -1133,9 +1133,9 @@ as standing none (`readDungeon`).
   hall's floor under the open air but not beyond it. Within a storey, as on one, a light reaches through walls up to
   its reach.
 - A landmark's storey is its first solid's (the wire gives a landmark no height of its own).
-- What a dungeon costs (natively, in release, `load_of_opening_the_deepest_dungeons`): over the 18 Elite Dungeons,
-  the slowest forge 6 ms (three storeys, 4,608 cells) and the slowest opening, ground, navmesh bake, garrison and
-  encounters, 172 ms (three storeys, 6,912 cells). A five-storey dungeon's cost is unmeasured.
+- What a dungeon costs: `load_of_opening_the_deepest_dungeons` (`room-wasm/src/load_tests.rs`, ignored, run by hand
+  in release) prints the slowest forge and the slowest opening (ground, navmesh bake, garrison and encounters) over
+  the 18 Elite Dungeons, the largest and deepest a room opens.
 - The navmesh reads its ground between the cells' centres, but never blended across an edge higher than a body's
   step (`edged_height_at`), so a path over a room standing on a room below keeps to its own floor.
 - The dread is drawn by cell, not round the props: a mark or eyes may stand on a wall behind a prop, and a pool under
@@ -1162,7 +1162,7 @@ as standing none (`readDungeon`).
 - The clusters take the eye's matrix to be a centred perspective, as `fromEyeMatrix` makes it; a lens shifted off
   centre would leave their bounds short on one side.
 - A room can lay no props where nothing of its purpose fits: over 2,000 dungeons, 10 end rooms and 28 of 19,866 other
-  rooms lay none; over the 9 patrols' 27 dungeons, 2 end rooms at most and no other room.
+  rooms lay none.
 - No fountain or cart is laid: each is wider than a cell.
 - A caverns wall set spans most of its wall and its whole height, so wherever one stands, at most every third cell
   along a cave room's straight walls, that wall is drawn as flat rock.

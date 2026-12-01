@@ -92,6 +92,8 @@ code:
   - client/src/game/widowsWalk.ts#WalkView
   - client/src/game/widowsWalk.ts#walkBanner
   - client/src/city/doorModule.ts#lightDoorModule
+  - client/src/game/welcome/kerraCall.ts
+  - client/src/game/welcome/framing.ts
 ---
 # Quests
 
@@ -211,10 +213,42 @@ order:
 6. **Take Thule's orders to Kerra**: a `talk` with the stranger, its scene `kerraOrders`; it pays a Rare torso piece and
    90 Aurem beside the mission's clear.
 
-A story's word with the stranger is said by Kerra's call in Overlook, face to face ([[Interface]], "Kerra's call"),
+A story's word with the stranger is said by Kerra's call in Overlook, face to face ("Kerra's call", below),
 never by the roads' lines: the page's lines leave out each story quest's `begin` and the scene of each of its `talk`
 goals to the stranger (`calledScenes`). Every other scene of the story is said as a road's is, from the story's own
 file.
+
+### Kerra's call
+
+When the story asks a word with the stranger (the first mission's first task, and its last, Thule's orders) and the
+player stands in Overlook's social space with nothing else said or waiting its turn, no menu or held map up, no fight
+and no veil up, Kerra comes to them (`welcome/kerraCall.ts`, [[Mission 1 as Claude Builds It]], "Kerra's call"). The
+roads' scenes wait while her words or a reel hold the view, but are said as she walks in; one begun then, she waits
+before the player until it ends; a menu opened mid-call holds her words where they stand, and none opens under a reel.
+She sets out 11 m off, from the way to the town's middle (else the first way round of dry ground on the player's floor,
+every metre of it in clear sight of them), and walks at the stranger's pace to 2.2 m before them; the player is turned
+to see her come, never finding her beside them. From the moment she sets out the keys are held, as for the welcome after
+the shore: no key moves, looks or acts but Continue, Escape and the menu keys, so W and S walk no one while her replies
+wait (they move the choice, [[Speech]]). The town's murmur draws back (every other one of its folk heard) and the
+story's theme rises softly in its quiet layers.
+
+As she stops before them they are framed face to face as after the shore (`framing.ts`), the pair's lamp over them,
+the HUD hidden as in any cutscene. Her greeting is said in the dialogue box; for her first talk her own line leads into
+the introduction, and once it is moved on (Continue, or Auto's hold) the reel plays as a scene
+(`game/reels/reelPlayer.ts`, the owner's timing in
+[[Mission 1 Is Claude's to Build in Full, Its Introduction Runs Longer, and Hask Wears Tithe Gear]]):
+the framed pair fades to black over 1.2 s as the town's murmur falls away; the
+black holds 0.6 s as the first plate's sounds and the story's song come in; the first plate rises out of it over 2.5 s,
+its pan already moving; her lines are captions under the plates; after the last line the last plate holds 2 s, falls to
+black over 2 s, the black holds 0.8 s, and the pair fades back in over 1.5 s, the town's sound returning. Held
+Continue (the hint names its key, or the pad's button) or a touch held anywhere skips, keeping each fade at 0.6 s, never
+a cut; a hold carried in from before the reel skips only once let go and pressed again. Her ask follows with the
+player's replies under its last line until carry on. The keys and the HUD stay held throughout. The room is
+then asked to hear the word, the view eases back over the player's shoulder in 2.4 s, the keys are theirs again, and
+she walks back toward the town's middle, let go once out of sight (or after 40 s). Her orders at the mission's end are
+staged the same way, her scene alone; Thule's orders play after Hask's fall only where it is said in the dig's run.
+Leaving the place ends the call at once; a word not yet heard brings her again on return. Each word is called once a
+page.
 
 ## The opening
 
@@ -443,7 +477,7 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
 
 ## In the browser
 
-- **The Journal** shows the roads as story missions ([[Interface]], "Journal";
+- **The Journal** shows the roads as story missions ([[Menu]], "Journal";
   [[The Journal Holds the Quests, the Bounties at Its Side and the Timers at Its Top]]): a card for the quest walked,
   at its task, and one for each quest done, in the file's order, each its name, the first line its `begin` says, and
   its task's number and words; nothing from a word not on the player's own character. A quest under way is clicked to
@@ -466,14 +500,14 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
   [[Every Line Reads as Spoken, and the Lore Is Detailed, Mysterious and Gripping]].
 - **Speaking with a keeper**: within reach of a counter that a `talk` goal of the task names, or whose keeper offers
   the quest walked while it waits, the offer reads "Speak with" and the keeper's name; pressed, it opens their screen
-  ([[Interface]], "The social space's counters"), which asks 64 as it opens and says the goal's scene there as the room
+  ([[Counters]]), which asks 64 as it opens and says the goal's scene there as the room
   meets it, or shows the quest's card with Acquire. Otherwise the counter opens as before.
 - **A quest offered**: while it waits, the tracker shows its name, "Acquire it" and the keeper's goal words, its mark
   leads to their counter and their keeper is lit; once acquired, the keeper's screen shows it as a small tile beside the
   crest, its card, its boxes ticking, on the pointer, the keys or a tap, until it is done. The Journal's card of a quest
   shows the same card in its hover card, a quest done with every box of its last task ticked, one waiting saying whom it
   is acquired from (`bookCard`); the tracker's steps wear the card's box.
-- **What is noticed**: a quest acquired shows in the Acquired feed under its banner ([[Interface]], "Acquired"); it,
+- **What is noticed**: a quest acquired shows in the Acquired feed under its banner ([[Menu]], "Acquired"); it,
   each step done and a quest done, each gift and each Art, Tenet or core a
   road gives, stand as notices at the foot of the screen (`stepsBetween`, `giftsBetween`).
 - **Marks**: every objective has a waypoint on the compass, on land and at sea, its distance under it, and on foot a
@@ -593,7 +627,7 @@ finished for good (`finish_quest`).
   counts to one or more, a talk names a keeper, a storm its node, place and climate, a step of pieces counts to them.
 - **On the page.** The wire carries each quest held or finished with its step, count and the pieces held (`gear.fbs`
   `GearAthericBounty`). The Journal's card, the keepers' offers, the told finds and pieces and the Compendium's text
-  are [[Interface]]'s ("Journal", "Keepers", "Acquired", "Compendium").
+  are the [[Menu]]'s ("Journal", "Acquired", "Compendium") and the [[Counters]]'.
 
 ## Hidden missions
 

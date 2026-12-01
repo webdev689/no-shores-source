@@ -334,9 +334,9 @@ through the dusk with the lamps ([[Sky]], "Lamps at sea").
 - **Far.** Past 45 m a lit ship shows up to four of her lanterns (her first, her last and spread between) as warm points
   over the water, fading in over 45 m, half a metre across or 0.004 of their distance, whichever is more, so a ship
   reads across the sea at night as her lanterns (`GlowPoints`).
-- **Seen by them.** By night a lit ship is spotted to 650 m and a dark one only to 220 m: by the captains in a fight,
-  the player's marks, a player joining a clash, and a hostile ship choosing whom to come for ([[Naval Combat]], "Night
-  sight"). A dark ship drawn past it is still clicked and chased
+- **Seen by them.** By night a lit ship is spotted far and a dark one only close ([[Naval Combat]], "Night sight"): by
+  the captains in a fight, the player's marks, a player joining a clash, and a hostile ship choosing whom to come for. A
+  dark ship drawn past it is still clicked and chased
   ([[The Sea Fight's Camera Keeps Its Zoom, and a Hostile Ship Seen by Night Is One to Click]]).
 
 ## Its deck

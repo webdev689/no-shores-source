@@ -389,15 +389,15 @@ third person, the forge's figure and the first person's hands, and the Test Grou
   gathered it, until it returns for them; a place the room stands no node at shows only its dressing. No ring or beam
   marks a node: the glass stands over its picture (above). Each chest standing for them in a patrol stands as a public
   event's plain chest and its lid, the owner's chest from DFO built in code ([[Pick - Chest]], `foundChestProps`), its
-  front looking the way its place faces; one the room says it paid them for swings its lid open to 77 degrees over
-  0.6 s, its Vestige poured out as its mouth opens ([[Gear]], "Drops"), and stands open 4 seconds before it goes, the
-  interface's open sound and the chest's clunk heard as an event chest's; one that moves on goes at once (`finds.ts`).
-  Each drop lying for them, online or alone, hovers, a Vestige as its crystal, under its rarity's line
-  (`combat/drops.ts`; [[Gear]], "Drops"), taken by walking over it.
+  front looking the way its place faces; one the room says it paid them for swings its lid open over 0.6 s
+  ([[Dungeons]], "The cache"), its Vestige poured out as its mouth opens ([[Gear]], "Drops"), and stands open 4 seconds
+  before it goes, the interface's open sound and the chest's clunk heard as an event chest's; one that moves on goes at
+  once (`finds.ts`). Each drop lying for them, online or alone, hovers, a Vestige as its crystal, under its rarity's
+  line (`combat/drops.ts`; [[Gear]], "Drops"), taken by walking over it.
 - **E** uses what is within reach and reached as the room judges it, nothing through a wall or from another floor
   ([[Gear]], "What a player reaches"), shown as Destiny shows it, a keycap and the deed low in the middle of the view
   (`UsePrompt`): at a counter, or within 3 m of Shape while he is here, it opens the keeper's screen in the menu
-  ([[Interface]], "The social space's counters"), and at the bounty board its bounties, offered as "The Bounty Board:
+  ([[Counters]]), and at the bounty board its bounties, offered as "The Bounty Board:
   the day’s bounties"; within 2.5 m of a chapter of the lore lying there for the player it reads "Read" and its
   book's name, and asks the room to find it ([[Lore]]); within 2.5 m of a node it reads "Hold to gather" and its
   resource, and held it asks the room to gather it (`GatherHold`): a ring traced round the keycap's edge fills over the
@@ -433,10 +433,9 @@ The room keeps each rider's horse ([[Server]], "Horses";
   not holding E, once in its 3 s wait. E held into a revive gets a rider down for it. A ride the room has not taken
   within 2 s, the horse still standing on its word, is let go of, so the page never rides where the room does not.
 - **The whistle.** The mount key on foot with a horse worn whistles (`whistle.ts`, `mountAsked`) where the room would
-  let it, standing still on the ground, doing nothing of the fight's, casting nothing and the horse not already on its
-  way: the weapon put away, two seconds standing still, the figure in the forge's `whistle` where it draws the dress
-  whole, else standing as it is; moving, leaving the ground, a fight's action, a cast or a fall stops it, as the room
-  stops its own. The room is asked once as it begins (ask 102); one stopped in the frame it began is asked of no one.
+  let it, and stops where the room stops its own ([[Server]], "The whistle"): the weapon put away, two seconds standing
+  still, the figure in the forge's `whistle` where it draws the dress whole, else standing as it is. The room is asked
+  once as it begins (ask 102); one stopped in the frame it began is asked of no one.
   On a ship's deck the key does nothing (`deckControls`). The whistle sounds two rising notes made on the page's
   oscillators (`whistleSounds.ts`: 1250 to 1650 Hz for 0.3 s, then 1500 to 2400 Hz for 0.55 s with a 6 Hz warble), heard
   at the player as it begins and at every other player the room shows whistling, as loud as it is within 10 m and none
@@ -617,7 +616,7 @@ sails out from its berth ("Landings").
   helmsman stands at the wheel and it sails on; at rest the player simply leaves it. At its wheel the offer Take the
   helm (E) takes it again, and once the room agrees the view pans back up. A fight that begins calls the player
   straight back to the helm.
-- **Boarding** ([[Naval Combat]], "The fight on a struck deck, on the page";
+- **Boarding** ([[Sinking and Boarding]], "The fight on a struck deck, on the page";
   [[A Boarded Deck Is Won by Its Crew, Its Flag and Its Captain, After Black Flag]]). In a fight, a captain who struck
   alongside (within 30 m, both under 2 m/s) is boarded with E. Once the sea room has the player on the captain's deck
   the view is theirs on foot there, as on land, among the captain's crew and beside every other boarder, the deck riding
@@ -639,10 +638,10 @@ sails out from its berth ("Landings").
   walking and pausing about its deck as the Sloop's do, clear of the wheel. A hull carries its own number of hands:
   the Sloop 3, the Schooner 4, the Brig 5, the Frigate 6. On a Grey Tithe ship the Tithe-Mate stands at the
   wheel in the roster's dress, and on a Grey Tithe Boss's Captain Brannoc Thule; its hands wear the dress of the deck
-  crew its boarders meet ([[Naval Combat]], "Its deck"), its lead (a Major's or an Elite's Bosun) first, then its plain
-  hands in turn. Everyone aboard keeps their weapons sheathed. Another player's ship and a friendly ship, the room's
-  too, carry a plain master and plain hands, as the player's own stand-ins look; seen from land, the friendly ships
-  passing carry theirs too. A figure is drawn only while it would stand 4 pixels tall or more on the picture
+  crew its boarders meet ([[Sinking and Boarding]], "Its deck"), its lead (a Major's or an Elite's Bosun) first, then
+  its plain hands in turn. Everyone aboard keeps their weapons sheathed. Another player's ship and a friendly ship, the
+  room's too, carry a plain master and plain hands, as the player's own stand-ins look; seen from land, the friendly
+  ships passing carry theirs too. A figure is drawn only while it would stand 4 pixels tall or more on the picture
   (`figureReach`): about 250 m off on a 720-pixel picture through the sea's field, as many times farther as its ship is
   drawn larger. The nearest are drawn first, 40 at most a frame across every other ship. In a fight they follow the
   fight ([[Naval Combat]], "How it looks").
@@ -676,7 +675,7 @@ sails out from its berth ("Landings").
   snapshot's `taken`). Coming within 750 m of such a fight, or of one with other players in it, joins it the same way,
   every captain in it under their own plate, the friendly one's in the players' blue beside the player's. Afloat after,
   it sails on where the room has it, for its port.
-- **The sea's word** (`seaWord.ts`, [[Naval Combat]], "How a fight ends"). Each line stands as a notice (DFO's toast,
+- **The sea's word** (`seaWord.ts`, [[Sinking and Boarding]]). Each line stands as a notice (DFO's toast,
   `plus/notices.ts`) for 6 s, several at once: who joins the fight ("Player 4 joined the fight.", "The Tithe Schooner
   joined the fight.", its hull as the room tells it), a captain striking ("The Tithe Brig gives up.
   …"), the boarding ("Boarders away."), a piece of what floats gathered that gave nothing ("No room for the chest.";
@@ -874,7 +873,7 @@ marks and arcs give their light, at sea a fight's puffs, which is added over the
 scene's pixels ([[Test Ground]], "The attack feel"), under the first person's hands. Its first pass is begun only once
 something draws light into it, so on a frame where nothing gives light none of its four passes is made.
 
-**The resolution.** The scene draws at the resolution chosen in Settings ([[Interface]], "Settings"): Auto (the
+**The resolution.** The scene draws at the resolution chosen in Settings ([[Menu]], "Settings"): Auto (the
 first), or 100%, 85%, 75%, 67% or 50% of the canvas's pixels each way, and never more pixels than 3840 by 2160
 (`sceneSize`), so a 5120 by 2880 canvas draws at 3840 by 2160 even at 100%, its targets about 365 MB with four samples
 a pixel. Smaller than the canvas, the scene draws into a picture of its own, stretched over the canvas with each pixel
@@ -957,7 +956,7 @@ plants, the figures and the ships (the wrecks too) are then lit through both, so
 land's light thrown back onto its sides: the near map's sharp shadows hold inside its square and give way to the far
 map's toward its rim, and those fade out toward the far square's own, about 2 km ahead. So from the plaza the city below
 is shadowed as far as its masses stand. From more than 400 m over the ground, at sea or over an island's side, no
-shadows are drawn, nor anywhere with Settings' Shadows off ([[Interface]], "Graphics").
+shadows are drawn, nor anywhere with Settings' Shadows off ([[Menu]], "Graphics").
 
 **The far map is kept** from frame to frame (`shadowCache.ts`). Its square stays where it was drawn until where the eye
 would set it is 37.5 m off (32 of its texels: a walk of that far, or a turn of some 2.4 degrees), and its sun until the
@@ -1013,8 +1012,7 @@ the arriving player's view blinks open: dark for 0.3 s, open to 15% dark by 0.5 
 
 ## Limits
 
-- A save the game makes as the tab closes is sent from the worker to the page's storage. A closing test page still
-  stored it; whether a real tab's close always does is unchecked.
+- A save the game makes as the tab closes is sent from the worker to the page's storage.
 - The samples of a sound the game fills itself are held twice: copied to the page, not moved. A recording is held
   once, on the page, the worker keeping only its shape and how it measures ([[Interface]], "How recordings load").
 - A browser that cannot hand its canvas to a worker says so and does not start.

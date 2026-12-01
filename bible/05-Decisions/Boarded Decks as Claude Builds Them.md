@@ -7,8 +7,8 @@ status: in force
 
 The owner decided [[A Boarded Deck Is Won by Its Crew, Its Flag and Its Captain, After Black Flag]] and, asked who
 sets the numbers, answered "Claude sets them", then "I want you to build this to 100% and not come back until its
-perfect". Everything below is Claude's, and the owner may change any of it. How it works is in [[Naval Combat]], "Its
-goals".
+perfect". Everything below is Claude's, and the owner may change any of it. How it works is in [[Sinking and Boarding]],
+"Its goals".
 
 | Call | Choice |
 |---|---|

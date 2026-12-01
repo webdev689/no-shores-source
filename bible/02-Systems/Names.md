@@ -102,6 +102,5 @@ run it again with `substr(id, 25, 8)` and `substr(id, 25, 4)` in place of each `
 - A few ordinary words hold a blocked root and are refused, such as Scunthorpe, shiitake and "the pen is". Their
   players choose another.
 - A player cannot rename themselves. A renamed account keeps its new name until the owner renames it again.
-- Usernames kept before the look-alike check that look alike keep their names. Only the oldest of them holds the
-  skeleton.
+- Kept usernames that look alike all keep their names. Only the oldest of them holds the skeleton.
 - A reserved word in the middle of a name passes ("Ray Admin Bob").

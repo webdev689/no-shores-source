@@ -53,7 +53,7 @@ are in [[Crew]].
   nodes cost Aurem and its own two common materials (guns iron and timber, hull timber and iron, sails canvas and
   timber, rigging canvas and iron) where the gear asks for fragments and a resource, and Heartwood where it asks for
   Essence. Dismantled, a module gives back Aurem, twice the fragments the gear would in its first material, and its
-  Essence as Heartwood. They stand on the inventory's Materials shelf, not the ship's panel ([[Interface]],
+  Essence as Heartwood. They stand on the inventory's Materials shelf, not the ship's panel ([[Menu]],
   "Inventory"; [[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]).
 - **Infusion** (`ship::infuse`): a carried module of the same kind and a higher level fed into a kept one raises it
   to the fed one's level; the kept one keeps its rarity, nodes, choices and experience, the fed one is gone. Each
@@ -119,7 +119,7 @@ are in [[Crew]].
   fitted, so a captain's carries none of these. The trim's numbers cross in the gear message beside the rest.
 - **Its hands.** The player's ship carries its hull's men, the Sloop ten ([[Crew]], [[Shipyard]]): balls cut them down
   as a captain's are, a thinned crew reloads its guns slower (whole, at the pace one player alone always loaded them),
-  and the sea keeps the share left until a port city repairs it ([[Naval Combat]], "How a fight ends").
+  and the sea keeps the share left until a port city repairs it ([[Sinking and Boarding]]).
 - **What a fight pays.** A captain going down pays as twenty-one kills of a foe of its rank would (so an hour at
   sea sits in the band beside a patrol zone's: [[Activities]], "The band"), at its level, raised by
   the sea's tier (`reward_sinking`, `SINKING_KILLS`): its XP to the ship, its fitted modules and every officer aboard,

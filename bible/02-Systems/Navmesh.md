@@ -110,7 +110,7 @@ say.
 the room runs: twelve rows of the ground sampled a slice, then the voxels, the walkable floor, its erosion, the links
 tried until their bodies have stepped 6,000 ticks a slice, the regions, the firing spots, the outlines and the polys.
 Each slice does what a bake at once does, in its order, so the mesh is the same to the bit. A place's square takes
-some 45 slices, each 15 ms at most natively (tested offline, over all 77 squares of the first landmass's nodes). The
+some 45 slices, each 15 ms at most natively over all 77 squares of the first landmass's nodes. The
 watershed visits at each level only the cells it reaches still without a region, and the ear-clip keeps each corner's
 ear between clips, trying again only those a clip can change, so neither grows with the square of the floor.
 
@@ -204,7 +204,7 @@ climbing after them, is fingerprinted natively (`crates/room-wasm/src/climb_door
   a puzzle's, an unseen step's watch, an escort's ambush, a foes' site's, a territory's among them: [[Enemies]],
   "Territories and runs") is baked the first time it is needed and kept, a slice a tick and one at a time (some 150 ms
   of work in all natively, over some 45 ticks), what waits on it standing the tick it is whole; where the node's own
-  square holds all the step stands things in, it is used instead. WebAssembly's cost is unmeasured. A larger square
+  square holds all the step stands things in, it is used instead. A larger square
   would hold more of a node, at a bake's cost. A zone that holds public events also bakes a rectangle round each of its
   grounds and joins it to the node's square as a part of one mesh: a path runs within one part, never from one to
   another, and a point is placed on whichever part has it nearest ([[Public Events]], with what it adds to the room's
@@ -226,7 +226,7 @@ climbing after them, is fingerprinted natively (`crates/room-wasm/src/climb_door
   (a social space's). Its links' tries step bodies through the movement rules' grid of blocks. On the
   Saltgrass Downs, its square moved to where its boxes stand thickest (1,093 of them), the room opens natively in
   about 168 ms bare and 202 ms among its boxes
-  (`cargo test --release -p room --test near_blocks -- --ignored --nocapture`, tested offline on an idle machine).
+  (`cargo test --release -p room --test near_blocks -- --ignored --nocapture` prints it).
 - A link is tried only from the highest floor beside a block's side, and off a block's top only where nothing stands
   over its edge. So a floor under a deck or a roof gets no link onto a block beside it, and its foes go round.
 - A link crosses one side. A wall too thin to stand on is crossed only where it is vaulted (1.2 m high and 0.8 m
