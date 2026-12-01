@@ -12,15 +12,14 @@ type Outfit = Walker['wornDress']['outfit'];
 
 /** What the display needs of the player's frame in a fight: whether a ranged weapon is out to fight with, whether the
  *  Ranged loadout is drawn on a body free to shoot (from the outfit shown, the pointer held or not), the reticle of the
- *  weapon drawn on a free body (none while none is), whether it aims, whether a swing or a dodge was pressed (the
- *  stamina flashes for one pressed with none), and whether its trigger was pulled (an empty gun clicks). */
+ *  weapon drawn on a free body (none while none is), whether it aims, and whether its trigger was pulled (an empty
+ *  gun clicks). */
 export interface PlayerFightFrame {
   readonly shooter: boolean;
   readonly ranged: boolean;
   readonly rangedDrawn: boolean;
   readonly reticle: Reticle | null;
   readonly aiming: boolean;
-  readonly pressed: boolean;
   readonly pulled: boolean;
 }
 
@@ -127,7 +126,6 @@ export class PlayerFight {
     this.tellArms(walker.wornDress.outfit);
     fight.look = walker.look;
     fight.dress = walker.lookDress;
-    const pressed = (armed && !shooter && controls.pressed('swing')) || (hands && controls.pressed('dodge'));
     // The sights (the crosshair and its shots) follow the weapon in hand, which the rules may not have taken up yet.
     const held = walker.shownDress.outfit;
     const drawnReticle = held.drawn && free && !player.mounted ? reticleOf(held.right ?? null) : null;
@@ -136,7 +134,7 @@ export class PlayerFight {
     const rangedDrawn = reticle !== null && reticle !== 'melee';
     // A ranged weapon drawn turns the pad's triggers round, on whichever page the player fights.
     BINDS.ranged = rangedDrawn;
-    return { shooter, ranged, rangedDrawn, reticle, aiming, pressed, pulled: ranged && controls.pressed('guard') };
+    return { shooter, ranged, rangedDrawn, reticle, aiming, pulled: ranged && controls.pressed('guard') };
   }
 
   /** Tells the fight the arms `outfit` holds, when they change. */

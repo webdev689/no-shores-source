@@ -18,9 +18,8 @@ const standing: FighterView = {
   arms: 0,
   health: 70,
   healthMax: 70,
-  stamina: 100,
-  poise: 0,
-  poiseMax: 35,
+  grace: 100,
+  graceMax: 100,
   target: null,
   action: { kind: 'idle' },
 };
@@ -139,7 +138,7 @@ test('a flinch plays its hurt frames once; a stagger reels through them forth an
   assert.ok(dress);
   const hurtFrames = new Set(
     Array.from({ length: 24 }, (_unused, tick) => {
-      const action = { kind: 'staggered', left: 60 - tick, cause: 'poise' } as const;
+      const action = { kind: 'staggered', left: 60 - tick, cause: 'felled' } as const;
       return shownMove(foeDoing(doing(action), null, dress, 1 / 60), frames, () => true).frame;
     }),
   );

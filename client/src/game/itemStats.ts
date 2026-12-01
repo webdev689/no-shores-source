@@ -90,15 +90,14 @@ export function intrinsicIdOf(item: Pick<GearItem, 'named' | 'rarity'>): string 
   return entry?.intrinsic && entry.rarity === rarity ? entry.intrinsic : null;
 }
 
-/** One number as its row shows it: its name, its value and the words for it, its bar's share (none for a count),
- *  whether less is better (a cost), and what it was against another item or choice, where one is set beside it. */
+/** One number as its row shows it: its name, its value and the words for it, its bar's share (none for a count), and
+ *  what it was against another item or choice, where one is set beside it. More is better on every row. */
 export interface StatRow {
   readonly label: string;
   readonly value: number;
   readonly said: string;
   readonly bar: boolean;
   readonly share: number;
-  readonly less: boolean;
   readonly from: number | null;
   readonly fromShare: number | null;
   /** The change's words, signed: "+2.1", "−0.4"; empty where nothing changes as shown. */
@@ -112,13 +111,12 @@ export interface StatSheet {
 }
 
 /** A number's row: its name, its field, the places it is shown to (a share shown in hundredths, as a percentage), its
- *  unit, whether less is better, and whether it is a count with no bar. */
+ *  unit, and whether it is a count with no bar. */
 interface Stat {
   readonly label: string;
   readonly field: Field;
   readonly places: number;
   readonly unit?: '/s' | ' m' | '%';
-  readonly less?: boolean;
   readonly count?: boolean;
 }
 
@@ -126,25 +124,26 @@ const MELEE: readonly Stat[] = [
   { label: 'Damage', field: 'impact', places: 1 },
   { label: 'Speed', field: 'rate', places: 2, unit: '/s' },
   { label: 'Reach', field: 'reach', places: 1, unit: ' m' },
-  { label: 'Poise', field: 'poise', places: 1 },
-  { label: 'Swing cost', field: 'stamina', places: 1, less: true },
+  { label: 'Grace', field: 'grace', places: 1 },
 ];
+/** What a melee blow it lands mends of its wielder's Grace, shown only where it mends some: a few points, no bar. */
+const MEND_ON_HIT: Stat = { label: 'Mend on hit', field: 'hitGrace', places: 1, count: true };
 const RANGED: readonly Stat[] = [
   { label: 'Damage', field: 'impact', places: 1 },
   { label: 'Aimed', field: 'aimed', places: 1 },
   { label: 'Fire rate', field: 'rate', places: 2, unit: '/s' },
-  { label: 'Poise', field: 'poise', places: 1 },
+  { label: 'Grace', field: 'grace', places: 1 },
   { label: 'Pace aiming', field: 'aimPace', places: 0, unit: '%' },
   { label: 'Ammo', field: 'ammo', places: 0, count: true },
 ];
 const BODY: readonly Stat[] = [
-  { label: 'Stamina back', field: 'staminaBack', places: 1, unit: '/s' },
-  { label: 'Dodge cost', field: 'dodgeCost', places: 1, less: true },
-  { label: 'Poise held', field: 'poiseHeld', places: 1 },
+  { label: 'Grace back', field: 'mend', places: 1, unit: '/s' },
+  { label: 'Dodge mend', field: 'dodgeMend', places: 1 },
+  { label: 'Grace held', field: 'graceHeld', places: 1 },
   { label: 'Healing', field: 'healing', places: 0, unit: '%' },
 ];
 /** What a weapon's finish moves of the body while it is drawn, shown with its own rows where it moves them. */
-const DRAWN: readonly Stat[] = BODY.filter((stat) => stat.field === 'dodgeCost' || stat.field === 'poiseHeld');
+const DRAWN: readonly Stat[] = BODY.filter((stat) => stat.field === 'dodgeMend' || stat.field === 'graceHeld');
 
 /** A number as its row shows it, rounded to its places (a share in hundredths, as a percentage). */
 const shown = (stat: Stat, value: number) => {
@@ -198,7 +197,6 @@ function rowOf(stat: Stat, stats: ItemStats, compared: ItemStats | null): StatRo
     said: wordsOf(stat, shown(stat, value)),
     bar: !stat.count,
     share: Math.min(1, value / top),
-    less: stat.less ?? false,
     from,
     fromShare: from === null ? null : Math.min(1, from / top),
     change: from === null ? '' : changeOf(stat, from, value),
@@ -228,7 +226,13 @@ export function sheetOf(
   const measures =
     stats.loadout === LOADOUT.none
       ? BODY
-      : [...(stats.loadout === LOADOUT.melee ? MELEE : RANGED), ...DRAWN.filter(moved)];
+      : [
+          ...(stats.loadout === LOADOUT.melee ? MELEE : RANGED),
+          ...(stats.loadout === LOADOUT.melee && (stats.hitGrace > 0 || (compared?.hitGrace ?? 0) > 0)
+            ? [MEND_ON_HIT]
+            : []),
+          ...DRAWN.filter(moved),
+        ];
   const notes: string[] = [];
   if (stats.loadout === LOADOUT.ranged && stats.flight === 0) notes.push('Strikes at once');
   const held = HANDS[stats.hands];

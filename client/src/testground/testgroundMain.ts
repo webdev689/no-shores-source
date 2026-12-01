@@ -547,7 +547,6 @@ async function start(): Promise<void> {
         groundAt: null,
         player: fighting.player,
         firstPerson: inFirstPerson,
-        pressed: shown.pressed,
         lost: link.lost,
         rejoining: link.rejoining,
         parryOpen: fighting.parryOpen,

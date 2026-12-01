@@ -144,7 +144,7 @@ test("a fighter's action: a swing as it sweeps to its blow, a wound-up blow as i
   assert.equal(actionCue(swinging(5), { kind: 'dodge', elapsed: 0, toward: [0, 1] }, 0), 'roll', 'cut short, no swing');
   assert.equal(actionCue(idle, swinging(18), arms(AXE)), null, 'first seen well past its blow');
   assert.equal(actionCue(windingUp(37), idle, arms(MACE)), 'swing.light');
-  assert.equal(actionCue(windingUp(10), { kind: 'staggered', left: 9, cause: 'poise' }, 0), null, 'cut short');
+  assert.equal(actionCue(windingUp(10), { kind: 'staggered', left: 9, cause: 'felled' }, 0), null, 'cut short');
   assert.equal(actionCue(windingUp(37, { feintAt: 30 }), idle, 0), null, 'a feint');
   assert.equal(actionCue(windingUp(39, { shape: 'aimed' }), idle, 0), null, 'a shot is heard as its shot');
   assert.equal(actionCue(idle, { kind: 'dodge', elapsed: 0, toward: [0, 1] }, 0), 'roll');

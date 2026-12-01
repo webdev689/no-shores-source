@@ -88,7 +88,7 @@ interface Overhead {
  *  so none covers another, and under the compass the boss bar of the Boss in the fight, who shows none over its
  *  head. */
 export class FoeBars {
-  readonly boss = new FoePlate({ poise: true, remembers: 'found' });
+  readonly boss = new FoePlate({ grace: true, remembers: 'found' });
   private readonly overheads = new Map<number, FoePlate>();
   /** Where each plate was last laid, kept for one fading out of the cone, which lays out nothing new. */
   private readonly places = new Map<number, { readonly lift: number; readonly front: number }>();

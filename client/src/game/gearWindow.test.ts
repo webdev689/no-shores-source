@@ -657,15 +657,15 @@ test("a node tried on an item's page shows on its bars what choosing it would ch
   open('character');
   click('slot-0', 2);
   const before = laidWords(ui);
-  assert.ok(before.includes('SWING COST') && !before.some((words) => /^\d+(\.\d)? [+−]/.test(words)));
+  assert.ok(before.includes('MEND ON HIT') && !before.some((words) => /^\d+(\.\d)? [+−]/.test(words)));
   const node = ui.boxOf('node-0-1');
   assert.ok(node, 'Weighted, bought beside the Light Grip chosen');
   frame([{ kind: 'pointer', x: node.x + 4, y: node.y + 4 }]);
   frame();
   frame();
   const tried = laidWords(ui);
-  assert.ok(tried.includes('12 +2'), `its blows fill a foe's poise 20% more (${tried.join(' | ')})`);
-  assert.ok(tried.includes('12 +1.8'), 'and a swing costs what Light Grip no longer takes off');
+  assert.ok(tried.includes('12 +2'), `its blows take 20% more of a foe's Grace (${tried.join(' | ')})`);
+  assert.ok(tried.includes('0 −3'), `and a blow mends none of the 3 Light Grip mended (${tried.join(' | ')})`);
   const open1 = ui.boxOf('node-1-0');
   assert.ok(open1);
   frame([{ kind: 'pointer', x: open1.x + 4, y: open1.y + 4 }]);

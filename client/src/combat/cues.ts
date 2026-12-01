@@ -104,13 +104,14 @@ const SAYS: Readonly<
   [EVENT.guardBroken]: { text: 'Guard broken', striker: true, great: true },
   [EVENT.dodged]: { text: 'Dodged', striker: false, great: false },
   [EVENT.perfect]: { text: 'Perfect dodge!', striker: false, great: true },
-  [EVENT.staggered]: { text: 'Staggered', striker: true, great: true },
+  [EVENT.staggered]: { text: 'Felled', striker: true, great: true },
   [EVENT.killed]: { text: 'Slain', striker: true, great: true },
   [EVENT.shieldBroken]: { text: 'Shield broken', striker: true, great: true },
 };
 
 /** A word for what an event came to and its tone, by whether it is good or bad for the player: null for one nothing is
- *  said of. Another's fight is plain. */
+ *  said of. Another's fight is plain. A blow that fells a fighter says Felled; the player's own fell, or their guard
+ *  broken (felled through it), is Grace Felled's to say. */
 export function wordOf(event: FightEvent, player: number): { readonly text: string; readonly tone: Tone } | null {
   const side = event.striker === player ? 'striker' : event.defender === player ? 'defender' : null;
   const toneOf = (strikerWins: boolean, good: Tone): Tone => {
@@ -132,6 +133,7 @@ export function wordOf(event: FightEvent, player: number): { readonly text: stri
     return { text: numbered(Math.max(1, Math.round(event.amount))), tone: toneOf(true, special ? 'great' : 'dealt') };
   const says = SAYS[event.kind];
   if (!says) return null;
+  if (side === 'defender' && (event.kind === EVENT.staggered || event.kind === EVENT.guardBroken)) return null;
   // The player's own blow parried is told as theirs.
   const text = event.kind === EVENT.parried && side === 'striker' ? 'Parried' : says.text;
   return { text, tone: toneOf(says.striker, says.great ? 'great' : 'good') };

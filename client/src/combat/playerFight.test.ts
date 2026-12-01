@@ -137,8 +137,7 @@ test('a swing pressed reaches the fight, and the first person swings as the rule
   const { fighting, walker, shown, frame } = fightingPlayer();
   frame(controls());
   assert.equal(fighting.arms, startCombatRules(compiled).armsCode('sword_iron', null, true), 'the sword drawn');
-  const pressed = frame(controls(['swing'], ['swing']));
-  assert.equal(pressed.pressed, true);
+  frame(controls(['swing'], ['swing']));
   frame(controls(['swing']));
   assert.equal(fighting.own?.action.kind, 'attack');
   const begun = shown.find((each) => each.attackPressed);

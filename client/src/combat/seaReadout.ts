@@ -255,7 +255,7 @@ export class SeaFightReadout {
       children: [
         bar('hull', 'Hull', FILLS.health),
         bar('sail', 'Sails', FILLS.sails),
-        bar('crew', 'Crew', FILLS.stamina),
+        bar('crew', 'Crew', FILLS.crew),
         // The helm's step, and the fire's chip beside it while it burns: one row, so a fire lays the plate no deeper.
         (!!ship.helm || ship.fire) && {
           direction: 'row',

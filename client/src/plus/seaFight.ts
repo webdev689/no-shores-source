@@ -128,9 +128,9 @@ export function seaFightWords(model: SeaFightModel) {
 }
 
 /** The ship's bars as the vitals' thin bars: the hull at health's height, its frame warning in blood; the sails and
- *  the crew at stamina's. */
+ *  the crew at Grace's. */
 export const SHIP_BARS = {
   hull: { base: VITAL_SIZES.base.health, wide: VITAL_SIZES.wide.health, alert: BAR_TONES.blood },
-  sail: { base: VITAL_SIZES.base.stamina, wide: VITAL_SIZES.wide.stamina, alert: BAR_TONES.blood },
-  crew: { base: VITAL_SIZES.base.stamina, wide: VITAL_SIZES.wide.stamina, alert: BAR_TONES.blood },
+  sail: { base: VITAL_SIZES.base.grace, wide: VITAL_SIZES.wide.grace, alert: BAR_TONES.blood },
+  crew: { base: VITAL_SIZES.base.grace, wide: VITAL_SIZES.wide.grace, alert: BAR_TONES.blood },
 } as const;

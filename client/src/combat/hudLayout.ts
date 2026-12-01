@@ -41,7 +41,7 @@ export const compassWidth = (width: number, zoom = 1): number => Math.min(COMPAS
 /** How far down the vitals reach, the healing charges and the buffs' row under them, at a step, at their own size. */
 export function vitalsDepth(wide: boolean): number {
   const sizes = wide ? VITAL_SIZES.wide : VITAL_SIZES.base;
-  return CORNER.top + sizes.health + sizes.stamina + sizes.poise + sizes.drinks + sizes.gap * 4 + sizes.buffs;
+  return CORNER.top + sizes.health + sizes.grace + sizes.drinks + sizes.gap * 3 + sizes.buffs;
 }
 
 /** The layout for a view `width` by `height` CSS pixels. */
