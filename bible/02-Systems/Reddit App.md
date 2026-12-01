@@ -101,7 +101,9 @@ message brings the result. Opening the menu again shows what is made so far and 
   while the app made its last revision; a page a person edited last is left alone. A page is compared after undoing
   the escapes and line ends Reddit may hand back, so an unchanged page is never rewritten. The pages are written even
   while Reddit reports the wiki off, since moderators may write it then; members read them once it is on, which the
-  checklist says.
+  checklist says. Reddit reads AutoModerator's rules as the page is written and refuses the whole page for one rule it
+  will not take; then each rule is written in turn with those Reddit took, once a run and within one step, so the
+  others still run and each refused rule is named in the result.
 - **The welcome post** is posted as the moderators, flaired Announcement, locked and pinned first, opening on the
   website's share picture, which Reddit is asked to host once and whose Reddit copy is kept; if Reddit cannot fetch
   it, or refuses the post with it, the post goes up on its words alone. It is made before the wiki, so it never

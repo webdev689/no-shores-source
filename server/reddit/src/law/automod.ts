@@ -12,8 +12,11 @@ const OWN_INVITE = DISCORD.slice(DISCORD.lastIndexOf('/') + 1);
 /** An invite to any other Discord server. AutoModerator's regular expressions are Python's, read the same here. */
 export const INVITE_PATTERN = `discord(app)?\\.(gg|com/invite)/(?!${OWN_INVITE})`;
 
-/** A title with no small letters and at least ten capitals, matched against the whole title. */
-export const CAPS_PATTERN = '(?=(.*[A-Z]){10})[^a-z]+';
+/**
+ * A title with no small letters and at least ten capitals, matched against the whole title. Each capital is reached
+ * past signs and spaces only, so the match never backtracks far, and it needs no lookahead.
+ */
+export const CAPS_PATTERN = '([^a-zA-Z]*[A-Z]){10}[^a-z]*';
 
 /** One rule: its checks and what it does, each value a string, a list, a block of text or checks of its own. */
 type Rule = readonly (readonly [string, Value])[];
@@ -148,18 +151,28 @@ const RULES: readonly (readonly [string, Rule])[] = [
 /** Values AutoModerator reads as numbers or yes and no, written bare. */
 const BARE = new Set(['reports', 'comment_stickied']);
 
-/** The whole config page: one document a rule, each under a comment saying what it keeps. */
-export function automodConfig(): string {
-  const header =
-    '# Written by the No Shores app. Each time its setup runs, it rewrites this page while the app wrote it last;\n' +
-    '# once a moderator edits it, the app leaves it alone.';
-  const documents = RULES.map(([what, rule]) =>
-    [
+/** One rule as a document of the config page, under a comment saying what it keeps. */
+export interface AutomodRule {
+  readonly what: string;
+  readonly text: string;
+}
+
+export function automodRules(): AutomodRule[] {
+  return RULES.map(([what, rule]) => ({
+    what,
+    text: [
       `# ${what}`,
       ...rule.map(([key, value]) =>
         BARE.has(key) && typeof value === 'string' ? `${key}: ${value}` : line(key, value),
       ),
     ].join('\n'),
-  );
-  return `${header}\n\n${documents.join('\n\n---\n\n')}\n`;
+  }));
+}
+
+/** The config page: every rule, or those given, one document each. */
+export function automodConfig(rules: readonly AutomodRule[] = automodRules()): string {
+  const header =
+    '# Written by the No Shores app. Each time its setup runs, it rewrites this page while the app wrote it last;\n' +
+    '# once a moderator edits it, the app leaves it alone.';
+  return `${header}\n\n${rules.map((rule) => rule.text).join('\n\n---\n\n')}\n`;
 }

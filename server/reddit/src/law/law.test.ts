@@ -52,6 +52,8 @@ test('a title in capitals is caught whole, and a short shout or a normal title i
   assert.equal(caps.test('THIS GAME IS AMAZING!!'), true);
   assert.equal(caps.test('WOW'), false);
   assert.equal(caps.test('This Game Is Amazing'), false);
+  assert.equal(caps.test('1.0 IS OUT: SAIL NOW'), true);
+  assert.equal(caps.test(`${'A'.repeat(400)}a`), false, 'a long title without a match ends at once');
 });
 
 test('the third strike in 30 days bans for a day, the fifth for a week, and the rest only warn', () => {

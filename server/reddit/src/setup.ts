@@ -66,10 +66,12 @@ async function step(
   }
   const checklist = (await reddit.wikiPage(CHECKLIST_PAGE)) !== undefined;
   const founder = await store.get('given:founder');
+  // A part this run made has its line already; one made by an earlier run is named here.
+  const named = (part: string) => outcome.held.some((line) => line.startsWith(`${part}:`));
   const held = [
     ...outcome.held,
-    ...((await store.get('part:guidePost')) ? ['Welcome post: pinned first.'] : []),
-    ...(founder ? [`Founder flair: worn by u/${founder}.`] : []),
+    ...(!named('Welcome post') && (await store.get('part:guidePost')) ? ['Welcome post: pinned first.'] : []),
+    ...(!named('Founder flair') && founder ? [`Founder flair: worn by u/${founder}.`] : []),
   ];
   const refused = outcome.refused.length;
   const subject = refused
