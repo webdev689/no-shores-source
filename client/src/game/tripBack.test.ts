@@ -139,6 +139,21 @@ test('a hub on another land that cannot be reached puts back the land the player
   assert.equal(land, 'continent-1', "reached, the hub's land stays");
 });
 
+test('the land left is open again before a trip on another land is told it failed, so the way back stands on it', async () => {
+  let land = 'continent-5';
+  const lands = {
+    now: () => land,
+    open: () => Promise.resolve(void (land = 'continent-1')),
+    // Opening it again in the land's worker takes a while.
+    put: (back: string) => new Promise<void>((done) => setImmediate(() => done(void (land = back)))),
+  };
+  await assert.rejects(
+    onOtherLand(lands, () => Promise.reject(new Error('the room is full'))),
+    /the room is full/,
+  );
+  assert.equal(land, 'continent-5');
+});
+
 test('a way between places that fails comes down to the veil and goes back where it set out, else to the hub', async () => {
   const { fallback, went } = fallbackOf(null, null);
   const failed = wayFailed('a chalk hollow', fallback.back, fallback.hub);

@@ -44,7 +44,7 @@ function joining(failing: string | null = null) {
       if (continent !== landmass.id) said.push(`open ${continent}`);
       landmass = lands[continent] ?? landmass;
     },
-    put: (land) => {
+    put: async (land) => {
       said.push(`put ${land.id}`);
       landmass = land;
     },

@@ -32,7 +32,7 @@ export interface JoinGame<Land extends { readonly id: string; readonly nodes: re
   readonly world: Pick<WorldData, 'nodes' | 'cities'>;
   readonly now: () => { readonly free: boolean; readonly fighting: boolean; readonly fallen: boolean };
   readonly open: (continent: string) => Promise<void>;
-  readonly put: (landmass: Land) => void;
+  readonly put: (landmass: Land) => Promise<void>;
   readonly travel: (happening: Happening, work: () => Promise<void>) => void;
   readonly goFoot: (node: NodeInfo, seas: Difficulty, guild: string | null) => Promise<void>;
   readonly intoDungeon: (node: NodeInfo, place: string, opened: Opened) => void;

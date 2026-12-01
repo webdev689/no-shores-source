@@ -89,10 +89,14 @@ export async function tripOrBack(
   return { flow: fallback.hub.flow, told };
 }
 
-/** Runs `work` on another land, `lands.open` opening it: should the work fail, the land the player left is put back,
- *  so a retry starts where the trip did. */
+/** Runs `work` on another land, `lands.open` opening it: should the work fail, the land the player left is put back
+ *  before the failure is told, so the way back and a retry start where the trip did. */
 export async function onOtherLand<Land>(
-  lands: { readonly now: () => Land; readonly open: () => Promise<void>; readonly put: (land: Land) => void },
+  lands: {
+    readonly now: () => Land;
+    readonly open: () => Promise<void>;
+    readonly put: (land: Land) => Promise<void> | void;
+  },
   work: () => Promise<void>,
 ): Promise<void> {
   const left = lands.now();
@@ -100,7 +104,7 @@ export async function onOtherLand<Land>(
   try {
     await work();
   } catch (error) {
-    if (lands.now() !== left) lands.put(left);
+    if (lands.now() !== left) await lands.put(left);
     throw error;
   }
 }
