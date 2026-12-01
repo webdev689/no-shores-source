@@ -1,3 +1,3 @@
-pistolready,pistolwalk,pistolshot,pistolreload,pistolrun,braceready,bracewalk,braceshot,bracerun,hurt,spell,death,fallen,parry,warcry,breathe,idle,walk,cast,quaff,whistle,horseidle,horsewalk,horsegallop,benchidle,benchdrive,run,crouch_idle,crouch_walk,jump,hang,shimmy,climb,mantle,vault,gunrun,xbowrun,bowready,bowwalk,bowrun
+pistolready,pistolwalk,pistolshot,pistolreload,pistolrun,braceready,bracewalk,braceshot,bracerun,hurt,spell,death,fallen,parry,warcry,breathe,thrust,chop,swing2h,pistolshotwalk,pistolreloadwalk,braceshotwalk,idle,walk,cast,quaff,whistle,horseidle,horsewalk,horsegallop,benchidle,benchdrive,run,crouch_idle,crouch_walk,jump,hang,shimmy,climb,mantle,vault,gunrun,xbowrun,bowready,bowwalk,bowrun,castwalk,quaffwalk
 pistolet_errata,sheath_pistolet_errata
 classic
