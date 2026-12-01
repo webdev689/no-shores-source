@@ -168,6 +168,8 @@ impl Room {
             Phase::Dark if !walk.spent => walk.phase = Phase::Burning,
             Phase::Burning if !night => walk.phase = Phase::Dark,
             Phase::Burning => self.begin_walk(walk, middle, floor),
+            // Dawn ends a night still fought: the lamp burns by night alone.
+            Phase::Waiting | Phase::Reeve if !night => self.lose_walk(walk),
             Phase::Waiting | Phase::Reeve => self.play_walk(walk, middle, floor),
             _ => {}
         }
@@ -327,10 +329,13 @@ impl Room {
         }
     }
 
-    /// The Reeve lands on the gallery by airship, across it from where the stair comes up, and fights the company
-    /// there.
+    /// The Reeve lands on the gallery by airship, on its west side, and fights the company there; with no Reeve in the
+    /// roster the night is lost rather than waited on for ever.
     fn land_reeve(&mut self, walk: &mut Walk, middle: [f64; 2], floor: f64) {
-        let Some(kind) = ::foes::foe_type(REEVE) else { return };
+        let Some(kind) = ::foes::foe_type(REEVE) else {
+            self.lose_walk(walk);
+            return;
+        };
         let at = [middle[0] - RAIL_AT_M + 0.6, middle[1], floor];
         let facing = bearing([at[0], at[1]], middle);
         let reeve = self.stand_foe(kind, Rank::Miniboss, at, facing, None);
@@ -349,7 +354,8 @@ impl Room {
         walk.reeve = Some(reeve);
     }
 
-    /// The night lost: every signal-man still standing and the Reeve gone, the lamp out until the next night.
+    /// The night lost: every signal-man still standing and the Reeve gone, the lamp out until the next night. A win
+    /// clears the light so too before it lays the crossbow.
     fn lose_walk(&mut self, walk: &mut Walk) {
         for foe in walk.men.iter().map(|man| man.foe).chain(walk.reeve) {
             if alive(self, foe) {
@@ -363,7 +369,8 @@ impl Room {
     /// The night won: the lamp goes out, and the crossbow lies against the rail for each of the company in the room
     /// of the level who has not had it.
     fn win_walk(&mut self, walk: &mut Walk, middle: [f64; 2], floor: f64) {
-        (walk.phase, walk.spent, walk.reeve) = (Phase::Won, true, None);
+        self.lose_walk(walk);
+        walk.phase = Phase::Won;
         let Some(named) = gear::catalogue::catalogue().named(QUEST) else { return };
         let rail = [middle[0] + RAIL_AT_M, middle[1], floor];
         for player in walk.company.clone() {

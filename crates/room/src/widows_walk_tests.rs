@@ -197,14 +197,34 @@ fn a_night_at_the_light_from_the_lamp_to_the_crossbow_once_a_character() {
     assert_eq!(room.quests.walk.phase, Phase::Burning, "it burns again the next night");
     room.tick();
     assert_eq!(room.quests.walk.phase, Phase::Waiting);
+    // This night one fire is let burn before the signal-men are downed: he who lit it goes as the night is won.
     while room.quests.walk.phase != Phase::Won {
         room.tick();
-        down_the_signal_men(&mut room, player);
+        if room.quests.walk.lit() >= 1 {
+            down_the_signal_men(&mut room, player);
+        }
         if let Some(reeve) = room.quests.walk.reeve.filter(|reeve| !room.arriving(*reeve) && alive(&room, *reeve)) {
             strike(&mut room, player, reeve, 1.0e9);
         }
     }
+    assert!(room.quests.walk.lit() >= 1, "won with a fire lit");
     assert!(crossbows(&room, player).is_empty(), "had once a character");
+    assert!(room.quests.walk.men.is_empty(), "every signal-man gone with the night won");
+    let runners = room.foes.values().filter(|foe| !foe.fighter.dead() && foe.brain.foe_type.number == RUNNER).count();
+    assert_eq!(runners, 0, "none left standing at his fire");
+}
+
+#[test]
+fn dawn_ends_a_night_still_fought() {
+    let (mut room, players) = light_room(1, 30, true);
+    room.tick();
+    up_on_the_gallery(&mut room, players[0]);
+    ticks(&mut room, FIRST_SIGNAL_TICKS + 60);
+    assert!(!room.quests.walk.men.is_empty(), "a signal-man comes");
+    room.minute = minute_when(false);
+    room.tick();
+    assert_eq!(room.quests.walk.phase, Phase::Lost, "the lamp burns by night alone");
+    assert!(room.quests.walk.men.is_empty());
 }
 
 #[test]

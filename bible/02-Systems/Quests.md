@@ -605,15 +605,15 @@ company of up to four:
   every 28 / (company + 1) s for a company; eight come for one, three more for each other of the company. Each comes
   in 18 m along the shore from a cold fire no other makes for, walks to it at 2.4 m/s fighting no one, and kindles it
   in 8 s; downed before then, his fire stays cold. Three fires lit and the night is lost: the Tithe are gone and the
-  lamp is out until the next night.
+  lamp is out until the next night. Dawn, or the whole company gone from the room, loses it too.
 - **The Reeve.** Every signal-man downed or done, 6 s later the Tithe Reeve (the Reeve, Miniboss, toughened for the
   company as an event's great foe is) lands on the gallery by airship, posted there with a 12 m leash, and hunts the
   nearest player. A square of navmesh is baked round the light the first time the Long Wait begins there (as a public
   event's ground is), its stair and gallery among it.
-- **Widow's Walk.** The Reeve downed, the lamp goes out and the crossbow lies against the rail on the gallery's east
-  side for each of the company in the room of level 22 or more who has not had it, a drop for them alone. Taken up, or
-  let lie its time, it finishes the quest, which gives the crossbow (`drops.rs` `quest_of`). The lamp burns again the
-  next night.
+- **Widow's Walk.** The Reeve downed, every signal-man still standing goes, the lamp goes out and the crossbow lies
+  against the rail on the gallery's east side for each of the company in the room of level 22 or more who has not had
+  it, a drop for them alone. Taken up, or let lie its time, it finishes the quest, which gives the crossbow (`drops.rs`
+  `quest_of`). The lamp burns again the next night.
 - **On the page.** The room marks the lamp and the fires among its zone's public event marks ([[Public Events]], "On
   the wire"); the page draws the door, the lamp and each fire, and near the light its banner ([[Interface]]).
 
@@ -623,7 +623,9 @@ company of up to four:
   Gullwing's last step waits on the weather.
 - **One find a weekly roll**: a once-a-week find rolls on the character's first chance of the week, found or not.
 - **Widow's Walk's signal-men walk the room's navmesh**, straight where it holds no way, so one may walk through a
-  rock between his start and his fire. A Long Wait under way runs on past dawn.
+  rock between his start and his fire. Dawn ends a night still fought, lost.
+- **Grey Point's door is the page's alone**: its leaf has no box, so a body walks through it shut by day, as it may
+  climb the tower's wall anyway.
 - **Online only.** A page playing alone (`?offline`) keeps no character, so it walks no road, as it keeps no gear.
 - **Saves by id**: a road is kept by its quest's id and its place by its task's id; a task the file no longer holds
   reads as its quest's first.

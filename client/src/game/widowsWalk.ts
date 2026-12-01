@@ -25,9 +25,9 @@ const LAMP = { underM: 1.0, scale: 2.2, burns: [0.6, 40] as const } as const;
 /** A warning fire burns this high over its woodpile's foot, its light reaching this far, metres. */
 const FIRE_BURNS = [0.8, 12] as const;
 /** The door's hinge from the light's middle, metres: its opening's north jamb at the stair's foot (pieces_coast.rs
- *  `light_door`: the stair's first corner 5 m north-west, half its width on); shut, the leaf runs south across the
- *  opening, and open it swings in toward the stair. */
-const DOOR_HINGE = [-4.3, -5.85] as const;
+ *  `light_door`: the stair's first corner 5 m north-west, half its width on), at the arch's face toward the stair;
+ *  shut, the leaf runs south across the opening, and open it swings back against the stair's first steps. */
+const DOOR_HINGE = [-4.05, -5.85] as const;
 const DOOR_SHUT = Math.PI / 2;
 const DOOR_OPEN = Math.PI / 2 - 1.75;
 /** What is heard as a fire is lit. */
@@ -102,7 +102,7 @@ export function walkBanner(marks: readonly PublicMark[]): Banner | null {
       ...shared,
       tone: 'failed',
       kicker: 'Mission failed',
-      objective: 'Three fires lit · The night is lost',
+      objective: lit >= FIRES_LOSE ? 'Three fires lit · The night is lost' : 'The night is lost',
       bar,
     };
   const objective =
@@ -116,7 +116,7 @@ export function walkBanner(marks: readonly PublicMark[]): Banner | null {
  *  banner in place of the event's, each fire's kindling heard, and the beat its banner slides in for. */
 export class WalkView {
   private phase: number = WALK_PHASE.dark;
-  private lit = new Set<number>();
+  private lit: Set<number> | null = null;
 
   over(
     frame: PublicFrame,
@@ -131,7 +131,8 @@ export class WalkView {
       marks.filter((mark) => mark.kind === WALK_MARK.fire && mark.state === FIRE.lit).map((mark) => mark.id),
     );
     for (const mark of marks)
-      if (mark.kind === WALK_MARK.fire && lit.has(mark.id) && !this.lit.has(mark.id))
+      // A fire already lit as the page first sees the light was not heard lit.
+      if (this.lit && mark.kind === WALK_MARK.fire && lit.has(mark.id) && !this.lit.has(mark.id))
         sounds.push({ cue: KINDLED_CUE, at: mark.at });
     this.lit = lit;
     const phase = lamp?.state ?? WALK_PHASE.dark;
