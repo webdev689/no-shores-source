@@ -291,3 +291,22 @@ fn a_missions_run_reads_as_the_layout_its_room_plays_with_its_fights_where_the_r
     }
     assert!(crate::fighter_door::set_dungeon(br#"{"mission":"mission-1","name":""}"#), "a body predicts on it");
 }
+
+#[test]
+fn the_worms_throat_reads_as_the_layout_its_run_plays_and_its_run_opens_at_elite_alone() {
+    let ask = br#"{"throat":"saltworm-warrens","name":"The Worm's Throat"}"#;
+    let laid: Value = serde_json::from_str(&dungeon_json(ask)).unwrap();
+    assert_eq!(
+        (laid["name"].as_str(), laid["throat"]["place"].as_str()),
+        (Some("The Worm's Throat"), Some("saltworm-warrens"))
+    );
+    let native = room::throat_laid("saltworm-warrens").unwrap();
+    assert_eq!(laid["cells"].as_array().unwrap().len(), native.cells.len(), "laid as its room lays it");
+    let named = dungeon_json(br#"{"throat":"saltworm-warrens","name":"The Worm's Throat","nameOnly":true}"#);
+    assert_eq!(named, r#"{"name":"The Worm's Throat"}"#);
+    assert_eq!(dungeon_json(br#"{"throat":"nowhere","name":""}"#), "null", "no such place");
+    let run = |tier: u8| format!(r#"{{"dungeon":{{"throat":"saltworm-warrens"}},"tier":{tier},"minute":29000000}}"#);
+    assert!(!crate::run_door::open_run(run(0).as_bytes(), b""), "never at Normal");
+    assert!(crate::run_door::open_run(run(1).as_bytes(), b""), "at Elite");
+    assert!(crate::on_land(|room| room.throat().is_some()).unwrap(), "the Throat's run");
+}

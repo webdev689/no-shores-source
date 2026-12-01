@@ -67,6 +67,31 @@ code:
   - client/src/game/quests/quests.ts#Quests
   - client/src/player/factionNames.ts#earnedOn
   - client/src/combat/casting.ts#CastKeys
+  - content/gear/atheric_bounties.json
+  - crates/gear/src/atheric_bounty.rs#Bounty
+  - crates/gear/src/atheric_bounty.rs#finds_at
+  - crates/gear/src/atheric_bounty.rs#take_found
+  - crates/gear/src/atheric_bounty.rs#take_quest
+  - crates/gear/src/atheric_bounty.rs#toward_bounties
+  - crates/gear/src/atheric_bounty.rs#finish_quest
+  - crates/gear/src/atheric_bounty.rs#merge
+  - crates/gear/src/atheric_problems.rs#problems
+  - crates/room/src/atheric_quests.rs#quests_after
+  - crates/room/src/atheric_quests.rs#keep_storm_steps
+  - crates/room/src/atheric_quests.rs#quest_drop
+  - crates/room/src/flotsam.rs#Floating
+  - crates/room/src/deck_goals.rs#Goals
+  - client/src/game/passages/athericBounty.ts#athericCards
+  - client/src/game/passages/athericBounty.ts#athericFinds
+  - client/src/game/passages/athericBounty.ts#questStart
+  - client/src/game/npc/athericOffer.ts#athericOfferNode
+  - crates/room/src/widows_walk.rs#keep_widows_walk
+  - crates/room/src/widows_walk.rs#Walk
+  - crates/room/src/widows_walk.rs#walk_marks
+  - crates/room/src/drops.rs#quest_of
+  - client/src/game/widowsWalk.ts#WalkView
+  - client/src/game/widowsWalk.ts#walkBanner
+  - client/src/city/doorModule.ts#lightDoorModule
 ---
 # Quests
 
@@ -508,8 +533,113 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
 - **Locks**: the Art's screen and the ability bar show an Art, a Tenet or a Core fragment not earned locked, saying
   which road earns it; a fragment choice waiting is offered on the Art's screen, its unowned fragments to choose from.
 
+## Atheric quests
+
+An Atheric a quest gives (`"given": "quest"` in the catalogue) is had once a character, from its quest alone, after
+Destiny 1's exotic bounties
+([[Each Atheric Has One Home, Seven Come From Quests, the Hard Breach Gets Its Own, and the Compendium Gives Them Back]]).
+Each quest is data (`content/gear/atheric_bounties.json`): its Atheric, its least level, how it starts and its steps.
+Each kind of step is code (`StepKind`); which quest uses it is data. Each step counts to its number, one step at a
+time; the last done, the Atheric is kept as found, stowed with its slot's carried, else in the vault, and the quest is
+finished for good (`finish_quest`).
+
+- **How a quest starts.** A **find**: a named thing with its words, dropped in a kind of place by a chance, to a
+  character of its level who holds the quest not and has not finished it, held from its first step as it is found
+  (but Lanternfall's cold lantern, which goes into the dive's haul, so a death loses it, until it is kept at a lamp:
+  [[Passages]]); a weekly drop rolls on the character's first chance of the week alone. A **keeper's**: taken by Take on
+  that keeper's screen at their counter at the quest's level (ask 105, `take_quest`), never by a word alone (ask
+  64 counts only a held quest's talk and bring). **Hidden**: a mission finishes it with
+  `finish_quest`, the one call; it has no steps. Saltfang's lies on the ground at the Old Saltworm's jaw for each who
+  has not had it, finished as it is taken ([[Dungeons]], "The Worm's Throat").
+- **The steps.** A lamp lit, a Kindle and a fell in an island's passages (Lanternfall's, [[Passages]]); a fell in a
+  patrol node, with a weapon kind and an aimed shot as the killing blow if it says; a **talk** with a keeper or a
+  house's leader at their counter; the Waking won; a place of a node reached, living, while a thunderstorm stands over
+  it; wreckage scavenged on different sea islands, each island once; counters landed after a perfect dodge; a boarding
+  won, its colours cut, by a player who never fell aboard; **pieces**, several named pieces in any order, each dropped
+  once, surely, to a character holding the quest at that step; a **bring**, a talk with the keeper once every piece is
+  held; blows blocked and ripostes landed with a weapon kind; Tenets cast in the Abyss Playlist.
+- **What a character keeps** (`atheric_bounties` in its record): each quest held with its step and count, those
+  finished, the pieces held, the sea islands scavenged on and the week a weekly find last rolled. A boarder's copy on
+  the deck and the sea's are joined as they step off (`Bounties::merge`), so the deck's counts and the sea's flotsam
+  both stand.
+
+| Quest | Starts | Steps |
+|---|---|---|
+| Lanternfall (thunderlock), from 27 | The Cold Lantern in Saltmere's passages ([[Passages]]) | a lamp; 5 Kindles; 100 foes with a thunderlock; lamp 4 kindled |
+| Gullwing (bow), from 25 | The Storm-Split Stave, as the company fills the Spire in the Waking ([[Breaches]]), 1 in 10, once a week | Arlo Kestrel, the Stormcallers' keeper; 150 foes in the Saltgrass Downs downed by an aimed arrow; the Waking won again; the High Downs under a thunderstorm |
+| Driftwalkers (legs), from 20 | The Drift Soles, in the flotsam of an Elite, Miniboss or Boss ship the player sank ([[Naval Combat]]), 1 in 20 | the Armorsmith; five sea islands scavenged; 50 counters after a perfect dodge; a boarding won, its colours cut, without falling |
+| The Reefwall (sword and shield), from 22 | The Armorsmith | Living Coral from Factor Odile Coralle at Elite ([[Dungeons]]), Reef Iron in the flotsam of a Boss ship (a Frigate) the player fought, the Old Boss from Marrow ([[Public Events]]); brought to the Armorsmith; 100 blows blocked with a sword and shield; 25 ripostes with one |
+| Deepwatch (staff), from 24 | The Mage | the Keeper's Lens from a reliquary past depth 10 in Saltmere's passages ([[Passages]]), the Lightship's Chain in the flotsam of any ship sunk in the Lattice's waters, the Drowned Log from Pearl-Keeper Isolde Varne at Elite; brought to the Mage; 100 Tenets in the Abyss Playlist |
+| Widow's Walk, Saltfang | Hidden missions | none: the mission gives it |
+
+- **Where the rooms count them** (`room::quests::atheric`). Every judged blow passes `quests_after`: a player's block
+  counts with the weapon they hold drawn; a player's blow landed on a foe counts as a counter (`How::Counter`) or a
+  riposte (`How::Riposte`), and its kill, in a node, as a foe downed, aimed if the arrow that killed it was loosed from
+  the draw (`shot_loosed`). A player killed on a deck is kept as fallen there (`Goals::fallen`). Each tick of a node,
+  a living player on a storm step standing in its place counts once `sky::weather::storm_at` there, in the land's
+  climate (the layout's, which the browser's sky is drawn in) at the world's minute, is above nothing. The Waking won
+  pays `pay_gate`, which counts the Waking and rolls its find; `pay_kill` gives an Elite Dungeon Boss's piece at Elite;
+  Marrow's fall gives his piece to each player who shares it as a kill's pay is shared, struck within the share's
+  time (`SHARE_TICKS`); a reliquary's cache paid gives its piece; a Tenet cast
+  counts where the room is the Abyss Playlist's; a wreck scavenged counts its island by its seed. A sinking's first
+  piece of flotsam for each player holds their finds and pieces, opened as it is gathered, and a won deck's hold none,
+  as its ship sinks after: one roll a ship (`Floating::holds_quests`); the sea marks it as sunk in
+  the Lattice's waters by the water's holder.
+- **Problems** (`atheric_bounty::problems`, in the catalogue's): each quest's item is a quest's Atheric of the
+  catalogue, and each such Atheric has exactly one quest, a hidden one counting; each starts one way; each step
+  counts to one or more, a talk names a keeper, a storm its node, place and climate, a step of pieces counts to them.
+- **On the page.** The wire carries each quest held or finished with its step, count and the pieces held (`gear.fbs`
+  `GearAthericBounty`). The Journal's card, the keepers' offers, the told finds and pieces and the Compendium's text
+  are [[Interface]]'s ("Journal", "Keepers", "Acquired", "Compendium").
+
+## Hidden missions
+
+A hidden mission has no marker and no quest: nothing offers it and the Journal shows nothing until it is done. It
+finishes its Atheric quest through the framework's one call (`finish_quest`), once a character.
+
+**Widow's Walk** (`room::quests::widows_walk`), at Grey Point Light in the Saltgrass Downs, from level 22, alone or a
+company of up to four:
+
+- **The lamp.** By the room's own night (`sighting::daylight_at` at the light's world metres, at the world time its
+  host's epoch and its tick say, as the page's sky reads its welcome's epoch and the snapshot's tick; the minute's
+  before a host gives one; judged by `naval::night::is_night`), a lamp nobody lit burns in the light's gallery and the
+  door at its foot stands open; by day there is no lamp and the door is shut. The shut leaf is a box of the node's
+  (the layout lays it, nothing drawn): the room takes it out of its blocks by night and stands it again, at their end,
+  by day, as a Breach's seal opens, and the page's prediction does the same from the lamp's mark (`doorKeeper`); a body
+  standing where the leaf shuts is put out of the doorway to the nearer side, on the ground or the stair's first step.
+  The lamp is a block of the props' own fire from the gallery's floor to the dome among the lantern room's posts, lit by
+  nothing but itself as the old lighthouse's lantern room glows, so it is seen from the shore, its light reaching 40 m.
+  A line in the Veiled's book hints at it ([[Lore]]).
+- **The Long Wait.** A player of 22 or more standing on the gallery (within 3.85 m of the tower's middle, on its floor)
+  while the lamp burns begins it; the company is every living player within the light's place, nearest first, up to
+  four, held by their accounts, so one who drops and comes back is still of it. Its foes stand at the company's highest
+  level, 22 at least. Six warning-fire points stand 32 m round the light on dry ground. Signal-men (the Tithe's Runners,
+  Minor) come one at a time, the first 5 s in, then every 14 s alone, every 28 / (company + 1) s for a company; eight
+  come for one, three more for each other of the company. Each comes in 18 m along the shore from a cold fire no other
+  makes for, walks to it at 2.4 m/s fighting no one, and kindles it in 8 s; downed before then, his fire stays cold.
+  Three fires lit, never a fourth, and the night is lost: the Tithe are gone and the lamp is out until the next night.
+  Dawn, or none of the company in the room, loses it too.
+- **The Reeve.** Every signal-man downed or done, 6 s later the Tithe Reeve (the Reeve, Miniboss, toughened for the
+  company as an event's great foe is) lands on the gallery by airship, posted there with a 12 m leash, and hunts the
+  nearest player. A square of navmesh is baked round the light the first time the Long Wait begins there (as a public
+  event's ground is), its stair and gallery among it.
+- **Widow's Walk.** The Reeve downed, every signal-man still standing goes, the lamp goes out and the crossbow lies
+  against the rail on the gallery's east side for each of the company in the room of level 22 or more who has not had
+  it, a drop for them alone. Taken up, or let lie its time, it finishes the quest, which gives the crossbow (`drops.rs`
+  `quest_of`). The lamp burns again the next night.
+- **On the page.** The room marks the lamp and the fires among its zone's public event marks ([[Public Events]], "On
+  the wire"); the page draws the door, the lamp and each fire, and near the light its banner ([[Interface]]).
+
 ## Limits
 
+- **The Downs' thunderstorms are rare**: over a year of the sky's minutes on the temperate coast, a storm stands over
+  a point 0.11% of the time, about 250 storms a year of at most 6 minutes each, some 23 hours apart at the median
+  (`sky::weather`, sampled minute by minute), so Gullwing's last step waits on the weather.
+- **One find a weekly roll**: a once-a-week find rolls on the character's first chance of the week, found or not.
+- **Widow's Walk's signal-men walk the room's navmesh**, straight where it holds no way, so one may walk through a
+  rock between his start and his fire. Dawn ends a night still fought, lost.
+- **Grey Point's door shuts only the way in**: a body may still climb the tower's wall round it by day. The node's
+  own navmesh is baked with it shut; the light's square, baked by night, with it open.
 - **Online only.** A page playing alone (`?offline`) keeps no character, so it walks no road, as it keeps no gear.
 - **Saves by id**: a road is kept by its quest's id and its place by its task's id; a task the file no longer holds
   reads as its quest's first.

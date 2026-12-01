@@ -327,6 +327,16 @@ test('a boss’s ring the server wrote reads back, its middle and radius; none w
   assert.equal(plain?.kind === 'snapshot' ? plain.bossRing : 'not a snapshot', null);
 });
 
+test('the Warrens’ hollow wall the server wrote reads back, its foot, facing and opening; none elsewhere', async () => {
+  // protocol_tests.rs writes it: a wall given way.
+  const read = readFromRoom(await written('hollow.bin'));
+  assert.equal(read?.kind, 'snapshot');
+  if (read?.kind !== 'snapshot') return;
+  assert.deepEqual(read.hollow, { at: [12.5, 40.25, -8], facing: 1.5, open: true });
+  const plain = readFromRoom(await written('reviving.bin'));
+  assert.equal(plain?.kind === 'snapshot' ? plain.hollow : 'not a snapshot', null);
+});
+
 test('every horse the server wrote reads back whole, standing or galloping; none while none stands', async () => {
   // horse_wire_tests.rs writes it: player 7's horse standing called, player 9's galloping.
   const read = readFromRoom(await written('horses.bin'));

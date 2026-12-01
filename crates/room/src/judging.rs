@@ -114,7 +114,7 @@ pub enum EventKind {
 }
 
 /// How a blow was struck, for the words a client shows: an Atheric's leap from one foe to the next, its burst round
-/// a foe, and its guard's bite on a foe that struck it are their own (`atheric.rs`).
+/// a foe, its guard's bite on a foe that struck it, and its shot striking a foe again are their own (`atheric.rs`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum How {
     Swing = 1,
@@ -127,6 +127,7 @@ pub enum How {
     Leap = 8,
     Burst = 9,
     Bite = 10,
+    Again = 11,
 }
 
 /// One thing that happened in the fight, at a tick.
@@ -145,7 +146,8 @@ pub struct Event {
     pub crit: bool,
     pub element: u8,
     /// The fighter a chain blow came from: the foe a leap leapt from or a burst burst from, the player a bite came
-    /// from, on every event of that blow (its hit, kill, stagger or shield); none for any other blow.
+    /// from, the foe a shot struck again, on every event of that blow (its hit, kill, stagger or shield); none for any
+    /// other blow.
     pub from: Option<FighterId>,
 }
 
@@ -210,13 +212,13 @@ impl Room {
     pub(crate) fn settle(&mut self, blow: &Blow, how: How, defender: FighterId, verdict: Verdict, hand: Option<Slot>) {
         let Some(before) = self.fighter(defender).copied() else { return };
         // A foe arriving is touched by nothing until it lands (`arrivals.rs`), nor a crewman who gave up
-        // (`deck_goals`).
-        if self.untouched(defender) {
-            return;
-        }
-        // No one harms their own side: a player never strikes a companion.
+        // (`deck_goals`); no one harms their own side, a player never striking a companion; and the fallen are past
+        // harm. A shot on any of them strikes no one, which breaks Strikethrough's row as a miss does.
         let ally = blow.striker != defender && self.fighter(blow.striker).is_some_and(|by| by.side == before.side);
-        if before.dead() || ally {
+        if self.untouched(defender) || before.dead() || ally {
+            if matches!(blow.kind, BlowKind::Shot(_)) {
+                self.shot_missed(blow.striker);
+            }
             return;
         }
         // Judged against the defender as its striker saw it: a block it cannot pay for now fells its guard.
@@ -238,16 +240,20 @@ impl Room {
         // a fight as it always has. A companion's health is a player's, unraised by level, so what they take counts
         // as a player's.
         let (lost, took) = (before.health - after.health, shielded.map_or(0.0, |(took, _)| took));
+        // The hollow wall's blows count for neither the heat nor a charge: it is rock, not a foe (`saltfang.rs`).
+        let wall = self.hollow_wall_foe(defender);
         if self.on_players_side(defender) {
             self.director.taken(lost / crate::power::FOE_HARM);
-        } else if self.on_players_side(blow.striker) {
+        } else if self.on_players_side(blow.striker) && !wall {
             let level = self.foes.get(&defender).map_or(0, |foe| foe.level);
             self.director.dealt((lost + took) / gear::power::foe_health_times(level) / crate::power::PLAYER_HARM);
             if after.dead() {
                 self.director.killed();
             }
         }
-        self.recharge(blow.striker, defender, lost + took);
+        if !wall {
+            self.recharge(blow.striker, defender, lost + took);
+        }
         // A blow too far below its foe's level to harm it shares nothing of its kill; a companion's is their leader's.
         if let Some((sharer, hand)) = self.credited(blow.striker, hand)
             && blow.damage > 0.0
@@ -260,6 +266,7 @@ impl Room {
             self.perks_after(blow.striker, defender, &verdict, after.dead());
         }
         self.verbs_after(blow, defender, &verdict, after.dead());
+        self.hollow_struck(blow, defender, &verdict);
         self.arts_after(blow, &before, &verdict, after.dead() && self.foes.contains_key(&defender));
         if after.dead() && self.foes.contains_key(&defender) {
             self.recharge_kill(defender);
@@ -310,13 +317,16 @@ impl Room {
         }
         self.verdicts.push((blow.striker, defender, verdict));
         self.atheric_after(blow, defender, &before, &verdict, &after);
+        self.quests_after(blow, how, defender, &verdict, after.dead() && !before.dead());
     }
 
     /// The verdict as a foe's shield leaves it: the shield takes the blow's damage first, weighed by the blow's element
     /// against its own, and only what it could not hold reaches health. With it, what the shield took and whether it
     /// broke. A blow that lands, on the shield or past it, keeps a broken one down a while longer (`regrow_shields`).
+    /// A shot with Every Hand strikes any shield as the shield's own element.
     fn shielded(&mut self, defender: FighterId, blow: &Blow, verdict: Verdict) -> (Verdict, Option<(f64, bool)>) {
         let clock = self.clock;
+        let every_hand = matches!(blow.kind, BlowKind::Shot(_)) && self.perk_on(blow, "every_hand");
         let Some(shield) = self.foes.get_mut(&defender).and_then(|foe| foe.shield.as_mut()) else {
             return (verdict, None);
         };
@@ -326,7 +336,8 @@ impl Room {
         if shield.left <= 0.0 {
             return (verdict, None);
         }
-        let (element, held) = (gear::Element::from_number(blow.element), shield.left);
+        let element = if every_hand { Some(shield.element) } else { gear::Element::from_number(blow.element) };
+        let held = shield.left;
         let verdict = match verdict {
             // A blow the shield holds whole does not reach the foe at all, so it takes no Grace either.
             Verdict::Hit { damage, grace } => {
@@ -487,6 +498,7 @@ impl Room {
                     self.shot_loosed = None;
                 }
                 Flight::Stopped { struck: None, at } => {
+                    self.shot_missed(shot.owner);
                     self.break_at(shot.owner, at, crate::dungeon_ground::breakables::SHOT_REACH_M);
                 }
             }
@@ -516,8 +528,11 @@ impl Room {
             let blow = held.map_or(blow, |held| Self::at_range(blow, covered, &held.trim));
             let blow = self.vigil(blow, covered);
             self.judge_now(&blow, How::Shot, defender, &then, Some(Slot::Ranged));
-        } else if stopped && struck.is_none() {
-            self.break_at(shot.owner, stop, crate::dungeon_ground::breakables::SHOT_REACH_M);
+        } else {
+            self.shot_missed(shot.owner);
+            if stopped && struck.is_none() {
+                self.break_at(shot.owner, stop, crate::dungeon_ground::breakables::SHOT_REACH_M);
+            }
         }
         stop
     }

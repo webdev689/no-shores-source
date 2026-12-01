@@ -60,6 +60,7 @@ code:
   - client/src/game/compendium/compendiumPage.ts#Compendium
   - client/src/game/compendium/titlesTab.ts#TitlesTab
   - client/src/game/compendium/collection.ts#sectionsNode
+  - client/src/game/compendium/athericsTab.ts#athericSections
   - client/src/ui/titleBand.ts#titleBand
   - client/src/game/compendium/loreArt.ts#coverPixels
   - client/src/game/entranceCard.ts#EntranceCardView
@@ -559,11 +560,15 @@ below).
   px rule, showing a quarter of the circle. Its eight points (N, NE, E, SE, S, SW, W, NW, the four cardinals at 22 px
   and the others at 11, on the face's grid) stand by the bearing the view looks at, the shortest way round; one off the
   strip is hidden, never held at an end. A brass needle marks its middle. Its column stands what comes under it 10 px
-  under its rule, 56 px down: a public event's banner ([[Public Events]]), or in an Elite Dungeon its encounters'
-  ([[Dungeons]], "Encounters"), then a boss's bar 26 px under the banner, then the target's plate.
-  A view too narrow for health's bar to stand 150 px long beside the compass stands the whole column under the vitals
-  instead. On foot past 1440p the whole column (the compass, the banner, the boss bar and the target's plate) stands
-  at twice its size, as the corners do. At sea it marks each hostile
+  under its rule, 56 px down: a public event's banner ([[Public Events]]); within 45 m of Grey Point Light while its
+  Long Wait is fought, won or lost, Widow's Walk's in its place, "The Long Wait" at Grey Point Light, its bar the fires
+  lit of three, filling red (a bar's `danger`) and its line what comes, sliding in afresh as it begins, the Reeve comes,
+  and it is won or lost ([[Quests]], "Hidden missions"); or in an Elite Dungeon its encounters'
+  ([[Dungeons]], "Encounters"), or in the Worm's Throat its name over its clock as m:ss, red in its last minute, and
+  "Reach the den" or "Defeat the Old Saltworm" ([[Dungeons]], "The Worm's Throat"), then a boss's bar 26 px under the
+  banner, then the target's plate. A view too narrow for health's bar to stand 150 px long beside the compass stands the
+  whole column under the vitals instead. On foot past 1440p the whole column (the compass, the banner, the boss bar and
+  the target's plate) stands at twice its size, as the corners do. At sea it marks each hostile
   ship within its own sight (5 km at the helm, farther with the voyage's pace, [[Naval Combat]], "At sea") and every
   other ship within 900 m on its top edge, a bow pointing up, at its bearing on the same quarter turn, so one
   north-east stands under NE; one off the strip is held at the end on the side to turn toward. A mark is red while its
@@ -1072,15 +1077,13 @@ never while a press is held. Each press is an ask the room answers.
   Pace aiming and Ammo, a count with no bar; a weapon that moves the body while it is drawn (its finish, Heavy Head's
   slower mending), or one set beside it that does, Grace back, Dodge mend and Grace held, each it moves, after them;
   an armour piece's or the cloak's Grace back (a second, resting), Dodge mend (a perfect dodge's), Grace held and
-  Healing, more better on every row
-  ([[The Inspect Panel's Hints Are Plain Verbs, and Impact Is Damage]]). On the page, under a weapon's rows, how it is
-  held where that changes how it plays (blocks with its shield, a pair whose blows or shots take turns, two-handed) and
-  "Strikes at once" for a gun. A bar is the most any kind of its loadout reaches with no traits and three tenths again
-  (a body's own number and three fifths again, Pace aiming the whole pace). Beside another item or another choice of
-  nodes, the part both share stands in bone and what changes past it in green where it is better and red where it is
-  worse, solid either way, the change's words signed after the value as the two numbers are
-  shown ("22.1 +1.1"). A horse and a ship's module have none, and before the rules come no card or page shows rows;
-  rules that lay the numbers out otherwise than the page reads them give none, never misread.
+  Healing, more better on every row ([[The Inspect Panel's Hints Are Plain Verbs, and Impact Is Damage]]). Nothing
+  stands under a weapon's rows ([[A Weapon's Page Shows No Box Under Its Stats]]). A bar is the most any kind of its
+  loadout reaches with no traits and three tenths again (a body's own number and three fifths again, Pace aiming the
+  whole pace). Beside another item or another choice of nodes, the part both share stands in bone and what changes past
+  it in green where it is better and red where it is worse, solid either way, the change's words signed after the value
+  as the two numbers are shown ("22.1 +1.1"). A horse and a ship's module have none, and before the rules come no card
+  or page shows rows; rules that lay the numbers out otherwise than the page reads them give none, never misread.
 - **An item's page** lies over the menu, as Destiny 1's weapon page does. Its head is the item's tile (its picture,
   element and gauge, gilded once full), its name large and its kind, level, pips and element, on a band of its rarity
   fading to the right over a rule of it. Under it, at the left, its words, upright and faint, over a rule; Attack or
@@ -1144,7 +1147,10 @@ never while a press is held. Each press is an ask the room answers.
   no count, over the Aurem and the resource it gave (`gainsOf`;
   [[Chests and Searchable Containers as Claude Builds Them]]): told once the room names it as the last find it paid the
   player for (the gear's `opened`), so a chest that moved on is no gain. A bounty taken at the board shows its name
-  under its poster, an Atheric bounty newly held its Atheric's name in the Atheric colour under the passages' lamp, and
+  under its poster, an Atheric quest newly held its Atheric's name in the Atheric colour under the passages' lamp, an
+  Atheric quest's find (all but the cold lantern, told in its passages) and each piece of one newly held its name the
+  same way, with its words in a notice at the foot ("Storm-Split Stave", "Bowwood split by lightning...";
+  `athericFinds`, [[Quests]], "Atheric quests"), and
   a quest acquired from its keeper its name under its road's banner, each with no count, as the Journal shows them
   ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]); a quest's
   notice at the foot stands too. Currency, XP, each faction's reputation ("Reputation") and an Art's XP
@@ -1193,10 +1199,12 @@ never while a press is held. Each press is an ask the room answers.
     beside it, as the menu floats every card: its name, cut short where too long, its kind, its words, its count, what
     it pays, for a faction's whether it counts now, and along its foot its state once done or turned in. Bounties are
     taken and turned in at the board alone. The column stands at the right wherever it fits beside the quests, as wide
-    as its head; on a phone (under 600 px) it stands under them. Under the board's, each Atheric bounty held or
-    finished is a card of its own, as Destiny 1's exotic bounties stood apart: Lanternfall's name in the Atheric
-    colour and its steps, each done with a tick, the one under way with its gauge and
-    count, those to come dimmed ([[Passages]], "The Journal and the board").
+    as its head; on a phone (under 600 px) it stands under them. Under the board's, each Atheric quest held or
+    finished is a card of its own, as Destiny 1's exotic bounties stood apart (`athericCards`): its Atheric's name in
+    the Atheric colour, "ATHERIC QUEST", what started it ("Found: Storm-Split Stave", "From the Armorsmith"), and its
+    steps, each done with a tick, the one under way with its gauge and count, those to come dimmed; a step of pieces
+    lists each piece under it, ticked once held, with no gauge; a finished one says "<Atheric> is yours"
+    ([[Quests]], "Atheric quests"; [[Passages]], "The Journal and the board").
   - **The timers** lead with icons, drawn in the gear glyphs' style (`journalIcons.ts`), and write nothing twice.
     Today's head carries the rising sun and the one countdown to the daily reset, with its moment in the player's own
     time; This week's, a page of the week and the countdown to the weekly reset; Later's, its name alone. Each row
@@ -1223,10 +1231,12 @@ never while a press is held. Each press is an ask the room answers.
     dimmed and out of the keys' and the pointer's reach.
   - It reads the rules and the last word of the character a room sent, so it reads the same at sea.
 - **Compendium** ([[The Compendium Becomes Destiny 2's Collections and Triumphs]],
-  [[The Compendium, Triumphs and Titles as Claude Builds Them]], [[Lore]], [[Titles]]): Destiny 2's Collections and
-  Triumphs in one page (`compendium/`).
+  [[The Compendium, Triumphs and Titles as Claude Builds Them]], [[Lore]], [[Titles]],
+  [[Each Atheric Has One Home, Seven Come From Quests, the Hard Breach Gets Its Own, and the Compendium Gives Them Back]]):
+  Destiny 2's Collections and Triumphs in one page (`compendium/`).
   - **Its tabs**: a row across its top, sorted by icon as Destiny's are: Titles (a seal's shield), Lore (a bound book),
-    Emblems (a hanging banner), Weapons (a sword), Armour (a helm), Ship (a hull), Cosmetics (a dye pot), Furniture (a
+    Emblems (a hanging banner), Atherics (a cut crystal in their blue, before the Weapons as Destiny 2's Collections
+    keep their exotics first), Weapons (a sword), Armour (a helm), Ship (a hull), Cosmetics (a dye pot), Furniture (a
     chair) and Materials (a fragment), each its icon (12 cells at twice their size) over its name in small capitals,
     spaced wide where the tab holds it so and closer where it would not, and how many of its things are found of all
     ("8/30", in lit brass once all are), the one chosen a lit brass press underlined in brass. A click chooses one, or
@@ -1237,35 +1247,45 @@ never while a press is held. Each press is an ask the room answers.
   - **Recently found**: beside the Titles, the Lore's front and the Armour on a menu 1100 px wide or more, a column as
     Destiny's Collections keep one: "RECENTLY FOUND" over up to twelve small tiles (48 px, four across), the things
     last added to the character's record (`collected`, in the order found), newest first.
-  - **A collection's page** (Emblems, Weapons, Armour, Ship, Cosmetics, Furniture, Materials; `collection.ts`):
-    sections, each its heading in spaced capitals centred on its rule with how many of its things are found beside it
-    ("2/18"), then its tiles, 64 px (56 px on a short screen), wrapped across the page. A thing found stands on its
-    rarity's ground (its hue falling from a lit top edge to dark at its foot) in its rarity's frame, with its rarity's
-    pips at its foot; one not found is a flat dark silhouette in a dim rim, its icon toned dark and no rarity's colour
-    shown. A tile hovered or focused lifts a pixel and lights (still under reduced motion). A material's count stands on
-    a dark strip at its foot. Hovered, or reached with the keys, a tile shows its card beside it (right of it, else
-    left, else under or over it, never on it): its name on its rarity's band and its kind, its words, "Found." (with how
-    many are held) or "Not found yet.", and where it comes from where anything gives it.
+  - **A collection's page** (Emblems, Atherics, Weapons, Armour, Ship, Cosmetics, Furniture, Materials;
+    `collection.ts`): sections, each its heading in spaced capitals centred on its rule with how many of its things are
+    found beside it ("2/18"), then its tiles, 64 px (56 px on a short screen), wrapped across the page. A thing found
+    stands on its rarity's ground (its hue falling from a lit top edge to dark at its foot) in its rarity's frame, with
+    its rarity's pips at its foot; one not found is a flat dark silhouette in a dim rim, its icon toned dark and no
+    rarity's colour shown. A tile hovered or focused lifts a pixel and lights (still under reduced motion). A material's
+    count stands on a dark strip at its foot. Hovered, or reached with the keys, a tile shows its card beside it (right
+    of it, else left, else under or over it, never on it): its name on its rarity's band and its kind, its words,
+    "Found." (with how many are held) or "Not found yet.", and where it comes from where anything gives it.
     - **Emblems**: by source (the start and the Founder, levels, the ship's levels, the islands, the Breach, the
       playlists, the houses, the Tailor), each its sign; its card the Appearance screen's (its banner, name, rarity and
       words), with where it comes from only where that says more than its words (an island's, the Breach's and the
       playlists'); a kept one is worn with a click (`wearEmblem`) where the room can be asked, its card then saying
       Click to wear, the one worn set in brass with a brass corner.
+    - **Atherics** (`athericsTab.ts`): Melee, Ranged, Armour and Ship, each every Atheric of the catalogue of that kind,
+      found once held (`named:<id>`, or one held now); each Atheric stands here alone, in no other tab. Its card says
+      where it comes from in short words, from the catalogue: its home ("Drops in the Elite Dungeons.", "Drops in the
+      Abyss Dungeons.", "Drops outside the dungeons: patrols, the sea, missions and public events.", "Drops in sea
+      salvage."), "Shape may sell it." where he may; a quest's where it begins, from the quests' file (`questStart`:
+      "Its own Atheric quest: the Storm-Split Stave, found as the Spire fills in the Waking, once a week, from level
+      25.", "Its own Atheric quest, from the Armorsmith from level 22."), Lanternfall's its bounty's find, a hidden
+      mission's "Its own Atheric quest."; the Steward's, "The Steward, in the Hard Drowned Vale, now and then." Under
+      that, what taking one out costs ("Taking one out costs 10,000 Aurem and 3 Weapon Essence."). One found is taken
+      back out with a click (ask 104, [[Gear]], "Atherics") where the room can be asked, its card then saying Click:
+      Take one out; the menu's footer says the room's answer here as on the gear's pages, so a refusal says why ("Never
+      held: find it first.", "Not enough.").
     - **Weapons**: the world, dungeons, Elite Dungeons, the Abyss, sea dungeons and the Breach, each holding the
       18 kinds, found once one from there was held at Magic or above (the rules' `collected`, `item:<source>:<kind>`, or
-      one held now), on the finest rarity of it held; then the houses' weapons, the Atheric weapons and the named
-      weapons, each found once held (`named:<id>`). A tile shows the forge's picture of a piece of that place and kind
+      one held now), on the finest rarity of it held; then the houses' weapons and the named weapons, each found once
+      held (`named:<id>`). A tile shows the forge's picture of a piece of that place and kind
       where one is ready, else its kind drawn (`kindGlyphs.ts`: a blade, a haft and head, a bow, a gun, two crossed for
       a pair, a shield at the foot of one with a shield). Each place's card says where its pieces drop; a house's piece,
-      its counter; an Atheric, its Vestige and Shape's wares, or its bounty's find; a named piece no source gives yet
-      says only "Not found yet."
+      its counter; a named piece no source gives yet says only "Not found yet."
     - **Armour**: the same places, each its four pieces (a cloak is never rolled from a place), drawn as a helm, a
-      cuirass, a gauntlet and greaves; then the houses' pieces and capes, the Atheric armour, and the named armour and
-      cloaks.
+      cuirass, a gauntlet and greaves; then the houses' pieces and capes, and the named armour and cloaks.
     - **Ship**: the hulls (found once kept in the fleet, each drawn at twice its cells with its number in the yard's
       order), a section for each module kind (Guns, Hull, Sails, Rigging) holding its five rarities (found once held:
-      the rules' `module:<kind>:<rarity>`, or one held now), the named modules, and each part's dress (found once
-      kept).
+      the rules' `module:<kind>:<rarity>`, or one held now), the named modules but the Atherics, and each part's dress
+      (found once kept).
     - **Cosmetics**: the dyes, the horses' coats (a horse's head filled in the coat's four tones) and the bardings (a
       head plated over brow and nose until the forge draws the barding), found once kept.
     - **Furniture** ([[Unique Furniture as Claude Drafts It]], `furnitureTab.ts`): each source of unique pieces in
@@ -1908,8 +1928,14 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
   running from it, "REPUTATION" and the rank over its far end, the details in a card on the emblem's hover or focus;
   a keeper of no faction their own mark and a plain rule. Under it the currencies they deal in, each its glyph and
   count (Aurem; Shapes at Shape's; at a faction's the materials an Art's rise takes), named by a card. The menu's
-  banner is left out and the screen stands to the window's edges. Under the crest, in a scroll of its own, the quest
-  they offer (below) and their wares in rows under engraved headings, each a
+  banner is left out and the screen stands to the window's edges. Under the crest, in a scroll of its own, the Atheric
+  quest they offer at the scroll's head (the Armorsmith the Reefwall from level 22, the Mage Deepwatch from 24, to one
+  who neither holds it nor has finished it: `athericOfferNode`), laid as a road's offer is: its card with every step to
+  come and Take at its foot (ask 105, which the room answers by giving it; a word alone gives none; a focus on Take
+  goes to the ware beside it once it is taken), and beside it the Atheric's name over a rule, the keeper's words of it
+  in italics, and its tile framed in gold ([[Quests]], "Atheric quests"); then the quest they offer (below); the screen
+  of a keeper a held Atheric quest's talk or bring is said to tells the room the word as it opens, as a road's talk
+  does, even while their road quest waits to be acquired; and their wares in rows under engraved headings, each a
   gear tile held to buy, its price under it, red with "Not enough" when short, a card on hover or focus; a ware that
   cannot be asked for says why under its price (a level not reached, a pack full), and "Not enough" is only for one the
   room would sell. At the foot "Stock refresh" and the time to the next daily reset, 09:00 UTC, for the smiths, the

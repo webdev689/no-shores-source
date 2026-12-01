@@ -71,15 +71,12 @@ test("a weapon's bars name what it does in a fight, a bow's with its ammunition,
   assert.deepEqual(labels(bow), ['Damage', 'Aimed', 'Fire rate', 'Grace', 'Pace aiming', 'Ammo']);
   const ammo = bow?.rows.at(-1);
   assert.ok(ammo && !ammo.bar && ammo.said === '30', "its ammunition a count, as Destiny's magazine, no bar");
-  assert.ok(bow?.notes.includes('Two-handed'), JSON.stringify(bow?.notes));
-  assert.ok(sheetOf(item({ kind: kind('thunderlock') }))?.notes.includes('Strikes at once'), 'a gun strikes at once');
   assert.deepEqual(labels(sheetOf(item({ kind: kind('head') }))), [
     'Grace back',
     'Dodge mend',
     'Grace held',
     'Healing',
   ]);
-  assert.ok(sheetOf(item({ kind: kind('sword_and_shield') }))?.notes.includes('Blocks with its shield'));
   assert.equal(sheetOf(item({ kind: HORSE })), null, 'a horse has no stats');
   assert.equal(sheetOf(item({ kind: kind('torso'), plain: true })), null, 'nor have plain clothes');
   assert.equal(sheetOf(item({ kind: 25 })), null, "a ship's hull is the ship's, not a body's");
@@ -126,15 +123,6 @@ test('numbers laid out otherwise than the page reads them are not read: no bars,
   } finally {
     setItemRules(rules);
   }
-});
-
-test('a pair of pistolets is a pair of shots, not of blows', () => {
-  const notes = (name: string) => sheetOf(item({ kind: kind(name) }))?.notes ?? [];
-  assert.ok(
-    notes('double_pistolet').some((note) => /shots/.test(note)),
-    JSON.stringify(notes('double_pistolet')),
-  );
-  assert.ok(notes('double_swords').some((note) => /blows/.test(note)));
 });
 
 test('a weapon whose finish moves the body while drawn shows it, and shows what it costs beside one that does not', () => {
@@ -189,9 +177,9 @@ test('a bar names its change in green where it is better and red where worse, mo
   assert.equal(spanColour(back), 'loss', 'Grace mending slower is worse');
 });
 
-test('a hand left free says nothing; a shield, a pair and both hands each say so', () => {
-  const notes = (name: string) => sheetOf(item({ kind: kind(name) }))?.notes ?? [];
-  assert.deepEqual(notes('sword'), []);
-  assert.deepEqual(notes('sword_and_shield'), ['Blocks with its shield']);
-  assert.deepEqual(notes('greatsword'), ['Two-handed']);
+test("a weapon's sheet holds its rows alone, with no box under them saying how it is held", () => {
+  for (const name of ['sword', 'sword_and_shield', 'greatsword', 'double_pistolet', 'thunderlock', 'bow']) {
+    const sheet = sheetOf(item({ kind: kind(name) }));
+    assert.deepEqual(Object.keys(sheet ?? {}), ['rows'], name);
+  }
 });

@@ -14,6 +14,7 @@ import { EVENT, blowLook, feltNow } from './cues.ts';
 import { HorseSounds, type Rider } from './horseSounds.ts';
 import type { Fighting } from './fighting.ts';
 import { elementOfArt } from './spellLooks.ts';
+import { HOLLOW_KNOCK, isHollowWall } from './saltworm.ts';
 import type { Struck } from './tracers.ts';
 import {
   type Air,
@@ -245,6 +246,12 @@ export class WorldSounds {
       const [striker, defender] = [byId.get(event.striker), byId.get(event.defender)];
       const look = blowLook(event, { player: fight.player, own: walker.look, spellLook });
       const arms = { striker: striker?.view.arms ?? 0, defender: defender?.view.arms ?? 0, look };
+      // The Warrens' hollow wall sounds hollow as it is struck, its own knock in place of a blow's.
+      const wall = fight.foes.get(event.defender);
+      if (wall && isHollowWall(wall) && event.kind === EVENT.hit) {
+        if (defender) heard.push({ ...HOLLOW_KNOCK, at: defender.at, key: event.defender });
+        continue;
+      }
       for (const { cue, at } of eventCues(event, arms))
         hear(
           cue,

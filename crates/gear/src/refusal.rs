@@ -136,4 +136,6 @@ pub enum Refusal {
     FoesNear = 184,
     /// The Cabinetmaker's: the most of a piece of furniture is held already (`furniture.rs`).
     FurnitureFull = 185,
+    /// An Atheric the character has never held, which the Compendium cannot give back.
+    NeverHeld = 186,
 }

@@ -15,7 +15,9 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
   back to it
 - #292 Hand-off: #285 merged and deployed
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
-- #318 Wildlife: giant rats, bats, spiders and scorpions as fodder
+- #305 Character creation gains Skyrim's hair and beards, and one standard brow (draft)
+- #321 The owner's Atheric pass: each one's home, quests, the Hard Breach's own, the Compendium gives them back
+- #328 The Lattice's armour drawn in every move, so a pistolet no longer leaves its wearer naked
 - #332 Grace: stamina and poise become one stat, after Sekiro's Posture
 
 ## Built
@@ -131,7 +133,7 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   checklist it opens.
 - **Branches**: delete `ccr-9e470c58-pm6nyz` (#211, merged) and `ccr-c7c30290-wwnvc5` (#221, merged), and once #301
   merges `textures` and `breakables-out` (both whole in it); a session cannot.
-- **The repository is public, under webdev689**: `main` has no protection. In Settings: a ruleset on `main` (a pull
+- **The repository is private, under webdev689**: `main` has no protection. In Settings: a ruleset on `main` (a pull
   request and the `check` status, no force-push or deletion); secret scanning with push protection, private
   vulnerability reporting and Dependabot alerts; Actions asking approval for outside contributors, with a read-only
   default token; interaction limits to collaborators. A pattern scan of every branch's history found no key (tested
@@ -183,6 +185,25 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **The Lattice's suit in every move (#328)**, the owner's report from the Test Room (a pistolet left a
+  wearer of the Lattice's armour naked): it was drawn in 82 of the 110 moves every other set has, and a piece not
+  drawn in a move drops out of it. Drawn on the public forge mirror (run 46569674768) in the 28 it lacked: the
+  guns' stances, a shield's guard and block, a pair's moves, the roll and the crossbow's run; laid in here
+  (`layin.py`, its cut now kept to what each job drew) and published by `forge-stage.yml`. Tested offline: the
+  suit kept whole in the pistolet's stance against the new table, and one move pictured from the mirror's
+  strips; not seen in the game. The figures workflow and `tools/forge_figures_local.py` draw the suit as a set
+  of their own from now on, and `modelsWorn.test.ts` holds every set to the steel set's moves.
+  - The fitted lists file only the cloaks and the Lattice's suit under the roll, though every set's roll is
+    published: the forge's records, not the game, lack it.
+- **Wildlife as fodder (#318, merged on the owner's yes; the rooms, the page and the site deployed, the accounts, the
+  bot, the Reddit app and the desktop app with nothing to deploy)**
+  ([[Wildlife Roams as Fodder - Giant Rats, Bats, Spiders and Scorpions]]): the giant rat, bat, spider and scorpion,
+  drawn by the forge's beasts and published to R2; three packs roaming dens on each patrol zone's ways, replaced unseen;
+  a pack in one dungeon room in four; each bar just over its animal; all sixteen of their sounds picked by the owner
+  and published. Tested offline, and played alone in a development build pictured headless; audited by three
+  reviewers, each finding fixed with a test seen failing first. Not seen on a real GPU, played by hand or in a
+  deployed room: a pack crossing a player's path on patrol, a pack replaced unseen, a dungeon's pack room, a Major
+  scorpion's sting knocking a player down, the animals' sounds in the game.
 - **#301 (merged on the owner's yes; deploys unchecked)**, tested offline only, CI green: decorating (Overlook's homes,
   the cabin, DFO's placer), every dungeon's hidden vault (a story mission's run too), the dungeons' and the patrols'
   breakables with the break's dust, and the props' procedural textures. Audited by four reviewers, each finding fixed by
@@ -202,6 +223,22 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   - To judge: the Thunderhead Basin's cloud reads as lumps of stone; the counter has no shop sign; the keeper stands
     in the West Court, not an alcove (a call); the tab's source rows stand apart so a hover card clears the next
     headings, which puts the Cabinetmaker's section below the fold. Not seen on a real GPU or in a deployed room.
+- **The Atheric pass**
+  ([[Each Atheric Has One Home, Seven Come From Quests, the Hard Breach Gets Its Own, and the Compendium Gives Them Back]],
+  #321), built whole on the owner's yes to every draft, waiting on their merge yes. Each Atheric drops only from its
+  home, a Legendary where a place has none of the slot; the Compendium's Atherics tab and the take-back (ask 104,
+  refusal 186); Errata, the Hard Steward's pistolet (how 11); the quests' framework with Gullwing, Driftwalkers, The
+  Reefwall and Deepwatch (ask 105); Saltfang (the Warrens' hollow wall, the Worm's Throat, the Old Saltworm, foe type
+  54); Widow's Walk at Grey Point Light (its stair, lamp, door and the Long Wait); no box under a weapon's stats
+  ([[A Weapon's Page Shows No Box Under Its Stats]]). Tested offline on the merged head; CI on the pull request.
+  - Renders on the owner's PC, each a publishing yes: Errata's layers (the recipe comes back with
+    `git revert b3eb0141e`; until then Errata is drawn gilded) and the Old Saltworm (77 frames, the command in #321;
+    until then a stand-in).
+  - Not pictured: the worm in its den; Widow's Walk's fires, the Reeve and the lamp since it was raised. To judge: the
+    lamp reads as a glowing block, the opened wall's bore as a flat dark face.
+  - Put to the owner: Gullwing's last step waits on a storm over the Downs, about one a day there (unchecked probe).
+  - A merge of main whose forge, sound or ship changes would start a publishing workflow is pushed marked
+    `[skip actions]` with `ALLOW_PUBLISH=1` only on the owner's yes for that push; CI then runs on the next push.
 - **Mission 1, Under the Downs (#316, merged on the owner's yes; the rooms, the accounts, the page and the site
   deployed, the bot and the desktop app with nothing to deploy)**, held for the Test Room
   ([[Mission 1 as Claude Builds It]], [[Mission 1 Plays in the Test Room Before It Ships Live]]): tested offline only,
@@ -512,6 +549,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   - The paper-doll and item pictures of the Lattice's armour pieces are not drawn; what the gear screens show for
     them is unchecked.
   - The sheathed swords and the great axe on the back are the forge's generic ones, not the Lattice's.
+  - The Lattice's weapons are not drawn in a gun's stance, a shield's guard, a pair's moves, the roll or the
+    crossbow's run: held, one falls back to its own moves; worn at the hip or on the back, it is not drawn.
   - The mirror keeps the run's tars on its releases and the stage on its branch `stage-057759626c5e`.
 - **Foe arrivals' leftovers**: tests that tell a smaller group by its make-up, a test of the airship's roll's sign,
   the quest guide pointing at a foe still arriving; the scripted pair in the door test loses the heroic raid's last

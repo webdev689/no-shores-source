@@ -495,6 +495,8 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[The Subreddit Gets a Deep Audit and a Design Pass to Draw Players In]]
 - [[The Website Links the Subreddit Beside the Discord]]
 - [[Wildlife Roams as Fodder - Giant Rats, Bats, Spiders and Scorpions]]
+- [[Each Atheric Has One Home, Seven Come From Quests, the Hard Breach Gets Its Own, and the Compendium Gives Them Back]]
+- [[A Weapon's Page Shows No Box Under Its Stats]]
 
 ## Claude's calls
 

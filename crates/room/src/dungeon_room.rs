@@ -357,9 +357,11 @@ impl Room {
 
     /// Each tick: the cache opens as its Reeve's post is cleared, paying every player in the room a dungeon's clear,
     /// and shuts as the Reeve stands again; a mission's run keeps its fights, and its cache by the boss's post is its
-    /// portal home alone, paying nothing: the mission's reward is paid at its end, with Kerra (`quests.json`).
+    /// portal home alone, paying nothing: the mission's reward is paid at its end, with Kerra (`quests.json`); and so
+    /// is the Worm's Throat's, whose reward is Saltfang (`saltfang.rs`).
     pub(crate) fn keep_cache(&mut self) {
         self.keep_mission();
+        self.keep_saltfang();
         let Some(cache) = self.cache else { return };
         let Some(post) = self.garrison.get(cache.post) else { return };
         let open = post.cleared_at.is_some();
@@ -367,7 +369,7 @@ impl Room {
             if let Some(run) = self.run.as_mut() {
                 run.won = true;
             }
-            if self.mission().is_some() {
+            if self.mission().is_some() || self.throat().is_some() {
                 self.cache = Some(Cache { open, ..cache });
                 return;
             }

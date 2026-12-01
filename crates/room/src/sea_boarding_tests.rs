@@ -615,3 +615,41 @@ fn its_hold_waits_on_its_captain_and_its_colours_and_their_cut_is_in_each_view_o
     assert_eq!(cut(&sea), Some(vec![CAPTAIN]), "its view names it as cut, for any page that joins later");
     assert_eq!(floating_for(&sea, player).count(), 6, "every goal met, its hold");
 }
+
+/// The boarding rig for other systems' tests: a Minor Tithe ship met, its captain struck, and a player holding
+/// `character` aboard it; then its deck taken.
+impl Sea {
+    pub(crate) fn boarded_for_tests(character: gear::Character) -> (Sea, PlayerId) {
+        let (mut sea, player) = met(20.0, Rank::Minor);
+        sea.harbour.characters.insert(player, character);
+        strike(&mut sea, player);
+        let ship = sea.fights.of_mut(player).unwrap().1.ship;
+        vessel_mut(&mut sea, player, ship).ship.ahead = 0.0;
+        sea.board(player).expect("boarded");
+        (sea, player)
+    }
+
+    /// The first deck's room and the player's fighter on it.
+    pub(crate) fn deck_for_tests(&mut self, player: PlayerId) -> (&mut crate::Room, PlayerId) {
+        let deck = &mut self.decks.boarded[0];
+        let boarder = deck.aboard[&player];
+        (&mut deck.room, boarder)
+    }
+
+    /// The first deck's crew all fallen and its colours cut: its goals met, the player steps off, as one may once it
+    /// is won.
+    pub(crate) fn take_deck_for_tests(&mut self, player: PlayerId) {
+        let room = &mut self.decks.boarded[0].room;
+        for foe in room.foes.values_mut() {
+            foe.fighter.action = combat::Action::Dead { elapsed: 0 };
+        }
+        room.take_deck();
+        ticks(self, 2);
+        assert_eq!(self.leave_deck(player), Ok(()), "won, they step off");
+    }
+
+    /// The character the sea holds for a player.
+    pub(crate) fn character_for_tests(&self, player: PlayerId) -> Option<&gear::Character> {
+        self.harbour.characters.get(&player)
+    }
+}

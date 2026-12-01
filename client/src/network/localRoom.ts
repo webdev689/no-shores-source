@@ -139,7 +139,8 @@ export class LocalRoom implements RoomLink {
   ): LocalRoom {
     const door = startRoomDoor(module);
     if (!door.openNode(nodeText) || !door.difficulty(seas)) throw new Error('the place is not one a room can stand on');
-    door.epoch(Date.now());
+    // Its world time stands at the start of the minute asked, as the page's sky does, so its night is the one drawn.
+    door.epoch(minuteShift === 0 ? Date.now() : (Math.floor(Date.now() / 60_000) + minuteShift) * 60_000);
     if (foeAsks) door.takeFoeAsks();
     // An entrance the room does not have is an ordinary join, as the servers take it.
     const player = (entrance === undefined ? 0 : door.joinAt(entrance)) || door.join();

@@ -12,6 +12,7 @@ import { type Notice, Obtained, obtainedLayer } from '../obtained.ts';
 import type { Node } from '../../ui/node.ts';
 import type { Interface } from '../../ui/ui.ts';
 import { keeperMarkSvg } from './npcMarks.ts';
+import { gainsOf, lootNotices } from '../gains.ts';
 
 const place = (id: string) => QUESTS.findIndex((quest) => quest.id === id) + 1;
 const taskOf = (id: string, task: string) => QUESTS[place(id) - 1]?.tasks.findIndex((each) => each.id === task) ?? 0;
@@ -89,3 +90,12 @@ export const journalCard = (): Node => {
   const offered = ACQUIRED.quest ? bookCard('house', ACQUIRED.quest) : null;
   return { padding: 40, fill: '#0e1013', children: [offered && questCardNode(offered, 560, 2)] };
 };
+
+/** A level 24 character at the Armorsmith's, who offers the Reefwall, and at the Mage's, who offers Deepwatch. */
+const ATHERIC_READY: GearState = { ...GEAR, level: 24, athericBounties: [] };
+export const armorsmithAtheric = menuShot('armorsmith', ATHERIC_READY);
+export const mageAtheric = menuShot('mage', ATHERIC_READY);
+/** The Storm-Split Stave found as the Spire filled, told at the foot as the cold lantern is in its passages. */
+const STAVE = { id: 'gullwing', step: 0, count: 0, finished: false };
+const [STAVE_NOTICE] = lootNotices(gainsOf(ATHERIC_READY, { ...ATHERIC_READY, athericBounties: [STAVE] }));
+export const staveNotice = withNotice('journal', { ...ATHERIC_READY, athericBounties: [STAVE] }, STAVE_NOTICE!);

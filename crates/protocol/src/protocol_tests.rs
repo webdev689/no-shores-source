@@ -328,6 +328,7 @@ pub(crate) fn snapshot<'snapshot>(
         passage: None,
         boss_ring: None,
         horses: &[],
+        hollow: None,
         broken: &[],
     }
 }

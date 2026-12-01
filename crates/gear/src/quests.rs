@@ -490,9 +490,14 @@ impl Character {
     }
 
     /// Speaks with a keeper at their counter, by the number ask 64 sends, when a goal of the task the player is on
-    /// asks it, in either lane.
+    /// asks it, in either lane, or a held Atheric quest's step is said to them (a talk, or its pieces brought).
     pub(crate) fn speak(&mut self, keeper: u8, here: Here) -> Result<Option<Done>, Refusal> {
-        self.speak_in(quests(), keeper, here)
+        let to_quest = |key| crate::atheric_bounty::Toward::Talk { to: key };
+        let atheric = here.social && keeper_key(keeper).is_some_and(|key| self.toward_bounties(to_quest(key)));
+        match self.speak_in(quests(), keeper, here) {
+            Err(Refusal::NothingToSay) if atheric => Ok(None),
+            answer => answer,
+        }
     }
 
     /// Speaks with a keeper among a file's quests (`speak`).

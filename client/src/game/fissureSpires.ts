@@ -33,11 +33,12 @@ interface Course {
 export class SpireCourse {
   private readonly boxes: readonly Block[];
   private readonly courses: readonly Course[];
-  /** Where the standing spires stand, or '' for none. */
-  private standing = '';
+  /** Where the standing spires stand ('' for none) and how many boxes they stand among. */
+  private standing: string;
 
   constructor(boxes: readonly Block[], courses: readonly Course[]) {
     this.boxes = boxes;
+    this.standing = `|${boxes.length}`;
     this.courses = courses;
   }
 
@@ -46,10 +47,13 @@ export class SpireCourse {
   frame(event: PublicEvent | null, floor: (x: number, y: number) => number): void {
     const open = event?.kind === PUBLIC_KIND.fissure && event.phase === PUBLIC_PHASE.running;
     const [x, y] = event?.ground ?? [0, 0];
-    const standing = open && event.marks.some((each) => each.kind === MARK.fissure) ? `${x},${y}` : '';
+    // The boxes' count is in the key: Widow's Walk's door opening or shutting (`widowsWalk.ts` `doorKeeper`) changes
+    // them in place, and the spires are laid again over them.
+    const spired = open && event.marks.some((each) => each.kind === MARK.fissure) ? `${x},${y}` : '';
+    const standing = `${spired}|${this.boxes.length}`;
     if (standing === this.standing) return;
     this.standing = standing;
-    const spires = standing ? spireBlocks(x, y, floor) : [];
+    const spires = spired ? spireBlocks(x, y, floor) : [];
     for (const course of this.courses) course.setCourse([...this.boxes, ...spires]);
   }
 }

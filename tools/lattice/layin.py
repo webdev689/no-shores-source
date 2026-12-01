@@ -37,12 +37,18 @@ def fetch(work, tag):
 
 
 def cut(folder):
-    """A job's index cut to the Lattice's layers: the rest is the published index it began from."""
+    """A job's index cut to the Lattice's strips it drew, its folder's own: the rest is the published index it began
+    from, which may name the Lattice's strips already."""
     path = os.path.join(folder, 'forgeLooks.json')
     own = json.load(open(path))
-    for body in own['bodies'].values():
-        body['layers'] = {k: v for k, v in body.get('layers', {}).items() if 'lattice' in k}
-        body['cells'] = {k: v for k, v in body.get('cells', {}).items() if 'lattice' in k}
+    for name, body in own['bodies'].items():
+        def drew(layer, move, name=name):
+            return 'lattice' in layer and os.path.exists(os.path.join(folder, name, f'{layer}_{move}.png'))
+        layers = {k: [m for m in v if drew(k, m)] for k, v in body.get('layers', {}).items()}
+        body['layers'] = {k: v for k, v in layers.items() if v}
+        cells = {k: {m: c for m, c in v.items() if drew(k, m)} for k, v in body.get('cells', {}).items()}
+        body['cells'] = {k: v for k, v in cells.items() if v}
+        body['anims'] = {m: c for m, c in body.get('anims', {}).items() if any(m in v for v in body['layers'].values())}
     # the job's own body: the Lattice foes' bodies (bulwark ...) name lattice layers of their own
     own['bodies'] = {name: body for name, body in own['bodies'].items() if name in ('male', 'female') and body['layers']}
     json.dump(own, open(path, 'w'))

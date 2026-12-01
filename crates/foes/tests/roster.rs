@@ -183,14 +183,14 @@ fn roles_ranks_types_and_factions_read_back_by_number() {
     }
     assert_eq!(Rank::from_number(0), None);
     let numbers: Vec<u8> = ROSTER.iter().map(|foe| foe.number).collect();
-    assert_eq!(numbers, (1..=53).collect::<Vec<u8>>(), "numbered 1 to 53 in order");
+    assert_eq!(numbers, (1..=54).collect::<Vec<u8>>(), "numbered 1 to 54 in order");
     assert_eq!(foe_type(0), None);
     let tithe = faction(1).unwrap();
     assert_eq!((tithe.name, tithe.side()), ("The Grey Tithe", Side::Faction(1)));
     let land: Vec<&str> = tithe.types(Domain::Land).map(|foe| foe.name).collect();
     let wardens = foes::ROSTER[20..38].iter().map(|foe| foe.name);
     let tithe_land = ["Runner", "Collector", "Crossbowman", "Enforcer", "Marksman", "Reeve", "High Assessor Corvane"];
-    let after = wardens.chain(["Tithe-Taker", "Bailiff Hask"]);
+    let after = wardens.chain(["Tithe-Taker", "Bailiff Hask", "The Old Saltworm"]);
     assert_eq!(land, tithe_land.into_iter().chain(after).collect::<Vec<_>>(), "the Elite Dungeons' Bosses after");
     assert_eq!(tithe.types(Domain::Deck).last().unwrap().name, "Captain Brannoc Thule");
     assert_eq!(faction(2), None, "no faction of that number");
@@ -245,6 +245,20 @@ fn the_bulwark_raises_its_shield_as_a_swordsman_does_until_its_change_drops_it()
     // Another brute keeps its role's never-guarding way.
     let (fighter, brain) = spawn(foe_type(4).expect("the Enforcer"), Rank::Major, 0.0, 0.0, 0.0);
     assert_eq!(foes::roster::standing(&brain, &fighter).block, 0.0);
+}
+
+#[test]
+fn the_old_saltworm_is_a_miniboss_that_lunges_sweeps_charges_and_leaps_and_never_guards_or_dodges() {
+    let worm = foe_type(foes::roster::OLD_SALTWORM).unwrap();
+    assert_eq!((worm.name, worm.ranks, worm.role), ("The Old Saltworm", &[Rank::Miniboss][..], Role::Brute));
+    assert_eq!((worm.right, worm.left), ("", ""), "nothing in its hands");
+    let numbers = worm.numbers(Rank::Miniboss, 1);
+    let shapes = [Shape::Lunge, Shape::Sweep, Shape::Charge, Shape::Leap];
+    assert_eq!(&numbers.shapes[..], &shapes[..], "its own blows, a Miniboss's gap-closers after");
+    assert_eq!((numbers.parry, numbers.block, numbers.dodge), (0.0, 0.0, 0.0));
+    assert_eq!(worm.side(), foe_type(foes::roster::RUNNER).unwrap().side(), "beside the Warrens' own");
+    let plain = foe_type(foes::roster::ENFORCER).unwrap().numbers(Rank::Elite, 1);
+    assert_eq!(&plain.shapes[..], &[Shape::Slam, Shape::Sweep][..], "any other type throws its role's");
 }
 
 #[test]

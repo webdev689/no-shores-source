@@ -128,7 +128,8 @@ down 8 degrees), the body left out; a slot's layers are joined by depth, and a p
 side, 6 texels apart. They are published as `@art/armour/<body>/<look>.png`. A page test holds the garment looks to
 those the gear wears (`armourArt.test.ts`).
 
-The Lattice's foes are drawn by it, with their own looks and moves, from beside it: [[Lattice]].
+The Lattice's foes are drawn by it, with their own looks and moves, from beside it: [[Lattice]]; so is the Old
+Saltworm ([[Enemies]], type 54), a worm and no man, through the same entry point (`saltworm.py`).
 
 **Wildlife's beasts** (`tools/beasts/`,
 [[Wildlife Roams as Fodder - Giant Rats, Bats, Spiders and Scorpions]]): the forge's own giant rat, bat, spider and
@@ -242,12 +243,16 @@ empty for all); a push whose request file is
 nothing: it lays those earlier runs' strips in, in the order named, over the tables `main`'s manifest names, so runs
 drawn from an older manifest publish beside what `main` has published since. A cloud session holds no
 Cloudflare key, so this is how a figure strip reaches R2 from one. It runs a job for each set of layers
-(`layers.py --set`: classic, wardrobe, armour), body and move in parallel, and one for each body's hair and beasts'
-layers in every move (`forge_publish.py jobs`), each with up to 360 minutes and no secret. Each draws from an index
-begun empty, so its move's cell is reckoned from its own layers. One job then lays them all into the published tables
-(`forge_publish.py figures`, held by `tools/test_forge_figures.py`): the classic set's job gives a move its cell, a
-layer drawn in another cell keeps that cell as its own, and a published layer not drawn again keeps the cell its strip
-was drawn in. It publishes only once every job has drawn, and its log ends with the manifest.
+(`layers.py --set`: classic, wardrobe, armour; and the Lattice's suit, `lattice`, drawn by `tools/lattice/armoury.py`),
+body and move in parallel, and one for each body's hair and beasts' layers in every move (`forge_publish.py jobs`),
+each with up to 360 minutes and no secret. Each draws from an index begun empty, so its move's cell is reckoned from
+its own layers. One job then lays them all into the published tables (`forge_publish.py figures`, held by
+`tools/test_forge_figures.py`): the classic set's job gives a move its cell, a layer drawn in another cell keeps that
+cell as its own, and a published layer not drawn again keeps the cell its strip was drawn in; the Lattice's suit is
+laid in last and beside the rest, giving no move already drawn its cell. It publishes only once every job has drawn,
+and its log ends with the manifest. Every armour set is drawn in every move any set is, but the drink, which plays
+only where the whole dress is drawn in it (`modelsWorn.test.ts`): a set missing a move drops out of it, its wearer
+bare.
 `tools/forge_figures_local.py --run <id>` does the same on one machine of the owner's, costing no Actions minutes, as a
 heavy render does ([[Heavy Renders Run on the Owner's PC, Not on Actions]]): it takes the jobs a run finished from its
 artifacts (`gh`), draws the rest side by side, and publishes them with the first person's flask. A heavy redraw may

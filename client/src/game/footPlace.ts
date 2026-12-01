@@ -10,6 +10,7 @@ import type { GearAsk, GearState } from '../network/gearMessages.ts';
 import type { Difficulty } from '../heldmap/heldMap.ts';
 import type { FoeAsk, Reviving, SeenShip } from '../network/messages.ts';
 import type { SeenHorse } from '../network/horseMessages.ts';
+import type { Hollow } from '../network/bossRingMessages.ts';
 import type { RoomLink, Snapshot } from '../network/roomConnection.ts';
 import type { Cards } from '../player/cards.ts';
 import { newPlayer } from '../player/player.ts';
@@ -197,6 +198,8 @@ export interface Held {
   taken: ReadonlySet<number>;
   /** Every horse standing or galloping, as the room last said (`footHorses.ts`). */
   horses: readonly SeenHorse[];
+  /** The Saltworm Warrens' hollow wall in its run at Elite, as the room last said; null in any other room. */
+  hollow: Hollow | null;
 }
 
 /** What a join into a node's room asks of it besides: to stand before an entrance's door, coming out of its dungeon,

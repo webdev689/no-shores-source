@@ -25,6 +25,7 @@ code:
   - crates/gear/src/cosmetics.rs#sold_on
   - crates/gear/src/shape.rs#present
   - crates/gear/src/shape.rs#wares
+  - crates/gear/src/compendium.rs#take_out
   - content/gear/cosmetics.json
   - crates/gear/src/shown.rs#Shown
   - crates/room/src/asks.rs#counter_for
@@ -67,6 +68,10 @@ code:
   - crates/gear/src/element.rs#rolled
   - crates/gear/src/element.rs#Shield
   - crates/room/src/judging.rs#settle
+  - crates/room/src/atheric.rs#through
+  - client/src/combat/chainLooks.ts#chainMarks
+  - crates/gear/src/breach.rs#keep_errata
+  - tools/forge/tools/sprite-forge/guns3p.py
   - crates/gear/src/world.rs#Difficulty
   - crates/room/src/patrol.rs#keep_patrol
   - crates/room/src/power.rs#empower
@@ -117,11 +122,12 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   islands' resources, each armour and weapon kind's word and a ship's rolled modules' names. The catalogue is checked
   whole by a test: every trait a named item offers exists, sits in the right kind of column and fits the item; no item
   offers a trait twice; each signature and each intrinsic belongs to one Atheric, and every Atheric weapon has an
-  intrinsic; every kind of loadout has a named Legendary; every slot has a named Legendary and an Atheric; every armour
+  intrinsic; every kind of loadout has a named Legendary; every slot has a named Legendary; every armour
   and weapon kind has its word; every rolled pool holds enough traits for a Legendary; every faction perk is a perk of a
   faction the factions' file holds, and each faction's armour piece and weapon writes no traits and has one of its
   faction's perks that fits it; every Breach perk is a perk and no faction's, and every armour and weapon kind has as
-  many of them as its widest piece has perk nodes in all.
+  many of them as its widest piece has perk nodes in all; only an Atheric is given its own way, and the one the Steward
+  gives is written the Breach's, as no other piece is.
 - **An item** is a kind (a Melee or a Ranged loadout, four armour pieces, the cloak, or one of a ship's four modules,
   [[Ship Power]]), a rarity, a level (1 to 20; a
   Legendary or Atheric is 20), its XP and the nodes bought and chosen. A faction's armour or weapon keeps the traits it
@@ -205,14 +211,16 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   517, 258, 129, 64, 32); a colour too good for the foe's level (Legendary below 18, Atheric below 20) is struck out,
   the rest keeping their order. A player carries ten. Identified in a social space, it opens to its own colour three
   times in four, one colour below one time in five and one above one time in twenty (a Normal opens Normal 95 in 100, an
-  Atheric Atheric 80), never above what its level could drop. An Atheric is a named Atheric of its slot, one of its own
-  content's ("Where it came from", below) where that content has one of its slot, else any content's. Any other colour,
-  a Legendary too, is a piece of a kind the slot takes in its content's set look, its look and traits rolled, never a
-  trait twice ([[Every Drop Wears Its Content's Set, With Random Perks]]); a Legendary is level 20, its Prestige a
-  Legendary's, its nodes asking for an island's resource rolled among the catalogue's, and a Breach's Legendary armour
-  climbs to 28 Prestige from Normal (19, and 3 an upgrade) and to 30 from Hard (21). A Breach's armour or weapon rolls
-  its perk columns from the Breaches' own perks ("Verbs", "The Breaches' perks"). A ship's Legendary module is a named
-  one ([[Ship Power]]).
+  Atheric Atheric 80), never above what its level could drop. An Atheric is a named Atheric of its slot from its own
+  content alone ("Where it came from", below; "Atherics", "Homes"), never one a quest or the Steward gives; where its
+  content has none of its slot it opens to a Legendary of that content instead
+  ([[Each Atheric Has One Home, Seven Come From Quests, the Hard Breach Gets Its Own, and the Compendium Gives Them Back]]).
+  Any other colour, a Legendary too, is a piece of a kind the slot takes in its content's set look, its look and traits
+  rolled, never a trait twice ([[Every Drop Wears Its Content's Set, With Random Perks]]); a Legendary is level 20, its
+  Prestige a Legendary's, its nodes asking for an island's resource rolled among the catalogue's, and a Breach's
+  Legendary armour climbs to 28 Prestige from Normal (19, and 3 an upgrade) and to 30 from Hard (21). A Breach's armour
+  or weapon rolls its perk columns from the Breaches' own perks ("Verbs", "The Breaches' perks"). A ship's Legendary
+  module is a named one ([[Ship Power]]).
 - **The house's pieces in the loot** ([[Magic and Rare House Pieces Drop in the World, for the Pledged House]],
   [[Volt's Boost Lights the Character, House Pieces Drop in Dungeons, and a Lip Hangs as Caught]]). One in ten of the
   Magic and Rare pieces a Vestige of the world's content or a dungeon's opens to (`vestige::house_drop`, on its own
@@ -312,7 +320,8 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   character's own. A room holds the two joined, so every rule sees one whole character, and parts them for each save
   (`gear::shared`, `part_shared` and `join_shared`): a vaulted item or Vestige whose number the character already
   holds takes a new one, and nothing is dropped however full the vault. Dismantling returns Aurem, fragments and, from a
-  Legendary (2, or 3 one time in two) or an Atheric (3), Essence, with a third of what was spent on it.
+  Legendary (2, or 3 one time in two) or an Atheric (3), Essence, with a third of what was spent on it; an Atheric
+  dismantled can be taken back out of the Compendium ("Atherics", "Taken back out").
 - **Chance** comes from a hash of the room's seed, its tick, a count of the rolls the room has made, the player and
   what the roll is for. A deployed room's seed is its host's own, random and never sent, so no player can foresee a
   roll; a room in the game's worker keeps one fixed seed, so it gives the same loot for the same play. A kept character
@@ -393,7 +402,7 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   Dagger & Shield, Brinewhisper the Double Daggers, Harbourwarden the Sword, Crosscurrent the Double Swords,
   Beaconstaff, Anchorhead the Mace, The Bollards the Double Mace, Keeper's Watch the Mace & Shield, Wreckbreaker the
   Great Axe, Longshore the Greatsword, Mooring Chain, Breakwater, Stormpetrel, Harpooner, Quarterdeck, Signal Pair the
-  double pistolet and Broadside. Ten Atherics, one or more for each family ("Atherics", below).
+  double pistolet and Broadside. Eleven Atheric weapons, one or more for each family ("Atherics", below).
 - **Perks that give and take**, as Destiny 1's rolls traded one strength for another, offered among their column's
   others and trimmed as any perk is: Heavy Head (Melee handling) strikes 12% harder for Grace that mends 20% slower
   while it is drawn; Feather Edge (Melee handling) mends 5 Grace a blow landed and takes 15% less of a foe's from a
@@ -480,7 +489,30 @@ shape.
 - **Two perks of its own.** An Atheric weapon has an intrinsic, on whenever it is worn, and its own node, bought for
   1,000 Aurem and 1 Essence in the column the Atheric has for it. Its other columns offer what a Legendary's do. Its
   page shows the intrinsic at its head, apart from the nodes ([[Interface]]).
-- **The ten.**
+- **Homes**
+  ([[Each Atheric Has One Home, Seven Come From Quests, the Hard Breach Gets Its Own, and the Compendium Gives Them Back]]).
+  Each Atheric drops only from its home (`source` in `content/gear/items.json`), and where a home has none of a
+  Vestige's slot that Vestige opens to a Legendary ("Drops", "Vestiges"):
+  - the Elite Dungeons (the 18, the Elite Dungeon of the week, the Elite Playlist): The Last Bell, Wreckhide;
+  - the Abyss Dungeons (the Abyss Dungeon of the week, the Abyss Playlist): The Drowned Oath, The Ninth Wave, Crown of
+    the Drowned, Tidecaller's Grips;
+  - outside the dungeons (patrols, the sea, missions, public events): Brass Chorus;
+  - sea salvage (sunk ships, wreckage on islands, a sea Breach's hold): Kraken's Roar, Leviathan's Rib, Stormcaller's
+    Sheet, The Spider's Web ([[Ship Power]]);
+  - its own quest (`"given": "quest"`): Lanternfall, The Reefwall, Saltfang, Deepwatch, Gullwing, Widow's Walk and
+    Driftwalkers, each had once and never dropping ([[Quests]], "Atheric quests");
+  - the Steward (`"given": "steward"`, its `source` the Breach's): Errata, the Hard Breach Steward's own drop alone,
+    had once, never from a Vestige or a ware ([[Breaches]], "Rewards").
+  A piece given its own way stands in no Vestige's pool nor Shape's (`Catalogue::vestige_pool`).
+- **Taken back out.** Every Atheric the character has ever held (`named:<id>` in the Compendium's record, or held now)
+  is taken back out of the Compendium as Destiny 2's Collections give an exotic back ([[Interface]], "Compendium"):
+  ask 104 names it by its catalogue id in `named`, anywhere on foot with no counter (`gear::compendium`). A weapon
+  costs 10,000 Aurem and 3 Weapon Essence, an armour piece 6,000 Aurem and 3 Armour Essence, a ship's module 6,000
+  Aurem and 3 Heartwood: the Essence what a dismantled Atheric gives back, so taking one out to dismantle it makes
+  nothing. The copy is fresh, as the catalogue holds it: level 20, no node bought and no element rolled, kept with its
+  slot's nine, else the vault, else the mail ("The mail"). One never held is refused ("Never held: find it first."), one
+  short of its cost "Not enough.", and a ship's module on a boarded deck as the ship's other asks are ([[Crew]]).
+- **The eleven.**
   - Gullwing, a bow. Storm Gull: an aimed shot (one loosed from the draw, which strikes harder than a quick one) that
     lands leaps as lightning to up to 3 more foes, each the nearest within 8 m of the foe struck before it that none
     has struck, each for half the shot in Volt; a dodged leap still leaps on. Squall Line: each foe a leap lands on is
@@ -505,22 +537,31 @@ shape.
   - The Ninth Wave, a greatsword. Swell: each kill makes its blows strike 10% harder for 10 s, to 50%; a kill starts
     the time again, and one after it has run out starts the count again. The Ninth: every ninth swing to land (a sweep
     counts once) strikes the foes within 4 m of the foe struck for half the blow, in Volt.
-- **Leaps, bursts and bites** are the player's blows, made with the Attack of the loadout the Atheric is worn in
-  against each foe's level, from the blow they came from, and judged as a spell's are: never parried or guarded, a
-  dodge passes one whole, a foe's shield takes it by its element. A leap or a burst carries its perk's element, a
-  bite the weapon's. Each rides a spell's blow with a number no spell has (`room::atheric::CHAIN`), so it sets off no
-  perk of the weapon's: nothing chains from it, and it leaves its striker's soft lock alone. A burst passes by the
-  foes its own sweep strikes, so one blow strikes a foe once. Its kill charges the Anima as any kill does, counts for
-  the worn Art by the element it carries (Recharge, Zeal, Dread: [[Arts]]), and pays and shares as a kill of that
-  loadout's; the Crit status crits it as it does any blow.
+  - Errata, a pistolet: "The Vale was written over. What was struck out, this kept." Every Hand: its shots strike any
+    foe's shield as if they were the shield's own element, three times what they would do to health. Strikethrough:
+    every third shot in a row to land on one foe strikes it again, in full, in Cosmic; a shot that does not land, one
+    that strikes no one, or one on another foe begins the row again. Its look is to be old Vale silver written over
+    with the Lattice's red crystal along the barrel (`pistolet_errata`); no layer of it is drawn yet, so it is worn
+    gilded.
+- **Leaps, bursts, bites and shots struck again** are the player's blows, made with the Attack of the loadout the
+  Atheric is worn in against each foe's level, from the blow they came from, and judged as a spell's are: never parried
+  or guarded, a dodge passes one whole, a foe's shield takes it by its element. A leap, a burst or a shot struck again
+  carries its perk's element, a bite the weapon's. Each rides a spell's blow with a number no spell has
+  (`room::atheric::CHAIN`), so it sets off no perk of the weapon's: nothing chains from it, and it leaves its striker's
+  soft lock alone. A burst passes by the foes its own sweep strikes, so one blow strikes a foe once. Its kill charges
+  the Anima as any kill does, counts for the worn Art by the element it carries (Recharge, Zeal, Dread: [[Arts]]), and
+  pays and shares as a kill of that loadout's; the Crit status crits it as it does any blow.
 - **Where they play.** What a trim can hold is in the trim, which the browser predicts: Undertow, Last Light, Tolling,
   Coral Guard's Grace and Riptide's 50%. The rest is the room's alone, as the verbs are (`room::atheric`); what it
-  counts (Call and Answer's shot, Swell's kills and their time, The Ninth's swings, and the rows Thousand Cuts shares
-  with Exposing Strikes) is kept for each player while they are in the room.
-- **Told and drawn.** The room tells each leap, burst and bite as a blow of its own kind, a leap's and a burst's with
-  the foe it came from ([[Combat]], "Weighing a blow"). The browser draws a leap as a bolt in its element from the one
-  foe's chest to the other's, a burst as a ring round the foe it came from, an impact on each foe either lands on,
-  and a bite as a blow's flash on the foe bitten; each says its damage as a blow does.
+  counts (Call and Answer's shot, Swell's kills and their time, The Ninth's swings, the rows Thousand Cuts shares
+  with Exposing Strikes, and Strikethrough's row of shots on one foe) is kept for each player while they are in the
+  room. Every Hand is the room's too, as a foe's shield takes the shot (`Room::shielded`).
+- **Told and drawn.** The room tells each leap, burst, bite and shot struck again as a blow of its own kind (how 8,
+  9, 10 and 11), a leap's, a burst's and a shot struck again's with the foe it came from (for a shot struck again, the
+  foe it strikes) ([[Combat]], "Weighing a blow"). The browser draws a leap as a bolt in its element from the one foe's
+  chest to the other's, a burst as a ring round the foe it came from, an impact on each foe either lands on, a shot
+  struck again as an impact alone on its foe, and a bite as a blow's flash on the foe bitten; each says its damage as a
+  blow does.
 
 ## Drops
 
@@ -652,14 +693,15 @@ are not among them: a keeper is reached across their counter, and the marks over
   `mail::Source`, kept as its number, which the page words), whether it tells of a letter a full mailbox let go, and
   what it holds, a Vestige or an item, or neither. A letter keeps any key a later build wrote on it, as items and
   Vestiges do; taken, one holding such a key gives what this build knows of it and stays, so a rollback loses nothing.
-- **What goes there.** What a player owned and would lose: a Vestige drop that lay its two minutes out, or still lay
-  as they left the room ("Drops"); a first clear's Vestige while the carried ten and the vault were full
-  ([[Activities]], "Where it is paid"); a Vestige in flotsam gathered while the ten were full; a module salvaged while
-  its slot carried nine ([[Ship Power]]); a Normal item found, or come in a Vestige's place, while its slot carried
-  nine and the vault was full ("Commons drop as themselves"); and the keepers' gifts on the opening's round: the
-  Postmaster's letter, and the Mage's Vestige while the carried ten are full ([[Quests]], "The opening").
-  Each letter says in plain words where its piece came from. Ammo boxes and materials
-  past their most are not items, and stay as they were.
+- **What goes there.** What a player owned and would lose: a Vestige drop that lay its two minutes out, or still lay as
+  they left the room ("Drops"); a first clear's Vestige while the carried ten and the vault were full ([[Activities]],
+  "Where it is paid"); a Vestige in flotsam gathered while the ten were full; a module salvaged while its slot carried
+  nine ([[Ship Power]]); a Normal item found, or come in a Vestige's place, while its slot carried nine and the vault
+  was full ("Commons drop as themselves"), and so Errata from the Steward ([[Breaches]]); an Atheric taken back out of
+  the Compendium while its slot carried nine and the vault was full ("Atherics"); and the keepers' gifts on the
+  opening's round: the Postmaster's letter, and the Mage's Vestige while the carried ten are full ([[Quests]], "The
+  opening"). Each letter says in plain words where its piece came from. Ammo boxes and materials past their most are not
+  items, and stay as they were.
 - **Fifty letters.** A mailbox keeps 50 (`MAIL_MOST`). One more lets go the letter holding the least (by rarity, a
   letter holding what this build does not know above all), the oldest of those and the new one among them, and the
   newest letter kept says so: the new one, or the one before it when the new one held the least and went. So nothing
@@ -726,17 +768,19 @@ the factions' counters are in [[Factions]].
 - **Shape** comes to Overlook from Friday 09:00 to Sunday 21:00 UTC and stands at one of eight places on the plaza,
   the week's (`gear::shape`, in the clock's weeks from Tuesday 09:00 UTC). He sells six pieces for the week, four
   Legendary and two Atheric, at level 20, a Legendary for 7 Shapes, an Atheric's armour for 13 and its weapon for 23,
-  as Xûr's exotics cost Strange Coins. Each Legendary is rolled for one of four Vestige slots
-  the week's dice draw, as a Vestige makes one (`vestige::make`), in a content the week's dice draw among the world,
-  a dungeon, a sea dungeon, an Elite Dungeon and an Abyss Dungeon (never a faction's or a Breach's): it wears that
-  content's set look and set name and rolls its traits, like every other Legendary ("Names" above). The Atherics are
-  named, as every Atheric is. Why: the owner's "Everything recieves set names" and "Atherics remain unique" leave
-  only Atherics their own names, so a vendor's Legendary is rolled as a drop's is (Claude's call, in
-  [[Gear as Claude Shapes It]]; [[Claude Finishes the Gear Calls on Its Own Word]]). They are sold
-  from level 20 as a faction's are (his screen dims them "From level 20" below it). **Shapes** come only from the
-  week's Abyss content ([[Bosses and Dungeons Drop Items, Clears Pay, and Shapes Come From the Week's Abyss]]): the
-  week's Abyss Dungeon's first clear pays 10 (`gear::clears`, [[Activities]]), and no kill gives any. A player holds
-  200 at most.
+  as Xûr's exotics cost Strange Coins. His two Atherics are drawn only among those with a home, never a quest's or the
+  Steward's, which are had only their own way
+  ([[Each Atheric Has One Home, Seven Come From Quests, the Hard Breach Gets Its Own, and the Compendium Gives Them Back]]),
+  nor a ship's module. Each Legendary is rolled for one of four Vestige slots the week's dice draw, as a Vestige makes
+  one (`vestige::make`), in a content the week's dice draw among the world, a dungeon, a sea dungeon, an Elite Dungeon
+  and an Abyss Dungeon (never a faction's or a Breach's): it wears that content's set look and set name and rolls its
+  traits, like every other Legendary ("Names" above). The Atherics are named, as every Atheric is. Why: the owner's
+  "Everything recieves set names" and "Atherics remain unique" leave only Atherics their own names, so a vendor's
+  Legendary is rolled as a drop's is (Claude's call, in [[Gear as Claude Shapes It]];
+  [[Claude Finishes the Gear Calls on Its Own Word]]). They are sold from level 20 as a faction's are (his screen dims
+  them "From level 20" below it). **Shapes** come only from the week's Abyss content
+  ([[Bosses and Dungeons Drop Items, Clears Pay, and Shapes Come From the Week's Abyss]]): the week's Abyss Dungeon's
+  first clear pays 10 (`gear::clears`, [[Activities]]), and no kill gives any. A player holds 200 at most.
 - The room keeps the minute, set by its host before its first tick and each second after (and by the page as its own
   room steps, playing alone), whose day (`gear::clock`, from 09:00 UTC) sets every daily list and whose week (from
   Tuesday 09:00 UTC) sets Shape. It sends each smith's stock and the Shipwright's in turn, the Tailor's emblems and
@@ -924,7 +968,8 @@ module's, which keeps no look of a content. A Vestige's line says it too ("Head,
   Legendaries the content the week drew for each, his Atherics each its own.
 - **A Vestige opened** makes its item from its own content: a rolled one, Legendary included, keeps it; an Atheric is
   drawn among its content's Atherics of its slot (`source` in `content/gear/items.json`, by the content its look
-  belongs to), else among every content's, and keeps its own (`vestige::make`). A kill's or a clear's item laid back as
+  belongs to), and where its content has none of the slot a Legendary of its content is made instead
+  (`vestige::make`). A kill's or a clear's item laid back as
   a Vestige for want of room is of the content it dropped in; one found elsewhere keeps its item's.
 - **Kept with the character**: written only when not the world's, so a save without it reads as the world's; a named
   piece reads as its entry's content whenever it was kept (`old_hands::unfit`).
@@ -974,14 +1019,14 @@ to every other player. Every garment is armour ([[Clothing Is Armour, With a War
   It hangs from the neck down the back ([[Cloaks Hang From the Neck Down the Back, Rigged to the Body]]). Put away, a
   mace, a warhammer or a flail is worn on the body ([[Maces, Warhammers and Flails Are Worn When Put Away]]).
 - **The hands** hold the loadout drawn in its look (`weaponLook`); a crossbow rests in the right hand
-  ([[The Crossbow Rests in the Right Hand]]). A rolled Normal weapon is iron to level 10 and steel
-  past it from any content, as Normal armour is clothes; a Magic or finer one is made in its content's metals: the
-  world's climbing them over levels 1 to 20 and one more by its look roll where one is left, another content's chosen
-  by its look roll alone (`rolledMetal`). Its make is chosen by its look roll's sixths: a Sword & Shield's shield kite,
-  round or tower, a Dagger & Shield's buckler, round or kite, a Mace & Shield's round, kite or tower, a bow long or
-  short. A Normal shield is plain or iron to level 10 by its look roll's sixths and its weapon's metal past it; a finer
-  one its weapon's metal. A rolled pistolet, double pistolet or thunderlock is plain, gilded from Legendary up. A named
-  weapon wears the metal (or a gun's `gilded` or `plain`) and make (a shield's kind, a bow's, `short` for a short sword)
+  ([[The Crossbow Rests in the Right Hand]]). A rolled Normal weapon is iron to level 10 and steel past it from any
+  content, as Normal armour is clothes; a Magic or finer one is made in its content's metals: the world's climbing them
+  over levels 1 to 20 and one more by its look roll where one is left, another content's chosen by its look roll alone
+  (`rolledMetal`). Its make is chosen by its look roll's sixths: a Sword & Shield's shield kite, round or tower, a
+  Dagger & Shield's buckler, round or kite, a Mace & Shield's round, kite or tower, a bow long or short. A Normal shield
+  is plain or iron to level 10 by its look roll's sixths and its weapon's metal past it; a finer one its weapon's metal.
+  A rolled pistolet, double pistolet or thunderlock is plain, gilded from Legendary up. A named weapon wears the metal
+  (or a gun's `gilded`, `plain` or Errata's `errata`) and make (a shield's kind, a bow's, `short` for a short sword)
   written on it; a faction's weapon its faction's metal and colour, its shield and bow their make by its name. A metal
   the forge does not draw for a kind (a crossbow past mithril) falls to the nearest of its content's that it does, then
   to the nearest on the metals by worth (iron, steel, silver, elven, dwarven, orcish, mithril, adamantium, ebony,
@@ -1073,8 +1118,8 @@ Officers ashore fight beside their player, as DFO's crew companions did
 - A swing's kill gives the Grace of the loadout drawn as it lands. A shot keeps what it was loosed with: its Attack,
   element and trim (a kill's Grace, Last Light's reload), and the perks of the item it left, wherever that item is
   as it lands (`Room::shot_loosed`), so Gullwing's arrow leaps though Gullwing is put away as it flies.
-- A leap, a burst or a bite is a share of its blow as it struck: a blow on a foe four or more levels above its player
-  does nothing ([[Gear]], "Kills"), so it sets off none.
+- A leap, a burst, a bite or a shot struck again is a share of its blow as it struck: a blow on a foe four or more
+  levels above its player does nothing ([[Gear]], "Kills"), so it sets off none.
 - The menu ([[Interface]], "The menu") shows gear on foot in a room; offline, no room keeps
   gear, so it says so. The Test Ground keeps its own panel, with the grants.
 - Gear is kept between visits only in the game's node rooms, for a page with a session ([[Accounts]]).

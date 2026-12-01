@@ -18,6 +18,9 @@ code:
   - tools/lattice/bulwark_moves.py
   - tools/lattice/heart.py
   - tools/lattice/heart_moves.py
+  - tools/lattice/saltworm.py#parts
+  - tools/lattice/saltworm_moves.py
+  - tools/lattice/render.py#prefix
   - tools/lattice/armoury.py
   - tools/lattice/arsenal.py
   - tools/lattice/firstperson.py
@@ -77,6 +80,18 @@ rendered and published the five foes the [[Public Events]] use and the death wav
   light, then gone. It is drawn once at a man's size from one side, as a brightness map, as the forge draws the Arts'
   birds; the game tints it in the foe's crystal and scales it to the foe as it fades the foe's figure.
   `python -I ../lattice/wave.py --out <folder>`.
+- **A foe that is no Lattice's** (`saltworm.py`, `saltworm_moves.py`). The Old Saltworm ([[Enemies]], type 54) is
+  drawn through the same entry point: the forge's body is its rig alone (`BODY`, `HANDS` false, never drawn), and the
+  worm is its own parts hung on the trunk's joints from the hips up, so turning the trunk bends it: a ringed grey-brown
+  hide crusted with salt from a mound of salt on the floor, and a round maw of teeth turned in, one fang half as long
+  again. It grows no crystal and its layers are named for it (`PREFIX`): `saltworm_coils` and `saltworm_jaw`. Its
+  moves turn the trunk alone: `saltworm_stand`, `_idle` (12 frames), `_crawl` (12), `_lunge` (12), `_sweep` (14),
+  `_slam` (14), `_hurt` (4) and `_stagger` (8), each attack held a frame or more coiled before it lands. It is not in
+  `jobs.py`: its strips are rendered on the owner's PC, `python -I ../lattice/render.py --enemy saltworm --anims
+  saltworm_stand,saltworm_idle,saltworm_crawl,saltworm_lunge,saltworm_sweep,saltworm_slam,saltworm_hurt,saltworm_stagger
+  --out <folder>` from `tools/forge/`, then laid in and published as the Lattice's are. The game plays it from body
+  `saltworm` once `saltworm_idle` is published, its moves as a Lattice foe's (`latticeMove`), and until then a plain
+  stand-in (`SALTWORM_STAND_IN`).
 - **The Lattice's armour** (`armoury.py`), in Daedric's place
   ([[The Lattice's Armour and Weapons Take Daedric's Place]]): a set registered beside the forge's own, every piece
   its own make, built from the forge's armour kit (its bands, plates, blades, cuffs and helm shells), so it is graded
@@ -114,7 +129,8 @@ rendered and published the five foes the [[Public Events]] use and the death wav
   the weapons held and worn, by body and moves; first person), each begun from the published index so a move keeps
   its cell and only a Lattice strip that overruns it has its own, each tarred onto the run's release. `python3 -I
   tools/lattice/layin.py <folder> <release tag>` fetches the tars and lays them in: each job's index cut to the
-  Lattice's layers and laid in by `forge_publish.py figures`, first person where the published frames of its kind
+  Lattice's strips its folder holds (the published index it began from may name others) and laid in by
+  `forge_publish.py figures`, first person where the published frames of its kind
   lie, the layers filed in the fitted lists under each move's current body and their keys merged; then
   `UPDATE_DRAWN=1` on `forgeDrawn.test.ts` and the stage ([[Sprite Forge]]). The short sword is left out of what is
   published: no item wears it.
@@ -195,8 +211,9 @@ workflow renders every move of every foe and the wave this way, a job a move, an
 - The Heart's pictures are not published: only the five foes the events use are rendered. A push to a branch other
   than `main` that names it in `tools/lattice/render-request.txt` renders it.
 - Where its foes appear (the Fissure) and their numbers are the rules' ([[Public Events as Claude Builds Them]]).
-- The Lattice's armour is on hold, drawn standing still on the man's and the woman's bodies only; its every move,
-  first person and its weapons and shields are not yet drawn, and the game still names Daedric.
+- The Lattice's weapons are drawn in the moves of the full render only: in a gun's stance, a shield's guard, a pair's
+  moves, the roll and the crossbow's run, a Lattice weapon held falls back to its own moves and one worn at the hip or
+  on the back is not drawn. Its suit is drawn in every move.
 - The props are pictures only, not placed in the world, except what the public events draw ([[Modules]]): the
   Fissure, its scar, the growth and the shard are meshes built from the props' own shards, clusters, crusts and
   boulders.

@@ -130,6 +130,9 @@ impl Sea {
         let tick = self.clock as f64;
         let before = self.harbour.flotsam.pieces.len();
         let laid = self.harbour.flotsam.lay(sank, self.clock, (times, chest_up));
+        let lattice =
+            self.chart.water(sank.at).is_some_and(|(water, _)| water.holder == world::waters::Holder::Lattice);
+        self.harbour.flotsam.pieces[before..].iter_mut().for_each(|piece| piece.lattice = lattice);
         let owners: Vec<PlayerId> = self.harbour.flotsam.pieces[before..].iter().map(|piece| piece.player).collect();
         for (event, player) in laid.iter().zip(owners) {
             if let Some(numbers) = told_numbers(event, tick) {

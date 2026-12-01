@@ -10,7 +10,7 @@ use crate::{PlayerId, Room, Standing};
 use ::foes::Rank;
 use combat::fighter::FighterId;
 use movement::blocks::ground_at;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// How many of its crew are left standing as its captain comes up, to give up once every goal is met.
 pub const CREW_SPARED: usize = 1;
@@ -36,8 +36,8 @@ struct Cutting {
 }
 
 /// A deck's goals: its crew stood on it and how many of them must fall, its captain (none for a crew with none),
-/// where its colours' mast stands and whether they are cut, each cut under way, and whether the crew left gave up,
-/// every goal met.
+/// where its colours' mast stands and whether they are cut, each cut under way, whether the crew left gave up, every
+/// goal met, and the players who fell aboard.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Goals {
     pub crew: Vec<FighterId>,
@@ -47,6 +47,7 @@ pub struct Goals {
     pub cut: bool,
     cutting: BTreeMap<PlayerId, Cutting>,
     pub gave_up: bool,
+    pub fallen: BTreeSet<PlayerId>,
 }
 
 impl Goals {
@@ -54,7 +55,16 @@ impl Goals {
     #[must_use]
     pub fn new(crew: Vec<FighterId>, captain: Option<Captain>, mast: [f64; 2]) -> Self {
         let needed = crew.len().saturating_sub(CREW_SPARED);
-        Self { crew, needed, captain, mast, cut: false, cutting: BTreeMap::new(), gave_up: false }
+        Self {
+            crew,
+            needed,
+            captain,
+            mast,
+            cut: false,
+            cutting: BTreeMap::new(),
+            gave_up: false,
+            fallen: BTreeSet::new(),
+        }
     }
 }
 

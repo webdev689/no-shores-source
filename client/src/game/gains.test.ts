@@ -394,6 +394,28 @@ test('a word with an empty board, then the board, takes no bounty; an Atheric bo
   assert.deepEqual(counted, [], 'a step counted is no bounty taken');
 });
 
+test('an Atheric quest’s find and each piece it gathers are told by name with their words at the foot of the screen', () => {
+  const stave = { id: 'gullwing', step: 0, count: 0, finished: false };
+  const found = gainsOf(state({ athericBounties: [] }), state({ athericBounties: [stave] }));
+  assert.deepEqual(
+    found.map((each) => each.key),
+    ['atheric-gullwing', 'atheric-find-gullwing'],
+  );
+  assert.deepEqual(
+    lootNotices(found).map((notice) => [notice.title, notice.line]),
+    [['Storm-Split Stave', 'Bowwood split by lightning. It hums when the weather turns.']],
+  );
+  const reef = { id: 'the_reefwall', step: 0, count: 0, finished: false, pieces: [] };
+  const iron = gainsOf(
+    state({ athericBounties: [reef] }),
+    state({ athericBounties: [{ ...reef, count: 1, pieces: ['reef_iron'] }] }),
+  );
+  assert.deepEqual(
+    lootNotices(iron).map((notice) => notice.title),
+    ['Reef Iron'],
+  );
+});
+
 test('a triumph done and a title earned are each told once, under their seal, and nothing done before is', () => {
   const first = TRIUMPHS.findIndex((each) => each.title === 1);
   // The Vale's triumphs all done but the first, which is then done and earns its title.

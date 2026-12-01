@@ -211,6 +211,12 @@ const CLOTHES: Readonly<Record<number, Clothes>> = {
   51: beast('bat'),
   52: beast('spider'),
   53: beast('scorpion'),
+  // The Old Saltworm is no man: its own body, the worm's coils and its jaw, as tools/lattice/saltworm.py draws them.
+  54: {
+    body: 'saltworm',
+    tone: 0,
+    outfit: { armour: {}, garments: ['saltworm_coils', 'saltworm_jaw'], dyes: {}, hair: null },
+  },
 };
 
 /** A type's dress: its own clothes, with the weapons the rules' roster puts in its hands drawn. Null for a type with

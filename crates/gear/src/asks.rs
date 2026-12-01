@@ -178,6 +178,15 @@ pub enum Ask {
     TakeAllLetters,
     /// One of the Harbourmaster's asks for the player's ships (`ship::shipyard`): at the Harbourmaster's counter.
     Ship(crate::ship::shipyard::ShipAsk),
+    /// Takes a fresh copy of an Atheric ever held back out of the Compendium, by its place in the catalogue's items
+    /// (`compendium::named_number`): anywhere.
+    TakeOut {
+        named: u16,
+    },
+    /// Takes the Atheric quest a keeper offers (`atheric_bounty`), by the number `Speak` sends: at their counter.
+    TakeQuest {
+        keeper: u8,
+    },
 }
 
 pub use crate::refusal::Refusal;
@@ -252,6 +261,8 @@ impl Character {
             Ask::TakeLetter { letter } => self.take_letter(letter, here),
             Ask::TakeAllLetters => self.take_all_letters(here),
             Ask::Ship(ask) => self.ship_ask(ask, here),
+            Ask::TakeOut { named } => self.take_out(named),
+            Ask::TakeQuest { keeper } => self.take_quest(keeper, here),
         }
         .map(|done| {
             self.collected.extend(held);

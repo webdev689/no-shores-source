@@ -511,3 +511,19 @@ fn a_dungeon_forged_within_four_and_five_blocks_takes_one_of_them_and_the_forges
         assert_eq!(Dungeon::forge(seed, STYLES[0]), Dungeon::forge_within(seed, STYLES[0], BLOCKS));
     }
 }
+
+#[test]
+fn a_hollow_wall_is_a_rock_wall_of_a_room_neither_door_nor_portal_and_the_same_for_the_same_seed() {
+    for (seed, dungeon) in (0..120).zip(every_dungeon(120)) {
+        let Some(wall) = dungeon.hollow_wall(seed) else { continue };
+        assert_eq!(dungeon.hollow_wall(seed), Some(wall), "the same every time");
+        assert_eq!(dungeon.room_at(wall.cell), Some(wall.room));
+        assert!(wall.room != dungeon.way_in.room && wall.room != dungeon.end(), "nor the way in's room nor the end");
+        assert_ne!(Some(wall.room), dungeon.hidden, "never sealed in the hidden vault");
+        assert!(dungeon.beside(wall.cell, wall.side).is_none_or(|next| dungeon.cells[next] == Cell::Rock));
+        assert_ne!((wall.cell, wall.side), (dungeon.way_in.cell, dungeon.way_in.side));
+        assert_ne!((wall.cell, wall.side), (dungeon.portal.cell, dungeon.portal.side));
+    }
+    let laid = Dungeon::forge_within(7, crate::style_of("mines").expect("mines"), ELITE_BLOCKS);
+    assert!(laid.hollow_wall(7).is_some(), "an Elite Dungeon of mines has one");
+}

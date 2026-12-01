@@ -48,7 +48,15 @@ test('a dive, its haul, the lamps lit on each island and the Atheric bounties re
   const lit = GearIslandLamps.createLampsVector(builder, [1, 2]);
   const lamps = GearIslandLamps.createGearIslandLamps(builder, builder.createString('saltmere'), lit, true);
   const islandLamps = Gear.createIslandLampsVector(builder, [lamps]);
-  const bounty = GearAthericBounty.createGearAthericBounty(builder, builder.createString('lanternfall'), 2, 37, false);
+  const pieces = GearAthericBounty.createPiecesVector(builder, [builder.createString('reef_iron')]);
+  const bounty = GearAthericBounty.createGearAthericBounty(
+    builder,
+    builder.createString('the_reefwall'),
+    0,
+    1,
+    false,
+    pieces,
+  );
   const bounties = Gear.createAthericBountiesVector(builder, [bounty]);
   Gear.startGear(builder);
   Gear.addDive(builder, dive);
@@ -76,7 +84,9 @@ test('a dive, its haul, the lamps lit on each island and the Atheric bounties re
     seas: 2,
   });
   assert.deepEqual(read.islandLamps, [{ island: 'saltmere', lamps: [1, 2], dayLamp: true }]);
-  assert.deepEqual(read.athericBounties, [{ id: 'lanternfall', step: 2, count: 37, finished: false }]);
+  assert.deepEqual(read.athericBounties, [
+    { id: 'the_reefwall', step: 0, count: 1, finished: false, pieces: ['reef_iron'] },
+  ]);
   const bare = new flatbuffers.Builder(16);
   Gear.startGear(bare);
   bare.finish(Gear.endGear(bare));

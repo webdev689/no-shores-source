@@ -90,3 +90,12 @@ test('a leap or a burst lands as a spell does, kicking no camera; a bite is a bl
   assert.deepEqual(kicksOf([bite], 1), kicksOf([], 1), 'the Reefwall’s bite kicks no view beside the block’s own');
   assert.equal(notABlow(event({ how: 1 })), false, 'a swing is a blow');
 });
+
+test('a shot struck again is an impact on the foe it struck, in Cosmic, landing as a spell does', () => {
+  // The room tells it from the foe itself: Errata's Strikethrough.
+  const again = event({ how: HOW.again, from: 3, element: 3 });
+  assert.deepEqual(marked([again]), [['impact', [6, -2, 1.1], null, 3]], 'no ring and no bolt');
+  assert.equal(chainVerdict(again), true);
+  assert.equal(landsAsSpell(again), true);
+  assert.equal(blowLook(again, { player: 1, own: 1 }), 3, 'its own Cosmic, not the pistolet’s glow');
+});
