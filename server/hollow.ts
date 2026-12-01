@@ -15,15 +15,24 @@ export function wallRuns(throat: string): string[] {
 }
 
 /** The Throat's gate for its keeper (`Keeper.behindGate`): '' for an account a run behind it lets in (`ask`, the
- *  run's room's `hollowLets`), else WALL_STANDS; null for a room that is no Throat. */
+ *  run's room's `hollowLets`, asked only of a room that is open), or let in before, else WALL_STANDS; null for a room
+ *  that is no Throat. */
 export function throatGate(
   name: string,
   ask: (run: string, account: string) => Promise<boolean>,
 ): ((account: string) => Promise<string>) | null {
   const runs = wallRuns(name);
   if (runs.length === 0) return null;
+  // Each account once let in: its Warrens run's room may close once its company is all inside, and a page reloaded
+  // joins the Throat afresh.
+  const admitted = new Set<string>();
   return async (account) => {
-    for (const run of runs) if (await ask(run, account).catch(() => false)) return '';
+    if (admitted.has(account)) return '';
+    for (const run of runs)
+      if (await ask(run, account).catch(() => false)) {
+        admitted.add(account);
+        return '';
+      }
     return WALL_STANDS;
   };
 }

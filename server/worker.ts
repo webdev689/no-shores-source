@@ -168,9 +168,9 @@ export class RoomHost extends DurableObject<Env> {
     return this.guarded(() => this.room.seaAshore(word), '');
   }
 
-  /** A Breach's word between its zone and its run (`breach.ts`), the zone's room opened for it where it is not yet. */
+  /** The rooms' word (`breach.ts`): a Breach's zone opened for it where not yet; a hollow wall's asked only open. */
   async breachWord(kind: Word, text: string, zone: string): Promise<boolean> {
-    if (!(await this.openOnce(zone))) return false;
+    if (!(await (kind === 'hollow' ? (this.opened ?? false) : this.openOnce(zone)))) return false;
     return this.guarded(() => this.breach?.heard(this.room, kind, text, Date.now()) ?? false, false);
   }
 

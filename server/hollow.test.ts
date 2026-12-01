@@ -29,12 +29,18 @@ test('the Throat lets in only the company of the run behind it whose wall gave w
   assert.ok(gate);
   assert.equal(await gate('account-a'), '', 'its company, the wall opened: let in');
   assert.equal(await gate('account-b'), WALL_STANDS, "another run's player: refused");
-  opened.clear();
-  assert.equal(await gate('account-a'), WALL_STANDS, 'the wall standing: refused');
+  const standing = throatGate(THROAT, async () => false);
+  assert.equal(await standing?.('account-a'), WALL_STANDS, 'the wall standing: refused');
   assert.ok(
     asked.every((run) => wallRuns(THROAT).includes(run)),
     'only its own run is asked',
   );
+  // Once let in, an account is let in again however its Warrens run's room stands since: its company all inside, the
+  // Warrens room may have closed, and a page reloaded joins the Throat afresh.
+  opened.set('node-saltworm-warrens--elite--run-k3j4h5g6', new Set(['account-c']));
+  assert.equal(await gate('account-c'), '');
+  opened.clear();
+  assert.equal(await gate('account-c'), '', 'a rejoin after the Warrens run is gone');
   const failing = throatGate(THROAT, () => Promise.reject(new Error('the run is gone')));
   assert.equal(await failing?.('account-a'), WALL_STANDS, 'a run that cannot answer lets no one in');
 });

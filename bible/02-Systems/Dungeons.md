@@ -446,9 +446,11 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   <instance>` by its Warrens run's own instance, opened at Elite alone from `{ "dungeon": { "throat": <place> } }`.
   Its host lets a character in only once that Warrens run's room says its wall has given way and the character's
   account is of its company, one the run has kept (`hollow.ts` asks `Room::hollow_lets` over the rooms' word the
-  Breach uses), and refuses any other with "The wall stands whole: there is no way through it."; it is come into from
-  that run alone, out again the way that run is left, and a company member's Throat is joined from the Roster as a
-  dungeon run is (`nodeOfRoom` reads it), its host's gate the same. Its way is laid as a mission's is,
+  Breach uses, of that room only while it is open), and lets an account it let in once in again for the Throat's life,
+  as its Warrens room may close once its company is all inside; it refuses any other with "The wall stands whole:
+  there is no way through it.". It is come into from that run alone, out again the way that run is left; a company
+  member's Throat is joined from the Roster as a dungeon run is (`nodeOfRoom` reads it), but its gate lets in only one
+  of that Warrens run's company. Its way is laid as a mission's is,
   `Dungeon::forge_linear` on the lane `throat:<place>`, three blocks of the Mines of a storey each; its foes stand at
   the week's Elite level and drop nothing, and it is gated as the week's Elite Dungeon is. Its clock begins with its
   first player and runs six minutes whatever happens, sent as an Elite Dungeon's Fury's countdown with no seals (none
