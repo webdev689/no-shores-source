@@ -45,7 +45,8 @@ pub const CRATES: &[CrateRule] = &[
     CrateRule { name: "reach", workspace: &[], outside: &[], door: false },
     CrateRule { name: "dungeon", workspace: &[], outside: &[], door: false },
     CrateRule { name: "isle", workspace: &["movement"], outside: &["serde", "serde_json", "libm"], door: false },
-    CrateRule { name: "gear", workspace: &[], outside: &["serde", "serde_json", "libm"], door: false },
+    CrateRule { name: "fishing", workspace: &[], outside: &["serde", "serde_json", "libm"], door: false },
+    CrateRule { name: "gear", workspace: &["fishing"], outside: &["serde", "serde_json", "libm"], door: false },
     CrateRule {
         name: "passage",
         workspace: &["dungeon", "gear", "isle", "movement"],
@@ -55,8 +56,8 @@ pub const CRATES: &[CrateRule] = &[
     CrateRule {
         name: "room",
         workspace: &[
-            "combat", "dungeon", "foes", "gear", "isle", "land", "movement", "naval", "navmesh", "passage", "reach",
-            "sailing", "sky", "world",
+            "combat", "dungeon", "fishing", "foes", "gear", "isle", "land", "movement", "naval", "navmesh", "passage",
+            "reach", "sailing", "sky", "world",
         ],
         outside: &["libm"],
         door: false,
@@ -70,8 +71,8 @@ pub const CRATES: &[CrateRule] = &[
     CrateRule {
         name: "room-wasm",
         workspace: &[
-            "combat", "dungeon", "foes", "gear", "isle", "land", "movement", "naval", "passage", "protocol", "room",
-            "sailing", "sky", "world",
+            "combat", "dungeon", "fishing", "foes", "gear", "isle", "land", "movement", "naval", "passage", "protocol",
+            "room", "sailing", "sky", "world",
         ],
         outside: &["serde", "serde_json"],
         door: true,
