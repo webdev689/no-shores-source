@@ -1,5 +1,5 @@
 ---
-id: 438
+id: 444
 title: "A `sort | uniq -c | sort -rn | head` summary of cargo test results hid most of the room's results, including where a FAILED line would have sorted"
 status: open
 type: friction

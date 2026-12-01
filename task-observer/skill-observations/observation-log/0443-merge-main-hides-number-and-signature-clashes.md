@@ -1,5 +1,5 @@
 ---
-id: 437
+id: 443
 title: "A merge of main that resolves cleanly can still clash: a dice purpose's number taken twice, a builder's new parameter, a test file over the cap, a vault in the hollow wall's rooms"
 status: open
 type: friction

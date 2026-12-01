@@ -1,5 +1,5 @@
 ---
-id: 436
+id: 442
 title: "Worker briefs named only `cargo test -p room --lib`, so the room's integration tests (held_planned, map_planned, sites_held) first ran at the controller's merge"
 status: open
 type: friction
