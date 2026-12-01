@@ -15,7 +15,6 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
   back to it
 - #292 Hand-off: #285 merged and deployed
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
-- #318 Wildlife: giant rats, bats, spiders and scorpions as fodder
 
 ## Built
 
@@ -178,6 +177,14 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **Wildlife as fodder (#318, merged on the owner's yes; deploys unchecked)**
+  ([[Wildlife Roams as Fodder - Giant Rats, Bats, Spiders and Scorpions]]): the giant rat, bat, spider and scorpion,
+  drawn by the forge's beasts and published to R2; three packs roaming dens on each patrol zone's ways, replaced unseen;
+  a pack in one dungeon room in four; each bar just over its animal; all sixteen of their sounds picked by the owner
+  and published. Tested offline, and played alone in a development build pictured headless; audited by three
+  reviewers, each finding fixed with a test seen failing first. Not seen on a real GPU, played by hand or in a
+  deployed room: a pack crossing a player's path on patrol, a pack replaced unseen, a dungeon's pack room, a Major
+  scorpion's sting knocking a player down, the animals' sounds in the game.
 - **#301 (merged on the owner's yes; deploys unchecked)**, tested offline only, CI green: decorating (Overlook's homes,
   the cabin, DFO's placer), every dungeon's hidden vault (a story mission's run too), the dungeons' and the patrols'
   breakables with the break's dust, and the props' procedural textures. Audited by four reviewers, each finding fixed by
