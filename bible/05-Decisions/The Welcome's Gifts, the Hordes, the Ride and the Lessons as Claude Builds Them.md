@@ -177,3 +177,6 @@ The owner's answers on it:
 
 Replaced in part by [[The Text Pass as Claude Makes It]]: the keepers' roles are short ("Weapons", "Armour", "Vestiges",
 "Storage", "Mail", "Ships", "Shapes"), and their words one short line.
+
+Replaced in part by [[The Roaming Animas as Claude Builds Them]]: cast a second time, the Storm's lesson waits 9 s, as
+Tempest holds its caster aloft 8 s.

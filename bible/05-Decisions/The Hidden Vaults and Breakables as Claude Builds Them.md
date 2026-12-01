@@ -81,3 +81,6 @@ Claude's choices for the hidden vault every dungeon keeps behind cracked walls
 
 Replaced in part by [[More Breakables Stand in the Dungeons]]: a cluster of two or three stands in every free corner
 of a room.
+
+Replaced in part by [[The Roaming Animas as Claude Builds Them]]: the Duskraven's bolt is gone, and a crack of the
+Shadow Lashes breaks a wall its cone reaches.

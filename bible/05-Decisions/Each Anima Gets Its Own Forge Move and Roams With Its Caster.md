@@ -27,6 +27,11 @@ The owner wrote:
 >
 > Come back when this is 100% complete"
 
+Asked whether the player holds the two lashes like whips, one in each hand, and cracks them at enemies while running,
+or summons them beside them to run about and attack enemies on their own, the owner chose:
+
+> "Held, cracked like whips"
+
 ## What it settles
 
 - **Each Art's main spell, its Anima, has an animation of its own**, made with the [[Sprite Forge]].
@@ -34,8 +39,8 @@ The owner wrote:
   hovers in mid-air, aiming their hand, and the orbs follow their aim. It is seen in first person.
 - **Divine's Anima, the Sunwell, becomes a radius that moves with the player**, and the player calls to the sun as
   they cast it. It is seen in first person.
-- **Shadow's Anima becomes something entirely new**: two shadow lashes the player runs about and attacks enemies
-  with. They are seen in first person.
+- **Shadow's Anima becomes something entirely new**: two shadow lashes the player holds, one in each hand, and cracks
+  like whips at enemies while running about. They are seen in first person.
 - The rest is Claude's: [[The Roaming Animas as Claude Builds Them]].
 
 Replaces in part [[Arts Are Overlook's Subclasses]]: the three Animas as it described them, and, for the Animas, every
