@@ -606,9 +606,9 @@ moved 1.5 km: a plan of placed pieces (each building and prop where its layout s
 its doorways open) and solids (plinths, set pieces, great works, rock, rooms), on a grid of cells just large enough
 to hold them, with no plates. Their lights are the city's ([[Cities]], `cityLights.ts`): a camp's, a watchtower's and
 a brazier's fire burns on its coals and casts its light, a post's lantern and the lighthouse's lantern room glow
-with their lamps (Grey Point Light's is glass, lit by its room alone: [[Quests]], "Hidden missions"), a sunstone
-breathes. Nature keeps off the buildings' yards, each place's open ground and the paths, and grows each layout's
-plantings where they were planted, as its own kind (`plantedOf`).
+with their lamps (Grey Point Light's is open between eight iron posts, its lamp the page's, lit by its room alone:
+[[Quests]], "Hidden missions"), a sunstone breathes. Nature keeps off the buildings' yards, each place's open ground and
+the paths, and grows each layout's plantings where they were planted, as its own kind (`plantedOf`).
 
 The paths and a block's streets are the terrain's own ground ([[Game]], "The ground's pictures"): painted within
 2.5 km of the eye (`paintOfLayouts`) as a distance from their edges, a metre a texel at finest, the paths and a

@@ -23,7 +23,7 @@ export const FIRES_LOSE = 3;
 export const NEAR_LIGHT_M = 45;
 /** The lamp as drawn: a hung lantern in the lantern room, its foot under its mark (1.2 m over the gallery's floor),
  *  how large, and how far its light reaches, metres. */
-const LAMP = { underM: 1.0, scale: 2.2, burns: [0.6, 40] as const } as const;
+const LAMP = { underM: 1.0, scale: 1.6, burns: [0.6, 40] as const } as const;
 /** A warning fire burns this high over its woodpile's foot, its light reaching this far, metres. */
 const FIRE_BURNS = [0.8, 12] as const;
 /** The door's hinge from the light's middle, metres: its opening's north jamb where the room keeps the leaf's box

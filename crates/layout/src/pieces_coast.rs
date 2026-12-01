@@ -119,7 +119,7 @@ pub fn wreck(kit: &mut Kit, area: &Area, seaward: [f64; 2]) {
     fire(kit, ahead(middle, toward, -18.0, -0.6), 1.4);
 }
 
-/// A lighthouse on the point: a tall tapering stone tower, a railed gallery round a lantern room that glows (glass at
+/// A lighthouse on the point: a tall tapering stone tower, a railed gallery round a lantern room that glows (open at
 /// `ROOMS_LAMP`), a stair winding up outside the tower to the gallery through a door at its foot, a keeper's hut.
 pub fn lighthouse(kit: &mut Kit, area: &Area) {
     let middle = area.at;
@@ -138,12 +138,23 @@ pub fn lighthouse(kit: &mut Kit, area: &Area) {
         [GALLERY_M, GALLERY_M, GALLERY_DEPTH_M],
         Material::Stone,
     ));
-    kit.solid(Solid::upright(
-        Shape::Column { sides: 8, top: 1.0 },
-        [middle[0], middle[1], top + GALLERY_DEPTH_M],
-        [3.0, 3.0, 2.5],
-        if area.name == ROOMS_LAMP { Material::Glass } else { Material::Glow },
-    ));
+    if area.name == ROOMS_LAMP {
+        // Its lantern room open between iron posts, so the lamp its room lights is seen burning in it.
+        for nth in 0..LANTERN_POSTS {
+            let angle = std::f64::consts::TAU * f64::from(nth) / f64::from(LANTERN_POSTS);
+            let at = ahead(middle, [0.0, -1.0], 1.35, angle);
+            let post =
+                Solid::upright(Shape::Block, [at[0], at[1], top + GALLERY_DEPTH_M], [0.14, 0.14, 2.5], Material::Iron);
+            kit.solid(post.turned(angle));
+        }
+    } else {
+        kit.solid(Solid::upright(
+            Shape::Column { sides: 8, top: 1.0 },
+            [middle[0], middle[1], top + GALLERY_DEPTH_M],
+            [3.0, 3.0, 2.5],
+            Material::Glow,
+        ));
+    }
     kit.solid(Solid::upright(
         Shape::Dome { sides: 12 },
         [middle[0], middle[1], top + 3.0],
@@ -159,8 +170,11 @@ pub fn lighthouse(kit: &mut Kit, area: &Area) {
 }
 
 /// The light whose lamp its room lights, by night and while the mission it begins is fought (the room's
-/// `widows_walk.rs`, the page's `widowsWalk.ts`): its lantern room is glass, and only the page's lamp lights it.
+/// `widows_walk.rs`, the page's `widowsWalk.ts`): its lantern room is open between iron posts, and only the page's lamp
+/// burns in it.
 pub const ROOMS_LAMP: &str = "Grey Point Light";
+/// The iron posts its open lantern room stands on.
+const LANTERN_POSTS: u32 = 8;
 /// The lighthouse's gallery across and its depth, metres: a walk round the lantern room, wide enough for a fight, and
 /// deep enough to be a box a body stands on (`collide::STEPPED_OVER_M`).
 pub const GALLERY_M: f64 = 8.4;
