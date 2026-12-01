@@ -107,7 +107,7 @@ test('a section that needs a place with no address is left out whole, and kept o
 });
 
 test('every scene fills its frame: only the lights laid over Home’s scene and the logo have clear cells', () => {
-  const seeThrough = new Set(['overlook-lights', 'logo']);
+  const seeThrough = new Set(['overlook-lights', 'logo', 'press-logo']);
   for (const [name, draw] of Object.entries(PICTURES)) {
     if (seeThrough.has(name)) continue;
     assert.equal(draw().cells.filter((ink) => !ink).length, 0, name);

@@ -51,6 +51,7 @@ const SHELL = {
   'shell.navPlay': 'Play',
   'shell.navDiscord': 'Discord',
   'shell.navReddit': 'Reddit',
+  'shell.navPress': 'Press kit',
   'shell.copyright': '© Vestige Studios',
 } as const;
 
@@ -266,6 +267,43 @@ const PANEL = {
   'panel.english': 'The panel is in English for now.',
 } as const;
 
+// The press kit: the facts, words and pictures a writer needs, each fact one the site already states.
+const PRESS = {
+  'press.title': 'Press kit',
+  'press.description':
+    'Facts, words and pictures for writing about No Shores, a pirate action RPG in a shared world that plays in the browser.',
+  'press.lede': 'Everything you need to write about No Shores: the facts, the words and the pictures, at full size.',
+  'press.factsHead': 'Fact sheet',
+  'press.developerHead': 'Developer',
+  'press.developer': 'Vestige Studios',
+  'press.genreHead': 'Genre',
+  'press.genre': 'Action RPG: a pirate sandbox in a shared world',
+  'press.platformsHead': 'Platforms',
+  'press.platforms': 'Web browser, with WebGPU. A desktop app for Windows, macOS and Linux.',
+  'press.playersHead': 'Players',
+  'press.players':
+    'A shared world. Overlook and the seas beyond it are shared with other captains, and the hardest dungeons are run with a company.',
+  'press.controlsHead': 'Controls',
+  'press.controls': 'Keyboard and mouse, or gamepad.',
+  'press.playHead': 'Where to play',
+  'press.playLink': 'noshores.online/play',
+  'press.aboutHead': 'About the game',
+  'press.picturesHead': 'Pictures',
+  'press.pictures': "Drawn with the game's own pixel art. Press a picture to download it at full size.",
+  'press.logoName': 'Logo, 1020 by 256, on a clear ground',
+  'press.shareName': 'Key art with the logo, 1280 by 600',
+  'press.heroName': 'Key art, 1920 by 900',
+  'press.iconName': 'Icon, 1008 by 1008',
+  'press.iconAlt': "The No Shores icon: the logo's first letter on a night sky, the moon's halo behind it.",
+  'press.seaName': 'Under sail, 1280 by 720',
+  'press.duelName': 'A duel, 1280 by 720',
+  'press.courtName': 'Overlook, 1280 by 720',
+  'press.dungeonName': 'A dungeon, 1280 by 720',
+  'press.titheName': 'The Grey Tithe, 1280 by 720',
+  'press.contactHead': 'Get in touch',
+  'press.contact': 'Reach the developer on the No Shores Discord, or follow the game on its subreddit.',
+} as const;
+
 export const WORDS: Readonly<Record<string, string>> = {
   ...PREMISE,
   ...SHELL,
@@ -274,4 +312,5 @@ export const WORDS: Readonly<Record<string, string>> = {
   ...GAME,
   ...LOST,
   ...PANEL,
+  ...PRESS,
 };

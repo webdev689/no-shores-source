@@ -2,6 +2,7 @@
 // puts on the address so a browser fetches it again only when it changed.
 import { createHash } from 'node:crypto';
 import { iconSheet, logoSheet, serverIconSheet } from './logo.ts';
+import { PRESS_PICTURES } from './pressArt.ts';
 import { SCENES } from './scenes.ts';
 import type { Sheet } from '../../../client/src/art/sheet.ts';
 import { pngOf } from './png.ts';
@@ -15,6 +16,7 @@ export const PICTURES: Readonly<Record<string, () => Sheet>> = {
   icon: iconSheet,
   // The Discord server's icon, which the bot's layout sets from this address.
   'server-icon': serverIconSheet,
+  ...PRESS_PICTURES,
 };
 
 export interface Picture {
