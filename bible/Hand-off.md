@@ -15,7 +15,6 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
   back to it
 - #292 Hand-off: #285 merged and deployed
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
-- #330 Braziers, fire pits and candles burn the game's own fire, each flame its own (draft)
 
 ## Built
 
@@ -178,9 +177,6 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
-- **#330 (draft)**, tested offline and in headless pictures, not on a real GPU
-  ([[Braziers, Fire Pits and Candles Burn the Game's Own Fire, Each Flame Its Own]]): not pictured, an outpost's fire
-  pit (it needs the accounts server) and a candle placed in a home; a placing preview burns fire too.
 - **#301 (merged on the owner's yes; deploys unchecked)**, tested offline only, CI green: decorating (Overlook's homes,
   the cabin, DFO's placer), every dungeon's hidden vault (a story mission's run too), the dungeons' and the patrols'
   breakables with the break's dust, and the props' procedural textures. Audited by four reviewers, each finding fixed by
