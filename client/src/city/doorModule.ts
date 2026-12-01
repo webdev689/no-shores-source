@@ -32,39 +32,67 @@ function boxFaces(low: readonly number[], high: readonly number[]): { corners: n
   ];
 }
 
-/** A module of one box from `low` to `high` in its own frame, of one material. */
-function boxModule(name: string, low: readonly number[], high: readonly number[], material: string): BuiltModule {
-  const faces = boxFaces(low, high);
-  const positions = new Float32Array(faces.length * 9);
-  const normals = new Int8Array(faces.length * 9);
-  faces.forEach((face, nth) =>
-    face.corners.forEach((corner, k) => {
-      for (let axis = 0; axis < 3; axis++) {
-        positions[nth * 9 + k * 3 + axis] = corner[axis] ?? 0;
-        normals[nth * 9 + k * 3 + axis] = Math.round((face.normal[axis] ?? 0) * 127);
-      }
-    }),
+/** A box from `low` to `high` in a module's own frame, of one material. */
+interface Box {
+  readonly low: readonly number[];
+  readonly high: readonly number[];
+  readonly material: string;
+}
+
+/** A module of boxes, each material a surface group of its own, as a chest's parts are (chestModules.ts). */
+function boxModule(name: string, boxes: readonly Box[]): BuiltModule {
+  const materials = [...new Set(boxes.map((box) => box.material))];
+  const meshes = materials.map((wears) => {
+    const faces = boxes.filter((box) => box.material === wears).flatMap((box) => boxFaces(box.low, box.high));
+    const positions = new Float32Array(faces.length * 9);
+    const normals = new Int8Array(faces.length * 9);
+    faces.forEach((face, nth) =>
+      face.corners.forEach((corner, k) => {
+        for (let axis = 0; axis < 3; axis++) {
+          positions[nth * 9 + k * 3 + axis] = corner[axis] ?? 0;
+          normals[nth * 9 + k * 3 + axis] = Math.round((face.normal[axis] ?? 0) * 127);
+        }
+      }),
+    );
+    const triangles = Uint32Array.from({ length: faces.length * 3 }, (unused, index) => index);
+    return { positions, normals, glows: new Uint8Array(faces.length * 3), triangles };
+  });
+  const size = [0, 1, 2].map(
+    (axis) =>
+      Math.max(...boxes.map((box) => box.high[axis] ?? 0)) - Math.min(...boxes.map((box) => box.low[axis] ?? 0)),
   );
-  const triangles = Uint32Array.from({ length: faces.length * 3 }, (unused, index) => index);
-  const mesh = { positions, normals, glows: new Uint8Array(faces.length * 3), triangles };
-  const size = [0, 1, 2].map((axis) => (high[axis] ?? 0) - (low[axis] ?? 0));
-  return { name, size, sockets: [], groups: [{ mesh: '', material }], meshes: [mesh] };
+  const groups = materials.map((wears) => ({ mesh: '', material: wears }));
+  return { name, size, sockets: [], groups, meshes };
 }
 
 /** The light's door leaf: timber from its hinge at the origin along x, standing on z = 0. */
 export function lightDoorModule(): BuiltModule {
   const { wideM, thickM, highM } = DOOR_LEAF;
-  return boxModule('light-door', [0, -thickM / 2, 0], [wideM, thickM / 2, highM], 'timber');
+  return boxModule('light-door', [{ low: [0, -thickM / 2, 0], high: [wideM, thickM / 2, highM], material: 'timber' }]);
 }
 
-/** The lamp nobody lit, standing on the gallery's floor among the lantern room's posts up to its dome, so it shows
- *  over the rail from the ground below (2.04 m over the floor from 55 m off at 16 m under it): across and high,
- *  metres. */
-export const LIGHT_LAMP = { acrossM: 1.0, highM: 2.5 } as const;
+/** The lamp nobody lit, standing on the gallery's floor among the lantern room's posts up to its dome, so its fire
+ *  shows over the rail from the ground below (2.04 m over the floor from 55 m off at 16 m under it): across and high,
+ *  and how high its fire burns, metres. */
+export const LIGHT_LAMP = { acrossM: 1.0, highM: 2.5, fireTopM: 2.3 } as const;
 
-/** The lamp: a block of the props' own fire (`glow`), lit by nothing but itself as the old lighthouse's lantern room
- *  glows, so it reads as a light burning from the shore; standing on z = 0 round its middle. */
+/** The lamp: a lighthouse lamp's iron frame, a plinth, four corner uprights and a cap with its finial, round a core
+ *  of the props' own fire (`glow`), lit by nothing but itself as the old lighthouse's lantern room glows, so it reads
+ *  as a light burning from the shore and as a lamp close by; standing on z = 0 round its middle. */
 export function lightLampModule(): BuiltModule {
   const half = LIGHT_LAMP.acrossM / 2;
-  return boxModule('light-lamp', [-half, -half, 0], [half, half, LIGHT_LAMP.highM], 'glow');
+  const { highM, fireTopM } = LIGHT_LAMP;
+  const iron = (low: number[], high: number[]): Box => ({ low, high, material: 'iron' });
+  const upright = (east: number, south: number) =>
+    iron([east * half - 0.06, south * half - 0.06, 0.3], [east * half + 0.06, south * half + 0.06, fireTopM]);
+  return boxModule('light-lamp', [
+    iron([-half - 0.1, -half - 0.1, 0], [half + 0.1, half + 0.1, 0.3]),
+    { low: [-half + 0.08, -half + 0.08, 0.3], high: [half - 0.08, half - 0.08, fireTopM], material: 'glow' },
+    upright(-1, -1),
+    upright(1, -1),
+    upright(-1, 1),
+    upright(1, 1),
+    iron([-half - 0.1, -half - 0.1, fireTopM], [half + 0.1, half + 0.1, fireTopM + 0.12]),
+    iron([-0.12, -0.12, fireTopM + 0.12], [0.12, 0.12, highM]),
+  ]);
 }

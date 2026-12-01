@@ -151,14 +151,19 @@ test("the walk's marks and phases are the room's, as its test writes them", asyn
   });
 });
 
-test('the lamp is a block of fire standing on the gallery, nothing of it floating, lit as the old lantern room is', () => {
+test('the lamp is a fire in an iron frame standing on the gallery, nothing of it floating, lit as the old lantern room is', () => {
   const [, burning] = walkProps([lamp(WALK_PHASE.burning)], flat);
   assert.equal(burning?.module, 'light-lamp');
-  assert.deepEqual(moduleShape(moduleNumber('light-lamp')).materials, ['glow'], 'its own fire, lit by nothing else');
+  assert.deepEqual(
+    moduleShape(moduleNumber('light-lamp')).materials,
+    ['iron', 'glow'],
+    'its own fire in an iron frame',
+  );
   assert.ok(Math.abs((burning?.at[2] ?? 0) - (LIGHT[2] - 1.2)) < 1e-9, "its foot on the gallery's floor");
   // Seen over the rail (1 m high, 3.9 m out) from 55 m off and 16 m under the gallery.
   const over = 1.0 + (3.9 - LIGHT_LAMP.acrossM / 2) * (16 / 55);
-  assert.ok(moduleShape(moduleNumber('light-lamp')).size[2]! > over + 0.3, 'it shows over the rail from below');
+  assert.ok(LIGHT_LAMP.fireTopM > over + 0.3, 'its fire shows over the rail from below');
+  assert.equal(moduleShape(moduleNumber('light-lamp')).size[2], LIGHT_LAMP.highM, 'up to the dome');
   const [, day] = walkProps([lamp(WALK_PHASE.dark)], flat);
   assert.equal(day, undefined, 'no lamp by day');
 });
