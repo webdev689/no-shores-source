@@ -67,7 +67,8 @@ export class Interface {
   private readonly scrolls = new Map<string, number>();
   /** The finger the interface follows on a phone, scrolling what scrolls under it. */
   private readonly fingers = new Fingers();
-  private readonly scrollAt = (x: number, y: number, by: number) => scrolledAt(this.laid, x, y, by, this.scrolls);
+  private readonly scrollAt = (x: number, y: number, pixels: number) =>
+    scrolledAt(this.laid, x, y, pixels, this.scrolls);
   private readonly fields = new Map<string, FieldState>();
   /** Fields whose words were asked for or set since the last draw: kept though they are not laid. */
   private readonly asked = new Set<string>();
