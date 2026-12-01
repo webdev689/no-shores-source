@@ -49,8 +49,17 @@ export class SubredditForTests implements Reddit, Store {
   notices: string[] = [];
   noticeBodies: string[] = [];
   writes: string[] = [];
+  /** Reddit's words for a write it refuses, by the write's line in `writes`; undefined takes it. */
+  refuse: (write: string) => string | undefined = () => undefined;
   kept = new Map<string, string>();
   private next = 0;
+
+  /** Keeps a write, or throws as Reddit refusing it. */
+  private wrote(write: string) {
+    const said = this.refuse(write);
+    if (said) throw new Error(said);
+    this.writes.push(write);
+  }
 
   private id(prefix: string) {
     return `${prefix}${++this.next}`;
@@ -63,14 +72,14 @@ export class SubredditForTests implements Reddit, Store {
     return [...this.ruleNames];
   }
   async addRule(rule: RuleSpec) {
-    this.writes.push(`rule ${rule.name}`);
+    this.wrote(`rule ${rule.name}`);
     this.ruleNames.push(rule.name);
   }
   async removalReasons() {
     return [...this.reasons];
   }
   async addRemovalReason(title: string) {
-    this.writes.push(`reason ${title}`);
+    this.wrote(`reason ${title}`);
     const id = this.id('reason');
     this.reasons.push({ id, name: title });
     return id;
@@ -79,7 +88,7 @@ export class SubredditForTests implements Reddit, Store {
     return [...(kind === 'post' ? this.postFlairs : this.userFlairs)];
   }
   async addFlair(kind: 'post' | 'user', spec: FlairSpec) {
-    this.writes.push(`${kind} flair ${spec.text}`);
+    this.wrote(`${kind} flair ${spec.text}`);
     const id = this.id('flair');
     (kind === 'post' ? this.postFlairs : this.userFlairs).push({ id, name: spec.text });
     return id;
@@ -88,7 +97,7 @@ export class SubredditForTests implements Reddit, Store {
     return [...this.widgetList];
   }
   async addWidget(spec: WidgetSpec) {
-    this.writes.push(`widget ${spec.name}`);
+    this.wrote(`widget ${spec.name}`);
     const id = this.id('widget');
     this.widgetList.push({ id, name: spec.name });
     if (spec.type === 'textarea') this.widgetTexts.set(id, spec.text);
@@ -105,7 +114,7 @@ export class SubredditForTests implements Reddit, Store {
     return this.wiki.get(page);
   }
   async writeWikiPage(page: string, content: string) {
-    this.writes.push(`wiki ${page}`);
+    this.wrote(`wiki ${page}`);
     this.wiki.set(page, { content, byApp: true });
   }
   async moderators() {
@@ -119,7 +128,7 @@ export class SubredditForTests implements Reddit, Store {
   }
   async post(composed: Composed, options: PostOptions) {
     const id = this.id('t3_');
-    this.writes.push(`post ${composed.title}`);
+    this.wrote(`post ${composed.title}`);
     const picture = 'picture' in composed ? composed.picture.url : undefined;
     const { flairId, pin } = options;
     this.posts.set(id, {
@@ -136,14 +145,14 @@ export class SubredditForTests implements Reddit, Store {
     return id;
   }
   async editPost(id: string, composed: Composed) {
-    this.writes.push(`edit ${id}`);
+    this.wrote(`edit ${id}`);
     this.posts.get(id)!.text = wordsOf(composed);
   }
   async unpin(id: string) {
     this.posts.get(id)!.pin = undefined;
   }
   async setPostFlair(postId: string, flairId: string) {
-    this.writes.push(`flair ${postId} ${flairId}`);
+    this.wrote(`flair ${postId} ${flairId}`);
   }
   async reply(itemId: string, text: string, sticky: boolean) {
     const id = this.id('t1_');
@@ -156,7 +165,7 @@ export class SubredditForTests implements Reddit, Store {
     reply.text = text;
   }
   async remove(itemId: string) {
-    this.writes.push(`remove ${itemId}`);
+    this.wrote(`remove ${itemId}`);
     this.items.set(itemId, { ...this.items.get(itemId)!, gone: true });
   }
   async note(username: string, _itemId: string, text: string) {
