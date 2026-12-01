@@ -157,13 +157,16 @@ the scene's pass with depth, and never smaller than a speck however far off.
 
 ### Fire
 
-`Flames.light` lights a fire from a candle's few centimetres to four metres tall and gives its id; `clear` puts every
-fire out. It is the game's one fire: the prologue's, the game's scene's (`GameScene.fires`, [[Sky]]) and every flame
-under ground ([[Dungeons]], "Its flames"; [[Lights as Claude Builds Them]]). Given `along`,
+`Flames.light` lights a fire from 0.2 m (a candle's, drawn no smaller) to four metres tall and gives its id; `clear`
+puts every fire out. It is the game's one fire: the prologue's, the game's scene's (`GameScene.fires`, [[Sky]]) and
+every flame under ground ([[Dungeons]], "Its flames"; [[Lights as Claude Builds Them]]). Given `along`,
 the run in metres of an edge burning from its base (a rail, a fallen spar, a sail's foot), the fire burns all along that
 edge, its flames, smoke and embers spread over its length; without it a fire is round. Given `stops`, the solids of
 the place it burns in, its smoke and embers drift downwind no farther than its column runs before it meets one
-(`smokeClearM`), then rise straight ([[Sky]], "Fires").
+(`smokeClearM`), then rise straight ([[Sky]], "Fires"). A fire under one of them (a ceiling, a roof, a cave's) or in a
+drawer of fires all indoors (`indoors`: a dungeon's, a Breach run's, a home's, the cabin's) draws no smoke and burns as
+in a calm ([[Braziers, Fire Pits and Candles Burn the Game's Own Fire, Each Flame Its Own]]). A fire is drawn 0.2 m tall
+at the least (`FIRE_LEAST_M`): a smaller one, its pixels fixed in metres, would show only its red rim.
 
 A fire is drawn in the game's pixel look. Every part is laid out on a grid of 48 texels a metre, between the ships' 40
 and the figures' 62, and coloured from a stepped palette: deep red at the rim, red, orange, yellow and a pale heart.

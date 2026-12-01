@@ -40,6 +40,10 @@ export const TONGUES_READ_M = { perSize: 120, least: 12 } as const;
 /** How far a fire's light reaches, metres a metre of its height, and never less than the least. */
 const LAMP_REACH_M = { perSize: 8, least: 4 } as const;
 
+/** The least height a fire is drawn at, metres: some ten of its texels, enough for its palette to step from the red
+ *  rim to its yellow heart, so a candle's reads as a flame and not a red speck. */
+export const FIRE_LEAST_M = 0.2;
+
 /** How far a fire's glow reads, metres a metre of its height: past it the glow is under some two pixels across, and the
  *  fire is not drawn at all, the glowing thing it burns in (a lantern's glass, a brazier's coals) left to show it. */
 export const GLOW_READS_M = 600;
@@ -92,7 +96,7 @@ function underRoof(fire: Fire, stops: Stops): boolean {
  *  change in the wind is taken up then. Far, it is its glows alone. Its tongues go after its smoke, the core one last,
  *  so the brightest flame stands over the rest. Each part carries its kind and a noise seed of its own from the
  *  fire's, so its licks and edges never hang on its slot. */
-function packedFire(fire: Fire, time: number, wind: Wind, far: boolean, stops: Stops | null): Packed {
+function packedFire(fire: Fire, time: number, wind: Wind, far: boolean, stops: Stops | null, smoky = true): Packed {
   const frame = fireFrame(fire, time);
   const known = packedOf.get(fire);
   if (known?.frame === frame && known.far === far) return known;
@@ -105,7 +109,7 @@ function packedFire(fire: Fire, time: number, wind: Wind, far: boolean, stops: S
   let part = 0;
   const add = (into: number[], place: Point, kind: number, ...rest: number[]) =>
     into.push(...place, kind + PART_KINDS * (Math.abs(Math.trunc(fire.seed) * 131 + part++) % NOISE_SEEDS), ...rest);
-  for (const puff of parts.smoke)
+  for (const puff of smoky ? parts.smoke : [])
     add(shown, puff.position, PART.smoke, puff.radius, 0, 0, 0, puff.age, puff.warmth, puff.opacity, puff.radius);
   for (const wisp of parts.wisps)
     add(shown, wisp.position, PART.wisp, wisp.radius, 0, 0, 0, wisp.heat, parts.held, 0, wisp.radius);
@@ -168,15 +172,17 @@ export function packFires(
   eye: Point,
   into: Float32Array,
   stops: Stops | null = null,
+  indoors = false,
 ): { shown: number; glows: number } {
   const most = Math.floor(into.length / PART_FLOATS);
   const all: Packed[] = [];
   for (const fire of fires) {
     const away = Math.hypot(fire.at[0] - eye[0], fire.at[1] - eye[1], fire.at[2] - eye[2]);
     if (away > GLOW_READS_M * fire.sizeM) continue;
-    // Under a roof (a ceiling, a cave's) the sky's wind never reaches a fire: its smoke and embers rise straight.
-    const blowing = stops && underRoof(fire, stops) ? STILL : wind;
-    all.push(packedFire(fire, time, blowing, farFire(fire, eye), stops));
+    // Under a roof (a ceiling, a cave's, every room of a dungeon's) the sky's wind never reaches a fire, which draws
+    // no smoke there: its flames and embers rise straight.
+    const roofed = indoors || (stops !== null && underRoof(fire, stops));
+    all.push(packedFire(fire, time, roofed ? STILL : wind, farFire(fire, eye), stops, !roofed));
   }
   const glows = Math.min(
     most,
@@ -204,6 +210,9 @@ export class Flames {
   wind: Wind = [0, 0];
   /** The solids of the place the fires burn in, which their smoke rises up the face of; none at sea. */
   stops: Stops | null = null;
+  /** Whether every fire it draws stands indoors (a dungeon's, a Breach run's, a home's, the cabin's): no smoke, no
+   *  wind. */
+  indoors = false;
   private readonly device: GPUDevice;
   private readonly module: GPUShaderModule;
   private readonly overLayout: GPUBindGroupLayout;
@@ -276,7 +285,7 @@ export class Flames {
    *  `casts`, its light is not among `lamps`: its place lights a lamp of its own, seeded alike. */
   light(base: Point, sizeM: number, seed: number, along?: Point, casts = true): number {
     const id = this.nextId++;
-    const fire = { at: base, sizeM, seed, ...(along ? { along } : {}) };
+    const fire = { at: base, sizeM: Math.max(sizeM, FIRE_LEAST_M), seed, ...(along ? { along } : {}) };
     this.fires.set(id, fire);
     if (!casts) this.dark.add(fire);
     this.lit = null;
@@ -331,7 +340,7 @@ export class Flames {
 
   /** Works out the fires' parts at `time`, measured from the eye of `shot`; they are drawn over the water. */
   drawInto(_pass: GPURenderPassEncoder, fromEye: Float32Array, shot: { readonly eye: Point }, time: number): void {
-    this.counts = packFires(this.fires.values(), time, this.wind, shot.eye, this.values, this.stops);
+    this.counts = packFires(this.fires.values(), time, this.wind, shot.eye, this.values, this.stops, this.indoors);
     if (this.counts.shown + this.counts.glows === 0) return;
     const used = this.values.subarray(0, (this.counts.shown + this.counts.glows) * PART_FLOATS);
     this.instances ??= this.device.createBuffer({

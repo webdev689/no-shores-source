@@ -838,7 +838,8 @@ as standing none (`readDungeon`).
   glowing shape; they light nothing past their own glow, the dungeon's lights staying its layout's
   ([[Braziers, Fire Pits and Candles Burn the Game's Own Fire, Each Flame Its Own]]). A flame is found in the piece's
   mesh as it comes (`dungeonFlames.ts`): a run of its glow taller than wide that rises to a point, tongues that
-  meet one fire. Their smoke rises straight: no wind blows under ground. A caged
+  meet one fire. They draw no smoke and burn as in a calm: no wind blows under ground. Every fire there is drawn
+  0.2 m tall at the least, so a candle's reads as a flame. A caged
   lantern (the hanging fixture, the passages' lamp and dead lamps) burns no fire: its glass glows and flickers with
   its light ([[An Enclosed Light Hides Its Flame]]). The dungeon's scene draws the flames over the finished picture
   (`DUNGEON_FLAMES`), hidden by whatever stands nearer; past where its tongues read, a flame is its glow alone.

@@ -110,16 +110,20 @@ export function smokeClearM(fire: Fire, wind: Wind, stops: Stops): number {
   return Math.min(...clear);
 }
 
-/** Whether a solid among `stops` stands straight over `fire` within the height its smoke rolls up to (a ceiling, a
- *  roof, a cave's roof): under it the fire burns in still air, the sky's wind never reaching it. Along an edge, either
- *  end roofed roofs it. */
+/** How high over a fire a roof may stand and still keep it indoors, metres: the vault of a chapel stands higher than
+ *  its great lamp's smoke would climb. */
+const ROOF_REACH_M = 60;
+
+/** Whether a solid among `stops` stands straight over `fire` within `ROOF_REACH_M` (a ceiling, a roof, a cave's
+ *  roof): under it the fire burns in still air, the sky's wind never reaching it. Along an edge, either end roofed
+ *  roofs it. */
 export function roofedOver(fire: Fire, stops: Stops): boolean {
-  const { at, sizeM: size } = fire;
-  const height = (0.6 + 0.9 * Math.sqrt(size)) * SMOKE_LIFE_S;
+  const { at } = fire;
   const along = fire.along ?? ([0, 0, 0] as Point);
   return (fire.along ? [0, 1] : [0]).some(
     (share) =>
-      stops([at[0] + along[0] * share, at[1] + along[1] * share, at[2] + along[2] * share], [0, 0, 1], height) !== null,
+      stops([at[0] + along[0] * share, at[1] + along[1] * share, at[2] + along[2] * share], [0, 0, 1], ROOF_REACH_M) !==
+      null,
   );
 }
 

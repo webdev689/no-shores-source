@@ -128,6 +128,7 @@ export class DungeonView {
     this.gpu = gpu;
     this.pipelines = dungeonPipelines(gpu);
     this.flames = new Flames(gpu);
+    this.flames.indoors = true;
   }
 
   /** Lights a fire for each flame the lights burn from, seeded by the light's number, and for each its pieces burn
