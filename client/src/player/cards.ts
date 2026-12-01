@@ -10,6 +10,7 @@ import { type DyeTable, PaletteSnap, type Rgb } from '../forge/dyes.ts';
 import { type Figure, type ForgeLooks, HORSE_LAYER, layersOf, mirroredGear, mirroredHair } from '../forge/looks.ts';
 import type { HairColours, RaceSkins } from '../forge/skins.ts';
 import { ForgeStore } from '../forge/store.ts';
+import { FigurePoints } from './forgeHands.ts';
 import { RETRY_AFTER_MS } from '../forge/stripCache.ts';
 import { stripsOf } from './composeJob.ts';
 import type { Haste } from './composeQueue.ts';
@@ -175,6 +176,8 @@ export class Cards {
   private readonly snap: PaletteSnap | undefined;
   /** The last strip that failed to load, for the status line. */
   failure = '';
+  /** Each body's measured points, from which the spells find the drawn hands (`forgeHands.ts`). */
+  readonly points: FigurePoints;
 
   /** `composer` composes the frames; on the page's own thread when none is given. */
   constructor(
@@ -192,6 +195,7 @@ export class Cards {
     this.limits = limits;
     this.composer = composer ?? new PageComposer(looks, colours, (path) => store.strip(path));
     this.store = store;
+    this.points = new FigurePoints(store);
     this.snap = colours.snap;
   }
 

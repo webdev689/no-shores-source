@@ -4,21 +4,22 @@
 // cracks, a hand thrown back over the shoulder and snapped out, the right and the left in turn, the lashes uncoiling
 // in a crack as they are cast. Until the forge's moves are published for a figure the cast's own move stands in.
 import arts from '../../../content/arts/arts.json' with { type: 'json' };
-import { CRACK_LANDS, crackFrame, crackOf } from './animaPoses.ts';
+import { crackFrame, crackOf } from './animaPoses.ts';
 import { SPELLS } from '../network/artMessages.ts';
 import type { FighterView } from '../rules/fighters.ts';
 import { CALL_MOVE, CAST_MOVE, HOVER_MOVE, LASH_MOVES } from './castMoves.ts';
 import type { FpAnima } from '../firstperson/animaHands.ts';
 
 const tempest: { readonly orbEveryS?: number } | undefined = arts.arts.find((art) => art.key === 'storm')?.anima;
-/** A Tempest's beat: the ticks between its orbs (Pursuit's sooner beat shows at this pace too). */
+/** A Tempest's thrust: how long it plays from each orb loosed (ticks), its plain beat; a sooner orb (Pursuit's) starts
+ *  it again. */
 const BEAT_TICKS = Math.max(1, Math.round((tempest?.orbEveryS ?? 0.5) * 60));
 
-/** What an Anima holds a figure to: aloft, `share` through its orb's beat; or a lash cracking, from the left hand or
- *  the right, `share` through it. */
+/** What an Anima holds a figure to: aloft, `share` through the thrust of the orb it last loosed; or a lash cracking,
+ *  from the left hand or the right, `share` through it, its blow landing at `lands`. */
 export type AnimaDoing =
   | { readonly kind: 'hover'; readonly share: number }
-  | { readonly kind: 'crack'; readonly left: boolean; readonly share: number };
+  | { readonly kind: 'crack'; readonly left: boolean; readonly share: number; readonly lands: number };
 
 /** The move a cast of `spell` plays as its own: an Anima's, else the cast. */
 export function castMoveOf(spell: number | null): string {
@@ -28,17 +29,17 @@ export function castMoveOf(spell: number | null): string {
   return CAST_MOVE;
 }
 
-/** What an Anima holds `fighter` to: aloft while a Tempest holds it, its storm `age` ticks old (none known, at the
- *  beat's start); a lash's crack while it holds the lashes and swings. */
-export function animaDoing(fighter: FighterView | null, age: number | null): AnimaDoing | null {
+/** What an Anima holds `fighter` to: aloft while a Tempest holds it, the orb it last loosed `orbAge` ticks old as the
+ *  room sent it (none yet, the thrust spent); a lash's crack while it holds the lashes and swings. */
+export function animaDoing(fighter: FighterView | null, orbAge: number | null): AnimaDoing | null {
   const statuses = fighter?.statuses;
   if (!fighter || !statuses) return null;
   if (statuses.tempest > 0) {
-    const beat = ((((age ?? 1) - 1) % BEAT_TICKS) + BEAT_TICKS) % BEAT_TICKS;
+    const beat = Math.min(BEAT_TICKS - 1, Math.max(0, (orbAge ?? BEAT_TICKS) - 1));
     return { kind: 'hover', share: beat / BEAT_TICKS };
   }
   const crack = statuses.lashes > 0 ? crackOf(fighter.action) : null;
-  return crack ? { kind: 'crack', left: crack.left, share: crack.share } : null;
+  return crack ? { kind: 'crack', ...crack } : null;
 }
 
 /** What an Anima holds the first person's hands to: aloft, as the figure hovers; the Shadow Lashes, at rest or as
@@ -48,7 +49,7 @@ export function fpAnimaOf(doing: AnimaDoing | null, fighter: FighterView | null)
   if ((fighter?.statuses?.lashes ?? 0) <= 0) return null;
   return {
     kind: 'lashes',
-    crack: doing?.kind === 'crack' ? { left: doing.left, frame: crackFrame(doing.share) } : null,
+    crack: doing?.kind === 'crack' ? { left: doing.left, frame: crackFrame(doing) } : null,
   };
 }
 
@@ -70,7 +71,7 @@ export function animaMove(
     return { anim: CAST_MOVE, frame: 2 };
   }
   const own = doing.left ? LASH_MOVES.left : LASH_MOVES.right;
-  if (draws(own)) return { anim: moved(own), frame: crackFrame(doing.share) };
+  if (draws(own)) return { anim: moved(own), frame: crackFrame(doing) };
   const cast = moved(CAST_MOVE);
-  return { anim: cast, frame: doing.share < CRACK_LANDS ? 1 : Math.min(frames(cast) - 1, 2) };
+  return { anim: cast, frame: doing.share < doing.lands ? 1 : Math.min(frames(cast) - 1, 2) };
 }

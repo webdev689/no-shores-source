@@ -86,7 +86,8 @@ export function rosterFrom(text: string): FoeType[] {
 }
 
 /** The roster, read through a door of its own on the compiled `room-wasm` module: the rules' own, never a copy. */
-export const rosterOf = (module: WebAssembly.Module): FoeType[] => rosterFrom(startRoomDoor(module).roster());
+export const rosterOf = (module: WebAssembly.Module | WebAssembly.Instance): FoeType[] =>
+  rosterFrom(startRoomDoor(module).roster());
 
 /** The port cities' ids, read through a door of its own on the compiled `room-wasm` module: every other city is a
  *  ruin. */

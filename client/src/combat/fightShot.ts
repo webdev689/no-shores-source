@@ -19,7 +19,7 @@ import { Hud, type HudFrame } from './hud.ts';
 const PLAYER = 1;
 /** A player's parry window as the room's rules give it, so the scene's rings band it as the game's do. */
 const PARRY_WINDOW = startCombatRules(
-  await WebAssembly.compileStreaming(fetchRoomWasm(import.meta.env.BASE_URL)),
+  (await WebAssembly.instantiateStreaming(fetchRoomWasm(import.meta.env.BASE_URL), {})).instance,
 ).parryWindow(true);
 
 const body: FighterView = {

@@ -118,6 +118,8 @@ const blinking = (frame: Frame, spell: KeptSpell) =>
   spell.life >= 4 * ENDING_TICKS && spell.life - spell.age < ENDING_TICKS && Math.floor(frame.clock * 15) % 2 === 1;
 const casterOf = (frame: Frame, spell: KeptSpell) => frame.players.find((player) => player.id === spell.caster);
 
+/** Quicken: a ring of static round the caster's feet, and three bolts climbing their front as the haste takes them,
+ *  on their figure aloft as a Tempest holds it. */
 function quicken(frame: Frame, spell: KeptSpell, { at, first }: Where, lands: Lands): void {
   const step = stepOf(shareOf(spell), QUICKEN_RING_M.length);
   const radius = QUICKEN_RING_M[step] ?? 1;
@@ -131,39 +133,43 @@ function quicken(frame: Frame, spell: KeptSpell, { at, first }: Where, lands: La
   groundStrip(frame.ground, ring, groundWidth(frame.eye, at, 0.24), colourOf(VOLT, BODY, 0.75));
   groundStrip(frame.ground, ring, groundWidth(frame.eye, at, 0.08), colourOf(VOLT, step ? LIGHT : HOT, 1));
   if (!first) return;
-  frame.sparks.burst(lift(at, 0.1), [0, 0], QUICKEN_SPARKS, VOLT);
-  // Three bolts climb the caster's front as the haste takes them, from the ground at their feet to their chest.
+  const body = lift(at, casterOf(frame, spell)?.lift ?? 0);
+  frame.sparks.burst(lift(body, 0.1), [0, 0], QUICKEN_SPARKS, VOLT);
+  // Three bolts climb the caster's front as the haste takes them, from their feet to their chest.
   for (let zap = 0; zap < 3; zap++) {
-    const foot = onBody(at, frame.eye, zap / 2, -0.13, 0.2);
-    const chest = onBody(at, frame.eye, 0.3 + zap * 0.2, CHEST_UP + 0.1, 0.1);
+    const foot = onBody(body, frame.eye, zap / 2, -0.13, 0.2);
+    const chest = onBody(body, frame.eye, 0.3 + zap * 0.2, CHEST_UP + 0.1, 0.1);
     lands.add('zap', foot, VOLT, frame.clock, { to: chest, seed: spell.id * 3 + zap });
   }
 }
 
-function arcLash(frame: Frame, spell: KeptSpell, { at, first, kept }: Where, lands: Lands): void {
-  const heads = spell.heads ?? [at[0], at[1] - 1, at[2]];
-  const bearing = Math.atan2(heads[0] - at[0], -(heads[1] - at[1]));
+/** Arc Lash: bolts from the caster's chest (aloft as a Tempest holds them) through its cone, each landing on a foe's
+ *  chest or fanning out, scorching the ground under them. */
+function arcLash(frame: Frame, spell: KeptSpell, { at: chest, first, kept }: Where, lands: Lands): void {
+  const from = lift(chest, casterOf(frame, spell)?.lift ?? 0);
+  const heads = spell.heads ?? [from[0], from[1] - 1, from[2]];
+  const bearing = Math.atan2(heads[0] - from[0], -(heads[1] - from[1]));
   const grown = Math.min(1, (spell.age + 1) / LASH_GROW_TICKS);
   const strike = strikeOf(frame, spell);
   const fade = LASH_FADES[stepOf(shareOf(spell), LASH_FADES.length)] ?? LASH_FADES[0];
   // The bolts find the foes in the cone, each landing on one's chest; the rest fan out through it.
-  const struck = lashed(frame.foes, at, bearing, spell.radius + 0.5);
+  const struck = lashed(frame.foes, from, bearing, spell.radius + 0.5);
   const reached = grown >= 1 && kept.marked === 0;
-  const floor = (point: Point): Point => [point[0], point[1], at[2] - CHEST_M];
+  const floor = (point: Point): Point => [point[0], point[1], chest[2] - CHEST_M];
   for (let bolt = 0; bolt < LASH_BOLTS; bolt++) {
     const foe = struck[bolt];
     const end = foe
       ? onBody(foe.feet, frame.eye, 0.3 + hashOf(strike, bolt) * 0.4, CHEST_UP)
-      : lashEnd(at, bearing, spell.radius, bolt, strike);
-    boltLine(frame.out, frame.eye, jagged(at, toward(at, end, grown), 8, 0.28, strike * 31 + bolt), VOLT, fade);
-    if (first) lands.add('scorch', floor(at), VOLT, frame.clock, { to: floor(end), seed: spell.id * 7 + bolt });
+      : lashEnd(from, bearing, spell.radius, bolt, strike);
+    boltLine(frame.out, frame.eye, jagged(from, toward(from, end, grown), 8, 0.28, strike * 31 + bolt), VOLT, fade);
+    if (first) lands.add('scorch', floor(from), VOLT, frame.clock, { to: floor(end), seed: spell.id * 7 + bolt });
     if (reached) {
       frame.sparks.burst(end, [0, 0], foe ? 8 : 4, VOLT);
       if (foe) lands.add('impact', onBody(foe.feet, frame.eye, 0.5, CHEST_UP, 0.1), VOLT, frame.clock);
     }
   }
   if (reached) kept.marked = 1;
-  if (first) lands.add('impact', at, VOLT, frame.clock, { size: 0.7 });
+  if (first) lands.add('impact', from, VOLT, frame.clock, { size: 0.7 });
 }
 
 function mend(frame: Frame, spell: KeptSpell, { at, first }: Where): void {

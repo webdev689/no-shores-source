@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { FightEffects } from './fightEffects.ts';
 import type { Fighting } from './fighting.ts';
+import { SPELLS } from '../network/artMessages.ts';
+import { SpellEffects } from './spellEffects.ts';
 
 const TICK = 1 / 60;
 
@@ -64,4 +66,18 @@ test("the player's own hit foreseen flashes its foe as it lands, and the room's 
   heard.told.push({ ...hit, felt: true });
   effects.events(fight, TICK);
   assert.equal(effects.flashes.flashOf(7), undefined, "no flash again on the room's word");
+});
+
+test('a hovering storm bobs on the page’s clock, as its figure does, whatever the effects’ own has run', () => {
+  const spells = new SpellEffects();
+  const storm = { id: 9, kind: SPELLS.tempest, caster: 1, art: 1, at: [0, -0.55, 2.55] as const, heads: null };
+  spells.take([{ ...storm, seeks: null, age: 60, life: 480, radius: 30 }]);
+  const statuses = { crit: 0, expose: 0, charge: 0, haste: 0, linked: 0, veiled: 0, tempest: 400, lashes: 0 };
+  const own = { x: 0, y: 0, z: 0, aim: 0, statuses: { ...statuses, chargeImmune: 0 }, action: { kind: 'idle' } };
+  const fight = { ...fightWith('foes', 'idle'), fired: [], own, spells, takeEvents: () => [], takeForeseen: () => [] };
+  const where = { eye: [0, 10, 1.5] as const, blocks: [], bodies: [], muzzleOf: () => [0, 0, 1.4] as const, clock: 2 };
+  const [fresh, run] = [new FightEffects(), new FightEffects()];
+  run.events(fight as unknown as Fighting, 0.77);
+  const [first, second] = [fresh, run].map((effects) => [...effects.marks(fight as unknown as Fighting, 0, where)]);
+  assert.deepEqual(first, second);
 });

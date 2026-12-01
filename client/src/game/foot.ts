@@ -47,7 +47,8 @@ import { type Fallen, fallenMarks, fallenOf, reviveHere } from './footRevive.ts'
 import { cameraFelt } from './dungeonCanvas.ts';
 import { worldOutput } from './uiSounds.ts';
 import type { UsePrompt } from './usePrompt.ts';
-import { type Dressed, dressInGear, figureWhere, figuresEye, otherCards, ownCard, strikersOf } from './footFigures.ts';
+import { type Dressed, dressInGear, fightShown, figureWhere, figuresEye, otherCards } from './footFigures.ts';
+import { ownCard, strikersOf } from './footFigures.ts';
 import type { FootAsk, FootContext, FootFight, FootFrame, Heard, Held, Opened, Uses } from './footPlace.ts';
 import { closedIfThrown } from './footPlace.ts';
 import { type OutpostHere, outpostAt } from './guild/outpostHere.ts';
@@ -351,7 +352,7 @@ export class Foot {
     const firstPerson = walker.inFirstPerson;
     // The crosshair shows while a ranged weapon aims, and whenever the Ranged loadout is drawn in first person (a bow's
     // draw rings it); while it shows, the kick moves the view but never turns it, so it stays where shots land.
-    const sights = shown.aiming || (shown.rangedDrawn && firstPerson);
+    const sights = shown.aiming || shown.animaSights || (shown.rangedDrawn && firstPerson);
     const kicked = pushedIn(feel.camera(aimed(), fight.player, fight.own, firstPerson, sights), effects.anima.push);
     const { x: fallX, y: fallY, z: fallZ } = walker.player.body;
     const orbit = shotOfOrbit(kicked, WALK_LENS, cameraGround, CAMERA_CLEARANCE_M);
@@ -428,7 +429,8 @@ export class Foot {
       origin: shot.eye,
       groundAt,
       sea,
-      drawn: { foes: foes.placed, others: this.otherPlayers.placed },
+      drawn: { foes: foes.placed, others, figures: drawnAt, right, points: (body) => forge.points.ofBody(body) },
+      clock,
       more: dropped.marks,
       riders: [{ id: fight.player, feet, facing, mounted, boosting }, ...ridersOf(others, fight.others)],
       ownHands: screenFists(kicked, aspect, walker.fists),
@@ -446,15 +448,7 @@ export class Foot {
       shots: effects.shotsHeard,
       eye: ear,
       yaw: shot.yaw,
-      walker: {
-        feet: [body.x, body.y, body.z],
-        walked: walker.walked,
-        drawn: walker.you.dress.outfit.drawn,
-        mounted,
-        boosting,
-        look: effects.ownLook,
-        pulled: shown.pulled,
-      },
+      walker: walker.heard(effects.ownLook, shown.pulled),
       others: this.otherPlayers.placed,
       foes: foes.placed,
       ground: { blocks: this.boxes, groundAt, sea },
@@ -507,19 +501,10 @@ export class Foot {
     // The room leaves an Ammo box lying while the ammunition is full, whether a Ranged weapon is worn or not.
     const full = (held?.ammoShare ?? 1) >= 1;
     const fought: FootFight = {
-      own: ownView,
-      foes: foes.marked(fight),
-      where,
-      events,
-      blocks: this.boxes,
-      player: fight.player,
-      firstPerson,
-      parryOpen: fight.parryOpen,
-      parryWindow: fight.parryWindow,
-      abilities: fight.abilities,
+      ...fightShown(fight, foes, where, events, this.boxes, firstPerson),
       rider: walker.player.mounted ? walker.player.body : null,
       // The shots left stand beside the crosshair, wherever it shows; the Lodestone's bearer holds no weapon.
-      ammo: sights && !bearer ? (ownView?.ammo ?? null) : null,
+      ammo: sights && !bearer && !shown.animaSights ? (ownView?.ammo ?? null) : null,
       ammoMost: held?.ammoMost ?? null,
       ammoFull:
         !!ownView &&

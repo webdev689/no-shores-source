@@ -1,5 +1,5 @@
 import type { Errand } from './accounts/errand.ts';
-import type { RoomExports } from './roomExports.ts';
+import { type RoomExports, exportsOf } from './roomExports.ts';
 
 import { ANSWERS, type CourseBlock, type CourseNode, type InputAnswer } from './roomDoorTypes.ts';
 
@@ -290,9 +290,10 @@ function halves(seed: string): [number, number] {
   return [Number(whole & 0xffff_ffffn), Number(whole >> 32n)];
 }
 
-/** Starts a room from the compiled `room-wasm` module. Each call is a room of its own. */
-export function startRoomDoor(module: WebAssembly.Module): RoomDoor {
-  const exports = new WebAssembly.Instance(module, {}).exports as unknown as RoomExports;
+/** Starts a room from the compiled `room-wasm` module, or an instance of it of its own. Each call is a room of its
+ *  own. */
+export function startRoomDoor(module: WebAssembly.Module | WebAssembly.Instance): RoomDoor {
+  const exports = exportsOf(module) as unknown as RoomExports;
   /** Copies bytes into the module, runs `use` on where they are, and gives the memory back. */
   const lend = <T>(bytes: Uint8Array, use: (address: number) => T): T => {
     const address = exports.reserve(bytes.length);

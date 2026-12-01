@@ -9,6 +9,8 @@ import { rosterOf } from '../rules/roster.ts';
 import type { Vector } from '../combat/swingArcs.ts';
 import { Glides } from '../player/glide.ts';
 import { pushedIn } from '../combat/animaMoment.ts';
+import { liftIn } from '../combat/hover.ts';
+import { figureShown } from '../player/forgeHands.ts';
 import { AttackFeel, type DrawnFigure } from '../combat/attackFeel.ts';
 import { Fighting } from '../combat/fighting.ts';
 import { DropsShown } from '../combat/drops.ts';
@@ -49,7 +51,7 @@ import { SLOTS, heldElements, worn } from '../player/gear.ts';
 import { gearOutfit, otherLoadout, spareOutfit } from '../player/gearLooks.ts';
 import { type Dress, plainDress, wardrobeOf } from '../player/dressing.ts';
 import { CARD_NEAREST_M, type Placed, cardStand, eyeOf, frameAt, viewOf } from '../player/figures.ts';
-import { type Orbit, cameraOf, viewProjection } from '../editor/orbit.ts';
+import { cameraOf, viewProjection } from '../editor/orbit.ts';
 import { Input } from '../player/input.ts';
 import { type Player, newPlayer, playerCamera, shownBody } from '../player/player.ts';
 import { AIM, type AimPlace, type ViewMode, handsZoom } from '../player/playerCamera.ts';
@@ -65,6 +67,7 @@ import { SceneView } from './sceneView.ts';
 import { ViewTexture } from './viewTexture.ts';
 import { PagePanels } from './pagePanels.ts';
 import { FeelPanel } from './feelPanel.ts';
+import { aboveGround, bloodCamera, element } from './testgroundView.ts';
 
 /** How fast a figure set turning round turns, in radians a second: a full turn in 8 seconds. */
 const SPIN = (2 * Math.PI) / 8;
@@ -72,27 +75,6 @@ const SPIN = (2 * Math.PI) / 8;
 const PLAYER_ID = 1;
 /** How long each frame of a move chosen in the panel plays on the player. */
 const ACT_FRAME = 0.2;
-
-/** The Test Ground's ground is flat at 0, and its camera keeps this far over it (metres): an aiming view looking up
- *  from behind the shoulder stays above the ground. */
-const GROUND_CLEARANCE_M = 0.25;
-function aboveGround(orbit: Orbit): Orbit {
-  const eyeZ = orbit.targetZ + Math.sin(orbit.pitch) * orbit.distance;
-  return eyeZ >= GROUND_CLEARANCE_M ? orbit : { ...orbit, targetZ: orbit.targetZ + GROUND_CLEARANCE_M - eyeZ };
-}
-
-function element<T extends Element>(selector: string): T {
-  const found = document.querySelector<T>(selector);
-  if (!found) throw new Error(`the page has no ${selector}`);
-  return found;
-}
-
-/** The blood's camera for an orbit: the Test Ground's world is near its origin, so the blood keeps it as it is. */
-function bloodCamera(orbit: Orbit, aspect: number) {
-  const { eye, right } = cameraOf(orbit);
-  const focus = [orbit.targetX, orbit.targetY, orbit.targetZ] as const;
-  return { viewProjection: viewProjection(orbit, aspect), focus, eye, right };
-}
 
 async function start(): Promise<void> {
   const canvas = element<HTMLCanvasElement>('#ground');
@@ -118,11 +100,13 @@ async function start(): Promise<void> {
   );
   movement.setCourse(STOOD);
   // The fight's rules and a room in the page are the room crate itself, in WebAssembly.
+  // Each part has an instance of its own, made asynchronously: Chromium refuses a module this size made on the page.
   const roomModule = await WebAssembly.compile(await (await fetchRoomWasm(import.meta.env.BASE_URL)).arrayBuffer());
-  const combatRules = startCombatRules(roomModule);
+  const roomInstance = () => WebAssembly.instantiate(roomModule, {});
+  const combatRules = startCombatRules(await roomInstance());
   combatRules.setCourse(STOOD);
   // Each foe's name and hands are the rules' roster's; its type's dress is made once.
-  const roster = rosterOf(roomModule);
+  const roster = rosterOf(await roomInstance());
   // The fight's display is drawn by the game over the view, in an interface of its own the view's size; it hears
   // nothing. The panels either side hear the canvas.
   let ui: Interface | null = null;
@@ -296,7 +280,10 @@ async function start(): Promise<void> {
   };
   const link = roomUrl
     ? await RoomConnection.open(roomUrl, received, gearReceived)
-    : LocalRoom.open(roomModule, START, STOOD, received, gearReceived, { stall: STALL, nodes: RESOURCE_NODES });
+    : LocalRoom.open(await roomInstance(), START, STOOD, received, gearReceived, {
+        stall: STALL,
+        nodes: RESOURCE_NODES,
+      });
   const fighting = new Fighting(combatRules, link);
   fight = fighting;
   // The room in the page runs one tick at once, so the player's fighter and gear are known before they first play.
@@ -313,7 +300,7 @@ async function start(): Promise<void> {
     ),
   );
   // A development page lays drops of every kind for its pictures, beside the room's, and stands the player's eye to
-  // see them (`qaDrops.ts`): `__qaDrops(laid, { yaw, pitch, view })`.
+  // see them (`qaDrops.ts`): `__qaDrops(laid, { yaw, pitch, view })`; `__qaOwn()` reads the player's fighter.
   let qaLaid: GearDrop[] = [];
   let qaNumbered = 90_000;
   if (import.meta.env.DEV)
@@ -323,6 +310,7 @@ async function start(): Promise<void> {
         const { body, yaw } = player.player;
         qaLaid = qaDrops(laid, [body.x, body.y, body.z], yaw, (qaNumbered += 100));
       },
+      __qaOwn: () => ({ own: fighting.own, locked: input.locked, look: player.look, facing: you.facing }),
     });
   // The foes' figures, apart from the panel's figures; they and other players are drawn gliding between the room's
   // snapshots.
@@ -403,7 +391,7 @@ async function start(): Promise<void> {
     const frameTicks = seconds / movement.tickSeconds;
     const body = shownBody(player.player);
     const inFirstPerson = player.inFirstPerson;
-    const sights = shown.aiming || aimHeld || (shown.rangedDrawn && inFirstPerson);
+    const sights = shown.aiming || shown.animaSights || aimHeld || (shown.rangedDrawn && inFirstPerson);
     const feltCamera = feel.camera(aimView(player.player), fighting.player, own, inFirstPerson, sights);
     const camera = pushedIn(feltCamera, effects.anima.push);
     // Through the player's own eyes no other figure stands so near that it fills the view, as in the game.
@@ -421,9 +409,13 @@ async function start(): Promise<void> {
       const statuses = own?.statuses;
       const [charged, exposed] = [(statuses?.charge ?? 0) > 0, (statuses?.expose ?? 0) > 0];
       const [veiled, hasted] = [veiledIn(fighting, fighting.player), hastedIn(fighting, fighting.player)];
-      drawn.push({ ...ownCard, veiled, charged, exposed, hasted, smear: smear(fighting.player) });
+      // Aloft, no shade lies under the feet: the ring of static on the ground is the Tempest's own.
+      const hovers = (player.player.lift ?? 0) > 0.05;
+      drawn.push({ ...ownCard, veiled, charged, exposed, hasted, smear: smear(fighting.player), hovers });
       const feet: Vector = [body.x + ownShift[0], body.y + ownShift[1], body.z + ownShift[2]];
-      figuresDrawn.set(fighting.player, { feet, anim: player.look.anim, flip: ownCard.flip });
+      const { anim, frame: shownFrame } = player.look;
+      const shown = figureShown(you.dress.body, anim, shownFrame, you.facing, feet, eye);
+      figuresDrawn.set(fighting.player, { feet, anim, flip: ownCard.flip, shown });
     }
     for (const [number, placed] of others) {
       const seen = fighting.others.get(number)?.body;
@@ -452,12 +444,16 @@ async function start(): Promise<void> {
       const card = forge.card(placed.id, placed.dress, placed.anim, view, shownFrame, flip, glow);
       const flash = effects.flashes.flashOf(number ?? -1);
       const moved: Vector = number === undefined ? [0, 0, 0] : shift(number, otherViews.get(number) ?? null);
-      const drawnAt: Vector = [placed.x + moved[0], placed.y + moved[1], placed.z + moved[2]];
-      if (number !== undefined) figuresDrawn.set(number, { feet: drawnAt, anim: placed.anim, flip });
+      // A Tempest holds another player aloft: their figure is drawn up there, no shade under it.
+      const lifted = number === undefined ? 0 : liftIn(fighting, number, clock);
+      const drawnAt: Vector = [placed.x + moved[0], placed.y + moved[1], placed.z + lifted + moved[2]];
+      const shown = figureShown(placed.dress.body, placed.anim, shownFrame, placed.facing, drawnAt, eye);
+      if (number !== undefined) figuresDrawn.set(number, { feet: drawnAt, anim: placed.anim, flip, shown });
       const veiled = number !== undefined && veiledIn(fighting, number);
       const hasted = number !== undefined && hastedIn(fighting, number);
       const stand = cardStand(drawnAt[0], drawnAt[1], eye.x, eye.y, eye.nearest);
-      if (card) drawn.push({ card, ...stand, z: drawnAt[2], flip, flash, veiled, hasted });
+      const hovers = lifted > 0.05;
+      if (card) drawn.push({ card, ...stand, z: drawnAt[2], flip, flash, veiled, hasted, hovers });
     }
     const foeFeel = { held: (id: number, view: FighterView) => feel.held(id, view), shift, drawn: figuresDrawn, smear };
     const { tickSeconds } = movement;
@@ -480,7 +476,8 @@ async function start(): Promise<void> {
         ...dropped.marks,
         ...foes.overheads(cameraOf(camera).eye, clock),
       ],
-      drawn: { foes: foes.placed, others },
+      drawn: { foes: foes.placed, others, figures: figuresDrawn, right, points: (body) => forge.points.ofBody(body) },
+      clock,
       ownHands: screenFists(camera, aspect, inFirstPerson ? firstPerson.fists : null),
     });
     sounds.frame({

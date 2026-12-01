@@ -398,3 +398,26 @@ test("a drink shows the flask's frame by its progress where the flask is publish
   const { frame: bare } = firstPerson(wholeFrames);
   assert.deepEqual((await bare(0.016, drinking(0.5))).quads, [], 'unpublished, the weapon is put away and no more');
 });
+
+test("holding the Shadow Lashes, a drink's flask and a climb's hands show over the fists while they last", async () => {
+  const { frame, asked } = firstPerson((path) => wholeFrames(path) || path.startsWith('forge/held/FLASK_'));
+  const lashes = { ...standing, drawn: false, anima: { kind: 'lashes', crack: null } } as const;
+  const fists = (await frame(0.016, lashes)).quads;
+  assert.equal(fists.length, 2, 'both fists up');
+  const drinking = await frame(0.016, { ...lashes, drinking: 0.1 });
+  assert.equal(drinking.quads.length, 3, 'the flask over the fists');
+  assert.ok(
+    asked.some((path) => path.startsWith('forge/held/FLASK_0-0')),
+    'the flask asked for',
+  );
+  const climbing = await frame(1, { ...lashes, climbing: 1 });
+  assert.ok(climbing.quads.length > 2, `the climb's hands over the fists: ${climbing.quads.length}`);
+});
+
+test('aloft, the aimed hand says where on the screen its storm crackles, so the arcs leave it; the left none', async () => {
+  const { frame, person } = firstPerson(wholeFrames);
+  await frame(0.016, { ...standing, drawn: false, anima: { kind: 'hover', share: 0.3 } });
+  const [left, right] = person.fists ?? [];
+  assert.equal(left, null, 'one hand held up');
+  assert.equal(right?.length, 2, 'the aimed right, where its picture lies');
+});

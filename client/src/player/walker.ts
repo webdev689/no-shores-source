@@ -206,9 +206,9 @@ export class Walker {
     return this.inFirstPerson ? this.firstPerson.muzzle : null;
   }
 
-  /** Where the first person's fists hold the Shadow Lashes on the design screen (left, then right) while the view is
-   *  the player's own eyes, or null. */
-  get fists(): readonly [readonly [number, number], readonly [number, number]] | null {
+  /** Where an Anima's hands are on the design screen (left, then right, each null while not drawn) while the view is
+   *  the player's own eyes: the fists holding the Shadow Lashes, the hand a Tempest's storm crackles in; or null. */
+  get fists(): readonly [readonly [number, number] | null, readonly [number, number] | null] | null {
     return this.inFirstPerson ? this.firstPerson.fists : null;
   }
 
@@ -323,9 +323,11 @@ export class Walker {
     const body = shownBody(player);
     const own = fight?.own ?? null;
     const fighting = own !== null && own.action.kind !== 'idle' && own.action.kind !== 'dead';
-    // The aim held faces the look even in the rules' idle ticks (a swap, a reload's end), as it does drawn.
-    const facing =
-      this.fall?.facing ?? (fighting || (own && fight?.aiming) ? (dodgeFacing(own.action) ?? own.aim) : player.facing);
+    // The aim held faces the look even in the rules' idle ticks (a swap, a reload's end), as it does drawn; aloft in a
+    // Tempest the figure faces the aim, as the rules hold it.
+    const aloft = (own?.statuses?.tempest ?? 0) > 0;
+    const aimed = own && (fighting || aloft || fight?.aiming);
+    const facing = this.fall?.facing ?? (aimed ? (dodgeFacing(own.action) ?? own.aim) : player.facing);
     Object.assign(you, { x: body.x, y: body.y, z: body.z, facing });
     const holding = player.mounted || body.mode === 'ground' || body.mode === 'air';
     const worn = shownDress(you.dress, holding);
@@ -494,6 +496,16 @@ export class Walker {
     return { attackHeld: false, attackPressed: fight.loosed, attackReleased: false, aimHeld: fight.aiming };
   }
 
+  /** What the world's sounds hear of the figure: its feet as drawn, how far it has walked, whether its weapon is out,
+   *  whether it rides and how long its horse's boost still runs, the element its weapon glows in (`look`), and whether
+   *  a bow's string is `pulled`. */
+  heard(look: GlowLook, pulled: boolean): Heard {
+    const body = shownBody(this.player);
+    const { mounted } = this.player;
+    const [drawn, boosting] = [this.you.dress.outfit.drawn, this.player.body.boosting ?? 0];
+    return { feet: [body.x, body.y, body.z], walked: this.walked, drawn, mounted, boosting, look, pulled };
+  }
+
   /** The player's own figure as an eye at (eyeX, eyeY) sees it, or null before its first frame is composed, and in
    *  first person unless `watched` (a cutscene's camera sees them whatever their own view). Its card stands a body's
    *  radius toward the eye. */
@@ -530,6 +542,17 @@ export function mountAsked<Controls extends { pressed(action: Control): boolean 
     refused: true,
     whistles: false,
   };
+}
+
+/** What the world's sounds hear of the player's own figure (`Walker.heard`). */
+interface Heard {
+  readonly feet: readonly [number, number, number];
+  readonly walked: number;
+  readonly drawn: boolean;
+  readonly mounted: boolean;
+  readonly boosting: number;
+  readonly look: GlowLook;
+  readonly pulled: boolean;
 }
 
 /** The forge's move of the whistle, hand to mouth. */

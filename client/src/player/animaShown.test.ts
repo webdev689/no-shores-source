@@ -74,11 +74,17 @@ test('each Anima casts with its own move, every other spell the cast', () => {
   assert.equal(shownMove(calling, frames, drawsNone).anim, 'cast', 'the cast stands in until the forge draws it');
 });
 
-test('aloft, the figure hovers on its orbs’ beat, an orb leaving on the first frame', () => {
+test('aloft, the figure thrusts on each orb the room looses, an orb leaving on the first frame', () => {
   const aloft = fighter({ tempest: 300 });
-  assert.deepEqual(animaDoing(aloft, 1), { kind: 'hover', share: 0 }, 'an orb leaves as the storm begins');
+  assert.deepEqual(animaDoing(aloft, 1), { kind: 'hover', share: 0 }, 'an orb just loosed');
   assert.deepEqual(animaDoing(aloft, 16), { kind: 'hover', share: 0.5 }, 'half a beat on');
-  assert.deepEqual(animaDoing(aloft, 31), { kind: 'hover', share: 0 }, 'the next orb');
+  assert.deepEqual(animaDoing(aloft, 60), { kind: 'hover', share: 29 / 30 }, 'no orb since: the thrust spent, held');
+  assert.deepEqual(animaDoing(aloft, null), { kind: 'hover', share: 29 / 30 }, 'none loosed yet');
+  // Pursuit looses an orb every 0.4 s (24 ticks): the thrust plays on each, never on a beat of its own.
+  assert.deepEqual(
+    [1, 12, 24, 1].map((age) => animaDoing(aloft, age)?.kind === 'hover' && animaDoing(aloft, age)),
+    [1, 12, 24, 1].map((age) => ({ kind: 'hover', share: (age - 1) / 30 })),
+  );
   const shown = (age: number, draws = drawsAll) =>
     shownMove({ ...doing, anima: animaDoing(aloft, age) }, frames, draws);
   assert.deepEqual(shown(1), { anim: 'hover', frame: 0, frameSeconds: 0 });
@@ -89,7 +95,7 @@ test('aloft, the figure hovers on its orbs’ beat, an orb leaving on the first 
 test("a lash's crack plays its hand's move through its four frames, its twin on the move, the cast standing in", () => {
   const lashing = (action: Action) => animaDoing(fighter({ lashes: 300 }, action), null);
   assert.equal(lashing({ kind: 'idle' }), null, 'at rest the figure stands and runs as it would');
-  assert.deepEqual(lashing(crack(12, true)), { kind: 'crack', left: true, share: 0.5 });
+  assert.deepEqual(lashing(crack(12, true)), { kind: 'crack', left: true, share: 0.5, lands: 0.375 });
   const frameAt = (elapsed: number) =>
     shownMove({ ...doing, anima: lashing(crack(elapsed, false)) }, frames, drawsAll).frame;
   assert.deepEqual([0, 5, 9, 15, 23].map(frameAt), [0, 1, 2, 3, 3], 'cracked out as its blow lands');

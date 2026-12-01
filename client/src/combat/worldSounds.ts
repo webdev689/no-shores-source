@@ -381,16 +381,19 @@ export class WorldSounds {
       const air = airCue(kept?.air ?? null, view.mode, view.z);
       this.kept.set(id, { action: view.action, air: air.air, travelled, at, drawn, statuses, alert });
       if (!kept) continue;
-      const action = actionCue(kept.action, view.action, view.arms, (cue) => this.rush(cue) / TICK_S);
+      // A crack of the Shadow Lashes is heard as the lash's own crack (`spellCues`), never a swing of the weapon away.
+      const lashing = (statuses.lashes ?? 0) > 0 && view.action.kind === 'attack';
+      const action = lashing ? null : actionCue(kept.action, view.action, view.arms, (cue) => this.rush(cue) / TICK_S);
       hear(action, at, id);
       if (voice && action?.startsWith('swing.')) hear(voiceCue(voice, 'attack', recorded), at, id);
       hear(air.cue, at, id);
       for (const cue of statusCues(kept.statuses, statuses)) hear(cue, at, id);
       if (drawn !== null && kept.drawn !== null && drawn !== kept.drawn)
         hear(drawn ? 'weapon.draw' : 'weapon.sheathe', at, id);
-      // A rider's horse is heard instead (`HorseSounds`).
+      // A rider's horse is heard instead (`HorseSounds`), and one a Tempest holds aloft takes no steps.
       const riding = own ? walker.mounted : (others.get(id)?.anim.startsWith('horse') ?? false);
-      if (!riding && stepsBetween(kept.travelled, travelled) > 0) hear(stepCue(at, ground), at, id);
+      const aloft = (statuses.tempest ?? 0) > 0;
+      if (!riding && !aloft && stepsBetween(kept.travelled, travelled) > 0) hear(stepCue(at, ground), at, id);
       if (alert === FOE_ALERT && kept.alert !== FOE_ALERT)
         hear(voice ? voiceCue(voice, 'alert', recorded) : 'foe.alert', at, id);
     }

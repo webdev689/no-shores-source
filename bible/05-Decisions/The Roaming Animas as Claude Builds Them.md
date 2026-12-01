@@ -60,6 +60,30 @@ change. How it all works now is in [[Arts]], [[First Person]] and [[Sprite Forge
 | The house quest | "Loose the raven" becomes "Raise the lashes" |
 | Sounds | No new sound is picked without the owner. Each orb plays Tempest's own pick ("the seeking orbs cast"); the Shadow Lashes rise with the raven and the fire the owner picked for Shadow's Anima ([[The Duskraven Sounds With Fire Under Its Raven]]), and each crack plays the raven bolt's quick dark cast. A whip's crack of its own waits on the sound sheet |
 
+## The detail pass on the page
+
+> "an extreme detail pass and make all of this absolutely perfect"
+
+| Call | Choice |
+|---|---|
+| The drawn hands | The storm and each lash are drawn from the drawn figure's own hand, read from the forge's points for the move, view and frame the figure shows (mirrored with its card), the palm or fist a hand's length on from the wrist along the forearm; the keys stand in only until the points have come or where they lack the move. Other players' figures the same |
+| The crosshair | Under Tempest and the Lashes the crosshair shows, the plain one shown when no weapon sets its own, in third and first person and in the prologue |
+| Facing aloft | Aloft, every page draws the caster facing the aim, as the rules hold it, so the storm sits at the drawn hand whichever way it faces |
+| Lifted with the hover | Whatever the page draws on or from a hovering player is lifted with them: their plate, Quicken's bolts, Arc Lash, a Linked beam |
+| The own lash | The player's own lash lands at once where their predicted crack strikes (the foe nearest their aim in the cone, else its full reach ahead), never on an earlier crack's foe; the room's word on that crack corrects it only where it differs |
+| Over the Anima's hands | In first person the flask, the climb's hands and the reins show over the Anima's hands while they last |
+| The shadow aloft | The shade and the shadow stay on the ground under a hovering figure on every page, and every view lifts every hovering player |
+| No draw under an Anima | A click, the ready key or a loadout's key never draws the weapon under an Anima, a crack plays only the lash's own sound, and the weapon is as it was before the Anima once it ends |
+| The thrust | The hover's thrust plays on each orb the room actually looses, in third and first person |
+| The storm through the eyes | Through the player's own eyes the storm crackles at the aimed hand, its arcs and its pop drawn there |
+| One clock | The storm bobs on the page's clock, as the figure and the camera do |
+| The closing pop | The storm's last pop is at the settled hand |
+| One star | A crack's struck foe has one star, where its hit lands; a crack that strikes nothing flashes its own |
+| Footsteps aloft | None, on any page |
+| The knuckles | Where a lash leaves a first-person fist is read off that fist's own picture, whatever set's gauntlets it is drawn in: the middle of its topmost opaque rows, or of its side's as the crack's last frame throws it out. The storm's spot on the aimed hand is measured on each of its pictures |
+| The storm's arcs through the eyes | A quarter as long and as thin as seen on a figure: the hand is a forearm from the eye |
+| A crack's arc | A crack of the lashes draws no weapon's swing arc: the lash is its own |
+
 Replaces in part [[Arts and Loadouts as Claude Shapes Them]] (the three Animas' rows, Pursuit, Hunger and Dread)
 and the calls of [[Each House's Lore Book Tells Its Art's Origin]] on the hounds, the first Sunwell and the first
 Duskraven.

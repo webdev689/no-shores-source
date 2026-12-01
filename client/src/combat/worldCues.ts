@@ -259,7 +259,7 @@ const SPELL_CUES: Readonly<Record<number, readonly string[]>> = {
 };
 
 /** A spell as it first appears: its own cue (each Tempest orb loosed from the hand, each lash's crack), and an
- *  Anima's release; the Shadow Lashes rise with the raven and the fire the owner picked for Shadow's Anima. */
+ *  Anima's release; the Shadow Lashes rise with the Duskraven's raven and the fire under it. */
 export const spellCues = (kind: number): readonly string[] => SPELL_CUES[kind] ?? [];
 
 /** Whether a spell kind is an Anima, whose cast gathers before it is released. */

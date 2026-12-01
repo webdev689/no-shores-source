@@ -82,7 +82,7 @@ export class LocalRoom implements RoomLink {
   /** Opens a room on a course from the compiled `room-wasm` module, its player standing at `spawn`, with its stall and
    *  resource nodes laid out; each snapshot goes to `snapshot`, and the player's own gear to `gear`. */
   static open(
-    module: WebAssembly.Module,
+    module: WebAssembly.Module | WebAssembly.Instance,
     spawn: { readonly x: number; readonly y: number },
     blocks: readonly CourseBlock[],
     snapshot: (snapshot: Snapshot) => void,
@@ -99,7 +99,7 @@ export class LocalRoom implements RoomLink {
   /** Opens a room on a course laid over the open sea, as a wreck's decks are (`LocalRoom.open`, with no stall or
    *  nodes): its foes walk the blocks alone, as the sea under them is no ground. */
   static openOverSea(
-    module: WebAssembly.Module,
+    module: WebAssembly.Module | WebAssembly.Instance,
     spawn: { readonly x: number; readonly y: number },
     blocks: readonly CourseBlock[],
     snapshot: (snapshot: Snapshot) => void,

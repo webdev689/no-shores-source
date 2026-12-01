@@ -4,7 +4,7 @@
 // only the drawing lifts; the rise is read from the storm's age and the settle from the status's ticks left, so it
 // needs no keeping from frame to frame.
 import { SPELLS } from '../network/artMessages.ts';
-import { statusesOf } from '../rules/fighters.ts';
+import { seenFighter } from './seenFighters.ts';
 import { HOVER_M } from '../player/animaPoses.ts';
 import type { Fighting } from './fighting.ts';
 
@@ -27,11 +27,20 @@ export function stormAge(fight: Fighting, id: number): number | null {
   return null;
 }
 
+/** The age in ticks of the orb player `id`'s Tempest last loosed, as the room last sent it; null with none out. */
+export function orbAge(fight: Fighting, id: number): number | null {
+  let youngest: number | null = null;
+  for (const spell of fight.spells.spells.values())
+    if (spell.kind === SPELLS.orb && spell.caster === id && (youngest === null || spell.age < youngest))
+      youngest = spell.age;
+  return youngest;
+}
+
 /** Player `id`'s lift in `fight` at `clock`: the player's own as predicted, another's as the room sent; none unless a
  *  Tempest holds them. A Tempest given with no storm out (the Test Ground's) has risen already. */
 export function liftIn(fight: Fighting, id: number, clock: number): number {
   const fighter = fight.others.get(id)?.fighter;
-  const statuses = id === fight.player ? fight.own?.statuses : fighter ? statusesOf(fighter) : undefined;
+  const statuses = id === fight.player ? fight.own?.statuses : fighter ? seenFighter(fighter).statuses : undefined;
   const left = statuses?.tempest ?? 0;
   return left > 0 ? hoverLift(stormAge(fight, id) ?? RISE_TICKS, left, clock, id) : 0;
 }
