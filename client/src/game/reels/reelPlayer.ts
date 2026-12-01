@@ -249,7 +249,7 @@ export class ReelPlayer {
     const held = playing?.stage === 'reel' && !this.drawnFor(playing, owed);
     this.owed = held ? owed : 0;
     const moving = held ? 0 : owed;
-    this.sound.frame(step);
+    this.sound.frame(step, seconds > 0);
     if (!playing) return;
     const { screen } = this.parts;
     // Only the way in and the plates are skipped: the black after and the view coming back are already the way out.

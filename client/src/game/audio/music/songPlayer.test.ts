@@ -63,7 +63,8 @@ const heard = (starts: readonly number[], until = Infinity) =>
 function played(roles: readonly Role[], seconds: number, step = 0.1) {
   const { audio, starts } = fakeAudio();
   let now = 0;
-  const player = new SongPlayer(audio, audio.createGain(), { timed: false, clock: () => now });
+  // The window these lists were written for: a longer one schedules past them, which is not what they test.
+  const player = new SongPlayer(audio, audio.createGain(), { timed: false, clock: () => now, ahead: 0.25 });
   player.play(SONG, 0, { roles: new Set(roles) });
   for (now = 0; now <= seconds; now += step) player.pump(now);
   return { player, starts, at: (time: number) => (now = time) };
@@ -103,7 +104,7 @@ test('a song loops on its bar line to the tick: its second pass begins as its fi
 test('layers change from the bar line asked for, never inside a bar', () => {
   const { audio, starts } = fakeAudio();
   let now = 0;
-  const player = new SongPlayer(audio, audio.createGain(), { timed: false, clock: () => now });
+  const player = new SongPlayer(audio, audio.createGain(), { timed: false, clock: () => now, ahead: 0.25 });
   player.play(SONG, 0, { roles: new Set<Role>(['lead']) });
   for (now = 0; now < 0.6; now += 0.1) player.pump(now);
   const bar = player.nextBar(now);
@@ -123,6 +124,25 @@ test('a page that stalls past the window skips the gap instead of playing it all
   assert.ok(
     heard(starts).every((when) => when < 0.3 || when >= 2.6),
     `nothing scheduled in the past: ${heard(starts)}`,
+  );
+});
+
+test('a pump come late, though inside twice the window, never sets a note in the past: they all start at once', () => {
+  const { audio, starts } = fakeAudio();
+  let now = 0;
+  const player = new SongPlayer(audio, audio.createGain(), { timed: false, clock: () => now, ahead: 0.25 });
+  player.play(SONG, 0, { roles: new Set<Role>(['lead']) });
+  player.pump(now);
+  // Scheduled to 0.45 s by a pump at 0.2 s; the next comes at 0.6 s, past the note at 0.5 s, yet within the window.
+  now = 0.2;
+  player.pump(now);
+  const before = heard(starts).length;
+  now = 0.6;
+  player.pump(now);
+  const late = heard(starts).slice(before);
+  assert.ok(
+    late.every((when) => when >= now),
+    `nothing scheduled in the past: ${late}`,
   );
 });
 

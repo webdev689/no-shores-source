@@ -455,3 +455,48 @@ test("a slow device's frames move the reel as far as its score's clock, so the s
   assert.equal(gains, begun, 'never begun again');
   music.audio.currentTime += 1;
 });
+
+test("a frame whose score's clock stood still (the page's clock steps by its callbacks) never dips the score", () => {
+  const world = fakeAudio('world');
+  const music = fakeAudio('music');
+  const reel = reels.expanse;
+  assert.ok(reel);
+  const scene = { blackIn: BLACK_IN_S, rise: RISE_S, blackOut: BLACK_OUT_S };
+  const plan = soundPlan(reel, timeReel(reel, typedSeconds, LAST_HOLD_S - LINE_GAP_S), scene);
+  const sound = new ReelSound({
+    soundOut: () => ({ audio: world.audio, out: world.out }) as never,
+    musicOut: () => ({ audio: music.audio, out: music.out }) as never,
+    duck: () => undefined,
+    play: (() => null) as never,
+    prefetch: () => undefined,
+    release: () => undefined,
+  });
+  sound.begin(plan, INTO_S + BLACK_IN_S);
+  sound.start();
+  type Sent = { how: string; value: number; at: number }[];
+  const level = () => music.nodes.find((each) => each.kind === 'gain')?.node;
+  const targets = () =>
+    ((level()?.gain as { sent: Sent } | undefined)?.sent ?? []).filter((each) => each.how === 'target');
+  // A 144 Hz frame (1/144 s) while the score's clock moves only every other frame. Each frame's own level (set at
+  // its moment) is read; the fall each frame also sets just ahead, in case the frames stop, is not that.
+  const heard: number[] = [];
+  for (let frame = 0; frame < 300; frame++) {
+    const step = sound.step(1 / 144);
+    sound.frame(step, true);
+    const now = music.audio.currentTime;
+    const own = targets()
+      .filter((each) => each.at === now)
+      .at(-1);
+    if (frame > 100 && own) heard.push(own.value);
+    const moved = frame % 2 === 1 ? 2 / 144 : 0;
+    world.audio.currentTime += moved;
+    music.audio.currentTime += moved;
+  }
+  sound.stop();
+  music.audio.currentTime += 1;
+  assert.ok(heard.length > 100, 'its level written as it plays');
+  assert.ok(
+    heard.every((value) => value > 0),
+    'never sent toward silence while the reel plays',
+  );
+});

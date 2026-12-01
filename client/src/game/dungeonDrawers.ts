@@ -197,7 +197,7 @@ export class DungeonDrawers {
     this.view.setBreakables(breaks.shown);
     BREAK_DUST.shown = breaks.shown;
     if (foot.dungeon) standWallBlocks(foot.dungeon.layout, foot.held.broken);
-    playCues(worldOutput(), breaks.broke, shown.shot.eye, shown.shot.yaw);
+    playCues(worldOutput(), breaks.broke, shown.shot.eye, [0, 0]);
     const laid = this.piecesLaid();
     this.view.setPieces(laid?.lay ?? null, laid?.key ?? '', laid?.lights);
     this.view.setEncounter(foot.held.encounter);
