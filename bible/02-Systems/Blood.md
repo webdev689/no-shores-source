@@ -36,7 +36,9 @@ boxes, kept from the node's first spawn so its marks keep their centimetres far 
 - **The boxes a drop meets.** A drop's ray reads only the boxes near it: a place's boxes are binned on 8 m squares
   once their list has been asked about eight times (`boxesNear`), and a list made anew in place, a Breach's as its
   slabs stand, is binned again. The plates' sight, the camera's boom, a footstep's ground and a shot's mark read them
-  the same way. Among 22,000 boxes a kill's blood takes under a millisecond (measured offline).
+  the same way. Among 22,000 boxes a kill's blood takes under a millisecond (measured offline). On foot a drop reads
+  the place's boxes as they stand when it is thrown, so blood thrown after a breakable is smashed meets what lies
+  under it.
 - **The throw.** A player's swing leans every drop but the pool the way its blade went, as DFO's swing throw has it:
   DaggerBlood's push for the stroke, taken in the striker's frame along the way it struck, 0.08 m a unit. A cut to the
   left or the right, level or downward, throws it 0.6 m that way, an upward cut 0.4 m back at the striker, and a
