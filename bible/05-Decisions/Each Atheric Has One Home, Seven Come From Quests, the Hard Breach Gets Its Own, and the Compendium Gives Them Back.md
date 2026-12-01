@@ -144,6 +144,14 @@ Each is had once a character, as Lanternfall's is.
 | The Atherics tab stands before Weapons in the Compendium | Destiny 2's Collections keep the exotics first |
 | One click takes a copy out, its cost on the card, with no confirm | As Destiny 2's Collections do |
 | A refusal for one never held reads "Never held: find it first."; one sent to the mail reads "Taken out of the Compendium. Its slot and the vault were full." | The game's short words |
+| Saltfang's row of 30 is broken by a swing parried or dodged; a swing landing on no one is not counted, and shots and Arts neither count nor break it | "Struck 30 times in a row with twin daggers" |
+| Saltfang's swings count, and Saltfang drops, only from level 22 | "From level 22" |
+| The hollow wall knocks with the wooden knock played at half pitch; it is never locked onto, never plated, charges no Art, and shows the glass and E only once open | "Sounds hollow"; "nothing marks it" |
+| The opened wall shows a soot-dark bore with a rim of broken stones of the wall's own rock, rubble before it | The way through, seen |
+| Only the run whose wall gave way goes into its Throat, each of its company once; one let in comes back in on a rejoin while that Throat lasts, and a Throat lost is never entered again by that run. One turned away reads "The wall stands whole: there is no way through it." | "The clock run out, the run fails and the wall stands again next run" |
+| The Throat's clock begins with the first player it lets in; its waves come every 25 s, 2 to 4 by the living players, 7 cells ahead of the foremost, never more than 10 standing, at the week's Elite level; its end is a portal home that pays nothing more | "Foes coming all the while and the clock stopping for nothing" |
+| The Throat's rooms are named the Old Bore, its last the Den | The draft's words |
+| The Old Saltworm stands with the Grey Tithe, so the Warrens' foes never fight it; it lunges and sweeps, as a Miniboss also charges and leaps, and every 15 s burrows 6 m down for 3 s, rising 2 m from its nearest foe; until its art is rendered it is drawn as a plain figure in grey and dun, a Miniboss's size | A worm of the Warrens; the fight reads while its art waits |
 
 It builds on [[Breaches]]' rewards and on [[Atheric Gear Plays Like Destiny's Exotics, and Every Model Is Worn]] and
 changes where Atherics come from in [[Gear]] ("Vestiges", "Vendors") and in
