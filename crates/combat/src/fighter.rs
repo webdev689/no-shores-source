@@ -39,7 +39,7 @@ impl Side {
     }
 }
 
-/// How heavy a fighter is: how long a broken poise staggers it.
+/// How heavy a fighter is: how long a fell staggers it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Weight {
     Light = 0,
@@ -49,7 +49,7 @@ pub enum Weight {
 }
 
 impl Weight {
-    /// How long a broken poise staggers a fighter this heavy: the light longest.
+    /// How long a fell staggers a fighter this heavy: the light longest.
     #[must_use]
     pub fn stagger_ticks(self) -> u32 {
         match self {

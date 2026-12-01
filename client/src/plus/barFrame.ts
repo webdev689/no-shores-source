@@ -29,7 +29,7 @@ export const COMPANY_TOP = 96;
  *  foot and the ship's at sea. */
 export const VITAL_SIZES = {
   base: { health: 12, grace: 10, gap: 4, drinks: 12, buffs: 34 },
-  wide: { health: 16, grace: 14, gap: 4, drinks: 16, buffs: 46 },
+  wide: { health: 16, grace: 14, gap: 5, drinks: 16, buffs: 46 },
 } as const;
 
 /** How many pixels the frame takes along the bar's top and foot: its outline and its stone line. */

@@ -81,6 +81,9 @@ fn a_guard_pays_grace_for_what_it_blocks_lets_a_little_through_and_is_felled_whe
     let mut immune = worn;
     immune.grace_immune = 30;
     assert!(matches!(judge(&blow, &immune), Verdict::GuardBroken { .. }), "a guard pays even just after a fell");
+    // A block judged against the guard as it stood a moment ago, costing more than is left now, fells it.
+    let stale = suffer(&worn, &blow, &Verdict::Blocked { damage: 1.0, grace: 15.0 });
+    assert!(stale.felled() && stale.grace == 0.0, "{:?}", stale.action);
 }
 
 #[test]

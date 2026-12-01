@@ -168,3 +168,56 @@ fn swinging_and_dodging_cost_no_grace() {
     assert_eq!(dodges, 17, "a dodge as each lands, every 18 ticks");
     assert_eq!(fighter.grace, fighter.grace_max);
 }
+
+#[test]
+fn a_fighter_worn_to_none_in_another_stagger_stays_at_none_and_the_next_blow_fells_it() {
+    let blow = swing_blow(1, &player_at(0.0, 2.0), &CHOP, 2);
+    let parried = combat::Fighter {
+        grace: 5.0,
+        action: Action::Staggered { left: 30, cause: Cause::Parried },
+        ..foe_at(0.0, 0.0, 0.0)
+    };
+    let worn = suffer(&parried, &blow, &Verdict::Hit { damage: 1.0, grace: 10.0 });
+    assert_eq!((worn.grace, worn.felled()), (0.0, false), "a stagger already under way is not a fell");
+    let (stood, _) = run(worn, idle(0.0), 31, None);
+    assert!(matches!(stood.action, Action::Idle));
+    assert_eq!(stood.grace, 0.0, "not made whole: it was never felled");
+    let felled = suffer(&stood, &blow, &Verdict::Hit { damage: 1.0, grace: 1.0 });
+    assert!(felled.felled(), "{:?}", felled.action);
+}
+
+#[test]
+fn a_felled_fighter_is_not_knocked_down_out_of_its_fell() {
+    let felled = combat::Fighter {
+        grace: 0.0,
+        action: Action::Staggered { left: 40, cause: Cause::Felled },
+        grace_immune: 220,
+        ..player_at(0.0, 0.0)
+    };
+    let slam = combat::Blow { knocks_down: true, ..swing_blow(2, &foe_at(0.0, -1.5, PI), &CHOP, 1) };
+    let struck = suffer(&felled, &slam, &Verdict::Hit { damage: 1.0, grace: 1.0 });
+    assert!(struck.felled(), "{:?}", struck.action);
+    let (stood, _) = run(struck, idle(0.0), 40, None);
+    assert_eq!(stood.grace, stood.grace_max, "whole as its fell ends");
+}
+
+#[test]
+fn a_blow_that_takes_no_grace_leaves_its_rest_running() {
+    let mut worn = player_at(0.0, 0.0);
+    worn.grace = 50.0;
+    let (rested, _) = run(worn, idle(0.0), GRACE_REST, None);
+    let spell = swing_blow(2, &foe_at(0.0, 1.5, PI), &CHOP, 1);
+    let struck = suffer(&rested, &spell, &Verdict::Hit { damage: 1.0, grace: 0.0 });
+    assert_eq!((struck.grace, struck.grace_rest), (50.0, GRACE_REST), "nothing worn, nothing started over");
+}
+
+#[test]
+fn grace_its_whole_its_rest_and_its_immunity_cross_each_to_its_own_place_and_a_glance_carries_the_first_two() {
+    let worn =
+        combat::Fighter { grace: 37.5, grace_max: 90.0, grace_rest: 12, grace_immune: 34, ..player_at(0.0, 0.0) };
+    let crossed = combat::Fighter::from_floats(&worn.to_floats());
+    assert_eq!(crossed, worn);
+    let seen = combat::Fighter::from_glance(&worn.glance());
+    assert_eq!((seen.grace, seen.grace_max, seen.grace_rest, seen.grace_immune), (37.5, 90.0, 0, 0));
+    assert_eq!((seen.health, seen.aim, seen.target), (worn.health, worn.aim, worn.target));
+}

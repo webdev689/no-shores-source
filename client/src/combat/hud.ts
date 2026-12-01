@@ -451,9 +451,9 @@ export class Hud {
 
   /** The display as the last frame left it, over the whole view, letting the pointer through to the world: what
    *  stands over the world, then the compass's column at the top over it (the compass, the boss bar, the target's
-   *  plate), then the veil over all. The arrows keep clear of the vitals and the Arts and weapons where `ui` last laid
-   *  them. */
-  node(ui: Interface): Node {
+   *  plate), then the veil over all (left out with `veiled` false, for `veilAlone`). The arrows keep clear of the
+   *  vitals and the Arts and weapons where `ui` last laid them. */
+  node(ui: Interface, veiled = true): Node {
     const { zoom, compassTop } = this.layout;
     const room = this.view.width / zoom;
     const arms = this.armsNode();
@@ -530,12 +530,17 @@ export class Hud {
             zoom,
           ),
         ...this.graceFelled.nodes(this.view.width, zoom),
-        this.veil && veilNode(this.veil),
+        veiled && this.veilAlone(),
         animaEdgeNode(),
         healEdgeNode(),
         lowHealthNode(),
       ],
     };
+  }
+
+  /** The veil over the whole display (the link lost or rejoining) alone: it stands while the rest falls away. */
+  veilAlone(): Node | null {
+    return this.veil && veilNode(this.veil);
   }
 
   private targetNode(room: number, zoom: number): Child {

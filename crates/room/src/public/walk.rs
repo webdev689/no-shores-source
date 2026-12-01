@@ -102,7 +102,7 @@ impl Room {
         self.pending.retain(|pending| pending.blow.striker != id);
     }
 
-    /// The foes the room moves itself are never stepped, so their statuses, poise and staggers run down here, as a
+    /// The foes the room moves itself are never stepped, so their statuses, Grace and staggers run down here, as a
     /// stepped foe's do; and the ways of those it no longer moves are let go.
     pub(crate) fn wear_inert(&mut self) {
         let inert = &self.inert;

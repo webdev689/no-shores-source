@@ -31,7 +31,7 @@ them. How it works is in [[Combat]] ("Grace"), [[Foes]], [[Gear]] and [[Interfac
 
 | Choice | Chosen | Why |
 |---|---|---|
-| Its guard | A foe that blocks raises its guard only with more than three tenths of its Grace left | It kept 30 stamina of 100 for its guard: pressed hard, its guard drops and blows land, so pressure pays |
+| Its guard | A foe that blocks holds its guard up (waiting its turn, in cover, rallying) only with more than three tenths of its Grace left; a blow at it is still blocked by its share | It kept 30 stamina of 100 for its guard: pressed hard, its guard drops and blows land, so pressure pays |
 | Backing off | By its health alone, as before; Grace worn low sends a foe nowhere | It backed off with its poise four fifths full, but Grace is worn by blocks too: a guarding foe walked out just before its guard broke, and pressing a guard until it breaks is the reward Sekiro's Posture gives |
 | Swings and dodges | Need nothing: a foe low on Grace still swings and dodges | Nothing costs them; a foe that stopped swinging once struck hard was a foe that never struck back |
 
@@ -50,7 +50,7 @@ Every trait keeps its name and its place; what it does moves to Grace. Words are
 | Second Wind | Stamina back 15% faster | Your Grace mends 15% faster |
 | Sure Footing | A dodge costs 15% less | A perfect dodge mends 50% more Grace |
 | Bulwark | Blocking costs 15% less stamina | Blocking a blow takes 15% less of your Grace |
-| Unshaken | Poise holds 15% more | Your Grace holds 15% more |
+| Unshaken | Poise holds 15% more | Your Grace holds 15% more against blows that land |
 | Shade Step | Veiled, a dodge costs 20% less | While Veiled, a perfect dodge mends twice the Grace |
 | Heavy Head's cost | A swing costs 20% more stamina | Your Grace mends 20% slower |
 | Feather Edge | A swing costs 25% less; poise 15% less | Each blow it lands mends 5 of your Grace; your blows take 15% less of a foe's Grace |
@@ -72,7 +72,7 @@ held, in place of Stamina back, Dodge cost and Poise held.
 
 | Choice | Chosen | Why |
 |---|---|---|
-| The vitals | Two bars, Health over Grace, in the same stone frames with brass tips; Health 12 px tall and Grace 10 (16 and 14 at the larger step), 4 px apart; Grace's as long as what it holds beside health's most | The owner's two bars, in the kit the vitals already wear |
+| The vitals | Two bars, Health over Grace, in the same stone frames with brass tips; Health 12 px tall and Grace 10, 4 px apart (16 and 14, 5 apart, at the larger step); Grace's as long as what it holds beside health's most | The owner's two bars, in the kit the vitals already wear |
 | Grace's colour | A pale gold, its lost strip holding and draining as health's does | Grace as light, apart from health's red and the brass of a press |
 | Grace's words | "Felled" beside its bar while the player is Felled; none otherwise | Poise said Iron, Staggered or Open, foes' states a player's bar never needed |
 | Grace's warning | At a quarter or less its frame pulses pale gold | As health's frame flashes blood at a quarter |

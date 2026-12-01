@@ -22,6 +22,7 @@ import { fromEyeMatrix, type Shot, shifted, shiftedExactly } from './camera.ts';
 import { times } from './deckFight.ts';
 import type { Foot, FootFrame } from './foot.ts';
 import type { NodeInfo } from './worldData.ts';
+import type { Node } from '../ui/node.ts';
 import type { Drawer } from './scene.ts';
 import { SwingView } from './swingView.ts';
 
@@ -79,9 +80,17 @@ export class FootView {
     stack.under((ui) => {
       laidBy = ui;
       const gone = this.away.value(performance.now() / 1000, motionReduced());
-      if (!this.showing || gone >= 1) return null;
-      const node = this.hud.node(ui);
-      return gone > 0 ? { width: 'grow', height: 'grow', through: true, opacity: 1 - gone, children: [node] } : node;
+      if (!this.showing) return null;
+      if (gone <= 0) return this.hud.node(ui);
+      // Fallen away, the display leaves its veil standing: the link lost or rejoining is still said.
+      const fading: Node | false = gone < 1 && {
+        width: 'grow',
+        height: 'grow',
+        through: true,
+        opacity: 1 - gone,
+        children: [this.hud.node(ui, false)],
+      };
+      return { width: 'grow', height: 'grow', through: true, children: [fading, this.hud.veilAlone()] };
     });
   }
 

@@ -241,6 +241,14 @@ fn knell_rings_out_on_a_fell_alone() {
 }
 
 #[test]
+fn knell_rings_out_on_a_fell_through_the_guard() {
+    let (mut room, player, foes) = room_with("the_last_bell", true, &[0.0, 4.0]);
+    landed(&mut room, player, SWING, foes[0], Verdict::GuardBroken { damage: 10.0 });
+    assert!(room.fighter(foes[0]).expect("in").felled());
+    assert!(close(taken(&room, foes[1]), 2.5), "a quarter of the blow");
+}
+
+#[test]
 fn coral_guard_bites_back_on_a_block_by_the_weapons_attack() {
     let (mut room, player, foes) = room_with("the_reefwall", false, &[0.0]);
     let fighter = *room.fighter(player).expect("in");

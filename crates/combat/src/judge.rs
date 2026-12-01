@@ -235,6 +235,10 @@ pub fn suffer(defender: &Fighter, blow: &Blow, verdict: &Verdict) -> Fighter {
                 next.grace = (next.grace - grace).max(0.0);
                 next.grace_rest = 0;
             }
+            // A block judged against the guard as it stood a moment ago may cost what is left now: it fells.
+            if next.grace <= 0.0 && !next.staggered() {
+                fell(&mut next, blow);
+            }
         }
         Verdict::GuardBroken { damage } => {
             next.health -= damage;
@@ -262,15 +266,16 @@ pub fn suffer(defender: &Fighter, blow: &Blow, verdict: &Verdict) -> Fighter {
 fn landed(next: &mut Fighter, blow: &Blow, damage: f64, grace: f64) {
     next.health -= damage;
     let iron_windup = matches!(next.action, Action::Telegraph(telegraph) if telegraph.iron);
-    if !iron_windup && next.grace_immune == 0 {
-        let drawn = if next.arms == crate::arms::BARE_HANDS { 1.0 } else { next.trim.drawn_grace_taken };
-        next.grace = (next.grace - grace * next.trim.grace_taken * drawn).max(0.0);
+    let drawn = if next.arms == crate::arms::BARE_HANDS { 1.0 } else { next.trim.drawn_grace_taken };
+    let worn = grace * next.trim.grace_taken * drawn;
+    if !iron_windup && next.grace_immune == 0 && worn > 0.0 {
+        next.grace = (next.grace - worn).max(0.0);
         next.grace_rest = 0;
     }
     let may_fell = (next.grace_immune == 0 || next.punished > 0) && !next.staggered();
     if may_fell && (next.punished > 0 || next.grace <= 0.0) && !iron_windup {
         fell(next, blow);
-    } else if blow.knocks_down {
+    } else if blow.knocks_down && !next.felled() {
         next.action = Action::Down { left: KNOCKED_DOWN };
     } else if next.is_player() && flinches(&next.action) {
         next.action = Action::Flinch { left: FLINCH };

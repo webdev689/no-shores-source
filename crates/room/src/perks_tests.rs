@@ -78,7 +78,8 @@ fn a_blow_that_lands_mends_its_strikers_grace_with_light_grip_and_never_past_who
     assert_eq!(grace(&room), 43.0, "a blow landed");
     room.perks_after(player, brute, &combat::Verdict::GuardBroken { damage: 1.0 }, false);
     assert_eq!(grace(&room), 46.0, "a guard felled is a blow landed");
-    for verdict in [combat::Verdict::Blocked { damage: 1.0, grace: 0.0 }, combat::Verdict::Parried] {
+    let held_whole = combat::Verdict::Hit { damage: 0.0, grace: 0.0 };
+    for verdict in [combat::Verdict::Blocked { damage: 1.0, grace: 0.0 }, combat::Verdict::Parried, held_whole] {
         room.perks_after(player, brute, &verdict, false);
         assert_eq!(grace(&room), 46.0, "{verdict:?} did not land");
     }

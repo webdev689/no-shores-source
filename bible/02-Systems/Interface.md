@@ -584,23 +584,24 @@ below).
 - **The vitals** stand at the top left, 28 px in and 14 down, after a souls-like display: two long thin bars, health
   over Grace ([[Stamina and Poise Become Grace, After Sekiro's Posture]]; Claude's calls in
   [[Grace as Claude Builds It]]), each in a fine stone frame whose ends come to a point at a brass tip
-  (`plus/barFrame.ts`), drawn pixel for pixel and never scaled. Health is 12 px tall and Grace 10, 4 px apart (16 and 14
-  at the larger step). Health's bar is 26% of the view's width, 150 to 600 px, kept 16 px clear of the compass; Grace's
-  is as long as what it holds beside health's most. Health is red and Grace a pale gold, each with its lost strip
-  holding and draining and its bites breaking off. No words stand on the bars; each is labelled for a screen reader with
-  its name and its share, as a meter. Health at a quarter or less flashes its frame to blood; Grace at a quarter or less
-  pulses its frame pale gold (with motion reduced both hold lit). While the player is Felled, "Felled" stands in pale
-  gold under Grace's bar at its right end, the bar breaks into two pieces that fall (not under reduced motion), and it
-  fills again as the stagger ends. Under the bars stand the healing charges ([[Combat]], "Healing charges"): three
-  diamonds 12 px tall (16 at the larger step), as far apart as the bars, each drawn cell by cell as the bars' frames are
-  (`plus/barFrame.ts`), an outline over a stone line lit on its upper half and shaded on its lower, the inside the bars'
-  see-through track. A charge held is whole in health's red, and the next fills from its foot by whole pixel rows in a
-  pale health red as the player's blows fill its meter. A diamond brightens in two steps over 0.4 s, near white and then
-  pale red, as a charge is gained or drunk (not under reduced motion). A screen reader reads them as a meter, "Healing
-  charges", with how many of the three are held and how far the next has filled, to a whole percent while the diamond
-  fills in whole pixel rows ([[Three Healing Charges, Refilled by Blows and Kills]]). Whole and untouched for 4 s
-  (health and Grace short of no whole point, all three charges held), with no buff and no foe on the target plate or the
-  boss bar, the vitals rest out of sight in six steps over 1.2 s; the first point lost brings them back in two.
+  (`plus/barFrame.ts`), drawn pixel for pixel and never scaled. Health is 12 px tall and Grace 10, 4 px apart (16 and
+  14, 5 apart, at the larger step). Health's bar is 26% of the view's width, 150 to 600 px, kept 16 px clear of the
+  compass; Grace's is as long as what it holds beside health's most. Health is red and Grace a pale gold, each with its
+  lost strip holding and draining and its bites breaking off. No words stand on the bars; each is labelled for a screen
+  reader with its name and its share, as a meter. Health at a quarter or less flashes its frame to blood; Grace at a
+  quarter or less pulses its frame pale gold (with motion reduced both hold lit). While the player is Felled, "Felled"
+  stands in pale gold under Grace's bar at its right end, the bar breaks into two pieces that fall (not under reduced
+  motion), and it fills again as the stagger ends. Under the bars stand the healing charges ([[Combat]], "Healing
+  charges"): three diamonds 12 px tall (16 at the larger step), as far apart as the bars, each drawn cell by cell as the
+  bars' frames are (`plus/barFrame.ts`), an outline over a stone line lit on its upper half and shaded on its lower, the
+  inside the bars' see-through track. A charge held is whole in health's red, and the next fills from its foot by whole
+  pixel rows in a pale health red as the player's blows fill its meter. A diamond brightens in two steps over 0.4 s,
+  near white and then pale red, as a charge is gained or drunk (not under reduced motion). A screen reader reads them as
+  a meter, "Healing charges", with how many of the three are held and how far the next has filled, to a whole percent
+  while the diamond fills in whole pixel rows ([[Three Healing Charges, Refilled by Blows and Kills]]). Whole and
+  untouched for 4 s (health and Grace short of no whole point, all three charges held), with no buff and no foe on the
+  target plate or the boss bar, the vitals rest out of sight in six steps over 1.2 s; the first point lost brings them
+  back in two.
 - **Grace Felled** (`combat/graceFelled.ts`): when the player's own Grace runs out and they are Felled, "GRACE FELLED"
   stands across the view under its middle (its middle 64% of the way down, so the foe that felled them stays in sight),
   in pale gold capitals widely spaced, between two long thin rules in the vitals' stone frame ending in brass points,
@@ -704,7 +705,7 @@ below).
 - **Its layers**, back to front: what stands over the world (the plates over figures, nearest in front, the parry
   rings, the words, the arrows), then the compass's column, then a raid's call, then the veil over the whole display:
   blood while the player lies dead (as the display falls away for the death screen), plain while the link to the room
-  is lost or joining again. The display never
+  is lost or joining again, which stands though the rest has fallen away (`Hud.veilAlone`). The display never
   stands over the game's own windows. An arrow to a threat off the screen that would fall on the vitals stands just
   below them, and one that would fall on the Arts and weapons, or on the game's key strip, just above them.
 - **The top keeps clear.** The fight's words over the world (a number, "Dodge!") stand under the compass's column and

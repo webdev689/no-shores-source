@@ -77,13 +77,18 @@ fn a_miniboss_roars_into_its_second_phase_once_with_its_grace_made_whole_and_str
     // Struck down to it while winding up or swinging, it roars as soon as it is free.
     room.set(10, |captain| {
         captain.health = 0.34 * captain.health_max;
-        captain.grace = 0.5 * captain.grace_max;
+        (captain.grace, captain.grace_rest) = (0.5 * captain.grace_max, 0);
     });
+    let worn_at = room.tick;
     let free = (room.tick..room.tick + 120).find(|_| {
         let idle = matches!(room.fighter(10).action, combat::fighter::Action::Idle);
         room.step(&mut still(0.0));
         idle
     });
+    room.step(&mut still(0.0));
+    assert!(room.tick - worn_at < u64::from(combat::tuning::GRACE_REST), "too soon for its Grace to have mended");
+    let roared = room.fighter(10);
+    assert_eq!(roared.grace, roared.grace_max, "its Grace made whole as it roared");
     room.run(600, &mut still(0.0));
     let (tick, roar) = room.orders(10).into_iter().find(|(tick, _)| *tick >= 60).expect("it roars");
     assert_eq!(Some(tick), free, "at once");
@@ -91,7 +96,6 @@ fn a_miniboss_roars_into_its_second_phase_once_with_its_grace_made_whole_and_str
     assert_eq!(roar.windup + combat::ticks(combat::shapes::IRON_EXTRA), 72, "a roar of 1.2 s");
     assert!((room.brain(10).might() - might * 1.25).abs() < 1e-12 && room.brain(10).phase() == 2);
     assert!((room.fighter(10).might - might * 1.25).abs() < 1e-12, "its blows strike harder");
-    assert!(room.fighter(10).grace > 0.5 * room.fighter(10).grace_max, "its Grace made whole as it roared");
     let rings = room.orders(10).iter().filter(|(_, order)| order.shape == Shape::Ring).count();
     assert_eq!(rings, 1, "once");
     assert!(room.crew_calls.is_empty(), "a Miniboss calls no crew");

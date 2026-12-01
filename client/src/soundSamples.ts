@@ -57,8 +57,13 @@ async function decodedMeasured(audio: BaseAudioContext, bytes: ArrayBuffer) {
   return { buffer, measured: measuredOf(channelsOf(buffer), buffer.sampleRate) };
 }
 
+/** The story's cues a fight plays too, so fetched with the sounds of play: Grace Felled's low blow and low health's
+ *  heart. */
+const FOUGHT_STORY: ReadonlySet<string> = new Set(['story.thud', 'story.heartbeat']);
+
 /** Whether a cue is fetched as soon as the sound wakes: the short sounds of play, not the ambience or the story's. */
-export const fetchedAtWake = (id: string): boolean => !id.startsWith('amb.') && !id.startsWith('story.');
+export const fetchedAtWake = (id: string): boolean =>
+  FOUGHT_STORY.has(id) || (!id.startsWith('amb.') && !id.startsWith('story.'));
 
 /** A sound's files: a Freesound pick's one, or each variant of one of DFO's own. */
 export const keysOf = (sound: { readonly key: string } | { readonly keys: readonly string[] }): readonly string[] =>

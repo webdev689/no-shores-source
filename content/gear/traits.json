@@ -27,7 +27,7 @@
     {"id": "second_wind", "name": "Second Wind", "column": "perk", "fits": "armour", "words": "Your Grace mends 15% faster.", "short": "Grace mend +15%"},
     {"id": "sure_footing", "name": "Sure Footing", "column": "perk", "fits": "armour", "words": "A perfect dodge mends 50% more Grace.", "short": "Dodge mend +50%"},
     {"id": "bulwark", "name": "Bulwark", "column": "perk", "fits": "shield", "words": "Blocking a blow takes 15% less of your Grace.", "short": "Block cost −15%"},
-    {"id": "unshaken", "name": "Unshaken", "column": "perk", "fits": "armour", "words": "Your Grace holds 15% more.", "short": "Grace held +15%"},
+    {"id": "unshaken", "name": "Unshaken", "column": "perk", "fits": "armour", "words": "Your Grace holds 15% more against blows that land.", "short": "Grace held +15%"},
     {"id": "hardy", "name": "Hardy", "column": "perk", "fits": "armour", "words": "Wound-up blows hit you 10% softer, through your guard too.", "short": "Wound-up blows: harm −10%"},
     {"id": "forager", "name": "Forager", "column": "perk", "fits": "armour", "words": "Gathering takes one more of a resource.", "short": "Gathering +1 resource"},
     {"id": "scholar", "name": "Scholar", "column": "perk", "fits": "armour", "words": "You gain 10% more XP.", "short": "XP +10%"},

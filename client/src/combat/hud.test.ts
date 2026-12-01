@@ -53,6 +53,17 @@ const bare = (more: Partial<HudFrame> = {}): HudFrame => ({
 /** The display's nodes as `hud` last kept them, drawn by an interface over a 1280 by 720 view. */
 const drawn = (hud: Hud, width = 1280, height = 720): Node => hud.node(fakeInterface(width, height));
 
+test('the veil stands alone, so a display fallen away for a death still says the link is joining again', () => {
+  const hud = new Hud();
+  hud.update(bare({ own: dead, rejoining: true }), 1 / 60);
+  const alone = hud.veilAlone();
+  assert.ok(alone && wordsIn(alone).includes('Reconnecting…'), 'the veil alone says it');
+  assert.ok(!wordsIn(hud.node(fakeInterface(1280, 720), false)).includes('Reconnecting…'), 'the rest leaves it out');
+  assert.ok(wordsIn(drawn(hud)).includes('Reconnecting…'), 'and the whole display holds it');
+  hud.update(bare({ own: standing }), 1 / 60);
+  assert.equal(hud.veilAlone(), null, 'none while nothing is to be said');
+});
+
 test('the veil is blood for a death, plain for a link joining again or lost, and none otherwise', () => {
   assert.equal(veilOf({ own: standing, lost: null }), null);
   assert.deepEqual(veilOf({ own: dead, lost: null }), { words: 'You fell. Standing again in 3 s', link: false });

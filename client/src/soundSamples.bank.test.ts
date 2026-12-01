@@ -64,6 +64,7 @@ test("the sound's waking fetches the short sounds of play, and the ambience and 
   await settled();
   assert.deepEqual(asked.sort(), ['hit.mp3', 'step1.mp3', 'step2.mp3']);
   assert.ok(fetchedAtWake('ui.press') && !fetchedAtWake('amb.sea.rain') && !fetchedAtWake('story.wind'));
+  assert.ok(fetchedAtWake('story.thud') && fetchedAtWake('story.heartbeat'), 'the story cues a fight plays');
   const out = {} as AudioNode;
   standIns();
   assert.equal(samples.play(audio as unknown as AudioContext, out, 'amb.land.breeze'), null, 'silent until it comes');

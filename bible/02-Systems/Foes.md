@@ -288,7 +288,8 @@ strikes ([[Public Events]]).
 - **Swings.** A chop into a raised guard, a sweep when two or more stand in reach before it, a thrust at the edge of
   reach, otherwise a slash, chop or thrust by chance. Its wait before a swing begins in reach and runs on while its
   target sways out to 0.3 m past it. A swing costs it nothing: low on Grace it swings all the same; a foe that blocks
-  raises its guard only with more than three tenths of its Grace left, so pressed hard its guard drops and blows land
+  holds its guard up (waiting its turn, in cover, rallying) only with more than three tenths of its Grace left, so
+  pressed hard its guard drops and blows land, though a blow at it is still blocked by its share
   ([[Grace as Claude Builds It]]). Blocked twice running by a guard still raised and facing it, it stops swinging into
   it: it winds up a telegraphed blow if it may, else steps round toward the side the guard faced away from as it was
   walled, at 0.7 of a walk, keeping to that side, and strikes from outside the guard; walled off 2 s, it chops at the

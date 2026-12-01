@@ -297,3 +297,22 @@ fn a_foe_struck_from_idle_and_picked_to_rage_keeps_its_rage_as_it_thinks() {
     room.run(1, &mut still(0.0));
     assert_eq!(room.brain(10).mood(room.tick), foes::Mood::Raging);
 }
+
+#[test]
+fn a_shield_bearer_holds_its_guard_up_only_with_more_than_three_tenths_of_its_grace_and_never_backs_off_for_it() {
+    for (share, guards) in [(1.0, true), (0.25, false)] {
+        let foes = [(SWORDSMAN, 80.0), (SWORDSMAN, 100.0)];
+        let mut room = group(4, 0.1, &foes);
+        let mut backed_off = false;
+        for _ in 0..900 {
+            for id in [10, 11] {
+                room.set(id, |fighter| fighter.grace = share * fighter.grace_max);
+            }
+            room.step(&mut still(0.0));
+            backed_off |= [10, 11].iter().any(|id| room.brain(*id).plan() == Plan::Backoff);
+        }
+        let raised = [10, 11].iter().any(|id| room.foe_intents(*id).iter().any(|(_, intent)| intent.combat.guard));
+        assert_eq!(raised, guards, "at {share} of its Grace, its guard held up: {raised}");
+        assert!(!backed_off, "at {share} of its Grace, unhurt, it never backs off");
+    }
+}

@@ -353,7 +353,8 @@ impl Room {
         }
         // A shot gives what the loadout it was loosed from gives, whatever is drawn as it lands.
         let loosed = self.shot_loosed.map(|loosed| loosed.trim);
-        let landed = matches!(verdict, Verdict::Hit { .. } | Verdict::GuardBroken { .. });
+        // A blow that harmed: one a shield held whole, or too far below its foe to touch it, mends nothing.
+        let landed = matches!(*verdict, Verdict::Hit { damage, .. } | Verdict::GuardBroken { damage } if damage > 0.0);
         if landed && let Some(found) = self.players.get_mut(&striker) {
             let trim = loosed.unwrap_or(found.fighter.trim);
             back(&mut found.fighter, trim.hit_grace);

@@ -17,18 +17,8 @@ import type { PublicEvent } from '../network/publicMessages.ts';
 import type { RoomLink, Snapshot } from '../network/roomConnection.ts';
 import type { CombatRules, Fired, Glanced } from '../rules/combatRules.ts';
 import { BODY_FLOATS, type Body, type Controls, type MovementRules, bodyOf } from '../rules/movementRules.ts';
-import {
-  ACTION_AT,
-  ARMS_AT,
-  BLOWS_AT,
-  type FighterView,
-  MISSED_PARRY_AT,
-  fighterView,
-  glanceFrom,
-  glanceView,
-  intentOf,
-  trimmed,
-} from '../rules/fighters.ts';
+import { type FighterView, fighterView, glanceFrom, glanceView, intentOf, trimmed } from '../rules/fighters.ts';
+import { ACTION_AT, ARMS_AT, BLOWS_AT, MISSED_PARRY_AT } from '../rules/fighters.ts';
 import type { AbilityState } from './abilityBar.ts';
 import { type AimRing, abilitiesAt } from './casting.ts';
 import { EVENT } from './cues.ts';

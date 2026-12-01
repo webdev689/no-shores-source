@@ -142,8 +142,9 @@ const BODY: readonly Stat[] = [
   { label: 'Grace held', field: 'graceHeld', places: 1 },
   { label: 'Healing', field: 'healing', places: 0, unit: '%' },
 ];
-/** What a weapon's finish moves of the body while it is drawn, shown with its own rows where it moves them. */
-const DRAWN: readonly Stat[] = BODY.filter((stat) => stat.field === 'dodgeMend' || stat.field === 'graceHeld');
+/** What a weapon moves of the body while it is drawn (its finish, Heavy Head's slower mending), shown with its own rows
+ *  where it moves them. */
+const DRAWN: readonly Stat[] = BODY.filter((stat) => stat.field !== 'healing');
 
 /** A number as its row shows it, rounded to its places (a share in hundredths, as a percentage). */
 const shown = (stat: Stat, value: number) => {

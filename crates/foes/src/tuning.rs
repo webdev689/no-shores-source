@@ -196,7 +196,7 @@ pub const SPACING_PACE: f64 = 0.7;
 pub const CLEAR: f64 = 0.8;
 
 /// A foe raises its guard only with more than this share of its Grace left: pressed hard, its guard drops and blows
-/// land, as it dropped short of the stamina to pay for one.
+/// land.
 pub const GUARD_RESERVE: f64 = 0.3;
 /// A swing begins only with the foe's aim this near its target; in reach it waits between these first, which gives a
 /// holder the moment DFO's motor gave it to wind up a telegraphed blow instead.

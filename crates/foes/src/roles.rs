@@ -188,17 +188,6 @@ pub fn numbers(role: Role) -> Numbers {
 }
 
 impl Numbers {
-    /// Whether it raises a guard at all: such a foe keeps Grace for it, and backs off before its Grace is felled.
-    #[must_use]
-    pub fn guards(&self) -> bool {
-        self.parry + self.block > 0.0
-    }
-
-    #[must_use]
-    pub fn defends(&self) -> bool {
-        self.guards() || self.dodge > 0.0
-    }
-
     /// The ticks it takes to read a swing begun at it: its reaction at the fight's pace. Every swing takes this share
     /// of the swing law's time (`SWING_PACE`), and so does reading one, so it answers a swing in time as often as at
     /// the law's own pace; a shot is not sped up, and is read in its whole reaction.

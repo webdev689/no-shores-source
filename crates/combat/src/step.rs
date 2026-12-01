@@ -153,11 +153,10 @@ fn kept(fighter: &Fighter, input: &CombatInput, now: Held) -> Kept {
     kept
 }
 
-/// Grace stands whole once its fighter is no longer Felled, and otherwise mends once nothing has worn it for a while:
-/// half again faster behind a raised guard, slower as health falls, as its gear trims; the windows a fight opened run
-/// down.
+/// Grace stands whole as a fell's stagger runs out, and otherwise mends once nothing has worn it for a while: half
+/// again faster behind a raised guard, slower as health falls, as its gear trims; the windows a fight opened run down.
 fn rest(next: &mut Fighter) {
-    if next.grace <= 0.0 && !next.felled() {
+    if matches!(next.action, Action::Staggered { left: 0..=1, cause: crate::fighter::Cause::Felled }) {
         next.grace = next.grace_max;
     }
     if next.grace_rest >= GRACE_REST && !next.felled() {

@@ -184,6 +184,9 @@ test('a bar names its change in green where it is better and red where worse, mo
     'gain',
     'striking harder is better',
   );
+  const back = tried.rows.find((row) => row.label === 'Grace back');
+  assert.ok(back, "Heavy Head's cost shows: its Grace back");
+  assert.equal(spanColour(back), 'loss', 'Grace mending slower is worse');
 });
 
 test('a hand left free says nothing; a shield, a pair and both hands each say so', () => {
