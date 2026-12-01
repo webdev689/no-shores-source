@@ -1,13 +1,9 @@
-//! Saltfang's hidden mission, in the Saltworm Warrens at Elite. A wall a worm bored hollow stands on a wall face the
-//! run's layout already has, drawn from the dungeon's seed so it is the same every run, and nothing marks it: a still
-//! foe the room keeps, struck as any is (`HOLLOW_WALL`). Struck 30 times in a row with twin daggers by one player, the
-//! row counted as every row of swings is (a swing landing elsewhere, with another weapon, or parried or dodged breaks
-//! it), it gives way and stands open as a mouth. Behind it the Worm's Throat, a run of its own laid as a mission's way
-//! is (`Dungeon::forge_linear`): from the first player's arrival its clock runs six minutes and stops for nothing,
-//! the Warrens' own foes come in waves ahead of the company all the while, and the Old Saltworm stands in the den as
-//! a living player comes into it, burrowing out of reach and rising beside its foe again. Downed before the clock runs
-//! out, Saltfang lies at its jaw for each player there who has not had it, its quest finished as it is taken
-//! (`Dropped::Quest`); the clock run out, every player is told Wiped and sent back, and a new run's wall stands again.
+//! Saltfang's hidden mission, in the Saltworm Warrens at Elite (the owner's decision on the Atheric quests): a wall a
+//! worm bored hollow, nothing marking it, broken by thirty swings in a row with twin daggers; the Worm's Throat behind
+//! it, a run of its own on a six-minute clock that stops for nothing, the Warrens' own foes coming down it; and the Old
+//! Saltworm in its den, downed in time for Saltfang. The wall is a still foe the room keeps, so it is struck as any foe
+//! is and its row counted as every row is; Saltfang lies on the ground rather than being handed over, so each player
+//! who has not had it takes it there and the quest is finished as it is taken. How it plays is in the bible's Dungeons.
 
 use crate::{EventKind, PlayerId, Room};
 use ::foes::Rank;

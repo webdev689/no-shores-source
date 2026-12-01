@@ -199,6 +199,12 @@ const CLOTHES: Readonly<Record<number, Clothes>> = {
     { helm: 'iron', pauldrons: 'iron', cuirass: 'iron', gauntlets: 'leather', greaves: 'iron', boots: 'leather' },
     { shirt_long_v: 'Grey', breeches: 'Grey', formal_tunic: 'Grey', formal_cloak: 'DarkBrown' },
   ),
+  // The Old Saltworm is no man: its own body, the worm's coils and its jaw, as tools/lattice/saltworm.py draws them.
+  54: {
+    body: 'saltworm',
+    tone: 0,
+    outfit: { armour: {}, garments: ['saltworm_coils', 'saltworm_jaw'], dyes: {}, hair: null },
+  },
 };
 
 /** A type's dress: its own clothes, with the weapons the rules' roster puts in its hands drawn. Null for a type with

@@ -32,6 +32,7 @@ import { type LatticeShown, WAVE, latticeWaves, layLatticeLooks, waveFade } from
 import { overheadMarks } from './overheads.ts';
 import { MARK, PUBLIC_KIND, PUBLIC_PHASE, type PublicEvent } from '../network/publicMessages.ts';
 import { officerName } from './companions.ts';
+import { SALTWORM_BODY, SALTWORM_KIND, SALTWORM_STAND_IN, isHollowWall } from './saltworm.ts';
 
 type Point = readonly [number, number, number];
 
@@ -201,7 +202,8 @@ export class FoeFigures {
     const growths = (fight.publicHeld?.marks ?? []).filter((mark) => mark.kind === MARK.growth).map((mark) => mark.id);
     const tick = this.ticks.now(fight.roomTick, clock);
     for (const kept of fight.foes.values()) {
-      if (growths.includes(kept.id) || kept.name === TALLY_POST) continue;
+      // Nor the Warrens' hollow wall: the dungeon's own wall stands there (`saltfang.ts`).
+      if (growths.includes(kept.id) || kept.name === TALLY_POST || isHollowWall(kept)) continue;
       // A foe not yet let down from its airship, nor begun forming under its crown, is not seen (`foeArrivals.ts`).
       const arriving = arrivalLook(kept.arrival, kept.faction, tick);
       if (arriving.hidden) continue;
@@ -209,11 +211,13 @@ export class FoeFigures {
       if (!typeDress) continue;
       // A Miniboss and a Boss are drawn larger than the ranks under them, and all that stands on them with them.
       const size = rankSize(kept.rank);
-      // A Lattice foe is drawn from its own pictures once they are published, else as a plain figure its size.
+      // A Lattice foe, and the Old Saltworm, is drawn from its own pictures once they are published, else as a plain
+      // figure its size: the Lattice's townsman, the worm's stand-in.
       const kind = latticeOfBody(typeDress.body);
-      const plain = !!kind && !forge.draws(typeDress.body, `${typeDress.body}_idle`, null);
-      const own = plain ? null : kind;
-      const dress = plain ? LATTICE_PLAIN : typeDress;
+      const worm = typeDress.body === SALTWORM_BODY;
+      const plain = (!!kind || worm) && !forge.draws(typeDress.body, `${typeDress.body}_idle`, null);
+      const own = plain ? null : (kind ?? (worm ? SALTWORM_KIND : null));
+      const dress = plain ? (worm ? SALTWORM_STAND_IN : LATTICE_PLAIN) : typeDress;
       let placed = this.figures.get(kept.id);
       if (!placed) {
         const { x, y, z } = kept.view;
@@ -424,9 +428,10 @@ export class FoeFigures {
    *  its faction from the roster, where its figure is drawn; a companion by their officer's own name, an ally of no
    *  faction; none still arriving. */
   marked(fight: Fighting): MarkedFoe[] {
-    // A foe still arriving wears no plate: it is in no fight yet; nor one that gave up, out of it.
+    // A foe still arriving wears no plate: it is in no fight yet; nor one that gave up, out of it; nor the Warrens'
+    // hollow wall, which nothing marks.
     return [...fight.foes.values()]
-      .filter((kept) => !kept.arrival && !this.gaveUp.has(kept.id))
+      .filter((kept) => !kept.arrival && !this.gaveUp.has(kept.id) && !isHollowWall(kept))
       .map((kept) => {
         const figure = this.figures.get(kept.id);
         const view = figure ? { ...kept.view, x: figure.x, y: figure.y, z: figure.z } : kept.view;

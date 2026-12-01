@@ -15,7 +15,7 @@ const roster = rosterOf(
 );
 
 test("every type in the rules' roster is dressed, holding the roster's own weapons drawn, in the forge's dyes", () => {
-  assert.equal(roster.length, 49);
+  assert.equal(roster.length, 50);
   for (const type of roster) {
     const dress = foeDress(type);
     // A Breach's Bell stands as its crystal alone, drawn where it stands: no figure.
@@ -24,8 +24,9 @@ test("every type in the rules' roster is dressed, holding the roster's own weapo
       continue;
     }
     assert.ok(dress, `${type.name} is dressed`);
-    // The Lattice (faction 3) wear their own crystal layers in place of the roster's weapons (lattice.test.ts).
-    if (type.faction === 3) continue;
+    // The Lattice (faction 3) wear their own crystal layers in place of the roster's weapons (lattice.test.ts), and
+    // the Old Saltworm its own coils and jaw (saltfang.test.ts).
+    if (type.faction === 3 || type.type === 54) continue;
     assert.deepEqual([dress.outfit.right, dress.outfit.left, dress.outfit.drawn], [type.right, type.left, true]);
     assert.deepEqual(
       Object.keys(dress.outfit.dyes),
@@ -40,8 +41,8 @@ test("every type in the rules' roster is dressed, holding the roster's own weapo
   }
 });
 
-test('the Grey Tithe wear grey cloth', () => {
-  for (const type of roster.filter((each) => each.factionName === 'The Grey Tithe'))
+test('the Grey Tithe wear grey cloth, the Old Saltworm beside them no cloth at all', () => {
+  for (const type of roster.filter((each) => each.factionName === 'The Grey Tithe' && each.type !== 54))
     assert.ok(Object.values(foeDress(type)?.outfit.dyes ?? {}).includes('Grey'), type.name);
 });
 

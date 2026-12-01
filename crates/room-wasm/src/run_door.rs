@@ -1,8 +1,8 @@
 //! A dungeon's run for its host, and what is on for a page. A run's room opens from a JSON ask naming its dungeon (a
 //! patrol's by its number, an Elite Dungeon by its place, a sea island's by its seed, style and continent, a story
-//! mission's by its id, or an Elite Dungeon's Worm's Throat by its place), its tier and the minute it opens (`room::RunOf`, `Room::dungeon_run`); a patrol's dungeon's
-//! run also reads its patrol's node file, whose lock it keeps. What is on is `gear::activities`' draws at a minute, as
-//! JSON.
+//! mission's by its id, or an Elite Dungeon's Worm's Throat by its place), its tier and the minute it opens
+//! (`room::RunOf`, `Room::dungeon_run`); a patrol's dungeon's run also reads its patrol's node file, whose lock it
+//! keeps. What is on is `gear::activities`' draws at a minute, as JSON.
 
 use crate::{Opened, hand_over, keep};
 use gear::Difficulty;

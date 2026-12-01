@@ -48,6 +48,7 @@ import type { StandingAgain } from './footRevive.ts';
 import type { Use } from './footGear.ts';
 import { TICKS_A_SECOND } from './hudLaw.ts';
 import { reaches } from './reach.ts';
+import { throatBanner } from './saltfang.ts';
 
 type Point = readonly [number, number, number];
 
@@ -151,6 +152,12 @@ function encounterFrame(
   marks: number[],
   cues: EncounterCues,
 ): ({ shown: PublicShown | null; sting: 'cadence' | 'victory' | null } & EncounterHeard) | null {
+  // The Worm's Throat shows its clock alone, as m:ss, sent as an Elite Dungeon's Fury's (`saltfang.ts`).
+  if (layout?.throat && seen) {
+    const banner = throatBanner(seen);
+    const shown: PublicShown = { banner, beat: null, places: [], stores: [], mood: seen.woken ? 'peak' : 'tension' };
+    return { sounds: [], ui: [], flash: null, shown, sting: null };
+  }
   const plan = layout?.encounters;
   if (!layout || !plan || !seen) return null;
   const heard = cues.frame(plan, seen, events, { ...bodies, seconds: clock });
