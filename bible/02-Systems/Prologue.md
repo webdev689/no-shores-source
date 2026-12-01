@@ -262,11 +262,20 @@ anchorage. It has no words, a screen reader hears "The captain's chart", no one 
 **The sighting's ships are unknown**: the bosun's cry is "Three! No lights!", the mate's "Running dark in a storm like
 this?". The Grey Tithe fly their colours ([[Lore]]); these come running dark, no lantern lit to show their flag.
 
-**The intro** ([[The Intro Goes Straight to Saltmere]]) rises at first light over the cloud above Saltmere, goes
+**The intro** ([[The Intro Goes Straight to Saltmere]]) rises at first light over a sea of cloud above Saltmere,
+whole to the horizon but for a break here and there, under a clear sky (`OVER_CLOUD`), goes
 down into the cloud with a rush of air, the white whole for a second, and lifts on Saltmere's glide in from the sea to
 the title, each shot laid on the island's own town and harbour (`islandFrame`). Saltmere is the land the game opened,
-so nothing loads on the way. A skip brings the black down over the view, and the title shows under it as it lifts.
-The title asks to begin once; begun by a key or a tap between frames, the title drawn after does not ask again.
+so nothing loads on the way but its town, which waits on its modules' meshes and is built a few steps a frame. A skip
+brings the black down over the view, and the title shows under it as it lifts. Saltmere shows only once its town
+stands and the frames under the black draw it whole, nothing standing in (`townStands`): until then the black holds
+over the title's shot, the logo and "Loading" over it past a second
+([[The Prologue's Scenes Change Slower, Behind the Logo While They Load]]), and at most as long as the game's veil
+waits (`READY_WAIT_S`, 20 s). Played through, a town not yet standing as the cloud's white ends holds the white a
+second more, the camera flying on in it, then brings the black down the same way, and the black lifts on the glide
+from its start. A page whose character screen opens first raises the title's scene behind it the same way, with no
+logo under the screen. The title asks to begin once; begun by a key or a tap between frames, the title drawn after
+does not ask again.
 
 **The intro's length.** First light 6 s, the cloud 1.1 s, Saltmere's glide 15 s and the prompt 2.4 s after the
 title: about 25 s.

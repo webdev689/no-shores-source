@@ -38,6 +38,8 @@ type Standing = { x: number; y: number; z: number; facing: number };
 export class Epilogue {
   private readonly stage: Stage;
   private readonly forge: Cards;
+  /** Lets go of the story's words and barks, hers alone once the story has ended. */
+  private readonly letGo: () => void;
   private standing: Standing | null = null;
   /** Seconds since the veil over the arrival began to fall. */
   private lifted = 0;
@@ -53,9 +55,10 @@ export class Epilogue {
   /** What she says once the player sees her, resolved once said: her welcome, set where she stands in Overlook. */
   words: () => Promise<void> = () => Promise.resolve();
 
-  constructor(stage: Stage, forge: Cards) {
+  constructor(stage: Stage, forge: Cards, letGo: () => void = () => undefined) {
     this.stage = stage;
     this.forge = forge;
+    this.letGo = letGo;
   }
 
   /** A frame on foot: the stranger's card for the eye, her words over her head; nothing once she has gone.
@@ -136,11 +139,13 @@ export class Epilogue {
   }
 
   /** The place she met the player in is left, or she is out of sight: she is gone, and nothing she said stays on the
-   *  screen. Before the player has arrived anywhere there is no place to leave. */
+   *  screen, the story's words and barks let go with her. Before the player has arrived anywhere there is no place to
+   *  leave. */
   leave(): void {
     if (this.done || !this.standing) return;
     this.done = true;
     this.stage.hush();
+    this.letGo();
   }
 
   /** Before the player, facing them: the first of `SPOTS` on their own floor whose line to them is clear (not past a

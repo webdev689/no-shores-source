@@ -23,6 +23,16 @@ test('a mix holds its share between none and all', () => {
   assert.deepEqual(mixWeather(CLEAR, STORM, 7), STORM);
 });
 
+test('a layer’s sky over it eases with it, from none where the layer comes from nothing', () => {
+  const over = { base: 650, top: 1150, cover: 0.9, sky: 0.1 };
+  const under = { base: 650, top: 1150, cover: 0.4 };
+  const told = (from: Weather['clouds'], to: Weather['clouds'], share: number) =>
+    mixWeather({ ...CLEAR, clouds: from }, { ...CLEAR, clouds: to }, share).clouds?.sky;
+  assert.equal(told(over, under, 0), 0.1);
+  assert.ok(Math.abs((told(over, under, 0.5) ?? 0) - 0.25) < 1e-9, 'half way to the lower layer’s own cover');
+  assert.ok(Math.abs((told(null, over, 0.5) ?? 0) - 0.05) < 1e-9, 'none over a layer still coming in');
+});
+
 test('clouds thin in from nothing and out to nothing', () => {
   const clouds = WEATHERS.clouds;
   assert.ok(clouds.clouds);

@@ -92,6 +92,9 @@ export interface RoomDoor {
   /** Makes the open room on land a developer's test room, before anyone joins it: every player plays the test
    *  character, at `story`'s task of the file's story if given, and the test runs' rules hold. Whether one is open. */
   makeTest(story?: number): boolean;
+  /** Makes the open room on land a home's or a cabin's, before anyone joins it: its players keep their characters, so
+   *  it grants nothing and stands no foe asked for, as the Test Ground does. Whether one is open. */
+  makeDwelling(): boolean;
   /** Lands an account on the open island room, on its sea's word, by its landing's number (a new number, a new
    *  visit): whether it is an island's room. */
   land(account: string, landing: number): boolean;
@@ -375,6 +378,7 @@ export function startRoomDoor(module: WebAssembly.Module): RoomDoor {
     },
     checkLandings: () => exports.room_isle_check_landings() === 1,
     makeTest: (story = 0xffff_ffff) => exports.room_make_test(story >>> 0) === 1,
+    makeDwelling: () => exports.room_make_dwelling() === 1,
     land: (account, landing) =>
       openWith((address, length) => exports.room_isle_land(address, length, landing >>> 0), account),
     islePlan: (seed, climate) =>

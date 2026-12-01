@@ -186,10 +186,13 @@ opened while sailing compiles none.
 
 A trip that fails, its room full or out of reach, puts the player back where they stood before it, joined again:
 aboard their ship, on the island's beach (online or alone,
-[[Only the Garrison's Own Kills Share Its Clear, and a Failed Trip Goes Back to the Beach]]), in the dungeon, or in the
-node at its arrival spot ([[The Audit's Leftovers Are Fixed as Claude Suggested]]; `travel.ts`, `tripBack.ts`). Should
+[[Only the Garrison's Own Kills Share Its Clear, and a Failed Trip Goes Back to the Beach]]), in the dungeon (its exit
+door leading out as before), or in the node at its arrival spot
+([[The Audit's Leftovers Are Fixed as Claude Suggested]]; `travel.ts`, `tripBack.ts`). Should
 that fail too, or should the trip be one that sent them out of where they stood (a gate shut on them, their company
-fallen), they are taken to the hub, Overlook's social space, its landmass opened first where another is. The veil says
+fallen), they are taken to the hub, Overlook's social space, its landmass opened first where another is. A trip that
+fails on another landmass opens the one left again, in the land's worker as well as drawn, before the way back
+starts, and its own failure is the one told. The veil says
 why while they go ("Could not reach The Saltgrass Downs:" and the reason), and once it lifts the same words stand as
 a toast for 8 s. Only when the hub fails too does the trip stay on the veil, saying why, and Enter tries it again; so
 does the first arrival, which has nowhere to go back to. A room past its sockets takes the join only to close it, saying

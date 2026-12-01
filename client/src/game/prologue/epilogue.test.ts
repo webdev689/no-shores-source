@@ -19,6 +19,7 @@ type FakeStage = { screenOpen: boolean; parts: { scene: { groundAt: (east: numbe
 function epilogueOn(
   play = (scene: string, said: { scene: string; finish: () => void }[]) =>
     new Promise<void>((finish) => said.push({ scene, finish })),
+  letGo = () => undefined,
 ) {
   const said: { scene: string; finish: () => void }[] = [];
   const done: string[] = [];
@@ -43,7 +44,7 @@ function epilogueOn(
     frames: () => 8,
     card: (_id: number, _dress: unknown, anim: string) => ({ anim }),
   } as unknown as Cards;
-  const epilogue = new Epilogue(stage, forge);
+  const epilogue = new Epilogue(stage, forge, letGo);
   epilogue.words = () => epilogue.say('welcome');
   return { epilogue, said, done, heads, typed, stage: stage as unknown as FakeStage };
 }
@@ -124,6 +125,18 @@ test('leaving the place ends it, words and all; before any arrival there is noth
   assert.equal(epilogue.done, true);
   assert.deepEqual(done, ['hushed']);
   assert.deepEqual(epilogue.frame(BEHIND, VIEW, STEP_S, 0, YOU, false), [], 'nothing of her comes back');
+});
+
+test("the story's words she was handed are let go with her once she is gone, and only once", () => {
+  let letGo = 0;
+  const { epilogue, said } = epilogueOn(undefined, () => void letGo++);
+  epilogue.leave();
+  assert.equal(letGo, 0, 'kept for her while she has not yet come');
+  while (said.length === 0) epilogue.frame(BEHIND, VIEW, STEP_S, 0, YOU, false);
+  assert.equal(letGo, 0, 'kept while she speaks');
+  epilogue.leave();
+  epilogue.leave();
+  assert.equal(letGo, 1);
 });
 
 /** Her words said, and the frames after them until she sets off. */

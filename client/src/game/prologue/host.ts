@@ -114,7 +114,8 @@ export class StoryHost {
     const ended = story.prologue.end;
     if (!ended) return null;
     this.story = null;
-    story.leave();
-    return { epilogue: ended === 'played' ? story.epilogue : null, dress: plainDressOf(story.look()) };
+    const played = ended === 'played';
+    story.leave(played);
+    return { epilogue: played ? story.epilogue : null, dress: plainDressOf(story.look()) };
   }
 }

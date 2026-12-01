@@ -445,6 +445,8 @@ impl Room {
         for opened in self.finds.opened.values_mut().chain(self.finds.by_player.values_mut()) {
             opened.retain(|number| standing.contains(number));
         }
+        // An account kept for nothing is let go: a patrol's room stands for days, and accounts come and go.
+        self.finds.opened.retain(|_, opened| !opened.is_empty());
         for found in self.players.values_mut() {
             found.gear_changed = true;
         }

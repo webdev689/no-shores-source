@@ -170,3 +170,10 @@ fn an_atherics_weapon_costs_more_shapes_than_its_armour_and_either_more_than_a_l
     assert!(!weapons.is_empty() && !armour.is_empty(), "both come in 400 weeks");
     assert_eq!(priced(Rarity::Legendary, true).or(priced(Rarity::Legendary, false)), Some(7));
 }
+
+#[test]
+fn a_rolled_wares_number_is_the_pieces_own_on_every_build() {
+    // The number a page names a rolled Legendary by, pinned: a deploy on another toolchain must not change it.
+    assert!(wares(5_000)[0].named.is_none(), "a rolled Legendary");
+    assert_eq!(shown(0), 1_956_665_007);
+}

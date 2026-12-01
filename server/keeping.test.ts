@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { NO_WAY_HERE } from './arrival.ts';
 import { GUILD_EVERY_MS, Keeper, leftByWayOut, SAVE_AFTER_CHANGE_MS, SAVE_UNCHANGED_MS } from './keeping.ts';
-import { partFrom } from './partFrom.ts';
+import { partFrom, partWhenSettled } from './partFrom.ts';
 import { roomOf, world } from './keepingForTests.ts';
 import { weekOf } from '../client/src/game/guild/guildLaw.ts';
 
@@ -626,4 +626,12 @@ test("a character's body says it left by a dungeon's way out only when its room 
   assert.equal(leftByWayOut(JSON.stringify({ start: 1 })), false, 'no body left anywhere');
   assert.equal(leftByWayOut(null), false, 'no character');
   assert.equal(leftByWayOut('not json'), false, 'one the room cannot read');
+});
+
+test('a player whose settling fails is still let go, their last save made', async () => {
+  const parted: number[] = [];
+  const failing = { settled: () => Promise.reject(new Error('the accounts did not answer')) };
+  partWhenSettled({ outpost: null, dwelling: failing }, 7, () => parted.push(7));
+  await new Promise((done) => setTimeout(done, 0));
+  assert.deepEqual(parted, [7]);
 });

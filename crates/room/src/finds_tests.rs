@@ -601,3 +601,11 @@ fn a_container_searched_in_a_dungeon_pays_a_dungeons_search_and_one_in_a_patrol_
     let dungeon = Room::dungeon("saltgrass-downs", 0, Some((5, 9))).expect("a dungeon");
     assert_eq!(dungeon.finds.search_find(), Find::DungeonSearch);
 }
+
+#[test]
+fn an_account_whose_opened_finds_are_all_gone_is_forgotten() {
+    let (mut room, _) = patrol();
+    room.finds.opened.insert("gone-for-good".to_owned(), vec![u32::MAX]);
+    room.forget_gone_finds();
+    assert!(!room.finds.opened.contains_key("gone-for-good"), "no account kept for nothing");
+}

@@ -250,6 +250,10 @@ impl Room {
     /// A player leaving: what they took of the round is kept for their account, so a reload's new number is paid as
     /// they would have been (`first_arrival`).
     pub(crate) fn keep_round_part(&mut self, player: PlayerId) {
+        // A number is never given twice, and the account's first arrival is kept in `came`.
+        if let Some(zone) = self.zone_mut() {
+            zone.arrived.remove(&player);
+        }
         let Some(owner) = self.players.get(&player).and_then(|found| found.owner.clone()) else { return };
         let Some(zone) = self.zone_mut() else { return };
         let round = &mut zone.round;

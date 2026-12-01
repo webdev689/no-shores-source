@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { DAY_S } from '../../sky/worldClock.ts';
-import { DEEP, MORNING, OVER_CLOUD, STORM, WRECK } from './skies.ts';
+import { DEEP, MORNING, OVER_CLOUD, SALTMERE, STORM, WRECK } from './skies.ts';
 import { STORY_DAY_S, overTheSky, toldSky } from './storySky.ts';
 
 const STRIKE = { x: 10, y: 20, atS: 5, toGround: true, power: 1 };
@@ -35,4 +35,12 @@ test("over a told sky the story's atmosphere keeps only what the sky cannot draw
   assert.equal(overTheSky(DEEP).deep, 1);
   const own = { ...STORM, hour: undefined };
   assert.equal(overTheSky(own), own, 'a weather with no hour is all its own');
+});
+
+test('over the intro’s sea of cloud the sky is told nearly clear; under Saltmere’s layer, its own cover', () => {
+  const layer = OVER_CLOUD.clouds;
+  assert.ok(layer && layer.cover >= 0.85, 'the cloud under first light is nearly whole');
+  assert.equal(toldSky(OVER_CLOUD, 0, [])?.weather.cloud, layer.sky);
+  assert.ok((toldSky(OVER_CLOUD, 0, [])?.weather.cloud ?? 1) < 0.2, 'a clear sky over it');
+  assert.equal(toldSky(SALTMERE, 0, [])?.weather.cloud, SALTMERE.clouds?.cover);
 });

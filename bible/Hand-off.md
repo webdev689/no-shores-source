@@ -66,6 +66,11 @@ yet played by hand or with other players in a deployed room.
   the lashes at rest, a crack flung back and landing, the fists taking turns). Left for a real GPU and a hand: the
   orbs turning after the aim in play, the hover's lift over stairs and slopes, the ring walking with the caster,
   and the cast standing in for the forge's moves until they are published.
+- **The intro (#347)**: the sea of cloud under first light and the black held over Saltmere until its town stands,
+  the logo over it, on a real GPU and a first load (pictured headless only: the skip's title over the built town, the
+  cloud at 3.2 s); the white held a second more and the glide lifting from black where a slow load reaches the cloud's
+  end first, never pictured.
+
 - **Grace** (#332): low health's grey at the view's edges and the death screen's drain in a real frame, in a dungeon
   and a run as on the land (the scene's own pass: uiShot does not draw it, and no QA hook sets the player's health for
   webgpu-shot); Grace Felled's words striking in on a phone, which may run past a view under about 480 px for 0.12 s;
@@ -211,6 +216,19 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   Unchecked in desktop Chrome. The pictures for #348 were taken with Chromium's
   `--enable-features=WebAssemblyUnlimitedSyncCompilation` in a scratch copy of the driver. A fix instantiates the
   room module asynchronously (`WebAssembly.instantiate`) on the Test Ground's page.
+- **Left by the intro and the audits (#347)**, each traced and put in #347's description: measured at the hub on foot
+  (20 s), the fires' part generation (`fireParts`, some 220 MB, now the largest site), the drawn interface's layout
+  each frame (`drawLaid` and its kin, about 150 MB), figure and terrain `prepare` (43 MB), fighter views, townsfolk
+  cards, the city's near draws and the lamps (about 20 to 27 MB each); at sea unmeasured: the far shadow's recording
+  proxy, a ship prepared once a pass, room messages copied and sorted, the dress stringified each frame, the sky's
+  three WebAssembly round trips. A first load's town waits some 17 s on R2's rate (`FETCHES_AT_ONCE`); the intro
+  hides it. Found and unchecked: `shutOut` looks for Overlook only on the open landmass (a shipless passenger let off
+  on another continent); charting may swap the landmass after leaving the sea; `onOtherLand` opens the other land
+  before its `try`; a wreck run's rim not undone when its room fails; `loadFlora` failing partway leaves its pictures
+  open; the Appearance display's scale is kept by dress alone across a resize; rain's shelter and lying blood keep a
+  smashed crate's box. Latent: `ShipStock::pay` with a material named twice, a Breach past 16 finds. Dead code, the
+  owner's call: the navmesh's obstacles and `NavMesh::bake`, `bake_colliders` and the `Ramp` collider (tests only).
+
 - **After Grace (#332)**: the waiting foes' line wanders round its target over a minute (on main too), so
   `crates/foes/tests/groups.rs` checks the first half minute: anchoring it is foe AI work; a rank's yellow health and
   Grace's pale gold sit close on a foe's plate; `combat/hud.ts` (593 lines), `combat/fighting.ts` (591) and

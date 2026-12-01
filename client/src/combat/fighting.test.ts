@@ -498,6 +498,7 @@ test('a fight whose link joins its room again numbers its inputs anew, sends its
   const walked = fighting.own;
   // A cast pressed as the old room went: it was that room's, and never goes to the new one.
   fighting.cast({ spell: SPELLS.quicken, aim: null });
+  fighting.spared.add(7);
   // A deploy: the room starts afresh, and the link joins it as its second player.
   [door, dressed.length, casts.length] = [after, 0, 0];
   // A new socket holds no snapshots of the room before.
@@ -512,7 +513,7 @@ test('a fight whose link joins its room again numbers its inputs anew, sends its
   assert.deepEqual([...answers], ['taken'], 'every input numbered anew, from 1');
   assert.deepEqual(dressed, ['{"outfit":{"short":1}}'], 'the dress sent again');
   assert.ok(casts.length > 0 && casts.every((cast) => cast === 0), 'the old room’s cast is not sent');
-  assert.equal(fighting.joins, 2);
+  assert.deepEqual([fighting.joins, [...fighting.spared]], [2, []], 'no foe of the old room is spared in the new');
   const [x, y] = [fighting.own?.x ?? 0, fighting.own?.y ?? 0];
   assert.ok(Math.hypot(x - course.start.x, y - course.start.y) < 0.01, `at the new room's spawn: ${x}, ${y}`);
   assert.ok(Math.hypot((walked?.x ?? 0) - course.start.x, (walked?.y ?? 0) - course.start.y) > 1, 'it had walked');

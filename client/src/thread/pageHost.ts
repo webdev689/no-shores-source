@@ -37,6 +37,8 @@ export class PageHost {
   private readonly events: CanvasEvents;
   private readonly audio: AudioHost;
   private ticking = false;
+  /** Whether the game has stopped: its thread gone, the page asks for no more frames. */
+  private ended = false;
   /** Whether the game has said it started, after which an error it throws is logged, not the page's end. */
   private started = false;
   private frames = 0;
@@ -80,9 +82,11 @@ export class PageHost {
   }
 
   /** The page says why the game stopped, and the game's thread goes with it, so nothing plays or listens behind the
-   *  words. */
+   *  words: its sound is shut and the page's frames end. */
   stop(why: string): void {
     stopped(why);
+    this.ended = true;
+    this.audio.close();
     this.worker.terminate();
   }
 
@@ -96,8 +100,10 @@ export class PageHost {
 
   /** What the game starts from: the canvas to draw on, and the page as it stands. */
   start(offscreen: OffscreenCanvas): Start {
-    const entries = (storage: Storage) => {
+    // A browser refusing the site's data throws on reaching either storage at all, not only on reading it.
+    const entries = (area: () => Storage) => {
       try {
+        const storage = area();
         return Array.from({ length: storage.length }, (unused, index) => storage.key(index) ?? '').map(
           (key) => [key, storage.getItem(key) ?? ''] as const,
         );
@@ -109,8 +115,8 @@ export class PageHost {
       kind: 'start',
       canvas: offscreen,
       href: location.href,
-      local: entries(localStorage),
-      session: entries(sessionStorage),
+      local: entries(() => localStorage),
+      session: entries(() => sessionStorage),
       view: this.view(),
       media: Object.fromEntries(MEDIA.map((query) => [query, matchMedia(query).matches])),
       hidden: document.hidden,
@@ -157,6 +163,7 @@ export class PageHost {
    *  worker without frames of its own. */
   private frame(): void {
     requestAnimationFrame(() => {
+      if (this.ended) return;
       this.flush();
       this.sendPads();
       if (this.ticking) this.post({ kind: 'tick' });
@@ -195,8 +202,8 @@ export class PageHost {
         this.audio.run(message.ops);
         return;
       case 'store': {
-        const storage = message.area === 'local' ? localStorage : sessionStorage;
         try {
+          const storage = message.area === 'local' ? localStorage : sessionStorage;
           if (message.key === null) storage.clear();
           else if (message.value === null) storage.removeItem(message.key);
           else storage.setItem(message.key, message.value);

@@ -70,10 +70,14 @@ pub fn shown(week: u64, ware: u8) -> u32 {
 #[must_use]
 pub fn number_of(item: &Item) -> u32 {
     let Some(named) = &item.named else {
-        let mut hasher = std::hash::DefaultHasher::new();
-        std::hash::Hash::hash(&serde_json::to_string(item).unwrap_or_default(), &mut hasher);
+        // FNV-1a over the piece's words: the standard library's hasher may change with the toolchain, and a deploy
+        // that changed it would refuse every page still naming a ware by its old number.
+        let words = serde_json::to_string(item).unwrap_or_default();
+        let hash = words
+            .bytes()
+            .fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3));
         // Kept to 32 bits, the width a page's ask carries.
-        return std::hash::Hasher::finish(&hasher) as u32;
+        return hash as u32;
     };
     let place = catalogue().items.iter().position(|entry| &entry.id == named);
     place.and_then(|place| u32::try_from(place).ok()).unwrap_or(u32::MAX)
