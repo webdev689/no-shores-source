@@ -109,7 +109,7 @@
       { "who": "stormcaller", "say": "No Pell. But their tally names a ship taking our lightning rods to sea." }
     ],
     "stormSea": [
-      { "who": "stormcaller", "say": "Take a ship west and find a grey sail. Beat her however you can." }
+      { "who": "stormcaller", "say": "Take a ship north and find a grey sail. Beat her however you can." }
     ],
     "stormIsle": [
       { "who": "stormcaller", "say": "Their crew talked. The rods went ashore on an isle the Tithe guard." }
@@ -200,7 +200,7 @@
       { "who": "maren", "say": "They got to the wounded. Go back, and hold this time." }
     ],
     "lampPay": [
-      { "who": "maren", "say": "The wreckers' ship waits offshore for its pay. Sail west and find it." }
+      { "who": "maren", "say": "The wreckers' ship waits offshore for its pay. Sail north and find it." }
     ],
     "lampCove": [
       { "who": "maren", "say": "Their captain bought his neck with a cove. Whatever they took is buried there." }
@@ -282,7 +282,7 @@
       { "who": "veiled", "say": "The reckoner put to sea with the book, aboard a Tithe ship." }
     ],
     "veilSea": [
-      { "who": "veiled", "say": "Sail west and take a Tithe ship's deck. Search it for the book." }
+      { "who": "veiled", "say": "Sail north and take a Tithe ship's deck. Search it for the book." }
     ],
     "veilIsle": [
       { "who": "veiled", "say": "No book aboard, but their log names the reckoner's isle." }

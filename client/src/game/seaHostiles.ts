@@ -171,6 +171,28 @@ export function waterNamer(rules: WatersRules, table: WatersTable): (point: Poin
   };
 }
 
+/** The rings searched round a ship for the open sea: a kilometre apart out to 40 km, each at 48 bearings. */
+const OPEN_SEA = { stepM: 1_000, reachM: 40_000, bearings: 48 } as const;
+
+/** The nearest open sea to a ship at `from` in home waters, where nothing a quest seeks at sea ever sails: the first
+ *  point, ring by ring outward and clockwise from north, whose water home does not hold and `locked` does not lock;
+ *  none out of home waters, or with none within reach. */
+export function openSeaNear(
+  from: Point2,
+  waterAt: (point: Point2) => WaterNamed | null,
+  locked: (point: Point2) => boolean,
+): Point2 | null {
+  if (waterAt(from)?.holder !== 'home') return null;
+  for (let reach = OPEN_SEA.stepM; reach <= OPEN_SEA.reachM; reach += OPEN_SEA.stepM)
+    for (let bearing = 0; bearing < OPEN_SEA.bearings; bearing++) {
+      const turn = (bearing / OPEN_SEA.bearings) * 2 * Math.PI;
+      const point: Point2 = [from[0] + Math.sin(turn) * reach, from[1] - Math.cos(turn) * reach];
+      const water = waterAt(point);
+      if (water && water.holder !== 'home' && !locked(point)) return point;
+    }
+  return null;
+}
+
 /** Each holder's word, as the held map's key names it. */
 const HOLDER_WORDS = new Map(MAP_HOLDER_WORDS);
 
