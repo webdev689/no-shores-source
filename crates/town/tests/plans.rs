@@ -1,5 +1,5 @@
 //! The plan library as the towns and the page read it: every plan's wings within its grid and apart, a rear wing a
-//! storey lower than the main one, a ledge against the walls, the eaves within the box, a roof flat or rising at least
+//! storey lower than the main one, a ledge against the walls, the eaves within the box, a roof flat or rising past
 //! half a metre, each look's walls its climate's; and the committed files are the tool's, with none beside them.
 
 use std::collections::BTreeSet;
@@ -8,7 +8,7 @@ use town::kinds::Kind;
 use town::library::{footprints, library, texts};
 use town::looks::Look;
 use town::plan_library::{FIRST_PLAN_ID, SIZES, VARIANTS, plan_texts};
-use town::plans::{CELL_M, Plan, STOREY_M, WALL_SETS, Wing};
+use town::plans::{CELL_M, LEAST_RISE_M, Plan, STOREY_M, WALL_SETS, Wing};
 use town::{FIRST_ID, plans_library};
 
 fn root() -> std::path::PathBuf {
@@ -26,15 +26,17 @@ fn the_committed_files_are_the_tool_s_and_none_stands_beside_them() {
     // the block library's buildings run from FIRST_ID and stay below the plan library's
     assert!(blocks.plans.keys().all(|id| (FIRST_ID..FIRST_PLAN_ID).contains(id)));
     let mut written = texts(&blocks);
-    written.extend(plan_texts(plans_library()));
+    let planned = plan_texts(plans_library());
+    // the block files are held by library.rs's test; these are the plan library's
     let folder = root().join("content/world/town");
-    for (name, text) in &written {
+    for (name, text) in &planned {
         let kept = std::fs::read_to_string(folder.join(name)).unwrap_or_default();
         assert!(
             kept == *text,
             "content/world/town/{name} is not the tool's: run `cargo run -p town --bin town_library`"
         );
     }
+    written.extend(planned);
     let names: BTreeSet<&str> = written.iter().map(|(name, _)| name.as_str()).collect();
     for sub in ["", "plans/"] {
         for entry in std::fs::read_dir(folder.join(sub)).expect("the folder") {
@@ -125,11 +127,13 @@ fn a_ledge_stands_against_the_walls_round_a_rear_wing_s_notch() {
 }
 
 #[test]
-fn every_roof_s_eaves_run_out_within_the_box_and_a_pitched_one_rises_half_a_metre() {
+fn every_roof_s_eaves_run_out_within_the_box_and_a_pitched_one_rises_past_half_a_metre() {
     for (id, plan) in &plans_library().plans {
         for wing in solid(plan) {
             let rise = wing.ridge - wing.eaves;
-            assert!(rise == 0.0 || rise >= 0.5, "{id}: a roof rising {rise}");
+            // the drawer pitches a roof rising more than 0.5 m and lays a lower one flat
+            assert!(rise == 0.0 || rise >= LEAST_RISE_M - 1e-9, "{id}: a roof rising {rise}");
+            const { assert!(LEAST_RISE_M > 0.5) };
             for rect in &wing.rects {
                 let west = plan.min[0] + f64::from(rect[0]) * CELL_M - 0.3;
                 let east = plan.min[0] + f64::from(rect[2]) * CELL_M + 0.3;

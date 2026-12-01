@@ -113,8 +113,7 @@ test("a library plan's pitched roof runs its eaves out 0.3 m past its walls at t
     const main = roofed.reduce((high, mass) => (mass.eaves > high.eaves ? mass : high));
     const model = buildingModel(planTable, id, { doors: false });
     assert.ok(model, `${id}: a model`);
-    const [west, east, south] = [Infinity, -Infinity, Infinity];
-    let reach = { west, east, south };
+    let reach = { west: Infinity, east: -Infinity, south: Infinity };
     for (let k = 0; k < model.positions.length / 3; k++) {
       const [x, y, z] = vertexOf(model, k);
       if (y < main.eaves - 0.01 || z < main.south - 0.5 || z > main.north + 0.5) continue;

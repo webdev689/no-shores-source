@@ -137,8 +137,14 @@ pub fn plan_texts(library: &PlanLibrary) -> Vec<(String, String)> {
         ];
         by_look.entry(entry.look.key()).or_default().entry(entry.kind.plans_key()).or_default().push(row);
     }
-    for rows in by_look.values_mut().flat_map(BTreeMap::values_mut) {
-        rows.sort_by(|one, two| (one[1] * one[2]).total_cmp(&(two[1] * two[2])).then(one[0].total_cmp(&two[0])));
+    // each row is written on a line of its own: marked as a string here, and unquoted once the index is printed
+    let mut rows_of: BTreeMap<&str, BTreeMap<&str, Vec<String>>> = BTreeMap::new();
+    for (look, kinds) in &mut by_look {
+        for (kind, rows) in kinds {
+            rows.sort_by(|one, two| (one[1] * one[2]).total_cmp(&(two[1] * two[2])).then(one[0].total_cmp(&two[0])));
+            let lines = rows.iter().map(|row| format!("@{}", line(row))).collect();
+            rows_of.entry(look).or_default().insert(kind, lines);
+        }
     }
     let index = json!({
         "about": "The plan library: each look's buildings' plans by kind and size (crates/town), written by `cargo run -p town --bin town_library` and held to it by its test. The plans are in plans.json, in the forged buildings' form; a plan's box takes in its eaves, its door opens on its -z side.",
@@ -154,14 +160,32 @@ pub fn plan_texts(library: &PlanLibrary) -> Vec<(String, String)> {
         },
         "kinds": kinds,
         "plansColumns": ["id", "width", "depth", "storeys"],
-        "plans": by_look,
+        "plans": rows_of,
     });
     let plans: Vec<String> = library.plans.iter().map(|(id, plan)| format!("\"{id}\": {}", line(plan))).collect();
     vec![
         (
             "plans/index.json".to_owned(),
-            format!("{}\n", serde_json::to_string_pretty(&tidy(index)).expect("the index always serializes")),
+            format!(
+                "{}\n",
+                unquoted(&serde_json::to_string_pretty(&tidy(index)).expect("the index always serializes"))
+            ),
         ),
         ("plans/plans.json".to_owned(), format!("{{\n{}\n}}\n", plans.join(",\n"))),
     ]
+}
+
+/// The index's text with each row marked `"@[...]"` written as the row itself.
+fn unquoted(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(start) = rest.find("\"@") {
+        out.push_str(&rest[..start]);
+        let row = &rest[start + 2..];
+        let end = row.find('"').expect("a marked row ends in a quote");
+        out.push_str(&row[..end]);
+        rest = &row[end + 1..];
+    }
+    out.push_str(rest);
+    out
 }
