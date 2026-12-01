@@ -154,6 +154,25 @@ test('the land left is open again before a trip on another land is told it faile
   assert.equal(land, 'continent-5');
 });
 
+test('a land left that will not open again leaves the trip’s own failure to be told', async () => {
+  let land = 'continent-5';
+  const lands = {
+    now: () => land,
+    open: () => Promise.resolve(void (land = 'continent-1')),
+    put: () => Promise.reject(new Error('the land did not open')),
+  };
+  const quiet = console.error;
+  console.error = () => undefined;
+  try {
+    await assert.rejects(
+      onOtherLand(lands, () => Promise.reject(new Error('the room is full'))),
+      /the room is full/,
+    );
+  } finally {
+    console.error = quiet;
+  }
+});
+
 test('a way between places that fails comes down to the veil and goes back where it set out, else to the hub', async () => {
   const { fallback, went } = fallbackOf(null, null);
   const failed = wayFailed('a chalk hollow', fallback.back, fallback.hub);

@@ -104,7 +104,12 @@ export async function onOtherLand<Land>(
   try {
     await work();
   } catch (error) {
-    if (lands.now() !== left) await lands.put(left);
+    try {
+      if (lands.now() !== left) await lands.put(left);
+    } catch (why) {
+      // The trip's own failure is the one told; the way back, or the hub opening its own land, goes on from here.
+      console.error('the land left did not open again:', why);
+    }
     throw error;
   }
 }
