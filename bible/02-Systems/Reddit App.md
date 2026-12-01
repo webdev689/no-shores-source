@@ -147,12 +147,12 @@ and a Looking for Crew post what to add.
 A merge into `main` updates the app once the same commit has passed the check, only when what it is built from changed
 since its last update ([[The Reddit App Updates on Each Merge]]): `ci.yml` calls `reddit.yml`, whose `ready` job asks
 `deploy-ready.sh`, as the Discord bot's does. Devvit's command line then uploads a new version, its number the last
-one's with the patch raised, and installs it on the subreddit; each update is recorded against the `reddit`
-environment, which the next merge compares with. Run by hand from `main`, it updates whether anything changed or not,
-but only a commit whose own CI check passed. It needs the secret `DEVVIT_AUTH_TOKEN`, the owner's Reddit sign-in as
-`npx devvit login` keeps it in `~/.devvit/token`, and the variable `REDDIT_SUBREDDIT`; without them it warns and
-changes nothing, and `main` stays green. The app itself, `noshores-bot`, was made by the owner at
-developers.reddit.com.
+one's with the patch raised, and installs it on the subreddit, waiting 20 seconds and trying again, up to eight times,
+while Reddit says the new version is still being processed; each update is recorded against the `reddit` environment,
+which the next merge compares with. Run by hand from `main`, it updates whether anything changed or not, but only a
+commit whose own CI check passed. It needs the secret `DEVVIT_AUTH_TOKEN`, the owner's Reddit sign-in as `npx devvit
+login` keeps it in `~/.devvit/token`, and the variable `REDDIT_SUBREDDIT`; without them it warns and changes nothing,
+and `main` stays green. The app itself, `noshores-bot`, was made by the owner at developers.reddit.com.
 
 ## Limits
 

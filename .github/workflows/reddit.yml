@@ -73,4 +73,18 @@ jobs:
         run: |
           set -euo pipefail
           npx --no-install devvit upload
-          npx --no-install devvit install "$DEVVIT_SUBREDDIT"
+          # Reddit processes a new version for a moment before it can be installed: wait and try again while it
+          # says so, and fail at once on anything else.
+          for attempt in 1 2 3 4 5 6 7 8; do
+            if said=$(npx --no-install devvit install "$DEVVIT_SUBREDDIT" 2>&1); then
+              echo "$said"
+              exit 0
+            fi
+            echo "$said"
+            # the command line wraps its messages and marks each wrapped line with a ›, so the words are joined first
+            if ! sed 's/›//g' <<< "$said" | tr -s '\n ' ' ' | grep -q "isn't ready to be installed yet"; then exit 1; fi
+            echo "::notice::the new version is still being processed; trying again in 20 seconds ($attempt of 8)"
+            sleep 20
+          done
+          echo "::error::the new version was still not ready to install after eight tries"
+          exit 1
