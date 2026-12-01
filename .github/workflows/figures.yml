@@ -6,7 +6,8 @@ name: figures
 # on main cannot be run by hand. A
 # job for each set of layers (layers.py --set), body and move draws in parallel, holding no secret, each from an index
 # begun empty, so its move's cell is reckoned from its own layers; the hair's and the beasts' few layers draw every
-# move in one job. One job lays them all into the tables (forge_publish.py `figures`) and publishes,
+# move in one job. The Lattice's suit is drawn by its own armoury (tools/lattice/armoury.py) and laid in beside the
+# rest, so every move keeps the cell it has. One job lays them all into the tables (forge_publish.py `figures`) and publishes,
 # and its log ends with the forge's manifest on one line, which a commit then takes into content/forge/renders.json.
 # A push whose request file is main's own asks for nothing: a branch that merges main in brings main's request along.
 # A first line `publish-from <run ids>` (or the moves asked by hand so) draws nothing: the publish job lays in those
@@ -29,7 +30,7 @@ on:
         required: false
         default: ''
       sets:
-        description: 'Only these sets (classic, wardrobe, armour, hair, beast), comma-separated; empty for all'
+        description: 'Only these sets (classic, wardrobe, armour, hair, beast, lattice), comma-separated; empty for all'
         required: false
         default: ''
 
@@ -112,8 +113,12 @@ jobs:
         run: |
           start=$(date +%s)
           mkdir -p "$OUT"
-          FORGE_LOOKS="$OUT/forgeLooks.json" python -I tools/sprite-forge/layers.py --set "$SET" --body "$BODY" \
-            --anims "$ANIMS" ${LAYERS:+--layers "$LAYERS"} --out "$OUT"
+          if [ "$SET" = lattice ]; then
+            python -I ../lattice/armoury.py --body "$BODY" --anims "$ANIMS" ${LAYERS:+--layers "$LAYERS"} --out "$OUT"
+          else
+            FORGE_LOOKS="$OUT/forgeLooks.json" python -I tools/sprite-forge/layers.py --set "$SET" --body "$BODY" \
+              --anims "$ANIMS" ${LAYERS:+--layers "$LAYERS"} --out "$OUT"
+          fi
           echo "::notice::${{ matrix.name }} drawn in $(( $(date +%s) - start )) s"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

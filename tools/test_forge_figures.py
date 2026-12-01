@@ -71,6 +71,20 @@ class MergeFigures(unittest.TestCase):
         self.assertEqual(male['cells']['tunic'], {'quaff': WIDE})
         self.assertNotIn('quaff', male['cells'].get('boots_iron', {}))
 
+    def test_the_lattice_laid_beside_keeps_every_moves_cell(self):
+        looks, claimed = published(), set()
+        forge_publish.merge_figures(looks, job({'walk': NEW}, {'cuirass_lattice': ['walk']}), claimed, beside=True)
+        male = looks['bodies']['male']
+        # the move and every published layer keep the cell they were drawn in; the suit's strip has its own
+        self.assertEqual(male['anims']['walk'], OLD)
+        self.assertEqual(male['cells'], {'staff': {'walk': WIDE}, 'cuirass_lattice': {'walk': NEW}})
+        self.assertEqual(male['layers']['cuirass_lattice'], ['walk'])
+        self.assertEqual(claimed, set())
+        # a move none has drawn yet is still the Lattice's to give its cell
+        forge_publish.merge_figures(looks, job({'roll': NEW}, {'cuirass_lattice': ['roll']}), claimed, beside=True)
+        self.assertEqual(male['anims']['roll'], NEW)
+        self.assertNotIn('roll', male['cells']['cuirass_lattice'])
+
 
 class Jobs(unittest.TestCase):
     def test_a_job_for_each_set_body_and_move(self):
@@ -79,7 +93,8 @@ class Jobs(unittest.TestCase):
         self.assertEqual(len(names), len(set(names)))
         self.assertIn({'set': 'armour', 'body': 'female', 'anims': 'quaff', 'name': 'armour-female-quaff'}, got)
         self.assertIn({'set': 'hair', 'body': 'male', 'anims': 'walk,quaff', 'name': 'hair-male'}, got)
-        self.assertEqual(len(got), 3 * 2 * 2 + 2 * 2)
+        self.assertIn({'set': 'lattice', 'body': 'male', 'anims': 'walk', 'name': 'lattice-male-walk'}, got)
+        self.assertEqual(len(got), 4 * 2 * 2 + 2 * 2)
 
     def test_a_whole_set_of_many_moves_keeps_a_name_a_folder_can_take(self):
         moves = ','.join(f'move_number_{k}' for k in range(60))
