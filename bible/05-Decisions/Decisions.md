@@ -10,6 +10,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 ## In force
 
+- [[On a Phone the Game Plays With a Thumb Stick, a Tap to Swing and a Swipe to Dodge]]
 - [[The Houses Send Their Own North to the Tithe's Sea, and the Compass Points There From Home Waters]]
 - [[Stamina and Poise Become Grace, After Sekiro's Posture]]
 - [[Braziers, Fire Pits and Candles Burn the Game's Own Fire, Each Flame Its Own]]

@@ -2333,9 +2333,10 @@ page.
   the focused one's outlines are drawn diamonds round their emblems. A core not owned and a ware not had stand
   dimmed and tinted grey, not wholly grey. Within the Core's open flyout the arrows reach the screen's other tiles
   too, as they move to the nearest that way anywhere on a drawn page; Escape still closes the flyout first.
-- No touch layer yet, and so none of DFO's narrow-screen places for the compass. The pad has no way to the land's
-  held map until a button is bound to it (the cross's up whistles there), to the menu's Details or a hold to dismantle,
-  nor to a press the pointer alone reaches (the sea's marks, the map's places).
+- No touch layer yet, and so none of DFO's narrow-screen places for the compass: how a phone plays is set
+  ([[On a Phone the Game Plays With a Thumb Stick, a Tap to Swing and a Swipe to Dodge]]), not built. The pad has no
+  way to the land's held map until a button is bound to it (the cross's up whistles there), to the menu's Details or a
+  hold to dismantle, nor to a press the pointer alone reaches (the sea's marks, the map's places).
 - At sea the ship's console stays at the screen's foot. DFO stands its helm bar under the compass and the target's
   card under that bar, measured each frame; here a Boss ship's plate is drawn at a set place under the compass, where
   the bar would stand.
