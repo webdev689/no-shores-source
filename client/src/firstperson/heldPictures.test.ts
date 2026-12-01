@@ -55,10 +55,10 @@ test("a crossbow's rest frame sits flush in the screen's corner, every frame whe
     return resting || (x < 282 && inCell >= 230 && y >= 170) ? [200, 100, 50] : null;
   });
   const source = sourceOf({ [crossbowPath('Iron', false)]: cells });
-  const rest = await crossbowPicture(source, { kind: 'crossbow', metal: 'Iron', gilded: false }, 0, false);
+  const rest = await crossbowPicture(source, { kind: 'crossbow', metal: 'Iron', finish: 'plain' }, 0, false);
   assert.deepEqual(rest?.at, [320 - 200, 200 - 140]);
   assert.deepEqual(rest && pixelAt(rest.pixels, rest.width, 100, 60), [200, 100, 50, 255]);
-  const later = await crossbowPicture(source, { kind: 'crossbow', metal: 'Iron', gilded: false }, 3, false);
+  const later = await crossbowPicture(source, { kind: 'crossbow', metal: 'Iron', finish: 'plain' }, 3, false);
   assert.deepEqual([later?.at, later?.width], [rest?.at, 282]);
 });
 
@@ -74,15 +74,22 @@ test('a gun lies flush in the bottom right, sunk its kick, its hands in the gaun
     [heldPath('THUNDERLOCK', 0, 2, 'GunGilded')]: gun,
     [heldPath('THUNDERLOCK', 0, 2, 'HandsIron')]: hands,
   });
-  const picture = await gunPicture(source, { kind: 'thunderlock', metal: null, gilded: true }, 'Iron', 0, 2);
+  const picture = await gunPicture(source, { kind: 'thunderlock', metal: null, finish: 'gilded' }, 'Iron', 0, 2);
   assert.deepEqual(picture?.at, [120, 55]);
   assert.deepEqual(picture && pixelAt(picture.pixels, 200, 0, 0), [90, 60, 30, 255]);
   assert.deepEqual(picture && pixelAt(picture.pixels, 200, 1, 0), [...(iron[8] ?? []), 255]);
   // A guild's set the gun was not drawn in falls back to the glove.
   const plain = sourceOf({ [heldPath('PISTOLET', 1, 0, 'Gun')]: gun, [heldPath('PISTOLET', 1, 0, 'Hands')]: hands });
-  const carried = await gunPicture(plain, { kind: 'pistolet', metal: null, gilded: false }, 'Mages', 1, 0);
+  const carried = await gunPicture(plain, { kind: 'pistolet', metal: null, finish: 'plain' }, 'Mages', 1, 0);
   assert.deepEqual(carried?.at, [120, 54]);
   assert.ok(plain.asked.includes(heldPath('PISTOLET', 1, 0, 'HandsMages')));
+  // Errata is drawn in its own finish.
+  const errata = sourceOf({
+    [heldPath('PISTOLET', 0, 3, 'GunErrata')]: gun,
+    [heldPath('PISTOLET', 0, 3, 'Hands')]: hands,
+  });
+  const own = await gunPicture(errata, { kind: 'pistolet', metal: null, finish: 'errata' }, null, 0, 3);
+  assert.deepEqual(own && pixelAt(own.pixels, 200, 0, 0), [90, 60, 30, 255]);
 });
 
 test("a shield is drawn in its metal's make, else the plain one, dyed by its metal, in the bottom left", async () => {

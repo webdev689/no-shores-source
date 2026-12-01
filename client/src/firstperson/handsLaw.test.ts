@@ -16,11 +16,15 @@ import { RECORD_OF } from './weaponMachine.ts';
 test('a layer is read as what the hand holds: a gun, a crossbow, a shield, a light or a weapon', () => {
   assert.deepEqual(holdingOf('pistolet_gilded_l'), {
     kind: 'shooter',
-    shooter: { kind: 'pistolet', metal: null, gilded: true },
+    shooter: { kind: 'pistolet', metal: null, finish: 'gilded' },
   });
   assert.deepEqual(holdingOf('crossbow_elven'), {
     kind: 'shooter',
-    shooter: { kind: 'crossbow', metal: 'Elven', gilded: false },
+    shooter: { kind: 'crossbow', metal: 'Elven', finish: 'plain' },
+  });
+  assert.deepEqual(holdingOf('pistolet_errata'), {
+    kind: 'shooter',
+    shooter: { kind: 'pistolet', metal: null, finish: 'errata' },
   });
   assert.deepEqual(holdingOf('shield_kite_daedric'), {
     kind: 'shield',

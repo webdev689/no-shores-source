@@ -349,7 +349,7 @@ export class FirstPerson {
     const tip = view.hand === 'right' && !this.plan?.pair ? MUZZLE[kind] : undefined;
     if (holding.kind === 'shooter') {
       const { shooter } = holding;
-      const key = `shot|${shooter.kind}|${shooter.metal}|${shooter.gilded}|${worn.hands}|${view.record}-${view.frame}|${view.pairArt}`;
+      const key = `shot|${shooter.kind}|${shooter.metal}|${shooter.finish}|${worn.hands}|${view.record}-${view.frame}|${view.pairArt}`;
       const ask =
         shooter.kind === 'crossbow' && view.record === 0
           ? () => crossbowPicture(this.source, shooter, view.frame, view.pairArt)
