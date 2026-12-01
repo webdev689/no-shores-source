@@ -84,15 +84,17 @@ export function pictureUses(tables: ForgedTables): PictureUses {
   for (const [key, uses] of named) {
     const [archive, record] = key.split('.').map(Number);
     if (setInfo(archive).set === TERRAIN_SET) continue;
+    const turns = new Set(
+      CLIMATES.flatMap((climate) => SEASONS.map((season) => climateArchive(archive, record, climate, season))),
+    );
     // a town's set turns to its snowed twin where its ground lies under snow, as a set turns to its winter
-    const twin = SNOWED_SETS.includes(archive) ? [`${archive + SNOWED_TWIN}.${record}`] : [];
-    for (const climate of CLIMATES)
-      for (const season of SEASONS)
-        for (const turn of [`${climateArchive(archive, record, climate, season)}.${record}`, ...twin]) {
-          const kept = wanted.get(turn) ?? new Set<PictureUse>();
-          for (const use of uses) kept.add(use);
-          wanted.set(turn, kept);
-        }
+    if (SNOWED_SETS.includes(archive)) turns.add(archive + SNOWED_TWIN);
+    for (const turn of turns) {
+      const turned = `${turn}.${record}`;
+      const kept = wanted.get(turned) ?? new Set<PictureUse>();
+      for (const use of uses) kept.add(use);
+      wanted.set(turned, kept);
+    }
   }
   return wanted;
 }

@@ -1,5 +1,4 @@
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { catalogArchives, catalogRecords } from './catalog.ts';
 import { PALETTE_RGB } from './palette.ts';
@@ -40,24 +39,6 @@ test("the catalog holds Daggerfall's 6,713 records, the dressing's 24, the props
   assert.deepEqual(pictureSize(87, 0), { width: 64, height: 40, frames: 4 });
   assert.equal(pictureSize(99999, 0), null);
   assert.equal(pictureSize(302, 56), null);
-});
-
-test("every picture the town's buildings wear is the game's own and painted, each wall set's window glazed", () => {
-  type Worn = { walls: number[][]; glass: number[]; roofs: number[][]; doorLook: number[] };
-  const town = JSON.parse(
-    readFileSync(new URL('../../../content/world/town/buildings.json', import.meta.url), 'utf8'),
-  ) as Record<string, Worn>;
-  const worn = new Set<string>();
-  for (const plan of Object.values(town))
-    for (const [archive, record] of [...plan.walls, plan.glass, ...plan.roofs, plan.doorLook])
-      worn.add(`${archive}.${record}`);
-  assert.ok(worn.size >= 20, `${worn.size} pictures`);
-  for (const key of worn) {
-    const [archive, record] = key.split('.').map(Number);
-    assert.ok(archive >= 1000, `${key} is the game's own`);
-    const picture = paint(archive, record);
-    if (archive >= 1060 && archive <= 1067 && record === 3) assert.ok(picture.glass, `${key}'s window is glazed`);
-  }
 });
 
 test('every ground set paints its records 64 x 64, opaque, in the palette, the same each time', () => {

@@ -137,12 +137,13 @@ The town's buildings wear the game's own sets ([[Town Library]]): eight wall set
 (records 0 and 1) and its window (record 3; record 2 is left empty, as no building wears one), the roofs (1069) and
 the doors (1074). They take no climate's or season's turn: a town wears one look for its climate. Where a town stands
 on snowy heights its roofs are snowed over
-([[Village Houses Face Their Street, the Port Cities Keep Today's Number, and Roofs Snow on Snowy Heights]]):
-the wall sets the looks wear and the roofs have snowed twins 500 further on (1560 to 1569, a range of their own, since
-the sets stand in a row), painted as a winter set is: the roofs blanketed, the walls with a little snow on their tops,
-sills and ledges over their own picture. `snowedArchive(archive, ground, snowLine)` gives the archive a building's set
-takes: its twin where its ground stands where the land's snow lies at least half, 100 m below the snow line, the
-middle of the land's 200 m fade (`SNOW_FADE_M`), else itself. `pictureUses` carries each set to its twin.
+([[Village Houses Face Their Street, the Port Cities Keep Today's Number, and Roofs Snow on Snowy Heights]]).
+The roofs and the wall sets the looks wear have snowed twins 500 further on (1560, 1561, 1563 to 1567 and 1569, a
+range of their own, since the sets stand in a row), painted as a winter set is: the roofs blanketed, the walls with a
+little snow on their tops, sills and ledges over their own picture. `snowedArchive(archive, ground, snowLine)` gives the
+archive a building's set takes: its twin where its ground stands where the land's snow lies at least half, 100 m below
+the snow line, the middle of the land's 200 m fade (`SNOW_FADE_M`), else itself. `pictureUses` carries each set to its
+twin.
 
 ## Same bytes everywhere
 
