@@ -21,9 +21,9 @@ const heights = new WeakMap<Interface, Map<string, number>>();
 /** What stands under the rail that it never reaches down over, by id: the weapons and the use prompt. */
 const FLOOR = ['fight-arms', 'hud:prompt'] as const;
 
-/** `pieces` (each by its name, laid as it would float alone) in the rail of a view `ui` sizes, in their order; a piece
- *  that would reach down over the arc, the weapons or the use prompt is left out, and those after it, so the rail
- *  never covers them; none with none to show. */
+/** `pieces` (each by its name, laid as it would float alone) in the rail of a view `ui` sizes, in their order, the
+ *  first giving way first where they would reach down over the arc, the weapons or the use prompt, so the rail never
+ *  covers them; none with none to show. */
 export function railNode(ui: Interface, pieces: readonly (readonly [string, Child])[]): Node | null {
   const { width, height } = ui.size;
   const rail = railOf(width, height);
@@ -36,14 +36,19 @@ export function railNode(ui: Interface, pieces: readonly (readonly [string, Chil
   const most = Math.min(arcOf(width, height).box.y, ...floors.map((box) => box.y)) - GAP - top;
   const known = heights.get(ui) ?? new Map<string, number>();
   heights.set(ui, known);
-  let reach = 0;
-  const kept: Node[] = [];
-  for (const [name, piece] of pieces) {
-    if (!piece) continue;
+  const shown = pieces.filter((each): each is readonly [string, Node] => !!each[1]);
+  for (const [name] of shown) {
     const laid = ui.boxOf(`hud:rail-${name}`);
     if (laid) known.set(name, laid.height);
-    reach += (known.get(name) ?? 0) + (kept.length > 0 ? GAP : 0);
-    if (reach > most) break;
+  }
+  // Too tall for its room, the first piece gives way, then the next (the place's name, then the notices), so the
+  // last, the tracker, stands longest.
+  const reach = (from: number) =>
+    shown.slice(from).reduce((sum, [name], index) => sum + (known.get(name) ?? 0) + (index > 0 ? GAP : 0), 0);
+  let from = 0;
+  while (from < shown.length && reach(from) > most) from += 1;
+  const kept: Node[] = [];
+  for (const [name, piece] of shown.slice(from)) {
     const sized = typeof piece.width === 'number' ? { width: Math.min(piece.width, rail.width) } : {};
     // Each laid in the column, not floating alone.
     const inner: Node = { ...piece, ...sized, maxWidth: rail.width };

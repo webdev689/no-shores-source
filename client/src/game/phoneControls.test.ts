@@ -74,10 +74,7 @@ test("a phone's HUD stands whole on its view, upright and sideways, clear of the
           shown.some(([id]) => id === 'fight-vitals'),
           `${where}: the vitals stand`,
         );
-        assert.ok(
-          shown.some(([id]) => id === 'hud:rail'),
-          `${where}: the notices and the tracker stand`,
-        );
+        assert.ok(named('hud:rail-tracker'), `${where}: the quest tracker stands, the last to give way`);
         const buttons = ui.laid.filter((each) => each.node.id?.startsWith('phone:') && each.node.id !== 'phone:stick');
         assert.ok(buttons.length >= 7, `${where}: the arc's and the top's buttons stand (${buttons.length})`);
         for (const [id, box] of [...shown, ...buttons.map((each) => [each.node.id ?? '', each.box] as const)]) {
