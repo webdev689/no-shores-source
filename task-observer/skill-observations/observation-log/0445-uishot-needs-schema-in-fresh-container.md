@@ -1,5 +1,5 @@
 ---
-id: 441
+id: 445
 title: "uiShot in a fresh container fails until npm run -s schema; the item page also needs npm run -s wasm"
 status: open
 type: friction
