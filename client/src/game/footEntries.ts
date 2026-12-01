@@ -106,7 +106,7 @@ export async function enterNode(
   const rules = await rulesOf(context);
   const module = await context.roomModule;
   let rect = windowRect(node.ring);
-  let { boxes, ground } = await standOn(context, rules.combat, rect);
+  let { boxes, ground } = await standOn(context, rules.combat, rect, node.breakables);
   const arriving = asked === 'relog' ? undefined : asked;
   // Launched for a Breach's run, the player stands at its gate, where the zone's room stands them.
   const placed = arriving?.breach === undefined ? arriving : await gateArrival(context.land, node, arriving.breach);
@@ -130,7 +130,7 @@ export async function enterNode(
     const work = async () => {
       if (bounds && bounds.some((value, index) => Math.abs(value - (rect[index] ?? 0)) > 0.5)) {
         rect = [bounds[0] ?? 0, bounds[1] ?? 0, bounds[2] ?? 0, bounds[3] ?? 0];
-        ({ boxes, ground } = await standOn(context, rules.combat, rect));
+        ({ boxes, ground } = await standOn(context, rules.combat, rect, node.breakables));
       }
       const text = nodeText(node, rect, ground, boxes, await context.land.grounds(node.id));
       // The door changes these blocks in place; the zone's course (`SpireCourse`) lays them again, with any

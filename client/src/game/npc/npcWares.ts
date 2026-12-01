@@ -24,9 +24,12 @@ import { emblemOf } from '../../plus/emblemArt.ts';
 import { type Card, cardOf } from '../gearCards.ts';
 import { vendorsOf } from '../gearScreen.ts';
 import { factionRows } from './factionRows.ts';
+import { CATALOGUE, type CataloguePiece } from '../decor/catalogue.ts';
+import { decorPrice } from '../decor/decorLaw.ts';
+import { FURNITURE_MOST } from '../decor/dwellings.ts';
 
 /** What a ware's tile shows: an item's own picture (a horse's too), a Vestige, a dye's colours, an emblem, a
- *  barding's mark, an Art or one of its fragments, a faction's package, or a piece not yet drawn. */
+ *  barding's mark, an Art or one of its fragments, a faction's package, or a piece of furniture's own model. */
 export type WarePicture =
   | { readonly kind: 'item'; readonly item: GearItem }
   | { readonly kind: 'vestige'; readonly rarity: number }
@@ -36,7 +39,7 @@ export type WarePicture =
   | { readonly kind: 'art'; readonly art: number }
   | { readonly kind: 'fragment'; readonly art: number; readonly fragment: number }
   | { readonly kind: 'package' }
-  | { readonly kind: 'initials' };
+  | { readonly kind: 'piece'; readonly id: string };
 
 /** A price: how much, in what, and anything more the keeper takes beside it. */
 export interface Price {
@@ -305,6 +308,34 @@ function shapeRows(gear: GearState): Row[] {
   return [{ heading: 'Wares', wares }];
 }
 
+/** The Cabinetmaker's rows: the catalogue's ordinary pieces under how fine they are, in its order, each at its price
+ *  in Aurem and saying how many are held; one held to the most is sold no more. */
+function furnitureRows(gear: GearState): Row[] {
+  return ['Plain', 'Fine', 'Grand'].map((heading, rank) => ({
+    heading,
+    wares: CATALOGUE.flatMap((piece, place) =>
+      piece.rank === rank ? [furnitureWare(gear, piece, place, heading)] : [],
+    ),
+  }));
+}
+
+function furnitureWare(gear: GearState, piece: CataloguePiece, place: number, rank: string): Ware {
+  const [held, price] = [gear.furniture?.[piece.id] ?? 0, decorPrice(piece)];
+  const full = held >= FURNITURE_MOST;
+  return {
+    key: `furniture-${piece.id}`,
+    name: piece.name,
+    rarity: null,
+    picture: { kind: 'piece', id: piece.id },
+    about: `${rank} furniture`,
+    words: piece.hangs ? 'Hangs on a wall.' : 'Stands on the floor.',
+    price: full ? null : { amount: price, currency: 'aurem' },
+    short: gear.aurem < price,
+    note: full ? 'Most held' : held > 0 ? `Held ×${held}` : '',
+    ask: full ? null : { kind: ASKS.buyFurniture, item: place },
+  };
+}
+
 /** A keeper's rows of wares; `choosing`, a faction's Art waits on the fragment its rise takes. */
 export function rowsOf(kind: KeeperKind, gear: GearState, choosing = false): Row[] {
   const faction = KEEPERS[kind].faction;
@@ -327,6 +358,8 @@ export function rowsOf(kind: KeeperKind, gear: GearState, choosing = false): Row
       ];
     case 'shape':
       return shapeRows(gear);
+    case 'cabinetmaker':
+      return furnitureRows(gear);
     default:
       return [];
   }

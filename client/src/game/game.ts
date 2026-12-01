@@ -33,6 +33,7 @@ import { SeaLandings } from './seaLandings.ts';
 import { seaLayer } from './seaScreen.ts';
 import { islandScreen, zoneMapOf } from './islandPanel.ts';
 import { ashoreOn, ashoreWords } from './isleVisit.ts';
+import { enterDwelling, letGo, placerTakes } from './decor/dwellingTrip.ts';
 import { isleMarksOf } from './mapMarks.ts';
 import { FootView } from './footView.ts';
 import { bootGame, SEA_SHIPS } from './gameBoot.ts';
@@ -52,7 +53,7 @@ import { listenForLook } from './lookRound.ts';
 import { inspectAgainst } from './social/social.ts';
 import { rejoinOnGuild } from './footPlace.ts';
 import { listenForControls } from './gameKeys.ts';
-import { type OpenWaters, seaWatersOf, watersOnce } from './pageWaters.ts';
+import { keptWaters, seaWatersOf } from './pageWaters.ts';
 import { companyPlaces } from './rooms.ts';
 import { companyJoin } from './companyJoin.ts';
 import { PassageGame } from './passages/passageGame.ts';
@@ -88,7 +89,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   const { builtHulls: hulls } = boot;
   const dungeons = new DungeonDrawers(gpu, figureView, boot.cityAssets, boot.biomeOf, canvas);
   const { continents } = world;
-  const input = new Input(canvas, () => ui.typing);
+  const input = new Input(canvas, (name) => ui.typing || placerTakes(name));
   const dress = plainDressOf(keptLook(localStorage) ?? FIRST_LOOK);
   const you: Placed = { id: 1, x: 0, y: 0, z: 0, facing: 0, dress, anim: 'idle', frame: null, spin: false };
   // Arriving, the camera stands back to show the whole figure; the address may ask for another view (`&view=`).
@@ -103,6 +104,9 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   const intoDungeon: TripGame['intoDungeon'] = (...into) => goInto(() => enterDungeon(footContext, ...into));
   const intoBreach = (into: InBreach) => goInto(() => enterBreachRun(footContext, into));
   const ontoPatrol: TripGame['ontoPatrol'] = (...onto) => goInto(() => Foot.enter(footContext, ...onto));
+  const ways = { tell: (words: string) => tell(words), leave: () => onFoot.leaveDwelling?.() };
+  const intoDwelling = (into: Parameters<typeof enterDwelling>[1]) =>
+    goInto(() => enterDwelling(footContext, into, ways));
   // The activities: the dungeons' ways in and out, their screens, and the sea's word of gear.
   const { trips, screens, onFoot, heed } = startActivities(world.nodes, link, {
     ...{ foot: () => playing.foot, landNodes: () => playing.landmass.nodes },
@@ -110,7 +114,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     travel: (happening, work) => travel(happening, work),
     tell: (words) => tell(words),
     module: roomModule,
-    ...{ intoDungeon, intoBreach, ontoPatrol },
+    ...{ intoDungeon, intoBreach, ontoPatrol, intoDwelling },
     ontoSea: () => backAboard(), // out of a run from the sea: over the island's tiles, or at sea off a sea island
     drawers: dungeons,
   });
@@ -155,7 +159,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
       travel: (zone) => void fastTravel(() => playing.foot, zone, hud, tell),
       shut: () => screens.seasShut(),
       made: (map) => {
-        if (opened) map.setWaters(opened);
+        whenOpen((open) => map.setWaters(open));
         map.setRegions(world.regions ?? []);
       },
       quest: () => quests.nodes,
@@ -175,15 +179,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     },
   };
   /** The waters, opened once off the first frame: the held map's tint, the friendly ships and the sea's water names. */
-  const waters = watersOnce(roomModule, world);
-  let opened: OpenWaters | null = null;
-  waters.then(
-    (open) => {
-      opened = open;
-      playing.helmMap.held?.setWaters(open);
-    },
-    (error: unknown) => console.error('the waters could not be opened:', error),
-  );
+  const { waters, whenOpen } = keptWaters(roomModule, world, (open) => playing.helmMap.held?.setWaters(open));
   const traffic = new FriendlyTraffic(waters, SEA_SHIPS);
   /** The sea's islands the room tells of. */
   const isles = new Isles(
@@ -219,8 +215,9 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     },
   );
 
-  /** Leaves wherever the player was: death's grey and the story's last moment go with them. */
-  const leaveHere = () => (drain.toward(false), playing.after.leave());
+  /** Leaves wherever the player was: death's grey, the story's last moment and a piece held in the placer go with
+   *  them. */
+  const leaveHere = () => (drain.toward(false), playing.after.leave(), letGo());
   /** Leaves wherever the player was for the place `entering` stands them in. */
   const goInto = async (entering: () => Promise<Foot>) => {
     aboard = null;
@@ -404,7 +401,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   const leave = () => {
     const from = playing.foot;
     const walkTo = (node: NodeInfo, zone?: number) =>
-      travel({ kind: 'land', node: node.id, name: node.name }, () => goFoot({ ...node, landedAt: zone }, 0));
+      travel({ kind: 'enter', node: node.id, name: node.name }, () => goFoot({ ...node, landedAt: zone }, 0));
     if (leaveOnWalk(from?.node ?? null, from?.gear?.gear?.story, playing.landmass.nodes, walkTo)) return;
     returnToShip(from, () => void (playing.foot === from && travel({ kind: 'return-to-ship' }, backAboard)), tell);
   };

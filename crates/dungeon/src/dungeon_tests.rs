@@ -232,6 +232,7 @@ fn a_rooms_walk_is_the_fewest_cells_crossed_from_the_way_in() {
         main_way: Vec::new(),
         vaults: Vec::new(),
         chest_rooms: Vec::new(),
+        hidden: None,
         torches: Vec::new(),
         frames: Vec::new(),
         pillars: Vec::new(),

@@ -171,7 +171,9 @@ alone:
   Hard. Each encounter won and each hidden chest first opened in a week counts toward the Valebreaker's triumphs
   ([[Titles]]). Each week's first clear of it at a
   tier rolls its tier's dye, Drowned Vale at Normal and Drowned Embers at Hard, 1 in 5 each, and the horse barding
-  Drowned (1 in 20, 1 in 8), each until kept ([[The Armour Shaders Are Gone Through One by One]]).
+  Drowned (1 in 20, 1 in 8), each until kept ([[The Armour Shaders Are Gone Through One by One]]), and, 1 in 3 at either
+  tier, one of the Breach's unique pieces of furniture not yet found (the Drowned Bell, the Lattice Shard Lamp, then the
+  Gullwing Weathervane; [[Decorating]], "Where a unique piece is found").
 - **Errata**, the Hard Breach's own Atheric pistolet
   ([[Each Atheric Has One Home, Seven Come From Quests, the Hard Breach Gets Its Own, and the Compendium Gives Them Back]];
   [[Gear]], "Atherics"): each player's first clear of the Steward at Hard in a week gives it 1 time in 10, until it is

@@ -69,6 +69,8 @@ pub struct Snapshot<'snapshot> {
     pub horses: &'snapshot [room::horses::HorseSeen],
     /// The Warrens' hollow wall (`Room::hollow`); none in any other room.
     pub hollow: Option<[f64; 5]>,
+    /// What a hit breaks broken, a bit each (`Room::broken_bits`); empty, and left out of the bytes, with none.
+    pub broken: &'snapshot [u8],
 }
 
 /// How many numbers a foe crosses as, packed: its glance, then its role, type, rank, faction, phase, alertness and
@@ -229,6 +231,7 @@ pub fn snapshot_bytes(snapshot: &Snapshot<'_>) -> Vec<u8> {
     let cache = (!snapshot.cache.is_empty()).then(|| builder.create_vector(snapshot.cache));
     let boss_ring = snapshot.boss_ring.map(|ring| builder.create_vector(&ring));
     let hollow = snapshot.hollow.map(|hollow| builder.create_vector(&hollow));
+    let broken = (!snapshot.broken.is_empty()).then(|| builder.create_vector(snapshot.broken));
     let revives = snapshot.revives.map_or(-1, |left| i8::try_from(left).unwrap_or(i8::MAX));
     let passage = snapshot.passage.as_ref().map(|seen| crate::passage_wire::seen_offset(&mut builder, seen));
     let public_event = snapshot.public.map(|seen| crate::public_wire::public_offset(&mut builder, seen));
@@ -279,6 +282,7 @@ pub fn snapshot_bytes(snapshot: &Snapshot<'_>) -> Vec<u8> {
         boss_ring,
         horses,
         hollow,
+        broken,
         ..messages::SnapshotArgs::default()
     };
     finish_snapshot(builder, &args)

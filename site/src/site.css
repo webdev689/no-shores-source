@@ -461,6 +461,63 @@ p {
   border: 2px solid var(--edge);
 }
 
+/* The press kit's fact sheet: each term above its words, two abreast on a wide screen. */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 12px clamp(16px, 2.5vw, 28px);
+  margin: 0;
+}
+
+.facts div {
+  padding: 14px 18px;
+  background: var(--panel);
+  border: 2px solid var(--edge);
+}
+
+.facts dt {
+  margin: 0 0 4px;
+  color: var(--gold);
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+/* The press kit's pictures, each a download, three abreast on a wide screen; the logo on the night it is drawn for. */
+.press-pictures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: clamp(16px, 2.5vw, 28px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.press-pictures a {
+  display: block;
+}
+
+/* Every tile the same shape, each picture fitted whole inside it, so a square icon keeps the grid's rows even. */
+.press-pictures img {
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+}
+
+.press-pictures p {
+  margin: 8px 0 0;
+  color: var(--ink-soft);
+}
+
+.press-clear {
+  width: 100%;
+  height: auto;
+  padding: clamp(16px, 4vw, 32px);
+  background: var(--deep);
+  border: 3px solid var(--edge);
+}
+
 /* Steps to start, numbered in gold, three abreast on a wide screen. */
 .start {
   max-width: 1180px;

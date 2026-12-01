@@ -26,6 +26,7 @@ fn every_ask() -> Vec<Asked> {
         Asked::Gear(Ask::Vend { vendor: gear::vendor::Vendor::Weaponsmith, ware: 3, day: 20_400 }),
         Asked::Gear(Ask::WearEmblem { emblem: 12 }),
         Asked::Gear(Ask::BuyEmblem { emblem: 13 }),
+        Asked::Gear(Ask::BuyFurniture { piece: 14 }),
         Asked::Gear(Ask::FinishPrologue),
         Asked::Gear(Ask::TakeBounty { place: 3, day: 20_778 }),
         Asked::Gear(Ask::TurnInBounty { place: 5, day: 20_778 }),

@@ -95,7 +95,8 @@ fn a_dungeons_room_stands_its_reeve_alone_in_the_end_room_and_its_bands_past_the
                 assert!(band != dungeon.way_in.room && band != dungeon.end(), "{patrol} {number}: room {band}");
                 assert!(post.members.iter().all(|member| room_at(&dungeon, member.2) == Some(band)));
                 assert!((2..=4).contains(&post.members.len()));
-                assert!(post.members.iter().all(|member| DUNGEON.contains(&(member.0, member.1))));
+                let animal = |number: u8| ::foes::foe_type(number).is_some_and(|found| found.faction == 4);
+                assert!(post.members.iter().all(|member| DUNGEON.contains(&(member.0, member.1)) || animal(member.0)));
                 rooms.push(band);
             }
             assert!(rooms.iter().enumerate().all(|(at, band)| !rooms[..at].contains(band)), "one band a room");
@@ -183,7 +184,13 @@ fn bands_past_the_rooms_most_stand_along_the_main_way_first_spread_evenly() {
         for number in 0..dungeon::PER_PATROL {
             let dungeon = forged(patrol, number);
             let all = band_rooms(&dungeon, usize::MAX);
-            assert_eq!(all.len(), dungeon.rooms.len() - 2, "every room but the way in's and the end");
+            let hidden = usize::from(dungeon.hidden.is_some());
+            assert_eq!(
+                all.len(),
+                dungeon.rooms.len() - 2 - hidden,
+                "every room but the way in's, the end and the hidden"
+            );
+            assert!(dungeon.hidden.is_none_or(|hidden| !all.contains(&hidden)), "nothing waits in the hidden vault");
             let size = |room: &usize| band_size(dungeon.rooms[*room].cells.len());
             let on_way = |room: &usize| dungeon.rooms[*room].cells.iter().any(|cell| dungeon.main_way.contains(cell));
             let way: Vec<usize> = all.iter().copied().filter(on_way).collect();
@@ -546,7 +553,11 @@ fn reached_beside_solids(room: &Room, dungeon: &Dungeon) -> (usize, usize) {
         for column in -reach..=across + reach {
             for row in -reach..=down + reach {
                 let at = [solid[0] + f64::from(column) * STEP_M, solid[1] + f64::from(row) * STEP_M];
-                if off_box(at, solid) > BESIDE_M || !body_fits(dungeon, &storey, at, floor) {
+                // The hidden vault's floor lies past its walls, which no path crosses.
+                let hidden = dungeon
+                    .room_at(dungeon.cell_at([at[0], at[1], floor]))
+                    .is_some_and(|room| Some(room) == dungeon.hidden);
+                if hidden || off_box(at, solid) > BESIDE_M || !body_fits(dungeon, &storey, at, floor) {
                     continue;
                 }
                 stood += 1;

@@ -1,5 +1,5 @@
 import social from '../../../content/world/social.json' with { type: 'json' };
-import { type NodeInfo, ringMiddle } from './worldData.ts';
+import { type HomeDoor, type NodeInfo, ringMiddle } from './worldData.ts';
 
 type Point = readonly [number, number];
 
@@ -36,6 +36,8 @@ export interface CityPlan {
     readonly posts?: readonly Post[];
     /** Its places by name, as the held map names them: a court, a walk, a yard. */
     readonly areas?: readonly { readonly name: string; readonly at: Point }[];
+    /** Overlook's homes by their doors (`hub::homes`). */
+    readonly homes?: readonly HomeDoor[];
     /** Ships moored beside its pier: each one's middle (east, south) and her bow's bearing. */
     readonly moorings?: readonly (readonly [number, number, number])[];
   };
@@ -137,6 +139,7 @@ export function socialNode(plan: CityPlan, continent: string): NodeInfo {
     stations,
     board: plan.social.board?.front ?? null,
     boardAt: plan.social.board?.at ?? null,
+    ...(plan.social.homes ? { homes: plan.social.homes } : {}),
     visitorSpots,
     plazaBounds: plan.social.bounds,
     ...(ways ? { ways, posts } : {}),

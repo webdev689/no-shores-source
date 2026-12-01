@@ -89,6 +89,16 @@ function fillTag(tag: string, outside: Readonly<Record<string, string>>): string
     next = setAttribute(next, 'href', place.href);
     if (place.outside) next = setAttribute(next, 'rel', 'noopener');
   }
+  const linked = /\sdata-art-link="([^"]*)"/.exec(tag)?.[1];
+  if (linked !== undefined) {
+    const picture = pictureOf(linked);
+    if (!picture) throw new Error(`site: no picture is named "${linked}"`);
+    next = setAttribute(
+      setAttribute(next, 'href', pictureAddress(linked, picture)),
+      'download',
+      `no-shores-${linked}.png`,
+    );
+  }
   const name = /\sdata-art="([^"]*)"/.exec(tag)?.[1];
   if (name !== undefined) {
     const picture = pictureOf(name);
@@ -126,7 +136,9 @@ export function fillKeys(html: string, outside: Readonly<Record<string, string>>
   out = out.replace(/<a\b[^>]*\sdata-to="([^"]*)"[^>]*>[\s\S]*?<\/a>\s*/g, (whole, to: string) =>
     siteHref(to, outside)?.href === '' ? '' : whole,
   );
-  out = out.replace(/<[a-zA-Z][^>]*\sdata-(?:to|art|t-[a-z-]+)="[^"]*"[^>]*>/g, (tag) => fillTag(tag, outside));
+  out = out.replace(/<[a-zA-Z][^>]*\sdata-(?:to|art|art-link|t-[a-z-]+)="[^"]*"[^>]*>/g, (tag) =>
+    fillTag(tag, outside),
+  );
   const named = [...out.matchAll(/\sdata-t="([^"]*)"/g)].length;
   let filled = 0;
   out = out.replace(
@@ -138,7 +150,7 @@ export function fillKeys(html: string, outside: Readonly<Record<string, string>>
   );
   if (filled !== named) throw new Error('site: words are named on an element that is not empty');
   // the keys have done their work; the page ships without them
-  return out.replace(/\sdata-(?:t|to|art|needs|t-[a-z-]+)="[^"]*"/g, '');
+  return out.replace(/\sdata-(?:t|to|art|art-link|needs|t-[a-z-]+)="[^"]*"/g, '');
 }
 
 /** What every page's head holds beside its own: the tab's icon and the night the browser's own frame takes. */
@@ -167,7 +179,31 @@ function shareTags(html: string, page: SitePage): string {
     tags.push(`<meta property="og:image:height" content="${share.height}" />`);
     tags.push(`<meta property="og:image:alt" content="${wordOf('home.heroAlt')}" />`);
   }
+  // the page found at any address that is no page is never the one a search should keep; `vite-ignore` keeps the build
+  // from taking the page's own address for a file to bundle, and the build drops the mark
+  if (page.id !== 'lost') tags.push(`<link vite-ignore rel="canonical" href="${pagePath(page)}" />`);
   return html.replace('</head>', `  ${tags.join('\n    ')}\n  </head>`);
+}
+
+/**
+ * What Home tells a search engine the game is, as schema.org's VideoGame, in tags that run nothing: its name, its
+ * words, its share picture and the facts the site states, each once. Addresses stay the site's own, as every link's.
+ */
+function gameTags(html: string): string {
+  const share = pictureOf('share');
+  const tags = [
+    '<meta itemprop="name" content="No Shores" />',
+    `<meta itemprop="description" content="${wordOf('home.description')}" />`,
+    '<link vite-ignore itemprop="url" href="/" />',
+    '<meta itemprop="genre" content="Action role-playing game" />',
+    ...['Web browser', 'Windows', 'macOS', 'Linux'].map((name) => `<meta itemprop="gamePlatform" content="${name}" />`),
+    '<meta itemprop="playMode" content="MultiPlayer" />',
+    '<meta itemprop="author" content="Vestige Studios" />',
+  ];
+  if (share) tags.push(`<link vite-ignore itemprop="image" href="${pictureAddress('share', share)}" />`);
+  return html
+    .replace('<html lang="en">', '<html lang="en" itemscope itemtype="https://schema.org/VideoGame">')
+    .replace('</head>', `  ${tags.join('\n    ')}\n  </head>`);
 }
 
 /** A page made whole: its head, bar and foot laid in, its keys filled, its tab named after the site beside its own
@@ -184,5 +220,6 @@ export function makePage(html: string, page: SitePage): string {
   const filled = fillKeys(laid);
   const named =
     page.id === 'home' ? filled : filled.replace(/<title>([^<]*)<\/title>/, '<title>$1 | No Shores</title>');
-  return shareTags(named, page);
+  const shared = shareTags(named, page);
+  return page.id === 'home' ? gameTags(shared) : shared;
 }

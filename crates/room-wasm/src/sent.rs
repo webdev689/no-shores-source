@@ -243,6 +243,7 @@ impl Sent {
             boss_ring: room.boss_ring_seen(),
             horses,
             hollow: room.hollow(),
+            broken: &room.broken_bits(),
         })
     }
 }

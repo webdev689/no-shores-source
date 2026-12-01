@@ -109,6 +109,8 @@ pub struct Dungeon {
     /// The rooms that are vaults, off the main way, and the dead ends whose chest stands in them first.
     pub vaults: Vec<usize>,
     pub chest_rooms: Vec<usize>,
+    /// The vault hidden behind cracked walls, one in each of its doorways (`hidden.rs`): every forged dungeon's.
+    pub hidden: Option<usize>,
     pub torches: Vec<Torch>,
     pub frames: Vec<Frame>,
     /// Each pillar's middle, (x, y), and its top, absolute.
@@ -424,26 +426,10 @@ impl Dungeon {
     /// over.
     #[must_use]
     pub fn boxes(&self) -> Vec<[f64; 6]> {
-        let half = CELL_M / 2.0;
         let mut boxes = Vec::with_capacity(self.frames.len() * 2 + self.pillars.len());
         for frame in &self.frames {
-            let [x, y] = self.centre(frame.cell);
-            let [dx, dy] = frame.side.unit();
-            let (edge_x, edge_y) = (x + dx * half, y + dy * half);
-            let (across_x, across_y) = (-dy, dx);
-            for (from, to) in [(-half, -DOORWAY_HALF_M), (DOORWAY_HALF_M, half)] {
-                let corners =
-                    [(from, 0.0), (to, 0.0), (from, JAMB_DEPTH_M), (to, JAMB_DEPTH_M)].map(|(along, deep)| {
-                        (edge_x + across_x * along + dx * deep, edge_y + across_y * along + dy * deep)
-                    });
-                let (min_x, max_x) = corners
-                    .iter()
-                    .fold((f64::MAX, f64::MIN), |(low, high), point| (low.min(point.0), high.max(point.0)));
-                let (min_y, max_y) = corners
-                    .iter()
-                    .fold((f64::MAX, f64::MIN), |(low, high), point| (low.min(point.1), high.max(point.1)));
-                let floor = self.floor_of(frame.cell);
-                boxes.push([min_x, min_y, max_x, max_y, floor, floor + frame.height]);
+            for along in [(-CELL_M / 2.0, -DOORWAY_HALF_M), (DOORWAY_HALF_M, CELL_M / 2.0)] {
+                boxes.push(self.frame_box(frame, along));
             }
         }
         let mut solids: Vec<[f64; 5]> = self

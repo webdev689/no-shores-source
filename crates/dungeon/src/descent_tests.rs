@@ -7,7 +7,7 @@ use std::sync::LazyLock;
 
 const COUNT: usize = 2000;
 
-static DUNGEONS: LazyLock<Vec<Dungeon>> = LazyLock::new(|| {
+pub(crate) static DUNGEONS: LazyLock<Vec<Dungeon>> = LazyLock::new(|| {
     (0..COUNT as u32)
         .map(|seed| Dungeon::forge(seed.wrapping_mul(2_654_435_761), STYLES[seed as usize % STYLES.len()]))
         .collect()
@@ -269,8 +269,14 @@ fn a_vault_stands_off_the_main_way_one_in_a_short_dungeon_two_in_a_long_one_on_i
             .collect();
         assert_eq!(dungeon.vaults.len(), want.min(off.len()));
         let deepest = off.iter().map(|&room| dungeon.rooms[room].storey).max();
-        if let Some(&first) = dungeon.vaults.first() {
-            assert_eq!(Some(dungeon.rooms[first].storey), deepest, "the deepest storey it can");
+        // The first stands on the deepest storey it can, but where the hidden vault, which must be walled off, took
+        // the last vault's place: then no vault the order chose could be, nor any off-way room deeper than it.
+        if let Some(&first) = dungeon.vaults.first()
+            && Some(dungeon.rooms[first].storey) != deepest
+        {
+            assert_eq!((dungeon.vaults.len(), dungeon.hidden), (1, Some(first)), "the deepest storey it can");
+            let deeper = off.iter().filter(|&&room| dungeon.rooms[room].storey > dungeon.rooms[first].storey);
+            assert!(deeper.copied().all(|room| !dungeon.sealable(room)), "none deeper could be walled off");
         }
         assert!(dungeon.vaults.iter().all(|vault| off.contains(vault)));
     }

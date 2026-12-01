@@ -17,6 +17,7 @@ impl Room {
         match happening {
             Some(Happening::Swung(attack)) => self.swings.push((id, attack)),
             Some(Happening::Struck(attack)) => {
+                self.break_by_swing(id, fighter, &attack);
                 self.sweep = struck(id, fighter, &attack, view, &self.blocks, &self.floor);
                 // A player the foes leave be is struck by no sweep aimed at another.
                 let swept: Vec<FighterId> = self.sweep.iter().copied().filter(|on| !self.spares(id, *on)).collect();

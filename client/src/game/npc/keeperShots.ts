@@ -60,6 +60,7 @@ export const tailorShot = menuShot('tailor', GEAR);
 export const tackShot = menuShot('tack', GEAR);
 export const shapeShot = menuShot('shape', GEAR);
 export const harbourShot = menuShot('harbourmaster', GEAR);
+export const cabinetmakerShot = menuShot('cabinetmaker', { ...GEAR, furniture: { bed: 3, chair: 99 } });
 export const boardShot = menuShot('board', GEAR);
 
 /** The menu at `view` over `gear` with `notice` standing at the foot, as the game lays its notices over every layer. */

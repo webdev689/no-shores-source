@@ -15,6 +15,15 @@ import { weekOf } from '../client/src/game/guild/guildLaw.ts';
 import { NO_WAY_HERE } from './arrival.ts';
 import { askedAgain, carriedOf } from './outpostHost.ts';
 import { nodeRoom, runFull } from './roomNames.ts';
+import {
+  ACCOUNTS_TROUBLE,
+  ANOTHER_COMPANY,
+  ANOTHER_GUILD,
+  FROM_THE_PLAYLIST,
+  type KeptRoom,
+  SIGN_IN,
+  SIGN_IN_FOR_RUN,
+} from './keeperWords.ts';
 
 /** What a room keeps characters with: claiming, saving and letting go, and a player's companions. */
 type Characters = Pick<
@@ -22,42 +31,7 @@ type Characters = Pick<
   'look' | 'claim' | 'save' | 'release' | 'companions' | 'launched' | 'guild' | 'deposit' | 'deliver' | 'takeStores'
 >;
 
-/** Why a run's room sends a player away who is in no company of those kept in it. */
-export const ANOTHER_COMPANY = "This run is another company's.";
-/** Why a guild's outpost's room sends away a player in neither its guild nor a company with a member in it. */
-export const ANOTHER_GUILD = "This outpost is another guild's.";
-/** Why a playlist's run sends away a first player the server never started it for: its dungeon is the server's draw. */
-export const FROM_THE_PLAYLIST = 'Start this run from the Playlist.';
-/** Why a room sends away a player it cannot keep: their token is no session, or none came in time. */
-export const SIGN_IN = 'Sign in to play online.';
-export const SIGN_IN_FOR_RUN = 'Sign in to enter this run.';
-/** Why a run's room sends a player away while the accounts do not answer: joining again may find them back. */
-export const ACCOUNTS_TROUBLE = 'Something went wrong. Try again.';
-
-/** What the keeper needs of the room. */
-export interface KeptRoom {
-  /** A player's character as kept with the account's vault and Aurem apart (`RoomDoor.keptApart`). */
-  keptApart(player: number): { body: string; vault: string } | null;
-  /** Whether what a player's arrival in the next room is judged by moved since this was last asked; asking clears
-   *  it. */
-  judgedMoved(player: number): boolean;
-  /** Opens a leaving player's chests and posts what lies for them to their mail (`partFrom`). */
-  mailLying(player: number): void;
-  /** Gives a player their character with the account's vault and Aurem joined in (`RoomDoor.restoreJoined`), and
-   *  the room it came from. */
-  restoreJoined(player: number, body: string, vault: string | null, from?: string | null): boolean;
-  /** Notes the account that keeps a player's character. */
-  own(player: number, account: string): boolean;
-  /** Names a player by their account's username, which others read over their head. */
-  name(player: number, name: string): boolean;
-  /** Gives a player their guild's tag, read after their name; '' for none. */
-  tag(player: number, tag: string): boolean;
-  /** Tells the room a player's guild as the accounts tell it, as text; '' for none. */
-  guild(player: number, told: string): boolean;
-  /** Why the room's gate shuts to a player's kept character, or to a new one (null), with the story the player already
-   *  holds in the room carried forward; empty when it may enter. */
-  shut(player: number, kept: string | null): string;
-}
+export * from './keeperWords.ts';
 
 /** How soon a change is saved, and how often a character is saved unchanged, to keep the room's hold. */
 export const SAVE_AFTER_CHANGE_MS = 2_000;
@@ -108,10 +82,16 @@ interface Held {
   movesSaved: number;
   /** The save under way, which a leaving player's last save waits for so it is never overtaken by an older one. */
   inFlight: Promise<unknown> | null;
+  /** Whether a save with a dwelling's change is being asked (`saveWith`). */
+  asking?: boolean;
   /** When the room was last told the player's guild, and which it was told (undefined before it was). */
   guildAt: number;
   guild?: string | null;
 }
+
+/** A save made with a dwelling's change (`Keeper.saveWith`): true kept, false lost to another holder, 'refused' not
+ *  made, null unanswered. */
+export type Keep = (holder: string, kept: { body: string; vault: string }) => Promise<boolean | 'refused' | null>;
 
 /** How often a room is told each kept player's guild again: which of the week's bounties it has done. Every player's
  *  is told at once besides as the week turns, so a claim waits a moment at most for the new week's word. */
@@ -181,8 +161,9 @@ export class Keeper {
     return this;
   }
 
-  /** Keeps a gate: a character is let in only once `shut` says '' for its account (a Breach's run; the Worm's Throat,
-   *  `hollow.ts`), and any other is let go untouched with its words. */
+  /** Keeps a gate: a character is let in only once `shut` says '' for its account (a Breach's run, once its gate's
+   *  zone says its company woke it; the Worm's Throat, `hollow.ts`; a home's), and any other is let go untouched with
+   *  its words. */
   behindGate(shut: (account: string) => Promise<string>): this {
     this.gate = shut;
     return this;
@@ -290,7 +271,7 @@ export class Keeper {
     for (const [other, kept] of this.held)
       if (kept.account === claimed.account) {
         const lastSaved = claimed.body === null ? null : savedKey(claimed.body, claimed.vault);
-        const takeOn = kept.saved === lastSaved && body === claimed.body;
+        const takeOn = !kept.asking && kept.saved === lastSaved && body === claimed.body;
         if (takeOn) this.room.mailLying(other);
         const newest = takeOn ? this.room.keptApart(other) : null;
         this.held.delete(other);
@@ -460,9 +441,10 @@ export class Keeper {
     if (here() && !signed()) this.lost(player, this.unsigned, false);
   }
 
-  /** Whether this room keeps no one it has not judged: a run, a guild's outpost, or a passage zone. */
+  /** Whether this room keeps no one it has not judged: a run, a guild's outpost, a passage zone, or a room behind a
+   *  gate (a home's, a cabin's, a Breach's run). */
   private get closed(): boolean {
-    return this.company || this.guild !== null || this.alone;
+    return this.company || this.guild !== null || this.alone || this.gate !== null;
   }
 
   /** Why this room sends away a player it cannot keep. */
@@ -522,6 +504,29 @@ export class Keeper {
     return (await this.store(characters, player, held, kept, held.savedAt)) === true;
   }
 
+  /** Saves a kept player's character in one call with what stands or falls with it (a dwelling's change,
+   *  `dwellingHost.ts`), after any save under way: what `keep` answered ('refused' saves nothing and keeps the player),
+   *  false for a player not kept. While it is asked, a second tab takes on the character as last saved, never what
+   *  the room holds of it, so nothing paid in it outlives a change the call did not keep; and one never answered
+   *  sends the player away unsaved, to come back as the accounts kept them, the change with it or not at all. */
+  async saveWith(player: number, keep: Keep): Promise<boolean | 'refused' | null> {
+    const held = this.held.get(player);
+    const characters = this.characters;
+    const kept = this.room.keptApart(player);
+    if (!held || !characters || kept === null) return false;
+    held.asking = true;
+    try {
+      const saved = await this.store(characters, player, held, kept, held.savedAt, () => keep(held.holder, kept));
+      if (saved === null && this.held.get(player) === held) {
+        this.held.delete(player);
+        this.lost(player, ACCOUNTS_TROUBLE, true);
+      }
+      return saved;
+    } finally {
+      held.asking = false;
+    }
+  }
+
   /** Saves a character and the account's vault after the save under way, if any, so an older one never lands last;
    *  what the accounts answered. */
   private async store(
@@ -530,13 +535,14 @@ export class Keeper {
     held: Held,
     { body, vault }: { body: string; vault: string },
     now: number,
+    save: () => Promise<boolean | 'refused' | null> = () => characters.save(held.account, held.holder, body, vault),
   ) {
     held.saving = true;
     const moves = held.moves;
     const before = held.inFlight;
     const saving = (async () => {
       await before;
-      return characters.save(held.account, held.holder, body, vault).catch(() => null);
+      return save().catch(() => null);
     })();
     held.inFlight = saving;
     const saved = await saving;
@@ -578,19 +584,4 @@ export class Keeper {
     }
     if (kept !== null) await characters.save(held.account, held.holder, kept.body, kept.vault).catch(() => false);
   }
-}
-
-/** Lets a player go from a room: their chests are opened for them, what still lies for them goes to their mail, then
- *  their character's last save reads it, and only then does the room let them go. `guarded` runs a call into the room,
- *  catching a fault in it. */
-export function partFrom(
-  room: { parting(player: number): void; mailLying(player: number): void; leave(player: number): void },
-  keeper: Pick<Keeper, 'leave'> | null,
-  player: number,
-  guarded: (call: () => void) => void,
-): void {
-  guarded(() => room.parting(player));
-  guarded(() => room.mailLying(player));
-  void keeper?.leave(player);
-  guarded(() => room.leave(player));
 }

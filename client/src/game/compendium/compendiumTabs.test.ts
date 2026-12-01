@@ -17,6 +17,10 @@ import { SAMPLE_LORE, storage } from './loreForTests.ts';
 import { TAKE_OUT_PRICES } from './athericsTab.ts';
 import { NOT_FOUND, UNFOUND_GROUND } from './collection.ts';
 import { SEAL_BACK, TITLE_WEAR, sealId } from './titlesTab.ts';
+import props from '../../../../content/forged/props.json' with { type: 'json' };
+import type { PropTable } from '../../models/tables.ts';
+import { codeDwellings } from '../decor/dwellingLooks.ts';
+import { piecePicture } from '../decor/piecePicture.ts';
 
 /** The Compendium drawn frame by frame in the menu's window over `gear`: the last tree built, the asks it made, the
  *  cards it offered by their press, and steps of frames hearing events. */
@@ -94,7 +98,7 @@ test("its tabs run across its top in Destiny's order, each with how many of its 
   const tabs = COMPENDIUM_TABS.map((tab) => byId(tree(), compendiumTabId(tab)));
   assert.deepEqual(
     tabs.map((tab) => tab?.label?.split(':')[0]),
-    ['Titles', 'Lore', 'Emblems', 'Atherics', 'Weapons', 'Armour', 'Ship', 'Cosmetics', 'Materials'],
+    ['Titles', 'Lore', 'Emblems', 'Atherics', 'Weapons', 'Armour', 'Ship', 'Cosmetics', 'Furniture', 'Materials'],
   );
   assert.equal(tabs[0]?.role, 'primary', 'the Titles open first, lit');
   assert.match(tabs[0]?.label ?? '', new RegExp(`^Titles: 1 of ${TITLES.length} found, new$`));
@@ -466,4 +470,50 @@ test('a quick second click takes no second copy out: the page waits for the room
 test("the take-out prices a card says are the rules' own, as the protocol's tests write them", async () => {
   const written = await readFile(new URL('../../../../target/protocol/take_out.json', import.meta.url), 'utf8');
   assert.deepEqual(JSON.parse(written), { ...TAKE_OUT_PRICES });
+});
+
+test('furniture shows every piece by where it comes from: a unique one dark until found, an ordinary one lit, held', async () => {
+  // furniture_wire_tests.rs writes it: three beds and a chair held, the Squall Banner found, 1,000 Aurem.
+  const bytes = await readFile(new URL('../../../../target/protocol/gear_furniture.bin', import.meta.url));
+  const gear = readFromRoom(new Uint8Array(bytes));
+  if (gear?.kind !== 'gear') return assert.fail('gear');
+  const { tree, open, cardOf } = compendiumOf(gear);
+  open('furniture');
+  const words = wordsIn(tree());
+  assert.ok(words.includes("THE STORMCALLERS' RANK-UP PACKAGES"), 'each unique source its own section');
+  assert.ok(words.includes("THE DUNGEONS' HIDDEN VAULTS"));
+  assert.ok(words.includes('HOLLIS THORNE, THE CABINETMAKER'), 'the ordinary pieces under their seller');
+  assert.ok(words.includes('1/3'), "the Stormcallers' three, one found");
+  assert.match(byId(tree(), 'compendium-furniture-squall-banner')?.label ?? '', /, found$/);
+  const bell = byId(tree(), 'compendium-furniture-drowned-bell');
+  assert.match(bell?.label ?? '', /not found$/);
+  assert.equal(bell?.fill, UNFOUND_GROUND, 'dark until found');
+  assert.ok(cardOf('compendium-furniture-drowned-bell').includes(NOT_FOUND));
+  assert.ok(cardOf('compendium-furniture-drowned-bell').includes('The Breaches'), 'saying where it comes from');
+  assert.match(byId(tree(), 'compendium-furniture-crate')?.label ?? '', /, found$/, 'an ordinary piece, never locked');
+  assert.ok(cardOf('compendium-furniture-bed').includes('Found. 3 held.'));
+  assert.ok(cardOf('compendium-furniture-bed').includes('Hollis Thorne, the Cabinetmaker'));
+  assert.match(byId(tree(), compendiumTabId('furniture'))?.label ?? '', /^Furniture: 46 of 69 found$/);
+});
+
+test("each piece's tile is its own model's picture, a locked one's darkened as every locked entry's is", () => {
+  codeDwellings(props as unknown as PropTable);
+  const { tree, open } = compendiumOf(state({ uniques: ['squall-banner'] }));
+  open('furniture');
+  const pictureIn = (id: string) =>
+    nodesOf(byId(tree(), `compendium-furniture-${id}`)).find((node) => node.picture?.key.startsWith('furniture piece '))
+      ?.picture;
+  for (const id of ['squall-banner', 'drowned-bell', 'bed']) {
+    const picture = pictureIn(id);
+    assert.equal(picture?.key, piecePicture(id)?.key, `${id} shows its own picture`);
+    assert.equal(picture?.source, piecePicture(id)?.source, `${id} the one picture`);
+  }
+  assert.equal(pictureIn('squall-banner')?.tint, undefined, 'a found piece in its own colours');
+  assert.equal(pictureIn('bed')?.tint, undefined, 'an ordinary piece, never locked, in its own colours');
+  assert.ok(pictureIn('drowned-bell')?.tint, 'a locked piece darkened');
+  assert.deepEqual(
+    wordsIn(byId(tree(), 'compendium-furniture-squall-banner')),
+    ['◆◆◆'],
+    'its rarity, no letters for it',
+  );
 });

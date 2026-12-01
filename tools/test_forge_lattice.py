@@ -1,6 +1,6 @@
 """Checks that the Lattice's renders lay into the forge's tables as `forge_publish.py lattice` lays them: each move of
-a foe beside its other moves, the wardrobe's own values kept, the skin in the dead's colour, and the wave cut into its
-frames.
+a foe beside its other moves, the wardrobe's own values kept, the skin in the dead's colour (none for a beast), and the
+wave cut into its frames.
 
     python3 -I tools/test_forge_lattice.py
 """
@@ -10,8 +10,11 @@ import sys
 import tempfile
 import unittest
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.join(HERE, 'lattice'), os.path.join(HERE, 'beasts')]
 import forge_publish  # noqa: E402
+import jobs  # noqa: E402
+import moves  # noqa: E402
 
 NORD = [[61.6, 55.1, 38.2], [183.0, 140.0, 88.0]]
 DARK_ELF = [[40.9, 40.1, 40.9], [110.0, 110.0, 110.0]]
@@ -71,6 +74,17 @@ class MergeFoe(unittest.TestCase):
         self.assertTrue(green > red > blue, 'grey graded green, never a living tone')
 
 
+    def test_a_beast_is_laid_in_with_no_skin(self):
+        looks, skins = tables()
+        own = {'bodies': {'rat': {'anims': {'rat_walk': {'frames': 8, 'cell': [121, 50], 'root': [60, 46]}},
+                                  'layers': {'body': ['rat_walk']}}}, 'beasts': ['rat']}
+        self.assertEqual(forge_publish.merge_foe(looks, skins, own), ['rat'])
+        self.assertEqual(looks['bodies']['rat']['layers'], {'body': ['rat_walk']})
+        self.assertNotIn('rat', skins['bodies'], 'its colours are its own: the page skins no body the table lacks')
+        skins['bodies']['rat'] = skins['bodies']['male']   # a skin laid in before, by mistake
+        forge_publish.merge_foe(looks, skins, own)
+        self.assertNotIn('rat', skins['bodies'], 'and one laid in before is taken away')
+
     def test_a_body_named_as_a_path_is_refused(self):
         looks, skins = tables()
         for name in ('../../site', 'husk/x', 'Husk', ''):
@@ -109,6 +123,33 @@ class WaveFrames(unittest.TestCase):
             self.assertEqual(last.size, (10, 4))
             self.assertEqual(last.getpixel((5, 1)), (200, 200, 200, 255))
 
+
+
+class Jobs(unittest.TestCase):
+    """The lattice workflow's plan (jobs.py): a job a Lattice move, the wave where a Lattice foe is asked for, a job a
+    beast, and the first job alone checking the publisher."""
+
+    def test_beasts_alone_plan_a_job_each_and_no_wave(self):
+        planned = jobs.jobs(['rat', 'scorpion'])
+        self.assertEqual([(job['foe'], job['move']) for job in planned], [('rat', 'beast-rat'), ('scorpion', 'beast-scorpion')])
+        self.assertEqual([job['check'] for job in planned], [True, False])
+
+    def test_a_lattice_foe_plans_its_moves_and_the_wave_and_one_job_checks(self):
+        planned = jobs.jobs(['husk', 'rat'])
+        self.assertIn({'foe': 'wave', 'move': 'wave', 'check': False}, planned)
+        self.assertEqual(sum(job['check'] for job in planned), 1)
+        self.assertTrue(planned[0]['check'])
+
+    def test_a_request_naming_none_still_plans_the_wave(self):
+        self.assertEqual(jobs.jobs([]), [{'foe': 'wave', 'move': 'wave', 'check': True}])
+
+    def test_every_beast_render_draws_is_one_jobs_plans(self):
+        self.assertEqual(set(jobs.BEASTS), set(moves.MOVES))
+
+
+class Moves(unittest.TestCase):
+    def test_each_death_has_a_share_of_its_fall_for_each_frame(self):
+        moves.frames_check()
 
 if __name__ == '__main__':
     unittest.main()

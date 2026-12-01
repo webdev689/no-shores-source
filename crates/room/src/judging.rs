@@ -109,6 +109,8 @@ pub enum EventKind {
     /// A player the gate's company would not hold, told to them alone: the amount why (`breach::gate::SHUT_FULL`,
     /// `SHUT_LEVEL`, `SHUT_HARD`).
     ShutOut = 69,
+    /// A player's hit broke something (`breakables.rs`), told to every player: the amount its number among the room's.
+    Broke = 70,
 }
 
 /// How a blow was struck, for the words a client shows: an Atheric's leap from one foe to the next, its burst round
@@ -495,7 +497,10 @@ impl Room {
                     }
                     self.shot_loosed = None;
                 }
-                Flight::Stopped { struck: None, .. } => self.shot_missed(shot.owner),
+                Flight::Stopped { struck: None, at } => {
+                    self.shot_missed(shot.owner);
+                    self.break_at(shot.owner, at, crate::dungeon_ground::breakables::SHOT_REACH_M);
+                }
             }
         }
     }
@@ -508,9 +513,9 @@ impl Room {
             .filter(|(id, fighter)| self.foes.contains_key(id) && !fighter.dead() && !fighter.side.is_players())
             .map(|(id, fighter)| (*id, [fighter.body.x, fighter.body.y, fighter.body.z]))
             .collect();
-        let (stop, struck) = match fly(shot, &self.blocks, &self.floor, &bodies) {
-            Flight::Stopped { at, struck } => (at, struck),
-            Flight::Flying(next) => (next.at, None),
+        let (stop, struck, stopped) = match fly(shot, &self.blocks, &self.floor, &bodies) {
+            Flight::Stopped { at, struck } => (at, struck, true),
+            Flight::Flying(next) => (next.at, None, false),
         };
         if let Some(defender) = struck
             && let Some(then) = self.as_seen(defender, view)
@@ -525,6 +530,9 @@ impl Room {
             self.judge_now(&blow, How::Shot, defender, &then, Some(Slot::Ranged));
         } else {
             self.shot_missed(shot.owner);
+            if stopped && struck.is_none() {
+                self.break_at(shot.owner, stop, crate::dungeon_ground::breakables::SHOT_REACH_M);
+            }
         }
         stop
     }

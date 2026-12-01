@@ -29,6 +29,12 @@ export type Opening =
       readonly seas: number;
     }
   | { readonly how: 'island'; readonly word: string; readonly seas: number }
+  /** A home's or a cabin's room: a flat floor walled in by its blocks (`dwellingKeep.ts`). */
+  | {
+      readonly how: 'flat';
+      readonly spawn: { readonly x: number; readonly y: number };
+      readonly blocks: readonly CourseBlock[];
+    }
   | {
       readonly how: 'overSea';
       readonly spawn: { readonly x: number; readonly y: number };
@@ -132,6 +138,7 @@ export function serveRooms(say: (told: FromRooms) => void): (told: ToRooms) => v
     if (opening.how === 'passage') return LocalRoom.openPassage(module, opening.ask, snapshot, gear);
     if (opening.how === 'breach') return LocalRoom.openBreach(module, opening.ask, snapshot, gear);
     if (opening.how === 'island') return LocalRoom.openIsland(module, opening.word, snapshot, opening.seas, gear);
+    if (opening.how === 'flat') return LocalRoom.open(module, opening.spawn, opening.blocks, snapshot, gear);
     if (opening.how === 'overSea') return LocalRoom.openOverSea(module, opening.spawn, opening.blocks, snapshot, gear);
     const { layoutText, seed, ports, seas } = opening;
     return LocalRoom.openSea(module, layoutText, snapshot, seed, ports, seas, gear);

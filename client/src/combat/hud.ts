@@ -1,6 +1,5 @@
 import type { FightEvent } from '../network/messages.ts';
 import type { FighterView } from '../rules/fighters.ts';
-import { rankSize } from '../rules/roster.ts';
 import type { Block, Body } from '../rules/movementRules.ts';
 import { PLATES } from '../plus/barLayout.ts';
 import { COMPASS, headingOf, type PlaceMark } from '../plus/compass.ts';
@@ -13,7 +12,7 @@ import { animaEdgeNode } from './animaMoment.ts';
 import { healEdgeNode } from './healLight.ts';
 import { EVENT, edgeArrow, parryCue, threatens } from './cues.ts';
 import { FoeBars, type MarkedFoe, type PlateViewing } from './foeBars.ts';
-import { FoePlate } from './foePlate.ts';
+import { FoePlate, headShare, lockHeight } from './foePlate.ts';
 import { FoeTarget } from './foeTarget.ts';
 import { type Box, type Said, Words, wordsOf } from './hitWords.ts';
 import { RING, arrowNode, hurtNode, lockMarkNode, parryNode, veilNode } from './hudCues.ts';
@@ -302,13 +301,14 @@ export class Hud {
     const across = (share: number) => RING.closed + (RING.widest - RING.closed) * share;
     // Its figure's card stands nearer the eye than its body, and in first person no nearer than CARD_NEAREST_M.
     const eye = cameraOf(frame.matrix)?.eye ?? null;
-    return frame.foes.flatMap(({ view, rank }): Hud['rings'] => {
+    return frame.foes.flatMap((foe): Hud['rings'] => {
+      const { view } = foe;
       if (frame.parryWindow === undefined) return [];
       const cue = parryCue(view, frame.player, frame.parryWindow, frame.parryOpen ?? true);
       if (!cue) return [];
       const nearest = frame.firstPerson ? CARD_NEAREST_M : 0;
       const stand = eye ? cardStand(view.x, view.y, eye[0], eye[1], nearest) : view;
-      const clip = clipOf(frame.matrix, [stand.x, stand.y, view.z + RING_HEIGHT * rankSize(rank)]);
+      const clip = clipOf(frame.matrix, [stand.x, stand.y, view.z + RING_HEIGHT * headShare(foe)]);
       const edge = edgeArrow(clip, frame.width, frame.height, keep);
       const [clipX, clipY, clipW] = clip;
       const spot = edge
@@ -359,7 +359,12 @@ export class Hud {
     const locked = frame.foes.find((each) => each.id === lock);
     this.lockSpot =
       (locked &&
-        project(frame.matrix, [locked.view.x, locked.view.y, locked.view.z + 1.1], frame.width, frame.height)) ??
+        project(
+          frame.matrix,
+          [locked.view.x, locked.view.y, locked.view.z + lockHeight(locked)],
+          frame.width,
+          frame.height,
+        )) ??
       null;
     const foe = chosen && chosen.id !== boss?.id ? frame.foes.find((each) => each.id === chosen.id) : undefined;
     this.target.keep(new Set(frame.foes.map((each) => each.id)));
@@ -389,9 +394,9 @@ export class Hud {
     const inSight = (id: number) => {
       const place = frame.where(id);
       if (!place || !camera) return !!place;
-      // A foe drawn larger by its rank is seen by its own head, as its plate is.
-      const rank = frame.foes.find((foe) => foe.id === id)?.rank;
-      const head = [place[0], place[1], place[2] + HEAD_M * (rank === undefined ? 1 : rankSize(rank))] as const;
+      // A foe drawn larger by its rank, or a beast's smaller, is seen by its own head, as its plate is.
+      const foe = frame.foes.find((each) => each.id === id);
+      const head = [place[0], place[1], place[2] + HEAD_M * (foe ? headShare(foe) : 1)] as const;
       const far = Math.hypot(head[0] - camera.eye[0], head[1] - camera.eye[1]) > PLATE_RANGE_M;
       return !far && !viewing.blocked(camera.eye, head);
     };
@@ -408,13 +413,14 @@ export class Hud {
       const contact = from ? contactOf(place, from) : ([place[0], place[1], place[2] + WORD_HIGH_M] as const);
       this.words.say(spoken, own ? null : contact, this.sideOf(said, place, from, contact, projectWord));
     }
-    for (const { id, view, rank } of frame.foes) {
+    for (const foe of frame.foes) {
+      const { id, view } = foe;
       const iron = view.action.kind === 'telegraph' && view.action.iron;
       const near = !!frame.own && Math.hypot(view.x - frame.own.x, view.y - frame.own.y) <= IRON_NEAR_M;
       if (!iron) this.ironTold.delete(id);
       else if (near && !this.ironTold.has(id)) {
         this.ironTold.add(id);
-        const over: readonly [number, number, number] = [view.x, view.y, view.z + DODGE_HIGH_M * rankSize(rank)];
+        const over: readonly [number, number, number] = [view.x, view.y, view.z + DODGE_HIGH_M * headShare(foe)];
         this.words.say({ text: 'Dodge!', tone: 'warn', tags: [] }, over, 0, 0.5);
       }
     }

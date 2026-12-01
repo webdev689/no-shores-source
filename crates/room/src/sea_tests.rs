@@ -756,3 +756,15 @@ fn a_ships_water_is_named_once_it_puts_to_sea() {
     sea.course(player, &[[50_000.0, 150_000.0], [50_000.0, 50_000.0]], 10).unwrap();
     assert_eq!(sea.water_name(player), Some("The Sunscorch Coves"), "the fourth island's water");
 }
+
+#[test]
+fn back_up_from_their_cabin_a_player_leaves_the_helm_standing_at_its_doors() {
+    let mut sea = sea();
+    let player = sea.join();
+    sea.course(player, &[[50_000.0, 150_000.0], [50_000.0, 50_000.0]], 10).unwrap();
+    assert_eq!(sea.leave_helm_at_cabin(player), Ok(()));
+    let [x, y] = sea.deck_of(player).companionway;
+    let body = sea.aboard[&player].body;
+    assert!((body.x - x).abs() < 1e-9 && (body.y - y).abs() < 1e-9, "at the cabin's doors, not behind the wheel");
+    assert_eq!(sea.leave_helm_at_cabin(player), Err(HelmRefused::AlreadyThere));
+}

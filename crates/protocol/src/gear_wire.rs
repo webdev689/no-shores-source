@@ -92,6 +92,8 @@ pub const BUY_FRAGMENT: u8 = 54;
 /// A cosmetic worn, or bought from the Tailor or the Tack, by its number in `item`.
 pub const WEAR_COSMETIC: u8 = 55;
 pub const BUY_COSMETIC: u8 = 56;
+/// One of the catalogue's ordinary pieces of furniture bought from the Cabinetmaker, by its place in `item`.
+pub const BUY_FURNITURE: u8 = 103;
 /// One of Shape's wares of the week bought, by its place in `node` and in `item` the number the room sent with it.
 pub const BUY_FROM_SHAPE: u8 = 57;
 /// A keeper spoken with, by their number in `column` (`gear::quests::keeper_key`), at their counter.
@@ -218,6 +220,7 @@ pub fn asked_of(ask: &messages::Ask<'_>) -> Option<Asked> {
         BUY_FRAGMENT => Asked::Gear(Ask::BuyFragment { art: column, fragment: node }),
         WEAR_COSMETIC => Asked::Gear(Ask::WearCosmetic { cosmetic: u16::try_from(item).ok()? }),
         BUY_COSMETIC => Asked::Gear(Ask::BuyCosmetic { cosmetic: u16::try_from(item).ok()? }),
+        BUY_FURNITURE => Asked::Gear(Ask::BuyFurniture { piece: u16::try_from(item).ok()? }),
         BUY_FROM_SHAPE => Asked::Gear(Ask::BuyFromShape { ware: node, shown: item }),
         TAKE_OUT => Asked::Gear(Ask::TakeOut { named: gear::compendium::named_number(ask.named()?)? }),
         SPEAK => Asked::Gear(Ask::Speak { keeper: column }),
@@ -317,6 +320,9 @@ pub fn ask_offset<'built>(builder: &mut FlatBufferBuilder<'built>, asked: &Asked
             }
             Ask::BuyCosmetic { cosmetic } => {
                 args = messages::AskArgs { kind: BUY_COSMETIC, item: u32::from(cosmetic), ..args };
+            }
+            Ask::BuyFurniture { piece } => {
+                args = messages::AskArgs { kind: BUY_FURNITURE, item: u32::from(piece), ..args };
             }
             Ask::BuyFromShape { ware, shown } => {
                 args = messages::AskArgs { kind: BUY_FROM_SHAPE, node: ware, item: shown, ..args };

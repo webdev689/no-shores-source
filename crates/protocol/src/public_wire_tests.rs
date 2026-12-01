@@ -68,6 +68,7 @@ fn public_bytes() -> (usize, usize) {
         boss_ring: None,
         horses: &[],
         hollow: None,
+        broken: &[],
     };
     let mark =
         |kind: u8, id: u32| room::public::PublicMark { kind, id, at: [512.25, -301.5, 12.75], health: 0.5, state: 1 };

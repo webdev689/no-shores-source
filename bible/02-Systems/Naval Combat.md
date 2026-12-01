@@ -409,10 +409,11 @@ At sea ([[Server]], "The sea"), each a rule the owner chose
     Major's 4, 4 of an Elite's or a Miniboss's 5, 5 of a Boss's 6).
   - **Its captain fallen**. Its captain waits below deck, unseen, and once that many have fallen climbs up at its
     companionway (the opening before its raised stern deck: the Sloop's down through its deck, the others' cabin
-    entrance), on the doorstep facing its bow (`deck_door::companionway_of`, set for each hull and tested against its
-    deck grid). It climbs for 0.9 s (`Bringer::Below`), drawn rising from 1.8 m under the planks to where it stands, a
-    step on wood heard as it begins, untouched meanwhile as any foe arriving is. It is the Tithe-Mate at the ship's rank
-    (a Major's for a Minor's ship), Captain Brannoc Thule on a Boss's.
+    entrance), on the doorstep facing its bow: the deck's `cabin` spot, where a player opens her cabin's doors too
+    ([[Hulls]]; read by `deck_door.rs` and tested against each hull's deck grid). It climbs for 0.9 s
+    (`Bringer::Below`), drawn rising from 1.8 m under the planks to where it stands, a step on wood heard as it begins,
+    untouched meanwhile as any foe arriving is. It is the Tithe-Mate at the ship's rank (a Major's for a Minor's ship),
+    Captain Brannoc Thule on a Boss's.
   - **Its colours cut**: by a player, E held for 3 s within 2 m of the mast they fly from (its highest sail's, found
     from the manifest's sails, `deck_door::flag_mast_of`); a hurt or a fall stops it at any time, and a stir past 0.3 m,
     leaving its reach or E let go before its last quarter second, as a find's opening is stopped. Cut, each player's

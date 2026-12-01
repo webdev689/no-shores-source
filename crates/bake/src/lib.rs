@@ -19,8 +19,8 @@ use world::layout::Continent;
 mod sites;
 use sites::breach_of;
 pub use sites::{
-    OutpostGround, Place, RUN_REACH_M, chests_of, crossings_of, doors_of, foes_of, headings_of, holders_of,
-    landings_of, on_plot, outpost_of, places_of, plot_off,
+    OutpostGround, Place, RUN_REACH_M, breakables_of, chests_of, crossings_of, doors_of, foes_of, headings_of,
+    holders_of, landings_of, on_plot, outpost_of, places_of, plot_off,
 };
 
 /// How far past a section's ring its window reaches, metres: beyond the 60 m where a body dies, so no living body
@@ -99,6 +99,10 @@ pub struct NodeFile {
     /// clockwise.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub breach: Option<([f64; 3], u8)>,
+    /// In a patrol area, what a player's hit breaks (`layout::breakables`): its light props and the pots and barrels
+    /// it stands, each with the boxes of `boxes` it is.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub breakables: Vec<layout::breakables::Breakable>,
 }
 
 pub use layout::grounds::{EVENT_ZONES, FISSURE_RADIUS, FissureGround, Grounds, RaidGround, grounds_of};
@@ -232,6 +236,7 @@ pub fn nodes_of(
             beacons: Vec::new(),
             outpost: None,
             breach: None,
+            breakables: Vec::new(),
         }
     };
     let whole =
@@ -259,6 +264,7 @@ pub fn nodes_of(
         let grounds = laid.and_then(grounds_of);
         let (doors, crossings) = (laid.map(doors_of).unwrap_or_default(), laid.map(crossings_of).unwrap_or_default());
         let breach = laid.and_then(breach_of);
+        let breakables = patrol.map(breakables_of).unwrap_or_default();
         let landings = laid.map(landings_of).unwrap_or_default();
         let beacons = laid.map(|layout| layout.patrol_beacons.clone()).unwrap_or_default();
         let cut = cut(node.id.clone(), node.kind, node.name.clone(), ring, spawns);
@@ -280,6 +286,7 @@ pub fn nodes_of(
             beacons,
             outpost,
             breach,
+            breakables,
             ..cut
         }
     });

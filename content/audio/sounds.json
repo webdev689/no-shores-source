@@ -1782,6 +1782,46 @@
       "page": "https://freesound.org/people/bassimat/sounds/858795/",
       "changes": "Unchanged."
     },
+    "foe.bat.alert": {
+      "key": "sounds/8ea421a0ea79cfc47af80f5684671a4c36bccdc5c174eb837870c5cc9c51c3c1.mp3",
+      "freesound": 788212,
+      "name": "Screech",
+      "author": "Phorgador",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/Phorgador/sounds/788212/",
+      "changes": "Unchanged."
+    },
+    "foe.bat.attack": {
+      "key": "sounds/2097b5391e839405e5fad2730e4575e67dcba6a4fdd7516602f4924c4c5c34b2.mp3",
+      "freesound": 223608,
+      "name": "Baseball Bat hit 3",
+      "author": "CTCollab",
+      "licence": "CC-BY",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "page": "https://freesound.org/people/CTCollab/sounds/223608/",
+      "changes": "Unchanged."
+    },
+    "foe.bat.death": {
+      "key": "sounds/c2ff6cde309d95cdd33fb5415fe7ab689535c45dab2b00c2bd6c6daaffececd6.mp3",
+      "freesound": 170154,
+      "name": "8-bit Screech1.aif",
+      "author": "timgormly",
+      "licence": "CC-BY",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://freesound.org/people/timgormly/sounds/170154/",
+      "changes": "Unchanged."
+    },
+    "foe.bat.hurt": {
+      "key": "sounds/c0939e726ed9916ae1e9951765014abdac34de03fecdee866ac45715335dc181.mp3",
+      "freesound": 445958,
+      "name": "Cartoon - Bat / Mouse Squeak",
+      "author": "Breviceps",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/Breviceps/sounds/445958/",
+      "changes": "Unchanged."
+    },
     "foe.lattice.alert": {
       "key": "sounds/334748ca85312976984445748ce4f16f38b512290505fe3b31837b3e94039cd2.mp3",
       "freesound": 499607,
@@ -1820,6 +1860,126 @@
       "licence": "CC-BY",
       "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
       "page": "https://freesound.org/people/Andromadax24/sounds/177454/",
+      "changes": "Unchanged."
+    },
+    "foe.rat.alert": {
+      "key": "sounds/c437caaa42c84d19bf5addf75b00faa11f58f9142744ddcc637c12423cd802e1.mp3",
+      "freesound": 536753,
+      "name": "Rat.ogg",
+      "author": "egomassive",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/egomassive/sounds/536753/",
+      "changes": "Unchanged."
+    },
+    "foe.rat.attack": {
+      "key": "sounds/a96dd3ca2aef5ef0ef92989582b38c0216d3b666ba8f992995bdf7bad6b62396.mp3",
+      "freesound": 798054,
+      "name": "Rodent Sound",
+      "author": "Tony_Cannoli",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/Tony_Cannoli/sounds/798054/",
+      "changes": "Unchanged."
+    },
+    "foe.rat.death": {
+      "key": "sounds/9209ecb1b9606baeb1aec41800d66abb8475e53d5ee979170aa19ea31996261e.mp3",
+      "freesound": 168567,
+      "name": "RatDeath.mp3",
+      "author": "psychentist",
+      "licence": "CC-BY",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://freesound.org/people/psychentist/sounds/168567/",
+      "changes": "Unchanged."
+    },
+    "foe.rat.hurt": {
+      "key": "sounds/8b30de12fe2775a42dd170fa788095aebb4b4a5fa212f8e2013055849ff2f6ba.mp3",
+      "freesound": 468442,
+      "name": "Video Game Squeak",
+      "author": "Breviceps",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/Breviceps/sounds/468442/",
+      "changes": "Unchanged."
+    },
+    "foe.scorpion.alert": {
+      "key": "sounds/f56786c558d21f69571f40e3f14cf274eb9695b74a78590d64c5e456c44fd894.mp3",
+      "freesound": 194145,
+      "name": "Insectoid 19.wav",
+      "author": "potentjello",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/potentjello/sounds/194145/",
+      "changes": "Unchanged."
+    },
+    "foe.scorpion.attack": {
+      "key": "sounds/901347680f927c4fbca11bfc9ec0a6a29449ac8b5d89118d10b5c909786b5804.mp3",
+      "freesound": 87583,
+      "name": "phocut.wav",
+      "author": "shimsewn",
+      "licence": "CC-BY",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://freesound.org/people/shimsewn/sounds/87583/",
+      "changes": "Unchanged."
+    },
+    "foe.scorpion.death": {
+      "key": "sounds/27b9164e3f9aac62849e1091ce997a85eb7c099777833a5898a05371f7948197.mp3",
+      "freesound": 627927,
+      "name": "Smashed Egg",
+      "author": "pandartb3d",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/pandartb3d/sounds/627927/",
+      "changes": "Unchanged."
+    },
+    "foe.scorpion.hurt": {
+      "key": "sounds/a23201e72f5c1422639d7085d1eac571871d482b52d0c16002b52a888a97dafd.mp3",
+      "freesound": 760564,
+      "name": "Insect",
+      "author": "NoisyRedFox",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/NoisyRedFox/sounds/760564/",
+      "changes": "Unchanged."
+    },
+    "foe.spider.alert": {
+      "key": "sounds/a23201e72f5c1422639d7085d1eac571871d482b52d0c16002b52a888a97dafd.mp3",
+      "freesound": 760564,
+      "name": "Insect",
+      "author": "NoisyRedFox",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/NoisyRedFox/sounds/760564/",
+      "changes": "Unchanged."
+    },
+    "foe.spider.attack": {
+      "key": "sounds/19eb56614ebb84852c68ddd794d8c131ea9a6628a31c6aae34b6c37276c3fe67.mp3",
+      "freesound": 557554,
+      "name": "Alien Snake 2.wav",
+      "author": "FiveBrosStopMosYT",
+      "licence": "CC-BY",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://freesound.org/people/FiveBrosStopMosYT/sounds/557554/",
+      "changes": "Unchanged."
+    },
+    "foe.spider.death": {
+      "key": "sounds/74810d6a71e6e1c2216221149a38b98385d70b667c98418f04376da325577cc5.mp3",
+      "freesound": 414746,
+      "name": "CreatureTalk_2.wav",
+      "author": "JeffNevington",
+      "licence": "CC-BY",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://freesound.org/people/JeffNevington/sounds/414746/",
+      "changes": "Unchanged."
+    },
+    "foe.spider.hurt": {
+      "key": "sounds/fece976efb9d81161d628a34066a3c9f1334e62afc3f98d8a1d13b8ff5cc1fe6.mp3",
+      "freesound": 502211,
+      "name": "Beetle Squark5.wav",
+      "author": "warrenXG",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/warrenXG/sounds/502211/",
       "changes": "Unchanged."
     },
     "foe.tithe.alert": {

@@ -12,6 +12,7 @@ use crate::catalogue::{NamedDef, catalogue};
 use crate::character::{CARRIED_MOST, Character, VESTIGES_MOST, Vestige};
 use crate::dice::{Dice, Purpose};
 use crate::emblems::EmblemSource;
+use crate::furniture::{PACKAGE_UNIQUE, UniqueSource};
 use crate::item::NAMED_LEVEL;
 use crate::kinds::Slot;
 use crate::rarity::Rarity;
@@ -276,7 +277,8 @@ impl Character {
     }
 
     /// Collects one of a faction's packages at its counter: a Vestige at the player's level for a slot of the dice's,
-    /// Rare or now and then Legendary, and Aurem; and now and then the faction's emblem, until it is kept.
+    /// Rare or now and then Legendary, and Aurem; and now and then the faction's emblem, until it is kept, and one of
+    /// the faction's unique pieces of furniture not yet found.
     pub(crate) fn collect_package(&mut self, faction: u8, here: Here, dice: &Dice) -> Result<Option<Done>, Refusal> {
         let at = place(faction).ok_or(Refusal::NoSuchFaction)?;
         if !here.social {
@@ -291,6 +293,8 @@ impl Character {
         let of = |source: &EmblemSource| *source == EmblemSource::Faction { faction };
         self.keep_by_chance(of, crate::emblems::PACKAGE_CHANCE, dice.roll(Purpose::EmblemDrop, 2));
         self.package_dye(faction, dice);
+        let source = UniqueSource::Faction(&factions().factions[at].key);
+        self.earn_unique(source, PACKAGE_UNIQUE, dice);
         Ok(None)
     }
 

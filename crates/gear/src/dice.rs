@@ -64,8 +64,10 @@ pub enum Purpose {
     EmblemDrop = 3_200,
     /// Whether a dye found in play drops: from a dungeon, a playlist, an event, a foe or a package (`cosmetics.rs`).
     CosmeticDrop = 3_300,
+    /// Whether a source gives one of its unique pieces of furniture (`furniture::UniqueSource`, its number added).
+    Furniture = 3_400,
     /// Whether an Atheric quest's find drops (the quest's place added).
-    AthericQuest = 3_400,
+    AthericQuest = 3_500,
 }
 
 /// One player's dice for one tick of one room.

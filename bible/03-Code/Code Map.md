@@ -196,6 +196,7 @@ decision, made in the same change as its entry here.
 | `tools/uiShot.mjs` | Pictures of the interface the game draws, headless, through the real renderer ([[Interface]]) |
 | `tools/reelFilm.mjs` | A story reel filmed headless with its sound, for the owner to watch ([[Cinema]]) |
 | `tools/wireSizes.mjs` | Measures what the rooms send a player, raw and deflated as the WebSocket sends it |
+| `tools/beasts/` | Wildlife's beasts drawn as figure strips from the [[Sprite Forge]]'s own beasts, outside `tools/forge/`: the strip writer and the moves the forge's beasts lack (a death each, the scorpion's idle), rendered by the `lattice` workflow's jobs |
 | `tools/lattice/` | The [[Lattice]] drawn whole in Blender: each foe's body and moves, the death wave, its props, the growth and the armoury, rendered by the `lattice` workflow's jobs and laid into the forge's tables (`tools/test_forge_lattice.py` checks how) |
 | `tools/logo/` | Writes the owner's No Shores logo into the client as a pixel picture ([[Cinema]]) |
 | `tools/meadow/` | Writes the owner's meadow sprites into the client as pixel pictures ([[Meadow]]) |

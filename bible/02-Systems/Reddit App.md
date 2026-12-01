@@ -8,8 +8,11 @@ code:
   - server/reddit/src/app/main.ts#setupBuild
   - server/reddit/src/app/devvitPort.ts#DevvitReddit
   - server/reddit/src/app/forms.ts#strikeForm
+  - server/reddit/src/app/send.ts#sendJson
   - server/reddit/src/port.ts#Reddit
   - server/reddit/src/layout/build.ts#runLayout
+  - server/reddit/src/setup.ts#setupStep
+  - server/reddit/src/law/guide.ts#setupReport
   - server/reddit/src/actions.ts#strikeItem
   - server/reddit/src/actions.ts#markState
   - server/reddit/src/actions.ts#postNews
@@ -58,7 +61,7 @@ the way the Discord bot does. Reddit itself fetches the welcome post's picture w
 | The law (`law/`) | Plain TypeScript the tests run: the rules, removal reasons, flairs and Play widget (`words.ts`); the welcome post, the wiki guide and the checklist (`guide.ts`); the boards (`boards.ts`); the AutoModerator config (`automod.ts`); the strike ladder (`strikes.ts`); and the posts, cards and comments the app writes (`posts.ts`). |
 | The port (`port.ts`) | What the app asks of Reddit and its store, in its own words. `app/devvitPort.ts` answers it with Devvit's client; the tests answer it with a subreddit held in memory. |
 | The boards (`boards.ts`) | A board's entries in the store, rewritten to its wiki page and its sidebar widget on each change. A write that fails is logged and left for the next change; it never undoes the act it follows. |
-| The server (`app/main.ts`) | Each menu item, form, trigger and scheduled task in `devvit.json` is a POST to one route, answered with a form, a toast or a page to open. A route that throws answers with a toast saying to try again. |
+| The server (`app/main.ts`) | Each menu item, form, trigger and scheduled task in `devvit.json` is a POST to one route, answered with a form, a toast or a page to open, as JSON that states its length (`app/send.ts`): Reddit's runtime refuses a reply without one. A route that throws answers with a toast saying to try again. |
 | Rich text (`app/richText.ts`) | The welcome post's blocks as Reddit's rich text, the one way a post opens on a picture; Reddit's Markdown takes none. |
 | The build | `vite.config.ts` bundles the server into one CommonJS file, `dist/server/index.cjs`, the form Devvit loads. |
 
@@ -66,8 +69,17 @@ the way the Discord bot does. Reddit itself fetches the welcome post's picture w
 
 **No Shores: set up the subreddit**, in the subreddit's moderator menu, is for the top moderator alone, with every
 permission, as only a Discord server's owner builds its layout. It first shows its plan, what it would make, keep and
-leave out, changing nothing; **Build** does it.
+leave out, changing nothing; **Build** starts it in the background and says a Modmail message will bring the result.
 
+- **In steps.** Reddit answers a request within 30 seconds, and a first setup takes longer. Build claims the setup
+  at once, so a second press is turned away, and starts a chain of scheduled steps (`setup.ts`): each writes for 12
+  seconds, stops before its next write, and asks for the next step, which carries on with the parts already made
+  kept. The chain renews its claim each step, and a chain silent for two minutes has given it up. The last step sends
+  the moderators a Modmail message: every part the subreddit holds, counted whole, the welcome post and the Founder
+  flair, each step only a moderator can take, and the checklist's address, or, with the wiki off, that the wiki is
+  to be turned on and the setup run again. A step that fails, or a chain still unfinished after 20 steps, gives up
+  the claim and says so in Modmail; a step Reddit cuts off says nothing, and its claim lapses in two minutes. Running
+  the setup again carries on from where it stopped.
 - **Parts are made once.** Each rule, removal reason, flair and widget is kept by its key and Reddit's id. One
   already there by the layout's name the first time the layout meets it is adopted and left as its maker set it; one a
   moderator deletes is left out of every later build. Rules have no id, so a rule renamed by hand counts as deleted.
@@ -86,11 +98,12 @@ leave out, changing nothing; **Build** does it.
   it, the post stands on its words alone. A later build updates its words in place when they differ from those the
   app last wrote, and one deleted by hand stays deleted.
 - **The checklist** is what only a moderator can do in Reddit itself: the wiki, post flair and members picking it,
-  pictures and videos, spoiler tags, the description (its words given to paste), the icon and the banner. Each is
-  ticked from what the app can read of the subreddit, and the build ends by opening it. Settings the app cannot read,
+  pictures and videos, spoiler tags, the description (its words given to paste), the icon and the banner. Each is ticked
+  from what the app can read of the subreddit, and the result's Modmail message names it. Settings the app cannot read,
   such as requiring post flair, the safety filters and the community's topic, are always listed, and so is the Crew
   Call's switch.
 - One build runs at a time: another is turned away, and the claim of one that died is taken over after ten minutes.
+- The checklist ticks what it can see is set, not what it is: a placeholder description, icon or banner counts.
 
 Installing the app sends the moderators a Modmail notification saying where the setup is. The website draws the
 banner, `reddit-banner.png`: the home page's harbour at night, its lower band at 1920 by 576, the ships at its middle.
@@ -148,8 +161,6 @@ developers.reddit.com.
   from the website is unchecked.
 - Reddit installs an app it has not reviewed only on a subreddit of fewer than 200 members. Past that, each version
   needs Reddit's review (`devvit publish`), which also asks for a README in the app.
-- Devvit answers a request within 30 seconds. A first build makes some 40 parts; one cut short is picked up by the next
-  build, which makes only what is still missing.
 - A developer is known by the flair template they wear: a Founder or Developer flair made by hand, not by the setup,
   is not counted. A reply that is edited or deleted stays on its card and its board.
 - No house flairs: a member's house is what they pledged in the game, which the app cannot read.

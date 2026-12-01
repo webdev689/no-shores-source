@@ -15,7 +15,7 @@ const roster = rosterOf(
 );
 
 test("every type in the rules' roster is dressed, holding the roster's own weapons drawn, in the forge's dyes", () => {
-  assert.equal(roster.length, 50);
+  assert.equal(roster.length, 54);
   for (const type of roster) {
     const dress = foeDress(type);
     // A Breach's Bell stands as its crystal alone, drawn where it stands: no figure.
@@ -50,6 +50,7 @@ test('the panel offers a faction, then only the ranks its chosen type comes in',
   assert.deepEqual(factionsOf(roster), [
     [1, 'The Grey Tithe'],
     [3, 'The Lattice'],
+    [4, 'Wildlife'],
   ]);
   const ranksOf = (name: string) => {
     const type = roster.find((each) => each.name === name);

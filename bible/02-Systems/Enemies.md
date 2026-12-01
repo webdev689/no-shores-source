@@ -36,6 +36,10 @@ code:
   - crates/room/src/arrivals.rs#keep_arrivals
   - crates/room/src/stands.rs#stand_sites
   - crates/room/src/stands.rs#lift_sites
+  - crates/room/src/packs.rs#pack
+  - crates/room/src/packs.rs#room_pack
+  - crates/room/src/packs.rs#lay_dens
+  - crates/room/src/packs.rs#move_packs
   - crates/room/src/smaller.rs#beside_bands
   - client/src/combat/foeArrivals.ts#arrivalLook
   - client/src/combat/airshipFlight.ts#shipPose
@@ -83,12 +87,15 @@ Major at its own rank's strength but Thule, the boss ([[Prologue]]).
 |---|---|---|---|---|---|
 | 1 | The Grey Tithe | at sea and on land | Runner, Collector, Crossbowman, Enforcer, Marksman, Reeve, High Assessor Corvane, the Elite Dungeons' 18 Bosses | Deckhand, Hookman, Pistoleer, Bosun, Tithe-Mate, Captain Brannoc Thule | Tithe Sloop |
 | 3 | The Lattice | on land | Husk, Flicker, Idol, Ravager, Bulwark, Heart | | |
+| 4 | Wildlife | on land | Giant Rat, Giant Bat, Giant Spider, Giant Scorpion | | |
 
 The Grey Tithe holds the land: a garrison of its foes stands in every node but the social spaces, on every continent
 (below), and its Tithe-Taker comes only with its raid on a hamlet; its ships sail every water but Overlook's home
 waters. The Lattice hold none
 either: they come under its crowns out of a Fissure while it is open ([[Public Events]]), and their leaders are never
-screened.
+screened. Wildlife, the wild animals, are fodder that roams a patrol's ways and holds a few of a dungeon's rooms (In a
+room, below; [[Wildlife Roams as Fodder - Giant Rats, Bats, Spiders and Scorpions]]): they attack on sight, fight the
+Grey Tithe where they meet, and are never screened.
 
 ## The roster
 
@@ -148,6 +155,10 @@ out among them ([[Foes]]).
 | 47 | The Scrivener (Lattice) | Archer, standing off half as far again | `bow_short_iron` | | Boss |
 | 48 | The Steward (Lattice) | Captain | `flail_iron` | | Boss |
 | 49 | Bailiff Hask (the first story mission's Boss) | Captain | `mace_iron` | `shield_kite_iron` | Boss |
+| 50 | Giant Rat (Wildlife) | Skirmisher | | | Minor |
+| 51 | Giant Bat (Wildlife) | Skirmisher | | | Minor |
+| 52 | Giant Spider (Wildlife) | Skirmisher | | | Minor, Major |
+| 53 | Giant Scorpion (Wildlife) | Brute | | | Minor, Major |
 | 54 | The Old Saltworm (the Worm's Throat's den) | Brute: lunge, sweep | | | Miniboss |
 
 Types 21 to 38 are the Elite Dungeons' Bosses, one each ([[Activities]]): each a Grey Tithe land Captain, the faction
@@ -165,6 +176,8 @@ Breach's great foes have, grown as the company grows while he stands. He wears t
 of his own, iron over leather under a grey tunic and a dark cloak, never the High Assessor's, and his fight plays
 Corvane's score.
 
+Types 50 to 53 are Wildlife's ([[Wildlife Roams as Fodder - Giant Rats, Bats, Spiders and Scorpions]]): each bites,
+claws or stings bare, as fists, by its role's numbers, with no poison.
 Type 54 is the Old Saltworm, the great worm in the den of the Worm's Throat behind the Saltworm Warrens' hollow wall
 ([[Dungeons]], "The Worm's Throat"). A beast with nothing in its hands, it fights as a Brute but throws its own blows
 in its role's place, a lunge and a sweep, and as a Miniboss charges and leaps as well; it never guards or dodges. It
@@ -297,6 +310,18 @@ through WebAssembly, so names, factions and weapons are read in one place.
   was laid, already on the ground, when a player next comes within 150 m and none within 40 m, its places in the
   meantime the rest of the zone's (`stand_own`). A mission's, a dungeon's or a boss's node stands none. A site's group
   is a band, never one of the smaller groups.
+- **Wildlife's packs** ([[Wildlife Roams as Fodder - Giant Rats, Bats, Spiders and Scorpions]]): a patrol lays its dens
+  once its sites, places, landings and public events are known: a point of a way each 150 m along it, 60 m past every
+  place's reach, 100 m from every Tithe site and every other den, 80 m from every landing and every dungeon's entrance,
+  inside its section and outside its own square, and 60 m past each public event's ground, twelve at most. Three hold a
+  pack at a time, drawn from the room's seed apart from every Tithe draw. A pack is of one kind, drawn evenly: three or
+  four giant rats, two or three bats, two or three spiders, or one or two scorpions; rats and bats all Minor, a pack of
+  spiders or scorpions led by a Major. A den holding a pack is a site and stands it as a territory stands its band, at
+  the island's levels, already on the ground, walking a beat along its way, and is let go as a territory is. A pack is
+  never made whole and never comes by airship: 120 s after its last animal fell it moves to a den holding none, not its
+  own, with no player within 150 m, and stands there when a player comes near; with no such den, its own once no player
+  is within 150 m of it. A den whose ground holds no post for its pack is given up, and its pack moves on as a fallen
+  one does. So a killed pack is replaced where no player sees it (`lay_dens`, `move_packs`).
 - **The beats**: every group patrols a beat from its post but a Boss's or a Miniboss's, which holds its post, the
   fight a player seeks out at the node's far end, its phases calling foes about it in a known place. A beat is the
   post and up to three more points of the lattice, each 12 to 30 m from the one before and 10 m from every other,
@@ -318,7 +343,11 @@ through WebAssembly, so names, factions and weapons are read in one place.
   When the bands and the Reeve would pass the room's 24, the rooms of the main way stand theirs first, the most that
   fit spread evenly along it; then each vault while foes remain; then the other rooms, the most that fit spread evenly
   along the walk ([[Dungeons]], "In the rooms"). A dungeon has no lattice to draw beats from, so its bands hold their
-  posts. Its levels, shields, leash and standing again are any garrison's, at its patrol's island band.
+  posts. Its levels, shields, leash and standing again are any garrison's, at its patrol's island band. One band room
+  in four, never the end room, holds a pack of Wildlife of as many animals in place of its band, at the same places,
+  ranked as a patrol's pack, drawn from a stream of the room's own after the bands, so every band stays as it was
+  drawn; a dungeon of two band rooms or more where none drew one holds one all the same, its room drawn
+  (`pack_rooms`).
 - **The leash**: a garrison foe, a world boss and its escort too, gives its fight up (never inside a boss's ring while
   it stands, [[Boss Rings]]) once its target stands 50 m from its
   place in its group or, farther than 14 m from the foe, stands on the ground off the room's navmesh
@@ -422,6 +451,12 @@ comes, how high it hangs, and the ticks it set out, hangs, lets its last go and 
   and the line to its head a plate is seen by, its parry ring, "Dodge!", a stagger's stars, the Exposed diamond, a
   Lattice foe's looks and wave (`rankSize`). Only the drawing grows: the rules' body, its hit box and its reach, stays
   its type's, and the crosshair rests on that body.
+- **A beast stands its own height**, not a man's
+  ([[Wildlife Roams as Fodder - Giant Rats, Bats, Spiders and Scorpions]]): Wildlife's are drawn from their own
+  pictures in their own moves (`combat/beasts.ts`), and what stands over a man's head stands over a beast's own top
+  instead (its stature, the rat 0.8 m, the bat in flight 1.5 m, the spider 1.35 m, the scorpion 1 m): its plate, its
+  parry ring, "Dodge!", its stars and diamond, and the soft lock's mark, which sits as far up its body as on a man's
+  chest (`headShare`, `lockHeight`).
 - **Over each foe**, just over its head (1.9 m over a man-sized foe's feet, over its parry ring round the head), its
   plate in the [[Interface]]'s kit: its level in a square at the left (empty for a foe of no level;
   [[Foes Show Their Level, Patrol in Groups and Climb]]), and to its right

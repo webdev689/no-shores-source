@@ -5,7 +5,7 @@ use super::{Laid, parapet, stand_against, stand_at};
 use crate::courtyard::{Frame, OBELISK_M, PARAPET_TOP_M};
 use crate::landmarks::turn_toward;
 use crate::solids::{Material, Shape, Solid};
-use crate::stations::StationKind;
+use crate::stations::{Station, StationKind};
 use land::ground::Ground;
 
 /// The plaza's half depth and half length, metres: its parapets stand on these lines.
@@ -34,6 +34,10 @@ pub const BOARD_LANDING_M: [f64; 4] = [-51.5, 6.0, 9.0, 0.45];
 /// Where the Postmaster's counter stands: metres seaward of the plaza's middle, and across it, on the court's west
 /// side between the board's landing and the west vault house.
 const MAIL_AT_M: [f64; 2] = [-12.0, -42.0];
+/// How far landward of the West Court's middle the Cabinetmaker's counter stands along its parapet, and how far out
+/// from the parapet the counter, its keeper and where a player is served stand, metres.
+const CABINET_TOWARD_M: f64 = -36.0;
+const CABINET_OUT_M: [f64; 3] = [5.5, 4.0, 6.5];
 
 /// A unit vector across the plaza (toward its positive end), and seaward.
 fn across_of(frame: &Frame) -> [f64; 2] {
@@ -183,6 +187,7 @@ pub fn west_court(frame: &Frame, laid: &mut Laid) {
     let parapet_face = -HALF_LENGTH_M + 0.4;
     let tailor = stand_against("stall-tailor", "counter", frame.at(22.0, parapet_face), frame.level, across);
     laid.stall(StationKind::Tailor, tailor);
+    cabinetmaker(frame.at(CABINET_TOWARD_M, parapet_face), frame.level, across, laid);
     laid.piece(stand_at("fountain", "front", frame.at(-6.0, -98.0), frame.level, frame.seaward));
     for (toward, side, facing) in [(-6.0, -112.0, across), (-6.0, -84.0, scaled(across, -1.0))] {
         laid.piece(stand_at("bench", "front", frame.at(toward, side), frame.level, facing));
@@ -191,6 +196,26 @@ pub fn west_court(frame: &Frame, laid: &mut Laid) {
     laid.spots.push(frame.at(7.25, -96.25));
     for (toward, side) in [(44.0, -76.0), (44.0, -122.0), (-56.0, -122.0)] {
         laid.piece(stand_at("lamp-post", "front", frame.at(toward, side), frame.level, frame.seaward));
+    }
+}
+
+/// The Cabinetmaker's counter, out from the parapet at `back` and facing along `facing` into the court: a timber
+/// counter with a board and a plane on it, its keeper behind it, and against the parapet behind them a planter, a bench
+/// and a potted tree of the decorating catalogue, stood as the stalls stand their goods.
+fn cabinetmaker(back: [f64; 2], level: f64, facing: [f64; 2], laid: &mut Laid) {
+    let own = Frame { middle: back, seaward: facing, depth: 0.0, length: 0.0, level };
+    let [counter, keeper, served] = CABINET_OUT_M;
+    laid.solids.push(own.block(counter, 0.0, 0.0, [4.4, 0.8, 1.05], Material::Timber));
+    laid.solids.push(own.block(counter, -1.1, 1.05, [1.2, 0.35, 0.05], Material::Timber));
+    laid.solids.push(own.block(counter, 1.2, 1.05, [0.25, 0.08, 0.1], Material::Iron));
+    laid.stations.push(Station {
+        kind: StationKind::Cabinetmaker,
+        keeper: own.at(keeper, 0.0),
+        facing: turn_toward(facing),
+        counter: own.at(served, 0.0),
+    });
+    for (name, along) in [("planter", -2.6), ("bench", 0.0), ("potted-tree", 2.6)] {
+        laid.piece(stand_against(name, "front", own.at(0.0, along), level, facing));
     }
 }
 

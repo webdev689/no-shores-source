@@ -10,7 +10,7 @@ import { ELEMENTS } from '../player/gear.ts';
 import type { Node, Picture } from '../ui/node.ts';
 import type { FoeShield, FoeStatuses } from '../network/messages.ts';
 import type { FighterView } from '../rules/fighters.ts';
-import { type RankBand, rankBand, rankMark } from '../rules/roster.ts';
+import { type RankBand, rankBand, rankMark, rankSize } from '../rules/roster.ts';
 import { PIECE_LEAST } from '../plus/barLoss.ts';
 import { Meter } from '../plus/meter.ts';
 import { bands, drawMeter, edges, faded, grownBy, hatch, markAt, paintBox, ring, span } from './barDraw.ts';
@@ -36,7 +36,16 @@ export interface MarkedFoe {
   readonly ally?: boolean;
   /** Whether its plate shows wherever the player looks, as a foe fought lately does: a ward a step defends. */
   readonly held?: boolean;
+  /** How tall it stands, as a share of a man's height, where it is no man: a beast's, so its bar sits over it. */
+  readonly stature?: number;
 }
+
+/** How many times a man's height a foe's head stands: its rank's size, times its stature. */
+export const headShare = (foe: Pick<MarkedFoe, 'rank' | 'stature'>): number => rankSize(foe.rank) * (foe.stature ?? 1);
+
+/** How high over a foe's feet the soft lock's mark stands, metres: a man's chest, whatever his rank, or as far up a
+ *  beast's own height. */
+export const lockHeight = (foe: Pick<MarkedFoe, 'stature'>): number => 1.1 * (foe.stature ?? 1);
 
 /** A plate's tier by its foe's rank: a Minor's, a Major's, or an Elite's and up. */
 export type PlateTier = 'minor' | 'major' | 'elite';

@@ -44,17 +44,27 @@ export function enterTestRun(
     now: () => performance.now(),
   },
 ): void {
-  const [room = null, mark] = takeTestRun(tab)?.split('#') ?? [];
-  const named = room === null ? null : nodeOfRoom(room);
-  const node = named && nodes.find((each) => each.id === named.id);
-  // A copy on the story's way is walked though its place is not among the world's nodes: Overlook's social space is
-  // its landmass's alone (`socialNode`), found as the walk goes there.
-  if (room === null || !named?.test || (!node && named.story === undefined)) return;
-  // A copy on the story's way begins a walk of it, which goes on through its copies until it ends.
-  if (named.story !== undefined) beginWalk(room.slice(-8), named.story, mark === 'reel');
-  const walk = named.story !== undefined;
+  /** The test kept: its room, its place as named, and its node where the world's nodes hold it. */
+  type Kept = { readonly room: string; readonly named: NonNullable<ReturnType<typeof nodeOfRoom>>; node?: NodeInfo };
+  /** The test the tab keeps, taken once: a Launch on the character screen keeps it after the title, so once the page
+   *  has started, as a reload keeps it before. A copy on the story's way begins a walk of it, though its place is not
+   *  among the world's nodes: Overlook's social space is its landmass's alone (`socialNode`), found as the walk
+   *  goes. */
+  const take = (): Kept | null => {
+    const [room = null, mark] = takeTestRun(tab)?.split('#') ?? [];
+    const named = room === null ? null : nodeOfRoom(room);
+    const node = named ? nodes.find((each) => each.id === named.id) : undefined;
+    if (room === null || !named?.test || (!node && named.story === undefined)) return null;
+    if (named.story !== undefined) beginWalk(room.slice(-8), named.story, mark === 'reel');
+    return { room, named, ...(node ? { node } : {}) };
+  };
+  let kept = take();
   let [inside, askedAt, asked] = [false, -Infinity, 0];
   const stop = clock.every(() => {
+    kept ??= take();
+    if (!kept) return;
+    const { room, named, node } = kept;
+    const walk = named.story !== undefined;
     const rooms = standing();
     if (rooms === null) return;
     if (walk) heardTask(ways.story?.()?.task);

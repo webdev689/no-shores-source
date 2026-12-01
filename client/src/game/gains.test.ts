@@ -268,6 +268,9 @@ test('a chest opened or a container searched is named, with no count, over the A
   const vaulted = state({ aurem: 100, chests: [{ ...chest, vault: true }], searchables: [] });
   const vault = gainsOf(vaulted, state({ aurem: 250, chests: [], searchables: [], opened: 7 }));
   assert.equal(vault[0]?.name, 'Vault chest', "a dungeon's vault's chest named as the finer one");
+  const hid = state({ aurem: 100, chests: [{ ...chest, vault: true, hidden: true }], searchables: [] });
+  const hidden = gainsOf(hid, state({ aurem: 400, chests: [], searchables: [], opened: 7 }));
+  assert.equal(hidden[0]?.name, 'Hidden vault', "the hidden vault's chest named as the best");
 });
 
 test('a chest that moved on while a kill paid Aurem is no gain: only the room naming it opened makes one', () => {

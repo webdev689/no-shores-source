@@ -46,6 +46,7 @@ pub fn two_storeys() -> Dungeon {
         main_way: Vec::new(),
         vaults: Vec::new(),
         chest_rooms: Vec::new(),
+        hidden: None,
         torches: Vec::new(),
         frames: Vec::new(),
         pillars: Vec::new(),

@@ -63,6 +63,7 @@ fn bare() -> Snapshot<'static> {
         boss_ring: None,
         horses: &[],
         hollow: None,
+        broken: &[],
     }
 }
 

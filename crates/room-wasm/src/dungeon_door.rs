@@ -74,6 +74,7 @@ fn mission_layout(id: &str, name_only: bool) -> Value {
     let laid = (!name_only).then(|| room::mission_laid(def)).flatten();
     let Some(laid) = laid else { return if name_only { json!({ "name": def.name }) } else { Value::Null } };
     let mut layout = layout_json(&laid, &def.name);
+    layout["breakables"] = breakables_json(&laid, &[]);
     layout["mission"] = mission_json(def, &laid);
     layout
 }
@@ -145,6 +146,7 @@ pub fn dungeon_json(text: &[u8]) -> String {
     }
     let laid = Dungeon::forge_within(seed, style, blocks);
     let mut layout = layout_json(&laid, &name);
+    layout["breakables"] = breakables_json(&laid, &unbroken_of(text, &laid));
     // An Elite Dungeon's encounters, laid by the room's own rules from the same dungeon.
     if found.place.is_some() {
         layout["encounters"] = encounters_json(&room::encounter_plan::plan_encounters(&laid));
@@ -317,6 +319,24 @@ pub(crate) fn pads_of(text: &[u8], laid: &Dungeon) -> Vec<movement::Block> {
     let mut pads = if placed { room::encounter_plan::plan_encounters(laid).pads() } else { Vec::new() };
     pads.extend(room::balustrade_blocks(laid));
     pads
+}
+
+/// The rooms where nothing breaks in an ask's dungeon: an Elite Dungeon's seals' and its Court's.
+/// What a hit breaks in `laid`, as its room stands it but in the rooms of `unbroken`: each its kind (0 a cracked wall,
+/// 1 a wooden prop, 2 a pot or an urn, 3 a barrel), its box and a prop's number among the layout's, in the order the
+/// snapshot's bits name them.
+fn breakables_json(laid: &Dungeon, unbroken: &[usize]) -> Value {
+    let ground = room::dungeon_ground::DungeonGround::of_room(laid, unbroken);
+    let breakables = ground.iter().flat_map(|ground| ground.breakables());
+    let laid_out = breakables
+        .map(|(kind, at, prop)| prop.map_or_else(|| json!([kind as u8, at]), |prop| json!([kind as u8, at, prop])));
+    Value::Array(laid_out.collect())
+}
+
+pub(crate) fn unbroken_of(text: &[u8], laid: &Dungeon) -> Vec<usize> {
+    let placed = serde_json::from_slice::<Asked>(text).is_ok_and(|asked| asked.place.is_some());
+    let plan = placed.then(|| room::encounter_plan::plan_encounters(laid));
+    room::unbroken_rooms(laid, plan.as_ref())
 }
 
 /// Why a locked node's room takes no player, in the words the page shows; None while it is open.

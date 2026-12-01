@@ -4,8 +4,8 @@ import { TONES } from '../plus/tones.ts';
 import type { Child, Node } from '../ui/node.ts';
 import { baselineRise } from './barDraw.ts';
 import type { FighterView } from '../rules/fighters.ts';
-import { BOSS_RANK, PUBLIC_CLIMAX, rankSize } from '../rules/roster.ts';
-import { FoePlate, type MarkedFoe, OVERHEAD_SIZES, plateTier } from './foePlate.ts';
+import { BOSS_RANK, PUBLIC_CLIMAX } from '../rules/roster.ts';
+import { FoePlate, type MarkedFoe, OVERHEAD_SIZES, headShare, plateTier } from './foePlate.ts';
 import type { Box } from './hitWords.ts';
 import {
   aimedFoe,
@@ -140,7 +140,7 @@ export class FoeBars {
       const turned = foe.alert === ALERT.alert && was?.alert !== ALERT.alert;
       const since = turned ? 0 : (was?.since ?? 0) + seconds;
       this.alerts.set(foe.id, { alert: foe.alert, since });
-      const size = rankSize(foe.rank);
+      const size = headShare(foe);
       const spot = spotOf(foe.view, size);
       const feet = [foe.view.x, foe.view.y, foe.view.z] as const;
       const head = [feet[0], feet[1], feet[2] + HEAD_M * size] as const;

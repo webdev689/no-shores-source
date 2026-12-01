@@ -21,6 +21,7 @@ import { cameraFollowed, headOf, playerCamera, shownBody, withBlocks } from '../
 import { AIM, handsZoom } from '../player/playerCamera.ts';
 import type { PlacedLoop } from '../player/playerMoves.ts';
 import { type OtherPlayers, ridersOf } from '../player/others.ts';
+import type { BrokenCourse } from '../rules/brokenCourse.ts';
 import type { CombatRules } from '../rules/combatRules.ts';
 import { crosshairOf } from '../combat/reticle.ts';
 import { type FighterView, fighterView } from '../rules/fighters.ts';
@@ -34,6 +35,7 @@ import { footHold } from './gatherHold.ts';
 import { FootHorses } from './footHorses.ts';
 import { FootFinds, findUse } from './finds.ts';
 import { glassOver, markedHere } from './overheadMarks.ts';
+import { seenCourse, standOnGrid } from './footGround.ts';
 import { ACCOUNT_CHANGED, GUILD_CHANGED, type GearHere } from './gearScreen.ts';
 import { keysShown, onFoot } from './hints.ts';
 import { type Standing, standingOf } from './hudLaw.ts';
@@ -47,7 +49,7 @@ import { worldOutput } from './uiSounds.ts';
 import type { UsePrompt } from './usePrompt.ts';
 import { type Dressed, dressInGear, figureWhere, figuresEye, otherCards, ownCard, strikersOf } from './footFigures.ts';
 import type { FootAsk, FootContext, FootFight, FootFrame, Heard, Held, Opened, Uses } from './footPlace.ts';
-import { closedIfThrown, stand } from './footPlace.ts';
+import { closedIfThrown } from './footPlace.ts';
 import { type OutpostHere, outpostAt } from './guild/outpostHere.ts';
 import { type InBreach, bearing } from './breachView.ts';
 import { FollowCamera, fallPlayed, followable, livingAmong } from '../player/followCamera.ts';
@@ -71,7 +73,8 @@ import { mapMarksOf } from './mapMarks.ts';
  */
 export class Foot {
   readonly node: NodeInfo;
-  readonly boxes: readonly Block[];
+  boxes: readonly Block[] = [];
+  private readonly seen: BrokenCourse;
   /** The dungeon the player plays in, or null on a node's land; the Breach's run, or null anywhere else. */
   readonly dungeon: InDungeon | null;
   readonly run: InBreach | null;
@@ -148,14 +151,15 @@ export class Foot {
   ) {
     this.context = context;
     this.node = node;
-    [this.boxes, this.text, this.dungeon, this.seas] = [opened.boxes, opened.text, opened.dungeon, opened.seas];
+    [this.text, this.dungeon, this.seas] = [opened.text, opened.dungeon, opened.seas];
+    this.seen = seenCourse(opened, node, (blocks) => (this.boxes = blocks));
     [this.run, this.launchedFor] = [opened.run ?? null, opened.launchedFor ?? null];
     this.module = people.module;
     people.held.entrances.namesFrom(people.module, node);
     const felt = opened.dungeon?.layout && cameraFelt(opened.dungeon.layout, () => context.walker.player.body.z);
     const land = opened.groundAt ?? context.groundAt;
     this.land = land;
-    [this.groundAt, this.camera] = felt ? [felt.line, felt] : [land, { ground: land, roof: null }];
+    [this.groundAt, this.camera] = felt ? [felt.line, felt] : [land, { ground: land, roof: opened.roof ?? null }];
     this.link = parts.link;
     this.fight = parts.fight;
     this.player = new PlayerFight(parts.fight, parts.combat, context.walker);
@@ -194,7 +198,7 @@ export class Foot {
     rules: { combat: CombatRules; roster: readonly FoeType[] },
     open: (heard: Heard, session: string | null) => Promise<Opened>,
   ): Promise<Foot> {
-    const { players, heard: hearer, received } = hearing(context.forge);
+    const { players, heard: hearer, received } = hearing(context.forge, context.movement, node);
     const held: Held = { gear: null, alone: null, ...unheard() };
     const online = context.rooms !== null;
     const asked = online ? [] : context.foesAsked;
@@ -226,15 +230,10 @@ export class Foot {
       readonly gear?: { gear: GearState | null };
     } = {},
   ): Promise<Foot> {
-    const { movement } = context;
     const rules = await rulesOf(context);
     const boxes = place.boxes ?? [];
-    movement.setCourse(boxes);
-    rules.combat.setCourse(boxes);
-    if (!movement.setHeights(grid) || !rules.combat.setHeights(grid)) throw new Error('the ground did not load');
-    const [x, y] = node.spawns[0] ?? node.centre;
-    stand(context, x, y, place.facing ?? 0, false);
-    const { players, heard, received } = hearing(context.forge);
+    standOnGrid(context, rules.combat, node, grid, { boxes, facing: place.facing ?? 0 });
+    const { players, heard, received } = hearing(context.forge, context.movement);
     // The place's own holder of the gear, which its room's word fills, is the one the figure is dressed from.
     const held: Held = Object.assign(place.gear ?? { gear: null }, { alone: null }, unheard());
     // Each snapshot is heard as a node's is, so a deck's fallen and their revives show as on land.
@@ -256,9 +255,9 @@ export class Foot {
     return gearInRoom(this.link, this.held.gear, (ask) => this.fight.askGear(ask), { forge, dress: walker.you.dress });
   }
 
-  /** Whether the place has no land's map: a dungeon, or a Breach's run over the dark. */
+  /** Whether the place has no land's map: a dungeon, a Breach's run over the dark, or a home's or a cabin's room. */
   get mapless(): boolean {
-    return this.dungeon !== null || this.run !== null;
+    return this.dungeon !== null || this.run !== null || this.node.dwelling !== undefined;
   }
 
   /** Whether the player has fallen and waits to respawn. */
@@ -317,6 +316,7 @@ export class Foot {
     const { feel } = this;
     // The tumble starts the way the figure was last drawn facing (the aim, while aiming).
     walker.fall = this.falling.figure(fight.standing, walker.player.body, walker.you.facing);
+    this.seen.setBroken(this.held.broken);
     const blocks = withBlocks(this.boxes, this.outpost?.walls, this.context.cameraBlocks);
     // Fallen in a Breach, the camera follows a living member of the company (followCamera.ts) after the player's fall.
     const breach = { run: this.run !== null, seen: this.held.breach, player: fight.player };

@@ -183,8 +183,7 @@ fn roles_ranks_types_and_factions_read_back_by_number() {
     }
     assert_eq!(Rank::from_number(0), None);
     let numbers: Vec<u8> = ROSTER.iter().map(|foe| foe.number).collect();
-    let wanted: Vec<u8> = (1..=49).chain([foes::roster::OLD_SALTWORM]).collect();
-    assert_eq!(numbers, wanted, "numbered 1 to 49 in order, then the Old Saltworm's 54");
+    assert_eq!(numbers, (1..=54).collect::<Vec<u8>>(), "numbered 1 to 54 in order");
     assert_eq!(foe_type(0), None);
     let tithe = faction(1).unwrap();
     assert_eq!((tithe.name, tithe.side()), ("The Grey Tithe", Side::Faction(1)));
@@ -206,7 +205,7 @@ fn roles_ranks_types_and_factions_read_back_by_number() {
         ["Husk", "Flicker", "Idol", "Ravager", "Bulwark", "Heart"].into_iter().chain(breach).collect::<Vec<_>>()
     );
     assert_eq!((lattice.types(Domain::Deck).count(), lattice.screens), (0, false), "on land only, never screened");
-    assert_eq!(FACTIONS.len(), 2);
+    assert_eq!(FACTIONS.len(), 3);
     assert_eq!(spawn(foe_type(14).unwrap(), Rank::Major, 0.0, 0.0, 0.0).0.weight, Weight::Medium);
 }
 
@@ -260,4 +259,25 @@ fn the_old_saltworm_is_a_miniboss_that_lunges_sweeps_charges_and_leaps_and_never
     assert_eq!(worm.side(), foe_type(foes::roster::RUNNER).unwrap().side(), "beside the Warrens' own");
     let plain = foe_type(foes::roster::ENFORCER).unwrap().numbers(Rank::Elite, 1);
     assert_eq!(&plain.shapes[..], &[Shape::Slam, Shape::Sweep][..], "any other type throws its role's");
+}
+
+#[test]
+fn wildlife_bite_bare_on_land_rats_and_bats_minor_spiders_and_scorpions_minor_or_major() {
+    use foes::roster::{GIANT_BAT, GIANT_RAT, GIANT_SCORPION, GIANT_SPIDER};
+    let wildlife = faction(foes::factions::WILDLIFE).unwrap();
+    assert_eq!((wildlife.number, wildlife.name, wildlife.screens), (4, "Wildlife", false));
+    let land: Vec<&str> = wildlife.types(Domain::Land).map(|foe| foe.name).collect();
+    assert_eq!(land, ["Giant Rat", "Giant Bat", "Giant Spider", "Giant Scorpion"]);
+    assert_eq!(wildlife.types(Domain::Deck).count(), 0, "on land only");
+    let minor = [Rank::Minor];
+    let low = [Rank::Minor, Rank::Major];
+    for (number, ranks) in [(GIANT_RAT, &minor[..]), (GIANT_BAT, &minor), (GIANT_SPIDER, &low), (GIANT_SCORPION, &low)]
+    {
+        let foe = foe_type(number).unwrap();
+        assert_eq!((foe.faction, foe.domain, foe.ranks), (4, Domain::Land, ranks), "{}", foe.name);
+        assert_eq!((foe.right, foe.left), ("", ""), "{} fights bare", foe.name);
+        let (fighter, _) = spawn(foe, Rank::Minor, 0.0, 0.0, 0.0);
+        assert_eq!(fighter.side, Side::Faction(4));
+        assert!(foe.numbers(Rank::Minor, 1).shapes.is_empty(), "a Minor {} throws no telegraphed blow", foe.name);
+    }
 }

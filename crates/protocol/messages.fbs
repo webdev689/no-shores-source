@@ -68,9 +68,10 @@ table Input {
 // in the naval crate's numbers (crates/naval/src/wire.rs), and no points. Off the helm, a step of the player's walk on
 // its deck instead: its controls in the movement crate's order and its number, 1, 2, 3 and so on from the helm left. Or
 // the helm left (1), or taken again at the wheel (2), or a chase (3): the hostile ship it chases by that ship's number,
-// `chase`, 0 for none. Or an ask: its repair by a port city (1), to board a captain who struck (2), to leave the
-// captain's deck once its goals are met (3), or the held map raised at the helm (4), told to a sailing lesson. A
-// course asked with `travel` takes the ship anywhere at sea by the held map (crates/room/src/sea_travel.rs).
+// `chase`, 0 for none; or the helm left at the cabin's doors, back up from the cabin (4). Or an ask: its repair by a
+// port city (1), to board a captain who struck (2), to leave the captain's deck once its goals are met (3), or the held
+// map raised at the helm (4), told to a sailing lesson. A course asked with `travel` takes the ship anywhere at sea by
+// the held map (crates/room/src/sea_travel.rs).
 table Course {
   points: [double];
   pace: ushort;
@@ -701,6 +702,9 @@ table Snapshot {
   boss_ring: [double];
   // On land, every player's horse standing or galloping (Horse), whole in each snapshot; none ridden or away.
   horses: [Horse];
+  // In a dungeon's room, what a hit breaks there broken (crates/room/src/breakables.rs): a bit each in the room's order,
+  // the hidden vault's walls first, eight to a byte, lowest bit first; sent whole in each snapshot. Empty with none.
+  broken: [ubyte];
   // In the Saltworm Warrens' run at Elite, its hollow wall once it has given way (crates/room/src/saltfang.rs): its
   // foot's x, y and z, the way it faces into its room (radians clockwise from north), and 1. Empty while it stands,
   // so no page knows where it is, and in any other room.

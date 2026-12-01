@@ -1,6 +1,7 @@
 name: lattice
 
-# Renders the Lattice's foes, every move from all five views, and its death wave (tools/lattice/), and publishes them
+# Renders the Lattice's foes, every move from all five views, and its death wave (tools/lattice/), and Wildlife's beasts
+# (tools/beasts/), and publishes them
 # to R2 beside the forge's published renders with the repository's Cloudflare token, only when a run is asked for. A
 # job a move renders in parallel; one job lays them all in and publishes, and its log ends with the forge's manifest
 # on one line, which a commit then takes into content/forge/renders.json. A run is asked for by a push that changes
@@ -84,7 +85,7 @@ jobs:
         run: |
           pip install --require-hashes --only-binary=:all: -r tools/lattice/requirements.txt
       - name: Check the publisher lays renders in
-        if: matrix.foe == 'wave'
+        if: matrix.check
         run: python -I tools/test_forge_lattice.py
       - name: Pull the forge's tables
         run: python -I tools/forge_publish.py pull
@@ -93,11 +94,14 @@ jobs:
         env:
           FOE: ${{ matrix.foe }}
           MOVE: ${{ matrix.move }}
+          BEAST: ${{ matrix.beast || false }}
           SAMPLES: ${{ inputs.samples || '32' }}
         run: |
           start=$(date +%s)
           if [ "$FOE" = wave ]; then
             python -I ../lattice/wave.py --samples "$SAMPLES" --out "$RUNNER_TEMP/lattice/$MOVE"
+          elif [ "$BEAST" = true ]; then
+            python -I ../beasts/render.py --beast "$FOE" --samples "$SAMPLES" --out "$RUNNER_TEMP/lattice/$MOVE"
           else
             python -I ../lattice/render.py --enemy "$FOE" --anims "$MOVE" --samples "$SAMPLES" \
               --out "$RUNNER_TEMP/lattice/$MOVE"

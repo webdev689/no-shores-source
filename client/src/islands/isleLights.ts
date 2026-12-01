@@ -4,7 +4,7 @@
 import { coalsFire, type FirePlace, type LampPlace, lanternLamp } from '../sky/lamps.ts';
 import { type KitPack, MODULE_NAMES, PARTS, VERTEX_BYTES } from './isleModules.ts';
 import type { IslePlacement, IsleShown } from './islePlan.ts';
-import { placedPoint } from './isleView.ts';
+import { placedPoint } from './islePlaced.ts';
 
 /** The box round a module's ember in its own frame: its low corner, then its high. */
 export type EmberBox = readonly [number, number, number, number, number, number];
