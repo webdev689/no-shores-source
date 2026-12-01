@@ -1,6 +1,7 @@
 // What the game draws of the patrols' dungeons: a patrol's entrances among its land's drawers, and a dungeon as its own
 // scene, its figures lit by its torches; and a Breach's run, its spaces over the dark as the event props draw them,
 // under its own sky and lamps.
+import { layHollow } from './hollowMesh.ts';
 import { cityClimate } from '../city/plan.ts';
 import { EVENT_LAMPS, carriedLight, lampsRound } from '../sky/lamps.ts';
 import { runLightAt, runSky, undergroundSky } from './breachLook.ts';
@@ -186,7 +187,9 @@ export class DungeonDrawers {
     this.view.setCache(mission ? null : foot.held.cache);
     this.view.setFinds(foot.finds.drawn);
     const laid = this.piecesLaid();
-    this.view.setPieces(laid?.lay ?? null, laid?.key ?? '', laid?.lights);
+    // The Warrens' hollow wall, once it has given way, broken open where it stood (`hollowMesh.ts`).
+    const hollow = foot.held.hollow?.open && foot.dungeon ? layHollow(foot.dungeon.layout, foot.held.hollow) : null;
+    this.view.setPieces(laid?.lay ?? hollow, laid?.key ?? (hollow ? 'hollow' : ''), laid?.lights);
     this.view.setEncounter(foot.held.encounter);
     const { figures } = shown;
     const light = (point: readonly [number, number, number]) => this.view.lightAt(point, time);
