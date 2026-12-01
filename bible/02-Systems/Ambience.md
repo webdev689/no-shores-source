@@ -110,8 +110,12 @@ its every sound a Freesound recording the owner picked
   before its plate does, the last falling with the music into the black; they fall 8 dB under each of the teller's
   lines. While a reel plays the world's own ambience is drawn back to 0.15, and comes back as the view does.
 - **Beds.** A recording played over and over, 14 to 30 s at a time from a point drawn anew, each play fading into
-  the next over 4 s at equal power, so a short one (the rain's patter, Saltmere's gutters) is never heard coming round
-  from the same start; one shorter than 8 s loops on itself instead, so no copies of it overlap. A bed is wide
+  the next over 4 s at equal power, begun half a second before its fade so a late tick never cuts the last mid-fade;
+  a short one (the rain's patter, Saltmere's gutters) is never heard coming round from the same start, and one its
+  stretch would hear whole begins at a point drawn anew and plays to its end. One shorter than 8 s loops on itself
+  instead, so no copies of it overlap. A long recording comes a megabyte at a time, its last part the file's last
+  whole megabyte, so no short tail is ever a bed's play on its own, looped. The prologue's recorded beds begin each
+  play anew too. A bed is wide
   about the ear or stands at a point through a panner: the nearest shore, the harbour, the nearest river within 400 m,
   or a city's streets; where there is no such place near, it is silent. Each breathes on slow waves that never come
   round within an hour. Wind, grass and leaves gust: a gust swells them, wandering without a beat.
