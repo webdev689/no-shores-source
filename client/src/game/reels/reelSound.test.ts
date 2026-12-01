@@ -414,3 +414,44 @@ test("while the reel's time stands still its score and beds fall quiet, and come
   // Past every fall, so each song player's own clock lets it go.
   music.audio.currentTime += 1;
 });
+
+test("a slow device's frames move the reel as far as its score's clock, so the score never stops to be begun again", () => {
+  const world = fakeAudio('world');
+  const music = fakeAudio('music');
+  const reel = reels.expanse;
+  assert.ok(reel);
+  const scene = { blackIn: BLACK_IN_S, rise: RISE_S, blackOut: BLACK_OUT_S };
+  const plan = soundPlan(reel, timeReel(reel, typedSeconds, LAST_HOLD_S - LINE_GAP_S), scene);
+  const sound = new ReelSound({
+    soundOut: () => ({ audio: world.audio, out: world.out }) as never,
+    musicOut: () => ({ audio: music.audio, out: music.out }) as never,
+    duck: () => undefined,
+    play: (() => null) as never,
+    prefetch: () => undefined,
+    release: () => undefined,
+  });
+  sound.begin(plan, INTO_S + BLACK_IN_S);
+  sound.start();
+  // Each frame capped at 0.1 s while 0.125 s pass on the clocks (FRAME_MOST_S, a stall each frame), as the player
+  // steps.
+  const steps: number[] = [];
+  const frame = () => {
+    const step = typeof sound.step === 'function' ? sound.step(0.1) : 0.1;
+    steps.push(step);
+    sound.frame(step);
+    world.audio.currentTime += 0.125;
+    music.audio.currentTime += 0.125;
+  };
+  for (let nth = 0; nth < 4; nth++) frame();
+  const begun = music.nodes.filter((each) => each.kind === 'gain').length;
+  for (let nth = 0; nth < 400; nth++) frame();
+  const gains = music.nodes.filter((each) => each.kind === 'gain').length;
+  sound.stop();
+  music.audio.currentTime += 1;
+  assert.ok(
+    steps.slice(4).every((step) => Math.abs(step - 0.125) < 1e-9),
+    "the reel moved as far as the score's clock",
+  );
+  assert.equal(gains, begun, 'never begun again');
+  music.audio.currentTime += 1;
+});

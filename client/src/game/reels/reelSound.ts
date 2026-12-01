@@ -128,6 +128,8 @@ export class ReelSound {
   private drift = 0;
   /** The part of it come by jumps, not a slow device's creep: a stall, the reel held still, a clock stopped. */
   private jolted = 0;
+  /** The music's clock at the last step (`step`), null before its score sounds. */
+  private stepAt: number | null = null;
 
   constructor(parts: ReelSoundParts) {
     this.parts = {
@@ -212,6 +214,18 @@ export class ReelSound {
     if (seconds <= 0 || !running) return;
     if (Math.abs(this.jolted) < OUT_OF_STEP_S && Math.abs(this.drift) < CREEP_S) return;
     this.dropMusic(STOP_S);
+  }
+
+  /** How far the reel moves this frame: as far as its score's clock has run while the score sounds and the reel
+   *  moves, so a frame cut short (`FRAME_MOST_S`) never leaves the pictures behind their music for the score to be
+   *  begun again; else the frame's own `seconds`, none while the reel is held. */
+  step(seconds: number): number {
+    const music = this.fell ? null : this.music;
+    const last = this.stepAt;
+    this.stepAt = music ? music.audio.currentTime : null;
+    const stopped = music?.audio.state === 'suspended' || music?.audio.state === 'closed';
+    if (seconds <= 0 || !music || last === null || stopped) return seconds;
+    return Math.max(0, music.audio.currentTime - last);
   }
 
   /** Whether it still sounds. */
