@@ -43,6 +43,7 @@ pub mod flotsam;
 mod foes;
 pub mod friendlies;
 mod garrison;
+mod gathering;
 mod grants;
 mod guild_book;
 mod guild_room;
