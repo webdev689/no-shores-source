@@ -13,7 +13,9 @@ space as the cast is, the same in every view; the page lays what each casts from
   thrown onto the front foot, followed through low across the body; the other fist holds its grip at the hip. Their
   twins on the move walk under them. The lashes are the page's, drawn from each fist.
 
-Points and ways are in body space, as poses.py's: the ground under the body, +X its left, -Y ahead, +Z up."""
+Points and ways are in body space, as poses.py's: +X the body's left, -Y ahead, +Z up. The hands' places are taken
+from the ground under the body (`_lifted`), as the page and the room take them, however far the stance moves the
+root to set the feet down."""
 import math
 
 from mathutils import Matrix, Vector
@@ -28,12 +30,12 @@ MOVES = {'hover': 4, 'suncall': 4, 'lashr': 4, 'lashl': 4}
 # right, 0.55 ahead, 1.35 up, the palm ahead
 AIMED = Vector((-0.28, -0.55, 1.35))
 # each key of the hover: the palm's place off the aimed point, the spark's size (0 none, 1 to 3) and the chest's lean
-# (degrees forward). Thrust as the orb leaves, drawn back a hand, gathering, gathered
+# (degrees forward). Thrust as the orb leaves, at the arm's full reach, drawn back a hand, gathering, gathered
 HOVER_KEYS = [
-    ((0.0, -0.10, 0.02), 3, 8),
+    ((0.0, 0.0, 0.02), 3, 8),
     ((0.0, 0.16, 0.05), 0, -6),
     ((0.0, 0.08, 0.02), 1, -2),
-    ((0.0, 0.02, 0.0), 2, 2),
+    ((0.0, 0.04, 0.0), 2, 2),
 ]
 HOVER_FINGERS = (0.0, -0.3, 1.0)   # the aimed hand's fingers up and a little ahead, its back toward the body
 HOVER_BACK = (0.0, 1.0, 0.1)
@@ -78,6 +80,17 @@ def _mirror(v):
     return Vector((-v[0], v[1], v[2]))
 
 
+def _lifted(p, point):
+    """A body-space point at `point`'s height above the ground under `p`, not above its root: grounding moves the
+    root up or down to set the feet down, and the root turns about the vertical alone."""
+    return Vector(point) - Vector((0.0, 0.0, p.root_loc.z))
+
+
+def _mirrored(rot):
+    """A pose's joint turns on the other side, as poses.py mirrors a step."""
+    return {j.replace('_L', '_X').replace('_R', '_L').replace('_X', '_R'): (x, -y, -z) for j, (x, y, z) in rot.items()}
+
+
 def _stance(rot, yaw, base=None):
     """A stance of `rot`'s degrees, joint by joint, over `base` (the rest pose with none)."""
     pose = dict(base or {})
@@ -98,7 +111,7 @@ def hover(frame, view, yaw):
     """A key of the hover (`HOVER_KEYS`): hanging in the air, the right hand aimed, the spark in its palm."""
     off, spark, lean = HOVER_KEYS[frame]
     p = _stance({**HANGING, 'chest': (lean, 0, -4), 'spine': (-4, 0, 0)}, yaw)
-    palm = AIMED + Vector(off)
+    palm = _lifted(p, AIMED + Vector(off))
     _open_hand(p, 'R', palm, HOVER_FINGERS, HOVER_BACK, ELBOW_OUT)
     gear = {'fist': {'L': False, 'R': False}}
     if spark:
@@ -114,24 +127,27 @@ def suncall(frame, view, yaw):
     legs = {**CALL_LEGS, **(TOES if toes else {})}
     p = _stance({**legs, 'spine': (spine, 0, 0), 'chest': (chest, 0, 0), 'neck': (neck, 0, 0),
                  'head': (head, 0, 0)}, yaw)
-    _open_hand(p, 'R', palm, fingers, back, ELBOW_OUT)
-    _open_hand(p, 'L', _mirror(palm), _mirror(fingers), _mirror(back), _mirror(ELBOW_OUT))
+    _open_hand(p, 'R', _lifted(p, palm), fingers, back, ELBOW_OUT)
+    _open_hand(p, 'L', _lifted(p, _mirror(palm)), _mirror(fingers), _mirror(back), _mirror(ELBOW_OUT))
     return p, {'fist': {'L': False, 'R': False}}
 
 
 def lash(side):
-    """A crack of the lashes from `side`'s fist ('R' or 'L'), the other holding its grip at the hip."""
+    """A crack of the lashes from `side`'s fist ('R' or 'L'), the other holding its grip at the hip. The legs are the
+    cast's, laid in place of the guard's as the cast lays them; the left fist's crack is the right's whole stance
+    mirrored."""
     other = 'L' if side == 'R' else 'R'
     flip = (lambda v: Vector(v)) if side == 'R' else _mirror
 
     def key(frame, view, yaw):
         grip, turn, lean, legs = CRACK_KEYS[frame]
-        turn = turn if side == 'R' else -turn
-        p = _stance({**legs, 'chest': (lean, 0, turn)}, yaw, GUARD)
+        base = {**GUARD, **legs}
+        p = _stance({'chest': (lean, 0, turn)}, yaw, base) if side == 'R' else \
+            _stance({'chest': (lean, 0, -turn)}, yaw, _mirrored(base))
         elbow = ELBOW_UP if frame == 0 else ELBOW_OUT
-        poses.grip(p, side, tuple(flip(_body(grip))), tuple(flip((0.0, -0.2, -1.0))), tuple(flip(elbow)))
+        poses.grip(p, side, tuple(_lifted(p, flip(_body(grip)))), tuple(flip((0.0, -0.2, -1.0))), tuple(flip(elbow)))
         held = _body((GRIP_REST[0], GRIP_REST[1], GRIP_REST[2] - OTHER_LOWERED))
-        poses.grip(p, other, tuple(_mirror(held) if side == 'R' else held), (0.0, -0.4, -1.0),
+        poses.grip(p, other, tuple(_lifted(p, _mirror(held) if side == 'R' else held)), (0.0, -0.4, -1.0),
                    tuple(_mirror(ELBOW_OUT) if side == 'R' else ELBOW_OUT))
         return p, {'fist': {'L': True, 'R': True}}
     return key
