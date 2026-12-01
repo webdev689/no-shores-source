@@ -271,19 +271,20 @@ The `lattice` workflow renders Wildlife's beasts too, a job a beast (`jobs.py`),
 `tools/lattice/render-request.txt`, whose first line names the foes (not when it is `main`'s own, as for the
 figures), or by hand on `main`. Its actions are pinned by
 commit, as `ci.yml`, `pages.yml` and `rooms.yml` pin theirs. A job plans one render job for each move of each foe asked
-for, one for each beast asked for, and one for the wave where a Lattice foe is asked for or none is named
-(`tools/lattice/jobs.py`); the first checks the publisher, and they render in parallel without the token, and one job
-pulls the tables, lays them all in (`lattice`), adds them to what is published and ends its log with the manifest. A
-first line `publish-from <run id>` renders nothing: the publish job checks that earlier run is this workflow's own, run
-on this repository by a push or by hand, downloads its `lattice-*` artifacts (while GitHub keeps them) and lays them
-into the tables as published now, those `main`'s `content/forge/renders.json` names (the publish job starts from it, not
-the branch's), refusing a body whose name is not lower-case letters and underscores, so the forge's own changes to the
-tables never need the Lattice rendered again. The forge's runs share one concurrency group (`forge`): one runs at a
-time, and GitHub keeps one more waiting, so a newer run that waits replaces an older one still waiting. The Lattice's
-publish job is in no group, so no forge run cancels it while it waits: every object either uploads is named by its own
-hash, so the two may publish at once. Each installs only the exact wheels its requirements name by their hashes (the
-forge `tools/forge/tools/sprite-forge/artbirds-requirements.txt`, the Lattice `tools/lattice/requirements.txt`: the
-forge's wheels, SciPy among them, and nothing more), and its checkout keeps no git credential.
+for (the Old Saltworm, `saltworm`, among them, which plans no wave), one for each beast asked for, and one for the wave
+where a Lattice foe is asked for or none is named (`tools/lattice/jobs.py`); the first checks the publisher, and they
+render in parallel without the token, and one job pulls the tables, lays them all in (`lattice`), adds them to what is
+published and ends its log with the manifest. A first line `publish-from <run id>` renders nothing: the publish job
+checks that earlier run is this workflow's own, run on this repository by a push or by hand, downloads its `lattice-*`
+artifacts (while GitHub keeps them) and lays them into the tables as published now, those `main`'s
+`content/forge/renders.json` names (the publish job starts from it, not the branch's), refusing a body whose name is not
+lower-case letters and underscores, so the forge's own changes to the tables never need the Lattice rendered again. The
+forge's runs share one concurrency group (`forge`): one runs at a time, and GitHub keeps one more waiting, so a newer
+run that waits replaces an older one still waiting. The Lattice's publish job is in no group, so no forge run cancels it
+while it waits: every object either uploads is named by its own hash, so the two may publish at once. Each installs only
+the exact wheels its requirements name by their hashes (the forge
+`tools/forge/tools/sprite-forge/artbirds-requirements.txt`, the Lattice `tools/lattice/requirements.txt`: the forge's
+wheels, SciPy among them, and nothing more), and its checkout keeps no git credential.
 
 The tools that fit the forge to Daggerfall's sprites (`fit.py`, `colour.py`, the `*Reference.mjs` readers) and the
 doll and class-look tools need Daggerfall's files and DFO's game code, so they do not run here. The wardrobe's garments
