@@ -145,7 +145,7 @@ export class Hud {
   private passage: string | null = null;
   /** While a cutscene holds the view: the use prompt, the toasts and a gate's offer stand aside. */
   quiet = false;
-  private wheel = false;
+  private wheel: string | null = null;
   private besides: () => Besides = () => ({ fight: false, bossed: false, speaking: false, map: false });
   private respawnWanted: () => void = () => undefined;
   private markChosen: (id: string) => void = () => undefined;
@@ -185,8 +185,9 @@ export class Hud {
 
   /** Shows the sea fight's readout, or hides it for none. */
   seaFight(model: SeaFightModel | null): void {
-    // shortcut: a view too narrow for the bars beside the compass (under 908 px) runs them under it; stand the
-    // compass under them, as on foot, if the sea is played that narrow.
+    // shortcut: a view too narrow for the bars beside the compass (under 908 px) runs them under it, and the helm's
+    // step and fire chip under them into the card; stand the compass under them, as on foot, if the sea is played that
+    // narrow.
     this.fightModel = model;
     this.fight.update(model, now());
     // The ships' plates keep under the card, as under the compass.
@@ -282,8 +283,8 @@ export class Hud {
     this.passageWanted = take;
   }
 
-  /** Offers the helm at its wheel, or takes the offer away. */
-  wheelOffer(shown: boolean): void {
+  /** Offers the helm at its wheel, or a cabin's doors, in their words, or takes the offer away. */
+  wheelOffer(shown: string | null): void {
     this.wheel = shown;
   }
 
@@ -378,7 +379,7 @@ export class Hud {
         },
       },
       statusNode(view, this.status),
-      this.wheel && offerNode(ui, 'hud:wheel', `Take the helm  ${boundWord('use')}`, () => this.wheelWanted()),
+      this.wheel !== null && offerNode(ui, 'hud:wheel', `${this.wheel}  ${boundWord('use')}`, () => this.wheelWanted()),
       !this.quiet && this.passage !== null && offerNode(ui, 'hud:passage', this.passage, () => this.passageWanted()),
       this.panel && shipPanelNode(ui, this.panel, () => this.manageWanted()),
       // Under the menu, death's words and the veil, which cover them.

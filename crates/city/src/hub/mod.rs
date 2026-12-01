@@ -14,6 +14,7 @@ mod folk;
 mod ground;
 mod hall;
 mod harbour;
+pub mod homes;
 mod placing;
 pub mod plants;
 mod ring;
@@ -144,7 +145,9 @@ pub fn overlook(ground: &Ground, frame: &Frame, bounds: [f64; 4]) -> Social {
     let (ways, mut posts) = folk::life(frame, &laid);
     posts.extend(dress::walkers_places(&dressed, &laid, &ways, frame.level));
     let plants = plants::plants(&laid.solids);
+    let homes = homes::homes(frame, &laid);
     Social {
+        homes,
         bounds,
         level: frame.level,
         ring,

@@ -1,4 +1,4 @@
-//! A dungeon read for a browser: its layout, named and laid alike everywhere, each field consistent with the rest.
+//! The dungeon door's tests: the layout a page reads, its agreement with the browser's, and the rooms it opens.
 
 use super::dungeon_json;
 use serde_json::Value;
@@ -101,6 +101,7 @@ fn a_dungeon_answers_every_field_of_the_pages_layout_each_consistent_with_the_re
                 "arrival",
                 "balustrades",
                 "boxes",
+                "breakables",
                 "cell",
                 "cellLooks",
                 "ceilings",
@@ -166,6 +167,13 @@ fn a_dungeon_answers_every_field_of_the_pages_layout_each_consistent_with_the_re
                 assert!((0.0..=5.0).contains(&numbers[3].as_f64().unwrap()), "a kind of the six");
             }
             assert_eq!(laid["boxes"].as_array().unwrap().len(), native.boxes().len());
+            // The hidden vault's walls first, a cracked wall each, as the room's breakables are listed.
+            let walls = native.hidden_walls();
+            let breakables = laid["breakables"].as_array().unwrap();
+            for (read, wall) in breakables.iter().zip(&walls) {
+                assert_eq!(*read, serde_json::json!([0, wall]), "a cracked wall and its box");
+            }
+            assert!(breakables.len() >= walls.len() && !walls.is_empty());
             assert_eq!(laid["props"].as_array().unwrap().len(), native.props.len());
             let landmarks = laid["landmarks"].as_array().unwrap();
             assert_eq!(landmarks.len(), native.landmarks.len());
@@ -262,6 +270,7 @@ fn a_missions_run_reads_as_the_layout_its_room_plays_with_its_fights_where_the_r
     assert_eq!(mission["blockLooks"], serde_json::json!([0, 0, 0, 0, 1]));
     assert_eq!(mission["squares"], serde_json::json!(native.squares), "each block's square, in the way's order");
     assert_eq!(mission["blockCells"], serde_json::json!(dungeon::BLOCK_CELLS));
+    assert!(laid["breakables"].is_array(), "what a hit breaks, as its room stands it");
     // The room its run opens stands each fight in the room the page names for it, in the same order.
     let ask = br#"{"dungeon":{"mission":"mission-1"},"tier":0,"minute":29000000}"#;
     assert!(crate::run_door::open_run(ask, b""));

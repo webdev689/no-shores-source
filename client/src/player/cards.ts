@@ -1,9 +1,13 @@
 import type { GlowElement, GlowField, GlowLook } from '../elementGlow.ts';
 import { type Colours, onRamp } from '../forge/compose.ts';
 import { cosmeticRamp } from '../forge/cosmetics.ts';
+import { EMBERS, marksOf, padForEmbers, unmarked } from '../forge/dyeMotion.ts';
+
+/** A glow field's texel no weapon is near (`glowField`): what an embers card's grown field is filled with. */
+const FAR_FIELD = [255, 0, 0, 255];
 import { TRIM_ALPHA, coverSteps, coversOf } from '../forge/coverLight.ts';
 import { type DyeTable, PaletteSnap, type Rgb } from '../forge/dyes.ts';
-import { type Figure, type ForgeLooks, HORSE_LAYER, layersOf, mirroredGear } from '../forge/looks.ts';
+import { type Figure, type ForgeLooks, HORSE_LAYER, layersOf, mirroredGear, mirroredHair } from '../forge/looks.ts';
 import type { HairColours, RaceSkins } from '../forge/skins.ts';
 import { ForgeStore } from '../forge/store.ts';
 import { RETRY_AFTER_MS } from '../forge/stripCache.ts';
@@ -24,6 +28,8 @@ export interface Card {
   readonly height: number;
   readonly root: readonly [number, number];
   readonly glow?: { readonly texture: GPUTexture; readonly look: GlowElement };
+  /** The motions of the moving dyes its picture is marked with, a bit each (`marksOf`); none for a still picture. */
+  readonly moves?: number;
 }
 
 /** One card to draw: where its feet stand (world metres), whether it is mirrored, its flash as it is struck (its stage,
@@ -128,6 +134,7 @@ type Dressed = {
   readonly ramps: Record<string, readonly Rgb[]>;
   readonly whole: string[];
   readonly trimmed: string[];
+  readonly moves: Record<string, number>;
   readonly stem: string;
 };
 
@@ -195,7 +202,9 @@ export class Cards {
 
   /** A figure's frame as plain pixels, for a page to draw rather than the scene: composed now, never kept. Given
    *  `alone`, one or more of its layers, those are drawn by themselves: a weapon in hand whole, with no hand over its
-   *  grip, or a horse without its rider. Given `flip`, the view is drawn mirrored, its gear kept on its own sides. */
+   *  grip, or a horse without its rider. Given `flip`, the view is drawn mirrored, its gear kept on its own sides.
+   *  A moving dye's texels stay marked (`dyeMotion.ts`) only when `moving`, for a page that draws them moving; any
+   *  other page's picture of the dye is still. */
   async picture(
     dress: Dress,
     anim: string,
@@ -203,16 +212,23 @@ export class Cards {
     frame = 0,
     alone?: string | readonly string[],
     flip = false,
+    moving = false,
   ): Promise<Picture | null> {
     const own = this.looks.bodies[dress.body];
     const layers = own?.layers ?? {};
     const dressed = figureOf(dress, layers, anim);
     const held = [dress.outfit.right, dress.outfit.left];
-    const figure = flip ? { ...dressed, gear: mirroredGear(dressed.gear, anim, layers, held) } : dressed;
-    const { ramps, whole, trimmed } = layerRamps(figure.gear, dress.outfit, this.looks, this.dyes);
+    const figure = flip
+      ? {
+          ...dressed,
+          gear: mirroredGear(dressed.gear, anim, layers, held),
+          hair: mirroredHair(dressed.hair, anim, layers),
+        }
+      : dressed;
+    const { ramps, whole, trimmed, moves } = layerRamps(figure.gear, dress.outfit, this.looks, this.dyes);
     const only = typeof alone === 'string' ? [alone] : alone;
     // Through the composer the world's frames take, so a page's picture is composed off the page's thread too.
-    const job = { figure, anim, view, frame, ramps, whole, trimmed, glow: 0, alone: only } as const;
+    const job = { figure, anim, view, frame, ramps, whole, trimmed, moves, glow: 0, alone: only } as const;
     const composed = await this.composer.compose(`picture ${anim} ${view} ${frame} ${only?.join() ?? ''}`, job, 'now');
     if (!composed) return null;
     const { width, height } = composed;
@@ -224,8 +240,13 @@ export class Cards {
           const from = (row * width + across) * 4;
           pixels.set(composed.pixels.subarray(from, from + 4), (row * width + width - 1 - across) * 4);
         }
+    if (!moving) unmarked(pixels);
     const root = flip ? ([width - 1 - composed.root[0], composed.root[1]] as const) : composed.root;
-    return { width, height, pixels, root };
+    const marks = moving ? marksOf(pixels) : 0;
+    if (!marks) return { width, height, pixels, root };
+    if (!(marks & EMBERS)) return { width, height, pixels, root, moves: marks };
+    const grown = padForEmbers(new Uint8Array(pixels.buffer), width, height, root);
+    return { ...grown, pixels: new Uint8ClampedArray(grown.pixels.buffer), moves: marks };
   }
 
   /** A layer in hand as the forge draws it large and alone (`weaponArtPath`), level with its business end to the
@@ -339,7 +360,8 @@ export class Cards {
     const gear = [...dressed.gear, ...carried];
     // A view drawn mirrored keeps each hip piece at its own hip, and what each fist holds in its own fist.
     const held = [dress.outfit.right, dress.outfit.left, ...carried];
-    return { ...dressed, gear: flip ? mirroredGear(gear, anim, layers, held) : gear };
+    if (!flip) return { ...dressed, gear };
+    return { ...dressed, gear: mirroredGear(gear, anim, layers, held), hair: mirroredHair(dressed.hair, anim, layers) };
   }
 
   private framed(
@@ -367,11 +389,12 @@ export class Cards {
     const { dyes, dye, coat } = dress.outfit;
     // The coat counts only where the move draws the horse; the barding is in the figure only there.
     const horse = layers[HORSE_LAYER]?.includes(anim) ? (coat ?? null) : null;
-    const { ramps, whole, trimmed } = layerRamps(figure.gear, dress.outfit, this.looks, this.dyes);
+    const { ramps, whole, trimmed, moves } = layerRamps(figure.gear, dress.outfit, this.looks, this.dyes);
     // The dye worn counts only where a layer takes it: each dye's ramp is one made once, so it is found by itself.
     const worn = cosmeticRamp(dye, this.dyes.palette);
     const dyed = worn && Object.values(ramps).includes(worn) ? dye : null;
-    return { figure, ramps, whole, trimmed, stem: JSON.stringify([figure, dyes, dyed, horse, anim]).slice(0, -1) };
+    const stem = JSON.stringify([figure, dyes, dyed, horse, anim]).slice(0, -1);
+    return { figure, ramps, whole, trimmed, moves, stem };
   }
 
   /** A figure's frame in a move and a view, composed `haste` if it is not kept or under way, and hurried if it is
@@ -389,7 +412,7 @@ export class Cards {
     haste: Haste = 'now',
     alone?: readonly string[],
   ): Card | 'coming' | null {
-    const { figure, ramps, whole, trimmed, key } = this.framed(dress, anim, view, frame, flip, glow, alone);
+    const { figure, ramps, whole, trimmed, moves, key } = this.framed(dress, anim, view, frame, flip, glow, alone);
     const kept = this.kept.get(key);
     if (kept !== undefined) {
       // Asked again, it is kept the longest of all.
@@ -406,10 +429,21 @@ export class Cards {
     this.failedAt.delete(key);
     this.composing.add(key);
     this.composer
-      .compose(key, { figure, anim, view, frame, ramps, whole, trimmed, glow, ...(alone && { alone }) }, haste)
+      .compose(key, { figure, anim, view, frame, ramps, whole, trimmed, moves, glow, ...(alone && { alone }) }, haste)
       .then((composed) => {
-        const card = composed && this.scene.card(composed.pixels, composed.width, composed.height, composed.root);
-        const field = composed?.field;
+        const moves = composed ? marksOf(composed.pixels) : 0;
+        // Embers rise past the outline: the picture, and its weapon's glow field with it, grown clear to hold them.
+        const sparks =
+          composed && moves & EMBERS
+            ? padForEmbers(composed.pixels, composed.width, composed.height, composed.root)
+            : null;
+        const shown = sparks ?? composed;
+        const made = shown && this.scene.card(shown.pixels, shown.width, shown.height, shown.root);
+        const card = made && moves ? { ...made, moves } : made;
+        const own = composed?.field;
+        const grownField = own && sparks ? padForEmbers(own.data, own.width, own.height, [0, 0], FAR_FIELD) : null;
+        const field =
+          own && grownField ? { data: grownField.pixels, width: grownField.width, height: grownField.height } : own;
         this.kept.set(
           key,
           card && field && glow ? { ...card, glow: { texture: this.scene.glow(field), look: glow } } : card,

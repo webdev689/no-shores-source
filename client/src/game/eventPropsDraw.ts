@@ -12,12 +12,14 @@ import { ShadowMap, farPlace, shadowLayouts } from '../shadow.ts';
 import { EVENT_LAMPS, type LampPlace } from '../sky/lamps.ts';
 import { skyUniformFor } from '../sky/skyUniform.ts';
 import { SAMPLES } from '../water/waterView.ts';
-import { type EventProp, OPENS, type PropModule, propLamps } from '../city/eventProps.ts';
+import { type EventProp, OPENS, propLamps } from '../city/eventProps.ts';
 import { loadModuleOf, loadModules, moduleNumber, moduleShape } from '../city/modules.ts';
+import { surfacesOf } from '../city/surfaces.ts';
 import { BannerCloth, type Hung } from './guild/bannerCloth.ts';
 import { STRIDE, packLips, packModule } from './eventPropsPack.ts';
 import { LOOK, PROPS_CAST_SHADER, PROPS_SHADER } from './eventPropsShader.ts';
 import { PYLON_MODULE, pylonModule } from './bossRingLook.ts';
+import { codeModule, codedLamps, codedModule } from './codedModules.ts';
 
 /** The most lip stations the drawer holds, over every module that opens. */
 const LIPS_MOST = 256;
@@ -31,7 +33,12 @@ const NO_LAMPS: readonly LampPlace[] = [];
 const NONE_DRAWN: readonly [EventProp, Made, number][] = [];
 /** The props whose canvas is the Tithe's grey, as its sails' is (its banner, its airship's); every other
  *  canvas is oiled tan. */
-const GREY_CANVAS: ReadonlySet<EventProp['module']> = new Set<PropModule>(['tithe-banner', 'tithe-airship']);
+const GREY_CANVAS: ReadonlySet<EventProp['module']> = new Set<EventProp['module']>([
+  'tithe-banner',
+  'tithe-airship',
+  // The unique Tithe Banner a home may hang (decor/uniqueLooks.ts).
+  'decor-tithe-banner',
+]);
 
 const VERTEX_LAYOUT: GPUVertexBufferLayout = {
   arrayStride: STRIDE,
@@ -42,8 +49,8 @@ const VERTEX_LAYOUT: GPUVertexBufferLayout = {
   ],
 };
 
-/** The modules made on the page rather than baked, by name: a boss ring's pylon. */
-const CODED: Readonly<Record<string, () => ReturnType<typeof pylonModule>>> = { [PYLON_MODULE]: pylonModule };
+// A boss ring's pylon is made on the page, as the dwellings' shells and furniture are (`codedModules.ts`).
+codeModule(PYLON_MODULE, pylonModule);
 
 /** A module's surfaces made ready to draw: its vertices and triangles (its crystal's last, from `crystalFrom`), its
  *  height and half its width across, and where its lips stand in the lips' list, if it opens the land. */
@@ -109,6 +116,8 @@ export class EventPropsDraw implements Drawer {
           buffer: { type: 'read-only-storage' },
         },
         { binding: 1, visibility: SHADER_STAGE.fragment, buffer: { type: 'read-only-storage' } },
+        { binding: 2, visibility: SHADER_STAGE.fragment, texture: { viewDimension: '2d-array' } },
+        { binding: 3, visibility: SHADER_STAGE.fragment, sampler: {} },
       ],
     });
     this.lips = device.createBuffer({
@@ -185,7 +194,7 @@ export class EventPropsDraw implements Drawer {
   /** The props the next frames draw (eventProps.ts), and the lamps their crystal lights. */
   set(props: readonly EventProp[]): void {
     this.props = props;
-    EVENT_LAMPS.current = props.length > 0 ? propLamps(props) : NO_LAMPS;
+    EVENT_LAMPS.current = props.length > 0 ? [...propLamps(props), ...codedLamps(props)] : NO_LAMPS;
   }
 
   /** Lets go of the modules `gone` names, made ready to draw before: a Breach's run's, once the player is out of it. */
@@ -203,9 +212,9 @@ export class EventPropsDraw implements Drawer {
   private madeOf(name: EventProp['module']): Made | null {
     const known = this.made.get(name);
     if (known) return known;
-    if (!this.ready && !CODED[name]) return null;
+    if (!this.ready && !codedModule(name)) return null;
     const number = moduleNumber(name);
-    const coded = CODED[name]?.() ?? null;
+    const coded = codedModule(name)?.() ?? null;
     const packed = coded ?? (number >= 0 ? packModule(number) : null);
     if (!packed) {
       // A group of its that failed to come is asked for again, a while after it failed.
@@ -278,11 +287,14 @@ export class EventPropsDraw implements Drawer {
       this.table?.destroy();
       const size = Math.max(4096, 2 ** Math.ceil(Math.log2(rows.byteLength)));
       this.table = this.gpu.device.createBuffer({ size, usage: BUFFER_USAGE.storage | BUFFER_USAGE.copyDestination });
+      const surfaces = surfacesOf(this.gpu);
       this.tableGroup = this.gpu.device.createBindGroup({
         layout: this.propsLayout,
         entries: [
           { binding: 0, resource: { buffer: this.table } },
           { binding: 1, resource: { buffer: this.lips } },
+          { binding: 2, resource: surfaces.view },
+          { binding: 3, resource: surfaces.sampler },
         ],
       });
     }

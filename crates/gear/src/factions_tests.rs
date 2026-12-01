@@ -60,7 +60,7 @@ fn the_factions_file_reads_whole() {
         let emblem = emblems().iter().find(|found| found.id == faction.emblem).expect("its emblem");
         assert_eq!(emblem.source, EmblemSource::Faction { faction: faction.id });
         let dye = cosmetics().iter().find(|found| found.id == faction.dye).expect("its dye");
-        assert_eq!((dye.kind, dye.source), (CosmeticKind::Dye, Source::Faction { faction: faction.id, rank: 2 }));
+        assert_eq!((dye.kind, &dye.source), (CosmeticKind::Dye, &Source::Package { faction: faction.id }));
         let slots: Vec<Slot> = wares(faction.id).iter().map(|named| named.kind.slot()).collect();
         let armour = [Slot::Head, Slot::Torso, Slot::Arms, Slot::Legs];
         assert_eq!(
@@ -213,15 +213,31 @@ fn the_reputation_boon_raises_a_chest_s_and_the_abyss_boon_s_reputation_too() {
 }
 
 #[test]
-fn ranks_keep_the_dye_then_leave_packages_without_end() {
+fn rank_two_gives_a_legendary_vestige_once_then_ranks_leave_packages_without_end() {
     let mut character = caped(3);
     let per_rank = factions().reputation_per_rank;
     character.allegiance.reputation[2] = per_rank;
     character.earn_due();
+    let held = character.vestiges.len();
     assert!(!character.keeps_emblem("veiled") && !character.keeps_cosmetic("veiled_dusk"), "rank 1 keeps nothing new");
     character.allegiance.reputation[2] = 2 * per_rank;
     character.earn_due();
-    assert!(character.keeps_cosmetic("veiled_dusk"), "rank 2");
+    let given: Vec<Rarity> = character.vestiges.values().skip(held).map(|(vestige, _)| vestige.rarity).collect();
+    assert_eq!(given, [Rarity::Legendary], "rank 2's Vestige");
+    assert!(!character.keeps_cosmetic("veiled_dusk"), "the dye is the packages' now");
+    character.earn_due();
+    assert_eq!(character.vestiges.len(), held + 1, "once ever");
+    // The owner's "Opens Legendary always": below the level a Legendary Vestige opens at, this one still does.
+    assert!(character.level() < crate::vestige::LEGENDARY_FROM, "a player below 18");
+    let (id, _) = character.vestiges.iter().last().map(|(id, kept)| (*id, kept.clone())).expect("the Vestige");
+    let opened = (0..20).all(|seed| {
+        let mut opener = character.clone();
+        let dice = Dice { seed, ..DICE };
+        let opened = opener.ask(Ask::Identify { vestige: id }, AT_COUNTER, &dice).is_ok();
+        let made = opener.items.iter().find(|(id, _)| !character.items.contains_key(*id)).map(|(_, (item, _))| item);
+        opened && made.is_some_and(|item| item.rarity == Rarity::Legendary)
+    });
+    assert!(opened, "opens Legendary");
     assert_eq!(character.packages(3), 0);
     character.allegiance.reputation[2] = 41 * per_rank;
     assert_eq!((character.rank(3), character.packages(3)), (41, 39), "no rank is the last");
@@ -372,4 +388,22 @@ fn a_package_now_and_then_holds_its_factions_emblem_one_in_ten() {
     assert!(!character.keeps_emblem("veiled"), "nine in ten hold none");
     assert!(character.ask(Ask::CollectPackage { faction: 3 }, AT_COUNTER, &rolling(0.0..0.1)).is_ok());
     assert!(character.keeps_emblem("veiled") && !character.keeps_emblem("stormcallers"), "its own faction's");
+}
+
+#[test]
+fn a_package_now_and_then_gives_its_factions_unique_furniture_not_yet_found_and_none_once_all_three_are() {
+    use crate::furniture::{PACKAGE_UNIQUE, UniqueSource, tests::rolling};
+    let veiled = UniqueSource::Faction("veiled");
+    let mut character = caped(3);
+    character.allegiance.reputation[2] = 10 * factions().reputation_per_rank;
+    assert!(
+        character.ask(Ask::CollectPackage { faction: 3 }, AT_COUNTER, &rolling(veiled, PACKAGE_UNIQUE..1.0)).is_ok()
+    );
+    assert!(character.uniques.is_empty(), "three in four hold none");
+    for _ in 0..4 {
+        character.vestiges.clear();
+        assert!(character.ask(Ask::CollectPackage { faction: 3 }, AT_COUNTER, &rolling(veiled, 0.0..0.1)).is_ok());
+    }
+    let found: Vec<&str> = character.uniques.iter().map(String::as_str).collect();
+    assert_eq!(found, ["hooded-brazier", "shadow-mirror", "veiled-screen"], "its own three, then none");
 }

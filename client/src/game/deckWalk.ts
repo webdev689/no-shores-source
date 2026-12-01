@@ -17,7 +17,7 @@ export interface DeckRoom {
   readonly quiet?: boolean;
 }
 
-/** The player's walk on a deck, from the spot behind its wheel, facing its bow. */
+/** The player's walk on a deck, from the spot behind its wheel (or `spot`, its cabin's doors), facing its bow. */
 export class DeckWalk {
   private readonly prediction = new Prediction<Controls>();
   private readonly movement: MovementRules;
@@ -25,12 +25,12 @@ export class DeckWalk {
   private readonly room: DeckRoom;
   private wordTaken: number;
 
-  constructor(movement: MovementRules, walker: Walker, deck: Deck, room: DeckRoom) {
+  constructor(movement: MovementRules, walker: Walker, deck: Deck, room: DeckRoom, spot = deck.helm) {
     [this.movement, this.walker, this.room] = [movement, walker, room];
     this.wordTaken = room.words;
     movement.setCourse([]);
     movement.setHeights(deckFloats(deck));
-    const [x, y] = deck.helm;
+    const [x, y] = spot;
     walker.player = { ...newPlayer(movement, x, y), view: walker.player.view, yaw: 0, facing: 0 };
   }
 

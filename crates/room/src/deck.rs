@@ -12,7 +12,8 @@ pub const WHEEL_REACH_M: f64 = 0.8;
 
 /// A ship's deck: its grid of heights, the spot behind its wheel (x, y in its frame) where the helm is kept, the
 /// grid's bounds (its north-west and south-east corners in its frame), where the mast its colours fly from stands,
-/// and the doorstep of its companionway, where one comes up from below.
+/// and the doorstep of its companionway: where one comes up from below, and where a player stands to open the doors
+/// of her cabin and comes back up from it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Deck {
     pub heights: Heights,

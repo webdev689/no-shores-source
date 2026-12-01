@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { FULL_SAIL_RUNG } from '../../editor/sailing.ts';
 import type { CaptainAt, FightEvent, FightView } from '../../rules/fightRules.ts';
 import type { LandWorker } from '../../terrain/landClient.ts';
 import { onScreen } from '../camera.ts';
@@ -76,7 +77,10 @@ test('the fight takes each ship up under the sail and way it was sighted with, a
   const rigs = [story.brig.sailed(), ...sighted.inbound].map((ship) => story.sailing.rigOf(ship, 0, 0));
   const battle = new Battle(story, sighted.inbound);
   const frames = await fought(run, battle, 1, 2);
-  assert.ok(begun.floats && (begun.floats[3] ?? 0) > 0 && begun.floats[7] === 2, `${begun.floats?.join()}`);
+  assert.ok(
+    begun.floats && (begun.floats[3] ?? 0) > 0 && begun.floats[7] === FULL_SAIL_RUNG,
+    `${begun.floats?.join()}`,
+  );
   assert.ok(begun.captains?.every((captain) => captain.way === INBOUND_WAY_M_S));
   const opening = frames[0]?.frame.ships ?? [];
   rigs.forEach((rig, index) => assert.equal(opening[index]?.rig, rig, `ship ${index} keeps its rig`));

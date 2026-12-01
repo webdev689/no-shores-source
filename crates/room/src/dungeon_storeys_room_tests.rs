@@ -124,7 +124,8 @@ fn a_vault_is_guarded_once_the_main_ways_bands_are_stood_where_foes_remain() {
         let rooms = band_rooms(&laid, crate::NODE_FOES_MOST);
         let on_way = |room: &usize| laid.rooms[*room].cells.iter().any(|cell| laid.main_way.contains(cell));
         let mut left = crate::NODE_FOES_MOST - rooms.iter().filter(|room| on_way(room)).map(size).sum::<usize>();
-        let mut vaults = laid.vaults.clone();
+        // The hidden vault is guarded by its walls alone.
+        let mut vaults: Vec<usize> = laid.vaults.iter().copied().filter(|&vault| Some(vault) != laid.hidden).collect();
         vaults.sort_by_key(|&vault| (laid.rooms[vault].walk, vault));
         for vault in &vaults {
             if rooms.contains(vault) {

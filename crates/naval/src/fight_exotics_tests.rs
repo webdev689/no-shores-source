@@ -195,14 +195,15 @@ fn snare_slows_a_foe_within_thirty_metres_of_it() {
         for fight in [&mut free, &mut snared] {
             // Under way already: its sails set, or with no canvas at its oars.
             if let Some(captain) = fight.ships.get_mut(&CAPTAIN) {
-                captain.ship.rung = if canvas { sailing::ship::SAILS_SET } else { 1 };
+                captain.ship.rung = if canvas { sailing::ship::FULL_SAIL } else { 1 };
                 if !canvas {
                     captain.damage.sail = 0.0;
                 }
             }
         }
         let (mut went_free, mut went_snared) = (0.0, 0.0);
-        for _ in 0..400 {
+        // Long enough for it to gather its way, a fight's full sail's taking it about seven seconds.
+        for _ in 0..800 {
             // The player's ship kept 20 m off it, so it stays within the Snare's reach.
             for fight in [&mut free, &mut snared] {
                 let captain = fight.ships[&CAPTAIN].ship;

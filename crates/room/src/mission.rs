@@ -88,9 +88,10 @@ impl Room {
         let def = gear::missions::mission(id)?;
         let island = gear::activities::island_of(&def.node)?;
         let laid = mission_laid(def)?;
-        let mut room = Self::dungeon_ground(&def.run_node(), &laid, Vec::new(), Some(crate::run::Run::default()))?;
+        let mut room = Self::dungeon_ground(&def.run_node(), &laid, Vec::new(), &[], Some(crate::run::Run::default()))?;
         if let crate::Floor::Dungeon(ground) = &room.floor {
             room.finds = crate::finds::Finds::of_dungeon(&laid, ground, &[]);
+            room.finds.breakables = crate::dungeon_ground::breakables::Breakables::of_dungeon(&laid, ground);
         }
         room.quests.node = Some(def.run_node());
         room.quests.levels = gear::world::island_levels(island.continent);

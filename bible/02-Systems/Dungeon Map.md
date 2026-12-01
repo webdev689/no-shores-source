@@ -61,7 +61,9 @@ Only what the player has walked or seen is drawn, never the whole dungeon.
   or not, onto a metre's grid, the walked trail; a step between two reads up to 3 m is walked through, a longer one is
   a carry. From each metre newly walked, 144 lines of sight run across the floor up to 20 m, a sample every 0.5 m,
   each cast from the floor under the feet (a flight's where they stand on one) and stopped by rock, by a step across a
-  corner where either cell beside it is rock, by a solid that stands over 1.2 m above the floor it was cast from, or by
+  corner where either cell beside it is rock, by a solid that stands over 1.2 m above the floor it was cast from (a
+  hidden vault's wall among them, taken as thick as sight's step and as wide as its doorway's side, so its room is
+  drawn only once walked into), or by
   the floor rising more than 1.2 m from one cell to the next. Sight goes down a flight onto the storey under (past the
   flight's middle) and across open air, never up a flight nor onto the storey over. A cell is drawn once walked or seen;
   a flight's cell on both its storeys.

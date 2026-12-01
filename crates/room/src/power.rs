@@ -113,6 +113,13 @@ pub(crate) fn worth_of(kind: u8) -> Option<Worth> {
 }
 
 impl Room {
+    /// The patrol zone whose dyes a foe felled here may drop, by its node's id: the zone's own room's (the one whose
+    /// public events are its zone's), or the zone a patrol's dungeon belongs to; none anywhere else.
+    #[must_use]
+    pub fn felled_zone(&self) -> Option<&str> {
+        self.public.as_ref().map(|public| public.zone).or(self.run.as_ref().and_then(|run| run.zone.as_deref()))
+    }
+
     /// A blow as gear's power makes it against its defender: a player's swing on a foe by the Attack of the loadout
     /// it struck with (`striking`), a foe's on a player by their Defense; both by their levels. Its poise and the
     /// stamina it costs a guard are the weapon's own.
@@ -219,7 +226,8 @@ impl Room {
 
     /// Pays a foe's kill to every player who struck it within its last ten seconds, or whose companion did, throwing
     /// out what it drops for each, and tells each one's quest log and triumphs, with the chance at the island's emblem
-    /// off a ship's deck and out of a sea dungeon; off a ship's deck its XP also pays their officers
+    /// off a ship's deck and out of a sea dungeon, and at the world's unique furniture for a foe of the Grey Tithe or
+    /// the Lattice felled in the world; off a ship's deck its XP also pays their officers
     /// ashore and the Abyss boon's share, and the kill counts toward their bounties. On a boarded deck, or from a
     /// defence tried again, a kill drops no Vestige or item: the hold, or the first try, is the loot. A foe of the
     /// room's own garrison, not a wave's or a quest's, counts each player paid as having fought it, for its clear
@@ -250,8 +258,14 @@ impl Room {
         let mut fields = vec![("difficulty", self.difficulty.name()), ("rank", brain.rank.name())];
         fields.extend(island.map(|island| ("island", island)));
         let waking = self.breach_gate.as_ref().is_some_and(|gate| gate.foes.contains(&defender));
+        // The world's unique furniture: a foe of the Grey Tithe or the Lattice felled out of every dungeon, Breach and
+        // its gate, off a ship's deck and not in a defence tried again.
+        let tithe_or_lattice =
+            matches!(brain.foe_type.faction, ::foes::factions::GREY_TITHE | ::foes::factions::LATTICE);
+        let world_foe = tithe_or_lattice && self.source.is_world() && !deck && !spoilless && !waking;
         // shortcut: the one Breach's id; name the run's own once a second Breach is built.
         fields.extend((self.breach.is_some() || waking).then_some(("breach", gear::breach::DROWNED_VALE.id)));
+        let zone = self.felled_zone().map(str::to_owned);
         for (player, (tick, hand)) in struck_by {
             if self.clock.saturating_sub(tick) > SHARE_TICKS {
                 continue;
@@ -264,6 +278,14 @@ impl Room {
             character.count(&Moment::new("felled", &fields));
             if let Some(island) = island {
                 character.felled_on(island, rank, &dice);
+            }
+            if let Some(zone) = &zone {
+                character.felled_in(zone, rank, &dice);
+            }
+            if world_foe {
+                let (lesser, great) = gear::furniture::WORLD_UNIQUE;
+                let chance = if rank >= 4 { great } else { lesser };
+                character.earn_unique(gear::furniture::UniqueSource::World, chance, &dice);
             }
             let looted = deck || spoilless;
             let source = self.source;

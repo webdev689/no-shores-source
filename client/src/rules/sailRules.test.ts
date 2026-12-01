@@ -26,11 +26,13 @@ const SQUARE = JSON.stringify({
 const VOYAGE: readonly (readonly [Helm, number])[] = [
   [{ steer: 0, climb: 1 }, 30],
   [{ steer: 0, climb: 1 }, 30],
+  [{ steer: 0, climb: 1 }, 30],
   [{ steer: 1, climb: 0 }, 60],
   [{ steer: 1, climb: 0 }, 60],
   [{ steer: 1, climb: 0 }, 60],
   [{ steer: 0, climb: 0 }, 60],
   [{ steer: -1, climb: 0 }, 60],
+  [{ steer: 0, climb: -1 }, 60],
   [{ steer: 0, climb: -1 }, 60],
   [{ steer: 1, climb: 0 }, 60],
 ];
@@ -79,14 +81,14 @@ test('the sail door refuses a ship that is not a ship, and answers aground on la
 
 test('a voyage onto the shore and off it sails to the same fingerprint as the door natively', async () => {
   const rules = await openSquare();
-  // As crates/land-wasm/src/door_tests.rs shore_voyage: two minutes under sail onto the square's west shore, its
+  // As crates/land-wasm/src/door_tests.rs shore_voyage: two minutes under full sail onto the square's west shore, its
   // sails struck, then its oars astern.
   const legs: Helm[] = [
     ...Array.from({ length: 120 }, (): Helm => ({ steer: 0, climb: 0 })),
-    ...Array.from({ length: 3 }, (): Helm => ({ steer: 0, climb: -1 })),
+    ...Array.from({ length: 4 }, (): Helm => ({ steer: 0, climb: -1 })),
     ...Array.from({ length: 20 }, (): Helm => ({ steer: 0, climb: 0 })),
   ];
-  let ship = new Float64Array([199_750, 360_000, Math.PI / 2, 0, 0, 0, 0, 2]);
+  let ship = new Float64Array([199_750, 360_000, Math.PI / 2, 0, 0, 0, 0, 3]);
   let [time, touched] = [0, false];
   const sailed: number[] = [];
   for (const helm of legs) {

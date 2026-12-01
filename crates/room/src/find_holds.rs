@@ -8,6 +8,7 @@
 use crate::asks::{GATHER_GRACE_TICKS, GATHER_STIR_M, MOUNTED, OUT_OF_REACH};
 use crate::finds::{Holder, Standing};
 use crate::{PlayerId, Room};
+use gear::finds::Find;
 
 /// How long a chest is held open and a container searched, ticks.
 pub const OPEN_TICKS: u64 = 60;
@@ -48,7 +49,8 @@ impl Room {
     }
 
     /// Why `player` may not open a find now, as its answer's code: it stands not, or not for them (opened already),
-    /// they are down, out of its reach (too far, off its level, or a wall or a floor between), or on horseback.
+    /// it is the hidden vault's or in it and every wall of its room stands, they are down, out of its reach (too far,
+    /// off its level, or a wall or a floor between), or on horseback.
     pub(crate) fn find_refused(&self, player: PlayerId, number: u32) -> Option<u8> {
         let Some(standing) = self.finds.standing(number) else { return Some(OUT_OF_REACH) };
         let (Some(fighter), Some(found)) = (self.fighter(player), self.players.get(&player)) else {
@@ -66,7 +68,13 @@ impl Room {
                     || !self.within_reach_box(&fighter.body, [west, north, east, south, foot, top])
             }
         };
-        if dead || far || self.opened_by(player).contains(&number) {
+        // The hidden vault's chest, and any container in it, opens only once a wall of its room is broken.
+        let hidden = match standing {
+            Standing::Chest(_) => self.finds.chest_find(number) == Find::HiddenChest,
+            Standing::Holder(holder) => self.in_hidden(&holder),
+        };
+        let walled = hidden && self.finds.breakables.hidden_shut();
+        if dead || far || walled || self.opened_by(player).contains(&number) {
             Some(OUT_OF_REACH)
         } else if found.mounted {
             Some(MOUNTED)
@@ -105,11 +113,11 @@ impl Room {
     }
 
     /// Opens a find for a player: kept as theirs and their account's, then paid at the room's level for finds.
-    fn pay_find(&mut self, player: PlayerId, number: u32) {
+    pub(crate) fn pay_find(&mut self, player: PlayerId, number: u32) {
         let Some(standing) = self.finds.standing(number) else { return };
         let (level, resource, difficulty, source) =
             (self.find_level(), self.resource_here(), self.difficulty, self.source);
-        let dice = self.dice(player);
+        let (dice, lore) = (self.dice(player), self.lore());
         let Some(found) = self.players.get_mut(&player) else { return };
         self.finds.by_player.entry(player).or_default().push(number);
         self.finds.last_paid.insert(player, number);
@@ -123,6 +131,12 @@ impl Room {
         let spoils = crate::drops::laid(&mut found.character, |character| {
             character.find(kind, (level, difficulty), resource, source, &dice).vestiges
         });
+        // A hidden vault's chest holds a chapter of the walls' book too.
+        if kind == Find::HiddenChest {
+            found.character.find_hidden_lore(lore);
+            // And a unique piece of furniture not yet found, always, while any is left to find.
+            found.character.earn_unique(gear::furniture::UniqueSource::HiddenVault, 1.0, &dice);
+        }
         found.gear_changed = true;
         let body = [found.fighter.body.x, found.fighter.body.y, found.fighter.body.z];
         match standing {

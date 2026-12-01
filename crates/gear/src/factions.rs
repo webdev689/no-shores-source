@@ -1,7 +1,8 @@
 //! The factions, after Destiny 1's: three, each keeping one of the Arts. A player pledges to one at a time at its
 //! counter, the first time freely and after that for Aurem; while pledged and wearing its cape, every kill earns the
-//! faction reputation as well as XP, without end. Ranks earn its dye at the second and from the third a package to
-//! collect at its counter, which now and then holds the faction's emblem. Like Destiny's, each sells gear of its own,
+//! faction reputation as well as XP, without end. Ranks earn a Legendary Vestige at the second and from the third a
+//! package to collect at its counter, which now and then holds the faction's emblem, and very rarely its dye. Like
+//! Destiny's, each sells gear of its own,
 //! armour from the second rank and weapons from the third, Legendary and drawn in a colour no other gear wears. The
 //! faction of an Art also raises it and sells its Core fragments (`art_levels.rs`). Its numbers are
 //! `content/gear/factions.json`'s, which the client reads too.
@@ -11,6 +12,7 @@ use crate::catalogue::{NamedDef, catalogue};
 use crate::character::{CARRIED_MOST, Character, VESTIGES_MOST, Vestige};
 use crate::dice::{Dice, Purpose};
 use crate::emblems::EmblemSource;
+use crate::furniture::{PACKAGE_UNIQUE, UniqueSource};
 use crate::item::NAMED_LEVEL;
 use crate::kinds::Slot;
 use crate::rarity::Rarity;
@@ -18,7 +20,7 @@ use serde::{Deserialize, Serialize};
 use std::sync::OnceLock;
 
 /// One faction: its number on the wire (from 1), key, name, the Art it keeps (by the Art's number), its cape (a named
-/// item's id), its emblem (a rare drop from its packages) and the dye its ranks earn.
+/// item's id), its emblem (a rare drop from its packages) and its dye (a very rare one from them).
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 pub struct FactionDef {
     pub id: u8,
@@ -45,6 +47,8 @@ pub struct FactionGear {
 pub struct FactionsDef {
     pub pledge_switch_aurem: u32,
     pub reputation_per_rank: u64,
+    /// The rank at which a faction gives its Legendary Vestige, once (the owner's, in place of its dye).
+    pub vestige_rank: u32,
     pub packages_from_rank: u32,
     pub package_aurem: u32,
     pub package_legendary_from_level: u8,
@@ -273,7 +277,8 @@ impl Character {
     }
 
     /// Collects one of a faction's packages at its counter: a Vestige at the player's level for a slot of the dice's,
-    /// Rare or now and then Legendary, and Aurem; and now and then the faction's emblem, until it is kept.
+    /// Rare or now and then Legendary, and Aurem; and now and then the faction's emblem, until it is kept, and one of
+    /// the faction's unique pieces of furniture not yet found.
     pub(crate) fn collect_package(&mut self, faction: u8, here: Here, dice: &Dice) -> Result<Option<Done>, Refusal> {
         let at = place(faction).ok_or(Refusal::NoSuchFaction)?;
         if !here.social {
@@ -287,7 +292,28 @@ impl Character {
         self.allegiance.collected[at] += 1;
         let of = |source: &EmblemSource| *source == EmblemSource::Faction { faction };
         self.keep_by_chance(of, crate::emblems::PACKAGE_CHANCE, dice.roll(Purpose::EmblemDrop, 2));
+        self.package_dye(faction, dice);
+        let source = UniqueSource::Faction(&factions().factions[at].key);
+        self.earn_unique(source, PACKAGE_UNIQUE, dice);
         Ok(None)
+    }
+
+    /// Gives each faction's Legendary Vestige at the player's level once its rank (`vestige_rank`) is reached, once
+    /// ever, kept given by the faction's key beside the keepers' gifts. Kept as a first clear's is (`keep_paid`).
+    pub(crate) fn give_rank_vestiges_due(&mut self) {
+        let numbers = factions();
+        for faction in &numbers.factions {
+            let given = format!("rank-vestige:{}", faction.key);
+            if self.rank(faction.id) < numbers.vestige_rank || self.quests.gifts.contains(&given) {
+                continue;
+            }
+            self.quests.gifts.push(given);
+            // No room's dice where it falls due, so its slot is rolled on the faction and the reputation reached.
+            let dice = Dice { seed: u64::from(faction.id), tick: self.reputation(faction.id), player: 0 };
+            let slot = Slot::VESTIGE[dice.pick(Purpose::Package, 1, Slot::VESTIGE.len())];
+            let level = self.level().clamp(1, NAMED_LEVEL);
+            self.keep_paid(Vestige { sure: true, ..Vestige::new(0, Rarity::Legendary, slot, level) });
+        }
     }
 
     /// Gives a package, a faction's or a guild's, rolled by `purpose`: a Vestige at the player's level for a random

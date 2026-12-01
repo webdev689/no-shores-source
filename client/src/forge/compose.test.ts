@@ -2,8 +2,9 @@ import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { type Strip, PART, composeFrame, ordersMeet } from './compose.ts';
 import { coverSteps } from './coverLight.ts';
+import { markAlpha, markOf } from './dyeMotion.ts';
 import { PaletteSnap } from './dyes.ts';
-import { type ForgeLooks, layersOf, lookCell } from './looks.ts';
+import { type ForgeLooks, layersOf, lookCell, mirroredHair } from './looks.ts';
 
 const cell = { cell: [2, 1], frames: 2, root: [1, 1] } as const;
 const looks: ForgeLooks = {
@@ -11,7 +12,14 @@ const looks: ForgeLooks = {
     male: {
       anims: { idle: cell },
       cells: { cloak: { idle: { cell: [4, 1], frames: 2, root: [2, 1] } } },
-      layers: { body: ['idle'], shirt: ['idle'], cuirass: ['idle'], cloak: ['idle'], hair_long: ['walk'] },
+      layers: {
+        body: ['idle'],
+        shirt: ['idle'],
+        cuirass: ['idle'],
+        cloak: ['idle'],
+        hair_long: ['walk'],
+        brows: ['idle'],
+      },
     },
   },
   order: { cuirass: 0.01 },
@@ -45,10 +53,42 @@ const strips: Record<string, Strip> = {
   'forge/layers/male/cuirass_idle_z.png': strip([[117, 45, PART.torso], [117, 45, PART.torso], null, null]),
 };
 const read = (path: string) => Promise.resolve(strips[path] ?? null);
+strips['forge/layers/male/brows_idle.png'] = strip([null, [128, 128, 128], null, null]);
+strips['forge/layers/male/brows_idle_z.png'] = strip([null, [117, 30, PART.hair], null, null]);
 
 test('a figure stacks its body, hair and gear, only where the body draws them in the animation', () => {
-  const dressed = { ...figure, hair: { layer: 'hair_long', colour: 'black' }, gear: [...figure.gear, 'sword'] };
+  const dressed = { ...figure, hair: { layers: ['hair_long'], colour: 'black' }, gear: [...figure.gear, 'sword'] };
   assert.deepEqual(layersOf(dressed, 'idle', looks), ['body', 'shirt', 'cuirass']);
+});
+
+test("a beast race wears its own beard and brows, its hair as a man's; a mirrored view takes a shaved side's twin", () => {
+  const drawn = ['body', 'body_khajiit', 'hair_sidebraid', 'hair_sidebraid_l', 'beard_full', 'beard_full_khajiit'];
+  drawn.push('brows', 'brows_khajiit');
+  const furred: ForgeLooks = {
+    bodies: { male: { anims: { idle: cell }, layers: Object.fromEntries(drawn.map((layer) => [layer, ['idle']])) } },
+  };
+  const hair = { layers: ['hair_sidebraid', 'beard_full', 'brows'], colour: 'grey' };
+  const felid = { ...figure, race: 'khajiit', gear: [], hair };
+  const own = ['body_khajiit', 'hair_sidebraid', 'beard_full_khajiit', 'brows_khajiit'];
+  assert.deepEqual(layersOf(felid, 'idle', furred), own);
+  assert.deepEqual(layersOf({ ...felid, race: null }, 'idle', furred), [
+    'body',
+    'hair_sidebraid',
+    'beard_full',
+    'brows',
+  ]);
+  const layers = furred.bodies['male']?.layers ?? {};
+  assert.deepEqual(mirroredHair(hair, 'idle', layers)?.layers, ['hair_sidebraid_l', 'beard_full', 'brows']);
+  assert.equal(mirroredHair(null, 'idle', layers), null);
+});
+
+test("a beard or brow takes the hair's colour, as the hair does", async () => {
+  const ramp = Array.from({ length: 16 }, (unused, step) => [step, 0, 0] as const);
+  const hair = { bodies: { male: { '*': { black: ramp } } } };
+  const browed = { ...figure, gear: [], hair: { layers: ['brows'], colour: 'black' } };
+  const frame = await composeFrame(browed, 'idle', 0, 0, looks, { ...colours, hair }, {}, read);
+  // Right: the brow's grey of 128, on the eighth of the colour's sixteen steps.
+  assert.deepEqual([...(frame?.pixels.subarray(4, 8) ?? [])], [8, 0, 0, 255]);
 });
 
 test('the cell holds every layer about the root, one reaching past the animation cell included', () => {
@@ -93,6 +133,19 @@ test('a ramp that covers its layer lies on every texel by its light, not on its 
   // The cuirass's light, 91, is all its strip holds: a span too narrow to stretch, it takes step 5 of 15 by its light.
   assert.deepEqual([...(covered?.pixels.subarray(0, 4) ?? [])], [0, 0, 80, 255]);
   assert.deepEqual([...(covered?.pixels.subarray(4, 8) ?? [])], [0, 0, 80, 255]);
+});
+
+test("a dye that moves marks the texels it lays with its motion and step; a still dye's frame keeps every texel whole", async () => {
+  const bare = { ...figure, gear: ['shirt'] };
+  const still = await composeFrame(bare, 'idle', 0, 0, looks, colours, { shirt: blue }, read);
+  // A still dye: the shirt's grey 128 at step 8, every drawn texel whole.
+  assert.deepEqual([...(still?.pixels ?? [])], [0, 0, 128, 255, 200, 150, 120, 255]);
+  const moving = await composeFrame(bare, 'idle', 0, 0, looks, colours, { shirt: blue }, read, undefined, new Map(), {
+    shirt: 3,
+  });
+  // The same colours; the dyed texel marked with the shadow (3) at step 8, the body left whole.
+  assert.deepEqual([...(moving?.pixels ?? [])], [0, 0, 128, markAlpha(3, 8), 200, 150, 120, 255]);
+  assert.deepEqual(markOf(moving?.pixels[3] ?? 0), [3, 8]);
 });
 
 test('a frame says which pixels are the weapon', async () => {

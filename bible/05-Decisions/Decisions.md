@@ -10,6 +10,16 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 ## In force
 
+- [[Unique Furniture Is Earned Across the Game, and a Keeper in Overlook Sells the Rest]]
+- [[Props Wear the Procedural Textures, Not Flat Colour]]
+- [[Every Dungeon Hides a Vault Behind a Cracked Wall]]
+- [[The Ship's Cabin and Overlook's Homes Are Decorated as DFO's Was, Refined]]
+- [[More Things Break, Inside and Outside the Dungeons, as in Zelda and Diablo]]
+- [[A Helmet Toggle in a Gameplay Tab Bares the Head to Everyone]]
+- [[The Game's Own People Wear the New Hair and Beards, as Claude Chooses]]
+- [[Every Figure With Hair Wears One Standard Brow]]
+- [[Character Creation Gains Skyrim's Hair, Beards and Brows]]
+- [[The Helm Rows, Stops and Sets Half or Full Sail, and Sails Run Twice as Fast in Sea Fights]]
 - [[A Player's Feedback Is Claude's to Act On, in Full]]
 - [[A Rider Keeps the Weapon Away, Gets Down to Use, and the Horse Comes to a Whistle]]
 - [[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]]
@@ -471,18 +481,24 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[The Compendium Becomes Destiny 2's Collections and Triumphs]]
 - [[Titles Are Earned Through Triumphs and Seen by Everyone]]
 - [[The Emblems Are Gone Through One by One]]
+- [[The Armour Shaders Are Gone Through One by One]]
 - [[Each Place's Tile Bears Its Emblem on Engraved Rings, and Leaving a Place Goes Back to the Tiles]]
 - [[Ranged Picks Off and Melee Kills, After Vermintide]]
 - [[A Full Bag Still Gathers While Something Asks for It, and What It Cannot Hold Is Lost]]
 - [[The Outposts Tile Comes Back for Overlook, Bearing a Banner Over a Palisade]]
 - [[The Brineglass Step Counts Brineglass Alone]]
 - [[A Character Carries 999 of Each Material, and Dungeons Give Half the Island's Resource]]
+- [[The Subreddit Is Claude's to Build, as Detailed as the Discord Bot]]
+- [[The Reddit App Updates on Each Merge]]
+- [[The Subreddit Gets a Deep Audit and a Design Pass to Draw Players In]]
+- [[The Website Links the Subreddit Beside the Discord]]
 
 ## Claude's calls
 
 Claude's choices where the owner handed a system over ("take some autonomy"), each the owner's to change. They
 are not decisions: each links the owner's decision it builds on, and is typed `claude-calls`.
 
+- [[Unique Furniture as Claude Drafts It]] (a draft for the owner to review)
 - [[A Player's Feedback as Claude Acts On It]], by [[A Player's Feedback Is Claude's to Act On, in Full]]
 - [[The Open Questions' Answers as Claude Builds Them]], by the owner's answers to the Open Questions
 - [[The World as Claude Shapes It]]
@@ -544,8 +560,12 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
 - [[Foes Answer Every Blow as Claude Fixes It]]
 - [[Rank-Ups and the XP Bar as Claude Builds Them]]
 - [[The Text Pass as Claude Makes It]]
+- [[Decorating and Homes as Claude Builds Them]]
+- [[The Hidden Vaults and Breakables as Claude Builds Them]]
+- [[Prop Textures as Claude Paints Them]]
 - [[Mission 1 as Claude Builds It]]
 - [[The Compendium, Triumphs and Titles as Claude Builds Them]]
+- [[The Subreddit as Claude Builds It]]
 
 ## Replaced
 

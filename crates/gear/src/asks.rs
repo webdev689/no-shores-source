@@ -167,6 +167,10 @@ pub enum Ask {
         art: u8,
         fragment: u8,
     },
+    /// Buys one of the catalogue's ordinary pieces of furniture by its place in it: at the Cabinetmaker's counter.
+    BuyFurniture {
+        piece: u16,
+    },
     /// Takes a letter's Vestige or item by the letter's number, or every letter there is room for: at the mail counter.
     TakeLetter {
         letter: u32,
@@ -244,6 +248,7 @@ impl Character {
             Ask::Speak { keeper } => self.speak(keeper, here),
             Ask::Acquire { keeper } => self.acquire(keeper, here),
             Ask::ChooseFragment { art, fragment } => self.choose_fragment(art, fragment),
+            Ask::BuyFurniture { piece } => self.buy_furniture(piece, here),
             Ask::TakeLetter { letter } => self.take_letter(letter, here),
             Ask::TakeAllLetters => self.take_all_letters(here),
             Ask::Ship(ask) => self.ship_ask(ask, here),
@@ -482,7 +487,7 @@ impl Character {
         if self.carried_in(vestige.slot) >= CARRIED_MOST {
             return Err(Refusal::CarriedFull);
         }
-        let rarity = vestige::opens_to(vestige.rarity, vestige.level, dice);
+        let rarity = if vestige.sure { vestige.rarity } else { vestige::opens_to(vestige.rarity, vestige.level, dice) };
         let item_id = self.id_to_take();
         let house = vestige::house_drop(self.allegiance.pledge, vestige.source, rarity, dice);
         let mut item = match house {

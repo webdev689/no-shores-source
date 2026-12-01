@@ -2,9 +2,12 @@
 //! summit for a tower, the shore for a dock, a river bank for a mill), the areas keep their distance from one another
 //! and spread over the claim, so a patrol area holds a point of interest every couple of hundred metres.
 
-use crate::brief::AreaKind;
+use crate::Link;
+use crate::brief::{AreaKind, Brief};
+use crate::compose;
 use crate::field::{CELL_M, Field, Water, distance};
 use land::exact::rand01;
+use land::sites::{Node, NodeKind};
 use serde::Serialize;
 
 /// One placed area: what it is, its name, its middle and how far it reaches, metres.
@@ -269,10 +272,10 @@ fn reached_from(field: &Field, from: [f64; 2]) -> Vec<bool> {
 /// an outpost site's landing too, then its plot near it.
 /// An instance's entrance comes first, at the edge toward its patrol area, and each later area lies further on.
 pub(crate) fn place_areas(
-    node: &land::sites::Node,
+    node: &Node,
     field: &Field,
-    brief: &crate::brief::Brief,
-    links: &[crate::Link],
+    brief: &Brief,
+    links: &[Link],
     seed: u32,
 ) -> (Vec<Area>, Vec<u8>) {
     let mut areas: Vec<Area> = Vec::new();
@@ -286,7 +289,7 @@ pub(crate) fn place_areas(
         let radius = radius_of(kind, blocks);
         if let Some(at) = place(field, kind, radius, areas, seed ^ areas.len() as u32, pull) {
             areas.push(Area { kind, name: name.to_owned(), at, radius, leads_to, crosses: false });
-            wanted.push(if crate::compose::stands_blocks(kind) { blocks.max(1) } else { 0 });
+            wanted.push(if compose::stands_blocks(kind) { blocks.max(1) } else { 0 });
         }
     };
     let span = field.columns.max(field.rows) as f64 * CELL_M;
@@ -296,7 +299,7 @@ pub(crate) fn place_areas(
             1.5 * (1.0 - distance(at, towards) / span).max(0.0) - inside / 150.0
         }
     };
-    if matches!(node.kind, land::sites::NodeKind::Patrol | land::sites::NodeKind::Outpost) {
+    if matches!(node.kind, NodeKind::Patrol | NodeKind::Outpost) {
         if let Some(landing) = brief.areas.iter().find(|area| area.kind == AreaKind::Landing) {
             // Players come ashore from the sea, so the landing lies on the claim's seaward side.
             let (middle, seaward) = (crate::middle_of(node), field.seaward);

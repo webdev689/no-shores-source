@@ -62,6 +62,10 @@ pub enum Purpose {
     /// Whether a rare emblem drops: an island's for a kill, a playlist's for a run, a faction's from a package (the
     /// kind added).
     EmblemDrop = 3_200,
+    /// Whether a dye found in play drops: from a dungeon, a playlist, an event, a foe or a package (`cosmetics.rs`).
+    CosmeticDrop = 3_300,
+    /// Whether a source gives one of its unique pieces of furniture (`furniture::UniqueSource`, its number added).
+    Furniture = 3_400,
 }
 
 /// One player's dice for one tick of one room.

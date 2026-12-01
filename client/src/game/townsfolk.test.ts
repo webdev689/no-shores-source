@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import { KEEPERS } from './keepers.ts';
-import { type Plaza, Townsfolk, inPlaza, plazaFrameOf, plazaOf, plazaPoint, shapeSpot } from './townsfolk.ts';
+import { BEARDS, hairStylesOf } from './prologue/look.ts';
+import { type Plaza, Townsfolk, dressOf, inPlaza, plazaFrameOf, plazaOf, plazaPoint, shapeSpot } from './townsfolk.ts';
 import { FRAME, POSTS, SOCIAL } from './welcome/plazaForTests.ts';
 
 /** A plaza 260 m across and 120 m deep, its middle at (1000, 2000), the sea to the south (+y). */
@@ -122,6 +124,40 @@ test('every townsperson wears only garments their body is drawn in at work and a
   assert.ok(new Set(people.map(({ dress }) => dress.outfit.garments.join())).size >= 6, 'dressed variously');
 });
 
+test("townsfolk wear any of their body's styles and colours, a man a beard half the time, an Anole no hair", () => {
+  const random = seededForTests();
+  const dresses = Array.from({ length: 400 }, (unused, index) => dressOf(index, random));
+  for (const { body, race, outfit } of dresses) {
+    if (race === 'anole') assert.equal(outfit.hair, null, 'an Anole has no hair');
+    else assert.ok(outfit.hair && hairStylesOf(body === 'male' ? 'male' : 'female').includes(outfit.hair.style));
+    if (body === 'female') assert.equal(outfit.hair?.beard ?? null, null, 'a beard for a man alone');
+  }
+  const men = dresses.filter(({ body, race }) => body === 'male' && race !== 'anole');
+  const bearded = men.filter(({ outfit }) => outfit.hair?.beard).length;
+  assert.ok(bearded > men.length * 0.3 && bearded < men.length * 0.7, `${bearded} of ${men.length} bearded`);
+  assert.equal(new Set(men.map(({ outfit }) => outfit.hair?.beard)).size, BEARDS.length + 1, 'every beard and none');
+  assert.ok(new Set(dresses.map(({ outfit }) => outfit.hair?.style)).size >= 12, 'styles of both bodies');
+});
+
+test('every hair, beard and brow a townsperson may wear is drawn in every pose the hair already is', () => {
+  const worn = JSON.parse(
+    readFileSync(new URL('../../../tools/forge/tools/sprite-forge/specs/people-worn.json', import.meta.url), 'utf8'),
+  ) as Record<string, { layers: Record<string, readonly string[]> }>;
+  for (const [body, first] of [
+    ['male', 'hair_crop'],
+    ['female', 'hair_long'],
+  ] as const) {
+    const layers = worn[body]?.layers ?? {};
+    const poses = layers[first] ?? [];
+    const faces = body === 'male' ? [...BEARDS.map((beard) => `beard_${beard}`), 'brows'] : ['brows'];
+    const hair = hairStylesOf(body)
+      .filter((style) => style !== 'bald')
+      .map((style) => `hair_${style}`);
+    for (const layer of [...hair, ...faces, ...faces.map((face) => `${face}_khajiit`)])
+      assert.deepEqual(layers[layer], poses, `${body} ${layer}`);
+  }
+});
+
 test('a hub whose ring reaches out a long arm keeps its plaza’s own middle and seaward, and Shape faces that middle', () => {
   const arm = [...SOCIAL.ring, [1000, 1500] as const, [1010, 1500] as const];
   const node = { ...SOCIAL, ring: arm, plazaBounds: [870, 1940, 1130, 2060] as const };
@@ -129,3 +165,12 @@ test('a hub whose ring reaches out a long arm keeps its plaza’s own middle and
   const shape = new Townsfolk({ ...plazaOf(node), stations: [] }, 7).peopleAt(0, { shape: [1095, 2002.5] }).at(-1);
   assert.ok(Math.abs((shape?.facing ?? 0) + Math.PI / 2) < 0.05, 'facing west, to the plaza’s middle');
 });
+
+/** A steady stand-in for the plaza's seeded random: the same numbers every run. */
+function seededForTests(): () => number {
+  let state = 7;
+  return () => {
+    state = (state * 1103515245 + 12345) % 2147483648;
+    return state / 2147483648;
+  };
+}

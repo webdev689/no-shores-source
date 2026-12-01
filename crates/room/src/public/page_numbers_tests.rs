@@ -45,6 +45,15 @@ fn the_rooms_numbers_are_written_for_the_page() {
     };
     let starter =
         [Vendor::Armorsmith, Vendor::Weaponsmith, Vendor::Shipwright].map(|vendor| vendor.starter_kinds().len());
+    // Every forged prop that smashes when hit, by its model, as the page leaves them out of a patrol's city.
+    let mut smashing: Vec<u32> = dungeon::models::FAMILIES
+        .iter()
+        .flat_map(|family| family.iter())
+        .map(|model| model.id)
+        .filter(|&id| dungeon::models::smashed(id))
+        .collect();
+    smashing.sort_unstable();
+    smashing.dedup();
     let written = serde_json::json!({
         "climaxes": [fissure::WARDEN_NAME, raid::MARROW_NAME],
         "spires": fissure::SPIRES,
@@ -81,6 +90,9 @@ fn the_rooms_numbers_are_written_for_the_page() {
         "rechargeS": naval::boost::RECHARGE_S,
         "runOutS": naval::captain::aim::RUN_OUT_S,
         "runInDeg": naval::captain::aim::RUN_IN_DEG,
+        "broke": EventKind::Broke as u8,
+        "shotBreaksM": crate::dungeon_ground::breakables::SHOT_REACH_M,
+        "smashing": smashing,
     });
     let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
     std::fs::create_dir_all(folder).expect("the folder");

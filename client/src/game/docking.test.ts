@@ -240,3 +240,31 @@ test('with nothing docked, undocking never asks after the course', () => {
   new Docking().undock(sea as never);
   assert.equal(read, 0);
 });
+
+test('leaving the sea for a place on foot, the cabin among them, lets go of the view aboard her', async () => {
+  const { sea } = await seaAt(place(0, 0));
+  sea.manage();
+  assert.equal(sea.aboard.active, true, 'down over her deck');
+  sea.leaveRoom();
+  assert.equal(sea.aboard.active, false, 'back at sea, nothing aboard is left open to pan up from');
+});
+
+test("back up from the cabin, the deck's walk waits for the room's word that her ship is at sea again", async () => {
+  const hull = { waterline: { lengthM: 18, beamM: 5, draughtM: 2 }, shown: (hull: number) => hull, marks: {} };
+  const sea = new Sea(LANDMASS as unknown as Landmass, [LAND], hull as unknown as SeaHull, place(0, 0), 0, {} as never);
+  const sent: Uint8Array[] = [];
+  const link = { player: 1, dressed: [], joins: 1, rejoining: false, lost: null, pump: () => 0 };
+  await sea.enterRoom(() => ({ ...link, send: (bytes: Uint8Array) => (sent.push(bytes), 0) }));
+  const before = sent.length;
+  // Joined, but the keeper has not yet answered for the character: the room holds no ship of theirs at sea.
+  // A context-free page walks no deck: a leave taken would throw past its ask.
+  const left = (() => {
+    try {
+      return sea.leaveHelm(true);
+    } catch {
+      return 'left';
+    }
+  })();
+  assert.equal(left, false, 'not off the helm yet, nothing asked the room would refuse');
+  assert.equal(sent.length, before);
+});

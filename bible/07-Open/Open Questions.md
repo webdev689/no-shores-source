@@ -6,6 +6,16 @@ type: index
 Decisions waiting on the owner. None is in force until the owner decides it and it moves to [[Decisions]]. Where the
 owner has said "later" or "not now", the owner's words follow the question.
 
+- **Half and full sail in a sea fight**
+  ([[The Helm Rows, Stops and Sets Half or Full Sail, and Sails Run Twice as Fast in Sea Fights]]):
+  - A Boss or a Miniboss now runs down a Sloop that flees under full sail. Should a fleeing Sloop still get clear of
+    them?
+  - Full sail turns a little slower in a fight, half sail quicker. Should they turn so?
+  - Enemy ships sail faster too, so fights are harder. Should only the player's ship get the faster sails?
+  - Half sail outsails rowing only with the wind well off the bow in a normal breeze; nearer the wind, or in a light
+    one, rowing is faster. Should it be so?
+  - A fight between a Tithe ship and a friendly one sails as fast, and in a strong wind can outsail a player coming to
+    join it. Should it?
 - **Night sight's last places**
   ([[Night Sight Reaches Every Sighting at Sea, Stern Windows Burn, and Fight Effects Improve]]):
   - By night the sea map shows hostile ships at any range, and other players' ships only within night sight. Should
@@ -84,6 +94,8 @@ owner has said "later" or "not now", the owner's words follow the question.
   - From one address, a room lets in at most eight players not yet signed in, in every room. Should that hold at sea
     alone?
   - The Discord rules the bot keeps are named "No Shores: ", and its own cases "The bot". Are those the names wanted?
+  - The subreddit's layout, boards, strikes and AutoModerator rules ([[The Subreddit as Claude Builds It]]). Do they
+    suit the subreddit? None has run on Reddit yet.
   - Each of the 139 perks has a short line on its hover card. Does each read right?
   - The item pictures baked in Blender are a first pass ([[Item Pictures]]). Do they look right?
   - The houses' three lore books hold a chapter for each task of each road

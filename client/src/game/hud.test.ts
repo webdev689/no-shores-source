@@ -292,7 +292,7 @@ test('the key strip stands over the offers and the Arts and weapons where they w
   hud.veil(null);
   hud.strip(footStrip(REST));
   hud.passageOffer('Enter the Burned Mill  E');
-  hud.wheelOffer(true);
+  hud.wheelOffer('Take the helm');
   for (const [width, height] of [
     [1280, 720],
     [480, 800],
@@ -558,7 +558,15 @@ test("in a sea fight the ship's bar stands at the bottom left, clear of the key 
     guns: { left: [3, 0], progress: [0.5, 1], load: 'round', braced: false },
     boost: [0, 1],
   };
-  const ship = { name: 'Your Sloop', hull: 1, sail: 1, crew: 1, fire: false, abilities: shipAbilities(vessel, null) };
+  const ship = {
+    name: 'Your Sloop',
+    hull: 1,
+    sail: 1,
+    crew: 1,
+    fire: false,
+    helm: 'Stop',
+    abilities: shipAbilities(vessel, null),
+  };
   const apart = (one: Box, other: Box) =>
     one.x + one.width <= other.x ||
     other.x + other.width <= one.x ||
@@ -639,4 +647,14 @@ test('the display says whether the loading screen covers the view, as a fast tra
   assert.equal(hud.veiled, true);
   hud.veil(null);
   assert.equal(hud.veiled, false);
+});
+
+test("a piece held in a home or a cabin shows every one of its placer's controls, All controls last", async () => {
+  const { HOLDING_STRIP } = await import('./guild/decorPlacing.ts');
+  const [ui, hud] = [new Interface(renderer()), new Hud()];
+  hud.veil(null);
+  hud.strip(HOLDING_STRIP);
+  const said = stripWords(frame(ui, hud));
+  for (const [, doing] of HOLDING_STRIP.hints) assert.ok(said.includes(doing), `${doing} is shown: ${said.join(', ')}`);
+  assert.equal(said.at(-1), 'All controls');
 });

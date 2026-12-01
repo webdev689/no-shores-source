@@ -389,7 +389,8 @@ below).
   worn Art's screen, Appearance and the keepers' screens with the vault are drawn pages too; the Art's, Appearance and
   every station's (a keeper's, the Harbourmaster's, the board's) stand to the body's edges, the Art's scene a live
   picture the game paints a step at a time, and the figures, the horse and the keepers drawn from the forge's pixels,
-  kept whole. A page that needs no gear (the Journal, the Compendium, Social, the Guild and Settings) takes only the
+  kept whole. A page that needs no gear (the Journal, the Compendium, Social, the Guild, Settings and the Decorate
+  page of a home or a cabin, [[Decorating]]) takes only the
   interface, the room, the sizes and the holds (`PlainContext`); Social and Settings keep what the accounts answered
   while they show, asked again each time they open, and the Roster takes Escape's step first while its panel or a
   player's details are open. The page's own services a screen asks for are `ui/page.ts`: a link opened in a new tab, the
@@ -516,8 +517,8 @@ below).
   stands under the compass, and in a sea fight in the top right corner, off the sky the aim looks at. On foot the
   company stands under the vitals, and the prompt for E stands over the Arts and weapons. The key strip stands at the
   bottom right, under the dialogue box's foot, 8 px over whatever stood under it at the view's foot the frame before
-  (the Arts and weapons, the ship's console, the landing's confirmation, the offers to take the helm or go through a
-  gate, the ship's bar in a sea fight, the prompt for E or the leave held),
+  (the Arts and weapons, the ship's console, the landing's confirmation, the offers to take the helm, enter the cabin
+  or go through a gate, the ship's bar in a sea fight, the prompt for E or the leave held),
   which on a wide view is nothing. The task tracker stands
   at the right under the place's name, above the Acquired feed, and under the compass's column in a view 900 px wide
   or less, and gives way to a public event's banner in a view under 1024 px wide; the toasts in the middle over the
@@ -767,11 +768,14 @@ below).
   and where the leave's shows, the chat's last before All controls, so it is the first row to give way;
   the click that takes the mouse to look round first while the mouse is free; dead, Respawn once death is told and
   the room would take it, and nothing while the fall plays out; fallen in a fight, Respawn once it may be pressed,
-  and nothing before it or in a darkness zone; Follow first in a Breach while a company member stands. The prompt for
+  and nothing before it or in a darkness zone; Follow first in a Breach while a company member stands. In a home or a
+  cabin, no map's key; holding a piece there (Decorating), Place, Turn · Lift, Size · Nudge, Fine · Grid,
+  Take down · Copy, Hotbar and Let go, two to an entry where their keys pair. The prompt for
   Use says what it does, with Use's key or button, so the strip leaves it out. At sea: in the Oversea view the click to
   sail there, the map and the switch to sea level; at sea level the helm's controls and the switch back (the console
   names its own presses' keys); in Manage, the drag, the wheel and Manage's key back; on the deck, the click to look
-  round as on foot, run, jump and Use to take the helm; at the map, the drag, the wheel, its click, Set sail and Escape;
+  round as on foot, run, jump and Use to take the helm, whose offer by the wheel says "Enter cabin" instead at her
+  cabin's doors while no voyage is under way; at the map, the drag, the wheel, its click, Set sail and Escape;
   choosing a landing, the click, Enter for the lit tile and Escape; with the land's held map raised, the drag, the wheel
   and its key or Escape to close it (the pad's B); in a fight, the helm, the sails, the burst, the aim and the brace,
   and while aiming, letting go to fire (the pad's RT), holding fire, the shot and the drag. Eight entries at most,
@@ -991,13 +995,14 @@ never while a press is held. Each press is an ask the room answers.
   slot's. The Character page's card for the button says so: "Emblem, Dye", and "Emblem and armour dye. Horse and barding
   go in the Mount slot." At its right, under engraved headings counting what is kept, EMBLEM (five a row) and DYE (eight
   a row), every one of the catalogues: kept pieces lit and worn with a click or Enter, the rest dim, each card saying
-  how it is had ("Sold by the Tailor.", "Reach the Lamplighters' second rank."); the worn one of each kind in brass with
-  a brass corner. A dye's tile is its ramp over a cuirass; a barding's (the Mount slot's and the Tack's) the horse's
-  head and chest wearing it, cut from 4 to 16 texels over the bare horse's ears so a crest shows and the head stays in.
-  Hovering or focusing a dye shows it on the display before it is worn; after the pointer leaves, a piece keeps its
-  preview only if the keys focused it. The display keeps the figure's pictures without coat or barding, and the barding
-  tiles' horse pictures without the dyes, 96 at most, letting go of the least lately shown. Escape goes back to the
-  button. On a screen 800 px tall or less the tiles are 52 px, so every row shows at 1280 by 720.
+  how it is had ("Sold by the Tailor from level 5.", "Found very rarely in the Lamplighters' packages."); the worn one
+  of each kind in brass with a brass corner. A dye's tile is its ramp over a cuirass; a barding's (the Mount slot's and
+  the Tack's) the horse's head and chest wearing it, cut from 4 to 16 texels over the bare horse's ears so a crest shows
+  and the head stays in. Hovering or focusing a dye shows it on the display before it is worn; after the pointer leaves,
+  a piece keeps its preview only if the keys focused it. The display keeps the figure's pictures without coat or
+  barding, and the barding tiles' horse pictures without the dyes, 96 at most, letting go of the least lately shown.
+  Escape goes back to the button. On a screen 800 px tall or less the tiles are 52 px, so every row shows at
+  1280 by 720.
 - **The card.** An item's name (its set's and its kind's, "Portwatch Helm", or a named piece's own; [[Gear]],
   "Names") on its rarity's band, its kind, pips and element; its picture in a sunk well (its initials while there is
   none) beside its main number large and its lines (level, Prestige, where it was earned); its fight numbers as rows
@@ -1172,26 +1177,26 @@ never while a press is held. Each press is an ask the room answers.
   [[The Compendium, Triumphs and Titles as Claude Builds Them]], [[Lore]], [[Titles]]): Destiny 2's Collections and
   Triumphs in one page (`compendium/`).
   - **Its tabs**: a row across its top, sorted by icon as Destiny's are: Titles (a seal's shield), Lore (a bound book),
-    Emblems (a hanging banner), Weapons (a sword), Armour (a helm), Ship (a hull), Cosmetics (a dye pot) and Materials
-    (a fragment), each its icon (12 cells at twice their size) over its name in small capitals, spaced wide where the
-    tab holds it so and closer where it would not, and how many of its things are found of all ("8/30", in lit brass
-    once all are), the one chosen a lit brass press underlined in brass. A click chooses one, or the arrows (the pad's
-    cross) from the tab focused, as the menu's own tabs are. Lore wears Destiny's diamond while a chapter found waits
-    unread, Titles while a title earned waits unseen (kept in the browser beside the chapters read, `title:<id>`). It
-    opens at the Titles; Escape steps out of a seal's page or a lore category, then leaves the menu. The counts are
-    made again only as the character's gear changes.
+    Emblems (a hanging banner), Weapons (a sword), Armour (a helm), Ship (a hull), Cosmetics (a dye pot), Furniture (a
+    chair) and Materials (a fragment), each its icon (12 cells at twice their size) over its name in small capitals,
+    spaced wide where the tab holds it so and closer where it would not, and how many of its things are found of all
+    ("8/30", in lit brass once all are), the one chosen a lit brass press underlined in brass. A click chooses one, or
+    the arrows (the pad's cross) from the tab focused, as the menu's own tabs are. Lore wears Destiny's diamond while a
+    chapter found waits unread, Titles while a title earned waits unseen (kept in the browser beside the chapters read,
+    `title:<id>`). It opens at the Titles; Escape steps out of a seal's page or a lore category, then leaves the menu.
+    The counts are made again only as the character's gear changes.
   - **Recently found**: beside the Titles, the Lore's front and the Armour on a menu 1100 px wide or more, a column as
     Destiny's Collections keep one: "RECENTLY FOUND" over up to twelve small tiles (48 px, four across), the things
     last added to the character's record (`collected`, in the order found), newest first.
-  - **A collection's page** (Emblems, Weapons, Armour, Ship, Cosmetics, Materials; `collection.ts`): sections, each its
-    heading in spaced capitals centred on its rule with how many of its things are found beside it ("2/18"), then its
-    tiles, 64 px (56 px on a short screen), wrapped across the page. A thing found stands on its rarity's ground (its
-    hue falling from a lit top edge to dark at its foot) in its rarity's frame, with its rarity's pips at its foot; one
-    not found is a flat dark silhouette in a dim rim, its icon toned dark and no rarity's colour shown. A tile hovered
-    or focused lifts a pixel and lights (still under reduced motion). A material's count stands on a dark strip at its
-    foot. Hovered, or reached with the keys, a tile shows its card beside it (right of it, else left, else under or
-    over it, never on it): its name on its rarity's band and its kind, its words, "Found." (with how many are held) or
-    "Not found yet.", and where it comes from where anything gives it.
+  - **A collection's page** (Emblems, Weapons, Armour, Ship, Cosmetics, Furniture, Materials; `collection.ts`):
+    sections, each its heading in spaced capitals centred on its rule with how many of its things are found beside it
+    ("2/18"), then its tiles, 64 px (56 px on a short screen), wrapped across the page. A thing found stands on its
+    rarity's ground (its hue falling from a lit top edge to dark at its foot) in its rarity's frame, with its rarity's
+    pips at its foot; one not found is a flat dark silhouette in a dim rim, its icon toned dark and no rarity's colour
+    shown. A tile hovered or focused lifts a pixel and lights (still under reduced motion). A material's count stands on
+    a dark strip at its foot. Hovered, or reached with the keys, a tile shows its card beside it (right of it, else
+    left, else under or over it, never on it): its name on its rarity's band and its kind, its words, "Found." (with how
+    many are held) or "Not found yet.", and where it comes from where anything gives it.
     - **Emblems**: by source (the start and the Founder, levels, the ship's levels, the islands, the Breach, the
       playlists, the houses, the Tailor), each its sign; its card the Appearance screen's (its banner, name, rarity and
       words), with where it comes from only where that says more than its words (an island's, the Breach's and the
@@ -1214,6 +1219,15 @@ never while a press is held. Each press is an ask the room answers.
       kept).
     - **Cosmetics**: the dyes, the horses' coats (a horse's head filled in the coat's four tones) and the bardings (a
       head plated over brow and nose until the forge draws the barding), found once kept.
+    - **Furniture** ([[Unique Furniture as Claude Drafts It]], `furnitureTab.ts`): each source of unique pieces in
+      `content/decor/unique.json`'s order, headed by its words ("The Stormcallers' rank-up packages"), each piece dark
+      until found (the gear's `uniques`); then the catalogue's 45 ordinary pieces under "Hollis Thorne, the
+      Cabinetmaker", always lit, as one can always be bought, with how many are held. A unique piece is Legendary's
+      frame, an ordinary one Normal, Magic or Rare by how fine it is. A tile shows the piece's picture, drawn from its
+      own model as the Cabinetmaker's screen shows it ([[Decorating]], `piecePicture.ts`), a locked one's darkened as
+      every locked entry's is; its card says where it comes from. The sources stand three across, each holding two or
+      three pieces, each row of them tall enough that a card beside a tile ends above the next row's headings; the
+      ordinary pieces fill the page's width under them.
     - **Materials**: Aurem and Shapes; the fragments, Essence and Fruit of Dagon; the islands' resources;
       the ship's materials: each its inventory glyph, how many are held, and where it comes from; one never held
       (`material:<name>` not collected and none held) a silhouette.
@@ -1284,15 +1298,15 @@ never while a press is held. Each press is an ask the room answers.
 - **The company on the heads-up display**: each other member's nameplate under the place's name, with where they are,
   and an invite waiting; it stands over the veil, so the company shows while the player travels.
 - **Settings** ([[The Key Strip Is a Compact Panel, a Held Key Leaves, and Settings Has Tabs]], `settingsPage.ts`) is
-  set out in tabs, as other games set theirs out: Graphics, Audio, Controls and Account down a rail at its left, each
-  its name in capitals at the names' size, the one shown a lit brass press edged with a brass bar, as the menu's own
-  tabs are. Beside the rail the tab's panel scrolls on its own, so the rail stands still; a tab newly shown stands
-  from its top, its list of resolutions shut, its words at the face's 11 px, and the one last shown is kept while the
-  page is open, the credits put away and a binding under way given up each time it is opened. The page keeps room
-  for the whole rail, so on a short view the menu's body scrolls to the exits rather than cut them off; under 600 px
-  across, the tabs stand in a row over the panel and the exits under it. At the rail's foot stand Switch character
-  (online alone; "The character screen" below), Exit to Menu and Exit to Desktop, each held ("Hold to exit to the
-  menu"), in the warn role; the account's mark shows Account, from
+  set out in tabs, as other games set theirs out: Graphics, Audio, Controls, Gameplay and Account down a rail at its
+  left, each its name in capitals at the names' size, the one shown a lit brass press edged with a brass bar, as the
+  menu's own tabs are. Beside the rail the tab's panel scrolls on its own, so the rail stands still; a tab newly
+  shown stands from its top, its list of resolutions shut, its words at the face's 11 px, and the one last shown is
+  kept while the page is open, the credits put away and a binding under way given up each time it is opened. The page
+  keeps room for the whole rail, so on a short view the menu's body scrolls to the exits rather than cut them off;
+  under 600 px across, the tabs stand in a row over the panel and the exits under it. At the rail's foot stand Switch
+  character (online alone; "The character screen" below), Exit to Menu and Exit to Desktop, each held ("Hold to exit to
+  the menu"), in the warn role; the account's mark shows Account, from
   Settings too. Exit to Menu loads the page at its title, the tap to start, keeping the rooms asked for in its
   address, the place, the story's start and any fragment taken off (`titleAddress`), and where nothing is taken off,
   loads it again. Exit to Desktop closes the window where the browser lets a page close its own (the
@@ -1320,6 +1334,11 @@ never while a press is held. Each press is an ask the room answers.
     on by itself and that lines said in a fight always do; then every control as the sheet of every control lists it,
     each key and button bound anew there the same way ("Binding a control"), and Reset to defaults; its line says what a
     waiting key wants or what the last binding came to.
+  - **Gameplay** ([[A Helmet Toggle in a Gameplay Tab Bares the Head to Everyone]]): under Appearance, whether the
+    player's helm is drawn ("Helmet": Shown, the first, or Hidden), kept in this browser (`gameplayChoices.ts`), a
+    line under it saying that hidden, everyone sees the head bare and the helm still protects. Hidden, the figure is
+    dressed without it on foot and on the character screen, and the room passes that dress on to other players; an
+    item's own picture keeps its helm.
   - **Account** ([[Accounts]]): whether the player is a guest, signed in, or linked with Discord; a username and
     password to keep a guest by or sign in with; Discord; and signing out, here or everywhere, each held. Under it,
     the players blocked, each with a press to unblock them, and the muted.
@@ -1746,7 +1765,9 @@ lost strip and falling pieces), and the ship's bar is built of the Arts' bar's o
   over Crew (hull red as health and at its height, sails bone, crew green as stamina, both at stamina's height), each as
   long as the vitals' health is laid for the view, stepping and doubling with the display, with no words inside; a
   reader hears each by its name and percentage. The hull's frame flashes blood at a quarter or less as health's does.
-  Under them an "On fire" chip while it burns, the kit's chip, as the buffs stand under the vitals. In a fight the
+  Under them the helm's step in the plate's dim words (Row back, Stop, Row forward, Sail 50% or Sail 100%), heard as
+  "Helm" ([[The Helm Rows, Stops and Sets Half or Full Sail, and Sails Run Twice as Fast in Sea Fights]]),
+  and an "On fire" chip while it burns, the kit's chip, as the buffs stand under the vitals. In a fight the
   place's name gives way to the plate.
 - **The ship's bar** (`combat/shipAbilityBar.ts`) holds the ship's abilities at the bottom left, where the Arts'
   bar stands on foot ([[Arts]], "The ability bar"): the same corner (28 px in, 22 up), the same rings (44 px, 66 at

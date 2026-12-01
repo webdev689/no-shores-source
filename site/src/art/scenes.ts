@@ -4,7 +4,7 @@
 // sails, Thule's flagship, the call in the deep, the ruined ports overtaken by the Lattice's red and purple crystal,
 // the shore the captain wakes on.
 import { GAME_SCENES } from './gameScenes.ts';
-import { heroLayers, shareCard } from './heroScene.ts';
+import { heroLayers, redditBanner, shareCard } from './heroScene.ts';
 import { LAND_SCENES } from './landScenes.ts';
 import { QUAY_SCENES } from './quayScenes.ts';
 import { SEA_SCENES } from './seaScenes.ts';
@@ -19,4 +19,6 @@ export const SCENES: Readonly<Record<string, () => Sheet>> = {
   ...QUAY_SCENES,
   ...GAME_SCENES,
   share: shareCard,
+  // The subreddit's banner, which its checklist links for a moderator to upload.
+  'reddit-banner': redditBanner,
 };

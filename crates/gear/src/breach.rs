@@ -9,6 +9,7 @@
 use crate::character::{Character, Stuff, Vestige};
 use crate::dice::{Dice, Purpose};
 use crate::emblems::EmblemSource;
+use crate::furniture::{BREACH_UNIQUE, UniqueSource};
 use crate::kinds::{Slot, Stock};
 use crate::rarity::Rarity;
 use crate::rewards::{Foe, at_level, worth};
@@ -115,8 +116,9 @@ pub struct Breach {
     pub area: &'static str,
     pub encounters: &'static [Encounter],
     pub chests: &'static [&'static str],
-    /// Its dye and its horse's barding; its emblems are the catalogue's (`EmblemSource::Breach`).
-    pub dye: &'static str,
+    /// Its dyes, Normal's and Hard's, and its horse's barding; its emblems are the catalogue's
+    /// (`EmblemSource::Breach`).
+    pub dyes: [&'static str; 2],
     pub horse: &'static str,
 }
 
@@ -135,9 +137,20 @@ pub const DROWNED_VALE: Breach = Breach {
         Encounter { key: "steward", name: "The Steward", outside: false },
     ],
     chests: &["descent", "page", "heart", "stair"],
-    dye: "drowned-vale",
+    dyes: ["drowned-vale", "drowned-embers"],
     horse: "drowned",
 };
+
+impl Breach {
+    /// Its dye at a tier: Drowned Vale's at Normal, Drowned Embers' at Hard.
+    #[must_use]
+    pub const fn dye(&self, tier: Tier) -> &'static str {
+        match tier {
+            Tier::Normal => self.dyes[0],
+            Tier::Hard => self.dyes[1],
+        }
+    }
+}
 
 /// Every Breach, in the order the wire numbers them.
 pub const BREACHES: [Breach; 1] = [DROWNED_VALE];
@@ -205,10 +218,10 @@ impl Character {
 
     /// An encounter's clear at `tier` in `week` (`find` its place; past the encounters, a hidden chest's). Its first
     /// in the week pays: an encounter a Boss Captain's kill at the tier's level times its reward, Essence and a Breach
-    /// Vestige (the last, two and more Essence, and a chance at the dye and the horse); a chest Essence alone. The
-    /// lore chapter of its find is kept the first time ever, and the tier's emblem at the last encounter's first fall.
-    /// Each call counts as a triumph's moment, paid or not: the room tells it of every encounter won, and of a hidden
-    /// chest once a week.
+    /// Vestige (the last, two and more Essence, and a chance at the dye, the horse and a Breach's unique piece of
+    /// furniture); a chest Essence alone. The lore chapter of its find is kept the first time ever, and the tier's
+    /// emblem at the last encounter's first fall. Each call counts as a triumph's moment, paid or not: the room tells
+    /// it of every encounter won, and of a hidden chest once a week.
     /// Nothing more for one paid this week, or a week behind the record's.
     pub fn breach_cleared(&mut self, breach: &Breach, tier: Tier, week: u64, find: usize, dice: &Dice) -> Paid {
         let mut paid = Paid::default();
@@ -257,15 +270,17 @@ impl Character {
             paid.vestiges.push(vestige.from(Source::Breach).at_tier(tier));
         }
         if find == last {
-            let (dye, horse) = rewards_chance(tier);
-            if dice.roll(Purpose::Breach, 8) < dye && !self.keeps_cosmetic(breach.dye) {
-                self.keep_cosmetic(breach.dye);
-                paid.cosmetics.push(breach.dye.to_owned());
+            let (chance, horse) = rewards_chance(tier);
+            let dye = breach.dye(tier);
+            if dice.roll(Purpose::Breach, 8) < chance && !self.keeps_cosmetic(dye) {
+                self.keep_cosmetic(dye);
+                paid.cosmetics.push(dye.to_owned());
             }
             if dice.roll(Purpose::Breach, 9) < horse && !self.keeps_cosmetic(breach.horse) {
                 self.keep_cosmetic(breach.horse);
                 paid.cosmetics.push(breach.horse.to_owned());
             }
+            self.earn_unique(UniqueSource::Breach, BREACH_UNIQUE, dice);
         }
         paid
     }
@@ -280,12 +295,13 @@ pub fn find_key(breach: &Breach, find: usize) -> Option<&'static str> {
     }
 }
 
-/// The chance at the last encounter's first clear in a week of the dye and of the horse: Hard's better.
+/// The chance at the last encounter's first clear in a week of the tier's dye (the same at both) and of the horse
+/// (Hard's better).
 #[must_use]
 pub const fn rewards_chance(tier: Tier) -> (f64, f64) {
     match tier {
         Tier::Normal => (0.2, 0.05),
-        Tier::Hard => (1.0 / 3.0, 0.125),
+        Tier::Hard => (0.2, 0.125),
     }
 }
 

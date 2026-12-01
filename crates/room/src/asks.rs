@@ -178,8 +178,8 @@ pub struct Gathering {
 
 /// A social space's counter that serves a player's gear: the Mage's identifies Vestiges, a vault's keeps gear, a
 /// smith's sells its own wares, the Tailor's emblems and dyes, the Tack's the horse's pieces, a faction's its pledge,
-/// cape, packages and Art, Shape's, wherever he stands that week, his wares, and the mail's hands over its letters;
-/// and the bounty board takes and turns in bounties.
+/// cape, packages and Art, Shape's, wherever he stands that week, his wares, the mail's hands over its letters, and
+/// the Cabinetmaker's sells furniture; and the bounty board takes and turns in bounties.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CounterKind {
     Mage,
@@ -191,6 +191,7 @@ pub enum CounterKind {
     Faction(u8),
     Shape,
     Mail,
+    Cabinetmaker,
     /// The bounty board, which takes and turns in bounties: no keeper stands at it.
     Board,
 }
@@ -229,6 +230,7 @@ pub fn counter_for(ask: &Ask) -> Option<CounterKind> {
         Ask::Speak { keeper } | Ask::Acquire { keeper } => keeper_counter(*keeper),
         Ask::TakeBounty { .. } | Ask::TurnInBounty { .. } => Some(CounterKind::Board),
         Ask::TakeLetter { .. } | Ask::TakeAllLetters => Some(CounterKind::Mail),
+        Ask::BuyFurniture { .. } => Some(CounterKind::Cabinetmaker),
         // The Harbourmaster's counter is the Shipwright's.
         Ask::Ship(_) => Some(CounterKind::Vendor(Vendor::Shipwright)),
         _ => None,
@@ -363,6 +365,13 @@ impl Room {
     pub(crate) fn dice(&mut self, player: PlayerId) -> Dice {
         self.rolls += 1;
         Dice { seed: self.seed, tick: self.clock ^ (self.rolls << 32), player }
+    }
+
+    /// A player's dice for a roll set beside the room's others, taking no turn from them: the next roll's dice, read
+    /// only under a purpose no other roll uses (a dye found, `gear::dice::Purpose::CosmeticDrop`), so adding it moves
+    /// no roll the room already made.
+    pub(crate) fn dice_aside(&self, player: PlayerId) -> Dice {
+        Dice { seed: self.seed, tick: self.clock ^ ((self.rolls + 1) << 32), player }
     }
 
     /// Draws the room's chances from seeds of the host's own, kept from the players: a room on the default seed rolls

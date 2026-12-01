@@ -35,3 +35,7 @@ Replaced in part by [[Pirates Are Replaced by the Grey Tithe]]: every hostile sh
 
 Replaced in part by [[Boarded Decks as Claude Builds Them]]: a ship that may be boarded keeps its captain below once
 struck.
+
+Replaced in part by [[The Helm Rows, Stops and Sets Half or Full Sail, and Sails Run Twice as Fast in Sea Fights]]:
+how often they strike is measured against a Sloop at half sail, the pace it fights at; the numbers are in
+[[Naval Combat]].

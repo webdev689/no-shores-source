@@ -3,7 +3,7 @@ use crate::clash::tests::at_sea;
 use crate::hostiles::Hostile;
 use naval::fight::{CAPTAIN, End, Fight, HOSTILE_NEAR_M, PLAYER, Sailor, Vessel};
 use naval::ranks::{Commission, GREY_TITHE, Rank};
-use sailing::ship::{Helm, SAILS_SET};
+use sailing::ship::{FULL_SAIL, Helm};
 
 /// A ship of a fight, by its number.
 fn sailed(fight: &Fight, id: naval::shots::ShipId) -> sailing::ship::Ship {
@@ -302,7 +302,7 @@ fn a_bold_hostile_in_sight_begins_a_fight_where_it_and_the_ship_lie() {
     assert!(sea.hostiles().is_empty(), "it left the sea for the fight");
     let captain = sailed(&fought.fight, CAPTAIN);
     assert!((captain.y - (50_000.0 - 700.0)).abs() < 1.0 && (captain.x - 50_000.0).abs() < 0.01, "{captain:?}");
-    assert_eq!((sailed(&fought.fight, PLAYER).rung, captain.rung), (0, SAILS_SET), "hove to, it under sail");
+    assert_eq!((sailed(&fought.fight, PLAYER).rung, captain.rung), (0, FULL_SAIL), "hove to, it under sail");
     assert_eq!(sea.course(player, &[[60_000.0, 50_000.0]], 10), Err(CourseRefused::Fighting));
 }
 
@@ -498,6 +498,8 @@ fn a_player_who_comes_within_sight_of_a_clash_joins_it_beside_the_friendly_ship(
 #[test]
 fn a_fight_beside_a_friendly_ship_is_won_once_the_tithe_ship_is_beaten_and_the_friendly_ship_sails_on() {
     let (mut sea, player) = friendly_at_sea(true);
+    // By day: by night the clash, running on at a fight's full sail, is out of sight before their Sloop comes up.
+    sea.set_world_start(1_800.0);
     sea.tick();
     next_course(&mut sea, player, &[[50_000.0, 49_200.0]], 5).unwrap();
     (0..60 * 60).find(|_| {
@@ -521,6 +523,8 @@ fn a_fight_beside_a_friendly_ship_is_won_once_the_tithe_ship_is_beaten_and_the_f
 #[test]
 fn a_friendly_ship_that_strikes_leaves_the_fight_at_once_and_sails_on_while_the_player_fights_on() {
     let (mut sea, player) = friendly_at_sea(true);
+    // By day: by night the clash, running on at a fight's full sail, is out of sight before their Sloop comes up.
+    sea.set_world_start(1_800.0);
     sea.tick();
     next_course(&mut sea, player, &[[50_000.0, 49_200.0]], 5).unwrap();
     (0..60 * 60).find(|_| {
@@ -751,4 +755,16 @@ fn a_ships_water_is_named_once_it_puts_to_sea() {
     assert_eq!(sea.water_name(player), None, "no water before its first course");
     sea.course(player, &[[50_000.0, 150_000.0], [50_000.0, 50_000.0]], 10).unwrap();
     assert_eq!(sea.water_name(player), Some("The Sunscorch Coves"), "the fourth island's water");
+}
+
+#[test]
+fn back_up_from_their_cabin_a_player_leaves_the_helm_standing_at_its_doors() {
+    let mut sea = sea();
+    let player = sea.join();
+    sea.course(player, &[[50_000.0, 150_000.0], [50_000.0, 50_000.0]], 10).unwrap();
+    assert_eq!(sea.leave_helm_at_cabin(player), Ok(()));
+    let [x, y] = sea.deck_of(player).companionway;
+    let body = sea.aboard[&player].body;
+    assert!((body.x - x).abs() < 1e-9 && (body.y - y).abs() < 1e-9, "at the cabin's doors, not behind the wheel");
+    assert_eq!(sea.leave_helm_at_cabin(player), Err(HelmRefused::AlreadyThere));
 }

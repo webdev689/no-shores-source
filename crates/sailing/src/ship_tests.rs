@@ -61,7 +61,7 @@ fn way_under_sail(off_run_deg: f64) -> f64 {
 }
 
 fn full_way_north() -> Ship {
-    sail(at_rest(0.0, 2), STILL, EAST, &Flat, 600)
+    sail(at_rest(0.0, FULL_SAIL), STILL, EAST, &Flat, 600)
 }
 
 #[test]
@@ -74,10 +74,29 @@ fn under_sail_on_a_beam_reach_it_gathers_its_full_way() {
 }
 
 #[test]
+fn half_sail_gathers_half_its_full_way() {
+    let half = sail(at_rest(0.0, HALF_SAIL), STILL, EAST, &Flat, 600);
+    assert!((half.ahead - HALF_SAIL_WAY * way_under_sail(90.0)).abs() < 1e-9, "{}", half.ahead);
+    assert!(half.ahead > 0.0 && half.sail_way == half.ahead, "its canvas made all of it: {half:?}");
+}
+
+#[test]
+fn half_sail_always_swings_tighter_than_full_sail_in_the_same_wind() {
+    for tenth in 0..=200 {
+        let full = f64::from(tenth) / 10.0;
+        let (at_full, at_half) =
+            (swing_at(FULL_SAIL, full, SLOOP.gain), swing_at(HALF_SAIL, full * HALF_SAIL_WAY, SLOOP.gain));
+        assert!(at_half > at_full, "at {full} m/s full: {at_half} against {at_full}");
+        assert!(at_half < HANDLING.turn_speed_oar, "and never as tight as its oars: {at_half}");
+    }
+}
+
+#[test]
 fn struck_sails_lose_its_way_at_the_coast() {
     let mut ship = full_way_north();
-    ship = sail(ship, Helm { climb: -1, ..STILL }, EAST, &Flat, 1);
-    ship = sail(ship, Helm { climb: -1, ..STILL }, EAST, &Flat, 1);
+    for _ in 0..3 {
+        ship = sail(ship, Helm { climb: -1, ..STILL }, EAST, &Flat, 1);
+    }
     assert_eq!(ship.rung, 0);
     let mut lowest = ship.ahead;
     for _ in 0..300 {
@@ -116,14 +135,14 @@ fn at_full_way_it_swings_at_its_steerage() {
 
 #[test]
 fn head_to_wind_it_still_makes_way_at_the_head_share() {
-    let ship = sail(at_rest(0.0, 2), STILL, SOUTH, &Flat, 600);
+    let ship = sail(at_rest(0.0, FULL_SAIL), STILL, SOUTH, &Flat, 600);
     assert!((ship.ahead - way_under_sail(180.0)).abs() < 1e-9, "{}", ship.ahead);
     assert!((point_of_sail(180.0) - 0.55).abs() < 1e-12);
 }
 
 #[test]
 fn it_takes_the_ground_on_the_shelf_and_stops() {
-    let ship = sail(at_rest(FRAC_PI_2, 2), STILL, EAST, &Shelf, 60 * 90);
+    let ship = sail(at_rest(FRAC_PI_2, FULL_SAIL), STILL, EAST, &Shelf, 60 * 90);
     let bow_keel = ship.x + 0.8 * SLOOP.half_length_m;
     let draught_deep = 100.0 + (5.0 - SLOOP.draught_m) * 10.0;
     assert!(
@@ -136,7 +155,7 @@ fn it_takes_the_ground_on_the_shelf_and_stops() {
 
 #[test]
 fn it_steers_off_the_shelf_under_sail() {
-    let aground = sail(at_rest(FRAC_PI_2, 2), STILL, EAST, &Shelf, 60 * 90);
+    let aground = sail(at_rest(FRAC_PI_2, FULL_SAIL), STILL, EAST, &Shelf, 60 * 90);
     let ship = sail(aground, Helm { steer: -1.0, ..STILL }, EAST, &Shelf, 60 * 30);
     assert!(ship.heading < FRAC_PI_2 - 0.5 || ship.heading > PI, "its helm swings it: {}", ship.heading);
     assert!(length(ship.x - aground.x, ship.y - aground.y) > 10.0, "and it sails off: {ship:?} from {aground:?}");
@@ -145,9 +164,9 @@ fn it_steers_off_the_shelf_under_sail() {
 
 #[test]
 fn oars_astern_take_it_off_the_shelf() {
-    let aground = sail(at_rest(FRAC_PI_2, 2), STILL, EAST, &Shelf, 60 * 90);
+    let aground = sail(at_rest(FRAC_PI_2, FULL_SAIL), STILL, EAST, &Shelf, 60 * 90);
     let mut ship = aground;
-    for _ in 0..3 {
+    for _ in 0..4 {
         ship = sail(ship, Helm { climb: -1, ..STILL }, EAST, &Shelf, 1);
     }
     assert_eq!(ship.rung, -1);
@@ -156,16 +175,18 @@ fn oars_astern_take_it_off_the_shelf() {
 }
 
 #[test]
-fn the_ladder_climbs_from_astern_to_sail_and_no_further() {
+fn the_ladder_climbs_from_astern_to_full_sail_and_no_further() {
     let climb =
         |ship: Ship, by: i8, hull: &Hull| step_ship(&ship, &Helm { climb: by, ..STILL }, hull, EAST, &Flat, 0.0, 0.0);
     let mut ship = at_rest(0.0, 0);
     ship = climb(climb(ship, -1, &SLOOP), -1, &SLOOP);
     assert_eq!(ship.rung, -1);
-    for _ in 0..5 {
+    ship = climb(climb(climb(ship, 1, &SLOOP), 1, &SLOOP), 1, &SLOOP);
+    assert_eq!(ship.rung, HALF_SAIL);
+    for _ in 0..3 {
         ship = climb(ship, 1, &SLOOP);
     }
-    assert_eq!(ship.rung, 2);
+    assert_eq!(ship.rung, FULL_SAIL);
     let rowboat = Hull { sails: &[], ..SLOOP };
     assert_eq!(climb(climb(at_rest(0.0, 0), 1, &rowboat), 1, &rowboat).rung, 1);
 }
@@ -193,7 +214,7 @@ fn a_tilted_sea_heels_it() {
 
 #[test]
 fn a_turn_heels_the_ship_into_it() {
-    let turning = Ship { ahead: 2.0, turn: 10.0, ..at_rest(0.0, 2) };
+    let turning = Ship { ahead: 2.0, turn: 10.0, ..at_rest(0.0, FULL_SAIL) };
     let pose = pose_of(&turning, &SLOOP, &Flat, 0.0);
     assert!((pose.roll - 0.5_f64.to_radians()).abs() < 1e-12, "{}", pose.roll);
     let slow = Ship { ahead: 0.4, ..turning };
@@ -202,7 +223,7 @@ fn a_turn_heels_the_ship_into_it() {
 
 #[test]
 fn it_floats_up_a_river_mouth() {
-    let ship = sail(Ship { x: -20.0, ..at_rest(FRAC_PI_2, 2) }, STILL, EAST, &Mouth, 60 * 30);
+    let ship = sail(Ship { x: -20.0, ..at_rest(FRAC_PI_2, FULL_SAIL) }, STILL, EAST, &Mouth, 60 * 30);
     assert!(ship.x > 20.0, "it sails into the river: {}", ship.x);
     assert!((pose_of(&ship, &SLOOP, &Mouth, 0.0).heave - 0.6).abs() < 1e-12);
 }
@@ -291,7 +312,7 @@ fn a_swing_that_would_ground_its_stern_does_not_cost_its_way() {
 #[test]
 fn struck_sails_slow_it_at_the_coast_times_its_gain() {
     let mut ship = full_way_north();
-    for _ in 0..2 {
+    for _ in 0..3 {
         ship = sail(ship, Helm { climb: -1, ..STILL }, EAST, &Flat, 1);
     }
     assert_eq!(ship.rung, 0);
@@ -356,7 +377,7 @@ fn land_waters_float_it_on_a_carved_river() {
 
 #[test]
 fn a_pull_on_its_sails_or_oars_holds_it_to_its_share_of_its_way() {
-    let mut ship = at_rest(0.0, 2);
+    let mut ship = at_rest(0.0, FULL_SAIL);
     let torn = Pull { sail: 0.35, oars: 1.0, turn: 1.0 };
     for tick in 0..600 {
         ship = step_pulled(&ship, &STILL, &SLOOP, EAST, &Flat, f64::from(tick) * TICK_SECONDS, TICK_SECONDS, torn);

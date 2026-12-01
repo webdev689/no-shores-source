@@ -18,8 +18,9 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 
 ## Built
 
-All on `main` and deployed: a merge deploys the page, the site, the rooms and the bot, and releases the desktop app
-when its code changed ([[The Rooms Deploy When Their Code Changes]], [[The Discord Bot Deploys on Each Merge]],
+All on `main` and deployed: a merge deploys the page, the site, the rooms and the bot, updates the Reddit app, and
+releases the desktop app when its code changed ([[The Rooms Deploy When Their Code Changes]],
+[[The Discord Bot Deploys on Each Merge]], [[The Reddit App Updates on Each Merge]],
 [[The Desktop App Releases With Each Merge That Changes It]]).
 
 - **The scaffold**: the client on WebGPU, the Rust repo checks, CI, this vault, the [[Pick List]] and [[Decisions]],
@@ -56,6 +57,8 @@ Sessions test offline and picture headless. Headless Chromium can lose the game'
 the cores, and SwiftShader is too slow to show the world, so these wait on a real GPU, an ear or a hand. Nothing is
 yet played by hand or with other players in a deployed room.
 
+- **The helm's half sail** (#314): the sails standing half raised, and the step's line on the ship's plate, in a sea
+  fight and the World Editor.
 - **Timed on a real GPU**: the game in and out of its worker; the hub with some 125 figures; the wreck with every
   fire; the light layer of the attack visuals; ships and marks under the lamps; the meadow (some 180,000 tufts on open
   grass); the curved wake; the loading screen; everything the performance pass changed ([[Game]], "Limits").
@@ -116,8 +119,12 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   redirects (unchecked whether done); press Build in the panel's Server layout and follow its checklist in #staff,
   first a fuller invite (the bot's first lacks Manage Threads, Mute Members and the two thread permissions). The
   Developer role appears once the layout is built again.
-- **Branches**: delete `ccr-9e470c58-pm6nyz` (#211, merged) and `ccr-c7c30290-wwnvc5` (#221, merged); a session
-  cannot.
+- **The subreddit** ([[Reddit App]], #323): the owner says the subreddit, the app `noshores-bot`, the secret
+  `DEVVIT_AUTH_TOKEN` and the variable `REDDIT_SUBREDDIT` are set up (unchecked: a session cannot read them). Once #323
+  is merged and the app updated, pick No Shores: set up the subreddit in the subreddit's moderator menu and follow the
+  checklist it opens.
+- **Branches**: delete `ccr-9e470c58-pm6nyz` (#211, merged) and `ccr-c7c30290-wwnvc5` (#221, merged), and once #301
+  merges `textures` and `breakables-out` (both whole in it); a session cannot.
 - **The repository is public, under webdev689**: `main` has no protection. In Settings: a ruleset on `main` (a pull
   request and the `check` status, no force-push or deletion); secret scanning with push protection, private
   vulnerability reporting and Dependabot alerts; Actions asking approval for outside contributors, with a read-only
@@ -170,6 +177,25 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **#301 (merged on the owner's yes; deploys unchecked)**, tested offline only, CI green: decorating (Overlook's homes,
+  the cabin, DFO's placer), every dungeon's hidden vault (a story mission's run too), the dungeons' and the patrols'
+  breakables with the break's dust, and the props' procedural textures. Audited by four reviewers, each finding fixed by
+  its own worker and merged. The cabin's mesh is published (`ships` run 114) and drawn by it.
+  - Not pictured: a city's stall, banner and lamp (Overlook's hub never draws whole headless); a dungeon's pots; a
+    mission's cracked wall.
+  - To judge as a player sees it: the break's dust reads as a large opaque cloud from close by; the outpost hall's
+    shields are flat discs; a Breach gate's side walls are near black; a candle's wax sinks into its table.
+  - Frame cost on a real GPU: the props' surfaces; falling pieces rebuild the smashed mesh each frame.
+  - The ships run builds the Sloop as mesh `49355ee0…`, which ships.json does not name (`b68a71f6…`); R2 serves both.
+  - Near the 600-line cap: worker.ts, keeping.ts, game.ts, gameFrame.ts, cityView.ts and isleView.ts.
+- **#311 (merged on the owner's yes; deploys unchecked)**, tested offline only
+  ([[Unique Furniture Is Earned Across the Game, and a Keeper in Overlook Sells the Rest]]): 24 unique pieces, each a
+  model of its own, found from the factions' packages, Elite and Abyss dungeons, public events and the raid, the
+  Breach, world foes and every hidden vault; Hollis Thorne sells the ordinary pieces in the West Court; decorating
+  places what is held; a "Found:" toast; the Compendium's Furniture tab, each piece pictured from its model.
+  - To judge: the Thunderhead Basin's cloud reads as lumps of stone; the counter has no shop sign; the keeper stands
+    in the West Court, not an alcove (a call); the tab's source rows stand apart so a hover card clears the next
+    headings, which puts the Cabinetmaker's section below the fold. Not seen on a real GPU or in a deployed room.
 - **Mission 1, Under the Downs (#316, merged on the owner's yes; the rooms, the accounts, the page and the site
   deployed, the bot and the desktop app with nothing to deploy)**, held for the Test Room
   ([[Mission 1 as Claude Builds It]], [[Mission 1 Plays in the Test Room Before It Ships Live]]): tested offline only,

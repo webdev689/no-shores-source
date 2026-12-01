@@ -33,6 +33,7 @@ export const SITE_PAGES: readonly SitePage[] = [
 export const OUTSIDE: Readonly<Record<string, string>> = {
   play: `${SITE_ORIGIN}/play/`,
   discord: 'https://discord.gg/RdDURveYus',
+  reddit: 'https://www.reddit.com/r/noshores/',
 };
 
 /** The desktop app's newest installers, by the names that never move, which the site's Worker answers (`worker.ts`). */

@@ -110,8 +110,8 @@ async function slotAsked(request: Request): Promise<number | null> {
 }
 
 /** A look as the page keeps it (`client/src/game/prologue/look.ts`): a body, a race, a tone from 0 to 1 and hair (a
- *  style and a colour, or none); null for anything else or anything longer than `LOOK_MOST`. Which races, styles and
- *  colours there are is the page's to judge, as it draws them. */
+ *  style, a colour, and a beard or none, or no hair); null for anything else or anything longer than `LOOK_MOST`.
+ *  Which races, styles, colours and beards there are is the page's to judge, as it draws them. */
 export function lookOf(value: unknown): string | null {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
   const { body, race, tone, hair } = value as Record<string, unknown>;
@@ -119,8 +119,9 @@ export function lookOf(value: unknown): string | null {
   if (typeof race !== 'string' || typeof tone !== 'number' || !(tone >= 0 && tone <= 1)) return null;
   if (hair !== null) {
     if (typeof hair !== 'object' || Array.isArray(hair)) return null;
-    const { style, colour } = hair as Record<string, unknown>;
+    const { style, colour, beard = null } = hair as Record<string, unknown>;
     if (typeof style !== 'string' || typeof colour !== 'string') return null;
+    if (!(beard === null || typeof beard === 'string')) return null;
   }
   const kept = JSON.stringify(value);
   return kept.length <= LOOK_MOST ? kept : null;

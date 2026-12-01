@@ -1,6 +1,7 @@
 import { GLOW_PAD, GLOW_WGSL, type GlowField, type GlowLook } from '../elementGlow.ts';
 import { BUFFER_USAGE, SHADER_STAGE, TEXTURE_USAGE, type Gpu } from '../gpu.ts';
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from './fpMotion.ts';
+import { DYE_WGSL, dyeLookWgsl } from '../dyeMotionWgsl.ts';
 
 /** A picture on the screen: its texture and its rectangle on the 320 by 200 design screen, mirrored or not. `part`
  *  draws only that share of the picture across (one frame of a strip); `reach` runs the rectangle that many times the
@@ -74,10 +75,14 @@ struct Out { @builtin(position) position: vec4f, @location(0) corner: vec2f }
 
 export const SHADER = /* wgsl */ `
 // The corners in clip space; whether it is mirrored, the share of the picture across it draws, and how far down;
-// and the light on it, against a clear afternoon's.
+// and the light on it, against a clear afternoon's, and in w the moving dyes' clock plus a thousand for each bit of
+// the motions the dye worn is marked with.
 struct Quad { corners: vec4f, drawn: vec4f, light: vec4f }
 @group(0) @binding(0) var<uniform> quad: Quad;
 @group(0) @binding(1) var picture: texture_2d<f32>;
+
+${DYE_WGSL}
+${dyeLookWgsl('frame_dye', ', base: vec2i', (place) => `textureLoad(picture, base + ${place}, 0)`)}
 
 struct Out { @builtin(position) position: vec4f, @location(0) corner: vec2f }
 
@@ -97,9 +102,13 @@ struct Out { @builtin(position) position: vec4f, @location(0) corner: vec2f }
   let at = vec2f(mix(quad.drawn.y, quad.drawn.z, across), min(in.corner.y * quad.drawn.w, 1.0));
   // Within the part's own last column, so a frame never shows its neighbour's edge.
   let last = vec2f(round(quad.drawn.z * size.x) - 1.0, size.y - 1.0);
-  let texel = textureLoad(picture, vec2i(min(at * size, last)), 0);
-  if (texel.a < 0.5) { discard; }
-  return vec4f(texel.rgb * quad.light.rgb, 1.0);
+  // The dye worn moves within the frame drawn, its sparks rising no further than the frame's own texels.
+  let base = vec2i(i32(round(quad.drawn.y * size.x)), 0);
+  let span = vec2i(i32(last.x) + 1 - base.x, i32(size.y));
+  let moves = u32(quad.light.w / 1000.0);
+  let dyed = frame_dye(vec2i(min(at * size, last)) - base, span, quad.light.w - f32(moves) * 1000.0, moves, base);
+  if (dyed.w < 0.5) { discard; }
+  return vec4f(select(dyed.rgb * quad.light.rgb, dyed.rgb, dyed.w > 1.5), 1.0);
 }
 `;
 
@@ -210,7 +219,7 @@ export class FirstPersonView {
 
   /** Draws `quads` in order into `colourView`, `width` by `height` pixels, keeping what is drawn there already, in
    *  `light` (a clear afternoon's is 1); a glowing one's outline straight after it, so a picture drawn later lies over
-   *  it. */
+   *  it. `moves` names the motions of the dye worn (`marksOf`'s bits), so only a moving dye's texels are moved. */
   draw(
     encoder: GPUCommandEncoder,
     colourView: GPUTextureView,
@@ -218,6 +227,7 @@ export class FirstPersonView {
     height: number,
     quads: readonly ScreenQuad[],
     light: readonly [number, number, number] = [1, 1, 1],
+    moves = 0,
   ): void {
     if (!quads.length) return;
     const pass = encoder.beginRenderPass({
@@ -242,7 +252,8 @@ export class FirstPersonView {
         quad.part?.[1] ?? 1,
         quad.reach ?? 1,
         ...light,
-        1,
+        // The clock, and in its thousands the dye worn's motions, a bit each: none moves no texel and seeks no spark.
+        time + moves * 1000,
       ]);
       this.gpu.device.queue.writeBuffer(buffer, 0, values);
       pass.setBindGroup(0, group);
