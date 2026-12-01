@@ -17,3 +17,5 @@ status: in force
 ## Claude's calls
 
 - The scenes keep their emotes in their files, unshown, so a later look for them needs no content change.
+
+Replaces in part [[The Game Opens With a Story Mission at Sea]]: no mark shows over a head.

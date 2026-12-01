@@ -100,7 +100,7 @@ baby". Each is the owner's to change.
 | Saves | New task ids; no `was` | A save on the Art task walks into the horde next; one past it never meets it, as with any task added behind a player |
 | The tracker's count | The foes left of all of them, "17/29", the form a puzzle's points lit of all already take | It says how far the horde has come as well as what is left; the tracker's own form for a part of a whole, on the keys and a phone alike |
 | The power on the bar | Each ability glows in the Art's colour, stronger than a ready one (0.85 against 0.45) and swelling from 2 to 4 px over 4 s, under an infinity mark standing above it; with less motion asked for, the glow holds at 3 px; while the player cannot cast, the hatch alone | The power stands where the player looks, set apart from a bar merely ready, and the mark says it costs nothing |
-| Where the bar's power comes from | The room's word alone: the gear message's `quest_horde` on the player's own character (`hordeRunning`), so the glow goes the frame the horde's word does | Server-authoritative: the page never guesses at the power |
+| Where the bar's power comes from | The room's word alone: the gear message's `quest_horde` on the player's own character (`lent`, the bar's `unbounded`), so the glow goes the frame the horde's word does | Server-authoritative: the page never guesses at the power |
 
 ## The wreck's teaching
 

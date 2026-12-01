@@ -56,3 +56,5 @@ The owner's answers to the questions that followed:
 
 It builds on [[Patrol Areas Are Laid Out With RMB, and Missions Run Through Them]] and
 [[Every Island Is Seen Whole and Reached by Nodes]].
+
+Replaced by [[Patrol Zones Stay as Built and Gain Linear Combat Areas]].

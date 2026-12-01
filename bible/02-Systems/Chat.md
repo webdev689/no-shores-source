@@ -108,5 +108,3 @@ one player alone. There is no list of who is in a channel. Claude's calls are in
 - There is no reporting a line yet.
 - A mute or unmute reaches the hall's other speakers within 30 s, as it keeps whom each is kept apart from; the page
   hides or shows the lines at once.
-- Not yet tried live: tested offline (the hall, the law, the hall's queries, the link and the log), and pictured
-  headless.

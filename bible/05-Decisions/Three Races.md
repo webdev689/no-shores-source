@@ -21,3 +21,6 @@ status: in force
 - The armour sets and weapons will be renamed to fit Overlook. Until the owner names them, they keep the forge's names.
 
 Their lore: [[Where Felid and Anole Came From Is a Mystery]].
+
+Replaced in part by [[The Set Names Stand as Claude Drafted Them]]: the sets and weapons wear the names Claude
+drafted, and no Elder Scrolls metal name reaches the player ([[No Elder Scrolls Metal Names Reach the Player]]).

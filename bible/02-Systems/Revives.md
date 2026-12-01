@@ -111,4 +111,3 @@ shows what the room says.
 - The points near a patrol's fall are laid only from the ways the node's file names; a page playing alone writes them
   into its own node file from the layout, as the bake does.
 - Nothing yet speeds a revive or raises a fallen player alone (Destiny 1's Fireborn had no match here).
-- Tested offline: the rules' tests, the agreement runs, the page's tests; not yet played by hand or in a deployed room.

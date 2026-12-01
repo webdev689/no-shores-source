@@ -3,14 +3,14 @@ filters:
     - file.inFolder("05-Decisions")
 views:
   - type: table
-    name: Decisions
+    name: In force
     filters:
       and:
         - type == "decision"
+        - status == "in force"
     order:
       - file.name
       - date
-      - status
     sort:
       - property: date
         direction: DESC
@@ -23,6 +23,18 @@ views:
       - file.name
       - date
       - status
+    sort:
+      - property: date
+        direction: DESC
+  - type: table
+    name: Replaced
+    filters:
+      and:
+        - status == "replaced"
+    order:
+      - file.name
+      - replaced_by
+      - date
     sort:
       - property: date
         direction: DESC
