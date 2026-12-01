@@ -69,6 +69,9 @@ const STRIDE_M = 0.75;
 const STEPS_HEARD_M = 24;
 /** A bed's crossfade from one play of its recording into the next, seconds. */
 const BED_FADE_S = 4;
+/** How long before its fade a bed's next play begins: a late tick (a worker's long frame) still finds its last play
+ *  sounding through the whole fade, never cut at its recording's end mid-fade, a click. */
+const BED_EARLY_S = 0.5;
 /** How long a bed's play runs, seconds, from a point drawn anew each time, so a short recording is never heard coming
  *  round again. */
 const BED_STRETCH_S: readonly [number, number] = [14, 30];
@@ -150,6 +153,12 @@ export function bedPlayOf(
   const lasts = seconds / rate;
   if (lasts < 2 * BED_FADE_S) return { loop: true, from: 0, endsAt: Infinity };
   const heard = Math.min(lasts, Math.max(stretch, 2 * BED_FADE_S));
+  // One its stretch would hear whole is begun `share` of the way along all but its fades and played to its end, so no
+  // two plays begin alike, where it was heard again whole from its start every play.
+  if (heard >= lasts) {
+    const skipped = (lasts - 2 * BED_FADE_S) * share;
+    return { loop: false, from: skipped * rate, endsAt: now + lasts - skipped };
+  }
   return { loop: false, from: (lasts - heard) * share * rate, endsAt: now + heard };
 }
 
@@ -318,7 +327,7 @@ export class ScapePlayer {
       bed.level.gain.setTargetAtTime(law, now, BED_FOLLOW_S);
       if (bed.panner && standing) placePanner(bed.panner, standing, now, false);
     }
-    if (!bed?.play || now >= bed.play.endsAt - BED_FADE_S) this.nextBedPlay(playing, audio, now, law);
+    if (!bed?.play || now >= bed.play.endsAt - BED_FADE_S - BED_EARLY_S) this.nextBedPlay(playing, audio, now, law);
     const placed = playing.chain;
     if (!bed && placed?.panner && standing) placePanner(placed.panner, standing, now, true);
   }

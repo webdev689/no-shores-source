@@ -406,7 +406,12 @@ test("a bed's play is a stretch from a point drawn anew, so a short rain is neve
     { loop: false, from: 14, endsAt: 30 },
     'played slower, by its time',
   );
-  assert.deepEqual(bedPlayOf(38, 1, 10, 0.5, 60), { loop: false, from: 0, endsAt: 48 }, 'never past its end');
+  assert.deepEqual(
+    bedPlayOf(38, 1, 10, 0.5, 60),
+    { loop: false, from: 15, endsAt: 33 },
+    'its stretch hearing it whole, begun halfway along all but its two fades, played to its end, never past it',
+  );
+  assert.deepEqual(bedPlayOf(38, 1, 10, 0, 60), { loop: false, from: 0, endsAt: 48 }, 'or from its start');
   assert.equal(bedPlayOf(38, 1, 10, 0.5, 2).endsAt, 18, 'never shorter than two fades');
 });
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import bank from '../../content/audio/sounds.json' with { type: 'json' };
-import { levelOf, matchedLevel, measureOf, rushOf } from './soundMeasure.ts';
+import { levelOf, matchedLevel, measureOf, measuredOf, rushOf } from './soundMeasure.ts';
 import { keysOf, soundCredits, variantOf } from './soundSamples.ts';
 
 test("every recorded sound is kept under its hash; Freesound's carry their whole credit, DFO's say where they came from", () => {
@@ -80,4 +80,23 @@ test("a whoosh's rush is where its loudest 20 ms come", () => {
     return (Math.abs(seconds - 0.09) < 0.01 ? 0.8 : 0.02) * Math.sin(index);
   });
   assert.ok(Math.abs(rushOf([whoosh], rate) - 0.09) < 0.002, `rush at ${rushOf([whoosh], rate)}`);
+});
+
+test('a recording cut late, its sound a tenth of a second in, is played from its sound; a quiet hiss before is kept', () => {
+  const rate = 44100;
+  // Silence for 108 ms, then a blow, as the crit's recording is cut.
+  const late = Float32Array.from({ length: rate / 2 }, (unused, index) =>
+    index / rate < 0.108 ? 0 : 0.6 * Math.sin(index),
+  );
+  const measured = measuredOf([late], rate);
+  assert.ok(Math.abs((measured.onset ?? 0) - 0.103) < 0.002, `played from ${measured.onset}`);
+  // A swing's hiss rising to its rush is its sound, never skipped.
+  const whoosh = Float32Array.from({ length: rate / 3 }, (unused, index) => {
+    const seconds = index / rate;
+    return (Math.abs(seconds - 0.09) < 0.01 ? 0.8 : 0.02) * Math.sin(index);
+  });
+  assert.equal(measuredOf([whoosh], rate).onset, 0);
+  // A short gap before a sound is no cut: played from the start.
+  const tight = Float32Array.from({ length: rate / 2 }, (unused, index) => (index / rate < 0.01 ? 0 : Math.sin(index)));
+  assert.equal(measuredOf([tight], rate).onset, 0);
 });

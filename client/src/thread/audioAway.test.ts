@@ -173,6 +173,17 @@ test("the page's clock runs on in the worker while the page's audio runs, and ne
   assert.ok(audio.currentTime > first, 'it runs on between the times the page says it');
 });
 
+test("the worker's clock leads the page's last word a little, so a sound begun now has not passed when it gets there", async () => {
+  const page = joined();
+  await settled();
+  const audio = new AudioContext();
+  // The page's clock steps by its audio callbacks and a batch takes time to cross: a start at the page's own now
+  // reaches it already past, its attack cut.
+  const ahead = audio.currentTime - (page as unknown as { currentTime: number }).currentTime;
+  assert.ok(ahead >= 0.02, `ahead of the page by ${ahead.toFixed(4)} s`);
+  assert.ok(ahead < 0.1, 'by no more than a sound would notice');
+});
+
 test("a page joined anew begins the worker's clock again, as its own clock does", async () => {
   joined();
   await settled();

@@ -192,7 +192,9 @@ export class Samples {
       ? matchedLevel(measureOver(sound.measured, like.windowS), like.measured, like.most)
       : sound.measured.level;
     source.connect(gain).connect(out);
-    source.start(play.when ?? 0, play.from?.(sound.buffer.duration) ?? 0);
+    // From its sound, where its file was cut late (`Measured.onset`): heard as it is played, not a tenth of a second
+    // on.
+    source.start(play.when ?? 0, play.from?.(sound.buffer.duration) ?? sound.measured.onset ?? 0);
     return source;
   }
 
@@ -229,7 +231,10 @@ export class Samples {
     if (failedAt !== undefined && audio.currentTime - failedAt < FAILED_WAIT_S) return;
     const cues = new Set([id]);
     this.coming.set(coming, cues);
-    const first = chunk * CHUNK_BYTES;
+    // The last chunk is the file's last CHUNK_BYTES, over the chunk before it, so no short tail is ever played on its
+    // own: a bed plays one too short for its stretch looped, and a few seconds of rain repeat until the player leaves.
+    const size = this.sizes.get(file);
+    const first = Math.max(0, Math.min(chunk * CHUNK_BYTES, size === undefined ? Infinity : size - CHUNK_BYTES));
     void this.read(this.bank.base + file, [first, first + CHUNK_BYTES - 1])
       .then(async ({ bytes, total }) => {
         // Only a part of the file came: it is long, and taken a chunk at a time.

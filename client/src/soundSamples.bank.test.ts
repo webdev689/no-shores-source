@@ -163,8 +163,9 @@ test('a long recording plays each chunk it fetches, never one twice in a row, an
   assert.equal(asked.length, played.length + 1, 'each chunk fetched once');
 });
 
-test("a long recording's last part, shorter than a chunk, is fetched and played too", async () => {
-  const { asked, read } = reading({ 'breeze.mp3': Math.round(CHUNK_BYTES * 1.9) });
+test("a long recording's last part is its last whole chunk, so no short tail plays alone, looped every few seconds", async () => {
+  const size = Math.round(CHUNK_BYTES * 1.9);
+  const { asked, read } = reading({ 'breeze.mp3': size });
   const samples = new Samples(sounds, read);
   const audio = fakeAudio();
   const out = {} as AudioNode;
@@ -172,7 +173,7 @@ test("a long recording's last part, shorter than a chunk, is fetched and played 
   await settled();
   samples.play(audio as unknown as AudioContext, out, 'amb.land.breeze');
   await settled();
-  assert.deepEqual(asked, ['breeze.mp3 0', `breeze.mp3 ${CHUNK_BYTES}`]);
+  assert.deepEqual(asked, ['breeze.mp3 0', `breeze.mp3 ${size - CHUNK_BYTES}`]);
 });
 
 test('a long recording plays its chunks in order, its last part included, then from the first again', async (t) => {
@@ -188,12 +189,13 @@ test('a long recording plays its chunks in order, its last part included, then f
     if (source) played.push(Math.round(((source.buffer?.length ?? 0) / CHUNK_BYTES) * 10));
     await settled();
   }
-  const chunks = [0, 1, 2, 3, 0, 1, 2, 3];
+  // The last part is the file's last whole chunk, from 2.5 MB: never a short tail.
+  const firsts = [0, 1, 2, 2.5, 0].map((chunk) => chunk * CHUNK_BYTES);
   assert.deepEqual(
     asked.slice(0, 5),
-    [...chunks.slice(0, 5)].map((chunk) => `breeze.mp3 ${chunk * CHUNK_BYTES}`),
+    firsts.map((first) => `breeze.mp3 ${first}`),
   );
-  assert.deepEqual(played, [10, 10, 10, 5, 10, 10, 10, 5], 'in order, the short last part fourth, then again');
+  assert.deepEqual(played, [10, 10, 10, 10, 10, 10, 10, 10], 'in order, the last part fourth and whole, then again');
 });
 
 test('a recording that failed to come is asked for again only after a wait, not every tick', async () => {
