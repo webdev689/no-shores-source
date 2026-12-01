@@ -9,9 +9,11 @@ standing body's: on the move the legs walk, so the blow is struck from the strid
 
 Each moving animation is its action's name and `walk`: the blows (`over1hwalk`), the bow's shot (`bowshotwalk`, its
 legs the bow's own walk), the rifle's, the pistol's and the braced pistols' shots and the reloads (`gunshotwalk`),
-the cast (`castwalk`) and the healing drink (`quaffwalk`)."""
+the cast (`castwalk`), the healing drink (`quaffwalk`), the call to the sun (`suncallwalk`) and each crack of the
+Shadow Lashes (`lashrwalk`, `lashlwalk`)."""
 from mathutils import Matrix, Quaternion, Vector
 
+import animas
 import blows
 import bowhold  # noqa: F401  the bow's walk, registered in poses
 import casting
@@ -24,9 +26,11 @@ WALKS = {**{f'{b}walk': (b, 'walk') for b in blows.BLOWS},
          'bowshotwalk': ('bow', 'bowwalk'), 'castwalk': ('cast', 'walk'), 'quaffwalk': ('quaff', 'walk'),
          'gunshotwalk': ('gunshot', 'gunwalk'), 'gunreloadwalk': ('gunreload', 'gunwalk'),
          'pistolshotwalk': ('pistolshot', 'pistolwalk'), 'pistolreloadwalk': ('pistolreload', 'pistolwalk'),
-         'braceshotwalk': ('braceshot', 'bracewalk')}
+         'braceshotwalk': ('braceshot', 'bracewalk'),
+         'suncallwalk': ('suncall', 'walk'), 'lashrwalk': ('lashr', 'walk'), 'lashlwalk': ('lashl', 'walk')}
 # the actions' frames, each moving animation as many as its action
-FRAMES_OF = {**blows.BLOWS, 'bow': 4, **casting.CAST, **quaff.QUAFF, **gunplay.RIFLE, **gunplay.PISTOL, **gunplay.BRACE}
+FRAMES_OF = {**blows.BLOWS, 'bow': 4, **casting.CAST, **quaff.QUAFF, **gunplay.RIFLE, **gunplay.PISTOL, **gunplay.BRACE,
+             **animas.MOVES}
 MOVES = {name: FRAMES_OF[act] for name, (act, _) in WALKS.items()}
 STRIDE = 4   # a walk's frames: one stride over the action
 LEAN = 0.5   # the share of the action's lean the walking chest keeps
