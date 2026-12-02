@@ -118,6 +118,7 @@ change. How it all works now is in [[Arts]], [[First Person]] and [[Sprite Forge
 | The worn weapons | While Tempest or the Shadow Lashes are out the worn weapons are not drawn on the figure, on every page, and come back as the Anima ends |
 | The player's own orbs | They follow the aim as the page predicts it: each is stepped on the page by the room's own rule from the room's last word, a tick for each input the room has not taken, and eased into each new word; others' orbs stay as the room sends them |
 | The player's own orbs leaving the hand | The page looses them as the room will, on the room's own beat, each from the raised hand by the room's own rule, and the room's word on each takes it over: never a second orb, never a jump |
+| The player's own orb heard and thrust | While the page foresees the player's own orbs, the hover's thrust counts from the newest it looses and the orb's cue plays once as it leaves the raised hand; the room's word on that orb plays no second cue. Others' orbs, and a page that foresees none, go by the room's orbs |
 
 Replaces in part [[Arts and Loadouts as Claude Shapes Them]] (the three Animas' rows, Pursuit, Hunger and Dread)
 and the calls of [[Each House's Lore Book Tells Its Art's Origin]] on the hounds, the first Sunwell and the first

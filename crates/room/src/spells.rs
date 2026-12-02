@@ -162,9 +162,15 @@ pub(crate) fn moved_by(at: [f64; 3], velocity: [f64; 3], seconds: f64) -> [f64; 
 
 /// Whether a point flying through the room strikes a fighter's body.
 fn touches(at: [f64; 3], fighter: &Fighter) -> bool {
-    let body = fighter.body;
-    libm::hypot(at[0] - body.x, at[1] - body.y) <= BODY_RADIUS + STRIKE_REACH
-        && (body.z - STRIKE_REACH..=body.z + BODY_HEIGHT + STRIKE_REACH).contains(&at[2])
+    orb_touches(at, feet_of(fighter))
+}
+
+/// Whether a point flying through the room strikes a body whose feet stand at `feet`: the room's own test, which the
+/// page asks of the player's own orbs too.
+#[must_use]
+pub fn orb_touches(at: [f64; 3], feet: [f64; 3]) -> bool {
+    libm::hypot(at[0] - feet[0], at[1] - feet[1]) <= BODY_RADIUS + STRIKE_REACH
+        && (feet[2] - STRIKE_REACH..=feet[2] + BODY_HEIGHT + STRIKE_REACH).contains(&at[2])
 }
 
 /// Where a fighter's feet stand: its body's x, y and z.

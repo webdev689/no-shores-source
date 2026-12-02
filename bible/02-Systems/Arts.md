@@ -276,8 +276,16 @@ The numbers are an Art's at level 5.
   will, before its word on them comes: on the room's beat (the first of a Tempest at once, then every 0.5 s, Pursuit's
   0.4 s, a recast keeping the last one's beat, one that finds the player staggered or Charged passing unused), each
   from the raised hand by the room's own rule for it, `room::loose_orb`. As the room's word on each comes it takes the
-  foreseen one over, drawn on as one orb. One the page foresees spent on reaching the point aimed at ends there, and
-  stays gone while the room's word still holds it. Others' orbs glide between the room's words as every spell does.
+  foreseen one over, drawn on as one orb. One the page foresees spent as the room spends it (on reaching the point
+  aimed at, on the first foe it touches, or at its life's end) ends there, bursting where it is drawn or popping at its
+  life's end, and stays gone while the room's word still holds it. The hover's thrust counts from the newest of them,
+  and each is heard as it leaves the raised hand; the room's word on that orb plays no second cue. Where the page
+  foresees none (no door, no Tempest of its player's), both go by the room's orbs. Others' orbs glide between the room's
+  words as every spell does.
+- **An Anima's end is heard** only as it ends: its time run out, or its caster struck dead. Another room's, left
+  behind on a rejoin, and one a recast replaces end unheard. The player's own Tempest and Lashes are heard ending as
+  the page ends them, where the player stands, once the room has held them out; the room's word on that end adds
+  nothing, and one the room never held (a cast it refused) ends unheard.
 - **The snapshot** carries `spells`, left out when there are none: each one's number, kind (its spell's number, 10 for
   an orb, 11 for a crack), caster, Art, where it is, where it heads (the Dawnflare's end, Arc Lash's or a crack's reach
   ahead, an orb's place a second on at its speed), the foe it seeks or the struck foe nearest a crack's aim, its age
@@ -488,7 +496,9 @@ The numbers are an Art's at level 5.
 - **What it costs.** Each picture is made once for each of its steps (the sun's 32 turns, the blades' 16, the orb's 16
   crackles, the birds' four beats each in eight flickers) and each run of its cells worked out once, and the spells' own
   layers are written over the last frame's in place. With every spell up at once, a frame of them takes about a fifth
-  of a millisecond in Node and leaves about 0.3 MB to collect.
+  of a millisecond in Node and leaves about 0.3 MB to collect. The player's own orbs are foreseen once a tick, the
+  frames between only flying them on: with two out, seven foes about and 24 ticks of lag, about a quarter of a
+  millisecond a frame more at four frames a tick.
 
 ## Limits
 
@@ -501,10 +511,14 @@ The numbers are an Art's at level 5.
 - A spell's pictures stand upright, as the figures do: seen from straight above they are thin.
 - The hover is drawn, not flown: the body walks the ground beneath, so it crosses no gap a walker cannot, and a foe's
   blow aimed at the ground's height still reaches it.
-- The hover's thrust plays on the orbs the room sends, so on the player's own screen it comes a round trip after the
-  orb leaves.
 - The room steps an orb on a tick that takes no input (a stalled link) or takes several at once, the page once for each
   input, so under a jittery link the foresight is a tick or two out until the room's next word puts it right.
+- The page matches its own foreseen orb to the room's within 2 ticks: one more than 2 out is drawn and heard a second
+  time until the room's word ends the foreseen one. Past half a second of lag (30 ticks) it foresees no further, so
+  the drawn orb, its cue and the thrust come that much late.
+- The player's own orbs are foreseen among the foes where the room last said they stood, not stepped on as the orbs
+  are: a foe crossing fast under a long lag can be foreseen struck and the orb drawn bursting, though the room's orb
+  flies on past it.
 - A stalled link holds the player's own figure aloft past its Tempest, as it holds the player standing, until the room
   speaks again; then the figure settles from there.
 - A crack's blow lands as the rules land it; the hit's own marks are laid where each foe is drawn.

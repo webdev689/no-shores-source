@@ -17,6 +17,7 @@ import { playSample, recorded, rushOfCue } from '../soundSamples.ts';
 import { EVENT, blowLook, feltNow } from './cues.ts';
 import { HorseSounds, type Rider } from './horseSounds.ts';
 import type { Fighting } from './fighting.ts';
+import { FRESH_TICKS, SpellSounds } from './spellSounds.ts';
 import { elementOfArt } from './spellLooks.ts';
 import { HOLLOW_KNOCK, isHollowWall } from './saltworm.ts';
 import type { Struck } from './tracers.ts';
@@ -25,13 +26,11 @@ import {
   type StepGround,
   actionCue,
   airCue,
-  animaEndCue,
   armsOf,
   eventCues,
   FELLED_CUES,
   isAnima,
   isGun,
-  orbBurst,
   shotCue,
   spellCues,
   statusCues,
@@ -66,7 +65,8 @@ export interface WorldOutput {
 export type HeardFight = Pick<
   Fighting,
   'player' | 'own' | 'others' | 'foes' | 'spells' | 'shots' | 'castSent' | 'standing'
->;
+> &
+  Partial<Pick<Fighting, 'joins'>>;
 
 /** One frame as the page has it: the fight and its events since the last, what its shots did (FightEffects'), the eye
  *  and its yaw, the player's walker, every other figure where it is drawn, the ground's blocks and land, the drops that
@@ -155,10 +155,6 @@ const STRAY_DB = 3;
 const STEADY = /^(amb|breach|story|ui|respawn)\b/;
 /** A figure that moved farther than this in a frame was placed afresh, not walked. */
 const LEAP_M = 3;
-/** A shot or spell first seen within this many ticks of its start is heard starting. */
-const FRESH_TICKS = 10;
-/** An Anima's release is heard once a caster in this long (seconds): a Tempest's later orbs are the same cast. */
-const ONE_RELEASE_S = 2;
 const FOE_ALERT = 2;
 /** Foes' voices, so a fight is never a din of them: at most FOE_VOICES begin within VOICE_WINDOW_S seconds besides a
  *  death, which is never kept back, an alert first, then a hurt and a swing (`VOICE_RANK`); and one foe's swing or
@@ -215,8 +211,7 @@ export class WorldSounds {
   private clock = 0;
   private readonly kept = new Map<number, Kept>();
   private readonly horses = new HorseSounds();
-  private readonly spells = new Map<number, { kind: number; at: Point; age: number; life: number }>();
-  private readonly released = new Map<number, number>();
+  private readonly spells = new SpellSounds();
   private readonly heardAt = new Map<string, number>();
   private youngest = new Map<number, number>();
   private castSent: object | null = null;
@@ -280,7 +275,7 @@ export class WorldSounds {
         hear(voiceCue(voice, 'hurt', recorded), defender.at, event.defender);
     }
     this.shots(frame, hear);
-    this.spellsCast(fight, hear);
+    this.spells.frame(fight, this.clock, hear);
     for (const { at, rarity } of frame.landed) for (const cue of landingCues(rarity)) hear(cue, at, null);
     for (const { cue, at, rate, whole } of frame.heard ?? [])
       heard.push(whole ? { cue, at, key: null, rate, whole } : { cue, at, key: null, short: true, rate });
@@ -428,31 +423,6 @@ export class WorldSounds {
     }
     this.youngest = youngest;
     for (const struck of shots.struck) hear(struckCue(struck.surface, struck.ball), struck.at, null);
-  }
-
-  /** Each spell as it first appears, an Anima's release once a cast, a Tempest orb bursting on what it sought, and an
-   *  Anima's end. */
-  private spellsCast(fight: HeardFight, hear: (cue: string | null, at: Point, key: number | null) => void): void {
-    const present = fight.spells.spells;
-    for (const [id, spell] of present) {
-      const known = this.spells.has(id);
-      this.spells.set(id, { kind: spell.kind, at: spell.at, age: spell.age, life: spell.life });
-      if (known || spell.age > FRESH_TICKS) continue;
-      if (spell.kind === SPELLS.crack && spell.caster === fight.player) continue;
-      if (isAnima(spell.kind)) {
-        if (this.clock - (this.released.get(spell.caster) ?? -Infinity) < ONE_RELEASE_S) continue;
-        this.released.set(spell.caster, this.clock);
-        if (this.released.size > 64)
-          for (const [each, when] of this.released) if (this.clock - when >= ONE_RELEASE_S) this.released.delete(each);
-      }
-      for (const cue of spellCues(spell.kind, recorded)) hear(cue, spell.at, spell.caster);
-    }
-    for (const [id, last] of this.spells)
-      if (!present.has(id)) {
-        this.spells.delete(id);
-        if (orbBurst(last.kind, last.age, last.life)) hear('spell.orb', last.at, null);
-        hear(animaEndCue(last.kind), last.at, null);
-      }
   }
 
   /** Plays one cue at `place` through its own panner, at `rate` (a blow's strays a little), once its fighter has not
