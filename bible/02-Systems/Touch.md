@@ -115,11 +115,11 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   pixels a CSS pixel at most (`autoStart`: two thirds on a screen of three), raised from there as the GPU keeps up.
   The sun's shadow maps are made full only while shadows are cast (`ShadowMap.update`), so a phone's default spares
   their 33.6 MB.
-- **Put away and back.** As the page hides, every finger, key and drawn button held is let go (`Input`), the
+- **Put away and back.** As a phone's page hides, every finger, key and drawn button held is let go (`Input`), the
   interface's followed finger and its press too (`CanvasEvents`, `Fingers`), so nothing stays held or waits on a lift
-  the page never heard; the sea fight's aim lets go without firing. As it shows again the sound is woken at once where
-  the browser lets it (`AudioHost.back`), and on a phone the sound starts at a finger's lift, the browser's gesture,
-  as well as at a press.
+  the page never heard; the sea fight's aim lets go without firing. As a touched page shows again the sound is woken
+  at once where the browser lets it (`AudioHost.back`), and the sound starts at a finger's lift, the browser's
+  gesture, as well as at a press. A computer's page is as it was.
 - **Installing** (`site/src/art/webApp.ts`). The page names a web app manifest and icon, made at build time: added to
   a phone's home screen the game opens full screen, either way up, on black, wearing the desktop app's own icon (the
   Discord server's, `serverIconSheet`, 1008 px), which a phone may cut round: its letter stands within the middle

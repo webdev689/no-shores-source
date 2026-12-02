@@ -131,8 +131,8 @@ export class TaskTracker {
    *  the story's lessons, which go on as the menu is used. */
   inMenu = false;
 
-  /** The drawn button the first step not yet met asks for (`Step.asks`), for a phone's controls to ring; null for
-   *  none. */
+  /** The drawn button asked for by the first step not yet met that asks for one (`Step.asks`), for a phone's controls
+   *  to ring, though a step before it with no button waits too; null for none. */
   get taught(): BindId | null {
     return this.shown?.steps.find((step) => !step.done && step.asks)?.asks ?? null;
   }

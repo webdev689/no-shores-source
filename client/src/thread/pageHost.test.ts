@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { AudioHost } from './audioHost.ts';
-import { PageHost, WAKES_SOUND } from './pageHost.ts';
+import { PageHost, wakesSound } from './pageHost.ts';
 
 /** A page whose browser refuses its site data: reading either storage throws, as Chrome's "Don't allow sites to save
  *  data" makes it. */
@@ -102,7 +102,11 @@ test("a phone's sound starts as a finger lifts, and wakes again as the page come
         addEventListener: () => undefined,
       }) as unknown as AudioContext,
   );
-  assert.ok(WAKES_SOUND.has('pointerup'), "a finger's lift is the browser's gesture, its down none");
+  assert.ok(wakesSound({ type: 'pointerup', pointerType: 'touch' }), "a finger's lift is the browser's gesture");
+  assert.ok(
+    !wakesSound({ type: 'pointerup', pointerType: 'mouse' }),
+    "a mouse's lift wakes nothing more on a computer",
+  );
   audio.wake();
   assert.equal(made.resumed, 1);
   made.state = 'interrupted';

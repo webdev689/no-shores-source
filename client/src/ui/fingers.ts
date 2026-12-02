@@ -43,7 +43,10 @@ export class Fingers {
     if (event.kind === 'down') this.heldLong = false;
     // A cancel of no finger's is the page's own (hidden, a phone put away): the finger followed is let go too, as its
     // lift may never come, so the next finger is heard.
-    if (event.kind === 'cancel' && id === undefined) this.lift();
+    if (event.kind === 'cancel' && id === undefined) {
+      this.lift();
+      this.carry = null;
+    }
     if (id === undefined) return true;
     if (event.kind === 'down') {
       if (this.finger) return false;

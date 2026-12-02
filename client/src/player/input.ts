@@ -183,10 +183,10 @@ export class Input {
     };
     addEventListener('blur', letGo);
     // A phone put away hides the page and may never send the lift of a finger on it, nor blur the window: whatever
-    // was held is let go, so nothing stays held, or waits on a lift, as it comes back.
+    // was held is let go, so nothing stays held, or waits on a lift, as it comes back. A computer's blur does it.
     if (typeof document !== 'undefined' && 'addEventListener' in document)
       document.addEventListener('visibilitychange', () => {
-        if (document.hidden) letGo();
+        if (document.hidden && PHONE.on) letGo();
       });
     // A phone's fingers, each by its own id: a finger a window or the interface takes is never the game's.
     const finger = (event: PointerEvent) => {
