@@ -53,6 +53,8 @@ export interface FirstPersonState {
   readonly calling?: boolean;
   /** What an Anima holds the hands to: aloft, or the Shadow Lashes in them (`animaHands.ts`). */
   readonly anima?: FpAnima | null;
+  /** The Anima whose hands the player's cast will take, asked for ahead while it charges: aloft, or the lashes. */
+  readonly warming?: 'hover' | 'lashes' | null;
 }
 
 /** The faction, by its key, whose own colour each hand's weapon of a loadout wears; none for none. */

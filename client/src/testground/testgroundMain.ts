@@ -477,6 +477,7 @@ async function start(): Promise<void> {
       drawn: { foes: foes.placed, others, figures: figuresDrawn, right, points: (body) => forge.points.ofBody(body) },
       clock,
       ownHands: screenFists(camera, aspect, inFirstPerson ? firstPerson.fists : null),
+      firstPerson: inFirstPerson,
     });
     sounds.frame({
       seconds,

@@ -218,14 +218,17 @@ Each Anima shows in first person from the forge's own first-person pictures ([[A
   little ahead, where the sun will ride, and its ring lies round the player on the ground.
 - **The Shadow Lashes.** The weapon is put away and both fists stand up, bare or in the gauntlets worn, glowing in
   dusk as an elemental weapon's outline does, a landed crack's rim and jolt with them. Each crack the rules begin
-  throws its hand's fist up and brings it down (the fists' sixth record, its four frames through the crack's four),
-  the other fist lowered by 0.12 of its height; the left is the right's picture mirrored. The lashes are drawn from
-  each fist's knuckles, read off the fist's own picture, whatever set's gauntlets it is drawn in (the middle of its
-  topmost opaque rows, or of its side's as the crack's last frame throws it out), as the fist lies on the screen this
-  frame, out into the world: at rest lying ahead on the ground where the player can see them, flung up (never back past
-  the eye) and cracking straight out to what they strike.
+  throws its hand's fist up and brings it down (the fists' sixth record, its four frames through the crack's four) no
+  further in than its own third of the view, so the foe at the crosshair stays in sight, the other fist lowered by
+  0.12 of its height; the left is the right's picture mirrored. The lashes are drawn from each fist's knuckles, read
+  off the fist's own picture, whatever set's gauntlets it is drawn in (the middle of its topmost opaque rows, or of
+  its side's as the crack's last frame throws it out), as the fist shows on the screen (the last whole set while a
+  new one composes, jolted with the hands), out into the world: uncoiling from the fists as they are cast, at rest
+  draped forward and down to the ground 3 to 4 m ahead, in view, held up and out ahead (never back past the eye) and
+  rolling out to crack straight at what they strike.
 - **Over an Anima's hands.** The flask of a drink, the hands of a climb and the reins show over the Anima's hands
-  while they last, the Anima's hands staying under them.
+  while they last, the Anima's hands staying under them; a Tenet cast keeps them. Each Anima's hands are asked for
+  ahead while its cast charges.
 
 ### Climbing
 

@@ -10,14 +10,19 @@ import { sunAbove } from './animaMoment.ts';
 import {
   type Crack,
   HOVER_M,
+  LASH_HALF_CONE,
   LASH_REACH_M,
+  RAISED_HAND,
   crackFrame,
   crackOf,
+  cracking,
   followsFrom,
   gripAt,
   inWorld,
 } from '../player/animaPoses.ts';
 import { throwsLeft } from '../player/castMoves.ts';
+import { FIELD_OF_VIEW } from '../editor/orbit.ts';
+import { PLATE_OVER_M } from './plateSight.ts';
 import type { Kept, Where } from './spellDrawers.ts';
 import type { KeptSpell } from './spellEffects.ts';
 import type { Lands } from './spellLands.ts';
@@ -39,10 +44,16 @@ import {
   type Frame,
   type Point,
   type SeenPlayer,
-  STRIKE_HZ,
   TICK_S,
+  TRAIL_S,
   VOLT,
-  seenFrom,
+  apartFrom,
+  blinking,
+  casterOf,
+  lift,
+  shareOf,
+  strikeOf,
+  toward,
 } from './spellPlaces.ts';
 import {
   BODY,
@@ -59,8 +70,7 @@ import {
   sunSprite,
 } from './spellPixels.ts';
 
-/** An orb's trail and its afterimage's age (seconds). */
-const TRAIL_S = 0.25;
+/** An orb's afterimage's age (seconds). */
 const AFTER_S = 3 / 60;
 /** The storm in the hand: its arcs, how far they leap (metres), and how they fade. */
 const HAND_ARCS = 3;
@@ -76,6 +86,15 @@ const LAST_POP = 1.2;
 const OWN_POP = POP * OWN_ARCS;
 /** How long an orb eases from the ball in the hand onto the room's path (seconds). */
 const EASE_S = 0.1;
+/** The first person's hand stands about this far from the eye (metres): an orb leaving it is drawn the arcs' share of
+ *  its size there, growing to its own as it flies out. */
+const HAND_FROM_EYE_M = 0.6;
+/** The diamond over an orb's foe stands clear over its plate: the plate stands `PLATE_OVER_M` over the feet for each
+ *  of the head's share, and with its clearance, at its tallest (`hud.ts` PLATE_MOST and PLATE_CLEAR, 60 pixels), takes
+ *  this share of a metre for each metre away on the smallest view it is laid on (720 pixels high, the walking lens);
+ *  the diamond's own half height (11 cells) and a little air over that. */
+const PLATE_PER_M = (60 * 2 * Math.tan(FIELD_OF_VIEW / 2)) / 720;
+const DIAMOND_OVER_M = 5.5 * CELL_M + 0.08;
 /** The ring of static under a hovering caster (metres), its joints, and how often a spark drops to it (seconds). */
 const STATIC_M = 0.9;
 const STATIC_JOINTS = 16;
@@ -99,16 +118,27 @@ const BEAM = { core: 0.04, glow: 0.12, opacity: 1 } as const;
 const BEAM_M = 1;
 const HEAD_M = 1.9;
 /** A lash: its joints, its length at rest (metres), how wide it and its core are across (two figure pixels and one),
- *  the share of it that forks, how far its prongs spread, and the least it stands across far off. */
-const LASH_JOINTS = 16;
+ *  the share of it that forks, how far each prong spreads, and the least it stands across far off. */
+const LASH_JOINTS = 18;
 const LASH_M = 2.8;
 export const LASH_WIDE = CELL_M;
 export const LASH_CORE = CELL_M / 2;
-const FORK_SHARE = 0.18;
-const FORK_M = 0.14;
+const FORK_SHARE = 1 / 3;
+const FORK_M = 0.4;
 const LASH_LEAST = 0.0024;
-/** The last stretch of a lasting spell, in which it blinks out (ticks). */
-const ENDING_TICKS = 30;
+/** Through the caster's own eyes a lash at rest drapes this far ahead of the knuckles (metres) down to the ground, and
+ *  uncoils from them over this long as it is cast (ticks). */
+const DRAPE_M = 3;
+const UNCOIL_TICKS = 18;
+/** A crack: it rolls out onto its line from this share of the way to its blow, the hand's end first and the tip this
+ *  much later, a wave this high running along it; it recoils in an S this wide over its follow-through; and an arc of
+ *  dusk flashes across its cone at its full reach for its first ticks from the blow, laid in this many joints. */
+const ROLL_FROM = 0.5;
+const ROLL_LAG = 1.5;
+const WAVE_M = 0.25;
+const RECOIL_M = 0.45;
+const FLASH_TICKS = 4;
+const FLASH_JOINTS = 16;
 /** Where a lash's joints are laid each frame, at rest and swung, its stem and its two prongs: kept, never made anew. */
 type Joint = [number, number, number];
 const joints = (count: number): Joint[] => Array.from({ length: count }, (): Joint => [0, 0, 0]);
@@ -117,42 +147,38 @@ const RESTING = joints(LASH_JOINTS + 1);
 const SWUNG = joints(LASH_JOINTS + 1);
 const STEM: Point[] = RESTING.slice(0, FORK_AT + 1);
 const PRONGS = [joints(LASH_JOINTS - FORK_AT + 1), joints(LASH_JOINTS - FORK_AT + 1)] as const;
+/** Each line a lash is laid as, and the storm's ring of static: kept, never made anew. */
+const LINES = [STEM, PRONGS[0], PRONGS[1]] as const;
+const RING = joints(STATIC_JOINTS + 1);
+const FLASH = joints(FLASH_JOINTS + 1);
 const set = (joint: Joint, x: number, y: number, z: number): Joint => {
   [joint[0], joint[1], joint[2]] = [x, y, z];
   return joint;
 };
 
-const shareOf = (spell: KeptSpell) => Math.min(1, spell.age / Math.max(1, spell.life));
-const strikeOf = (frame: Frame, spell: KeptSpell) => Math.floor(frame.clock * STRIKE_HZ) + spell.id * 7;
-const lift = (point: Point, up: number): Point => [point[0], point[1], point[2] + up];
-const mix = (from: Point, to: Point, share: number): Point => [
-  from[0] + (to[0] - from[0]) * share,
-  from[1] + (to[1] - from[1]) * share,
-  from[2] + (to[2] - from[2]) * share,
-];
-const blinking = (frame: Frame, spell: KeptSpell) =>
-  spell.life >= 4 * ENDING_TICKS && spell.life - spell.age < ENDING_TICKS && Math.floor(frame.clock * 15) % 2 === 1;
-const casterOf = (frame: Frame, spell: KeptSpell) => frame.players.find((player) => player.id === spell.caster);
-/** Whether the eye looks out through `caster`'s own eyes. */
-const ownEyes = (frame: Frame, caster: SeenPlayer) => caster.id === frame.own && seenFrom(frame.eye, caster.feet);
+/** Whether the eye looks out through `caster`'s own eyes: the player's own, in first person. */
+const ownEyes = (frame: Frame, caster: SeenPlayer) => caster.id === frame.own && frame.firstPerson;
 /** How big the storm's closing pop is: smaller through the caster's own eyes. */
 const lastPop = (frame: Frame, caster: SeenPlayer | undefined) =>
   LAST_POP * (caster && ownEyes(frame, caster) ? OWN_ARCS : 1);
 
 /** Where Tempest's storm crackles for `caster`: through their own eyes at the first person's aimed hand; else at the
  *  drawn figure's hand that its shown move raises (the cast standing in, the left it thrusts out; the forge's hover,
- *  the right); none where the page knows neither. */
+ *  the right), and where the page does not know it yet, at the raised hand as the room holds it, over the figure as
+ *  the page draws it (the player's own as predicted) and lifted with it; none where the page knows no caster. */
 function stormHand(frame: Frame, caster: SeenPlayer | undefined): Point | null {
   if (!caster) return null;
   if (ownEyes(frame, caster)) return frame.ownHands?.[1] ?? null;
-  return caster.hands?.[throwsLeft(caster.anim, false) ? 0 : 1] ?? null;
+  return (
+    caster.hands?.[throwsLeft(caster.anim, false) ? 0 : 1] ??
+    lift(inWorld(caster.feet, caster.aim, RAISED_HAND), caster.lift)
+  );
 }
 
 /** Tempest's storm: a ball crackling in the caster's raised hand as the figure is drawn, arcs off it, a ring of static
  *  under them and sparks dropping to it; through the caster's own eyes, the arcs off the first person's aimed hand.
- *  Where the page does not know the drawn hand, it stands where the room holds it (`at`, its hover's height), at the
- *  figure's own. Where the ball is, is kept for its closing pop; the player's own storm pops as the page lands them, a
- *  prediction's lead before the room lets it go. */
+ *  Where the page knows no caster, it stands where the room holds it (`at`). Where the ball is, is kept for its closing
+ *  pop; the player's own storm pops as the page lands them, a prediction's lead before the room lets it go. */
 export function storm(frame: Frame, spell: KeptSpell, { at, first, kept }: Where, lands: Lands): void {
   const caster = casterOf(frame, spell);
   if (caster?.id === frame.own && !((caster.statuses?.tempest ?? 0) > 0)) {
@@ -166,7 +192,7 @@ export function storm(frame: Frame, spell: KeptSpell, { at, first, kept }: Where
   const mine = caster && ownEyes(frame, caster);
   // A copy: the drawn hand is laid in a buffer each frame, and the pops and the last pop keep where it was.
   const drawn = stormHand(frame, caster);
-  const hand = drawn ? lift(drawn, 0) : mine ? null : lift(at, (caster?.lift ?? HOVER_M) - HOVER_M);
+  const hand = drawn ? lift(drawn, 0) : caster ? null : at;
   if (hand) kept.mark = hand;
   const strike = strikeOf(frame, spell);
   if (hand && !blinking(frame, spell)) {
@@ -182,13 +208,12 @@ export function storm(frame: Frame, spell: KeptSpell, { at, first, kept }: Where
     }
   }
   if (first && hand) lands.add('pop', hand, VOLT, frame.clock, { size: mine ? OWN_POP : POP });
-  const ring: Point[] = [];
-  for (let joint = 0; joint <= STATIC_JOINTS; joint++) {
+  RING.forEach((point, joint) => {
     const angle = (joint / STATIC_JOINTS) * 2 * Math.PI;
     const out = STATIC_M + (hashOf(strike, joint % STATIC_JOINTS) - 0.5) * 0.25;
-    ring.push([feet[0] + Math.sin(angle) * out, feet[1] - Math.cos(angle) * out, feet[2]]);
-  }
-  groundStrip(frame.ground, ring, groundWidth(frame.eye, feet, 0.08), colourOf(VOLT, BODY, 0.7));
+    set(point, feet[0] + Math.sin(angle) * out, feet[1] - Math.cos(angle) * out, feet[2]);
+  });
+  groundStrip(frame.ground, RING, groundWidth(frame.eye, feet, 0.08), colourOf(VOLT, BODY, 0.7));
   if (caster && caster.lift > 0.2 && frame.clock - kept.markAt >= DROP_EVERY_S) {
     kept.markAt = frame.clock;
     const turn = hashOf(spell.id, kept.marked++) * 2 * Math.PI;
@@ -201,23 +226,31 @@ export function storm(frame: Frame, spell: KeptSpell, { at, first, kept }: Where
 
 /** A Tempest orb: a white-hot heart in Volt's steps, its rim broken and arcs thrown off it, an afterimage behind it on
  *  a trail that narrows and darkens, and Volt motes; it pops as it leaves the ball in the hand and eases onto the
- *  room's path over its first `EASE_S`, its trail starting there; a diamond broken at its corners blinks over the foe
- *  it makes for. */
+ *  room's path over its first `EASE_S`, its trail starting there (through the caster's own eyes drawn small by the
+ *  hand, as the pops are); a diamond broken at its corners blinks clear over the plate of the foe it makes for. */
 export function orb(frame: Frame, spell: KeptSpell, { at, first, trail, kept }: Where, lands: Lands): void {
   if (first) kept.markAt = frame.clock - spell.age * TICK_S;
   const since = frame.clock - kept.markAt;
   const caster = casterOf(frame, spell);
   const ball = since < EASE_S + TRAIL_S ? stormHand(frame, caster) : null;
-  const place = ball && since < EASE_S ? mix(ball, at, since / EASE_S) : at;
-  const trailed = ball ? trail.filter((point) => point.age <= since - EASE_S) : trail;
+  const place = ball && since < EASE_S ? toward(ball, at, since / EASE_S) : at;
+  // The trail runs newest first: past the ease, it starts where the orb left the ball.
+  let upTo = trail.length;
+  if (ball) while (upTo > 0 && (trail[upTo - 1]?.age ?? 0) > since - EASE_S) upTo -= 1;
+  const trailed = upTo === trail.length ? trail : trail.slice(0, upTo);
   const strike = strikeOf(frame, spell);
   const sought = frame.foes.find((foe) => foe.id === spell.seeks);
-  if (sought) billboard(frame.out, reticleSprite(Math.floor(frame.clock * 8)), VOLT, lift(sought.feet, 2.3), frame.eye);
+  // Only the player's own orbs show the foe they make for.
+  if (sought && spell.caster === frame.own) {
+    const over = PLATE_OVER_M * (sought.size ?? 1) + apartFrom(frame.eye, sought.feet) * PLATE_PER_M + DIAMOND_OVER_M;
+    billboard(frame.out, reticleSprite(Math.floor(frame.clock * 8)), VOLT, lift(sought.feet, over), frame.eye);
+  }
   trailLine(frame.out, frame.eye, trailed, VOLT, TRAIL_S, 1.4);
   const old = trailed.find((point) => point.age >= AFTER_S);
   if (old) billboard(frame.out, afterimageSprite(strike), VOLT, old.at, frame.eye);
-  billboard(frame.out, orbSprite(strike), VOLT, place, frame.eye);
   const mine = caster && ownEyes(frame, caster);
+  const near = mine ? Math.min(1, (OWN_ARCS * apartFrom(frame.eye, place)) / HAND_FROM_EYE_M) : 1;
+  billboard(frame.out, orbSprite(strike), VOLT, place, frame.eye, { cell: near * CELL_M });
   if (first) lands.add('pop', place, VOLT, frame.clock, { size: mine ? OWN_POP : POP });
   frame.sparks.trail(place, VOLT, frame.seconds);
 }
@@ -255,27 +288,42 @@ export function sunwell(frame: Frame, spell: KeptSpell, { at, first, kept }: Whe
   }
 }
 
-/** A lash at rest from `grip`, lying away along `way` (a unit across the ground) and curling to `side` (+1 the
- *  caster's right), dropped to `ground`, swaying by `clock`: laid in `RESTING`. */
-function lashAtRest(grip: Point, way: readonly [number, number], side: number, ground: number, clock: number): Joint[] {
-  const across = [-way[1] * side, way[0] * side] as const;
+/** A lash at rest from `grip`, lying away along (`wayX`, `wayY`) (a unit across the ground) and curling to `side` (+1
+ *  the caster's right), down on the ground beneath it (`groundAt`, else level with `feet`), swaying by `clock`,
+ *  `coiled` of its length out (0 to 1): laid in `RESTING`. Through the caster's own eyes (`mine`) it drapes forward
+ *  from the knuckles and down to the ground `DRAPE_M` ahead, where a level look sees it; else it drops at once and
+ *  trails. */
+function lashAtRest(
+  grip: Point,
+  [wayX, wayY]: readonly [number, number],
+  side: number,
+  ground: { readonly feet: number; readonly at: Frame['groundAt'] },
+  clock: number,
+  coiled: number,
+  mine: boolean,
+): Joint[] {
+  const [acrossX, acrossY] = [-wayY * side, wayX * side];
   RESTING.forEach((point, joint) => {
-    const share = joint / LASH_JOINTS;
-    const along = LASH_M * share * 0.85;
-    const sway = Math.sin(clock * 2.2 + share * 6 + side) * 0.18 * share + 0.25 * share;
-    const fallen = Math.min(1, share / 0.3);
-    const up = ground + 0.03 + (grip[2] - ground - 0.03) * (1 - fallen * (2 - fallen));
-    set(point, grip[0] + way[0] * along + across[0] * sway, grip[1] + way[1] * along + across[1] * sway, up);
+    const share = (joint / LASH_JOINTS) * coiled;
+    const along = (mine ? DRAPE_M : LASH_M * 0.85) * share;
+    const sway = (Math.sin(clock * 2.2 + share * 6 + side) * 0.18 + 0.25) * share * (mine ? 0.5 : 1);
+    const [x, y] = [grip[0] + wayX * along + acrossX * sway, grip[1] + wayY * along + acrossY * sway];
+    const floor = (ground.at?.(x, y, ground.feet) ?? ground.feet) + 0.03;
+    const fallen = mine ? share ** 1.5 : Math.min(1, share / 0.3) * (2 - Math.min(1, share / 0.3));
+    set(point, x, y, grip[2] + (floor - grip[2]) * fallen);
   });
   return RESTING;
 }
 
-/** A lash cracking from `grip` along `ahead` (a unit across the ground), laid in `SWUNG`: flung back and up over the
- *  shoulder through its first frames (through the caster's own eyes, `mine`, only up, never back past the eye),
- *  straight out to `tip` from its blow, falling back to `rest` after. */
+/** A lash cracking from `grip` along (`aheadX`, `aheadY`) (a unit across the ground), laid in `SWUNG`: flung back and
+ *  up over the shoulder through its first frames (through the caster's own eyes, `mine`, held up and out ahead of the
+ *  knuckles, never back past the eye), then rolling out onto its line to `tip` as a wave from the hand, the tip
+ *  snapping last on the blow; straight out from its blow, and recoiling in an S back to `rest` over its
+ *  follow-through. */
 function lashCracking(
   grip: Point,
-  ahead: readonly [number, number],
+  aheadX: number,
+  aheadY: number,
   crack: Crack,
   tip: Point,
   rest: readonly Point[],
@@ -283,6 +331,8 @@ function lashCracking(
 ): Joint[] {
   const { share, lands } = crack;
   const falls = followsFrom(lands);
+  const out = Math.hypot(tip[0] - grip[0], tip[1] - grip[1]);
+  const rolled = (share / lands - ROLL_FROM) / (1 - ROLL_FROM);
   SWUNG.forEach((point, joint) => {
     const along = joint / LASH_JOINTS;
     // Straight out from the grip to the tip, laid as plain numbers: this runs for every joint, every frame.
@@ -292,18 +342,42 @@ function lashCracking(
     if (share >= falls) {
       const back = Math.min(1, (share - falls) / Math.max(1e-6, 1 - falls));
       const [restX = outX, restY = outY, restZ = outZ] = rest[joint] ?? [];
-      set(point, outX + (restX - outX) * back, outY + (restY - outY) * back, outZ + (restZ - outZ) * back);
-    } else if (share >= lands) set(point, outX, outY, outZ - 0.12 * Math.sin(along * Math.PI));
-    else {
+      // Across the aim, to the right one way along the lash and the left the other, swelling and dying away.
+      const swing = RECOIL_M * Math.sin(2 * Math.PI * along) * Math.sin(Math.PI * back);
+      const [x, y] = [outX + (restX - outX) * back, outY + (restY - outY) * back];
+      set(point, x - aheadY * swing, y + aheadX * swing, outZ + (restZ - outZ) * back);
+      return;
+    }
+    if (share >= lands) {
+      set(point, outX, outY, outZ - 0.12 * Math.sin(along * Math.PI));
+      return;
+    }
+    let [x, y, z] = [0, 0, 0];
+    if (mine) {
+      const forth = out * along * 0.6;
+      [x, y, z] = [grip[0] + aheadX * forth, grip[1] + aheadY * forth, grip[2] + out * along * 0.35];
+    } else {
       // Swung from behind and low over the top toward ahead: the tip turns through the upright plane along the aim.
       const lag = (0.12 + (share / lands) * 0.75) * Math.PI - along * 0.9;
       const reach = LASH_M * 0.8 * along;
-      const forth = (mine ? Math.max(0, -Math.cos(lag)) : -Math.cos(lag)) * reach;
-      const rise = mine ? Math.abs(Math.sin(lag)) : Math.sin(lag);
-      set(point, grip[0] + ahead[0] * forth, grip[1] + ahead[1] * forth, grip[2] + rise * reach);
+      const forth = -Math.cos(lag) * reach;
+      [x, y, z] = [grip[0] + aheadX * forth, grip[1] + aheadY * forth, grip[2] + Math.sin(lag) * reach];
     }
+    const roll = Math.min(1, Math.max(0, rolled * (1 + ROLL_LAG) - along * ROLL_LAG));
+    const wave = WAVE_M * Math.sin(Math.PI * roll);
+    set(point, x + (outX - x) * roll, y + (outY - y) * roll, z + (outZ - z) * roll + wave);
   });
   return SWUNG;
+}
+
+/** The arc of dusk a crack flashes across its cone at its full reach, round `chest` about `aim`, its first
+ *  `FLASH_TICKS` from the blow. */
+function crackFlash(frame: Frame, chest: Point, aim: number): void {
+  FLASH.forEach((point, joint) => {
+    const turn = aim + LASH_HALF_CONE * ((joint / FLASH_JOINTS) * 2 - 1);
+    set(point, chest[0] + Math.sin(turn) * LASH_REACH_M, chest[1] - Math.cos(turn) * LASH_REACH_M, chest[2]);
+  });
+  lineRibbon(frame.out, frame.eye, FLASH, LASH_CORE, colourOf(COSMIC, LIGHT, 1), LASH_LEAST / 2);
 }
 
 /** A lash laid along `points`: its body two figure pixels across in dusk, its core one in the element's light
@@ -323,43 +397,79 @@ function layLash(frame: Frame, points: readonly Point[], hot: boolean): void {
       set(joint, point[0] - (alongY / length) * spread, point[1] + (alongX / length) * spread, point[2]);
     });
   });
-  for (const line of [STEM, ...PRONGS]) {
+  for (const line of LINES) {
     lineRibbon(frame.out, frame.eye, line, LASH_WIDE, colourOf(COSMIC, BODY, 1), LASH_LEAST);
     lineRibbon(frame.out, frame.eye, line, LASH_CORE, colourOf(COSMIC, hot ? HOT : LIGHT, 1), LASH_LEAST / 2);
   }
 }
 
+/** The Shadow Lashes going up in smoke at the grips they were last drawn from, once: as the page ends the player's
+ *  own, else as the room lets them go; small by the eye, through the caster's own. */
+function lashesGone(frame: Frame, spell: KeptSpell, kept: Kept, lands: Lands): void {
+  if (!kept.over)
+    kept.grips?.forEach((grip, hand) => {
+      const near = apartFrom(frame.eye, grip) < 1 ? OWN_ARCS : 1;
+      lands.add('smoke', grip, COSMIC, frame.clock, { seed: spell.id * 3 + hand, size: 1.4 * near });
+      lands.add('pop', grip, COSMIC, frame.clock, { size: 1.2 * near });
+    });
+  kept.over = true;
+}
+
 /** The Shadow Lashes in their caster's hands: each grip at the drawn figure's hand (the first person's fists through
- *  the caster's own eyes; the figure's keys where the page does not know its hands), each lash at rest, or cracking
- *  from the hand the shown move throws as the caster's swing goes, out to the struck foe nearest its aim or its full
- *  reach ahead. */
-export function shadowLashes(frame: Frame, spell: KeptSpell, { at, first }: Where, lands: Lands): void {
+ *  the caster's own eyes; the figure's keys where the page does not know its hands), each lash at rest trailing behind
+ *  the way the figure faces, or cracking from the hand the shown move throws as the caster's swing goes, out to the
+ *  struck foe nearest the aim its blow had or its full reach ahead. As they rise each hand puffs once, there. The
+ *  player's own end as the page ends them. */
+export function shadowLashes(frame: Frame, spell: KeptSpell, { first, kept }: Where, lands: Lands): void {
   const caster = casterOf(frame, spell);
-  if (!caster || blinking(frame, spell)) return;
+  if (!caster) return;
+  const lashes = caster.statuses?.lashes ?? 0;
+  if (caster.id === frame.own && lashes <= 0 && !cracking(lashes, caster.action)) {
+    lashesGone(frame, spell, kept, lands);
+    return;
+  }
+  kept.over = false;
+  if (blinking(frame, spell)) return;
   const mine = ownEyes(frame, caster);
   const crack = crackOf(caster.action);
-  const [east, south] = [Math.sin(caster.aim), -Math.cos(caster.aim)];
-  const ground = caster.feet[2];
+  const aim = frame.crackAims.get(caster.id) ?? caster.aim;
+  const [east, south] = [Math.sin(aim), -Math.cos(aim)];
   const struck = frame.foes.find((foe) => foe.id === crackStruck(frame, caster.id));
-  const chest = lift(caster.feet, CHEST_M);
-  const reached: Point = [chest[0] + east * LASH_REACH_M, chest[1] + south * LASH_REACH_M, chest[2]];
-  const tip = struck ? lift(struck.feet, CHEST_M) : reached;
+  const chest = lift(caster.feet, CHEST_M + caster.lift);
+  const tip: Point = struck
+    ? lift(struck.feet, CHEST_M)
+    : [chest[0] + east * LASH_REACH_M, chest[1] + south * LASH_REACH_M, chest[2]];
   // The crack leaves the hand the shown move throws: the first person's and the keys' own, the drawn figure's by its
   // move (the cast standing in throws the left).
   const throwing = crack && (mine || !caster.hands ? crack.left : throwsLeft(caster.anim, crack.left));
+  const action = caster.action;
+  const flashing = action?.kind === 'attack' && crack ? action.elapsed - action.strike : -1;
+  if (flashing >= 0 && flashing < FLASH_TICKS) crackFlash(frame, chest, aim);
+  // Through the caster's own eyes a lash at rest lies ahead, where they can see it; else it trails behind the figure.
+  const way = mine ? ([east, south] as const) : ([-Math.sin(caster.facing), Math.cos(caster.facing)] as const);
+  const ground = { feet: caster.feet[2], at: frame.groundAt };
+  // Through the caster's own eyes they uncoil from the fists as they are cast.
+  const coiled = mine ? Math.min(1, (spell.age + 1) / UNCOIL_TICKS) : 1;
+  const body = lift(caster.feet, caster.lift);
+  const grips = (kept.grips ??= [
+    [0, 0, 0],
+    [0, 0, 0],
+  ]);
   for (const left of [false, true]) {
     const drawn = mine ? frame.ownHands?.[left ? 0 : 1] : caster.hands?.[left ? 0 : 1];
-    const grip = drawn ?? inWorld(caster.feet, caster.aim, gripAt(left, crack));
-    // Through the caster's own eyes a lash at rest lies ahead, where they can see it, not trailing behind them.
-    const way = mine ? ([east, south] as const) : ([-east, -south] as const);
-    const rest = lashAtRest(grip, way, left ? -1 : 1, ground, frame.clock);
-    const cracking = crack && throwing === left ? crack : null;
-    const points = cracking ? lashCracking(grip, [east, south], cracking, tip, rest, mine) : rest;
-    const hot = !!cracking && crackFrame(cracking) === 2;
-    layLash(frame, points, hot);
-    if (first) lands.add('smoke', lift(grip, 0), COSMIC, frame.clock, { seed: spell.id * 3 + (left ? 1 : 0) });
+    const grip = drawn ?? inWorld(body, crack ? aim : caster.facing, gripAt(left, crack));
+    set(grips[left ? 0 : 1], grip[0], grip[1], grip[2]);
+    const rest = lashAtRest(grip, way, left ? -1 : 1, ground, frame.clock, coiled, mine);
+    const swinging = crack && throwing === left ? crack : null;
+    const points = swinging ? lashCracking(grip, east, south, swinging, tip, rest, mine) : rest;
+    layLash(frame, points, !!swinging && crackFrame(swinging) === 2);
+    // The lashes rise out of dusk in both hands; through the caster's own eyes the dusk would stand against the eye.
+    if (first && !mine) {
+      lands.add('pop', grip, COSMIC, frame.clock);
+      lands.add('smoke', grip, COSMIC, frame.clock, { seed: spell.id * 3 + (left ? 1 : 0), size: 1.6 });
+      frame.sparks.burst(grip, [0, 0], 14, COSMIC);
+    }
   }
-  if (first) frame.sparks.burst(at, [0, 0], 16, COSMIC);
 }
 
 /** The foe the newest crack of `caster`'s struck nearest its aim, if it struck one. */
@@ -381,7 +491,8 @@ export function crack(frame: Frame, spell: KeptSpell, { first }: Where, lands: L
 
 /** What the Animas leave the frame after the room lets them go: an orb that ends before its time struck, or reached
  *  where it was aimed, and bursts; one spent at its time pops; the storm pops where the ball was last drawn, unless it
- *  already has; the lashes go up in smoke at the grips; the sun bursts. */
+ *  already has; the lashes go up in smoke at the grips they were last drawn from, unless they already have; the sun
+ *  bursts. */
 export function animaEnded(frame: Frame, spell: KeptSpell, last: Point, kept: Kept, lands: Lands): boolean {
   const { clock, sparks } = frame;
   const early = spell.age < spell.life - 2;
@@ -399,8 +510,7 @@ export function animaEnded(frame: Frame, spell: KeptSpell, last: Point, kept: Ke
         });
       return true;
     case SPELLS.shadowLashes:
-      lands.add('smoke', last, COSMIC, clock, { seed: spell.id, size: 1.4 });
-      lands.add('pop', last, COSMIC, clock, { size: 1.2 });
+      lashesGone(frame, spell, kept, lands);
       return true;
     case SPELLS.sunwell:
       if (kept.mark) lands.add('impact', kept.mark, BLAZE, clock, { size: 2.5 });

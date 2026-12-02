@@ -33,7 +33,8 @@ export interface ShownFigure {
 }
 
 /** A figure's card as shown: `body`'s `anim` at `frame`, facing `facing`, its feet drawn at `feet`, seen from the eye
- *  at (`x`, `y`), standing no nearer it than `nearest`. */
+ *  at (`x`, `y`), standing no nearer it than `nearest`; in the view and side its card was drawn in (`seen`), where the
+ *  page has them. */
 export function figureShown(
   body: string,
   anim: string,
@@ -41,8 +42,9 @@ export function figureShown(
   facing: number,
   feet: Point,
   eye: { readonly x: number; readonly y: number; readonly nearest?: number },
+  seen?: { readonly view: number; readonly flip: boolean },
 ): ShownFigure {
-  const { view, flip } = viewOf(facing, feet[0], feet[1], eye.x, eye.y);
+  const { view, flip } = seen ?? viewOf(facing, feet[0], feet[1], eye.x, eye.y);
   const stand = cardStand(feet[0], feet[1], eye.x, eye.y, eye.nearest ?? 0);
   return { body, anim, view, frame, flip, feet, stand: [stand.x, stand.y] };
 }

@@ -301,22 +301,26 @@ The numbers are an Art's at level 5.
   the forge draws it for the figure ([[Sprite Forge]], "The Animas"): Tempest's `hover`, the Sunwell's `suncall`,
   the Shadow Lashes' `lashr` (a crack as they uncoil); the cast's stands in until then. Another player's cast plays
   the same, in the Art of the last spell of theirs the room sent.
-- **The Animas' figure.** Aloft, the figure faces the aim, as the rules hold the body, and plays the hover's thrust
-  on each orb the room looses (an orb leaving as its first frame shows; a sooner one, Pursuit's, starts it again), its
-  spark recoloured as the cast's is, the figure, its eyes and its camera drawn up the hover's height (`hover.ts`: up
-  over the storm's first 0.3 s, a 4 cm bob on the page's clock, down over its last 0.3 s, and kept up through a
-  recast's new storm; its contact shade on the ground beneath it, half as dark 1.2 m up, and its shadow cast from
-  where it hangs, on every page that draws them (the Test Ground draws neither for any figure); no footsteps heard).
-  Each crack of the lashes plays its hand's move, its four frames through the crack (thrown back, brought over,
-  cracked out as its blow lands, followed through), on the move its twin; at rest the figure runs and stands as it
+- **The Animas' figure.** Aloft, the figure faces the aim, as the rules hold the body, and plays the hover whatever
+  the body beneath does (a climb, a hang, a fall), its thrust on each orb the room looses (an orb leaving as its first
+  frame shows; a sooner one, Pursuit's, starts it again) and through a Tenet cast there, its spark recoloured as the
+  cast's is, the figure, its eyes and its camera drawn up the hover's height (`hover.ts`: up over the storm's first
+  0.3 s, the player's own from their predicted release, a 4 cm bob on the page's clock, down over its last 0.3 s or
+  from wherever it hung over 0.3 s however the hover ends, and kept up through a recast's new storm; its contact shade
+  on the ground beneath it, half as dark 1.2 m up, and its shadow cast from where it hangs, on every page that draws
+  them (the Test Ground draws neither for any figure); no footsteps heard). Each crack of the lashes plays its hand's
+  move, its four frames through the crack (thrown back, brought over, cracked out as its blow lands, followed through),
+  on the move its twin, over a cast's last moments once the lashes hold; at rest the figure runs and stands as it
   would, empty-handed. Where the forge's moves are not yet drawn, the cast's thrust stands for the hover and its
   throw for a crack, and the storm and a crack's lash then leave the left hand the cast thrusts out, its right fist
   balancing at the hip; the forge's own moves, their own hand. Another player's figure shows the move
   their page sends, lifted by their status on every page and facing their aim aloft, their weapon put away while an
   Anima holds them. Whatever is drawn on or from a hovering player is lifted with them: their plate, Quicken's bolts,
-  Arc Lash, a Linked beam and its motes. A crack is heard as the lash's own crack, never the weapon's swing, and draws
-  no weapon's arc: a swing begun under the Lashes to its end, however soon after its start they go, told by its crack's
-  pace (combat's `LASH_TICKS`), as the room holds it. No ride is offered and no called horse mounted
+  Arc Lash, Mend, Vanish, the Dawnflare, a Linked beam and its motes, and the blows, damage words and shots that land
+  on them. An Anima's moves are composed ahead from its cast's charge, and the drawn hands read off the card on the
+  screen, the last whole one while the next composes. A crack is heard as the lash's own crack, never the weapon's
+  swing, and draws no weapon's arc: a swing begun under the Lashes to its end, however soon after its start they go,
+  told by its crack's pace (combat's `LASH_TICKS`), as the room holds it. No ride is offered and no called horse mounted
   under Tempest or the Lashes, as the room refuses one. The first person's own: [[First Person]], "Under an Anima".
 - **A room joined afresh** forgets a cast still waiting to be sent, the room's word on the Arts, the keys' wait and
   any aim: nothing from the old room goes to the new one.
@@ -352,18 +356,21 @@ The numbers are an Art's at level 5.
   sizes is not drawn, so none fills the view in first person.
 - **Tempest.** A ball of lightning crackles in the drawn figure's raised hand (the orb's own picture at three quarters
   of its cells), three arcs leaping off it struck afresh 12 times a second; the hand is read as the lashes' grips are
-  (below), and where the page has no points it stands where the room holds it. A ring of static lies on the ground
+  (below), and where the page has no points it stands at the raised hand where the room holds it, over the figure as
+  the page draws it (the player's own as predicted). A ring of static lies on the ground
   under the caster, 1.8 m across, jagged by each strike, and a spark drops to it every 0.22 s while they hang aloft;
   Volt motes fall off them. It pops in the hand as it comes, and where the ball was last drawn as it goes. Through the
-  caster's own eyes it crackles at the first person's aimed hand, its arcs and its pops drawn there a quarter as long,
+  caster's own eyes (first person, never a third-person camera however near) it crackles at the first person's aimed
+  hand, its arcs and its pops drawn there a quarter as long,
   as thin and as large (a forearm from the eye), a picture drawn smaller than life culled only as much nearer the eye.
   Each orb is 21 cells, a white-hot heart in Volt's steps, its rim broken and three arcs thrown off it at each strike,
   with an afterimage of itself on every other row three frames behind, trailing a line that narrows and darkens in three
-  steps over a quarter of a second, and Volt motes; a diamond broken at its corners blinks over the foe it makes for. It
-  pops as it leaves the ball in the hand, and eases from there onto the room's path over its first tenth of a second,
-  its trail starting where it joins it. An orb that ends early has struck, or reached where it was aimed: a nova bursts
-  there (a star for 3 frames, a ring for 3, a broken ring for 4, 1.2 m across) with eight forks of lightning; one spent
-  at its time pops.
+  steps over a quarter of a second, and Volt motes; a diamond broken at its corners blinks clear over the plate of the
+  foe the player's own orb makes for (no one else's). It pops as it leaves the ball in the hand, and eases from there
+  onto the room's path over its first tenth of a second, its trail starting where it joins it; through the caster's
+  own eyes it is drawn a quarter of its size by the hand, growing to its own as it flies out. An orb that ends early has
+  struck, or reached where it was aimed: a nova bursts there (a star for 3 frames, a ring for 3, a broken ring for
+  4, 1.2 m across) with eight forks of lightning; one spent at its time pops.
 - **Quicken.** A jagged ring of lightning on the ground at the caster's feet, swelling in three steps from 0.8 m to
   2 m over its half second, three bolts climbing the caster's front from the ground to the chest for eight frames,
   and a burst of sparks. A Hasted player leaves no trail; their figure is lit round its edge while the Haste lasts
@@ -392,18 +399,23 @@ The numbers are an Art's at level 5.
   (0.1 m) on from the wrist along the forearm, seen where the picture shows it. The forge's keys
   (`player/animaPoses.ts`) stand in only until the points have come, or where they lack the move. Through the caster's
   own eyes they leave the first person's fists, at the knuckles read off each fist's own picture: two figure pixels wide
-  in Cosmic's body over a core a pixel wide in its light, the last 18% of each split into two prongs spreading 0.14 m.
-  At rest each drops to the ground and trails 2.4 m behind its caster, curling to its side and swaying; seen through the
-  caster's own eyes it lies ahead, where they can see it. Through a crack, its lash is flung back and up over the
-  shoulder through its first two frames (through the caster's own eyes only up, never back past the eye), then
-  straight out from its blow to the struck foe nearest the aim (or its full reach ahead), sagging a little, its core
-  white-hot; then it falls back to rest as the crack follows through. On the caster's own screen it lands at once where
-  their predicted crack strikes, the foe nearest their aim in its cone and reach among those the room's crack strikes
-  (none its spells pass by: a Breach's bells and Watchers, a deck's crew who gave up, any across a boss's ring; the
-  first by number of two alike), never an earlier crack's foe; the
-  room's word on that crack corrects it only where it differs. Each crack's tip flashes white-hot with dusk sparks, and
-  an impact star where it struck nothing; each foe it strikes has its one star where the hit lands. As they come, smoke
-  rises at each grip and dusk sparks burst; as they go, a pop and smoke.
+  in Cosmic's body over a core a pixel wide in its light, the last third of each split into two prongs spreading 0.4 m.
+  At rest each drops to the ground beneath it and trails 2.4 m behind the way its caster's figure faces, curling to its
+  side and swaying; seen through the caster's own eyes it drapes from the knuckles forward and down to the ground 3 to
+  4 m ahead, in view, uncoiling from the fists over 0.3 s as they are cast. Through a crack, its lash is flung back and
+  up over the shoulder through its first two frames (through the caster's own eyes held up and out ahead, never back
+  past the eye, the cracking fist thrown out no further in than its own third of the view), then rolls out onto its
+  line as a wave from the hand, the tip snapping last on the blow, straight out to the struck foe nearest the aim its
+  blow had (or its full reach ahead), sagging a little, its core white-hot, a thin arc of dusk flashing across its cone
+  at its full reach for four frames; then it recoils back to rest in an S as the crack follows through. On the caster's
+  own screen it lands at once where their predicted crack strikes, the foe nearest their aim in its cone and reach among
+  those the room's crack strikes (none its spells pass by: a Breach's bells and Watchers, a deck's crew who gave up, any
+  across a boss's ring; the first by number of two alike), kept from its blow however the look turns, never an earlier
+  crack's foe however long the lead; the room's word on that crack corrects it only where it differs. Each crack's tip
+  flashes white-hot with dusk sparks, and an impact star where it struck nothing; each foe it strikes has its one star
+  where the hit lands. As they come, a pop and smoke rise once at each grip they are drawn from and dusk sparks burst;
+  as they go, a pop and smoke at each grip they were last drawn from. The player's own come and go with the page's own
+  Shadow Lashes, a lead before the room's word.
 - **Dusk Daggers.** Its ring, as it is aimed and where it lies, is a rune ring: a floor dithered an eighth in the
   element's dark, a dotted circle in its body 0.35 m in, and an edge in its light, white-hot for two ticks at each
   strike, when a slash crosses each foe inside it (white-hot one frame, light two). Eight blades whirl over it, each
@@ -418,11 +430,12 @@ The numbers are an Art's at level 5.
   breaking up in three steps of four frames; a ring bursting out across the ground, white-hot, light, then body, 4 m to
   7.2 m across over six frames; and the Art's flourish: lightning from 9 m up onto the caster; the sun called down, a
   broad shaft falling onto the caster from 14 m up (through their own eyes, ahead of them, where the sun will ride) and
-  the sun's own shaft to the ground under it; or the lashes rising, a pop and smoke at each grip (none of it through
-  the caster's own eyes, nor sparks thrown within 2 m of the eye). The caster's own screen takes a frame of the element
-  round its edge, bands of 8 pixels in its light outside its body, at a quarter opacity for two frames, then a sixth,
-  then a tenth, gone after six, and the view pushes in 5% and eases back in held steps over 20 frames, in third person
-  and first. No flash fills the screen.
+  the sun's own shaft to the ground under it; or the lashes rising, their pop and smoke at the grips they are drawn
+  from (none of it through the caster's own eyes, nor sparks thrown within 2 m of the eye). An Anima come upon long
+  after its cast has no moment, nor its arrival's pop, smoke or burst. The caster's own screen takes a frame of the
+  element round its edge, bands of 8 pixels in its light outside its body, at a quarter opacity for two frames, then a
+  sixth, then a tenth, gone after six, and the view pushes in 5% and eases back in held steps over 20 frames, in third
+  person and first. No flash fills the screen.
 - **Statuses.** Each shows in the figure's own pixels, on the player's figure as on a foe's. Exposed edges the
   figure two pixels thick, stepping between Cosmic's body and light four times a second, with a cracked diamond of
   nine cells beside a foe's head, clear of its plate. Veiled keeps the figure's outline in Cosmic's light, an eighth
@@ -442,8 +455,8 @@ The numbers are an Art's at level 5.
   eye once a beat. Until all its frames have come, the spell draws its own, coarser and side on, in their place.
 - **What it costs.** Each picture is made once for each of its steps (the sun's 32 turns, the blades' 16, the orb's 16
   crackles, the birds' four beats each in eight flickers) and each run of its cells worked out once, and the spells' own
-  layers are written over the last frame's in place. With every spell up at once, a frame of them takes under a
-  millisecond in Node and leaves about a quarter of a megabyte to collect.
+  layers are written over the last frame's in place. With every spell up at once, a frame of them takes about a fifth
+  of a millisecond in Node and leaves about 0.3 MB to collect.
 
 ## Limits
 
@@ -459,7 +472,7 @@ The numbers are an Art's at level 5.
 - The hover's thrust plays on the orbs the room sends, so on the player's own screen it comes a round trip after the
   orb leaves.
 - A stalled link holds the player's own figure aloft past its Tempest, as it holds the player standing, until the room
-  speaks again; then the figure drops at once rather than settling.
+  speaks again; then the figure settles from there.
 - A crack's blow lands as the rules land it; the hit's own marks are laid where each foe is drawn.
 - A cast is refused on horseback only as it is asked: one taken on foot still releases if the player mounts within
   its 0.3 s, unless it is Tempest or the Shadow Lashes, which are let go.

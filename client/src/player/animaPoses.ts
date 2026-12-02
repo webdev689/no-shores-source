@@ -22,6 +22,10 @@ export const HOVER_M = tempest?.hoverM ?? 0;
 /** How far a lash cracks out (metres), and half the cone it strikes in (radians). */
 export const LASH_REACH_M = lashes?.reach ?? 0;
 export const LASH_HALF_CONE = ((lashes?.coneDegrees ?? 0) * Math.PI) / 360;
+/** The raised hand a Tempest holds its storm in, before the hover lifts it, as the room stands the storm there
+ *  (room's `animas.rs` RAISED_HAND) and the forge's `hover` move poses it: where the storm stands in until the drawn
+ *  figure's own hand is known. */
+export const RAISED_HAND: Body3 = [0.28, 0.55, 1.35];
 /** A lash's grip at rest, and its four keys through a crack: the right hand's; the left is its mirror. They stand in
  *  for the drawn figure's hands (`forgeHands.ts`) only until the forge's points have come, or where they lack the
  *  move. */

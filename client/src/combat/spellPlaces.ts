@@ -3,6 +3,7 @@
 import arts from '../../../content/arts/arts.json' with { type: 'json' };
 import type { GlowElement } from '../elementGlow.ts';
 import type { Action, Statuses } from '../rules/fighters.ts';
+import type { KeptSpell } from './spellEffects.ts';
 import type { Sparks } from './sparks.ts';
 import { type Laid, hashOf } from './spellPixels.ts';
 
@@ -15,6 +16,10 @@ export const COSMIC: GlowElement = 3;
 export const TICK_S = 1 / 60;
 /** Lightning is struck afresh this often a second, as Volt's glow is. */
 export const STRIKE_HZ = 12;
+/** How long an orb's trail lasts (seconds). */
+export const TRAIL_S = 0.25;
+/** The last stretch of a lasting spell, in which it blinks out (ticks). */
+const ENDING_TICKS = 30;
 /** A fighter's chest over its feet, and its body's radius, as the combat crate has them (metres). */
 export const CHEST_M = 1.1;
 const BODY_RADIUS_M = 0.35;
@@ -30,12 +35,14 @@ const lash: { readonly key: string; readonly coneDegrees?: number } | undefined 
 export const LASH_HALF = ((lash?.coneDegrees ?? 0) * Math.PI) / 360;
 
 /** A player as the spells' looks need them: their number, where their figure's feet stand (on the ground, under any
- *  hover), where they aim, their statuses, what they are doing, how high a Tempest holds their figure, and its hands
- *  as drawn. */
+ *  hover), where they aim and the way their figure faces, their statuses, what they are doing, how high a Tempest
+ *  holds their figure, and its hands as drawn. */
 export interface SeenPlayer {
   readonly id: number;
   readonly feet: Point;
   readonly aim: number;
+  /** The way the drawn figure faces (radians clockwise from north): its walk's, when it is not acting. */
+  readonly facing: number;
   readonly statuses: Statuses | undefined;
   readonly action?: Action;
   readonly lift: number;
@@ -45,16 +52,19 @@ export interface SeenPlayer {
   readonly anim?: string;
 }
 
-/** A foe as the spells' looks need it: its number and where its figure's feet are drawn. */
+/** A foe as the spells' looks need it: its number, where its figure's feet are drawn, and how large it is drawn (its
+ *  head's share of a man's, as its plate stands: `foePlate.ts` headShare). */
 export interface SeenFoe {
   readonly id: number;
   readonly feet: Point;
+  readonly size?: number;
 }
 
 /** One frame of drawing: the vertices laid on the ground (drawn first) and standing up (drawn after, far to near),
  *  the eye, the frame's seconds and the effects' clock, the fight's sparks and a random source, every player and foe,
- *  the player's own number, the first person's fists in the world (left, then right) while it shows them, and the foe
- *  each caster's newest lash's crack struck nearest its aim. */
+ *  the player's own number, whether the eye is the player's own (first person), the first person's fists in the world
+ *  (left, then right) while it shows them, the ground's height where the page knows it, and the foe each caster's
+ *  newest lash's crack struck nearest its aim, with the aim a crack keeps from its blow. */
 export interface Frame {
   readonly ground: Laid;
   readonly out: Laid;
@@ -66,8 +76,11 @@ export interface Frame {
   readonly players: readonly SeenPlayer[];
   readonly foes: readonly SeenFoe[];
   readonly own: number;
+  readonly firstPerson: boolean;
   readonly ownHands?: readonly [Point | null, Point | null] | null;
+  readonly groundAt?: ((x: number, y: number, z?: number) => number | null) | undefined;
   readonly cracks: ReadonlyMap<number, number>;
+  readonly crackAims: ReadonlyMap<number, number>;
 }
 
 /** Whether a way across the ground runs to the left as an eye at `eye` sees `place`: a picture facing along it is
@@ -109,9 +122,24 @@ export function lashed(foes: readonly SeenFoe[], from: Point, bearing: number, r
   return within.sort((first, second) => apart(first) - apart(second)).slice(0, LASH_BOLTS);
 }
 
-/** Whether the eye looks out from a figure standing at `feet`: the player's own, in first person. */
-export const seenFrom = (eye: Point, feet: Point): boolean => Math.hypot(eye[0] - feet[0], eye[1] - feet[1]) < 1;
-
 /** How far a point stands from the eye. */
 export const apartFrom = (eye: Point, place: Point): number =>
   Math.hypot(place[0] - eye[0], place[1] - eye[1], place[2] - eye[2]);
+
+/** How far through its life a spell is, 0 to 1. */
+export const shareOf = (spell: KeptSpell) => Math.min(1, spell.age / Math.max(1, spell.life));
+/** The strike a spell's lightning is drawn at this frame: struck afresh `STRIKE_HZ` a second, each spell its own. */
+export const strikeOf = (frame: Frame, spell: KeptSpell) => Math.floor(frame.clock * STRIKE_HZ) + spell.id * 7;
+/** A point `up` metres higher. */
+export const lift = (point: Point, up: number): Point => [point[0], point[1], point[2] + up];
+/** The point `share` of the way from `from` to `to`. */
+export const toward = (from: Point, to: Point, share: number): Point => [
+  from[0] + (to[0] - from[0]) * share,
+  from[1] + (to[1] - from[1]) * share,
+  from[2] + (to[2] - from[2]) * share,
+];
+/** Whether a lasting spell blinks off this frame: in its last stretch, every other step of four frames. */
+export const blinking = (frame: Frame, spell: KeptSpell) =>
+  spell.life >= 4 * ENDING_TICKS && spell.life - spell.age < ENDING_TICKS && Math.floor(frame.clock * 15) % 2 === 1;
+/** The player who cast `spell`, as the frame sees them. */
+export const casterOf = (frame: Frame, spell: KeptSpell) => frame.players.find((player) => player.id === spell.caster);

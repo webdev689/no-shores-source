@@ -7,6 +7,7 @@ import { FirstPerson, type FirstPersonState, type QuadDrawer } from './firstPers
 import type { ScreenQuad } from './firstPersonView.ts';
 import { FramePainter, type FramesTable } from './fpFrames.ts';
 import { swingFrameSeconds } from './weaponMachine.ts';
+import { DESIGN_WIDTH } from './fpMotion.ts';
 
 const band: Rgb[] = Array.from({ length: 16 }, (_unused, step) => [step * 16, step * 16, step * 16]);
 const dyes: DyeTable = { palette: band, clothing: {}, armour: { Steel: band, Iron: band } };
@@ -14,7 +15,7 @@ const tiny: Strip = { width: 2, height: 1, data: new Uint8Array([90, 90, 90, 255
 
 /** A first person whose forge has every picture named in `drawn`, each two texels wide at (10, 20), and a view that
  *  keeps the quads it is last asked to draw. */
-function firstPerson(drawn: (path: string) => boolean) {
+function firstPerson(drawn: (path: string) => boolean, held: (path: string) => boolean = () => false) {
   const asked: string[] = [];
   const frames = new Proxy({}, { get: () => ({ at: [10, 20] }) }) as FramesTable;
   const source = {
@@ -23,6 +24,8 @@ function firstPerson(drawn: (path: string) => boolean) {
     painter: new FramePainter(dyes, new PaletteSnap(dyes.palette)),
     strip: (path: string) => {
       asked.push(path);
+      // A picture held is still composing: it never comes while the test looks.
+      if (held(path)) return new Promise<Strip | null>(() => undefined);
       return Promise.resolve(drawn(path) ? tiny : null);
     },
   };
@@ -420,4 +423,57 @@ test('aloft, the aimed hand says where on the screen its storm crackles, so the 
   const [left, right] = person.fists ?? [];
   assert.equal(left, null, 'one hand held up');
   assert.equal(right?.length, 2, 'the aimed right, where its picture lies');
+});
+
+test('holding an Anima, a Tenet cast keeps its hands: the lashes stay in the fists, the storm in the hand', async () => {
+  const { frame, person } = firstPerson(wholeFrames);
+  const lashes = { ...standing, drawn: false, anima: { kind: 'lashes', crack: null } } as const;
+  await frame(0.016, lashes);
+  const casting = await frame(0.016, { ...lashes, casting: true });
+  assert.equal(casting.quads.length, 2, 'the fists');
+  const [left, right] = person.fists ?? [];
+  assert.ok(left && right, 'both fists, the lashes in them');
+});
+
+test('the fists are read off the hands as shown: while a new frame composes, the last whole set; with the jolt', async () => {
+  // The crack's fist frames are still composing.
+  const { frame, person } = firstPerson(wholeFrames, (path) => /CIF_5-/.test(path));
+  const lashes = { ...standing, drawn: false, anima: { kind: 'lashes', crack: null } } as const;
+  await frame(0.016, lashes);
+  // A copy: the fists are laid in place each ask.
+  const resting = person.fists?.map((fist) => fist && [...fist]);
+  assert.ok(resting?.[0] && resting[1]);
+  await frame(0.016, { ...lashes, anima: { kind: 'lashes', crack: { left: false, frame: 1 } } });
+  assert.deepEqual(person.fists, resting, 'where the fists still show');
+  person.contact('blocked');
+  const [, jolted] = person.fists ?? [];
+  assert.ok(jolted && Math.abs(jolted[1] - (resting[1]?.[1] ?? 0) - 4) < 1e-9, 'jolted down with the hands');
+});
+
+test('an Anima charging asks for its first-person hands ahead: the hand aloft, and the fists at rest and cracking', async () => {
+  const { frame, asked } = firstPerson(wholeFrames);
+  const bare = { ...standing, right: null, drawn: false, casting: true };
+  await frame(0.016, { ...bare, warming: 'lashes' });
+  for (const side of ['', '_Left'])
+    for (const picture of ['0-0', '5-1', '5-2', '5-3', '5-4'])
+      assert.ok(asked.includes(`forge/WEAPON10/WEAPON10.CIF_${picture}${side}.png`), `the fists' ${picture}${side}`);
+  await frame(0.016, { ...bare, warming: 'hover' });
+  for (const record of [3, 4, 5])
+    assert.ok(
+      asked.some((path) => path.includes(`cast-${record}`)),
+      `the hand aloft, record ${record}`,
+    );
+});
+
+test('the cracking fist throws out to its own third of the view, its lash crossing into the middle', async () => {
+  const { frame } = firstPerson(wholeFrames);
+  const lashes = { ...standing, drawn: false } as const;
+  for (const left of [false, true]) {
+    const { quads } = await frame(0.016, { ...lashes, anima: { kind: 'lashes', crack: { left, frame: 2 } } });
+    const fist = quads.find((quad) => quad.flip === left);
+    assert.ok(fist);
+    const middle = fist.x + fist.width / 2;
+    if (left) assert.ok(middle <= DESIGN_WIDTH / 3 + 1e-9, `the left fist in the left third: ${middle}`);
+    else assert.ok(middle >= (DESIGN_WIDTH * 2) / 3 - 1e-9, `the right fist in the right third: ${middle}`);
+  }
 });

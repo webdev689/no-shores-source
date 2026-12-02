@@ -5,6 +5,7 @@ import type { Block } from '../rules/movementRules.ts';
 import { blowLook, feltNow } from './cues.ts';
 import type { Fighting } from './fighting.ts';
 import { Flashes } from './flashes.ts';
+import { liftOf } from './hover.ts';
 import { type Boosting, HoofDust } from './hoofDust.ts';
 import { layBreakDust } from './breakDust.ts';
 import { foeGlints } from './glints.ts';
@@ -66,9 +67,10 @@ export class FightEffects {
     this.foreseen = fight.takeForeseen();
     this.clock += seconds;
     this.sparks.update(seconds);
+    // A player a Tempest holds aloft is struck where their figure is drawn, up there.
     const where = (id: number) => {
       const fighter = id === fight.player ? fight.own : (fight.foes.get(id)?.view ?? fight.others.get(id)?.body);
-      return fighter ? ([fighter.x, fighter.y, fighter.z] as const) : null;
+      return fighter ? ([fighter.x, fighter.y, fighter.z + liftOf(fight, id)] as const) : null;
     };
     const spellLook = (caster: number) => castLookOf(fight, caster);
     const healthMax = fight.own?.healthMax ?? 0;
@@ -108,10 +110,9 @@ export class FightEffects {
    * else's arrows, the sparks and the tracers. The player's own shots leave the weapon at `muzzleOf`'s point; the
    * tracers run on by `seconds` (none while the fight waits), a shot stopped by `blocks`, the ground, the sea (unless
    * `sea` says the place has none) or one of `bodies` (their feet) throwing sparks where it comes to rest; Dusk
-   * Daggers' ring while it is aimed; and every spell in the room, with the statuses that show on the world, laid at the
-   * figures where `drawn` has them (the lashes from the first person's fists at `ownHands`), bobbing aloft by the
-   * page's `clock` as the figures do; and where blows land and kills fall; and the dust each of the `riders`' horses
-   * throws as it boosts. The marks are handed back in the effects' own array, good until the next frame's.
+   * Daggers' ring while it is aimed; and every spell in the room laid at the figures where `drawn` has them (through
+   * the player's own eyes, `firstPerson`, from the fists at `ownHands`), aloft by the page's `clock`; where blows land
+   * and kills fall; and the dust each of the `riders`' horses throws. The marks are the effects' own, good a frame.
    */
   marks(
     fight: Fighting,
@@ -128,6 +129,7 @@ export class FightEffects {
       readonly drawn?: Drawn;
       readonly riders?: readonly Boosting[];
       readonly ownHands?: readonly [Point | null, Point | null] | null;
+      readonly firstPerson?: boolean;
       readonly clock?: number;
     },
   ): Float32Array {
@@ -154,7 +156,8 @@ export class FightEffects {
     const traced = this.tracers.mesh(eye, fight.shots, fight.player, look, this.clock, latticeOf);
     const arrows = othersArrows(fight.shots, fight.player, latticeOf);
     const ring = fight.aimRing ? aimRingMesh(fight.aimRing) : [];
-    const spells = this.spellLooks.marks(fight, eye, seconds, where.clock ?? this.clock, drawn, where.ownHands ?? null);
+    const ownView = { hands: where.ownHands ?? null, firstPerson: where.firstPerson ?? false, groundAt };
+    const spells = this.spellLooks.marks(fight, eye, seconds, where.clock ?? this.clock, drawn, ownView);
     const glints = foeGlints(fight.foes.values(), eye);
     // Written over from the front and cut to its count: emptied, a list lets its room go and grows again each frame.
     const laid = this.more;

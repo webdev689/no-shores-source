@@ -95,6 +95,14 @@ change. How it all works now is in [[Arts]], [[First Person]] and [[Sprite Forge
 | The storm's hand | The storm and a crack's lash leave the hand the shown move raises or throws: the cast's left while it stands in, the forge's own hand once its moves are published |
 | A crack to its end | A swing begun under the Lashes is shown and heard as a crack to its end, on every page |
 | An orb's leaving | An orb is drawn leaving the ball, easing onto the room's path over its first tenth of a second |
+| A hover's end | The figure settles from where it hung over the hover's 0.3 s whenever the hover ends |
+| The hover over the body | Aloft, the hover is drawn whatever the body beneath does |
+| A Tenet under an Anima | The Anima's hands stay through a Tenet cast; in third person, aloft, a Tenet is cast with the hover's thrust from its aimed hand, its spark recoloured as the cast's is, the storm staying in that hand |
+| A crack's shape | A crack rolls out as a wave from the hand, the tip snapping last on the blow's tick, then recoils in an S over the follow-through; a thin Cosmic arc flashes across the cone at its full reach for about 4 frames |
+| The lashes at rest through the eyes | Through the player's own eyes, each lash drapes from the knuckles forward and down to the ground some 3 to 4 m ahead, in view, uncoiling from the fists as they are cast |
+| The cracking fist | The cracking fist throws out to its own third of the view, the lash crossing into the middle |
+| The fork | A lash's fork is its last third, its prongs spreading 0.4 m |
+| An orb's diamond | Only the player's own orbs show the diamond over the foe they make for |
 
 Replaces in part [[Arts and Loadouts as Claude Shapes Them]] (the three Animas' rows, Pursuit, Hunger and Dread)
 and the calls of [[Each House's Lore Book Tells Its Art's Origin]] on the hounds, the first Sunwell and the first

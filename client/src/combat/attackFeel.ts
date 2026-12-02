@@ -81,6 +81,8 @@ export interface DrawnFigure {
   readonly feet: Vector;
   readonly anim: string;
   readonly flip: boolean;
+  /** The way the figure faces (radians clockwise from north), where the page knows it. */
+  readonly facing?: number;
   readonly shown?: ShownFigure;
 }
 

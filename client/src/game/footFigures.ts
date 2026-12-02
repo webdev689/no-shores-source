@@ -7,11 +7,11 @@ import type { FightEffects } from '../combat/fightEffects.ts';
 import type { Fighting } from '../combat/fighting.ts';
 import type { Flashes } from '../combat/flashes.ts';
 import type { FoeFigures } from '../combat/foeFigures.ts';
-import { liftIn } from '../combat/hover.ts';
+import { liftIn, liftOf } from '../combat/hover.ts';
 import { castLookOf, handsHeldIn, hastedIn, veiledIn } from '../combat/spellLooks.ts';
 import { SPARK_MOVES } from '../player/castMoves.ts';
 import type { Smear, Vector } from '../combat/swingArcs.ts';
-import type { CardAt, Cards } from '../player/cards.ts';
+import type { Card, CardAt, Cards } from '../player/cards.ts';
 import { type Dress, weaponGlow } from '../player/dressing.ts';
 import type { GlowLook } from '../elementGlow.ts';
 import { heldElements } from '../player/gear.ts';
@@ -20,7 +20,7 @@ import { CARD_NEAREST_M, cardStand, frameAt, type Placed, viewOf } from '../play
 import type { Glides } from '../player/glide.ts';
 import type { OtherPlayers } from '../player/others.ts';
 import { shownBody } from '../player/player.ts';
-import { figureShown } from '../player/forgeHands.ts';
+import { type ShownFigure, figureShown } from '../player/forgeHands.ts';
 import type { PlacedLoop } from '../player/playerMoves.ts';
 import type { Walker } from '../player/walker.ts';
 import type { GearState } from '../network/gearMessages.ts';
@@ -81,10 +81,18 @@ export function otherCards(
     const [veiled, hasted] = [veiledIn(fight, number), hastedIn(fight, number)];
     const moved = feel.shift(number, feel.otherViews.get(number) ?? null);
     const atFeet: Vector = [placed.x + moved[0], placed.y + moved[1], placed.z + lifted + moved[2]];
-    const shown = handsHeldIn(fight, number)
-      ? figureShown(placed.dress.body, placed.anim, frame, placed.facing, atFeet, { ...feel, x: eyeX, y: eyeY })
-      : undefined;
-    feel.drawnAt.set(number, { feet: atFeet, anim: placed.anim, flip, shown });
+    const asked = () =>
+      figureShown(
+        placed.dress.body,
+        placed.anim,
+        frame,
+        placed.facing,
+        atFeet,
+        { ...feel, x: eyeX, y: eyeY },
+        { view, flip },
+      );
+    const shown = handsHeldIn(fight, number) ? shownOn(card, asked()) : undefined;
+    feel.drawnAt.set(number, { feet: atFeet, anim: placed.anim, flip, shown, facing: placed.facing });
     // One dead of a fall leans to face the eye, so it shows whole seen from the ledge above.
     const theirs = fight.others.get(number)?.standing;
     const facesEye = theirs?.kind === 'dead' && theirs.fell;
@@ -96,6 +104,18 @@ export function otherCards(
   otherGlides.keep(new Set(folk.otherPlayers.placed.keys()));
   const seconds = frameTicks * folk.tickSeconds;
   return [...cards, ...folkCards(folk.folk, folk.folkLoops, forge, [eyeX, eyeY], clock, seconds)];
+}
+
+/** What each card shows, as asked for when it first came: a figure's hands are read off the card on the screen,
+ *  which stays the last whole one while the next composes (`Cards.card`). */
+const CARD_SHOWS = new WeakMap<Card, Pick<ShownFigure, 'anim' | 'frame' | 'view'>>();
+function shownOn(card: Card | null, asked: ShownFigure): ShownFigure {
+  if (!card) return asked;
+  const was = CARD_SHOWS.get(card);
+  if (!was) CARD_SHOWS.set(card, { anim: asked.anim, frame: asked.frame, view: asked.view });
+  // Mirrored as it is drawn now: a figure alike either way round shares one card, flipped as it is laid.
+  const same = !was || (was.anim === asked.anim && was.frame === asked.frame && was.view === asked.view);
+  return same ? asked : { ...asked, anim: was.anim, frame: was.frame, view: was.view };
 }
 
 /** The hands a figure's dress holds. */
@@ -126,16 +146,16 @@ export function strikersOf(
 }
 
 /** Where each figure stands, by its fighter's number: the player's as the room last saw them, a foe's or another
- *  player's as drawn; null for one not there. */
+ *  player's as drawn, a player a Tempest holds aloft up where their figure hangs; null for one not there. */
 export function figureWhere(
   fight: Fighting,
   ...drawn: readonly ReadonlyMap<number, { readonly x: number; readonly y: number; readonly z: number }>[]
 ): (id: number) => readonly [number, number, number] | null {
   const own = fight.own;
   return (id) => {
-    if (id === fight.player && own) return [own.x, own.y, own.z];
+    if (id === fight.player && own) return [own.x, own.y, own.z + liftOf(fight, id)];
     const figure = drawn.map((placed) => placed.get(id)).find((found) => found !== undefined);
-    return figure ? [figure.x, figure.y, figure.z] : null;
+    return figure ? [figure.x, figure.y, figure.z + liftOf(fight, id)] : null;
   };
 }
 
@@ -162,9 +182,9 @@ export function ownCard(
   const feet: Vector = [body.x + shift[0], body.y + shift[1], body.z + shift[2]];
   const { anim, frame } = walker.look;
   const shown = handsHeldIn(fight, fight.player)
-    ? figureShown(walker.you.dress.body, anim, frame, walker.you.facing, feet, eye)
+    ? shownOn(own.card, figureShown(walker.you.dress.body, anim, frame, walker.you.facing, feet, eye))
     : undefined;
-  feel.drawnAt.set(fight.player, { feet, anim, flip: own.flip, shown });
+  feel.drawnAt.set(fight.player, { feet, anim, flip: own.flip, shown, facing: walker.you.facing });
   const statuses = fight.own?.statuses;
   const [charged, exposed] = [(statuses?.charge ?? 0) > 0, (statuses?.expose ?? 0) > 0];
   const looks = { veiled: veiledIn(fight, fight.player), charged, exposed, smear: feel.smear(fight.player), arrival };
