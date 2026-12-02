@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { LOGO_CELLS } from '../../cinema/logo.ts';
-import { Screen, SCREEN_Z, TITLE } from '../../cinema/screen.ts';
+import { PLAYED, Screen, SCREEN_Z, TITLE } from '../../cinema/screen.ts';
+import { stickHome, TOUCH } from '../../player/touch.ts';
+import { promptKeep } from '../phoneNow.ts';
+import { THUMB_SIDE } from '../phoneSea.ts';
 import { Stack } from '../../ui/stack.ts';
 import { fakeInterface, laidOf, wordsOf } from '../../ui/uiForTests.ts';
 
@@ -179,4 +182,34 @@ test('an insert eases in over the view’s middle, under the white and the black
   screen.clear();
   clock.now = 3;
   assert.equal(shown(), undefined, 'gone with the rest when the screen is cleared');
+});
+
+test("on a phone held sideways a prompt's words keep between the stick's ring and a thumb button's width", () => {
+  const was = { ...PLAYED };
+  PLAYED.byPhone = true;
+  try {
+    for (const handed of [false, true]) {
+      const [width, height] = [844, 390];
+      // As the phone's frame tells it the screen (`startPhone`).
+      PLAYED.keep = promptKeep(width, height, handed);
+      const stack = new Stack();
+      const clock = { now: 0 };
+      const screen = new Screen(stack, { style: { touchAction: '' } } as never, () => clock.now);
+      const { ui } = fakeInterface(width, height);
+      screen.showPrompt('Drag to turn them, let go to fire');
+      clock.now = 2;
+      const words = laidOf(stack.node(ui), width, height).filter((each) => each.node.text);
+      assert.ok(words.length > 0, 'the prompt shows');
+      const ring = stickHome(width, height, handed);
+      for (const { box } of words) {
+        const [from, to] = [box.x, box.x + box.width];
+        const clear = handed
+          ? from >= THUMB_SIDE && to <= ring.x - TOUCH.reach
+          : from >= ring.x + TOUCH.reach && to <= width - THUMB_SIDE;
+        assert.ok(clear, `${handed ? 'left-handed' : 'right-handed'}: ${from}..${to}`);
+      }
+    }
+  } finally {
+    Object.assign(PLAYED, was);
+  }
 });

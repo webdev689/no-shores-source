@@ -31,6 +31,8 @@ const GAP = 8;
 /** How far the buttons stand in from the view's edges, and how wide each is. */
 const INSET = 12;
 const BUTTON_WIDE = 148;
+/** The room the thumb buttons' column takes at its side of the view, one button wide, with its inset and a gap. */
+export const THUMB_SIDE = BUTTON_WIDE + INSET + GAP;
 const BRASS = '#f3cf86';
 
 /** A finger the interface took, by its id, where it is now on the view (CSS px), and whether it went down since the

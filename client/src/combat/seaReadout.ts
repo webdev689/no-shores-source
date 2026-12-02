@@ -213,6 +213,7 @@ export class SeaFightReadout {
         model.ship && this.plateNode(model.ship),
         this.abilitiesNode(),
         model.card && {
+          id: 'fight-card',
           width: 'grow',
           direction: 'column',
           alignX: 'center',
