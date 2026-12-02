@@ -81,7 +81,7 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   sideways the place name under the vitals and toasts between the stick and the column. The place's name keeps to its
   column's edge however its words wrap. At sea the compass stands under the top's buttons upright, and sideways
   narrows so its knots end short of them; in a sea fight the right column stands under the hostile ship's card and
-  the guns' row. The XP bar runs along the top.
+  the guns' row, and sideways, where the card stands over it, gives way. The XP bar runs along the top.
   The controls step aside under a window, the chat, the veil, a cutscene, and while a line of the dialogue box waits.
 - **The helm and the sea fight** (`phoneSea.ts`, `seaPointer.ts`, `seaScreen.ts`). At the helm and in a sea fight a
   stick's way presses only leant past the pad's half lean, heard as an amount below it, so steering a little off level
