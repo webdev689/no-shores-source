@@ -10,7 +10,7 @@ import type { EventProp, PropModule } from '../city/eventProps.ts';
 import { PROP_MODULES, chestProps } from '../city/eventProps.ts';
 import { loadSealModule, moduleNumber } from '../city/modules.ts';
 import { markLine } from '../combat/drops.ts';
-import type { Banner, PublicShown } from '../combat/publicBanner.ts';
+import type { PublicShown } from '../combat/publicBanner.ts';
 import { markRing } from '../combat/marks.ts';
 import { BREACH_EVENT, BREACH_PHASE, type BreachSeen, STONE } from '../network/breachMessages.ts';
 import { ASKS, type GearAsk } from '../network/gearMessages.ts';
@@ -29,8 +29,8 @@ import { hearBreach } from './audio/music/breachHearing.ts';
 import { warmVale } from './audio/music/vale.ts';
 import { type BreachPlan, breachPlanOf, sealOpen, slabStands, socketAt, spaceAt, spaceSocket } from './breachPlan.ts';
 import { gateWay, idleBells, isShore, shoresShown } from './breachLook.ts';
-import { ENCOUNTER, type Mooring, breachCall, encounterName, encounterOn } from './breachWords.ts';
-import { gateBanner, gateLine, inSentence, runBanner, teachingWords, wonWords } from './breachWords.ts';
+import { ENCOUNTER, type Mooring, breachCall, encounterOn } from './breachWords.ts';
+import { gateBanner, gateLine, inSentence, lateBanner, runBanner, teachingWords } from './breachWords.ts';
 import type { Use } from './footGear.ts';
 import type { StandingAgain } from './footRevive.ts';
 import type { NodeInfo } from './worldData.ts';
@@ -559,25 +559,6 @@ export class BreachView {
     if (seen.gate && !fighting(fallen)) return true;
     return seen.revives !== 0 && (!seen.gate || fighting(word.fight.player));
   };
-}
-
-/** The run's banner while an encounter's line stands (`lately`): its teaching as it begins, in the objective while it
- *  runs; its won line once won, in the won tone, under its own name. As it is otherwise. */
-function lateBanner(
-  plan: BreachPlan,
-  banner: Banner,
-  seen: BreachSeen,
-  lately: { readonly won: boolean; readonly encounter: number } | null,
-): Banner {
-  if (!lately) return banner;
-  if (lately.won)
-    return {
-      ...banner,
-      tone: 'won',
-      title: encounterName(plan, lately.encounter),
-      objective: wonWords(lately.encounter),
-    };
-  return seen.encounter === lately.encounter ? { ...banner, objective: teachingWords(lately.encounter) } : banner;
 }
 
 /** What the fight's display shows of the place's events with a Breach's beside them: the Breach's banner where it
