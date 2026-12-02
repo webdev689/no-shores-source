@@ -7,12 +7,11 @@ import { type InputFrame, handsFree, pressTakenBy } from '../player/input.ts';
 import { PHONE } from '../player/phone.ts';
 import { continueDialogue, dialogueWaits, speaking } from '../speech/dialogue.ts';
 import { DUNGEON_MAP } from './dungeonMap/dungeonMap.ts';
-import type { HelmMap } from './helmMap.ts';
 import { fingersOnMaps } from './mapFingers.ts';
 import { dungeonHeardAt } from './audio/ambience/dungeonHeard.ts';
 import { BossMoments, clearedFights } from './bossMoments.ts';
 import { musiciansOf } from './audio/music/band.ts';
-import { type Flow, next, READY_WAIT_S } from './flow.ts';
+import { next, READY_WAIT_S } from './flow.ts';
 import type { FrameParts } from './frameParts.ts';
 import { FrameGuard } from '../frameGuard.ts';
 import { PERF, perfOn, PerfMeter } from '../perfMeter.ts';
@@ -33,23 +32,16 @@ import { gearTakesKeys } from './gearScreen.ts';
 import { creationOpen } from './prologue/creation.ts';
 import { charactersOpen } from './characters/characterScreen.ts';
 import { greyed, placeWords, type Standing } from './hudLaw.ts';
-import type { LandDrawers } from './landDrawers.ts';
-import type { Landmass } from './landmass.ts';
 import { FIRST_NODE } from './nodes.ts';
 import type { Drawer, Overlay } from './scene.ts';
-import type { Sea } from './sea.ts';
-import type { SeaWord } from './seaWord.ts';
 import { hideSeaHud } from './seaHud.ts';
 import type { SeaShip } from './seaShips.ts';
 import { seaFramer } from './seaFrames.ts';
 import { standingDrawers } from './standingDrawers.ts';
-import type { NodeInfo } from './worldData.ts';
-import { type AfterStory, clearOfEye, heldHud } from './welcome/afterStory.ts';
-import type { Quests } from './quests/quests.ts';
-import type { Lore } from './compendium/lore.ts';
+import { clearOfEye, heldHud } from './welcome/afterStory.ts';
 import type { StoryHost } from './prologue/host.ts';
 import { TOLD_MS } from './tripBack.ts';
-import { type GateWay, gateWay } from './gates.ts';
+import { gateWay } from './gates.ts';
 import { mooredShips, shipsLying } from './moorings.ts';
 import { nodeCardsAt } from './nodeCards.ts';
 import { keeperLit } from './overheadMarks.ts';
@@ -62,34 +54,9 @@ import { LOW_HEALTH } from '../combat/lowHealth.ts';
 import { motionReduced } from '../plus/kit.ts';
 import { startPhone } from './phoneNow.ts';
 
-/** What the frames read and change as the game goes: the flow, the mode's own pieces, the open landmass and its
- *  drawers, whether the place behind the veil is ready and how long it has waited, whether the map is wanted, and the
- *  size ships are drawn at this frame. */
-export interface Playing {
-  flow: Flow;
-  foot: Foot | null;
-  sea: Sea | null;
-  /** The held map at the helm, made when it is first asked for. */
-  readonly helmMap: HelmMap;
-  /** The story's last moment, played on foot once it has ended: the stranger's welcome to Overlook. */
-  readonly after: AfterStory;
-  /** The houses' roads, shown once the story and the welcome are past. */
-  readonly quests: Quests;
-  /** The lore found, toasted as each chapter is. */
-  readonly lore: Lore;
-  /** The way through the gate the player stands in, if any. */
-  through: GateWay | null;
-  seaWord: SeaWord | null;
-  landmass: Landmass;
-  /** Every zone of the world, the open landmass's and the rest, which the roads' waypoint is found over. */
-  readonly zones: readonly NodeInfo[];
-  drawers: LandDrawers;
-  ready: boolean;
-  waited: number;
-  /** Why the player is not where their last trip went, shown until `until` (ms, `performance.now`). */
-  told: { readonly words: string; readonly until: number } | null;
-  shipScale: number;
-}
+import type { Playing } from './playing.ts';
+
+export type { Playing } from './playing.ts';
 
 /** Starts the frames: one each animation frame, at most one waiting on the GPU while the next is drawn. */
 export function startFrames(parts: FrameParts, playing: Playing): void {
