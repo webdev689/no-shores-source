@@ -20,6 +20,7 @@ import { phoneSafe } from '../player/phoneLayout.ts';
 import { stickHome, TOUCH } from '../player/touch.ts';
 import { THUMB_SIDE } from './phoneSea.ts';
 import { sizedForPhone } from '../ui/interfaceSize.ts';
+import { chatUnread } from './social/social.ts';
 import { holdTouchesOn, playsAsPhone } from '../ui/page.ts';
 import { safeInsets } from '../ui/safeArea.ts';
 import type { Stack } from '../ui/stack.ts';
@@ -70,6 +71,7 @@ export function phoneNowOf(game: {
       map: game.offers.map,
       mapUp: game.offers.map && game.offers.looking,
       chat: game.story === null,
+      chatUnread: game.story === null && chatUnread(),
       horse: game.story === null,
       leave: game.offers.leave ? hud.leaving.held : null,
     },

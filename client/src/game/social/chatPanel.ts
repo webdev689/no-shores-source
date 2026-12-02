@@ -5,13 +5,19 @@
 // each name by who it is to the player.
 import type { Child, Node, Span } from '../../ui/node.ts';
 import { safeSizeOf } from '../../ui/safeArea.ts';
+import { screenKeysTall } from '../../ui/screenKeys.ts';
+import { PHONE } from '../../player/phone.ts';
+import { PHONE_EDGE } from '../../player/phoneLayout.ts';
+import { platePicture, plateTall } from '../phonePlate.ts';
 import type { Interface } from '../../ui/ui.ts';
 import { TONES } from '../../plus/tones.ts';
 import { type Channel, LINE_MOST } from '../../../../server/accounts/chatLaw.ts';
 import type { ChatLog, Logged } from './chatLog.ts';
 
-/** The chat's field, which takes the keys while it is open. */
+/** The chat's field, which takes the keys while it is open; on a phone its channel's press and its Close. */
 const CHAT_FIELD = 'chat-field';
+const CHANNEL_PRESS = 'chat-channel';
+const CLOSE_PRESS = 'chat-close';
 /** The band's width at most, and its gap from the screen's left and bottom, in CSS pixels; and how many lines it shows
  *  open at most, as many as an arrow reads back. */
 const WIDTH = 440;
@@ -80,6 +86,14 @@ export class ChatPanel {
   private fits = OPEN_LINES;
   /** Whether it opened this frame: the key that opened it is not a line said. */
   private fresh = false;
+  /** The newest line's number seen while it was open (or shut on a computer, where its lines show): a newer one waits
+   *  unread on a phone, whose shut chat draws none. */
+  private seen = -1;
+
+  /** Whether a line came since the chat was last read: on a phone, its Chat button's pip. */
+  unread(log: ChatLog): boolean {
+    return !this.open && (log.lines.at(-1)?.key ?? -1) > this.seen;
+  }
 
   /** Opens the field, on `channel` (to `to` for a Whisper) where given. */
   show(channel?: Channel, to?: string): void {
@@ -111,6 +125,10 @@ export class ChatPanel {
     relation: (name: string) => Relation,
     say: (typed: string) => 'shut' | 'keep' | 'clear',
   ): Child {
+    // A phone's is a band at the safe area's foot over the game's keys while open, and none while shut: its newest
+    // lines wait under the Chat button's pip, never drawn over the world.
+    if (PHONE.on) return this.phoneNode(ui, log, whole, relation, say);
+    this.seen = log.lines.at(-1)?.key ?? -1;
     // Laid inside a phone's safe area (`Float.to: 'safe'`).
     const view = safeSizeOf(whole, ui.safe);
     const width = Math.min(WIDTH, view.width - LEFT * 2);
@@ -158,6 +176,75 @@ export class ChatPanel {
         rule,
       ],
     };
+  }
+
+  /** A phone's band (`node`): open, across the safe area a 12 px edge in, at its foot over the game's keys, the lines
+   *  that fit over a row of a thumb's presses (its channel, which steps it on as Tab does, and Close) and the field. */
+  private phoneNode(
+    ui: Interface,
+    log: ChatLog,
+    whole: { readonly width: number; readonly height: number },
+    relation: (name: string) => Relation,
+    say: (typed: string) => 'shut' | 'keep' | 'clear',
+  ): Child {
+    if (!this.open) return null;
+    const view = safeSizeOf(whole, ui.safe);
+    const keys = screenKeysTall(ui.thumbs) + 8;
+    const tall = plateTall(false);
+    const room = view.height - keys - PHONE_EDGE - (tall + 8) - 40;
+    this.fits = Math.max(FEWEST_LINES, Math.min(OPEN_LINES, Math.floor(room / LINE_PX) - 1));
+    if (ui.clicked(CHANNEL_PRESS)) {
+      this.step();
+      ui.focusOn(CHAT_FIELD);
+    } else if (ui.clicked(CLOSE_PRESS)) this.shut(ui);
+    else this.hear(ui, log, say);
+    if (!this.open) return null;
+    this.seen = log.lines.at(-1)?.key ?? -1;
+    const lines = this.reading(log).map((logged): Node => ({
+      width: 'grow',
+      text: { words: lineSpans(logged, relation), edge: 'shadow', edgeColour: '#000' },
+    }));
+    const plate = (id: string, words: string, label: string): Node => ({
+      id,
+      press: true,
+      label,
+      minHeight: tall,
+      padding: [6, 16],
+      alignX: 'center',
+      alignY: 'center',
+      picture: platePicture(false),
+      children: [{ text: { words, edge: 'shadow', edgeColour: '#000', wrap: false } }],
+    });
+    const { words } = CHANNEL[this.channel];
+    return {
+      id: 'chat',
+      width: view.width - 2 * PHONE_EDGE,
+      direction: 'column',
+      gap: 8,
+      padding: [8, 8],
+      fill: BAND,
+      solid: true,
+      float: { to: 'safe', anchor: [0, 1], at: [0, 1], x: PHONE_EDGE, y: -keys },
+      children: [
+        {
+          width: 'grow',
+          gap: 8,
+          children: [
+            plate(CHANNEL_PRESS, words, `Channel: ${words}, tap for the next`),
+            { width: 'grow' },
+            plate(CLOSE_PRESS, 'Close', 'Close the chat'),
+          ],
+        },
+        { width: 'grow', maxHeight: room, clip: true, direction: 'column', alignY: 'end', gap: 2, children: lines },
+        this.fieldRow(),
+      ],
+    };
+  }
+
+  /** Steps the channel on, as Tab does: the near one's and World's in turn. */
+  private step(): void {
+    const near: Channel = this.atSea ? 'region' : 'local';
+    [this.channel, this.to] = [this.channel === near ? 'world' : near, null];
   }
 
   /** The lines the open band reads: the newest that fit, or those up to the line read back to. */
@@ -216,9 +303,8 @@ export class ChatPanel {
       return;
     }
     if (!ui.focused(CHAT_FIELD)) return this.shut(ui);
-    const near: Channel = this.atSea ? 'region' : 'local';
     for (const key of ui.keysOn(CHAT_FIELD)) {
-      if (key === 'tab') [this.channel, this.to] = [this.channel === near ? 'world' : near, null];
+      if (key === 'tab') this.step();
       if (key === 'arrowup') this.readOn(log, -1);
       if (key === 'arrowdown') this.readOn(log, 1);
     }

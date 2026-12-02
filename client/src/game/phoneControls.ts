@@ -33,6 +33,15 @@ const WAITING = 0.35;
 const DIM = 0.45;
 /** A top button's picture's side, CSS px: its 16 pixels at twice their size. */
 const MARK_SIDE = 32;
+/** The pip on the Chat button while a line waits unread: a red dot ringed dark, at the picture's top right. */
+const UNREAD_PIP: Node = {
+  id: 'phone:chat-unread',
+  width: 10,
+  height: 10,
+  fill: '#e0483c',
+  outline: { width: 2, colour: '#05060a' },
+  float: { to: 'parent', at: [1, 0], anchor: [0.5, 0.5], x: -2, y: 2, z: 2 },
+};
 
 /** What the phone's controls show and do this frame, as the game says each frame (`show`). */
 export interface PhoneNow {
@@ -50,6 +59,8 @@ export interface PhoneNow {
   readonly top: {
     readonly map: boolean;
     readonly mapUp?: boolean;
+    /** A chat line came since the chat was last read: a pip on its button. */
+    readonly chatUnread?: boolean;
     readonly chat: boolean;
     readonly horse: boolean;
     readonly leave: number | null;
@@ -475,7 +486,8 @@ export class PhoneControls {
       const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
       const held = action === 'leave';
       // Its picture at twice its pixels; Map lit while the map is up, as a held button stands.
-      const face: Node = { width: MARK_SIDE, height: MARK_SIDE, picture: phoneMark(mark) };
+      const pip = id === 'phone:chat' && top.chatUnread ? [UNREAD_PIP] : [];
+      const face: Node = { width: MARK_SIDE, height: MARK_SIDE, picture: phoneMark(mark), children: pip };
       const look = id === 'phone:map' && top.mapUp ? 'held' : this.look(id, held);
       return round(press(id, action, held, true), middle, box.width, face, label, look, share);
     });

@@ -10,7 +10,10 @@ import { MELEE } from '../player/gear.ts';
 import { NO_TOUCH } from '../player/touch.ts';
 import type { Node } from '../ui/node.ts';
 import { GestureMarks } from './phoneGestures.ts';
-import { laid, onPhone } from './phoneRig.test.ts';
+import { drawnUi, laid, onPhone } from './phoneRig.test.ts';
+import { keysFor, SCREEN_KEY, screenKeysNode, screenKeysTall } from '../ui/screenKeys.ts';
+import { ChatLog } from './social/chatLog.ts';
+import { ChatPanel } from './social/chatPanel.ts';
 import { courseOnPicture, FingerPresses, phoneFightNode, phoneHelmNode } from './phoneSea.ts';
 import { UNDER_WAY } from './seaShots.ts';
 
@@ -151,5 +154,130 @@ test("the use prompt is a finger's height, its words balanced, its outer edge on
       assert.ok(cards, `${where}: the weapon cards stand`);
       const [edge, cardsEdge] = [prompt.box.x + prompt.box.width, cards.x + cards.width];
       assert.ok(Math.abs(edge - cardsEdge) < 1, `${where}: one right edge (${edge}, ${cardsEdge})`);
+    }
+  }));
+
+test("the game's keys fit the safe area's width at every phone size, each a thumb's height, inside the safe area", () => {
+  for (const [width, height, safe] of [
+    [390, 844, { top: 47, right: 0, bottom: 34, left: 0 }],
+    [360, 640, { top: 0, right: 0, bottom: 0, left: 0 }],
+    [320, 568, { top: 0, right: 0, bottom: 0, left: 0 }],
+    [844, 390, { top: 0, right: 47, bottom: 21, left: 47 }],
+    [640, 360, { top: 0, right: 0, bottom: 0, left: 0 }],
+  ] as const) {
+    const where = `${width}x${height}`;
+    const ui = drawnUi();
+    ui.thumbs = 44;
+    ui.frame({ width, height, scale: 1 }, [], 1 / 60);
+    ui.safe = safe;
+    ui.draw({
+      width: 'grow',
+      height: 'grow',
+      children: [screenKeysNode(keysFor('field'), { x: 0, y: 0, width, height }, null, false, safe, 44)],
+    });
+    const keys = ui.laid.filter((each) => each.node.id?.startsWith(SCREEN_KEY));
+    assert.equal(keys.length, 48, `${where}: every key`);
+    for (const key of keys) {
+      const { x, y, width: across, height: tall } = key.box;
+      assert.ok(tall >= 44, `${where}: ${key.node.id} ${tall} tall`);
+      assert.ok(x >= safe.left && x + across <= width - safe.right, `${where}: ${key.node.id} across inside`);
+      assert.ok(y >= safe.top && y + tall <= height - safe.bottom, `${where}: ${key.node.id} down inside`);
+    }
+    assert.equal(screenKeysTall(44), ui.boxOf('screen-keys')?.height, `${where}: as tall as said`);
+  }
+});
+
+test("a phone's chat is a band over the keys with a thumb's Close and channel; shut, it draws nothing and pips", () =>
+  onPhone(() => {
+    for (const [width, height] of [
+      [390, 844],
+      [844, 390],
+    ] as const) {
+      const where = `${width}x${height}`;
+      const log = new ChatLog();
+      const panel = new ChatPanel();
+      const shut = laid(
+        (ui) => ({
+          children: [
+            panel.node(
+              ui,
+              log,
+              0,
+              ui.size,
+              () => 'other',
+              () => 'keep',
+            ),
+          ],
+        }),
+        width,
+        height,
+      );
+      assert.equal(shut.boxOf('chat'), null, `${where}: shut, nothing over the world`);
+      log.heard({ channel: 'local', from: 'Mara', text: 'Over here' }, 0, 'Ada', () => true);
+      assert.ok(panel.unread(log), `${where}: a line waits unread`);
+      panel.show();
+      const ui = drawnUi();
+      ui.thumbs = 44;
+      const frame = () => {
+        ui.frame({ width, height, scale: 1 }, [], 1 / 60);
+        ui.draw({
+          width: 'grow',
+          height: 'grow',
+          children: [
+            panel.node(
+              ui,
+              log,
+              0,
+              ui.size,
+              () => 'other',
+              () => 'keep',
+            ),
+          ],
+        });
+      };
+      for (let each = 0; each < 3; each++) frame();
+      const band = ui.boxOf('chat');
+      assert.ok(band, `${where}: open, the band stands`);
+      assert.ok(band.y + band.height <= height - screenKeysTall(44) - 8 + 1, `${where}: over the keys`);
+      assert.ok(band.x >= 12 && band.x + band.width <= width - 12, `${where}: the 12 px edge`);
+      assert.ok(!panel.unread(log), `${where}: read while open`);
+      for (const id of ['chat-channel', 'chat-close']) {
+        const press = ui.boxOf(id);
+        assert.ok(press && press.height >= 44 && press.width >= 44, `${where}: ${id} a thumb's`);
+      }
+      const close = ui.boxOf('chat-close');
+      assert.ok(close);
+      const middle = { x: close.x + close.width / 2, y: close.y + close.height / 2 };
+      ui.frame({ width, height, scale: 1 }, [{ kind: 'down', ...middle, button: 0 }], 1 / 60);
+      ui.draw({
+        width: 'grow',
+        height: 'grow',
+        children: [
+          panel.node(
+            ui,
+            log,
+            0,
+            ui.size,
+            () => 'other',
+            () => 'keep',
+          ),
+        ],
+      });
+      ui.frame({ width, height, scale: 1 }, [{ kind: 'up', ...middle, button: 0 }], 1 / 60);
+      ui.draw({
+        width: 'grow',
+        height: 'grow',
+        children: [
+          panel.node(
+            ui,
+            log,
+            0,
+            ui.size,
+            () => 'other',
+            () => 'keep',
+          ),
+        ],
+      });
+      assert.equal(panel.open, false, `${where}: Close shuts it`);
     }
   }));

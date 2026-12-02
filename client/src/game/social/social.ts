@@ -366,6 +366,9 @@ export const socialUp = (): boolean => social?.up ?? false;
 /** Whether the chat's field is open, so the pad, as the keys, plays nothing of the game's. */
 export const chatOpen = (): boolean => social?.panel.open ?? false;
 
+/** Whether a line came since the chat was last read: a phone's Chat button's pip. */
+export const chatUnread = (): boolean => (social ? social.panel.unread(social.log) : false);
+
 /** Every other player's plate this frame on foot, the player's own feet at `own`. */
 export const platedPlayers = (others: OtherPlayers, own: Point | null): PlatedPlayer[] =>
   social?.plated(others, own) ?? [];
