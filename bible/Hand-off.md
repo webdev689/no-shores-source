@@ -75,9 +75,11 @@ yet played by hand or with other players in a deployed room.
   veil lifted with "city not ready", its 773 meshes taking 65 s here); the land holding still while walking, and the
   layouts' pieces standing whole to 1.4 km, wait on a real GPU. The clouds' shadows still drift over the mountainsides,
   as they are meant to.
-- **The Downs' design pass toward Destiny 2's EDZ (#353)**: pictured headless under a clear sky at noon and in the
-  evening, old build beside new, at sixteen of its places and from above at three. Not seen on a real GPU: the
-  haze and the grade over a whole view, the strata fading out with distance as the eye walks (no crawl), the
+- **The Downs' design pass toward Destiny 2's EDZ (#353)**: pictured headless under a clear sky, old build beside new,
+  at noon at sixteen of its places and from above at three, and at nightfall at six; the grade's first colours took the
+  grass lime (its saturation 0.45 to 0.6 and over), so it was muted and pictured again at six (0.45 to 0.57). In the old
+  build Grey Point's tower and poles cast toward the eye while lit from the front (unchecked). Not seen on a real GPU:
+  the haze and the grade over a whole view, the strata fading out with distance as the eye walks (no crawl), the
   buildings' weathering and the far props' shadows at 1.4 km, and the leaves lit through toward the sun.
 - **The intro (#347)**: the sea of cloud under first light and the black held over Saltmere until its town stands,
   the logo over it, on a real GPU and a first load (pictured headless only: the skip's title over the built town, the
