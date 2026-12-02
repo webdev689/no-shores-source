@@ -42,7 +42,9 @@ the air enemies' hits land as usual and they cannot dodge or block, and asked wh
 hovering: "Take less damage aloft". Told that each crack of the Shadow Lashes heals half of what it deals to every
 enemy it hits, so a crowd heals very fast, and asked whether to keep that: "Keep it as it is". Asked whether each
 Anima should make a sound as it ends: "Yes, I'll pick them". Told that a crow's caw still plays as the Shadow Lashes
-rise, though no raven is shown any more, and asked whether to keep it: "Replace it, I'll pick".
+rise, though no raven is shown any more, and asked whether to keep it: "Replace it, I'll pick". Asked then whether
+Tempest's halving should also halve a boss's big mechanics (such as the Court's Reckoning, which takes 70% of the
+player's health) and harmful ground (such as the Mending's overtaken ground): "Enemies' hits only".
 
 ## What it settles
 
@@ -55,7 +57,8 @@ rise, though no raven is shown any more, and asked whether to keep it: "Replace 
   like whips at enemies while running about. They are seen in first person.
 - **The three moves are drawn as the owner saw them**: the hover, the call to the sun and the crack, rendered for
   every outfit and published.
-- **Tempest protects its caster**: while it holds them aloft, enemies' hits do less to them.
+- **Tempest protects its caster**: while it holds them aloft, enemies' hits do less to them; a boss's mechanics and
+  harmful ground hurt as much as on foot.
 - **The Shadow Lashes' healing stays**: each crack heals half of what it deals to every enemy it hits.
 - **Each Anima makes a sound as it ends**, the owner's pick on the sound sheet.
 - **The Shadow Lashes no longer rise with a crow's caw**: a sound the owner picks on the sound sheet takes its place.
