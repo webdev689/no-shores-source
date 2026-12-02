@@ -215,7 +215,8 @@ below).
   (spans in their own colours, bold or italic, wrapped at spaces with a paragraph's leading spaces kept and the spaces
   at a break dropped, or kept to one line and cut short with '...', a newline a space there; with a hard shadow or a
   halo), a picture, or its own drawing. A node can float over the rest, against its parent or the screen, clip or scroll
-  its children, and be drawn moved or faded. `layout` lays it out after Clay's model, every length in whole CSS pixels.
+  its children (up and down, or a row across, which a finger drags: a phone's strip of tabs), and be drawn moved or
+  faded. `layout` lays it out after Clay's model, every length in whole CSS pixels.
 - **Pictures.** A picture is laid into the atlas at the size it is drawn, as it is first wanted: a file, SVG markup,
   RGBA pixels, 2D drawing, or a live image copied in again as its version changes; pixel art keeps its own texels. The
   atlas grows a layer at a time, up to 8 of 2048 square; full, it is laid afresh once the frame is
@@ -1213,7 +1214,8 @@ with no look on the accounts, while the browser keeps one, has that look sent on
 the helm's creation keeps each look it makes with the character too. What the page keeps by account (the lore, the
 quests' begins) is kept by account and character (`keptFor`: the first slot's under the account alone).
 
-**Switch character** stands in Settings above Exit to Menu, online alone, held as it is: it marks the tab
+**Switch character** stands in Settings above Exit to Menu (on a phone, with the exits, at the foot of Account),
+online alone, held as it is: it marks the tab
 (`noshores.characters.open`) and loads the page at its title, and the page loaded again opens the character screen at
 once, the title's scene coming up behind it from black.
 
