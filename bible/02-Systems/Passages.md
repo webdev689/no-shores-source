@@ -192,8 +192,9 @@ passages' own pieces standing in it with their solids.
   node file as `doors` (`bake::doors_of`): within 4 m of a door the page asks to begin, by its route, at the zone
   behind it, or at a lamp lit this week on that island or whose zone's foes stand at or under the player's level (its
   lamp counted lit for the dive but not the week, its zone's deal done and cache counted paid, the haul empty). Its
-  room lights that lamp for them as they come, and a company's route stands its guard down, its deal done and paying
-  no one (`stand_down_guard`); a public room's guard stands. The fourth lamp, depth 20, is no begin.
+  room lights that lamp for them as they come, and a company's route stands its guard down, its deal done, paying each
+  member there who took part against it as one back from away is paid, once a dive and never late (`stand_down_guard`);
+  a public room's guard stands. The fourth lamp, depth 20, is no begin.
 - **Going on** is asked within 4 m of an onward mouth, once the zone's deal was done while the player was in it, or
   at once from a Gauntlet; the dive is in the next zone from then, and the host moves the player there. Until it
   comes there it remembers the zone it went on from (`Dive::from`): should the next zone fail them (full, the week
@@ -280,7 +281,8 @@ and one away as the deal was done is paid as their dive comes back, though anoth
 passages' bounties and the Atheric bounties. A hold ends as its player is hurt, measured from the health it found last,
 so a heal hides no hit; the zone's most foes and its great foes' health count only the players its room keeps, never a
 joiner not yet let in. In a public
-room it begins again 60 s on, its guards and targets standing again, its bands as the players there now make room for (a
+room it begins again 60 s on, its guards and targets standing again, each once no player is within 12 m of its place
+(`keep_waiting`), the deal not done while one waits, its bands as the players there now make room for (a
 Hunt's marked band always among them), the rest standing again as more come; a player who came after it was done goes on
 once that round is done. A company's room does not begin again, and a member who comes after it was done finds it done;
 one whose dive downed a lamp's guard before a reload finds it down still in a room stood afresh.
@@ -297,8 +299,9 @@ one whose dive downed a lamp's guard before a reload finds it down still in a ro
   cache, the passages' main pay, is sized for that and a third more, which with its foes' share of a kill keeps the
   passages inside the band at every depth a player plays for its pay ([[Activities]], "The band").
 - **A lamp lit** (E held 2 s within 3 m of its plinth, once its guard is down and the deal done for the player's dive,
-  each player for themselves; one who came after its fight waits for the next round's, told "Done before you came")
-  keeps the
+  each player for themselves; in a round begun again, a dive whose fight there is done may light it until its guard
+  has stood again (`lamp_open`), the cold lamp's waves coming as once its guard is down; one who came after its fight
+  waits for the next round's, told "Done before you came") keeps the
   haul: items as found, Vestiges carried or to the vault or the mail, materials added. The day's first lamp lit on an
   island whose zone's foes stand within three levels of the player pays a dungeon of the day's clear and a sure
   Vestige in a Boss's colours; the first time each week each lamp of an island is lit pays its week's lamp, a sure

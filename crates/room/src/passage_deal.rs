@@ -6,7 +6,7 @@
 //! part, once a dive, and opens their mouths; in a public room it begins again 60 s on, and a player who came after it
 //! was done goes on once its next round is done.
 
-use super::Round;
+use super::{DealTarget, Round};
 use crate::{PlayerId, Room};
 use ::foes::Rank::Major;
 use ::foes::roster::{COLLECTOR, ENFORCER};
@@ -15,6 +15,7 @@ use gear::dive::Route;
 use gear::lamps::Cache;
 use gear::objectives::{Deed, Feat};
 use passage::{Deal, Mission, PieceKind};
+use std::collections::BTreeSet;
 
 /// A public room's deal begins again this long after it is done: 60 s.
 pub(crate) const AGAIN_TICKS: u64 = 60 * 60;
@@ -41,54 +42,95 @@ pub(crate) const TALLY_POST: &str = "Tally Post";
 
 impl Room {
     /// Lays what the deal stands beside its bands as the room opens: Kindle's dead lamps, Reckoning's collectors on
-    /// the farthest spots, Sever's tally posts at their pieces, the room moving each itself.
+    /// the farthest spots, Sever's tally posts at their pieces, the room moving each itself. In a round begun again a
+    /// target with a player within CLEAR_M of its place waits (`keep_waiting`), as its guards' posts do.
     pub(crate) fn lay_deal(&mut self) {
         let Some(zone) = self.zone() else { return };
         let deal = zone.zone.deal;
         let pieces = zone.pieces.clone();
         let spots = zone.sites.spots.clone();
-        let mut round = Round { guards: zone.round.guards.clone(), number: zone.round.number, ..Round::default() };
-        match deal {
+        let (guards, number, waiting) = (zone.round.guards.clone(), zone.round.number, zone.round.waiting.clone());
+        let mut round = Round { guards, number, waiting, ..Round::default() };
+        let targets: Vec<DealTarget> = match deal {
             // As many dead lamps as the plan stands, so a laying with fewer spots is still finished.
             Deal::Mission(Mission::Kindle) => {
-                let kindles = pieces.iter().filter(|piece| matches!(piece.kind, PieceKind::Kindle(_))).count();
-                round.lit = vec![false; kindles];
+                round.lit =
+                    vec![false; pieces.iter().filter(|piece| matches!(piece.kind, PieceKind::Kindle(_))).count()];
+                Vec::new()
             }
-            Deal::Mission(Mission::Reckoning) => {
-                for (nth, at) in (0..).zip(spots.iter().take(passage::plan::COLLECTORS)) {
-                    let target = self.stand_deal_foe((COLLECTOR, Major), *at, 0.0, 100 + nth);
-                    if let Some(id) = target {
-                        self.names.insert(id, COLLECTOR_NAME);
-                        round.targets.push(id);
-                    }
-                }
-                round.found = vec![false; round.targets.len()];
-            }
-            Deal::Mission(Mission::Sever) => {
-                let posts = pieces.iter().filter(|piece| matches!(piece.kind, PieceKind::Post(_)));
-                for (nth, piece) in (0..).zip(posts) {
-                    let target =
-                        self.stand_deal_foe((ENFORCER, Major), [piece.at[0], piece.at[1]], piece.facing, 200 + nth);
-                    if let Some(id) = target {
-                        self.names.insert(id, TALLY_POST);
-                        round.targets.push(id);
-                    }
-                }
-            }
-            Deal::Mission(Mission::Hunt) => {
-                let marked = round.guards.first().and_then(|&post| self.garrison.get(post)?.standing.first().copied());
-                if let Some(id) = marked {
-                    self.names.insert(id, MARKED);
-                }
-            }
-            _ => {}
-        }
-        for id in &round.targets {
-            self.inert.insert(*id);
-        }
+            Deal::Mission(Mission::Reckoning) => (0..)
+                .zip(spots.iter().take(passage::plan::COLLECTORS))
+                .map(|(nth, at)| ((COLLECTOR, Major), *at, 0.0, 100 + nth, COLLECTOR_NAME))
+                .collect(),
+            Deal::Mission(Mission::Sever) => (0..)
+                .zip(pieces.iter().filter(|piece| matches!(piece.kind, PieceKind::Post(_))))
+                .map(|(nth, piece)| {
+                    ((ENFORCER, Major), [piece.at[0], piece.at[1]], piece.facing, 200 + nth, TALLY_POST)
+                })
+                .collect(),
+            _ => Vec::new(),
+        };
         if let Some(zone) = self.zone_mut() {
             zone.round = round;
         }
+        for (place, target) in targets.into_iter().enumerate() {
+            if self.clear_of_players(target.1) {
+                self.stand_target(place, target);
+            } else if let Some(zone) = self.zone_mut() {
+                zone.round.waiting_targets.push((place, target));
+            }
+        }
+        self.mark_hunted();
+    }
+
+    /// Stands a deal's target, inert and named, among the round's targets in its place's order.
+    fn stand_target(&mut self, place: usize, (foe, at, facing, nth, name): DealTarget) {
+        let Some(id) = self.stand_deal_foe(foe, at, facing, nth) else { return };
+        self.names.insert(id, name);
+        self.inert.insert(id);
+        let Some(round) = self.zone_mut().map(|zone| &mut zone.round) else { return };
+        let waiting_before = round.waiting_targets.iter().filter(|(waits, _)| *waits < place).count();
+        let at = place.saturating_sub(waiting_before).min(round.targets.len());
+        round.targets.insert(at, id);
+        round.found.insert(at, false);
+    }
+
+    /// A Hunt's marked band, its first guard's, named once it stands.
+    fn mark_hunted(&mut self) {
+        let Some(round) =
+            self.zone().filter(|zone| zone.zone.deal == Deal::Mission(Mission::Hunt)).map(|zone| &zone.round)
+        else {
+            return;
+        };
+        let first = round.guards.first().copied().filter(|post| !round.waiting.contains(post));
+        if let Some(id) = first.and_then(|post| self.garrison.get(post)?.standing.first().copied()) {
+            self.names.insert(id, MARKED);
+        }
+    }
+
+    /// While a round begun again runs, each of its guards' posts and targets waiting stands once no player is within
+    /// CLEAR_M of where it stands.
+    fn keep_waiting(&mut self) {
+        let Some(round) = self.zone().map(|zone| &zone.round).filter(|round| round.done_at.is_none()) else { return };
+        let posts: Vec<usize> = round.waiting.iter().copied().filter(|&post| self.post_clear(post)).collect();
+        let targets: Vec<(usize, DealTarget)> =
+            round.waiting_targets.iter().filter(|(_, target)| self.clear_of_players(target.1)).copied().collect();
+        if posts.is_empty() && targets.is_empty() {
+            return;
+        }
+        if let Some(round) = self.zone_mut().map(|zone| &mut zone.round) {
+            round.waiting.retain(|post| !posts.contains(post));
+            round.waiting_targets.retain(|(place, _)| targets.iter().all(|(standing, _)| standing != place));
+        }
+        for &post in &posts {
+            self.stand_post(post);
+        }
+        self.harden(&posts);
+        self.toughen_posts(&posts);
+        for (place, target) in targets {
+            self.stand_target(place, target);
+        }
+        self.mark_hunted();
     }
 
     /// Each tick: the round begins as the first player is in, its holds are kept, its deal run until it is done; in
@@ -105,6 +147,7 @@ impl Room {
                 zone.round.began = Some(clock);
             }
         }
+        self.keep_waiting();
         self.keep_zone_foes();
         self.keep_holds();
         match done_at {
@@ -112,6 +155,8 @@ impl Room {
                 self.run_deal();
                 if self.deal_met() {
                     self.deal_done();
+                } else {
+                    self.keep_cold_lamp();
                 }
             }
             Some(done) if route == Route::Public && self.clock >= done + AGAIN_TICKS => self.begin_again(),
@@ -119,9 +164,11 @@ impl Room {
         }
     }
 
+    /// Whether the round's guards are down: none waits to stand again, and each band stood is cleared.
     fn guards_down(&self) -> bool {
-        let Some(zone) = self.zone() else { return false };
-        zone.round.guards.iter().all(|&post| self.garrison.get(post).is_none_or(|post| post.cleared_at.is_some()))
+        let Some(round) = self.zone().map(|zone| &zone.round) else { return false };
+        round.waiting.is_empty()
+            && round.guards.iter().all(|&post| self.garrison.get(post).is_none_or(|post| post.cleared_at.is_some()))
     }
 
     /// Whether the round's deal is met now.
@@ -131,12 +178,11 @@ impl Room {
         match zone.zone.deal {
             Deal::Mission(Mission::Kindle) => round.lit.iter().all(|lit| *lit),
             Deal::Mission(Mission::Hold) => round.held >= HOLD_TICKS,
-            Deal::Mission(Mission::Hunt) => round
-                .guards
-                .first()
-                .is_none_or(|&post| self.garrison.get(post).is_none_or(|post| post.cleared_at.is_some())),
+            Deal::Mission(Mission::Hunt) => round.guards.first().is_none_or(|&post| {
+                !round.waiting.contains(&post) && self.garrison.get(post).is_none_or(|post| post.cleared_at.is_some())
+            }),
             Deal::Mission(Mission::Reckoning | Mission::Sever) => {
-                round.targets.iter().all(|&id| !self.standing_foe(id))
+                round.waiting_targets.is_empty() && round.targets.iter().all(|&id| !self.standing_foe(id))
             }
             Deal::Mission(Mission::Gauntlet) => round.reached && !self.gauntlet_running(),
             Deal::Mission(Mission::Ambush) => {
@@ -305,13 +351,16 @@ impl Room {
     }
 
     /// The deal done: each player in the zone has it done for their dive (`deal_done_for`), and the round with it.
-    /// One who came after an earlier round was done is in this one.
+    /// One who came after an earlier round was done is in this one. Each account away that took part, not late, is
+    /// owed its cache as it comes back (`first_arrival`).
     fn deal_done(&mut self) {
         let players: Vec<PlayerId> = self.players.keys().copied().collect();
         self.deal_done_for(&players);
         let clock = self.clock;
         if let Some(zone) = self.zone_mut() {
             zone.round.done_at = Some(clock);
+            let owed = zone.round.left.iter().filter(|(_, [took_part, _, late])| *took_part && !*late);
+            zone.owed.extend(owed.map(|(owner, _)| owner.clone()));
         }
     }
 
@@ -319,10 +368,18 @@ impl Room {
     /// is paid its cache once a dive (a Gauntlet's none who reached its far mouth late), the passages' bounties
     /// counted.
     pub(crate) fn deal_done_for(&mut self, players: &[PlayerId]) {
+        let Some(round) = self.zone().map(|zone| &zone.round) else { return };
+        let due = |player: &PlayerId| round.took_part.contains(player) && !round.late.contains(player);
+        let paying: Vec<(PlayerId, bool)> = players.iter().map(|player| (*player, due(player))).collect();
+        self.deal_done_paying(&paying);
+    }
+
+    /// The deal done for each of these players' dives, opening their mouths, and its cache paid, once a dive, to each
+    /// whose pay is due, the passages' bounties counted.
+    pub(crate) fn deal_done_paying(&mut self, players: &[(PlayerId, bool)]) {
         let Some(zone) = self.zone() else { return };
         let (deal, number, depth, levels, island, week) =
             (zone.zone.deal, zone.zone.number, zone.zone.depth, zone.levels, zone.island, zone.week);
-        let late = zone.round.late.clone();
         let (difficulty, source) = (self.difficulty, self.source);
         let cache = match deal {
             Deal::Skirmish => Some(Cache::Skirmish),
@@ -332,13 +389,12 @@ impl Room {
             Deal::Reliquary => Some(Cache::Reliquary),
             Deal::Lamp => passage::lamp_number(depth).map(Cache::Lamp),
         };
-        let took_part = zone.round.took_part.clone();
         let at = gear::lamps::Zone { island, week, zone: number, depth, level: levels.1 };
-        for &player in players {
+        for &(player, due) in players {
             let dice = self.dice(player);
             let Some(found) = self.players.get_mut(&player) else { continue };
             found.character.dive_deal_done(number);
-            let cache = cache.filter(|_| took_part.contains(&player) && !late.contains(&player));
+            let cache = cache.filter(|_| due);
             let paid = cache.is_some_and(|cache| found.character.pay_cache(at, cache, difficulty, source, &dice));
             found.gear_changed = true;
             // The bounties count only those its cache paid, once a dive, so a round camped counts nothing more.
@@ -367,7 +423,8 @@ impl Room {
 
     /// A public room's deal begins again: its guards cleared stand again (a band still standing keeps its own) while
     /// the players there now make room for them, the rest kept to stand as more come; its targets with them, its
-    /// progress from nothing.
+    /// progress from nothing. A guard or target with a player within CLEAR_M of where it stands waits until none is.
+    /// The accounts there are in it from its start, and one away comes into it anew.
     fn begin_again(&mut self) {
         let Some(zone) = self.zone() else { return };
         let (guards, targets, waves) =
@@ -391,18 +448,23 @@ impl Room {
                 spare.push(post);
             }
         }
-        for &post in &again {
+        // Each stands now where no player is near its post; the rest wait for them to go (`keep_waiting`).
+        let (now, waiting): (Vec<usize>, Vec<usize>) = again.into_iter().partition(|&post| self.post_clear(post));
+        for &post in &now {
             self.stand_post(post);
         }
-        self.harden(&again);
-        self.toughen_posts(&again);
+        self.harden(&now);
+        self.toughen_posts(&now);
         if let Some(zone) = self.zone_mut() {
             zone.round.guards.retain(|post| !spare.contains(post));
             zone.spare.extend(spare);
         }
         let clock = self.clock;
+        let here: BTreeSet<String> = self.players.values().filter_map(|found| found.owner.clone()).collect();
         if let Some(zone) = self.zone_mut() {
             zone.round.number += 1;
+            zone.round.waiting = waiting;
+            zone.came.retain(|owner, _| here.contains(owner));
         }
         self.lay_deal();
         if let Some(zone) = self.zone_mut() {
