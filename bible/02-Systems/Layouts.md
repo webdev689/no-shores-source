@@ -122,7 +122,7 @@ from the sea, fresh water and the claim's edge), then:
    down from a door whose sill stands over the ground. Wings too low to stand in, outdoor steps and platforms stay
    solid. A building turned off the quarter turns has its rooms turned with it, every lining, floor, slab, stair and
    piece of furniture standing in its walls as it would square to the compass; a body meets each turned piece as
-   strips that keep within 0.2 m of it (its floors and ceilings, under its feet and over its head, within 0.45 m).
+   strips that keep within 0.2 m of it (its ceiling, over a body's head, within 0.45 m).
 4. **The set pieces** of the kinds no block stands, each of forged props and the city's solids, facing the way it
    is entered: a landing's boardwalk, lanterns, stores and a beached boat; a gate's stone arch between palisades; a
    camp's palisade round tents and a fire, its gap toward the path, no stake within a cell and a metre (9 m) of the

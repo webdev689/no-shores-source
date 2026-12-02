@@ -41,8 +41,8 @@ const WELL_BESIDE_M: f64 = 0.6;
 const FOOT_ROOM_M: f64 = 0.9;
 const FURNITURE_REACH_M: f64 = 1.3;
 const BODY_M: f64 = 0.7;
-/// How far a turned floor's and ceiling's strips stand off them at most, metres: under a body's feet and over its
-/// head, their edges hidden in the lining, so they keep as loosely as a city's solids and cost a cell fewer boxes.
+/// How far a turned room's ceiling box stands off it at most, metres: over a body's head, so it keeps as loosely as a
+/// city's solid and costs a cell fewer boxes.
 const FLAT_KEEP_M: f64 = city::hug::KEEP_M;
 /// The building types a body walks into: shops, guild halls, temples, taverns, palaces and houses (not a barn or a
 /// keep's tower).
@@ -443,7 +443,7 @@ fn lay_floors(frame: &Frame, room: &Room, floors: &[f64], stair: Option<Stair>, 
     let inner_x = [room.xs[0] + INSET_M, room.xs[1] - INSET_M];
     let inner_z = [room.zs[0] + INSET_M, room.zs[1] - INSET_M];
     let floor = frame.block(inner_x, inner_z, room.base - FLOOR_M, planks, Material::Timber);
-    built.boxes.extend(boxes_of(&floor, FLAT_KEEP_M));
+    built.boxes.extend(boxes_of(&floor, STRIPS_KEEP_M));
     built.solids.push(floor);
     built.solids.push(frame.block(inner_x, inner_z, room.top - CEILING_M, room.top, Material::Timber));
     // A body meets the ceiling, and the rain stops under what a body meets (client/src/sky/shelter.ts): its box spans

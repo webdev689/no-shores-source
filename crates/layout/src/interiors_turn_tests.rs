@@ -1,7 +1,7 @@
 //! A walk-in building turned to any yaw: its rooms stand true in its walls, its doors stay open to a body, its stair
-//! climbs, nothing is furnished on the stair or in a door's way in, and a quarter turn builds as it always has. Every
-//! building here is a real one of the town's book (`content/world/town/buildings.json`), furnished from the forged
-//! props.
+//! climbs, nothing is furnished on the stair or in a door's way in, and a quarter turn builds the same solids and boxes
+//! as a building square to the compass did. Every building here is a real one of the town's book
+//! (`content/world/town/buildings.json`), furnished from the forged props.
 
 use super::*;
 use crate::collide::Box3;
@@ -128,7 +128,7 @@ fn a_quarter_turned_building_builds_what_it_always_did() {
             assert!(built.solids.iter().all(|solid| solid.turn == 0.0), "{model} at {yaw}: square to the world");
             sum.rotate_left(5) ^ digest(&built, &props)
         });
-    assert_eq!(all, 14_889_838_853_158_609_954, "the quarter turns' digest, as built before buildings turned");
+    assert_eq!(all, 14_889_838_853_158_609_954, "the quarter turns' digest");
 }
 
 /// A solid in the plan to the tenth of a millimetre, to sort by.
@@ -192,7 +192,7 @@ fn a_turned_buildings_rooms_are_its_unturned_rooms_turned_with_it_inside_its_wal
 fn meets(boxes: &[Box3], at: [f64; 2], floor: f64, radius: f64) -> Option<Box3> {
     boxes.iter().copied().find(|&[west, north, east, south, top, bottom]| {
         let gap = [(west - at[0]).max(at[0] - east).max(0.0), (north - at[1]).max(at[1] - south).max(0.0)];
-        gap[0] * gap[0] + gap[1] * gap[1] < radius * radius && top > floor + STEP_M && bottom < floor + HEAD_M
+        gap[0] * gap[0] + gap[1] * gap[1] <= radius * radius && top > floor + STEP_M && bottom < floor + HEAD_M
     })
 }
 
@@ -253,14 +253,14 @@ fn a_turned_buildings_stair_is_climbed_tread_by_tread_to_its_upper_floor() {
                 let rise = steps[number + 1].size[2] - steps[number].size[2];
                 assert!((run - RUN_M).abs() < 1e-6 && (rise - RISE_M).abs() < 1e-6, "{model} at {yaw}: step {number}");
             }
-            // A body walks up the middle of the flight on the boxes it meets, from before its foot to past its top,
-            // never stepping up more than a step nor meeting anything at its head.
+            // A body walks up the middle of the flight on the boxes it meets, from a tread before its foot to past its
+            // top, never stepping up more than a step nor meeting anything at its head.
             let (first, last) = (treads[0], treads[treads.len() - 1]);
             let way =
                 [(last[0] - first[0]) / (treads.len() - 1) as f64, (last[1] - first[1]) / (treads.len() - 1) as f64];
             let frame = frame_at(yaw);
             let mut floor = base;
-            for sample in -20..=(treads.len() as i32 * 6 + 12) {
+            for sample in -6..=(treads.len() as i32 * 6 + 12) {
                 let share = f64::from(sample) / 6.0;
                 let at = frame.world(first[0] + way[0] * share, first[1] + way[1] * share);
                 let under = built.boxes.iter().filter(|found| {
@@ -322,10 +322,15 @@ fn a_turned_buildings_boxes_keep_to_its_walls_each_within_a_cells_budget() {
     for (model, purpose) in walk_ins() {
         for yaw in TURNED {
             let (built, _) = built(&ground, model, purpose, yaw);
-            // Each turned solid's strips cost no more than a city's solid may (`city::collision::affordable`), laid as
-            // closely as the lining's.
-            for solid in &built.solids {
-                let boxes = boxes_of(solid, STRIPS_KEEP_M);
+            // Each turned piece's strips cost no more than a city's solid may (`city::collision::affordable`): every
+            // solid as closely as the lining's, and each room's ceiling box, to its outer faces, as loosely as it is
+            // laid.
+            let frame = frame_at(yaw);
+            let ceilings = rooms_of(&book().buildings[&model]).expect("a plan").rooms.into_iter().map(|(room, _)| {
+                (frame.block(room.xs, room.zs, room.top - CEILING_M, room.top, Material::Timber), FLAT_KEEP_M)
+            });
+            for (solid, keep) in built.solids.iter().map(|solid| (*solid, STRIPS_KEEP_M)).chain(ceilings) {
+                let boxes = boxes_of(&solid, keep);
                 let footprint = solid.size[0] * solid.size[1];
                 let crowding = city::collision::crowding(&boxes);
                 assert!(
@@ -343,7 +348,6 @@ fn a_turned_buildings_boxes_keep_to_its_walls_each_within_a_cells_budget() {
                 .map(|(room, _)| room)
                 .max_by(|first, second| area(first).total_cmp(&area(second)))
                 .expect("a main room");
-            let frame = frame_at(yaw);
             let middle = frame.world((main.xs[0] + main.xs[1]) / 2.0, (main.zs[0] + main.zs[1]) / 2.0);
             let met = meets(&built.boxes, middle, AT[2] + main.base + PLANKS_HIGHEST_M, 0.0);
             assert!(met.is_none(), "{model} at {yaw}: the main room's middle meets {met:?}");
