@@ -56,7 +56,7 @@ const REHUNT_S = 1;
 /** How long the screen takes to fade out on the fight's end, seconds. */
 const END_S = SCENE.outS;
 /** What the frozen fight asks of the player, naming the key as bound now on the keys or the pad. */
-const asked = (lesson: 'parry' | 'dodge'): string =>
+export const asked = (lesson: 'parry' | 'dodge'): string =>
   `${PHONE.on ? '' : 'Press '}${askedKey(lesson === 'parry' ? 'guard' : 'dodge')} to ${lesson}`;
 /** The wreck's fight as the music hears it from the foot's `heard`: no foe of `thule`'s rank or over but him, once he
  *  is `heard`; the player dead only once the fight is `beaten`, so his score's end plays then. A death before him is

@@ -28,7 +28,7 @@ export interface FootOffers {
  *  on foot or at sea. */
 export function phoneNowOf(game: {
   readonly input: Pick<Input, 'context' | 'touchNow'>;
-  readonly hud: Pick<Hud, 'veiled' | 'veilWaits' | 'quiet' | 'usePrompt' | 'leaving'>;
+  readonly hud: Pick<Hud, 'veiled' | 'veilWaits' | 'quiet' | 'usePrompt' | 'leaving' | 'tasks'>;
   readonly covered: boolean;
   /** Whether a line of the dialogue box waits for a tap, the box standing over the foot of the view. */
   readonly speaking: boolean;
@@ -60,6 +60,7 @@ export function phoneNowOf(game: {
     },
     follow: game.follow,
     retry: hud.veilWaits,
+    taught: hud.tasks.taught,
     use: hud.usePrompt.showing && game.shot ? { shot: game.shot, at: [spot[0], spot[1], ground + USED_AT_M] } : null,
   };
 }

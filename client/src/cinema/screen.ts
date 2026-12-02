@@ -16,6 +16,12 @@ import { type Face, lineHeight, widthOf } from '../ui/text.ts';
 import { breath, dropped, Eased, pageClock, ruleOf } from './cinemaParts.ts';
 import { loadingNode, logoNode, logoScale } from './logo.ts';
 
+/** How far up the view a prompt's foot stands, as a share of its height: on a phone held upright, over the thumbs'
+ *  controls and the weapons' rows; and on a phone the room kept at each side of its wrapped words, interface pixels. */
+const PROMPT_UP = 0.18;
+const PHONE_PROMPT_UP = 0.36;
+const PHONE_PROMPT_SIDE = 16;
+
 /** The title as the screen shows it. */
 export const TITLE = 'No Shores';
 
@@ -289,13 +295,30 @@ export class Screen {
     const shown = this.prompted.value(now);
     if (shown <= 0 || this.prompt === '') return null;
     const breathing = still || this.prompted.target === 0 ? 1 : breath(now);
+    // On a phone its words wrap within the view, and held upright it stands over the thumbs' controls (the stick, the
+    // arc, the sea fight's buttons), which reach some quarter of the way up.
+    const phone = PLAYED.byPhone;
+    const up = phone && height >= width ? PHONE_PROMPT_UP : PROMPT_UP;
     return {
       width,
       alignX: 'center',
+      padding: phone ? [0, PHONE_PROMPT_SIDE] : 0,
       opacity: shown * breathing,
-      float: { to: 'screen', anchor: [0, 1], at: [0, 1], y: -Math.round(height * 0.18) },
+      float: { to: 'screen', anchor: [0, 1], at: [0, 1], y: -Math.round(height * up) },
       children: [
-        dropped({ words: this.prompt.toUpperCase(), size: 2, colour: '#efe6cf', tracking: 5, wrap: false }, '#000', 2),
+        dropped(
+          {
+            words: this.prompt.toUpperCase(),
+            size: 2,
+            colour: '#efe6cf',
+            tracking: 5,
+            wrap: phone,
+            balance: phone,
+            align: 'center',
+          },
+          '#000',
+          2,
+        ),
       ],
     };
   }

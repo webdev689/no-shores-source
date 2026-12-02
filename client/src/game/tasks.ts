@@ -3,6 +3,7 @@
 // quest after the prologue uses it as it is. It reads what the player does, never a press of its own, so it serves
 // keys and touch alike. It stays a while and fades, and comes back as a step is met or counts, a new task or quest
 // comes, or the menu is left.
+import type { BindId } from '../player/binds.ts';
 import { PHONE } from '../player/phone.ts';
 import { TONES } from '../plus/tones.ts';
 import { announce } from '../ui/announce.ts';
@@ -21,6 +22,8 @@ export interface Step {
   /** A word under its words: the way to where it is done, or that it is done anywhere. */
   readonly note?: string;
   readonly keys?: readonly string[];
+  /** On a phone, the control a drawn button does that the step asks for, the button then ringed (`buttonAsked`). */
+  readonly asks?: BindId;
   readonly count?: number | string;
   readonly clock?: number;
   readonly share?: number;
@@ -96,6 +99,7 @@ export function sameQuest(one: Quest | null, other: Quest | null): boolean {
       that !== undefined &&
       step.text === that.text &&
       step.note === that.note &&
+      step.asks === that.asks &&
       step.count === that.count &&
       step.clock === that.clock &&
       step.share === that.share &&
@@ -126,6 +130,12 @@ export class TaskTracker {
   /** Whether the task and its next step stay in sight over the menu while it is open, in the middle of its foot:
    *  the story's lessons, which go on as the menu is used. */
   inMenu = false;
+
+  /** The drawn button the first step not yet met asks for (`Step.asks`), for a phone's controls to ring; null for
+   *  none. */
+  get taught(): BindId | null {
+    return this.shown?.steps.find((step) => !step.done && step.asks)?.asks ?? null;
+  }
 
   /** Shows `quest`, or hides the tracker for none. Called every frame, it takes note only when the quest's words
    *  change; a new task slides in, and a step just met flashes as its box is ticked. */
