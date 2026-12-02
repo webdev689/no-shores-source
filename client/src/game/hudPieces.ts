@@ -182,7 +182,7 @@ export function deathNode(ui: Interface, shown: DeathShown, respawn: () => void,
     alignX: 'center',
     alignY: 'center',
     gap: 10,
-    float: { to: 'screen' },
+    float: { to: 'safe' },
     children: [
       // The rules give way to the word in a narrow view.
       {

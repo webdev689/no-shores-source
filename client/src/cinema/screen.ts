@@ -235,7 +235,8 @@ export class Screen {
         bar(false),
         this.dark > 0 && { id: 'cinema-dark', width, height, fill: BLACK, opacity: this.dark, float: { to: 'screen' } },
         this.insetNode(width, height, now),
-        this.titleNode(width, height, now),
+        // Words and the title keep inside a phone's safe area; the bars, the dark and the veils fill the screen.
+        this.titleNode(width - ui.safe.left - ui.safe.right, height - ui.safe.top - ui.safe.bottom, now),
         this.promptNode(width, height, now, still),
         this.skipNode(now),
         veil(this.white, WHITE),
@@ -272,7 +273,7 @@ export class Screen {
       height: tall,
       opacity: shown,
       label: insert.label,
-      float: { to: 'screen', at: [0.5, 0.5], anchor: [0.5, 0.5] },
+      float: { to: 'safe', at: [0.5, 0.5], anchor: [0.5, 0.5] },
       picture: { key: `${insert.key} ${wide}x${tall}`, source: { draw: insert.draw } },
     };
   }
@@ -287,7 +288,7 @@ export class Screen {
       gap: 22,
       opacity: shown,
       label: TITLE,
-      float: { to: 'screen', y: Math.round(height * 0.3) },
+      float: { to: 'safe', y: Math.round(height * 0.3) },
       children: [
         // The logo across half the view at most, three times its cells at most.
         logoNode(logoScale(width * 0.5, 3)),
@@ -340,7 +341,7 @@ export class Screen {
       direction: 'column',
       gap: SKIP_GAP,
       opacity: shown,
-      float: { to: 'screen', anchor: [1, 1], at: [1, 1], x: -SKIP_MARGIN, y: -SKIP_MARGIN },
+      float: { to: 'safe', anchor: [1, 1], at: [1, 1], x: -SKIP_MARGIN, y: -SKIP_MARGIN },
       children: [
         dropped(
           {

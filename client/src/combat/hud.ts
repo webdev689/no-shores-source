@@ -479,7 +479,7 @@ export class Hud {
             callTop(this.view.height, Math.max(0, ...column.map((piece) => piece.bottom)), zoom, this.bossSpan),
             zoom,
           ),
-        ...this.graceFelled.nodes(this.view.width, zoom, ui.renderer.face),
+        ...this.graceFelled.nodes(this.view.width - ui.safe.left - ui.safe.right, zoom, ui.renderer.face),
         veiled && this.veilAlone(),
         animaEdgeNode(),
         healEdgeNode(),

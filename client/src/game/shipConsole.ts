@@ -330,7 +330,7 @@ export function shipConsoleNode(ui: Interface, state: ConsoleState, act: Console
     padding: 2,
     solid: true,
     label: `${state.name}, ${state.hull}. ${words.heading}. ${state.line}`,
-    float: { to: 'screen', at: [0.5, 1], anchor: [0.5, 1], y: -20 },
+    float: { to: 'safe', at: [0.5, 1], anchor: [0.5, 1], y: -20 },
     children: [
       {
         width: 'grow',

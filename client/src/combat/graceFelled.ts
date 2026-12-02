@@ -119,7 +119,8 @@ export class GraceFelled {
       alignX: 'center',
       alignY: 'center',
       gap: GAP * zoom,
-      float: { to: 'screen', at: [0.5, BAND_AT], anchor: [0.5, 0.5], z: 1 },
+      // Inside a phone's safe area, as wide as it is (`width`); the edges' flash fills the screen.
+      float: { to: 'safe', at: [0.5, BAND_AT], anchor: [0.5, 0.5], z: 1 },
       draw: (ui, box, scale, clip, fade) => darkBand({ ui, box, scale, clip, fade }),
       children: [
         ruled && rule(),

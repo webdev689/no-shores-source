@@ -13,6 +13,7 @@ import { layout } from './layout.ts';
 import type { Laid, Node } from './node.ts';
 import { PadCursor } from './padCursor.ts';
 import type { State } from './paint.ts';
+import { type Insets, NO_INSETS } from './safeArea.ts';
 import type { Box } from './quads.ts';
 import { SCREEN_KEY, screenKeysNode } from './screenKeys.ts';
 import { type PadButton, type Typing, type UiEvent, inwardOf, typingOf } from './uiEvent.ts';
@@ -86,6 +87,8 @@ export class Interface {
   inward = 1;
   /** On a phone, the least a press stands across and down, CSS px (`LayoutContext.thumbs`); 0 elsewhere. */
   thumbs = 0;
+  /** On a phone, the safe area's insets in the interface's pixels (`LayoutContext.safe`); none elsewhere. */
+  safe: Insets = NO_INSETS;
   private view = { width: 0, height: 0 };
 
   constructor(renderer: UiRenderer) {
@@ -311,7 +314,7 @@ export class Interface {
       : root;
     const cursor = this.padCursor.node();
     const shown = cursor ? { ...withKeys, children: [...(withKeys.children ?? []), cursor] } : withKeys;
-    const laid = layout(shown, view, { face: this.renderer.face, scrollOf, thumbs: this.thumbs });
+    const laid = layout(shown, view, { face: this.renderer.face, scrollOf, thumbs: this.thumbs, safe: this.safe });
     this.motion.draw(this.renderer, laid, this.scale, {
       clock: this.clock,
       field: (id) => this.fields.peek(id),

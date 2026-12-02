@@ -137,7 +137,7 @@ export class ChatPanel {
       opacity: fade,
       through: !this.open,
       solid: this.open,
-      float: { to: 'screen', anchor: [0, 1], at: [0, 1], x: LEFT, y: -bottom },
+      float: { to: 'safe', anchor: [0, 1], at: [0, 1], x: LEFT, y: -bottom },
       children: [
         rule,
         // The newest stand at the foot, so a band cut short loses its oldest rows first.
