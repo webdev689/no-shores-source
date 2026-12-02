@@ -15,7 +15,7 @@ export const DISC = {
   keyline: 'rgba(5,6,8,0.9)',
   rim: '#d9a75a',
   rimLit: TONES.brassHi,
-  innerLit: 'rgba(243,207,134,0.7)',
+  innerLit: 'rgba(243,207,134,0.9)',
 } as const;
 
 /** A disc `side` CSS pixels across in `look`, its rim traced in brass `share` of the way round from the top (a hold's
@@ -43,7 +43,7 @@ export function disc(side: number, look: DiscLook, share: number | null = null):
         context.fill();
         ring(radius + line, line, DISC.keyline);
         ring(radius, line, down ? DISC.rimLit : DISC.rim);
-        if (look === 'held') ring(radius - line, Math.max(1, line / 2), DISC.innerLit);
+        if (look === 'held') ring(radius - line * 1.5, line, DISC.innerLit);
         if (steps > 0) ring(radius, line * 2, TONES.brassHi, -Math.PI / 2, -Math.PI / 2 + (steps / 24) * Math.PI * 2);
       },
     },

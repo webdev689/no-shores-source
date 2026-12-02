@@ -96,7 +96,7 @@ const TAUGHT_BREATH_S = 1.4;
 
 /** A round button `side` across with `id`, its middle `at`, wearing `face` in `look` (sunk a pixel while a finger is
  *  on it, dimmed where it cannot act, its glass and rim kept); `share` of a hold traced round its rim. */
-function round(
+export function round(
   id: string,
   middle: Spot,
   side: number,

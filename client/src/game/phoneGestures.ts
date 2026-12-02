@@ -54,7 +54,7 @@ const ringPicture = (key: string, share: number, colour: string): Picture => ({
   },
 });
 
-const TAP = ringPicture('phone tap ring', 0.04, MARK_INK.pale);
+const TAP = ringPicture('phone tap ring', 0.06, MARK_INK.pale);
 const HOLD = ringPicture('phone hold ring', 0.08, MARK_INK.hold);
 /** The hold's fill, a disc drawn once and scaled up from the middle as the guard rises. */
 const HOLD_FILL: Picture = {

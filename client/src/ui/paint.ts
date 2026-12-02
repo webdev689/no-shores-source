@@ -81,7 +81,7 @@ function pressLooks(
 /** A phone's brass edge lit all round, brighter than a press's at rest. */
 const BRASS_LIT = `${TONES.brassHi} ${TONES.brass} ${TONES.brass} ${TONES.brassHi}`;
 /** A held press's lit inner edge, inside its brass. */
-const LIT_EDGE: Shade = { dx: 0, dy: 0, spread: 1, colour: 'rgba(243,207,134,0.75)' };
+const LIT_EDGE: Shade = { dx: 0, dy: 0, spread: 2, colour: 'rgba(243,207,134,0.85)' };
 /** The words of a press that cannot act on a phone: dimmed, its ground and edge kept. */
 export const UNABLE_WORD = 'rgba(226,220,205,0.55)';
 
