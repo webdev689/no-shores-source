@@ -31,9 +31,9 @@ const STICK_WAYS: Partial<Record<Context, readonly [BindId, BindId, BindId, Bind
  *  a thumb steering a little off straight neither sets sail nor heaves to. Their lean is heard however small. */
 const LEANT_TO_PRESS: ReadonlySet<Context> = new Set(['helm', 'fight']);
 
-/** The touches `read` as controls in `context`: with a ranged weapon drawn on foot (`ranged`), a tap and a hold are
- *  the guard's, which fires it; a tap on a thing `usable` says can be used uses it, and a hold begun on one holds
- *  Use. */
+/** The touches `read` as controls in `context`: with a ranged weapon drawn on foot (`ranged`), a tap is the guard's,
+ *  which fires it, and a hold aims it and its lift fires; a tap on a thing `usable` says can be used uses it, and a
+ *  hold begun on one holds Use. */
 export function touchActs(
   read: TouchRead,
   context: Context,
@@ -68,10 +68,15 @@ export function touchActs(
     if (read.tap) taps.add(usable(read.tap) ? 'use' : ranged ? 'guard' : 'swing');
     // Whether a hold uses is `holdUses` where its caller judged it as the finger went down, so a prompt gone mid-hold
     // (a chest opened) never turns it into a guard.
-    const hold: BindId = (holdUses ?? (!!read.from && usable(read.from))) ? 'use' : 'guard';
-    if (read.holding) held.add(hold);
+    const uses = holdUses ?? (!!read.from && usable(read.from));
+    // With a ranged weapon a hold aims it (the swing's control, drawing a bow), held through the frame it lifts, whose
+    // guard looses it, as the sea fight's aim fires; a hold a pinch or a swipe ended looses nothing.
+    const hold: BindId = uses ? 'use' : ranged ? 'swing' : 'guard';
+    const loosed = hold === 'swing' && read.holdEnded && !!read.lifted && !read.swipe;
+    if (read.holding || loosed) held.add(hold);
+    if (loosed) taps.add('guard');
     // A hold begun and ended between two frames still presses the guard (or Use), for that frame.
-    else if (read.holdBegan) taps.add(hold);
+    else if (!read.holding && read.holdBegan) taps.add(hold);
     if (read.swipe) taps.add('dodge');
   } else if (context === 'fight') {
     // The aim stays held through the frame its finger lifts, so the fire comes while it is aimed; the next frame lets

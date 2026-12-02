@@ -146,6 +146,7 @@ test('E scavenges a wreck within reach until the room says it is spent, else ope
   const ask = (each: GearAsk) => asked.push(each);
   const atWreck = uses(1011, 2000, ask);
   assert.equal(atWreck?.words, 'Scavenge the wreck');
+  assert.deepEqual(atWreck?.at, [1010, 2000], "the wreck's place, where a phone's tap uses it");
   atWreck?.run();
   assert.deepEqual(asked, [{ kind: ASKS.scavenge, node: 0 }]);
   assert.equal(uses(1011, 2000, ask), null, 'asked: nothing more there until the room answers');
@@ -157,6 +158,7 @@ test('E scavenges a wreck within reach until the room says it is spent, else ope
   assert.deepEqual([uses(1040, 2001, ask)?.words], ['Scavenge the wreck']);
   const atDoor = uses(1000, 2031, ask);
   assert.equal(atDoor?.words, 'Enter the caverns');
+  assert.deepEqual(atDoor?.at, [1000, 2030], "the door's place");
   atDoor?.run();
   assert.deepEqual(doors, [{ room: 'sea-dungeon-continent-4-caverns-000000ff--elite', at: [1000, 2030], facing: 2.5 }]);
   assert.equal(uses(1000, 2100, ask), null);

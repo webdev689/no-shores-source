@@ -134,6 +134,10 @@ interface Finger {
   /** The stick's ring, where it stands. */
   ringX: number;
   ringY: number;
+  /** How far the stick's thumb stands from its knob: where the ring was kept on the view, the thumb landed off its
+   *  middle, and the knob stands there all the same, so a thumb lands at rest. */
+  readonly offX: number;
+  readonly offY: number;
   swiped: boolean;
   holding: boolean;
   /** The gesture finger once a second finger pinched beside it: its tap, hold and swipe do nothing until it lifts. */
@@ -185,6 +189,8 @@ export class TouchPad {
       y,
       ringX,
       ringY,
+      offX: x - ringX,
+      offY: y - ringY,
       swiped: false,
       holding: false,
       pinched: false,
@@ -214,11 +220,12 @@ export class TouchPad {
     if (!finger) return;
     [finger.x, finger.y] = [x, y];
     if (finger.kind === 'stick') {
-      const [acrossX, acrossY] = [x - finger.ringX, y - finger.ringY];
+      const [knobX, knobY] = [x - finger.offX, y - finger.offY];
+      const [acrossX, acrossY] = [knobX - finger.ringX, knobY - finger.ringY];
       const apart = Math.hypot(acrossX, acrossY);
       if (apart > TOUCH.reach) {
-        finger.ringX = x - (acrossX / apart) * TOUCH.reach;
-        finger.ringY = y - (acrossY / apart) * TOUCH.reach;
+        finger.ringX = knobX - (acrossX / apart) * TOUCH.reach;
+        finger.ringY = knobY - (acrossY / apart) * TOUCH.reach;
       }
       return;
     }
@@ -289,8 +296,8 @@ export class TouchPad {
     const ring: Ring | null = stickFinger && {
       x: stickFinger.ringX,
       y: stickFinger.ringY,
-      knobX: stickFinger.x,
-      knobY: stickFinger.y,
+      knobX: stickFinger.x - stickFinger.offX,
+      knobY: stickFinger.y - stickFinger.offY,
       reach: TOUCH.reach,
     };
     let stick: Way = { x: 0, y: 0 };

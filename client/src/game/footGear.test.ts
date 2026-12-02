@@ -241,3 +241,12 @@ test('no gear is asked of off a room, as when playing alone', () => {
     null,
   );
 });
+
+test("a keeper's counter and the board are used where they stand, so a phone's tap on the keeper uses them", () => {
+  const ask = () => undefined;
+  assert.deepEqual(useAt(0.5, 0.5, { stations: [WEAPONSMITH] }, null, ask)?.at, [0, -2], 'the keeper, not the player');
+  const spoken = useAt(0.5, 0.5, { stations: [WEAPONSMITH] }, null, ask, () => ({ words: 'Speak', run: ask }));
+  assert.deepEqual(spoken?.at, [0, -2], 'a keeper spoken with too');
+  const board = countersOf({ stations: [], board: [5, 0] });
+  assert.deepEqual(useAt(5.5, 0, board, null, ask)?.at, [5, 0]);
+});

@@ -160,7 +160,7 @@ export class PlayerFight {
     const spot = controls.pressed('swing') || controls.pressed('guard') ? (controls.tapAt ?? null) : null;
     const shot = PHONE.shot;
     const tapped = spot && shot ? tapGround(shot, spot, PHONE.width, PHONE.height, feet.z) : null;
-    if (tapped || (ranged && controls.held('guard'))) {
+    if (tapped || (ranged && (controls.held('swing') || controls.held('guard')))) {
       const foes = [...this.fight.foes.values()].map((foe) => foe.view).filter((view) => view.health > 0);
       const target = this.fight.own?.target ?? null;
       const locked = target === null ? null : (this.fight.foes.get(target)?.view ?? null);

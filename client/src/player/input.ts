@@ -325,8 +325,11 @@ export class Input {
         : NO_ACTS;
     const buttons = PHONE.on && this.windowUp === null ? this.buttonsHeld : [];
     const touchHeld = new Set([...acts.held, ...acts.taps, ...buttons]);
-    const buttonsPressed = new Set([...buttons].filter((id) => !this.touchHeld.has(id)));
     const touchPressed = new Set([...acts.taps, ...[...acts.held, ...buttons].filter((id) => !this.touchHeld.has(id))]);
+    // A tap or a hold on a thing it can use presses Use, which only the keys' acts do (`Foot.use`): heard as a
+    // button's.
+    const fingerUses: Action[] = touchPressed.has('use') ? ['use'] : [];
+    const buttonsPressed = new Set([...[...buttons].filter((id) => !this.touchHeld.has(id)), ...fingerUses]);
     const touchReleased = new Set([...this.touchHeld].filter((id) => !touchHeld.has(id)));
     this.touchHeld = touchHeld;
     const touchAmount = (action: Action) => acts.amounts.get(action) ?? Number(touchHeld.has(action));

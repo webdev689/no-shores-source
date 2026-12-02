@@ -61,8 +61,9 @@ export interface PhoneNow {
   readonly follow: boolean;
   /** A trip failed under the veil and waits to be tried again. */
   readonly retry: boolean;
-  /** The thing the use prompt offers, its point in the world and the shot it is seen through; null for none. */
-  readonly use: { readonly shot: Shot; readonly at: readonly [number, number, number] } | null;
+  /** The thing the use prompt offers, its point in the world (null where unknown: its prompt alone uses it) and the
+   *  shot it is seen through; null for none. */
+  readonly use: { readonly shot: Shot; readonly at: readonly [number, number, number] | null } | null;
   /** The control a lesson's step asks for (`TaskTracker.taught`), its drawn button ringed; null for none. */
   readonly taught: Action | null;
 }
@@ -279,7 +280,7 @@ export class PhoneControls {
     if (prompt && x >= prompt.x && y >= prompt.y && x < prompt.x + prompt.width && y < prompt.y + prompt.height)
       return true;
     const use = this.now.use;
-    const seen = use && onScreen(use.shot, { width: PHONE.width, height: PHONE.height }, use.at);
+    const seen = use?.at && onScreen(use.shot, { width: PHONE.width, height: PHONE.height }, use.at);
     return !!seen && Math.hypot(seen[0] - spot.x, seen[1] - spot.y) <= USE_REACH;
   };
 

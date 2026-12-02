@@ -47,8 +47,9 @@ export function phoneNowOf(game: {
   const away = game.covered || game.speaking || hud.veiled || hud.quiet || (game.story !== null && !game.story.playing);
   const where: Context | null = away ? null : input.context;
   const { body, mounted } = walker.player;
-  const spot = game.using?.at ?? [body.x, body.y];
-  const ground = game.groundAt(spot[0], spot[1]) ?? body.z;
+  // A use whose place is unknown is the prompt's alone: never measured from the player's own figure.
+  const spot = game.using?.at ?? null;
+  const ground = spot ? (game.groundAt(spot[0], spot[1]) ?? body.z) : body.z;
   return {
     where,
     ring: input.touchNow.ring,
@@ -63,7 +64,10 @@ export function phoneNowOf(game: {
     follow: game.follow,
     retry: hud.veilWaits,
     taught: hud.tasks.taught,
-    use: hud.usePrompt.showing && game.shot ? { shot: game.shot, at: [spot[0], spot[1], ground + USED_AT_M] } : null,
+    use:
+      hud.usePrompt.showing && game.shot
+        ? { shot: game.shot, at: spot && [spot[0], spot[1], ground + USED_AT_M] }
+        : null,
   };
 }
 

@@ -14,7 +14,7 @@ import { ASKS, type GearAsk, type GearState } from '../network/gearMessages.ts';
 import { RoomConnection, type RoomLink } from '../network/roomConnection.ts';
 import { resourceName } from '../player/gear.ts';
 import { type GearHere, openGearWindow } from './gearScreen.ts';
-import { SERVED_M, offerAt } from './plazaLife.ts';
+import { SERVED_M, offerAt, stationAt } from './plazaLife.ts';
 import { KEEPERS } from './keepers.ts';
 import { goalOf, puzzlePoints } from './quests/questBook.ts';
 import { shapeSpot } from './townsfolk.ts';
@@ -98,8 +98,14 @@ export function useAt(
     feet === null || reachesGround([x, y, feet], thingX, thingY);
   const shape = shapeSpot(gear?.shape, here.visitorSpots ?? []);
   const near = shape && Math.hypot(shape[0] - x, shape[1] - y) <= SERVED_M;
-  const offer = offerAt(here.stations ?? [], x, y) ?? (near ? SHAPE_OFFER : null);
-  if (offer) return speak(offer.opens.view, ask) ?? { words: offer.words, run: () => openGearWindow(offer.opens) };
+  const station = stationAt(here.stations ?? [], x, y);
+  const offer = station ? offerAt([station], x, y) : near ? SHAPE_OFFER : null;
+  // Where the keeper (or Shape) stands, so a phone's tap on them is a use of the counter.
+  const stands = station ? station.keeper : shape;
+  if (offer) {
+    const used = speak(offer.opens.view, ask) ?? { words: offer.words, run: () => openGearWindow(offer.opens) };
+    return stands ? { ...used, at: [stands[0], stands[1]] } : used;
+  }
   // A point already lit is used no more: the room would take it as a wrong one.
   const reached = (each: { x: number; y: number }) =>
     Math.hypot(each.x - x, each.y - y) <= POINT_REACH_M && there([each.x, each.y]);

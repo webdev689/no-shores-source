@@ -55,9 +55,11 @@ export function fallenNear(
   return nearest?.id ?? null;
 }
 
-/** What E does over the fallen ally `fallen` (named `name`, '' for a guest): it holds their revive. */
-export function reviveUse(fallen: number, name: string): Use {
-  return { words: name ? `Hold to revive ${name}` : 'Hold to revive', run: () => undefined, revive: fallen };
+/** What E does over the fallen ally `fallen` (named `name`, '' for a guest), lying where `view` stands: it holds their
+ *  revive. */
+export function reviveUse(fallen: number, name: string, view: { x: number; y: number } | null = null): Use {
+  const words = name ? `Hold to revive ${name}` : 'Hold to revive';
+  return { words, run: () => undefined, revive: fallen, ...(view && { at: [view.x, view.y] as const }) };
 }
 
 /** E on foot over a fallen ally, where the player may use it (`able`): the revive's Use, and held, the fight's hold of
@@ -76,7 +78,8 @@ export function reviveHere(
   const reviver = (id: number) => word.reviving.some((each) => each.fallen === id && each.reviver !== fight.player);
   const taken = (id: number) => reviver(id) || !may(id);
   const fallen = able && word.revives !== 0 ? fallenNear(feet, fight.others, taken) : null;
-  const found = fallen === null ? null : reviveUse(fallen, nameOf(fallen));
+  const lying = fallen === null ? null : fight.others.get(fallen)?.fighter;
+  const found = fallen === null ? null : reviveUse(fallen, nameOf(fallen), lying ? fighterView(lying) : null);
   fight.reviving = found?.revive !== undefined && use.held('use');
   return { use: found, share: fight.reviving ? heldShare(word, fight.player) : null };
 }
