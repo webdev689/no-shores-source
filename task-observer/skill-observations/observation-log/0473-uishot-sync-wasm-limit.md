@@ -1,5 +1,5 @@
 ---
-id: 468
+id: 473
 title: "uiShot pictures that start the room module on the page fail on Chrome's 8 MB synchronous WebAssembly limit"
 status: actioned
 type: friction

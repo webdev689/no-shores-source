@@ -1,5 +1,5 @@
 ---
-id: 467
+id: 472
 title: "A framing test built on a toy web passed while the real web overflowed: picture first, then shape the test on the picture's numbers"
 status: open
 type: friction
