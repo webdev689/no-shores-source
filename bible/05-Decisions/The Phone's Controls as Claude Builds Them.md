@@ -78,3 +78,9 @@ are Claude's choices in building it, each the owner's to change; how it all work
 | Battery saver | Off unless chosen, under Settings' Phone heading; on, the view is drawn at most 30 times a second while the rules, the touches and the link run as ever | A fight's timing reads best at the screen's own rate; one tap spends less |
 | Grace Felled's words | Struck in at the larger size only where they fit, the rules beside them only with room for them, on any narrow view | The words stay whole on a phone |
 | A sea fight's rail | Gives way under the hostile ship's card sideways; a story prompt keeps between the stick's ring and one thumb button | The target and its guns matter most in a fight |
+| The held map upright | Its parchment from under the top buttons to 58% of the view, wider than the view, its map clipped to it; the HUD's right column and the compass give way while it is up | Fitted to the width the parchment stood some 230 px tall; the band nearly doubles it |
+| The legend on a phone | Hidden until shown, then kept as chosen; its press on the side away from the stick | On a phone's parchment it covers much of the map, one tap away |
+| A phone's windows | Opaque | Nothing of the HUD may read through a window, which covers nearly the whole screen |
+| A tab's name | Kept 8 px from its tab's sides: three rows upright where two would not, two sideways where one would not; never reworded | A third row costs some 50 px of an 844 px view |
+| The notch and the home bar | The world edge to edge; every control, word, card and mark inside the safe area, the sides by the wider of the two; the stick's zone above the home bar | A swipe up from the foot belongs to the phone; one layout mirrors for either hand |
+| The helm's card on a short view | Drops where the ship is bound, after Large has given way, rather than stand among the top buttons | An iPhone mini held sideways has no room for the whole card over four rows |

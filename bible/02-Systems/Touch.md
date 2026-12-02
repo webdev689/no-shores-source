@@ -88,7 +88,8 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   never sets sail. A tap on the sea sails there in either view, as the PC's click plans its voyage; a brass ring and
   dot marks the point until it is reached or another control takes over, held at the view's edge under the compass
   when off it. On a phone the console gives way to a card over buttons by the right thumb (one column upright; sideways
-  as many abreast as stand clear of the stick's zone, three on a wide phone, two on a small one): the view, the map,
+  as many abreast as stand clear of the stick's zone, three on a wide phone, two on a small one; on a view too short
+  for the whole card over them it drops where the ship is bound, and Large gives way first): the view, the map,
   sail on, stop or resume, dock or go ashore when offered, manage (repair in it), leave the helm, and the legend and
   back to the sea while the map is up. In a sea fight the gesture finger held aims, its drag turns the aim (about
   120 px within 0.3 s swings it to the other side, as the PC's), and its lift fires, the aim held through
@@ -130,9 +131,12 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
 - **The windows** (`fingers.ts`, the menu's shell). The interface follows one finger at a time, the first to land on
   it, so a thumb on the stick never lets a held button go. A finger moved 10 px within 0.35 s scrolls what scrolls
   under it, pressing nothing, and a flick carries on and slows; a finger held still 0.5 s is a right-click (an item's
-  details), its lift pressing nothing; a tapped thing keeps its card shown. On a phone's view (under 600 px wide or
-  480 tall, `PHONE_VIEW`) the menu stands 8 px from the edges, its tabs in two rows of four, the banner's Aurem under
-  its words (no banner held sideways), the Character page's columns one over another and the Guild page one column.
+  details), its lift pressing nothing; a tapped thing keeps its card shown, and a lifted finger keeps it for nothing
+  else, so a window a tap opens shows no card under where the finger was. On a phone's view (under 600 px wide or
+  480 tall, `PHONE_VIEW`) the menu stands 8 px from the edges, its tabs in two rows of four (three rows where a name
+  would not keep 8 px either side; held sideways one row, or two), the banner's Aurem under its words (no banner held
+  sideways), the Character page's columns one over another and the Guild page one column. A phone's windows are
+  opaque: nothing of the HUD reads through them.
 - **A thumb's presses** (`LayoutContext.thumbs`, `Interface.thumbs`). On a phone every press and field is laid at
   least 44 px across and down (`THUMB`), its content in its middle on a side that grew; the PC lays them as sized.
   Each window is laid so nothing stands past a phone's view upright, small or sideways: a list scrolls up and down,
@@ -148,13 +152,23 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   aimed, "Drag to turn them, let go to fire" until they fire, then "The stick steers and sets the sails" for 6 s.
   The story's prompts wrap within a phone's view, centred, and held upright stand over the thumbs' controls and the
   weapons' rows; held sideways they keep between the stick's ring and a thumb button's column, where Hold fire rises.
-- **The held maps** (`mapFingers.ts`). On a phone the land's map rises at once (the camera never reaches the eyes),
-  upright across the view and over the stick's zone (`stageOf`'s `upright`). On land every finger off the interface
+- **The held maps** (`mapFingers.ts`). On a phone the land's map rises at once (the camera never reaches the eyes);
+  held upright its parchment stands from under the top buttons to 58% of the view (`mapBand`, `stageOf`'s
+  `uprightStage`), wider than the view, its map clipped 8 px in, while the HUD's right column and the compass give
+  way. On land every finger off the interface
   is the map's: one drags it and, lifted where it landed, picks as a click; two pinch it about their middle. At sea
   the sea's map stands across the view upright too, a finger in the stick's zone (which steers nothing under the map)
   is the map's as on land, and a second finger is taken for the pinch; a finger the map did not take lifts to the
   touch controls. The dungeon's map pinches the same way and leaves a finger on the drawn interface to it, so its Map
-  button shuts it. A press under the land's map shows or hides its legend; at sea a button by the thumb does.
+  button shuts it. A phone's legend starts hidden (`LEGEND_PLAYED`); its press stands on the side away from the stick,
+  upright under the map's corner, sideways beside the parchment's foot; at sea a button by the thumb shows or hides
+  it, as on land.
+- **The notch and the home bar** (`ui/safeArea.ts`). The page is drawn edge to edge (`viewport-fit=cover`); the page
+  reads the safe area's insets (`env(safe-area-inset-*)`, on the root's `scroll-padding`) and sends them with its view
+  to the game's worker (`PHONE.safe`; `&insets=top,right,bottom,left` stands in for them). On a phone every drawn
+  control, word, card, window and edge mark stands inside them, the sides by the wider of the two so either hand's
+  layout clears a notch; the stick's zone ends above the home bar, so a swipe up from the foot stays the phone's. The
+  world, a window's scrim and the dark behind death fill the whole screen.
 - **On the go** (`ui/page.ts`, `roomConnection.ts`). While the game plays as a phone the page keeps the screen awake
   while it shows, and asks once, at a touch, for full screen where the browser grants it (an iPhone's way is the home
   screen: the page opens full screen from there, with no overscroll, tap flash or held-finger menu). A room waiting to
