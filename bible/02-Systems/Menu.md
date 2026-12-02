@@ -234,10 +234,12 @@ never while a press is held. Each press is an ask the room answers.
   fading to the right over a rule of it. Under it, at the left, its words, upright and faint, over a rule; Attack or
   Defense large with its element's glyph and its Prestige under it, level with the middle of its rows beside it, or
   over them where the column has less than 340 px across beside the number for them (480 at the larger words); the
-  node grid, "Hold, Buy" and "Click, Choose" over it; and its perks (first a weapon's Craft, its kind's or an
-  Atheric's own, marked "Craft: always on", or an Atheric module's intrinsic, marked "Intrinsic: always on"; beside it
-  an Atheric's own node's perk, marked and dimmed until it is chosen, never listed twice; a perk that gives and takes
-  with its cost on a line of its own in the colour of a loss; [[Gear]], "Crafts"). That column is half the page
+  node grid, "Hold, Buy" and "Click, Choose" over it; and its perks. A weapon's Craft, its kind's or an Atheric's own,
+  heads them, its glyph 48 px (twice a perk's), its name, "Craft: always on" and its words whole, a rule under it
+  setting it apart from the rest ([[Every Weapon Type Has a Craft, and an Atheric's Own Replaces It]]; [[Gear]],
+  "Crafts"). An Atheric module's intrinsic heads them as a perk does, marked "Intrinsic: always on"; an Atheric's own
+  node's perk stands first of the rest, marked and dimmed until it is chosen, never listed twice; a perk that gives and
+  takes has its cost on a line of its own in the colour of a loss. That column is half the page
   across, 460 to 600 px (780 at the larger words), and scrolls, its foot fading into the page. At the right the item
   drawn large on a lit floor, as large as its place lets it stand whole, up to 760 px. Each node is a square tile of
   the kit's stone with its kind's glyph (an Atheric's own a square with square rays), never a circle: sunk while
@@ -246,7 +248,9 @@ never while a press is held. Each press is an ask the room answers.
   its glyph brass once bought; set in brass when chosen. Every node takes the pointer and the keys, locked or not, so
   its card says why. A node is bought by holding it and one bought is chosen by a click. A node hovered, or focused by
   the keys (over one under a resting pointer), that is not chosen shows on the rows what choosing it would change,
-  and the main number then shows no compare. Its card stands beside it: its name and its state (Chosen, Bought, Locked,
+  and the main number then shows no compare. The rows keep the room of the most any of the item's nodes would show
+  (Mend on hit, a finish's body rows), empty where they show none, so a node hovered never moves from under the
+  pointer. Its card stands beside it: its name and its state (Chosen, Bought, Locked,
   or "Not enough Aurem" in the colour of a loss where the player cannot pay; none where it can be bought), along its
   foot its press in a word ("Hold, Buy"; "Click, Choose"), its words, "Replaces" the perk chosen in its column, and
   until it is bought each thing it costs (Aurem, the item's fragments and Essence, its island's resource) with its

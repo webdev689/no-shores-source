@@ -9,7 +9,6 @@ code:
   - crates/combat/src/judge.rs#suffer
   - crates/combat/src/lock.rs#hold
   - crates/combat/src/strike.rs#struck
-  - crates/combat/src/lib.rs#roll
   - crates/combat/src/trim.rs#Trim
   - crates/combat/src/shapes.rs#Telegraph
   - crates/combat/src/shots.rs#fly
@@ -57,7 +56,11 @@ Players and foes fight by the same rules, which the [[Server]] decides and each 
   staff or greatsword (a sword with both hands on its hilt), fists with nothing drawn, or a bow, crossbow, pistolet,
   double pistolet (a pistolet in each hand) or thunderlock. The left hand holds a shield, a second blade or mace (the
   pair's blows take turns between the hands), a torch, or nothing; a two-handed weapon leaves it empty. In a room a
-  player holds only what a loadout they wear puts in their hands ([[Gear]], "Loadouts"). Metals do not change a
+  player holds only what a loadout they wear puts in their hands ([[Gear]], "Loadouts"). A player's swing needs a
+  melee weapon in hand ([[A Player Cannot Attack Without a Weapon]]): with bare hands or a ranged weapon drawn the
+  swing's button makes no attack and takes up no weapon, and the room takes no swing from a player's input without one
+  but the Lodestone's bearer's, whose swing is the relic's Strike ([[Breaches]]); a melee weapon put away is drawn and
+  swung by the one click ("Presses kept"). Foes and companions keep their fists. Metals do not change a
   fight. A blow carries
   its weapon's element, which only a foe's shield weighs, in the room ([[Gear]], "Elements and shields";
   [[Weapons Carry Blaze, Volt or Cosmic, and Foes Carry Shields]]).
@@ -177,7 +180,7 @@ table says, and bare fists reach 1.0 m for everyone ([[A Player's Melee Weapon R
   Grace they take, and again with a weapon drawn; from behind; telegraphed, through a guard as well); the Grace it is
   given back, which the room adds (a blow of its that lands, a kill, a parry, a block); and the least arc its raised
   guard covers either side, its parry reading as wide (the Greatsword's Broad Guard: a shield's 80 degrees; [[Gear]],
-  "Crafts"). Nothing trimmed is these
+  "Crafts"; [[Every Weapon Type Has a Craft, and an Atheric's Own Replaces It]]). Nothing trimmed is these
   numbers; a foe's never are. A riposte is the stagger's own answer: the stagger's extra harm, and a striker's trim on a
   staggered foe, never count in it. A snapshot leaves the trim out of each fighter; the room sends a player theirs with
   their gear, and their browser puts it back before it predicts them. A fighter stood again after death keeps its trim.
@@ -316,11 +319,12 @@ gives every one through one door, `Room::give`, for the status's own time unless
   "Verbs"): Expose from Exposing Strikes and Marked Shot, Charge from Thunderclap and Shocking Rounds, Crit from Keen
   Eye; Exploit makes a swing on an Exposed foe strike 25% harder. Each is the perk of the loadout the blow came from,
   never of a spell. None is in the trim: a browser sees them only as the room sends its player's statuses. So do the
-  weapons' Crafts ([[Gear]], "Crafts"): Charge from Concuss and Stopping Power, Expose from Volley; Duelist,
-  Flurry, Crescendo and Full Draw mark a blow a crit as it is struck or loosed.
-- **A chance the rules take** comes from `combat::roll`: a hash of numbers the room and a browser both hold (fighters'
-  numbers, a count of swings, a shot's own numbers), never a clock or a seed, so it comes out the same wherever the
-  rules run. Crescendo's and Full Draw's are the only ones.
+  weapons' Crafts ([[Gear]], "Crafts"; [[Every Weapon Type Has a Craft, and an Atheric's Own Replaces It]]): Charge from
+  Concuss and Stopping Power, Expose from Volley; Duelist, Flurry, Crescendo and Full Draw mark a blow a crit as it is
+  struck or loosed.
+- **A Craft's chance** (Crescendo's crit, Full Draw's) is the room's alone, rolled on its own dice, its secret seed and
+  its clock, as the foes' choices and the drops are: no page can repeat, steer or foresee it
+  ([[Every Weapon Type Has a Craft, and an Atheric's Own Replaces It]]).
 - **On the wire.** A player's statuses travel in their fighter's numbers, after its action's: their browser predicts
   its own from them, and another browser reads a player's veil there. A foe's Expose, its Charge and the immunity after
   it cross with the foe ([[Server]]). Foes' plates and the player's vitals show them ([[Interface]]), and the

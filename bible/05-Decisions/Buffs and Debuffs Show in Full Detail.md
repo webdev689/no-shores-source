@@ -34,6 +34,7 @@ approved every part and said "All done".
 - **Yours brighter:** a debuff the player put on a foe is drawn bright; one an ally put on it, dimmed.
 
 Replaces in part [[Arts and Loadouts as Claude Shapes Them]] (the player's buffs in a row, and a foe's debuffs on its
-plate, now shown as above). Builds on [[Every Weapon Type Has a Craft, and an Atheric's Own Replaces It]] and
+plate, now shown as above) and [[The Display as Claude Lays It Out]] (the buffs' row under the vitals). Builds on
+[[Every Weapon Type Has a Craft, and an Atheric's Own Replaces It]] and
 [[Perks Roll From a Shared Pool and From Shield, One-handed and Two-handed Pools]], whose states it shows. How it shows
 is in [[Interface]].

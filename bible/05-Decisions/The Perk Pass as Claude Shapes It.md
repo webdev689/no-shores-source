@@ -21,7 +21,7 @@ them out is [[Gear]] and [[Ship Power]].
 
 | Choice | Chosen | Why |
 |---|---|---|
-| Its two perks | An **intrinsic**, always on while it is worn, shown at the head of its page; and **its own** node, bought in the column the Atheric already has, for 1,000 Aurem and 1 Essence | Destiny 1's exotics: an exotic perk that is the weapon, and a second one earned in its tree. The grid keeps its shape, so no kept item's nodes move |
+| Its two perks (replaced in part by [[Every Weapon Type Has a Craft, and an Atheric's Own Replaces It]]) | An **intrinsic**, always on while it is worn, shown at the head of its page; and **its own** node, bought in the column the Atheric already has, for 1,000 Aurem and 1 Essence | Destiny 1's exotics: an exotic perk that is the weapon, and a second one earned in its tree. The grid keeps its shape, so no kept item's nodes move |
 | What they do | Something a number cannot: lightning that leaps, a kill that bursts, a guard that bites back, a count that builds; never only a share more | The owner: "more like exotic weapons from destiny" |
 | Their element | An Atheric's leaps and bursts carry the perk's own element, whatever the weapon rolled | Lightning is Volt on any bow; whether named weapons keep an element of their own is still the owner's |
 | A kept Atheric | Follows its catalogue entry: a node bought moves with its perk where its column changed, else to the perk it merged into, else stays on the plain perk in its place, a reworked Atheric's own among them; one left only a perk that gives and takes, or a place another took, is given back | Destiny's reworked exotics changed every copy, and nobody bought them again. A node costs the same whatever its perk, so mostly nothing is given back; nor is a cost pressed on a player who never chose it |
@@ -73,7 +73,7 @@ came from, a bite as a flash on its striker.
 | Snare | Slows ships of another flag within 30 m of its centre; the strongest Snare counts, never two | Balls strike only another flag; a Snare is a ship's reach |
 | Squall and Web | Squall counts every ball that strikes it; Web only a ball in the rigging, each new one starting its 6 s again | What each Atheric is made of |
 | A blow that does nothing | Sets off no leap, burst or bite: one on a foe four or more levels above its player, or an arrow on a foe slain this tick | A chain is a share of its blow |
-| A punch with a ranged Atheric drawn | Sets off none of its perks | Its perks are its shots' |
+| A punch with a ranged Atheric drawn (replaced in part by [[A Player Cannot Attack Without a Weapon]]) | Sets off none of its perks | Its perks are its shots' |
 | Conduit's cut | Tells the page as a Tenet comes ready, not at every blow | The gear message carries every item |
 | Snare | Slows a ship at its oars too | A ship rowing is no freer of the web |
 | On the item page | Both an Atheric's perks under "Atheric", its own dimmed until chosen; a trade-off's cost on its own line in the colour of a loss; its intrinsic first on its card | Destiny's exotic pages show both perks; a cost should read as a cost |
@@ -161,3 +161,10 @@ axe) and the laced boots, a garment.
 | Named armour | Tithebreaker dwarven; Saltwind mithril; Crown of the Drowned daedric; Wreckhide orcish; Tidecaller's Grips ebony; Driftwalkers adamantium | The same |
 | The factions | Their own sets and metals, as before ([[Factions]]) | Unchanged |
 | The weapons drawn large | Every make the looks reach, in every metal: each bow long and short, each shield kind plain or in a metal, the orcish short sword, each gun plain and gilded: 145 pictures | The weapon rows and gear screens show every look in fine detail, as [[Weapons Are Forged Large for the Weapon Rows and Gear Screens]] has them |
+
+Replaced in part by [[Every Weapon Type Has a Craft, and an Atheric's Own Replaces It]]: an Atheric weapon's intrinsic,
+as each is named in the table above, is now its Craft, which stands in place of its weapon type's; an Atheric module
+keeps its intrinsic.
+
+Replaced in part by [[A Player Cannot Attack Without a Weapon]]: a player throws no punch, with a ranged weapon drawn
+or none.

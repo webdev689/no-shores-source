@@ -76,8 +76,8 @@ yet played by hand or with other players in a deployed room.
   and a run as on the land (the scene's own pass: uiShot does not draw it, and no QA hook sets the player's health for
   webgpu-shot); Grace Felled's words striking in on a phone, which may run past a view under about 480 px for 0.12 s;
   the heartbeat, the toll, and Grace Felled's crack and blow by ear; Grace played by hand, its balance above all: foes
-  now swing whatever their Grace, so a player who turtles is felled, and the dev page's bots lose Marrow's heroic last
-  wave.
+  now swing whatever their Grace, so a player who turtles is felled, while the dev page's bots and the door test's
+  scripted pair, their swords' Craft reaching further, win Marrow's heroic raid.
 - **The helm's half sail** (#314): the sails standing half raised, and the step's line on the ship's plate, in a sea
   fight and the World Editor.
 - **Timed on a real GPU**: the game in and out of its worker; the hub with some 125 figures; the wreck with every
@@ -503,7 +503,7 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
     crossbow's run: held, one falls back to its own moves; worn at the hip or on the back, it is not drawn.
   - The mirror keeps the run's tars on its releases and the stage on its branch `stage-057759626c5e`.
 - **Foe arrivals' leftovers**: tests that tell a smaller group by its make-up, a test of the airship's roll's sign,
-  the quest guide pointing at a foe still arriving; the scripted pair in the door test loses the heroic raid's last
+  the quest guide pointing at a foe still arriving; the scripted pair in the door test wins the heroic raid at its last
   wave, pinned as it is.
 - **The welcome's live pictures**: the header's 400 Aurem after the stranger's gift, the tracker's first task, a
   starter piece bought at the Weaponsmith and the Character page with it worn. A local room runs (`npm run server`),

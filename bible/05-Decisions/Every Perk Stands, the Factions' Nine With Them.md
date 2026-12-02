@@ -28,3 +28,6 @@ How the rules carry the nine: [[Gear]] ("Verbs") and [[Factions]], with Claude's
 Replaced in part by [[Perks Roll From a Shared Pool and From Shield, One-handed and Two-handed Pools]]: Bulwark, Hair
 Trigger, Heavy Head, Honed, Keen Edge and Light Stock change, and the shared pool gains pools for Shield, One-handed and
 Two-handed loadouts.
+
+Replaced in part by [[Every Weapon Type Has a Craft, and an Atheric's Own Replaces It]]: each Atheric weapon's intrinsic
+is now its Craft, and every weapon type has a Craft of its own.

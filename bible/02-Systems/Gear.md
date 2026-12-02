@@ -350,8 +350,9 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
 - **Furniture** ([[Decorating]]). A character also keeps the ordinary pieces of furniture they hold, by catalogue id
   with how many (99 of a piece at most), and the unique pieces they have found, by id, never a count; the gear message
   carries both, each catalogue piece's count in its order and the places of the unique pieces found.
-- **Hands.** A player holds only what a loadout they wear puts in their hands, the fists with no Melee worn, or a
-  torch beside a loadout that leaves the left hand free; the browser draws the hands from the loadout drawn, in a
+- **Hands.** A player holds only what a loadout they wear puts in their hands, bare hands with no Melee worn (which
+  make no attack: [[A Player Cannot Attack Without a Weapon]]), or a torch beside a loadout that leaves the left hand
+  free; the browser draws the hands from the loadout drawn, in a
   metal its rarity likes.
 - **Blows.** Every blow is made with its power as it is struck: a player's on a foe by the Attack of the loadout its
   came from (a shot the Ranged one's, as it was when the shot was loosed; a swing Melee's, or Ranged's while it is
@@ -498,9 +499,11 @@ player while they are in it (`room::perks`). A blow lands when it strikes, is bl
 - **Every weapon has its kind's Craft,** an effect always on whatever its rarity: a trait in the `craft` column of
   `content/gear/traits.json` fitting its kind (`Catalogue::craft_of`), never a node. An Atheric weapon's own Craft
   (`craft` in `items.json`, a Craft fitting that Atheric alone) stands in its kind's place ("Atherics").
-  `Item::active_traits` gives it first, so it counts as a perk of the loadout it is worn in does, while that loadout
-  is drawn (`perk_on`, `has_drawn_trait`): a player's alone, as a foe or a companion wears no gear. The item's page
-  and card name it first, "Craft: always on" ([[Menu]]).
+  `Item::active_traits` gives it first, so it counts as the loadout's perks count, while that loadout is drawn
+  (`perk_on`, `has_drawn_trait`), and only with its weapon in hand (`holds_drawn`): put away, or with the Lodestone
+  borne, a weapon's Craft is no one's, and its trim leaves it out. It is a player's alone, as a foe or a companion
+  wears no gear. The item's page names it first, marked "Craft: always on", and its card shows it first, its glyph
+  and its short line ([[Menu]]).
 - **The eighteen**, as the room plays them:
   - Rebuke, the Sword & Shield: a foe's blow the guard blocks, a shot behind the shield too, readies the next swing;
     begun within 1.5 s of the block, each blow of it strikes 15% harder. The next swing spends it, in time or not.
@@ -511,47 +514,50 @@ player while they are in it (`room::perks`). A blow lands when it strikes, is bl
     counts its own ("Verbs"). Crossing Blades, the Double Swords: every second strikes 15% harder, by the same row.
   - Hammering, the Double Mace: its blows take 30% more Grace.
   - Agile, the Sword: each swing in a row that lands on any foe reaches 0.1 m further than the last, to 0.5 m after
-    five; a swing that lands on none, or one begun a second or more after the last swing's end, begins it again. The
-    sweep reaches further (`strike::struck`'s `further`), not the lock's steering nor what a swing breaks.
+    five; a swing that lands on none (a blow the room sets aside, on a foe still arriving or fallen since, lands on no
+    one), or one begun a second or more after the last swing's end, begins it again. The sweep reaches further
+    (`strike::struck`'s `further`), not the lock's steering nor what a swing breaks.
   - Concuss, the Mace: a swing that fells a foe, landing or through its guard, Charges it: the Charge waits out the
     fell, then holds it still for the Charge's own time by its rank ([[Combat]], "Statuses").
   - Breakthrough, the Flail: a foe's guard lets twice as much of its blows through.
-  - Long Arm, the Staff: a swing landing on a foe more than 2 m off, feet to feet across the ground, strikes 20%
-    harder.
-  - Cleave, the Great Axe: a swing whose sweep reaches two or more foes strikes each 20% harder, whatever each comes
-    to.
+  - Long Arm, the Staff: a swing landing on a foe more than 2 m off, feet to feet across the ground, where the player
+    saw it as its reach and judgement have it, strikes 20% harder.
+  - Cleave, the Great Axe: a swing whose sweep reaches two or more foes it can touch (none still arriving, nor fallen
+    since) strikes each 20% harder, whatever each comes to.
   - Broad Guard, the Greatsword: its guard covers a shield's 80 degrees either side, and its parry reads as wide; it
     lets a blade's fifth through, for a blade's Grace.
   - Crescendo, the Warhammer: each swing landed in a row on one foe adds 15% to the chance that the next on it crits;
     a crit, a swing on it that does not land, or 2 s from one swing's end to the next one's start begins its row again.
+    A crit lands as any blow does for the other foes' rows.
   - Full Draw, the Bow: an arrow loosed at its draw's whole power (`shots::fully_drawn`) is a crit half the time,
     rolled as it leaves and kept with it as it flies.
-  - Heavy Bolt, the Crossbow: a bolt that lands takes three times the Grace; what it costs a guard stays.
+  - Heavy Bolt, the Crossbow: a bolt that lands takes three times the Grace, a trim as Hammering's is, so the page's
+    Grace shows it; what it costs a guard stays.
   - Quickdraw, the Pistolet: the first shot after taking the pistolet up from other arms (the Melee loadout, or none
     drawn; not as the player arrives holding it) strikes 50% harder; the next shot spends it, landing or not.
   - Volley, the Double Pistolet: a pair whose right and left shots both land on one foe Exposes it.
   - Stopping Power, the Thunderlock: an aimed shot that lands Charges the foe, for the Charge's own time by its rank.
 - **Where they play.** What a trim can hold is in the trim, which the browser predicts (`perks::trim_by`): Hammering
-  (`grace_given`), Breakthrough (`guard_through`, multiplying Keen Edge's as any two trims do) and Broad Guard
-  (`guard_arc`, the least arc a guard covers). The rest is the room's alone, as the verbs are (`room::crafts`); what it
+  and Heavy Bolt (`grace_given`, a shot's Grace too), Breakthrough (`guard_through`, multiplying Keen Edge's as any two
+  trims do) and Broad Guard (`guard_arc`, the least arc a guard covers). The rest is the room's alone, as the verbs
+  are (`room::crafts`), and reads only a blow the room settles, never one it sets aside (`Room::sets_aside`); what it
   counts (Rebuke's block, Agile's swings, Crescendo's rows, Quickdraw's shot, Volley's right shot) is kept for each
   player while they are in the room (`CraftCounts`), and Flurry and Crossing Blades read Exposing Strikes' rows. A
   player's browser foresees a swing's hit without a Craft's crit or Agile's reach: the room's word on those is told as
   any blow's.
-- **Chances.** Crescendo and Full Draw roll with `combat::roll`, a hash of numbers the room and the player's browser
-  both hold, so a roll comes out the same wherever it is taken: Crescendo's of the player's number, the foe's and the
-  player's swings so far, Full Draw's of the player's number and the arrow's own as it leaves. No clock or seed enters
-  it.
+- **Chances.** Crescendo and Full Draw roll on the room's own dice (`Room::dice_aside`, `gear::dice::Purpose::Craft`),
+  its secret seed and its clock, as its drops roll: Crescendo's as the blow is struck, Full Draw's as the arrow
+  leaves. No page can repeat, steer or foresee a roll.
 
 ## Atherics
 
 [[Atheric Gear Plays Like Destiny's Exotics, and Every Model Is Worn]], in [[The Perk Pass as Claude Shapes It]]'s
 shape.
 
-- **Two perks of its own.** An Atheric weapon has a Craft of its own, on whenever it is worn, in place of its kind's
-  ("Crafts"), and its own node, bought for 1,000 Aurem and 1 Essence in the column the Atheric has for it. Its other
-  columns offer what a Legendary's do. Its page shows the Craft at its head, apart from the nodes ([[Menu]]). An
-  Atheric module's always-on perk is its intrinsic ([[Ship Power]]).
+- **Two perks of its own.** An Atheric weapon has a Craft of its own, on while its loadout is drawn with it in hand,
+  in place of its kind's ("Crafts"), and its own node, bought for 1,000 Aurem and 1 Essence in the column the Atheric
+  has for it. Its other columns offer what a Legendary's do. Its page shows the Craft at its head, apart from the nodes
+  ([[Menu]]). An Atheric module's always-on perk is its intrinsic ([[Ship Power]]).
 - **Homes**
   ([[Each Atheric Has One Home, Seven Come From Quests, the Hard Breach Gets Its Own, and the Compendium Gives Them Back]]).
   Each Atheric drops only from its home (`source` in `content/gear/items.json`), and where a home has none of a
