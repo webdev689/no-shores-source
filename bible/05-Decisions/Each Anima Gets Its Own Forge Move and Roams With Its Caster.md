@@ -37,6 +37,13 @@ hovering mid-air aiming the hand, as calling to the sun, and as cracking a whip,
 pictured". Asked whether to render them for both bodies in every outfit, armour, hair and cloak on the free public
 copy of the forge and publish them: "Yes, render and publish".
 
+After a design review of the three built, the owner was asked four things. Told that while Tempest holds the player in
+the air enemies' hits land as usual and they cannot dodge or block, and asked whether they should be tougher while
+hovering: "Take less damage aloft". Told that each crack of the Shadow Lashes heals half of what it deals to every
+enemy it hits, so a crowd heals very fast, and asked whether to keep that: "Keep it as it is". Asked whether each
+Anima should make a sound as it ends: "Yes, I'll pick them". Told that a crow's caw still plays as the Shadow Lashes
+rise, though no raven is shown any more, and asked whether to keep it: "Replace it, I'll pick".
+
 ## What it settles
 
 - **Each Art's main spell, its Anima, has an animation of its own**, made with the [[Sprite Forge]].
@@ -48,6 +55,10 @@ copy of the forge and publish them: "Yes, render and publish".
   like whips at enemies while running about. They are seen in first person.
 - **The three moves are drawn as the owner saw them**: the hover, the call to the sun and the crack, rendered for
   every outfit and published.
+- **Tempest protects its caster**: while it holds them aloft, enemies' hits do less to them.
+- **The Shadow Lashes' healing stays**: each crack heals half of what it deals to every enemy it hits.
+- **Each Anima makes a sound as it ends**, the owner's pick on the sound sheet.
+- **The Shadow Lashes no longer rise with a crow's caw**: a sound the owner picks on the sound sheet takes its place.
 - The rest is Claude's: [[The Roaming Animas as Claude Builds Them]].
 
 Replaces in part [[Arts Are Overlook's Subclasses]]: the three Animas as it described them, and, for the Animas, every
