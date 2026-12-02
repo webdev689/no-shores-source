@@ -82,8 +82,9 @@ impl Room {
         }
     }
 
-    /// A verdict's damage as statuses weigh it: a crit, its striker's Linked (as the striker stands now) and its
-    /// defender's Expose; and a player's crit on an Exposed foe 10% more with Cruelty.
+    /// A verdict's damage as statuses weigh it: a crit, its striker's Linked (as the striker stands now), its
+    /// defender's Expose and its defender held aloft by a Tempest; and a player's crit on an Exposed foe 10% more with
+    /// Cruelty.
     pub(crate) fn weighed(&self, blow: &Blow, defender: &Fighter, verdict: Verdict) -> Verdict {
         let striker = self.fighter(blow.striker);
         let cruelty = self.core(blow.striker, "cruelty");
