@@ -9,7 +9,7 @@ import type { Box } from '../ui/quads.ts';
 import type { Interface } from '../ui/ui.ts';
 
 /** The compass's column's pieces, and the gap kept under them. */
-const COLUMN = ['fight-compass', 'fight-banner', 'fight-boss', 'fight-target'] as const;
+const COLUMN = ['fight-compass', 'hud:compass', 'fight-banner', 'fight-boss', 'fight-target'] as const;
 const GAP = 8;
 
 /** How far down the compass's column reaches, as it last stood: its lowest piece's foot, 0 with none. */

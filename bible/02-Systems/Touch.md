@@ -69,14 +69,17 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   place, and on a ledge or a wall its own Let go and Kick off. A tap on a weapon's row takes up that loadout, and on
   the drawn one puts it away. At the top: Menu, Map, Chat, Horse (a whistle, or getting down in the saddle) and Ship
   (the leave, held, its progress traced round its rim); fallen, Follow next under Respawn; a failed trip, Try again.
-  A tap on the use prompt (its cap "Tap") or within 70 px of what it offers uses it, and a hold there gathers or opens.
+  A tap on the use prompt (its cap "Tap", or "Hold" for a deed held, "Hold to search the crate") or within 70 px of
+  what it offers uses it, and a hold there gathers or opens.
   Every use names where its thing stands (`Use.at`): a keeper, a door, a horse, a chest, a Breach's gate or way out,
   the Lodestone, an outpost's structure or piece, a held piece's ghost, a passage's lamp or mouth, a mast. Only what
   stands nowhere (Decorate, setting the borne Lodestone down) is used by its prompt alone, never by the player's figure.
   No key strip, crosshair or melee reticle stands, and no word names a key: the lessons, hints, footers and prompts
   name the touch or the deed. Upright the vitals stand top left and the buttons top right, the right column (place,
   status, notices, the tracker, giving way from its top) under the compass and toasts in the left half above the stick;
-  sideways the place name under the vitals and toasts between the stick and the column. The XP bar runs along the top.
+  sideways the place name under the vitals and toasts between the stick and the column. The place's name keeps to its
+  column's edge however its words wrap. At sea the compass stands under the top's buttons upright, and sideways
+  narrows so its knots end short of them. The XP bar runs along the top.
   The controls step aside under a window, the chat, the veil, a cutscene, and while a line of the dialogue box waits.
 - **The helm and the sea fight** (`phoneSea.ts`, `seaPointer.ts`, `seaScreen.ts`). At the helm and in a sea fight a
   stick's way presses only leant past the pad's half lean, heard as an amount below it, so steering a little off level
