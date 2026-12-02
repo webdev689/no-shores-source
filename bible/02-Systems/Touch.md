@@ -153,7 +153,8 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   grass and no shadows until the player chooses in Settings, and Auto's resolution starts the scene at two device
   pixels a CSS pixel at most (`autoStart`: two thirds on a screen of three), raised from there as the GPU keeps up.
   The sun's shadow maps are made full only while shadows are cast (`ShadowMap.update`), so a phone's default spares
-  their 33.6 MB.
+  their 33.6 MB. A biome's plants' pictures (`floraArray`: five 1024 px layers, albedo and normal, 55.9 MB) start on a
+  phone at their sheet's second level, 512 px, 14.0 MB.
 - **Put away and back.** As a phone's page hides, every finger, key and drawn button held is let go (`Input`), the
   interface's followed finger and its press too (`CanvasEvents`, `Fingers`), so nothing stays held or waits on a lift
   the page never heard; the sea fight's aim lets go without firing. As a touched page shows again the sound is woken
