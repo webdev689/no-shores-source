@@ -4,7 +4,7 @@
 // what they are handed.
 import { VITAL_SIZES } from '../plus/barFrame.ts';
 import { compassWidth, vitalsDepth } from '../combat/hudLayout.ts';
-import { PHONE_EDGE } from '../player/phoneLayout.ts';
+import { PHONE_EDGE, railOf } from '../player/phoneLayout.ts';
 import { PHONE } from '../player/phone.ts';
 import { NOTICE_LOOK, type NoticeRow, slidIn } from '../plus/notices.ts';
 import { TONES } from '../plus/tones.ts';
@@ -61,12 +61,19 @@ export function placeNode(view: HudView, title: string, kind: string): Node | nu
     ? { words: kind, size: kindSize, tracking: 2 / kindSize }
     : { words: kind.toUpperCase(), size: kindSize, tracking: 3 };
   // A phone held upright stands it at its top right, beside the vitals in the left half; sideways at the top left
-  // under the vitals, over the stick's zone, the top right being the top's buttons' (`phoneLayout.ts`).
+  // under the vitals, over the stick's zone, the top right being the top's buttons' (`phoneLayout.ts`). Laid for the
+  // left hand, held upright it stands to the left (in the column at the left, `phoneRail.ts`), and sideways at the top
+  // right under the top's buttons, the column at the left taking the room under the vitals.
   const sideways = PHONE.on && view.width > view.height;
-  const right = view.fight && !sideways;
+  const right = PHONE.on && PHONE.left ? sideways : view.fight && !sideways;
   const align = right ? 'end' : 'start';
   const under = vitalsDepth(false) - VITAL_SIZES.base.buffs;
-  const [edge, top] = PHONE.on ? [PHONE_EDGE, sideways && view.fight ? under : PHONE_EDGE] : [28 * zoom, 22 * zoom];
+  const [edge, top] = PHONE.on
+    ? [
+        PHONE_EDGE,
+        PHONE.left && sideways ? railOf(view.width, view.height).top : sideways && view.fight ? under : PHONE_EDGE,
+      ]
+    : [28 * zoom, 22 * zoom];
   const most = PHONE.on
     ? (sideways ? (view.width - compassWidth(view.width, 1, view.height)) / 2 : view.width / 2) - 2 * PHONE_EDGE
     : Math.max(0, view.width / 2 - Math.min(260 * zoom, 0.3 * view.width) - 40 * zoom);

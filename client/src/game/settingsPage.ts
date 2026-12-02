@@ -1,10 +1,10 @@
 // The Settings page, set out as other games set theirs out: tabs for Graphics (the resolution the world is drawn at,
 // the interface's size, the grass and the shadows, and in the desktop app its graphics API and version), Audio (the
 // volumes, and the recorded sounds' credits behind a press of their own), Controls (how dialogue moves on, and every
-// control, bound anew there as in the sheet K opens), Gameplay (whether the helm is drawn) and Account (the account
-// and the players blocked or muted), down a rail with Switch character (online), Exit to Menu and Exit to Desktop at
-// its foot, each held. The graphics, the volumes and the helm are kept in this browser, the binds and the dialogue's
-// pace with the account.
+// control, bound anew there as in the sheet K opens), Gameplay (whether the helm is drawn, and on a phone its own
+// choices) and Account (the account and the players blocked or muted), down a rail with Switch character (online),
+// Exit to Menu and Exit to Desktop at its foot, each held. The graphics, the volumes, the helm and the phone's choices
+// are kept in this browser, the binds and the dialogue's pace with the account.
 import { announce } from '../ui/announce.ts';
 import type { Child, Node } from '../ui/node.ts';
 import type { Interface } from '../ui/ui.ts';
@@ -22,6 +22,8 @@ import { PRESS_PADDING, answerNode, headingNode, hintNode } from './menuPages.ts
 import { REBINDING, type Rebinding } from './rebinding.ts';
 import { GRASS, SHADOWS, type keptChoice } from './graphicsChoices.ts';
 import { HELMET } from './gameplayChoices.ts';
+import { BUTTONS, CAMERA, LEFT_HANDED, VIBRATION } from './phoneChoices.ts';
+import { PHONE } from '../player/phone.ts';
 import { RESOLUTION } from './renderScale.ts';
 import { interfaceSize, screenPixels, setInterfaceSize, sizesOffered } from '../ui/interfaceSize.ts';
 import { soundCredits } from '../soundSamples.ts';
@@ -88,7 +90,18 @@ const [RESOLUTION_LIST, GRASS_LIST, SHADOWS_LIST] = ['resolution', 'grass', 'sha
 const SIZE_LIST = 'interface-size';
 const DIALOGUE_LIST = 'dialogue-pace';
 const HELMET_LIST = 'helmet';
-const LISTS = [RESOLUTION_LIST, SIZE_LIST, GRASS_LIST, SHADOWS_LIST, API_LIST, DIALOGUE_LIST, HELMET_LIST];
+/** The phone's own lists, shown on a phone only. */
+const PHONE_LISTS = ['phone-vibration', 'phone-left-handed', 'phone-camera', 'phone-buttons'] as const;
+const LISTS = [
+  RESOLUTION_LIST,
+  SIZE_LIST,
+  GRASS_LIST,
+  SHADOWS_LIST,
+  API_LIST,
+  DIALOGUE_LIST,
+  HELMET_LIST,
+  ...PHONE_LISTS,
+];
 /** Switch character's held press. */
 export const SWITCH = 'settings-switch-character';
 /** The credits' press in Audio and their way back. */
@@ -377,13 +390,28 @@ export function graphicsNode(ui: Interface): Node {
   ]);
 }
 
-/** Gameplay: whether the player's helm is drawn, kept in this browser. */
+/** Gameplay: whether the player's helm is drawn; and on a phone, its own choices (`phoneChoices.ts`); each kept in
+ *  this browser. */
 function gameplayNode(ui: Interface): Node {
+  const [vibration, leftHanded, camera, buttons] = PHONE_LISTS;
   return column([
     headingNode('Appearance'),
     { height: 4 },
     keptRow(ui, 'Helmet', HELMET_LIST, HELMET),
     hintNode('Hidden, everyone sees your head bare. The helm still protects you.'),
+    ...(PHONE.on
+      ? [
+          { height: 8 },
+          headingNode('Phone'),
+          { height: 4 },
+          keptRow(ui, 'Vibration', vibration, VIBRATION),
+          keptRow(ui, 'Left-handed', leftHanded, LEFT_HANDED),
+          hintNode('The stick on the right, the buttons and gestures on the left.'),
+          keptRow(ui, 'Camera', camera, CAMERA),
+          hintNode('Pinch the world with two fingers to set it too.'),
+          keptRow(ui, 'Buttons', buttons, BUTTONS),
+        ]
+      : []),
   ]);
 }
 

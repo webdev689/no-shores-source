@@ -1,10 +1,10 @@
 // The page's own services that a screen drawn by the game asks for and cannot draw: opening a link in a new tab, the
-// page's address, loaded again or left for another, its window closed, its touches held, its clipboard, a file saved
-// or opened from the player's chooser (through a link or a file input borrowed for a moment and never shown), a yes or
-// no asked in the browser's dialog, a sign-in kept in the browser's own password store, and the words written into the
-// page when nothing can be drawn. None builds interface. Only here, canvasEvents.ts, pictures.ts, announce.ts, main.ts
-// and the page's side of the game's worker (thread/pageHost.ts, thread/audioHost.ts) touch the page, so the interface
-// itself runs anywhere.
+// page's address, loaded again or left for another, its window closed, its touches held, a phone's buzz, its clipboard,
+// a file saved or opened from the player's chooser (through a link or a file input borrowed for a moment and never
+// shown), a yes or no asked in the browser's dialog, a sign-in kept in the browser's own password store, and the words
+// written into the page when nothing can be drawn. None builds interface. Only here, canvasEvents.ts, pictures.ts,
+// announce.ts, main.ts and the page's side of the game's worker (thread/pageHost.ts, thread/audioHost.ts) touch the
+// page, so the interface itself runs anywhere.
 
 /** What a screen asks of the page. */
 export interface Page {
@@ -99,6 +99,20 @@ export function playsAsPhone(playing: boolean): void {
 /** In the game's worker, where no page is: `send` tells the page. */
 export function sendPhoneFrom(send: (playing: boolean) => void): void {
   phoneSent = send;
+}
+
+/** The page's vibration, and in the game's worker, which has none, what asks the page for it instead. */
+let buzzSent: ((pattern: readonly number[]) => void) | null = null;
+
+/** Buzzes the phone in `pattern` (milliseconds on, off, on...) where the browser can; elsewhere nothing happens. */
+export function buzz(pattern: readonly number[]): void {
+  if (buzzSent) buzzSent(pattern);
+  else (globalThis.navigator as Navigator | undefined)?.vibrate?.([...pattern]);
+}
+
+/** In the game's worker, where no page is: `send` asks the page to buzz. */
+export function sendBuzzFrom(send: (pattern: readonly number[]) => void): void {
+  buzzSent = send;
 }
 
 /** Puts `words` on the clipboard where the page lets it; where it does not, nothing happens. */

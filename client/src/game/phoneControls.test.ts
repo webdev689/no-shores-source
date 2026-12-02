@@ -1,51 +1,23 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Hud as FightHud } from '../combat/hud.ts';
-import { fakeRenderer } from '../combat/nodes.test.ts';
 import { abilityPictures } from '../player/artGlyphs.ts';
 import { KINDS, WORN } from '../player/gear.ts';
-import { Input } from '../player/input.ts';
 import { PHONE } from '../player/phone.ts';
 import { TOP_BUTTON, clearOfStick } from '../player/phoneLayout.ts';
 import { inStickZone, stickHome } from '../player/touch.ts';
 import type { Node } from '../ui/node.ts';
-import { Interface } from '../ui/ui.ts';
 import { onScreen, type Shot } from './camera.ts';
 import { NOTHING, PhoneControls, type PhoneNow, USE_REACH } from './phoneControls.ts';
 import { phoneCalmShot, phoneDeadShot, phoneFightShot, phoneUseShot } from './phoneShots.ts';
 import { PROMPT_ID } from './usePrompt.ts';
+import { drawnUi, fingersOn, laid, middleOf, onPhone } from './phoneRig.test.ts';
 
 const SIZES = [
   [390, 844],
   [360, 640],
   [844, 390],
 ] as const;
-
-/** An interface on a renderer that lays words and draws nothing, over a view `width` by `height`. */
-function drawnUi(): Interface {
-  return new Interface(Object.assign(fakeRenderer(), { text: () => undefined }));
-}
-
-/** `build`'s tree laid `frames` times in a view `width` by `height`, as the game lays each frame by the last. */
-function laid(build: (ui: Interface) => Node, width: number, height: number, frames = 4): Interface {
-  const ui = drawnUi();
-  for (let frame = 0; frame < frames; frame++) {
-    ui.frame({ width, height, scale: 1 }, [], 1 / 60);
-    ui.draw(build(ui));
-  }
-  return ui;
-}
-
-/** Runs `run` as on a phone, giving the page its own back after. */
-function onPhone(run: () => void): void {
-  const was = { ...PHONE };
-  PHONE.on = true;
-  try {
-    run();
-  } finally {
-    Object.assign(PHONE, was);
-  }
-}
 
 const meets = (one: { x: number; y: number; width: number; height: number }, other: typeof one) =>
   one.x < other.x + other.width &&
@@ -114,27 +86,6 @@ test('fallen on a phone, Respawn and Follow are presses under the fallen words, 
     }
   }));
 
-/** A page as the phone's fingers reach it: a canvas the input listens on, its fingers put down, moved and lifted. */
-function fingersOn(width: number, height: number, takes: (x: number, y: number) => boolean) {
-  const page = globalThis as unknown as Record<string, unknown>;
-  Object.assign(page, { addEventListener: () => undefined, document: { pointerLockElement: null } });
-  const listening = new Map<string, (event: unknown) => void>();
-  const canvas = {
-    addEventListener: (kind: string, run: (event: unknown) => void) => listening.set(kind, run),
-    getBoundingClientRect: () => ({ left: 0, top: 0 }),
-    clientWidth: width,
-    clientHeight: height,
-  } as unknown as HTMLCanvasElement;
-  const input = new Input(canvas, () => false, { takes });
-  const finger = (kind: string, id: number, x: number, y: number) =>
-    listening.get(kind)?.({ pointerType: 'touch', pointerId: id, clientX: x, clientY: y });
-  const done = () => {
-    delete page['addEventListener'];
-    delete page['document'];
-  };
-  return { input, finger, done };
-}
-
 /** The phone's controls on foot over a fight's display that shows an Art, both Tenets ready, and both loadouts. */
 function footControls(width: number, height: number) {
   const fight = new FightHud(abilityPictures);
@@ -200,9 +151,6 @@ function footControls(width: number, height: number) {
   );
   return { ui, phone, fight };
 }
-
-const middleOf = (box: { x: number; y: number; width: number; height: number } | null) =>
-  box ? { x: box.x + box.width / 2, y: box.y + box.height / 2 } : { x: -1, y: -1 };
 
 test('a finger on a Tenet casts it while a thumb walks the stick, and lets it go as it lifts', () =>
   onPhone(() => {

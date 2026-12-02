@@ -1,13 +1,16 @@
 // The helm and the sea fight on a phone, as the owner chose phones to play them: the helm's presses as buttons by the
-// right thumb, clear of the stick low on the left, in place of the ship's console, which is laid for a wide screen; a
-// mark where a tap set the course, until it is reached or let go; and in a sea fight the buttons the guns and the ship
-// use beside the gesture finger's aim: holding fire, the brace held, the burst, the shot's kind and the boarding when
-// it is offered. Each button is pressed by the finger that lands on it and held while it stays, whatever other finger
-// steers or aims meanwhile.
+// right thumb (the left, laid for the left hand), clear of the stick, in place of the ship's console, which is laid for
+// a wide screen; a mark where a tap set the course, until it is reached or let go; and in a sea fight the buttons the
+// guns and the ship use beside the gesture finger's aim: holding fire, the brace held, the burst, the shot's kind and
+// the boarding when it is offered. Each button is pressed by the finger that lands on it and held while it stays,
+// whatever other finger steers or aims meanwhile.
+import { buzzFor } from '../combat/buzzes.ts';
 import type { Point2 } from '../overworld/ground.ts';
 import { forwardOf, poseOf, projectPoint, type Viewport } from '../overworld/overworldCamera.ts';
 import { edgeHold } from '../overworld/overworldMarks.ts';
 import { TONES } from '../plus/tones.ts';
+import { PHONE } from '../player/phone.ts';
+import { buttonScale } from '../player/phoneLayout.ts';
 import type { Spot } from '../player/touch.ts';
 import type { Child, Node } from '../ui/node.ts';
 import type { Box } from '../ui/quads.ts';
@@ -74,6 +77,7 @@ export class FingerPresses {
       if (fingersOn.some((finger) => !this.seen.has(finger.id))) this.pressed.add(id);
     }
     for (const id of wasHeld) if (!this.held.has(id)) this.released.add(id);
+    if (this.pressed.size > 0) buzzFor('button');
     for (const [id, hold] of this.holding)
       if (!this.laid.includes(id)) {
         this.holding.delete(id);
@@ -142,7 +146,8 @@ function buttonNode(ui: Interface, presses: FingerPresses, button: PhoneButton):
     role,
     disabled,
     width: BUTTON_WIDE,
-    minHeight: TARGET,
+    // Chosen Large, taller only: three abreast held sideways already reach as near the stick's zone as they may.
+    minHeight: Math.round(TARGET * buttonScale()),
     alignX: 'center',
     padding: [8, 10],
   });
@@ -169,11 +174,13 @@ export function thumbColumn(
       gap: GAP,
       children: shown.slice(Math.max(0, last - abreast), last).map((button) => buttonNode(ui, presses, button)),
     });
+  // Laid for the left hand, by the left thumb at the foot left.
+  const side = PHONE.left ? 0 : 1;
   return {
     direction: 'column',
-    alignX: 'end',
+    alignX: PHONE.left ? 'start' : 'end',
     gap: GAP,
-    float: { to: 'screen', at: [1, 1], anchor: [1, 1], x: -INSET, y: -INSET },
+    float: { to: 'screen', at: [side, 1], anchor: [side, 1], x: PHONE.left ? INSET : -INSET, y: -INSET },
     children: [over, ...rows],
   };
 }

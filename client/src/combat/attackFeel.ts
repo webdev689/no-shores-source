@@ -1,6 +1,7 @@
 // The attack feel over a fight, the game's and the Test Ground's alike: the swings' arcs, the hit-stops, the camera's
-// kick and the lunge, each at its default here and switched and set in the Test Ground's panel. Only the drawing moves:
-// the fight's rules and their clock never do.
+// kick and the lunge, each at its default here and switched and set in the Test Ground's panel; and a phone's buzz
+// (`buzzes.ts`). Only the drawing moves: the fight's rules and their clock never do.
+import { Buzzes } from './buzzes.ts';
 import { CameraKick, kicksOf, leanOf } from './cameraKick.ts';
 import { EVENT, feltNow, notABlow } from './cues.ts';
 import { HitStops, heldBack } from './hitStop.ts';
@@ -86,6 +87,7 @@ export class AttackFeel {
   private readonly arcs = new SwingArcs();
   private readonly stops = new HitStops();
   private readonly kick = new CameraKick();
+  private readonly buzzes = new Buzzes();
   private readonly rules: CombatRules;
   private readonly tick: number;
   /** The player's own blow's clock last frame, to find the frame it lands in; and what they were doing, as their
@@ -130,6 +132,8 @@ export class AttackFeel {
     if (kind !== this.ownKind || anew) this.stops.release(player);
     [this.ownKind, this.ownClock] = [kind, clock];
     this.stops.struck(feltNow(foreseen, events), feel.stop ? feel.stopLength : 0);
+    // A phone buzzes under the thumbs as a blow lands or is met.
+    this.buzzes.frame(events, own, player);
     for (const event of events) {
       // Only a blade's own blow flares its arc: a spell or a shot landing mid-swing never touched it.
       if (notABlow(event)) continue;

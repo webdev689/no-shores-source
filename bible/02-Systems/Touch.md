@@ -13,6 +13,10 @@ code:
   - client/src/ui/fingers.ts#Fingers
   - client/src/game/gearShell.ts#PHONE_VIEW
   - client/src/game/phoneSea.ts#FingerPresses
+  - client/src/combat/buzzes.ts#Buzzes
+  - client/src/combat/phoneThreats.ts#phoneThreatsOf
+  - client/src/game/phoneGestures.ts#GestureMarks
+  - client/src/game/phoneChoices.ts#phoneChosen
 ---
 # Touch
 
@@ -61,6 +65,27 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   fight's ship bar stands under the target card, clear of the stick. A button held while the other thumb steers is
   pressed by the finger that lands on it (`FingerPresses`), each finger its own. The story's sea fight plays alike, and
   a boarded deck's tap aims through the deck's own shot.
+- **The feel** (`buzzes.ts`, `phoneThreats.ts`, `phoneGestures.ts`). Where the browser can, the phone buzzes under the
+  thumbs, the page asked from the game's worker as for its wake lock: 16 ms as the player's blow lands for harm,
+  14-22-14 ms for a parry, five 8 ms beats for a perfect dodge, 40 ms struck for harm, 22-14-24 ms as Grace is felled, 8
+  ms as a finger lands on a drawn button, and 90-60-180 ms as the player falls; one a frame, the strongest. Each foe
+  outside the view within 15 m has a red chevron at the view's edge pointing to it, from faint at 15 m to whole at 3 m;
+  one winding up a blow or drawing a shot on the player is larger, gold in a red ring. None stands on the stick where it
+  waits (or as far again over it), the arc or the top's buttons, nor under the vitals and the place's name: one is moved
+  up the side clear of them. A tap leaves a thin ring that widens from 26 to 46 px and fades in a quarter second; a
+  swipe a streak 64 px along its way that fades in 0.22 s; and on foot a hold a 64 px ring that rises with the guard and
+  stands while held; lines only, so a foe under one shows through.
+- **A pinch.** A second finger landing on the world while the gesture finger is down pinches with it: drawn apart the
+  foot's camera comes nearer, pinched together it stands farther, between 5 and 12 m (held sideways nearer by the
+  sideways camera's own share), kept in the browser once the fingers part; the gesture finger then taps, holds and
+  swipes nothing until it lifts.
+- **Settings** (Gameplay's Phone heading, on a phone only: [[Interface]]). Vibration; Left-handed, which mirrors all
+  below the top's buttons: the stick's zone and its waiting ring at the right, the arc, the weapons, the use prompt, the
+  Acquired feed and the column of notices and tracker at the left, the toasts and the notice of what is obtained to the
+  right half upright, the place's name in the left column upright and under the top's buttons sideways, and the helm's
+  and sea fight's buttons at the foot left; Camera, Near (6 m), Middle (8.5 m) or Far (11 m) held upright, the pinch's
+  choice the same; and Buttons, Large standing the thumb's buttons a fifth larger (the arc's at the same reach, the
+  sea's taller), the top's buttons kept beside the vitals.
 - **The windows** (`fingers.ts`, the menu's shell). The interface follows one finger at a time, the first to land on
   it, so a thumb on the stick never lets a held button go. A finger moved 10 px within 0.35 s scrolls what scrolls
   under it, pressing nothing, and a flick carries on and slows; a finger held still 0.5 s is a right-click (an item's

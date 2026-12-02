@@ -4,6 +4,7 @@
 import type { FighterView } from '../rules/fighters.ts';
 import { BOSS_RANK, rankSize } from '../rules/roster.ts';
 import type { Block } from '../rules/movementRules.ts';
+import { PHONE } from '../player/phone.ts';
 import { rayHit } from '../player/playerCamera.ts';
 import { CALL_REACH } from './callout.ts';
 import type { Interface } from '../ui/ui.ts';
@@ -103,13 +104,15 @@ export function blockedBy(
 }
 
 /** How a spot at the screen's edge, an arrow to a threat off it or a parry ring set there, stands below the vitals
- *  and above the Arts and weapons (and the page's pieces `beside` the display) where it would fall within `gap` of
- *  them, as `ui` last laid them. */
+ *  (and a phone's place name) and above the Arts and weapons (and the page's pieces `beside` the display) where it
+ *  would fall within `gap` of them, as `ui` last laid them. */
 export function clearingOf(
   ui: Interface,
   beside: readonly Box[],
 ): <Spot extends { readonly x: number; readonly y: number }>(spot: Spot, gap: number) => Spot {
   const vitals = sidesOf(ui.boxOf('fight-vitals'));
+  // A phone's place name stands at the top, under the vitals or the top's buttons: a spot goes under it too.
+  const place = PHONE.on ? sidesOf(ui.boxOf('hud:place')) : null;
   // Above what stands from the foot, the lowest first, so a move past one lands clear of the next.
   const under = [sidesOf(ui.boxOf('fight-arms')), ...beside].flatMap((box) =>
     box && box.right > box.left && box.bottom > box.top ? [box] : [],
@@ -117,6 +120,7 @@ export function clearingOf(
   under.sort((one, other) => other.bottom - one.bottom);
   return (edge, gap) => {
     let spot = vitals ? clearOf(edge, vitals, gap, true) : edge;
+    if (place) spot = clearOf(spot, place, gap, true);
     for (const box of under) spot = clearOf(spot, box, gap);
     return spot;
   };

@@ -6,6 +6,8 @@ import { drawn, fakeLink, fakePage, heard, settle } from './menuPagesForTests.ts
 import { Rebinding } from './rebinding.ts';
 import { GRASS, SHADOWS, grassShare, shadowsOn } from './graphicsChoices.ts';
 import { HELMET, helmetShown } from './gameplayChoices.ts';
+import { BUTTONS, CAMERA, LEFT_HANDED, phoneChosen, VIBRATION } from './phoneChoices.ts';
+import { PHONE } from '../player/phone.ts';
 import { resolution, setResolution } from './renderScale.ts';
 import { SETTINGS_TABS, SWITCH, Settings, type SettingsTab, titleAddress } from './settingsPage.ts';
 import { masterVolume, setMasterVolume } from './uiSounds.ts';
@@ -139,6 +141,37 @@ test('Gameplay shows or hides the helmet, Shown unless chosen otherwise, and kee
     assert.match(page.shows(), /Helmet \| Hidden .* Hidden, everyone sees your head bare/);
   } finally {
     HELMET.set('shown');
+  }
+});
+
+test("on a phone Gameplay shows the phone's own choices under Phone, each kept as chosen; a computer's shows none", () => {
+  const computer = settingsAt('gameplay');
+  computer.frame();
+  assert.doesNotMatch(computer.shows(), /PHONE/);
+  const was = { ...PHONE };
+  PHONE.on = true;
+  try {
+    const page = settingsAt('gameplay', null, fakePage().page, { width: 390, height: 844 });
+    page.frame();
+    assert.match(page.shows(), /PHONE \| Vibration \| On .*Left-handed \| Off .*Camera \| Middle .*Buttons \| Normal/);
+    page.click('phone-left-handed');
+    page.click('phone-left-handed:on');
+    page.click('phone-camera');
+    page.click('phone-camera:far');
+    page.click('phone-buttons');
+    page.click('phone-buttons:large');
+    page.click('phone-vibration');
+    page.click('phone-vibration:off');
+    phoneChosen();
+    assert.deepEqual([PHONE.left, PHONE.reach, PHONE.large, PHONE.buzz], [true, 11, true, false]);
+    assert.match(page.shows(), /Vibration \| Off .*Left-handed \| On .*Camera \| Far .*Buttons \| Large/);
+  } finally {
+    VIBRATION.set('on');
+    LEFT_HANDED.set('off');
+    BUTTONS.set('normal');
+    CAMERA.set('middle');
+    phoneChosen();
+    Object.assign(PHONE, was);
   }
 });
 

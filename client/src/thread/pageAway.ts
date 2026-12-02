@@ -7,7 +7,7 @@ import { canvasSize } from '../canvasSize.ts';
 import { desktopChanged, useDesktop } from '../desktop.ts';
 import { FrameGuard } from '../frameGuard.ts';
 import { hearFromAway, type PageEvents } from '../ui/canvasEvents.ts';
-import { type KeptSignIn, sendPhoneFrom, useSignIns } from '../ui/page.ts';
+import { type KeptSignIn, sendBuzzFrom, sendPhoneFrom, useSignIns } from '../ui/page.ts';
 import { useSvgDrawer } from '../ui/pictures.ts';
 import type { Typing, UiEvent } from '../ui/ui.ts';
 import { HEARD, type PadRead, type Pointer, type Start, type ToGame, type ToPage, type View } from './pageOps.ts';
@@ -248,6 +248,7 @@ export function pageAway(start: Start, send: Send): Away {
   Object.defineProperty(navigator, 'getGamepads', { value: () => pads, configurable: true });
   hearFromAway(events);
   sendPhoneFrom((playing) => send({ kind: 'phone', on: playing }));
+  sendBuzzFrom((pattern) => send({ kind: 'buzz', pattern }));
   // Only a page decodes SVG: the page draws it, and sends the picture.
   const drawing = new Map<number, (picture: ImageBitmap | null) => void>();
   let drawn = 0;

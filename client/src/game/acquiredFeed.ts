@@ -162,13 +162,13 @@ export class AcquiredFeed {
     const phone = PHONE.on && !low ? feedOf(view.width, view.height) : null;
     return {
       direction: 'column',
-      alignX: 'end',
+      alignX: phone?.left ? 'start' : 'end',
       gap: 6,
       float: {
         to: 'screen',
-        anchor: [1, 1],
-        at: [1, 1],
-        x: phone ? -phone.right : -40,
+        anchor: [phone?.left ? 0 : 1, 1],
+        at: [phone?.left ? 0 : 1, 1],
+        x: phone ? (phone.left ? phone.right : -phone.right) : -40,
         y: phone ? -phone.foot : low ? -96 : -Math.round(view.height * FEED_RISE),
         z: 30,
       },
