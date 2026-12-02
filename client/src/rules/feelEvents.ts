@@ -4,7 +4,7 @@ import type { FightEvent, Point } from './fightRules.ts';
 
 /** The part of a ship a ball struck, and what floats looks like (crates/naval/src/fight_events.rs). */
 export const PARTS = ['hull', 'sail', 'rig'] as const;
-export const PIECES = ['crate', 'barrel', 'chest'] as const;
+export const PIECES = ['crate', 'barrel', 'chest', 'wrack'] as const;
 
 /** What the sea's fights tell beside the World Editor's events, each on the fight's tick it happened on: a ball's
  *  splash (x, y), a ball that struck a ship (where, in its own frame), a sail torn away (its sail index, as its

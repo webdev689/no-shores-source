@@ -25,6 +25,7 @@ import {
   type SeenFriendly,
   type SeenIsle,
   type SeenKept,
+  type SeenHail,
   type SeenStrike,
   TOLD,
 } from '../network/seaHarbour.ts';
@@ -70,6 +71,8 @@ export class SeaRoom {
   /** The sea strike today and the sea's public events, as the room last sent them. */
   strike: SeenStrike | null = null;
   event: PublicEvent | null = null;
+  /** The Grey Tithe ship hailing the player for its tenth, as the room last said; null while none does. */
+  hail: SeenHail | null = null;
   /** The room's last word on the player's body on deck, off the helm (the number of their last step it took), or
    *  null while they hold it; and how many words it has sent, so each is taken once. */
   onDeck: { readonly acknowledged: number; readonly body: Body } | null = null;
@@ -178,7 +181,7 @@ export class SeaRoom {
     this.ships = snapshot.ships;
     this.plates = new Map(snapshot.plates.map((plate) => [plate.player, plate]));
     this.hostiles = snapshot.hostiles;
-    [this.strike, this.event] = [snapshot.strike ?? null, snapshot.public];
+    [this.strike, this.event, this.hail] = [snapshot.strike ?? null, snapshot.public, snapshot.hail ?? null];
     [this.friendlies, this.taken] = [snapshot.friendlies, new Set(snapshot.taken)];
     // The chart always holds the player's own ship; its marks, sent with it, may be none.
     if (snapshot.charted.length > 0) [this.charted, this.chartMarks] = [snapshot.charted, snapshot.chartMarks];

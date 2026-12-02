@@ -66,7 +66,24 @@ test('the sea map marks every other ship on the sea’s chart in its captain’s
       ],
       events: [],
       hostiles: [{ at: [600, 700], kind: 'hostile' }],
+      storms: [],
     },
+  );
+});
+
+test('the sea map shades the storms within 30 km of the ship, as the sky last sampled them', () => {
+  const near = [{ at: [12_000, 0] as const, radiusM: 3_000 }];
+  assert.deepEqual(
+    chartMarksOf(
+      [],
+      1,
+      [],
+      () => false,
+      [0, 0],
+      (rangeM) => rangeM,
+      near,
+    ).storms,
+    near,
   );
 });
 

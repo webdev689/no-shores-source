@@ -72,9 +72,10 @@ did not say is Claude's ([[The Sea, Islands and Fishing as Claude Builds Them]])
   look's height within 4.5 m of the eye, over a node's sea, lake or river, an island's sea or the Test Ground's pond,
   no more than 5.5 m above its surface. Standing in water is no bar. As the line flies the room rolls the catch on its
   own dice for the waters it lands in (the shore's band by the island's climate, night and the hours of dawn and dusk
-  by the sun there, a storm where the sky's storm stands over 0.5), and seeds the act's dice from them. A fish landed
-  is counted and measured; a weapon is kept as found loot is, laid at the angler's feet for want of room. A line is
-  put away when its angler strays a metre, is struck, falls, mounts or opens the menu. An ended line stays told 1.5 s.
+  by the sun there, a storm where the sky's storm stands over 0.5, the storm at sea's own, [[Storms at Sea]]), and
+  seeds the act's dice from them. A fish landed is counted and measured; a weapon is kept as found loot is, laid at
+  the angler's feet for want of room. A line is put away when its angler strays a metre, is struck, falls, mounts or
+  opens the menu. An ended line stays told 1.5 s.
   A line that lands on dry ground, or on the angler's own deck, the look turned as it was drawn back, is put away and
   the cast refused for want of water.
 - **Off the deck.** At sea each step of the player's walk on their own deck carries the rod's buttons, and the sea

@@ -53,6 +53,17 @@ export interface SkyLaw {
   /** How far a lookout who sees `rangeM` by day sees a ship under `daylight` (0 night to 1 day), `lit` or dark: the
    *  rules' own (crates/naval/src/night.rs). */
   nightSight(rangeM: number, daylight: number, lit: boolean): number;
+  /** The storms at sea over a grid `columns` by `rows` cells `cellM` wide from its north-west corner (x, y) at
+   *  `worldS` (crates/sky/src/sea_storm.rs): the storm at sea's threshold, and how hard the storm stands over each
+   *  cell's middle, row by row. A grid over 48 cells a side is refused, and answers none. */
+  seaStorms(
+    x: number,
+    y: number,
+    cellM: number,
+    columns: number,
+    rows: number,
+    worldS: number,
+  ): { readonly threshold: number; readonly cells: Float64Array } | null;
 }
 
 /** The way a wind (m/s east and south) blows toward, radians clockwise from north, as a swell's bearing runs. */
@@ -66,6 +77,7 @@ interface SkyExports {
   land_strikes(address: number, length: number): bigint;
   land_sea_wind(address: number, length: number): bigint;
   land_night_sight(address: number, length: number): bigint;
+  land_sea_storms(address: number, length: number): bigint;
   land_climates(): bigint;
 }
 
@@ -140,5 +152,9 @@ export async function startSkyLaw(moduleBytes: BufferSource): Promise<SkyLaw> {
       return [read[0] ?? 0, read[1] ?? 0];
     },
     nightSight: (rangeM, daylight, lit) => ask(exports.land_night_sight, [rangeM, daylight, lit ? 1 : 0])[0] ?? rangeM,
+    seaStorms: (x, y, cellM, columns, rows, worldS) => {
+      const read = ask(exports.land_sea_storms, [x, y, cellM, columns, rows, worldS]);
+      return read.length === columns * rows + 1 ? { threshold: read[0] ?? 1, cells: read.subarray(1) } : null;
+    },
   };
 }

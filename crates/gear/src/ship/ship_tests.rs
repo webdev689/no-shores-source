@@ -148,6 +148,25 @@ fn salvage_gives_ship_materials_and_its_modules_never_past_what_its_level_could_
 }
 
 #[test]
+fn a_storms_wrack_holds_heartwood_more_often_than_a_fights_piece_and_now_and_then_a_module() {
+    let (mut heartwood, mut fight, mut modules, mut commons) = (0, 0, 0, 0);
+    for tick in 0..3_000 {
+        let wrack = salvage(Source::Storm, 12, 1.0, &dice(tick));
+        heartwood += usize::from(wrack.materials.heartwood > 0);
+        modules += usize::from(wrack.module.is_some());
+        commons += usize::from(wrack.materials.timber + wrack.materials.canvas + wrack.materials.iron);
+        let piece = salvage(Source::Flotsam { rank: 2, chest: false }, 12, 1.0, &dice(tick));
+        fight += usize::from(piece.materials.heartwood > 0);
+    }
+    assert!(
+        (520..680).contains(&heartwood) && heartwood > fight * 3,
+        "one in five, a Major's piece one in 25: {heartwood} {fight}"
+    );
+    assert!((180..330).contains(&modules), "about one in twelve: {modules}");
+    assert!(commons >= 2 * 3_000, "two lots of commons each");
+}
+
+#[test]
 fn a_whole_coves_wreckage_holds_less_than_a_minor_ships_whole_lot_and_an_isles_more_and_better() {
     let lot = |source: Source, pieces: u64| {
         let (mut commons, mut modules, mut better, mut heartwood) = (0_u32, 0_u32, 0_u32, 0_u32);

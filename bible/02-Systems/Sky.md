@@ -3,6 +3,7 @@ type: system
 status: live
 code:
   - crates/sky/src/clock.rs#world_seconds
+  - client/src/sky/farStorms.ts#FarStorms
   - crates/sky/src/clock.rs#day_fraction
   - crates/sky/src/heavens.rs#heavens_at
   - crates/sky/src/heavens.rs#latitude_deg
@@ -66,6 +67,8 @@ the water's backdrop draws the sky from them, and the water reflects it.
   deck whose cover is the weather's: scattered puffs in fair weather, a closed grey deck when overcast. In a storm the
   deck is lower and darker. The key light lights the clouds, brighter on their side toward it, with a silver edge
   round the sun and darker undersides. At sunset they take the glow's colours, and at night the moon lights them.
+- **Far storms.** At sea each storm within sight stands on the horizon as a dark tower of cloud with rain hanging
+  under it and lightning inside, drifting with the storm field ([[Storms at Sea]]).
 - **Lightning** lights the sky and the clouds from within for the flash's moment, and the air and the land under
   them: the ground's light from above, what it throws back, and the haze. The water's reflection carries it.
 - **Haze and fog.** Distant land fades into the sky's colour near the horizon. The weather's fog adds its own density

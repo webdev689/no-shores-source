@@ -6,6 +6,7 @@ import type { Rect } from './heldMapLaw.ts';
 import { paintCard } from './mapRegions.ts';
 import type { Lettering } from './mapLayout.ts';
 import { type DotInk, type IsleInk, type Painter, paintLettering } from './mapLetters.ts';
+import type { StormInk } from './stormInks.ts';
 
 /** How far the ship's arrow reaches from its middle, units at the lettering's scale 1, with its parchment ring. */
 const ARROW_REACH = 12;
@@ -18,6 +19,8 @@ export interface SeaPainting {
   readonly isles: readonly IsleInk[];
   readonly others: readonly DotInk[];
   readonly hostiles?: readonly DotInk[];
+  /** The storms within 30 km of the ship, shaded under the lettering. */
+  readonly storms?: readonly StormInk[];
   readonly said: HoverSaid | null;
   readonly asked: ReturnType<typeof askLines> | null;
   readonly fonts: string;
@@ -46,9 +49,9 @@ export class SeaLettering {
     dpr: number,
     painting: SeaPainting,
   ): Painted {
-    const { lettering, isles, others, hostiles = [], said, asked, fonts, ink } = painting;
+    const { lettering, isles, others, hostiles = [], storms = [], said, asked, fonts, ink } = painting;
     const still = { ...lettering, ship: null };
-    const shown = [fonts, still, isles, others, hostiles, said, asked];
+    const shown = [fonts, still, isles, others, hostiles, storms, said, asked];
     const shape = JSON.stringify([picture.width, picture.height, inkAt, dpr, shown]);
     const arrow = lettering.ship;
     const sameArrow = JSON.stringify(arrow) === JSON.stringify(this.arrow);
@@ -62,7 +65,7 @@ export class SeaLettering {
       painter.rect(part.x, part.y, part.width, part.height);
       painter.clip();
     }
-    paintLettering(painter, picture, inkAt, dpr, lettering, isles, others, hostiles);
+    paintLettering(painter, picture, inkAt, dpr, lettering, isles, others, hostiles, storms);
     // While the prompt asks, it says what the pointer's words would.
     if (said?.card && !asked) paintCard(painter, said, [said.x, said.y], ink, lettering.scale);
     else if (said && !asked) paintHover(painter, said.line, said.x, said.y, ink, lettering.scale);

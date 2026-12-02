@@ -86,6 +86,31 @@ pub fn strikes_numbers(request: &[f64]) -> Vec<f64> {
         .collect()
 }
 
+/// The most cells a side of a grid of the storms at sea.
+pub const MOST_STORM_CELLS: f64 = 48.0;
+
+/// The storms at sea round a place (`sky::sea_storm`): a request is the grid's north-west corner x and y, its cells'
+/// width, its columns and rows (1 to `MOST_STORM_CELLS`), and world time; its answer the storm at sea's threshold, then
+/// how hard the storm stands over the middle of each cell, row by row. Nothing for numbers that are not one.
+#[must_use]
+pub fn sea_storms_numbers(request: &[f64]) -> Vec<f64> {
+    let &[x, y, cell, columns, rows, world] = request else { return Vec::new() };
+    let side = |count: f64| (1.0..=MOST_STORM_CELLS).contains(&count) && count == count.trunc();
+    if !request.iter().all(|number| number.is_finite()) || cell < 1.0 || !side(columns) || !side(rows) {
+        return Vec::new();
+    }
+    let (columns, rows) = (columns as u32, rows as u32);
+    let mut out = Vec::with_capacity((columns * rows) as usize + 1);
+    out.push(sky::sea_storm::STORM_AT_SEA);
+    for row in 0..rows {
+        for column in 0..columns {
+            let (east, south) = (x + (f64::from(column) + 0.5) * cell, y + (f64::from(row) + 0.5) * cell);
+            out.push(sky::sea_storm::storm_over_sea(east, south, world));
+        }
+    }
+    out
+}
+
 /// The climates' keys in their numbers' order, as JSON.
 #[must_use]
 pub fn climates_json() -> String {
@@ -107,6 +132,17 @@ mod tests {
         assert!(strikes_numbers(&[0.0, 0.0, 1e6, 0.0, 1.0, 0.0]).is_empty(), "too far a reach");
         assert!(strikes_numbers(&[0.0, 0.0, 1000.0, 0.0, 600.0, 0.0]).is_empty(), "too long a window");
         assert!(climates_json().contains("\"tundra\"") && climates_json().ends_with("\"sea\"]}"));
+    }
+
+    #[test]
+    fn the_storms_at_sea_are_the_rules_own_storm_cell_by_cell() {
+        let (x, y, world) = (2_000_000.0, 1_600_000.0, 1830.0);
+        let grid = sea_storms_numbers(&[x, y, 2_000.0, 3.0, 2.0, world]);
+        assert_eq!(grid.len(), 7);
+        assert_eq!(grid[0], sky::sea_storm::STORM_AT_SEA);
+        assert_eq!(grid[6], sky::sea_storm::storm_over_sea(x + 5_000.0, y + 3_000.0, world), "the last cell's middle");
+        assert!(sea_storms_numbers(&[x, y, 2_000.0, 49.0, 2.0, world]).is_empty(), "too wide a grid");
+        assert!(sea_storms_numbers(&[x, y, 0.5, 2.0, 2.0, world]).is_empty() && sea_storms_numbers(&[x]).is_empty());
     }
 
     #[test]

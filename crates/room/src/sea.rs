@@ -141,6 +141,8 @@ pub struct Sea {
     lessons: lessons::Lessons,
     strike: strike::Strike,
     events: events::SeaEvents,
+    tithe: tithe::Tithe,
+    storms: storms::Storms,
     /// The minute it is, counted from the Unix epoch, as the host sets it.
     pub minute: u64,
 }
@@ -182,6 +184,8 @@ impl Sea {
             lessons: lessons::Lessons::default(),
             strike: strike::Strike::new(layout),
             events: events::SeaEvents::default(),
+            tithe: tithe::Tithe::default(),
+            storms: storms::Storms::new(seed),
             minute: 0,
         }
     }
@@ -313,6 +317,7 @@ impl Sea {
         if let Some(berth) = self.berths.get_mut(&player) {
             berth.sailing = Some(Sailing { ship, course });
         }
+        self.run_from_hail(player);
         Ok(())
     }
 
@@ -433,6 +438,7 @@ impl Sea {
         self.tick_strike(&sank, time);
         self.tick_events(&sank, time);
         self.tick_decks();
+        self.tick_storms(world_s);
         let players: Vec<[f64; 2]> = self.ships().map(|(_, ship)| [ship.x, ship.y]).collect();
         // A clash, as a hostile ship, stays at sea for no player inside home waters.
         let past_home: Vec<[f64; 2]> = players.iter().copied().filter(|&at| !self.chart.home(at)).collect();
@@ -467,6 +473,7 @@ impl Sea {
             light_fight(&mut clash.fight, world_s);
             self.clashes.push(clash);
         }
+        self.tick_tithe(&mut met);
         let ships = self.keep_the_fleet(ships);
         let mut heave = |player| heave_to((&mut self.berths, &mut self.aboard, &mut self.harbour), player);
         let at_sea = (&mut self.clashes, &mut self.hostiles);
@@ -550,8 +557,12 @@ mod locked;
 mod ports;
 #[path = "sea_puts_in.rs"]
 mod puts_in;
+#[path = "sea_storms.rs"]
+pub mod storms;
 #[path = "sea_strike.rs"]
 pub mod strike;
+#[path = "sea_tithe.rs"]
+pub mod tithe;
 #[path = "sea_travel.rs"]
 pub mod travel;
 #[path = "sea_way.rs"]

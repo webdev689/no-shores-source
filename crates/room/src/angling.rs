@@ -19,8 +19,9 @@ pub const ROD_PUT_AWAY: u8 = 2;
 pub const STRAY_M: f64 = 1.0;
 /// How long an ended line stays told, ticks, so every page hears how it ended.
 pub const LINGER_TICKS: u64 = 90;
-/// How hard the sky's storm must stand over the water for the fish to bite as in a storm (`sky::weather::storm_at`).
-pub const STORM_HIGH: f64 = 0.5;
+/// How hard the sky's storm must stand over the water for the fish to bite as in a storm (`sky::weather::storm_at`):
+/// the storm at sea's own, so the Storm Marlin bites in the storm the sea room wears ships in.
+pub const STORM_HIGH: f64 = sky::sea_storm::STORM_AT_SEA;
 
 /// A player's line: the act, where their feet stood as they cast, the catch the room rolled as it landed, and once
 /// ended, its tick and whether the fish was the biggest of its kind yet.

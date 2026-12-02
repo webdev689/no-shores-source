@@ -118,10 +118,12 @@ pub enum Piece {
     Crate,
     Barrel,
     Chest,
+    /// A storm's find: a bundle of wrack, timbers lashed in tarred canvas (the sea room's `sea_storms`).
+    Wrack,
 }
 
 impl Piece {
-    /// The piece as every wire numbers it: 0 a crate, 1 a barrel, 2 a chest.
+    /// The piece as every wire numbers it: 0 a crate, 1 a barrel, 2 a chest, 3 a storm's wrack.
     #[must_use]
     pub fn number(self) -> u8 {
         self as u8

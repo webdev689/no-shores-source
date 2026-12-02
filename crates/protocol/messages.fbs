@@ -72,8 +72,8 @@ table Input {
 // the helm left (1), or taken again at the wheel (2), or a chase (3): the hostile ship it chases by that ship's number,
 // `chase`, 0 for none; or the helm left at the cabin's doors, back up from the cabin (4). Or an ask: its repair by a
 // port city (1), to board a captain who struck (2), to leave the captain's deck once its goals are met (3), or the held
-// map raised at the helm (4), told to a sailing lesson. A course asked with `travel` takes the ship anywhere at sea by
-// the held map (crates/room/src/sea_travel.rs).
+// map raised at the helm (4), told to a sailing lesson, or a Tithe ship's hail answered: its tenth paid (9) or refused
+// (10). A course asked with `travel` takes the ship anywhere at sea by the held map (crates/room/src/sea_travel.rs).
 table Course {
   points: [double];
   pace: ushort;
@@ -90,7 +90,7 @@ table Course {
 }
 
 // A piece of what floats at sea, kept for one player: theirs, its number, where it floats (x, y in metres) and what it
-// looks like (0 a crate, 1 a barrel, 2 a chest).
+// looks like (0 a crate, 1 a barrel, 2 a chest, 3 a storm's wrack).
 table Flotsam {
   player: uint;
   id: uint;
@@ -723,6 +723,19 @@ table Snapshot {
   // At sea, the sea strike on the Grey Tithe's flagship (SeaStrike); none in any other room, or a sea that does not
   // hold the day's Tithe water. The sea's public events ride `public_event`, their kinds after the land's.
   sea_strike: SeaStrike;
+  // At sea, the Grey Tithe ship hailing the player for its tenth (TitheHail); none while none hails them.
+  tithe_hail: TitheHail;
+}
+
+// A Tithe ship's hail (crates/room/src/sea_tithe.rs): the hailing ship's number, each count its tenth would take, as
+// three lists of one length (the count's group: 0 Aurem, 1 fragments, 2 Essence, 3 Fruit, 4 Shapes, 5 a resource,
+// 6 a ship's material, 7 a fish; its index in its group; how many), and the seconds left to pay or refuse.
+table TitheHail {
+  ship: uint;
+  groups: [ubyte];
+  indices: [ushort];
+  counts: [uint];
+  left: double;
 }
 
 // A player's line at the water (crates/room/src/angling.rs): whose it is, its act's numbers in the fishing crate's

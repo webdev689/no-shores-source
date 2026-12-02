@@ -238,6 +238,9 @@ fn open(
     if let Some(chest) = piece.chest {
         return chests::open_sea_chest(piece, chest, (&dice, difficulty, minute, clock), character);
     }
+    if piece.kind == Piece::Wrack {
+        return crate::sea::storms::open_find(piece, (&dice, difficulty, clock), character);
+    }
     let mut held = Held { salvage: ship_salvage(piece, difficulty, &dice, character), ..Held::default() };
     let Some(drop) = piece.drop else { return held };
     // The Atheric quests' finds and pieces of a sinking float in its first piece; a sea's drop is never weekly.

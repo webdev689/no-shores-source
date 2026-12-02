@@ -102,3 +102,25 @@ fn the_sea_by_weather_is_calm_in_a_roadstead_and_holds_to_its_fingerprint() {
     // built module for the same).
     assert_eq!(format!("{:016x}", sea_hash(&bytes, time)), crate::door_tests::pinned("sea.world"));
 }
+
+/// Points across a storm at sea at a moment of 2026, the sky's storm past 0.9 at their middle (watersRules.test.ts
+/// asks the built module for the same).
+pub fn storm_points() -> Vec<f64> {
+    (0..40)
+        .flat_map(|step| [4_690_390.125 + 1_000.5 * f64::from(step), 1_878_395.75 + 800.25 * f64::from(step)])
+        .collect()
+}
+
+#[test]
+fn the_swell_rises_under_a_storm_at_sea_and_holds_to_its_fingerprint() {
+    use crate::sea_door::{sea_hash, swell_json};
+    open_world();
+    let time = 1_790_000_123.25;
+    let points = storm_points();
+    let swell: Value = serde_json::from_str(&swell_json(points[40], points[41], time)).unwrap();
+    assert!(swell["state"].as_f64().unwrap() >= 0.65, "{swell}");
+    let world = world::weather::air_at(points[40], points[41], time).state;
+    assert!(world < swell["state"].as_f64().unwrap(), "the storm, not the world's sea, raised it: {world}");
+    let bytes: Vec<u8> = points.iter().flat_map(|number| number.to_le_bytes()).collect();
+    assert_eq!(format!("{:016x}", sea_hash(&bytes, time)), crate::door_tests::pinned("sea.storm"));
+}

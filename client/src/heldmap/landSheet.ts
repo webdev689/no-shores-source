@@ -2,6 +2,7 @@
 // gathers it from the node (game/landMap.ts); landLetters.ts paints it on the parchment.
 import type { Point2 } from '../overworld/ground.ts';
 import type { LandGlyph } from './landGlyphs.ts';
+import type { StormMark } from './stormInks.ts';
 
 /** A rectangle on the ground, its four corners in turn. */
 export type Quad = readonly [Point2, Point2, Point2, Point2];
@@ -15,8 +16,9 @@ export type Segment = readonly [Point2, Point2];
 export interface MapMarks {
   readonly others: readonly { readonly at: Point2; readonly company: boolean }[];
   readonly events: readonly { readonly at: Point2; readonly name: string; readonly clock: string }[];
-  /** At sea, the hostile ships in the water the ship lies in. */
+  /** At sea, the hostile ships in the water the ship lies in, and the storms within 30 km of the ship. */
   readonly hostiles?: readonly { readonly at: Point2 }[];
+  readonly storms?: readonly StormMark[];
 }
 
 export interface LandMark {

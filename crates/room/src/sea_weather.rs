@@ -1,10 +1,11 @@
 //! The weather a fight at sea is fought in: the swell and the wind where it began, at the world time it began, kept
 //! while it lasts. A room counts its own ticks; the world time it opened at, handed in by its host, sets them in the
-//! world's weather: the swell's by `world::weather`, the wind's by the sky's (`sky::weather`).
+//! world's weather: the swell's by `world::weather`, raised under the sky's storms (`sky::sea_storm`), the wind's by
+//! the sky's (`sky::weather`).
 
 use crate::sea::{Coast, on_land};
 use crate::winds::epoch_of;
-use land::sea::{FULL_DEPTH_M, SEED, SeaHere, Swell};
+use land::sea::{FULL_DEPTH_M, SEED, Swell};
 use sailing::waters::{Spot, Waters, sea_wind_at};
 use world::geometry::Point;
 use world::layout::Layout;
@@ -31,7 +32,7 @@ impl SeaWeather {
     #[must_use]
     pub fn at(&self, at: [f64; 2], time: f64) -> (Swell, [f64; 2]) {
         let world_s = self.world_start_s + time;
-        let here = SeaHere::at(&self.waters, &self.roadsteads, at[0], at[1], world_s);
+        let here = sky::sea_storm::sea_here(&self.waters, &self.roadsteads, at[0], at[1], world_s);
         (Swell::under(SEED, &here), sky_wind(at, world_s))
     }
 }
@@ -40,8 +41,8 @@ impl SeaWeather {
 /// room's, which has no coast.
 #[must_use]
 pub fn open_sea_at(at: [f64; 2], world_time_s: f64) -> (Swell, [f64; 2]) {
-    let air = world::weather::air_at(at[0], at[1], world_time_s);
-    (Swell::under(SEED, &SeaHere::open_sea(&air)), sky_wind(at, world_time_s))
+    let here = sky::sea_storm::open_sea_here(at[0], at[1], world_time_s);
+    (Swell::under(SEED, &here), sky_wind(at, world_time_s))
 }
 
 /// The sails' wind at world point `at` at `unix_s`, seconds since the Unix epoch: the sky's, on its own clock.

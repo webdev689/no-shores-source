@@ -225,6 +225,7 @@ const HOSTILES: [Hostile; 1] = [Hostile {
     heading: 1.5,
     bold: true,
     quarry: None,
+    levies: false,
 }];
 
 /// Deep, still water everywhere.

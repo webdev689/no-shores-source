@@ -280,6 +280,8 @@ pub fn input(player: PlayerId, bytes: &[u8]) -> i32 {
                     sea.charted(player);
                     return TAKEN;
                 }
+                Ok(SeaInput::PayTenth) => return if sea.pay_tenth(player).is_ok() { TAKEN } else { REFUSED },
+                Ok(SeaInput::RefuseTenth) => return if sea.refuse_tenth(player).is_ok() { TAKEN } else { REFUSED },
                 Ok(helm @ (SeaInput::LeaveHelm | SeaInput::LeaveHelmAtCabin | SeaInput::TakeHelm)) => {
                     let asked = match helm {
                         SeaInput::LeaveHelm => sea.leave_helm(player),
@@ -514,3 +516,5 @@ mod garrison_door_tests;
 mod load_tests;
 #[cfg(test)]
 mod public_door_tests;
+#[cfg(test)]
+mod tithe_door_tests;

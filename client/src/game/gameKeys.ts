@@ -130,7 +130,9 @@ export function listenForControls(game: Controlled): void {
                 : '';
     if (playing.helmMap.key(mapKey)) return;
     if (deckKey(acts, escape, sailing ? sea : null, game.respawn)) return;
-    // A landing's confirmation standing at sea is answered first: Enter yes, Escape no.
+    // A Tithe ship's hail is answered first: Enter pays, Escape refuses; then a landing's confirmation, Enter yes.
+    const hailed = sailing && game.landings.hail.standing;
+    if (hailed && (escape || acts('confirm'))) return game.landings.hail.answer(sea, !escape);
     if (sailing && game.landings.asking && (escape || acts('confirm'))) return game.landings.answer(!escape);
     // A piece of decoration being placed is let go first, and nothing opens.
     if (escape && placingNow() && !overGame()) return letGo();

@@ -1,15 +1,17 @@
 // What a ship sunk leaves on the water: crates, barrels and, for an Elite or greater, a chest, each laid by the fight
-// where it went down and bobbing there until it is gathered or the fight is over.
+// where it went down and bobbing there until it is gathered or the fight is over; and the look of a storm's wrack.
 import type { Mark } from './effects.ts';
 import type { MarkShape } from './markView.ts';
 
-export type FlotsamItem = 'crate' | 'barrel' | 'chest';
+export type FlotsamItem = 'crate' | 'barrel' | 'chest' | 'wrack';
 
 /** How each floats: its shape, its size (metres, a cube's half side, a drum's radius) and its timber. */
 const LOOKS: Readonly<Record<FlotsamItem, { shape: MarkShape; radius: number; colour: Mark['colour'] }>> = {
   crate: { shape: 'box', radius: 0.35, colour: [0.58, 0.42, 0.24] },
   barrel: { shape: 'drum', radius: 0.3, colour: [0.42, 0.27, 0.14] },
   chest: { shape: 'chest', radius: 0.35, colour: [0.3, 0.17, 0.09] },
+  // A storm's find, its timbers lashed in tarred canvas: one never lies in a fight, but is drawn as one would be.
+  wrack: { shape: 'box', radius: 0.45, colour: [0.16, 0.14, 0.11] },
 };
 /** Each rides this far up and down (metres), once in this long (seconds), and swings about this far (radians). */
 const BOB_M = 0.12;

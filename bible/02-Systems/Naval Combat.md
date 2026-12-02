@@ -517,6 +517,9 @@ ashore ([[Server]], "Parked ships") is out of play: no hostile ship sights, chas
 - **The Harbourmaster's hulk** (`sea_lessons.rs`): the struck Tithe Sloop moored off Overlook, fought alone on the
   opening's gunnery lesson ([[Quests]], "The lessons").
 
+- **The tenth.** A Minor or Major Tithe ship a roll sent levies the Tithe's tenth: it hails the player it comes for
+  before it fights them, and they pay, run or fight ([[The Tithe's Tenth]]). A storm's find floats as a piece of its
+  own, a bundle of wrack (kind 3, [[Storms at Sea]]).
 - **Who comes.** Each player at sea rolls half a minute after reaching the water and then every 30 to 70 s
   ([[Hostile Ships and Islands Show on the Sea Map, Travel Goes Anywhere at Sea, and Home Waters End 10 km Out]]); a
   roll that falls due while they fight comes as the fight ends. A travel, in the ship's own water or to another, leaves
