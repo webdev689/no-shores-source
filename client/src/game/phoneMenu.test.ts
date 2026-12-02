@@ -199,3 +199,165 @@ test("on a phone the menu stands inside the screen's safe area, clear of a notch
     }
   }
 });
+
+/** The four phones the menu is measured on, upright and sideways. */
+const SIZES = [
+  [390, 844],
+  [844, 390],
+  [360, 640],
+  [640, 360],
+] as const;
+
+/** On the phone `width` by `height`, how much of the view each page's chrome takes: the view less what shows of the
+ *  page's content (the body; in Settings its panel), as a share of the view's area. */
+function chromeShares(width: number, height: number): Record<string, number> {
+  const was = { ...PHONE };
+  Object.assign(PHONE, { on: true, width, height, upright: height >= width, inward: 1 });
+  try {
+    const { ui, open } = phoneMenu(width, height);
+    const share = (id: string) => {
+      const laid = ui.laid.find((each) => each.node.id === id);
+      assert.ok(laid, `${width}x${height}: ${id} laid`);
+      // What shows of it: a panel taller than its room scrolls, clipped.
+      const { box, clip } = laid;
+      const across = Math.min(box.x + box.width, clip.x + clip.width) - Math.max(box.x, clip.x);
+      const down = Math.min(box.y + box.height, clip.y + clip.height) - Math.max(box.y, clip.y);
+      return Math.round((1 - (across * down) / (width * height)) * 100) / 100;
+    };
+    const shares: Record<string, number> = {};
+    for (const view of ['character', 'inventory', 'compendium', 'settings'] as const) {
+      open(view);
+      shares[view] = share(view === 'settings' ? 'settings-list' : 'gear-body');
+    }
+    return shares;
+  } finally {
+    Object.assign(PHONE, was);
+  }
+}
+
+/** The chrome's share of each view as the menu was laid before its tabs became one strip, its banner the Character
+ *  tab's alone, and Settings' tabs a strip with its exits at Account's foot. */
+const CHROME_BEFORE: Record<string, Record<string, number>> = {
+  '390x844': { character: 0.44, inventory: 0.44, compendium: 0.44, settings: 0.61 },
+  '844x390': { character: 0.5, inventory: 0.5, compendium: 0.5, settings: 0.67 },
+  '360x640': { character: 0.56, inventory: 0.56, compendium: 0.56, settings: 0.76 },
+  '640x360': { character: 0.54, inventory: 0.54, compendium: 0.54, settings: 0.73 },
+};
+
+test("on a phone the menu's chrome leaves the content the room, upright and sideways", () => {
+  for (const [width, height] of SIZES) {
+    const shares = chromeShares(width, height);
+    for (const [view, share] of Object.entries(shares)) {
+      const before = CHROME_BEFORE[`${width}x${height}`]?.[view] ?? 0;
+      // The Character tab keeps its banner; every other page takes back at least a tenth of the view.
+      const most = view === 'character' ? before : before - 0.1;
+      assert.ok(share <= most, `${width}x${height} ${view}: chrome ${share}, before ${before}`);
+    }
+  }
+});
+
+test("on a phone the menu's tabs are one row a finger scrolls, every tab one width, the chosen brought into view", () => {
+  for (const [width, height] of SIZES) {
+    const was = { ...PHONE };
+    Object.assign(PHONE, { on: true, width, height, upright: height >= width, inward: 1 });
+    try {
+      const { ui, open } = phoneMenu(width, height);
+      for (const view of ['settings', 'character', 'guild'] as const) {
+        open(view);
+        const strip = ui.boxOf('gear-tabs');
+        const boxes = TABS.map((tab) => ui.boxOf(`tab-${tab}`));
+        assert.ok(strip && boxes.every(Boolean), `${width}x${height}: the strip and its tabs`);
+        assert.equal(new Set(boxes.map((box) => box?.y)).size, 1, `${width}x${height}: one row`);
+        assert.equal(new Set(boxes.map((box) => box?.width)).size, 1, `${width}x${height}: one width`);
+        const shown = ui.boxOf(`tab-${view}`);
+        assert.ok(
+          shown && shown.x >= strip.x && shown.x + shown.width <= strip.x + strip.width,
+          `${width}x${height}: ${view} in view`,
+        );
+      }
+    } finally {
+      Object.assign(PHONE, was);
+    }
+  }
+});
+
+test("on a phone a keeper's window names the keeper once, its title in the window's middle, the wares the lower half", () => {
+  for (const [width, height] of SIZES.filter(([across, down]) => down > across)) {
+    const was = { ...PHONE };
+    Object.assign(PHONE, { on: true, width, height, upright: true, inward: 1 });
+    try {
+      const { ui, open } = phoneMenu(width, height);
+      open('weaponsmith');
+      const named = wordsOf(ui.laid).filter((said) => /weaponsmith/i.test(said) && !/^weaponsmith's/i.test(said));
+      assert.equal(named.length, 1, `${width}x${height}: ${JSON.stringify(named)}`);
+      const title = ui.laid.find((each) => each.node.text && /weaponsmith/i.test(String(each.node.text.words)));
+      const window = ui.boxOf('gear-screen');
+      assert.ok(title && window);
+      const middle = title.box.x + title.box.width / 2;
+      assert.ok(Math.abs(middle - (window.x + window.width / 2)) <= 4, `${width}x${height}: title at ${middle}`);
+      const rows = ui.boxOf('npc-rows');
+      const body = ui.boxOf('gear-body');
+      // The lower half of the body (on the smallest phone, as near it as the keeper's crest allows).
+      const share = height >= 844 ? 0.5 : 0.56;
+      assert.ok(
+        rows && body && rows.y - body.y <= body.height * share,
+        `${width}x${height}: the wares from ${rows?.y}`,
+      );
+    } finally {
+      Object.assign(PHONE, was);
+    }
+  }
+});
+
+test("on a phone a window's pieces share one left edge, its frame 8 px in, its grids fill their width, more is faded", () => {
+  for (const [width, height] of SIZES) {
+    const was = { ...PHONE };
+    const safe =
+      height > width ? { top: 47, right: 0, bottom: 34, left: 0 } : { top: 0, right: 47, bottom: 21, left: 47 };
+    Object.assign(PHONE, { on: true, width, height, upright: height >= width, inward: 1, safe });
+    try {
+      const { ui, open } = phoneMenu(width, height);
+      open('character');
+      const window = ui.boxOf('gear-screen');
+      assert.ok(window, `${width}x${height}`);
+      assert.deepEqual([window.x, window.y], [safe.left + 8, safe.top + 8], `${width}x${height}: the frame 8 px in`);
+      const edge = (id: string) => ui.boxOf(id)?.x;
+      const content = (ui.boxOf('gear-body')?.x ?? 0) + 12;
+      if (height >= 480) assert.equal(edge('gear-banner'), content, `${width}x${height}: the banner's edge`);
+      assert.equal(edge('tab-character'), content, `${width}x${height}: the tabs' edge`);
+      open('inventory');
+      const held = ui.boxOf('gear-held');
+      assert.ok(held, `${width}x${height}: the page held`);
+      const rows = new Map<number, { right: number; count: number }>();
+      for (const each of ui.laid)
+        // The inventory's tiles, 64 px a side.
+        if (each.node.width === 64 && each.node.height === 64) {
+          const row = rows.get(each.box.y) ?? { right: 0, count: 0 };
+          rows.set(each.box.y, { right: Math.max(row.right, each.box.x + each.box.width), count: row.count + 1 });
+        }
+      assert.ok(rows.size >= 3, `${width}x${height}: the grids' rows found`);
+      // Every full row (a grid's last may hold fewer) ends at the page's edge.
+      const most = Math.max(...[...rows.values()].map((row) => row.count));
+      for (const [row, { right }] of [...rows].filter(([, { count }]) => count === most))
+        assert.ok(held.x + held.width - right <= 6, `${width}x${height}: a grid's row at ${row} ends ${right}`);
+      // Scrolled content says there is more where it runs on below.
+      const body = ui.boxOf('gear-body');
+      if (body && held.y + held.height > body.y + body.height + 1)
+        assert.ok(ui.boxOf('gear-body-fade-foot'), `${width}x${height}: a fade at the foot`);
+      open('compendium');
+      const books = ui.laid.filter((each) => each.node.id?.match(/^compendium-tab-[a-z]+$/));
+      const right = Math.max(...books.map((each) => each.box.x + each.box.width));
+      const tabs = ui.boxOf('compendium-tabs');
+      assert.ok(
+        tabs && tabs.x + tabs.width - right <= 6,
+        `${width}x${height}: the books end ${right} of ${JSON.stringify(tabs)}`,
+      );
+      for (const book of books) {
+        const name = ui.laid.find((each) => each.parent === book && each.node.text && each.box.width > 30);
+        if (name) assert.ok(name.box.x - book.box.x >= 8, `${width}x${height}: ${book.node.id}'s name 8 px in`);
+      }
+    } finally {
+      Object.assign(PHONE, was);
+    }
+  }
+});

@@ -10,7 +10,8 @@ import { FILLS } from '../plus/tones.ts';
 import type { FighterView } from '../rules/fighters.ts';
 import { announce } from '../ui/announce.ts';
 import type { Node } from '../ui/node.ts';
-import { type Face, widthOf } from '../ui/text.ts';
+import { type Face, letterSpacing, widthOf } from '../ui/text.ts';
+import { PHONE } from '../player/phone.ts';
 import { edges, paintBox, type Pen, thinBarNode } from './barDraw.ts';
 import { felled } from './vitals.ts';
 
@@ -125,6 +126,8 @@ export class GraceFelled {
       children: [
         ruled && rule(),
         {
+          // On a phone, the space after its last letter matched before its first, so its letters stand in the middle.
+          ...(PHONE.on && { padding: [0, 0, 0, letterSpacing(size * zoom, TRACKING)] as const }),
           text: {
             words: WORDS,
             size: size * zoom,

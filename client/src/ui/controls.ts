@@ -3,9 +3,27 @@
 import { TONES } from '../plus/tones.ts';
 import type { Node } from './node.ts';
 import type { Interface } from './ui.ts';
+import { colourOf } from './quads.ts';
 
 /** The tallest a choice's open list stands before it scrolls, CSS pixels. */
 const LIST_HEIGHT = 240;
+
+/** A list's caret as a phone draws it: a chevron of 7, 5, 3 and 1 pixels, pointing down, or up while the list is open;
+ *  a computer's is the letter. */
+function caretNode(open: boolean): Node {
+  return {
+    width: 7,
+    height: 4,
+    draw: (ui, box, scale, clip, fade) => {
+      const [red, green, blue, alpha] = colourOf(TONES.word);
+      for (let row = 0; row < 4; row++) {
+        const wide = 7 - 2 * (open ? 3 - row : row);
+        const [x, y] = [box.x + ((7 - wide) / 2) * scale, box.y + row * scale];
+        ui.quads.add({ x, y, width: wide * scale, height: scale }, [red, green, blue, alpha * fade], clip);
+      }
+    },
+  };
+}
 
 /** A press with words, in the kit's `role`; `run` when it is pressed. */
 export function button(
@@ -129,7 +147,9 @@ export function choice(
       label: words,
       children: [
         { text: { words }, width: 'grow' },
-        { text: { words: open ? '^' : 'v' } },
+        ui.thumbs > 0
+          ? { height: 'grow', alignY: 'center', children: [caretNode(open)] }
+          : { text: { words: open ? '^' : 'v' } },
         open && {
           id: `${id}:list`,
           role: 'panel',

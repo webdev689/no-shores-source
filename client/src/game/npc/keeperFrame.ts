@@ -4,6 +4,7 @@
 // over a thin white rule, and a line about them in small dim words; at the top right their crest (an emblem in a
 // diamond with a bar running from it, the bar's name over its far end) with the player's currencies under it; and the
 // screen's own body at the right. On a phone the keeper stands over the rest, a third of its height.
+import { PHONE } from '../../player/phone.ts';
 import type { Child, Node } from '../../ui/node.ts';
 import { INK, rgba, words } from '../gearNodes.ts';
 
@@ -44,7 +45,8 @@ export function stageOf(room: { readonly width: number; readonly height: number 
   const narrow = room.width < NARROW;
   const width = narrow ? room.width : Math.floor(room.width * STAGE_SHARE);
   // A small phone's keeper stands in a quarter, so the wares under them keep room to scroll.
-  const height = narrow ? Math.floor(room.height / (room.height < 560 ? 4 : 3)) : room.height;
+  // On a phone a fifth of the room, so the wares have about the lower half.
+  const height = narrow ? Math.floor(room.height / (PHONE.on ? 5 : room.height < 560 ? 4 : 3)) : room.height;
   return { narrow, width, height };
 }
 
@@ -156,7 +158,8 @@ export function nameBlock(
     maxWidth: width,
     children: [
       words(parts.role.toUpperCase(), text, 'rgba(239,232,214,0.86)', { tracking: 4 }),
-      {
+      // No name where the window's top line holds it (a phone's).
+      parts.name !== '' && {
         direction: 'column',
         gap: text > 1 ? 4 : 3,
         children: [

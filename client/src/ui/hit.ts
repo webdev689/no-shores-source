@@ -43,20 +43,22 @@ export function scrolledAt(
   y: number,
   rolled: number,
   scrolls: Map<string, number>,
+  across = false,
 ): boolean {
   for (let each = hitAt(laid, x, y); each; each = each.parent) {
     const id = each.node.id;
-    if (each.node.scroll && id) {
+    if (each.node.scroll && (each.node.scroll === 'across') === across && id) {
       scrolls.set(id, keptIn(each, (scrolls.get(id) ?? 0) + rolled));
       return true;
     }
   }
-  return hitAt(laid, x, y) !== null;
+  // Across, only a row that scrolls so takes the drag: a slider slid takes it otherwise.
+  return !across && hitAt(laid, x, y) !== null;
 }
 
-/** A scroll of `laid` kept within what it holds. */
+/** A scroll of `laid` kept within what it holds, across for a row that scrolls across. */
 export const keptIn = (laid: Laid, scroll: number): number =>
-  Math.max(0, Math.min(scroll, laid.content - laid.box.height));
+  Math.max(0, Math.min(scroll, laid.content - (laid.node.scroll === 'across' ? laid.box.width : laid.box.height)));
 
 /** Whether any of the pointer's presses `downs` (what each hit) fell on something neither `id` nor inside it. */
 export function pressedOutside(downs: readonly (Laid | null)[], id: string): boolean {

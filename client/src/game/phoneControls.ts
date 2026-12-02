@@ -287,6 +287,8 @@ export class PhoneControls {
         minHeight: least,
         alignY: 'center',
         float: { to: 'screen', at: [0.5, 0], anchor: [0.5, 0], y: under, z: 2 },
+        // One width with Respawn over it.
+        ...(respawn && { width: respawn.width }),
         children: [said('Follow next')],
       });
     if (where !== null) children.push(...this.top(width, height, where, press));

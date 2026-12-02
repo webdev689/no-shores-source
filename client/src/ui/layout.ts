@@ -355,7 +355,9 @@ function shareWidths(item: Item, view: Box, safe: Box): void {
   const { node, pad } = item;
   const room = Math.max(0, item.w - pad[1] - pad[3]);
   const row = node.direction !== 'column';
-  if (row && !node.wrap) shareMain(item.kids, room, node.gap ?? 0, 'w', true);
+  // A row that scrolls across keeps its children's widths, however many.
+  if (node.scroll === 'across') for (const kid of item.kids) crossSize(kid, room, 'w', false);
+  else if (row && !node.wrap) shareMain(item.kids, room, node.gap ?? 0, 'w', true);
   else for (const kid of item.kids) crossSize(kid, room, 'w', true);
   for (const kid of item.floats) crossSize(kid, floatRoom(kid, view, safe, 'w') ?? item.w, 'w', true);
   eachKid(item, (kid) => shareWidths(kid, view, safe));
@@ -395,7 +397,7 @@ function fitHeights(face: Face, item: Item): void {
     fit += down;
     least += down;
   }
-  if (node.clip || node.scroll) least = down;
+  if (node.clip || node.scroll === true) least = down;
   item.h = clamp(fit, node.minHeight, node.maxHeight);
   item.least = clamp(Math.min(least, item.h), node.minHeight, node.maxHeight);
 }
@@ -465,6 +467,7 @@ function place(
   const gap = node.gap ?? 0;
   const column = node.direction === 'column';
   const asked = node.scroll && node.id ? (context.scrollOf?.(node.id) ?? 0) : 0;
+  const across = node.scroll === 'across' && !column;
   const lines = node.wrap && !column ? wrappedRows(item) : null;
   const main = total(item.kids, column ? 'h' : 'w') + gap * Math.max(0, item.kids.length - 1);
   // What a node holds is as tall as its rows, its column, or its row's tallest; it scrolls up and down either way.
@@ -474,7 +477,9 @@ function place(
       ? main
       : most(item.kids, 'h');
   // Scrolled no further than its end as it lies now: what it holds may have shrunk since the scroll was kept.
-  const scrolled = Math.max(0, Math.min(asked, content + pad[0] + pad[2] - item.h));
+  const scrolled = across
+    ? Math.max(0, Math.min(asked, main + pad[1] + pad[3] - item.w))
+    : Math.max(0, Math.min(asked, content + pad[0] + pad[2] - item.h));
   if (lines) {
     let top = 0;
     for (const line of lines) {
@@ -496,13 +501,14 @@ function place(
         kid.y = inner.y + along - scrolled;
         along += kid.h + gap;
       } else {
-        kid.x = inner.x + along;
-        kid.y = inner.y + startOf(node.alignY, inner.height - kid.h) - scrolled;
+        kid.x = inner.x + along - (across ? scrolled : 0);
+        kid.y = inner.y + startOf(node.alignY, inner.height - kid.h) - (across ? 0 : scrolled);
         along += kid.w + gap;
       }
     }
   }
-  item.content = content + pad[0] + pad[2];
+  // Across, what it holds is as wide as its row.
+  item.content = across ? main + pad[1] + pad[3] : content + pad[0] + pad[2];
   const fade = (parent?.fade ?? 1) * (node.opacity ?? 1);
   const laid: Laid = { node, box, clip, z, lines: item.lines, content: item.content, fade, parent };
   out.push({ laid, order: out.length });

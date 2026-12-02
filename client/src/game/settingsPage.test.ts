@@ -469,3 +469,24 @@ test('on a phone the dialogue waits for a tap, and Controls says so; a computer 
     PHONE.on = false;
   }
 });
+
+test("on a phone Settings' lists are one width, their edges lined up down the panel, each with a drawn caret", () => {
+  const was = { ...PHONE };
+  PHONE.on = true;
+  try {
+    const page = settingsAt('gameplay', null, fakePage().page, { width: 390, height: 844 });
+    page.ui.thumbs = 44;
+    page.frame();
+    page.frame();
+    const boxes = ['helmet', 'phone-vibration', 'phone-left-handed', 'phone-camera', 'phone-buttons'].map((id) => {
+      const box = page.ui.boxOf(id);
+      assert.ok(box, `${id} laid`);
+      return box;
+    });
+    const [first] = boxes;
+    for (const box of boxes) assert.deepEqual([box.x, box.width], [first?.x, first?.width], 'one width, one edge');
+    assert.ok(!/\| v \|/.test(page.shows()) && !/ v$/.test(page.shows()), 'no letter v for a caret');
+  } finally {
+    Object.assign(PHONE, was);
+  }
+});

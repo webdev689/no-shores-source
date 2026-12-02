@@ -5,6 +5,7 @@
 import { VITAL_SIZES } from '../plus/barFrame.ts';
 import { compassWidth, phoneSide, vitalsDepth } from '../combat/hudLayout.ts';
 import { PHONE_EDGE, railOf, safeOf } from '../player/phoneLayout.ts';
+import { letterSpacing, widthOf } from '../ui/text.ts';
 import { PHONE } from '../player/phone.ts';
 import { NOTICE_LOOK, type NoticeRow, slidIn } from '../plus/notices.ts';
 import { TONES } from '../plus/tones.ts';
@@ -171,6 +172,10 @@ function ruleDrawn(left: boolean): Drawing {
  *  Respawn comes (`offered` false: a darkness zone, an ally reviving the player, a place that stands its fallen). */
 export function deathNode(ui: Interface, shown: DeathShown, respawn: () => void, still: boolean): Node {
   const rule = Math.round(Math.min(RULE_MOST, ui.size.width * 0.2));
+  // A phone's view too narrow for a rule of some length either side of the word drops both, so the word stands whole
+  // in its middle.
+  const room = ui.size.width - ui.safe.left - ui.safe.right - 2 * PHONE_EDGE;
+  const bare = PHONE.on && widthOf(ui.renderer.face, shown.title, 4, 10) + 2 * (22 + RULE_HIGH * 2) > room;
   // Respawn's face fills left to right as its wait runs out; still, it stands as it is.
   const filling = !still && !shown.canRespawn && shown.waited > 0;
   const fill: Drawing = (renderer, box, scale, clip, fade) =>
@@ -192,10 +197,16 @@ export function deathNode(ui: Interface, shown: DeathShown, respawn: () => void,
         alignY: 'center',
         gap: 22,
         through: true,
+        // On a phone, its ornaments a margin in from the safe area's sides.
+        padding: [0, PHONE.on ? PHONE_EDGE : 0],
         children: [
-          { id: 'death-rule-left', width: 'grow', maxWidth: rule, height: RULE_HIGH, draw: ruleDrawn(true) },
-          said(shown.title, { size: 4, colour: BONE, tracking: 10, edge: 'halo' }),
-          { id: 'death-rule-right', width: 'grow', maxWidth: rule, height: RULE_HIGH, draw: ruleDrawn(false) },
+          !bare && { id: 'death-rule-left', width: 'grow', maxWidth: rule, height: RULE_HIGH, draw: ruleDrawn(true) },
+          {
+            ...said(shown.title, { size: 4, colour: BONE, tracking: 10, edge: 'halo' }),
+            // The space after its last letter matched before its first, so its letters stand in the middle.
+            ...(PHONE.on && { padding: [0, 0, 0, letterSpacing(4, 10)] }),
+          },
+          !bare && { id: 'death-rule-right', width: 'grow', maxWidth: rule, height: RULE_HIGH, draw: ruleDrawn(false) },
         ],
       },
       shown.cause !== null && { through: true, children: [said(shown.cause, { colour: BONE, edge: 'halo' })] },

@@ -20,6 +20,7 @@ import { PHONE } from '../player/phone.ts';
 import { fillNode } from './gearHold.ts';
 import { INK, words } from './gearNodes.ts';
 import { CREDITS_BACK, creditsNode } from './settingsCredits.ts';
+import { scrollFades } from './scrollFades.ts';
 import type { PlainContext } from './menuPage.ts';
 import { PRESS_PADDING, answerNode, headingNode, hintNode } from './menuPages.ts';
 import { REBINDING, type Rebinding } from './rebinding.ts';
@@ -208,6 +209,7 @@ export class Settings {
     const body = this.credits
       ? creditsNode(context, this.page, () => this.toCredits(false))
       : this.tabNode(context, () => this.toCredits(true));
+    if (PHONE.on) return this.phoneNode(context, body);
     const stacked = room.width < STACK_BELOW;
     const tabs = SETTINGS_TABS.map(({ id, name }) =>
       tabPress(context, `settings-${id}`, name, id === this.tab, stacked, () => this.show(id)),
@@ -261,6 +263,59 @@ export class Settings {
           children: [...tabs, { height: 'grow' }, said, ...exits],
         },
         panel,
+      ],
+    };
+  }
+
+  /** The page on a phone: its tabs one strip a finger scrolls across, every tab one width, as the menu's own; the tab's
+   *  panel under it the rest of the room; and the exits apart at the foot of Account, never a slip from a tab. */
+  private phoneNode(context: PlainContext, body: Node): Node {
+    const { ui, room } = context;
+    const each = Math.max(...SETTINGS_TABS.map(({ name }) => ui.renderer.measure(name.toUpperCase(), 1))) + 2 * 16;
+    const tabs = SETTINGS_TABS.map(({ id, name }) => ({
+      ...tabPress(context, `settings-${id}`, name, id === this.tab, true, () => this.show(id)),
+      width: Math.ceil(each),
+      alignX: 'center' as const,
+    }));
+    const last = `settings-${SETTINGS_TABS[SETTINGS_TABS.length - 1]?.id ?? ''}`;
+    const exits = this.tab === 'account' && !this.credits ? this.exits(context, false) : [];
+    return {
+      id: 'page-settings',
+      width: 'grow',
+      height: room.height,
+      direction: 'column',
+      gap: 8,
+      children: [
+        {
+          id: 'settings-tabs',
+          width: 'grow',
+          scroll: 'across',
+          gap: 4,
+          children: [...tabs, ...scrollFades(ui, 'settings-tabs', ['settings-graphics', last], true)],
+        },
+        this.said !== '' && answerNode(this.said),
+        {
+          id: LIST,
+          role: 'panel',
+          width: 'grow',
+          height: 'grow',
+          scroll: true,
+          direction: 'column',
+          padding: [14, 14],
+          children: [
+            { id: `${LIST}-held`, width: 'grow', direction: 'column', gap: 6, children: [body] },
+            // Apart from the account's own presses by a rule and a gap.
+            exits.length > 0 && {
+              id: 'settings-exits',
+              width: 'grow',
+              direction: 'column',
+              gap: 6,
+              padding: [18, 0, 0, 0],
+              children: [{ width: 'grow', height: 1, fill: 'rgba(163,152,128,0.26)' }, { height: 10 }, ...exits],
+            },
+            ...scrollFades(ui, LIST, [`${LIST}-held`, exits.length > 0 ? 'settings-exits' : `${LIST}-held`]),
+          ],
+        },
       ],
     };
   }
@@ -329,15 +384,25 @@ function tabPress(
   };
 }
 
-/** A setting's row: its name, then its control and anything after it. */
-const settingRow = (name: string, ...children: Child[]): Node => ({
-  width: 'grow',
-  gap: 14,
-  alignY: 'center',
-  // On a phone's narrow panel what is set goes under its name.
-  wrap: true,
-  children: [{ minWidth: 120, ...words(name, 1, INK.word) }, ...children],
-});
+/** How wide a list's press stands in a row on a phone, every one alike, so their edges line up down the column. */
+const CHOICE_PX = 160;
+
+/** A setting's row: its name, then its control and anything after it; on a phone the name takes the room left, each
+ *  list's press one width at the row's end. */
+function settingRow(name: string, ...children: Child[]): Node {
+  const lined = PHONE.on && children.some((child) => child && child.role === 'button');
+  return {
+    width: 'grow',
+    gap: 14,
+    alignY: 'center',
+    // On a narrow panel what is set goes under its name, but for a phone's list.
+    wrap: !lined,
+    children: [
+      { minWidth: lined ? 0 : 120, ...(lined && { width: 'grow' }), ...words(name, 1, INK.word) },
+      ...children.map((child) => (lined && child && child.role === 'button' ? { ...child, width: CHOICE_PX } : child)),
+    ],
+  };
+}
 
 /** A press held to act, across the rail or as wide as its words where `stacked`, in the warn role, its fill showing
  *  how long is left, read as `label`. */

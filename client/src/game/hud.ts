@@ -415,7 +415,9 @@ export class Hud {
           const shown = { width: box.width / scale, height: box.height / scale };
           // A phone's stand clear of its stick and arc (`toastsOf`).
           const place = phone ? toastsOf(shown.width, shown.height, columnBottom(ui)) : null;
-          const laid = layToasts(renderer.face, this.quiet ? [] : this.toasts, shown, clock, still, place);
+          // A phone's fallen stand clear of what was said before the fall.
+          const toasts = this.quiet || (phone && dying) ? [] : this.toasts;
+          const laid = layToasts(renderer.face, toasts, shown, clock, still, place);
           drawToasts(renderer, laid, scale);
         },
       },

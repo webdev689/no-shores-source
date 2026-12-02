@@ -70,8 +70,8 @@ export class Interface {
   private readonly scrolls = new Map<string, number>();
   /** The finger the interface follows on a phone, scrolling what scrolls under it. */
   private readonly fingers = new Fingers();
-  private readonly scrollAt = (x: number, y: number, pixels: number) =>
-    scrolledAt(this.laid, x, y, pixels, this.scrolls);
+  private readonly scrollAt = (x: number, y: number, pixels: number, across = false) =>
+    scrolledAt(this.laid, x, y, pixels, this.scrolls, across);
   private readonly fields = new KeptFields();
   /** The keys the game draws. */
   private readonly keys = new DrawnKeys(
