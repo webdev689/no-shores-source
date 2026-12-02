@@ -203,7 +203,15 @@ fn lit(base: vec3f, normal: vec3f, leaf: f32, occlusion: f32, from_eye: vec3f, s
   let direct = sky_direct(normal, sun) * facing;
   let ambient = sky_ambient(normal) * mix(BOUNCE, SKYLIGHT, normal.z * 0.5 + 0.5) * occlusion;
   // Leaves pass on the sky and the ground's bounce, and the sun behind them: a crown's underside is green, never black.
-  let behind = 0.3 * max(-dot(normal, sky_state.key.xyz), 0.0) * sun;
+  // The sun behind is read from a step toward it, past the crown's own leaves, which would shade every leaf on its far
+  // side; it glows most where the eye looks toward the sun through them.
+  let backlit = max(-dot(normal, sky_state.key.xyz), 0.0);
+  var behind = 0.0;
+  if (leaf > 0.0 && backlit > 0.0) {
+    let into_sun = pow(max(dot(normalize(from_eye), key_toward()), 0.0), 2.0);
+    let past_crown = sunlit(from_eye + key_toward() * 1.5, key_toward()) * sky_dapple(from_eye);
+    behind = 0.3 * backlit * past_crown * mix(0.6, 1.6, into_sun);
+  }
   let through = leaf * (vec3f(0.2 * sky_level()) + sky_state.key_light.rgb * behind) * occlusion;
   let lamps = sky_lamps(from_eye, normal);
   var colour = base * (ambient + direct * mix(1.0, occlusion, 0.5) + lamps) + base * through;
@@ -462,8 +470,12 @@ fn shade_vertex(@builtin(vertex_index) index: u32, @builtin(instance_index) whic
   let corner = index % 3u;
   let angle = f32(index / 3u + select(0u, 1u, corner == 2u)) / ${SHADE_SEGMENTS}.0 * TAU;
   let rim = select(1.0, 0.0, corner == 0u);
-  let lean = -key_toward().xy / key_toward().z * form.shade.y * item.look.y * 0.35;
-  let offset = lean + vec2f(cos(angle), sin(angle)) * form.shade.x * item.look.x * rim;
+  // Thrown the way the sun throws shadows, but never more than half again its width off the foot: a low sun's own
+  // throw would lay it tens of metres off, on ground the trunk is nowhere near.
+  let reach = form.shade.x * item.look.x;
+  let thrown = -key_toward().xy / key_toward().z * form.shade.y * item.look.y * 0.35;
+  let lean = thrown * min(1.0, 1.5 * reach / max(length(thrown), 1e-3));
+  let offset = lean + vec2f(cos(angle), sin(angle)) * reach * rim;
   let ground = item.ground.w + dot(item.ground.xy, offset) + 0.12;
   let point = vec3f(foot.from_eye.xy + offset, ground * frame.anchor.w + frame.anchor.z);
   out.clip = frame.from_eye * vec4f(point, 1.0);

@@ -206,8 +206,8 @@ fn fragment_main(surface: Surface) -> @location(0) vec4f {
   // The dirt's grain is read once a pixel: the land, the roads and the paths all wear it.
   let dirt_grain = tile_grain(DIRT_TILE, local);
   let laid = paint_at(point);
-  let land = land_colour(bed, surface.bed, slope, ground.w, local, normal, dirt_grain, chalk_share(laid));
-  let woods = wooded(land, world, bed, slope, reach_to);
+  let land = land_colour(bed, surface.bed, slope, ground.w, local, normal, dirt_grain, chalk_share(laid), reach_to * view.wide.z);
+  let woods = wooded(land.rgb, world, bed, slope, reach_to);
   var dry = woods.rgb;
   // The marks of the grid the pixel is in, from one read of its four texels: the close grid draws no river.
   var cover: vec4f;
@@ -233,7 +233,9 @@ fn fragment_main(surface: Surface) -> @location(0) vec4f {
   var colour = mix(dry, wet, under);
   let rings_seen = 1.0 - smoothstep(SKY_RIPPLE_RING_M, 3.0 * SKY_RIPPLE_RING_M, footprint);
   let ripple = sky_ripple(on_ground) * puddle * rings_seen;
-  let lit_normal = normalize(mix(normal, vec3f(0.0, 0.0, 1.0), puddle) + vec3f(ripple, 0.0));
+  // A cliff's ledges lean the light up at their tops and in under their seams (land_colour's w).
+  let shaped = normalize(normal + vec3f(0.0, 0.0, land.w));
+  let lit_normal = normalize(mix(shaped, vec3f(0.0, 0.0, 1.0), puddle) + vec3f(ripple, 0.0));
   let direct = max(dot(lit_normal, sky_state.key.xyz), 0.0);
   // Under water the sun's shadow fades with the depth it is seen through, scattered by the water above: a ship's
   // shadow lies on the surface beside it, not on the seabed far from it.

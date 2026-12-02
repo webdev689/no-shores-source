@@ -77,6 +77,9 @@ interface CloseUp {
 
 /** The middle ground's samples a side and their spacing, 8 km square every 16 m, and how far the eye moves before
  *  it is sampled again, metres: enough to show the patrol areas' canyons as far as their pieces are drawn. */
+/** How far the clear air's haze thins the light by e at sea level, metres (waterCommon.ts `aerial`, where it thins
+ *  with height): a hill a few kilometres off stands back in it, as Destiny 2's do. */
+const CLEAR_AIR_M = 16_000;
 const MIDDLE_SAMPLES = 513;
 const MIDDLE_STEP_M = 16;
 const MIDDLE_REFRESH_M = 1500;
@@ -415,7 +418,7 @@ export class GameScene {
     // cover's base would be. Over the clear air's haze, they thicken it along the line under that.
     const weather = reading ?? { cloud: 0, falling: 0, storm: 0 };
     const deckM = cloudBaseOf({ ...weather, cloud: Math.max(weather.cloud, 0.5) }) ?? 0;
-    const air = { clearM: Math.max(25_000, above * 60), fogDensity: look.fogDensity, topM: deckM };
+    const air = { clearM: Math.max(CLEAR_AIR_M, above * 60), fogDensity: look.fogDensity, topM: deckM };
     perfZone('water');
     this.water.encode(encoder, {
       camera: { ...camera, fromEye, tanHalfView: Math.tan(shot.fov / 2) },
