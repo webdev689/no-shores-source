@@ -305,8 +305,7 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   test-only `clearOfStick` and `floraBytes` (the system audit's list); the held map's 6 px tap slop against the
   windows' 10, the dialogue box's scroll and the keepers' Close over the home bar at 640x360 (touch audit P3s); the
   sea legend press's width unchecked; a gate's offer over the use prompt takes the prompt's height a frame late; the
-  upright use prompt's words close to its plate's rim and the chat's Local and Close drawn smaller than their presses,
-  its channel named twice; no GPU picture of the design pass (the weapon cards' pictures and the forge's art stand
+  chat's channel named twice; no GPU picture of the design pass (the weapon cards' pictures and the forge's art stand
   empty headless); whether the phone's camera turns more gently under reduced motion is the owner's.
 - **Left by the Downs' design pass (#353)**, found by its audits and not yet done, each the owner's to order: the
   meadow is as light under the groves as in the open, and its tufts grow through boulders and trunks (its growth
