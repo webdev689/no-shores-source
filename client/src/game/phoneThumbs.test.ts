@@ -249,6 +249,7 @@ test("a phone's chat is a band over the keys with a thumb's Close and channel; s
       assert.ok(band, `${where}: open, the band stands`);
       assert.ok(band.y + band.height <= height - screenKeysTall(44) - 8 + 1, `${where}: over the keys`);
       assert.ok(band.x >= 12 && band.x + band.width <= width - 12, `${where}: the 12 px edge`);
+      assert.ok(band.y >= 0, `${where}: on the view, its top at ${band.y}`);
       assert.ok(!panel.unread(log, (name) => name === 'Ada'), `${where}: read while open`);
       log.heard({ channel: 'local', from: 'Ada', text: 'Coming' }, 0, 'Ada', () => true);
       for (const id of ['chat-channel', 'chat-close']) {

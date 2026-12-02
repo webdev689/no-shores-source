@@ -192,7 +192,9 @@ export class ChatPanel {
     const view = safeSizeOf(whole, ui.safe);
     const keys = screenKeysTall(ui.thumbs) + 8;
     const tall = plateTall(false);
-    const room = view.height - keys - PHONE_EDGE - (tall + 8) - 40;
+    // Held sideways the presses stand beside the field in one row, the lines over them in the room left.
+    const sideways = view.width > view.height;
+    const room = Math.max(0, view.height - keys - PHONE_EDGE - 16 - (sideways ? tall + 8 : 2 * (tall + 8)));
     this.fits = Math.max(FEWEST_LINES, Math.min(OPEN_LINES, Math.floor(room / LINE_PX) - 1));
     if (ui.clicked(CHANNEL_PRESS)) {
       this.step();
@@ -210,6 +212,7 @@ export class ChatPanel {
       id,
       press: true,
       label,
+      minWidth: 88,
       minHeight: tall,
       padding: [6, 16],
       alignX: 'center',
@@ -218,6 +221,8 @@ export class ChatPanel {
       children: [{ text: { words, edge: 'shadow', edgeColour: '#000', wrap: false } }],
     });
     const { words } = CHANNEL[this.channel];
+    const channel = plate(CHANNEL_PRESS, words, `Channel: ${words}, tap for the next`);
+    const close = plate(CLOSE_PRESS, 'Close', 'Close the chat');
     return {
       id: 'chat',
       width: view.width - 2 * PHONE_EDGE,
@@ -227,19 +232,21 @@ export class ChatPanel {
       fill: BAND,
       solid: true,
       float: { to: 'safe', anchor: [0, 1], at: [0, 1], x: PHONE_EDGE, y: -keys },
-      children: [
-        {
-          width: 'grow',
-          gap: 8,
-          children: [
-            plate(CHANNEL_PRESS, words, `Channel: ${words}, tap for the next`),
-            { width: 'grow' },
-            plate(CLOSE_PRESS, 'Close', 'Close the chat'),
+      children: sideways
+        ? [
+            { width: 'grow', maxHeight: room, clip: true, direction: 'column', alignY: 'end', gap: 2, children: lines },
+            {
+              width: 'grow',
+              gap: 8,
+              alignY: 'center',
+              children: [channel, { width: 'grow', children: [this.fieldRow()] }, close],
+            },
+          ]
+        : [
+            { width: 'grow', gap: 8, children: [channel, { width: 'grow' }, close] },
+            { width: 'grow', maxHeight: room, clip: true, direction: 'column', alignY: 'end', gap: 2, children: lines },
+            this.fieldRow(),
           ],
-        },
-        { width: 'grow', maxHeight: room, clip: true, direction: 'column', alignY: 'end', gap: 2, children: lines },
-        this.fieldRow(),
-      ],
     };
   }
 
