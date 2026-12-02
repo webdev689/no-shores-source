@@ -72,5 +72,9 @@ are Claude's choices in building it, each the owner's to change; how it all work
 | Large buttons at the helm | Kept at their usual height where they would push the helm's card among the top buttons | The card stays whole; 44 px is still a thumb's target |
 | A phone's plants' pictures | Made from the sheet's 512 px level, 14 MB a biome where a PC's are 56 MB | The phone's high camera and narrow view rarely sample the 1024 px level |
 | The compass at sea | Upright under the top buttons, the right column under it; sideways narrowed so its knots clear the buttons | As on foot |
-| A held deed's cap | Hold, not Tap, for a deed done by holding | The cap names what the finger does |
+| A held deed's cap | Hold, not Tap, for a deed done by holding, as the use itself says; a refused outpost take-up keeps Hold | The cap names what the finger does |
 | A thumb's wobble | A thumb landing near an edge or a corner rests within the rest's own distance on each axis | A few pixels never lean |
+| The buzz of a blow landed | With the hit-stop, on the foreseen hit, once; a hit the page did not foresee buzzes at the room's word | One moment, one feel |
+| Battery saver | Off unless chosen, under Settings' Phone heading; on, the view is drawn at most 30 times a second while the rules, the touches and the link run as ever | A fight's timing reads best at the screen's own rate; one tap spends less |
+| Grace Felled's words | Struck in at the larger size only where they fit, the rules beside them only with room for them, on any narrow view | The words stay whole on a phone |
+| A sea fight's rail | Gives way under the hostile ship's card sideways; a story prompt keeps between the stick's ring and one thumb button | The target and its guns matter most in a fight |
