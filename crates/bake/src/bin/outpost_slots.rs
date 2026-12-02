@@ -195,7 +195,6 @@ fn draw(
 fn unlaid(
     continent: &world::layout::Continent,
     edits: land::edits::Edits,
-    blocks: &city::blocks::Blocks,
     builders: &bake::Builders,
     ids: &[String],
 ) -> Result<Vec<String>, String> {
@@ -203,7 +202,7 @@ fn unlaid(
     if let Some(problem) = landmass.problems().first() {
         return Err(format!("{}: {}: {}", continent.id, problem.subject, problem.message));
     }
-    city::settle(&mut landmass, blocks)?;
+    city::settle(&mut landmass)?;
     let layouts = layout::settle::settle(&mut landmass, &builders.book, &builders.briefs);
     Ok(ids
         .iter()
@@ -271,7 +270,6 @@ fn slots_of(
     continent: &world::layout::Continent,
     text: &str,
     regions: &[Region],
-    blocks: &city::blocks::Blocks,
     builders: &bake::Builders,
     (words, used): (&[&str; 8], &BTreeSet<String>),
 ) -> Result<Vec<(usize, Node)>, String> {
@@ -319,7 +317,7 @@ fn slots_of(
         let mut trial = edits.clone();
         trial.nodes.extend(drawn.iter().map(|(_, node, _)| node.clone()));
         let ids: Vec<String> = drawn.iter().map(|(_, node, _)| node.id.clone()).collect();
-        let bare = unlaid(continent, trial, blocks, builders, &ids)?;
+        let bare = unlaid(continent, trial, builders, &ids)?;
         // A slot the bake lays badly is passed over: its region draws again from past it.
         let Some(first) = drawn.iter().find(|(_, node, _)| bare.contains(&node.id)) else {
             return Ok(drawn.into_iter().map(|(region, node, _)| (region, node)).collect());
@@ -369,7 +367,6 @@ fn island_of(islands: &[Value], id: &str) -> Option<usize> {
 fn run() -> Result<String, String> {
     let world = world::layout::parse(&read("content/world/layout.json")?).map_err(|error| error.to_string())?;
     let builders = bake::builders(&root())?;
-    let blocks = city::blocks::Blocks::from_index(&read("content/world/town/index.json")?)?;
     let mut islands: Vec<Value> =
         serde_json::from_str(&read("content/world/regions.json")?).map_err(|error| format!("regions.json: {error}"))?;
     let texts: Vec<String> = world
@@ -398,8 +395,8 @@ fn run() -> Result<String, String> {
                     .map(|((continent, text), words)| {
                         let regions =
                             island_of(&islands, &continent.id).map(|at| regions_of(&islands[at])).unwrap_or_default();
-                        let (blocks, builders, used) = (&blocks, &builders, &used);
-                        scope.spawn(move || slots_of(continent, text, &regions, blocks, builders, (words, used)))
+                        let (builders, used) = (&builders, &used);
+                        scope.spawn(move || slots_of(continent, text, &regions, builders, (words, used)))
                     })
                     .collect();
                 handles.into_iter().map(|handle| handle.join().unwrap_or_else(|_| Err("a continent panicked".into())))

@@ -78,21 +78,19 @@ const RUNS: [Run; 4] = [
     },
 ];
 
-/// The rainforest's nodes as the bake makes them with no city blocks and no briefs, and continent 1's with both.
+/// The rainforest's nodes as the bake makes them with no town blocks and no briefs, and continent 1's with both.
 fn nodes_of(continent: &str) -> Vec<bake::NodeFile> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let read = |path: &str| std::fs::read_to_string(root.join(path)).expect("the world's files are in the repository");
     let layout = world::layout::parse(&read("content/world/layout.json")).expect("the layout parses");
     let found = layout.continents.iter().find(|each| each.id == continent).expect("the continent is drawn");
     let edits = land::edits::parse(&read(&format!("content/world/land/{continent}.json"))).expect("its edits parse");
-    let (blocks, builders) = if continent == "continent-6" {
-        (city::blocks::Blocks::default(), bake::Builders::default())
+    let builders = if continent == "continent-6" {
+        bake::Builders::default()
     } else {
-        let blocks = city::blocks::Blocks::from_index(&read("content/world/town/index.json"))
-            .expect("the town library's index reads");
-        (blocks, bake::builders(&root).expect("the builders read"))
+        bake::builders(&root).expect("the builders read")
     };
-    bake::nodes_of(found, edits, &blocks, &builders).expect("the continent bakes")
+    bake::nodes_of(found, edits, &builders).expect("the continent bakes")
 }
 
 fn run_over(node: &bake::NodeFile, run: &Run) -> Vec<Body> {

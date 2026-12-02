@@ -22,7 +22,12 @@ pub const CRATES: &[CrateRule] = &[
         outside: &["serde_json"],
         door: true,
     },
-    CrateRule { name: "city", workspace: &["land", "world"], outside: &["serde", "serde_json", "libm"], door: false },
+    CrateRule {
+        name: "city",
+        workspace: &["land", "town", "world"],
+        outside: &["serde", "serde_json", "libm"],
+        door: false,
+    },
     CrateRule { name: "town", workspace: &["land"], outside: &["serde", "serde_json", "libm"], door: false },
     CrateRule {
         name: "layout",

@@ -1,14 +1,31 @@
 //! A grid of buckets over the town: each thing put in every bucket its box touches, so what lies near a point is a few
 //! lookups, never a scan of everything grown.
 
-use std::collections::BTreeMap;
+use std::collections::HashMap;
+use std::hash::{BuildHasherDefault, Hasher};
 
 /// A bucket's side, metres: about a plot's.
 const BUCKET_M: f64 = 16.0;
 
+/// FNV-1a over a key's bytes: a bucket's key is two small numbers, and a city looks up hundreds of thousands. What
+/// `near` returns is sorted, so the map's order never shows.
+#[derive(Debug, Default)]
+struct Fnv(u64);
+
+impl Hasher for Fnv {
+    fn finish(&self) -> u64 {
+        self.0
+    }
+
+    fn write(&mut self, bytes: &[u8]) {
+        let start = if self.0 == 0 { 0xcbf2_9ce4_8422_2325 } else { self.0 };
+        self.0 = bytes.iter().fold(start, |hash, &byte| (hash ^ u64::from(byte)).wrapping_mul(0x100_0000_01b3));
+    }
+}
+
 #[derive(Debug, Default)]
 pub struct Buckets {
-    cells: BTreeMap<(i64, i64), Vec<usize>>,
+    cells: HashMap<(i64, i64), Vec<usize>, BuildHasherDefault<Fnv>>,
 }
 
 impl Buckets {

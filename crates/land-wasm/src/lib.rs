@@ -135,10 +135,10 @@ fn with_open(change: impl FnOnce(&mut Landmass) -> Result<(), String>) -> Vec<u8
 }
 
 /// Opens one continent of a layout: `{ "layout": <layout file>, "id": <continent id>, "edits": <edits file or null>,
-/// "keep": bool, "town": <the town library's index or null>, "townBlocks": [<each town block file>], "forged": {
+/// "keep": bool, "townBlocks": [<each town block file>], "forged": {
 /// "buildings", "props" }, "briefs": <the briefs>, "regions": <the regions> }`, the last four optional. Generates its
 /// land with the edits on it and answers its view, or a header holding only `error`. Only a kept landmass stays open
-/// for strokes, its city settled on it with the town library's blocks, or none, and its nodes' layouts with what they
+/// for strokes, its city settled on it, and its nodes' layouts with what they
 /// are built with; one not kept is a preview and leaves the open one alone.
 #[must_use]
 pub fn open_view(request: &[u8]) -> Vec<u8> {
@@ -148,16 +148,15 @@ pub fn open_view(request: &[u8]) -> Vec<u8> {
         let id = request["id"].as_str().unwrap_or_default();
         let edits = edits_from(&request["edits"])?;
         let keep = request["keep"].as_bool().unwrap_or(true);
-        let blocks = settled::blocks_from(&request)?;
         let builders = settled::book_from(&request)?;
         let continent = layout.continents.iter().find(|continent| continent.id == id);
         let continent = continent.ok_or_else(|| format!("the layout has no continent \"{id}\""))?;
-        generate(continent, edits).map(|landmass| (landmass, keep, blocks, builders))
+        generate(continent, edits).map(|landmass| (landmass, keep, builders))
     });
     match opened {
-        Ok((landmass, false, _, _)) => view_bytes(&header_of(&landmass), Some(&landmass)),
-        Ok((mut landmass, true, blocks, (book, briefs))) => {
-            settled::keep_blocks(blocks, book, briefs);
+        Ok((landmass, false, _)) => view_bytes(&header_of(&landmass), Some(&landmass)),
+        Ok((mut landmass, true, (book, briefs))) => {
+            settled::keep_builders(book, briefs);
             settled::settle(&mut landmass);
             let bytes = view_bytes(&settled::header_with_city(&landmass), Some(&landmass));
             OPEN.with(|open| *open.borrow_mut() = Some(landmass));

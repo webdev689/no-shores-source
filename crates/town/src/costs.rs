@@ -7,8 +7,11 @@ use land::heap::CellHeap;
 
 use crate::site::{Area, Land, Site};
 
-/// A cell's side, metres (World 2.0's `GRID_M`).
+/// A cell's side, metres (World 2.0's `GRID_M`), for a town reaching no farther than `MOST_HALF_CELLS` of them.
 pub const CELL_M: f64 = 6.0;
+/// The most cells from the grid's middle to its edge: a town reaching farther (a city, kilometres across) has cells
+/// as much larger as that takes, so its search holds a few million states, not tens of millions.
+const MOST_HALF_CELLS: f64 = 150.0;
 /// How far the grid runs past the town's reach, metres.
 const BORDER_M: f64 = 40.0;
 /// What a metre costs: on level ground one, more by the slope squared times this, ...
@@ -44,53 +47,73 @@ const STEPS: [(i32, i32); 16] = [
 #[derive(Debug)]
 pub struct Grid {
     side: usize,
+    /// A cell's side, metres.
+    cell: f64,
     /// The first cell's centre, at the lowest x and y.
     origin: [f64; 2],
     height: Vec<f64>,
     wet: Vec<bool>,
+    /// Each cell's steepest slope, from its neighbours across and down.
+    slope: Vec<f64>,
 }
 
 impl Grid {
     /// The town's ground, read once a cell.
     #[must_use]
     pub fn new(site: &Site, land: &impl Land) -> Self {
-        let half = libm::ceil((site.reach.most() + BORDER_M) / CELL_M);
+        let reach = site.reach.most() + BORDER_M;
+        let cell = CELL_M.max(reach / MOST_HALF_CELLS);
+        let half = libm::ceil(reach / cell);
         let side = 2 * half as usize + 1;
-        let origin = [site.centre[0] - half * CELL_M, site.centre[1] - half * CELL_M];
-        let mut grid =
-            Self { side, origin, height: Vec::with_capacity(side * side), wet: Vec::with_capacity(side * side) };
-        for cell in 0..side * side {
-            let [x, y] = grid.centre(cell);
+        let origin = [site.centre[0] - half * cell, site.centre[1] - half * cell];
+        let mut grid = Self {
+            side,
+            cell,
+            origin,
+            height: Vec::with_capacity(side * side),
+            wet: Vec::with_capacity(side * side),
+            slope: Vec::new(),
+        };
+        for at in 0..side * side {
+            let [x, y] = grid.centre(at);
             grid.height.push(land.height(x, y));
             grid.wet.push(land.wet(x, y));
         }
+        grid.slope = (0..side * side).map(|at| grid.slope_of(at)).collect();
         grid
     }
 
-    fn centre(&self, cell: usize) -> [f64; 2] {
-        let (column, row) = (cell % self.side, cell / self.side);
-        [self.origin[0] + column as f64 * CELL_M, self.origin[1] + row as f64 * CELL_M]
+    /// A cell's side, metres.
+    #[must_use]
+    pub fn cell(&self) -> f64 {
+        self.cell
+    }
+
+    fn centre(&self, at: usize) -> [f64; 2] {
+        let (column, row) = (at % self.side, at / self.side);
+        [self.origin[0] + column as f64 * self.cell, self.origin[1] + row as f64 * self.cell]
     }
 
     fn nearest(&self, at: [f64; 2]) -> usize {
-        let index = |value: f64, from: f64| (libm::round((value - from) / CELL_M).max(0.0) as usize).min(self.side - 1);
+        let index =
+            |value: f64, from: f64| (libm::round((value - from) / self.cell).max(0.0) as usize).min(self.side - 1);
         index(at[1], self.origin[1]) * self.side + index(at[0], self.origin[0])
     }
 
     /// The ground's steepest slope in a cell, from its neighbours across and down.
-    fn slope(&self, cell: usize) -> f64 {
-        let (column, row) = (cell % self.side, cell / self.side);
-        let at = |column: usize, row: usize| self.height[row * self.side + column];
+    fn slope_of(&self, at: usize) -> f64 {
+        let (column, row) = (at % self.side, at / self.side);
+        let height = |column: usize, row: usize| self.height[row * self.side + column];
         let (west, east) = (column.saturating_sub(1), (column + 1).min(self.side - 1));
         let (south, north) = (row.saturating_sub(1), (row + 1).min(self.side - 1));
-        let across = (at(east, row) - at(west, row)) / (CELL_M * (east - west).max(1) as f64);
-        let down = (at(column, north) - at(column, south)) / (CELL_M * (north - south).max(1) as f64);
+        let across = (height(east, row) - height(west, row)) / (self.cell * (east - west).max(1) as f64);
+        let down = (height(column, north) - height(column, south)) / (self.cell * (north - south).max(1) as f64);
         (across * across + down * down).sqrt()
     }
 
     /// What a metre of a cell costs a way that may climb `steepest`.
     fn cost(&self, cell: usize, steepest: f64) -> f64 {
-        let slope = self.slope(cell);
+        let slope = self.slope[cell];
         let past = if slope > steepest { PAST_STEEPEST } else { 0.0 };
         1.0 + SLOPE_WEIGHT * slope * slope + past + if self.wet[cell] { WATER } else { 0.0 }
     }
@@ -131,7 +154,7 @@ impl Grid {
                 if !passable(next) || !passable(middle) {
                     continue;
                 }
-                let length = CELL_M * f64::from(step_x * step_x + step_y * step_y).sqrt();
+                let length = self.cell * f64::from(step_x * step_x + step_y * step_y).sqrt();
                 let grade = (self.height[next] - self.height[cell]).abs() / length;
                 if limited && grade > steepest {
                     continue;

@@ -1,16 +1,17 @@
 //! A port city's plan from its site, the same on the server and in every browser: World 2.0's settlement stages at a
-//! city's scale (footprint, ways in, districts, terraces), its cells filled with the town library's blocks for the
-//! forged models, its wall and harbour, its landmark, and its social space. Only the social space is walked; the rest
-//! is seen. A city that is not a port is planned the same way and then laid in ruins (`ruins`).
+//! city's scale (footprint, ways in, districts, the ground surveyed cell by cell), its town grown along its ground
+//! (`grown`: roads in, streets and lanes, buildings of the plan library on their plots), its wall and harbour, its
+//! landmark, and its social space. Only the social space is walked; the rest is seen. A city that is not a port is
+//! planned the same way and then laid in ruins (`ruins`).
 
 pub mod articulation;
-pub mod blocks;
 pub mod board;
 pub mod collision;
 pub mod courtyard;
 pub mod districts;
 pub mod footprint;
 pub mod grid;
+pub mod grown;
 pub mod hub;
 pub mod hug;
 pub mod landmarks;
@@ -26,12 +27,12 @@ pub mod ruins;
 pub mod social;
 pub mod solids;
 pub mod stations;
+pub mod surveyed;
 pub mod terraces;
 pub mod walls;
 pub mod ways;
 
-use crate::blocks::Blocks;
-use crate::districts::{District, fill};
+use crate::districts::{District, Districts};
 use crate::footprint::{Footprint, SHORE_M};
 use crate::grid::{Grid, SIDE_CELLS, index};
 use crate::landmarks::{Site, landmark};
@@ -43,24 +44,30 @@ use land::ground::Ground;
 pub use land::pads::Pad;
 use land::sites::City;
 use serde::Serialize;
+pub use town::grown::{Way, WayKind};
+use town::looks::Look;
 
 /// How far round the plaza the city must stand lower than it, and how much higher than that the plaza stands, metres:
 /// over the roofs of the houses below, as Destiny 1's Tower stands over its City.
 pub const OVERLOOK_M: f64 = 250.0;
 pub const PLATFORM_RISE_M: f64 = 12.0;
+/// How far past its forecourt's edge the harbour's road in starts, metres: a road's half width and a step of its
+/// search.
+const HARBOUR_ROAD_OFF_M: f64 = 26.0;
 
 /// What a cell is used for.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(tag = "use", rename_all = "lowercase")]
 pub enum Use {
-    /// Not built: past the wall, the shore, a slope garden.
+    /// Not built: past the wall, the shore, ground the town left to gardens.
     Open,
     /// The landmark's own ground, or the social space's.
     Landmark,
-    /// An avenue or a gate's square.
-    Avenue,
-    /// A block of a district: the town block that stands in it.
-    Block { district: District, block: String },
+    /// The foot of an avenue's flight, levelled: its switchback up to the platform, or the harbour's flight down to
+    /// the quay. The road in ends on it.
+    Forecourt,
+    /// Ground the town's buildings stand on, in its district.
+    Town { district: District },
 }
 
 /// One cell of the plan.
@@ -87,12 +94,25 @@ pub struct Plan {
     pub gates: Vec<[f64; 2]>,
     pub harbour: Option<[f64; 2]>,
     pub landmark: Vec<Solid>,
-    /// The wall, its towers and gatehouses, the quay and piers, and the terraces' retaining walls.
+    /// The wall, its towers and gatehouses, the quay and piers, the forecourts' retaining walls, and the town's
+    /// plinths, podiums and stairs.
     pub works: Vec<Solid>,
     pub social: Social,
-    /// The ramps and switchbacks joining each avenue's terraces to each other and to the platform, each avenue's from
-    /// its start to its head and up to the platform; their pads are among `pads` and their walls among `works`.
+    /// The ramps each road in comes onto its forecourt by (and the harbour's leaves its own by), then the flights:
+    /// each avenue's switchback from its forecourt up to the platform, and the harbour's down to the quay; their pads
+    /// are among `pads`, later over earlier, and their walls and paving among `works`.
     pub ramps: Vec<ramps::Ramp>,
+    /// The town's ways: its roads in (from the gates in their order, then from beside the harbour's forecourt; a way
+    /// in no road reaches is left out), its streets and lanes, each point with the ground's height.
+    pub ways: Vec<town::grown::Way>,
+    /// The town's market squares.
+    pub squares: Vec<town::grown::Square>,
+    /// The town's buildings and its yards' props, standing where they are.
+    pub pieces: Vec<grown::Piece>,
+    /// The town's buildings as it grew them, their walls' corners and doors: the server's and the tests', not the
+    /// page's.
+    #[serde(skip)]
+    pub buildings: Vec<town::grown::Building>,
     /// The levels the city sets the land to, in order: later pads stand over earlier ones.
     pub pads: Vec<Pad>,
     /// Whether the city is a ruin, desolate and destroyed: every city but the port cities (`ruins`).
@@ -104,14 +124,14 @@ pub struct Plan {
     pub lights: Vec<lights::Light>,
 }
 
-/// Plans a city on the land as the generator and the hand edits left it, before any city's pads. Fails for a motif the
-/// planner does not know, or a site the sea surrounds.
-pub fn plan(city: &City, ground: &Ground, blocks: &Blocks) -> Result<Plan, String> {
-    plan_as(city, ground, blocks, ruins::is_ruined(&city.id))
+/// Plans a city on the land as the generator and the hand edits left it, before any city's pads, its buildings wearing
+/// its climate's look. Fails for a motif the planner does not know, or a site the sea surrounds.
+pub fn plan(city: &City, ground: &Ground, look: Look) -> Result<Plan, String> {
+    plan_as(city, ground, look, ruins::is_ruined(&city.id))
 }
 
 /// Plans a city as `plan` does, as a port city or as a ruin as asked: the same site, cells, ways and pads either way.
-pub fn plan_as(city: &City, ground: &Ground, blocks: &Blocks, ruined: bool) -> Result<Plan, String> {
+pub fn plan_as(city: &City, ground: &Ground, look: Look, ruined: bool) -> Result<Plan, String> {
     let centre = [city.centre.x as f64, city.centre.y as f64];
     let seed = seed_of(0x0C17, &city.id);
     let grid = Grid::round(centre);
@@ -174,8 +194,12 @@ pub fn plan_as(city: &City, ground: &Ground, blocks: &Blocks, ruined: bool) -> R
             }
         }
     }
+    // Each way in's avenue over the surveyed cells, found only to pick its forecourt: the cell at the landmark's foot
+    // its switchback climbs from, and the harbour's first cell, which its flight comes down from to the quay.
+    let ways_count = gates.len() + harbour.iter().count();
     let mut avenues = Vec::new();
     let mut harbour_avenue = None;
+    let mut heads: Vec<Option<(usize, usize)>> = vec![None; ways_count];
     for (number, start) in gates.iter().chain(harbour.iter()).enumerate() {
         let Some(cell) = ways::built_cell_near(&grid, &cell_footings, *start) else { continue };
         if number == gates.len() {
@@ -186,12 +210,21 @@ pub fn plan_as(city: &City, ground: &Ground, blocks: &Blocks, ruined: bool) -> R
             });
         }
         let cells = ways::avenue(&cell_footings, cell).unwrap_or_default();
-        for &(column, row) in &cells {
-            if uses[index(column, row)] == Use::Open {
-                uses[index(column, row)] = Use::Avenue;
-            }
-        }
+        let at = |cell: (usize, usize)| index(cell.0, cell.1);
+        heads[number] = cells
+            .windows(2)
+            .find(|pair| uses[at(pair[1])] == Use::Landmark && uses[at(pair[0])] != Use::Landmark)
+            .map(|pair| pair[0]);
         avenues.push(cells);
+    }
+    for &head in heads.iter().flatten() {
+        uses[index(head.0, head.1)] = Use::Forecourt;
+    }
+    let harbour_cells = harbour_avenue.as_ref().map(|found| avenues[found.avenue].clone()).unwrap_or_default();
+    if let Some(&(column, row)) = harbour_cells.first()
+        && uses[index(column, row)] == Use::Open
+    {
+        uses[index(column, row)] = Use::Forecourt;
     }
     let harbour_way = harbour_avenue.as_ref().map(|found| (found.avenue, found.roots.clone()));
     let laid = ramps::lay(&ramps::Avenues {
@@ -204,16 +237,117 @@ pub fn plan_as(city: &City, ground: &Ground, blocks: &Blocks, ruined: bool) -> R
         over: &[base],
         harbour: harbour_avenue,
     });
-    fill(&grid, &cell_footings, &mut uses, &footprint, blocks, seed);
+    let avenue_points: Vec<[f64; 2]> = avenues
+        .iter()
+        .flatten()
+        .filter(|&&(column, row)| uses[index(column, row)] != Use::Landmark)
+        .map(|&(column, row)| grid.centre(column, row))
+        .collect();
+    let districts = Districts::sow(&grid, &cell_footings, &uses, &footprint, &avenue_points, seed);
+    // The town grows on the land as surveyed, its roads in from the gates and from beside the harbour's forecourt, each
+    // to its own forecourt (the landmark's base for a way in with none), off the plaza, the forecourts and the flights.
+    // The landmark's cells rise to the platform: nothing is grown on them either.
+    let forecourts: Vec<[f64; 4]> = (0..SIDE_CELLS * SIDE_CELLS)
+        .filter(|&at| matches!(uses[at], Use::Forecourt | Use::Landmark))
+        .map(|at| grid.bounds(at % SIDE_CELLS, at / SIDE_CELLS))
+        .collect();
+    let mut ways_in = gates.clone();
+    let mut town_heads: Vec<[f64; 4]> =
+        heads[..gates.len()].iter().map(|head| head.map_or(base, |(column, row)| grid.bounds(column, row))).collect();
+    if let (Some(&first), Some(&next), Some(head)) =
+        (harbour_cells.first(), harbour_cells.get(1), heads.last().copied().flatten())
+        && harbour.is_some()
+    {
+        // Beside its forecourt on the side its avenue leaves by, clear of it by a road's half width and a step.
+        let (from, to) = (grid.centre(first.0, first.1), grid.centre(next.0, next.1));
+        let out = [(to[0] - from[0]) / grid::CELL_M, (to[1] - from[1]) / grid::CELL_M];
+        ways_in.push(landmarks::ahead(from, out, grid::CELL_M / 2.0 + HARBOUR_ROAD_OFF_M));
+        town_heads.push(grid.bounds(head.0, head.1));
+    }
+    let reach = footprint.rays.iter().map(|ray| ray.reach).fold(0.0, f64::max);
+    let surveyed = surveyed::Surveyed::read(ground, centre, reach + 2.0 * surveyed::STEP_M + 40.0);
+    let grounds = grown::Grounds {
+        footprint: &footprint,
+        ways_in,
+        heads: town_heads,
+        base,
+        keep_off: [social.bounds]
+            .into_iter()
+            .chain(forecourts.iter().copied())
+            .chain(laid.ramps.iter().map(|ramp| ramp.pad.bounds))
+            .collect(),
+        look,
+        harbour,
+        seed,
+    };
+    let grown = grown::town(&grounds, &surveyed, |at| districts.at(at));
+    for building in &grown.buildings {
+        if let Some((column, row)) = grid.cell_of(building.at[0], building.at[1])
+            && uses[index(column, row)] == Use::Open
+        {
+            uses[index(column, row)] = Use::Town { district: districts.at(grid.centre(column, row)) };
+        }
+    }
+    // Only the landmark's cells and the forecourts keep their levels: the town stands on the land itself.
+    let kept: Vec<Footing> = (0..SIDE_CELLS * SIDE_CELLS)
+        .map(|at| match uses[at] {
+            Use::Landmark | Use::Forecourt => cell_footings[at],
+            _ => Footing::Outside,
+        })
+        .collect();
     let mut works = walls::city_wall(ground, &footprint, &gate_rays, ruined);
     works.extend(walls::harbour_works(&footprint, ruined));
-    // The plaza's pad stands over the cells under it: no terrace wall of theirs may cross it.
-    let retaining = walls::cut(walls::retaining_walls(ground, &grid, &cell_footings), &laid.cuts);
+    // The plaza's pad stands over the cells under it: no terrace wall of theirs may cross it. Each road in comes onto
+    // its forecourt through its wall and up or down a ramp to its level, and the harbour's leaves its own the same way.
+    let forecourt_of = |bounds: [f64; 4]| {
+        let middle = [(bounds[0] + bounds[2]) / 2.0, (bounds[1] + bounds[3]) / 2.0];
+        grid.cell_of(middle[0], middle[1]).filter(|&(column, row)| uses[index(column, row)] == Use::Forecourt)
+    };
+    let mut entries: Vec<((usize, usize), walls::Cut)> = grown
+        .ways
+        .iter()
+        .filter(|way| way.kind == town::grown::WayKind::Road)
+        .filter_map(|way| {
+            let end = way.points.last()?;
+            let head = *grounds.heads.iter().find(|head| area_holds(**head, [end[0], end[1]]))?;
+            Some((forecourt_of(head)?, walls::entry(head, &way.points, way.width)?))
+        })
+        .collect();
+    if let (Some(&(column, row)), Some(start)) = (harbour_cells.first(), grounds.ways_in.get(gates.len()))
+        && uses[index(column, row)] == Use::Forecourt
+    {
+        let middle = grid.centre(column, row);
+        let line = [[start[0], start[1], 0.0], [middle[0], middle[1], 0.0]];
+        let exit = walls::entry(grid.bounds(column, row), &line, town::grown::WayKind::Road.width());
+        entries.extend(exit.map(|cut| ((column, row), cut)));
+    }
+    let onto: Vec<ramps::Ramp> = entries
+        .iter()
+        .filter_map(|&((column, row), cut)| {
+            let Footing::Level { level } = kept[index(column, row)] else { return None };
+            let bounds = grid.bounds(column, row);
+            // the ground a metre outside the edge, where the road crosses it
+            let along = (cut.span[0] + cut.span[1]) / 2.0;
+            let inward = if cut.north_south {
+                [(grid.centre(column, row)[0] - cut.middle[0]).signum(), 0.0]
+            } else {
+                [0.0, (grid.centre(column, row)[1] - cut.middle[1]).signum()]
+            };
+            let crossing = if cut.north_south { [cut.middle[0], along] } else { [along, cut.middle[1]] };
+            let edge = rounded(ground.height_at(crossing[0] - inward[0], crossing[1] - inward[1]));
+            ramps::onto(bounds, level, &cut, edge)
+        })
+        .collect();
+    let cuts: Vec<walls::Cut> = laid.cuts.iter().copied().chain(entries.iter().map(|entry| entry.1)).collect();
+    let retaining = walls::cut(walls::retaining_walls(ground, &grid, &kept), &cuts);
     works.extend(retaining.into_iter().filter(|wall| {
         let [west, north, east, south, _, _] = wall.bounds();
         !overlaps([west, north, east, south], social.bounds)
     }));
     works.extend(laid.works);
+    works.extend(onto.iter().map(|ramp| ramps::paving(&ramp.pad)));
+    let city_works = works.len();
+    works.extend(grown::solids(&grown));
     if city.id == hub::HUB_CITY
         && let Some((harbour_avenue, roots)) = &harbour_way
     {
@@ -222,7 +356,7 @@ pub fn plan_as(city: &City, ground: &Ground, blocks: &Blocks, ruined: bool) -> R
             avenue: &avenues[*harbour_avenue]
                 .iter()
                 .copied()
-                .filter(|&(column, row)| uses[index(column, row)] == Use::Avenue)
+                .filter(|&(column, row)| uses[index(column, row)] == Use::Forecourt)
                 .collect::<Vec<_>>(),
             ramps: &laid.ramps,
             works: &works,
@@ -235,7 +369,7 @@ pub fn plan_as(city: &City, ground: &Ground, blocks: &Blocks, ruined: bool) -> R
     for row in 0..SIDE_CELLS {
         for column in 0..SIDE_CELLS {
             let footing = cell_footings[index(column, row)];
-            if let Footing::Level { level } = footing {
+            if let Footing::Level { level } = kept[index(column, row)] {
                 pads.push(Pad::flat(grid.bounds(column, row), level));
             }
             if footing != Footing::Outside {
@@ -243,12 +377,23 @@ pub fn plan_as(city: &City, ground: &Ground, blocks: &Blocks, ruined: bool) -> R
             }
         }
     }
-    pads.extend(laid.ramps.iter().map(|ramp| ramp.pad));
+    // the ramps onto the forecourts over them, the flights over those
+    pads.extend(onto.iter().chain(&laid.ramps).map(|ramp| ramp.pad));
     pads.push(Pad::flat(social.bounds, level));
     pads.push(Pad::flat(base, level));
     let (name, landmark_solids, wrecks) = if ruined {
-        works.extend(ruins::street_rubble(&grid, &cells, social.bounds, seed));
-        works.extend(overtaken::crusted(&works, ruins::plaza_window(social.bounds), seed));
+        let rubble = works.len();
+        works.extend(ruins::street_rubble(&grown.ways, (ground, &pads), social.bounds, seed));
+        // The city's own works are overgrown, its rubble, and of the town's stands its podiums, as tall as a terrace's
+        // wall.
+        let podiums = grown.stands.iter().filter(|stand| stand.kind == town::footings::StandKind::Podium);
+        let overgrown: Vec<Solid> = works[..city_works]
+            .iter()
+            .chain(&works[rubble..])
+            .copied()
+            .chain(podiums.map(|stand| grown::solid(stand, None)))
+            .collect();
+        works.extend(overtaken::crusted(&overgrown, ruins::plaza_window(social.bounds), seed));
         let wrecks = harbour.map(|at| ruins::wrecks(ground, &footprint, at, seed)).unwrap_or_default();
         let whole_top = built.solids.iter().map(|solid| solid.at[2] + solid.size[2]).fold(level, f64::max);
         let mut landmark = ruins::broken_landmark(built.solids, level);
@@ -259,11 +404,14 @@ pub fn plan_as(city: &City, ground: &Ground, blocks: &Blocks, ruined: bool) -> R
     };
     let lights = if lights::lit(&city.id, ruined) {
         lights::lights(&lights::Lit {
-            grid: &grid,
-            cells: &cells,
+            ground,
             pads: &pads,
+            ways: &grown.ways,
+            buildings: &grown.buildings,
+            props: &grown.props,
             solids: landmark_solids.iter().chain(&works).chain(&social.solids).collect(),
-            keep_off: &[social.bounds, base],
+            plaza: social.bounds,
+            keep_off: &[base],
             footprint: &footprint,
             harbour,
         })
@@ -283,7 +431,11 @@ pub fn plan_as(city: &City, ground: &Ground, blocks: &Blocks, ruined: bool) -> R
         landmark: landmark_solids,
         works,
         social,
-        ramps: laid.ramps,
+        ramps: onto.into_iter().chain(laid.ramps).collect(),
+        ways: grown.ways.clone(),
+        squares: grown.squares.clone(),
+        pieces: grown::pieces(&grown),
+        buildings: grown.buildings.clone(),
         pads,
         ruined,
         wrecks,
@@ -293,12 +445,23 @@ pub fn plan_as(city: &City, ground: &Ground, blocks: &Blocks, ruined: bool) -> R
 
 /// Plans a landmass's city on its land and lays the plan's pads on its ground, so every later reading of the ground
 /// stands on the city's terraces. The plan reads the ground without any pads. None for a landmass with no city.
-pub fn settle(landmass: &mut land::landmass::Landmass, blocks: &Blocks) -> Result<Option<Plan>, String> {
+pub fn settle(landmass: &mut land::landmass::Landmass) -> Result<Option<Plan>, String> {
     let Some(city) = landmass.edits.city.clone() else { return Ok(None) };
     landmass.surface.pads = land::pads::Pads::default();
-    let planned = plan(&city, &landmass.surface, blocks)?;
+    let planned = plan(&city, &landmass.surface, look_of(landmass))?;
     landmass.surface.pads = land::pads::Pads::from(planned.pads.clone());
     Ok(Some(planned))
+}
+
+/// Whether a box (west, north, east, south) holds a point, its edges included.
+fn area_holds(bounds: [f64; 4], at: [f64; 2]) -> bool {
+    at[0] >= bounds[0] && at[0] <= bounds[2] && at[1] >= bounds[1] && at[1] <= bounds[3]
+}
+
+/// The look a landmass's city wears, by its biome: temperate for a landmass with none the looks know.
+#[must_use]
+pub fn look_of(landmass: &land::landmass::Landmass) -> Look {
+    landmass.biome.and_then(|biome| Look::of_biome(biome.key)).unwrap_or(Look::Temperate)
 }
 
 /// The id of a city's social space as a node.

@@ -8,6 +8,7 @@ description = "A port city's plan from its site: footprint, terraces, ways in, d
 
 [dependencies]
 land = { path = "../land" }
+town = { path = "../town" }
 world = { path = "../world" }
 serde.workspace = true
 serde_json.workspace = true

@@ -4,7 +4,7 @@
 use std::cell::Cell;
 
 use town::districts::District;
-use town::grown::{Plot, Town, WayKind, grow};
+use town::grown::{Plot, Town, Way, WayKind, grow};
 use town::looks::Look;
 use town::site::{Area, CLOSE, Land, Reach, Settlement, Site};
 
@@ -26,6 +26,7 @@ fn site(seed: u32) -> Site {
         reach: Reach::Radius(170.0),
         ways_in: vec![[0.0, -170.0], [-170.0, 0.0], [120.0, 120.0]],
         heart: Area { low: [-15.0, -15.0], high: [15.0, 15.0] },
+        heads: Vec::new(),
         keep_off: vec![Area { low: [-60.0, 30.0], high: [-35.0, 55.0] }],
         seed,
         kind: Settlement::Town,
@@ -346,4 +347,32 @@ fn the_ground_is_sampled_within_a_budget() {
     // and 9,200 wetnesses today: past 10,500 and 11,500 something reads the ground in a loop it should not.
     assert!(heights.get() < 10_500, "{} height samples for {} ways", heights.get(), town.ways.len());
     assert!(wets.get() < 11_500, "{} wet samples for {} plots", wets.get(), town.plots.len());
+}
+
+#[test]
+fn a_road_in_with_a_head_ends_on_it_and_off_every_other_head() {
+    let heads =
+        vec![Area { low: [-20.0, -60.0], high: [20.0, -30.0] }, Area { low: [-60.0, -20.0], high: [-30.0, 20.0] }];
+    let site = Site { keep_off: heads.clone(), heads: heads.clone(), ..site(11) };
+    let town = grow(&site, &slope(), district);
+    let roads: Vec<&Way> = town.ways.iter().filter(|way| way.kind == WayKind::Road).collect();
+    assert_eq!(roads.len(), 3, "a road from every way in");
+    for (number, head) in heads.iter().enumerate() {
+        let end = roads[number].points[roads[number].points.len() - 1];
+        assert!(head.contains([end[0], end[1]]), "road {number} ends at {end:?}, off its head");
+        let other = &heads[1 - number];
+        assert!(
+            roads[number].points.iter().all(|point| !other.contains([point[0], point[1]])),
+            "road {number} crosses the other head"
+        );
+    }
+    // the third, with no head, ends on the heart
+    let end = roads[2].points[roads[2].points.len() - 1];
+    assert!(site.heart.contains([end[0], end[1]]), "{end:?}");
+    for plot in &town.plots {
+        assert!(
+            heads.iter().all(|head| plot.corners.iter().all(|&corner| !head.contains(corner))),
+            "{plot:?} on a head"
+        );
+    }
 }

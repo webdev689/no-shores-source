@@ -72,6 +72,7 @@ dependencies = [
  "movement",
  "serde",
  "serde_json",
+ "town",
  "world",
 ]
 

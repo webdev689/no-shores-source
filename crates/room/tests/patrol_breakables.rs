@@ -14,13 +14,11 @@ fn patrols() -> Vec<bake::NodeFile> {
     let read = |path: &str| std::fs::read_to_string(root.join(path)).expect("the world's files");
     let layout = world::layout::parse(&read("content/world/layout.json")).expect("the layout parses");
     let builders = bake::builders(&root).expect("the builders read");
-    let city = city::blocks::Blocks::from_index(&read("content/world/town/index.json"))
-        .expect("the town library's index reads");
     let continents = sweep::sample(layout.continents.iter(), 1);
     let mut found = Vec::new();
     for continent in continents {
         let edits = land::edits::parse(&read(&format!("content/world/land/{}.json", continent.id))).expect("edits");
-        let nodes = bake::nodes_of(continent, edits, &city, &builders).expect("the continent bakes");
+        let nodes = bake::nodes_of(continent, edits, &builders).expect("the continent bakes");
         found.extend(nodes.into_iter().filter(|node| node.kind == NodeKind::Patrol));
     }
     found

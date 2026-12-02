@@ -25,12 +25,10 @@ fn zones() -> Vec<(String, Downs)> {
     let continent = layout.continents.into_iter().find(|continent| continent.id == "continent-1").expect("continent-1");
     let edits = land::edits::parse(&read("content/world/land/continent-1.json")).expect("the edits parse");
     let builders = bake::builders(&root).expect("the builders read");
-    let city = city::blocks::Blocks::from_index(&read("content/world/town/index.json"))
-        .expect("the town library's index reads");
     let mut landmass = land::landmass::generate(&continent, edits.clone()).expect("continent-1 generates");
-    city::settle(&mut landmass, &city).expect("its city settles");
+    city::settle(&mut landmass).expect("its city settles");
     let layouts = layout::settle::settle(&mut landmass, &builders.book, &builders.briefs);
-    let nodes = bake::nodes_of(&continent, edits, &city, &builders).expect("continent-1 bakes");
+    let nodes = bake::nodes_of(&continent, edits, &builders).expect("continent-1 bakes");
     ["saltgrass-downs"]
         .into_iter()
         .map(|id| {

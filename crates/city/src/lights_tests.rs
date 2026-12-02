@@ -1,10 +1,12 @@
-//! Overlook's lights as continent 1's plan places them: lamps on the avenues' road edges, lanterns on the quay and
-//! the piers, the harbour's mouth, every one clear of what stands and of the plaza, and the same on every machine.
+//! Overlook's lights as continent 1's plan places them: lamps along its ways' edges, lanterns on the quay and the
+//! piers, the harbour's mouth, every one clear of what stands, of the buildings and their doors, of the props and of
+//! the plaza, and the same on every machine.
 
-use super::{CLEAR_M, LEAST_APART_M, LightKind, ROAD_HIGH, ROAD_LOW, TILE_M, lit, on_road};
-use crate::grid::CELL_M;
+use super::{BUILDING_CLEAR_M, LEAST_APART_M, LightKind, PLAZA_CLEAR_M, PROP_CLEAR_M, lit, off_ring};
+use crate::Plan;
 use crate::hub::tests::planned;
-use crate::{Plan, Use};
+use town::grown::WayKind;
+use town::ways::to_segment;
 
 fn count(plan: &Plan, kind: LightKind) -> usize {
     plan.lights.iter().filter(|light| light.kind == kind).count()
@@ -30,15 +32,25 @@ fn no_light_stands_in_a_solid_on_the_plaza_or_beside_another() {
     let (_, plan) = planned();
     let solids: Vec<_> = plan.landmark.iter().chain(&plan.works).chain(&plan.social.solids).collect();
     let [west, north, east, south] = plan.social.bounds;
-    for (number, light) in plan.lights.iter().enumerate() {
+    let mut lights: Vec<&super::Light> = plan.lights.iter().collect();
+    lights.sort_by(|a, b| a.at[0].total_cmp(&b.at[0]));
+    for (number, light) in lights.iter().enumerate() {
         let place = [light.at[0], light.at[1]];
-        assert!(!super::blocked(&solids, place, light.at[2]), "{light:?} stands in a solid");
-        let on_plaza = place[0] > west - CLEAR_M
-            && place[0] < east + CLEAR_M
-            && place[1] > north - CLEAR_M
-            && place[1] < south + CLEAR_M;
-        assert!(!on_plaza, "{light:?} stands on the plaza");
-        for other in &plan.lights[number + 1..] {
+        let near: Vec<_> = solids
+            .iter()
+            .copied()
+            .filter(|solid| {
+                let [west, north, east, south, ..] = solid.bounds();
+                place[0] > west - 1.0 && place[0] < east + 1.0 && place[1] > north - 1.0 && place[1] < south + 1.0
+            })
+            .collect();
+        assert!(!super::blocked(&near, place, light.at[2]), "{light:?} stands in a solid");
+        let on_plaza = place[0] > west - PLAZA_CLEAR_M
+            && place[0] < east + PLAZA_CLEAR_M
+            && place[1] > north - PLAZA_CLEAR_M
+            && place[1] < south + PLAZA_CLEAR_M;
+        assert!(!on_plaza, "{light:?} stands within {PLAZA_CLEAR_M} m of the plaza");
+        for other in lights[number + 1..].iter().take_while(|other| other.at[0] - light.at[0] < LEAST_APART_M) {
             let (east, south) = (other.at[0] - light.at[0], other.at[1] - light.at[1]);
             let apart = (east * east + south * south).sqrt();
             assert!(apart >= LEAST_APART_M, "{light:?} and {other:?} stand {apart} m apart");
@@ -47,37 +59,62 @@ fn no_light_stands_in_a_solid_on_the_plaza_or_beside_another() {
 }
 
 #[test]
-fn a_lamp_stands_on_its_avenues_road_at_the_edge() {
+fn a_lamp_stands_at_a_road_or_streets_edge_clear_of_buildings_doors_and_props() {
     let (_, plan) = planned();
-    for light in plan.lights.iter().filter(|light| light.kind == LightKind::Lamp) {
-        let column = ((light.at[0] - plan.grid.west) / CELL_M).floor() as usize;
-        let row = ((light.at[1] - plan.grid.north) / CELL_M).floor() as usize;
-        let cell = plan.cells.iter().find(|cell| (cell.column, cell.row) == (column, row)).expect("a cell under it");
-        assert_eq!(cell.used, Use::Avenue, "{light:?} stands on an avenue");
-        let paved = |east: isize, south: isize| {
-            plan.cells.iter().any(|other| {
-                Some(other.column) == column.checked_add_signed(east)
-                    && Some(other.row) == row.checked_add_signed(south)
-                    && matches!(other.used, Use::Avenue | Use::Landmark)
-            })
-        };
-        let sides = [paved(0, -1), paved(0, 1), paved(-1, 0), paved(1, 0)];
-        let across = (light.at[0] - plan.grid.west) / TILE_M - column as f64 * 16.0;
-        let down = (light.at[1] - plan.grid.north) / TILE_M - row as f64 * 16.0;
-        assert!(on_road(sides, across, down), "{light:?} stands on the road");
-        // a metre and a half outward, square to the nearest of the road's edge lines, is off the road
-        let to_edge = [ROAD_LOW, ROAD_HIGH]
+    let lamps: Vec<&super::Light> = plan.lights.iter().filter(|light| light.kind == LightKind::Lamp).collect();
+    let roads = plan.ways.iter().filter(|way| way.kind == WayKind::Road);
+    let road_lamps = |way: &town::grown::Way| {
+        lamps
             .iter()
-            .flat_map(|&line| [(line - across, 0.0), (0.0, line - down)])
-            .filter(|step| step.0 != 0.0 || step.1 != 0.0)
-            .min_by(|a, b| (a.0.abs() + a.1.abs()).total_cmp(&(b.0.abs() + b.1.abs())))
-            .expect("four lines");
-        let out = 1.5 / TILE_M;
-        let beyond = (
-            across + to_edge.0.signum() * out * f64::from(u8::from(to_edge.0 != 0.0)),
-            down + to_edge.1.signum() * out * f64::from(u8::from(to_edge.1 != 0.0)),
-        );
-        assert!(!on_road(sides, beyond.0, beyond.1), "{light:?} stands at the road's edge");
+            .filter(|lamp| {
+                let off = way
+                    .points
+                    .windows(2)
+                    .map(|pair| {
+                        to_segment([lamp.at[0], lamp.at[1]], [pair[0][0], pair[0][1]], [pair[1][0], pair[1][1]])
+                    })
+                    .fold(f64::INFINITY, f64::min);
+                off <= way.width / 2.0
+            })
+            .count()
+    };
+    for road in roads {
+        let length: f64 = road
+            .points
+            .windows(2)
+            .map(|pair| {
+                let (east, south) = (pair[1][0] - pair[0][0], pair[1][1] - pair[0][1]);
+                (east * east + south * south).sqrt()
+            })
+            .sum();
+        // both edges, every 25.6 m, less a quarter at most kept off the plaza, the forecourts' flights and what stands
+        let lamps = road_lamps(road) as f64;
+        assert!(lamps >= 1.5 * length / super::ROAD_EVERY_M, "{lamps} lamps along {length} m");
+    }
+    for lamp in &lamps {
+        let place = [lamp.at[0], lamp.at[1]];
+        let on_paving = plan.ways.iter().filter(|way| way.kind != WayKind::Lane).any(|way| {
+            way.points
+                .windows(2)
+                .any(|pair| to_segment(place, [pair[0][0], pair[0][1]], [pair[1][0], pair[1][1]]) <= way.width / 2.0)
+        });
+        assert!(on_paving, "{lamp:?} stands on a road or a street");
+    }
+    let buildings = &plan.buildings;
+    for lamp in &lamps {
+        let place = [lamp.at[0], lamp.at[1]];
+        for building in buildings
+            .iter()
+            .filter(|building| (building.at[0] - place[0]).abs() < 40.0 && (building.at[1] - place[1]).abs() < 40.0)
+        {
+            assert!(off_ring(&building.corners, place) >= BUILDING_CLEAR_M - 1e-9, "{lamp:?} by {building:?}");
+            let door = [building.door[0] - place[0], building.door[1] - place[1]];
+            assert!((door[0] * door[0] + door[1] * door[1]).sqrt() >= BUILDING_CLEAR_M - 1e-9, "{lamp:?} at a door");
+        }
+        for prop in plan.pieces.iter().filter(|piece| !piece.building) {
+            let (east, south) = (prop.at[0] - place[0], prop.at[1] - place[1]);
+            assert!((east * east + south * south).sqrt() >= PROP_CLEAR_M - 1e-9, "{lamp:?} at {prop:?}");
+        }
     }
 }
 
@@ -111,5 +148,5 @@ fn digest(plan: &Plan) -> (usize, i64) {
 #[test]
 fn overlooks_lights_stand_where_the_page_finds_them() {
     let (_, plan) = planned();
-    assert_eq!(digest(plan), (1104, 1_593_904_071_900));
+    assert_eq!(digest(plan), (13754, 19_859_280_938_087));
 }

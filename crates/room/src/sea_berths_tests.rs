@@ -12,10 +12,8 @@ fn read(path: &str) -> String {
 /// city that reaches no pier.
 fn moorings_of(continent: &world::layout::Continent) -> Vec<[f64; 3]> {
     let edits = land::edits::parse(&read(&format!("content/world/land/{}.json", continent.id))).expect("the edits");
-    let blocks =
-        city::blocks::Blocks::from_index(&read("content/world/town/index.json")).expect("the town library's index");
     let mut landmass = land::landmass::generate(continent, edits).expect("the continent generates");
-    city::settle(&mut landmass, &blocks).expect("its city settles").map_or_else(Vec::new, |plan| plan.social.moorings)
+    city::settle(&mut landmass).expect("its city settles").map_or_else(Vec::new, |plan| plan.social.moorings)
 }
 
 #[test]

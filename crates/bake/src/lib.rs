@@ -3,7 +3,6 @@
 //! section and spawns, an exact window of the ground over the section and past it, and the boxes a body runs into
 //! there.
 
-use city::blocks::Blocks;
 use city::stations::StationKind;
 use land::edits::Edits;
 use land::ground::Ground;
@@ -187,17 +186,12 @@ pub struct Builders {
 /// Every node of a continent, drawn and social, generated with its edits, its city settled on the land and every
 /// drawn node's layout laid on it: a drawn node's section, spawns and boxes are its layout's. Fails for edits that
 /// break their rules, a city that cannot be planned or an outpost site whose land holds no plot.
-pub fn nodes_of(
-    continent: &Continent,
-    edits: Edits,
-    blocks: &Blocks,
-    builders: &Builders,
-) -> Result<Vec<NodeFile>, String> {
+pub fn nodes_of(continent: &Continent, edits: Edits, builders: &Builders) -> Result<Vec<NodeFile>, String> {
     let mut landmass = generate(continent, edits)?;
     if let Some(problem) = landmass.problems().first() {
         return Err(format!("{}: {}: {}", continent.id, problem.subject, problem.message));
     }
-    let plan = city::settle(&mut landmass, blocks)?;
+    let plan = city::settle(&mut landmass)?;
     let layouts = layout::settle::settle(&mut landmass, &builders.book, &builders.briefs);
     let cut = |id: String, kind: NodeKind, name: String, ring: Vec<[f64; 2]>, spawns: Vec<[f64; 2]>| {
         let bounds = bounds_of(&ring);
@@ -384,13 +378,8 @@ mod tests {
 
     fn glade() -> (NodeFile, world::layout::Layout) {
         let layout = world::layout::parse(SQUARE).unwrap();
-        let mut nodes = nodes_of(
-            &layout.continents[0],
-            land::edits::parse(GLADE).unwrap(),
-            &Blocks::default(),
-            &Builders::default(),
-        )
-        .unwrap();
+        let mut nodes =
+            nodes_of(&layout.continents[0], land::edits::parse(GLADE).unwrap(), &Builders::default()).unwrap();
         assert_eq!(nodes.len(), 1);
         (nodes.remove(0), layout)
     }
@@ -499,7 +488,7 @@ mod tests {
         let brief = r#"{ "glade": { "theme": "", "areas": [{ "kind": "camp", "name": "The Camp" }] } }"#;
         let builders = Builders { briefs: Briefs::parse(brief).unwrap(), ..Builders::default() };
         let edits = land::edits::parse(GLADE).unwrap();
-        let node = nodes_of(&layout.continents[0], edits, &Blocks::default(), &builders).unwrap().remove(0);
+        let node = nodes_of(&layout.continents[0], edits, &builders).unwrap().remove(0);
         let camp = node.places.iter().find(|place| place.name == "The Camp").expect("the camp is a place");
         assert_eq!(camp.radius, layout::areas::radius_of(layout::brief::AreaKind::Camp, 0));
         let [west, north, east, south] = node.bounds;
@@ -515,7 +504,7 @@ mod tests {
             "runs": [{ "name": "The Keep", "kind": "gorge", "place": "rock" }, { "name": "The Cut", "kind": "gorge", "place": "rock" }] } }"#;
         let builders = Builders { briefs: Briefs::parse(brief).unwrap(), ..Builders::default() };
         let edits = land::edits::parse(GLADE).unwrap();
-        let node = nodes_of(&layout.continents[0], edits, &Blocks::default(), &builders).unwrap().remove(0);
+        let node = nodes_of(&layout.continents[0], edits, &builders).unwrap().remove(0);
         let named = |name: &str| node.places.iter().filter(|place| place.name == name).count();
         assert_eq!((named("The Keep"), named("The Cut")), (1, 1), "the area alone, and the run of its own name");
         let doors: Vec<&str> = node.doors.iter().map(|door| door.name.as_str()).collect();
@@ -531,7 +520,7 @@ mod tests {
             "spawns": [[262500, 360500]] }] }"#;
         let layout = world::layout::parse(SQUARE).unwrap();
         let edits = land::edits::parse(GLADE_AND_GROVE).unwrap();
-        let nodes = nodes_of(&layout.continents[0], edits, &Blocks::default(), &Builders::default()).unwrap();
+        let nodes = nodes_of(&layout.continents[0], edits, &Builders::default()).unwrap();
         let gates = |id: &str| nodes.iter().find(|node| node.id == id).map(|node| node.gates.clone());
         assert_eq!(gates("glade"), Some(vec!["grove".to_owned()]));
         assert_eq!(gates("grove"), Some(vec!["glade".to_owned()]));

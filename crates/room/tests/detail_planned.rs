@@ -44,10 +44,8 @@ fn settled_by(id: &str, cut: bool, change: Change) -> (Vec<Layout>, Option<&'sta
         cut_zones::briefs(&mut builders.briefs);
     }
     change(&mut builders.briefs);
-    let city = city::blocks::Blocks::from_index(&read("content/world/town/index.json"))
-        .expect("the town library's index reads");
     let mut landmass = land::landmass::generate(&continent, edits).expect("the continent generates");
-    city::settle(&mut landmass, &city).expect("its city settles");
+    city::settle(&mut landmass).expect("its city settles");
     let biome = landmass.biome.map(|biome| biome.key);
     let layouts = layout::settle::settle(&mut landmass, &builders.book, &builders.briefs);
     (layouts, biome, landmass.surface)
