@@ -456,12 +456,13 @@ export class SpellLooks {
     const { lands } = this;
     const present = new Set<number>();
     const frameTicks = frame.seconds / TICK_S;
-    for (const spell of this.withOwn(fight, frame)) {
-      present.add(spell.id);
-      // The player's own orbs fly as the page foresees them; every other spell glides between the room's words.
-      const place =
-        this.ownOrbs.place(fight, spell, frame.seconds) ??
-        this.glides.follow(spell.id, spell.at, fight.roomTick, frameTicks);
+    for (const said of this.withOwn(fight, frame)) {
+      present.add(said.id);
+      // The player's own orbs fly, and seek, as the page foresees them; every other spell glides between the room's
+      // words.
+      const foreseen = this.ownOrbs.place(fight, said, frame.seconds);
+      const spell = foreseen ? { ...said, seeks: foreseen.seeks } : said;
+      const place = foreseen?.at ?? this.glides.follow(spell.id, spell.at, fight.roomTick, frameTicks);
       const caster = frame.players.find((player) => player.id === spell.caster);
       let shown = this.shown.get(spell.id);
       const first = !shown;

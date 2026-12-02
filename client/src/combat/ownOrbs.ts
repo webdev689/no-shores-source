@@ -12,6 +12,13 @@ import { CHEST_M, TICK_S } from './spellPlaces.ts';
 
 type Point = readonly [number, number, number];
 
+/** An own orb as foreseen: where it is, its velocity (m/s) and the foe it makes for (null none). */
+interface Foreseen {
+  readonly at: Point;
+  readonly velocity: Point;
+  readonly seeks: number | null;
+}
+
 /** How long the drawn orb takes to close about two thirds of a gap to the newest foresight (seconds): a few frames. */
 const EASE_S = 0.05;
 /** A gap wider than this (metres) is no correction but another orb's place: the drawn orb starts there. */
@@ -35,11 +42,11 @@ const viewOf = (fighter: Float64Array): FighterView => {
   return view;
 };
 
-/** Where `spell`, one of the player's own orbs, is foreseen now, and its velocity: the room's word on it stepped on a
- *  tick for each input the room has not taken, each by the player's fighter as predicted after it and the aim it sent
- *  (as the room steps the orb after the caster each tick), among the foes as the page keeps them; held where the rule
- *  spends it. None without the rule's door. */
-export function foreseenOrb(fight: Fighting, spell: KeptSpell): { at: Point; velocity: Point } | null {
+/** Where `spell`, one of the player's own orbs, is foreseen now, its velocity and the foe it makes for: the room's word
+ *  on it stepped on a tick for each input the room has not taken, each by the player's fighter as predicted after it
+ *  and the aim it sent (as the room steps the orb after the caster each tick), among the foes as the page keeps them;
+ *  held where the rule spends it. None without the rule's door. */
+export function foreseenOrb(fight: Fighting, spell: KeptSpell): Foreseen | null {
   // A drawing test's fight may come without rules: its orbs are drawn as the room sends them.
   const steer = (fight.rules as Fighting['rules'] | undefined)?.steerOrb;
   const own = fight.own;
@@ -49,9 +56,10 @@ export function foreseenOrb(fight: Fighting, spell: KeptSpell): { at: Point; vel
     .map(({ id, view }) => ({ id, chest: [view.x, view.y, view.z + CHEST_M] as const }))
     .filter(({ id, chest }) => spellsStrike(fight, id, from, chest));
   const heads = spell.heads;
-  let orb = {
+  let orb: Foreseen = {
     at: spell.at,
-    velocity: [heads[0] - spell.at[0], heads[1] - spell.at[1], heads[2] - spell.at[2]] as Point,
+    velocity: [heads[0] - spell.at[0], heads[1] - spell.at[1], heads[2] - spell.at[2]],
+    seeks: spell.seeks,
   };
   for (const { intent, after } of fight.unanswered.slice(0, AHEAD_MOST)) {
     if (!after) break;
@@ -60,7 +68,7 @@ export function foreseenOrb(fight: Fighting, spell: KeptSpell): { at: Point; vel
     const mark: Point | null = Number.isNaN(sent(6)) ? null : [sent(6), sent(7), sent(8)];
     const aim = { feet: [caster.x, caster.y, caster.z] as const, look: caster.aim, mark, pitch: sent(4) };
     const aloft = (caster.statuses?.tempest ?? 0) > 0;
-    const flown = steer({ ...orb, ...aim, aloft, art: spell.art, foes });
+    const flown = steer({ at: orb.at, velocity: orb.velocity, ...aim, aloft, art: spell.art, foes });
     if (!flown) break;
     orb = flown;
   }
@@ -71,9 +79,9 @@ export function foreseenOrb(fight: Fighting, spell: KeptSpell): { at: Point; vel
 export class OwnOrbs {
   private readonly drawn = new Map<number, Drawn>();
 
-  /** Where to draw `spell` this frame, `seconds` after the last, if it is one of the player's own orbs the page can
-   *  foresee; null leaves it to the room's word as every other spell is. */
-  place(fight: Fighting, spell: KeptSpell, seconds: number): Point | null {
+  /** Where to draw `spell` this frame, `seconds` after the last, and the foe it makes for, if it is one of the
+   *  player's own orbs the page can foresee; null leaves it to the room's word as every other spell is. */
+  place(fight: Fighting, spell: KeptSpell, seconds: number): { at: Point; seeks: number | null } | null {
     if (spell.kind !== SPELLS.orb || spell.caster !== fight.player) return null;
     const foreseen = foreseenOrb(fight, spell);
     if (!foreseen) return null;
@@ -92,7 +100,7 @@ export class OwnOrbs {
       if (Math.hypot(gap(0), gap(1), gap(2)) <= SNAP_M) place = [eased(0), eased(1), eased(2)];
     }
     this.drawn.set(spell.id, { place, velocity, tick, since });
-    return place;
+    return { at: place, seeks: foreseen.seeks };
   }
 
   /** Lets go every orb not in `present`. */

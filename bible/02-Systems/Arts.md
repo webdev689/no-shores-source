@@ -269,8 +269,9 @@ The numbers are an Art's at level 5.
   `room::steer_orb`, which `room-wasm` hands the page as `fighter_orb`: each frame, the page steps each of its player's
   orbs on from the room's last word on it, a tick for each input the room has not yet taken, by the fighter predicted
   after that input and the aim it sent, among the foes as the page keeps them. So an orb turns after the crosshair on
-  the next tick, not a round trip later, and stands where the room's word later puts it. A new word is eased into over
-  a few frames, never jumped to. Others' orbs glide between the room's words as every spell does.
+  the next tick, not a round trip later, and stands where the room's word later puts it, the diamond over the foe it
+  now makes for. A new word is eased into over a few frames, never jumped to. Others' orbs glide between the room's
+  words as every spell does.
 - **The snapshot** carries `spells`, left out when there are none: each one's number, kind (its spell's number, 10 for
   an orb, 11 for a crack), caster, Art, where it is, where it heads (the Dawnflare's end, Arc Lash's or a crack's reach
   ahead, an orb's place a second on at its speed), the foe it seeks or the struck foe nearest a crack's aim, its age
@@ -482,6 +483,8 @@ The numbers are an Art's at level 5.
   orb leaves.
 - The room alone looses an orb, on its beat, so the player's own first shows when the room's word on it comes, already
   where the page foresees it: a round trip into its flight, some 2 m out on a 100 ms link and 3 m on 150 ms.
+- The room steps an orb on a tick that takes no input (a stalled link) or takes several at once, the page once for each
+  input, so under a jittery link the foresight is a tick or two out until the room's next word puts it right.
 - A stalled link holds the player's own figure aloft past its Tempest, as it holds the player standing, until the room
   speaks again; then the figure settles from there.
 - A crack's blow lands as the rules land it; the hit's own marks are laid where each foe is drawn.

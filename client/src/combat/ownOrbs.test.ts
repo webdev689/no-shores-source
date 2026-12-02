@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { SPELLS } from '../network/artMessages.ts';
 import { LATE, TICK, swordsman } from './animaRoomForTests.ts';
-import { OwnOrbs } from './ownOrbs.ts';
+import { OwnOrbs, foreseenOrb } from './ownOrbs.ts';
 
 const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
 const compiled = new WebAssembly.Module(
@@ -30,6 +30,7 @@ function flight(turnAt: number) {
   const drawn: Point[] = [];
   const said: Point[] = [];
   const foreseen = new Map<number, Point>();
+  const shown = new Map<number, Point>();
   const truth = new Map<number, Point>();
   for (let count = 0; count < 50; count += 1) {
     const yaw = count >= turnAt ? 1 : 0;
@@ -37,13 +38,15 @@ function flight(turnAt: number) {
     const spell = fighting.spells.spells.get(first.id);
     if (!spell) break;
     truth.set(fighting.roomTick, spell.at);
-    const place = own.place(fighting, spell, TICK);
-    assert.ok(place, 'the own orb foreseen');
+    const place = own.place(fighting, spell, TICK)?.at;
+    const ahead = foreseenOrb(fighting, spell)?.at;
+    assert.ok(place && ahead, 'the own orb foreseen');
     drawn.push(place);
     said.push(spell.at);
-    foreseen.set(fighting.roomTick + fighting.ticksAhead, place);
+    foreseen.set(fighting.roomTick + fighting.ticksAhead, ahead);
+    shown.set(fighting.roomTick + fighting.ticksAhead, place);
   }
-  return { drawn, said, foreseen, truth };
+  return { drawn, said, foreseen, shown, truth };
 }
 
 test('the own orb drawn turns after the aim within a tick, where the room word alone turns it a round trip later', () => {
@@ -60,15 +63,22 @@ test('the own orb drawn turns after the aim within a tick, where the room word a
     assert.ok(turnOf(said, tick) < 1e-6, `the room's word still straight at ${tick}: ${turnOf(said, tick)}`);
 });
 
-test("the own orb drawn for a tick stands near where the room's word later puts it at that tick", () => {
-  const { foreseen, truth } = flight(10);
+test("the own orb foreseen for a tick stands where the room's word later puts it, and is drawn near it", () => {
+  const { foreseen, shown, truth } = flight(10);
   let compared = 0;
   for (const [tick, place] of foreseen) {
     const room = truth.get(tick);
     if (!room) continue;
     compared += 1;
     const apart = Math.hypot(place[0] - room[0], place[1] - room[1], place[2] - room[2]);
-    assert.ok(apart < 0.5, `tick ${tick}: drawn ${place.join(', ')} against the room's ${room.join(', ')}: ${apart} m`);
+    // An orb flies 0.3 m a tick: a foresight a tick out of step is caught.
+    assert.ok(
+      apart < 0.05,
+      `tick ${tick}: foreseen ${place.join(', ')} against the room's ${room.join(', ')}: ${apart} m`,
+    );
+    const drawn = shown.get(tick) ?? place;
+    const off = Math.hypot(drawn[0] - room[0], drawn[1] - room[1], drawn[2] - room[2]);
+    assert.ok(off < 0.3, `tick ${tick}: drawn ${off} m from the room's`);
   }
   assert.ok(compared >= 10, `compared ${compared} ticks`);
 });
