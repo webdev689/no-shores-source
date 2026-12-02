@@ -37,7 +37,7 @@ code:
   - crates/city/src/overtaken.rs#crusted
   - crates/city/src/overtaken.rs#spire
   - crates/city/src/lights.rs#lights
-  - client/src/city/streetLamps.ts#streetLamps
+  - client/src/city/footings.ts#footedModel
   - client/src/city/nightLights.ts#poolMapSteps
   - client/src/city/windowLights.ts#windowGlow
   - client/src/sky/glowPoints.ts#GlowPoints
@@ -48,7 +48,7 @@ code:
   - client/src/city/cityBuild.ts#cityBuildSteps
   - client/src/city/steps.ts#stepWithin
   - client/src/city/plan.ts#cityClimate
-  - client/src/city/blocks.ts#placed
+  - client/src/city/cityMasses.ts#toWorld
   - client/src/city/tiers.ts#tierFades
   - client/src/city/cityMasses.ts#hullOf
   - client/src/city/solidMesh.ts#meshSolid

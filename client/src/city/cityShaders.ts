@@ -9,7 +9,7 @@ import { dyeRampWgsl } from '../dyeMotionWgsl.ts';
 import { CLEAR_GLASS, COLOUR_LAYERS, PICTURE_LAYERS } from './pictures.ts';
 import { FAR_BAND_M, FAR_M, MIDDLE_BAND_M, MIDDLE_M, NEAR_BAND_M, NEAR_M } from './tiers.ts';
 import { TEXELS_PER_METRE } from '../models/parts.ts';
-import { TILE_M } from './blocks.ts';
+import { TILE_M } from './cityGround.ts';
 import { PAVED_TILE } from './cityGround.ts';
 import { MASS_BUILDING, MASS_RUIN } from './cityMasses.ts';
 import { SOLID_TEXELS_PER_METRE } from './solidMesh.ts';

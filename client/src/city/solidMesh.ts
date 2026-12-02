@@ -163,7 +163,8 @@ function column(
         ),
       );
   }
-  faces.push(flat(bottom, [0, 0, -1], surface));
+  // A crystal's shard, facetted to a point, grows out of what it stands in, so its base is never seen.
+  if (!faceted || top > 0) faces.push(flat(bottom, [0, 0, -1], surface));
   // A facetted column is the crystal's: a spire's body is capped by its tip, so its own top is never seen.
   if (top > 0 && !faceted) faces.push(flat(cap, [0, 0, 1], surface));
   return faces;

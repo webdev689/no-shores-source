@@ -1,8 +1,7 @@
-// The city's ground: a plate at each levelled cell's level, dressed in its block's ground tiles (an avenue as a
-// road between lawns, the landmark's ground paved), with a skirt down its open sides, so the land's 1 km smoothing
-// never shows a terrace floating or buried. And what of the land the city keeps clear: its pads and every solid's
-// footprint.
-import { groundTiles, type TownBlock, TILES } from './blocks.ts';
+// The city's ground: a paved plate at the level of each cell the city keeps level (the landmark's and the
+// forecourts'), with a skirt down its open sides, so the land's 1 km smoothing never shows a terrace floating or
+// buried; the town stands on the land itself, its ways painted on it (the game's groundPaint.ts). And what of the land
+// the city keeps clear: its pads, every solid's footprint and its ways.
 import { addPolygon, type MeshData } from './mesh.ts';
 import { CELL_M, type CityPlan, type PlanCell, type Solid, solidReach } from './plan.ts';
 import { SOLID_TEXELS_PER_METRE } from './solidMesh.ts';
@@ -12,24 +11,11 @@ import { finished } from './steps.ts';
 const SKIRT_M = 30;
 /** A tile's turns that mark it paved: laid in the paving picture over the whole plate. */
 export const PAVED_TILE = 4;
-/** The terrain set's grass, where an avenue's road leaves its cell's sides. */
-const LAWN = { record: 2, turns: 0 };
-
-type Tile = { record: number; turns: number };
-type Sides = { north: boolean; south: boolean; west: boolean; east: boolean };
-
-/** An avenue's cell: a paved road 38.4 m wide through its middle toward each paved cell beside it, grass either
- *  side, with no kerb or border, so a run of avenues reads as one road and not as a grid of squares; paved whole
- *  where nothing paved stands beside it. Undefined is paving. */
-function avenueTile(row: number, column: number, sides: Sides): Tile | undefined {
-  if (!sides.north && !sides.south && !sides.west && !sides.east) return undefined;
-  const [low, high] = [TILES / 2 - 3, TILES / 2 + 2];
-  const [inColumns, inRows] = [column >= low && column <= high, row >= low && row <= high];
-  const road =
-    (inColumns && ((sides.north && row <= high) || (sides.south && row >= low))) ||
-    (inRows && ((sides.west && column <= high) || (sides.east && column >= low)));
-  return road ? undefined : LAWN;
-}
+/** Tiles along a cell's side, and a tile's side in metres: the plates' paving is laid a tile at a time. */
+export const TILES = 16;
+export const TILE_M = CELL_M / TILES;
+/** How far past a way's edge nothing wild grows, metres. */
+const WAY_CLEAR_M = 1;
 
 /** The cells a plan's grid holds along each side. */
 export const sideOf = (plan: CityPlan): number => Math.round((2 * (plan.centre[0] - plan.grid.west)) / CELL_M);
@@ -47,47 +33,55 @@ export function levelledCells(plan: CityPlan): Map<number, PlanCell & { level: n
   return levelled;
 }
 
-/** The levelled cells that stand on a plate of their own: all but those holding placed pieces, which stand on the
- *  land. */
+/** The cells the drawing indexes by place: every levelled cell, and each other cell of the grid a piece stands in,
+ *  levelled for the tiers at its lowest piece's height. */
+export function drawnCells(plan: CityPlan): Map<number, PlanCell & { level: number }> {
+  const side = sideOf(plan);
+  const drawn = levelledCells(plan);
+  const byPlace = new Map(plan.cells.map((cell) => [cellIndex(side, cell.column, cell.row), cell]));
+  for (const piece of plan.pieces ?? []) {
+    const [column, row] = [
+      Math.floor((piece.at[0] - plan.grid.west) / CELL_M),
+      Math.floor((piece.at[1] - plan.grid.north) / CELL_M),
+    ];
+    if (column < 0 || row < 0 || column >= side || row >= side) continue;
+    const index = cellIndex(side, column, row);
+    const known = drawn.get(index);
+    if (known && (known.ground === 'level' || known.level <= piece.at[2])) continue;
+    const cell = byPlace.get(index) ?? { column, row, ground: 'steep', use: 'open' };
+    drawn.set(index, { ...cell, level: piece.at[2] });
+  }
+  return drawn;
+}
+
+/** The levelled cells that stand on a plate of their own: the landmark's and the forecourts', which the city sets to
+ *  their level; every other stands on the land. */
 function platedCells(plan: CityPlan): Map<number, PlanCell & { level: number }> {
   const plated = levelledCells(plan);
-  for (const [index, cell] of plated) if (cell.use === 'pieces') plated.delete(index);
+  for (const [index, cell] of plated) if (cell.use !== 'landmark' && cell.use !== 'forecourt') plated.delete(index);
   return plated;
 }
 
 /** The plates' tops (positions only, from the city's origin), and their tiles: per tile its layer and quarter turns,
- *  (side x 16) tiles a row. */
-export function groundPlates(
-  plan: CityPlan,
-  blocks: ReadonlyMap<string, TownBlock>,
-  groundLayers: readonly number[],
-  paving: number,
-): { tops: Float32Array; tiles: Uint8Array; width: number } {
-  return finished(groundPlateSteps(plan, blocks, groundLayers, paving));
+ *  (side x 16) tiles a row, every plate paved. */
+export function groundPlates(plan: CityPlan, paving: number): { tops: Float32Array; tiles: Uint8Array; width: number } {
+  return finished(groundPlateSteps(plan, paving));
 }
 
 /** The plates as `groundPlates` lays them, a cell a step (`steps.ts`). */
 export function* groundPlateSteps(
   plan: CityPlan,
-  blocks: ReadonlyMap<string, TownBlock>,
-  groundLayers: readonly number[],
   paving: number,
 ): Generator<void, { tops: Float32Array; tiles: Uint8Array; width: number }> {
   const side = sideOf(plan);
   const byPlace = platedCells(plan);
-  // A plan of placed pieces alone (a layout's) has no plates: its tile texture is one texel, not the grid's whole
-  // square, which for layouts spread over kilometres runs to many megabytes and past the device's texture limit.
+  // A plan with no plates (a layout's) has a tile texture of one texel, not the grid's whole square, which for layouts
+  // spread over kilometres runs to many megabytes and past the device's texture limit.
   const width = byPlace.size ? side * TILES : 1;
   const tiles = new Uint8Array(width * width * 2);
-  const levelled = [...byPlace.values()];
   const tops: number[] = [];
   const ramps = rampRects(plan);
-  const paved = (column: number, row: number): boolean => {
-    if (column < 0 || row < 0 || column >= side || row >= side) return false;
-    const use = byPlace.get(cellIndex(side, column, row))?.use;
-    return use === 'avenue' || use === 'landmark';
-  };
-  for (const cell of levelled) {
+  for (const cell of byPlace.values()) {
     const [west, north] = [
       cell.column * CELL_M + plan.grid.west - plan.centre[0],
       cell.row * CELL_M + plan.grid.north - plan.centre[1],
@@ -99,26 +93,11 @@ export function* groundPlateSteps(
           .map((value, k) => (k % 2 === 0 ? [value] : [value, cell.level]))
           .flat(),
       );
-    const block = cell.block === undefined ? undefined : blocks.get(cell.block);
-    const laid = block ? groundTiles(block) : null;
-    const sides = {
-      north: paved(cell.column, cell.row - 1),
-      south: paved(cell.column, cell.row + 1),
-      west: paved(cell.column - 1, cell.row),
-      east: paved(cell.column + 1, cell.row),
-    };
     for (let row = 0; row < TILES; row++)
       for (let column = 0; column < TILES; column++) {
-        const tile = laid
-          ? laid[row * TILES + column]
-          : cell.use === 'avenue'
-            ? avenueTile(row, column, sides)
-            : cell.use === 'landmark'
-              ? undefined
-              : LAWN;
         const slot = ((cell.row * TILES + row) * width + cell.column * TILES + column) * 2;
-        tiles[slot] = tile ? (groundLayers[tile.record] ?? 0) : paving;
-        tiles[slot + 1] = tile ? tile.turns : PAVED_TILE;
+        tiles[slot] = paving;
+        tiles[slot + 1] = PAVED_TILE;
       }
     yield;
   }
@@ -247,7 +226,8 @@ function skirtSpans(a: [number, number], b: [number, number], ramps: readonly Re
 /** Buckets of the clear ground, this many metres a side. */
 const BUCKET_M = 64;
 
-/** Whether a world point lies on the city's pads or under any of its solids, for nature to keep off. */
+/** Whether a world point lies on the city's pads, under any of its solids, on its squares or on its ways (to a metre
+ *  past their edges), for nature to keep off. */
 export function clearedGround(plan: CityPlan): (x: number, y: number) => boolean {
   return finished(clearedGroundSteps(plan));
 }
@@ -257,14 +237,21 @@ const CLEARED_STEP = 256;
 
 /** The clear ground as `clearedGround` finds it, its solids bucketed a few hundred a step. */
 export function* clearedGroundSteps(plan: CityPlan): Generator<void, (x: number, y: number) => boolean> {
-  const rects: (readonly [number, number, number, number])[] = plan.pads.map((pad) => pad.bounds);
+  // the pads, and the box round each square of the town
+  const rects: (readonly [number, number, number, number])[] = [
+    ...plan.pads.map((pad) => pad.bounds),
+    ...(plan.squares ?? []).map(({ ring }) => {
+      const [eastings, southings] = [ring.map((point) => point[0]), ring.map((point) => point[1])];
+      return [Math.min(...eastings), Math.min(...southings), Math.max(...eastings), Math.max(...southings)] as const;
+    }),
+  ];
   const solids: Solid[] = [...plan.works, ...plan.landmark, ...plan.social.solids];
-  type Entry = { rects: number[]; solids: number[]; clearings: number[] };
+  type Entry = { rects: number[]; solids: number[]; clearings: number[]; ways: number[] };
   const buckets = new Map<string, Entry>();
   const bucket = (column: number, row: number) => {
     const key = `${column},${row}`;
     let found = buckets.get(key);
-    if (!found) buckets.set(key, (found = { rects: [], solids: [], clearings: [] }));
+    if (!found) buckets.set(key, (found = { rects: [], solids: [], clearings: [], ways: [] }));
     return found;
   };
   const spread = (bounds: readonly number[], add: (entry: Entry) => void): void => {
@@ -286,9 +273,29 @@ export function* clearedGroundSteps(plan: CityPlan): Generator<void, (x: number,
   clearings.forEach(({ at, radius }, k) =>
     spread([at[0] - radius, at[1] - radius, at[0] + radius, at[1] + radius], (entry) => entry.clearings.push(k)),
   );
+  // each way's every length, as its two ends and how far round its line is kept clear
+  const lengths: (readonly [number, number, number, number, number])[] = [];
+  for (const way of plan.ways ?? []) {
+    const reach = way.width / 2 + WAY_CLEAR_M;
+    for (let k = 0; k + 1 < way.points.length; k++) {
+      const [from, to] = [way.points[k], way.points[k + 1]];
+      const [west, east] = [Math.min(from[0], to[0]) - reach, Math.max(from[0], to[0]) + reach];
+      const [north, south] = [Math.min(from[1], to[1]) - reach, Math.max(from[1], to[1]) + reach];
+      spread([west, north, east, south], (entry) => entry.ways.push(lengths.length));
+      lengths.push([from[0], from[1], to[0], to[1], reach]);
+    }
+    yield;
+  }
   return (x, y) => {
     const entry = buckets.get(`${Math.floor(x / BUCKET_M)},${Math.floor(y / BUCKET_M)}`);
     if (!entry) return false;
+    for (const k of entry.ways) {
+      const [fromX, fromY, toX, toY, reach] = lengths[k];
+      const [spanX, spanY] = [toX - fromX, toY - fromY];
+      const span = spanX * spanX + spanY * spanY;
+      const along = span > 0 ? Math.min(1, Math.max(0, ((x - fromX) * spanX + (y - fromY) * spanY) / span)) : 0;
+      if (Math.hypot(x - fromX - spanX * along, y - fromY - spanY * along) <= reach) return true;
+    }
     for (const k of entry.rects) {
       const rect = rects[k];
       if (x >= rect[0] && x <= rect[2] && y >= rect[1] && y <= rect[3]) return true;

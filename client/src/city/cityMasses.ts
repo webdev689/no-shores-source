@@ -1,7 +1,22 @@
 // A building far off, as instances of one shape the shader stands up: a box of walls from its base to its eaves, and a
 // roof over it, gabled, hipped or flat. Further out than its masses, a building is one such hull.
 import type { Mass } from '../models/buildingPlan.ts';
-import { type Placement, toWorld } from './blocks.ts';
+
+/** Where a piece stands: its origin in world metres (east, south, up) and its yaw in radians. */
+export type Placement = { readonly east: number; readonly south: number; readonly up: number; readonly yaw: number };
+
+/** A point of a model (x right, y up, z forward) where its placement stands it, in world metres (east, south, up). */
+export function toWorld(
+  placement: Placement,
+  point: readonly [number, number, number],
+): [east: number, south: number, up: number] {
+  const [cosine, sine] = [Math.cos(placement.yaw), Math.sin(placement.yaw)];
+  return [
+    placement.east + point[0] * cosine + point[2] * sine,
+    placement.south + point[0] * sine - point[2] * cosine,
+    placement.up + point[1],
+  ];
+}
 
 /** Numbers an instance takes: its middle and turn, its half sizes, height and rise, then four whole numbers. */
 export const MASS_FLOATS = 12;

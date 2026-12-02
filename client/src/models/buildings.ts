@@ -1,6 +1,6 @@
 // The Building Forge: a town building made in code from its plan alone. Each wing's masses are walled where they
 // stand in the open, roofed (gabled or hipped by the building's own seed) or flat with a parapet, windowed a storey
-// apart, and dressed in the pictures the classic building's walls and roofs wore. Its doors are kept as measured.
+// apart, and dressed in the pictures its plan names for its walls and roofs. Its doors stand as its measures give them.
 import type { ForgedModel, ModelPart } from './model.ts';
 import type { BuildingMeasure, BuildingTable, MeasuredDoor } from './tables.ts';
 import { boxFrame, type Frame } from './frame.ts';

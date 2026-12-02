@@ -107,14 +107,7 @@ test('the runs over three nodes’ windows, cut by the land’s door, move to th
   const open = async (continent: string) => {
     const editsText = await content(`land/${continent}.json`);
     const laidOut = continent === 'continent-1';
-    land.open(
-      await content('layout.json'),
-      continent,
-      editsText,
-      true,
-      laidOut ? texts.townText : null,
-      laidOut ? texts.buildersText : null,
-    );
+    land.open(await content('layout.json'), continent, editsText, true, laidOut ? texts.buildersText : null);
     const laid = JSON.parse(land.layouts()) as { id: string; spawns: [number, number][] }[];
     const plan = JSON.parse(land.cityPlan() ?? 'null') as { id: string; social: { spawns: [number, number][] } } | null;
     spawnOf = (node) =>

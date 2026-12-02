@@ -150,10 +150,20 @@ test("a social space's keepers are marked by their glyphs at their counters, its
   assert.deepEqual(sheet.marks[1]?.at, [90, 62]);
 });
 
-test("a patrol area's sheet is its layout: paths, buildings, plantings, areas by name and every site's glyph", () => {
+test("a patrol area's sheet is its layout: paths, village ways, buildings, plantings, areas by name and every site's glyph", () => {
   const layout = {
     id: 'reach-1',
     ring: RING,
+    ways: [
+      {
+        kind: 'Street',
+        width: 6,
+        points: [
+          [1000, 2080, 3],
+          [1100, 2080, 3],
+        ],
+      },
+    ],
     paths: [
       {
         tier: 'track',
@@ -196,8 +206,9 @@ test("a patrol area's sheet is its layout: paths, buildings, plantings, areas by
     [
       [true, 4.5],
       [false, 2.6],
+      [true, 6],
     ],
-    'each as wide as the layout lays it',
+    'each as wide as the layout lays it, a village street cased as a track',
   );
   assert.deepEqual(sheet.paths[0]?.points, [
     [40, 90],
@@ -231,6 +242,7 @@ test("a patrol area's sheet leaves off its ways' patrols, marks each landing zon
   const layout = {
     id: 'reach-1',
     ring: RING,
+    ways: [],
     paths: [],
     buildings: [],
     solids: [],
@@ -274,6 +286,7 @@ test("a patrol area's sheet marks its dungeons by name and its passages' mouths,
   const layout = {
     id: 'reach-1',
     ring: RING,
+    ways: [],
     paths: [],
     buildings: [],
     solids: [],

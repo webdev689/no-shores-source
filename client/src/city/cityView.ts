@@ -1,4 +1,4 @@
-// A port city drawn with the land: its blocks' forged models near the eye, its buildings' masses further out and
+// A port city drawn with the land: its town's forged models near the eye, its buildings' masses further out and
 // their hulls far off, dithered into each other; its landmark, works and plaza always, and in a ruin the Lattice's
 // great spires, its small crystal only near; its ground plates at every distance. A Drawer the game's scene draws
 // into its own pass.
@@ -10,7 +10,6 @@ import { POOL_TEXEL_M } from './nightLights.ts';
 import { skyUniformFor } from '../sky/skyUniform.ts';
 import { type Gpu, TEXTURE_USAGE } from '../gpu.ts';
 import { FAR, ShadowMap } from '../shadow.ts';
-import type { TownBlock } from './blocks.ts';
 import {
   type Chunk,
   cityBuildSteps,
@@ -141,25 +140,19 @@ export class CityView implements CityDrawer {
     return this.drawn?.painter.progress ?? null;
   }
 
-  /** Draws this city from now on, in its climate's pictures; the blocks by name, the forged tables parsed. Built in
-   *  one go: a build that fails throws. */
-  setCity(plan: CityPlan, climate: CityClimate, blocks: ReadonlyMap<string, TownBlock>, tables: CityTables): void {
-    this.beginCity(plan, climate, blocks, tables);
+  /** Draws this city from now on, in its climate's pictures, the forged tables parsed. Built in one go: a build that
+   *  fails throws. */
+  setCity(plan: CityPlan, climate: CityClimate, tables: CityTables): void {
+    this.beginCity(plan, climate, tables);
     this.keepBuilding(Infinity);
   }
 
   /** Builds this city a few steps a frame (`prepare`), the city drawn before drawn until this one is whole, then
    *  this one in its place, and `whole` told. A city begun and not yet whole is let go if another is begun. */
-  beginCity(
-    plan: CityPlan,
-    climate: CityClimate,
-    blocks: ReadonlyMap<string, TownBlock>,
-    tables: CityTables,
-    whole: () => void = () => undefined,
-  ): void {
+  beginCity(plan: CityPlan, climate: CityClimate, tables: CityTables, whole: () => void = () => undefined): void {
     this.dropBuilding();
     const owned: Owned[] = [];
-    const steps = this.drawnSteps(cityBuildSteps(plan, climate, blocks, tables), owned);
+    const steps = this.drawnSteps(cityBuildSteps(plan, climate, tables), owned);
     this.building = { steps, owned, plan, spentMs: 0, whole };
   }
 

@@ -19,6 +19,7 @@ const layout = (ring: [number, number][]): LayoutMarks => ({
   ring,
   areas: [],
   paths: [],
+  ways: [],
   sites: [],
   runs: [],
 });
