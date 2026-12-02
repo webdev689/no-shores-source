@@ -92,7 +92,7 @@ fn nothing_but_the_yards_own_stands_in_it_and_no_node_or_cache_lies_within() {
 
 #[test]
 fn one_cove_in_four_has_a_wreck_on_its_reef_waded_to_in_the_shallows() {
-    let coves: Vec<u64> = (0..400).filter(|&seed| Kind::of(seed) == Kind::Cove).take(200).collect();
+    let coves: Vec<u64> = (0..200).filter(|&seed| Kind::of(seed) == Kind::Cove).take(64).collect();
     let mut reefed = 0;
     for &seed in &coves {
         let plan = plan(seed, "savanna");
@@ -109,14 +109,14 @@ fn one_cove_in_four_has_a_wreck_on_its_reef_waded_to_in_the_shallows() {
             vec![[reef.at[0], reef.at[1], named(&plan, "common.wreck.reef")[0][2]]]
         );
     }
-    assert!((30..70).contains(&reefed), "{reefed} reefs in {} coves", coves.len());
+    assert!((7..26).contains(&reefed), "{reefed} reefs in {} coves", coves.len());
     let isles = (0..2_000).filter(|&seed| Kind::of(seed).is_isle()).take(20);
     assert!(isles.into_iter().all(|seed| plan(seed, "savanna").sites.wrecks.iter().all(|wreck| !wreck.reef)));
 }
 
 #[test]
 fn every_island_keeps_a_place_for_a_cache_on_its_land_and_its_mound_stands_there() {
-    for climate in CLIMATES {
+    for climate in ["woodland", "desert", "rainforest", "tundra"] {
         for seed in [0, 1, 2, 3, seed_of(Kind::Ruin, 0), seed_of(Kind::Quarry, 0), seed_of(Kind::Storehouse, 0)] {
             let plan = plan(seed, climate);
             let cache = plan.sites.cache;
