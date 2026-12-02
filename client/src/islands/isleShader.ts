@@ -90,7 +90,6 @@ export const PART_SURFACES: Readonly<Partial<Record<string, SurfaceName>>> = {
   moss: 'grass',
   snow: 'plaster',
   cloth: 'weave',
-  gold: 'gilt',
 };
 /** Each part's surface's layer in WGSL, or NO_SURFACE. */
 const SURFACE_OF = PARTS.map((part) => {

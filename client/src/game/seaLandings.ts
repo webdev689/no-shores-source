@@ -21,7 +21,6 @@ import { ISLANDS } from './hudLaw.ts';
 import { berthOf, derelictBerth } from './berths.ts';
 import { type Berthed, Docking } from './docking.ts';
 import { type DungeonDoor, isleWords } from './isleLaw.ts';
-import { isleWords } from './isleLaw.ts';
 import { TitheHail } from './titheHail.ts';
 import type { IsleHeld, Isles } from './isles.ts';
 import {
