@@ -47,6 +47,7 @@ export class LocalRoom implements RoomLink {
   trim: readonly number[] | null = null;
   arms: readonly number[] | null = null;
   arts: ArtState | null = null;
+  artLevels: readonly number[] | null = null;
   private readonly play: RoomPlay | null;
 
   private constructor(

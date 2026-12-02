@@ -10,8 +10,8 @@ import type { RoomLink, Snapshot } from '../network/roomConnection.ts';
 import type { CombatRules, Fired, Glanced } from '../rules/combatRules.ts';
 import { BODY_FLOATS, type Body, type Controls, type MovementRules, bodyOf } from '../rules/movementRules.ts';
 import { type FighterView, fighterView, glanceFrom, glanceView, intentOf, trimmed } from '../rules/fighters.ts';
+import { type Foreseen, type TakesHold, foreseenHold, heardHold, heldBy, releasedTo } from './animaHold.ts';
 import { statusesOf } from '../rules/fighters.ts';
-import { RELEASE_TICKS, TAKES_HOLD, type TakesHold, heldBy } from './animaHold.ts';
 import { ACTION_AT, ARMS_AT, BLOWS_AT, MISSED_PARRY_AT } from '../rules/fighters.ts';
 import type { AbilityState } from './abilityBar.ts';
 import { animaOf } from './animaMoment.ts';
@@ -90,6 +90,7 @@ export class Fighting {
   private readonly gearQueued: GearAsk[] = [];
   /** A cast waiting for the next tick's input, and the room's word on the Arts with the room tick it came by. */
   private castQueued: CastAsk | null = null;
+  private castGrounds = false;
   private artsTaken: ArtState | null = null;
   private artsAt = 0;
   private sentDress = '';
@@ -143,8 +144,9 @@ export class Fighting {
   aimRing: AimRing | null = null;
   /** The last spell the player cast, with the room tick it was asked at: its look begins as it is asked. */
   castSent: { readonly spell: number; readonly tick: number } | null = null;
-  /** A sent Anima that takes the hands, from the tick it holds them until the room's word shows whether it did. */
-  private takingHold: (TakesHold & { readonly from: number }) | null = null;
+  /** A sent Anima that takes the hands, from the tick it holds them until the room's word on its release input shows
+   *  whether it did; `released` once the page has seen its fighter able to take it at the release. */
+  private takingHold: Foreseen | null = null;
   private shotsReceived: FlyingShot[] = [];
 
   constructor(rules: CombatRules, link: RoomLink) {
@@ -217,6 +219,7 @@ export class Fighting {
    *  `seen` (the Lodestone's grounding) begins no spell's look. */
   cast(ask: CastAsk, seen = true): void {
     if (ask.spell > 0 || this.castQueued === null) this.castQueued = ask;
+    if (ask.spell > 0) this.castGrounds = !seen;
     if (ask.spell > 0 && seen) this.castSent = { spell: ask.spell, tick: this.roomTick };
   }
 
@@ -331,7 +334,14 @@ export class Fighting {
     const arms = this.bearing ? 0 : held;
     this.ahead += 1;
     const stepAt = Number(this.seen) + this.ahead;
-    const holds = this.takingHold !== null && stepAt >= this.takingHold.from ? this.takingHold : null;
+    let taking = this.takingHold;
+    // At the release the room lets go an Anima its fighter cannot take (staggered, drinking, a rider...): so does the
+    // page, by its fighter as predicted then.
+    if (taking && !taking.released && stepAt >= taking.from) {
+      const able = releasedTo(fighterView(this.fighter), controls.mounted);
+      taking = this.takingHold = able ? { ...taking, released: true } : null;
+    }
+    const holds = taking?.released ? taking : null;
     const asked: Asked = { intent, view, arms, tick: stepAt, fired: null, foresaw: false, holds };
     const sequence = this.prediction.next(asked);
     // Rejoining, the link sends nothing: what is asked then waits for the first input the new room takes.
@@ -340,8 +350,13 @@ export class Fighting {
     const gear = holding ? undefined : this.gearQueued.shift();
     const cast = holding ? null : this.castQueued;
     if (!holding) this.castQueued = null;
-    const takes = cast === null ? undefined : TAKES_HOLD.get(cast.spell);
-    if (takes) this.takingHold = { ...takes, from: stepAt + RELEASE_TICKS + 1 };
+    if (cast !== null && cast.spell > 0) {
+      const share = this.abilities?.animaShare ?? 0;
+      const [grounds, levels] = [this.castGrounds, this.link.artLevels];
+      const from = { grounds, arts: this.artsTaken?.art, share, levels, tick: stepAt, sequence };
+      const foreseen = foreseenHold(cast.spell, from);
+      if (foreseen) this.takingHold = foreseen;
+    }
     const parts = {
       intent,
       look: this.look,
@@ -427,18 +442,19 @@ export class Fighting {
         // The snapshot leaves out the player's trim: it is theirs from their gear.
         const whole = trimmed(seen.fighter, this.link.trim);
         this.standing = seen.standing;
-        // The room's word at or past the release says whether the Anima took hold: no input is held to it after.
+        // The room's word past the release says whether the Anima took hold: no input is held to it after, replayed
+        // or new.
         const taking = this.takingHold;
-        if (taking && (statusesOf(whole)[taking.status] > 0 || Number(snapshot.tick) >= taking.from)) {
-          this.takingHold = null;
-        }
+        const held = taking ? (statusesOf(whole)[taking.status] ?? 0) : 0;
+        if (taking) this.takingHold = heardHold(taking, Number(snapshot.tick), seen.acknowledged, held);
+        const holding = this.takingHold !== null;
         const dead = seen.standing.kind === 'dead';
         this.fighter = this.prediction.corrected(whole, seen.acknowledged, (fighter, asked) => {
           // The room took every input after a death as the body lying, whatever the input asked.
           if (dead) return this.lying(fighter, asked.view);
           this.standBreach(asked.tick);
           const replayed = this.rules.predict(
-            heldBy(fighter, asked.holds),
+            heldBy(fighter, holding ? asked.holds : null),
             asked.intent,
             this.player,
             asked.arms,
