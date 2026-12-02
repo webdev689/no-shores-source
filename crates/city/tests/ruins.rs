@@ -61,7 +61,7 @@ fn overlook_is_planned_as_it_was() {
     assert_eq!(cabinet.count(), 1, "and the Cabinetmaker's");
     // The plan with its hub's bounty board, mail counter, Cabinetmaker's counter and homes, pinned: a port city's plan
     // must not change with the ruins.
-    assert_eq!(fingerprint(&plan), "d49f641cdb828d10");
+    assert_eq!(fingerprint(&plan), "b20a25eaf1daf60d");
 }
 
 #[test]

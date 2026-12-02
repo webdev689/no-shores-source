@@ -94,7 +94,8 @@ fn a_rooms_ceiling_is_a_box_a_body_meets_over_it_to_its_outer_faces_so_no_rain_f
             && *bottom_edge >= south - 1e-9
             && (*under - ceiling).abs() < 1e-9
     };
-    assert!(built.boxes.iter().any(covers), "a box over the whole room at its ceiling: {:?}", built.boxes);
+    let boxes = loosened(&built.kept, &[], [f64::INFINITY; 2]);
+    assert!(boxes.iter().any(covers), "a box over the whole room at its ceiling: {boxes:?}");
 }
 
 #[test]

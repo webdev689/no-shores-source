@@ -3,6 +3,7 @@
 //! as a building square to the compass did. Every building here is a real one of the town's plan library
 //! (`town::plans_library`), furnished from the forged props.
 
+use super::boxes::boxes_of;
 use super::*;
 use crate::collide::Box3;
 use crate::collide::STRIPS_KEEP_M;
@@ -12,6 +13,8 @@ use std::sync::OnceLock;
 
 /// The yaws off the quarter turns every turned check is made at, degrees.
 const TURNED: [f64; 3] = [30.0, 45.0, 137.0];
+/// The turns at which walk-ins crowded a cell most before their strips loosened: walked too, loosened as they are.
+const CROWDED: [f64; 4] = [110.0, 117.0, 161.0, 305.0];
 /// Where every building stands: level ground at 100 m.
 const AT: [f64; 3] = [0.0, 0.0, 100.0];
 /// A body's width a doorway leaves clear at least, metres.
@@ -141,7 +144,7 @@ fn every_walk_in_quarter_turned_builds_square_solids_its_boxes_and_props_pinned_
             assert!(built.solids.iter().all(|solid| solid.turn == 0.0), "{model} at {yaw}: square to the world");
             sum.rotate_left(5) ^ digest(&built, &props)
         });
-    assert_eq!(all, 5_287_375_131_082_524_697, "the quarter turns' digest");
+    assert_eq!(all, 8_361_641_377_230_268_862, "the quarter turns' digest");
 }
 
 /// A solid in the plan to the tenth of a millimetre, to sort by.
@@ -216,7 +219,7 @@ fn a_turned_buildings_doorways_leave_a_body_room_to_walk_through() {
         let measure = &book().buildings[&model];
         let ground_floor =
             measure.plan.iter().map(|wing| wing.low.unwrap_or(measure.min[1])).fold(f64::INFINITY, f64::min);
-        for yaw in std::iter::once(0.0).chain(TURNED) {
+        for yaw in std::iter::once(0.0).chain(TURNED).chain(CROWDED) {
             let (built, _) = built(&ground, model, kind, yaw);
             let frame = frame_at(yaw);
             for door in measure.doors.iter().filter(|door| door.sill[1] < ground_floor + 0.8) {
@@ -275,7 +278,7 @@ fn foot_room(model: u32) -> f64 {
 fn a_turned_buildings_stair_is_climbed_tread_by_tread_to_its_upper_floor() {
     let ground = level_ground();
     for (model, kind) in walk_ins() {
-        for yaw in std::iter::once(0.0).chain(TURNED) {
+        for yaw in std::iter::once(0.0).chain(TURNED).chain(CROWDED) {
             let (built, props) = built(&ground, model, kind, yaw);
             let steps = steps(&built, yaw);
             assert_eq!(steps.len(), (STOREY_M / RISE_M).round() as usize, "{model} at {yaw}: a whole flight");
@@ -332,7 +335,7 @@ fn a_turned_buildings_furniture_keeps_out_of_its_doors_ways_in() {
     let ground = level_ground();
     for (model, kind) in walk_ins() {
         let measure = &book().buildings[&model];
-        for yaw in std::iter::once(0.0).chain(TURNED) {
+        for yaw in std::iter::once(0.0).chain(TURNED).chain(CROWDED) {
             let (_, props) = built(&ground, model, kind, yaw);
             for door in &measure.doors {
                 let (along, across) = if door.out[2].abs() > 0.5 { (0, 2) } else { (2, 0) };
@@ -387,5 +390,29 @@ fn a_turned_buildings_boxes_keep_to_its_walls_each_within_a_cells_budget() {
             let met = meets(&built.boxes, middle, AT[2] + main.base + PLANKS_HIGHEST_M, 0.0);
             assert!(met.is_none(), "{model} at {yaw}: the main room's middle meets {met:?}");
         }
+    }
+}
+
+#[test]
+fn a_turned_walk_in_s_boxes_crowd_no_cell_past_what_one_solid_may() {
+    // The walk-ins that crowded a cell most before their strips loosened (up to 156 boxes), at the turns they did.
+    let ground = level_ground();
+    let crowded = [
+        (1_100_000_155, 305.0),
+        (1_100_000_150, 110.0),
+        (1_100_000_004, 161.0),
+        (1_100_000_415, 117.0),
+        (1_100_000_388, 117.0),
+    ];
+    for (model, yaw) in crowded {
+        let (built, props) = built(&ground, model, "house", yaw);
+        let furniture = props.iter().filter_map(|prop| {
+            let measure = book().measure(prop.model, false)?;
+            (measure.max[1] - measure.min[1] >= crate::collide::STEPPED_OVER_M)
+                .then(|| crate::collide::prop_boxes(prop, measure, book().parts.get(&prop.model)))
+        });
+        let all: Vec<Box3> = built.boxes.iter().copied().chain(furniture.flatten()).collect();
+        let most = city::collision::crowding(&all);
+        assert!(most <= city::collision::MOST_OVER_A_CELL, "{model} at {yaw}: {most} boxes over a cell");
     }
 }

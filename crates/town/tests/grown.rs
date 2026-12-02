@@ -412,3 +412,39 @@ fn a_road_in_keeps_off_what_its_search_kept_it_off_along_its_whole_line() {
         }
     }
 }
+
+#[test]
+fn a_road_in_s_last_step_into_its_head_keeps_off_what_stands_in_the_head_beside_it() {
+    // A city's reach, so the search steps 20 m and more; a forecourt across the road's way in, a flight's pad inside it
+    // at its near edge, beside where the road comes in.
+    let head = Area { low: [-51.2, -400.0], high: [51.2, -297.6] };
+    for step in 0..4 {
+        let edge = -12.0 + 6.0 * f64::from(step);
+        let pad = Area { low: [-51.2, -400.0], high: [edge, -390.0] };
+        let site = Site {
+            reach: Reach::Radius(3000.0),
+            keep_off: vec![head, pad],
+            heads: vec![head],
+            ways_in: vec![[3.0, -2900.0]],
+            ..site(11)
+        };
+        // As the grower finds a road to its head: the head its heart, no longer ground it keeps off.
+        let grid = town::costs::Grid::new(&site, &slope());
+        let to_head = Site { heart: head, keep_off: vec![pad], ..site.clone() };
+        let road = town::ways::road_in(&grid, &to_head, &slope(), site.ways_in[0], WayKind::Road).expect("a road in");
+        let end = road.points[road.points.len() - 1];
+        assert!(head.contains([end[0], end[1]]), "the road ends on its head: {end:?}");
+        // Its last step, into its head, keeps half its width off the pad, as its search keeps its cells' middles.
+        let clear = road.width / 2.0;
+        let from = road.points[road.points.len() - 2];
+        let reads = (length(end[0] - from[0], end[1] - from[1]) / 0.5).ceil().max(1.0) as usize;
+        for read in 0..=reads {
+            let share = read as f64 / reads as f64;
+            let at = [from[0] + (end[0] - from[0]) * share, from[1] + (end[1] - from[1]) * share];
+            assert!(
+                head.contains(at) || !pad.grown(clear - 1e-6).contains(at),
+                "pad to {edge}: the road's last step at {at:?} within {clear} m of the pad"
+            );
+        }
+    }
+}

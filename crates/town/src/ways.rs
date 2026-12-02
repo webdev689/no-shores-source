@@ -228,10 +228,45 @@ pub fn road_in(grid: &Grid, site: &Site, land: &impl Land, gate: [f64; 2], kind:
         let (across, down) = (later[0] - earlier[0], later[1] - earlier[1]);
         across * across + down * down < 0.25
     });
-    // Its end in the heart stays where the search found it, whatever stood within half a metre of it.
+    // Its end in the heart stays where the search found it, whatever stood within half a metre of it; but where its
+    // last step in would come near what it keeps off, it ends at the nearest point of the heart a step from one of its
+    // last few points reaches clear and no steeper than the rest, the points after that one dropped.
     let last = points.len() - 1;
     points[last] = end;
+    if last >= 1 && !open(points[last - 1], end) {
+        let found = (last.saturating_sub(END_BACK)..last).rev().find_map(|from| {
+            let reached = |to: [f64; 3]| {
+                open(points[from], to) && grade(points[from], on_ground(land, [to[0], to[1]])) <= limit + GRADE_SLACK
+            };
+            clear_end(&site.heart, end, &reached).map(|at| (from, on_ground(land, at)))
+        });
+        if let Some((from, at)) = found {
+            points.truncate(from + 1);
+            points.push(at);
+        }
+    }
     Some(Way { kind, width: kind.width(), points })
+}
+
+/// How far apart the points of a heart a way's end is sought among lie, metres; and how many of its last points it
+/// may step to it from.
+const END_STEP_M: f64 = 2.0;
+const END_BACK: usize = 10;
+/// How much steeper than the rest of the way its last step may climb: its ends' heights to the hundredth.
+const GRADE_SLACK: f64 = 1e-3;
+
+/// The point of a heart nearest `end` that a step `reaches`, sought every `END_STEP_M` over it.
+fn clear_end(heart: &crate::site::Area, end: [f64; 3], reaches: &impl Fn([f64; 3]) -> bool) -> Option<[f64; 2]> {
+    let count = |low: f64, high: f64| libm::floor((high - low) / END_STEP_M) as usize;
+    let (columns, rows) = (count(heart.low[0], heart.high[0]), count(heart.low[1], heart.high[1]));
+    let points = (0..=rows).flat_map(|row| {
+        (0..=columns)
+            .map(move |column| [heart.low[0] + column as f64 * END_STEP_M, heart.low[1] + row as f64 * END_STEP_M])
+    });
+    let off = |at: &[f64; 2]| (at[0] - end[0]) * (at[0] - end[0]) + (at[1] - end[1]) * (at[1] - end[1]);
+    let mut nearest: Vec<[f64; 2]> = points.collect();
+    nearest.sort_by(|one, two| off(one).total_cmp(&off(two)));
+    nearest.into_iter().find(|&at| reaches([at[0], at[1], end[2]]))
 }
 
 /// How far apart a line's ground is read for water, metres.

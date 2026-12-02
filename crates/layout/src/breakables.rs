@@ -253,7 +253,7 @@ fn walled(layout: &Layout, seated: &Seated, side: usize, span: [f64; 2], pieces:
 
 /// Whether a cluster fits: inside the ring, clear of every way (the villages' `streets` too), site, spawn and other
 /// cluster, and nothing the layout stands within `PASS_M` of it but what lies within the footprint it leans on, so no
-/// way past it closes.
+/// way past it closes; and its building's cells holding no more boxes with it than one solid may.
 fn fits(layout: &Layout, streets: &[Path], print: [f64; 4], (pieces, laid): (&[Breakable], &[Breakable])) -> bool {
     let start = [f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY];
     let [west, north, east, south] = pieces.iter().fold(start, |[west, north, east, south], each| {
@@ -294,5 +294,14 @@ fn fits(layout: &Layout, streets: &[Path], print: [f64; 4], (pieces, laid): (&[B
         let [x, y] = [f64::midpoint(other.at[0], other.at[2]), f64::midpoint(other.at[1], other.at[3])];
         distance([x, y], middle) < reach + PASS_M + 1.0
     });
-    !(on_way || by_site || crowded || by_cluster)
+    // Nor may the building it leans on, with it, put more boxes over a 2 m cell than one solid may.
+    let held = |found: &&Box3| {
+        found[0] >= print[0] - 0.5
+            && found[2] <= print[2] + 0.5
+            && found[1] >= print[1] - 0.5
+            && found[3] <= print[3] + 0.5
+    };
+    let theirs = layout.boxes.iter().chain(laid.iter().chain(pieces).flat_map(|each| &each.boxes)).filter(held);
+    let over = city::collision::crowding(&theirs.copied().collect::<Vec<Box3>>()) > city::collision::MOST_OVER_A_CELL;
+    !(on_way || by_site || crowded || by_cluster || over)
 }
