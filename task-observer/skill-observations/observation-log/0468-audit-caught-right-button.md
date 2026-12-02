@@ -1,5 +1,5 @@
 ---
-id: 467
+id: 468
 date: 2026-12-02
 status: open
 skill: none (pointer-lock work in no-shores-source, PR #357)
