@@ -138,14 +138,15 @@ on Cloudflare.
   room keeps each player's horse. A player's first input once their character is given back says whether they came
   riding; one who came on foot has theirs away. A rider who gets down leaves it standing 0.9 m to their right on the
   ground there where it stands clear, else on the ground under them, facing as they faced, seen by everyone in the room,
-  and a page's ride is let through only from within 4 m of it, 2 m up or down. A whistle (ask 102, heard at once and
-  answered with no word) begins for one on foot with a horse to ride, standing still on the ground, alive, doing nothing
-  of the fight's and casting nothing, whose horse is not already coming; moving, leaving the ground, any action of the
-  fight's, a cast or a fall stops it, and while it lasts the room shows them in `whistle`, its four frames over its
-  120 ticks, and never a page's whistle otherwise. At its end the horse gallops from where it stands, when that is
-  within 40 m on a clear way; else from 40 m behind the bearing the player last looked along, then 30, 20 and 12 m,
-  trying behind and then 30, 60 and 90 degrees to either side, never ahead, each on the player's own level first and
-  then on higher ground there; else it stands called at their side at once. A way is clear tried at every stride of the
+  and a page's ride is let through only from within 4 m of it, 2 m up or down.
+- **The whistle** (ask 102, heard at once and answered with no word) begins for one on foot with a horse to ride whose
+  horse is not already coming, only while they stand still on the ground, alive, doing nothing of the fight's and
+  casting nothing (`whistles_on`). Moving, leaving the ground, any action of the fight's, a cast or a fall stops it.
+  While it lasts the room shows them in `whistle`, its four frames over its 120 ticks, and it never shows a page's
+  whistle otherwise. At its end the horse gallops from where it stands, when that is within 40 m on a clear way. Else it
+  tries 40 m behind the bearing the player last looked along, then 30, 20 and 12 m. It tries behind first, then
+  30, 60 and 90 degrees to either side, never ahead, each on the player's own level first and then on higher ground
+  there. Else it stands called at their side at once. A way is clear tried at every stride of the
   gallop (0.2 m), as it runs it: no wall across it, room for the horse's 1.6 m there among the blocks, no rise or drop
   steeper than a body walks, ground over the sea on land and an island, and inside the section where the room has one,
   the way ending within 2 m of the player's level, so a horse on the ground under a bridge or another floor is not
@@ -180,19 +181,20 @@ on Cloudflare.
   minutes of wall-clock time after, counted on the room's minute as the server tells it, so they pass while the room
   stands empty and does not tick (`patrol::RETURN_MINUTES`;
   [[The Harbourmaster Stands in the Market, Rain Spares the Trees, and Patrol Nodes Always Stand]]). Its six dungeons'
-  entrances are laid out from the node's id, the same every time (`entrances::laid`): inside the ring and 60 m inside
-  its edge, 60 m from every spawn and landing zone, 40 m from every resource place, foes' site and patrol beacon, and
-  300 m from one another, on dry ground (above the sea, out of a river or a lake) whose height varies by 3 m at most
-  across the 12 m round it, 8 m from every box a body would run into, and its door 10 m from every box standing
-  within 9.5 m of the ground (its facade round it, a mine's headframe the tallest); the entrance and its door 15 m or
-  more off the middle of every way, its ways, places, landing zones, foes' sites and beacons set from the node's file
-  first. Where the node has ways each is sought first beside one, within 60 m, its door turned to face the way's
-  nearest point and the straight walk there open (across no box, however thin; dry and no steeper than 35 degrees,
-  looked at every 0.25 m): 2000 points drawn along the ways and out to a side, in up to four orders; the dungeons the
-  fullest order leaves are laid from 6000 points drawn in the ring's bounds, the next after the first 6000 (or all
-  six from those first 6000, where that lays more), each still off the ways, its door facing the middle of the ring
-  unless it stands beside a way. A node with no ways lays all of them from the first 6000 points in its bounds. Fewer
-  when fewer fit (every patrol zone and Elite Dungeon's node lays all of its own). Each is the entrance model its
+  entrances are laid out from the node's id, the same every time (`entrances::laid`). Each stands inside the ring, 60 m
+  inside its edge. It keeps 60 m from every spawn and landing zone, 40 m from every resource place, foes' site and
+  patrol beacon, and 300 m from the other entrances. It stands on dry ground (above the sea, out of a river or a lake)
+  whose height varies by 3 m at most across the 12 m round it. It keeps 8 m from every box a body would run into, and
+  its door 10 m from every box standing within 9.5 m of the ground (its facade round it, a mine's headframe the
+  tallest). The entrance and its door stand 15 m or more off the middle of every way; the ways, places, landing zones,
+  foes' sites and beacons are set from the node's file first. Where the node has ways, each entrance is sought first
+  beside one, within 60 m, its door turned to face the way's nearest point and the straight walk there open (across no
+  box, however thin; dry and no steeper than 35 degrees, looked at every 0.25 m). For that, 2000 points are drawn along
+  the ways and out to a side, in up to four orders. The dungeons the fullest order leaves are laid from 6000 points
+  drawn in the ring's bounds, the next after the first 6000 (or all six from those first 6000, where that lays more),
+  each still off the ways, its door facing the middle of the ring unless it stands beside a way. A node with no ways
+  lays all of them from the first 6000 points in its bounds. Fewer stand when fewer fit (every patrol zone and Elite
+  Dungeon's node lays all of its own). Each is the entrance model its
   dungeon's seed draws. A kill, in any node, pays by
   the room's seas ([[Gear]], "Where foes stand").
 - **Chests and containers** ([[Patrols and Dungeons Hold Chests, and Their Containers May Be Searched]], Claude's
@@ -221,9 +223,8 @@ on Cloudflare.
 - **A patrol's dungeon** has a room of its own ([[Dungeons]], "In the rooms"), opened from its patrol's node file:
   its floor, its one spawn at the way in, a body standing there facing into the room, and the patrol's island band
   for its garrison's levels. The Grey Tithe's dungeon garrison stands where the Forge puts foes ([[Enemies]]). Beside
-  the Reeve's post stands its cache, shut while the Reeve stands; when he falls it opens, and every player then in the
-  room is paid a dungeon's clear, its Vestige, when one comes (at a Miniboss's chance by the tier), lying before it for
-  them alone ([[Gear]], [[Dungeons]]); it shuts when he stands again.
+  the Reeve's post stands its cache, which opens as he falls and pays a dungeon's clear ([[Dungeons]], "The cache";
+  [[Gear]], "A clear").
 - **Blows, as each defender saw them:** a player's blow on a foe is judged at once against the foe where the player's
   screen showed it, up to 24 ticks back, but guarding, dodging and staggered as it is now, so a foe's answers count the
   same at any lag; a player's ball (a pistolet's, a thunderlock's) is judged the same way.
@@ -238,9 +239,8 @@ on Cloudflare.
   only what it puts in their hands (or a torch beside a one-handed weapon): any other arms asked for are bare hands.
   Every blow is made with its power: a player's on a foe by the Attack of the hand that struck and their levels (an
   arrow's or a bolt's by the Attack and perks it was loosed with), a foe's on a player by the player's Defense and
-  their levels. A foe's kill pays every player whose blow landed on it in its last ten seconds and could harm it, each
-  their own XP and Aurem and perhaps a Vestige, which lies where the foe fell for them alone for two minutes and is
-  picked up by walking within 1.5 m, on its level with nothing solid between ([[Gear]], "What a player reaches").
+  their levels. A foe's kill pays the players who struck it, as [[Gear]] shares it ("Kills", "Drops", "What a player
+  reaches").
 - **Counts:** the room counts each foe felled for each player its kill pays, each node gathered, and each dungeon
   cleared for each kept player in it as its cache opens, once a day for each account, toward their bounties and side
   quests, on the island its node's file or its dungeon names ([[Activities]], "Bounties").
@@ -370,21 +370,19 @@ will take it, by the room's own tick.
   (`room_open_sea`'s third number), round a layout file's text, or `{ "layout", "ports" }` with the ports as the waters'
   door takes them, whose lanes between the port cities the Grey Tithe patrols; with a layout alone it has no lanes. The
   server opens it with the port cities read from the land files (`server/seaPorts.ts`), as the page does (`portsOf`).
-- **Measured** (`measure_tests.rs`, by hand in release): 20 players in each kind of water of the world's layout, each
-  voyaging at ×60 straight out 150 km and back for ten minutes: sailing on whatever they sight, chasing every ship they
-  sight (the room told), or turning away from a ship coming for them. Sailing on, a fight comes by 5 minutes for 30 to
-  35% in the hostile waters and by 10 for 40 to 65%; the first
-  ship is sighted at a median of 132 to 160 s; a ship stays in sight 37 to 59 s on average, 68 to 92% of them 30 s and
-  over. Chasing, by 10 minutes 70 to 85% (by 5: 55 to 60%). Turning away, 35 of 36 a ship came for in hostile waters
-  never fought. A voyage is held under ×60 for 3 s at most as a ship comes near along its way, but for one voyage,
-  held up to 89 s.
-- **How its fights end** ([[Naval Combat]], "How a fight ends"): a fight holds any number of players (`battle.rs`),
-  joined by a player not fighting or a hostile ship at sea within 750 m of it; a captain's ship that sinks lays what
-  floats for each player who fought it (`flotsam.rs`); a struck captain may be boarded, its deck a room on land the
-  sea holds and steps (`deck_fight.rs`, `sea_decks.rs`), whose boarders' land inputs the sea passes to it; a player
-  whose ship sinks, or beaten aboard it, washes up at the nearest port city (`harbour.rs`, `sea_ports.rs`); each ship
-  keeps its hurts, with the player's character, which the sea claims and saves as a node does ([[Accounts]]), and is
-  repaired by a port city. The sea keeps characters (`room_keep_characters`): a player's course asked before the
+- **Measured.** `measure_the_sea_by_its_waters` (`measure_tests.rs`, ignored, run by hand in release) prints how
+  soon fights come, when the first ship is sighted, how long ships stay in sight and how long a voyage is held under
+  ×60. Its players are 20 in each kind of water of the world's layout, each voyaging at ×60 straight out 150 km and
+  back for ten minutes: sailing on whatever they sight, chasing every ship they sight (the room told), or turning away
+  from a ship coming for them. It prints those figures, and asserts only that it set players out and that no
+  player's first fight begins in home waters.
+- **How its fights end** ([[Sinking and Boarding]]; [[Naval Combat]], "Many in a fight"): a fight holds any number of
+  players (`battle.rs`), joined by a player not fighting or a hostile ship at sea within 750 m of it; a captain's ship
+  that sinks lays what floats for each player who fought it (`flotsam.rs`); a struck captain may be boarded, its deck a
+  room on land the sea holds and steps (`deck_fight.rs`, `sea_decks.rs`), whose boarders' land inputs the sea passes to
+  it; a player whose ship sinks, or beaten aboard it, washes up at the nearest port city (`harbour.rs`, `sea_ports.rs`);
+  each ship keeps its hurts, with the player's character, which the sea claims and saves as a node does ([[Accounts]]),
+  and is repaired by a port city. The sea keeps characters (`room_keep_characters`): a player's course asked before the
   accounts answered for them waits (the last asked; a stop or a Face's turn drops it, the ship to stay at rest), then
   sails from where the room last kept it once their character is given back
   (a fight met from the page's spot meanwhile is over for it), or as asked once the host says none is kept
@@ -419,8 +417,9 @@ will take it, by the room's own tick.
   or still in a player's fight, and standing island in the water their own ship lies in (`chart_marks`), for the
   [[Held Map]]; the snapshots between carry none. Every snapshot of that tick carries it, however many times it is
   prepared, and a sea opened again charts its first. A boarding is refused when its deck would hold no crew.
-- **Measured** (`room-wasm/src/load_tests.rs`, by hand in release): the tick and every player's snapshot, players 60 km
-  apart with three wary ships each: 432, 568 and 590 bytes a player a tick at 1, 8 and 16 players (tested offline).
+- **Measured.** `load_at_sea_among_hostile_ships` (`room-wasm/src/load_tests.rs`, ignored, run by hand in release)
+  prints the tick's time and the bytes a player a tick, players 60 km apart with three wary ships each, at 1, 8 and
+  16 players.
 - **Off the helm.** A player at sea and out of a fight may leave the helm: their body stands behind its wheel on its
   deck, facing its bow, and walks it by the movement crate on the deck's grid, in its own frame ([[Sailing]], "Its
   deck"). Their steps are taken as a land room takes inputs: numbered 1, 2, 3 and so on from the helm left, refused
@@ -571,7 +570,7 @@ WebAssembly door. A table gains fields only at its end, so an older reader skips
 
 | Message | From | Holds |
 |---|---|---|
-| Input | A browser, on land | Its number, one tick's controls and the fight's buttons (with a ranged weapon's aim, the point an aimed shot is laid on and a drink asked), the look of the player's figure on their own screen (its move, frame and facing), their dress when it changed, what their hands hold, the room tick their screen showed, a foe asked for (0 none, 255 every foe sent away) with its type and rank (a page from before the roster asks by role alone, 1 to 5, taken as the Grey Tithe's type in that role, a foe, a Major or its first rank), its level and the element of its shield, whether they ask to respawn, an ask of their gear: what, and the item or Vestige, slot, node, rarity, level, count, kind or named item it names, and a spell cast that tick (1 Tempest to 9 Vanish) with where it is aimed (Dusk Daggers' ring while held and as it is let go), whether a menu is open on their screen, and whether they hold Use to revive a fallen ally |
+| Input | A browser, on land | Its number, one tick's controls and the fight's buttons (with a ranged weapon's aim, the point an aimed shot is laid on and a drink asked), the look of the player's figure on their own screen (its move, frame and facing), their dress when it changed, what their hands hold, the room tick their screen showed, a foe asked for (0 none, 255 every foe sent away) with its type and rank (a page built without the roster asks by role alone, 1 to 5, taken as the Grey Tithe's type in that role, a foe, a Major or its first rank), its level and the element of its shield, whether they ask to respawn, an ask of their gear: what, and the item or Vestige, slot, node, rarity, level, count, kind or named item it names, and a spell cast that tick (1 Tempest to 9 Vanish) with where it is aimed (Dusk Daggers' ring while held and as it is let go), whether a menu is open on their screen, and whether they hold Use to revive a fallen ally |
 | Course | A browser, at sea | The points its ship sails through, x then y, and its pace, or no points and the one heading it faces at rest; in a fight, its orders instead, in the naval crate's numbers (`naval::wire`); off the helm, a step of the walk on deck instead, its controls and its number; or the helm left (1) or taken again (2) |
 | Orders | A browser, in a fleet | Its number; the helm (rudder, a rung); while aiming, the look's bearing and range, then its ray (2 or 8 numbers); the fire and the brace; a load to take; where the ship puts to sea (3 numbers, heeded once); and a captain called (with its faction and rank; 0 for both is the Grey Tithe's Major) or every one sent off |
 | Joined | The room | The joining player's number, every dress in the room, in a node's room the node's id and its window's rect (west, north, east, south), so the browser cuts the same window (none in a dungeon's room, which stands on no land), and the protocol's version: the hash of the schema, of the files laying out the fights' numbers that cross as plain lists (`FLOATS` in `server/protocolVersion.ts`: a fighter with its body, statuses and trim, an intent and a glance, the sea fight's view and lay, the foes' list and how others' numbers are packed) and of the content and rules the wire numbers by place (`tools/numbered.json`, `server/protocolVersion.ts`: cosmetics, emblems, factions, items, resources, rolled names, the ships' dresses, the shipyard's hulls and name words, the Arts, the lore's chapters, the quests' tasks, the keepers spoken with and their counters' numbers, the cast's speakers, the titles and their triumphs, the items' kinds and slots, the smiths' stock, the passages' mouths and the Atheric bounties' steps), so a page built from another schema, other layouts or another order of that content loads again, once; and everyone's plate |
@@ -741,13 +740,13 @@ so every decision is Rust and the shell only carries bytes and time.
 - **Test rooms** (`testRoom`, [[Activities]], "Test runs"): a name as a run's with `--test-<instance>` for
   `--run-<instance>`, a Breach's gate's zone copy, `node-saltgrass-downs--test-<instance>`, or a copy on the story's
   way with `--story-<task>` before its instance. A test run opens from its real run's ask (a mission's even before it
-  is live, whose real run is no room until then) and a copy as its node does; the host then makes it a test room
-  (`makeTest`, which lays the mouths of missions not yet live) and, for a copy on the story's way, sets its story's task
-  (`setTestStory`) before anyone joins. Its sockets are a run's (`privateRun`; the zone copy holds a Breach's eight).
-  Its keeper keeps nothing: the host's `TestRun` asks the accounts only `developer(token)` as each token comes, lets a
-  developer play as their account, by their username, and sends anyone else away with 4003 and "Test runs are for
-  developers.". Its Breach's word asks the accounts nothing: the zone copy holds a developer in the company of the test
-  run they joined for at once.
+  is live, whose real run is no room until then) and a copy as its node does; the host then makes it a test room before
+  anyone joins (`makeTest`, the door's `room_make_test`): it lays the mouths of missions not yet live and, for a copy on
+  the story's way, sets its story's task (`testStory`). Its sockets are a run's (`privateRun`; the zone copy holds a
+  Breach's eight). Its keeper keeps nothing: the host's `TestRun` asks the accounts only `developer(token)` as each
+  token comes, lets a developer play as their account, by their username, and sends anyone else away with 4003 and "Test
+  runs are for developers.". Its Breach's word asks the accounts nothing: the zone copy holds a developer in the company
+  of the test run they joined for at once.
 - The baked files are the Worker's static assets, bound as `NODES`, so a node's room reads only its own file and the
   Worker's own bundle does not grow with the world. Every request goes to the Worker first, which serves no file to a
   browser.
@@ -1014,49 +1013,24 @@ so every decision is Rust and the shell only carries bytes and time.
 - **In the page**, the Test Ground and the [[Game]] played alone run the same room in its own WebAssembly, ticked by
   the page: the Test Ground's course, a node's room on the window and boxes the page cut, and the sea.
 
-Measured on the deployed rooms with two browsers in one room: 60.0 ticks a second; snapshots 16.2 ms apart at the
-median, 59 ms at the 99th in a hundred and 84 ms at the most; the room taking a player's input about 4 ticks after it
-was sent; and every snapshot of a player matching that player's inputs replayed by the movement rules, to the bit.
-
-Played on the local runtime with two headless pages of the [[Test Ground]] in one room, foes of both factions and a
-Boss fighting them and each other (tested live, locally): both pages held the same foes, health, phases and
-alertness at every room tick they both kept, about 900 a run, and showed the same plates and boss bar. The room's
-word on each page's own fighter matched what the page had shown for that input for about 98% of inputs; the rest
-were blows that landed, deaths and stands again, and ticks the room stood a page still once its inputs fell a view's
-lag behind, as a headless page's slow frames do. Stopped mid-fight and started again, the runtime had both pages say
-"Reconnecting…" and join again by themselves, within one wait of its coming back.
-
-The same two pages in a patrol node's room, nine of its eleven foes walking their beats each tick, and on the course
-with a swordsman climbing the ledge after one page's player and fighting both, held the same foes to the centimetre,
-with the same levels, health, alertness and actions, at all of the 2,582 and 2,997 room ticks they both kept (tested
-live, locally). On the course, each page swinging some 45 times, the room's word on its own fighter matched for 98%
-of inputs. The rest were blows that landed, stands again, and ticks the room stood a page still for its slow frames,
-which set a swing under way on by those ticks; the lock changed only where the room knew of a blow. Played offline
-at a steady 60 inputs a second with 2 to 8 ticks of lag each way, the same fight matched for 91 to 98% of inputs and
-set no swing on: every difference came within 2 s of a blow by or on the player, a death or a stand again.
-
 ## Limits
 
 - Each deploy starts every room afresh: whoever is in one is dropped and joins again by themselves as a new player,
   where the room stands them; their place, a fight and its foes are lost. A deployed node's window can lag the edits
   files until the next merge.
-- A room bakes its navmesh as it opens: 0.1 to 0.2 s of WebAssembly for the [[Test Ground]]'s course, its links
-  among it (tested offline, on a busy machine). The
-  account's Workers Paid plan gives a Durable Object 30 s of CPU an event.
+- A room bakes its navmesh as it opens, within the 30 s of CPU an event the account's Workers Paid plan gives a
+  Durable Object.
 - Any page can join a room, under any name; a player is known only by the session their page gives ([[Accounts]]),
   and a kept character is let into a node's room only by a way that leads there ("The host").
-- A character kept before the rooms said where it came from was held nowhere: its first room is Overlook's social
-  space, the sea, or one of its company's.
+- A character whose save names no room it came from is held nowhere: its first room is Overlook's social space, the
+  sea, or one of its company's.
 - A landing is judged by the island the ship lies off, not by the side of it the page shows, so a player may land at
   any node of an island they have sailed to.
 - A full sea of sockets each asking for the costliest course it may holds about a third of the sea's time: 40
   snapshots a second against 57, with 63 such sockets on the local runtime (tested offline).
-- A node's room with its garrison and one player running and swinging sends a snapshot of 0.30 to 0.73 KB a tick,
-  0.34 KB at the median over the 31 nodes that take players, and 0.04 to 0.13 KB as the WebSocket deflates it (its
-  window reaching back over the snapshots before), 0.06 KB at the median, about 4 KB a second; 0.3% of snapshots
-  (the first whole ones after a join) are larger than a datagram's 1,100 bytes (tested offline,
-  `node tools/wireSizes.mjs`). A snapshot's fields the sea and the fleet added before these hold 10 to 30 bytes of its
-  table's layout.
+- The first whole snapshots after a join can be larger than a datagram's 1,100 bytes. `node tools/wireSizes.mjs`
+  prints what every node's room that takes players sends a tick with its garrison and one player running and
+  swinging, raw and as the WebSocket deflates it.
 - A player's view may lag 24 ticks at most; a screen further behind is judged as it stands. A player could hold a
   claimed lag at the most to gain up to 24 ticks of reaction; nothing checks it.
 - Arrows and bolts are not judged as their shooter saw: they fly in the room's time.
@@ -1078,11 +1052,11 @@ set no swing on: every difference came within 2 s of a blow by or on the player,
   its room standing its fallen again unasked; the [[Game]] does both, and fights there. A server's node room takes no
   ask for a foe; only a room a page plays alone is told to (`take_foe_asks`).
 - A dungeon's room bakes its navmesh over the dungeon's whole rectangle: two to five blocks laid in a chain that never
-  crosses itself (an Elite Dungeon's four or five), so up to five blocks one way. Each of the 9 patrols lays all three
+  crosses itself (an Elite Dungeon's four or five), so up to five blocks one way. Each of the 9 patrols lays all six
   entrances; a dungeon's room opens for its number whether or not its patrol's land found room for its entrance. A
   patrol's room takes `?entrance=` only from a character that came out of that entrance's dungeon; a player who
   plays unkept stands there for up to five seconds, until the host stands them at a spawn. Movement has no ceilings;
-  a dungeon's are never reached, as nothing in it can be climbed.
+  a dungeon's are never reached ([[Dungeons]], "Limits").
 - **A course a page plays alone** may be asked six things more, which no server ever asks and no message carries
   (`course.rs`, through the door's `room_stand_foe`, `room_clear_foes`, `room_set_spawn`, `room_put_player`,
   `room_stand_block` and `room_take_block`): a foe of the roster stood where the page puts it, on the top of the block
@@ -1093,16 +1067,11 @@ set no swing on: every difference came within 2 s of a blow by or on the player,
   The door keeps its own course for prediction in step with both. The foes' navmesh is not baked again for either. The
   [[Prologue]]'s wreck is played so.
 - A node's room bakes its foes' navmesh over a 70 m square of its land and every box in it, its layout's and its
-  city's where any reach in, never its whole section; a foe that chases a player off it walks straight. A node's room
-  opens in 0.15 to 0.34 s of WebAssembly, garrison and beats and all, 0.17 s at the median over the garrisoned
-  nodes (tested offline, on an idle machine); the Saltgrass Downs, baking its public events' grounds too, in
-  0.75 to 0.95 s ([[Public Events]]). Their foes' sites, its territories and its runs' beats, stand
-  nothing as a room opens; a site's group stands once a player first comes within 150 m of it and its
-  navmesh is baked, a slice a tick over some 45 ticks, each 15 ms at most natively ([[Navmesh]], [[Enemies]],
-  "Territories and runs").
-- A node's room with one player and every group but a Boss's or a Miniboss's walking its beat ticks in 0.02 to 0.12 ms
-  of WebAssembly at the median and in 0.65 ms at most at the 99th in a hundred, and its WebAssembly holds about 25 MB,
-  the same after an hour open (tested offline).
+  city's where any reach in, never its whole section; a foe that chases a player off it walks straight. The
+  Saltgrass Downs' room bakes its public events' grounds too ([[Public Events]]). A node's foes' sites, its
+  territories and its runs' beats stand nothing as a room opens; a site's group stands once a player first comes within
+  150 m of it and its navmesh is baked, a slice a tick over some 45 ticks, each 15 ms at most natively ([[Navmesh]],
+  [[Enemies]], "Territories and runs").
 - Inputs that catch up several steps in one tick are judged where the last leaves the body, so a body can step out
   and back within one tick unwarned.
 - A ship that leaves the sea room leaves the sea. One unkept is its session's (`unkept:` and the token's SHA-256,

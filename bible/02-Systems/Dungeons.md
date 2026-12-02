@@ -118,7 +118,7 @@ code:
 ---
 # Dungeons
 
-The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from a seed
+The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a seed
 ([[DFO's Dungeons 2.0 Comes Over, Within the Patrol Areas]], [[Pick - Dungeons 2.0]]), gone deeper and darker
 ([[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]). The choices are Claude's
 ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude Builds It]]).
@@ -129,8 +129,8 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   crate. Its maths is + - * /, comparisons and rounding down to a whole number, each exact in IEEE-754, and every
   draw is made on a lane of its own: Mulberry32 over a seed
   that is the FNV-1a hash of the lane's name, as DFO's lanes draw ([[Agree to the Bit]]).
-- **A patrol's three.** `of_patrol` gives each its seed, from the patrol's id and its number, and its style; the
-  three take three different styles of the six, shuffled by the patrol's id. `named` names every dungeon but an Elite
+- **A patrol's six.** `of_patrol` gives each its seed, from the patrol's id and its number, and its style; the
+  six take the six styles, one each, in an order shuffled by the patrol's id. `named` names every dungeon but an Elite
   Dungeon by its seed and its first style, on a lane of its own: "The Weeping Ossuary", "Gallowmere Crypt", "The
   Catacombs of Ysolde" (`names.rs`). The page asks for the name alone with `nameOnly` (`dungeonName`).
 - **Laid where no patrol is.** A place that is no patrol, as a sea island, lays its dungeon by its own seed and a
@@ -376,7 +376,7 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   takes them, so its aim, shots and marks stop on a rail as the rules' do), props (each its model, its origin and its
   yaw), landmarks (each its
   module, its turned footprint's north-west corner and its quarter turns clockwise) and glows (each x, y, z and its
-  kind: the fixtures' kinds, then 6 spirit, 7 daylight, 8 water, 9 rune); null for a number past the patrol's three or a
+  kind: the fixtures' kinds, then 6 spirit, 7 daylight, 8 water, 9 rune); null for a number past the patrol's six or a
   place that is no Elite Dungeon. An Elite Dungeon's answers its encounters too (above, "Encounters"): each seal's
   kind, room, pieces, pads (min x, min y, max x, max y, top, bottom), drowned cells and doorways' middles (x, y, z);
   the anchors; and
@@ -404,7 +404,7 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
 
 | Run of | Its world seeds from | Levels | End foe | First clear pays | Modifiers | Gated as |
 |---|---|---|---|---|---|---|
-| A patrol's dungeon (an island's patrol, numbers 0 to 2) | `<patrol>--dungeon-<n>` | its island's band | the Reeve, a Miniboss | the day's, that day, when it opened as the day's | the day's, at Elite or Abyss when it opened as the day's | a patrol's dungeon |
+| A patrol's dungeon (an island's patrol, numbers 0 to 5) | `<patrol>--dungeon-<n>` | its island's band | the Reeve, a Miniboss | the day's, that day, when it opened as the day's | the day's, at Elite or Abyss when it opened as the day's | a patrol's dungeon |
 | An Elite Dungeon at Normal | `<place>--elite-dungeon` | its island's band | its Boss | nothing more | none | an Elite Dungeon |
 | An Elite Dungeon at Elite or Abyss, only this week's of that tier | the same | every foe at 26 or 30 | its Boss | the week's | the week's | the week's dungeon |
 | A playlist's run of any Elite Dungeon, at Elite or Abyss | the same | every foe at one of its bands' levels | its Boss | the playlist's daily, and a clear toward its weekly, once a run | the day's (and at Abyss one more) | the playlist's band |
@@ -547,7 +547,7 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   from its wall to its middle within 1.3 m of the arch's middle. Where no way fits, it stands at the post itself, so
   every dungeon has its cache, facing the first way with open floor 0.8 m off and nothing between. Shut while the
   end foe stands; when it falls the cache opens and pays every player then in the room a dungeon's clear ([[Gear]],
-  "A clear"): its XP and Aurem, an item, and one time in three a Vestige thrown 0.8 m before it, or on the post where
+  "A clear"): its XP and Aurem, an item, and 35 times in 100 a Vestige thrown 0.8 m before it, or on the post where
   no way has such floor (`pay_cache`); and, where the run's first clear in its period pays, a Vestige kept at once in
   their carried ten, else their vault, else sent to their mail (`pay_clear`). Once a run for each account, as the
   run counts toward the triumphs, a run won at Abyss gives 1 in 4 one of the Abyss's unique pieces of furniture not
@@ -1034,8 +1034,8 @@ as standing none (`readDungeon`).
   `Snapshot.cache` and facing its way, fitted to 0.9 by 0.5 m, its lid shut or open to 77 degrees.
 - **The chests to find** (`chestsMesh`, `finds.ts`): the cache's chest at each the room stands for the player, centred
   where it stands, built in one mesh, lit by the torches, a vault's with its hinge and latch in the heroic chest's
-  gold (`COLOUR.gold`, lit as a surface) where a plain one's are iron; one the player opens swings its lid over 0.6 s
-  to the model's 77 degrees, short of upright, coming no nearer the wall behind it than 0.36 m, clear of the kits there,
+  gold (`COLOUR.gold`, lit as a surface) where a plain one's are iron; one the player opens swings its lid open over
+  0.6 s as the cache's, short of upright, coming no nearer the wall behind it than 0.36 m, clear of the kits there,
   none more than 0.3 m proud (`foundChest`), and stands open 4 seconds before it goes. The hidden vault's wears silver
   with a pale sheen of its own where a vault's is gold; the room sends it only once a wall of its room is broken.
 - **The hidden vault's walls** (`dungeonBreakables.ts`, from the layout's `breakables`): each standing in its doorway
@@ -1134,9 +1134,9 @@ as standing none (`readDungeon`).
   hall's floor under the open air but not beyond it. Within a storey, as on one, a light reaches through walls up to
   its reach.
 - A landmark's storey is its first solid's (the wire gives a landmark no height of its own).
-- What a dungeon costs (natively, in release, `load_of_opening_the_deepest_dungeons`): over the 18 Elite Dungeons,
-  the slowest forge 6 ms (three storeys, 4,608 cells) and the slowest opening, ground, navmesh bake, garrison and
-  encounters, 172 ms (three storeys, 6,912 cells). A five-storey dungeon's cost is unmeasured.
+- What a dungeon costs: `load_of_opening_the_deepest_dungeons` (`room-wasm/src/load_tests.rs`, ignored, run by hand
+  in release) prints the slowest forge and the slowest opening (ground, navmesh bake, garrison and encounters) over
+  the 18 Elite Dungeons.
 - The navmesh reads its ground between the cells' centres, but never blended across an edge higher than a body's
   step (`edged_height_at`), so a path over a room standing on a room below keeps to its own floor.
 - The dread is drawn by cell, not round the props: a mark or eyes may stand on a wall behind a prop, and a pool under
@@ -1163,7 +1163,7 @@ as standing none (`readDungeon`).
 - The clusters take the eye's matrix to be a centred perspective, as `fromEyeMatrix` makes it; a lens shifted off
   centre would leave their bounds short on one side.
 - A room can lay no props where nothing of its purpose fits: over 2,000 dungeons, 10 end rooms and 28 of 19,866 other
-  rooms lay none; over the 9 patrols' 27 dungeons, 2 end rooms at most and no other room.
+  rooms lay none.
 - No fountain or cart is laid: each is wider than a cell.
 - A caverns wall set spans most of its wall and its whole height, so wherever one stands, at most every third cell
   along a cave room's straight walls, that wall is drawn as flat rock.

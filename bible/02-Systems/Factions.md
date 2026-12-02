@@ -53,7 +53,7 @@ keeps a counter in Overlook's plaza ([[Cities]]), and a lore book its road gives
   the piece; the page shows it as the
   leader's gift notice (`houseGiftNotice`). A pledge begins that house's road ([[Quests]]), on which its Art, its two
   Tenets and three of its cores are earned, the Art first shown off unbounded against a horde. Reputation with every
-  faction is kept across a switch. A saved character from before the factions reads pledged to none, and a broken one is
+  faction is kept across a switch. A saved character with no faction reads pledged to none, and a broken one is
   made whole.
 - **The houses introduced.** Before the pledge the opening quest has the player hear all three, each keeper
   introducing their house when spoken to at its counter (`content/story/houses.json`): Arlo Kestrel the Stormcallers,
@@ -110,8 +110,8 @@ keeps a counter in Overlook's plaza ([[Cities]]), and a lore book its road gives
   for its price (`levels.rise`), and the ask names one core not owned, which becomes the player's; one who owns all
   six, bought before rising, rises taking none. The bar starts again.
 - **Cores.** A Core slot holds only a core owned; the room refuses another (answer 114). The faction sells
-  cores for 7,500 Aurem each from its first rank. A character kept before cores were owned owns those its
-  Cores held, and every Art starts at level 1.
+  cores for 7,500 Aurem each from its first rank. A save with no cores owned listed owns those its
+  Cores held, and one with no levels starts every Art at level 1.
 - **Power by level.** The room weighs every spell by its caster's level in the Art that cast it (`art_shares`), even
   once another is worn: its harm and healing (the Sunwell's healing each second by its caster's Divine level) by
   `levels.power`, and by `levels.lasting` how long the three Animas and Dusk Daggers last, the buffs the

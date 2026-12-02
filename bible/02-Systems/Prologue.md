@@ -187,7 +187,7 @@ words with it. The game is the player's from there.
 **Her name.** Until the story's first mission she is the stranger, named "Stranger" over her words and on the
 tracker ("The stranger, in Overlook"). From the first line of that mission's talk she speaks as `kerra`, "Kerra
 Penrose", in the stranger's voice and a lighter shade of her colour (`content/story/cast.json`), and the tracker names
-her Kerra ([[Mission 1 as Claude Builds It]], "Her name"; [[Interface]], "Kerra's call").
+her Kerra ([[Mission 1 as Claude Builds It]], "Her name"; [[Quests]], "Kerra's call").
 
 **The stranger's welcome** ([[The Stranger Welcomes the Player, and a Quest Walks Them Round Overlook]],
 [[Keepers Give Gifts, the House Arts Come With a Horde, Escorts Ride, and the Horse and Ship Are Taught]]). Her
@@ -337,7 +337,7 @@ beard, and a change of body leaves none. Every figure with hair wears one standa
 ([[Every Figure With Hair Wears One Standard Brow]]). An Anole has no hair, beard or brow. None of them is drawn under a
 helm or a raised hood. Turn and Done stand at the window's foot while the choices above them scroll. The look is kept
 as `noshores.look` in the browser and with the character on the accounts, which check only its shape; a kept look whose
-colour is none of the twelve reads as none, so the helm starts afresh, a look kept before beards wears none, and a
+colour is none of the twelve reads as none, so the helm starts afresh, a look saved without a beard wears none, and a
 Felid or an Anole takes its kept tone as its shade. The dress the page sends carries the tone, the colour's name and
 the beard, so other players' pages draw them too.
 
@@ -389,7 +389,7 @@ the cutscenes, the camera's moves, the nameplate, the fires and the lines are th
   secret, and publishes the mesh, the light and the model to R2 from a second job that only uploads them
   ([[Toolchain]]). It keeps the layout it wrote (artifact `wreck-level`), which a commit takes whole once the run has
   published: a build on another machine can lay the ground a hair differently, and the game walks the ground the mesh
-  was built with. The layout holds the Brig's mainmast stump (`masts`, from `BRIG_MAINMAST_X` as her stern half lies)
+  was built with. The layout holds the Brig's mainmast stump (`masts`, from `BRIG_MAINMAST_X` as its stern half lies)
   and each boarder's rank as `wreck_level.py`'s zones give it.
 - **The layout** is `content/prologue/wreck.json`, written by the export: the mesh's and the light's keys on R2, the
   ground's blocks, each heap's block, the fires, where the sea is not drawn (`dry`), where the player wakes, the

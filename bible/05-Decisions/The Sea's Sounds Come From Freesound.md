@@ -58,9 +58,9 @@ done"; for the hull's slap they chose None of these with the note "use wave3", K
 | The rigging | timsc's "shipyard2" (179899, CC0) |
 | Rain on the sea | tomtenney's "Rain_Light_Ocean" (126580, CC BY) |
 | Rain on its deck | douglasbruce's "Rainfall on roof of sailboat at the dock" (849790, CC0) |
-| Her hull's creak | "shipcreaks2", by a deleted account (113362, CC0) |
+| Its hull's creak | "shipcreaks2", by a deleted account (113362, CC0) |
 | A wave slapping its side | Kayyy's "wave3" (61013, CC BY) |
-| Her bow's thump | Kayyy's "wave4" (61014, CC BY) |
+| Its bow's thump | Kayyy's "wave4" (61014, CC BY) |
 | A block knocking | InspectorJ's "Light, Pulley Switch, On, B" (414439, CC BY) |
 | The story's splash | Kayyy's "Splash" (61015, CC BY) |
 | A ball striking a hull | kyles's "door wood impact hit kick open" (452596, CC0) |

@@ -21,4 +21,5 @@ the forge so the bake and the browser read the same
 **Why.** DFO Online kept forge renders in 251 branches of their own, and its deploy needed size guards at 900 MB and
 1.8 GB.
 
-**Checked by.** The assets check.
+**Checked by.** The assets check, everywhere but the two folders kept as their authors ship them, the sprite forge
+(`tools/forge/`) and the co-dev's toolkit (`tools/claude-toolkit/`) ([[Checks]]).

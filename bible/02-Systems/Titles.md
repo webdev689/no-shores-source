@@ -34,7 +34,7 @@ one of them is done, worn one at a time and shown under the player's name wherev
   kept the moment its last triumph is done, for ever; one is worn or none (ask 101: the title's number plus one, 0 to
   take it off; one not kept is refused as not kept). Progress made in one room is carried into the accounts' copy as
   the story and lore are (`carry_forward`): counts by the higher, values seen by both, titles and the record by both.
-- **Counted on read.** What the game kept before triumphs counts once as a character is read (`count_kept`): each
+- **Counted on read.** What a character's save already holds counts once as it is read (`count_kept`): each
   Breach's Steward laid to rest at a tier (`story.breaches`) and each house's road finished (`quests.roads`) is a
   moment, and a triumph's count is raised to how many of them it counts, never added to, so a Steward laid to rest at
   both tiers counts two toward `again-and-again` however often the character is read. The tier's emblem is kept apart
@@ -84,15 +84,21 @@ Emblems, cosmetics, hulls and dress are their own lists, already kept.
   triumphs with their counts.
 - **The seal** is drawn as a shield from the seal's `art` (`plus/sealShield.ts`): gold on its ground once earned,
   gunmetal on grey before, its sign embossed, an earned one glinting now and then.
-- **The Compendium's Titles** ([[Interface]], "Compendium"): the seals in a grid of the Lore's tiles, each its shield,
+- **The Compendium's Titles** ([[Menu]], "Compendium"): the seals in a grid of the Lore's tiles, each its shield,
   its progress, its title's band once earned and a mark while worn; a seal's page with the large shield, its title's
   progress bar, the press that wears the title or takes it off where the room can be asked (`wearTitle`: its number
   plus one, 0 for none), and its triumphs as cards, each its count or a tick. A title earned and not yet seen wears
   Destiny's diamond, on its seal, the Titles tab and the menu's Compendium tab, until its page opens; seen is kept in
   the browser beside the lore's chapters read.
-- **Where it shows** ([[Interface]], "Titles"): one band (`ui/titleBand.ts`) under the name on the menu's banner and
-  Inspect's, across the figure and on each slot at character select, on the Roster's rows, and on the plate over
-  another player's head; none worn shows nothing.
+- **Where it shows**: a title worn shows as Destiny 2 shows one
+  ([[Titles Are Earned Through Triumphs and Seen by Everyone]]), the same band everywhere it stands (`titleBand`,
+  `ui/titleBand.ts`): its name in pale capitals, spaced wide, with a dark shadow, on its seal's ground lifted a little
+  toward its accent so the words read at 4.5 to 1 or better, between two lines of the accent lightened a third toward
+  white (`titleInk`), the band's ends fading out over 8 px (16 at twice the size) in three dithered steps. Laid afresh
+  it wipes in from the left over 150 ms (at once under reduced motion). It stands under the name on the menu's banner
+  and Inspect's, across the figure at character select and under the house on each slot's banner there, beside the name
+  and tag on the Roster's rows (the name giving way to it), and under the name on the plate over another player's head,
+  which is laid wide and tall enough to hold it. None worn shows nothing.
 - **Toasts**: a title earned and each triumph done toast in the feed at the right, under the seal's sign
   (`gains.ts`). A character's record arriving whole is not toasted: when the record before was blank (no triumph
   counted, no title) and the next word finishes more than one triumph at once or holds a title, nothing toasts, as when

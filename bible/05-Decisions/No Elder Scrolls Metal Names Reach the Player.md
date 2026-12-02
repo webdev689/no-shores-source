@@ -19,3 +19,5 @@ Asked how far the names should go, the owner chose:
   all weapon and armour art again.
 
 How it works: [[Interface]] (the Playlist's card).
+
+Replaces in part [[Three Races]]: no forge name of an Elder Scrolls metal reaches the player.

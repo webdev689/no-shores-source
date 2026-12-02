@@ -121,8 +121,8 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
   door in a stone surround and two windows at its back as the range shows them outside, lit by its own lantern. At its
   door E offers it for 12,000 Aurem (250 a square metre); a second press within six seconds buys it. One home an
   account. Its owner enters it at its door; selling it, bare of furniture, pays 85% (10,200) back.
-- **The cabin** ([[Hulls]]). At rest (no voyage under way: docked, anchored or stopped), walking her deck, the player
-  opens their ship's cabin at her companionway's doors; it is the one built cabin, drawn from its own published mesh
+- **The cabin** ([[Hulls]]). At rest (no voyage under way: docked, anchored or stopped), walking its deck, the player
+  opens their ship's cabin at its companionway's doors; it is the one built cabin, drawn from its own published mesh
   (the ships' workflow publishes it, [[Hulls]]); a way into the cabin waits for it, and a failed read is read again
   at the next way in.
 - **Who comes in.** A home's or a cabin's room lets in its owner and, as its owner sets it, their company, their guild

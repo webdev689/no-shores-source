@@ -17,3 +17,5 @@ run the forge once to publish the faction blades' art to R2 with the Cloudflare 
 - **#169 is merged**, which deploys the page and the rooms.
 - **The forge runs once** to publish the faction blades' marked strips and first person's frames to R2 with the
   repository's Cloudflare key ([[Faction Blades Wear Their Faction's Colour on Hilt and Trim]]).
+
+Replaces in part [[Three Races]]: the sets and weapons wear the drafted names, not the forge's.

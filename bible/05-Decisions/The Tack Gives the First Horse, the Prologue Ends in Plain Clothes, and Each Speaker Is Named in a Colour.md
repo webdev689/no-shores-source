@@ -38,6 +38,9 @@ giving the Bay), [[The Stranger Welcomes the Player, and a Quest Walks Them Roun
 nothing: they arrive in plain clothes) and [[The Prologue, Horses and the Welcome to Overlook as Claude Builds Them]]
 (the player's start, the prologue's end).
 
+Replaces in part [[Clothing Is Armour, With a Wardrobe Later]]: the plain clothes the prologue's end dresses a
+player in have no stats.
+
 ## Claude's calls
 
 | Call | Chosen | Why |
