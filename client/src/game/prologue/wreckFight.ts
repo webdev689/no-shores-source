@@ -7,7 +7,7 @@
 // won. It ends as the run says, the player felled or overpowered, and the screen fades out on it.
 import { Cues } from '../../cinema/cues.ts';
 import type { AbilityState } from '../../combat/abilityBar.ts';
-import { EVENT } from '../../combat/cues.ts';
+import { EVENT, isDrink } from '../../combat/cues.ts';
 import { lookAt, type Point3 } from '../../cinema/rail.ts';
 import { foeDress } from '../../player/foeDress.ts';
 import { MELEE, RANGED_SLOT } from '../../player/gear.ts';
@@ -485,7 +485,7 @@ export class WreckFight implements Beat {
     const befell = (kinds: readonly number[]) =>
       fight.events.some((event) => kinds.includes(event.kind) && event.defender === player);
     const drank = fight.events.some(
-      (event) => event.kind === EVENT.healed && (event.striker === player || event.defender === player),
+      (event) => isDrink(event) && (event.striker === player || event.defender === player),
     );
     // An arrow loosed is a shot gone from the bow; a spell cast is its charge spent.
     const ammo = fight.own?.ammo ?? null;

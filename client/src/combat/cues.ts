@@ -77,6 +77,10 @@ export const landsAsSpell = (event: FightEvent): boolean =>
 export const cameFrom = (event: FightEvent): number =>
   (event.how === HOW.leap || event.how === HOW.burst) && event.from ? event.from : event.striker;
 
+/** Whether an event is a drink's heal: a heal, but none a spell gave (a crack's, Linked's), which plays no drink's
+ *  sound and is no drink the prologue teaches. */
+export const isDrink = (event: FightEvent): boolean => event.kind === EVENT.healed && event.how !== HOW.spell;
+
 /** Whether a blow is no weapon's own swing or shot on its foe: a shot, a blow that lands as a spell's, or an Atheric's
  *  bite back on a block, which flashes on the foe bitten but neither kicks the view, holds the fight nor flares the
  *  arc. The player's own crack foreseen is felt as their own blow. */

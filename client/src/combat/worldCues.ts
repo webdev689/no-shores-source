@@ -7,7 +7,7 @@ import type { Action, StatusName } from '../rules/fighters.ts';
 import type { Block, Mode } from '../rules/movementRules.ts';
 import { boxesNear } from '../boxesNear.ts';
 import { BEASTS, type Beast } from './beasts.ts';
-import { EVENT, HOW, landsAsSpell } from './cues.ts';
+import { EVENT, HOW, isDrink, landsAsSpell } from './cues.ts';
 import type { Surface } from './shotMarks.ts';
 
 type Point = readonly [number, number, number];
@@ -125,7 +125,8 @@ export function eventCues(
     case EVENT.shieldBroken:
       return [atDefender('shield.break')];
     case EVENT.healed:
-      return [atDefender('respawn')];
+      // A spell's heal plays no sound until the owner picks one.
+      return isDrink(event) ? [atDefender('respawn')] : [];
     default:
       return [];
   }
