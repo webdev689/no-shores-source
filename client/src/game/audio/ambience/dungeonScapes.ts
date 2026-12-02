@@ -98,6 +98,26 @@ const MINES = space(
   [bed('dungeon.mine', 1, { breath: 0.35 }), bed('breach.cave', 0.3, { breath: 0.3 }), ...UNDER],
   [CREAK(1.8), DUST(1.2), DRIP(2), STONES(1), RUBBLE(0.6), METAL(0.4), RATS(0.6), GROAN(0.4), ...DREAD],
 );
+/** A derelict's hold: close timber working in the swell, the hull creaking and groaning round the listener, the sea
+ *  slapping its planks outside and water slopping in its flooded bilge below; rats in its dark. */
+const HOLD = space(
+  "The hold: a wreck's timbers working in the swell, water slopping below",
+  { seconds: 1.1, corner: 3400, echoes: [0.05, 0.1], send: 0.1 },
+  [bed('deck.timbers', 0.8, { breath: 0.4 }), bed('breach.pool', 0.45, { breath: 0.35 }), ...UNDER],
+  [
+    rock('amb.sea.hull.creak', 3, [2, 14], [-1, 3], [0.3, 0.55], { pitch: [0.8, 1] }),
+    rock('amb.sea.hull.slap', 2.4, [1.5, 6], [-1.8, -0.8], [0.25, 0.5], { near: 2 }),
+    rock('amb.breach.groan', 0.8, [6, 24], [-3, 1], [0.35, 0.6], { near: 6, pitch: [0.6, 0.78], drive: 'deep' }),
+    CREAK(2),
+    DRIP(2.5),
+    RATS(1.2),
+    CHAIN(0.4),
+    METAL(0.3),
+    DOOR(0.25),
+    STEPS(0.2),
+    ...DREAD,
+  ],
+);
 
 export const DUNGEON_SCAPES: Readonly<Record<DungeonKey, Scape>> = {
   'dungeon.crypt': space(
@@ -126,6 +146,7 @@ export const DUNGEON_SCAPES: Readonly<Record<DungeonKey, Scape>> = {
   ),
   'dungeon.caverns': CAVERNS,
   'dungeon.mines': MINES,
+  'dungeon.hold': HOLD,
   'dungeon.caverns.dig': withDig(CAVERNS),
   'dungeon.mines.dig': withDig(MINES),
 };

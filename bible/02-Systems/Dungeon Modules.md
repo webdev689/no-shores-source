@@ -99,6 +99,19 @@ repeat every 1.6 m and end on the same section, so a run of them reads as one. A
   between, corbel courses stepping to the roof, cup marks and rings on the stones, a niche of grave goods, a capstone,
   corbel rings and roots overhead, cup-marked paving and a cist cover, white quartz (`wax`). The Capstone Chamber, the
   Stone Ring, the Sealed Forecourt.
+- **Hold** (a derelict's only, [[Derelicts]]): a ship's inside, built in the mines' frame for timber sets so the page
+  lays its frames on both walls of every way with a deck beam across: bulkhead doors of planks on iron straps, one
+  hanging torn; a mast trunk in its partners for the pillars; hull frames with lodging knees and ceiling planking
+  between, curving a little inward; deck beams with carlings and hanging knees under the planking over them, one with a
+  hatch grating and one split with daylight through it; plank decking with treenails and a scupper, a hatch grating
+  underfoot (`floor.b`); a ship's lantern on a hook; a hatch with a ladder down for the portal and the companion ladder
+  up to the weather deck for the exit; hammocks, cable coils and shot lockers; a steep companion ladder for the
+  flights. Weed and barnacles low down, iron rusted, standing water. The Gun Deck (its guns run in against the side on
+  their carriages, breechings and tackles, rammer and sponge, shot garlands), the Flooded Bilge (the floor broken open
+  over a well of dark water on ballast stones, the pump's broken shaft, floating staves) and the Captain's Cabin (the
+  stern windows across the end room's wall, leaded panes some broken and the sea's light through them, a window seat
+  and a chart table): the last stands in the end room alone ([[Dungeons]], "Landmarks"). It wears the game's own
+  timber sets, 1030 and 1031 (`recipes/hold.ts`), which `previewPictures.ts` reads from `hold.rs`.
 
 ## The passages' pieces
 
@@ -187,6 +200,7 @@ from more than one side: the sheet shows a door from its corridor.
 - The bone picture is a heap with dark gaps, so a single modelled bone or skull wears it blotchily.
 - The trim and ceiling pictures have a darker border at their tile edges. Each style moves its centred faces off it,
   but a run of trim longer than 3.2 m always crosses one.
+- The hold's two doors read alike from the corridor the sheet shows them from: the torn leaf hangs on the room side.
 - The sheets frame each piece alone from one side, so a door is seen from its corridor and a piece missing its
   hidden faces looks hollow there; a passage piece's front, to the north, is seen from behind.
 - No dungeon picture set is pale: the chalk's walls wear set 123's (the palest in a temperate climate), grey rather

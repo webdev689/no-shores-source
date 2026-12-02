@@ -36,6 +36,7 @@ import {
   privateRun,
   regionDungeonRoom,
   runAsk,
+  seaDungeonRoom,
   seaRoom,
   roomFull,
   socketsMost,
@@ -61,8 +62,8 @@ interface Env {
 /**
  * One room on Cloudflare: a Durable Object for each room's name (`roomNames.ts`), keeping the room in WebAssembly:
  * `sea` the sea, at Normal for now; `node-...` a node's room, a patrol's shared dungeon, or a run (`--run-<instance>`,
- * kept to one company); `sea-dungeon-...` a sea island's dungeon and `isle-...` an island the sea rolled, each
- * opened on its word at its name's tier; `passage-...` a passage zone's room (`passageRoom`); `fleet-<name>` a
+ * kept to one company); `sea-dungeon-...` a sea island's dungeon, `sea-derelict-...` a derelict's hold and `isle-...`
+ * an island the sea rolled, each opened on its word at its name's tier; `passage-...` a passage zone's room (`passageRoom`); `fleet-<name>` a
  * fleet's place; `test-<name>` the Test Ground's course.
  * Each binary message on a player's WebSocket is an input. While anyone is in, it ticks the room with the clock and
  * sends each player each tick's snapshot. Its sockets live and die with it, the room kept in its memory (what its
@@ -217,14 +218,14 @@ export class RoomHost extends DurableObject<Env> {
     if (
       privateRun(this.name) ||
       passageRoom(this.name) ||
-      this.name.startsWith('sea-dungeon-') ||
+      seaDungeonRoom(this.name) !== null ||
       this.outpost ||
       this.dwelling
     )
       this.guarded(() => this.room.hold(player, true), false);
     // A sea island's dungeon whose sea never says the player landed sends them off to join again, rather than hold
     // them.
-    if (this.name.startsWith('sea-dungeon-'))
+    if (seaDungeonRoom(this.name) !== null)
       setTimeout(() => {
         if (this.players.get(server) === held && !this.ashore.has(player))
           this.dismiss(server, AGAIN, 'the sea did not answer');
@@ -263,7 +264,7 @@ export class RoomHost extends DurableObject<Env> {
       own: (player: number, account: string) => {
         const owned = this.guarded(() => this.room.own(player, account), false);
         // Kept, a run's player plays; a sea island's dungeon's waits on the sea's word that they are landed.
-        if (owned && !this.name.startsWith('sea-dungeon-')) this.guarded(() => this.room.hold(player, false), false);
+        if (owned && seaDungeonRoom(this.name) === null) this.guarded(() => this.room.hold(player, false), false);
         const landing = { name: this.name, ashore: this.ashore, room: this.room, guard, letGo: this.letGo };
         if (owned && this.island) void landOn(this.env.ROOMS, this.island, player, account, landing);
         if (owned) this.shore.own(player, account, seaRoom(this.name));
@@ -283,7 +284,7 @@ export class RoomHost extends DurableObject<Env> {
     // The game's nodes, dungeons, islands and the sea keep characters (at sea, with their ship's hurts): the Test
     // Ground grants gear to try it, a test room gives its test character, and a fleet room is the World Editor's.
     const seas = seaRoom(name);
-    const kinds = ['node-', 'sea-dungeon-', 'region-dungeon-', 'isle-', 'passage-', 'home-', 'cabin-'];
+    const kinds = ['node-', 'sea-dungeon-', 'sea-derelict-', 'region-dungeon-', 'isle-', 'passage-', 'home-', 'cabin-'];
     const keeps = kinds.some((kind) => name.startsWith(kind)) || seas !== null;
     const away = (player: number, why?: string, rejoinable?: boolean) => {
       const socket = [...this.players].find(([, held]) => held.player === player)?.[0];
@@ -353,9 +354,9 @@ export class RoomHost extends DurableObject<Env> {
     const breach = breachAsk(name, Math.floor(Date.now() / MINUTE_MS));
     if (breach !== null) return this.room.openBreach(breach) && this.room.reseed(seeds);
     const ask = regionAsk(name, Math.floor(Date.now() / MINUTE_MS)) ?? runAsk(name, Math.floor(Date.now() / MINUTE_MS));
-    if (ask !== null || name.startsWith('sea-dungeon-')) {
-      if (name.startsWith('sea-dungeon-')) this.island = await behindDoor(name, (sea) => this.env.ROOMS.getByName(sea));
-      if (name.startsWith('sea-dungeon-') && !this.island) return false;
+    if (ask !== null || seaDungeonRoom(name) !== null) {
+      if (seaDungeonRoom(name) !== null) this.island = await behindDoor(name, (sea) => this.env.ROOMS.getByName(sea));
+      if (seaDungeonRoom(name) !== null && !this.island) return false;
       if (this.island) this.shore.stand(placeOf(this.name, null, this.island));
       // A patrol's dungeon's run reads its patrol's file, as its shared dungeon does, and keeps its lock.
       const patrol = node === undefined ? null : nodeRoom(node);

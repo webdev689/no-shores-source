@@ -46,8 +46,9 @@ its every sound a Freesound recording the owner picked
 - **A dungeon** ([[Dungeons Sound Like Skyrim's Ruins, and the Fight Music Repeats Less]], `dungeonScapes.ts`) sounds
   as Skyrim's ruins do, in place of music out of a fight: each style its own air (the crypt's still stone, the halls'
   great hall with a cold draught through it, the cells' damp gaol, the sanctum's empty temple, the caverns' cave air
-  with water running out of sight, the mines' close rock and settling timbers), the passages' chalk as the caverns
-  and their barrow as the crypt; under it the drone and the wind from below; and its own room, the temple's tail the
+  with water running out of sight, the mines' close rock and settling timbers, a derelict's hold its timbers working
+  in the swell, the hull creaking and groaning, the sea slapping its planks and water slopping in its bilge, all the
+  ship's and the Breach's own picks), the passages' chalk as the caverns and their barrow as the crypt; under it the drone and the wind from below; and its own room, the temple's tail the
   longest. Its voices are placed round the listener: drops falling, stones trickling, dust sifting down, rubble far
   off, the rock groaning, chains, timbers, metal and a heavy door far down the halls, rats, steps of no one seen and
   a moan far off. Where the listener stands drives it (`dungeonHeardAt`): the deeper the storey (`deep`, 0.2 at the

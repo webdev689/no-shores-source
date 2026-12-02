@@ -65,6 +65,9 @@ pub struct Run {
     /// The patrol zone a patrol's dungeon belongs to, by its node's id, whose dyes its foes drop as the zone's own
     /// (`Room::felled_zone`); none for any other run.
     pub zone: Option<String>,
+    /// A derelict's hold's run, whose cache holds the wreck's ship materials and a chart one time in three
+    /// (`derelict_hold.rs`).
+    pub derelict: bool,
 }
 
 impl Run {

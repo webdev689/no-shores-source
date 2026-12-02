@@ -1,8 +1,9 @@
 //! The landmarks: set pieces a dungeon's rooms are remembered by, one in a dungeon of two or three blocks and two in
-//! one of four or five, each in a room of its own style and never the way in's or the end. A piece stands on whole
-//! cells of its room, clear of the room's rim, or with its back on the rock; never on or beside a doorway, the way in
-//! or the portal, nor on a torch's cell, and the room's other cells stay one walk and as many as its band. The room
-//! takes the landmark's role and name, and its purpose furnishes it round the piece.
+//! one of four or five, each in a room of its own style and never the way in's or the end; and a style's end room's
+//! own, where it has one, in its end room alone. A piece stands on whole cells of its room, clear of the room's rim,
+//! or with its back on the rock; never on or beside a doorway, the way in or the portal, nor on a torch's cell, and
+//! the room's other cells stay one walk and as many as its band. The room takes the landmark's role and name, and its
+//! purpose furnishes it round the piece.
 
 use crate::lane::Lane;
 use crate::props::posts_for;
@@ -85,6 +86,11 @@ impl Spot {
     }
 }
 
+/// Whether a landmark is its style's end room's own: its role is the style's end purpose's.
+fn ends(style: &crate::Style, landmark: &Landmark) -> bool {
+    landmark.role == style.purposes.end.role
+}
+
 /// A list shuffled on a lane.
 fn shuffled<T>(mut items: Vec<T>, lane: &mut Lane) -> Vec<T> {
     for last in (1..items.len()).rev() {
@@ -102,7 +108,10 @@ impl Dungeon {
         let orders: Vec<Vec<&'static Landmark>> = self
             .looks
             .iter()
-            .map(|look| shuffled(LANDMARKS.iter().filter(|landmark| landmark.style == look.key).collect(), &mut lane))
+            .map(|look| {
+                let own = LANDMARKS.iter().filter(|landmark| landmark.style == look.key && !ends(look, landmark));
+                shuffled(own.collect(), &mut lane)
+            })
             .collect();
         let want = if self.squares.len() >= 4 { 2 } else { 1 };
         for room in self.landmark_rooms() {
@@ -114,13 +123,25 @@ impl Dungeon {
                     continue;
                 }
                 let drawn = if landmark.wall { 0 } else { lane.below(4) as u8 };
-                if let Some(placed) = self.fit(room, landmark, drawn) {
+                if let Some(placed) = self.fit(room, landmark, drawn, false) {
                     self.landmarks.push(placed);
                     break;
                 }
             }
         }
+        self.place_end_landmark();
         self.clear_pillars();
+    }
+
+    /// Places the end room's own landmark, where its style has one (the hold's captain's cabin under its stern
+    /// windows): a landmark whose role is its style's end purpose's stands in the end room alone, never in another.
+    fn place_end_landmark(&mut self) {
+        let Some(end) = self.rooms.get(self.end) else { return };
+        let Some(look) = self.looks.get(end.look).copied() else { return };
+        let own = LANDMARKS.iter().find(|landmark| landmark.style == look.key && ends(&look, landmark));
+        if let Some(placed) = own.and_then(|landmark| self.fit(self.end, landmark, 0, true)) {
+            self.landmarks.push(placed);
+        }
     }
 
     /// The rooms a landmark may stand in, all but the way in's, the end and the vaults, from the middle of the walk
@@ -139,7 +160,7 @@ impl Dungeon {
     /// A landmark placed in a room where it fits: a free one at the drawn turn (or a quarter on, where that lays its
     /// footprint the other way) nearest the room's middle, clear of the rim where any spot is and else against the
     /// rock; a wall one facing away from its wall, nearest that wall's middle.
-    fn fit(&self, room: usize, landmark: &'static Landmark, drawn: u8) -> Option<Placed> {
+    fn fit(&self, room: usize, landmark: &'static Landmark, drawn: u8, end: bool) -> Option<Placed> {
         let found = &self.rooms[room];
         let [wide, deep] = landmark.cells;
         let turns: Vec<u8> = if landmark.wall {
@@ -177,7 +198,8 @@ impl Dungeon {
         spots.sort_by(|first, second| apart(first).total_cmp(&apart(second)));
         // Few rooms but the greatest have a spot clear of the rim, so a free piece may then stand against the rock.
         let passes: &[bool] = if landmark.wall { &[false] } else { &[false, true] };
-        let spot = passes.iter().find_map(|&backed| spots.iter().find(|spot| self.stands(room, spot, backed)))?;
+        let spot =
+            passes.iter().find_map(|&backed| spots.iter().find(|spot| self.stands(room, spot, (backed, end))))?;
         Some(self.placed(room, landmark, spot))
     }
 
@@ -194,7 +216,7 @@ impl Dungeon {
     /// the room, or, `backed`, a free piece's edges inside the room or on rock, never on two opposite sides; on no
     /// torch's cell; on and beside no
     /// doorway, the way in or the portal; and the room's other cells one walk and enough.
-    fn stands(&self, room: usize, spot: &Spot, backed: bool) -> bool {
+    fn stands(&self, room: usize, spot: &Spot, (backed, end): (bool, bool)) -> bool {
         let cells = self.covered(spot);
         let own = |cell: usize| self.room_at(cell) == Some(room);
         if !cells.iter().all(|&cell| own(cell)) {
@@ -219,8 +241,11 @@ impl Dungeon {
             })
         };
         let pinched = (on_rock(Side::North) && on_rock(Side::South)) || (on_rock(Side::East) && on_rock(Side::West));
+        // The end room's own may stand beside its doorways and the portal, never on them: an end room is often small.
         let touches = |at: usize| {
-            cells.iter().any(|&cell| cell == at || SIDES.into_iter().any(|side| self.beside(cell, side) == Some(at)))
+            cells
+                .iter()
+                .any(|&cell| cell == at || (!end && SIDES.into_iter().any(|side| self.beside(cell, side) == Some(at))))
         };
         let doorway = |cell: usize| {
             SIDES.into_iter().any(|side| self.beside(cell, side).is_some_and(|next| self.cells[next] == Cell::Corridor))

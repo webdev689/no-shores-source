@@ -283,7 +283,19 @@ test('no name opens a shared Elite or Abyss dungeon, a private Normal one, or a 
     seas: 0,
     run: null,
   });
+  // A derelict's hold: its continent and seed, its style the hold's.
+  assert.deepEqual(seaDungeonRoom('sea-derelict-continent-4-0a1b2c3d--elite--run-k3j4h5g6'), {
+    continent: 'continent-4',
+    style: 'hold',
+    seed: 169_552_957,
+    seas: 1,
+    run: 'k3j4h5g6',
+  });
   for (const name of [
+    'sea-derelict-continent-4-hold-0a1b2c3d',
+    'sea-derelict-continent-4-0a1b2c3d--abyss',
+    'sea-dungeon-continent-4-hold-0a1b2c3d',
+    'sea-derelict-4-0a1b2c3d',
     'sea-dungeon-continent-4-caverns-0a1b2c3d--abyss',
     'sea-dungeon-continent-4-crypt-0a1b2c3d--elite',
     'sea-dungeon-continent-4-grotto-0a1b2c3d',

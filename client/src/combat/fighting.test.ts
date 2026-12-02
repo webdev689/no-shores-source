@@ -409,6 +409,7 @@ test('a foe’s two glances are as many ticks apart as the snapshots that brough
     friendlies: [],
     charted: [],
     chartMarks: [],
+    derelicts: [],
     dressed: [],
     plates: [],
     foes: [

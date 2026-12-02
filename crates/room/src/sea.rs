@@ -136,6 +136,7 @@ pub struct Sea {
     harbour: crate::harbour::Harbour,
     decks: decks::Decks,
     islands: islands::Islands,
+    derelicts: derelicts::Derelicts,
     parked: parked::ParkedShips,
     passengers: passengers::Passengers,
     lessons: lessons::Lessons,
@@ -177,6 +178,7 @@ impl Sea {
             },
             decks: decks::Decks::default(),
             islands: islands::Islands::new(seed, layout.continents.iter().map(islands::climate_and_resource).collect()),
+            derelicts: derelicts::Derelicts::new(seed),
             parked: parked::ParkedShips::new(layout),
             passengers: passengers::Passengers::default(),
             lessons: lessons::Lessons::default(),
@@ -203,6 +205,7 @@ impl Sea {
         self.leave_decks(player);
         self.harbour.forget(player);
         self.islands.forget(player);
+        self.derelicts.forget(player);
         self.berths.remove(&player);
         self.fights.leave(player);
         self.aboard.remove(&player);
@@ -419,6 +422,7 @@ impl Sea {
         self.tick_harbour(&sailed);
         self.give_guilds();
         self.tick_islands();
+        self.tick_derelicts();
         self.fights.fit(&self.harbour.characters);
         let chart = &self.chart;
         self.fights.break_off_home(|at| chart.home(at));
@@ -522,6 +526,8 @@ fn heave_to(
 pub mod angling;
 #[path = "sea_decks.rs"]
 pub mod decks;
+#[path = "sea_derelicts.rs"]
+pub mod derelicts;
 #[path = "sea_events.rs"]
 pub mod events;
 #[cfg(test)]

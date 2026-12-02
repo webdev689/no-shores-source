@@ -119,10 +119,16 @@ impl Room {
             }
             RunOf::Sea { seed, style, continent } => {
                 let (levels, style) = (island_levels(continent)?, dungeon::style_of(style)?);
-                let name = format!("sea-dungeon-{continent}-{}-{seed:08x}", style.key);
-                let run = Run { revives, ..Run::default() };
-                let mut room =
-                    Self::laid_dungeon(&name, &Dungeon::forge(*seed, style), Some(levels), end_reeve, Some(run))?;
+                // A derelict's hold is named for its derelict, its salvage crew's master its Boss.
+                let derelict = style.key == dungeon::HOLD.key;
+                let name = if derelict {
+                    format!("sea-derelict-{continent}-{seed:08x}")
+                } else {
+                    format!("sea-dungeon-{continent}-{}-{seed:08x}", style.key)
+                };
+                let end = if derelict { crate::derelict_hold::MASTER } else { end_reeve };
+                let run = Run { revives, derelict, ..Run::default() };
+                let mut room = Self::laid_dungeon(&name, &Dungeon::forge(*seed, style), Some(levels), end, Some(run))?;
                 room.set_island(continent);
                 room
             }

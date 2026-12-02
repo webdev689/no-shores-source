@@ -1,6 +1,7 @@
 //! What the ship's salvage holds, wherever it is found: what floats where a ship went down, wreckage scavenged on an
-//! island or its reef, a sea Breach's hold, a storehouse's hoard and a chart's cache. Each gives ship materials and now
-//! and then a module, rolled as a Vestige's item is (`vestige::make`), its colour never past what its level could drop.
+//! island or its reef, a sea Breach's hold, a storehouse's hoard, a chart's cache and a derelict's hold. Each gives
+//! ship materials and now and then a module, rolled as a Vestige's item is (`vestige::make`), its colour never past
+//! what its level could drop.
 //! Taken, the module is carried with its slot's, or sent to the mail while that slot carries nine.
 
 use super::materials::{ShipMaterial, ShipStock};
@@ -30,11 +31,13 @@ pub enum Source {
     Cache,
     /// The sea strike's chest, from the Grey Tithe's flagship: a sure module coloured as a Boss's drop.
     Strike,
+    /// A derelict's cache: what its salvage crew stripped from the wreck, its timber, canvas and iron.
+    Derelict,
 }
 
 /// The rank whose drops a source's module is coloured as (1 Minor to 5 Boss): a piece its ship's, a chest the rank it
 /// is rolled at; a cove's wreckage a Minor's, an isle's, which an Elite guards, an Elite's; a Breach's hold a Boss's;
-/// a reef's wreck a Major's, a chart's cache an Elite's and a storehouse's hoard a Miniboss's.
+/// a reef's wreck a Major's, a chart's cache and a derelict's an Elite's and a storehouse's hoard a Miniboss's.
 fn rank_of(source: Source) -> u8 {
     match source {
         Source::Flotsam { rank, .. } => rank,
@@ -45,6 +48,7 @@ fn rank_of(source: Source) -> u8 {
         Source::Hoard => 4,
         Source::Cache => 3,
         Source::Strike => 5,
+        Source::Derelict => 3,
     }
 }
 
@@ -79,6 +83,8 @@ pub(crate) fn holds(source: Source) -> Holds {
         Source::Cache => Holds { commons: 2, each: [2, 5], heartwood: 0.25, module: 0.2 },
         // The flagship's own chest: a Breach's hold, its Heartwood one time in two.
         Source::Strike => Holds { commons: 3, each: [4, 8], heartwood: 0.5, module: 1.0 },
+        // A guarded isle's wreckage and more: a whole ship's stripping, gathered by its crew.
+        Source::Derelict => Holds { commons: 3, each: [4, 7], heartwood: 0.2, module: 0.25 },
     }
 }
 

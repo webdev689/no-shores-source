@@ -54,13 +54,14 @@ export function chartMarksOf(
 }
 
 /** The islands the sea's map marks: those the player has `found`, wherever they lie, and each standing in their ship's
- *  water among the chart's `marks`, each once, each named by its kind; an X where each chart they hold marks, once
- *  the sea has set it, from the moment it is held; and the sea's strike and its event running, each with its words. */
+ *  water among the chart's `marks`, each once, each named by its kind; each derelict they have found while it stands;
+ *  an X where each chart they hold marks, once the sea has set it, from the moment it is held; and the sea's strike
+ *  and its event running, each with its words. */
 export function isleMarksOf(
   found: readonly SeenIsle[],
   marks: readonly SeenMark[] = [],
   charts: readonly GearChart[] = [],
-  sea?: Pick<SeaRoom, 'strike' | 'event'> | null,
+  sea?: (Pick<SeaRoom, 'strike' | 'event'> & Partial<Pick<SeaRoom, 'derelicts'>>) | null,
 ): IsleMark[] {
   const marked = new Set<string>();
   const isles = [...found, ...marks].flatMap(({ at, kind }) => {
@@ -75,5 +76,8 @@ export function isleMarksOf(
     ...(strike ? [{ ...strike, kind: 'strike', isle: false }] : []),
     ...(event ? [{ ...event, kind: 'event', isle: false }] : []),
   ];
-  return [...isles, ...charted, ...told];
+  const derelicts = (sea?.derelicts ?? []).flatMap(({ at, found }) =>
+    found ? [{ at, kind: 'derelict', isle: false }] : [],
+  );
+  return [...isles, ...derelicts, ...charted, ...told];
 }

@@ -89,6 +89,7 @@ const KIND_WORDS: Readonly<Record<string, string>> = {
   quarry: 'Quarry',
   storehouse: 'Storehouse',
   chart: 'Chart',
+  derelict: 'Derelict',
 };
 const KIND_PX = 7;
 
@@ -167,9 +168,32 @@ function paintEventRing(painter: Painter): void {
   painter.stroke();
 }
 
+/** A derelict's mark at the origin, units, in the lighter ink: a hull listing low in a ring of water, its one mast
+ *  snapped short. */
+function paintDerelict(painter: Painter): void {
+  painter.lineWidth = 1.2;
+  painter.strokeStyle = LIGHT_INK;
+  painter.fillStyle = LIGHT_INK;
+  painter.beginPath();
+  painter.arc(0, 0, ISLE_HALF, 0, 2 * Math.PI);
+  painter.stroke();
+  painter.save();
+  painter.rotate(-0.25);
+  painter.beginPath();
+  painter.moveTo(-2.3, 0.2);
+  painter.lineTo(2.3, 0.2);
+  painter.lineTo(1.5, 1.5);
+  painter.lineTo(-1.6, 1.5);
+  painter.closePath();
+  painter.fill();
+  painter.fillRect(-0.35, -1.8, 0.7, 2.0);
+  painter.restore();
+}
+
 /** An island's or a chart's mark with its kind named beside it; the sea strike's and an event's with their words. */
 export function paintIsleNamed(painter: Painter, ink: IsleInk): void {
   if (ink.kind === 'chart') paintChartX(painter);
+  else if (ink.kind === 'derelict') paintDerelict(painter);
   else if (ink.kind === 'strike') paintStrike(painter);
   else if (ink.kind === 'event') paintEventRing(painter);
   else paintIsle(painter, ink.isle);

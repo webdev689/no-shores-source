@@ -174,14 +174,19 @@ export function startedAtSea(room: string): boolean {
   return named !== null && (named.playlist !== null || SEA_STARTED.test(room));
 }
 
-/** A sea island's dungeon's room: its continent's layout id, its style's key, its seed as 8 lowercase hex digits,
- *  then at Elite or Abyss its tier and its run's instance. Shared at Normal, a run at the harder two. */
+/** A sea island's dungeon's room (`sea-dungeon-`: its continent's layout id, its style's key) or a derelict's hold's
+ *  (`sea-derelict-`: its continent's layout id, its style the hold), then its seed as 8 lowercase hex digits, then at
+ *  Elite or Abyss its tier and its run's instance. Shared at Normal, a run at the harder two. */
 const SEA_DUNGEON = new RegExp(
-  '^sea-dungeon-(continent-[1-9])-(crypt|halls|cells|sanctum|caverns|mines)-([0-9a-f]{8})' +
-    '(?:--(elite|abyss)--run-([a-z0-9]{8}))?$',
+  '^sea-(?:dungeon-(continent-[1-9])-(crypt|halls|cells|sanctum|caverns|mines)|derelict-(continent-[1-9]))' +
+    '-([0-9a-f]{8})(?:--(elite|abyss)--run-([a-z0-9]{8}))?$',
 );
 
-/** A sea island's dungeon's room by its whole name (`sea-dungeon-...`); null for any other spelling. */
+/** The style a derelict's hold is laid in (crates/dungeon/src/hold.rs). */
+export const HOLD_STYLE = 'hold';
+
+/** A sea island's dungeon's room, or a derelict's hold's, by its whole name (`sea-dungeon-...`, `sea-derelict-...`);
+ *  null for any other spelling. */
 export function seaDungeonRoom(name: string): {
   readonly continent: string;
   readonly style: string;
@@ -189,10 +194,10 @@ export function seaDungeonRoom(name: string): {
   readonly seas: number;
   readonly run: string | null;
 } | null {
-  const [, continent = '', style = '', seed = '', tier, run] = SEA_DUNGEON.exec(name) ?? [];
+  const [, island = '', style = HOLD_STYLE, derelict = '', seed = '', tier, run] = SEA_DUNGEON.exec(name) ?? [];
   if (seed === '') return null;
   return {
-    continent,
+    continent: island || derelict,
     style,
     seed: Number.parseInt(seed, 16),
     seas: tier === undefined ? 0 : SEAS.indexOf(tier),

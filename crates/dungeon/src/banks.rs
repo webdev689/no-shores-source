@@ -13,50 +13,55 @@ use crate::models::{
 use crate::purposes::{Bank, Facing, Lay, Light, Lit, Pattern, Purpose};
 use crate::shapes::Shape;
 
-type Families = &'static [&'static [PropModel]];
+pub(crate) type Families = &'static [&'static [PropModel]];
 
-const fn walls(per: usize, families: Families) -> Lay {
+pub(crate) const fn walls(per: usize, families: Families) -> Lay {
     Lay { pattern: Pattern::Walls { per }, families }
 }
 
 /// A single piece against a wall.
-const fn one(families: Families) -> Lay {
+pub(crate) const fn one(families: Families) -> Lay {
     walls(usize::MAX, families)
 }
 
-const fn middle(families: Families) -> Lay {
+pub(crate) const fn middle(families: Families) -> Lay {
     Lay { pattern: Pattern::Middle, families }
 }
 
-const fn rows(facing: Facing, families: Families) -> Lay {
+pub(crate) const fn rows(facing: Facing, families: Families) -> Lay {
     Lay { pattern: Pattern::Rows { facing }, families }
 }
 
-const fn flank(families: Families) -> Lay {
+pub(crate) const fn flank(families: Families) -> Lay {
     Lay { pattern: Pattern::Flank, families }
 }
 
-const fn alcoves(families: Families) -> Lay {
+pub(crate) const fn alcoves(families: Families) -> Lay {
     Lay { pattern: Pattern::Alcoves, families }
 }
 
-const fn rubble(per: usize, families: Families) -> Lay {
+pub(crate) const fn rubble(per: usize, families: Families) -> Lay {
     Lay { pattern: Pattern::Rubble { per }, families }
 }
 
-const fn hung(per: usize, families: Families) -> Lay {
+pub(crate) const fn hung(per: usize, families: Families) -> Lay {
     Lay { pattern: Pattern::Hung { per }, families }
 }
 
-const fn light(kind: Kind, lit: Lit) -> Light {
+pub(crate) const fn light(kind: Kind, lit: Lit) -> Light {
     Light { kind, lit }
 }
 
-const fn tops(most: usize) -> Light {
+pub(crate) const fn tops(most: usize) -> Light {
     light(Candles, Lit::Tops { most })
 }
 
-const fn purpose(role: &'static str, name: &'static str, lays: &'static [Lay], lights: &'static [Light]) -> Purpose {
+pub(crate) const fn purpose(
+    role: &'static str,
+    name: &'static str,
+    lays: &'static [Lay],
+    lights: &'static [Light],
+) -> Purpose {
     Purpose { role, name, shapes: &[], lays, lights }
 }
 
@@ -64,13 +69,13 @@ const BRAZIERS_FLANK: Light = light(Brazier, Lit::Flank);
 const BRAZIER_MIDDLE: Light = light(Brazier, Lit::Middle);
 const HEARTH_FIRES: Light = light(Hearth, Lit::Hearths);
 const POST_LANTERNS: Light = light(Lantern, Lit::Posts);
-const fn crystals(per: usize) -> Light {
+pub(crate) const fn crystals(per: usize) -> Light {
     light(Crystals, Lit::Walls { per })
 }
-const fn fungus(per: usize) -> Light {
+pub(crate) const fn fungus(per: usize) -> Light {
     light(Fungus, Lit::Walls { per })
 }
-const fn lanterns(per: usize) -> Light {
+pub(crate) const fn lanterns(per: usize) -> Light {
     light(Lantern, Lit::Walls { per })
 }
 

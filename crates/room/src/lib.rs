@@ -26,6 +26,7 @@ pub mod crew;
 pub mod deck;
 mod deck_fight;
 pub mod deck_goals;
+pub mod derelict_hold;
 mod drops;
 mod dungeon_bake;
 mod dungeon_gaps;

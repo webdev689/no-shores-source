@@ -183,14 +183,14 @@ fn roles_ranks_types_and_factions_read_back_by_number() {
     }
     assert_eq!(Rank::from_number(0), None);
     let numbers: Vec<u8> = ROSTER.iter().map(|foe| foe.number).collect();
-    assert_eq!(numbers, (1..=54).collect::<Vec<u8>>(), "numbered 1 to 54 in order");
+    assert_eq!(numbers, (1..=55).collect::<Vec<u8>>(), "numbered 1 to 55 in order");
     assert_eq!(foe_type(0), None);
     let tithe = faction(1).unwrap();
     assert_eq!((tithe.name, tithe.side()), ("The Grey Tithe", Side::Faction(1)));
     let land: Vec<&str> = tithe.types(Domain::Land).map(|foe| foe.name).collect();
     let wardens = foes::ROSTER[20..38].iter().map(|foe| foe.name);
     let tithe_land = ["Runner", "Collector", "Crossbowman", "Enforcer", "Marksman", "Reeve", "High Assessor Corvane"];
-    let after = wardens.chain(["Tithe-Taker", "Bailiff Hask", "The Old Saltworm"]);
+    let after = wardens.chain(["Tithe-Taker", "Bailiff Hask", "The Old Saltworm", "Salvage-Master"]);
     assert_eq!(land, tithe_land.into_iter().chain(after).collect::<Vec<_>>(), "the Elite Dungeons' Bosses after");
     assert_eq!(tithe.types(Domain::Deck).last().unwrap().name, "Captain Brannoc Thule");
     assert_eq!(faction(2), None, "no faction of that number");

@@ -124,20 +124,19 @@ fn a_turn_maps_the_footprints_corners_as_the_turn_rule_says() {
 #[test]
 fn as_many_landmarks_as_the_blocks_say_none_twice_each_of_its_rooms_style_never_the_way_ins_or_the_ends() {
     for dungeon in DUNGEONS.iter() {
-        assert!(
-            dungeon.landmarks.len() <= wanted(dungeon),
-            "{} for {} blocks",
-            dungeon.landmarks.len(),
-            dungeon.squares.len()
-        );
+        // A style's end room's own landmark (the hold's captain's cabin) stands in its end room, and counts apart.
+        let ends = |placed: &Placed| {
+            let look = dungeon.looks[dungeon.rooms[placed.room].look];
+            placed.landmark.role == look.purposes.end.role
+        };
+        let counted = dungeon.landmarks.iter().filter(|placed| !ends(placed)).count();
+        assert!(counted <= wanted(dungeon), "{counted} for {} blocks", dungeon.squares.len());
         for (nth, placed) in dungeon.landmarks.iter().enumerate() {
             let others = &dungeon.landmarks[..nth];
             assert!(others.iter().all(|other| other.landmark.module != placed.landmark.module), "none twice");
             assert!(others.iter().all(|other| other.room != placed.room), "one a room");
-            assert!(
-                placed.room != dungeon.way_in.room && placed.room != dungeon.end(),
-                "never the way in's or the end"
-            );
+            assert!(placed.room != dungeon.way_in.room, "never the way in's");
+            assert_eq!(placed.room == dungeon.end(), ends(placed), "the end's own in the end, no other");
             let room = &dungeon.rooms[placed.room];
             assert_eq!(dungeon.looks[room.look].key, placed.landmark.style, "its room's look's style");
             assert_eq!(room.role, placed.landmark.role, "the room takes its role");
@@ -263,9 +262,12 @@ fn no_prop_fixture_pillar_torch_doorway_arrival_or_portal_stands_on_a_footprint(
                 assert!(apart, "a pillar in {}", placed.landmark.module);
             }
             let room = &dungeon.rooms[placed.room];
-            assert!(!room.cells.iter().any(|&cell| doorway(dungeon, cell) && touches(dungeon, footprint, cell)));
+            // The end room's own stands beside its doorways and the portal at most, never on them.
+            let end = placed.room == dungeon.end();
+            let near = |cell: usize| if end { footprint.contains(&cell) } else { touches(dungeon, footprint, cell) };
+            assert!(!room.cells.iter().any(|&cell| doorway(dungeon, cell) && near(cell)));
             for cell in [dungeon.way_in.cell, dungeon.portal.cell, cell_at(dungeon, [arrival[0], arrival[1], 0.0])] {
-                assert!(!touches(dungeon, footprint, cell), "the way in, the arrival or the portal by it");
+                assert!(!near(cell), "the way in, the arrival or the portal by it");
             }
         }
     }

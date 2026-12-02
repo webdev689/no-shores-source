@@ -3,7 +3,7 @@
 //! patrol lays its dens along its ways, and three of them hold a pack at a time, each a foes' site that stands its pack
 //! as a territory does when a player comes near, walking the way. A pack whose last animal fell moves on, once
 //! STAND_AGAIN has passed, to a den no player is near, so a killed pack is replaced where none sees it. In a dungeon a
-//! band room holds a pack in place of its Tithe band one time in four.
+//! band room holds a pack in place of its Tithe band one time in four; in a derelict's hold, of its rats or spiders.
 
 use super::{EVENT_CLEAR, SITE_NEAR, Site};
 use crate::Room;
@@ -14,7 +14,7 @@ use combat::sight::apart;
 use naval::random::Mulberry32;
 
 /// Each kind of pack: its type, the fewest and the most of it, and whether its first comes Major.
-const PACKS: [(u8, usize, usize, bool); 4] =
+pub(crate) const PACKS: [Kind; 4] =
     [(GIANT_RAT, 3, 4, false), (GIANT_BAT, 2, 3, false), (GIANT_SPIDER, 2, 3, true), (GIANT_SCORPION, 1, 2, true)];
 
 /// A patrol's dens lie this far apart along a way, metres; clear of every place's reach, every Tithe site and every
@@ -36,9 +36,20 @@ pub(super) const WILD_STREAM: u64 = 0x7769_6c64_5f61_6e69;
 const PACK_ROOM_CHANCE: f64 = 0.25;
 const PACK_ROOM_STREAM: u64 = 0x7061_636b_5f72_6f6f;
 
+/// The packs that nest in a derelict's hold: its rats and its spiders.
+pub(crate) const WRECK_PACKS: [Kind; 2] = [PACKS[0], PACKS[2]];
+
+/// A kind of pack: its type, the fewest and the most of it, and whether its first comes Major.
+pub(crate) type Kind = (u8, usize, usize, bool);
+
 /// A pack, drawn: of `size` animals when it is given, else of a count drawn evenly from its kind's.
 pub(crate) fn pack(draws: &mut Mulberry32, size: Option<usize>) -> Group {
-    let (number, least, most, led) = PACKS[index(draws, PACKS.len())];
+    pack_of(draws, size, &PACKS)
+}
+
+/// A pack of one of `kinds`, drawn as `pack` draws one.
+fn pack_of(draws: &mut Mulberry32, size: Option<usize>, kinds: &[Kind]) -> Group {
+    let (number, least, most, led) = kinds[index(draws, kinds.len())];
     let size = size.unwrap_or_else(|| least + index(draws, most - least + 1));
     let members = (0..size).map(|nth| (number, if led && nth == 0 { Major } else { Minor })).collect();
     Group { members, leads: false, farthest: false, holds: false }
@@ -46,19 +57,21 @@ pub(crate) fn pack(draws: &mut Mulberry32, size: Option<usize>) -> Group {
 
 /// The pack a dungeon's band room of `count` foes holds in place of its band, one time in four, drawn from the
 /// room's own stream; none for the rest.
-pub(crate) fn room_pack(seed: u64, room: usize, count: usize) -> Option<Group> {
+pub(crate) fn room_pack(seed: u64, room: usize, count: usize, kinds: &[Kind]) -> Option<Group> {
     let mut draws = draws_of(seed ^ PACK_ROOM_STREAM ^ (room as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15));
-    (draws.draw() < PACK_ROOM_CHANCE).then(|| pack(&mut draws, Some(count)))
+    (draws.draw() < PACK_ROOM_CHANCE).then(|| pack_of(&mut draws, Some(count), kinds))
 }
 
-/// The packs a dungeon's band rooms hold, each `(room, its band's count)` in turn: each as `room_pack` draws it, and,
-/// where none drew one, one room of two or more holds a pack all the same, drawn, so "a few rooms" never comes to none.
-pub(crate) fn pack_rooms(seed: u64, rooms: &[(usize, usize)]) -> Vec<Option<Group>> {
-    let mut packs: Vec<Option<Group>> = rooms.iter().map(|&(room, count)| room_pack(seed, room, count)).collect();
+/// The packs a dungeon's band rooms hold, each `(room, its band's count)` in turn, each of one of `kinds`: each as
+/// `room_pack` draws it, and, where none drew one, one room of two or more holds a pack all the same, drawn, so "a few
+/// rooms" never comes to none.
+pub(crate) fn pack_rooms(seed: u64, rooms: &[(usize, usize)], kinds: &[Kind]) -> Vec<Option<Group>> {
+    let packs = rooms.iter().map(|&(room, count)| room_pack(seed, room, count, kinds));
+    let mut packs: Vec<Option<Group>> = packs.collect();
     if rooms.len() > 1 && packs.iter().all(Option::is_none) {
         let mut draws = draws_of(seed ^ PACK_ROOM_STREAM);
         let nth = index(&mut draws, rooms.len());
-        packs[nth] = Some(pack(&mut draws, Some(rooms[nth].1)));
+        packs[nth] = Some(pack_of(&mut draws, Some(rooms[nth].1), kinds));
     }
     packs
 }

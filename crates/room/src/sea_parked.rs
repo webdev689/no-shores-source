@@ -10,6 +10,7 @@ use super::islands::Islands;
 use super::{Coast, Sea, Ship, ShipLook, whole};
 use crate::PlayerId;
 use crate::plates::Plate;
+use combat::sight::apart;
 use std::collections::BTreeMap;
 use std::ptr;
 use world::layout::Layout;
@@ -17,6 +18,9 @@ use world::layout::Layout;
 /// How far off an island's coast a ship at rest is docked at it, and is parked as its player leaves, metres: a berth
 /// lies well within this of a port's, a ruined coast's or a sea island's shore, and a ship out at sea well past it.
 pub const PARKED_REACH_M: i64 = 5_000;
+/// How near a derelict a ship at rest is parked by it as its player goes below, metres: well past the 40 m it boards
+/// from, which a swell's settling may drift it a little beyond.
+pub const PARKED_BY_DERELICT_M: f64 = 120.0;
 /// How long a naming keeps a parked ship seen, seconds: three of a place's namings, each 15 s apart, so one lost on the
 /// way lets nothing go. A ship no room has named yet is kept as one named as it was parked, though seen by no one.
 pub const NAMED_S: u64 = 45;
@@ -82,7 +86,8 @@ impl Sea {
         let berth = self.berths.get(&player).and_then(|berth| berth.sailing.as_ref());
         let Some(sailing) = berth.filter(|sailing| sailing.course.is_empty()) else { return };
         let (Some(look), Some(plate)) = (self.look(player), self.plate(player)) else { return };
-        let by_coast = coast_at(&self.coasts, &self.islands, &sailing.ship).is_some();
+        let by_coast =
+            coast_at(&self.coasts, &self.islands, &sailing.ship).is_some() || self.by_derelict(&sailing.ship);
         if !by_coast || self.fights.fighting(player) || self.on_deck(player) {
             return;
         }
@@ -153,8 +158,16 @@ impl Sea {
             }
             Ashore::Anywhere => None,
         };
+        // A derelict's hold names its derelict by its number: a ship lies at it while it lies by it.
+        let derelict = match place {
+            Ashore::Island { id, seed } if Sea::is_derelict(id) => {
+                self.derelicts.by_id(id).filter(|derelict| derelict.seed == seed)
+            }
+            _ => None,
+        };
         let lies_at = |ship: &Ship| {
             coast.is_some_and(|coast| coast_at(&self.coasts, &self.islands, ship).is_some_and(|at| ptr::eq(at, coast)))
+                || derelict.is_some_and(|derelict| apart(derelict.at, [ship.x, ship.y]) <= PARKED_BY_DERELICT_M)
         };
         for account in accounts {
             let Some(parked) = self.parked.by_account.get_mut(*account) else { continue };
@@ -165,6 +178,11 @@ impl Sea {
         let seen = (self.parked.by_account.iter())
             .filter(|(_, parked)| parked.named && now <= parked.until && lies_at(&parked.ship));
         seen.map(|(account, parked)| (account.clone(), parked.clone())).collect()
+    }
+
+    /// Whether a ship lies by a standing derelict, out at sea far from any coast, as its player goes below into it.
+    fn by_derelict(&self, ship: &Ship) -> bool {
+        self.derelicts.standing().any(|derelict| apart(derelict.at, [ship.x, ship.y]) <= PARKED_BY_DERELICT_M)
     }
 
     /// Lets go of every parked ship no room has named for `KEPT_S`.

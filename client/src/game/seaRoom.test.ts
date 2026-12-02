@@ -233,6 +233,7 @@ test('the sea tells the deck lines, the schools near and a refused cast, the ref
     friendlies: [],
     charted: [],
     chartMarks: [],
+    derelicts: [],
     plates: [],
     anglers: [angler],
     schools: [[100, 200]],

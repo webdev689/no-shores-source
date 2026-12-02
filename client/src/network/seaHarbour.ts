@@ -1,7 +1,8 @@
 // What the sea's snapshot carries after its fights (crates/protocol/src/sea_snapshot.rs): each piece of what floats
 // kept for a player, each player's ship's kept hurts with its repair's time left, what each player is told this tick
-// beside their fight's view, each deck boarded with its deck room's own snapshot, the islands each player sees or
-// has found, and with the chart, every hostile ship and standing island in the water the player's ship lies in.
+// beside their fight's view, each deck boarded with its deck room's own snapshot, the islands and derelicts each
+// player sees or has found, and with the chart, every hostile ship and standing island in the water the player's
+// ship lies in.
 import type { Snapshot } from '../../../generated/messages/ts/overlook/wire.ts';
 import { PIECES } from './seaFight.ts';
 
@@ -99,6 +100,17 @@ export interface SeenIsle {
   readonly found: boolean;
 }
 
+/** A derelict the player sees from their ship or has found (crates/room/src/sea_derelicts.rs): its number, its seed
+ *  as a decimal (64 bits), which draws its hull and look, where it lies (world metres), the index of its water's
+ *  continent in the layout, and whether they found it. */
+export interface SeenDerelict {
+  readonly id: number;
+  readonly seed: string;
+  readonly at: readonly [number, number];
+  readonly continent: number;
+  readonly found: boolean;
+}
+
 /** A friendly ship of the traffic the room keeps at sea, off its route: its traffic id, where it is, its heading
  *  (radians clockwise from north), its hull (0 the Sloop to 3 the Frigate), and whether she runs dark, her lanterns
  *  out, running from the Tithe ship that attacked her. */
@@ -135,6 +147,7 @@ export interface HarbourPart {
   readonly told: readonly { readonly player: number; readonly numbers: readonly number[] }[];
   readonly decks: readonly SeenDeck[];
   readonly islands: readonly SeenIsle[];
+  readonly derelicts: readonly SeenDerelict[];
   /** Each traffic id the room has taken off its route, which the page draws no more, and those it keeps at sea. */
   readonly taken: readonly number[];
   readonly friendlies: readonly SeenFriendly[];
@@ -209,6 +222,17 @@ export function harbourOf(snapshot: Snapshot): HarbourPart {
       found: isle.found(),
     };
   });
+  const derelicts = Array.from({ length: snapshot.derelictsLength() }, (unused, index): SeenDerelict => {
+    const derelict = snapshot.derelicts(index);
+    if (!derelict) throw new Error(`snapshot derelict ${index} does not read`);
+    return {
+      id: derelict.id(),
+      seed: derelict.seed().toString(),
+      at: [derelict.x(), derelict.y()],
+      continent: derelict.continent(),
+      found: derelict.found(),
+    };
+  });
   const taken = Array.from({ length: snapshot.takenLength() }, (unused, index) => Number(snapshot.taken(index) ?? 0));
   const friendlies = Array.from({ length: snapshot.friendliesLength() }, (unused, index): SeenFriendly => {
     const friend = snapshot.friendlies(index);
@@ -233,5 +257,6 @@ export function harbourOf(snapshot: Snapshot): HarbourPart {
     if (!mark || !kind) throw new Error(`snapshot chart mark ${index} does not read`);
     return { at: [mark.x(), mark.y()], kind };
   });
-  return { flotsam, kept, told, decks, islands, taken, friendlies, charted, chartMarks, strike: strikeOf(snapshot) };
+  const strike = strikeOf(snapshot);
+  return { flotsam, kept, told, decks, islands, derelicts, taken, friendlies, charted, chartMarks, strike };
 }

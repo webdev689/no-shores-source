@@ -111,7 +111,10 @@ fn each_fixture_burns_where_its_kind_does() {
                     assert!(!torch_walls.contains(&(cell, side)), "never on a torch's wall");
                 }
                 Kind::Lantern => {
-                    assert!(["mines", "chalk"].contains(&look), "lanterns hang in the mines and the chalk");
+                    assert!(
+                        ["mines", "chalk", "hold"].contains(&look),
+                        "lanterns hang in the mines, the chalk and the hold"
+                    );
                     assert!(fixture.solid.is_none() && (z - floor - LANTERN_M).abs() < 1e-12);
                     let on_post = dungeon.props.iter().any(|prop| {
                         let Some([min_x, min_y, max_x, max_y, _]) = prop.solid else { return false };

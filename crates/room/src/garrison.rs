@@ -560,7 +560,7 @@ use stands::farthest;
 #[path = "smaller.rs"]
 mod smaller;
 
-pub(crate) use stands::{Site, pack_rooms};
+pub(crate) use stands::{PACKS, Site, WRECK_PACKS, pack_rooms};
 
 #[path = "groups.rs"]
 mod groups;

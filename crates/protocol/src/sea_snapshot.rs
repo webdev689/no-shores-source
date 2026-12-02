@@ -179,6 +179,14 @@ pub fn sea_snapshot_bytes(
         let args = messages::SeaStrikeArgs { x, y, state, fleet, flagship, turn_minutes };
         messages::SeaStrike::create(&mut builder, &args)
     });
+    let each: Vec<_> = harbour
+        .derelicts
+        .iter()
+        .map(|&IsleSeen { id, seed, at: [x, y], continent, found, .. }| {
+            messages::Derelict::create(&mut builder, &messages::DerelictArgs { id, seed, x, y, continent, found })
+        })
+        .collect();
+    let derelicts = (!each.is_empty()).then(|| builder.create_vector(&each));
     let args = messages::SnapshotArgs {
         tick,
         players,
@@ -199,6 +207,7 @@ pub fn sea_snapshot_bytes(
         schools,
         public_event,
         sea_strike,
+        derelicts,
         ..messages::SnapshotArgs::default()
     };
     finish_snapshot(builder, &args)
@@ -253,6 +262,8 @@ pub struct SeaHarbour {
     pub event: Option<room::public::PublicSeen>,
     /// Where the sea strike stands today and how it stands, the same for every player.
     pub strike: Option<room::sea::strike::StrikeSeen>,
+    /// The derelicts the player sees or has found, each told as an island is, its kind unsent.
+    pub derelicts: Vec<IsleSeen>,
 }
 
 /// A sea island as a player is told of it: its number and seed, where its middle is, its kind's number, its water's

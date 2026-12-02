@@ -410,6 +410,8 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
    *  to choose where, only while the player is free (never while another landmass opens). */
   const landings = new SeaLandings({
     ...{ sea: () => playing.sea, landmass: () => playing.landmass, isles, free },
+    ...{ board: trips.enterSeaDungeon, continentOf: (index) => continents[index]?.id ?? '' },
+    seas: () => playing.helmMap.difficulty ?? 'normal',
     land: () =>
       playing.flow.mode === 'sea' && free() && !!playing.sea?.goAshore() && (change({ kind: 'view-landings' }), true),
   });

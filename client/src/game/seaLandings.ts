@@ -1,10 +1,13 @@
 // The sea's clicks and the landings they ask after: a click on the sea sails (in the Oversea view), on a hostile
 // ship's mark chases it, and on a port's icon, its island, a coast with no port or one of the sea's islands asks the
-// player to confirm the landing. Yes docks in sight where the ship lies within reach and nothing else holds the player
+// player to confirm the landing, and on a derelict to board it (the ship sails alongside, and its player goes below
+// once it lies at rest by it). Yes docks in sight where the ship lies within reach and nothing else holds the player
 // (a sea island's anchorage always): the ship sails in to its berth, seen from the Oversea view, and lands once it
 // lies there; else it makes for the landing and docks once it can. A fight or another course lets a landing made for
 // go, on the coast and on a sea island alike; the player leaving the sea lets its voyage go with it. Back at sea, a
 // ship docked sails out from its berth. And the confirmation's card, in the middle of the view.
+import type { Difficulty } from '../heldmap/heldMap.ts';
+import type { SeenDerelict } from '../network/seaHarbour.ts';
 import type { Point2 } from '../overworld/ground.ts';
 import { coastPoint } from '../overworld/islandView.ts';
 import { nearestRegion, regionWords } from '../overworld/regions.ts';
@@ -15,9 +18,9 @@ import { noKey, withKey } from './controls.ts';
 import { DIM } from './hudPieces.ts';
 import { footer, header, hudPress, said } from './hudParts.ts';
 import { ISLANDS } from './hudLaw.ts';
-import { berthOf } from './berths.ts';
+import { berthOf, derelictBerth } from './berths.ts';
 import { type Berthed, Docking } from './docking.ts';
-import { isleWords } from './isleLaw.ts';
+import { type DungeonDoor, isleWords } from './isleLaw.ts';
 import type { IsleHeld, Isles } from './isles.ts';
 import {
   askWords,
@@ -31,6 +34,7 @@ import {
 import type { Landmass } from './landmass.ts';
 import { portOf } from './nodes.ts';
 import type { Sea } from './sea.ts';
+import { BOARDING_M, DERELICT_CLICK_M, derelictNear, derelictRoomName } from './seaDerelicts.ts';
 import type { Landfall } from './seaLaw.ts';
 
 /** How far past a sea island's coast a click on the water still means the island, metres. */
@@ -47,6 +51,11 @@ export interface Asking {
  *  the island the ship lies off, to choose where, answering whether it was. */
 export interface LandingsGame {
   readonly sea: () => Sea | null;
+  /** Goes below into a derelict's hold by its door (`DungeonDoor`), once the ship lies alongside it; the continent's
+   *  id by its index in the layout, and the tier the voyage sails at. */
+  readonly board?: (door: DungeonDoor) => void;
+  readonly continentOf?: (index: number) => string;
+  readonly seas?: () => Difficulty;
   readonly landmass: () => Pick<Landmass, 'id' | 'plan' | 'outline' | 'heightAt' | 'regions'>;
   readonly isles: Isles;
   readonly free: () => boolean;
@@ -58,6 +67,7 @@ export interface LandingsGame {
 export function clickContext(
   landmass: Pick<Landmass, 'id' | 'plan' | 'regions' | 'outline'>,
   isles: Pick<Isles, 'all'>,
+  derelicts: readonly SeenDerelict[] = [],
 ): ClickContext {
   const port = portOf(landmass.plan);
   const coast = ISLANDS[landmass.id] ?? landmass.plan?.name ?? 'this coast';
@@ -73,6 +83,7 @@ export function clickContext(
       });
       return isle ? { id: isle.seen.id, words: isleWords(isle.seen) } : null;
     },
+    derelictAt: (point) => derelictNear(derelicts, point, DERELICT_CLICK_M)?.id ?? null,
     // Judged where the ship would come in, the coast nearest the point, as the landing it asks is made there.
     regionOf: (point) => {
       const region = regions.length ? nearestRegion(regions, coastPoint(point, landmass.outline)) : null;
@@ -110,7 +121,8 @@ export class SeaLandings {
     const sea = this.game.sea();
     if (!sea) return;
     this.asking = null;
-    const click = clickAtSea(pick, sea.level, clickContext(this.game.landmass(), this.game.isles));
+    const here = clickContext(this.game.landmass(), this.game.isles, sea.sighted?.derelicts);
+    const click = clickAtSea(pick, sea.level, here);
     if (click?.kind === 'ask') this.ask(click.aim);
     else if (click) {
       this.letGo();
@@ -119,16 +131,20 @@ export class SeaLandings {
     }
   }
 
-  /** Asks after the landing the sea offers where the ship lies (the key L); nothing out of reach. */
+  /** Asks after the landing the sea offers where the ship lies (the key L), or the derelict it lies by; nothing out of
+   *  reach. */
   askHere(): void {
     const sea = this.game.sea();
-    const aim = sea && aimOf(sea.landfall, clickContext(this.game.landmass(), this.game.isles), sea.position);
+    if (!sea) return;
+    const derelict = derelictNear(sea.sighted?.derelicts ?? [], sea.position, BOARDING_M);
+    const offered = aimOf(sea.landfall, clickContext(this.game.landmass(), this.game.isles), sea.position);
+    const aim: LandingAim | null = derelict ? { kind: 'derelict', id: derelict.id } : offered;
     if (aim) this.ask(aim);
   }
 
   private ask(aim: LandingAim): void {
     const sea = this.game.sea();
-    if (sea) this.asking = { aim, near: inReach(aim, sea.landfall) };
+    if (sea) this.asking = { aim, near: aim.kind === 'derelict' ? !!lyingBy(sea, aim.id) : inReach(aim, sea.landfall) };
   }
 
   /** The confirmation answered: yes docks in sight within reach while nothing else holds the player (at a sea island
@@ -140,7 +156,7 @@ export class SeaLandings {
     const { aim } = asked;
     this.letGo();
     const near = inReach(aim, sea.landfall);
-    if (aim.kind === 'isle' || (near && this.game.free())) return this.dock(sea, aim);
+    if (aim.kind === 'isle' || aim.kind === 'derelict' || (near && this.game.free())) return this.dock(sea, aim);
     const to = aim.kind === 'dock' ? aim.harbour : coastPoint(aim.toward, this.game.landmass().outline);
     if (!near) sea.sailTo(to);
     this.course.begin(aim, to);
@@ -150,7 +166,10 @@ export class SeaLandings {
    *  with no way in, nothing is made for, the view stays as it was, and the voyage's line says why. */
   private dock(sea: Sea, aim: LandingAim): void {
     const [landmass, ships] = [this.game.landmass(), sea.sighted?.others ?? []];
-    const berth = berthOf(aim, landmass, this.game.isles.all(), ships);
+    const derelict = aim.kind === 'derelict' ? sea.sighted?.derelicts.find((each) => each.id === aim.id) : null;
+    const berth = derelict
+      ? derelictBerth(derelict.at, sea.position)
+      : berthOf(aim, landmass, this.game.isles.all(), ships);
     if (berth) this.docking.begin(sea, { aim, berth, landmass: landmass.id });
   }
 
@@ -204,14 +223,41 @@ export class SeaLandings {
     if (sea.fight || sea.view.kind !== 'sail' || sea.busy) this.asking = null;
     if (sea.fight || !this.game.free()) return;
     this.docking.undock(sea);
+    const door = this.boarded(sea);
+    if (door) return this.game.board?.(door);
     // The switch to the Oversea view and the flight up over the island are made from the view over the ship alone.
     if (sea.view.kind !== 'sail') return;
     // What the sea offers is asked only while a landing on the coast is made for.
     const due = this.course.making && this.course.due(sea.landfall, sea.bound);
     if (due) this.dock(sea, due);
     // A sea island's landing walks ashore (`anchored`); one on the coast flies the view up over the island.
-    if (this.docking.making?.kind !== 'isle') this.docking.arrived(sea, (aim) => this.game.land(aim));
+    const making = this.docking.making?.kind;
+    if (making !== 'isle' && making !== 'derelict') this.docking.arrived(sea, (aim) => this.game.land(aim));
   }
+
+  /** The derelict's hold the ship has come alongside for, taken once: once it lies at rest by the derelict, as the sea
+   *  boards it; the boarding given up if the room no longer tells of it. */
+  private boarded(sea: Sea): DungeonDoor | null {
+    const making = this.docking.making;
+    if (making?.kind !== 'derelict') return null;
+    const derelict = sea.sighted?.derelicts.find((each) => each.id === making.id);
+    if (!derelict) {
+      this.docking.cancel();
+      return null;
+    }
+    if (!lyingBy(sea, derelict.id) || !this.docking.arrived(sea)) return null;
+    const continent = this.game.continentOf?.(derelict.continent) ?? '';
+    const room = derelictRoomName(derelict.seed, continent, this.game.seas?.() ?? 'normal');
+    return { room, at: sea.position, facing: sea.heading };
+  }
+}
+
+/** The derelict `id` the ship lies at rest by, near enough to board, as the room tells of it. */
+function lyingBy(sea: Pick<Sea, 'sighted' | 'position' | 'course'>, id: number): SeenDerelict | null {
+  const derelict = sea.sighted?.derelicts.find((each) => each.id === id) ?? null;
+  const [x, y] = sea.position;
+  const near = derelict !== null && Math.hypot(derelict.at[0] - x, derelict.at[1] - y) <= BOARDING_M;
+  return near && sea.course.length === 0 ? derelict : null;
 }
 
 /** The confirmation a little above the middle of the view, clear of the ship's console under it: its question in brass,
