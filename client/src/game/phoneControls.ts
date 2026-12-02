@@ -27,7 +27,7 @@ import type { Child, Node, Picture } from '../ui/node.ts';
 import type { Interface } from '../ui/ui.ts';
 import { onScreen, type Shot } from './camera.ts';
 import { GestureMarks } from './phoneGestures.ts';
-import { FingerPresses } from './phoneSea.ts';
+import { type FingerPresses, PRESSES } from './phoneSea.ts';
 import { PROMPT_ID } from './usePrompt.ts';
 
 /** How near a tap must land to the thing the use prompt offers, as the shot projects it, to use it, CSS pixels. */
@@ -213,11 +213,11 @@ export class PhoneControls {
   /** What the gesture finger's taps, swipes and holds leave drawn where they land, fed each frame. */
   readonly gestures = new GestureMarks();
 
-  /** `presses` reads the fingers on every drawn button, these and any other layer's that lays its own there (the
-   *  sea's, `PRESSES`). */
+  /** `presses` reads the fingers on every drawn button, these and any other layer's that lays its own there: the game's
+   *  one (`PRESSES`), which the sea's buttons lay theirs in. */
   private readonly presses: FingerPresses;
 
-  constructor(presses: FingerPresses = new FingerPresses()) {
+  constructor(presses: FingerPresses = PRESSES) {
     this.presses = presses;
   }
 
@@ -231,6 +231,8 @@ export class PhoneControls {
   held(taken: readonly Taken[]): ReadonlySet<Action> {
     const ui = this.ui;
     const held = new Set<Action>();
+    // Off a phone no button is laid: any still held is let go (a brace held as the phone stopped playing as one).
+    if (!PHONE.on) this.presses.letGoAll();
     if (!ui || !PHONE.on) return held;
     // Every drawn button's press, the sea's among them, is read here once a frame, before the input reads its own.
     this.presses.frame(taken, (id) => ui.boxOf(id), ui.inward);

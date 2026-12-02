@@ -80,8 +80,12 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   the aim (about 120 px within 0.3 s swings it to the other side, as the PC's), and its lift fires, the aim held through
   the lift's frame; buttons hold fire while aiming, board when offered, brace while held, burst, and cycle the shot. The
   fight's ship bar stands under the target card, clear of the stick. A button held while the other thumb steers is
-  pressed by the finger that lands on it (`FingerPresses`), each finger its own. The story's sea fight plays alike, and
-  a boarded deck's tap aims through the deck's own shot.
+  pressed by the finger that lands on it (`FingerPresses`), each finger its own. One reader presses every drawn button
+  of the game's, on foot and at sea, before the input reads the frame, so a quick tap lifted between two frames presses
+  any of them, and a browser giving a second tap the same finger's id presses again; off a phone it lets go of any
+  still held. The story's sea fight plays alike, and a boarded deck's tap aims through the deck's own shot. A sea
+  fight's ship abilities are its two broadsides, fired by the gesture finger's hold, drag and lift, and the burst, the
+  brace and the shot's load, each a button.
 - **The feel** (`buzzes.ts`, `phoneThreats.ts`, `phoneGestures.ts`). Where the browser can, the phone buzzes under the
   thumbs, the page asked from the game's worker as for its wake lock: 16 ms as the player's blow lands for harm,
   14-22-14 ms for a parry, five 8 ms beats for a perfect dodge, 40 ms struck for harm, 22-14-24 ms as Grace is felled, 8

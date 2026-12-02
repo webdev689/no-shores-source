@@ -22,7 +22,7 @@ import { CAMERA, cameraReach, LEFT_HANDED, phoneChosen, pinchCamera, VIBRATION }
 import { GESTURE } from './phoneGestures.ts';
 import { phoneFelt } from './phoneNow.ts';
 import { drawnUi, fingersOn, laid, middleOf, onPhone } from './phoneRig.test.ts';
-import { FingerPresses, thumbColumn } from './phoneSea.ts';
+import { FingerPresses, phoneFightNode, PRESSES, thumbColumn } from './phoneSea.ts';
 import { phoneOver } from './phoneShots.ts';
 
 const SIZES = [
@@ -525,6 +525,55 @@ test("one reader presses every drawn button: a sea's button tapped between two f
       });
       assert.deepEqual(pressed, ['burst', 'burst'], 'each quick tap bursts, the same id again a fresh press');
       assert.deepEqual(sent, [BUZZ.button, BUZZ.button], 'and buzzes under it');
+    } finally {
+      page.done();
+    }
+  }));
+
+test("the phone's controls read the game's one presser: a sea fight's Brace held by its finger, let go off a phone", () =>
+  onPhone(() => {
+    const phone = new PhoneControls();
+    phone.show({ ...NOTHING, where: 'fight' });
+    const acted: string[] = [];
+    const build = (drawn: Interface) => ({
+      width: 'grow' as const,
+      height: 'grow' as const,
+      children: [
+        phone.node(drawn) ?? {},
+        phoneFightNode(drawn, PRESSES, {
+          aiming: false,
+          load: 'round',
+          boardable: false,
+          act: (id, down) => void acted.push(`${id} ${down}`),
+          board: () => undefined,
+        }),
+      ],
+    });
+    const ui = laid(build, 390, 844);
+    const page = fingersOn(390, 844, (x, y) => ui.takes(x, y));
+    try {
+      const brace = ui.boxOf('phone:brace');
+      assert.ok(brace, 'the sea fight lays its Brace');
+      const frame = () => {
+        page.input.buttonsHeld = phone.held(page.input.touch.taken());
+        page.input.frame();
+        ui.frame({ width: 390, height: 844, scale: 1 }, [], 1 / 60);
+        ui.draw(build(ui));
+      };
+      // On its far edge the finger is beside it, not on it.
+      page.finger('pointerdown', 6, brace.x + brace.width, brace.y + brace.height / 2);
+      frame();
+      assert.deepEqual(acted, [], 'a finger past its edge holds nothing');
+      page.finger('pointerup', 6, brace.x + brace.width, brace.y + brace.height / 2);
+      frame();
+      const middle = middleOf(brace);
+      page.finger('pointerdown', 7, middle.x, middle.y);
+      frame();
+      frame();
+      assert.deepEqual(acted, ['brace true'], 'held while its finger stays');
+      PHONE.on = false;
+      phone.held(page.input.touch.taken());
+      assert.deepEqual(acted, ['brace true', 'brace false'], 'let go as the phone no longer plays as one');
     } finally {
       page.done();
     }

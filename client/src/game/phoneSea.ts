@@ -70,7 +70,7 @@ export class FingerPresses {
       const fingersOn = box
         ? fingers.filter(({ x, y }) => {
             const [across, down] = [x * inward - box.x, y * inward - box.y];
-            return across >= 0 && down >= 0 && across <= box.width && down <= box.height;
+            return across >= 0 && down >= 0 && across < box.width && down < box.height;
           })
         : [];
       if (fingersOn.length > 0) this.held.add(id);
@@ -115,6 +115,11 @@ export class FingerPresses {
     const hold = this.holding.get(id);
     this.holding.delete(id);
     hold?.(false);
+  }
+
+  /** Lets go of every button held down, as the phone stops playing as one. */
+  letGoAll(): void {
+    for (const id of [...this.holding.keys()]) this.letGo(id);
   }
 
   /** Whether button `id` is held down now. */
