@@ -18,7 +18,7 @@ import {
   intentOf,
   trimmed,
 } from '../rules/fighters.ts';
-import { TAKES_HOLD, type TakesHold, crackDamage, crackLands, heldBy } from './animaHold.ts';
+import { TAKES_HOLD, crackDamage, crackLands, heldBy } from './animaHold.ts';
 import { crackFoes } from './crackReach.ts';
 import { OwnAnima } from './ownAnima.ts';
 import { ACTION_AT, ARMS_AT, BLOWS_AT, MISSED_PARRY_AT } from '../rules/fighters.ts';
@@ -27,36 +27,20 @@ import { animaOf } from './animaMoment.ts';
 import { type AimRing, abilitiesAt } from './casting.ts';
 import { EVENT } from './cues.ts';
 import { Foresight } from './foresight.ts';
-import { type FightButtons, type KeptFoe, NO_BUTTONS } from './fightParts.ts';
+import {
+  ATTACK,
+  type Asked,
+  DRAW,
+  DRESS_LIMIT,
+  type FightButtons,
+  IDLE,
+  type KeptFoe,
+  NO_BUTTONS,
+  QUEUED_MOST,
+  RANGED_SHIFT,
+} from './fightParts.ts';
 import { type KeptSpell, SpellEffects } from './spellEffects.ts';
 import { CHAIN, CHAIN_RESTS, Latch, STROKES, chained, strokesReaching } from './fightChain.ts';
-
-/** Where an arms code keeps the ranged weapon's number. A swing begun moves the swings so far on (`BLOWS_AT`); the
- *  action's kind is 0 at rest, 1 swinging, 12 for the dead, a swing's stroke the first of its numbers. */
-const RANGED_SHIFT = 8;
-const IDLE = 0;
-const ATTACK = 1;
-/** A ranged weapon raised to aim (a bow's draw), as the combat crate numbers the action. */
-const DRAW = 10;
-/** The most bytes of dress the room takes (room's DRESS_LIMIT); a longer one is refused as no input at all. */
-const DRESS_LIMIT = 4096;
-/** The most shots and events kept for the next frame to show. */
-const QUEUED_MOST = 256;
-
-/** One input kept until the room takes it: its intent and the fighters it was predicted among, so a replay takes the
- *  same steps the room does, and the shot its tick let go as last predicted. */
-interface Asked {
-  readonly intent: Float64Array;
-  readonly view: readonly Glanced[];
-  readonly arms: number;
-  /** The room's tick it is expected to be stepped at: a Breach's run stands that tick's blocks under it. */
-  readonly tick: number;
-  fired: Fired | null;
-  /** Whether its tick's blow was foreseen to hit, so a replay foresees it no more. */
-  foresaw: boolean;
-  /** The Anima a cast sent before has taken hold by its tick, until the room's word shows whether it did. */
-  readonly holds: TakesHold | null;
-}
 
 /**
  * The page's side of a fight in a room, wherever the room runs: each tick's intent sent with what the player looks
