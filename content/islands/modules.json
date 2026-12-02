@@ -18,15 +18,16 @@
     "moss",
     "snow",
     "cloth",
-    "ember"
+    "ember",
+    "gold"
   ],
   "kits": {
-    "temperate": "islands/d2b95df03bbfd49560ec2ca0c5cbd403b03c98a0ce56e2a745f6a26fb0c8507c.modules",
-    "arid": "islands/afdfbf2ffb758554de5652c2eaca69665c6310e7164ab52dd2d1d25e3471dba0.modules",
-    "tropical": "islands/8ca7f0cd7eb79d64b4c663e0942f0eec9682b632d406e2a4a1c4f2f315f472df.modules",
-    "frozen": "islands/94f00179a2ef8f23c1ef1607289e874a83c4884a0bb28f08b029952e1fbfe247.modules",
-    "common": "islands/981495d531730c6869a02725bc31bd4ff259728aead71ec930365be6c2a794b6.modules",
-    "passage": "islands/d9d1e79e3fb4ce66773b58738e7af899af5360e1a890af53c594095385a6150c.modules"
+    "temperate": "islands/9af77072041b804a50ce62aef51c5946b9b48e60c502254f603962b6548b31cc.modules",
+    "arid": "islands/cc3676c7c6379cec071d752754856e5f5457cc032ca76caf43c9dc9ca7ea2e11.modules",
+    "tropical": "islands/32606ec2c1132004df243ccd04f8a7c3f99b49ebf7e7e38b98afe4dd21b10dd6.modules",
+    "frozen": "islands/ddd96dfbd34413d7361d45fdec4019037290e0456a8ede02b59c5a1e206e8394.modules",
+    "common": "islands/5f0b869d9258dc4cdbc6b89960eed4b0f1a08a5731eb4763e768bf9714bcc02c.modules",
+    "passage": "islands/dfbf18ea37ac9f897febd5e6bcfe050cd79c304b7ee5604ddb93448aaba0d2b4.modules"
   },
-  "source": "islands/c050bd91a4e36a7637ae6503ad1eee4e278cb68e4d8cc958c28f5683f4c686b7.blend"
+  "source": "islands/76da76d8af96d5a93a6a6da41312e6417dd53365311d511baffb617046bc355a.blend"
 }
