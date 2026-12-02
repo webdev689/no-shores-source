@@ -42,8 +42,8 @@ import { GLINTS, Laid, STAR, billboard } from './spellPixels.ts';
 
 /** A Breach's bell and its Watchers, by their foe numbers (foes' `roster.rs` BELL and IDOL): the room's spells pass
  *  them by (`arts_pass_by`). */
-const BREACH_BELL = 46;
-const BREACH_WATCHER = 41;
+export const BREACH_BELL = 46;
+export const BREACH_WATCHER = 41;
 /** How far up or down a lash's crack reaches a foe (metres), as the room's spells do (`SPELL_HEIGHT`). */
 const CRACK_HEIGHT_M = 2;
 /** The sparks a Charged foe throws a second. */

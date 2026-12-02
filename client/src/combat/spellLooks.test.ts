@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { GLOW_RAMPS, type GlowElement } from '../elementGlow.ts';
 import { SPELLS, type SeenSpell } from '../network/artMessages.ts';
@@ -7,9 +8,9 @@ import type { Fighting } from './fighting.ts';
 import { MARK_FLOATS } from './marks.ts';
 import { Sparks } from './sparks.ts';
 import { SpellEffects } from './spellEffects.ts';
-import { SpellLooks, castLookOf, elementOfArt, hastedIn, veiledIn } from './spellLooks.ts';
+import { BREACH_BELL, BREACH_WATCHER, SpellLooks, castLookOf, elementOfArt, hastedIn, veiledIn } from './spellLooks.ts';
 import { facesLeft, lashEnd, lashed, onBody } from './spellPlaces.ts';
-import { CRACK_KEYS, GRIP_REST, HOVER_M, LASH_REACH_M, gripAt, inWorld } from '../player/animaPoses.ts';
+import { CRACK_KEYS, CRACK_TICKS, GRIP_REST, HOVER_M, LASH_REACH_M, gripAt, inWorld } from '../player/animaPoses.ts';
 import { PX_PER_M } from '../player/figures.ts';
 import { LASH_CORE, LASH_WIDE, crack } from './animaDrawers.ts';
 import { type Where, landed } from './spellDrawers.ts';
@@ -578,4 +579,13 @@ test("a crack's struck foe has one star, where the hit lands; a crack striking n
     lands,
   );
   assert.deepEqual(kinds, ['impact'], 'its own where it struck nothing');
+});
+
+test("the page's copies of a crack's pace and the Breach's bell and Watcher are the room's own", () => {
+  // Written by `cargo test -p room` (public/page_numbers_tests.rs): combat's LASH_TICKS, the foes' BELL and IDOL.
+  const written = JSON.parse(
+    readFileSync(new URL('../../../target/protocol/room-numbers.json', import.meta.url), 'utf8'),
+  ) as { crackTicks: number[]; breachBell: number; breachWatcher: number };
+  assert.deepEqual([...CRACK_TICKS], written.crackTicks);
+  assert.deepEqual([BREACH_BELL, BREACH_WATCHER], [written.breachBell, written.breachWatcher]);
 });
