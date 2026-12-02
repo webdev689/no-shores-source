@@ -24,19 +24,20 @@ export const BATTERY_SAVER = keptChoice('noshores.batterySaver', [
   { value: 'on', words: 'On' },
 ]);
 
-/** The camera's steps in Settings and how far back each stands held upright, metres: Middle the phone's own. */
+/** The camera's steps in Settings and how far back each stands, metres: Middle the computer's own. */
 const CAMERA_STEPS = [
-  { value: 'near', words: 'Near', metres: 6 },
-  { value: 'middle', words: 'Middle', metres: PHONE_CAMERA.upright },
-  { value: 'far', words: 'Far', metres: 11 },
+  { value: 'near', words: 'Near', metres: 1.5 },
+  { value: 'middle', words: 'Middle', metres: PHONE_CAMERA.back },
+  { value: 'far', words: 'Far', metres: 4 },
 ] as const;
-const CAMERA_KEY = 'noshores.camera';
+/** Its own key, apart from the one the high camera's distances were kept under, which stand too far for this one. */
+const CAMERA_KEY = 'noshores.phoneCamera';
 
-/** How far back the camera stands held upright, metres: read once, then held; and whether a change waits to be kept. */
+/** How far back the camera stands, metres: read once, then held; and whether a change waits to be kept. */
 let reach: number | null = null;
 let unkept = false;
 
-/** How far back the camera stands held upright, metres, as last chosen or pinched. */
+/** How far back the camera stands, metres, as last chosen or pinched. */
 export function cameraReach(): number {
   if (reach !== null) return reach;
   let kept = Number.NaN;
@@ -45,7 +46,7 @@ export function cameraReach(): number {
   } catch {
     // A browser that keeps nothing stands the camera where a phone's does.
   }
-  reach = kept >= CAMERA_REACH.near && kept <= CAMERA_REACH.far ? kept : PHONE_CAMERA.upright;
+  reach = kept >= CAMERA_REACH.near && kept <= CAMERA_REACH.far ? kept : PHONE_CAMERA.back;
   return reach;
 }
 

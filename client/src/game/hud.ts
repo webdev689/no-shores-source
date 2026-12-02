@@ -356,6 +356,8 @@ export class Hud {
     const place = phone && ui.boxOf('fight-target') ? null : placeNode(view, this.title, this.kind);
     // In a view too narrow for the tracker to stand clear of the compass's column, it gives way to a public event's
     // banner, which holds the same objective; the next event's line holds none, so the tracker stands beside it.
+    // A tap on a phone's tracker folds it to its quest's name, or opens it.
+    if (phone && ui.clicked(TRACKER_ID)) this.tasks.fold();
     const tracker =
       !(besides.banner && besides.banner !== 'next' && width < 1024) &&
       this.tasks.node(view, clock, still, menuOpen ? ui.boxOf('gear-foot') : null);

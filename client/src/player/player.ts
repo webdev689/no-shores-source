@@ -119,7 +119,7 @@ export function updatePlayer(
     pitch = aimed?.pitch ?? 0;
     [forward, sideways] = walkAlong(walk, yaw);
     camera = { yaw: cameraYawEased(cameraYaw, seconds, walk, toward), pitch: PHONE_CAMERA.pitch };
-    view = phoneView(player.view, PHONE.upright, seconds, PHONE.reach);
+    view = phoneView(player.view, seconds, PHONE.reach);
   }
   // The mount key gets a rider down; on foot it whistles for the horse (`whistle.ts`), ridden at its side.
   const mounted = player.mounted && !input.pressed('mount');

@@ -3,6 +3,7 @@
 // `&phone=1` asks for it on any screen and `&phone=0` never, so it can be played and pictured on a computer.
 
 /** The shorter side of a view, CSS px, under which a finger plays as on a phone. */
+import { CAMERA } from './playerCamera.ts';
 export const PHONE_SIDE = 600;
 
 /** The least a thing a thumb taps stands across and down on a phone, CSS px. */
@@ -36,7 +37,7 @@ export interface Seen {
  *  `ui/safeArea.ts`) nothing it draws crosses, for a notch, a cut-out, rounded corners or the home bar, and the
  *  interface's pixels to a CSS pixel (`inward`, `game/drawnInterface.ts`). The player's choices, from Settings each
  *  frame (`game/phoneChoices.ts`): whether it buzzes, is laid for the left hand, has large buttons, how far back its
- *  camera stands held upright (metres), and whether it saves its battery at 30 frames a second
+ *  camera stands (metres), and whether it saves its battery at 30 frames a second
  *  (`game/framePace.ts`). */
 export const PHONE: {
   on: boolean;
@@ -62,7 +63,7 @@ export const PHONE: {
   buzz: true,
   left: false,
   large: false,
-  reach: 8.5,
+  reach: CAMERA.back,
   saver: false,
 };
 

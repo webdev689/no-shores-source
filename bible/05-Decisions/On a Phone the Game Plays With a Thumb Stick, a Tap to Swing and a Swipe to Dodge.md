@@ -47,7 +47,9 @@ Ability buttons. Tap to attack, swipe to dodge". Then:
 - No Shores (Mobile), the separate game rebuilt in Rust, is dropped.
 - Phones alone get the phone's controls and interface; tablets and computers keep the PC's. A phone plays upright,
   and turned sideways with the same controls laid out for the wide screen.
-- The camera sits high and angled down, and swings round behind the way the player walks by itself.
+- The camera sits high and angled down, and swings round behind the way the player walks by itself. Replaced in part
+  by [[On a Phone the Camera Stands as the Computer's, Follows the Ship at Sea, and the Quest List Folds at a Tap]]: the
+  camera stands as the computer's does.
 - A thumb stick moves the player, in a fight and out of one. There is no jump on a phone.
 - In a fight a tap anywhere swings, a finger held anywhere guards, its press timing the parry as [[Combat]]'s guard
   does, and a swipe dodges. With a bow or gun drawn a tap fires, aimed for the player at the foe faced or fought.
