@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { AttackFeel } from '../combat/attackFeel.ts';
 import { BUZZ, Buzzes, buzzesOf } from '../combat/buzzes.ts';
 import { EVENT } from '../combat/cues.ts';
 import { Hud as FightHud, type HudFrame } from '../combat/hud.ts';
-import { phoneThreatsOf, THREAT } from '../combat/phoneThreats.ts';
+import { keptOffPhone, phoneThreatsOf, THREAT } from '../combat/phoneThreats.ts';
 import { viewProjection } from '../editor/orbit.ts';
 import type { FightEvent } from '../network/messages.ts';
 import { abilityPictures } from '../player/artGlyphs.ts';
@@ -11,13 +12,15 @@ import { PHONE } from '../player/phone.ts';
 import { arcOf, clearOfStick, LARGE, ROUND, topButtonsOf } from '../player/phoneLayout.ts';
 import { CAMERA_REACH, PHONE_CAMERA, phoneView } from '../player/phoneLook.ts';
 import { inStickZone, stickHome, TOUCH } from '../player/touch.ts';
+import type { CombatRules } from '../rules/combatRules.ts';
 import type { FighterView } from '../rules/fighters.ts';
 import type { Laid } from '../ui/node.ts';
 import { sendBuzzFrom } from '../ui/page.ts';
 import type { Interface } from '../ui/ui.ts';
 import { NOTHING, PhoneControls } from './phoneControls.ts';
-import { cameraReach, keepCamera, LEFT_HANDED, phoneChosen, pinchCamera, VIBRATION } from './phoneChoices.ts';
+import { CAMERA, cameraReach, LEFT_HANDED, phoneChosen, pinchCamera, VIBRATION } from './phoneChoices.ts';
 import { GESTURE } from './phoneGestures.ts';
+import { phoneFelt } from './phoneNow.ts';
 import { drawnUi, fingersOn, laid, middleOf, onPhone } from './phoneRig.test.ts';
 import { FingerPresses, thumbColumn } from './phoneSea.ts';
 import { phoneOver } from './phoneShots.ts';
@@ -101,6 +104,9 @@ test("a phone buzzes as the player's blow lands, parries, dodges perfectly, is s
       buzzes.frame([event(EVENT.hit, 7, 1, 90), event(EVENT.killed, 7, 1)], BODY, 1);
     });
     assert.deepEqual(sent, [BUZZ.struck, BUZZ.grace, BUZZ.fall], 'the strongest of a frame, Grace felled once');
+    const feel = new AttackFeel({} as CombatRules, 1 / 60);
+    const felt = buzzed(() => feel.frame([event(EVENT.parried, 7, 1)], BODY, 1, 1 / 60, new Set()));
+    assert.deepEqual(felt, [BUZZ.parry], "the fight's own feel buzzes it each frame");
     PHONE.buzz = false;
     assert.deepEqual(
       buzzed(() => new Buzzes().frame([event(EVENT.parried, 7, 1)], BODY, 1)),
@@ -224,6 +230,19 @@ test("foes outside a phone's view within 15 m are marked at its edge, brighter a
       }
   }));
 
+test("on an interface finer than the page's pixels the marks keep off the stick as the controls draw it", () =>
+  onPhone(() => {
+    const inward = 2;
+    [PHONE.width, PHONE.height] = [390, 844];
+    const [width, height] = [390 * inward, 844 * inward];
+    const home = stickHome(390, 844);
+    const reach = TOUCH.reach * inward;
+    // At the view's foot under the stick, drawn twice as large: moved up the side over its reach.
+    const kept = keptOffPhone({ x: home.x * inward, y: height - THREAT.inset }, width, height, THREAT.side);
+    const top = home.y * inward - reach * 2;
+    assert.ok(kept.y + THREAT.side / 2 <= top, `kept at ${kept.x},${kept.y}, over the stick's reach from ${top}`);
+  }));
+
 test("the fight's display lays a phone's marks at its edge, and a computer's only its threats' arrows", () => {
   const foes = [foe(-9, -1), foe(12, 2, true)];
   const pictures = (ui: Interface) =>
@@ -266,7 +285,7 @@ test('two fingers on the world pinch the camera nearer or farther, kept, and the
         const pinch = input.touchNow.pinch;
         assert.ok(pinch !== null && pinch > 1.5, `drawn apart, the pinch grows (${pinch})`);
         assert.ok(!spread.held('guard') && !spread.pressed('guard'), 'held past a tap, no guard rises');
-        pinchCamera(pinch);
+        phoneFelt(new PhoneControls(), { ...NOTHING, where: 'foot' }, input.touchNow, clock.at);
         phoneChosen();
         assert.ok(PHONE.reach < before, 'the camera comes nearer');
         const view = phoneView({ distance: before } as never, true, 10, PHONE.reach);
@@ -279,7 +298,8 @@ test('two fingers on the world pinch the camera nearer or farther, kept, and the
           'its lift neither swings, dodges nor guards',
         );
         assert.equal(input.touchNow.pinch, null, 'the pinch ends with it');
-        keepCamera();
+        assert.equal(kept.get('noshores.camera'), undefined, 'not kept while the fingers pinch');
+        phoneFelt(new PhoneControls(), { ...NOTHING, where: 'foot' }, input.touchNow, clock.at);
         assert.equal(Number(kept.get('noshores.camera')), Math.round(cameraReach() * 100) / 100, 'kept once it ends');
         for (let step = 0; step < 20; step++) pinchCamera(0.5);
         assert.equal(cameraReach(), CAMERA_REACH.far, 'pinched together, no farther than its farthest');
@@ -287,8 +307,7 @@ test('two fingers on the world pinch the camera nearer or farther, kept, and the
         assert.equal(cameraReach(), CAMERA_REACH.near, 'drawn apart, no nearer than its nearest');
       } finally {
         page.done();
-        pinchCamera(PHONE_CAMERA.upright / cameraReach());
-        keepCamera();
+        CAMERA.set('middle');
         delete (globalThis as { localStorage?: unknown }).localStorage;
       }
     }),
@@ -320,8 +339,7 @@ test('a tap leaves a fading ring where it lands, a swipe a streak along it, a ho
         const phone = new PhoneControls();
         const frame = () => {
           input.frame();
-          phone.show({ ...NOTHING, where: 'foot' });
-          phone.gestures.frame(input.touchNow, 'foot', clock.at);
+          phoneFelt(phone, { ...NOTHING, where: 'foot' }, input.touchNow, clock.at);
           return gestureMarks(phone);
         };
         finger('pointerdown', 1, 250, 300);

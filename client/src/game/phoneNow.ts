@@ -4,6 +4,7 @@
 import type { PhoneArms } from '../combat/hud.ts';
 import type { Context } from '../player/binds.ts';
 import type { Input } from '../player/input.ts';
+import type { TouchRead } from '../player/touch.ts';
 import type { Walker } from '../player/walker.ts';
 import type { Shot } from './camera.ts';
 import type { Use } from './footGear.ts';
@@ -65,6 +66,16 @@ export function phoneNowOf(game: {
   };
 }
 
+/** What a phone shows and does once a frame's place is played: its controls as `now` has them, the gestures' marks
+ *  for the frame's touches `read` at `seconds`, and the foot's camera brought nearer or sent farther by two
+ *  fingers pinching the world, kept once they part. */
+export function phoneFelt(phone: PhoneControls, now: PhoneNow, read: TouchRead, seconds: number): void {
+  phone.show(now);
+  phone.gestures.frame(read, now.where, seconds);
+  if (now.where === 'foot' && read.pinch !== null) pinchCamera(read.pinch);
+  else if (read.pinch === null) keepCamera();
+}
+
 /** A phone's controls started over `canvas` as a layer of `stack`, for `input`: whether the page plays as a phone is
  *  known at once, for words said before the first frame (a failed arrival's), and again each frame (`step`) with what
  *  Settings chose for it, its touches then held for the game, no drag panning the page; the drawn buttons' holds and
@@ -93,13 +104,7 @@ export function startPhone(canvas: HTMLCanvasElement, stack: Stack, input: Input
       [input.buttonsHeld, input.usableAt] = [phone.held(input.touch.taken()), phone.usable];
     },
     show(game: Omit<Parameters<typeof phoneNowOf>[0], 'input' | 'offers'>, onFoot: boolean): void {
-      const now = phoneNowOf({ ...game, input, offers });
-      phone.show(now);
-      const read = input.touchNow;
-      phone.gestures.frame(read, now.where, performance.now() / 1000);
-      // Two fingers pinching the world bring the foot's camera nearer or send it farther, kept once they part.
-      if (now.where === 'foot' && read.pinch !== null) pinchCamera(read.pinch);
-      else if (read.pinch === null) keepCamera();
+      phoneFelt(phone, phoneNowOf({ ...game, input, offers }), input.touchNow, performance.now() / 1000);
       // What a frame on foot offered goes with the foot.
       if (!onFoot) [offers.map, offers.leave] = [false, false];
     },

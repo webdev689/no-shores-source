@@ -3,7 +3,8 @@
 // foe winding up a blow or drawing a shot on the player (`threatens`) is marked larger and gold, so a dodge can be
 // timed. No mark stands on the stick where it waits, the arc of buttons or the top's buttons: one that would is moved
 // up the side of the view clear of them. (A thumb holding the stick elsewhere covers what is under it.)
-import { arcOf, topButtonsOf } from '../player/phoneLayout.ts';
+import { PHONE } from '../player/phone.ts';
+import { arcOf, topButtonsOf, unitOf } from '../player/phoneLayout.ts';
 import { stickHome, TOUCH } from '../player/touch.ts';
 import type { Node } from '../ui/node.ts';
 import { edgeArrow, threatens } from './cues.ts';
@@ -39,32 +40,37 @@ const inside = (spot: { x: number; y: number }, area: Area, margin: number): boo
   spot.y > area.y - margin &&
   spot.y < area.y + area.height + margin;
 
-/** `spot` at the edge of a view `width` by `height` kept off the stick where it waits and the arc (moved up the nearer
- *  side over them) and off the top's buttons (moved down under them), a mark `side` across clear of each. */
+/** `spot` at the edge of a view `width` by `height` interface pixels kept off the stick where it waits and the arc
+ *  (moved up the nearer side over them) and off the top's buttons (moved down under them), a mark `side` across clear
+ *  of each; each measured as the phone's controls lay it, `inward` interface pixels to the page's CSS pixel. */
 export function keptOffPhone<Spot extends { readonly x: number; readonly y: number }>(
   spot: Spot,
   width: number,
   height: number,
   side: number = THREAT.threat,
+  inward: number = PHONE.width > 0 ? width / PHONE.width : 1,
 ): Spot {
   const margin = side / 2 + 2;
-  const tops = topButtonsOf(width, height, 5);
+  const unit = unitOf(inward);
+  // As many as the top's buttons ever are, so a mark keeps clear of whichever stand.
+  const tops = topButtonsOf(width, height, 5, unit);
   const top: Area = {
     x: Math.min(...tops.map((box) => box.x)),
     y: 0,
     width: width - Math.min(...tops.map((box) => box.x)),
     height: Math.max(...tops.map((box) => box.y + box.height)),
   };
-  const home = stickHome(width, height);
+  const css = stickHome(width / inward, height / inward);
+  const [home, reach] = [{ x: css.x * inward, y: css.y * inward }, TOUCH.reach * inward];
   // The stick's ring where it waits and as far again over it, where a thumb leaning it up from there brings it, down to
   // the view's foot, so a mark at the foot under it is moved too.
   const stick: Area = {
-    x: home.x - TOUCH.reach,
-    y: home.y - TOUCH.reach * 2,
-    width: TOUCH.reach * 2,
-    height: height - (home.y - TOUCH.reach * 2),
+    x: home.x - reach,
+    y: home.y - reach * 2,
+    width: reach * 2,
+    height: height - (home.y - reach * 2),
   };
-  const below = [stick, arcOf(width, height).box];
+  const below = [stick, arcOf(width, height, unit).box];
   let kept: Spot = spot;
   for (const area of below)
     if (inside(kept, area, margin)) {
