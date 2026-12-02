@@ -67,3 +67,10 @@ are Claude's choices in building it, each the owner's to change; how it all work
 | Shadow maps | Made only while shadows are cast | A phone starts with shadows off and spares 34 MB |
 | Put away and back | Every held finger, key and button let go as the page hides; the sea's aim let go unfired; the sound resumed on the page's return and woken at a finger's lift | Nothing stays held across a phone put in a pocket |
 | Installing | A web app manifest: No Shores, full screen, either way up, black, the desktop app's own icon | Added to the home screen, it opens as an app |
+| Tapping the thing | Every use with a thing to stand on carries the thing's place, so a tap on a horse, door, gate, outpost, Lodestone, lamp, chest or mast uses it; a refusal's prompt does too, so the tap shows why; Decorate and setting the borne Lodestone down keep their prompt alone | A tap on the player's own figure must guard, not use |
+| The legend at sea | One legend choice for every held map, the sea's press saying Hide the legend while it shows | The same words on land and at sea |
+| Large buttons at the helm | Kept at their usual height where they would push the helm's card among the top buttons | The card stays whole; 44 px is still a thumb's target |
+| A phone's plants' pictures | Made from the sheet's 512 px level, 14 MB a biome where a PC's are 56 MB | The phone's high camera and narrow view rarely sample the 1024 px level |
+| The compass at sea | Upright under the top buttons, the right column under it; sideways narrowed so its knots clear the buttons | As on foot |
+| A held deed's cap | Hold, not Tap, for a deed done by holding | The cap names what the finger does |
+| A thumb's wobble | A thumb landing near an edge or a corner rests within the rest's own distance on each axis | A few pixels never lean |
