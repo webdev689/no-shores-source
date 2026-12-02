@@ -10,7 +10,7 @@ import { forwardOf, poseOf, projectPoint, type Viewport } from '../overworld/ove
 import { edgeHold } from '../overworld/overworldMarks.ts';
 import { TONES } from '../plus/tones.ts';
 import { PHONE } from '../player/phone.ts';
-import { buttonScale } from '../player/phoneLayout.ts';
+import { buttonScale, topButtonsOf, unitOf } from '../player/phoneLayout.ts';
 import { type Spot, stickZoneOf } from '../player/touch.ts';
 import type { Child, Node } from '../ui/node.ts';
 import type { Box } from '../ui/quads.ts';
@@ -143,7 +143,7 @@ export interface PhoneButton {
 }
 
 /** A button as the console's own presses look, acted by the finger on it (`presses`). */
-function buttonNode(ui: Interface, presses: FingerPresses, button: PhoneButton): Node {
+function buttonNode(ui: Interface, presses: FingerPresses, button: PhoneButton, tall: number): Node {
   const { id, disabled = false } = button;
   presses.lay(id);
   if (!disabled && presses.isPressed(id)) button.press?.();
@@ -154,8 +154,7 @@ function buttonNode(ui: Interface, presses: FingerPresses, button: PhoneButton):
     role,
     disabled,
     width: BUTTON_WIDE,
-    // Chosen Large, taller only: three abreast held sideways already reach as near the stick's zone as they may.
-    minHeight: Math.round(TARGET * buttonScale()),
+    minHeight: tall,
     alignX: 'center',
     padding: [8, 10],
   });
@@ -179,13 +178,17 @@ export function thumbColumn(
 ): Node {
   const abreast = abreastOn(ui);
   const shown = buttons.filter((button): button is PhoneButton => !!button);
+  // Chosen Large, taller only (three abreast held sideways already reach as near the stick's zone as they may), and
+  // only where the card over them still stands clear of the top's buttons.
+  const large = largeClears(ui, Math.ceil(shown.length / abreast), over);
+  const tall = Math.round(TARGET * (large ? buttonScale() : 1));
   // Rows filled from the last, so those listed last (the buttons always shown) keep their place at the foot as one
   // listed before them comes or goes, under a thumb holding one.
   const rows: Node[] = [];
   for (let last = shown.length; last > 0; last -= abreast)
     rows.unshift({
       gap: GAP,
-      children: shown.slice(Math.max(0, last - abreast), last).map((button) => buttonNode(ui, presses, button)),
+      children: shown.slice(Math.max(0, last - abreast), last).map((button) => buttonNode(ui, presses, button, tall)),
     });
   // Laid for the left hand, by the left thumb at the foot left.
   const side = PHONE.left ? 0 : 1;
@@ -196,6 +199,16 @@ export function thumbColumn(
     float: { to: 'screen', at: [side, 1], anchor: [side, 1], x: PHONE.left ? INSET : -INSET, y: -INSET },
     children: [over, ...rows],
   };
+}
+
+/** Whether `rows` rows of buttons chosen Large leave the card `over` them, as it was last laid, standing under the
+ *  top's buttons: on a small phone held sideways they would push it up among them. */
+function largeClears(ui: Interface, rows: number, over: Child): boolean {
+  const card = over && over.id ? ui.boxOf(over.id) : null;
+  const { width, height } = ui.size;
+  const [top] = topButtonsOf(width, height, 1, unitOf(ui.inward));
+  if (!card || !top) return true;
+  return height - INSET - rows * (Math.round(TARGET * buttonScale()) + GAP) - card.height >= top.y + top.height;
 }
 
 /** What the helm's card says: the ship's name and heading, what it is doing, and where it is bound. */

@@ -157,12 +157,26 @@ interface Finger {
  *  reaches the edge (8 px at least, so a thumb on the very edge does not twitch). */
 function knobOf(finger: Finger): readonly [number, number] {
   const [left, right, top, bottom] = finger.room;
-  const along = (moved: number, back: number, ahead: number) =>
-    (moved * TOUCH.reach) / Math.max(8, Math.min(TOUCH.reach, moved < 0 ? back : ahead));
-  return [
-    finger.ringX0 + along(finger.x - finger.x0, left, right),
-    finger.ringY0 + along(finger.y - finger.y0, top, bottom),
-  ];
+  const rest = TOUCH.rest * TOUCH.reach;
+  const [movedX, movedY] = [finger.x - finger.x0, finger.y - finger.y0];
+  const roomOf = (moved: number, back: number, ahead: number) =>
+    Math.max(8, Math.min(TOUCH.reach, moved < 0 ? back : ahead));
+  const stillOf = (room: number) => Math.min(rest, room / 2);
+  // A wobble within `still` of where the thumb landed, either way or both (toward a corner), leans under the rest,
+  // however near the edge; past it the knob goes on to the rim as the thumb goes on to the edge.
+  const [stillX, stillY] = [stillOf(roomOf(movedX, left, right)), stillOf(roomOf(movedY, top, bottom))];
+  if (Math.abs(movedX) <= stillX && Math.abs(movedY) <= stillY) {
+    const under = (0.99 * rest) / Math.hypot(stillX, stillY);
+    return [finger.ringX0 + movedX * under, finger.ringY0 + movedY * under];
+  }
+  const along = (moved: number, back: number, ahead: number) => {
+    const room = roomOf(moved, back, ahead);
+    const near = stillOf(room);
+    const far = Math.abs(moved);
+    if (far <= near) return (moved * rest) / near;
+    return Math.sign(moved) * (rest + ((far - near) * (TOUCH.reach - rest)) / (room - near));
+  };
+  return [finger.ringX0 + along(movedX, left, right), finger.ringY0 + along(movedY, top, bottom)];
 }
 
 /** The fingers on the view and what they did since the last frame's read. */

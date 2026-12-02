@@ -11,13 +11,26 @@ import { DialogueBox, dialogueWaits as dialogueWaitsNow } from '../speech/dialog
 import { Stack } from '../ui/stack.ts';
 import { startPhone } from './phoneNow.ts';
 import { drawnUi, laid, middleOf, onPhone } from './phoneRig.test.ts';
-import { courseOnPicture, FingerPresses, type Finger, PRESSES, phoneFightNode, thumbColumn } from './phoneSea.ts';
+import {
+  courseOnPicture,
+  FingerPresses,
+  type Finger,
+  PRESSES,
+  phoneFightNode,
+  phoneHelmNode,
+  thumbColumn,
+} from './phoneSea.ts';
+import { NOTHING, PhoneControls } from './phoneControls.ts';
+import type { ConsoleState } from './shipConsole.ts';
 import type { Sea } from './sea.ts';
 import { SeaCombat } from './seaCombat.ts';
 import { seaLayer, type SeaScreenGame } from './seaScreen.ts';
 import { steerAtHelm } from './seaFrames.ts';
 import { fightHears, seaPointer } from './seaPointer.ts';
 import type { SeaRoom } from './seaRoom.ts';
+import { MapLegend } from '../heldmap/mapLegend.ts';
+import { FLORA_PLAYED } from '../nature/floraPictures.ts';
+import { allOf, wordsIn } from '../combat/nodes.test.ts';
 
 /** A phone's page 390 by 844: one canvas whose listeners the game's input and the sea's pointer both keep, in the
  *  order they are added, as the page runs them; a finger put down, moved or lifted there; and a clock. */
@@ -529,4 +542,87 @@ test("with the sea's map up a phone has its legend's press beside the way back, 
         away.y + away.height <= legend.y;
       assert.ok(apart, `apart on ${width}x${height}`);
     });
+});
+
+test("the sea's legend press says Hide the legend while the legend shows, as the land's does", () => {
+  const sea = {
+    ...{ fight: null, boarding: { onDeck: false }, aboard: { managing: false }, view: { helmView: true } },
+    travelling: null,
+  };
+  const layer = seaLayer({
+    ...{ sea: () => sea as unknown as Sea, mode: () => 'sea', landings: { asking: null } },
+  } as unknown as SeaScreenGame);
+  const said = () => {
+    let words: string | null = null;
+    onPhone(() => {
+      const ui = laid((each) => ({ width: 'grow', height: 'grow', children: [layer(each)] }), 390, 844);
+      const press = allOf(layer(ui)).find((each) => each.id === 'phone:legend');
+      words = press ? wordsIn(press).join(' ') : null;
+    });
+    return words;
+  };
+  const legend = new MapLegend();
+  if (!legend.shown) legend.toggle();
+  assert.equal(said(), 'Hide the legend', 'the legend showing');
+  legend.toggle();
+  assert.equal(said(), 'Legend', 'the legend hidden');
+  legend.toggle();
+});
+
+test("the helm's card stands clear of the top's buttons, Large buttons too, upright and sideways on small phones", () => {
+  const state = {
+    ...{ level: 'sealevel', name: 'The Long Patience of Morrow', hull: 'Sloop', heading: 1, wind: null },
+    ...{ sailing: false, resumable: true, pace: 1, paceNow: 1, held: false, speed: 4 },
+    ...{ bound: "Overlook's harbour, to dock", share: 0.4, line: 'Under way', water: 'The Lantern Sea' },
+    ...{ kept: { hull: 1, sail: 1, crew: 1 }, canLeave: true, canManage: true },
+  } as ConsoleState;
+  const nothing = () => undefined;
+  const acts = { level: nothing, map: nothing, voyage: nothing, manage: nothing, leave: nothing };
+  const sails = { sailOn: nothing, heaveTo: nothing };
+  for (const large of [false, true])
+    for (const [width, height] of [
+      [640, 360],
+      [667, 375],
+      [844, 390],
+      [390, 844],
+    ] as const)
+      onPhone(() => {
+        Object.assign(PHONE, { width, height, upright: height >= width, large });
+        const phone = new PhoneControls();
+        phone.show({ ...NOTHING, where: 'helm', top: { map: false, chat: true, horse: false, leave: null } });
+        const helm = (ui: Interface) =>
+          phoneHelmNode(ui, new FingerPresses(), state, { ...acts, ...sails, landfall: 'dock', land: nothing });
+        const ui = laid(
+          (each) => ({ width: 'grow', height: 'grow', children: [helm(each), phone.node(each) ?? {}] }),
+          width,
+          height,
+        );
+        const card = ui.boxOf('phone:helm');
+        const tops = ['menu', 'chat'].map((id) => ui.boxOf(`phone:${id}`));
+        assert.ok(card && tops.every(Boolean), `${width}x${height}: all laid`);
+        assert.ok(card.y >= 0, `${width}x${height}${large ? ' Large' : ''}: the card whole on the view`);
+        for (const top of tops)
+          assert.ok(
+            !top || card.y >= top.y + top.height || card.x >= top.x + top.width || card.x + card.width <= top.x,
+            `${width}x${height}${large ? ' Large' : ''}: the card (${JSON.stringify(card)}) on ${JSON.stringify(top)}`,
+          );
+      });
+});
+
+test("a page played as a phone makes the plants' pictures a phone's, and one played as a computer a computer's", () => {
+  const page = phonePage();
+  const world = globalThis as unknown as Record<string, unknown>;
+  const [search, held] = [world.location, FLORA_PLAYED.byPhone];
+  try {
+    for (const asked of ['?phone=1', ''] as const) {
+      Object.assign(world, { matchMedia: () => ({ matches: false }), location: { search: asked } });
+      Object.assign(page.canvas, { style: {} });
+      startPhone(page.canvas, new Stack(), page.input).step();
+      assert.equal(FLORA_PLAYED.byPhone, asked !== '', `asked "${asked}"`);
+    }
+  } finally {
+    Object.assign(world, { location: search });
+    FLORA_PLAYED.byPhone = held;
+    page.done();
+  }
 });

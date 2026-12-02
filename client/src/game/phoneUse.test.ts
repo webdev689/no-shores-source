@@ -7,6 +7,8 @@ import { onScreen, type Shot } from './camera.ts';
 import { PhoneControls } from './phoneControls.ts';
 import { phoneNowOf } from './phoneNow.ts';
 import { fingersOn, onPhone } from './phoneRig.test.ts';
+import { DialogueBox, dialogueWaits } from '../speech/dialogue.ts';
+import { Stack } from '../ui/stack.ts';
 
 /** The game as the controls reach it on foot, with a Foot whose `use` is counted. */
 function onFoot(input: Controlled['input'], welcome = false) {
@@ -144,6 +146,29 @@ test("while the stranger speaks her welcome a finger's Use does nothing, as E do
       input.frame();
       assert.deepEqual(used, []);
     } finally {
+      done();
+    }
+  }));
+
+test('a tap on a thing the player can use while a line of the dialogue waits only moves the line on', () =>
+  onPhone(() => {
+    const { input, finger, done } = fingersOn(390, 844, () => false);
+    const box = new DialogueBox(new Stack(), () => null);
+    try {
+      const used = onFoot(input);
+      input.usableAt = () => true;
+      const cast = {
+        speakers: { mate: { name: 'First Mate', voice: 'mate', colour: null } },
+        voices: { mate: { pitchHz: 120, spreadHz: 10, muffleHz: 1400, volume: 0.3, syllableS: 0.1 } },
+      };
+      void box.play([{ who: 'mate', say: 'Up.' }], cast, { auto: false });
+      assert.ok(dialogueWaits(), 'the line waits');
+      finger('pointerdown', 1, 200, 300);
+      finger('pointerup', 1, 200, 300);
+      assert.ok(input.frame().pressed('continue'), 'the line is moved on');
+      assert.deepEqual(used, [], 'and nothing is used');
+    } finally {
+      box.remove();
       done();
     }
   }));

@@ -103,7 +103,7 @@ export class UsePrompt {
   node(view: { readonly width: number; readonly height: number }): Node | null {
     if (this.said === null) return null;
     return {
-      ...promptChip(this.said, this.held, this.idle ? null : boundCap('use'), this.under),
+      ...promptChip(this.said, this.held, this.idle ? null : capFor(this.said), this.under),
       id: PROMPT_ID,
       float: promptFloat(view),
       // A phone's words wrap within its room (`promptOf`).
@@ -111,6 +111,11 @@ export class UsePrompt {
     };
   }
 }
+
+/** Use's cap for `deed`: on a phone a deed its words say is held ("Hold to search the crate") wears Hold, as the
+ *  finger must do it, not Use's Tap. */
+// shortcut: read from the deed's words, as Foot (588 lines) says no more; pass the use's hold once Foot is split.
+const capFor = (deed: string): string => (PHONE.on && /^Hold\b/.test(deed) ? 'Hold' : boundCap('use'));
 
 /** A key's cap (`cap`, Use's unless given; none where null) and `deed` in the prompt's chip, `under` in faint words
  *  beneath the deed where given, the keycap ringed as far as it is `held` (0 to 1; null while not), for its caller to

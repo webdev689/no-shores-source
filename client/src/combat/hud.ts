@@ -25,7 +25,7 @@ import type { Cards } from '../player/cards.ts';
 import { ItemPictures } from '../player/itemPictures.ts';
 import { UNABLE } from './casting.ts';
 import { CORNER } from '../plus/barFrame.ts';
-import { columnRoom, type HudLayout, hudLayout } from './hudLayout.ts';
+import { columnRoom, compassWidth, type HudLayout, hudLayout } from './hudLayout.ts';
 import { Crosshair } from './reticle.ts';
 import { Vitals } from './vitals.ts';
 import { GraceFelled } from './graceFelled.ts';
@@ -429,7 +429,7 @@ export class Hud {
       children: [
         this.heading !== null && {
           ...compassNode(
-            Math.min(COMPASS.width, COMPASS.share * room) * zoom,
+            compassWidth(this.view.width, zoom, this.view.height),
             this.heading,
             zoom,
             this.places.from,

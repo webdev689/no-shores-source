@@ -69,11 +69,17 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   place, and on a ledge or a wall its own Let go and Kick off. A tap on a weapon's row takes up that loadout, and on
   the drawn one puts it away. At the top: Menu, Map, Chat, Horse (a whistle, or getting down in the saddle) and Ship
   (the leave, held, its progress traced round its rim); fallen, Follow next under Respawn; a failed trip, Try again.
-  A tap on the use prompt (its cap "Tap") or within 70 px of what it offers uses it, and a hold there gathers or opens.
+  A tap on the use prompt (its cap "Tap", or "Hold" for a deed held, "Hold to search the crate") or within 70 px of
+  what it offers uses it, and a hold there gathers or opens.
+  Every use names where its thing stands (`Use.at`): a keeper, a door, a horse, a chest, a Breach's gate or way out,
+  the Lodestone, an outpost's structure or piece, a held piece's ghost, a passage's lamp or mouth, a mast. Only what
+  stands nowhere (Decorate, setting the borne Lodestone down) is used by its prompt alone, never by the player's figure.
   No key strip, crosshair or melee reticle stands, and no word names a key: the lessons, hints, footers and prompts
   name the touch or the deed. Upright the vitals stand top left and the buttons top right, the right column (place,
   status, notices, the tracker, giving way from its top) under the compass and toasts in the left half above the stick;
-  sideways the place name under the vitals and toasts between the stick and the column. The XP bar runs along the top.
+  sideways the place name under the vitals and toasts between the stick and the column. The place's name keeps to its
+  column's edge however its words wrap. At sea the compass stands under the top's buttons upright, and sideways
+  narrows so its knots end short of them. The XP bar runs along the top.
   The controls step aside under a window, the chat, the veil, a cutscene, and while a line of the dialogue box waits.
 - **The helm and the sea fight** (`phoneSea.ts`, `seaPointer.ts`, `seaScreen.ts`). At the helm and in a sea fight a
   stick's way presses only leant past the pad's half lean, heard as an amount below it, so steering a little off level
@@ -113,7 +119,8 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   right half upright, the place's name in the left column upright and under the top's buttons sideways, and the helm's
   and sea fight's buttons at the foot left; Camera, Near (6 m), Middle (8.5 m) or Far (11 m) held upright, the pinch's
   choice the same; and Buttons, Large standing the thumb's buttons a fifth larger (the arc's at the same reach, the
-  sea's taller), the top's buttons kept beside the vitals.
+  sea's taller, but where the helm's card over them would then meet the top's buttons, on a small phone held
+  sideways), the top's buttons kept beside the vitals.
 - **The windows** (`fingers.ts`, the menu's shell). The interface follows one finger at a time, the first to land on
   it, so a thumb on the stick never lets a held button go. A finger moved 10 px within 0.35 s scrolls what scrolls
   under it, pressing nothing, and a flick carries on and slows; a finger held still 0.5 s is a right-click (an item's
@@ -149,7 +156,8 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   grass and no shadows until the player chooses in Settings, and Auto's resolution starts the scene at two device
   pixels a CSS pixel at most (`autoStart`: two thirds on a screen of three), raised from there as the GPU keeps up.
   The sun's shadow maps are made full only while shadows are cast (`ShadowMap.update`), so a phone's default spares
-  their 33.6 MB.
+  their 33.6 MB. A biome's plants' pictures (`floraArray`: five 1024 px layers, albedo and normal, 55.9 MB) start on a
+  phone at their sheet's second level, 512 px, 14.0 MB.
 - **Put away and back.** As a phone's page hides, every finger, key and drawn button held is let go (`Input`), the
   interface's followed finger and its press too (`CanvasEvents`, `Fingers`), so nothing stays held or waits on a lift
   the page never heard; the sea fight's aim lets go without firing. As a touched page shows again the sound is woken

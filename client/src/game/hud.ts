@@ -1,5 +1,6 @@
 import { hudLayout } from '../combat/hudLayout.ts';
-import { toastsOf } from '../player/phoneLayout.ts';
+import { railOf, toastsOf, topButtonsOf, unitOf } from '../player/phoneLayout.ts';
+import { COMPASS } from '../plus/compass.ts';
 import { columnBottom, railNode } from './phoneRail.ts';
 import { PHONE } from '../player/phone.ts';
 import { PAPER } from './dungeonMap/mapPaper.ts';
@@ -371,16 +372,20 @@ export class Hud {
           width: 'grow',
           alignX: 'center',
           through: true,
-          float: { to: 'screen', y: 18 },
+          // A phone held upright stands it under the top's buttons, as on foot (its knots beside it reach them).
+          float: { to: 'screen', y: phone && height >= width ? railOf(width, height).top * unitOf(ui.inward) : 18 },
           children: [
-            compassNode(
-              width,
-              this.compassView.heading,
-              this.compassView.from,
-              this.compassView.ships,
-              this.compassView.quest ?? null,
-              this.compassView.knots ?? null,
-            ),
+            {
+              ...compassNode(
+                seaCompassRoom(width, height, unitOf(ui.inward), this.compassView.knots !== undefined),
+                this.compassView.heading,
+                this.compassView.from,
+                this.compassView.ships,
+                this.compassView.quest ?? null,
+                this.compassView.knots ?? null,
+              ),
+              id: 'hud:compass',
+            },
           ],
         },
       // A phone stands the place's name in the column at the right.
@@ -504,3 +509,15 @@ export class Hud {
 
 /** The display's clock, seconds. */
 const now = () => performance.now() / 1000;
+
+/** Room the knots take beside the sea's compass, CSS pixels: its gap and the widest way ("12 kn"). */
+const KNOTS_ROOM = 80;
+
+/** The width the sea's compass is laid for in a view `width` by `height`: on a phone held sideways narrowed so it,
+ *  and its knots beside it (`knots`), end short of the top's buttons (the menu and the chat at sea), `unit` scaled. */
+function seaCompassRoom(width: number, height: number, unit: number, knots: boolean): number {
+  if (!(PHONE.on && width > height)) return width;
+  const leftmost = Math.min(...topButtonsOf(width, height, 2, unit).map((box) => box.x));
+  const reach = leftmost - width / 2 - (knots ? KNOTS_ROOM : COMPASS.gap);
+  return Math.max(0, Math.min(width, (2 * reach) / COMPASS.share));
+}

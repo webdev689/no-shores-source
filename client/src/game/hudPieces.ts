@@ -64,7 +64,8 @@ export function placeNode(view: HudView, title: string, kind: string): Node | nu
   // held upright it stands to the left (in the column at the left), and sideways at the top right under the top's
   // buttons, the column at the left taking the room under the vitals.
   const sideways = PHONE.on && view.width > view.height;
-  const right = PHONE.on && PHONE.left ? sideways : view.fight && !sideways;
+  // A right hand's phone stands it in the column at the right, whose edge it keeps however its words wrap.
+  const right = PHONE.on ? !PHONE.left || sideways : view.fight;
   const align = right ? 'end' : 'start';
   const under = vitalsDepth(false) - VITAL_SIZES.base.buffs;
   const [edge, top] = PHONE.on
