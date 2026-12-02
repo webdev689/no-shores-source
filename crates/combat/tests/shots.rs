@@ -75,9 +75,9 @@ fn a_bow_not_aimed_fires_a_quick_shot_at_once_and_again_as_it_reloads() {
     let (fired, happenings) = run(archer(), asking(0.0, TRIGGER), 1, None);
     let (tick, arrow) = only_shot(&happenings);
     assert_eq!(tick, 0, "no charging");
-    assert!((arrow.damage - 7.2).abs() < 1e-9 && arrow.velocity[1] < -44.0, "a quick share of two thirds of 18, north");
+    assert!((arrow.damage - 12.0).abs() < 1e-9 && arrow.velocity[1] < -44.0, "half a Balanced aimed 24, north");
     assert!(matches!(fired.action, Action::Reload { .. }));
-    let (_, held) = run(archer(), asking(0.0, TRIGGER), 40, None);
+    let (_, held) = run(archer(), asking(0.0, TRIGGER), 110, None);
     assert_eq!(held.len(), 2, "holding the trigger shoots again once reloaded");
 }
 
@@ -87,10 +87,10 @@ fn an_aimed_bow_charges_to_twice_a_quick_shot_over_a_second_and_fires_on_a_pull(
     assert!(none.is_empty(), "aiming alone fires nothing");
     assert!(matches!(drawn.action, Action::Draw { elapsed } if elapsed == DRAW_FULL));
     let (_, happenings) = run(drawn, asking(0.0, CombatInput { shoot: true, ..AIMING }), 1, None);
-    assert!((only_shot(&happenings).1.damage - 14.4).abs() < 1e-9, "twice a quick shot's 7.2");
+    assert!((only_shot(&happenings).1.damage - 24.0).abs() < 1e-9, "twice a quick shot's 12");
     let (half, _) = run(archer(), asking(0.0, AIMING), DRAW_FULL / 2 + 1, None);
     let (_, happenings) = run(half, asking(0.0, CombatInput { shoot: true, ..AIMING }), 1, None);
-    assert!((only_shot(&happenings).1.damage - 10.8).abs() < 1e-9, "halfway from a quick shot's to twice it");
+    assert!((only_shot(&happenings).1.damage - 18.0).abs() < 1e-9, "halfway from a quick shot's to twice it");
 }
 
 #[test]
@@ -108,13 +108,14 @@ fn a_foe_archers_drawn_arrow_strikes_as_a_quick_shot() {
 
 #[test]
 fn an_aimed_gun_or_crossbow_hits_twice_a_quick_shot_at_once_onto_the_aims_mark() {
-    for (ranged, damage) in [(Ranged::Pistolet, 36.0), (Ranged::Crossbow, 31.2)] {
+    // A Very High aimed shot and a High one (46 on the page, before the room's half again).
+    for (ranged, damage) in [(Ranged::Pistolet, 36.0), (Ranged::Crossbow, 46.0 / 1.5)] {
         let mark = Some([20.0, 0.0, combat::tuning::CHEST]);
         let (raised, _) = run(holding(ranged), asking(0.0, CombatInput { mark, ..AIMING }), 2, None);
         assert!(raised.aim.abs() < 1e-9, "the fighter faces the look, its shot alone turned to the mark");
         let (_, happenings) = run(raised, asking(0.0, CombatInput { shoot: true, mark, ..AIMING }), 1, None);
         let shot = only_shot(&happenings).1;
-        assert!((shot.damage - damage).abs() < 1e-9, "{ranged:?}: a fifth under its weapon's half again");
+        assert!((shot.damage - damage).abs() < 1e-9, "{ranged:?}: its Damage tier's aimed shot");
         assert!(shot.velocity[0] > 0.0 && shot.velocity[1].abs() < 1e-6, "east, onto the mark");
     }
 }
@@ -399,7 +400,7 @@ fn a_trimmed_bow_draws_sooner_strikes_harder_aimed_and_reloads_faster() {
     };
     let (half, _) = run(trimmed, asking(0.0, AIMING), DRAW_FULL / 2 + 1, None);
     let (fired, happenings) = run(half, asking(0.0, CombatInput { shoot: true, ..AIMING }), 1, None);
-    assert!((only_shot(&happenings).1.damage - 15.84).abs() < 1e-9, "Updraft and Steady Draw: 14.4 a tenth more");
+    assert!((only_shot(&happenings).1.damage - 26.4).abs() < 1e-9, "Updraft and Steady Draw: 24 a tenth more");
     let (_, plain) = run(archer(), asking(0.0, TRIGGER), 1, None);
     let (plain_fired, _) = run(archer(), asking(0.0, TRIGGER), 1, None);
     let (Action::Reload { left: quick }, Action::Reload { left: slow }) = (fired.action, plain_fired.action) else {

@@ -23,7 +23,7 @@ commands:
           check rust 1/2 <archive>: that share run from the archive, in this checkout
   shaders only the shaders: every one the client compiles, written out and validated as WGSL
   repo    only the repo checks: layout, file size, comments, layers, html, assets, versions, crates, vault links,
-          dialogue, client tests, pins, schema and python
+          dialogue, plain text, client tests, pins, schema and python
   decisions [base]
           the owner's decisions over the files changed against base (origin/main): read them before the change";
 

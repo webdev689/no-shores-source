@@ -21,7 +21,7 @@ each book not yet found an empty slot outlined in dots), the owner wrote:
 
 ## What it settles
 
-- Every lore book's cover is redrawn, as detailed as it can be, after those pictures ([[Lore]], [[Interface]],
+- Every lore book's cover is redrawn, as detailed as it can be, after those pictures ([[Lore]], [[Menu]],
   "Compendium").
 - All books share one design; each differs only by its cloth and its motif.
 - The reading panel is unchanged.

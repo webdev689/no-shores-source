@@ -65,3 +65,6 @@ ring in the ship's bar, the owner chose "Same as the ship", the option that read
 
 Replaced in part by [[The Grey Tithe and the Lattice Each Have Their Own Voice]]: a horse's strides are heard back to
 back, each as the last one's recording ends, not one each 1.7, 3.4 or 4.6 m.
+
+Replaces in part [[Horses Are Items Worn in a Mount Slot]]: the stranger gives a new character the Bay, worn in the
+Mount slot, as the welcome tour begins.

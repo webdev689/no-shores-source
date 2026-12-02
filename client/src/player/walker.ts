@@ -468,7 +468,14 @@ export class Walker {
         attackReleased: controls.released('swing'),
       };
     if (!shooter) return { attackHeld: false, attackPressed: fight.begun, attackReleased: false };
-    return { attackHeld: false, attackPressed: fight.loosed, attackReleased: false, aimHeld: fight.aiming };
+    // The rules draw only once their reload is over: the hands hold no draw through it, but loose the one they hold.
+    const reloading = fight.own?.action.kind === 'reload' && !fight.loosed;
+    return {
+      attackHeld: false,
+      attackPressed: fight.loosed,
+      attackReleased: false,
+      aimHeld: fight.aiming && !reloading,
+    };
   }
 
   /** The player's own figure as an eye at (eyeX, eyeY) sees it, or null before its first frame is composed, and in

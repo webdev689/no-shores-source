@@ -96,7 +96,7 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   foot's camera comes nearer, pinched together it stands farther, between 5 and 12 m (held sideways nearer by the
   sideways camera's own share), kept in the browser once the fingers part; the gesture finger then taps, holds and
   swipes nothing until it lifts.
-- **Settings** (Gameplay's Phone heading, on a phone only: [[Interface]]). Vibration; Left-handed, which mirrors all
+- **Settings** (Gameplay's Phone heading, on a phone only: [[Menu]]). Vibration; Left-handed, which mirrors all
   below the top's buttons: the stick's zone and its waiting ring at the right, the arc, the weapons, the use prompt, the
   Acquired feed and the column of notices and tracker at the left, the toasts and the notice of what is obtained to the
   right half upright, the place's name in the left column upright and under the top's buttons sideways, and the helm's

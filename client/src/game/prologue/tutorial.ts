@@ -311,7 +311,8 @@ export interface Teaching {
 }
 
 /** How far to either side of where the player aims a blow can come from and still be parried: a blade's guard
- *  (crates/combat/src/tuning.rs GUARD_ARC), the narrower of a blade's and a shield's. */
+ *  (crates/combat/src/tuning.rs GUARD_ARC), the narrowest the prologue's arms raise (bare hands, or Sword & Shield's
+ *  80°; a Low-Mitigation loadout's 50° is never held there). */
 const FACING_RAD = (60 * Math.PI) / 180;
 /** What the player may be doing as the fight freezes, for a press then to answer it at once. */
 const ANSWERABLE = new Set(['idle', 'guard']);
