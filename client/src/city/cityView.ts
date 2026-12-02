@@ -1,4 +1,4 @@
-// A port city drawn with the land: its blocks' forged models near the eye, its buildings' masses further out and
+// A port city drawn with the land: its town's forged models near the eye, its buildings' masses further out and
 // their hulls far off, dithered into each other; its landmark, works and plaza always, and in a ruin the Lattice's
 // great spires, its small crystal only near; its ground plates at every distance. A Drawer the game's scene draws
 // into its own pass.
@@ -10,7 +10,6 @@ import { POOL_TEXEL_M } from './nightLights.ts';
 import { skyUniformFor } from '../sky/skyUniform.ts';
 import { type Gpu, TEXTURE_USAGE } from '../gpu.ts';
 import { FAR, ShadowMap } from '../shadow.ts';
-import type { TownBlock } from './blocks.ts';
 import {
   type Chunk,
   cityBuildSteps,
@@ -31,6 +30,7 @@ import {
   originInstance,
   poolBindings,
 } from './cityGpu.ts';
+import type { CityDrawer, CityFrame, CityShot } from './cityDrawer.ts';
 import { CityPainter, type PaintProgress, painting } from './painter.ts';
 import type { ModelEntry } from './cityModels.ts';
 import { standIn } from '../standIns.ts';
@@ -41,30 +41,12 @@ import { stepWithin } from './steps.ts';
 import { CitySelector, type Modelled, sameCells, type Seen, solidsOf } from './citySelect.ts';
 import { surfaceBindings, surfacesOf } from './surfaces.ts';
 
-/** What the scene hands a drawer each frame: the eye in world metres, and how it looks. */
-export interface CityShot {
-  readonly eye: readonly [number, number, number];
-  readonly yaw: number;
-  readonly pitch: number;
-  readonly fov: number;
-  readonly near: number;
-  readonly far: number;
-}
-
-/** Anything drawn into the scene's pass, as the game's scene takes it. */
-export interface CityDrawer {
-  drawInto(pass: GPURenderPassEncoder, fromEye: Float32Array, shot: CityShot, time: number, shadow?: ShadowMap): void;
-}
-
 /** The near cells' model instances for one selection, written afresh only when its cells change. */
 type Instances = {
   buffer: GPUBuffer | null;
   readonly cells: number[];
   draws: [model: number, first: number, count: number][];
 };
-
-/** What the last frame drew. */
-export type CityFrame = { triangles: number; draws: number; nearCells: number; buildMs: number };
 
 const TIER_WHOLE = 1;
 const VIEW_BYTES = CITY_VIEW_BYTES;
@@ -158,25 +140,19 @@ export class CityView implements CityDrawer {
     return this.drawn?.painter.progress ?? null;
   }
 
-  /** Draws this city from now on, in its climate's pictures; the blocks by name, the forged tables parsed. Built in
-   *  one go: a build that fails throws. */
-  setCity(plan: CityPlan, climate: CityClimate, blocks: ReadonlyMap<string, TownBlock>, tables: CityTables): void {
-    this.beginCity(plan, climate, blocks, tables);
+  /** Draws this city from now on, in its climate's pictures, the forged tables parsed. Built in one go: a build that
+   *  fails throws. */
+  setCity(plan: CityPlan, climate: CityClimate, tables: CityTables): void {
+    this.beginCity(plan, climate, tables);
     this.keepBuilding(Infinity);
   }
 
   /** Builds this city a few steps a frame (`prepare`), the city drawn before drawn until this one is whole, then
    *  this one in its place, and `whole` told. A city begun and not yet whole is let go if another is begun. */
-  beginCity(
-    plan: CityPlan,
-    climate: CityClimate,
-    blocks: ReadonlyMap<string, TownBlock>,
-    tables: CityTables,
-    whole: () => void = () => undefined,
-  ): void {
+  beginCity(plan: CityPlan, climate: CityClimate, tables: CityTables, whole: () => void = () => undefined): void {
     this.dropBuilding();
     const owned: Owned[] = [];
-    const steps = this.drawnSteps(cityBuildSteps(plan, climate, blocks, tables), owned);
+    const steps = this.drawnSteps(cityBuildSteps(plan, climate, tables), owned);
     this.building = { steps, owned, plan, spentMs: 0, whole };
   }
 

@@ -1,13 +1,12 @@
 // A patrol's dungeon entrances: where each stands from its room's word (`Gear.dungeons`), its forged model lifted and
-// turned as Daggerfall's dungeon blocks stand it, and its door, where E offers to enter.
+// turned as its room stands it (crates/room's entrances.rs), and its door, where E offers to enter.
 import type { ForgedModel, MeshBuilder } from '../models/model.ts';
 import type { PropTable } from '../models/tables.ts';
 import type { StyleKey } from './dungeonLayout.ts';
 
 /** The entrance models by their number (0 to 5), and the height each stands its origin at: the boulder 42000 at 2.5 m
  *  and the great tree 42001 at 4.8 m (on the wire only, never drawn), the mounds 43601 at 0.775 m and 43602 at 0.475 m
- *  and the cave mouths 43603 at 1.2 m and 43604 at 1.225 m, as the town library's cave blocks stand them
- *  (content/world/town/caves.json, crates/town's `lay::MOUTHS`). */
+ *  and the cave mouths 43603 at 1.2 m and 43604 at 1.225 m, as crates/room's entrances.rs lifts them. */
 export const ENTRANCE_MODELS: readonly number[] = [42000, 42001, 43601, 43602, 43603, 43604];
 export const ENTRANCE_LIFTS_M: readonly number[] = [2.5, 4.8, 0.775, 0.475, 1.2, 1.225];
 /** How near a door's middle E reaches it, metres across the ground. */

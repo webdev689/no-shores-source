@@ -23,7 +23,7 @@ import { kitMats } from './thingMats.ts';
 
 type RoofKind = 'tiles' | 'shingles' | 'straw' | 'sod' | 'slate';
 
-/** Each climate's roofs, record by record: a kind and its material. */
+/** Each climate's roofs, and the town's own set, record by record: a kind and its material. */
 const ROOFS: Readonly<Record<number, readonly (readonly [RoofKind, string])[]>> = {
   69: [
     ['tiles', 'dirtDark'],
@@ -58,7 +58,7 @@ const ROOFS: Readonly<Record<number, readonly (readonly [RoofKind, string])[]>> 
   ],
 };
 
-/** Each climate's doors, record by record. */
+/** Each climate's doors, and the town's own set, record by record. */
 const DOORS: Readonly<Record<number, readonly (readonly [DoorOptions['kind'], string])[]>> = {
   // the town's own buildings (crates/town)
   1074: [

@@ -55,7 +55,7 @@ function cityAt(centre: readonly [number, number]): CityPlan {
     row: Math.floor(index / 2),
     ground: 'level' as const,
     level: 10,
-    use: 'avenue' as const,
+    use: 'forecourt' as const,
   }));
   return {
     id: 'plain',
@@ -92,10 +92,10 @@ test('the city drawn stands until the next is whole, then the next in its place'
   const view = new CityView(gpu);
   // The sky's terms are the device's, kept for every view.
   const before = made.length;
-  view.setCity(cityAt(HERE), TEMPERATE, new Map(), TABLES);
+  view.setCity(cityAt(HERE), TEMPERATE, TABLES);
   const first = made.slice(before);
   let wholes = 0;
-  view.beginCity(cityAt(THERE), TEMPERATE, new Map(), TABLES, () => (wholes += 1));
+  view.beginCity(cityAt(THERE), TEMPERATE, TABLES, () => (wholes += 1));
   let frames = 0;
   for (; view.underWay; frames++) {
     assert.ok(view.cleared(...HERE) && !view.cleared(...THERE), 'the first city, until the next is whole');
@@ -123,10 +123,10 @@ test('a city begun again before it is whole is let go with what it made, and nev
   const view = new CityView(gpu);
   const before = made.length;
   let wholes = 0;
-  view.beginCity(cityAt(HERE), TEMPERATE, new Map(), TABLES, () => (wholes += 1));
+  view.beginCity(cityAt(HERE), TEMPERATE, TABLES, () => (wholes += 1));
   while (made.length === before) view.keepBuilding(0);
   const begun = made.slice(before);
-  view.beginCity(cityAt(THERE), TEMPERATE, new Map(), TABLES);
+  view.beginCity(cityAt(THERE), TEMPERATE, TABLES);
   assert.ok(
     begun.every((each) => each.destroyed),
     'what the first build made is let go',
@@ -135,7 +135,7 @@ test('a city begun again before it is whole is let go with what it made, and nev
   while (view.underWay) view.keepBuilding(0);
   assert.equal(wholes, 0, 'the first is never told it stands');
   assert.ok(view.cleared(...THERE) && !view.cleared(...HERE));
-  view.beginCity(cityAt(HERE), TEMPERATE, new Map(), TABLES);
+  view.beginCity(cityAt(HERE), TEMPERATE, TABLES);
   view.keepBuilding(0);
   view.clear();
   assert.ok(!view.underWay && !view.cleared(...THERE), 'cleared, nothing is built or drawn');
@@ -153,7 +153,7 @@ test("a ruin's crystal and its wrecks' crust are the city's, let go with all els
   const wrecks = [{ ship: 'sloop', at: HERE, heading: 0, heel: 0 }] as const;
   const madeBy = (plan: CityPlan) => {
     const before = made.length;
-    view.setCity(plan, TEMPERATE, new Map(), TABLES);
+    view.setCity(plan, TEMPERATE, TABLES);
     return made.length - before;
   };
   const port = madeBy(cityAt(HERE));

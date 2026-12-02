@@ -1,4 +1,4 @@
-// The forged models a city's blocks stand, each built once and laid into one buffer the near cells instance from:
+// The forged models a city's town stands, each built once and laid into one buffer the near cells instance from:
 // a vertex is its position, normal and UV in the model's frame and its picture's layer in the city's array.
 import { buildingModel, type WindowFrameOf } from '../models/buildings.ts';
 import type { ForgedModel } from '../models/model.ts';
@@ -6,11 +6,13 @@ import { propModel } from '../models/props.ts';
 import type { BuildingTable, PropTable } from '../models/tables.ts';
 import type { MeshData } from './mesh.ts';
 import { CLEAR_GLASS } from './pictures.ts';
+import { snowedArchive } from '../textures/climate.ts';
 import { swatchUvScale } from '../textures/surfaceList.ts';
 import { finished } from './steps.ts';
 
 /** Numbers a model vertex takes: position, normal, UV, and its layer as a whole number. */
 export const MODEL_FLOATS = 9;
+const EMPTY = new Float32Array();
 /** A forged model vertex's layer word holds its layer (and `CLEAR_GLASS`) in its low 16 bits, and above them the
  *  number of the piece of the model it is in (its triangles joined by their corners: a window, a wall), so each window
  *  is lit or dark at night as one (`windowLights.ts`). */
@@ -51,19 +53,27 @@ export function pieceNumbers(indices: ArrayLike<number>, positions: ArrayLike<nu
   return numbers;
 }
 
-/** Which forge stands a placed id: a building's (`open:` with its doorways open, walked into), or the Prop Forge for
- *  a prop or a building row that names one. */
-export type ModelKey = `building:${number}` | `open:${number}` | `prop:${number}`;
+/** Which forge stands a placed id: a building's (`open:` with its doorways open, walked into; `:footed` standing on
+ *  its footing, `footings.ts`; `footing:` its footing alone, the building fallen), or the Prop Forge for a prop or a
+ *  building row that names one. */
+export type ModelKey =
+  `${'building' | 'open'}:${number}${'' | ':footed'}${'' | ':snowed'}` | `prop:${number}` | `footing:${number}`;
 
+/** A placed id's model: a building's, its roof snowed (`snowedArchive`) where `snowed`, or a prop's. */
 export function modelKeyOf(
   tables: { readonly buildings: BuildingTable },
   id: number,
   placedAs: 'building' | 'prop',
   open = false,
+  { snowed = false } = {},
 ): ModelKey {
   if (placedAs !== 'building' || !tables.buildings[id]) return `prop:${id}`;
-  return open ? `open:${id}` : `building:${id}`;
+  return `${open ? 'open' : 'building'}:${id}${snowed ? ':snowed' : ''}`;
 }
+
+/** A building's model standing on its footing (`footings.ts`). */
+export const footedKey = (key: ModelKey): ModelKey =>
+  key.startsWith('prop:') ? key : (key.replace(/^(\w+:\d+)/, '$1:footed') as ModelKey);
 
 export function forgedModel(
   tables: { readonly buildings: BuildingTable; readonly props: PropTable },
@@ -72,7 +82,16 @@ export function forgedModel(
 ): ForgedModel | null {
   const [kind, id] = key.split(':');
   if (kind === 'prop') return propModel(tables.props, Number(id));
-  return buildingModel(tables.buildings, Number(id), { open: kind === 'open', frameOf });
+  // a fallen building's footing: walls hung under nothing (`footings.ts`)
+  if (kind === 'footing')
+    return { positions: EMPTY, normals: EMPTY, uvs: EMPTY, indices: new Uint32Array(), parts: [], doors: [] };
+  const model = buildingModel(tables.buildings, Number(id), { open: kind === 'open', frameOf });
+  // snowed: each set that snows takes its twin, as on ground past any snow line
+  if (!model || !key.endsWith(':snowed')) return model;
+  return {
+    ...model,
+    parts: model.parts.map((part) => ({ ...part, archive: snowedArchive(part.archive, 0, -Infinity) })),
+  };
 }
 
 /** Where each model sits in the shared buffers, and whether any of it is an open building's clear window, whose

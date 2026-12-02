@@ -16,19 +16,29 @@ import {
   writeMass,
 } from './cityMasses.ts';
 import type { ModelKey } from './cityModels.ts';
+import type { Walls } from './footings.ts';
 import { buildingGrowth, clearOfPlaza, type CrystalPlace, heapGrowth } from './overtaken.ts';
 import type { PictureBook } from './pictures.ts';
+import { snowedArchive } from '../textures/climate.ts';
 import { CELL_M, type CityPlan, type Solid } from './plan.ts';
 import { brokenMass, buildingRuin, type BuildingRuin, fallenHeap } from './ruins.ts';
 
-/** A piece of a block or a layout placed in the city: its cell and chunk, its model, where it stands from the city's
- *  middle and its yaw, and its block's row. */
+/** The least depth of a footing drawn among the masses, metres: a city's footing sunk 3 m under its lowest ground
+ *  (the city crate's FOOT_SUNK_M) and showing a metre over it. A plinth on gentler ground shows at most a sliver of
+ *  a pixel under its building's masses, past the near cells. */
+const MASS_FOOTING_M = 4;
+
+/** A piece of a town or a layout placed in the city: its cell and chunk, its model, where it stands from the city's
+ *  middle and its yaw, and its row (its model's id first). */
 export type Placed = {
   cell: number;
   chunk: number;
   key: ModelKey;
   at: [number, number, number, number];
   row: readonly number[];
+  /** A building's footing, drawn with it (`footings.ts`): its walls in its model's frame, the footing's bottom metres
+   *  under its floor, and its place among the plan's works. */
+  footing?: { readonly walls: Walls; readonly depth: number; readonly solid: number };
   /** In a ruin, how a building stands. */
   ruin?: BuildingRuin;
 };
@@ -54,7 +64,7 @@ export function* buildingMassesOf(
     crystal: { cell: number; place: CrystalPlace }[];
   }
 > {
-  const known = new Map<number, { kept: Mass[]; hull: Mass | null; wall: number; roof: number }>();
+  const known = new Map<number, { kept: Mass[]; hull: Mass | null; wall: number; roof: number; snowedRoof: number }>();
   const shapesOf = (id: number) => {
     const found = known.get(id);
     if (found) return found;
@@ -65,14 +75,29 @@ export function* buildingMassesOf(
     const roofLook = measure?.roofs[0] ?? measure?.walls[1] ?? wallLook;
     const wall = wallLook ? book.layerOf(wallLook[0], wallLook[1]) : 0;
     const roof = roofLook ? book.layerOf(roofLook[0], roofLook[1]) : wall;
-    const made = { kept: all.length ? keptMasses(all) : [], hull: hullOf(all), wall, roof };
+    // its roof's snowed twin, which a building on snowy ground wears (`cityModels.ts` modelKeyOf)
+    const snowedRoof = roofLook ? book.layerOf(snowedArchive(roofLook[0], 0, -Infinity), roofLook[1]) : roof;
+    const made = { kept: all.length ? keptMasses(all) : [], hull: hullOf(all), wall, roof, snowedRoof };
     known.set(id, made);
     return made;
   };
-  const byChunk: { masses: [Mass, Placed][]; hulls: [Mass, Placed][] }[] = Array.from({ length: chunkCount }, () => ({
+  /** A mass, its piece, and the layers it wears when not its building's own. */
+  type Laid = [Mass, Placed, { readonly wall: number; readonly roof: number }?];
+  const byChunk: { masses: Laid[]; hulls: Laid[] }[] = Array.from({ length: chunkCount }, () => ({
     masses: [],
     hulls: [],
   }));
+  // A standing building's footing, a stone box from its bottom to the floor, among its masses and with its hull, where
+  // it stands deep enough to show past the near cells.
+  const stone = { wall: book.materials.stone, roof: book.materials.stone };
+  const footed = (piece: Placed) => {
+    if (!piece.footing || piece.footing.depth <= MASS_FOOTING_M) return;
+    const [west, south, east, north] = piece.footing.walls;
+    const base = -piece.footing.depth;
+    const mass: Mass = { west, east, south, north, base, eaves: 0, ridge: 0, roof: 'flat', ridgeAlong: 'x' };
+    byChunk[piece.chunk].masses.push([mass, piece, stone]);
+    byChunk[piece.chunk].hulls.push([mass, piece, stone]);
+  };
   const tops = new Float32Array(chunkCount).fill(-Infinity);
   const heaps: Solid[] = [];
   const crystal: { cell: number; place: CrystalPlace }[] = [];
@@ -99,6 +124,7 @@ export function* buildingMassesOf(
       // broken under its lowest wing's eaves, so no wing keeps its roof
       const eaves = Math.min(...shapes.kept.map((mass) => mass.eaves));
       piece.ruin = buildingRuin(place.east, place.south, { ...shapes.hull, eaves });
+      footed(piece);
       if (piece.ruin.fallen) {
         const heap = fallenHeap(massShape(shapes.hull, place, plan.centre), plan.centre);
         heaps.push(heap);
@@ -129,6 +155,7 @@ export function* buildingMassesOf(
       }
       continue;
     }
+    footed(piece);
     for (const mass of shapes.kept) byChunk[piece.chunk].masses.push([mass, piece]);
     if (shapes.hull) byChunk[piece.chunk].hulls.push([shapes.hull, piece]);
   }
@@ -137,13 +164,15 @@ export function* buildingMassesOf(
   const [floats, whole] = [new Float32Array(masses), new Uint32Array(masses)];
   let next = 0;
   const scorched = plan.ruined ? MASS_RUIN : 0;
-  const lay = (list: [Mass, Placed][], tier: number, chunk: number): Range => {
+  const lay = (list: Laid[], tier: number, chunk: number): Range => {
     const first = next;
-    for (const [mass, piece] of list) {
+    for (const [mass, piece, layers] of list) {
       const shape = massShape(mass, placeOf(piece), plan.centre);
       tops[chunk] = Math.max(tops[chunk], shape.base + shape.wall + shape.rise);
-      const windowed = piece.key.startsWith('prop:') ? 0 : MASS_BUILDING;
-      writeMass(floats, whole, next++, shape, shapesOf(piece.row[0]), piece.cell, tier | scorched | windowed);
+      const windowed = piece.key.startsWith('prop:') || layers ? 0 : MASS_BUILDING;
+      const own = shapesOf(piece.row[0]);
+      const worn = layers ?? (piece.key.endsWith(':snowed') ? { wall: own.wall, roof: own.snowedRoof } : own);
+      writeMass(floats, whole, next++, shape, worn, piece.cell, tier | scorched | windowed);
     }
     return { first, count: next - first };
   };

@@ -110,9 +110,8 @@ async function planOf(continent: string): Promise<CityPlan> {
       throw new Error('land_wasm.wasm is not built: run `npm run wasm` first');
     }),
   );
-  const townText = await content('world/town/index.json');
   const layout = await content('world/layout.json');
-  land.open(layout, continent, await content(`world/land/${continent}.json`), true, townText, '');
+  land.open(layout, continent, await content(`world/land/${continent}.json`), true, '');
   return JSON.parse(land.cityPlan() ?? 'null') as CityPlan;
 }
 

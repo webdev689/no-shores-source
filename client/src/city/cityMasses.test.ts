@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Mass } from '../models/buildingPlan.ts';
-import { placed } from './blocks.ts';
 import {
   boxMass,
   hullOf,
@@ -10,8 +9,18 @@ import {
   MASS_HIP,
   MASS_TIER_HULLS,
   massShape,
+  toWorld,
   writeMass,
 } from './cityMasses.ts';
+
+test('a model turned a quarter clockwise points its forward east and its right south', () => {
+  const place = { east: 1010, south: 2020, up: 51, yaw: Math.PI / 2 };
+  const forward = toWorld(place, [0, 0, 1]);
+  const right = toWorld(place, [1, 0, 0]);
+  assert.ok(Math.abs(forward[0] - 1011) < 1e-9 && Math.abs(forward[1] - 2020) < 1e-9, `${forward}`);
+  assert.ok(Math.abs(right[0] - 1010) < 1e-9 && Math.abs(right[1] - 2021) < 1e-9, `${right}`);
+  assert.equal(toWorld(place, [0, 3, 0])[2], 54, 'up from the placement');
+});
 
 const mass = (
   west: number,
@@ -41,7 +50,7 @@ test('steps and ledges are left out far off, and the largest mass comes first', 
 });
 
 test("a mass stands where its building's placement stands it, its ridge turned with the building", () => {
-  const place = placed([1000, 2000], 40, [0, 50, 50, 0, 90]);
+  const place = { east: 1050, south: 2050, up: 40, yaw: Math.PI / 2 };
   const shape = massShape(mass(-2, 2, -6, 6, 5), place, [1000, 2000]);
   // the ridge runs along the model's z, which a quarter turn takes east: its axis turned to east is no turn at all
   assert.ok(Math.abs(Math.cos(shape.turn) - 1) < 1e-9 && Math.abs(Math.sin(shape.turn)) < 1e-9, `${shape.turn}`);
