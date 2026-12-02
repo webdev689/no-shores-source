@@ -156,17 +156,19 @@ export function tapsOn(
   return taps;
 }
 
-/** The cap a phone's use prompt wears for `using` as Foot shows it (`UsePrompt.showUse`), upright: "Hold" for a deed
- *  done by holding, "Tap" for one tapped, and null for a refusal, which wears none. */
+/** The touch a phone's use prompt asks for `using` as Foot shows it (`UsePrompt.showUse`), upright: "Hold" for a deed
+ *  done by holding (its cap, or its own words where they say it), "Tap" for one tapped, and null for a refusal. */
 export function capOn(using: Use | null): string | null {
   let cap: string | null = null;
   onPhone(() => {
     const prompt = new UsePrompt();
     prompt.showUse(using, null);
     const node = prompt.node({ width: 390, height: 844 });
-    const first = node?.children?.[0];
-    // The chip's first child is the cap, null for a refusal.
-    cap = first ? (wordsIn(first)[0] ?? null) : null;
+    // The plate holds one node, whose first child is the cap, absent for a refusal and where the deed's own words
+    // say Hold (the cap would only repeat them).
+    const chip = node?.children?.[0];
+    const first = chip && typeof chip === 'object' ? chip.children?.[0] : null;
+    cap = first ? (wordsIn(first)[0] ?? null) : using && /^hold\b/i.test(using.words) ? 'Hold' : null;
   });
   return cap;
 }
