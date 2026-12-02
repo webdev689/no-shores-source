@@ -71,6 +71,9 @@ pub struct Strike {
     pub called: bool,
     pub won: bool,
     told_full: BTreeSet<PlayerId>,
+    /// Each player whose own ship sailed in the strike's fight: only they are paid for it, never another character
+    /// given their place in the fight as they left (`Fights::owe_to`).
+    fighters: BTreeSet<PlayerId>,
 }
 
 /// The water the strike stands in on `day`: the two Tithe waters by turns.
@@ -200,7 +203,7 @@ impl Sea {
     /// The players before this tick's joining who would join the strike's fight: those not fighting, out of home
     /// waters, within reach of one of its ships. Where they would pass `FLEET_MOST` ships, none of them joins: each
     /// is left out of `ships` this tick and told, once while near it, that the fight is full.
-    pub(super) fn keep_the_fleet(&mut self, ships: Vec<Voyager>) -> Vec<Voyager> {
+    pub(super) fn keep_the_fleet(&mut self, ships: Vec<Voyager>, met: &[(PlayerId, Hostile)]) -> Vec<Voyager> {
         let Some(index) = self.strike_fight() else {
             self.strike.told_full.clear();
             return ships;
@@ -209,7 +212,9 @@ impl Sea {
         // A player joins the first fight near them (`Fights::join`): only those it is the strike's count to its cap.
         let earlier = &self.fights.list[..index];
         let theirs = |at: [f64; 2]| fought.near(at) && !earlier.iter().any(|other| other.near(at));
-        let coming = |ship: &Voyager| !ship.fighting && !ship.home && theirs(ship.at);
+        // One met by a rolled ship this tick goes to that fight, never this one.
+        let met_now = |player: PlayerId| met.iter().any(|(each, _)| *each == player);
+        let coming = |ship: &Voyager| !ship.fighting && !ship.home && !met_now(ship.player) && theirs(ship.at);
         let joining: Vec<PlayerId> = ships.iter().filter(|ship| coming(ship)).map(|ship| ship.player).collect();
         self.strike.told_full.retain(|player| joining.contains(player));
         if fought.crews.len() + joining.len() <= FLEET_MOST {
@@ -241,8 +246,14 @@ impl Sea {
             sank.iter().find(|gone| self.strike.ships.first().is_some_and(|it| it.hostile.id == gone.hostile.id))
         {
             self.strike.won = true;
-            self.tell_strike(&down.players, WON);
-            self.lay_strike_chests(down);
+            let laid = self.lay_strike_chests(down);
+            // Each is told whether a chest floats for them: one already paid today, or who took no ship in, has none.
+            let tick = self.clock as f64;
+            let won = down
+                .players
+                .iter()
+                .map(|player| (*player, vec![STRIKE_TOLD, tick, WON, f64::from(u8::from(laid.contains(player)))]));
+            self.harbour.told.extend(won);
         }
         if self.strike.won {
             return;
@@ -251,6 +262,15 @@ impl Sea {
             Some(index) => self.press_the_strike(index, time),
             None => self.meet_the_strike(time),
         }
+        self.count_fighters();
+    }
+
+    /// Each player whose ship is in the strike's fight is noted among its fighters, and each new to it told it began.
+    fn count_fighters(&mut self) {
+        let Some(index) = self.strike_fight() else { return };
+        let crews: Vec<PlayerId> = self.fights.list[index].crews.keys().copied().collect();
+        let new: Vec<PlayerId> = crews.into_iter().filter(|player| self.strike.fighters.insert(*player)).collect();
+        self.tell_strike(&new, BEGUN);
     }
 
     /// The strike's fight: the flagship comes in once both escorts are sunk or struck, `COMES_IN_M` from the nearest of
@@ -347,7 +367,6 @@ impl Sea {
                 for joined in std::iter::once(nth).chain(others) {
                     self.strike.ships[joined].stand = Stand::Fighting;
                 }
-                self.tell_strike(&[player], BEGUN);
             }
             return;
         }
@@ -356,10 +375,14 @@ impl Sea {
     /// The strike's chest laid where the flagship sank for each player who fought it whose character has not had one
     /// today (or whose character the sea does not hold, as playing alone: it floats for them as any piece does, paying
     /// only a character), told as a piece of what floats is.
-    fn lay_strike_chests(&mut self, down: &Sank) {
+    fn lay_strike_chests(&mut self, down: &Sank) -> BTreeSet<PlayerId> {
         let day = gear::clock::day_of(self.minute);
         let tick = self.clock as f64;
+        let mut laid_for = BTreeSet::new();
         for &player in &down.players {
+            if !self.strike.fighters.contains(&player) {
+                continue;
+            }
             let paid_today = self
                 .harbour
                 .characters
@@ -375,7 +398,9 @@ impl Sea {
             {
                 self.harbour.told.push((player, numbers));
             }
+            laid_for.insert(player);
         }
+        laid_for
     }
 
     /// For a development page's pictures only, a step of the strike's fight brought on at once: 1 sinks its escorts in

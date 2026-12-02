@@ -90,6 +90,12 @@ impl Running {
     pub fn counted(&self) -> bool {
         self.parts.values().any(took_part)
     }
+
+    /// Whether any player has fought one of its ships: sailing near alone is no help to a merchantman.
+    #[must_use]
+    pub fn fought(&self) -> bool {
+        self.parts.values().any(|part| part.did)
+    }
 }
 
 /// The sea's events: the minute each water's last event began (or was let pass), and the one running.
@@ -97,12 +103,18 @@ impl Running {
 pub struct SeaEvents {
     handled: BTreeMap<&'static str, u64>,
     pub running: Option<Running>,
+    /// The next event's start and where it is fought, worked out once as it comes due, never for each snapshot.
+    next: Option<(u64, Option<[f64; 2]>)>,
 }
 
 impl Sea {
     /// Who a player is to the parts: their account where the host told it, else their number.
+    /// Who a player is to the parts: their account and their character's name where the host told them (one account
+    /// holds several characters, and each takes part alone), else their number.
     fn who_at_sea(&self, player: PlayerId) -> Who {
-        self.harbour.accounts.get(&player).map_or(Who::Player(player), |account| Who::Account(account.clone()))
+        let Some(account) = self.harbour.accounts.get(&player) else { return Who::Player(player) };
+        let name = self.harbour.names.get(&player).map_or("", String::as_str);
+        Who::Account(format!("{account}#{name}"))
     }
 
     /// One tick of the events, after the fights stepped (`sank`, this tick's sinkings): the one due begins; the one
@@ -110,6 +122,11 @@ impl Sea {
     pub(super) fn tick_events(&mut self, sank: &[Sank], time: f64) {
         if self.minute == 0 {
             return;
+        }
+        if let Some((water, kind, start)) = next_after(self.minute)
+            && self.events.next.is_none_or(|(kept, _)| kept != start)
+        {
+            self.events.next = Some((start, self.event_place(water, kind)));
         }
         if self.events.running.is_none() {
             self.events.running = self.begin_due(time);
@@ -197,7 +214,14 @@ impl Sea {
         }
         running.phase = if won { Phase::Won } else { Phase::Failed };
         running.ticks_left = RESULT_TICKS;
-        running.clash = None;
+        // A fight still running with no player in it goes back to the sea: its ships sail on as any ship's do, a
+        // merchantman afloat for its port.
+        if let Some(clash) = running.clash.take() {
+            let (tithe, friends) = clash.sail_on();
+            let parted: Vec<u32> = tithe.iter().map(|hostile| hostile.id).collect();
+            self.hostiles.back_from_clash(tithe);
+            self.friendlies.back_from_clash(&parted, friends);
+        }
         if !won {
             return;
         }
@@ -215,6 +239,15 @@ impl Sea {
                 Sank { hostile: first, at: running.middle, players: vec![player], wind: [0.0; 2], struck: false };
             let chest = SeaChest::Event { tier, water: running.water };
             let laid = self.harbour.flotsam.lay_chest(player, &down, chest, self.clock + CHEST_TICKS);
+            // The win counts as its chest is laid, as a land event's does, whether or not its chest is opened.
+            if let Some(character) = self.harbour.characters.get_mut(&player) {
+                let dice = gear::dice::Dice { seed: running.start ^ 0x5ea_e7e7, tick: self.clock, player };
+                character.event_won(running.water, &dice);
+                let mut fields = vec![("zone", running.water)];
+                fields.extend((tier >= 3).then_some(("heroic", "met")));
+                character.count(&gear::triumphs::Moment::new("event", &fields));
+                self.harbour.changed.insert(player);
+            }
             let event = naval::fight::Event::Flotsam { id: laid.id, at: laid.at, kind: naval::fight::Piece::Chest };
             self.harbour.told.extend(naval::wire::told_numbers(&event, tick).map(|numbers| (player, numbers)));
         }
@@ -227,8 +260,9 @@ impl Sea {
             return None;
         }
         let (next_kind, next_ground, next_ticks) =
-            next_after(self.minute).map_or((0, [0.0; 3], 0), |(water, kind, start)| {
-                let ground = self.event_place(water, kind).map_or([0.0; 3], |at| [at[0], at[1], 0.0]);
+            next_after(self.minute).map_or((0, [0.0; 3], 0), |(_, kind, start)| {
+                let place = self.events.next.filter(|(kept, _)| *kept == start).and_then(|(_, at)| at);
+                let ground = place.map_or([0.0; 3], |at| [at[0], at[1], 0.0]);
                 let ticks = (start.saturating_sub(self.minute)) * TICKS_PER_MINUTE;
                 (kind as u8, ground, u32::try_from(ticks).unwrap_or(u32::MAX))
             });

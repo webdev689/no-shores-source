@@ -24,7 +24,7 @@ const RAMP_LEVELS = Array.from({ length: RAMP.steps }, (unused, step) => 1 + (st
 
 /** Every mark the sea's chart draws, as its key says it, in two columns: where ships dock and what is no port now,
  *  a sea locked, an island found and a cove, a quest's place, the player's ship, the company's and other players'
- *  ships, and a hostile ship. */
+ *  ships, a hostile ship, the sea strike and a public event at sea. */
 export const SEA_MARKS = [
   ['port', 'Port'],
   ['ruin', 'Ruined port'],
@@ -36,6 +36,8 @@ export const SEA_MARKS = [
   ['company', 'Your company'],
   ['player', 'Other ships'],
   ['hostile', 'Hostile ship'],
+  ['strike', 'Sea strike'],
+  ['event', 'Public event'],
 ] as const;
 export type SeaMark = (typeof SEA_MARKS)[number][0];
 /** The marks' rows under their title. */

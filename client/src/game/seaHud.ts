@@ -48,6 +48,8 @@ export interface SeaHudState {
   readonly past: boolean;
   /** What the sea strike told the player this frame, if anything (`SeaWord.takeStrikeTold`). */
   readonly strikeTold?: number | null;
+  /** Whether the strike's won line said a chest floats for the player. */
+  readonly strikeChest?: boolean;
 }
 
 /** The ships the compass marks at sea, as DFO's helm marks them: in a fight its captains, grey once its colours are
@@ -191,6 +193,7 @@ export function showSeaHud(hud: Hud, here: Sea, shown: SeaFrame, state: SeaHudSt
     from: shown.focus,
     clock: state.clock,
     strikeTold: state.strikeTold ?? null,
+    strikeChest: state.strikeChest ?? false,
     waterName: (point) => here.waterAt?.([point[0] ?? 0, point[1] ?? 0])?.name ?? '',
   });
   // The held map raised at the helm covers the view, the banner with the compass.

@@ -172,6 +172,7 @@ export function seaFramer(parts: FrameParts, playing: Playing, shared: Shared) {
       chart: { nodes: playing.zones, layouts: landmass.layouts },
       past: playing.after.past,
       strikeTold: seaWord?.takeStrikeTold() ?? null,
+      strikeChest: seaWord?.strikeChest ?? false,
     });
     // Only while sailing: a landing chosen, or under way, stands on the landmass open now.
     charting.tick(here.position, landmass.id, seconds, flow.mode === 'sea');

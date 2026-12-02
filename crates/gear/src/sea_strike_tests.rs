@@ -43,3 +43,13 @@ fn the_chest_takes_ship_materials_into_the_stock() {
     assert!(taken >= 2 * 3 * 4, "three commons of four or more, twice: {taken}");
     assert_ne!(character.materials.ship, before);
 }
+
+#[test]
+fn a_chest_of_a_day_the_record_has_moved_past_pays_and_leaves_the_new_days_flag_unspent() {
+    let mut character = Character::starting();
+    character.activity.today(101);
+    let late = character.open_strike_chest((20, Difficulty::Normal), (100, 14), &DICE).expect("the past day's chest");
+    assert!(!late.week_first, "paid as a later chest");
+    assert!(!character.activity.today.sea_strike, "the new day's chest is still to come");
+    assert!(character.open_strike_chest((20, Difficulty::Normal), (101, 14), &DICE).is_some());
+}

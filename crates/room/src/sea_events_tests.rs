@@ -319,3 +319,34 @@ fn a_lapsed_event_chest_whose_player_has_left_the_sea_is_dropped() {
 fn first_at(hostile: &crate::hostiles::Hostile) -> [f64; 2] {
     [hostile.x, hostile.y]
 }
+
+#[test]
+fn sailing_near_the_merchantman_is_no_help_and_its_fight_left_running_goes_back_to_the_sea() {
+    let mut sea = sea_at(MERCHANT_MINUTE);
+    sea.tick();
+    let mut event = sea.events.running.take().unwrap();
+    event.parts.insert(Who::Player(1), crate::public::Part { present: PRESENT_TICKS, did: false });
+    assert!(event.counted() && !event.fought());
+    event.ships.iter_mut().for_each(|ship| ship.struck = true);
+    assert_eq!(sea.event_outcome(&event), None, "present alone never wins it");
+    let traffic = event.merchant.unwrap().0;
+    sea.settle_event(&mut event, false);
+    assert!(sea.friendlies.sailing.iter().any(|friend| friend.traffic == traffic), "the merchantman sails on");
+}
+
+#[test]
+fn a_won_events_triumph_counts_as_its_chest_is_laid_not_when_it_is_opened() {
+    let mut sea = sea_at(CONVOY_MINUTE);
+    sea.tick();
+    let laden = running(&sea).ships[0].hostile;
+    let player = player_at(&mut sea, [laden.x - 500.0, laden.y]);
+    sea.tick();
+    sink(&mut sea, laden.id);
+    while running(&sea).phase == Phase::Running {
+        sea.harbour.changed.clear();
+        sea.tick();
+    }
+    assert!(sea.harbour.flotsam.pieces.iter().any(|piece| piece.player == player && piece.chest.is_some()), "unopened");
+    // No triumph counts a sea's water yet (content/gear/triumphs.json): the win is kept with the character as laid.
+    assert!(sea.harbour.changed.contains(&player), "the win counted and kept as its chest is laid");
+}

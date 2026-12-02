@@ -69,8 +69,8 @@ export const CHART_WRONG_WORDS = 'Nothing here. The chart was wrong.';
 const STRIKE_WORDS: Readonly<Record<number, string>> = {
   [STRIKE_TOLD.begun]: 'The flagship’s escorts come on. The flagship holds off.',
   [STRIKE_TOLD.flagshipIn]: 'The escorts are beaten. Thule’s Frigate comes in.',
-  [STRIKE_TOLD.called]: 'The flagship signals. Two more Tithe ships come to her side.',
-  [STRIKE_TOLD.won]: 'The flagship is taken. The strike’s chest floats where she went down.',
+  [STRIKE_TOLD.called]: 'The flagship signals. Two more Tithe ships come to its side.',
+  [STRIKE_TOLD.won]: 'The flagship is taken.',
   [STRIKE_TOLD.full]: 'Four ships fight the flagship already. The fight is full.',
 };
 
@@ -124,7 +124,10 @@ export function linesOf(told: readonly (readonly number[])[], naval: readonly Na
     } else if (code === TOLD.CHART_WRONG) {
       lines.push(CHART_WRONG_WORDS);
     } else if (code === TOLD.STRIKE && STRIKE_WORDS[first]) {
-      lines.push(STRIKE_WORDS[first] ?? '');
+      // Won, the chest is promised only to one it floats for: the room tells which (crates/room/src/sea_strike.rs).
+      const chest =
+        first === STRIKE_TOLD.won && (numbers[3] ?? 0) > 0 ? ' The strike’s chest floats where it went down.' : '';
+      lines.push(`${STRIKE_WORDS[first] ?? ''}${chest}`);
     } else if (code === TOLD.STRIKE_CHEST || code === TOLD.EVENT_CHEST) {
       lines.push(chestWords(numbers));
     } else if (code === TOLD.COUNTED) {
@@ -156,6 +159,8 @@ export class SeaWord {
   private said: { readonly line: string; readonly at: number }[] = [];
   /** What the sea strike last told the player (`STRIKE_TOLD`), until it is taken. */
   private strikeTold: number | null = null;
+  /** Whether the strike's won line said a chest floats for the player. */
+  strikeChest = false;
 
   /** `ports` the port cities in the sea's order; `facts` the sea's rules as its waters' table gives them. */
   constructor(ports: readonly PortCity[], facts: SeaFacts) {
@@ -173,7 +178,7 @@ export class SeaWord {
       this.kinds.delete(oldest);
     }
     for (const numbers of told) {
-      if (numbers[0] === TOLD.STRIKE) this.strikeTold = numbers[2] ?? null;
+      if (numbers[0] === TOLD.STRIKE) [this.strikeTold, this.strikeChest] = [numbers[2] ?? null, (numbers[3] ?? 0) > 0];
       if (numbers[0] !== TOLD.WASHED_UP) continue;
       const isle = numbers[4] ?? 0;
       [this.washed, this.washedOn] = isle > 0 ? [null, isle] : [numbers[2] ?? null, null];

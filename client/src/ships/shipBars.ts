@@ -81,14 +81,15 @@ export interface Barred {
 }
 
 /** Its bar over its masthead, `overM` over its waterline (the Sloop's unless said), in a picture drawn from `view`'s
- *  corner with heights `shown` times; none once sunk. */
+ *  corner with heights `shown` times; none once going down. */
 export function barOver(
   captain: Barred,
   view: { readonly leftM: number; readonly topM: number },
   shown: number,
   overM = BAR_OVER_M,
 ): ShipBar | null {
-  if (captain.state === 'sunk') return null;
+  // One going down or sunk is out of the fight: its plate goes, never an empty bar over a wreck.
+  if (captain.state === 'sunk' || captain.state === 'sinking') return null;
   const [x = 0, y = 0, heave = 0] = [captain.ship[0], captain.ship[1], captain.pose[0]];
   const over = [x - view.leftM, y - view.topM, (heave + overM) * shown] as const;
   const share = captain.hull / Math.max(1, captain.maxHull);

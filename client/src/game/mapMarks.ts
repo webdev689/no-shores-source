@@ -44,7 +44,7 @@ function inToldMark(point: readonly [number, number], told: Pick<SeaRoom, 'strik
 
 /** Every other player's ship on the sea's `charted`, each hostile ship among its `marks`, and the storms within 30 km,
  *  as the sea's map marks them; the player is `own`, their ship at `from`, whose lookout sees other players' ships as
- *  far as the sky lets it (`sight`): by night only those within sight of her lanterns. */
+ *  far as the sky lets it (`sight`): by night only those within sight of their lanterns. */
 export function chartMarksOf(
   charted: readonly SeenCharted[],
   own: number,

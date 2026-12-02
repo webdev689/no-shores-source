@@ -124,6 +124,8 @@ export class Hud {
   private seaBannerAt = now();
   /** How tall the banner was last laid in a fight, CSS pixels, which the ships' plates keep under. */
   private seaBannerTall = 0;
+  /** Where the banner's foot was last laid, CSS pixels from the top, which the notices keep under. */
+  private seaBannerBottom = 0;
   /** What happened, as DFO's toasts say it, at the top right. */
   private readonly noticeStack = new NoticeStack();
   private title = '';
@@ -335,7 +337,9 @@ export class Hud {
   /** The display as the game draws it this frame: each piece over the view, in the order the page stacked them. */
   node(ui: Interface): Node {
     const clock = now();
-    this.seaBannerTall = ui.boxOf(SEA_BANNER_ID)?.height ?? this.seaBannerTall;
+    const bannerBox = ui.boxOf(SEA_BANNER_ID);
+    this.seaBannerTall = bannerBox?.height ?? this.seaBannerTall;
+    this.seaBannerBottom = bannerBox ? bannerBox.y + bannerBox.height + BANNER_GAP : this.seaBannerBottom;
     const still = motionReduced();
     const { width, height } = ui.size;
     const besides = this.besides();
@@ -386,7 +390,7 @@ export class Hud {
               this.compassView.quest ?? null,
               this.compassView.knots ?? null,
             ),
-            !this.fightModel && this.seaBanner.node(width, 1),
+            !this.fightModel && this.seaBanner.tone && { ...this.seaBanner.node(width, 1), id: SEA_BANNER_ID },
           ],
         },
       // In a fight the card stands under the compass, so the banner stands under the card.
@@ -420,7 +424,15 @@ export class Hud {
       this.panel && shipPanelNode(ui, this.panel, () => this.manageWanted()),
       // Under the menu, death's words and the veil, which cover them.
       fight,
-      noticesNode(ui, view, this.noticeStack.rows, clock, still),
+      // Under the sea's banner while it shows, so no notice is laid over its words.
+      noticesNode(
+        ui,
+        view,
+        this.noticeStack.rows,
+        clock,
+        still,
+        this.seaBanner.tone ? this.seaBannerBottom : undefined,
+      ),
       standing.kind === 'dead' &&
         standing.told &&
         deathNode(ui, standingDeath(standing), () => this.respawnWanted(), still),

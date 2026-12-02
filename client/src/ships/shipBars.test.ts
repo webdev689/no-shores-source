@@ -100,6 +100,14 @@ test('a Boss’s plate is as wide as the boss bar on foot: 640 px at most, three
   assert.equal(widthAt(800), 608);
 });
 
+test('a captain going down or sunk has no plate', () => {
+  const captain = { name: 'Tithe Brig', faction: 1, rank: 4, hull: 0, maxHull: 100, ship: [0, 0], pose: [0] };
+  const view = { leftM: 0, topM: 0 };
+  assert.equal(barOver({ ...captain, state: 'sinking' }, view, 1), null);
+  assert.equal(barOver({ ...captain, state: 'sunk' }, view, 1), null);
+  assert.ok(barOver({ ...captain, state: 'struck' }, view, 1), 'struck, it may still be boarded');
+});
+
 test('a Boss’s plate heads the plates’ column under what stands under the compass, the others kept under it', () => {
   const boss = { key: 1, name: 'Tithe Frigate', faction: 1, rank: 5, share: 1, over: [0, 0, 16] } as const;
   const brig = { key: 2, name: 'Tithe Brig', faction: 1, rank: 4, share: 1, over: [0, 0, 16] } as const;
