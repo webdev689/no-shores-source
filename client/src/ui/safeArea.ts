@@ -1,6 +1,6 @@
 // The screen's safe area: how far in from each edge of the view nothing the game draws should stand, CSS pixels, for a
 // phone's notch or cut-out, its rounded corners and its home bar. The page reads it from the browser's
-// `env(safe-area-inset-*)`, which the page's style puts on its root's scroll padding (index.html, with
+// `env(safe-area-inset-*)`, which the page's style puts on its root's padding (index.html, with
 // `viewport-fit=cover`, so the world may fill the whole screen); the game's worker has what the page last sent.
 // `&insets=47,0,34,0` in the address (top, right, bottom, left) stands in for a phone's on any screen, to picture it.
 
@@ -22,13 +22,14 @@ export function insetsAsked(search: string): Insets | null {
   return { top, right, bottom, left };
 }
 
-/** The insets as the page's style resolves them; none where it has none (a computer's screen, or a test's page). */
+/** The insets as the page's style resolves them: its root's padding, which a browser resolves to the pixels it lays
+ *  (CSSOM's resolved value for padding is its used value); none where it has none (a computer's screen, or a test's
+ *  page). */
 function pageInsets(): Insets {
   const root = globalThis.document?.documentElement;
   if (!root || typeof getComputedStyle !== 'function') return NO_INSETS;
   const padding = getComputedStyle(root);
-  const read = (side: string) =>
-    Math.max(0, Number.parseFloat(padding.getPropertyValue(`scroll-padding-${side}`)) || 0);
+  const read = (side: string) => Math.max(0, Number.parseFloat(padding.getPropertyValue(`padding-${side}`)) || 0);
   return { top: read('top'), right: read('right'), bottom: read('bottom'), left: read('left') };
 }
 
@@ -46,3 +47,12 @@ export function safeInsets(): Insets {
 export function insetsFrom(read: () => Insets): void {
   sent = read;
 }
+
+/** A view `size` less the safe area's `insets`: the room a screen set against it (`Float.to: 'safe'`) has. */
+export const safeSizeOf = (
+  size: { readonly width: number; readonly height: number },
+  insets: Insets,
+): { readonly width: number; readonly height: number } => ({
+  width: Math.max(0, size.width - insets.left - insets.right),
+  height: Math.max(0, size.height - insets.top - insets.bottom),
+});
