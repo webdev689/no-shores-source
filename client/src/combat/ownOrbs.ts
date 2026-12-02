@@ -150,11 +150,14 @@ export class OwnOrbs {
    *  and as it leaves the hand: on the room's beat for them, the first of a Tempest at once and each after a beat on
    *  (Pursuit's sooner), a recast keeping the beat of the last, while the player is aloft; a beat that finds them
    *  staggered or Charged passes unused. */
-  private loosings(fight: Fighting, said: readonly KeptSpell[]): { tick: number; orb: Foreseen; art: number }[] {
+  private loosings(fight: Fighting): { tick: number; orb: Foreseen; art: number }[] {
     const steer = steerOf(fight);
     const own = fight.own;
     if (!steer || !own) return [];
-    const storm = said.find((spell) => spell.kind === SPELLS.tempest && spell.caster === fight.player);
+    // The room's own storm: never the stand-in the drawing holds before the room's word, whose age is not the room's.
+    const storm = [...fight.spells.spells.values()].find(
+      (spell) => spell.kind === SPELLS.tempest && spell.caster === fight.player,
+    );
     const art = storm?.art ?? fight.arts?.art ?? 0;
     const beat = beatOf(fight, art);
     let last = this.lastLoosed;
@@ -166,8 +169,11 @@ export class OwnOrbs {
     }
     const foes = foesOf(fight, own);
     const loosed: { tick: number; orb: Foreseen; art: number }[] = [];
-    for (const { tick, caster, aim } of steppedOf(fight)) {
-      if ((caster.statuses?.tempest ?? 0) <= 0 || (last !== null && tick < last + beat)) continue;
+    const stepped = steppedOf(fight);
+    for (const [index, { tick, caster, aim }] of stepped.entries()) {
+      // The room gives Tempest as it is cast, after the caster's step; the page's fighter shows it from the next.
+      const aloft = ((stepped[index + 1]?.caster ?? caster).statuses?.tempest ?? 0) > 0;
+      if (!aloft || (last !== null && tick < last + beat)) continue;
       last = tick;
       const kind = caster.action.kind;
       if (kind === 'staggered' || kind === 'down' || (caster.statuses?.charge ?? 0) > 0) continue;
@@ -249,7 +255,7 @@ export class OwnOrbs {
     this.standIns = new Map();
     const foreseen: KeptSpell[] = [];
     const predicted = fight.roomTick + fight.ticksAhead;
-    for (const { tick, orb, art } of this.loosings(fight, said)) {
+    for (const { tick, orb, art } of this.loosings(fight)) {
       const id = nearest(before, tick) ?? FORESEEN_IDS - tick;
       before.delete(id);
       this.standIns.set(id, tick);

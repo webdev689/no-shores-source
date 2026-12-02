@@ -85,7 +85,8 @@ test("the own orb foreseen for a tick stands where the room's word later puts it
 });
 
 /** A Tempest cast with Pursuit set in the Core or not, the room's word 24 ticks late: each own orb the room looses is
- *  drawn leaving the hand within a tick of it, no two drawn as one, none jumping, and no more drawn than it loosed. */
+ *  drawn leaving the hand within a tick of it and where the room's stands the tick after, no two drawn as one, none
+ *  jumping, and no more drawn than it loosed. */
 function loosedOnTheBeat(pursuit: boolean): void {
   const { fighting, tick } = swordsman(compiled, 1, { foe: false });
   if (pursuit) {
@@ -93,17 +94,30 @@ function loosedOnTheBeat(pursuit: boolean): void {
     for (let count = 0; count < LATE + 15; count += 1) tick();
   }
   const own = new OwnOrbs();
+  let standIn: number | null = null;
   fighting.cast({ spell: SPELLS.tempest, aim: null });
   // Each drawn own orb by the predicted tick it was drawn for; each the room loosed, by the tick and its hand.
   const drawn = new Map<number, { id: number; at: Point }[]>();
   const loosed = new Map<number, { tick: number; at: Point }>();
+  // Where the room's word put each of its orbs at each room tick.
+  const truth = new Map<string, Point>();
   // The tracks the drawn orbs make: one the room took over keeps its track.
   const track = new Map<number, number>();
   for (let count = 0; count < 150; count += 1) {
     tick({}, { controls: { yaw: count > 60 ? 0.4 : 0 } });
     const said = [...fighting.spells.spells.values()];
+    // The Tempest held before the room's word on it, as the drawing stands one in (`SpellLooks.withOwn`).
+    const held = (fighting.own?.statuses?.tempest ?? 0) > 0;
+    const storm = said.some((spell) => spell.kind === SPELLS.tempest);
+    standIn = held && !storm ? (standIn ?? fighting.roomTick) : null;
+    if (standIn !== null) {
+      const age = fighting.roomTick - standIn;
+      const [kind, caster, life] = [SPELLS.tempest, fighting.player, age + 1];
+      said.push({ id: -kind, kind, caster, art: 1, at: [0, 0, 0], heads: null, seeks: null, age, life, radius: 0 });
+    }
     const { spells, places, handed } = own.frame(fighting, said, TICK);
     for (const [theirs, foreseen] of handed) track.set(theirs, track.get(foreseen) ?? foreseen);
+    for (const spell of said) if (spell.kind === SPELLS.orb) truth.set(`${spell.id}:${fighting.roomTick}`, spell.at);
     for (const spell of said)
       if (spell.kind === SPELLS.orb && !loosed.has(spell.id))
         loosed.set(spell.id, { tick: fighting.roomTick - spell.age, at: spell.age === 0 ? spell.at : [NaN, NaN, NaN] });
@@ -126,6 +140,10 @@ function loosedOnTheBeat(pursuit: boolean): void {
       near,
       `the room's orb ${id} loosed at ${loosedAt} from ${hand.join(', ')} is drawn leaving the hand then`,
     );
+    // The tick after, it flies where the room's does: loosed on the room's own tick, not a tick behind it.
+    const after = truth.get(`${id}:${loosedAt + 1}`);
+    const onPath = after && (drawn.get(loosedAt + 1) ?? []).some((orb) => apart(orb.at, after) < 0.05);
+    assert.ok(onPath, `the room's orb ${id} is drawn where the room has it the tick after its loosing`);
   }
   assert.ok(met >= 3, `orbs met leaving the hand: ${met}`);
   for (const [when, orbs] of drawn) {
