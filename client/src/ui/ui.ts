@@ -43,7 +43,7 @@ export class Interface {
   private toSpeak: string | null = null;
   private focusByKeys = false;
   /** How the player last reached the interface, which says whether the keys the game draws are wanted. */
-  private way: 'keys' | 'pointer' | 'touch' | 'pad' = 'keys';
+  private way: 'keys' | 'pointer' | 'touch' | 'pen' | 'pad' = 'keys';
   /** The keys the game draws, while open, and the field a touch or the pad reached this frame, which opens them. */
   private screen: ScreenKeys | null = null;
   private opening: string | null = null;
@@ -360,7 +360,9 @@ export class Interface {
   }
 
   private hear(event: UiEvent, free: boolean): void {
-    if (!this.fingers.heard(event, this.clock, (x, y) => hitAt(this.laid, x, y) !== null)) return;
+    // The finger rules are a phone's (`thumbs`): a tablet's fingers and a pen press as the mouse does.
+    const hits = (x: number, y: number) => hitAt(this.laid, x, y) !== null;
+    if (this.thumbs > 0 && !this.fingers.heard(event, this.clock, hits)) return;
     switch (event.kind) {
       case 'pointer':
         // The page's own jump as the pointer is let go is no move of the mouse.
@@ -373,11 +375,12 @@ export class Interface {
         return;
       case 'leave':
         // A finger lifted leaves its place as the pointer's, so what it tapped keeps its card.
-        if (!this.padCursor.out && this.way !== 'touch') this.pointer = null;
+        if (!this.padCursor.out && !(this.way === 'touch' && this.thumbs > 0)) this.pointer = null;
         return;
       case 'down':
         this.padCursor.away();
-        this.way = event.touch ? 'touch' : 'pointer';
+        // A pen is no finger: lifted, it keeps no pointer; on a field it opens the drawn keys as a finger does.
+        this.way = event.touch ? (event.finger !== undefined ? 'touch' : 'pen') : 'pointer';
         this.down(event.x, event.y, event.button, Boolean(event.shift), free);
         return;
       case 'up':

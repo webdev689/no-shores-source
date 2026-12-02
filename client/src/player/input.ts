@@ -145,6 +145,8 @@ export class Input {
   /** The controls a phone's drawn buttons hold down, as the interface last heard them (the Tenets, the Anima, a
    *  drink): set before each frame, and heard as the touches' own. */
   buttonsHeld: ReadonlySet<Action> = new Set();
+  /** Of those, the ones a finger slid onto holds: held, but never pressed (`PhoneControls.slid`). */
+  buttonsSlid: ReadonlySet<Action> = new Set();
   /** Whether the gesture finger down now went down on a thing it can use, so its hold holds Use to its end. */
   private holdUses: boolean | null = null;
   /** The touch's controls held by the last frame, a tap's among them, so the next lets them go. */
@@ -315,6 +317,8 @@ export class Input {
     const keyIn = (action: Action, within: Set<string>) => binds[action].keys.some((name) => within.has(name));
     const running = this.running;
     // A phone's touches, read on the event's clock; under a window they press nothing of the game's.
+    // A page that stops playing as a phone (unfolded, a mouse joined) lets every finger go: their lifts go unheard.
+    if (!PHONE.on) this.touch.clear();
     this.touchNow = PHONE.on ? this.touch.read(performance.now() / 1000) : NO_TOUCH;
     const touched = this.touchNow;
     if (touched.down) this.holdUses = this.usableAt(touched.down);
@@ -325,11 +329,12 @@ export class Input {
         : NO_ACTS;
     const buttons = PHONE.on && this.windowUp === null ? this.buttonsHeld : [];
     const touchHeld = new Set([...acts.held, ...acts.taps, ...buttons]);
-    const touchPressed = new Set([...acts.taps, ...[...acts.held, ...buttons].filter((id) => !this.touchHeld.has(id))]);
+    const fresh = (id: Action) => !this.touchHeld.has(id) && !this.buttonsSlid.has(id);
+    const touchPressed = new Set([...acts.taps, ...[...acts.held, ...buttons].filter(fresh)]);
     // A tap or a hold on a thing it can use presses Use, which only the keys' acts do (`Foot.use`): heard as a
     // button's.
     const fingerUses: Action[] = touchPressed.has('use') ? ['use'] : [];
-    const buttonsPressed = new Set([...[...buttons].filter((id) => !this.touchHeld.has(id)), ...fingerUses]);
+    const buttonsPressed = new Set([...[...buttons].filter(fresh), ...fingerUses]);
     const touchReleased = new Set([...this.touchHeld].filter((id) => !touchHeld.has(id)));
     this.touchHeld = touchHeld;
     const touchAmount = (action: Action) => acts.amounts.get(action) ?? Number(touchHeld.has(action));

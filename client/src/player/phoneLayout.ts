@@ -87,6 +87,9 @@ export function arcOf(
  *  width. */
 export const TOP_ROW = 4;
 export const TOP_ROW_WIDTH = TOP_ROW * TOP_BUTTON + (TOP_ROW - 1) * GAP;
+/** The most of the top's buttons that ever stand, and their row's width held sideways, all in one row. */
+export const TOP_MOST = 5;
+export const TOP_MOST_WIDTH = TOP_MOST * TOP_BUTTON + (TOP_MOST - 1) * GAP;
 
 /** The top's buttons' boxes, `count` of them, the first at the right: a row at the top right, held upright four to a
  *  row and the rest down the right edge under the first; every size `unit` times its own. */
@@ -218,8 +221,8 @@ export const WEAPONS_TALL = 96;
 const PROMPT_TALL = 56;
 
 /** Where a notice of what is obtained stands on a phone, its band's box: upright in the left half just over the
- *  stick's zone, sideways between the zone and the column at the right, over the weapons; mirrored laid for the left
- *  hand (`left`). */
+ *  stick's zone, sideways between the zone and the column at the right, over the use prompt; mirrored laid for the
+ *  left hand (`left`). */
 export function bandOf(width: number, height: number, tall: number, left: boolean = PHONE.left): Box {
   // Upright in the left half, the right being the notices' and the tracker's.
   if (upright(width, height))
@@ -230,7 +233,8 @@ export function bandOf(width: number, height: number, tall: number, left: boolea
     );
   const zone = Math.ceil(width * 0.42);
   const arc = arcOf(width, height, 1, false).box;
-  const foot = height - PHONE_EDGE - WEAPONS_TALL - GAP;
+  // Over the use prompt, as the toasts' floor stands.
+  const foot = height - promptOf(width, height, false).foot - PROMPT_TALL - GAP;
   // Left of the arc and of the column at the right, whose tracker it would cover.
   const rail = railOf(width, height, false);
   const right = Math.min(arc.x, width - rail.right - rail.width);

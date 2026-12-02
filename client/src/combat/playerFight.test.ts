@@ -494,3 +494,29 @@ test('on a phone a finger held draws a bow, aimed, and its lift looses it; a tap
       done();
     }
   }));
+
+test("on a phone a ranged shot's first press is sent with the pitch it aims at, not the last frame's", () =>
+  onPhone(() => {
+    const { fighting, walker, frame, said } = fightingPlayer('bow');
+    const ask = (gear: Parameters<Fighting['askGear']>[0]) => {
+      fighting.askGear(gear);
+      for (let tick = 0; tick < 20; tick++) frame(controls());
+    };
+    ask({ kind: ASKS.grantItem, itemKind: KINDS.indexOf('bow'), rarity: 0, level: 1 });
+    const bow = said.gear?.items.find((item) => KINDS[item.kind] === 'bow');
+    ask({ kind: ASKS.wear, item: bow?.id ?? 0, slot: 1 });
+    const { body, yaw } = walker.player;
+    const foe = { x: body.x + Math.sin(yaw) * 8, y: body.y - Math.cos(yaw) * 8, z: body.z + 4, health: 1 };
+    fighting.foes.set(999, { view: foe } as unknown as Parameters<typeof fighting.foes.set>[1]);
+    const pitches: number[] = [];
+    const press = fighting.press.bind(fighting);
+    fighting.press = (buttons) => {
+      if (buttons.shootPressed) pitches.push(buttons.pitch);
+      press(buttons);
+    };
+    assert.equal(walker.player.pitch, 0, 'level before the shot');
+    frame(controls(['guard'], ['guard']));
+    fighting.foes.delete(999);
+    assert.equal(pitches.length, 1);
+    assert.ok(pitches[0]! > 0.1, `sent looking up at the foe: ${pitches[0]}`);
+  }));

@@ -344,8 +344,9 @@ export class Hud {
     if (PAPER.node) return { width: 'grow', height: 'grow', children: [PAPER.node, this.controls.node(ui, view)] };
     const shade = this.shade.value(clock, still);
     const standing = this.standing;
-    // On a phone the notices and the tracker stand in one column at the right (`phoneRail.ts`).
-    const [phone, placeInRail] = [PHONE.on, height >= width];
+    // On a phone the notices and the tracker stand in one column at the right (`phoneRail.ts`), and the place's name
+    // with them but sideways laid for the left hand, the column then standing at the left under the vitals.
+    const [phone, placeInRail] = [PHONE.on, height >= width || !PHONE.left];
     const dying = (this.standing.kind === 'dead' && this.standing.told) || this.fallen !== null;
     const place = placeNode(view, this.title, this.kind);
     // In a view too narrow for the tracker to stand clear of the compass's column, it gives way to a public event's
@@ -382,7 +383,7 @@ export class Hud {
             ),
           ],
         },
-      // A phone held upright stands the place's name in the column at the right.
+      // A phone stands the place's name in the column at the right.
       !(phone && placeInRail) && place,
       standing.kind === 'warned' && warningNode(view, countdownText(standing.secondsLeft)),
       this.stripNode(ui, view),

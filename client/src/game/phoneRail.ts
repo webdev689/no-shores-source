@@ -2,6 +2,7 @@
 // (`railOf`), one under another, so none covers another on a small view: held upright in the right half, clear of
 // the stick's zone, and under the compass's column wherever that reaches across it, as it last stood. Laid for the
 // left hand it stands at the left, its pieces to the left.
+import { vitalsDepth } from '../combat/hudLayout.ts';
 import { arcOf, railOf, unitOf } from '../player/phoneLayout.ts';
 import type { Child, Node } from '../ui/node.ts';
 import type { Box } from '../ui/quads.ts';
@@ -32,7 +33,9 @@ export function railNode(ui: Interface, pieces: readonly (readonly [string, Chil
   const across = (box: Box | null): box is Box => !!box && box.x < left + rail.width && box.x + box.width > left;
   // Under any piece of the compass's column that reaches across the rail, as the column last stood.
   const under = COLUMN.map((id) => ui.boxOf(id)).filter(across);
-  const top = Math.max(rail.top, ...under.map((box) => box.y + box.height + GAP));
+  // At the left, under the vitals and their buffs' row, however few they show now.
+  const vitals = rail.left ? vitalsDepth(false) + GAP : 0;
+  const top = Math.max(rail.top, vitals, ...under.map((box) => box.y + box.height + GAP));
   const floors = FLOOR.map((id) => ui.boxOf(id)).filter(across);
   const most = Math.min(arcOf(width, height, unitOf(ui.inward)).box.y, ...floors.map((box) => box.y)) - GAP - top;
   const known = heights.get(ui) ?? new Map<string, number>();

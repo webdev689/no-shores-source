@@ -97,3 +97,23 @@ test("a use whose place is unknown is used by its prompt alone, never by a tap o
     const thing = onScreen(shot, { width: 390, height: 844 }, [3, -4, 1])!;
     assert.ok(phone.usable({ x: thing[0], y: thing[1] }), 'a tap on the thing where it stands uses it');
   }));
+
+test('a finger down as the page stops playing as a phone is let go: playing as one again, nothing walks or guards', () => {
+  const { input, finger, done } = fingersOn(390, 844, () => false);
+  try {
+    onPhone(() => {
+      finger('pointerdown', 1, 80, 700);
+      finger('pointermove', 1, 80, 600);
+      finger('pointerdown', 2, 300, 300);
+      assert.ok(input.frame().held('forward'), 'the stick walks');
+    });
+    input.frame();
+    onPhone(() => {
+      const after = input.frame();
+      assert.ok(!after.held('forward'), 'the stale stick walks no more');
+      assert.equal(input.touch.kindOf(2), null, 'the gesture finger let go');
+    });
+  } finally {
+    done();
+  }
+});

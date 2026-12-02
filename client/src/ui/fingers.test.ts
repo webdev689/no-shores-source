@@ -2,7 +2,14 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { FINGER } from './fingers.ts';
 import type { Node } from './node.ts';
-import { fakeInterface } from './uiForTests.ts';
+import { fakeInterface as anyInterface } from './uiForTests.ts';
+
+/** An interface as a phone lays it: its presses a thumb's (`thumbs`), here 1 px so nothing grows. */
+function fakeInterface(width: number, height: number) {
+  const made = anyInterface(width, height);
+  made.ui.thumbs = 1;
+  return made;
+}
 
 /** Ten rows of 20 px in a list 60 px tall, and a button beside it. */
 const screen = (): Node => ({
@@ -81,4 +88,24 @@ test('a finger held still long enough right-clicks what it holds, and its lift t
   step(screen, [{ kind: 'down', x: 60, y: 10, button: 0 }]);
   step(screen, [{ kind: 'up', x: 60, y: 10, button: 0 }]);
   assert.ok(ui.clicked('button'), "the mouse's next click is its own");
+});
+
+test("a tablet's finger and a pen press as a mouse does: no long press right-clicks, and a lift keeps no pointer", () => {
+  const { ui, step } = anyInterface(1024, 768);
+  step(screen);
+  step(screen, [{ kind: 'down', x: 60, y: 10, button: 0, touch: true, finger: 4 }]);
+  step(screen, [], FINGER.rightClick * 2);
+  assert.ok(!ui.rightClicked('button'), 'no right-click');
+  step(screen, [{ kind: 'up', x: 60, y: 10, button: 0, finger: 4 }]);
+  assert.ok(ui.clicked('button'), 'its lift clicks');
+  step(screen, [{ kind: 'down', x: 60, y: 10, button: 0, touch: true }]);
+  step(screen, [{ kind: 'up', x: 60, y: 10, button: 0 }]);
+  step(screen, [{ kind: 'leave' }]);
+  assert.ok(!ui.hovered('button'), "a pen's lift and leave keep no pointer");
+  const { ui: phone, step: tap } = fakeInterface(390, 844);
+  tap(screen);
+  tap(screen, [{ kind: 'down', x: 60, y: 10, button: 0, touch: true }]);
+  tap(screen, [{ kind: 'up', x: 60, y: 10, button: 0 }]);
+  tap(screen, [{ kind: 'leave' }]);
+  assert.ok(!phone.hovered('button'), "a pen on a phone too: only a finger's lift keeps the pointer");
 });

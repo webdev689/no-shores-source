@@ -2,21 +2,27 @@
 // the game lays it, a run as on a phone with the page's own state given back after, and the page's fingers put down,
 // moved and lifted on a canvas the real input listens on. Shared by the tests of the phone's HUD, its gestures and its
 // feel, so each drives the input and the interface the game runs.
+import { Hud as FightHud } from '../combat/hud.ts';
 import { fakeRenderer } from '../combat/nodes.test.ts';
+import { viewProjection } from '../editor/orbit.ts';
+import { abilityPictures } from '../player/artGlyphs.ts';
+import { KINDS, WORN } from '../player/gear.ts';
 export { fingersOn, onPhone } from '../player/fingersForTests.ts';
 import type { Node } from '../ui/node.ts';
 import { Interface } from '../ui/ui.ts';
+import { NOTHING, PhoneControls, type PhoneNow } from './phoneControls.ts';
 
 /** An interface on a renderer that lays words and draws nothing, over a view `width` by `height`. */
 export function drawnUi(): Interface {
   return new Interface(Object.assign(fakeRenderer(), { text: () => undefined }));
 }
 
-/** `build`'s tree laid `frames` times in a view `width` by `height`, as the game lays each frame by the last. */
-export function laid(build: (ui: Interface) => Node, width: number, height: number, frames = 4): Interface {
+/** `build`'s tree laid `frames` times in a view `width` by `height`, as the game lays each frame by the last, the
+ *  page's pixels `ratio` to a CSS pixel (`Interface.inward`). */
+export function laid(build: (ui: Interface) => Node, width: number, height: number, frames = 4, ratio = 1): Interface {
   const ui = drawnUi();
   for (let frame = 0; frame < frames; frame++) {
-    ui.frame({ width, height, scale: 1 }, [], 1 / 60);
+    ui.frame({ width, height, scale: 1, ratio }, [], 1 / 60);
     ui.draw(build(ui));
   }
   return ui;
@@ -25,3 +31,79 @@ export function laid(build: (ui: Interface) => Node, width: number, height: numb
 /** The middle of `box`, or off the view for none. */
 export const middleOf = (box: { x: number; y: number; width: number; height: number } | null) =>
   box ? { x: box.x + box.width / 2, y: box.y + box.height / 2 } : { x: -1, y: -1 };
+
+/** The phone's controls on foot over a fight's display that shows an Art, both Tenets ready, both loadouts and all
+ *  five of the top's buttons, the page's pixels `ratio` to a CSS pixel. */
+export function footControls(width: number, height: number, ratio = 1) {
+  const fight = new FightHud(abilityPictures);
+  const own = {
+    x: 0,
+    y: 0,
+    z: 0,
+    facing: 0,
+    mode: 'ground',
+    crouched: false,
+    aim: 0,
+    side: 'players',
+    arms: 0,
+    health: 80,
+    healthMax: 100,
+    grace: 100,
+    graceMax: 100,
+    target: null,
+    action: { kind: 'idle' },
+    charges: 2,
+  } as const;
+  const item = (kind: string, slot: number) => ({
+    id: slot + 1,
+    kind: KINDS.indexOf(kind as (typeof KINDS)[number]),
+    rarity: 1,
+    named: null,
+    name: 0,
+    bucket: slot,
+    at: WORN + slot,
+    element: 0,
+  });
+  const gear = { items: [item('sword', 0), item('crossbow', 1)], ammo: 4, ammoMost: 24 };
+  fight.update(
+    {
+      own,
+      foes: [],
+      where: () => [0, 0, 0],
+      matrix: viewProjection(
+        { targetX: 0, targetY: 0, targetZ: 1.7, yaw: 0, pitch: -0.5, distance: 9 },
+        width / height,
+      ),
+      width,
+      height,
+      events: [],
+      player: 1,
+      firstPerson: false,
+      lost: null,
+      groundAt: null,
+      abilities: { art: 1, animaShare: 1, tenets: [1, 1] },
+      arms: { gear: gear as never, loadout: 0, drawn: true, dress: null },
+    },
+    1 / 60,
+  );
+  const phone = new PhoneControls();
+  const now: PhoneNow = {
+    ...NOTHING,
+    where: 'foot',
+    arms: fight.phoneArms,
+    top: { map: true, chat: true, horse: true, leave: 0 },
+  };
+  phone.show(now);
+  const build = (drawn: Interface): Node => ({
+    width: 'grow',
+    height: 'grow',
+    children: [fight.node(drawn), phone.node(drawn) ?? {}],
+  });
+  const ui = laid(build, width, height, 4, ratio);
+  // The buttons laid again, as each frame of the game lays them before the next reads its fingers.
+  const relay = () => {
+    ui.frame({ width, height, scale: 1, ratio }, [], 1 / 60);
+    ui.draw(build(ui));
+  };
+  return { ui, phone, fight, relay };
+}

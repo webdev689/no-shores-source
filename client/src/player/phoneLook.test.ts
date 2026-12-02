@@ -56,3 +56,13 @@ test('a tap aims a swing at its spot, or at a foe near it; a bow or gun aims its
   const far = aimOf(feet, null, [{ x: 0, y: -(AIM_REACH.far + 1), z: 0 }], 0, side, true)!;
   near(far.bearing, Math.PI / 2, 1e-9);
 });
+
+test('a tap on one of two foes near it aims at the one nearest the tap, whatever their order', () => {
+  const feet = { x: 0, y: 0, z: 0 };
+  const [first, tapped] = [
+    { x: 2, y: -4, z: 0 },
+    { x: 0, y: -3, z: 0 },
+  ];
+  near(aimOf(feet, { x: 0, y: -3 }, [first, tapped], 0, null, false)!.bearing, bearingTo(feet, tapped));
+  near(aimOf(feet, { x: 0, y: -3 }, [first, tapped], 0, null, true)!.bearing, bearingTo(feet, tapped));
+});

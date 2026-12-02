@@ -60,10 +60,9 @@ export function placeNode(view: HudView, title: string, kind: string): Node | nu
   const kindWords = view.map
     ? { words: kind, size: kindSize, tracking: 2 / kindSize }
     : { words: kind.toUpperCase(), size: kindSize, tracking: 3 };
-  // A phone held upright stands it at its top right, beside the vitals in the left half; sideways at the top left
-  // under the vitals, over the stick's zone, the top right being the top's buttons' (`phoneLayout.ts`). Laid for the
-  // left hand, held upright it stands to the left (in the column at the left, `phoneRail.ts`), and sideways at the top
-  // right under the top's buttons, the column at the left taking the room under the vitals.
+  // A phone stands it in the column at the right (`phoneRail.ts`), clear of the vitals' buffs; laid for the left hand,
+  // held upright it stands to the left (in the column at the left), and sideways at the top right under the top's
+  // buttons, the column at the left taking the room under the vitals.
   const sideways = PHONE.on && view.width > view.height;
   const right = PHONE.on && PHONE.left ? sideways : view.fight && !sideways;
   const align = right ? 'end' : 'start';

@@ -239,6 +239,9 @@ export class PhoneControls {
   private ui: Interface | null = null;
   /** The interface's pixels a phone's CSS pixel of a button takes (`unitOf`). */
   private unit = 1;
+  /** The controls of the buttons last `held` by a finger slid onto them, not one that went down there: held, never
+   *  pressed (`Input.buttonsSlid`). */
+  slid: ReadonlySet<Action> = new Set();
   /** What the gesture finger's taps, swipes and holds leave drawn where they land, fed each frame. */
   readonly gestures = new GestureMarks();
 
@@ -260,13 +263,18 @@ export class PhoneControls {
   held(taken: readonly Taken[]): ReadonlySet<Action> {
     const ui = this.ui;
     const held = new Set<Action>();
+    const slid = new Set<Action>();
+    this.slid = slid;
     // Off a phone no button is laid: any still held is let go (a brace held as the phone stopped playing as one).
     if (!PHONE.on) this.presses.letGoAll();
     if (!ui || !PHONE.on) return held;
     // Every drawn button's press, the sea's among them, is read here once a frame, before the input reads its own.
     this.presses.frame(taken, (id) => ui.boxOf(id), ui.inward);
-    for (const button of this.laid)
-      if (button.held ? this.presses.isHeld(button.id) : this.presses.isPressed(button.id)) held.add(button.action);
+    for (const button of this.laid) {
+      const pressed = this.presses.isPressed(button.id);
+      if (button.held ? this.presses.isHeld(button.id) : pressed) held.add(button.action);
+      if (button.held && !pressed && this.presses.isHeld(button.id)) slid.add(button.action);
+    }
     return held;
   }
 
