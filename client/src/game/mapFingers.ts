@@ -15,6 +15,8 @@ import { pressNode } from './gearNodes.ts';
 
 /** The press that shows or hides the held map's legend on a phone, which has no key for it. */
 export const LEGEND_PRESS = 'map-legend';
+/** What the legend's press says, the legend hidden and shown. */
+const LEGEND_WORDS = ['Show the legend', 'Hide the legend'] as const;
 
 /** A pinch: the fingers down, each where it is now. */
 export class Pinch {
@@ -143,8 +145,10 @@ export function legendLayer(map: () => HeldMap | null): (ui: Interface) => Child
     const [width, height] = [ui.size.width / ui.inward, ui.size.height / ui.inward];
     const band = mapBand(width, height);
     const { ink, sprite } = stageOf({ width, height, band });
-    const said = held.legend.shown ? 'Hide the legend' : 'Show the legend';
-    const press = pressNode(LEGEND_PRESS, said, 'button', '', 1);
+    const said = LEGEND_WORDS[held.legend.shown ? 1 : 0];
+    // One width either way, as wide as the wider words and its padding.
+    const wide = Math.ceil(Math.max(...LEGEND_WORDS.map((words) => ui.renderer.measure(words, 1)))) + 2 * 16;
+    const press = { ...pressNode(LEGEND_PRESS, said, 'button', '', 1), width: wide, alignX: 'center' as const };
     // Floated to the screen alone, so nothing round it takes the pointer from the map. Upright under the map's corner
     // on the side away from the stick; sideways, whose foot is the home bar's, beside the parchment that side, over
     // the gauntlet holding it.
