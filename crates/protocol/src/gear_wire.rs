@@ -48,10 +48,10 @@ pub const GRANT_NAMED: u8 = 31;
 pub const GRANT_ITEM: u8 = 32;
 pub const GRANT_MATERIALS: u8 = 33;
 pub const GRANT_XP: u8 = 34;
-/// A status granted: its number (combat's) in `slot`, on the player (0) or every foe (1) in `node`, and its ticks in
-/// `count`, 0 for its own time.
+/// A status granted, never Tempest or Lashes, which come only with their Anima's cast: its number (combat's) in
+/// `slot`, on the player (0) or every foe (1) in `node`, and its ticks in `count`, 0 for its own time.
 pub const GRANT_STATUS: u8 = 35;
-/// The Test Ground's grant of the Anima full and both Tenets ready.
+/// The Test Ground's grant of the Anima full, unless one is out, and both Tenets ready.
 pub const GRANT_ARTS: u8 = 36;
 /// The Ranged loadout's ammunition set to `count` parts of `gear::ammo::AMMO_FULL`.
 pub const GRANT_AMMO: u8 = 37;

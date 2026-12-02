@@ -216,10 +216,14 @@ fn act<B: Near + ?Sized>(
     pulled: bool,
 ) -> Option<Happening> {
     let input = &intent.combat;
-    // An Anima taking hold takes the hands: a guard, its parry or a draw in them ends at once (`anima.rs`).
-    if anima::holds_hands(next)
-        && matches!(next.action, Action::Guard { .. } | Action::Parry { .. } | Action::Draw { .. })
-    {
+    // An Anima taking hold takes the hands: a guard, its parry or a draw in them ends at once, and aloft a weapon's
+    // swing too, its blow never landing; under the Lashes a swing lands as a crack (`anima.rs`).
+    let ends = match next.action {
+        Action::Guard { .. } | Action::Parry { .. } | Action::Draw { .. } => anima::holds_hands(next),
+        Action::Attack(_) => anima::aloft(next),
+        _ => false,
+    };
+    if ends {
         next.action = Action::Idle;
     }
     if dodge_leaves(&next.action) && next.kept.dodge > 0 && can_dodge(next, intent.controls, around) {

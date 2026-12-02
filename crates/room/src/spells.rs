@@ -103,15 +103,15 @@ pub(crate) struct Spells {
     out: Vec<PlayerId>,
     pub linked: std::collections::BTreeMap<FighterId, f64>,
     pub kept: std::collections::BTreeMap<String, (crate::Casting, u8, u64)>,
-    beats: std::collections::BTreeMap<PlayerId, u64>,
+    pub beats: std::collections::BTreeMap<PlayerId, u64>,
     cracking: std::collections::BTreeMap<PlayerId, Spell>,
     pub owed: std::collections::BTreeSet<PlayerId>,
 }
 
 /// A spell as every player sees it: its number, its kind (1 Tempest to 9 Vanish's veil, 10 a Tempest's orb, 11 a lash's
 /// crack), its caster, its Art, where it is, where it heads (a Dawnflare's end, Arc Lash's or a crack's reach ahead),
-/// the foe it seeks or a crack struck first, the ticks it has lasted of its life, and how far it reaches (a ring's or a
-/// well's radius, a cone's or a crack's length).
+/// the foe it seeks or the struck foe nearest a crack's aim, the ticks it has lasted of its life, and how far it
+/// reaches (a ring's or a well's radius, a cone's or a crack's length).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SpellSeen {
     pub id: u32,

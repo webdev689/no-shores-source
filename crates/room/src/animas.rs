@@ -285,7 +285,7 @@ impl Room {
     /// A lash's crack, its blow landing: every living foe before the caster within its reach and cone struck as the
     /// Shadow Lashes it began under (`swung`), or those now held for a swing begun before they took hold, Exposed, and
     /// healing the caster its share of what it took (all with Hunger); what breaks there breaks; and the crack shown
-    /// from its fist to its reach, at the first foe it struck.
+    /// from its fist to its reach, at the struck foe nearest the aim.
     pub(crate) fn crack(&mut self, caster: PlayerId, fighter: &Fighter, attack: &Attack) {
         let begun_under = self.spells.cracking.remove(&caster);
         let Some(lash) = begun_under.or_else(|| self.lashes_of(caster).cloned()) else { return };
