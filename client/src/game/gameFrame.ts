@@ -479,7 +479,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // to be bound, from the sheet or Settings, the interface hears nothing that would press behind it.
     const bound = binding();
     const over = { window: windowUp, binding: bound, sheet: hud.controls.takesKeys };
-    const tookWheel = ui.hear(seconds, !input.locked && !bound, interfaceKeys(playing.flow.mode, over));
+    const keys = interfaceKeys(playing.flow.mode, over);
+    const tookWheel = ui.hear(seconds, input.pointerFree && !bound, keys, input.owed);
     const top = hud.controls.open
       ? 'sheet'
       : gearTakesKeys()

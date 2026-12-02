@@ -115,7 +115,10 @@ export class Input {
   /** What the pad's buttons acted as when a window took them, let go at the next frame. */
   private letGo = new Set<string>();
   private readonly padHeard = new Set<(pressed: ReadonlySet<Action>, buttons: ReadonlySet<string>) => void>();
-  private readonly shutHeard = new Set<() => void>();
+  private readonly framed = new Set<() => void>();
+  /** Whether the pointer's lock is owed (`lookRound.ts`): asked for and not yet given, the pointer is hidden and the
+   *  world's, its moves look round, and its presses are not the game's controls until the lock is taken. */
+  owed = false;
   /** Where the player is, whose binds say which of the pad's buttons wait to be told a tap from a hold. */
   context: Context = 'foot';
   /** The pad's part of the last frame alone, for what hears the keys as they come and the pad each frame. */
@@ -162,8 +165,9 @@ export class Input {
     addEventListener('auxclick', (event) => {
       if (this.locked) event.preventDefault();
     });
+    // Moves look round while the pointer is locked, or hidden while its lock is owed.
     addEventListener('mousemove', (event) => {
-      if (!this.locked) return;
+      if (!this.locked && !this.owed) return;
       this.lookX += event.movementX;
       this.lookY += event.movementY;
     });
@@ -187,16 +191,21 @@ export class Input {
     void this.canvas.requestPointerLock();
   }
 
-  /** Says which window is up over the game (`top`, null for none): the pad's buttons are then the window's, and a
-   *  button held as one opens, closes or gives way to another does nothing more until it is let go; what it acted as
-   *  is let go at once. */
+  /** Whether the pointer is the interface's: neither locked nor owed to the world. */
+  get pointerFree(): boolean {
+    return !this.locked && !this.owed;
+  }
+
+  /** Says, each frame, which window is up over the game (`top`, null for none): the pad's buttons are then the
+   *  window's, and a button held as one opens, closes or gives way to another does nothing more until it is let go;
+   *  what it acted as is let go at once. */
   window(top: string | null): void {
-    if (top === this.windowUp) return;
-    const shut = top === null;
-    this.windowUp = top;
-    for (const name of this.pad.staleNow()) this.letGo.add(name);
-    this.running = false;
-    if (shut) for (const listener of this.shutHeard) listener();
+    if (top !== this.windowUp) {
+      this.windowUp = top;
+      for (const name of this.pad.staleNow()) this.letGo.add(name);
+      this.running = false;
+    }
+    for (const listener of this.framed) listener();
   }
 
   /** Whether a window is up over the game (`window`). */
@@ -204,9 +213,9 @@ export class Input {
     return this.windowUp !== null;
   }
 
-  /** Hears the last window over the game close. */
-  onShut(listener: () => void): void {
-    this.shutHeard.add(listener);
+  /** Hears each frame, once the game has said which window is up over it (`window`). */
+  onWindow(listener: () => void): void {
+    this.framed.add(listener);
   }
 
   /** Hears the controls the pad pressed each frame, a window's own among them while one is up, and the names of
@@ -255,7 +264,8 @@ export class Input {
       lookY: this.lookY,
       wheel: this.wheel,
       // Played on the pad, the game has its controls without the pointer: a pad's press is never a click on the page.
-      locked: this.locked || BINDS.device === 'pad',
+      // A lock owed is the view's too: the pointer is hidden and its moves look round.
+      locked: this.locked || this.owed || BINDS.device === 'pad',
     };
     this.padAlone = {
       ...IDLE,

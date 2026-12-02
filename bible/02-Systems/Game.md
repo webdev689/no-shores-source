@@ -17,6 +17,7 @@ code:
   - client/src/combat/arrivals.ts#Arrivals
   - client/src/game/gameBoot.ts#bootGame
   - client/src/game/gameFrame.ts#startFrames
+  - client/src/game/lookRound.ts#listenForLook
   - client/src/game/pageWaters.ts#watersOnce
   - client/src/game/flow.ts#next
   - client/src/game/travel.ts#startTravel
@@ -257,11 +258,14 @@ third person, the forge's figure and the first person's hands, and the Test Grou
   0.3 m over the ground, with the Test Ground's 50-degree view. The player's own Anima pushes it in as it is
   released, with a frame of its element round the screen ([[Arts]]).
 - **The world goes on.** The body is stepped every frame, with the pointer locked or not; while a menu is open,
-  with nothing pressed. Click the view to look round with the mouse; the last window over the game shut where the
-  mouse looks round (on foot, walking a deck, a scene of the story that wants it) takes the mouse back at once, the
-  keys and mouse played last (`Input.onShut`). A browser lets a page take it only a few seconds after a press, and
-  Escape is none, so a window shut with Escape after a while is refused it: the lock is then owed, and taken at the
-  player's next key but Escape with no window up (`lookRound.ts`); the [[Desktop App]] takes it for the page.
+  with nothing pressed. Click the view to look round with the mouse. Coming back from any screen to where the mouse
+  looks round (on foot with no map up, walking a deck, a scene of the story that wants it), as a window or the chat
+  shuts, the held map or the dungeon's is lowered, the player rises or arrives, takes the mouse back at once
+  ([[Leaving Any Screen Never Hands the Player the Pointer]]): `lookRound.ts` reads it each frame (`Input.onWindow`).
+  A browser lets a page take the lock without a press only where the page let it go itself, and Escape is no press,
+  so it may be refused: the lock is then owed (`Input.owed`), the pointer hidden and its moves looking round, and
+  taken at the next key but Escape, or the next click wherever it lands, with no window up. A pad's player is asked
+  for it only at a key, and a touch screen owes none; the [[Desktop App]] takes it for the page.
 - **The room.** The node's room is the authority, always. Alone, the room crate runs in the game's worker, ticked by its
   clock, on a node file made from the same window and boxes, as the sea's does ([[Server]]); online, the server's.
 - **The fight.** The player fights as on the Test Ground, by its keys and its modules ([[Combat]]): Z readies the

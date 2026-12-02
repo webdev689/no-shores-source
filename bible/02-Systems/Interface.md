@@ -181,8 +181,9 @@ below).
   colours, the point it presses at its fingertip in the top left. The canvas wears it as its cursor, a picture at 1x
   and at 2x for a denser screen, never past 32 CSS pixels a side; while a mouse button is down over the canvas it
   shows its press frame at once, the finger drawn in, but not for a touch nor while the pointer is locked. A field
-  keeps the text caret, and while the pad's cursor is out the mouse's pointer is hidden. The World Editor keeps the
-  system's pointers.
+  keeps the text caret, and while the pad's cursor is out, or the pointer's lock is owed ([[Game]], "The world goes
+  on"), the mouse's pointer is hidden. A look asked for while the pointer is locked is worn as it is let go. The World
+  Editor keeps the system's pointers.
 - **Notices of what is obtained** (`obtained.ts`), after the reference's: a band across the foot of the view, over every
   layer (the menu's too) but the pad's cursor, edged at its top by a 2 px cyan line, a translucent grey under it (alpha
   0.72, the screen showing through, its line still 4.5:1 over white); in its middle a round icon in a cyan ring (a

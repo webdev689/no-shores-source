@@ -24,6 +24,8 @@ export class DrawnInterface {
   private framing = false;
   /** What a frame alone throws is reported, and the frames alone go on. */
   private readonly guard = new FrameGuard();
+  /** Whether the pointer is hidden: the world's while its lock is owed (`lookRound.ts`). */
+  private hidden = false;
 
   /** With `stack`, draws it alone each frame (the tap to start, while the world loads) until the game's frames
    *  begin hearing it. */
@@ -54,9 +56,11 @@ export class DrawnInterface {
   }
 
   /** Hears the events since the last frame, `seconds` ago; with the pointer `free` it can be pressed, and with `keys`
-   *  (a menu up) it takes the keys and the pad. Answers whether it took the wheel. */
-  hear(seconds: number, free: boolean, keys: boolean): boolean {
+   *  (a menu up) it takes the keys and the pad; a `hidden` pointer wears no cursor. Answers whether it took the
+   *  wheel. */
+  hear(seconds: number, free: boolean, keys: boolean, hidden = false): boolean {
     this.framing = true;
+    this.hidden = hidden;
     const taken = this.events.take();
     this.heardAt = performance.now();
     this.ui?.frame(this.view, taken, seconds, free, keys);
@@ -73,7 +77,7 @@ export class DrawnInterface {
     if (ui.reached) drawnReach();
     if (ui.pressed) drawnPress(this.heardAt);
     ui.renderer.present(view.width, view.height);
-    this.events.sync(ui.typing, gauntletOver(ui.cursor));
+    this.events.sync(ui.typing, this.hidden ? 'none' : gauntletOver(ui.cursor));
   }
 
   /** A frame of `stack` alone, before the game's own frames, and the next asked for. */

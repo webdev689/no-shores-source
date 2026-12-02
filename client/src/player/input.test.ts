@@ -280,17 +280,39 @@ test('a side button comes to the game as a key of its name, heard with the point
   delete page['document'];
 });
 
-test('the last window over the game shutting is heard, so the mouse can look round again at once', () => {
+test('each frame the window over the game is said is heard, so the mouse can look round again as one shuts', () => {
   const { input, done } = padPage();
-  let shut = 0;
-  input.onShut(() => (shut += 1));
+  const heard: boolean[] = [];
+  input.onWindow(() => heard.push(input.covered));
   input.window('gear');
   input.window('sheet');
-  assert.equal(shut, 0, 'one window giving way to another');
   input.window(null);
   input.window(null);
-  assert.equal(shut, 1);
+  assert.deepEqual(heard, [true, true, false, false]);
   done();
+});
+
+test("a lock owed is the view's: the pointer's moves look round, its presses are no control, the interface's none", () => {
+  const page = globalThis as unknown as Record<string, unknown>;
+  const [heard, onCanvas] = [new Map<string, (event: unknown) => void>(), new Map<string, (event: unknown) => void>()];
+  Object.assign(page, {
+    addEventListener: (kind: string, run: (event: unknown) => void) => heard.set(kind, run),
+    document: { pointerLockElement: null },
+  });
+  const canvas = { addEventListener: (kind: string, run: (event: unknown) => void) => onCanvas.set(kind, run) };
+  const input = new Input(canvas as unknown as HTMLCanvasElement);
+  const event = { preventDefault: () => undefined };
+  const move = () => heard.get('mousemove')?.({ ...event, movementX: 5, movementY: 0 });
+  move();
+  assert.equal([input.frame().lookX, input.frame().locked, input.pointerFree].join(), '0,false,true', 'free');
+  input.owed = true;
+  move();
+  const owed = input.frame();
+  assert.equal([owed.lookX, owed.locked, input.pointerFree].join(), '5,true,false', 'its moves look round');
+  onCanvas.get('mousedown')?.({ ...event, button: 0 });
+  assert.equal(input.frame().pressed('guard'), false, 'the press that takes the lock guards not');
+  delete page['addEventListener'];
+  delete page['document'];
 });
 
 test("a press a waiting line takes is no other control's: Space jumps not, E uses not, the left button guards not", () => {
