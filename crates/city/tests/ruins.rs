@@ -49,7 +49,7 @@ fn of_the_nine_cities_only_the_port_cities_stand() {
 #[test]
 fn overlook_is_planned_as_it_was() {
     let (mut landmass, _) = land_of("continent-1");
-    let plan = city::settle(&mut landmass, &city::blocks::Blocks::default()).expect("plans").expect("a city");
+    let plan = city::settle(&mut landmass).expect("plans").expect("a city");
     assert!(!plan.ruined && plan.wrecks.is_empty());
     assert_eq!(plan.name, "Overlook");
     assert!(!plan.social.stations.is_empty(), "a port city keeps its counters");
@@ -61,15 +61,15 @@ fn overlook_is_planned_as_it_was() {
     assert_eq!(cabinet.count(), 1, "and the Cabinetmaker's");
     // The plan with its hub's bounty board, mail counter, Cabinetmaker's counter and homes, pinned: a port city's plan
     // must not change with the ruins.
-    assert_eq!(fingerprint(&plan), "cbf6bf001c31b2b1");
+    assert_eq!(fingerprint(&plan), "20cdb232f859c7ce");
 }
 
 #[test]
 fn a_ruin_keeps_its_site_and_breaks_what_stands_on_it() {
     let (landmass, city) = land_of("continent-6");
-    let blocks = city::blocks::Blocks::default();
-    let ruin = plan_as(&city, &landmass.surface, &blocks, true).expect("the ruin plans");
-    let port = plan_as(&city, &landmass.surface, &blocks, false).expect("the port plans");
+    let look = city::look_of(&landmass);
+    let ruin = plan_as(&city, &landmass.surface, look, true).expect("the ruin plans");
+    let port = plan_as(&city, &landmass.surface, look, false).expect("the port plans");
     // Its site and plan by the same rules: the land, its nodes and the plaza's floor stand where they were.
     assert_eq!(ruin.cells, port.cells);
     assert_eq!(ruin.pads, port.pads);
@@ -130,21 +130,21 @@ fn a_ruin_keeps_its_site_and_breaks_what_stands_on_it() {
     }
     assert!(ruin.works.iter().all(|solid| !matches!(solid.shape, Shape::Arch { .. })), "every gate breached");
     // The same every time, and pinned, so every machine lays the same ruin.
-    assert_eq!(ruin, plan_as(&city, &landmass.surface, &blocks, true).expect("the ruin plans again"));
+    assert_eq!(ruin, plan_as(&city, &landmass.surface, look, true).expect("the ruin plans again"));
     // Less its crystal, the ruin's plan is pinned apart: the crystal is all the Lattice adds to it.
     let mut bare = ruin.clone();
     bare.landmark.retain(|solid| solid.material != Material::Crystal);
     bare.works.retain(|solid| solid.material != Material::Crystal);
-    assert_eq!(fingerprint(&bare), "99480e5e99759ea5");
-    assert_eq!(fingerprint(&ruin), "fb749be070bccdbf");
+    assert_eq!(fingerprint(&bare), "4e8f81b62ebfd0ea");
+    assert_eq!(fingerprint(&ruin), "f802e88f6ad623f7");
 }
 
 #[test]
 fn a_ruin_is_overtaken_by_the_lattices_crystal_and_its_plaza_kept_clear() {
     let (landmass, city) = land_of("continent-6");
-    let blocks = city::blocks::Blocks::default();
-    let ruin = plan_as(&city, &landmass.surface, &blocks, true).expect("the ruin plans");
-    let port = plan_as(&city, &landmass.surface, &blocks, false).expect("the port plans");
+    let look = city::look_of(&landmass);
+    let ruin = plan_as(&city, &landmass.surface, look, true).expect("the ruin plans");
+    let port = plan_as(&city, &landmass.surface, look, false).expect("the port plans");
     let crystal = |solids: &[city::solids::Solid]| {
         solids.iter().filter(|solid| solid.material == Material::Crystal).copied().collect::<Vec<_>>()
     };
@@ -188,7 +188,7 @@ fn every_ruins_crown_stands_on_what_its_landmark_kept() {
             continue;
         }
         let landmass = land::landmass::generate(continent, edits).expect("the continent generates");
-        let ruin = plan_as(&city, &landmass.surface, &city::blocks::Blocks::default(), true).expect("the ruin plans");
+        let ruin = plan_as(&city, &landmass.surface, city::look_of(&landmass), true).expect("the ruin plans");
         let (crystal, kept): (Vec<&city::solids::Solid>, Vec<&city::solids::Solid>) =
             ruin.landmark.iter().partition(|solid| solid.material == Material::Crystal);
         let bodies: Vec<_> =

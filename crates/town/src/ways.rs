@@ -4,7 +4,7 @@
 
 use serde::Serialize;
 
-use crate::costs::{CELL_M, Grid};
+use crate::costs::Grid;
 use crate::hundredth;
 use crate::index::{Buckets, bounds};
 use crate::site::{Land, Site};
@@ -205,7 +205,7 @@ pub fn road_in(grid: &Grid, site: &Site, land: &impl Land, gate: [f64; 2], kind:
     // It starts at its gate, not at the middle of the cell the gate stands in.
     points[0] = [gate[0], gate[1], land.height(gate[0], gate[1])];
     let mut points: Vec<[f64; 3]> =
-        thinned(&points, CELL_M * 0.6, limit).iter().map(|point| on_ground(land, [point[0], point[1]])).collect();
+        thinned(&points, grid.cell() * 0.6, limit).iter().map(|point| on_ground(land, [point[0], point[1]])).collect();
     for _ in 0..3 {
         points = rounded(land, &points, limit);
     }

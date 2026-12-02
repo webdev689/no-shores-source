@@ -39,11 +39,9 @@ fn hub() -> &'static Hub {
         let continent = layout.continents.into_iter().find(|continent| continent.id == id).expect("the continent");
         let edits = land::edits::parse(&read(&format!("content/world/land/{id}.json"))).expect("the edits parse");
         let builders = bake::builders(&root).expect("the builders read");
-        let blocks = city::blocks::Blocks::from_index(&read("content/world/town/index.json"))
-            .expect("the town library's index reads");
         let mut landmass = land::landmass::generate(&continent, edits.clone()).expect("the continent generates");
-        let plan = city::settle(&mut landmass, &blocks).expect("its city settles").expect("Saltmere has a city");
-        let nodes = bake::nodes_of(&continent, edits, &blocks, &builders).expect("the continent bakes");
+        let plan = city::settle(&mut landmass).expect("its city settles").expect("Saltmere has a city");
+        let nodes = bake::nodes_of(&continent, edits, &builders).expect("the continent bakes");
         let node = nodes.into_iter().find(|node| node.id == "overlook-social").expect("Overlook's hub bakes");
         Hub {
             plan,

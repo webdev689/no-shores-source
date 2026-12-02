@@ -52,8 +52,6 @@ fn fails_on(only: &str) -> Vec<(String, &'static str, String)> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let read = |path: &str| std::fs::read_to_string(root.join(path)).expect("the world's files are in the repository");
     let world = world::layout::parse(&read("content/world/layout.json")).expect("the layout parses");
-    let city = city::blocks::Blocks::from_index(&read("content/world/town/index.json"))
-        .expect("the town library's index reads");
     let wanted = [
         ("Test Ledge", RunKind::Ledge, RunPlace::Rock),
         ("Test Gorge", RunKind::Gorge, RunPlace::Beyond),
@@ -74,7 +72,7 @@ fn fails_on(only: &str) -> Vec<(String, &'static str, String)> {
             builders.briefs.0.insert(node.id.clone(), brief);
         }
         let mut landmass = land::landmass::generate(&continent, edits).expect("the continent generates");
-        city::settle(&mut landmass, &city).expect("its city settles");
+        city::settle(&mut landmass).expect("its city settles");
         let layouts = layout::settle::settle(&mut landmass, &builders.book, &builders.briefs);
         let ground = &landmass.surface;
         // No layout's floor is raised by another's sculpt, its wings and their fade too.

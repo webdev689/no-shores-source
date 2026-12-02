@@ -5,7 +5,6 @@
 #![allow(clippy::print_stdout, reason = "a command-line tool reports to the terminal")]
 
 use bake::{Builders, Listed, NodeFile, builders, ids_problem, lock, nodes_of};
-use city::blocks::Blocks;
 use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -36,16 +35,12 @@ fn read(path: &Path) -> Result<String, String> {
     std::fs::read_to_string(path).map_err(|error| format!("{}: {error}", path.display()))
 }
 
-fn every_node(
-    continents: Vec<(Continent, String)>,
-    blocks: &Blocks,
-    builders: &Builders,
-) -> Result<Vec<NodeFile>, String> {
+fn every_node(continents: Vec<(Continent, String)>, builders: &Builders) -> Result<Vec<NodeFile>, String> {
     let threads = std::thread::available_parallelism().map_or(1, usize::from).min(AT_ONCE);
     let baked = in_turn(continents, threads, &|(continent, text): (Continent, String)| {
         land::edits::parse(&text)
             .map_err(|error| format!("{}: {error}", continent.id))
-            .and_then(|edits| nodes_of(&continent, edits, blocks, builders))
+            .and_then(|edits| nodes_of(&continent, edits, builders))
     })?;
     let mut nodes = Vec::new();
     for each in baked {
@@ -101,8 +96,6 @@ fn bake() -> Result<String, String> {
     let root = root();
     let content = root.join("content/world");
     let layout = world::layout::parse(&read(&content.join("layout.json"))?).map_err(|error| error.to_string())?;
-    let town = content.join("town/index.json");
-    let blocks = if town.is_file() { Blocks::from_index(&read(&town)?)? } else { Blocks::default() };
     let builders = builders(&root)?;
     let mut continents = Vec::new();
     for continent in layout.continents {
@@ -112,7 +105,7 @@ fn bake() -> Result<String, String> {
         }
     }
     let landmasses = continents.len();
-    let mut nodes = every_node(continents, &blocks, &builders)?;
+    let mut nodes = every_node(continents, &builders)?;
     if let Some(problem) = ids_problem(&nodes) {
         return Err(problem);
     }

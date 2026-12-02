@@ -7,7 +7,7 @@ code:
   - crates/city/src/footprint.rs#Footprint
   - crates/city/src/terraces.rs#footings
   - crates/city/src/ways.rs#avenue
-  - crates/city/src/districts.rs#fill
+  - crates/city/src/districts.rs#Districts
   - crates/city/src/walls.rs#city_wall
   - crates/city/src/landmarks.rs#landmark
   - crates/city/src/landmarks_inland.rs#sun_dome

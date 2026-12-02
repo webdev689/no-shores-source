@@ -32,6 +32,7 @@ fn site(kind: Settlement, seed: u32) -> Site {
         reach: Reach::Radius(170.0),
         ways_in: vec![[0.0, -170.0], [-170.0, 0.0], [120.0, 120.0]],
         heart: Area { low: [-15.0, -15.0], high: [15.0, 15.0] },
+        heads: Vec::new(),
         keep_off: vec![Area { low: [-60.0, 30.0], high: [-35.0, 55.0] }],
         seed,
         kind,
@@ -48,6 +49,7 @@ fn small(kind: Settlement, seed: u32) -> Site {
         reach: Reach::Radius(90.0),
         ways_in: vec![[0.0, -90.0], [0.0, 90.0]],
         heart: Area { low: [-12.0, -12.0], high: [12.0, 12.0] },
+        heads: Vec::new(),
         keep_off: vec![],
         ..site(kind, seed)
     }

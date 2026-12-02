@@ -176,7 +176,7 @@ fn end_wall(frame: &Frame, across: [f64; 2], along: f64, bottom: f64, top: f64) 
 /// A block `width` wide leaned so its top runs straight from `top_from` over `from` to `top_to` over `to`, `vertical`
 /// metres deep under its top all along. Its foot reaches past its higher end by `vertical` x the slope's sine and
 /// cosine: under the ground or a wall there.
-fn leaned(from: [f64; 2], to: [f64; 2], [top_from, top_to]: [f64; 2], vertical: f64, width: f64) -> Solid {
+pub(crate) fn leaned(from: [f64; 2], to: [f64; 2], [top_from, top_to]: [f64; 2], vertical: f64, width: f64) -> Solid {
     let (east, south) = (to[0] - from[0], to[1] - from[1]);
     let run = (east * east + south * south).sqrt();
     let lean = libm::atan2(top_from - top_to, run);
@@ -196,7 +196,7 @@ fn leaned(from: [f64; 2], to: [f64; 2], [top_from, top_to]: [f64; 2], vertical: 
 }
 
 /// A piece's paving: a slab its pad's size, its top the pad's, leaned along its fall.
-fn paving(pad: &Pad) -> Solid {
+pub(crate) fn paving(pad: &Pad) -> Solid {
     let [west, north, east, south] = pad.bounds;
     let slab = match pad.fall {
         None => {
@@ -239,51 +239,6 @@ fn level_of(footings: &[Footing], (column, row): (usize, usize)) -> Option<f64> 
 
 fn step_between(from: (usize, usize), to: (usize, usize)) -> (isize, isize) {
     (to.0 as isize - from.0 as isize, to.1 as isize - from.1 as isize)
-}
-
-/// The ramp across the edge between two of an avenue's cells, `upper` standing higher: the road's width and the
-/// walls either side, along the road and centred on the edge.
-fn straight(site: &Avenues, upper: (usize, usize), lower: (usize, usize), laid: &mut Laid) {
-    let (Some(high), Some(low)) = (level_of(site.footings, upper), level_of(site.footings, lower)) else { return };
-    let rise = high - low;
-    let run = (RUN_PER_RISE * rise).clamp(SHORTEST_M, LONGEST_M);
-    // The frame on the upper cell's shared edge, from its road's flank: along runs across the road, across into it.
-    let bounds = site.grid.bounds(upper.0, upper.1);
-    let edge = edge_frame(bounds, step_between(upper, lower), 0);
-    let half_width = ROAD_M / 2.0 + WALL_M;
-    let flank = CELL_M / 2.0 - half_width;
-    // Along the road: a frame whose along runs from the lower end of the ramp to its upper end.
-    let mouth = edge.at(0.0, flank);
-    let road = Frame { origin: mouth, inward: edge.along, along: edge.inward };
-    let width = [0.0, 2.0 * half_width];
-    let middle = (high + low) / 2.0;
-    let pad = road.pad(width, [-run / 2.0, run / 2.0], low, high);
-    if site.over.iter().chain([&site.plaza]).any(|&over| overlaps(pad.bounds, over)) {
-        return;
-    }
-    let centre = |along: f64, level: f64| {
-        let [east, south] = road.at(half_width, along);
-        [east, south, level]
-    };
-    laid.ramps.push(Ramp {
-        piece: Piece::Ramp,
-        pad,
-        slope: rise / run,
-        line: [centre(run / 2.0, high), centre(-run / 2.0, low)],
-    });
-    for side in [WALL_M / 2.0, 2.0 * half_width - WALL_M / 2.0] {
-        // In the upper cell a cutting, its wall's top flush with the lawn; in the lower an embankment, parapeted.
-        laid.works.push(upright(&road, side, [0.0, run / 2.0], middle - SINK_M, high));
-        laid.works.extend(sloped_wall(&road, side, [0.0, -run / 2.0], [middle, low], low));
-    }
-    let along = |point: [f64; 2]| if edge.along[0] == 0.0 { point[1] } else { point[0] };
-    let ends = [along(edge.at(0.0, flank)), along(edge.at(0.0, flank + 2.0 * half_width))];
-    laid.cuts.push(Cut {
-        middle: edge.at(0.0, CELL_M / 2.0),
-        north_south: edge.along[0] == 0.0,
-        span: ends,
-        top: None,
-    });
 }
 
 /// The flight from the harbour avenue's first cell down to the quay, a pier's width, straight out from the cell's edge
@@ -498,14 +453,13 @@ fn switchback_walls(
     walls
 }
 
-/// Every avenue's ramps: across each edge between two of its cells standing `LEAST_RISE_M` or more apart, once
-/// however many avenues share it, then its switchback where it meets the landmark's cells.
+/// Every avenue's flights: the harbour avenue's down from its forecourt to the quay, and each avenue's switchback up
+/// from its forecourt at the landmark's foot to the platform, once a forecourt; each with its paving.
 #[must_use]
 pub fn lay(site: &Avenues) -> Laid {
     let mut laid = Laid::default();
-    let mut edges = BTreeSet::new();
     let mut heads = BTreeSet::new();
-    let avenue = |cell: (usize, usize)| site.uses[index(cell.0, cell.1)] == Use::Avenue;
+    let forecourt = |cell: (usize, usize)| site.uses[index(cell.0, cell.1)] == Use::Forecourt;
     for (avenue_number, cells) in site.avenues.iter().enumerate() {
         if let (Some(harbour), Some(&start)) = (&site.harbour, cells.first())
             && harbour.avenue == avenue_number
@@ -514,24 +468,47 @@ pub fn lay(site: &Avenues) -> Laid {
         }
         for pair in cells.windows(2) {
             let (here, next) = (pair[0], pair[1]);
-            if avenue(here) && site.uses[index(next.0, next.1)] == Use::Landmark {
+            if forecourt(here) && site.uses[index(next.0, next.1)] == Use::Landmark {
                 if heads.insert(here) {
                     switchback(site, here, next, &mut laid);
                 }
                 break;
             }
-            if !(avenue(here) && avenue(next)) || !edges.insert((here.min(next), here.max(next))) {
-                continue;
-            }
-            let (Some(a), Some(b)) = (level_of(site.footings, here), level_of(site.footings, next)) else { continue };
-            if (a - b).abs() >= LEAST_RISE_M {
-                let (upper, lower) = if a > b { (here, next) } else { (next, here) };
-                straight(site, upper, lower, &mut laid);
-            }
         }
     }
     laid.works.extend(laid.ramps.iter().map(|ramp| paving(&ramp.pad)));
     laid
+}
+
+/// The ramp a road comes onto its forecourt by: from where it crosses the cell's edge (`cut`), at the ground's level
+/// there (`edge`), straight in to the forecourt's `level`, six metres to the metre of rise, as wide as its cut. None
+/// where the two stand within `LEAST_RISE_M`, which the pad's blend walks.
+#[must_use]
+pub fn onto(cell: [f64; 4], level: f64, cut: &Cut, edge: f64) -> Option<Ramp> {
+    let rise = (edge - level).abs();
+    if rise < LEAST_RISE_M {
+        return None;
+    }
+    let run = (RUN_PER_RISE * rise).clamp(SHORTEST_M, LONGEST_M);
+    let [west, north, east, south] = cell;
+    let [low, high] = cut.span;
+    let across = (low + high) / 2.0;
+    // From the edge crossed inward: its bounds, which end stands at the edge, and the line's ends.
+    let (bounds, from_edge_first, ends) = if cut.north_south {
+        let from_west = (cut.middle[0] - west).abs() < (cut.middle[0] - east).abs();
+        let x = if from_west { [west, west + run] } else { [east - run, east] };
+        ([x[0], low, x[1], high], from_west, [[x[0], across], [x[1], across]])
+    } else {
+        let from_north = (cut.middle[1] - north).abs() < (cut.middle[1] - south).abs();
+        let y = if from_north { [north, north + run] } else { [south - run, south] };
+        ([low, y[0], high, y[1]], from_north, [[across, y[0]], [across, y[1]]])
+    };
+    let (first, last) = if from_edge_first { (edge, level) } else { (level, edge) };
+    let fall = if cut.north_south { Fall::East(last) } else { Fall::South(last) };
+    let pad = Pad { bounds, level: first, fall: Some(fall) };
+    let (top, bottom) = if first > last { (0, 1) } else { (1, 0) };
+    let at = |end: usize| [ends[end][0], ends[end][1], [first, last][end]];
+    Some(Ramp { piece: Piece::Ramp, pad, slope: rise / run, line: [at(top), at(bottom)] })
 }
 
 #[cfg(test)]

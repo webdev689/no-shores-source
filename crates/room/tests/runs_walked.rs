@@ -129,12 +129,10 @@ fn zones_of(id: &str, cut: bool) -> Vec<Zone> {
         cut_zones::briefs(&mut builders.briefs);
     }
     let edits = land::edits::parse(&text).expect("the edits parse");
-    let city = city::blocks::Blocks::from_index(&read("content/world/town/index.json"))
-        .expect("the town library's index reads");
     let mut landmass = land::landmass::generate(&continent, edits.clone()).expect("the continent generates");
-    city::settle(&mut landmass, &city).expect("its city settles");
+    city::settle(&mut landmass).expect("its city settles");
     let layouts = layout::settle::settle(&mut landmass, &builders.book, &builders.briefs);
-    let nodes = bake::nodes_of(&continent, edits, &city, &builders).expect("the continent bakes");
+    let nodes = bake::nodes_of(&continent, edits, &builders).expect("the continent bakes");
     layouts
         .iter()
         .map(|laid| {

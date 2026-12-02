@@ -52,7 +52,18 @@ pub fn grow(site: &Site, land: &impl Land, district_at: impl Fn([f64; 2]) -> Dis
     };
     // a small place has one path, in from its first way in
     let gates = if gathered { &site.ways_in[..] } else { &site.ways_in[..site.ways_in.len().min(1)] };
-    let mut roads: Vec<Way> = gates.iter().filter_map(|&gate| road_in(&grid, site, land, gate, kind_in)).collect();
+    let mut roads: Vec<Way> = gates
+        .iter()
+        .enumerate()
+        .filter_map(|(number, &gate)| match site.heads.get(number) {
+            Some(&head) => {
+                // its head is its heart, no longer ground it keeps off
+                let keep_off = site.keep_off.iter().copied().filter(|&area| area != head).collect();
+                road_in(&grid, &Site { heart: head, keep_off, ..site.clone() }, land, gate, kind_in)
+            }
+            None => road_in(&grid, site, land, gate, kind_in),
+        })
+        .collect();
     if site.kind == Settlement::Hamlet && roads.len() >= 2 {
         // a hamlet's spine: in from its first way in to its green, and on out to its second
         let second = roads.remove(1);
@@ -66,7 +77,11 @@ pub fn grow(site: &Site, land: &impl Land, district_at: impl Fn([f64; 2]) -> Dis
     // Streets off the roads, then lanes off the streets: each off its parent's samples, both sides, square to it. A
     // hamlet has no roads, and lanes only where it is large; the small places have their paths alone.
     let pairs: &[(WayKind, WayKind, usize)] = match site.kind {
-        Settlement::Town => &[(WayKind::Road, WayKind::Street, 2), (WayKind::Street, WayKind::Lane, 4)],
+        Settlement::Town => &[
+            (WayKind::Road, WayKind::Street, 2),
+            (WayKind::Street, WayKind::Lane, 4),
+            (WayKind::Lane, WayKind::Lane, 4),
+        ],
         Settlement::Hamlet if site.reach.most() >= HAMLET_LANES_M => &[(WayKind::Street, WayKind::Lane, 4)],
         _ => &[],
     };

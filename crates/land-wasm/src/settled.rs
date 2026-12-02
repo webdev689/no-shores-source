@@ -4,7 +4,6 @@
 
 use super::{OPEN, hand_over, header_of, read};
 use city::Plan;
-use city::blocks::Blocks;
 use land::landmass::Landmass;
 use layout::Layout;
 use layout::book::{Book, Measure, TownBlock};
@@ -13,11 +12,10 @@ use serde_json::{Value, json};
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 
-/// The town blocks the open landmass was opened with, what its layouts are built with, its city's plan, or why it
+/// What the open landmass's layouts are built with, its city's plan, or why it
 /// could not be planned, and its layouts.
 #[derive(Debug, Default)]
 struct Settled {
-    blocks: Blocks,
     book: Book,
     briefs: Briefs,
     plan: Option<Plan>,
@@ -27,11 +25,6 @@ struct Settled {
 
 thread_local! {
     static CITY: RefCell<Settled> = RefCell::new(Settled::default());
-}
-
-/// The town blocks a request names: its `town`, the town library's index's JSON, or no blocks for none.
-pub fn blocks_from(request: &Value) -> Result<Blocks, String> {
-    if request["town"].is_null() { Ok(Blocks::default()) } else { Blocks::from_index(&request["town"].to_string()) }
 }
 
 /// What a request gives the layouts to build with: `townBlocks`, the town library's block files' lists; `forged`, the
@@ -75,11 +68,11 @@ pub fn book_from(request: &Value) -> Result<(Book, Briefs), String> {
     Ok((book, briefs))
 }
 
-/// Keeps the blocks a newly opened landmass's city is filled with, and what its layouts are built with.
-pub fn keep_blocks(blocks: Blocks, book: Book, briefs: Briefs) {
+/// Keeps what a newly opened landmass's layouts are built with.
+pub fn keep_builders(book: Book, briefs: Briefs) {
     CITY.with(|city| {
         let mut city = city.borrow_mut();
-        (city.blocks, city.book, city.briefs) = (blocks, book, briefs);
+        (city.book, city.briefs) = (book, briefs);
     });
 }
 
@@ -88,7 +81,7 @@ pub fn settle(landmass: &mut Landmass) {
     CITY.with(|city| {
         let mut city = city.borrow_mut();
         let id = landmass.edits.city.as_ref().map(|city| city.id.clone()).unwrap_or_default();
-        match city::settle(landmass, &city.blocks) {
+        match city::settle(landmass) {
             Ok(plan) => (city.plan, city.problem) = (plan, None),
             Err(error) => (city.plan, city.problem) = (None, Some((id, error))),
         }
@@ -257,16 +250,15 @@ mod tests {
         let continent = world.continents.into_iter().find(|continent| continent.id == "continent-1").unwrap();
         let edits = land::edits::parse(&read("content/world/land/continent-1.json")).unwrap();
         let builders = bake::builders(&root).unwrap();
-        let blocks = Blocks::from_index(&read("content/world/town/index.json")).unwrap();
         let mut landmass = land::landmass::generate(&continent, edits).unwrap();
-        keep_blocks(blocks.clone(), builders.book.clone(), builders.briefs.clone());
+        keep_builders(builders.book.clone(), builders.briefs.clone());
         settle(&mut landmass);
         let mut baked = land::landmass::generate(
             &continent,
             land::edits::parse(&read("content/world/land/continent-1.json")).unwrap(),
         )
         .unwrap();
-        city::settle(&mut baked, &blocks).unwrap();
+        city::settle(&mut baked).unwrap();
         let layouts = layout::settle::settle(&mut baked, &builders.book, &builders.briefs);
         for id in bake::EVENT_ZONES {
             let laid = layouts.iter().find(|layout| layout.id == id).unwrap();
@@ -302,11 +294,10 @@ mod tests {
         assert_eq!(briefs, builders.briefs);
         let world = world::layout::parse(&read("content/world/layout.json")).unwrap();
         let continent = world.continents.into_iter().find(|continent| continent.id == "continent-2").unwrap();
-        let town = Blocks::from_index(&read("content/world/town/index.json")).unwrap();
         let lay = |book: &Book, briefs: &Briefs| {
             let edits = land::edits::parse(&read("content/world/land/continent-2.json")).unwrap();
             let mut landmass = land::landmass::generate(&continent, edits).unwrap();
-            city::settle(&mut landmass, &town).unwrap();
+            city::settle(&mut landmass).unwrap();
             layout::settle::settle(&mut landmass, book, briefs)
         };
         assert!(lay(&book, &briefs) == lay(&builders.book, &builders.briefs), "the page's layouts are the bake's");

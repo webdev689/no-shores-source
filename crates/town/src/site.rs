@@ -77,16 +77,13 @@ impl Reach {
         match self {
             Self::Radius(radius) => *radius,
             Self::Rays(rays) => {
-                let turn = std::f64::consts::TAU / rays.len() as f64;
-                let mut best = (f64::NEG_INFINITY, 0.0);
-                for (k, &ray) in rays.iter().enumerate() {
-                    let (sine, cosine) = land::exact::sin_cos(turn * k as f64);
-                    let dot = cosine * direction[0] + sine * direction[1];
-                    if dot > best.0 {
-                        best = (dot, ray);
-                    }
+                // the ray nearest its angle, the largest dot product, found without reading every ray
+                if rays.is_empty() {
+                    return 0.0;
                 }
-                best.1
+                let count = rays.len() as f64;
+                let turns = libm::atan2(direction[1], direction[0]) / std::f64::consts::TAU * count;
+                rays[(libm::round(turns).rem_euclid(count) as usize) % rays.len()]
             }
         }
     }
@@ -110,6 +107,9 @@ pub struct Site {
     pub ways_in: Vec<[f64; 2]>,
     /// The box its roads in end at: a city's plaza, a village's green.
     pub heart: Area,
+    /// Where each way in's road ends instead of the heart, by the ways in's order: a city's forecourts, each at the
+    /// foot of its own flight up to the heart. A way in past the list's end ends at the heart.
+    pub heads: Vec<Area>,
     /// Boxes nothing is grown on: a landmark, a plaza that is not its heart.
     pub keep_off: Vec<Area>,
     pub seed: u32,

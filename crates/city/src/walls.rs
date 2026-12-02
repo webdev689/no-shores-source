@@ -340,3 +340,28 @@ pub fn cut(walls: Vec<Solid>, cuts: &[Cut]) -> Vec<Solid> {
     }
     walls
 }
+
+/// The cut a way `width` wide makes coming onto a cell (west, north, east, south) through its edge: where it first
+/// crosses into the cell, a way's width and a metre each side of it. None for a way that never comes in from outside.
+#[must_use]
+pub fn entry(cell: [f64; 4], points: &[[f64; 3]], width: f64) -> Option<Cut> {
+    let [west, north, east, south] = cell;
+    let inside = |point: &[f64; 3]| point[0] >= west && point[0] <= east && point[1] >= north && point[1] <= south;
+    let first = points.iter().position(inside).filter(|&first| first > 0)?;
+    let (from, to) = (points[first - 1], points[first]);
+    // The edge it crosses: the one whose line the step meets latest coming in.
+    let share = |value: f64, start: f64, end: f64| {
+        if (end - start).abs() < 1e-9 { -1.0 } else { (value - start) / (end - start) }
+    };
+    let edges = [
+        (share(west, from[0], to[0]), [west, (north + south) / 2.0], true),
+        (share(east, from[0], to[0]), [east, (north + south) / 2.0], true),
+        (share(north, from[1], to[1]), [(west + east) / 2.0, north], false),
+        (share(south, from[1], to[1]), [(west + east) / 2.0, south], false),
+    ];
+    let (along, middle, north_south) =
+        edges.into_iter().filter(|edge| (0.0..=1.0).contains(&edge.0)).max_by(|a, b| a.0.total_cmp(&b.0))?;
+    let crossing = if north_south { from[1] + (to[1] - from[1]) * along } else { from[0] + (to[0] - from[0]) * along };
+    let half = width / 2.0 + 1.0;
+    Some(Cut { middle, north_south, span: [crossing - half, crossing + half], top: None })
+}
