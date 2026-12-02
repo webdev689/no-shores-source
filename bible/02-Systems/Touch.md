@@ -13,6 +13,10 @@ code:
   - client/src/ui/fingers.ts#Fingers
   - client/src/game/gearShell.ts#PHONE_VIEW
   - client/src/game/phoneSea.ts#FingerPresses
+  - client/src/game/phoneControls.ts#PhoneControls
+  - client/src/game/phoneNow.ts#startPhone
+  - client/src/ui/page.ts#playsAsPhone
+  - client/src/network/roomConnection.ts#RoomConnection
 ---
 # Touch
 
@@ -49,6 +53,19 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   nearest that way or the look within 45° and 40 m, else the foe fought, its pitch at the foe's chest; otherwise the
   look is the foe fought, the walk, or the way the figure faces. The stick's walk is told the movement rules ahead and
   to the right of the look, so a fighter backs off a foe it faces. A ring is laid on the foe fought, else 6 m ahead.
+- **The HUD on foot** (`phoneControls.ts`, `phoneNow.ts`). The stick is drawn where it acts (on foot, at the helm,
+  in a sea fight), under the thumb while held and faint where it waits. By the right thumb an arc of round buttons:
+  the Anima at the corner (76 px), the First Tenet beside it, the Second above-left and the drink above (54 px), each
+  wearing the Arts bar's face or the drink's charges and dimmed while it cannot act; riding, a boost takes the Anima's
+  place, and on a ledge or a wall its own Let go and Kick off. A tap on a weapon's row takes up that loadout, and on
+  the drawn one puts it away. At the top: Menu, Map, Chat, Horse (a whistle, or getting down in the saddle) and Ship
+  (the leave, held, its progress traced round its rim); fallen, Follow next under Respawn; a failed trip, Try again.
+  A tap on the use prompt (its cap "Tap") or within 70 px of what it offers uses it, and a hold there gathers or opens.
+  No key strip, crosshair or melee reticle stands, and no word names a key: the lessons, hints, footers and prompts
+  name the touch or the deed. Upright the vitals stand top left and the buttons top right, the right column (place,
+  status, notices, the tracker, giving way from its top) under the compass and toasts in the left half above the stick;
+  sideways the place name under the vitals and toasts between the stick and the column. The XP bar runs along the top.
+  The controls step aside under a window, the chat, the veil, a cutscene, and while a line of the dialogue box waits.
 - **The helm and the sea fight** (`phoneSea.ts`, `seaPointer.ts`, `seaScreen.ts`). At the helm and in a sea fight a
   stick's way presses only leant past the pad's half lean, heard as an amount below it, so steering a little off level
   never sets sail. A tap on the sea sails there in either view, as the PC's click plans its voyage; a brass ring and
@@ -67,6 +84,12 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   details), its lift pressing nothing; a tapped thing keeps its card shown. On a phone's view (under 600 px wide or
   480 tall, `PHONE_VIEW`) the menu stands 8 px from the edges, its tabs in two rows of four, the banner's Aurem under
   its words (no banner held sideways), the Character page's columns one over another and the Guild page one column.
+
+- **On the go** (`ui/page.ts`, `roomConnection.ts`). While the game plays as a phone the page keeps the screen awake
+  while it shows, and asks once, at a touch, for full screen where the browser grants it (an iPhone's way is the home
+  screen: the page opens full screen from there, with no overscroll, tap flash or held-finger menu). A room waiting to
+  rejoin tries at once when the page comes back to the front or the network comes back. A phone starts with half the
+  grass and no shadows until the player chooses in Settings.
 
 ## Limits
 

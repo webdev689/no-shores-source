@@ -38,3 +38,11 @@ are Claude's choices in building it, each the owner's to change; how it all work
 | The helm on a phone | A card over buttons by the right thumb in place of the console: the view, the map, sail on, stop or resume, dock or go ashore, manage, leave | The console covers the stick and runs past a 390 px view |
 | The sea fight's buttons | Hold fire while aiming, board when offered, brace while held, burst, one button cycling the shot | One button for the shot keeps the column short |
 | Buttons held while steering | Each pressed by the finger that lands on it, never by one slid onto it, let go as it lifts or the button goes | Steering and pressing at once never drops a press |
+| The right thumb's arc | The Anima at the corner, the First Tenet beside it, the Second above-left, the drink above; 54 px buttons, a 76 px Anima | The Tenets, used most, nearest the resting thumb |
+| The top's buttons | Menu, Map, Chat, Horse and Ship (the leave held, its progress round its rim); four to a row upright, one row sideways | A phone has no other way back to its ship, or to the map |
+| Crouch, the camera's keys, the controls sheet | Not offered on a phone; a ledge's Let go and a wall's Kick off are buttons | Nothing on foot needs crouching; the camera follows by itself; nothing binds by touch |
+| A hold on a usable thing | Holds Use (gathers, opens), decided as the finger lands | A hold there means the thing, not a guard |
+| Using by a tap | On the prompt, or within 70 px of what it offers | A thing is small on a phone |
+| When the controls step aside | Under a window, the chat, the veil, a cutscene, and while a line of dialogue waits | The box and the windows stand where the thumbs do |
+| The HUD's places | Upright: vitals left, buttons right, the right column giving way from its top so the tracker stands longest, toasts above the stick; sideways: the place under the vitals, toasts between the stick and the column; the XP bar at the top | Nothing under a thumb, and the quest in sight longest |
+| The screen and the network on the go | The screen kept awake while the game shows; full screen asked once at a touch; a waiting rejoin tried at once as the phone comes back or its network does | A phone is put away and taken out mid-game |
