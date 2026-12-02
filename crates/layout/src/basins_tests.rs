@@ -341,3 +341,59 @@ fn headstones_keep_out_of_what_stands_on_their_shelf() {
         );
     }
 }
+
+#[test]
+fn what_stands_in_a_turned_building_s_square_box_but_outside_its_walls_is_lifted_by_the_land_under_it() {
+    let (&model, _) = crate::book::plans().iter().next().expect("the plan library has a plan");
+    let turned = Seated { model, building: true, yaw: 45.0, ..building(offset(0.0, 0.0), 0.0) };
+    let corners = [[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]].map(|[across, deep]| {
+        let (_, _, half) = turned.frame();
+        turned.world([across * half[0], deep * half[1]])
+    });
+    let (west, east) = (
+        corners.iter().map(|at| at[0]).fold(f64::MAX, f64::min),
+        corners.iter().map(|at| at[0]).fold(f64::MIN, f64::max),
+    );
+    let (north, south) = (
+        corners.iter().map(|at| at[1]).fold(f64::MAX, f64::min),
+        corners.iter().map(|at| at[1]).fold(f64::MIN, f64::max),
+    );
+    let house = Seated { footprint: [west, north, east, south], ..turned };
+    // In the square box's corner, well outside the turned walls.
+    let corner = [west + 0.5, north + 0.5];
+    assert!(house.gap(corner) > 1.0, "the corner lies outside the walls");
+    let mut seating = Seating { buildings: vec![house.clone()], props: vec![prop(corner)], ..Seating::default() };
+    let platform = [AT[0], AT[1], AT[0], AT[1], 30.0, 0.2, 0.2];
+    let raised = |at: [f64; 2]| if house.gap(at) <= 0.0 { 4.0 } else { 3.0 };
+    seat_on_terraces(&mut seating, &[platform], &raised, &|_| true);
+    assert_eq!(seating.buildings[0].at[2], 14.0, "the house by the raise at its middle");
+    assert_eq!(seating.props[0].at[2], 13.0, "the prop outside its walls by the land under it");
+}
+
+#[test]
+fn a_hamlet_basin_with_many_quarters_lobes_toward_its_four_largest_alone() {
+    // Six quarters round the middle, the two smallest to the north-east and south.
+    let quarters: Vec<Quarter> = [
+        (offset(-90.0, 0.0), 30.0),
+        (offset(90.0, 0.0), 25.0),
+        (offset(60.0, -60.0), 5.0),
+        (offset(0.0, 90.0), 6.0),
+        (offset(-60.0, -60.0), 20.0),
+        (offset(-60.0, 60.0), 15.0),
+    ]
+    .into_iter()
+    .map(|(at, half)| Quarter { at, bounds: [at[0] - half, at[1] - half, at[0] + half, at[1] + half] })
+    .collect();
+    let seating = Seating { quarters: quarters.clone(), ..Seating::default() };
+    let basin = basin(&area(AreaKind::Hamlet, 175.0), &seating, &[], None, &mut draws());
+    assert_eq!(basin.lobes(), 4);
+    let toward = |at: [f64; 2]| {
+        basin.floors[1..].iter().any(|&[_, _, x2, y2, _]| {
+            let (off, lobe) = (distance(at, AT), distance([x2, y2], AT));
+            ((x2 - AT[0]) * (at[0] - AT[0]) + (y2 - AT[1]) * (at[1] - AT[1])) / (off * lobe) > 0.99
+        })
+    };
+    for (number, quarter) in quarters.iter().enumerate() {
+        assert_eq!(toward(quarter.at), ![2, 3].contains(&number), "the quarter at {:?}", quarter.at);
+    }
+}

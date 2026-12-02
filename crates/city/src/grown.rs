@@ -118,7 +118,7 @@ pub fn solid(stand: &Stand, before: Option<&Stand>) -> Solid {
         StandKind::Wall => block(z, high, Material::Stone),
         StandKind::Stairs => {
             // Its depth runs along the turned -z, from its door out toward its way: high at the door, unless the
-            // way's edge stands over the sill.
+            // land at its foot stands over the sill.
             let (sine, cosine) = land::exact::sin_cos(turn);
             let out = [-sine, cosine];
             let ends = [

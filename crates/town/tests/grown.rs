@@ -376,3 +376,39 @@ fn a_road_in_with_a_head_ends_on_it_and_off_every_other_head() {
         );
     }
 }
+
+#[test]
+fn a_road_in_keeps_off_what_its_search_kept_it_off_along_its_whole_line() {
+    // boxes across each road's straight line in, and a lake by the third's, so each road bends round them
+    let keep_off = vec![
+        Area { low: [-50.0, -110.0], high: [30.0, -90.0] },
+        Area { low: [-120.0, -45.0], high: [-95.0, 35.0] },
+        Area { low: [50.0, 35.0], high: [62.0, 80.0] },
+    ];
+    let site = Site { keep_off: keep_off.clone(), ..site(11) };
+    let land = (|_x: f64, y: f64| RISE * y, |x: f64, y: f64| x > 45.0 && (-100.0..55.0).contains(&y));
+    let town = grow(&site, &land, district);
+    let roads: Vec<&Way> = town.ways.iter().filter(|way| way.kind == WayKind::Road).collect();
+    assert_eq!(roads.len(), 3, "a road from every way in");
+    for road in roads {
+        // the search keeps the road's middle at cell centres half its width off; a diagonal step between two such
+        // centres may pass a metre nearer a box's corner
+        let clear = road.width / 2.0 - 1.0;
+        for pair in road.points.windows(2) {
+            let length = length(pair[1][0] - pair[0][0], pair[1][1] - pair[0][1]);
+            let reads = (length / 0.5).ceil().max(1.0) as usize;
+            for read in 0..=reads {
+                let share = read as f64 / reads as f64;
+                let at =
+                    [pair[0][0] + (pair[1][0] - pair[0][0]) * share, pair[0][1] + (pair[1][1] - pair[0][1]) * share];
+                if site.heart.contains(at) {
+                    continue;
+                }
+                for area in &keep_off {
+                    assert!(!area.grown(clear).contains(at), "a road at {at:?} within {clear} m of {area:?}");
+                }
+                assert!(!land.wet(at[0], at[1]), "a road at {at:?} on the lake");
+            }
+        }
+    }
+}

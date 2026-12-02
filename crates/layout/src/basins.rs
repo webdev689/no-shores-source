@@ -23,6 +23,8 @@ const FIELD_LONG: f64 = 1.8;
 /// How far a hamlet's lobe runs past its main bowl, and its half-width, metres.
 const LOBE_OUT_M: f64 = 56.0;
 const LOBE_HALF_M: f64 = 32.0;
+/// The most lobes a hamlet's bowl takes, toward its largest quarters, so rock stands between them.
+const LOBES_MOST: usize = 4;
 /// How far a ruin's broken bowl reaches past its main bowl, metres.
 const RUIN_OUT_M: f64 = 40.0;
 /// A terrace's level, a share of the massif's height: a graveyard's shelf, a keep's platform, a camp's.
@@ -187,10 +189,21 @@ fn field(area: &Area, axis: [f64; 2], corners: &[[f64; 2]]) -> [f64; 5] {
     [area.at[0] - east, area.at[1] - south, area.at[0] + east, area.at[1] + south, half]
 }
 
-/// A hamlet's main bowl and a lobe from it toward each of its quarters, so its ways out turn between rock.
+/// A hamlet's main bowl and a lobe from it toward each of its `LOBES_MOST` largest quarters within its reach, so its
+/// ways out turn between rock.
 fn lobed(area: &Area, seating: &Seating, held: f64, draw: &mut impl FnMut() -> f64) -> Vec<[f64; 5]> {
     let mut floors = vec![[area.at[0], area.at[1], area.at[0], area.at[1], held]];
-    for quarter in seating.quarters.iter().filter(|quarter| distance(quarter.at, area.at) <= area.radius) {
+    let within: Vec<&crate::seat::Quarter> =
+        seating.quarters.iter().filter(|quarter| distance(quarter.at, area.at) <= area.radius).collect();
+    let size = |quarter: &crate::seat::Quarter| {
+        let [west, north, east, south] = quarter.bounds;
+        (east - west) * (south - north)
+    };
+    let mut largest: Vec<usize> = (0..within.len()).collect();
+    largest.sort_by(|&first, &second| size(within[second]).total_cmp(&size(within[first])));
+    largest.truncate(LOBES_MOST);
+    largest.sort_unstable();
+    for quarter in largest.into_iter().map(|number| within[number]) {
         let off = distance(quarter.at, area.at);
         let toward = if off > 1e-6 {
             [(quarter.at[0] - area.at[0]) / off, (quarter.at[1] - area.at[1]) / off]
@@ -401,7 +414,7 @@ fn platform(
 }
 
 /// Rows of headstones along each of a graveyard's shelves, on the land as carved (`headstones`): every shelf holds
-/// graves, whatever its block stood there.
+/// graves, whatever its town grew there.
 pub fn graves(kit: &mut Kit, terraces: &[[f64; 7]], carved: &Sculpts) {
     let ramps: Vec<[[f64; 2]; 2]> =
         terraces.iter().filter(|terrace| terrace[5] == 0.0).map(|ramp| ends(*ramp)).collect();
@@ -492,22 +505,19 @@ pub fn seat_on_terraces(
             off <= half + TERRACE_EDGE_M || (off <= half * (1.0 + land::sculpts::WANDER) + TERRACE_EDGE_M && floor(at))
         })
     };
-    let mut lifted: Vec<([f64; 4], f64)> = Vec::new();
     let mut seated: Vec<(crate::seat::Seated, f64)> = Vec::new();
     for building in &mut seating.buildings {
         let middle = middle_of(building.footprint);
         if on(middle) {
             let by = raised(middle);
             building.at[2] += by;
-            lifted.push((building.footprint, by));
             seated.push((building.clone(), by));
         }
     }
-    let within = |[west, north, east, south]: [f64; 4], at: [f64; 2]| {
-        at[0] >= west && at[0] <= east && at[1] >= north && at[1] <= south
-    };
+    // What stands within a lifted building's turned box goes with it; anything else with the raise under it.
     let by_at = |at: [f64; 2]| {
-        lifted.iter().find(|(print, _)| within(*print, at)).map(|&(_, by)| by).or_else(|| on(at).then(|| raised(at)))
+        let owner = seated.iter().find(|(building, _)| building.gap(at) <= PAD_IN_M);
+        owner.map(|&(_, by)| by).or_else(|| on(at).then(|| raised(at)))
     };
     for pad in &mut seating.pads {
         // A building's pads stand under its turned footprint, each's middle in it and nearer it than any other.

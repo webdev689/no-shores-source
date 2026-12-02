@@ -45,8 +45,9 @@ squares, buildings, props, stands and quarters, every number to the hundredth.
    headings, a step costing more the steeper it climbs (1 + 40 x slope squared), 30 more past the way's steepest and 60
    more on water, and 3 m for each sixteenth of a turn, so a road climbs a hill in switchback legs. The grid's cells are
    6 m, wider for a city so its edge keeps within 150 cells of its middle. The way is thinned where its heights allow
-   and its corners cut where the cut climbs no steeper. A road is 16 m wide and climbs at most 0.12; a street 6 m and a
-   lane 3.5 m, both at most 0.22.
+   and its corners cut where the cut climbs no steeper, each only where the line stays off what its search kept it
+   off (what the site keeps off, by half the way's width, and water); elsewhere it keeps the searched points. A road is
+   16 m wide and climbs at most 0.12; a street 6 m and a lane 3.5 m, both at most 0.22.
 3. **The streets and lanes** (`streets.rs`): marched off each way every 32 m, 8 m a step, each step turned toward the
    contour as the ground steepens, as World 2.0's are; a march stops at water, past its steepest, at the reach, near
    another way, at the heart, at what the site keeps off, or at a district's border. Streets leave the roads, lanes
@@ -61,8 +62,8 @@ squares, buildings, props, stands and quarters, every number to the hundredth.
    way's edge. A kind no plot holds stands as a house, or the plot stays a garden.
 6. **The footings** (`footings.rs`): a building's floor stands 0.15 m under the highest ground beneath its walls, on a
    plinth where the ground under it spans 0.6 m or less and on a stone podium up to 6 m; past that its plot is a
-   garden. Stairs climb to a sill standing more than 0.4 m off its way, and where they would not fit before the way's
-   edge the plot is a garden.
+   garden. Stairs climb to a sill standing more than 0.4 m off the land before its door, their foot on the land where
+   they end, short of the edge the door fronts; where they would not fit before that edge the plot is a garden.
 7. **The yards** (`yards.rs`, `outposts.rs`): a market square of 24 by 20 m on ground spanning no more than 4 m, open
    on its way, with a well, stalls in two rows facing in and shops behind it and down both sides facing it; a
    hamlet's green with its well toward its edge; fields fenced on all four sides; graves in rows along the contour
@@ -117,7 +118,8 @@ once in memory (`plan_library.rs`) and written for the page ([[Town Library]]).
 - **A patrol area's village** ([[Layouts]]) grows from a site of its own: its middle, its reach, a way in toward each
   area its paths will join it to, and a seed of its name; the land off the section's dry claimed ground counts as wet.
   Each building is then seated on the land, turned to face its street with its rooms turned inside it. A hamlet on
-  heights climbs its hill street by street ([[A Hamlet on Heights Climbs Its Hill Street by Street]]).
+  heights climbs its hill street by street ([[A Hamlet on Heights Climbs Its Hill Street by Street]]): its lowest
+  lane a step over its main street, each lane further up the hill a step over the highest below it ([[Layouts]]).
 - **The page** draws the buildings as forged models from the plans, each footing with its house: near, the
   building's model carries four stone walls 9.5 m deep under its floor; further, a footing deeper than 3.5 m adds
   one stone mass. The ways and squares are painted on the land: a road and a market as paving, a street, a lane and a
@@ -130,8 +132,8 @@ once in memory (`plan_library.rs`) and written for the page ([[Town Library]]).
 
 - A road in over ground steeper everywhere than about 0.27 takes the least climbing way there is, steeper than a
   road's steepest.
-- The city's ground under its buildings is blended over 16 m, up to about half a metre from the land's own; wet
-  ground keeps the town up to 16 m off water.
+- The city's ground under its buildings is blended over 16 m, up to about half a metre from the land's own; wet ground
+  keeps the town up to 16 m off broad water, and its rivers are read from the land's own lines.
 - Water narrower than 2 m may slip between a plot's reads.
 - Steep ground leaves many plots as gardens, so a town on a steep hill stands fewer buildings.
 - The ways are painted only within 2.5 km of the eye, and follow the land under them, not their own heights.

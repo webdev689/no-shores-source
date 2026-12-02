@@ -9,7 +9,7 @@ use crate::Layout;
 use crate::book::Book;
 use crate::collide::{Box3, prop_boxes, to_centimetre};
 use crate::field::{distance, ring_holds};
-use crate::paths::off_line;
+use crate::paths::{Path, off_line};
 use crate::pieces::model::TENTS;
 use crate::seat::{Seated, streets};
 use land::exact::rand01;
@@ -105,6 +105,7 @@ fn walls_of(layout: &Layout) -> Vec<(&Seated, Kinds)> {
 fn vessels_of(layout: &Layout, ground: &Ground) -> Vec<Breakable> {
     let seed = land::exact::seed_of(0x5eed_0b0e, &layout.id);
     let mut laid: Vec<Breakable> = Vec::new();
+    let streets = streets(&layout.seating);
     for (nth, (seated, kinds)) in walls_of(layout).into_iter().enumerate() {
         for cluster_number in 0..CLUSTERS_A_WALL {
             let draw = |salt: i64| rand01(seed, &[nth as i64, cluster_number, salt]);
@@ -112,8 +113,8 @@ fn vessels_of(layout: &Layout, ground: &Ground) -> Vec<Breakable> {
             let first = (draw(1) * 8.0) as usize;
             let fitted = (0..8).map(|turn| (first + turn) % 8).find_map(|side| {
                 let (pieces, along) = cluster(seated, side, count.min(3), kinds, (&draw, ground))?;
-                let fitted =
-                    fits(layout, seated.footprint, &pieces, &laid) && walled(layout, seated, side, along, &pieces);
+                let fitted = fits(layout, &streets, seated.footprint, (&pieces, &laid))
+                    && walled(layout, seated, side, along, &pieces);
                 fitted.then_some(pieces)
             });
             laid.extend(fitted.into_iter().flatten());
@@ -250,9 +251,10 @@ fn walled(layout: &Layout, seated: &Seated, side: usize, span: [f64; 2], pieces:
     })
 }
 
-/// Whether a cluster fits: inside the ring, clear of every way, site, spawn and other cluster, and nothing the layout
-/// stands within `PASS_M` of it but what lies within the footprint it leans on, so no way past it closes.
-fn fits(layout: &Layout, print: [f64; 4], pieces: &[Breakable], laid: &[Breakable]) -> bool {
+/// Whether a cluster fits: inside the ring, clear of every way (the villages' `streets` too), site, spawn and other
+/// cluster, and nothing the layout stands within `PASS_M` of it but what lies within the footprint it leans on, so no
+/// way past it closes.
+fn fits(layout: &Layout, streets: &[Path], print: [f64; 4], (pieces, laid): (&[Breakable], &[Breakable])) -> bool {
     let start = [f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY];
     let [west, north, east, south] = pieces.iter().fold(start, |[west, north, east, south], each| {
         [west.min(each.at[0]), north.min(each.at[1]), east.max(each.at[2]), south.max(each.at[3])]
@@ -266,7 +268,7 @@ fn fits(layout: &Layout, print: [f64; 4], pieces: &[Breakable], laid: &[Breakabl
         return false;
     }
     let reach = distance(middle, [west, north]);
-    let on_way = layout.paths.iter().chain(&streets(&layout.seating)).any(|path| {
+    let on_way = layout.paths.iter().chain(streets).any(|path| {
         let clear = path.tier.width() / 2.0 + WAY_CLEAR_M + reach;
         path.points.windows(2).any(|pair| off_line(middle, pair[0], pair[1]) < clear)
     });

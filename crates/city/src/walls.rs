@@ -342,7 +342,8 @@ pub fn cut(walls: Vec<Solid>, cuts: &[Cut]) -> Vec<Solid> {
 }
 
 /// The cut a way `width` wide makes coming onto a cell (west, north, east, south) through its edge: where it first
-/// crosses into the cell, a way's width and a metre each side of it. None for a way that never comes in from outside.
+/// crosses into the cell, a way's width and a metre each side of it, moved along the edge to lie wholly on it, so what
+/// is laid through the cut stays in the cell. None for a way that never comes in from outside.
 #[must_use]
 pub fn entry(cell: [f64; 4], points: &[[f64; 3]], width: f64) -> Option<Cut> {
     let [west, north, east, south] = cell;
@@ -363,5 +364,7 @@ pub fn entry(cell: [f64; 4], points: &[[f64; 3]], width: f64) -> Option<Cut> {
         edges.into_iter().filter(|edge| (0.0..=1.0).contains(&edge.0)).max_by(|a, b| a.0.total_cmp(&b.0))?;
     let crossing = if north_south { from[1] + (to[1] - from[1]) * along } else { from[0] + (to[0] - from[0]) * along };
     let half = width / 2.0 + 1.0;
+    let (low, high) = if north_south { (north, south) } else { (west, east) };
+    let crossing = crossing.max(low + half).min(high - half);
     Some(Cut { middle, north_south, span: [crossing - half, crossing + half], top: None })
 }

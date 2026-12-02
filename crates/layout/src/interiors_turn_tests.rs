@@ -118,7 +118,7 @@ fn corners(solid: &Solid) -> [[f64; 2]; 4] {
     })
 }
 
-/// A short digest of everything a building builds, so a quarter turn's can be held to what it always was.
+/// A short digest of everything a building builds, so its quarter turns' solids, boxes and props are pinned.
 fn digest(built: &Built, props: &[Seated]) -> u64 {
     format!("{:?}{:?}{:?}", built.solids, built.boxes, props)
         .bytes()
@@ -131,7 +131,7 @@ fn the_book_has_walk_ins_with_a_stair_to_turn() {
 }
 
 #[test]
-fn a_quarter_turned_building_builds_what_it_always_did() {
+fn every_walk_in_quarter_turned_builds_square_solids_its_boxes_and_props_pinned_by_their_digest() {
     let ground = level_ground();
     let all = walk_ins()
         .into_iter()

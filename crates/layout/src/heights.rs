@@ -262,7 +262,7 @@ pub fn floors_of(
             let flat = plaza.min(length * 0.4);
             let capsules = if tiered && number > 0 && !walked.contains(&number) {
                 // Each spoke runs on at the plaza's level to its edge, then a ramp up or down, at the steepest a track
-                // takes, to a flat tier where its block stands, so no building is tilted across a slope; a spoke too
+                // takes, to a flat tier where its rubble stands, so no stone is tilted across a slope; a spoke too
                 // short for its ramp takes a lower tier. The tier reaches past the spoke's own reach, so what stands on
                 // it keeps room before its doors before its edge blends down into the plaza or the spoke beside it.
                 let most = (length - flat) * 0.6 * STEEPEST / rise;

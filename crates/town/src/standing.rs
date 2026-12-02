@@ -6,7 +6,7 @@
 use serde::Serialize;
 
 use crate::districts::District;
-use crate::footings::{Footing, Stand, seat, stairs, stairs_fit, under};
+use crate::footings::{Footing, Stand, flight, seat, stairs, under};
 use crate::index::{Buckets, bounds};
 use crate::kinds::Kind;
 use crate::plan_library::plans_library;
@@ -146,6 +146,8 @@ pub(crate) struct Works<'a, L: Land> {
     pub squares: Vec<Square>,
     taken: Vec<[[f64; 2]; 4]>,
     buckets: Buckets,
+    /// The widest way's half width, metres.
+    widest: f64,
 }
 
 impl<'a, L: Land> Works<'a, L> {
@@ -160,6 +162,7 @@ impl<'a, L: Land> Works<'a, L> {
             squares: Vec::new(),
             taken: Vec::new(),
             buckets: Buckets::default(),
+            widest: ways.list.iter().map(|way| way.width).fold(0.0, f64::max) / 2.0,
         }
     }
 
@@ -181,7 +184,7 @@ impl<'a, L: Land> Works<'a, L> {
             return false;
         }
         let (low, high) = bounds(ring);
-        let widest = self.ways.list.iter().map(|way| way.width).fold(0.0, f64::max) / 2.0 + off;
+        let widest = self.widest + off;
         let (near_low, near_high) = ([low[0] - widest, low[1] - widest], [high[0] + widest, high[1] + widest]);
         if self
             .ways
@@ -229,14 +232,10 @@ impl<'a, L: Land> Works<'a, L> {
         let (footing, floor) = seat(self.land, &walls)?;
         let yaw = yaw_of(lot.facing);
         let door = along(middle, lot.facing, deep / 2.0 - recess);
-        let room = back + recess + lot.gap;
-        let edge = self.edge_height(lot, door, room);
-        // a sill too high or low over its way for stairs before the way's edge: a garden
-        if !stairs_fit(floor - edge, room) {
-            return None;
-        }
+        // a sill too high or low over its ground for stairs before the edge it fronts: a garden
+        let flight = flight(self.land, door, lot.facing, floor, back + recess + lot.gap)?;
         self.stands.push(under(footing, floor, middle, [wide - 2.0 * CELL_M, deep - 2.0 * CELL_M], yaw));
-        self.stands.extend(stairs(door, lot.facing, floor, edge, room, yaw));
+        self.stands.extend(stairs(door, lot.facing, floor, flight, yaw));
         self.take(ring);
         self.buildings.push(Building {
             anchor: lot.anchor,
@@ -251,19 +250,6 @@ impl<'a, L: Land> Works<'a, L> {
             footing,
         });
         Some(self.buildings.len() - 1)
-    }
-
-    /// The height of the edge a door fronts: its way's where the way passes nearest, its square's level, or the
-    /// ground `room` metres out.
-    fn edge_height(&self, lot: &Lot, door: [f64; 2], room: f64) -> f64 {
-        match lot.fronts {
-            Front::Way(way) => height_nearest(&self.ways.list[way].points, door),
-            Front::Square(square) => self.squares[square].level,
-            Front::Clearing => {
-                let out = along(door, lot.facing, room);
-                self.land.height(out[0], out[1])
-            }
-        }
     }
 
     /// A prop stood with its ground's middle at `middle`, turned `yaw`: where `check` holds, only on free ground off
@@ -292,26 +278,4 @@ impl<'a, L: Land> Works<'a, L> {
         }
         true
     }
-}
-
-/// A way's height where it passes nearest a point, between its points' heights.
-#[must_use]
-pub fn height_nearest(points: &[[f64; 3]], at: [f64; 2]) -> f64 {
-    let mut best = (f64::INFINITY, points[0][2]);
-    for pair in points.windows(2) {
-        let (from, to) = (pair[0], pair[1]);
-        let span = [to[0] - from[0], to[1] - from[1]];
-        let length = span[0] * span[0] + span[1] * span[1];
-        let share = if length > 0.0 {
-            land::exact::clamp(((at[0] - from[0]) * span[0] + (at[1] - from[1]) * span[1]) / length, 0.0, 1.0)
-        } else {
-            0.0
-        };
-        let off = [at[0] - from[0] - span[0] * share, at[1] - from[1] - span[1] * share];
-        let distance = off[0] * off[0] + off[1] * off[1];
-        if distance < best.0 {
-            best = (distance, land::exact::lerp(from[2], to[2], share));
-        }
-    }
-    best.1
 }

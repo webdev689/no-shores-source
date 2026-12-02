@@ -443,7 +443,7 @@ fn fly_list() {
 }
 
 #[test]
-fn the_downs_hamlet_steps_up_its_hillside_block_by_block() {
+fn the_downs_hamlet_stands_on_its_floor_and_its_lanes_houses_a_step_over_its_spines() {
     let laid = continent_one().iter().find(|laid| laid.id == "saltgrass-downs").expect("the Downs lay out");
     let hamlet = laid.areas.iter().find(|area| area.name == "Saltgrass").expect("the hamlet is laid out");
     let carved = land::sculpts::Sculpts::from(vec![laid.sculpt.clone()]);
@@ -463,8 +463,45 @@ fn the_downs_hamlet_steps_up_its_hillside_block_by_block() {
         raised.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(low, high), &each| (low.min(each), high.max(each)));
     assert!(raised.len() >= 4, "the hamlet has its buildings: {}", raised.len());
     assert!(low >= 4.0, "every building stands up on the hamlet's terrace: {raised:?}");
-    // A block up its hillside stands a step over the plaza's, on a terrace of its own.
+    // A lane's houses up its hillside stand a step over the spine's, on the lane's terrace.
     assert!(high - low >= 1.5, "its buildings stand {:.1} m apart in height: {raised:?}", high - low);
+    // Every step holds its houses: those on a higher step's terrace all stand over those on a lower one's.
+    let strips: Vec<[f64; 7]> = laid
+        .basins
+        .iter()
+        .flat_map(|basin| basin.terraces.iter().copied())
+        .filter(|terrace| terrace[5] == terrace[6] && terrace[5] > 0.0)
+        .filter(|terrace| distance([terrace[0], terrace[1]], hamlet.at) < hamlet.radius + 60.0)
+        .collect();
+    let mut steps: Vec<f64> = strips.iter().map(|strip| strip[5]).collect();
+    steps.sort_by(f64::total_cmp);
+    steps.dedup();
+    assert!(!steps.is_empty(), "the hamlet steps up");
+    let floors_on = |step: f64| -> Vec<f64> {
+        let on = |at: [f64; 2]| {
+            strips
+                .iter()
+                .filter(|strip| strip[5] == step)
+                .any(|&[x1, y1, x2, y2, half, ..]| layout::paths::off_line(at, [x1, y1], [x2, y2]) <= half)
+        };
+        let middle = |[west, north, east, south]: [f64; 4]| [(west + east) / 2.0, (north + south) / 2.0];
+        laid.seating.buildings.iter().filter(|building| on(middle(building.footprint))).map(|b| b.at[2]).collect()
+    };
+    eprintln!("Saltgrass climbs {} steps: {steps:?}", steps.len());
+    for &step in &steps {
+        assert!(!floors_on(step).is_empty(), "no house stands on step {step}");
+    }
+    for pair in steps.windows(2) {
+        let (lower, higher) = (floors_on(pair[0]), floors_on(pair[1]));
+        let top = lower.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        let bottom = higher.iter().copied().fold(f64::INFINITY, f64::min);
+        assert!(
+            bottom > top,
+            "a house on step {} stands at {bottom:.2}, under one on step {} at {top:.2}",
+            pair[1],
+            pair[0]
+        );
+    }
 }
 
 #[test]

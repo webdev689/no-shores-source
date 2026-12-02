@@ -148,5 +148,5 @@ fn digest(plan: &Plan) -> (usize, i64) {
 #[test]
 fn overlooks_lights_stand_where_the_page_finds_them() {
     let (_, plan) = planned();
-    assert_eq!(digest(plan), (13754, 19_859_280_938_087));
+    assert_eq!(digest(plan), (13739, 19_837_627_577_216));
 }

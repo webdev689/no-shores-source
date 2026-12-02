@@ -90,12 +90,19 @@ fn off_way(path: &Path, at: [f64; 2], at_least: f64) -> bool {
 /// place. The ways after the first `dressed`, the footpaths round a piece (`clearing::round_rim`), are dressed with
 /// nothing, and kept clear like the rest.
 pub fn dress(kit: &mut Kit, areas: &[Area], (paths, dressed): (&[Path], usize), moduled: &[bool]) {
+    // A village's streets and lanes are kept clear as the layout's own ways are.
+    let streets = crate::seat::streets(kit.into);
     for (number, path) in paths.iter().enumerate().take(dressed) {
-        let others: Vec<&Path> =
-            paths.iter().enumerate().filter(|(other, _)| *other != number).map(|(_, other)| other).collect();
+        let others: Vec<&Path> = paths
+            .iter()
+            .enumerate()
+            .filter(|(other, _)| *other != number)
+            .map(|(_, other)| other)
+            .chain(&streets)
+            .collect();
         along(kit, areas, path, &others);
     }
-    let all: Vec<&Path> = paths.iter().collect();
+    let all: Vec<&Path> = paths.iter().chain(&streets).collect();
     for (area, _) in areas.iter().zip(moduled.iter().chain(std::iter::repeat(&false))).filter(|(_, module)| !**module) {
         match area.kind {
             AreaKind::Shrine => stone_ring(kit, area, &all),
@@ -362,3 +369,7 @@ fn scene(kit: &mut Kit, middle: [f64; 2], way: [f64; 2]) {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "dressing_tests.rs"]
+mod tests;

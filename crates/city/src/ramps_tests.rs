@@ -224,3 +224,62 @@ fn with_no_pier_in_reach_the_flight_lands_on_the_quays_nearest_point_and_with_th
     let (_, none) = harbour_flights(vec![[west + 50.0, north + 10.0]], vec![]);
     assert!(none.ramps.iter().all(|ramp| ramp.line[1][2] != QUAY_TOP_M));
 }
+
+/// A forecourt 100 m square, and a road crossing into its middle from beyond each side: west, east, north, south.
+const COURT: [f64; 4] = [0.0, 0.0, 100.0, 100.0];
+const FROM_EACH_SIDE: [([f64; 2], [f64; 2]); 4] = [
+    ([-50.0, 40.0], [0.0, 50.0]),
+    ([150.0, 40.0], [100.0, 50.0]),
+    ([60.0, -50.0], [50.0, 0.0]),
+    ([60.0, 150.0], [50.0, 100.0]),
+];
+
+#[test]
+fn a_way_s_entry_cuts_the_edge_it_crosses_from_each_side_round_where_it_crosses() {
+    for (from, middle) in FROM_EACH_SIDE {
+        let line = [[from[0], from[1], 0.0], [50.0, 50.0, 0.0]];
+        let cut = crate::walls::entry(COURT, &line, 16.0).expect("it comes in from outside");
+        assert_eq!(cut.middle, middle, "from {from:?}");
+        assert_eq!(cut.north_south, middle[0] != 50.0, "from {from:?}");
+        // where the line crosses the edge, along it
+        let crossing = if cut.north_south { 40.0 + (50.0 - 40.0) * 0.5 } else { 60.0 + (50.0 - 60.0) * 0.5 };
+        assert!(close(cut.span[0], crossing - 9.0) && close(cut.span[1], crossing + 9.0), "from {from:?}: {cut:?}");
+    }
+    // past a corner it cuts the edge it crosses last, coming in
+    let line = [[-10.0, -50.0, 0.0], [20.0, 40.0, 0.0]];
+    let cut = crate::walls::entry(COURT, &line, 16.0).expect("it comes in");
+    assert_eq!(cut.middle, [50.0, 0.0]);
+    // near a corner its cut moves along the edge to lie wholly on it
+    let cut = crate::walls::entry(COURT, &[[-50.0, 3.0, 0.0], [50.0, 3.0, 0.0]], 16.0).expect("it comes in");
+    assert!(close(cut.span[0], 0.0) && close(cut.span[1], 18.0), "{cut:?}");
+    let ramp = onto(COURT, 14.0, &cut, 10.0).expect("a rise to climb");
+    assert!(ramp.pad.bounds[1] >= 0.0 && ramp.pad.bounds[3] <= 100.0, "{ramp:?} outside its cell");
+    // a way that starts inside never comes in
+    assert!(crate::walls::entry(COURT, &[[50.0, 50.0, 0.0], [150.0, 50.0, 0.0]], 16.0).is_none());
+}
+
+#[test]
+fn a_road_s_ramp_onto_its_forecourt_runs_in_from_the_edge_it_crossed_from_each_side_up_or_down() {
+    for (from, _) in FROM_EACH_SIDE {
+        let line = [[from[0], from[1], 0.0], [50.0, 50.0, 0.0]];
+        let cut = crate::walls::entry(COURT, &line, 16.0).expect("it comes in");
+        for (edge, level) in [(10.0, 14.0), (14.0, 10.0)] {
+            let ramp = onto(COURT, level, &cut, edge).expect("a rise to climb");
+            let [west, north, east, south] = ramp.pad.bounds;
+            assert!(west >= 0.0 && north >= 0.0 && east <= 100.0 && south <= 100.0, "{ramp:?} outside its cell");
+            // at the edge crossed it stands at the ground there; at its inner end, at the forecourt's level
+            let (outer, inner) = if cut.north_south {
+                let (out, inn) = if from[0] < 0.0 { (west, east) } else { (east, west) };
+                ([out, 50.0], [inn, 50.0])
+            } else {
+                let (out, inn) = if from[1] < 0.0 { (north, south) } else { (south, north) };
+                ([60.0, out], [60.0, inn])
+            };
+            assert!(outer[0] == cut.middle[0] || outer[1] == cut.middle[1], "{ramp:?} off the edge crossed");
+            let at = |point: [f64; 2]| ramp.pad.level_at(point[0], point[1]);
+            assert!(close(at(outer), edge) && close(at(inner), level), "from {from:?}: {ramp:?}");
+            // its line runs from its top to its foot
+            assert!(ramp.line[0][2] > ramp.line[1][2], "{ramp:?}");
+        }
+    }
+}

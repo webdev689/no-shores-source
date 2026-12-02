@@ -14,12 +14,14 @@ use land::pads::Fall;
 use serde::Serialize;
 use std::collections::BTreeSet;
 
-/// An avenue's road, as the page paves it: six of a cell's sixteen ground tiles wide, metres.
+/// A cell's middle band, six of its sixteen ground tiles wide, metres: a switchback's foot's landing reaches to its
+/// near side, and the harbour's flight starts from it.
 pub const ROAD_M: f64 = 38.4;
 /// Below this rise two cells' pads blend into each other within a body's step: no ramp, metres.
 pub const LEAST_RISE_M: f64 = 0.5;
-/// A ramp's run for each metre it rises, and its shortest and longest runs, metres: never more than half of the
-/// longest into either cell, so a cell's middle, where its road turns, stays flat.
+/// A ramp's run for each metre it rises, and its shortest and longest runs, metres. A road's ramp onto its forecourt
+/// lays its whole run inside the cell from the edge it crosses, so one rising more than about 8.5 m runs past the
+/// cell's middle, where it may meet the switchback's foot.
 pub const RUN_PER_RISE: f64 = 6.0;
 pub const SHORTEST_M: f64 = 6.0;
 pub const LONGEST_M: f64 = 64.0;
@@ -33,11 +35,11 @@ const SINK_M: f64 = 2.0;
 /// A switchback's legs: the most one rises, the widest it is, metres.
 pub const LEG_RISE_M: f64 = 12.0;
 pub const LEG_M: f64 = 10.0;
-/// How far from the platform's wall a switchback's legs reach across its head cell, metres: short of the road's
-/// flank (32 m), so a walk from the foot's landing meets the road.
+/// How far from the platform's wall a switchback's legs reach across its head cell, metres: short of the middle band
+/// (32 m in), which the foot's landing reaches; the road in ends wherever its search first comes onto the cell, and
+/// the forecourt's level ground joins the two.
 pub const STAIR_BAND_M: f64 = 30.0;
-/// How far along the wall the switchback runs, metres: to the far side of the head cell's road, so its foot's landing
-/// lies beside the road.
+/// How far along the wall the switchback runs, metres: to the far side of the head cell's middle band.
 const STAIR_RUN_M: f64 = (CELL_M + ROAD_M) / 2.0;
 
 /// What a ramp is.
