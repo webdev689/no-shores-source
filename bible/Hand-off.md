@@ -21,9 +21,10 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - Draft #345 Reddit setup: AutoModerator's rules are written one at a time when Reddit refuses the page
 - Draft #348 The three Animas roam with their casters: Tempest hovers and aims, the Sunwell walks, the Shadow Lashes
   crack
-- #349 Record how a phone plays: a thumb stick, a tap to swing and a swipe to dodge
 - #351 Record the owner's weapon stat tiers and their 72 picks
 - #353 The patrol zone draws whole as you arrive and the Saltgrass Downs gets its design pass toward Destiny 2's EDZ
+- #357 Leaving any screen takes the mouse back: no pointer is left on the screen
+- #356 Arriving in another place fills your ammo, but not a dungeon's door or a rejoin
 
 ## Built
 
@@ -69,6 +70,12 @@ Sessions test offline and picture headless. Headless Chromium can lose the game'
 the cores, and SwiftShader is too slow to show the world, so these wait on a real GPU, an ear or a hand. Nothing is
 yet played by hand or with other players in a deployed room.
 
+- **The mouse after a screen (#357)**: played by hand in a real browser and the desktop app, each screen left (a window
+  or the chat shut, the held map and the dungeon's lowered, a respawn, an arrival) with the mouse looking round at once;
+  a lock the browser refuses (a window shut with Escape a while after a press, a first arrival) hiding the pointer,
+  the mouse still turning the view, until the next key or press of a mouse button (the right among them); that hidden
+  pointer reaching the screen's edge or leaving a windowed page; Firefox. Pictured headless only, with Chrome's refusal
+  stubbed in.
 - **The patrol zone's drawing (#353)**: pictured headless, old build beside new: the signposts' boards wear their
   picture once, the well house's roof and the gate's bar show their undersides from below, the cliff at the landing
   keeps level strata. The Downs drawn whole as the veil lifts on a first visit is timed offline only (the old build's
@@ -109,8 +116,7 @@ yet played by hand or with other players in a deployed room.
 - **#279's**: heard, a dungeon of each style at each depth, in a room of dread and by a torch, with the owner's
   thirteen Freesound picks; each family's second fight tune; the fight music's rests and its fade-in on arriving among
   foes; the fights' new level under the World bus's limiter, and the steps at their third-person level in first person;
-  the rain's patter and Saltmere's gutters in their stretches. Played, the mouse coming back at the next key after a
-  window shut with Escape.
+  the rain's patter and Saltmere's gutters in their stretches.
 - **#302's**: heard in the Downs, away from a public event, no fight-music ending, pickup sound or ticking rustle; on
   its ground the countdown's tick and its stings; a Breach's own instruments, now made on the page (traced, not heard).
 - **Played by hand**: the prologue in one run; an hour's day; a ranged weapon's fight on foot; the travel's fade
@@ -210,6 +216,14 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   minutes) is some half a day of this repository's runs (1,511 runs in the week to 30 November); the GitHub Pages copy
   needs a paid plan once private. Before flipping it: a budget for Actions, or the heavy workflows moved to public
   mirrors as the forge's renders are, and the Pages copy moved or dropped.
+- **No Shores on a phone (#349), live in beta**
+  ([[On a Phone the Game Wears a Beta Mark and Says Once That It Is in Its First Stages]]): play it on a real phone,
+  upright and sideways, in the browser and added to the home screen (`&phone=1` on a computer shows it;
+  `&insets=47,0,34,0` stands in for an iPhone's notch). Never played by hand before its merge: every part is tested
+  offline and pictured headless on SwiftShader. Unchecked on a real
+  device: the feel of the stick, tap, hold and swipe; the buzz (an iPhone's Safari has no vibration); the safe area's
+  insets a real Safari and Chrome report; Battery saver's GPU saving; the full screen and wake lock; Back and the edge
+  swipe; a lost GPU's restart; a screen reader hearing a button's name at a touch.
 - **Mission 1 live**: walk it in the Test Room (its three entries: the whole mission, the introduction alone, the
   caves), then say whether it ships live; shipping it is `"live": true` in `content/quests/missions.json`
   ([[Mission 1 Plays in the Test Room Before It Ships Live]]).
@@ -223,6 +237,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   `DEVVIT_AUTH_TOKEN` and the variable `REDDIT_SUBREDDIT` are set up (unchecked: a session cannot read them). #323 has
   merged and the app updates on each merge: pick No Shores in the subreddit's moderator menu and follow the checklist
   it opens.
+- **#253** (No Shores Mobile rebuilt in Rust): the owner said "Drop it" for the separate game; closing the pull
+  request is the owner's yes to give.
 - **Branches**: delete `ccr-9e470c58-pm6nyz` (#211, merged), `ccr-c7c30290-wwnvc5` (#221, merged), `textures` and
   `breakables-out` (both whole in #301, merged); a session cannot.
 - **The repository's settings**: a ruleset on `main` (a pull request and the `check` status, no force-push or
@@ -285,6 +301,20 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **Left by the phone build (#349)**, each in its workers' reports and the pull request: upright the held map's
+  gauntlets are narrowed and cut by the view's edges (the sheet's torn sides now whole), and sideways the stick's
+  waiting ring stands over the left gauntlet's arm; a lesson tracker cut short sideways has no bottom edge; a story
+  prompt keeps clear of buttons in a 60 px band measured the frame before, so a three-line prompt could rise past it;
+  three foes behind in one direction show one edge mark; a pinch whose second finger lands in the stick's zone walks
+  (the zone's rule); a foreseen blow the room then refuses still buzzes, with its hit-stop; a ship's world plates cut at
+  the view's edges and overlap in a row (as on the PC). Decorate and setting the borne Lodestone down are used by their
+  prompt alone.
+- **Left by the phone's design pass (#349)**, in its workers' reports: exports used only in their own file and the
+  test-only `clearOfStick` and `floraBytes` (the system audit's list); the held map's 6 px tap slop against the
+  windows' 10, the dialogue box's scroll and the keepers' Close over the home bar at 640x360 (touch audit P3s); the
+  sea legend press's width unchecked; a gate's offer over the use prompt takes the prompt's height a frame late; the
+  chat's channel named twice; no GPU picture of the design pass (the weapon cards' pictures and the forge's art stand
+  empty headless); whether the phone's camera turns more gently under reduced motion is the owner's.
 - **Left by the Downs' design pass (#353)**, found by its audits and not yet done, each the owner's to order: the
   meadow is as light under the groves as in the open, and its tufts grow through boulders and trunks (its growth
   checks the ground, never the tall plants); past the near shadow map's 225 m a tree lays no shade but its contact
@@ -309,8 +339,10 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 - **After Grace (#332)**: the waiting foes' line wanders round its target over a minute (on main too), so
   `crates/foes/tests/groups.rs` checks the first half minute: anchoring it is foe AI work; a rank's yellow health and
   Grace's pale gold sit close on a foe's plate.
-- **Near the 600-line cap**: `combat/hud.ts`, `combat/fighting.ts`, `game/foot.ts`, `worker.ts`, `keeping.ts`,
-  `game.ts`, `gameFrame.ts`, `cityView.ts` and `isleView.ts`.
+- **Near the 600-line cap** (590 or more, under `client/src/`): `heldmap/heldMap.ts`, `game/sea.ts`,
+  `game/seaCombat.ts` and `editor/landEditor.ts` at 600; `game/game.ts` and `prologue/wreckRun.ts` at 599;
+  `prologue/wreckFight.ts`, `ships/fightFeel.ts`, `ships/effects.ts`, `city/cityView.ts`, `prologue/creation.ts` and
+  `combat/fighting.ts`. Split one before growing it.
 - **The forge's records** (#328): the fitted lists file only the cloaks and the Lattice's suit under the roll, though
   every set's roll is published. The forge's `layin.py` lays only the Lattice, so a mirror redraw of other layers is
   laid in by hand. A cloak in a moving move still meets the legs where the rig's leg shapes are thinner than the calves
@@ -435,8 +467,7 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   - The garrison pace figures in `gear::band` were measured on the three zones before the cut.
 - **Boss rings (#272)**: the other islands' world bosses have no ring, and whether each stands far from its arena is
   unchecked.
-- **The players' first asks (#236)**: the mouse taken back as a window shuts is unchecked in a browser where the
-  player freed it with Escape first (Chrome may refuse; the desktop app takes it); the sea map still lays its names out
+- **The players' first asks (#236)**: the sea map still lays its names out
   each frame a drag or the wheel moves its view (about 13 ms at 1920 x 1080, measured natively), and its picture's
   repaint and upload (4 to 18 MB) are unmeasured; lighting the water under the pointer takes some 14 ms each time it
   crosses into another (`litCells`); the sea map's own marks (islands, hostile ships) say nothing under the pointer,

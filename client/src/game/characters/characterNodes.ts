@@ -11,7 +11,7 @@ import type { Picture } from '../../player/picture.ts';
 import { SIGN_CELLS } from '../../plus/emblemArt.ts';
 import type { Child, Node } from '../../ui/node.ts';
 import type { Interface } from '../../ui/ui.ts';
-import { PRESTIGE_INK } from '../characterPage.ts';
+import { PRESTIGE_INK } from '../characterMiddle.ts';
 import { fillNode } from '../gearHold.ts';
 import { INK, type Hint, emblemNode, focusRing, glyphNode, hintsNode, pictureNode, words } from '../gearNodes.ts';
 import { type SlotWords, slotWords } from './slotWords.ts';
@@ -32,17 +32,19 @@ export const DELETE_WARNING = 'Its gear, ships, house and story are lost. The va
 export const NEW_CHARACTER = 'A new character begins with the prologue.';
 
 /** How the screen stands on this view: the larger step at 1500 by 900, short at 800 tall or less, narrow under 600
- *  wide (one column, the figure smaller). */
+ *  wide (one column, the figure smaller), low under 480 tall (a phone held sideways: the screen scrolled). */
 export interface Fit {
   readonly large: boolean;
   readonly short: boolean;
   readonly narrow: boolean;
+  readonly low: boolean;
 }
 
 export const fitOf = ({ width, height }: { readonly width: number; readonly height: number }): Fit => ({
   large: width >= 1500 && height >= 900,
   short: height <= 800,
   narrow: width < 600,
+  low: height < 480,
 });
 
 /** What the screen shows this frame. */
@@ -451,7 +453,7 @@ export function charactersNode(ui: Interface, shown: CharactersShown): Child {
       }
     : {
         width: 'grow',
-        height: 'grow',
+        height: fit.low ? 'fit' : 'grow',
         gap: 24,
         padding: [0, 40, 0, 28],
         alignY: 'center',
@@ -466,7 +468,7 @@ export function charactersNode(ui: Interface, shown: CharactersShown): Child {
     height: view.height,
     solid: true,
     modal: true,
-    scroll: fit.narrow,
+    scroll: fit.narrow || fit.low,
     direction: 'column',
     opacity: shown.shown,
     picture: VIGNETTE,

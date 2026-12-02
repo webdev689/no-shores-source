@@ -166,27 +166,37 @@ export class PassageGame {
     // Its week's web turned: every ask but Home at a lamp lit is refused so, and none is offered.
     const shifted = weekOf(this.host.now()) > zone.entry.week;
     const lit = seen?.lampLit ?? false;
-    if (shifted && !(held && 'lamp' in held && lit))
-      return held || onwardAt(plan, x, y) !== null ? { words: SHIFTED, run: () => undefined, idle: true } : null;
+    // Where the thing used stands, a phone's tap near it using it: the thing held at, else the mouth.
+    const mouthAt = (mouth: number | null) => {
+      const door = mouth === null ? undefined : plan.sites.onward[mouth]?.at;
+      return door && ([door[0], door[1]] as const);
+    };
+    const heldAt = held?.at;
+    if (shifted && !(held && 'lamp' in held && lit)) {
+      const shut = heldAt ?? mouthAt(onwardAt(plan, x, y));
+      return shut ? { words: SHIFTED, run: () => undefined, idle: true, at: shut } : null;
+    }
     if (held && 'lamp' in held) {
       const cold = lampCold(gearOf(this.host.foot())?.athericBounties, zone.web.island, plan.zone.lamp ?? 0);
       const prompt = lampPrompt(lit, !lit && !(seen?.done ?? false), cold, plan.zone.onward.length > 0);
-      if (lit) return { words: prompt.deed, under: prompt.under, run: () => this.home(ask) };
+      if (lit) return { words: prompt.deed, under: prompt.under, run: () => this.home(ask), at: heldAt };
       // Its fight done before they came, it waits for the next round's (`may_hold`).
       if (!lit && (seen?.done ?? false) && !(seen?.open ?? false))
-        return { words: 'Done before you came', run: () => undefined, idle: true };
+        return { words: 'Done before you came', run: () => undefined, idle: true, at: heldAt };
       if (prompt.under === 'Not while its guard stands')
-        return { words: prompt.under, run: () => undefined, idle: true };
+        return { words: prompt.under, run: () => undefined, idle: true, at: heldAt };
       const light = () => this.hold({ kind: ASKS.lightLamp }, ask);
-      return { words: prompt.deed, under: prompt.under, run: light, held: share };
+      return { words: prompt.deed, under: prompt.under, run: light, held: share, holds: true, at: heldAt };
     }
     // A dead lamp lit already is used no more: a mouth beside it is.
     if (held && 'kindle' in held && !(((seen?.lit ?? 0) >> held.kindle) & 1)) {
       const kindle = { kind: ASKS.kindle, column: held.kindle };
-      return { words: 'Kindle the dead lamp', run: () => this.hold(kindle, ask), held: share };
+      const run = () => this.hold(kindle, ask);
+      return { words: 'Kindle the dead lamp', run, held: share, holds: true, at: held.at };
     }
     if (held && 'reliquary' in held && !(seen?.done ?? false)) {
-      return { words: 'Open the reliquary', run: () => this.hold({ kind: ASKS.open }, ask), held: share };
+      const run = () => this.hold({ kind: ASKS.open }, ask);
+      return { words: 'Open the reliquary', run, held: share, holds: true, at: held.at };
     }
     const mouth = onwardAt(plan, x, y);
     const to = mouth === null ? undefined : zone.web.zones.find((each) => each.number === plan.zone.onward[mouth]);
@@ -195,8 +205,9 @@ export class PassageGame {
     const gear = gearOf(this.host.foot());
     const far = plan.zone.deal === 'gauntlet' && plan.sites.far === mouth;
     this.sign = onwardSign(to, open, gear?.level ?? null, lampsLit(this.host.foot(), zone.web.island), far);
-    if (!open) return { words: 'Shut', run: () => undefined, idle: true };
-    return { words: `On to ${inSentence(to.name)}`, run: () => this.goOn(mouth, ask) };
+    const door = mouthAt(mouth);
+    if (!open) return { words: 'Shut', run: () => undefined, idle: true, ...(door && { at: door }) };
+    return { words: `On to ${inSentence(to.name)}`, run: () => this.goOn(mouth, ask), ...(door && { at: door }) };
   }
 
   /** A hold asked of the room, its refusal said. */

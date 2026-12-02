@@ -10,6 +10,7 @@ import { letGo, placingStrip, startPlacing } from './decorPlacing.ts';
 import { guildRead, keepGuild } from './guildHeld.ts';
 import { PLOT_M, kindOf, tierName } from './outpostLaw.ts';
 import { decorPlaceOf, placeOf, socketOf } from './outpostPlaces.ts';
+import { capOn, tapsOn } from '../phoneRig.test.ts';
 
 // The page's window events, which the outpost listens on, are none under Node.
 Object.assign(globalThis, {
@@ -60,6 +61,14 @@ test('a bare site stands only the standard’s oak staff at the plot’s middle,
   const [x = 0, y = 0] = props[0]?.at ?? [];
   assert.deepEqual([x, y], [...GROUND.plot], 'at the plot’s middle');
   assert.equal(here.uses(x + 1, y, () => undefined)?.words, "Raise your guild's outpost here from the Guild tab.");
+  assert.ok(
+    tapsOn(
+      here.uses(x + 1, y, () => undefined),
+      [x, y],
+      [x + 1, y],
+    ).thing,
+    'on a phone a tap on the staff',
+  );
   assert.equal(
     here.uses(x + 20, y, () => undefined),
     null,
@@ -122,6 +131,16 @@ test('a piece being placed stands its ghost just before the player, snapped to a
   assert.deepEqual(ghost?.at.slice(0, 2), [corner[0] + 3, corner[1] + 30.5]);
   assert.ok((ghost?.tint?.[1] ?? 0) > (ghost?.tint?.[0] ?? 1), 'green where it may stand');
   assert.equal(here.uses(...open, () => undefined, east)?.words, 'Place the Bench');
+  const ghostAt = [corner[0] + 3, corner[1] + 30.5] as const;
+  assert.deepEqual(here.uses(...open, () => undefined, east)?.at, ghostAt, 'on a phone a tap on the ghost places it');
+  assert.deepEqual(
+    tapsOn(
+      here.uses(...open, () => undefined, east),
+      ghostAt,
+      open,
+    ),
+    { thing: true, own: false },
+  );
   const onHall = placeOf(structure(1, 'hall', 6, 6), GROUND, '').at;
   assert.equal(here.uses(onHall[0], onHall[1], () => undefined)?.words, 'A structure stands there.');
   assert.ok((here.props([], [onHall[0], onHall[1]]).at(-1)?.tint?.[0] ?? 0) > 0.5, 'red where it may not');
@@ -164,8 +183,9 @@ test('at a Delve Gate standing, its prompt goes down at the highest tier it open
   const gate = structure(4, 'gate', 6, 12, 2);
   here.take({ ...SEEN, plot: { structures: [...SEEN.plot.structures, gate], decor: [] } });
   const [doorX, doorY] = socketOf(gate, GROUND, 'driftwood', 'door');
-  const use = here.uses(doorX, doorY, () => undefined);
+  const use = here.uses(doorX, doorY + 1, () => undefined);
   assert.equal(use?.words, 'Delve: Elite');
+  assert.deepEqual(use?.at, [doorX, doorY], "on a phone a tap on the gate's door delves");
   use?.run();
   const [key, tier, out] = delved[0] ?? [];
   assert.deepEqual([key, tier], ['0a1b2c3d4e5f60718293a4b5c6d7e8f9', 1]);
@@ -264,8 +284,11 @@ test('a piece is offered to take up only to the founder or an admin, held throug
   assert.equal(here.uses.marks(() => 0).length, 5, 'and over the piece to one who runs it');
   let now = 1000;
   here.clock = () => now;
-  const take = here.uses(wellX, wellY, () => undefined);
+  const take = here.uses(wellX + 1, wellY, () => undefined);
   assert.equal(take?.words, 'Take up the Well');
+  assert.deepEqual(take?.at, [wellX, wellY], 'on a phone a tap on the piece takes it up');
+  assert.equal(capOn(take), 'Hold', "on a phone its cap says the finger's hold: taken up once held through");
+  assert.equal(capOn(here.uses(hornX, hornY, () => undefined)), 'Tap', 'a horn is sounded by a tap');
   take?.run();
   now += 400;
   assert.equal(here.uses(wellX, wellY, () => undefined, 0, true)?.held, 0.5, 'held half way');

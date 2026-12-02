@@ -14,7 +14,7 @@ import { ASKS, type GearAsk, type GearState } from '../network/gearMessages.ts';
 import { RoomConnection, type RoomLink } from '../network/roomConnection.ts';
 import { resourceName } from '../player/gear.ts';
 import { type GearHere, openGearWindow } from './gearScreen.ts';
-import { SERVED_M, offerAt } from './plazaLife.ts';
+import { SERVED_M, offerAt, stationAt } from './plazaLife.ts';
 import { KEEPERS } from './keepers.ts';
 import { goalOf, puzzlePoints } from './quests/questBook.ts';
 import { shapeSpot } from './townsfolk.ts';
@@ -71,6 +71,10 @@ export interface Use {
   readonly idle?: boolean;
   readonly under?: string | null;
   readonly revive?: number;
+  /** Whether the deed is done by holding Use through, not by a press: on a phone its prompt's cap says Hold. */
+  readonly holds?: boolean;
+  /** Where the thing used stands on the ground (x, y), where it is known: a phone's tap near it uses it. */
+  readonly at?: readonly [number, number];
 }
 
 /** What E does at a counter of a kind (its offer's view) besides opening it: speaking with its keeper, while a quest
@@ -96,15 +100,25 @@ export function useAt(
     feet === null || reachesGround([x, y, feet], thingX, thingY);
   const shape = shapeSpot(gear?.shape, here.visitorSpots ?? []);
   const near = shape && Math.hypot(shape[0] - x, shape[1] - y) <= SERVED_M;
-  const offer = offerAt(here.stations ?? [], x, y) ?? (near ? SHAPE_OFFER : null);
-  if (offer) return speak(offer.opens.view, ask) ?? { words: offer.words, run: () => openGearWindow(offer.opens) };
+  const station = stationAt(here.stations ?? [], x, y);
+  const offer = station ? offerAt([station], x, y) : near ? SHAPE_OFFER : null;
+  // Where the keeper (or Shape) stands, so a phone's tap on them is a use of the counter.
+  const stands = station ? station.keeper : shape;
+  if (offer) {
+    const used = speak(offer.opens.view, ask) ?? { words: offer.words, run: () => openGearWindow(offer.opens) };
+    return stands ? { ...used, at: [stands[0], stands[1]] } : used;
+  }
   // A point already lit is used no more: the room would take it as a wrong one.
   const reached = (each: { x: number; y: number }) =>
     Math.hypot(each.x - x, each.y - y) <= POINT_REACH_M && there([each.x, each.y]);
   const point = puzzlePoints(gear?.quest).find((each) => !each.lit && reached(each));
   if (point) {
     const named = point.name.replace(/^The /, 'the ');
-    return { words: `Use ${named}`, run: () => ask({ kind: ASKS.usePoint, column: point.index }) };
+    return {
+      words: `Use ${named}`,
+      run: () => ask({ kind: ASKS.usePoint, column: point.index }),
+      at: [point.x, point.y],
+    };
   }
   const lying = gear?.loreHere?.find(
     (each) => Math.hypot(each.at[0] - x, each.at[1] - y) <= LORE_REACH_M && there([each.at[0], each.at[1]]),
@@ -112,7 +126,7 @@ export function useAt(
   if (lying) {
     // Its book named, where this page's lore holds the chapter the room numbers.
     const words = `Read ${chapterAt(lying.chapter)?.book.name ?? 'the lore'}`;
-    return { words, run: () => ask({ kind: ASKS.findLore, item: lying.chapter }) };
+    return { words, run: () => ask({ kind: ASKS.findLore, item: lying.chapter }), at: [lying.at[0], lying.at[1]] };
   }
   const beacon = beaconUse(x, y, gear, ask);
   if (beacon) return beacon;
@@ -124,6 +138,8 @@ export function useAt(
     words: `Hold to gather ${resourceName(node.resource)}`,
     run: () => ask({ kind: ASKS.gather, node: node.index }),
     hold: { kind: 'node', index: node.index, seconds: GATHER_S },
+    holds: true,
+    at: [node.x, node.y],
   };
 }
 

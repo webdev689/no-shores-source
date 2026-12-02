@@ -16,7 +16,7 @@ export function beaconUse(x: number, y: number, gear: GearState | null, ask: (as
   const beacon = gear?.beacons?.find((each) => Math.hypot(each.x - x, each.y - y) <= BEACON_OFFER_M);
   if (!beacon) return null;
   const words = gear?.patrol ? 'Take another patrol' : 'Take a patrol';
-  return { words, run: () => ask({ kind: ASKS.takePatrol, node: beacon.number }) };
+  return { words, run: () => ask({ kind: ASKS.takePatrol, node: beacon.number }), at: [beacon.x, beacon.y] };
 }
 
 /** The tracker's patrol: the task held and its count; none with none held. */

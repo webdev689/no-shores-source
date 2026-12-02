@@ -6,6 +6,7 @@
 // books (`loreTab.ts`), and every other tab's sections of icon tiles (`collection.ts`), the Atherics before the Weapons
 // as Destiny 2's Collections keep their exotics first (`athericsTab.ts`); beside the Titles, the Lore and the Armour on
 // a wide menu, the things most recently found. Escape steps back a level (a seal, a lore category), then leaves.
+import { PHONE } from '../../player/phone.ts';
 import type { GearAsk, GearItem, GearState } from '../../network/gearMessages.ts';
 import type { Cards } from '../../player/cards.ts';
 import type { Dress } from '../../player/dressing.ts';
@@ -259,7 +260,13 @@ export class Compendium {
    *  count found, the chosen one lit and underlined in brass. */
   private tabs(ui: Interface, context: CompendiumContext): Node {
     const across = context.room.width;
-    const each = Math.max(72, Math.floor((across - 6 * (COMPENDIUM_TABS.length - 1)) / COMPENDIUM_TABS.length));
+    // On a phone as many across as fit at the least tile that keeps every name 8 px from its sides, the room left
+    // shared out among them; elsewhere all in one row where it holds them.
+    const names = COMPENDIUM_TABS.map((tab) => ui.renderer.measure(NAMES[tab].toUpperCase(), 1));
+    const least = PHONE.on ? Math.max(72, Math.ceil(Math.max(...names)) + 16) : 72;
+    const fit = Math.max(1, Math.floor((across + 6) / (least + 6)));
+    const many = PHONE.on ? Math.min(COMPENDIUM_TABS.length, fit) : COMPENDIUM_TABS.length;
+    const each = Math.max(least, Math.floor((across - 6 * (many - 1)) / many));
     return {
       id: 'compendium-tabs',
       width: 'grow',

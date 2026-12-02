@@ -67,6 +67,7 @@ test("inside, E within 2.5 m of the exit door offers Leave; on a patrol, an entr
   const dungeon = { patrol, number: 0, ask, room: 'node-saltgrass-downs--dungeon-0', layout };
   const inside = { dungeon, portalOpen: false, patrol, entrances, module: roomModule };
   assert.equal(tripAt(10, 2.4, inside, trips)?.words, 'Leave');
+  assert.deepEqual(tripAt(10, 2.4, inside, trips)?.at, [10, 0.02], "the door's place, where a phone's tap uses it");
   assert.equal(tripAt(10, 2.6, inside, trips), null);
   assert.equal(tripAt(10, 2.4, { ...inside, feet: -8 }, trips), null, 'a storey under it');
   assert.equal(tripAt(40, 4.5, inside, trips), null, 'the return portal shut while the cache is');
@@ -77,6 +78,7 @@ test("inside, E within 2.5 m of the exit door offers Leave; on a patrol, an entr
   const outside = { dungeon: null, portalOpen: false, patrol, entrances, module: roomModule };
   const offer = tripAt(100, 102 + 2, outside, trips);
   assert.match(offer?.words ?? '', /^Enter (Coldmouth Cloisters|Gloamford Bastion|The Throat of Morwen)$/);
+  assert.ok(offer?.at && Math.hypot(offer.at[0] - 100, offer.at[1] - 102) < 3, `its door's place: ${offer?.at}`);
   offer?.run();
   assert.match(trips.asked[0] ?? '', /^enter 0 (Coldmouth Cloisters|Gloamford Bastion|The Throat of Morwen)$/);
   assert.equal(tripAt(100, 110, outside, trips), null);

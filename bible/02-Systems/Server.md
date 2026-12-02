@@ -109,15 +109,15 @@ on Cloudflare.
 - **Joining:** a player gets a number no one else in the room has had, and comes in with all three healing charges
   ([[Combat]], "Healing charges"; [[Three Healing Charges, Refilled by Blows and Kills]]) and whole, unless their
   character left a room within the last two minutes: then with the health and charges it left with, fallen if it
-  left fallen (`left.rs`, [[The Audit's Leftovers Are Fixed as Claude Suggested]]). In
-  a node's room they stand on the ground at the node's spawns in turn, the first player at the first spawn, the next
-  at the next; elsewhere at the room's spawn, on the top of the block under it (or the ground where none stands). A
-  social space's room joined with `?relog=1`, logging back in, stands a player whose character last stood in it
-  where they left it ([[Accounts]], "Where a player logs back in"). Where a respawn stands a player is
-  [[Revives]]'s. A patrol's room may instead stand a player 1.5 m before one of its entrances'
-  doors, facing away from it, as they come out of that entrance's dungeon, and stand them at the next spawn after all
-  (`stand_at_spawn`), as an ordinary join, when its host learns they did not. A room holds 16 players; past that, it
-  turns the next away.
+  left fallen (`left.rs`, [[The Audit's Leftovers Are Fixed as Claude Suggested]]). A kept character come from
+  another room has its ammunition full, but by a dungeon's door or logging in (`?login=1`; [[Gear]], "Ammo"). In a
+  node's room they stand on the ground at the node's spawns in turn, the first player at the first spawn, the next at
+  the next; elsewhere at the room's spawn, on the top of the block under it (or the ground where none stands). A social
+  space's room joined with `?relog=1`, logging back in, stands a player whose character last stood in it where they left
+  it ([[Accounts]], "Where a player logs back in"). Where a respawn stands a player is [[Revives]]'s. A patrol's room
+  may instead stand a player 1.5 m before one of its entrances' doors, facing away from it, as they come out of that
+  entrance's dungeon, and stand them at the next spawn after all (`stand_at_spawn`), as an ordinary join, when its host
+  learns they did not. A room holds 16 players; past that, it turns the next away.
 - **Inputs:** each player numbers their inputs 1, 2, 3 and so on, and one out of order is refused, as is one with a
   movement or facing that is not a number. An input is one tick's intent, the controls ([[Movement]]) and the fight's
   buttons ([[Combat]]), with what the player's hands hold and the room tick their screen last showed. It steps that

@@ -57,7 +57,11 @@ export function homeUseAt(
   now = Date.now(),
 ): Use | null {
   const door = node.homes?.find((each) => Math.hypot(each.door[0] - x, each.door[1] - y) <= DOOR_REACH_M);
-  if (!door) return null;
+  return door ? { ...homeUse(door, now, enter), at: [door.door[0], door.door[1]] } : null;
+}
+
+/** What E does at `door`, by whose home it is and whether the player may buy or enter it. */
+function homeUse(door: HomeDoor, now: number, enter: (door: HomeDoor, buy: boolean, name: string) => void): Use {
   readHomes(now);
   const alone = ownedAlone(homeRoom(door.key));
   const home =

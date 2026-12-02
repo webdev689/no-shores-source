@@ -3,6 +3,7 @@
 // window's own key is written where it is not bound.
 import { type BindId, type Binds, type Device, type Slot, isStickWay } from '../player/binds.ts';
 import { BINDS } from '../player/input.ts';
+import { PHONE } from '../player/phone.ts';
 import type { ShipKeys } from '../ships/shipAbilities.ts';
 import type { HudKeys } from '../combat/hud.ts';
 
@@ -51,6 +52,40 @@ const NAMES: Readonly<Record<string, string>> = {
 export const keyName = (key: string): string => NAMES[key] ?? key.toUpperCase();
 /** A pad's button as the sheet and the strip name it, to be drawn: `pad:` before its own name. */
 export const padName = (button: string): string => `pad:${button}`;
+
+/** How a phone does a control, a mouse's gesture or a window's key by touch, as a hint names it: the stick, a tap, a
+ *  hold, a swipe, a drag. Anything else is done on a phone by a drawn button that shows itself (the Arts, the drink,
+ *  the loadouts, the menu, the map, the chat, the horse, Respawn, a window's Close), or not at all (the jump, the
+ *  camera's keys), and is named by no key. A ranged weapon aims itself, so its aim has none; its fire is a tap. */
+const BY_TOUCH: Readonly<Record<string, string>> = {
+  ...Object.fromEntries(
+    ['forward', 'back', 'left', 'right', 'steerLeft', 'steerRight', 'sailOn', 'heaveTo'].map((id) => [id, 'Stick']),
+  ),
+  ...Object.fromEntries(['fightLeft', 'fightRight', 'sailsUp', 'sailsDown'].map((id) => [id, 'Stick'])),
+  run: 'Full stick',
+  swing: 'Tap',
+  guard: 'Hold',
+  dodge: 'Swipe',
+  use: 'Tap',
+  continue: 'Tap',
+  'guard|swing': 'Tap',
+  aim: 'Hold',
+  fire: 'Lift',
+  'Left button': 'Tap',
+  Click: 'Tap',
+  'Right-click': 'Hold',
+  Hold: 'Hold',
+  Drag: 'Drag',
+};
+
+/** The one rule by which nothing a phone shows names a key or a pad's button: how a control (by its id), a gesture or a
+ *  window's key (by its name) is done by touch, '' where a drawn button or nothing does it. */
+export const touchWord = (name: string): string => BY_TOUCH[name] ?? '';
+
+/** On a phone, the control a lesson's step names (`names`, one control's id) when a drawn button does it, so the lesson
+ *  rings that button; none for a touch's gesture, several controls, a window's key, or off a phone. */
+export const buttonAsked = (names: string): BindId | undefined =>
+  PHONE.on && names in BINDS.now && touchWord(names) === '' ? (names as BindId) : undefined;
 
 const row = (does: string, ...binds: BindId[]): Row => ({ does, binds });
 /** A row the keys alone do, its pad side written (or none). */
@@ -185,33 +220,39 @@ export function controlWords(id: BindId): string {
   return found?.does ?? id;
 }
 
-/** A control's first key or button in words, for the keys or the pad last used: E, or X; none where it has none. */
+/** A control's first key or button in words, for the keys or the pad last used: E, or X; none where it has none. On a
+ *  phone, how it is done by touch (`touchWord`). */
 export function boundWord(id: BindId, device: Device = BINDS.device, binds: Binds = BINDS.now): string {
+  if (PHONE.on) return touchWord(id);
   const [first] = binds[id][device];
   if (first === undefined) return '';
   return device === 'keys' ? keyName(first) : first;
 }
 
 /** The key that says no, steps back or shuts, as a press names it: Esc, or the pad's B while the pad is in use. */
-export const noKey = (device: Device = BINDS.device): string => (device === 'pad' ? 'B' : 'Esc');
+export const noKey = (device: Device = BINDS.device): string => (PHONE.on ? '' : device === 'pad' ? 'B' : 'Esc');
 
-/** `words` with a control's first key or button after them, as a press says it ("Map  N"); alone where it has none. */
+/** `words` with a control's first key or button after them, as a press says it ("Map  N"); alone where it has none, and
+ *  on a phone, whose finger presses the press itself. */
 export function withKey(words: string, id: BindId): string {
-  const key = boundWord(id);
+  const key = PHONE.on ? '' : boundWord(id);
   return key ? `${words}  ${key}` : words;
 }
 
 /** A control's key as a line asks for it, as a keycap draws it with `cap`: on the keys its first that is no mouse
  *  button (a key works whether the pointer is free or held), else its first; on the pad its first button. */
 export function askedKey(id: BindId, cap = false, device: Device = BINDS.device, binds: Binds = BINDS.now): string {
+  if (PHONE.on) return touchWord(id);
   const bound = binds[id][device];
   const first = device === 'keys' ? (bound.find((key) => !key.startsWith('mouse')) ?? bound[0]) : bound[0];
   if (first === undefined) return '';
   return device === 'keys' ? keyName(first) : cap ? padName(first) : first;
 }
 
-/** A control's first key or button as a keycap draws it (`pad:` before a pad's); none where it has none. */
+/** A control's first key or button as a keycap draws it (`pad:` before a pad's); none where it has none. On a phone,
+ *  how it is done by touch (`touchWord`). */
 export function boundCap(id: BindId, device: Device = BINDS.device, binds: Binds = BINDS.now): string {
+  if (PHONE.on) return touchWord(id);
   const [first] = binds[id][device];
   if (first === undefined) return '';
   return device === 'keys' ? keyName(first) : padName(first);

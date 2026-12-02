@@ -161,7 +161,7 @@ test('the pad in a window: its cross repeats, A, B, X, Y and the bumpers act onc
   delete page['document'];
 });
 
-test('the canvas wears the gauntlet asked for, pressed while a mouse button is down, never while the pointer is locked', () => {
+test('the canvas wears the gauntlet asked for, pressed while a button is down, and as the lock is let go', () => {
   const page = globalThis as unknown as Record<string, unknown>;
   const listeners = new Map<string, (event: unknown) => void>();
   const listen = (kind: string, run: (event: unknown) => void) => listeners.set(kind, run);
@@ -200,6 +200,10 @@ test('the canvas wears the gauntlet asked for, pressed while a mouse button is d
   const before = worn.length;
   events.sync(null, gauntletOver('default'));
   assert.equal(worn.length, before, 'locked, the pointer has no look to wear');
+  events.take();
+  lock.pointerLockElement = null;
+  events.take();
+  assert.equal(worn.at(-1), sharp, 'the look asked for while it was locked, worn as it is let go');
   delete page['addEventListener'];
   delete page['document'];
 });

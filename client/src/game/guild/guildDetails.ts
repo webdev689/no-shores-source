@@ -8,6 +8,7 @@ import type { Interface } from '../../ui/ui.ts';
 import type { Holds } from '../gearHold.ts';
 import { fillNode } from '../gearHold.ts';
 import { INK, label, pressNode, words } from '../gearNodes.ts';
+import { PHONE_VIEW } from '../gearShell.ts';
 import type { PlainContext } from '../menuPage.ts';
 import { hintNode } from '../menuPages.ts';
 import { type Banner, bannerFrom, bannerOfName } from './bannerLaw.ts';
@@ -51,6 +52,7 @@ function fieldRow(
   size: number,
   run: (text: string) => void,
   now = '',
+  stacked = false,
 ) {
   const [id, most] = FIELDS[field];
   // The field starts from what the guild has, the first time it is asked for.
@@ -66,6 +68,8 @@ function fieldRow(
         width: 'grow',
         gap: 10,
         alignY: 'center',
+        // On a phone's narrow page the press stands under its field, which keeps the whole width.
+        direction: stacked ? 'column' : 'row',
         children: [
           {
             id,
@@ -90,6 +94,7 @@ function fieldRow(
 export function detailsNode(context: PlainContext, face: GuildFace, holds: Holds, ask: Ask, back?: () => void): Node {
   const { ui, room } = context;
   const size = context.sizes.label;
+  const stacked = room.width < PHONE_VIEW.width;
   const runs = face.rank <= 1;
   const leaving = holds.press(ui, LEAVE_ID, () => ask('guild/leave', {}, 'You left the guild.'));
   if (back && ui.clicked(DETAILS_BACK_ID)) back();
@@ -102,6 +107,8 @@ export function detailsNode(context: PlainContext, face: GuildFace, holds: Holds
     width: 'grow',
     gap: 28,
     padding: [6, 4, 0, 4],
+    // On a phone's narrow page the banner stands over the rest.
+    direction: stacked ? 'column' : 'row',
     children: [
       { direction: 'column', alignX: 'center', children: [standardNode(bannerOf(face), bannerScale(room))] },
       {
@@ -122,6 +129,7 @@ export function detailsNode(context: PlainContext, face: GuildFace, holds: Holds
                     size,
                     (motto) => ask('guild/motto', { motto }, 'Motto set.'),
                     face.motto,
+                    stacked,
                   ),
                   fieldRow(
                     ui,
@@ -131,6 +139,7 @@ export function detailsNode(context: PlainContext, face: GuildFace, holds: Holds
                     size,
                     (description) => ask('guild/description', { description }, 'Description set.'),
                     face.description,
+                    stacked,
                   ),
                   // The field holds one line; the description is read whole under it, as the home shows it.
                   {
@@ -152,8 +161,15 @@ export function detailsNode(context: PlainContext, face: GuildFace, holds: Holds
           ),
           runs &&
             panelNode([
-              fieldRow(ui, 'invite', 'Invite a player by name', 'Invite', size, (name) =>
-                ask('guild/invite', { name }, `${name} is invited.`),
+              fieldRow(
+                ui,
+                'invite',
+                'Invite a player by name',
+                'Invite',
+                size,
+                (name) => ask('guild/invite', { name }, `${name} is invited.`),
+                '',
+                stacked,
               ),
             ]),
           {
@@ -186,6 +202,7 @@ export function foundNode(
 ): Node {
   const { ui, room } = context;
   const size = context.sizes.label;
+  const stacked = room.width < PHONE_VIEW.width;
   const [nameId] = FIELDS.name;
   const [tagId] = FIELDS.tag;
   const field = (id: string, said: string, most: number): Node => ({
@@ -211,6 +228,8 @@ export function foundNode(
       width: 'grow',
       gap: 10,
       alignY: 'center',
+      // On a phone's narrow page the presses go under the invite; a growing row that wraps always would.
+      wrap: stacked,
       children: [
         {
           width: 'grow',
@@ -225,6 +244,8 @@ export function foundNode(
     width: 'grow',
     gap: 28,
     padding: [6, 4, 0, 4],
+    // On a phone's narrow page the banner stands over the rest.
+    direction: stacked ? 'column' : 'row',
     children: [
       { direction: 'column', alignX: 'center', children: [standardNode(banner, bannerScale(room))] },
       {

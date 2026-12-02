@@ -52,11 +52,15 @@ export const stationWords = (kind: string): string | null => OFFERS[kind]?.words
 
 /** The offer of the station whose counter a player stands at, if one deals with them. */
 export function offerAt(stations: readonly StationInfo[], x: number, y: number): Offer | null {
-  for (const station of stations) {
-    const offer = OFFERS[station.kind];
-    if (offer && Math.hypot(station.counter[0] - x, station.counter[1] - y) <= SERVED_M) return offer;
-  }
-  return null;
+  const station = stationAt(stations, x, y);
+  return station ? (OFFERS[station.kind] ?? null) : null;
+}
+
+/** The station whose counter a player stands at, if its keeper deals with them. */
+export function stationAt(stations: readonly StationInfo[], x: number, y: number): StationInfo | null {
+  const serves = (station: StationInfo) =>
+    !!OFFERS[station.kind] && Math.hypot(station.counter[0] - x, station.counter[1] - y) <= SERVED_M;
+  return stations.find(serves) ?? null;
 }
 
 /** How far a person walks before the floor under them is found again, in metres. */

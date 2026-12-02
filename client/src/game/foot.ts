@@ -33,7 +33,7 @@ import { FallWatch } from './fallWatch.ts';
 import { armsOf, type Use, gearInRoom, questRings, shownDrops, tellPrologue } from './footGear.ts';
 import { footHold } from './gatherHold.ts';
 import { FootHorses } from './footHorses.ts';
-import { FootFinds, findUse } from './finds.ts';
+import { FootFinds } from './finds.ts';
 import { glassOver, markedHere } from './overheadMarks.ts';
 import { seenCourse, standOnGrid } from './footGround.ts';
 import { ACCOUNT_CHANGED, GUILD_CHANGED, type GearHere } from './gearScreen.ts';
@@ -42,8 +42,9 @@ import { type Standing, standingOf } from './hudLaw.ts';
 import { PlazaLife, countersOf, floorOver } from './plazaLife.ts';
 import { PublicView } from './publicView.ts';
 import { WalkView } from './widowsWalk.ts';
-import { hearRoom, type InDungeon, roomNameAt, unheard, useOnFoot } from './footTrips.ts';
-import { type Fallen, fallenMarks, fallenOf, reviveHere } from './footRevive.ts';
+import { hearRoom, type InDungeon, roomNameAt, unheard } from './footTrips.ts';
+import { type Fallen, fallenMarks, fallenOf } from './footRevive.ts';
+import { useHere } from './footUse.ts';
 import { cameraFelt } from './dungeonCanvas.ts';
 import { worldOutput } from './uiSounds.ts';
 import type { UsePrompt } from './usePrompt.ts';
@@ -126,7 +127,7 @@ export class Foot {
   readonly outpost: OutpostHere | null;
   readonly folk: Placed[];
   private readonly prompt: UsePrompt;
-  private using: Use | null = null;
+  using: Use | null = null;
   /** The player's own figure as last drawn; null while it is not. */
   ownFigure: CardAt | null = null;
   /** The zone's public events as the page plays them. */
@@ -483,34 +484,15 @@ export class Foot {
     // E does nothing while a menu or the held map is up, or the player lies dead, past the edge or felled by a foe.
     const able = !still && !this.fallen;
     const gear = this.gear;
-    const { x, y } = walker.player.body;
-    const here = {
-      dungeon: this.dungeon,
-      portalOpen: this.held.cache?.open ?? false,
-      hollow: this.held.hollow,
-      patrol: this.node,
-      entrances: this.held.entrances,
-      module: this.module,
-      feet: walker.player.body.z,
-    };
-    const placeUse = this.outpost
-      ? this.outpost.uses(x, y, (asked) => fight.askGear(asked), walker.player.facing, controls.held('use'))
-      : (uses?.(x, y, (asked) => fight.askGear(asked), here.feet) ?? null);
-    const counters = countersOf(this.node);
-    // A fallen ally beside the player first (as Destiny's revive) but a Breach's counting Lodestone; a chest; a find.
-    const urgent = this.publicView.urgent(feet, (asked) => fight.askGear(asked));
-    const [own, may] = [[x, y, walker.player.body.z] as const, this.publicView.mayRevive];
-    const revive = reviveHere(fight, this.held, own, able && !urgent, controls, this.nameOf, may);
-    const find = findUse(own, gearHeard, (asked) => fight.askGear(asked));
-    const chest = this.publicView.use(chests, feet, (asked) => fight.askGear(asked), clock);
-    const first = urgent ?? revive.use ?? chest ?? find;
-    const afoot = useOnFoot(x, y, placeUse, counters, gear, here, trips, speak) ?? this.horses.use;
-    this.using = able ? (first ?? afoot) : null;
+    const { outpost, node, publicView, context, dungeon, module } = this;
+    const place = { node, held: this.held, dungeon, module, outpost, uses, publicView, nameOf: this.nameOf, context };
+    const now = { able, body: walker.player.body, feet, facing, controls, fight, clock, gear, gearHeard, chests };
+    const chosen = useHere({ ...place, horse: this.horses.use }, now);
+    this.using = chosen.using;
     // Use let go, as bound (a key, the pad's button, or the page's focus lost): a gather under way is let go of.
     if (!controls.held('use')) this.hold.release();
     const gathered = this.using?.held ?? this.hold.share(clock, able && !mounted, gearHeard);
-    const using = this.using;
-    this.prompt.show(using?.words ?? null, revive.share ?? gathered, using?.idle === true, using?.under ?? null);
+    this.prompt.showUse(this.using, chosen.revive ?? gathered);
     const held = gear?.gear;
     // The room leaves an Ammo box lying while the ammunition is full, whether a Ranged weapon is worn or not.
     const full = (held?.ammoShare ?? 1) >= 1;

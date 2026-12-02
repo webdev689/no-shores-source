@@ -5,6 +5,7 @@
 // line's alone: the frame moves it on (`gameFrame.ts`), and nothing here acts on it.
 import { type BindId, CONTROLS, type Context } from '../player/binds.ts';
 import { type Action, BINDS, type Input, type InputFrame, keyNameOf } from '../player/input.ts';
+import { PHONE } from '../player/phone.ts';
 import type { DrawnInterface } from './drawnInterface.ts';
 import { DUNGEON_MAP } from './dungeonMap/dungeonMap.ts';
 import type { Flow, Happening } from './flow.ts';
@@ -97,6 +98,11 @@ export function clickedOnLine(locked: boolean): boolean {
   return true;
 }
 
+/** What a control does pressed where the player is, as its key's press does, or Escape's: none until the controls are
+ *  heard (`listenForControls`). A phone's drawn buttons press the controls they stand for through it. */
+let pressing: (id: BindId | 'escape') => void = () => undefined;
+export const pressControl = (id: BindId | 'escape'): void => pressing(id);
+
 /** Hears the keys and the pad's presses for what `game` does with them. */
 export function listenForControls(game: Controlled): void {
   const { playing, input, ui, hud, story, change } = game;
@@ -170,6 +176,13 @@ export function listenForControls(game: Controlled): void {
     else if (acts('respawn') && flow.mode === 'foot') game.respawn();
     else if (acts('seaView') && flow.mode === 'sea') sea?.switchLevel();
   };
+  pressing = (id) => act((one) => one === id, id === 'escape');
+  // A phone's Back (the page's, `pageAway`) closes what is open as Escape does: a window, the chat, the held map, the
+  // dungeon's map, the sheet; with nothing open it does nothing, and the game stays.
+  addEventListener('back', (event) => {
+    const open = overGame() || hud.controls.open || playing.helmMap.shown || DUNGEON_MAP.open;
+    if (PHONE.on && open) (event as Event & { readonly escape?: () => void }).escape?.();
+  });
   addEventListener('keydown', (event) => {
     const key = keyNameOf(event);
     if (ui.typing) return;
@@ -219,5 +232,15 @@ export function listenForControls(game: Controlled): void {
       hud.controls.toggle();
       if (hud.controls.open) document.exitPointerLock();
     }
+  });
+  // A phone's drawn buttons do as the keys do (`phoneControls.ts`): the menu, the map, the chat, a trip tried again.
+  input.onButtons((pressed) => {
+    // As the pad's Start does, in the story too: the menu itself refuses where the story keeps no gear.
+    if (pressed.has('character') && !playing.sea?.travelling) openGearWindow({ view: 'character', toggle: true });
+    // While the stranger speaks her welcome no game control acts, as the keys' and the pad's do not; a finger's tap
+    // while a line waits or replies are listed is the dialogue's, and uses nothing beneath it.
+    const talking = dialogueWaits() || dialogueChoosing();
+    const acts = (id: Action) => !playing.after.holding && pressed.has(id) && !(talking && id === 'use');
+    if (playing.flow.mode !== 'story') act(acts, false);
   });
 }
