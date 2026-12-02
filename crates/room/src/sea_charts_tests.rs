@@ -69,13 +69,32 @@ fn a_charts_island_stands_for_its_holder_alone_once_they_sail_near_its_place() {
     let id = island.id;
     assert!(sea.islands().told(player, [place[0], place[1] + NEAR_M - 500.0]).any(|island| island.id == id));
     assert!(sea.islands().told(other, [place[0] + 2_500.0, place[1]]).all(|island| island.id != id), "not theirs");
+    assert_eq!(
+        sea.islands().coasts().count(),
+        sea.islands().standing.iter().filter(|it| it.id != id).count(),
+        "nor land"
+    );
+    // Another ship at rest at its anchorage is landed nowhere: the island is not there for them.
+    let anchorage = sea.islands().by_id(id).expect("standing").anchorage;
+    put(&mut sea, other, anchorage);
+    tick(&mut sea, 1);
+    let seed = held(&sea, player)[0].seed;
+    let account = |sea: &mut Sea, player: PlayerId, name: &str| sea.harbour.accounts.insert(player, name.to_owned());
+    account(&mut sea, other, "other");
+    tick(&mut sea, 1);
+    assert_eq!(sea.islands().landed(id, seed, "other"), None, "a stranger lands on no chart's island");
+    // Its chart spent, dug at its mark, the island stays for its holder until it fades.
+    sea.harbour.characters.get_mut(&player).expect("kept").spend_chart(seed);
+    tick(&mut sea, 2);
+    assert!(sea.islands().told(player, [place[0], place[1] + NEAR_M - 500.0]).any(|island| island.id == id), "kept");
+    put(&mut sea, other, SHIP);
     tick(&mut sea, 2);
     assert_eq!(sea.islands().standing.iter().filter(|island| island.id == id).count(), 1, "held, stood once");
     put(&mut sea, player, SHIP);
     put(&mut sea, other, SHIP);
     tick(&mut sea, FADE_TICKS + 2);
     assert!(sea.islands().by_id(id).is_none(), "let go once its holder sails off");
-    assert_eq!(held(&sea, player).len(), 1, "the chart stays held, to stand it again");
+    assert!(held(&sea, player).is_empty(), "spent at its mark");
 }
 
 #[test]

@@ -20,18 +20,6 @@ pub enum Truth {
     NothingBuried,
 }
 
-impl Truth {
-    /// Its number on the wire.
-    #[must_use]
-    pub fn number(self) -> u8 {
-        match self {
-            Truth::True => 0,
-            Truth::NoIsland => 1,
-            Truth::NothingBuried => 2,
-        }
-    }
-}
-
 /// A chart: the seed its island is built from, whether it tells true, and where at sea it marks, to the whole metre;
 /// none until the sea has set it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]

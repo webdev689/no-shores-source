@@ -37,7 +37,10 @@ impl Sea {
                 berth.sailing.as_ref().map(|Sailing { ship, .. }| (*player, [ship.x, ship.y]))
             })
             .collect();
-        let mut kept_clear = Vec::new();
+        // Every chart's place the sea's characters hold, sailing or not, keeps rolled islands off it.
+        let places = self.harbour.characters.values().flat_map(|character| character.charts.iter());
+        let mut kept_clear: Vec<[f64; 2]> =
+            places.filter_map(|chart| chart.at).map(|[x, y]| [x as f64, y as f64]).collect();
         for (player, ship) in ships {
             let Some(charts) = self.harbour.characters.get(&player).map(|character| character.charts.clone()) else {
                 continue;
@@ -46,11 +49,11 @@ impl Sea {
                 let Some([x, y]) = chart.at else {
                     if let Some(at) = self.chart_place(chart.seed, ship) {
                         self.set_chart(player, chart.seed, at);
+                        kept_clear.push(at.map(|value| value as f64));
                     }
                     continue;
                 };
                 let at = [x as f64, y as f64];
-                kept_clear.push(at);
                 let off = apart(at, ship);
                 if chart.truth == Truth::NoIsland {
                     if off <= FIND_M {
@@ -61,12 +64,13 @@ impl Sea {
                 }
             }
         }
+        // A holder keeps the island once the chart is spent, dug or not, until it fades.
         let characters = &self.harbour.characters;
         for island in &mut self.islands.standing {
             if let Some(holders) = island.holders.as_mut() {
                 let holds =
                     |player: &PlayerId| characters.get(player).is_some_and(|it| it.chart_of(island.seed).is_some());
-                *holders = characters.keys().filter(|player| holds(player)).copied().collect();
+                holders.extend(characters.keys().filter(|player| holds(player)).copied());
             }
         }
         self.islands.kept_clear = kept_clear;

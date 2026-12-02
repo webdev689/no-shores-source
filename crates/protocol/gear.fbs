@@ -80,11 +80,10 @@ table GearDrop {
   item: GearItem;
 }
 
-// A chart held, leading to a buried cache (`gear::charts`): its island's seed, whether it tells true (0, or 1 marking an
-// island not there, 2 a spot where nothing is buried), and whether the sea has set where it marks, and there.
+// A chart held, leading to a buried cache (`gear::charts`): its island's seed, and whether the sea has set where it
+// marks, and there. Whether it tells true is never sent: the page learns it only as the sea or the dig does.
 table GearChart {
   seed: ulong;
-  truth: ubyte;
   placed: bool;
   x: double;
   y: double;

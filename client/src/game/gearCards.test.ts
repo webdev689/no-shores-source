@@ -181,8 +181,8 @@ test('the inventory: Aurem its one currency, stacks shown only while held, and V
 
 test('each chart held is a cell of its own on the charts shelf, whose card opens its picture', () => {
   const charts = [
-    { seed: '12345678901234567890', truth: 0, at: [250_000, 140_000] as const },
-    { seed: '42', truth: 2, at: null },
+    { seed: '12345678901234567890', at: [250_000, 140_000] as const },
+    { seed: '42', at: null },
   ];
   const cells = inventoryPageOf(state({ charts })).tabs.find((tab) => tab.id === 'charts')?.cells ?? [];
   assert.deepEqual(

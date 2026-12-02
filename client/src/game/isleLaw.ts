@@ -159,6 +159,8 @@ export const HOARD = 255;
  *  (`isle_spoils.rs` `DIG_TICKS`, `DIG_REACH`). */
 export const DIG_S = 3;
 export const DIG_USE_M = 1.8;
+/** How near the hoard a player stands for E to open it, metres: inside the room's `HOARD_REACH`. */
+export const HOARD_USE_M = 2.2;
 /** The room's answer to a dig at a wrong chart's mark: `gear::Refusal::NothingBuried`, plus one. */
 const NOTHING_BURIED = 199;
 /** How high over its ground the glass stands over the hoard and over a chart's mark, metres. */
@@ -287,7 +289,9 @@ export function isleUses(
       };
     const near = ([placeX, placeY]: Point2, reach: number) => Math.hypot(placeX + atX - x, placeY + atY - y) <= reach;
     const { hoard, cache } = held.plan;
-    if (hoard !== null && near(hoard, ISLE_USE_M) && !spent(HOARD))
+    const reached = ([placeX, placeY]: Point2) =>
+      feet === undefined || reachesSolid([x, y, feet], placeX + atX, placeY + atY);
+    if (hoard !== null && near(hoard, HOARD_USE_M) && reached(hoard) && !spent(HOARD))
       return {
         words: 'Open the hoard',
         run: () => {

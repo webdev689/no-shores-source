@@ -180,9 +180,10 @@ impl Islands {
         self.standing.iter()
     }
 
-    /// Each standing island's coast, as land.
+    /// Each standing island's coast, as land to every ship; a chart's island is land only to its holders, as they are
+    /// told of it (`Sea::crosses_land`), so no other player's travel or ship meets it.
     pub(crate) fn coasts(&self) -> impl Iterator<Item = &Coast> {
-        self.standing.iter().map(|island| &island.coast)
+        self.standing.iter().filter(|island| island.holders.is_none()).map(|island| &island.coast)
     }
 
     /// The islands a player at `at` is told of: those in sight, and those they have found, wherever they lie; a
@@ -385,8 +386,10 @@ impl Sea {
             let Some(account) = self.harbour.accounts.get(player) else { continue };
             let rest = berth.sailing.as_ref().filter(|sailing| sailing.course.is_empty());
             let at = rest.map(|sailing| [sailing.ship.x, sailing.ship.y]);
-            let lies =
-                at.and_then(|at| islands.standing.iter().find(|island| apart(island.anchorage, at) <= LANDING_M));
+            let near = |island: &&SeaIsland| island.for_player(*player);
+            let lies = at.and_then(|at| {
+                islands.standing.iter().filter(near).find(|island| apart(island.anchorage, at) <= LANDING_M)
+            });
             match lies {
                 // Still lying where it landed, the same landing; at another island, a new one.
                 Some(island) if islands.landed.get(account).is_some_and(|&(on, _)| on == island.id) => {}

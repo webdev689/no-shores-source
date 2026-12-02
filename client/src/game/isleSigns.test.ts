@@ -90,8 +90,8 @@ const seen = (kind: SeenIsle['kind']): SeenIsle => ({ id: 2, seed: '77', at: [0,
 
 test("the map names each island's kind, and marks an X where each chart set leads", () => {
   const charts = [
-    { seed: '1', truth: 0, at: [500, 600] as const },
-    { seed: '2', truth: 0, at: null },
+    { seed: '1', at: [500, 600] as const },
+    { seed: '2', at: null },
   ];
   const marks = isleMarksOf([{ ...seen('storehouse'), at: [10, 10] }, seen('cove')], [], charts);
   assert.deepEqual(
@@ -135,6 +135,7 @@ test('E on a storehouse opens its hoard once, and holding a chart of the island 
   const asked: GearAsk[] = [];
   const ask = (each: GearAsk) => asked.push(each);
   assert.equal(uses(1000, 2030, ask), null, 'a storehouse has no door');
+  assert.equal(uses(1052.4, 2000, ask), null, "past the room's reach of it");
   const hoard = uses(1051, 2000, ask);
   assert.equal(hoard?.words, 'Open the hoard');
   hoard?.run();
@@ -145,7 +146,7 @@ test('E on a storehouse opens its hoard once, and holding a chart of the island 
   gear.gear = {
     scavenged: [HOARD],
     answered: 2,
-    charts: [{ seed: '77', truth: 0, at: [0, 0] }],
+    charts: [{ seed: '77', at: [0, 0] }],
   } as unknown as GearState;
   const dig = uses(951, 2000, ask);
   assert.equal(dig?.words, 'Dig');

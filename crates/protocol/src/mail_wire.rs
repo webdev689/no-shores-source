@@ -35,14 +35,13 @@ pub(crate) fn mail_offset<'built>(
     builder.create_vector(&letters)
 }
 
-/// A chart on the wire: its seed, its truth, and where the sea set it, if it has.
+/// A chart on the wire: its seed, and where the sea set it, if it has; never whether it tells true.
 pub(crate) fn chart_offset<'built>(
     builder: &mut FlatBufferBuilder<'built>,
     chart: &gear::charts::Chart,
 ) -> WIPOffset<messages::GearChart<'built>> {
     let [x, y] = chart.at.map_or([0.0; 2], |[x, y]| [x as f64, y as f64]);
-    let args =
-        messages::GearChartArgs { seed: chart.seed, truth: chart.truth.number(), placed: chart.at.is_some(), x, y };
+    let args = messages::GearChartArgs { seed: chart.seed, placed: chart.at.is_some(), x, y };
     messages::GearChart::create(builder, &args)
 }
 

@@ -16,20 +16,15 @@ export interface GearLetter {
 }
 
 /** A chart held, leading to a buried cache (protocol's `GearChart`, the gear crate's `charts`): its island's seed as a
- *  decimal (64 bits, past a number's), whether it tells true (`CHART_TRUE`, or marks an island not there or a spot
- *  where nothing is buried), and where at sea it marks once the sea has set it. */
+ *  decimal (64 bits, past a number's), and where at sea it marks once the sea has set it. Whether it tells true is the
+ *  rooms' alone. */
 export interface GearChart {
   readonly seed: string;
-  readonly truth: number;
   readonly at: readonly [number, number] | null;
 }
 
-export const CHART_TRUE = 0;
-export const CHART_NO_ISLAND = 1;
-export const CHART_NOTHING_BURIED = 2;
-
 function chartOf(chart: GearChartTable): GearChart {
-  return { seed: chart.seed().toString(), truth: chart.truth(), at: chart.placed() ? [chart.x(), chart.y()] : null };
+  return { seed: chart.seed().toString(), at: chart.placed() ? [chart.x(), chart.y()] : null };
 }
 
 /** The charts a gear message holds. */

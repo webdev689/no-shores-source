@@ -118,13 +118,15 @@ The sea room holds its islands (`sea_islands.rs`):
 - **Charts.** A chart a player holds (`gear::charts`) is set by the sea once their character reaches it: a place drawn
   from its seed and the ship's place, 12 to 30 km from the ship, in hostile open sea as a rolled island's is (out of
   every locked sea and home waters, 3 km clear of every coast and island, clear of every friendly leg by its reach and
-  300 m), to the whole metre, kept on the chart and told to the page with the gear. Rolled islands keep 3 km off every
-  chart's place. Within 8 km of a true chart's place (or one where nothing is buried) the sea stands its island there,
-  its seed the chart's, for its holder alone: told, found and land only to the players whose characters hold that
-  chart, held and faded as any island while a ship is near or a player ashore, and stood again on a later voyage while
-  the chart is held. It stands only where the sea there is still open to it, 1.5 km clear of every other island and
-  1.2 km clear of every other ship. A chart of an island not there stands nothing: once its holder sails within 2 km of
-  the empty sea, the chart is spent and they are told "Nothing here. The chart was wrong." (told code 30).
+  300 m), to the whole metre, kept on the chart and told to the page with the gear (never whether it tells true).
+  Rolled islands keep 3 km off every chart's place a character in the sea holds. Within 8 km of a true chart's place
+  (or one where nothing is buried) the sea stands its island there, its seed the chart's, for its holder alone: told,
+  found, landed on and land only to the players whose characters held that chart while it stood (a holder keeps it
+  once the chart is spent, until it fades); no other player's travel, parked ship or the hostile ships' chart meets
+  it. It is held and faded as any island while a ship is near or a player ashore, and stood again on a later voyage
+  while the chart is held. It stands only where the sea there is still open to it, 1.5 km clear of every other island
+  and 1.2 km clear of every other ship. A chart of an island not there stands nothing: once its holder sails within 2 km
+  of the empty sea, the chart is spent and they are told "Nothing here. The chart was wrong." (told code 30).
 - **Washing up.** A player who loses a fight washes up at the nearest port city, or at the nearest island they have
   found that still stands where that is nearer: their ship lies at its anchorage with a sunk ship's hurts, unrepaired
   (only a port city repairs), and once the fight's view has panned home they walk ashore on its beach.

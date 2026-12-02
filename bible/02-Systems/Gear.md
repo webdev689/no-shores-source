@@ -735,9 +735,11 @@ are not among them: a keeper is reached across their counter, and the marks over
   dungeon's cache, one in three in a storehouse's hoard. Its seed is two rolls of the player's dice (`Purpose::Chart`),
   moved on past any seed that makes a storehouse, so its island is a cove or an isle; one in eight marks an island not
   there and one in eight a spot where nothing is buried.
-- **Sent.** The gear message carries the charts (`GearChart`: its seed, its truth, and whether it is set and where), and
-  a letter holding one carries it too. The inventory shows each on its Charts shelf with the chart's own picture (the
-  item pictures' `chart`, [[Item Pictures]]); its card opens it ([[Island Drawing]], "A chart opened").
+- **Sent.** The gear message carries the charts (`GearChart`: its seed, and whether it is set and where; never whether
+  it tells true, which only the sea and the dig show), and a letter holding one carries it too. A full mailbox lets a
+  chart's letter go last, as a letter holding what this build does not know. The inventory shows each on its Charts
+  shelf with the chart's own picture (the item pictures' `chart`, [[Item Pictures]]); its card opens it
+  ([[Island Drawing]], "A chart opened").
 
 ## Ammo
 
