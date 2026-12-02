@@ -274,9 +274,9 @@ export function pageAway(start: Start, send: Send): Away {
       send({ kind: 'signIn', id, keep });
     });
   useSignIns({ keep: async (kept) => void (await signIn(kept)), kept: () => signIn(null) });
-  /** The page's event `type` with `fields` at the window or the canvas (`target`), as on a page: down through the window's
-   *  capture listeners, to the canvas, and back up through its plain ones, each stage reached only if no listener
-   *  before it stopped the event; at the window itself, both, unless one stopped it at once
+  /** The page's event `type` with `fields` at the window or the canvas (`target`), as on a page: down through the
+   *  window's capture listeners, to the canvas, and back up through its plain ones, each stage reached only if no
+   *  listener before it stopped the event; at the window itself, both, unless one stopped it at once
    *  (`stopImmediatePropagation`), as at a target. */
   const dispatched = (
     target: 'canvas' | 'window' | 'page',
