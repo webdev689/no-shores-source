@@ -81,15 +81,20 @@ fn rock_colour(at: vec2f, bed: f32, chalk: f32) -> vec3f {
 // coast ('coast' metres inland) the low, gentle ground is a beach, darker below the swash's reach.
 // Each class wears its ground tile's grain (tile_grain), the rock its stone cast on the face (stone_grain), and one
 // class gives way to the next by their grains' heights (meet): stones show through the grass first as a slope
-// steepens, snow settles in the hollows before it covers the rises.
-fn land_colour(bed: f32, slope: f32, coast: f32, at: vec2f, normal: vec3f, dirt_grain: vec3f, chalk: f32) -> vec3f {
+// steepens, snow settles in the hollows before it covers the rises. The rock's strata and its stone's grain run by
+// the height the pixel is drawn at ('drawn'), not the ground's under it: far off, where a ring's triangles span a
+// cliff, the ground under a pixel rises the cliff's whole height across a step of the mesh, and its strata would ride
+// up and down the face as the mesh slides onto the coarser grid with the eye.
+fn land_colour(bed: f32, drawn: f32, slope: f32, coast: f32, at: vec2f, normal: vec3f, dirt_grain: vec3f, chalk: f32)
+  -> vec3f {
   let grass_grain = tile_grain(GRASS_TILE, at);
-  let stone = stone_grain(at, bed, normal);
+  let stone = stone_grain(at, drawn, normal);
   let snow_grain = tile_grain(SNOW_TILE, at);
   let sand_grain = tile_grain(SAND_TILE, at);
   var land = vec4f(view.ground.rgb * grass_grain, raised(grass_grain));
   land = meet(land, vec4f(HIGHLAND * dirt_grain, raised(dirt_grain)), smoothstep(200.0, 1600.0, bed));
-  land = meet(land, vec4f(rock_colour(at, bed, chalk) * stone, raised(stone) + ROCK_STANDS), smoothstep(0.3, 0.55, slope));
+  let rock = vec4f(rock_colour(at, drawn, chalk) * stone, raised(stone) + ROCK_STANDS);
+  land = meet(land, rock, smoothstep(0.3, 0.55, slope));
   let snow_line = smoothstep(view.ground.w - 200.0, view.ground.w, bed);
   land = meet(land, vec4f(SNOW * snow_grain, SNOW_SETTLES - raised(snow_grain)), snow_line);
   let low = 1.0 - smoothstep(1.5, 3.0, bed);

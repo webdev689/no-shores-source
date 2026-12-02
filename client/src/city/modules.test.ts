@@ -7,6 +7,8 @@ import {
   loadModules,
   loadRunModules,
   moduleMesh,
+  modulesMended,
+  modulesMissed,
   ofRun,
   readModuleMesh,
   releaseRunModules,
@@ -73,12 +75,17 @@ test('the open world’s meshes are fetched a few at a time, in order, a group t
   const lastGroup = (lastOne?.module.groups.length ?? 0) - 1;
   assert.equal(moduleMesh(last, lastGroup), undefined, 'the one that failed is not drawn');
   assert.ok(moduleMesh(before?.number ?? -1, 0), 'the rest are');
+  assert.ok(modulesMissed(), 'it is said to be missing');
+  const mendedBefore = modulesMended();
   failing = false;
   await loadModules(1000);
   assert.equal(asked.length, groups.length, 'asked again only a while after');
+  assert.equal(modulesMended(), mendedBefore, 'nothing has come yet');
   await loadModules(60_000);
   assert.deepEqual(asked.slice(groups.length), [lastMesh], 'only the group that failed');
   assert.ok(moduleMesh(last, lastGroup), 'and now drawn');
+  assert.ok(!modulesMissed(), 'none missing now');
+  assert.equal(modulesMended(), mendedBefore + 1, 'its coming said, so a city built without it is built again');
   await loadModules(120_000);
   assert.equal(asked.length, groups.length + 1, 'once every group is read, none is asked for again');
   const run = meshesOf(numbered.filter(({ module }) => ofRun(module.name)));

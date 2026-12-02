@@ -199,7 +199,8 @@ box their frames fill and read two frames, not four.
   grass can grow into a neighbouring tile's boulder or trunk.
 - Beyond the close patch the sampler knows no roads, towns or ports: the caller's cleared ground must cover them.
 - A new close patch, every 400 m of travel, has the 1,300 or so tiles under the old patch and the new one scattered
-  again, the squares' overlap included.
+  again, the squares' overlap included; there both read the same samples (`latticeCorner`), so the same plants grow
+  back, but past the old patch's edge the plants move as the ground under them turns exact.
 - A layout's city built anew, as the layouts within 4 km change, has every tile scattered again.
 - A teleport fills the view from the eye outward over about a second.
 - A step into another tile lists every drawn slot again: in the densest biomes (about 230,000 within 3 km) that

@@ -26,8 +26,9 @@ The town buildings, props and room kit that Overlook's towns are built from, eac
 under its classic model id. They are DFO's Building Forge, Prop Forge and Room Kit ([[Pick - Forged Models]]), brought
 over whole with the Daggerfall measures and texture archives their plans are built on
 ([[Every Island Is Seen Whole and Reached by Nodes]], an exception to [[Own Work]]). Each builds DFO's shape to the bit,
-but one: the well house (props 43202 and 43204), whose posts run up to carry its ridge where DFO's stop at the eaves
-([[The Well House's Roof Is Fixed]]).
+but where the owner had a fault fixed: the well house (props 43202 and 43204), whose posts run up to carry its ridge
+where DFO's stop at the eaves ([[The Well House's Roof Is Fixed]]); a sign's board, which wears its picture once; and
+a prop as drawn, which closes its undersides ([[The Patrol Zone's Drawing Faults Are Fixed]]).
 
 ## The tables
 
@@ -51,7 +52,8 @@ Every forge answers a `ForgedModel`: positions, normals, UVs and indices, its pa
 - **Pictures**: a part is one Daggerfall texture, by archive and record, drawn as `count` indices from `start`.
   UVs count pictures: u across a face, v down it from the picture's top row. Most faces are laid at 40 texels a
   metre, so their UVs run past 0 to 1 and tile: sample with repeat wrapping. A door's or a window's picture is laid
-  once over it.
+  once over it, and so is a sign's on each face of its board, upright and the right way round from that side
+  (`once`).
 - **Doors**: the classic's, as measured: three corners, the normal, the type and the index saves match on.
 
 ## Buildings
@@ -78,7 +80,11 @@ building's box. Both use only + - * /, min, max and integer maths, so any engine
 Each prop is one of 65 families (`PROP_ROLES`): a bed, a wardrobe, a shelf, a cart, a headstone, a rock, a temple.
 A family builds from the piece's box, its pictures and its doors alone, from boxes, prisms, gables, pyramids, wedges,
 logs, wheels and rocks. A piece with a door is turned to face it; shelves and the ladder that stand against a wall by
-their +z side are mirrored. A rock's, a ruin's, a column's and a headstone's shape comes of the piece's own id.
+their +z side are mirrored. A rock's, a ruin's, a column's and a headstone's shape comes of the piece's own id. As
+drawn its solids are closed underneath (`propModel`'s `closed`): a box keeps its bottom unless the family skips it, and
+a gable, a pyramid, a prism and a wedge their bases, so a roof over open ground (a gazebo's, a well house's, a gate's
+lintel) or a piece standing proud of a slope shows its underside from below, not the sky through it. DFO's open shape
+is what the fidelity test pins and what a body meets.
 
 ## Parts
 

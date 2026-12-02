@@ -22,13 +22,20 @@ export const PROP_FAMILIES: Readonly<Record<FamilyName, Family>> = {
 
 /**
  * The piece's model: its family's parts in its box, in its pictures, its front turned to its door, or away from
- * the wall it stands against; its doors kept. Null for an id the table does not hold or no family builds.
+ * the wall it stands against; its doors kept. Null for an id the table does not hold or no family builds. As drawn
+ * its solids are `closed` (`solidsOf`): a roof over open ground, or a piece standing proud of a slope, shows its
+ * underside from below, not the sky through it. Open, it is the shape DFO's forge builds, which bodies stand against
+ * (`propParts.ts`).
  */
-export function propModel(table: PropTable, id: number): ForgedModel | null {
+export function propModel(
+  table: PropTable,
+  id: number,
+  { closed = true }: { readonly closed?: boolean } = {},
+): ForgedModel | null {
   const role = PROP_ROLES.get(id),
     measure: PropMeasure | undefined = table[id];
   if (!role || !measure) return null;
-  const parts = partBuilder();
+  const parts = partBuilder({ closed });
   const fit = boxFrame(measure);
   const view: View = measure.doors?.length
     ? towardDoor(parts, fit, measure.doors)

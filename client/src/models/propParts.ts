@@ -223,7 +223,8 @@ export function partsTable(table: PropTable): Map<number, PropPart[]> {
   const found = new Map<number, PropPart[]>();
   for (const key of Object.keys(table)) {
     const id = Number(key);
-    const model = propModel(table, id);
+    // The shape open, as DFO's forge builds it: the undersides drawn to close it change nothing a body meets.
+    const model = propModel(table, id, { closed: false });
     if (!model) continue;
     const { min, max } = table[key];
     // A piece no higher than a step is stepped over whole (crates/layout/src/collide.rs), so it needs no parts.

@@ -1,6 +1,6 @@
 import { SHADOW_WGSL } from '../shadow.ts';
 import { SHARED_WGSL } from '../water/waterCommon.ts';
-import { CLIPMAP_LEVELS, CLIPMAP_QUADS } from './clipmap.ts';
+import { CLIPMAP_LEVELS, CLIPMAP_QUADS, MORPH_WGSL } from './clipmap.ts';
 import { GROUND_COLOUR_WGSL } from './groundColour.ts';
 
 /** How far inland of the painted coast the middle ground is eased in from, metres: nearer the coast the 1 km land
@@ -20,6 +20,7 @@ export const SHADER = /* wgsl */ `
 ${SHARED_WGSL}
 ${SHADOW_WGSL}
 ${GROUND_COLOUR_WGSL}
+${MORPH_WGSL}
 
 struct View {
   from_eye: mat4x4f,
@@ -129,9 +130,7 @@ fn vertex_main(@builtin(vertex_index) index: u32, @builtin(instance_index) ring:
     return surface;
   }
   let grid = vec2f(quad + CORNERS[index % 6u]);
-  let half = f32(QUADS) * 0.5;
-  let reach = max(abs(grid.x - half), abs(grid.y - half)) / half;
-  let morph = clamp((reach - 0.7) / 0.25, 0.0, 1.0);
+  let morph = morph_of(view.lattice.xy + (first.xy + grid * first.z) * view.lattice.z, spacing);
   let snapped = grid - (grid - 2.0 * floor(grid * 0.5)) * morph;
   // Whole lattice steps, exact in f32, then one rounding: the same for every ring at a shared vertex.
   let offset = view.lattice.xy + (first.xy + snapped * first.z) * view.lattice.z;
@@ -207,7 +206,7 @@ fn fragment_main(surface: Surface) -> @location(0) vec4f {
   // The dirt's grain is read once a pixel: the land, the roads and the paths all wear it.
   let dirt_grain = tile_grain(DIRT_TILE, local);
   let laid = paint_at(point);
-  let land = land_colour(bed, slope, ground.w, local, normal, dirt_grain, chalk_share(laid));
+  let land = land_colour(bed, surface.bed, slope, ground.w, local, normal, dirt_grain, chalk_share(laid));
   let woods = wooded(land, world, bed, slope, reach_to);
   var dry = woods.rgb;
   // The marks of the grid the pixel is in, from one read of its four texels: the close grid draws no river.

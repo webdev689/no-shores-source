@@ -19,6 +19,7 @@ code:
   - tools/modules/dress.py#DRESSING
   - crates/layout/src/pieces_land.rs#stone_bridge
   - client/src/city/modules.ts#loadModules
+  - client/src/city/modules.ts#loadModulesFirst
   - client/src/contentCache.ts#fetchRetried
   - tools/modules/latticekit.py#taken
   - tools/modules/fissure.py#fissure
@@ -285,14 +286,17 @@ publishes the first bake's meshes with the repository's `CLOUDFLARE_TOKEN`.
   opens draws each point of its chasm under the ground at the depth where the eye's line to it crosses the land at
   its foot, 2 to 4% of that distance nearer (`chasm_depth`), so the land round the mouth gives way and anything nearer
   keeps its place; a point whose crossing falls outside the mouth is not drawn.
-- **The browser** fetches every module's meshes from R2 once, with the forged models' tables, before it builds a city
-  (`loadModules`), but a Breach's run's (`ofRun`), fetched only as the run is entered, eight at a time in the
-  manifest's order, since R2's public address limits how fast it is asked. A fetch that fails for a while (a network
-  error, a 429, a 5xx) is asked again after 0.5, 1.5 and 4 s, or the server's Retry-After up to 10 s (`fetchRetried`);
-  a group still unread is not drawn, nor is any module it belongs to, and is asked for again 20 s after the asking it
-  failed in, once a public event's prop needs it. It draws each triangle in its material's picture, laid from the axis
-  it faces most, as natural
-  rock is.
+- **The browser** begins fetching every module's meshes from R2 once, as the game starts (`loadModules`), but a
+  Breach's run's (`ofRun`), fetched only as the run is entered, eight at a time in the manifest's order, since R2's
+  public address limits how fast it is asked. A city waits only for the modules its own solids stand: theirs are moved
+  ahead of the rest still to fetch, and it is built once each has been read or failed (`loadModulesFirst`), so the
+  Saltgrass Downs waits for its 24 groups, not the world's 773
+  ([[The Patrol Zone's Drawing Faults Are Fixed]]). A fetch that fails for a while (a network error, a 429, a 5xx) is
+  asked again after 0.5, 1.5 and 4 s, or the server's Retry-After up to 10 s (`fetchRetried`); a group still unread is
+  not drawn, and is asked for again 20 s after the asking it failed in, by the layouts' city while one is missing or
+  once a public event's prop needs it. Once it comes the layouts' city is built again (`modulesMended`), the old one
+  drawn until the new is whole. It draws each triangle in its material's picture, laid from the axis it faces most, as
+  natural rock is.
 
 The Saltgrass Downs stands the Old Stones, the citadel at Moorhold, the chamber in the Hollow Coven's cavern and the
 Sunken Gate, each

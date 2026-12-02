@@ -19,7 +19,15 @@ import { SKY_NOW, SkyDriver } from '../sky/skyDriver.ts';
 import { startSkyLaw } from '../sky/skyLaw.ts';
 import { type SkyLook, skyUniformFor } from '../sky/skyUniform.ts';
 import { cloudBaseOf } from '../overworld/overworldCamera.ts';
-import { CLOSE_RANGE_M, closeUpData, groundUnder, PATCH_SAMPLES, PATCH_STEP_M, REFRESH_M } from '../editor/closeUp.ts';
+import {
+  CLOSE_RANGE_M,
+  closeUpData,
+  groundUnder,
+  latticeCorner,
+  PATCH_SAMPLES,
+  PATCH_STEP_M,
+  REFRESH_M,
+} from '../editor/closeUp.ts';
 import type { GroundPatch, LandView, Swell } from '../rules/landRules.ts';
 import { clipmapLevels, finestSpacing } from '../terrain/clipmap.ts';
 import type { CloseGround } from '../terrain/landClient.ts';
@@ -221,9 +229,8 @@ export class GameScene {
     if (!view || this.pending) return;
     if (this.close && Math.hypot(focus[0] - this.close.centre[0], focus[1] - this.close.centre[1]) < REFRESH_M) return;
     this.pending = true;
-    const half = ((PATCH_SAMPLES - 1) * PATCH_STEP_M) / 2;
     // The land's door samples in world metres, as the patch and the shore's field keep them.
-    const [left, top] = [Math.round(focus[0] - half), Math.round(focus[1] - half)];
+    const [left, top] = latticeCorner(focus, PATCH_STEP_M, PATCH_SAMPLES);
     source(left, top, PATCH_STEP_M, PATCH_SAMPLES)
       .then((ground) => {
         this.pending = false;
@@ -245,8 +252,7 @@ export class GameScene {
     if (centre && Math.hypot(focus[0] - centre[0], focus[1] - centre[1]) < MIDDLE_REFRESH_M) return;
     const asked = { centre: [focus[0], focus[1]] as const, pending: true };
     this.middle = asked;
-    const half = ((MIDDLE_SAMPLES - 1) * MIDDLE_STEP_M) / 2;
-    const [left, top] = [Math.round(focus[0] - half), Math.round(focus[1] - half)];
+    const [left, top] = latticeCorner(focus, MIDDLE_STEP_M, MIDDLE_SAMPLES);
     source(left, top, MIDDLE_STEP_M, MIDDLE_SAMPLES)
       .then(({ patch }) => {
         asked.pending = false;
