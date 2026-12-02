@@ -4,10 +4,10 @@
  */
 /** How high the clear air's haze thins by e, metres: thick over the sea and the low land, thinner up a hill. */
 export const AIR_SCALE_M = 1500;
-/** The finished picture's grade (`graded`): how much richer its colours, how much more contrast round `pivot`, and
+/** The finished picture's grade (`graded`): how much its colours are muted, how much more contrast round `pivot`, and
  *  what the shade and the light are tinted by, after Destiny 2's warm light and cool shade. */
 export const GRADE = {
-  saturation: 0.12,
+  saturation: -0.05,
   contrast: 1.08,
   pivot: 0.45,
   shade: [0.97, 0.99, 1.04],
@@ -63,13 +63,13 @@ fn aerial(colour: vec3f, direction: vec3f, distance_to: f32) -> vec3f {
   return mix(colour, air, haze);
 }
 
-// The finished picture's grade, after Destiny 2's: the colours a little richer, a touch more contrast round the
+// The finished picture's grade, after Destiny 2's: the colours a little muted, a touch more contrast round the
 // middle tones, the light warmed and the shade cooled; and a dither of half a level, so the sky's and the haze's
 // long slopes never band.
 fn graded(colour: vec3f, pixel: vec2f) -> vec3f {
   let luma = dot(colour, vec3f(0.2126, 0.7152, 0.0722));
-  let richer = colour + (colour - vec3f(luma)) * GRADE_SATURATION;
-  let shaped = (richer - vec3f(GRADE_PIVOT)) * GRADE_CONTRAST + vec3f(GRADE_PIVOT);
+  let muted = colour + (colour - vec3f(luma)) * GRADE_SATURATION;
+  let shaped = (muted - vec3f(GRADE_PIVOT)) * GRADE_CONTRAST + vec3f(GRADE_PIVOT);
   let toned = shaped * mix(GRADE_SHADE, GRADE_LIGHT, smoothstep(0.12, 0.7, luma));
   let dither = (fract(sin(dot(pixel, vec2f(12.9898, 78.233))) * 43758.547) - 0.5) / 255.0;
   return max(toned + vec3f(dither), vec3f(0.0));

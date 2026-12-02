@@ -924,21 +924,21 @@ forests read from the sea.
 off the game's thread by the city's painter: the terrain set's grass on the low ground, its dirt on the highlands and
 roads, its stone on bare rock, its winter grass under snow and the desert's sand on beaches. Each class keeps its
 biome's colour and takes its tile's grain over it (`groundColour.ts`), a tile to 6.4 m as Daggerfall laid them, read
-again 34 m wide and turned so its repeats do not line up, and cast from three sides on cliffs so a face is not
-smeared; a cliff's strata and its stone's grain run by the height the pixel is drawn at, so far off, where a ring's
-triangle spans a cliff, they hold their place as the mesh eases with the eye. A stratum's seam and rain's darker runs
-down from its ledge fade out where a pixel is taller than about a third of a metre, its top leans the light up as a
-ledge and the seam over it in under, and moss and turf hold in patches to rock of a middling slope and to its ledges;
-chalk keeps near its white. The grass is lusher in some patches and drier in others, tens to hundreds of metres
-across ([[The Saltgrass Downs' EDZ Pass as Claude Builds It]]). One class gives way to the next by
-their grains' heights (each grain's light, as the tiles are painted lit from above): stones show through the grass
-first as a slope steepens, bare rock standing a little proud of it, and
-snow settles in the hollows before it covers the rises. A grain is mostly its texel's light over its tile's, with
-a little of its hue, so a dark tile's thin channels never speckle the ground with colours it does not show. Bare rock
-takes its climate's stone's hue at rock's own light (sandstone in a desert, grey on a temperate coast), and the
-layouts' rubble is brought to the same colour. The grain fades into the class's colour with distance as the tile's
-levels average away. Until a tile is painted, and in the World Editor, the class is its plain colour. The layouts' paths
-and streets are painted on it too ([[Layouts]], "In the browser"), in the dirt's and the town paving's grain.
+again 34 m wide and turned so its repeats do not line up, and cast from three sides on cliffs so a face is not smeared;
+a cliff's strata and its stone's grain run by the height the pixel is drawn at, so far off, where a ring's triangle
+spans a cliff, they hold their place as the mesh eases with the eye. A stratum's seam and rain's darker runs down from
+its ledge fade out where a pixel is taller than about a third of a metre, its top leans the light up as a ledge and the
+seam over it in under, and moss and turf hold in patches to rock of a middling slope and to its ledges; chalk keeps near
+its white. The grass is a little lusher in some patches and drier and golden in others, tens to hundreds of metres
+across ([[The Saltgrass Downs' EDZ Pass as Claude Builds It]]). One class gives way to the next by their grains' heights
+(each grain's light, as the tiles are painted lit from above): stones show through the grass first as a slope steepens,
+bare rock standing a little proud of it, and snow settles in the hollows before it covers the rises. A grain is mostly
+its texel's light over its tile's, with a little of its hue, so a dark tile's thin channels never speckle the ground
+with colours it does not show. Bare rock takes its climate's stone's hue at rock's own light (sandstone in a desert,
+grey on a temperate coast), and the layouts' rubble is brought to the same colour. The grain fades into the class's
+colour with distance as the tile's levels average away. Until a tile is painted, and in the World Editor, the class is
+its plain colour. The layouts' paths and streets are painted on it too ([[Layouts]], "In the browser"), in the dirt's
+and the town paving's grain.
 
 **The middle ground.** Between the exact ground round the player (2 km, every 4 m, sampled again once the player
 moves 400 m) and the 1 km land, the scene keeps the ground sampled every 16 m over 8 km round the player

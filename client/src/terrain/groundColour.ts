@@ -105,11 +105,11 @@ fn rock_colour(at: vec2f, strata: vec2f, drawn: f32, chalk: f32, shown: f32) -> 
   return streaked * tone * grit * mix(0.55, 1.0, seam);
 }
 
-// A field's colour by its lay: lusher, darker patches and drier, paler ones some tens to hundreds of metres across,
+// A field's colour by its lay: a little lusher patches and drier, golden ones some tens to hundreds of metres across,
 // so the downs are not one flat green far off, where the grain has averaged away.
 fn field_tint(at: vec2f) -> vec3f {
   let lay = fine_noise(at, 64.0, 91) * 0.65 + fine_noise(at, 16.0, 97) * 0.35;
-  return mix(vec3f(0.88, 1.0, 0.84), vec3f(1.1, 1.05, 0.8), smoothstep(0.3, 0.75, lay));
+  return mix(vec3f(0.95, 1.0, 0.94), vec3f(1.1, 1.04, 0.86), smoothstep(0.3, 0.75, lay));
 }
 
 // The low ground is the biome's (view.ground.rgb); snow lies above its snow line (view.ground.w). Along the painted

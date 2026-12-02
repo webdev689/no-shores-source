@@ -87,7 +87,7 @@ the water's backdrop draws the sky from them, and the water reflects it.
   still; the camera keeps 60 m under it, and never comes lower than its floor.
 
 - **The grade.** The sky, the land in its haze and the sea are graded as the water's pass draws them (`graded`): their
-  colours 12% richer, 8% more contrast round a middle grey, the light warmed and the shade cooled, after Destiny 2's,
+  colours 5% muted, 8% more contrast round a middle grey, the light warmed and the shade cooled, after Destiny 2's,
   with half a level of dither so the sky's long slopes never band. The main pass is cleared to the sky's horizon, so
   an edge a silhouette half covers blends into the sky rather than a dark rim.
 
