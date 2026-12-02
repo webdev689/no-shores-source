@@ -513,7 +513,7 @@ export class BreachView {
    *  counting down to the company's unwriting; null otherwise. */
   urgent(feet: Point, ask: (asked: GearAsk) => void): Use | null {
     const seen = this.plan ? this.word?.seen : null;
-    return seen && seen.lyingTicks > 0 && this.takes(seen, feet) ? this.take(ask) : null;
+    return seen && seen.lyingTicks > 0 && this.takes(seen, feet) ? this.take(ask, seen.stoneAt) : null;
   }
 
   private takes(seen: BreachSeen, feet: Point): boolean {
@@ -521,8 +521,8 @@ export class BreachView {
     return lies && flat(feet, seen.stoneAt) <= TAKE_REACH_M && reaches(feet, seen.stoneAt);
   }
 
-  private take(ask: (asked: GearAsk) => void): Use {
-    return { words: 'Take up the Lodestone', run: () => ask({ kind: ASKS.takeLodestone }) };
+  private take(ask: (asked: GearAsk) => void, stone: Point): Use {
+    return { words: 'Take up the Lodestone', run: () => ask({ kind: ASKS.takeLodestone }), at: [stone[0], stone[1]] };
   }
 
   /** What E does at the player's feet in a Breach once no fallen ally is revived there: sets down or takes up the
@@ -534,19 +534,21 @@ export class BreachView {
     if (!plan || !word || !seen) return null;
     if (seen.stone === STONE.borne && seen.bearer === word.fight.player)
       return { words: 'Set down the Lodestone', run: () => ask({ kind: ASKS.dropLodestone }) };
-    if (this.takes(seen, feet)) return this.take(ask);
+    if (this.takes(seen, feet)) return this.take(ask, seen.stoneAt);
     const trips = this.parts.context.trips;
     if (seen.gate) {
       const gate = this.gateSocket('gate');
       const near = gate && flat(feet, gate) <= GATE_REACH_M;
       return near && this.openToMe(seen)
-        ? { words: `Enter ${inSentence(plan.name)}`, run: () => trips.enterBreach?.() }
+        ? { words: `Enter ${inSentence(plan.name)}`, run: () => trips.enterBreach?.(), at: [gate[0], gate[1]] }
         : null;
     }
     const cleared = seen.phases.length > 0 && seen.phases.every((phase) => phase === BREACH_PHASE.won);
     const ways = [spaceSocket(plan, 'descent', 'entry'), cleared ? spaceSocket(plan, 'court', 'portal') : null];
-    const out = ways.some((way) => way && flat(feet, way) <= OUT_REACH_M && Math.abs(feet[2] - way[2]) <= 3);
-    return out ? { words: `Leave ${inSentence(plan.name)}`, run: () => trips.leaveBreach?.() } : null;
+    const out = ways.find((way) => way && flat(feet, way) <= OUT_REACH_M && Math.abs(feet[2] - way[2]) <= 3);
+    return out
+      ? { words: `Leave ${inSentence(plan.name)}`, run: () => trips.leaveBreach?.(), at: [out[0], out[1]] }
+      : null;
   }
 
   /** Whether the player may revive the fallen player `fallen` as the room's Breach would let them (fallen.rs

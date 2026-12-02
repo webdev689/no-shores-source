@@ -392,6 +392,7 @@ export class PublicView {
         this.opened.set(chest.id, { at: clock, chest: { id: chest.id, at: chest.at, tier: chest.tier, opened: 0 } });
         ask({ kind: ASKS.openChest, item: chest.id });
       },
+      at: [chest.at[0], chest.at[1]] as const,
     };
   }
 

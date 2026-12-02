@@ -10,7 +10,12 @@ import { KINDS, WORN } from '../player/gear.ts';
 export { fingersOn, onPhone } from '../player/fingersForTests.ts';
 import type { Node } from '../ui/node.ts';
 import { Interface } from '../ui/ui.ts';
+import { PHONE } from '../player/phone.ts';
+import { NO_TOUCH } from '../player/touch.ts';
+import { onScreen, type Shot } from './camera.ts';
+import type { Use } from './footGear.ts';
 import { NOTHING, PhoneControls, type PhoneNow } from './phoneControls.ts';
+import { phoneNowOf } from './phoneNow.ts';
 
 /** An interface on a renderer that lays words and draws nothing, over a view `width` by `height`. */
 export function drawnUi(): Interface {
@@ -106,4 +111,42 @@ export function footControls(width: number, height: number, ratio = 1) {
     ui.draw(build(ui));
   };
   return { ui, phone, fight, relay };
+}
+
+/** Whether a phone's tap on the thing `using` offers, where it stands at (x, y) on flat ground, uses it, and whether
+ *  one on the player's own figure at (`own`) does: the real `phoneNowOf` read by the real `PhoneControls.usable`,
+ *  through a shot from behind and above the thing. */
+export function tapsOn(
+  using: Pick<Use, 'at'> | null,
+  [x, y]: readonly [number, number],
+  own: readonly [number, number] = [x, y + 3],
+): { thing: boolean; own: boolean } {
+  const view = { width: 390, height: 844 };
+  const was = { width: PHONE.width, height: PHONE.height };
+  Object.assign(PHONE, view);
+  const shot: Shot = { eye: [x, y + 10, 6], yaw: 0, pitch: 0.6, fov: 1, near: 0.1, far: 500 };
+  const phone = new PhoneControls();
+  phone.show(
+    phoneNowOf({
+      input: { context: 'foot', touchNow: NO_TOUCH },
+      hud: { usePrompt: { showing: true }, leaving: { held: null }, tasks: { taught: null } } as never,
+      covered: false,
+      speaking: false,
+      story: null,
+      arms: null,
+      walker: { player: { body: { x: own[0], y: own[1], z: 0, mode: 'ground' }, mounted: false } } as never,
+      offers: { map: false, leave: false },
+      follow: false,
+      using,
+      shot,
+      groundAt: () => 0,
+    }),
+  );
+  const tap = (spot: readonly [number, number]) => {
+    const seen = onScreen(shot, view, [spot[0], spot[1], 1]);
+    return !!seen && phone.usable({ x: seen[0], y: seen[1] });
+  };
+  const taps = { thing: tap([x, y]), own: tap(own) };
+  Object.assign(PHONE, was);
+  return taps;
 }

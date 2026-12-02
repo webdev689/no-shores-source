@@ -13,6 +13,7 @@ import { NO_WAY_HERE, passageRoomName } from '../rooms.ts';
 import { PassageGame, type PassageHost } from './passageGame.ts';
 import type { WayPlayed } from './wayBetween.ts';
 import { SHIFTED } from './passageWords.ts';
+import { tapsOn } from '../phoneRig.test.ts';
 
 Object.assign(globalThis, {
   innerWidth: 1280,
@@ -442,6 +443,7 @@ test('at the lamp, the use carries the prompt’s second line', () => {
   const use = passages.uses()?.(4, 5, () => undefined);
   assert.equal(use?.words, 'Light the lamp');
   assert.equal(use?.under, 'Keeps what you carry');
+  assert.deepEqual(use?.at, [4, 5], 'on a phone a tap on the lamp lights it');
   foot.held.passage = { lampLit: false, open: false, done: true, holding: null } as unknown as PassageSeenState;
   const late = passages.uses()?.(4, 5, () => undefined);
   assert.deepEqual([late?.words, late?.idle], ['Done before you came', true], 'come after its fight: none to light');
@@ -531,5 +533,11 @@ test('a dead lamp lit already gives way to the open mouth beside it', () => {
   inside.zone = { ...zoneIn('passage-n', 3), entry: { plan: beside, room: 'passage-n', patrol } };
   inside.door = { web: () => web, plan: () => null };
   foot.held.passage = { lit: 1, open: true, done: true, holding: null } as unknown as PassageSeenState;
-  assert.equal(passages.uses()?.(4, 5, () => undefined)?.words, 'On to Zone 7');
+  const onward = passages.uses()?.(4, 5, () => undefined);
+  assert.deepEqual([onward?.words, onward?.at], ['On to Zone 7', [7, 5]]);
+  assert.deepEqual(
+    tapsOn(onward ?? null, [7, 5], [4, 5]),
+    { thing: true, own: false },
+    'on a phone, a tap on the mouth',
+  );
 });

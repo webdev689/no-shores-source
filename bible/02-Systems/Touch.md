@@ -70,6 +70,9 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   the drawn one puts it away. At the top: Menu, Map, Chat, Horse (a whistle, or getting down in the saddle) and Ship
   (the leave, held, its progress traced round its rim); fallen, Follow next under Respawn; a failed trip, Try again.
   A tap on the use prompt (its cap "Tap") or within 70 px of what it offers uses it, and a hold there gathers or opens.
+  Every use names where its thing stands (`Use.at`): a keeper, a door, a horse, a chest, a Breach's gate or way out,
+  the Lodestone, an outpost's structure or piece, a held piece's ghost, a passage's lamp or mouth, a mast. Only what
+  stands nowhere (Decorate, setting the borne Lodestone down) is used by its prompt alone, never by the player's figure.
   No key strip, crosshair or melee reticle stands, and no word names a key: the lessons, hints, footers and prompts
   name the touch or the deed. Upright the vitals stand top left and the buttons top right, the right column (place,
   status, notices, the tracker, giving way from its top) under the compass and toasts in the left half above the stick;
