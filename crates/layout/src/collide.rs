@@ -135,10 +135,20 @@ pub fn seated_boxes(seating: &Seating, ring: &[[f64; 2]], book: &Book) -> Vec<Bo
     let mut boxes = Vec::new();
     let section = Section::of(ring);
     boxes.extend(seating.walls.iter().copied());
+    // A building not walked into is its box, turned with it: in strips that keep to it where it stands off the
+    // quarter turns.
     for building in seating.buildings.iter().filter(|building| !building.open) {
         let Some(measure) = book.measure(building.model, true) else { continue };
-        let [west, north, east, south] = building.footprint;
-        boxes.push([west, north, east, south, building.at[2] + measure.max[1], building.at[2] + measure.min[1]]);
+        let (_, yaw, half) = building.frame();
+        let (bottom, top) = (building.at[2] + measure.min[1], building.at[2] + measure.max[1]);
+        if yaw.rem_euclid(90.0) < 1e-9 {
+            let [west, north, east, south] = building.footprint;
+            boxes.push([west, north, east, south, top, bottom]);
+        } else {
+            let corners = [[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]]
+                .map(|[across, deep]| building.world([across * half[0], deep * half[1]]));
+            boxes.extend(city::hug::strips(corners, bottom, top, STRIPS_KEEP_M));
+        }
     }
     for prop in &seating.props {
         let Some(measure) = book.measure(prop.model, false) else { continue };
@@ -264,8 +274,8 @@ mod tests {
 
     fn seated(model: u32, yaw: f64) -> Seating {
         let footprint = [-3.0, -3.0, 3.0, 3.0];
-        let (building, purpose, open, grounded) = (false, 0, false, true);
-        let prop = Seated { model, at: [0.0, 0.0, 10.0], yaw, building, footprint, purpose, open, grounded };
+        let (building, kind, open, grounded) = (false, String::new(), false, true);
+        let prop = Seated { model, at: [0.0, 0.0, 10.0], yaw, building, footprint, kind, open, grounded };
         Seating { props: vec![prop], ..Seating::default() }
     }
 

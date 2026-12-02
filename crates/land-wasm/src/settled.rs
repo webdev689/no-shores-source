@@ -6,7 +6,7 @@ use super::{OPEN, hand_over, header_of, read};
 use city::Plan;
 use land::landmass::Landmass;
 use layout::Layout;
-use layout::book::{Book, Measure, TownBlock};
+use layout::book::{Book, Measure};
 use layout::brief::{Brief, Briefs};
 use serde_json::{Value, json};
 use std::cell::RefCell;
@@ -27,18 +27,12 @@ thread_local! {
     static CITY: RefCell<Settled> = RefCell::new(Settled::default());
 }
 
-/// What a request gives the layouts to build with: `townBlocks`, the town library's block files' lists; `forged`, the
-/// town's buildings (`buildings`) and the forged props' tables (`props` and their `parts`); `briefs`, every node's
-/// brief; `regions`, the regions' table that names each brief's region. Each missing part is empty.
+/// What a request gives the layouts to build with, beside the town's plans each machine makes alike
+/// (`town::plans_library`): `forged`, the forged props' tables (`props` and their `parts`); `briefs`, every node's
+/// brief; `regions`, the regions' table that names each brief's region. Each missing part is empty; what else the
+/// request carries (the town blocks, the town's buildings) is not read.
 pub fn book_from(request: &Value) -> Result<(Book, Briefs), String> {
     let mut book = Book::default();
-    if let Some(files) = request["townBlocks"].as_array() {
-        for file in files {
-            let blocks: Vec<TownBlock> =
-                serde_json::from_value(file.clone()).map_err(|error| format!("a town block file: {error}"))?;
-            book.blocks.extend(blocks.into_iter().map(|block| (block.name.clone(), block)));
-        }
-    }
     let measures = |table: &Value| -> Result<BTreeMap<u32, Measure>, String> {
         if table.is_null() {
             return Ok(BTreeMap::new());
@@ -49,7 +43,6 @@ pub fn book_from(request: &Value) -> Result<(Book, Briefs), String> {
             .map(|(id, measure)| id.parse().map(|id| (id, measure)).map_err(|_| format!("a model id {id}")))
             .collect()
     };
-    book.buildings = measures(&request["forged"]["buildings"])?;
     book.props = measures(&request["forged"]["props"])?;
     if !request["forged"]["parts"].is_null() {
         book.parts = Book::parts(&request["forged"]["parts"].to_string())?;

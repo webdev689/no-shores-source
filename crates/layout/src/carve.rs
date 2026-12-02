@@ -79,7 +79,7 @@ fn bends(points: &[[f64; 2]], at: usize) -> bool {
 pub fn canyon_half(path: &Path, index: usize, points: &[[f64; 2]], areas: &[Area]) -> f64 {
     let (plain, slot, bay) = match path.tier {
         Tier::Track => (TRACK_HALF_M, TRACK_SLOT_M, TRACK_BAY_M),
-        Tier::Footpath => (FOOTPATH_HALF_M, FOOTPATH_SLOT_M, FOOTPATH_BAY_M),
+        Tier::Footpath | Tier::Street | Tier::Lane => (FOOTPATH_HALF_M, FOOTPATH_SLOT_M, FOOTPATH_BAY_M),
     };
     let (from, to) = (points[index], points[index + 1]);
     let wet = path.crossings.iter().flatten().any(|&dry| off_line(dry, from, to) < CROSSING_REACH_M);

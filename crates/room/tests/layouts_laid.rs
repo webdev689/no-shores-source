@@ -533,3 +533,31 @@ fn every_patrol_zone_alone_on_its_island_crosses_to_none_and_the_downs_runs_hold
     let named: Vec<&str> = doors.iter().map(|door| door.name.as_str()).collect();
     assert_eq!(named, island.mouths, "each run's sealed door, in the passages' mouths' order");
 }
+
+#[test]
+fn every_building_walked_into_puts_no_more_of_its_boxes_over_a_cell_than_one_solid_may() {
+    let laid = laid();
+    let mut worst = (0, String::new());
+    for layout in laid.layouts.iter().filter(|layout| layout.kind == NodeKind::Patrol) {
+        for building in layout.seating.buildings.iter().filter(|building| building.open) {
+            let [west, north, east, south] = building.footprint;
+            let own: Vec<[f64; 6]> = layout
+                .boxes
+                .iter()
+                .filter(|found| {
+                    found[0] >= west - 0.5
+                        && found[2] <= east + 0.5
+                        && found[1] >= north - 0.5
+                        && found[3] <= south + 0.5
+                })
+                .copied()
+                .collect();
+            let crowded = city::collision::crowding(&own);
+            if crowded > worst.0 {
+                worst = (crowded, format!("{} {} at {:.0} degrees", layout.id, building.model, building.yaw));
+            }
+        }
+    }
+    eprintln!("the most crowded cell: {} boxes, in {}", worst.0, worst.1);
+    assert!(worst.0 <= city::collision::MOST_OVER_A_CELL, "{} boxes over a cell, in {}", worst.0, worst.1);
+}

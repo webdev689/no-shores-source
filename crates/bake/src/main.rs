@@ -1,7 +1,6 @@
 //! The bake, run as `npm run bake` before the server runs or is bundled. It reads `content/world/layout.json`, each
-//! landmass's edits in `content/world/land/`, the town library's index in `content/world/town/index.json` if there is
-//! one and the open list in `content/world/open.json`, and writes each node's file and the index of them into
-//! `generated/nodes/`, which git leaves out.
+//! landmass's edits in `content/world/land/` and the open list in `content/world/open.json`, and writes each node's
+//! file and the index of them into `generated/nodes/`, which git leaves out.
 #![allow(clippy::print_stdout, reason = "a command-line tool reports to the terminal")]
 
 use bake::{Builders, Listed, NodeFile, builders, ids_problem, lock, nodes_of};
