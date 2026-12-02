@@ -1,10 +1,13 @@
-// Where the fight's display stands things on the view: a point projected through the camera, a spot kept clear of a
-// box, the veil over the display, the span a Boss's figure fills, and whether a line of sight is blocked.
+// Where the fight's display stands things on the view: a point projected through the camera, a spot kept clear of a box
+// and of the display's pieces, the veil over the display, the span a Boss's figure fills, and whether a line of sight
+// is blocked.
 import type { FighterView } from '../rules/fighters.ts';
 import { BOSS_RANK, rankSize } from '../rules/roster.ts';
 import type { Block } from '../rules/movementRules.ts';
+import { PHONE } from '../player/phone.ts';
 import { rayHit } from '../player/playerCamera.ts';
 import { CALL_REACH } from './callout.ts';
+import type { Interface } from '../ui/ui.ts';
 import type { Box } from './hitWords.ts';
 import type { HudFrame } from './hud.ts';
 import { SIGHT_SKIN_M } from './plateSight.ts';
@@ -98,4 +101,27 @@ export function blockedBy(
 ): boolean {
   const length = Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]);
   return length > SIGHT_SKIN_M && rayHit(from, to, blocks) < 1 - SIGHT_SKIN_M / length;
+}
+
+/** How a spot at the screen's edge, an arrow to a threat off it or a parry ring set there, stands below the vitals
+ *  (and a phone's place name) and above the Arts and weapons (and the page's pieces `beside` the display) where it
+ *  would fall within `gap` of them, as `ui` last laid them. */
+export function clearingOf(
+  ui: Interface,
+  beside: readonly Box[],
+): <Spot extends { readonly x: number; readonly y: number }>(spot: Spot, gap: number) => Spot {
+  const vitals = sidesOf(ui.boxOf('fight-vitals'));
+  // A phone's place name stands at the top, under the vitals or the top's buttons: a spot goes under it too.
+  const place = PHONE.on ? sidesOf(ui.boxOf('hud:place')) : null;
+  // Above what stands from the foot, the lowest first, so a move past one lands clear of the next.
+  const under = [sidesOf(ui.boxOf('fight-arms')), ...beside].flatMap((box) =>
+    box && box.right > box.left && box.bottom > box.top ? [box] : [],
+  );
+  under.sort((one, other) => other.bottom - one.bottom);
+  return (edge, gap) => {
+    let spot = vitals ? clearOf(edge, vitals, gap, true) : edge;
+    if (place) spot = clearOf(spot, place, gap, true);
+    for (const box of under) spot = clearOf(spot, box, gap);
+    return spot;
+  };
 }

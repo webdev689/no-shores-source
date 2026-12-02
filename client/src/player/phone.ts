@@ -33,13 +33,29 @@ export interface Seen {
 
 /** Whether the game plays as on a phone now, whether the phone is held upright, the view's size in CSS px, and the
  *  shot it was last drawn from on foot, which a tap is aimed through: set each frame (`phoneFrame`, the foot's
- *  frame). */
-export const PHONE: { on: boolean; upright: boolean; width: number; height: number; shot: Seen | null } = {
+ *  frame). The player's phone choices with them, set each frame from Settings (`game/phoneChoices.ts`): whether it
+ *  buzzes, whether it is laid for the left hand (the stick on the right, the buttons on the left), whether its
+ *  buttons are large, and how far back its camera stands held upright, metres. */
+export const PHONE: {
+  on: boolean;
+  upright: boolean;
+  width: number;
+  height: number;
+  shot: Seen | null;
+  buzz: boolean;
+  left: boolean;
+  large: boolean;
+  reach: number;
+} = {
   on: false,
   upright: true,
   width: 0,
   height: 0,
   shot: null,
+  buzz: true,
+  left: false,
+  large: false,
+  reach: 8.5,
 };
 
 /** Sets `PHONE` from a view `width` by `height` CSS px: read each frame, as the view turns or the pointer changes. */

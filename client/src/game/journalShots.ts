@@ -3,6 +3,7 @@
 // week's word and an entrance's card. The game never imports it.
 import type { GearBounty, GearState } from '../network/gearMessages.ts';
 import { item, standing, state } from '../network/gearForTests.ts';
+import { PHONE } from '../player/phone.ts';
 import { roomNow } from '../sky/worldClock.ts';
 import type { Node } from '../ui/node.ts';
 import type { Layer } from '../ui/stack.ts';
@@ -244,6 +245,17 @@ export const boardUnpledgedShot = menuShot('board', undefined, {
 export const boardShutShot = menuShot('board', undefined, { ...GEAR, prologueDone: false });
 /** Settings at its first tab, Graphics; its other tabs are pressed by a shot's events. */
 export const settingsShot = menuShot('settings');
+/** Settings as a phone shows it, its Gameplay tab pressed by a shot's events showing the phone's own choices. */
+const phoneSettings = menuShot('settings');
+export const phoneSettingsShot = (ui: Interface): Node => {
+  [PHONE.on, PHONE.width, PHONE.height, PHONE.upright] = [
+    true,
+    ui.size.width,
+    ui.size.height,
+    ui.size.height >= ui.size.width,
+  ];
+  return phoneSettings(ui);
+};
 
 /** Three letters at the Postmaster's: a Rare Vestige left lying, a Legendary hull salvaged into a full mailbox, and a
  *  piece with no name sent on. */

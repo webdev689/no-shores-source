@@ -5,6 +5,7 @@
 // hold on them is read from the touches the interface took (`TouchPad.taken`), so a thumb on the stick and a finger on
 // a Tenet act together, and fed to the input as held controls (`Input.buttonsHeld`). A tap on the use prompt, or near
 // the thing it offers, uses it (`usable`).
+import { buzzFor } from '../combat/buzzes.ts';
 import type { PhoneArms } from '../combat/hud.ts';
 import { weaponRowId } from '../combat/weapons.ts';
 import { TONES } from '../plus/tones.ts';
@@ -12,11 +13,21 @@ import type { Context } from '../player/binds.ts';
 import { MELEE, RANGED_SLOT } from '../player/gear.ts';
 import type { Action } from '../player/input.ts';
 import { PHONE } from '../player/phone.ts';
-import { ANIMA_ROUND, arcOf, ROUND, type Spot, TOP_BUTTON, topButtonsOf, unitOf } from '../player/phoneLayout.ts';
+import {
+  ANIMA_ROUND,
+  arcOf,
+  buttonScale,
+  ROUND,
+  type Spot,
+  TOP_BUTTON,
+  topButtonsOf,
+  unitOf,
+} from '../player/phoneLayout.ts';
 import { type Ring, stickHome, type Taken, TOUCH } from '../player/touch.ts';
 import type { Child, Node, Picture } from '../ui/node.ts';
 import type { Interface } from '../ui/ui.ts';
 import { onScreen, type Shot } from './camera.ts';
+import { GestureMarks } from './phoneGestures.ts';
 import { PROMPT_ID } from './usePrompt.ts';
 
 /** How near a tap must land to the thing the use prompt offers, as the shot projects it, to use it, CSS pixels. */
@@ -199,6 +210,8 @@ export class PhoneControls {
   private ui: Interface | null = null;
   /** The interface's pixels a phone's CSS pixel of a button takes (`unitOf`). */
   private unit = 1;
+  /** What the gesture finger's taps, swipes and holds leave drawn where they land, fed each frame. */
+  readonly gestures = new GestureMarks();
 
   /** What the controls show and do this frame. */
   show(now: PhoneNow): void {
@@ -210,6 +223,7 @@ export class PhoneControls {
   held(taken: readonly Taken[]): ReadonlySet<Action> {
     const ui = this.ui;
     const held = new Set<Action>();
+    let pressed = false;
     if (!ui || !PHONE.on) return held;
     for (const button of this.laid) {
       const box = ui.boxOf(button.id);
@@ -218,7 +232,10 @@ export class PhoneControls {
         return !!box && x >= box.x && y >= box.y && x < box.x + box.width && y < box.y + box.height;
       };
       if (taken.some((finger) => (button.held || finger.fresh) && onIt(finger))) held.add(button.action);
+      if (taken.some((finger) => finger.fresh && onIt(finger))) pressed = true;
     }
+    // A finger landing on a button buzzes under it.
+    if (pressed) buzzFor('button');
     return held;
   }
 
@@ -260,7 +277,7 @@ export class PhoneControls {
       });
     const where = now.where;
     if (where === 'foot' || where === 'helm' || where === 'fight')
-      children.push(stickNode(now.ring, width, height, ui.inward));
+      children.push(...this.gestures.nodes(ui.inward), stickNode(now.ring, width, height, ui.inward));
     if (where === 'foot') children.push(...this.arc(width, height, press), ...this.weapons(ui, press));
     // Under death's Respawn, as its words stand.
     const respawn = ui.boxOf('hud:respawn');
@@ -288,7 +305,7 @@ export class PhoneControls {
       anima,
       round: [first, second, third],
     } = arcOf(width, height, this.unit);
-    const [side, big] = [ROUND * this.unit, ANIMA_ROUND * this.unit];
+    const [side, big] = [ROUND * this.unit * buttonScale(), ANIMA_ROUND * this.unit * buttonScale()];
     if (body === 'hang' || body === 'climb')
       return [
         round(press('phone:crouch', 'crouch'), first, side, said('Let go'), 'Let go'),

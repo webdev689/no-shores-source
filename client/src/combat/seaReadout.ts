@@ -245,9 +245,11 @@ export class SeaFightReadout {
   }
 
   /** Where across the view the card and the ship's bar stand centred, a share of its width: its middle, but on a phone
-   *  held sideways the middle of what lies right of the stick's zone, which reaches up under them there. */
+   *  held sideways the middle of what lies beside the stick's zone, which reaches up under them there (right of it, or
+   *  left of it laid for the left hand). */
   private middle(): number {
-    return PHONE.on && !PHONE.upright ? (1 + STICK_ZONE.sideways.right) / 2 : 0.5;
+    if (!PHONE.on || PHONE.upright) return 0.5;
+    return PHONE.left ? (1 - STICK_ZONE.sideways.right) / 2 : (1 + STICK_ZONE.sideways.right) / 2;
   }
 
   /** The ship's plate at the top left: the thin bars, and under them the helm's step and the fire's chip while it

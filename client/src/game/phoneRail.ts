@@ -1,6 +1,7 @@
 // On a phone the notices, the quest tracker and, held upright, the place's name stand in one column at the right
 // (`railOf`), one under another, so none covers another on a small view: held upright in the right half, clear of
-// the stick's zone, and under the compass's column wherever that reaches across it, as it last stood.
+// the stick's zone, and under the compass's column wherever that reaches across it, as it last stood. Laid for the
+// left hand it stands at the left, its pieces to the left.
 import { arcOf, railOf, unitOf } from '../player/phoneLayout.ts';
 import type { Child, Node } from '../ui/node.ts';
 import type { Box } from '../ui/quads.ts';
@@ -27,8 +28,8 @@ const FLOOR = ['fight-arms', 'hud:prompt'] as const;
 export function railNode(ui: Interface, pieces: readonly (readonly [string, Child])[]): Node | null {
   const { width, height } = ui.size;
   const rail = railOf(width, height);
-  const left = width - rail.right - rail.width;
-  const across = (box: Box | null): box is Box => !!box && box.x < width - rail.right && box.x + box.width > left;
+  const left = rail.left ? rail.right : width - rail.right - rail.width;
+  const across = (box: Box | null): box is Box => !!box && box.x < left + rail.width && box.x + box.width > left;
   // Under any piece of the compass's column that reaches across the rail, as the column last stood.
   const under = COLUMN.map((id) => ui.boxOf(id)).filter(across);
   const top = Math.max(rail.top, ...under.map((box) => box.y + box.height + GAP));
@@ -53,13 +54,13 @@ export function railNode(ui: Interface, pieces: readonly (readonly [string, Chil
     // Each laid in the column, not floating alone.
     const inner: Node = { ...piece, ...sized, maxWidth: rail.width };
     delete (inner as { float?: unknown }).float;
-    kept.push({ id: `hud:rail-${name}`, alignX: 'end', through: true, children: [inner] });
+    kept.push({ id: `hud:rail-${name}`, alignX: rail.left ? 'start' : 'end', through: true, children: [inner] });
   }
   if (kept.length === 0) return null;
   return {
     id: 'hud:rail',
     direction: 'column',
-    alignX: 'end',
+    alignX: rail.left ? 'start' : 'end',
     gap: GAP,
     width: rail.width + 6,
     maxHeight: Math.max(0, most + 6),
@@ -67,7 +68,9 @@ export function railNode(ui: Interface, pieces: readonly (readonly [string, Chil
     // Room for the tracker's frame, which stands a little past its box.
     padding: 3,
     through: true,
-    float: { to: 'screen', at: [1, 0], anchor: [1, 0], x: 3 - rail.right, y: top - 3 },
+    float: rail.left
+      ? { to: 'screen', x: rail.right - 3, y: top - 3 }
+      : { to: 'screen', at: [1, 0], anchor: [1, 0], x: 3 - rail.right, y: top - 3 },
     children: kept,
   };
 }

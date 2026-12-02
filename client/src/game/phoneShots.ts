@@ -1,5 +1,6 @@
 // Pictures of the HUD as a phone shows it, headless (`tools/uiShot.mjs`), over a plain dusk in place of the world: on
-// foot in a fight and out of one, dead, and with the use prompt up, each at the size the shot is drawn at (390 by 844
+// foot in a fight and out of one, dead, and with the use prompt up; foes beside the view marked at its edge; the
+// gestures' marks; laid for the left hand, and with Large buttons; each at the size the shot is drawn at (390 by 844
 // upright, 360 by 640, 844 by 390 sideways). The game never imports it.
 import { viewProjection } from '../editor/orbit.ts';
 import type { MarkedFoe } from '../combat/foeBars.ts';
@@ -22,7 +23,7 @@ import { noticeNode } from './obtained.ts';
 import { XpBar } from './xpBar.ts';
 import type { ItemPictures } from '../player/itemPictures.ts';
 import { NOTHING, PhoneControls } from './phoneControls.ts';
-import { stickHome, TOUCH } from '../player/touch.ts';
+import { NO_TOUCH, stickHome, TOUCH } from '../player/touch.ts';
 
 const DUSK = '#4a5662';
 const DRAWN: OnFoot = {
@@ -89,8 +90,9 @@ const GEAR = {
   ammoMost: 24,
 } as unknown as GearState;
 
-/** A frame of the fight's display at `width` by `height`: a Warden fought ahead and a Gunner beside it, or none. */
-function fightFrame(width: number, height: number, fight: boolean, dead: boolean): HudFrame {
+/** A frame of the fight's display at `width` by `height`: a Warden fought ahead and a Gunner beside it, or none; and
+ *  where `beside`, a foe off the view to the left and one to the right winding up a lunge on the player. */
+function fightFrame(width: number, height: number, fight: boolean, dead: boolean, beside = false): HudFrame {
   const matrix = viewProjection(
     { targetX: 0, targetY: 0, targetZ: 1.7, yaw: 0, pitch: -0.5, distance: 9 },
     width / height,
@@ -107,6 +109,23 @@ function fightFrame(width: number, height: number, fight: boolean, dead: boolean
     view: { ...BODY, side: 'foes', x, y, health: 90, healthMax: 150, target: 1 },
   });
   const foes = fight ? [foe(13, 'Tithe Warden', 3, 0, -5), foe(12, 'Tithe Gunner', 2, 3, -8)] : [];
+  if (beside) {
+    const winding: FighterView['action'] = {
+      kind: 'telegraph',
+      shape: 'lunge',
+      elapsed: 10,
+      windup: 40,
+      origin: [11, -2, 0],
+      bearing: 0,
+      ahead: 1,
+      iron: false,
+      feintAt: null,
+    };
+    foes.push(foe(14, 'Tithe Gunner', 2, -9, 1), {
+      ...foe(15, 'Tithe Warden', 3, 11, -2),
+      view: { ...foe(15, '', 3, 11, -2).view, target: 1, action: winding },
+    });
+  }
   return {
     own: { ...own, target: fight ? 13 : null },
     foes,
@@ -125,11 +144,16 @@ function fightFrame(width: number, height: number, fight: boolean, dead: boolean
   };
 }
 
-/** What a shot shows: in a fight or not, dead, and the use prompt up. */
-interface Moment {
+/** What a shot shows: in a fight or not, dead, and the use prompt up; foes beside the view, the gestures' marks, laid
+ *  for the left hand, Large buttons. */
+export interface Moment {
   readonly fight: boolean;
   readonly dead: boolean;
   readonly use: boolean;
+  readonly beside?: boolean;
+  readonly gestures?: boolean;
+  readonly left?: boolean;
+  readonly large?: boolean;
 }
 
 /** Each shot's displays, kept across its frames. */
@@ -140,8 +164,8 @@ const BEFORE = { ...GEAR, xp: 0n, aurem: 10, stocks: [], resources: [0, 0], vest
 const AFTER = { ...BEFORE, xp: 120n, aurem: 130, resources: [3, 0] } as GearState;
 
 /** The phone's HUD over dusk in a view `ui` sizes, as `moment` has it. */
-function phoneOver(ui: Interface, moment: Moment): Node {
-  PHONE.on = true;
+export function phoneOver(ui: Interface, moment: Moment): Node {
+  [PHONE.on, PHONE.left, PHONE.large] = [true, moment.left ?? false, moment.large ?? false];
   const { width, height } = ui.size;
   [PHONE.width, PHONE.height, PHONE.upright] = [width, height, height >= width];
   const name = `${width}x${height} ${JSON.stringify(moment)}`;
@@ -165,7 +189,8 @@ function phoneOver(ui: Interface, moment: Moment): Node {
     shot.hud.place('Overlook', 'Social space · Saltmere');
     shot.hud.onBesides(() => ({ fight: true, bossed: false, speaking: false, map: false }));
     for (let step = 0; step < 10; step++)
-      shot.fight.update(fightFrame(width, height, moment.fight, moment.dead), 1 / 60);
+      shot.fight.update(fightFrame(width, height, moment.fight, moment.dead, moment.beside), 1 / 60);
+    if (moment.gestures) gesturesMade(shot.phone, width, height);
     kept.set(name, shot);
   }
   const { hud, fight, phone, bar, feed } = shot;
@@ -221,7 +246,28 @@ function phoneOver(ui: Interface, moment: Moment): Node {
   };
 }
 
+/** The gestures' marks as a moment after each was made: a tap's ring, a swipe's streak toward the right and up, and a
+ *  hold's ring risen, on a phone `width` by `height`. */
+function gesturesMade(phone: PhoneControls, width: number, height: number): void {
+  const read = { ...NO_TOUCH };
+  const [middle, high] = [width / 2, height * 0.3];
+  phone.gestures.frame({ ...read, tap: { x: middle + 40, y: high } }, 'foot', 0);
+  phone.gestures.frame({ ...read, swipe: { x: 0.8, y: 0.6 }, from: { x: middle - 90, y: high + 60 } }, 'foot', 0.04);
+  phone.gestures.frame({ ...read, holding: true, from: { x: middle + 30, y: high + 140 } }, 'foot', 0.06);
+  phone.gestures.frame({ ...read, holding: true, from: { x: middle + 30, y: high + 140 } }, 'foot', 0.1);
+}
+
 export const phoneCalmShot = (ui: Interface): Node => phoneOver(ui, { fight: false, dead: false, use: false });
 export const phoneFightShot = (ui: Interface): Node => phoneOver(ui, { fight: true, dead: false, use: false });
 export const phoneDeadShot = (ui: Interface): Node => phoneOver(ui, { fight: true, dead: true, use: false });
 export const phoneUseShot = (ui: Interface): Node => phoneOver(ui, { fight: false, dead: false, use: true });
+export const phoneBesideShot = (ui: Interface): Node =>
+  phoneOver(ui, { fight: true, dead: false, use: false, beside: true });
+export const phoneGesturesShot = (ui: Interface): Node =>
+  phoneOver(ui, { fight: true, dead: false, use: false, gestures: true });
+export const phoneLeftShot = (ui: Interface): Node =>
+  phoneOver(ui, { fight: true, dead: false, use: false, beside: true, left: true });
+export const phoneLeftCalmShot = (ui: Interface): Node =>
+  phoneOver(ui, { fight: false, dead: false, use: false, left: true });
+export const phoneLargeShot = (ui: Interface): Node =>
+  phoneOver(ui, { fight: true, dead: false, use: false, large: true });

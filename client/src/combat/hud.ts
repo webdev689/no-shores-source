@@ -29,7 +29,7 @@ import { columnRoom, type HudLayout, hudLayout } from './hudLayout.ts';
 import { Crosshair } from './reticle.ts';
 import { Vitals } from './vitals.ts';
 import { GraceFelled } from './graceFelled.ts';
-import { blockedBy, clearOf, clipOf, meets, project, sidesOf, spanOf, veilOf } from './hudPlace.ts';
+import { blockedBy, clearingOf, clipOf, meets, project, sidesOf, spanOf, veilOf } from './hudPlace.ts';
 import { PlayerPlates } from './playerPlates.ts';
 import { WeaponRows } from './weapons.ts';
 import { type CapFace, ShipAbilityBar } from './shipAbilityBar.ts';
@@ -37,6 +37,7 @@ import { rideAbilities } from './rideBoost.ts';
 import { FIRST_KEYS, type HudFrame, type HudKeys, type PhoneArms } from './hudFrame.ts';
 import { PHONE } from '../player/phone.ts';
 import { weaponsOf } from '../player/phoneLayout.ts';
+import { keptOffPhone, phoneThreatsOf, type ThreatMark, threatMarkNode } from './phoneThreats.ts';
 
 export type { HudFrame, HudKeys, PhoneArms } from './hudFrame.ts';
 
@@ -129,6 +130,7 @@ export class Hud {
     readonly edge: boolean;
   }[] = [];
   private edges: readonly { readonly x: number; readonly y: number; readonly angle: number }[] = [];
+  private marks: readonly ThreatMark[] = [];
   /** A raid's call over the middle; foul water's green edge as shown, and how much longer its last harm holds it. */
   private readonly callout = new Callout();
   private foulShown = 0;
@@ -230,7 +232,8 @@ export class Hud {
     this.ride.update(frame.rider ? rideAbilities(frame.rider, caps.boost) : null, seconds);
     const arms = frame.arms ?? { gear: null, loadout: 0, drawn: false, dress: null };
     this.weapons.update(arms, own, seconds, caps.loadouts);
-    this.edges = this.threats(frame);
+    // A phone marks every foe near outside its narrow view, threatening or not (`phoneThreats.ts`).
+    [this.edges, this.marks] = PHONE.on ? [[], phoneThreatsOf(frame)] : [this.threats(frame), []];
     this.rings = this.parries(frame);
     this.floatWords(frame, seconds, viewing);
   }
@@ -256,7 +259,9 @@ export class Hud {
       const edge = edgeArrow(clip, frame.width, frame.height, keep);
       const [clipX, clipY, clipW] = clip;
       const spot = edge
-        ? { x: edge.x, y: edge.y }
+        ? PHONE.on
+          ? keptOffPhone({ x: edge.x, y: edge.y }, frame.width, frame.height, RING.widest)
+          : { x: edge.x, y: edge.y }
         : {
             x: kept(((clipX / clipW + 1) / 2) * frame.width, frame.width),
             y: kept(((1 - clipY / clipW) / 2) * frame.height, frame.height),
@@ -443,7 +448,8 @@ export class Hud {
       ],
     };
     // The page's pieces beside the display are read only while something at the screen's edge keeps clear of them.
-    const clear = this.edges.length > 0 || this.rings.some((ring) => ring.edge) ? this.clearing(ui) : null;
+    const atEdge = this.edges.length > 0 || this.marks.length > 0 || this.rings.some((ring) => ring.edge);
+    const clear = atEdge ? clearingOf(ui, this.beside()) : null;
     const foul = hurtNode(this.foulShown, FOUL.colour);
     return {
       width: 'grow',
@@ -462,6 +468,7 @@ export class Hud {
           parryNode(ring.edge && clear ? clear(ring, RING_CLEAR) : ring, ring.span, ring.kind, ring.window),
         ),
         ...this.edges.map((edge) => (clear ? clear(edge, ARROW_CLEAR) : edge)).map(arrowNode),
+        ...this.marks.map((mark) => (clear ? clear(mark, ARROW_CLEAR) : mark)).map(threatMarkNode),
         ...this.words.nodes(),
         // A phone aims nothing by the view's middle (a bow or a gun aims itself): no crosshair, nor shots beside it.
         !PHONE.on && this.crosshair.node(),
@@ -518,12 +525,19 @@ export class Hud {
     // its weapons stand by the arc, clear of the stick.
     if (PHONE.on) {
       const weapons = this.weapons.node();
-      const { right, foot } = weaponsOf(this.view.width, this.view.height);
+      const { right, foot, left } = weaponsOf(this.view.width, this.view.height);
       return (
         weapons && {
           id: 'fight-arms',
-          alignX: 'end',
-          float: { to: 'screen', at: [1, 1], anchor: [1, 1], x: -right, y: -foot, z: 1 },
+          alignX: left ? 'start' : 'end',
+          float: {
+            to: 'screen',
+            at: [left ? 0 : 1, 1],
+            anchor: [left ? 0 : 1, 1],
+            x: left ? right : -right,
+            y: -foot,
+            z: 1,
+          },
           children: [weapons],
         }
       );
@@ -540,25 +554,6 @@ export class Hud {
       gap: (wide ? 20 : 14) * zoom,
       float: { to: 'screen', at: [0, 1], anchor: [0, 1], x: CORNER.side * zoom, y: -CORNER.foot * zoom, z: 1 },
       children: stacked ? [weapons, abilities] : [abilities, weapons],
-    };
-  }
-
-  /** How a spot at the screen's edge, an arrow to a threat off it or a parry ring set there, stands below the vitals
-   *  and above the Arts and weapons (and the page's pieces beside the display) where it would fall within `gap` of
-   *  them. */
-  private clearing(
-    ui: Interface,
-  ): <Spot extends { readonly x: number; readonly y: number }>(spot: Spot, gap: number) => Spot {
-    const vitals = sidesOf(ui.boxOf('fight-vitals'));
-    // Above what stands from the foot, the lowest first, so a move past one lands clear of the next.
-    const under = [sidesOf(ui.boxOf('fight-arms')), ...this.beside()].flatMap((box) =>
-      box && box.right > box.left && box.bottom > box.top ? [box] : [],
-    );
-    under.sort((one, other) => other.bottom - one.bottom);
-    return (edge, gap) => {
-      let spot = vitals ? clearOf(edge, vitals, gap, true) : edge;
-      for (const box of under) spot = clearOf(spot, box, gap);
-      return spot;
     };
   }
 }

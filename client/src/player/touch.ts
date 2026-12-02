@@ -1,6 +1,8 @@
-// The phone's touches as the game reads them: the thumb that lands low on the left is a thumb stick; the first other
-// finger off the interface is the gesture finger, whose tap, hold and swipe the controls read (`touchControls.ts`). Fed
-// each finger's moves in the page's CSS pixels and seconds, and read once a frame.
+// The phone's touches as the game reads them: the thumb that lands low on the left (on the right, laid for the left
+// hand) is a thumb stick; the first other finger off the interface is the gesture finger, whose tap, hold and swipe the
+// controls read (`touchControls.ts`); a second finger beside it pinches. Fed each finger's moves in the page's CSS
+// pixels and seconds, and read once a frame.
+import { PHONE } from './phone.ts';
 
 /** The gestures' measures, CSS pixels and seconds. */
 export const TOUCH = {
@@ -62,6 +64,9 @@ export interface TouchRead {
   readonly lifted: Spot | null;
   /** How far it moved since the last frame. */
   readonly drag: Way;
+  /** While two fingers pinch, how far apart they stand now over how far at the last read (over 1 drawn apart); null
+   *  while none pinch. */
+  readonly pinch: number | null;
 }
 
 export const NO_TOUCH: TouchRead = {
@@ -78,22 +83,35 @@ export const NO_TOUCH: TouchRead = {
   pressing: false,
   lifted: null,
   drag: { x: 0, y: 0 },
+  pinch: null,
 };
 
 /** Where a thumb takes the stick, shares of the view: left of `right` and below `top`, a little lower and narrower held
- *  upright, where the left thumb rests. What a phone draws stands clear of it. */
+ *  upright, where the left thumb rests; mirrored laid for the left hand, the stick's thumb then the right. What a phone
+ *  draws stands clear of it. */
 export const STICK_ZONE = { upright: { right: 0.5, top: 0.42 }, sideways: { right: 0.42, top: 0.3 } } as const;
 
-/** Whether a thumb landing at `x`, `y` on a view `width` by `height` takes the stick (`STICK_ZONE`). */
-export function inStickZone(x: number, y: number, width: number, height: number): boolean {
+/** The stick's zone on a view `width` by `height`, as a box, at the right where laid for the left hand (`left`). */
+export function stickZoneOf(
+  width: number,
+  height: number,
+  left: boolean = PHONE.left,
+): { x: number; y: number; width: number; height: number } {
   const zone = height >= width ? STICK_ZONE.upright : STICK_ZONE.sideways;
-  return x < width * zone.right && y > height * zone.top;
+  const [across, top] = [width * zone.right, height * zone.top];
+  return { x: left ? width - across : 0, y: top, width: across, height: height - top };
+}
+
+/** Whether a thumb landing at `x`, `y` on a view `width` by `height` takes the stick (`STICK_ZONE`). */
+export function inStickZone(x: number, y: number, width: number, height: number, left: boolean = PHONE.left): boolean {
+  const zone = stickZoneOf(width, height, left);
+  return x >= zone.x && x < zone.x + zone.width && y > zone.y;
 }
 
 /** Where the stick waits while no thumb holds it, drawn there to show where it is. */
-export function stickHome(width: number, height: number): Spot {
+export function stickHome(width: number, height: number, left: boolean = PHONE.left): Spot {
   const inset = TOUCH.reach + 28;
-  return { x: inset, y: height - inset - (height >= width ? 24 : 0) };
+  return { x: left ? width - inset : inset, y: height - inset - (height >= width ? 24 : 0) };
 }
 
 /** A finger the interface took (a drawn button's, `TouchPad.taken`): where it is, and whether it went down since the
@@ -105,7 +123,7 @@ export interface Taken {
 }
 
 interface Finger {
-  /** The stick's thumb, the gesture finger, one the interface took, or another. */
+  /** The stick's thumb, the gesture finger, one the interface took, or another (one pinching among them). */
   readonly kind: 'stick' | 'gesture' | 'taken' | 'other';
   readonly x0: number;
   readonly y0: number;
@@ -117,6 +135,8 @@ interface Finger {
   ringY: number;
   swiped: boolean;
   holding: boolean;
+  /** The gesture finger once a second finger pinched beside it: its tap, hold and swipe do nothing until it lifts. */
+  pinched: boolean;
   /** Not yet read by a frame since it went down. */
   fresh: boolean;
   /** Where it was at the last frame. */
@@ -137,6 +157,8 @@ export class TouchPad {
   private swipeWay: Way = { x: 0, y: 0 };
   /** Fingers the interface took that lifted before a frame read them: a quick tap on a drawn button, still heard. */
   private takenLifted: Taken[] = [];
+  /** The finger pinching beside the gesture finger, and how far apart the two stood at the last read; null for none. */
+  private pinch: { readonly id: number; spread: number } | null = null;
 
   /** A finger `id` went down at `x`, `y` at `now` on a view `width` by `height`; `taken` where the interface takes it
    *  (a button, a window), so it is not the game's. */
@@ -164,12 +186,25 @@ export class TouchPad {
       ringY,
       swiped: false,
       holding: false,
+      pinched: false,
       fresh: true,
       seenX: x,
       seenY: y,
     };
     this.fingers.set(id, finger);
     if (kind === 'gesture') this.down = { x, y };
+    // A second finger on the world beside the gesture finger pinches with it, and the gesture finger's doings stop.
+    const gesture = this.gesture();
+    if (kind === 'other' && gesture && !this.pinch) {
+      this.pinch = { id, spread: Math.hypot(x - gesture.x, y - gesture.y) };
+      if (gesture.holding) [gesture.holding, this.holdEnded] = [false, true];
+      gesture.pinched = true;
+    }
+  }
+
+  /** The gesture finger, if one is down. */
+  private gesture(): Finger | null {
+    return [...this.fingers.values()].find((finger) => finger.kind === 'gesture') ?? null;
   }
 
   /** Finger `id` moved to `x`, `y` at `now`. */
@@ -186,7 +221,7 @@ export class TouchPad {
       }
       return;
     }
-    if (finger.kind !== 'gesture' || finger.swiped || now - finger.t0 > TOUCH.swipeS) return;
+    if (finger.kind !== 'gesture' || finger.swiped || finger.pinched || now - finger.t0 > TOUCH.swipeS) return;
     const [travelX, travelY] = [x - finger.x0, y - finger.y0];
     const apart = Math.hypot(travelX, travelY);
     if (apart < TOUCH.swipe) return;
@@ -203,7 +238,9 @@ export class TouchPad {
     this.move(id, x, y, now);
     this.fingers.delete(id);
     if (finger.kind === 'taken' && finger.fresh) this.takenLifted.push({ x, y, fresh: true });
-    if (finger.kind !== 'gesture') return;
+    // Either pinching finger lifted ends the pinch.
+    if (this.pinch?.id === id || (finger.kind === 'gesture' && this.pinch)) this.pinch = null;
+    if (finger.kind !== 'gesture' || finger.pinched) return;
     this.lifted = { x, y };
     if (finger.swiped) return;
     if (finger.holding) this.holdEnded = true;
@@ -217,6 +254,7 @@ export class TouchPad {
     const finger = this.fingers.get(id);
     this.fingers.delete(id);
     if (finger?.holding) this.holdEnded = true;
+    if (this.pinch?.id === id || finger?.kind === 'gesture') this.pinch = null;
   }
 
   /** Every finger let go, doing nothing: a window opened over the game, or the page lost the focus. */
@@ -249,7 +287,9 @@ export class TouchPad {
   /** The touches at `now`, and what the gesture finger did since the last read. */
   read(now: number): TouchRead {
     const stickFinger = [...this.fingers.values()].find((finger) => finger.kind === 'stick') ?? null;
-    const gesture = [...this.fingers.values()].find((finger) => finger.kind === 'gesture') ?? null;
+    const pinched = this.gesture();
+    // A gesture finger that pinched is the game's no more until it lifts.
+    const gesture = pinched?.pinched ? null : pinched;
     if (gesture && !gesture.holding && !gesture.swiped && now - gesture.t0 >= TOUCH.tapS)
       [gesture.holding, this.holdBegan] = [true, true];
     const ring: Ring | null = stickFinger && {
@@ -268,6 +308,11 @@ export class TouchPad {
     const swiping = now < this.swipeUntil;
     const drag = gesture ? { x: gesture.x - gesture.seenX, y: -(gesture.y - gesture.seenY) } : { x: 0, y: 0 };
     if (gesture) [gesture.seenX, gesture.seenY] = [gesture.x, gesture.y];
+    const other = this.pinch && this.fingers.get(this.pinch.id);
+    const spread = pinched && other ? Math.hypot(other.x - pinched.x, other.y - pinched.y) : 0;
+    let pinch: number | null = null;
+    if (this.pinch && spread > 0)
+      [pinch, this.pinch.spread] = [this.pinch.spread > 0 ? spread / this.pinch.spread : 1, spread];
     const read: TouchRead = {
       stick: swiping ? this.swipeWay : stick,
       running: !swiping && Math.hypot(stick.x, stick.y) >= TOUCH.run,
@@ -282,6 +327,7 @@ export class TouchPad {
       pressing: gesture !== null,
       lifted: this.lifted,
       drag,
+      pinch,
     };
     for (const finger of this.fingers.values()) finger.fresh = false;
     this.takenLifted = [];

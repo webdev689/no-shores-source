@@ -1407,7 +1407,9 @@ never while a press is held. Each press is an ask the room answers.
     player's helm is drawn ("Helmet": Shown, the first, or Hidden), kept in this browser (`gameplayChoices.ts`), a
     line under it saying that hidden, everyone sees the head bare and the helm still protects. Hidden, the figure is
     dressed without it on foot and on the character screen, and the room passes that dress on to other players; an
-    item's own picture keeps its helm.
+    item's own picture keeps its helm. On a phone only, under Phone ([[Touch]]): Vibration (On, Off), Left-handed (Off,
+    On), Camera (Near, Middle, Far, the step nearest where a pinch left it) and Buttons (Normal, Large), each kept in
+    this browser (`phoneChoices.ts`).
   - **Account** ([[Accounts]]): whether the player is a guest, signed in, or linked with Discord; a username and
     password to keep a guest by or sign in with; Discord; and signing out, here or everywhere, each held. Under it,
     the players blocked, each with a press to unblock them, and the muted.

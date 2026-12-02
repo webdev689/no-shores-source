@@ -345,7 +345,7 @@ export class Hud {
     const shade = this.shade.value(clock, still);
     const standing = this.standing;
     // On a phone the notices and the tracker stand in one column at the right (`phoneRail.ts`).
-    const [phone, upright] = [PHONE.on, height >= width];
+    const [phone, placeInRail] = [PHONE.on, height >= width];
     const dying = (this.standing.kind === 'dead' && this.standing.told) || this.fallen !== null;
     const place = placeNode(view, this.title, this.kind);
     // In a view too narrow for the tracker to stand clear of the compass's column, it gives way to a public event's
@@ -383,14 +383,14 @@ export class Hud {
           ],
         },
       // A phone held upright stands the place's name in the column at the right.
-      !(phone && upright) && place,
+      !(phone && placeInRail) && place,
       standing.kind === 'warned' && warningNode(view, countdownText(standing.secondsLeft)),
       this.stripNode(ui, view),
       // On a phone it gives way to death's words, which stand across its middle.
       phone
         ? !dying &&
           railNode(ui, [
-            ['place', upright && place],
+            ['place', placeInRail && place],
             ['status', statusNode(view, this.status)],
             ['notices', notices],
             ['tracker', tracker],

@@ -56,9 +56,24 @@ export function cameraYawEased(
   return camera + turn * Math.min(1, seconds * rate);
 }
 
-/** The phone's view, eased over `seconds`: third person, as far back as it stands held `upright` or sideways. */
-export const phoneView = (view: ViewMode, upright: boolean, seconds: number): ViewMode =>
-  eased({ ...view, firstPerson: false, distance: upright ? PHONE_CAMERA.upright : PHONE_CAMERA.sideways }, seconds);
+/** How near and how far back a pinch or Settings sets the phone's camera, metres. */
+export const CAMERA_REACH = { near: 5, far: 12 } as const;
+
+/** How far back the camera stands, metres, chosen to stand `reach` back held upright: as far held upright, and nearer
+ *  by as much as the sideways camera's own nearer stand held sideways, within `CAMERA_REACH`. */
+export function cameraDistance(reach: number, upright: boolean): number {
+  const back = upright ? reach : (reach * PHONE_CAMERA.sideways) / PHONE_CAMERA.upright;
+  return Math.min(CAMERA_REACH.far, Math.max(CAMERA_REACH.near, back));
+}
+
+/** The phone's view, eased over `seconds`: third person, as far back as it stands held `upright` or sideways, chosen
+ *  to stand `reach` back held upright (`cameraDistance`). */
+export const phoneView = (
+  view: ViewMode,
+  upright: boolean,
+  seconds: number,
+  reach: number = PHONE_CAMERA.upright,
+): ViewMode => eased({ ...view, firstPerson: false, distance: cameraDistance(reach, upright) }, seconds);
 
 /** Where a tap at `spot` on a view `width` by `height` CSS pixels, drawn from `shot`, meets the level `floor`: the
  *  ray the game's `onScreen` (`game/camera.ts`) projects along, turned back. Null where it never comes down to it. */
