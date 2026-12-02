@@ -23,6 +23,8 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
   crack
 - #351 Record the owner's weapon stat tiers and their 72 picks
 - #353 The patrol zone draws whole as you arrive and the Saltgrass Downs gets its design pass toward Destiny 2's EDZ
+- #357 Leaving any screen takes the mouse back: no pointer is left on the screen
+- #356 Arriving in another place fills your ammo, but not a dungeon's door or a rejoin
 - #359 A phone's quest list folds at a tap, its camera is the computer's, and its sea view follows the ship
 
 ## Built
@@ -69,6 +71,12 @@ Sessions test offline and picture headless. Headless Chromium can lose the game'
 the cores, and SwiftShader is too slow to show the world, so these wait on a real GPU, an ear or a hand. Nothing is
 yet played by hand or with other players in a deployed room.
 
+- **The mouse after a screen (#357)**: played by hand in a real browser and the desktop app, each screen left (a window
+  or the chat shut, the held map and the dungeon's lowered, a respawn, an arrival) with the mouse looking round at once;
+  a lock the browser refuses (a window shut with Escape a while after a press, a first arrival) hiding the pointer,
+  the mouse still turning the view, until the next key or press of a mouse button (the right among them); that hidden
+  pointer reaching the screen's edge or leaving a windowed page; Firefox. Pictured headless only, with Chrome's refusal
+  stubbed in.
 - **The patrol zone's drawing (#353)**: pictured headless, old build beside new: the signposts' boards wear their
   picture once, the well house's roof and the gate's bar show their undersides from below, the cliff at the landing
   keeps level strata. The Downs drawn whole as the veil lifts on a first visit is timed offline only (the old build's
@@ -109,8 +117,7 @@ yet played by hand or with other players in a deployed room.
 - **#279's**: heard, a dungeon of each style at each depth, in a room of dread and by a torch, with the owner's
   thirteen Freesound picks; each family's second fight tune; the fight music's rests and its fade-in on arriving among
   foes; the fights' new level under the World bus's limiter, and the steps at their third-person level in first person;
-  the rain's patter and Saltmere's gutters in their stretches. Played, the mouse coming back at the next key after a
-  window shut with Escape.
+  the rain's patter and Saltmere's gutters in their stretches.
 - **#302's**: heard in the Downs, away from a public event, no fight-music ending, pickup sound or ticking rustle; on
   its ground the countdown's tick and its stings; a Breach's own instruments, now made on the page (traced, not heard).
 - **Played by hand**: the prologue in one run; an hour's day; a ranged weapon's fight on foot; the travel's fade
@@ -465,8 +472,7 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   - The garrison pace figures in `gear::band` were measured on the three zones before the cut.
 - **Boss rings (#272)**: the other islands' world bosses have no ring, and whether each stands far from its arena is
   unchecked.
-- **The players' first asks (#236)**: the mouse taken back as a window shuts is unchecked in a browser where the
-  player freed it with Escape first (Chrome may refuse; the desktop app takes it); the sea map still lays its names out
+- **The players' first asks (#236)**: the sea map still lays its names out
   each frame a drag or the wheel moves its view (about 13 ms at 1920 x 1080, measured natively), and its picture's
   repaint and upload (4 to 18 MB) are unmeasured; lighting the water under the pointer takes some 14 ms each time it
   crosses into another (`litCells`); the sea map's own marks (islands, hostile ships) say nothing under the pointer,

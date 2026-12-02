@@ -86,6 +86,8 @@ code:
   - crates/gear/src/mail.rs#carry_or_post
   - crates/gear/src/ammo.rs#capacity
   - crates/gear/src/ammo.rs#box_chance
+  - crates/gear/src/ammo.rs#fill_ammo
+  - server/arrival.ts#fillsAmmo
   - crates/room/src/asks.rs#answer
   - crates/protocol/src/gear_state_wire.rs#gear_bytes
   - client/src/player/gear.ts#gearHands
@@ -796,9 +798,17 @@ are not among them: a keeper is reached across their counter, and the marks over
   the same share; a save with no ammunition kept reads full.
 - **Spent.** Each shot spends one shot's parts; at none the weapon will not fire ([[Combat]], "Shots"). Foes never run
   dry.
-- **Back.** Only an Ammo box gives any back, a quarter of the capacity, at least one shot of any kind, but for the
-  Brass Chorus's Encore ("Atherics"). There is no Ammo crate: a kept character still holding some is paid 250 Aurem for
-  each, five at most, as it is read (`ammo::refund_crates`).
+- **Full on arriving.** A kept character comes into any room but the one it left with its ammunition full
+  (`fill_ammo`), but into a node's dungeon or run from that node's own room, or back out of one to it: a patrol's
+  dungeons at any tier, a story mission's cave, an Elite Dungeon by its door, a guild's dungeon by its Delve Gate and
+  the Breach by the Sunken Gate; nor into a sea island's dungeon from that island, or out of it to the sea; nor
+  another copy of the passage zone it was in. A log-in keeps it as it was, wherever it puts the player: the page joins
+  its first room after the title with `?login=1`. The rooms' host judges it by the room the character came from
+  (`fillsAmmo`), and the page, playing alone, as it carries the character into each passage zone
+  ([[Each Place Arrived In Fills the Ammo, but Not a Dungeon's Door]]).
+- **Back.** Besides, an Ammo box gives back a quarter of the capacity, at least one shot of any kind, and the Brass
+  Chorus's Encore two shots on a kill ("Atherics"). There is no Ammo crate: a kept character still holding some is paid
+  250 Aurem for each, five at most, as it is read (`ammo::refund_crates`).
 - **Sent.** The gear message carries the shots left in the Ranged loadout worn, its capacity and the share; the
   fighter carries the shots left, which the browser predicts it by.
 
