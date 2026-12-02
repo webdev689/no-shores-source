@@ -8,8 +8,8 @@ import type { Child, Laid, Node } from '../ui/node.ts';
 import type { Box } from '../ui/quads.ts';
 import type { Interface } from '../ui/ui.ts';
 
-/** The compass's column's pieces, a sea fight's hostile card and guns' row under it, a raid's call under them, and
- *  the gap kept under them. */
+/** The compass's column's pieces, a sea fight's hostile card and guns' row under it, a raid's call under them, a
+ *  phone's company plates at the left, and the gap kept under them. */
 const COLUMN = [
   'fight-compass',
   'hud:compass',
@@ -19,6 +19,7 @@ const COLUMN = [
   'fight-card',
   'fight-ship',
   'fight-call',
+  'hud:company',
 ] as const;
 const GAP = 8;
 

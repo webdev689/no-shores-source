@@ -14,6 +14,8 @@ import { drawnUi, laid, onPhone } from './phoneRig.test.ts';
 import { keysFor, SCREEN_KEY, screenKeysNode, screenKeysTall } from '../ui/screenKeys.ts';
 import { ChatLog } from './social/chatLog.ts';
 import { ChatPanel } from './social/chatPanel.ts';
+import { phoneCompany } from './companyHud.ts';
+import type { Roster } from '../network/accounts.ts';
 import { courseOnPicture, FingerPresses, phoneFightNode, phoneHelmNode } from './phoneSea.ts';
 import { UNDER_WAY } from './seaShots.ts';
 
@@ -280,4 +282,64 @@ test("a phone's chat is a band over the keys with a thumb's Close and channel; s
       });
       assert.equal(panel.open, false, `${where}: Close shuts it`);
     }
+  }));
+
+test("a phone's company stands as compact plates under the vitals, over the stick's zone, taking no fingers", () =>
+  onPhone(() => {
+    const member = (name: string) => ({ name, tag: null, emblem: 0, place: null });
+    const roster = {
+      me: member('Ada'),
+      company: { leader: 'Mara', members: [member('Ada'), member('Mara'), member('Tobin'), member('Wren')] },
+      invites: [],
+    } as unknown as Roster;
+    for (const left of [false, true])
+      for (const [width, height] of [
+        [390, 844],
+        [360, 640],
+        [844, 390],
+        [667, 375],
+      ] as const) {
+        const where = `${width}x${height}${left ? ' left-handed' : ''}`;
+        const ui = laid(
+          (drawn) => ({
+            width: 'grow',
+            height: 'grow',
+            children: [phoneOver(drawn, { fight: true, dead: false, use: false, left }), phoneCompany(roster, drawn)],
+          }),
+          width,
+          height,
+        );
+        const company = ui.laid.find((each) => each.node.id === 'hud:company');
+        // Sideways no row of them fits between the vitals and the stick's zone.
+        if (!company && width > height) continue;
+        assert.ok(company, `${where}: the company stands`);
+        const toasts = ui.boxOf('hud:toasts');
+        assert.ok(toasts && toasts.height >= 24, `${where}: a toast keeps its room under them`);
+        const plates = ui.laid.filter((each) => each.parent === company);
+        assert.ok(plates.length >= 1 && plates.length <= 3, `${where}: ${plates.length} plates`);
+        assert.ok(company.node.through, `${where}: they take no fingers`);
+        for (const plate of plates) {
+          assert.ok(clearOfStick(plate.box, width, height), `${where}: off the stick`);
+          assert.ok(plate.box.x >= 12, `${where}: the 12 px edge`);
+          for (const id of ['fight-vitals', 'fight-compass', 'fight-target', 'hud:rail', 'phone:menu', 'hud:toasts']) {
+            const box = ui.boxOf(id);
+            const meets =
+              box &&
+              plate.box.x < box.x + box.width &&
+              box.x < plate.box.x + plate.box.width &&
+              plate.box.y < box.y + box.height &&
+              box.y < plate.box.y + plate.box.height;
+            assert.ok(!meets, `${where}: a plate on ${id}`);
+          }
+        }
+      }
+    // Upright on an iPhone there is room for them.
+    const ui = laid(
+      (drawn) => ({
+        children: [phoneOver(drawn, { fight: false, dead: false, use: false }), phoneCompany(roster, drawn)],
+      }),
+      390,
+      844,
+    );
+    assert.ok(ui.boxOf('hud:company'), 'upright the company stands');
   }));

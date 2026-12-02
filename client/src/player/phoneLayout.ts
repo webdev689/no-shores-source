@@ -292,7 +292,8 @@ export function toastsOf(
   if (upright(width, height)) {
     const [floor, side] = [Math.floor(height * 0.42) - GAP, insets().side];
     const most = width / 2 - 2 * PHONE_EDGE - side;
-    return mirrored({ top, floor, middle: width / 4 + (PHONE_EDGE + side) / 2, most, size: 1 });
+    // Its left edge on the vitals' and the company's.
+    return mirrored({ top, floor, middle: PHONE_EDGE + side + most / 2, most, size: 1 });
   }
   // Sideways between the stick's zone and the column at the right.
   const zone = Math.ceil(width * 0.42);
