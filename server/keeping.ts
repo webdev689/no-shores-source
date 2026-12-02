@@ -199,8 +199,9 @@ export class Keeper {
   }
 
   /** Claims a player's character with their session's token and gives it to them; whether it is now kept. `here`
-   *  says whether the player is still in the room once the claim is answered. */
-  async signIn(player: number, token: string, now: () => number, here: () => boolean): Promise<boolean> {
+   *  says whether the player is still in the room once the claim is answered; `login`, whether the page is logging in
+   *  here. */
+  async signIn(player: number, token: string, now: () => number, here: () => boolean, login = false): Promise<boolean> {
     const characters = this.characters;
     if (!characters || this.held.has(player) || this.room.keptApart(player) === null) return false;
     const holder = `${this.name}:${crypto.randomUUID()}`;
@@ -255,7 +256,8 @@ export class Keeper {
     const own = full === null && claimed.body === null ? this.room.keptApart(player) : null;
     const joined =
       full === null && (own === null || this.room.restoreJoined(player, own.body, claimed.vault ?? own.vault));
-    const fill = fillsAmmo(this.name, claimed.from);
+    // A log-in keeps the ammunition as it was, wherever it puts the character, so a reload never fills it.
+    const fill = !login && fillsAmmo(this.name, claimed.from);
     const given = joined && (body === null || this.room.restoreJoined(player, body, claimed.vault, claimed.from, fill));
     if (!here() || !given || this.held.has(player) || full !== null) {
       // Gone already, full now, or kept as nothing this room can read: let it go untouched rather than save over it.
@@ -278,7 +280,7 @@ export class Keeper {
         this.held.delete(other);
         this.lost(other);
         if (newest !== null && savedKey(newest.body, newest.vault) !== lastSaved)
-          takenOn ||= this.room.restoreJoined(player, newest.body, newest.vault);
+          takenOn ||= this.room.restoreJoined(player, newest.body, newest.vault, null, fill);
       }
     this.room.own(player, claimed.account);
     if (claimed.name !== null) this.room.name(player, claimed.name);

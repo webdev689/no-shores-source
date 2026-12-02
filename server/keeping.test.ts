@@ -354,10 +354,10 @@ test('the room a character came from is given with it, so the sea can put the sh
   assert.equal(back.cameFrom(2), 'node-saltgrass-downs');
 });
 
-test('a character comes into another place with its ammunition full, but not by a dungeon’s door nor on a rejoin', async () => {
+test('a character comes into another place with its ammunition full, but not by a dungeon’s door, a rejoin nor a log-in', async () => {
   const { clock, kept, token } = await world();
   const fills: (boolean | undefined)[] = [];
-  const keptIn = async (name: string) => {
+  const keptIn = async (name: string, login = false) => {
     const room = roomOf();
     room.held.set(1, '{"starting":true}');
     const restore = room.restoreJoined;
@@ -371,6 +371,7 @@ test('a character comes into another place with its ammunition full, but not by 
       token,
       () => clock.now,
       () => true,
+      login,
     );
     assert.equal(signed, true, name);
     room.held.set(1, '{"xp":3}');
@@ -387,8 +388,11 @@ test('a character comes into another place with its ammunition full, but not by 
     'sea',
   ])
     await keptIn(name);
-  // The first is a new account's, the room's own given back; then the dungeon and out of it, a rejoin, the sea.
-  assert.deepEqual(fills, [undefined, false, false, false, true]);
+  // Logging back in, wherever it puts the character.
+  await keptIn('node-overlook-social', true);
+  // The first is a new account's, the room's own given back; then the dungeon and out of it, a rejoin, the sea, a
+  // log-in.
+  assert.deepEqual(fills, [undefined, false, false, false, true, false]);
 });
 
 test("a leaver's chest is opened and what lies for them mailed before their last save reads it; the room lets them go last", () => {

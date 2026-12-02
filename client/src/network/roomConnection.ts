@@ -129,6 +129,9 @@ const UNREACHED = 'the room could not be reached';
  *  course), and hands on every snapshot. When its socket closes for a deploy or a dropped network, it joins the room
  *  again by itself, waiting longer after each try that fails (`rejoinWait`). */
 export class RoomConnection implements RoomLink {
+  /** Whether the next room joined with a session is the page logging in, its first as it arrives after the title: that
+   *  room keeps the character's ammunition as it was (`?login=1`). Spent once a room welcomes the session. */
+  static loggingIn = false;
   private socket: WebSocket;
   private readonly url: string;
   private readonly snapshot: (snapshot: Snapshot) => void;
@@ -202,7 +205,10 @@ export class RoomConnection implements RoomLink {
     connect: Connect = (address) => new WebSocket(address),
   ): Promise<RoomConnection> {
     return new Promise((resolve, reject) => {
-      const socket = connect(url);
+      // shortcut: a page that leaves the mark off gets the fill a log-in withholds; judge log-ins in the accounts if
+      // refills by reload are ever seen.
+      const login = session !== null && RoomConnection.loggingIn;
+      const socket = connect(login ? `${url}${url.includes('?') ? '&' : '?'}login=1` : url);
       let made: RoomConnection | null = null;
       const welcomed = (welcome: Welcome) => {
         if (welcome.protocol !== PROTOCOL) {
@@ -212,6 +218,7 @@ export class RoomConnection implements RoomLink {
           return;
         }
         if (session !== null) socket.send(session);
+        if (login) RoomConnection.loggingIn = false;
         made = new RoomConnection(url, { snapshot, gear, session }, connect, socket, welcome);
         resolve(made);
       };

@@ -528,25 +528,33 @@ test('a story mission’s run is entered from its patrol zone and left back befo
   assert.equal(cameOutOf(zone, run, 0), false, 'not before a dungeon’s door');
 });
 
-test('a character comes into each place with its ammunition full, but not by a node’s dungeon door nor on a rejoin', () => {
+test('a character comes into each place with its ammunition full, but not by a dungeon’s door nor on a rejoin', () => {
   const patrol = 'node-saltgrass-downs';
   // In and out of a patrol's dungeon, at Normal and as a harder tier's run.
   for (const dungeon of [`${patrol}--dungeon-1`, `${patrol}--elite--dungeon-1--run-k3j4h5g6`]) {
     assert.equal(fillsAmmo(dungeon, patrol), false, `into ${dungeon}`);
     assert.equal(fillsAmmo(patrol, dungeon), false, `out of ${dungeon}`);
   }
-  // A story mission's cave, an Elite Dungeon's door at Normal and at Elite, a guild's Delve Gate.
-  const live = MISSIONS.find((mission) => mission.id === 'mission-1')?.live === true;
+  // A story mission's cave (its test run, as no mission is live yet), an Elite Dungeon's door at Normal and at Elite,
+  // a guild's Delve Gate, the Breach's gate.
   const guild = 'node-oakfast-landing--guild-0a1b2c3d4e5f60718293a4b5c6d7e8f9';
-  for (const [zone, run, door] of [
-    [patrol, `${patrol}--mission-1--run-k3j4h5g6`, live],
-    ['node-krakens-grotto', 'node-krakens-grotto--run-k3j4h5g6', true],
-    ['node-krakens-grotto--elite', 'node-krakens-grotto--elite--run-k3j4h5g6', true],
-    [guild, `${guild}--run-k3j4h5g6`, true],
-  ] as const) {
-    assert.equal(fillsAmmo(run, zone), !door, `into ${run}`);
-    assert.equal(fillsAmmo(zone, run), !door, `out of ${run}`);
+  for (const [zone, run] of [
+    [patrol, `${patrol}--mission-1--test-k3j4h5g6`],
+    ['node-krakens-grotto', 'node-krakens-grotto--run-k3j4h5g6'],
+    ['node-krakens-grotto--elite', 'node-krakens-grotto--elite--run-k3j4h5g6'],
+    [guild, `${guild}--run-k3j4h5g6`],
+    [patrol, `${patrol}--breach-normal--run-k3j4h5g6`],
+  ]) {
+    assert.equal(fillsAmmo(run, zone), false, `into ${run}`);
+    assert.equal(fillsAmmo(zone, run), false, `out of ${run}`);
   }
+  // A sea island's dungeon, by its island's door and out to the sea; another island's, as a company is joined in it.
+  const [isle, cave] = ['isle-7-0123456789abcdef', 'sea-dungeon-continent-2-crypt-88888888'];
+  assert.equal(fillsAmmo(cave, isle), false, 'in by its island’s door');
+  assert.equal(fillsAmmo(`${cave}--elite--run-k3j4h5g6`, `${isle}--elite`), false, 'in by its door at Elite');
+  assert.equal(fillsAmmo('sea', cave), false, 'out to the sea');
+  assert.equal(fillsAmmo(cave, 'isle-8-0000000000000001'), true, 'in from another island');
+  assert.equal(fillsAmmo(isle, 'sea'), true, 'ashore on the island');
   // Every other way is an arrival: a gate to the next zone, the sea, a passage zone and the next, home, the Throat.
   const [zone, next] = ['passage-continent-1-w2900-z4', 'passage-continent-1-w2900-z12'];
   assert.equal(fillsAmmo(patrol, 'node-highwater-fells'), true, 'through a gate');
@@ -554,6 +562,8 @@ test('a character comes into each place with its ammunition full, but not by a n
   assert.equal(fillsAmmo('sea', patrol), true, 'to sea');
   assert.equal(fillsAmmo(zone, patrol), true, 'into the passages');
   assert.equal(fillsAmmo(next, zone), true, 'on to the next passage zone');
+  assert.equal(fillsAmmo('passage-continent-1-w2901-z4', zone), true, 'that zone in another week');
+  for (const copy of [`${zone}--2`, `${zone}--run-k3j4h5g6`]) assert.equal(fillsAmmo(copy, zone), false, copy);
   assert.equal(fillsAmmo(patrol, next), true, 'home');
   const throat = 'node-saltworm-warrens--worms-throat--run-k3j4h5g6';
   assert.equal(fillsAmmo(throat, 'node-saltworm-warrens--elite--run-k3j4h5g6'), true, 'through the wall');

@@ -13,7 +13,15 @@ import islands from '../content/world/islands.json' with { type: 'json' };
 import regionsTable from '../content/world/regions.json' with { type: 'json' };
 import { nearestRegion, regionHolds } from '../client/src/overworld/regions.ts';
 import { mouthOf } from '../client/src/game/missions.ts';
-import { nodeRoom, passageRoom, regionDungeonRoom, seaRoom, startedAtSea } from './roomNames.ts';
+import {
+  isleRoom,
+  nodeRoom,
+  passageRoom,
+  regionDungeonRoom,
+  seaDungeonRoom,
+  seaRoom,
+  startedAtSea,
+} from './roomNames.ts';
 
 type Point = readonly [number, number];
 
@@ -233,12 +241,24 @@ export function cameOutOf(room: string, from: string | null, number: number | st
   return was.dungeon === number || (was.dungeon === null && was.run !== null && number === 0);
 }
 
+/** Whether `cave` is the dungeon behind the door of the sea island whose room is `isle`: the island's seed folded to 32
+ *  bits names it (`dungeonRoomName`, client/src/game/isleLaw.ts). */
+function behindIsle(cave: string, isle: string | null): boolean {
+  const [dungeon, island] = [seaDungeonRoom(cave), isleRoom(isle?.replace(/^isle-/, '') ?? '')];
+  const whole = BigInt(island?.seed ?? 0);
+  return dungeon !== null && island !== null && Number(BigInt.asUintN(32, whole ^ (whole >> 32n))) === dungeon.seed;
+}
+
 /** Whether a kept character arriving in `room` from `from`, the room that held it before (null for none), comes in
- *  with its ammunition full: in any place but the one it left, unless it goes into a node's dungeon or run by its door
- *  or back out of it to that node, as a patrol's dungeons, a story mission's cave, an Elite Dungeon's door and a
- *  guild's Delve Gate are gone into. */
+ *  with its ammunition full: in any place but the one it left, unless it goes into a dungeon by its door or back out
+ *  of it, as a patrol's dungeons, a story mission's cave, an Elite Dungeon's door, a guild's Delve Gate, the Breach's
+ *  gate and a sea island's door are gone into; another copy of the passage zone it was in is no other place. */
 export function fillsAmmo(room: string, from: string | null): boolean {
-  if (room === from) return false;
+  if (room === from || behindIsle(room, from) || (seaDungeonRoom(from ?? '') !== null && seaRoom(room) !== null))
+    return false;
+  const [here, there] = [passageRoom(room), passageRoom(from)];
+  if (here && there && here.island === there.island && here.week === there.week && here.zone === there.zone)
+    return false;
   const [to, was] = [nodeOf(room), nodeOf(from)];
   return !to || !was || to.id !== was.id || inside(to) === inside(was);
 }

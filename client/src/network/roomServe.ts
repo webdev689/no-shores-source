@@ -118,12 +118,21 @@ export type FromRooms =
   | { readonly kind: 'word'; readonly id: number; readonly word: string }
   | { readonly kind: 'lost'; readonly id: number; readonly error: string };
 
+/** A passage zone's ask's zone, whichever its route and minute. */
+function zoneOf(ask: string): string {
+  const { island, week, zone } = JSON.parse(ask) as { island?: string; week?: number; zone?: number };
+  return `${island}-w${week}-z${zone}`;
+}
+
 /** The rooms' side: each room opened, told and ticked as the game's thread says, what it sends said back by `say`. */
 export function serveRooms(say: (told: FromRooms) => void): (told: ToRooms) => void {
   const rooms = new Map<number, LocalRoom>();
   // A dive goes on from room to room with the character, so a passage zone played alone is given the one its last
   // room let go of, as the server's keeper hands it on.
   let kept: string | null = null;
+  // The passage zone the last room opened was, so the zone left and joined again, as a way out that failed takes the
+  // player back, is carried into with the ammunition kept, as the server's host judges (`fillsAmmo`).
+  let zone: string | null = null;
   const open = (id: number, module: WebAssembly.Module, opening: Opening): LocalRoom => {
     const snapshot = (whole: Snapshot) => say({ kind: 'snapshot', id, snapshot: whole });
     // Each word on the player's gear, before its tick's snapshot, as the room gives them.
@@ -147,7 +156,9 @@ export function serveRooms(say: (told: FromRooms) => void): (told: ToRooms) => v
     if (told.kind === 'open') {
       try {
         const room = open(told.id, told.module, told.opening);
-        if (told.opening.how === 'passage' && kept) room.restore(kept);
+        const into = told.opening.how === 'passage' ? zoneOf(told.opening.ask) : null;
+        if (into !== null && kept) room.restore(kept, into !== zone);
+        zone = into;
         rooms.set(told.id, room);
         say({ kind: 'opened', id: told.id, player: room.player, epoch: room.epoch });
       } catch (error) {
