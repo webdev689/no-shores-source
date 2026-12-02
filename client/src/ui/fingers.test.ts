@@ -249,3 +249,21 @@ test('a finger that stops a carry and is held still right-clicks nothing', () =>
   const rows = Array.from({ length: 10 }, (_unused, index) => `row${index}`);
   assert.ok(!rows.some((id) => ui.rightClicked(id)), 'no right-click');
 });
+
+test('a tap that opens a window leaves no hover on what the window lays under the lifted finger', () => {
+  const { ui, step } = fakeInterface(390, 844);
+  // The window opened by the tap lays its own button where the tapped one stood.
+  const opened = (): Node => ({ children: [{ id: 'tab', press: true, width: 100, height: 100 }] });
+  for (const leaves of [true, false]) {
+    step(screen);
+    step(screen, [{ kind: 'down', x: 60, y: 10, button: 0, touch: true, finger: 1 }]);
+    step(screen, [{ kind: 'up', x: 60, y: 10, button: 0, finger: 1 }, ...(leaves ? [{ kind: 'leave' } as const] : [])]);
+    assert.ok(ui.clicked('button') && ui.hovered('button'), 'the tapped button keeps its card');
+    step(opened);
+    step(opened);
+    assert.ok(!ui.hovered('tab'), `no card on what the window laid there (leave heard: ${leaves})`);
+    assert.equal(ui.pointerAt, null, 'and no pointer for a card to follow');
+    step(screen);
+    assert.ok(!ui.hovered('button'), 'nor once the tapped button is back under it');
+  }
+});

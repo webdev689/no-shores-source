@@ -31,6 +31,9 @@ export class Interface {
   private free = true;
   private hover: string | null = null;
   private held: string | null = null;
+  /** On a phone, what the finger last lifted from tapped (null for nothing), while its place stands as the pointer's:
+   *  undefined once the pointer is no lifted finger's. */
+  private lifted: string | null | undefined = undefined;
   /** What the pointer let go of this frame, and where. */
   private dropped: { readonly id: string; readonly x: number; readonly y: number } | null = null;
   /** The field the pointer went down in, its selection following the pointer until it is let go. */
@@ -124,7 +127,10 @@ export class Interface {
     if (longId) this.rightClicks.add(longId);
     this.padFrame(seconds, pad || this.typing !== null);
     this.screenKeysHeard();
-    const over = free && this.pointer ? targetAt(this.laid, this.pointer.x, this.pointer.y) : null;
+    let over = free && this.pointer ? targetAt(this.laid, this.pointer.x, this.pointer.y) : null;
+    // A lifted finger keeps its card only on what it tapped, and none once something else is laid under it.
+    if (this.lifted !== undefined && (over?.node.id ?? null) !== this.lifted)
+      [over, this.pointer, this.lifted] = [null, null, undefined];
     this.hover = over?.node.id ?? null;
     if (this.hover && this.hover !== before) this.reach = true;
   }
@@ -342,7 +348,7 @@ export class Interface {
         this.padCursor.away();
         this.pointer = { x: event.x, y: event.y };
         // A mouse moved after a touch is the pointer's way again, whose leave clears its hover.
-        if (event.finger === undefined && this.way === 'touch') this.way = 'pointer';
+        if (event.finger === undefined && this.way === 'touch') [this.way, this.lifted] = ['pointer', undefined];
         // A finger that scrolls presses and selects nothing, and leaves no pointer for a card to follow.
         if (this.fingers.move(event.x, event.y, this.clock, this.scrollAt))
           [this.held, this.selecting, this.pointer] = [null, null, null];
@@ -399,7 +405,7 @@ export class Interface {
   /** The pointer, or the pad's cursor, goes down at `x`, `y` with `button`: the left presses, the right
    *  right-clicks. */
   private down(x: number, y: number, button: number, shift: boolean, free: boolean): void {
-    this.pointer = { x, y };
+    [this.pointer, this.lifted] = [{ x, y }, undefined];
     if (!free) return;
     this.downs.push(hitAt(this.laid, x, y));
     if (button === 0) this.pressAt(x, y, shift);
@@ -416,6 +422,7 @@ export class Interface {
     const lifted = targetAt(this.laid, x, y)?.node;
     const touched = this.thumbs > 0 && (this.way === 'touch' || this.way === 'pen');
     if (touched && !this.fingers.scrolled && lifted?.field && lifted.id === this.focus) this.opening = this.focus;
+    if (this.thumbs > 0 && this.way === 'touch') this.lifted = lifted?.id ?? null;
     if (!this.held) return;
     this.dropped = { id: this.held, x, y };
     const long = this.fingers.heldLong;
