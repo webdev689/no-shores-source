@@ -47,3 +47,7 @@ export const crackFoes = (field: CrackField, feet: Point, aim: number): number[]
   [...field.foes.values()]
     .filter(({ id, view }) => crackOff(field, feet, aim, id, [view.x, view.y, view.z]) !== null)
     .map(({ id }) => id);
+
+/** Whether the player's crack would strike a foe now: holding the Shadow Lashes, a foe inside its cone and reach. */
+export const crackReaches = (field: CrackField, own: FighterView | null): boolean =>
+  !!own && (own.statuses?.lashes ?? 0) > 0 && crackFoes(field, [own.x, own.y, own.z], own.aim).length > 0;

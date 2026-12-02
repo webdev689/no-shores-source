@@ -554,7 +554,7 @@ async function start(): Promise<void> {
         ammo: sights && shown.rangedDrawn ? (own?.ammo ?? null) : null,
         ammoMost: gear?.ammoMost ?? null,
         ammoFull: !!own && dropsShown.ammoFull(gear?.drops ?? [], [own.x, own.y, own.z], (gear?.ammoShare ?? 1) >= 1),
-        crosshair: crosshairOf(shown.reticle, sights, own, fighting.reach),
+        crosshair: crosshairOf(shown.reticle, sights, own, fighting.reach, fighting),
         arms: { gear, loadout: player.player.loadout, drawn: you.dress.outfit.drawn, dress: you.dress },
       },
       seconds,
