@@ -73,8 +73,9 @@ yet played by hand or with other players in a deployed room.
 - **The mouse after a screen (#357)**: played by hand in a real browser and the desktop app, each screen left (a window
   or the chat shut, the held map and the dungeon's lowered, a respawn, an arrival) with the mouse looking round at once;
   a lock the browser refuses (a window shut with Escape a while after a press, a first arrival) hiding the pointer,
-  the mouse still turning the view, until the next key or click; that hidden pointer reaching the screen's edge or
-  leaving a windowed page; Firefox. Pictured headless only, with Chrome's refusal stubbed in.
+  the mouse still turning the view, until the next key or press of a mouse button (the right among them); that hidden
+  pointer reaching the screen's edge or leaving a windowed page; Firefox. Pictured headless only, with Chrome's refusal
+  stubbed in.
 - **The patrol zone's drawing (#353)**: pictured headless, old build beside new: the signposts' boards wear their
   picture once, the well house's roof and the gate's bar show their undersides from below, the cliff at the landing
   keeps level strata. The Downs drawn whole as the veil lifts on a first visit is timed offline only (the old build's

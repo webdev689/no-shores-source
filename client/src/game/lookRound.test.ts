@@ -7,12 +7,12 @@ import { FakeEvent, fakeWindow } from './pageForTests.ts';
 
 /** A player on foot whose browser refuses the lock as Chromium does without a press: `granted` says whether it is
  *  given. `frame` runs a frame with the window over the game as `covered` says; `click` clicks the view, over the
- *  interface where `over` says. */
+ *  interface where `over` says, and `rightClick` presses its right button, which a browser clicks nothing with. */
 function onFoot() {
   const { window } = fakeWindow();
-  const clicks: (() => void)[] = [];
+  const heard = new Map<string, (() => void)[]>();
   const canvas = {
-    addEventListener: (kind: string, heard: () => void) => kind === 'click' && clicks.push(heard),
+    addEventListener: (kind: string, listener: () => void) => heard.set(kind, [...(heard.get(kind) ?? []), listener]),
   } as unknown as HTMLCanvasElement;
   const framed: (() => void)[] = [];
   const state = { locked: false, granted: false, asked: 0, covered: false, over: false };
@@ -34,7 +34,7 @@ function onFoot() {
     flow: { mode: 'foot' },
     foot: { standing: { kind: 'standing' } },
     helmMap: { looking: false },
-    sea: null,
+    sea: null as { aboard: { walking: boolean }; boarding: { onDeck: boolean } } | null,
   };
   const ui = {
     get takesPointer() {
@@ -49,10 +49,12 @@ function onFoot() {
     state.covered = covered;
     framed.forEach((heard) => heard());
   };
-  const click = () => clicks.forEach((heard) => heard());
+  const fire = (kind: string) => heard.get(kind)?.forEach((listener) => listener());
+  const click = () => (fire('mousedown'), fire('click'));
+  const rightClick = () => fire('mousedown');
   // A window up over the player, the pointer let go under it.
   frame(true);
-  return { state, input, playing, key, frame, click };
+  return { state, input, playing, key, frame, click, rightClick };
 }
 
 test('a screen shut gives the mouse back at once, and where the browser refuses it, at the next key but Escape', () => {
@@ -115,18 +117,41 @@ test('none owed under a window or where the mouse does not look round; a pad is 
   key('w');
   frame(true);
   assert.equal([state.asked, input.owed].join(), '0,false', 'under a window');
-  playing.flow.mode = 'sea';
+  [playing.flow.mode, playing.sea] = ['sea', { aboard: { walking: false }, boarding: { onDeck: false } }];
   frame();
   assert.equal([state.asked, input.owed].join(), '0,false', "at the helm, where the pointer is the console's");
-  playing.flow.mode = 'foot';
+  [playing.flow.mode, playing.sea] = ['foot', null];
   frame(true);
   BINDS.device = 'pad';
   frame();
   assert.equal([state.asked, input.owed].join(), '0,true', 'a pad: owed, not asked');
   key('w');
   frame();
-  assert.equal(state.asked, 1, 'a key sets the keys again, and the lock owed is taken then');
+  assert.equal(state.asked, 1, 'the next key asks for the lock owed');
   BINDS.device = 'keys';
+});
+
+test('any button of the mouse takes a lock owed, the right too, which clicks nothing', () => {
+  const { state, frame, rightClick } = onFoot();
+  frame();
+  state.granted = true;
+  rightClick();
+  frame();
+  assert.equal([state.asked, state.locked].join(), '2,true');
+});
+
+test('a lock owed is let go as the view stops looking round, so a grant still on its way does not land at the helm', () => {
+  const { state, input, playing, frame } = onFoot();
+  [playing.flow.mode, playing.sea] = ['sea', { aboard: { walking: true }, boarding: { onDeck: false } }];
+  let letGo = 0;
+  document.exitPointerLock = () => void (letGo += 1);
+  frame();
+  assert.equal([state.asked, input.owed].join(), '1,true', 'walking the deck, asked and owed');
+  if (playing.sea) playing.sea.aboard.walking = false;
+  frame();
+  assert.equal([input.owed, letGo].join(), 'false,1', 'at the helm, the request withdrawn');
+  frame();
+  assert.equal(letGo, 1, 'once');
 });
 
 test('a key that opens a window while the lock is owed takes none over it', () => {

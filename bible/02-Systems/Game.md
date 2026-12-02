@@ -264,8 +264,9 @@ third person, the forge's figure and the first person's hands, and the Test Grou
   ([[Leaving Any Screen Never Hands the Player the Pointer]]): `lookRound.ts` reads it each frame (`Input.onWindow`).
   A browser lets a page take the lock without a press only where the page let it go itself, and Escape is no press,
   so it may be refused: the lock is then owed (`Input.owed`), the pointer hidden and its moves looking round, and
-  taken at the next key but Escape, or the next click wherever it lands, with no window up. A pad's player is asked
-  for it only at a key, and a touch screen owes none; the [[Desktop App]] takes it for the page.
+  taken at the next key but Escape, or the next press of any mouse button wherever it lands, with no window up; owed
+  where the view stops looking round (the helm taken), it is withdrawn. A pad's player, owed it as well, is asked for
+  it only at such a key or press, and a touch screen owes none; the [[Desktop App]] takes it for the page.
 - **The room.** The node's room is the authority, always. Alone, the room crate runs in the game's worker, ticked by its
   clock, on a node file made from the same window and boxes, as the sea's does ([[Server]]); online, the server's.
 - **The fight.** The player fights as on the Test Ground, by its keys and its modules ([[Combat]]): Z readies the

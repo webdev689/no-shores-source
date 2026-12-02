@@ -29,12 +29,12 @@ export function listenForLook(
   };
   // A press while the lock is owed takes it at the next frame, once a window the press opened is up to keep it.
   let [looked, pressed] = [false, false];
+  // Any button takes a lock owed wherever the hidden pointer is: the right, which swings, clicks nothing.
+  canvas.addEventListener('mousedown', () => void (input.owed && (pressed = true)));
   canvas.addEventListener('click', () => {
     // A click on what the game draws of its interface is the interface's, not a look round; while the menu is open
-    // the pointer stays free, though the click comes before the interface has heard where it is. A lock owed is taken
-    // wherever the hidden pointer is.
-    if (input.owed) return void (pressed = true);
-    if (ui.takesPointer || gearScreenOpen() || clickedOnLine(input.locked)) return;
+    // the pointer stays free, though the click comes before the interface has heard where it is.
+    if (input.owed || ui.takesPointer || gearScreenOpen() || clickedOnLine(input.locked)) return;
     if (!input.locked && looksRound()) input.lock();
   });
   addEventListener('keydown', (event) => void (event.key !== 'Escape' && (pressed = true)));
@@ -44,7 +44,11 @@ export function listenForLook(
     const looks = !input.covered && looksRound();
     const came = looks && !looked && !input.locked && !playedByTouch();
     if (came) input.owed = true;
-    if (!looks) input.owed = false;
+    // Owed where the view no longer looks round (the helm taken), the lock asked is withdrawn, lest it land there.
+    if (!looks && input.owed) {
+      input.owed = false;
+      document.exitPointerLock();
+    }
     if (input.owed && !input.locked && ((came && BINDS.device === 'keys') || pressed)) input.lock();
     if (input.locked) input.owed = false;
     [looked, pressed] = [looks, false];

@@ -23,6 +23,6 @@ Asked which screen it was, the owner answered "Every screen".
 
 | Call | Chosen | Why |
 |---|---|---|
-| A lock the browser refuses | Owed: the pointer hidden and its moves looking round until the next key but Escape, or the next click, takes the lock | A browser lets a page take the lock without a press only where the page let it go itself, and Escape is no press; the pointer stays off the screen meanwhile |
-| A click while it is owed | Takes the lock wherever the hidden pointer is, and presses nothing of the interface | The player cannot see what a hidden pointer is over |
-| The pad and touch | A pad's player is owed the lock but asked for it at a key, as before; a touch screen owes none | The pad's stick looks round without the pointer; a touch has no pointer to lock |
+| A lock the browser refuses | Owed: the pointer hidden and its moves looking round until the next key but Escape, or the next press of any mouse button, takes the lock | A browser lets a page take the lock without a press only where the page let it go itself, and Escape is no press; the pointer stays off the screen meanwhile |
+| A mouse button pressed while it is owed | Takes the lock wherever the hidden pointer is, and presses nothing of the interface or the game | The player cannot see what a hidden pointer is over |
+| The pad and touch | A pad's player is owed the lock too, the pointer hidden, but asked for it only at a key or a mouse button; a touch screen owes none | The pad's stick looks round without the pointer; a touch has no pointer to lock |
