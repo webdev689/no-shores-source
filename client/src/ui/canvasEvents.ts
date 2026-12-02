@@ -249,7 +249,11 @@ export class CanvasEvents implements PageEvents {
     const seconds = (now - this.last) / 1000;
     this.last = now;
     const locked = document.pointerLockElement === this.canvas;
-    if (locked !== this.wasLocked) [this.lockedAt, this.wasLocked] = [now, locked];
+    if (locked !== this.wasLocked) {
+      [this.lockedAt, this.wasLocked] = [now, locked];
+      // A look asked for while the pointer was locked is worn as it is let go.
+      if (!locked) this.wear();
+    }
     this.readPad(seconds);
     const taken = this.events;
     this.events = [];

@@ -261,8 +261,8 @@ The map on land speaks in icon glyphs, with little text, and a table on it says 
   screen up): the view goes into the player's eyes (from third person too), and there the same painting rises in their
   gauntlets as it does at the helm. The pointer is let go to pan it. The world goes on: the player stands still and
   hears it, and a fall lowers the map. While it rises every key waits; M or Escape turns back. Up, M or Escape (the
-  pad's B) lowers it, and the view goes back as it was. The fight's crosshair, plates and compass, and a gate's offer,
-  give way while it is up.
+  pad's B) lowers it, and the view goes back as it was, the mouse looking round again ([[Game]], "The world goes on").
+  The fight's crosshair, plates and compass, and a gate's offer, give way while it is up.
 - **The view** opens centred on the player, 400 m across (in a passage zone, the whole web), held to the land's sheet:
   its ring and 40 m past it. A drag pans and the wheel zooms, to 8 px a metre at most. A click does nothing but in a
   patrol zone with landing zones: a click within 24 px of one picks it, as the arrow keys (the right stick on a pad)

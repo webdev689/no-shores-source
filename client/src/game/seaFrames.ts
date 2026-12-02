@@ -136,7 +136,7 @@ export function seaFramer(parts: FrameParts, playing: Playing, shared: Shared) {
       charting: charting.busy,
       friendly: fleet.marks,
       notices,
-      free: !input.locked && !paused,
+      free: input.pointerFree && !paused,
       quests: playing.quests,
       chart: { nodes: playing.zones, layouts: landmass.layouts },
       past: playing.after.past,
