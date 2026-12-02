@@ -96,7 +96,6 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   is the map's: one drags it and, lifted where it landed, picks as a click; two pinch it about their middle. At sea
   only a second finger is taken, for the pinch. The dungeon's map pinches the same way. A press under the map shows or
   hides its legend.
-
 - **On the go** (`ui/page.ts`, `roomConnection.ts`). While the game plays as a phone the page keeps the screen awake
   while it shows, and asks once, at a touch, for full screen where the browser grants it (an iPhone's way is the home
   screen: the page opens full screen from there, with no overscroll, tap flash or held-finger menu). A room waiting to

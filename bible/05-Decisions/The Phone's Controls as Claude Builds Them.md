@@ -46,3 +46,10 @@ are Claude's choices in building it, each the owner's to change; how it all work
 | When the controls step aside | Under a window, the chat, the veil, a cutscene, and while a line of dialogue waits | The box and the windows stand where the thumbs do |
 | The HUD's places | Upright: vitals left, buttons right, the right column giving way from its top so the tracker stands longest, toasts above the stick; sideways: the place under the vitals, toasts between the stick and the column; the XP bar at the top | Nothing under a thumb, and the quest in sight longest |
 | The screen and the network on the go | The screen kept awake while the game shows; full screen asked once at a touch; a waiting rejoin tried at once as the phone comes back or its network does | A phone is put away and taken out mid-game |
+| A thumb's press | Every press and field laid at least 44 CSS px across and down on a phone, by growing what is seen, never by a hidden margin | What is seen is what is tapped |
+| A page wider than a phone | Stacks or wraps; a list scrolls only up and down | A sideways scroll fights the finger that scrolls |
+| The menu's foot | Each hint at most 170 px, its words wrapping, Close beside them | Close stays in reach |
+| A keeper on a small phone | Stands in a quarter of the body, not a third; sideways its name a step smaller, an offer's story and wares under its card | The wares stay in sight |
+| The dialogue box held sideways | The view's width, at most 660 px, 8 px over its foot, its replies in sight | A short view has no room above the replies |
+| The controls sheet and Settings' Controls | The phone's touches in three groups (on foot, at sea, windows and maps), binding nothing | Nothing binds by touch |
+| The held maps | Raised at once, upright across the view over the stick's zone; one finger drags and taps, two pinch about their middle; at sea only the pinch's second finger is the map's; a press under it shows or hides the legend | A phone's map is handled by hand; the legend covers most of a phone's parchment |

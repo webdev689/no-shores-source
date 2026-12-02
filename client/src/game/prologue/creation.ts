@@ -15,6 +15,7 @@ import type { Interface } from '../../ui/ui.ts';
 import { lineHeight } from '../../ui/text.ts';
 import { ACCOUNT_CHANGED } from '../gearScreen.ts';
 import { header, keycap } from '../hudParts.ts';
+import { PHONE } from '../../player/phone.ts';
 import {
   type AccountAsk,
   type AccountOutcome,
@@ -560,7 +561,10 @@ export function lookStep(
       }
       const turning = (id: string, said: string, key: string, step: -1 | 1): Node => {
         const made = press(ui, id, said, () => turn(step));
-        return { ...made, gap: 8, alignY: 'center', children: [...(made.children ?? []), keycap(key)] };
+        // A phone has no A or D: its press says the turn alone.
+        return PHONE.on
+          ? made
+          : { ...made, gap: 8, alignY: 'center', children: [...(made.children ?? []), keycap(key)] };
       };
       return windowNode(ui, 'Character', parts, [
         row([
