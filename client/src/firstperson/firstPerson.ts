@@ -6,8 +6,7 @@ import { stillBit } from '../dyeMotionWgsl.ts';
 import type { ForgeStore } from '../forge/store.ts';
 import type { ForgeLooks } from '../forge/looks.ts';
 import type { Gpu } from '../gpu.ts';
-import { ClimbHands, type ClimbShown, GRIP, REACH_HEIGHT } from './climbHands.ts';
-import { climbFrame, climbPicture, climbPlace } from './climbing.ts';
+import { ClimbHands, type ClimbShown } from './climbHands.ts';
 import { FirstPersonView, type ScreenQuad } from './firstPersonView.ts';
 import {
   type FrameSource,
@@ -34,7 +33,7 @@ import {
 } from './fpMotion.ts';
 import { type HandView, type HandsEvents, Hands, SWAY_FRAMES, SWAY_RECORD, type Swing, everyView } from './hands.ts';
 import { type Hand, type HandsPlan, type Holding, handsPlan } from './handsLaw.ts';
-import { type Wanted, flaskWanted, runWanted } from './fpWanted.ts';
+import { HORSE_KEY, type Wanted, climbWanted, flaskWanted, rideWanted, runWanted } from './fpWanted.ts';
 import {
   FLASK_FRAMES,
   LIGHT_FRAMES,
@@ -45,16 +44,7 @@ import {
   lightPicture,
   shieldPicture,
 } from './heldPictures.ts';
-import {
-  type Gait,
-  type RideShot,
-  RIDE_AHEAD,
-  RideMotion,
-  type Side,
-  horsePicture,
-  reinPicture,
-  ridePlace,
-} from './riding.ts';
+import { type Gait, type RideShot, RIDE_AHEAD, RideMotion } from './riding.ts';
 import {
   MUZZLE,
   SWORD_DROP,
@@ -94,18 +84,12 @@ interface Kept {
 /** A held light's flame steps a frame this often, and a shield a frame toward its pose this often: our own pace. */
 const FLAME_STEP = 0.1;
 const SHIELD_STEP = 0.05;
-/** What the horse's picture from the saddle is kept by begins so: it never takes a dye. */
-const HORSE_KEY = 'ride|';
 /** A shield at rest is held a frame below raised, and raised whole for a block. */
 const SHIELD_REST = 1;
 const SHIELD_BLOCK = 0;
 /** Composed pictures kept on the GPU before all are let go and composed again as needed. */
 const KEPT_PICTURES = 1500;
 const STILL: AttackInput = { attackHeld: false, attackPressed: false, attackReleased: false };
-const SIDES: readonly [Side, Hand][] = [
-  ['R', 'right'],
-  ['L', 'left'],
-];
 
 const gaitOf = (state: FirstPersonState): Gait => (!state.moving ? 'stand' : state.running ? 'gallop' : 'walk');
 /** The first person: the weapons, the held things or the hands in view, swung by the attack button and drawn over the
@@ -307,12 +291,12 @@ export class FirstPerson {
     const drinking = state.drinking ?? null;
     if (anima) {
       // The reins, a drink's flask and a climb's hands show over the Anima's hands while they last.
-      const over: Wanted[] = [...anima, ...(shot ? this.rideWanted(shot, worn) : [])];
+      const over: Wanted[] = [...anima, ...(shot ? rideWanted(this.source, shot, worn, this.plan, this.horse) : [])];
       if (drinking !== null) over.push(flaskWanted(this.source, worn, flaskFrame(drinking), drop));
-      if (this.lower > 0.001 && !shot) over.push(...this.climbWanted(worn));
+      if (this.lower > 0.001 && !shot) over.push(...climbWanted(this.source, this.climbShown, worn));
       return over;
     }
-    const wanted: Wanted[] = shot ? this.rideWanted(shot, worn) : [];
+    const wanted: Wanted[] = shot ? rideWanted(this.source, shot, worn, this.plan, this.horse) : [];
     // On a horse an empty hand holds its rein, not its fist up.
     const views = this.hands.views().filter((view) => !shot || holds(view.holding));
     if (this.lower < LOWERED_GONE) {
@@ -325,7 +309,7 @@ export class FirstPerson {
         wanted.push(...views.map((view) => this.viewWanted(view, worn, drop, sway)));
       }
     }
-    if (this.lower > 0.001 && !shot) wanted.push(...this.climbWanted(worn));
+    if (this.lower > 0.001 && !shot) wanted.push(...climbWanted(this.source, this.climbShown, worn));
     return wanted;
   }
 
@@ -389,59 +373,14 @@ export class FirstPerson {
     return { key, ask: () => lightPicture(this.source, light, worn.hands, frame), place };
   }
 
-  /** The hands on a wall as the climb places them: each fist, opening as it reaches or lets go, and the arm reaching
-   *  out while the look is away from the wall. */
-  private climbWanted(worn: Worn): Wanted[] {
-    const wanted: Wanted[] = this.climbShown.grips.map((grip) => {
-      const frame = climbFrame(grip.open);
-      return {
-        key: `grip|${frame}|${worn.hands}`,
-        ask: () => climbPicture(this.source, frame, worn.hands),
-        place: climbPlace('grip', grip.hand, grip.x, grip.y, GRIP.height),
-        still: true,
-      } as const;
-    });
-    const { reach } = this.climbShown;
-    if (!reach) return wanted;
-    const frame = climbFrame(reach.open, 'reach');
-    wanted.push({
-      key: `reach|${frame}|${worn.hands}`,
-      ask: () => climbPicture(this.source, frame, worn.hands, 'reach'),
-      place: climbPlace('reach', reach.hand, reach.x, reach.y, REACH_HEIGHT),
-      still: true,
-    });
-    return wanted;
-  }
-
-  /** The horse from the saddle, and each hand not holding something on its rein: a weapon takes the right hand, and a
-   *  weapon, a shield or a light the left. */
-  private rideWanted(shot: RideShot, worn: Worn): Wanted[] {
-    const busy: Record<Hand, boolean> = {
-      right: holds(this.plan?.right),
-      left: holds(this.plan?.left) || !!this.plan?.held,
-    };
-    const { coat, barding } = this.horse;
-    const horse = {
-      key: `${HORSE_KEY}${shot.key}|${coat}|${barding}`,
-      ask: () => horsePicture(this.source, shot, coat, barding),
-      place: ridePlace(false),
-      still: true as const,
-    };
-    const reins = SIDES.filter(([, hand]) => !busy[hand]).map(([side]) => ({
-      key: `rein|${shot.key}|${side}|${worn.hands}`,
-      ask: () => reinPicture(this.source, shot, side, worn.hands),
-      place: ridePlace(side === 'L'),
-      still: true as const,
-    }));
-    return [horse, ...reins];
-  }
-
   /** Asks for every picture a new look shows, so a swing's frames are ready before it needs them. */
   private prefetch(worn: Worn, mounted: boolean): void {
     for (let frame = 0; frame < RUN_FRAMES; frame++) this.request(runWanted(this.source, worn, frame, false, 0));
     // The flask's too, so a drink shows from its first frame.
     for (let frame = 0; frame < FLASK_FRAMES; frame++) this.request(flaskWanted(this.source, worn, frame, 0));
-    if (mounted) for (const shot of RIDE_AHEAD) for (const wanted of this.rideWanted(shot, worn)) this.request(wanted);
+    if (mounted)
+      for (const shot of RIDE_AHEAD)
+        for (const wanted of rideWanted(this.source, shot, worn, this.plan, this.horse)) this.request(wanted);
     if (this.plan) this.prefetchHands(this.plan, worn);
   }
 
