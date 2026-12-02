@@ -16,6 +16,7 @@ import { keptRoomOn } from './keptRoom.ts';
 import { landOn } from './islandLanding.ts';
 import { type DwellingHost, cabinArrives, openDwelling } from './dwellingHost.ts';
 import { dwellingOf } from '../client/src/game/decor/dwellings.ts';
+import { MISSIONS } from '../client/src/game/missions.ts';
 import {
   AGAIN,
   ELSEWHERE,
@@ -357,9 +358,12 @@ export class RoomHost extends DurableObject<Env> {
       if (name.startsWith('sea-dungeon-')) this.island = await behindDoor(name, (sea) => this.env.ROOMS.getByName(sea));
       if (name.startsWith('sea-dungeon-') && !this.island) return false;
       if (this.island) this.shore.stand(placeOf(this.name, null, this.island));
-      // A patrol's dungeon's run reads its patrol's file, as its shared dungeon does, and keeps its lock.
+      // A patrol's dungeon's run reads its patrol's file, as its shared dungeon does, and keeps its lock; a story
+      // mission's laid on land reads its land node's.
       const patrol = node === undefined ? null : nodeRoom(node);
-      const text = patrol && patrol.dungeon !== null ? await nodeText(this.env.NODES, patrol.id) : '';
+      const land = MISSIONS.find((mission) => mission.id === patrol?.mission)?.land;
+      const read = land ?? (patrol && patrol.dungeon !== null ? patrol.id : null);
+      const text = read === null ? '' : await nodeText(this.env.NODES, read);
       return ask !== null && text !== null && this.room.openRun(ask, text) && this.room.reseed(seeds);
     }
     if (node === undefined)

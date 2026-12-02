@@ -98,6 +98,106 @@
       ],
       "boss": { "place": "The Bailiff's dig", "type": "Bailiff Hask", "wakes": "haskWakes", "calls": "haskCalls" },
       "orders": { "title": "Thule's orders", "line": "Taken from Bailiff Hask" }
+    },
+    {
+      "id": "mission-2",
+      "name": "Greyhythe",
+      "live": false,
+      "node": "saltgrass-downs",
+      "mouth": "The way over",
+      "landing": "Shingle Landing",
+      "land": "greyhythe",
+      "seed": 2,
+      "style": "chalk",
+      "fights": [
+        {
+          "place": "The Tally Yard",
+          "heard": "heardTallyYard",
+          "foes": [
+            ["Collector", "Major"],
+            ["Runner", "Minor"],
+            ["Crossbowman", "Minor"],
+            ["Runner", "Minor"]
+          ],
+          "waves": [
+            {
+              "foes": [
+                ["Collector", "Minor"],
+                ["Collector", "Minor"],
+                ["Crossbowman", "Minor"]
+              ],
+              "calls": "tallyYardCalls"
+            }
+          ]
+        },
+        {
+          "place": "The Bonded Stores",
+          "heard": "heardBondedStores",
+          "foes": [
+            ["Enforcer", "Major"],
+            ["Collector", "Minor"],
+            ["Crossbowman", "Minor"]
+          ],
+          "waves": [
+            {
+              "foes": [
+                ["Runner", "Major"],
+                ["Runner", "Minor"],
+                ["Collector", "Major"]
+              ],
+              "calls": "bondedStoresCalls"
+            }
+          ]
+        },
+        {
+          "place": "The Crane Wharf",
+          "heard": "heardCraneWharf",
+          "foes": [
+            ["Collector", "Major"],
+            ["Crossbowman", "Minor"],
+            ["Crossbowman", "Minor"],
+            ["Runner", "Major"]
+          ],
+          "waves": [
+            {
+              "foes": [
+                ["Enforcer", "Major"],
+                ["Runner", "Minor"],
+                ["Runner", "Minor"]
+              ],
+              "calls": "craneWharfCalls"
+            }
+          ]
+        },
+        {
+          "place": "The Battery",
+          "heard": "heardBattery",
+          "foes": [
+            ["Marksman", "Elite"],
+            ["Crossbowman", "Major"],
+            ["Collector", "Major"]
+          ],
+          "waves": [
+            {
+              "foes": [
+                ["Enforcer", "Major"],
+                ["Crossbowman", "Minor"],
+                ["Crossbowman", "Minor"]
+              ],
+              "calls": "batteryCalls"
+            },
+            {
+              "foes": [
+                ["Reeve", "Elite"],
+                ["Collector", "Major"]
+              ],
+              "calls": "batteryReeve"
+            }
+          ]
+        }
+      ],
+      "boss": { "place": "The Long Quay", "type": "Portreeve Calder", "wakes": "calderWakes" },
+      "orders": { "title": "Bound for Cragmoor", "line": "Portreeve Calder got aboard" }
     }
   ]
 }

@@ -358,7 +358,7 @@ pub(crate) fn place_areas(
 /// behind them, so the way through it runs down to the water from the gate and along the shore.
 fn frame_of(kind: AreaKind) -> Option<(f64, f64)> {
     match kind {
-        AreaKind::Quay => Some((0.0, 14.0)),
+        AreaKind::Quay => Some((0.0, 20.0)),
         AreaKind::Wharf => Some((-0.3, 24.0)),
         AreaKind::Battery => Some((0.3, 28.0)),
         AreaKind::Stores => Some((-0.18, -0.3)),

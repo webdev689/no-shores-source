@@ -418,7 +418,7 @@ fn a_patrol_zone_lays_its_missions_mouth_as_one_more_entrance_a_cave_mouth_whose
     assert_eq!(room.entrances().len(), dungeon::PER_PATROL, "its mouth held back from players");
     assert!(room.quests.places.iter().all(|place| place.name != def.mouth), "and its door is no place of theirs");
     room.make_test();
-    assert_eq!(room.entrances().len(), dungeon::PER_PATROL + 1, "each dungeon's entrance, then the mouth");
+    assert_eq!(room.entrances().len(), dungeon::PER_PATROL + 2, "each dungeon's entrance, then each mission's mouth");
     let mouth = room.entrances()[dungeon::PER_PATROL];
     let caverns = dungeon::style_of("caverns").unwrap();
     assert_eq!(mouth.model, crate::entrances::model_of(&caverns, def.seed), "a cave mouth");
@@ -427,6 +427,12 @@ fn a_patrol_zone_lays_its_missions_mouth_as_one_more_entrance_a_cave_mouth_whose
     for other in &room.entrances()[..dungeon::PER_PATROL] {
         assert!(combat::sight::apart([other.at[0], other.at[1]], [mouth.at[0], mouth.at[1]]) >= 100.0);
     }
+    // The second mission's, the way over into the Weirlands, cut in the chalk.
+    let (over, second) = (room.entrances()[dungeon::PER_PATROL + 1], mission("mission-2").unwrap());
+    let chalk = dungeon::style_of("chalk").unwrap();
+    assert_eq!(over.model, crate::entrances::model_of(&chalk, second.seed), "a way cut in the chalk");
+    let place = room.quests.places.iter().find(|place| place.name == second.mouth).expect("its door a quest place");
+    assert_eq!(place.at, over.door().0);
     let mut elsewhere = Room::node(Floor::Flat, Vec::new(), room.section.clone().unwrap());
     elsewhere.start_patrol("highwater-fells", 2, &[]);
     elsewhere.make_test();
@@ -435,7 +441,8 @@ fn a_patrol_zone_lays_its_missions_mouth_as_one_more_entrance_a_cave_mouth_whose
 
 #[test]
 fn every_mission_in_the_file_opens_its_run_with_a_fight_for_each_place_and_every_foe_the_rosters() {
-    for def in &gear::missions::missions().missions {
+    // One laid on land opens on its land node's file (`land_mission_tests`).
+    for def in gear::missions::missions().missions.iter().filter(|def| def.land.is_none()) {
         let room = Room::dungeon_run(&RunOf::Mission { id: def.id.clone() }, gear::Difficulty::Normal, MINUTE);
         let room = room.unwrap_or_else(|| panic!("{} opens", def.id));
         assert_eq!(room.mission().unwrap().places().count(), def.places().count(), "{}", def.id);

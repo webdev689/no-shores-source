@@ -52,7 +52,8 @@ struct PatrolFile {
 
 /// Opens a run's room from its ask; answers whether the ask read and a rule lays its dungeon at its tier. A patrol's
 /// dungeon's run opens only with that patrol's node file's text, `patrol`, and takes no player while the patrol is
-/// locked, as its shared dungeon does (`open_dungeon`); any other run reads none.
+/// locked, as its shared dungeon does (`open_dungeon`); a story mission's laid on land, with its land node's file's
+/// text there (`open_land_mission`); any other run reads none.
 pub fn open_run(text: &[u8], patrol: &[u8]) -> bool {
     let Ok(asked) = serde_json::from_slice::<RunAsked>(text) else { return false };
     let Some(&tier) = Difficulty::ALL.get(asked.tier) else { return false };
@@ -67,6 +68,11 @@ pub fn open_run(text: &[u8], patrol: &[u8]) -> bool {
             None => (RunOf::Elite { place }, None),
         },
         DungeonAsked::Seed { seed, style, continent } => (RunOf::Sea { seed, style, continent }, None),
+        DungeonAsked::Mission { mission }
+            if gear::missions::mission(&mission).is_some_and(|def| def.land.is_some()) =>
+        {
+            return open_land_mission(&mission, patrol, asked.minute);
+        }
         DungeonAsked::Mission { mission } => (RunOf::Mission { id: mission }, None),
         DungeonAsked::Throat { throat } => (RunOf::Throat { place: throat }, None),
     };
@@ -227,6 +233,23 @@ pub unsafe extern "C" fn room_hollow_lets(address: *const u8, length: usize) -> 
     // SAFETY: the caller wrote `length` bytes at `address`, in memory `reserve` handed out.
     let account = String::from_utf8_lossy(unsafe { std::slice::from_raw_parts(address, length) }).into_owned();
     u32::from(crate::on_land(|room| room.hollow_lets(&account)).unwrap_or(false))
+}
+
+/// Opens a story mission's run laid on land (`gear::missions::MissionDef::land`) at Unix `minute` from its land node's
+/// file's text: its bodies stand on the node's ground among its boxes, within its section, and its fights at its
+/// places. Answers whether the text was that node's, with a section and a spawn, and its places held the run's.
+fn open_land_mission(id: &str, text: &[u8], minute: u64) -> bool {
+    let Ok(node) = serde_json::from_slice::<crate::node_door::NodeFile>(text) else { return false };
+    let land = gear::missions::mission(id).and_then(|def| def.land.as_deref());
+    if land != Some(node.id.as_str()) || node.ring.len() < 3 || node.spawns.is_empty() {
+        return false;
+    }
+    let blocks = node.boxes.iter().map(movement::Block::from_floats).collect();
+    let section = room::Section { ring: node.ring, spawns: node.spawns, falls_kill: false };
+    let laid = (room::Floor::land(node.ground), blocks, section);
+    let Some(room) = Room::land_mission_run(id, laid, &node.places, minute) else { return false };
+    keep(Opened::Land { room: Box::new(room), node: None, refusal: None, sent: Box::default() });
+    true
 }
 
 #[cfg(test)]

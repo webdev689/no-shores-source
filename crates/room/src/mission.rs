@@ -15,6 +15,7 @@ use combat::sight::bearing;
 use dungeon::{BLOCK_CELLS, CELL_M, Dungeon, STOREY_M};
 use gear::missions::MissionDef;
 use gear::quests::{Event, Place};
+use movement::Near;
 use std::collections::BTreeSet;
 
 /// One of a mission's fights: its place, the foes it stands in turn (its boss's alone), where they stand, the floor
@@ -38,8 +39,11 @@ struct Fight {
     post: Option<usize>,
     matched: usize,
     boss: bool,
-    /// Its room's span on its storey: west, north, east and south (m).
+    /// Its room's span on its storey: west, north, east and south (m); on land, its place's square.
     span: [f64; 4],
+    /// Whether it is fought on land (`MissionDef::land`): there a body in its span at any height is at it, and it
+    /// stands only once every fight before it is cleared.
+    land: bool,
 }
 
 /// A mission's run as it goes: its file's own, its fights in the way's order (its boss's last), each cleared fight's
@@ -179,6 +183,7 @@ impl Room {
                 matched: 0,
                 boss: nth == def.fights.len(),
                 span,
+                land: false,
             });
         }
         room.quests.places = fights.iter().map(|fight| fight.place.clone()).collect();
@@ -226,11 +231,15 @@ impl Room {
         for nth in 0..mission.fights.len() {
             let fight = &mission.fights[nth];
             let Some(post) = fight.post else {
+                // On land the way is held to one order: nothing else walls a fight off from those before it.
+                if fight.land && (0..nth).any(|before| !mission.cleared.contains(&before)) {
+                    continue;
+                }
                 let [west, north, east, south] = fight.span;
                 let inside = |at: &[f64; 3]| {
                     (west..=east).contains(&at[0])
                         && (north..=south).contains(&at[1])
-                        && (at[2] - fight.floor).abs() < STOREY_M / 2.0
+                        && (fight.land || (at[2] - fight.floor).abs() < STOREY_M / 2.0)
                 };
                 if living.iter().any(inside) {
                     let stood = self.stand_fight(&mission.fights[nth], &living);
@@ -298,7 +307,7 @@ impl Room {
         let members = (0..count.min(fight.spots.len())).map(|nth| {
             let (number, rank) = fight.foes[nth % fight.foes.len()];
             let [x, y, posted] = fight.spots[nth];
-            let on_floor = living.iter().filter(|at| (at[2] - fight.floor).abs() < STOREY_M / 2.0);
+            let on_floor = living.iter().filter(|at| fight.land || (at[2] - fight.floor).abs() < STOREY_M / 2.0);
             let nearest = on_floor.min_by(|one, two| {
                 let apart = |at: &&[f64; 3]| libm::hypot(at[0] - x, at[1] - y);
                 apart(one).total_cmp(&apart(two))
@@ -307,7 +316,8 @@ impl Room {
                 Some(at) if fight.boss => bearing([x, y], [at[0], at[1]]),
                 _ => posted,
             };
-            (number, rank, [x, y, fight.floor], facing)
+            let z = if fight.land { crate::standing_on(&self.floor, self.blocks.all(), x, y).z } else { fight.floor };
+            (number, rank, [x, y, z], facing)
         });
         let members: Vec<(u8, Rank, [f64; 3], f64)> = members.collect();
         let post = self.post_of(members, [fight.place.at[0], fight.place.at[1], fight.floor]);
@@ -336,7 +346,8 @@ impl Room {
             // More foes than cells: the rest stand on the way's cells again, a body's width aside.
             let [x, y, z] = spots[nth % spots.len()];
             let aside = (nth / spots.len()) as f64 * crate::garrison::SPREAD / 2.0;
-            let spot = self.floor.standing_clear(self.nav.nearest_point([x + aside, y, z]).unwrap_or([x, y, z]));
+            let near = self.mesh_at([x, y, z]).nearest_point([x + aside, y, z]);
+            let spot = self.floor.standing_clear(near.unwrap_or([x, y, z]));
             (number, rank, spot, bearing([spot[0], spot[1]], fight.place.at))
         });
         let members: Vec<(u8, Rank, [f64; 3], f64)> = members.collect();
@@ -462,3 +473,6 @@ fn beyond_the_pit(pit: &dungeon::Pit, door: [f64; 3]) -> Option<[f64; 3]> {
 #[cfg(test)]
 #[path = "mission_tests.rs"]
 mod mission_tests;
+
+#[path = "land_mission.rs"]
+mod land_mission;

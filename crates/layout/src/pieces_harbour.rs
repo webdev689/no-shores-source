@@ -64,7 +64,8 @@ fn cargo(kit: &mut Kit, corner: [f64; 2], seaward: [f64; 2], (rows, columns): (u
 /// its face, her bow along the shore; three more lie at anchor off it.
 pub fn quay(kit: &mut Kit, area: &Area, seaward: [f64; 2]) {
     let seaward = out_to_sea(seaward);
-    let middle = at_shore(area.at, seaward, 6.0, 0.0);
+    // Its middle on the strand a few metres behind its steps, where the ways in end, its deck out past them.
+    let middle = at_shore(area.at, seaward, 12.0, 0.0);
     let (long, deep) = (area.radius * 1.9, 14.0);
     let top = deck(kit, middle, seaward, [long, deep, DECK_M], Material::Stone);
     let turn = turn_along(seaward);
@@ -199,9 +200,11 @@ pub fn wharf(kit: &mut Kit, area: &Area, seaward: [f64; 2]) {
     lantern(kit, at_shore(middle, seaward, deep / 2.0 - 1.0, -long / 2.0 + 1.5), 4.4);
 }
 
-/// The bonded stores: two warehouses either side of the way in, plastered, timber-doored and roofed, sealed cargo
-/// stacked along their outer walls, a brazier and the Grey Tithe's banner over it.
-pub fn stores(kit: &mut Kit, area: &Area, toward: [f64; 2]) {
+/// The bonded stores: two warehouses either side of the way through, down from the yard to the water, plastered,
+/// timber-doored and roofed, sealed cargo stacked along their outer walls, a brazier and the Grey Tithe's banner over
+/// it.
+pub fn stores(kit: &mut Kit, area: &Area, seaward: [f64; 2]) {
+    let toward = out_to_sea(seaward);
     let across = [-toward[1], toward[0]];
     let turn = turn_along(toward);
     for side in [-1.0, 1.0] {

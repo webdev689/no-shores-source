@@ -1,9 +1,9 @@
 //! What `content/quests/missions.json` says, built into the rules so the rooms and every browser read one file: each
 //! story mission's run, laid under a patrol zone behind a cave mouth of its own. A mission names its patrol's node, the
 //! quest place its mouth's door is, the landing zone nearest that mouth, the dungeon it lays (its seed, the style of
-//! every block but the last, the last one's, and each block's storeys), its fights in the order the way meets them
-//! (each a quest place and the foes it stands, by the roster's names and ranks), its boss's place and type, and the
-//! notice its boss's fall gives.
+//! every block but the last, the last one's, and each block's storeys) or the land node it is laid on, its fights in
+//! the order the way meets them (each a quest place and the foes it stands, by the roster's names and ranks), its
+//! boss's place and type, and the notice its boss's fall gives.
 
 use serde::Deserialize;
 use std::sync::OnceLock;
@@ -70,9 +70,17 @@ pub struct MissionDef {
     pub live: bool,
     /// Its patrol zone's landing zone nearest its mouth, by name: where its tile on the island lands the player.
     pub landing: String,
+    /// The land node its run is laid on, by id, where it is not under ground: its fights stand at that node's places of
+    /// their names, and it lays no dungeon (no seed, styles or storeys).
+    #[serde(default)]
+    pub land: Option<String>,
+    #[serde(default)]
     pub seed: u32,
+    #[serde(default)]
     pub style: String,
+    #[serde(default)]
     pub last: String,
+    #[serde(default)]
     pub storeys: Vec<usize>,
     pub fights: Vec<FightDef>,
     pub boss: BossDef,
@@ -116,8 +124,9 @@ pub struct MissionsDef {
 }
 
 impl MissionsDef {
-    /// What in the file the rules cannot keep, each said in a line; none when all is well. A mission lays a block for
-    /// each fight and one for its boss, each of one storey or more.
+    /// What in the file the rules cannot keep, each said in a line; none when all is well. A mission under ground lays
+    /// a block for each fight and one for its boss, each of one storey or more; one on land names its land and lays
+    /// none.
     #[must_use]
     pub fn problems(&self) -> Vec<String> {
         let mut problems = Vec::new();
@@ -126,8 +135,12 @@ impl MissionsDef {
             if id.is_empty() || self.missions[..at].iter().any(|other| other.id == *id) {
                 problems.push(format!("mission {at}'s id is empty or another's"));
             }
-            if mission.storeys.len() != mission.fights.len() + 1 || mission.storeys.contains(&0) {
+            let under_ground = mission.land.is_none();
+            if under_ground && (mission.storeys.len() != mission.fights.len() + 1 || mission.storeys.contains(&0)) {
                 problems.push(format!("{id}: a block for each fight and the boss, each a storey or more"));
+            }
+            if mission.land.as_ref().is_some_and(|land| land.is_empty() || !mission.storeys.is_empty()) {
+                problems.push(format!("{id}: its land is unnamed, or it lays storeys too"));
             }
             let places: Vec<&str> = mission.places().collect();
             if places.iter().enumerate().any(|(at, place)| place.is_empty() || places[..at].contains(place)) {
@@ -177,7 +190,10 @@ mod tests {
         let first = mission("mission-1").expect("the first mission");
         assert_eq!(first.run_node(), "saltgrass-downs--mission-1");
         assert_eq!((first.fights.len(), first.storeys.len()), (4, 5), "four fights before the boss, a block each");
-        assert_eq!(of_node("saltgrass-downs").count(), 1);
+        let second = mission("mission-2").expect("the second mission");
+        assert_eq!((second.land.as_deref(), second.fights.len()), (Some("greyhythe"), 4), "four fights in a harbour");
+        assert!(second.storeys.is_empty(), "laid on land, it lays no storeys");
+        assert_eq!(of_node("saltgrass-downs").count(), 2);
         assert_eq!(of_node("highwater-fells").count(), 0);
     }
 
