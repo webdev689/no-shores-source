@@ -11,7 +11,7 @@ import type { Picture } from '../../player/picture.ts';
 import { SIGN_CELLS } from '../../plus/emblemArt.ts';
 import type { Child, Node } from '../../ui/node.ts';
 import type { Interface } from '../../ui/ui.ts';
-import { PRESTIGE_INK } from '../characterPage.ts';
+import { PRESTIGE_INK } from '../characterMiddle.ts';
 import { fillNode } from '../gearHold.ts';
 import { INK, type Hint, emblemNode, focusRing, glyphNode, hintsNode, pictureNode, words } from '../gearNodes.ts';
 import { type SlotWords, slotWords } from './slotWords.ts';
