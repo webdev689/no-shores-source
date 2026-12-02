@@ -32,7 +32,7 @@ export function laid(build: (ui: Interface) => Node, width: number, height: numb
   const ui = drawnUi();
   for (let frame = 0; frame < frames; frame++) {
     ui.frame({ width, height, scale: 1, ratio }, [], 1 / 60);
-    ui.safe = phoneSafe(); // as the game's frame sets it (`DrawnInterface.present`)
+    ui.safe = phoneSafe(); // as the game's frame sets it (`phoneInterface`)
     ui.draw(build(ui));
   }
   return ui;

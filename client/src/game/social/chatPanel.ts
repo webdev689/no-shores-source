@@ -4,6 +4,7 @@
 // and down arrows read back, Enter says the line, and Escape shuts it. Colours are DFO's: each channel's words its own,
 // each name by who it is to the player.
 import type { Child, Node, Span } from '../../ui/node.ts';
+import { safeSizeOf } from '../../ui/safeArea.ts';
 import type { Interface } from '../../ui/ui.ts';
 import { TONES } from '../../plus/tones.ts';
 import { type Channel, LINE_MOST } from '../../../../server/accounts/chatLaw.ts';
@@ -100,16 +101,18 @@ export class ChatPanel {
     if (!atSea && this.channel === 'region') this.channel = 'local';
   }
 
-  /** The band this frame for `log` at `now` in a view `view` CSS pixels big; a line typed and said goes to `say`,
+  /** The band this frame for `log` at `now` in a view `whole` CSS pixels big (laid in its safe area); a line typed and said goes to `say`,
    *  which answers whether the field stays open, is cleared, or shuts. */
   node(
     ui: Interface,
     log: ChatLog,
     now: number,
-    view: { readonly width: number; readonly height: number },
+    whole: { readonly width: number; readonly height: number },
     relation: (name: string) => Relation,
     say: (typed: string) => 'shut' | 'keep' | 'clear',
   ): Child {
+    // Laid inside a phone's safe area (`Float.to: 'safe'`).
+    const view = safeSizeOf(whole, ui.safe);
     const width = Math.min(WIDTH, view.width - LEFT * 2);
     const bottom = view.width >= 1500 && view.height >= 900 ? BOTTOM.wide : BOTTOM.base;
     // A short view shows fewer lines, and the band is cut at the room above it, so it stays clear of the top.

@@ -22,6 +22,7 @@ import { EntranceCardView } from './entranceCard.ts';
 import { fakeWindow } from './pageForTests.ts';
 import { haulNode, lanternNode, MouthsCardView, signNode } from './passages/passagePanels.ts';
 import { haulView, type MouthsChoice, onwardSign } from './passages/passageWords.ts';
+import { phoneInterface } from './phoneNow.ts';
 import { phoneLessonShot, phoneOver } from './phoneShots.ts';
 import { laid, onPhone, PHONES, underInsets } from './phoneRig.test.ts';
 import { deathNode } from './hudPieces.ts';
@@ -288,3 +289,19 @@ function isIn(each: Laid, outer: Laid): boolean {
   for (let up: Laid | null = each; up; up = up.parent) if (up === outer) return true;
   return false;
 }
+
+test("the game's frame lays its interface as a phone's: a thumb's presses and the safe area, none on a PC", () => {
+  const ui = laid(() => ({}), 844, 390, 1, 2);
+  onPhone(() => {
+    Object.assign(PHONE, { safe: { top: 0, right: 47, bottom: 21, left: 30 } });
+    phoneInterface(ui, true);
+    assert.deepEqual(
+      ui.safe,
+      { top: 0, right: 94, bottom: 42, left: 94 },
+      'in the interface pixels, both sides the wider',
+    );
+    assert.equal(ui.thumbs, 88);
+  });
+  phoneInterface(ui, false);
+  assert.deepEqual([ui.safe, ui.thumbs], [{ top: 0, right: 0, bottom: 0, left: 0 }, 0]);
+});
