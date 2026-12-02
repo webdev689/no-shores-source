@@ -132,4 +132,4 @@ are Claude's choices in building it, each the owner's to change; how it all work
 | A button let go by sliding off | Casts nothing; a lift or a quick tap still casts | A thumb changing its mind is not a cast |
 | Turning the phone | Every finger let go, before the buttons read them | A turned view's fingers stand somewhere else |
 | The view at sea | Swings round behind the ship as it turns at the walk's rate, 1.6 of the way a second; the look keys' and a drag's turn eased back | As the owner chose, like the camera on foot |
-| The quest list folded | Folded, the quest's name alone in a band 44 px tall; pressed only while it shows, never once faded; kept by the page, a new quest or step leaving it folded | A tap's target is a thumb's, and a faded list takes no swing |
+| The quest list folded | Folded, the quest's name alone in a band 44 px tall; pressed only while it shows, never once faded nor while an Acquired card stands over it (a tap there is the world's, as the card's is); kept by the page, a new quest or step leaving it folded | A tap's target is a thumb's, and a faded list takes no swing |

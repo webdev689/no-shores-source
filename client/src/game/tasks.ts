@@ -228,13 +228,14 @@ export class TaskTracker {
 
   /** The tracker in a view `width` by `height` CSS pixels at `now` (seconds): at the right, under the place's name,
    *  its words a step larger where the view is 1500 by 900 or more; still when `still`. Faded out, it keeps its place,
-   *  so the key strip under it keeps its size as it comes and goes. On a phone, while it shows, it is pressed to fold
-   *  and open (`fold`), folded a finger's height of its quest's name alone. */
+   *  so the key strip under it keeps its size as it comes and goes. On a phone, while it shows and `taps`, it is
+   *  pressed to fold and open (`fold`), folded a finger's height of its quest's name alone. */
   node(
     view: { readonly width: number; readonly height: number },
     now: number,
     still: boolean,
     menuFoot: Box | null = null,
+    taps = true,
   ): Node | null {
     const quest = this.shown;
     if (!quest) return null;
@@ -248,7 +249,7 @@ export class TaskTracker {
     // Four hard steps from lit to settled, as `steps(4, end)` takes them.
     const flash = still ? 0 : 1 - Math.floor(Math.min(1, Math.max(0, (now - this.metAt) / MET_S)) * 4) / 4;
     const seen = this.seen(now, still);
-    const tapped = PHONE.on && seen > 0;
+    const tapped = PHONE.on && taps && seen > 0;
     const folded = PHONE.on && this.isFolded;
     return {
       id: TRACKER_ID,

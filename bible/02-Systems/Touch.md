@@ -87,7 +87,8 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   alone, never by the player's figure. No key strip, crosshair or melee reticle stands, and no word names a key: the
   lessons, hints, footers and prompts name the touch or the deed. Upright the vitals stand top left and the buttons top
   right, the right column (place, status, notices, the tracker, giving way from its top; a tap on the tracker while it
-  shows folds it to its quest's name, 44 px tall, and another opens it, kept by the page) under the compass and toasts
+  shows and no Acquired card stands over it folds it to its quest's name, 44 px tall, and another opens it, kept by
+  the page) under the compass and toasts
   in the left half above the stick; sideways the place name under the vitals and toasts between the stick and the
   column. The place's name keeps to its column's edge however its words wrap, on a soft backing, and gives way while a
   target is up. Toasts, gains, the Acquired feed and finds share one notice card, the kind told by a pip or a picture at
