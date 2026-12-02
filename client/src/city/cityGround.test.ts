@@ -254,6 +254,24 @@ test("a house's footing is drawn with it: stone walls under its model and a ston
   assert.equal(count(footed), count(bare) + 2, "a stone mass under the podium's house, among its masses and its hull");
 });
 
+test('a footing showing more than half a metre over its lowest ground stands among the masses and hulls', () => {
+  const plan = madePlan();
+  const count = (data: ReturnType<typeof buildCity>) =>
+    data.chunks.reduce((sum, chunk) => sum + chunk.masses.count + chunk.hulls.count, 0);
+  // the second house's footing run 0.4 m deeper, so it shows 0.9 m over its lowest ground
+  const works = plan.works.map((solid, k): Solid =>
+    k === 2
+      ? {
+          ...solid,
+          at: [solid.at[0], solid.at[1], solid.at[2] - 0.4],
+          size: [solid.size[0], solid.size[1], solid.size[2] + 0.4],
+        }
+      : solid,
+  );
+  const shallow = count(buildCity(plan, TEMPERATE, TABLES));
+  assert.equal(count(buildCity({ ...plan, works }, TEMPERATE, TABLES)), shallow + 2, 'a stone mass and its hull');
+});
+
 test("a house on snowy ground wears its roof's snowed twin; one under the snow line its own", () => {
   const plan = madePlan();
   const roofs = (snowM: number) => {

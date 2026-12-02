@@ -302,8 +302,9 @@ plaza and across the city. Natural rock is drawn as its lumps' triangles, each l
 its picture laid from the axis each triangle faces most; it wears its material's picture as any solid does, rubble for
 rock, which a layout's stone turns to its own (the Downs' chalk). A town's building stands where the plan's piece
 stands it, turned by its yaw, drawn in whichever cell holds it, its footing with it: near, the building's model
-carries four stone walls 9.5 m deep under its floor; past 560 m, a podium deeper than 4 m adds one stone mass among
-the masses and the hulls; in a ruin, a fallen building's footing stands alone ([[Towns]]).
+carries four stone walls 9.5 m deep under its floor; past 560 m, a footing deeper than 3.5 m (showing more than half
+a metre over its lowest ground) adds one stone mass among the masses and the hulls; in a ruin, a fallen building's
+footing stands alone ([[Towns]]).
 
 **The ground.** The landmark's cells and each forecourt have a paved plate at their level at every distance, so the 1 km
 land's smoothing never shows them floating or buried. The town's ways and squares are painted on the land as a layout's
@@ -566,8 +567,8 @@ building's place to the centimetre in the page, the same on every machine.
 
 - Only the social space is walked; the town stands no colliders.
 - The town's ways are painted only within 2.5 km of the eye, and follow the land under them, not their own heights.
-- A footing shallower than 4 m is left out of the masses and hulls: past 560 m a building on gentle ground floats
-  by up to about a metre over its lowest corner.
+- A footing shallower than 3.5 m is left out of the masses and hulls: past 560 m a building on gentle ground floats
+  by up to half a metre over its lowest corner, two thirds of a pixel at most.
 - A leaning or rolled solid's box is square round all of it, so a body meets it a little early.
 - The parapet hides the city just below it from back on the plaza: from a spawn, 4 m in, the city shows from about
   250 m out, and all of it only from the parapet itself.

@@ -24,9 +24,9 @@ import { CELL_M, type CityPlan, type Solid } from './plan.ts';
 import { brokenMass, buildingRuin, type BuildingRuin, fallenHeap } from './ruins.ts';
 
 /** The least depth of a footing drawn among the masses, metres: a city's footing sunk 3 m under its lowest ground
- *  (the city crate's FOOT_SUNK_M) and showing a metre over it. A plinth on gentler ground shows at most a sliver of
- *  a pixel under its building's masses, past the near cells. */
-const MASS_FOOTING_M = 4;
+ *  (the city crate's FOOT_SUNK_M) and showing half a metre over it. A plinth on gentler ground shows under its
+ *  building's masses at most two thirds of a pixel at the masses' nearest, some 560 m off. */
+const MASS_FOOTING_M = 3.5;
 
 /** A piece of a town or a layout placed in the city: its cell and chunk, its model, where it stands from the city's
  *  middle and its yaw, and its row (its model's id first). */
