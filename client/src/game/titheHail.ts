@@ -133,14 +133,15 @@ export class TitheHail {
     this.answered = hail.ship;
   }
 
-  /** The card a little above the middle of the view, as a landing's is: the hail in brass, the ship's signal, what
+  /** The card in the middle of the view, under the hailing ship's mark: the hail in brass, the ship's signal, what
    *  the tenth takes, the seconds left, and Refuse with Escape and Pay with Enter. */
   node(ui: Interface, answer: (pay: boolean) => void): Node | null {
     const hail = this.standing;
     if (!hail) return null;
     const words = hailWords(this.ship, hail.left);
     const taken = tenthLines(hail.takes);
-    const lines = taken.length > 0 ? taken : ['You carry too little to tithe.'];
+    // One wrapped line, however many counts a rich hold gives, so the card never grows over the console.
+    const takes = taken.length > 0 ? `It would take ${taken.join(', ')}.` : 'You carry too little to tithe.';
     return {
       id: 'sea:hail',
       role: 'window',
@@ -149,8 +150,8 @@ export class TitheHail {
       width: 440,
       padding: 2,
       solid: true,
-      label: `${words.title}. ${words.line} ${lines.join(', ')}. ${words.left}.`,
-      float: { to: 'screen', at: [0.5, 0.4], anchor: [0.5, 0.5] },
+      label: `${words.title}. ${words.line} ${takes} ${words.left}.`,
+      float: { to: 'screen', at: [0.5, 0.46], anchor: [0.5, 0.5] },
       children: [
         {
           width: 'grow',
@@ -159,13 +160,7 @@ export class TitheHail {
           children: [said(words.title, { size: 2, colour: '#f3cf86' })],
         },
         { width: 'grow', padding: [12, 18, 6, 18], children: [said(words.line, { colour: DIM })] },
-        {
-          width: 'grow',
-          direction: 'column',
-          gap: 4,
-          padding: [6, 18, 12, 18],
-          children: lines.map((line) => said(line)),
-        },
+        { width: 'grow', padding: [6, 18, 12, 18], children: [said(takes)] },
         {
           width: 'grow',
           gap: 10,

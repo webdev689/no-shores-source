@@ -45,7 +45,9 @@ Claude's calls are in [[The Sea, Islands and Fishing as Claude Builds Them]], "S
   bobs up 40 to 120 m from the ship, on open water (else where the ship lies): a bundle of wrack
   (`Piece::Wrack`, flotsam kind 3) that is the player's alone and drifts down the wind, gathered within 25 m as any
   piece. It holds ship materials (`Source::Storm`: two lots of 1 to 3 commons, Heartwood one time in five, a module
-  one time in twelve, coloured as a Major's) and a chart one time in sixteen (`find_chart`), told with code 40.
+  one time in twelve, coloured as a Major's) and a chart one time in sixteen (`find_chart`), told with code 40. The
+  page draws it riding the swell, rocking (`wrackProps`), with the gold mark a fight's flotsam wears over it, as large
+  on the screen near or far (`wrackMarks`).
 - **Seen coming.** At sea the page samples the storm field on a grid 64 km a side round the eye every 3 s
   (`land_sea_storms`), gathers each patch past the threshold into a storm, and draws the six nearest within 24 km as
   towers in the sky (`FAR_STORMS_WGSL`): a trunk from a base 700 m up rising to an anvil (7.5 km tall at the

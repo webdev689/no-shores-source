@@ -36,39 +36,44 @@ fn far_storm(index: u32, level: vec2f, rise: f32) -> vec4f {
   let height = rise / ahead * away;
   let strength = smoothstep(0.5, 1.0, place.w);
   let top = mix(TOWER_LOW_TOP_M, TOWER_TOP_M, strength);
-  if (height > top * 1.15 || abs(across) > radius * 3.2) { return vec4f(0.0); }
+  if (height > top * 1.15 || abs(across) > radius * 2.6) { return vec4f(0.0); }
   let up_share = clamp((height - TOWER_BASE_M) / (top - TOWER_BASE_M), 0.0, 1.0);
   // The billows: two octaves churning slowly with the deck's drift, each tower its own.
   let churn = sky_state.drift.xy * 0.6 + vec2f(more.y * 97.0, more.y * 41.0);
-  let billow = (value_noise(vec2f(across, height) / 1600.0 + churn) - 0.5) * 0.6
-    + (value_noise(vec2f(across, height) / 650.0 + churn * 1.7 + vec2f(9.0, 4.0)) - 0.5) * 0.3;
-  // A trunk a little narrower than the storm, swelling into the anvil near its top.
-  let anvil = smoothstep(0.62, 0.92, up_share);
-  let width = radius * (0.7 + 0.2 * up_share + 1.3 * anvil * strength) * (1.0 + billow);
-  var body = 0.0;
-  if (height > TOWER_BASE_M) {
-    let crown = top * (1.0 + 0.1 * billow);
-    body = (1.0 - smoothstep(width * 0.8, width, abs(across))) * (1.0 - smoothstep(crown * 0.9, crown, height));
-  }
-  // The rain under its base: shafts slanting with the wind, denser at the heart, thinning toward the sea's edge.
+  let billow = (value_noise(vec2f(across, height) / 1800.0 + churn) - 0.5) * 0.5
+    + (value_noise(vec2f(across, height) / 700.0 + churn * 1.7 + vec2f(9.0, 4.0)) - 0.5) * 0.25;
+  // A trunk narrower than the storm, swelling into the anvil spread wide at its top.
+  let anvil = smoothstep(0.65, 0.92, up_share);
+  let width = radius * (0.45 + 0.12 * up_share + 1.0 * anvil * strength) * (1.0 + billow);
+  let crown = top * (1.0 + 0.08 * billow);
+  let edge = 1.0 - smoothstep(width * 0.82, width, abs(across));
+  let body = edge * smoothstep(TOWER_BASE_M * 0.85, TOWER_BASE_M * 1.2, height) * (1.0 - smoothstep(crown * 0.93, crown, height));
+  // The rain under its base: soft shafts slanting with the wind, densest at its heart, thinning toward the sea.
   var rain = 0.0;
-  if (height <= TOWER_BASE_M) {
+  if (height <= TOWER_BASE_M * 1.2) {
     let slant = across + height * dot(sky_state.wind.xy, vec2f(toward.y, -toward.x)) * 0.04;
-    let shafts = value_noise(vec2f(slant / 260.0 + more.y * 13.0, sky_state.drift.x * 3.0));
-    let veil = 1.0 - smoothstep(radius * 0.45, radius * 0.75, abs(slant));
-    rain = veil * (0.3 + 0.5 * smoothstep(0.3, 0.75, shafts)) * (0.55 + 0.45 * strength);
+    let shafts = value_noise(vec2f(slant / 700.0 + more.y * 13.0, sky_state.drift.x * 2.0)) * 0.6
+      + value_noise(vec2f(slant / 210.0 + more.y * 29.0, sky_state.drift.y * 3.0)) * 0.4;
+    let veil = 1.0 - smoothstep(radius * 0.25, radius * 0.6, abs(slant));
+    let falling = 0.55 + 0.45 * clamp(height / TOWER_BASE_M, 0.0, 1.0);
+    rain = veil * (0.35 + 0.45 * shafts) * falling * (0.6 + 0.4 * strength);
   }
   let alpha = max(body, rain) * shown;
   if (alpha <= 0.0) { return vec4f(0.0); }
-  // Lit by the key light on its side toward it and from above, dark at its base; its top catches the low sun's glow.
+  // Lit by the key light on its side toward it and from above, dark at its base; its billows each shaded rounded,
+  // brighter where they bulge; its top catches the low sun's glow.
   let ambient = mix(sky_state.horizon.rgb, sky_state.zenith.rgb, 0.4);
   let grey = mix(ambient, vec3f(luma(ambient)), 0.7);
-  let facing = 0.5 + 0.5 * dot(-toward, normalize(sky_state.key.xy + vec2f(1e-5, 0.0)));
+  let side = clamp(across / max(width, 1.0), -1.0, 1.0);
+  let key_across = dot(normalize(sky_state.key.xy + vec2f(1e-5, 0.0)), vec2f(toward.y, -toward.x));
+  let facing = clamp(0.55 + 0.45 * side * key_across - 0.25 * dot(toward, normalize(sky_state.key.xy + vec2f(1e-5, 0.0))), 0.0, 1.0);
+  let puff = value_noise(vec2f(across, height) / 950.0 + churn * 1.3 + vec2f(3.0, 8.0));
   let lift = max(sky_state.key.z, 0.0);
-  var colour = grey * (0.32 + 0.4 * up_share) + sky_state.key_light.rgb * (0.08 + 0.42 * up_share * up_share) * (0.4 + 0.6 * facing) * (0.4 + 0.6 * lift);
+  let lit = (0.06 + 0.5 * pow(up_share, 0.8)) * (0.35 + 0.65 * facing) * (0.35 + 0.65 * lift) * (0.75 + 0.5 * puff);
+  var colour = grey * (0.28 + 0.38 * up_share) * (0.8 + 0.35 * puff) + sky_state.key_light.rgb * lit;
   colour += twilight_glow() * up_share * up_share * 0.5;
   // The rain's veil is paler than the cloud over it, as falling water is against its base.
-  colour = mix(colour, grey * 0.55, step(height, TOWER_BASE_M) * 0.6);
+  colour = mix(colour, grey * 0.5, (1.0 - smoothstep(TOWER_BASE_M * 0.9, TOWER_BASE_M * 1.1, height)) * 0.8);
   if (more.x > 0.0) {
     let inside = 0.6 + 0.8 * value_noise(vec2f(across, height) / 900.0 + vec2f(more.y * 7.0, sky_state.weather.y));
     colour += vec3f(0.72, 0.78, 1.0) * more.x * (1.4 - up_share) * inside;
