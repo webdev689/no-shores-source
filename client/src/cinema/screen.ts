@@ -15,12 +15,13 @@ import { ease } from '../ui/ease.ts';
 import { type Face, lineHeight, widthOf } from '../ui/text.ts';
 import { breath, dropped, Eased, pageClock, ruleOf } from './cinemaParts.ts';
 import { loadingNode, logoNode, logoScale } from './logo.ts';
+import { scrim } from '../plus/scrim.ts';
 
 /** How far up the view a prompt's foot stands, as a share of its height: on a phone held upright, over the thumbs'
  *  controls and the weapons' rows; and on a phone the room kept at each side of its wrapped words, interface pixels. */
 const PROMPT_UP = 0.18;
 const PHONE_PROMPT_UP = 0.36;
-const PHONE_PROMPT_SIDE = 16;
+const PHONE_PROMPT_SIDE = 12;
 /** How tall the prompt's words stand at most on a phone, two lines of them, CSS px: the band kept clear of presses. */
 const PROMPT_TALL = 60;
 /** The gap a prompt keeps from a press beside it, CSS px. */
@@ -343,19 +344,25 @@ export class Screen {
       opacity: shown * breathing,
       float: { to: 'screen', anchor: [0, 1], at: [0, 1], y: -Math.round(height * up) },
       children: [
-        dropped(
-          {
-            words: this.prompt.toUpperCase(),
-            size: 2,
-            colour: '#efe6cf',
-            tracking: 5,
-            wrap: phone,
-            balance: phone,
-            align: 'center',
-          },
-          '#000',
-          2,
-        ),
+        {
+          // A phone's on the soft backing the place's name stands on, so it reads over the world.
+          ...(phone && { padding: [6, 16], picture: scrim('both') }),
+          children: [
+            dropped(
+              {
+                words: this.prompt.toUpperCase(),
+                size: 2,
+                colour: '#efe6cf',
+                tracking: 5,
+                wrap: phone,
+                balance: phone,
+                align: 'center',
+              },
+              '#000',
+              2,
+            ),
+          ],
+        },
       ],
     };
   }

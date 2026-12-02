@@ -747,8 +747,13 @@ test("on a phone the place's name keeps to its column's edge, the map up or not,
         Object.assign(PHONE, { width, height, upright: height >= width, left: false });
         const view = { width, height, big: false, doubled: false, fight, map: !fight, bossed: false, speaking: false };
         const place = placeNode(view as Parameters<typeof placeNode>[0], 'The Saltgrass Downs', 'Patrol · Saltmere');
-        const aligned = (place?.children ?? []).map((child) => (child as Node).text?.align);
-        assert.deepEqual(aligned, ['end', 'end'], `${width}x${height}, ${fight ? 'fighting' : 'the map up'}`);
+        const texts = (node: Node): Node[] => [
+          ...(node.text ? [node] : []),
+          ...(node.children ?? []).flatMap((child) => (child && typeof child === 'object' ? texts(child) : [])),
+        ];
+        const aligned = (place ? texts(place) : []).map((child) => child.text?.align);
+        const where = `${width}x${height}, ${fight ? 'fighting' : 'the map up'}`;
+        assert.ok(aligned.length >= 2 && aligned.every((align) => align === 'end'), `${where}: ${aligned}`);
       }
   }));
 

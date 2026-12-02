@@ -7,7 +7,7 @@ import { hitAt } from '../ui/hit.ts';
 import { MELEE, RANGED_SLOT } from '../player/gear.ts';
 import { onPhone } from '../player/fingersForTests.ts';
 import { clearOfStick } from '../player/phoneLayout.ts';
-import { phoneOver } from './phoneShots.ts';
+import { phoneLessonShot, phoneOver } from './phoneShots.ts';
 import { PHONE } from '../player/phone.ts';
 import { footControls, laid } from './phoneRig.test.ts';
 
@@ -158,5 +158,94 @@ test("the Acquired feed's cards let a tap through to swing, in the right half up
           .filter((box) => !!box);
         for (const top of tops) assert.ok(card.box.y >= top.y + top.height, `${where}: under the top's buttons`);
       }
+    }
+  }));
+
+test("a foe's plate gives way to the weapon cards and the vitals; the place's name to a fight's target", () =>
+  onPhone(() => {
+    for (const left of [false, true])
+      for (const [width, height] of [
+        [390, 844],
+        [844, 390],
+      ] as const) {
+        const where = `${width}x${height}${left ? ' left-handed' : ''}`;
+        const ui = laid(
+          (drawn) => phoneOver(drawn, { fight: true, dead: false, use: false, beside: true, left }),
+          width,
+          height,
+        );
+        const corners = ['fight-arms', 'fight-vitals'].map((id) => ui.boxOf(id)).filter((box) => !!box);
+        const plates = ui.laid.filter((each) => each.node.id?.startsWith('foe-plate-') && each.node.opacity !== 0);
+        for (const plate of plates)
+          for (const corner of corners)
+            assert.ok(!meets(plate.box, corner), `${where}: ${plate.node.id} shows over a corner`);
+        assert.ok(ui.boxOf('fight-target'), `${where}: the target's plate stands`);
+        assert.equal(ui.boxOf('hud:place'), null, `${where}: no place's name`);
+        assert.equal(ui.boxOf('hud:rail-place'), null, `${where}: none in the column`);
+      }
+  }));
+
+test("the place's name stands on its backing, its kind's parts each a line, never broken at their dot", () =>
+  onPhone(() => {
+    const ui = laid((drawn) => phoneOver(drawn, { fight: false, dead: false, use: false }), 390, 844);
+    const place = ui.laid.find((each) => each.node.id === 'hud:place');
+    assert.ok(place?.node.picture, 'a backing');
+    const lines = ui.laid
+      .filter((each) => {
+        for (let up = each.parent; up; up = up.parent) if (up === place) return !!each.node.text;
+        return false;
+      })
+      .flatMap((each) =>
+        each.lines.map((line) =>
+          line
+            .map((span) => span.words)
+            .join('')
+            .trim(),
+        ),
+      );
+    assert.ok(!lines.some((line) => line.endsWith('·') || line.startsWith('·')), `no line ends at the dot: ${lines}`);
+    assert.ok(lines.includes('SALTMERE'), `the place's town on its own line: ${lines}`);
+  }));
+
+test("in the Court the Boss's name stands whole, and no notice or toast stands on the column or the raid's call", () =>
+  onPhone(() => {
+    for (const [width, height] of [
+      [390, 844],
+      [844, 390],
+    ] as const) {
+      const where = `${width}x${height}`;
+      const ui = laid(
+        (drawn) => phoneOver(drawn, { fight: true, dead: false, use: false, court: true }),
+        width,
+        height,
+      );
+      const boss = ui.laid.find((each) => each.node.id === 'fight-boss');
+      assert.ok(boss, `${where}: the boss bar stands`);
+      const said = ui.laid
+        .filter((each) => {
+          for (let up = each.parent; up; up = up.parent) if (up === boss) return !!each.node.text;
+          return false;
+        })
+        .map((each) => each.lines.map((line) => line.map((span) => span.words).join('')).join(' '));
+      assert.ok(!said.some((words) => words.includes('…') || words.includes('...')), `${where}: ${said} whole`);
+      const column = ['fight-compass', 'fight-banner', 'fight-boss', 'fight-target', 'fight-call']
+        .map((id) => ui.boxOf(id))
+        .filter((box) => !!box);
+      const notices = ui.laid.filter((each) => /^(hud:toast:|notice:|hud:rail-)/.test(each.node.id ?? ''));
+      for (const notice of notices)
+        for (const piece of column) assert.ok(!meets(notice.box, piece), `${where}: ${notice.node.id} on the column`);
+    }
+  }));
+
+test("a story lesson's prompt over the world stands on the soft backing, inside the HUD's 12 px edge", () =>
+  onPhone(() => {
+    for (const [width, height] of [
+      [390, 844],
+      [844, 390],
+    ] as const) {
+      const ui = laid((drawn) => phoneLessonShot(drawn, null, 'Swipe to dodge'), width, height, 12);
+      const backing = ui.laid.find((each) => each.node.picture?.key === 'scrim both');
+      assert.ok(backing, `${width}x${height}: the prompt's backing`);
+      assert.ok(backing.box.x >= 12 && backing.box.x + backing.box.width <= width - 12, `${width}x${height}: inside`);
     }
   }));

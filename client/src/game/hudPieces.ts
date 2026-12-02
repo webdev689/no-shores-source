@@ -9,6 +9,7 @@ import { PHONE } from '../player/phone.ts';
 import { NOTICE_LOOK, type NoticeRow, slidIn } from '../plus/notices.ts';
 import { TONES } from '../plus/tones.ts';
 import type { Drawing, Node } from '../ui/node.ts';
+import { scrim } from '../plus/scrim.ts';
 import type { Interface } from '../ui/ui.ts';
 import { withKey } from './controls.ts';
 import { edged, paintBox } from '../combat/barDraw.ts';
@@ -86,7 +87,7 @@ export function placeNode(view: HudView, title: string, kind: string): Node | nu
   return {
     id: 'hud:place',
     direction: 'column',
-    gap: 2 * zoom,
+    gap: PHONE.on ? 0 : 2 * zoom,
     through: true,
     alignX: align,
     maxWidth: most,
@@ -97,9 +98,18 @@ export function placeNode(view: HudView, title: string, kind: string): Node | nu
       x: right ? -edge : edge,
       y: top,
     },
+    // A phone's on a soft dark backing, so its words read on grass, sand and sky; its kind's parts each a line, never
+    // broken at the dot between them.
+    ...(PHONE.on && { padding: [0, 8], picture: scrim(right ? 'left' : 'right') }),
     children: [
       { text: { words: title, size: 2 * zoom, colour: TONES.ink, edge: 'halo', align } },
-      { text: { ...kindWords, colour: TONES.ink, edge: 'halo', align } },
+      {
+        direction: 'column',
+        alignX: align,
+        children: (PHONE.on ? kindWords.words.split(' · ') : [kindWords.words]).map((part): Node => ({
+          text: { ...kindWords, words: part, colour: TONES.ink, edge: 'halo', align },
+        })),
+      },
     ],
   };
 }

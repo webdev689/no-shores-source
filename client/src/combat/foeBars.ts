@@ -1,3 +1,4 @@
+import { PHONE } from '../player/phone.ts';
 import { BarLayout, PLATES } from '../plus/barLayout.ts';
 import { motionReduced } from '../plus/kit.ts';
 import { TONES } from '../plus/tones.ts';
@@ -270,7 +271,12 @@ export class FoeBars {
       kind: 'boss',
       width,
       zoom,
-      words: [small(shown.faction), { width: 'grow' }, ...(shown.phase === '' ? [] : [small(shown.phase)])],
+      // A phone's bar is narrow: its faction gives way, so the Boss's name stands whole beside the phase.
+      words: [
+        ...(PHONE.on ? [] : [small(shown.faction)]),
+        { width: 'grow' },
+        ...(shown.phase === '' ? [] : [small(shown.phase)]),
+      ],
       marks: PHASE_MARKS,
     });
   }

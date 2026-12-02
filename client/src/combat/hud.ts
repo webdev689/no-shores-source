@@ -25,7 +25,7 @@ import type { Cards } from '../player/cards.ts';
 import { ItemPictures } from '../player/itemPictures.ts';
 import { UNABLE } from './casting.ts';
 import { CORNER } from '../plus/barFrame.ts';
-import { columnRoom, compassWidth, type HudLayout, hudLayout } from './hudLayout.ts';
+import { columnRoom, compassWidth, type HudLayout, hudLayout, phoneSide } from './hudLayout.ts';
 import { Crosshair } from './reticle.ts';
 import { Vitals } from './vitals.ts';
 import { GraceFelled } from './graceFelled.ts';
@@ -408,18 +408,26 @@ export class Hud {
     this.tops = [...column, ...[sidesOf(ui.boxOf('fight-call'))].flatMap((box) => box ?? [])];
     // A plate over a figure standing under the top's pieces is laid unseen, so it never shows through them: its box
     // at its foot this frame, as large as it was last laid (a plate first shown, as large as a plate is at most).
+    // A phone's plates give way to its corner pieces too, the vitals and the weapon cards, which a plate held at the
+    // view's edge or a foe near the foot would run under.
+    const corners = PHONE.on ? ['fight-vitals', 'fight-arms'].flatMap((id) => sidesOf(ui.boxOf(id)) ?? []) : [];
     const hidden = (id: string, x: number, y: number) => {
       const { width, height } = ui.boxOf(id) ?? PLATE_MOST;
       const half = width / 2 + PLATE_CLEAR;
       const box = { left: x - half, right: x + half, top: y - height - PLATE_CLEAR, bottom: y + PLATE_CLEAR };
-      return this.tops.some((top) => meets(box, top));
+      return [...this.tops, ...corners].some((top) => meets(box, top));
     };
     const short = this.view.height / zoom < SHORT_VIEW;
     // A short view has no room under the column for a call: it stands in the banner's place while it shows, the
     // banner's own words saying the same.
     const inColumn = short && this.callout.shown;
     const banner = inColumn ? this.callout.node(null, zoom, true) : this.banner.node(room, zoom, short);
-    const boss = this.foeBars.bossNode(Math.round(Math.min(PLATES.boss.width, PLATES.boss.share * room) * zoom), zoom);
+    // A phone held upright gives the boss bar its width but the edges, its Boss's name standing whole.
+    const bossWide =
+      PHONE.on && this.view.height >= this.view.width
+        ? this.view.width - 2 * phoneSide()
+        : Math.min(PLATES.boss.width, PLATES.boss.share * room) * zoom;
+    const boss = this.foeBars.bossNode(Math.round(bossWide), zoom);
     const top: Node = {
       direction: 'column',
       alignX: 'center',

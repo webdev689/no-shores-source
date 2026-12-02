@@ -352,7 +352,8 @@ export class Hud {
     // the hand away from the stick (`legendLayer`): what stands there gives way to it.
     const mapped = phone && besides.map;
     const dying = (this.standing.kind === 'dead' && this.standing.told) || this.fallen !== null;
-    const place = placeNode(view, this.title, this.kind);
+    // A phone's gives way while a fight's target is up, as it was laid last frame: its plate holds the eye there.
+    const place = phone && ui.boxOf('fight-target') ? null : placeNode(view, this.title, this.kind);
     // In a view too narrow for the tracker to stand clear of the compass's column, it gives way to a public event's
     // banner, which holds the same objective; the next event's line holds none, so the tracker stands beside it.
     const tracker =
