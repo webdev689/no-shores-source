@@ -110,7 +110,7 @@ export class Interface {
     this.clock += seconds;
     this.free = free;
     this.scale = view.scale;
-    this.inward = (view.ratio ?? view.scale) / view.scale;
+    this.inward = this.fingers.inward = (view.ratio ?? view.scale) / view.scale;
     this.view = { width: view.width / view.scale, height: view.height / view.scale };
     this.clicks.clear();
     this.rightClicks.clear();
@@ -312,7 +312,12 @@ export class Interface {
     const scrollOf = (id: string) => this.scrolls.get(id) ?? 0;
     const keys = this.keys.shown;
     const withKeys: Node = keys
-      ? { children: [root, screenKeysNode(keys, view, this.boxOf(keys.field), this.way === 'pad')] }
+      ? {
+          children: [
+            root,
+            screenKeysNode(keys, view, this.boxOf(keys.field), this.way === 'pad', this.safe, this.thumbs),
+          ],
+        }
       : root;
     const cursor = this.padCursor.node();
     const shown = cursor ? { ...withKeys, children: [...(withKeys.children ?? []), cursor] } : withKeys;

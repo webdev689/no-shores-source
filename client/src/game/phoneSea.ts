@@ -10,7 +10,10 @@ import { forwardOf, poseOf, projectPoint, type Viewport } from '../overworld/ove
 import { edgeHold } from '../overworld/overworldMarks.ts';
 import { TONES } from '../plus/tones.ts';
 import { PHONE } from '../player/phone.ts';
-import { buttonScale, safeOf, topButtonsOf, unitOf } from '../player/phoneLayout.ts';
+import { safeOf, topButtonsOf } from '../player/phoneLayout.ts';
+import { keptOffPhone } from '../combat/phoneThreats.ts';
+import { CARD_GLASS, CARD_LINE } from './noticeCard.ts';
+import { PLATE_TALL, PLATE_TALL_LARGE, platePicture } from './phonePlate.ts';
 import { type Spot, stickZoneOf } from '../player/touch.ts';
 import type { Child, Node } from '../ui/node.ts';
 import type { Box } from '../ui/quads.ts';
@@ -34,11 +37,15 @@ const BUTTON_WIDE = 148;
 /** The room the thumb buttons' column takes at its side of the view, one button wide, with its inset and a gap. */
 export const THUMB_SIDE = BUTTON_WIDE + INSET + GAP;
 const BRASS = '#f3cf86';
+/** How faint a plate stands that cannot act now, as the discs do. */
+const UNABLE = 0.45;
+/** The course mark's side, CSS px. */
+const COURSE_SIDE = 22;
 
 /** A finger the interface took, by its id, where it is now on the view (CSS px), and whether it went down since the
  *  input last read the frame (`TouchPad.taken`), which tells a fresh press however soon the browser gives its id again;
  *  without it, a finger is fresh while its id was not down at the last frame. */
-export type Finger = Spot & { readonly id: number; readonly fresh?: boolean };
+export type Finger = Spot & { readonly id: number; readonly fresh?: boolean; readonly lifted?: boolean };
 
 /** Where the course set stands on the picture last drawn at sea, CSS px, set each sea frame on a phone; none with no
  *  course set. */
@@ -53,9 +60,19 @@ export class FingerPresses {
   private seen = new Set<number>();
   private laid: string[] = [];
   private shown: string[] = [];
+  /** The buttons drawn as discs, pressed only inside their round, so a finger in the corner between two presses
+   *  neither. */
+  private discs = new Set<string>();
+  private discsShown = new Set<string>();
   private readonly held = new Set<string>();
   private readonly pressed = new Set<string>();
   private readonly released = new Set<string>();
+  /** The buttons let go this frame other than by a lift on them: a finger slid off, or taken back by the browser. */
+  private readonly dropped = new Set<string>();
+  /** The fingers on each button held last frame, by its id. */
+  private holders = new Map<string, readonly number[]>();
+  /** The fingers told lifted last frame: one quickly lifted still held its button then, let go by a lift now. */
+  private liftedLast = new Set<number>();
   /** The held buttons told they are down, each by what lets it go: told up as its finger lifts, or as it is laid no
    *  more (the fight over, a deck boarded), so nothing it holds stays held. */
   private readonly holding = new Map<string, (down: boolean) => void>();
@@ -65,21 +82,44 @@ export class FingerPresses {
   frame(fingers: readonly Finger[], boxOf: (id: string) => Box | null, inward = 1): void {
     const wasHeld = new Set(this.held);
     [this.laid, this.shown] = [this.shown, []];
+    [this.discs, this.discsShown] = [this.discsShown, new Set()];
     this.held.clear();
     this.pressed.clear();
     this.released.clear();
+    this.dropped.clear();
+    const holders = new Map<string, readonly number[]>();
+    // A finger told lifted holds nothing now; it says its button was let go by a lift.
+    const liftedNow = fingers.filter((finger) => finger.lifted).map((finger) => finger.id);
+    const liftedIds = new Set([...liftedNow, ...this.liftedLast]);
+    this.liftedLast = new Set(liftedNow);
+    // One quickly lifted (down and up between two frames) still presses its button once.
+    const down = fingers.filter((finger) => !finger.lifted || finger.fresh);
     for (const id of this.laid) {
       const box = boxOf(id);
+      const disc = this.discs.has(id);
       const fingersOn = box
-        ? fingers.filter(({ x, y }) => {
+        ? down.filter(({ x, y }) => {
             const [across, down] = [x * inward - box.x, y * inward - box.y];
+            if (disc)
+              return Math.hypot(across - box.width / 2, down - box.height / 2) <= Math.min(box.width, box.height) / 2;
             return across >= 0 && down >= 0 && across < box.width && down < box.height;
           })
         : [];
-      if (fingersOn.length > 0) this.held.add(id);
+      if (fingersOn.length > 0) {
+        this.held.add(id);
+        holders.set(
+          id,
+          fingersOn.map((finger) => finger.id),
+        );
+      }
       if (fingersOn.some((finger) => finger.fresh ?? !this.seen.has(finger.id))) this.pressed.add(id);
     }
-    for (const id of wasHeld) if (!this.held.has(id)) this.released.add(id);
+    for (const id of wasHeld) {
+      if (this.held.has(id)) continue;
+      this.released.add(id);
+      if (!(this.holders.get(id) ?? []).some((finger) => liftedIds.has(finger))) this.dropped.add(id);
+    }
+    this.holders = holders;
     if (this.pressed.size > 0) buzzFor('button');
     for (const [id, hold] of this.holding)
       if (!this.laid.includes(id)) {
@@ -89,9 +129,10 @@ export class FingerPresses {
     this.seen = new Set(fingers.map((finger) => finger.id));
   }
 
-  /** A button laid this frame, read at the next. */
-  lay(id: string): void {
+  /** A button laid this frame, read at the next: a disc (`disc`) pressed only inside its round. */
+  lay(id: string, disc = false): void {
     this.shown.push(id);
+    if (disc) this.discsShown.add(id);
   }
 
   isPressed(id: string): boolean {
@@ -105,6 +146,11 @@ export class FingerPresses {
   /** Let go this frame. */
   isReleased(id: string): boolean {
     return this.released.has(id);
+  }
+
+  /** Let go this frame other than by a lift on it: its finger slid off, or the browser took it back. */
+  isDropped(id: string): boolean {
+    return this.dropped.has(id);
   }
 
   /** Holds button `id` down by `hold`, told down now and up once it is let go (`letGo`) or laid no more. */
@@ -152,18 +198,18 @@ function buttonNode(ui: Interface, presses: FingerPresses, button: PhoneButton, 
   if (!disabled && presses.isPressed(id)) button.press?.();
   if (button.hold && !disabled && presses.isPressed(id)) presses.holdDown(id, button.hold);
   if (presses.isReleased(id)) presses.letGo(id);
-  // Kept down, a hold shows held (lit brass and a lit inner edge, apart from a primary at rest); a finger on any other,
-  // whichever finger it is, shows it pressed.
-  const state = disabled ? undefined : presses.isHolding(id) ? 'held' : presses.isHeld(id) ? 'active' : undefined;
-  return hudPress(ui, id, button.words, () => undefined, {
-    role: button.primary ? 'primary' : 'button',
-    state,
+  // A plate of the discs' family (`phonePlate.ts`), lit where offered first; kept down, a hold shows held, and a finger
+  // on any other, whichever finger it is, shows it pressed.
+  const look = disabled ? 'unable' : presses.isHolding(id) ? 'held' : presses.isHeld(id) ? 'pressed' : 'rest';
+  const pressed = hudPress(ui, id, button.words, () => undefined, {
     disabled,
     width: BUTTON_WIDE,
     minHeight: tall,
     alignX: 'center',
-    padding: [8, 10],
+    padding: [6, 10],
   });
+  const picture = platePicture(!!button.primary, null, look);
+  return { ...pressed, role: undefined, picture, opacity: disabled ? UNABLE : 1 };
 }
 
 /** How many buttons stand abreast: as many as fit, to three, between the stick's zone and the view's far edge; one
@@ -192,13 +238,15 @@ export function thumbColumn(
   const cards = Array.isArray(overs) ? (overs as readonly Child[]) : [overs as Child];
   let [over, scale]: [Child, number] = [cards.at(-1) ?? null, 1];
   for (const card of cards) {
-    const fits = [buttonScale(), 1].find((each) => cardClears(ui, rowCount, card, each));
+    const fits = [PHONE.large ? PLATE_TALL_LARGE / PLATE_TALL : 1, 1].find((each) =>
+      cardClears(ui, rowCount, card, each),
+    );
     if (fits !== undefined) {
       [over, scale] = [card, fits];
       break;
     }
   }
-  const tall = Math.round(TARGET * scale);
+  const tall = scale > 1 ? PLATE_TALL_LARGE : PLATE_TALL;
   // Rows filled from the last, so those listed last (the buttons always shown) keep their place at the foot as one
   // listed before them comes or goes, under a thumb holding one.
   const rows: Node[] = [];
@@ -224,13 +272,13 @@ export function thumbColumn(
  *  buttons: on a small phone held sideways Large ones, or a full card, would push it up among them. */
 function cardClears(ui: Interface, rows: number, over: Child, scale: number): boolean {
   const { width, height } = ui.size;
-  const [top] = topButtonsOf(width, height, 1, unitOf(ui.inward));
+  const [top] = topButtonsOf(width, height, 1);
   // The card laid alone as it is now, so its first frame, and a frame its words change, stand as they will be drawn.
   const card = over ? layout(over, { x: 0, y: 0, width, height }, { face: ui.renderer.face, thumbs: ui.thumbs }) : [];
   const tall = card[0]?.box.height;
   if (tall === undefined || !top) return true;
   const foot = INSET + safeOf().bottom;
-  return height - foot - rows * (Math.round(TARGET * scale) + GAP) - tall >= top.y + top.height;
+  return height - foot - rows * (Math.round(PLATE_TALL * scale) + GAP) - tall >= top.y + top.height + GAP;
 }
 
 /** What the helm's card says: the ship's name and heading, what it is doing, and where it is bound unless `short`
@@ -241,7 +289,9 @@ function helmCard(state: ConsoleState, width: number, short = false): Node {
   const bound = state.bound !== null ? `Bound for ${state.bound}` : state.line !== doing ? state.line : '';
   return {
     id: 'phone:helm',
-    role: 'window',
+    // The notices' glass and hairline, its box its drawn edge, so it lines up with the plates under it.
+    fill: CARD_GLASS,
+    outline: { width: 1, colour: CARD_LINE },
     solid: true,
     direction: 'column',
     width,
@@ -319,7 +369,12 @@ export interface PhoneFight {
 export function phoneFightNode(ui: Interface, presses: FingerPresses, fight: PhoneFight): Node {
   const kind = `${fight.load.charAt(0).toUpperCase()}${fight.load.slice(1)}`;
   return thumbColumn(ui, presses, [
-    fight.aiming && { id: 'phone:hold-fire', words: 'Hold fire', press: () => fight.act('holdFire', true) },
+    fight.aiming && {
+      id: 'phone:hold-fire',
+      words: 'Hold fire',
+      press: () => fight.act('holdFire', true),
+      primary: true,
+    },
     fight.boardable && { id: 'phone:board', words: 'Board', press: fight.board, primary: true },
     { id: 'phone:brace', words: 'Brace', hold: (down) => fight.act('brace', down) },
     { id: 'phone:burst', words: 'Burst', hold: (down) => fight.act('burst', down) },
@@ -341,13 +396,16 @@ export function courseOnPicture(setFor: Point2 | null, shot: Shot, viewport: Vie
   const pose = poseOf({ eye: [...shot.eye], forward: forwardOf(shot.yaw, -shot.pitch) }, shot.fov);
   const shown = projectPoint(pose, viewport, [setFor[0], setFor[1], 0]);
   const held = edgeHold(shown, viewport.width, viewport.height, TARGET, HELD_TOP);
+  // A phone's held at its edge keeps off the top's buttons, the stick and the thumb's controls, as the foes' edge marks
+  // do (`keptOffPhone`), the view in CSS px.
+  if (held && PHONE.on) return keptOffPhone({ x: held.x, y: held.y }, viewport.width, viewport.height, COURSE_SIDE, 1);
   return held ? { x: held.x, y: held.y } : { x: shown.x, y: shown.y };
 }
 
 /** The mark where the course is set, a brass ring round its point, `spot` (CSS px) on a view `inward` interface pixels
  *  to each: it lets the fingers through. */
 export function courseMarkNode(spot: Spot, inward = 1): Node {
-  const side = 22;
+  const side = COURSE_SIDE;
   return {
     id: 'phone:course',
     through: true,

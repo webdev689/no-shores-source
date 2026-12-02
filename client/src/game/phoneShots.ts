@@ -188,10 +188,14 @@ const NOTHING_DONE: Done = {
   ...{ ranged: false, loosed: false, storm: false, cast: [] },
 };
 
-/** Each shot's displays, kept across its frames. */
-const kept = new Map<
-  string,
-  { hud: Hud; fight: FightHud; phone: PhoneControls; bar: XpBar; feed: AcquiredFeed; screen: Screen; frames: number }
+/** Each shot's displays, kept across its frames: by the interface drawing it, so a later picture of the same moment
+ *  starts afresh, as the game would, and never shows what a while since the last has faded (the tracker's). */
+const keptBy = new WeakMap<
+  Interface,
+  Map<
+    string,
+    { hud: Hud; fight: FightHud; phone: PhoneControls; bar: XpBar; feed: AcquiredFeed; screen: Screen; frames: number }
+  >
 >();
 
 /** The gear before and after a few gains, which the Acquired feed shows. */
@@ -206,6 +210,8 @@ export function phoneOver(ui: Interface, moment: Moment): Node {
   [PHONE.width, PHONE.height, PHONE.upright] = [width, height, height >= width];
   PLAYED.keep = PHONE.upright ? null : promptKeep(width, height, PHONE.left);
   const name = `${width}x${height} ${JSON.stringify(moment)}`;
+  const kept = keptBy.get(ui) ?? new Map();
+  keptBy.set(ui, kept);
   let shot = kept.get(name);
   if (!shot) {
     Math.random = () => 0.5;

@@ -18,9 +18,20 @@ const ROWS: readonly (readonly string[])[] = [
   ['@', '_', '!', '?', 'space', '#', '&', 'done'],
 ];
 
-/** The keys' window's padding and the room between keys, CSS pixels. */
+/** The keys' window's padding and the room between keys, CSS pixels; a key's height, a phone's a thumb's least. */
 const PADDING = 8;
 const GAP = 4;
+const KEY_TALL = 34;
+/** The least a named key (Shift, Back) stands across beside its row's letters, CSS px: its word's room. */
+const NAMED_LEAST = 40;
+
+/** How tall the keys' window stands where a press is `thumbs` CSS px at the least (none off a phone): what a band over
+ *  it keeps clear (the phone's chat). */
+export const screenKeysTall = (thumbs: number): number =>
+  ROWS.length * Math.max(KEY_TALL, thumbs) + (ROWS.length - 1) * GAP + 2 * PADDING;
+
+/** No insets: off a phone. */
+const NO_SAFE = { top: 0, right: 0, bottom: 0, left: 0 } as const;
 
 /** What a key that is not a character says, on it and to a screen reader. */
 const NAMES: Readonly<Record<string, string>> = { shift: 'Shift', back: 'Back', space: 'Space', done: 'Done' };
@@ -67,15 +78,32 @@ export function pressed(
   return { state: typed(state, character, most), keys: { ...keys, shift: false }, submit: false };
 }
 
-/** The keys laid over the view `view` (CSS pixels): at its foot, or its head where the field `over` stands low,
- *  so the field stays in sight; the key the pad's cross stands on lit while the pad drives them. */
-export function screenKeysNode(keys: ScreenKeys, view: Box, over: Box | null, padDriven: boolean): Node {
-  const low = over !== null && over.y + over.height / 2 > view.height / 2;
-  const width = Math.min(view.width - 16, 560);
+/** The keys laid over the view `view` (CSS pixels) inside its safe area (`safe`, a phone's insets): at its foot, or
+ *  its head where they would cover the field `over`, so the field stays in sight; the key the pad's cross stands on lit
+ *  while the pad drives them. On a phone (`thumbs`, a press's least) each key a thumb's height, its row fitting the
+ *  safe area's width, the keys narrower where they must be. */
+export function screenKeysNode(
+  keys: ScreenKeys,
+  view: Box,
+  over: Box | null,
+  padDriven: boolean,
+  safe: { readonly top: number; readonly right: number; readonly bottom: number; readonly left: number } = NO_SAFE,
+  thumbs = 0,
+): Node {
+  const tall = screenKeysTall(thumbs);
+  // A phone's stay at the foot unless they would cover the field; a computer's go up for a field low on the view.
+  const low =
+    over !== null &&
+    (thumbs > 0
+      ? over.y + over.height > view.height - safe.bottom - tall - 8
+      : over.y + over.height / 2 > view.height / 2);
+  const width = Math.min(view.width - safe.left - safe.right - 16, 560);
   // A letter takes a tenth of a row, as the rows' letters stand in even columns; Space grows into what its row leaves,
   // and Shift and Back share what theirs does.
   const columns = Math.max(...ROWS.map((row) => row.length));
-  const letter = Math.max(1, Math.floor((width - 2 * PADDING - (columns - 1) * GAP) / columns));
+  const inner = width - 2 * PADDING - (columns - 1) * GAP;
+  // And narrower still where Shift and Back would have no room for their words beside eight letters.
+  const letter = Math.max(1, Math.min(Math.floor(inner / columns), Math.floor((inner - 2 * NAMED_LEAST) / 8)));
   const keyNode = (key: string, rowIndex: number, column: number): Child => {
     const named = NAMES[key];
     const lit = padDriven && rowIndex === keys.row && column === keys.column;
@@ -86,8 +114,12 @@ export function screenKeysNode(keys: ScreenKeys, view: Box, over: Box | null, pa
       label: keyLabel(key, keys.shift),
       role: key === 'done' ? 'primary' : 'button',
       state: lit ? 'hover' : key === 'shift' && keys.shift ? 'active' : undefined,
-      width: key === 'done' ? 64 : named ? 'grow' : letter,
-      height: 34,
+      width: key === 'done' ? Math.min(64, 2 * letter) : named ? 'grow' : letter,
+      height: Math.max(KEY_TALL, thumbs),
+      // Narrower than a thumb where ten must share a phone's row; never shorter; a named key's word cut rather than
+      // its row run past the view.
+      narrow: true,
+      ...(named && { clip: true, minWidth: Math.min(NAMED_LEAST, letter * 2) }),
       alignX: 'center',
       alignY: 'center',
       children: [
@@ -105,7 +137,7 @@ export function screenKeysNode(keys: ScreenKeys, view: Box, over: Box | null, pa
     gap: GAP,
     padding: PADDING,
     width,
-    float: { to: 'screen', anchor: [0.5, low ? 0 : 1], at: [0.5, low ? 0 : 1], y: low ? 8 : -8, z: 90 },
+    float: { to: 'safe', anchor: [0.5, low ? 0 : 1], at: [0.5, low ? 0 : 1], y: low ? 8 : -8, z: 90 },
     children: ROWS.map((row, rowIndex) => ({
       width: 'grow',
       gap: GAP,

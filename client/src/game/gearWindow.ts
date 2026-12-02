@@ -498,7 +498,7 @@ export function startGearWindow(
     const shown = view;
     const children: Child[] = [
       // The company stands under the fight's vitals while they show.
-      company.node(fighting()),
+      company.node(fighting(), frame),
       ...(shown !== null ? menu(frame, shown, box) : []),
       feed.node(sizes, box, view !== null),
       ...holds.burstNodes(),

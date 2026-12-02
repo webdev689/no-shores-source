@@ -1,8 +1,9 @@
 // What a phone draws where the gesture finger lands, so each gesture is seen to be heard and told apart at a glance: a
 // tap's thin quick ring, widening as it fades over a quarter second; a swipe's bright streak along its way, edged dark
-// so it shows on grass and sand, fading as quickly; and on foot a hold's heavier brass ring that fills from its middle
-// as the guard rises, standing while it is held. Under reduced motion each stands at its full size and only fades. Each
-// is one picture drawn once at a fixed size and scaled, so no size makes a new one.
+// so it shows on grass and sand, fading as quickly; and on foot and in a sea fight a hold's heavier brass ring that
+// fills from its middle as the guard rises or the guns come to bear, standing while it is held. Under reduced motion
+// each stands at its full size and only fades. Each is one picture drawn once at a fixed size and scaled, so no size
+// makes a new one.
 import type { Context } from '../player/binds.ts';
 import { motionReduced } from '../plus/kit.ts';
 import { TONES } from '../plus/tones.ts';
@@ -114,7 +115,9 @@ export class GestureMarks {
     if (read.tap) this.made.push({ kind: 'tap', spot: read.tap, way: { x: 0, y: 0 }, at: now });
     const begun = read.from ?? read.lifted;
     if (read.swipe && begun) this.made.push({ kind: 'swipe', spot: begun, way: read.swipe, at: now });
-    if (where === 'foot' && read.holding && read.from) this.hold ??= { spot: read.from, at: now };
+    // A hold's ring on foot (the guard) and in a sea fight (the guns brought to bear), where the finger holds.
+    if ((where === 'foot' || where === 'fight') && read.holding && read.from)
+      this.hold ??= { spot: read.from, at: now };
     else this.hold = null;
   }
 

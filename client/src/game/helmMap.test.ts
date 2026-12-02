@@ -135,6 +135,6 @@ test("on a phone held upright the sea's map stands across the view over its midd
   assert.equal(seen.length, 1);
   assert.deepEqual(
     stageOf(seen[0] ?? frame.viewport),
-    stageOf({ width: 390, height: 844, band: { head: 62, foot: 844 * 0.58 } }),
+    stageOf({ width: 390, height: 844, band: { head: 64, foot: 844 * 0.58 } }),
   );
 });

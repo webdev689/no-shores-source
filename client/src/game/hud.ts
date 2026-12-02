@@ -1,5 +1,5 @@
 import { hudLayout } from '../combat/hudLayout.ts';
-import { railOf, toastsOf, topButtonsOf, unitOf } from '../player/phoneLayout.ts';
+import { railOf, toastsOf, topButtonsOf } from '../player/phoneLayout.ts';
 import { COMPASS } from '../plus/compass.ts';
 import { columnBottom, railNode } from './phoneRail.ts';
 import { PHONE } from '../player/phone.ts';
@@ -49,7 +49,7 @@ import { SeaSight, type Sight } from './seaSight.ts';
 import type { ShipPanel } from './shipPanel.ts';
 import { gearScreenOpen } from './gearScreen.ts';
 import { TRACKER_ID, TaskTracker } from './tasks.ts';
-import { drawToasts, keptToasts, layToasts, type Toast } from './toasts.ts';
+import { drawToasts, keptToasts, layToasts, type Toast, toastCards } from './toasts.ts';
 import { PROMPT_ID, UsePrompt } from './usePrompt.ts';
 
 export type { ScreenMark } from './hudMarks.ts';
@@ -352,13 +352,17 @@ export class Hud {
     // the hand away from the stick (`legendLayer`): what stands there gives way to it.
     const mapped = phone && besides.map;
     const dying = (this.standing.kind === 'dead' && this.standing.told) || this.fallen !== null;
-    const place = placeNode(view, this.title, this.kind);
+    // A phone's gives way while a fight's target is up, as it was laid last frame: its plate holds the eye there.
+    const place = phone && ui.boxOf('fight-target') ? null : placeNode(view, this.title, this.kind);
     // In a view too narrow for the tracker to stand clear of the compass's column, it gives way to a public event's
     // banner, which holds the same objective; the next event's line holds none, so the tracker stands beside it.
     const tracker =
       !(besides.banner && besides.banner !== 'next' && width < 1024) &&
       this.tasks.node(view, clock, still, menuOpen ? ui.boxOf('gear-foot') : null);
     const notices = noticesNode(ui, view, this.noticeStack.rows, clock, still);
+    // A phone's offers stand where the use prompt does, over it while it shows (`offerNode`).
+    const prompted = phone && !this.quiet && this.usePrompt.showing ? ui.boxOf(PROMPT_ID) : null;
+    const rise = prompted ? prompted.height + 8 : 0;
     const children: Child[] = [
       shade > 0 && {
         width: 'grow',
@@ -377,11 +381,11 @@ export class Hud {
           alignX: 'center',
           through: true,
           // A phone held upright stands it under the top's buttons, as on foot (its knots beside it reach them).
-          float: { to: 'screen', y: phone && height >= width ? railOf(width, height).top * unitOf(ui.inward) : 18 },
+          float: { to: 'screen', y: phone && height >= width ? railOf(width, height).top : 18 },
           children: [
             {
               ...compassNode(
-                seaCompassRoom(width, height, unitOf(ui.inward), this.compassView.knots !== undefined),
+                seaCompassRoom(width, height, this.compassView.knots !== undefined),
                 this.compassView.heading,
                 this.compassView.from,
                 this.compassView.ships,
@@ -407,23 +411,25 @@ export class Hud {
             ['tracker', tracker],
           ])
         : tracker,
-      {
-        width: 'grow',
-        height: 'grow',
-        float: { to: 'screen' },
-        draw: (renderer, box, scale) => {
-          const shown = { width: box.width / scale, height: box.height / scale };
-          // A phone's stand clear of its stick and arc (`toastsOf`).
-          const place = phone ? toastsOf(shown.width, shown.height, columnBottom(ui)) : null;
-          // A phone's fallen stand clear of what was said before the fall.
-          const toasts = this.quiet || (phone && dying) ? [] : this.toasts;
-          const laid = layToasts(renderer.face, toasts, shown, clock, still, place);
-          drawToasts(renderer, laid, scale);
-        },
-      },
+      // A phone's stand clear of its stick and arc, each on the notices' one card (`toastCards`); its fallen stand
+      // clear of what was said before the fall.
+      phone
+        ? !this.quiet && !dying && toastCards(this.toasts, toastsOf(width, height, columnBottom(ui)), clock, still)
+        : {
+            width: 'grow',
+            height: 'grow',
+            float: { to: 'screen' },
+            draw: (renderer, box, scale) => {
+              const shown = { width: box.width / scale, height: box.height / scale };
+              const laid = layToasts(renderer.face, this.quiet ? [] : this.toasts, shown, clock, still);
+              drawToasts(renderer, laid, scale);
+            },
+          },
       !phone && statusNode(view, this.status),
-      this.wheel !== null && offerNode(ui, 'hud:wheel', withKey(this.wheel, 'use'), () => this.wheelWanted()),
-      !this.quiet && this.passage !== null && offerNode(ui, 'hud:passage', this.passage, () => this.passageWanted()),
+      this.wheel !== null && offerNode(ui, 'hud:wheel', withKey(this.wheel, 'use'), () => this.wheelWanted(), rise),
+      !this.quiet &&
+        this.passage !== null &&
+        offerNode(ui, 'hud:passage', this.passage, () => this.passageWanted(), rise),
       this.panel && shipPanelNode(ui, this.panel, () => this.manageWanted()),
       // Under the menu, death's words and the veil, which cover them.
       fight,
@@ -521,10 +527,10 @@ const now = () => performance.now() / 1000;
 const KNOTS_ROOM = 80;
 
 /** The width the sea's compass is laid for in a view `width` by `height`: on a phone held sideways narrowed so it,
- *  and its knots beside it (`knots`), end short of the top's buttons (the menu and the chat at sea), `unit` scaled. */
-function seaCompassRoom(width: number, height: number, unit: number, knots: boolean): number {
+ *  and its knots beside it (`knots`), end short of the top's buttons (the menu and the chat at sea). */
+function seaCompassRoom(width: number, height: number, knots: boolean): number {
   if (!(PHONE.on && width > height)) return width;
-  const leftmost = Math.min(...topButtonsOf(width, height, 2, unit).map((box) => box.x));
+  const leftmost = Math.min(...topButtonsOf(width, height, 2).map((box) => box.x));
   const reach = leftmost - width / 2 - (knots ? KNOTS_ROOM : COMPASS.gap);
   return Math.max(0, Math.min(width, (2 * reach) / COMPASS.share));
 }

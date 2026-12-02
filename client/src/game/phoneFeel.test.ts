@@ -9,7 +9,7 @@ import { viewProjection } from '../editor/orbit.ts';
 import type { FightEvent } from '../network/messages.ts';
 import { abilityPictures } from '../player/artGlyphs.ts';
 import { PHONE } from '../player/phone.ts';
-import { arcOf, clearOfStick, LARGE, ROUND, topButtonsOf } from '../player/phoneLayout.ts';
+import { arcOf, arcScale, clearOfStick, ROUND, topButtonsOf } from '../player/phoneLayout.ts';
 import { CAMERA_REACH, PHONE_CAMERA, phoneView } from '../player/phoneLook.ts';
 import { inStickZone, stickHome, TOUCH } from '../player/touch.ts';
 import type { CombatRules } from '../rules/combatRules.ts';
@@ -454,7 +454,10 @@ test("Large buttons by the thumb stand a fifth larger, clear of the stick; the t
           height,
         );
         const tenet = ui.boxOf('phone:tenetOne');
-        assert.ok(tenet && tenet.width >= ROUND * LARGE - 1, `${where}: a Tenet is ${tenet?.width}`);
+        // As large as the stick's zone leaves room for (`arcScale`), and larger than at rest wherever a phone has room.
+        const size = arcScale(width, height, true);
+        assert.ok(size > 1, `${where}: Large grows the arc`);
+        assert.ok(tenet && tenet.width >= ROUND * size - 1, `${where}: a Tenet is ${tenet?.width}`);
         const vitals = ui.boxOf('fight-vitals');
         const menu = ui.boxOf('phone:horse');
         assert.ok(

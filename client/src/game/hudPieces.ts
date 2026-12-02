@@ -4,18 +4,22 @@
 // what they are handed.
 import { VITAL_SIZES } from '../plus/barFrame.ts';
 import { compassWidth, phoneSide, vitalsDepth } from '../combat/hudLayout.ts';
-import { PHONE_EDGE, railOf, safeOf } from '../player/phoneLayout.ts';
+import { PHONE_EDGE, promptOf, railOf, safeOf } from '../player/phoneLayout.ts';
 import { letterSpacing, widthOf } from '../ui/text.ts';
 import { PHONE } from '../player/phone.ts';
 import { NOTICE_LOOK, type NoticeRow, slidIn } from '../plus/notices.ts';
 import { TONES } from '../plus/tones.ts';
 import type { Drawing, Node } from '../ui/node.ts';
+import { scrim } from '../ui/scrim.ts';
 import type { Interface } from '../ui/ui.ts';
 import { withKey } from './controls.ts';
 import { edged, paintBox } from '../combat/barDraw.ts';
 import { BAR_TONES } from '../plus/barFrame.ts';
 import type { BannerTone } from '../combat/publicBanner.ts';
 import { footer, header, hudPress, ruleUnder, said } from './hudParts.ts';
+import { cardWords, noticeCard, PIPS, pipNode } from './noticeCard.ts';
+import { platePicture, plateTall } from './phonePlate.ts';
+import { promptFloat } from './usePrompt.ts';
 import type { ShipPanel } from './shipPanel.ts';
 import type { Fallen } from './footRevive.ts';
 import type { DeathShown } from './hudLaw.ts';
@@ -86,7 +90,7 @@ export function placeNode(view: HudView, title: string, kind: string): Node | nu
   return {
     id: 'hud:place',
     direction: 'column',
-    gap: 2 * zoom,
+    gap: PHONE.on ? 0 : 2 * zoom,
     through: true,
     alignX: align,
     maxWidth: most,
@@ -97,9 +101,18 @@ export function placeNode(view: HudView, title: string, kind: string): Node | nu
       x: right ? -edge : edge,
       y: top,
     },
+    // A phone's on a soft dark backing, so its words read on grass, sand and sky; its kind's parts each a line, never
+    // broken at the dot between them.
+    ...(PHONE.on && { padding: [0, 8], picture: scrim(right ? 'left' : 'right') }),
     children: [
       { text: { words: title, size: 2 * zoom, colour: TONES.ink, edge: 'halo', align } },
-      { text: { ...kindWords, colour: TONES.ink, edge: 'halo', align } },
+      {
+        direction: 'column',
+        alignX: align,
+        children: (PHONE.on ? kindWords.words.split(' · ') : [kindWords.words]).map((part): Node => ({
+          text: { ...kindWords, words: part, colour: TONES.ink, edge: 'halo', align },
+        })),
+      },
     ],
   };
 }
@@ -268,7 +281,24 @@ export function statusNode(view: HudView, text: string): Node | null {
 }
 
 /** An offer over the foot of the screen, in brass: to take the helm, or go through a gate. */
-export function offerNode(ui: Interface, id: string, words: string, take: () => void): Node {
+export function offerNode(ui: Interface, id: string, words: string, take: () => void, rise = 0): Node {
+  // A phone's is a plate where the use prompt stands, by the thumb and off the stick (`promptFloat`), `rise` over it
+  // where the use prompt stands there too; lit, as the one thing offered.
+  if (PHONE.on) {
+    const float = promptFloat(ui.size);
+    const plate = hudPress(ui, id, words, take, { padding: [6, 18], minHeight: plateTall(), alignX: 'center' });
+    const said = {
+      text: { words, size: 1, edge: 'shadow', edgeColour: '#000', balance: true, align: 'center' },
+    } as const;
+    return {
+      ...plate,
+      role: undefined,
+      picture: platePicture(true),
+      maxWidth: promptOf(ui.size.width, ui.size.height).most,
+      float: { ...float, y: (float.y ?? 0) - rise },
+      children: [said],
+    };
+  }
   return {
     float: { to: 'screen', at: [0.5, 1], anchor: [0.5, 1], y: -94 },
     children: [hudPress(ui, id, words, take, { role: 'primary', padding: [12, 20] })],
@@ -339,6 +369,23 @@ export function noticesNode(
   still: boolean,
 ): Node | null {
   if (rows.length === 0) return null;
+  // A phone's stand in its column (`phoneRail.ts`), each on the notices' one card, a gain's pip at its left.
+  if (PHONE.on)
+    return {
+      direction: 'column',
+      alignX: 'end',
+      gap: 8,
+      through: true,
+      children: rows.map((row, index) =>
+        noticeCard(
+          `notice:${index}:${row.text}`,
+          pipNode(PIPS.gain),
+          [cardWords(row.text)],
+          slidIn(row.since, clock, still),
+          Math.min(NOTICE_LOOK.most, NOTICE_LOOK.mostShare * view.width),
+        ),
+      ),
+    };
   const look = NOTICE_LOOK;
   const [top, right, bottom, left] = look.edge;
   const inside = look.padding;

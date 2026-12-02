@@ -157,21 +157,21 @@ test("in a sea fight Brace kept down shows held, not Board's primary, and a fing
     return byId(node);
   };
   fight([]);
+  // Each a plate of the discs' family, its look in its picture (`platePicture`): lit, a finger's look, rest.
+  const look = (node: Node | undefined) => String(node?.picture?.key);
   const down = fight([
     { id: 1, x: 510, y: 310 },
     { id: 2, x: 670, y: 310 },
   ]);
-  assert.equal(down.get('phone:brace')?.state, 'held');
-  assert.equal(down.get('phone:brace')?.role, 'button');
-  assert.equal(down.get('phone:burst')?.state, 'held', 'Burst is a hold too');
-  assert.equal(down.get('phone:board')?.role, 'primary');
-  assert.equal(down.get('phone:board')?.state, undefined);
+  assert.match(look(down.get('phone:brace')), /^phone plate false .* held$/);
+  assert.match(look(down.get('phone:burst')), / held$/, 'Burst is a hold too');
+  assert.match(look(down.get('phone:board')), /^phone plate true .* rest$/, "Board lit, a primary's, at rest");
   const up = fight([]);
-  assert.equal(up.get('phone:brace')?.state, undefined, 'let go, it stands at rest');
+  assert.match(look(up.get('phone:brace')), / rest$/, 'let go, it stands at rest');
   const shot = boxes.set('phone:shot', { x: 500, y: 250, width: 148, height: 44 });
   void shot;
   fight([]);
-  assert.equal(fight([{ id: 3, x: 510, y: 260 }]).get('phone:shot')?.state, 'active', 'a tap button pressed');
+  assert.match(look(fight([{ id: 3, x: 510, y: 260 }]).get('phone:shot')), / pressed$/, 'a tap button pressed');
 });
 
 test("a phone's buttons name their acts, an Art's label has no empty key, and Follow next and Try again have labels", () =>

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { FINGER } from './fingers.ts';
 import type { Node } from './node.ts';
+import type { UiEvent } from './uiEvent.ts';
 import { fakeInterface as anyInterface } from './uiForTests.ts';
 
 /** An interface as a phone lays it: its presses a thumb's (`thumbs`), here 1 px so nothing grows. */
@@ -319,4 +320,27 @@ test('a finger dragged across a row that scrolls across scrolls it and presses n
   for (let each = 0; each < 60; each++) step(strip);
   const last = ui.boxOf('tab9');
   assert.equal(last && last.x + last.width, 150);
+});
+
+test("a press's slop is a finger's, CSS pixels, at any interface ratio: a 9 px drift presses, a 14 px one scrolls", () => {
+  for (const ratio of [0.75, 0.875, 1, 1.25, 2]) {
+    const { ui } = fakeInterface(390, 844);
+    const frame = (events: UiEvent[] = []) => {
+      ui.frame({ width: 390 * ratio, height: 844 * ratio, scale: 1, ratio }, events, 1 / 60);
+      ui.draw(screen());
+    };
+    frame();
+    // The page's events are CSS pixels; the button stands at 50..100 across, 0..50 down, interface pixels.
+    const [x, y] = [75 / ratio, 25 / ratio];
+    for (const [drift, pressed] of [
+      [9, true],
+      [14, false],
+    ] as const) {
+      frame([{ kind: 'down', x, y, button: 0, touch: true, finger: 1 }]);
+      frame([{ kind: 'pointer', x, y: y + drift, finger: 1 }]);
+      frame([{ kind: 'up', x, y: y + drift, button: 0, finger: 1 }]);
+      assert.equal(ui.clicked('button'), pressed, `ratio ${ratio}, a ${drift} CSS px drift`);
+      frame();
+    }
+  }
 });

@@ -16,6 +16,16 @@ const SIZES = [
   [844, 390],
 ] as const;
 
+/** The arc's buttons, pressed inside their round: two meet only where their rounds do. */
+const ARC = ['phone:anima', 'phone:tenetOne', 'phone:tenetTwo', 'phone:heal'];
+const discs = (each: { node: { id?: string } }) => ARC.includes(each.node.id ?? '');
+const roundApart = (one: { box: Box }, other: { box: Box }) =>
+  Math.hypot(
+    one.box.x + one.box.width / 2 - other.box.x - other.box.width / 2,
+    one.box.y + one.box.height / 2 - other.box.y - other.box.height / 2,
+  ) >=
+  (one.box.width + other.box.width) / 2;
+type Box = { x: number; y: number; width: number; height: number };
 const meets = (one: { x: number; y: number; width: number; height: number }, other: typeof one) =>
   one.x < other.x + other.width &&
   other.x < one.x + one.width &&
@@ -62,7 +72,7 @@ test("a phone's HUD stands whole on its view, upright and sideways, clear of the
             assert.ok(id === over || !meets(each.box, box), `${where}: ${each.node.id} stands clear of ${id}`);
           for (const other of buttons)
             assert.ok(
-              other === each || !meets(each.box, other.box),
+              other === each || !meets(each.box, other.box) || (discs(each) && discs(other) && roundApart(each, other)),
               `${where}: ${each.node.id} clear of ${other.node.id}`,
             );
         }
@@ -193,10 +203,11 @@ test('a tap on what the use prompt offers, or on the prompt, uses it and strikes
     }
   }));
 
-test("on an interface finer than the page's pixels the buttons stay a finger's, and the stick stands under the thumb", () =>
+test("on an interface coarser than the page's pixels (Auto on a 2.625 phone) the buttons stay a finger's, the stick under the thumb", () =>
   onPhone(() => {
     const [width, height] = [390, 844];
-    const inward = 1.2;
+    // A phone's interface is never finer than its CSS pixel (`interfaceScale`): Auto there rounds up.
+    const inward = 0.875;
     const phone = new PhoneControls();
     const ring = { x: 100, y: 700, knobX: 120, knobY: 680, reach: 52 };
     phone.show({ ...NOTHING, where: 'foot', ring, top: { map: true, chat: true, horse: true, leave: null } });
@@ -270,4 +281,57 @@ test('a thumb slid from the Anima onto the First Tenet holds it without casting 
     } finally {
       page.done();
     }
+  }));
+
+test("with Large on, a finger in the corner between two of the arc's discs presses neither; on a disc it presses", () =>
+  onPhone(() => {
+    PHONE.large = true;
+    for (const [width, height] of SIZES) {
+      const { ui, phone, relay } = footControls(width, height);
+      const [anima, tenet] = [ui.boxOf('phone:anima'), ui.boxOf('phone:tenetTwo')];
+      assert.ok(anima && tenet, 'both stand');
+      // The corner where their square boxes come nearest, half way between the two.
+      const corner = { x: (anima.x + tenet.x + tenet.width) / 2, y: (anima.y + tenet.y + tenet.height) / 2 };
+      const held = phone.held([{ id: 1, ...corner, fresh: true }]);
+      assert.ok(!held.has('anima') && !held.has('tenetTwo'), `${width}x${height}: neither at the corner`);
+      relay();
+      phone.held([]);
+      relay();
+      const pressed = phone.held([{ id: 2, ...middleOf(tenet), fresh: true }]);
+      assert.ok(pressed.has('tenetTwo') && !pressed.has('anima'), `${width}x${height}: the Tenet on its disc`);
+    }
+  }));
+
+test("the top's buttons wear pictures, their words said to a screen reader, and Map is lit while the map is up", () =>
+  onPhone(() => {
+    const ui = laid((drawn) => phoneCalmShot(drawn), 390, 844);
+    for (const [id, label] of [
+      ['phone:menu', 'Open the menu'],
+      ['phone:map', 'Open the map'],
+      ['phone:chat', 'Open the chat'],
+      ['phone:horse', 'Whistle for your horse'],
+      ['phone:leave', 'Hold to sail back to your ship'],
+    ]) {
+      const button = ui.laid.find((each) => each.node.id === id);
+      assert.equal(button?.node.label, label, `${id} says ${label}`);
+      const inside = ui.laid.filter((each) => each.parent === button);
+      assert.ok(
+        inside.some((each) => String(each.node.picture?.key).startsWith('phone mark')),
+        `${id} wears a picture`,
+      );
+      assert.ok(!inside.some((each) => each.node.text), `${id} draws no words`);
+    }
+    const phone = new PhoneControls();
+    const lit = (mapUp: boolean) => {
+      phone.show({ ...NOTHING, where: 'foot', top: { map: true, mapUp, chat: true, horse: false, leave: null } });
+      const drawn = laid((each) => phone.node(each) ?? {}, 390, 844, 2);
+      const map = drawn.laid.find((each) => each.node.id === 'phone:map');
+      return {
+        label: map?.node.label,
+        // Lit as a held button stands (`phoneDiscs.ts`).
+        lit: drawn.laid.some((each) => each.parent === map && / held /.test(String(each.node.picture?.key))),
+      };
+    };
+    assert.deepEqual(lit(false), { label: 'Open the map', lit: false });
+    assert.deepEqual(lit(true), { label: 'Close the map', lit: true });
   }));

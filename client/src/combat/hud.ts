@@ -25,7 +25,7 @@ import type { Cards } from '../player/cards.ts';
 import { ItemPictures } from '../player/itemPictures.ts';
 import { UNABLE } from './casting.ts';
 import { CORNER } from '../plus/barFrame.ts';
-import { columnRoom, compassWidth, type HudLayout, hudLayout } from './hudLayout.ts';
+import { columnRoom, compassWidth, type HudLayout, hudLayout, phoneSide } from './hudLayout.ts';
 import { Crosshair } from './reticle.ts';
 import { Vitals } from './vitals.ts';
 import { GraceFelled } from './graceFelled.ts';
@@ -36,7 +36,7 @@ import { type CapFace, ShipAbilityBar } from './shipAbilityBar.ts';
 import { rideAbilities } from './rideBoost.ts';
 import { FIRST_KEYS, type HudFrame, type HudKeys, type PhoneArms } from './hudFrame.ts';
 import { PHONE } from '../player/phone.ts';
-import { weaponsOf } from '../player/phoneLayout.ts';
+import { weaponCardOf, weaponsOf } from '../player/phoneLayout.ts';
 import { keptOffPhone, phoneThreatsOf, type ThreatMark, threatMarkNode } from './phoneThreats.ts';
 
 export type { HudFrame, HudKeys, PhoneArms } from './hudFrame.ts';
@@ -47,6 +47,8 @@ const IRON_NEAR_M = 12;
 const FLASH_SECONDS = 0.45;
 /** A view shorter than this (CSS pixels at its zoom) takes the public banner short, clear of the crosshair. */
 const SHORT_VIEW = 480;
+/** The narrowest compass laid, CSS px: one narrower would hold no more than its N. */
+const COMPASS_LEAST = 64;
 /** How far inside the canvas's edge an arrow to a foe off the screen stands, in CSS pixels; and how far clear of the
  *  vitals or the Arts and weapons it stands where it would fall on them: half an arrow and a little more. */
 const ARROW_INSET = 28;
@@ -185,7 +187,7 @@ export class Hud {
     this.view = { width: frame.width, height: frame.height };
     this.layout = hudLayout(frame.width, frame.height);
     this.vitals.lay(this.layout.length, this.layout.wide);
-    this.weapons.lay(this.layout.wide, this.layout.zoom, PHONE.on);
+    this.weapons.lay(this.layout.wide, this.layout.zoom, PHONE.on ? weaponCardOf(frame.width, frame.height) : null);
     this.flash(frame, seconds);
     this.veil = veilOf(frame);
     this.ammo = { ammo: frame.ammo, most: frame.ammoMost ?? null };
@@ -408,18 +410,26 @@ export class Hud {
     this.tops = [...column, ...[sidesOf(ui.boxOf('fight-call'))].flatMap((box) => box ?? [])];
     // A plate over a figure standing under the top's pieces is laid unseen, so it never shows through them: its box
     // at its foot this frame, as large as it was last laid (a plate first shown, as large as a plate is at most).
+    // A phone's plates give way to its corner pieces too, the vitals and the weapon cards, which a plate held at the
+    // view's edge or a foe near the foot would run under.
+    const corners = PHONE.on ? ['fight-vitals', 'fight-arms'].flatMap((id) => sidesOf(ui.boxOf(id)) ?? []) : [];
     const hidden = (id: string, x: number, y: number) => {
       const { width, height } = ui.boxOf(id) ?? PLATE_MOST;
       const half = width / 2 + PLATE_CLEAR;
       const box = { left: x - half, right: x + half, top: y - height - PLATE_CLEAR, bottom: y + PLATE_CLEAR };
-      return this.tops.some((top) => meets(box, top));
+      return [...this.tops, ...corners].some((top) => meets(box, top));
     };
     const short = this.view.height / zoom < SHORT_VIEW;
     // A short view has no room under the column for a call: it stands in the banner's place while it shows, the
     // banner's own words saying the same.
     const inColumn = short && this.callout.shown;
     const banner = inColumn ? this.callout.node(null, zoom, true) : this.banner.node(room, zoom, short);
-    const boss = this.foeBars.bossNode(Math.round(Math.min(PLATES.boss.width, PLATES.boss.share * room) * zoom), zoom);
+    // A phone held upright gives the boss bar its width but the edges, its Boss's name standing whole.
+    const bossWide =
+      PHONE.on && this.view.height >= this.view.width
+        ? this.view.width - 2 * phoneSide()
+        : Math.min(PLATES.boss.width, PLATES.boss.share * room) * zoom;
+    const boss = this.foeBars.bossNode(Math.round(bossWide), zoom);
     const top: Node = {
       direction: 'column',
       alignX: 'center',
@@ -427,18 +437,20 @@ export class Hud {
       width: 'grow',
       float: { to: 'screen', y: compassTop, z: 1 },
       children: [
-        this.heading !== null && {
-          ...compassNode(
-            compassWidth(this.view.width, zoom, this.view.height),
-            this.heading,
-            zoom,
-            this.places.from,
-            [],
-            this.quest?.at ?? null,
-            { marks: this.places.marks, time: this.time },
-          ),
-          id: 'fight-compass',
-        },
+        // On a phone too narrow to hold it between the vitals and the top's buttons, it gives way to them.
+        this.heading !== null &&
+          (!PHONE.on || compassWidth(this.view.width, zoom, this.view.height) >= COMPASS_LEAST) && {
+            ...compassNode(
+              compassWidth(this.view.width, zoom, this.view.height),
+              this.heading,
+              zoom,
+              this.places.from,
+              [],
+              this.quest?.at ?? null,
+              { marks: this.places.marks, time: this.time },
+            ),
+            id: 'fight-compass',
+          },
         // Under the compass, over the boss bar and the target's plate, so neither ever stands on it.
         banner && !inColumn && { ...banner, id: 'fight-banner' },
         inColumn && banner,

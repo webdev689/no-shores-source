@@ -6,6 +6,7 @@
 // what is gathered there is told it (`tell`).
 
 import { feedOf } from '../player/phoneLayout.ts';
+import { cardWords, noticeCard } from './noticeCard.ts';
 import { PHONE } from '../player/phone.ts';
 import { sealEmblem, titleOf } from '../plus/titles.ts';
 import { edged } from '../combat/barDraw.ts';
@@ -61,6 +62,9 @@ const POSTER_PX = 24;
 const BANNER_PX: readonly [number, number] = [16, 24];
 /** A short line's icon, in pixels: an emblem's small sign whole. */
 const LINE_ICON_PX = 24;
+/** A phone's feed card's height at most, a line's and an item's alike, and the gap between two, CSS px. */
+const CARD_TALL = 40;
+const CARD_GAP = 8;
 
 /** A row shown: its gain, its count so far, when it came, when its count last grew, and when it leaves. */
 interface Row {
@@ -162,24 +166,73 @@ export class AcquiredFeed {
     this.rows = this.rows.filter((row) => now - row.leaves < LEAVE_MS);
     if (this.rows.length === 0) return null;
     const still = motionReduced();
-    // A phone's stands over its weapons upright, beside its arc sideways (`feedOf`).
+    // A phone's stands over its weapons upright, beside its arc sideways (`feedOf`), each on the notices' one card.
     const phone = PHONE.on && !low ? feedOf(view.width, view.height) : null;
+    if (phone) return this.phoneNode(phone, sizes, now, still);
     return {
       direction: 'column',
-      alignX: phone?.left ? 'start' : 'end',
+      alignX: 'end',
       gap: 6,
       float: {
         to: 'screen',
-        anchor: [phone?.left ? 0 : 1, 1],
-        at: [phone?.left ? 0 : 1, 1],
-        x: phone ? (phone.left ? phone.right : -phone.right) : -40,
-        y: phone ? -phone.foot : low ? -96 : -Math.round(view.height * FEED_RISE),
+        anchor: [1, 1],
+        at: [1, 1],
+        x: -40,
+        y: low ? -96 : -Math.round(view.height * FEED_RISE),
         z: 30,
       },
       children: [
         ...this.rows.filter((row) => row.gain.compact).map((row) => this.lineNode(row, sizes, now, still)),
         ...this.rows.filter((row) => !row.gain.compact).map((row) => this.rowNode(row, sizes, now, still)),
       ],
+    };
+  }
+
+  /** A phone's feed where `place` (`feedOf`) has it: the newest that fit its room, each on the notices' one card (its
+   *  icon at its left, its count and its word, or its name in its rarity's colour), fading in and out; it lets the
+   *  fingers through, a tap there swinging as on the world. */
+  private phoneNode(place: ReturnType<typeof feedOf>, sizes: Sizes, now: number, still: boolean): Node {
+    const fits = Math.max(1, Math.floor((place.room + CARD_GAP) / (CARD_TALL + CARD_GAP)));
+    const rows = [...this.rows.filter((row) => row.gain.compact), ...this.rows.filter((row) => !row.gain.compact)];
+    return {
+      id: 'hud:feed',
+      direction: 'column',
+      alignX: place.left ? 'start' : 'end',
+      gap: CARD_GAP,
+      through: true,
+      float: {
+        to: 'screen',
+        anchor: [place.left ? 0 : 1, 1],
+        at: [place.left ? 0 : 1, 1],
+        x: place.left ? place.right : -place.right,
+        y: -place.foot,
+        z: 30,
+      },
+      children: rows.slice(-fits).map((row, index) => {
+        const { fade } = this.motion(row, now, still);
+        const rarity = row.gain.rarity;
+        const count = row.total > 1 || !row.gain.item ? `+${row.total.toLocaleString()}` : '';
+        const said = row.gain.compact
+          ? [cardWords(`+${row.total.toLocaleString()}${row.gain.word === null ? '' : ` ${row.gain.word}`}`)]
+          : [
+              cardWords(row.gain.name, rarity !== null ? (RARITIES[rarity]?.colour ?? INK.word) : INK.word),
+              count !== '' && row.gain.pips === undefined && cardWords(count, INK.brassLit),
+            ];
+        const mark: Node = {
+          width: LINE_ICON_PX,
+          height: LINE_ICON_PX,
+          alignX: 'center',
+          alignY: 'center',
+          children: [this.iconOf(row.gain, sizes, LINE_ICON_PX)],
+        };
+        return noticeCard(
+          `hud:feed:${index}`,
+          mark,
+          said.filter((each) => !!each),
+          fade,
+          place.most,
+        );
+      }),
     };
   }
 

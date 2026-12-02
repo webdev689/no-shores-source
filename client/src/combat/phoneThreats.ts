@@ -4,7 +4,7 @@
 // timed. No mark stands on the stick where it waits, the arc of buttons or the top's buttons: one that would is moved
 // up the side of the view clear of them. (A thumb holding the stick elsewhere covers what is under it.)
 import { PHONE } from '../player/phone.ts';
-import { arcOf, topButtonsOf, unitOf } from '../player/phoneLayout.ts';
+import { arcOf, topButtonsOf } from '../player/phoneLayout.ts';
 import { stickHome, TOUCH } from '../player/touch.ts';
 import type { Node } from '../ui/node.ts';
 import { edgeArrow, threatens } from './cues.ts';
@@ -52,9 +52,8 @@ export function keptOffPhone<Spot extends { readonly x: number; readonly y: numb
   inward: number = PHONE.width > 0 ? width / PHONE.width : 1,
 ): Spot {
   const margin = side / 2 + 2;
-  const unit = unitOf(inward);
   // As many as the top's buttons ever are, so a mark keeps clear of whichever stand.
-  const tops = topButtonsOf(width, height, 5, unit);
+  const tops = topButtonsOf(width, height, 5);
   const top: Area = {
     x: Math.min(...tops.map((box) => box.x)),
     y: 0,
@@ -71,7 +70,7 @@ export function keptOffPhone<Spot extends { readonly x: number; readonly y: numb
     width: reach * 2,
     height: height - (home.y - reach * 2),
   };
-  const below = [stick, arcOf(width, height, unit).box];
+  const below = [stick, arcOf(width, height).box];
   // Inside the screen's safe area first (`PHONE.safe`): off a notch, the rounded corners and the home bar.
   const safe = PHONE.on ? PHONE.safe : { top: 0, right: 0, bottom: 0, left: 0 };
   const [least, most] = [

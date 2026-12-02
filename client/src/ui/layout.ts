@@ -67,7 +67,7 @@ function thumbed(node: Node, thumbs: number): Node {
   const [across, down] = [fitted(node.width, thumbs), fitted(node.height, thumbs)];
   return {
     ...node,
-    minWidth: Math.max(node.minWidth ?? 0, thumbs),
+    minWidth: node.narrow ? node.minWidth : Math.max(node.minWidth ?? 0, thumbs),
     minHeight: Math.max(node.minHeight ?? 0, thumbs),
     alignX: node.alignX ?? (across ? 'center' : undefined),
     alignY: node.alignY ?? (down ? 'center' : undefined),

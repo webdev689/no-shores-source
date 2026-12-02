@@ -6,7 +6,7 @@
 import { COMPASS } from '../plus/compass.ts';
 import { CORNER, tipOf, VITAL_SIZES } from '../plus/barFrame.ts';
 import { PHONE } from '../player/phone.ts';
-import { GAP, PHONE_EDGE, safeOf, TOP_BUTTON, TOP_MOST_WIDTH, TOP_ROW_WIDTH, unitOf } from '../player/phoneLayout.ts';
+import { GAP, PHONE_EDGE, safeOf, topRowWidth, topSide } from '../player/phoneLayout.ts';
 
 /** The least view that takes the larger step, and the least that doubles the first. */
 export const WIDE = { width: 1500, height: 900 } as const;
@@ -42,25 +42,23 @@ export interface HudLayout {
  *  the vitals and the top's buttons. */
 export function columnRoom(width: number, height: number): number {
   if (!(PHONE.on && width > height)) return width;
-  // Where the buttons are scaled past the column's own pixels they reach down past the compass's row: the whole
-  // column then keeps as clear of them as the compass does.
-  return Math.round(Math.min(width * 0.6, phoneUnit(width) > 1 ? topsClear(width) : width));
+  return Math.round(width * 0.6);
 }
 
 /** On a phone held sideways, the room between the top's buttons, all of them, and as far from the left edge, in a
- *  view `width` wide: the compass, level with them, never meets them. */
-const topsClear = (width: number): number =>
-  width - 2 * ((PHONE_EDGE + TOP_MOST_WIDTH + GAP) * phoneUnit(width) + safeSide());
-
-/** How many of a view's pixels, `width` of them across, a phone's buttons take to a CSS pixel (`unitOf`). */
-const phoneUnit = (width: number): number => unitOf(PHONE.width > 0 ? width / PHONE.width : 1);
+ *  view `width` wide: the compass, level with them, never meets them, a letter at its end (half of which stands past
+ *  the strip, `LETTER_OVER`) a gap clear of them too. */
+const topsClear = (width: number, height: number): number =>
+  width - 2 * (PHONE_EDGE + topRowWidth(width, height) + GAP + LETTER_OVER + safeSide());
+/** How far a compass letter at the strip's end stands past it: half of NE or NW, CSS px. */
+const LETTER_OVER = 8;
 
 /** The compass's width in a view `width` wide, its column zoomed `zoom` times, in the view's own pixels. */
 export const compassWidth = (width: number, zoom = 1, height = 0): number =>
   Math.min(
     COMPASS.width * zoom,
     COMPASS.share * columnRoom(width, height),
-    PHONE.on && width > height ? topsClear(width) : Infinity,
+    PHONE.on && width > height ? topsClear(width, height) : Infinity,
   );
 
 /** How far down the vitals reach, the healing charges and the buffs' row under them, at a step, at their own size; on a
@@ -82,12 +80,10 @@ export const phoneSide = (): number => PHONE_EDGE + safeSide();
 /** The layout for a view `width` by `height` CSS pixels. */
 export function hudLayout(width: number, height: number): HudLayout {
   // A phone held upright stands the vitals left of the top's buttons' row, and the compass's column under them.
-  // Its buttons are scaled where the interface's pixel is smaller than the page's, the vitals and the compass not.
   if (PHONE.on && height >= width) {
-    const unit = phoneUnit(width);
     const side = phoneSide() - PHONE_EDGE;
-    const length = Math.round(width - (TOP_ROW_WIDTH + PHONE_EDGE) * unit - 2 * side - 2 * PHONE_EDGE - 2 * GAP);
-    const compassTop = Math.max(vitalsDepth(false), (PHONE_EDGE + TOP_BUTTON + GAP) * unit + safeOf().top);
+    const length = Math.round(width - (topRowWidth(width, height) + PHONE_EDGE) - 2 * side - 2 * PHONE_EDGE - 2 * GAP);
+    const compassTop = Math.max(vitalsDepth(false), PHONE_EDGE + topSide(width, height) + GAP + safeOf().top);
     return { wide: false, zoom: 1, length, stacked: true, compassTop };
   }
   const zoom = width >= DOUBLE.width && height >= DOUBLE.height ? 2 : 1;

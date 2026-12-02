@@ -122,13 +122,15 @@ export function stickHome(width: number, height: number, left: boolean = PHONE.l
   return { x: left ? width - inset - side : inset + side, y: height - bottom - inset - (height >= width ? 24 : 0) };
 }
 
-/** A finger the interface took (a drawn button's, `TouchPad.taken`): its id, where it is, and whether it went down
- *  since the last frame's read. */
+/** A finger the interface took (a drawn button's, `TouchPad.taken`): its id, where it is, whether it went down since
+ *  the last frame's read, and whether it lifted since (`lifted`, held on a button no more: its button let go by a lift,
+ *  not by a finger slid off or taken back by the browser). */
 export interface Taken {
   readonly id: number;
   readonly x: number;
   readonly y: number;
   readonly fresh: boolean;
+  readonly lifted?: boolean;
 }
 
 interface Finger {
@@ -293,7 +295,8 @@ export class TouchPad {
     if (!finger) return;
     this.move(id, x, y, now);
     this.fingers.delete(id);
-    if (finger.kind === 'taken' && finger.fresh) this.takenLifted.push({ id, x, y, fresh: true });
+    // One quickly lifted still presses its button once; one held is told lifted, so its button is let go by a lift.
+    if (finger.kind === 'taken') this.takenLifted.push({ id, x, y, fresh: finger.fresh, lifted: true });
     // Either pinching finger lifted ends the pinch.
     if (this.pinch?.id === id || (finger.kind === 'gesture' && this.pinch)) this.pinch = null;
     if (finger.kind !== 'gesture' || finger.pinched) return;
@@ -316,7 +319,8 @@ export class TouchPad {
   /** Every finger let go, doing nothing: a window opened over the game, or the page lost the focus. */
   clear(): void {
     for (const id of [...this.fingers.keys()]) this.cancel(id);
-    // Nor does a tap, a lift or a button's quick press made before it wait for the next read.
+    // Nor does a tap, a swipe's dodge, a lift or a button's quick press made before it wait for the next read.
+    this.swipeUntil = Number.NEGATIVE_INFINITY;
     [this.down, this.tap, this.swipe, this.lifted, this.holdBegan, this.takenLifted] = [
       null,
       null,

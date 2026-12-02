@@ -6,6 +6,7 @@
 // in the order they came, a repeat merged with the one waiting; none stands while a named speaker's words are up, its
 // while held until they end. It stands over every layer, the menu's among them, and lets the pointer through.
 import { bandOf } from '../player/phoneLayout.ts';
+import { noticeCard } from './noticeCard.ts';
 import { PHONE } from '../player/phone.ts';
 import { announce } from '../ui/announce.ts';
 import type { Child, Node } from '../ui/node.ts';
@@ -196,7 +197,24 @@ export function noticeNode(
   view: { readonly width: number; readonly height: number },
   come: number,
 ): Node {
-  const narrow = view.width < 600 || PHONE.on;
+  // A phone's stands on the notices' one card, the thing's picture at its left, clear of its stick and arc (`bandOf`),
+  // its foot on the band's.
+  if (PHONE.on) {
+    const band = bandOf(view.width, view.height, 0);
+    return {
+      ...noticeCard(
+        'hud:obtained',
+        iconNode(notice, 28),
+        [{ text: { words: [{ words: notice.title, style: 'bold' }], size: 1, colour: INK.word } }, lineNode(notice, 1)],
+        come,
+        band.width,
+      ),
+      width: band.width,
+      label: said(notice),
+      float: { to: 'screen', anchor: [0, 1], x: band.x, y: band.y, z: NOTICE_Z },
+    };
+  }
+  const narrow = view.width < 600;
   const size = narrow ? 1 : 2;
   const tall = narrow ? 84 : 128;
   const cap = capOf(notice);

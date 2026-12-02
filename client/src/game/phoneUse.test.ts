@@ -85,7 +85,7 @@ test("a use whose place is unknown is used by its prompt alone, never by a tap o
         story: null,
         arms: null,
         walker: { player: { body: { x: 0, y: 0, z: 0, mode: 'ground' }, mounted: false } } as never,
-        offers: { map: false, leave: false },
+        offers: { map: false, looking: false, leave: false },
         follow: false,
         using,
         shot,

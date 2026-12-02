@@ -8,6 +8,8 @@ import { paint } from '../ui/paint.ts';
 import { lineHeight, widthOf, wrapped } from '../ui/text.ts';
 import type { UiRenderer } from '../ui/uiRenderer.ts';
 import type { Face } from '../ui/text.ts';
+import type { Node } from '../ui/node.ts';
+import { cardWords, noticeCard, PIPS, pipNode } from './noticeCard.ts';
 
 /** The most toasts that stand at once, the newest kept. */
 export const MOST_TOASTS = 3;
@@ -103,4 +105,32 @@ export function drawToasts(ui: UiRenderer, laid: readonly LaidToast[], scale: nu
       ui.text(line.words, where, { colour: TONES.ink, shadow: { colour: TONES.outline, step: 1 }, fade: come });
     }
   }
+}
+
+/** A phone's toasts at `clock`, each on the notices' one card (`noticeCard`), a toast's pip at its left, in a column
+ *  from `place`'s top (`toastsOf`) to its floor, their left edges on the column's; none with none said. Still when
+ *  motion is reduced. */
+export function toastCards(
+  toasts: readonly Toast[],
+  place: { readonly top: number; readonly floor: number; readonly middle: number; readonly most: number },
+  clock: number,
+  still: boolean,
+): Node | null {
+  if (toasts.length === 0) return null;
+  const come = (toast: Toast) =>
+    still ? 1 : cubicBezier(0.16, 1, 0.3, 1, Math.min(1, Math.max(0, (clock - toast.since) / RISE_S)));
+  return {
+    id: 'hud:toasts',
+    direction: 'column',
+    alignX: 'start',
+    gap: 8,
+    width: Math.max(0, Math.floor(place.most)),
+    maxHeight: Math.max(0, place.floor - place.top),
+    clip: true,
+    through: true,
+    float: { to: 'screen', x: Math.round(place.middle - place.most / 2), y: place.top },
+    children: toasts.map((toast, index) =>
+      noticeCard(`hud:toast:${index}`, pipNode(PIPS.toast), [cardWords(toast.text)], come(toast), place.most),
+    ),
+  };
 }

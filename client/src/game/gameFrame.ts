@@ -382,7 +382,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // in a dungeon, the dungeon's; in a passage zone, the web's.
     const mapless = paused || here.fallen || (here.run !== null && !here.dungeon && !parts.passages.standsIn());
     // While the map is up its button stays, to lower it: a phone has no Escape.
-    offers.map = !mapless || looking;
+    [offers.map, offers.looking] = [!mapless || looking, looking];
     const placing = placingStrip();
     // Fallen in a Breach, the camera follows the company: its key, naming whom, is shown while anyone may be followed.
     const strip = here.followable !== null ? withFollow(shown.hints, here.followable) : shown.hints;

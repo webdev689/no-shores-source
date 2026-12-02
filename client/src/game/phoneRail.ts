@@ -3,12 +3,13 @@
 // the stick's zone, and under the compass's column wherever that reaches across it, as it last stood. Laid for the
 // left hand it stands at the left, its pieces to the left.
 import { vitalsDepth } from '../combat/hudLayout.ts';
-import { arcOf, railOf, unitOf } from '../player/phoneLayout.ts';
+import { arcOf, railOf } from '../player/phoneLayout.ts';
 import type { Child, Laid, Node } from '../ui/node.ts';
 import type { Box } from '../ui/quads.ts';
 import type { Interface } from '../ui/ui.ts';
 
-/** The compass's column's pieces, a sea fight's hostile card and guns' row under it, and the gap kept under them. */
+/** The compass's column's pieces, a sea fight's hostile card and guns' row under it, a raid's call under them, a
+ *  phone's company plates at the left, and the gap kept under them. */
 const COLUMN = [
   'fight-compass',
   'hud:compass',
@@ -17,6 +18,8 @@ const COLUMN = [
   'fight-target',
   'fight-card',
   'fight-ship',
+  'fight-call',
+  'hud:company',
 ] as const;
 const GAP = 8;
 
@@ -47,7 +50,7 @@ export function railNode(ui: Interface, pieces: readonly (readonly [string, Chil
   const vitals = rail.left ? vitalsDepth(false) + GAP : 0;
   const top = Math.max(rail.top, vitals, ...under.map((box) => box.y + box.height + GAP));
   const floors = FLOOR.map((id) => ui.boxOf(id)).filter(across);
-  const most = Math.min(arcOf(width, height, unitOf(ui.inward)).box.y, ...floors.map((box) => box.y)) - GAP - top;
+  const most = Math.min(arcOf(width, height).box.y, ...floors.map((box) => box.y)) - GAP - top;
   const known = heights.get(ui) ?? new Map<string, number>();
   heights.set(ui, known);
   const shown = pieces.filter((each): each is readonly [string, Node] => !!each[1]);

@@ -16,7 +16,7 @@ const SIZES = [
   [844, 390],
 ] as const;
 
-/** The words the laid nodes that draw themselves draw this frame (the toasts are drawn so). */
+/** The words laid this frame: the nodes' own and those the nodes that draw themselves draw. */
 function drawnWords(ui: Interface): string[] {
   const said: string[] = [];
   const renderer = {
@@ -27,7 +27,10 @@ function drawnWords(ui: Interface): string[] {
     picture: () => undefined,
     text: (words: string) => void said.push(words),
   } as unknown as UiRenderer;
-  for (const each of ui.laid) each.node.draw?.(renderer, each.box, 1, each.clip, 1);
+  for (const each of ui.laid) {
+    each.node.draw?.(renderer, each.box, 1, each.clip, 1);
+    if (each.node.text?.words) said.push(each.node.text.words);
+  }
   return said;
 }
 
@@ -46,13 +49,13 @@ test('fallen on a phone, no toast said before the fall stands over it; standing,
       assert.ok(
         drawnWords(laid(phoneFightShot, width, height))
           .join(' ')
-          .includes('Tithe Warden'),
+          .includes('Tithe Warden is enraged'),
         'standing',
       );
       assert.ok(
         !drawnWords(laid(dead, width, height))
           .join(' ')
-          .includes('Tithe Warden'),
+          .includes('Tithe Warden is enraged'),
         `${width}x${height}`,
       );
     }

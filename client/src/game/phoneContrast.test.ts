@@ -157,24 +157,23 @@ test("on a phone the Acquired feed's short lines wear the halo the other words o
     }
   }));
 
-test('laid for the left hand, the notices and the Acquired feed slide in from the left, where they stand', () => {
+test('laid for either hand, the notices and the Acquired feed come in where they stand, never across the view', () => {
   for (const left of [false, true])
     onPhone(() => {
       PHONE.left = left;
       const feed = gainedFeed();
       const shown = feed.node();
-      const lines = (shown ? (shown.children ?? []) : []) as Node[];
-      const slide = lines[0]?.offset?.[0] ?? 0;
-      assert.ok(left ? slide < 0 : slide > 0, `feed, left ${left}: ${slide}`);
+      const cards = (shown ? (shown.children ?? []) : []) as Node[];
+      assert.ok(cards.length > 0, 'the feed stands');
+      for (const card of cards) assert.equal(card.offset?.[0] ?? 0, 0, `feed, left ${left}: no slide across`);
       const ui = drawnUi();
       const view = { width: 390, height: 844, fight: false } as never;
       const rows = [{ text: 'The tide turns', since: 0 }];
-      // Laid once so its width is known, then caught on its way in.
       ui.frame({ width: 390, height: 844, scale: 1 }, [], 0);
       ui.draw({ width: 'grow', height: 'grow', children: [noticesNode(ui, view, rows, 0.05, false)] });
       const notice = (noticesNode(ui, view, rows, 0.05, false)?.children ?? [])[0] as Node;
-      const moved = notice.offset?.[0] ?? 0;
-      assert.ok(left ? moved < 0 : moved > 0, `notice, left ${left}: ${moved}`);
+      assert.equal(notice.offset?.[0] ?? 0, 0, `notice, left ${left}: no slide across`);
+      assert.ok((notice.offset?.[1] ?? 0) > 0, `notice, left ${left}: it rises in`);
     });
 });
 

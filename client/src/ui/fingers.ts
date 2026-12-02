@@ -6,7 +6,8 @@
 // longer is a right-click (an item's details), its lift then pressing nothing.
 import type { UiEvent } from './uiEvent.ts';
 
-/** How far a finger moves, interface pixels, before it scrolls rather than presses; how long it may wait first,
+/** How far a finger moves, CSS pixels (a finger's, whatever the interface's size), before it scrolls rather than
+ *  presses; how long it may wait first,
  *  seconds; and how fast a flick's carry slows (a share of its speed a second) and stops (pixels a second). */
 export const FINGER = { slop: 10, longPress: 0.35, rightClick: 0.5, slowing: 4, stop: 20 } as const;
 
@@ -39,6 +40,9 @@ export class Fingers {
   private moved = 0;
   private speed = 0;
   private carry: { x: number; y: number; speed: number; across: boolean } | null = null;
+  /** The interface's pixels to a CSS pixel (`Interface.inward`), set each frame: the slop is measured in CSS
+   *  pixels, as the world's taps and swipes are. */
+  inward = 1;
 
   /** Whether the interface hears `event` at `clock` seconds: a mouse's or a pen's always; a finger's while it is the
    *  one followed, or as it lands with none followed. One landing on the interface (`hits`) is followed from then
@@ -95,11 +99,11 @@ export class Fingers {
     // Up or down past the slop, and more than across, so a slider slid with a little drift still slides; across past
     // it only over a row that scrolls across.
     const [across, down] = [Math.abs(x - finger.x0), Math.abs(y - finger.y0)];
-    if (!finger.dragging && early && down > FINGER.slop && down > across) finger.dragging = true;
+    if (!finger.dragging && early && down > FINGER.slop * this.inward && down > across) finger.dragging = true;
     else if (
       !finger.dragging &&
       early &&
-      across > FINGER.slop &&
+      across > FINGER.slop * this.inward &&
       across > down &&
       scroll(finger.x0, finger.y0, 0, true)
     )
@@ -133,7 +137,7 @@ export class Fingers {
       carry.speed *= Math.exp(-FINGER.slowing * seconds);
       if (!went || Math.abs(carry.speed) < FINGER.stop) this.carry = null;
     }
-    const still = finger && Math.hypot(finger.x - finger.x0, finger.y - finger.y0) <= FINGER.slop;
+    const still = finger && Math.hypot(finger.x - finger.x0, finger.y - finger.y0) <= FINGER.slop * this.inward;
     // A finger that stopped a carry right-clicks nothing either.
     if (!finger || finger.dragging || finger.stopped || finger.long || !still) return null;
     if (clock - finger.at < FINGER.rightClick) return null;
