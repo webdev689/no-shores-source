@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import type { HeldMap } from '../heldmap/heldMap.ts';
 import { wheelFactor } from '../heldmap/heldMapLaw.ts';
 import { PHONE } from '../player/phone.ts';
-import { TouchPad } from '../player/touch.ts';
+import { mapBand, topButtonsOf } from '../player/phoneLayout.ts';
+import { stickHome, stickZoneOf, TOUCH, TouchPad } from '../player/touch.ts';
 import { DUNGEON_MAP } from './dungeonMap/dungeonMap.ts';
 import { listenToMap } from './dungeonMap/mapPointer.ts';
 import { Stack } from '../ui/stack.ts';
@@ -306,5 +307,44 @@ test("on a phone a finger on the drawn interface over the dungeon's map is left 
     PHONE.on = false;
     Object.defineProperty(map, 'open', { value: kept.open, configurable: true, writable: true });
     map.pointerDown = kept.pointerDown;
+  }
+});
+
+test("on a phone the legend's press stands under the map on the side away from the stick, for either hand", () => {
+  const legend = { shown: false, toggle: () => (legend.shown = !legend.shown) };
+  const held = { shown: true, legend } as unknown as HeldMap;
+  const layer = legendLayer(() => held);
+  const { ui, step } = fakeInterface(390, 844);
+  [PHONE.on, PHONE.upright, ui.thumbs] = [true, true, 44];
+  try {
+    for (const left of [false, true]) {
+      PHONE.left = left;
+      step(() => ({ width: 'grow', height: 'grow', children: [layer(ui)] }));
+      const box = ui.boxOf(LEGEND_PRESS);
+      const zone = stickZoneOf(390, 844, left);
+      assert.ok(box, `laid (left hand: ${left})`);
+      const apart = box.x >= zone.x + zone.width || box.x + box.width <= zone.x || box.y + box.height <= zone.y;
+      assert.ok(apart, `clear of the stick's zone (left hand: ${left}): ${JSON.stringify(box)}`);
+      assert.ok(box.x >= 0 && box.x + box.width <= 390, 'on the view');
+    }
+  } finally {
+    [PHONE.on, PHONE.left] = [false, false];
+  }
+});
+
+test("a phone held upright stands the held map between its top buttons and its stick; sideways or a PC's, as ever", () => {
+  assert.equal(mapBand(390, 844), null, "a PC's has none");
+  PHONE.on = true;
+  try {
+    const band = mapBand(390, 844);
+    assert.ok(band, 'upright on a phone');
+    const buttonsFoot = Math.max(...topButtonsOf(390, 844, 4).map((box) => box.y + box.height));
+    assert.ok(band.head >= buttonsFoot, `under the top buttons (${buttonsFoot})`);
+    const ring = stickHome(390, 844).y - TOUCH.reach;
+    assert.ok(band.foot < ring - 44, `over the stick's ring (${ring}), with room for the legend's press`);
+    assert.ok(band.foot - band.head > 0.45 * 844, 'standing over most of the view');
+    assert.equal(mapBand(844, 390), null, 'none sideways');
+  } finally {
+    PHONE.on = false;
   }
 });

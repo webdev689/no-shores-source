@@ -107,6 +107,17 @@ export function topButtonsOf(width: number, height: number, count: number, unit 
   });
 }
 
+/** How far down an upright view a held map's parchment reaches, as a share of its height: over the thumbs' controls,
+ *  with room under it for the legend's press. */
+const MAP_FOOT = 0.58;
+
+/** Where a held map's parchment stands on a phone held upright, CSS pixels down the view: from under the top's
+ *  buttons (the column's top) to over the thumbs' controls. Null when the game plays as no phone, or held sideways. */
+export function mapBand(width: number, height: number): { readonly head: number; readonly foot: number } | null {
+  if (!PHONE.on || !upright(width, height)) return null;
+  return { head: railOf(width, height).top, foot: MAP_FOOT * height };
+}
+
 /** The column at the right holding the place's name, the notices and the tracker: its right edge's inset, its top
  *  and its width. Upright it stands in the right half, so nothing in it reaches the stick's zone however long it
  *  runs; sideways it stands under the top's buttons and over the arc. Laid for the left hand (`left`) it stands at the

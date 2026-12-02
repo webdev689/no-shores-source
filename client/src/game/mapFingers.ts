@@ -6,6 +6,7 @@
 import type { HeldMap } from '../heldmap/heldMap.ts';
 import { stageOf } from '../heldmap/heldMapLaw.ts';
 import { PHONE } from '../player/phone.ts';
+import { mapBand } from '../player/phoneLayout.ts';
 import { inStickZone } from '../player/touch.ts';
 import type { Child } from '../ui/node.ts';
 import type { Stack } from '../ui/stack.ts';
@@ -135,17 +136,16 @@ export function legendLayer(map: () => HeldMap | null): (ui: Interface) => Child
     if (!PHONE.on || !held?.shown) return null;
     if (ui.clicked(LEGEND_PRESS)) held.legend.toggle();
     // The map's parchment in the page's CSS pixels, as the map lays it; the interface's own pixels are `inward` more.
-    const { ink } = stageOf({
-      width: ui.size.width / ui.inward,
-      height: ui.size.height / ui.inward,
-      upright: PHONE.upright,
-    });
-    const [x, y] = [(ink.x + ink.width) * ui.inward, (ink.y + ink.height) * ui.inward + 12];
+    const [width, height] = [ui.size.width / ui.inward, ui.size.height / ui.inward];
+    const { ink } = stageOf({ width, height, band: mapBand(width, height) });
+    // Under the map's corner on the side away from the stick, whichever hand it is laid for.
+    const x = (PHONE.left ? ink.x : ink.x + ink.width) * ui.inward;
+    const y = (ink.y + ink.height) * ui.inward + 12;
     const said = held.legend.shown ? 'Hide the legend' : 'Legend';
     // Floated to the screen alone, so nothing round it takes the pointer from the map.
     return {
       ...pressNode(LEGEND_PRESS, said, 'button', '', 1),
-      float: { to: 'screen', anchor: [1, 0], x, y, kept: true },
+      float: { to: 'screen', anchor: [PHONE.left ? 0 : 1, 0], x, y, kept: true },
     };
   };
 }

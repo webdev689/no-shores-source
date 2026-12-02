@@ -144,11 +144,28 @@ test("on a phone held upright the map stands across the view and over the thumb 
     [390, 844],
     [360, 640],
   ]) {
-    const { ink } = stageOf({ width, height, upright: true });
+    const { ink } = stageOf({ width, height, band: { head: 62, foot: height * 0.58 } });
     const plain = stageOf({ width, height }).ink;
     assert.ok(ink.x >= 0 && ink.x + ink.width <= width, `${width} by ${height}: across the view`);
     assert.ok(ink.width > plain.width, 'wider than the PC would lay it');
     // The stick's zone is the lower 42% of an upright view (`inStickZone`).
     assert.ok(ink.y >= 0 && ink.y + ink.height <= height * 0.58, `${width} by ${height}: over the stick`);
+  }
+});
+
+test('on a phone held upright the parchment stands from under the top buttons to the stick, its map on the view', () => {
+  for (const [width, height] of [
+    [390, 844],
+    [360, 640],
+    [430, 932],
+  ]) {
+    const { sprite, ink } = stageOf({ width, height, band: { head: 62, foot: height * 0.58 } });
+    const sheetTop = sprite.y + SHEET.y0 * sprite.height;
+    const sheetFoot = sprite.y + SHEET.y1 * sprite.height;
+    // The top buttons' row ends 62 px down (`railOf`); the stick's zone starts at 58% of the height.
+    assert.ok(Math.abs(sheetTop - 62) < 1 && Math.abs(sheetFoot - height * 0.58) < 1, `${width} by ${height}`);
+    assert.ok(sheetFoot - sheetTop > 0.4 * height, 'the parchment stands over two fifths of the view');
+    assert.ok(ink.x >= 8 && ink.x + ink.width <= width - 8, 'its map kept on the view');
+    assert.ok(ink.y > sheetTop && ink.y + ink.height < sheetFoot, 'and on the parchment');
   }
 });

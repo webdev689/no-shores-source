@@ -29,6 +29,7 @@ import { steerAtHelm } from './seaFrames.ts';
 import { fightHears, seaPointer } from './seaPointer.ts';
 import type { SeaRoom } from './seaRoom.ts';
 import { MapLegend } from '../heldmap/mapLegend.ts';
+import { LEGEND_PLAYED } from '../heldmap/mapLegend.ts';
 import { FLORA_PLAYED } from '../nature/floraPictures.ts';
 import { allOf, wordsIn } from '../combat/nodes.test.ts';
 
@@ -562,7 +563,8 @@ test("the sea's legend press says Hide the legend while the legend shows, as the
     return words;
   };
   const legend = new MapLegend();
-  if (!legend.shown) legend.toggle();
+  // A phone's starts hidden: shown here as a player shows it.
+  onPhone(() => (legend.shown ? undefined : legend.toggle()));
   assert.equal(said(), 'Hide the legend', 'the legend showing');
   legend.toggle();
   assert.equal(said(), 'Legend', 'the legend hidden');
@@ -609,7 +611,7 @@ test("the helm's card stands clear of the top's buttons, Large buttons too, upri
       });
 });
 
-test("a page played as a phone makes the plants' pictures a phone's, and one played as a computer a computer's", () => {
+test("a page played as a phone makes the plants' pictures and the map's legend a phone's, and one played as a computer a computer's", () => {
   const page = phonePage();
   const world = globalThis as unknown as Record<string, unknown>;
   const [search, held] = [world.location, FLORA_PLAYED.byPhone];
@@ -619,10 +621,11 @@ test("a page played as a phone makes the plants' pictures a phone's, and one pla
       Object.assign(page.canvas, { style: {} });
       startPhone(page.canvas, new Stack(), page.input).step();
       assert.equal(FLORA_PLAYED.byPhone, asked !== '', `asked "${asked}"`);
+      assert.equal(LEGEND_PLAYED.byPhone, asked !== '', `the map's legend, asked "${asked}"`);
     }
   } finally {
     Object.assign(world, { location: search });
-    FLORA_PLAYED.byPhone = held;
+    FLORA_PLAYED.byPhone = LEGEND_PLAYED.byPhone = held;
     page.done();
   }
 });

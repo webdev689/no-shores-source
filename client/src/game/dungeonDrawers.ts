@@ -1,7 +1,7 @@
 // What the game draws of the patrols' dungeons: a patrol's entrances among its land's drawers, and a dungeon as its own
 // scene, its figures lit by its torches; and a Breach's run, its spaces over the dark as the event props draw them,
 // under its own sky and lamps.
-import { PHONE } from '../player/phone.ts';
+import { mapBand } from '../player/phoneLayout.ts';
 import { layHollow } from './hollowMesh.ts';
 import { cityClimate } from '../city/plan.ts';
 import { Flames } from '../cinema/flames.ts';
@@ -274,11 +274,8 @@ export class DungeonDrawers {
     if (foot.fallen && DUNGEON_MAP.open) DUNGEON_MAP.toggle();
     DUNGEON_MAP.tick(you, you.seconds);
     const sheet = you.sheet ?? null;
-    const screen = {
-      width: this.canvas?.clientWidth || size.width,
-      height: this.canvas?.clientHeight || size.height,
-      upright: PHONE.on && PHONE.upright,
-    };
+    const [width, height] = [this.canvas?.clientWidth || size.width, this.canvas?.clientHeight || size.height];
+    const screen = { width, height, band: mapBand(width, height) };
     // Until the parchment is up, the map is laid out on the paper it will have, as the held map lays it on this screen.
     const paper = sheet?.ink ?? stageOf(screen).ink;
     // The company is gathered only while the map shows them.
