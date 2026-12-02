@@ -29,7 +29,7 @@ import { columnRoom, type HudLayout, hudLayout } from './hudLayout.ts';
 import { Crosshair } from './reticle.ts';
 import { Vitals } from './vitals.ts';
 import { GraceFelled } from './graceFelled.ts';
-import { blockedBy, clearOf, clipOf, meets, project, sidesOf, spanOf, veilOf } from './hudPlace.ts';
+import { blockedBy, clearingOf, clipOf, meets, project, sidesOf, spanOf, veilOf } from './hudPlace.ts';
 import { PlayerPlates } from './playerPlates.ts';
 import { WeaponRows } from './weapons.ts';
 import { type CapFace, ShipAbilityBar } from './shipAbilityBar.ts';
@@ -443,7 +443,7 @@ export class Hud {
       ],
     };
     // The page's pieces beside the display are read only while something at the screen's edge keeps clear of them.
-    const clear = this.edges.length > 0 || this.rings.some((ring) => ring.edge) ? this.clearing(ui) : null;
+    const clear = this.edges.length > 0 || this.rings.some((ring) => ring.edge) ? clearingOf(ui, this.beside()) : null;
     const foul = hurtNode(this.foulShown, FOUL.colour);
     return {
       width: 'grow',
@@ -540,25 +540,6 @@ export class Hud {
       gap: (wide ? 20 : 14) * zoom,
       float: { to: 'screen', at: [0, 1], anchor: [0, 1], x: CORNER.side * zoom, y: -CORNER.foot * zoom, z: 1 },
       children: stacked ? [weapons, abilities] : [abilities, weapons],
-    };
-  }
-
-  /** How a spot at the screen's edge, an arrow to a threat off it or a parry ring set there, stands below the vitals
-   *  and above the Arts and weapons (and the page's pieces beside the display) where it would fall within `gap` of
-   *  them. */
-  private clearing(
-    ui: Interface,
-  ): <Spot extends { readonly x: number; readonly y: number }>(spot: Spot, gap: number) => Spot {
-    const vitals = sidesOf(ui.boxOf('fight-vitals'));
-    // Above what stands from the foot, the lowest first, so a move past one lands clear of the next.
-    const under = [sidesOf(ui.boxOf('fight-arms')), ...this.beside()].flatMap((box) =>
-      box && box.right > box.left && box.bottom > box.top ? [box] : [],
-    );
-    under.sort((one, other) => other.bottom - one.bottom);
-    return (edge, gap) => {
-      let spot = vitals ? clearOf(edge, vitals, gap, true) : edge;
-      for (const box of under) spot = clearOf(spot, box, gap);
-      return spot;
     };
   }
 }
