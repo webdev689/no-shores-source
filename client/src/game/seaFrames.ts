@@ -114,6 +114,7 @@ export function seaFramer(parts: FrameParts, playing: Playing, shared: Shared) {
     // own messages say who is sighted, so the watch's last line gives way.
     const watched = here.watchWords && !here.fight ? [here.watchWords] : [];
     const notices = [...watched, ...(seaWord?.notices(here.sighted, shared.clock()) ?? [])];
+    hud.reel = null;
     showSeaHud(hud, here, shown, {
       landing: flow.mode === 'landing',
       onSea: flow.mode === 'sea',
