@@ -80,7 +80,8 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   status, notices, the tracker, giving way from its top) under the compass and toasts in the left half above the stick;
   sideways the place name under the vitals and toasts between the stick and the column. The place's name keeps to its
   column's edge however its words wrap. At sea the compass stands under the top's buttons upright, and sideways
-  narrows so its knots end short of them. The XP bar runs along the top.
+  narrows so its knots end short of them; in a sea fight the right column stands under the hostile ship's card and
+  the guns' row. The XP bar runs along the top.
   The controls step aside under a window, the chat, the veil, a cutscene, and while a line of the dialogue box waits.
 - **The helm and the sea fight** (`phoneSea.ts`, `seaPointer.ts`, `seaScreen.ts`). At the helm and in a sea fight a
   stick's way presses only leant past the pad's half lean, heard as an amount below it, so steering a little off level
@@ -146,7 +147,7 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   The story's sea fight, which shows a phone no key strip, says "Hold anywhere to aim the guns" until the guns are
   aimed, "Drag to turn them, let go to fire" until they fire, then "The stick steers and sets the sails" for 6 s.
   The story's prompts wrap within a phone's view, centred, and held upright stand over the thumbs' controls and the
-  weapons' rows.
+  weapons' rows; held sideways they keep between the stick's ring and a thumb button's column, where Hold fire rises.
 - **The held maps** (`mapFingers.ts`). On a phone the land's map rises at once (the camera never reaches the eyes),
   upright across the view and over the stick's zone (`stageOf`'s `upright`). On land every finger off the interface
   is the map's: one drags it and, lifted where it landed, picks as a click; two pinch it about their middle. At sea
