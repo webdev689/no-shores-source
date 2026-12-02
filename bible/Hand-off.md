@@ -21,10 +21,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - Draft #345 Reddit setup: AutoModerator's rules are written one at a time when Reddit refuses the page
 - Draft #348 The three Animas roam with their casters: Tempest hovers and aims, the Sunwell walks, the Shadow Lashes
   crack
-- #351 Record the owner's weapon stat tiers and their 72 picks
-- #353 The patrol zone draws whole as you arrive and the Saltgrass Downs gets its design pass toward Destiny 2's EDZ
-- #357 Leaving any screen takes the mouse back: no pointer is left on the screen
-- #356 Arriving in another place fills your ammo, but not a dungeon's door or a rejoin
+- #360 The passages: no death on arrival, the audit's fixes, and the way between zones and the panels overhauled
 
 ## Built
 
@@ -301,6 +298,10 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **Left by the passages' audit (#360)**, found and unchecked: a room that takes over 10 s to judge a way on sends
+  the player to the ship; an answer after "No answer" is dropped; the pointer lock after the mouths' card. The way
+  between zones and the panels were seen offline only (`tools/uiShot.mjs`, 1280×720 and 844×390): on a real GPU and
+  a phone, and the arrival's grace in a live room, unseen.
 - **Left by the phone build (#349)**, each in its workers' reports and the pull request: upright the held map's
   gauntlets are narrowed and cut by the view's edges (the sheet's torn sides now whole), and sideways the stick's
   waiting ring stands over the left gauntlet's arm; a lesson tracker cut short sideways has no bottom edge; a story
@@ -453,9 +454,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
     zone's whole ground again. Unchecked: how #282's dungeon marks on the held map sit with the entrances' new places.
   - Its two dungeon navmesh fixes sit below #256's trim. Lion-grasslands' dungeon 3 reaches 0.981 of the floor
     beside its solids, just over the 0.98 bar: a prop-to-wall gap of 0.7 to 0.95 m stays shut.
-  - The passage zone's fingerprint (`passage_room_door_tests.rs`) reads 1d8a1b18 in the whole workspace's tests, as
-    pinned and as CI runs them, and f711b19e with `room-wasm`'s alone; why is unchecked (perhaps the dependencies'
-    features, unified only in the workspace).
+  - The passage zone's fingerprint (`passage_room_door_tests.rs`) reads as pinned (ba8305a8) both in the whole
+    workspace's tests and in `room-wasm`'s alone, seen in #360; the split once seen between them is not seen now.
   - A reconnect's join reuses its `?landing=`, so a socket blip stands the player at the zone they first landed at.
   - `tools/modules/breach_gate.py` and `catalogue.py` still say the gate is the Vale's: their next edit sets off the
     modules workflow's bake, so it waits for a modules change.
