@@ -1371,6 +1371,30 @@
       "size": [640, 360],
       "out": "target/atlas/s_seaLesson.png",
       "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "tapStart",
+      "size": [390, 844],
+      "out": "target/atlas/U_tapStart.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "tapStart",
+      "size": [844, 390],
+      "out": "target/atlas/S_tapStart.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "betaNote",
+      "size": [390, 844],
+      "out": "target/atlas/U_betaNote.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "betaNote",
+      "size": [844, 390],
+      "out": "target/atlas/S_betaNote.png"
     }
   ]
 }

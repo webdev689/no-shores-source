@@ -448,6 +448,8 @@ export function startGearWindow(
           ? journal.hourglass(frame)
           : accountMark(frame, account, figure.picture, toAccount, sizes.ratio),
         layer.width,
+        // The menu's own tabs say a phone's game is in beta; a keeper's name stands alone, centred on its window.
+        station === null,
       ),
       // An item's page on a short screen takes the banner's room back, as every page does on a phone held sideways; a
       // station's crest holds what it shows.

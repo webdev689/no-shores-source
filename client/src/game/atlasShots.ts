@@ -5,6 +5,9 @@
 // tabs, character making. The world (the foot's ground, the held map) is the GPU's, pictured by the touch driver
 // beside these. The game never imports it.
 import { felledShot } from './graceShots.ts';
+import { betaNoteNode } from './phoneBeta.ts';
+import { tapNode } from './prologue/tap.ts';
+import { PLAYED } from '../cinema/screen.ts';
 import { deathShot, dungeonPaperShot, kerraAsksShot, notched, storyPromptShot } from './edgeShots.ts';
 import { menuShot, phoneSettingsShot, weaponsmithShot } from './journalShots.ts';
 import { sampleGear } from './gearShots.ts';
@@ -155,3 +158,10 @@ export const seaAim = atlased((ui) => {
 });
 /** The story's sea fight, its lesson's first words over its buttons. */
 export const seaLesson = atlased((ui) => phoneLessonShot(ui, null, SEA_LESSON.aim, true));
+
+// The phone's beta: the tap to start wearing its mark, and the note over the game the first time.
+export const tapStart = atlased((ui) => {
+  PLAYED.byPhone = true;
+  return { children: [tapNode(ui, { press: 'Tap to start', loading: '' }, 1, 0)] };
+});
+export const betaNote = atlased((ui) => ({ children: [phoneCalmShot(ui), betaNoteNode(ui)] }));

@@ -10,6 +10,7 @@ code:
   - client/src/player/phoneLook.ts#aimOf
   - client/src/player/phoneLook.ts#tapGround
   - client/src/player/input.ts#Input
+  - client/src/game/phoneBeta.ts#betaNoteNode
   - client/src/ui/fingers.ts#Fingers
   - client/src/game/gearShell.ts#PHONE_VIEW
   - client/src/game/phoneSea.ts#FingerPresses
@@ -239,6 +240,11 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   a phone's home screen the game opens full screen, either way up, on black, wearing the desktop app's own icon (the
   Discord server's, `serverIconSheet`, 1008 px), which a phone may cut round: its letter stands within the middle
   four fifths.
+- **Beta** (`phoneBeta.ts`). A phone's game is in beta
+  ([[On a Phone the Game Wears a Beta Mark and Says Once That It Is in Its First Stages]]): a brass BETA mark stands
+  beside the game's name on the tap to start and in the menu's top line (not a keeper's), and the first time the game
+  plays as a phone a note over everything says so, every finger its own until Got it is tapped; the page keeps it
+  closed after.
 
 ## Limits
 

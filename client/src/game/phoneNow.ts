@@ -1,6 +1,7 @@
 // What a phone's drawn controls show each frame (`phoneControls.ts`), read from the game as it plays: where the player
 // is, the stick's thumb, what the arc's buttons wear, how the body stands, which of the top's buttons act, and the
 // thing the use prompt offers.
+import { betaNoteNode } from './phoneBeta.ts';
 import type { PhoneArms } from '../combat/hud.ts';
 import type { Context } from '../player/binds.ts';
 import type { Input } from '../player/input.ts';
@@ -116,6 +117,8 @@ export function startPhone(canvas: HTMLCanvasElement, stack: Stack, input: Input
   viewed();
   const phone = new PhoneControls();
   stack.add((drawn) => phone.node(drawn));
+  // Over everything, once: the phone's game is in beta.
+  stack.add(betaNoteNode);
   const offers: FootOffers = { map: false, looking: false, leave: false };
   let held = false;
   return {

@@ -21,7 +21,6 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - Draft #345 Reddit setup: AutoModerator's rules are written one at a time when Reddit refuses the page
 - Draft #348 The three Animas roam with their casters: Tempest hovers and aims, the Sunwell walks, the Shadow Lashes
   crack
-- #349 No Shores on a phone: touch controls, a phone's interface and its feel
 - #351 Record the owner's weapon stat tiers and their 72 picks
 - #353 The patrol zone draws whole as you arrive and the Saltgrass Downs gets its design pass toward Destiny 2's EDZ
 
@@ -210,9 +209,11 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   minutes) is some half a day of this repository's runs (1,511 runs in the week to 30 November); the GitHub Pages copy
   needs a paid plan once private. Before flipping it: a budget for Actions, or the heavy workflows moved to public
   mirrors as the forge's renders are, and the Pages copy moved or dropped.
-- **No Shores on a phone (#349)**: play it on a real phone, upright and sideways, in the browser and added to the home
-  screen, before its merge (`&phone=1` on a computer shows it; `&insets=47,0,34,0` stands in for an iPhone's notch).
-  Never played by hand: every part is tested offline and pictured headless on SwiftShader. Unchecked on a real
+- **No Shores on a phone (#349), live in beta**
+  ([[On a Phone the Game Wears a Beta Mark and Says Once That It Is in Its First Stages]]): play it on a real phone,
+  upright and sideways, in the browser and added to the home screen (`&phone=1` on a computer shows it;
+  `&insets=47,0,34,0` stands in for an iPhone's notch). Never played by hand before its merge: every part is tested
+  offline and pictured headless on SwiftShader. Unchecked on a real
   device: the feel of the stick, tap, hold and swipe; the buzz (an iPhone's Safari has no vibration); the safe area's
   insets a real Safari and Chrome report; Battery saver's GPU saving; the full screen and wake lock; Back and the edge
   swipe; a lost GPU's restart; a screen reader hearing a button's name at a touch.

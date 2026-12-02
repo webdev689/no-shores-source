@@ -2,6 +2,7 @@
 // the account's mark at its right, the player's banner under it, the body, and the footer of the room's answer, what
 // the keys do and what may be done; and the world behind it dimmed. The menu (gearWindow.ts) says what fills them.
 
+import { betaMark } from './phoneBeta.ts';
 import { titleBand } from '../ui/titleBand.ts';
 import type { GearState } from '../network/gearMessages.ts';
 import type { Child, Node } from '../ui/node.ts';
@@ -422,8 +423,17 @@ export function stationHead(station: string, view: { readonly width: number }, u
  *  tabs' names keep their margins. */
 export const topSide = (width: number): number => (PHONE.on ? PHONE_SIDE : width < PHONE_VIEW.width ? 8 : 18);
 
-/** The top line on a view `width` wide: the tabs or a station's name, and the account's mark at its right. */
-export function topNode(left: Node, mark: Node, width: number): Node {
+/** The top line on a view `width` wide: the tabs or a station's name, and the account's mark at its right; on a phone,
+ *  where `beta`, the BETA mark before it. */
+export function topNode(left: Node, mark: Node, width: number, beta = false): Node {
   const side = topSide(width);
-  return { id: 'gear-top', width: 'grow', padding: [0, side], gap: 12, alignY: 'center', children: [left, mark] };
+  const marked = PHONE.on && beta && betaMark();
+  return {
+    id: 'gear-top',
+    width: 'grow',
+    padding: [0, side],
+    gap: 12,
+    alignY: 'center',
+    children: [left, marked, mark],
+  };
 }
