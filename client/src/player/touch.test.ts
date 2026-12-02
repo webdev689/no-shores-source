@@ -60,6 +60,7 @@ test('a thumb landing beside the edge and wobbling a few pixels toward it stays 
     [8, 800, -1, 0],
     [9, 700, -1, 0],
     [100, HEIGHT - 8, 0, 1],
+    [8, HEIGHT - 8, -1, 1],
   ] as const)
     for (const wobble of [1, 2, 3]) {
       const pad = down(x, y);

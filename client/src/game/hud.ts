@@ -519,5 +519,5 @@ function seaCompassRoom(width: number, height: number, unit: number, knots: bool
   if (!(PHONE.on && width > height)) return width;
   const leftmost = Math.min(...topButtonsOf(width, height, 2, unit).map((box) => box.x));
   const reach = leftmost - width / 2 - (knots ? KNOTS_ROOM : COMPASS.gap);
-  return Math.min(width, (2 * reach) / COMPASS.share);
+  return Math.max(0, Math.min(width, (2 * reach) / COMPASS.share));
 }
