@@ -245,7 +245,7 @@ export class Fighting {
     // holds the hands counts down by its status on the predicted fighter, which runs a round trip ahead of the
     // snapshot's spell: the snapshot's would jump back up as it takes over.
     const held = Math.max(this.own?.statuses?.tempest ?? 0, this.own?.statuses?.lashes ?? 0);
-    const counted = spell && (TAKES_HOLD.has(spell.kind) ? held : spell.life - spell.age);
+    const counted = spell && (TAKES_HOLD.has(spell.kind) ? held : spell.life - spell.age - this.ticksAhead);
     const seen = spell && { left: counted ?? 0, life: spell.life };
     const out = seen ?? this.anima.foreseenOut(this.roomTick + this.ahead);
     // The room charges no Anima while one is out: it runs on from the last one's end.

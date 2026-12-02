@@ -1,11 +1,11 @@
 // The player's own Anima as the page foresees it before the room's word: one that takes the hands holding its caster
-// from its release, and the bar's Anima out from then and charging again only from its end.
+// from its release, and the bar's Anima (any of the three) out from then and charging again only from its end.
 import { fighterView, statusesOf } from '../rules/fighters.ts';
 import { type Foreseen, type ForeseenFrom, type TakesHold, foreseenHold, heardHold, releasedTo } from './animaHold.ts';
 
 export class OwnAnima {
-  /** A sent Anima that takes the hands, from the tick it holds them until the room's word past its release shows
-   *  whether it did. */
+  /** A sent Anima, from the tick it is released (holding the hands, if it takes them) until the room's word past its
+   *  release shows whether it did. */
   private taking: Foreseen | null = null;
   /** The room tick the player's own Anima was last seen ending, and whether the last snapshot held one out. */
   ended = 0;
@@ -23,7 +23,9 @@ export class OwnAnima {
     const taking = this.taking;
     if (taking && !taking.released && tick >= taking.from)
       this.taking = releasedTo(fighterView(fighter), mounted) ? { ...taking, released: true } : null;
-    return this.taking?.released ? this.taking : null;
+    // The Sunwell foreseen out holds no one.
+    const out = this.taking;
+    return out?.released && out.status ? { status: out.status, ticks: out.ticks } : null;
   }
 
   /** Takes the room's word on the player at room tick `tick`, acknowledging input `acknowledged`, their fighter
@@ -31,7 +33,9 @@ export class OwnAnima {
    *  new. */
   heard(tick: number, acknowledged: number, whole: Float64Array): boolean {
     const taking = this.taking;
-    if (taking) this.taking = heardHold(taking, tick, acknowledged, statusesOf(whole)[taking.status] ?? 0);
+    // The Sunwell holds no status: the room's word past its release ends its foresight, its snapshots holding it.
+    const held = taking?.status ? (statusesOf(whole)[taking.status] ?? 0) : 0;
+    if (taking) this.taking = heardHold(taking, tick, acknowledged, held);
     return this.taking !== null;
   }
 

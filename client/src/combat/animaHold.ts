@@ -40,24 +40,34 @@ export function heldBy(fighter: Float64Array, holds: TakesHold | null): Float64A
   return holds && !(statusesOf(fighter)[holds.status] > 0) ? withStatus(fighter, holds.status, holds.ticks) : fighter;
 }
 
-/** A sent Anima foreseen taking hold: its status and time at the worn Art's level, the room tick it holds from, the
- *  input that cast it, the room tick of the first word to acknowledge that input (null before), and whether the page
- *  saw its fighter able to take it at the release. */
-export interface Foreseen extends TakesHold {
+/** Every Anima as the page foresees it out from its release: those that take the hands, and the Sunwell, which holds
+ *  no status (`status` null), out its whole life all the same. */
+const FORESEEN_OUT = new Map<number, Pick<Foreseen, 'status' | 'ticks'>>([
+  ...TAKES_HOLD,
+  [SPELLS.sunwell, { status: null, ticks: lifeTicks('sunwell') }],
+]);
+
+/** A sent Anima foreseen out: the status it holds its caster in (null for the Sunwell) and its time at the worn Art's
+ *  level, the room tick it is out from, the input that cast it, the room tick of the first word to acknowledge that
+ *  input (null before), and whether the page saw its fighter able to take it at the release. */
+export interface Foreseen {
+  readonly status: TakesHold['status'] | null;
+  readonly ticks: number;
   readonly from: number;
   readonly cast: number;
   readonly stepped: number | null;
   readonly released: boolean;
 }
 
-/** The Anima a cast sent with input `sequence`, stepped at room tick `tick`, is foreseen taking hold: none for a
+/** The Anima a cast sent with input `sequence`, stepped at room tick `tick`, is foreseen out (taking hold, if it takes
+ *  the hands): none for a
  *  Lodestone's grounding, nor for one the room would refuse as the page sees it (not the worn Art's, its share not
  *  full); its time the worn Art's level's share of its whole, as the room lasts it (`Spell::last`). */
 export function foreseenHold(
   spell: number,
   { grounds, arts: worn, share, levels, tick, sequence }: ForeseenFrom,
 ): Foreseen | null {
-  const takes = TAKES_HOLD.get(spell);
+  const takes = FORESEEN_OUT.get(spell);
   // An Anima's spell number is its Art's less one, times three, plus one (`SPELLS`).
   if (grounds || !takes || worn !== Math.floor((spell - 1) / 3) + 1 || share < 1) return null;
   const lasting = lastingAt(levelOf(levels, worn));

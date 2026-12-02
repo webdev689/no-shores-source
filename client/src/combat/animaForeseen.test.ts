@@ -76,16 +76,16 @@ test('Tempest foreseen stays shown through a catch-up burst until the room has s
   assert.deepEqual(gaps, [], 'never dropped and shown again');
 });
 
-/** The bar's Anima, tick by tick from the input that casts Tempest at level 1: its share, whether it shows the Anima
- *  out, and whether the room's snapshots hold the player's storm. */
-function barAfterTempest() {
-  const { fighting, tick } = swordsman(compiled, 1, { foe: false, level: 1 });
-  fighting.cast({ spell: SPELLS.tempest, aim: null });
+/** The bar's Anima, tick by tick from the input that casts `spell` (Tempest, of the Art worn, `art`) at level 1: its
+ *  share, whether it shows the Anima out, and whether the room's snapshots hold the player's Anima (`storm`). */
+function barAfterTempest(spell: number = SPELLS.tempest, art = 1) {
+  const { fighting, tick } = swordsman(compiled, art, { foe: false, level: 1 });
+  fighting.cast({ spell, aim: null });
   const bar: { share: number; out: boolean; storm: boolean; leftS?: number }[] = [];
   for (let count = 0; count < 420; count += 1) {
     tick();
     const storm = [...fighting.spells.spells.values()].some(
-      (spell) => spell.caster === fighting.player && spell.kind === SPELLS.tempest,
+      (kept) => kept.caster === fighting.player && kept.kind === spell,
     );
     const abilities = fighting.abilities;
     bar.push({
@@ -105,6 +105,19 @@ test('the bar drains its Anima from the release the page foresees, not a round t
   assert.deepEqual(shown, { share: 0, out: true, storm: false }, 'out before the room says so');
   // Its seconds left, which the bar's diamond pulses over the last of: a level-1 Tempest's 4.8 s, a tick or two gone.
   assert.ok(leftS !== undefined && leftS > 4.7 && leftS <= 4.8, `${leftS} s left`);
+});
+
+test('the bar drains the Sunwell from the release the page foresees too, and counts it down without a jump', () => {
+  const bar = barAfterTempest(SPELLS.sunwell, 2);
+  const { leftS, ...shown } = bar[RELEASE_TICKS + 2] ?? { share: -1, out: false, storm: true };
+  assert.deepEqual(shown, { share: 0, out: true, storm: false }, 'out before the room says so');
+  // A level-1 Sunwell's 7.2 s, a tick or two gone.
+  assert.ok(leftS !== undefined && leftS > 7.1 && leftS <= 7.2, `${leftS} s left`);
+  const left = bar.flatMap((each) => (each.leftS === undefined ? [] : [each.leftS]));
+  const rises = left.flatMap((seconds, index) => (index > 0 && seconds > (left[index - 1] ?? 0) + 0.05 ? [index] : []));
+  assert.deepEqual(rises, [], "never rising as the room's word takes over");
+  const gaps = bar.slice(RELEASE_TICKS + 2, 300).flatMap((each, index) => (each.out ? [] : [index]));
+  assert.deepEqual(gaps, [], 'out without a break as the word comes');
 });
 
 test("the bar's seconds left count down without a jump as the room's word on the Anima takes over", () => {
