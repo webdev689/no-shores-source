@@ -158,6 +158,14 @@ export class CanvasEvents implements PageEvents {
       },
       first,
     );
+    // A phone put away hides the page and may never send a finger's lift: whatever the interface held is let go.
+    if (typeof document !== 'undefined' && 'addEventListener' in document)
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) return;
+        this.events.push({ kind: 'cancel' });
+        this.pressing = false;
+        this.wear();
+      });
     canvas.addEventListener('wheel', (event) => {
       if (!locked()) this.events.push({ kind: 'wheel', ...placed(event), dy: event.deltaY });
     });

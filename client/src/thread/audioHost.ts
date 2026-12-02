@@ -60,6 +60,13 @@ export class AudioHost {
     this.clock();
   }
 
+  /** The page shown again (a phone taken out): the sound the browser stopped while it was away is woken without waiting
+   *  for a press, where the browser lets it (one granted sound once may start it again); a later press wakes it
+   *  where not. */
+  back(): void {
+    if (this.audio && !this.closed && this.audio.state !== 'running') void this.audio.resume().catch(() => undefined);
+  }
+
   /** The clock as it stands now. */
   clock(): void {
     const audio = this.audio;

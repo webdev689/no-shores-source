@@ -31,6 +31,10 @@ const sideButton = (event: Event) => event instanceof MouseEvent && (event.butto
 const bridgeOf = (): DesktopBridge | null =>
   ((globalThis as unknown as Record<string, unknown>)[BRIDGE_NAME] as DesktopBridge | undefined) ?? null;
 
+/** The events a browser lets sound start on, as its gestures: a key, a mouse's press, and a finger's lift (a finger's
+ *  down is none to a browser, so a phone's sound starts as the finger lifts). */
+export const WAKES_SOUND: ReadonlySet<string> = new Set(['pointerdown', 'pointerup', 'keydown']);
+
 export class PageHost {
   private readonly canvas: HTMLCanvasElement;
   private readonly worker: Worker;
@@ -57,7 +61,10 @@ export class PageHost {
     worker.addEventListener('message', (message: MessageEvent<ToPage>) => this.asked(message.data));
     for (const type of HEARD)
       addEventListener(type, (event) => this.heard(event), { passive: type !== 'wheel' ? undefined : false });
-    document.addEventListener('visibilitychange', () => this.post({ kind: 'hidden', hidden: document.hidden }));
+    document.addEventListener('visibilitychange', () => {
+      this.post({ kind: 'hidden', hidden: document.hidden });
+      if (!document.hidden) this.audio.back();
+    });
     document.addEventListener('pointerlockchange', () => this.post({ kind: 'lock', locked: this.lock.changed() }));
     for (const query of MEDIA)
       matchMedia(query).addEventListener('change', (change) =>
@@ -176,7 +183,7 @@ export class PageHost {
   private heard(event: Event): void {
     const locked = this.lock.held;
     // A gesture is the one moment a browser lets sound start; the game hears it after.
-    if (event.type === 'pointerdown' || event.type === 'keydown') this.audio.wake();
+    if (WAKES_SOUND.has(event.type)) this.audio.wake();
     if (event instanceof KeyboardEvent) {
       // No key of the game's does the browser's own work (scroll, find, move the focus) unless words are typed.
       if (event.type === 'keydown' && !this.events.typingHere && !browsersOwn(event)) event.preventDefault();
