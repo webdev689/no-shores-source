@@ -12,6 +12,7 @@ from mathutils import Vector
 
 import people
 import poses
+import rodskins
 from playing import stand
 from quaff import FREE_L
 
@@ -33,6 +34,11 @@ KEYS = [
 ]
 
 
+# every rod layer the pose sets out (props3p.py): straight, then bowed under a fish, each plain and in every skin
+RODS = ('rod', *(f'rod_{skin}' for skin in rodskins.IDS))
+BENT = ('rod_bent', *(f'rod_bent_{skin}' for skin in rodskins.IDS))
+
+
 def angle(frame, view, yaw):
     """A key of the fishing (`KEYS`): the rod in the right fist, the left hanging or on the rod as it hauls."""
     (spine, neck, head), at, way, both = KEYS[frame]
@@ -44,11 +50,12 @@ def angle(frame, view, yaw):
         poses.grip(p, 'L', tuple(R.inverted() @ (held + way_w * LEFT_UP)), way, ELBOW_L)
     rod = poses.frame_matrix(held - way_w * BUTT, way_w, R.to_3x3() @ Vector((1.0, 0.0, 0.0)))
     # at the bite and the haul a fish bows the rod, as the first person's does
-    return p, {'fist': {'L': both, 'R': True}, 'props': {'rod_bent' if frame >= BOWED else 'rod': rod}}
+    return p, {'fist': {'L': both, 'R': True}, 'props': {name: rod for name in (BENT if frame >= BOWED else RODS)}}
 
 
 ANIMS = {'angle': angle}
 poses.ANIMS.update(ANIMS)
 poses.FISTS.update({'angle': 'R'})
-# the rod's layers are drawn where its pose sets them out, as the people's props
-people.PROPS_OF['angle'] = ('rod', 'rod_bent')
+# the rod's layers, straight and bowed, plain and in each skin, drawn where its pose sets them out, as the people's
+# props; the page shows the worn skin's
+people.PROPS_OF['angle'] = RODS + BENT

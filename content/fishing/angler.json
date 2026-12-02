@@ -1,0 +1,92 @@
+{
+  "about": "Wenna Brack's trade at her counter on Overlook's seaward walk. `skins` are the rod's looks she sells, each crossing the wire as its place plus one (0 the plain rod), with the colours the page draws its cane, grip, fittings and float in. `wares` cross the wire by their place: each is a thing held once (a unique piece of furniture, a ship's dress, a dye, an emblem or a rod's skin, by its id in its own list) and its price in kinds of fish, each a fish's id and how many: the commons in tens, the uncommons in fives, the rares and the legendary by the one.",
+  "skins": [
+    {
+      "id": "driftwood",
+      "name": "Driftwood",
+      "rarity": "magic",
+      "words": "Grey wood the sea gave back, bound with hemp.",
+      "cane": "#8c8578",
+      "grip": "#6b5a40",
+      "fittings": "#5d5f60",
+      "float": "#e1dacb"
+    },
+    {
+      "id": "brass_bound",
+      "name": "Brass-Bound",
+      "rarity": "magic",
+      "words": "Dark cane, bound in brass at every joint.",
+      "cane": "#4b301c",
+      "grip": "#2b1b10",
+      "fittings": "#b8913a",
+      "float": "#c9a24a"
+    },
+    {
+      "id": "whalebone",
+      "name": "Whalebone",
+      "rarity": "rare",
+      "words": "Pale bone polished smooth, with a black silk grip.",
+      "cane": "#e2dccb",
+      "grip": "#201e1e",
+      "fittings": "#9b9b96",
+      "float": "#f3efe4"
+    },
+    {
+      "id": "lacquered_red",
+      "name": "Lacquered Red",
+      "rarity": "rare",
+      "words": "Seven coats of red lacquer and black fittings.",
+      "cane": "#9a201c",
+      "grip": "#1c1414",
+      "fittings": "#2b2727",
+      "float": "#c8352b"
+    },
+    {
+      "id": "gilded",
+      "name": "Gilded",
+      "rarity": "legendary",
+      "words": "Leafed in gold from the butt to the tip.",
+      "cane": "#c9a43a",
+      "grip": "#5c1f1a",
+      "fittings": "#e4c45c",
+      "float": "#ebcb62"
+    },
+    {
+      "id": "moonscale",
+      "name": "Moonscale",
+      "rarity": "legendary",
+      "words": "Set with a Moonscale Eel's scales, pale as the moon.",
+      "cane": "#3d5b73",
+      "grip": "#1b2735",
+      "fittings": "#b9d5e7",
+      "float": "#a3e2f2"
+    }
+  ],
+  "wares": [
+    { "kind": "furniture", "id": "mounted-storm-marlin", "price": [["storm_marlin", 1], ["pale_swordfish", 1]] },
+    { "kind": "furniture", "id": "mounted-ghost-carp", "price": [["ghost_carp", 1], ["copper_bream", 10]] },
+    { "kind": "furniture", "id": "float-net", "price": [["saltmere_herring", 20], ["mud_eel", 5]] },
+    { "kind": "furniture", "id": "tackle-chest", "price": [["grey_char", 10], ["frostjaw_cod", 10], ["ice_pike", 5]] },
+    { "kind": "furniture", "id": "ship-in-a-bottle", "price": [["bluefin_bonito", 20], ["gilded_albacore", 1]] },
+    { "kind": "furniture", "id": "lantern-squid-jar", "price": [["lantern_squid", 10], ["silver_mackerel", 10]] },
+    { "kind": "dress", "id": "deepwater", "price": [["silver_mackerel", 20], ["bluefin_bonito", 10]] },
+    { "kind": "dress", "id": "scale_band", "price": [["sandfin_mullet", 20], ["reef_snapper", 10]] },
+    { "kind": "dress", "id": "netmender_canvas", "price": [["parrot_wrasse", 10], ["sunscale_grouper", 1]] },
+    { "kind": "dress", "id": "leaping_fish", "price": [["pale_swordfish", 1], ["silver_mackerel", 10]] },
+    { "kind": "cosmetic", "id": "herring_silver", "price": [["saltmere_herring", 20], ["frostjaw_cod", 10]] },
+    { "kind": "cosmetic", "id": "snapper_red", "price": [["reef_snapper", 20], ["parrot_wrasse", 5]] },
+    { "kind": "cosmetic", "id": "kelp_and_brine", "price": [["copper_bream", 20], ["mud_eel", 5]] },
+    { "kind": "cosmetic", "id": "moonscale", "price": [["moonscale_eel", 1], ["lantern_squid", 5]] },
+    {
+      "kind": "emblem",
+      "id": "anglers_mark",
+      "price": [["pale_sturgeon", 1], ["ghost_carp", 1], ["sunscale_grouper", 1], ["grey_char", 10]]
+    },
+    { "kind": "skin", "id": "driftwood", "price": [["grey_char", 10], ["saltmere_herring", 10]] },
+    { "kind": "skin", "id": "brass_bound", "price": [["frostjaw_cod", 20], ["copper_bream", 10]] },
+    { "kind": "skin", "id": "whalebone", "price": [["pale_sturgeon", 1], ["ice_pike", 5]] },
+    { "kind": "skin", "id": "lacquered_red", "price": [["reef_snapper", 20], ["parrot_wrasse", 5]] },
+    { "kind": "skin", "id": "gilded", "price": [["gilded_albacore", 1], ["sunscale_grouper", 1]] },
+    { "kind": "skin", "id": "moonscale", "price": [["moonscale_eel", 1], ["lantern_squid", 10]] }
+  ]
+}

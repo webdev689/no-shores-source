@@ -198,8 +198,8 @@ fn shooting(kind: Kind, ranged: Ranged, trim: &Trim) -> Stats {
         impact: shot * player_power(ranged),
         aimed: shot * aimed_power(ranged, DRAW_FULL) * trim.aimed,
         rate: shots / (cycle * TICK_SECONDS),
-        // A shot's Grace is its weight's alone (`judge::shot_blow`): no trait trims it.
-        grace: weight * GRACE_PER_WEIGHT,
+        // A shot's Grace is its weight's (`judge::shot_blow`), as its loadout's trim takes it: Heavy Bolt's.
+        grace: weight * GRACE_PER_WEIGHT * trim.grace_given,
         ammo: gear::ammo::capacity(kind).map_or(0.0, f64::from),
         flight: speed,
         aim_pace: (AIM_PACE * trim.aim_pace).min(1.0),

@@ -174,7 +174,7 @@ export class Walker {
   /** Whether the fight held the player to a drink last frame, which put the shown weapon away. */
   private drank = false;
   /** The Fishing Rod's frame while the player's line is out, the page's foot sets it each frame; none without one. */
-  rod: { readonly record: number; readonly frame: number } | null = null;
+  rod: { readonly record: number; readonly frame: number; readonly skin?: number } | null = null;
   /** The seconds a tick of the rules lasts, as the last step took them. */
   private tickSeconds = 1 / 60;
   /** The stroke (1 to 6) of the fight's swing under way, which the first person draws its swing with; out of a fight's
@@ -350,7 +350,9 @@ export class Walker {
     const free = swings && !(own && HELD.has(own.action.kind));
     this.fightStroke = own?.action.kind === 'attack' ? own.action.stroke : null;
     firstPerson.glow = outfit.drawn ? this.shownGlow : NO_GLOW;
-    firstPerson.update(fight?.handsSeconds ?? seconds, this.button(controls, free, shooter, fight), {
+    // Bare hands throw no blow of the player's own: they swing only as a fight's rules begin one (the Lodestone's).
+    const button = this.button(controls, free, shooter, fight, !outfit.right);
+    firstPerson.update(fight?.handsSeconds ?? seconds, button, {
       right: outfit.right,
       left: outfit.left,
       armour: { gauntlets: outfit.armour.gauntlets, boots: outfit.armour.boots },
@@ -472,11 +474,12 @@ export class Walker {
     this.lookDress = JSON.stringify(this.shownGlow.some(Boolean) ? { ...dress, glow: this.shownGlow } : dress);
   }
 
-  /** The first person's weapon button: the swing's own while it may swing; in a fight, a swing as the rules begin one,
-   *  or a ranged weapon's aim and a shot as the rules let one go, so a pull they refuse (no ammunition, a reload, a
-   *  swap) plays nothing. */
-  private button(controls: InputFrame, swings: boolean, shooter: boolean, fight: FightShown | null) {
+  /** The first person's weapon button: the swing's own while it may swing, but never with `bare` hands; in a fight, a
+   *  swing as the rules begin one, or a ranged weapon's aim and a shot as the rules let one go, so a pull they refuse
+   *  (no ammunition, a reload, a swap) plays nothing. */
+  private button(controls: InputFrame, swings: boolean, shooter: boolean, fight: FightShown | null, bare: boolean) {
     if (!swings) return STILL;
+    if (!fight && bare) return STILL;
     if (!fight)
       return {
         attackHeld: controls.held('swing'),

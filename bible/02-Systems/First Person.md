@@ -92,7 +92,9 @@ The left hand is the right hand in the mirror. Its sweep to the left is the righ
 mirrored, so each blow goes the way it was asked. Bare fists draw the arm Daggerfall painted on the striking hand's
 side: its rest and three strikes paint the right arm, the other three the left. While one hand strikes, the other
 lowers by 0.12 of its own height, or a fist tucks 10 pixels in and 9 down, eased in over 0.05 s and out over 0.14 s.
-Fists at rest bounce gently down, out of step. The hand that struck last is drawn over the other.
+Fists at rest bounce gently down, out of step. The hand that struck last is drawn over the other. Bare fists swing
+only as a fight's rules begin a swing, the Lodestone's Strike: a player makes no attack without a weapon, and with no
+fight under way the swing's button swings no fist ([[A Player Cannot Attack Without a Weapon]]).
 
 A gun or a crossbow beside a blade takes turns with it too, and reloads twice as long, one-handed. A pull the law gives
 it while it reloads is the blade's.

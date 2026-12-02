@@ -19,7 +19,9 @@ code:
 
 Titles after Destiny 2's ([[Titles Are Earned Through Triumphs and Seen by Everyone]],
 [[The Compendium, Triumphs and Titles as Claude Builds Them]]): each title is a seal of triumphs, earned when every
-one of them is done, worn one at a time and shown under the player's name wherever others see it.
+one of them is done, worn one at a time and shown under the player's name wherever others see it. Four titles:
+Fathomless (the Elite Dungeons), Valebreaker (the Drowned Vale), Saltwarden (Saltmere) and Angler, for one of every kind
+of fish landed (its seal Every Water, [[Fishing]], "The Angler").
 
 ## How it works
 
@@ -35,10 +37,10 @@ one of them is done, worn one at a time and shown under the player's name wherev
   take it off; one not kept is refused as not kept). Progress made in one room is carried into the accounts' copy as
   the story and lore are (`carry_forward`): counts by the higher, values seen by both, titles and the record by both.
 - **Counted on read.** What a character's save already holds counts once as it is read (`count_kept`): each
-  Breach's Steward laid to rest at a tier (`story.breaches`) and each house's road finished (`quests.roads`) is a
-  moment, and a triumph's count is raised to how many of them it counts, never added to, so a Steward laid to rest at
-  both tiers counts two toward `again-and-again` however often the character is read. The tier's emblem is kept apart
-  from it, by `keep_breach_emblems_won`.
+  Breach's Steward laid to rest at a tier (`story.breaches`), each house's road finished (`quests.roads`) and each
+  kind of fish kept (`catches`) is a moment, and a triumph's count is raised to how many of them it counts, never added
+  to, so a Steward laid to rest at both tiers counts two toward `again-and-again` however often the character is read.
+  The tier's emblem is kept apart from it, by `keep_breach_emblems_won`.
 - **Where each moment is counted**, with its fields:
 
 | Moment | Where | Its fields |
@@ -52,6 +54,7 @@ one of them is done, worn one at a time and shown under the player's name wherev
 | `gathered` | each node gathered (`Character::gather`) | `resource` (its id) |
 | `lamp` | a passage lamp first lit in a week (`light_lamp`) | `island` |
 | `road` | a quest's last task done | `quest` |
+| `fish` | each fish landed (`Character::land_fish`), and each kind kept as the save is read | `fish` (its id) |
 
 - **On the wire** the gear message carries the titles earned by number, the one worn plus one (0 none), every
   triumph's progress in the file's order, and the Compendium's record. A shown character carries the worn title's id

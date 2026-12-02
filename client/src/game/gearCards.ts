@@ -29,7 +29,7 @@ import type { Press } from './gearScreen.ts';
 import { SHIP_MATERIALS, gearKindName, gearName } from './shipGear.ts';
 import type { ShipGlyph } from './shipGlyphs.ts';
 import { earnedFrom } from '../player/sourceLooks.ts';
-import { type StatSheet, givenTraits, intrinsicIdOf, sheetOf, statsOf } from './itemStats.ts';
+import { type StatSheet, craftIdOf, givenTraits, intrinsicIdOf, sheetOf, statsOf } from './itemStats.ts';
 
 /** How many items a slot carries beside the one worn, how many Vestiges are carried, and how many of each the vault
  *  keeps (the gear crate's `CARRIED_MOST`, `VESTIGES_MOST` and `VAULT_MOST`). */
@@ -72,24 +72,32 @@ export interface Trait {
   /** Its short line, and its cost's, as a card shows it beside its glyph. */
   readonly short?: string;
   readonly shortTakes?: string;
-  /** A word on where it stands: an Atheric's intrinsic always on, its own node not yet chosen. */
+  /** A word on where it stands: a weapon's Craft or an Atheric module's intrinsic always on, an Atheric's own node not
+   *  yet chosen. */
   readonly note?: string;
   /** Whether it acts now; an Atheric's own node not yet chosen does not. */
   readonly off?: boolean;
 }
 
-/** The column kind an Atheric's own node has, whose glyph its intrinsic shows too. */
+/** The column kind an Atheric's own node has, whose glyph a Craft and an intrinsic show too. */
 export const ATHERIC_OWN = 4;
 
-/** An Atheric's intrinsic, always on while it is worn and never a node, as its page and card show it; null for any
- *  other. */
+/** A weapon's Craft, always on while it is worn and never a node, as its page and card show it: an Atheric's own, else
+ *  its kind's; null for any other item. */
+export function craftOf(item: Pick<GearItem, 'kind' | 'named' | 'rarity'>): Trait | null {
+  const craft = craftIdOf(item);
+  return craft ? { ...traitOf(craft), kind: ATHERIC_OWN, note: 'Craft: always on' } : null;
+}
+
+/** An Atheric module's intrinsic, always on while it is fitted and never a node, as its page and card show it; null for
+ *  any other item. */
 export function intrinsicOf(item: Pick<GearItem, 'named' | 'rarity'>): Trait | null {
   const intrinsic = intrinsicIdOf(item);
   return intrinsic ? { ...traitOf(intrinsic), kind: ATHERIC_OWN, note: 'Intrinsic: always on' } : null;
 }
 
-/** An Atheric's own node's perk as its page shows it beside its intrinsic: on once bought and chosen, else marked as
- *  waiting in its column; null for an item with no such column. */
+/** An Atheric's own node's perk as its page shows it beside its Craft or intrinsic: on once bought and chosen, else
+ *  marked as waiting in its column; null for an item with no such column. */
 export function ownOf(item: Pick<GearItem, 'columns' | 'chosen'>): Trait | null {
   const index = item.columns.findIndex((column) => column.kind === ATHERIC_OWN);
   const id = item.columns[index]?.traits[0];
@@ -154,8 +162,8 @@ export function cardOf(item: GearItem, worn: GearItem | null = null, nodesAside 
     big,
     rows,
     element: item.element,
-    // An Atheric's intrinsic heads its perks, as the piece is chiefly that.
-    traits: [...[intrinsicOf(item)].filter((trait) => trait !== null), ...traitsShown(item)],
+    // A weapon's Craft, or a module's intrinsic, heads its perks: always on, and an Atheric is chiefly that.
+    traits: [...[craftOf(item), intrinsicOf(item)].filter((trait) => trait !== null), ...traitsShown(item)],
     words: itemWords(item),
     compare: beside ? { replaces: gearName(beside), rows: changes, ...(nodesAside && { nodesAside }) } : null,
     sheet: sheetOf(item, against, givenTraits(nodesAside ? { ...item, columns: [] } : item)),

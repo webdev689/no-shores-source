@@ -6,7 +6,7 @@ import manifest from '../../../content/modules/modules.json' with { type: 'json'
 import { contentBytes } from '../contentCache.ts';
 import { chestModules } from './chestModules.ts';
 import { lightDoorModule, lightLampModule } from './doorModule.ts';
-import { floatModule } from './floatModule.ts';
+import { floatModules } from './floatModule.ts';
 import { schoolModules } from './schoolModules.ts';
 import { wrackModules } from './wrackModules.ts';
 
@@ -39,7 +39,7 @@ const built = [
   ...chestModules(),
   lightDoorModule(),
   lightLampModule(),
-  floatModule(),
+  ...floatModules(),
   ...schoolModules(),
   ...wrackModules(),
 ];
@@ -144,12 +144,21 @@ const SEAL = 'breach-seal';
 /** Whether a module's meshes are fetched with the open world: every one but a Breach's run's and its seal. */
 export const inOpenWorld = (name: string): boolean => !ofRun(name) && name !== SEAL;
 
+/** A group of a module's to fetch: the module's number, the group's, and its mesh file. */
+type Group = { readonly number: number; readonly index: number; readonly mesh: string };
+
 /** An asking for a set of modules' meshes: when it began (ms), whether it left any unread once over, and its end. */
 interface Asking {
   readonly at: number;
   missed: boolean;
+  /** The module each group it read belongs to. */
+  readonly came: number[];
   /** Let go while under way: what it has yet to fetch is not fetched, and what comes is not kept. */
   letGo: boolean;
+  /** Its groups not yet begun, in the order they will be (`loadModulesFirst` may move some ahead). */
+  readonly waiting: Group[];
+  /** Each of its groups' fetch as it ends, read or not, by `number:index`. */
+  readonly ended: Map<string, Promise<void>>;
   done: Promise<void>;
 }
 
@@ -163,14 +172,33 @@ function fetchMeshes(asked: Asking | null, wanted: (name: string) => boolean, no
       ? module.groups.flatMap(({ mesh }, index) => (meshes.has(`${number}:${index}`) ? [] : [{ number, index, mesh }]))
       : [],
   );
-  const begun: Asking = { at: now, missed: false, letGo: false, done: Promise.resolve() };
-  begun.done = inTurn(unread, FETCHES_AT_ONCE, async ({ number, index, mesh }) => {
-    if (begun.letGo) return;
+  const ends = new Map<string, () => void>();
+  const ended = new Map(
+    unread.map(({ number, index }) => [
+      `${number}:${index}`,
+      new Promise<void>((end) => ends.set(`${number}:${index}`, end)),
+    ]),
+  );
+  const begun: Asking = {
+    at: now,
+    missed: false,
+    came: [],
+    letGo: false,
+    waiting: [...unread],
+    ended,
+    done: Promise.resolve(),
+  };
+  begun.done = inTurn(begun.waiting, FETCHES_AT_ONCE, async ({ number, index, mesh }) => {
     try {
+      if (begun.letGo) return;
       const read = readModuleMesh((await contentBytes(`${manifest.base}${mesh}`)).bytes);
-      if (!begun.letGo) meshes.set(`${number}:${index}`, read);
+      if (begun.letGo) return;
+      meshes.set(`${number}:${index}`, read);
+      begun.came.push(number);
     } catch (error) {
       console.error(`module ${number}'s ${mesh} cannot be drawn:`, error);
+    } finally {
+      ends.get(`${number}:${index}`)?.();
     }
   }).then(() => {
     begun.missed = unread.some(({ number, index }) => !meshes.has(`${number}:${index}`));
@@ -178,20 +206,66 @@ function fetchMeshes(asked: Asking | null, wanted: (name: string) => boolean, no
   return begun;
 }
 
-/** `work` done on each of `items` in their order, at most `most` at once. */
-async function inTurn<Item>(items: readonly Item[], most: number, work: (item: Item) => Promise<void>): Promise<void> {
-  let next = 0;
+/** `work` done on each of `items` in turn, taken from its front as each is begun (so one moved ahead is begun
+ *  sooner), at most `most` at once. */
+async function inTurn<Item>(items: Item[], most: number, work: (item: Item) => Promise<void>): Promise<void> {
   const worker = async () => {
-    while (next < items.length) await work(items[next++] as Item);
+    for (let item = items.shift(); item !== undefined; item = items.shift()) await work(item);
   };
   await Promise.all(Array.from({ length: Math.min(most, items.length) }, worker));
 }
 
+/** How many times each module's groups have come after an asking that missed them. */
+const late = new Map<number, number>();
+
 /** Fetches every module's meshes the open world draws and has not read, as `fetchMeshes` does. */
 export function loadModules(now = performance.now()): Promise<void> {
+  const before = asking;
   asking = fetchMeshes(asking, inOpenWorld, now);
-  return asking.done;
+  const again = asking;
+  if (again !== before && before?.missed)
+    void again.done.then(() => {
+      for (const number of new Set(again.came)) late.set(number, (late.get(number) ?? 0) + 1);
+    });
+  return again.done;
 }
+
+/**
+ * Fetches the open world's meshes as `loadModules` does, the groups of the modules `numbers` names ahead of the rest,
+ * and ends once each of theirs has been read or failed: a city waits only for the modules it stands, not for every
+ * one the world has, so the place it is built for is drawn whole as soon as may be, not long after the veil lifts.
+ */
+export async function loadModulesFirst(numbers: ReadonlySet<number>, now = performance.now()): Promise<void> {
+  const own = (number: number) => numbers.has(number) && inOpenWorld(listed.modules[number]?.name ?? '');
+  const unread = listed.modules.some(
+    (module, number) => own(number) && module.groups.some((_group, index) => !meshes.has(`${number}:${index}`)),
+  );
+  if (!unread) return;
+  void loadModules(now);
+  const fetching = asking;
+  if (!fetching) return;
+  const first = fetching.waiting.filter((group) => own(group.number));
+  const rest = fetching.waiting.filter((group) => !own(group.number));
+  fetching.waiting.splice(0, fetching.waiting.length, ...first, ...rest);
+  await Promise.all([...fetching.ended].flatMap(([key, ended]) => (own(Number(key.split(':')[0])) ? [ended] : [])));
+}
+
+/** The modules a city's solids are surface groups of. */
+export function modulesStood(solids: Iterable<{ readonly shape: string; readonly module?: number }>): Set<number> {
+  const stood = new Set<number>();
+  for (const solid of solids) if (solid.shape === 'module' && solid.module !== undefined) stood.add(solid.module);
+  return stood;
+}
+
+/** Whether a group the open world draws was asked for and could not be read: asked again by `loadModules` once
+ *  ASK_AGAIN_MS have passed. */
+export const modulesMissed = (): boolean => asking?.missed ?? false;
+
+/** How many times groups of the modules `numbers` names have come after an asking that missed them: a city built
+ *  while one it stands was missing is built again when this changes (`CityView`), so its module is drawn whole, not
+ *  short of a part for the rest of the visit, and a city that stands none of them is not built again. */
+export const modulesMended = (numbers: ReadonlySet<number>): number =>
+  [...numbers].reduce((sum, number) => sum + (late.get(number) ?? 0), 0);
 
 let sealAsking: Asking | null = null;
 

@@ -14,6 +14,31 @@ export interface ClipLevel {
   readonly hole: readonly [number, number] | null;
 }
 
+/** Where a ring's vertices begin to slide onto the next ring's grid, and over how much further they slide, as shares
+ *  of the ring's half-width measured from the eye. A ring's edge lies between 46 and 50 of its quads from the eye
+ *  (its corner jumps two quads at a time), so every vertex on it has slid all the way. */
+export const MORPH_FROM = 0.7;
+export const MORPH_SPAN = 0.25;
+
+/**
+ * How far a vertex `east` and `south` metres from the eye, in a ring of `spacing`, has slid onto the next ring's grid:
+ * 0 where it stands, 1 on that grid. It is measured from the eye itself, not from the ring's middle, which jumps a
+ * step at a time: so a vertex slides as smoothly as the eye moves, and a far hillside never jumps under it as it
+ * walks. The terrain's shader reads it as `morph_of` (MORPH_WGSL).
+ */
+export function morphOf(east: number, south: number, spacing: number): number {
+  const reach = Math.max(Math.abs(east), Math.abs(south)) / ((CLIPMAP_QUADS / 2) * spacing);
+  return Math.min(1, Math.max(0, (reach - MORPH_FROM) / MORPH_SPAN));
+}
+
+/** `morphOf` in WGSL, for the terrain's vertices. */
+export const MORPH_WGSL = /* wgsl */ `
+fn morph_of(from_eye: vec2f, spacing: f32) -> f32 {
+  let reach = max(abs(from_eye.x), abs(from_eye.y)) / (${(CLIPMAP_QUADS / 2).toFixed(1)} * spacing);
+  return clamp((reach - ${MORPH_FROM.toFixed(2)}) / ${MORPH_SPAN.toFixed(2)}, 0.0, 1.0);
+}
+`;
+
 /** The finest ring's spacing for an eye `height` metres above the ground: a power of two from 0.25 m up, so the
  *  rings only ever double or halve as the eye climbs. */
 export function finestSpacing(height: number): number {

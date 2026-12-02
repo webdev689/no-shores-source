@@ -23,6 +23,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
   crack
 - #349 Record how a phone plays: a thumb stick, a tap to swing and a swipe to dodge
 - #351 Record the owner's weapon stat tiers and their 72 picks
+- #353 The patrol zone draws whole as you arrive and the Saltgrass Downs gets its design pass toward Destiny 2's EDZ
 
 ## Built
 
@@ -68,6 +69,18 @@ Sessions test offline and picture headless. Headless Chromium can lose the game'
 the cores, and SwiftShader is too slow to show the world, so these wait on a real GPU, an ear or a hand. Nothing is
 yet played by hand or with other players in a deployed room.
 
+- **The patrol zone's drawing (#353)**: pictured headless, old build beside new: the signposts' boards wear their
+  picture once, the well house's roof and the gate's bar show their undersides from below, the cliff at the landing
+  keeps level strata. The Downs drawn whole as the veil lifts on a first visit is timed offline only (the old build's
+  veil lifted with "city not ready", its 773 meshes taking 65 s here); the land holding still while walking, and the
+  layouts' pieces standing whole to 1.4 km, wait on a real GPU. The clouds' shadows still drift over the mountainsides,
+  as they are meant to.
+- **The Downs' design pass toward Destiny 2's EDZ (#353)**: pictured headless under a clear sky, old build beside new,
+  at noon at sixteen of its places and from above at three, and at nightfall at six; the grade's first colours took the
+  grass lime (its saturation 0.45 to 0.6 and over), so it was muted and pictured again at six (0.45 to 0.57). In the old
+  build Grey Point's tower and poles cast toward the eye while lit from the front (unchecked). Not seen on a real GPU:
+  the haze and the grade over a whole view, the strata fading out with distance as the eye walks (no crawl), the
+  buildings' weathering and the far props' shadows at 1.4 km, and the leaves lit through toward the sun.
 - **The intro (#347)**: the sea of cloud under first light and the black held over Saltmere until its town stands,
   the logo over it, on a real GPU and a first load (pictured headless only: the skip's title over the built town, the
   cloud at 3.2 s); the white held a second more and the glide lifting from black where a slow load reaches the cloud's
@@ -76,8 +89,8 @@ yet played by hand or with other players in a deployed room.
   and a run as on the land (the scene's own pass: uiShot does not draw it, and no QA hook sets the player's health for
   webgpu-shot); Grace Felled's words striking in on a phone, which may run past a view under about 480 px for 0.12 s;
   the heartbeat, the toll, and Grace Felled's crack and blow by ear; Grace played by hand, its balance above all: foes
-  now swing whatever their Grace, so a player who turtles is felled, and the dev page's bots lose Marrow's heroic last
-  wave.
+  now swing whatever their Grace, so a player who turtles is felled, while the dev page's bots and the door test's
+  scripted pair, their swords' Craft reaching further, win Marrow's heroic raid.
 - **The helm's half sail** (#314): the sails standing half raised, and the step's line on the ship's plate, in a sea
   fight and the World Editor.
 - **Timed on a real GPU**: the game in and out of its worker; the hub with some 125 figures; the wreck with every
@@ -271,6 +284,15 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   owner's call, not asked yet.
 
 ## Next
+
+- **Left by the Downs' design pass (#353)**, found by its audits and not yet done, each the owner's to order: the
+  meadow is as light under the groves as in the open, and its tufts grow through boulders and trunks (its growth
+  checks the ground, never the tall plants); past the near shadow map's 225 m a tree lays no shade but its contact
+  disc, gone by 225 m too; a boulder seen from low on a slope can show its open underside; the land casts no shadow
+  (a hill never shades the valley under it at evening); chalk is painted within 2.5 km only, its edge cut hard
+  (`PAINT_REACH_M`); the city's depth pull (1.2% of the distance, some 17 m at the layouts' 1.4 km) may show a far
+  piece through a crest just before it (unchecked). The owner's: whether the hamlet's windows light at night, and a
+  downland tree for the chalk (a flora bake).
 
 - **Left by the intro and the audits (#347)**, each traced in #347's description: measured at the hub on foot (20 s),
   the fires' part generation (`fireParts`, some 220 MB, now the largest site), the drawn interface's layout each frame
@@ -503,7 +525,7 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
     crossbow's run: held, one falls back to its own moves; worn at the hip or on the back, it is not drawn.
   - The mirror keeps the run's tars on its releases and the stage on its branch `stage-057759626c5e`.
 - **Foe arrivals' leftovers**: tests that tell a smaller group by its make-up, a test of the airship's roll's sign,
-  the quest guide pointing at a foe still arriving; the scripted pair in the door test loses the heroic raid's last
+  the quest guide pointing at a foe still arriving; the scripted pair in the door test wins the heroic raid at its last
   wave, pinned as it is.
 - **The welcome's live pictures**: the header's 400 Aurem after the stranger's gift, the tracker's first task, a
   starter piece bought at the Weaponsmith and the Character page with it worn. The picture driver reaches a local

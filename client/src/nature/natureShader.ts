@@ -1,6 +1,7 @@
 import { SHADOW_CAST_WGSL, SHADOW_WGSL } from '../shadow.ts';
 import { SHARED_WGSL } from '../water/waterCommon.ts';
 import { FLORA } from './flora.ts';
+import { SLOW_CLOCK_S } from '../water/shore.ts';
 
 /** The frame's uniform floats: the view-projection, the anchor, the wind, the snow line and the biome's ground. */
 export const FRAME_FLOATS = 32;
@@ -8,9 +9,13 @@ export const FRAME_FLOATS = 32;
 export const SHADE_SEGMENTS = 10;
 /** The leaf share the bake gives moss (tools/flora/near.py MOSS_LEAF): it is let go past a stone's throw. */
 const MOSS_LEAF = 0.6;
+/** A beat of `turns` whole turns in the hour the shaders' clock wraps at (SLOW_CLOCK_S), radians a second: so no beat
+ *  jumps as the clock wraps. */
+const hourly = (turns: number): number => (2 * Math.PI * turns) / SLOW_CLOCK_S;
 /** How fast the plants move, radians of each beat a second: gusts rolling downwind, each plant rocking on its own
- *  beat, and its leaves trembling. Slow, so a crown sways rather than shakes. */
-export const SWAY = { gustPerS: 0.6, rockPerS: 0.85, tremblePerS: 3 } as const;
+ *  beat, and its leaves trembling. Slow, so a crown sways rather than shakes; each a whole number of turns an hour,
+ *  near 0.6, 0.85 and 3. */
+export const SWAY = { gustPerS: hourly(344), rockPerS: hourly(487), tremblePerS: hourly(1719) } as const;
 /** How far a gust travels, as a phase a metre: the plants' and the meadow's alike. */
 export const GUST_PER_M = 0.035;
 const { azimuths, elevations } = FLORA.frames;
@@ -83,7 +88,7 @@ struct Vertex {
 
 const NOWHERE = vec4f(2.0, 2.0, 2.0, 1.0);
 const GUST_PER_M = ${GUST_PER_M};
-const GUST_PER_S = ${SWAY.gustPerS.toFixed(2)};
+const GUST_PER_S = ${SWAY.gustPerS.toFixed(6)};
 // Moss is known by its leaf share, and hangs only as far as a stone's throw: past that it is too fine to read.
 const MOSS = ${MOSS_LEAF};
 const MOSS_REACH = 150.0;
@@ -160,10 +165,10 @@ fn standing_of(vertex: Vertex, at: Placed) -> vec3f {
   let gusting = 0.25 + 0.5 * frame.land.z;
   let rolling = frame.wind.w + dot(at.foot.anchored, frame.wind.yz) * GUST_PER_M - frame.wind.x * GUST_PER_S;
   let gust = 1.0 - gusting + gusting * sin(rolling);
-  let sway = 0.35 * sin(frame.wind.x * ${SWAY.rockPerS.toFixed(2)} + item.look.w * 40.0);
+  let sway = 0.35 * sin(frame.wind.x * ${SWAY.rockPerS.toFixed(6)} + item.look.w * 40.0);
   let bend = vertex.extra.x * form.thin.z * item.look.y * (gust + sway) * frame.land.y;
   offset += frame.wind.yz * bend;
-  let shiver = frame.wind.x * ${SWAY.tremblePerS.toFixed(2)} + dot(vertex.position, vec3f(3.1, 2.3, 1.7));
+  let shiver = frame.wind.x * ${SWAY.tremblePerS.toFixed(6)} + dot(vertex.position, vec3f(3.1, 2.3, 1.7));
   let tremble = vertex.normal.w * 0.03 * sin(shiver);
   return at.foot.from_eye + vec3f(offset, local.z - abs(bend) * 0.2 + tremble);
 }
@@ -203,7 +208,15 @@ fn lit(base: vec3f, normal: vec3f, leaf: f32, occlusion: f32, from_eye: vec3f, s
   let direct = sky_direct(normal, sun) * facing;
   let ambient = sky_ambient(normal) * mix(BOUNCE, SKYLIGHT, normal.z * 0.5 + 0.5) * occlusion;
   // Leaves pass on the sky and the ground's bounce, and the sun behind them: a crown's underside is green, never black.
-  let behind = 0.3 * max(-dot(normal, sky_state.key.xyz), 0.0) * sun;
+  // The sun behind is read from a step toward it, past the crown's own leaves, which would shade every leaf on its far
+  // side; it glows most where the eye looks toward the sun through them.
+  let backlit = max(-dot(normal, sky_state.key.xyz), 0.0);
+  var behind = 0.0;
+  if (leaf > 0.0 && backlit > 0.0) {
+    let into_sun = pow(max(dot(normalize(from_eye), key_toward()), 0.0), 2.0);
+    let past_crown = sunlit(from_eye + key_toward() * 1.5, key_toward()) * sky_dapple(from_eye);
+    behind = 0.3 * backlit * past_crown * mix(0.6, 1.6, into_sun);
+  }
   let through = leaf * (vec3f(0.2 * sky_level()) + sky_state.key_light.rgb * behind) * occlusion;
   let lamps = sky_lamps(from_eye, normal);
   var colour = base * (ambient + direct * mix(1.0, occlusion, 0.5) + lamps) + base * through;
@@ -462,8 +475,12 @@ fn shade_vertex(@builtin(vertex_index) index: u32, @builtin(instance_index) whic
   let corner = index % 3u;
   let angle = f32(index / 3u + select(0u, 1u, corner == 2u)) / ${SHADE_SEGMENTS}.0 * TAU;
   let rim = select(1.0, 0.0, corner == 0u);
-  let lean = -key_toward().xy / key_toward().z * form.shade.y * item.look.y * 0.35;
-  let offset = lean + vec2f(cos(angle), sin(angle)) * form.shade.x * item.look.x * rim;
+  // Thrown the way the sun throws shadows, but never more than half again its width off the foot: a low sun's own
+  // throw would lay it tens of metres off, on ground the trunk is nowhere near.
+  let reach = form.shade.x * item.look.x;
+  let thrown = -key_toward().xy / key_toward().z * form.shade.y * item.look.y * 0.35;
+  let lean = thrown * min(1.0, 1.5 * reach / max(length(thrown), 1e-3));
+  let offset = lean + vec2f(cos(angle), sin(angle)) * reach * rim;
   let ground = item.ground.w + dot(item.ground.xy, offset) + 0.12;
   let point = vec3f(foot.from_eye.xy + offset, ground * frame.anchor.w + frame.anchor.z);
   out.clip = frame.from_eye * vec4f(point, 1.0);

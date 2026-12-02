@@ -27,6 +27,8 @@ export interface Outfit {
   readonly dye?: string | null;
   readonly coat?: string | null;
   readonly barding?: string | null;
+  /** The Fishing Rod's skin worn, by its id (content/fishing/angler.json); none the plain rod. */
+  readonly rod?: string | null;
 }
 
 /** Garments whose skirt falls to the ankles: a cloak worn with one hangs clear of it, and greaves are hidden. */

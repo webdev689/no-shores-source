@@ -6,7 +6,7 @@
 use crate::arms::Ranged;
 use crate::fighter::{Action, Attack, CombatInput, Fighter, Held, Intent, Kept, Swing};
 use crate::shapes::Telegraph;
-use crate::shots::{BRACE_GAP, DRAW_FULL, Shot, aimed_power, by_foe, loose, player_power, shot_numbers, toward};
+use crate::shots::{BRACE_GAP, DRAW_FULL, Shot, by_foe, drawn_power, loose, player_power, shot_numbers, toward};
 use crate::sight::{apart, bearing, off, turned, wrap};
 use crate::strike::reach_of;
 use crate::tuning::{
@@ -351,7 +351,7 @@ fn begin<B: Near + ?Sized>(next: &mut Fighter, intent: &Intent, around: &Surroun
     }
     // The trigger shoots at once, at the soft lock's target if it holds one the look is toward (turned away from it,
     // the shot flies along the look, as a swing turns only after a target within the lock's arc); the swing's button
-    // swings a ranged holder's fists.
+    // swings a ranged holder's fists: a foe's or a companion's, for a player's room asks no swing of bare hands.
     let trigger = input.shoot || next.kept.shoot > 0;
     if let Some(ranged) = next.arms.ranged.filter(|_| trigger && next.swap == 0 && next.loaded() && hands_free(next)) {
         let (chest, yaw) = (next.chest(), intent.controls.yaw);
@@ -497,8 +497,8 @@ fn draw(next: &mut Fighter, elapsed: u32, intent: &Intent, pulled: bool) -> Opti
         // its power sooner.
         let player = next.is_player();
         let drawn = (f64::from(elapsed) / next.trim.draw).round().min(f64::from(DRAW_FULL)) as u32;
-        let power = if player { aimed_power(ranged, drawn) * next.trim.aimed } else { 1.0 };
-        let shot = loose(0, ranged, chest, heading, pitch, power * next.might);
+        let power = if player { drawn_power(ranged, drawn, &next.trim, next.might) } else { next.might };
+        let shot = loose(0, ranged, chest, heading, pitch, power);
         return Some(shoot(next, if player { shot } else { by_foe(&shot) }));
     }
     next.action = Action::Draw { elapsed: (elapsed + 1).min(DRAW_FULL) };

@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { closeUpData, groundUnder, shownExaggeration, toScreen, walkStep } from './closeUp.ts';
+import {
+  closeUpData,
+  groundUnder,
+  latticeCorner,
+  PATCH_SAMPLES,
+  PATCH_STEP_M,
+  shownExaggeration,
+  toScreen,
+  walkStep,
+} from './closeUp.ts';
 
 const patch = {
   left: 101_000,
@@ -41,4 +50,19 @@ test('a walker goes where the camera looks, faster running, and stands still wit
   assert.ok(Math.abs(walked.targetX) < 1e-9 && Math.abs(walked.targetY + 6) < 1e-9, 'north is -y');
   assert.ok(Math.abs(walkStep(lookingNorth, new Set(['d', 'shift']), 1).targetX - 40) < 1e-9, 'right is east');
   assert.deepEqual(walkStep(lookingNorth, new Set(), 1), lookingNorth);
+});
+
+test('a close-up sampled again round a point moved on keeps its samples on the same world points', () => {
+  const [step, samples] = [PATCH_STEP_M, PATCH_SAMPLES];
+  const half = ((samples - 1) * step) / 2;
+  const before = latticeCorner([2_807_801.3, 1_207_608.9], step, samples);
+  const after = latticeCorner([2_808_203.7, 1_207_410.2], step, samples);
+  for (const axis of [0, 1] as const) {
+    assert.ok((after[axis] - before[axis]) % step === 0, 'the two squares share their samples where they overlap');
+    assert.ok(before[axis] % step === 0, 'on whole steps from the origin');
+  }
+  const focus = [2_807_801.3, 1_207_608.9] as const;
+  for (const axis of [0, 1] as const)
+    assert.ok(Math.abs(before[axis] + half - focus[axis]) <= step / 2, 'centred on the point within half a step');
+  assert.deepEqual(latticeCorner([16 * 100 + 7, 16 * 50 - 7], 16, 513), [16 * 100 - 4096, 16 * 50 - 4096]);
 });

@@ -14,6 +14,9 @@ import {
   MOTIONS,
   MOVING_DYES,
   SHADOW_DRIFT,
+  SHIMMER_LIFT,
+  SHIMMER_PERIOD,
+  SHIMMER_WIDE,
   STILL,
   STRIKE_LIT,
   SUN_ACCENT,
@@ -74,12 +77,12 @@ fn dye_pad(moves: u32) -> vec2f {
   return select(vec2f(0.0), vec2f(${EMBER_PAD.side}.0, ${EMBER_PAD.top}.0), (moves & ${EMBERS}u) != 0u);
 }
 
-// A moving dye's colour at a step of its ramp, motion 1 to 4.
+// A moving dye's colour at a step of its ramp, motion 1 to 5.
 fn dye_ramp(motion: u32, step: i32) -> vec3f {
   return DYE_RAMPS[(motion - 1u) * 16u + u32(clamp(step, 0, 15))];
 }
 
-// The motion (1 to 4, 0 for none) and the step a texel's alpha marks.
+// The motion (1 to 5, 0 for none) and the step a texel's alpha marks.
 fn dye_mark(alpha: f32) -> vec2u {
   let value = u32(round(alpha * 255.0));
   if (value < ${MARK_BASE}u || value >= ${MARK_BASE + MOTIONS.length * 16}u) { return vec2u(0u); }
@@ -119,6 +122,18 @@ fn dye_sun(time: f32, step: i32, colour: vec4f) -> vec4f {
   if (step < ${SUN_ACCENT}) { return colour; }
   let shift = i32(${formula('sunShift')});
   return vec4f(dye_ramp(2u, step + shift), colour.w);
+}
+
+// Shimmer: a pale band sweeps across the dye on the slant, a whole texel at a time, raising the ramp's steps it lies
+// on, a step either side of its middle.
+fn dye_shimmer(at: vec2i, time: f32, step: i32, colour: vec4f) -> vec4f {
+  let band = ${formula('shimmerAt')};
+  let along = f32((at.x + at.y) % ${SHIMMER_PERIOD});
+  let off = abs(along - band);
+  let near = min(off, ${SHIMMER_PERIOD}.0 - off);
+  if (near < ${SHIMMER_WIDE / 2}) { return vec4f(dye_ramp(5u, step + ${SHIMMER_LIFT}), colour.w); }
+  if (near < ${SHIMMER_WIDE / 2 + 1}) { return vec4f(dye_ramp(5u, step + 1), colour.w); }
+  return colour;
 }
 
 // A smoke's value at 'place' on a lattice of 'cell' texels repeating every 'period' cells, 0 to 1.
@@ -200,6 +215,7 @@ fn ${name}(at: vec2i, size: vec2i, clock: f32, moves: u32${params}) -> vec4f {
   if (mark.x == 1u) { out = dye_lightning(at, size, time, step, out); }
   if (mark.x == 2u) { out = dye_sun(time, step, out); }
   if (mark.x == 3u) { out = dye_shadow(at, time, step, out); }
+  if (mark.x == 5u) { out = dye_shimmer(at, time, step, out); }
   if ((moves & ${EMBERS}u) == 0u) { return out; }
   let spark = dye_spark(at, size, time);
   if (spark.x >= 0 && spark.y >= 0 && spark.y < size.y && spark.x < size.x) {

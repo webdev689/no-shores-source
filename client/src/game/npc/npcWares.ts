@@ -27,7 +27,7 @@ import { factionRows } from './factionRows.ts';
 import { CATALOGUE, type CataloguePiece } from '../decor/catalogue.ts';
 import { decorPrice } from '../decor/decorLaw.ts';
 import { FURNITURE_MOST } from '../decor/dwellings.ts';
-import { FISH, bitesWords, sizeWords } from '../fishing/fishWords.ts';
+import { anglerRows } from './anglerWares.ts';
 
 /** What a ware's tile shows: an item's own picture (a horse's too), a Vestige, a dye's colours, an emblem, a
  *  barding's mark, an Art or one of its fragments, a faction's package, or a piece of furniture's own model. */
@@ -41,7 +41,17 @@ export type WarePicture =
   | { readonly kind: 'fragment'; readonly art: number; readonly fragment: number }
   | { readonly kind: 'package' }
   | { readonly kind: 'piece'; readonly id: string }
-  | { readonly kind: 'fish'; readonly fish: number };
+  | { readonly kind: 'fish'; readonly fish: number }
+  | { readonly kind: 'dress'; readonly dress: number }
+  | { readonly kind: 'rod'; readonly skin: number };
+
+/** One kind of fish a ware costs at the Angler's: the fish's place in content/fishing/fish.json, how many it takes,
+ *  and how many the player holds. */
+export interface FishCost {
+  readonly fish: number;
+  readonly count: number;
+  readonly held: number;
+}
 
 /** A price: how much, in what, and anything more the keeper takes beside it. */
 export interface Price {
@@ -62,6 +72,8 @@ export interface Ware {
   readonly about: string;
   readonly words: string;
   readonly price: Price | null;
+  /** The fish it costs at the Angler's, in place of a price. */
+  readonly fish?: readonly FishCost[];
   readonly short: boolean;
   readonly note: string;
   readonly ask: GearAsk | null;
@@ -336,33 +348,6 @@ function furnitureWare(gear: GearState, piece: CataloguePiece, place: number, ra
     note: full ? 'Most held' : held > 0 ? `Held ×${held}` : '',
     ask: full ? null : { kind: ASKS.buyFurniture, item: place },
   };
-}
-
-/** The Angler's rows: her wares, none yet, and the player's fish held, each with its picture, its count and their
- *  biggest, ready to trade. */
-function anglerRows(gear: GearState): Row[] {
-  const held = FISH.flatMap((fish, kind) => {
-    const count = gear.fish?.[kind] ?? 0;
-    if (count === 0) return [];
-    const biggest = gear.fishBiggest?.[kind] ?? 0;
-    const ware: Ware = {
-      key: `fish-${fish.id}`,
-      name: fish.name,
-      rarity: null,
-      picture: { kind: 'fish', fish: kind },
-      about: bitesWords(fish),
-      words: biggest > 0 ? `Biggest ${sizeWords(biggest)}.` : '',
-      price: null,
-      short: false,
-      note: `Held ×${count}`,
-      ask: null,
-    };
-    return [ware];
-  });
-  return [
-    { heading: 'Wares', wares: [], empty: 'Trades in fish.' },
-    { heading: 'Your fish', wares: held, empty: 'Land a fish and bring it here.' },
-  ];
 }
 
 /** A keeper's rows of wares; `choosing`, a faction's Art waits on the fragment its rise takes. */

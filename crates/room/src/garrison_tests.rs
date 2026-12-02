@@ -443,13 +443,15 @@ fn a_node_s_mesh_keeps_its_layout_s_wall_a_body_s_radius_off_and_bakes_no_box_pa
 
 #[test]
 fn a_patrol_zone_s_foes_leave_a_player_be_in_its_landing_until_they_strike_from_it() {
+    // A sword's swing: a player strikes only with a weapon in hand.
     let swing = |room: &Room, sequence: u32| {
         let combat = combat::CombatInput { attack: Some(combat::Stroke::Down), ..combat::CombatInput::default() };
         let intent = combat::Intent { controls: movement::Controls::default(), combat };
-        Input { sequence, intent, seen: room.clock(), ..Input::default() }
+        Input { sequence, intent, seen: room.clock(), arms: 2, ..Input::default() }
     };
     let mut room = node(NodeKind::Patrol, "downs");
     let player = room.join().unwrap();
+    crate::power::hold(&mut room, player, gear::Kind::Sword);
     stand_player(&mut room, player, [0.0, 180.0]);
     run(&mut room, 1);
     assert!(room.left_be(player), "where they land");
@@ -487,6 +489,7 @@ fn a_patrol_zone_s_foes_leave_a_player_be_in_its_landing_until_they_strike_from_
     // Struck from the landing and stood again there, as a fallen player is: the landing's leave is theirs again.
     let mut again = node(NodeKind::Patrol, "downs");
     let fallen = again.join().unwrap();
+    crate::power::hold(&mut again, fallen, gear::Kind::Sword);
     stand_player(&mut again, fallen, [0.0, 180.0]);
     let input = swing(&again, 1);
     again.input(fallen, input).unwrap();

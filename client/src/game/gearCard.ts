@@ -124,10 +124,11 @@ export function kindLine(
   };
 }
 
-/** A trait as a page lists it: its column's glyph, its name and its words; on a card (`short`), its glyph and its
- *  short line alone. What a perk that gives and takes costs stands apart, in the colour of a loss; a word says where an
- *  Atheric's perk stands, and its own node not yet chosen is drawn dim. */
-export function traitNode(trait: Trait, size: number, short = false): Node {
+/** A trait as a page lists it: its column's glyph (`glyph` pixels a side: a weapon's Craft's larger), its name and its
+ *  words; on a card (`short`), its glyph and its short line alone. What a perk that gives and takes costs stands apart,
+ *  in the colour of a loss; a word says where an Atheric's perk stands, and its own node not yet chosen is drawn
+ *  dim. */
+export function traitNode(trait: Trait, size: number, short = false, glyph = 24): Node {
   const lit = trait.off ? INK.brass : INK.brassLit;
   if (short)
     return {
@@ -152,10 +153,10 @@ export function traitNode(trait: Trait, size: number, short = false): Node {
     };
   return {
     width: 'grow',
-    gap: 8,
+    gap: glyph > 24 ? 12 : 8,
     padding: [4, 0],
     children: [
-      nodeGlyphNode(trait.kind, lit),
+      nodeGlyphNode(trait.kind, lit, glyph),
       {
         width: 'grow',
         direction: 'column',

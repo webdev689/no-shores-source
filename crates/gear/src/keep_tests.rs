@@ -147,7 +147,7 @@ fn a_kept_named_module_whose_bought_perk_has_only_a_trade_off_in_its_place_gives
 }
 
 #[test]
-fn a_kept_named_item_of_another_rarity_than_its_entry_keeps_its_traits_and_takes_no_intrinsic() {
+fn a_kept_named_item_of_another_rarity_than_its_entry_keeps_its_traits_and_takes_its_kinds_craft() {
     let mut character = Character::starting();
     let id = character.take_id();
     let entry = crate::catalogue::catalogue().named("gullwing").expect("Gullwing");
@@ -159,7 +159,8 @@ fn a_kept_named_item_of_another_rarity_than_its_entry_keeps_its_traits_and_takes
     let kept = read.item(id).expect("kept");
     assert_eq!(kept.layout, legendary.layout, "a Legendary's grid keeps a Legendary's traits");
     assert_ne!(kept.layout, entry.layout);
-    assert!(kept.active_traits().all(|id| id != "storm_gull"), "and no Atheric's intrinsic");
+    assert!(kept.active_traits().all(|id| id != "storm_gull"), "no Atheric's Craft");
+    assert_eq!(kept.active_traits().next(), Some("full_draw"), "but a bow's");
 }
 
 #[test]

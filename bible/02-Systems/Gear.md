@@ -38,6 +38,8 @@ code:
   - crates/gear/src/character.rs#Character
   - crates/gear/src/old_hands.rs#read
   - crates/gear/src/kinds.rs#Kind
+  - crates/room/src/crafts.rs#CraftCounts
+  - crates/gear/src/catalogue.rs#craft_of
   - crates/room/src/power.rs#loadout_arms
   - crates/room/src/power.rs#arms_allowed
   - crates/gear/src/catalogue.rs#trait_fits
@@ -125,13 +127,14 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   browser agree. Its content is authored in `content/gear/` and built into it: the traits, the named items, the
   islands' resources, each armour and weapon kind's word and a ship's rolled modules' names. The catalogue is checked
   whole by a test: every trait a named item offers exists, sits in the right kind of column and fits the item; no item
-  offers a trait twice; each signature and each intrinsic belongs to one Atheric, and every Atheric weapon has an
-  intrinsic; every kind of loadout has a named Legendary; every slot has a named Legendary; every armour
-  and weapon kind has its word; every rolled pool holds enough traits for a Legendary; every faction perk is a perk of a
-  faction the factions' file holds, and each faction's armour piece and weapon writes no traits and has one of its
-  faction's perks that fits it; every Breach perk is a perk and no faction's, and every armour and weapon kind has as
-  many of them as its widest piece has perk nodes in all; only an Atheric is given its own way, and the one the Steward
-  gives is written the Breach's, as no other piece is.
+  offers a trait twice; each signature, Atheric weapon's own Craft and Atheric module's intrinsic belongs to one
+  Atheric, every Atheric weapon has a Craft of its own and every Atheric module an intrinsic, and every weapon kind has
+  one Craft of its own ("Crafts"); every kind of loadout has a named Legendary; every slot has a named Legendary; every
+  armour and weapon kind has its word; every rolled pool holds enough traits for a Legendary; every faction perk is a
+  perk of a faction the factions' file holds, and each faction's armour piece and weapon writes no traits and has one of
+  its faction's perks that fits it; every Breach perk is a perk and no faction's, and every armour and weapon kind has
+  as many of them as its widest piece has perk nodes in all; only an Atheric is given its own way, and the one the
+  Steward gives is written the Breach's, as no other piece is.
 - **An item** is a kind (a Melee or a Ranged loadout, four armour pieces, the cloak, or one of a ship's four modules,
   [[Ship Power]]), a rarity, a level (1 to 20; a
   Legendary or Atheric is 20), its XP and the nodes bought and chosen. A faction's armour or weapon keeps the traits it
@@ -148,7 +151,8 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   catalogue no longer holds, or holds in another column (Double Shotted, a perk become a finish), offers in its place
   the perk it merged into where that fits it, else the first plain perk of its column's pool it lacks, bought and
   chosen as it was; with none left but perks that give and take, the first of those, its node given back
-  (`old_hands::unfit`). A named item of another rarity than its entry keeps its traits and takes no intrinsic.
+  (`old_hands::unfit`). A named item of another rarity than its entry keeps its traits and takes no Atheric's own
+  Craft or intrinsic: a weapon of it takes its kind's Craft.
 - **Where it is worn.** Each kind in its one slot: a Melee loadout for Melee, a Ranged one for Ranged, each armour
   piece and the cloak its own ("Loadouts", below). A player wears an item only at its level or above, and one Atheric
   in the loadouts and one in the armour at a time.
@@ -286,7 +290,8 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   crossbow, a thunderlock). Any item's body numbers, which armour shows: the Grace mended a second resting, what a
   perfect dodge mends, the Grace held before a fell and a healing charge's share; a weapon's with its finish's trims
   while it is drawn. The browser asks them of the room's module (`fighter_item_stats`), as it predicts the player's
-  fighter; an Atheric's intrinsic counts only at its catalogue entry's rarity, as the room counts it.
+  fighter; a weapon's Craft counts in them, an Atheric's own only at its catalogue entry's rarity, as the room counts
+  it.
 - **Items as themselves.** A Boss's kill always leaves each player who struck it an item, not sealed, and a Miniboss's
   35 times in 100, each beside its Vestige and by a roll of its own, raised by the tier as the Vestige is
   (`vestige::found_items`, `loot_kill`). It is made as a Vestige of its rank's colours, opened, would make it, for any
@@ -349,8 +354,9 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
 - **Furniture** ([[Decorating]]). A character also keeps the ordinary pieces of furniture they hold, by catalogue id
   with how many (99 of a piece at most), and the unique pieces they have found, by id, never a count; the gear message
   carries both, each catalogue piece's count in its order and the places of the unique pieces found.
-- **Hands.** A player holds only what a loadout they wear puts in their hands, the fists with no Melee worn, or a
-  torch beside a loadout that leaves the left hand free; the browser draws the hands from the loadout drawn, in a
+- **Hands.** A player holds only what a loadout they wear puts in their hands, bare hands with no Melee worn (which
+  make no attack: [[A Player Cannot Attack Without a Weapon]]), or a torch beside a loadout that leaves the left hand
+  free; the browser draws the hands from the loadout drawn, in a
   metal its rarity likes.
 - **Blows.** Every blow is made with its power as it is struck: a player's on a foe by the Attack of the loadout its
   came from (a shot the Ranged one's, as it was when the shot was loosed; a swing Melee's, or Ranged's while it is
@@ -404,7 +410,7 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
 - **Perks.** A trait fits `melee`, `ranged`, `weapon` (either loadout), `armour` or `shield`; a faction's own perk
   fits only its faction's pieces ("Verbs", "The factions' perks"). A shield's block perks
   fit only the loadouts with a shield: Bulwark is rolled onto no other piece, and Coral Guard is The Reefwall's
-  intrinsic. A worn piece gives a trait only where a roll could offer it (`gear::catalogue::trait_fits`). A node bought
+  own Craft. A worn piece gives a trait only where a roll could offer it (`gear::catalogue::trait_fits`). A node bought
   on a kept piece whose trait does not fit it, such as armour with Bulwark, is given back once as the character is read,
   for the Aurem and materials it cost, and a choice of it cleared (`gear::old_hands::unfit`).
 - **Named pieces.** One Legendary for each kind, in the harbour town's voice: Seawall the Sword & Shield, Tidegate the
@@ -490,14 +496,72 @@ player while they are in it (`room::perks`). A blow lands when it strikes, is bl
 - **The pools.** With the verbs and the perks that give and take, a Melee loadout is offered among 6 handling traits,
   7 finishes and 8 perks (9 with a shield), a Ranged one among 6, 7 and 6; armour among its 6 perks.
 
+## Crafts
+
+[[Every Weapon Type Has a Craft, and an Atheric's Own Replaces It]]; Claude's calls are in its table.
+
+- **Every weapon has its kind's Craft,** an effect always on whatever its rarity: a trait in the `craft` column of
+  `content/gear/traits.json` fitting its kind (`Catalogue::craft_of`), never a node. An Atheric weapon's own Craft
+  (`craft` in `items.json`, a Craft fitting that Atheric alone) stands in its kind's place ("Atherics").
+  `Item::active_traits` gives it first, so it counts as the loadout's perks count, while that loadout is drawn
+  (`perk_on`, `has_drawn_trait`), and only with its weapon in hand (`holds_drawn`): put away, or with the Lodestone
+  borne, a weapon's Craft is no one's, and its trim leaves it out. It is a player's alone, as a foe or a companion
+  wears no gear. The item's page names it first, marked "Craft: always on", and its card shows it first, its glyph
+  and its short line ([[Menu]]).
+- **The eighteen**, as the room plays them:
+  - Rebuke, the Sword & Shield: a foe's blow the guard blocks, a shot behind the shield too, readies the next swing;
+    begun within 1.5 s of the block, each blow of it strikes 15% harder. The next swing spends it, in time or not.
+  - Duelist, the Dagger & Shield: a riposte is a crit.
+  - Bastion, the Mace & Shield: a foe's blow the guard blocks takes 15 of the foe's Grace, as a blow landing on it
+    would wear it: none while it is immune after a fell, and Felled, told as a stagger, when none is left.
+  - Flurry, the Double Daggers: every third swing in a row on one foe is a crit, the row counted as Exposing Strikes
+    counts its own ("Verbs"). Crossing Blades, the Double Swords: every second strikes 15% harder, by the same row.
+  - Hammering, the Double Mace: its blows take 30% more Grace.
+  - Agile, the Sword: each swing in a row that lands on any foe reaches 0.1 m further than the last, to 0.5 m after
+    five; a swing that lands on none (a blow the room sets aside, on a foe still arriving or fallen since, lands on no
+    one), or one begun a second or more after the last swing's end, begins it again. The sweep reaches further
+    (`strike::struck`'s `further`), not the lock's steering nor what a swing breaks.
+  - Concuss, the Mace: a swing that fells a foe, landing or through its guard, Charges it: the Charge waits out the
+    fell, then holds it still for the Charge's own time by its rank ([[Combat]], "Statuses").
+  - Breakthrough, the Flail: a foe's guard lets twice as much of its blows through.
+  - Long Arm, the Staff: a swing landing on a foe more than 2 m off, feet to feet across the ground, where the player
+    saw it as its reach and judgement have it, strikes 20% harder.
+  - Cleave, the Great Axe: a swing whose sweep reaches two or more foes it can touch (none still arriving, nor fallen
+    since) strikes each 20% harder, whatever each comes to.
+  - Broad Guard, the Greatsword: its guard covers a shield's 80 degrees either side, and its parry reads as wide; it
+    lets a blade's fifth through, for a blade's Grace.
+  - Crescendo, the Warhammer: each swing landed in a row on one foe adds 15% to the chance that the next on it crits;
+    a crit, a swing on it that does not land, or 2 s from one swing's end to the next one's start begins its row again.
+    A crit lands as any blow does for the other foes' rows.
+  - Full Draw, the Bow: an arrow loosed at its draw's whole power (`shots::fully_drawn`) is a crit half the time,
+    rolled as it leaves and kept with it as it flies.
+  - Heavy Bolt, the Crossbow: a bolt that lands takes three times the Grace, a trim as Hammering's is, so the page's
+    Grace shows it; what it costs a guard stays.
+  - Quickdraw, the Pistolet: the first shot after taking the pistolet up from other arms (the Melee loadout, or none
+    drawn; not as the player arrives holding it) strikes 50% harder; the next shot spends it, landing or not.
+  - Volley, the Double Pistolet: a pair whose right and left shots both land on one foe Exposes it.
+  - Stopping Power, the Thunderlock: an aimed shot that lands Charges the foe, for the Charge's own time by its rank.
+- **Where they play.** What a trim can hold is in the trim, which the browser predicts (`perks::trim_by`): Hammering
+  and Heavy Bolt (`grace_given`, a shot's Grace too), Breakthrough (`guard_through`, multiplying Keen Edge's as any two
+  trims do) and Broad Guard (`guard_arc`, the least arc a guard covers). The rest is the room's alone, as the verbs
+  are (`room::crafts`), and reads only a blow the room settles, never one it sets aside (`Room::sets_aside`); what it
+  counts (Rebuke's block, Agile's swings, Crescendo's rows, Quickdraw's shot, Volley's right shot) is kept for each
+  player while they are in the room (`CraftCounts`), and Flurry and Crossing Blades read Exposing Strikes' rows. A
+  player's browser foresees a swing's hit without a Craft's crit or Agile's reach: the room's word on those is told as
+  any blow's.
+- **Chances.** Crescendo and Full Draw roll on the room's own dice (`Room::dice_aside`, `gear::dice::Purpose::Craft`),
+  its secret seed and its clock, as its drops roll: Crescendo's as the blow is struck, Full Draw's as the arrow
+  leaves. No page can repeat, steer or foresee a roll.
+
 ## Atherics
 
 [[Atheric Gear Plays Like Destiny's Exotics, and Every Model Is Worn]], in [[The Perk Pass as Claude Shapes It]]'s
 shape.
 
-- **Two perks of its own.** An Atheric weapon has an intrinsic, on whenever it is worn, and its own node, bought for
-  1,000 Aurem and 1 Essence in the column the Atheric has for it. Its other columns offer what a Legendary's do. Its
-  page shows the intrinsic at its head, apart from the nodes ([[Interface]]).
+- **Two perks of its own.** An Atheric weapon has a Craft of its own, on while its loadout is drawn with it in hand,
+  in place of its kind's ("Crafts"), and its own node, bought for 1,000 Aurem and 1 Essence in the column the Atheric
+  has for it. Its other columns offer what a Legendary's do. Its page shows the Craft at its head, apart from the nodes
+  ([[Menu]]). An Atheric module's always-on perk is its intrinsic ([[Ship Power]]).
 - **Homes**
   ([[Each Atheric Has One Home, Seven Come From Quests, the Hard Breach Gets Its Own, and the Compendium Gives Them Back]]).
   Each Atheric drops only from its home (`source` in `content/gear/items.json`), and where a home has none of a
@@ -846,8 +910,8 @@ and its art (`gear::emblems`).
   the Elite and Abyss playlists', 1 in 8 for each run of theirs finished where it pays (`playlist_finished`); each
   faction's, 1 in 10 for each of its packages collected ([[Factions]]); the Breach's Normal and Hard emblems at their
   last encounter's first clear at each tier ([[Breaches]]); and the Tailor, who sells all six of his every day, at
-  2,500 Aurem, some from a level. Levels are earned as they happen (`earn_due`); a new emblem shows in the gains feed as
-  any other gain.
+  2,500 Aurem, some from a level; and the Angler's Mark, traded for fish by the Angler (`angler`, [[Fishing]], "The
+  Angler"). Levels are earned as they happen (`earn_due`); a new emblem shows in the gains feed as any other gain.
 - **Asks**: wearing one kept, anywhere; buying one of the day's at the Tailor's counter. A kept character carries what
   others see of it beside it (`shown`): level, Defense, the Melee loadout's Attack (the Ranged one's without one),
   the emblem worn, and each piece worn.
@@ -869,33 +933,39 @@ is a horse's hide, kept as its horse ("Horses").
   any Elite Dungeon (at Normal or Elite, the week's, the playlist) and Ink Black of any Abyss run (the week's, the
   playlist), both by the room's content (`gear::Source`, `Room::find_run_dyes`), Storm Slate one public event won in
   the Saltgrass Downs in 40, Pale Gold one foe felled there or in its six dungeons in 2,000 (a Miniboss or Boss in
-  200; `Room::felled_zone`), and each faction's dye one of its packages in 40 ([[Factions]]). Each roll has a number of
+  200; `Room::felled_zone`), and each faction's dye one of its packages in 40 ([[Factions]]); and four dyes traded for
+  fish by the Angler (`angler`): Herring Silver, Snapper Red, Kelp and Brine, and Moonscale ([[Fishing]], "The
+  Angler"). Each roll has a number of
   its own (`Purpose::CosmeticDrop`); the cache's and the chest's are taken beside the room's other rolls
   (`Room::dice_aside`), so none moves a roll the room made before.
 - **Asks**: wearing a dye or barding kept, anywhere (55, its number in `item`); buying one of the day's at its
   seller's counter (56), a coat's number buying its horse. The gear message carries those kept, the dye and barding
   worn and the worn horse's coat, and in a social space those sold today.
-- **Four dyes move** ([[The Armour Shaders Are Gone Through One by One]]), each named by its `moves`: Stormcaller Blue
+- **Five dyes move** ([[The Armour Shaders Are Gone Through One by One]]; the Angler's Moonscale, [[Fishing]]), each
+  named by its `moves`: Stormcaller Blue
   `lightning` (now and then a bolt in six jagged legs flickers across it, a texel of white with a dim edge, the rest a
   step lighter while lit), Lamplighter Gold `sun` (its gold steps rise a step past their own and set four below, over
   six seconds), Veiled Dusk `shadow` (large smoke patches, near black and dithered at their edge, drift across it some
   four texels a second) and Drowned Embers `embers` (sparks born over the upper body rise 28 texels off it and out to
   the sides, white-gold to red, and die; its pictures are grown clear above and beside, `padForEmbers`, so they rise
-  past the outline uncut). They move wherever
+  past the outline uncut) and Moonscale `shimmer` (a pale band sweeps across it on the slant, twelve texels a
+  second, coming round every 96, the steps under it raised four and a step either side of it raised one). They move
+  wherever
   the dye lies: on the armour and garments it covers, on a faction's cape drawn in its faction's dye, on other players,
   in first person on the gauntlets and boots, and on the Appearance screen's figure. A frame is composed once, as for
   any dye; each texel the moving dye lies on keeps its motion and ramp step in its alpha (160 plus 16 a motion past
-  the first, plus the step, `markAlpha`), and the shader that draws the picture moves it: the scene's figures, the Test
-  Ground's, first person and the interface share one WGSL (`dyeMotionWgsl.ts`). Every motion keeps the pixel look:
-  whole texels, whole steps of the dye's own ramp (a spark the emblem's ember colours), on a stepped clock that wraps
-  every 240 seconds, the same for every figure, each motion whole over the wrap. Each motion's timing is written once
-  (`DYE_FORMULAS`): the shader embeds it and the tests evaluate the same text. A card names the motions its picture is
-  marked with (`marksOf`), so a figure with no moving dye draws as plainly as ever, and the interface and first person
-  move only the motions a picture carries; a spark past the outline takes no status, flash or smear, and what reads a
-  figure's height or middle (its arrival and death, the Veiled shimmer, its contact shade, its weapon's glow) leaves an
-  embers card's pad out. A player who asks for less motion sees every moving dye still, as a still dye draws, in the
-  world, first person and the Appearance screen. Every other page's picture of a moving dye (the item pictures, the
-  inspect window, the gear window's figure, the Appearance tiles) is drawn still, and a still dye's frame is as it was.
+  the first, plus the step, `markAlpha`; a picture's motions a bit each, `STILL` the next bit, 32), and the shader that
+  draws the picture moves it: the scene's figures, the Test Ground's, first person and the interface share one WGSL
+  (`dyeMotionWgsl.ts`). Every motion keeps the pixel look: whole texels, whole steps of the dye's own ramp (a spark the
+  emblem's ember colours), on a stepped clock that wraps every 240 seconds, the same for every figure, each motion whole
+  over the wrap. Each motion's timing is written once (`DYE_FORMULAS`): the shader embeds it and the tests evaluate the
+  same text. A card names the motions its picture is marked with (`marksOf`), so a figure with no moving dye draws as
+  plainly as ever, and the interface and first person move only the motions a picture carries; a spark past the outline
+  takes no status, flash or smear, and what reads a figure's height or middle (its arrival and death, the Veiled
+  shimmer, its contact shade, its weapon's glow) leaves an embers card's pad out. A player who asks for less motion sees
+  every moving dye still, as a still dye draws, in the world, first person and the Appearance screen. Every other page's
+  picture of a moving dye (the item pictures, the inspect window, the gear window's figure, the Appearance tiles) is
+  drawn still, and a still dye's frame is as it was.
 
 ## Horses
 

@@ -47,8 +47,9 @@ export interface FirstPersonState {
   readonly spare?: { readonly right: string | null; readonly left: string | null; readonly own?: Armed } | null;
   /** How far through a healing drink the player is, 0 to 1, the weapon put away for it; none while not drinking. */
   readonly drinking?: number | null;
-  /** The Fishing Rod's frame while a line is out (`rodFrames.ts`), the weapon put away for it; none without one. */
-  readonly rod?: { readonly record: number; readonly frame: number } | null;
+  /** The Fishing Rod's frame while a line is out (`rodFrames.ts`), and its skin (0 the plain rod), the weapon put away
+   *  for it; none without one. */
+  readonly rod?: { readonly record: number; readonly frame: number; readonly skin?: number } | null;
 }
 
 /** The faction, by its key, whose own colour each hand's weapon of a loadout wears; none for none. */

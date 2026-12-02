@@ -7,6 +7,8 @@ import {
   CLIPMAP_SECTORS,
   clipmapLevels,
   finestSpacing,
+  MORPH_SPAN,
+  morphOf,
   quadOrder,
   ringDraws,
   UNDER_FINER,
@@ -178,4 +180,42 @@ test('a view across the bearing where the sectors begin draws each ring in two r
     assert.equal(runs[0]?.[0], 0, 'one from the first sector on');
     assert.equal(runs[1]?.[1], round, 'one up to the last sector round the finer ring');
   }
+});
+
+test("a ring's edge has slid onto the next ring's grid wherever the eye stands", () => {
+  for (const [x, y] of [
+    [622_664.37, 357_500.81],
+    [1_234.5, 98_765.25],
+    [-3.2, 7.9],
+    [0.49, 0.51],
+  ] as const) {
+    for (const level of clipmapLevels(x, y, 0.25)) {
+      for (const side of [0, CLIPMAP_QUADS]) {
+        for (let along = 0; along <= CLIPMAP_QUADS; along += 8) {
+          const [east, south] = [
+            level.corner[0] + side * level.spacing - x,
+            level.corner[1] + along * level.spacing - y,
+          ];
+          assert.equal(morphOf(east, south, level.spacing), 1, `west or east edge at ${along}`);
+          assert.equal(morphOf(south, east, level.spacing), 1, `north or south edge at ${along}`);
+        }
+      }
+    }
+  }
+});
+
+test('a vertex slides onto the coarser grid smoothly as the eye walks, never in jumps as its ring steps', () => {
+  // A point 270 m north of where the walk begins, the eye walking south away from it a centimetre at a time, so it
+  // crosses the 8 m ring's sliding band over many of that ring's steps.
+  const [pointX, pointY, spacing] = [5_000, 4_730, 8];
+  const steepest = 0.01 / (MORPH_SPAN * (CLIPMAP_QUADS / 2) * spacing);
+  let before = morphOf(pointX - 5_000, pointY - 5_000, spacing);
+  let slid = 0;
+  for (let walked = 0.01; walked < 120; walked += 0.01) {
+    const now = morphOf(pointX - 5_000, pointY - (5_000 + walked), spacing);
+    assert.ok(Math.abs(now - before) <= steepest + 1e-9, `a jump of ${now - before} at ${walked.toFixed(2)} m`);
+    slid += Math.abs(now - before);
+    before = now;
+  }
+  assert.ok(slid > 0.5, 'it does slide across the band');
 });

@@ -185,20 +185,22 @@ never while a press is held. Each press is an ask the room answers.
   its left the display: the player's figure alone, its whole height, turning a view every 1.2 s through the forge's
   five views and their mirrors (still with less motion asked for), in the dye worn; no horse, which is the Mount
   slot's. The Character page's card for the button says so: "Emblem, Dye", and "Emblem and armour dye. Horse and barding
-  go in the Mount slot." At its right, under engraved headings counting what is kept, EMBLEM (five a row) and DYE (eight
-  a row), every one of the catalogues: kept pieces lit and worn with a click or Enter, the rest dim, each card saying
-  how it is had ("Sold by the Tailor from level 5.", "Found very rarely in the Lamplighters' packages."); the worn one
-  of each kind in brass with a brass corner. A dye's tile is its ramp over a cuirass; a barding's (the Mount slot's and
-  the Tack's) the horse's head and chest wearing it, cut from 4 to 16 texels over the bare horse's ears so a crest shows
-  and the head stays in. Hovering or focusing a dye shows it on the display before it is worn; after the pointer leaves,
-  a piece keeps its preview only if the keys focused it. The display keeps the figure's pictures without coat or
-  barding, and the barding tiles' horse pictures without the dyes, 96 at most, letting go of the least lately shown.
-  Escape goes back to the button. On a screen 800 px tall or less the tiles are 52 px, so every row shows at
-  1280 by 720.
+  go in the Mount slot." At its right, under engraved headings counting what is kept, EMBLEM (five a row), DYE (eight
+  a row) and ROD (the plain rod and the Angler's skins, its tile the rod in the skin's colours; a click asks to wear
+  one, [[Fishing]], "The Angler"), every one of the catalogues: kept pieces lit and worn with a click or Enter, the rest
+  dim, each card saying how it is had ("Sold by the Tailor from level 5.", "Found very rarely in the Lamplighters'
+  packages."); the worn one of each kind in brass with a brass corner. A dye's tile is its ramp over a cuirass; a
+  barding's (the Mount slot's and the Tack's) the horse's head and chest wearing it, cut from 4 to 16 texels over the
+  bare horse's ears so a crest shows and the head stays in. Hovering or focusing a dye shows it on the display before it
+  is worn; after the pointer leaves, a piece keeps its preview only if the keys focused it. The display keeps the
+  figure's pictures without coat or barding, and the barding tiles' horse pictures without the dyes, 96 at most, letting
+  go of the least lately shown. Escape goes back to the button. On a screen 800 px tall or less the tiles are 52 px, so
+  every row shows at 1280 by 720.
 - **The card.** An item's name (its set's and its kind's, "Portwatch Helm", or a named piece's own; [[Gear]],
   "Names") on its rarity's band, its kind, pips and element; its picture in a sunk well (its initials while there is
   none) beside its main number large and its lines (level, Prestige, where it was earned); its fight numbers as rows
-  ("The stats", below); its chosen traits, each its glyph and its short line, a cost's in the colour of a loss under it
+  ("The stats", below); a weapon's Craft or a module's intrinsic, then its chosen traits, each its glyph (an Atheric's
+  own node's for the first) and its short line, a cost's in the colour of a loss under it
   ([[A Hover Card's Perks Are Their Icon and a Short Line, and Plain Text's Growth Is a Square]]); its words. A carried
   piece's card, a ware's, a vault cell's and a letter's are set beside the piece worn in its own slot, a module's beside
   the module fitted, a horse's beside none (`wornFor`): the main number's change and each row's in green or red, and
@@ -233,9 +235,12 @@ never while a press is held. Each press is an ask the room answers.
   fading to the right over a rule of it. Under it, at the left, its words, upright and faint, over a rule; Attack or
   Defense large with its element's glyph and its Prestige under it, level with the middle of its rows beside it, or
   over them where the column has less than 340 px across beside the number for them (480 at the larger words); the
-  node grid, "Hold, Buy" and "Click, Choose" over it; and its perks (an Atheric's two first: its
-  intrinsic, marked always on, and its own node's perk, marked and dimmed until it is chosen, never listed twice; a
-  perk that gives and takes with its cost on a line of its own in the colour of a loss). That column is half the page
+  node grid, "Hold, Buy" and "Click, Choose" over it; and its perks. A weapon's Craft, its kind's or an Atheric's own,
+  heads them, its glyph 48 px (twice a perk's), its name, "Craft: always on" and its words whole, a rule under it
+  setting it apart from the rest ([[Every Weapon Type Has a Craft, and an Atheric's Own Replaces It]]; [[Gear]],
+  "Crafts"). An Atheric module's intrinsic heads them as a perk does, marked "Intrinsic: always on"; an Atheric's own
+  node's perk stands first of the rest, marked and dimmed until it is chosen, never listed twice; a perk that gives and
+  takes has its cost on a line of its own in the colour of a loss. That column is half the page
   across, 460 to 600 px (780 at the larger words), and scrolls, its foot fading into the page. At the right the item
   drawn large on a lit floor, as large as its place lets it stand whole, up to 760 px. Each node is a square tile of
   the kit's stone with its kind's glyph (an Atheric's own a square with square rays), never a circle: sunk while
@@ -244,7 +249,9 @@ never while a press is held. Each press is an ask the room answers.
   its glyph brass once bought; set in brass when chosen. Every node takes the pointer and the keys, locked or not, so
   its card says why. A node is bought by holding it and one bought is chosen by a click. A node hovered, or focused by
   the keys (over one under a resting pointer), that is not chosen shows on the rows what choosing it would change,
-  and the main number then shows no compare. Its card stands beside it: its name and its state (Chosen, Bought, Locked,
+  and the main number then shows no compare. The rows keep the room of the most any of the item's nodes would show
+  (Mend on hit, a finish's body rows), empty where they show none, so a node hovered never moves from under the
+  pointer. Its card stands beside it: its name and its state (Chosen, Bought, Locked,
   or "Not enough Aurem" in the colour of a loss where the player cannot pay; none where it can be bought), along its
   foot its press in a word ("Hold, Buy"; "Click, Choose"), its words, "Replaces" the perk chosen in its column, and
   until it is bought each thing it costs (Aurem, the item's fragments and Essence, its island's resource) with its

@@ -1,5 +1,5 @@
-//! The Atheric weapons' perks the room plays: each intrinsic and own node, the leaps, bursts and bites they strike,
-//! what they count, and that nothing chains from a chain.
+//! The Atheric weapons' perks the room plays: each one's own Craft and own node, the leaps, bursts and bites they
+//! strike, what they count, and that nothing chains from a chain.
 
 use super::CHAIN;
 use crate::foes::Foe;
@@ -93,14 +93,14 @@ fn landed(room: &mut Room, player: PlayerId, kind: BlowKind, foe: FighterId, ver
 }
 
 #[test]
-fn eleven_atheric_weapons_each_have_an_intrinsic_and_an_own_node_of_their_own() {
+fn eleven_atheric_weapons_each_have_a_craft_and_an_own_node_of_their_own() {
     let content = gear::catalogue::catalogue();
     let weapons: Vec<_> =
         content.items.iter().filter(|item| item.rarity == Rarity::Atheric && item.kind.weapon()).collect();
     assert_eq!(weapons.len(), 11);
     for weapon in weapons {
-        let intrinsic = weapon.intrinsic.as_deref().expect("an intrinsic");
-        assert!(content.trait_fits(intrinsic, weapon.kind, Some(&weapon.id), false), "{intrinsic} is {}'s", weapon.id);
+        let craft = weapon.craft.as_deref().expect("a Craft of its own");
+        assert!(content.trait_fits(craft, weapon.kind, Some(&weapon.id), false), "{craft} is {}'s", weapon.id);
         assert_eq!(weapon.layout.iter().map(Vec::len).collect::<Vec<_>>(), [3, 1, 2, 2], "{}'s grid", weapon.id);
     }
     assert!(content.trait_def("updraft").is_none(), "Updraft is gone");
@@ -129,7 +129,7 @@ fn the_perks_that_give_and_take_trim_two_numbers_one_each_way() {
 }
 
 #[test]
-fn an_atherics_intrinsic_is_on_while_it_is_worn_and_its_own_node_only_once_chosen() {
+fn an_atherics_craft_is_on_while_it_is_worn_and_its_own_node_only_once_chosen() {
     let (room, player, _) = room_with("the_reefwall", false, &[]);
     let trim = room.fighter(player).expect("in").trim;
     assert_eq!((trim.block_grace, trim.riposte), (15.0, 1.0), "Coral Guard, unbought Riptide");

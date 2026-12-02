@@ -56,6 +56,8 @@ pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
     let kinds = 0..fishing::fish().len();
     let fish = Some(builder.create_vector(&kinds.clone().map(|kind| catches.count(kind)).collect::<Vec<u16>>()));
     let fish_biggest = Some(builder.create_vector(&kinds.map(|kind| catches.biggest(kind)).collect::<Vec<u16>>()));
+    let skins: Vec<u16> = catches.skins.iter().filter_map(|id| gear::angler::skin_number(id)).collect();
+    let rod_skins = Some(builder.create_vector(&skins));
     // In a patrol, its entrances: x, y, the ground's height, the yaw and the model, each.
     let dungeons: Vec<f64> = room
         .entrances()
@@ -192,6 +194,7 @@ pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
         fish_biggest,
         rod: catches.rod,
         rod_skin: catches.rod_skin,
+        rod_skins,
         ..Default::default()
     };
     let args = crate::field_wire::with_patrol(&mut builder, room, found.patrol, args);

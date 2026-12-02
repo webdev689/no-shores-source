@@ -564,7 +564,9 @@ below).
   under the vitals, 24 px each (36 at the larger step) and 6 apart, and keep the vitals awake while one holds. A
   foe's debuffs (Expose, then Charge, or the Charge's immunity as a faded Charge) stand beside the bar of each of its
   plates, 24 px each: over a figure the row keeps its size as the plate shrinks with distance, so it never reads
-  smaller.
+  smaller. A weapon's Craft gives these statuses as any perk does (Concuss's and Stopping Power's Charge, Volley's
+  Expose); what a Craft counts or times itself (Agile's reach, Crescendo's chance, Rebuke's swing) is the room's and
+  shows nowhere ([[Gear]], "Crafts"; [[Every Weapon Type Has a Craft, and an Atheric's Own Replaces It]]).
 - **A bar's losses.** After a loss a strip holds where the bar stood for 0.55 s (1.2 s at most however the losses
   keep coming), then drains at 70% of the bar a second: on a vital it is the bar's own colour, faint; on a foe's or a
   ship's, pale. A frame that takes a real bite (1.5% of a vital, 0.5% of a foe's health, 1% of a hull) breaks the

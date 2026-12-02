@@ -325,13 +325,15 @@ impl Fighter {
     }
 
     /// Its raised guard's arc either side, the share of a blow it lets through, and the share of the blow's weight it
-    /// pays in Grace: a player's by their loadout's Mitigation, anyone else's by what the left hand holds.
+    /// pays in Grace: a player's by their loadout's Mitigation, anyone else's by what the left hand holds; its arc at
+    /// least what its gear's trim says (Broad Guard's).
     #[must_use]
     pub fn guard(&self) -> (f64, f64, f64) {
-        self.tiers().map_or_else(
+        let (arc, through, share) = self.tiers().map_or_else(
             || crate::tuning::guard_of(self.arms.off_hand),
             |tiers| tiers.mitigation.of(crate::tiers::GUARD),
-        )
+        );
+        (arc.max(self.trim.guard_arc), through, share)
     }
 
     /// The ticks from its swing's start to its blow landing, and to its end: a player's by their loadout's Speed, a

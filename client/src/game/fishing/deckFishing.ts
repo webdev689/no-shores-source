@@ -95,7 +95,8 @@ export class DeckFishing {
     const atRest = (room.ownShip?.pace ?? 1) === 0;
     const spot = deckSpot(deck, [body.x, body.y], yaw, atRest, room.fighting);
     const here = { feet: [body.x, body.y, body.z] as const, yaw, pitch: 0, mounted: false, social: false, pond: false };
-    const offered = fishing.offer({ ...here, rod: room.gearSent?.rod === true, able: use.able, menu: use.menu, spot });
+    const rod = { rod: room.gearSent?.rod === true, skin: room.gearSent?.rodSkin ?? 0 };
+    const offered = fishing.offer({ ...here, ...rod, able: use.able, menu: use.menu, spot });
     fishing.hold(use.held && offered !== null);
     return offered;
   }

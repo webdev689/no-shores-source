@@ -142,7 +142,7 @@ export interface Air {
  * How many metres of a line of sight `distance` long, from `fromM` to `toM` over the sea, the weather's fog lies
  * along: all of it while the eye is under the deck's base `topM`, and once the eye has risen to twice that only the
  * part under it, the share between eased, so from the Overworld's view over an island the land shows through the rain.
- * The water's shader keeps the same law (under_weather in waterCommon.ts).
+ * The water's shader keeps the same law (under_weather in air.ts).
  */
 export function underWeatherM(fromM: number, toM: number, distance: number, topM: number): number {
   const rise = Math.abs(toM - fromM);
@@ -154,7 +154,7 @@ export function underWeatherM(fromM: number, toM: number, distance: number, topM
 /**
  * How much of a light at `fromEye` (metres from the eye, up) reaches an eye `eyeHighM` over the sea through `air`: the
  * clear air's haze, and the weather's fog along the line under its top, thickest low down (by e every 60 m up). The
- * land and the sea are hazed by the same law (aerial in waterCommon.ts), so a bolt's foot fades as the sea under it
+ * land and the sea are hazed by the same law (aerial in air.ts), so a bolt's foot fades as the sea under it
  * does.
  */
 export function throughAir(eyeHighM: number, fromEye: Point, air: Air): number {

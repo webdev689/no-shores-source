@@ -13,22 +13,29 @@ import math
 from mathutils import Matrix
 
 import materials
+import rodskins
 from shapes import ellipsoid, loft, plate, tube_path
 
+# the rod in each of the Angler's skins (rodskins.py), straight and bowed under a fish, each a layer of its own
 LAYERS = ('stool', 'chest', 'cane', 'tray', 'yoke', 'balls', 'anvil', 'hammer', 'broom', 'snake_basket', 'bowl',
-          'bottle', 'book', 'flask', 'rod', 'rod_bent')
+          'bottle', 'book', 'flask', 'rod', *(f'rod_{skin}' for skin in rodskins.IDS),
+          'rod_bent', *(f'rod_bent_{skin}' for skin in rodskins.IDS))
 
 
 def materials_():
     """The props' own materials, by name (each graded in its own light, as an instrument is)."""
     return ('prop_wood', 'prop_darkwood', 'prop_iron', 'prop_pewter', 'prop_wicker', 'prop_straw', 'prop_snake',
             'prop_red', 'prop_yellow', 'prop_blue', 'prop_rope', 'prop_glass', 'prop_leather', 'prop_paper',
-            'prop_flaskglass', 'prop_draught', 'prop_cane', 'prop_cord')
+            'prop_flaskglass', 'prop_draught', 'prop_cane', 'prop_cord',
+            *(f'prop_{part}_{skin}' for skin in rodskins.IDS for part in ('cane', 'cord', 'fitting')))
 
 
 def palette():
     p = materials.plain
-    return {'prop_wood': p('prop_wood', (0.30, 0.18, 0.09), rough=0.8, spec=0.2),
+    skins = {}
+    for skin in rodskins.IDS:
+        skins.update(rodskins.materials(skin, f'prop_cane_{skin}', f'prop_cord_{skin}', f'prop_fitting_{skin}'))
+    return {**skins,'prop_wood': p('prop_wood', (0.30, 0.18, 0.09), rough=0.8, spec=0.2),
             'prop_darkwood': p('prop_darkwood', (0.16, 0.09, 0.05), rough=0.8, spec=0.2),
             'prop_iron': p('prop_iron', (0.16, 0.16, 0.17), metal=0.7, rough=0.45),
             'prop_pewter': p('prop_pewter', (0.45, 0.45, 0.46), metal=0.6, rough=0.35),
@@ -173,32 +180,38 @@ def flask(M):
 ROD = (2.2, 0.014, 0.003)   # the Fishing Rod's length, its butt's radius and its tip's
 
 
-def rod(M):
+def rod(M, skin=None):
     """The Fishing Rod as lifetools.py makes it for the first person, at a figure's size: a cord-wrapped grip over its
-    butt, an iron spool above it, and the cane tapering on to its tip."""
+    butt, an iron spool above it, and the cane tapering on to its tip; in one of the Angler's skins, its own."""
     length, butt, tip = ROD
-    cane = loft('rod_cane', (0, 0, 0), (0, 0, length), [(0, butt, butt), (0.2, butt * 0.8, butt * 0.8), (1, tip, tip)],
-                M['prop_cane'], subsurf=0)
-    grip = loft('rod_grip', (0, 0, 0.02), (0, 0, 0.42), [(0, butt * 1.5, butt * 1.5), (1, butt * 1.4, butt * 1.4)],
-                M['prop_cord'], subsurf=0)
-    spool = loft('rod_spool', (0, 0, 0.44), (0, 0, 0.5), [(0, butt * 2.4, butt * 2.4), (1, butt * 2.4, butt * 2.4)],
-                 M['prop_iron'], subsurf=0)
+    plain = {'cane': 'prop_cane', 'cord': 'prop_cord', 'fitting': 'prop_iron'}
+    own = (lambda part: M[f'prop_{part}_{skin}']) if skin else (lambda part: M[plain[part]])   # noqa: E731
+    named = f'rod_{skin}' if skin else 'rod'
+    cane = loft(f'{named}_cane', (0, 0, 0), (0, 0, length),
+                [(0, butt, butt), (0.2, butt * 0.8, butt * 0.8), (1, tip, tip)], own('cane'), subsurf=0)
+    grip = loft(f'{named}_grip', (0, 0, 0.02), (0, 0, 0.42),
+                [(0, butt * 1.5, butt * 1.5), (1, butt * 1.4, butt * 1.4)], own('cord'), subsurf=0)
+    spool = loft(f'{named}_spool', (0, 0, 0.44), (0, 0, 0.5),
+                 [(0, butt * 2.4, butt * 2.4), (1, butt * 2.4, butt * 2.4)], own('fitting'), subsurf=0)
     return [cane, grip, spool]
 
 
 ROD_BOW = 0.45   # how far a fish pulls the rod's tip off its straight line, metres
 
 
-def rod_bent(M):
+def rod_bent(M, skin=None):
     """The Fishing Rod bowed under a fish: its cane curving away toward the fish (-Y), its tip pulled down off the line
-    of its grip, as the first person's rod bows at the bite and the haul."""
+    of its grip, as the first person's rod bows at the bite and the haul; in one of the Angler's skins, its own."""
     length, butt, tip = ROD
-    cane = tube_path('rod_bent_cane', [(0, -ROD_BOW * (k / 8) ** 2, length * k / 8 * (1 - 0.08 * (k / 8) ** 2))
-                                       for k in range(9)], (butt + tip) / 2, M['prop_cane'], subsurf=0)
-    grip = loft('rod_bent_grip', (0, 0, 0.02), (0, 0, 0.42), [(0, butt * 1.5, butt * 1.5), (1, butt * 1.4, butt * 1.4)],
-                M['prop_cord'], subsurf=0)
+    plain = {'cane': 'prop_cane', 'cord': 'prop_cord', 'fitting': 'prop_iron'}
+    own = (lambda part: M[f'prop_{part}_{skin}']) if skin else (lambda part: M[plain[part]])   # noqa: E731
+    named = f'rod_bent_{skin}' if skin else 'rod_bent'
+    bow = [(0, -ROD_BOW * (k / 8) ** 2, length * k / 8 * (1 - 0.08 * (k / 8) ** 2)) for k in range(9)]
+    cane = tube_path(f'{named}_cane', bow, (butt + tip) / 2, own('cane'), subsurf=0)
+    ring = [(0, butt * 1.5, butt * 1.5), (1, butt * 1.4, butt * 1.4)]
+    grip = loft(f'{named}_grip', (0, 0, 0.02), (0, 0, 0.42), ring, own('cord'), subsurf=0)
     ring = [(0, butt * 2.4, butt * 2.4), (1, butt * 2.4, butt * 2.4)]
-    spool = loft('rod_bent_spool', (0, 0, 0.44), (0, 0, 0.5), ring, M['prop_iron'], subsurf=0)
+    spool = loft(f'{named}_spool', (0, 0, 0.44), (0, 0, 0.5), ring, own('fitting'), subsurf=0)
     return [cane, grip, spool]
 
 
@@ -223,7 +236,11 @@ def book(M):
 def build_all():
     """Every prop's objects, hidden, by name: {prop: [object]}."""
     M = palette()
-    out = {name: globals()[name](M) for name in LAYERS}
+    def made(name):   # a rod's layer in a skin by its name's tail: `rod_driftwood`, `rod_bent_driftwood`
+        if name.startswith('rod_bent'):
+            return rod_bent(M, name[len('rod_bent_'):] or None)
+        return rod(M, name[len('rod_'):]) if name.startswith('rod_') else globals()[name](M)
+    out = {name: made(name) for name in LAYERS}
     for obs in out.values():
         for ob in obs:
             ob.hide_render = True

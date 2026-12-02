@@ -20,6 +20,7 @@ import fparm  # noqa: E402
 import fpguns  # noqa: E402
 import fptorch  # noqa: E402
 import lifetools  # noqa: E402
+import rodskins  # noqa: E402
 
 OWN = ('axehead', 'rodwood', 'cord', 'line')
 CLASSES = {'rodwood': 1, 'cord': 1, 'line': 1}
@@ -81,21 +82,54 @@ def posed(v, pose, S):
 
 
 def palette():
-    """The rod's own materials (lifetools.py): the cane, the grip's cord and the line; its iron the axe's."""
+    """The rod's own materials (lifetools.py): the cane, the grip's cord and the line; its iron the axe's. In one of the
+    Angler's skins (the shape's `rod_skin`), its cane, cord and iron in the skin's own (rodskins.py)."""
+    import fpmodel
     own = lifetools.palette()
-    return {name: own[name] for name in ('rodwood', 'cord', 'line')}
+    plain = {name: own[name] for name in ('rodwood', 'cord', 'line')}
+    skin = fpmodel.SHAPE.get('rod_skin', 'plain')
+    if skin == 'plain':
+        return plain
+    # lit as the fitter lights every material (fpmodel._diffuse), so the grade maps its light, not a sheen's
+    own = rodskins.materials(skin, 'rodwood', 'cord', 'axehead')
+    return {**plain, **{name: fpmodel._diffuse(made) for name, made in own.items()}}
 
 
 def variants(rec):
-    return ('plain',)
+    """The plain rod, then each of the Angler's skins."""
+    return ('plain', *rodskins.IDS)
 
 
 def set_variant(S, variant):
-    pass
+    S['rod_skin'] = variant
+
+
+def variant_grade(variant):
+    """A skin's cane, grip and fittings graded onto its own colours (content/fishing/angler.json): the cane's and the
+    grip's each channel mapped from the plain rod's raw light, share for share, onto a ramp from under a third of its
+    colour in the shade to a little over it in the light; the fittings a metal in their own colours at the iron's
+    brightness. The plain rod keeps the archive's grade."""
+    if variant == 'plain':
+        return {}
+    import json
+    table = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'RODHELD-grade.json')))
+    skin = rodskins.skin_of(variant)
+    wood = table['rodwood']['rgb'][0][0]
+
+    def ramp(src, colour):
+        srgb = [int(colour[k:k + 2], 16) / 255 for k in (1, 3, 5)]
+        share = [k / (len(src) - 1) for k in range(len(src))]
+        return {'rgb': [[src, [round(min(255.0, 255 * c * (0.3 + 1.1 * s)), 2) for s in share]] for c in srgb]}
+    srgb = [int(skin['fittings'][k:k + 2], 16) for k in (1, 3, 5)]
+    # its fittings a metal in their own colours at the iron's brightness, as elven gold is
+    shine = [[round(c * 0.15) for c in srgb], [round(c * 0.8) for c in srgb], [min(255, round(c * 1.25)) for c in srgb]]
+    fittings = {**table['axehead'], 'colours': [[0, 128, 255], shine]}
+    return {'rodwood': ramp(wood, skin['cane']), 'cord': ramp(wood, skin['grip']), 'axehead': fittings}
 
 
 def object_name(rec, variant):
-    return 'Rod'
+    """`Rod`, and a skin's `Rod<Skin>` (`brass_bound` as `RodBrassBound`)."""
+    return 'Rod' + ('' if variant == 'plain' else ''.join(word.capitalize() for word in variant.split('_')))
 
 
 def record_name(rec, r, variant):

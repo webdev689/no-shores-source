@@ -17,7 +17,7 @@ owner can change any of them.
 | A narrow view | Where health's bar cannot stand 150 px long beside the compass, the compass's column stands under the vitals, which take half the view | The Test Ground's view between its panels; the two never meet |
 | Words on the vitals | None on health and stamina; poise says Iron, Staggered or Open beside its bar. A screen reader reads each as a meter (replaced in part by [[Grace as Claude Builds It]]) | The picture's bars carry no words |
 | The vitals' warnings | Health at a quarter or less flashes its frame to blood, stamina's frame lights white for a press with none, and poise's frame turns brass while open (replaced in part by [[Grace as Claude Builds It]]) | DFO's Enhanced HUD's warnings, kept from the window |
-| The buffs | In a row under the vitals, 24 px each (36 at the larger step) | They stood over the window's health before |
+| The buffs | In a row under the vitals, 24 px each (36 at the larger step) (replaced in part by [[Buffs and Debuffs Show in Full Detail]]) | They stood over the window's health before |
 | The Anima | Its icon in a diamond 68 px across (102 at the larger step), lit from the bottom a row at a time as it charges, glowing once full | The super's diamond in the second picture |
 | The Tenets | Each icon in a ring 44 px across (66), a dark wedge over it sweeping away clockwise as it recharges, its last 9 seconds counted in it, the ring lit once ready | The abilities' circles in the second picture |
 | The Arts' keys | R, Q and G on keycaps under their icons | The second picture's buttons under each |
@@ -29,3 +29,6 @@ owner can change any of them.
 | The display's words | Every word that stands still on the screen is a whole step of the face's 11 px grid: the compass's cardinals 22 px and its other points 11; the boss bar's name and the plates' level squares 22; the soft lock's name 11 | Pixelify Sans draws sharp only at those steps |
 | What moved for them | On foot the place's name and the status line stand at the top right; the company under the vitals; the prompt for E and the hints over the Arts and weapons; the keys' line wraps short of the Acquired feed; an arrow to a threat off the screen stands below the vitals or above the Arts and weapons | Nothing covers another ([[Interface]]) |
 | The compass | 520 px wide, or 60% of the view the display stands over (not the whole window), so it fits between the Test Ground's panels; past 1440p its column, with the boss bar and the target's plate, stands at twice its size, and the status line keeps clear of it and under the doubled boss bar | It must fit beside the vitals there too, and stand at the size of everything round it |
+
+Replaced in part by [[Buffs and Debuffs Show in Full Detail]]: the player's buffs and debuffs each show as a line
+under the vitals, in full detail.

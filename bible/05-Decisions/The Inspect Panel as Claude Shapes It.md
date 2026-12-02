@@ -59,3 +59,6 @@ under "Perks".
 Replaced in part by [[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]: a weapon's rows lead with its
 four tiered stats, by their numbers: Melee Damage, Speed, Reach and Mitigation; Ranged Damage (the
 aimed shot), Range, Ammo and Reload, then the quick shot; Speed and Reload in seconds.
+
+Replaced in part by [[Every Weapon Type Has a Craft, and an Atheric's Own Replaces It]]: every weapon's Craft, its
+type's or an Atheric's own, heads the item page's perks, not only an Atheric's intrinsic.

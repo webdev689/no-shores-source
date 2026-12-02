@@ -16,6 +16,8 @@ export interface SeenAngler {
   readonly sizeCm: number;
   readonly trophy: boolean;
   readonly record: boolean;
+  /** The rod's skin it is cast with (0 the plain rod), which its rod and float are drawn in. */
+  readonly skin: number;
 }
 
 /** What a snapshot on land says of the lines: every one out or just ended. */
@@ -38,6 +40,7 @@ export function anglersOf(snapshot: Snapshot): AnglersPart {
       sizeCm: angler.sizeCm(),
       trophy: angler.trophy(),
       record: angler.record(),
+      skin: angler.skin(),
     });
   }
   return { anglers };

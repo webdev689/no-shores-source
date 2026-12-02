@@ -75,7 +75,11 @@ test('a card names the item and its kind, its main number, its chosen traits, an
   assert.deepEqual(helm.rows.at(-1), ['From', 'The Stormcallers'], 'its faction named whole, with its article');
   const module = cardOf(item({ id: 12, kind: 25, rarity: 2, level: 20, bucket: 8, source: 4 }));
   assert.ok(!module.rows.some(([label]) => label === 'From'), 'a ship’s module keeps no look of a content');
-  assert.equal(card.traits.length, 1, 'its chosen trait');
+  assert.deepEqual(
+    card.traits.map((trait) => trait.name),
+    ['Agile', 'Weighted'],
+    "its kind's Craft, then its chosen trait",
+  );
   assert.deepEqual(card.compare, { replaces: 'Harbourwarden', rows: [{ label: 'Attack', from: 248, to: 260 }] });
   assert.equal(cardOf(worn, worn).compare, null, 'no comparing a piece with itself');
 });
@@ -269,8 +273,8 @@ test("a Hard Breach piece's card shows its perks at their Forged grade, marked F
   };
   const piece = (hard: boolean) =>
     item({ rarity: 3, level: 20, source: 6, breach: true, hard, columns: [breachPerk], chosen: [0] });
-  const [plain] = cardOf(piece(false)).traits;
-  const [forged] = cardOf(piece(true)).traits;
+  const [, plain] = cardOf(piece(false)).traits;
+  const [, forged] = cardOf(piece(true)).traits;
   assert.equal(plain?.words, 'Blows and shots on an Exposed foe strike 15% harder.');
   assert.equal(plain?.note, undefined);
   assert.equal(forged?.words, 'Blows and shots on an Exposed foe strike 20% harder.');

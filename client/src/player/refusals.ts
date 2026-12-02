@@ -111,6 +111,7 @@ const REFUSALS: Readonly<Record<number, string>> = {
   198: 'No chart marks this place.',
   199: 'Nothing buried here.',
   200: 'You hold three charts.',
+  204: 'Not enough fish.',
 };
 
 /** What a room's answer to an ask says: nothing for done. */
