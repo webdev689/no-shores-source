@@ -18,7 +18,7 @@ import { BAR_TONES } from '../plus/barFrame.ts';
 import type { BannerTone } from '../combat/publicBanner.ts';
 import { footer, header, hudPress, ruleUnder, said } from './hudParts.ts';
 import { cardWords, noticeCard, PIPS, pipNode } from './noticeCard.ts';
-import { platePicture, plateTall } from './phonePlate.ts';
+import { onPlate, platePicture, plateTall } from './phonePlate.ts';
 import { promptFloat } from './usePrompt.ts';
 import type { ShipPanel } from './shipPanel.ts';
 import type { Fallen } from './footRevive.ts';
@@ -290,14 +290,14 @@ export function offerNode(ui: Interface, id: string, words: string, take: () => 
     const said = {
       text: { words, size: 1, edge: 'shadow', edgeColour: '#000', balance: true, align: 'center' },
     } as const;
-    return {
+    const placed: Node = {
       ...plate,
       role: undefined,
-      picture: platePicture(true),
       maxWidth: promptOf(ui.size.width, ui.size.height).most,
       float: { ...float, y: (float.y ?? 0) - rise },
       children: [said],
     };
+    return onPlate(placed, platePicture(true));
   }
   return {
     float: { to: 'screen', at: [0.5, 1], anchor: [0.5, 1], y: -94 },

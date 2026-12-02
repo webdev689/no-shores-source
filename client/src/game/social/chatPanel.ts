@@ -8,7 +8,7 @@ import { safeSizeOf } from '../../ui/safeArea.ts';
 import { screenKeysTall } from '../../ui/screenKeys.ts';
 import { PHONE } from '../../player/phone.ts';
 import { PHONE_EDGE } from '../../player/phoneLayout.ts';
-import { platePicture, plateTall } from '../phonePlate.ts';
+import { onPlate, platePicture, plateTall } from '../phonePlate.ts';
 import type { Interface } from '../../ui/ui.ts';
 import { TONES } from '../../plus/tones.ts';
 import { type Channel, LINE_MOST } from '../../../../server/accounts/chatLaw.ts';
@@ -208,18 +208,20 @@ export class ChatPanel {
       width: 'grow',
       text: { words: lineSpans(logged, relation), edge: 'shadow', edgeColour: '#000' },
     }));
-    const plate = (id: string, words: string, label: string): Node => ({
-      id,
-      press: true,
-      label,
-      minWidth: 88,
-      minHeight: tall,
-      padding: [6, 16],
-      alignX: 'center',
-      alignY: 'center',
-      picture: platePicture(false),
-      children: [{ text: { words, edge: 'shadow', edgeColour: '#000', wrap: false } }],
-    });
+    const plate = (id: string, words: string, label: string): Node =>
+      onPlate(
+        {
+          id,
+          press: true,
+          label,
+          minWidth: 88,
+          minHeight: tall,
+          padding: [6, 16],
+          alignX: 'center',
+          children: [{ text: { words, edge: 'shadow', edgeColour: '#000', wrap: false } }],
+        },
+        platePicture(false),
+      );
     const { words } = CHANNEL[this.channel];
     const channel = plate(CHANNEL_PRESS, words, `Channel: ${words}, tap for the next`);
     const close = plate(CLOSE_PRESS, 'Close', 'Close the chat');

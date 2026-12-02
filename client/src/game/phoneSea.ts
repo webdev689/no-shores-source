@@ -13,7 +13,7 @@ import { PHONE } from '../player/phone.ts';
 import { safeOf, topButtonsOf } from '../player/phoneLayout.ts';
 import { keptOffPhone } from '../combat/phoneThreats.ts';
 import { CARD_GLASS, CARD_LINE } from './noticeCard.ts';
-import { PLATE_TALL, PLATE_TALL_LARGE, platePicture } from './phonePlate.ts';
+import { onPlate, PLATE_TALL, PLATE_TALL_LARGE, platePicture } from './phonePlate.ts';
 import { type Spot, stickZoneOf } from '../player/touch.ts';
 import type { Child, Node } from '../ui/node.ts';
 import type { Box } from '../ui/quads.ts';
@@ -209,7 +209,7 @@ function buttonNode(ui: Interface, presses: FingerPresses, button: PhoneButton, 
     padding: [6, 10],
   });
   const picture = platePicture(!!button.primary, null, look);
-  return { ...pressed, role: undefined, picture, opacity: disabled ? UNABLE : 1 };
+  return onPlate({ ...pressed, role: undefined, opacity: disabled ? UNABLE : 1 }, picture);
 }
 
 /** How many buttons stand abreast: as many as fit, to three, between the stick's zone and the view's far edge; one

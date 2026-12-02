@@ -67,6 +67,14 @@ export function platePicture(lit: boolean, share: number | null = null, look: Di
   };
 }
 
+/** `node` on a plate drawn as `picture`, over its whole box: a node's picture is drawn inside its padding, so the
+ *  padding, the gap and the children stand on a node within. */
+export function onPlate(node: Node, picture: Picture): Node {
+  const { padding, gap, direction, children, text, ...outer } = node;
+  const inner: Node = { padding, gap, direction, alignX: outer.alignX, alignY: 'center', text, children };
+  return { ...outer, alignY: 'center', picture, children: [inner] };
+}
+
 /** A plate `tall` high holding `children` across its middle, `width` wide (its words' own where none); lit where
  *  offered first, a hold's `share` traced round it. */
 export function plateNode(
@@ -79,14 +87,13 @@ export function plateNode(
     readonly look?: DiscLook;
   } = {},
 ): Node {
-  return {
+  const plate: Node = {
     ...(look.width !== undefined && { width: look.width }),
     minHeight: tall,
     alignX: 'center',
-    alignY: 'center',
     gap: 8,
     padding: [6, 14],
-    picture: platePicture(look.lit ?? false, look.share ?? null, look.look),
     children: [...children],
   };
+  return onPlate(plate, platePicture(look.lit ?? false, look.share ?? null, look.look));
 }
