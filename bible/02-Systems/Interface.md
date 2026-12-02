@@ -541,7 +541,7 @@ below).
   picture (see "Pictures" below) in a 116 by 36 px box (164 by 52 at the larger step), laid level with its point or
   muzzle to the right (`combat/weaponPicture.ts`), grown by whole pixels at the screen's own ratio where that keeps
   most of its size. A Ranged weapon's shots stand large
-  over its capacity ("9 / 12"; at none a large 0 in the loss colour with "No ammo" small beside it); a Melee one's
+  over its capacity ("9 / 10"; at none a large 0 in the loss colour with "No ammo" small beside it); a Melee one's
   name is in its rarity's colour, and a weapon whose picture has not come (still drawing, or none to be had) says its
   name instead. Under it stands the other loadout's weapon, in an 80 by 22 px box (112 by 32), with its key as bound now
   (1 or 2 at first; the pad's button, drawn on the cap, while the pad was played last) and its own shots. A weapon with

@@ -19,6 +19,7 @@ pub mod sight;
 pub mod status;
 pub mod step;
 pub mod strike;
+pub mod tiers;
 pub mod trim;
 pub mod tuning;
 pub mod turn;

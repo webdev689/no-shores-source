@@ -48,7 +48,12 @@ pub(crate) fn shoot(next: &mut Fighter, shot: Shot) -> Happening {
     next.kept.shoot = 0;
     let right = shot.ranged == Ranged::DoublePistolet && !next.fired_right;
     next.fired_right = right;
-    let reload = if right { f64::from(BRACE_GAP) } else { f64::from(shot_numbers(shot.ranged).3) * next.trim.reload };
+    let reloads = if next.is_player() {
+        crate::tiers::ranged_tiers(shot.ranged).reload.of(crate::tiers::RELOAD)
+    } else {
+        shot_numbers(shot.ranged).3
+    };
+    let reload = if right { f64::from(BRACE_GAP) } else { f64::from(reloads) * next.trim.reload };
     next.action = Action::Reload { left: reload.round().max(1.0) as u32 };
     next.aim = crate::sight::bearing([0.0, 0.0], [shot.velocity[0], shot.velocity[1]]);
     Happening::Loosed(shot)

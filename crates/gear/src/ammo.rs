@@ -35,15 +35,14 @@ pub fn full() -> u16 {
     AMMO_FULL
 }
 
-/// The shots a Ranged kind carries; none for any other kind.
+/// The shots a Ranged kind carries, by its Ammo tier (`combat::tiers::AMMO`: Low 10, Balanced 16, High 30); none for
+/// any other kind.
 #[must_use]
 pub fn capacity(kind: Kind) -> Option<u16> {
     match kind {
         Kind::Bow => Some(30),
-        Kind::Crossbow => Some(15),
-        Kind::Pistolet => Some(12),
-        Kind::DoublePistolet => Some(18),
-        Kind::Thunderlock => Some(8),
+        Kind::Crossbow | Kind::DoublePistolet => Some(16),
+        Kind::Pistolet | Kind::Thunderlock => Some(10),
         _ => None,
     }
 }

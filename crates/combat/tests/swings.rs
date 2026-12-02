@@ -3,7 +3,7 @@
 
 mod common;
 
-use combat::arms::{OffHand, PAIR_DAMAGE, WeaponClass, foe_swing_ticks, pair_swing_ticks, swing_ticks};
+use combat::arms::{Arms, OffHand, WeaponClass, foe_swing_ticks, swing_ticks};
 use combat::fighter::{Action, Swing};
 use combat::strike::{struck, weapon_reach};
 use combat::{CombatInput, Happening, Intent, Stroke, Surroundings, step_fighter};
@@ -72,17 +72,19 @@ fn a_foes_swing_takes_seven_eighths_of_the_laws_time_a_players_three_quarters() 
 }
 
 #[test]
-fn a_players_pair_comes_round_in_four_fifths_of_its_lone_weapons_time_each_blow_nine_tenths_and_a_foes_as_lone() {
-    assert_eq!(pair_swing_ticks(WeaponClass::Sword), (14, 36), "a sword's 18 and 45 at four fifths");
+fn a_players_pair_swings_and_strikes_by_its_loadouts_tiers_and_a_foes_as_its_lone_weapon() {
     let mut striker = player_at(0.0, 0.0);
     let (_, happenings) = run(striker, swinging(0.0, Stroke::Up), 1, None);
     let Some(Happening::Swung(attack)) = happenings.first().map(|(_, happening)| *happening) else { panic!("a swing") };
     let lone = combat::judge::swing_blow(1, &striker, &attack, 2).damage;
     striker.arms.off_hand = OffHand::Weapon;
-    let paired = combat::judge::swing_blow(1, &striker, &attack, 2).damage;
-    assert!((paired - lone * PAIR_DAMAGE).abs() < 1e-9, "{paired} against {lone}");
+    assert_eq!(combat::judge::swing_blow(1, &striker, &attack, 2).damage, lone, "Double Swords rate as a Sword");
+    assert_eq!(striker.swing_ticks(), (18, 45));
+    // Double Daggers: Low damage, High speed.
+    striker.arms.melee = WeaponClass::Dagger;
+    assert_eq!(combat::judge::swing_blow(1, &striker, &attack, 2).damage, 10.0);
     let (_, happenings) = run(striker, swinging(0.0, Stroke::Up), 1, None);
-    assert!(matches!(happenings.first(), Some((_, Happening::Swung(attack))) if attack.end == 36), "a player's pair");
+    assert!(matches!(happenings.first(), Some((_, Happening::Swung(attack))) if attack.end == 36), "High speed");
     let mut foe = foe_at(0.0, 0.0, 0.0);
     let foes_lone = combat::judge::swing_blow(1, &foe, &attack, 2).damage;
     foe.arms.off_hand = OffHand::Weapon;
@@ -164,7 +166,7 @@ fn a_blow_strikes_every_foe_its_arc_and_reach_hold_the_locks_target_first_then_t
 }
 
 #[test]
-fn a_players_weapon_reaches_a_tenth_further_than_a_foes_and_bare_fists_as_far() {
+fn a_players_weapon_reaches_as_its_reach_tier_a_foes_as_its_class_and_bare_fists_alike() {
     let attack = combat::fighter::Attack {
         stroke: Stroke::Down,
         elapsed: 24,
@@ -173,7 +175,8 @@ fn a_players_weapon_reaches_a_tenth_further_than_a_foes_and_bare_fists_as_far() 
         swing: Swing::Plain,
         left_hand: false,
     };
-    // A chop reaches the weapon's reach and a body's radius: 2.15 m in a foe's hands, 2.33 m in a player's.
+    // A chop reaches the weapon's reach and a body's radius: 2.15 m in a foe's hands, 2.35 m in a player's (a
+    // Sword's Balanced reach).
     let foe_struck = foe_at(0.0, -2.25, core::f64::consts::PI);
     assert_eq!(
         struck(1, &player_at(0.0, 0.0), &attack, &[(2, foe_struck)], &[], &Flat),
@@ -191,9 +194,11 @@ fn a_players_weapon_reaches_a_tenth_further_than_a_foes_and_bare_fists_as_far() 
         vec![2],
         "and reaches nearer in"
     );
-    assert!((weapon_reach(WeaponClass::Greatsword, true) - 2.3 * 1.1).abs() < 1e-12);
-    assert_eq!(weapon_reach(WeaponClass::Greatsword, false), 2.3);
-    assert_eq!(weapon_reach(WeaponClass::Fists, true), weapon_reach(WeaponClass::Fists, false));
+    let held = |melee| Arms { melee, ranged: None, off_hand: OffHand::Empty };
+    assert_eq!(weapon_reach(held(WeaponClass::Greatsword), true), 2.0, "the Greatsword's Balanced reach");
+    assert_eq!(weapon_reach(held(WeaponClass::Greatsword), false), 2.3);
+    assert_eq!(weapon_reach(held(WeaponClass::Warhammer), true), 2.6, "Very High");
+    assert_eq!(weapon_reach(held(WeaponClass::Fists), true), weapon_reach(held(WeaponClass::Fists), false));
 }
 
 #[test]

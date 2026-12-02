@@ -308,3 +308,6 @@ Replaced in part by [[Ranged Picks Off and Melee Kills, After Vermintide]]: a bo
 
 A Relic slot (the owner dropped it); Arts beyond the three; a separate greatsword picture; spells against other
 players.
+
+Replaced in part by [[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]: a player's loadout strikes,
+swings, reaches and guards by its tiers, a greatsword and a double pistolet among them.

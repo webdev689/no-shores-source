@@ -269,17 +269,20 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   `trim_of` makes of a player's worn gear), so a page and play agree to the bit; a test steps a fighter holding each
   weapon's stroke or trigger and holds the rates to it. Damage is a player's on a foe of level 0, half again as the
   room strikes a foe (`PLAYER_HARM`), before the Attack and the levels weigh it. A Melee loadout's: a diagonal blow's
-  damage (a pair's at its pair's share), blows a second, how far the blow reaches from the feet to a body's middle, the
-  Grace it takes from a foe and the Grace a blow it lands mends. A Ranged one's: a quick shot's damage (three fifths of
-  its weapon's, a bow's two fifths) and a full draw's, shots a second (the tick a reload ends begins nothing, so the
-  next shot comes a tick after it; a pair of pistolets fires twice, the left a brace's gap and a tick after the right,
-  then reloads), the Grace a shot takes (its weight's alone), the shots it carries (`ammo::capacity`), how fast an arrow
-  or a bolt flies (a ball at once) and the share of the pace kept aiming. How either is held: a hand free (the page says
-  nothing of it), a shield, a pair, or both hands (a two-handed blade, a bow, a crossbow, a thunderlock). Any item's
-  body numbers, which armour shows: the Grace mended a second resting, what a perfect dodge mends, the Grace held before
-  a fell and a healing charge's share; a weapon's with its finish's trims while it is drawn. The browser asks them of
-  the room's module (`fighter_item_stats`), as it predicts the player's fighter; an Atheric's intrinsic counts only at
-  its catalogue entry's rarity, as the room counts it.
+  damage, blows a second and the seconds a swing takes, the weapon's own reach, the
+  share of a blow its raised guard stops, the Grace it takes from a foe and the Grace a blow it lands mends. A Ranged
+  one's: a quick shot's damage (half its aimed shot's) and a full draw's, how far its shot strikes whole, the seconds
+  from one shot to the next (a pair of pistolets', once both have fired), shots a second (the tick a reload ends
+  begins nothing, so the next shot comes a tick after it; a pair of pistolets fires twice, the left a brace's gap and a
+  tick after the right, then reloads), the Grace a shot takes (its weight's alone), the shots it carries
+  (`ammo::capacity`), how fast an arrow or a bolt flies (a ball at once) and the share of the pace kept aiming, each
+  by its loadout's tiers, whose words the page never shows
+  ([[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]). How either is
+  held: a hand free (the page says nothing of it), a shield, a pair, or both hands (a two-handed blade, a bow, a
+  crossbow, a thunderlock). Any item's body numbers, which armour shows: the Grace mended a second resting, what a
+  perfect dodge mends, the Grace held before a fell and a healing charge's share; a weapon's with its finish's trims
+  while it is drawn. The browser asks them of the room's module (`fighter_item_stats`), as it predicts the player's
+  fighter; an Atheric's intrinsic counts only at its catalogue entry's rarity, as the room counts it.
 - **Items as themselves.** A Boss's kill always leaves each player who struck it an item, not sealed, and a Miniboss's
   35 times in 100, each beside its Vestige and by a roll of its own, raised by the tier as the Vestige is
   (`vestige::found_items`, `loot_kill`). It is made as a Vestige of its rank's colours, opened, would make it, for any
@@ -388,7 +391,7 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   pistolet or thunderlock (`gear::kinds`). A loadout is one item, however many hands it fills: one Attack, one element,
   one set of perks. A Vestige for Melee opens to any Melee kind, evenly, and one for Ranged to any Ranged.
 - **How each fights** ([[Combat]], `room::power::loadout_arms`). A pair's blows take turns between its two blades or
-  maces, coming round faster than the lone weapon's, each a little lighter; an "& Shield" holds its weapon with a shield
+  maces, at its own Speed and Damage tiers ([[Combat]]); an "& Shield" holds its weapon with a shield
   that blocks as a shield does (80 degrees, and shots); a lone sword, mace or flail, or a pistolet, leaves the left hand
   free for a torch; the Great Axe fights as the axe; the Greatsword is its own, a sword held on its hilt in both hands;
   a double pistolet fires right, then left, before one long reload.
@@ -722,8 +725,9 @@ are not among them: a keeper is reached across their counter, and the marks over
 
 ## Ammo
 
-- **Capacity.** A Ranged loadout carries shots: a bow 30, a crossbow 15, a pistolet 12, a double pistolet 18, a
-  thunderlock 8 (`gear::ammo`, [[Ranged Picks Off and Melee Kills, After Vermintide]]). The character keeps the
+- **Capacity.** A Ranged loadout carries shots by its Ammo tier: a bow 30, a crossbow and a double pistolet 16, a
+  pistolet and a thunderlock 10 (`gear::ammo`, [[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]; a
+  room test holds them to `combat::tiers::AMMO`). The character keeps the
   ammunition as a share of the full capacity, in 720 parts every capacity divides, so another Ranged weapon worn keeps
   the same share; a save with no ammunition kept reads full.
 - **Spent.** Each shot spends one shot's parts; at none the weapon will not fire ([[Combat]], "Shots"). Foes never run

@@ -29,7 +29,7 @@ use combat::arms::stroke_shape;
 use combat::fighter::Action;
 use combat::sight::{apart, bearing, clear_line, off, wrap};
 use combat::strike::reach_of;
-use combat::tuning::{ATTACK_PACE, BODY_RADIUS, guard_of};
+use combat::tuning::{ATTACK_PACE, BODY_RADIUS};
 use combat::{CombatInput, Stroke};
 use core::f64::consts::{FRAC_PI_2, PI};
 use movement::blocks::blocking_at;
@@ -434,7 +434,7 @@ fn open_side(here: &Here<'_, '_>, sight: &Sight) -> f64 {
 
 /// Whether its target's guard is raised and faces it, so a swing from here would be blocked.
 fn guard_toward(here: &Here<'_, '_>, sight: &Sight) -> bool {
-    let (arc, _, _) = guard_of(sight.fighter.arms.off_hand);
+    let (arc, _, _) = sight.fighter.guard();
     let toward_me = bearing([sight.fighter.body.x, sight.fighter.body.y], here.at());
     sight.fighter.guarding().is_some() && off(sight.fighter.aim, toward_me) <= arc
 }

@@ -35,12 +35,12 @@ pub const FISSURE_MINUTE: u32 = 15_000;
 pub const RAID_MINUTE: u32 = 15_015;
 const MOST_TICKS: u32 = 9 * 3_600;
 /// Both tests hold these values; a change to the events, the foes or the fight changes them in both, on purpose.
-pub const FISSURE_HASH: &str = "9827ed7f";
+pub const FISSURE_HASH: &str = "cd359463";
 pub const RAID_HASH: &str = "21193be9";
 /// Where each stood as its result first showed, which a change to the fingerprint must account for: the tick, its
 /// stage (the Warden's; Marrow's wave) and its progress (the shards set; the stores' health left, per mille). The
 /// players' swings take the room's chain whatever stroke is asked (`room::chain`).
-pub const FISSURE_ENDED: [u32; 3] = [13_478, 2, 28];
+pub const FISSURE_ENDED: [u32; 3] = [12_738, 2, 28];
 pub const RAID_ENDED: [u32; 3] = [28_800, 4, 1_000];
 /// A player strikes a foe within this, squared, swinging every SWING_EVERY ticks; walks to a point to within GOT.
 const STRIKE: f64 = 1.5 * 1.5;

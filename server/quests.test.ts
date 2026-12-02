@@ -124,7 +124,7 @@ class Walker {
   sequence = 0;
   quests: Quests | null = null;
   readonly kept = new SnapshotKeeper();
-  foes: readonly { readonly x: number; readonly y: number }[] = [];
+  foes: readonly { readonly id: number; readonly x: number; readonly y: number }[] = [];
 
   readonly door: RoomDoor;
   readonly player: number;
@@ -148,7 +148,8 @@ class Walker {
       this.quests = questsOf(this.door.gear(this.player)) ?? this.quests;
       const read = readFromRoom(this.door.snapshot(this.player));
       const message = read?.kind === 'snapshot' ? this.kept.whole(read) : null;
-      if (message) this.foes = message.foes.map((foe) => ({ x: foe.glance[0] ?? 0, y: foe.glance[1] ?? 0 }));
+      if (message)
+        this.foes = message.foes.map((foe) => ({ id: foe.id, x: foe.glance[0] ?? 0, y: foe.glance[1] ?? 0 }));
     }
     return this;
   }
@@ -220,16 +221,20 @@ test('the opening is walked by speaking with each keeper and pledging, and the r
   for (let waited = 0; waited < 120 && road.foes.filter(near).length < 5; waited += 1) road.tick(1);
   assert.equal(road.foes.filter(near).length, 5, 'within 150 m, its group stands');
   assert.ok(downs.putPlayer(player, CAMP[0] ?? 0, (CAMP[1] ?? 0) - 1.3));
-  // The camp's first foe stands 2.5 m north of its middle, 1.2 m before the player: the player turns to the nearest
-  // foe each half second and swings at it until one falls.
+  // The camp's first foe stands 2.5 m north of its middle, 1.2 m before the player: the player takes the nearest foe,
+  // turns to it each half second and swings at it until one falls, as a player keeps at one foe of a group.
   const stand = [CAMP[0] ?? 0, (CAMP[1] ?? 0) - 1.3] as const;
-  const facing = (): number => {
-    const away = (foe: { readonly x: number; readonly y: number }) => Math.hypot(foe.x - stand[0], foe.y - stand[1]);
-    const nearest = road.foes.reduce<{ readonly x: number; readonly y: number } | null>(
+  const away = (foe: { readonly x: number; readonly y: number }) => Math.hypot(foe.x - stand[0], foe.y - stand[1]);
+  const nearest = () =>
+    road.foes.reduce<(typeof road.foes)[number] | null>(
       (best, foe) => (best === null || away(foe) < away(best) ? foe : best),
       null,
     );
-    return nearest ? Math.atan2(nearest.x - stand[0], -(nearest.y - stand[1])) : 0;
+  let target = nearest()?.id;
+  const facing = (): number => {
+    const foe = road.foes.find((each) => each.id === target) ?? nearest();
+    target = foe?.id;
+    return foe ? Math.atan2(foe.x - stand[0], -(foe.y - stand[1])) : 0;
   };
   for (let tick = 0; tick < 3600 && (road.quests?.counts[KILL] ?? 0) === 0; tick += 30) {
     road.tick(30, undefined, facing(), 15);
