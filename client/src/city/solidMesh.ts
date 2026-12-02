@@ -1,57 +1,18 @@
 // The city's own solids (its landmark, wall, towers, quays and terraces) meshed from their specs: each shape built
 // in its own frame (x across, y along, z up from the middle of its base), rolled about its own y, leaned toward its
 // own +y, turned clockwise from north, and stood at its place. Every face is wound out of the solid.
-import { addPolygon, cross, dot, type MeshData, minus, normalised, type Vector } from './mesh.ts';
+import { addPolygon, cross, type MeshData, minus, normalised, type Vector } from './mesh.ts';
 import { moduleHeight, moduleMesh, moduleName, moduleShape, OPEN_MODULE_FLAMES } from './modules.ts';
 import type { Solid } from './plan.ts';
-import { type Grain, grainUvs } from './walkGrain.ts';
+import { grainUvs } from './walkGrain.ts';
 import { rockMesh } from '../rules/rockMesh.ts';
+import { arch } from './solidArch.ts';
+import { curved, type Face, flat, planarUvs, SOLID_TEXELS_PER_METRE, type Surface, type Uv } from './solidFace.ts';
 
-/** Texels a metre a solid's picture is laid at: coarser than the forged models' forty, so a landmark's or a wall's
- *  courses read as monumental ashlar from the plaza and across the city, not as a fine grain. */
-export const SOLID_TEXELS_PER_METRE = 24;
-
-/** A solid's picture: its layer and size. A ground's (`grounded`) top takes its pattern from the world, not from the
- *  solid, so its pieces join as one surface where they meet or overlap; a top with a `grain` (a walk's piece, the
- *  hub's paving) from that grain. */
-export type Surface = {
-  readonly layer: number;
-  readonly width: number;
-  readonly height: number;
-  readonly grounded?: boolean;
-  readonly grain?: Grain;
-};
-
-type Uv = readonly [number, number];
-
-/** A face in the solid's own frame: its corners, their normals (one for a flat face) and UVs, and which way is out. */
-type Face = { corners: Vector[]; normals: Vector[]; uvs: Uv[]; facing: Vector };
+export { SOLID_TEXELS_PER_METRE, type Surface } from './solidFace.ts';
 
 /** Faces round a column or a dome, and a dome's rings from its base to its crown. */
 const ROUND_SIDES_MIN = 3;
-
-/** UVs for a flat face: u along its level edge, v down its slope; a face looking up or down is laid on x and y. */
-function planarUvs(corners: readonly Vector[], normal: Vector, surface: Surface): Uv[] {
-  const [scaleU, scaleV] = [SOLID_TEXELS_PER_METRE / surface.width, SOLID_TEXELS_PER_METRE / surface.height];
-  if (Math.abs(normal[2]) > 0.95) return corners.map((corner) => [corner[0] * scaleU, corner[1] * scaleV]);
-  const along = normalised([-normal[1], normal[0], 0]);
-  const upward = normalised(cross(normal, along));
-  const rising = upward[2] >= 0 ? upward : ([-upward[0], -upward[1], -upward[2]] as Vector);
-  return corners.map((corner) => [dot(corner, along) * scaleU, -dot(corner, rising) * scaleV]);
-}
-
-function flat(corners: Vector[], normal: Vector, surface: Surface): Face {
-  return { corners, normals: [normal], uvs: planarUvs(corners, normal, surface), facing: normal };
-}
-
-/** A curved face's quad or triangle, its way out the average of its corners' normals. */
-function curved(corners: Vector[], normals: Vector[], uvs: Uv[]): Face {
-  const sum = normals.reduce<[number, number, number]>(
-    (total, n) => [total[0] + n[0], total[1] + n[1], total[2] + n[2]],
-    [0, 0, 0],
-  );
-  return { corners, normals, uvs, facing: sum };
-}
 
 function box(half: [number, number], height: number, surface: Surface): Face[] {
   const [west, east, north, south] = [-half[0], half[0], -half[1], half[1]];
@@ -275,195 +236,6 @@ function gable(half: [number, number], height: number, surface: Surface): Face[]
     flat([[west, north, 0], [east, north, 0], ridge(north)], [0, -1, 0], surface),
     flat([[west, south, 0], [east, south, 0], ridge(south)], [0, 1, 0], surface),
   ];
-}
-
-/** Steps round an arch's head, from its west springing to its east one. */
-const ARCH_STEPS = 12;
-/** An arch's jambs: the opening is this share of its width. */
-const OPENING_WIDTH = 0.8;
-
-/** A block with a round-headed opening through it along y: jambs, the head's spandrels, and the intrados. */
-function arch(half: [number, number], height: number, opening: number, surface: Surface): Face[] {
-  const [west, east, north, south] = [-half[0], half[0], -half[1], half[1]];
-  const radius = half[0] * OPENING_WIDTH;
-  const crown = Math.min(Math.max(opening, 0.05), 0.95) * height;
-  const spring = Math.max(0, crown - radius);
-  const rise = crown - spring;
-  const outerTurn = (x: number): number => Math.atan2((height - spring) / rise, x / radius);
-  const turns = [
-    ...Array.from({ length: ARCH_STEPS + 1 }, (unused, k) => Math.PI * (1 - k / ARCH_STEPS)),
-    outerTurn(west),
-    outerTurn(east),
-  ]
-    .sort((a, b) => b - a)
-    .filter((turn, k, all) => k === 0 || Math.abs(turn - all[k - 1]) > 1e-9);
-  const inner = (turn: number): [number, number] => [radius * Math.cos(turn), spring + rise * Math.sin(turn)];
-  const outer = (turn: number): [number, number] => {
-    const [across, up] = [radius * Math.cos(turn), rise * Math.sin(turn)];
-    const reach = Math.min(
-      across < -1e-12 ? west / across : across > 1e-12 ? east / across : Infinity,
-      up > 1e-12 ? (height - spring) / up : Infinity,
-    );
-    return [across * reach, spring + up * reach];
-  };
-  const faces: Face[] = [];
-  for (const [y, facing] of [
-    [north, -1],
-    [south, 1],
-  ] as const) {
-    const normal: Vector = [0, facing, 0];
-    if (spring > 0) {
-      faces.push(
-        flat(
-          [
-            [west, y, 0],
-            [-radius, y, 0],
-            [-radius, y, spring],
-            [west, y, spring],
-          ],
-          normal,
-          surface,
-        ),
-      );
-      faces.push(
-        flat(
-          [
-            [radius, y, 0],
-            [east, y, 0],
-            [east, y, spring],
-            [radius, y, spring],
-          ],
-          normal,
-          surface,
-        ),
-      );
-    }
-    for (let k = 0; k + 1 < turns.length; k++) {
-      const [a, b, third, fourth] = [inner(turns[k]), inner(turns[k + 1]), outer(turns[k + 1]), outer(turns[k])];
-      faces.push(
-        flat(
-          [
-            [a[0], y, a[1]],
-            [b[0], y, b[1]],
-            [third[0], y, third[1]],
-            [fourth[0], y, fourth[1]],
-          ],
-          normal,
-          surface,
-        ),
-      );
-    }
-  }
-  faces.push(
-    flat(
-      [
-        [west, north, 0],
-        [west, south, 0],
-        [west, south, height],
-        [west, north, height],
-      ],
-      [-1, 0, 0],
-      surface,
-    ),
-  );
-  faces.push(
-    flat(
-      [
-        [east, north, 0],
-        [east, south, 0],
-        [east, south, height],
-        [east, north, height],
-      ],
-      [1, 0, 0],
-      surface,
-    ),
-  );
-  faces.push(
-    flat(
-      [
-        [west, north, height],
-        [east, north, height],
-        [east, south, height],
-        [west, south, height],
-      ],
-      [0, 0, 1],
-      surface,
-    ),
-  );
-  faces.push(
-    flat(
-      [
-        [west, north, 0],
-        [-radius, north, 0],
-        [-radius, south, 0],
-        [west, south, 0],
-      ],
-      [0, 0, -1],
-      surface,
-    ),
-  );
-  faces.push(
-    flat(
-      [
-        [radius, north, 0],
-        [east, north, 0],
-        [east, south, 0],
-        [radius, south, 0],
-      ],
-      [0, 0, -1],
-      surface,
-    ),
-  );
-  if (spring > 0) {
-    faces.push(
-      flat(
-        [
-          [-radius, north, 0],
-          [-radius, south, 0],
-          [-radius, south, spring],
-          [-radius, north, spring],
-        ],
-        [1, 0, 0],
-        surface,
-      ),
-    );
-    faces.push(
-      flat(
-        [
-          [radius, north, 0],
-          [radius, south, 0],
-          [radius, south, spring],
-          [radius, north, spring],
-        ],
-        [-1, 0, 0],
-        surface,
-      ),
-    );
-  }
-  const scaleU = SOLID_TEXELS_PER_METRE / surface.width;
-  for (let k = 0; k + 1 < turns.length; k++) {
-    const [a, b] = [inner(turns[k]), inner(turns[k + 1])];
-    const inward = (turn: number): Vector => normalised([-Math.cos(turn) / radius, 0, -Math.sin(turn) / rise]);
-    const [uFirst, uSecond] = [(turns[0] - turns[k]) * radius * scaleU, (turns[0] - turns[k + 1]) * radius * scaleU];
-    faces.push(
-      curved(
-        [
-          [a[0], north, a[1]],
-          [b[0], north, b[1]],
-          [b[0], south, b[1]],
-          [a[0], south, a[1]],
-        ],
-        [inward(turns[k]), inward(turns[k + 1]), inward(turns[k + 1]), inward(turns[k])],
-        [
-          [uFirst, north * scaleU],
-          [uSecond, north * scaleU],
-          [uSecond, south * scaleU],
-          [uFirst, south * scaleU],
-        ],
-      ),
-    );
-  }
-  return faces;
 }
 
 /** The solid's faces in its own frame. */
