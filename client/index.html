@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <!-- Added to a phone's home screen, the game opens full screen, held either way. -->
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -25,6 +25,12 @@
         overflow: hidden;
         /* A phone's drag never bounces the page or pulls it to reload. */
         overscroll-behavior: none;
+      }
+      /* The world fills the whole screen (viewport-fit=cover); the game reads the safe area from here and keeps what it
+         draws inside it (ui/safeArea.ts). Nothing scrolls, so the padding moves nothing. */
+      html {
+        scroll-padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
+          env(safe-area-inset-left, 0px);
       }
       /* The game is one canvas that fills the page. */
       #game {

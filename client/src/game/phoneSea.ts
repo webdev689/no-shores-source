@@ -10,7 +10,7 @@ import { forwardOf, poseOf, projectPoint, type Viewport } from '../overworld/ove
 import { edgeHold } from '../overworld/overworldMarks.ts';
 import { TONES } from '../plus/tones.ts';
 import { PHONE } from '../player/phone.ts';
-import { buttonScale, topButtonsOf, unitOf } from '../player/phoneLayout.ts';
+import { buttonScale, safeOf, topButtonsOf, unitOf } from '../player/phoneLayout.ts';
 import { type Spot, stickZoneOf } from '../player/touch.ts';
 import type { Child, Node } from '../ui/node.ts';
 import type { Box } from '../ui/quads.ts';
@@ -193,13 +193,15 @@ export function thumbColumn(
       gap: GAP,
       children: shown.slice(Math.max(0, last - abreast), last).map((button) => buttonNode(ui, presses, button, tall)),
     });
-  // Laid for the left hand, by the left thumb at the foot left.
+  // Laid for the left hand, by the left thumb at the foot left; inside the screen's safe area.
   const side = PHONE.left ? 0 : 1;
+  const safe = safeOf();
+  const [across, foot] = [INSET + safe.side, INSET + safe.bottom];
   return {
     direction: 'column',
     alignX: PHONE.left ? 'start' : 'end',
     gap: GAP,
-    float: { to: 'screen', at: [side, 1], anchor: [side, 1], x: PHONE.left ? INSET : -INSET, y: -INSET },
+    float: { to: 'screen', at: [side, 1], anchor: [side, 1], x: PHONE.left ? across : -across, y: -foot },
     children: [over, ...rows],
   };
 }

@@ -31,17 +31,20 @@ export interface Seen {
   readonly far: number;
 }
 
-/** Whether the game plays as on a phone now, whether the phone is held upright, the view's size in CSS px, and the
- *  shot it was last drawn from on foot, which a tap is aimed through: set each frame (`phoneFrame`, the foot's
- *  frame). The player's phone choices with them, set each frame from Settings (`game/phoneChoices.ts`): whether it
- *  buzzes, whether it is laid for the left hand (the stick on the right, the buttons on the left), whether its
- *  buttons are large, how far back its camera stands held upright, metres, and whether it saves its battery, drawing
- *  at most 30 frames a second (`game/framePace.ts`). */
+/** Whether the game plays as on a phone now, held upright, the view's size in CSS px, and the shot it was last drawn
+ *  from on foot, a tap aimed through it: set each frame (`phoneFrame`). The safe area (`safe`, CSS px,
+ *  `ui/safeArea.ts`) nothing it draws crosses, for a notch, a cut-out, rounded corners or the home bar, and the
+ *  interface's pixels to a CSS pixel (`inward`, `game/drawnInterface.ts`). The player's choices, from Settings each
+ *  frame (`game/phoneChoices.ts`): whether it buzzes, is laid for the left hand, has large buttons, how far back its
+ *  camera stands held upright (metres), and whether it saves its battery at 30 frames a second
+ *  (`game/framePace.ts`). */
 export const PHONE: {
   on: boolean;
   upright: boolean;
   width: number;
   height: number;
+  safe: { top: number; right: number; bottom: number; left: number };
+  inward: number;
   shot: Seen | null;
   buzz: boolean;
   left: boolean;
@@ -53,6 +56,8 @@ export const PHONE: {
   upright: true,
   width: 0,
   height: 0,
+  safe: { top: 0, right: 0, bottom: 0, left: 0 },
+  inward: 1,
   shot: null,
   buzz: true,
   left: false,
@@ -61,10 +66,17 @@ export const PHONE: {
   saver: false,
 };
 
-/** Sets `PHONE` from a view `width` by `height` CSS px: read each frame, as the view turns or the pointer changes. */
-export function phoneFrame(width: number, height: number, coarse: boolean, asked: boolean | null): void {
+/** Sets `PHONE` from a view `width` by `height` CSS px and its `safe` area's insets: read each frame, as the view
+ *  turns or the pointer changes. */
+export function phoneFrame(
+  width: number,
+  height: number,
+  coarse: boolean,
+  asked: boolean | null,
+  safe: (typeof PHONE)['safe'] = { top: 0, right: 0, bottom: 0, left: 0 },
+): void {
   PHONE.on = phoneOf(width, height, coarse, asked);
-  [PHONE.upright, PHONE.width, PHONE.height] = [height >= width, width, height];
+  [PHONE.upright, PHONE.width, PHONE.height, PHONE.safe] = [height >= width, width, height, safe];
 }
 
 /** Whether this page plays as a phone, read from the page itself: for what is chosen before the first frame. */

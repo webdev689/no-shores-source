@@ -5,6 +5,7 @@ import { BRIDGE_NAME, type DesktopBridge, RELOCK_HOOK } from '../desktop.ts';
 import { CanvasEvents } from '../ui/canvasEvents.ts';
 import { BROWSERS_SIGN_INS, buzz, playsAsPhone, stopped, touchesHeld } from '../ui/page.ts';
 import { drawSvgInPage } from '../ui/pictures.ts';
+import { safeInsets } from '../ui/safeArea.ts';
 import { AudioHost } from './audioHost.ts';
 import { PointerLock } from './pointerLock.ts';
 import {
@@ -139,7 +140,8 @@ export class PageHost {
 
   private view(): View {
     const rect = this.canvas.getBoundingClientRect();
-    return { width: rect.width, height: rect.height, left: rect.left, top: rect.top, ratio: devicePixelRatio };
+    const { width, height, left, top } = rect;
+    return { width, height, left, top, ratio: devicePixelRatio, safe: safeInsets() };
   }
 
   private post(message: ToGame, transfer: Transferable[] = []): void {

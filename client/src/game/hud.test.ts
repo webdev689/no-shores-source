@@ -750,3 +750,23 @@ test("on a phone the place's name keeps to its column's edge, the map up or not,
         assert.deepEqual(aligned, ['end', 'end'], `${width}x${height}, ${fight ? 'fighting' : 'the map up'}`);
       }
   }));
+
+test("on a phone held upright the held map's parchment has no column nor compass over it; sideways they stand", () =>
+  onPhone(() => {
+    for (const [width, height] of [
+      [390, 844],
+      [844, 390],
+    ] as const) {
+      const [ui, hud] = [new Interface(renderer()), new Hud()];
+      hud.veil(null);
+      hud.place('At sea', 'Off Saltmere');
+      hud.compass({ heading: 0.5, from: [0, 0], ships: [], knots: 3 });
+      hud.onBesides(() => ({ fight: false, bossed: false, speaking: false, map: true }));
+      Object.assign(PHONE, { width, height, upright: height >= width, left: false });
+      laidAt(ui, hud, width, height);
+      const laid = laidAt(ui, hud, width, height);
+      const upright = height >= width;
+      for (const id of ['hud:rail', 'hud:compass'])
+        assert.equal(Boolean(boxOf(laid, id)), !upright, `${width}x${height}: ${id}`);
+    }
+  }));

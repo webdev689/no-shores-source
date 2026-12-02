@@ -348,6 +348,8 @@ export class Hud {
     // On a phone the notices and the tracker stand in one column at the right (`phoneRail.ts`), and the place's name
     // with them but sideways laid for the left hand, the column then standing at the left under the vitals.
     const [phone, placeInRail] = [PHONE.on, height >= width || !PHONE.left];
+    // Held upright a phone's map stands from under the top's buttons (`stageOf`): what stands there gives way to it.
+    const mapped = phone && besides.map && height >= width;
     const dying = (this.standing.kind === 'dead' && this.standing.told) || this.fallen !== null;
     const place = placeNode(view, this.title, this.kind);
     // In a view too narrow for the tracker to stand clear of the compass's column, it gives way to a public event's
@@ -368,7 +370,8 @@ export class Hud {
       ...this.seaPlayersNode(width, height, clock),
       ...plates,
       this.compassView &&
-        !besides.fight && {
+        !besides.fight &&
+        !mapped && {
           width: 'grow',
           alignX: 'center',
           through: true,
@@ -395,6 +398,7 @@ export class Hud {
       // On a phone it gives way to death's words, which stand across its middle.
       phone
         ? !dying &&
+          !mapped &&
           railNode(ui, [
             ['place', placeInRail && place],
             ['status', statusNode(view, this.status)],

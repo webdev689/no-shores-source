@@ -49,21 +49,30 @@ export interface Rect {
   readonly height: number;
 }
 
-/** The parchment's fit on a phone held upright: nearly the screen's width, as a narrow screen has little to spare. */
-const UPRIGHT = { width: 0.98, middle: 0.4 } as const;
+/** The parchment on a phone held upright: at least nearly the screen's width, and its map kept this far, CSS pixels,
+ *  inside the view's edges. */
+const UPRIGHT = { width: 0.98, margin: 8 } as const;
 
 /** The painting's rectangle on a screen and the map's within its parchment, the parchment fitted first; on a phone
- *  held `upright`, its parchment across the screen and standing a little over its middle, clear of the thumb stick. */
-export function stageOf(viewport: { readonly width: number; readonly height: number; readonly upright?: boolean }): {
+ *  held upright, its parchment over the `band` the phone gives it (`uprightStage`). */
+/** Where a held map's parchment stands down the view on a phone held upright, from under its top buttons to its stick's
+ *  zone, CSS pixels (`mapBand`). */
+export interface Band {
+  readonly head: number;
+  readonly foot: number;
+}
+
+export function stageOf(viewport: { readonly width: number; readonly height: number; readonly band?: Band | null }): {
   readonly sprite: Rect;
   readonly ink: Rect;
 } {
-  const { width: screenW, height: screenH, upright = false } = viewport;
+  const { width: screenW, height: screenH, band } = viewport;
+  if (band) return uprightStage(screenW, band);
   const [sheetW, sheetH] = [SHEET.x1 - SHEET.x0, SHEET.y1 - SHEET.y0];
   const aspect = SPRITE.height / SPRITE.width;
   const head = Math.max(FIT.head * screenH, FIT.headPx);
   const foot = screenH - Math.max(FIT.foot * screenH, FIT.footPx);
-  let width = ((upright ? UPRIGHT.width : FIT.width) * screenW) / sheetW;
+  let width = (FIT.width * screenW) / sheetW;
   let height = width * aspect;
   // A window shorter than the head and foot it keeps clear still holds a painting, however small, never one of no size.
   const tallest = Math.max(1, Math.min(FIT.height * screenH, foot - head));
@@ -73,7 +82,6 @@ export function stageOf(viewport: { readonly width: number; readonly height: num
   }
   let y = Math.max(head - height * SHEET.y0, screenH - (1 - BITE) * height);
   y = Math.min(y, foot - height * SHEET.y1);
-  if (upright) y = UPRIGHT.middle * screenH - (height * (SHEET.y0 + SHEET.y1)) / 2;
   const sprite = { x: (screenW - width) / 2, y, width, height };
   const insetX = INK_INSET * sheetW * width;
   const insetY = INK_INSET * sheetH * height;
@@ -85,6 +93,28 @@ export function stageOf(viewport: { readonly width: number; readonly height: num
       width: sheetW * width - 2 * insetX,
       height: sheetH * height - 2 * insetY,
     },
+  };
+}
+
+/** The stage on a phone held upright: the parchment as tall as its `band` between the top buttons and the stick's zone,
+ *  wider than the view, its sides and the gauntlets past the view's edges, and the map on the view's part of it. */
+function uprightStage(screenW: number, { head, foot }: Band): { readonly sprite: Rect; readonly ink: Rect } {
+  const [sheetW, sheetH] = [SHEET.x1 - SHEET.x0, SHEET.y1 - SHEET.y0];
+  // Never smaller than the parchment across the view, for a view wider than it is tall.
+  const height = Math.max(
+    1,
+    (foot - head) / sheetH,
+    (UPRIGHT.width * screenW) / sheetW / (SPRITE.width / SPRITE.height),
+  );
+  const width = (height * SPRITE.width) / SPRITE.height;
+  const sprite = { x: (screenW - width) / 2, y: head - SHEET.y0 * height, width, height };
+  const insetX = INK_INSET * sheetW * width;
+  const insetY = INK_INSET * sheetH * height;
+  const left = Math.max(sprite.x + SHEET.x0 * width + insetX, UPRIGHT.margin);
+  const right = Math.min(sprite.x + SHEET.x1 * width - insetX, screenW - UPRIGHT.margin);
+  return {
+    sprite,
+    ink: { x: left, y: head + insetY, width: Math.max(1, right - left), height: sheetH * height - 2 * insetY },
   };
 }
 

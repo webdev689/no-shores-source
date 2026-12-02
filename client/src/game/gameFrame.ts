@@ -5,6 +5,7 @@ import { placingStrip, propsHere } from './guild/decorPlacing.ts';
 import type { CardAt } from '../player/cards.ts';
 import { type InputFrame, handsFree, pressTakenBy } from '../player/input.ts';
 import { PHONE } from '../player/phone.ts';
+import { mapBand } from '../player/phoneLayout.ts';
 import { continueDialogue, dialogueWaits, speaking } from '../speech/dialogue.ts';
 import { DUNGEON_MAP } from './dungeonMap/dungeonMap.ts';
 import { fingersOnMaps } from './mapFingers.ts';
@@ -220,8 +221,9 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       scene.keepClose([body.x, body.y], parts.closeSource, () => undefined);
       scene.keepMiddle([body.x, body.y], parts.closeSource);
     }
-    // On a phone held upright the held map stands across the view, over the thumb stick (`stageOf`).
-    const viewport = { width: canvas.clientWidth, height: canvas.clientHeight, upright: PHONE.on && PHONE.upright };
+    // On a phone held upright the held map stands between the top's buttons and the thumb stick (`stageOf`).
+    const [width, height] = [canvas.clientWidth, canvas.clientHeight];
+    const viewport = { width, height, band: mapBand(width, height) };
     const mapDraw = helmMap.footFrame(seconds, {
       free: !paused && !here.fallen,
       viewport,

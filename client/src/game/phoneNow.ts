@@ -12,11 +12,13 @@ import type { Hud } from './hud.ts';
 import { keepCamera, phoneChosen, pinchCamera } from './phoneChoices.ts';
 import { type PhoneNow, PhoneControls } from './phoneControls.ts';
 import { PLAYED } from '../cinema/screen.ts';
+import { LEGEND_PLAYED } from '../heldmap/mapLegend.ts';
 import { FLORA_PLAYED } from '../nature/floraPictures.ts';
 import { PHONE, phoneAsked, phoneFrame } from '../player/phone.ts';
 import { stickHome, TOUCH } from '../player/touch.ts';
 import { THUMB_SIDE } from './phoneSea.ts';
 import { holdTouchesOn, playsAsPhone } from '../ui/page.ts';
+import { safeInsets } from '../ui/safeArea.ts';
 import type { Stack } from '../ui/stack.ts';
 
 /** How high over the ground the point a tap uses is taken, metres: a thing's or a person's middle. */
@@ -89,7 +91,9 @@ export function phoneFelt(phone: PhoneControls, now: PhoneNow, read: TouchRead, 
  *  button's column (where the sea fight's Hold fire rises over its row), mirrored for the left hand. */
 export function promptKeep(width: number, height: number, left: boolean): readonly [number, number] {
   const ring = (stickHome(width, height, false).x + TOUCH.reach + 8) / width;
-  return left ? [THUMB_SIDE / width, ring] : [ring, THUMB_SIDE / width];
+  // The thumb buttons stand in from the safe area's wider side, as the stick does (`stickHome`).
+  const thumbs = (THUMB_SIDE + (PHONE.on ? Math.max(PHONE.safe.left, PHONE.safe.right) : 0)) / width;
+  return left ? [thumbs, ring] : [ring, thumbs];
 }
 
 /** A phone's controls started over `canvas` as a layer of `stack`, for `input`: whether the page plays as a phone is
@@ -99,7 +103,7 @@ export function promptKeep(width: number, height: number, left: boolean): readon
  *  and a pinch's camera, once the frame's place is played (`show`). */
 export function startPhone(canvas: HTMLCanvasElement, stack: Stack, input: Input) {
   const [coarse, asked] = [matchMedia('(pointer: coarse)'), phoneAsked(location.search)];
-  const viewed = () => phoneFrame(canvas.clientWidth, canvas.clientHeight, coarse.matches, asked);
+  const viewed = () => phoneFrame(canvas.clientWidth, canvas.clientHeight, coarse.matches, asked, safeInsets());
   viewed();
   const phone = new PhoneControls();
   stack.add((drawn) => phone.node(drawn));
@@ -114,7 +118,7 @@ export function startPhone(canvas: HTMLCanvasElement, stack: Stack, input: Input
         holdTouchesOn(canvas, (held = PHONE.on));
         playsAsPhone(PHONE.on);
       }
-      PLAYED.byPhone = FLORA_PLAYED.byPhone = PHONE.on;
+      PLAYED.byPhone = FLORA_PLAYED.byPhone = LEGEND_PLAYED.byPhone = PHONE.on;
       PLAYED.keep = PHONE.on && !PHONE.upright ? promptKeep(PHONE.width, PHONE.height, PHONE.left) : null;
     },
     before(): void {

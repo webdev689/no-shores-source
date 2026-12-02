@@ -3,8 +3,8 @@
 // (the key strip is `keyStrip.ts`). Each answers its node for a frame, or nothing while it does not show; presses run
 // what they are handed.
 import { VITAL_SIZES } from '../plus/barFrame.ts';
-import { compassWidth, vitalsDepth } from '../combat/hudLayout.ts';
-import { PHONE_EDGE, railOf } from '../player/phoneLayout.ts';
+import { compassWidth, phoneSide, vitalsDepth } from '../combat/hudLayout.ts';
+import { PHONE_EDGE, railOf, safeOf } from '../player/phoneLayout.ts';
 import { PHONE } from '../player/phone.ts';
 import { NOTICE_LOOK, type NoticeRow, slidIn } from '../plus/notices.ts';
 import { TONES } from '../plus/tones.ts';
@@ -68,14 +68,19 @@ export function placeNode(view: HudView, title: string, kind: string): Node | nu
   const right = PHONE.on ? !PHONE.left || sideways : view.fight;
   const align = right ? 'end' : 'start';
   const under = vitalsDepth(false) - VITAL_SIZES.base.buffs;
+  // A phone's keeps inside the safe area (`PHONE.safe`).
   const [edge, top] = PHONE.on
     ? [
-        PHONE_EDGE,
-        PHONE.left && sideways ? railOf(view.width, view.height).top : sideways && view.fight ? under : PHONE_EDGE,
+        phoneSide(),
+        PHONE.left && sideways
+          ? railOf(view.width, view.height).top
+          : sideways && view.fight
+            ? under
+            : PHONE_EDGE + safeOf().top,
       ]
     : [28 * zoom, 22 * zoom];
   const most = PHONE.on
-    ? (sideways ? (view.width - compassWidth(view.width, 1, view.height)) / 2 : view.width / 2) - 2 * PHONE_EDGE
+    ? (sideways ? (view.width - compassWidth(view.width, 1, view.height)) / 2 : view.width / 2) - PHONE_EDGE - edge
     : Math.max(0, view.width / 2 - Math.min(260 * zoom, 0.3 * view.width) - 40 * zoom);
   return {
     id: 'hud:place',

@@ -252,6 +252,8 @@ export function paint(
     readonly state?: State;
     /** How far it has faded in, 0 to 1. */
     readonly fade?: number;
+    /** Whether a window's ground lets nothing behind it through, as on a phone. */
+    readonly solid?: boolean;
   },
   clip: Box = UNCLIPPED,
 ): { look: Look; box: Box } {
@@ -270,7 +272,10 @@ export function paint(
     const moved = { ...box, x: box.x + drop.dx * scale, y: box.y + drop.dy * scale };
     for (const part of without(grown(moved, drop.spread * scale), box)) quads.add(part, tone(drop.colour), clip);
   }
-  if (look.ground) quads.add(role === 'window' ? inner : box, tone(look.ground), clip);
+  if (look.ground && role === 'window') {
+    const [red, green, blue, alpha] = tone(look.ground);
+    quads.add(inner, [red, green, blue, where.solid ? fade : alpha], clip);
+  } else if (look.ground) quads.add(box, tone(look.ground), clip);
   if (role === 'window') {
     const grain = tiles('grain', 4, 4, grainPixels);
     if (grain) quads.add(inner, [1, 1, 1, 0.022 * fade], clip, { ...grain, tile: scale });

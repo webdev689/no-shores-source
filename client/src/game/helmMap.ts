@@ -1,5 +1,6 @@
 import type { ForgeStore } from '../forge/store.ts';
 import { PHONE } from '../player/phone.ts';
+import { mapBand } from '../player/phoneLayout.ts';
 import type { Gpu } from '../gpu.ts';
 import { coastField } from '../heldmap/coastField.ts';
 import { type Difficulty, HeldMap } from '../heldmap/heldMap.ts';
@@ -187,7 +188,7 @@ export class HelmMap {
       if (this.map?.shown) this.map.close();
     }
     // On a phone held upright the map stands across the view over its middle, as the land's (`stageOf`).
-    const viewport = { ...helm.viewport, upright: PHONE.on && PHONE.upright };
+    const viewport = { ...helm.viewport, band: mapBand(helm.viewport.width, helm.viewport.height) };
     if (this.wanted && here.view.atHelm && helm.free) {
       this.wanted = false;
       this.made.open(viewport, here.position, helm.hands, this.context.shut());

@@ -3,6 +3,7 @@
 // only a page can do.
 import type { DesktopAsk, DesktopInfo } from '../desktop.ts';
 import type { KeptSignIn } from '../ui/page.ts';
+import type { Insets } from '../ui/safeArea.ts';
 import type { Typing, UiEvent } from '../ui/ui.ts';
 import type { AudioOp, AudioReply } from './audioOps.ts';
 
@@ -13,6 +14,8 @@ export interface View {
   readonly left: number;
   readonly top: number;
   readonly ratio: number;
+  /** The screen's safe area (`ui/safeArea.ts`). */
+  readonly safe: Insets;
 }
 
 /** Where on the canvas the pointer is, as the page's interface input last heard it; null off it. */

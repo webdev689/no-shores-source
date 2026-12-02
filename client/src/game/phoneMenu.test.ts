@@ -117,3 +117,64 @@ test("on a phone Settings' every tab and the Compendium's every book stand in th
 test('the PC draws its presses as sized, a thumb asked only on a phone', () => {
   assert.equal(new Interface(fakeInterface().ui.renderer).thumbs, 0);
 });
+
+test("on a phone every tab's name keeps its tab's inner margin, none reworded, a notch's insets too", () => {
+  const notched = [
+    [390, 844, { top: 47, right: 0, bottom: 34, left: 0 }],
+    [844, 390, { top: 0, right: 47, bottom: 21, left: 47 }],
+  ] as const;
+  for (const [width, height, safe] of [...PHONES.map(([across, down]) => [across, down, null] as const), ...notched]) {
+    const was = { ...PHONE };
+    if (safe) Object.assign(PHONE, { on: true, width, height, upright: height >= width, safe });
+    const { ui, open } = phoneMenu(width, height);
+    open('character');
+    for (const tab of TABS) {
+      const box = ui.boxOf(`tab-${tab}`);
+      assert.ok(box, `${width}x${height}: ${tab} laid`);
+      const name = ui.laid.find(
+        (each) =>
+          each.node.text?.words === tab.toUpperCase() &&
+          each.box.x >= box.x - 1 &&
+          each.box.x < box.x + box.width &&
+          each.box.y >= box.y &&
+          each.box.y < box.y + box.height,
+      );
+      assert.ok(name, `${width}x${height}: ${tab}'s name in its tab`);
+      const [left, right] = [name.box.x - box.x, box.x + box.width - (name.box.x + name.box.width)];
+      assert.ok(left >= 8 && right >= 8, `${width}x${height}: ${tab} has ${left} and ${right} px either side`);
+    }
+    Object.assign(PHONE, was);
+  }
+});
+
+test("on a phone the menu stands inside the screen's safe area, clear of a notch, its corners and its home bar", () => {
+  for (const [width, height, safe] of [
+    [390, 844, { top: 47, right: 0, bottom: 34, left: 0 }],
+    [844, 390, { top: 0, right: 47, bottom: 21, left: 47 }],
+  ] as const) {
+    const was = { ...PHONE };
+    Object.assign(PHONE, { on: true, width, height, upright: height >= width, safe });
+    try {
+      const { ui, open } = phoneMenu(width, height);
+      const outside: string[] = [];
+      for (const view of VIEWS) {
+        open(view);
+        for (const each of ui.laid) {
+          // What is drawn of it: a list's rows scrolled out of its window are clipped away.
+          const clip = each.clip;
+          const [x, y] = [Math.max(each.box.x, clip.x), Math.max(each.box.y, clip.y)];
+          const across = Math.min(each.box.x + each.box.width, clip.x + clip.width) - x;
+          const down = Math.min(each.box.y + each.box.height, clip.y + clip.height) - y;
+          const shown = each.node.press || each.node.text || each.node.role;
+          if (!shown || across <= 0 || down <= 0) continue;
+          const out =
+            x < safe.left || y < safe.top || x + across > width - safe.right || y + down > height - safe.bottom;
+          if (out) outside.push(`${view}: ${each.node.id ?? wordsOf([each])[0]} at ${x},${y} ${across}x${down}`);
+        }
+      }
+      assert.deepEqual(outside, [], `${width}x${height}`);
+    } finally {
+      Object.assign(PHONE, was);
+    }
+  }
+});

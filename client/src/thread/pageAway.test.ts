@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { addressOf, HeardEvents, KeptStorage, pageAway } from './pageAway.ts';
 import { type Start, type ToPage, sideKey } from './pageOps.ts';
 import { BROWSERS_SIGN_INS, SIGN_INS, useSignIns } from '../ui/page.ts';
+import { NO_INSETS, insetsAsked, safeInsets } from '../ui/safeArea.ts';
 import { type DesktopInfo, askDesktop, desktop, useDesktop } from '../desktop.ts';
 
 test('storage reads what the page had and sends each change on at once', () => {
@@ -74,7 +75,7 @@ test("an event the page heard on its canvas reaches the canvas's listeners, then
     href: 'https://example.org/?at=overlook-social#discord=done',
     local: [['seen', '1']],
     session: [],
-    view: { width: 640, height: 360, left: 0, top: 0, ratio: 2 },
+    view: { width: 640, height: 360, left: 0, top: 0, ratio: 2, safe: NO_INSETS },
     media: { '(prefers-reduced-motion: reduce)': true },
     hidden: false,
     desktop: null,
@@ -146,10 +147,13 @@ test("an event the page heard on its canvas reaches the canvas's listeners, then
     assert.equal(document.pointerLockElement, null, 'locked only once the page says so');
     away.heard({ kind: 'lock', locked: true });
     assert.equal(document.pointerLockElement, away.canvas);
-    away.heard({ kind: 'view', view: { width: 800, height: 600, left: 0, top: 0, ratio: 1 } });
+    assert.deepEqual(safeInsets(), NO_INSETS, "the safe area's insets as the page sent them at the start");
+    const notched = { top: 47, right: 0, bottom: 34, left: 0 };
+    away.heard({ kind: 'view', view: { width: 800, height: 600, left: 0, top: 0, ratio: 1, safe: notched } });
     assert.deepEqual([canvas.width, canvas.height, away.canvas.clientWidth], [800, 600, 800]);
+    assert.deepEqual(safeInsets(), notched, 'and as it sends them again, the phone turned');
     // Wider than the GPU draws, the canvas is shrunk, and what is drawn by the ratio is drawn at the shrunk one.
-    away.heard({ kind: 'view', view: { width: 5000, height: 1000, left: 0, top: 0, ratio: 2 } });
+    away.heard({ kind: 'view', view: { width: 5000, height: 1000, left: 0, top: 0, ratio: 2, safe: NO_INSETS } });
     assert.deepEqual([canvas.width, devicePixelRatio * 5000], [8192, 8192]);
     assert.ok(sent.some((message) => message.kind === 'lock' && message.locked));
     // The password store is the page's: an ask goes to it, and its answer comes back to the one who asked.
@@ -206,4 +210,10 @@ test('a side button goes to the game a second time, as a key of its name at the 
   assert.deepEqual(asKey('mousedown', 3), ['window', 'keydown', 'Mouse3']);
   assert.deepEqual(asKey('mouseup', 4), ['window', 'keyup', 'Mouse4']);
   assert.deepEqual([asKey('mousedown', 0), asKey('mousedown', 2), asKey('click', 3)], [null, null, null]);
+});
+
+test("the address's stand-in insets read as top, right, bottom and left, and nothing else asks for any", () => {
+  assert.deepEqual(insetsAsked('?phone=1&insets=47,0,34,0'), { top: 47, right: 0, bottom: 34, left: 0 });
+  for (const search of ['', '?insets=47,0,34', '?insets=a,b,c,d', '?insets=-1,0,0,0'])
+    assert.equal(insetsAsked(search), null);
 });

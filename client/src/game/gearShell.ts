@@ -13,6 +13,8 @@ import { TABS, type Tab, characterOf } from './gearScreen.ts';
 import { NEW_PIXELS, NEW_SVG } from './compendium/loreArt.ts';
 import { pixelNode } from './journalIcons.ts';
 import { padCap } from './hudParts.ts';
+import { PHONE } from '../player/phone.ts';
+import { safeOf } from '../player/phoneLayout.ts';
 
 /** Each tab's name, the control that opens it, and, for one still to come, what it will hold. */
 export const TAB_PRESSES: Readonly<
@@ -33,6 +35,8 @@ const BANNER_SCALE = 4;
 export const BANNER_HEIGHT = SIGN_CELLS * BANNER_SCALE;
 /** The tabs' height, and the room the account's mark and the top line's gaps take beside them. */
 const TAB_HEIGHT = 48;
+/** The room the account's mark and its gap take beside the tabs on the top line. */
+const MARK_ROOM = 60;
 /** How far the menu stands in from the screen's edges, and on a phone's narrow or short view. */
 const INSET: readonly [number, number] = [32, 24];
 const PHONE_INSET: readonly [number, number] = [8, 8];
@@ -44,20 +48,29 @@ const NARROW_BANNER = 560;
 /** The id of a tab's press. */
 export const tabId = (tab: Tab): string => `tab-${tab}`;
 
-/** The tabs filling the top, each a whole number of pixels wide; the chosen one a lit brass press, and one `marked`
- *  wearing Destiny's small diamond for what is new on it. Keycaps show where the menu is wide enough; narrower, a tab
- *  to come says so under its name, narrower still its words step down, and on a phone the tabs stand in two rows. */
+/** The tabs filling the top line `top` pixels wide beside the account's mark, each a whole number of pixels wide; the
+ *  chosen one a lit brass press, and one `marked` wearing Destiny's small diamond for what is new on it. Keycaps show
+ *  where the menu is wide enough; narrower, a tab to come says so under its name, narrower still its words step down,
+ *  and on a phone the tabs stand in two rows (held sideways, where a name would not keep its tab's inner margin in
+ *  one), or three where it would not in two. */
 export function tabsNode(
   ui: Interface,
   chosen: string,
-  width: number,
+  top: number,
   view: { readonly width: number; readonly height: number },
   capSize = 1,
   marked: (tab: Tab) => boolean = () => false,
 ): Node {
-  const rows = view.width < PHONE_VIEW.width ? 2 : 1;
-  const perRow = Math.ceil(TABS.length / rows);
-  const each = rows === 1 ? Math.floor((width - 36) / TABS.length) : Math.floor((width - 3 * (perRow - 1)) / perRow);
+  // The top line's room less its sides and the account's mark beside the tabs.
+  const width = top - 2 * topSide(view.width) - MARK_ROOM;
+  const across = (rows: number) => Math.ceil(TABS.length / rows);
+  const eachOf = (rows: number) =>
+    rows === 1 ? Math.floor((width - 36) / TABS.length) : Math.floor((width - 3 * (across(rows) - 1)) / across(rows));
+  const named = (each: number) =>
+    TABS.every((tab) => ui.renderer.measure(TAB_PRESSES[tab].label.toUpperCase(), 1) + 16 <= each);
+  // A phone's wide view stands them in two rows too where a name would not keep its margin in one.
+  const rows = view.width >= PHONE_VIEW.width && (!PHONE.on || named(eachOf(1))) ? 1 : named(eachOf(2)) ? 2 : 3;
+  const [perRow, each] = [across(rows), eachOf(rows)];
   const keys = view.width >= 1500 && !(view.width >= 2400 && view.height >= 1300);
   // The names step down together under 1100 px, or where one would not fit its tab, its keycap beside it.
   const cap = (opens?: 'character' | 'inventory') =>
@@ -118,7 +131,7 @@ export function tabsNode(
     width: 'grow',
     direction: 'column',
     gap: 3,
-    children: [row(tabs.slice(0, perRow)), row(tabs.slice(perRow))],
+    children: Array.from({ length: rows }, (_unused, index) => row(tabs.slice(index * perRow, (index + 1) * perRow))),
   };
 }
 
@@ -247,6 +260,8 @@ export function screenNode(
 ): Node[] {
   const phone = view.width < PHONE_VIEW.width || view.height < PHONE_VIEW.height;
   const [across, down] = phone ? PHONE_INSET : INSET;
+  // A phone's stands inside the screen's safe area, its scrim over the whole screen.
+  const safe = safeOf();
   return [
     {
       id: 'gear-scrim',
@@ -264,10 +279,10 @@ export function screenNode(
       // The keys and the pad are the menu's while it is open: nothing under it takes the focus or a press.
       modal: true,
       direction: 'column',
-      width: view.width - 2 * across,
-      height: view.height - 2 * down,
+      width: view.width - 2 * across - safe.left - safe.right,
+      height: view.height - 2 * down - safe.top - safe.bottom,
       padding: 2,
-      float: { to: 'screen', x: across, y: down, z: 20 },
+      float: { to: 'screen', x: across + safe.left, y: down + safe.top, z: 20 },
       children: [
         { width: 'grow', direction: 'column', gap: 8, padding: [10, 0, 0, 0], children: head },
         body,
@@ -290,7 +305,12 @@ export function stationHead(station: string, view: { readonly width: number }): 
   };
 }
 
-/** The top line: the tabs or a station's name, and the account's mark at its right. */
-export function topNode(left: Node, mark: Node): Node {
-  return { id: 'gear-top', width: 'grow', padding: [0, 18], gap: 12, alignY: 'center', children: [left, mark] };
+/** How far the top line stands in from the menu's sides on a view `width` wide: less on a phone's narrow view, so the
+ *  tabs' names keep their margins. */
+export const topSide = (width: number): number => (width < PHONE_VIEW.width ? 8 : 18);
+
+/** The top line on a view `width` wide: the tabs or a station's name, and the account's mark at its right. */
+export function topNode(left: Node, mark: Node, width: number): Node {
+  const side = topSide(width);
+  return { id: 'gear-top', width: 'grow', padding: [0, side], gap: 12, alignY: 'center', children: [left, mark] };
 }

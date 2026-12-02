@@ -6,7 +6,7 @@
 // player's blows fill it, each brightening as a charge is gained or drunk; then the player's buffs in a row. Whole and
 // untouched, every charge held, with no buff and no foe on the target plate, the bars rest out of sight, and the first
 // point lost brings them back at once.
-import { PHONE_EDGE } from '../player/phoneLayout.ts';
+import { phoneSide, vitalsTop } from './hudLayout.ts';
 import { PHONE } from '../player/phone.ts';
 import { BAR_EDGE, BAR_TONES, type BarTone, CORNER, diamondCells, VITAL_SIZES } from '../plus/barFrame.ts';
 import { motionReduced } from '../plus/kit.ts';
@@ -190,7 +190,7 @@ export class Vitals {
       gap: sizes.gap * zoom,
       opacity: this.fade.now,
       // A phone's stand nearer its edge, where its top's buttons leave the bars little room (`hudLayout`).
-      float: { to: 'screen', x: (PHONE.on ? PHONE_EDGE : CORNER.side) * zoom, y: CORNER.top * zoom, z: 1 },
+      float: { to: 'screen', x: (PHONE.on ? phoneSide() : CORNER.side) * zoom, y: vitalsTop() * zoom, z: 1 },
       children: [
         ...VITALS.map(([name, label]) => this.barNode(name, label, sizes[name], zoom)),
         this.chargesNode(sizes.drinks, sizes.gap, zoom),

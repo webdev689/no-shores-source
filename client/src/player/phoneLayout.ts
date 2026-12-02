@@ -6,7 +6,7 @@
 // all of it below the top's buttons is mirrored, the stick then on the right and the arc on the left; the top's
 // buttons keep the top right, the vitals holding the top left.
 import { PHONE } from './phone.ts';
-import { inStickZone } from './touch.ts';
+import { stickZoneOf } from './touch.ts';
 
 /** The view's edge kept clear, a round button's side (past the least a finger takes, 44), the Anima's, a top
  *  button's and the gap between two. */
@@ -41,6 +41,23 @@ export interface Box {
 
 const upright = (width: number, height: number): boolean => height >= width;
 
+/** The safe area's insets (`PHONE.safe`) while the game plays as a phone, in the interface's pixels (`PHONE.inward` a
+ *  CSS pixel); none elsewhere. `side` is the larger of its sides, as what stands at one side stands at the other laid
+ *  for the left hand. */
+export function safeOf(): {
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+  readonly left: number;
+  readonly side: number;
+} {
+  if (!PHONE.on) return { top: 0, right: 0, bottom: 0, left: 0, side: 0 };
+  const [{ top, right, bottom, left }, inward] = [PHONE.safe, PHONE.inward];
+  const side = Math.max(left, right) * inward;
+  return { top: top * inward, right: right * inward, bottom: bottom * inward, left: left * inward, side };
+}
+const insets = safeOf;
+
 /** `spot` mirrored across a view `width` wide where `left`. */
 const flipped = (spot: Spot, width: number, left: boolean): Spot => (left ? { x: width - spot.x, y: spot.y } : spot);
 /** `box` mirrored across a view `width` wide where `left`. */
@@ -62,8 +79,9 @@ export function arcOf(
   left: boolean = PHONE.left,
 ): { anima: Spot; round: readonly [Spot, Spot, Spot]; box: Box } {
   const size = buttonScale();
-  const [edge, anima0] = [(PHONE_EDGE + FOOT_LIFT) * unit, (ANIMA_ROUND / 2) * unit * size];
-  const anima = { x: width - PHONE_EDGE * unit - anima0, y: height - edge - anima0 };
+  const { bottom, side } = insets();
+  const [edge, anima0] = [(PHONE_EDGE + FOOT_LIFT) * unit + bottom, (ANIMA_ROUND / 2) * unit * size];
+  const anima = { x: width - PHONE_EDGE * unit - side - anima0, y: height - edge - anima0 };
   const toward = (degrees: number): Spot => ({
     x: Math.round(anima.x + Math.cos((degrees * Math.PI) / 180) * ARC_REACH * unit),
     y: Math.round(anima.y - Math.sin((degrees * Math.PI) / 180) * ARC_REACH * unit),
@@ -95,16 +113,30 @@ export const TOP_MOST_WIDTH = TOP_MOST * TOP_BUTTON + (TOP_MOST - 1) * GAP;
  *  row and the rest down the right edge under the first; every size `unit` times its own. */
 export function topButtonsOf(width: number, height: number, count: number, unit = 1): Box[] {
   const row = upright(width, height) ? TOP_ROW : count;
+  const safe = insets();
   const [edge, side, gap] = [PHONE_EDGE * unit, TOP_BUTTON * unit, GAP * unit];
   return Array.from({ length: count }, (unused, index) => {
     const [across, down] = index < row ? [index, 0] : [0, index - row + 1];
     return {
-      x: width - edge - (across + 1) * side - across * gap,
-      y: edge + down * (side + gap),
+      x: width - edge - safe.side - (across + 1) * side - across * gap,
+      y: edge + safe.top + down * (side + gap),
       width: side,
       height: side,
     };
   });
+}
+
+/** How far down an upright view a held map's parchment reaches, as a share of its height: over the thumbs' controls,
+ *  with room under it for the legend's press. */
+const MAP_FOOT = 0.58;
+
+/** Where a held map's parchment stands on a phone held upright, CSS pixels down the view: from under the top's
+ *  buttons (the column's top) to over the thumbs' controls. Null when the game plays as no phone, or held sideways. */
+export function mapBand(width: number, height: number): { readonly head: number; readonly foot: number } | null {
+  if (!PHONE.on || !upright(width, height)) return null;
+  // The top's buttons are laid in the interface's pixels, never under a CSS pixel each (`unitOf`).
+  const buttons = ((PHONE_EDGE + TOP_BUTTON + GAP) * unitOf(PHONE.inward)) / PHONE.inward;
+  return { head: buttons + PHONE.safe.top, foot: MAP_FOOT * height };
 }
 
 /** The column at the right holding the place's name, the notices and the tracker: its right edge's inset, its top
@@ -116,10 +148,11 @@ export function railOf(
   height: number,
   left: boolean = PHONE.left,
 ): { readonly right: number; readonly top: number; readonly width: number; readonly left: boolean } {
-  const top = PHONE_EDGE + TOP_BUTTON + GAP;
-  if (upright(width, height)) return { right: PHONE_EDGE, top, width: Math.floor(width / 2 - 2 * PHONE_EDGE), left };
+  const safe = insets();
+  const [top, right] = [PHONE_EDGE + TOP_BUTTON + GAP + safe.top, PHONE_EDGE + safe.side];
+  if (upright(width, height)) return { right, top, width: Math.floor(width / 2 - PHONE_EDGE - right), left };
   // Sideways right of the target's plate (340 at most) under the compass.
-  return { right: PHONE_EDGE, top, width: Math.min(264, Math.floor(width / 2 - 170 - 2 * PHONE_EDGE)), left };
+  return { right, top, width: Math.min(264, Math.floor(width / 2 - 170 - PHONE_EDGE - right)), left };
 }
 
 /** Where the weapons' rows stand, their right edge's inset and their foot's over the view's foot: over the arc
@@ -129,10 +162,10 @@ export function weaponsOf(
   height: number,
   left: boolean = PHONE.left,
 ): { readonly right: number; readonly foot: number; readonly left: boolean } {
-  const arc = arcOf(width, height, 1, false).box;
+  const [arc, safe] = [arcOf(width, height, 1, false).box, insets()];
   return upright(width, height)
-    ? { right: PHONE_EDGE, foot: height - arc.y + GAP, left }
-    : { right: width - arc.x + GAP, foot: PHONE_EDGE, left };
+    ? { right: PHONE_EDGE + safe.side, foot: height - arc.y + GAP, left }
+    : { right: width - arc.x + GAP, foot: PHONE_EDGE + safe.bottom, left };
 }
 
 /** Where the use prompt's foot stands over the view's foot, its middle across and its widest: upright in the right
@@ -143,31 +176,30 @@ export function promptOf(
   height: number,
   left: boolean = PHONE.left,
 ): { readonly foot: number; readonly middle: number; readonly most: number } {
-  const arc = arcOf(width, height, 1, false).box;
+  const [arc, safe] = [arcOf(width, height, 1, false).box, insets()];
   const laid = upright(width, height)
     ? {
         foot: height - arc.y + GAP + WEAPONS_TALL + GAP,
-        middle: Math.round((width * 3) / 4 - PHONE_EDGE / 2),
-        most: Math.floor(width / 2 - 2 * PHONE_EDGE),
+        middle: Math.round((width * 3) / 4 - (PHONE_EDGE + safe.side) / 2),
+        most: Math.floor(width / 2 - 2 * PHONE_EDGE - safe.side),
       }
     : {
-        foot: PHONE_EDGE + WEAPONS_TALL + GAP,
+        foot: PHONE_EDGE + safe.bottom + WEAPONS_TALL + GAP,
         middle: Math.round((Math.ceil(width * 0.42) + arc.x) / 2),
         most: arc.x - Math.ceil(width * 0.42) - 2 * GAP,
       };
   return left ? { ...laid, middle: width - laid.middle } : laid;
 }
 
-/** Whether `box` keeps out of the stick's zone on a view `width` by `height`: none of its corners nor its middle in it
- *  (the zone is a rectangle low on the left, so a box clear at its corners is clear). */
+/** Whether `box` keeps out of the stick's zone on a view `width` by `height`: no part of it over the zone's box. */
 export function clearOfStick(box: Box, width: number, height: number): boolean {
-  const corners = [
-    [box.x, box.y],
-    [box.x + box.width - 1, box.y],
-    [box.x, box.y + box.height - 1],
-    [box.x + box.width - 1, box.y + box.height - 1],
-  ] as const;
-  return corners.every(([x, y]) => !inStickZone(x, y, width, height));
+  const zone = stickZoneOf(width, height);
+  return (
+    box.x + box.width <= zone.x ||
+    box.x >= zone.x + zone.width ||
+    box.y + box.height <= zone.y + 1 ||
+    box.y >= zone.y + zone.height
+  );
 }
 
 /** Where the toasts' column stands, a step smaller than a computer's: from `under` (the compass's column's foot) down
@@ -189,9 +221,9 @@ export function toastsOf(
   const mirrored = <Laid extends { middle: number }>(laid: Laid): Laid =>
     left ? { ...laid, middle: width - laid.middle } : laid;
   if (upright(width, height)) {
-    const floor = Math.floor(height * 0.42) - GAP;
-    const most = width / 2 - 2 * PHONE_EDGE;
-    return mirrored({ top: under + GAP, floor, middle: width / 4 + PHONE_EDGE / 2, most, size: 1 });
+    const [floor, side] = [Math.floor(height * 0.42) - GAP, insets().side];
+    const most = width / 2 - 2 * PHONE_EDGE - side;
+    return mirrored({ top: under + GAP, floor, middle: width / 4 + (PHONE_EDGE + side) / 2, most, size: 1 });
   }
   // Sideways between the stick's zone and the column at the right.
   const zone = Math.ceil(width * 0.42);
@@ -212,7 +244,7 @@ export function feedOf(
 ): { readonly right: number; readonly foot: number; readonly left: boolean } {
   const arc = arcOf(width, height, 1, false).box;
   const foot = promptOf(width, height, false).foot + PROMPT_TALL + GAP;
-  return { right: upright(width, height) ? PHONE_EDGE : width - arc.x + GAP, foot, left };
+  return { right: upright(width, height) ? PHONE_EDGE + insets().side : width - arc.x + GAP, foot, left };
 }
 
 /** How tall the weapons' two rows stand on a phone, at most, and the use prompt over them held upright, its words on
@@ -227,7 +259,12 @@ export function bandOf(width: number, height: number, tall: number, left: boolea
   // Upright in the left half, the right being the notices' and the tracker's.
   if (upright(width, height))
     return flippedBox(
-      { x: 0, y: Math.round(height * 0.42) - tall, width: Math.floor(width / 2 - GAP), height: tall },
+      {
+        x: insets().side,
+        y: Math.round(height * 0.42) - tall,
+        width: Math.floor(width / 2 - GAP - insets().side),
+        height: tall,
+      },
       width,
       left,
     );
