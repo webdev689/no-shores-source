@@ -1,13 +1,5 @@
-import type {
-  FoeAsk,
-  FightEvent,
-  FlyingShot,
-  InputParts,
-  Look,
-  SeenFoe,
-  SeenPlayer,
-  Standing,
-} from '../network/messages.ts';
+export type { FightButtons, KeptFoe } from './fightParts.ts';
+import type { FoeAsk, FightEvent, FlyingShot, InputParts, Look, SeenPlayer, Standing } from '../network/messages.ts';
 import type { ArtState, CastAsk } from '../network/artMessages.ts';
 import type { GearAsk } from '../network/gearMessages.ts';
 import { inputBytes } from '../network/messages.ts';
@@ -26,6 +18,7 @@ import { animaOf } from './animaMoment.ts';
 import { type AimRing, abilitiesAt } from './casting.ts';
 import { EVENT } from './cues.ts';
 import { Foresight } from './foresight.ts';
+import { type FightButtons, type KeptFoe, NO_BUTTONS } from './fightParts.ts';
 import { type KeptSpell, SpellEffects } from './spellEffects.ts';
 import { CHAIN, CHAIN_RESTS, Latch, STROKES, chained, strokesReaching } from './fightChain.ts';
 
@@ -40,33 +33,6 @@ const DRAW = 10;
 const DRESS_LIMIT = 4096;
 /** The most shots and events kept for the next frame to show. */
 const QUEUED_MOST = 256;
-/** A foe as the page keeps it: as the room sent it (its role, type, rank, faction, phase and alert), the room's glance
- *  at it now and at the snapshot before, and the room ticks between the two. */
-export interface KeptFoe extends Omit<SeenFoe, 'glance'> {
-  readonly view: FighterView;
-  readonly before: FighterView | null;
-  readonly ticks: number;
-}
-
-/** The fight's buttons for the ticks of a frame: a swing held (and the stroke the next one takes, 1 to 6), a shot's
- *  trigger held, the guard held, a dodge pressed, a drink pressed, the look's pitch, a ranged weapon held up to aim and
- *  the point an aimed shot is laid on (the crosshair's; along the look if none), and whether the swing, the trigger or
- *  the guard was pressed since the last frame (even let go again). */
-export interface FightButtons {
-  readonly swing: boolean;
-  readonly shoot: boolean;
-  readonly guard: boolean;
-  readonly dodge: boolean;
-  readonly heal?: boolean;
-  readonly pitch: number;
-  readonly aim?: boolean;
-  readonly mark?: readonly [number, number, number] | null;
-  readonly swingPressed?: boolean;
-  readonly shootPressed?: boolean;
-  readonly guardPressed?: boolean;
-}
-
-const NO_BUTTONS: FightButtons = { swing: false, shoot: false, guard: false, dodge: false, pitch: 0 };
 
 /** One input kept until the room takes it: its intent and the fighters it was predicted among, so a replay takes the
  *  same steps the room does, and the shot its tick let go as last predicted. */
