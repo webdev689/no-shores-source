@@ -108,8 +108,10 @@ test('each later stage of a post is barked once as it comes up the way, the Reev
     fight.waves.every((wave) => moments.turnOf(wave.calls) === 'now'),
     'at once or never',
   );
-  assert.equal(moments.turnOf(MISSION!.boss.wakes), 'first', 'the boss’s waking keeps its own turn');
-  assert.equal(moments.turnOf(MISSION!.boss.calls), 'now');
+  const { wakes, calls } = MISSION?.boss ?? {};
+  assert.ok(wakes && calls, 'Hask wakes and calls');
+  assert.equal(moments.turnOf(wakes), 'first', 'the boss’s waking keeps its own turn');
+  assert.equal(moments.turnOf(calls), 'now');
   // A run of its own is heard afresh.
   const again = { layout, run: 'another', story, feet: post, foes: coming(1), now: 20 };
   assert.deepEqual(moments.frame(again), [fight.heard, first]);
