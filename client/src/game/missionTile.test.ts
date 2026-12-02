@@ -149,11 +149,16 @@ test("pressed on the island's screen, the tile lands at that zone of the Downs, 
 test("the harbour's tile stands among the Weirlands', where Greyhythe is, from the way over to Calder's duel", () => {
   const harbour = book.quests.findIndex((quest) => quest.id === 'greyhythe') + 1;
   const tasks = book.quests[harbour - 1]?.tasks.map((task) => task.id) ?? [];
-  const at = (task: string): QuestState => ({
-    ...{ quest: harbour, task: tasks.indexOf(task), counts: [], done: [], choices: [], at: null },
+  const onTask = (task: string): QuestState => ({
+    quest: harbour,
+    task: tasks.indexOf(task),
+    counts: [],
+    done: [],
+    choices: [],
+    at: null,
   });
   const listed = (task: string, ship: readonly [number, number]) =>
-    tiles(at(task), ship).filter((entry) => entry.kind === 'mission');
+    tiles(onTask(task), ship).filter((entry) => entry.kind === 'mission');
   for (const task of ['the-way-over', 'the-watch-over', 'the-tally-yard', 'follow-the-porter', 'portreeve-calder']) {
     const [tile] = listed(task, WEIRLANDS_SEA);
     assert.deepEqual([tile?.id, tile?.name], ['mission-2', 'Greyhythe'], task);
