@@ -49,7 +49,8 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
 - **The controls** (`touchControls.ts`), fed into the frame the keys and the pad feed (`Input.frame`), each marked as
   a touch's (`touched`), a tap's place with it (`tapAt`). On foot the stick walks and runs; a tap swings, with a bow or
   gun drawn fires, uses a thing it lands on (`usableAt`), and moves a waiting line of the dialogue on (and then does
-  nothing else, as a click taken is no guard); a hold guards, the guard pressed as the hold begins, and draws a bow; a
+  nothing else, as a click taken is no guard); a hold guards, the guard pressed as the hold begins (once a tap is ruled
+  out, 0.18 s after the finger lands, which times the parry), and draws a bow; a
   swipe dodges. At the helm the stick steers and sails; in a sea fight it steers and sets the sails, and the gesture
   finger held aims, dragged turns the aim, lifted fires. The phone's drawn buttons hold their controls through
   `buttonsHeld`. Under a window the touches press nothing of the game's, its drawn buttons at sea among them, and the
@@ -68,10 +69,12 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   wearing the Arts bar's face or the drink's charges and dimmed while it cannot act; riding, a boost takes the Anima's
   place, and on a ledge or a wall its own Let go and Kick off. A tap on a weapon's row takes up that loadout, and on
   the drawn one puts it away. At the top: Menu, Map, Chat, Horse (a whistle, or getting down in the saddle) and Ship
-  (the leave, held, its progress traced round its rim); fallen, Follow next under Respawn; a failed trip, Try again.
-  A tap on the use prompt (its cap "Tap", or "Hold" for a deed done by holding, as the use itself says, `Use.holds`:
-  a gather, a chest or a search, a revive, cutting the flag, lighting or kindling a lamp, the reliquary, taking up a
-  piece) or within 70 px of what it offers uses it, and a hold there gathers or opens.
+  (the leave, held, its progress traced round its rim); fallen, Follow next under Respawn and as wide; a failed trip,
+  Try again. Fallen, no toast said before the fall stands over death's words; their ornaments keep 12 px inside the safe
+  area (dropped where the word leaves them no length), and the word and Grace Felled's letters stand in the view's
+  middle. A tap on the use prompt (its cap "Tap", or "Hold" for a deed done by holding, as the use itself says,
+  `Use.holds`: a gather, a chest or a search, a revive, cutting the flag, lighting or kindling a lamp, the reliquary,
+  taking up a piece) or within 70 px of what it offers uses it, and a hold there gathers or opens.
   Every use names where its thing stands (`Use.at`): a keeper, a door, a horse, a chest, a Breach's gate or way out,
   the Lodestone, an outpost's structure or piece, a held piece's ghost, a passage's lamp or mouth, a mast. Only what
   stands nowhere (Decorate, setting the borne Lodestone down) is used by its prompt alone, never by the player's figure.
@@ -142,27 +145,37 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   as they were.
 - **The windows** (`fingers.ts`, the menu's shell). The interface follows one finger at a time, the first to land on
   it, so a thumb on the stick never lets a held button go. A finger moved 10 px within 0.35 s scrolls what scrolls
-  under it, pressing nothing, and a flick carries on and slows; a finger held still 0.5 s is a right-click (an item's
-  details), its lift pressing nothing; a tapped thing keeps its card shown, and a lifted finger keeps it for nothing
-  else, so a window a tap opens shows no card under where the finger was. On a phone's view (under 600 px wide or
-  480 tall, `PHONE_VIEW`) the menu stands 8 px from the edges, its tabs in two rows of four (three rows where a name
-  would not keep 8 px either side; held sideways one row, or two), the banner's Aurem under its words (no banner held
-  sideways), the Character page's columns one over another and the Guild page one column. A phone's windows are
-  opaque: nothing of the HUD reads through them; the menu's scrim is whole, and once the menu has come in (0.45 s) the
-  world behind it is not drawn.
+  under it (across, a row that scrolls across: `scroll: 'across'`), pressing nothing, and a flick carries on and slows;
+  a finger held still 0.5 s is a right-click (an item's details), its lift pressing nothing; a tapped thing keeps its
+  card shown, and a lifted finger keeps it for nothing else, so a window a tap opens shows no card under where the
+  finger was. On a phone the menu's frame stands 8 CSS px in from the safe area (`PHONE_INSET`, the held map's too),
+  its header, tabs, banner and page on one edge 12 px in (`PHONE_SIDE`); its tabs are one strip a finger scrolls
+  across, every tab one width, the tab chosen turned into view (`turnStrip`); the banner stands over the Character tab
+  alone, without the plaques' numbers (none held sideways); held sideways a footer holding Close alone gives it to the
+  top line. Where a page or a strip runs on, a fade at that edge says so (`scrollFades.ts`). Settings' own tabs are one
+  strip the same way, its panel the rest, its lists one width with a drawn caret, and Exit to Menu and the other exits
+  at the foot of Account. Grids fill their width (the Inventory's as many across as fit, the Compendium's books at the
+  least that keeps each name 8 px in); the Character page's columns stand under the figure at the room's width, two
+  abreast where each keeps 300 px; a keeper is named once, on the top line, centred on the window, the hero a fifth of
+  the room; the Journal's hourglass stands in the account mark's round well. The Guild page is one column. A phone's
+  windows are opaque: nothing of the HUD reads through them; the menu's scrim is whole, and once the menu has come in
+  (0.45 s) the world behind it is not drawn.
 - **A thumb's presses** (`LayoutContext.thumbs`, `Interface.thumbs`). On a phone every press and field is laid at
   least 44 px across and down (`THUMB`), its content in its middle on a side that grew; the PC lays them as sized.
   Each window is laid so nothing stands past a phone's view upright, small or sideways: a list scrolls up and down,
   never across, so a page too wide for a phone stacks or wraps (the Inventory's cells, Settings' rows, the Art's
   screen, a keeper's offer, the Guild's founding, details and banner editor, the Vault's sides, the dialogue box held
   sideways at the view's foot).
-- **The controls sheet and Settings' Controls** show the phone's touches in their groups, binding nothing.
+- **The controls sheet and Settings' Controls** show the phone's touches in their groups, binding nothing, laid for
+  the hand chosen (Left-handed puts the stick on the right). A line of dialogue waits for a tap ("Tap to continue"),
+  and its replies carry no numbers.
 - **The lessons** (`tutorial.ts`, `lessons.ts`, `seaLesson.ts`). On a phone each lesson names the touch: the stick,
   a tap, a hold, a swipe. A step done by a drawn button (drinking, the Menu for the Character page, the Storm's
   abilities, the horse, the Ship held) rings that button in breathing brass until the step is met (`Step.asks`,
-  `TaskTracker.taught`), held still and lit under reduced motion; the hulk's gunnery names Hold, Drag and Let go, and
-  the way back to the ship says "Hold Ship". The story's sea fight, which shows a phone no key strip, says "Hold
-  anywhere to aim the guns" until the guns are aimed, "Drag to turn them, let go to fire" until they fire, then "The
+  `TaskTracker.taught`), held still and lit under reduced motion; the hulk's gunnery names Hold, Drag and Lift ("Let
+  go" is a ledge's button alone), and the way back to the ship says "Hold Ship". The story's sea fight, which shows a
+  phone no key strip, says "Hold anywhere to aim the guns" until the guns are aimed, "Drag to turn them, lift to fire"
+  until they fire, then "The
   stick steers and sets the sails" for 6 s. On a phone the story's prompts breathe no lower than 80%. The story's
   prompts wrap within a phone's view, centred, and held upright stand over the thumbs' controls and the weapons' rows;
   held sideways they keep between the stick's ring and a thumb button's column, where Hold fire rises.
@@ -174,9 +187,12 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   their middle. At sea the sea's map stands across the view upright too, a finger in the stick's zone (which steers
   nothing under the map) is the map's as on land, and a second finger is taken for the pinch; a finger the map did not
   take lifts to the touch controls. The dungeon's map pinches the same way and leaves a finger on the drawn interface to
-  it, so its Map button shuts it, and its long names wrap within the paper. A phone's legend starts hidden
-  (`LEGEND_PLAYED`); its press stands on the side away from the stick, upright under the map's corner, sideways over the
-  gauntlet's knuckles; at sea a button by the thumb shows or hides it, as on land.
+  it, so its Map button shuts it, and its long names wrap within the paper, a mark's name in the paper's right half at
+  the mark's left. A phone's legend starts hidden (`LEGEND_PLAYED`); shown, the land's table stands at 11 px words,
+  four rows a column and no bar, about a quarter of an upright parchment and clear of the gauntlets held sideways. Its
+  press, one width saying "Show the legend" or "Hide the legend", stands on the side away from the stick, upright
+  under the map's corner, sideways over the gauntlet's knuckles; at sea a button by the thumb shows or hides it, as on
+  land, and "Put the map away" lowers the sea's map. The helm's chart is "Plan a voyage", as on the PC.
 - **The notch and the home bar** (`ui/safeArea.ts`). The page is drawn edge to edge (`viewport-fit=cover`); the page
   reads the safe area's insets (`env(safe-area-inset-*)` as the root's padding, which every browser gives in pixels)
   and sends them with its view to the game's worker (`PHONE.safe`; `&insets=top,right,bottom,left` stands in for

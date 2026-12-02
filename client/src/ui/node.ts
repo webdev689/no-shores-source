@@ -131,8 +131,9 @@ export interface Node {
   /** Drawn moved by this much, its room left where it was, as CSS's `transform: translate` does. */
   readonly offset?: readonly [number, number];
   readonly clip?: boolean;
-  /** Its children scroll up and down inside it, clipped. */
-  readonly scroll?: boolean;
+  /** Its children scroll up and down inside it, clipped; with 'across', a row's scroll from side to side (a phone's
+   *  strip of tabs, a finger dragging it). */
+  readonly scroll?: boolean | 'across';
   readonly float?: Float;
   /** Pressed by the pointer, Enter, Space or the pad's A; focusable. */
   readonly press?: boolean;

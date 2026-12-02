@@ -37,7 +37,8 @@ import {
   setGearScreenOpen,
 } from './gearScreen.ts';
 import { cardFloat } from './gearCardFloat.ts';
-import { PHONE_VIEW, TAB_PRESSES, bannerNode, footerNode, screenNode, tabId, tabsNode, topNode } from './gearShell.ts';
+import { PHONE_VIEW, TAB_PRESSES, bannerNode, bannerOn, footerNode, pageBody, screenNode, tabId } from './gearShell.ts';
+import { pageSide, tabsNode, topNode } from './gearShell.ts';
 import { stationHead } from './gearShell.ts';
 import { inventoryPage } from './inventoryPage.ts';
 import { Comparing, ITEM_NAME, itemPage } from './itemPage.ts';
@@ -292,7 +293,7 @@ export function startGearWindow(
     // The Art's, the Appearance and every station's screen stand to the body's edges; the rest inside its padding.
     const opened = station !== null ? Boolean(now?.gear) : appearance || (arts && Boolean(now?.gear?.arts));
     const bleed = (station !== null || shown === 'character') && opened && inspecting === null;
-    const [aroundX, aroundY] = bleed ? [0, 0] : [40, 24];
+    const [aroundX, aroundY] = bleed ? [0, 0] : [2 * pageSide(), 24];
     const room = {
       width: Math.max(0, (body?.width ?? 0) - aroundX),
       height: Math.max(0, (body?.height ?? 0) - aroundY),
@@ -432,7 +433,7 @@ export function startGearWindow(
     const head: Child[] = [
       topNode(
         station
-          ? stationHead(station, layer)
+          ? stationHead(station, layer, frame)
           : tabsNode(
               frame,
               shown,
@@ -454,20 +455,14 @@ export function startGearWindow(
         !(item && sizes.short) &&
         layer.height >= PHONE_VIEW.height &&
         station === null &&
+        bannerOn(shown) &&
         bannerNode(frame, emblemOf(bannerGear?.emblem ?? 0), named, bannerGear, gear, shown !== 'inventory', sizes),
     ];
     cardFor(MARK, () => nameCard(sizes, markName(account)));
-    const bodyNode: Node = {
-      id: 'gear-body',
-      width: 'grow',
-      height: 'grow',
-      // A column, as only a column's children scroll up and down in it. The Art's screen, a keeper's and the bounty
-      // board's are laid to the body's height, a keeper's rows scrolling in it; the rest scroll.
-      direction: 'column',
-      scroll: item === null && !(bleed && !appearance) && !isKeeperView(shown) && shown !== 'board',
-      padding: bleed ? 0 : [10, 20, 14, 20],
-      children: [page, item?.page],
-    };
+    // The Art's screen, a keeper's and the bounty board's are laid to the body's height, a keeper's rows scrolling in
+    // it; the rest scroll.
+    const scrolls = item === null && !(bleed && !appearance) && !isKeeperView(shown) && shown !== 'board';
+    const bodyNode = pageBody(frame, scrolls, bleed, [page, item?.page]);
     const screen = screenNode(layer, head, bodyNode, footerNode(answer, colour, hints ?? [], actions, sizes));
     const shownCard: { beside: string; content: () => Node } | null = card;
     return [...screen, shownCard && cardFloat(frame, shownCard, sizes.card, layer)];

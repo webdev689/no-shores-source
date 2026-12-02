@@ -108,7 +108,7 @@ test('the ring stands round the button it names, takes no finger, and goes once 
 test("on a phone the sailing lessons name the touch: the gunnery's hold, drag and let go; the helm's buttons ring", () =>
   onPhone(() => {
     const fire = { kind: 'sail', act: 'fire' } as Goal;
-    assert.deepEqual(lessonKeys(fire, 'keys', DEFAULTS), ['Hold', 'Drag', 'Let go']);
+    assert.deepEqual(lessonKeys(fire, 'keys', DEFAULTS), ['Hold', 'Drag', 'Lift']);
     assert.deepEqual(lessonKeys({ kind: 'sail', act: 'steer' } as Goal, 'keys', DEFAULTS), ['Stick']);
     assert.deepEqual(lessonKeys({ kind: 'ride', act: 'mount' } as Goal, 'keys', DEFAULTS), []);
     assert.equal(LEGS.ship, 'Hold Ship to return to your ship', "the way back names the top's Ship button");

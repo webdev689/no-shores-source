@@ -149,10 +149,10 @@ function phoneSeaNodes(
       thumbColumn(ui, presses, [
         {
           id: 'phone:legend',
-          words: legendShown() ? 'Hide the legend' : 'Legend',
+          words: legendShown() ? 'Hide the legend' : 'Show the legend',
           press: () => pressControl('legend'),
         },
-        { id: 'phone:map-away', words: 'Back to the sea', press: () => pressControl('escape') },
+        { id: 'phone:map-away', words: 'Put the map away', press: () => pressControl('escape') },
       ]),
     ];
   if (!consoleShown(sea, 'sea')) return [];

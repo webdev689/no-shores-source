@@ -70,7 +70,7 @@ const BY_TOUCH: Readonly<Record<string, string>> = {
   continue: 'Tap',
   'guard|swing': 'Tap',
   aim: 'Hold',
-  fire: 'Let go',
+  fire: 'Lift',
   'Left button': 'Tap',
   Click: 'Tap',
   'Right-click': 'Hold',

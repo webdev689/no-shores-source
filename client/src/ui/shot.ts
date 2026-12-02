@@ -12,11 +12,14 @@ import { UiRenderer } from './uiRenderer.ts';
 /** `GPUMapMode.READ`, by the specification's value. */
 const MAP_READ = 0x1;
 
-/** A pointer's event at a node laid last frame, by its id, in place of a place. */
+/** A pointer's event at a node laid last frame, by its id, in place of a place: at its middle, moved `dx` across; a
+ *  finger's where it names one (`finger`), as a phone's swipe across a strip is. */
 export interface AimedEvent {
   readonly kind: 'pointer' | 'down' | 'up';
   readonly on: string;
   readonly button?: number;
+  readonly dx?: number;
+  readonly finger?: number;
 }
 
 /** An event a shot hears, on its own frame if it says one. */
@@ -31,8 +34,11 @@ function placed(ui: Interface, event: ShotEvent): UiEvent | null {
     console.warn(`a shot's event names ${event.on}, which was not laid`);
     return null;
   }
-  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
-  return event.kind === 'pointer' ? { kind: 'pointer', x, y } : { kind: event.kind, x, y, button: event.button ?? 0 };
+  const [x, y] = [box.x + box.width / 2 + (event.dx ?? 0), box.y + box.height / 2];
+  const finger = event.finger === undefined ? {} : { finger: event.finger, touch: true };
+  return event.kind === 'pointer'
+    ? { kind: 'pointer', x, y, ...finger }
+    : { kind: event.kind, x, y, button: event.button ?? 0, ...finger };
 }
 
 /** Draws `build`'s tree at `width` by `height` CSS pixels and `scale` device pixels each, over `ground`. */

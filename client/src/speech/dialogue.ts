@@ -170,6 +170,8 @@ export class DialogueBox {
   private replies: readonly Reply[] = [];
   private focus = 0;
   private onPick: ((index: number) => void) | null = null;
+  /** Whether the replies show their numbers: not on a phone, as the box was last laid. */
+  private numbered = true;
   private pointerWas: string | undefined = undefined;
   /** The cap of the key or button that moves a line on, as the player last played, for the prompt. */
   private readonly promptCap: () => Child;
@@ -326,7 +328,8 @@ export class DialogueBox {
     }
     const words = typedSpans(talk.typing.visible, talk.typing.hidden);
     const prompt = talk.waits && !choosing ? this.promptCap() : null;
-    const below = choosing && repliesNode(this.replies, this.focus);
+    this.numbered = ui.thumbs === 0;
+    const below = choosing && repliesNode(this.replies, this.focus, this.numbered);
     // Laid inside a phone's safe area (`Float.to: 'safe'`), as wide as it lets.
     const width = ui.size.width - ui.safe.left - ui.safe.right;
     const box = dialogueNode(this.name, words, width, this.colour, prompt, below, ui.size.height < SHORT_PX);
@@ -354,7 +357,7 @@ export class DialogueBox {
     }
     // Read aloud whole, not letter by letter as the words type.
     const said = talk.typing.done ? `${this.name === '' ? '' : `${this.name}: `}${talk.typing.text}` : '';
-    const whole = said && talk.choosing ? `${said} ${repliesHeard(this.replies)}` : said;
+    const whole = said && talk.choosing ? `${said} ${repliesHeard(this.replies, this.numbered)}` : said;
     if (whole !== this.told) {
       this.told = whole;
       if (whole) announce(whole);

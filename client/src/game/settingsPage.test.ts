@@ -454,3 +454,62 @@ test('online, Switch character stands beside Exit to Menu, held, leaving for the
   hold(page as unknown as ReturnType<typeof settingsAt>, SWITCH, 2);
   assert.equal(kept['noshores.characters.open'], 'test');
 });
+
+test('on a phone the dialogue waits for a tap, and Controls says so; a computer still clicks', () => {
+  const computer = settingsAt('controls');
+  computer.frame();
+  assert.match(computer.shows(), /Dialogue \| Click to continue/);
+  PHONE.on = true;
+  try {
+    const page = settingsAt('controls', null, fakePage().page, { width: 390, height: 844 });
+    page.frame();
+    assert.match(page.shows(), /Dialogue \| Tap to continue/);
+    assert.doesNotMatch(page.shows(), /Click/);
+  } finally {
+    PHONE.on = false;
+  }
+});
+
+test("on a phone Settings' lists are one width, their edges lined up down the panel, each with a drawn caret", () => {
+  const was = { ...PHONE };
+  PHONE.on = true;
+  try {
+    const page = settingsAt('gameplay', null, fakePage().page, { width: 390, height: 844 });
+    page.ui.thumbs = 44;
+    page.frame();
+    page.frame();
+    const boxes = ['helmet', 'phone-vibration', 'phone-left-handed', 'phone-camera', 'phone-buttons'].map((id) => {
+      const box = page.ui.boxOf(id);
+      assert.ok(box, `${id} laid`);
+      return box;
+    });
+    const [first] = boxes;
+    for (const box of boxes) assert.deepEqual([box.x, box.width], [first?.x, first?.width], 'one width, one edge');
+    assert.ok(!/\| v \|/.test(page.shows()) && !/ v$/.test(page.shows()), 'no letter v for a caret');
+  } finally {
+    Object.assign(PHONE, was);
+  }
+});
+
+test("on a phone Settings' tabs are one strip, each one width, the tab shown turned into view; exits at Account's foot", () => {
+  const was = { ...PHONE };
+  PHONE.on = true;
+  try {
+    const page = settingsAt('account', null, fakePage().page, { width: 358, height: 700 });
+    for (let frame = 0; frame < 4; frame++) page.frame();
+    const strip = page.ui.boxOf('settings-tabs');
+    const tabs = SETTINGS_TABS.map(({ id }) => page.ui.boxOf(`settings-${id}`));
+    assert.ok(strip && tabs.every(Boolean));
+    assert.equal(new Set(tabs.map((box) => box?.width)).size, 1, 'one width');
+    assert.equal(new Set(tabs.map((box) => box?.y)).size, 1, 'one row');
+    const shown = page.ui.boxOf('settings-account');
+    assert.ok(shown && shown.x >= strip.x && shown.x + shown.width <= strip.x + strip.width, 'Account in view');
+    const [exit, panel] = [page.ui.boxOf('settings-exit-menu'), page.ui.boxOf('settings-list')];
+    assert.ok(exit && panel && exit.y >= strip.y + strip.height + 40, 'Exit to Menu apart, in the panel');
+    page.click('settings-graphics');
+    page.frame();
+    assert.equal(page.ui.boxOf('settings-exit-menu'), null, 'no exit beside another tab');
+  } finally {
+    Object.assign(PHONE, was);
+  }
+});

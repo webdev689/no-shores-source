@@ -15,6 +15,8 @@ import { pixelNode } from './journalIcons.ts';
 import { padCap } from './hudParts.ts';
 import { PHONE } from '../player/phone.ts';
 import { safeOf } from '../player/phoneLayout.ts';
+import { PHONE_INSET } from '../ui/safeArea.ts';
+import { scrollFades, turnStrip } from './scrollFades.ts';
 
 /** A phone's menu's scrim, which nothing of the world shows through. */
 export const SCRIM_WHOLE = 'rgb(5,7,10)';
@@ -42,7 +44,8 @@ const TAB_HEIGHT = 48;
 const MARK_ROOM = 60;
 /** How far the menu stands in from the screen's edges, and on a phone's narrow or short view. */
 const INSET: readonly [number, number] = [32, 24];
-const PHONE_INSET: readonly [number, number] = [8, 8];
+/** On a phone, how far in from the window's frame its header, tabs, banner and page all start: one left edge. */
+export const PHONE_SIDE = 12;
 /** A view narrower or shorter than this is a phone's, its menu standing nearly to its edges. */
 export const PHONE_VIEW = { width: 600, height: 480 } as const;
 /** Under this wide, as on a phone, the banner's Aurem stands under its words, not beside them. */
@@ -64,6 +67,7 @@ export function tabsNode(
   capSize = 1,
   marked: (tab: Tab) => boolean = () => false,
 ): Node {
+  if (PHONE.on) return stripNode(ui, chosen, marked);
   // The top line's room less its sides and the account's mark beside the tabs.
   const width = top - 2 * topSide(view.width) - MARK_ROOM;
   const across = (rows: number) => Math.ceil(TABS.length / rows);
@@ -144,6 +148,53 @@ export function tabsNode(
   };
 }
 
+/** A phone's tabs: one row that a finger scrolls across, every tab as wide as the widest name asks, the chosen one
+ *  brought into view as it is chosen, and a fade at an end where more tabs run on. */
+function stripNode(ui: Interface, chosen: string, marked: (tab: Tab) => boolean): Node {
+  const each = Math.max(
+    44,
+    ...TABS.map((tab) => Math.ceil(ui.renderer.measure(TAB_PRESSES[tab].label.toUpperCase(), 1)) + 2 * PHONE_SIDE),
+  );
+  turnStrip(ui, 'gear-tabs', TABS.includes(chosen as Tab) ? tabId(chosen as Tab) : null);
+  return {
+    id: 'gear-tabs',
+    width: 'grow',
+    scroll: 'across',
+    gap: 4,
+    children: [
+      ...TABS.map((tab): Node => {
+        const { label, later } = TAB_PRESSES[tab];
+        const id = tabId(tab);
+        const lit = tab === chosen;
+        return {
+          id,
+          press: true,
+          role: lit ? 'primary' : 'button',
+          label: `${label}${later ? ', later' : ''}${marked(tab) ? ', new' : ''}`,
+          width: each,
+          height: TAB_HEIGHT,
+          alignX: 'center',
+          alignY: 'center',
+          children: [
+            words(label.toUpperCase(), 1, lit ? INK.brassLit : later ? INK.faint : undefined),
+            lit && {
+              width: 'grow',
+              height: 2,
+              fill: INK.brassLit,
+              float: { to: 'parent', anchor: [0, 1], at: [0, 1], y: -2 },
+            },
+            marked(tab) && {
+              float: { to: 'parent', anchor: [1, 0], at: [1, 0], x: -6, y: 6 },
+              children: [pixelNode('lore new', NEW_SVG, NEW_PIXELS, 10)],
+            },
+          ],
+        };
+      }),
+      ...scrollFades(ui, 'gear-tabs', [tabId(TABS[0] as Tab), tabId(TABS[TABS.length - 1] as Tab)], true),
+    ],
+  };
+}
+
 /** The player's banner, after Destiny's: their emblem drawn to its width at four times its small cells, their name, the
  *  title they wear, their level and power over it, and their Aurem at its end, left blank where the inventory shows
  *  it. */
@@ -160,9 +211,11 @@ export function bannerNode(
   const cells = Math.floor(room / BANNER_SCALE);
   const narrow = room > 0 && room < NARROW_BANNER;
   const level = known ? `Level ${characterOf(known).level}` : '';
-  const power = gear && `${named ? `${level} · ` : ''}Prestige ${gear.prestige} · Defense ${gear.defense}`;
+  // A phone's own banner (its purse shown) stands over the Character tab alone, whose plaques say these.
+  const power =
+    gear && !(PHONE.on && purse) && `${named ? `${level} · ` : ''}Prestige ${gear.prestige} · Defense ${gear.defense}`;
   const shadow = { edge: 'shadow' as const };
-  return {
+  const banner: Node = {
     id: 'gear-banner',
     width: 'grow',
     height: BANNER_HEIGHT,
@@ -212,6 +265,37 @@ export function bannerNode(
       },
     ],
   };
+  // On a phone, on the window's one left edge.
+  return PHONE.on ? { width: 'grow', padding: [0, PHONE_SIDE], children: [banner] } : banner;
+}
+
+/** How far the page stands in from the body's sides: on a phone, on the window's one left edge. */
+export const pageSide = (): number => (PHONE.on ? PHONE_SIDE : 20);
+
+/** Whether the banner stands over the page `shown`: on a phone, over the Character tab alone, so the others have the
+ *  room. */
+export const bannerOn = (shown: string): boolean => !PHONE.on || shown === 'character';
+
+/** The page's body: a column, as only a column's children scroll up and down in it, scrolling where `scrolls`; on a
+ *  phone, on the window's one left edge, and faded at its foot (and head, once scrolled) where the page runs on. */
+export function pageBody(ui: Interface, scrolls: boolean, bleed: boolean, children: readonly Child[]): Node {
+  const side = pageSide();
+  // Its page held in one column, so where it runs on is known (`scrollFades`).
+  const faded = PHONE.on && scrolls;
+  return {
+    id: 'gear-body',
+    width: 'grow',
+    height: 'grow',
+    direction: 'column',
+    scroll: scrolls,
+    padding: bleed ? 0 : [10, side, 14, side],
+    children: faded
+      ? [
+          { id: 'gear-held', width: 'grow', direction: 'column', children },
+          ...scrollFades(ui, 'gear-body', ['gear-held']),
+        ]
+      : children,
+  };
 }
 
 /** The most a hint stands across on a phone's narrow view, its words wrapping, so the presses keep beside it. */
@@ -234,7 +318,10 @@ export function footerNode(
   actions: readonly Child[],
   sizes: Sizes,
 ): Node {
-  return {
+  const said = (hintsNode(hints, sizes.label).children ?? []).filter(Boolean);
+  const pressed = actions.filter(Boolean);
+  const [only] = pressed;
+  const foot: Node = {
     id: 'gear-foot',
     width: 'grow',
     padding: [8, 16],
@@ -257,7 +344,13 @@ export function footerNode(
       { gap: 8, alignY: 'center', alignX: 'end', wrap: true, children: actions },
     ],
   };
+  if (answer === '' && said.length === 0 && pressed.length === 1 && only) bare.set(foot, only);
+  return foot;
 }
+
+/** Each footer that holds one press and nothing else, by that press: on a phone held sideways the press stands on the
+ *  top line instead, and the footer's room goes to the page. */
+const bare = new WeakMap<Node, Child>();
 
 /** The world dimmed behind the menu, taking the pointer, and the menu's window over it, holding the keys: `head`,
  *  `body` and `foot`. */
@@ -268,7 +361,12 @@ export function screenNode(
   foot: Node,
 ): Node[] {
   const phone = view.width < PHONE_VIEW.width || view.height < PHONE_VIEW.height;
-  const [across, down] = phone ? PHONE_INSET : INSET;
+  const lifted = PHONE.on && !PHONE.upright ? bare.get(foot) : undefined;
+  const top = head[0];
+  const heading = lifted && top ? [{ ...top, children: [...(top.children ?? []), lifted] }, ...head.slice(1)] : head;
+  // A phone's frame stands its inset in CSS px from the safe area, at any interface size.
+  const inset = PHONE.on ? PHONE_INSET * PHONE.inward : PHONE_INSET;
+  const [across, down] = phone ? [inset, inset] : INSET;
   // A phone's stands inside the screen's safe area, its scrim over the whole screen.
   const safe = safeOf();
   return [
@@ -294,30 +392,35 @@ export function screenNode(
       padding: 2,
       float: { to: 'screen', x: across + safe.left, y: down + safe.top, z: 20 },
       children: [
-        { width: 'grow', direction: 'column', gap: 8, padding: [10, 0, 0, 0], children: head },
+        { width: 'grow', direction: 'column', gap: 8, padding: [10, 0, 0, 0], children: heading },
         body,
-        { width: 'grow', height: 1, fill: 'rgba(163,152,128,0.26)' },
-        foot,
+        !lifted && { width: 'grow', height: 1, fill: 'rgba(163,152,128,0.26)' },
+        !lifted && foot,
       ],
     },
   ];
 }
 
 /** A station's name, where the tabs stand, in brass capitals spaced wide (on a phone's narrow view, less wide). */
-export function stationHead(station: string, view: { readonly width: number }): Node {
+export function stationHead(station: string, view: { readonly width: number }, ui?: Interface): Node {
   const tracking = view.width < PHONE_VIEW.width ? 1 : 3;
+  // On a phone a step smaller where the line between the mark's two rooms would not hold it.
+  const room = view.width - 2 * (PHONE_INSET * PHONE.inward + 2 + PHONE_SIDE + MARK_ROOM);
+  const size = PHONE.on && ui && ui.renderer.measure(station.toUpperCase(), 2) > room ? 1 : 2;
   return {
     width: 'grow',
     height: 48,
+    // On a phone centred on the window, the account mark's room matched at its left.
+    padding: [0, 0, 0, PHONE.on ? MARK_ROOM : 0],
     alignX: 'center',
     alignY: 'center',
-    children: [words(station.toUpperCase(), 2, INK.brassLit, { tracking })],
+    children: [words(station.toUpperCase(), size, INK.brassLit, { tracking })],
   };
 }
 
 /** How far the top line stands in from the menu's sides on a view `width` wide: less on a phone's narrow view, so the
  *  tabs' names keep their margins. */
-export const topSide = (width: number): number => (width < PHONE_VIEW.width ? 8 : 18);
+export const topSide = (width: number): number => (PHONE.on ? PHONE_SIDE : width < PHONE_VIEW.width ? 8 : 18);
 
 /** The top line on a view `width` wide: the tabs or a station's name, and the account's mark at its right. */
 export function topNode(left: Node, mark: Node, width: number): Node {

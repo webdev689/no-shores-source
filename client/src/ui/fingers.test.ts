@@ -278,3 +278,45 @@ test('a finger on the world leaves no hover on what is laid under it after', () 
   step(opened);
   assert.ok(!ui.hovered('tab'), 'no card on the window laid under the thumb');
 });
+
+/** Ten tabs of 60 px in a row 150 px wide that scrolls across, over a list that scrolls up and down. */
+const strip = (): Node => ({
+  direction: 'column',
+  children: [
+    {
+      id: 'tabs',
+      scroll: 'across',
+      width: 150,
+      children: Array.from({ length: 10 }, (_unused, index): Node => ({
+        id: `tab${index}`,
+        press: true,
+        width: 60,
+        height: 40,
+      })),
+    },
+    ...[screen()],
+  ],
+});
+
+test('a finger dragged across a row that scrolls across scrolls it and presses nothing; up a list, the list', () => {
+  const { ui, step } = fakeInterface(390, 844);
+  step(strip);
+  assert.equal(ui.boxOf('tab0')?.x, 0);
+  step(strip, [{ kind: 'down', x: 100, y: 20, button: 0, touch: true, finger: 3 }]);
+  step(strip, [{ kind: 'pointer', x: 100 - FINGER.slop - 50, y: 22, finger: 3 }]);
+  step(strip, [{ kind: 'up', x: 100 - FINGER.slop - 50, y: 22, button: 0, finger: 3 }]);
+  assert.ok(!ui.clicked('tab1'), 'the tab under the finger is not pressed');
+  step(strip);
+  const moved = -(ui.boxOf('tab0')?.x ?? 0);
+  assert.ok(moved >= 50, `the row went left with the finger: ${moved}`);
+  assert.equal(ui.boxOf('row0')?.y, 40, 'the list under it stays');
+  // Dragged on past its end, it stops with its last tab at its right edge.
+  for (let each = 0; each < 3; each++) {
+    step(strip, [{ kind: 'down', x: 140, y: 20, button: 0, touch: true, finger: 4 + each }]);
+    step(strip, [{ kind: 'pointer', x: 0, y: 20, finger: 4 + each }]);
+    step(strip, [{ kind: 'up', x: 0, y: 20, button: 0, finger: 4 + each }]);
+  }
+  for (let each = 0; each < 60; each++) step(strip);
+  const last = ui.boxOf('tab9');
+  assert.equal(last && last.x + last.width, 150);
+});

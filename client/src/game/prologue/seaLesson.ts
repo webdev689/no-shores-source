@@ -1,12 +1,12 @@
 // On a phone, the story's sea fight teaches its touches, as the PC's key strip does, which a phone does not show: the
-// guns held to aim, dragged to turn and let go to fire, then the stick that steers and sets the sails, and then
-// nothing more.
+// guns held to aim, dragged to turn and a finger lifted to fire, then the stick that steers and sets the sails, and
+// then nothing more.
 import { PHONE } from '../../player/phone.ts';
 
 /** What the lesson says at each of its steps. */
 export const SEA_LESSON = {
   aim: 'Hold anywhere to aim the guns',
-  fire: 'Drag to turn them, let go to fire',
+  fire: 'Drag to turn them, lift to fire',
   steer: 'The stick steers and sets the sails',
 } as const;
 

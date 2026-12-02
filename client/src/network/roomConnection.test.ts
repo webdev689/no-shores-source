@@ -404,3 +404,20 @@ test('a room heard again before 5 s quiet keeps its socket', async (context: Tes
   context.mock.timers.tick(1000);
   assert.deepEqual([connection.rejoining, sockets.length, sockets[0]?.readyState], [false, 1, WebSocket.OPEN]);
 });
+
+test('a quiet link is let go on its own timer, and reading it twice in one frame neither drops nor rejoins it', async (context: TestContext) => {
+  context.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  QUIET_LINK.watched = true;
+  context.after(() => void (QUIET_LINK.watched = false));
+  const { connection, sockets } = await joined(3);
+  for (let sent = 0; sent < UNHEARD_MOST; sent++) connection.send(new Uint8Array([1]));
+  context.mock.timers.tick(QUIET_DROP_MS - 1);
+  const twice = [connection.rejoining, connection.rejoining];
+  assert.deepEqual([twice, sockets.length, sockets[0]?.readyState], [[true, true], 1, WebSocket.OPEN]);
+  context.mock.timers.tick(1);
+  assert.equal(sockets[0]?.readyState, WebSocket.CLOSED, 'let go at 5 s though nothing read the link meanwhile');
+  const after = [connection.rejoining, connection.rejoining];
+  context.mock.timers.tick(waitMs(0));
+  assert.deepEqual([after, sockets.length], [[true, true], 2], 'one rejoin, however often the link is read');
+  connection.close();
+});

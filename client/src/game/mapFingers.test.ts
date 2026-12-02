@@ -10,6 +10,11 @@ import { DUNGEON_MAP } from './dungeonMap/dungeonMap.ts';
 import { listenToMap } from './dungeonMap/mapPointer.ts';
 import { Stack } from '../ui/stack.ts';
 import { fakeInterface } from '../ui/uiForTests.ts';
+import { glyphDrawn } from '../ui/glyphs.ts';
+import { QuadList } from '../ui/quads.ts';
+import { widthOf } from '../ui/text.ts';
+import { Interface } from '../ui/ui.ts';
+import type { UiRenderer } from '../ui/uiRenderer.ts';
 import { LEGEND_PRESS, Pinch, fingersOnMaps, legendLayer, pinchPixels } from './mapFingers.ts';
 
 /** A pointer's event as a page sends it: a finger's unless `type` says. */
@@ -380,5 +385,39 @@ test("held sideways the legend's press stands beside the map, inside a notched p
     }
   } finally {
     Object.assign(PHONE, { on: false, left: false, safe: { top: 0, right: 0, bottom: 0, left: 0 } });
+  }
+});
+
+test("the legend's press is one width shown or hidden, though its words' letters differ", () => {
+  const legend = { shown: true, toggle: () => (legend.shown = !legend.shown) };
+  const held = { shown: true, legend } as unknown as HeldMap;
+  const layer = legendLayer(() => held);
+  // A face whose S is wider than its H, as a real face's letters differ.
+  const face = { glyph: (code: number) => glyphDrawn({ rows: ['##', '##'], advance: code === 83 ? 1200 : 600 }) };
+  const renderer = {
+    face,
+    quads: new QuadList(),
+    tileTexels: () => null,
+    glyphTexels: () => null,
+    picture: () => undefined,
+    measure: (words: string, size: number) => widthOf(face, words, size),
+  } as unknown as UiRenderer;
+  const ui = new Interface(renderer);
+  ui.speak = () => undefined;
+  [PHONE.on, PHONE.upright, ui.thumbs] = [true, true, 44];
+  try {
+    const widthNow = () => {
+      for (let frame = 0; frame < 2; frame++) {
+        ui.frame({ width: 390, height: 844, scale: 1 }, [], 1 / 60);
+        ui.draw({ width: 'grow', height: 'grow', children: [layer(ui)] });
+      }
+      return ui.boxOf(LEGEND_PRESS)?.width;
+    };
+    const shown = widthNow();
+    legend.toggle();
+    const hiddenWidth = widthNow();
+    assert.equal(hiddenWidth, shown);
+  } finally {
+    PHONE.on = false;
   }
 });

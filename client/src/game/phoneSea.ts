@@ -284,7 +284,7 @@ export function phoneHelmNode(ui: Interface, presses: FingerPresses, state: Cons
     presses,
     [
       { id: 'phone:view', words: sealevel ? 'Oversea view' : 'Sealevel view', press: () => act.level(other) },
-      { id: 'phone:map', words: 'Map', press: act.map },
+      { id: 'phone:plan', words: 'Plan a voyage', press: act.map },
       sealevel && !state.sailing && { id: 'phone:sail-on', words: 'Sail on', press: act.sailOn, primary: true },
       (state.sailing || state.resumable) && {
         id: 'phone:voyage',
@@ -298,7 +298,7 @@ export function phoneHelmNode(ui: Interface, presses: FingerPresses, state: Cons
         primary: true,
       },
       sealevel && { id: 'phone:manage', words: 'Manage', press: act.manage, disabled: !state.canManage },
-      sealevel && { id: 'phone:leave', words: 'Leave the helm', press: act.leave, disabled: !state.canLeave },
+      sealevel && { id: 'phone:helm-leave', words: 'Leave the helm', press: act.leave, disabled: !state.canLeave },
     ],
     card,
   );

@@ -70,6 +70,8 @@ export const byId = (node: Child, id: string): Node | undefined => nodesOf(node)
  *  anything shown past the view's edges outside a list that scrolls. Each named by its id or its words. */
 export function phoneMisfits(laid: readonly Laid[], width: number, height: number, thumbs = 44): string[] {
   const scrolled = (each: Laid | null): boolean => (each ? Boolean(each.node.scroll) || scrolled(each.parent) : false);
+  const inStrip = (each: Laid | null): boolean =>
+    each ? each.node.scroll === 'across' || inStrip(each.parent) : false;
   const named = (each: Laid) => each.node.id ?? wordsOf([each])[0] ?? '(unnamed)';
   const found: string[] = [];
   for (const each of laid) {
@@ -79,8 +81,9 @@ export function phoneMisfits(laid: readonly Laid[], width: number, height: numbe
     if (press && !each.node.disabled && (across < thumbs || down < thumbs))
       found.push(`${named(each)} is ${across} by ${down}`);
     const shown = press || each.node.text || each.node.picture || each.node.fill || each.node.role;
-    // A list scrolls up and down, so what stands past the view's foot is reached; past its sides it is not.
-    const sideways = x < -0.5 || x + across > width + 0.5;
+    // A list scrolls up and down, so what stands past the view's foot is reached; past its sides it is not, but in a
+    // row that scrolls across.
+    const sideways = (x < -0.5 || x + across > width + 0.5) && !inStrip(each.parent);
     const past = sideways || (!scrolled(each.parent) && (y < -0.5 || y + down > height + 0.5));
     if (shown && past) found.push(`${named(each)} stands past the view`);
   }

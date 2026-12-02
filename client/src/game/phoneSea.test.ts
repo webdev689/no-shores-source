@@ -567,7 +567,7 @@ test("the sea's legend press says Hide the legend while the legend shows, as the
   onPhone(() => (legend.shown ? undefined : legend.toggle()));
   assert.equal(said(), 'Hide the legend', 'the legend showing');
   legend.toggle();
-  assert.equal(said(), 'Legend', 'the legend hidden');
+  assert.equal(said(), 'Show the legend', 'the legend hidden');
   legend.toggle();
 });
 
@@ -619,7 +619,7 @@ test("the helm's card stands clear of the top's buttons, Large buttons too, upri
         // Where the view has room the card says where the ship is bound; only a short one drops that line.
         if (width === 844 || upright) assert.ok(card.height > 60, `${width}x${height}: the whole card`);
         const zone = stickZoneOf(width, height);
-        for (const id of ['view', 'map', 'voyage', 'land', 'manage', 'leave', 'sail-on']) {
+        for (const id of ['view', 'plan', 'voyage', 'land', 'manage', 'helm-leave', 'sail-on']) {
           const box = ui.boxOf(`phone:${id}`);
           assert.ok(
             !box || upright || box.x >= zone.x + zone.width || box.y + box.height <= zone.y,
@@ -628,7 +628,7 @@ test("the helm's card stands clear of the top's buttons, Large buttons too, upri
         }
         if (large && width === 844 && !notch)
           assert.ok(
-            (ui.boxOf('phone:map')?.height ?? 0) > 44,
+            (ui.boxOf('phone:plan')?.height ?? 0) > 44,
             `${width}x${height} frame ${frames}: Large where it clears`,
           );
         for (const top of tops)

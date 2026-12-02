@@ -4,18 +4,18 @@
 // taller than wide it stands along the bottom, never higher than 54% down, as helm.ts frames the figure.
 import { type KeptSignIn, SIGN_INS } from '../../ui/page.ts';
 import { type Account, type AccountLink, DISCORD_LINKED, DISCORD_SIGNED_IN } from '../../network/accounts.ts';
-import { TONES } from '../../plus/tones.ts';
 import { type Race } from '../../player/dressing.ts';
 import { capital } from '../../player/gear.ts';
 import { announce } from '../../ui/announce.ts';
-import { button, slider } from '../../ui/controls.ts';
-import type { Child, Node, Picture } from '../../ui/node.ts';
+import { button } from '../../ui/controls.ts';
+import type { Child, Node } from '../../ui/node.ts';
 import type { Stack } from '../../ui/stack.ts';
 import type { Interface } from '../../ui/ui.ts';
 import { lineHeight } from '../../ui/text.ts';
 import { ACCOUNT_CHANGED } from '../gearScreen.ts';
 import { header, keycap } from '../hudParts.ts';
 import { PHONE } from '../../player/phone.ts';
+import { scrollFades } from '../scrollFades.ts';
 import { safeOf } from '../../player/phoneLayout.ts';
 import {
   type AccountAsk,
@@ -27,7 +27,7 @@ import {
   markHelm,
 } from './accountAsk.ts';
 import { tapStanding } from './tap.ts';
-import { shaded } from '../../forge/skins.ts';
+import { TONE_WORDS, toneSlider } from './creationTone.ts';
 import { BEARDS, HAIR_COLOURS, type Look, hairStylesOf, withBody, withHair, withRace, withTone } from './look.ts';
 
 export type { AccountOutcome };
@@ -70,40 +70,6 @@ const BODY_WORDS: readonly (readonly [Look['body'], string])[] = [
 const WORD = '#efe8d6';
 const FAINT = '#a89f88';
 export const REFUSED = '#e8968a';
-/** What each race's tone is called over its slider: a Human's skin, a Felid's coat, an Anole's scales. */
-const TONE_WORDS: Readonly<Record<Race, string>> = { human: 'Skin', felid: 'Coat', anole: 'Scales' };
-/** A Felid's coat and an Anole's scales as the forge draws them, the middle of their sliders. */
-const BEAST_MIDDLES: Readonly<Record<Exclude<Race, 'human'>, readonly number[]>> = {
-  felid: [0xa6, 0x7a, 0x4c],
-  anole: [0x63, 0x8a, 0x56],
-};
-const hexOf = (colour: readonly number[]) => `#${colour.map((value) => value.toString(16).padStart(2, '0')).join('')}`;
-/** Each race's lightest to deepest under the slider, so its ends say which way the tone goes: a beast's as its shade
- *  lays it on its own colours (`shaded`), at a quarter's steps. */
-export const TONE_COLOURS: Readonly<Record<Race, readonly string[]>> = {
-  human: ['#f1d6c0', '#c79a76', '#8a5a3b', '#4a2c1c', '#2a180f'],
-  felid: [0, 0.25, 0.5, 0.75, 1].map((shade) => hexOf(shaded(BEAST_MIDDLES.felid, shade))),
-  anole: [0, 0.25, 0.5, 0.75, 1].map((shade) => hexOf(shaded(BEAST_MIDDLES.anole, shade))),
-};
-const groundOf = (race: Race): Picture => ({
-  key: `creation tone ${race}`,
-  pixel: { width: 100, height: 1 },
-  source: {
-    draw: (context, width, height) => {
-      const gradient = context.createLinearGradient(0, 0, width, 0);
-      TONE_COLOURS[race].forEach((colour, place) => gradient.addColorStop(place / 4, colour));
-      context.fillStyle = gradient;
-      context.fillRect(0, 0, width, height);
-    },
-  },
-});
-/** Each race's ground, made once, as a picture is kept by its key. */
-const TONE_GROUNDS: Readonly<Record<Race, Picture>> = {
-  human: groundOf('human'),
-  felid: groundOf('felid'),
-  anole: groundOf('anole'),
-};
-
 /** The windows of the helm up now, whose keys (Tab, Enter, typing) are the interface's while any is. */
 let windowsUp = 0;
 
@@ -180,9 +146,15 @@ export function windowNode(ui: Interface, title: string, body: readonly Child[],
             scroll: true,
             width: 'grow',
             direction: 'column',
-            gap: 10,
             padding: [2, 18],
-            children: body,
+            gap: 10,
+            // On a phone held in one column, so a fade says where it runs on (`scrollFades`).
+            children: PHONE.on
+              ? [
+                  { id: 'creation-held', width: 'grow', direction: 'column', gap: 10, children: body },
+                  ...scrollFades(ui, 'creation-body', ['creation-held']),
+                ]
+              : body,
           },
       ...(foot.length === 0
         ? []
@@ -466,33 +438,6 @@ function choices<T extends string>(
         }),
       ),
     ],
-  };
-}
-
-/** The race's tone's slider over its gradient, 0 to 100; answers the node and the value now. */
-function toneSlider(ui: Interface, race: Race, tone: number): { node: Node; value: number } {
-  const slid = slider(ui, 'creation-tone', tone, { low: 0, high: 100, step: 1 });
-  const share = slid.value / 100;
-  return {
-    value: slid.value,
-    node: {
-      ...slid.node,
-      role: undefined,
-      label: `${TONE_WORDS[race]}: ${slid.value}`,
-      height: 22,
-      padding: 0,
-      alignY: 'center',
-      children: [
-        { width: 'grow', height: 14, picture: TONE_GROUNDS[race], outline: { width: 1, colour: TONES.outline } },
-        {
-          width: 12,
-          height: 22,
-          fill: '#f3cf86',
-          outline: { width: 2, colour: TONES.outline },
-          float: { to: 'parent', anchor: [share, 0.5], at: [share, 0.5] },
-        },
-      ],
-    },
   };
 }
 

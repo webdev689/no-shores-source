@@ -1,6 +1,7 @@
 // What the interface lays over the inked dungeon on the held parchment: its name, the storey looked at, the chests
 // found, each mark (the player's caret, the company's, the way in's staff, the portal, the stairs) and the name of the
 // one under the pointer; a mark the gauntlets hold over is not laid. No key's tip is written on the paper.
+import { PHONE } from '../../player/phone.ts';
 import type { Child, Node } from '../../ui/node.ts';
 import type { MapShown, PaperMark } from './dungeonMap.ts';
 import { INK as INKED } from './mapInk.ts';
@@ -78,8 +79,12 @@ export function paperNode(
       },
       mark.name !== null && {
         through: true,
-        // Kept on the view: a mark by the paper's edge on a phone's narrow parchment has its name moved in.
-        float: { to: 'screen', anchor: [0, 1], x: x + MARK_PX / 2 + 2, y: y - MARK_PX / 2, kept: true },
+        // Kept on the view; and on a phone's narrow parchment, at the mark's left in the paper's right half, so it
+        // stays on the paper.
+        float:
+          PHONE.on && mark.x > paper.width / 2
+            ? { to: 'screen', anchor: [1, 1], x: x - MARK_PX / 2 - 2, y: y - MARK_PX / 2, kept: true }
+            : { to: 'screen', anchor: [0, 1], x: x + MARK_PX / 2 + 2, y: y - MARK_PX / 2, kept: true },
         children: [words(mark.name)],
       },
     ];

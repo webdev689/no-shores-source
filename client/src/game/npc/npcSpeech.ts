@@ -4,6 +4,7 @@
 // says alone while their screen is open is said here, a line at a time, each held a while once typed. The line outlives
 // the frames drawn under it: each frame's band shows it where it stands, until the screen closes (`hush`). A screen
 // reader hears each line once, whole.
+import { PHONE } from '../../player/phone.ts';
 import type { Line } from '../../speech/cast.ts';
 import { Typing } from '../../speech/typing.ts';
 import { speakSyllable } from '../../speech/voice.ts';
@@ -117,7 +118,10 @@ export function speechBand(kind: string, glow: string, size: number, width: numb
     children: !said
       ? []
       : [
-          { text: { words: nameOf(said.speaker).toUpperCase(), size, colour: glow, tracking: 2, wrap: false } },
+          // A phone names the keeper once, on the window's top line.
+          !PHONE.on && {
+            text: { words: nameOf(said.speaker).toUpperCase(), size, colour: glow, tracking: 2, wrap: false },
+          },
           {
             width: 'grow',
             text: {

@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import type { Node } from '../../ui/node.ts';
 import type { MapShown } from './dungeonMap.ts';
 import { paperNode } from './mapPaper.ts';
+import { dungeonPaperShot as dungeonPaper } from '../edgeShots.ts';
+import { laid, onPhone } from '../phoneRig.test.ts';
 
 const mark = (kind: 'player' | 'stairs', x: number, y: number, name: string | null) =>
   ({ kind, x, y, turn: 0, name, faint: false }) as const;
@@ -22,3 +24,15 @@ test("the paper's words and marks lie where the parchment holds it, and none und
   const words = children[0]?.float;
   assert.deepEqual([words?.x, words?.y], [224, 120], "the dungeon's name in the paper's upper left");
 });
+
+test("on a phone a mark's name by the paper's right edge stands on the paper, at the mark's left", () =>
+  onPhone(() => {
+    const ui = laid(dungeonPaper, 390, 844);
+    const down = ui.laid.find((each) => each.node.text?.words === 'Down');
+    const paper = ui.laid.find((each) => each.node.fill === '#d9c49a');
+    assert.ok(down && paper);
+    assert.ok(
+      down.box.x >= paper.box.x && down.box.x + down.box.width <= paper.box.x + paper.box.width,
+      `"Down" at ${down.box.x}-${down.box.x + down.box.width} on paper ${paper.box.x}-${paper.box.x + paper.box.width}`,
+    );
+  }));

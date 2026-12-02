@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { Rect } from './heldMapLaw.ts';
+import { type Rect, stageOf } from './heldMapLaw.ts';
+import { handsCover } from './mapLayout.ts';
 import { LandLettering, paintLand, type LandPainting } from './landLetters.ts';
 import { DOT, ROUTE } from './mapLetters.ts';
 import type { LandSheet } from './landSheet.ts';
 import { recorder } from './painterForTests.ts';
+import { LEGEND_PLAYED } from './mapLegend.ts';
+import type { Point2 } from '../overworld/ground.ts';
 
 const SHEET: LandSheet = {
   name: 'Overlook',
@@ -308,4 +311,67 @@ test('the event running is ringed at its ground with its name and time left, and
   assert.equal(rects.length, 2, 'the map, then the table cut out of it');
   assert.ok(clip < calls.findIndex((call) => call.name === 'arc'), 'clipped before anything moving is painted');
   assert.equal(depth(), 0);
+});
+
+test("on a phone the table's words stand at 11 px, no bar under them, the table a quarter of an upright parchment", () => {
+  // The Saltgrass Downs' table, as the atlas pictures it.
+  const keyed = [
+    ['landing', 'Landing zone'],
+    ['gate', 'Gate'],
+    ['passage', 'Way into the passages'],
+    ['dungeon', 'Dungeon'],
+    ['event', 'Public event'],
+    ['beacon', 'Patrol beacon'],
+    ['foes', 'Foes'],
+    ['resource', 'Brineglass'],
+  ] as const;
+  const marks = keyed.map(([glyph, word], index) => ({ glyph, at: [40 + index * 40, 200] as Point2, word }));
+  // An upright phone's parchment, as `stageOf` stands it on a 390x844 view with an iPhone's insets.
+  const ink = { width: 348, height: 354 };
+  const phone = { sheet: { ...SHEET, marks }, ink };
+  const computer = paint(phone).table;
+  LEGEND_PLAYED.byPhone = true;
+  try {
+    const shown = paint(phone);
+    const share = (shown.table.box.width * shown.table.box.height) / (ink.width * ink.height);
+    assert.ok(share <= 0.25, `the table covers ${share.toFixed(2)} of the parchment`);
+    assert.ok(share < (computer.box.width * computer.box.height) / (ink.width * ink.height), 'less than a computer');
+    assert.ok(!shown.texts().some((said) => typeof said === 'string' && / m$/.test(said)), 'no bar');
+    const scaled = shown.calls.filter((call) => call.name === 'scale').map((call) => call.args[0] as number);
+    assert.ok(
+      scaled.some((each) => Math.abs(each * 13 - 11) < 0.01),
+      "the table's 13 px words at 11 px",
+    );
+  } finally {
+    LEGEND_PLAYED.byPhone = false;
+  }
+});
+
+test("held sideways on a phone the table stands clear of the gauntlets' fingers", () => {
+  const keyed = [
+    ['landing', 'Landing zone'],
+    ['gate', 'Gate'],
+    ['passage', 'Way into the passages'],
+    ['dungeon', 'Dungeon'],
+    ['event', 'Public event'],
+    ['beacon', 'Patrol beacon'],
+    ['foes', 'Foes'],
+    ['resource', 'Brineglass'],
+  ] as const;
+  const marks = keyed.map(([glyph, word], index) => ({ glyph, at: [40 + index * 40, 200] as Point2, word }));
+  // A phone held sideways, 844x390 with an iPhone's insets, as `stageOf` stands its parchment.
+  const { sprite, ink } = stageOf({ width: 844, height: 390 });
+  const covers = handsCover(sprite, ink);
+  LEGEND_PLAYED.byPhone = true;
+  try {
+    const { table } = paint({ sheet: { ...SHEET, marks }, ink: { width: ink.width, height: ink.height }, covers });
+    const meets = (one: Rect, other: Rect) =>
+      one.x < other.x + other.width &&
+      other.x < one.x + one.width &&
+      one.y < other.y + other.height &&
+      other.y < one.y + one.height;
+    for (const cover of covers) assert.ok(!meets(table.box, cover), `${JSON.stringify(table.box)} under a hand`);
+  } finally {
+    LEGEND_PLAYED.byPhone = false;
+  }
 });

@@ -19,6 +19,8 @@ import { touchColumns } from './touchSheet.ts';
 import { PHONE } from '../player/phone.ts';
 import { fillNode } from './gearHold.ts';
 import { INK, words } from './gearNodes.ts';
+import { CREDITS_BACK, creditsNode } from './settingsCredits.ts';
+import { scrollFades, turnStrip } from './scrollFades.ts';
 import type { PlainContext } from './menuPage.ts';
 import { PRESS_PADDING, answerNode, headingNode, hintNode } from './menuPages.ts';
 import { REBINDING, type Rebinding } from './rebinding.ts';
@@ -27,7 +29,6 @@ import { HELMET } from './gameplayChoices.ts';
 import { BATTERY_SAVER, BUTTONS, CAMERA, LEFT_HANDED, VIBRATION } from './phoneChoices.ts';
 import { RESOLUTION } from './renderScale.ts';
 import { interfaceSize, screenPixels, setInterfaceSize, sizesOffered } from '../ui/interfaceSize.ts';
-import { soundCredits } from '../soundSamples.ts';
 import { PACES, dialoguePace, setDialoguePace } from '../speech/pace.ts';
 import {
   ambienceVolume,
@@ -105,9 +106,8 @@ const LISTS = [
 ];
 /** Switch character's held press. */
 export const SWITCH = 'settings-switch-character';
-/** The credits' press in Audio and their way back. */
+/** The credits' press in Audio. */
 const CREDITS = 'settings-credits';
-const CREDITS_BACK = 'settings-credits-back';
 
 /** `href` with the asks that skip the title taken off, and any fragment, so loaded it opens on the title, as the game
  *  first does. */
@@ -209,6 +209,7 @@ export class Settings {
     const body = this.credits
       ? creditsNode(context, this.page, () => this.toCredits(false))
       : this.tabNode(context, () => this.toCredits(true));
+    if (PHONE.on) return this.phoneNode(context, body);
     const stacked = room.width < STACK_BELOW;
     const tabs = SETTINGS_TABS.map(({ id, name }) =>
       tabPress(context, `settings-${id}`, name, id === this.tab, stacked, () => this.show(id)),
@@ -262,6 +263,60 @@ export class Settings {
           children: [...tabs, { height: 'grow' }, said, ...exits],
         },
         panel,
+      ],
+    };
+  }
+
+  /** The page on a phone: its tabs one strip a finger scrolls across, every tab one width, as the menu's own; the tab's
+   *  panel under it the rest of the room; and the exits apart at the foot of Account, never a slip from a tab. */
+  private phoneNode(context: PlainContext, body: Node): Node {
+    const { ui, room } = context;
+    const each = Math.max(...SETTINGS_TABS.map(({ name }) => ui.renderer.measure(name.toUpperCase(), 1))) + 2 * 16;
+    const tabs = SETTINGS_TABS.map(({ id, name }) => ({
+      ...tabPress(context, `settings-${id}`, name, id === this.tab, true, () => this.show(id)),
+      width: Math.ceil(each),
+      alignX: 'center' as const,
+    }));
+    const last = `settings-${SETTINGS_TABS[SETTINGS_TABS.length - 1]?.id ?? ''}`;
+    turnStrip(ui, 'settings-tabs', `settings-${this.tab}`);
+    const exits = this.tab === 'account' && !this.credits ? this.exits(context, false) : [];
+    return {
+      id: 'page-settings',
+      width: 'grow',
+      height: room.height,
+      direction: 'column',
+      gap: 8,
+      children: [
+        {
+          id: 'settings-tabs',
+          width: 'grow',
+          scroll: 'across',
+          gap: 4,
+          children: [...tabs, ...scrollFades(ui, 'settings-tabs', ['settings-graphics', last], true)],
+        },
+        this.said !== '' && answerNode(this.said),
+        {
+          id: LIST,
+          role: 'panel',
+          width: 'grow',
+          height: 'grow',
+          scroll: true,
+          direction: 'column',
+          padding: [14, 14],
+          children: [
+            { id: `${LIST}-held`, width: 'grow', direction: 'column', gap: 6, children: [body] },
+            // Apart from the account's own presses by a rule and a gap.
+            exits.length > 0 && {
+              id: 'settings-exits',
+              width: 'grow',
+              direction: 'column',
+              gap: 6,
+              padding: [18, 0, 0, 0],
+              children: [{ width: 'grow', height: 1, fill: 'rgba(163,152,128,0.26)' }, { height: 10 }, ...exits],
+            },
+            ...scrollFades(ui, LIST, [`${LIST}-held`, exits.length > 0 ? 'settings-exits' : `${LIST}-held`]),
+          ],
+        },
       ],
     };
   }
@@ -330,15 +385,25 @@ function tabPress(
   };
 }
 
-/** A setting's row: its name, then its control and anything after it. */
-const settingRow = (name: string, ...children: Child[]): Node => ({
-  width: 'grow',
-  gap: 14,
-  alignY: 'center',
-  // On a phone's narrow panel what is set goes under its name.
-  wrap: true,
-  children: [{ minWidth: 120, ...words(name, 1, INK.word) }, ...children],
-});
+/** How wide a list's press stands in a row on a phone, every one alike, so their edges line up down the column. */
+const CHOICE_PX = 160;
+
+/** A setting's row: its name, then its control and anything after it; on a phone the name takes the room left, each
+ *  list's press one width at the row's end. */
+function settingRow(name: string, ...children: Child[]): Node {
+  const lined = PHONE.on && children.some((child) => child && child.role === 'button');
+  return {
+    width: 'grow',
+    gap: 14,
+    alignY: 'center',
+    // On a narrow panel what is set goes under its name, but for a phone's list.
+    wrap: !lined,
+    children: [
+      { minWidth: lined ? 0 : 120, ...(lined && { width: 'grow' }), ...words(name, 1, INK.word) },
+      ...children.map((child) => (lined && child && child.role === 'button' ? { ...child, width: CHOICE_PX } : child)),
+    ],
+  };
+}
 
 /** A press held to act, across the rail or as wide as its words where `stacked`, in the warn role, its fill showing
  *  how long is left, read as `label`. */
@@ -474,9 +539,13 @@ function controlsNode({ ui, room, sizes }: PlainContext, rebinding: Rebinding): 
   const rail = sizes.name > 1 ? RAIL_WIDE + 20 : RAIL + 14;
   // Stacked (a phone), the panel has the whole width, inside its narrower padding.
   const inside = Math.max(0, room.width < STACK_BELOW ? room.width - 2 * 14 - 4 : room.width - rail - 2 * 24 - 4);
-  const { node: pace, chosen } = choice(ui, DIALOGUE_LIST, dialoguePace(), PACES);
+  // A phone's line waits for a tap.
+  const paces = PHONE.on
+    ? PACES.map((pace) => (pace.value === 'click' ? { ...pace, words: 'Tap to continue' } : pace))
+    : PACES;
+  const { node: pace, chosen } = choice(ui, DIALOGUE_LIST, dialoguePace(), paces);
   if (chosen !== dialoguePace()) setDialoguePace(chosen === 'auto' ? 'auto' : 'click');
-  const paceSaid = PACES.find((option) => option.value === chosen)?.words ?? chosen;
+  const paceSaid = paces.find((option) => option.value === chosen)?.words ?? chosen;
   return column(
     [
       headingNode('Dialogue'),
@@ -494,70 +563,4 @@ function controlsNode({ ui, room, sizes }: PlainContext, rebinding: Rebinding): 
     ],
     10,
   );
-}
-
-/** A link in the credits: brass words that open their page in a new tab. */
-function linkNode({ ui }: PlainContext, id: string, said: string, url: string, page: Page): Node {
-  if (ui.clicked(id)) page.open(url);
-  return {
-    id,
-    press: true,
-    label: `${said}, opens in a new tab`,
-    direction: 'column',
-    children: [
-      words(said, 1, ui.hovered(id) || ui.focused(id) ? INK.word : INK.brassLit),
-      { width: 'grow', height: 1, fill: ui.hovered(id) || ui.focused(id) ? INK.word : INK.brassLit },
-    ],
-  };
-}
-
-/** Faint words a word at a time, each with its space, so a line of them and links wraps where it must. */
-const plain = (said: string): Node[] => said.split(/(?<= )/).map((word) => words(word, 1, INK.faint));
-
-/** The recorded sounds' credits in Audio's place: a press back, then each sound's name and author, its licence and
- *  its source, and what was changed. */
-function creditsNode(context: PlainContext, page: Page, back: () => void): Node {
-  return column([
-    {
-      width: 'grow',
-      gap: 12,
-      alignY: 'center',
-      children: [
-        button(context.ui, CREDITS_BACK, '‹ Audio', back, { padding: PRESS_PADDING }),
-        { width: 'grow', ...words('SOUND CREDITS', 1, INK.faint, { tracking: 3 }) },
-      ],
-    },
-    hintNode("Each plays at the game's own level."),
-    {
-      width: 'grow',
-      direction: 'column',
-      gap: 4,
-      label: 'Sound credits',
-      children: soundCredits().map((credit, index): Node => {
-        // Its licence by its full name and version, as the licence's own page gives it: CC BY 4.0, CC0 1.0.
-        const version = /(\d\.\d)\/$/.exec(credit.licenceUrl)?.[1] ?? '';
-        const licence = `${credit.licence.replace('-', ' ')} ${version}`.trim();
-        // The bullet stands apart, so the lines its words wrap onto start under them, as a list's do.
-        return {
-          width: 'grow',
-          padding: [0, 0, 0, 8],
-          children: [
-            { width: 10, children: [words('•', 1, INK.faint)] },
-            {
-              width: 'grow',
-              wrap: true,
-              alignY: 'end',
-              children: [
-                ...plain(`"${credit.name}" by ${credit.author}, `),
-                linkNode(context, `credit-${index}-licence`, licence, credit.licenceUrl, page),
-                ...plain(', from '),
-                linkNode(context, `credit-${index}-source`, 'Freesound', credit.page, page),
-                ...plain(`. ${credit.changes}`),
-              ],
-            },
-          ],
-        };
-      }),
-    },
-  ]);
 }

@@ -73,14 +73,11 @@ export function accountMark(
     id: MARK,
     press: true,
     label: `Account: ${name}, your character ${words}. Open it in Settings.`,
-    width: PORTRAIT_PX + 6,
-    height: PORTRAIT_PX + 6,
+    width: MARK_SIDE,
+    height: MARK_SIDE,
     alignX: 'center',
     alignY: 'center',
-    picture: {
-      key: `account well ${lit}`,
-      source: { draw: (context, width, height) => well(context, width, height, lit) },
-    },
+    picture: markWell(lit),
     children: [
       head ? { ...pictureNode(head, PORTRAIT_PX - 6, ratio), clip: true } : SILHOUETTE,
       {
@@ -90,6 +87,14 @@ export function accountMark(
     ],
   };
 }
+
+/** How wide the mark's round well stands, and its picture, lit or not: the Journal's hourglass stands in the same well
+ *  on a phone, so the top line's mark keeps one form. */
+export const MARK_SIDE = PORTRAIT_PX + 6;
+export const markWell = (lit: boolean): NonNullable<Node['picture']> => ({
+  key: `account well ${lit}`,
+  source: { draw: (context, width, height) => well(context, width, height, lit) },
+});
 
 /** The mark's id, for its press and the focus given back to it. */
 export const MARK = 'account-mark';
