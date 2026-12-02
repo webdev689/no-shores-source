@@ -98,6 +98,11 @@ pub struct Flotsam {
 }
 
 impl Flotsam {
+    /// The seed their contents are rolled from, which the sea's catches are rolled apart from (`sea_angling.rs`).
+    pub(crate) fn seed(&self) -> u64 {
+        self.seed
+    }
+
     /// No pieces yet, their contents rolled from `seed`.
     #[must_use]
     pub fn new(seed: u32) -> Self {
@@ -182,12 +187,16 @@ impl Flotsam {
     ) -> Vec<(Event, PlayerId, Held)> {
         let mut gathered = Vec::new();
         let (seed, minute) = (self.seed, self.minute);
-        // A sea chest left lying its time is opened for its player as it goes, as a land event's chest is.
+        // A sea chest left lying its time is opened for its player as it goes, as a land event's chest is; one whose
+        // player is away waits for them (`Sea::own` gives it back to them as they come back).
         let (lapsed, lying): (Vec<Floating>, Vec<Floating>) =
             std::mem::take(&mut self.pieces).into_iter().partition(|piece| clock >= piece.until);
         self.pieces = lying;
         for piece in lapsed.iter().filter(|piece| piece.chest.is_some()) {
-            let Some(character) = characters.get_mut(&piece.player) else { continue };
+            let Some(character) = characters.get_mut(&piece.player) else {
+                self.pieces.push(*piece);
+                continue;
+            };
             let held = open(piece, (seed, minute, clock), self.difficulty, character);
             gathered.push((Event::Gathered { id: piece.id, by: piece.player }, piece.player, held));
         }

@@ -400,7 +400,7 @@ keep their engine ([[The Journal Holds the Quests, the Bounties at Its Side and 
   ([[Standard and Faction Bounties Each Wear One Design, on a Board After the Bounty Tracker]],
   [[The Game's Loop Runs From Town to the Land and the Sea]], [[The Bounty Board as Claude Shapes It]]).
 - **The town's eight** (`gear::bounties::board`): places 0 and 1 on land, 2 and 3 at sea, 4 and 5 in dungeons, and
-  15 and 16 in the passages ([[Passages]]), after the factions' so that no place kept before the passages changes
+  15 and 16 in the passages ([[Passages]]), after the factions', so that no place a save already holds changes
   meaning (`town_places`); each pair two different ones of its pool. None names an island or a water, since the
   islands' bands run from 1 to 30. A character takes any of them; each pays once when turned in, by its tier as
   Destiny 1's three tiers paid (2,500, 3,750 and 5,000 XP): a first tier's 1,000 XP and 60 Aurem at level 5, a
@@ -435,12 +435,12 @@ keep their engine ([[The Journal Holds the Quests, the Bounties at Its Side and 
   The refusals read "Opens after the prologue.", "No longer on the board.", "Already taken.", "Not done
   yet." and "Already turned in."; they are numbered 80 to 84, apart from the rest. A faction's taken by one not pledged
   to it is refused "Pledge to them first." (`NotPledged`). A bounty taken shows in the Acquired feed under its poster
-  ([[Interface]], "Acquired";
+  ([[Menu]], "Acquired";
   [[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]).
 - **At sea** the sea's room keeps its sailors' characters ([[Accounts]], "At sea") and counts each captain's ship
-  that goes down, sunk or taken (a ship taken is scuttled once her boarders leave her), on the character it keeps for
-  each player who fought her, once each however often they are listed, by the water she went down in (its
-  continent's id, none off every water) and her captain's rank, on the sea's day (`Sea::count_down`,
+  that goes down, sunk or taken (a ship taken is scuttled once its boarders leave it), on the character it keeps for
+  each player who fought it, once each however often they are listed, by the water it went down in (its
+  continent's id, none off every water) and its captain's rank, on the sea's day (`Sea::count_down`,
   `gear::objectives::count_ship_down`), one fighting on a captain's deck among them: stepping off, they keep it
   (`step_off`). A count that moves is saved and sent to the player at once, their gear written at the sea's minute so
   its bounties are the day's (`sea_gear_bytes`), by a room that holds that sailor alone, so it carries their own
@@ -492,7 +492,7 @@ count beside it, where no public event's or passage's steps stand; a toast says 
 
 ## The screen
 
-- **The Journal** is the menu's ([[Interface]], "The menu"). Its timers hold the dungeon of the day and its pay, the
+- **The Journal** is the menu's ([[Menu]]). Its timers hold the dungeon of the day and its pay, the
   day's modifier with what it does, each tier's seas taken or not today, each island's dungeon of the day with its
   levels, then the week's two with their levels, rules, modifiers and pay, taken or not, and the Abyss boon while
   held, each counting to its reset. Under Today it lists the sea strike, the water its flagship stands in until the day
@@ -505,7 +505,7 @@ count beside it, where no public event's or passage's steps stand; a toast says 
   than the page's (a word heard before the reset, as at sea, where the character is sent only as it changes) shows no
   bounty, only "Posted each day on the board in Overlook’s plaza.", as before any room sent one. Its middle holds the
   houses' roads as story missions: the one the player walks at its task, and each done.
-- **At the bounty board**, E opens its screen in the menu ([[Interface]], "The social space's counters"), after
+- **At the bounty board**, E opens its screen in the menu ([[Counters]]), after
   Destiny's Bounty Tracker and laid as a keeper's: the board drawn on its lit stage under its mark and title; "Bounties
   from Overlook and its factions.", the player's Aurem and their faction's rank; "Available bounties" with the town's
   eight in a row (the passages' two after its six) and the pledged faction's three under them (three locked slots while
@@ -541,7 +541,7 @@ The owner's decision is [[Developers Launch Activities From a Test Room, in Max 
     `node-overlook-social--story-<task>--test-<instance>`, a mission's patrol zone's,
     `node-<zone>--story-<task>--test-<instance>`, or a mission's run,
     `node-<zone>--<mission id>--story-<task>--test-<instance>` (`STORY`, `STORY_PLACES`); the host has its room start
-    each test character there (`setTestStory`, `room::Room::set_test_story`), pledged to a house if not yet.
+    each test character there (`room_make_test`, `room::Room::set_test_story`), pledged to a house if not yet.
   Any other spelling is no room: no test of a patrol's dungeon, of a run at Normal but a mission's, of a guild's, or of
   one marked `--sea`, no zone copy of a zone with no Breach's gate, and no copy on the story's way of another place. A
   test room is never a real run's room or a real zone's.

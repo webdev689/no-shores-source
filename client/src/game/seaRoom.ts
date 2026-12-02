@@ -12,6 +12,7 @@ import {
 } from '../network/courseMessages.ts';
 import { readFromRoom, type SeenHostile, type SeenShip } from '../network/messages.ts';
 import type { GearState } from '../network/gearMessages.ts';
+import type { SeenAngler } from '../network/anglerMessages.ts';
 import type { PlayerPlate } from '../network/plateMessages.ts';
 import type { RoomLink, Snapshot } from '../network/roomConnection.ts';
 import { type NavalEvent, fightViewOf, ordersNumbers } from '../network/seaFight.ts';
@@ -100,6 +101,11 @@ export class SeaRoom {
   private washedAt: { readonly x: number; readonly y: number; readonly heading: number } | null = null;
   /** Whether the player, travelling aboard a company member's ship, was let off as its captain left the sea. */
   letOff = false;
+  /** Every line off a deck, each in its deck's frame, and the schools the player's ship is told of, as the room last
+   *  said; and a cast off the deck it refused, by its answer's number, until taken. */
+  anglers: readonly SeenAngler[] = [];
+  schools: readonly (readonly [number, number])[] = [];
+  private castRefused: number | null = null;
   /** The room's tick by its last snapshot (none before the first), the tick the last course was sent at, and a course
    *  waiting to be sent. */
   private tick: number | null = null;
@@ -202,10 +208,20 @@ export class SeaRoom {
     const travelled = snapshot.told.find((each) => each.player === this.own && each.numbers[0] === TOLD.TRAVELLED);
     if (travelled) [this.travelled, this.travelAsked] = [travelled.numbers[2] ?? null, false];
     if (told.includes(TOLD.LET_OFF)) this.letOff = true;
+    [this.anglers, this.schools] = [snapshot.anglers ?? [], snapshot.schools ?? []];
+    const refused = snapshot.told.find((each) => each.player === this.own && each.numbers[0] === TOLD.CAST_REFUSED);
+    if (refused) this.castRefused = refused.numbers[2] ?? null;
     if (told.includes(TOLD.WASHED_UP)) this.washUp(snapshot);
     else if (told.includes(TOLD.MOORED)) this.moor(snapshot);
     // Washed up, the fight was sunk first; otherwise one the room no longer lists is gone.
     if (!own) this.leaveFight();
+  }
+
+  /** A cast off the deck the room refused, by its answer's number, once; null with none. */
+  takeCastRefused(): number | null {
+    const refused = this.castRefused;
+    this.castRefused = null;
+    return refused;
   }
 
   /** The player washed up: their fight is over for them, and their ship lies where the room moored it. */
@@ -391,9 +407,10 @@ export class SeaRoom {
     return this.link.quiet === true;
   }
 
-  /** A step of the player's walk on deck: its number and its controls in the movement crate's order. */
-  walk(sequence: number, controls: readonly number[]): void {
-    this.link.send(walkBytes(sequence, controls));
+  /** A step of the player's walk on deck: its number, its controls in the movement crate's order and the rod's
+   *  buttons. */
+  walk(sequence: number, controls: readonly number[], rod = 0): void {
+    this.link.send(walkBytes(sequence, controls, rod));
   }
 
   /** The player's orders in their fight. */

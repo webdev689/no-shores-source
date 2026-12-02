@@ -2,6 +2,7 @@
 //! chest once a day for each who fought it.
 
 use super::*;
+use crate::sea::musters::Stand;
 use crate::sea::{COURSE_EVERY_TICKS, Sea, Ship};
 
 /// 09:00 UTC as day 20 000 begins, a day the strike stands in the Sunscorch Coves (an even day).
@@ -216,7 +217,7 @@ fn the_flagship_sunk_lays_its_chest_for_each_who_fought_it_once_a_day() {
                 .flotsam
                 .pieces
                 .iter()
-                .filter(|piece| piece.chest == Some(SeaChest::Strike))
+                .filter(|piece| matches!(piece.chest, Some(SeaChest::Strike { .. })))
                 .map(|piece| piece.id),
         );
         if sea.strike.won {
@@ -225,8 +226,13 @@ fn the_flagship_sunk_lays_its_chest_for_each_who_fought_it_once_a_day() {
     }
     assert!(sea.strike.won, "won once the flagship sank");
     assert_eq!(sea.strike_seen().map(|seen| seen.state), Some(3));
-    let chest =
-        *sea.harbour.flotsam.pieces.iter().find(|piece| piece.chest == Some(SeaChest::Strike)).expect("its chest");
+    let chest = *sea
+        .harbour
+        .flotsam
+        .pieces
+        .iter()
+        .find(|piece| matches!(piece.chest, Some(SeaChest::Strike { .. })))
+        .expect("its chest");
     assert_eq!(chest.player, player);
     // Its ship brought onto it gathers it: paid, and told what it held.
     let ship = &mut sea.berths.get_mut(&player).unwrap().sailing.as_mut().unwrap().ship;
@@ -282,4 +288,63 @@ fn with_the_days_tithe_water_locked_the_strike_stands_in_the_tithes_sea_off_over
     assert!(!locked.chart.home(off_home.at) && !locked.chart.locked(off_home.at));
     assert_eq!(strike_water_in(20_000, |id| id == HOME_WATER), HOME_WATER);
     assert_eq!(strike_water_in(20_000, |_| true), "continent-4");
+}
+
+#[test]
+fn a_flagship_left_afloat_by_a_fleet_that_sailed_off_keeps_its_hull_and_those_it_called_come_back_with_it() {
+    let mut sea = sea_at(EVEN_DAY_MINUTE);
+    sea.tick();
+    let escort = sea.strike.ships[1].hostile;
+    let first = player_by(&mut sea, [escort.x, escort.y], 500.0);
+    sea.tick();
+    sink(&mut sea, 1);
+    sink(&mut sea, 2);
+    ticks(&mut sea, 2);
+    let id = sea.strike.ships[FLAGSHIP].hostile.id;
+    let index = sea.fight_of(id).unwrap();
+    let number = *sea.fights.list[index].hostiles.iter().find(|(_, hostile)| hostile.id == id).unwrap().0;
+    let vessel = sea.fights.list[index].fight.ships.get_mut(&number).unwrap();
+    vessel.damage.hull = vessel.damage.max_hull * 0.45;
+    sea.tick();
+    assert!(sea.strike.called);
+    // The fleet sails off: the fight ends, the flagship and the two it called stand at sea where it left them.
+    sea.leave(first);
+    ticks(&mut sea, 30 * 60);
+    assert!(sea.strike.ships.iter().filter(|ship| ship.fights_on()).all(|ship| ship.stand == Stand::AtSea));
+    let flagship = sea.strike.ships[FLAGSHIP];
+    assert!((flagship.hull - 0.45).abs() < 0.05, "its hull kept: {}", flagship.hull);
+    let second = player_by(&mut sea, [flagship.hostile.x, flagship.hostile.y], 500.0);
+    sea.tick();
+    assert!(sea.fights.fighting(second));
+    let index = sea.fight_of(id).expect("the flagship fought again");
+    let number = *sea.fights.list[index].hostiles.iter().find(|(_, hostile)| hostile.id == id).unwrap().0;
+    let damage = &sea.fights.list[index].fight.ships[&number].damage;
+    assert!((damage.hull / damage.max_hull - 0.45).abs() < 0.05, "met again as it was left");
+    let fought: Vec<u32> = sea.fights.list[index].hostiles.values().map(|hostile| hostile.id).collect();
+    assert!(sea.strike.ships[3..].iter().all(|called| fought.contains(&called.hostile.id)), "those it called with it");
+}
+
+#[test]
+fn the_strikes_chest_opened_after_the_day_turns_pays_for_the_day_it_was_won() {
+    let mut sea = sea_at(EVEN_DAY_MINUTE);
+    sea.tick();
+    let escort = sea.strike.ships[1].hostile;
+    let player = player_by(&mut sea, [escort.x, escort.y], 500.0);
+    sea.tick();
+    sink(&mut sea, 1);
+    sink(&mut sea, 2);
+    ticks(&mut sea, 2);
+    sink(&mut sea, FLAGSHIP);
+    while !sea.strike.won {
+        sea.tick();
+    }
+    let chest = *sea.harbour.flotsam.pieces.iter().find(|piece| piece.chest.is_some()).expect("its chest");
+    let won_on = gear::clock::day_of(sea.minute);
+    sea.minute += 1_440;
+    let ship = &mut sea.berths.get_mut(&player).unwrap().sailing.as_mut().unwrap().ship;
+    [ship.x, ship.y] = chest.at;
+    ticks(&mut sea, 3);
+    let character = &sea.harbour.characters[&player];
+    assert_eq!(character.activity.today.day, won_on, "paid for the day it was won, the new day's still open");
+    assert!(character.activity.today.sea_strike);
 }

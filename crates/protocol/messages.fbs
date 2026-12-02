@@ -60,6 +60,8 @@ table Input {
   menu: bool;
   // Whether the player holds Use to revive a fallen ally beside them.
   revive: bool;
+  // The rod's buttons (crates/room/src/angling.rs): 1 Use held for it, 2 the rod put away.
+  rod: ubyte;
 }
 
 // A ship's course in the sea room: the world points it sails through in turn, x then y in metres, and its pace, one of
@@ -83,6 +85,8 @@ table Course {
   chase: uint;
   ask: ubyte;
   travel: bool;
+  // With a step of the walk on deck, the rod's buttons (crates/room/src/angling.rs): 1 Use held for it, 2 put away.
+  rod: ubyte;
 }
 
 // A piece of what floats at sea, kept for one player: theirs, its number, where it floats (x, y in metres) and what it
@@ -711,9 +715,28 @@ table Snapshot {
   // foot's x, y and z, the way it faces into its room (radians clockwise from north), and 1. Empty while it stands,
   // so no page knows where it is, and in any other room.
   hollow: [double];
+  // On land, every player's line out or just ended (Angler), whole in each snapshot; none with no line. At sea, every
+  // line off a deck, each in its deck's own frame (x to the starboard, y to the stern).
+  anglers: [Angler];
+  // At sea, the schools of fish the player's ship is told of: each's middle, x then y in metres.
+  schools: [double];
   // At sea, the sea strike on the Grey Tithe's flagship (SeaStrike); none in any other room, or a sea that does not
   // hold the day's Tithe water. The sea's public events ride `public_event`, their kinds after the land's.
   sea_strike: SeaStrike;
+}
+
+// A player's line at the water (crates/room/src/angling.rs): whose it is, its act's numbers in the fishing crate's
+// order (crates/fishing/src/act_numbers.rs), where its angler stood as they cast (x, y, z), and once landed what came
+// up: a fish's number in content/fishing/fish.json, 255 a weapon, -1 nothing; its size in centimetres, and whether it
+// was a trophy and the biggest of its kind yet.
+table Angler {
+  player: uint;
+  act: [double];
+  from: [double];
+  caught: short = -1;
+  size_cm: ushort;
+  trophy: bool;
+  record: bool;
 }
 
 // The sea strike (crates/room/src/sea_strike.rs): where the flagship stands today, how it stands (1 waiting, 2 fought,

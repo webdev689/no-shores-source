@@ -27,3 +27,6 @@ status: in force
 Replaced in part by
 [[The Tack Gives the First Horse, the Prologue Ends in Plain Clothes, and Each Speaker Is Named in a Colour]]: the plain
 clothes the prologue's end dresses a player in have no stats.
+
+Replaced in part by [[A Helmet Toggle in a Gameplay Tab Bares the Head to Everyone]]: the helmet may be hidden, still
+worn and counting.

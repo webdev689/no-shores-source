@@ -86,19 +86,19 @@ its forward end, shut over them, and six windows across its stern. `cabin_props.
 stern: frames, a wainscot, a stern bench, a set table on a rug, a curtained bunk and sea chest, a desk, a bookshelf, a
 weapon rack, lanterns, and stores by the stairs. `Cabin.Inside` marks
 where a player stands on coming down, and `Cabin.Exit` the foot of the stairs, where they go back up. The `ships`
-workflow builds, paints and publishes it as it does a ship: `export_cabin.py` writes its mesh in a ship's frame (her
-bow east, her starboard south, as the cabin's room stands it) and names it, its source and its two marks in the
+workflow builds, paints and publishes it as it does a ship: `export_cabin.py` writes its mesh in a ship's frame (its
+bow east, its starboard south, as the cabin's room stands it) and names it, its source and its two marks in the
 manifest's `cabin`; the game draws it by that mesh, a way in waiting for it ([[Decorating]]); the page's
 `dwellings.ts` keeps where its marks stand, tested against the manifest's, and where its built furniture stands,
-copied from `cabin_props.py`. Leaving it stands the player on her deck at her companionway's doors, facing out
+copied from `cabin_props.py`. Leaving it stands the player on its deck at its companionway's doors, facing out
 (the deck's `cabin` spot, `deck_door.rs`).
 
-Each ship's deck entry names where a player stands to open her cabin's doors (`cabin`, in the deck's walk frame), the
-doorstep a boarded deck's captain climbs up at too ([[Naval Combat]], "Its goals"): the
-export measures it from her `Cabin.Entrance` and `deck.py` keeps it; the Sloop, whose model has no companionway,
-keeps the spot set for her on her main deck before her hatch. Walking her deck at rest (no voyage under way: docked,
-anchored or stopped), within 1.2 m of it, E (or the offer over the strip, "Enter cabin") opens her cabin, a room of its
-own for her owner that they decorate as a home is ([[Decorating]]); "Leave" at the foot of its stairs goes back to the
+Each ship's deck entry names where a player stands to open its cabin's doors (`cabin`, in the deck's walk frame), the
+doorstep a boarded deck's captain climbs up at too ([[Sinking and Boarding]], "Its goals"): the
+export measures it from its `Cabin.Entrance` and `deck.py` keeps it; the Sloop, whose model has no companionway,
+keeps the spot set for it on its main deck before its hatch. Walking its deck at rest (no voyage under way: docked,
+anchored or stopped), within 1.2 m of it, E (or the offer over the strip, "Enter cabin") opens its cabin, a room of its
+own for its owner that they decorate as a home is ([[Decorating]]); "Leave" at the foot of its stairs goes back to the
 ship.
 3. `paint_ship.py` sorts its faces into the five parts and lays its UVs; `export_ship.py` measures its waterline,
    guns, boxes, sails and deck, its helm where the model's empty named `Helm` stands, and publishes it to R2 with its
@@ -114,7 +114,7 @@ rails, one at its taffrail, and one on an arm beside its cabin's door. Each is p
 from its published mesh (`HULL_LANTERNS`): the Schooner, the Brig and the Frigate carry the taffrail lantern
 `ship_details.py` makes ("Its lanterns" below); the game draws the rest with the hull, each a six-sided glass between
 an iron foot and a peaked cap (`lanternMesh.ts`). The Sloop has no companionway of its own in its mesh, so it carries
-three: its taffrail's on a pole and its quarters'. Every one burns and lights as the taffrail's does, with her ship's
+three: its taffrail's on a pole and its quarters'. Every one burns and lights as the taffrail's does, with its ship's
 flicker, and none on a ship running dark, whose glass is pale horn ([[Sailing]], "Lanterns at night").
 
 ## Stern windows

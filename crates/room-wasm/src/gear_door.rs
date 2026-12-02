@@ -1,5 +1,5 @@
-//! A player's gear through the door: the course's stall and resource nodes laid out, each player's own gear sent to
-//! them alone, and their character as it is kept between sessions, given back to them when they return.
+//! A player's gear through the door: the course's stall, resource nodes and pond laid out, each player's own gear sent
+//! to them alone, and their character as it is kept between sessions, given back to them when they return.
 
 use crate::{Opened, PlayerId, floats_of, hand_over, with_open};
 use gear::vendor::Vendor;
@@ -26,6 +26,8 @@ pub fn furnish(bytes: &[u8]) -> bool {
     with_open(|opened| match opened {
         Opened::Land { room, .. } => {
             room.furnish(stall, nodes);
+            // Only the Test Ground's course has a stall; the page's homes and wrecks furnish with none.
+            room.set_pond(stall.and(crate::fishing_door::course_pond()));
             true
         }
         Opened::Sea(_) | Opened::Fleet(_) => false,
@@ -414,6 +416,7 @@ pub(crate) fn counter_of(found: &NodeCounter) -> Option<Counter> {
         "tack" => CounterKind::Tack,
         "mail" => CounterKind::Mail,
         "cabinetmaker" => CounterKind::Cabinetmaker,
+        "angler" => CounterKind::Angler,
         _ => CounterKind::Faction(faction()?.id),
     };
     Some(Counter { kind, at: found.at })

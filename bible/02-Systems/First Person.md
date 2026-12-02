@@ -11,6 +11,7 @@ code:
   - client/src/firstperson/fpFrames.ts#weaponPicture
   - client/src/firstperson/heldPictures.ts#gunPicture
   - client/src/firstperson/heldPictures.ts#flaskPicture
+  - client/src/firstperson/rodFrames.ts#rodFrame
   - client/src/firstperson/riding.ts#RideMotion
   - client/src/firstperson/fpMotion.ts#Sway
   - client/src/firstperson/fpPlaces.ts#swayedQuad
@@ -54,11 +55,11 @@ directions at random: down, down and left, left, right, down and right, or up. I
 swing the rules begin once the last blow has landed starts the strike again, a pair's from the other hand, so no held
 swing is lost to the frames' rounding; one the rules end early (a dodge, a flinch, a guard) ends in the first person at
 once, and a bow's draw let go too soon to shoot is put away without a loose. A swing takes five of DFO's strike frames,
-and its blow lands as the third begins: a frame lasts 0.149 s for a sword, three quarters of DFO's swing law at an
-average Speed ([[Combat]]). A dagger and bare hands come round quicker; a mace, a flail and the two-handed weapons
-slower. In a fight the rules' own swing paces each strike, whatever the weapon: its blow's frame shows on the tick they
-land it and it ends with their swing, and a pair's flurry, drawn from the hand already raised, lands when they land it.
-The strike's own frames run faster than that
+and its blow lands as the third begins: a frame lasts 0.15 s for a sword, a fifth of its loadout's Balanced swing,
+and each weapon a player's lone loadout gives is timed by its Speed ([[Combat]]); a dagger and bare hands by three
+quarters of DFO's swing law. In a fight the rules' own swing paces each strike, whatever the weapon: its blow's frame
+shows on the tick they land it and it ends with their swing, and a pair's flurry, drawn from the hand already raised,
+lands when they land it. The strike's own frames run faster than that
 ([[First Person Strikes Faster Without Arcs, and Arcs Follow the Drawn Blow]]): the first is held until a quarter of the
 way to the blow, the first two run through the last three quarters of that time, the third shows as the blow lands, and
 the last two run over a little over half that time after. The weapon is then at rest while the swing runs out. Bare
@@ -144,7 +145,12 @@ A gun is its own layer, plain or gilded, under the hands in the gauntlets worn. 
 strip: iron, steel, silver, elven, dwarven or mithril, each its own model and colours, undyed; any other metal draws
 steel's. One of a pair draws from its metal's pair strip, smaller and farther across. A shield is its metal's make,
 or the plain wooden shield, under the hand on its grip. The torch and the lantern are their own layers under a hand. The
-healing flask is its own layer, its draught's red undyed, under the right hand round its neck.
+healing flask is its own layer, its draught's red undyed, under the right hand round its neck. The Fishing Rod is its
+own layer under the right hand round its grip, shown in place of the weapon while a line is out: its frame is chosen
+from the line's act as DFO's `rodHand` chose it (drawn back through Wind's four frames as the wind is held, Fly's over
+the cast's flight, Wait's two nodding at 1.2 a second, Tug's first at a nibble, Tug's through the bite, Haul's bucking
+at 5 a second as the line strains), and the line is tied to its frame's tip, carried out from the eye along the
+view's ray through it as a muzzle is ([[Fishing]]).
 
 The forge draws every metal grey. A grey texel goes to the nearest step of Daggerfall's metal band and takes that
 step of the metal's ramp; every other colour snaps to the nearest palette colour. Steel, leather, chain and the guilds'
@@ -246,7 +252,8 @@ and motes drift up its sides, drawn with the fight's display ([[Combat]], "Heali
 ## Limits
 
 - No weapon shows wear, and no gun's flash lights the room.
-- The swing's pace takes no account of the player's Speed and Strength or the weapon's weight, nor a pair's off hand
+- Beyond its loadout's Speed, the swing's pace takes no account of the character's own Speed and Strength or the
+  weapon's weight, nor a pair's off hand
   feeling its weapon heavier. A Greatsword's swings are the sword's pictures in first person, at its own pace.
 - The Wraith Mist barding draws nothing from the saddle, and about a tenth of the hide keeps the bay's colour under a
   coat ([[Gear]], "Limits"). There is no cart, bench wagon, petting or feeding.

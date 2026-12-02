@@ -330,6 +330,7 @@ pub(crate) fn snapshot<'snapshot>(
         horses: &[],
         hollow: None,
         broken: &[],
+        anglers: &[],
     }
 }
 
@@ -375,6 +376,7 @@ fn an_input_reads_back_as_its_number_intent_look_dress_arms_view_ask_and_respawn
         cast: Some(room::Cast { spell: 8, aim: Some([3.0, -12.5, 0.25]) }),
         menu: true,
         revive: true,
+        rod: 3,
     };
     assert_eq!(read_input(&input_bytes(&sent)).unwrap(), sent);
     let unaimed = Input { cast: Some(room::Cast { spell: 2, aim: None }), ..sent.clone() };

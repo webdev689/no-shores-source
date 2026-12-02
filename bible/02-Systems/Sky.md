@@ -166,7 +166,7 @@ what show the ground there.
 - **The nearest sixteen.** Each frame the carried light and the lamps nearest the eye (counting their reach) go to the
   sky's uniform, at most sixteen, so the cost stays bounded. Every lamp is weighed once against the seventeen nearest
   kept so far (`Nearest`), the city's lamps never all sorted, and nothing is made for them but the sixteen handed on:
-  1,500 lamps take about 0.1 ms a frame (tested offline, in Node). The last of them fade as the next lamp nears, so none
+  1,500 lamps take about 0.1 ms a frame in Node. The last of them fade as the next lamp nears, so none
   switches on or off as the eye moves. Every lit surface (the land, the plants, the city, the ships, the marks, the
   figures, the sea and a sea fight's smoke and spray) adds their light: each falls smoothly to nothing at its reach,
   brightest on a face turned to it, with no shadows. A figure by a lantern is lit warm.

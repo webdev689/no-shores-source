@@ -194,6 +194,8 @@ impl Sea {
             return;
         }
         let tier = 1 + if running.heroic == Heroic::Met { 2 } else { 0 };
+        // Every event stands ships, each of its level: the first gives the chest its rank and level.
+        let Some(first) = running.ships.first().map(|ship| ship.hostile) else { return };
         let tick = self.clock as f64;
         let players: Vec<PlayerId> = self.berths.keys().copied().collect();
         for player in players {
@@ -201,28 +203,10 @@ impl Sea {
             if !taken || !self.harbour.characters.contains_key(&player) {
                 continue;
             }
-            let down = Sank {
-                hostile: running.ships.first().map(|ship| ship.hostile).unwrap_or_else(|| {
-                    crate::hostiles::Hostile::standing(
-                        0,
-                        running.start as u32,
-                        naval::ranks::Commission::default(),
-                        running.middle,
-                        0.0,
-                        false,
-                    )
-                }),
-                at: running.middle,
-                players: vec![player],
-                wind: [0.0, 0.0],
-                struck: false,
-            };
+            let down =
+                Sank { hostile: first, at: running.middle, players: vec![player], wind: [0.0; 2], struck: false };
             let chest = SeaChest::Event { tier, water: running.water };
-            let mut laid = self.harbour.flotsam.lay_chest(player, &down, chest, self.clock + CHEST_TICKS);
-            laid.level = running.level.max(1);
-            if let Some(piece) = self.harbour.flotsam.pieces.iter_mut().find(|piece| piece.id == laid.id) {
-                piece.level = laid.level;
-            }
+            let laid = self.harbour.flotsam.lay_chest(player, &down, chest, self.clock + CHEST_TICKS);
             let event = naval::fight::Event::Flotsam { id: laid.id, at: laid.at, kind: naval::fight::Piece::Chest };
             self.harbour.told.extend(naval::wire::told_numbers(&event, tick).map(|numbers| (player, numbers)));
         }

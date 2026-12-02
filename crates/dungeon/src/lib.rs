@@ -144,8 +144,8 @@ pub fn style_of(key: &str) -> Option<Style> {
     STYLES.into_iter().chain(PASSAGE_STYLES).find(|style| style.key == key)
 }
 
-/// A patrol's dungeon by its number: its seed, from the patrol's id, and its style. A patrol's dungeons take three
-/// different styles of the six, shuffled by the patrol's id.
+/// A patrol's dungeon by its number: its seed, from the patrol's id, and its style. A patrol's six dungeons take the
+/// six styles, one each, in an order shuffled by the patrol's id.
 #[must_use]
 pub fn of_patrol(patrol: &str, number: usize) -> (u32, Style) {
     let mut order: [usize; STYLES.len()] = core::array::from_fn(|index| index);

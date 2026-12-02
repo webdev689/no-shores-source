@@ -15,13 +15,16 @@ export interface ShooterFeel {
   readonly dip: number;
 }
 
-/** DFO's numbers, as its gun and pistol labs settled them. A crossbow's frames draw its own reload, so it never
- *  dips. */
+/** DFO's numbers, as its gun and pistol labs settled them, but each reload what is left of its Reload speed's cycle
+ *  once its frames have played (`combat::tiers::RELOAD`: a crossbow's and a thunderlock's Low 2.4 s, a pistolet's
+ *  High 1.2 s), so the hands load as the rules do. A crossbow's frames draw its own reload, so it never dips. */
 export const SHOOTER_FEEL: Readonly<Record<ShooterKind, ShooterFeel>> = {
-  thunderlock: { fps: 14, reload: 1.7, hitFrame: 1, frames: 7, kick: 5, sunk: 5, dip: 0.55 },
-  pistolet: { fps: 12, reload: 1.4, hitFrame: 1, frames: 6, kick: 3, sunk: 3, dip: 0.7 },
-  crossbow: { fps: 7, reload: 0.6, hitFrame: 1, frames: 7, kick: 1.5, sunk: 0, dip: 0 },
+  thunderlock: { fps: 14, reload: 1.9, hitFrame: 1, frames: 7, kick: 5, sunk: 5, dip: 0.55 },
+  pistolet: { fps: 12, reload: 0.7, hitFrame: 1, frames: 6, kick: 3, sunk: 3, dip: 0.7 },
+  crossbow: { fps: 7, reload: 1.4, hitFrame: 1, frames: 7, kick: 1.5, sunk: 0, dip: 0 },
 };
+/** A brace of pistolets loads both once both have fired, by its Balanced Reload speed: each gun's own reload. */
+export const VOLLEY_RELOAD = 1.8;
 /** A gun beside a blade reloads this many times as long: the hand that would load it holds the blade. */
 export const ONE_HANDED_RELOAD = 2;
 

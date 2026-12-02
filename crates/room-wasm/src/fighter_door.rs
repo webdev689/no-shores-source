@@ -21,6 +21,11 @@ thread_local! {
     static BREACH: std::cell::Cell<Option<(u8, u8)>> = const { std::cell::Cell::new(None) };
 }
 
+/// Runs `read` on the floor predicted on.
+pub(crate) fn with_floor<T>(read: impl FnOnce(&Floor) -> T) -> T {
+    FLOOR.with(|floor| read(&floor.borrow()))
+}
+
 /// Keeps `blocks` as the course predicted on, a Breach's run's forgotten.
 pub(crate) fn keep_course(blocks: movement::Blocks) {
     BREACH.with(|kept| kept.set(None));
@@ -365,11 +370,11 @@ pub unsafe extern "C" fn fighter_arms(address: *const u8, length: usize) -> u32 
 /// in a player's hands when `player` is 1; 0 for no stroke.
 #[unsafe(no_mangle)]
 pub extern "C" fn fighter_reach(arms: u32, stroke: u32, player: u32) -> f64 {
-    let melee = combat::arms::Arms::from_code(arms).melee;
+    let arms = combat::arms::Arms::from_code(arms);
     u8::try_from(stroke)
         .ok()
         .and_then(combat::Stroke::from_number)
-        .map_or(0.0, |stroke| combat::strike::stroke_reach(melee, stroke, player == 1))
+        .map_or(0.0, |stroke| combat::strike::stroke_reach(arms, stroke, player == 1))
 }
 
 /// The parry window, in ticks, a press of the guard opens: a player's when `player` is 1, else a foe's.

@@ -263,3 +263,26 @@ fn a_day_of_the_seas_schedule_is_written_for_the_page_to_agree_with() {
     std::fs::create_dir_all(folder).expect("the folder");
     std::fs::write(format!("{folder}/sea_schedule.json"), written.to_string()).expect("written");
 }
+
+#[test]
+fn the_merchantmans_tithe_ships_left_afloat_by_a_fight_its_player_left_are_met_again() {
+    let mut sea = sea_at(MERCHANT_MINUTE);
+    sea.tick();
+    let at = running(&sea).middle;
+    let first = player_at(&mut sea, [at[0] - 600.0, at[1]]);
+    sea.tick();
+    assert!(sea.fights.fighting(first));
+    sea.leave(first);
+    ticks_of(&mut sea, 2);
+    assert!(running(&sea).ships.iter().all(|ship| ship.stand == Stand::AtSea), "back at sea");
+    let ship = running(&sea).ships[0].hostile;
+    let second = player_at(&mut sea, [ship.x - 500.0, ship.y]);
+    sea.tick();
+    assert!(sea.fights.fighting(second), "met again where they lie");
+}
+
+fn ticks_of(sea: &mut Sea, count: usize) {
+    for _ in 0..count {
+        sea.tick();
+    }
+}

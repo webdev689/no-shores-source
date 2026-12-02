@@ -187,6 +187,8 @@ pub enum Ask {
     TakeQuest {
         keeper: u8,
     },
+    /// Takes the rod the Angler gives at the first meeting (`catches.rs`): at her counter.
+    TakeRod,
 }
 
 pub use crate::refusal::Refusal;
@@ -263,6 +265,7 @@ impl Character {
             Ask::Ship(ask) => self.ship_ask(ask, here),
             Ask::TakeOut { named } => self.take_out(named),
             Ask::TakeQuest { keeper } => self.take_quest(keeper, here),
+            Ask::TakeRod => self.take_rod_at(here),
         }
         .map(|done| {
             self.collected.extend(held);

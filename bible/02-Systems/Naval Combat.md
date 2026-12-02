@@ -75,15 +75,7 @@ code:
   - crates/naval/src/fight_events.rs#Event
   - crates/naval/src/captain/odds.rs#wary_takes
   - crates/room/src/battle.rs#Fights
-  - crates/room/src/flotsam.rs#Flotsam
-  - crates/room/src/harbour.rs#Harbours
-  - crates/room/src/harbour.rs#Repair
-  - crates/room/src/deck_fight.rs
-  - crates/room/src/deck_goals.rs#Goals
-  - crates/room/src/sea_decks.rs#Decks
-  - crates/foes/src/crews.rs#deck_crew
   - client/src/game/seaWord.ts#SeaWord
-  - client/src/network/seaHarbour.ts#harbourOf
   - crates/naval/src/fight.rs#ambush
   - client/src/game/prologue/fightAtSea.ts#StoryFight
   - client/src/ships/fightLamps.ts#FightLamps
@@ -340,171 +332,26 @@ kept apart by its own hull's box. A captain sizing up a ship reckons their hit s
 
 ## Night sight
 
-By night a ship is seen as far as her lanterns show her ([[Ships' Lanterns Come Over From DFO]], [[Sailing]],
-"Lanterns at night"): a lit ship to 650 m and a dark one only to 220 m, never farther than by day (`night_sight`). Night
-is when the daylight is 0.375 or less, as the lamps are half up through the dusk ([[Sky]]).
+By night a ship is seen as far as its lanterns show it ([[Ships' Lanterns Come Over From DFO]], [[Sailing]],
+"Lanterns at night"). By day a captain sees a ship, and a player sights a clash, from 750 m; by night a lit ship only to
+650 m and a dark one only to 220 m, never farther than by day (`night_sight`). A Tithe ship runs dark, and a friendly
+one once it flees. Night is when the daylight is 0.375 or less, as the lamps are half up through the dusk ([[Sky]]).
 
 - **The captains' lookouts.** Each room tells its fights the daylight where they lie (`light_fight`), and a captain
-  sees a ship as she shows: its 750 m by day, 650 m for a lit one at night, 220 m for a Tithe ship or a friendly one
-  running dark; the one it fights it keeps on to 1.35 times that.
+  sees a ship as it shows; the one it fights it keeps on to 1.35 times that.
 - **The player's.** The page asks the same rule, compiled to WebAssembly, of the sky where the eye is
   (`SkyLaw.nightSight`): by night the compass marks a ship, the sea marks a hostile ship and the voyage names one, a
   chase picks one, and the held map marks another player's ship, only within that sight of the player's ship; by day
   each as far as ever.
 - **The sea's.** It holds as a ship is sighted at sea
   ([[Night Sight Reaches Every Sighting at Sea, Stern Windows Burn, and Fight Effects Improve]]): a player joins a
-  clash of a Tithe ship and a merchant from 750 m by day, and by night within 220 m of the Tithe ship and 650 m of the
-  merchant, 220 m once she runs dark (`clash::sighted`); and a hostile ship at sea comes for a player, whose ship always
-  shows her lanterns, only within 650 m by night (`come_for`), each read under the daylight where it lies.
+  clash of a Tithe ship and a merchant within the sight each ship shows (`clash::sighted`); and a hostile ship at sea
+  comes for a player, whose ship always shows its lanterns, only within a lit ship's sight (`come_for`), each read under
+  the daylight where it lies.
 
 ## How a fight ends
 
-At sea ([[Server]], "The sea"), each a rule the owner chose
-([[The Sea's Fights, Waves and Close Views Get a Detailed Pass]]) with Claude's numbers:
-
-- **Sinking, and what floats** (`flotsam.rs`). A captain's ship that goes down lays, where it went, 3 pieces for a
-  Minor, 4 a Major, 5 an Elite, 6 a Miniboss and 8 a Boss, for each player who fought it, kept for that player alone as
-  a land drop is, within 30 m, drifting downwind at 0.3 m/s and gone after 180 s. A player's ship within 25 m of one of
-  their pieces, anywhere along the way it sailed that tick, gathers it. What floats for a player is their account's:
-  dropped and joined again, the pieces still floating are theirs again (`Sea::own`); the first piece laid for each
-  player also holds their Atheric quests' finds and pieces of that sinking, never of a won deck's hold, whose ship
-  sinks after (the Drift Soles, the Reef Iron, the
-  Lightship's Chain, the sea marking a ship sunk in the Lattice's waters by the water's holder), taken as it is gathered
-  ([[Quests]], "Atheric quests"); and so is what a fight they fought
-  still owes them (its flotsam, ship XP and bounties when a captain goes down), once however often they joined it. A
-  ship drops as one foe of its rank at its level does (its water's, raised by the sea's tier), by the gear loop's own
-  law ([[Gear]], "Drops"): the first piece laid for each player holds its Vestige by its rank's chance (at Elite or
-  Abyss times the tier's reward, as a harder voyage's kill on land, `loot_kill`), and an Ammo box by its rank. Every
-  piece holds the ship's salvage ([[Ship Power]], "Found"); what the player has
-  no room for is lost with the piece. For an Elite or higher one piece of each player's is a chest, its salvage rolled
-  as a ship one rank higher. A piece looks like a crate or a barrel (half each by its draw) or a chest.
-- **Striking, and boarding.** A Tithe captain who strikes lies hove to, firing nothing, their colours still flying
-  until a boarder cuts them ([[A Boarded Deck Is Won by Its Crew, Its Flag and Its Captain, After Black Flag]]). For
-  90 s any player in the fight may board the captain's ship: their ship within 30 m of it, both under 2 m/s, and its
-  deck holding a crew. With no one aboard by then it is scuttled (`Sinking`) and lays what floats. A struck Tithe
-  captain never sails off from the fight. A friendly ship holds no crew for boarders: one that strikes leaves its fight
-  at once, afloat, and sails on for its port (`sailed_off`), never held struck nor scuttled. The page tells the player
-  it gives up and to come alongside, naming it ("The Tithe Brig gives up. …"); E asks to board it
-  when the sea's snapshot says the player may (`may_board`, from `Fights::alongside`, the rule a boarding is taken by;
-  the fight's controls let E through), and the sea's line says "Boarders away." as the boarder goes from their helm to
-  its deck.
-- **Its deck** (`deck_fight.rs`, `deck_goals.rs`, `sea_decks.rs`). The sea room holds the deck fight, so the one
-  authority over the fight knows when the struck ship's deck is won and when the last boarder leaves, and no second room
-  is trusted with it: a room on land built as a node's room is, its floor the deck's grid of heights from the ship's
-  hull's manifest (in the ship's own frame, a wall off its planks), its ring the deck's bounds, its spawns at the ship's
-  rails amidships, half a metre in from its outermost plank (`rail_spot`; at its helm where no plank lies across its
-  middle). A boarder comes over its rail on the side their own ship lies, clear of its masts (which stand on its middle
-  line), facing its bow and its crew; one who falls lies until an ally revives them, standing where they lay, or they
-  respawn, standing at the rail nearest ([[Revives]]). So the land combat runs unchanged on its deck, with each
-  boarder's character. Its crew is its faction's deck types for its rank (`foes::crews`): a Minor three Minors; a Major
-  four, the Bosun a Major; an Elite five, the Bosun an Elite; a Miniboss five Minors; a Boss six Minors. The plain hands
-  are the Grey Tithe's skirmisher, swordsman and shot in turn (the Deckhand, Hookman and Pistoleer), standing two
-  abreast along its deck from 2 m forward of amidships, 1.6 m apart, facing aft, at its level. Its deck room takes the
-  sea's tier, so its crew's kills pay XP and Aurem as a harder voyage's; they drop no Vestige or item, as the hold is
-  the boarding's loot.
-- **Its goals** (`deck_goals.rs`, after Black Flag's,
-  [[A Boarded Deck Is Won by Its Crew, Its Flag and Its Captain, After Black Flag]]; the numbers are Claude's,
-  [[Boarded Decks as Claude Builds Them]]). Three goals win its deck:
-  - **Its crew cut down**: all but one of the crew stood on it, so more on a bigger ship (2 of a Minor's 3, 3 of a
-    Major's 4, 4 of an Elite's or a Miniboss's 5, 5 of a Boss's 6).
-  - **Its captain fallen**. Its captain waits below deck, unseen, and once that many have fallen climbs up at its
-    companionway (the opening before its raised stern deck: the Sloop's down through its deck, the others' cabin
-    entrance), on the doorstep facing its bow: the deck's `cabin` spot, where a player opens her cabin's doors too
-    ([[Hulls]]; read by `deck_door.rs` and tested against each hull's deck grid). It climbs for 0.9 s
-    (`Bringer::Below`), drawn rising from 1.8 m under the planks to where it stands, a step on wood heard as it begins,
-    untouched meanwhile as any foe arriving is. It is the Tithe-Mate at the ship's rank (a Major's for a Minor's ship),
-    Captain Brannoc Thule on a Boss's.
-  - **Its colours cut**: by a player, E held for 3 s within 2 m of the mast they fly from (its highest sail's, found
-    from the manifest's sails, `deck_door::flag_mast_of`); a hurt or a fall stops it at any time, and a stir past 0.3 m,
-    leaving its reach or E let go before its last quarter second, as a find's opening is stopped. Cut, each player's
-    view of its fight names it so (`cut`, kept while a fight holds that captain), and every page in it lowers its flag,
-    one that joins later too.
-
-  Every goal met (judged as it stands, so a captain felled on the tick the last boarder falls wins it), the crew
-  left give up at the next tick: they stand at rest where they were, on the planks under them, thinking and fighting no
-  more (the room's `inert`); no foe fights them (`left_be`) and no blow, shot or cast touches them (`untouched`); and
-  the page draws them with empty hands, their weapons dropped, and no plate over them (`FoeFigures.disarm`). Its hold
-  opens: what floats, twice over, for each boarder, every chest's salvage a rank higher still, and its drop what a foe
-  one rank above the ship would leave; on top of the lot every player who fought it takes when it is scuttled. A boarder
-  leaves its deck (back aboard their own ship) once its goals are met, and a minute after they are met every boarder
-  still aboard is sent back; it is scuttled when the last one has left it. A boarder's own ship takes no orders or
-  course while they stand on the struck ship's deck: as they board, its helm, brace and lay let go and its sails are
-  furled, so it drifts to a stop beside the struck ship; as they come back aboard, its sails are set again at the rung
-  they stood at when they boarded. Its deck room fights with the boarder's character, the real one even when the
-  accounts answer after boarding, and gives it back with what was won aboard. The sea's snapshot carries each deck to
-  its boarders alone: their numbers there, the ship's hull, its deck room's own snapshot, the ticks its won deck holds
-  them yet, and its goals; their gear while aboard is its deck room's, at the sea's minute, sent through the sea's link,
-  and the sea's once more as they step off; and every boarder's dress is sent again as each one comes over its side, who
-  had no welcome to bring it.
-- **The fight on a struck deck, on the page** (`deckBoarding.ts`, `deckFight.ts`). Once the sea says the player stands
-  on the struck ship's deck, the page plays on foot there exactly as on land: the same `Foot`, controls, first and third
-  person, display, bars and marks, its crew drawn as the land's foes and the other boarders as players. Its link is the
-  sea's: land inputs sent through it, which the room hands to the ship's deck room, and each of its deck room's
-  snapshots handed on from the sea's (`SeaRoom.hearDeck`). The page predicts on the deck's grid of heights by the
-  movement crate and the fight's rules (`fighter_heights`), as the room steps it. Everything on the deck is in the
-  ship's own frame, laid into the world as the ship lies in the fight (the captain nearest where it lay, its heading,
-  heave, pitch and roll): figures by `deckToWorld`, the camera's eye riding it and level, and the marks, arcs, blood and
-  display through the deck's turn (`deckTurn`) after the world camera's matrix. The third-person camera keeps a clear
-  line to the boarder past its masts, booms, gaffs and yards, and stays inboard of its sides (`spars.ts`: boxes from its
-  manifest's sails, and walls past its outermost plank on each row and across its bow and stern, for the camera alone),
-  pulling in as on land its does off walls. In first person no other figure's card stands nearer the eye than a metre,
-  so a foe in a melee never fills the view (`cardStand`'s `nearest`, on land too). While the deck holds the player the
-  fight's keys and pointer are the foot's. Its line under the ship's name says its goals ("Crew 1 of 3 · Flag flying ·
-  Captain below", then "Captain on deck" and "Captain down", "Flag cut"); within 1.8 m of its mast while its colours fly
-  (inside the room's 2 m, for a body the room has a step behind) E's prompt is "Hold to cut their flag", its ring
-  filling over the 3 s as a gather's does (`coloursUse`), and letting go of E tells the room.
-  Won, the display says "Its deck is yours" over its hold's take as the room laid it ("Its hold: 2 crates, a chest"),
-  and the keys begin "E back to your ship · 45 s left"; E or the minute's end, the room has the boarder
-  back at their own ship's helm and the view is the sea's fight's again. Beaten, they wash up (below). On its deck E
-  leaves once its goals are met and is the foot's before (its colours cut); every other key but Enter (respawn), the
-  menu's and Escape is the fight's on foot. Once its goals are met the page foresees no blow on the crew who gave up.
-- **Losing.** A player whose ship goes down, or who is beaten on a deck with no boarder left standing there, washes
-  up at the port city nearest by the sea's way round land (`world::traffic::SeaWays`, on the traffic's sea mask: one
-  search from every port when the room opens gives each cell of open water its nearest, so asking is a lookup): on foot
-  in its social space, their ship moored at its roadstead at rest, a sunk one with 10% of its hull, 25% of its canvas
-  and half its men, a beaten boarder's with the hurts it had (a sunk ship's if it is going down). A player who leaves
-  the sea mid-fight is kept as the fight has them, less the hands who fell on a deck they leave from, and at the port
-  city they would wash up at; one who leaves under a third of their ship's hull is kept as sunk (`LEFT_AS_SUNK`). Every
-  boarder of a deck lost is let go of the fight, and the struck ship is scuttled with no one aboard; a captain going
-  down or struck in a fight its last player left (gone, or gone down) goes down all the same, laying what floats for
-  those who fought it. The page says washing up one way, in its notice and on the veil alike: "Your ship went down.
-  Washed up at Sunspire. Your ship lies in its roadstead."
-- **The sea's minute.** The sea holds the Unix minute its host sets (`Sea::minute`, through `set_minute` as a room on
-  land takes it). The bounties count the captains' ships sunk or taken in the sea room itself, on the sea's day
-  ([[Activities]], "Bounties").
-- **Kept damage.** A player's ship's hull, canvas and men are kept as shares of whole, with their berth at sea and in
-  their character (`ship`, in ten-thousandths), across sessions, until repaired; it starts every fight with them, and
-  its voyage sails at its pace times the canvas it keeps (never under half), in the room and the page alike. Where
-  the sea last kept it is kept too (`ship_at`, to the metre, and `ship_heading`, in thousandths of a radian; none for
-  a ship left mid-fight, which lies at a port): back at sea it lies there, turned as it lay, whatever the page first
-  said, and the page is told (`MOORED`). The sea sails no course of the ship's before the accounts have answered for the
-  player's character: a course asked meanwhile waits, and sails once they answer with none kept (or the page sends an
-  input before its token); given back later, even mid-fight, the ship is moored where it was kept, that fight over for
-  it. A fight's waters run past the world's edge, but the ship is kept within it: where the fight has it, where it
-  washes up and where its next course starts. What changes the player's character at sea (a piece gathered, a fight's
-  hurts, a repair done or stopped, washing up) is sent to the player as their gear, five times a second at most, and so
-  saved within 2 s ([[Accounts]]).
-- **Repair** (`harbour.rs`). Within 3 km of a port city's roadstead, at rest and out of a fight, Manage offers
-  "Repair: free, at rest within 3 km of a port city" (R; the reach is the rules', from the waters' table): free,
-  the ship is made whole evenly over a second for each hundredth it is missing (the most of hull, canvas and men), 100 s
-  at most. Setting a course, heaving to for a fight or leaving the sea stops it where it stood.
-- **Its weather.** Each fight at sea, and each fight among captains alone (`clash.rs`), takes the swell and the wind
-  where and when it began (`sea_weather.rs`, sheltered by the coasts and calm by the port cities' roadsteads) and
-  keeps them while it lasts; a player joining it fights in its weather, a fight among captains a player came on keeps
-  its own, and what floats drifts down the wind of the fight it came from.
-- **Many in a fight** (`battle.rs`). Any player not fighting and not in Overlook's home waters who comes within 750 m of
-  a ship of a fight joins it, a fight with players in it too, their ship hove to under a number of their own; every
-  player in it fights every captain, and players never harm one another (a ball passes through a ship of its own flag).
-  A hostile ship at sea within 750 m of a fight joins it on its own side, under sail where it lay: it fights players and
-  captains of other factions. Each player sees the fight from their own ship: their view numbers it as the player's and
-  the fight's first captain as its captain. A player whose ship goes down leaves it; when its last captain has left it,
-  its players sail on from where it left them, each keeping their hurts. Everyone in it is told who joins.
-- **Wary captains** fall only on a ship they outgun 1.25 to one by their fighting powers (`WARY_ODDS`), or one holed
-  under 35% of its hull (`GRAPPLE_HULL`), by DFO's `takesPrize`: in a fight by their own mind, and at sea a wary ship
-  steers for a player not fighting in its sight whose Sloop it would take as the Sloop's kept hull leaves it
-  (`come_for`), and meets them within 750 m (`wary_takes`), never in Overlook's home waters.
-- **What a player is told** goes to that player alone: the sea's snapshot is cut for each player, what floats, kept
-  hurts, the sea's own messages and a deck's own snapshot reaching only those they are for.
+What floats, boarding and washing up: [[Sinking and Boarding]].
 
 ## Ramming
 
@@ -652,22 +499,8 @@ left to beat.
   silent until its recording has come.
 - **The eye's jars** (`shake.ts`): each swells over 0.3 s and dies away over 0.5 s, moving the eye up to 0.15 m and
   turning it up to a degree a unit of jar, the jars at once added together.
-- **The readout** (drawn by `combat/seaReadout.ts` from `plus/seaFight.ts`'s words, fed by `ships/fightDisplay.ts`,
-  shown by the HUD at sea and over the World Editor's view): the Sloop's plate at the top left (its hull, canvas and
-  crew, the helm's step, and whether it burns); its abilities at the bottom left, where the Arts stand on foot
-  ([[A Ship's Abilities Stand at the Bottom Left, as the Arts Do]]), each in a ring over its key (each broadside's
-  reload, the side laid glowing gold, the burst, the brace and the shot loaded); the card under the compass on the ship
-  the look is on (the captain nearest where the Sloop's laid guns fall, else the nearest), and its volley's tally under
-  the sight, in every fight from its first frame to its last ([[Interface]], "The sea fight's readout"). The panel
-  leaves the Sloop's own hurts and guns to it. While a hostile captain afloat stands with a battery run out at the
-  Sloop, the broadside warning stands directly under the card (under the compass while none shows), never over the sight
-  or the ship aimed at, written over the sea with no panel and few words: BROADSIDE, the tell burning as a fuse, and the
-  brace by its key ([[Interface]], "The broadside warning";
-  [[The Broadside Warning Is Written Over the Sea, Not a Panel]]), and the compass's mark of every captain with a
-  battery run out at the Sloop is lit. At sea the panel's lines are not written over the world: each captain's hurts are
-  its plate and the card, the lay the sight's aim line and the broadside the warning, and DFO's messages ("The Tithe
-  Sloop surrenders!") stand as notices at the top right; the hints are the fight's keys alone. On a struck ship's deck
-  it gives way to the fight on foot's display.
+- **The readout** of a sea fight is the HUD's ([[Interface]], "The sea fight's readout"): the Sloop's plate, its
+  abilities, the card, the tally and the broadside warning.
 - **From above**: at the raised view, where the ships are drawn larger ([[Overworld]]), every puff, ball, hole and
   piece of flotsam is drawn as many times larger about the point it came from, as the wakes are, so the fight reads
   from there; close in, all are their true size. The sea's splashes push its ripples as wide.
@@ -745,8 +578,8 @@ ashore ([[Server]], "Parked ships") is out of play: no hostile ship sights, chas
 - **Home waters end a fight.** Every captain afloat and unstruck in a fight whose players all lie inside home waters
   breaks off and leaves it, as one out of reach does
   ([[Home Waters Shelter Fully, Islands Keep Clear of the Lanes, and Travel Fades Out and In]]).
-- **Coming for the player.** A bold ship that has sighted a player who is not fighting (by night only within 650 m,
-  "Night sight") and not in home waters comes for them (`come_for`; home waters shelter a player whole,
+- **Coming for the player.** A bold ship that has sighted a player who is not fighting (by night only within a lit
+  ship's sight, "Night sight") and not in home waters comes for them (`come_for`; home waters shelter a player whole,
   [[Home Waters Shelter Fully, Islands Keep Clear of the Lanes, and Travel Fades Out and In]]): it steers to intercept,
   heading to where their ship will be when it can reach it at its way on that player's clock (lead pursuit; straight at
   them where it cannot reach them, as when they sail away faster), turning at most at a Sloop's helm rate, 10 degrees a
@@ -760,7 +593,7 @@ ashore ([[Server]], "Parked ships") is out of play: no hostile ship sights, chas
 - **The chase.** A player who chases a ship (the page tells the room whom, `Sea::chase`) and comes within 750 m of it
   begins the fight with it whatever its temper (outside home waters), as a bold ship that meets a player does; a wary
   one runs as captains run. The room lets go of the chase once it has left the sea. A click on a hostile ship's hull or
-  rig, sighted or not (by night a dark one drawn past its 220 m,
+  rig, sighted or not (by night a dark one drawn past its sight,
   [[The Sea Fight's Camera Keeps Its Zoom, and a Hostile Ship Seen by Night Is One to Click]]), its boxes as the view
   draws it (four times its size from the raised view), chases it as a click on its mark does, where nothing nearer
   stands under the click (`hostileUnder`): close to, its mark stands high over its masthead.
@@ -801,9 +634,9 @@ ashore ([[Server]], "Parked ships") is out of play: no hostile ship sights, chas
   and up to 19.2 in the strongest, past the 12 m/s at most a player's ship near it is held to (×1), so in a strong wind
   a player may not come up with it.
 - **Joining.** A player not fighting, and not in Overlook's home waters, who comes within 750 m of any ship of such a
-  fight (by night as far as her lanterns show her, "Night sight"), or of a fight with players in it, joins it: their
+  fight (by night as far as its lanterns show it, "Night sight"), or of a fight with players in it, joins it: their
   ship heaves to there and is put into it with the hurts it keeps, beside the friendly ship, and
-  its captains choose whom to fight by their own law, the one each fights reckoned nearer ("How a fight ends"). It is
+  its captains choose whom to fight by their own law, the one each fights reckoned nearer ("Many in a fight"). It is
   won once every Tithe ship is beaten: each pays as a Tithe ship beaten, nothing is paid or lost for the friendly ship
   (`SeaFight::friends`), and one sunk lays nothing that floats. Afloat as the fight ends, it sails on for its port.
 - **The meeting.** A bold ship within 750 m of a player who is not fighting, and not in Overlook's home waters, meets
@@ -825,6 +658,26 @@ ashore ([[Server]], "Parked ships") is out of play: no hostile ship sights, chas
   are drawn as the Overworld's ships are, each in its hull and its faction's colours with its footprint on the water,
   those fighting each other where the room has them. A ship that comes into view is drawn under the sails it sails by,
   already set (`seaShips.ts`).
+- **The sea's minute.** The sea holds the Unix minute its host sets (`Sea::minute`, through `set_minute` as a room on
+  land takes it). The bounties count the captains' ships sunk or taken in the sea room itself, on the sea's day
+  ([[Activities]], "Bounties").
+- **Its weather.** Each fight at sea, and each fight among captains alone (`clash.rs`), takes the swell and the wind
+  where and when it began (`sea_weather.rs`, sheltered by the coasts and calm by the port cities' roadsteads) and
+  keeps them while it lasts; a player joining it fights in its weather, a fight among captains a player came on keeps
+  its own, and what floats drifts down the wind of the fight it came from.
+- **Many in a fight** (`battle.rs`). Any player not fighting and not in Overlook's home waters who comes within 750 m of
+  a ship of a fight joins it, a fight with players in it too, their ship hove to under a number of their own; every
+  player in it fights every captain, and players never harm one another (a ball passes through a ship of its own flag).
+  A hostile ship at sea within 750 m of a fight joins it on its own side, under sail where it lay: it fights players and
+  captains of other factions. Each player sees the fight from their own ship: their view numbers it as the player's and
+  the fight's first captain as its captain. A player whose ship goes down leaves it; when its last captain has left it,
+  its players sail on from where it left them, each keeping their hurts. Everyone in it is told who joins.
+- **Wary captains** fall only on a ship they outgun 1.25 to one by their fighting powers (`WARY_ODDS`), or one holed
+  under 35% of its hull (`GRAPPLE_HULL`), by DFO's `takesPrize`: in a fight by their own mind, and at sea a wary ship
+  steers for a player not fighting in its sight whose Sloop it would take as the Sloop's kept hull leaves it
+  (`come_for`), and meets them within 750 m (`wary_takes`), never in Overlook's home waters.
+- **What a player is told** goes to that player alone: the sea's snapshot is cut for each player, what floats, kept
+  hurts, the sea's own messages and a deck's own snapshot reaching only those they are for.
 
 ## The aim, as DFO's
 
@@ -966,11 +819,6 @@ room's crate holds the fight, and a browser predicts its own ship through `room-
 
 ## Limits
 
-- The weapons a deck's crew drop as they give up are not drawn on its planks: an item lies only as a drop, glowing
-  to be taken, so they are shown only gone from their hands. A captain climbing up rises through the planks on its
-  companionway's doorstep; no hatch or door opens for it.
-- No picture has been taken of a boarded deck, its flag or its captain climbing up: no headless plan reaches a struck
-  ship at sea.
 - The aim's station keeps clear of the rig's canvas and masts, not its shrouds, stays or spars: one may cross a corner
   of the view, as a Schooner's shroud does at the foot of its own. The Brig's and the Frigate's eyes stand among
   their courses' height, between the wedges their braced yards sweep, so in some winds a course's edge shows at a
@@ -980,14 +828,9 @@ room's crate holds the fight, and a browser predicts its own ship through `room-
   or run, and each hull's hull points are scaled to an exact gunner's fire.
 - By night a bold hostile ship still meets a player within 750 m, and a player still joins a fight with players in it
   from 750 m, as by day: night sight holds for a hostile ship choosing whom to come for, not for its meeting them.
-- Every Tithe captain sails their rank's hull, a friendly ship the traffic's; there is no iron ram bow (the Tithe Ram)
-  and no Fluyt yet, and no other classes.
+- Every Tithe captain sails their rank's hull, a friendly ship the traffic's; there are no other classes.
 - A player's view of a fight shows its captains; the other players' Sloops in it are drawn from the sea's ships, where
   the fight has them, without their pose or hurts.
-- On a struck ship's deck the camera stays level while it rolls, as on the player's own deck, so the crosshair aims a
-  hair off where its heeled deck's frame would put it; the view cuts to its deck, with no pan down.
-- A player washed up walks into the port city's social space once the page has opened the landmass it stands on, as
-  it does for any coast the ship nears.
 - In the story's ambush the player's ship is drawn as the Brig but sails and fights as a Sloop, and its captains
   never leave it but by sinking: one who runs is chased, and the fight waits for it.
 - A captain's men give out at about four fifths of their hull at every rank, so their rank's run and strike shares of
@@ -995,9 +838,8 @@ room's crate holds the fight, and a browser predicts its own ship through `room-
 - Two captains of one rank keep pace: a bold one gives up the chase of a wary one sailing away after 150 s.
 - Players do not ram one another.
 - The World Editor's fight and its fleet room draw no one aboard the captains' ships.
-- At sea there are no ports' waters (DFO's crown waters, fewer hostile ships by a port) and no notoriety. A voyage near
-  a hostile ship is held, never stopped: DFO's Travel Options encounter, which stops a journey with a roll to avoid it,
-  has not come over. A fight's land is the coasts' outlines.
+- At sea no waters by a port hold fewer hostile ships, and there is no notoriety. A voyage near a hostile ship is held,
+  never stopped. A fight's land is the coasts' outlines.
 - Above ×10 a bold ship is sighted only ahead, within its cone, kilometres out; at ×10 and below, and at rest, it
   comes anywhere a wary one does, where it cannot meet a ship holding its course. Following a coast round, it does not
   plan its way round an island.
@@ -1005,7 +847,7 @@ room's crate holds the fight, and a browser predicts its own ship through `room-
   them at their own: for the few ticks one player is nearest while it bears down on another, it may close faster
   than that one's hold allows.
 - A page laying its guns is not told which of a ship's masts have fallen, so its lay may meet rig a ball now passes.
-- A captain cruises on their course until they see a player's ship; DFO's captains wander between waypoints.
+- A captain cruises on their course until they see a player's ship; none wanders.
 - A magazine's blast is drawn only: it harms no ship.
-- Hulls are kept apart by their boxes on the flat; the player's helm is not refused a turn into another hull, as Come
-  Sail Away's was, the ship is pushed back out of it.
+- Hulls are kept apart by their boxes on the flat; the player's helm is not refused a turn into another hull: the ship
+  is pushed back out of it.

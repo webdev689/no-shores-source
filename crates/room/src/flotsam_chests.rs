@@ -14,10 +14,11 @@ use gear::ship::materials::ShipMaterial;
 pub const STRIKE_CHEST: f64 = 44.0;
 pub const EVENT_CHEST: f64 = 45.0;
 
-/// Which of the sea's chests a piece is: the strike's, or a won event's of its tier in its water (a continent's id).
+/// Which of the sea's chests a piece is: the strike's, of the day and week it was won on, or a won event's of its tier
+/// in its water (a continent's id).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SeaChest {
-    Strike,
+    Strike { day: u64, week: u64 },
     Event { tier: u8, water: &'static str },
 }
 
@@ -41,10 +42,10 @@ pub(super) fn open_sea_chest(
     (dice, difficulty, minute, clock): (&Dice, gear::Difficulty, u64, u64),
     character: &mut Character,
 ) -> Held {
-    let (day, week) = (gear::clock::day_of(minute), gear::clock::week_of(minute));
+    let day = gear::clock::day_of(minute);
     let (tick, id) = (clock as f64, f64::from(piece.id));
     match chest {
-        SeaChest::Strike => {
+        SeaChest::Strike { day, week } => {
             // Opened once a day: a second chest the same day (laid before the first was opened) holds nothing.
             let Some(paid) = character.open_strike_chest((piece.level, difficulty), (day, week), dice) else {
                 return Held {

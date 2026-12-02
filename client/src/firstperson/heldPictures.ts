@@ -114,6 +114,19 @@ export async function flaskPicture(source: FrameSource, hands: string | null, fr
   return laid && { ...laid, at: [DESIGN_WIDTH - laid.width, DESIGN_HEIGHT - laid.height] };
 }
 
+/** The Fishing Rod's frame (`rodFrames.ts`) in the right hand, the hand round its grip in the gauntlets worn. Its
+ *  colours are its own; each frame is a whole screen, laid at its corner. */
+export async function rodPicture(
+  source: FrameSource,
+  hands: string | null,
+  record: number,
+  frame: number,
+): Promise<Picture | null> {
+  const handsAt = (look: string) => heldPath('ROD', record, frame, look);
+  const laid = await withHands(source, handsAt('Rod'), handsAt, hands, hardened);
+  return laid && { ...laid, at: [0, 0] };
+}
+
 /** A crossbow's strip: seven cells side by side, each the frame at its top left with the stock carried on past
  *  its right and bottom edges. */
 const CROSSBOW = { cells: 7, cellWidth: 282, cellHeight: 204, frameWidth: 218, frameHeight: 156 } as const;

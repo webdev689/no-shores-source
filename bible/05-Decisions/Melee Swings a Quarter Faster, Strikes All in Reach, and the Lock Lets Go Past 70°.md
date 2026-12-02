@@ -23,3 +23,6 @@ and arc, at full damage. Asked when the lock should let go, the owner chose "Pas
 
 Replaced in part by [[A Foe's Plain Swing Takes Seven Eighths of Its Time]]: a foe's swing takes seven eighths of
 its old time, a player's three quarters.
+
+Replaced in part by [[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]: a player's swing takes its
+loadout's Speed tier.

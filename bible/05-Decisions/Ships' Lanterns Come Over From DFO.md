@@ -25,7 +25,7 @@ Asked which ships carry lanterns, the owner chose "Traffic & moored", "Player sh
   hulls ([[Hulls]]).
 - At night ships show their lanterns: the friendly traffic between the ports, the Sloops moored at Overlook's pier,
   the players' ships and hostile ships ([[Sailing]], [[Naval Combat]]).
-- The Grey Tithe's ships run dark, and a merchant running from an attack puts her lanterns out
+- The Grey Tithe's ships run dark, and a merchant running from an attack puts its lanterns out
   ([[Pirates Are Replaced by the Grey Tithe]]).
 - At night a lit ship is spotted to 650 m and a dark one only to 220 m, by the ships' lookouts and by the player.
 - Night sight, the stern windows and the fight's effects go further in

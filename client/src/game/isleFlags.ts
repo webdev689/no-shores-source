@@ -52,7 +52,7 @@ export function flagsOf(isles: readonly IsleShown[]): IsleFlag[] {
 /** The bearing the wind blows toward (east, south m/s) in the cloth's degrees off x, toward y. */
 export const windDeg = (wind: readonly [number, number]): number => (Math.atan2(wind[1], wind[0]) * 180) / Math.PI;
 
-const SHADER = /* wgsl */ `
+export const FLAG_WGSL = /* wgsl */ `
 ${SKY_WGSL}
 struct Frame { from_eye: mat4x4f };
 @group(0) @binding(0) var<uniform> frame: Frame;
@@ -147,7 +147,7 @@ export class IsleFlags {
   constructor(gpu: Gpu) {
     const { device } = gpu;
     this.device = device;
-    const module = device.createShaderModule({ code: SHADER });
+    const module = device.createShaderModule({ code: FLAG_WGSL });
     const layout = device.createBindGroupLayout({
       entries: [
         { binding: 0, visibility: SHADER_STAGE.vertex, buffer: {} },

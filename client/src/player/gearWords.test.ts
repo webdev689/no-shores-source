@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import words from '../../../content/gear/words.json' with { type: 'json' };
 import type { GearItem } from '../network/gearMessages.ts';
 import { KINDS, itemName, itemWords, slotOf } from './gear.ts';
-import { SOURCES } from './sourceLooks.ts';
+import { SOURCES, earnedFrom, sourceLooks } from './sourceLooks.ts';
 
 const LINES: Readonly<Record<string, Readonly<Record<string, string>>>> = words.sets;
 
@@ -44,4 +44,10 @@ test('no two pieces share a line', () => {
 test("a named piece keeps its own words, not its set's", () => {
   const named = { kind: 2, source: 3, rarity: 3, level: 20, name: 0, named: 'harbourwarden', id: 1 } as GearItem;
   assert.match(itemWords(named), /harbour wall/);
+});
+
+test('a weapon from the water says it came from the water and looks as the world', () => {
+  assert.equal(earnedFrom({ source: 7 }), 'the water');
+  assert.equal(earnedFrom({ source: 0 }), 'the world');
+  assert.equal(sourceLooks({ source: 7 }), sourceLooks({ source: 0 }));
 });

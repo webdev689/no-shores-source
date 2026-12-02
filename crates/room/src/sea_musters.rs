@@ -55,37 +55,50 @@ impl Mustered {
     }
 }
 
+/// A captain's ship in `fight` brought down to `share` of its hull, as a fight it left afloat had it.
+fn worn(fight: &mut naval::fight::Fight, number: naval::shots::ShipId, share: f64) {
+    if let Some(vessel) = fight.ships.get_mut(&number) {
+        vessel.damage.hull = (vessel.damage.max_hull * share.clamp(0.0, 1.0)).max(1.0);
+    }
+}
+
 impl Sea {
     /// The fight holding the ship numbered `id` at sea, by its place in the fights.
     pub(super) fn fight_of(&self, id: u32) -> Option<usize> {
         self.fights.list.iter().position(|fought| fought.hostiles.values().any(|hostile| hostile.id == id))
     }
 
-    /// Begins `player`'s fight with `lead` where it lies, each of `also` joining it on its side; whether it began.
-    pub(super) fn bring_in(&mut self, player: PlayerId, lead: &Hostile, also: &[Hostile], time: f64) -> bool {
+    /// Begins `player`'s fight with `lead` where it lies, each of `also` joining it on its side, each with the hull it
+    /// kept from a fight before; whether it began.
+    pub(super) fn bring_in(&mut self, player: PlayerId, lead: &Mustered, also: &[Mustered], time: f64) -> bool {
         let Some(own) = heave_to((&mut self.berths, &mut self.aboard, &mut self.harbour), player) else {
             return false;
         };
         let weather = self.weather.at([own.1.x, own.1.y], time);
-        self.fights.begin_met(own, lead, (weather, &self.coasts), time);
+        self.fights.begin_met(own, &lead.hostile, (weather, &self.coasts), time);
         let index = self.fights.list.len() - 1;
-        for hostile in also {
-            self.enlist(index, hostile, time);
+        if let Some(fought) = self.fights.list.get_mut(index) {
+            worn(&mut fought.fight, naval::fight::CAPTAIN, lead.hull);
+        }
+        for mustered in also {
+            self.enlist(index, mustered, time);
         }
         true
     }
 
     /// A ship of the sea's own put into the fight numbered `index` on the Tithe's side, where it lies and under sail,
-    /// its level raising it as a rolled ship's does.
-    pub(super) fn enlist(&mut self, index: usize, hostile: &Hostile, time: f64) {
+    /// its level raising it as a rolled ship's does, with the hull it kept from a fight before.
+    pub(super) fn enlist(&mut self, index: usize, mustered: &Mustered, time: f64) {
         let Some(fought) = self.fights.list.get_mut(index) else { return };
+        let hostile = mustered.hostile;
         let captains = fought.fight.ships.keys().copied().filter(|id| *id < PLAYERS_FROM);
         let id = captains.max().unwrap_or(PLAYER) + 1;
         let ship = ship_at(hostile.x, hostile.y, hostile.heading, FULL_SAIL);
         let waters = CoastWaters { coasts: &self.coasts, swell: &fought.swell };
         fought.fight.enlist(id, ship, hostile.commission, hostile.seed, &waters, time);
         fought.fight.raise(id, hostile.strength());
-        fought.hostiles.insert(id, *hostile);
+        worn(&mut fought.fight, id, mustered.hull);
+        fought.hostiles.insert(id, hostile);
     }
 
     /// Follows each of `ships` in a fight: where the fight has it, its hull, whether it struck; gone once it sank

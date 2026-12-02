@@ -14,6 +14,8 @@ use crate::clash::{Clash, light_fight, ship_at, step_clashes};
 pub(crate) use crate::coast::{Coast, leg_meets_land, on_land};
 use crate::deck::{Aboard, Deck, WalkRefused};
 use crate::friendlies::Friendlies;
+#[cfg(test)]
+use crate::hostiles::Hostile;
 use crate::hostiles::{Hostiles, Voyager};
 use crate::sea_weather::SeaWeather;
 use crate::threat::{held_pace, holds};
@@ -243,9 +245,9 @@ impl Sea {
         Ok(())
     }
 
-    /// A step of the player's walk on deck, numbered, for the ticks to come.
-    pub fn walk(&mut self, player: PlayerId, sequence: u32, controls: Controls) -> Result<(), WalkRefused> {
-        self.aboard.get_mut(&player).ok_or(WalkRefused::NotAboard)?.walk(sequence, controls)
+    /// A step of the player's walk on deck, numbered, with the rod's buttons, for the ticks to come.
+    pub fn walk(&mut self, player: PlayerId, sequence: u32, controls: Controls, rod: u8) -> Result<(), WalkRefused> {
+        self.aboard.get_mut(&player).ok_or(WalkRefused::NotAboard)?.walk(sequence, controls, rod)
     }
 
     /// Each player off the helm, in the order of their number.
@@ -374,6 +376,7 @@ impl Sea {
             let hull = ports::hull_sailed(&self.harbour.characters, *player);
             aboard.tick(self.decks.hulls.get(usize::from(hull.number())).unwrap_or(&self.deck), self.clock);
         }
+        self.keep_deck_lines();
         let time = self.clock as f64 * TICK_SECONDS;
         let (hostiles, sailing_count) = (self.hostiles(), self.hostiles.sailing.len());
         // Where each ship lay, then each turn of its course it passes this tick: the way flotsam is gathered along.
@@ -412,6 +415,7 @@ impl Sea {
                 turns.truncate(reached);
             }
         }
+        self.harbour.flotsam.minute = self.minute;
         self.tick_harbour(&sailed);
         self.give_guilds();
         self.tick_islands();
@@ -470,6 +474,24 @@ impl Sea {
         self.tell_joined(&joined);
         self.keep_lessons();
     }
+
+    /// Sets the world time the room's clock started at, seconds since the Unix epoch: its fights' weather is the
+    /// world's then.
+    pub fn set_world_start(&mut self, seconds: f64) {
+        self.weather.world_start_s = seconds;
+    }
+
+    /// Every ship at sea, in the order of its player's number.
+    pub fn ships(&self) -> impl Iterator<Item = (PlayerId, Ship)> + '_ {
+        let at_sea =
+            |(&player, berth): (&PlayerId, &Berth)| berth.sailing.as_ref().map(|sailing| (player, sailing.ship));
+        self.berths.iter().filter_map(at_sea)
+    }
+
+    #[must_use]
+    pub fn clock(&self) -> u64 {
+        self.clock
+    }
 }
 
 /// Brings a player's ship to rest for a fight, calling them to the helm: the player, their ship hove to where it lies,
@@ -496,6 +518,8 @@ fn heave_to(
     Some((player, ship_at(sailing.ship.x, sailing.ship.y, sailing.ship.heading, 0), kept, hull))
 }
 
+#[path = "sea_angling.rs"]
+pub mod angling;
 #[path = "sea_decks.rs"]
 pub mod decks;
 #[path = "sea_events.rs"]
@@ -517,6 +541,8 @@ pub mod parked;
 pub mod passengers;
 #[path = "sea_plates.rs"]
 mod plates;
+#[path = "sea_seen.rs"]
+mod seen;
 pub use plates::ShipLook;
 #[path = "sea_locked.rs"]
 mod locked;
@@ -524,8 +550,6 @@ mod locked;
 mod ports;
 #[path = "sea_puts_in.rs"]
 mod puts_in;
-#[path = "sea_reads.rs"]
-mod reads;
 #[path = "sea_strike.rs"]
 pub mod strike;
 #[path = "sea_travel.rs"]
@@ -541,6 +565,6 @@ mod sea_home_tests;
 mod sea_locked_tests;
 #[cfg(test)]
 #[path = "sea_tests.rs"]
-mod sea_tests;
+pub(crate) mod sea_tests;
 #[path = "sea_waters.rs"]
 mod waters;

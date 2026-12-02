@@ -23,6 +23,17 @@ How each part works is in its system note.
 | Schools | Off the deck: a school shows as broken water and diving birds, within 3 km of the ship; a cast into one bites sooner and its fish fight harder, and the Gilded Albacore bites only there |
 | Trophies | One catch in 50 is a trophy of its kind, its size kept in the Compendium |
 | A weapon from the water | One catch in 40 brings up a weapon in place of a fish, a Vestige rolled as the world's loot at the water's level |
+| The catch zone | DFO's novice's 5 degrees either side of the look for everyone: the game has no fishing ranks |
+| Each fish's ways | Every kind bites at any hour and in any weather but the Lantern Squid and the Moonscale Eel, at night, and the Storm Marlin, in a storm; each fights, rests between darts and grows by `content/fishing/fish.json` ([[Fishing]]) |
+| Rarity | A kind bites by its rarity's weight among those that bite there: common 100, uncommon 35, rare 10, legendary 3 |
+| A trophy | Bigger than any ordinary catch of its kind, up to three tenths over the biggest |
+| A weapon on the line | Dead weight: it comes straight in; coloured as a Minor foe's world drop at the water's level, it looks as the world's and says it came from the water |
+| Dawn and dusk | The wait is halved while the sun stands between the end of twilight and 10 degrees up, the sky's own daylight ramp |
+| A storm over the water | Where the sky's storm stands over half its strength at the point the cast lands |
+| Schools | In cells 1.5 km across, one cell in five holds a school each hour of world time (a real hour), in the open sea away from home waters; a cast landing within 25 m is in it, and waits half as long |
+| Refused | Without the rod, in a dungeon, on a deck boarded, in a social space or a home, on horseback, fallen, struck in the last ten seconds, with the menu open, where the look meets no water, and off the player's deck while the ship is under way or in a fight; each with its words |
+| Put away | A line is put away when its angler steps a metre from where they cast, is struck, falls, mounts or opens the menu |
+| The Test Ground | A pond south of the start, 12 m square, to fish in |
 
 | Fish | Where | Rarity |
 |---|---|---|
@@ -47,6 +58,8 @@ How each part works is in its system note.
 | Call | Choice |
 |---|---|
 | Who | Wenna Brack, the Angler, at a counter on Overlook's quay |
+| Her counter | The quay below the hub is seen and never walked, so her counter stands on the seaward walk at the parapet over it, between the benches |
+| The rod | She gives it as the player first opens her counter, saying so |
 | Her trade | Fish turned in, each ware priced in kinds of fish: the common in tens, the rare by the one |
 | Her wares | Unique furniture for a home or the cabin (mounted fish, a net hung with floats, a tackle chest, a ship in a bottle, a jar of lantern squid); ship dress (a paint, a stripe, a canvas and a pennant); shaders; an emblem with its banner; rod skins; and a title for a catch of every kind |
 
@@ -94,7 +107,7 @@ How each part works is in its system note.
 | Events at sea | Scheduled as the land's, in each Tithe water by turns: a convoy to sink before it makes port, and a merchantman of the houses to save from Tithe guns |
 | Taking part | Sailing within 2 km for 30 s, or firing on an event's ship; paid as the land's events are |
 | The strike's waters | The Sunscorch Coves on even days, the Rimeholt Deep on odd; while that island waits for its name and its sea is locked, the Tithe's sea past Overlook's home waters. It stands 8 km clear of every coast and 6 km clear of every lane, its escorts 600 m off it ([[Sea Strikes]]) |
-| Its ships | Bold, of the water's top level raised to the sea's tier, seen from 4 km; left afloat when their players all leave, they stand again, whole |
+| Its ships | Bold, of the water's top level raised to the sea's tier, seen from 4 km; left afloat when their players all leave, they stand where they were left, keeping their hulls, those the flagship called with it |
 | Joining together | Players who come on in the same tick join together, or none of them does where they would pass four; one left out is told once while near "Four ships fight the flagship already. The fight is full." |
 | The flagship comes in | Once both escorts are sunk or struck, 650 m from the nearest of its players; it calls a Brig and a Schooner, once |
 | The strike's chest | Once a day per character: a Boss's kill's drop, three common ship materials of four to eight, Heartwood one time in two, a sure module coloured as a Boss's, and the Flagship's Stern Lantern the first time; the week's first pays the drop and the salvage twice. It lies 10 minutes and opens for its player as it goes |

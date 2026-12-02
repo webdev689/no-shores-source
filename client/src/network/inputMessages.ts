@@ -36,6 +36,8 @@ export interface InputParts {
   readonly menu?: boolean;
   /** Use is held to revive a fallen ally beside the player (crates/room/src/revive.rs). */
   readonly revive?: boolean;
+  /** The rod's buttons: 1 Use held for it, 2 the rod put away (crates/room/src/angling.rs). */
+  readonly rod?: number;
 }
 
 /** The most a ulong field holds. */
@@ -106,5 +108,6 @@ function inputOffset(builder: flatbuffers.Builder, sequence: number, parts: Inpu
   if (earlier) Input.addEarlier(builder, earlier);
   if (parts.menu) Input.addMenu(builder, true);
   if (parts.revive) Input.addRevive(builder, true);
+  if (parts.rod) Input.addRod(builder, wholeIn(parts.rod, 0, 3, "the rod's buttons"));
   return Input.endInput(builder);
 }

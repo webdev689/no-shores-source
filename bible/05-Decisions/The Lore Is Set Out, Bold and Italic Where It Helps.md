@@ -12,7 +12,7 @@ The owner wrote, of the houses' books ([[Each House's Lore Book Tells Its Art's 
 ## What it settles
 
 - A chapter's words are set out, not left as a run of paragraphs ([[Lore]]).
-- The lore can be bold and italic where it helps, and the Compendium shows it so ([[Interface]], "Compendium").
+- The lore can be bold and italic where it helps, and the Compendium shows it so ([[Menu]], "Compendium").
 
 ## Claude's calls
 

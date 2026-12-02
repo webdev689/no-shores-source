@@ -70,9 +70,7 @@ banners.
 **The navmesh.** A node's room bakes its mesh round its garrison only ([[Navmesh]]). As a zone's room opens, it bakes a
 rectangle round each ground (the Fissure's circle and its growth's spot; the raid's circle, its approach and where its
 waves form) 16 m further, as far as a player shoots into the fight from, and joins them to the garrison's as parts of
-one mesh, with no way between them. Baking both grounds as the Saltgrass Downs' real node file opens, natively in a
-release build, measured once (tested offline): 466 ms. In Node's WebAssembly the room opens in 0.75 to 0.95 s, as
-"Limits" gives.
+one mesh, with no way between them.
 
 **Its foes**, its growth and its tithe-taker among them, stand at the event's level (the top of the island's band,
 raised by the voyage's seas), at home round the event's ground. Each but the growth and the tithe-taker hunts the living
@@ -214,7 +212,8 @@ not fighting hold while the laden ship fights. Sinking it, or its striking, wins
 ([[Sailing]]), lies 4 km farther out along the same lane under the guns of a Tithe Schooner and a Sloop. Their fight
 runs with no player in it until one comes within 750 m of its ships; it becomes theirs, the merchantman beside them
 under their flag ([[Naval Combat]], "At sea"). Its Tithe ships all sunk or struck with it afloat wins it; its going
-down fails it. Saved, it sails for Overlook.
+down fails it. Its Tithe ships left afloat by a fight its players all left are met again where they lie. Saved, it
+sails for Overlook.
 
 **Taking part.** A player out of home waters takes part who sails within 2 km of its middle or of a ship still in it
 for 30 s, or fights in a fight holding one of its ships; the first time, the sea tells them they are counted (line
@@ -290,11 +289,11 @@ sees and hears; the words are `game/publicLaw.ts`'s, worked out from the event a
   carrier's off hand as drawn (the player's own low in the left of a first-person view); the player's chests come
   from their drops (drawn as props, not as drop pictures), each the owner's chest from DFO built in code, a plain
   one timber with an iron hinge and a gold latch, a heroic one larger and all its metal gold ([[Pick - Chest]],
-  `client/src/city/chestModules.ts`), and E within 2.5 m opens the one in reach (its lid swings open to 77 degrees
-  and it stands open 6 s from the asking). The fissure, its scar and the stores stand square to the grid, as the
-  room stands them; the Tithe's banner is drawn in its grey canvas. The page's own movement and fight stand the
-  fissure's four spires (`game/fissureSpires.ts`) at the event's ground while it runs, as the room does, and takes them
-  away once the room is lost. The crystal's lamps go
+  `client/src/city/chestModules.ts`), and E within 2.5 m opens the one in reach (its lid swings open as a dungeon's
+  cache does, and it stands open 6 s from the asking; [[Dungeons]], "The cache"). The fissure, its scar and the stores
+  stand square to the grid, as the room stands them; the Tithe's banner is drawn in its grey canvas. The page's own
+  movement and fight stand the fissure's four spires (`game/fissureSpires.ts`) at the event's ground while it runs, as
+  the room does, and takes them away once the room is lost. The crystal's lamps go
   with them, and a warm one at each raid banner's head. The fissure's chasm is seen through its mouth: each point of it
   under the ground is drawn at the depth where the eye's line crosses the land at the foot, a little nearer, so the land
   there gives way and nearer land or houses keep theirs. Its crack flares at each beat, its width eases to the room's,
@@ -334,8 +333,7 @@ sees and hears; the words are `game/publicLaw.ts`'s, worked out from the event a
 
 ## Limits
 
-- A ground's mesh that overlaps the garrison's joins no way across the two; whether one of the Saltgrass Downs'
-  grounds does is unchecked.
+- A ground's mesh that overlaps the garrison's joins no way across the two.
 - A zone's events wait for the host to set the room's minute, and a room never holds an event across its closing.
 - The door test's scripted players stand over Saltmere's band of 1 to 4 ("Agreement"). They take a foe as standing
   while it is not dead (a sliver of health crosses as none) and wait 8 m from one still arriving, guarded: they seal
@@ -346,11 +344,6 @@ sees and hears; the words are `game/publicLaw.ts`'s, worked out from the event a
   pacing ([[Public Events as Claude Builds Them]], "The Fissure's waves", "The raid's waves") comes from scripted runs
   at levels 2 and 4 with plain and magic gear, two to four players, made once: not kept in the repository, and not made
   against the rules as they stand (the great foes' health, the leash, the heroic third wave's easing).
-- Built and tested but not pictured on the page: a store plundered, the tithe-taker counting and leaving, Marrow, the
-  Tithe giving up, the raid's chest, the growth sinking unbroken, a lid swinging open, the scar risen, the Lattice's
-  glow at night and the seal's wave in its picture's own texels.
-- The props are pictured drawn on a page playing alone (its room in the page or in its own thread, a development or
-  a production build); in a server's room they are unchecked.
 - The Heart is in the roster only: it has no phases of its own and stands in no event.
 - The stores, banners, fissures and growth spots are chosen before the layout stands its beacons and resource marks,
   climbs, cliff stairs, retaining walls, footbridges, talus and graves, so they could meet;
@@ -365,10 +358,7 @@ sees and hears; the words are `game/publicLaw.ts`'s, worked out from the event a
   of them changes (a shard's life, the tithe-taker's step, a store's health) they come whole, every mark among them,
   24 bytes each. Over the door test's two players a raid's snapshots average 602 bytes and a Fissure's 610; waiting,
   the events cost a snapshot nothing.
-- Opening a zone's room bakes both its grounds' navmesh. Measured once in Node's WebAssembly, a release build
-  opening the bake's own node file, fresh each time, three times on a machine shared with other work:
-  Saltgrass Downs 0.75 to 0.95 s (its garrison alone 0.21 s at most); the module's memory after it 48.8 MB (27.7 MB
-  at most without the grounds), and a WebAssembly memory never shrinks. Under the isolate's 128 MB, so the grounds are
-  still baked as the room opens.
+- Opening a zone's room bakes both its grounds' navmesh, within the isolate's 128 MB; a WebAssembly memory never
+  shrinks.
 - The page stands the fissure's spires on its movement's floor, which counts a box a step high; the room stands them
   on the bare ground. They agree because a fissure's ground is chosen clear of everything standing.

@@ -1,0 +1,15 @@
+[package]
+name = "fishing"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "Fishing's rules: the rod's act from the player's inputs, the fish and where each bites, the catch rolled on the room's dice, and the schools at sea, the same in the room and in the browser."
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+libm.workspace = true
+
+[lints]
+workspace = true

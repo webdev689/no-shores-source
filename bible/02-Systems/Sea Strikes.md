@@ -42,7 +42,7 @@ tier ([[Activities]], "The tiers"), seen from 4 km (`MUSTER_SIGHT_M`).
 their strike or event has them and never leave the sea. A player out of home waters and not fighting who comes within
 750 m (`ENGAGE_RANGE`) of one begins a fight with it, the others near it joining on its side. In a fight each is
 followed where the fight has it; sunk, or struck and gone down, it is gone; left afloat by a fight its players all left,
-it stands at sea where the fight left it, whole again.
+it stands at sea where the fight left it, keeping the hull it had, and is met again there.
 
 **The fight.** A player who comes within reach of an escort begins it with both escorts; the flagship holds off. Every
 other player who sails within reach of the fight's ships joins it ([[Naval Combat]], "At sea"), up to four ships
@@ -56,7 +56,8 @@ the strike is won for the day; until then, a fight its players all left lets it 
 
 **Its chest** (`flotsam_chests.rs`, `gear/src/sea_strike.rs`). Sunk, or struck and gone down, the flagship leaves
 the strike's chest in the flotsam where it sank, for each player who fought it whose character has not had one today,
-lying 10 minutes; one left lying is opened for its player as it goes. Opened, once a day per character, it holds what a
+lying 10 minutes; one left lying is opened for its player as it goes, or waits for a player who is away. Opened, it
+pays for the day it was won, once a day per character, and holds what a
 Boss's kill drops (`loot_kill`), the flagship's own salvage (`Source::Strike`: three common ship materials of four to
 eight, Heartwood one time in two and a sure module coloured as a Boss's drop) and, the first time, the strike's unique
 piece of furniture, the Flagship's Stern Lantern ([[Decorating]]). The week's first chest holds the drop and the

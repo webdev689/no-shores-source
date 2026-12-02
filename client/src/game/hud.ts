@@ -47,6 +47,8 @@ import { gearScreenOpen } from './gearScreen.ts';
 import { TRACKER_ID, TaskTracker } from './tasks.ts';
 import { drawToasts, keptToasts, layToasts, type Toast } from './toasts.ts';
 import { PROMPT_ID, UsePrompt } from './usePrompt.ts';
+import type { ActView } from './fishing/fishAct.ts';
+import { meterNode } from './fishing/reelMeter.ts';
 
 export type { ScreenMark } from './hudMarks.ts';
 
@@ -101,6 +103,8 @@ export class Hud {
   readonly tasks = new TaskTracker();
   /** What E does where the player stands, low in the middle of the view. */
   readonly usePrompt = new UsePrompt();
+  /** The player's line at the water, which the reel meter shows over the crosshair (`fishing/reelMeter.ts`). */
+  reel: ActView | null = null;
   /** The leave held on foot, back to the ship, where the use prompt stands. */
   readonly leaving = new LeaveHold();
   /** Every control, opened with K over everything else. */
@@ -407,6 +411,7 @@ export class Hud {
       standing.kind !== 'dead' && this.fallen && fallenNode(ui, this.fallen, () => this.respawnWanted(), still),
       this.veilNode(width, clock, still),
       !this.quiet && (this.leaving.node(view, this.title, this.leaveWarning) ?? this.usePrompt.node(view)),
+      !this.quiet && meterNode(this.reel),
       this.seaSight.node(),
       // The page raised each mark over the rest of the display, so they stand over it here too.
       ...markNodes(ui, this.marksShown, (id) => this.markChosen(id)),

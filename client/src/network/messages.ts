@@ -17,6 +17,8 @@ import { type ArrivalSeen, type FoeArrival, arrivalsOf, foeArrivalOf } from './a
 import { type PassageSeenState, passageSeenOf } from './passageMessages.ts';
 import { type RingPart, ringPartOf } from './bossRingMessages.ts';
 import { type HorsesPart, horsesOf } from './horseMessages.ts';
+import { type AnglersPart, anglersOf } from './anglerMessages.ts';
+import { type SchoolsPart, schoolsOf } from './schoolMessages.ts';
 
 /** What a player's figure shows on their own screen: the forge's move, its frame, and the way it faces. */
 export interface Look {
@@ -302,6 +304,8 @@ export type FromRoomMessage =
     } & FleetPart &
       HarbourPart &
       HorsesPart &
+      AnglersPart &
+      SchoolsPart &
       RingPart)
   | ({ readonly kind: 'gear' } & GearState)
   /** How many messages the room has taken from this socket, told every 30th (`roomConnection.ts`, `quiet`). */
@@ -493,6 +497,8 @@ export function readFromRoom(bytes: Uint8Array): FromRoomMessage | null {
       ...fleetOf(snapshot),
       ...harbourOf(snapshot),
       ...horsesOf(snapshot),
+      ...anglersOf(snapshot),
+      ...schoolsOf(snapshot),
     };
   } catch {
     return null;

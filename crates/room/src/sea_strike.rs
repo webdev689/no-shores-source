@@ -271,8 +271,9 @@ impl Sea {
             let y = nearest.y - libm::cos(toward) * COMES_IN_M;
             let heading = (toward + TAU / 2.0).rem_euclid(TAU);
             let hostile = Hostile { x, y, heading, ..flagship.hostile };
-            self.enlist(index, &hostile, time);
-            self.strike.ships[FLAGSHIP] = Mustered { hostile, stand: Stand::Fighting, ..flagship };
+            let coming = Mustered { hostile, stand: Stand::Fighting, ..flagship };
+            self.enlist(index, &coming, time);
+            self.strike.ships[FLAGSHIP] = coming;
             self.tell_strike(&crews, FLAGSHIP_IN);
         } else if flagship.stand == Stand::Fighting && !self.strike.called && flagship.hull <= CALLS_AT_HULL {
             self.strike.called = true;
@@ -316,16 +317,17 @@ impl Sea {
     }
 
     /// No fight holds the strike: the nearest player within reach of an escort still afloat begins it with that
-    /// escort, the other joining; with both escorts gone, of the flagship.
+    /// escort, the other joining; with both escorts gone, of the flagship, any it called still afloat joining it.
     fn meet_the_strike(&mut self, time: f64) {
         let leads: Vec<usize> =
             if ESCORTS.iter().any(|&nth| self.strike.ships.get(nth).is_some_and(Mustered::fights_on)) {
                 ESCORTS.to_vec()
             } else {
-                vec![FLAGSHIP]
+                std::iter::once(FLAGSHIP).chain(ESCORTS.len() + 1..self.strike.ships.len()).collect()
             };
         for &nth in &leads {
-            let Some(lead) = self.strike.ships.get(nth).copied().filter(|ship| ship.stand == Stand::AtSea) else {
+            let at_sea = |ship: &Mustered| ship.stand == Stand::AtSea && ship.fights_on();
+            let Some(lead) = self.strike.ships.get(nth).copied().filter(at_sea) else {
                 continue;
             };
             let Some(&player) = self.coming_on([lead.hostile.x, lead.hostile.y]).first() else { continue };
@@ -337,8 +339,8 @@ impl Sea {
                     self.strike.ships.get(other).is_some_and(|ship| ship.stand == Stand::AtSea && ship.fights_on())
                 })
                 .collect();
-            let also: Vec<Hostile> = others.iter().map(|&other| self.strike.ships[other].hostile).collect();
-            if self.bring_in(player, &lead.hostile, &also, time) {
+            let also: Vec<Mustered> = others.iter().map(|&other| self.strike.ships[other]).collect();
+            if self.bring_in(player, &lead, &also, time) {
                 for joined in std::iter::once(nth).chain(others) {
                     self.strike.ships[joined].stand = Stand::Fighting;
                 }
@@ -362,7 +364,8 @@ impl Sea {
             if paid_today {
                 continue;
             }
-            let laid = self.harbour.flotsam.lay_chest(player, down, SeaChest::Strike, self.clock + CHEST_TICKS);
+            let chest = SeaChest::Strike { day, week: gear::clock::week_of(self.minute) };
+            let laid = self.harbour.flotsam.lay_chest(player, down, chest, self.clock + CHEST_TICKS);
             if let Some(numbers) =
                 naval::wire::told_numbers(&Event::Flotsam { id: laid.id, at: laid.at, kind: Piece::Chest }, tick)
             {

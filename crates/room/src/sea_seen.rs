@@ -1,7 +1,7 @@
-//! What the sea shows of itself: its ships, its hostile and friendly ships, its clashes and its fights, as the doors
-//! and the held map read them, and the world time its clock started at.
+//! What the sea shows of its ships beside the players': the hostile and friendly ships at sea, the traffic taken off
+//! its routes, the clashes among captains and the players' fights.
 
-use super::{Berth, Sea, Ship};
+use super::Sea;
 use crate::PlayerId;
 use crate::battle::SeaFight;
 use crate::clash::Clash;
@@ -9,24 +9,6 @@ use crate::friendlies::Friendly;
 use crate::hostiles::Hostile;
 
 impl Sea {
-    /// Sets the world time the room's clock started at, seconds since the Unix epoch: its fights' weather is the
-    /// world's then.
-    pub fn set_world_start(&mut self, seconds: f64) {
-        self.weather.world_start_s = seconds;
-    }
-
-    /// Every ship at sea, in the order of its player's number.
-    pub fn ships(&self) -> impl Iterator<Item = (PlayerId, Ship)> + '_ {
-        let at_sea =
-            |(&player, berth): (&PlayerId, &Berth)| berth.sailing.as_ref().map(|sailing| (player, sailing.ship));
-        self.berths.iter().filter_map(at_sea)
-    }
-
-    #[must_use]
-    pub fn clock(&self) -> u64 {
-        self.clock
-    }
-
     /// The hostile ships at sea: each sailing, then each in a clash, where its fight has it. None in a player's fight.
     #[must_use]
     pub fn hostiles(&self) -> Vec<Hostile> {

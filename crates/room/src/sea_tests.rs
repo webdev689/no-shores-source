@@ -376,7 +376,7 @@ fn a_player_leaves_the_helm_only_at_sea_and_out_of_a_fight_and_walks_while_their
     let before = ship(&sea, player);
     let forward = Controls { forward: 1.0, ..Controls::default() };
     for sequence in 1..=30 {
-        sea.walk(player, sequence, forward).unwrap();
+        sea.walk(player, sequence, forward, 0).unwrap();
         sea.tick();
     }
     assert!(ship(&sea, player).y < before.y - 50.0, "under way, it sails on under its helmsman");
@@ -386,11 +386,11 @@ fn a_player_leaves_the_helm_only_at_sea_and_out_of_a_fight_and_walks_while_their
     assert_eq!(sea.take_helm(player), Err(HelmRefused::NotAtTheWheel));
     let back = Controls { forward: -1.0, ..Controls::default() };
     for sequence in 31..=60 {
-        sea.walk(player, sequence, back).unwrap();
+        sea.walk(player, sequence, back, 0).unwrap();
         sea.tick();
     }
     assert_eq!(sea.take_helm(player), Ok(()), "back at the wheel");
-    assert_eq!(sea.walk(player, 61, forward), Err(WalkRefused::NotAboard));
+    assert_eq!(sea.walk(player, 61, forward, 0), Err(WalkRefused::NotAboard));
     assert_eq!(sea.aboard().count(), 0);
 }
 

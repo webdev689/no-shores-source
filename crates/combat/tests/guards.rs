@@ -154,3 +154,14 @@ fn a_shot_is_never_parried_and_only_a_shield_guards_against_it() {
     assert!(matches!(judge(&blow, &shielded), Verdict::Blocked { .. }));
     let _ = CombatInput::default();
 }
+
+#[test]
+fn a_low_mitigation_guard_blocks_within_50_degrees_but_parries_as_wide_as_a_blade() {
+    let warhammer = combat::Arms { melee: WeaponClass::Warhammer, ranged: None, off_hand: OffHand::Empty };
+    let aside = 55.0_f64.to_radians();
+    let blow = swing_blow(2, &foe_at(1.5 * libm::sin(aside), -1.5 * libm::cos(aside), PI), &CHOP, 1);
+    let (raised, _) = run(combat::Fighter { arms: warhammer, ..player_at(0.0, 0.0) }, guarding(0.0), 1, None);
+    assert_eq!(judge(&blow, &raised), Verdict::Parried, "55° aside, parried as a blade's guard parries");
+    let (late, _) = run(raised, guarding(0.0), PARRY_WINDOW, None);
+    assert!(matches!(judge(&blow, &late), Verdict::Hit { .. }), "but past its 50° block once the window shuts");
+}

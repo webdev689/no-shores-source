@@ -201,7 +201,7 @@ impl Sea {
         match running.kind {
             SeaKind::Convoy => {
                 self.sail_convoy(running);
-                self.meet_convoy(running, time);
+                self.meet_ships(running, time);
                 if let Some(laden) = running.ships.first() {
                     running.middle = [laden.hostile.x, laden.hostile.y];
                 }
@@ -233,14 +233,14 @@ impl Sea {
         }
     }
 
-    /// A player within reach of a convoy ship at sea begins a fight with it and those at sea near it; those at sea
+    /// A player within reach of an event's ship at sea begins a fight with it and those at sea near it; those at sea
     /// within `AID_M` of a fight holding one of them join it.
-    fn meet_convoy(&mut self, running: &mut Running, time: f64) {
+    fn meet_ships(&mut self, running: &mut Running, time: f64) {
         let ids: Vec<u32> = running.ships.iter().map(|ship| ship.hostile.id).collect();
         let fight = ids.iter().find_map(|id| self.fight_of(*id));
         for nth in 0..running.ships.len() {
             let ship = running.ships[nth];
-            if ship.stand != Stand::AtSea {
+            if ship.stand != Stand::AtSea || !ship.fights_on() {
                 continue;
             }
             let at = [ship.hostile.x, ship.hostile.y];
@@ -253,19 +253,19 @@ impl Sea {
                     .any(|vessel| libm::hypot(vessel.ship.x - at[0], vessel.ship.y - at[1]) <= AID_M)
             });
             if let Some(index) = aids {
-                self.enlist(index, &ship.hostile, time);
+                self.enlist(index, &ship, time);
                 running.ships[nth].stand = Stand::Fighting;
                 continue;
             }
             let Some(&player) = self.coming_on(at).first() else { continue };
             let near = |other: &Mustered| {
                 other.stand == Stand::AtSea
+                    && other.fights_on()
                     && other.hostile.id != ship.hostile.id
                     && libm::hypot(other.hostile.x - at[0], other.hostile.y - at[1]) <= ENGAGE_RANGE * 2.0
             };
-            let also: Vec<Hostile> =
-                running.ships.iter().filter(|other| near(other)).map(|other| other.hostile).collect();
-            if self.bring_in(player, &ship.hostile, &also, time) {
+            let also: Vec<Mustered> = running.ships.iter().filter(|other| near(other)).copied().collect();
+            if self.bring_in(player, &ship, &also, time) {
                 for joined in
                     running.ships.iter_mut().filter(|other| other.hostile.id == ship.hostile.id || near(other))
                 {
@@ -282,6 +282,8 @@ impl Sea {
         let Some(mut clash) = running.clash.take() else {
             running.merchant =
                 running.merchant.map(|(traffic, hull)| (traffic, self.merchant_hull(traffic).unwrap_or(hull)));
+            // Its Tithe ships left afloat by a fight its players all left are met again where they lie.
+            self.meet_ships(running, time);
             return;
         };
         let waters = CoastWaters { coasts: &self.coasts, swell: &clash.swell };

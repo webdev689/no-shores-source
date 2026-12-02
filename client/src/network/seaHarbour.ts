@@ -6,8 +6,9 @@ import type { Snapshot } from '../../../generated/messages/ts/overlook/wire.ts';
 import { PIECES } from './seaFight.ts';
 
 /** The sea's own told words, by the code each line's first number holds (crates/room/src/harbour.rs): washed up at a
- *  port city, what a gathered piece held, who joined the fight, its ship given back where the room kept it, and how a
- *  travel by the held map went (crates/room/src/sea_travel.rs). */
+ *  port city, what a gathered piece held, who joined the fight, its ship given back where the room kept it, how a
+ *  travel by the held map went (crates/room/src/sea_travel.rs), and a cast off the deck refused, with its answer
+ *  (crates/room/src/sea_angling.rs). */
 export const TOLD = {
   WASHED_UP: 20,
   HELD: 21,
@@ -15,6 +16,7 @@ export const TOLD = {
   MOORED: 23,
   TRAVELLED: 24,
   LET_OFF: 25,
+  CAST_REFUSED: 26,
   /** A chart that marked an island not there, its holder at its empty sea (crates/room/src/sea_charts.rs). */
   CHART_WRONG: 30,
   /** The sea strike (crates/room/src/sea_strike.rs): what happened, by `STRIKE_TOLD`. */
