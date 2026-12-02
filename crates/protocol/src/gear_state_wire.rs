@@ -52,6 +52,10 @@ pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
     let found_uniques = unique_places.filter(|(_, unique)| character.uniques.contains(&unique.id));
     let uniques: Vec<u16> = found_uniques.filter_map(|(place, _)| u16::try_from(place).ok()).collect();
     let uniques = Some(builder.create_vector(&uniques));
+    let catches = &character.catches;
+    let kinds = 0..fishing::fish().len();
+    let fish = Some(builder.create_vector(&kinds.clone().map(|kind| catches.count(kind)).collect::<Vec<u16>>()));
+    let fish_biggest = Some(builder.create_vector(&kinds.map(|kind| catches.biggest(kind)).collect::<Vec<u16>>()));
     // In a patrol, its entrances: x, y, the ground's height, the yaw and the model, each.
     let dungeons: Vec<f64> = room
         .entrances()
@@ -184,6 +188,10 @@ pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
         full: Some(full),
         furniture,
         uniques,
+        fish,
+        fish_biggest,
+        rod: catches.rod,
+        rod_skin: catches.rod_skin,
         ..Default::default()
     };
     let args = crate::field_wire::with_patrol(&mut builder, room, found.patrol, args);
@@ -202,3 +210,7 @@ mod title_wire_tests;
 #[cfg(test)]
 #[path = "furniture_wire_tests.rs"]
 mod furniture_wire_tests;
+
+#[cfg(test)]
+#[path = "fish_wire_tests.rs"]
+mod fish_wire_tests;

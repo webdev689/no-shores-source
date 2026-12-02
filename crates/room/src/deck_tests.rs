@@ -27,9 +27,9 @@ fn a_player_leaving_the_helm_stands_behind_the_wheel_on_the_deck_facing_its_bow(
 fn steps_are_taken_in_order_and_walk_the_deck() {
     let deck = test_deck();
     let mut aboard = Aboard::left_helm(&deck, 0);
-    assert_eq!(aboard.walk(2, FORWARD), Err(WalkRefused::OutOfOrder { expected: 1, got: 2 }));
+    assert_eq!(aboard.walk(2, FORWARD, 0), Err(WalkRefused::OutOfOrder { expected: 1, got: 2 }));
     for (clock, sequence) in (1..=30).zip(1..) {
-        assert_eq!(aboard.walk(sequence, FORWARD), Ok(()));
+        assert_eq!(aboard.walk(sequence, FORWARD, 0), Ok(()));
         aboard.tick(&deck, clock);
     }
     assert_eq!(aboard.acknowledged, 30);
@@ -47,7 +47,7 @@ fn steps_come_no_faster_than_the_clock_and_its_slack_so_time_away_is_never_banke
     }
     let still = aboard.body;
     for sequence in 1..=29 {
-        aboard.walk(sequence, FORWARD).unwrap();
+        aboard.walk(sequence, FORWARD, 0).unwrap();
     }
     for clock in 221..=230 {
         aboard.tick(&deck, clock);
@@ -61,7 +61,7 @@ fn steps_come_no_faster_than_the_clock_and_its_slack_so_time_away_is_never_banke
     assert!(aboard.body.y < still.y, "and the steps walk the deck");
     let mut flooded = Aboard::left_helm(&deck, 100);
     for sequence in 1..=29 {
-        flooded.walk(sequence, FORWARD).unwrap();
+        flooded.walk(sequence, FORWARD, 0).unwrap();
     }
     for clock in 101..=103 {
         flooded.tick(&deck, clock);
@@ -76,7 +76,7 @@ fn a_walk_never_leaves_the_deck_nor_passes_the_mast() {
     // East for four seconds: far past the ship's side.
     let east = Controls { yaw: std::f64::consts::FRAC_PI_2, ..FORWARD };
     for (clock, sequence) in (1..=240).zip(1..) {
-        aboard.walk(sequence, east).unwrap();
+        aboard.walk(sequence, east, 0).unwrap();
         aboard.tick(&deck, clock);
     }
     assert!(aboard.body.x < 1.0 && deck.heights.stands_at(aboard.body.x, aboard.body.y), "{}", aboard.body.x);
@@ -84,7 +84,7 @@ fn a_walk_never_leaves_the_deck_nor_passes_the_mast() {
     // From the centre line abaft the mast, forward into it.
     let mut aboard = Aboard { body: deck.heights.standing(0.05, 1.0), ..Aboard::left_helm(&deck, 0) };
     for (clock, sequence) in (1..=120).zip(1..) {
-        aboard.walk(sequence, FORWARD).unwrap();
+        aboard.walk(sequence, FORWARD, 0).unwrap();
         aboard.tick(&deck, clock);
     }
     assert!(aboard.body.y > 0.0, "stopped short of the mast amidships: {}", aboard.body.y);
@@ -93,9 +93,9 @@ fn a_walk_never_leaves_the_deck_nor_passes_the_mast() {
 #[test]
 fn controls_that_are_not_numbers_or_ask_past_a_whole_pace_are_refused() {
     let mut aboard = Aboard::left_helm(&test_deck(), 0);
-    assert_eq!(aboard.walk(1, Controls { forward: 2.0, ..FORWARD }), Err(WalkRefused::BadControls));
-    assert_eq!(aboard.walk(1, Controls { yaw: f64::NAN, ..FORWARD }), Err(WalkRefused::BadControls));
-    assert_eq!(aboard.walk(1, Controls { mounted: true, ..FORWARD }), Ok(()), "taken, on foot: a deck is no saddle");
+    assert_eq!(aboard.walk(1, Controls { forward: 2.0, ..FORWARD }, 0), Err(WalkRefused::BadControls));
+    assert_eq!(aboard.walk(1, Controls { yaw: f64::NAN, ..FORWARD }, 0), Err(WalkRefused::BadControls));
+    assert_eq!(aboard.walk(1, Controls { mounted: true, ..FORWARD }, 0), Ok(()), "taken, on foot: a deck is no saddle");
 }
 
 #[test]
@@ -104,21 +104,21 @@ fn the_wheel_is_judged_where_the_steps_waiting_leave_the_body() {
     let mut aboard = Aboard::left_helm(&deck, 100);
     let aft = Controls { yaw: std::f64::consts::PI, ..FORWARD };
     for (sequence, clock) in (1..=30).zip(101..) {
-        aboard.walk(sequence, FORWARD).unwrap();
+        aboard.walk(sequence, FORWARD, 0).unwrap();
         aboard.tick(&deck, clock);
     }
     assert!(!aboard.at_wheel(&deck, 130), "a pace forward of the wheel");
     let mut honest = aboard.clone();
     // Walking back a step a tick, the last few still on their way when the player asks for the helm.
     for (sequence, clock) in (31..=60).zip(131..) {
-        honest.walk(sequence, aft).unwrap();
+        honest.walk(sequence, aft, 0).unwrap();
         if sequence <= 56 {
             honest.tick(&deck, clock);
         }
     }
     assert!(honest.at_wheel(&deck, 156), "the steps back to it waiting, not yet taken");
     for sequence in 31..=60 {
-        aboard.walk(sequence, aft).unwrap();
+        aboard.walk(sequence, aft, 0).unwrap();
     }
     assert!(!aboard.at_wheel(&deck, 130), "a burst of steps the clock has not reached yet takes no one to it");
 }

@@ -159,7 +159,10 @@ generated and shaped, before any city stands on it:
    Cabinetmaker's counter (`cabinetmaker`, [[Decorating]]), a station of its own as the mail's is: a timber counter
    4.4 m wide 5.5 m out from the parapet with a board and a plane on it, Hollis Thorne behind it facing the court,
    served a metre before it, and against the parapet behind them a planter, a bench and a potted tree of the
-   decorating catalogue. Its node is
+   decorating catalogue. On the seaward walk, 95 m across the plaza between its benches and over the harbour, stands
+   the Angler's counter (`angler`, [[Fishing]]), a station of its own: a timber counter 3.2 m wide in from the parapet
+   with a creel and a coil of line on it, Wenna Brack behind it with her back to the sea, served a metre before it, and
+   against the parapet a rack of rods and a barrel of the day's catch. Its node is
    `<city id>-social`. The landmark and the plaza stand on one platform 12 m over the highest ground under either and
    over every terrace within 250 m of the plaza, so from the plaza the city below is seen whole, over its roofs, as
    from Destiny 1's Tower. Only the cells under the landmark's base rise to it; under the plaza the cells keep
@@ -545,10 +548,9 @@ building's place to the centimetre in the page, the same on every machine.
   crown's three, the sky's nearest lamps are chosen from them as from any city's.
 - **Its cost**, over the six ruins (`ruinBudget.test.ts` holds each under its limits): 101 276 to 161 962 triangles of
   solids (the crown, the heaps, the works); 1 184 to 1 455 great formations, 290 152 to 356 356 triangles, and as many
-  lamps, of which a view sees a part (from each plaza looking at its landmark 164 876 to 186 240; measured once from the
-  sea 600 m off Mistfall's harbour, 297 860); from the landmark, before the view's culling, 882 098 to 1 011 682
-  triangles of the middle distance's crystal and 517 334 to 637 880 of the near cells'; each city built in 0.96 to 1.24
-  s where its buildings whole take 0.48 to 0.68 s.
+  lamps, of which a view sees a part (from each plaza looking at its landmark 164 876 to 186 240); from the landmark,
+  before the view's culling, 882 098 to 1 011 682 triangles of the middle distance's crystal and 517 334 to 637 880 of
+  the near cells'; each city built in 0.96 to 1.24 s where its buildings whole take 0.48 to 0.68 s.
 
 ## Limits
 

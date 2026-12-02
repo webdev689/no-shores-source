@@ -24,6 +24,10 @@ import { type AimRing, abilitiesAt } from './casting.ts';
 import { EVENT } from './cues.ts';
 import { Foresight } from './foresight.ts';
 import { SpellEffects } from './spellEffects.ts';
+import { CHAIN, STROKES, chained, strokesReaching } from './chainStrokes.ts';
+import { Latch } from './latch.ts';
+
+export { CHAIN, chained, strokesReaching };
 
 /** Where an arms code keeps the ranged weapon's number. A swing begun moves the swings so far on (`BLOWS_AT`); the
  *  action's kind is 0 at rest, 1 swinging, 12 for the dead, a swing's stroke the first of its numbers. */
@@ -36,30 +40,8 @@ const DRAW = 10;
 const DRESS_LIMIT = 4096;
 /** The most shots and events kept for the next frame to show. */
 const QUEUED_MOST = 256;
-const STROKES = [1, 2, 3, 4, 5, 6] as const;
-/** The player's strokes in the order their swings chain, each drawn differently: the side cut,
- *  the overhead and the thrust (the combat crate's left, down and up). */
-export const CHAIN = [3, 1, 6] as const;
 /** Ticks without a swing (a second, at the room's 60 a second) after which the chain starts over at its first. */
 const CHAIN_RESTS = 60;
-
-/** The stroke a swing takes in the chain after `last` (from the chain's first with none): the next that reaches the
- *  soft lock's target (`reaching`), passing over those that do not; else the first that reaches. */
-export function chained(last: number | null, reaching: readonly number[]): number {
-  const from = CHAIN.findIndex((stroke) => stroke === last);
-  for (let step = 1; step <= CHAIN.length; step++) {
-    const stroke = CHAIN[(from + step) % CHAIN.length] ?? CHAIN[0];
-    if (reaching.includes(stroke)) return stroke;
-  }
-  return reaching[0] ?? CHAIN[0];
-}
-
-/** The strokes, 1 to 6, whose reach (`reach`, feet to a body's middle) takes in a target `apart` metres away; all six
- *  with no target, or when none reaches it. */
-export function strokesReaching(apart: number | null, reach: (stroke: number) => number): number[] {
-  const reaching = apart === null ? [] : STROKES.filter((stroke) => reach(stroke) >= apart);
-  return reaching.length > 0 ? reaching : [...STROKES];
-}
 
 /** A foe as the page keeps it: as the room sent it (its role, type, rank, faction, phase and alert), the room's glance
  *  at it now and at the snapshot before, and the room ticks between the two. */
@@ -87,32 +69,13 @@ export interface FightButtons {
   readonly guardPressed?: boolean;
 }
 
-const NO_BUTTONS: FightButtons = { swing: false, shoot: false, guard: false, dodge: false, pitch: 0 };
-
-/**
- * A button whose every press reaches the rules, which see a press as the button coming in: a press is in the next
- * tick's intent even if it was let go before that tick, and one made while the button was already in (the other
- * binding held) lets it out for a tick first.
- */
-class Latch {
-  private queued = false;
-  private was = false;
-
-  press(): void {
-    this.queued = true;
-  }
-
-  /** Whether the button is in this tick's intent, `held` the button now. */
-  tick(held: boolean): boolean {
-    let now = held;
-    if (this.queued) {
-      now = !this.was;
-      this.queued = !now;
-    }
-    this.was = now;
-    return now;
-  }
+/** A tick's rod: its buttons for the input (`angling::ROD_HELD`, `ROD_PUT_AWAY`), and whether its line is out. */
+export interface RodTick {
+  readonly rod: number;
+  readonly out: boolean;
 }
+
+const NO_BUTTONS: FightButtons = { swing: false, shoot: false, guard: false, dodge: false, pitch: 0 };
 
 /** One input kept until the room takes it: its intent and the fighters it was predicted among, so a replay takes the
  *  same steps the room does, and the shot its tick let go as last predicted. */
@@ -170,6 +133,11 @@ export class Fighting {
   private respawnAsked = false;
   /** Whether Use is held over a fallen ally beside the player, sent with each tick's input (`footRevive.ts`). */
   reviving = false;
+  /** The rod at the water (`footFishing.ts`): each tick's input's buttons for it, and whether its line holds the
+   *  fight's buttons, as the room's does while a line is out (crates/room/src/angling.rs). */
+  angling: ((sequence: number, yaw: number, swing: boolean, pitch: number) => RodTick) | null = null;
+  /** The number of the player's last input the room has shown taken. */
+  acknowledged = 0;
   /** Whether a menu is open on the player's screen, sent with each input for others to see over their head. */
   menuOpen = false;
   /** The seconds a slow frame ran past the page's cap, set each frame on foot: the player's own ticks and a room in
@@ -398,6 +366,11 @@ export class Fighting {
     this.ahead += 1;
     const asked: Asked = { intent, view, arms, tick: Number(this.seen) + this.ahead, fired: null, foresaw: false };
     const sequence = this.prediction.next(asked);
+    const rod = this.angling?.(sequence, controls.yaw, swing, pitch) ?? { rod: 0, out: false };
+    // While the line is out the room takes the attack as the rod's strike and swings nothing, so the page predicts no
+    // swing but still sends the click.
+    if (rod.out) intent.set(intentOf(controls, { pitch }));
+    const wired = rod.out && swing ? intentOf(controls, { pitch, stroke: this.stroke }) : intent;
     // Rejoining, the link sends nothing: what is asked then waits for the first input the new room takes.
     const holding = this.link.rejoining === true;
     const spawned = holding ? undefined : this.spawnsQueued.shift();
@@ -405,7 +378,7 @@ export class Fighting {
     const cast = holding ? null : this.castQueued;
     if (!holding) this.castQueued = null;
     const parts = {
-      intent,
+      intent: wired,
       look: this.look,
       arms,
       seen: this.seen,
@@ -413,6 +386,7 @@ export class Fighting {
       spawnLevel: spawned?.level ?? 0,
       respawn: this.respawnAsked && !holding,
       revive: this.reviving && !holding,
+      rod: rod.rod,
       menu: this.menuOpen,
       ...(gear === undefined ? {} : { ask: gear }),
       ...(cast === null ? {} : { cast }),
@@ -489,6 +463,7 @@ export class Fighting {
         // The snapshot leaves out the player's trim: it is theirs from their gear.
         const whole = trimmed(seen.fighter, this.link.trim);
         this.standing = seen.standing;
+        this.acknowledged = seen.acknowledged;
         const dead = seen.standing.kind === 'dead';
         this.fighter = this.prediction.corrected(whole, seen.acknowledged, (fighter, asked) => {
           // The room took every input after a death as the body lying, whatever the input asked.

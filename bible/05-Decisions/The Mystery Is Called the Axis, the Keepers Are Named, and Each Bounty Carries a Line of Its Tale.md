@@ -58,3 +58,6 @@ answered:
 Still open: how long the Axis stays unseen, and what calls in the deep ([[Open Questions]]).
 
 Built ([[Lore]], [[Activities]]; Claude's calls in [[The Open Questions' Answers as Claude Builds Them]]).
+
+Replaces in part [[Every Line Reads as Spoken, and the Lore Is Detailed, Mysterious and Gripping]]: the mystery has a
+name, the Axis, which a line may say.

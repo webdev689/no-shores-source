@@ -99,7 +99,7 @@ types each line as it is heard, and short barks over a speaker's head, their wor
   said in turn, and a quest's scene they say alone while their screen is open, a line at a time, each held 1.6 s once
   typed (`sayInScreen`); while a line types and 1.6 s once typed the keeper is speaking (`keeperSpeaking`), and the
   notices of what is obtained wait as they do for the dialogue box; the line stands over their name, their name in their
-  screen's colour ([[Interface]], "The social space's counters";
+  screen's colour ([[Counters]];
   [[Keepers, Quests and Items Obtained Follow Destiny 2's Vendor Screen]]). A scene with another speaker, and the
   stranger's, waits for the screen to close and is said in the dialogue box, which keeps the face-to-face shot. The
   stranger's welcome to Overlook is `content/story/welcome.json` ([[Prologue]], "The stranger's welcome"). Each speaker
@@ -112,5 +112,3 @@ types each line as it is heard, and short barks over a speaker's head, their wor
 - A line too long for the box's two rows grows the box upward rather than paging. [[Dialogue]] keeps lines to 14
   words, which fit.
 - Lines are not yet shown in a speaker's portrait, and the mouth of a figure does not move with the voice.
-- The voice is made to the owner's ask for fight-life's voice blurb, but that repository's source has not been
-  compared against it: how closely it matches is unchecked.

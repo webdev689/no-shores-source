@@ -296,8 +296,7 @@ through WebAssembly, so names, factions and weapons are read in one place.
   the edge of a public event's ground, which the event's own foes hold. A site's group stands when a player comes within
   150 m of it while it stands none, none is within 40 m, and the room's living foes leave room for all of it, on a
   navmesh baked round the site then, a slice a tick, as a quest's place's is ([[Navmesh]]): within a second or two, a
-  keep's walls and floors within three. So no bake slows a room's opening. How many territories the Saltgrass
-  Downs holds over its fourteen areas, beside its runs' beats, is unchecked. It is drawn as a
+  keep's walls and floors within three. So no bake slows a room's opening. It is drawn as a
   patrol's other groups are (two to four Runners, Collectors and Crossbowmen, Minor or Major, at the island's levels,
   raised by the seas, a shield drawn as any foe's), from the room's seed and where the site is, so every machine
   stands the same; it stands round the site's middle, or the nearest point of the lattice within 20 m where its foes
@@ -434,7 +433,8 @@ companions, and a foe a page asks for. The rest arrive (`arrivals.rs`):
   over 1.2 s; each foe begins forming 0.25 s after the one before and forms over 1.3 s; it holds 0.6 s after the last
   and breaks over 0.8 s.
 - **Called**: a Boss's called foes are built where they stand, over 0.6 s.
-- **From below**: a boarded deck's captain climbs up at its companionway over 0.9 s ([[Naval Combat]], "Its goals").
+- **From below**: a boarded deck's captain climbs up at its companionway over 0.9 s ([[Sinking and Boarding]], "Its
+  goals").
 
 A foe arriving neither thinks, steps nor hears (no noise reaches its brain), breaks with no fallen leader, and holds
 its group's beat, is in no foe's sight, and no blow, shot, spell or telegraphed blow touches it until it lands; it

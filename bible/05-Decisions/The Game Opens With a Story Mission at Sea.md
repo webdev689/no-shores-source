@@ -81,3 +81,6 @@ status: in force
   overbearing or bloated, and never holds an em dash.
 - More missions follow; what they hold is the owner's.
 - Claude's calls inside the mission are in [[The Prologue as Claude Shapes It]].
+
+Replaced in part by [[Speech Blurbs Show Their Text Without Glyphs]]: no mark shows over a head, and an emote's
+syllables of voice went with it.

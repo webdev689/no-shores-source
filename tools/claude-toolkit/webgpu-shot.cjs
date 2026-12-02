@@ -221,7 +221,13 @@ async function main() {
     ...proxy,
   });
   const [width, height] = plan.size ?? [1280, 800];
-  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
+  // The game's worker script is fulfilled by the driver below, and Chromium holds a fulfilled script to be from no
+  // local address: its Local Network Access checks then refuse the worker's every read of a local room or accounts.
+  const page = await browser.newPage({
+    viewport: { width, height },
+    deviceScaleFactor: 1,
+    permissions: ['local-network-access'],
+  });
   page.on('console', (message) => {
     // A failed load's own text names no resource: its location does.
     const from = message.location().url;

@@ -17,6 +17,7 @@ pub mod band;
 pub mod bounties;
 pub mod breach;
 pub mod catalogue;
+pub mod catches;
 pub mod character;
 mod character_json;
 mod character_traits;

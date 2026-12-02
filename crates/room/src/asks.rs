@@ -196,6 +196,8 @@ pub enum CounterKind {
     Shape,
     Mail,
     Cabinetmaker,
+    /// The Angler's, who gives the rod and trades in fish.
+    Angler,
     /// The bounty board, which takes and turns in bounties: no keeper stands at it.
     Board,
 }
@@ -235,6 +237,7 @@ pub fn counter_for(ask: &Ask) -> Option<CounterKind> {
         Ask::TakeBounty { .. } | Ask::TurnInBounty { .. } => Some(CounterKind::Board),
         Ask::TakeLetter { .. } | Ask::TakeAllLetters => Some(CounterKind::Mail),
         Ask::BuyFurniture { .. } => Some(CounterKind::Cabinetmaker),
+        Ask::TakeRod => Some(CounterKind::Angler),
         // The Harbourmaster's counter is the Shipwright's.
         Ask::Ship(_) => Some(CounterKind::Vendor(Vendor::Shipwright)),
         _ => None,

@@ -334,6 +334,12 @@ table Gear {
   uniques: [ushort];
   // The charts they hold, each leading to a buried cache.
   charts: [GearChart];
+  // Their fish (crates/gear/src/catches.rs): how many of each kind of content/fishing/fish.json in its order, the
+  // biggest of each caught in centimetres (0 for none), whether they hold the rod, and its skin (0 the plain rod).
+  fish: [ushort];
+  fish_biggest: [ushort];
+  rod: bool;
+  rod_skin: ushort;
 }
 
 // What a dive has found and not yet kept: its Vestiges and items (as the gear's, numbered 0), its Weapon and Armor

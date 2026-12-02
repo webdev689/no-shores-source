@@ -47,6 +47,9 @@ import type { Quests } from './quests/quests.ts';
 import type { Lore } from './compendium/lore.ts';
 import type { StoryHost } from './prologue/host.ts';
 import { TOLD_MS } from './tripBack.ts';
+import { FishCues } from './fishing/fishCues.ts';
+import { tellLine } from './fishing/fishNews.ts';
+import { actView } from './fishing/fishAct.ts';
 import { type GateWay, gateWay } from './gates.ts';
 import { mooredShips, shipsLying } from './moorings.ts';
 import { nodeCardsAt } from './nodeCards.ts';
@@ -147,6 +150,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
   const reviveNotices = new ReviveNotices();
   const bossMoments = new BossMoments();
   const patrolNews = new PatrolNews();
+  const fishCues = new FishCues();
 
   const footFrame = (here: Foot, controls: InputFrame, seconds: number, size: { width: number; height: number }) => {
     if (parts.heed(here)) return true;
@@ -196,6 +200,9 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
         now: clock,
       }))
         playing.quests.moment(scene, bossMoments.turnOf(scene));
+    const toast = (words: string) => (playing.told = { words, until: performance.now() + TOLD_MS });
+    fishCues.hear(tellLine(here.fishing, here.gear?.gear ?? null, toast), here.fishing, clock);
+    hud.reel = here.fishing.line.act && actView(here.fishing.line.act);
     const passed = parts.passages.ways.shot(playing.after.shot(own.shot, seconds));
     const shown = { ...own, shot: bossMoments.shot(passed, clock) };
     // A public event's beat is the music's moment, its props the drawer's, its steps the tracker's.

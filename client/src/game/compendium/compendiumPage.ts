@@ -1,8 +1,8 @@
 // The menu's Compendium, drawn by the game, after Destiny 2's Collections and Triumphs: a row of tabs across its top
-// sorted by icon (Titles, Lore, Emblems, Atherics, Weapons, Armour, Ship, Cosmetics, Furniture, Materials), each its
-// icon over its name and how many of its things are found of all, the chosen one lit, pressed with the pointer, the
-// arrows or the pad as the menu's own tabs are; Destiny's diamond on Lore while a chapter found waits unread, and on
-// Titles while a title earned waits unseen. Under it the tab's page: the Titles' seals (`titlesTab.ts`), the Lore's
+// sorted by icon (Titles, Lore, Emblems, Atherics, Weapons, Armour, Ship, Cosmetics, Furniture, Fish, Materials):
+// each its icon over its name and how many of its things are found of all, the chosen one lit, pressed with the
+// pointer, the arrows or the pad as the menu's own tabs are; Destiny's diamond on Lore while a chapter found waits
+// unread, and on Titles while a title earned waits unseen. Under it the tab's page: the Titles' seals, the Lore's
 // books (`loreTab.ts`), and every other tab's sections of icon tiles (`collection.ts`), the Atherics before the Weapons
 // as Destiny 2's Collections keep their exotics first (`athericsTab.ts`); beside the Titles, the Lore and the Armour on
 // a wide menu, the things most recently found. Escape steps back a level (a seal, a lore category), then leaves.
@@ -29,6 +29,7 @@ import { athericSections } from './athericsTab.ts';
 import { cosmeticSections } from './cosmeticsTab.ts';
 import { emblemSections } from './emblemsTab.ts';
 import { fleetSections } from './fleetTab.ts';
+import { fishSections } from './fishTab.ts';
 import { furnitureSections } from './furnitureTab.ts';
 import { armourSections, weaponSections } from './gearTabs.ts';
 import type { Lore } from './lore.ts';
@@ -50,6 +51,7 @@ export const COMPENDIUM_TABS = [
   'ship',
   'cosmetics',
   'furniture',
+  'fish',
   'materials',
 ] as const;
 export type CompendiumTab = (typeof COMPENDIUM_TABS)[number];
@@ -63,6 +65,7 @@ const NAMES: Readonly<Record<CompendiumTab, string>> = {
   ship: 'Ship',
   cosmetics: 'Cosmetics',
   furniture: 'Furniture',
+  fish: 'Fish',
   materials: 'Materials',
 };
 /** Each collection tab's sections. */
@@ -74,6 +77,7 @@ const SECTIONS: Readonly<Partial<Record<CompendiumTab, (context: CompendiumConte
   ship: fleetSections,
   cosmetics: cosmeticSections,
   furniture: furnitureSections,
+  fish: fishSections,
   materials: materialSections,
 };
 

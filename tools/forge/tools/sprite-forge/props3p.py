@@ -1,12 +1,13 @@
 """The placed people's props (people.py): what a pose sets out or holds that is no garment and no weapon, each built in
 its own frame and laid by the matrix its pose gives (`props`): a stool or a chest to sit on, a cane, a tray of cups,
 a yoke with its pails, a juggler's balls, an anvil and a smith's hammer, a broom, a snake charmer's basket, a bowl, a
-bottle and a book; and the player's healing flask (quaff.py).
+bottle and a book; the player's healing flask (quaff.py) and Fishing Rod (angling.py).
 
 Each frame's origin and up: the stool, the chest, the anvil and the basket stand on the ground at their origin; the
 cane and the broom rise from their foot along +Z; the tray lies on its palm; the yoke sits on the nape, along X; the
 hammer is held at its grip, its haft up +Z; the balls wheel about their middle in the XZ plane; the bowl and the
-bottle stand on their foot, +Z up; the book lies open on its spine's foot, its pages up +Z and their tops along +Y."""
+bottle stand on their foot, +Z up; the rod rises from its butt along +Z; the book lies open on its spine's foot, its
+pages up +Z and their tops along +Y."""
 import math
 
 from mathutils import Matrix
@@ -15,14 +16,14 @@ import materials
 from shapes import ellipsoid, loft, plate, tube_path
 
 LAYERS = ('stool', 'chest', 'cane', 'tray', 'yoke', 'balls', 'anvil', 'hammer', 'broom', 'snake_basket', 'bowl',
-          'bottle', 'book', 'flask')
+          'bottle', 'book', 'flask', 'rod')
 
 
 def materials_():
     """The props' own materials, by name (each graded in its own light, as an instrument is)."""
     return ('prop_wood', 'prop_darkwood', 'prop_iron', 'prop_pewter', 'prop_wicker', 'prop_straw', 'prop_snake',
             'prop_red', 'prop_yellow', 'prop_blue', 'prop_rope', 'prop_glass', 'prop_leather', 'prop_paper',
-            'prop_flaskglass', 'prop_draught')
+            'prop_flaskglass', 'prop_draught', 'prop_cane', 'prop_cord')
 
 
 def palette():
@@ -42,6 +43,8 @@ def palette():
             'prop_leather': p('prop_leather', (0.28, 0.08, 0.05), rough=0.7, spec=0.2),
             'prop_paper': p('prop_paper', (0.72, 0.66, 0.5), rough=0.95, spec=0.05),
             'prop_flaskglass': p('prop_flaskglass', (0.55, 0.6, 0.62), rough=0.1, spec=0.8),
+            'prop_cane': p('prop_cane', (0.36, 0.24, 0.11), rough=0.6, spec=0.3),
+            'prop_cord': p('prop_cord', (0.42, 0.2, 0.08), rough=0.9, spec=0.1),
             'prop_draught': _lit(p('prop_draught', (0.6, 0.03, 0.02), rough=0.3), (0.9, 0.08, 0.04), 1.5)}
 
 
@@ -165,6 +168,22 @@ def flask(M):
     cork = loft('flask_cork', (0, 0, 0.145), (0, 0, 0.165), [(0, 0.012, 0.012), (1, 0.013, 0.013)], M['prop_wood'],
                 subsurf=0)
     return [belly, neck, cork]
+
+
+ROD = (2.2, 0.014, 0.003)   # the Fishing Rod's length, its butt's radius and its tip's
+
+
+def rod(M):
+    """The Fishing Rod as lifetools.py makes it for the first person, at a figure's size: a cord-wrapped grip over its
+    butt, an iron spool above it, and the cane tapering on to its tip."""
+    length, butt, tip = ROD
+    cane = loft('rod_cane', (0, 0, 0), (0, 0, length), [(0, butt, butt), (0.2, butt * 0.8, butt * 0.8), (1, tip, tip)],
+                M['prop_cane'], subsurf=0)
+    grip = loft('rod_grip', (0, 0, 0.02), (0, 0, 0.42), [(0, butt * 1.5, butt * 1.5), (1, butt * 1.4, butt * 1.4)],
+                M['prop_cord'], subsurf=0)
+    spool = loft('rod_spool', (0, 0, 0.44), (0, 0, 0.5), [(0, butt * 2.4, butt * 2.4), (1, butt * 2.4, butt * 2.4)],
+                 M['prop_iron'], subsurf=0)
+    return [cane, grip, spool]
 
 
 BOOK = (0.13, 0.19, 12)   # a leaf's width and height, and how far each half rises from flat (degrees)

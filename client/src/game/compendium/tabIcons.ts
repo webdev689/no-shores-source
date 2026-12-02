@@ -77,6 +77,20 @@ const MAPS: Readonly<Record<string, readonly string[]>> = {
     '..abddddda..',
     '...aaaaaa...',
   ],
+  fish: [
+    '............',
+    '............',
+    '.....aaa....',
+    '....abbba..a',
+    '..aabbbbbaab',
+    '.abebbbbbbbb',
+    'abbbccccbbab',
+    '.abcccccca.a',
+    '..aaccccaa..',
+    '....aaaa....',
+    '............',
+    '............',
+  ],
   furniture: [
     '..aaaaaaa...',
     '..abbbbba...',
@@ -99,6 +113,7 @@ const PALETTES: Readonly<Record<string, readonly string[]>> = {
   atherics: ['#0b0c0f', '#b8f2fb', '#4fd8f0', '#1f7486', '#f2fdff'],
   cosmetics: ['#0b0c0f', '#8d97a3', '#4f7fb8', '#2f5a8a', '#e9e4d9', '#6a5fc0'],
   furniture: ['#0b0c0f', '#b07a44', '#7a4e26'],
+  fish: ['#0b0c0f', '#5a8aa8', '#d8e8ee', '#2e4a5a', '#f2fdff'],
 };
 
 /** Rows of letters as an SVG picture, each cell a square. */

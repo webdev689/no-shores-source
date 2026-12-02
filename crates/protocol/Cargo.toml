@@ -8,6 +8,7 @@ description = "Every network message between a browser and a room: the Rust flat
 
 [dependencies]
 gear = { path = "../gear" }
+fishing = { path = "../fishing" }
 combat = { path = "../combat" }
 flatbuffers.workspace = true
 movement = { path = "../movement" }

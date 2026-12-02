@@ -25,6 +25,9 @@ const FIELDS = [
   'dodgeMend',
   'graceHeld',
   'healing',
+  'mitigation',
+  'range',
+  'seconds',
 ] as const;
 type Field = (typeof FIELDS)[number];
 export type ItemStats = Readonly<Record<Field, number>>;
@@ -88,7 +91,8 @@ export function intrinsicIdOf(item: Pick<GearItem, 'named' | 'rarity'>): string 
 }
 
 /** One number as its row shows it: its name, its value and the words for it, its bar's share (none for a count), and
- *  what it was against another item or choice, where one is set beside it. More is better on every row. */
+ *  what it was against another item or choice, where one is set beside it. More is better on every row: a time's value
+ *  is how quick it is, its words the seconds. */
 export interface StatRow {
   readonly label: string;
   readonly value: number;
@@ -107,30 +111,34 @@ export interface StatSheet {
 }
 
 /** A number's row: its name, its field, the places it is shown to (a share shown in hundredths, as a percentage), its
- *  unit, and whether it is a count with no bar. */
+ *  unit, whether it is a count with no bar, and whether less is better (a
+ *  time: its bar and its colour go by how quick it is). */
 interface Stat {
   readonly label: string;
   readonly field: Field;
   readonly places: number;
-  readonly unit?: '/s' | ' m' | '%';
+  readonly unit?: '/s' | ' m' | '%' | ' s';
   readonly count?: boolean;
+  readonly quicker?: boolean;
 }
 
 const MELEE: readonly Stat[] = [
   { label: 'Damage', field: 'impact', places: 1 },
-  { label: 'Speed', field: 'rate', places: 2, unit: '/s' },
+  { label: 'Speed', field: 'seconds', places: 2, unit: ' s', quicker: true },
   { label: 'Reach', field: 'reach', places: 1, unit: ' m' },
+  { label: 'Mitigation', field: 'mitigation', places: 0, unit: '%' },
   { label: 'Grace', field: 'grace', places: 1 },
 ];
 /** What a melee blow it lands mends of its wielder's Grace, shown only where it mends some: a few points, no bar. */
 const MEND_ON_HIT: Stat = { label: 'Mend on hit', field: 'hitGrace', places: 1, count: true };
 const RANGED: readonly Stat[] = [
-  { label: 'Damage', field: 'impact', places: 1 },
-  { label: 'Aimed', field: 'aimed', places: 1 },
-  { label: 'Fire rate', field: 'rate', places: 2, unit: '/s' },
+  { label: 'Damage', field: 'aimed', places: 1 },
+  { label: 'Range', field: 'range', places: 0, unit: ' m' },
+  { label: 'Ammo', field: 'ammo', places: 0, count: true },
+  { label: 'Reload', field: 'seconds', places: 1, unit: ' s', quicker: true },
+  { label: 'Quick shot', field: 'impact', places: 1 },
   { label: 'Grace', field: 'grace', places: 1 },
   { label: 'Pace aiming', field: 'aimPace', places: 0, unit: '%' },
-  { label: 'Ammo', field: 'ammo', places: 0, count: true },
 ];
 const BODY: readonly Stat[] = [
   { label: 'Grace back', field: 'mend', places: 1, unit: '/s' },
@@ -157,6 +165,12 @@ const HEADROOM = 1.3;
 const BODY_ROOM = 1.6;
 const most = new Map<string, number>();
 
+/** What a stat's bar and colour go by: its number, or for a time how quick it is (its inverse). */
+const measured = (stat: Stat, stats: ItemStats): number => {
+  const number = stats[stat.field];
+  return stat.quicker ? (number > 0 ? 1 / number : 0) : number;
+};
+
 function mostOf(loadout: number, stat: Stat): number {
   const key = `${loadout} ${stat.field}`;
   let found = most.get(key);
@@ -166,7 +180,7 @@ function mostOf(loadout: number, stat: Stat): number {
     else {
       const values = KINDS.map((_name, kind) => (isWeapon(kind) ? statsOf(kind, []) : null))
         .filter((stats) => stats?.loadout === loadout)
-        .map((stats) => stats?.[stat.field] ?? 0);
+        .map((stats) => (stats ? measured(stat, stats) : 0));
       found = Math.max(0, ...values) * HEADROOM;
     }
     most.set(key, found);
@@ -180,23 +194,25 @@ function changeOf(stat: Stat, from: number, to: number): string {
   const difference = Math.round((shown(stat, to) - shown(stat, from)) * places) / places;
   if (difference === 0) return '';
   const unit = stat.unit === '%' ? '%' : '';
-  return `${difference > 0 ? '+' : '−'}${wordsOf(stat, Math.abs(difference), unit)}`;
+  // A time's change keeps no trailing zero, so a card's value fits beside it ("0.90 s +0.3").
+  const said = stat.quicker ? String(Math.abs(difference)) : wordsOf(stat, Math.abs(difference), unit);
+  return `${difference > 0 ? '+' : '−'}${said}`;
 }
 
 /** A stat's row of `stats`, beside `compared`'s where it is set. */
 function rowOf(stat: Stat, stats: ItemStats, compared: ItemStats | null): StatRow {
   const top = mostOf(stats.loadout, stat) || 1;
-  const value = stats[stat.field];
-  const from = compared ? compared[stat.field] : null;
+  const value = measured(stat, stats);
+  const from = compared ? measured(stat, compared) : null;
   return {
     label: stat.label,
     value,
-    said: wordsOf(stat, shown(stat, value)),
+    said: wordsOf(stat, shown(stat, stats[stat.field])),
     bar: !stat.count,
     share: Math.min(1, value / top),
     from,
     fromShare: from === null ? null : Math.min(1, from / top),
-    change: from === null ? '' : changeOf(stat, from, value),
+    change: compared ? changeOf(stat, compared[stat.field], stats[stat.field]) : '',
   };
 }
 

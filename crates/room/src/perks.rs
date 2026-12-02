@@ -281,12 +281,10 @@ impl Room {
         Blow { damage, crit: blow.crit || from_the_dark, ..blow }
     }
 
-    /// A player's shot by the ground it covered to its mark and the trim it was loosed with: Point Blank within 5 m,
-    /// Long Shot past 20.
+    /// A player's shot by the ground it covered to its mark and the trim it was loosed with: its weapon's drop-off by
+    /// its Range tier (`combat::tiers::drop_off`), Point Blank within 5 m, Long Shot past 20.
     pub(crate) fn at_range(blow: Blow, covered: f64, trim: &Trim) -> Blow {
-        if !matches!(blow.kind, BlowKind::Shot(_)) {
-            return blow;
-        }
+        let BlowKind::Shot(ranged) = blow.kind else { return blow };
         let range = if covered <= POINT_BLANK_M {
             trim.point_blank
         } else if covered >= LONG_SHOT_M {
@@ -294,7 +292,7 @@ impl Room {
         } else {
             1.0
         };
-        Blow { damage: blow.damage * range, ..blow }
+        Blow { damage: blow.damage * range * combat::tiers::drop_off(ranged, covered), ..blow }
     }
 
     /// What a verdict sets off of a player's perks: a parry or a block gives the defender back Grace, a block with

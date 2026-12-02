@@ -23,9 +23,9 @@ const SCRIPT: [Phase; 11] = [
     (40, 0.0, 0.0, 0.0, 0, false, false, false, false, 0, false),
     (50, 0.0, 0.0, -0.2, 0, false, false, false, true, 1, false),
     (1, 0.0, 0.0, -0.2, 0, false, false, true, true, 1, false),
-    (40, 0.0, 0.0, -0.2, 0, false, false, false, false, 1, false),
+    (110, 0.0, 0.0, -0.2, 0, false, false, false, false, 1, false),
     (1, 0.0, 0.0, -0.2, 0, false, false, true, false, 1, false),
-    (40, 0.0, 0.0, -0.2, 0, false, false, false, false, 1, false),
+    (110, 0.0, 0.0, -0.2, 0, false, false, false, false, 1, false),
     (70, -1.0, 0.0, -0.2, 0, false, false, false, false, 1, true),
 ];
 

@@ -34,8 +34,8 @@ every call of Claude's in [[The Ships at the Harbourmaster as Claude Shapes Them
   from the Harbourmaster" comes after the round of the counters, its reward `"ship": true` ([[Quests]]). The Sloop
   comes fitted with a plain module in each slot that wears none (one bought before it keeps its slot). One who walked
   past that task with no ship is handed it as their character is read; one who pledged to a house before it, which
-  leaves the opening off their road, takes it at the Harbourmaster's counter, free (`ship_task_left`); a save from
-  before fleets keeps and sails the Sloop.
+  leaves the opening off their road, takes it at the Harbourmaster's counter, free (`ship_task_left`); a save that
+  holds no fleet keeps and sails the Sloop (`Fleet::kept_before`).
 - **A save is read whole.** A fleet the room cannot read keeps no ship, holding what was kept so it is written back as
   it was, and the character's quests say whether the Sloop is due; a dress laid that the player does not keep, or on a
   part it is not for, is the part's start entry again (`dress_kept`).
@@ -128,8 +128,8 @@ answered only within reach of that counter (`ShipAsk`).
   gunports, its canvas (a colour, or two on alternate cloths), its flag (a ground with a device in its ink, or the
   emblem its player wears) and its guns, the finish of its ironwork (its guns and its fittings, the mesh's iron). Each
   part has a start entry, the ship as built. Prices follow the Tailor's dyes: Magic 1,000 Aurem, Rare 2,500, Legendary
-  5,000, each from a ship level; each house's canvas and colours are kept at its second rank, never sold. A ship kept
-  from before the guns were dressed wears Ship's Iron, their start entry. The helm is not dressed: on the mesh its wheel
+  5,000, each from a ship level; each house's canvas and colours are kept at its second rank, never sold. A ship saved
+  without a gun dress wears Ship's Iron, their start entry. The helm is not dressed: on the mesh its wheel
   is one of the spars, with no part of its own.
 
   | Guns | Rarity | Aurem | From ship level |

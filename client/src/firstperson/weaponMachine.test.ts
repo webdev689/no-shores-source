@@ -31,10 +31,10 @@ function run(machine: WeaponMachine, count: number, seconds: number, input: Atta
   return steps;
 }
 
-test('a strike frame lasts 0.149 s for a sword, quicker for a dagger, slower for a two-handed warhammer', () => {
-  assert.equal(swingFrameSeconds('sword').toFixed(3), '0.149', 'three quarters of the law’s 0.199');
+test('a strike frame lasts 0.15 s for a sword, quicker for a dagger, slower for a warhammer at its Low speed', () => {
+  assert.equal(swingFrameSeconds('sword').toFixed(3), '0.150', 'a fifth of a Balanced 0.75 s swing');
   assert.ok(swingFrameSeconds('dagger') < swingFrameSeconds('sword'));
-  assert.equal(swingFrameSeconds('warhammer').toFixed(3), (0.199 * 1.06 * 1.06 * 0.75).toFixed(3));
+  assert.equal(swingFrameSeconds('warhammer').toFixed(3), '0.180', 'a fifth of a Low 0.9 s swing');
 });
 
 /** Plays a click's swing in small steps: each frame shown as it changes and when, when its blow landed, how many
