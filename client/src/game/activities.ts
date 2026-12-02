@@ -56,6 +56,8 @@ export interface Activities {
   /** The Elite and the Abyss Playlist, and the 18 Elite Dungeons a playlist's run is drawn from. */
   readonly playlists: readonly PlaylistOn[];
   readonly elites: readonly string[];
+  /** The Grey Tithe water the sea strike stands in today, by its continent's id and its name. */
+  readonly seaStrike?: { readonly water: string; readonly name: string };
 }
 
 /** Why each place is shut to a character (null where it is open): the dungeon of the day at each tier, an Elite

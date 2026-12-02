@@ -57,7 +57,8 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
   brazier, banners, shields and a weapon rack that hang on a wall, planters, stores, benches and statues. A test pins
   each size to its model's own.
 - **A unique piece** ([[Unique Furniture as Claude Drafts It]], `content/decor/unique.json`) is a model of its own,
-  built on the page as its look reads (`uniqueLooks.ts`): a few dozen boxes, frustums, tapered runs and balls
+  built on the page as its look reads (`uniqueLooks.ts`, the sea's in `uniqueLooksAtSea.ts`: the sea strike's
+  Flagship's Stern Lantern, [[Sea Strikes]]): a few dozen boxes, frustums, tapered runs and balls
   (`builtModule.ts`, as a boss ring's pylon is built) in the props' own materials, its foot's middle at its origin and
   its front toward +y as a module's, all within the size its list gives. It is drawn as the page-made module
   `decor-<id>`, as a forged piece is, so a placed piece, the placer's ghost and a guest's view all draw it; it stands

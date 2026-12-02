@@ -84,6 +84,16 @@ impl Clash {
         Clash { fight, crews: vec![(CAPTAIN, tithe)], friends: vec![(CAPTAIN + 1, friend)], swell, wind }
     }
 
+    /// Another Tithe ship joins it on the Tithe's side, where it lies and under sail, raised by its level.
+    pub(crate) fn enlist_tithe(&mut self, tithe: Hostile, coasts: &[Coast], time: f64) {
+        let id = self.fight.ships.keys().copied().max().unwrap_or(CAPTAIN) + 1;
+        let waters = CoastWaters { coasts, swell: &self.swell };
+        let ship = ship_at(tithe.x, tithe.y, tithe.heading, FULL_SAIL);
+        self.fight.enlist(id, ship, tithe.commission, tithe.seed, &waters, time);
+        self.fight.raise(id, tithe.strength());
+        self.crews.push((id, tithe));
+    }
+
     /// Each of its Tithe ships by its number in the fight, as it sailed at sea.
     #[must_use]
     pub fn crews(&self) -> &[(ShipId, Hostile)] {

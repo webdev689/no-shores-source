@@ -1,6 +1,6 @@
 import { hudLayout } from '../combat/hudLayout.ts';
 import { PAPER } from './dungeonMap/mapPaper.ts';
-import type { BannerTone } from '../combat/publicBanner.ts';
+import { type Banner, type BannerBeat, type BannerTone, PublicBanner } from '../combat/publicBanner.ts';
 import { SeaFightReadout } from '../combat/seaReadout.ts';
 import { type CameraPose, projectPoint } from '../overworld/overworldCamera.ts';
 import { loadingNode } from '../cinema/logo.ts';
@@ -111,6 +111,9 @@ export class Hud {
   private fightModel: SeaFightModel | null = null;
   /** The sight while the guns are laid, its aim line while a lay is held. */
   private readonly seaSight = new SeaSight();
+  /** At sea, a public event's or the sea strike's banner under the compass, and when it was last shown. */
+  private readonly seaBanner = new PublicBanner();
+  private seaBannerAt = now();
   /** What happened, as DFO's toasts say it, at the top right. */
   private readonly noticeStack = new NoticeStack();
   private title = '';
@@ -199,6 +202,14 @@ export class Hud {
   /** Shows the sight at the view's middle while `aiming`, with `line` under it; hides both otherwise. */
   sight(aiming: boolean, line: Sight | null): void {
     this.seaSight.show(aiming, line);
+  }
+
+  /** At sea, the banner under the compass of a public event or the sea strike, sliding in afresh for `beat`; none
+   *  hides it. */
+  eventBanner(banner: Banner | null, beat: BannerBeat | null = null): void {
+    const clock = now();
+    this.seaBanner.update(banner, clock - this.seaBannerAt, beat);
+    this.seaBannerAt = clock;
   }
 
   /** The notices standing now (DFO's toasts), the newest last; none for no notice. */
@@ -351,6 +362,8 @@ export class Hud {
         !besides.fight && {
           width: 'grow',
           alignX: 'center',
+          direction: 'column',
+          gap: 8,
           through: true,
           float: { to: 'screen', y: 18 },
           children: [
@@ -362,6 +375,7 @@ export class Hud {
               this.compassView.quest ?? null,
               this.compassView.knots ?? null,
             ),
+            this.seaBanner.node(width, 1),
           ],
         },
       placeNode(view, this.title, this.kind),

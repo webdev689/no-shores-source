@@ -492,11 +492,13 @@ struct PublicMark {
   state: ubyte;
 }
 
-// A zone's public events: the one running or showing its result (1 the Fissure, 2 the Grey Tithe's raid, 0 none),
+// A zone's public events: the one running or showing its result (1 the Fissure, 2 the Grey Tithe's raid; at sea 3
+// a Tithe convoy, 4 a merchantman beset, crates/room/src/sea_events.rs; 0 none),
 // its phase (0 waiting, 1 running, 2 won, 3 failed), its ground's middle (x, y, z) and radius, and its countdown (its
 // result's time left once won or failed), in ticks; the next's kind, ground and the ticks until it starts, good to
 // the minute; its stage of how many (the Fissure: 1 sealing, 2 the Warden; the raid: its wave); its progress toward
-// what it needs (the Fissure: shards set of shards needed; the raid: the stores' health left per mille of 1000); its
+// what it needs (the Fissure: shards set of shards needed; the raid: the stores' health left per mille of 1000; at
+// sea the laden ship's or the merchantman's hull kept, per mille); its
 // heroic task (0 not yet offered, 1 offered, 2 met, 3 missed) and the ticks left of its window; whether its bonus
 // still holds or was met; its marks; and the ticks until a raid's next wave comes in (0 while none is on its way).
 table PublicEvent {
@@ -709,6 +711,21 @@ table Snapshot {
   // foot's x, y and z, the way it faces into its room (radians clockwise from north), and 1. Empty while it stands,
   // so no page knows where it is, and in any other room.
   hollow: [double];
+  // At sea, the sea strike on the Grey Tithe's flagship (SeaStrike); none in any other room, or a sea that does not
+  // hold the day's Tithe water. The sea's public events ride `public_event`, their kinds after the land's.
+  sea_strike: SeaStrike;
+}
+
+// The sea strike (crates/room/src/sea_strike.rs): where the flagship stands today, how it stands (1 waiting, 2 fought,
+// 3 won today), how many ships fight it, the share of the flagship's hull it keeps, and the minutes until the day
+// turns and it moves.
+table SeaStrike {
+  x: double;
+  y: double;
+  state: ubyte;
+  fleet: ubyte;
+  flagship: double;
+  turn_minutes: uint;
 }
 
 // A player's horse in a room on land (crates/room/src/horses.rs): whose it is, its feet (x, y, z, metres), the way it

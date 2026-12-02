@@ -216,6 +216,8 @@ pub fn prepare() {
                     chart_marks: Vec::new(),
                     plates,
                     looks,
+                    event: sea.event_seen(),
+                    strike: sea.strike_seen(),
                 },
                 deck_views,
                 islands,
@@ -283,6 +285,8 @@ pub fn snapshot_for(player: PlayerId) -> Vec<u8> {
                     .find(|(each, _)| *each == viewer)
                     .map(|(_, marks)| marks.clone())
                     .unwrap_or_default(),
+                event: all.event.clone(),
+                strike: all.strike,
             };
             // Each player's fight view is theirs alone too.
             let fights: Vec<_> = parts.fights.iter().filter(|fight| fight.player == player).cloned().collect();

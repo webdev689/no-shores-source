@@ -24,8 +24,10 @@ import {
   type SeenFriendly,
   type SeenIsle,
   type SeenKept,
+  type SeenStrike,
   TOLD,
 } from '../network/seaHarbour.ts';
+import type { PublicEvent } from '../network/publicMessages.ts';
 import type { Point2 } from '../overworld/ground.ts';
 import type { Pace } from '../overworld/voyage.ts';
 import type { FightCaptain, FightEvent, FightOrders, FightView } from '../rules/fightRules.ts';
@@ -64,6 +66,9 @@ export class SeaRoom {
   charted: readonly SeenCharted[] = [];
   /** Every hostile ship and standing island in the water the player's ship lies in, as the room last charted them. */
   chartMarks: readonly SeenMark[] = [];
+  /** The sea strike today and the sea's public events, as the room last sent them. */
+  strike: SeenStrike | null = null;
+  event: PublicEvent | null = null;
   /** The room's last word on the player's body on deck, off the helm (the number of their last step it took), or
    *  null while they hold it; and how many words it has sent, so each is taken once. */
   onDeck: { readonly acknowledged: number; readonly body: Body } | null = null;
@@ -167,6 +172,7 @@ export class SeaRoom {
     this.ships = snapshot.ships;
     this.plates = new Map(snapshot.plates.map((plate) => [plate.player, plate]));
     this.hostiles = snapshot.hostiles;
+    [this.strike, this.event] = [snapshot.strike ?? null, snapshot.public];
     [this.friendlies, this.taken] = [snapshot.friendlies, new Set(snapshot.taken)];
     // The chart always holds the player's own ship; its marks, sent with it, may be none.
     if (snapshot.charted.length > 0) [this.charted, this.chartMarks] = [snapshot.charted, snapshot.chartMarks];

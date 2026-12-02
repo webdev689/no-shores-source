@@ -19,6 +19,13 @@ code:
   - crates/protocol/src/public_wire.rs#public_offset
   - crates/room-wasm/src/public_door.rs#parting
   - client/src/network/publicMessages.ts#publicOf
+  - crates/room/src/sea_events.rs#schedule
+  - crates/room/src/sea_events.rs#tick_events
+  - crates/room/src/sea_event_ships.rs#stand_event
+  - crates/room/src/flotsam_chests.rs#open_sea_chest
+  - client/src/game/seaEventsLaw.ts#seaSchedule
+  - client/src/game/seaEventsLaw.ts#seaBannerOf
+  - client/src/game/seaBanners.ts#SeaBanners
 ---
 # Public Events
 
@@ -182,6 +189,53 @@ whatever stroke is asked) ([[The Balance Pass Goes Halfway Back, and Loot Follow
 [[The Audit's Leftovers Are Fixed as Claude Suggested]], [[The Balance and Economy Pass as Claude Shapes It]],
 [[A Foe's Plain Swing Takes Seven Eighths of Its Time]]); the same script, run through
 WebAssembly by `server/public.test.ts`, comes to the same fingerprints ([[Agree to the Bit]]).
+
+## At sea
+
+The owner approved public events at sea too
+([[The Tithe Takes Its Tenth, Derelicts Are Boarded, Storms Are Seen Coming, and Strikes and Events Come to Sea]]);
+how they run is Claude's ([[The Sea, Islands and Fishing as Claude Builds Them]], "Sea strikes and public events at
+sea"). The sea room runs them (`sea_events.rs`), apart from the land's rooms.
+
+**The clock.** In the Grey Tithe's two waters by turns: the Sunscorch Coves at the top and bottom of each hour, the
+Rimeholt Deep at a quarter past and a quarter to, so the sea runs one at a time. Each water runs a Tithe convoy and a
+merchantman beset in turn, and the two waters run different ones at once. `schedule(water, minute)` is pure, and the
+page's `seaSchedule` agrees with it minute by minute. Each has 8 minutes; its heroic task is the whole of it within
+5; won or failed its result shows for 12 seconds. The sea waits for its minute as a land room does.
+
+**A Tithe convoy.** A laden Tithe Brig (the Fluyt, their tribute ship, is not built: [[Hulls]]) with a Schooner ahead
+and two Sloops on its quarters sails the last 2.9 km of a friendly lane to its water's port at 7 m/s, so it makes port
+with a seventh of its countdown to spare. A lane to a port in a locked sea is sailed only as far as it stays in the sea
+players sail ([[World Map]]): passing out of it, the convoy has made port. A player within 750 m of one of its ships
+begins a fight with it and those near it, and the rest still at sea within 1.5 km of the fight come to its aid; those
+not fighting hold while the laden ship fights. Sinking it, or its striking, wins the event; its making port fails it.
+
+**A merchantman beset.** A merchantman of the houses, a Brig flying its house's colours as the traffic's ships do
+([[Sailing]]), lies 4 km farther out along the same lane under the guns of a Tithe Schooner and a Sloop. Their fight
+runs with no player in it until one comes within 750 m of its ships; it becomes theirs, the merchantman beside them
+under their flag ([[Naval Combat]], "At sea"). Its Tithe ships all sunk or struck with it afloat wins it; its going
+down fails it. Saved, it sails for Overlook.
+
+**Taking part.** A player out of home waters takes part who sails within 2 km of its middle or of a ship still in it
+for 30 s, or fights in a fight holding one of its ships; the first time, the sea tells them they are counted (line
+46). Parts are kept by account, as on land.
+
+**Its chests.** Won, each player at sea who took part finds a chest in the flotsam where it ended, lying 10 minutes,
+opened for them as it goes if they leave it. It pays as a land event's chest (`open_chest`): tier 1, or 3 where its
+heroic task was met, with a chance at the public events' unique pieces of furniture, and it counts toward the event's
+triumphs in its water. The sea tells what it paid (line 45).
+
+**Seen.** The sea's snapshot carries it in the table the land's do (`PublicEvent`), kind 3 a convoy and 4 a
+merchantman: its middle (the laden ship, or the merchantman), 2 km round, its countdown, the next one's kind, place and
+time, the laden ship's or merchantman's hull per mille, its heroic task, and a mark for each of its ships (9 a Tithe
+ship, 10 the laden ship, 11 the merchantman), each one's hull and whether it is at sea, fighting or gone, and the
+convoy's port (12). Its ships are drawn at sea as hostile and friendly ships are.
+
+**The page at sea** (`seaEventsLaw.ts`, `seaBanners.ts`). Within 4 km of its middle the banner stands under the compass,
+as on foot: "Public event at sea", its name ("The Tithe Convoy", "A Merchantman Beset"), its water, its countdown, what
+to do, the laden ship's or merchantman's hull and the heroic task; it slides in as it begins and as it is won or fails.
+The tracker shows its steps, the Tithe ships afloat counted. From 4 to 8 km the status line says it is near. The held
+map at sea rings it in red with its name and time left ([[Held Map]]).
 
 ## The page
 

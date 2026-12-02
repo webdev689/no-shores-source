@@ -39,6 +39,7 @@ found. The list is `content/decor/unique.json`: each piece's id, name, source, l
 | Hidden vaults | Cracked Relief | A wall panel of carved stone, cracked as a vault's walls are |
 | | Wall-Keeper's Reliquary | A small stone reliquary, a page of "What the Walls Kept" behind its glass |
 | | Bound Urn | An urn bound in iron bands, found sealed |
+| The sea strike ([[Sea Strikes]]) | Flagship's Stern Lantern | The great stern lantern off Brannoc Thule's flagship, its amber glass lit in a gilt cage |
 
 ## How each piece is drawn
 

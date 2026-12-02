@@ -8,7 +8,8 @@
     "public": "Public events and the raid",
     "breach": "The Breaches",
     "world": "World drops",
-    "hidden-vault": "The dungeons' hidden vaults"
+    "hidden-vault": "The dungeons' hidden vaults",
+    "sea-strike": "The sea strike on the Tithe's flagship"
   },
   "pieces": [
     {
@@ -274,6 +275,13 @@
         0.6,
         1.1
       ]
+    },
+    {
+      "id": "stern-lantern",
+      "name": "Flagship's Stern Lantern",
+      "source": "sea-strike",
+      "look": "The great stern lantern off Brannoc Thule's flagship, its amber glass lit in a gilt cage",
+      "size": [0.7, 0.7, 1.5]
     }
   ]
 }

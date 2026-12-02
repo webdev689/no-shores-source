@@ -19,6 +19,8 @@ export interface IsleMark {
   readonly at: Point2;
   readonly kind: string;
   readonly isle: boolean;
+  /** Words beside it in place of its kind's: the sea strike's and an event's, with their clocks. */
+  readonly words?: string;
 }
 
 /** A route as the map inks it, or why there is none. */

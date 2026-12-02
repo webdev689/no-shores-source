@@ -52,7 +52,14 @@ const middleOf = (ui: Interface, id: string): { x: number; y: number } => {
 test('Today and This week each carry their reset’s icon and its one countdown; every row its icon and its name', async () => {
   const { tree } = await opened();
   const said = wordsIn(tree());
-  for (const words of ['TIMERS', 'TODAY', 'THIS WEEK', 'Dungeon of the day', 'Bounties'])
+  for (const words of [
+    'TIMERS',
+    'TODAY',
+    'THIS WEEK',
+    'Dungeon of the day',
+    'Bounties',
+    'Sea strike: the Tithe’s flagship',
+  ])
     assert.ok(said.includes(words), words);
   for (const words of ['forsaken-cistern', 'saltworm-warrens', 'Abyss boon', 'Breaches'])
     assert.ok(said.includes(words), words);
@@ -64,8 +71,8 @@ test('Today and This week each carry their reset’s icon and its one countdown;
   const rows = nodesOf(tree()).filter((node) => node.id?.startsWith('timer-row-'));
   assert.equal(
     rows.length,
-    8,
-    'a row each: the day’s dungeon, the bounties, Saltmere’s lamp of the day, the week’s two, the boon, its lamps, Breaches',
+    9,
+    'a row each: the day’s dungeon, the bounties, Saltmere’s lamp of the day, the sea strike, the week’s two, the boon, its lamps, Breaches',
   );
   const drawn = (row: Node) =>
     nodesOf(row).some((node) => node.role === 'well' && nodesOf(node).some((inner) => inner.picture));

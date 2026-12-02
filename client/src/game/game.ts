@@ -463,7 +463,8 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     if (isles.update(sea.sighted?.islands ?? [], sea.gear?.gear?.charts)) sea.bendRound();
     // Marked only while the map is up, the only time they are drawn.
     const found = playing.helmMap.shown ? isles.all().flatMap(({ seen }) => (seen.found ? [seen] : [])) : null;
-    if (found) playing.helmMap.held?.setIsles(isleMarksOf(found, sea.sighted?.chartMarks, sea.gear?.gear?.charts));
+    const marks = found && isleMarksOf(found, sea.sighted?.chartMarks, sea.gear?.gear?.charts, sea.sighted);
+    if (marks) playing.helmMap.held?.setIsles(marks);
     // Ashore only once nothing else is under way: the map put away, the deck left, the fight's view panned home.
     if (!free() || sea.fight) return;
     const washed = playing.seaWord?.washedIsle ?? null;

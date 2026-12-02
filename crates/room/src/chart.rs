@@ -70,6 +70,12 @@ impl Charted {
             && self.waters.water_at(at).is_some_and(|water| self.locked.get(water.continent).copied().unwrap_or(false))
     }
 
+    /// Whether the sea of the continent at index `continent` is locked.
+    #[must_use]
+    pub fn sea_locked(&self, continent: usize) -> bool {
+        self.locked.get(continent).copied().unwrap_or(false)
+    }
+
     /// The id of the continent whose water a point of sea lies in, as the bounties name a water; none on land.
     #[must_use]
     pub fn water_id(&self, at: [f64; 2]) -> Option<&str> {

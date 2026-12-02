@@ -678,6 +678,9 @@ The sea room ([[Server]]) sails hostile ships among the players' on the [[Overwo
 the Grey Tithe's ships alone ([[Pirates Are Replaced by the Grey Tithe]]). A ship lying parked while its player is
 ashore ([[Server]], "Parked ships") is out of play: no hostile ship sights, chases or meets it.
 
+- **The sea's own ships** (`sea_musters.rs`): the sea strike's flagship and escorts ([[Sea Strikes]]) and a public
+  event's Tithe ships ([[Public Events]], "At sea"), stood by the sea itself, apart from those that roll for players.
+
 - **The Harbourmaster's hulk** (`sea_lessons.rs`): the struck Tithe Sloop moored off Overlook, fought alone on the
   opening's gunnery lesson ([[Quests]], "The lessons").
 

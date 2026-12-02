@@ -495,7 +495,8 @@ count beside it, where no public event's or passage's steps stand; a toast says 
 - **The Journal** is the menu's ([[Interface]], "The menu"). Its timers hold the dungeon of the day and its pay, the
   day's modifier with what it does, each tier's seas taken or not today, each island's dungeon of the day with its
   levels, then the week's two with their levels, rules, modifiers and pay, taken or not, and the Abyss boon while
-  held, each counting to its reset. A shut line says why in its gate's words. "Taken" is the character's record as
+  held, each counting to its reset. Under Today it lists the sea strike, the water its flagship stands in until the day
+  turns ([[Sea Strikes]]). A shut line says why in its gate's words. "Taken" is the character's record as
   their gear last carried it, judged against the page's own day and week, so yesterday's clear reads as not taken
   today. Its right column holds the day's bounties taken, as the gear last carried them, as the board's tiles with no
   press, a slot for each bounty the board shows the player (the town's eight, the pledged faction's three and any other

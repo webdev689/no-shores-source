@@ -11,6 +11,8 @@ import type { OtherPlayers } from '../player/others.ts';
 import { SKY_NOW } from '../sky/skyDriver.ts';
 import { ofCompany } from './companyHud.ts';
 import { mapEventOf } from './publicLaw.ts';
+import { seaEventMapOf, strikeMapOf } from './seaEventsLaw.ts';
+import type { SeaRoom } from './seaRoom.ts';
 
 /** The other players in the room and the zone's public event running, as the land's map marks them; `company` says
  *  whether a player's name is in the viewer's company. */
@@ -52,12 +54,13 @@ export function chartMarksOf(
 }
 
 /** The islands the sea's map marks: those the player has `found`, wherever they lie, and each standing in their ship's
- *  water among the chart's `marks`, each once, each named by its kind; and an X where each chart they hold marks, once
- *  the sea has set it, from the moment it is held. */
+ *  water among the chart's `marks`, each once, each named by its kind; an X where each chart they hold marks, once
+ *  the sea has set it, from the moment it is held; and the sea's strike and its event running, each with its words. */
 export function isleMarksOf(
   found: readonly SeenIsle[],
   marks: readonly SeenMark[] = [],
   charts: readonly GearChart[] = [],
+  sea?: Pick<SeaRoom, 'strike' | 'event'> | null,
 ): IsleMark[] {
   const marked = new Set<string>();
   const isles = [...found, ...marks].flatMap(({ at, kind }) => {
@@ -67,5 +70,10 @@ export function isleMarksOf(
     return [{ at, kind, isle: kind !== 'cove' }];
   });
   const charted = charts.flatMap(({ at }) => (at ? [{ at, kind: 'chart', isle: false }] : []));
-  return [...isles, ...charted];
+  const [strike, event] = [strikeMapOf(sea?.strike ?? null), seaEventMapOf(sea?.event ?? null)];
+  const told = [
+    ...(strike ? [{ ...strike, kind: 'strike', isle: false }] : []),
+    ...(event ? [{ ...event, kind: 'event', isle: false }] : []),
+  ];
+  return [...isles, ...charted, ...told];
 }
