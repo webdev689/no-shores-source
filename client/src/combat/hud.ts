@@ -439,7 +439,7 @@ export class Hud {
       children: [
         // On a phone too narrow to hold it between the vitals and the top's buttons, it gives way to them.
         this.heading !== null &&
-          compassWidth(this.view.width, zoom, this.view.height) >= COMPASS_LEAST && {
+          (!PHONE.on || compassWidth(this.view.width, zoom, this.view.height) >= COMPASS_LEAST) && {
             ...compassNode(
               compassWidth(this.view.width, zoom, this.view.height),
               this.heading,

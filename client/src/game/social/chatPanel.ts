@@ -90,9 +90,10 @@ export class ChatPanel {
    *  unread on a phone, whose shut chat draws none. */
   private seen = -1;
 
-  /** Whether a line came since the chat was last read: on a phone, its Chat button's pip. */
-  unread(log: ChatLog): boolean {
-    return !this.open && (log.lines.at(-1)?.key ?? -1) > this.seen;
+  /** Whether a line someone else said came since the chat was last read (`mine` names the player): on a phone, its
+   *  Chat button's pip. The player's own lines and the game's notices wait unread without it. */
+  unread(log: ChatLog, mine: (name: string) => boolean): boolean {
+    return !this.open && log.lines.some((logged) => logged.key > this.seen && !!logged.line && !mine(logged.line.from));
   }
 
   /** Opens the field, on `channel` (to `to` for a Whisper) where given. */
@@ -197,7 +198,8 @@ export class ChatPanel {
       this.step();
       ui.focusOn(CHAT_FIELD);
     } else if (ui.clicked(CLOSE_PRESS)) this.shut(ui);
-    else this.hear(ui, log, say);
+    // A finger down on either press has the focus until it lifts: the field is not left for that.
+    else if (!ui.focused(CHANNEL_PRESS) && !ui.focused(CLOSE_PRESS)) this.hear(ui, log, say);
     if (!this.open) return null;
     this.seen = log.lines.at(-1)?.key ?? -1;
     const lines = this.reading(log).map((logged): Node => ({

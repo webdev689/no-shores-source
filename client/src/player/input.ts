@@ -144,6 +144,14 @@ export class Input {
   touchNow: TouchRead = NO_TOUCH;
   /** Whether the phone stood upright at the last frame, to hear it turn; null before the first. */
   private upright: boolean | null = null;
+
+  /** A phone turned lets every finger go: each would be heard at the turned view's coordinates as though it had moved
+   *  there, a stick's thumb leaning to its rim and a gesture finger swiping. Heard before the drawn buttons read their
+   *  fingers (`startPhone`) and again by the frame. */
+  heardTurn(): void {
+    if (PHONE.on && this.upright !== null && this.upright !== PHONE.upright) this.touch.clear();
+    this.upright = PHONE.upright;
+  }
   /** Whether a tap at a spot on the view is on a thing the player can use there, so it uses it rather than swing. */
   usableAt: (spot: Spot) => boolean = () => false;
   /** The controls a phone's drawn buttons hold down, as the interface last heard them (the Tenets, the Anima, a
@@ -328,10 +336,7 @@ export class Input {
     // A phone's touches, read on the event's clock; under a window they press nothing of the game's.
     // A page that stops playing as a phone (unfolded, a mouse joined) lets every finger go: their lifts go unheard.
     if (!PHONE.on) this.touch.clear();
-    // A phone turned lets every finger go too: each would be heard at the turned view's coordinates as though it had
-    // moved there, a stick's thumb leaning to its rim and a gesture finger swiping.
-    if (PHONE.on && this.upright !== null && this.upright !== PHONE.upright) this.touch.clear();
-    this.upright = PHONE.upright;
+    this.heardTurn();
     this.touchNow = PHONE.on ? this.touch.read(performance.now() / 1000) : NO_TOUCH;
     const touched = this.touchNow;
     if (touched.down) this.holdUses = this.usableAt(touched.down);

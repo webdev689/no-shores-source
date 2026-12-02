@@ -133,6 +133,7 @@ export function startPhone(canvas: HTMLCanvasElement, stack: Stack, input: Input
     },
     before(): void {
       // Under a window every finger is the window's: none presses a drawn button of the game's beneath it.
+      input.heardTurn();
       const fingers = input.covered ? [] : input.touch.taken();
       [input.buttonsHeld, input.buttonsSlid, input.usableAt] = [phone.held(fingers), phone.slid, phone.usable];
       input.buttonsDropped = phone.dropped;

@@ -168,7 +168,7 @@ test("a finger the interface takes is a drawn button's: fresh until a frame read
   pad.lift(2, 340, 760, 0.21);
   assert.deepEqual(
     pad.taken(),
-    [{ id: 2, x: 340, y: 760, fresh: true, lifted: false }],
+    [{ id: 2, x: 340, y: 760, fresh: true, lifted: true }],
     'down and up between two frames, still a press',
   );
   pad.read(0.22);

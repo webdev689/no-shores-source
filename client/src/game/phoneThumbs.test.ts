@@ -219,7 +219,11 @@ test("a phone's chat is a band over the keys with a thumb's Close and channel; s
       );
       assert.equal(shut.boxOf('chat'), null, `${where}: shut, nothing over the world`);
       log.heard({ channel: 'local', from: 'Mara', text: 'Over here' }, 0, 'Ada', () => true);
-      assert.ok(panel.unread(log), `${where}: a line waits unread`);
+      assert.ok(
+        panel.unread(log, (name) => name === 'Ada'),
+        `${where}: a line waits unread`,
+      );
+      assert.ok(!new ChatPanel().unread(new ChatLog(), () => true), 'none said, none unread');
       panel.show();
       const ui = drawnUi();
       ui.thumbs = 44;
@@ -245,11 +249,39 @@ test("a phone's chat is a band over the keys with a thumb's Close and channel; s
       assert.ok(band, `${where}: open, the band stands`);
       assert.ok(band.y + band.height <= height - screenKeysTall(44) - 8 + 1, `${where}: over the keys`);
       assert.ok(band.x >= 12 && band.x + band.width <= width - 12, `${where}: the 12 px edge`);
-      assert.ok(!panel.unread(log), `${where}: read while open`);
+      assert.ok(!panel.unread(log, (name) => name === 'Ada'), `${where}: read while open`);
+      log.heard({ channel: 'local', from: 'Ada', text: 'Coming' }, 0, 'Ada', () => true);
       for (const id of ['chat-channel', 'chat-close']) {
         const press = ui.boxOf(id);
         assert.ok(press && press.height >= 44 && press.width >= 44, `${where}: ${id} a thumb's`);
       }
+      const draw = () =>
+        ui.draw({
+          width: 'grow',
+          height: 'grow',
+          children: [
+            panel.node(
+              ui,
+              log,
+              0,
+              ui.size,
+              () => 'other',
+              () => 'keep',
+            ),
+          ],
+        });
+      // A tap on the channel's press steps it on and keeps the band open.
+      const channel = ui.boxOf('chat-channel');
+      assert.ok(channel);
+      const onChannel = { x: channel.x + channel.width / 2, y: channel.y + channel.height / 2 };
+      ui.frame({ width, height, scale: 1 }, [{ kind: 'down', ...onChannel, button: 0 }], 1 / 60);
+      draw();
+      assert.ok(panel.open, `${where}: open while the finger is down on the channel`);
+      ui.frame({ width, height, scale: 1 }, [{ kind: 'up', ...onChannel, button: 0 }], 1 / 60);
+      draw();
+      assert.ok(panel.open && panel.channel === 'world', `${where}: the channel stepped on, the band open`);
+      for (let each = 0; each < 2; each++) frame();
+      assert.ok(panel.open, `${where}: still open after`);
       const close = ui.boxOf('chat-close');
       assert.ok(close);
       const middle = { x: close.x + close.width / 2, y: close.y + close.height / 2 };
@@ -268,6 +300,7 @@ test("a phone's chat is a band over the keys with a thumb's Close and channel; s
           ),
         ],
       });
+      assert.ok(panel.open, `${where}: open while the finger is down on Close`);
       ui.frame({ width, height, scale: 1 }, [{ kind: 'up', ...middle, button: 0 }], 1 / 60);
       ui.draw({
         width: 'grow',
@@ -284,6 +317,7 @@ test("a phone's chat is a band over the keys with a thumb's Close and channel; s
         ],
       });
       assert.equal(panel.open, false, `${where}: Close shuts it`);
+      assert.ok(!panel.unread(log, (name) => name === 'Ada'), `${where}: the player's own line lights no pip`);
     }
   }));
 
@@ -400,7 +434,7 @@ test('the First Tenet held to aim Dusk Daggers casts as its thumb lifts on it, a
       anima: 1,
       tenets: [1, 1],
     };
-    for (const end of ['lift', 'slide', 'cancel'] as const) {
+    for (const end of ['lift', 'tap', 'slide', 'cancel'] as const) {
       const { ui, phone, relay } = footControls(width, height);
       const page = fingersOn(width, height, (x, y) => ui.takes(x, y));
       try {
@@ -422,6 +456,14 @@ test('the First Tenet held to aim Dusk Daggers casts as its thumb lifts on it, a
           });
         };
         const tenet = middleOf(ui.boxOf('phone:tenetOne'));
+        if (end === 'tap') {
+          // Down and up between two frames: a quick tap, as a brisk thumb at 30 frames a second makes.
+          finger('pointerdown', 4, tenet.x, tenet.y);
+          finger('pointerup', 4, tenet.x, tenet.y);
+          const casts = [frame(), frame(), frame()].map((each) => each.cast?.spell ?? null);
+          assert.ok(casts.includes(SPELLS.duskDaggers), `tap: ${casts}`);
+          continue;
+        }
         finger('pointerdown', 4, tenet.x, tenet.y);
         assert.equal(frame().cast?.spell, 0, `${end}: aimed while held`);
         assert.equal(frame().cast?.spell, 0, `${end}: still aimed`);

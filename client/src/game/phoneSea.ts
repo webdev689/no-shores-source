@@ -71,6 +71,8 @@ export class FingerPresses {
   private readonly dropped = new Set<string>();
   /** The fingers on each button held last frame, by its id. */
   private holders = new Map<string, readonly number[]>();
+  /** The fingers told lifted last frame: one quickly lifted still held its button then, let go by a lift now. */
+  private liftedLast = new Set<number>();
   /** The held buttons told they are down, each by what lets it go: told up as its finger lifts, or as it is laid no
    *  more (the fight over, a deck boarded), so nothing it holds stays held. */
   private readonly holding = new Map<string, (down: boolean) => void>();
@@ -87,8 +89,11 @@ export class FingerPresses {
     this.dropped.clear();
     const holders = new Map<string, readonly number[]>();
     // A finger told lifted holds nothing now; it says its button was let go by a lift.
-    const liftedIds = new Set(fingers.filter((finger) => finger.lifted).map((finger) => finger.id));
-    const down = fingers.filter((finger) => !finger.lifted);
+    const liftedNow = fingers.filter((finger) => finger.lifted).map((finger) => finger.id);
+    const liftedIds = new Set([...liftedNow, ...this.liftedLast]);
+    this.liftedLast = new Set(liftedNow);
+    // One quickly lifted (down and up between two frames) still presses its button once.
+    const down = fingers.filter((finger) => !finger.lifted || finger.fresh);
     for (const id of this.laid) {
       const box = boxOf(id);
       const disc = this.discs.has(id);

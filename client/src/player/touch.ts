@@ -296,7 +296,7 @@ export class TouchPad {
     this.move(id, x, y, now);
     this.fingers.delete(id);
     // One quickly lifted still presses its button once; one held is told lifted, so its button is let go by a lift.
-    if (finger.kind === 'taken') this.takenLifted.push({ id, x, y, fresh: finger.fresh, lifted: !finger.fresh });
+    if (finger.kind === 'taken') this.takenLifted.push({ id, x, y, fresh: finger.fresh, lifted: true });
     // Either pinching finger lifted ends the pinch.
     if (this.pinch?.id === id || (finger.kind === 'gesture' && this.pinch)) this.pinch = null;
     if (finger.kind !== 'gesture' || finger.pinched) return;

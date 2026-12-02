@@ -91,7 +91,12 @@ export function screenKeysNode(
   thumbs = 0,
 ): Node {
   const tall = screenKeysTall(thumbs);
-  const low = over !== null && over.y + over.height > view.height - safe.bottom - tall - 8;
+  // A phone's stay at the foot unless they would cover the field; a computer's go up for a field low on the view.
+  const low =
+    over !== null &&
+    (thumbs > 0
+      ? over.y + over.height > view.height - safe.bottom - tall - 8
+      : over.y + over.height / 2 > view.height / 2);
   const width = Math.min(view.width - safe.left - safe.right - 16, 560);
   // A letter takes a tenth of a row, as the rows' letters stand in even columns; Space grows into what its row leaves,
   // and Shift and Back share what theirs does.

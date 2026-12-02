@@ -246,7 +246,7 @@ class Social {
   }
 
   /** Who a name is to the player, for its colour in the chat. */
-  private relation(name: string): Relation {
+  relation(name: string): Relation {
     if (name === this.link?.name) return 'mine';
     const roster = rosterNow();
     if (roster?.company?.members.some((member) => member.name === name)) return 'company';
@@ -367,7 +367,8 @@ export const socialUp = (): boolean => social?.up ?? false;
 export const chatOpen = (): boolean => social?.panel.open ?? false;
 
 /** Whether a line came since the chat was last read: a phone's Chat button's pip. */
-export const chatUnread = (): boolean => (social ? social.panel.unread(social.log) : false);
+export const chatUnread = (): boolean =>
+  social ? social.panel.unread(social.log, (name) => social?.relation(name) === 'mine') : false;
 
 /** Every other player's plate this frame on foot, the player's own feet at `own`. */
 export const platedPlayers = (others: OtherPlayers, own: Point | null): PlatedPlayer[] =>
