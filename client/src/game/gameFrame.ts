@@ -102,6 +102,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     canvas,
     () => playing.helmMap.held,
     () => playing.flow.mode === 'foot',
+    (x, y) => ui.takes(x, y),
+    stack,
   );
 
   /** The drawers that stand on the open landmass this frame (`standingDrawers`); none of its own in a passage's
@@ -254,7 +256,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       viewport,
       dpr: canvas.width / Math.max(1, canvas.clientWidth),
       hands: walker.you.dress.outfit.armour.gauntlets ?? null,
-      eyes: walker.inFirstPerson,
+      // A phone keeps its camera behind the player, so its map is raised without waiting for the player's eyes.
+      eyes: walker.inFirstPerson || PHONE.on,
       at: [body.x, body.y],
       heading: walker.player.yaw,
       lit: (glyph) => keeperLit(here.gear?.gear ?? null, glyph, (counter) => playing.quests.wants(counter)),

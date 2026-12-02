@@ -3,7 +3,15 @@
 // controls, so no thumb lands on the stick under it; at sea the map's one finger stays the sea's (`seaPointer.ts`) and
 // only a second finger is taken here, for the pinch. The dungeon's map hears its own (`dungeonMap/mapPointer.ts`).
 import type { HeldMap } from '../heldmap/heldMap.ts';
+import { stageOf } from '../heldmap/heldMapLaw.ts';
 import { PHONE } from '../player/phone.ts';
+import type { Child } from '../ui/node.ts';
+import type { Stack } from '../ui/stack.ts';
+import type { Interface } from '../ui/ui.ts';
+import { pressNode } from './gearNodes.ts';
+
+/** The press that shows or hides the held map's legend on a phone, which has no key for it. */
+export const LEGEND_PRESS = 'map-legend';
 
 /** A pinch: the fingers down, each where it is now. */
 export class Pinch {
@@ -44,8 +52,16 @@ export class Pinch {
 export const pinchPixels = (factor: number): number => -Math.log(factor) / 0.0012;
 
 /** Hears a phone's fingers on `canvas` for the held map `map` while it is up; `onLand` says the land's, whose every
- *  finger is the map's. */
-export function fingersOnMaps(canvas: HTMLCanvasElement, map: () => HeldMap | null, onLand: () => boolean): void {
+ *  finger is the map's but one landing on the drawn interface (`over`, the page's CSS pixels): its buttons, the Map
+ *  button that lowers it and the legend's press among them, which `stack` stands. */
+export function fingersOnMaps(
+  canvas: HTMLCanvasElement,
+  map: () => HeldMap | null,
+  onLand: () => boolean,
+  over: (x: number, y: number) => boolean,
+  stack: Stack,
+): void {
+  stack.add(legendLayer(() => (onLand() ? map() : null)));
   const pinch = new Pinch();
   /** Whether the fingers down now pinched since the first landed: no finger of theirs pans or taps after. */
   let pinched = false;
@@ -60,7 +76,7 @@ export function fingersOnMaps(canvas: HTMLCanvasElement, map: () => HeldMap | nu
     'pointerdown',
     (event) => {
       const held = up(event);
-      if (!held?.shown) return;
+      if (!held?.shown || over(event.offsetX, event.offsetY)) return;
       pinch.down(event.pointerId, event.offsetX, event.offsetY);
       // A second finger ends the first's drag, so neither a pan nor a tap comes of the pinch.
       if (pinch.count > 1) [pinched] = [true, held.pointerCancel()];
@@ -98,4 +114,27 @@ export function fingersOnMaps(canvas: HTMLCanvasElement, map: () => HeldMap | nu
       },
       heard,
     );
+}
+
+/** On a phone, a press under the land's held map `map` (null while none is up) that shows or hides its legend, which
+ *  on a phone's small parchment covers most of the map. */
+export function legendLayer(map: () => HeldMap | null): (ui: Interface) => Child {
+  return (ui) => {
+    const held = map();
+    if (!PHONE.on || !held?.shown) return null;
+    if (ui.clicked(LEGEND_PRESS)) held.legend.toggle();
+    // The map's parchment in the page's CSS pixels, as the map lays it; the interface's own pixels are `inward` more.
+    const { ink } = stageOf({
+      width: ui.size.width / ui.inward,
+      height: ui.size.height / ui.inward,
+      upright: PHONE.upright,
+    });
+    const [x, y] = [(ink.x + ink.width) * ui.inward, (ink.y + ink.height) * ui.inward + 12];
+    const said = held.legend.shown ? 'Hide the legend' : 'Legend';
+    // Floated to the screen alone, so nothing round it takes the pointer from the map.
+    return {
+      ...pressNode(LEGEND_PRESS, said, 'button', '', 1),
+      float: { to: 'screen', anchor: [1, 0], x, y, kept: true },
+    };
+  };
 }

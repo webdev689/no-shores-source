@@ -5,7 +5,9 @@ import { wheelFactor } from '../heldmap/heldMapLaw.ts';
 import { PHONE } from '../player/phone.ts';
 import { DUNGEON_MAP } from './dungeonMap/dungeonMap.ts';
 import { listenToMap } from './dungeonMap/mapPointer.ts';
-import { Pinch, fingersOnMaps, pinchPixels } from './mapFingers.ts';
+import { Stack } from '../ui/stack.ts';
+import { fakeInterface } from '../ui/uiForTests.ts';
+import { LEGEND_PRESS, Pinch, fingersOnMaps, legendLayer, pinchPixels } from './mapFingers.ts';
 
 /** A pointer's event as a page sends it: a finger's unless `type` says. */
 function pointer(name: string, id: number, x: number, y: number, type = 'touch'): Event {
@@ -68,6 +70,8 @@ test("on land a phone's finger drags the held map and taps it as a click, nothin
         each,
         () => map,
         () => true,
+        () => false,
+        new Stack(),
       ),
     );
     canvas.dispatchEvent(pointer('pointerdown', 1, 50, 600));
@@ -89,6 +93,8 @@ test('two fingers pinch the held map closer about their middle, and neither pans
         each,
         () => map,
         () => true,
+        () => false,
+        new Stack(),
       ),
     );
     canvas.dispatchEvent(pointer('pointerdown', 1, 100, 300));
@@ -112,6 +118,8 @@ test("at sea the map's one finger is the sea's; a finger down before the map ros
         each,
         () => (shown ? map : null),
         () => false,
+        () => false,
+        new Stack(),
       ),
     );
     canvas.dispatchEvent(pointer('pointerdown', 9, 40, 800));
@@ -133,6 +141,8 @@ test("the PC's pointer on the held map is never taken here", () => {
       each,
       () => map,
       () => true,
+      () => false,
+      new Stack(),
     ),
   );
   canvas.dispatchEvent(pointer('pointerdown', 1, 50, 60, 'mouse'));
@@ -160,5 +170,54 @@ test("two fingers pinch the dungeon's map; a thumb down before it opened is the 
   } finally {
     Object.defineProperty(map, 'open', { value: kept.open, configurable: true, writable: true });
     Object.assign(map, { pointerDown: kept.pointerDown, pointerUp: kept.pointerUp, wheel: kept.wheel });
+  }
+});
+
+test('a finger on the drawn interface over the map is left to it, so its buttons press', () => {
+  PHONE.on = true;
+  try {
+    const { map, asked } = heldMap();
+    const { canvas, behind } = canvasOf((each) =>
+      fingersOnMaps(
+        each,
+        () => map,
+        () => true,
+        (x) => x > 300,
+        new Stack(),
+      ),
+    );
+    canvas.dispatchEvent(pointer('pointerdown', 1, 340, 40));
+    canvas.dispatchEvent(pointer('pointerup', 1, 340, 40));
+    assert.deepEqual([asked, behind], [[], ['pointerdown 1', 'pointerup 1']]);
+  } finally {
+    PHONE.on = false;
+  }
+});
+
+test("on a phone a press under the held map shows or hides its legend; the PC's has none", () => {
+  const legend = { shown: true, toggle: () => (legend.shown = !legend.shown) };
+  const held = { shown: true, legend } as unknown as HeldMap;
+  const layer = legendLayer(() => held);
+  const { ui, step } = fakeInterface(390, 844);
+  step(() => ({ width: 'grow', height: 'grow', children: [layer(ui)] }));
+  assert.equal(ui.boxOf(LEGEND_PRESS), null, 'none on the PC');
+  // As the game lays a phone's presses.
+  [PHONE.on, PHONE.upright, ui.thumbs] = [true, true, 44];
+  try {
+    step(() => ({ width: 'grow', height: 'grow', children: [layer(ui)] }));
+    const box = ui.boxOf(LEGEND_PRESS);
+    assert.ok(box && box.height >= 44 && box.x + box.width <= 390 && box.y + box.height <= 844 * 0.58 + 60);
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    step(
+      () => ({ width: 'grow', height: 'grow', children: [layer(ui)] }),
+      [
+        { kind: 'pointer', x, y },
+        { kind: 'down', x, y, button: 0 },
+        { kind: 'up', x, y, button: 0 },
+      ],
+    );
+    assert.equal(legend.shown, false, 'the legend hidden');
+  } finally {
+    PHONE.on = false;
   }
 });
