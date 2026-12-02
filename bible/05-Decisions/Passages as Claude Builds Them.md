@@ -7,9 +7,10 @@ status: in force
 
 The owner handed the passages over in full: "Alright, this is where I give you autonomy and make this your baby. I
 want you.to be extremely detailed and provide a lot of variation, utilize blender and develop this.system in full."
-What the owner decided is in [[Passages Web Out From the Patrol Zone Across Its Island]] and
-[[Each Island Keeps One Patrol Zone, the One by Its Port City]]. Everything below is Claude's, made under that word,
-and the owner may change any of it. How it works as built is in [[Passages]].
+What the owner decided is in [[Passages Web Out From the Patrol Zone Across Its Island]],
+[[Each Island Keeps One Patrol Zone, the One by Its Port City]] and, for the audit and the overhaul of the interface and
+the way between zones, [[The Passages Are Audited, and Their Interface and the Way Between Zones Made AAA]]. Everything
+below is Claude's, made under that word, and the owner may change any of it. How it works as built is in [[Passages]].
 
 ## Why there are passages
 
@@ -156,14 +157,23 @@ no landmark zones ("The regions", above).
 
 ## The passage between zones
 
-Through a mouth, the character turns to it and walks into it, the camera following as on foot; the camera then rises
-off them over 1.5 s into the island seen whole, as over its side; the way taken so far shows as dots, and the way
-being taken is drawn a dot at a time over 2 s from one zone's place to the next; the room changes behind it, and the
-way holds over the island until the new zone is drawn whole. Above ground the camera comes down over 1.5 s from a low
-framing over the new zone into the foot's own camera; under ground, where rock and ceilings stand over it, it cuts to
-the foot's own. The character walks in over 1.5 s from where the room stands them, the foot's camera behind them kept
-out of the walls. A lamp's Home plays the same, the dots running back to the patrol zone. A way that fails comes down
-to the veil and takes the player back to the patrol zone, or to the hub, told why.
+Through a mouth, the character turns to it and walks into it, the camera following as on foot; the camera then pulls
+out over 1.5 s as a lens zooms out, lingering on the character before the island opens out under it, as over its side,
+while a letterbox closes in, each bar edged with a brass hairline. Over the island each place of the web is a small
+diamond, a lamp's a larger brass one; the way taken so far is a pale stitched track, and the way being taken is drawn
+in gold over 2 s, a spark at its head, from one zone's place to the next, ringed. The place gone to is named low in the
+view as the leg sets out, as a game names a place come to: its depth in brass, its name in pale gold capitals spaced
+wide, a brass rule fading out at its ends, and the dive's track under them. The room changes behind it, and the way
+holds over the island until the new zone is drawn whole, the camera drifting in a little and the place gone to sending
+out ripples, its room sent nothing meanwhile so no clock or foe there moves on the player. Every place stays framed
+between the bars and the name, however wide the web. The view dips to black over 0.3 s, the name standing over it, and
+comes up into the place over 0.45 s: above ground the camera comes down over 1.5 s from a low framing over the new
+zone into the foot's own camera; under ground, where rock and ceilings stand over it, it comes up in the foot's own. The
+name fades over 1 s where it stands. The character walks in over 1.5 s from where the room stands them, the foot's
+camera behind them kept out of the walls, the letterbox opening. A lamp's Home plays the same, the track running back
+to the patrol zone, named only by the patrol zone's name. A way on refused turns back, the leg drawn back to the zone
+left and named as it. A way that fails comes down to the veil and takes the player back to the patrol zone, or to the
+hub, told why. With motion reduced nothing breathes, ripples or slides.
 
 ## Rewards
 
@@ -221,6 +231,8 @@ Replaces in part [[The Balance and Economy Pass as Claude Shapes It]] and
 | The haul's size | At most 64 Vestiges and 64 items; a find past that is let go |
 | Paid outright | A Vestige paid as a reward (a guild's or a faction's package, a lamp's, a first clear's) is never hauled, wherever the player stands: carried, else the vault, else the mail |
 | Going home | Asked of a lamp lit for the dive, wherever in its zone the player stands |
+| An arrival's grace | A body stood at an arrival is spared foes' blows and shots up to 30 s while its page shows the way, then 6 s from its first input; it ends 9 m from where it was stood (past the walk in's 6.6 m, short of the 14 m to the nearest foes' post) or on its own blow, shot or cast, so the grace never carries a runner through a Gauntlet |
+| A Gauntlet's arrival | Counted from the runner's first input in the zone, so the way between costs none of its 90 s |
 | The passages' bounties on the board | The town's, at places 15 and 16 after the factions' 6 to 14, so no place a save keeps changes meaning: the town's six stay 0 to 5. They are drawn as the board's fourth pool, kept under the town's keys, and shown in the town's row after its six, in its one design, their card's mark a lamp |
 
 ## The page in a zone
@@ -228,7 +240,10 @@ Replaces in part [[The Balance and Economy Pass as Claude Shapes It]] and
 | Call | Choice |
 |---|---|
 | Foes too strong | A zone's foes' levels are said in the loss's colour once its strongest stands three or more levels over the player, where their blows begin to fall away (`power::gap`) |
-| The map's names | A zone's foes' levels alone ("15-18", as the sea's map writes a band), beside its mark or not at all: its glyph and the map's table say its kind; a lamp by its number too ("Lamp 2", "Lamp 1 lit"); its currents are left to its sign, so a name fits by its mark |
+| The map's names | A depth's foes' levels once ("Foes 15-18"), by the mark at the outer end of its zones that read the same, or not at all: their glyphs and the map's table say their kinds; a lamp by its number too ("Lamp 2", "Lamp 1 lit"); currents are left to the sign, so a name fits by its mark |
+| More detail, not more words | The overhaul adds pictures, never words: a zone's seal (the map's glyph for its kind) and the dive's track lead its sign and the mouths' card; each line of a deal, a current, a shut mouth or the haul is led by a diamond in its colour; rules in brass fading at their ends in held steps, as a title's band |
+| The dive's track | Twenty ticks, the way down in brass, a diamond for each lamp (lit this week gold, cold ringed grey), the depth ringed bright; on the sign, the card and under the way's name |
+| The haul's lines | An item's name and diamond in its rarity's colours, a Vestige's diamond brass, the cold lantern's Atheric; "CARRIED" over a brass rule, the warning under a rule in the loss's ink |
 | Fewer words | Every panel keeps what a choice or an act needs (the zone's task, its foes' levels, its modifiers, the route, what is carried and that it is at risk, a refusal's reason) and says it in the fewest words; a lamp is "Lamp 2" everywhere, a zone's depth "Depth 8", its foes "Foes 15-18" |
 | The sign | Its name; one line of its kind, depth, foes' levels and "Public way" where it lies on the public way, each in its own ink; what its deal asks as an order ("Light 3 dead lamps", "Hold the ring 90 s"), its currents; shut, the room's own words. A Gauntlet's goal: "The far mouth: reach it in time" |
 | The mouths' card | Its routes "Public", "Your company" and "Alone"; a begin at a lamp a button saying the lamp and its landing zone's foes ("Lamp 2 · Foes 7-10"), in the button's own ink: a lamp is offered only once lit or once its foes stand at or under the player's level |
@@ -246,7 +261,7 @@ Replaces in part [[The Balance and Economy Pass as Claude Shapes It]] and
 | An arrival the room cannot judge | Refused for now, as when the accounts do not answer |
 | The mouths' card | Closes 10 m from its door, past the 4 m it opens within |
 | The haul's panel | Five lines, then "and 4 more" |
-| The cold lantern found | Its name and words stand 6 s low in the view, on a phone's in the haul's place |
+| The cold lantern found | A banner 6 s low in the view, on a phone's in the haul's place: a dark band between two rules in the Atheric colour, the lantern's seal, its name in that colour's capitals spaced wide, its words; rising in over 0.35 s and fading over its last 0.8 s |
 
 ## The Atheric bounty: Lanternfall
 
