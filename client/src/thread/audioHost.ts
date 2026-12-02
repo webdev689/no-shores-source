@@ -67,6 +67,11 @@ export class AudioHost {
     if (this.audio && !this.closed && this.audio.state !== 'running') void this.audio.resume().catch(() => undefined);
   }
 
+  /** The page put away on a phone: its sound rests, its thread idle, until the page shows again (`back`). */
+  rest(): void {
+    if (this.audio && !this.closed && this.audio.state === 'running') void this.audio.suspend().catch(() => undefined);
+  }
+
   /** The clock as it stands now. */
   clock(): void {
     const audio = this.audio;

@@ -121,7 +121,9 @@ export type ToGame =
   /** A tool driving the page asks one of the game's hooks for pictures (`QA_HOOKS`). */
   | { readonly kind: 'qa'; readonly id: number; readonly hook: string; readonly args: readonly unknown[] }
   /** The desktop app's shell tells what changed. */
-  | { readonly kind: 'desktop'; readonly info: DesktopInfo };
+  | { readonly kind: 'desktop'; readonly info: DesktopInfo }
+  /** The platform's Back on a phone, which the page keeps from leaving the game. */
+  | { readonly kind: 'back' };
 
 /** From the game to the page. */
 export type ToPage =
@@ -157,7 +159,8 @@ export type ToPage =
   | { readonly kind: 'desktop'; readonly ask: DesktopAsk }
   /** The game has started: an error after this is the game's to bear, not a reason to stop the page. */
   | { readonly kind: 'started' }
-  | { readonly kind: 'stopped'; readonly message: string };
+  /** The game stopped and why; `lost` where the graphics device was lost, which starting again may mend. */
+  | { readonly kind: 'stopped'; readonly message: string; readonly lost?: boolean };
 
 /** A side button going down or up as the game hears it besides: a key of its name ('Mouse3', which `keyNameOf` names
  *  `mouse3`, as it is bound) at the window, so it acts where its control acts and every window that keeps the keys from

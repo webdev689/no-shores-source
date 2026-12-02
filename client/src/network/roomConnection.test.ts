@@ -7,6 +7,7 @@ import { TOLD_EVERY } from '../../../server/budget.ts';
 import {
   ELSEWHERE,
   HELD_MS,
+  QUIET_DROP_MS,
   RoomConnection,
   SHUT,
   type Snapshot as RoomSnapshot,
@@ -356,4 +357,36 @@ test('a room out of reach is told in words, its address kept for the console', a
   const opening = RoomConnection.open('wss://rooms.example/room/passage-z7', () => undefined, undefined, null, connect);
   socket.dispatchEvent(new Event('error'));
   await assert.rejects(opening, { message: 'the room could not be reached' });
+});
+
+test('a network gone silent with its socket open shows the rejoin once quiet, and lets the socket go after 5 s', async (context: TestContext) => {
+  context.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  const { connection, sockets } = await joined(3);
+  for (let sent = 0; sent < UNHEARD_MOST; sent++) connection.send(new Uint8Array([1]));
+  assert.deepEqual([connection.quiet, connection.rejoining], [true, true], 'quiet, the veil shows at once');
+  context.mock.timers.tick(QUIET_DROP_MS - 1);
+  assert.equal(connection.rejoining, true);
+  assert.equal(sockets.length, 1, 'the quiet socket is waited on a while');
+  context.mock.timers.tick(1);
+  assert.equal(connection.rejoining, true);
+  assert.equal(sockets[0]?.readyState, WebSocket.CLOSED, 'then let go');
+  context.mock.timers.tick(waitMs(0));
+  assert.equal(sockets.length, 2, 'and the room tried again as after a close');
+  sockets[1]?.says({ player: 4 });
+  assert.deepEqual([connection.player, connection.rejoining, connection.quiet], [4, false, false]);
+  sockets[0]?.closed(1006);
+  assert.equal(connection.rejoining, false, "the let-go socket's late close is no news");
+  connection.close();
+});
+
+test('a room heard again before 5 s quiet keeps its socket', async (context: TestContext) => {
+  context.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  const { connection, sockets } = await joined(3);
+  for (let sent = 0; sent < UNHEARD_MOST; sent++) connection.send(new Uint8Array([1]));
+  assert.equal(connection.rejoining, true);
+  context.mock.timers.tick(QUIET_DROP_MS - 100);
+  sockets[0]?.says({ tick: 5n });
+  assert.equal(connection.rejoining, false);
+  context.mock.timers.tick(1000);
+  assert.deepEqual([connection.rejoining, sockets.length, sockets[0]?.readyState], [false, 1, WebSocket.OPEN]);
 });

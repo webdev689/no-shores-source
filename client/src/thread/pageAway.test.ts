@@ -194,6 +194,17 @@ test("an event the page heard on its canvas reaches the canvas's listeners, then
     await new Promise((settled) => setTimeout(settled));
     assert.deepEqual(sent.at(-1), { kind: 'qa', id: 7, answer: 'Error: no such view' });
     delete (globalThis as { __qaBroken?: unknown }).__qaBroken;
+    // A phone's Back asks the game; an Escape it takes is heard by the interface and the game's keys alike.
+    const escaped: string[] = [];
+    addEventListener('keydown', (event) => escaped.push((event as KeyboardEvent).key), true);
+    addEventListener('back', (event) => (event as Event & { escape: () => void }).escape());
+    away.events.take();
+    away.heard({ kind: 'back' });
+    assert.deepEqual(escaped, ['Escape']);
+    assert.deepEqual(
+      away.events.take().map((event) => (event.kind === 'key' ? event.key : event.kind)),
+      ['Escape'],
+    );
   } finally {
     useDesktop(null, () => undefined);
     for (const [name, descriptor] of before)

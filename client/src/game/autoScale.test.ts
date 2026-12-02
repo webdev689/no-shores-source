@@ -130,3 +130,19 @@ test("on a phone Auto starts the scene at two device pixels a CSS pixel at most,
   assert.equal(share(true, 4), 0.5, 'never below the last tier');
   assert.equal(new AutoScale(autoStart(true, 3)).tier, 3, 'and Auto starts there');
 });
+
+test('under the battery saver Auto never raises the resolution above where it started; without it, it would', () => {
+  const start = autoStart(true, 3);
+  for (const saving of [true, false]) {
+    const auto = new AutoScale(start);
+    // A phone without the GPU's clock: each of the saver's frames heard as a beat's interval, meeting the refresh.
+    let second = 0;
+    let highest = auto.tier;
+    while (second < 90) {
+      highest = Math.min(highest, auto.hear(REFRESH_MS, null, saving));
+      second += REFRESH_MS / 1000;
+    }
+    if (saving) assert.equal(highest, start, 'never above its start');
+    else assert.ok(highest < start, 'Auto raises it when the battery is not saved');
+  }
+});

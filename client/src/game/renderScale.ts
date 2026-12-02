@@ -33,9 +33,10 @@ export const setResolution = (value: string): void => RESOLUTION.set(value);
 /** Whether the resolution is Auto's, which times the GPU each frame where it can. */
 export const autoChosen = (): boolean => resolution() === AUTO_CHOSEN;
 
-/** Hears a frame `intervalMs` after the last and the GPU's totals come back since, for Auto. */
-export function heardFrame(intervalMs: number, gpuMs: readonly number[] | null): void {
-  if (autoChosen()) autoNow().hear(intervalMs, gpuMs);
+/** Hears a frame `intervalMs` after the last and the GPU's totals come back since, for Auto, drawn under the battery
+ *  saver or not (`saving`). */
+export function heardFrame(intervalMs: number, gpuMs: readonly number[] | null, saving = false): void {
+  if (autoChosen()) autoNow().hear(intervalMs, gpuMs, saving);
 }
 
 /** The scene's share of the canvas each way now: the one chosen, or Auto's. */
