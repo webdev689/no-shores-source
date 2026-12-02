@@ -147,6 +147,27 @@ test("on a phone every tab's name keeps its tab's inner margin, none reworded, a
   }
 });
 
+test('on a phone no row of tabs stands half empty: each spans the top line as the full rows do', () => {
+  for (const [width, height] of PHONES) {
+    const { ui, open } = phoneMenu(width, height);
+    open('character');
+    const boxes = TABS.map((tab) => ui.boxOf(`tab-${tab}`)).filter((box) => box !== null);
+    assert.equal(boxes.length, TABS.length, `${width}x${height}: every tab laid`);
+    const rows = new Map<number, { left: number; right: number }>();
+    for (const box of boxes) {
+      const row = rows.get(box.y) ?? { left: Infinity, right: -Infinity };
+      rows.set(box.y, { left: Math.min(row.left, box.x), right: Math.max(row.right, box.x + box.width) });
+    }
+    const spans = [...rows.values()];
+    const [left, right] = [Math.min(...spans.map((row) => row.left)), Math.max(...spans.map((row) => row.right))];
+    for (const row of spans)
+      assert.ok(
+        row.left === left && right - row.right <= 3,
+        `${width}x${height}: ${JSON.stringify(row)} of ${left}-${right}`,
+      );
+  }
+});
+
 test("on a phone the menu stands inside the screen's safe area, clear of a notch, its corners and its home bar", () => {
   for (const [width, height, safe] of [
     [390, 844, { top: 47, right: 0, bottom: 34, left: 0 }],

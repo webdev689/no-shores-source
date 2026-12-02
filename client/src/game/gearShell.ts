@@ -83,7 +83,13 @@ export function tabsNode(
   const tight =
     size === 1 && TABS.some((tab) => ui.renderer.measure(TAB_PRESSES[tab].label.toUpperCase(), 1) + 16 > each);
   const step = perRow > 1 ? Math.floor((width - each * perRow) / (perRow - 1)) : 0;
-  const tabs = TABS.map((tab): Node => {
+  // A last row of fewer tabs shares the row's whole width among them, so none stands half empty.
+  const eachAt = (index: number): number => {
+    const many = Math.min(perRow, TABS.length - Math.floor(index / perRow) * perRow);
+    return many === perRow ? each : Math.floor((width - step * (many - 1)) / many);
+  };
+  const tabs = TABS.map((tab, index): Node => {
+    const wide = eachAt(index);
     const { label, opens, later } = TAB_PRESSES[tab];
     const key = opens ? boundCap(opens) : '';
     const id = tabId(tab);
@@ -98,7 +104,7 @@ export function tabsNode(
       role: picked ? 'primary' : 'button',
       label: `${label}${later ? ', later' : ''}${marked(tab) ? ', new' : ''}`,
       keys: ['ArrowLeft', 'ArrowRight'],
-      width: each,
+      width: wide,
       height: TAB_HEIGHT,
       padding: [0, tight ? 2 : 8],
       alignX: 'center',
@@ -117,7 +123,7 @@ export function tabsNode(
           fill: INK.brassLit,
           float: { to: 'parent', anchor: [0, 1], at: [0, 1], x: 0, y: -2 },
         },
-        ui.focused(id) && ui.keyFocused && focusRing(each, TAB_HEIGHT),
+        ui.focused(id) && ui.keyFocused && focusRing(wide, TAB_HEIGHT),
         marked(tab) && {
           float: { to: 'parent', anchor: [1, 0], at: [1, 0], x: -6, y: 6 },
           children: [pixelNode('lore new', NEW_SVG, NEW_PIXELS, 10)],
