@@ -1033,7 +1033,8 @@
       "seconds": [
         0.4,
         2.0
-      ]
+      ],
+      "picked": 159399
     },
     {
       "id": "anima.divine.end",
@@ -1048,7 +1049,8 @@
         843248,
         843249,
         843250
-      ]
+      ],
+      "picked": 831929
     },
     {
       "id": "anima.shadow.end",
@@ -1057,7 +1059,8 @@
       "seconds": [
         0.4,
         2.0
-      ]
+      ],
+      "picked": 714258
     },
     {
       "id": "spell.shadowlashes",
@@ -1066,7 +1069,8 @@
       "seconds": [
         0.3,
         1.5
-      ]
+      ],
+      "picked": 715784
     },
     {
       "id": "spell.shadowlashes.crack",
@@ -1075,7 +1079,8 @@
       "seconds": [
         0.1,
         0.8
-      ]
+      ],
+      "picked": 89770
     },
     {
       "id": "element.blaze",
