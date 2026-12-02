@@ -60,7 +60,7 @@ change. How it all works now is in [[Arts]], [[First Person]] and [[Sprite Forge
 | The Duskraven | Gone, with its raven's pictures (the page's and the forge's) and its bolts. The forge's raven is drawn no more |
 | Lore | The three books tell the new Animas: the first caller rising over the surf and loosing the hounds from her hand; Aud calling the sun down and walking with its ring; the burned page's smoke rising into the first Veiled's hands as two forked cords |
 | The house quest | "Loose the raven" becomes "Raise the lashes" |
-| Sounds | No new sound is picked without the owner. Each orb plays Tempest's own pick ("the seeking orbs cast"); the Shadow Lashes rise with the raven and the fire the owner picked for Shadow's Anima ([[The Duskraven Sounds With Fire Under Its Raven]]), and each crack plays the raven bolt's quick dark cast. A whip's crack of its own waits on the sound sheet |
+| Sounds | No new sound is picked without the owner. Each orb plays Tempest's own pick ("the seeking orbs cast"); the Shadow Lashes rise with the fire the owner picked for Shadow's Anima ([[The Duskraven Sounds With Fire Under Its Raven]]) and a sound of their own, the raven's caw gone ([[Each Anima Gets Its Own Forge Move and Roams With Its Caster]]); each crack plays the raven bolt's quick dark cast until its whip's crack is picked; each Anima's end plays its own cue. The rise's, the crack's and the ends' sounds wait on the sound sheet and are silent (the crack aside) until picked |
 
 ## The detail pass on the page
 

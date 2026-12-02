@@ -22,6 +22,7 @@ import {
   type StepGround,
   actionCue,
   airCue,
+  animaEndCue,
   armsOf,
   eventCues,
   FELLED_CUES,
@@ -422,7 +423,8 @@ export class WorldSounds {
     for (const struck of shots.struck) hear(struckCue(struck.surface, struck.ball), struck.at, null);
   }
 
-  /** Each spell as it first appears, an Anima's release once a cast, and a Tempest orb bursting on what it sought. */
+  /** Each spell as it first appears, an Anima's release once a cast, a Tempest orb bursting on what it sought, and an
+   *  Anima's end. */
   private spellsCast(fight: HeardFight, hear: (cue: string | null, at: Point, key: number | null) => void): void {
     const present = fight.spells.spells;
     for (const [id, spell] of present) {
@@ -435,12 +437,13 @@ export class WorldSounds {
         if (this.released.size > 64)
           for (const [each, when] of this.released) if (this.clock - when >= ONE_RELEASE_S) this.released.delete(each);
       }
-      for (const cue of spellCues(spell.kind)) hear(cue, spell.at, spell.caster);
+      for (const cue of spellCues(spell.kind, recorded)) hear(cue, spell.at, spell.caster);
     }
     for (const [id, last] of this.spells)
       if (!present.has(id)) {
         this.spells.delete(id);
         if (orbBurst(last.kind, last.age, last.life)) hear('spell.orb', last.at, null);
+        hear(animaEndCue(last.kind), last.at, null);
       }
   }
 

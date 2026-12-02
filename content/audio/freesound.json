@@ -936,16 +936,6 @@
       "picked": 426208
     },
     {
-      "id": "spell.duskraven",
-      "use": "The Duskraven called to the shoulder",
-      "query": "raven",
-      "seconds": [
-        0.2,
-        1.5
-      ],
-      "picked": 512780
-    },
-    {
       "id": "spell.duskraven.fire",
       "use": "The fire mixed under the Duskraven's raven",
       "query": "fire whoosh",
@@ -1035,6 +1025,51 @@
         3.0
       ],
       "picked": 855451
+    },
+    {
+      "id": "anima.storm.end",
+      "use": "Tempest ends: the storm in the caster's hand sputters out as they settle to the ground",
+      "query": "electric power down",
+      "seconds": [
+        0.4,
+        2.0
+      ]
+    },
+    {
+      "id": "anima.divine.end",
+      "use": "The Sunwell ends: the sun's fire dies away",
+      "query": "fire fade out",
+      "seconds": [
+        0.4,
+        2.0
+      ]
+    },
+    {
+      "id": "anima.shadow.end",
+      "use": "The Shadow Lashes end: the two lashes go up in smoke",
+      "query": "dark magic dissipate",
+      "seconds": [
+        0.4,
+        2.0
+      ]
+    },
+    {
+      "id": "spell.shadowlashes",
+      "use": "The Shadow Lashes rise into the caster's hands: two cords of dusk uncoiling",
+      "query": "dark magic whoosh",
+      "seconds": [
+        0.3,
+        1.5
+      ]
+    },
+    {
+      "id": "spell.shadowlashes.crack",
+      "use": "A crack of the Shadow Lashes: a whip's sharp crack",
+      "query": "whip crack",
+      "seconds": [
+        0.1,
+        0.8
+      ]
     },
     {
       "id": "element.blaze",

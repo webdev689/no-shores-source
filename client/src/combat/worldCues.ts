@@ -251,16 +251,29 @@ const SPELL_CUES: Readonly<Record<number, readonly string[]>> = {
   [SPELLS.sunwell]: ['spell.sunwell', 'anima.divine'],
   [SPELLS.mend]: ['spell.mend'],
   [SPELLS.dawnflare]: ['spell.dawnflare'],
-  [SPELLS.shadowLashes]: ['spell.duskraven', 'spell.duskraven.fire', 'anima.shadow'],
+  [SPELLS.shadowLashes]: ['spell.shadowlashes', 'spell.duskraven.fire', 'anima.shadow'],
   [SPELLS.duskDaggers]: ['spell.daggers'],
   [SPELLS.vanish]: ['spell.vanish'],
   [SPELLS.orb]: ['spell.tempest'],
-  [SPELLS.crack]: ['spell.ravenbolt'],
 };
 
 /** A spell as it first appears: its own cue (each Tempest orb loosed from the hand, each lash's crack), and an
- *  Anima's release; the Shadow Lashes rise with the Duskraven's raven and the fire under it. */
-export const spellCues = (kind: number): readonly string[] => SPELL_CUES[kind] ?? [];
+ *  Anima's release; the Shadow Lashes rise with a sound of their own and the fire under them. A crack plays the raven
+ *  bolt's quick dark cast until its whip's crack is `picked`. */
+export const spellCues = (kind: number, picked: (cue: string) => boolean = () => false): readonly string[] =>
+  kind === SPELLS.crack
+    ? [picked('spell.shadowlashes.crack') ? 'spell.shadowlashes.crack' : 'spell.ravenbolt']
+    : (SPELL_CUES[kind] ?? []);
+
+/** What an Anima sounds as it ends; none for any other spell. */
+export const animaEndCue = (kind: number): string | null =>
+  kind === SPELLS.tempest
+    ? 'anima.storm.end'
+    : kind === SPELLS.sunwell
+      ? 'anima.divine.end'
+      : kind === SPELLS.shadowLashes
+        ? 'anima.shadow.end'
+        : null;
 
 /** Whether a spell kind is an Anima, whose cast gathers before it is released. */
 export const isAnima = (kind: number): boolean =>
