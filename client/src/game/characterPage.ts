@@ -6,6 +6,7 @@
 // dismantled by holding F (never a horse), the Mount's with the bardings beneath; a right press (or X) on any opens the
 // item's page.
 
+import { PHONE } from '../player/phone.ts';
 import { PHONE_VIEW } from './gearShell.ts';
 import { ASKS, type GearItem, type GearState } from '../network/gearMessages.ts';
 import { ELEMENTS, HORSE, MOUNT_SLOT, RANGED_SLOT, RARITIES, itemName, slotName } from '../player/gear.ts';
@@ -422,7 +423,10 @@ export function characterPage(context: MenuContext, open: number | null, choose:
   const { sizes, room } = context;
   // Three columns share the room between their gaps 1, 1.6 and 1, the figure's widest, each at least so wide.
   const share = (room.width - 48) / 3.6;
-  const side = Math.max(220, Math.floor(share));
+  // On a phone the columns stand under the figure, each the room's width, or half of it where two keep 300 px each,
+  // so the worn items' names stand whole.
+  const paired = room.width >= 2 * 300 + 24;
+  const side = PHONE.on ? (paired ? Math.floor((room.width - 24) / 2) : room.width) : Math.max(220, Math.floor(share));
   const middle = Math.max(300, Math.min(Math.floor(share * 1.6), room.width - 48 - 2 * side));
   const gap = sizes.short ? 10 : 14;
   const art = artNode(context);
@@ -455,7 +459,7 @@ export function characterPage(context: MenuContext, open: number | null, choose:
     ],
   };
   // On a phone's narrow view the three stand one over another, the figure first.
-  const stacked = room.width < PHONE_VIEW.width;
+  const stacked = room.width < PHONE_VIEW.width || PHONE.on;
   const figure = middleNode(context, Math.min(middle, room.width), open !== null);
   return {
     width: 'grow',
@@ -466,7 +470,12 @@ export function characterPage(context: MenuContext, open: number | null, choose:
     alignX: stacked ? 'center' : undefined,
     children: [
       stacked
-        ? { direction: 'column', gap: 24, alignX: 'center', children: [figure, left, right] }
+        ? {
+            direction: 'column',
+            gap: 24,
+            alignX: 'center',
+            children: [figure, ...(PHONE.on && paired ? [{ gap: 24, children: [left, right] }] : [left, right])],
+          }
         : { gap: 24, children: [left, figure, right] },
     ],
   };

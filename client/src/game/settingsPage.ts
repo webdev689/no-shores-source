@@ -20,7 +20,7 @@ import { PHONE } from '../player/phone.ts';
 import { fillNode } from './gearHold.ts';
 import { INK, words } from './gearNodes.ts';
 import { CREDITS_BACK, creditsNode } from './settingsCredits.ts';
-import { scrollFades } from './scrollFades.ts';
+import { scrollFades, turnStrip } from './scrollFades.ts';
 import type { PlainContext } from './menuPage.ts';
 import { PRESS_PADDING, answerNode, headingNode, hintNode } from './menuPages.ts';
 import { REBINDING, type Rebinding } from './rebinding.ts';
@@ -278,6 +278,7 @@ export class Settings {
       alignX: 'center' as const,
     }));
     const last = `settings-${SETTINGS_TABS[SETTINGS_TABS.length - 1]?.id ?? ''}`;
+    turnStrip(ui, 'settings-tabs', `settings-${this.tab}`);
     const exits = this.tab === 'account' && !this.credits ? this.exits(context, false) : [];
     return {
       id: 'page-settings',

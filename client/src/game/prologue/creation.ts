@@ -15,6 +15,7 @@ import { lineHeight } from '../../ui/text.ts';
 import { ACCOUNT_CHANGED } from '../gearScreen.ts';
 import { header, keycap } from '../hudParts.ts';
 import { PHONE } from '../../player/phone.ts';
+import { scrollFades } from '../scrollFades.ts';
 import { safeOf } from '../../player/phoneLayout.ts';
 import {
   type AccountAsk,
@@ -145,9 +146,12 @@ export function windowNode(ui: Interface, title: string, body: readonly Child[],
             scroll: true,
             width: 'grow',
             direction: 'column',
-            gap: 10,
             padding: [2, 18],
-            children: body,
+            // Held in one column, so a fade says where it runs on (`scrollFades`).
+            children: [
+              { id: 'creation-held', width: 'grow', direction: 'column', gap: 10, children: body },
+              ...(PHONE.on ? scrollFades(ui, 'creation-body', ['creation-held']) : []),
+            ],
           },
       ...(foot.length === 0
         ? []

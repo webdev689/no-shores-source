@@ -335,7 +335,7 @@ test("on a phone a window's pieces share one left edge, its frame 8 px in, its g
           const row = rows.get(each.box.y) ?? { right: 0, count: 0 };
           rows.set(each.box.y, { right: Math.max(row.right, each.box.x + each.box.width), count: row.count + 1 });
         }
-      assert.ok(rows.size >= 3, `${width}x${height}: the grids' rows found`);
+      assert.ok(rows.size >= 2, `${width}x${height}: the grids' rows found`);
       // Every full row (a grid's last may hold fewer) ends at the page's edge.
       const most = Math.max(...[...rows.values()].map((row) => row.count));
       for (const [row, { right }] of [...rows].filter(([, { count }]) => count === most))
@@ -356,6 +356,26 @@ test("on a phone a window's pieces share one left edge, its frame 8 px in, its g
         const name = ui.laid.find((each) => each.parent === book && each.node.text && each.box.width > 30);
         if (name) assert.ok(name.box.x - book.box.x >= 8, `${width}x${height}: ${book.node.id}'s name 8 px in`);
       }
+    } finally {
+      Object.assign(PHONE, was);
+    }
+  }
+});
+
+test("on a phone the Character page's columns take the room's width, the worn items' names whole", () => {
+  for (const [width, height] of SIZES) {
+    const was = { ...PHONE };
+    Object.assign(PHONE, { on: true, width, height, upright: height >= width, inward: 1 });
+    try {
+      const { ui, open } = phoneMenu(width, height);
+      open('character');
+      for (let frame = 0; frame < 4; frame++) open('character');
+      const cut = ui.laid.flatMap((each) => {
+        const said = each.node.text?.ellipsis ? String(each.node.text.words) : null;
+        const shown = each.lines.map((line) => line.map((span) => span.words).join('')).join('');
+        return said !== null && shown !== said ? [`"${said}" shown "${shown}"`] : [];
+      });
+      assert.deepEqual(cut, [], `${width}x${height}`);
     } finally {
       Object.assign(PHONE, was);
     }

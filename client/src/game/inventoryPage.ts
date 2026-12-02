@@ -273,7 +273,8 @@ export function inventoryPage(context: MenuContext, shelf: string, choose: (shel
           ),
           gridNode(
             vestiges.cells.map((cell) => (cell.glyph === 'empty' ? vacantNode(true) : cellNode(context, cell))),
-            Math.min(5, fits),
+            // On a phone as many across as fit, so the row fills its width.
+            PHONE.on ? fits : Math.min(5, fits),
             room.width,
           ),
         ],

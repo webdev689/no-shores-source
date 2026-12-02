@@ -61,7 +61,8 @@ export function toneSlider(ui: Interface, race: Race, tone: number): { node: Nod
           height: 22,
           fill: '#f3cf86',
           outline: { width: 2, colour: TONES.outline },
-          float: { to: 'parent', anchor: [share, 0.5], at: [share, 0.5] },
+          // Clipped as its slider is, so scrolled out of the window's sight it is not drawn over what stands below.
+          float: { to: 'parent', anchor: [share, 0.5], at: [share, 0.5], clipped: true },
         },
       ],
     },

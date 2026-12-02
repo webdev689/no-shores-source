@@ -16,7 +16,7 @@ import { padCap } from './hudParts.ts';
 import { PHONE } from '../player/phone.ts';
 import { safeOf } from '../player/phoneLayout.ts';
 import { PHONE_INSET } from '../ui/safeArea.ts';
-import { scrollFades } from './scrollFades.ts';
+import { scrollFades, turnStrip } from './scrollFades.ts';
 
 /** A phone's menu's scrim, which nothing of the world shows through. */
 export const SCRIM_WHOLE = 'rgb(5,7,10)';
@@ -148,12 +148,6 @@ export function tabsNode(
   };
 }
 
-/** The tab last brought whole into the strip's view, so the strip is turned to a tab as it is chosen, and the finger
- *  scrolls it freely after. */
-let stripShows = '';
-/** The strip's width as last laid: laid anew at another (the page beside it changed), it is turned to its tab again. */
-let stripWide = 0;
-
 /** A phone's tabs: one row that a finger scrolls across, every tab as wide as the widest name asks, the chosen one
  *  brought into view as it is chosen, and a fade at an end where more tabs run on. */
 function stripNode(ui: Interface, chosen: string, marked: (tab: Tab) => boolean): Node {
@@ -161,14 +155,7 @@ function stripNode(ui: Interface, chosen: string, marked: (tab: Tab) => boolean)
     44,
     ...TABS.map((tab) => Math.ceil(ui.renderer.measure(TAB_PRESSES[tab].label.toUpperCase(), 1)) + 2 * PHONE_SIDE),
   );
-  const [strip, picked] = [ui.boxOf('gear-tabs'), TABS.includes(chosen as Tab) ? ui.boxOf(tabId(chosen as Tab)) : null];
-  if (!strip || strip.width !== stripWide) [stripShows, stripWide] = ['', strip?.width ?? 0];
-  // Turned to it until it stands whole in view, the strip's own width settling as the page is laid.
-  if (chosen !== stripShows && strip && picked) {
-    const [before, after] = [strip.x - picked.x, picked.x + picked.width - (strip.x + strip.width)];
-    if (before > 0 || after > 0) ui.scrollBy('gear-tabs', before > 0 ? -before : after);
-    else stripShows = chosen;
-  }
+  turnStrip(ui, 'gear-tabs', TABS.includes(chosen as Tab) ? tabId(chosen as Tab) : null);
   return {
     id: 'gear-tabs',
     width: 'grow',

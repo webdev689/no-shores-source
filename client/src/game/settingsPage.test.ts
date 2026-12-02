@@ -490,3 +490,26 @@ test("on a phone Settings' lists are one width, their edges lined up down the pa
     Object.assign(PHONE, was);
   }
 });
+
+test("on a phone Settings' tabs are one strip, each one width, the tab shown turned into view; exits at Account's foot", () => {
+  const was = { ...PHONE };
+  PHONE.on = true;
+  try {
+    const page = settingsAt('account', null, fakePage().page, { width: 358, height: 700 });
+    for (let frame = 0; frame < 4; frame++) page.frame();
+    const strip = page.ui.boxOf('settings-tabs');
+    const tabs = SETTINGS_TABS.map(({ id }) => page.ui.boxOf(`settings-${id}`));
+    assert.ok(strip && tabs.every(Boolean));
+    assert.equal(new Set(tabs.map((box) => box?.width)).size, 1, 'one width');
+    assert.equal(new Set(tabs.map((box) => box?.y)).size, 1, 'one row');
+    const shown = page.ui.boxOf('settings-account');
+    assert.ok(shown && shown.x >= strip.x && shown.x + shown.width <= strip.x + strip.width, 'Account in view');
+    const [exit, panel] = [page.ui.boxOf('settings-exit-menu'), page.ui.boxOf('settings-list')];
+    assert.ok(exit && panel && exit.y >= strip.y + strip.height + 40, 'Exit to Menu apart, in the panel');
+    page.click('settings-graphics');
+    page.frame();
+    assert.equal(page.ui.boxOf('settings-exit-menu'), null, 'no exit beside another tab');
+  } finally {
+    Object.assign(PHONE, was);
+  }
+});
