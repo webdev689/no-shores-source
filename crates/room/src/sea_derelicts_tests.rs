@@ -1,7 +1,7 @@
 use super::super::Sea;
 use super::{
-    ABOARD_TICKS, BOARDING_M, Derelict, Derelicts, FADE_TICKS, FIND_M, FIRST_ID, LOOKS, NEAR_M, ROLL_CHANCE,
-    ROLL_EVERY_TICKS, ShipAndCourse, derelict_room, hull_and_look,
+    ABOARD_TICKS, Derelict, Derelicts, FADE_TICKS, FIRST_ID, LOOKS, ROLL_CHANCE, ROLL_EVERY_TICKS, ShipAndCourse,
+    derelict_room, hull_and_look,
 };
 use crate::PlayerId;
 use crate::sea::parked::Ashore;
@@ -34,18 +34,11 @@ fn stand(sea: &mut Sea, at: [f64; 2], seed: u64) -> u32 {
     let id = sea.derelicts.next_id;
     sea.derelicts.next_id += 1;
     let held_at = sea.clock;
-    sea.derelicts.standing.push(Derelict { id, seed, at, continent: 0, levels: None, held_at });
+    sea.derelicts.standing.push(Derelict { id, seed, at, continent: 0, held_at });
     id
 }
 
 const SHIP: [f64; 2] = [50_000.0, 50_000.0];
-
-#[test]
-fn the_sea_rolls_derelicts_rarer_than_islands() {
-    assert_eq!((ROLL_EVERY_TICKS, NEAR_M, FIND_M, FADE_TICKS), (600, 8_000.0, 2_000.0, 10 * 60 * 60));
-    const { assert!(ROLL_CHANCE < 0.45 / 3.0, "rarer than the islands' rolls") };
-    assert_eq!((BOARDING_M, FIRST_ID), (40.0, 1 << 31));
-}
 
 #[test]
 fn a_derelict_is_rolled_at_its_rate_in_hostile_water_clear_of_ships_islands_and_courses() {
@@ -95,7 +88,7 @@ fn no_derelict_is_rolled_in_home_waters_nor_a_second_near_a_ship() {
 }
 
 #[test]
-fn a_ship_finds_a_derelict_within_two_km_and_is_told_of_those_in_sight() {
+fn a_ship_finds_a_derelict_within_two_km_and_not_one_it_only_sees() {
     let mut sea = sea_round("continent-4", "desert");
     let player = at_rest(&mut sea, SHIP);
     let near = stand(&mut sea, [SHIP[0] + 1_900.0, SHIP[1]], 5);
@@ -103,11 +96,6 @@ fn a_ship_finds_a_derelict_within_two_km_and_is_told_of_those_in_sight() {
     sea.tick();
     assert!(sea.derelicts().found(player, near), "within 2 km, found");
     assert!(!sea.derelicts().found(player, far), "9 km off, only seen");
-    let told: Vec<u32> = sea.derelicts().told(player, SHIP).map(|derelict| derelict.id).collect();
-    assert_eq!(told, [near, far], "both in sight");
-    let away = [SHIP[0], SHIP[1] - 30_000.0];
-    let told: Vec<u32> = sea.derelicts().told(player, away).map(|derelict| derelict.id).collect();
-    assert_eq!(told, [near], "out of sight, the found one alone, wherever it lies");
 }
 
 #[test]

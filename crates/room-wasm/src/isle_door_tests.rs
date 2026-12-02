@@ -156,4 +156,19 @@ fn the_sea_gives_its_word_on_a_derelict_by_its_holds_room_alone_and_boards_a_shi
     crate::room_tick();
     assert!(sea_landed(id, seed, "alongside") > 0, "boarded");
     assert_eq!(sea_landed(id, seed, "elsewhere"), 0, "no other account");
+    // Its player is told of it in the sea's snapshot, found: its number, seed, place and water as the sea has them.
+    crate::snapshot_door::prepare();
+    let bytes = crate::snapshot_door::snapshot_for(player);
+    let message = protocol::wire::overlook::wire::root_as_from_room(&bytes).expect("it reads");
+    let told = message.snapshot().and_then(|snapshot| snapshot.derelicts()).expect("its derelicts");
+    let seen = told.iter().find(|each| each.id() == id).expect("the derelict alongside");
+    assert_eq!((seen.seed(), [seen.x(), seen.y()], seen.continent(), seen.found()), (seed, at, 0, true));
+    // A ship far off, out of its sight, is told of none.
+    let far = crate::room_join();
+    assert_eq!(crate::input(far, &protocol::course_bytes(&[[at[0], at[1] + 40_000.0]], 10)), crate::TAKEN);
+    crate::room_tick();
+    crate::snapshot_door::prepare();
+    let bytes = crate::snapshot_door::snapshot_for(far);
+    let message = protocol::wire::overlook::wire::root_as_from_room(&bytes).expect("it reads");
+    assert!(message.snapshot().and_then(|snapshot| snapshot.derelicts()).is_none(), "40 km off, none told");
 }

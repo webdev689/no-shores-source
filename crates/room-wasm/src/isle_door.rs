@@ -175,22 +175,13 @@ pub fn sea_dungeon(room: &str) -> String {
 }
 
 /// The open sea's word on the standing derelict whose hold is the dungeon room `room` (its name at Normal,
-/// `room::sea::derelicts::derelict_room`): its number, seed, where it lies and its water's levels, as a room aboard
-/// opens on; empty if none is.
+/// `room::sea::derelicts::derelict_room`): its number and seed, as a room aboard opens on; empty if none is.
 #[must_use]
 pub fn sea_derelict(room: &str) -> String {
     let word = with_open(|opened| {
         let Opened::Sea(sea) = opened else { return None };
         let derelict = sea.derelict_behind(room)?;
-        Some(
-            serde_json::json!({
-                "id": derelict.id,
-                "seed": derelict.seed.to_string(),
-                "levels": derelict.levels,
-                "at": derelict.at,
-            })
-            .to_string(),
-        )
+        Some(serde_json::json!({ "id": derelict.id, "seed": derelict.seed.to_string() }).to_string())
     });
     word.flatten().unwrap_or_default()
 }

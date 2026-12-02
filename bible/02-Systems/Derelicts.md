@@ -5,7 +5,6 @@ code:
   - crates/room/src/sea_derelicts.rs#Derelicts
   - crates/room/src/sea_derelicts.rs#tick_derelicts
   - crates/room/src/sea_derelicts.rs#derelict_room
-  - crates/room/src/sea_derelicts.rs#hull_and_look
   - crates/room/src/derelict_hold.rs#pay_hold
   - crates/dungeon/src/hold.rs#HOLD
   - crates/room-wasm/src/isle_door.rs#sea_derelict

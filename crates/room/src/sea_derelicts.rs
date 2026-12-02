@@ -13,8 +13,6 @@ use isle::draws::Draws;
 use std::collections::{BTreeMap, BTreeSet};
 use world::waters::Holder;
 
-/// How far off a player is told of a derelict, metres: as far as an island.
-pub const SIGHT_M: f64 = super::islands::SIGHT_M;
 /// How near a ship comes to a derelict to find it: it is then marked on the held map and the sea's map while it
 /// stands.
 pub const FIND_M: f64 = 2_000.0;
@@ -42,15 +40,14 @@ pub const FIRST_ID: u32 = 1 << 31;
 /// How many looks each hull's derelict is built in (tools/wreck/derelict.py).
 pub const LOOKS: u64 = 2;
 
-/// A derelict at sea: its number and seed, where it lies, the continent whose water it lies in, that water's band of
-/// levels, and the tick it was last held.
+/// A derelict at sea: its number and seed, where it lies, the continent whose water it lies in, and the tick it was
+/// last held. Its hold's foes stand at that continent's water's levels (`run_room.rs`).
 #[derive(Debug)]
 pub struct Derelict {
     pub id: u32,
     pub seed: u64,
     pub at: [f64; 2],
     pub continent: usize,
-    pub levels: Option<(u8, u8)>,
     held_at: u64,
 }
 
@@ -115,13 +112,6 @@ impl Derelicts {
     #[must_use]
     pub fn found(&self, player: PlayerId, id: u32) -> bool {
         self.found.get(&player).is_some_and(|found| found.contains(&id))
-    }
-
-    /// The derelicts a player at `at` is told of: those in sight, and those they have found, wherever they lie.
-    pub fn told(&self, player: PlayerId, at: [f64; 2]) -> impl Iterator<Item = &Derelict> {
-        self.standing
-            .iter()
-            .filter(move |derelict| apart(derelict.at, at) <= SIGHT_M || self.found(player, derelict.id))
     }
 
     /// The number of an account's boarding of the standing derelict `id` of `seed`, if its ship lies by it.
@@ -197,7 +187,7 @@ impl Derelicts {
             let off = self.draws.between(ROLL_FROM_M, ROLL_TO_M);
             let place = [at[0] + libm::sin(bearing) * off, at[1] - libm::cos(bearing) * off];
             let seed = self.draws.next_whole();
-            let Some((water, levels)) = charted.water(place) else { continue };
+            let Some((water, _)) = charted.water(place) else { continue };
             let Some(point) = super::whole(&place) else { continue };
             let open = water.holder != Holder::Home
                 && !charted.home(place)
@@ -219,7 +209,7 @@ impl Derelicts {
             if open {
                 let id = self.next_id;
                 self.next_id = self.next_id.checked_add(1).unwrap_or(FIRST_ID);
-                return Some(Derelict { id, seed, at: place, continent: water.continent, levels, held_at: 0 });
+                return Some(Derelict { id, seed, at: place, continent: water.continent, held_at: 0 });
             }
         }
         None
