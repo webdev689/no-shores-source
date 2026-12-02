@@ -1,13 +1,19 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  BARS_SHARE,
+  DIP_S,
   DOWN_S,
   DRAW_S,
+  DRIFT,
   dotsOnScreen,
   LEG_DOTS,
   LOW,
   RISE_S,
+  TITLE_OVER_PX,
+  TITLE_ROOM_PX,
   settledShot,
+  UP_S,
   WALK_S,
   type WayAsk,
   wayAt,
@@ -74,7 +80,7 @@ test('the clock waits over the island until the room gone to is ready', () => {
 });
 
 test('above ground the way comes down from a low framing over the arrival, the place filling the view', () => {
-  const down = wayAt(way, RISE_S + DRAW_S + 1e-9);
+  const down = wayAt(way, RISE_S + DRAW_S + DIP_S + 1e-9);
   assert.equal(down.beat, 'down');
   assert.ok(down.inPlace && down.held && !down.walking);
   assert.ok(down.settled < 1e-6, 'it starts from the low framing itself');
@@ -92,12 +98,12 @@ test('above ground the way comes down from a low framing over the arrival, the p
     faced[0] && Math.abs(faced[0].x - viewport.width / 2) < 1 && Math.abs(faced[0].y - viewport.height / 2) < 1,
   );
   // The camera settles into the foot's own over the down beat, eased.
-  assert.ok(wayAt(way, RISE_S + DRAW_S + DOWN_S / 2).settled > 0.4);
-  assert.ok(wayAt(way, RISE_S + DRAW_S + DOWN_S - 1e-6).settled > 0.99);
+  assert.ok(wayAt(way, RISE_S + DRAW_S + DIP_S + DOWN_S / 2).settled > 0.4);
+  assert.ok(wayAt(way, RISE_S + DRAW_S + DIP_S + DOWN_S - 1e-6).settled > 0.99);
 });
 
 test('the character walks in with the foot’s own camera, inputs held till the way has played', () => {
-  const walk = wayAt(way, RISE_S + DRAW_S + DOWN_S + 0.01);
+  const walk = wayAt(way, RISE_S + DRAW_S + DIP_S + DOWN_S + 0.01);
   assert.equal(walk.beat, 'walk');
   assert.ok(walk.walking && walk.held && walk.inPlace);
   assert.equal(walk.settled, 1, 'the camera is the foot’s own, which keeps out of the walls');
@@ -106,12 +112,68 @@ test('the character walks in with the foot’s own camera, inputs held till the 
   assert.ok(!end.walking && !end.held);
 });
 
-test('under ground the way cuts from the island to the foot’s own camera, no rail through the rock over it', () => {
+test('under ground the way dips from the island into the foot’s own camera, no rail through the rock over it', () => {
   const under = wayOf({ ...ask, open: false });
-  const first = wayAt(under, RISE_S + DRAW_S + 1e-9);
+  const first = wayAt(under, RISE_S + DRAW_S + DIP_S + 1e-9);
   assert.equal(first.beat, 'walk');
   assert.equal(first.settled, 1);
-  assert.equal(wayLength(under), RISE_S + DRAW_S + WALK_S);
+  assert.equal(wayLength(under), RISE_S + DRAW_S + DIP_S + WALK_S);
+});
+
+test('between the island and the place the view dips to black and comes up out of it', () => {
+  const over = wayAt(way, RISE_S + DRAW_S + DIP_S / 2);
+  assert.equal(over.beat, 'dip');
+  assert.ok(!over.inPlace && over.dark > 0.2 && over.dark < 0.8, `half dipped (${over.dark})`);
+  assert.ok(wayAt(way, RISE_S + DRAW_S + DIP_S + 1e-6).dark > 0.99, 'the place comes in black');
+  assert.equal(wayAt(way, RISE_S + DRAW_S + DIP_S + UP_S).dark, 0, 'and is clear once up');
+  assert.equal(wayAt(way, RISE_S + DRAW_S).dark, 0, 'held over the island, nothing dips');
+});
+
+test('the letterbox closes over the rise, stands through the way and opens as the character walks in', () => {
+  assert.equal(wayAt(way, 0).bars, 0);
+  assert.equal(wayAt(way, RISE_S).bars, 1);
+  assert.equal(wayAt(way, RISE_S + DRAW_S + DIP_S + DOWN_S / 2).bars, 1);
+  const walkAt = RISE_S + DRAW_S + DIP_S + DOWN_S;
+  const opening = wayAt(way, walkAt + WALK_S / 2).bars;
+  assert.ok(opening > 0.2 && opening < 0.8, `half open (${opening})`);
+  assert.equal(wayAt(way, wayLength(way)).bars, 0);
+});
+
+test('the place gone to is named once the leg sets out, and its spark leads the leg to it', () => {
+  assert.equal(wayAt(way, RISE_S).titled, 0);
+  assert.equal(wayAt(way, RISE_S + DRAW_S).titled, 1);
+  const half = wayAt(way, RISE_S + DRAW_S / 2);
+  const [x, y] = [ask.come[1]?.[0] ?? 0, ask.come[1]?.[1] ?? 0];
+  const midway = [(x + ask.to[0]) / 2, (y + ask.to[1]) / 2];
+  assert.ok(half.head && Math.hypot(half.head[0] - (midway[0] ?? 0), half.head[1] - (midway[1] ?? 0)) < 1);
+  assert.equal(wayAt(way, RISE_S + DRAW_S + DIP_S + 0.1).head, null, 'none in the place');
+  assert.equal(wayAt(way, RISE_S + DRAW_S + DIP_S / 2).titled, 1, 'named over the dip');
+  const lingering = wayAt(way, RISE_S + DRAW_S + DIP_S + 0.5).titled;
+  assert.ok(lingering > 0 && lingering < 1, `fading as the place comes (${lingering})`);
+  assert.equal(wayAt(way, RISE_S + DRAW_S + DIP_S + DOWN_S).titled, 0, 'gone once down');
+});
+
+test('the camera pulls out as a lens zooms out, lingering near the character before the island opens under it', () => {
+  const near = Math.hypot(...([0, 1, 2] as const).map((axis) => ask.from.eye[axis] - ask.from.look[axis]));
+  const early = wayAt(way, RISE_S * 0.25).shot.eye;
+  const look = ask.from.look;
+  const away = Math.hypot(early[0] - look[0], early[1] - look[1], early[2] - look[2]);
+  assert.ok(away < near * 40, `still near the character a quarter in (${away.toFixed(0)} m)`);
+  assert.ok(wayAt(way, RISE_S * 0.9).shot.eye[2] > 500, 'and high over the island near its end');
+});
+
+test('held over the island however long, the camera drifts in a little and every place stays clear of the bars and the name', () => {
+  const held = wayAt(way, RISE_S + DRAW_S, 60);
+  const start = wayAt(way, RISE_S + 0.01).shot.eye;
+  const drifted = Math.hypot(held.shot.eye[0] - start[0], held.shot.eye[1] - start[1], held.shot.eye[2] - start[2]);
+  assert.ok(drifted > 0, 'it drifts');
+  const places = [...ask.framed, ...ask.come, ask.to].map(([x, y]) => ({ at: [x, y, 0] as const, taking: false }));
+  const shown = dotsOnScreen(held.shot, viewport, places);
+  assert.equal(shown.length, places.length);
+  const bars = viewport.height * BARS_SHARE;
+  const named = viewport.height - bars - TITLE_OVER_PX - TITLE_ROOM_PX;
+  for (const { y } of shown) assert.ok(y > bars && y < named, `clear of the bars and the name: ${y}`);
+  assert.ok(DRIFT < 0.05);
 });
 
 test('a lamp’s Home is the same way, its leg running back to the patrol zone', () => {
@@ -122,7 +184,7 @@ test('a lamp’s Home is the same way, its leg running back to the patrol zone',
 
 test('the low framing stands in the place’s own frame, over the arrival there', () => {
   const zoned = wayOf({ ...ask, arrive: { at: [10, 20, 20], facing: Math.PI / 2 } });
-  const down = wayAt(zoned, RISE_S + DRAW_S + 1e-9);
+  const down = wayAt(zoned, RISE_S + DRAW_S + DIP_S + 1e-9);
   assert.equal(wayAt(zoned, RISE_S + DRAW_S).inPlace, false, 'over the island in the world');
   assert.ok(down.inPlace);
   assert.deepEqual(down.shot.eye, [10 - LOW.backM, 20, 20 + LOW.upM]);
@@ -138,4 +200,37 @@ test('the way’s camera settles into the foot’s own as the character walks in
   assert.ok(Math.abs(Math.sin(settled.yaw - own.yaw)) < 1e-9 && Math.cos(settled.yaw - own.yaw) > 0);
   assert.ok(Math.abs(settledShot(shot, own, 0.5).yaw - (3 + (2 * Math.PI - 6) / 2)) < 1e-9, 'through south, not round');
   assert.ok(Math.abs((settled.pitch ?? 0) - 0.1) < 1e-9 && Math.abs(settled.fov - 1.2) < 1e-9);
+});
+
+test('a web as wide as a continent’s is framed whole over the island, clear of the bars and the name', () => {
+  // The extent of the first continent's web one week, the way taken near its patrol zone's corner.
+  const [from, to] = [
+    [2_798_500, 1_291_500],
+    [2_812_500, 1_317_214],
+  ] as const;
+  const wide = [
+    [2_312_500, 1_250_151],
+    [2_812_500, 1_250_151],
+    [2_312_500, 1_827_847],
+    [2_812_500, 1_827_847],
+    from,
+    to,
+  ];
+  const across = wayOf({
+    ...ask,
+    come: [[from[0] + 14_000, from[1]], from],
+    to,
+    framed: wide,
+    arrive: { at: [to[0], to[1], 0], facing: 0 },
+  });
+  const held = wayAt(across, RISE_S + DRAW_S, 8);
+  const places = [...wide].map(([x, y]) => ({ at: [x, y, 0] as const, taking: false }));
+  const shown = dotsOnScreen(held.shot, viewport, places);
+  assert.equal(shown.length, places.length);
+  const bars = viewport.height * BARS_SHARE;
+  const named = viewport.height - bars - TITLE_OVER_PX - TITLE_ROOM_PX;
+  for (const { x, y } of shown) {
+    assert.ok(x > 0 && x < viewport.width, `on the view: ${x}`);
+    assert.ok(y > bars && y < named, `clear of the bars and the name: ${y}`);
+  }
 });

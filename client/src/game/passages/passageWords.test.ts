@@ -149,9 +149,10 @@ test('the haul lists what is carried and warns that a fall or leaving loses it; 
   };
   assert.deepEqual(haulView(haul), {
     lines: ['Gorse Hauberk · Rare', '2 Vestiges', 'Brineglass × 3', 'A cold lantern'],
+    marks: ['Rare', 'Vestige', 'Material', 'Lantern'],
     warning: HAUL_WARNING,
   });
-  assert.deepEqual(haulView(empty), { lines: [], warning: null });
+  assert.deepEqual(haulView(empty), { lines: [], marks: [], warning: null });
   assert.equal(leaveWarning(empty), null);
   assert.ok(leaveWarning(haul));
 });

@@ -23,8 +23,15 @@ const server = await createServer({ server: { port, strictPort: false }, logLeve
 await server.listen();
 const address = server.httpServer?.address();
 const base = `http://localhost:${typeof address === 'object' && address ? address.port : port}`;
+// The shots run the client's modules on the page, not in the game's own worker, so the room module (past 8 MB) is
+// started there as the worker starts it, at once, which Chromium otherwise refuses on a page.
 const browser = await chromium.launch({
-  args: ['--enable-unsafe-webgpu', '--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
+  args: [
+    '--enable-unsafe-webgpu',
+    '--enable-unsafe-swiftshader',
+    '--use-angle=swiftshader',
+    '--enable-features=WebAssemblyUnlimitedSyncCompilation',
+  ],
   ...(process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } } : {}),
 });
 let failed = false;

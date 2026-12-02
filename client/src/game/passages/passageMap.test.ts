@@ -60,7 +60,7 @@ test('every zone of the week is a mark at its place, each deal by its kind’s o
   assert.equal(third.at[0] - first.at[0], 2_000, 'each at its place on the island');
 });
 
-test('each zone is named beside its mark by its foes’ levels, a lamp by its number, too strong in the loss’s ink', () => {
+test('each depth is named once beside its outer lane’s mark by its foes’ levels, a lamp by its number, too strong in the loss’s ink', () => {
   const where = { here: 0, come: [], lit: [1], level: 11 };
   const { sheet } = passageSheet(web, where, 'The passages', patrol);
   assert.deepEqual(
@@ -73,6 +73,15 @@ test('each zone is named beside its mark by its foes’ levels, a lamp by its nu
     'a zone with no levels said is left unnamed, its glyph saying its kind',
   );
   assert.equal(lampWords(2), 'Lamp 2');
+  const row = [0, 1, 2].map((lane) => zone(lane, 3, [lane * 1_000, 0], { lane: 2 - lane, levels: [5, 8], onward: [] }));
+  const rowed = passageSheet({ ...web, zones: row }, { here: 0, come: [], lit: [] }, 'The passages', null).sheet;
+  const once = 'a depth’s zones that read the same named once';
+  assert.deepEqual(
+    rowed.places.map((place) => place.name),
+    ['Foes 5-8'],
+    once,
+  );
+  assert.ok([rowed.marks[0]?.at[0], rowed.marks[2]?.at[0]].includes(rowed.places[0]?.at[0]), 'by an end lane’s mark');
 });
 
 test('every way of the web is drawn faint, so a route can be planned past the ways on from here', () => {

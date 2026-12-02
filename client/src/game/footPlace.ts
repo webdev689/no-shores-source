@@ -237,6 +237,9 @@ export interface FootAsk {
   readonly riders?: NonNullable<WorldFrame['riders']>;
   /** A walk the body is stepped by while play is paused, the way between places walking it (`wayBetween.ts`). */
   readonly walk?: InputFrame | null;
+  /** The room's clock held, nothing sent to it: the way still over the island, the place drawn unseen under it, so
+   *  the room's arrival waits for the player to see it (crates/room `landing.rs`). */
+  readonly roomHeld?: boolean;
 }
 
 /** What one frame on foot shows: the shot, every figure, where the player stands with the section's edge, the
