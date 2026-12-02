@@ -4,7 +4,7 @@
 // what they are handed.
 import { VITAL_SIZES } from '../plus/barFrame.ts';
 import { compassWidth, phoneSide, vitalsDepth } from '../combat/hudLayout.ts';
-import { PHONE_EDGE, railOf, safeOf } from '../player/phoneLayout.ts';
+import { PHONE_EDGE, promptOf, railOf, safeOf } from '../player/phoneLayout.ts';
 import { PHONE } from '../player/phone.ts';
 import { NOTICE_LOOK, type NoticeRow, slidIn } from '../plus/notices.ts';
 import { TONES } from '../plus/tones.ts';
@@ -17,6 +17,8 @@ import { BAR_TONES } from '../plus/barFrame.ts';
 import type { BannerTone } from '../combat/publicBanner.ts';
 import { footer, header, hudPress, ruleUnder, said } from './hudParts.ts';
 import { cardWords, noticeCard, PIPS, pipNode } from './noticeCard.ts';
+import { platePicture, plateTall } from './phonePlate.ts';
+import { promptFloat } from './usePrompt.ts';
 import type { ShipPanel } from './shipPanel.ts';
 import type { Fallen } from './footRevive.ts';
 import type { DeathShown } from './hudLaw.ts';
@@ -268,7 +270,24 @@ export function statusNode(view: HudView, text: string): Node | null {
 }
 
 /** An offer over the foot of the screen, in brass: to take the helm, or go through a gate. */
-export function offerNode(ui: Interface, id: string, words: string, take: () => void): Node {
+export function offerNode(ui: Interface, id: string, words: string, take: () => void, rise = 0): Node {
+  // A phone's is a plate where the use prompt stands, by the thumb and off the stick (`promptFloat`), `rise` over it
+  // where the use prompt stands there too; lit, as the one thing offered.
+  if (PHONE.on) {
+    const float = promptFloat(ui.size);
+    const plate = hudPress(ui, id, words, take, { padding: [6, 18], minHeight: plateTall(), alignX: 'center' });
+    const said = {
+      text: { words, size: 1, edge: 'shadow', edgeColour: '#000', balance: true, align: 'center' },
+    } as const;
+    return {
+      ...plate,
+      role: undefined,
+      picture: platePicture(true),
+      maxWidth: promptOf(ui.size.width, ui.size.height).most,
+      float: { ...float, y: (float.y ?? 0) - rise },
+      children: [said],
+    };
+  }
   return {
     float: { to: 'screen', at: [0.5, 1], anchor: [0.5, 1], y: -94 },
     children: [hudPress(ui, id, words, take, { role: 'primary', padding: [12, 20] })],

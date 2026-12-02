@@ -110,7 +110,7 @@ test("the toasts, the feed, a notice's band and the use prompt keep out of the s
     assert.ok(band.x + band.width <= railBox.x || height >= width, 'sideways the band keeps left of the rail');
     const prompt = promptOf(width, height);
     const promptBox = {
-      x: prompt.middle - prompt.most / 2,
+      x: prompt.edge - prompt.most,
       y: height - prompt.foot - 56,
       width: prompt.most,
       height: 56,
@@ -127,7 +127,7 @@ test("a notice's band keeps clear of the use prompt, upright and sideways", () =
   for (const [width, height] of SIZES) {
     const prompt = promptOf(width, height);
     const promptBox = {
-      x: prompt.middle - prompt.most / 2,
+      x: prompt.edge - prompt.most,
       y: height - prompt.foot - 56,
       width: prompt.most,
       height: 56,

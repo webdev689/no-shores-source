@@ -10,6 +10,7 @@ import { announce } from '../ui/announce.ts';
 import type { Drawing, Float, Node } from '../ui/node.ts';
 import type { Box } from '../ui/quads.ts';
 import { edged, paintBox } from '../combat/barDraw.ts';
+import { plateNode, plateTall } from './phonePlate.ts';
 import type { Use } from './footGear.ts';
 
 /** The prompt's id where it stands, low in the middle of the view: the use prompt's, or the leave held in its place. */
@@ -69,8 +70,9 @@ const heldCap =
  *  takes its larger step; on a phone, clear of the stick's zone and the arc (`promptOf`). */
 export function promptFloat(view: { readonly width: number; readonly height: number }): Float {
   if (PHONE.on) {
-    const { foot, middle } = promptOf(view.width, view.height);
-    return { to: 'screen', at: [0, 1], anchor: [0.5, 1], x: Math.round(middle), y: -foot };
+    // Its outer edge on the weapon cards' and the column's, by the thumb.
+    const { foot, edge } = promptOf(view.width, view.height);
+    return { to: 'screen', at: [0, 1], anchor: [PHONE.left ? 0 : 1, 1], x: Math.round(edge), y: -foot };
   }
   const big = view.width >= 1500 && view.height >= 900;
   return { to: 'screen', at: [0.5, 1], anchor: [0.5, 1], y: big ? -154 : -110 };
@@ -142,8 +144,30 @@ export function promptChip(
   under: string | null = null,
 ): Node {
   const said = {
-    text: { words: deed, colour: '#efe8d6', edge: 'shadow', edgeColour: '#000', wrap: PHONE.on },
+    text: { words: deed, colour: '#efe8d6', edge: 'shadow', edgeColour: '#000', wrap: PHONE.on, balance: PHONE.on },
   } as const;
+  const words =
+    under === null
+      ? said
+      : {
+          direction: 'column' as const,
+          gap: 2,
+          children: [said, { text: { words: under, colour: TONES.stoneHi, wrap: PHONE.on } }],
+        };
+  // A phone's is a plate by the thumb, its cap the touch it asks (Tap, or Hold), a hold's progress traced round its
+  // rim; a Hold cap stands only where its words do not say it already.
+  if (PHONE.on) {
+    const asks = cap !== null && cap !== '' && !(cap === 'Hold' && /^hold\b/i.test(deed));
+    const chip: Node = {
+      minWidth: 36,
+      padding: [2, 7, 4, 7],
+      fill: 'rgba(192,138,62,0.15)',
+      alignX: 'center',
+      draw: heldCap(null),
+      children: [promptKey(cap ?? '')],
+    };
+    return { ...plateNode([asks && chip, words], plateTall(), { share: held }), through: true };
+  }
   return {
     role: 'chip',
     through: true,
@@ -161,13 +185,7 @@ export function promptChip(
             draw: heldCap(held),
             children: [promptKey(cap)],
           },
-      under === null
-        ? said
-        : {
-            direction: 'column',
-            gap: 2,
-            children: [said, { text: { words: under, colour: TONES.stoneHi, wrap: false } }],
-          },
+      words,
     ],
   };
 }

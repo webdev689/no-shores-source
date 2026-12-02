@@ -229,27 +229,28 @@ export function weaponsOf(
     : { right: width - arc.x + GAP, foot: PHONE_EDGE + safe.bottom, left };
 }
 
-/** Where the use prompt's foot stands over the view's foot, its middle across and its widest: upright in the right
- *  half over the weapons, under the right thumb; sideways between the stick's zone and the arc, over the weapons;
- *  mirrored laid for the left hand (`left`). */
+/** Where the use prompt's foot stands over the view's foot, its outer edge across and its widest: upright in the
+ *  right half over the weapons, its right edge on theirs and the column's; sideways between the stick's zone and the
+ *  arc over the weapons, its right edge on theirs; mirrored laid for the left hand (`left`), its left edge then. */
 export function promptOf(
   width: number,
   height: number,
   left: boolean = PHONE.left,
-): { readonly foot: number; readonly middle: number; readonly most: number } {
+): { readonly foot: number; readonly edge: number; readonly most: number } {
   const [arc, safe] = [arcOf(width, height, false).box, insets()];
+  const zone = stickZoneOf(width, height, false);
   const laid = upright(width, height)
     ? {
         foot: height - arc.y + GAP + weaponsTall(width, height) + GAP,
-        middle: Math.round((width * 3) / 4 - (PHONE_EDGE + safe.side) / 2),
-        most: Math.floor(width / 2 - 2 * PHONE_EDGE - safe.side),
+        edge: width - PHONE_EDGE - safe.side,
+        most: Math.floor(width - PHONE_EDGE - safe.side - (zone.x + zone.width + GAP)),
       }
     : {
         foot: PHONE_EDGE + safe.bottom + weaponsTall(width, height) + GAP,
-        middle: Math.round((Math.ceil(width * 0.42) + arc.x) / 2),
-        most: arc.x - Math.ceil(width * 0.42) - 2 * GAP,
+        edge: arc.x - GAP,
+        most: arc.x - GAP - (zone.x + zone.width + GAP),
       };
-  return left ? { ...laid, middle: width - laid.middle } : laid;
+  return left ? { ...laid, edge: width - laid.edge } : laid;
 }
 
 /** Whether `box` keeps out of the stick's zone on a view `width` by `height`: no part of it over the zone's box. */

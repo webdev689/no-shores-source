@@ -1,0 +1,108 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { PHONE } from '../player/phone.ts';
+import { clearOfStick, topButtonsOf } from '../player/phoneLayout.ts';
+import { NO_TOUCH } from '../player/touch.ts';
+import type { Node } from '../ui/node.ts';
+import { GestureMarks } from './phoneGestures.ts';
+import { laid, onPhone } from './phoneRig.test.ts';
+import { courseOnPicture, FingerPresses, phoneFightNode, phoneHelmNode } from './phoneSea.ts';
+import { UNDER_WAY } from './seaShots.ts';
+
+const nothing = () => undefined;
+/** `node` over the view, as the sea's layer stands it. */
+const over = (node: Node): Node => ({ width: 'grow', height: 'grow', children: [node] });
+const HELM_ACTS = {
+  ...{ level: nothing, map: nothing, voyage: nothing, sailOn: nothing, heaveTo: nothing, manage: nothing },
+  ...{ leave: nothing, landfall: 'dock' as const, land: nothing },
+};
+const SIZES = [
+  [390, 844],
+  [360, 640],
+  [844, 390],
+  [640, 360],
+] as const;
+
+test("the helm's and the sea fight's buttons are plates of the discs' family, one height, Dock and Hold fire lit", () =>
+  onPhone(() => {
+    for (const large of [false, true])
+      for (const [width, height] of SIZES) {
+        PHONE.large = large;
+        const where = `${width}x${height}${large ? ' Large' : ''}`;
+        const state = { ...UNDER_WAY, level: 'sealevel' as const, paceNow: 1, speed: 12, bound: null, share: null };
+        const helm = laid((ui) => over(phoneHelmNode(ui, new FingerPresses(), state, HELM_ACTS)), width, height);
+        const fight = laid(
+          (ui) =>
+            over(
+              phoneFightNode(ui, new FingerPresses(), {
+                ...{ aiming: true, load: 'round', boardable: false },
+                ...{ act: nothing, board: nothing },
+              }),
+            ),
+          width,
+          height,
+        );
+        for (const [ui, lit] of [
+          [helm, 'phone:land'],
+          [fight, 'phone:hold-fire'],
+        ] as const) {
+          const plates = ui.laid.filter((each) => each.node.id?.startsWith('phone:') && each.node.id !== 'phone:helm');
+          assert.ok(plates.length >= 3, `${where}: the plates stand`);
+          const heights = new Set(plates.map((each) => each.box.height));
+          assert.equal(heights.size, 1, `${where}: one height (${[...heights]})`);
+          const tall = [...heights][0] ?? 0;
+          assert.ok(tall >= 44, `${where}: a finger's height`);
+          for (const plate of plates) {
+            assert.ok(String(plate.node.picture?.key).startsWith('phone plate'), `${where}: ${plate.node.id} a plate`);
+            assert.equal(plate.node.role, undefined, `${where}: ${plate.node.id} no window's button`);
+            assert.ok(clearOfStick(plate.box, width, height), `${where}: ${plate.node.id} off the stick`);
+          }
+          const litOne = plates.find((each) => each.node.id === lit);
+          assert.ok(String(litOne?.node.picture?.key).startsWith('phone plate true'), `${where}: ${lit} lit`);
+        }
+        // The helm's card as wide as its column, their edges one.
+        const card = helm.boxOf('phone:helm');
+        const column = helm.laid.filter((each) => each.node.picture?.key.startsWith('phone plate'));
+        const left = Math.min(...column.map((each) => each.box.x));
+        const right = Math.max(...column.map((each) => each.box.x + each.box.width));
+        assert.ok(card && card.x === left && card.x + card.width === right, `${where}: the card on the column's edges`);
+      }
+  }));
+
+test("a course held at the picture's top on a phone keeps off the top's buttons, under a notch too", () =>
+  onPhone(() => {
+    for (const [width, height, top] of [
+      [390, 844, 47],
+      [390, 844, 0],
+      [844, 390, 0],
+    ] as const) {
+      Object.assign(PHONE, { width, height, upright: height >= width, safe: { top, right: 0, bottom: 0, left: 0 } });
+      const shot = { eye: [0, 0, 20] as [number, number, number], yaw: 0, pitch: 1.2, fov: 1, near: 1, far: 5000 };
+      for (const x of [-200, -40, 0, 60, 200]) {
+        const held = courseOnPicture([x, -300], shot, { width, height });
+        assert.ok(held, 'held');
+        const mark = { x: held.x - 11, y: held.y - 11, width: 22, height: 22 };
+        for (const button of topButtonsOf(width, height, 5)) {
+          const meets =
+            mark.x < button.x + button.width &&
+            button.x < mark.x + mark.width &&
+            mark.y < button.y + button.height &&
+            button.y < mark.y + mark.height;
+          assert.ok(!meets, `${width}x${height} notch ${top}: the mark at ${held.x},${held.y} on a top button`);
+        }
+      }
+    }
+  }));
+
+test("a finger held in a sea fight leaves its hold's ring where it holds, as on foot", () => {
+  const marks = new GestureMarks();
+  const held = { ...NO_TOUCH, holding: true, from: { x: 200, y: 300 } };
+  for (const when of [0, 0.1, 0.3]) marks.frame(held, 'fight', when);
+  assert.ok(
+    marks.nodes().some((node) => node.label === undefined && String(node.picture?.key).length > 0),
+    'a mark stands',
+  );
+  assert.equal(marks.nodes().length > 0, true);
+  marks.frame(NO_TOUCH, 'fight', 0.4);
+  assert.equal(marks.nodes().length, 0, 'gone as the finger lifts');
+});

@@ -1,6 +1,6 @@
 // What a phone draws where the gesture finger lands, so each gesture is seen to be heard: a tap's small ring, widening
-// as it fades over a quarter second; a swipe's short streak along its way, fading as quickly; and on foot a hold's
-// ring as the guard rises, standing while it is held. Light and quick, lines only, so a foe under one still shows.
+// as it fades over a quarter second; a swipe's short streak along its way, fading as quickly; and on foot and in a sea
+// fight a hold's ring as the guard rises or the guns come to bear, standing while it is held. Light and quick, lines only, so a foe under one still shows.
 import type { Context } from '../player/binds.ts';
 import type { Spot, TouchRead, Way } from '../player/touch.ts';
 import type { Node } from '../ui/node.ts';
@@ -62,7 +62,9 @@ export class GestureMarks {
     if (read.tap) this.made.push({ kind: 'tap', spot: read.tap, way: { x: 0, y: 0 }, at: now });
     const begun = read.from ?? read.lifted;
     if (read.swipe && begun) this.made.push({ kind: 'swipe', spot: begun, way: read.swipe, at: now });
-    if (where === 'foot' && read.holding && read.from) this.hold ??= { spot: read.from, at: now };
+    // A hold's ring on foot (the guard) and in a sea fight (the guns brought to bear), where the finger holds.
+    if ((where === 'foot' || where === 'fight') && read.holding && read.from)
+      this.hold ??= { spot: read.from, at: now };
     else this.hold = null;
   }
 

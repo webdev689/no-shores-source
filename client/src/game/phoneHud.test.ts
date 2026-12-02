@@ -4,9 +4,11 @@ import { vitalsDepth } from '../combat/hudLayout.ts';
 import { weaponRowId } from '../combat/weapons.ts';
 import { CARD_GLASS, CARD_LINE } from './noticeCard.ts';
 import { hitAt } from '../ui/hit.ts';
+import { Hud } from './hud.ts';
+import { PROMPT_ID } from './usePrompt.ts';
 import { MELEE, RANGED_SLOT } from '../player/gear.ts';
 import { onPhone } from '../player/fingersForTests.ts';
-import { clearOfStick } from '../player/phoneLayout.ts';
+import { arcOf, clearOfStick } from '../player/phoneLayout.ts';
 import { phoneLessonShot, phoneOver } from './phoneShots.ts';
 import { PHONE } from '../player/phone.ts';
 import { footControls, laid } from './phoneRig.test.ts';
@@ -248,4 +250,37 @@ test("a story lesson's prompt over the world stands on the soft backing, inside 
       assert.ok(backing, `${width}x${height}: the prompt's backing`);
       assert.ok(backing.box.x >= 12 && backing.box.x + backing.box.width <= width - 12, `${width}x${height}: inside`);
     }
+  }));
+
+test("a gate's and the deck's offers are plates where the use prompt stands, off the stick and the arc, over the prompt", () =>
+  onPhone(() => {
+    for (const left of [false, true])
+      for (const [width, height] of [
+        [390, 844],
+        [360, 640],
+        [844, 390],
+        [667, 375],
+      ] as const) {
+        PHONE.left = left;
+        for (const [id, offer] of [
+          ['hud:passage', (hud: Hud) => hud.passageOffer('Return to Saltmere Docks')],
+          ['hud:wheel', (hud: Hud) => hud.wheelOffer('Take the helm')],
+        ] as const)
+          for (const using of [false, true]) {
+            const hud = new Hud();
+            hud.veil(null);
+            offer(hud);
+            hud.usePrompt.show(using ? 'Speak with the Quartermaster' : null);
+            const ui = laid((drawn) => hud.node(drawn), width, height);
+            const where = `${width}x${height}${left ? ' left-handed' : ''} ${id}${using ? ' with a use' : ''}`;
+            const box = ui.boxOf(id);
+            assert.ok(box, `${where}: stands`);
+            assert.ok(box.height >= 44, `${where}: a finger's height`);
+            assert.ok(clearOfStick(box, width, height), `${where}: off the stick`);
+            const arc = arcOf(width, height).box;
+            assert.ok(!meets(box, arc), `${where}: off the arc`);
+            const prompt = ui.boxOf(PROMPT_ID);
+            if (using) assert.ok(prompt && !meets(box, prompt), `${where}: clear of the use prompt`);
+          }
+      }
   }));

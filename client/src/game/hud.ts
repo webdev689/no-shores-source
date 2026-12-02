@@ -360,6 +360,9 @@ export class Hud {
       !(besides.banner && besides.banner !== 'next' && width < 1024) &&
       this.tasks.node(view, clock, still, menuOpen ? ui.boxOf('gear-foot') : null);
     const notices = noticesNode(ui, view, this.noticeStack.rows, clock, still);
+    // A phone's offers stand where the use prompt does, over it while it shows (`offerNode`).
+    const prompted = phone && !this.quiet && this.usePrompt.showing ? ui.boxOf(PROMPT_ID) : null;
+    const rise = prompted ? prompted.height + 8 : 0;
     const children: Child[] = [
       shade > 0 && {
         width: 'grow',
@@ -422,8 +425,10 @@ export class Hud {
             },
           },
       !phone && statusNode(view, this.status),
-      this.wheel !== null && offerNode(ui, 'hud:wheel', withKey(this.wheel, 'use'), () => this.wheelWanted()),
-      !this.quiet && this.passage !== null && offerNode(ui, 'hud:passage', this.passage, () => this.passageWanted()),
+      this.wheel !== null && offerNode(ui, 'hud:wheel', withKey(this.wheel, 'use'), () => this.wheelWanted(), rise),
+      !this.quiet &&
+        this.passage !== null &&
+        offerNode(ui, 'hud:passage', this.passage, () => this.passageWanted(), rise),
       this.panel && shipPanelNode(ui, this.panel, () => this.manageWanted()),
       // Under the menu, death's words and the veil, which cover them.
       fight,
