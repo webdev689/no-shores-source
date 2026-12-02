@@ -474,9 +474,13 @@ function controlsNode({ ui, room, sizes }: PlainContext, rebinding: Rebinding): 
   const rail = sizes.name > 1 ? RAIL_WIDE + 20 : RAIL + 14;
   // Stacked (a phone), the panel has the whole width, inside its narrower padding.
   const inside = Math.max(0, room.width < STACK_BELOW ? room.width - 2 * 14 - 4 : room.width - rail - 2 * 24 - 4);
-  const { node: pace, chosen } = choice(ui, DIALOGUE_LIST, dialoguePace(), PACES);
+  // A phone's line waits for a tap.
+  const paces = PHONE.on
+    ? PACES.map((pace) => (pace.value === 'click' ? { ...pace, words: 'Tap to continue' } : pace))
+    : PACES;
+  const { node: pace, chosen } = choice(ui, DIALOGUE_LIST, dialoguePace(), paces);
   if (chosen !== dialoguePace()) setDialoguePace(chosen === 'auto' ? 'auto' : 'click');
-  const paceSaid = PACES.find((option) => option.value === chosen)?.words ?? chosen;
+  const paceSaid = paces.find((option) => option.value === chosen)?.words ?? chosen;
   return column(
     [
       headingNode('Dialogue'),

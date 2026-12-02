@@ -1,5 +1,6 @@
 // What the sheet of every control and Settings' Controls show on a phone in place of keys to bind: the phone's touch
 // controls in their groups, each a gesture beside what it does, as the sheet's rows stand. A phone binds nothing.
+import { PHONE } from '../player/phone.ts';
 import type { Node } from '../ui/node.ts';
 import { INK, words } from './gearNodes.ts';
 
@@ -9,44 +10,50 @@ interface TouchGroup {
   readonly rows: readonly (readonly [string, string])[];
 }
 
-export const TOUCH_GROUPS: readonly TouchGroup[] = [
-  {
-    name: 'On foot',
-    rows: [
-      ['Stick', 'Thumb low on the left: walk, and run past its rim'],
-      ['Tap', 'Swing; with a bow or gun drawn, fire at the foe it aims at'],
-      ['Tap a person, door or thing', 'Use it'],
-      ['Hold', 'Guard; the moment you press times the parry. With a bow, draw'],
-      ['Swipe', 'Dodge that way'],
-      ['Buttons by the right thumb', 'Cast the Tenets and the Anima, and drink'],
-      ['Tap while someone speaks', 'Move the line on'],
-    ],
-  },
-  {
-    name: 'At sea',
-    rows: [
-      ['Stick', 'At the helm: steer and sail'],
-      ['Tap the sea', 'Sail there'],
-      ['Hold, drag, let go', 'In a sea fight: bring the guns to bear, aim, fire'],
-    ],
-  },
-  {
-    name: 'Windows and maps',
-    rows: [
-      ['Tap', 'Press'],
-      ['Drag', 'Scroll a list or move a map; a flick carries on'],
-      ['Two fingers', 'Pinch a map closer or farther'],
-      ['Hold a while', 'An item’s details'],
-    ],
-  },
-];
+/** The phone's controls in their groups, laid for the left hand where `left` (the stick on the right). */
+export function touchGroups(left: boolean): readonly TouchGroup[] {
+  const [stick, buttons] = left ? ['right', 'left'] : ['left', 'right'];
+  return [
+    {
+      name: 'On foot',
+      rows: [
+        ['Stick', `Thumb low on the ${stick}: walk, and run past its rim`],
+        ['Tap', 'Swing; with a bow or gun drawn, fire at the foe it aims at'],
+        ['Tap a person, door or thing', 'Use it'],
+        ['Hold', 'Guard, raised a moment after the finger lands; that moment times the parry. With a bow, draw'],
+        ['Swipe', 'Dodge that way'],
+        [`Buttons by the ${buttons} thumb`, 'Cast the Tenets and the Anima, and drink'],
+        ['Tap while someone speaks', 'Move the line on'],
+      ],
+    },
+    {
+      name: 'At sea',
+      rows: [
+        ['Stick', 'At the helm: steer and sail'],
+        ['Tap the sea', 'Sail there'],
+        ['Hold, drag, lift', 'In a sea fight: bring the guns to bear, aim, fire'],
+      ],
+    },
+    {
+      name: 'Windows and maps',
+      rows: [
+        ['Tap', 'Press'],
+        ['Drag', 'Scroll a list or move a map; a flick carries on'],
+        ['Two fingers', 'Pinch a map closer or farther'],
+        ['Hold a while', 'An item’s details'],
+      ],
+    },
+  ];
+}
 
-/** The phone's controls in as many columns as `room` pixels holds at `width` each, the words at `size`. */
+/** The phone's controls in as many columns as `room` pixels holds at `width` each, the words at `size`, laid for the
+ *  hand the player chose. */
 export function touchColumns(size: number, room: number, width = 360): Node[] {
+  const groups = touchGroups(PHONE.left);
   const column = Math.min(width * size, room);
-  const count = Math.max(1, Math.min(TOUCH_GROUPS.length, Math.floor((room + 24 * size) / (column + 24 * size))));
+  const count = Math.max(1, Math.min(groups.length, Math.floor((room + 24 * size) / (column + 24 * size))));
   const columns: TouchGroup[][] = Array.from({ length: count }, () => []);
-  TOUCH_GROUPS.forEach((group, index) => columns[index % count]?.push(group));
+  groups.forEach((group, index) => columns[index % count]?.push(group));
   return columns.map((groups) => ({
     direction: 'column',
     width: column,

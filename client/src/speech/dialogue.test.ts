@@ -5,7 +5,7 @@ import { TONES } from '../plus/tones.ts';
 import { Stack } from '../ui/stack.ts';
 import { FAKE_FACE, byId, fakeInterface, laidOf, nodesOf, phoneMisfits, wordsOf } from '../ui/uiForTests.ts';
 import { layout } from '../ui/layout.ts';
-import { repliesNode } from './replies.ts';
+import { repliesHeard, repliesNode } from './replies.ts';
 import type { Node } from '../ui/node.ts';
 import { castOf } from './cast.ts';
 import { DialogueBox, continueDialogue, dialogueNode, dialogueWaits, speaking, typedSpans } from './dialogue.ts';
@@ -209,4 +209,21 @@ test("on a phone held sideways the box and its replies stand whole at the view's
   assert.deepEqual(phoneMisfits(laid, width, height), []);
   const box = laid.find((each) => each.node.role === 'window')?.box;
   assert.equal(box && box.y + box.height, height - 8);
+});
+
+test('on a phone the replies carry no numbers, keys a phone has not; elsewhere each keeps its number', () => {
+  const replies = ['Who are you?', 'Where is the rack?'].map((say) => ({ say, asked: false }));
+  const shown = (thumbs: number): string[] => {
+    const box = new DialogueBox(new Stack(), () => null);
+    const { ui } = fakeInterface(390, 844);
+    ui.thumbs = thumbs;
+    void box.choose([{ who: 'stranger', say: 'Well?' }], read, replies);
+    for (let tries = 0; tries < 4 && !box.choosing; tries++) box.advance();
+    const words = wordsOf(laidOf(box.node(ui) as Node, 390, 844));
+    box.remove();
+    return words.filter((word) => /^\d$/.test(word));
+  };
+  assert.deepEqual(shown(44), [], 'a phone: no numbers');
+  assert.deepEqual(shown(0), ['1', '2'], 'the PC: numbered');
+  assert.equal(repliesHeard(replies, false), 'Replies: Who are you?. Where is the rack?.');
 });

@@ -23,7 +23,7 @@ test("on a phone the sheet of every control shows the phone's touches, binding n
       step();
       step();
       const shown = wordsOf(ui.laid);
-      for (const gesture of ['Stick', 'Swipe', 'Hold, drag, let go', 'Two fingers']) assert.ok(shown.includes(gesture));
+      for (const gesture of ['Stick', 'Swipe', 'Hold, drag, lift', 'Two fingers']) assert.ok(shown.includes(gesture));
       assert.equal(ui.boxOf('controls:reset'), null, 'nothing to reset');
       assert.deepEqual(phoneMisfits(ui.laid, width, height), []);
     }
@@ -40,4 +40,38 @@ test('on the PC the sheet binds keys as before', () => {
   step(() => ({ width: 'grow', height: 'grow', children: [sheet.node(ui, { width: 1280, height: 720, big: false })] }));
   assert.ok(ui.boxOf('controls:reset'));
   assert.ok(!wordsOf(ui.laid).includes('Swipe'));
+});
+
+test("the phone's sheet follows Left-handed and says when the guard rises, as the touches read it", () => {
+  PHONE.on = true;
+  try {
+    const shown = (left: boolean): string[] => {
+      PHONE.left = left;
+      const sheet = new ControlsSheet();
+      const { ui } = fakeInterface(390, 844);
+      ui.thumbs = 44;
+      const step = () => {
+        ui.frame({ width: 390, height: 844, scale: 1 }, [], 1 / 60);
+        ui.draw({ width: 'grow', height: 'grow', children: [sheet.node(ui, { width: 390, height: 844, big: false })] });
+      };
+      sheet.toggle();
+      step();
+      step();
+      return wordsOf(ui.laid);
+    };
+    const right = shown(false);
+    assert.ok(right.includes('Thumb low on the left: walk, and run past its rim'));
+    assert.ok(right.includes('Buttons by the right thumb'));
+    const left = shown(true);
+    assert.ok(left.includes('Thumb low on the right: walk, and run past its rim'), 'the stick on the right');
+    assert.ok(left.includes('Buttons by the left thumb'));
+    const hold = left.find((line) => line.startsWith('Guard'));
+    assert.equal(
+      hold,
+      'Guard, raised a moment after the finger lands; that moment times the parry. With a bow, draw',
+      'not as the finger lands',
+    );
+  } finally {
+    [PHONE.on, PHONE.left] = [false, false];
+  }
 });

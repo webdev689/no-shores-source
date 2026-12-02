@@ -21,7 +21,7 @@ import { promptChip } from './usePrompt.ts';
 import { noticeNode } from './obtained.ts';
 
 /** What a phone names a control by, if anything: how a finger does it. */
-const TOUCH_WORDS = new Set(['Tap', 'Hold', 'Swipe', 'Drag', 'Stick', 'Full stick', 'Let go']);
+const TOUCH_WORDS = new Set(['Tap', 'Hold', 'Swipe', 'Drag', 'Stick', 'Full stick', 'Lift']);
 /** A word that names a key or a pad's button. */
 const KEYISH = /^(?:[A-Z0-9]|Esc|Enter|Space|Shift|Ctrl|Alt|Tab|LB|RB|LT|RT|Start|View|pad:.*|.*(?:arrow|button))$/;
 

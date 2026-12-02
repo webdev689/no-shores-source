@@ -143,7 +143,7 @@ export function legendLayer(map: () => HeldMap | null): (ui: Interface) => Child
     const [width, height] = [ui.size.width / ui.inward, ui.size.height / ui.inward];
     const band = mapBand(width, height);
     const { ink, sprite } = stageOf({ width, height, band });
-    const said = held.legend.shown ? 'Hide the legend' : 'Legend';
+    const said = held.legend.shown ? 'Hide the legend' : 'Show the legend';
     const press = pressNode(LEGEND_PRESS, said, 'button', '', 1);
     // Floated to the screen alone, so nothing round it takes the pointer from the map. Upright under the map's corner
     // on the side away from the stick; sideways, whose foot is the home bar's, beside the parchment that side, over

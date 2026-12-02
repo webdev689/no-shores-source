@@ -2,6 +2,7 @@
 // lowered, and the view of the world on the parchment panned, zoomed and picked. Nothing here draws; the held map's
 // view does.
 
+import { PHONE_INSET } from '../ui/safeArea.ts';
 import type { Difficulty } from './heldMap.ts';
 
 /** The voyage card's difficulties, easiest first. */
@@ -49,19 +50,19 @@ export interface Rect {
   readonly height: number;
 }
 
-/** The parchment on a phone held upright: at least nearly the screen's width, and its torn sides kept this far, CSS
- *  pixels, inside the view's edges. */
-const UPRIGHT = { width: 0.98, margin: 8 } as const;
+/** The parchment on a phone held upright: at least nearly the screen's width, and its torn sides kept a window's
+ *  inset (`PHONE_INSET`) inside the view's edges. */
+const UPRIGHT = { width: 0.98, margin: PHONE_INSET } as const;
 
-/** The painting's rectangle on a screen and the map's within its parchment, the parchment fitted first; on a phone
- *  held upright, its parchment over the `band` the phone gives it (`uprightStage`). */
-/** Where a held map's parchment stands down the view on a phone held upright, from under its top buttons to its stick's
- *  zone, CSS pixels (`mapBand`). */
+/** Where a held map's parchment stands down the view on a phone held upright, CSS pixels (`mapBand`): from under its
+ *  top buttons to over the thumbs' controls, past the top of the stick's zone. */
 export interface Band {
   readonly head: number;
   readonly foot: number;
 }
 
+/** The painting's rectangle on a screen and the map's within its parchment, the parchment fitted first; on a phone
+ *  held upright, its parchment over the `band` the phone gives it (`uprightStage`). */
 export function stageOf(viewport: { readonly width: number; readonly height: number; readonly band?: Band | null }): {
   readonly sprite: Rect;
   readonly ink: Rect;

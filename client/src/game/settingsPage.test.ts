@@ -454,3 +454,18 @@ test('online, Switch character stands beside Exit to Menu, held, leaving for the
   hold(page as unknown as ReturnType<typeof settingsAt>, SWITCH, 2);
   assert.equal(kept['noshores.characters.open'], 'test');
 });
+
+test('on a phone the dialogue waits for a tap, and Controls says so; a computer still clicks', () => {
+  const computer = settingsAt('controls');
+  computer.frame();
+  assert.match(computer.shows(), /Dialogue \| Click to continue/);
+  PHONE.on = true;
+  try {
+    const page = settingsAt('controls', null, fakePage().page, { width: 390, height: 844 });
+    page.frame();
+    assert.match(page.shows(), /Dialogue \| Tap to continue/);
+    assert.doesNotMatch(page.shows(), /Click/);
+  } finally {
+    PHONE.on = false;
+  }
+});

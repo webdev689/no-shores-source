@@ -14,6 +14,10 @@ export interface Insets {
 
 export const NO_INSETS: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
 
+/** How far in from the safe area a window's frame and a held map's parchment stand on a phone, CSS px: windows want
+ *  the room, so less than the HUD's edge. */
+export const PHONE_INSET = 8;
+
 /** The stand-in insets the address asks for (`insets=top,right,bottom,left`), or null. */
 export function insetsAsked(search: string): Insets | null {
   const asked = new URLSearchParams(search).get('insets')?.split(',').map(Number);

@@ -150,8 +150,8 @@ export class RoomConnection implements RoomLink {
   joins = 1;
   /** Whether a new socket is being tried after the last closed. */
   private retrying = false;
-  /** When the link went quiet, by the page's clock; null while the room is heard. */
-  private quietSince: number | null = null;
+  /** The wait that lets a quiet socket go (`dropQuiet`); null while the room is heard. */
+  private quietTimer: ReturnType<typeof setTimeout> | null = null;
   /** A quiet socket let go, whose late close is no news. */
   private letGo: WebSocket | null = null;
   /** Lets go of the wait's listeners for the page coming back to the front or the network coming back. */
@@ -255,6 +255,7 @@ export class RoomConnection implements RoomLink {
   private watch(socket: WebSocket): void {
     socket.addEventListener('message', () => {
       if (socket === this.socket) this.unheard = 0;
+      this.heardAgain();
     });
     socket.addEventListener('close', (event) => {
       if (socket !== this.socket || this.closed || socket === this.letGo) return;
@@ -269,20 +270,32 @@ export class RoomConnection implements RoomLink {
 
   /** Whether the link is joining the room again: a new socket tried after the last closed, or the room quiet so long
    *  that it shows (the "Reconnecting…" veil) and, past `QUIET_DROP_MS`, its socket is let go and the rejoin begins. */
+  /** Whether the link is joining the room again: a new socket tried after the last closed, or, on a watched link, the
+   *  room quiet (the "Reconnecting…" veil shows at once; `quietTimer` lets the socket go past `QUIET_DROP_MS`). */
   get rejoining(): boolean {
-    if (this.retrying) return true;
-    if (this.closed || !QUIET_LINK.watched || !this.quiet) {
-      this.quietSince = null;
-      return false;
-    }
-    const now = Date.now();
-    this.quietSince ??= now;
-    if (now - this.quietSince < QUIET_DROP_MS) return true;
-    this.quietSince = null;
+    return this.retrying || (!this.closed && QUIET_LINK.watched && this.quiet);
+  }
+
+  /** Starts the quiet socket's wait once the link goes quiet, unless one runs already. */
+  private watchQuiet(): void {
+    if (this.quietTimer !== null || !this.quiet) return;
+    this.quietTimer = setTimeout(() => this.dropQuiet(), QUIET_DROP_MS);
+  }
+
+  /** Stops the quiet socket's wait, the room heard again. */
+  private heardAgain(): void {
+    if (this.quietTimer === null || this.quiet) return;
+    clearTimeout(this.quietTimer);
+    this.quietTimer = null;
+  }
+
+  /** Lets a socket quiet for `QUIET_DROP_MS` go and starts the rejoin, on a watched link still quiet. */
+  private dropQuiet(): void {
+    this.quietTimer = null;
+    if (this.closed || this.retrying || !QUIET_LINK.watched || !this.quiet) return;
     this.letGo = this.socket;
     this.socket.close();
     this.retry();
-    return true;
   }
 
   /** Tries the room again after a wait, the waits growing with each try that fails. */
@@ -357,6 +370,7 @@ export class RoomConnection implements RoomLink {
   /** The room's word on how many messages it has taken from `socket`, kept while it is the link's. */
   private took(socket: WebSocket, messages: number): void {
     if (socket === this.socket) this.taken = messages;
+    this.heardAgain();
   }
 
   /** The room's word on the player's gear: its trim and arms kept, and the whole handed on. */
@@ -371,6 +385,7 @@ export class RoomConnection implements RoomLink {
     if (this.rejoining || this.socket.readyState !== WebSocket.OPEN) return;
     this.socket.send(bytes);
     [this.unheard, this.sent] = [this.unheard + 1, this.sent + 1];
+    this.watchQuiet();
   }
 
   /** Whether the room has gone unheard for `UNHEARD_MOST` messages, or, though it speaks, has taken that many fewer
@@ -400,6 +415,7 @@ export class RoomConnection implements RoomLink {
   close(): void {
     this.closed = true;
     if (this.waiting !== null) clearTimeout(this.waiting);
+    if (this.quietTimer !== null) clearTimeout(this.quietTimer);
     this.back?.abort();
     this.socket.close();
   }

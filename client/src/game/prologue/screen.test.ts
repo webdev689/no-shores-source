@@ -202,7 +202,7 @@ test("on a phone held sideways a prompt's words keep between the stick's ring an
       const clock = { now: 0 };
       const screen = new Screen(stack, { style: { touchAction: '' } } as never, () => clock.now);
       const { ui } = fakeInterface(width, height);
-      screen.showPrompt('Drag to turn them, let go to fire');
+      screen.showPrompt('Drag to turn them, lift to fire');
       clock.now = 2;
       const laid = laidOf(stack.node(ui), width, height);
       const words = laid.filter((each) => each.node.text);

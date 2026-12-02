@@ -25,7 +25,7 @@ const LESSON_KEYS: Readonly<Record<string, string>> = {
   'use:dye': 'character',
 };
 /** Where a phone does a lesson's act by other touches than the PC's controls name: the guns held, dragged to aim and
- *  let go to fire. */
+ *  a finger lifted to fire. */
 const PHONE_LESSON_KEYS: Readonly<Record<string, string>> = { 'sail:fire': 'aim / Drag / fire' };
 
 /** The lesson's act a goal asks, `ride:gallop` and so on; none for a goal with no act. */
