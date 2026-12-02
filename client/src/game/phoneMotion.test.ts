@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { PLAYED, Screen } from '../cinema/screen.ts';
 import { HeldMap } from '../heldmap/heldMap.ts';
+import { LEGEND_PLAYED } from '../heldmap/mapLegend.ts';
 import { NO_TOUCH, type TouchRead } from '../player/touch.ts';
 import { Stack } from '../ui/stack.ts';
 import { fakeInterface, laidOf } from '../ui/uiForTests.ts';
@@ -106,15 +107,25 @@ test('a tap, a hold and a swipe leave three marks told apart, each one picture a
     assert.equal(MARK_INK.streak, '#fffaf0');
   }));
 
-test('under reduced motion the held map appears without rising and goes without sinking', () => {
+test("under reduced motion a phone's held map appears without rising; a computer's as before", () => {
   const advance = (HeldMap.prototype as unknown as { advance: (dt: number) => number | null }).advance;
-  for (const reduced of [true, false])
-    withMotion(reduced, () => {
-      const map = { phase: { kind: 'opening', t: 0 }, press: null, lowered: () => undefined };
-      const lift = advance.call(map, 1 / 60);
-      if (reduced) assert.deepEqual([lift, map.phase.kind], [1, 'open']);
-      else assert.ok((lift ?? 1) < 0.5, `it rises: ${lift}`);
-    });
+  const was = LEGEND_PLAYED.byPhone;
+  try {
+    for (const [reduced, phone] of [
+      [true, true],
+      [false, true],
+      [true, false],
+    ])
+      withMotion(reduced, () => {
+        LEGEND_PLAYED.byPhone = phone;
+        const map = { phase: { kind: 'opening', t: 0 }, press: null, lowered: () => undefined };
+        const lift = advance.call(map, 1 / 60);
+        if (reduced && phone) assert.deepEqual([lift, map.phase.kind], [1, 'open']);
+        else assert.ok((lift ?? 1) < 0.5, `it rises: ${lift}`);
+      });
+  } finally {
+    LEGEND_PLAYED.byPhone = was;
+  }
 });
 
 test("on a phone the story's lesson prompt breathes no lower than 80%; a computer's as before", () => {

@@ -191,16 +191,17 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   at a touch, for full screen where the browser grants it (an iPhone's way is the home screen: the page opens full
   screen from there, with no overscroll, tap flash, selection or held-finger menu). A page that will play as a phone
   holds its touches from its start, and until the first frame shows the game's name and "Loading" from its own
-  background. The page keeps one history entry of its own: Back (the button or the edge's swipe) closes what is open as
-  Escape does (a window, the chat, a held map, the dungeon's map, the sheet) and with nothing open does nothing; it
-  never leaves the game. A link quiet past its mark (`quiet`) shows "Reconnecting…", and after 5 s quiet its socket is
-  let go and the rejoin begins, as after a close (any device). A room waiting to rejoin tries at once when the page
-  comes back to the front or the network comes back. A lost graphics device starts the game again by itself while the
-  page shows, at most once a minute (kept in the page's session); otherwise the words say a tap starts it, and one
-  does; the screen may sleep again. A phone starts with half the
-  grass and no shadows until the player chooses in Settings, and Auto's resolution starts the scene at two device
-  pixels a CSS pixel at most (`autoStart`: two thirds on a screen of three), raised from there as the GPU keeps up.
-  The sun's shadow maps are made full only while shadows are cast (`ShadowMap.update`), so a phone's default spares
+  background. From its first touch the page keeps a history entry of its own (pushed again at the next touch once Back
+  has taken it, as a browser may skip one pushed without a touch): Back (the button or the edge's swipe) closes what is
+  open as Escape does (a window, the chat, a held map, the dungeon's map, the sheet) and with nothing open does nothing;
+  it never leaves the game. A link quiet past its mark (`quiet`) shows "Reconnecting…", and after 5 s quiet its socket
+  is let go and the rejoin begins, as after a close (`QUIET_LINK`; a computer's link is as it was). A room waiting to
+  rejoin tries at once when the page comes back to the front or the network comes back. A lost graphics device starts
+  the game again by itself while the page shows (lost while put away, as it shows again), at most once a minute (kept in
+  the page's session); otherwise the words say a tap starts it, and one does; the screen may sleep again. A phone starts
+  with half the grass and no shadows until the player chooses in Settings, and Auto's resolution starts the scene at two
+  device pixels a CSS pixel at most (`autoStart`: two thirds on a screen of three), raised from there as the GPU keeps
+  up. The sun's shadow maps are made full only while shadows are cast (`ShadowMap.update`), so a phone's default spares
   their 33.6 MB. A biome's plants' pictures (`floraArray`: five 1024 px layers, albedo and normal, 55.9 MB) start on a
   phone at their sheet's second level, 512 px, 14.0 MB.
 - **Put away and back.** As a phone's page hides, every finger, key and drawn button held is let go (`Input`), the

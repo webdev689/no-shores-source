@@ -75,6 +75,9 @@ export const HELD_MS = 60_000;
 /** How long a link may stay quiet (`quiet`) before its socket is taken for lost, milliseconds: a phone's network gone
  *  silent (a tunnel, a lift, a mast's hand-over) can leave the socket open but dead, closing only long after. */
 export const QUIET_DROP_MS = 5_000;
+/** Whether a quiet link shows as rejoining and is let go after `QUIET_DROP_MS`: while the game plays as a phone, whose
+ *  network goes silent on the move (`startPhone`); a computer's stands as it did. */
+export const QUIET_LINK = { watched: false };
 
 /** Seconds before the next try to rejoin, after `tries` tries since a join last held: 1, 2, 4, 8,
  *  then 15 at most. */
@@ -268,7 +271,7 @@ export class RoomConnection implements RoomLink {
    *  that it shows (the "Reconnecting…" veil) and, past `QUIET_DROP_MS`, its socket is let go and the rejoin begins. */
   get rejoining(): boolean {
     if (this.retrying) return true;
-    if (this.closed || !this.quiet) {
+    if (this.closed || !QUIET_LINK.watched || !this.quiet) {
       this.quietSince = null;
       return false;
     }

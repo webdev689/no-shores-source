@@ -141,7 +141,9 @@ test("on a phone Back closes what is open through the game and never leaves the 
     const page = Object.assign(Object.create(PageHost.prototype) as object, {
       ...host,
       phone: false,
-      backKept: false,
+      touched: true,
+      backEntry: 'none',
+      backHeard: false,
       post: (message: unknown) => posted.push(message),
     });
     const ask = (message: unknown) =>
@@ -154,9 +156,16 @@ test("on a phone Back closes what is open through the game and never leaves the 
     window.dispatchEvent(new Event('popstate'));
     assert.equal(pushed.length, 2, 'Back took it, and it is put back');
     assert.deepEqual(posted, [{ kind: 'back' }], 'and the game is told');
+    const keep = () => (PageHost.prototype as unknown as { keepBack(): void }).keepBack.call(page);
+    keep();
+    assert.equal(pushed.length, 3, 'put back by Back alone, it is pushed again at the next touch');
+    keep();
+    assert.equal(pushed.length, 3, 'and only once');
     ask({ kind: 'phone', on: false });
     window.dispatchEvent(new Event('popstate'));
     assert.deepEqual(posted, [{ kind: 'back' }], "no longer a phone, Back is the browser's again");
+    ask({ kind: 'phone', on: true });
+    assert.equal(pushed.length, 4, 'a phone again, its entry is pushed again');
   } finally {
     restore();
   }
@@ -238,6 +247,23 @@ test('a phone whose graphics device is lost starts again by itself once a minute
     assert.equal(reloads, 3, 'a minute on, by itself again');
     stop(false, true);
     assert.equal(body.textContent, 'The graphics device was lost (gone).', "a computer's words as before");
+    // Lost while put away, it starts again as the page shows.
+    now += 61_000;
+    const doc = (globalThis as unknown as { document: { hidden: boolean } }).document;
+    doc.hidden = true;
+    const away = {
+      phone: true,
+      ended: false,
+      touched: false,
+      audio: { close: () => undefined },
+      worker: { terminate: () => undefined },
+      post: () => undefined,
+    };
+    PageHost.prototype.stop.call(away as unknown as PageHost, 'lost', true);
+    assert.equal(reloads, 3, 'not while hidden');
+    doc.hidden = false;
+    (PageHost.prototype as unknown as { shown(): void }).shown.call(away);
+    assert.equal(reloads, 4, 'but as it shows again');
   } finally {
     Date.now = realNow;
     sendPhoneFrom(null as never);

@@ -48,7 +48,7 @@ import { MapRegions } from './mapRegions.ts';
 import { type KeyPlace, keySize, landUnder } from './mapKey.ts';
 import { handsCover, layOut, type Lettering, letterScale, shipRoomLost } from './mapLayout.ts';
 import { dotInks, fontOf, HOSTILE_HALF, isleInks } from './mapLetters.ts';
-import { MapLegend } from './mapLegend.ts';
+import { LEGEND_PLAYED, MapLegend } from './mapLegend.ts';
 import { type MapWater, type MapWaters } from './watersWash.ts';
 import type { MapRegion } from '../overworld/regions.ts';
 import { motionReduced } from '../plus/kit.ts';
@@ -502,7 +502,7 @@ export class HeldMap {
     const phase = this.phase;
     if (phase.kind === 'closed') return null;
     if (phase.kind === 'open') return 1;
-    const t = phase.t + (motionReduced() ? OPEN_S + CLOSE_S : dt); // under reduced motion it neither rises nor sinks
+    const t = phase.t + (motionReduced() && LEGEND_PLAYED.byPhone ? OPEN_S + CLOSE_S : dt); // a phone's, held still
     if (phase.kind === 'opening') {
       this.phase = t >= OPEN_S ? { kind: 'open' } : { kind: 'opening', t };
       return raised(t / OPEN_S);

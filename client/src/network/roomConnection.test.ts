@@ -8,6 +8,7 @@ import {
   ELSEWHERE,
   HELD_MS,
   QUIET_DROP_MS,
+  QUIET_LINK,
   RoomConnection,
   SHUT,
   type Snapshot as RoomSnapshot,
@@ -359,8 +360,19 @@ test('a room out of reach is told in words, its address kept for the console', a
   await assert.rejects(opening, { message: 'the room could not be reached' });
 });
 
+test("a computer's quiet link stays as it was: no rejoin shown and its socket kept", async (context: TestContext) => {
+  context.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  QUIET_LINK.watched = false;
+  const { connection, sockets } = await joined(3);
+  for (let sent = 0; sent < UNHEARD_MOST; sent++) connection.send(new Uint8Array([1]));
+  context.mock.timers.tick(QUIET_DROP_MS * 2);
+  assert.deepEqual([connection.quiet, connection.rejoining, sockets.length], [true, false, 1]);
+});
+
 test('a network gone silent with its socket open shows the rejoin once quiet, and lets the socket go after 5 s', async (context: TestContext) => {
   context.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  QUIET_LINK.watched = true;
+  context.after(() => void (QUIET_LINK.watched = false));
   const { connection, sockets } = await joined(3);
   for (let sent = 0; sent < UNHEARD_MOST; sent++) connection.send(new Uint8Array([1]));
   assert.deepEqual([connection.quiet, connection.rejoining], [true, true], 'quiet, the veil shows at once');
@@ -381,6 +393,8 @@ test('a network gone silent with its socket open shows the rejoin once quiet, an
 
 test('a room heard again before 5 s quiet keeps its socket', async (context: TestContext) => {
   context.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  QUIET_LINK.watched = true;
+  context.after(() => void (QUIET_LINK.watched = false));
   const { connection, sockets } = await joined(3);
   for (let sent = 0; sent < UNHEARD_MOST; sent++) connection.send(new Uint8Array([1]));
   assert.equal(connection.rejoining, true);
