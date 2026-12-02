@@ -7,15 +7,35 @@ import { faceNormal, type Vector } from './vector.ts';
 type Range = readonly number[];
 type Corners = readonly (readonly number[])[];
 
-/** The solids, each laid by `quad` and `tri`. */
-export function solidsOf(quad: Face, tri: Face) {
-  /** A box over the three ranges, but the faces `skip` names ('bottom', 'top', '-x', '+x', '-z', '+z'). */
+/**
+ * The solids, each laid by `quad` and `tri`. `closed` solids (a prop's) close their undersides too: a box its bottom
+ * unless told to skip it, and a gable, a pyramid, a prism and a wedge their bases, so a roof over open ground or a
+ * piece standing proud of a slope shows its underside from below, not the sky through it. A building's stand on
+ * their floors and leave theirs open.
+ */
+export function solidsOf(quad: Face, tri: Face, closed = false) {
+  /** The underside over the x and z ranges at `y`, facing down. */
+  function underside(picture: readonly number[], [fromX, toX]: Range, y: number, [fromZ, toZ]: Range): void {
+    if (!closed) return;
+    quad(
+      picture,
+      [
+        [fromX, y, fromZ],
+        [toX, y, fromZ],
+        [toX, y, toZ],
+        [fromX, y, toZ],
+      ],
+      [0, -1, 0],
+    );
+  }
+  /** A box over the three ranges, but the faces `skip` names ('bottom', 'top', '-x', '+x', '-z', '+z'); unless
+   *  `closed`, its bottom is skipped unless `skip` is given. */
   function box(
     picture: readonly number[],
     spanX: Range,
     spanY: Range,
     spanZ: Range,
-    skip: readonly string[] = ['bottom'],
+    skip: readonly string[] = closed ? [] : ['bottom'],
   ): void {
     const [fromX, toX] = spanX,
       [fromY, toY] = spanY,
@@ -130,6 +150,7 @@ export function solidsOf(quad: Face, tri: Face) {
     }
     if (top && taper > 1e-6)
       for (let k = 1; k < sides - 1; k++) tri(picture, [high[0], high[k + 1], high[k]], [0, 1, 0]);
+    if (closed) for (let k = 1; k < sides - 1; k++) tri(picture, [low[0], low[k], low[k + 1]], [0, -1, 0]);
   }
   /** A gable over the x and z ranges: its eaves at the low y, its ridge at the high y along x (`ridge` 'x') or z;
    *  its two slopes and its ends, the ends in `ends`. */
@@ -193,6 +214,7 @@ export function solidsOf(quad: Face, tri: Face) {
         [midX, toY, fromZ],
       ]);
     }
+    underside(picture, spanX, fromY, spanZ);
   }
   /** A four-sided pyramid over the x and z ranges from the low y to its point at the high y. */
   function pyramid(picture: readonly number[], spanX: Range, spanY: Range, spanZ: Range): void {
@@ -204,6 +226,7 @@ export function solidsOf(quad: Face, tri: Face) {
     tri(picture, [[toX, fromY, toZ], [toX, fromY, fromZ], apex]);
     tri(picture, [[toX, fromY, fromZ], [fromX, fromY, fromZ], apex]);
     tri(picture, [[fromX, fromY, fromZ], [fromX, fromY, toZ], apex]);
+    underside(picture, spanX, fromY, spanZ);
   }
   /** A wedge over the x and z ranges: its high edge at the high y along the low z, its low edge on the low y along
    *  the high z (a ramp, a ledger's lid). */
@@ -245,6 +268,7 @@ export function solidsOf(quad: Face, tri: Face) {
       ],
       [1, 0, 0],
     );
+    underside(picture, spanX, fromY, spanZ);
   }
   /** A prism lying along x (`axis` 'x') from `from` to `to` about (middleY, middleAcross), middleAcross its z, or
    *  along z, middleAcross its x: `sides` corners on an ellipse of radii radiusY and radiusAcross, its two ends

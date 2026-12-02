@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { countingGpu } from '../gpuForTests.ts';
-import { CLIPMAP_LEVELS, clipmapLevels } from './clipmap.ts';
+import { CLIPMAP_LEVELS, clipmapLevels, MORPH_WGSL } from './clipmap.ts';
+import { SHADER } from './terrainShader.ts';
 import { TerrainView } from './terrainView.ts';
 
 test('a view with no ground read yet draws every ring whole, culling none', () => {
@@ -23,4 +24,13 @@ test('a view with no ground read yet draws every ring whole, culling none', () =
   };
   view.drawInto(pass as unknown as GPURenderPassEncoder);
   assert.deepEqual(drawn, [{ rings: CLIPMAP_LEVELS, first: 0 }]);
+});
+
+test("the terrain's vertices slide by their distance from the eye, as morphOf says, not from their ring's middle", () => {
+  const vertex = SHADER.slice(SHADER.indexOf('fn vertex_main'), SHADER.indexOf('fn fragment_main'));
+  assert.match(
+    vertex,
+    /let morph = morph_of\(view\.lattice\.xy \+ \(first\.xy \+ grid \* first\.z\) \* view\.lattice\.z,/,
+  );
+  assert.ok(SHADER.includes(MORPH_WGSL));
 });
