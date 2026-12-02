@@ -117,3 +117,25 @@ test("on a phone Settings' every tab and the Compendium's every book stand in th
 test('the PC draws its presses as sized, a thumb asked only on a phone', () => {
   assert.equal(new Interface(fakeInterface().ui.renderer).thumbs, 0);
 });
+
+test("on a phone every tab's name keeps its tab's inner margin, none reworded", () => {
+  for (const [width, height] of PHONES) {
+    const { ui, open } = phoneMenu(width, height);
+    open('character');
+    for (const tab of TABS) {
+      const box = ui.boxOf(`tab-${tab}`);
+      assert.ok(box, `${width}x${height}: ${tab} laid`);
+      const name = ui.laid.find(
+        (each) =>
+          each.node.text?.words === tab.toUpperCase() &&
+          each.box.x >= box.x - 1 &&
+          each.box.x < box.x + box.width &&
+          each.box.y >= box.y &&
+          each.box.y < box.y + box.height,
+      );
+      assert.ok(name, `${width}x${height}: ${tab}'s name in its tab`);
+      const [left, right] = [name.box.x - box.x, box.x + box.width - (name.box.x + name.box.width)];
+      assert.ok(left >= 8 && right >= 8, `${width}x${height}: ${tab} has ${left} and ${right} px either side`);
+    }
+  }
+});

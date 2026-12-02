@@ -436,7 +436,7 @@ export function startGearWindow(
           : tabsNode(
               frame,
               shown,
-              (frame.boxOf('gear-top')?.width ?? layer.width - 64) - 36 - 60,
+              frame.boxOf('gear-top')?.width ?? layer.width - 64,
               layer,
               sizes.label,
               // The Compendium wears Destiny's diamond while a chapter found waits unread, or a title earned unseen.
@@ -446,6 +446,7 @@ export function startGearWindow(
         shown === 'journal'
           ? journal.hourglass(frame)
           : accountMark(frame, account, figure.picture, toAccount, sizes.ratio),
+        layer.width,
       ),
       // An item's page on a short screen takes the banner's room back, as every page does on a phone held sideways; a
       // station's crest holds what it shows.

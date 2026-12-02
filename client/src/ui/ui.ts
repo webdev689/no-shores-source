@@ -313,6 +313,8 @@ export class Interface {
       focused: (id) => this.focus === id,
       state: (laid) => (laid.node.id ? this.stateOf(laid.node.id, laid.node.disabled) : 'rest'),
       fieldScroll: this.fields.scroll,
+      // On a phone nothing behind a window reads through it.
+      solidWindows: this.thumbs > 0,
     });
     this.laid = laid;
     const { born, byId, secrets } = indexLaid(laid, this.born, this.clock, this.scrolls);

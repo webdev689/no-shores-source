@@ -27,6 +27,8 @@ export interface DrawState {
   readonly fieldScroll: Map<string, number>;
   /** How an entry is drawn in place of how it was laid, as a window unfolds (`windowMotion.ts`). */
   readonly motion?: ((laid: Laid) => Moved | undefined) | undefined;
+  /** Whether a window's ground lets nothing behind it through, as on a phone. */
+  readonly solidWindows?: boolean;
 }
 
 const SELECTION = 'rgba(243,207,106,0.35)';
@@ -158,7 +160,10 @@ export function drawLaid(ui: UiRenderer, laid: readonly Laid[], scale: number, s
         ui.quads,
         ui.tileTexels.bind(ui),
         node.role,
-        { box: device, scale, border: node.bevel ?? 2, state: node.state ?? state.state(each), fade },
+        {
+          ...{ box: device, scale, border: node.bevel ?? 2, state: node.state ?? state.state(each), fade },
+          solid: state.solidWindows,
+        },
         clip,
       ).look;
       ink.set(each, look.word);

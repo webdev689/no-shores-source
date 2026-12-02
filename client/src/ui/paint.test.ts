@@ -3,7 +3,9 @@ import { test } from 'node:test';
 import { BAND, FRAME_SIDE, framePixels, OUTSET } from '../plus/frame.ts';
 import { TONES } from '../plus/tones.ts';
 import { bevelPixels, grown, LOOKS, paint, type Tiles, without } from './paint.ts';
+import type { Node } from './node.ts';
 import { colourOf, QUAD_FLOATS, QuadList } from './quads.ts';
+import { fakeInterface } from './uiForTests.ts';
 
 /** Tiles laid side by side along one row, each asked for once. */
 function fakeTiles(): { tiles: Tiles; asked: string[] } {
@@ -117,4 +119,23 @@ test('a window wears its grain inside its border and the carved frame round it, 
   const corner = quads.at(-8);
   assert.deepEqual(corner?.box, [100 - OUTSET, 100 - OUTSET, BAND, BAND]);
   assert.equal(framePixels().length, FRAME_SIDE * FRAME_SIDE);
+});
+
+test("a window's ground lets nothing through on a phone, and stays glass elsewhere", () => {
+  const window: Node = { id: 'win', role: 'window', modal: true, width: 200, height: 100 };
+  for (const thumbs of [0, 44]) {
+    const { ui, step } = fakeInterface(390, 844);
+    ui.thumbs = thumbs;
+    // Unfolded whole.
+    for (let frame = 0; frame < 3; frame++) step(window, [], 1);
+    const grounds = quadsOf(ui.renderer.quads).filter(
+      (quad) => quad.box[2] === 196 && quad.box[3] === 96 && quad.texels.every((texel) => texel === 0),
+    );
+    const alphas = grounds.map((quad) => Number(quad.colour[3]?.toFixed(2)));
+    assert.deepEqual(
+      alphas,
+      [thumbs > 0 ? 1 : Number(colourOf(TONES.ground)[3].toFixed(2))],
+      `thumbs ${thumbs}: ${JSON.stringify(grounds)}`,
+    );
+  }
 });
