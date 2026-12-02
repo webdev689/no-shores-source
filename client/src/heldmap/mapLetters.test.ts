@@ -17,8 +17,10 @@ import {
   PARCHMENT,
   ROUTE,
   SEA_NAME,
+  SEA_NAME_PHONE,
 } from './mapLetters.ts';
 import { levelColour } from './watersWash.ts';
+import { PHONE } from '../player/phone.ts';
 
 /** A 2D context that records what is painted, each word 6 pixels a letter wide. */
 function recorder() {
@@ -279,4 +281,29 @@ test('a hostile ship is marked whole or not at all, a hull under a sail in the T
   const dot = calls.findIndex((call) => call.name === 'arc' && call.args[2] === DOT.radius);
   const arrow = calls.findLastIndex((call) => call.name === 'fill' && call.fillStyle === ROUTE);
   assert.ok(dot < slate && slate < arrow, 'over the dots, under the arrow');
+});
+
+test("on a phone a sea's name is less thinned, reaching 3:1 against the parchment; a computer's is as it was", () => {
+  const composed = (alpha: number) => {
+    const ink = [58, 40, 22];
+    const ground = [0, 2, 4].map((start) => Number.parseInt(PARCHMENT.slice(1 + start, 3 + start), 16));
+    return `#${ink
+      .map((channel, place) =>
+        Math.round(channel * alpha + (ground[place] ?? 0) * (1 - alpha))
+          .toString(16)
+          .padStart(2, '0'),
+      )
+      .join('')}`;
+  };
+  assert.ok(contrast(composed(Number(SEA_NAME_PHONE.match(/([\d.]+)\)$/)?.[1])), PARCHMENT) >= 3);
+  const was = PHONE.on;
+  PHONE.on = true;
+  try {
+    const { painter, calls } = recorder();
+    paintLettering(painter, { width: 800, height: 500 }, { x: 20, y: 18 }, 2, LETTERING);
+    assert.ok(calls.some((call) => call.name === 'fillText' && call.fillStyle === SEA_NAME_PHONE));
+    assert.equal(seaLetters(calls), '', "none in the computer's thinner ink");
+  } finally {
+    PHONE.on = was;
+  }
 });

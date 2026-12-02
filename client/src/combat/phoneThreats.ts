@@ -115,27 +115,61 @@ export function phoneThreatsOf(frame: HudFrame): ThreatMark[] {
 const svgOf = (side: number, body: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${side}" height="${side}" viewBox="0 0 ${side} ${side}">${body}</svg>`;
 
-/** A foe's mark: a red chevron pointing its way, as bright as near; winding up on the player, larger, gold in a red
- *  ring. */
+/** A foe's mark's colours: its red, and the dark outline that never fades with it, so even a far mark keeps its edge
+ *  against the world. */
+export const THREAT_INK = { red: '#ff5a4a', outline: 'rgba(0,0,0,0.85)' } as const;
+/** How faint the red of the farthest mark stands, so it still reads at 3:1 against its outline at night. */
+const RED_LEAST = 0.65;
+
+/** A foe's mark: a red chevron pointing its way, as bright as near, in a dark outline that stays whole; winding up on
+ *  the player, larger, gold in a red ring. */
 export function threatMarkNode(mark: ThreatMark): Node {
   const side = mark.winding ? THREAT.threat : THREAT.side;
   const head = `M${side * 0.2} ${side * 0.18} L${side * 0.88} ${side / 2} L${side * 0.2} ${side * 0.82} L${side * 0.38} ${side / 2}Z`;
-  const svg = mark.winding
-    ? svgOf(
-        side,
-        `<circle cx="${side / 2}" cy="${side / 2}" r="${side / 2 - 2}" fill="rgba(60,8,4,0.55)" stroke="#ff5a4a" stroke-width="2.5"/>` +
-          `<path d="${head}" fill="#ffd24a" stroke="rgba(0,0,0,0.7)" stroke-width="1.5" stroke-linejoin="round"/>`,
-      )
-    : svgOf(
-        side,
-        `<path d="${head}" fill="#ff5a4a" stroke="rgba(0,0,0,0.7)" stroke-width="2" stroke-linejoin="round"/>`,
-      );
+  const turn = (mark.angle * 180) / Math.PI;
+  const float = { to: 'screen', anchor: [0.5, 0.5], x: mark.x, y: mark.y, z: 1 } as const;
+  if (mark.winding)
+    return {
+      width: side,
+      height: side,
+      through: true,
+      picture: {
+        key: 'phone threat true',
+        source: {
+          svg: svgOf(
+            side,
+            `<circle cx="${side / 2}" cy="${side / 2}" r="${side / 2 - 2}" fill="rgba(60,8,4,0.55)" stroke="${THREAT_INK.red}" stroke-width="2.5"/>` +
+              `<path d="${head}" fill="#ffd24a" stroke="rgba(0,0,0,0.7)" stroke-width="1.5" stroke-linejoin="round"/>`,
+          ),
+        },
+        turn,
+      },
+      float,
+    };
+  const layer = (key: string, body: string, opacity: number): Node => ({
+    width: side,
+    height: side,
+    through: true,
+    opacity,
+    picture: { key, source: { svg: svgOf(side, body) }, turn },
+    float: { to: 'parent', z: key.endsWith('outline') ? 1 : 0 },
+  });
   return {
     width: side,
     height: side,
     through: true,
-    opacity: mark.winding ? 1 : mark.strength,
-    picture: { key: `phone threat ${mark.winding}`, source: { svg }, turn: (mark.angle * 180) / Math.PI },
-    float: { to: 'screen', anchor: [0.5, 0.5], x: mark.x, y: mark.y, z: 1 },
+    float,
+    children: [
+      layer(
+        'phone threat fill',
+        `<path d="${head}" fill="${THREAT_INK.red}"/>`,
+        RED_LEAST + ((1 - RED_LEAST) * (mark.strength - THREAT.faint)) / (1 - THREAT.faint),
+      ),
+      layer(
+        'phone threat outline',
+        `<path d="${head}" fill="none" stroke="${THREAT_INK.outline}" stroke-width="2" stroke-linejoin="round"/>`,
+        1,
+      ),
+    ],
   };
 }
