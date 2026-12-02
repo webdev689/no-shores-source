@@ -1,5 +1,5 @@
 ---
-id: 462
+id: 471
 title: "A worker round barred from GPU pictures moved the first-person aimed hand by a test with a made-up picture size; the real pictures showed the hand wholly out of view"
 status: open
 type: internal
