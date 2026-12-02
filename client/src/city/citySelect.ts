@@ -10,8 +10,9 @@ import { NEAR_M, type Reach, reachesHulls, reachesMasses, reachesWhole, reachFro
 type Selection = { readonly chunks: Chunk[]; readonly cells: number[] };
 /** Which of a frame's selections: what the view sees, and what may cast into the near square and into the far one. */
 type Holding = 'view' | 'near' | 'far';
-/** The selections whose near cells draw their models: the far square casts buildings by their masses. */
-export type Modelled = Exclude<Holding, 'far'>;
+/** The selections whose near cells draw their models: the far square casts its props so, its buildings by their
+ *  masses. */
+export type Modelled = Holding;
 /** What a frame draws, from the view-projection it was selected for. */
 export type Seen = { fromEye: Float32Array | null } & Record<Holding, Selection>;
 /** A box measured from the eye. */
@@ -95,6 +96,7 @@ export class CitySelector {
         high[2] = offsetZ + CELL_ABOVE_M;
         if (inView && boxSeen(planes, low, high)) seen.view.cells.push(cell);
         if (inNear && casting?.reaches(low, high, NEAR)) seen.near.cells.push(cell);
+        if (inFar && casting?.reaches(low, high, FAR)) seen.far.cells.push(cell);
       }
     }
     return seen;

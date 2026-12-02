@@ -194,12 +194,14 @@ fn fragment_main(surface: Surface) -> @location(0) vec4f {
   let fresh = still.y > 0.5;
   let normal = normalize(vec3f(-ground.yz * view.brush.w, 1.0));
 
-  var wet = bed_colour(max(depth, 0.0), slope, fresh);
+  let wet = bed_colour(max(depth, 0.0), slope, fresh);
   // The caustics are some 1,500 operations a pixel and nothing on dry land or past a fine footprint, where both
   // their factors are 0: only shallow water near the eye pays for them.
+  // Added as light after the land is lit, so the sun is counted once: by the caustics' own key light, in its shadow.
+  var caustic = vec3f(0.0);
   if (depth > 0.0 && fine > 0.0) {
     let light = caustics(local, view.eye.w) * fine * exp(-depth / 9.0) * smoothstep(0.0, 0.4, depth);
-    wet += sky_state.key_light.rgb * light * select(0.32, 0.12, fresh);
+    caustic = sky_state.key_light.rgb * light * select(0.2, 0.075, fresh);
   }
 
   let world = view.world.xy + point;
@@ -246,6 +248,7 @@ fn fragment_main(surface: Surface) -> @location(0) vec4f {
   }
   let sun = mix(lit, 1.0, under * (1.0 - exp(-max(depth, 0.0) / 1.5)));
   colour *= sky_ambient(lit_normal) + sky_direct(lit_normal, sun) + sky_lamps(on_ground, lit_normal);
+  colour += caustic * under * sun;
   colour += sky_sheen(lit_normal, on_ground, soaked * (0.4 + 0.6 * puddle) * (1.0 - woods.a));
   let ring = 1.0 - smoothstep(0.0, ring_width * 1.5, abs(from_brush - view.brush.z));
   colour = mix(colour, RING, select(0.0, ring, view.brush.z > 0.0));

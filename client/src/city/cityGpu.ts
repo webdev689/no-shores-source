@@ -53,17 +53,20 @@ export const MODEL_INSTANCE_LAYOUT = {
 } as const satisfies GPUVertexBufferLayout;
 
 /** The near cells' model instances as the pipeline reads them, each model's in a run of its own (in the order each
- *  model first stands), drawn whole, a building marked so; and each run's model, first instance and count. */
+ *  model first stands), drawn whole, a building marked so, or left out with `buildings` false; and each run's
+ *  model, first instance and count. */
 export function nearInstances(
   near: ReadonlyMap<
     number,
     readonly { model: number; at: readonly number[]; cut: number; scale: number; footed?: boolean }[]
   >,
   cells: readonly number[],
+  buildings = true,
 ): { bytes: ArrayBuffer; draws: [model: number, first: number, count: number][] } {
+  const kept = (cell: number) => (near.get(cell) ?? []).filter((instance) => buildings || !instance.footed);
   const counts = new Map<number, number>();
   for (const cell of cells)
-    for (const instance of near.get(cell) ?? []) counts.set(instance.model, (counts.get(instance.model) ?? 0) + 1);
+    for (const instance of kept(cell)) counts.set(instance.model, (counts.get(instance.model) ?? 0) + 1);
   const starts = new Map<number, number>();
   const draws: [number, number, number][] = [];
   let total = 0;
@@ -76,7 +79,7 @@ export function nearInstances(
   const [floats, whole] = [new Float32Array(bytes), new Uint32Array(bytes)];
   const stride = MODEL_INSTANCE_BYTES / 4;
   for (const cell of cells)
-    for (const instance of near.get(cell) ?? []) {
+    for (const instance of kept(cell)) {
       const slot = starts.get(instance.model) ?? 0;
       starts.set(instance.model, slot + 1);
       floats.set(instance.at, slot * stride);

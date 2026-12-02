@@ -366,6 +366,7 @@ export class CityView implements CityDrawer {
       instances: {
         view: { buffer: null, cells: [], draws: [] },
         near: { buffer: null, cells: [], draws: [] },
+        far: { buffer: null, cells: [], draws: [] },
       },
       crystal: buffer(data.crystal.bytes, CITY_BUFFER_USAGE.vertex),
       wreckCrust: data.wrecks.length
@@ -463,7 +464,7 @@ export class CityView implements CityDrawer {
     pass.setPipeline(cast);
     pass.setBindGroup(0, drawn.group);
     pass.setBindGroup(1, shadow.casterGroup(cast));
-    if (!far) this.drawNear(pass, drawn, 'near', cells, (entry) => !entry.clear);
+    this.drawNear(pass, drawn, far ? 'far' : 'near', cells, (entry) => !entry.clear);
     pass.setVertexBuffer(0, drawn.solidVertices);
     pass.setVertexBuffer(1, drawn.origin);
     pass.setIndexBuffer(drawn.solidIndices, 'uint32');
@@ -566,7 +567,8 @@ export class CityView implements CityDrawer {
     if (!sameCells(cells, held.cells)) {
       held.cells.length = 0;
       for (const cell of cells) held.cells.push(cell);
-      const { bytes, draws } = nearInstances(data.near, cells);
+      // The far square casts a building by its masses, so only its props are drawn into it whole.
+      const { bytes, draws } = nearInstances(data.near, cells, holding !== 'far');
       held.draws = draws;
       if (!held.buffer || held.buffer.size < bytes.byteLength) {
         held.buffer?.destroy();
