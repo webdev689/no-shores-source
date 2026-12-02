@@ -391,6 +391,7 @@ export class Hud {
         ? !dying &&
           railNode(ui, [
             ['place', upright && place],
+            ['status', statusNode(view, this.status)],
             ['notices', notices],
             ['tracker', tracker],
           ])
@@ -407,7 +408,7 @@ export class Hud {
           drawToasts(renderer, laid, scale);
         },
       },
-      statusNode(view, this.status),
+      !phone && statusNode(view, this.status),
       this.wheel !== null && offerNode(ui, 'hud:wheel', withKey(this.wheel, 'use'), () => this.wheelWanted()),
       !this.quiet && this.passage !== null && offerNode(ui, 'hud:passage', this.passage, () => this.passageWanted()),
       this.panel && shipPanelNode(ui, this.panel, () => this.manageWanted()),

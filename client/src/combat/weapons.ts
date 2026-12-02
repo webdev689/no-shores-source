@@ -284,7 +284,7 @@ export class WeaponRows {
       ...(away ? { opacity: 0.6 } : {}),
       children: [
         !inHand &&
-          shown.key !== '' &&
+          !(PHONE.on && shown.key === '') &&
           keycapNode(
             capWords(shown.key),
             small,

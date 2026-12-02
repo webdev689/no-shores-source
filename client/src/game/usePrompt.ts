@@ -131,7 +131,7 @@ export function promptChip(
     alignY: 'center',
     padding: [8, 16, 8, 10],
     children: [
-      cap === null || cap === ''
+      cap === null || (PHONE.on && cap === '')
         ? null
         : {
             minWidth: 36,

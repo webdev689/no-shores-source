@@ -1,7 +1,7 @@
 // On a phone the notices, the quest tracker and, held upright, the place's name stand in one column at the right
 // (`railOf`), one under another, so none covers another on a small view: held upright in the right half, clear of
 // the stick's zone, and under the compass's column wherever that reaches across it, as it last stood.
-import { arcOf, railOf } from '../player/phoneLayout.ts';
+import { arcOf, railOf, unitOf } from '../player/phoneLayout.ts';
 import type { Child, Node } from '../ui/node.ts';
 import type { Box } from '../ui/quads.ts';
 import type { Interface } from '../ui/ui.ts';
@@ -33,7 +33,7 @@ export function railNode(ui: Interface, pieces: readonly (readonly [string, Chil
   const under = COLUMN.map((id) => ui.boxOf(id)).filter(across);
   const top = Math.max(rail.top, ...under.map((box) => box.y + box.height + GAP));
   const floors = FLOOR.map((id) => ui.boxOf(id)).filter(across);
-  const most = Math.min(arcOf(width, height).box.y, ...floors.map((box) => box.y)) - GAP - top;
+  const most = Math.min(arcOf(width, height, unitOf(ui.inward)).box.y, ...floors.map((box) => box.y)) - GAP - top;
   const known = heights.get(ui) ?? new Map<string, number>();
   heights.set(ui, known);
   const shown = pieces.filter((each): each is readonly [string, Node] => !!each[1]);

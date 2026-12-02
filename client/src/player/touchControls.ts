@@ -33,6 +33,7 @@ export function touchActs(
   context: Context,
   ranged: boolean,
   usable: (spot: Spot) => boolean = () => false,
+  holdUses: boolean | null = null,
 ): TouchActs {
   if (context === 'menu') return NO_ACTS;
   const held = new Set<BindId>();
@@ -58,7 +59,9 @@ export function touchActs(
   if (context === 'foot') {
     if (read.running) held.add('run');
     if (read.tap) taps.add(usable(read.tap) ? 'use' : ranged ? 'guard' : 'swing');
-    const hold: BindId = read.from && usable(read.from) ? 'use' : 'guard';
+    // Whether a hold uses is `holdUses` where its caller judged it as the finger went down, so a prompt gone mid-hold
+    // (a chest opened) never turns it into a guard.
+    const hold: BindId = (holdUses ?? (!!read.from && usable(read.from))) ? 'use' : 'guard';
     if (read.holding) held.add(hold);
     // A hold begun and ended between two frames still presses the guard (or Use), for that frame.
     else if (read.holdBegan) taps.add(hold);

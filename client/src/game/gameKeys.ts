@@ -222,8 +222,8 @@ export function listenForControls(game: Controlled): void {
   });
   // A phone's drawn buttons do as the keys do (`phoneControls.ts`): the menu, the map, the chat, a trip tried again.
   input.onButtons((pressed) => {
-    if (playing.flow.mode === 'story') return;
-    act((id) => pressed.has(id), false);
+    // As the pad's Start does, in the story too: the menu itself refuses where the story keeps no gear.
     if (pressed.has('character') && !playing.sea?.travelling) openGearWindow({ view: 'character', toggle: true });
+    if (playing.flow.mode !== 'story') act((id) => pressed.has(id), false);
   });
 }

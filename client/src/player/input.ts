@@ -142,6 +142,8 @@ export class Input {
   /** The controls a phone's drawn buttons hold down, as the interface last heard them (the Tenets, the Anima, a
    *  drink): set before each frame, and heard as the touches' own. */
   buttonsHeld: ReadonlySet<Action> = new Set();
+  /** Whether the gesture finger down now went down on a thing it can use, so its hold holds Use to its end. */
+  private holdUses: boolean | null = null;
   /** The touch's controls held by the last frame, a tap's among them, so the next lets them go. */
   private touchHeld: ReadonlySet<Action> = new Set();
 
@@ -304,8 +306,13 @@ export class Input {
     const running = this.running;
     // A phone's touches, read on the event's clock; under a window they press nothing of the game's.
     this.touchNow = PHONE.on ? this.touch.read(performance.now() / 1000) : NO_TOUCH;
+    const touched = this.touchNow;
+    if (touched.down) this.holdUses = this.usableAt(touched.down);
+    else if (!touched.pressing && !touched.holdEnded) this.holdUses = null;
     const acts =
-      PHONE.on && this.windowUp === null ? touchActs(this.touchNow, this.context, ranged, this.usableAt) : NO_ACTS;
+      PHONE.on && this.windowUp === null
+        ? touchActs(this.touchNow, this.context, ranged, this.usableAt, this.holdUses)
+        : NO_ACTS;
     const buttons = PHONE.on && this.windowUp === null ? this.buttonsHeld : [];
     const touchHeld = new Set([...acts.held, ...acts.taps, ...buttons]);
     const buttonsPressed = new Set([...buttons].filter((id) => !this.touchHeld.has(id)));

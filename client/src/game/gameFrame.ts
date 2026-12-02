@@ -395,7 +395,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // N raises a map on foot unless a menu is up, the player has fallen or is in a Breach's run, as `openMap` has it:
     // in a dungeon, the dungeon's; in a passage zone, the web's.
     const mapless = paused || here.fallen || (here.run !== null && !here.dungeon && !parts.passages.standsIn());
-    offers.map = !mapless && !looking;
+    // While the map is up its button stays, to lower it: a phone has no Escape.
+    offers.map = !mapless || looking;
     const placing = placingStrip();
     // Fallen in a Breach, the camera follows the company: its key, naming whom, is shown while anyone may be followed.
     const strip = here.followable !== null ? withFollow(shown.hints, here.followable) : shown.hints;
@@ -538,7 +539,16 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     const story = shown?.mode === 'story' && parts.story ? parts.story : null;
     phone.show(
       phoneNowOf({
-        ...{ input, hud, walker, offers, shot: PHONE.shot, groundAt: parts.groundAt, covered: top !== false },
+        ...{
+          input,
+          hud,
+          walker,
+          offers,
+          shot: PHONE.shot,
+          groundAt: parts.groundAt,
+          covered: top !== false,
+          speaking: dialogueWaits(),
+        },
         story: story && { playing: story.wantsPointer || story.context === 'fight' },
         arms: footView.phoneArms,
         follow: shown?.mode === 'foot' && (foot?.followable ?? null) !== null,

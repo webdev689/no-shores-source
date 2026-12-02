@@ -311,3 +311,56 @@ test('a tap on what the use prompt offers, or on the prompt, uses it and strikes
       page.done();
     }
   }));
+
+test("on an interface finer than the page's pixels the buttons stay a finger's, and the stick stands under the thumb", () =>
+  onPhone(() => {
+    const [width, height] = [390, 844];
+    const inward = 1.2;
+    const phone = new PhoneControls();
+    const ring = { x: 100, y: 700, knobX: 120, knobY: 680, reach: 52 };
+    phone.show({ ...NOTHING, where: 'foot', ring, top: { map: true, chat: true, horse: true, leave: null } });
+    const ui = drawnUi();
+    for (let frame = 0; frame < 2; frame++) {
+      ui.frame({ width: width * inward, height: height * inward, scale: 1, ratio: inward }, [], 1 / 60);
+      ui.draw(phone.node(ui) ?? {});
+    }
+    for (const id of ['phone:menu', 'phone:map', 'phone:chat', 'phone:horse']) {
+      const box = ui.boxOf(id);
+      assert.ok(box && box.width / inward >= TOP_BUTTON - 1e-9, `${id} is ${(box?.width ?? 0) / inward} CSS px`);
+    }
+    const stick = ui.laid.find((each) => each.node.id === 'phone:stick');
+    const [rim] = stick?.node.children ?? [];
+    const drawn = ui.laid.find((each) => each.node === rim)?.box;
+    assert.ok(drawn, 'the ring is drawn');
+    assert.ok(Math.abs(drawn.x + drawn.width / 2 - ring.x * inward) <= 1, 'round the thumb, in the interface pixels');
+  }));
+
+test('a hold begun on a usable thing holds Use to its end, though the thing is gone mid-hold', () =>
+  onPhone(() => {
+    const page = fingersOn(390, 844, () => false);
+    try {
+      const { input, finger } = page;
+      const now = performance.now;
+      let clock = 0;
+      performance.now = () => clock;
+      try {
+        let usable = true;
+        input.usableAt = () => usable;
+        finger('pointerdown', 1, 300, 300);
+        input.frame();
+        clock += 300;
+        const held = input.frame();
+        assert.ok(held.held('use') && !held.held('guard'), 'held on it, it holds Use');
+        usable = false;
+        clock += 100;
+        const after = input.frame();
+        assert.ok(after.held('use') && !after.pressed('guard') && !after.held('guard'), 'and never turns to a guard');
+        finger('pointerup', 1, 300, 300);
+        assert.ok(input.frame().released('use'));
+      } finally {
+        performance.now = now;
+      }
+    } finally {
+      page.done();
+    }
+  }));

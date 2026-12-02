@@ -104,6 +104,41 @@ test("the pad's Start opens the Character page in the story as the key does, for
   assert.deepEqual(opened, [{ view: 'character', toggle: true }]);
 });
 
+test("a phone's Menu opens the Character page, in the story too; its Map raises the held map on foot and lowers it", () => {
+  const { window } = fakeWindow();
+  const opened: unknown[] = [];
+  window.addEventListener(OPEN_AT, (event) => opened.push(event.detail));
+  let buttons: (pressed: Set<string>) => void = () => undefined;
+  const maps: string[] = [];
+  const playing = {
+    flow: { mode: 'story' },
+    sea: null,
+    foot: { standing: { kind: 'inside' }, fell: null },
+    helmMap: { key: (key: string) => (key ? (maps.push(key), true) : false), busy: false },
+    through: null,
+    after: {},
+  };
+  const nothing = () => undefined;
+  listenForControls({
+    playing,
+    input: { onButtons: (heard: typeof buttons) => (buttons = heard), onPad: nothing },
+    ui: { typing: false },
+    hud: { controls: { open: false, rebinding: { slot: null } } },
+    story: { press: nothing },
+    retry: () => null,
+    landings: { asking: null },
+    change: nothing,
+  } as unknown as Controlled);
+  buttons(new Set(['character']));
+  assert.deepEqual(opened, [{ view: 'character', toggle: true }]);
+  buttons(new Set(['landMap']));
+  assert.deepEqual(maps, [], 'the story keeps no map');
+  playing.flow = { mode: 'foot' };
+  buttons(new Set(['landMap']));
+  buttons(new Set(['landMap']));
+  assert.deepEqual(maps, ['n', 'n'], 'the map is raised, then lowered, as its key does');
+});
+
 test('while the stranger speaks her welcome Escape opens Settings; no other game key acts but Space', () => {
   const { window } = fakeWindow();
   const changes: unknown[] = [];

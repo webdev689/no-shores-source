@@ -12,7 +12,7 @@ import type { Context } from '../player/binds.ts';
 import { MELEE, RANGED_SLOT } from '../player/gear.ts';
 import type { Action } from '../player/input.ts';
 import { PHONE } from '../player/phone.ts';
-import { ANIMA_ROUND, arcOf, ROUND, type Spot, TOP_BUTTON, topButtonsOf } from '../player/phoneLayout.ts';
+import { ANIMA_ROUND, arcOf, ROUND, type Spot, TOP_BUTTON, topButtonsOf, unitOf } from '../player/phoneLayout.ts';
 import { type Ring, stickHome, type Taken, TOUCH } from '../player/touch.ts';
 import type { Child, Node, Picture } from '../ui/node.ts';
 import type { Interface } from '../ui/ui.ts';
@@ -154,12 +154,14 @@ const said = (words: string): Node => ({
   text: { words, size: 1, colour: TONES.ink, edge: 'shadow', edgeColour: '#000', wrap: false },
 });
 
-/** The thumb stick drawn: its ring and knob where a thumb holds it (`ring`), else its ring faint where it waits. */
-export function stickNode(ring: Ring | null, width: number, height: number): Node {
-  const reach = TOUCH.reach;
-  const home = stickHome(width, height);
-  const middle = ring ?? home;
-  const knob = ring ? { x: ring.knobX, y: ring.knobY } : home;
+/** The thumb stick drawn on a view `width` by `height` interface pixels, `inward` of them to a CSS pixel (the touches'
+ *  own): its ring and knob where a thumb holds it (`ring`), else its ring faint where it waits. */
+export function stickNode(ring: Ring | null, width: number, height: number, inward = 1): Node {
+  const reach = TOUCH.reach * inward;
+  const home = stickHome(width / inward, height / inward);
+  const css = ring ?? home;
+  const middle = { x: css.x * inward, y: css.y * inward };
+  const knob = ring ? { x: ring.knobX * inward, y: ring.knobY * inward } : middle;
   return {
     id: 'phone:stick',
     width: 'grow',
@@ -175,10 +177,15 @@ export function stickNode(ring: Ring | null, width: number, height: number): Nod
         float: { to: 'screen', x: Math.round(middle.x - reach), y: Math.round(middle.y - reach) },
       },
       {
-        width: KNOB,
-        height: KNOB,
+        width: KNOB * inward,
+        height: KNOB * inward,
         picture: disc(KNOB, true),
-        float: { to: 'screen', x: Math.round(knob.x - KNOB / 2), y: Math.round(knob.y - KNOB / 2), z: 1 },
+        float: {
+          to: 'screen',
+          x: Math.round(knob.x - (KNOB * inward) / 2),
+          y: Math.round(knob.y - (KNOB * inward) / 2),
+          z: 1,
+        },
       },
     ],
   };
@@ -190,6 +197,8 @@ export class PhoneControls {
   /** The buttons as last laid, and the interface they were laid by. */
   private laid: readonly Laid[] = [];
   private ui: Interface | null = null;
+  /** The interface's pixels a phone's CSS pixel of a button takes (`unitOf`). */
+  private unit = 1;
 
   /** What the controls show and do this frame. */
   show(now: PhoneNow): void {
@@ -217,7 +226,8 @@ export class PhoneControls {
    *  `USE_REACH` of the thing as its shot projects it. */
   readonly usable = (spot: Spot): boolean => {
     const ui = this.ui;
-    const prompt = ui?.boxOf(PROMPT_ID);
+    // The prompt's place is the leave held's too, which is no use (`now.use` is none then).
+    const prompt = this.now.use ? ui?.boxOf(PROMPT_ID) : null;
     const [x, y] = [spot.x * (ui?.inward ?? 1), spot.y * (ui?.inward ?? 1)];
     if (prompt && x >= prompt.x && y >= prompt.y && x < prompt.x + prompt.width && y < prompt.y + prompt.height)
       return true;
@@ -234,6 +244,8 @@ export class PhoneControls {
     this.laid = laid;
     if (!PHONE.on) return null;
     const { width, height } = ui.size;
+    this.unit = unitOf(ui.inward);
+    const least = TOP_BUTTON * this.unit;
     const children: Child[] = [];
     const press = (id: string, action: Action, held = false) => (laid.push({ id, action, held }), id);
     if (now.retry)
@@ -241,11 +253,14 @@ export class PhoneControls {
         id: press('phone:retry', 'confirm'),
         role: 'primary',
         padding: [12, 24],
+        minHeight: least,
+        alignY: 'center',
         float: { to: 'screen', at: [0.5, 1], anchor: [0.5, 1], y: -Math.round(height * 0.2), z: 3 },
         children: [said('Try again')],
       });
     const where = now.where;
-    if (where === 'foot' || where === 'helm' || where === 'fight') children.push(stickNode(now.ring, width, height));
+    if (where === 'foot' || where === 'helm' || where === 'fight')
+      children.push(stickNode(now.ring, width, height, ui.inward));
     if (where === 'foot') children.push(...this.arc(width, height, press), ...this.weapons(ui, press));
     // Under death's Respawn, as its words stand.
     const respawn = ui.boxOf('hud:respawn');
@@ -255,6 +270,8 @@ export class PhoneControls {
         id: press('phone:follow', 'follow'),
         role: 'button',
         padding: [12, 20],
+        minHeight: least,
+        alignY: 'center',
         float: { to: 'screen', at: [0.5, 0], anchor: [0.5, 0], y: under, z: 2 },
         children: [said('Follow next')],
       });
@@ -270,37 +287,31 @@ export class PhoneControls {
     const {
       anima,
       round: [first, second, third],
-    } = arcOf(width, height);
+    } = arcOf(width, height, this.unit);
+    const [side, big] = [ROUND * this.unit, ANIMA_ROUND * this.unit];
     if (body === 'hang' || body === 'climb')
       return [
-        round(press('phone:crouch', 'crouch'), first, ROUND, said('Let go'), 'Let go'),
-        body === 'climb' && round(press('phone:jump', 'jump'), second, ROUND, said('Kick off'), 'Kick off'),
+        round(press('phone:crouch', 'crouch'), first, side, said('Let go'), 'Let go'),
+        body === 'climb' && round(press('phone:jump', 'jump'), second, side, said('Kick off'), 'Kick off'),
       ].filter((made): made is Node => !!made);
     if (!arms) return [];
     const made: Node[] = [];
     if (arms.boost)
       made.push(
-        round(
-          press('phone:boost', 'jump', true),
-          anima,
-          ANIMA_ROUND,
-          arms.boost.face,
-          arms.boost.words,
-          arms.boost.ready,
-        ),
+        round(press('phone:boost', 'jump', true), anima, big, arms.boost.face, arms.boost.words, arms.boost.ready),
       );
     else if (arms.arts) {
       const [animaFace, oneFace, twoFace] = arms.arts;
       const ready = arms.ready ?? [false, false, false];
       const words = arms.artWords;
       made.push(
-        round(press('phone:anima', 'anima', true), anima, ANIMA_ROUND, animaFace, words[0] ?? 'Anima', ready[0]),
-        round(press('phone:tenetOne', 'tenetOne', true), first, ROUND, oneFace, words[1] ?? 'First Tenet', ready[1]),
-        round(press('phone:tenetTwo', 'tenetTwo', true), second, ROUND, twoFace, words[2] ?? 'Second Tenet', ready[2]),
+        round(press('phone:anima', 'anima', true), anima, big, animaFace, words[0] ?? 'Anima', ready[0]),
+        round(press('phone:tenetOne', 'tenetOne', true), first, side, oneFace, words[1] ?? 'First Tenet', ready[1]),
+        round(press('phone:tenetTwo', 'tenetTwo', true), second, side, twoFace, words[2] ?? 'Second Tenet', ready[2]),
       );
     }
     const { node, held } = arms.drink;
-    made.push(round(press('phone:heal', 'heal', true), third, ROUND, node, `Drink, ${held} held`, held > 0));
+    made.push(round(press('phone:heal', 'heal', true), third, side, node, `Drink, ${held} held`, held > 0));
     return made;
   }
 
@@ -344,12 +355,12 @@ export class PhoneControls {
       ['phone:leave', 'leave', 'Ship', foot && top.leave !== null, top.leave ?? undefined],
     ];
     const offered = shown.filter(([, , , acts]) => acts);
-    const boxes = topButtonsOf(width, height, offered.length);
+    const boxes = topButtonsOf(width, height, offered.length, this.unit);
     return offered.map(([id, action, words, , share], index) => {
       const box = boxes[index] ?? { x: 0, y: 0, width: TOP_BUTTON, height: TOP_BUTTON };
       const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
       const shortWords = words === 'Get down' ? 'Down' : words;
-      return round(press(id, action, action === 'leave'), middle, TOP_BUTTON, said(shortWords), words, true, share);
+      return round(press(id, action, action === 'leave'), middle, box.width, said(shortWords), words, true, share);
     });
   }
 }

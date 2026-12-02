@@ -31,16 +31,25 @@ export interface Box {
 
 const upright = (width: number, height: number): boolean => height >= width;
 
+/** How many of the interface's pixels a phone's CSS pixel of these sizes takes, where the interface's pixel is smaller
+ *  than the page's (`Interface.inward` over 1), so a button stays a finger's: never under 1. */
+export const unitOf = (inward: number): number => Math.max(1, inward);
+
 /** The right thumb's arc on a view `width` by `height`: the Anima's middle at the corner, and the middles of the
  *  three round buttons round it (the first Tenet's to its left, the second's up and left, the drink's above it); and
- *  the box they stand in. */
-export function arcOf(width: number, height: number): { anima: Spot; round: readonly [Spot, Spot, Spot]; box: Box } {
-  const anima = { x: width - PHONE_EDGE - ANIMA_ROUND / 2, y: height - PHONE_EDGE - FOOT_LIFT - ANIMA_ROUND / 2 };
+ *  the box they stand in; every size `unit` times its own (`unitOf`). */
+export function arcOf(
+  width: number,
+  height: number,
+  unit = 1,
+): { anima: Spot; round: readonly [Spot, Spot, Spot]; box: Box } {
+  const [edge, anima0] = [(PHONE_EDGE + FOOT_LIFT) * unit, (ANIMA_ROUND / 2) * unit];
+  const anima = { x: width - PHONE_EDGE * unit - anima0, y: height - edge - anima0 };
   const toward = (degrees: number): Spot => ({
-    x: Math.round(anima.x + Math.cos((degrees * Math.PI) / 180) * ARC_REACH),
-    y: Math.round(anima.y - Math.sin((degrees * Math.PI) / 180) * ARC_REACH),
+    x: Math.round(anima.x + Math.cos((degrees * Math.PI) / 180) * ARC_REACH * unit),
+    y: Math.round(anima.y - Math.sin((degrees * Math.PI) / 180) * ARC_REACH * unit),
   });
-  const reach = ARC_REACH + ROUND / 2;
+  const reach = (ARC_REACH + ROUND / 2) * unit;
   const box = {
     x: anima.x - reach,
     y: anima.y - reach,
@@ -56,16 +65,17 @@ export const TOP_ROW = 4;
 export const TOP_ROW_WIDTH = TOP_ROW * TOP_BUTTON + (TOP_ROW - 1) * GAP;
 
 /** The top's buttons' boxes, `count` of them, the first at the right: a row at the top right, held upright four to a
- *  row and the rest down the right edge under the first. */
-export function topButtonsOf(width: number, height: number, count: number): Box[] {
+ *  row and the rest down the right edge under the first; every size `unit` times its own. */
+export function topButtonsOf(width: number, height: number, count: number, unit = 1): Box[] {
   const row = upright(width, height) ? TOP_ROW : count;
+  const [edge, side, gap] = [PHONE_EDGE * unit, TOP_BUTTON * unit, GAP * unit];
   return Array.from({ length: count }, (unused, index) => {
     const [across, down] = index < row ? [index, 0] : [0, index - row + 1];
     return {
-      x: width - PHONE_EDGE - (across + 1) * TOP_BUTTON - across * GAP,
-      y: PHONE_EDGE + down * (TOP_BUTTON + GAP),
-      width: TOP_BUTTON,
-      height: TOP_BUTTON,
+      x: width - edge - (across + 1) * side - across * gap,
+      y: edge + down * (side + gap),
+      width: side,
+      height: side,
     };
   });
 }

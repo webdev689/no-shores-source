@@ -20,11 +20,14 @@ export interface FootOffers {
 }
 
 /** The phone's controls this frame: none while a window, the sheet or the chat stands over the game (`covered`), a
- *  cutscene holds the view or the veil is up; in the story only while it is played on foot or at sea. */
+ *  line of the dialogue box waits, a cutscene holds the view or the veil is up; in the story only while it is played
+ *  on foot or at sea. */
 export function phoneNowOf(game: {
   readonly input: Pick<Input, 'context' | 'touchNow'>;
   readonly hud: Pick<Hud, 'veiled' | 'veilWaits' | 'quiet' | 'usePrompt' | 'leaving'>;
   readonly covered: boolean;
+  /** Whether a line of the dialogue box waits for a tap, the box standing over the foot of the view. */
+  readonly speaking: boolean;
   readonly story: { readonly playing: boolean } | null;
   readonly arms: PhoneArms | null;
   readonly walker: Pick<Walker, 'player'>;
@@ -35,7 +38,7 @@ export function phoneNowOf(game: {
   readonly groundAt: (x: number, y: number) => number | null;
 }): PhoneNow {
   const { input, hud, walker } = game;
-  const away = game.covered || hud.veiled || hud.quiet || (game.story !== null && !game.story.playing);
+  const away = game.covered || game.speaking || hud.veiled || hud.quiet || (game.story !== null && !game.story.playing);
   const where: Context | null = away ? null : input.context;
   const { body, mounted } = walker.player;
   const spot = game.using?.at ?? [body.x, body.y];

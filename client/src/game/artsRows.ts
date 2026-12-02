@@ -4,6 +4,7 @@
 // and the fragments set written out under the slots; and while its road's fragment choice waits, the fragments not
 // owned to choose from. A slot the room has just set flares. The screen's look in the worn Art's element is here too.
 
+import { PHONE } from '../player/phone.ts';
 import { earnedOf } from '../network/artMessages.ts';
 import { motionReduced } from '../plus/kit.ts';
 import { earnedOn } from '../player/factionNames.ts';
@@ -265,7 +266,7 @@ function spellTile(context: MenuContext, art: Art, spell: Spell, look: ArtLook):
           outline: { width: 2, colour: `rgba(${look.tone.rgb},${0.25 + 0.35 * swelling})` },
         },
         // A phone casts by its drawn buttons, so no key stands under the tile there (`hudKeys`).
-        key !== '' && {
+        !(PHONE.on && key === '') && {
           ...keycap(key, look.text),
           ...(face ? { children: [face] } : {}),
           float: { to: 'parent', anchor: [0.5, 0], at: [0.5, 1], y: look.wide ? -14 : -11 },
