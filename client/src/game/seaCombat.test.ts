@@ -542,6 +542,7 @@ async function roomInFight() {
     friendlies: [],
     charted: [],
     chartMarks: [],
+    derelicts: [],
     plates: [],
   };
   return { room, nothingFought: () => hand(empty as unknown as Snapshot) };

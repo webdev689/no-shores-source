@@ -323,7 +323,7 @@ impl Room {
 
 #[path = "packs.rs"]
 mod packs;
-pub(crate) use packs::pack_rooms;
+pub(crate) use packs::{PACKS, WRECK_PACKS, pack_rooms};
 
 #[cfg(test)]
 #[path = "packs_tests.rs"]

@@ -27,10 +27,10 @@ const ROLL_CHANCE: f64 = 0.45;
 /// ships, and of their courses and the friendly ships' lanes past its reach.
 const ROLL_FROM_M: f64 = 3_000.0;
 const ROLL_TO_M: f64 = 7_000.0;
-const CLEAR_OF_COAST_M: f64 = 3_000.0;
-const CLEAR_OF_ISLANDS_M: f64 = 3_000.0;
-const CLEAR_OF_SHIPS_M: f64 = 1_200.0;
-const CLEAR_OF_COURSES_M: f64 = 300.0;
+pub(crate) const CLEAR_OF_COAST_M: f64 = 3_000.0;
+pub(crate) const CLEAR_OF_ISLANDS_M: f64 = 3_000.0;
+pub(crate) const CLEAR_OF_SHIPS_M: f64 = 1_200.0;
+pub(crate) const CLEAR_OF_COURSES_M: f64 = 300.0;
 /// How long an island stands once nothing holds it: ten minutes.
 pub const FADE_TICKS: u64 = 10 * 60 * 60;
 /// How long a word from its room that players stand ashore holds an island: two minutes, well past its room's naming
@@ -328,8 +328,12 @@ impl Sea {
         &self.islands
     }
 
-    /// Holds an island while players stand ashore on it, its room's word: whether it stands.
+    /// Holds an island while players stand ashore on it, or a derelict while they are aboard, its room's word:
+    /// whether it stands.
     pub fn hold_ashore(&mut self, id: u32, seed: u64) -> bool {
+        if Self::is_derelict(id) {
+            return self.derelicts.hold_aboard(id, seed, self.clock);
+        }
         self.islands.hold_ashore(id, seed, self.clock)
     }
 

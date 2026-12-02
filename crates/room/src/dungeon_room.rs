@@ -8,7 +8,7 @@
 //! clear pays (`run_room.rs`).
 
 use crate::dungeon_lines::clear_of;
-use crate::garrison::{DUNGEON, Post, draws_of, index, node_seed, pack_rooms};
+use crate::garrison::{DUNGEON, PACKS, Post, WRECK_PACKS, draws_of, index, node_seed, pack_rooms};
 use crate::run::Run;
 use crate::{Floor, NODE_FOES_MOST, PlayerId, Room};
 use ::foes::Rank::{self, Miniboss};
@@ -201,7 +201,9 @@ impl Room {
         run: Option<Run>,
     ) -> Option<Self> {
         // An Elite Dungeon, whose end is its Boss, lays its encounters: an Ascent's pads are the blocks a body climbs.
-        let plan = (end.1 == Rank::Boss).then(|| crate::encounter_plan::plan_encounters(dungeon));
+        // A derelict's hold, whose Boss waits in its captain's cabin, lays none.
+        let elite = end.1 == Rank::Boss && !crate::derelict_hold::is_hold(dungeon);
+        let plan = elite.then(|| crate::encounter_plan::plan_encounters(dungeon));
         let pads = plan.as_ref().map(crate::encounter_plan::EncounterPlan::pads).unwrap_or_default();
         let unbroken = unbroken_rooms(dungeon, plan.as_ref());
         let mut room = Self::dungeon_ground(name, dungeon, pads, &unbroken, run)?;
@@ -285,6 +287,10 @@ impl Room {
         });
         let mut draws = draws_of(self.world_seed);
         let mut bands = Vec::new();
+        // A derelict's hold is held by the Tithe's salvage crew, and its rats and spiders nest in it.
+        let hold = crate::derelict_hold::is_hold(dungeon);
+        let (crew, wild) =
+            if hold { (&crate::derelict_hold::SALVAGE_CREW[..], &WRECK_PACKS[..]) } else { (&DUNGEON[..], &PACKS[..]) };
         for room in band_rooms(dungeon, self.foes_most) {
             let found = &dungeon.rooms[room];
             let middle = [
@@ -295,7 +301,7 @@ impl Room {
             let members: Vec<(u8, Rank, [f64; 3], f64)> = places
                 .iter()
                 .map(|&place| {
-                    let (number, rank) = DUNGEON[index(&mut draws, DUNGEON.len())];
+                    let (number, rank) = crew[index(&mut draws, crew.len())];
                     (number, rank, place, bearing(middle, [place[0], place[1]]))
                 })
                 .collect();
@@ -319,7 +325,7 @@ impl Room {
         // Drawn after the bands, from a stream of their own, so every room's band stays as it was drawn.
         let rooms: Vec<(usize, usize)> =
             bands.iter().map(|&(post, room)| (room, self.garrison[post].members.len())).collect();
-        for (&(post, room), pack) in bands.iter().zip(pack_rooms(self.world_seed, &rooms)) {
+        for (&(post, room), pack) in bands.iter().zip(pack_rooms(self.world_seed, &rooms, wild)) {
             let Some(pack) = pack.filter(|_| room != end) else { continue };
             for (member, (number, rank)) in self.garrison[post].members.iter_mut().zip(pack.members) {
                 (member.0, member.1) = (number, rank);
@@ -451,11 +457,15 @@ impl Room {
         let spoils = crate::drops::laid(character, |character| {
             character.reward_clear_share(clear, level, (difficulty, share), source, &dice)
         });
-        // A sea island's dungeon's cache holds a chart one time in four.
-        if source == gear::Source::Sea {
+        // A sea island's dungeon's cache holds a chart one time in four; a derelict's pays its own.
+        let derelict = self.run.as_ref().is_some_and(|run| run.derelict);
+        if source == gear::Source::Sea && !derelict {
             crate::isle_charts::find_chart(&mut found.character, &dice, crate::isle_charts::CACHE_CHART);
         }
         found.gear_changed = true;
+        if derelict {
+            self.pay_hold(player, level);
+        }
         // Poured out of the cache onto the floor before it, which `cache_by` keeps clear.
         self.pour(player, spoils, cache.at, Some(cache.vestige));
     }

@@ -1,14 +1,21 @@
 name: ships
 
-# Paints the Sloop's model with the game's pictures, and builds and paints the Schooner's, the Brig's and the Frigate's,
-# and publishes each with its mesh to R2 whenever the ship tools change: the job that builds holds no secret and stages
-# them, and a second job, which only uploads them, holds the repository's R2 token. R2's objects are named by their
-# hashes, so a run changes nothing already published; the build's log ends with each manifest entry on one line, her
-# deck left out, which a commit takes into content/ships/ships.json once the run has published, and
-# `tools/ships/deck.py <name>` measures her deck from her published mesh.
+# Paints the Sloop's model with the game's pictures, and builds and paints the Schooner's, the Brig's and the Frigate's
+# and the derelicts made of them, and publishes each with its mesh to R2 whenever the ship tools change: the job that
+# builds holds no secret and stages them, and a second job, which only uploads them, holds the repository's R2 token.
+# R2's objects are named by their hashes, so a run changes nothing already published; the build's log ends with each
+# manifest entry on one line, her deck left out, which a commit takes into content/ships/ships.json once the run has
+# published, and `tools/ships/deck.py <name>` measures her deck from her published mesh.
 on:
   push:
-    paths: [tools/ships/**, .github/workflows/ships.yml]
+    paths:
+      [
+        tools/ships/**,
+        tools/wreck/*derelict*,
+        tools/wreck/wreck_ships.py,
+        tools/wreck/wreck_damage.py,
+        .github/workflows/ships.yml,
+      ]
   workflow_dispatch:
 
 permissions:
@@ -65,6 +72,19 @@ jobs:
             python -I tools/ships/export_ship.py "$RUNNER_TEMP/${ship^}.blend" "$ship" --waterline 1.2
             node -p "const ship = require('./content/ships/ships.json').ships['$ship']; \
               JSON.stringify({ ...ship, deck: { helm: ship.deck.helm, cabin: ship.deck.cabin } })"
+          done
+      # The derelicts: each hull in two looks, stripped, holed, listed and settled, built from the Sloop's shaped model
+      # or the hull's numbers, then painted and staged as the ships are. Each export prints its entry for
+      # content/ships/ships.json's `derelicts` on one line.
+      - name: Build, paint and stage the derelicts
+        env:
+          R2_STAGE: ${{ runner.temp }}/stage
+        run: |
+          for derelict in sloop-1 sloop-2 schooner-1 schooner-2 brig-1 brig-2 frigate-1 frigate-2; do
+            python -I tools/wreck/derelict.py "$derelict" "$RUNNER_TEMP/$derelict.blend" \
+              --sloop "$RUNNER_TEMP/sloop.blend" --shaped "$RUNNER_TEMP/shaped.blend" \
+              --pictures "$RUNNER_TEMP/pictures.bin"
+            python -I tools/wreck/export_derelict.py "$RUNNER_TEMP/$derelict.blend" "$derelict"
           done
       # The one cabin every ship opens into, built, painted as a ship is and staged with its mesh; its entry is printed
       # as the ships' are.

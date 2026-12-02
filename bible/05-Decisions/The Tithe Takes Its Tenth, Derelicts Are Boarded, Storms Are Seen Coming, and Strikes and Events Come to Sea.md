@@ -38,7 +38,7 @@ Cargo runs between the port cities were offered and not chosen.
   [[The Sea Is a Patrol Zone, and the Ship Is Gear]]).
 - **Barren shipwrecks lie at sea and are boarded**, each a unique ocean dungeon themed as a ship's inside, made in
   Blender, built alongside the islands' overhaul
-  ([[Islands Show What Is on Them, the Tithe Keeps Storehouses, and Charts Lead to Buried Caches]]).
+  ([[Islands Show What Is on Them, the Tithe Keeps Storehouses, and Charts Lead to Buried Caches]], [[Derelicts]]).
 - **Storms are seen coming**, and sailed through for what they wash up or around to stay safe.
 - **Sea strikes** on a Tithe flagship, for a fleet, and **public events at sea** are built ([[Sea Strikes]],
   [[Public Events]]).

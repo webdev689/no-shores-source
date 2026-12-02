@@ -337,6 +337,18 @@ function adit(frame: Frame, look: FacadeLook): void {
   block(frame, IRON, [-0.12, -3.6, 7.45], [0.12, -3.35, 8.4]);
 }
 
+/** A wreck's companionway: its hatch's coaming framed in heavy timber with knees at its foot, and its hatch cover
+ *  thrown back on its iron straps behind it. */
+function hatchway(frame: Frame, look: FacadeLook): void {
+  for (const side of [-1, 1]) {
+    block(frame, look.timber, [side * 1.05 - 0.18, -0.1, 0], [side * 1.05 + 0.18, 0.3, 2.6]);
+    block(frame, look.timber, [side * 1.35 - 0.12, 0.3, 0], [side * 1.35 + 0.12, 1.0, 0.9]);
+  }
+  block(frame, look.timber, [-1.4, -0.1, 2.5], [1.4, 0.35, 2.85]);
+  block(frame, look.timber, [-1.2, -0.95, 2.85], [1.2, -0.7, 4.3]);
+  for (const up of [3.1, 3.9]) block(frame, IRON, [-1.25, -0.98, up], [1.25, -0.92, up + 0.1]);
+}
+
 const FACADES: Readonly<Record<StyleKey, (frame: Frame, look: FacadeLook) => void>> = {
   crypt: mausoleum,
   halls: gatehouse,
@@ -346,6 +358,7 @@ const FACADES: Readonly<Record<StyleKey, (frame: Frame, look: FacadeLook) => voi
   mines: adit,
   chalk: caveMouth,
   barrow: mausoleum,
+  hold: hatchway,
 };
 
 /** The frame a facade is laid in round `door`, into `mesh`, from `origin` (x, y): its points and its draws. */

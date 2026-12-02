@@ -116,7 +116,7 @@ export class Sea {
     aboard: FootContext,
   ) {
     [this.landmass, this.hull, this.context] = [landmass, hull, aboard];
-    this.drawn = new SeaShips(hull.shown, undefined, () => this.room?.ownShip ?? null);
+    this.drawn = new SeaShips(hull.shown, undefined, () => this.room);
     [this.aboard, this.boarding] = [
       new Aboard(aboard, () => this.drawn.ownDeck()),
       new Boarding(aboard, (...asked) => Foot.onDeck(...asked)),

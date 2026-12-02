@@ -11,7 +11,8 @@ import type { Mark } from './effects.ts';
 import { PuffView } from './puffView.ts';
 import { shipAxes } from './shipAxes.ts';
 import type { ShipLook } from './dress.ts';
-import { type HullName, hullName, hullPaint, hullSails, SLOOP_HULL } from './hulls.ts';
+import { derelictOf, loadDerelict } from './derelictHulls.ts';
+import { hullName, hullPaint, hullSails, SLOOP_HULL } from './hulls.ts';
 import type { SailRig } from './sails.ts';
 import type { ShipCrew } from './shipCrew.ts';
 import { HULL_LANTERNS, lampAlpha, lanternsLit } from './lanterns.ts';
@@ -35,12 +36,25 @@ export type OpenHull = (hull: number) => Promise<ShipView>;
 
 /** A hull's model from R2 by its manifest entry, on the device, `slots` ships of it a frame; its mesh gives the water
  *  its hull's line too (`HULL_LINES`). */
-export function openHull(gpu: Gpu, slots = SHIP_SLOTS, load = loadShip): OpenHull {
+export function openHull(gpu: Gpu, slots = SHIP_SLOTS, load = loadShip, loadWreck = loadDerelict): OpenHull {
   return async (hull) => {
+    // A derelict is drawn bare, its canvas gone and its lanterns out, its paint its hull's.
+    const derelict = derelictOf(hull);
+    if (derelict) {
+      const mesh = await loadWreck(derelict.name);
+      HULL_LINES.take(hull, mesh);
+      return ShipView.open(gpu, mesh, [], hullPaint(derelict.was), slots, []);
+    }
     const mesh = await load(hullName(hull));
     HULL_LINES.take(hull, mesh);
     return ShipView.open(gpu, mesh, hullSails(hull), hullPaint(hull), slots, HULL_LANTERNS[hullName(hull)]);
   };
+}
+
+/** The name a hull's model is kept by: a ship's hull's, or a derelict's own. */
+function modelName(hull: number): string {
+  const derelict = derelictOf(hull);
+  return derelict ? `derelict-${derelict.name}` : hullName(hull);
 }
 
 /** A failed fetch is tried again from a frame this long after it failed, milliseconds, doubling each time to the
@@ -91,12 +105,12 @@ export class ShipModels {
   private readonly open: OpenHull;
   private readonly fail: (error: unknown) => void;
   private readonly now: () => number;
-  private readonly ready = new Map<HullName, ShipView>();
-  private readonly fetching = new Map<HullName, Promise<ShipView>>();
+  private readonly ready = new Map<string, ShipView>();
+  private readonly fetching = new Map<string, Promise<ShipView>>();
   /** A hull whose fetch failed: when a frame may try again, how long it waited, and whether it has been said. */
-  private readonly failed = new Map<HullName, { at: number; waitMs: number; said: boolean }>();
+  private readonly failed = new Map<string, { at: number; waitMs: number; said: boolean }>();
   /** Hulls a caller of `load` waits on. */
-  private readonly loading = new Set<HullName>();
+  private readonly loading = new Set<string>();
   /** The lamps this frame's lanterns light, kept and moved; and what the sky's lamps were last told with them. */
   private readonly lanterns: Kept[] = [];
   private lanternCount = 0;
@@ -112,7 +126,7 @@ export class ShipModels {
   /** A hull's model once it has come; asking for it first fetches it, and again after a failure once its wait is
    *  over. A frame's failure is said once. */
   model(hull: number): ShipView | null {
-    const name = hullName(hull);
+    const name = modelName(hull);
     const ready = this.ready.get(name);
     if (ready) return ready;
     const failed = this.failed.get(name);
@@ -130,14 +144,14 @@ export class ShipModels {
   /** The hull a ship is drawn as: its own once it has come, the Sloop while it is coming. */
   shown(hull: number): number {
     if (this.model(hull)) return hull;
-    if (this.fetching.has(hullName(hull))) standIn('hulls');
+    if (this.fetching.has(modelName(hull))) standIn('hulls');
     return SLOOP_HULL;
   }
 
   /** A hull's model, fetched now if it has not come (a number with no model of its own is the Sloop's); its failure
    *  is the caller's to say. */
   load(hull: number): Promise<ShipView> {
-    const name = hullName(hull);
+    const name = modelName(hull);
     const ready = this.ready.get(name);
     if (ready) return Promise.resolve(ready);
     const fetching = this.fetching.get(name) ?? this.fetch(hull);
@@ -155,7 +169,7 @@ export class ShipModels {
   }
 
   private fetch(hull: number): Promise<ShipView> {
-    const name = hullName(hull);
+    const name = modelName(hull);
     const fetching = this.open(hull).then(
       (view) => {
         [this.fetching, this.failed].forEach((each) => each.delete(name));
@@ -280,11 +294,11 @@ export class ShipModels {
   }
 
   private each(ships: readonly DrawnShip[], drawn: (model: ShipView, ship: DrawnShip, slot: number) => void): void {
-    const used = new Map<HullName, number>();
+    const used = new Map<string, number>();
     for (const ship of ships) {
       const model = this.model(ship.hull);
       if (!model) continue;
-      const name = hullName(ship.hull);
+      const name = modelName(ship.hull);
       const slot = used.get(name) ?? 0;
       used.set(name, slot + 1);
       drawn(model, ship, slot);

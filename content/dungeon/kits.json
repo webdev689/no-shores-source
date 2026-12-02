@@ -109,6 +109,14 @@
       "features": 2,
       "leastCeiling": 3.6,
       "leaves": ["stair.head", "stair.side", "balustrade"]
+    },
+    "hold": {
+      "wallEvery": 1,
+      "wallIn": "rooms+corridors",
+      "ceiling": "beams",
+      "floor": "runner",
+      "features": 2,
+      "leastCeiling": 3.2
     }
   },
   "passage": {

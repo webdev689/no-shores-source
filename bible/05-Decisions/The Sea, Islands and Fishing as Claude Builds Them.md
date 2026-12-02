@@ -85,6 +85,17 @@ How each part works is in its system note.
 | Inside | A dungeon style of its own, the hold: decks, holds, a gun deck, the orlop, a flooded bilge and the captain's cabin, its pieces made in Blender as the dungeons' are |
 | Who is aboard | A Tithe salvage crew and the wildlife that nests in a wreck; the salvage crew's master in the captain's cabin |
 | What it holds | The dungeon's cache and hidden vault as every dungeon's, ship materials, and a chart one time in three |
+| How rare | Every 10 s a ship with none within 8 km has one rolled at 0.04, 3 to 7 km off: about one every four minutes sailed in open hostile water; 48 at most at sea ([[Derelicts]]) |
+| Where | Hostile water past home waters, 3 km clear of coasts and islands, 8 km of another derelict, 1.2 km of every ship, 340 m of every course and lane |
+| Its looks | Each of the four hulls in two looks: masts snapped, holed, no canvas or flag, listing 8 to 15° and settled low; its seed's last bits draw its hull and look |
+| Adrift | Drawn drifting up to 6 m round its place and swinging 10° either way, riding the swell; never under way |
+| Boarding | A click within 120 m of it, or L within 40 m; yes sails the ship alongside, 18 m off, and goes below once it lies at rest within 40 m; leaving puts the player back aboard beside it, the ship parked there meanwhile |
+| Its name | The hold's room is `sea-derelict-<continent>-<seed in 8 hex digits>`, its tier after it as a sea island's dungeon's; the place is named as dungeons are, a wreck, a hulk or a derelict ("The Drowned Hulk") |
+| Its rooms | Decks 5 to 12 cells by 2 to 3, holds, square cabins, all straight-sided; the companionway, berth deck, cargo hold, ballast hold, orlop, sail locker and salvage camp, its rooms of dread the rats' nest and the drowned berths, its end the captain's cabin; its landmarks the Gun Deck, the Flooded Bilge and the Captain's Cabin's stern windows, the last in its end room |
+| Its look and air | The game's own timber pictures, sea-stained oak and tarred grey; a dim sea-grey light; the ship's own sounds (its timbers, its hull creaking and slapping) and the Breach's pool and groan, no new recording |
+| The master | The Salvage-Master, a Grey Tithe Boss fighting in Corvane's phases as the wardens do, with a steel sword and a dagger; a new type of the roster, as no Boss of it fits a salvage crew's master; no Elite Dungeon's seals or Court |
+| Who is aboard | Deckhands, Hookmen, Pistoleers and Bosuns at the water's levels; one band room in four the wreck's rats or spiders |
+| The pay | At the cache: three common ship materials of four to seven, Heartwood one time in five, a module one time in four coloured as an Elite's, and the chart one time in three |
 
 ## Storms
 

@@ -217,6 +217,15 @@ const CLOTHES: Readonly<Record<number, Clothes>> = {
     tone: 0,
     outfit: { armour: {}, garments: ['saltworm_coils', 'saltworm_jaw'], dyes: {}, hair: null },
   },
+  // The Salvage-Master, a derelict's salvage crew's master: a sea officer's iron over leather, a grey vest and sash
+  // over a white shirt gone grey, weathered and bearded, apart from the Tithe-Mate's surcoat and the wardens' iron.
+  55: clothes(
+    'male',
+    0.6,
+    { pauldrons: 'iron', cuirass: 'leather', gauntlets: 'leather', boots: 'leather' },
+    { shirt_long_v: 'Grey', casual_pants: 'DarkBrown', vest: 'Grey', waist_sash: 'Grey' },
+    { style: 'tied', colour: 'grey', beard: 'full' },
+  ),
 };
 
 /** A type's dress: its own clothes, with the weapons the rules' roster puts in its hands drawn. Null for a type with

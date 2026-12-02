@@ -109,6 +109,21 @@ function isleBerth(way: { readonly offing: Point2; readonly anchorage: Point2 },
   return { at: anchorage, offing };
 }
 
+/** How near a derelict a ship lies alongside it to board, metres, and how far out its offing is: well within the
+ *  40 m the sea boards from (`BOARDING_M`), clear of its hull's half length. */
+const ALONGSIDE_M = 18;
+const ALONGSIDE_OFFING_M = 250;
+
+/** A derelict's berth, for a ship at `from`: alongside it on the side the ship comes from, its offing out that way. */
+export function derelictBerth(derelict: Point2, from: Point2): Berth {
+  // A ship lying on it is taken to come from the north.
+  const [outX, outY] = Math.hypot(from[0] - derelict[0], from[1] - derelict[1]) < 1 ? [0, -1] : unitTo(derelict, from);
+  return {
+    at: [derelict[0] + outX * ALONGSIDE_M, derelict[1] + outY * ALONGSIDE_M],
+    offing: [derelict[0] + outX * ALONGSIDE_OFFING_M, derelict[1] + outY * ALONGSIDE_OFFING_M],
+  };
+}
+
 /** A coast's berth, for a landing toward `toward` (a point clicked on its land, or the ship off it): just off the shore
  *  nearest it, straight out from it where the water is first deep and a step clear of the room's coast; its offing
  *  600 m on. */
@@ -135,6 +150,7 @@ export function berthOf(
 ): Berth | null {
   if (aim.kind === 'dock') return portBerth(landmass, ships);
   if (aim.kind === 'ashore') return coastBerth(landmass, aim.toward);
+  if (aim.kind === 'derelict') return null;
   const isle = isles.find((each) => each.seen.id === aim.id);
   const way = isle && approach(isle);
   return way ? isleBerth(way, ships) : null;

@@ -15,6 +15,7 @@ mod forge;
 mod furnish;
 pub mod hand_made;
 mod hidden;
+mod hold;
 mod landmarks;
 pub mod lane;
 pub mod models;
@@ -38,6 +39,7 @@ pub use fixtures::{
     BRAZIER_HALF_M, BRAZIER_TOP_M, CANDLES_OVER_M, CRYSTALS_TOP_M, FUNGUS_TOP_M, Fixture, Kind, LANTERN_M,
 };
 pub use forge::{BALUSTRADE_DEEP_M, BALUSTRADE_M};
+pub use hold::HOLD;
 pub use landmarks::{LANDMARKS, Landmark, Placed, turned, turned_box};
 pub use models::{Piece, PropModel, prop_model};
 pub use names::named;
@@ -137,11 +139,12 @@ impl Side {
     }
 }
 
-/// The style a key names (crypt, halls, cells, sanctum, caverns or mines, or the passages' chalk or barrow), for a
-/// dungeon laid by a seed where there is no patrol, as on a sea island or in a passage.
+/// The style a key names (crypt, halls, cells, sanctum, caverns or mines, the passages' chalk or barrow, or the
+/// derelicts' hold), for a dungeon laid by a seed where there is no patrol, as on a sea island, in a passage or aboard
+/// a derelict.
 #[must_use]
 pub fn style_of(key: &str) -> Option<Style> {
-    STYLES.into_iter().chain(PASSAGE_STYLES).find(|style| style.key == key)
+    STYLES.into_iter().chain(PASSAGE_STYLES).chain([HOLD]).find(|style| style.key == key)
 }
 
 /// A patrol's dungeon by its number: its seed, from the patrol's id, and its style. A patrol's six dungeons take the

@@ -23,6 +23,7 @@ import {
   type SeenCharted,
   type SeenMark,
   type SeenFriendly,
+  type SeenDerelict,
   type SeenIsle,
   type SeenKept,
   type SeenStrike,
@@ -95,6 +96,8 @@ export class SeaRoom {
   deck: SeenDeck | null = null;
   /** The islands the room tells the player of: those in sight of their ship, and those they have found. */
   islands: readonly SeenIsle[] = [];
+  /** The derelicts the room tells the player of: those in sight of their ship, and those they have found. */
+  derelicts: readonly SeenDerelict[] = [];
   /** What each snapshot of the deck the player stands on goes to: the page's fight on its deck, once it stands. */
   hearDeck: ((snapshot: Snapshot) => void) | null = null;
   /** Where the room moored the player's ship once they washed up (crates/room/src/harbour.rs), until it is taken. */
@@ -188,6 +191,7 @@ export class SeaRoom {
     this.kept = snapshot.kept.find((kept) => kept.player === this.own) ?? null;
     this.flotsam = snapshot.flotsam.filter((piece) => piece.player === this.own);
     this.islands = snapshot.islands;
+    this.derelicts = snapshot.derelicts;
     this.deck = snapshot.decks.find((deck) => deck.aboard.some(([player]) => player === this.own)) ?? null;
     const onDeck = this.deck && this.hearDeck ? readFromRoom(this.deck.snapshot) : null;
     if (onDeck?.kind === 'snapshot') this.hearDeck?.(onDeck);

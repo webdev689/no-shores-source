@@ -28,9 +28,11 @@ const COLOURS = new Map<number, readonly number[]>([
   [COLOUR.water, [0.1, 0.14, 0.16]],
 ]);
 
-/** Each style's main and second picture sets, read from the dungeon crate's styles table, the one source of them. */
+/** Each style's main and second picture sets, read from the dungeon crate's styles tables (the derelicts' hold's in
+ *  its own file), the one source of them. */
 function styleSets(): Map<string, number> {
-  const table = readFileSync(new URL('../../crates/dungeon/src/styles.rs', import.meta.url), 'utf8');
+  const read = (file: string) => readFileSync(new URL(`../../crates/dungeon/src/${file}`, import.meta.url), 'utf8');
+  const table = read('styles.rs') + read('hold.rs');
   const sets = new Map<string, number>();
   for (const found of table.matchAll(/key: "(\w+)"[\s\S]*?pictures: \[(\d+), (\d+)\]/g))
     sets.set(found[1] ?? '', Number(found[2]));

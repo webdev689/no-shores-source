@@ -37,6 +37,7 @@ function windNow(): ConsoleState['wind'] {
 export function boundWords(aim: LandingAim | null): string | null {
   if (!aim) return null;
   if (aim.kind === 'dock') return `${aim.port}'s harbour, to dock`;
+  if (aim.kind === 'derelict') return 'the derelict, to board';
   return `${aim.kind === 'isle' ? aim.words : aim.coast}, to go ashore`;
 }
 

@@ -2,12 +2,14 @@
 // the World Editor's Sloop does, its bow slamming into crests and throwing spray, its sails set while it is under way
 // and filled by the weather's wind, each in its own hull and its side's colours; and each one's footprint on the
 // water, which the sea leaves out along its own hull line and foams along, its wake and bow wave behind it. A
-// player's ship, theirs or another's, is drawn in the hull they sail and the dress they keep, as the room says.
+// player's ship, theirs or another's, is drawn in the hull they sail and the dress they keep, as the room says; and
+// each derelict the room tells of lies bare and dark among them, adrift on the swell (`seaDerelicts.ts`).
 import type { SeenHostile, SeenShip } from '../network/messages.ts';
-import type { SeenFriendly } from '../network/seaHarbour.ts';
+import type { SeenDerelict, SeenFriendly } from '../network/seaHarbour.ts';
 import { SHIP_SPEED } from '../overworld/voyage.ts';
 import type { Swell } from '../rules/landRules.ts';
 import { type Deck, HULL_DECKS, SLOOP_DECK } from '../ships/deck.ts';
+import { derelictOf, measuredHull } from '../ships/derelictHulls.ts';
 import { factionSide, type ShipLook } from '../ships/dress.ts';
 import { friendlyLook, paintedOf } from '../ships/fleetDress.ts';
 import { hullOfCaptain, hullSails, hullWaterline, SLOOP_HULL } from '../ships/hulls.ts';
@@ -22,6 +24,7 @@ import { HULLS, type HullMask } from '../water/hullMask.ts';
 import { type ShelteredSwell, swellHeight } from '../water/swell.ts';
 import type { MarkDrawer } from '../editor/naval.ts';
 import { QA_SHIP } from './qaShip.ts';
+import { type DerelictLies, derelictLies } from './seaDerelicts.ts';
 import { HELM_TURN } from './seaHelm.ts';
 
 /** The way a ship under way shows the water, m/s: its bow wave foams whole. */
@@ -51,6 +54,15 @@ export interface SeaWater {
   depthAt(x: number, y: number): number;
 }
 
+/** How light a derelict's weathered timbers are drawn against a ship's paint. */
+const DERELICT_SHADE = 0.6;
+
+/** What the sea room last said that the ships' draw reads: the player's own ship, and the derelicts in sight. */
+export interface RoomSaid {
+  readonly ownShip: SeenShip | null;
+  readonly derelicts: readonly SeenDerelict[];
+}
+
 /** A moderate sea's state, for a swell that does not say its own. */
 const MODERATE_STATE = 0.35;
 
@@ -67,7 +79,7 @@ export interface Lies {
 
 /** How far a hull heels into a turn as the Sloop does: a narrower hull more, a broader one less, by beam. */
 export function heelShare(hull: number): number {
-  return hullWaterline(SLOOP_HULL).beamM / hullWaterline(hull).beamM;
+  return hullWaterline(SLOOP_HULL).beamM / hullWaterline(measuredHull(hull)).beamM;
 }
 
 /** A ship at sea and whose it is: its hull, how it is drawn, who sails it and who is seen aboard (none for the
@@ -92,7 +104,10 @@ function round(
   hostiles: readonly SeenHostile[],
   shown: (hull: number) => number,
   friendlies: readonly SeenFriendly[],
+  derelicts: readonly DerelictLies[] = [],
 ): Sailing[] {
+  // A derelict is drawn only once its own model has come: never a sound Sloop in its place.
+  const wrecks = derelicts.filter((derelict) => shown(derelict.hull) === derelict.hull);
   return [
     ...others.map((ship) => ({
       who: `player-${ship.player}`,
@@ -115,6 +130,12 @@ function round(
       look: { ...friendlyLook(friend.traffic), dark: friend.dark ?? false },
       crew: plainCrew(`friendly-${friend.traffic}`),
     })),
+    ...wrecks.map(({ who, lies, hull }) => ({
+      who,
+      lies,
+      hull,
+      look: { side: 'player' as const, shade: DERELICT_SHADE, dark: true },
+    })),
   ];
 }
 
@@ -133,16 +154,26 @@ export class SeaShips {
   private readonly lines: Pick<HullLines, 'line'>;
   /** The player's own ship as the room last said, none before it has. */
   private readonly ownSeen: () => SeenShip | null;
+  /** The derelicts the room tells of, and the time the ships were last drawn at, which their footprints are laid by. */
+  private readonly seenDerelicts: () => readonly SeenDerelict[];
+  private drawnAt = 0;
+
+  /** The derelicts as drawn at `time` (the sea's clock, seconds), each drifting round where the room keeps it. */
+  private derelicts(time: number): DerelictLies[] {
+    this.drawnAt = time;
+    return this.seenDerelicts().map((seen) => derelictLies(seen, time));
+  }
 
   constructor(
     shown: (hull: number) => number = (hull) => hull,
     lines: Pick<HullLines, 'line'> = HULL_LINES,
-    ownSeen: () => SeenShip | null = () => null,
+    room: () => RoomSaid | null = () => null,
   ) {
+    this.seenDerelicts = () => room()?.derelicts ?? [];
     this.shown = shown;
     this.lines = lines;
     this.ownSeen = () => {
-      const own = ownSeen();
+      const own = room()?.ownShip ?? null;
       return own && QA_SHIP.look ? { ...own, ...QA_SHIP.look } : own;
     };
   }
@@ -177,7 +208,7 @@ export class SeaShips {
     const asked = Math.min(SWING.most, Math.max(-SWING.most, seconds > 0 ? turn / seconds : 0));
     const swing = (last?.swing ?? 0) + (asked - (last?.swing ?? 0)) * (1 - Math.exp(-seconds * SWING.rate));
     this.swings.set(who, { heading: lies.heading, swing });
-    const { lengthM, beamM } = hullWaterline(hull);
+    const { lengthM, beamM } = hullWaterline(measuredHull(hull));
     const halfLength = (lengthM / 2) * scale;
     const pose = poseOnSwell(water.swell, water.depthAt, lies, halfLength, (beamM / 2) * scale, time);
     const heel = turnHeel(swing, lies.underWay ? SHIP_SPEED : 0) * heelShare(hull);
@@ -235,7 +266,11 @@ export class SeaShips {
     water: SeaWater,
     friendlies: readonly SeenFriendly[] = [],
   ): SeaShip[] {
+    const derelicts = this.derelicts(time);
     const riding = ({ who, lies, hull, look, crew }: Sailing, place: ShipPlace | null): SeaShip => {
+      // A derelict carries no canvas and flies no flag.
+      if (derelictOf(hull))
+        return { hull, place: this.placeOf(who, lies, scale, water, seconds, time, hull), rig: null, look };
       const wind = { offDeg: windOff(lies.heading, windBearing), set: lies.underWay };
       let rigged = this.rigs.get(who);
       if (!rigged || rigged.hull !== hull) {
@@ -248,7 +283,7 @@ export class SeaShips {
       const placed = place ?? this.placeOf(who, lies, scale, water, seconds, time, hull);
       return { hull, place: placed, rig: rigged.rig, look, ...(crew ? { crew } : {}) };
     };
-    const ships = round(others, hostiles, this.shown, friendlies);
+    const ships = round(others, hostiles, this.shown, friendlies, derelicts);
     const sailing = new Set(['own', ...ships.map((ship) => ship.who)]);
     for (const who of this.rigs.keys()) if (!sailing.has(who)) this.rigs.delete(who);
     for (const who of this.swings.keys()) if (!sailing.has(who)) this.swings.delete(who);
@@ -269,14 +304,14 @@ export class SeaShips {
   ): HullMask[] {
     const footprint = (who: string, lies: Lies, hull: number): HullMask => {
       const { x, y, heading } = lies;
-      const { lengthM, beamM } = hullWaterline(hull);
+      const { lengthM, beamM } = hullWaterline(measuredHull(hull));
       const [halfLength, halfBeam] = [(lengthM / 2) * scale, (beamM / 2) * scale];
       const spray = this.rides.get(who)?.spray ?? 0;
       const line = this.lines.line(hull);
       const way = lies.underWay ? UNDER_WAY : 0;
       return { id: who, x, y, heading, halfLength, halfBeam, way, line, scale, spray };
     };
-    const near = round(others, hostiles, this.shown, friendlies).map((ship) =>
+    const near = round(others, hostiles, this.shown, friendlies, this.derelicts(this.drawnAt)).map((ship) =>
       footprint(ship.who, ship.lies, ship.hull),
     );
     const away = (mask: HullMask) => Math.hypot(mask.x - own.x, mask.y - own.y);

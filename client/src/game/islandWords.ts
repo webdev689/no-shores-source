@@ -351,6 +351,7 @@ export const STYLE_WORDS: Readonly<Record<string, string>> = {
   sanctum: 'A sunken temple',
   caverns: 'Caverns of raw rock',
   mines: 'Worked-out mines',
+  hold: "A derelict's hold",
 };
 
 /** The region's dungeons of the day, each at the tier the character meets it at, drawn among the tiers their level

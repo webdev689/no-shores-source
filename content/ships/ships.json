@@ -2980,5 +2980,199 @@
       0
     ],
     "exit": [1, 0, 0]
+  },
+  "derelicts": {
+    "sloop-1": {
+      "mesh": "ships/5de302692f605a74d25723b04d5d9fd6ac86b338068eef723a08bee39a1235b7.mesh",
+      "of": "sloop",
+      "waterline": {
+        "level_m": 1.2,
+        "length_m": 19.7467,
+        "beam_m": 6.0801,
+        "draught_m": 2.6078
+      },
+      "boxes": {
+        "hull": [
+          [
+            -10.2426,
+            -3.0664,
+            -2.6078
+          ],
+          [
+            11.1673,
+            3.4416,
+            2.8364
+          ]
+        ]
+      }
+    },
+    "sloop-2": {
+      "mesh": "ships/a1d75258183248b15806a86820a80f0adc34c6ebe150bcabd341fbe2dda96498.mesh",
+      "of": "sloop",
+      "waterline": {
+        "level_m": 1.2,
+        "length_m": 19.5582,
+        "beam_m": 6.077,
+        "draught_m": 2.8826
+      },
+      "boxes": {
+        "hull": [
+          [
+            -10.0354,
+            -3.2612,
+            -2.8826
+          ],
+          [
+            11.197,
+            3.0782,
+            2.5976
+          ]
+        ]
+      }
+    },
+    "schooner-1": {
+      "mesh": "ships/ade9554343a2148e89d15ac99f68b65f0acee1cea311f79f6e882e56f43f99b2.mesh",
+      "of": "schooner",
+      "waterline": {
+        "level_m": 1.2,
+        "length_m": 26.0394,
+        "beam_m": 5.7808,
+        "draught_m": 2.7715
+      },
+      "boxes": {
+        "hull": [
+          [
+            -13.211,
+            -3.6547,
+            -2.7715
+          ],
+          [
+            13.9477,
+            3.827,
+            3.8362
+          ]
+        ]
+      }
+    },
+    "schooner-2": {
+      "mesh": "ships/7e00e25ca6f1324d3e1f0bcec4efde1a87fcf00af1dca8ac7c65701126ccf705.mesh",
+      "of": "schooner",
+      "waterline": {
+        "level_m": 1.2,
+        "length_m": 25.5285,
+        "beam_m": 6.3666,
+        "draught_m": 3.281
+      },
+      "boxes": {
+        "hull": [
+          [
+            -13.0428,
+            -3.9956,
+            -3.281
+          ],
+          [
+            13.9317,
+            3.7136,
+            4.2682
+          ]
+        ]
+      }
+    },
+    "brig-1": {
+      "mesh": "ships/e72dbe90e8b813e1e3fead92a05c3d88afad51e101972d888441c40e15130f44.mesh",
+      "of": "brig",
+      "waterline": {
+        "level_m": 1.2,
+        "length_m": 31.8096,
+        "beam_m": 7.4512,
+        "draught_m": 3.2026
+      },
+      "boxes": {
+        "hull": [
+          [
+            -16.1137,
+            -4.611,
+            -3.2026
+          ],
+          [
+            17.0349,
+            4.8548,
+            4.1466
+          ]
+        ]
+      }
+    },
+    "brig-2": {
+      "mesh": "ships/b990da4c1da4ddaccaafda96cd5798c06a6dac4fa65f6382d8e1cc95435e2958.mesh",
+      "of": "brig",
+      "waterline": {
+        "level_m": 1.2,
+        "length_m": 31.092,
+        "beam_m": 7.4761,
+        "draught_m": 3.1407
+      },
+      "boxes": {
+        "hull": [
+          [
+            -15.7725,
+            -4.8253,
+            -3.1407
+          ],
+          [
+            17.2362,
+            4.4976,
+            4.7836
+          ]
+        ]
+      }
+    },
+    "frigate-1": {
+      "mesh": "ships/a136eb34bc7b360698fa7424925297299408ba4db420672c179424fa918053f5.mesh",
+      "of": "frigate",
+      "waterline": {
+        "level_m": 1.2,
+        "length_m": 39.7316,
+        "beam_m": 9.7962,
+        "draught_m": 3.826
+      },
+      "boxes": {
+        "hull": [
+          [
+            -20.0647,
+            -6.2317,
+            -3.826
+          ],
+          [
+            21.1302,
+            5.3342,
+            4.4577
+          ]
+        ]
+      }
+    },
+    "frigate-2": {
+      "mesh": "ships/710d792926d53f8eee10eaaefa3540e222d545d7f29cf98dbe973b46279a9228.mesh",
+      "of": "frigate",
+      "waterline": {
+        "level_m": 1.2,
+        "length_m": 38.5214,
+        "beam_m": 9.1303,
+        "draught_m": 3.7566
+      },
+      "boxes": {
+        "hull": [
+          [
+            -19.4965,
+            -5.2504,
+            -3.7566
+          ],
+          [
+            21.4808,
+            6.3023,
+            5.3381
+          ]
+        ]
+      }
+    }
   }
 }

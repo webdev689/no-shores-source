@@ -1,7 +1,7 @@
 // What a click at sea leads to, and the landing it asks the player to confirm before the ship makes for it: a port's
 // icon, or anywhere on its region of the island, asks to dock there; another region, or a coast with no port, asks to
-// go ashore on it; one of the sea's islands asks to go ashore on it. Yes sets the ship making for it, and it lands
-// once it lies where it can; another course given meanwhile lets the landing go.
+// go ashore on it; one of the sea's islands asks to go ashore on it, and a derelict to board it. Yes sets the ship
+// making for it, and it lands once it lies where it can; another course given meanwhile lets the landing go.
 import type { Point2 } from '../overworld/ground.ts';
 import type { Pick } from '../overworld/overworldPick.ts';
 import { HOSTILE_PREFIX } from './seaHostiles.ts';
@@ -9,11 +9,12 @@ import type { Landfall } from './seaLaw.ts';
 import type { SeaLevel } from './seaView.ts';
 
 /** A landing the player may make: docking at a port city's harbour, going ashore on a coast with no port (toward the
- *  point clicked), or going ashore on one of the sea's islands. */
+ *  point clicked), going ashore on one of the sea's islands, or boarding a derelict and going below. */
 export type LandingAim =
   | { readonly kind: 'dock'; readonly port: string; readonly harbour: Point2 }
   | { readonly kind: 'ashore'; readonly coast: string; readonly toward: Point2 }
-  | { readonly kind: 'isle'; readonly id: number; readonly words: string };
+  | { readonly kind: 'isle'; readonly id: number; readonly words: string }
+  | { readonly kind: 'derelict'; readonly id: number };
 
 /** What a click at sea does: sails there, chases a hostile ship by its mark, asks to land, or nothing. */
 export type SeaClick =
@@ -28,6 +29,8 @@ export interface ClickContext {
   readonly port: { readonly id: string; readonly name: string; readonly harbour: Point2 } | null;
   readonly coast: string;
   readonly isleAt: (point: Point2) => { readonly id: number; readonly words: string } | null;
+  /** The derelict a point lies on or by, if any. */
+  readonly derelictAt?: (point: Point2) => number | null;
   /** The region a point of the landmass lies in, named within a sentence, and whether it holds the living port;
    *  none where the island has no regions. */
   readonly regionOf: (point: Point2) => { readonly coast: string; readonly port: boolean } | null;
@@ -44,7 +47,10 @@ export function clickAtSea(pick: Pick, level: SeaLevel, here: ClickContext): Sea
     return here.port && pick.id === here.port.id ? { kind: 'ask', aim: dockAt(here.port) } : null;
   }
   const point: Point2 = [pick.point[0], pick.point[1]];
-  // A sea island's own ground, or the water by it, is that island's before the open landmass's.
+  // A derelict's water is the derelict's; a sea island's own ground, or the water by it, is that island's before the
+  // open landmass's.
+  const derelict = here.derelictAt?.(point) ?? null;
+  if (derelict !== null) return { kind: 'ask', aim: { kind: 'derelict', id: derelict } };
   const isle = here.isleAt(point);
   if (isle) return { kind: 'ask', aim: { kind: 'isle', ...isle } };
   if (pick.kind === 'land') return { kind: 'ask', aim: landingOn(here, point) };
@@ -80,6 +86,12 @@ export function askWords(
         : `Your ship sails into ${aim.port}'s harbour and docks.`,
       yes: 'Dock',
     };
+  if (aim.kind === 'derelict')
+    return {
+      title: 'Board the derelict?',
+      line: near ? 'Your ship lies alongside. You go below.' : 'Your ship sails alongside and you go below.',
+      yes: 'Board',
+    };
   if (aim.kind === 'isle')
     return {
       title: `Go ashore on ${aim.words}?`,
@@ -100,6 +112,8 @@ export function inReach(aim: LandingAim, landfall: Landfall): boolean {
   if (!landfall) return false;
   if (aim.kind === 'dock') return landfall.kind === 'dock' && landfall.port === aim.port;
   if (aim.kind === 'isle') return landfall.kind === 'isle' && landfall.id === aim.id;
+  // A derelict's reach is the ship's lying by it, which the landings judge from the room's word (`seaLandings.ts`).
+  if (aim.kind === 'derelict') return false;
   return landfall.kind === 'ashore';
 }
 

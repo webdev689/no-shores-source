@@ -21,7 +21,8 @@ export const BREACH_AMBIENCES = [
   'breach.shore',
 ] as const;
 export type BreachKey = (typeof BREACH_AMBIENCES)[number];
-/** A dungeon's ambiences, one for each of its six styles, and a story mission's dig in the two styles it is dug in. */
+/** A dungeon's ambiences, one for each of its six styles and a derelict's hold, and a story mission's dig in the two
+ *  styles it is dug in. */
 export const DUNGEON_AMBIENCES = [
   'dungeon.crypt',
   'dungeon.halls',
@@ -29,6 +30,7 @@ export const DUNGEON_AMBIENCES = [
   'dungeon.sanctum',
   'dungeon.caverns',
   'dungeon.mines',
+  'dungeon.hold',
   'dungeon.caverns.dig',
   'dungeon.mines.dig',
 ] as const;

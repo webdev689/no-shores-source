@@ -723,6 +723,20 @@ table Snapshot {
   // At sea, the sea strike on the Grey Tithe's flagship (SeaStrike); none in any other room, or a sea that does not
   // hold the day's Tithe water. The sea's public events ride `public_event`, their kinds after the land's.
   sea_strike: SeaStrike;
+  // At sea, the derelicts the player sees from their ship or has found (Derelict); none in any other room.
+  derelicts: [Derelict];
+}
+
+// A derelict at sea (crates/room/src/sea_derelicts.rs): its number, its seed (which draws its hull and look), where it
+// lies (x, y in metres), the index in the layout of the continent whose water it lies in, and whether that player has
+// found it.
+table Derelict {
+  id: uint;
+  seed: ulong;
+  x: double;
+  y: double;
+  continent: ubyte;
+  found: bool;
 }
 
 // A player's line at the water (crates/room/src/angling.rs): whose it is, its act's numbers in the fishing crate's

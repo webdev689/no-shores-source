@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import type { SeenDerelict } from '../network/seaHarbour.ts';
 import type { Point2 } from '../overworld/ground.ts';
 import { regionsOf } from '../overworld/regions.ts';
 import { BINDS } from '../player/input.ts';
@@ -10,6 +11,7 @@ import type { LandingAim } from './landingAsk.ts';
 import type { Sea } from './sea.ts';
 import type { Landfall } from './seaLaw.ts';
 import { aimOf, clickContext, landingAskNode, SeaLandings } from './seaLandings.ts';
+import type { DungeonDoor } from './isleLaw.ts';
 
 const HARBOUR: Point2 = [1_000, -2_000];
 /** Its pier's two places, out from the harbour. */
@@ -49,7 +51,12 @@ function seaOf() {
     fight: null as object | null,
     busy: false,
     view: { kind: 'sail' },
-    sighted: { others: [] as { x: number; y: number }[], settledShip: null as { x: number; y: number } | null },
+    sighted: {
+      others: [] as { x: number; y: number }[],
+      settledShip: null as { x: number; y: number } | null,
+      derelicts: [] as SeenDerelict[],
+    },
+    heading: 0,
     passage: {
       sailAlong: (points: Point2[]) => void asked.push(`out ${points.join(' ')}`),
       letGo: () => void asked.push('voyage let go'),
@@ -429,4 +436,54 @@ test('back to the sea from the island’s tiles, the ship docked there sails out
   landings.frame(false);
   landings.frame();
   assert.deepEqual(asked, ['view oversea', 'out 1000,-2600']);
+});
+
+/** A derelict 2 km north, its seed one the sea rolled, in the water of the layout's fifth continent. */
+const DERELICT: SeenDerelict = { id: 2 ** 31 + 4, seed: '255', at: [0, -2_000], continent: 4, found: true };
+
+/** The landings over `seaOf`'s sea with a derelict in sight, boarding into `boarded`. */
+function boardingOf() {
+  const { sea, asked } = seaOf();
+  sea.sighted.derelicts = [DERELICT];
+  const boarded: DungeonDoor[] = [];
+  const landings = new SeaLandings({
+    sea: () => sea as unknown as Sea,
+    landmass: () => ({ id: 'continent-1', plan: PLAN, outline: COAST, heightAt: () => -50 }) as never,
+    isles: NO_ISLES,
+    free: () => true,
+    land: () => true,
+    board: (door) => void boarded.push(door),
+    continentOf: (index) => `continent-${index + 1}`,
+    seas: () => 'elite',
+  });
+  return { landings, sea, asked, boarded };
+}
+
+test('a click on a derelict asks to board it; yes sails alongside and goes below once the ship lies by it', () => {
+  const { landings, sea, asked, boarded } = boardingOf();
+  landings.click({ kind: 'sea', point: [60, -2_030, 0] });
+  assert.deepEqual(landings.asking, { aim: { kind: 'derelict', id: DERELICT.id }, near: false });
+  landings.answer(true);
+  assert.deepEqual(asked, ['in 0,-1982', 'view oversea'], 'alongside it, 18 m off on the side the ship comes from');
+  landings.frame();
+  assert.deepEqual(boarded, [], 'not while it sails in');
+  [sea.position, sea.course] = [[0, -1_982], []];
+  landings.frame();
+  assert.deepEqual(boarded, [{ room: 'sea-derelict-continent-5-000000ff--elite', at: [0, -1_982], facing: 0 }]);
+  landings.frame();
+  assert.equal(boarded.length, 1, 'once');
+});
+
+test('L by a derelict asks to board it there; one out of reach is no longer offered, nor one the sea lets go', () => {
+  const { landings, sea, boarded } = boardingOf();
+  sea.position = [0, -1_970];
+  landings.askHere();
+  assert.deepEqual(landings.asking, { aim: { kind: 'derelict', id: DERELICT.id }, near: true });
+  landings.answer(true);
+  sea.sighted.derelicts = [];
+  landings.frame();
+  assert.deepEqual(boarded, [], 'faded before it was boarded');
+  sea.position = [0, -1_900];
+  landings.askHere();
+  assert.equal(landings.asking, null, '100 m off, too far to ask');
 });

@@ -144,9 +144,11 @@ test('the roster reads from the rules: every type it drives with its name, facti
     ranks: number[];
     right: string;
   }[];
-  assert.equal(roster.length, 54);
+  assert.equal(roster.length, 55);
   const worm = roster.find((entry) => entry.type === 54);
   assert.deepEqual([worm?.name, worm?.faction_name, worm?.ranks], ['The Old Saltworm', 'The Grey Tithe', [4]]);
+  const master = roster.find((entry) => entry.type === 55);
+  assert.deepEqual([master?.name, master?.faction_name, master?.ranks], ['Salvage-Master', 'The Grey Tithe', [5]]);
   const taker = roster.find((entry) => entry.type === 45);
   assert.deepEqual([taker?.name, taker?.faction_name, taker?.ranks], ['Tithe-Taker', 'The Grey Tithe', [3]]);
   const thule = roster.find((entry) => entry.type === 12);
