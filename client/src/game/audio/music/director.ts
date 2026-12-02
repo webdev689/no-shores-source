@@ -246,6 +246,7 @@ export class MusicDirector {
   /** A sting plays until then: nothing else begins before it ends but a song that gives it way (`waking` false). */
   private holdUntil = -Infinity;
   private waking = false;
+  /** The ambience's level as last written; not a number once a reel has had it, which sets its own. */
   private ducked = 1;
   /** The calm piece last begun once through: one already heard is never begun again over its own cue. */
   private once: Song | null = null;
@@ -347,8 +348,11 @@ export class MusicDirector {
     const once = calm || (story !== null && ONCE.has(story));
     this.follow(next, roles, whole ? themeUnder(social ? nearBand : 0) : MOOD_LEVEL[verdict.mood], now, !once);
     // A reel's silence lets a sting ring out with the song, and leaves the ambience where it stands for the reel,
-    // which draws the world's sounds back itself.
-    if (hearing.story?.kind === 'silence' && hearing.story.reel) return this.ringOut(now);
+    // which draws the world's sounds back itself: where it is after is not known here, so the next lowering is written.
+    if (hearing.story?.kind === 'silence' && hearing.story.reel) {
+      this.ducked = Number.NaN;
+      return this.ringOut(now);
+    }
     // The story's songs leave its sea and storm heard under them, as the social space's theme leaves the harbour.
     const under = !next ? 1 : whole || story ? SOCIAL_DUCK : MOOD_DUCK[verdict.mood];
     // A sting is music too: the ambience stays lowered under it.
@@ -496,7 +500,7 @@ export class MusicDirector {
 
   private duck(level: number): void {
     if (level === this.ducked) return;
-    this.duckTo(level, level < this.ducked ? DUCK_S : UNDUCK_S);
+    this.duckTo(level, level > this.ducked ? UNDUCK_S : DUCK_S);
     this.ducked = level;
   }
 

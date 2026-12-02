@@ -7,6 +7,7 @@ import { gearScreenOpen } from './gearWindow.ts';
 import { landSheetOf } from './landMap.ts';
 import type { LandSheet } from '../heldmap/landSheet.ts';
 import type { NodeInfo } from './worldData.ts';
+import { reelHoldsView } from './reels/reelPlayer.ts';
 
 /** What the controls ask of the game: a mark at sea chosen (`seaLandings.ts`), the ground under a point, the web's
  *  map where the player stands in a passage zone (none elsewhere), and the runs a patrol zone's passages lead down
@@ -39,8 +40,10 @@ export function helmControls(playing: Playing, input: { lock(): void }, game: He
       // player): the ground drawn by then is the truest.
       const passage = game.passages.map();
       // In a dungeon the same key opens its own map; in a passage zone, under ground or not, the web's.
-      if (!passage && foot.dungeon) DUNGEON_MAP.toggle();
-      else if (passage || !foot.mapless)
+      if (!passage && foot.dungeon) {
+        if (reelHoldsView() && !DUNGEON_MAP.open) return;
+        DUNGEON_MAP.toggle();
+      } else if (passage || !foot.mapless)
         playing.helmMap.openLand(passage ?? landSheetOf(foot.node, playing.landmass, groundAt, heldOf(foot)));
       else return;
       document.exitPointerLock();

@@ -312,6 +312,7 @@ fn bringer_number(kind: room::Bringer) -> u8 {
         room::Bringer::Crown => 2,
         room::Bringer::Called => 3,
         room::Bringer::Below => 4,
+        room::Bringer::Way => 5,
     }
 }
 

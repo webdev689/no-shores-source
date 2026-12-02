@@ -395,7 +395,7 @@ impl Room {
     }
 
     /// Sets each foe hunting the living player nearest it.
-    fn hunt_nearest(&mut self, ids: &[FighterId]) {
+    pub(crate) fn hunt_nearest(&mut self, ids: &[FighterId]) {
         let players: Vec<(PlayerId, [f64; 3])> = self
             .players
             .iter()

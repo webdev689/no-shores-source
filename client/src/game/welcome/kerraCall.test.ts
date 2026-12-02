@@ -137,6 +137,27 @@ test('she comes only in Overlook’s social space, with nothing else said, held 
   assert.equal(frame().length, 1, 'come again on return, the room not yet having heard her');
 });
 
+test('her word heard while the room is out of reach is asked of it once the room is back, and she comes no more for it', async () => {
+  const { said, frame, finish } = staged();
+  let online = true;
+  const sent: string[] = [];
+  // The room's word on the gear is none while the socket rejoins, and an ask then reaches no one (`gameFrame.ts`).
+  const reach = (): Partial<CallHere> => ({
+    ...(online ? {} : { gear: null }),
+    ask: (asked: GearAsk) => void (online && sent.push(`${asked.kind}:${asked.column ?? ''}`)),
+  });
+  for (let frames = 0; said.length === 0 && frames < 300; frames++) frame(reach());
+  online = false;
+  finish();
+  await settled();
+  for (let frames = 0; frames < 600; frames++) frame(reach());
+  assert.deepEqual(sent, [], 'nothing reaches the room while it is out of reach');
+  online = true;
+  for (let frames = 0; frames < 30; frames++) frame(reach());
+  assert.deepEqual(sent, ['64:18'], 'asked once the room is back, once');
+  assert.deepEqual(said, ['kerraCheck'], 'and she does not come to say it again');
+});
+
 test('come while something else began to be said, she waits before them; a menu or map holds her words where they are', () => {
   const { said, voiced, frame, away, reel } = staged();
   reel(true);

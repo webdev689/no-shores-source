@@ -111,12 +111,13 @@ Everything below is Claude's, and the owner may change any of it.
 | Call | Choice |
 |---|---|
 | The way down | A cave mouth in the Saltgrass Downs, laid after its six dungeons' entrances and 100 m from each; its door is the quest place "The cave mouth", where the guard's post stands |
-| The caves | Five blocks of the Caverns, one after the next and never joined across, over two storeys, the way going down in the second; the last block in the Mines' look, the Tithe's dig |
-| Where each fight is | In its block's deepest room on the way, so each is farther down than the last; Bailiff Hask in the end room |
-| The fights | A Collector, a Runner and a Crossbowman; then a Collector, a Crossbowman and a Runner, all Majors; then an Enforcer, a Collector and a Crossbowman; then a Reeve, an Enforcer, a Collector and a Marksman |
-| Their size | Each fight its own foes for one player, and one more for every two living players, six at most |
-| When they stand | Nothing stands until a living player comes into a fight's room; a fight cleared never stands again, and its room's doorway is the company's checkpoint |
-| Hask | Alone, with 0.45 more of his health for each player past the first, grown as more of the company come; Corvane's three phases and calls, and Corvane's score |
+| The caves | Five blocks of the Caverns, one after the next and never joined across, each a storey deeper than the one before (one storey, then two, to five), so the way goes down a storey into each block and every post lies a storey under the last, the dig five down; the last block in the Mines' look, the Tithe's dig. Laid from seed 83: about 530 m of way, the dig a dead end of 4 by 5 cells, its only doorway the way in, with a walk round the pit |
+| Where each fight is | In its block's deepest room on the way, each on a storey of its own; Bailiff Hask in the end room |
+| The fights | Each post in stages, its first standing as the company comes in and each later one coming up the way as the one before falls: a Collector, a Runner and a Crossbowman, then two Runners and a Collector; a Collector, a Crossbowman and a Runner, all Majors, then an Enforcer, a Runner and a Crossbowman; an Enforcer, a Collector and a Crossbowman, then a Runner, a Collector and a Crossbowman; an Enforcer, a Collector and a Crossbowman, then a Marksman Elite and two Runners, then the Reeve, Elite, with an Enforcer |
+| Its stages | As Destiny's are: as a stage falls, the next stands on the way on past the post's room (the main way's cells after the room's last), out of sight, built whole, and comes in on the hunt for the nearest living player, heard on foot on the stone and its coming barked; none stands while the room's living foes leave no room for it |
+| Their size | Each stage its own foes for one player, and one more for every two living players, six at most |
+| When they stand | Nothing stands until a living player comes into a fight's room; a fight is cleared as its last stage falls, and never stands again; its room's doorway is the company's checkpoint, won only then |
+| Hask | Alone, with 0.45 more of his health for each player past the first, grown as more of the company come, each player counted once by their account (one counted by number before their account is known is not counted again); Corvane's three phases and calls, and Corvane's score |
 | His look | The Grey Tithe's layers in his own cut: iron over leather, a grey tunic and a dark cloak, never the High Assessor's |
 | Its tier | At Normal alone, whatever the Downs' seas; out again to the Downs at Normal, before the mouth; shut as the Downs' dungeons are, the prologue played first |
 | The chest at the end | None: no chest stands by Hask and nothing is poured as he falls; the portal home opens there alone, and Thule's orders are what lies there. The mission's own gear and Aurem are paid at its end, by Kerra |
@@ -125,6 +126,7 @@ Everything below is Claude's, and the owner may change any of it.
 | The mouth | Opens no card: it goes into the company's run, or a new one |
 | The dig's dressing | The place tells the Grey Tithe's dig block by block, by the page alone where no body meets it ("The dig", below) |
 | Hask's moments | His waking said as the dig's floor is first seen, a look at him across the pit as he speaks, his call barked each time he calls his own, and the hum quiet as he falls |
+| The posts' moments | As a player first comes down to a post's storey with their story at its fight and no one there yet fighting, two of the Tithe there are overheard (`heard`), after any scene waiting; each later stage's coming is barked as it comes up the way (`calls`), at once or not at all; each once a run |
 
 ## The story quest
 
@@ -133,6 +135,7 @@ Everything below is Claude's, and the owner may change any of it.
 | Its tasks | Hear the stranger out; find the Tithe's way down; get past the guards; take the first, second, third and fourth posts; bring down Bailiff Hask; take Thule's orders to Kerra |
 | Her name on the tracker | "The stranger, in Overlook" until her talk, "Kerra, in Overlook" after it |
 | The way down | Two tasks: the cave mouth reached says her look at it, then the guards (a Minor Collector, a Minor Crossbowman and a Major Enforcer) stand at the mouth; split so no line of hers follows two more of hers if the guards fall before the mouth is reached |
+| The posts' talk | A Tithe Digger and a Tithe Guard, overheard before each post, in the box: the night's cut ordered through by morning, to what no one says; a day's pay docked in Hask's book, who hears everything; the night shift come up shaking, "the cold"; the canvas the Reeve keeps everyone from, humming again. Each stage's call is the guard's, and the Reeve's at the fourth: "Every one of you is docked a week for this." |
 | Hask's waking | No task's start: said as a player first sees the dig's floor while their story is at his fight (`missions.json`'s `wakes`), so a company member who comes late, caught up on the fights cleared, hears him wake as they come onto the floor and is never left waiting on it |
 | The reward | A Rare torso piece at the player's level and 90 Aurem, beside the mission's clear (30 Aurem at level 5): 120 Aurem in all, a tier-three bounty's pay at level 5, the roads paying no Aurem and a bounty 60; Rare is the house pieces' finer drop, and armour fits every build |
 

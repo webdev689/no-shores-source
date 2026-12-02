@@ -28,6 +28,8 @@
     "harbourmaster": { "name": "The Harbourmaster", "voice": "harbourmaster", "colour": "#6dbbe8" },
     "kerra": { "name": "Kerra Penrose", "voice": "stranger", "colour": "#86eedc" },
     "hask": { "name": "Bailiff Hask", "voice": "hask", "colour": "#d0a98c" },
+    "digger": { "name": "Tithe Digger", "voice": "digger", "colour": "#d6bf9c" },
+    "guard": { "name": "Tithe Guard", "voice": "guard", "colour": "#9fb8d0" },
     "cabinetmaker": { "name": "Hollis Thorne", "voice": "cabinetmaker", "colour": "#c8a271" }
   },
   "voices": {
@@ -58,6 +60,8 @@
     "postmaster": { "pitchHz": 124, "spreadHz": 12, "muffleHz": 1500, "volume": 0.32, "syllableS": 0.1 },
     "harbourmaster": { "pitchHz": 112, "spreadHz": 14, "muffleHz": 1400, "volume": 0.34, "syllableS": 0.11 },
     "hask": { "pitchHz": 92, "spreadHz": 11, "muffleHz": 1250, "volume": 0.42, "syllableS": 0.13 },
+    "digger": { "pitchHz": 126, "spreadHz": 22, "muffleHz": 1150, "volume": 0.28, "syllableS": 0.1 },
+    "guard": { "pitchHz": 100, "spreadHz": 14, "muffleHz": 1200, "volume": 0.32, "syllableS": 0.11 },
     "cabinetmaker": { "pitchHz": 104, "spreadHz": 16, "muffleHz": 1450, "volume": 0.34, "syllableS": 0.11 }
   }
 }

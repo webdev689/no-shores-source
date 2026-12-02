@@ -1,10 +1,12 @@
 //! A story mission's run under a patrol zone (`gear::missions`): its way down laid by the dungeon generator as one
 //! linear way (`Dungeon::forge_linear`), a fight in each block's deepest room on the way and its boss in the end room.
 //! Nothing stands until a living player comes into a fight's room: then its foes stand, as many as the living company
-//! calls for, and its boss with more health for each player past the first, as a Breach's great foes have. A fight
-//! cleared is told to every player in the run (`Event::Cleared`) with every clear before it in the way's order, and
-//! all again to a latecomer, so a story stays whole however the fights fall; a fight cleared never stands again. Its
-//! places are quest places, so the next fight is marked; its cache is its portal home alone, paying nothing.
+//! calls for, and its boss with more health for each player past the first, as a Breach's great foes have. A fight is
+//! fought in stages: each later one stands as the one before it falls, up the way from deeper in, coming in on the
+//! hunt. A fight cleared, its last stage fallen, is told to every player in the run (`Event::Cleared`) with every clear
+//! before it in the way's order, and all again to a latecomer, so a story stays whole however the fights fall; a fight
+//! cleared never stands again. Its places are quest places, so the next fight is marked; its cache is its portal home
+//! alone, paying nothing.
 
 use crate::breach::waves::{HEALTH_PER_PLAYER, WAVE_MOST};
 use crate::checkpoints::{Checkpoint, Won};
@@ -18,12 +20,20 @@ use gear::quests::{Event, Place};
 use std::collections::BTreeSet;
 
 /// One of a mission's fights: its place, the foes it stands in turn (its boss's alone), where they stand, the floor
-/// of its storey, its checkpoint before it is won, the post it stood at once it stood, the company its boss was last
-/// matched to, and whether it is the boss's.
+/// of its storey, its checkpoint before it is won, the post its stage standing now stood at, the company its boss was
+/// last matched to, and whether it is the boss's.
 #[derive(Clone, Debug, PartialEq)]
 struct Fight {
     place: Place,
     foes: Vec<(u8, Rank)>,
+    /// Its later stages' foes, in turn, each standing as the one before it falls.
+    waves: Vec<Vec<(u8, Rank)>>,
+    /// How many of its stages have stood, its first among them.
+    stood: usize,
+    /// Every post its stages have stood at, its first stage's first: none of them stands again.
+    posts: Vec<usize>,
+    /// Where its later stages stand: down the way on from its room, deeper in, one foe a cell.
+    way_on: Vec<[f64; 3]>,
     spots: Vec<[f64; 3]>,
     floor: f64,
     checkpoint: Option<([f64; 3], f64, f64)>,
@@ -118,6 +128,10 @@ impl Room {
             let name = def.places().nth(nth)?.to_owned();
             let foes =
                 def.fights.get(nth).map_or_else(|| boss.clone(), |fight| crate::quests::foes_of(fight.foes.iter()));
+            let waves = def.fights.get(nth).map_or_else(Vec::new, |fight| {
+                fight.waves.iter().map(|wave| crate::quests::foes_of(wave.foes.iter())).collect()
+            });
+            let way_on = way_on(&laid, number).into_iter().map(|cell| room.standing_in_cell(&laid, cell)).collect();
             let mut spots = room.placed(&laid, number, if def.fights.get(nth).is_some() { WAVE_MOST } else { 1 });
             let checkpoint = crate::checkpoints::doorway_of(&laid, &walks, number)
                 .map(|(at, facing)| (at, facing, f64::from(found.walk)));
@@ -156,6 +170,10 @@ impl Room {
             fights.push(Fight {
                 place: Place { name, at: middle, radius },
                 foes,
+                waves,
+                stood: 0,
+                posts: Vec::new(),
+                way_on,
                 spots,
                 floor: dungeon::storey_floor(found.storey),
                 checkpoint,
@@ -188,20 +206,18 @@ impl Room {
         self.run.as_ref()?.mission.as_ref()
     }
 
-    /// Whether a garrison post is one of a mission's fights, which never stands again once it falls.
+    /// Whether a garrison post is one of a mission's fights' stages, which never stands again once it falls.
     pub(crate) fn mission_post(&self, post: usize) -> bool {
-        self.mission().is_some_and(|mission| mission.fights.iter().any(|fight| fight.post == Some(post)))
+        self.mission().is_some_and(|mission| mission.fights.iter().any(|fight| fight.posts.contains(&post)))
     }
 
     /// Each tick of a mission's run: the company counted, its boss's health matched to it as it grows; each fight
     /// not yet stood stands as a living player comes into its room's span on its storey, while there is room for it;
-    /// and each fight stood whose foes have all fallen is cleared and told to every player.
+    /// each stage fallen brings the fight's next, while there is room for it; and each fight whose last stage has
+    /// fallen is cleared and told to every player.
     pub(crate) fn keep_mission(&mut self) {
         let Some(mut mission) = self.run.as_mut().and_then(|run| run.mission.take()) else { return };
-        for id in self.counted_players() {
-            let key = self.players.get(&id).and_then(|found| found.owner.clone()).unwrap_or_else(|| format!("#{id}"));
-            mission.roster.insert(key);
-        }
+        self.add_to_roster(&mut mission.roster);
         let company = mission.roster.len().max(1);
         let living: Vec<[f64; 3]> = self
             .players
@@ -219,14 +235,27 @@ impl Room {
                         && (at[2] - fight.floor).abs() < STOREY_M / 2.0
                 };
                 if living.iter().any(inside) {
-                    mission.fights[nth].post = self.stand_fight(&mission.fights[nth], &living);
+                    let stood = self.stand_fight(&mission.fights[nth], &living);
+                    let fight = &mut mission.fights[nth];
+                    fight.post = stood;
+                    fight.posts.extend(stood);
+                    fight.stood = fight.posts.len();
                 }
                 continue;
             };
             if mission.cleared.contains(&nth) {
                 continue;
             }
-            if self.garrison.get(post).is_some_and(|found| found.cleared_at.is_some()) {
+            let fallen = self.garrison.get(post).is_some_and(|found| found.cleared_at.is_some());
+            if fallen && fight.stood <= fight.waves.len() {
+                if let Some(next) = self.stand_stage(&mission.fights[nth], &living) {
+                    let fight = &mut mission.fights[nth];
+                    (fight.post, fight.stood) = (Some(next), fight.stood + 1);
+                    fight.posts.push(next);
+                }
+                continue;
+            }
+            if fallen {
                 // Every clear again in the way's order, so a story waiting on a fight the company passed by catches up.
                 mission.cleared.push(nth);
                 mission.cleared.sort_unstable();
@@ -264,7 +293,7 @@ impl Room {
     /// number, or none while the room's living foes leave no room for it. A boss wakes turned to the nearest of the
     /// `living` on his floor, the one who came onto it, so he faces them across his room.
     fn stand_fight(&mut self, fight: &Fight, living: &[[f64; 3]]) -> Option<usize> {
-        let count = if fight.boss { 1 } else { (fight.foes.len() + living.len() / 2).min(WAVE_MOST) };
+        let count = if fight.boss { 1 } else { stage_count(&fight.foes, living) };
         if fight.foes.is_empty() || self.living_foes() + count > self.others_most() {
             return None;
         }
@@ -283,14 +312,64 @@ impl Room {
             (number, rank, [x, y, fight.floor], facing)
         });
         let members: Vec<(u8, Rank, [f64; 3], f64)> = members.collect();
-        let at = members.first().map_or([fight.place.at[0], fight.place.at[1], fight.floor], |member| member.2);
+        let post = self.post_of(members, [fight.place.at[0], fight.place.at[1], fight.floor]);
+        if fight.boss {
+            self.cache = self.cache.map(|cache| crate::dungeon_room::Cache { post, ..cache });
+        }
+        if let Some((at, facing, along)) = fight.checkpoint {
+            self.respawning.checkpoints.push(Checkpoint { at, facing, along, won: Won::Post(post) });
+        }
+        Some(post)
+    }
+
+    /// Stands a fight's next stage up the way on from its room, deeper in (in its room where the way has no cell on):
+    /// its foes in turn, as many as `stage_count` makes them, coming in on the hunt for the nearest living player, and
+    /// moves the fight's checkpoint on to it, so its ground is won only as its last stage falls. Its post's number, or
+    /// none while the room's living foes leave no room for it.
+    fn stand_stage(&mut self, fight: &Fight, living: &[[f64; 3]]) -> Option<usize> {
+        let foes = fight.waves.get(fight.stood.checked_sub(1)?)?;
+        let count = stage_count(foes, living);
+        let spots = if fight.way_on.is_empty() { &fight.spots } else { &fight.way_on };
+        if foes.is_empty() || spots.is_empty() || self.living_foes() + count > self.others_most() {
+            return None;
+        }
+        let members = (0..count).map(|nth| {
+            let (number, rank) = foes[nth % foes.len()];
+            // More foes than cells: the rest stand on the way's cells again, a body's width aside.
+            let [x, y, z] = spots[nth % spots.len()];
+            let aside = (nth / spots.len()) as f64 * crate::garrison::SPREAD / 2.0;
+            let spot = self.floor.standing_clear(self.nav.nearest_point([x + aside, y, z]).unwrap_or([x, y, z]));
+            (number, rank, spot, bearing([spot[0], spot[1]], fight.place.at))
+        });
+        let members: Vec<(u8, Rank, [f64; 3], f64)> = members.collect();
+        let first = members.first().map(|member| member.2)?;
+        let post = self.post_of(members, first);
+        let standing = self.garrison[post].standing.clone();
+        let stage = u32::try_from(fight.stood).unwrap_or(u32::MAX);
+        for &id in &standing {
+            self.up_the_way(id, stage);
+        }
+        self.hunt_nearest(&standing);
+        let was = fight.post.map(crate::checkpoints::Won::Post);
+        for checkpoint in self.respawning.checkpoints.iter_mut().filter(|checkpoint| Some(checkpoint.won) == was) {
+            checkpoint.won = crate::checkpoints::Won::Post(post);
+        }
+        Some(post)
+    }
+
+    /// Lays a post of a fight's `members` at `at`, holding its ground, each at the island's levels with its shield drawn
+    /// (none for a great foe), and stands it: its number.
+    fn post_of(&mut self, members: Vec<(u8, Rank, [f64; 3], f64)>, at: [f64; 3]) -> usize {
+        let at = members.first().map_or(at, |member| member.2);
         let (seed, chance, levels) = (self.world_seed, self.shield_chance(), self.quests.levels);
+        let first = self.garrison.len();
         let girds = (0..members.len()).map(|nth| {
-            let (level, shield) = crate::garrison::gird_of(seed, u32::try_from(nth).unwrap_or(0), levels, chance);
+            // Each stage draws on from the foes stood before it, so no two stages stand the same levels and shields.
+            let drawn = u32::try_from(first * WAVE_MOST + nth).unwrap_or(0);
+            let (level, shield) = crate::garrison::gird_of(seed, drawn, levels, chance);
             (level, shield.filter(|_| !matches!(members[nth].1, Rank::Miniboss | Rank::Boss)))
         });
         let girds = girds.collect();
-        let post = self.garrison.len();
         self.garrison.push(Post {
             at,
             members,
@@ -305,14 +384,8 @@ impl Room {
             anchor: None,
             arrival: false,
         });
-        self.stand_post(post);
-        if fight.boss {
-            self.cache = self.cache.map(|cache| crate::dungeon_room::Cache { post, ..cache });
-        }
-        if let Some((at, facing, along)) = fight.checkpoint {
-            self.respawning.checkpoints.push(Checkpoint { at, facing, along, won: Won::Post(post) });
-        }
-        Some(post)
+        self.stand_post(first);
+        first
     }
 
     /// Tells a player arriving in a mission's run each fight cleared before they came, in the way's order.
@@ -343,6 +416,20 @@ impl Room {
         let post = self.mission().and_then(|mission| mission.fights.get(nth)?.post);
         post.and_then(|post| self.garrison.get(post)).map(|post| post.standing.clone()).unwrap_or_default()
     }
+}
+
+/// How many foes a fight's stage of `foes` stands for the `living` company: its own count and one more for every two
+/// living players, WAVE_MOST at most.
+fn stage_count(foes: &[(u8, Rank)], living: &[[f64; 3]]) -> usize {
+    (foes.len() + living.len() / 2).min(WAVE_MOST)
+}
+
+/// The cells of the main way just past a fight's `room`, deeper in, nearest first, as many as a stage stands at most:
+/// where its later stages stand, out of its room's sight.
+fn way_on(laid: &Dungeon, room: usize) -> Vec<usize> {
+    let inside = |cell: &usize| laid.rooms[room].cells.contains(cell);
+    let Some(last) = laid.main_way.iter().rposition(inside) else { return Vec::new() };
+    laid.main_way[last + 1..].iter().copied().take(WAVE_MOST).collect()
 }
 
 /// The most tasks in a row a story may wait at a mission's mouth (its way down, its guards), told one by one.

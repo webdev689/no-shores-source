@@ -2,7 +2,8 @@
 // dig's floor while their story is at its fight, the boss's waking is said (`wakes`) and the view takes a short look
 // at him across the pit as he speaks, easing back to the player's own before the fight; and each time he calls his
 // own to him, the room standing the foes he calls (`BRINGER.called`), his call is barked (`calls`). A company's
-// latecomer, whose story catches up on the fights cleared, hears him wake as they first come onto the floor.
+// latecomer, whose story catches up on the fights cleared, hears him wake as they first come onto the floor. The posts'
+// moments before him come with his (`postMoments.ts`).
 import { BRINGER, type FoeArrival } from '../network/arrivalMessages.ts';
 import type { QuestState } from '../network/questMessages.ts';
 import { BOSS_RANK } from '../rules/roster.ts';
@@ -12,6 +13,7 @@ import { motionReduced } from '../plus/kit.ts';
 import { digOf, SHEAR_HEAD_M, shearFeet } from './dungeonDig.ts';
 import { type DungeonLayout, floorOf, STOREY_M } from './dungeonLayout.ts';
 import { MISSIONS } from './missions.ts';
+import { atFight, fighting, PostMoments } from './postMoments.ts';
 import { met, walked } from './quests/questBook.ts';
 
 type Point3 = readonly [number, number, number];
@@ -86,8 +88,9 @@ export class BossMoments {
   /** Where the look stands him and the player, and its eye once chosen, kept for the whole look so the view never
    *  jumps as either moves and the legs' clearances are worked out once. */
   private shown: { readonly boss: Point3; readonly feet: Point3; eye?: Point3 } | null = null;
+  private readonly posts = new PostMoments();
 
-  /** The scenes the boss's moments bring on this frame, in order. */
+  /** The scenes the boss's moments and the posts' bring on this frame, in order. */
   frame(here: BossHere): readonly string[] {
     const run = here.run ?? here.layout;
     if (run !== null && run !== this.run) this.forget(run);
@@ -99,10 +102,11 @@ export class BossMoments {
       return NONE;
     }
     this.layout = layout;
-    const said: string[] = [];
+    const foes = [...here.foes];
+    const said = [...this.posts.frame({ layout, mission, story: here.story, feet: here.feet, foes })];
     // One pass over the foes standing: the boss, the one the look is on, and whether a bout newly called is barked.
     let [boss, looked, bark]: [FoeSeen | null, FoeSeen | null, boolean] = [null, null, false];
-    for (const foe of here.foes) {
+    for (const foe of foes) {
       if (foe.rank >= BOSS_RANK) boss ??= foe;
       if (foe.id === this.look?.boss) looked = foe;
       if (foe.arrival?.kind !== BRINGER.called || this.called.has(foe.id)) continue;
@@ -163,10 +167,10 @@ export class BossMoments {
   }
 
   /** How a moment's scene takes its turn among the scenes waiting (`Quests.moment`): his waking ahead of them all,
-   *  a call at once or never, as a bark of the moment is never heard late. */
-  turnOf(scene: string): 'first' | 'now' {
+   *  a call at once or never, as a bark of the moment is never heard late; a post's as its own say. */
+  turnOf(scene: string): 'last' | 'first' | 'now' {
     const mission = MISSIONS.find((each) => each.id === this.layout?.mission?.id);
-    return scene === mission?.boss.calls ? 'now' : 'first';
+    return this.posts.turnOf(scene) ?? (scene === mission?.boss.calls ? 'now' : 'first');
   }
 
   /** Whether the look holds the view now. */
@@ -179,17 +183,8 @@ export class BossMoments {
     [this.woke, this.heard, this.wokeAt, this.look, this.shown] = [false, false, null, null, null];
     this.barked = -Infinity;
     this.called.clear();
+    this.posts.forget();
   }
-}
-
-/** Whether a story is at a boss's fight: its task's `clear` there not yet met. */
-function atFight(story: QuestState | null | undefined, place: string): boolean {
-  const now = walked(story);
-  return (
-    now?.task.goals.some(
-      (goal, index) => goal.kind === 'clear' && goal.place === place && !met(goal, now.counts[index] ?? 0),
-    ) ?? false
-  );
 }
 
 /** The places of a mission's fights a story has seen cleared: each `clear` goal of its tasks before the one it is at,
@@ -337,5 +332,3 @@ function apart(oneFrom: Point3, oneTo: Point3, twoFrom: Point3, twoTo: Point3): 
 
 /** Whether a foe stands within the look's reach of the player's feet. */
 const near = (foe: FoeSeen, feet: Point3) => Math.hypot(foe.view.x - feet[0], foe.view.y - feet[1]) < LOOK.near;
-/** Whether a foe is in the fight: hurt, or in a stroke, a guard or a dodge. */
-const fighting = (foe: FoeSeen) => foe.view.health < foe.view.healthMax || foe.view.action.kind !== 'idle';

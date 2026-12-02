@@ -6,6 +6,7 @@ use super::Breach;
 use crate::{PlayerId, Room};
 use ::foes::Rank;
 use combat::fighter::FighterId;
+use std::collections::BTreeSet;
 
 /// How many foes a wave stands: two, and one more for every two living players, six at the most.
 pub const WAVE_MOST: usize = 6;
@@ -116,15 +117,31 @@ impl Room {
         self.players.iter().filter(|(_, found)| !keeps || found.owner.is_some()).map(|(id, _)| *id).collect()
     }
 
-    /// The run's roster kept: every player it counts joins it, by account (by number in a room that keeps none, a
-    /// test's). Grown, every great foe standing is matched again to the larger company, keeping its share of health,
-    /// so a company that comes in after a great foe stands fights it as one that stood with it.
+    /// Adds to a run's `roster` every player it counts, by account; by number only in a room that keeps none and has
+    /// kept none (a test's), as a socket the room ticks with before its account answers is no player of its own. A
+    /// player's number gives way to their account once it answers.
+    pub(crate) fn add_to_roster(&self, roster: &mut BTreeSet<String>) {
+        let kept = roster.iter().any(|key| !key.starts_with('#'));
+        for id in self.counted_players() {
+            match self.players.get(&id).and_then(|found| found.owner.clone()) {
+                Some(account) => {
+                    roster.remove(&format!("#{id}"));
+                    roster.insert(account);
+                }
+                None if !kept => {
+                    roster.insert(format!("#{id}"));
+                }
+                None => {}
+            }
+        }
+    }
+
+    /// The run's roster kept (`add_to_roster`). Grown, every great foe standing is matched again to the larger
+    /// company, keeping its share of health, so a company that comes in after a great foe stands fights it as one that
+    /// stood with it.
     pub(crate) fn keep_roster(&mut self, breach: &mut Breach) {
         let before = breach.company();
-        for id in self.counted_players() {
-            let key = self.players.get(&id).and_then(|found| found.owner.clone()).unwrap_or_else(|| format!("#{id}"));
-            breach.roster.insert(key);
-        }
+        self.add_to_roster(&mut breach.roster);
         if breach.company() == before {
             return;
         }

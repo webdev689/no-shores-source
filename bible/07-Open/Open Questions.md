@@ -111,6 +111,9 @@ owner has said "later" or "not now", the owner's words follow the question.
     Is that the way in wanted?
   - A switch of character counts the guild's week from the chosen character on. Should it?
   - Is the Test Room right with a Discord account linked? The owner has not yet seen it so.
+  - In the Test Room the tester hits far harder than any player can and never falls, so Mission 1's fights end in
+    moments and the mission plays much shorter there than a new player will find it. Should the Test Room's walk of a
+    story mission play at a new player's strength?
 - **The sea fight** ([[Game]], "Limits"):
   - When a fight with a captain's ship begins or ends, the people aboard it are laid out afresh, each from a spot of
     its own. Should they keep their places?

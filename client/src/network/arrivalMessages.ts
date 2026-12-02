@@ -2,9 +2,9 @@
 // a snapshot, and a foe's own arrival among its packed numbers. The page draws them from these alone.
 import type { Snapshot } from '../../../generated/messages/ts/overlook/wire/snapshot.ts';
 
-/** What brings a foe: a Grey Tithe airship, a Lattice crown, a Boss's call, or the climb up from below a deck
- *  (`room::Bringer`). */
-export const BRINGER = { airship: 1, crown: 2, called: 3, below: 4 } as const;
+/** What brings a foe: a Grey Tithe airship, a Lattice crown, a Boss's call, the climb up from below a deck, or the way
+ *  up from deeper in, as a story mission's fight's later stage comes (`room::Bringer`). */
+export const BRINGER = { airship: 1, crown: 2, called: 3, below: 4, way: 5 } as const;
 
 /** An airship or a crown bringing foes: its number; what it is; the point on the ground it brings them to; the way an
  *  airship comes in (radians clockwise from north; a crown's turn); how high an airship hangs over that ground; and
@@ -22,8 +22,8 @@ export interface ArrivalSeen {
   readonly gone: number;
 }
 
-/** A foe arriving: what brings it, the number of what brings it (0 for a call), the room tick it is let down (it is
- *  not seen before) and the tick it lands, whole. */
+/** A foe arriving: what brings it, the number of what brings it (0 for a call or the climb up; for the way, its
+ *  fight's later stage, from 1), the room tick it is let down (it is not seen before) and the tick it lands, whole. */
 export interface FoeArrival {
   readonly kind: number;
   readonly from: number;

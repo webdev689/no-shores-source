@@ -9,11 +9,29 @@ use serde::Deserialize;
 use std::sync::OnceLock;
 
 /// A fight under ground: the quest place it stands at in the run, and its foes, each the roster's name and a rank.
+/// It is fought in stages, as Destiny's are: its `foes` stand as a player comes into its room, and each of its
+/// `waves` stands as the one before it falls, coming up the way from deeper in. The page says its scene `heard` as a
+/// player first comes down to its storey while their story is at it and no one there fights yet (content/story/'s
+/// scenes, by name); the rules read none of it.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct FightDef {
     pub place: String,
     pub foes: Vec<(String, String)>,
+    #[serde(default)]
+    pub waves: Vec<WaveDef>,
+    #[serde(default)]
+    pub heard: Option<String>,
+}
+
+/// A fight's later stage: its foes, by the roster's names and ranks, and the scene the page barks as they come in
+/// (`calls`), if any.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WaveDef {
+    pub foes: Vec<(String, String)>,
+    #[serde(default)]
+    pub calls: Option<String>,
 }
 
 /// A mission's boss: the quest place it stands at, and its roster's name; it stands alone at Boss rank. The page
@@ -115,8 +133,9 @@ impl MissionsDef {
             if places.iter().enumerate().any(|(at, place)| place.is_empty() || places[..at].contains(place)) {
                 problems.push(format!("{id}: a place is empty or another's"));
             }
-            if mission.mouth.is_empty() || mission.fights.iter().any(|fight| fight.foes.is_empty()) {
-                problems.push(format!("{id}: its mouth is unnamed, or a fight stands no one"));
+            let empty = |fight: &FightDef| fight.foes.is_empty() || fight.waves.iter().any(|wave| wave.foes.is_empty());
+            if mission.mouth.is_empty() || mission.fights.iter().any(empty) {
+                problems.push(format!("{id}: its mouth is unnamed, or a fight or a stage of one stands no one"));
             }
         }
         problems

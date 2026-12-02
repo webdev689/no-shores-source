@@ -222,8 +222,11 @@ function storeyOf(whole: DungeonLayout, plane: StoreyPlane): DigStorey {
   const plane2 = layout.columns * layout.rows;
   const pitCells = new Set(whole.mission?.pit?.cells ?? []);
   const pit = pitOf(whole, plane);
-  // The ledgers' corner grows no frost: its rime stands a hand off the wall, where the crates and lectern stand.
-  const ledgersCell = pit ? cellAtOf(layout, pit.crates[0]![1], pit.crates[0]![2]) : -1;
+  // The ledgers' corner grows no frost: its rime stands a hand off the wall, where the crates and lectern stand, on
+  // whichever cell's wall it grows (a cave's cut corner is two cells' walls).
+  const ledgers = pit?.crates.map(([, x, y]) => [x, y] as const) ?? [];
+  const byLedgers = ([wallX, wallY]: readonly [number, number], width: number) =>
+    ledgers.some(([x, y]) => Math.hypot(wallX - x, wallY - y) < layout.cell * 0.75 + width / 2);
   for (let cell = 0; cell < plane2; cell++) {
     const kind = layout.cells[cell] ?? -2;
     if (!isOpen(layout, cell) || kind < CORRIDOR || pitCells.has(cell + plane.storey * plane2)) continue;
@@ -305,15 +308,17 @@ function storeyOf(whole: DungeonLayout, plane: StoreyPlane): DigStorey {
         turn: chance('puddle turn') * Math.PI,
         size: 0.5 + chance('pool') * 0.6,
       });
-    for (const side of walls)
-      if (cell !== ledgersCell && chance(`frost ${side}`) < BY_DEPTH.frost[depth])
-        frost.push({
-          at: wallPoint(layout, cell, side),
-          side,
-          shift: (chance(`frost along ${side}`) - 0.5) * layout.cell * 0.5,
-          width: 0.8 + chance(`frost wide ${side}`) * 1.4,
-          height: 0.4 + chance(`frost high ${side}`) * 1.1 * (depth === 4 ? 1.3 : 1),
-        });
+    for (const side of walls) {
+      const [wall, width] = [wallPoint(layout, cell, side), 0.8 + chance(`frost wide ${side}`) * 1.4];
+      if (chance(`frost ${side}`) >= BY_DEPTH.frost[depth] || byLedgers(wall, width)) continue;
+      frost.push({
+        at: wall,
+        side,
+        shift: (chance(`frost along ${side}`) - 0.5) * layout.cell * 0.5,
+        width,
+        height: 0.4 + chance(`frost high ${side}`) * 1.1 * (depth === 4 ? 1.3 : 1),
+      });
+    }
   }
   const falls = [...fallsOf.values()].map(({ at, side, width }) => ({ at, side, width }));
   return {

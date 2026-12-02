@@ -66,3 +66,9 @@ test('a captain coming up from below a deck climbs up through it, unbuilt, and s
   assert.ok(!half.hidden && Math.abs((half.sink ?? 0) - 0.9) < 1e-9 && half.share === undefined, 'no build');
   assert.deepEqual(arrivalLook(below, 1, 154), { hidden: false });
 });
+
+test('a foe coming up the way from deeper in stands whole as it comes, neither built nor sunk', () => {
+  const way = { kind: 5, from: 1, drops: 100, lands: 130 };
+  assert.deepEqual(arrivalLook(way, 1, 99), { hidden: true }, 'not before it comes');
+  for (const tick of [100, 115, 130]) assert.deepEqual(arrivalLook(way, 1, tick), { hidden: false });
+});

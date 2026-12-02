@@ -12,14 +12,16 @@ use combat::sight::{apart, bearing};
 use core::f64::consts::PI;
 use std::collections::BTreeMap;
 
-/// What brings a foe: a Grey Tithe airship, a Lattice crown, a Boss's call, or the stairs up from below a deck
-/// (numbered on the wire in protocol's `land.rs`).
+/// What brings a foe: a Grey Tithe airship, a Lattice crown, a Boss's call, the stairs up from below a deck, or the
+/// way up from deeper in, as a story mission's fight's later stage comes (numbered on the wire in protocol's
+/// `land.rs`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Bringer {
     Airship,
     Crown,
     Called,
     Below,
+    Way,
 }
 
 /// An airship's flight, in ticks: in from far off to hang over its ground, a moment to settle, each foe let down this
@@ -52,6 +54,8 @@ pub const CROWN_BREAKS: u64 = 48;
 /// A called foe is built where it stands as quickly as a player arriving is; one from below climbs up in this long.
 pub const CALLED_BUILD: u64 = 36;
 pub const BELOW_CLIMB: u64 = 54;
+/// How long a foe coming up the way stands before it moves, in ticks: long enough for every page to hear of it.
+pub const WAY_IN: u64 = 30;
 /// The draws of a ship's swing come from a stream of their own.
 const ARRIVAL_STREAM: u64 = 0x6169_7273_6869_7073;
 
@@ -72,8 +76,8 @@ pub struct ArrivalSeen {
     pub gone: u64,
 }
 
-/// A foe arriving: what brings it, the number of what brings it (0 for a call), the tick it is let down (before which
-/// it is not seen) and the tick it lands, whole.
+/// A foe arriving: what brings it, the number of what brings it (0 for a call or the stairs up; for the way, its fight's
+/// later stage, from 1), the tick it is let down (before which it is not seen) and the tick it lands, whole.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FoeArrival {
     pub kind: Bringer,
@@ -186,6 +190,13 @@ impl Room {
     /// A foe coming up from below a deck to where it stands.
     pub(crate) fn coming_up(&mut self, foe: FighterId) {
         let arrival = FoeArrival { kind: Bringer::Below, from: 0, drops: self.clock, lands: self.clock + BELOW_CLIMB };
+        self.arrivals.foes.insert(foe, arrival);
+    }
+
+    /// A foe coming up the way from deeper in, out of sight where it stands, a moment before it moves: with its
+    /// fight's later stage `stage` (from 1), which the page barks the coming of.
+    pub(crate) fn up_the_way(&mut self, foe: FighterId, stage: u32) {
+        let arrival = FoeArrival { kind: Bringer::Way, from: stage, drops: self.clock, lands: self.clock + WAY_IN };
         self.arrivals.foes.insert(foe, arrival);
     }
 

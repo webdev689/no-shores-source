@@ -107,6 +107,8 @@ export class KerraCall {
   private welcome: StrangerWelcome | null = null;
   /** The words asked heard in this page, by quest and task, so each is said once. */
   private readonly asked = new Set<string>();
+  /** A word said while the room was out of reach (no gear of its word), asked of it once a frame has its gear again. */
+  private owed: string | null = null;
   /** The bearing to turn the player to, until the frame takes it. */
   private turn: number | null = null;
   /** Seconds since she set off back into the town. */
@@ -136,6 +138,7 @@ export class KerraCall {
     here: CallHere,
   ): CardAt[] {
     this.you = you;
+    this.pay(here);
     // A menu or map over the view holds her words and her reel where they stand.
     this.voice.frame(here.held ? 0 : seconds, !here.held && (here.skip ?? false));
     if (this.phase === 'idle' && !veiled) this.begin(you, here);
@@ -169,7 +172,8 @@ export class KerraCall {
     const due = callDue(here.gear);
     // A reel holding the view (Thule's orders, after Hask's fall said here) is something said too.
     const quiet = here.quiet !== false && !here.held && !this.voice.reeling;
-    if (!due || !quiet || this.asked.has(due.key) || here.node.id !== FIRST_NODE || here.node.kind !== 'social') return;
+    const said = this.asked.has(due?.key ?? '') || this.owed === due?.key;
+    if (!due || !quiet || said || here.node.id !== FIRST_NODE || here.node.kind !== 'social') return;
     const way = this.wayIn(you, here);
     if (!way) return;
     const z = this.standOn(way.from[0], way.from[1], here) ?? you.z;
@@ -180,8 +184,7 @@ export class KerraCall {
       {
         play: (scene) => this.voice.say(scene),
         heard: () => {
-          this.asked.add(due.key);
-          here.ask({ kind: ASKS.speakWith, column: COUNTERS[CALLER] ?? 0 });
+          this.owed = due.key;
           [this.phase, this.going] = ['going', 0];
         },
         faces: () => {
@@ -193,6 +196,15 @@ export class KerraCall {
       },
       [{ scene: due.scene }],
     );
+  }
+
+  /** Her word, once said, asked heard of the room through this frame's link to it: only while the room's word on the
+   *  gear is here, as an ask sent while the socket rejoins reaches no one. */
+  private pay(here: CallHere): void {
+    if (this.owed === null || !here.gear) return;
+    this.asked.add(this.owed);
+    this.owed = null;
+    here.ask({ kind: ASKS.speakWith, column: COUNTERS[CALLER] ?? 0 });
   }
 
   /** A step of her way to the spot before the player; there, she faces them and her words begin. */
@@ -349,6 +361,7 @@ export class KerraCall {
     if (this.phase !== 'idle' || this.voice.reeling) this.voice.hush();
     this.letGo();
     this.asked.clear();
+    this.owed = null;
   }
 }
 

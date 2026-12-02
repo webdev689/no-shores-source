@@ -33,6 +33,7 @@ code:
   - crates/room/src/arrivals.rs#by_airship
   - crates/room/src/arrivals.rs#under_crown
   - crates/room/src/arrivals.rs#as_called
+  - crates/room/src/arrivals.rs#up_the_way
   - crates/room/src/arrivals.rs#keep_arrivals
   - crates/room/src/stands.rs#stand_sites
   - crates/room/src/stands.rs#lift_sites
@@ -435,6 +436,9 @@ companions, and a foe a page asks for. The rest arrive (`arrivals.rs`):
 - **Called**: a Boss's called foes are built where they stand, over 0.6 s.
 - **From below**: a boarded deck's captain climbs up at its companionway over 0.9 s ([[Sinking and Boarding]], "Its
   goals").
+- **Up the way**: a story mission's fight's later stage comes on foot from deeper in, standing out of sight on the way
+  on past the post's room, whole, held 0.5 s (`WAY_IN`) before it moves; its arrival carries which stage it is, from 1
+  ([[Dungeons]], "A story mission's run").
 
 A foe arriving neither thinks, steps nor hears (no noise reaches its brain), breaks with no fallen leader, and holds
 its group's beat, is in no foe's sight, and no blow, shot, spell or telegraphed blow touches it until it lands; it
@@ -509,7 +513,8 @@ comes, how high it hangs, and the ticks it set out, hangs, lets its last go and 
   Grey Tithe foe is built from the feet up as a player arriving is, each 2 by 2 cell white as it lands and then a
   moment ember, in a beam from its airship's hatch, a ring of light at its feet and dust thrown up as it lands; a
   Lattice foe forms from the head down, its cells landing in its crystal, a thread of its crown's light down to it. A
-  captain from below a deck rises through its planks from 1.8 m under, a step on wood heard as it begins.
+  captain from below a deck rises through its planks from 1.8 m under, a step on wood heard as it begins; a foe up the
+  way stands whole as it comes, a step on stone heard.
   The airship and the crown are the [[Modules]] `tithe-airship` and `lattice-crown`, drawn by the event props' drawer
   as `arrivalsView.ts` flies and grows them (`airshipFlight.ts`, `crownLife.ts`): the ship banks, pitches and bobs, its
   thrusters burn and its stacks smoke as hard as it drives (`arrivalLooks.ts`), its fires light the ground round it at

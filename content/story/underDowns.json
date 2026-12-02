@@ -78,10 +78,60 @@
         "say": "Go down slowly. There's no telling how far those caves run."
       }
     ],
+    "heardFirst": [
+      {
+        "who": "digger",
+        "say": "That's another bucket full."
+      },
+      {
+        "who": "guard",
+        "say": "Send it up. He wants this cut through by morning."
+      },
+      {
+        "who": "digger",
+        "say": "Through to what?"
+      },
+      {
+        "who": "guard",
+        "say": "Don't ask me. It's in his orders, not mine."
+      }
+    ],
+    "firstPostCalls": [
+      {
+        "who": "guard",
+        "say": "Who's that up there?",
+        "kind": "bark"
+      }
+    ],
     "caveFirstWon": [
       {
         "who": "kerra",
         "say": "You hear that? Picks. They're still working further in."
+      }
+    ],
+    "heardSecond": [
+      {
+        "who": "guard",
+        "say": "Did he write you in the book?"
+      },
+      {
+        "who": "digger",
+        "say": "For the lamp I broke. A day's pay."
+      },
+      {
+        "who": "guard",
+        "say": "Keep your voice down, then. He hears everything."
+      },
+      {
+        "who": "digger",
+        "say": "Not from up here he doesn't."
+      }
+    ],
+    "secondPostCalls": [
+      {
+        "who": "guard",
+        "say": "Get their names!",
+        "kind": "bark"
       }
     ],
     "caveSecondWon": [
@@ -96,6 +146,31 @@
         "say": "They've been at this a long time. Longer than I thought."
       }
     ],
+    "heardThird": [
+      {
+        "who": "digger",
+        "say": "Did you see the night lot come up?"
+      },
+      {
+        "who": "guard",
+        "say": "I saw. It's the cold, that's all."
+      },
+      {
+        "who": "digger",
+        "say": "Cold doesn't make a man shake like that."
+      },
+      {
+        "who": "guard",
+        "say": "It does down here. Eat something. You'll be fine."
+      }
+    ],
+    "thirdPostCalls": [
+      {
+        "who": "guard",
+        "say": "Bring a lamp! Here!",
+        "kind": "bark"
+      }
+    ],
     "caveThirdWon": [
       {
         "who": "kerra",
@@ -106,6 +181,41 @@
       {
         "who": "kerra",
         "say": "They say it gets cold further down. It shouldn't, that deep."
+      }
+    ],
+    "heardFourth": [
+      {
+        "who": "guard",
+        "say": "The Reeve says nobody goes near the canvas."
+      },
+      {
+        "who": "digger",
+        "say": "I wasn't near it."
+      },
+      {
+        "who": "guard",
+        "say": "You were looking at it."
+      },
+      {
+        "who": "digger",
+        "say": "It's humming again. You must hear it."
+      },
+      {
+        "who": "guard",
+        "say": "I hear it. Eyes on the rock."
+      }
+    ],
+    "fourthPostCalls": [
+      {
+        "who": "guard",
+        "say": "Crossbows up front!",
+        "kind": "bark"
+      }
+    ],
+    "reeveComes": [
+      {
+        "who": "reeve",
+        "say": "Every one of you is docked a week for this."
       }
     ],
     "caveFourthWon": [

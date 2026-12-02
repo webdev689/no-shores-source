@@ -7,42 +7,92 @@
       "node": "saltgrass-downs",
       "mouth": "The cave mouth",
       "landing": "Hollow Coven",
-      "seed": 1,
+      "seed": 83,
       "style": "caverns",
       "last": "mines",
-      "storeys": [1, 2, 2, 2, 2],
+      "storeys": [1, 2, 3, 4, 5],
       "fights": [
         {
           "place": "The first post",
+          "heard": "heardFirst",
           "foes": [
             ["Collector", "Major"],
             ["Runner", "Minor"],
             ["Crossbowman", "Minor"]
+          ],
+          "waves": [
+            {
+              "foes": [
+                ["Runner", "Minor"],
+                ["Runner", "Minor"],
+                ["Collector", "Minor"]
+              ],
+              "calls": "firstPostCalls"
+            }
           ]
         },
         {
           "place": "The second post",
+          "heard": "heardSecond",
           "foes": [
             ["Collector", "Major"],
             ["Crossbowman", "Major"],
             ["Runner", "Major"]
+          ],
+          "waves": [
+            {
+              "foes": [
+                ["Enforcer", "Major"],
+                ["Runner", "Minor"],
+                ["Crossbowman", "Minor"]
+              ],
+              "calls": "secondPostCalls"
+            }
           ]
         },
         {
           "place": "The third post",
+          "heard": "heardThird",
           "foes": [
             ["Enforcer", "Major"],
             ["Collector", "Major"],
             ["Crossbowman", "Major"]
+          ],
+          "waves": [
+            {
+              "foes": [
+                ["Runner", "Major"],
+                ["Collector", "Major"],
+                ["Crossbowman", "Minor"]
+              ],
+              "calls": "thirdPostCalls"
+            }
           ]
         },
         {
           "place": "The fourth post",
+          "heard": "heardFourth",
           "foes": [
-            ["Reeve", "Elite"],
             ["Enforcer", "Major"],
             ["Collector", "Major"],
-            ["Marksman", "Elite"]
+            ["Crossbowman", "Major"]
+          ],
+          "waves": [
+            {
+              "foes": [
+                ["Marksman", "Elite"],
+                ["Runner", "Major"],
+                ["Runner", "Major"]
+              ],
+              "calls": "fourthPostCalls"
+            },
+            {
+              "foes": [
+                ["Reeve", "Elite"],
+                ["Enforcer", "Major"]
+              ],
+              "calls": "reeveComes"
+            }
           ]
         }
       ],

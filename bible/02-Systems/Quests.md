@@ -214,7 +214,10 @@ order:
 3. **Get past the guards**: a `kill` of three with a `spawn` at the mouth; `downsClear` as it is done.
 4. **Take the first post** to **Take the fourth post**: one `clear` each, alone in its task, so a latecomer catching up
    on the fights cleared walks every one; `caveFirst`, `caveThird` and `caveFourth` as theirs begin, and each post's
-   `...Won` scene as it is done.
+   `...Won` scene as it is done, its last stage fallen. Each post's talk (`heardFirst` to `heardFourth`, a Tithe
+   Digger and a Tithe Guard) is no task's start: the mission's file names it the fight's `heard`, said as a player
+   first comes down to its storey, and each later stage's bark its `calls` (`firstPostCalls` to `fourthPostCalls`, and
+   `reeveComes` as the Reeve comes last at the fourth; [[Dungeons]], "The posts' moments in a run").
 5. **Bring down Bailiff Hask**: his fight's `clear` at "The Bailiff's dig", `haskFalls` as it is done. His waking,
    `haskWakes`, is no task's start: the mission's file names it his `wakes`, said as a player first sees the dig's
    floor while their story is at his fight, and his calls `haskCalls`, barked as he calls his own ([[Dungeons]], "The

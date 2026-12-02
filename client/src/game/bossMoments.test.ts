@@ -299,7 +299,8 @@ test('the look frames him from the belt up across the pit, over the far kerb and
     return kerb || cloth.some((triangle) => crosses(one, two, triangle));
   };
   // Where the rules post him (crates/room/src/mission.rs `beyond_the_pit`): a metre past the kerb on the line from
-  // the doorway the company comes in by through the pit's middle; any of the chamber's doorways may be that one.
+  // the doorway the company comes in by through the pit's middle; any of the chamber's doorways may be that one, and
+  // a dead end's only doorway is.
   const room = layout.rooms[layout.end]!;
   const doors: (readonly [number, number])[] = [];
   for (let row = room.y; row < room.y + room.depth; row++)
@@ -315,7 +316,7 @@ test('the look frames him from the belt up across the pit, over the far kerb and
         if ((layout.cells[beside] ?? -2) >= -1 && layout.cells[beside] !== layout.end)
           doors.push([(column + 0.5 + east / 2) * layout.cell, (row + 0.5 + south / 2) * layout.cell]);
       }
-  assert.ok(doors.length >= 2, 'the chamber has its doorways');
+  assert.ok(doors.length >= 1, 'the chamber has its doorway');
   for (const door of doors) {
     const [awayX, awayY] = [pit.at[0] - door[0], pit.at[1] - door[1]];
     const length = Math.hypot(awayX, awayY);
