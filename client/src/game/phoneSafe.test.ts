@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { keptOffPhone, THREAT } from '../combat/phoneThreats.ts';
 import { PHONE } from '../player/phone.ts';
 import { inStickZone, stickHome, stickZoneOf, TOUCH } from '../player/touch.ts';
 import type { Laid } from '../ui/node.ts';
@@ -147,4 +148,36 @@ test("the safe area's insets, CSS pixels, stand as many of the interface's pixel
         Object.assign(PHONE, { safe: { top: 0, right: 0, bottom: 0, left: 0 }, inward: 1 });
       }
     }
+  }));
+
+test("a fight's marks at the view's edge (foes unseen, parry rings) keep inside the safe area, either hand", () =>
+  onPhone(() => {
+    for (const phone of PHONES)
+      for (const left of [false, true]) {
+        const { width, height, safe } = phone;
+        Object.assign(PHONE, { width, height, upright: height >= width, safe: { ...safe }, left });
+        try {
+          // Every tenth of the way round the view's edge, where `edgeArrow` stands a mark `THREAT.inset` in.
+          const inset = THREAT.inset;
+          const round = Array.from({ length: 11 }, (_unused, step) => step / 10).flatMap((share) => [
+            { x: inset + share * (width - 2 * inset), y: inset },
+            { x: inset + share * (width - 2 * inset), y: height - inset },
+            { x: inset, y: inset + share * (height - 2 * inset) },
+            { x: width - inset, y: inset + share * (height - 2 * inset) },
+          ]);
+          const half = THREAT.threat / 2;
+          const out = round.flatMap((spot) => {
+            const kept = keptOffPhone(spot, width, height, THREAT.threat);
+            const inside =
+              kept.x - half >= safe.left &&
+              kept.x + half <= width - safe.right &&
+              kept.y - half >= safe.top &&
+              kept.y + half <= height - safe.bottom;
+            return inside ? [] : [`${spot.x},${spot.y} kept at ${kept.x},${kept.y}`];
+          });
+          assert.deepEqual(out, [], `${width}x${height}, left hand ${left}`);
+        } finally {
+          Object.assign(PHONE, { safe: { top: 0, right: 0, bottom: 0, left: 0 }, left: false });
+        }
+      }
   }));

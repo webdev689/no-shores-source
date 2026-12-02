@@ -42,7 +42,8 @@ const inside = (spot: { x: number; y: number }, area: Area, margin: number): boo
 
 /** `spot` at the edge of a view `width` by `height` interface pixels kept off the stick where it waits and the arc
  *  (moved up the nearer side over them) and off the top's buttons (moved down under them), a mark `side` across clear
- *  of each; each measured as the phone's controls lay it, `inward` interface pixels to the page's CSS pixel. */
+ *  of each, all inside the screen's safe area; each measured as the phone's controls lay it, `inward` interface pixels
+ *  to the page's CSS pixel. */
 export function keptOffPhone<Spot extends { readonly x: number; readonly y: number }>(
   spot: Spot,
   width: number,
@@ -71,10 +72,17 @@ export function keptOffPhone<Spot extends { readonly x: number; readonly y: numb
     height: height - (home.y - reach * 2),
   };
   const below = [stick, arcOf(width, height, unit).box];
-  let kept: Spot = spot;
+  // Inside the screen's safe area first (`PHONE.safe`): off a notch, the rounded corners and the home bar.
+  const safe = PHONE.on ? PHONE.safe : { top: 0, right: 0, bottom: 0, left: 0 };
+  const [least, most] = [
+    { x: safe.left * inward + margin, y: safe.top * inward + margin },
+    { x: width - safe.right * inward - margin, y: height - safe.bottom * inward - margin },
+  ];
+  const within = (value: number, low: number, high: number) => Math.min(Math.max(value, low), Math.max(low, high));
+  let kept: Spot = { ...spot, x: within(spot.x, least.x, most.x), y: within(spot.y, least.y, most.y) };
   for (const area of below)
     if (inside(kept, area, margin)) {
-      const edge = kept.x < width / 2 ? THREAT.inset : width - THREAT.inset;
+      const edge = kept.x < width / 2 ? Math.max(THREAT.inset, least.x) : Math.min(width - THREAT.inset, most.x);
       kept = { ...kept, x: edge, y: Math.min(kept.y, area.y - margin) };
     }
   if (inside(kept, top, margin)) kept = { ...kept, y: top.y + top.height + margin };
