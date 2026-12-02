@@ -67,7 +67,8 @@ const WARDEN_BODIES: readonly string[] = [
  *  High Assessor and the Elite Dungeons' Bosses in iron from head to foot under a grey surcoat and a long grey cloak.
  *  The crew's own five types wear the Test Ground's five foes' clothes. The Brig's crew wear a plain hand's white shirt
  *  and brown breeches. The Lattice's foes wear what the ruined ports' people wore when it took them, torn and soaked;
- *  the Tithe-Taker, a Grey Tithe officer, a dark coat over grey under a grey cloak; Bailiff Hask, iron over leather.
+ *  the Tithe-Taker, a Grey Tithe officer, a dark coat over grey under a grey cloak; Bailiff Hask, iron over leather;
+ *  the Salvage-Master, iron over leather under a grey vest.
  *  The Grey Tithe's bareheaded men are bearded: the Runner in stubble, the Tithe-Taker in a moustache, the Deckhand,
  *  the Hookman and the Bosun in a full beard. Wildlife wear their own hides. */
 const CLOTHES: Readonly<Record<number, Clothes>> = {
@@ -217,6 +218,15 @@ const CLOTHES: Readonly<Record<number, Clothes>> = {
     tone: 0,
     outfit: { armour: {}, garments: ['saltworm_coils', 'saltworm_jaw'], dyes: {}, hair: null },
   },
+  // The Salvage-Master, a derelict's salvage crew's master: a sea officer's iron over leather, a grey vest and sash
+  // over a white shirt gone grey, weathered and bearded, apart from the Tithe-Mate's surcoat and the wardens' iron.
+  55: clothes(
+    'male',
+    0.6,
+    { pauldrons: 'iron', cuirass: 'leather', gauntlets: 'leather', boots: 'leather' },
+    { shirt_long_v: 'Grey', casual_pants: 'DarkBrown', vest: 'Grey', waist_sash: 'Grey' },
+    { style: 'tied', colour: 'grey', beard: 'full' },
+  ),
 };
 
 /** A type's dress: its own clothes, with the weapons the rules' roster puts in its hands drawn. Null for a type with
