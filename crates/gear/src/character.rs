@@ -151,6 +151,9 @@ pub struct Character {
     /// `SCAVENGED_KEPT` islands kept, so an island's room opened again pays them nothing again.
     #[serde(default)]
     pub scavenged: Vec<(u64, Vec<u8>)>,
+    /// The charts held, each leading to a buried cache (`charts.rs`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub charts: Vec<crate::charts::Chart>,
     /// The faction pledged to, and the reputation earned with each (`factions.rs`).
     #[serde(default)]
     pub allegiance: crate::factions::Allegiance,
@@ -308,6 +311,7 @@ impl Character {
             fleet: crate::ship::fleet::Fleet::none(),
             crew: crate::crew::Crew::default(),
             scavenged: Vec::new(),
+            charts: Vec::new(),
             allegiance: crate::factions::Allegiance::default().kept(),
             cosmetics: crate::cosmetics::Cosmetics::default(),
             quests: crate::quests::QuestLog::begun(),

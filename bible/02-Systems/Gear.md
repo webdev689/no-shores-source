@@ -81,6 +81,7 @@ code:
   - client/src/combat/vestigeCrystal.ts#crystalFrame
   - crates/room/src/drops.rs#mail_lying
   - crates/gear/src/mail.rs#Letter
+  - crates/gear/src/charts.rs#take_chart
   - crates/gear/src/mail.rs#carry_or_post
   - crates/gear/src/ammo.rs#capacity
   - crates/gear/src/ammo.rs#box_chance
@@ -699,7 +700,8 @@ are not among them: a keeper is reached across their counter, and the marks over
   "Where it is paid"); a Vestige in flotsam gathered while the ten were full; a module salvaged while its slot carried
   nine ([[Ship Power]]); a Normal item found, or come in a Vestige's place, while its slot carried nine and the vault
   was full ("Commons drop as themselves"), and so Errata from the Steward ([[Breaches]]); an Atheric taken back out of
-  the Compendium while its slot carried nine and the vault was full ("Atherics"); and the keepers' gifts on the
+  the Compendium while its slot carried nine and the vault was full ("Atherics"); a chart found while three were held
+  ("Charts"); and the keepers' gifts on the
   opening's round: the Postmaster's letter, and the Mage's Vestige while the carried ten are full ([[Quests]], "The
   opening"). Each letter says in plain words where its piece came from. Ammo boxes and materials past their most are not
   items, and stay as they were.
@@ -712,11 +714,30 @@ are not among them: a keeper is reached across their counter, and the marks over
 - **Taking.** At the mail counter in Overlook's plaza only ([[Interface]], "The social space's counters"), free: 71
   takes one letter by its number in `item`, its Vestige into the carried ten or its item into its slot's nine, each
   numbered anew; refused while there is no room ("Vestiges full.", "Slot full."), and a letter not there is refused as
-  "No such letter." 72 takes every letter there is room for, oldest first, leaving the rest, and is refused only when it
-  can take none.
+  "No such letter."; a chart's while three are held ("You hold three charts."). 72 takes every letter there is room for,
+  oldest first, leaving the rest, and is refused only when it can take none.
 - **Sent.** The gear message carries the letters, oldest first (`GearLetter`): each its number, its source, whether it
   tells of a letter a full mailbox let go, and its Vestige or its item with every column of its nodes, as a carried
   piece's.
+
+## Charts
+
+[[Islands Show What Is on Them, the Tithe Keeps Storehouses, and Charts Lead to Buried Caches]], its calls in
+[[The Sea, Islands and Fishing as Claude Builds Them]].
+
+- **What one is.** A chart (`gear::charts::Chart`, kept in `Character.charts`) names its island by the seed it is built
+  from, whether it tells true (`Truth`: true, or wrong, marking an island not there or a spot where nothing is
+  buried), and where at sea it marks, to the whole metre, once the sea has set it ([[Islands]], "Charts").
+- **Held.** Three at most (`CHARTS_MOST`); a fourth found is posted from `mail::Source::Chart` ("A chart. You held three
+  already."). A chart of a seed held already is the same chart, kept once. A chart is spent when its cache is dug, or
+  at its empty sea when it marked an island not there.
+- **Found** (`room::isle_charts::find_chart`, the one call every find makes): one time in four in a sea island's
+  dungeon's cache, one in three in a storehouse's hoard. Its seed is two rolls of the player's dice (`Purpose::Chart`),
+  moved on past any seed that makes a storehouse, so its island is a cove or an isle; one in eight marks an island not
+  there and one in eight a spot where nothing is buried.
+- **Sent.** The gear message carries the charts (`GearChart`: its seed, its truth, and whether it is set and where), and
+  a letter holding one carries it too. The inventory shows each on its Charts shelf with the chart's own picture (the
+  item pictures' `chart`, [[Item Pictures]]); its card opens it ([[Island Drawing]], "A chart opened").
 
 ## Ammo
 

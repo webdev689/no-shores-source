@@ -451,6 +451,10 @@ impl Room {
         let spoils = crate::drops::laid(character, |character| {
             character.reward_clear_share(clear, level, (difficulty, share), source, &dice)
         });
+        // A sea island's dungeon's cache holds a chart one time in four.
+        if source == gear::Source::Sea {
+            crate::isle_charts::find_chart(&mut found.character, &dice, crate::isle_charts::CACHE_CHART);
+        }
         found.gear_changed = true;
         // Poured out of the cache onto the floor before it, which `cache_by` keeps clear.
         self.pour(player, spoils, cache.at, Some(cache.vestige));

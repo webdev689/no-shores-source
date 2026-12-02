@@ -30,10 +30,12 @@ fn seed_of(low: u32, high: u32) -> u64 {
 }
 
 /// An island's plan as JSON: its kind and its dungeon's style, its radius and reach, where it is landed and anchored
-/// off, its spawns and the bearing a player landed faces, its door, landmark, guards' posts, camp, wrecks and resource
-/// nodes, its section's ring, every module set on it as [its number in the contract, x, y, z, turn, scale, lift], and
-/// the blocks its modules' solids stand as [west, north, east, south, top]. Empty for a climate the contract does not
-/// dress.
+/// off, its spawns and the bearing a player landed faces, its door (a storehouse's gate, with no style), landmark,
+/// guards' posts, camp, wrecks as [x, y, the bearing it lies along, 1 on the reef or 0], resource nodes, a
+/// storehouse's hoard, the cache's place, the mound a chart's cache stands as and the chest it is dug up as, its
+/// section's ring, every module set
+/// on it as [its number in the contract, x, y, z, turn, scale, lift], and the blocks its modules' solids stand as
+/// [west, north, east, south, top]. Empty for a climate the contract does not dress.
 #[must_use]
 pub fn plan_json(seed: u64, climate: &str) -> String {
     let json = |plan: &Plan| {
@@ -48,7 +50,16 @@ pub fn plan_json(seed: u64, climate: &str) -> String {
             .collect();
         let blocks: Vec<[f64; 5]> =
             plan.blocks.iter().map(|block| [block.min_x, block.min_y, block.max_x, block.max_y, block.top]).collect();
-        let wrecks: Vec<[f64; 3]> = sites.wrecks.iter().map(|wreck| [wreck.at[0], wreck.at[1], wreck.lies]).collect();
+        let wrecks: Vec<[f64; 4]> = sites
+            .wrecks
+            .iter()
+            .map(|wreck| [wreck.at[0], wreck.at[1], wreck.lies, f64::from(u8::from(wreck.reef))])
+            .collect();
+        let laid = |each: isle::Placement| {
+            let [x, y, z] = each.at;
+            [f64::from(each.module), x, y, z, each.turn, each.scale, each.lift]
+        };
+        let (mound, chest) = (plan.mound().map(laid), plan.chest().map(laid));
         serde_json::json!({
             "kind": plan.kind.name(),
             "dungeon": plan.kind.dungeon(),
@@ -64,6 +75,10 @@ pub fn plan_json(seed: u64, climate: &str) -> String {
             "camp": sites.camp,
             "wrecks": wrecks,
             "nodes": sites.nodes,
+            "hoard": sites.hoard,
+            "cache": sites.cache,
+            "mound": mound,
+            "chest": chest,
             "ring": plan.ring,
             "placements": placements,
             "blocks": blocks,

@@ -1,7 +1,7 @@
 //! What the ship's salvage holds, wherever it is found: what floats where a ship went down, wreckage scavenged on an
-//! island, and a sea Breach's hold. Each gives ship materials and now and then a module, rolled as a Vestige's item is
-//! (`vestige::make`), its colour never past what its level could drop. Taken, the module is carried with its slot's,
-//! or sent to the mail while that slot carries nine.
+//! island or its reef, a sea Breach's hold, a storehouse's hoard and a chart's cache. Each gives ship materials and now
+//! and then a module, rolled as a Vestige's item is (`vestige::make`), its colour never past what its level could drop.
+//! Taken, the module is carried with its slot's, or sent to the mail while that slot carries nine.
 
 use super::materials::{ShipMaterial, ShipStock};
 use crate::character::{At, CARRIED_MOST, Character};
@@ -22,16 +22,26 @@ pub enum Source {
     Wreckage { isle: bool },
     /// A sea Breach's hold, which always holds a module, coloured as a Boss's drop.
     Breach,
+    /// The great wreck on a cove's reef, which always holds a module.
+    Reef,
+    /// A Grey Tithe storehouse's hoard, the ship materials the Tithe took, now and then a module.
+    Hoard,
+    /// A chart's buried cache.
+    Cache,
 }
 
 /// The rank whose drops a source's module is coloured as (1 Minor to 5 Boss): a piece its ship's, a chest the rank it
-/// is rolled at; a cove's wreckage a Minor's, an isle's, which an Elite guards, an Elite's; a Breach's hold a Boss's.
+/// is rolled at; a cove's wreckage a Minor's, an isle's, which an Elite guards, an Elite's; a Breach's hold a Boss's;
+/// a reef's wreck a Major's, a chart's cache an Elite's and a storehouse's hoard a Miniboss's.
 fn rank_of(source: Source) -> u8 {
     match source {
         Source::Flotsam { rank, .. } => rank,
         Source::Wreckage { isle: false } => 1,
         Source::Wreckage { isle: true } => 3,
         Source::Breach => 5,
+        Source::Reef => 2,
+        Source::Hoard => 4,
+        Source::Cache => 3,
     }
 }
 
@@ -60,6 +70,10 @@ pub(crate) fn holds(source: Source) -> Holds {
         Source::Wreckage { isle: false } => Holds { commons: 1, each: [1, 2], heartwood: 0.015, module: 0.03 },
         Source::Wreckage { isle: true } => Holds { commons: 3, each: [3, 6], heartwood: 0.15, module: 0.2 },
         Source::Breach => Holds { commons: 3, each: [4, 8], heartwood: 1.0, module: 1.0 },
+        // The reef's wreck is the cove's one worth wading to: a sure module, a strand wreck's materials twice over.
+        Source::Reef => Holds { commons: 2, each: [1, 3], heartwood: 0.05, module: 1.0 },
+        Source::Hoard => Holds { commons: 3, each: [4, 7], heartwood: 0.5, module: 0.3 },
+        Source::Cache => Holds { commons: 2, each: [2, 5], heartwood: 0.25, module: 0.2 },
     }
 }
 

@@ -64,6 +64,10 @@ pub enum Asked {
     Scavenge {
         wreck: u8,
     },
+    /// Opens a storehouse's hoard (`isle_spoils.rs`).
+    OpenHoard,
+    /// Begins to dig a chart's cache, E held; let go of as a gather is (`isle_spoils.rs`).
+    Dig,
     Grant(Grant),
     /// Wears an Art, or sets a fragment in a slot of one's Core.
     Art(gear::arts::ArtAsk),
@@ -388,13 +392,16 @@ impl Room {
         let Some(found) = self.players.get_mut(&player) else { return };
         // E let go of is heard at once, and lets go of every gather asked before it, so none outlives the key.
         if asked == Asked::StopGather {
-            found.asks.retain(|held| !matches!(held, Asked::Gather { .. } | Asked::Find { .. } | Asked::CutColours));
+            found.asks.retain(|held| {
+                !matches!(held, Asked::Gather { .. } | Asked::Find { .. } | Asked::CutColours | Asked::Dig)
+            });
             if let Some(gathering) = found.gathering.as_mut() {
                 gathering.let_go = true;
             }
             self.let_go_hold(player);
             self.finds.opening.entry(player).and_modify(|opening| opening.let_go = true);
             self.let_go_colours(player);
+            self.let_go_dig(player);
             return;
         }
         if asked == Asked::Whistle {
@@ -451,9 +458,12 @@ impl Room {
                 }
                 self.finds.opening.entry(player).and_modify(|opening| opening.let_go = true);
                 self.let_go_colours(player);
+                self.let_go_dig(player);
                 0
             }
             Asked::Scavenge { wreck } => self.scavenge(player, wreck),
+            Asked::OpenHoard => self.open_hoard(player),
+            Asked::Dig => self.dig(player),
             Asked::Grant(grant) if self.is_test_ground() => self.grant(player, grant),
             Asked::Grant(_) => NOT_THE_TEST_GROUND,
             Asked::Art(ask) => self.ask_art(player, ask),

@@ -4,10 +4,13 @@
 import { BUFFER_USAGE, type Gpu, SHADER_STAGE } from '../gpu.ts';
 import { FLAMES_WGSL, GLOW_GAIN, NOISE_SEEDS, PART, PART_KINDS } from './flamesShader.ts';
 import { inverted } from './inverted.ts';
+import { beaconGlow, beaconSparks, plumePuffs, type Signal, SIGN_READS_M } from './plumes.ts';
 import { FIRELIGHT, type LampPlace } from '../sky/lamps.ts';
 import {
+  FIRE_FRAMES_PER_SECOND,
   FIRE_TEXELS_PER_METRE,
   type Fire,
+  type FireParts,
   fireFrame,
   fireGlows,
   fireParts,
@@ -100,15 +103,20 @@ function packedFire(fire: Fire, time: number, wind: Wind, far: boolean, stops: S
   const frame = fireFrame(fire, time);
   const known = packedOf.get(fire);
   if (known?.frame === frame && known.far === far) return known;
-  if (far) return farPacked(fire, time, frame, known);
-  const parts = fireParts(fire, time, wind, stops ? clearOf(fire, wind, stops) : Infinity);
-  const smoke = smoky ? parts.smoke : NO_SMOKE;
+  if (far && !fire.signal) return farPacked(fire, time, frame, known);
+  const parts = far
+    ? signParts(fire, time)
+    : fireParts(fire, time, wind, stops ? clearOf(fire, wind, stops) : Infinity);
+  // A sign fire's plume over its own smoke, read from the sea; a beacon's light thrown wide over its tower.
+  const plume = fire.signal && smoky ? plumePuffs(fire, time, wind) : NO_SMOKE;
+  const smoke = smoky ? [...plume, ...parts.smoke] : NO_SMOKE;
+  const lights = fire.signal === 'beacon' && !far ? [...parts.glows, beaconGlow(fire, time)] : parts.glows;
   const count = smoke.length + parts.wisps.length + parts.tongues.length + parts.embers.length;
   // Written over what it packed last where the counts hold: a near fire is packed again at each turn of its frame.
   const sized = (kept: Float64Array | undefined, many: number) =>
     kept?.length === many * PART_FLOATS ? kept : new Float64Array(many * PART_FLOATS);
   const shown = sized(known?.shown, count);
-  const glows = sized(known?.glows, parts.glows.length);
+  const glows = sized(known?.glows, lights.length);
   const seed = Math.trunc(fire.seed) * 131;
   let part = 0;
   let slot = 0;
@@ -171,7 +179,7 @@ function packedFire(fire: Fire, time: number, wind: Wind, far: boolean, stops: S
     look(shown, add(shown, ember.position, PART.ember, radius, 0, 0, 0), 0, 0, 0, ember.brightness);
   }
   slot = 0;
-  for (const glow of parts.glows)
+  for (const glow of lights)
     look(
       glows,
       add(glows, glow.position, PART.glow, glow.reach, 0, 0, 0),
@@ -183,6 +191,15 @@ function packedFire(fire: Fire, time: number, wind: Wind, far: boolean, stops: S
   const packed = { frame, far, shown, glows };
   packedOf.set(fire, packed);
   return packed;
+}
+
+/** A sign fire's parts far off, past where its tongues read: a beacon's sparks of flame and its light thrown wide with
+ *  its own glow; a camp's glow alone. Its plume is added where it is packed. */
+function signParts(fire: Fire, time: number): FireParts {
+  const beacon = fire.signal === 'beacon';
+  const glows = [...fireGlows(fire, time), ...(beacon ? [beaconGlow(fire, time)] : [])];
+  const embers = beacon ? beaconSparks(fire, time) : [];
+  return { held: fireFrame(fire, time) / FIRE_FRAMES_PER_SECOND, tongues: [], wisps: [], smoke: [], embers, glows };
 }
 
 /** A far fire's glows alone at `time`, in its frame `frame`, written over what it packed last where that was its glows
@@ -228,7 +245,7 @@ export function packFires(
   const all: Packed[] = [];
   for (const fire of fires) {
     const away = Math.hypot(fire.at[0] - eye[0], fire.at[1] - eye[1], fire.at[2] - eye[2]);
-    if (away > GLOW_READS_M * fire.sizeM) continue;
+    if (away > (fire.signal ? SIGN_READS_M : GLOW_READS_M * fire.sizeM)) continue;
     // Under a roof (a ceiling, a cave's, every room of a dungeon's) the sky's wind never reaches a fire, which draws
     // no smoke there: its flames and embers rise straight.
     const roofed = indoors || (stops !== null && underRoof(fire, stops));
@@ -333,9 +350,15 @@ export class Flames {
   /** Lights a fire `sizeM` tall (drawn `FIRE_LEAST_M` tall at the least) with its base at `base` (world metres); gives
    *  its id. With `along`, the run in metres of an edge burning from `base` (a rail, a spar), it burns all along that
    *  edge. Without `casts`, its light is not among `lamps`: its place lights a lamp of its own, seeded alike. */
-  light(base: Point, sizeM: number, seed: number, along?: Point, casts = true): number {
+  light(base: Point, sizeM: number, seed: number, along?: Point, casts = true, signal?: Signal): number {
     const id = this.nextId++;
-    const fire = { at: base, sizeM: Math.max(sizeM, FIRE_LEAST_M), seed, ...(along ? { along } : {}) };
+    const fire = {
+      at: base,
+      sizeM: Math.max(sizeM, FIRE_LEAST_M),
+      seed,
+      ...(along ? { along } : {}),
+      ...(signal ? { signal } : {}),
+    };
     this.fires.set(id, fire);
     if (!casts) this.dark.add(fire);
     this.lit = null;

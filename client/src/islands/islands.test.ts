@@ -29,7 +29,11 @@ const PLAN = {
   landmark: [[0, -30], 1.2],
   guards: [[5, -10]],
   camp: [20, 80],
-  wrecks: [[30, 150, 0.3]],
+  wrecks: [[30, 150, 0.3, 0]],
+  hoard: null,
+  cache: [-60, 40],
+  mound: [5, -60, 40, 1.2, 0, 1, 1],
+  chest: null,
   ring: [
     [0, 300],
     [300, 0],
@@ -50,6 +54,14 @@ test('a plan reads whole, its blocks with it', () => {
   assert.deepEqual(cove.blocks, []);
   assert.equal(readIslePlan(JSON.stringify({ ...PLAN, camp: null })).camp, null);
   assert.equal(plan.landing, 0.1);
+  assert.deepEqual(
+    [plan.cache, plan.mound, plan.chest, plan.hoard],
+    [[-60, 40], [5, -60, 40, 1.2, 0, 1, 1], null, null],
+  );
+  const storehouse = readIslePlan(
+    JSON.stringify({ ...PLAN, kind: 'storehouse', dungeon: null, door: { ...PLAN.door, style: null }, hoard: [3, 4] }),
+  );
+  assert.deepEqual([storehouse.dungeon, storehouse.door.style, storehouse.hoard], [null, null, [3, 4]]);
 });
 
 test('the plan reader refuses bad JSON', () => {
@@ -66,6 +78,10 @@ test('the plan reader refuses bad JSON', () => {
     bad({ placements: [[-1, 0, 0, 0, 0, 1, 1]] }),
     bad({ placements: [[1.5, 0, 0, 0, 0, 1, 1]] }),
     bad({ wrecks: [[0, 0]] }),
+    bad({ wrecks: [[0, 0, 0]] }),
+    bad({ dungeon: null }),
+    bad({ cache: null }),
+    bad({ mound: [1, 2] }),
     bad({ landmark: [0, 0, 0] }),
     bad({ blocks: [[0, 0, 1, 1]] }),
   ])
@@ -269,24 +285,39 @@ test("an island's box holds its whole ground and every module placed on it, howe
   assert.deepEqual(isleBox(grid, []), [-3, -3, 1, 3, 3, 8], 'bare, the ground alone');
 });
 
-test('instances sort by module, a run each, the trees and cliffs marked for the middle distance', () => {
+test('instances sort by module, a run each, the trees for the middle distance and the signs for the farthest', () => {
   const tree = MODULE_NAMES.indexOf('temperate.tree.a');
   const shore = MODULE_NAMES.indexOf('temperate.shore.rock.a');
+  const flag = MODULE_NAMES.indexOf('common.sign.flagpole');
+  const reef = MODULE_NAMES.indexOf('common.wreck.reef');
+  const tower = MODULE_NAMES.indexOf('common.storehouse.tower');
   const placements: IslePlacement[] = [
     [tree, 0, 0, 0, 0, 1, 1],
     [shore, 1, 0, 0, Math.PI, 1, 1],
     [tree, 2, 0, 0, 0, 1, 1],
+    [flag, 3, 0, 0, 0, 1, 1],
+    [reef, 4, 0, 0, 0, 1, 1],
+    [tower, 5, 0, 0, 0, 1, 1],
   ];
   const { floats, runs } = instancesOf(placements);
+  const tiers = new Map(runs.map((run) => [run.name, run.tier]));
   assert.deepEqual(
-    runs.map((run) => [run.name, run.first, run.count, run.middle]),
-    [
-      ['temperate.shore.rock.a', 0, 1, false],
-      ['temperate.tree.a', 1, 2, true],
-    ],
+    [tiers.get('temperate.shore.rock.a'), tiers.get('temperate.tree.a')],
+    [0, 1],
+    'a shore rock near only, a tree to 6 km',
   );
-  assert.equal(floats.length, 3 * 8);
-  assert.ok(Math.abs((floats[5] ?? 0) + 1) < 1e-6);
+  for (const sign of ['common.sign.flagpole', 'common.wreck.reef', 'common.storehouse.tower'])
+    assert.equal(tiers.get(sign), 2, `${sign} reads as far as an island is drawn`);
+  assert.deepEqual(
+    runs.filter((run) => run.name.startsWith('temperate')).map((run) => [run.name, run.first, run.count]),
+    [
+      ['temperate.shore.rock.a', 3, 1],
+      ['temperate.tree.a', 4, 2],
+    ],
+    "after the common kit's three, sorted by module",
+  );
+  assert.equal(floats.length, 6 * 8);
+  assert.ok(Math.abs((floats[3 * 8 + 5] ?? 0) + 1) < 1e-6, "the shore rock's turn");
 });
 
 test('a placement stood cold carries it in its instance’s last float; one with no word of it stands lit', () => {

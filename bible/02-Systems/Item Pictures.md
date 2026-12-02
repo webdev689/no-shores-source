@@ -32,7 +32,8 @@ the page ([[Gear]], "Drops").
 - **Written into the client** (`write.py`), about 7 s for the whole bake:
   - into `client/src/combat/`: the resources at 18 cells (`resourcePictures.ts`); the Ammo box still at 18, and its
     turn, 12 frames of 0.038 m a pixel (`ammoBoxPictures.ts`).
-  - into `client/src/game/shipGlyphs.ts`: the ship's materials and modules at 24, with the officers' posts drawn by
+  - into `client/src/game/shipGlyphs.ts`: the ship's materials and modules, and a chart (a yellowed sheet half rolled,
+    an island's coast inked on it and a red X), at 24, with the officers' posts drawn by
     `posts.py` on `pix.py`'s canvas.
   - Prettier then lays them out, so writing them again changes nothing that did not change.
   - These rows are kept in git, as the owner chose ([[Generated Files Stay Out of Git]]).

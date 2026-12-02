@@ -29,6 +29,7 @@ import {
 } from './gearNodes.ts';
 import type { MenuContext } from './menuPage.ts';
 import { shapesSvg } from './npc/npcMarks.ts';
+import { chartSvg } from './chartPicture.ts';
 
 /** A cell's tile and its picture box, in pixels, a shelf's tiles a row, and the places each shelf shows at least: the
  *  materials' three rows. */
@@ -36,9 +37,12 @@ const CELL_TILE = 64;
 const CELL_PX = 48;
 const SHELF_ROW = 10;
 const SHELF_PLACES: Readonly<Record<string, number>> = { materials: 30 };
+/** A chart opened on its card, pixels a side. */
+const CHART_PX = 240;
 
 /** Whether a cell holds anything: an item, or a count above none. */
-const holds = (cell: Cell): boolean => cell.item !== null || cell.glyph === 'vestige' || (cell.count ?? 0) > 0;
+const holds = (cell: Cell): boolean =>
+  cell.item !== null || cell.glyph === 'vestige' || cell.chart !== undefined || (cell.count ?? 0) > 0;
 
 /** What a cell's presses do, in keycaps. */
 function hintsOf(cell: Cell): Hint[] {
@@ -53,11 +57,14 @@ function cellCard(context: MenuContext, cell: Cell): Node {
   const { sizes } = context;
   const rarity = cell.glyph === 'vestige' ? cell.rarity : null;
   const meta = cell.count === null ? '' : `${cell.count.toLocaleString()} held`;
+  // A chart's card opens it: the picture of its island and the X on it.
+  const drawn = cell.chart === undefined ? null : chartSvg(cell.chart);
+  const picture = drawn === null ? [] : [svgNode(`chart ${cell.chart ?? ''}`, drawn, CHART_PX)];
   return cardFrame(
     sizes,
     rarityTone(rarity),
     [cardName(cell.name, rarity), words(meta, sizes.label, INK.word)],
-    [{ width: 'grow', text: { words: cell.words, size: sizes.label, colour: INK.faint } }],
+    [...picture, { width: 'grow', text: { words: cell.words, size: sizes.label, colour: INK.faint } }],
     hintsOf(cell),
   );
 }

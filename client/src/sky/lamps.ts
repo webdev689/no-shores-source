@@ -23,16 +23,21 @@ export interface FirePlace {
   readonly seed: number;
   readonly along?: readonly [number, number, number];
   readonly casts: boolean;
+  /** What an island's sign fire signals from afar: its plume, and a beacon's light (cinema/plumes.ts). */
+  readonly signal?: Signal;
 }
 
+/** What an island's sign fire signals from afar: a guards' camp, or a storehouse's beacon (cinema/plumes.ts). */
+export type Signal = 'camp' | 'beacon';
+
 /** A fire as a key, the same for two fires burning alike, so a view's fires built again compare as they burn. */
-export function fireKey({ at, sizeM, seed, along, casts }: FirePlace): string {
-  return `${at.join()}|${sizeM}|${seed}|${along?.join() ?? ''}|${casts}`;
+export function fireKey({ at, sizeM, seed, along, casts, signal }: FirePlace): string {
+  return `${at.join()}|${sizeM}|${seed}|${along?.join() ?? ''}|${casts}|${signal ?? ''}`;
 }
 
 /** What lights and puts out fires by id (../cinema/flames.ts). */
 export interface FireLighter {
-  light(base: Point, sizeM: number, seed: number, along?: Point, casts?: boolean): number;
+  light(base: Point, sizeM: number, seed: number, along?: Point, casts?: boolean, signal?: Signal): number;
   out(id: number): void;
 }
 
@@ -47,7 +52,8 @@ export function relightFires(
   const now = new Map<string, number[]>();
   for (const fire of fires) {
     const key = fireKey(fire);
-    const id = left.get(key)?.pop() ?? flames.light(fire.at, fire.sizeM, fire.seed, fire.along, fire.casts);
+    const id =
+      left.get(key)?.pop() ?? flames.light(fire.at, fire.sizeM, fire.seed, fire.along, fire.casts, fire.signal);
     now.set(key, [...(now.get(key) ?? []), id]);
   }
   for (const ids of left.values()) for (const id of ids) flames.out(id);

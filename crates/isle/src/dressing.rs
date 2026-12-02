@@ -1,13 +1,16 @@
 //! An island's dressing: the modules its climate's kit and the common kit give it, set by its seed. Cliff faces line
 //! its cliffs, stacks stand off them and rocks line the rest of its coast; boulders, trees, shrubs and grass fill its
 //! land where it is not too steep, the trees in clumps; an isle's ruins ring its landmark, and each wreck's hull lies
-//! on the strand with its spilt cargo by it. Each module stands on the ground as bodies do, sunk a little so it never
+//! on the strand with its spilt cargo by it, a cove's reef wreck off its beach; an isle's camp flies the Grey Tithe's
+//! flag, and a storehouse's yard is walled round its storehouse, beacon, flag, fire and the tithe's stacks. Each
+//! module stands on the ground as bodies do, sunk a little so it never
 //! floats, and none overlaps another or a place kept clear.
 
 use crate::catalog::{Catalog, Dressing, Role, catalog};
 use crate::draws::{Draws, Noise, mix};
 use crate::shape::{Shape, bearing_of, way};
 use crate::sites::Sites;
+use crate::yard::{self, Yard};
 use crate::{Kind, Placement};
 
 use core::f64::consts::{FRAC_PI_2, PI, TAU};
@@ -212,7 +215,8 @@ fn growth(laying: &mut Laying, kit: &str, dressing: &Dressing, seed: u64, draws:
     laying.scatter(&low, count(dressing.shrubs), draws, &|laying, at| growing(laying, at, 0.08, 0.9));
 }
 
-/// One wreck's heap: its hull's piece lying along the shore, and two to four of its bits spilt inland of it.
+/// One wreck's heap: its hull's piece lying along the shore, and two to four of its bits spilt inland of it; a reef's
+/// its great hull alone, in the water.
 fn wreck(laying: &mut Laying, at: [f64; 2], lies: f64, draws: &mut Draws) {
     let catalog = laying.catalog;
     let hulls = catalog.of("common", Role::Wreck);
@@ -263,7 +267,52 @@ fn ruins(laying: &mut Laying, sites: &Sites, kind: Kind, draws: &mut Draws) {
     }
 }
 
-/// An isle's camp: two or three tents and a palisade round a fire.
+/// A cove's reef wreck: its great broken hull lying along the shore in the shallows.
+fn reef(laying: &mut Laying, at: [f64; 2], lies: f64) {
+    if let Some(&hull) = laying.catalog.of("common", Role::Reef).first() {
+        laying.set(hull, at, (lies, 1.0, 0.6));
+    }
+}
+
+/// A storehouse's yard: its palisade and gate, the storehouse with the hoard at its back, the beacon's tower, the
+/// Grey Tithe's flag, the guards' fire and tents, and the tithe's crates and barrels.
+fn walled_yard(laying: &mut Laying, yard: Yard) {
+    let module = |name: &str| laying.catalog.number(&format!("common.{name}"));
+    let (Some(wall), Some(gate), Some(fire), Some(tent)) =
+        (module("storehouse.wall"), module("storehouse.gate"), module("camp.fire"), module("camp.tent"))
+    else {
+        return;
+    };
+    for (at, facing) in yard.walls() {
+        laying.set(wall, at, (facing, 1.0, 0.4));
+    }
+    laying.set(gate, yard.gate(), (yard.facing, 1.0, 0.4));
+    let fixed = [
+        ("storehouse.hall", yard::HALL),
+        ("storehouse.hoard", yard::HOARD),
+        ("storehouse.tower", yard::TOWER),
+        ("sign.flagpole", yard::FLAG),
+    ];
+    for (name, (at, turn)) in fixed {
+        if let Some(piece) = module(name) {
+            laying.set(piece, yard.point(at), (yard.turn(turn), 1.0, 0.3));
+        }
+    }
+    laying.set(fire, yard.point(yard::FIRE), (0.0, 1.0, 0.1));
+    let to_fire = |at: [f64; 2]| bearing_of([yard::FIRE[0] - at[0], yard::FIRE[1] - at[1]]);
+    for at in yard::TENTS {
+        laying.set(tent, yard.point(at), (yard.turn(to_fire(at)), 1.0, 0.2));
+    }
+    let stacks = [("storehouse.crates", &yard::CRATES[..]), ("storehouse.barrels", &yard::BARRELS[..])];
+    for (name, places) in stacks {
+        let Some(stack) = module(name) else { continue };
+        for (nth, &at) in places.iter().enumerate() {
+            laying.set(stack, yard.point(at), (yard.turn(nth as f64 * 0.7), 1.0, 0.2));
+        }
+    }
+}
+
+/// An isle's camp: two or three tents and a palisade round a fire, the Grey Tithe's flag at the palisade's end.
 fn camp(laying: &mut Laying, at: [f64; 2], draws: &mut Draws) {
     let module = |name: &str| laying.catalog.number(&format!("common.camp.{name}"));
     let (Some(fire), Some(tent), Some(palisade)) = (module("fire"), module("tent"), module("palisade")) else { return };
@@ -276,6 +325,10 @@ fn camp(laying: &mut Laying, at: [f64; 2], draws: &mut Draws) {
     let behind = bearing_of(at);
     let [x, y] = way(behind);
     laying.set(palisade, [at[0] + x * 8.0, at[1] + y * 8.0], (behind, 1.0, 0.3));
+    if let Some(flagpole) = laying.catalog.number("common.sign.flagpole") {
+        let [aside_x, aside_y] = way(behind + FRAC_PI_2);
+        laying.set(flagpole, [at[0] + x * 8.0 + aside_x * 4.8, at[1] + y * 8.0 + aside_y * 4.8], (behind, 1.0, 0.3));
+    }
 }
 
 /// Every module an island of `kind` is dressed with, in the order they were laid.
@@ -298,11 +351,11 @@ pub fn dress(
     };
     let mut draws = Draws::of(seed, 4);
     let module = |name: String| catalog.number(&name);
-    if let Some(door) = module(format!("common.door.{}", kind.dungeon())) {
+    if let Some(door) = kind.dungeon().and_then(|style| module(format!("common.door.{style}"))) {
         laying.set(door, sites.door.at, (sites.door.facing, 1.0, 0.6));
     }
     let landmark = match kind {
-        Kind::Cove => None,
+        Kind::Cove | Kind::Storehouse => None,
         Kind::Ruin => module(format!("common.landmark.{}", if draws.unit() < 0.5 { "tower" } else { "temple" })),
         Kind::Quarry => module("common.landmark.quarry".to_owned()),
     };
@@ -310,9 +363,15 @@ pub fn dress(
         laying.set(landmark, at, (facing, 1.0, 0.5));
     }
     for each in &sites.wrecks {
-        wreck(&mut laying, each.at, each.lies, &mut draws);
+        if each.reef {
+            reef(&mut laying, each.at, each.lies);
+        } else {
+            wreck(&mut laying, each.at, each.lies, &mut draws);
+        }
     }
-    if let Some(at) = sites.camp {
+    if let Some(yard) = sites.yard {
+        walled_yard(&mut laying, yard);
+    } else if let Some(at) = sites.camp {
         camp(&mut laying, at, &mut draws);
     }
     laying.clear = sites.clear(shape);
@@ -322,6 +381,18 @@ pub fn dress(
     shore(&mut laying, kit, dressing, &mut draws);
     growth(&mut laying, kit, dressing, seed, &mut draws);
     laying.placed.into_iter().map(|(placement, _)| placement).collect()
+}
+
+/// A piece of a chart's cache, the mound of turned earth over it or the chest dug up, set on the ground at its place as
+/// the dressing sets a module: an island stands one only where a chart marks it.
+#[must_use]
+pub fn on_cache(ground: &Heights, at: [f64; 2], piece: &str) -> Option<Placement> {
+    let module = catalog().number(&format!("common.cache.{piece}"))?;
+    let reach = catalog().module(module).size[0] * 0.5;
+    let corners = [[0.0, 0.0], [reach, 0.0], [-reach, 0.0], [0.0, reach], [0.0, -reach]];
+    let lowest = corners.iter().map(|[x, y]| ground.height_at(at[0] + x * 0.7, at[1] + y * 0.7));
+    let base = lowest.fold(f64::INFINITY, f64::min) - 0.1;
+    Some(Placement { module, at: [at[0], at[1], base], turn: 0.0, scale: 1.0, lift: 1.0 })
 }
 
 /// The blocks a body cannot walk through: each solid of each placement, turned and scaled with it, as the square

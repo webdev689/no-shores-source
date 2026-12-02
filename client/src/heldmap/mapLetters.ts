@@ -76,7 +76,19 @@ export interface IsleInk {
   readonly x: number;
   readonly y: number;
   readonly isle: boolean;
+  /** Its kind (`cove`, `ruin`, `quarry`, `storehouse`), named beside its mark, or `chart` for a chart's X. */
+  readonly kind?: string;
 }
+
+/** The word beside a mark of each kind, and the size of its letters, px. */
+const KIND_WORDS: Readonly<Record<string, string>> = {
+  cove: 'Cove',
+  ruin: 'Ruin',
+  quarry: 'Quarry',
+  storehouse: 'Storehouse',
+  chart: 'Chart',
+};
+const KIND_PX = 7;
 
 /** Units across a cove's ring and an isle's, either side of its middle. */
 export const COVE_HALF = 2.5;
@@ -85,7 +97,7 @@ export const ISLE_HALF = 4;
 /** The found islands' marks on the map `ink` wide and high (`inkOf` the ink point of a world point), whole marks
  *  only, `scale` times their units, to the quarter pixel. */
 export function isleInks(
-  isles: readonly { readonly at: readonly [number, number]; readonly isle: boolean }[],
+  isles: readonly { readonly at: readonly [number, number]; readonly isle: boolean; readonly kind?: string }[],
   inkOf: (x: number, y: number) => readonly [number, number],
   ink: { readonly width: number; readonly height: number },
   scale: number,
@@ -94,8 +106,41 @@ export function isleInks(
   return isles.flatMap((mark) => {
     const [x, y] = inkOf(mark.at[0], mark.at[1]);
     if (x < half || y < half || x > ink.width - half || y > ink.height - half) return [];
-    return [{ x: Math.round(x * 4) / 4, y: Math.round(y * 4) / 4, isle: mark.isle }];
+    const kind = mark.kind === undefined ? {} : { kind: mark.kind };
+    return [{ x: Math.round(x * 4) / 4, y: Math.round(y * 4) / 4, isle: mark.isle, ...kind }];
   });
+}
+
+/** A chart's mark at the origin, units: an X in the route's red, as a treasure map marks its spot. */
+function paintChartX(painter: Painter): void {
+  painter.lineWidth = 1.6;
+  painter.strokeStyle = ROUTE;
+  painter.beginPath();
+  painter.moveTo(-2.6, -2.6);
+  painter.lineTo(2.6, 2.6);
+  painter.moveTo(2.6, -2.6);
+  painter.lineTo(-2.6, 2.6);
+  painter.stroke();
+}
+
+/** A mark's kind named beside it, right of its ring, in the lighter ink haloed in parchment. */
+function paintKindWord(painter: Painter, kind: string): void {
+  const words = KIND_WORDS[kind];
+  if (!words) return;
+  painter.font = `500 ${KIND_PX}px ${FACE}`;
+  painter.textAlign = 'left';
+  painter.lineWidth = 2;
+  painter.strokeStyle = PARCHMENT;
+  painter.strokeText(words, ISLE_HALF + 1.5, 0);
+  painter.fillStyle = kind === 'chart' ? ROUTE : LIGHT_INK;
+  painter.fillText(words, ISLE_HALF + 1.5, 0);
+}
+
+/** An island's or a chart's mark with its kind named beside it. */
+export function paintIsleNamed(painter: Painter, ink: IsleInk): void {
+  if (ink.kind === 'chart') paintChartX(painter);
+  else paintIsle(painter, ink.isle);
+  if (ink.kind !== undefined) paintKindWord(painter, ink.kind);
 }
 
 /** A found island's mark at the origin, units, in the lighter ink: a cove a small ring; an isle a wider ring with a
@@ -138,7 +183,7 @@ export function paintLettering(
     draw();
     painter.restore();
   };
-  for (const mark of isles) local(mark.x, mark.y, () => paintIsle(painter, mark.isle));
+  for (const mark of isles) local(mark.x, mark.y, () => paintIsleNamed(painter, mark));
   for (const letter of lettering.letters) local(letter.x, letter.y, () => paintLetter(painter, letter));
   for (const other of others) local(other.x, other.y, () => paintDot(painter, other.company));
   for (const hostile of hostiles) local(hostile.x, hostile.y, () => paintHostile(painter));

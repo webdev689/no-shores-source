@@ -52,6 +52,8 @@ pub mod harbour;
 pub mod horses;
 pub mod hostiles;
 pub mod island;
+pub mod isle_charts;
+mod isle_spoils;
 mod judged;
 mod judging;
 mod landing;
@@ -510,6 +512,7 @@ impl Room {
         self.keep_horses();
         self.keep_finds();
         self.keep_opening();
+        self.keep_digging();
         self.keep_deck_goals();
         self.keep_companions();
         self.step_foes();

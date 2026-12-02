@@ -133,7 +133,9 @@ on ([[The Held Map Comes to the Social Spaces and Every Land Area]]).
   region's. The ship is a red-brown arrow along its heading, ringed in the parchment. The voyage under way is inked as a
   dashed red-brown line. Islands found, and every one standing in the water the ship lies in (`setIsles`,
   `isleMarksOf`), are marked in the lighter ink under the words: a cove a small ring, an isle a wider ring with a tower
-  in it (`paintIsle`, [[Island Drawing]]).
+  in it (`paintIsle`, [[Island Drawing]]), each named beside it by its kind ("Cove", "Ruin", "Quarry", "Storehouse").
+  Where each chart the player holds leads, once the sea has set it, an X in the route's red is named "Chart"
+  (`paintIsleNamed`), from the moment the chart is held.
 - **Other ships**
   ([[Walk-in Windows Are Seen Through and Larger, Public Events Show on the Map, and So Does Every Player]]). Every
   other player's ship in the sea's room, however far off, is a dot as on land (below), in their nameplate's square's

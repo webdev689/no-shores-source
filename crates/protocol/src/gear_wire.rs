@@ -67,6 +67,9 @@ pub const GRANT_OFFICERS: u8 = 43;
 pub const SCAVENGE: u8 = 63;
 /// A gather let go of before it is done: E released.
 pub const STOP_GATHER: u8 = 67;
+/// A chart's cache begun to be dug, E held; let go of by the gather's stop. A storehouse's hoard opened.
+pub const DIG: u8 = 112;
+pub const OPEN_HOARD: u8 = 113;
 /// The prologue played, which the room keeps with the character.
 pub const FINISH_PROLOGUE: u8 = 68;
 /// A bounty taken or turned in: its place on the board in `node`, the day of the board shown in `item`, as the gear's
@@ -188,6 +191,8 @@ pub fn asked_of(ask: &messages::Ask<'_>) -> Option<Asked> {
         OPEN_CHEST => Asked::OpenChest { chest: item },
         STOP_GATHER => Asked::StopGather,
         SCAVENGE => Asked::Scavenge { wreck: node },
+        DIG => Asked::Dig,
+        OPEN_HOARD => Asked::OpenHoard,
         GRANT_VESTIGE => Asked::Grant(Grant::Vestige {
             rarity: Rarity::from_number(ask.rarity())?,
             slot: slot()?,
@@ -354,6 +359,8 @@ pub fn ask_offset<'built>(builder: &mut FlatBufferBuilder<'built>, asked: &Asked
         Asked::OpenChest { chest } => args = messages::AskArgs { kind: OPEN_CHEST, item: *chest, ..args },
         Asked::Scavenge { wreck } => args = messages::AskArgs { kind: SCAVENGE, node: *wreck, ..args },
         Asked::StopGather => args = messages::AskArgs { kind: STOP_GATHER, ..args },
+        Asked::Dig => args = messages::AskArgs { kind: DIG, ..args },
+        Asked::OpenHoard => args = messages::AskArgs { kind: OPEN_HOARD, ..args },
         Asked::UsePoint { point } => args = messages::AskArgs { kind: USE_POINT, column: *point, ..args },
         Asked::FindLore { chapter } => args = messages::AskArgs { kind: FIND_LORE, item: u32::from(*chapter), ..args },
         Asked::ToShip => args = messages::AskArgs { kind: TO_SHIP, ..args },

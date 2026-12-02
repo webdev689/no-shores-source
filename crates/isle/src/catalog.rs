@@ -24,6 +24,15 @@ pub enum Role {
     Door,
     Landmark,
     Camp,
+    /// A sign seen from the sea: the Grey Tithe's flagpole.
+    Sign,
+    /// What a Grey Tithe storehouse's yard is built of: its walls and gate, the storehouse, the beacon's tower, the
+    /// hoard and the tithe's stacks.
+    Storehouse,
+    /// The large broken hull of a wreck on a cove's reef.
+    Reef,
+    /// The mound of turned earth over a chart's cache.
+    Cache,
 }
 
 /// A module: its role, its size (across x, along y, height, metres, from the middle of its base, its front to the

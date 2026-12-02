@@ -98,6 +98,11 @@ const REFUSALS: Readonly<Record<number, string>> = {
   185: 'Not while foes are near.',
   186: 'You hold the most of that piece.',
   187: 'Never held: find it first.',
+  196: 'Not while its guards stand.',
+  197: 'Already opened.',
+  198: 'No chart marks this place.',
+  199: 'Nothing buried here.',
+  200: 'You hold three charts.',
 };
 
 /** What a room's answer to an ask says: nothing for done. */
