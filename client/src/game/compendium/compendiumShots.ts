@@ -16,7 +16,7 @@ import { Hud } from '../hud.ts';
 
 /** The menu as the game starts it, opened at the Compendium, the player having found `found` of `lore`: built afresh
  *  for each interface a shot draws with. */
-function compendiumShot(
+export function compendiumShot(
   found: readonly number[],
   lore: LoreFile,
   more: Partial<GearState> = {},

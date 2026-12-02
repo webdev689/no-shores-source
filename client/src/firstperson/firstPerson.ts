@@ -320,7 +320,7 @@ export class FirstPerson {
     const views = this.hands.views().filter((view) => !shot || holds(view.holding));
     const drinking = state.drinking ?? null;
     if (this.lower < LOWERED_GONE) {
-      if (state.rod) wanted.push(this.rodWanted(worn, state.rod.record, state.rod.frame, drop));
+      if (state.rod) wanted.push(this.rodWanted(worn, state.rod, drop));
       else if (drinking !== null) wanted.push(this.flaskWanted(worn, flaskFrame(drinking), drop));
       else if (state.running && !shot && (!this.plan || this.hands.bareAtRest)) {
         for (const left of [false, true]) wanted.push(this.runWanted(worn, runFrameAt(state.stride, left), left, drop));
@@ -401,11 +401,12 @@ export class FirstPerson {
     };
   }
 
-  /** The Fishing Rod in the right hand at its frame. */
-  private rodWanted(worn: Worn, record: number, frame: number, drop: number): Wanted {
+  /** The Fishing Rod in the right hand at its frame, in its skin. */
+  private rodWanted(worn: Worn, rod: NonNullable<FirstPersonState['rod']>, drop: number): Wanted {
+    const { record, frame, skin = 0 } = rod;
     return {
-      key: `rod|${worn.hands}|${record}|${frame}`,
-      ask: () => rodPicture(this.source, worn.hands, record, frame),
+      key: `rod|${worn.hands}|${record}|${frame}|${skin}`,
+      ask: () => rodPicture(this.source, worn.hands, record, frame, skin),
       place: atOwnPlace(false, drop),
     };
   }

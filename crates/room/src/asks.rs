@@ -237,7 +237,7 @@ pub fn counter_for(ask: &Ask) -> Option<CounterKind> {
         Ask::TakeBounty { .. } | Ask::TurnInBounty { .. } => Some(CounterKind::Board),
         Ask::TakeLetter { .. } | Ask::TakeAllLetters => Some(CounterKind::Mail),
         Ask::BuyFurniture { .. } => Some(CounterKind::Cabinetmaker),
-        Ask::TakeRod => Some(CounterKind::Angler),
+        Ask::TakeRod | Ask::BuyFromAngler { .. } => Some(CounterKind::Angler),
         // The Harbourmaster's counter is the Shipwright's.
         Ask::Ship(_) => Some(CounterKind::Vendor(Vendor::Shipwright)),
         _ => None,
@@ -514,6 +514,9 @@ impl Room {
     }
 }
 
+#[cfg(test)]
+#[path = "angler_trade_tests.rs"]
+mod angler_trade_tests;
 #[cfg(test)]
 #[path = "standing_tests.rs"]
 mod standing_tests;

@@ -13,6 +13,7 @@ import {
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from './fpMotion.ts';
 import type { Shooter } from './handsLaw.ts';
 import { SHOOTER_FEEL } from './shotMachine.ts';
+import { heldRodLayers } from '../forge/rodLayers.ts';
 
 /** A strip's texels as drawn, clear below half alpha and whole above it: the pictures DFO lays undyed and unsnapped. */
 export function hardened(strip: Strip): Uint8Array {
@@ -114,16 +115,18 @@ export async function flaskPicture(source: FrameSource, hands: string | null, fr
   return laid && { ...laid, at: [DESIGN_WIDTH - laid.width, DESIGN_HEIGHT - laid.height] };
 }
 
-/** The Fishing Rod's frame (`rodFrames.ts`) in the right hand, the hand round its grip in the gauntlets worn. Its
- *  colours are its own; each frame is a whole screen, laid at its corner. */
+/** The Fishing Rod's frame (`rodFrames.ts`) in the right hand in its skin (0 the plain rod; the plain rod's frame
+ *  where the skin's is not drawn), the hand round its grip in the gauntlets worn. Its colours are its own; each frame
+ *  is a whole screen, laid at its corner. */
 export async function rodPicture(
   source: FrameSource,
   hands: string | null,
   record: number,
   frame: number,
+  skin = 0,
 ): Promise<Picture | null> {
   const handsAt = (look: string) => heldPath('ROD', record, frame, look);
-  const laid = await withHands(source, handsAt('Rod'), handsAt, hands, hardened);
+  const laid = await withHands(source, heldRodLayers(skin).map(handsAt), handsAt, hands, hardened);
   return laid && { ...laid, at: [0, 0] };
 }
 

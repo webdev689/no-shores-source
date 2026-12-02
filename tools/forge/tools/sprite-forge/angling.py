@@ -12,6 +12,7 @@ from mathutils import Vector
 
 import people
 import poses
+import rodskins
 from playing import stand
 from quaff import FREE_L
 
@@ -48,4 +49,5 @@ def angle(frame, view, yaw):
 ANIMS = {'angle': angle}
 poses.ANIMS.update(ANIMS)
 poses.FISTS.update({'angle': 'R'})
-people.PROPS_OF['angle'] = ('rod',)   # the rod's layer is drawn where its pose sets it out, as the people's props
+# the rod's layer, and each skin's, is drawn where its pose sets it out, as the people's props; the page shows the worn
+people.PROPS_OF['angle'] = ('rod', *(f'rod_{skin}' for skin in rodskins.IDS))

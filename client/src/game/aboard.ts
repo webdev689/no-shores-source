@@ -272,7 +272,7 @@ export class Aboard {
     const use = { held: controls.held('use'), able: !paused, menu: paused };
     this.angled = this.heard && (this.fishing?.frame(this.heard, this.deck, walker.player, use) ?? null);
     const lineAct = this.fishing?.fishing?.line.act;
-    walker.rod = lineAct ? rodFrame(actView(lineAct)) : null;
+    walker.rod = lineAct ? { ...rodFrame(actView(lineAct)), skin: this.fishing?.fishing?.rodSkin ?? 0 } : null;
     walker.frame(paused ? IDLE : deckControls(controls), walk.rules(), seconds, clock);
     // A deck is no saddle: the walk is on foot, as the room steps it.
     if (walker.player.mounted) walker.player = { ...walker.player, mounted: false };

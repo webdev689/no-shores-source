@@ -316,9 +316,9 @@ pub(crate) fn anglers_vector<'built>(
     let each: Vec<_> = (anglers.iter())
         .map(|seen| {
             let (act, from) = (Some(builder.create_vector(&seen.act)), Some(builder.create_vector(&seen.from)));
-            let (player, caught, size_cm, trophy, record) =
-                (seen.player, seen.caught, seen.size_cm, seen.trophy, seen.record);
-            let args = messages::AnglerArgs { player, act, from, caught, size_cm, trophy, record };
+            let (player, caught, size_cm, trophy, record, skin) =
+                (seen.player, seen.caught, seen.size_cm, seen.trophy, seen.record, seen.skin);
+            let args = messages::AnglerArgs { player, act, from, caught, size_cm, trophy, record, skin };
             messages::Angler::create(builder, &args)
         })
         .collect();

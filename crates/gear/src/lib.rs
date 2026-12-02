@@ -9,6 +9,7 @@
 pub mod activities;
 pub mod activity;
 pub mod ammo;
+pub mod angler;
 mod art_levels;
 pub mod arts;
 pub mod asks;

@@ -62,6 +62,17 @@ How each part works is in its system note.
 | The rod | She gives it as the player first opens her counter, saying so |
 | Her trade | Fish turned in, each ware priced in kinds of fish: the common in tens, the rare by the one |
 | Her wares | Unique furniture for a home or the cabin (mounted fish, a net hung with floats, a tackle chest, a ship in a bottle, a jar of lantern squid); ship dress (a paint, a stripe, a canvas and a pennant); shaders; an emblem with its banner; rod skins; and a title for a catch of every kind |
+| The uncommons and the legendary | The uncommons in fives; the Storm Marlin, the one legendary, by the one, as the rares |
+| What each costs | Each ware takes two to four kinds, its fish from the waters its look belongs to: the Mounted Storm Marlin a Storm Marlin and a Pale Swordfish, the Jar of Lantern Squid ten Lantern Squid, the Moonscale dye and rod a Moonscale Eel ([[Fishing]], `content/fishing/angler.json`) |
+| Held once | Every ware, the rod's skins too, is held once; one held shows "Held" and is asked for no more |
+| Her refusals | Away from her counter as every counter's, a ware held already as a cosmetic kept, and one new: "Not enough fish." |
+| The furniture | Each piece stands on the floor, as every unique piece does: the mounted fish on a plinth and on a board on a post, the net on a drying frame; the jar's brine lights the room as a lantern |
+| The ship dress | Deepwater paint, the Scale Band stripe, Netmender's Canvas (sailcloth and net-green on alternate cloths) and the Leaping Fish flag (a white fish on deep blue), the pennant being the ship's one flag |
+| The shaders | Herring Silver, Snapper Red, Kelp and Brine, and Moonscale, whose shimmer is a pale band sweeping across it on the slant, raising the steps it lies on |
+| The emblem | The Angler's Mark: a fish leaping at the hook, its line straight down to it, on a quay at dawn behind its banner |
+| Rod skins | Driftwood, Brass-Bound, Whalebone, Lacquered Red, Gilded and Moonscale, worn from the Appearance screen's Rod row as a dye is; the float is the skin's own too, and others see the skin worn |
+| The title | Angler, its seal Every Water, one triumph: land one of each kind; fish kept before it count once their gear is next earned |
+| A trade's sound | The counters have none beyond the hold's, so hers has none |
 
 ## The Tithe's tenth
 

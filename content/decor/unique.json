@@ -9,7 +9,8 @@
     "breach": "The Breaches",
     "world": "World drops",
     "hidden-vault": "The dungeons' hidden vaults",
-    "sea-strike": "The sea strike on the Tithe's flagship"
+    "sea-strike": "The sea strike on the Tithe's flagship",
+    "angler": "Wenna Brack, the Angler, in Overlook, for fish"
   },
   "pieces": [
     {
@@ -282,6 +283,48 @@
       "source": "sea-strike",
       "look": "The great stern lantern off Brannoc Thule's flagship, its amber glass lit in a gilt cage",
       "size": [0.7, 0.7, 1.5]
+    },
+    {
+      "id": "mounted-storm-marlin",
+      "name": "Mounted Storm Marlin",
+      "source": "angler",
+      "look": "A Storm Marlin mounted leaping on a timber plinth, its sail raised and its bill to the sky",
+      "size": [2.2, 0.6, 1.6]
+    },
+    {
+      "id": "mounted-ghost-carp",
+      "name": "Mounted Ghost Carp",
+      "source": "angler",
+      "look": "A pale Ghost Carp on an oak board, gilt at its edges, raised on a post",
+      "size": [0.9, 0.4, 1.3]
+    },
+    {
+      "id": "float-net",
+      "name": "Net Hung with Floats",
+      "source": "angler",
+      "look": "A fishing net hung on a drying frame, green glass floats and cork floats caught in it",
+      "size": [1.6, 0.5, 1.8]
+    },
+    {
+      "id": "tackle-chest",
+      "name": "Tackle Chest",
+      "source": "angler",
+      "look": "A sea chest bound in iron and brass, a coil of line and a rod laid on its lid",
+      "size": [0.9, 0.5, 0.6]
+    },
+    {
+      "id": "ship-in-a-bottle",
+      "name": "Ship in a Bottle",
+      "source": "angler",
+      "look": "A three-masted ship under full sail, inside a bottle on a timber cradle",
+      "size": [0.8, 0.35, 0.45]
+    },
+    {
+      "id": "lantern-squid-jar",
+      "name": "Jar of Lantern Squid",
+      "source": "angler",
+      "look": "A great glass jar of brine on a stand, Lantern Squid glowing in it",
+      "size": [0.5, 0.5, 0.9]
     }
   ]
 }

@@ -6,7 +6,7 @@ import manifest from '../../../content/modules/modules.json' with { type: 'json'
 import { contentBytes } from '../contentCache.ts';
 import { chestModules } from './chestModules.ts';
 import { lightDoorModule, lightLampModule } from './doorModule.ts';
-import { floatModule } from './floatModule.ts';
+import { floatModules } from './floatModule.ts';
 import { schoolModules } from './schoolModules.ts';
 
 /** One surface group: positions in the module's frame (x east, y south, z up), normals in 127ths, each vertex's glow
@@ -34,7 +34,7 @@ type Listed = {
 };
 
 const listed = manifest as unknown as Listed;
-const built = [...chestModules(), lightDoorModule(), lightLampModule(), floatModule(), ...schoolModules()];
+const built = [...chestModules(), lightDoorModule(), lightLampModule(), ...floatModules(), ...schoolModules()];
 const modules: Listed['modules'] = [...listed.modules, ...built];
 
 const meshes = new Map<string, ModuleMesh>();

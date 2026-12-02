@@ -159,4 +159,6 @@ pub enum Refusal {
     NothingBuried = 198,
     /// A chart in the mail, while the character holds the most charts.
     ChartsFull = 199,
+    /// The Angler's: fewer of a kind of fish held than a ware costs (`angler.rs`).
+    FishShort = 203,
 }

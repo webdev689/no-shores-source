@@ -73,12 +73,17 @@ for (const [width, height] of [
     for (const piece of UNIQUE) {
       const id = `compendium-furniture-${piece.id}`;
       const foot = ui.boxOf('gear-foot');
-      const unscrolled = ui.boxOf(id);
-      assert.ok(unscrolled && foot, `${piece.id} and the menu's foot laid`);
-      // A tile under the fold is scrolled into view first, as a player scrolls to it; then back to the top.
-      const under = unscrolled.y + unscrolled.height - foot.y;
-      frame([{ kind: 'wheel', x: foot.x + 20, y: foot.y - 20, dy: under > 0 ? under + 60 : -10_000 }]);
+      assert.ok(foot, "the menu's foot laid");
+      // From the top, a tile under the fold is scrolled into view, as a player scrolls to it.
+      frame([{ kind: 'wheel', x: foot.x + 20, y: foot.y - 20, dy: -10_000 }]);
       frame();
+      const unscrolled = ui.boxOf(id);
+      assert.ok(unscrolled, `${piece.id} laid`);
+      const under = unscrolled.y + unscrolled.height - foot.y;
+      if (under > 0) {
+        frame([{ kind: 'wheel', x: foot.x + 20, y: foot.y - 20, dy: under + 60 }]);
+        frame();
+      }
       const tile = ui.boxOf(id);
       assert.ok(tile && tile.y + tile.height <= foot.y, `${piece.id} in view`);
       const headings = headingsLaid();

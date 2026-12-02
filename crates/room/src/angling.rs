@@ -31,11 +31,13 @@ pub struct Angling {
     pub catch: Option<Catch>,
     pub ended_at: Option<u64>,
     pub record: bool,
+    /// The rod's skin its angler wore as they cast (`gear::angler`), which everyone near sees it in.
+    pub skin: u16,
 }
 
 /// A line as everyone near sees it: whose, the act's numbers, where its angler stood, and once landed what came up
 /// (`caught`: the fish's number, `WEAPON_CAUGHT`, or -1 for nothing yet) with its size and whether it was a trophy
-/// and a record.
+/// and a record; and the rod's skin it is cast with.
 #[derive(Clone, Debug, PartialEq)]
 pub struct AnglerSeen {
     pub player: PlayerId,
@@ -45,6 +47,7 @@ pub struct AnglerSeen {
     pub size_cm: u16,
     pub trophy: bool,
     pub record: bool,
+    pub skin: u16,
 }
 
 /// What `AnglerSeen::caught` says of a weapon brought up.
@@ -95,6 +98,7 @@ pub fn seen_of(player: PlayerId, angling: &Angling) -> AnglerSeen {
         size_cm,
         trophy,
         record: angling.record,
+        skin: angling.skin,
     }
 }
 
@@ -207,7 +211,8 @@ impl Room {
             }
             let Some(found) = self.players.get_mut(&player) else { return };
             let from = [found.fighter.body.x, found.fighter.body.y, found.fighter.body.z];
-            found.angling = Some(Angling { act: Act::new(), from, catch: None, ended_at: None, record: false });
+            let skin = found.character.catches.rod_skin;
+            found.angling = Some(Angling { act: Act::new(), from, catch: None, ended_at: None, record: false, skin });
         }
         let Some(found) = self.players.get_mut(&player) else { return };
         let Some(angling) = found.angling.as_mut().filter(|angling| !angling.act.done()) else { return };

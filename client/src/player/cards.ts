@@ -16,6 +16,7 @@ import type { Haste } from './composeQueue.ts';
 import { type Composer, PageComposer, WorkerComposer } from './composer.ts';
 import { type Dress, type Wardrobe, figureOf, layerRamps, wardrobeOf } from './dressing.ts';
 import { shrunk } from './iconFit.ts';
+import { carriedWithRod } from '../forge/rodLayers.ts';
 import { onTheMove } from './playerMoves.ts';
 import type { Picture } from './picture.ts';
 import { standIn } from '../standIns.ts';
@@ -310,7 +311,7 @@ export class Cards {
       carried = Object.keys(layers).filter((layer) => CARRIED.test(layer) && layers[layer]?.includes(anim));
       this.carriedBy.set(move, carried);
     }
-    const gear = [...dressed.gear, ...carried];
+    const gear = [...dressed.gear, ...carriedWithRod(carried, dress.outfit.rod)];
     // A view drawn mirrored keeps each hip piece at its own hip, and what each fist holds in its own fist.
     const held = [dress.outfit.right, dress.outfit.left, ...carried];
     if (!flip) return { ...dressed, gear };

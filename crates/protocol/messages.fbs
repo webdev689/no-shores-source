@@ -751,6 +751,8 @@ table Angler {
   size_cm: ushort;
   trophy: bool;
   record: bool;
+  // The rod's skin it is cast with (crates/gear/src/angler.rs; 0 the plain rod).
+  skin: ushort;
 }
 
 // The sea strike (crates/room/src/sea_strike.rs): where the flagship stands today, how it stands (1 waiting, 2 fought,

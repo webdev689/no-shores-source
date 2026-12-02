@@ -5,6 +5,7 @@ import { type CosmeticKind, bardingLayer, cosmeticOf, cosmeticRamp, factionRamp 
 import { motionOf } from '../forge/dyeMotion.ts';
 import { type Figure, type ForgeBody, type ForgeLooks, HORSE_LAYER, type IndexLook } from '../forge/looks.ts';
 import { ARMOUR_PIECES, type ArmourPiece, type Outfit, outfitLayers } from '../forge/outfit.ts';
+import { isRodSkin } from '../forge/rodLayers.ts';
 
 /** The game's three races: a Human's skin is a tone; Felid and Anole wear the forge's own bodies. */
 export const RACES = { human: null, felid: 'khajiit', anole: 'argonian' } as const;
@@ -121,6 +122,7 @@ export function dressFrom(text: string): Dress | null {
   if (hair !== null && !named(hair['beard'])) return null;
   if (!isWorn(outfit['dye'], 'dye') || !isWorn(outfit['coat'], 'coat') || !isWorn(outfit['barding'], 'barding'))
     return null;
+  if (!(outfit['rod'] === undefined || outfit['rod'] === null || isRodSkin(outfit['rod']))) return null;
   // A glow it cannot read (a later page's element, a broken one) is left out, the rest of the dress kept.
   const glow = value['glow'];
   if (glow === undefined || (Array.isArray(glow) && glow.length === 2 && glow.every(isGlowLook)))

@@ -96,6 +96,7 @@ impl Sea {
     fn deck_step(&mut self, player: PlayerId, rod: u8, yaw: f64) {
         let clock = self.clock;
         let refused = self.deck_cast_refused(player, yaw);
+        let skin = self.harbour.characters.get(&player).map_or(0, |character| character.catches.rod_skin);
         let Some(aboard) = self.aboard.get_mut(&player) else { return };
         let held = rod & ROD_HELD != 0;
         let pressed = held && !aboard.rod_held;
@@ -108,7 +109,7 @@ impl Sea {
                 return;
             }
             let from = [aboard.body.x, aboard.body.y, aboard.body.z];
-            aboard.angling = Some(Angling { act: Act::new(), from, catch: None, ended_at: None, record: false });
+            aboard.angling = Some(Angling { act: Act::new(), from, catch: None, ended_at: None, record: false, skin });
         }
         let Some(angling) = aboard.angling.as_mut().filter(|angling| !angling.act.done()) else { return };
         if rod & ROD_PUT_AWAY != 0 {
