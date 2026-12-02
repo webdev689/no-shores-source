@@ -138,3 +138,17 @@ test('a window shorter than the head and foot the map keeps clear still holds a 
     );
   }
 });
+
+test("on a phone held upright the map stands across the view and over the thumb stick's zone", () => {
+  for (const [width, height] of [
+    [390, 844],
+    [360, 640],
+  ]) {
+    const { ink } = stageOf({ width, height, upright: true });
+    const plain = stageOf({ width, height }).ink;
+    assert.ok(ink.x >= 0 && ink.x + ink.width <= width, `${width} by ${height}: across the view`);
+    assert.ok(ink.width > plain.width, 'wider than the PC would lay it');
+    // The stick's zone is the lower 42% of an upright view (`inStickZone`).
+    assert.ok(ink.y >= 0 && ink.y + ink.height <= height * 0.58, `${width} by ${height}: over the stick`);
+  }
+});

@@ -49,17 +49,21 @@ export interface Rect {
   readonly height: number;
 }
 
-/** The painting's rectangle on a screen and the map's within its parchment, the parchment fitted first. */
-export function stageOf(viewport: { readonly width: number; readonly height: number }): {
+/** The parchment's fit on a phone held upright: nearly the screen's width, as a narrow screen has little to spare. */
+const UPRIGHT = { width: 0.98, middle: 0.4 } as const;
+
+/** The painting's rectangle on a screen and the map's within its parchment, the parchment fitted first; on a phone
+ *  held `upright`, its parchment across the screen and standing a little over its middle, clear of the thumb stick. */
+export function stageOf(viewport: { readonly width: number; readonly height: number; readonly upright?: boolean }): {
   readonly sprite: Rect;
   readonly ink: Rect;
 } {
-  const { width: screenW, height: screenH } = viewport;
+  const { width: screenW, height: screenH, upright = false } = viewport;
   const [sheetW, sheetH] = [SHEET.x1 - SHEET.x0, SHEET.y1 - SHEET.y0];
   const aspect = SPRITE.height / SPRITE.width;
   const head = Math.max(FIT.head * screenH, FIT.headPx);
   const foot = screenH - Math.max(FIT.foot * screenH, FIT.footPx);
-  let width = (FIT.width * screenW) / sheetW;
+  let width = ((upright ? UPRIGHT.width : FIT.width) * screenW) / sheetW;
   let height = width * aspect;
   // A window shorter than the head and foot it keeps clear still holds a painting, however small, never one of no size.
   const tallest = Math.max(1, Math.min(FIT.height * screenH, foot - head));
@@ -69,6 +73,7 @@ export function stageOf(viewport: { readonly width: number; readonly height: num
   }
   let y = Math.max(head - height * SHEET.y0, screenH - (1 - BITE) * height);
   y = Math.min(y, foot - height * SHEET.y1);
+  if (upright) y = UPRIGHT.middle * screenH - (height * (SHEET.y0 + SHEET.y1)) / 2;
   const sprite = { x: (screenW - width) / 2, y, width, height };
   const insetX = INK_INSET * sheetW * width;
   const insetY = INK_INSET * sheetH * height;

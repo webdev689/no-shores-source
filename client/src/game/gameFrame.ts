@@ -247,7 +247,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       scene.keepClose([body.x, body.y], parts.closeSource, () => undefined);
       scene.keepMiddle([body.x, body.y], parts.closeSource);
     }
-    const viewport = { width: canvas.clientWidth, height: canvas.clientHeight };
+    // On a phone held upright the held map stands across the view, over the thumb stick (`stageOf`).
+    const viewport = { width: canvas.clientWidth, height: canvas.clientHeight, upright: PHONE.on && PHONE.upright };
     const mapDraw = helmMap.footFrame(seconds, {
       free: !paused && !here.fallen,
       viewport,
