@@ -374,7 +374,8 @@ export function shownMove(
   const drawsAnima = (anim: string) => draws(anim, null);
   // Aloft, the hover is drawn whatever the body beneath does; a cast there is thrown with its thrust.
   if (doing.anima?.kind === 'hover') {
-    const hover = doing.cast === null ? doing.anima : ({ kind: 'hover', share: doing.cast } as const);
+    const hover =
+      doing.cast === null ? doing.anima : ({ kind: 'hover', share: castShown(doing.castMove, doing.cast) } as const);
     return { ...animaMove(hover, frames, drawsAnima, moved), frameSeconds: 0 };
   }
   if (fight) return fightMove(doing, fight, frames, draws, byProgress, loop, moved);

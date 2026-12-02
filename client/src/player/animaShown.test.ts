@@ -82,6 +82,15 @@ test("an Anima's cast holds the figure's pose 4 frames as it is released, then p
   const shown = (share: number) =>
     shownMove({ ...doing, cast: share, castMove: castMoveOf(SPELLS.sunwell) }, () => 9, drawsAll).frame;
   assert.equal(shown(release + 3 * frame), shown(release), 'the figure holds its pose');
+  // The Tempest holds as it is released, so its cast plays through the hover: held there all the same.
+  const aloft = (share: number) =>
+    shownMove(
+      { ...doing, cast: share, castMove: castMoveOf(SPELLS.tempest), anima: { kind: 'hover', share: 0 } },
+      () => 9,
+      drawsAll,
+    ).frame;
+  assert.notEqual(aloft(release), aloft(release + 4 * frame + 0.1), 'the hover plays on after');
+  assert.equal(aloft(release + 3 * frame), aloft(release), 'the hover holds its pose at the release');
 });
 
 test('each Anima casts with its own move, every other spell the cast', () => {

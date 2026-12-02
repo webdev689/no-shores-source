@@ -1,14 +1,13 @@
 import type { GlowLook } from '../elementGlow.ts';
-import type { Contact, FirstPerson, FirstPersonState } from '../firstperson/firstPerson.ts';
+import type { Contact, FirstPerson } from '../firstperson/firstPerson.ts';
 import { FIELD_OF_VIEW } from '../editor/orbit.ts';
 import { widened } from './playerCamera.ts';
-import type { Climb } from '../firstperson/climbHands.ts';
 import { ART_LIGHTS } from '../firstperson/fpFrames.ts';
 import type { Pace } from '../firstperson/weaponMachine.ts';
 import type { Look } from '../network/messages.ts';
 import { SPELLS } from '../network/artMessages.ts';
 import { type Action, type FighterView } from '../rules/fighters.ts';
-import type { Body, MovementRules } from '../rules/movementRules.ts';
+import type { MovementRules } from '../rules/movementRules.ts';
 import type { CardAt, Cards } from './cards.ts';
 import type { Dress } from './dressing.ts';
 import type { GearState } from '../network/gearMessages.ts';
@@ -21,6 +20,7 @@ import { RUNNING, bareOf } from './others.ts';
 import { CAST_SECONDS, type Player, shownBody, updatePlayer } from './player.ts';
 import { drinkMoves, likelyMoves, Loop, type Shown, shownMove, steadyMoves } from './playerMoves.ts';
 import { Whistle } from './whistle.ts';
+import { climbOf, drawnInFight, otherHand, ownColours, shownDress, strokesAfter, underAnima } from './walkerParts.ts';
 import {
   ANIMA_SPELLS,
   type AnimaDoing,
@@ -76,70 +76,9 @@ export interface FightShown {
   readonly lift?: number;
 }
 
-/** The strokes struck so far after this frame's swing: a swing begins where there was none, or where the last one
- *  ended and the next began within the frame (its progress went back). */
-export function strokesAfter(strokes: number, swingWas: number | null, progress: number | null): number {
-  return progress !== null && (swingWas === null || progress < swingWas) ? strokes + 1 : strokes;
-}
-
 /** Neither hand glows; both glow in dusk, holding the Shadow Lashes. */
 const NO_GLOW = [0, 0] as const;
 const LASH_GLOW = [3, 3] as const;
-
-/** The dress the figure shows: on a wall or a ledge the hands hold on, so the weapon is worn, not held. */
-export function shownDress(dress: Dress, holding: boolean): Dress {
-  return holding ? dress : { ...dress, outfit: { ...dress.outfit, drawn: false } };
-}
-
-/** The same dress with its weapon the other way, drawn or put away, so the figure is warmed both ways; null with
- *  nothing in either hand, which draws the same either way. */
-export function otherHand(dress: Dress): Dress | null {
-  const { outfit } = dress;
-  return outfit.right === null && outfit.left === null
-    ? null
-    : { ...dress, outfit: { ...outfit, drawn: !outfit.drawn } };
-}
-
-/** Whether the figure and the hands hold the weapon out in a fight this frame. While the rules are busy they keep the
- *  weapon the frame before held (`kept`): they take up another only at rest. The drink's flask takes the hands, so it
- *  is put away while a drink lasts; and the frame after one (`drank`) it comes from the player's own dress (`worn`), as
- *  the frame before had it put away only for the drink. */
-export function drawnInFight(hands: {
-  readonly holding: boolean;
-  readonly kept: boolean;
-  readonly worn: boolean;
-  readonly drinking: boolean;
-  readonly drank: boolean;
-}): boolean {
-  return hands.holding && !hands.drinking && (hands.drank ? hands.worn : hands.kept);
-}
-
-/** The faction, by its key, whose own colour each part of the first person wears: the gauntlets, the boots and each
- *  hand's weapon, as the outfit names it for the layer it is drawn with (gearLooks.ts). */
-export function ownColours(outfit: Outfit): NonNullable<FirstPersonState['own']> {
-  const named = (layer: string | null | undefined) => (layer ? outfit.dyes[layer] : undefined);
-  const { gauntlets, boots } = outfit.armour;
-  const own = {
-    hands: named(gauntlets && `gauntlets_${gauntlets}`),
-    feet: named(boots && `boots_${boots}`),
-    right: named(outfit.right),
-    left: named(outfit.left),
-  };
-  return Object.fromEntries(Object.entries(own).filter(([, key]) => key !== undefined));
-}
-
-/** The climb a body is on, as the first person's hands follow it; null off a wall. */
-export function climbOf(body: Body): Climb | null {
-  if (body.mode !== 'hang' && body.mode !== 'climb' && body.mode !== 'mantle' && body.mode !== 'vault') return null;
-  const { over } = body;
-  return {
-    mode: body.mode,
-    feet: [body.x, body.y, body.z],
-    wall: body.facing,
-    over: over?.progress ?? 0,
-    rise: over ? over.to[2] - over.from[2] : 0,
-  };
-}
 
 /**
  * The player as they play, frame by frame, wherever they stand: the body stepped by the movement rules under DFO's
@@ -352,7 +291,7 @@ export class Walker {
     const dress = fighting
       ? { ...worn, outfit: { ...worn.outfit, right: kept.right, left: kept.left, grip: kept.grip, drawn } }
       : animaHolds(own)
-        ? { ...worn, outfit: { ...worn.outfit, drawn: false } }
+        ? underAnima(worn)
         : worn;
     if (!fighting) this.shownGlow = this.glow;
     const { outfit } = dress;
@@ -484,6 +423,14 @@ export class Walker {
     // The hover's spark glows in the Art cast, so its frames are warmed in that glow from the Tempest's charge on.
     if (this.castSpell === SPELLS.tempest && this.castGlow)
       forge.warm(dress, () => [HOVER_MOVE], this.castGlow, `${you.id} hover`);
+    // An Anima that holds the hands shows the figure bare beneath it, so that dress is warmed from its charge on, the
+    // hover in the cast's glow: the first frame at the hold shows at once.
+    if (player.cast !== null && fpWarmingOf(this.castSpell) && !animaHolds(own)) {
+      const under = underAnima(bareOf(shownDress(you.dress, holding), true));
+      warm(under, 0, `${you.id} anima`);
+      if (this.castSpell === SPELLS.tempest && this.castGlow)
+        forge.warm(under, () => [HOVER_MOVE], this.castGlow, `${you.id} anima hover`);
+    }
     // The weapon the other way too, standing and on the move, so drawing it or putting it away shows at once; only
     // those, as a whole second dress warmed would crowd the kept cards.
     const other = otherHand(dress);

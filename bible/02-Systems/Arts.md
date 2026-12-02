@@ -151,7 +151,9 @@ asks for a cast, and how each spell looks.
   lit in the element. Each key stands on a keycap under its icon, and a screen reader hears it after the ability's name:
   the key bound now (R, Q and G at first), or while the pad was played last its button, drawn on the cap as the ship's
   bar draws one (`hudKeys`, `capFace`). While the player's Anima is out it glows as it does full and its rows drain
-  from the top with its time left, read aloud as "out" with the share left. A spell just cast flashes its frame white
+  from the top with its time left, read aloud as "out" with the share left; it drains from the release the page
+  foresees for each of the three, before the room's word, and counts down on the clock its Anima is drawn by (the
+  Sunwell's the room's, Tempest's and the Lashes' the page's predicted one). A spell just cast flashes its frame white
   for 0.5 s; while the player cannot
   cast (staggered, down, drinking or dead), every icon greys under a hatch. While a house's horde runs for the player
   (the room's `quest_horde`; [[Quests]], "A house's horde";
@@ -326,18 +328,22 @@ The numbers are an Art's at level 5.
   on the move its twin, over a cast's last moments once the lashes hold; at rest the figure runs and stands as it
   would, empty-handed. Under Tempest or the Lashes the worn weapons are left off the figure, on every page, and come
   back as the Anima ends. An Anima's cast holds its pose 4 frames as it is released, then plays on to its end (drawing
-  only). Where the forge's moves are not yet drawn, the cast's thrust stands for the hover and its
+  only), the Tempest's too as it plays through the hover.
+  Where the forge's moves are not yet drawn, the cast's thrust stands for the hover and its
   throw for a crack, and the storm and a crack's lash then leave the left hand the cast thrusts out, its right fist
   balancing at the hip; the forge's own moves, their own hand. Another player's figure shows the move
   their page sends, lifted by their status on every page and facing their aim aloft, their weapon put away while an
   Anima holds them. Whatever is drawn on or from a hovering player is lifted with them: their plate, Quicken's bolts,
   Arc Lash, Mend, Vanish, the Dawnflare, a Linked beam and its motes, and the blows, damage words and shots that land
-  on them. An Anima's moves are composed ahead from its cast's charge, and the drawn hands read off the card on the
+  on them. An Anima's moves are composed ahead from its cast's charge, in the dress it will show (bare under Tempest
+  or the Lashes), and the drawn hands read off the card on the
   screen, the last whole one while the next composes. A crack is heard as the lash's own crack, never the weapon's
   swing, and draws no weapon's arc: a swing begun under the Lashes to its end, however soon after its start they go,
   told by its crack's pace (combat's `LASH_TICKS`), as the room holds it. The player's own crack is heard and felt
   as their own blow as its predicted blow lands, its hits foreseen on each foe in its cone and reach (`crackReach.ts`),
-  and the room's word on it is not heard or felt again. No ride is offered and no called horse mounted
+  and the room's word on it is not heard or felt again; only the room's word on a crack answers it, so another
+  spell's hit on the same foe (a Dusk Dagger's) keeps its own flash and sound. No ride is offered and no called horse
+  mounted
   under Tempest or the Lashes, as the room refuses one. The first person's own: [[First Person]], "Under an Anima".
 - **A room joined afresh** forgets a cast still waiting to be sent, the room's word on the Arts, the keys' wait and
   any aim: nothing from the old room goes to the new one.
@@ -371,7 +377,8 @@ The numbers are an Art's at level 5.
   Tempest's storm, the Shadow Lashes, Dusk Daggers) blinks every other four frames over its last half second, and each
   Anima winds down over its last 2 s first: the storm sputters (its arcs down to one, the ball and arcs dimming to two
   fifths), the lashes fray (half as wide at the last, their forks shown on fewer frames, down to three in ten), and the
-  Sunwell's sun and pool dim to two fifths; each
+  Sunwell's sun and pool dim to two fifths. The player's own storm and lashes wind down and blink by their status as
+  the page predicts it, on the tick the bar's pulse begins; each
   leaves a mark the frame after the room lets it go. A burst or puff left nearer the eye than 1.2 m for each of its
   sizes is not drawn, so none fills the view in first person.
 - **Tempest.** A ball of lightning crackles in the drawn figure's raised hand (the orb's own picture at three quarters

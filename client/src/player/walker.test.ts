@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Body } from '../rules/movementRules.ts';
 import { plainDress } from './dressing.ts';
-import { climbOf, drawnInFight, otherHand, ownColours, shownDress, strokesAfter } from './walker.ts';
+import { climbOf, drawnInFight, otherHand, ownColours, shownDress, strokesAfter } from './walkerParts.ts';
 
 test('a stroke is counted when a swing begins, and again when the next begins within a frame', () => {
   assert.equal(strokesAfter(0, null, null), 0, 'no swing');

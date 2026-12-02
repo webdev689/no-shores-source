@@ -3,6 +3,7 @@
 import arts from '../../../content/arts/arts.json' with { type: 'json' };
 import type { GlowElement } from '../elementGlow.ts';
 import type { Action, Statuses } from '../rules/fighters.ts';
+import { TAKES_HOLD } from './animaHold.ts';
 import type { KeptSpell } from './spellEffects.ts';
 import type { Sparks } from './sparks.ts';
 import { type Laid, hashOf } from './spellPixels.ts';
@@ -138,16 +139,23 @@ export const toward = (from: Point, to: Point, share: number): Point => [
   from[1] + (to[1] - from[1]) * share,
   from[2] + (to[2] - from[2]) * share,
 ];
+/** The ticks left of `spell` as the frame shows it: the player's own Anima that holds the hands by its status on their
+ *  predicted fighter, as the bar, the buff row and the hover's sag count it and as it is cut; any other by its age. */
+const leftOf = (frame: Frame, spell: KeptSpell): number => {
+  const statuses = spell.caster === frame.own ? casterOf(frame, spell)?.statuses : undefined;
+  const status = statuses && TAKES_HOLD.get(spell.kind)?.status;
+  return status ? statuses[status] : spell.life - spell.age;
+};
 /** Whether a lasting spell blinks off this frame: in its last stretch, every other step of four frames. */
 export const blinking = (frame: Frame, spell: KeptSpell) =>
-  spell.life >= 4 * ENDING_TICKS && spell.life - spell.age < ENDING_TICKS && Math.floor(frame.clock * 15) % 2 === 1;
+  spell.life >= 4 * ENDING_TICKS && leftOf(frame, spell) < ENDING_TICKS && Math.floor(frame.clock * 15) % 2 === 1;
 /** Through the player's own eyes a crack's star and sparks and a kill's stars within this far (metres) are drawn small
  *  and thin, as an Anima's release holds its sparks back near the eye. */
 export const NEAR_SMALL_M = 6;
 /** An Anima winds down over its last 2 s (ticks), as the bar's and the buff row's pulse warns. */
 export const WINDING_TICKS = 120;
-/** How far `spell` has wound down: 0 until its last `WINDING_TICKS`, 1 as it ends. */
-export const windingOf = (spell: KeptSpell) =>
-  spell.life > WINDING_TICKS ? Math.max(0, Math.min(1, 1 - (spell.life - spell.age) / WINDING_TICKS)) : 0;
+/** How far `spell` has wound down as the frame shows it: 0 until its last `WINDING_TICKS`, 1 as it ends. */
+export const windingOf = (frame: Frame, spell: KeptSpell) =>
+  spell.life > WINDING_TICKS ? Math.max(0, Math.min(1, 1 - leftOf(frame, spell) / WINDING_TICKS)) : 0;
 /** The player who cast `spell`, as the frame sees them. */
 export const casterOf = (frame: Frame, spell: KeptSpell) => frame.players.find((player) => player.id === spell.caster);

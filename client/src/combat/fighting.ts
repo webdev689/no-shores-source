@@ -247,7 +247,7 @@ export class Fighting {
     const held = Math.max(this.own?.statuses?.tempest ?? 0, this.own?.statuses?.lashes ?? 0);
     const counted = spell && (TAKES_HOLD.has(spell.kind) ? held : spell.life - spell.age);
     const seen = spell && { left: counted ?? 0, life: spell.life };
-    const out = seen ?? this.anima.foreseenOut(this.roomTick + this.ahead);
+    const out = seen ?? this.anima.foreseenOut(this.roomTick + this.ahead, this.ticksAhead);
     // The room charges no Anima while one is out: it runs on from the last one's end.
     const state = abilitiesAt(this.artsTaken, this.artsAt, this.roomTick, this.anima.ended);
     if (!state || out === null) return state;
@@ -530,7 +530,7 @@ export class Fighting {
     this.foresight.expire(this.roomTick);
     const told = snapshot.events
       .filter((event) => !isPublic(event))
-      .map((event) => this.foresight.felt(event, this.player));
+      .map((event) => this.foresight.felt(event, this.player, snapshot));
     this.events = [...this.events, ...told].slice(-QUEUED_MOST);
     this.publicEvents = [...this.publicEvents, ...snapshot.events.filter(isPublic)].slice(-QUEUED_MOST);
     this.publicWord = snapshot.public ?? null;
