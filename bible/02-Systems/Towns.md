@@ -119,11 +119,12 @@ once in memory (`plan_library.rs`) and written for the page ([[Town Library]]).
   Each building is then seated on the land, turned to face its street with its rooms turned inside it. A hamlet on
   heights climbs its hill street by street ([[A Hamlet on Heights Climbs Its Hill Street by Street]]).
 - **The page** draws the buildings as forged models from the plans, each footing with its house: near, the
-  building's model carries four stone walls 9.5 m deep under its floor; further, a podium deeper than 4 m adds one
-  stone mass. The ways and squares are painted on the land: a road and a market as paving, a street, a lane and a
-  field as earth, a green and a clearing keeping the land's own ground, within 2.5 km of the eye. The wild is kept off
-  the ways and squares. A roof takes its snowed twin where its floor stands at or above the land's snow line less
-  100 m ([[Procedural Textures]]).
+  building's model carries four stone walls 9.5 m deep under its floor; further, a footing deeper than 3.5 m adds
+  one stone mass. The ways and squares are painted on the land: a road and a market as paving, a street, a lane and a
+  field as earth, a green and a clearing keeping the land's own ground, within 2.5 km of the eye; a way fades to half
+  strength as a pixel spans 3 to 12 m of ground and out by 60 m, so the streets still read from the plaza and the
+  air. The wild is kept off the ways and squares. A roof takes its snowed twin where its floor stands at or above the
+  land's snow line less 100 m ([[Procedural Textures]]).
 
 ## Limits
 

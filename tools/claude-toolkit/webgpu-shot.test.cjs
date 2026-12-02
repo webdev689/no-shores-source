@@ -5,7 +5,7 @@ const { createServer } = require('node:http');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const { test } = require('node:test');
-const { servesThisCheckout, takeLock } = require('./webgpu-shot.cjs');
+const { SLOW_CLOCK, servesThisCheckout, takeLock } = require('./webgpu-shot.cjs');
 
 test('a lock held by a live run is refused, and one left by a dead run is taken over', () => {
   const lock = join(mkdtempSync(join(tmpdir(), 'shot-lock-')), 'lock');
@@ -51,4 +51,25 @@ test('a built page is this checkout\'s when its hashed script is in this checkou
     server.close();
   }
   assert.equal(await servesThisCheckout('http://127.0.0.1:9/', top), true, 'a server not up is left to the load');
+});
+
+test("the page's clock slowed runs on from where it was at the rate asked, then catches up to its own", () => {
+  const own = performance.now;
+  let real = 1000;
+  performance.now = () => real;
+  globalThis.self = globalThis;
+  try {
+    SLOW_CLOCK();
+    assert.equal(performance.now(), 1000);
+    self.__shotRate(1 / 20);
+    real += 2000;
+    assert.equal(performance.now(), 1100, 'two seconds count as a tenth of one');
+    self.__shotRate(1);
+    real += 50;
+    assert.equal(performance.now(), 3050, 'its own clock again, caught up');
+  } finally {
+    performance.now = own;
+    delete globalThis.self;
+    delete globalThis.__shotRate;
+  }
 });

@@ -19,11 +19,13 @@
 // there and let go after the steps between, a "move" between them a drag; "left" unless named),
 // { "wheel": [x, y, deltaY, notches] }, { "hold": ["ArrowLeft", seconds] }, { "keyDown": "Shift" } and
 // { "keyUp": "Shift" } (a key held across the steps between, a picture mid-sprint), { "clickText": "Return to ship" },
-// { "press": "<node id>" }, { "ui": "out.json" }, { "eval": "js" }, { "shot": "out.png" }. The page has no HTML to
-// read, so `waitFor`, `clickText` and `press` read the game's own interface (`ui/seen.ts`: `__ui()`, in the worker or
-// on the page): the words match without case, the topmost node holding them is clicked at its middle, and each waits
-// until it shows (`timeout` seconds, 180 unless said); `ui` writes every node shown, its id, words and box in the
-// page's CSS pixels. With "noGpu": true in the plan, nothing is given to the GPU: the game's JavaScript runs every
+// { "press": "<node id>" }, { "ui": "out.json" }, { "eval": "js" }, { "shot": "out.png" }, { "whole": true } (waits
+// until `__qaWhere` says the place is drawn whole, as a view does; after a `__qaEye`, give it a frame first).
+// The page has no HTML to read, so `waitFor`, `clickText` and `press` read the game's own interface (`ui/seen.ts`:
+// `__ui()`, in the worker or on the page): the words match without case, the topmost node holding them is clicked
+// at its middle, and each waits until it shows (`timeout` seconds, 180 unless said); `ui` writes every node shown,
+// its id, words and box in the page's CSS pixels. With "noGpu": true in the plan, nothing is given to the GPU: the
+// game's JavaScript runs every
 // frame at full speed, its interface still laid, for a check of what it does rather than how it looks; it takes no
 // picture. A held key acts at the page's slow headless frames: an arrow turns the
 // player about 0.03 rad a second. { "frames": n } waits until the page has drawn n more frames: read what a frame
@@ -48,6 +50,9 @@ const { execFileSync } = require('node:child_process');
 const { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
+
+/** How many times slower the page's clock runs while a view waits for its place to be drawn whole. */
+const WHOLE_SLOWED = 20;
 
 /** Where the run that holds the machine's one picture run writes its pid. */
 const LOCK = join(tmpdir(), 'webgpu-shot.lock');
@@ -88,6 +93,20 @@ async function servesThisCheckout(url, top) {
 // Nothing reaches the GPU: put before OWN_TEXTURE, so its count of frames wraps the dropping submit.
 const DROP_SUBMITS = () => {
   GPUQueue.prototype.submit = () => undefined;
+};
+
+// The page's clock, slowed by the driver while it waits for a place to be drawn whole. The page spreads its building
+// over frames by a few milliseconds of its clock each (a city's steps, the plants), and a headless frame takes
+// seconds, so a place a player sees whole in a few hundred frames would take an hour headless; slowed, each frame
+// does the work of many. `__shotRate(rate)` sets how fast the clock runs; 1 puts it back on the page's own clock,
+// caught up, so a time the page hands the worker is never ahead of it.
+const SLOW_CLOCK = () => {
+  const real = performance.now.bind(performance);
+  let [from, start, rate] = [0, 0, 1];
+  performance.now = () => start + (real() - from) * rate;
+  self.__shotRate = (next) => {
+    [start, from, rate] = [next === 1 ? real() : performance.now(), real(), next];
+  };
 };
 
 const SHADER_ERRORS = () => {
@@ -270,7 +289,7 @@ async function main() {
       unserved.delete(part);
       return route.fulfill({ body: readFileSync(file), headers: { 'access-control-allow-origin': '*' } });
     });
-  const patches = [...(plan.noGpu ? [DROP_SUBMITS] : []), OWN_TEXTURE, SHADER_ERRORS];
+  const patches = [...(plan.noGpu ? [DROP_SUBMITS] : []), SLOW_CLOCK, OWN_TEXTURE, SHADER_ERRORS];
   for (const patch of patches) await page.addInitScript(patch);
   if (plan.init) await page.addInitScript({ content: plan.init });
   const head = `${patches.map((patch) => `(${patch})();`).join('\n')}\n${plan.init ?? ''}\n`;
@@ -303,6 +322,22 @@ async function main() {
     while ((await driven().evaluate(() => self.__shotFrames)) < from + count) {
       if (Date.now() > until) throw new Error(`${count} frames were not drawn in 10 minutes; ${await uiSaid()}`);
       await page.waitForTimeout(100);
+    }
+  };
+  // Waits until the place is drawn whole, the page's clock slowed meanwhile: a layout's city is built over some hundred
+  // frames after the arrival or a moved eye, and a headless frame takes seconds.
+  const drawnWhole = async (what) => {
+    const waited = Date.now();
+    await driven().evaluate((rate) => self.__shotRate(rate), 1 / WHOLE_SLOWED);
+    try {
+      for (const until = Date.now() + 600_000; !(await driven().evaluate(() => self.__qaWhere?.().whole)); ) {
+        if (Date.now() > until)
+          return console.log(`${what}: still not drawn whole after 10 minutes; ${await uiSaid()}`);
+        await page.waitForTimeout(1000);
+      }
+      console.log(`${what}: drawn whole after ${((Date.now() - waited) / 1000).toFixed(0)} s`);
+    } finally {
+      await driven().evaluate(() => self.__shotRate(1));
     }
   };
   // Writes the picture to `path`: from the worker's own texture, or the page laid over and screenshot.
@@ -367,6 +402,7 @@ async function main() {
     else if (step.press) await clickOn(await shown((node) => node.id === step.press, `#${step.press}`, step.timeout));
     else if (step.ui) writeFileSync(step.ui, JSON.stringify(await driven().evaluate(() => self.__ui?.() ?? null), null, 1));
     else if (step.frames) await framesOn(step.frames);
+    else if (step.whole) await drawnWhole('whole');
     else if (step.eval) console.log('eval:', JSON.stringify(await driven().evaluate(step.eval)));
     else if (step.views) {
       const listed = typeof step.views === 'string' ? JSON.parse(readFileSync(step.views, 'utf8'))[step.zone] : step.views;
@@ -388,14 +424,7 @@ async function main() {
           continue;
         }
         console.log(`view ${number}: body at ${where.x.toFixed(1)}, ${where.y.toFixed(1)}${where.dead ? ' (fallen)' : ''}`);
-        // The place drawn whole first: a layout's city is built some minutes after the arrival, headless.
-        for (const until = Date.now() + 600_000; !(await driven().evaluate(() => self.__qaWhere().whole)); ) {
-          if (Date.now() > until) {
-            console.log(`view ${number}: still not drawn whole after 10 minutes; ${await uiSaid()}`);
-            break;
-          }
-          await page.waitForTimeout(1000);
-        }
+        await drawnWhole(`view ${number}`);
         await framesOn(2);
         await shoot(`${step.into ?? '.'}/${view[4] ?? number}.png`);
       }
@@ -408,7 +437,7 @@ async function main() {
 }
 
 // The stall probe (webgpu-stall.cjs) puts the same patches in the game's worker.
-module.exports = { DROP_SUBMITS, OWN_TEXTURE, SHADER_ERRORS, servesThisCheckout, takeLock };
+module.exports = { DROP_SUBMITS, OWN_TEXTURE, SHADER_ERRORS, SLOW_CLOCK, servesThisCheckout, takeLock };
 if (require.main === module)
   // Exits once done: R2's reads still asked again, with their pauses, would keep it running minutes after the close.
   main().then(

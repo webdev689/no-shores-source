@@ -48,7 +48,7 @@ DFO's World 2.0 is the specification, read as [[Porting from DFO]] asks: its tow
 | A raid's ground | Reaches its hamlet's middle | The held map marks it there |
 | A cave's mouth | Turned by its own model's door to face its way | Each mouth model opens its own way |
 | The green | Painted neither paving nor earth: it keeps the land's ground, as a clearing does | A green is grass |
-| A footing | Drawn with its house: four stone walls 9.5 m deep under its model; a mass only for a podium deeper than 4 m | Ten triangles a plan, not twelve a building, and nothing floats near |
+| A footing | Drawn with its house: four stone walls 9.5 m deep under its model; a mass only for a footing deeper than 3.5 m | Ten triangles a plan, not twelve a building, and nothing floats near |
 | A hamlet's streets on heights | Each lane runs level 20 m off the spine, ramps up one step (0.08 of the massif's height) no steeper than a track, then runs on with its houses on a terrace; the houses a ramp would stand beside give way, and a lane that bends on its ramp stays down | The owner's "streets step up" ([[A Hamlet on Heights Climbs Its Hill Street by Street]]), keeping every door on its own ground |
 
 ## Not settled by this

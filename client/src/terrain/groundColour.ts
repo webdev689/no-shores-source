@@ -123,10 +123,11 @@ fn painted(colour: vec3f, laid: vec4f, at: vec2f, footprint: f32, dirt_grain: ve
   let reach = laid.xy;
   let held = laid.w > 0.5;
   let ragged = (fine_noise(at, 1.0, 83) - 0.5) * 0.9 + (fine_noise(at, 0.5, 89) - 0.5) * 0.35;
-  // The edge stays well inside the 4 m the paint reaches, so ground no path is near never takes its colour; a way
-  // fades out where it is thinner than a pixel's footprint rather than shimmering.
-  let soft = clamp(footprint, 0.15, 2.0);
-  let shown = select(0.0, 1.0 - smoothstep(2.0, 6.0, footprint), held);
+  // The edge softens with a pixel's footprint but stays well inside the 4 m the paint reaches, so ground no path is
+  // near never takes its colour. A way fades to half strength as a pixel spans 3 to 12 m, so the streets still read
+  // from the plaza and from the air, and out to nothing by 60 m, short of where the painting ends.
+  let soft = clamp(footprint, 0.15, 3.0);
+  let shown = select(0.0, (1.0 - 0.5 * smoothstep(3.0, 12.0, footprint)) * (1.0 - smoothstep(24.0, 60.0, footprint)), held);
   let dirt = smoothstep(-soft, soft, reach.x + ragged) * shown;
   let paving = smoothstep(-soft, soft, reach.y + ragged * 0.5) * shown;
   let worn = mix(0.8, 1.06, smoothstep(0.0, 1.4, reach.x));
