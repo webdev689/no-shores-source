@@ -48,8 +48,8 @@ Players and foes fight by the same rules, which the [[Server]] decides and each 
   same whole ticks of 1/60 s. A fighter is a body and everything a fight keeps for it: what it holds, health, Grace,
   what it is doing, its aim and its soft lock's target, and its side: the players', or an enemy faction's by its
   number ([[Enemies]]); fighters of different sides are each other's foes. An ally the rules drive on the players' side
-  fights by a foe's rules, not a player's: a player's longer reach, wider parry window, flinch and aimed shot are a
-  player's own. What a fighter does to others is the host's to ask: its tick says when a blow lands, and the host
+  fights by a foe's rules, not a player's: a player's loadout's tiers, wider parry window, flinch and aimed shot are
+  a player's own. What a fighter does to others is the host's to ask: its tick says when a blow lands, and the host
   finds who it reaches and judges it against them.
 - **What it holds.** The forge layers in its hands decide its arms: a dagger, sword, mace, flail, axe, warhammer,
   staff or greatsword (a sword with both hands on its hilt), fists with nothing drawn, or a bow, crossbow, pistolet,
@@ -72,10 +72,11 @@ Players and foes fight by the same rules, which the [[Server]] decides and each 
 | Staff (two hands) | 2.2 | 13 | 1.15 | 18 / 46 |
 | Greatsword (two hands) | 2.3 | 21 | 1.38 | 20 / 50 |
 
-The table is a foe's weapon. A player's fights by the tiers the owner gave its Melee loadout (`tiers.rs`,
-[[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]), each tier one number for every loadout; only its
-blow's weight against Grace stays its class's. A player's companion fights by the table, reaching a tenth further
-than it says, and bare fists reach 1.0 m for everyone ([[A Player's Melee Weapon Reaches a Tenth Further]]).
+The table is a foe's and a companion's weapon, its swing times a companion's (a foe's take seven eighths of the law,
+below). A player's fights by the tiers the owner gave its Melee loadout, which `tiers.rs` holds
+([[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]), each tier one number for every loadout; only its
+blow's weight against Grace stays its class's. A player holding arms no loadout gives reaches a tenth further than the
+table says, and bare fists reach 1.0 m for everyone ([[A Player's Melee Weapon Reaches a Tenth Further]]).
 
 | A player's | Low | Balanced | High | Very High |
 |---|---|---|---|---|
@@ -84,36 +85,19 @@ than it says, and bare fists reach 1.0 m for everyone ([[A Player's Melee Weapon
 | Reach | 1.45 m | 2.0 m | 2.3 m | 2.6 m |
 | Mitigation, a raised guard | 50° either side, a third through | 60°, a fifth through | 80°, a twentieth through, six tenths of the Grace | |
 
-| Loadout | Damage | Speed | Reach | Mitigation |
-|---|---|---|---|---|
-| Sword & Shield | Balanced | Balanced | High | High |
-| Dagger & Shield | Balanced | Balanced | Balanced | High |
-| Mace & Shield | High | Low | High | High |
-| Double Daggers | Low | High | Low | Balanced |
-| Double Swords | Balanced | Balanced | Balanced | Balanced |
-| Double Mace | Balanced | Low | High | Balanced |
-| Sword | Balanced | Balanced | Balanced | Balanced |
-| Mace | High | Low | High | Low |
-| Flail | Balanced | High | High | Low |
-| Staff | Balanced | High | Very High | Balanced |
-| Great Axe | Very High | Low | High | Low |
-| Greatsword | Very High | Balanced | Balanced | Balanced |
-| Warhammer | Very High | Low | Very High | Low |
-
-- **Swings.** DFO's swing law times them, a player's swing taking three quarters of its time at the owner's word
-  ([[Melee Swings a Quarter Faster, Strikes All in Reach, and the Lock Lets Go Past 70°]]), a
-  foe's seven eighths (`FOE_SWING_PACE`), so a person has a little longer to see a foe's blow come and parry it
-  ([[A Foe's Plain Swing Takes Seven Eighths of Its Time]]); a player's companions swing at a player's pace: five
-  strike frames, each 0.15 s for a sword, shorter or longer by the weapon's handling and a two-handed weight; the blow
-  lands as the third frame begins. A player's own swing takes its loadout's Speed, its blow landing two fifths of the
-  way, as the third frame of five begins; a pair's hands take turns, its pace and blow its tiers' alone. A foe's pair
-  swings as its lone weapon. Holding the button swings again as each blow ends. A swing costs nothing, and while it is
-  struck the fighter moves at a third of its pace. The player's swings chain the side cut (left), the overhead (down)
-  and the thrust (up) in turn, starting over at the side cut after a second without a swing; a stroke that does not
-  reach the locked foe gives way to the next in the chain that does
-  ([[The Player's Swings Chain Side Cut, Overhead and Thrust]]). The page chooses it and the room keeps the same
-  chain: a stroke asked out of turn becomes the chain's next, the page's own standing only where its view of the foe,
-  within a quarter of a metre of a stroke's reach, could have chosen it (`chain.rs`,
+- **Swings.** A player's swing takes its loadout's Speed, its blow landing two fifths of the way, as DFO's third
+  strike frame of five begins; a pair's hands take turns, its pace and blow its tiers' alone. DFO's swing law times
+  everyone else's: five strike frames, each 0.2 s for a sword at the law's own pace, shorter or longer by the weapon's
+  handling and a two-handed weight, the blow landing as the third begins. A player's companions swing in three
+  quarters of that time ([[Melee Swings a Quarter Faster, Strikes All in Reach, and the Lock Lets Go Past 70°]]), a
+  foe in seven eighths (`FOE_SWING_PACE`), so a person has a little longer to see a foe's blow come and parry it
+  ([[A Foe's Plain Swing Takes Seven Eighths of Its Time]]). A foe's pair swings as its lone weapon. Holding the button
+  swings again as each blow ends. A swing costs nothing, and while it is struck the fighter moves at a third of its
+  pace. The player's swings chain the side cut (left), the overhead (down) and the thrust (up) in turn, starting over at
+  the side cut after a second without a swing; a stroke that does not reach the locked foe gives way to the next in the
+  chain that does ([[The Player's Swings Chain Side Cut, Overhead and Thrust]]). The page chooses it and the room keeps
+  the same chain: a stroke asked out of turn becomes the chain's next, the page's own standing only where its view of
+  the foe, within a quarter of a metre of a stroke's reach, could have chosen it (`chain.rs`,
   [[The Audit's Leftovers Are Fixed as Claude Suggested]]). A foe's strokes come by chance. Up thrusts half a metre
   further, in a narrow arc; down chops, heavier on Grace and half again on a guard; left and right sweep the widest arc;
   the diagonals slash between. A blow strikes every fighter of another side within its reach and arc (close in, almost
@@ -282,17 +266,12 @@ A bow, a crossbow or a gun raises no guard: the guard's button fires it ([[Range
 | Ammo | 10 | 16 | 30 | |
 | Reload speed, a shot every | 2.4 s | 1.8 s | 1.2 s | |
 
-| Loadout | Damage | Range | Ammo | Reload speed |
-|---|---|---|---|---|
-| Bow | Balanced | High | High | Balanced |
-| Crossbow | High | Balanced | Balanced | Low |
-| Pistolet | Very High | Low | Low | High |
-| Double Pistolet | Low | Balanced | Balanced | Balanced |
-| Thunderlock | Balanced | High | Low | Low |
+Which tier each loadout has is the owner's
+([[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]), held in `tiers.rs`.
 
 A foe's arrow strikes 18, a bolt 26, a pistolet's ball 30 and a thunderlock's 45 (a ball two thirds of it, above), a
-double pistolet's each 25.5. Every damage here is before the room's half again on a foe ([[Gear]], "Power"), so the
-weapon's page shows a player's half again: a Balanced blow 21, a Balanced aimed shot 36.
+double pistolet's each 25.5. Every damage here is before the room's half again on a foe ([[Gear]], "In the rooms"), so
+the weapon's page shows a player's half again: a Balanced blow 21, a Balanced aimed shot 36.
 
 ## Statuses
 

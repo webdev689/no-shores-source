@@ -33,14 +33,41 @@ fn every_melee_loadout_has_its_tiers_and_bare_fists_none() {
 }
 
 #[test]
-fn the_owners_picks_stand_as_made() {
+fn every_one_of_the_owners_72_picks_stands_as_made() {
+    use OffHand::{Empty, Shield, Weapon};
     use Tier::{Balanced, High, Low, VeryHigh};
-    let warhammer = melee_tiers(arms(WeaponClass::Warhammer, OffHand::Empty)).expect("a loadout");
-    assert_eq!(warhammer, MeleeTiers { damage: VeryHigh, speed: Low, reach: VeryHigh, mitigation: Low });
-    let daggers = melee_tiers(arms(WeaponClass::Dagger, OffHand::Weapon)).expect("a loadout");
-    assert_eq!(daggers, MeleeTiers { damage: Low, speed: High, reach: Low, mitigation: Balanced });
-    let pistolet = ranged_tiers(Ranged::Pistolet);
-    assert_eq!(pistolet, RangedTiers { damage: VeryHigh, range: Low, ammo: Low, reload: High });
+    use WeaponClass::{Axe, Dagger, Flail, Greatsword, Mace, Staff, Sword, Warhammer};
+    // Damage, Speed, Reach, Mitigation, as the owner picked them for each Melee loadout.
+    let melee = [
+        ("Sword & Shield", Sword, Shield, [Balanced, Balanced, High, High]),
+        ("Dagger & Shield", Dagger, Shield, [Balanced, Balanced, Balanced, High]),
+        ("Mace & Shield", Mace, Shield, [High, Low, High, High]),
+        ("Double Daggers", Dagger, Weapon, [Low, High, Low, Balanced]),
+        ("Double Swords", Sword, Weapon, [Balanced, Balanced, Balanced, Balanced]),
+        ("Double Mace", Mace, Weapon, [Balanced, Low, High, Balanced]),
+        ("Sword", Sword, Empty, [Balanced, Balanced, Balanced, Balanced]),
+        ("Mace", Mace, Empty, [High, Low, High, Low]),
+        ("Flail", Flail, Empty, [Balanced, High, High, Low]),
+        ("Staff", Staff, Empty, [Balanced, High, VeryHigh, Balanced]),
+        ("Great Axe", Axe, Empty, [VeryHigh, Low, High, Low]),
+        ("Greatsword", Greatsword, Empty, [VeryHigh, Balanced, Balanced, Balanced]),
+        ("Warhammer", Warhammer, Empty, [VeryHigh, Low, VeryHigh, Low]),
+    ];
+    for (name, class, left, [damage, speed, reach, mitigation]) in melee {
+        let tiers = melee_tiers(arms(class, left)).expect(name);
+        assert_eq!(tiers, MeleeTiers { damage, speed, reach, mitigation }, "{name}");
+    }
+    // Damage, Range, Ammo, Reload speed, for each Ranged loadout.
+    let ranged = [
+        (Ranged::Bow, [Balanced, High, High, Balanced]),
+        (Ranged::Crossbow, [High, Balanced, Balanced, Low]),
+        (Ranged::Pistolet, [VeryHigh, Low, Low, High]),
+        (Ranged::DoublePistolet, [Low, Balanced, Balanced, Balanced]),
+        (Ranged::Thunderlock, [Balanced, High, Low, Low]),
+    ];
+    for (weapon, [damage, range, ammo, reload]) in ranged {
+        assert_eq!(ranged_tiers(weapon), RangedTiers { damage, range, ammo, reload }, "{weapon:?}");
+    }
 }
 
 #[test]

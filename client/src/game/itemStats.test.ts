@@ -68,17 +68,18 @@ test("a weapon's bars lead with its four tiered stats, then what else it does; a
     'none mended',
   );
   const bow = sheetOf(item({ kind: kind('bow') }));
-  assert.deepEqual(labels(bow), ['Damage', 'Range', 'Ammo', 'Reload speed', 'Aimed', 'Grace', 'Pace aiming']);
+  assert.deepEqual(labels(bow), ['Damage', 'Range', 'Ammo', 'Reload', 'Quick shot', 'Grace', 'Pace aiming']);
   const ammo = bow?.rows.find((row) => row.label === 'Ammo');
-  assert.ok(ammo && !ammo.bar && ammo.said === 'High 30', "its ammunition a count, as Destiny's magazine, no bar");
+  assert.ok(ammo && !ammo.bar && ammo.said === '30', "its ammunition a count, as Destiny's magazine, no bar");
+  assert.equal(ammo.tier, 'High');
   const hammer = sheetOf(item({ kind: kind('warhammer') }))?.rows ?? [];
   assert.deepEqual(
     hammer.map((row) => row.tier),
     ['Very High', 'Low', 'Very High', 'Low', ''],
     'each stat says its tier; Grace has none',
   );
-  assert.equal(hammer[0]?.said, 'Very High 36', 'the tier before the number');
-  assert.equal(hammer[3]?.said, 'Low 67%', 'a Low guard stops two thirds');
+  assert.deepEqual([hammer[0]?.tier, hammer[0]?.said], ['Very High', '36'], 'its tier, and its number');
+  assert.deepEqual([hammer[3]?.tier, hammer[3]?.said], ['Low', '67%'], 'a Low guard stops two thirds');
   assert.deepEqual(labels(sheetOf(item({ kind: kind('head') }))), [
     'Grace back',
     'Dodge mend',
@@ -190,4 +191,40 @@ test("a weapon's sheet holds its rows alone, with no box under them saying how i
     const sheet = sheetOf(item({ kind: kind(name) }));
     assert.deepEqual(Object.keys(sheet ?? {}), ['rows'], name);
   }
+});
+
+test("each weapon's tiered stats read as the owner approved them: a shot's aimed damage, swings and reloads in seconds", () => {
+  const row = (name: string, label: string) =>
+    sheetOf(item({ kind: kind(name) }))?.rows.find((each) => each.label === label);
+  const tierAndSaid = (name: string, label: string) => [row(name, label)?.tier, row(name, label)?.said];
+  assert.deepEqual(tierAndSaid('sword', 'Speed'), ['Balanced', '0.75 s']);
+  assert.deepEqual(tierAndSaid('warhammer', 'Speed'), ['Low', '0.90 s']);
+  assert.deepEqual(tierAndSaid('bow', 'Damage'), ['Balanced', '36'], 'a ranged Damage tier is its aimed shot');
+  assert.deepEqual(tierAndSaid('bow', 'Quick shot'), ['', '18'], 'its quick shot half of it, beneath');
+  assert.deepEqual(tierAndSaid('crossbow', 'Damage'), ['High', '46']);
+  assert.deepEqual(tierAndSaid('pistolet', 'Damage'), ['Very High', '54']);
+  assert.deepEqual(tierAndSaid('double_pistolet', 'Damage'), ['Low', '30']);
+  assert.deepEqual(tierAndSaid('bow', 'Reload'), ['Balanced', '1.8 s']);
+  assert.deepEqual(tierAndSaid('double_pistolet', 'Reload'), ['Balanced', '1.8 s'], 'its reload once both have fired');
+  assert.deepEqual(tierAndSaid('pistolet', 'Reload'), ['High', '1.2 s']);
+  assert.deepEqual(tierAndSaid('thunderlock', 'Reload'), ['Low', '2.4 s']);
+  const share = (name: string, label: string) => row(name, label)?.share ?? 0;
+  assert.ok(share('pistolet', 'Reload') > share('bow', 'Reload'), 'a quicker reload, a longer bar');
+  assert.ok(share('flail', 'Speed') > share('sword', 'Speed'), 'a quicker swing, a longer bar');
+  const quicker = sheetOf(item({ kind: kind('flail') }), statsOf(kind('sword'), []));
+  const speed = quicker?.rows.find((each) => each.label === 'Speed');
+  assert.equal(speed?.change, '−0.15', 'beside a sword, its swing 0.15 s shorter');
+});
+
+test("a stat's tier stands under its name on a card and beside it on a page, so its number keeps the value's width", () => {
+  const damage = sheetOf(item({ kind: kind('warhammer') }))?.rows[0];
+  assert.ok(damage);
+  const [name, , value] = (statRowNode(damage, 1, false).children ?? []).filter(Boolean);
+  assert.ok(JSON.stringify(name).includes('"Very High"'), 'under the name');
+  assert.ok(!JSON.stringify(value).includes('Very High'), 'not beside the number');
+  assert.ok(JSON.stringify(value).includes('"36"'));
+  // On a page, which has room across but not down, it stands in a column of its own beside the name.
+  const [named, tier, , number] = (statRowNode(damage, 1, true, true).children ?? []).filter(Boolean);
+  assert.ok(!JSON.stringify(named).includes('Very High') && JSON.stringify(tier).includes('"Very High"'));
+  assert.ok(JSON.stringify(number).includes('"36"'));
 });

@@ -27,6 +27,7 @@ const FIELDS = [
   'healing',
   'mitigation',
   'range',
+  'seconds',
   // Its tiers, 1 Low to 4 Very High, 0 for none: Damage, then a Melee loadout's Speed, Reach and Mitigation, a Ranged
   // one's Range, Ammo and Reload speed (`Stats::tiers`).
   'tier1',
@@ -96,7 +97,8 @@ export function intrinsicIdOf(item: Pick<GearItem, 'named' | 'rarity'>): string 
 }
 
 /** One number as its row shows it: its name, its value and the words for it, its bar's share (none for a count), and
- *  what it was against another item or choice, where one is set beside it. More is better on every row. */
+ *  what it was against another item or choice, where one is set beside it. More is better on every row: a time's value
+ *  is how quick it is, its words the seconds. */
 export interface StatRow {
   readonly label: string;
   readonly value: number;
@@ -107,7 +109,7 @@ export interface StatRow {
   readonly fromShare: number | null;
   /** The change's words, signed: "+2.1", "−0.4"; empty where nothing changes as shown. */
   readonly change: string;
-  /** Its weapon type's tier on this stat ("High"), empty where it has none. */
+  /** Its weapon type's tier on this stat ("High"), shown under its name; empty where it has none. */
   readonly tier: string;
 }
 
@@ -117,14 +119,16 @@ export interface StatSheet {
 }
 
 /** A number's row: its name, its field, the places it is shown to (a share shown in hundredths, as a percentage), its
- *  unit, whether it is a count with no bar, and the field holding its weapon type's tier. */
+ *  unit, whether it is a count with no bar, the field holding its weapon type's tier, and whether less is better (a
+ *  time: its bar and its colour go by how quick it is). */
 interface Stat {
   readonly label: string;
   readonly field: Field;
   readonly places: number;
-  readonly unit?: '/s' | ' m' | '%';
+  readonly unit?: '/s' | ' m' | '%' | ' s';
   readonly count?: boolean;
   readonly tier?: Field;
+  readonly quicker?: boolean;
 }
 
 /** A tier's words, by its number. */
@@ -132,7 +136,7 @@ const TIERS = ['', 'Low', 'Balanced', 'High', 'Very High'] as const;
 
 const MELEE: readonly Stat[] = [
   { label: 'Damage', field: 'impact', places: 1, tier: 'tier1' },
-  { label: 'Speed', field: 'rate', places: 2, unit: '/s', tier: 'tier2' },
+  { label: 'Speed', field: 'seconds', places: 2, unit: ' s', tier: 'tier2', quicker: true },
   { label: 'Reach', field: 'reach', places: 1, unit: ' m', tier: 'tier3' },
   { label: 'Mitigation', field: 'mitigation', places: 0, unit: '%', tier: 'tier4' },
   { label: 'Grace', field: 'grace', places: 1 },
@@ -140,11 +144,11 @@ const MELEE: readonly Stat[] = [
 /** What a melee blow it lands mends of its wielder's Grace, shown only where it mends some: a few points, no bar. */
 const MEND_ON_HIT: Stat = { label: 'Mend on hit', field: 'hitGrace', places: 1, count: true };
 const RANGED: readonly Stat[] = [
-  { label: 'Damage', field: 'impact', places: 1, tier: 'tier1' },
+  { label: 'Damage', field: 'aimed', places: 1, tier: 'tier1' },
   { label: 'Range', field: 'range', places: 0, unit: ' m', tier: 'tier2' },
   { label: 'Ammo', field: 'ammo', places: 0, count: true, tier: 'tier3' },
-  { label: 'Reload speed', field: 'rate', places: 2, unit: '/s', tier: 'tier4' },
-  { label: 'Aimed', field: 'aimed', places: 1 },
+  { label: 'Reload', field: 'seconds', places: 1, unit: ' s', tier: 'tier4', quicker: true },
+  { label: 'Quick shot', field: 'impact', places: 1 },
   { label: 'Grace', field: 'grace', places: 1 },
   { label: 'Pace aiming', field: 'aimPace', places: 0, unit: '%' },
 ];
@@ -173,6 +177,12 @@ const HEADROOM = 1.3;
 const BODY_ROOM = 1.6;
 const most = new Map<string, number>();
 
+/** What a stat's bar and colour go by: its number, or for a time how quick it is (its inverse). */
+const measured = (stat: Stat, stats: ItemStats): number => {
+  const number = stats[stat.field];
+  return stat.quicker ? (number > 0 ? 1 / number : 0) : number;
+};
+
 function mostOf(loadout: number, stat: Stat): number {
   const key = `${loadout} ${stat.field}`;
   let found = most.get(key);
@@ -182,7 +192,7 @@ function mostOf(loadout: number, stat: Stat): number {
     else {
       const values = KINDS.map((_name, kind) => (isWeapon(kind) ? statsOf(kind, []) : null))
         .filter((stats) => stats?.loadout === loadout)
-        .map((stats) => stats?.[stat.field] ?? 0);
+        .map((stats) => (stats ? measured(stat, stats) : 0));
       found = Math.max(0, ...values) * HEADROOM;
     }
     most.set(key, found);
@@ -202,18 +212,18 @@ function changeOf(stat: Stat, from: number, to: number): string {
 /** A stat's row of `stats`, beside `compared`'s where it is set. */
 function rowOf(stat: Stat, stats: ItemStats, compared: ItemStats | null): StatRow {
   const top = mostOf(stats.loadout, stat) || 1;
-  const value = stats[stat.field];
-  const from = compared ? compared[stat.field] : null;
+  const value = measured(stat, stats);
+  const from = compared ? measured(stat, compared) : null;
   const tier = stat.tier ? (TIERS[stats[stat.tier]] ?? '') : '';
   return {
     label: stat.label,
     value,
-    said: `${tier ? `${tier} ` : ''}${wordsOf(stat, shown(stat, value))}`,
+    said: wordsOf(stat, shown(stat, stats[stat.field])),
     bar: !stat.count,
     share: Math.min(1, value / top),
     from,
     fromShare: from === null ? null : Math.min(1, from / top),
-    change: from === null ? '' : changeOf(stat, from, value),
+    change: compared ? changeOf(stat, compared[stat.field], stats[stat.field]) : '',
     tier,
   };
 }

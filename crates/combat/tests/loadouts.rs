@@ -37,7 +37,10 @@ fn a_greatsword_is_a_sword_held_on_its_hilt_with_its_own_numbers() {
     assert!(held.reach > axe.reach && held.reach > hammer.reach);
     assert!(held.damage < axe.damage && axe.damage < hammer.damage);
     assert!(held.weight < axe.weight && axe.weight < hammer.weight);
-    assert!(swing_ticks(WeaponClass::Greatsword).1 > swing_ticks(WeaponClass::Sword).1, "it comes round slower");
+    assert!(
+        swing_ticks(WeaponClass::Greatsword).1 > swing_ticks(WeaponClass::Sword).1,
+        "at a companion's pace it comes round slower"
+    );
     assert_eq!(arms_of("sword_steel", "", true).melee, WeaponClass::Sword, "one hand, a sword");
     assert_eq!(arms_of("mace_iron", HILT, true).melee, WeaponClass::Mace, "only a sword is held on its hilt");
 }

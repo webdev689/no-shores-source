@@ -6,7 +6,8 @@ pub(crate) const DEGREES: f64 = core::f64::consts::PI / 180.0;
 
 /// A player's health; a foe's is its kind's.
 pub const PLAYER_HEALTH: f64 = 100.0;
-/// A player's weapon reaches this much further than its class's own; a foe's reaches its class's.
+/// A player's weapon that no loadout gives reaches this much further than its class's own (a loadout's reaches by its
+/// tier); a foe's or a companion's reaches its class's.
 pub const PLAYER_REACH: f64 = 1.1;
 
 /// Grace, after Sekiro's Posture: what blows wear down and a rest mends. A player's whole (a foe's is its kind's).

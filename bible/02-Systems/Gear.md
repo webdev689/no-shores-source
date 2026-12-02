@@ -267,9 +267,10 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   `trim_of` makes of a player's worn gear), so a page and play agree to the bit; a test steps a fighter holding each
   weapon's stroke or trigger and holds the rates to it. Damage is a player's on a foe of level 0, half again as the
   room strikes a foe (`PLAYER_HARM`), before the Attack and the levels weigh it. A Melee loadout's: a diagonal blow's
-  damage, blows a second, how far the blow reaches from the feet to a body's middle, the share of a blow its raised
-  guard stops, the Grace it takes from a foe and the Grace a blow it lands mends. A Ranged one's: a quick shot's damage
-  (half its aimed shot's) and a full draw's, how far its shot strikes whole, shots a second (the tick a reload ends
+  damage, blows a second and the seconds a swing takes, how far the blow reaches from the feet to a body's middle, the
+  share of a blow its raised guard stops, the Grace it takes from a foe and the Grace a blow it lands mends. A Ranged
+  one's: a quick shot's damage (half its aimed shot's) and a full draw's, how far its shot strikes whole, the seconds
+  from one shot to the next (a pair of pistolets', once both have fired), shots a second (the tick a reload ends
   begins nothing, so the next shot comes a tick after it; a pair of pistolets fires twice, the left a brace's gap and a
   tick after the right, then reloads), the Grace a shot takes (its weight's alone), the shots it carries
   (`ammo::capacity`), how fast an arrow or a bolt flies (a ball at once) and the share of the pace kept aiming. Either
@@ -387,7 +388,7 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   pistolet or thunderlock (`gear::kinds`). A loadout is one item, however many hands it fills: one Attack, one element,
   one set of perks. A Vestige for Melee opens to any Melee kind, evenly, and one for Ranged to any Ranged.
 - **How each fights** ([[Combat]], `room::power::loadout_arms`). A pair's blows take turns between its two blades or
-  maces, coming round faster than the lone weapon's, each a little lighter; an "& Shield" holds its weapon with a shield
+  maces, at its own Speed and Damage tiers ([[Combat]]); an "& Shield" holds its weapon with a shield
   that blocks as a shield does (80 degrees, and shots); a lone sword, mace or flail, or a pistolet, leaves the left hand
   free for a torch; the Great Axe fights as the axe; the Greatsword is its own, a sword held on its hilt in both hands;
   a double pistolet fires right, then left, before one long reload.

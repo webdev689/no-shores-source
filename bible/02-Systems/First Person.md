@@ -246,7 +246,8 @@ and motes drift up its sides, drawn with the fight's display ([[Combat]], "Heali
 ## Limits
 
 - No weapon shows wear, and no gun's flash lights the room.
-- The swing's pace takes no account of the player's Speed and Strength or the weapon's weight, nor a pair's off hand
+- Beyond its loadout's Speed, the swing's pace takes no account of the character's own Speed and Strength or the
+  weapon's weight, nor a pair's off hand
   feeling its weapon heavier. A Greatsword's swings are the sword's pictures in first person, at its own pace.
 - The Wraith Mist barding draws nothing from the saddle, and about a tenth of the hide keeps the bay's colour under a
   coat ([[Gear]], "Limits"). There is no cart, bench wagon, petting or feeding.

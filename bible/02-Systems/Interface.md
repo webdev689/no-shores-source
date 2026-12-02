@@ -622,7 +622,7 @@ below).
   picture (see "Pictures" below) in a 116 by 36 px box (164 by 52 at the larger step), laid level with its point or
   muzzle to the right (`combat/weaponPicture.ts`), grown by whole pixels at the screen's own ratio where that keeps
   most of its size. A Ranged weapon's shots stand large
-  over its capacity ("9 / 12"; at none a large 0 in the loss colour with "No ammo" small beside it); a Melee one's
+  over its capacity ("9 / 10"; at none a large 0 in the loss colour with "No ammo" small beside it); a Melee one's
   name is in its rarity's colour, and a weapon whose picture has not come (still drawing, or none to be had) says its
   name instead. Under it stands the other loadout's weapon, in an 80 by 22 px box (112 by 32), with its key as bound now
   (1 or 2 at first; the pad's button, drawn on the cap, while the pad was played last) and its own shots. A weapon with
@@ -1025,7 +1025,7 @@ never while a press is held. Each press is an ask the room answers.
   stand to its left, under the worn Art's diamond, the armour to its right, each slot its item's picture with its names,
   the worn Art's diamond first, then the Weapons heading ([[The Weapons Heading Stands Under the Art]]) level with the
   Armour heading across, under the Mount slot, in the Art's row, so each row stands level with the armour's across from
-  it; under the Ranged slot's, the ammunition left of its capacity ("Ammo 9 of 12"), or "No ammo" in the loss colour,
+  it; under the Ranged slot's, the ammunition left of its capacity ("Ammo 9 of 10"), or "No ammo" in the loss colour,
   at 22 where the menu is wide. A kind is named as the screens name it: Sword & Shield, Double Daggers, Great Axe. A
   slot's card shows as the pointer moves over it or the keys bring the focus to it; a click opens its flyout of the nine
   it may carry, toward the figure, upward from each side's two lowest slots, moved back inside the screen wherever it
@@ -1072,11 +1072,14 @@ never while a press is held. Each press is an ask the room answers.
   against a bone bar on a faint track, its value beside it (`statBars.ts`), a page's bar 10 px tall (14 at the larger
   words) and a card's 6 (8). The numbers are the room's own, asked of its rules through the combat rules' WebAssembly
   once the game has them (`setItemRules`, `itemStats.ts`; [[Gear]], "Stats"), each trait the item gives trimming them: a
-  Melee weapon's Damage, Speed, Reach, Mitigation (the share of a blow its raised guard stops), Grace (what a blow takes
-  of a foe's) and, where a trait gives one, Mend on hit (what a blow it lands mends of the wielder's), a count with no
-  bar; a Ranged one's Damage, Range (how far its shot strikes whole), Ammo, a count with no bar, Reload speed (shots a
-  second), Aimed, Grace and Pace aiming; a weapon's first four rows each say its type's tier before the number ("High
-  2.65 m", [[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]); a weapon that moves the body while it is
+  Melee weapon's Damage, Speed (the seconds a swing takes), Reach, Mitigation (the share of a blow its raised guard
+  stops), Grace (what a blow takes of a foe's) and, where a trait gives one, Mend on hit (what a blow it lands mends of
+  the wielder's), a count with no bar; a Ranged one's Damage (its aimed shot), Range (how far its shot strikes whole),
+  Ammo, a count with no bar, Reload (the seconds from one shot to the next, a pair of pistolets' once both have fired),
+  Quick shot, Grace and Pace aiming. A weapon's first four rows each set its type's tier apart from the number, so the
+  number keeps the value's width: on a card, which has room down, under the stat's name; on a page, which has room
+  across, in a column of its own beside it ([[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]); a time's
+  bar grows as it quickens, and beside another the shorter time is the better. A weapon that moves the body while it is
   drawn (its finish, Heavy Head's slower mending), or one set beside it that does, Grace back, Dodge mend and Grace
   held, each it moves, after them; an armour piece's or the cloak's Grace back (a second, resting), Dodge mend (a
   perfect dodge's), Grace held and Healing, more better on every row

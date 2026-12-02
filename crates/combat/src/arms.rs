@@ -61,9 +61,10 @@ pub struct Weapon {
     pub two_handed: bool,
 }
 
-/// Each class's numbers. Weights are DFO's poise weights by class, two-handed ones a further 1.15. The greatsword,
-/// our own, trades the great axe's blow and weight for reach and the warhammer's for more again, so none of the three
-/// outdoes another at everything.
+/// Each class's numbers, as a foe or a companion fights by them (a player's loadout fights by its tiers, `tiers.rs`,
+/// but for its blow's weight). Weights are DFO's poise weights by class, two-handed ones a further 1.15. The
+/// greatsword, our own, trades the great axe's blow and weight for reach and the warhammer's for more again, so none of
+/// the three outdoes another at everything.
 #[must_use]
 pub const fn weapon(class: WeaponClass) -> Weapon {
     let (reach, damage, weight, handling, two_handed) = match class {

@@ -81,5 +81,6 @@ crate), [[The Balance and Economy Pass as Claude Shapes It]] (a player's shots a
 [[The Balance Pass Goes Halfway Back, and Loot Follows Destiny 1's Order]] and [[The Text Pass as Claude Makes It]]
 (each, the Ammo crate).
 
-Replaced in part by [[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]: a quick shot strikes half an
-aimed one, a weapon carries its Ammo tier's shots, and an aimed shot keeps pace with a blade only as the tiers have it.
+Replaced in part by [[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]: each shot strikes its loadout's
+Damage tier (an aimed one, a quick one half), a weapon carries its Ammo tier's shots, and an aimed shot keeps pace with
+a blade only as the tiers have it.

@@ -128,7 +128,7 @@ test('the parry window a press opens is the combat crate’s: a quarter of a sec
 test("an item's fight numbers come from the room's stats; none for no kind, unknown traits counting nothing", () => {
   const rules = startCombatRules(compiled);
   const sword = rules.itemStats(2, []);
-  assert.equal(sword.length, 21, "the room's stats, as the page reads them");
+  assert.equal(sword.length, 22, "the room's stats, as the page reads them");
   assert.equal(sword[0], 1, 'a sword fights as a Melee loadout');
   assert.deepEqual(
     [sword[6], rules.itemStats(2, ['light_grip'])[6]],

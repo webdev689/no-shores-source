@@ -24,6 +24,7 @@ fn a_sword_fights_by_its_balanced_tiers() {
     assert!((sword.reach - (2.0 + combat::tuning::BODY_RADIUS)).abs() < 1e-12, "Balanced reach, to a body's middle");
     assert_eq!(sword.grace, held.weight * GRACE_PER_WEIGHT, "a blow's Grace stays its class's");
     assert_eq!(sword.rate, 1.0 / 0.75, "a Balanced swing");
+    assert!((sword.seconds - 0.75).abs() < 1e-12, "the swing's seconds, as the page shows them");
     assert!((sword.mitigation - 0.8).abs() < 1e-12, "a Balanced guard stops four fifths");
     assert_eq!(sword.tiers, [2.0; 4]);
     assert_eq!(sword.hands, Hands::Free, "a sword alone leaves the left hand for a torch");
@@ -84,6 +85,10 @@ fn a_bow_strikes_half_its_aimed_shot_quick_and_draws_to_all_of_it() {
     assert!((bow.impact - 18.0).abs() < 1e-9, "half a Balanced aimed shot's 36");
     assert!((bow.aimed - 36.0).abs() < 1e-9, "a full draw strikes twice a quick shot");
     assert!((bow.rate - 1.0 / 1.8).abs() < 1e-9, "a Balanced reload: a shot every 1.8 s");
+    assert!((bow.seconds - 1.8).abs() < 1e-9);
+    let brace = stats(Kind::DoublePistolet, NONE).0;
+    assert!((brace.seconds - 1.8).abs() < 1e-9, "a brace's Balanced reload, once both have fired");
+    assert!(brace.rate > 1.0 / 1.8, "its two shots a cycle come more often than one a reload");
     assert_eq!(bow.aim_pace, AIM_PACE);
     let (stocked, _) = stats(Kind::Bow, ["light_stock", "overdrawn"]);
     assert!((stocked.aim_pace - 2.0 / 3.0).abs() < 1e-9, "Light Stock keeps two thirds of the pace");
@@ -190,24 +195,21 @@ fn a_blows_impact_is_what_the_room_strikes_a_foe_of_level_0_with() {
     let (foe_type, rank) = crate::foes::hostile_in(::foes::Role::Brute).expect("the Tithe's Enforcer");
     let (fighter, brain) = ::foes::spawn(foe_type, rank, 0.0, -1.5, core::f64::consts::PI);
     room.foes.insert(foe, Foe { fighter, brain, caller: None, level: 0, struck_by: BTreeMap::new(), shield: None });
-    let swing = Blow {
-        striker: player,
-        kind: BlowKind::Swing(Stroke::DownLeft),
-        from: [0.0, 0.0],
-        damage: weapon(WeaponClass::Sword).damage,
-        grace: 0.0,
-        guard: 0.0,
-        parryable: true,
-        blockable: true,
-        knocks_down: false,
-        through: 1.0,
-        stagger: 1.0,
-        element: 0,
-        crit: false,
+    // A Greatsword, whose tier's blow is not its class's, swung as combat swings it.
+    let striker = combat::fighter::player(movement::standing(0.0, 0.0), loadout_arms(Kind::Greatsword));
+    let attack = combat::fighter::Attack {
+        stroke: Stroke::DownLeft,
+        elapsed: 0,
+        strike: 20,
+        end: 50,
+        swing: combat::fighter::Swing::Plain,
+        left_hand: false,
     };
+    let swing = combat::judge::swing_blow(player, &striker, &attack, foe);
+    assert_eq!(swing.damage, 24.0, "its Very High blow, not its class's {}", weapon(WeaponClass::Greatsword).damage);
     let struck = room.empower(swing, foe).damage;
-    assert!((struck - weapon(WeaponClass::Sword).damage * PLAYER_HARM).abs() < 1e-9, "a player's blow, half again");
-    assert!((stats(Kind::Sword, NONE).0.impact - struck).abs() < 1e-9, "the page's Impact is that blow");
+    assert!((struck - 24.0 * PLAYER_HARM).abs() < 1e-9, "a player's blow, half again");
+    assert!((stats(Kind::Greatsword, NONE).0.impact - struck).abs() < 1e-9, "the page's Impact is that blow");
 }
 
 #[test]
@@ -240,7 +242,12 @@ fn every_ranged_weapons_quick_shots_strike_less_a_second_than_any_melee_loadouts
     let weakest = melee.iter().copied().min_by(|a, b| a.1.total_cmp(&b.1)).expect("melee loadouts");
     assert_eq!(weakest.0, Kind::DoubleMace, "a Balanced blow at Low speed strikes least: {melee:?}");
     for (kind, quick) in ranged {
-        assert!(quick < weakest.1, "{kind:?}'s quick shots strike {quick:.2} a second, a dagger's {:.2}", weakest.1);
+        assert!(
+            quick < weakest.1,
+            "{kind:?}'s quick shots strike {quick:.2} a second, {:?}'s {:.2}",
+            weakest.0,
+            weakest.1
+        );
     }
 }
 
@@ -267,4 +274,37 @@ fn a_players_shot_strikes_less_the_further_it_flew_by_its_range() {
         Room::at_range(blow, metres, &Trim::PLAIN).damage
     };
     assert_eq!([shot(8.0), shot(25.0), shot(55.0)], [40.0, 20.0, 20.0], "a Low range: whole to 10 m, half by 25");
+}
+
+#[test]
+fn a_players_shot_landing_far_off_strikes_by_its_weapons_drop_off_and_a_near_one_whole() {
+    // A shot of `kind` loosed at the chest of a foe standing `metres` north, landing as the room lands it: a ball at
+    // once among the foes the player's screen showed, an arrow flown tick by tick.
+    let struck_from = |kind: Kind, metres: f64| {
+        let ranged = loadout_arms(kind).ranged.expect("a Ranged kind");
+        let mut room = Room::new(Vec::new(), (0.0, 0.0));
+        let player = room.join().expect("a room with space");
+        crate::power::hold(&mut room, player, kind);
+        let foe: FighterId = room.next_id();
+        let (foe_type, rank) = crate::foes::hostile_in(::foes::Role::Brute).expect("the Tithe's Enforcer");
+        let (fighter, brain) = ::foes::spawn(foe_type, rank, 0.0, -metres, 0.0);
+        let fighter = combat::Fighter { health: 1000.0, health_max: 1000.0, ..fighter };
+        room.foes.insert(foe, Foe { fighter, brain, caller: None, level: 0, struck_by: BTreeMap::new(), shield: None });
+        let shooter = *room.fighter(player).expect("in");
+        let chest = |body: movement::Body| [body.x, body.y, body.z + combat::tuning::CHEST];
+        let (bearing, pitch) = combat::shots::toward(ranged, chest(shooter.body), chest(fighter.body));
+        let power = combat::shots::player_power(ranged);
+        let shot = combat::shots::loose(player, ranged, chest(shooter.body), bearing, pitch, power);
+        room.happened(player, &shooter, Some(Happening::Loosed(shot)), &[(foe, fighter)]);
+        for _ in 0..combat::shots::FLIGHT_TICKS {
+            room.fly_shots();
+        }
+        1000.0 - room.fighter(foe).expect("in the room").health
+    };
+    // A pistolet's range is Low: whole within 10 m, half past 25; a bow's High: whole within 35 m, half past 60.
+    for (kind, far) in [(Kind::Pistolet, 30.0), (Kind::Bow, 70.0)] {
+        let (near, struck) = (struck_from(kind, 5.0), struck_from(kind, far));
+        assert!(near > 0.0, "{kind:?}: the near shot lands");
+        assert!((struck / near - 0.5).abs() < 1e-9, "{kind:?}: half at {far} m ({near}, then {struck})");
+    }
 }

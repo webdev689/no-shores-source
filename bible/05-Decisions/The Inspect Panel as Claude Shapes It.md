@@ -55,3 +55,7 @@ under "Perks".
 | What a card compares | A carried piece's, a ware's, a vault's or a letter's card against the piece worn in its own slot, a module's against the module fitted; never a horse's | The compare the owner asked for, wherever a piece could be worn instead |
 | Compare on the page | A Compare press and C (a control of its own, rebound as any is; never with Ctrl or Cmd, which copy), the worn piece's card standing in the art's place while the page stays as it is, "Compare: on" while it shows, kept from page to page until the menu shuts | Destiny 2 holds a compare key; the page does not move, so the eye keeps its place |
 | Inspect | Another player's piece's card against the player's own in that slot, neither's nodes counted, "not counting nodes" said; at sea the sea's word on the player's gear | The room tells no one another's nodes; counting the player's own alone would mislead |
+
+Replaced in part by [[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]: a weapon's rows lead with its
+four tiered stats, each with its tier under its name: Melee Damage, Speed, Reach and Mitigation; Ranged Damage (the
+aimed shot), Range, Ammo and Reload, then the quick shot; Speed and Reload in seconds.

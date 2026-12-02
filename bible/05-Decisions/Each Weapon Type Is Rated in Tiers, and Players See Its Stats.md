@@ -53,8 +53,11 @@ two-handed weapon and an aimed pistolet outpacing every blade but the Greatsword
 - **Reload speed** sets both a weapon's reload and a bow's draw.
 - **Range** sets drop-off: a shot hits less hard the further it flies.
 - **Players see these stats.**
-- **Each tier is one number for every weapon type**, as the weapon's page shows it (a player's blow on a foe, half
-  again as the room strikes):
+
+Claude proposed the rest, and the owner approved it:
+
+- **Each tier is one number for every weapon type**, a blow's and a shot's as they strike a foe (half again as the room
+  strikes):
 
 | Melee | Low | Balanced | High | Very High |
 |---|---|---|---|---|
@@ -104,11 +107,14 @@ The owner's picks:
 | Thunderlock | Balanced | High | Low | Low |
 
 Builds on [[Weapons Are a Melee and a Ranged Loadout]]. Replaces in part
-[[Ranged Picks Off and Melee Kills, After Vermintide]] (a quick shot strikes half an aimed one, the ammunition is the
+[[Ranged Picks Off and Melee Kills, After Vermintide]] (each shot strikes its Damage tier, the ammunition is the
 tiers', and an aimed shot keeps pace with a blade only as the tiers have it),
 [[A Player's Melee Weapon Reaches a Tenth Further]] and
 [[Melee Swings a Quarter Faster, Strikes All in Reach, and the Lock Lets Go Past 70°]] (a player's loadout reaches and
 swings by its tiers),
 [[Pairs Swing Faster, Foes' Guns Strike Two Thirds and Faction Gear Has No Weekly Limit]] and
-[[The Balance and Economy Pass as Claude Shapes It]] (a player's pair and bow strike by their tiers). How the weapons
+[[The Balance and Economy Pass as Claude Shapes It]] and [[Arts and Loadouts as Claude Shapes Them]] (a player's pair,
+bow, greatsword and double pistolet strike by their tiers), [[A Foe's Plain Swing Takes Seven Eighths of Its Time]] (a
+player's swing takes its Speed tier), [[Ranged Weapons Aim and Fire]] (a player's shot strikes by its Damage tier) and
+[[The Inspect Panel as Claude Shapes It]] (a weapon's rows). How the weapons
 fight is in [[Combat]], and their page in [[Gear]] and [[Interface]].

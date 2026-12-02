@@ -1,7 +1,8 @@
 //! An item's fight numbers as its page shows them, by the rules the room fights by: what its weapon does under the
-//! traits it gives (a blow's or a shot's damage on a foe, how often it comes, how far a blow reaches, the Grace it
-//! takes, the Grace a blow landed mends, the shots it carries), and what a body wearing it keeps (its Grace's mending,
-//! a perfect dodge's, the Grace it holds, a healing charge), a weapon's while it is drawn.
+//! traits it gives (a blow's or a shot's damage on a foe, how often it comes, how long a swing or a reload takes, how
+//! far a blow reaches or a shot strikes whole, the share of a blow its guard stops, the Grace it takes, the Grace a
+//! blow landed mends, the shots it carries, and its loadout's tiers), and what a body wearing it keeps (its Grace's
+//! mending, a perfect dodge's, the Grace it holds, a healing charge), a weapon's while it is drawn.
 
 use crate::perks::trim_by;
 use crate::power::{PLAYER_HARM, loadout_arms};
@@ -72,13 +73,15 @@ pub struct Stats {
     pub mitigation: f64,
     /// How far its shot strikes whole, in metres.
     pub range: f64,
+    /// The seconds a swing takes, or a reload from one shot to the next (a pair of pistolets', once both have fired).
+    pub seconds: f64,
     /// Its tiers, 1 Low to 4 Very High, 0 where it has none: Damage, then a Melee loadout's Speed, Reach and
     /// Mitigation, a Ranged one's Range, Ammo and Reload speed.
     pub tiers: [f64; 4],
 }
 
 /// How many numbers `Stats` crosses as.
-pub const STATS_FLOATS: usize = 21;
+pub const STATS_FLOATS: usize = 22;
 
 impl Stats {
     /// Its numbers, in order, for a browser's door.
@@ -102,6 +105,7 @@ impl Stats {
             self.healing,
             self.mitigation,
             self.range,
+            self.seconds,
             self.tiers[0],
             self.tiers[1],
             self.tiers[2],
@@ -152,6 +156,7 @@ const ZERO: Stats = Stats {
     healing: 0.0,
     mitigation: 0.0,
     range: 0.0,
+    seconds: 0.0,
     tiers: [0.0; 4],
 };
 
@@ -174,6 +179,7 @@ fn swinging(arms: Arms, kind: Kind, trim: &Trim) -> Stats {
         loadout: Loadout::Melee,
         impact: tiers.map_or(held.damage, |tiers| tiers.damage.of(combat::tiers::BLOW)) * PLAYER_HARM * trim.damage,
         rate: 1.0 / (f64::from(ends.max(1)) * TICK_SECONDS),
+        seconds: f64::from(ends) * TICK_SECONDS,
         reach: stroke_reach(arms, Stroke::DownLeft, true),
         grace: held.weight * GRACE_PER_WEIGHT * trim.grace_given,
         hit_grace: trim.hit_grace,
@@ -218,6 +224,7 @@ fn shooting(kind: Kind, ranged: Ranged, trim: &Trim) -> Stats {
             Hands::Both
         },
         range: tiers.range.of(RANGE).0,
+        seconds: (reload + 1.0) * TICK_SECONDS,
         tiers: numbered([tiers.damage, tiers.range, tiers.ammo, tiers.reload]),
         ..ZERO
     }
