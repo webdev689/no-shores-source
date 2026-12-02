@@ -116,18 +116,18 @@ the player's fight (`PlayerFight`), the foes' figures (`FoeFigures`), the fight'
   hands come from the rules' roster through WebAssembly. Each fights by its brain ([[Foes]]) and wears its type's dress
   ([[Enemies]]): the Grey Tithe in grey over leather or iron, the crew's own five types in the Test Ground's first foes'
   clothes.
-- **Statuses.** The panel gives any status ([[Combat]], "Statuses") to the player or to every foe, from the player,
-  for its own time or for as many seconds as asked (ten minutes at most), through the room's own door, as a spell or a
-  perk will: the icons show on the foes' plates and under the vitals, and the rules act on them. Only a course's room
-  grants them; a node's refuses. The room grants neither Tempest nor Lashes alone: each comes only with its Anima's
-  spell, cast with the Arts' grant ([[Arts]]).
+- **Statuses.** The panel gives any status but Tempest and Lashes ([[Combat]], "Statuses") to the player or to every
+  foe, from the player, for its own time or for as many seconds as asked (ten minutes at most), through the room's own
+  door, as a spell or a perk will: the icons show on the foes' plates and under the vitals, and the rules act on them.
+  Only a course's room grants them; a node's refuses. The room grants neither Tempest nor Lashes alone: each comes only
+  with its Anima's spell, cast with the Arts' grant ([[Arts]]).
 - **Arts.** The player joins with every Art at level 5 owning every core. The panel wears an Art, sets each slot of
   its Core and each Art's level (a row of buttons, 1 to 5: a press sets that level, the one shown too, and owns every
   core of that Art again), showing the room's word on all of them, and a button fills
-  the Anima and readies both Tenets at once, so every spell can be tried in turn ([[Arts]]). After each ask the room's
-  next word sets every list back to what it holds, so a choice it refused does not stay shown. The ability bar stands at
-  the bottom left, beside the weapons. An Anima's release pushes the view in and frames the screen in its element, as in
-  the game.
+  the Anima, unless one is out, and readies both Tenets at once, so every spell can be tried in turn ([[Arts]]). After
+  each ask the room's next word sets every list back to what it holds, so a choice it refused does not stay shown. The
+  ability bar stands at the bottom left, beside the weapons. An Anima's release pushes the view in and frames the screen
+  in its element, as in the game.
 - **What figures show.** A fight holds a figure to the forge's own moves: the death and then lying fallen; fallen when
   knocked down; hurt while staggered or flinching; the dodge roll through a dodge, on the ground and in the air, no
   weapon seen through it, held or worn, as the forge draws none in the roll (where the forge draws no roll, the jump's

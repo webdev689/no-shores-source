@@ -1,9 +1,10 @@
 //! The Animas' rules where a caster could slip them: each ends with a caster the section kills as with one fallen in a
 //! fight; no charge is given while one is out, the story's and the Test Ground's grants included; the Test Ground
 //! grants neither Tempest's nor the Lashes' status alone; no mount under Tempest or the Lashes; a recast keeps the
-//! orbs' beat. And their numbers pinned: the orbs' beat, flight, turn, seeking and reach, the crosshair's mark taken
-//! only ahead and within reach, the crack's hand, its cone, a crack landing as one after the lashes end, and a guard
-//! never stopping it.
+//! orbs' beat; a weapon's swing in hand ends as Tempest takes hold, its blow never landing. And their numbers pinned:
+//! the orbs' beat, waiting while the caster is Charged or staggered, flight, turn, seeking and reach, the crosshair's
+//! mark taken only ahead and within reach, the crack's hand, its cone, a crack landing as one after the lashes end, and
+//! a guard never stopping it.
 
 use crate::arts::arts_tests::{cast, room_with_player, stand_foe, wearing};
 use crate::asks::{Asked, Grant};
@@ -11,7 +12,7 @@ use crate::power::PLAYER_HARM;
 use crate::{CRACK, FighterId, Input, ORB, PlayerId, Room, SpellSeen, Standing};
 use combat::anima::LASH_TICKS;
 use combat::arms::Stroke;
-use combat::fighter::Action;
+use combat::fighter::{Action, Cause, Fighter};
 use combat::{CombatInput, Intent, Status};
 use gear::arts::arts;
 use movement::Controls;
@@ -168,6 +169,24 @@ fn tempests_orbs_wait_while_its_caster_is_charged_and_go_on_at_the_next_beat() {
     room.give(player, Status::Charge, Some(70), None);
     orbs_over(&mut room, 70, &mut loosed);
     assert_eq!(loosed.len(), 1, "none while Charged");
+    orbs_over(&mut room, 30, &mut loosed);
+    let ticks: Vec<u64> = loosed.iter().map(|(_, tick)| tick - loosed[0].1).collect();
+    assert_eq!(ticks, vec![0, 90], "the beats it was held through pass unused: {ticks:?}");
+}
+
+#[test]
+fn tempests_orbs_wait_while_its_caster_is_staggered_and_go_on_at_the_next_beat() {
+    let (mut room, player) = room_with_player();
+    wearing(&mut room, player, 1, &[]);
+    aiming(&mut room, player, 0.0);
+    cast(&mut room, player, TEMPEST, None, 0);
+    let mut loosed = Vec::new();
+    orbs_over(&mut room, 5, &mut loosed);
+    let mut reeling = *room.fighter(player).expect("in");
+    reeling.action = Action::Staggered { left: 70, cause: Cause::Parried };
+    room.set_fighter(player, reeling);
+    orbs_over(&mut room, 70, &mut loosed);
+    assert_eq!(loosed.len(), 1, "none while staggered");
     orbs_over(&mut room, 30, &mut loosed);
     let ticks: Vec<u64> = loosed.iter().map(|(_, tick)| tick - loosed[0].1).collect();
     assert_eq!(ticks, vec![0, 90], "the beats it was held through pass unused: {ticks:?}");
@@ -507,6 +526,54 @@ fn a_weapons_swing_begun_before_the_lashes_take_hold_lands_as_a_crack() {
     let blow = arts().art(3).expect("Shadow").anima.damage * PLAYER_HARM;
     assert!((1000.0 - health(&room, foe) - blow).abs() < 1e-6, "struck once, as a crack: {}", health(&room, foe));
     assert!(left(&room, foe, Status::Expose) > 0);
+}
+
+/// A brute of `health` at (x, y): it never guards, parries or dodges.
+fn stand_brute(room: &mut Room, x: f64, y: f64, health: f64) -> FighterId {
+    let foe = stand_foe(room, x, y, health);
+    let brute = ::foes::foe_type(4).expect("a brute");
+    let (fighter, brain) = ::foes::spawn(brute, ::foes::Rank::Major, x, y, 0.0);
+    let held = room.foes.get_mut(&foe).expect("stood");
+    (held.fighter, held.brain) = (Fighter { health, health_max: health, ..fighter }, brain);
+    foe
+}
+
+#[test]
+fn a_weapons_swing_begun_before_tempest_takes_hold_ends_there_its_blow_never_landing() {
+    for cast in [false, true] {
+        let (mut room, player) = room_with_player();
+        wearing(&mut room, player, 1, &[]);
+        aiming(&mut room, player, 0.0);
+        let foe = stand_brute(&mut room, 0.0, -1.5, 1000.0);
+        if cast {
+            room.ask_cast(player, Some(crate::arts::Cast { spell: TEMPEST, aim: None }));
+        }
+        for _ in 0..12 {
+            room.tick();
+        }
+        // A sword in hand, as the page sends it; each orb let go as it leaves, so only the sword could harm the foe.
+        let mut swing = Some(Stroke::Down);
+        for tick in 0..48 {
+            room.spells.list.retain(|spell| spell.kind != ORB);
+            let sequence = room.player(player).expect("in").received + 1;
+            let combat = CombatInput { attack: swing.take(), ..CombatInput::default() };
+            let intent = Intent { controls: Controls::default(), combat };
+            room.input(player, Input { sequence, intent, arms: 2, seen: room.clock(), ..Input::default() })
+                .expect("in");
+            room.tick();
+            let action = room.fighter(player).expect("in").action;
+            // The release gives Tempest after the tick's step, before the blow: the next step ends the swing.
+            if tick < 6 {
+                assert!(matches!(action, Action::Attack(_)), "the sword swung, on foot: {action:?}");
+            }
+            if cast && tick == 7 {
+                assert!(left(&room, player, Status::Tempest) > 0, "aloft before its blow");
+                assert!(matches!(action, Action::Idle), "the swing ended as Tempest took hold: {action:?}");
+            }
+        }
+        let took = 1000.0 - health(&room, foe);
+        assert_eq!(took > 0.0, !cast, "the sword lands on foot, and no weapon's blow lands aloft: took {took}");
+    }
 }
 
 #[test]

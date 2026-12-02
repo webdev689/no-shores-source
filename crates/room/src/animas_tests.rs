@@ -3,7 +3,8 @@
 //! the foe nearest that aim; the Sunwell's ring riding at their feet; the Shadow Lashes in their hands, each crack
 //! striking every foe in its cone and reach, Exposing them and healing the caster, kept longer by Dread. Each ends with
 //! its time or its caster's fall, its status with it; while one is out no Anima charges, and one cast again (an
-//! unbounded Art's) takes its place. The rules a caster could slip are `animas_rules_tests.rs`'s.
+//! unbounded Art's) takes its place; a player leaving keeps neither their beat nor a crack under way. The rules a
+//! caster could slip are `animas_rules_tests.rs`'s.
 
 use crate::arts::arts_tests::{cast, room_with_player, stand_foe, wearing};
 use crate::power::PLAYER_HARM;
@@ -225,4 +226,24 @@ fn dread_keeps_the_lashes_two_seconds_longer_for_a_cosmic_kill_on_an_exposed_foe
 fn a_lash_cracks_at_the_pace_the_arts_file_gives_it() {
     let def = &arts().art(3).expect("Shadow").anima;
     assert_eq!(combat::ticks(def.crack_s), LASH_TICKS.1, "the card's words and the rules' pace agree");
+}
+
+#[test]
+fn a_player_leaving_mid_tempest_and_mid_crack_leaves_neither_their_beat_nor_their_crack_behind() {
+    let (mut room, stormer) = room_with_player();
+    let lasher = room.join().expect("a room with space");
+    wearing(&mut room, stormer, 1, &[]);
+    wearing(&mut room, lasher, 3, &[]);
+    cast(&mut room, stormer, TEMPEST, None, 0);
+    cast(&mut room, lasher, LASHES, None, 0);
+    swinging(&mut room, lasher, 2);
+    assert!(matches!(room.fighter(lasher).expect("in").action, Action::Attack(_)), "a crack under way");
+    // Only the room's own maps show what it keeps of those gone.
+    assert!(room.spells.beats.contains_key(&stormer) && room.cracking(lasher), "both held");
+    room.part(stormer);
+    room.part(lasher);
+    room.tick();
+    assert!(seen(&room, TEMPEST).is_empty() && seen(&room, LASHES).is_empty(), "their Animas gone with them");
+    assert!(!room.spells.beats.contains_key(&stormer), "no beat kept for the stormer gone");
+    assert!(!room.cracking(lasher), "no crack kept for the lasher gone");
 }

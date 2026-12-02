@@ -179,9 +179,10 @@ asks for a cast, and how each spell looks.
   edge, or a fall where falls kill), and the status it holds them in with it. One cast while another is out (an Art
   held unbounded) takes its place.
 - **The hands.** Tempest and the Shadow Lashes take the hands: a guard, its parry or a draw in hand ends as either
-  takes hold, and none begins while it is out, whatever the input says. Neither is released for a rider or for the
-  Lodestone's bearer (a cast let go so costs nothing), no one mounts while either is out, and taking up the Lodestone
-  lets either go, its status with it, as a recast's replacing does. The Sunwell leaves the hands free.
+  takes hold, and as Tempest takes hold a weapon's swing too, its blow never landing, and none begins while it is out,
+  whatever the input says. Neither is released for a rider or for the Lodestone's bearer (a cast let go so costs
+  nothing), no one mounts while either is out, and taking up the Lodestone lets either go, its status with it, as a
+  recast's replacing does. The Sunwell leaves the hands free.
 - **Levels.** Kills fill the worn Art's bar, and its faction raises it a level for a price, a core of the
   player's choice owned at each rise; the faction also sells cores ([[Factions]]). The level weighs every spell's
   harm and healing and how long it and what it gives last, at 0.6 of the numbers below at level 1 up to the numbers
@@ -253,8 +254,8 @@ The numbers are an Art's at level 5.
 - **Seen by all.** Each spell that lasts or moves is an entity every player is sent: each Anima going with its caster
   (Tempest's storm at the raised hand, the Sunwell at the feet, the Shadow Lashes at the chest), each orb, the
   Dawnflare and the daggers' ring. Quicken, Arc Lash, Mend and Vanish each leave one for half a second, and each crack
-  of the lashes one for a quarter of a second from its hand toward its reach, naming the foe it struck first, so every
-  screen can show them. A spell whose caster leaves goes with them.
+  of the lashes one for a quarter of a second from its hand toward its reach, naming the foe it struck nearest the aim,
+  so every screen can show them. A spell whose caster leaves goes with them.
 
 ## On the wire
 
@@ -264,8 +265,8 @@ The numbers are an Art's at level 5.
   each player's last (`Aimed`), which their orbs follow.
 - **The snapshot** carries `spells`, left out when there are none: each one's number, kind (its spell's number, 10 for
   an orb, 11 for a crack), caster, Art, where it is, where it heads (the Dawnflare's end, Arc Lash's or a crack's reach
-  ahead), the foe it seeks or a crack struck first, its age and life in ticks, and its radius. The statuses Tempest and
-  Lashes cross with the fighter's others, so the browser predicts its own player aloft or lashing.
+  ahead), the foe it seeks or the struck foe nearest a crack's aim, its age and life in ticks, and its radius. The
+  statuses Tempest and Lashes cross with the fighter's others, so the browser predicts its own player aloft or lashing.
 - **The player's own gear** carries `art` (0 where none works), `cores` (three slots an Art in the Arts' order, 255 for
   none), `anima` and `tenets`, each share as the tick that sent it had it, and `recharge`, how much longer the room
   takes to recharge them (1.5 under a run's Trickle, [[Activities]]). It is sent whenever a cast releases, a kill gives
@@ -387,12 +388,12 @@ The numbers are an Art's at level 5.
   At rest each drops to the ground and trails 2.4 m behind its caster, curling to its side and swaying; seen through the
   caster's own eyes it lies ahead, where they can see it. Through a crack, its lash is flung back and up over the
   shoulder through its first two frames (through the caster's own eyes only up, never back past the eye), then
-  straight out from its blow to the foe the crack strikes first (or its full reach ahead), sagging a little, its core
-  white-hot; then it falls back to rest as the crack follows through. On the caster's own screen it lands at once where
-  their predicted crack strikes, the foe nearest their aim in its cone and reach, never an earlier crack's foe; the
-  room's word on that crack corrects it only where it differs. Each crack's tip flashes white-hot with dusk sparks, and
-  an impact star where it struck nothing; each foe it strikes has its one star where the hit lands. As they come, smoke
-  rises at each grip and dusk sparks burst; as they go, a pop and smoke.
+  straight out from its blow to the foe the crack strikes nearest the aim (or its full reach ahead), sagging a little,
+  its core white-hot; then it falls back to rest as the crack follows through. On the caster's own screen it lands at
+  once where their predicted crack strikes, the foe nearest their aim in its cone and reach, never an earlier crack's
+  foe; the room's word on that crack corrects it only where it differs. Each crack's tip flashes white-hot with dusk
+  sparks, and an impact star where it struck nothing; each foe it strikes has its one star where the hit lands. As they
+  come, smoke rises at each grip and dusk sparks burst; as they go, a pop and smoke.
 - **Dusk Daggers.** Its ring, as it is aimed and where it lies, is a rune ring: a floor dithered an eighth in the
   element's dark, a dotted circle in its body 0.35 m in, and an edge in its light, white-hot for two ticks at each
   strike, when a slash crosses each foe inside it (white-hot one frame, light two). Eight blades whirl over it, each

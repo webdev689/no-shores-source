@@ -3,7 +3,8 @@
 //! shoots nor drinks, faces its aim, and glides at `TEMPEST_PACE`, the room's orbs leaving its hand (room `animas.rs`).
 //! Holding the Shadow Lashes its weapon is put away: each swing is a lash's crack, the hands taking turns, at the
 //! lash's own pace, moving at full pace; it neither guards nor shoots, and the room judges each crack as a spell.
-//! Either taking hold ends a guard, its parry or a draw in hand at once (`step.rs`).
+//! Either taking hold ends a guard, its parry or a draw in hand at once, and Tempest a weapon's swing too, its blow
+//! never landing (`step.rs`).
 
 use crate::fighter::Fighter;
 use crate::status::Status;
