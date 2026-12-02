@@ -26,8 +26,9 @@ export class Fingers {
     dragging: boolean;
     long: boolean;
   } | null = null;
-  /** Whether the finger that lifted last had right-clicked, so its lift presses nothing. */
+  /** Whether the finger that lifted last had right-clicked, so its lift presses nothing; and whether it scrolled. */
   heldLong = false;
+  scrolled = false;
   /** How far it dragged this frame, interface pixels, its speed over the last frames (pixels a second), and the
    *  carry once it lifted. */
   private moved = 0;
@@ -40,7 +41,7 @@ export class Fingers {
    *  a press away from a window shuts it) and no more. */
   heard(event: UiEvent, clock: number, hits: (x: number, y: number) => boolean): boolean {
     const id = 'finger' in event ? event.finger : undefined;
-    if (event.kind === 'down') this.heldLong = false;
+    if (event.kind === 'down') [this.heldLong, this.scrolled] = [false, false];
     // A cancel of no finger's is the page's own (hidden, a phone put away): the finger followed is let go too, as its
     // lift may never come, so the next finger is heard.
     if (event.kind === 'cancel' && id === undefined) {
@@ -50,11 +51,13 @@ export class Fingers {
     if (id === undefined) return true;
     if (event.kind === 'down') {
       if (this.finger) return false;
+      // One that lands to stop a carry is followed, to scroll on, but presses nothing.
+      const stopping = this.carry !== null;
       if (hits(event.x, event.y)) {
         this.finger = { id, x0: event.x, y0: event.y, x: event.x, y: event.y, at: clock, dragging: false, long: false };
         [this.carry, this.speed, this.moved] = [null, 0, 0];
       }
-      return true;
+      return !stopping;
     }
     if (id !== this.finger?.id) return false;
     if (event.kind === 'up' || event.kind === 'cancel') this.lift();
@@ -68,7 +71,9 @@ export class Fingers {
     if (!finger) return false;
     finger.x = x;
     const early = clock - finger.at <= FINGER.longPress;
-    if (!finger.dragging && early && Math.abs(y - finger.y0) > FINGER.slop) finger.dragging = true;
+    // Up or down past the slop, and more than across, so a slider slid with a little drift still slides.
+    const [across, down] = [Math.abs(x - finger.x0), Math.abs(y - finger.y0)];
+    if (!finger.dragging && early && down > FINGER.slop && down > across) finger.dragging = true;
     if (finger.dragging) {
       const pixels = finger.y - y;
       if (scroll(finger.x0, finger.y0, pixels)) this.moved += pixels;
@@ -81,7 +86,7 @@ export class Fingers {
   private lift(): void {
     const finger = this.finger;
     this.finger = null;
-    this.heldLong = finger?.long ?? false;
+    [this.heldLong, this.scrolled] = [finger?.long ?? false, finger?.dragging ?? false];
     if (finger?.dragging && Math.abs(this.speed) > FINGER.stop)
       this.carry = { x: finger.x0, y: finger.y0, speed: this.speed };
   }

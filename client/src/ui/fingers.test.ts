@@ -109,3 +109,78 @@ test("a tablet's finger and a pen press as a mouse does: no long press right-cli
   tap(screen, [{ kind: 'leave' }]);
   assert.ok(!phone.hovered('button'), "a pen on a phone too: only a finger's lift keeps the pointer");
 });
+
+/** Ten text fields of 20 px in a list 60 px tall, as the Guild's details stand. */
+const form = (): Node => ({
+  id: 'list',
+  direction: 'column',
+  scroll: true,
+  height: 60,
+  children: Array.from({ length: 10 }, (_unused, index): Node => ({
+    id: `field${index}`,
+    field: { placeholder: 'Name' },
+    width: 200,
+    height: 20,
+  })),
+});
+
+test('a finger that scrolls from a text field opens no keys, though it lifts over that field; a tap opens them', () => {
+  const { ui, step } = fakeInterface(390, 844);
+  step(form);
+  step(form, [{ kind: 'down', x: 10, y: 50, button: 0, touch: true, finger: 1 }]);
+  step(form, [{ kind: 'pointer', x: 10, y: 50 - FINGER.slop - 20, finger: 1 }]);
+  step(form, [{ kind: 'up', x: 10, y: 50 - FINGER.slop - 20, button: 0, finger: 1 }]);
+  step(form);
+  assert.notEqual(ui.typing?.onScreen, true, 'a scroll opens no keys');
+  const { ui: tapped, step: tap } = fakeInterface(390, 844);
+  tap(form);
+  tap(form, [{ kind: 'down', x: 10, y: 10, button: 0, touch: true, finger: 2 }]);
+  tap(form, [{ kind: 'up', x: 10, y: 10, button: 0, finger: 2 }]);
+  tap(form);
+  assert.equal(tapped.typing?.onScreen, true, 'a tap opens them');
+});
+
+test("a finger that stops a flick's carry presses nothing", () => {
+  const { ui, step } = fakeInterface(390, 844);
+  step(screen);
+  step(screen, [{ kind: 'down', x: 10, y: 55, button: 0, touch: true, finger: 1 }]);
+  step(screen, [{ kind: 'pointer', x: 10, y: 15, finger: 1 }]);
+  step(screen, [{ kind: 'up', x: 10, y: 15, button: 0, finger: 1 }]);
+  step(screen, [{ kind: 'down', x: 10, y: 30, button: 0, touch: true, finger: 2 }]);
+  const under = ['row0', 'row1', 'row2', 'row3', 'row4', 'row5', 'row6'].find((id) => ui.pressing(id));
+  step(screen, [{ kind: 'up', x: 10, y: 30, button: 0, finger: 2 }]);
+  assert.ok(!under || !ui.clicked(under), `the carry stopped, ${under} is not pressed`);
+  assert.ok(!['row0', 'row1', 'row2', 'row3', 'row4', 'row5'].some((id) => ui.clicked(id)), 'nothing pressed');
+});
+
+test('a finger slid sideways with a little drift up or down does not scroll, so a slider under it slides', () => {
+  const { ui, step } = fakeInterface(390, 844);
+  step(screen);
+  step(screen, [{ kind: 'down', x: 10, y: 30, button: 0, touch: true, finger: 1 }]);
+  step(screen, [{ kind: 'pointer', x: 50, y: 30 + FINGER.slop + 1, finger: 1 }]);
+  assert.ok(ui.pressing('row1'), 'still pressed, not scrolled');
+  step(screen, [{ kind: 'pointer', x: 50, y: 30 - 60, finger: 1 }]);
+  assert.ok(!ui.pressing('row1'), 'a move mostly up scrolls');
+});
+
+test('a finger that scrolled leaves no pointer, so no card follows it; a tap keeps its card', () => {
+  const { ui, step } = fakeInterface(390, 844);
+  step(screen);
+  step(screen, [{ kind: 'down', x: 10, y: 50, button: 0, touch: true, finger: 7 }]);
+  step(screen, [{ kind: 'pointer', x: 10, y: 50 - FINGER.slop - 20, finger: 7 }]);
+  assert.ok(!['row0', 'row1', 'row2', 'row3', 'row4'].some((id) => ui.hovered(id)), 'no card while it scrolls');
+  step(screen, [{ kind: 'up', x: 10, y: 50 - FINGER.slop - 20, button: 0, finger: 7 }]);
+  step(screen, [{ kind: 'leave' }]);
+  assert.ok(!['row0', 'row1', 'row2', 'row3', 'row4'].some((id) => ui.hovered(id)), 'nor after the lift');
+});
+
+test("on a phone a mouse's move after a touch makes the pointer the mouse's, whose leave clears it", () => {
+  const { ui, step } = fakeInterface(390, 844);
+  step(screen);
+  step(screen, [{ kind: 'down', x: 60, y: 10, button: 0, touch: true, finger: 1 }]);
+  step(screen, [{ kind: 'up', x: 60, y: 10, button: 0, finger: 1 }]);
+  step(screen, [{ kind: 'pointer', x: 60, y: 12 }]);
+  assert.ok(ui.hovered('button'));
+  step(screen, [{ kind: 'leave' }]);
+  assert.ok(!ui.hovered('button'), "the mouse's leave clears its hover");
+});

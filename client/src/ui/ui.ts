@@ -358,8 +358,11 @@ export class Interface {
         if (this.padCursor.out && event.still) return;
         this.padCursor.away();
         this.pointer = { x: event.x, y: event.y };
-        // A finger that scrolls presses and selects nothing.
-        if (this.fingers.move(event.x, event.y, this.clock, this.scrollAt)) [this.held, this.selecting] = [null, null];
+        // A mouse moved after a touch is the pointer's way again, whose leave clears its hover.
+        if (event.finger === undefined && this.way === 'touch') this.way = 'pointer';
+        // A finger that scrolls presses and selects nothing, and leaves no pointer for a card to follow.
+        if (this.fingers.move(event.x, event.y, this.clock, this.scrollAt))
+          [this.held, this.selecting, this.pointer] = [null, null, null];
         if (this.selecting) this.selectTo(this.selecting, event.x);
         return;
       case 'leave':
@@ -426,6 +429,10 @@ export class Interface {
     if (button !== 0) return;
     this.selecting = null;
     this.padCursor.pressing = false;
+    // A field touched, or reached by the pad, opens the keys the game draws as its press lifts, unless it scrolled.
+    const lifted = targetAt(this.laid, x, y)?.node;
+    if (this.way !== 'pointer' && !this.fingers.scrolled && lifted?.field && lifted.id === this.focus)
+      this.opening = this.focus;
     if (!this.held) return;
     this.dropped = { id: this.held, x, y };
     const long = this.fingers.heldLong;
@@ -439,7 +446,6 @@ export class Interface {
     this.held = target?.node.press ? id : null;
     // A key the game draws types into the field it opened for, which keeps the focus.
     if (id?.startsWith(SCREEN_KEY)) return;
-    if (id && target?.node.field && this.way !== 'pointer') this.opening = id;
     const last = this.lastDown;
     const double =
       last !== null && this.clock - last.at <= DOUBLE.seconds && Math.hypot(x - last.x, y - last.y) <= DOUBLE.reach;
