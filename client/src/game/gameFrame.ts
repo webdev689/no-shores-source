@@ -4,8 +4,7 @@
 import { placingStrip, propsHere } from './guild/decorPlacing.ts';
 import type { CardAt } from '../player/cards.ts';
 import { type InputFrame, handsFree, pressTakenBy } from '../player/input.ts';
-import { PHONE, phoneAsked, phoneFrame } from '../player/phone.ts';
-import { holdTouchesOn } from '../ui/page.ts';
+import { PHONE } from '../player/phone.ts';
 import { continueDialogue, dialogueWaits, speaking } from '../speech/dialogue.ts';
 import { DUNGEON_MAP } from './dungeonMap/dungeonMap.ts';
 import type { HelmMap } from './helmMap.ts';
@@ -60,9 +59,7 @@ import { drawnWhole, frameDrawn, setBehindVeil, standIns } from '../standIns.ts'
 import { aheadTaken, FRAME_MOST_S, lateSeconds } from './lateTicks.ts';
 import { LOW_HEALTH } from '../combat/lowHealth.ts';
 import { motionReduced } from '../plus/kit.ts';
-import { PhoneControls } from './phoneControls.ts';
-import { PLAYED } from '../cinema/screen.ts';
-import { type FootOffers, phoneNowOf } from './phoneNow.ts';
+import { startPhone } from './phoneNow.ts';
 
 /** What the frames read and change as the game goes: the flow, the mode's own pieces, the open landmass and its
  *  drawers, whether the place behind the veil is ready and how long it has waited, whether the map is wanted, and the
@@ -98,9 +95,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
   const { gpu, canvas, hud, input, scene, walker, firstPerson, footView, traffic } = parts;
   const { ui, stack, drain } = parts;
   // A phone's drawn controls over the HUD, and what a frame on foot offers them.
-  const phone = new PhoneControls();
-  stack.add((drawn) => phone.node(drawn));
-  const offers: FootOffers = { map: false, leave: false };
+  const phone = startPhone(canvas, stack, input);
+  const { offers } = phone;
   let [last, clock, late] = [performance.now(), 0, 0];
   /** Whether the view was in the player's eyes before the land's held map took it there; null while it has not. */
   let eyesBeforeMap: boolean | null = null;
@@ -479,13 +475,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     const again = () => requestAnimationFrame(frame);
     void previous.then(again, again);
   };
-  // A phone plays with its fingers held for the game: no drag pans the page or pulls it to reload.
-  const [coarse, phoneSays] = [matchMedia('(pointer: coarse)'), phoneAsked(location.search)];
-  let phoneHeld = false;
   const step = (now: number) => {
-    phoneFrame(canvas.clientWidth, canvas.clientHeight, coarse.matches, phoneSays);
-    if (PHONE.on !== phoneHeld) holdTouchesOn(canvas, (phoneHeld = PHONE.on));
-    PLAYED.byPhone = PHONE.on;
+    phone.step();
     const elapsed = (now - last) / 1000;
     const seconds = Math.min(FRAME_MOST_S, elapsed);
     late = lateSeconds(elapsed);
@@ -509,8 +500,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
           : covered && 'menu';
     input.window(top || null);
     input.context = playing.flow.mode === 'story' && parts.story ? parts.story.context : contextOf(playing);
-    // A phone's drawn buttons hold their controls, and a tap on what Use offers uses it (`phoneControls.ts`).
-    [input.buttonsHeld, input.usableAt] = [phone.held(input.touch.taken()), phone.usable];
+    phone.before();
     const read = withoutTaken(input.frame());
     hud.controls.frame(seconds, input.padButtons);
     // A line of the dialogue box that waits for a press takes Continue's: moved on, it is heard by no other control.
@@ -537,25 +527,19 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     });
     settled &&= placed;
     const story = shown?.mode === 'story' && parts.story ? parts.story : null;
+    const onFoot = shown?.mode === 'foot';
+    const seen = { hud, walker, shot: PHONE.shot, groundAt: parts.groundAt, covered: top !== false };
     phone.show(
-      phoneNowOf({
-        ...{
-          input,
-          hud,
-          walker,
-          offers,
-          shot: PHONE.shot,
-          groundAt: parts.groundAt,
-          covered: top !== false,
-          speaking: dialogueWaits(),
-        },
+      {
+        ...seen,
+        speaking: dialogueWaits(),
         story: story && { playing: story.wantsPointer || story.context === 'fight' },
         arms: footView.phoneArms,
-        follow: shown?.mode === 'foot' && (foot?.followable ?? null) !== null,
-        using: shown?.mode === 'foot' ? (foot?.using ?? null) : null,
-      }),
+        follow: onFoot && (foot?.followable ?? null) !== null,
+        using: onFoot ? (foot?.using ?? null) : null,
+      },
+      onFoot,
     );
-    if (shown?.mode !== 'foot') [offers.map, offers.leave] = [false, false];
     // Only on foot is there a place to leave: a hold under way goes with the place it was begun in.
     if (shown?.mode !== 'foot') hud.leaving.frame(false, false, null, seconds);
     parts.ambience.frame(seconds);
