@@ -1,22 +1,29 @@
-// The player's own Tempest orbs as the page draws them: each stepped on from the room's last word on it by the room's
-// own rule (`room::steer_orb`), a tick for each input the room has not taken, with the aim and place each held, so it
-// turns after the crosshair at once rather than a round trip later. Each frame eases into where the newest word puts
-// it, never jumping. Others' orbs stay as the room sends them (`spellLooks.ts`).
+// The player's own Tempest orbs as the page draws them. Each the room has spoken of is stepped on from its last word on
+// it by the room's own rule (`room::steer_orb`), a tick for each input the room has not taken, with the aim and place
+// each held, so it turns after the crosshair at once rather than a round trip later. Each the room will loose before
+// its word comes is foreseen from the room's own beat (`step_tempest`) and loosed from the raised hand by the room's
+// rule (`room::loose_orb`), then handed over to the room's orb as its word comes, never drawn twice. Each frame eases
+// into the newest foresight, never jumping. Others' orbs stay as the room sends them (`spellLooks.ts`).
+import arts from '../../../content/arts/arts.json' with { type: 'json' };
 import { SPELLS } from '../network/artMessages.ts';
-import { spellsStrike } from './crackReach.ts';
-import type { Fighting } from './fighting.ts';
+import type { OrbAsk } from '../rules/combatRules.ts';
 import { type FighterView, fighterView } from '../rules/fighters.ts';
 import { CONTROLS_FLOATS } from '../rules/movementRules.ts';
+import { coreHolds } from './casting.ts';
+import { spellsStrike } from './crackReach.ts';
+import type { Fighting } from './fighting.ts';
 import type { KeptSpell } from './spellEffects.ts';
 import { CHEST_M, TICK_S } from './spellPlaces.ts';
 
 type Point = readonly [number, number, number];
 
-/** An own orb as foreseen: where it is, its velocity (m/s) and the foe it makes for (null none). */
+/** An own orb as foreseen: where it is, its velocity (m/s), the foe it makes for (null none), and whether the rule
+ *  has spent it on reaching the point aimed at. */
 interface Foreseen {
   readonly at: Point;
   readonly velocity: Point;
   readonly seeks: number | null;
+  readonly spent?: boolean;
 }
 
 /** How long the drawn orb takes to close about two thirds of a gap to the newest foresight (seconds): a few frames. */
@@ -25,6 +32,11 @@ const EASE_S = 0.05;
 const SNAP_M = 3;
 /** The most ticks an orb is stepped ahead: a link slower than this draws it that far ahead and no farther. */
 const AHEAD_MOST = 30;
+/** How many ticks apart a foreseen loosing and the room's may fall and still be the one orb. */
+const SAME_ORB_TICKS = 2;
+/** Foreseen orbs are numbered below this, clear of the room's numbers and of the Animas' stand-ins
+ *  (`spellLooks.ts`). */
+const FORESEEN_IDS = -1000;
 
 /** An orb as last drawn: its place and its velocity then, and the predicted tick that place was foreseen for. */
 interface Drawn {
@@ -42,48 +54,136 @@ const viewOf = (fighter: Float64Array): FighterView => {
   return view;
 };
 
-/** Where `spell`, one of the player's own orbs, is foreseen now, its velocity and the foe it makes for: the room's word
- *  on it stepped on a tick for each input the room has not taken, each by the player's fighter as predicted after it
- *  and the aim it sent (as the room steps the orb after the caster each tick), among the foes as the page keeps them;
- *  held where the rule spends it. None without the rule's door. */
-export function foreseenOrb(fight: Fighting, spell: KeptSpell): Foreseen | null {
-  // A drawing test's fight may come without rules: its orbs are drawn as the room sends them.
-  const steer = (fight.rules as Fighting['rules'] | undefined)?.steerOrb;
-  const own = fight.own;
-  if (!steer || !own || !spell.heads) return null;
+/** One input the room has not taken, as an orb is steered by it: the room tick it is stepped at, the player's fighter
+ *  as predicted after it, and the aim it sent. */
+interface Stepped {
+  readonly tick: number;
+  readonly caster: FighterView;
+  readonly aim: Pick<OrbAsk, 'feet' | 'look' | 'mark' | 'pitch'>;
+}
+
+/** The inputs the room has not taken, oldest first, as orbs are steered by them; none past one predicted nothing. */
+function steppedOf(fight: Fighting): Stepped[] {
+  const stepped: Stepped[] = [];
+  for (const [index, { intent, after }] of fight.unanswered.slice(0, AHEAD_MOST).entries()) {
+    if (!after) break;
+    const caster = viewOf(after);
+    const sent = (place: number) => intent[CONTROLS_FLOATS + place] ?? Number.NaN;
+    const mark: Point | null = Number.isNaN(sent(6)) ? null : [sent(6), sent(7), sent(8)];
+    const aim = { feet: [caster.x, caster.y, caster.z] as const, look: caster.aim, mark, pitch: sent(4) };
+    stepped.push({ tick: fight.roomTick + index + 1, caster, aim });
+  }
+  return stepped;
+}
+
+/** The foes an orb may seek, by number and chest, as the page keeps them. */
+function foesOf(fight: Fighting, own: FighterView): OrbAsk['foes'] {
   const from: Point = [own.x, own.y, own.z];
-  const foes = [...fight.foes.values()]
+  return [...fight.foes.values()]
     .map(({ id, view }) => ({ id, chest: [view.x, view.y, view.z + CHEST_M] as const }))
     .filter(({ id, chest }) => spellsStrike(fight, id, from, chest));
+}
+
+/** The rule's door, if the fight's rules have it: a drawing test's fight may come without rules, its orbs drawn as the
+ *  room sends them. */
+const steerOf = (fight: Fighting) => (fight.rules as Fighting['rules'] | undefined)?.steerOrb;
+
+/** The ticks between a Tempest's orbs in Art `art`: Pursuit's sooner where the player's worn Core holds it, as the
+ *  room's `step_tempest` counts them. */
+function beatOf(fight: Fighting, art: number): number {
+  const found = arts.arts.find((each) => each.id === art);
+  const pursuit = found?.core.find((fragment) => fragment.key === 'pursuit');
+  const held = fight.arts?.art === art && coreHolds(fight.arts, 'pursuit');
+  const every = (held && pursuit && 'orbEveryS' in pursuit ? pursuit.orbEveryS : found?.anima.orbEveryS) ?? 0.5;
+  return Math.max(1, Math.floor(every * 60 + 0.5));
+}
+
+/** Where `spell`, one of the player's own orbs as it stood at room tick `from`, is foreseen now, its velocity and the
+ *  foe it makes for: stepped on a tick for each input after `from` the room has not taken, each by the player's
+ *  fighter as predicted after it and the aim it sent (as the room steps the orb after the caster each tick), among the
+ *  foes as the page keeps them; spent where the rule spends it. None without the rule's door. */
+export function foreseenOrb(fight: Fighting, spell: KeptSpell, from = fight.roomTick): Foreseen | null {
+  const steer = steerOf(fight);
+  const own = fight.own;
+  if (!steer || !own || !spell.heads) return null;
+  const foes = foesOf(fight, own);
   const heads = spell.heads;
   let orb: Foreseen = {
     at: spell.at,
     velocity: [heads[0] - spell.at[0], heads[1] - spell.at[1], heads[2] - spell.at[2]],
     seeks: spell.seeks,
   };
-  for (const { intent, after } of fight.unanswered.slice(0, AHEAD_MOST)) {
-    if (!after) break;
-    const caster = viewOf(after);
-    const sent = (index: number) => intent[CONTROLS_FLOATS + index] ?? Number.NaN;
-    const mark: Point | null = Number.isNaN(sent(6)) ? null : [sent(6), sent(7), sent(8)];
-    const aim = { feet: [caster.x, caster.y, caster.z] as const, look: caster.aim, mark, pitch: sent(4) };
+  for (const { tick, caster, aim } of steppedOf(fight)) {
+    if (tick <= from) continue;
     const aloft = (caster.statuses?.tempest ?? 0) > 0;
     const flown = steer({ at: orb.at, velocity: orb.velocity, ...aim, aloft, art: spell.art, foes });
-    if (!flown) break;
+    if (!flown) return { ...orb, spent: true };
     orb = flown;
   }
   return orb;
 }
 
+/** The foreseen orb nearest loosing tick `tick`, within `SAME_ORB_TICKS`, among `among` (number to tick). */
+function nearest(among: ReadonlyMap<number, number>, tick: number): number | undefined {
+  let found: number | undefined;
+  let best = SAME_ORB_TICKS + 1;
+  for (const [id, loosedAt] of among) {
+    if (Math.abs(loosedAt - tick) >= best) continue;
+    [found, best] = [id, Math.abs(loosedAt - tick)];
+  }
+  return found;
+}
+
 /** The player's own orbs as drawn, frame by frame. */
 export class OwnOrbs {
   private readonly drawn = new Map<number, Drawn>();
+  /** The newest room tick an own orb the room has spoken of was loosed at: the beat the next is counted from. */
+  private lastLoosed: number | null = null;
+  /** The own orbs the room has spoken of; the foreseen ones it has not, by number, with their loosing tick. */
+  private readonly met = new Set<number>();
+  private standIns = new Map<number, number>();
+  /** The own orbs foreseen spent, gone from the screen while the room's word still holds them. */
+  private readonly spent = new Set<number>();
+  private joins = Number.NaN;
+
+  /** The orbs the room will loose for the player before its word on them comes, each by the room tick it is loosed at
+   *  and as it leaves the hand: on the room's beat for them, the first of a Tempest at once and each after a beat on
+   *  (Pursuit's sooner), a recast keeping the beat of the last, while the player is aloft; a beat that finds them
+   *  staggered or Charged passes unused. */
+  private loosings(fight: Fighting, said: readonly KeptSpell[]): { tick: number; orb: Foreseen; art: number }[] {
+    const steer = steerOf(fight);
+    const own = fight.own;
+    if (!steer || !own) return [];
+    const storm = said.find((spell) => spell.kind === SPELLS.tempest && spell.caster === fight.player);
+    const art = storm?.art ?? fight.arts?.art ?? 0;
+    const beat = beatOf(fight, art);
+    let last = this.lastLoosed;
+    if (storm) {
+      // The room steps a Tempest from the tick it is cast, its first beat then unless the last's comes later.
+      const begun = fight.roomTick - storm.age + 1;
+      const first = last === null || begun >= last + beat ? begun : last + beat;
+      if (first <= fight.roomTick) last = first + Math.floor((fight.roomTick - first) / beat) * beat;
+    }
+    const foes = foesOf(fight, own);
+    const loosed: { tick: number; orb: Foreseen; art: number }[] = [];
+    for (const { tick, caster, aim } of steppedOf(fight)) {
+      if ((caster.statuses?.tempest ?? 0) <= 0 || (last !== null && tick < last + beat)) continue;
+      last = tick;
+      const kind = caster.action.kind;
+      if (kind === 'staggered' || kind === 'down' || (caster.statuses?.charge ?? 0) > 0) continue;
+      // No velocity asks the door to loose the orb from the raised hand.
+      const orb = steer({ at: [0, 0, 0], velocity: [0, 0, 0], ...aim, aloft: true, art, foes });
+      if (orb) loosed.push({ tick, orb, art });
+    }
+    return loosed;
+  }
 
   /** Where to draw `spell` this frame, `seconds` after the last, and the foe it makes for, if it is one of the
-   *  player's own orbs the page can foresee; null leaves it to the room's word as every other spell is. */
-  place(fight: Fighting, spell: KeptSpell, seconds: number): { at: Point; seeks: number | null } | null {
+   *  player's own orbs the page can foresee, as it stood at room tick `from`; null leaves it to the room's word as
+   *  every other spell is. */
+  private place(fight: Fighting, spell: KeptSpell, seconds: number, from?: number): Foreseen | null {
     if (spell.kind !== SPELLS.orb || spell.caster !== fight.player) return null;
-    const foreseen = foreseenOrb(fight, spell);
+    const foreseen = foreseenOrb(fight, spell, from);
     if (!foreseen) return null;
     const tick = fight.roomTick + fight.ticksAhead;
     const last = this.drawn.get(spell.id);
@@ -100,7 +200,81 @@ export class OwnOrbs {
       if (Math.hypot(gap(0), gap(1), gap(2)) <= SNAP_M) place = [eased(0), eased(1), eased(2)];
     }
     this.drawn.set(spell.id, { place, velocity, tick, since });
-    return { at: place, seeks: foreseen.seeks };
+    return { ...foreseen, at: place };
+  }
+
+  /** The own orbs the room speaks of for the first time, each taking over the foreseen one loosed nearest its tick:
+   *  answered by the room's number. The newest loosing heard is the beat's from then on. */
+  private handOver(fight: Fighting, theirs: readonly KeptSpell[]): Map<number, number> {
+    const handed = new Map<number, number>();
+    for (const spell of theirs) {
+      const loosedAt = fight.roomTick - spell.age;
+      this.lastLoosed = Math.max(this.lastLoosed ?? loosedAt, loosedAt);
+      if (this.met.has(spell.id)) continue;
+      this.met.add(spell.id);
+      const foreseen = nearest(this.standIns, loosedAt);
+      if (foreseen === undefined) continue;
+      this.standIns.delete(foreseen);
+      handed.set(spell.id, foreseen);
+      if (this.spent.delete(foreseen)) this.spent.add(spell.id);
+      const drawn = this.drawn.get(foreseen);
+      if (drawn) this.drawn.set(spell.id, drawn);
+    }
+    for (const id of this.met) if (!theirs.some((spell) => spell.id === id)) this.met.delete(id);
+    return handed;
+  }
+
+  /** The spells to draw this frame, `seconds` after the last, from those the room said (`said`): the player's own orbs
+   *  set where the page foresees them, each with the foe it makes for, and those it foresees loosed before the room's
+   *  word on them; the places of those, by number; and each own orb the room has now spoken of that takes over one
+   *  the page foresaw, by the room's number. */
+  frame(
+    fight: Fighting,
+    said: readonly KeptSpell[],
+    seconds: number,
+  ): { spells: KeptSpell[]; places: Map<number, Point>; handed: Map<number, number> } {
+    if (fight.joins !== this.joins) {
+      // Another room: nothing of the last one's orbs or beat holds.
+      [this.joins, this.lastLoosed] = [fight.joins, null];
+      this.met.clear();
+      this.standIns.clear();
+      this.spent.clear();
+    }
+    const handed = this.handOver(
+      fight,
+      said.filter((spell) => spell.kind === SPELLS.orb && spell.caster === fight.player),
+    );
+    // Those still to come, each keeping its number from the frames before, so it is drawn on as one orb.
+    const before = this.standIns;
+    this.standIns = new Map();
+    const foreseen: KeptSpell[] = [];
+    const predicted = fight.roomTick + fight.ticksAhead;
+    for (const { tick, orb, art } of this.loosings(fight, said)) {
+      const id = nearest(before, tick) ?? FORESEEN_IDS - tick;
+      before.delete(id);
+      this.standIns.set(id, tick);
+      const heads: Point = [orb.at[0] + orb.velocity[0], orb.at[1] + orb.velocity[1], orb.at[2] + orb.velocity[2]];
+      const age = predicted - tick;
+      const [kind, caster, seeks] = [SPELLS.orb, fight.player, orb.seeks];
+      foreseen.push({ id, kind, caster, art, at: orb.at, heads, seeks, age, life: age + 1, radius: 0 });
+    }
+    for (const id of this.spent)
+      if (!this.standIns.has(id) && !said.some((spell) => spell.id === id)) this.spent.delete(id);
+    const places = new Map<number, Point>();
+    // An orb foreseen spent ends on the screen then, and stays gone while the room's word on it comes.
+    const shown = (spell: KeptSpell, from?: number): KeptSpell[] => {
+      if (this.spent.has(spell.id)) return [];
+      const drawn = this.place(fight, spell, seconds, from);
+      if (drawn?.spent) this.spent.add(spell.id);
+      if (!drawn || drawn.spent) return drawn ? [] : [spell];
+      places.set(spell.id, drawn.at);
+      return [{ ...spell, seeks: drawn.seeks }];
+    };
+    const spells = [
+      ...said.flatMap((spell) => shown(spell)),
+      ...foreseen.flatMap((spell) => shown(spell, this.standIns.get(spell.id))),
+    ];
+    return { spells, places, handed };
   }
 
   /** Lets go every orb not in `present`. */

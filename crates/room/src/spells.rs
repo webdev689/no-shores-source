@@ -156,7 +156,7 @@ fn moved(at: [f64; 3], velocity: [f64; 3]) -> [f64; 3] {
 }
 
 /// A point moved `seconds` at `velocity`.
-fn moved_by(at: [f64; 3], velocity: [f64; 3], seconds: f64) -> [f64; 3] {
+pub(crate) fn moved_by(at: [f64; 3], velocity: [f64; 3], seconds: f64) -> [f64; 3] {
     [0, 1, 2].map(|axis| at[axis] + velocity[axis] * seconds)
 }
 
@@ -446,4 +446,4 @@ mod spell_steps;
 
 #[path = "animas.rs"]
 mod animas;
-pub use animas::{Aimed, OrbFlight, raised_hand, steer_orb};
+pub use animas::{Aimed, OrbFlight, loose_orb, raised_hand, steer_orb};

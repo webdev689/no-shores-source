@@ -261,6 +261,13 @@ export class Tails {
   }
 
   /** Lets go of every trail whose thing is not in `present`. */
+  /** Hands the tail kept for `from` on to `to`: one thing drawn under a new number. */
+  hand(from: number, to: number): void {
+    const kept = this.kept.get(from);
+    if (kept) this.kept.set(to, kept);
+    this.kept.delete(from);
+  }
+
   keep(present: ReadonlySet<number>): void {
     for (const id of this.kept.keys()) if (!present.has(id)) this.kept.delete(id);
   }
