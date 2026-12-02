@@ -2,15 +2,24 @@
 // and its count, death's words, the status line, the notices, the offers at the foot of the screen, and Manage's panel
 // (the key strip is `keyStrip.ts`). Each answers its node for a frame, or nothing while it does not show; presses run
 // what they are handed.
+import { VITAL_SIZES } from '../plus/barFrame.ts';
+import { compassWidth, phoneSide, vitalsDepth } from '../combat/hudLayout.ts';
+import { PHONE_EDGE, promptOf, railOf, safeOf } from '../player/phoneLayout.ts';
+import { letterSpacing, widthOf } from '../ui/text.ts';
+import { PHONE } from '../player/phone.ts';
 import { NOTICE_LOOK, type NoticeRow, slidIn } from '../plus/notices.ts';
 import { TONES } from '../plus/tones.ts';
 import type { Drawing, Node } from '../ui/node.ts';
+import { scrim } from '../ui/scrim.ts';
 import type { Interface } from '../ui/ui.ts';
 import { withKey } from './controls.ts';
 import { edged, paintBox } from '../combat/barDraw.ts';
 import { BAR_TONES } from '../plus/barFrame.ts';
 import type { BannerTone } from '../combat/publicBanner.ts';
 import { footer, header, hudPress, ruleUnder, said } from './hudParts.ts';
+import { cardWords, noticeCard, PIPS, pipNode } from './noticeCard.ts';
+import { onPlate, platePicture, plateTall } from './phonePlate.ts';
+import { promptFloat } from './usePrompt.ts';
 import type { ShipPanel } from './shipPanel.ts';
 import type { Fallen } from './footRevive.ts';
 import type { DeathShown } from './hudLaw.ts';
@@ -56,24 +65,54 @@ export function placeNode(view: HudView, title: string, kind: string): Node | nu
   const kindWords = view.map
     ? { words: kind, size: kindSize, tracking: 2 / kindSize }
     : { words: kind.toUpperCase(), size: kindSize, tracking: 3 };
-  const right = view.fight;
+  // A phone stands it in the column at the right (`phoneRail.ts`), clear of the vitals' buffs; laid for the left hand,
+  // held upright it stands to the left (in the column at the left), and sideways at the top right under the top's
+  // buttons, the column at the left taking the room under the vitals.
+  const sideways = PHONE.on && view.width > view.height;
+  // A right hand's phone stands it in the column at the right, whose edge it keeps however its words wrap.
+  const right = PHONE.on ? !PHONE.left || sideways : view.fight;
   const align = right ? 'end' : 'start';
+  const under = vitalsDepth(false) - VITAL_SIZES.base.buffs;
+  // A phone's keeps inside the safe area (`PHONE.safe`).
+  const [edge, top] = PHONE.on
+    ? [
+        phoneSide(),
+        PHONE.left && sideways
+          ? railOf(view.width, view.height).top
+          : sideways && view.fight
+            ? under
+            : PHONE_EDGE + safeOf().top,
+      ]
+    : [28 * zoom, 22 * zoom];
+  const most = PHONE.on
+    ? (sideways ? (view.width - compassWidth(view.width, 1, view.height)) / 2 : view.width / 2) - PHONE_EDGE - edge
+    : Math.max(0, view.width / 2 - Math.min(260 * zoom, 0.3 * view.width) - 40 * zoom);
   return {
+    id: 'hud:place',
     direction: 'column',
-    gap: 2 * zoom,
+    gap: PHONE.on ? 0 : 2 * zoom,
     through: true,
     alignX: align,
-    maxWidth: Math.max(0, view.width / 2 - Math.min(260 * zoom, 0.3 * view.width) - 40 * zoom),
+    maxWidth: most,
     float: {
       to: 'screen',
       at: [right ? 1 : 0, 0],
       anchor: [right ? 1 : 0, 0],
-      x: (right ? -28 : 28) * zoom,
-      y: 22 * zoom,
+      x: right ? -edge : edge,
+      y: top,
     },
+    // A phone's on a soft dark backing, so its words read on grass, sand and sky; its kind's parts each a line, never
+    // broken at the dot between them.
+    ...(PHONE.on && { padding: [0, 8], picture: scrim(right ? 'left' : 'right') }),
     children: [
       { text: { words: title, size: 2 * zoom, colour: TONES.ink, edge: 'halo', align } },
-      { text: { ...kindWords, colour: TONES.ink, edge: 'halo', align } },
+      {
+        direction: 'column',
+        alignX: align,
+        children: (PHONE.on ? kindWords.words.split(' · ') : [kindWords.words]).map((part): Node => ({
+          text: { ...kindWords, words: part, colour: TONES.ink, edge: 'halo', align },
+        })),
+      },
     ],
   };
 }
@@ -146,6 +185,10 @@ function ruleDrawn(left: boolean): Drawing {
  *  Respawn comes (`offered` false: a darkness zone, an ally reviving the player, a place that stands its fallen). */
 export function deathNode(ui: Interface, shown: DeathShown, respawn: () => void, still: boolean): Node {
   const rule = Math.round(Math.min(RULE_MOST, ui.size.width * 0.2));
+  // A phone's view too narrow for a rule of some length either side of the word drops both, so the word stands whole
+  // in its middle.
+  const room = ui.size.width - ui.safe.left - ui.safe.right - 2 * PHONE_EDGE;
+  const bare = PHONE.on && widthOf(ui.renderer.face, shown.title, 4, 10) + 2 * (22 + RULE_HIGH * 2) > room;
   // Respawn's face fills left to right as its wait runs out; still, it stands as it is.
   const filling = !still && !shown.canRespawn && shown.waited > 0;
   const fill: Drawing = (renderer, box, scale, clip, fade) =>
@@ -157,7 +200,7 @@ export function deathNode(ui: Interface, shown: DeathShown, respawn: () => void,
     alignX: 'center',
     alignY: 'center',
     gap: 10,
-    float: { to: 'screen' },
+    float: { to: 'safe' },
     children: [
       // The rules give way to the word in a narrow view.
       {
@@ -167,10 +210,16 @@ export function deathNode(ui: Interface, shown: DeathShown, respawn: () => void,
         alignY: 'center',
         gap: 22,
         through: true,
+        // On a phone, its ornaments a margin in from the safe area's sides.
+        padding: [0, PHONE.on ? PHONE_EDGE : 0],
         children: [
-          { id: 'death-rule-left', width: 'grow', maxWidth: rule, height: RULE_HIGH, draw: ruleDrawn(true) },
-          said(shown.title, { size: 4, colour: BONE, tracking: 10, edge: 'halo' }),
-          { id: 'death-rule-right', width: 'grow', maxWidth: rule, height: RULE_HIGH, draw: ruleDrawn(false) },
+          !bare && { id: 'death-rule-left', width: 'grow', maxWidth: rule, height: RULE_HIGH, draw: ruleDrawn(true) },
+          {
+            ...said(shown.title, { size: 4, colour: BONE, tracking: 10, edge: 'halo' }),
+            // The space after its last letter matched before its first, so its letters stand in the middle.
+            ...(PHONE.on && { padding: [0, 0, 0, letterSpacing(4, 10)] }),
+          },
+          !bare && { id: 'death-rule-right', width: 'grow', maxWidth: rule, height: RULE_HIGH, draw: ruleDrawn(false) },
         ],
       },
       shown.cause !== null && { through: true, children: [said(shown.cause, { colour: BONE, edge: 'halo' })] },
@@ -232,7 +281,24 @@ export function statusNode(view: HudView, text: string): Node | null {
 }
 
 /** An offer over the foot of the screen, in brass: to take the helm, or go through a gate. */
-export function offerNode(ui: Interface, id: string, words: string, take: () => void): Node {
+export function offerNode(ui: Interface, id: string, words: string, take: () => void, rise = 0): Node {
+  // A phone's is a plate where the use prompt stands, by the thumb and off the stick (`promptFloat`), `rise` over it
+  // where the use prompt stands there too; lit, as the one thing offered.
+  if (PHONE.on) {
+    const float = promptFloat(ui.size);
+    const plate = hudPress(ui, id, words, take, { padding: [6, 18], minHeight: plateTall(), alignX: 'center' });
+    const said = {
+      text: { words, size: 1, edge: 'shadow', edgeColour: '#000', balance: true, align: 'center' },
+    } as const;
+    const placed: Node = {
+      ...plate,
+      role: undefined,
+      maxWidth: promptOf(ui.size.width, ui.size.height).most,
+      float: { ...float, y: (float.y ?? 0) - rise },
+      children: [said],
+    };
+    return onPlate(placed, platePicture(true));
+  }
   return {
     float: { to: 'screen', at: [0.5, 1], anchor: [0.5, 1], y: -94 },
     children: [hudPress(ui, id, words, take, { role: 'primary', padding: [12, 20] })],
@@ -303,6 +369,23 @@ export function noticesNode(
   still: boolean,
 ): Node | null {
   if (rows.length === 0) return null;
+  // A phone's stand in its column (`phoneRail.ts`), each on the notices' one card, a gain's pip at its left.
+  if (PHONE.on)
+    return {
+      direction: 'column',
+      alignX: 'end',
+      gap: 8,
+      through: true,
+      children: rows.map((row, index) =>
+        noticeCard(
+          `notice:${index}:${row.text}`,
+          pipNode(PIPS.gain),
+          [cardWords(row.text)],
+          slidIn(row.since, clock, still),
+          Math.min(NOTICE_LOOK.most, NOTICE_LOOK.mostShare * view.width),
+        ),
+      ),
+    };
   const look = NOTICE_LOOK;
   const [top, right, bottom, left] = look.edge;
   const inside = look.padding;
@@ -315,8 +398,10 @@ export function noticesNode(
     children: rows.map((row, index): Node => {
       const id = `notice:${index}:${row.text}`;
       const come = slidIn(row.since, clock, still);
-      // Slid from 110% of its own width to the right, as last laid, and faded in with it.
+      // Slid from 110% of its own width to the right (on a phone laid for the left hand, the left, where its rail
+      // stands), as last laid, and faded in with it.
       const width = ui.boxOf(id)?.width ?? 0;
+      const from = PHONE.on && PHONE.left ? -1 : 1;
       return {
         id,
         role: 'panel',
@@ -324,7 +409,7 @@ export function noticesNode(
         maxWidth: Math.min(look.most, look.mostShare * view.width),
         padding: [top + inside[0], right + inside[1], bottom + inside[2], left + inside[3]],
         draw: edged([TONES.stoneLit, '', TONES.stoneDark, look.edgeColour], [top, 0, bottom, left]),
-        offset: [Math.round((1 - come) * 1.1 * width), 0],
+        offset: [from * Math.round((1 - come) * 1.1 * width), 0],
         opacity: come,
         children: [said(row.text, { colour: look.colour, edge: 'halo' })],
       };

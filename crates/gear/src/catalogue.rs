@@ -20,14 +20,18 @@ pub enum TraitColumn {
     Finish,
     Perk,
     Signature,
-    /// An Atheric's intrinsic: always on while it is worn, never a node.
+    /// An Atheric module's intrinsic: always on while it is worn, never a node.
     Intrinsic,
+    /// A weapon's Craft: always on while it is worn, never a node. A weapon kind's own fits that kind, on every weapon
+    /// of it, and an Atheric weapon's fits that Atheric alone, in place of its kind's.
+    Craft,
 }
 
 /// A trait a node may hold: its id, name and words, the column it is offered in, and what it fits: `melee`,
 /// `ranged`, `weapon` (either loadout), `armour`, `shield` (a loadout with a shield, for a shield's block perks),
 /// `ship` (any of a ship's modules) or one module's own (`guns`, `hull`, `sails`, `rigging`), or for a signature the
-/// one named item that carries it, and an intrinsic the one Atheric that has it.
+/// one named item that carries it, an intrinsic the one Atheric module that has it, and a Craft its weapon kind or the
+/// one Atheric weapon that has it.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 pub struct TraitDef {
     pub id: String,
@@ -53,7 +57,8 @@ pub struct TraitDef {
 
 /// A named item: a Legendary, an Atheric or a cloak. Its layout is the traits each of its trait columns offers, in
 /// order; its resource is the island's its nodes ask for. A Breach's armour climbs further in Prestige. An Atheric
-/// weapon or module has an intrinsic, a trait always on while it is worn, beside its own node. Its look (`look`,
+/// weapon has a Craft of its own and an Atheric module an intrinsic, a trait always on while it is worn, beside its own
+/// node. Its look (`look`,
 /// `make`) is the set or metal it is drawn in and the make of its shield, bow or blade, which the room checks a dress
 /// by.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
@@ -75,6 +80,8 @@ pub struct NamedDef {
     pub faction: Option<String>,
     #[serde(default)]
     pub intrinsic: Option<String>,
+    #[serde(default)]
+    pub craft: Option<String>,
     #[serde(default)]
     pub look: Option<String>,
     #[serde(default)]
@@ -137,6 +144,8 @@ pub struct Catalogue {
     pub names: BTreeMap<Kind, Names>,
     /// Each armour and weapon kind's word, said after its set's name ("Portwatch Helm").
     pub kinds: BTreeMap<Kind, String>,
+    /// Each weapon kind's own Craft, by its place in `traits`, read once as the catalogue is.
+    crafts: BTreeMap<Kind, usize>,
 }
 
 #[derive(Deserialize)]
@@ -189,14 +198,18 @@ impl Catalogue {
     pub fn parse(traits: &str, items: &str, resources: &str, rolled: &str) -> Result<Self, String> {
         let read = |file: &str, error: serde_json::Error| format!("content/gear/{file}: {error}");
         let rolled = serde_json::from_str::<RolledFile>(rolled).map_err(|error| read("rolled.json", error))?;
+        let traits = serde_json::from_str::<TraitsFile>(traits).map_err(|error| read("traits.json", error))?.traits;
+        let crafted = traits.iter().enumerate().filter(|(_, found)| found.column == TraitColumn::Craft);
+        let crafts = crafted.filter_map(|(at, found)| kind_named(&found.fits).map(|kind| (kind, at))).collect();
         Ok(Self {
-            traits: serde_json::from_str::<TraitsFile>(traits).map_err(|error| read("traits.json", error))?.traits,
+            traits,
             items: serde_json::from_str::<ItemsFile>(items).map_err(|error| read("items.json", error))?.items,
             resources: serde_json::from_str::<ResourcesFile>(resources)
                 .map_err(|error| read("resources.json", error))?
                 .resources,
             names: rolled.names,
             kinds: rolled.kinds,
+            crafts,
         })
     }
 
@@ -216,6 +229,13 @@ impl Catalogue {
     #[must_use]
     pub fn named(&self, id: &str) -> Option<&NamedDef> {
         self.items.iter().find(|found| found.id == id)
+    }
+
+    /// A weapon kind's own Craft, which every weapon of it has but an Atheric with a Craft of its own; none for any
+    /// other kind.
+    #[must_use]
+    pub fn craft_of(&self, kind: Kind) -> Option<&TraitDef> {
+        self.crafts.get(&kind).and_then(|at| self.traits.get(*at))
     }
 
     /// A resource's place in the list, which is how a player's stock of it is kept.
@@ -295,7 +315,13 @@ impl Catalogue {
         let classes: Vec<&str> = classes.into_iter().chain(["officer"]).chain(posts).collect();
         for found in &self.traits {
             let named = matches!(found.column, TraitColumn::Signature | TraitColumn::Intrinsic);
-            let known = if named { self.named(&found.fits).is_some() } else { classes.contains(&found.fits.as_str()) };
+            let known = if found.column == TraitColumn::Craft {
+                self.named(&found.fits).is_some() || kind_named(&found.fits).is_some_and(Kind::weapon)
+            } else if named {
+                self.named(&found.fits).is_some()
+            } else {
+                classes.contains(&found.fits.as_str())
+            };
             if !known {
                 problems.push(format!("trait {} fits {}, which is nothing it may fit", found.id, found.fits));
             }
@@ -337,6 +363,24 @@ impl Catalogue {
             let carried = self.items.iter().filter(|item| item.intrinsic.as_deref() == Some(intrinsic.id.as_str()));
             if carried.map(|item| item.id.as_str()).ne([intrinsic.fits.as_str()]) {
                 problems.push(format!("intrinsic {} must be carried by {} alone", intrinsic.id, intrinsic.fits));
+            }
+        }
+        // An Atheric's own Craft is carried by that Atheric alone; a kind's is carried by none, every weapon of the
+        // kind having it, and each weapon kind has one.
+        for craft in self.traits.iter().filter(|found| found.column == TraitColumn::Craft) {
+            let carried = self.items.iter().filter(|item| item.craft.as_deref() == Some(craft.id.as_str()));
+            let own = kind_named(&craft.fits).is_none();
+            if carried.map(|item| item.id.as_str()).ne(own.then_some(craft.fits.as_str())) {
+                problems.push(format!("Craft {} must be carried by {} alone", craft.id, craft.fits));
+            }
+        }
+        for kind in Kind::ALL.into_iter().filter(|kind| kind.weapon()) {
+            let crafts = self
+                .traits
+                .iter()
+                .filter(|found| found.column == TraitColumn::Craft && kind_named(&found.fits) == Some(kind));
+            if crafts.count() != 1 {
+                problems.push(format!("a {kind:?} has one Craft of its kind's own"));
             }
         }
         for kind in Kind::ALL.into_iter().filter(|kind| !matches!(kind, Kind::Cloak | Kind::Horse)) {
@@ -388,8 +432,8 @@ impl Catalogue {
             problems.push(format!("{id}: the Steward's Atheric is the Breach's"));
         }
         if item.kind == Kind::Cloak {
-            if !item.layout.is_empty() || item.resource.is_some() || item.intrinsic.is_some() {
-                problems.push(format!("cloak {id} has no nodes, no intrinsic and asks for no resource"));
+            if !item.layout.is_empty() || item.resource.is_some() || item.intrinsic.is_some() || item.craft.is_some() {
+                problems.push(format!("cloak {id} has no nodes, no intrinsic or Craft and asks for no resource"));
             }
             return;
         }
@@ -406,19 +450,22 @@ impl Catalogue {
         } else if !item.kind.module() && resource != Some(true) {
             problems.push(format!("{id}: its resource is none the catalogue holds"));
         }
-        let atheric = item.rarity == Rarity::Atheric && (item.kind.weapon() || item.kind.module());
-        match item.intrinsic.as_deref().map(|found| self.trait_def(found)) {
-            Some(_) if !atheric => problems.push(format!("{id}: only an Atheric weapon or module has an intrinsic")),
-            Some(None) => problems.push(format!("{id}: no trait {}", item.intrinsic.as_deref().unwrap_or(""))),
-            Some(Some(found))
-                if found.column != TraitColumn::Intrinsic || !fits(found, item.kind, Some(id), None, false) =>
-            {
-                problems.push(format!("{id}: {} is no intrinsic of its own", found.id));
+        let atheric = item.rarity == Rarity::Atheric;
+        // An Atheric module's intrinsic and an Atheric weapon's own Craft: one each, fitting it alone.
+        let owns = [
+            (&item.intrinsic, TraitColumn::Intrinsic, atheric && item.kind.module(), "module", "an intrinsic"),
+            (&item.craft, TraitColumn::Craft, atheric && item.kind.weapon(), "weapon", "a Craft"),
+        ];
+        for (own, column, wants, what, named) in owns {
+            match own.as_deref().map(|found| self.trait_def(found)) {
+                Some(_) if !wants => problems.push(format!("{id}: only an Atheric {what} has {named}")),
+                Some(None) => problems.push(format!("{id}: no trait {}", own.as_deref().unwrap_or(""))),
+                Some(Some(found)) if found.column != column || found.fits != *id => {
+                    problems.push(format!("{id}: {} is not {named} of its own", found.id));
+                }
+                None if wants => problems.push(format!("{id}: an Atheric {what} has {named}")),
+                _ => {}
             }
-            _ => {}
-        }
-        if item.rarity == Rarity::Atheric && (item.kind.weapon() || item.kind.module()) && item.intrinsic.is_none() {
-            problems.push(format!("{id}: an Atheric weapon or module has an intrinsic"));
         }
         // A faction's armour and weapons roll their traits as they are made (`vestige::made_named`), one of them always
         // the faction's own.
@@ -502,9 +549,9 @@ fn column_kind(column: Column) -> Option<TraitColumn> {
     }
 }
 
-/// Whether a trait fits an item of this kind; a signature or an intrinsic fits only the named item it belongs to, and a
-/// faction's perk only a piece of that faction (`faction`, the piece's entry's), and a Breach's perk only a Breach's
-/// piece (`breach`).
+/// Whether a trait fits an item of this kind; a signature, an intrinsic or an Atheric's Craft fits only the named item
+/// it belongs to, a kind's Craft only that kind, a faction's perk only a piece of that faction (`faction`, the piece's
+/// entry's), and a Breach's perk only a Breach's piece (`breach`).
 fn fits(found: &TraitDef, kind: Kind, named: Option<&str>, faction: Option<&str>, breach: bool) -> bool {
     if (found.faction.is_some() && found.faction.as_deref() != faction) || (found.breach && !breach) {
         return false;
@@ -520,8 +567,14 @@ fn fits(found: &TraitDef, kind: Kind, named: Option<&str>, faction: Option<&str>
         "hull" => kind == Kind::Hull,
         "sails" => kind == Kind::Sails,
         "rigging" => kind == Kind::Rigging,
+        other if found.column == TraitColumn::Craft && kind_named(other).is_some() => kind_named(other) == Some(kind),
         item => named == Some(item),
     }
+}
+
+/// The kind its catalogue key names (`sword_and_shield`), if any.
+fn kind_named(key: &str) -> Option<Kind> {
+    serde_json::from_value(serde_json::Value::String(key.to_owned())).ok()
 }
 
 fn duplicates<'ids>(what: &str, ids: impl Iterator<Item = &'ids str>, problems: &mut Vec<String>) {

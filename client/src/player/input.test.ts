@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { DEFAULTS, HOLD_S } from './binds.ts';
 import { BINDS, handsFree, IDLE, Input, type InputFrame, axis, keyNameOf, pressTakenBy } from './input.ts';
 import { CHORD_S, type PadState } from './pad.ts';
+import { PHONE } from './phone.ts';
 
 /** A page with one standard pad whose buttons `held` are down (a trigger by its pull) and sticks at `axes`, read
  *  through a stubbed Gamepad API, and a clock the test moves; its key listeners kept to press keys with. */
@@ -326,4 +327,55 @@ test("a press a waiting line takes is no other control's: Space jumps not, E use
   assert.equal(taken.pressed('forward'), true, 'a key the line does not take still acts');
   assert.equal(taken.held('forward'), true);
   assert.equal(pressTakenBy(frame, 'continue', false, DEFAULTS).held('jump'), true, 'in the story Space held skips');
+});
+
+test("a phone's fingers on the canvas walk, swing, guard and dodge as the controls, and a window takes them", () => {
+  const page = globalThis as unknown as Record<string, unknown>;
+  Object.assign(page, { addEventListener: () => undefined, document: { pointerLockElement: null } });
+  const listening = new Map<string, (event: unknown) => void>();
+  const canvas = {
+    addEventListener: (kind: string, run: (event: unknown) => void) => listening.set(kind, run),
+    getBoundingClientRect: () => ({ left: 0, top: 0 }),
+    clientWidth: 390,
+    clientHeight: 844,
+  } as unknown as HTMLCanvasElement;
+  const now = performance.now;
+  let clock = 0;
+  performance.now = () => clock;
+  const was = PHONE.on;
+  PHONE.on = true;
+  try {
+    const input = new Input(canvas, () => false, { takes: (x, y) => x > 350 && y < 40 });
+    const finger = (kind: string, id: number, x: number, y: number) =>
+      listening.get(kind)?.({ pointerType: 'touch', pointerId: id, clientX: x, clientY: y });
+    finger('pointerdown', 1, 100, 700);
+    finger('pointermove', 1, 100, 650);
+    finger('pointerdown', 2, 300, 300);
+    clock += 50;
+    finger('pointerup', 2, 300, 300);
+    const tapped = input.frame();
+    assert.ok(tapped.held('forward') && (tapped.amount?.('forward') ?? 0) > 0.9, 'the stick walks');
+    assert.ok(tapped.pressed('swing') && tapped.touched?.('swing'), 'the tap swings');
+    assert.deepEqual(tapped.tapAt, { x: 300, y: 300 });
+    assert.ok(tapped.locked, 'a phone plays without the pointer');
+    assert.ok(input.frame().released('swing'), "a tap's swing lets go the next frame");
+    finger('pointerdown', 3, 300, 300);
+    clock += 300;
+    const guarding = input.frame();
+    assert.ok(guarding.pressed('guard') && guarding.held('guard'), 'a hold guards');
+    finger('pointerup', 3, 300, 300);
+    assert.ok(input.frame().released('guard'));
+    finger('pointerdown', 4, 370, 20);
+    finger('pointerup', 4, 370, 20);
+    assert.ok(!input.frame().pressed('swing'), 'a finger the interface takes is no swing');
+    input.window('gear');
+    finger('pointerdown', 5, 300, 300);
+    finger('pointerup', 5, 300, 300);
+    assert.ok(!input.frame().pressed('swing'), 'nor one under a window');
+  } finally {
+    PHONE.on = was;
+    performance.now = now;
+    delete page['addEventListener'];
+    delete page['document'];
+  }
 });

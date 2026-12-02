@@ -7,6 +7,7 @@
 // its count and pips at its foot, as Enhanced Plus's are; hovered or focused it shows its card, a click does what it
 // is for (a Vestige opened at the Mage), a held one when held, a right press its other use.
 
+import { PHONE } from '../player/phone.ts';
 import { ASKS } from '../network/gearMessages.ts';
 import { RARITIES, dismantlable } from '../player/gear.ts';
 import type { Child, Node } from '../ui/node.ts';
@@ -145,11 +146,13 @@ export function cellNode(context: MenuContext, cell: Cell): Node {
   });
 }
 
-/** A grid of tiles `across` a row, `gap` apart. */
-function gridNode(tiles: readonly Node[], across: number): Node {
+/** A grid of tiles `across` a row, 6 px apart; on a phone, filling `room` across, the room the tiles leave shared
+ *  out between them. */
+function gridNode(tiles: readonly Node[], across: number, room: number): Node {
+  const gap = PHONE.on && across > 1 ? Math.max(6, Math.floor((room - across * CELL_TILE) / (across - 1))) : 6;
   const rows: Node[] = [];
   for (let start = 0; start < tiles.length; start += across)
-    rows.push({ gap: 6, children: tiles.slice(start, start + across) });
+    rows.push({ gap, children: tiles.slice(start, start + across) });
   return { direction: 'column', gap: 6, children: rows };
 }
 
@@ -233,7 +236,9 @@ export function shelvesNode(
 
 /** The inventory page, `shelf` the one shown; `choose` shows another. */
 export function inventoryPage(context: MenuContext, shelf: string, choose: (shelf: string) => void): Node {
-  const { gear, sizes } = context;
+  const { gear, sizes, room } = context;
+  // As many cells across as the room holds, on a phone's narrow view fewer than a row's ten or the vestiges' five.
+  const fits = Math.max(1, Math.floor((room.width + 6) / (CELL_TILE + 6)));
   const inventory = inventoryPageOf(gear);
   const currencies: Node[] = [
     ...inventory.currencies.map((each) =>
@@ -260,15 +265,22 @@ export function inventoryPage(context: MenuContext, shelf: string, choose: (shel
       {
         direction: 'column',
         children: [
-          countedHeading('Vestiges', `${vestiges.held}/${vestiges.most}`, sizes.name, 344),
+          countedHeading(
+            'Vestiges',
+            `${vestiges.held}/${vestiges.most}`,
+            sizes.name,
+            PHONE.on ? room.width : Math.min(344, room.width),
+          ),
           gridNode(
             vestiges.cells.map((cell) => (cell.glyph === 'empty' ? vacantNode(true) : cellNode(context, cell))),
-            5,
+            // On a phone as many across as fit, so the row fills its width.
+            PHONE.on ? fits : Math.min(5, fits),
+            room.width,
           ),
         ],
       },
       tabs,
-      gridNode(shown, SHELF_ROW),
+      gridNode(shown, Math.min(SHELF_ROW, fits), room.width),
     ],
   };
 }

@@ -103,10 +103,7 @@ fn an_atheric_module_has_an_intrinsic_and_no_module_offers_a_perk_twice() {
         "layout": [["a", "b"], ["own"], ["b", "a"]]}]}"#;
     let parsed = crate::catalogue::Catalogue::parse(traits, items, r#"{"resources": []}"#, r#"{"names": {}}"#);
     let problems = parsed.expect("well formed").problems();
-    assert!(
-        problems.iter().any(|problem| problem == "web: an Atheric weapon or module has an intrinsic"),
-        "{problems:#?}"
-    );
+    assert!(problems.iter().any(|problem| problem == "web: an Atheric module has an intrinsic"), "{problems:#?}");
     assert!(problems.iter().any(|problem| problem == "web: b is offered twice"), "{problems:#?}");
 }
 

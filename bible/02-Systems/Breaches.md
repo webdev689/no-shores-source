@@ -116,11 +116,12 @@ owner did not decide is Claude's ([[The First Breach Is Built in Full, on Claude
   zone how far it has come.
 - **The Lodestone.** The Breach's relic, taken from its plinth or where it lies within 2.5 m, reached as [[Gear]] says
   ("What a player reaches"), and set down again. Its bearer fights bare
-  handed: their swing is its Strike (three times a blow); Guard raises Hold True (4 m round the bearer, 6 s at most,
-  10 s to rest), which cleanses the Rewritten and halves a foe's blow there; the Art key Grounds it once charged
-  (20 s): within 8 m it breaks a ward and strips the foes there of their shields, which do not grow back. Left lying
-  6 s (Hard 4) it unwrites the company. Hold True rests from whenever it ends, a set-down or a pass too; the stone is
-  set down only standing; fallen into the dark with its bearer, it goes home to its plinth.
+  handed: their swing is its Strike (three times a blow), the one swing a player makes with no weapon in hand, and it
+  takes no weapon's Craft ([[A Player Cannot Attack Without a Weapon]]); Guard raises Hold True (4 m round the bearer,
+  6 s at most, 10 s to rest), which cleanses the Rewritten and halves a foe's blow there; the Art key Grounds it once
+  charged (20 s): within 8 m it breaks a ward and strips the foes there of their shields, which do not grow back. Left
+  lying 6 s (Hard 4) it unwrites the company. Hold True rests from whenever it ends, a set-down or a pass too; the stone
+  is set down only standing; fallen into the dark with its bearer, it goes home to its plinth.
 - **Rewritten.** A mark the encounters lay on players; when its time comes the Rewritten are unwritten (killed)
   unless cleansed first.
 

@@ -6,6 +6,7 @@
 // Postmaster's letters in theirs), and at the foot the time to the next stock, or to Shape's leaving. Speaking with
 // them happens here: a word a quest asks of them is asked as the screen opens, and its lines said in it. The menu
 // (gearWindow.ts) frames it with its header and footer.
+import { PHONE } from '../../player/phone.ts';
 import { ASKS, type GearAsk, type GearState } from '../../network/gearMessages.ts';
 import { ELEMENTS } from '../../player/gear.ts';
 import { motionReduced } from '../../plus/kit.ts';
@@ -299,8 +300,9 @@ function offerNode(
   }
   const tile = questTileNode(offered.quest, offered.offer, text > 1 ? 104 : 76);
   const gap = text > 1 ? 28 : 18;
-  // Pages laid for the column's whole width (the vault's, the mail's, the Harbourmaster's) stand under the card.
-  if (narrow || kind === 'vault' || kind === 'mail' || kind === 'harbourmaster')
+  // Pages laid for the column's whole width (the vault's, the mail's, the Harbourmaster's) stand under the card, as
+  // every page does on a phone held sideways, whose wares have no room beside it.
+  if (narrow || context.room.height < 320 || kind === 'vault' || kind === 'mail' || kind === 'harbourmaster')
     return {
       tile: null,
       rows: [
@@ -410,7 +412,8 @@ export function keeperScreen(
     glow,
     figure,
     role: keeper?.role ?? '',
-    name: nameOf(keeper?.speaker ?? ''),
+    // A phone names the keeper once, on the window's top line.
+    name: PHONE.on ? '' : nameOf(keeper?.speaker ?? ''),
     about: keeper?.words ?? '',
     speech: speechBand(kind, glow, stage.narrow ? 1 : text, stage.width - (stage.narrow ? 32 : text > 1 ? 96 : 64)),
     // Narrower beside an acquired quest's tile, so the two share the row.

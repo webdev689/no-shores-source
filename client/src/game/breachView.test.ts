@@ -18,6 +18,7 @@ import { MOMENT_CUES, heardOf } from './breachMoments.ts';
 import { breachPlanOf, runPlace, sealOpen, slabStands, socketAt, spaceSocket } from './breachPlan.ts';
 import { type BreachOn, BreachView, bearing, breachFall, gateOf, withBreach } from './breachView.ts';
 import type { NodeInfo } from './worldData.ts';
+import { tapsOn } from './phoneRig.test.ts';
 
 /** A moment as the page plays it: its own recording once one is picked, else the world's it borrows. */
 function moment(event: number, place: readonly [number, number, number] | null) {
@@ -582,4 +583,29 @@ test('in the run a hidden chest is heard opening where it stands, and a slab ris
   atTick(tick);
   const heard = view.frame(word(), [], slab.at, () => null, 0, [])?.sounds ?? [];
   assert.ok(heard.some((one) => one.cue === 'breach.slab' && one.at === slab.at));
+});
+
+test("on a phone a tap on the Lodestone, the gate's doorway or a way out uses it, where each stands", async () => {
+  const { view, word } = inRun();
+  const feet = [2, -60, 50] as const;
+  view.frame(word(), [], feet, () => null, 0, []);
+  const take = view.use(feet, () => undefined);
+  assert.deepEqual(take?.at, SEEN.stoneAt.slice(0, 2));
+  assert.deepEqual(tapsOn(take ?? null, [0, -60], [2, -60]), { thing: true, own: false });
+  const entry = spaceSocket(plan, 'descent', 'entry');
+  assert.ok(entry);
+  const beside = [entry[0] + 2, entry[1], entry[2]] as const;
+  view.frame(word({ stone: STONE.away }), [], beside, () => null, 0, []);
+  const out = view.use(beside, () => undefined);
+  assert.deepEqual([out?.words, out?.at], ['Leave the Drowned Vale', [entry[0], entry[1]]]);
+  assert.ok(tapsOn(out ?? null, [entry[0], entry[1]], [beside[0], beside[1]]).thing);
+  const gate = inRun(true);
+  await settled();
+  const door = socketAt('breach-gate', 'gate', GATE_AT, 0);
+  assert.ok(door);
+  const before = [door[0] + 3, door[1], door[2]] as const;
+  gate.view.frame(gate.word({ woken: true, openTo: [7] }), [], before, () => null, 0, []);
+  const enter = gate.view.use(before, () => undefined);
+  assert.deepEqual(enter?.at, [door[0], door[1]]);
+  assert.deepEqual(tapsOn(enter ?? null, [door[0], door[1]], [before[0], before[1]]), { thing: true, own: false });
 });

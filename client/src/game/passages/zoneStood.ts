@@ -10,6 +10,7 @@ import type { IsleShown } from '../../islands/islePlan.ts';
 import type { LandSheet } from '../../heldmap/landSheet.ts';
 import type { PassagePiece, PassagePlan, PassageWeb } from '../../rules/passageRules.ts';
 import type { Node } from '../../ui/node.ts';
+import { safeSizeOf } from '../../ui/safeArea.ts';
 import type { Interface } from '../../ui/ui.ts';
 import { lampCold as coldFor } from './athericBounty.ts';
 import { gearOf } from './passageAsks.ts';
@@ -221,13 +222,13 @@ export class ZoneStood {
   layer(ui: Interface, sign: OnwardSign | null): Node | null {
     if (!this.inZone()) return null;
     const found = this.host.now() / 1000 - this.lanternFound < LANTERN_S;
+    // Laid inside a phone's safe area.
+    const room = safeSizeOf(ui.size, ui.safe);
     const children = [
-      sign && signNode(sign, ui.size),
-      found ? lanternNode(ui.size) : null,
+      sign && signNode(sign, room),
+      found ? lanternNode(room) : null,
       // On a narrow view the lantern found stands a moment where the haul does, in its place.
-      found && ui.size.width <= NARROW
-        ? null
-        : haulNode(haulView(haulOf(gearOf(this.host.foot())?.dive?.haul)), ui.size),
+      found && ui.size.width <= NARROW ? null : haulNode(haulView(haulOf(gearOf(this.host.foot())?.dive?.haul)), room),
     ];
     return { width: 'grow', height: 'grow', children: children.filter((child) => child !== null) };
   }

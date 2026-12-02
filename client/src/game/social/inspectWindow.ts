@@ -16,7 +16,7 @@ import { characterPage } from '../characterPage.ts';
 import { emblemOf } from '../../plus/emblemArt.ts';
 import { Holds } from '../gearHold.ts';
 import { INK, pressNode, sizesOf, words } from '../gearNodes.ts';
-import { bannerNode } from '../gearShell.ts';
+import { PHONE_VIEW, bannerNode } from '../gearShell.ts';
 import { cardFloat } from '../gearCardFloat.ts';
 import type { MenuContext } from '../menuPage.ts';
 import { inspectedGear } from './inspectGear.ts';
@@ -58,6 +58,7 @@ export class InspectWindow {
     back: () => void,
   ): Node {
     if (ui.escaped || ui.clicked(INSPECT_BACK)) back();
+    const phone = view.width < PHONE_VIEW.width || view.height < PHONE_VIEW.height;
     const width = Math.min(WINDOW.width, view.width - WINDOW.around);
     const height = Math.min(WINDOW.height, view.height - WINDOW.around);
     const room = { width: width - 40, height: Math.max(0, height - WINDOW.header - WINDOW.footer - 24) };
@@ -103,7 +104,15 @@ export class InspectWindow {
           padding: [2, 2, 12, 2],
           children: [
             this.header(ui, who.name, found, gear, sizes),
-            { width: 'grow', height: 'grow', padding: [12, 20], clip: true, children: [page] },
+            // On a phone the page's columns stand one over another, scrolled by a finger.
+            {
+              width: 'grow',
+              height: 'grow',
+              padding: [12, 20],
+              clip: true,
+              ...(phone && { id: 'inspect-page', scroll: true, direction: 'column' as const }),
+              children: [page],
+            },
             { padding: [0, 18], children: [pressNode(INSPECT_BACK, 'Back', 'button', 'Esc', 1, { padding: [6, 14] })] },
           ],
         },

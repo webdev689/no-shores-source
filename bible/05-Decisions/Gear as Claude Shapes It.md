@@ -87,13 +87,13 @@ A Fruit of Dagon gives an item 5,000 XP.
 |---|---|---|
 | Light Grip | Handling, melee (replaced in part by [[Grace as Claude Builds It]]) | A swing costs 15% less stamina |
 | Weighted | Handling, melee (replaced in part by [[Grace as Claude Builds It]]) | Blows fill poise 20% more |
-| Keen Edge | Handling, melee | A guard lets half again as much of a blow through |
+| Keen Edge | Handling, melee (replaced in part by [[Perks Roll From a Shared Pool and From Shield, One-handed and Two-handed Pools]]) | A guard lets half again as much of a blow through |
 | Quick Hands | Handling, ranged | Reloads 15% faster |
 | Steady Draw | Handling, ranged | An aimed shot strikes 10% harder |
-| Light Stock | Handling, ranged | Aiming slows the player to two thirds of their pace, not half |
+| Light Stock | Handling, ranged (replaced in part by [[Perks Roll From a Shared Pool and From Shield, One-handed and Two-handed Pools]]) | Aiming slows the player to two thirds of their pace, not half |
 | Balanced | Finish (replaced in part by [[Grace as Claude Builds It]]) | While drawn, a dodge costs 10% less stamina |
 | Steady | Finish (replaced in part by [[Grace as Claude Builds It]]) | While drawn, blows fill the player's poise 10% less |
-| Honed | Finish | Its blows and shots strike 5% harder |
+| Honed | Finish (replaced in part by [[Perks Roll From a Shared Pool and From Shield, One-handed and Two-handed Pools]]) | Its blows and shots strike 5% harder |
 | Bloodletter | Perk, any weapon (replaced in part by [[Grace as Claude Builds It]]) | A kill with the weapon gives back 20 stamina |
 | Executioner | Perk, any weapon | Blows on a staggered foe strike 15% harder; a riposte, the stagger's own answer, is not counted, as combat does not count the stagger in it |
 | Riposte Master | Perk, melee | A riposte strikes 25% harder |
@@ -103,7 +103,7 @@ A Fruit of Dagon gives an item 5,000 XP.
 | Long Shot | Perk, ranged | A shot at a foe past 20 m strikes 15% harder |
 | Second Wind | Perk, armour (replaced in part by [[Grace as Claude Builds It]]) | Stamina comes back 15% faster |
 | Sure Footing | Perk, armour (replaced in part by [[Grace as Claude Builds It]]) | A dodge costs 15% less stamina |
-| Bulwark | Perk, a loadout with a shield (replaced in part by [[Grace as Claude Builds It]]) | A guard pays 15% less stamina for a blow |
+| Bulwark | Perk, a loadout with a shield (replaced in part by [[Grace as Claude Builds It]] and [[Perks Roll From a Shared Pool and From Shield, One-handed and Two-handed Pools]]) | A guard pays 15% less stamina for a blow |
 | Unshaken | Perk, armour (replaced in part by [[Grace as Claude Builds It]]) | Poise holds 15% more |
 | Hardy | Perk, armour | Telegraphed blows strike 10% softer, the share a guard lets through as well |
 | Forager | Perk, armour | Gathering takes one more of a resource |

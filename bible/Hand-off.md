@@ -21,7 +21,6 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - Draft #345 Reddit setup: AutoModerator's rules are written one at a time when Reddit refuses the page
 - Draft #348 The three Animas roam with their casters: Tempest hovers and aims, the Sunwell walks, the Shadow Lashes
   crack
-- #349 Record how a phone plays: a thumb stick, a tap to swing and a swipe to dodge
 - #351 Record the owner's weapon stat tiers and their 72 picks
 - #353 The patrol zone draws whole as you arrive and the Saltgrass Downs gets its design pass toward Destiny 2's EDZ
 - #357 Leaving any screen takes the mouse back: no pointer is left on the screen
@@ -96,8 +95,8 @@ yet played by hand or with other players in a deployed room.
   and a run as on the land (the scene's own pass: uiShot does not draw it, and no QA hook sets the player's health for
   webgpu-shot); Grace Felled's words striking in on a phone, which may run past a view under about 480 px for 0.12 s;
   the heartbeat, the toll, and Grace Felled's crack and blow by ear; Grace played by hand, its balance above all: foes
-  now swing whatever their Grace, so a player who turtles is felled, and the dev page's bots lose Marrow's heroic last
-  wave.
+  now swing whatever their Grace, so a player who turtles is felled, while the dev page's bots and the door test's
+  scripted pair, their swords' Craft reaching further, win Marrow's heroic raid.
 - **The helm's half sail** (#314): the sails standing half raised, and the step's line on the ship's plate, in a sea
   fight and the World Editor.
 - **Timed on a real GPU**: the game in and out of its worker; the hub with some 125 figures; the wreck with every
@@ -216,6 +215,14 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   minutes) is some half a day of this repository's runs (1,511 runs in the week to 30 November); the GitHub Pages copy
   needs a paid plan once private. Before flipping it: a budget for Actions, or the heavy workflows moved to public
   mirrors as the forge's renders are, and the Pages copy moved or dropped.
+- **No Shores on a phone (#349), live in beta**
+  ([[On a Phone the Game Wears a Beta Mark and Says Once That It Is in Its First Stages]]): play it on a real phone,
+  upright and sideways, in the browser and added to the home screen (`&phone=1` on a computer shows it;
+  `&insets=47,0,34,0` stands in for an iPhone's notch). Never played by hand before its merge: every part is tested
+  offline and pictured headless on SwiftShader. Unchecked on a real
+  device: the feel of the stick, tap, hold and swipe; the buzz (an iPhone's Safari has no vibration); the safe area's
+  insets a real Safari and Chrome report; Battery saver's GPU saving; the full screen and wake lock; Back and the edge
+  swipe; a lost GPU's restart; a screen reader hearing a button's name at a touch.
 - **Mission 1 live**: walk it in the Test Room (its three entries: the whole mission, the introduction alone, the
   caves), then say whether it ships live; shipping it is `"live": true` in `content/quests/missions.json`
   ([[Mission 1 Plays in the Test Room Before It Ships Live]]).
@@ -229,6 +236,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   `DEVVIT_AUTH_TOKEN` and the variable `REDDIT_SUBREDDIT` are set up (unchecked: a session cannot read them). #323 has
   merged and the app updates on each merge: pick No Shores in the subreddit's moderator menu and follow the checklist
   it opens.
+- **#253** (No Shores Mobile rebuilt in Rust): the owner said "Drop it" for the separate game; closing the pull
+  request is the owner's yes to give.
 - **Branches**: delete `ccr-9e470c58-pm6nyz` (#211, merged), `ccr-c7c30290-wwnvc5` (#221, merged), `textures` and
   `breakables-out` (both whole in #301, merged); a session cannot.
 - **The repository's settings**: a ruleset on `main` (a pull request and the `check` status, no force-push or
@@ -291,6 +300,20 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **Left by the phone build (#349)**, each in its workers' reports and the pull request: upright the held map's
+  gauntlets are narrowed and cut by the view's edges (the sheet's torn sides now whole), and sideways the stick's
+  waiting ring stands over the left gauntlet's arm; a lesson tracker cut short sideways has no bottom edge; a story
+  prompt keeps clear of buttons in a 60 px band measured the frame before, so a three-line prompt could rise past it;
+  three foes behind in one direction show one edge mark; a pinch whose second finger lands in the stick's zone walks
+  (the zone's rule); a foreseen blow the room then refuses still buzzes, with its hit-stop; a ship's world plates cut at
+  the view's edges and overlap in a row (as on the PC). Decorate and setting the borne Lodestone down are used by their
+  prompt alone.
+- **Left by the phone's design pass (#349)**, in its workers' reports: exports used only in their own file and the
+  test-only `clearOfStick` and `floraBytes` (the system audit's list); the held map's 6 px tap slop against the
+  windows' 10, the dialogue box's scroll and the keepers' Close over the home bar at 640x360 (touch audit P3s); the
+  sea legend press's width unchecked; a gate's offer over the use prompt takes the prompt's height a frame late; the
+  chat's channel named twice; no GPU picture of the design pass (the weapon cards' pictures and the forge's art stand
+  empty headless); whether the phone's camera turns more gently under reduced motion is the owner's.
 - **Left by the Downs' design pass (#353)**, found by its audits and not yet done, each the owner's to order: the
   meadow is as light under the groves as in the open, and its tufts grow through boulders and trunks (its growth
   checks the ground, never the tall plants); past the near shadow map's 225 m a tree lays no shade but its contact
@@ -315,8 +338,10 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 - **After Grace (#332)**: the waiting foes' line wanders round its target over a minute (on main too), so
   `crates/foes/tests/groups.rs` checks the first half minute: anchoring it is foe AI work; a rank's yellow health and
   Grace's pale gold sit close on a foe's plate.
-- **Near the 600-line cap**: `combat/hud.ts`, `combat/fighting.ts`, `game/foot.ts`, `worker.ts`, `keeping.ts`,
-  `game.ts`, `gameFrame.ts`, `cityView.ts` and `isleView.ts`.
+- **Near the 600-line cap** (590 or more, under `client/src/`): `heldmap/heldMap.ts`, `game/sea.ts`,
+  `game/seaCombat.ts` and `editor/landEditor.ts` at 600; `game/game.ts` and `prologue/wreckRun.ts` at 599;
+  `prologue/wreckFight.ts`, `ships/fightFeel.ts`, `ships/effects.ts`, `city/cityView.ts`, `prologue/creation.ts` and
+  `combat/fighting.ts`. Split one before growing it.
 - **The forge's records** (#328): the fitted lists file only the cloaks and the Lattice's suit under the roll, though
   every set's roll is published. The forge's `layin.py` lays only the Lattice, so a mirror redraw of other layers is
   laid in by hand. A cloak in a moving move still meets the legs where the rig's leg shapes are thinner than the calves
@@ -530,7 +555,7 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
     crossbow's run: held, one falls back to its own moves; worn at the hip or on the back, it is not drawn.
   - The mirror keeps the run's tars on its releases and the stage on its branch `stage-057759626c5e`.
 - **Foe arrivals' leftovers**: tests that tell a smaller group by its make-up, a test of the airship's roll's sign,
-  the quest guide pointing at a foe still arriving; the scripted pair in the door test loses the heroic raid's last
+  the quest guide pointing at a foe still arriving; the scripted pair in the door test wins the heroic raid at its last
   wave, pinned as it is.
 - **The welcome's live pictures**: the header's 400 Aurem after the stranger's gift, the tracker's first task, a
   starter piece bought at the Weaponsmith and the Character page with it worn. A local room runs (`npm run server`),

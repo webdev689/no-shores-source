@@ -1,5 +1,5 @@
-//! The Atheric weapons' perks the room alone plays, as it plays the verbs (Gear, "Atherics"): what an intrinsic adds
-//! to a blow as it is struck, what a blow that lands or kills sets off, and what each counts.
+//! The Atheric weapons' perks the room alone plays, as it plays the verbs (Gear, "Atherics"): what an Atheric's own
+//! Craft adds to a blow as it is struck, what a blow that lands or kills sets off, and what each counts.
 //!
 //! A leap, a burst, a bite or a shot struck again rides `BlowKind::Spell(CHAIN)`, a number no spell has, rather than a
 //! kind of its own: a spell's blow is already never parried or guarded, passed by a dodge, taken by a shield by its
@@ -66,7 +66,7 @@ pub struct AthericCounts {
 }
 
 impl Room {
-    /// What an Atheric's intrinsic adds to a player's blow as it is struck: Thousand Cuts by a swing's place in its
+    /// What an Atheric's own Craft adds to a player's blow as it is struck: Thousand Cuts by a swing's place in its
     /// foe's row, Call and Answer on the shot that answers, and Swell by its kills while they last. 1 for none.
     pub(crate) fn struck_harder(&self, blow: &Blow, defender: FighterId) -> f64 {
         let Some(found) = self.players.get(&blow.striker) else { return 1.0 };
@@ -278,10 +278,11 @@ impl Room {
         landed && count == THROUGH_SHOTS
     }
 
-    /// A player's shot that struck no one ends Strikethrough's row.
+    /// A player's shot that struck no one ends Strikethrough's row, and a Volley's pair.
     pub(crate) fn shot_missed(&mut self, player: PlayerId) {
         if let Some(found) = self.players.get_mut(&player) {
             found.atheric.through = None;
+            found.crafts.volley = None;
         }
     }
 
@@ -290,7 +291,8 @@ impl Room {
     fn bite(&mut self, blow: &Blow, player: PlayerId) {
         let hand = self.striking(player);
         let Some(found) = self.players.get(&player) else { return };
-        if !found.character.has_drawn_trait("coral_guard", hand) {
+        // Its Craft is the shield's: none with it put away.
+        if !found.character.has_drawn_trait("coral_guard", hand) || !self.weapon_in_hand(player) {
             return;
         }
         let Some(foe) = self.foes.get(&blow.striker) else { return };
@@ -305,8 +307,8 @@ impl Room {
 
     /// One leap, burst, bite or strike again: `raw` of combat's own damage made the player's blow on `foe` by the
     /// Attack of the loadout `hand` against its level, in `element`, judged as a spell's blow is and settled as theirs
-    /// from that loadout, its events telling the fighter it came from. Answers its verdict; none for a foe dead or
-    /// gone.
+    /// from that loadout, its events telling the fighter it came from. Answers its verdict as settled; none for a foe
+    /// dead, gone or set aside (`sets_aside`).
     fn chain(
         &mut self,
         player: PlayerId,
@@ -336,7 +338,7 @@ impl Room {
         self.chain_from = Some(from);
         let verdict = self.judge_now(&blow, how, foe, &then, Some(hand));
         self.chain_from = None;
-        Some(verdict)
+        verdict
     }
 
     /// A player's blow on a foe back in combat's own damage: what it struck with less the power its loadout's Attack

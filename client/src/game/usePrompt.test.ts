@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { UsePrompt, traced } from './usePrompt.ts';
+import { onPhone } from '../player/fingersForTests.ts';
+import { wordsIn } from '../combat/nodes.test.ts';
 
 test('the prompt shows the deed within reach on its keycap, low in the middle, and nothing with none', () => {
   const prompt = new UsePrompt();
@@ -50,3 +52,14 @@ test("a deed held traces a ring round its keycap's edge, clockwise from its top'
   };
   assert.ok(quads(0.5) > quads(null), 'the ring over its bevel');
 });
+
+test('on a phone a deed done by holding wears a Hold cap, and one done by a tap a Tap cap', () =>
+  onPhone(() => {
+    const capOf = (holds: boolean) => {
+      const prompt = new UsePrompt();
+      prompt.showUse({ words: 'Light the lamp', run: () => undefined, holds }, null);
+      return wordsIn(prompt.node({ width: 390, height: 844 })?.children?.[0] ?? null)[0];
+    };
+    assert.equal(capOf(true), 'Hold', 'from the use, whatever its words');
+    assert.equal(capOf(false), 'Tap');
+  }));

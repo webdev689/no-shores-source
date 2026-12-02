@@ -1,7 +1,7 @@
 import { FEEL } from '../combat/attackFeel.ts';
 import { FightBlood, surfacesOf } from '../combat/fightBlood.ts';
 import type { PlayerPlates } from '../combat/playerPlates.ts';
-import { Hud } from '../combat/hud.ts';
+import { Hud, type PhoneArms } from '../combat/hud.ts';
 import type { BannerTone } from '../combat/publicBanner.ts';
 import type { Box as Laid } from '../ui/quads.ts';
 import { abilityPictures } from './artsCards.ts';
@@ -92,6 +92,11 @@ export class FootView {
       };
       return { width: 'grow', height: 'grow', through: true, children: [fading, this.hud.veilAlone()] };
     });
+  }
+
+  /** What a phone's right thumb's buttons wear while the display shows (`Hud.phoneArms`); none while it does not. */
+  get phoneArms(): PhoneArms | null {
+    return this.showing ? this.hud.phoneArms : null;
   }
 
   /** Whether the fight's display shows (on foot), whether a Boss's bar or a public event's banner (its tone) stands

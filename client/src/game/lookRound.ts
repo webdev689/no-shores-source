@@ -6,6 +6,7 @@
 import { playedByTouch } from '../cinema/screen.ts';
 import { BINDS, type Input } from '../player/input.ts';
 import { DUNGEON_MAP } from './dungeonMap/dungeonMap.ts';
+import { PHONE } from '../player/phone.ts';
 import type { Playing } from './gameFrame.ts';
 import { clickedOnLine } from './gameKeys.ts';
 import { gearScreenOpen } from './gearWindow.ts';
@@ -34,15 +35,16 @@ export function listenForLook(
   canvas.addEventListener('click', () => {
     // A click on what the game draws of its interface is the interface's, not a look round; while the menu is open
     // the pointer stays free, though the click comes before the interface has heard where it is.
-    if (input.owed || ui.takesPointer || gearScreenOpen() || clickedOnLine(input.locked)) return;
+    // A phone's finger never locks the pointer: its stick and taps play without it.
+    if (input.owed || PHONE.on || ui.takesPointer || gearScreenOpen() || clickedOnLine(input.locked)) return;
     if (!input.locked && looksRound()) input.lock();
   });
   addEventListener('keydown', (event) => void (event.key !== 'Escape' && (pressed = true)));
   // Each frame: come to look round with nothing over the game, the lock is asked for and owed until it is held. A
-  // pad's player, whose stick looks round, is asked for it only at a press; a touch has no pointer to lock.
+  // pad's player, whose stick looks round, is asked for it only at a press; a touch or a phone has no pointer to lock.
   input.onWindow(() => {
     const looks = !input.covered && looksRound();
-    const came = looks && !looked && !input.locked && !playedByTouch();
+    const came = looks && !looked && !input.locked && !playedByTouch() && !PHONE.on;
     if (came) input.owed = true;
     // Owed where the view no longer looks round (the helm taken), the lock asked is withdrawn, lest it land there.
     if (!looks && input.owed) {

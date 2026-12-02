@@ -4,15 +4,18 @@
 import { placingStrip, propsHere } from './guild/decorPlacing.ts';
 import type { CardAt } from '../player/cards.ts';
 import { type InputFrame, handsFree, pressTakenBy } from '../player/input.ts';
+import { PHONE } from '../player/phone.ts';
+import { mapBand } from '../player/phoneLayout.ts';
 import { continueDialogue, dialogueWaits, speaking } from '../speech/dialogue.ts';
 import { DUNGEON_MAP } from './dungeonMap/dungeonMap.ts';
-import type { HelmMap } from './helmMap.ts';
+import { fingersOnMaps } from './mapFingers.ts';
 import { dungeonHeardAt } from './audio/ambience/dungeonHeard.ts';
 import { BossMoments, clearedFights } from './bossMoments.ts';
 import { musiciansOf } from './audio/music/band.ts';
-import { type Flow, next, READY_WAIT_S } from './flow.ts';
+import { next, READY_WAIT_S } from './flow.ts';
 import type { FrameParts } from './frameParts.ts';
 import { FrameGuard } from '../frameGuard.ts';
+import { FramePace, pacedFrames } from './framePace.ts';
 import { PERF, perfOn, PerfMeter } from '../perfMeter.ts';
 import { autoChosen, heardFrame } from './renderScale.ts';
 import type { Foot } from './foot.ts';
@@ -31,23 +34,16 @@ import { gearTakesKeys } from './gearScreen.ts';
 import { creationOpen } from './prologue/creation.ts';
 import { charactersOpen } from './characters/characterScreen.ts';
 import { greyed, placeWords, type Standing } from './hudLaw.ts';
-import type { LandDrawers } from './landDrawers.ts';
-import type { Landmass } from './landmass.ts';
 import { FIRST_NODE } from './nodes.ts';
 import type { Drawer, Overlay } from './scene.ts';
-import type { Sea } from './sea.ts';
-import type { SeaWord } from './seaWord.ts';
 import { hideSeaHud } from './seaHud.ts';
 import type { SeaShip } from './seaShips.ts';
 import { seaFramer } from './seaFrames.ts';
 import { standingDrawers } from './standingDrawers.ts';
-import type { NodeInfo } from './worldData.ts';
-import { type AfterStory, clearOfEye, heldHud } from './welcome/afterStory.ts';
-import type { Quests } from './quests/quests.ts';
-import type { Lore } from './compendium/lore.ts';
+import { clearOfEye, heldHud } from './welcome/afterStory.ts';
 import type { StoryHost } from './prologue/host.ts';
 import { TOLD_MS } from './tripBack.ts';
-import { type GateWay, gateWay } from './gates.ts';
+import { gateWay } from './gates.ts';
 import { mooredShips, shipsLying } from './moorings.ts';
 import { nodeCardsAt } from './nodeCards.ts';
 import { keeperLit } from './overheadMarks.ts';
@@ -58,43 +54,36 @@ import { drawnWhole, frameDrawn, setBehindVeil, standIns } from '../standIns.ts'
 import { aheadTaken, FRAME_MOST_S, lateSeconds } from './lateTicks.ts';
 import { LOW_HEALTH } from '../combat/lowHealth.ts';
 import { motionReduced } from '../plus/kit.ts';
+import { startPhone } from './phoneNow.ts';
 
-/** What the frames read and change as the game goes: the flow, the mode's own pieces, the open landmass and its
- *  drawers, whether the place behind the veil is ready and how long it has waited, whether the map is wanted, and the
- *  size ships are drawn at this frame. */
-export interface Playing {
-  flow: Flow;
-  foot: Foot | null;
-  sea: Sea | null;
-  /** The held map at the helm, made when it is first asked for. */
-  readonly helmMap: HelmMap;
-  /** The story's last moment, played on foot once it has ended: the stranger's welcome to Overlook. */
-  readonly after: AfterStory;
-  /** The houses' roads, shown once the story and the welcome are past. */
-  readonly quests: Quests;
-  /** The lore found, toasted as each chapter is. */
-  readonly lore: Lore;
-  /** The way through the gate the player stands in, if any. */
-  through: GateWay | null;
-  seaWord: SeaWord | null;
-  landmass: Landmass;
-  /** Every zone of the world, the open landmass's and the rest, which the roads' waypoint is found over. */
-  readonly zones: readonly NodeInfo[];
-  drawers: LandDrawers;
-  ready: boolean;
-  waited: number;
-  /** Why the player is not where their last trip went, shown until `until` (ms, `performance.now`). */
-  told: { readonly words: string; readonly until: number } | null;
-  shipScale: number;
-}
+import type { Playing } from './playing.ts';
+
+export type { Playing } from './playing.ts';
+
+/** How long a phone's menu stands over the view before the world behind it is no longer drawn, seconds: its scrim
+ *  dimmed in and its window come in whole (`windowMotion.ts`). */
+const MENU_OVER_S = 0.45;
 
 /** Starts the frames: one each animation frame, at most one waiting on the GPU while the next is drawn. */
 export function startFrames(parts: FrameParts, playing: Playing): void {
   const { gpu, canvas, hud, input, scene, walker, firstPerson, footView, traffic } = parts;
   const { ui, stack, drain } = parts;
+  // A phone's drawn controls over the HUD, and what a frame on foot offers them.
+  const phone = startPhone(canvas, stack, input);
+  const { offers } = phone;
   let [last, clock, late] = [performance.now(), 0, 0];
+  /** How long a phone's menu has stood over the whole view, seconds: once it has come in, the world is not drawn. */
+  let menuOverS = 0;
+  const worldHidden = (): boolean => menuOverS >= MENU_OVER_S;
   /** Whether the view was in the player's eyes before the land's held map took it there; null while it has not. */
   let eyesBeforeMap: boolean | null = null;
+  fingersOnMaps(
+    canvas,
+    () => playing.helmMap.held,
+    () => playing.flow.mode === 'foot',
+    (x, y) => ui.takes(x, y),
+    stack,
+  );
 
   /** The drawers that stand on the open landmass this frame (`standingDrawers`); none of its own in a passage's
    *  hollow, which stands alone. */
@@ -198,6 +187,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
         playing.quests.moment(scene, bossMoments.turnOf(scene));
     const passed = parts.passages.ways.shot(playing.after.shot(own.shot, seconds));
     const shown = { ...own, shot: bossMoments.shot(passed, clock) };
+    // A phone's next tap is aimed through the shot it sees.
+    PHONE.shot = shown.shot;
     // A public event's beat is the music's moment, its props the drawer's, its steps the tracker's.
     if (shown.sting) parts.music.moment(shown.sting);
     const listener = [walker.player.body.x, walker.player.body.y] as const;
@@ -237,13 +228,16 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       scene.keepClose([body.x, body.y], parts.closeSource, () => undefined);
       scene.keepMiddle([body.x, body.y], parts.closeSource);
     }
-    const viewport = { width: canvas.clientWidth, height: canvas.clientHeight };
+    // On a phone held upright the held map stands between the top's buttons and the thumb stick (`stageOf`).
+    const [width, height] = [canvas.clientWidth, canvas.clientHeight];
+    const viewport = { width, height, band: mapBand(width, height) };
     const mapDraw = helmMap.footFrame(seconds, {
       free: !paused && !here.fallen,
       viewport,
       dpr: canvas.width / Math.max(1, canvas.clientWidth),
       hands: walker.you.dress.outfit.armour.gauntlets ?? null,
-      eyes: walker.inFirstPerson,
+      // A phone keeps its camera behind the player, so its map is raised without waiting for the player's eyes.
+      eyes: walker.inFirstPerson || PHONE.on,
       at: [body.x, body.y],
       heading: walker.player.yaw,
       lit: (glyph) => keeperLit(here.gear?.gear ?? null, glyph, (counter) => playing.quests.wants(counter)),
@@ -366,7 +360,10 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     };
     // Under ground a node (a vein's) stands among the figures, lit by the torches as they are.
     const below = nodes.length > 0 ? { ...shown, figures: [...shown.figures, ...nodes] } : shown;
-    if (here.dungeon) parts.dungeons.draw(here, below, size, clock, fight, hands, more, carried, you);
+    // On a phone under the menu nothing of the world shows: its opaque scrim covers the margin (`screenNode`).
+    if (worldHidden()) {
+      // Not drawn.
+    } else if (here.dungeon) parts.dungeons.draw(here, below, size, clock, fight, hands, more, carried, you);
     else if (underground) parts.dungeons.drawRun(shown, size, clock, fight, parts.eventProps, hands, more, carried);
     else scene.draw(shown.shot, size, clock, seconds, standing(ships, cards, fight), more);
     showStanding(shown.standing, here.fell);
@@ -384,6 +381,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // N raises a map on foot unless a menu is up, the player has fallen or is in a Breach's run, as `openMap` has it:
     // in a dungeon, the dungeon's; in a passage zone, the web's.
     const mapless = paused || here.fallen || (here.run !== null && !here.dungeon && !parts.passages.standsIn());
+    // While the map is up its button stays, to lower it: a phone has no Escape.
+    [offers.map, offers.looking] = [!mapless || looking, looking];
     const placing = placingStrip();
     // Fallen in a Breach, the camera follows the company: its key, naming whom, is shown while anyone may be followed.
     const strip = here.followable !== null ? withFollow(shown.hints, here.followable) : shown.hints;
@@ -394,6 +393,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // nor while she speaks; fallen, it says why not.
     const refused = here.fallen ? refusedWords(FALLEN) : null;
     const leaving = leaveOffered({ paused, sheet: hud.controls.open, map: looking, chat: chatOpen(), speaking: told });
+    offers.leave = leaving;
     if (hud.leaving.frame(controls.held('leave'), leaving, refused, seconds)) parts.leave();
     // The quest's mark gives way to the map, as the fight's display does.
     hud.marks(looking ? [] : quests.marks(shown.shot, viewport, [body.x, body.y], parts.groundAt));
@@ -412,7 +412,10 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     return here.mapless || (scene.closeReady(body.x, body.y) && playing.drawers.ready());
   };
 
-  const seaFrame = seaFramer(parts, playing, { clock: () => clock, toldNow, standing, showStanding, outOfRun });
+  const seaFrame = seaFramer(parts, playing, {
+    ...{ clock: () => clock, toldNow, standing, showStanding, outOfRun },
+    hidden: worldHidden,
+  });
 
   /** A frame of the story; once it ends, the player arrives at Overlook's social space in their own dress, the stranger
    *  with them if they played it through. */
@@ -422,7 +425,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     seconds: number,
     size: { width: number; height: number },
   ) => {
-    host.padFrame(input.padAlone, seconds);
+    host.padFrame({ pad: input.padAlone, touch: input.touchAlone }, seconds);
     const left = host.frame(controls, seconds, size);
     // The story's player rides no horse and is told nothing of one: a press there is dropped with nothing said.
     walker.takeNoHorse();
@@ -452,26 +455,30 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
   /** The GPU's work for the frame drawn last. */
   let inFlight = Promise.resolve();
   const guard = new FrameGuard();
+  const pace = new FramePace();
   const meter = new PerfMeter(gpu.device, perfOn(location.search));
   PERF.current = meter;
-  const frame = (now: number) => {
+  // A phone saving its battery skips the browser's frames between those it draws (`framePace.ts`).
+  const frame = pacedFrames(pace, (now, next) => {
     meter.start(now, autoChosen());
     guard.run(() => step(now));
     const taken = meter.end();
-    heardFrame(taken.intervalMs, taken.gpuMs);
+    heardFrame(taken.intervalMs / pace.beats, taken.gpuMs, pace.beats > 1);
     // At most one frame waits on the GPU while the next is drawn, so a GPU that falls behind slows the frames.
     const previous = inFlight;
     inFlight = gpu.device.queue.onSubmittedWorkDone();
-    const again = () => requestAnimationFrame(frame);
+    const again = () => requestAnimationFrame(next);
     void previous.then(again, again);
-  };
+  });
   const step = (now: number) => {
+    phone.step();
     const elapsed = (now - last) / 1000;
     const seconds = Math.min(FRAME_MOST_S, elapsed);
     late = lateSeconds(elapsed);
     last = now;
     clock += seconds + aheadTaken();
     drain.step(seconds);
+    menuOverS = PHONE.on && gearScreenOpen() ? menuOverS + seconds : 0;
     const windowUp = gearTakesKeys() || creationOpen() || charactersOpen() || socialUp();
     // The open chat's field has the keys as a window's would, and the pad plays nothing of the game's under it.
     const covered = socialUp() || chatOpen();
@@ -490,6 +497,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
           : covered && 'menu';
     input.window(top || null);
     input.context = playing.flow.mode === 'story' && parts.story ? parts.story.context : contextOf(playing);
+    phone.before();
     const read = withoutTaken(input.frame());
     hud.controls.frame(seconds, input.padButtons);
     // A line of the dialogue box that waits for a press takes Continue's: moved on, it is heard by no other control.
@@ -515,6 +523,20 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       else if (shown?.mode === 'passing') settled = passingFrame(controls, seconds, size);
     });
     settled &&= placed;
+    const story = shown?.mode === 'story' && parts.story ? parts.story : null;
+    const onFoot = shown?.mode === 'foot';
+    const seen = { hud, walker, shot: PHONE.shot, groundAt: parts.groundAt, covered: top !== false };
+    phone.show(
+      {
+        ...seen,
+        speaking: dialogueWaits(),
+        story: story && { playing: story.wantsPointer || story.context === 'fight' },
+        arms: footView.phoneArms,
+        follow: onFoot && (foot?.followable ?? null) !== null,
+        using: onFoot ? (foot?.using ?? null) : null,
+      },
+      onFoot,
+    );
     // Only on foot is there a place to leave: a hold under way goes with the place it was begun in.
     if (shown?.mode !== 'foot') hud.leaving.frame(false, false, null, seconds);
     parts.ambience.frame(seconds);

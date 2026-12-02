@@ -7,6 +7,8 @@ import { HOURGLASS_SVG, bannerSvg } from '../plus/journalArt.ts';
 import { roomNow } from '../sky/worldClock.ts';
 import type { Child, Node } from '../ui/node.ts';
 import type { Interface } from '../ui/ui.ts';
+import { PHONE } from '../player/phone.ts';
+import { MARK_SIDE, markWell } from './accountMark.ts';
 import type { ThisWeek } from './activityWords.ts';
 import { payOf, serves } from './bountyBoard.ts';
 import { athericCardNode, athericCards } from './passages/athericBounty.ts';
@@ -129,12 +131,17 @@ export class Journal {
       id: HOURGLASS,
       press: true,
       label: this.down ? 'Timers: close' : 'Timers',
-      role: 'well',
-      width: MARK_PX,
-      height: MARK_PX,
+      // On a phone in the account mark's own round well, so the top line's mark keeps one form.
+      ...(PHONE.on
+        ? { picture: markWell(lit), width: MARK_SIDE, height: MARK_SIDE }
+        : {
+            role: 'well' as const,
+            width: MARK_PX,
+            height: MARK_PX,
+            ...(lit && { outline: { width: 1, colour: INK.brass } }),
+          }),
       alignX: 'center',
       alignY: 'center',
-      ...(lit && { outline: { width: 1, colour: INK.brass } }),
       children: [
         {
           width: 27,

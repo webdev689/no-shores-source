@@ -31,6 +31,8 @@ const HEAD_FONT = `500 15px ${FACE}`;
  *  between its columns, the bar's line, the longest bar, and the most rows a column holds. */
 const TABLE = { padding: 8, head: 22, row: 20, glyph: 2 * GLYPH_HALF, gap: 6, columnGap: 14, bar: 18, longest: 72 };
 const ROWS_A_COLUMN = 7;
+/** The most rows a column holds on a phone, whose table stands wider and shorter on its small parchment. */
+export const PHONE_ROWS = 4;
 /** The lengths the bar may stand for, metres. */
 const BAR_LENGTHS = [5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000];
 
@@ -63,9 +65,9 @@ export function tableRows(
   return [...rows, ...loss, ...lines, { glyph: 'you', word: 'You', group: playersGroup }, ...dots];
 }
 
-/** The rows in each column: `ROWS_A_COLUMN` at most to a column, a group begun in a column of its own where the
- *  column it would join could not hold it whole, and broken only where it is longer than a column. */
-const columnsOf = (rows: readonly TableRow[]): TableRow[][] => {
+/** The rows in each column: `most` at most to a column (`ROWS_A_COLUMN` unless said), a group begun in a column of its
+ *  own where the column it would join could not hold it whole, and broken only where it is longer than a column. */
+const columnsOf = (rows: readonly TableRow[], most = ROWS_A_COLUMN): TableRow[][] => {
   const columns: TableRow[][] = [[]];
   const groups: TableRow[][] = [];
   for (const row of rows) {
@@ -75,30 +77,31 @@ const columnsOf = (rows: readonly TableRow[]): TableRow[][] => {
   }
   for (const group of groups) {
     let current = columns.at(-1) ?? [];
-    if (current.length && current.length + group.length > ROWS_A_COLUMN) columns.push((current = []));
+    if (current.length && current.length + group.length > most) columns.push((current = []));
     for (const row of group) {
-      if (current.length >= ROWS_A_COLUMN) columns.push((current = []));
+      if (current.length >= most) columns.push((current = []));
       current.push(row);
     }
   }
   return columns.filter((column) => column.length);
 };
 
-/** The table's width and height, units, as `painter` measures its words. */
+/** The table's width and height, units, as `painter` measures its words, at most `most` rows to a column. */
 export function tableSize(
   painter: Painter,
   name: string,
   rows: readonly TableRow[],
   bar = true,
+  most = ROWS_A_COLUMN,
 ): { width: number; height: number } {
   painter.font = KEY_FONT;
-  const columns = columnsOf(rows).map((column) =>
+  const columns = columnsOf(rows, most).map((column) =>
     Math.max(...column.map((row) => TABLE.glyph + TABLE.gap + painter.measureText(row.word).width)),
   );
   const body = columns.reduce((sum, width) => sum + width, 0) + TABLE.columnGap * (columns.length - 1);
   painter.font = HEAD_FONT;
   const head = painter.measureText(name).width;
-  const tallest = Math.max(...columnsOf(rows).map((column) => column.length));
+  const tallest = Math.max(...columnsOf(rows, most).map((column) => column.length));
   return {
     width: Math.ceil(TABLE.padding * 2 + Math.max(body, head, TABLE.longest + 40)),
     height: TABLE.padding * 2 + TABLE.head + tallest * TABLE.row + (bar ? TABLE.bar : 0),
@@ -149,6 +152,8 @@ export function paintTable(
     readonly name: string;
     readonly rows: readonly TableRow[];
     readonly bar: { metres: number; units: number } | null;
+    /** The most rows to a column. */
+    readonly most?: number;
   },
 ): void {
   const { box } = place;
@@ -174,7 +179,7 @@ export function paintTable(
   painter.font = KEY_FONT;
   painter.textAlign = 'left';
   let left = TABLE.padding;
-  for (const column of columnsOf(ask.rows)) {
+  for (const column of columnsOf(ask.rows, ask.most)) {
     column.forEach((row, index) => {
       const y = TABLE.padding + TABLE.head + TABLE.row * (index + 0.5);
       painter.save();
