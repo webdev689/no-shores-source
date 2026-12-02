@@ -131,6 +131,12 @@ fn a_stair_leaves_a_bodys_room_before_its_foot_where_its_room_is_long_enough() {
     let inner = [room.zs[0] + INSET_M + LINING_M, room.zs[1] - INSET_M - LINING_M];
     let before = if stair.way > 0.0 { stair.start - inner[0] } else { inner[1] - stair.start };
     assert!((before - FOOT_ROOM_M).abs() < 1e-9, "{before} m before its foot");
+    // A plan of two storeys runs its main wing `STAIR_ROOM_M` at least: enough for the whole foot room.
+    let least = town::plans::STAIR_ROOM_M;
+    let stair = stair_of(&Room { xs: [-least / 2.0, least / 2.0], zs: [-2.5, 2.5], ..room }, &[]);
+    let before =
+        if stair.way > 0.0 { stair.start + least / 2.0 } else { least / 2.0 - stair.start } - INSET_M - LINING_M;
+    assert!((before - FOOT_ROOM_M).abs() < 1e-9, "{least} m: {before} m before its foot");
     // A room too short for it keeps what it can: 7 m along its stair leaves less floor before the foot and a metre past
     // the top; 6 m leaves the least, its run still within the lining.
     for (long, least) in [(7.0, false), (6.0, true)] {

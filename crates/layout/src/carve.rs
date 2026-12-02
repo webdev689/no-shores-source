@@ -233,8 +233,7 @@ pub fn carve(
     let heights = levels.iter().any(|&level| level > 0.0);
     let basins: Vec<Basin> = areas
         .iter()
-        .zip(levels)
-        .map(|(area, &level)| {
+        .map(|area| {
             // With heights, a gate stands in a cleft of the rock its palisade runs across, not a bowl it stands in.
             if heights && area.kind == AreaKind::Gate {
                 return Basin {
@@ -246,7 +245,7 @@ pub fn carve(
             let basin = basin(area, seating, paths, water, &mut draw);
             // With heights, a hamlet's blocks step up its hillside on terraces of their own.
             if heights && area.kind == AreaKind::Hamlet {
-                return Basin { terraces: crate::hamlets::steps(area, seating, paths, (level, rise, seed)), ..basin };
+                return Basin { terraces: crate::hamlets::steps(area, seating), ..basin };
             }
             basin
         })

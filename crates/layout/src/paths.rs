@@ -87,9 +87,10 @@ pub const STEPPED: f64 = 0.7;
 /// How far inside the claim a path keeps, metres.
 pub(crate) const EDGE_KEEP_M: f64 = 14.0;
 
-/// The cells a body cannot path through: what stands there (a building), or lies past the claim's edge.
+/// The cells a body cannot path through: what stands there (a building), or lies past the claim's edge; and those no
+/// way enters even by its ends' yards, a hamlet's terraces raised over its own floor.
 #[derive(Debug, Clone)]
-pub struct Blocked(pub Vec<bool>);
+pub struct Blocked(pub Vec<bool>, pub Vec<bool>);
 
 /// How far round what stands a cell is still blocked, metres: a way keeps a metre off a wall, a stake or a large prop.
 pub const KEEP_OFF_M: f64 = 1.0;
@@ -123,6 +124,7 @@ pub fn find(
         at == goal
             || at == start
             || ((!blocked.0[at] || by_end(at))
+                && !blocked.1[at]
                 && field.inside[at] >= EDGE_KEEP_M
                 && matches!(field.water[at], Water::Dry | Water::River)
                 && field.slope[at] <= 1.2)
@@ -546,9 +548,15 @@ mod tests {
             inside: vec![1e6; count],
             seaward: [0.0, -1.0],
         };
-        let cells =
-            find(&field, [[-120.0, 30.0], [120.0, -30.0]], 0.3, &vec![false; count], &Blocked(vec![false; count]), 7)
-                .expect("a way is found");
+        let cells = find(
+            &field,
+            [[-120.0, 30.0], [120.0, -30.0]],
+            0.3,
+            &vec![false; count],
+            &Blocked(vec![false; count], vec![false; count]),
+            7,
+        )
+        .expect("a way is found");
         assert!(cells.iter().any(|&at| field.water[at] == Water::River), "it steps into the river");
         assert_eq!(crossings(&field, &cells).len(), 1, "and its one crossing is found");
     }

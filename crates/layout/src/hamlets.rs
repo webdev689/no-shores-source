@@ -3,9 +3,9 @@
 //! that street onto it; the spine, its houses and its green stay at the hamlet's own floor.
 
 use crate::areas::Area;
-use crate::basins::{RAMP_HALF_M, TERRACE_EDGE_M, off_ways};
+use crate::basins::{RAMP_HALF_M, TERRACE_EDGE_M};
 use crate::field::distance;
-use crate::paths::{Path, Tier, off_line, segments_apart};
+use crate::paths::{Tier, off_line, segments_apart};
 use crate::seat::{Seated, Seating};
 use land::sculpts::WANDER;
 use town::grown::WayKind;
@@ -175,13 +175,22 @@ fn plan_lanes(ways: &Ways, houses: &[(usize, &Seated)], rise: f64, step_of: &dyn
     lanes
 }
 
-/// Whether capsules would raise the land 4 m round a house, where its doors open, more than `RAISED_MOST_M`: a raised
-/// floor's edge wanders out past its half as the land's does.
+/// Whether capsules would raise the land 4 m round a house, where its doors open, more than `RAISED_MOST_M`: read
+/// along the edge of its turned box grown by `DOORS_M`, a metre apart at most. A raised floor's edge wanders out past
+/// its half as the land's does.
 fn raises(house: &Seated, capsules: &[[f64; 7]], rise: f64) -> bool {
-    let [west, north, east, south] = house.footprint;
-    let (west, north, east, south) = (west - DOORS_M, north - DOORS_M, east + DOORS_M, south + DOORS_M);
-    (0..9).any(|at| {
-        let at = [west + (east - west) * f64::from(at % 3) / 2.0, north + (south - north) * f64::from(at / 3) / 2.0];
+    let (_, _, half) = house.frame();
+    let [across, deep] = [half[0] + DOORS_M, half[1] + DOORS_M];
+    let ring = [[-across, -deep], [across, -deep], [across, deep], [-across, deep]];
+    let edge = (0..4).flat_map(|side| {
+        let (from, to) = (ring[side], ring[(side + 1) % 4]);
+        let steps = distance(from, to).ceil().max(1.0);
+        (0..steps as u32).map(move |step| {
+            let share = f64::from(step) / steps;
+            [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share]
+        })
+    });
+    edge.map(|local| house.world(local)).any(|at| {
         capsules.iter().any(|&[x1, y1, x2, y2, reach, from, to]| {
             let (along, off) = along_line(&[[x1, y1], [x2, y2]], at);
             let share = from + (to - from) * along / distance([x1, y1], [x2, y2]).max(1e-9);
@@ -197,40 +206,19 @@ fn on_lane(lane: &Lane, line: &[[f64; 2]], house: &Seated) -> (bool, bool) {
     (along.iter().all(|&at| at >= lane.top), along.iter().all(|&at| at <= lane.foot))
 }
 
-/// The houses of a hamlet seated on a massif `rise` metres high that give way to its lanes' ramps and terraces, by
-/// their origins: a lane's own that stands neither on its terrace nor down before its ramp, and every house staying
-/// down whose doors' ground a ramp or a terrace would raise (`compose` seats the hamlet again without them).
+/// A hamlet's lanes that step up, where the brief asks for heights, and the houses that give way to them, by their
+/// origins (`compose` seats the hamlet again without them): each lane steps up onto a terrace of its own a step over
+/// the spine it leaves (`plan_lanes`). A lane whose terrace would reach the spine stays down with its houses. A lane's
+/// own house beside its ramp gives way, and so does any other whose doors' ground a ramp or a terrace raises; a lane
+/// that stays down keeps all of its houses. Its level, a share of the massif's height (the hamlet's `level` and its
+/// step), rolls with the massif (`rise` metres high, of a `seed`), so a lane steps up no higher than keeps that roll
+/// round each of its houses within `ROLL_MOST_M`.
 #[must_use]
-pub(crate) fn left_out(area: &Area, seating: &Seating, rise: f64) -> Vec<[f64; 2]> {
-    let ways = ways_of(area, seating);
-    let houses = houses_of(area, seating, &ways);
-    let lanes = plan_lanes(&ways, &houses, rise, &|_| HAMLET_STEP);
-    houses
-        .iter()
-        .filter(|(way, house)| {
-            let own = lanes.iter().find(|lane| lane.way == *way).map(|lane| on_lane(lane, &ways[*way].2, house));
-            match own {
-                Some((true, _)) => false,
-                Some((false, false)) => true,
-                _ => lanes.iter().any(|lane| raises(house, &lane.ramps, rise) || raises(house, &lane.strips, rise)),
-            }
-        })
-        .map(|(_, house)| [house.at[0], house.at[1]])
-        .collect()
-}
-
-/// A hamlet's terraces where the brief asks for heights: each lane steps up onto a terrace of its own a step over the
-/// spine it leaves (`plan_lanes`), its houses on it. A lane any way of the layout runs into, whose terrace would reach
-/// the spine, or whose ramp or terrace would raise the ground round a house that stays on the plaza's floor, stays
-/// there with its houses. Its level, a share of the massif's height (the hamlet's `level` and its step), rolls with the
-/// massif (`rise` metres high, of a `seed`), so a lane steps up no higher than keeps that roll round each of its houses
-/// within `ROLL_MOST_M`.
-pub(crate) fn steps(
+pub(crate) fn plan(
     area: &Area,
     seating: &Seating,
-    paths: &[Path],
     (level, rise, seed): (f64, f64, u32),
-) -> Vec<[f64; 7]> {
+) -> (Vec<[f64; 7]>, Vec<[f64; 2]>) {
     let ways = ways_of(area, seating);
     let houses = houses_of(area, seating, &ways);
     let step_of = |own: &[&Seated]| {
@@ -238,43 +226,38 @@ pub(crate) fn steps(
         HAMLET_STEP.min(ROLL_MOST_M / rolls.fold(1e-9, f64::max) - level)
     };
     let spine = ways.iter().filter(|(kind, ..)| *kind != WayKind::Lane);
-    let mut lanes: Vec<Lane> = plan_lanes(&ways, &houses, rise, &step_of)
+    let lanes: Vec<Lane> = plan_lanes(&ways, &houses, rise, &step_of)
         .into_iter()
         .filter(|lane| {
-            // No way of the layout into it or its ramp, nor the spine under its edge.
-            let line = &ways[lane.way].2;
             lane.strips.iter().all(|&[x1, y1, x2, y2, reach, ..]| {
-                off_ways(paths, [x1, y1], [x2, y2], reach)
-                    && spine.clone().all(|(_, width, other)| {
-                        other.windows(2).all(|their| {
-                            segments_apart([[x1, y1], [x2, y2]], [their[0], their[1]])
-                                > reach + TERRACE_EDGE_M + width / 2.0
-                        })
+                spine.clone().all(|(_, width, other)| {
+                    other.windows(2).all(|their| {
+                        segments_apart([[x1, y1], [x2, y2]], [their[0], their[1]])
+                            > reach + TERRACE_EDGE_M + width / 2.0
                     })
-            }) && stretch(line, lane.foot, lane.top)
-                .windows(2)
-                .all(|pair| off_ways(paths, pair[0], pair[1], RAMP_HALF_M))
+                })
+            })
         })
         .collect();
-    // No house that stays on the plaza's floor has its doors' ground raised: a lane that would stays down with its
-    // houses, until none does.
-    loop {
-        let before = lanes.len();
-        let down: Vec<&Seated> = houses
-            .iter()
-            .filter(|(way, house)| {
-                lanes.iter().find(|lane| lane.way == *way).is_none_or(|lane| !on_lane(lane, &ways[*way].2, house).0)
-            })
-            .map(|(_, house)| *house)
-            .collect();
-        lanes.retain(|lane| {
-            down.iter().all(|house| !raises(house, &lane.ramps, rise) && !raises(house, &lane.strips, rise))
-        });
-        if lanes.len() == before {
-            break;
-        }
-    }
-    lanes.into_iter().flat_map(|lane| lane.ramps.into_iter().chain(lane.strips)).collect()
+    let out = houses
+        .iter()
+        .filter(|(way, house)| {
+            match lanes.iter().find(|lane| lane.way == *way).map(|lane| on_lane(lane, &ways[*way].2, house)) {
+                Some((true, _)) => false,
+                Some((false, false)) => true,
+                _ => lanes.iter().any(|lane| raises(house, &lane.ramps, rise) || raises(house, &lane.strips, rise)),
+            }
+        })
+        .map(|(_, house)| [house.at[0], house.at[1]])
+        .collect();
+    (lanes.into_iter().flat_map(|lane| lane.ramps.into_iter().chain(lane.strips)).collect(), out)
+}
+
+/// A hamlet's terraces as `plan` laid them when it was seated (`Seating::terraces`), the layout's ways walled off them
+/// (`clearing::blocked_by`).
+#[must_use]
+pub(crate) fn steps(area: &Area, seating: &Seating) -> Vec<[f64; 7]> {
+    seating.terraces.iter().filter(|(hamlet, _)| *hamlet == area.at).map(|&(_, terrace)| terrace).collect()
 }
 
 /// How far the massif's height rolls from its lowest to its highest round a building's footprint, `DOORS_M` past it,
@@ -294,6 +277,88 @@ fn roll_round([west, north, east, south]: [f64; 4], rise: f64, seed: u32) -> f64
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A hamlet round the origin: a spine along x, a lane south off it, and a house of the plan library at each point.
+    fn hamlet(houses: &[[f64; 2]], beside: bool) -> (Area, Seating) {
+        use town::grown::{Way, WayKind};
+        let area = Area {
+            kind: crate::brief::AreaKind::Hamlet,
+            name: "Saltgrass".to_owned(),
+            at: [0.0, 0.0],
+            radius: 150.0,
+            leads_to: None,
+            crosses: false,
+        };
+        let way = |kind, width, points: &[[f64; 2]]| Way {
+            kind,
+            width,
+            points: points.iter().map(|&[x, y]| [x, y, 0.0]).collect(),
+        };
+        let mut ways = vec![
+            way(WayKind::Street, 6.0, &[[-140.0, 0.0], [140.0, 0.0]]),
+            way(WayKind::Lane, 3.5, &[[0.0, 4.0], [0.0, 120.0]]),
+        ];
+        if beside {
+            // Another street 20 m along the lane, where its terrace would reach.
+            ways.push(way(WayKind::Street, 6.0, &[[22.0, 10.0], [22.0, 120.0]]));
+        }
+        let house = |[x, y]: [f64; 2]| Seated {
+            model: town::plan_library::FIRST_PLAN_ID,
+            at: [x, y, 10.0],
+            yaw: 0.0,
+            building: true,
+            footprint: [x - 4.0, y - 4.4, x + 4.0, y + 4.4],
+            kind: "house".to_owned(),
+            open: true,
+            grounded: false,
+        };
+        (area, Seating { ways, buildings: houses.iter().copied().map(house).collect(), ..Seating::default() })
+    }
+
+    #[test]
+    fn a_lane_that_stays_down_keeps_the_houses_beside_its_ramp() {
+        // A house beside where the lane would ramp (20 m to 33 m along it), and two on the terrace past it.
+        let houses = [[7.0, 30.0], [7.0, 60.0], [-7.0, 80.0]];
+        let (area, free) = hamlet(&houses, false);
+        let (terraces, out) = plan(&area, &free, (0.0, 30.0, 1));
+        assert!(!terraces.is_empty(), "the lane steps up");
+        assert_eq!(out, [[7.0, 30.0]], "the house beside its ramp gives way");
+        // Another street under where its terrace would stand: the lane stays down, and every house stands.
+        let (area, crossed) = hamlet(&houses, true);
+        let (terraces, out) = plan(&area, &crossed, (0.0, 30.0, 1));
+        assert!(terraces.is_empty() && out.is_empty(), "{terraces:?} {out:?}");
+    }
+
+    #[test]
+    fn a_strip_by_a_hall_raises_its_doors_ground_between_the_corners() {
+        // The largest hall of the library, its door's ground read along its whole turned edge.
+        let library = town::plans_library();
+        let hall = library
+            .entries
+            .iter()
+            .filter(|entry| entry.kind == town::kinds::Kind::Palace)
+            .max_by_key(|entry| entry.size)
+            .expect("a palace");
+        let at = [0.0, 0.0];
+        let house = Seated {
+            model: hall.id,
+            at: [at[0], at[1], 10.0],
+            yaw: 30.0,
+            building: true,
+            footprint: [-20.0, -20.0, 20.0, 20.0],
+            kind: "palace".to_owned(),
+            open: true,
+            grounded: false,
+        };
+        let (_, _, half) = house.frame();
+        assert!(2.0 * half[0] > 12.0, "wider than a 3x3 grid's spacing: {half:?}");
+        // A short strip just past its doors' ground, a quarter of the way along one side: between a 3x3 grid's points.
+        let [x, y] = house.world([half[0] / 2.0, -(half[1] + DOORS_M + 2.5)]);
+        let strip = [x, y, x, y, 0.5, 0.1, 0.1];
+        assert!(raises(&house, &[strip], 30.0));
+        let [x, y] = house.world([half[0] / 2.0, -(half[1] + DOORS_M + 4.0)]);
+        assert!(!raises(&house, &[[x, y, x, y, 0.5, 0.1, 0.1]], 30.0), "one past its reach does not");
+    }
 
     #[test]
     fn a_line_is_measured_and_cut_along_its_length() {

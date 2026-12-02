@@ -13,11 +13,11 @@ pub enum AreaKind {
     Landing,
     /// Where an instance is entered from its patrol area's gate.
     Entrance,
-    /// A few town blocks of houses, a tavern and a shop or a temple.
+    /// A village grown along its ground: its street, its green and its lanes, its houses, tavern, shop and temple.
     Hamlet,
     /// A farmstead and its fields.
     Farm,
-    /// A ruin's town block.
+    /// A ruin grown at the end of its path.
     Ruin,
     /// A castle keep standing alone: an outpost.
     Keep,
@@ -67,7 +67,7 @@ pub enum AreaKind {
 pub struct AreaBrief {
     pub kind: AreaKind,
     pub name: String,
-    /// How many town blocks a hamlet stands, 1 to 4.
+    /// How large a hamlet is, 1 to 4: its reach grows with it, and a larger one grows lanes.
     #[serde(default)]
     pub blocks: Option<u8>,
     /// Where its brief asks for heights, its floor's level in hundredths of the massif's height, in place of its

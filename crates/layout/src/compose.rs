@@ -106,17 +106,21 @@ fn site_of(area: &Area, kind: Settlement, neighbours: &[[f64; 2]], (toward, look
     }
 }
 
+/// Where the brief asks for heights: the massif's height, metres, each area's level and the layout's seed.
+pub type Heights<'a> = (f64, &'a [f64], u32);
+
 /// Grows and stands every area's village, an area at a time in the order placed, into one seating. An area standing a
 /// module (`moduled`) grows none; `links` are the layout's paths to be, and `look` its buildings' by its climate.
-/// Where the brief asks for heights (a massif `heights` metres high), a hamlet's lanes ramp up onto terraces of their
-/// own (`hamlets`), and no house stands across a terrace's edge or beside a ramp's rise.
+/// Where the brief asks for heights (a massif so many metres high, each area's level and the layout's seed), a hamlet's
+/// lanes ramp up onto terraces of their own (`hamlets::plan`), and no house stands across a terrace's edge or beside a
+/// ramp's rise.
 #[must_use]
 pub fn stand(
     areas: &[Area],
     (links, moduled): (&[(usize, usize, Tier)], &[bool]),
     book: &Book,
     (ground, field): (&Ground, &Field),
-    (look, heights): (Look, Option<f64>),
+    (look, heights): (Look, Option<Heights>),
 ) -> Seating {
     let section: Vec<bool> =
         (0..field.columns * field.rows).map(|at| field.claimed[at] && field.inside[at] >= 12.0).collect();
@@ -132,14 +136,15 @@ pub fn stand(
         let site = site_of(area, kind, &neighbours(areas, links, number), (middle, look));
         let town = town::grown::grow(&site, &held, |_| District::Residential);
         // With heights a hamlet's lanes step up: the houses its lanes' ramps and terraces would stand across give way.
-        let out = match heights.filter(|_| kind == Settlement::Hamlet) {
-            Some(rise) => {
+        let (terraces, out) = match heights.filter(|_| kind == Settlement::Hamlet) {
+            Some((rise, levels, seed)) => {
                 let mut first = Seating::default();
                 seat(&mut first, (book, &town), ground, (field, &section), &|_| true);
-                crate::hamlets::left_out(area, &first, rise)
+                crate::hamlets::plan(area, &first, (levels.get(number).copied().unwrap_or(0.0), rise, seed))
             }
-            None => Vec::new(),
+            None => (Vec::new(), Vec::new()),
         };
+        seating.terraces.extend(terraces.into_iter().map(|terrace| (area.at, terrace)));
         let keep = |building: &town::grown::Building| !out.contains(&[building.at[0], building.at[1]]);
         seat(&mut seating, (book, &town), ground, (field, &section), &keep);
     }

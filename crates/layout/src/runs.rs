@@ -107,9 +107,13 @@ const DOOR_OUT_M: f64 = 4.0;
 const BACKED_M: f64 = 40.0;
 /// The headings tried from each area.
 const HEADINGS: u32 = 24;
+/// How many variants of a line the finer pass tries at each heading.
+const FINER_VARIANTS: i64 = 6;
 
 /// The runs a brief asks for, each where its line first fits and its door leads into rock the section does not close
-/// round; one no line fits is left out.
+/// round; one no line fits is left out. Each area is tried at `HEADINGS` headings and 3 variants of the line at each;
+/// where none fits, a finer pass tries the headings between those and more variants, the first pass's tries and draws
+/// kept as they are.
 #[must_use]
 pub fn find(setting: &Setting, wanted: &[RunBrief], seed: u32) -> Vec<Run> {
     let mut taken: Vec<[f64; 7]> = setting.taken.to_vec();
@@ -126,31 +130,42 @@ pub fn find(setting: &Setting, wanted: &[RunBrief], seed: u32) -> Vec<Run> {
         starts.sort_by(|&first, &second| {
             used[first].cmp(&used[second]).then(draw(&[first as i64]).total_cmp(&draw(&[second as i64])))
         });
-        let fits = starts.iter().find_map(|&start| {
-            (0..HEADINGS).find_map(|heading| {
-                let turn =
-                    std::f64::consts::TAU * (f64::from(heading) / f64::from(HEADINGS) + draw(&[start as i64, -1]));
-                let (sine, cosine) = land::exact::sin_cos(turn);
-                let mouth = mouth_of(setting, &setting.areas[start], [sine, -cosine])?;
-                (0..3).find_map(|variant| {
-                    // An open run leaves its area at the level its floor stands at, raised or not; a building run
-                    // keeps to the land's own level, its entry (a keep's gate, an undercroft's chapel and stair, a
-                    // mine's mouth) built for it, and a ramp is cut down to its mouth through a raised floor. A
-                    // ledge climbs most of the massif from where it starts.
-                    let base = setting.bare.floor_share(mouth[0], mouth[1]);
-                    if brief.kind == RunKind::Ledge && end_level(setting.rise) - base < LEDGE_CLIMBS {
-                        return None;
-                    }
-                    let run = shaped(brief, (start, mouth, base), [sine, -cosine], setting.rise, &|key| {
-                        draw(&[start as i64, i64::from(heading), variant, key])
-                    });
-                    let open = (1..=4)
-                        .all(|step| !islands.hold(ahead(run.door, run.facing, BACKED_M * f64::from(step) / 4.0)));
-                    (open && fits(setting, &run, &taken)).then_some((start, run))
+        // A heading in half steps of the first pass's (even ones its own), and the variants tried there.
+        let attempt = |start: usize, half_step: u32, variants: std::ops::Range<i64>| {
+            let fraction = f64::from(half_step) / f64::from(2 * HEADINGS);
+            let turn = std::f64::consts::TAU * (fraction + draw(&[start as i64, -1]));
+            let (sine, cosine) = land::exact::sin_cos(turn);
+            let mouth = mouth_of(setting, &setting.areas[start], [sine, -cosine])?;
+            // The first pass's headings keep their draws; the finer pass's between them draw their own.
+            let key = if half_step.is_multiple_of(2) { i64::from(half_step / 2) } else { i64::from(half_step) + 1000 };
+            variants.into_iter().find_map(|variant| {
+                // An open run leaves its area at the level its floor stands at, raised or not; a building run keeps
+                // to the land's own level, its entry (a keep's gate, an undercroft's chapel and stair, a mine's
+                // mouth) built for it, and a ramp is cut down to its mouth through a raised floor. A ledge climbs
+                // most of the massif from where it starts.
+                let base = setting.bare.floor_share(mouth[0], mouth[1]);
+                if brief.kind == RunKind::Ledge && end_level(setting.rise) - base < LEDGE_CLIMBS {
+                    return None;
+                }
+                let run = shaped(brief, (start, mouth, base), [sine, -cosine], setting.rise, &|draw_key| {
+                    draw(&[start as i64, key, variant, draw_key])
+                });
+                let open =
+                    (1..=4).all(|step| !islands.hold(ahead(run.door, run.facing, BACKED_M * f64::from(step) / 4.0)));
+                (open && fits(setting, &run, &taken)).then_some((start, run))
+            })
+        };
+        let first =
+            || starts.iter().find_map(|&start| (0..HEADINGS).find_map(|heading| attempt(start, 2 * heading, 0..3)));
+        let finer = || {
+            starts.iter().find_map(|&start| {
+                (0..2 * HEADINGS).find_map(|half_step| {
+                    let variants = if half_step.is_multiple_of(2) { 3..FINER_VARIANTS } else { 0..FINER_VARIANTS };
+                    attempt(start, half_step, variants)
                 })
             })
-        });
-        if let Some((start, run)) = fits {
+        };
+        if let Some((start, run)) = first().or_else(finer) {
             used[start] += 1;
             taken.extend(capsules(&run, HALF_M));
             found.push(run);
