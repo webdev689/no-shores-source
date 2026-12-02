@@ -371,6 +371,7 @@ export class Foot {
     // Widow's Walk's lamp, door and fires, and its banner near the light (`widowsWalk.ts`).
     const shownPublic = this.walkView.over(zone, fight.public?.marks ?? [], feet, floor);
     const [{ facing, mounted }, boosting] = [walker.player, body.boosting ?? 0];
+    const lines = this.fishing.world(shot.eye, clock, this.fishing.ownTip, false);
     const marks = effects.marks(fight, seconds, {
       eye: shot.eye,
       blocks: this.boxes,
@@ -380,7 +381,7 @@ export class Foot {
       groundAt,
       sea,
       drawn: { foes: foes.placed, others: this.otherPlayers.placed },
-      more: dropped.marks,
+      more: [...dropped.marks, ...lines.marks],
       riders: [{ id: fight.player, feet, facing, mounted, boosting }, ...ridersOf(others, fight.others)],
     });
     const told = (this.standing.kind === 'dead' && this.standing.told) || this.fell !== null;
@@ -488,7 +489,7 @@ export class Foot {
     const hints = keysShown(standing, onFoot(walker, shown, fight, !controls.locked && !paused, bearer), this.fell);
     const dark = arrivals.darkOf(fight.player, clock);
     const { quest, sting } = shownPublic;
-    const props = [...(shownPublic.props ?? []), ...found.props];
+    const props = [...(shownPublic.props ?? []), ...found.props, ...lines.props];
     const map = () => mapMarksOf(fight.public, this.otherPlayers);
     const framed = { shot, ear, figures, standing, marks, lit, hidden, swings, fight: fought, hints, dark };
     return { ...framed, props, quest, sting, map };

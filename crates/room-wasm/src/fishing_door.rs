@@ -1,6 +1,6 @@
 //! Fishing for a browser: the act stepped on from the numbers the room last sent, as the page plays it ahead of the
-//! room; whether the ground it predicts on takes a cast where the look meets it, for the prompt; and the sea's schools
-//! near a point. The rules stay in the fishing and room crates.
+//! room; whether the ground it predicts on takes a cast where the look meets it, for the prompt, and the water's
+//! surface where a line lands; and the sea's schools near a point. The rules stay in the fishing and room crates.
 #![allow(unsafe_code, reason = "the WebAssembly door hands raw memory between JavaScript and Rust")]
 
 use crate::{floats_of, hand_over};
@@ -41,6 +41,13 @@ pub fn fish_spot(feet: [f64; 3], look: [f64; 2], social: bool, pond: bool) -> u3
     let pond = if pond { course_pond() } else { None };
     let refused = crate::fighter_door::with_floor(|floor| room::angling::spot_refused(floor, pond, social, feet, look));
     refused.map_or(0, |refusal| u32::from(room::asks::answer_code(Err(refusal))))
+}
+
+/// The water's surface under (x, y) on the ground predicted on, or NaN where it is dry; `pond` on the Test Ground.
+#[unsafe(no_mangle)]
+pub extern "C" fn fishing_water(x: f64, y: f64, pond: u32) -> f64 {
+    let pond = if pond != 0 { course_pond() } else { None };
+    crate::fighter_door::with_floor(|floor| room::angling::water_under(floor, pond, x, y)).unwrap_or(f64::NAN)
 }
 
 /// The act at `address` stepped on (`fish_step`), its numbers handed over.

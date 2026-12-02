@@ -21,6 +21,8 @@ export interface FishingRules {
   /** Why the ground predicted on refuses a cast from `feet` looking along `yaw` and `pitch` (radians), as the room's
    *  answer number, or 0 where it takes one; `social` in a social space or a home, `pond` on the Test Ground. */
   fishSpot(feet: readonly [number, number, number], yaw: number, pitch: number, social: boolean, pond: boolean): number;
+  /** The water's surface under (x, y) on the ground predicted on, or null where it is dry. */
+  waterAt(x: number, y: number, pond: boolean): number | null;
   /** The schools within `reachM` of (x, y) at world time `worldS`. */
   schoolsNear(x: number, y: number, reachM: number, worldS: number): School[];
 }
@@ -30,6 +32,7 @@ export interface FishingExports {
   fishing_step(address: number, length: number): bigint;
   fishing_spot(x: number, y: number, z: number, yaw: number, pitch: number, social: number, pond: number): number;
   fishing_schools(x: number, y: number, reach: number, worldS: number): bigint;
+  fishing_water(x: number, y: number, pond: number): number;
 }
 
 /** Fishing's rules over an instance's exports, lending and taking bytes as the fight's rules do. */
@@ -48,6 +51,10 @@ export function fishingOf(
     },
     fishSpot: (feet, yaw, pitch, social, pond) =>
       exports.fishing_spot(feet[0], feet[1], feet[2], yaw, pitch, social ? 1 : 0, pond ? 1 : 0),
+    waterAt: (x, y, pond) => {
+      const surface = exports.fishing_water(x, y, pond ? 1 : 0);
+      return Number.isNaN(surface) ? null : surface;
+    },
     schoolsNear: (x, y, reachM, worldS) => {
       const numbers = floats(take(exports.fishing_schools(x, y, reachM, worldS)));
       const schools: School[] = [];

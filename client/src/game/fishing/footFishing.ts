@@ -9,6 +9,11 @@ import type { Use } from '../footGear.ts';
 import { type ActView, actView } from './fishAct.ts';
 import { CAST, REEL, STRIKE, caughtWords, endWords, sizeWords } from './fishWords.ts';
 import { LinePrediction } from './linePrediction.ts';
+import type { EventProp } from '../../city/eventProps.ts';
+import { ribbon } from '../../combat/tracers.ts';
+import { castOf, figureTip, floatOf, linePoints, lineRibbon, sagOf } from './fishWorld.ts';
+
+type Point = readonly [number, number, number];
 
 /** The rod's buttons in an input (crates/room/src/angling.rs `ROD_HELD`, `ROD_PUT_AWAY`). */
 export const ROD_HELD = 1;
@@ -66,8 +71,14 @@ export class FootFishing {
   private wasHeld = false;
   private castable = false;
   private putAway = false;
-  /** The room's word on the player's own line, and the lines whose end has been told. */
+  /** The room's word on the player's own line, every line it tells of, and the lines whose end has been told. */
   own: SeenAngler | null = null;
+  private anglers: readonly SeenAngler[] = [];
+  /** Where the player's feet stood as they cast, and the player's number. */
+  private castFrom: readonly [number, number, number] = [0, 0, 0];
+  private player = -1;
+  /** The rod's tip in first person as the hands draw it this frame, in the world; none in third person. */
+  ownTip: Point | null = null;
   private readonly toldOf = new Set<string>();
 
   private readonly rules: FishingRules;
@@ -92,6 +103,7 @@ export class FootFishing {
   /** The room's word: every line it tells of, the player's own among them, after it took input `acknowledged`. */
   heard(anglers: readonly SeenAngler[], player: number, acknowledged: number): void {
     this.own = anglers.find((angler) => angler.player === player) ?? null;
+    [this.anglers, this.player] = [anglers, player];
     this.line.heard(this.own?.act ?? null, acknowledged);
   }
 
@@ -103,6 +115,7 @@ export class FootFishing {
     this.castable = spot === 0;
     this.putAway = here.menu;
     const act = this.line.act;
+    if (!this.line.out) this.castFrom = here.feet;
     if (!this.line.out && !this.castable) return null;
     const deed = this.line.out && act ? lineDeed(actView(act)) : { words: CAST, held: null };
     return {
@@ -115,6 +128,27 @@ export class FootFishing {
   /** Whether Use is held for the rod this frame: E held while the rod's Use is the one offered. */
   hold(held: boolean): void {
     this.rodHeld = held;
+  }
+
+  /** Every line near as the world shows it, at `now` seconds: each float a prop, each line ribbon marks seen from
+   *  `eye`; the player's own as the page plays it, its rod's tip at `ownTip` (the first person's) or the figure's. */
+  world(eye: Point, now: number, ownTip: Point | null, pond: boolean): { props: EventProp[]; marks: number[] } {
+    const props: EventProp[] = [];
+    const marks: number[] = [];
+    const others = this.anglers.filter((angler) => angler.player !== this.player);
+    const own = this.line.act ? [{ act: this.line.act, from: this.own?.from ?? this.castFrom, tip: ownTip }] : [];
+    for (const line of [...own, ...others.map((angler) => ({ act: angler.act, from: angler.from, tip: null }))]) {
+      const view = actView(line.act);
+      const tip = line.tip ?? figureTip(line.from, view.castYaw);
+      const landing = castOf(line.from, view.castYaw, view.throwM, null);
+      const surface = this.rules.waterAt(landing.at[0], landing.at[1], pond);
+      const float = floatOf(view, tip, castOf(line.from, view.castYaw, view.throwM, surface), now);
+      if (!float) continue;
+      props.push({ module: 'fishing-float', at: float.at, turn: 0, scale: 1, rise: 1 - float.sunk, lid: 0, glow: 1 });
+      const length = Math.hypot(float.at[0] - tip[0], float.at[1] - tip[1], float.at[2] - tip[2]);
+      ribbon(marks, eye, lineRibbon(linePoints(tip, float.at, sagOf(view, length))));
+    }
+    return { props, marks };
   }
 
   /** What the room's word on the player's line tells, once each line. */
