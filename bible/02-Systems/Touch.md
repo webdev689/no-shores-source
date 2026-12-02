@@ -156,13 +156,13 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   held upright its parchment stands from under the top buttons to 58% of the view (`mapBand`, `stageOf`'s
   `uprightStage`), its painting narrowed so the torn sides stand on the view while the map's ink keeps its own scale.
   Either way up the HUD's right column, the place's name and the compass give way while it is up. On land every
-  finger off the interface is the map's: one drags it and, lifted where it landed, picks as a click; two pinch it about their middle. At sea
-  the sea's map stands across the view upright too, a finger in the stick's zone (which steers nothing under the map)
-  is the map's as on land, and a second finger is taken for the pinch; a finger the map did not take lifts to the
-  touch controls. The dungeon's map pinches the same way and leaves a finger on the drawn interface to it, so its Map
-  button shuts it, and its long names wrap within the paper. A phone's legend starts hidden (`LEGEND_PLAYED`); its
-  press stands on the side away from the stick, upright under the map's corner, sideways over the gauntlet's
-  knuckles; at sea a button by the thumb shows or hides it, as on land.
+  finger off the interface is the map's: one drags it and, lifted where it landed, picks as a click; two pinch it about
+  their middle. At sea the sea's map stands across the view upright too, a finger in the stick's zone (which steers
+  nothing under the map) is the map's as on land, and a second finger is taken for the pinch; a finger the map did not
+  take lifts to the touch controls. The dungeon's map pinches the same way and leaves a finger on the drawn interface to
+  it, so its Map button shuts it, and its long names wrap within the paper. A phone's legend starts hidden
+  (`LEGEND_PLAYED`); its press stands on the side away from the stick, upright under the map's corner, sideways over the
+  gauntlet's knuckles; at sea a button by the thumb shows or hides it, as on land.
 - **The notch and the home bar** (`ui/safeArea.ts`). The page is drawn edge to edge (`viewport-fit=cover`); the page
   reads the safe area's insets (`env(safe-area-inset-*)` as the root's padding, which every browser gives in pixels)
   and sends them with its view to the game's worker (`PHONE.safe`; `&insets=top,right,bottom,left` stands in for
