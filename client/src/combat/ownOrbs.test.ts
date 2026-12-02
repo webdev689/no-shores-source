@@ -219,3 +219,21 @@ test("no own orb is foreseen leaving the hand once the room's word says the play
   // Dying anywhere in a beat: with one inside the page's lead, its inputs replayed on the death word lie dead.
   for (const after of [6, 18]) assert.equal(foreseenDead(after), 0, `dead ${after} ticks after an orb`);
 });
+
+test("the own orbs are stepped once a tick: the frames between ask the room's rule nothing more", () => {
+  const { fighting, tick } = swordsman(compiled, 1);
+  const own = new OwnOrbs();
+  fighting.cast({ spell: SPELLS.tempest, aim: null });
+  for (let count = 0; count < 100; count += 1) tick();
+  const steer = fighting.rules.steerOrb;
+  assert.ok(steer, "the rule's door");
+  let asked = 0;
+  fighting.rules.steerOrb = (orb) => ((asked += 1), steer(orb));
+  tick();
+  const said = [...fighting.spells.spells.values()];
+  own.frame(fighting, said, TICK / 4);
+  const first = asked;
+  for (let frame = 0; frame < 3; frame += 1) own.frame(fighting, said, TICK / 4);
+  assert.ok(first > 0, 'the first frame of a tick steps the orbs');
+  assert.equal(asked, first, 'three more frames in the tick step nothing');
+});

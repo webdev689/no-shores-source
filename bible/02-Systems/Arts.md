@@ -484,7 +484,9 @@ The numbers are an Art's at level 5.
 - **What it costs.** Each picture is made once for each of its steps (the sun's 32 turns, the blades' 16, the orb's 16
   crackles, the birds' four beats each in eight flickers) and each run of its cells worked out once, and the spells' own
   layers are written over the last frame's in place. With every spell up at once, a frame of them takes about a fifth
-  of a millisecond in Node and leaves about 0.3 MB to collect.
+  of a millisecond in Node and leaves about 0.3 MB to collect. The player's own orbs are foreseen once a tick, the
+  frames between only flying them on: with two out, seven foes about and 24 ticks of lag, about a quarter of a
+  millisecond a frame more at four frames a tick.
 
 ## Limits
 
