@@ -47,9 +47,11 @@ export class OwnAnima {
   }
 
   /** The ticks left of an Anima foreseen out at room tick `tick`, of its whole `life`, before the room's snapshots
-   *  hold it; null with none foreseen. */
-  foreseenOut(tick: number): { readonly left: number; readonly life: number } | null {
+   *  hold it; null with none foreseen. The Sunwell, holding no status, is drawn and ends on the room's clock, `behind`
+   *  the page's by the inputs the room has not taken: it counts down on that clock, full until the room releases it. */
+  foreseenOut(tick: number, behind: number): { readonly left: number; readonly life: number } | null {
     const taking = this.taking?.released ? this.taking : null;
-    return taking && { left: taking.ticks - (tick - taking.from), life: taking.ticks };
+    const now = taking?.status ? tick : tick - behind;
+    return taking && { left: Math.min(taking.ticks, taking.ticks - (now - taking.from)), life: taking.ticks };
   }
 }

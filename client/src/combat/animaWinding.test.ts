@@ -36,8 +36,9 @@ function windDown(spell: number, art: number) {
 for (const [name, spell, art] of [
   ['storm', SPELLS.tempest, 1],
   ['lashes', SPELLS.shadowLashes, 3],
+  ['Sunwell', SPELLS.sunwell, 2],
 ] as const)
-  test(`the player's own ${name} winds down on the tick the bar's pulse begins, on the predicted clock`, () => {
+  test(`the player's own ${name} winds down on the tick the bar's pulse begins`, () => {
     const { sputter, pulse } = windDown(spell, art);
     assert.ok(sputter > 0 && pulse > 0, `both began: ${sputter}, ${pulse}`);
     assert.ok(Math.abs(sputter - pulse) <= 1, `the sputter at ${sputter}, the pulse at ${pulse}`);
