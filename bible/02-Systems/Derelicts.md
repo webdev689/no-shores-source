@@ -20,9 +20,10 @@ code:
 # Derelicts
 
 Barren shipwrecks adrift in the Tithe's waters, boarded from a ship lying alongside and gone below into a dungeon of
-their own, the hold. The owner approved them ([[The Tithe Takes Its Tenth, Derelicts Are Boarded, Storms Are Seen
-Coming, and Strikes and Events Come to Sea]]); the rest is Claude's ([[The Sea, Islands and Fishing as Claude Builds
-Them]], "Derelicts"). The sea room ([[Server]]) is the only authority; the page draws what its snapshot says.
+their own, the hold. The owner approved them
+([[The Tithe Takes Its Tenth, Derelicts Are Boarded, Storms Are Seen Coming, and Strikes and Events Come to Sea]]);
+the rest is Claude's ([[The Sea, Islands and Fishing as Claude Builds Them]], "Derelicts"). The sea room
+([[Server]]) is the only authority; the page draws what its snapshot says.
 
 ## How it works
 
@@ -54,11 +55,11 @@ ship at rest within 40 m of a derelict (as it lands one at an anchorage), each b
 its player is below and let go once the ship lies elsewhere. A ship left by a derelict is parked there, as at a coast.
 
 **The hold's room.** `sea-derelict-<continent>-<seed folded to 8 hex digits>`, then at Elite or Abyss its tier and its
-run, as a sea island's dungeon is named (`seaDungeonRoom` reads both). It opens only on the sea's word that it holds that
-derelict in that water (`sea_derelict`), plays only accounts the sea says are aboard it, and holds the derelict while
-they are. Its dungeon is the hold, laid by the derelict's seed ([[Dungeons]]): the Tithe's salvage crew (Deckhands,
-Hookmen, Pistoleers and Bosuns) at the water's levels, a band room in four the wreck's rats or spiders, and the
-Salvage-Master, a Grey Tithe Boss in Corvane's phases, in the captain's cabin, with no Elite Dungeon's encounters.
+run, as a sea island's dungeon is named (`seaDungeonRoom` reads both). It opens only on the sea's word that it holds
+that derelict in that water (`sea_derelict`), plays only accounts the sea says are aboard it, and holds the derelict
+while they are. Its dungeon is the hold, laid by the derelict's seed ([[Dungeons]]): the Tithe's salvage crew
+(Deckhands, Hookmen, Pistoleers and Bosuns) at the water's levels, a band room in four the wreck's rats or spiders, and
+the Salvage-Master, a Grey Tithe Boss in Corvane's phases, in the captain's cabin, with no Elite Dungeon's encounters.
 Leaving puts the player back aboard their ship alongside it.
 
 **What it holds.** Every dungeon's cache and hidden vault; at the cache besides, the ship materials the salvage crew

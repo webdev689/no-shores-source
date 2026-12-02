@@ -67,8 +67,7 @@ const WARDEN_BODIES: readonly string[] = [
  *  High Assessor and the Elite Dungeons' Bosses in iron from head to foot under a grey surcoat and a long grey cloak.
  *  The crew's own five types wear the Test Ground's five foes' clothes. The Brig's crew wear a plain hand's white shirt
  *  and brown breeches. The Lattice's foes wear what the ruined ports' people wore when it took them, torn and soaked;
- *  the Tithe-Taker, a Grey Tithe officer, a dark coat over grey under a grey cloak; Bailiff Hask, iron over leather;
- *  the Salvage-Master, iron over leather under a grey vest.
+ *  the Tithe-Taker, a Grey Tithe officer, a dark coat over grey under a grey cloak; Bailiff Hask, iron over leather.
  *  The Grey Tithe's bareheaded men are bearded: the Runner in stubble, the Tithe-Taker in a moustache, the Deckhand,
  *  the Hookman and the Bosun in a full beard. Wildlife wear their own hides. */
 const CLOTHES: Readonly<Record<number, Clothes>> = {

@@ -48,14 +48,15 @@ its every sound a Freesound recording the owner picked
   great hall with a cold draught through it, the cells' damp gaol, the sanctum's empty temple, the caverns' cave air
   with water running out of sight, the mines' close rock and settling timbers, a derelict's hold its timbers working
   in the swell, the hull creaking and groaning, the sea slapping its planks and water slopping in its bilge, all the
-  ship's and the Breach's own picks), the passages' chalk as the caverns and their barrow as the crypt; under it the drone and the wind from below; and its own room, the temple's tail the
-  longest. Its voices are placed round the listener: drops falling, stones trickling, dust sifting down, rubble far
-  off, the rock groaning, chains, timbers, metal and a heavy door far down the halls, rats, steps of no one seen and
-  a moan far off. Where the listener stands drives it (`dungeonHeardAt`): the deeper the storey (`deep`, 0.2 at the
-  top to 1 five down) the louder the drone and the wind from below and the more often the rubble, the groaning, the
-  steps and the moans; in a room of dread (`dread`) whispers, bones stirring and a moan near; a torch burning near
-  (`lit`, but in a cold room) its fire. No hour and no weather reach it. The Breach's beds and calls serve where they
-  fit; the other thirteen are Freesound's, each the owner's pick on the sound sheet.
+  ship's and the Breach's own picks), the passages' chalk as the caverns and their barrow as the crypt; under it the
+  drone and the wind from below; and its own room, the temple's tail the longest. Its voices are placed round the
+  listener: drops falling, stones trickling, dust sifting down, rubble far off, the rock groaning, chains, timbers,
+  metal and a heavy door far down the halls, rats, steps of no one seen and a moan far off. Where the listener stands
+  drives it (`dungeonHeardAt`): the deeper the storey (`deep`, 0.2 at the top to 1 five down) the louder the drone and
+  the wind from below and the more often the rubble, the groaning, the steps and the moans; in a room of dread (`dread`)
+  whispers, bones stirring and a moan near; a torch burning near (`lit`, but in a cold room) its fire. No hour and no
+  weather reach it. The Breach's beds and calls serve where they fit; the other thirteen are Freesound's, each the
+  owner's pick on the sound sheet.
 - **A story mission's dig** ([[Dungeons]], "A story mission's dig"; [[Mission 1 as Claude Builds It]], "The dig") sounds
   as its caverns and its mines do, with the dig's own beds and voices over them, each driven by where the listener
   stands (`dungeonHeardAt`), as ambiences of its own (`dungeon.caverns.dig`, `dungeon.mines.dig`) so no other dungeon

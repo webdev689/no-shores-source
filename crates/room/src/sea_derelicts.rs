@@ -182,9 +182,9 @@ impl Derelicts {
         }
     }
 
-    /// A derelict rolled round a ship at `at`, in the first of eight places drawn that is hostile open sea, clear of the
-    /// coasts, the islands (`others` holds them with the hostile and parked ships), every ship, every course and every
-    /// leg the friendly ships sail.
+    /// A derelict rolled round a ship at `at`, in the first of eight places drawn that is hostile open sea, clear of
+    /// the coasts, the islands (`others` holds them with the hostile and parked ships), every ship, every course and
+    /// every leg the friendly ships sail.
     fn roll(
         &mut self,
         at: [f64; 2],

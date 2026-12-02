@@ -1,6 +1,6 @@
 //! A derelict's hold as the rooms open it: laid in the hold, held by the Tithe's salvage crew and the wreck's rats and
-//! spiders, its Salvage-Master its Boss in the captain's cabin with no encounters of an Elite Dungeon's, its world named
-//! for its derelict, and its cache paying the wreck's ship materials and a chart one time in three.
+//! spiders, its Salvage-Master its Boss in the captain's cabin with no encounters of an Elite Dungeon's, its world
+//! named for its derelict, and its cache paying the wreck's ship materials and a chart one time in three.
 
 use super::{DERELICT_CHART, MASTER, SALVAGE_CREW, is_hold};
 use crate::{Room, RunOf};
