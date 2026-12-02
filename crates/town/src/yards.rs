@@ -136,7 +136,8 @@ impl<L: Land> Works<'_, L> {
         Some(number)
     }
 
-    /// A village green over the heart, its well beside its ways.
+    /// A village green over the heart, its well beside its ways toward its edge: its middle stays open ground, where a
+    /// village's folk gather and its errands stand.
     pub fn green(&mut self) {
         let heart = self.site.heart;
         let ring = heart.corners();
@@ -147,7 +148,9 @@ impl<L: Land> Works<'_, L> {
         let mut spots = Vec::new();
         for a in [0.0, 0.2, -0.2, 0.35, -0.35] {
             for b in [0.0, 0.2, -0.2, 0.35, -0.35] {
-                spots.push([centre[0] + a * reach[0], centre[1] + b * reach[1]]);
+                if f64::abs(a).max(f64::abs(b)) >= 0.35 {
+                    spots.push([centre[0] + a * reach[0], centre[1] + b * reach[1]]);
+                }
             }
         }
         self.well(&spots, 0.0);

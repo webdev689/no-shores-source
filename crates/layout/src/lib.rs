@@ -171,7 +171,8 @@ pub fn plan(
     let moduled = modules::standing(&areas, brief.heights);
     let joins = paths::links(&areas, patrol);
     let look = biome.and_then(town::looks::Look::of_biome).unwrap_or(town::looks::Look::Temperate);
-    let mut seating = compose::stand(&areas, (&joins, &moduled), book, (ground, &field), look);
+    let mut seating =
+        compose::stand(&areas, (&joins, &moduled), book, (ground, &field), (look, brief.heights.then_some(rise)));
     let mut buildings = std::mem::take(&mut seating.buildings);
     let mut kit = pieces::Kit { ground, book, seed: seed ^ 0x400D, draws: 0, into: &mut seating };
     for building in &mut buildings {
@@ -208,7 +209,7 @@ pub fn plan(
         .collect();
     let blocked = clearing::blocked_by(&field, &seating);
     let (mut paths, joined) =
-        paths::lay(&field, (&areas, &hubs), &joins, &blocked, compose::laid(&field, &seating), seed);
+        paths::lay(&field, (&areas, &hubs), &joins, &blocked, &compose::streets_of(&field, &seating, &areas), seed);
     // A way ending at an area's middle stops at what stands there: its set piece, tower or hull; or at a plot's rim,
     // past its square's corners.
     let mut rims = Vec::new();

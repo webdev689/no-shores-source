@@ -274,8 +274,9 @@ pub struct FissureGround {
     pub growth: [f64; 2],
 }
 
-/// The raid's ground: the middle of its hamlet's stores and how far round it the raid is fought, the stores, where
-/// the raiders come in from, and where their banners are planted at the hamlet's edge.
+/// The raid's ground: the middle of its hamlet's stores and how far round it the raid is fought (past its stores and
+/// its hamlet's middle), the stores, where the raiders come in from, and where their banners are planted at the
+/// hamlet's edge.
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
 pub struct RaidGround {
     pub at: [f64; 2],
@@ -306,7 +307,8 @@ pub fn grounds_of(laid: &crate::Layout) -> Option<Grounds> {
         let approach = *of(SiteKind::Approach, &area.name).first()?;
         (stores.len() == 3).then_some(())?;
         let at = stores.iter().fold([0.0, 0.0], |sum, at| [sum[0] + at[0] / 3.0, sum[1] + at[1] / 3.0]);
-        let reach = stores.iter().map(|&point| distance(point, at));
+        // Round its stores and its hamlet's middle, where the held map marks it.
+        let reach = stores.iter().chain([&area.at]).map(|&point| distance(point, at));
         let radius = reach.fold(RAID_LEAST - RAID_PAST, f64::max) + RAID_PAST;
         Some(RaidGround { at, radius, stores, approach, banners })
     });

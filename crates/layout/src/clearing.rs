@@ -4,18 +4,18 @@
 use crate::field::{CELL_M, Field, Water, distance};
 use crate::paths::{Blocked, KEEP_OFF_M, Path, Tier};
 use crate::seat::Seating;
-use std::f64::consts::TAU;
+use std::f64::consts::{PI, TAU};
 
 /// How far apart the points of a footpath round a piece lie, and the furthest past its ways' ends it is laid, metres.
 const ROUND_STEP_M: f64 = 6.0;
 const ROUND_WIDEST_M: f64 = 12.0;
 
-/// How far round a point the buildings at a small place's middle stand that a way ending there stops short of, as a
-/// coven's huts round its clearing, metres.
-pub(crate) const MIDDLE_BUILDINGS_M: f64 = 15.0;
+/// How far round a point a ring of buildings at a small place's middle stands that a way ending there stops short of,
+/// as a coven's huts round its clearing, metres.
+const MIDDLE_BUILDINGS_M: f64 = 25.0;
 
 /// How far from a point the pieces standing over it reach: a set piece at an area's middle, its tower or its hull, and
-/// where two or more buildings stand within `MIDDLE_BUILDINGS_M` of it, to their farthest corner.
+/// where a ring of three or more buildings stands within `MIDDLE_BUILDINGS_M` of it, to their farthest corner.
 pub(crate) fn rim_of(seating: &Seating, at: [f64; 2]) -> f64 {
     let solids = seating.solids.iter().map(|solid| {
         let [west, north, east, south, _, _] = solid.bounds();
@@ -30,8 +30,8 @@ pub(crate) fn rim_of(seating: &Seating, at: [f64; 2]) -> f64 {
         .fold(0.0, f64::max);
     let near: Vec<&crate::seat::Seated> =
         seating.buildings.iter().filter(|building| building.gap(at) <= MIDDLE_BUILDINGS_M).collect();
-    // One alone a way bends round (`round_rooms`); a cluster, as a coven's huts, it would thread between.
-    let buildings = near.iter().filter(|_| near.len() > 1).flat_map(|building| {
+    // One or two past the middle a way reaches the middle beside; a ring, as a coven's huts, it would thread between.
+    let buildings = near.iter().filter(|_| near.len() > 2).flat_map(|building| {
         let (_, _, half) = building.frame();
         [[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]]
             .map(|[across, deep]| building.world([across * half[0], deep * half[1]]))
@@ -240,7 +240,8 @@ pub(crate) fn keep_off_paths(seating: &mut Seating, paths: &[Path], height: &dyn
     let off_ways = |print: [f64; 4]| crate::paths::clear_of(print, paths);
     // A prop goes where any of its footprint reaches onto a way's width: a ship's hull as well as a lantern.
     seating.props.retain(|prop| off_ways(prop.footprint));
-    // So does a building not walked into that a way runs by, with its pad and plinth (each about its origin).
+    // So does a building not walked into that a way runs by, with what is its: its pads under it, its plinth about its
+    // origin and its stairs leaning out from its door, turned as it is, each nearer it than any other building.
     let gone: Vec<[f64; 2]> = seating
         .buildings
         .iter()
@@ -253,15 +254,39 @@ pub(crate) fn keep_off_paths(seating: &mut Seating, paths: &[Path], height: &dyn
         })
         .map(|building| [building.at[0], building.at[1]])
         .collect();
-    let at_one = |[x, y]: [f64; 2]| gone.iter().any(|at| (at[0] - x).abs() < 1e-9 && (at[1] - y).abs() < 1e-9);
-    seating.buildings.retain(|building| !at_one([building.at[0], building.at[1]]));
-    seating.pads.retain(|pad| {
-        let [west, north, east, south] = pad.bounds;
-        !at_one([(west + east) / 2.0, (north + south) / 2.0])
-    });
-    seating
+    let gone_owner = |at: [f64; 2], by: f64, turn: Option<f64>| {
+        seating.owner(at).is_some_and(|building| {
+            let turned = turn.is_none_or(|turn| {
+                (turn - building.yaw.to_radians())
+                    .rem_euclid(PI)
+                    .min(PI - (turn - building.yaw.to_radians()).rem_euclid(PI))
+                    < 1e-6
+            });
+            gone.contains(&[building.at[0], building.at[1]]) && building.gap(at) <= by && turned
+        })
+    };
+    let pads: Vec<bool> = seating
+        .pads
+        .iter()
+        .map(|pad| {
+            let [west, north, east, south] = pad.bounds;
+            gone_owner([(west + east) / 2.0, (north + south) / 2.0], crate::collide::STRIPS_KEEP_M, None)
+        })
+        .collect();
+    let solids: Vec<bool> = seating
         .solids
-        .retain(|solid| solid.material != city::solids::Material::Stone || !at_one([solid.at[0], solid.at[1]]));
+        .iter()
+        .map(|solid| {
+            let at = [solid.at[0], solid.at[1]];
+            let stairs = solid.lean != 0.0 && gone_owner(at, town::standing::DOOR_STREET_M, Some(solid.turn));
+            solid.material == city::solids::Material::Stone && (gone.contains(&at) || stairs)
+        })
+        .collect();
+    let mut flags = pads.into_iter();
+    seating.pads.retain(|_| !flags.next().unwrap_or(false));
+    let mut flags = solids.into_iter();
+    seating.solids.retain(|_| !flags.next().unwrap_or(false));
+    seating.buildings.retain(|building| !gone.contains(&[building.at[0], building.at[1]]));
     // The set pieces' small solids standing on the ground in a way's path (a lantern, a fire's stones), and what stands
     // on them, go too: a deck, a pile in the water or a work's great stones keep their places.
     let place =
@@ -448,5 +473,79 @@ mod tests {
         seating.props.push(hut([-30.0, -30.0, 30.0, -8.6]));
         let round = round_rim(&ways, [0.0, 0.0], 8.0, &field, &seating);
         assert!(round.iter().all(|path| path.points.iter().all(|point| point[1] > -8.0)), "none north: {round:?}");
+    }
+
+    #[test]
+    fn a_building_a_way_runs_by_goes_with_its_pads_plinth_and_stairs() {
+        use crate::seat::{Seating, seat};
+        let field = Field::level(-96.0, -96.0, 24, 24);
+        let section = vec![true; field.columns * field.rows];
+        let land = land::grid::Grid::new(40, 40, -1000.0, -1000.0, 50.0).like(5.0);
+        let coast = land.like(land::relief::COAST_REACH_M);
+        let ground = land::ground::Ground::new(&land, &coast, &vec![0.0; land.data.len()], &[], &Default::default(), 1);
+        // A barn of the plan library turned 30 degrees at the origin, and a way in to its door.
+        let barn =
+            town::plans_library().entries.iter().find(|entry| entry.kind == town::kinds::Kind::Barn).expect("a barn");
+        let anchor =
+            town::grown::Anchor { district: town::districts::District::Residential, way: 0, sample: 0, side: 1 };
+        let building = town::grown::Building {
+            anchor,
+            plan: barn.id,
+            kind: "barn".to_owned(),
+            at: [0.0, 0.0, 5.0],
+            yaw: 30.0,
+            corners: [[0.0; 2]; 4],
+            door: [0.0; 3],
+            front: town::grown::Front::Clearing,
+            district: town::districts::District::Residential,
+            footing: town::grown::Footing::Plinth { low: 4.0 },
+        };
+        let stands = vec![
+            town::grown::Stand::new(town::grown::StandKind::Plinth, [0.0, 0.0, 4.0], [8.0, 8.0, 0.6], 30.0),
+            town::grown::Stand::new(town::grown::StandKind::Stairs, [4.0, 9.0, 4.4], [1.2, 2.0, 0.6], 30.0),
+        ];
+        let town = town::grown::Town { buildings: vec![building], stands, ..Default::default() };
+        let mut seating = Seating::default();
+        seat(&mut seating, (&crate::book::Book::default(), &town), &ground, (&field, &section), &|_| true);
+        assert!(
+            !seating.pads.is_empty() && seating.solids.iter().any(|solid| solid.lean != 0.0),
+            "seated with its stairs"
+        );
+        // A house walked into beside it, and a flight leaning out from its door, turned as the barn is but nearer the
+        // house: they stay.
+        // 2 m past the barn's +z wall, half a metre short of the house's.
+        let barn = seating.buildings[0].clone();
+        let (middle, _, half) = barn.frame();
+        let theirs = barn.world([0.0, half[1] + 2.0]);
+        let out = [(theirs[0] - middle[0]) / (half[1] + 2.0), (theirs[1] - middle[1]) / (half[1] + 2.0)];
+        let plan = &crate::book::plans()[&town::plan_library::FIRST_PLAN_ID];
+        let house_half = (plan.max[2] - plan.min[2]) / 2.0 + 0.5;
+        let house = crate::seat::Seated {
+            model: town::plan_library::FIRST_PLAN_ID,
+            at: [theirs[0] + out[0] * house_half, theirs[1] + out[1] * house_half, 5.0],
+            yaw: 210.0,
+            building: true,
+            footprint: [0.0; 4],
+            kind: "house".to_owned(),
+            open: true,
+            grounded: false,
+        };
+        let flight = city::solids::Solid::upright(
+            city::solids::Shape::Block,
+            [theirs[0], theirs[1], 5.0],
+            [1.2, 2.0, 0.6],
+            city::solids::Material::Stone,
+        );
+        seating.solids.push(city::solids::Solid { lean: 0.3, ..flight.turned(30_f64.to_radians()) });
+        assert!(seating.buildings[0].gap(theirs) <= town::standing::DOOR_STREET_M, "within the barn's stairs' reach");
+        seating.buildings.push(house);
+        keep_off_paths(&mut seating, &[way(vec![[-40.0, 0.0], [40.0, 0.0]])], &|_, _| 5.0);
+        assert!(seating.buildings.len() == 1 && seating.pads.is_empty(), "{:?}", seating.pads);
+        assert_eq!(
+            seating.solids.len(),
+            1,
+            "its plinth and stairs go with it, its neighbour's stay: {:?}",
+            seating.solids
+        );
     }
 }

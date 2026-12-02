@@ -433,16 +433,18 @@ pub fn links(areas: &[Area], patrol: bool) -> Vec<(usize, usize, Tier)> {
     links
 }
 
-/// The paths joining a layout's areas along their `links`, each from one area's hub to the other's. `laid` holds the
-/// cells already laid, the villages' ways among them, so a path runs on along a street rather than beside it.
+/// The paths joining a layout's areas along their `links`, each from one area's hub to the other's. `streets` holds the
+/// cells each area's village's streets run over: a path takes its own ends' as laid, so it runs on along a street into
+/// a village rather than beside it.
 pub(crate) fn lay(
     field: &Field,
     (areas, hubs): (&[Area], &[[f64; 2]]),
     links: &[(usize, usize, Tier)],
     blocked: &Blocked,
-    mut laid: Vec<bool>,
+    streets: &[Vec<usize>],
     seed: u32,
 ) -> (Vec<Path>, Vec<[usize; 2]>) {
+    let mut laid = vec![false; field.columns * field.rows];
     let mut joined = Vec::new();
     let mut paths = Vec::new();
     let mut group: Vec<usize> = (0..areas.len()).collect();
@@ -460,8 +462,13 @@ pub(crate) fn lay(
             (Tier::Footpath, Tier::Footpath.steepest()),
             (Tier::Footpath, crate::paths::STEPPED),
         ];
+        // Its two ends' villages' streets lead it in, as laid; no other village's is a way through for it.
+        let mut cheap = laid.clone();
+        for &cell in streets[from].iter().chain(&streets[to]) {
+            cheap[cell] = true;
+        }
         let found = tries.iter().find_map(|&(tier, steepest)| {
-            find(field, [start, end], steepest, laid, blocked, seed).map(|cells| (tier, cells))
+            find(field, [start, end], steepest, &cheap, blocked, seed).map(|cells| (tier, cells))
         });
         let Some((tier, cells)) = found else { return false };
         for &cell in &cells {

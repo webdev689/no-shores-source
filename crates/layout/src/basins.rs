@@ -472,6 +472,9 @@ fn headstones(
     stones
 }
 
+/// How far past a building's turned box a pad's middle may lie and be its own: a strip's keep.
+const PAD_IN_M: f64 = crate::collide::STRIPS_KEEP_M;
+
 /// Lifts what stands on a terrace or its ramp (or within its edge's fall) onto the land as carved there, `raised` being
 /// how far the carving raises the land at a point and `floor` whether the carving makes a point floor: a building
 /// whole, with its pad, plinth, rooms and walls and all in its footprint, by the raise at its middle, and every other
@@ -490,14 +493,14 @@ pub fn seat_on_terraces(
         })
     };
     let mut lifted: Vec<([f64; 4], f64)> = Vec::new();
-    let mut origins: Vec<([f64; 2], f64)> = Vec::new();
+    let mut seated: Vec<(crate::seat::Seated, f64)> = Vec::new();
     for building in &mut seating.buildings {
         let middle = middle_of(building.footprint);
         if on(middle) {
             let by = raised(middle);
             building.at[2] += by;
             lifted.push((building.footprint, by));
-            origins.push(([building.at[0], building.at[1]], by));
+            seated.push((building.clone(), by));
         }
     }
     let within = |[west, north, east, south]: [f64; 4], at: [f64; 2]| {
@@ -507,8 +510,13 @@ pub fn seat_on_terraces(
         lifted.iter().find(|(print, _)| within(*print, at)).map(|&(_, by)| by).or_else(|| on(at).then(|| raised(at)))
     };
     for pad in &mut seating.pads {
-        // A building's pad stands about its origin.
-        if let Some(&(_, by)) = origins.iter().find(|(at, _)| distance(*at, middle_of(pad.bounds)) < 1e-6) {
+        // A building's pads stand under its turned footprint, each's middle in it and nearer it than any other.
+        let middle = middle_of(pad.bounds);
+        let owner = seated.iter().min_by(|first, second| first.0.gap(middle).total_cmp(&second.0.gap(middle)));
+        let others = |gap: f64| seating.buildings.iter().all(|building| building.gap(middle) >= gap - 1e-9);
+        if let Some(&(_, by)) =
+            owner.filter(|(building, _)| building.gap(middle) <= PAD_IN_M && others(building.gap(middle)))
+        {
             pad.level += by;
         }
     }
