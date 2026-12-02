@@ -56,6 +56,8 @@ export interface Sizes {
   readonly name: number;
   readonly label: number;
   readonly short: boolean;
+  /** A phone's narrow view (`PHONE_VIEW`'s width): the menu's foot wraps each hint's words. */
+  readonly narrow?: boolean;
   readonly card: number;
   readonly ratio: number;
 }
@@ -69,6 +71,7 @@ export function sizesOf(width: number, height: number, ratio: number): Sizes {
     name: wide ? 2 : 1,
     label: tall ? 2 : 1,
     short: height <= 800 || (width >= 2400 && height >= 1300),
+    narrow: width < 600,
     card: tall ? 440 : 300,
     ratio,
   };

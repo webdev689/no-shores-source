@@ -179,7 +179,7 @@ function heading(said: string, look: ArtLook, width: number | 'grow'): Node {
             width: 2,
             height: 5,
             fill: `rgba(${look.tone.rgb},0.9)`,
-            float: { to: 'parent', anchor: [1, 0], at: [1, 0], y: -2 },
+            float: { to: 'parent', clipped: true, anchor: [1, 0], at: [1, 0], y: -2 },
           },
         ],
       },
@@ -267,7 +267,7 @@ function spellTile(context: MenuContext, art: Art, spell: Spell, look: ArtLook):
         {
           ...keycap(key, look.text),
           ...(face ? { children: [face] } : {}),
-          float: { to: 'parent', anchor: [0.5, 0], at: [0.5, 1], y: look.wide ? -14 : -11 },
+          float: { to: 'parent', clipped: true, anchor: [0.5, 0], at: [0.5, 1], y: look.wide ? -14 : -11 },
         },
         ui.focused(id) && ui.keyFocused && focusRing(size, size),
       ],

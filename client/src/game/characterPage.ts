@@ -401,7 +401,7 @@ function appearanceNode(context: MenuContext): Node {
       disabled: !context.appearance,
       label: `Appearance: ${worn.name}`,
       marks: [
-        { ...emblemNode(worn, 'sign', 24, 24, 24), float: { to: 'parent', anchor: [1, 1], at: [1, 1], x: -4, y: -4 } },
+        { ...emblemNode(worn, 'sign', 24, 24, 24), float: { clipped: true, anchor: [1, 1], at: [1, 1], x: -4, y: -4 } },
         ui.focused(APPEARANCE_KEY) && ui.keyFocused && focusRing(size, size),
       ],
     },

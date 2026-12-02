@@ -194,6 +194,17 @@ export function bannerNode(
 
 /** The footer: the room's answer to the last press in its colour, what the presses and keys do, and at its right what
  *  may be done. */
+/** The most a hint stands across on a phone's narrow view, its words wrapping, so the presses keep beside it. */
+const HINT_MOST = 170;
+const narrowHint = (hint: Child): Child =>
+  hint && {
+    ...hint,
+    maxWidth: HINT_MOST,
+    children: hint.children?.map((part) =>
+      part && part.text ? { ...part, text: { ...part.text, wrap: true } } : part,
+    ),
+  };
+
 export function footerNode(
   answer: string,
   colour: string,
@@ -207,8 +218,6 @@ export function footerNode(
     padding: [8, 16],
     gap: 16,
     alignY: 'center',
-    // A hint too long to share a phone's line with the presses puts them on the line under it.
-    wrap: true,
     children: [
       {
         width: 'grow',
@@ -217,7 +226,10 @@ export function footerNode(
         wrap: true,
         // Each hint a child of this row itself: a wrapping row inside a wrapping one would hold its one-line width, so
         // on a phone the hints would run past the window's edge rather than wrap.
-        children: [answer !== '' && words(answer, 1, colour), ...(hintsNode(hints, sizes.label).children ?? [])],
+        children: [
+          answer !== '' && words(answer, 1, colour),
+          ...(hintsNode(hints, sizes.label).children ?? []).map((hint) => (sizes.narrow ? narrowHint(hint) : hint)),
+        ],
       },
       // Too many to stand on one line (an item's page on a narrow screen), the presses wrap.
       { gap: 8, alignY: 'center', alignX: 'end', wrap: true, children: actions },

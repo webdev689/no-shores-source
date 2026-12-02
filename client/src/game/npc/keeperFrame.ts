@@ -43,7 +43,8 @@ export interface FrameParts {
 export function stageOf(room: { readonly width: number; readonly height: number }) {
   const narrow = room.width < NARROW;
   const width = narrow ? room.width : Math.floor(room.width * STAGE_SHARE);
-  const height = narrow ? Math.floor(room.height / 3) : room.height;
+  // A small phone's keeper stands in a quarter, so the wares under them keep room to scroll.
+  const height = narrow ? Math.floor(room.height / (room.height < 560 ? 4 : 3)) : room.height;
   return { narrow, width, height };
 }
 
