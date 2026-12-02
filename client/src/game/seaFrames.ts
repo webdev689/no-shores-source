@@ -87,7 +87,7 @@ export function seaFramer(parts: FrameParts, playing: Playing, shared: Shared) {
     // The rod off the deck: its prompt and meter, how its line ended, its sounds; every deck line and school drawn.
     const angled = here.aboard.angled;
     hud.usePrompt.show(angled?.words || null, angled?.held ?? null);
-    const fished = here.aboard.fishingWorld(shown.shot.eye, shared.clock());
+    const fished = here.aboard.fishingWorld(shown.shot, size.width / Math.max(1, size.height), shared.clock());
     const finds = wrackProps(
       here.sighted?.flotsam ?? [],
       shared.clock(),

@@ -118,7 +118,7 @@ export class Sea {
     [this.landmass, this.hull, this.context] = [landmass, hull, aboard];
     this.drawn = new SeaShips(hull.shown, undefined, () => this.room);
     [this.aboard, this.boarding] = [
-      new Aboard(aboard, () => this.drawn.ownDeck()),
+      new Aboard(aboard, () => this.drawn.ownDeck(), this.drawn),
       new Boarding(aboard, (...asked) => Foot.onDeck(...asked)),
     ];
     this.scale = SHIP_DRAWN_M / hull.waterline.lengthM;

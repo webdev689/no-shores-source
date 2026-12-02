@@ -176,16 +176,16 @@ def bluefin_bonito():
 
 
 def lantern_squid():
-    ball(0.5, (-0.2, 0, 0.0), '#d86a8a', stretch=(1.7, 0.5, 0.55), rings=14, glow=0.25)
+    ball(0.5, (-0.2, 0, 0.0), '#b04a6e', stretch=(1.6, 0.5, 0.55), rings=14, glow=0.1)
     fin([(-0.9, 0.0), (-1.15, 0.3), (-0.8, 0.12)], '#c85a7a', glow=0.2)
     fin([(-0.9, 0.0), (-1.15, -0.3), (-0.8, -0.12)], '#c85a7a', glow=0.2)
     ball(0.5, (0.72, 0, 0.0), '#e8869e', stretch=(0.4, 0.42, 0.42), rings=10)
     ball(0.06, (0.75, -0.2, 0.07), '#120e0a')
-    for index in range(6):
-        z = -0.14 + index * 0.056
-        rod((0.9, -0.05, z), (1.55 - abs(index - 2.5) * 0.06, -0.05, z * 1.6), 0.035, '#e8869e', tip=0.012)
-    dots([(0.2, 0.08), (-0.15, -0.05), (-0.5, 0.06), (0.0, 0.15), (-0.35, 0.16)], '#9af0ff', size=0.05,
-         width=0.5, glow=3.0)
+    # four thick arms fanned wide and darker than the mantle, so they read apart at 24 cells
+    for index in range(3):
+        z = -0.3 + index * 0.3
+        rod((0.85, -0.05, z * 0.3), (2.2 - abs(index - 1) * 0.2, -0.05, z * 2.2), 0.08, '#e8869e', tip=0.035)
+    dots([(0.25, 0.04), (-0.6, 0.04)], '#30e8ff', size=0.16, width=0.5, glow=6.0)
 
 
 def pale_swordfish():
@@ -205,9 +205,10 @@ def gilded_albacore():
 
 def moonscale_eel():
     for index, (x, z) in enumerate([(1.0, 0.05), (0.55, -0.08), (0.1, 0.0), (-0.35, 0.12), (-0.8, 0.04)]):
-        ball(0.5, (x, 0, z), '#b8c8e0', stretch=(0.62, 0.3, 0.4 - index * 0.03), rings=10, metal=0.5, glow=0.3)
-    fin([(0.6, 0.15), (-1.05, 0.17), (-1.15, 0.07), (0.5, 0.1)], '#8aa0c8', glow=0.4)
-    dots([(0.9, 0.08), (0.45, -0.05), (0.0, 0.05), (-0.45, 0.15)], '#f0f6ff', size=0.05, width=0.26, glow=3.0)
+        ball(0.5, (x, 0, z), '#4a5a80', stretch=(0.62, 0.3, 0.4 - index * 0.03), rings=10, metal=0.5, glow=0.1)
+    fin([(0.6, 0.15), (-1.05, 0.17), (-1.15, 0.07), (0.5, 0.1)], '#3a4a70', glow=0.1)
+    # its moonlit scales: big pale spots glowing on a dark body, so the glow reads at 24 cells
+    dots([(0.95, 0.06), (0.1, 0.02), (-0.75, 0.06)], '#e8f4ff', size=0.12, width=0.3, glow=5.0)
     ball(0.05, (1.25, -0.12, 0.08), '#f4ead2')
     ball(0.032, (1.255, -0.15, 0.08), '#120e0a')
 

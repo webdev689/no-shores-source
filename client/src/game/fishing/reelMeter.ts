@@ -23,8 +23,9 @@ const BARS_BELOW = 44;
 const BAR_WIDTH = 52;
 const BAR_HEIGHT = 5;
 const BARS_GAP = 14;
-/** The float's size and its bob's depth at a full nibble, CSS pixels. */
-const FLOAT = 7;
+/** The float's size, its quill's length and its bob's depth at a full nibble, CSS pixels. */
+const FLOAT = 14;
+const QUILL = 6;
 const DIP = 8;
 
 /** What the meter shows, laid in CSS pixels about the crosshair (x right, y down). */
@@ -112,9 +113,12 @@ export const meterDrawing =
       paintBox(pen, square(middle, scale, spot, size), colour);
     };
     if (shape.kind === 'float') {
+      // A float as the world's is: white under a crimson cap, a dark quill standing from it, dipping at each nibble.
       const y = 30 + shape.dip * DIP;
-      dot([0, y], FLOAT, '#e0584a');
-      paintBox(pen, square(middle, scale, [0, y - FLOAT / 4], FLOAT - 2), TONES.word);
+      dot([0, y], FLOAT, TONES.word);
+      paintBox(pen, { ...square(middle, scale, [0, y], FLOAT), height: (FLOAT / 2) * scale }, '#e0584a');
+      const quill = square(middle, scale, [0, y - FLOAT / 2 - QUILL / 2], QUILL);
+      paintBox(pen, { ...quill, x: quill.x + ((QUILL - 2) / 2) * scale, width: 2 * scale }, TONES.outline);
       return;
     }
     if (shape.kind === 'strike') {

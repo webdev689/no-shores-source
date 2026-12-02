@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { schoolModules } from '../../city/schoolModules.ts';
 import type { Deck } from '../../ships/deck.ts';
-import { deckSpot, fishesAt } from './deckFishing.ts';
+import { deckToWorld } from '../../ships/deck.ts';
+import { deckSpot, fishesAt, onDrawnShip } from './deckFishing.ts';
 import { schoolProps, schoolWords } from './schoolLook.ts';
 
 /** A deck 2 m across and 7 m long, its middle at the origin. */
@@ -69,4 +70,15 @@ test('the sea says where the nearest school within 3 km rises', () => {
   );
   assert.equal(schoolWords([0, 0], [[2000, -2000]]), 'A school rises to the north-east');
   assert.equal(schoolWords([0, 0], [[4000, 0]]), null, 'past 3 km');
+});
+
+test("another's deck line rides their ship as it is drawn, pitched and rolled on the swell", () => {
+  const lying = { x: 0, y: 0, heading: 0, scale: 2, heave: 0, pitch: 0, roll: 0 };
+  const drawn = { x: 40, y: -30, z: 0.4, heading: 1, pitch: 0.12, roll: -0.08, scale: 2 };
+  const rail: [number, number, number] = [1, -2, 0.6];
+  const laid = onDrawnShip(lying, drawn, rail);
+  const expected = deckToWorld({ ...lying, x: 40, y: -30, heading: 1, heave: 0.4, pitch: 0.12, roll: -0.08 }, ...rail);
+  assert.deepEqual(laid, expected);
+  const level = deckToWorld({ ...lying, x: 40, y: -30, heading: 1 }, ...rail);
+  assert.notDeepEqual(laid, level, 'not laid level');
 });

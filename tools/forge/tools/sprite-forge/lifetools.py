@@ -484,12 +484,13 @@ def rod(S):
               (*_lathe([-g * 0.8 - 0.016, -g * 0.8 - 0.012, -g * 0.8 + 0.002],
                        S['grip_r'] * np.array([0.8, 1.12, 1.08])), 0),
               (*_tube(C, r, ring=8), 1)]
-    sx = S['grip_r'] + 0.012   # the spool on the grip's side, its axis along the rod
-    for zz, rr, m in (((-0.07, -0.066, -0.026, -0.022), (0.016, 0.016, 0.016, 0.016), 1),
-                      ((-0.066, -0.026), (0.0075, 0.0075), 1), ((-0.06, -0.032), (0.0105, 0.0105), 3)):
+    sx = S['grip_r'] + 0.012   # the spool on the grip's side, its axis along the rod; left off where `spool` is 0
+    spools = (((-0.07, -0.066, -0.026, -0.022), (0.016, 0.016, 0.016, 0.016), 1),
+              ((-0.066, -0.026), (0.0075, 0.0075), 1), ((-0.06, -0.032), (0.0105, 0.0105), 3))
+    for zz, rr, m in spools if S.get('spool', 1.0) > 0 else ():
         v, t = _lathe(np.array(zz), np.array(rr), ring=12)
         pieces.append((v + np.array([sx, 0.0, 0.0]), t, m))
-    for z0 in (-0.064, -0.028):   # the spool's two iron straps to the grip
+    for z0 in (-0.064, -0.028) if S.get('spool', 1.0) > 0 else ():   # the spool's two iron straps to the grip
         pieces.append((*_block((S['grip_r'] * 0.6, -0.002, z0 - 0.003), (sx, 0.002, z0 + 0.003)), 0))
     mid = len(C) // 2
     pieces.append((*_tube(C[mid] + np.array([[0, 0, -0.012], [0, 0, 0.012]]), r[mid] * 1.5, ring=8), 0))   # the ferrule

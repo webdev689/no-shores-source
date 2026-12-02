@@ -484,9 +484,10 @@ test('a mark growing as the ship nears it reuses its picture across a few pixels
 test('the notices stand at the top right, 28 px in and 64 down, newest last, sliding in from the right', () => {
   const [ui, hud] = [new Interface(renderer()), new Hud()];
   hud.veil(null);
-  hud.notices(['The Tithe Brig surrenders!', 'No guns bear there.']);
+  const said = ['The Tithe Brig surrenders!', 'No guns bear there.'];
+  hud.notices(said);
   frame(ui, hud);
-  const rows = () => frame(ui, hud).filter((each) => each.node.id?.startsWith('notice:'));
+  const rows = () => (hud.notices(said), frame(ui, hud)).filter((each) => each.node.id?.startsWith('notice:'));
   const [first, last] = rows();
   assert.ok(first && last);
   const slid = first.node.offset?.[0] ?? 0;
@@ -496,7 +497,19 @@ test('the notices stand at the top right, 28 px in and 64 down, newest last, sli
   assert.ok(last.box.y > first.box.y, 'the newest under the older');
   assert.equal(first.node.opacity, 0, 'a notice just come has yet to slide in');
   hud.notices([]);
-  assert.deepEqual(rows(), []);
+  assert.deepEqual(
+    frame(ui, hud).filter((each) => each.node.id?.startsWith('notice:')),
+    [],
+  );
+});
+
+test("the sea's notices go with it: a frame that says none, as in a derelict's hold below decks, shows none", () => {
+  const [ui, hud] = [new Interface(renderer()), new Hud()];
+  hud.veil(null);
+  const notices = () => frame(ui, hud).filter((each) => each.node.id?.startsWith('notice:'));
+  hud.notices(['A school rises to the south-east']);
+  assert.equal(notices().length, 1, 'said at sea, on the deck');
+  assert.deepEqual(notices(), [], 'gone below, the foot says no notice');
 });
 
 test('in a sea fight the place gives way and the status line stands in the top right corner', () => {

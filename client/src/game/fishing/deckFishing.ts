@@ -8,6 +8,7 @@ import type { SeenShip } from '../../network/messages.ts';
 import { startCombatRules } from '../../rules/combatRules.ts';
 import { type Deck, deckToWorld, type Lying } from '../../ships/deck.ts';
 import type { EventProp } from '../../city/eventProps.ts';
+import type { ShipPlace } from '../../ships/shipView.ts';
 import type { Use } from '../footGear.ts';
 import { FootFishing } from './footFishing.ts';
 
@@ -61,6 +62,13 @@ export function deckSpot(
   return onDeck ? NO_WATER : 0;
 }
 
+/** A point of another's deck (`[x, y, z]` in its frame) in the world, on their ship as it was `drawn`, riding the
+ *  swell, at the size the sea draws ships (`lying`'s scale). */
+export function onDrawnShip(lying: Lying, drawn: ShipPlace, [x, y, z]: Point): Point {
+  const { x: shipX, y: shipY, z: heave, heading, pitch, roll } = drawn;
+  return deckToWorld({ ...lying, x: shipX, y: shipY, heading, heave, pitch, roll }, x, y, z);
+}
+
 export class DeckFishing {
   /** The line, once the room's module has come. */
   fishing: FootFishing | null = null;
@@ -93,15 +101,22 @@ export class DeckFishing {
   }
 
   /** Every deck line near laid into the world, at `now` seconds, seen from `eye`: the player's own on their ship as it
-   *  `lying` lies, every other's on that player's ship where the room has it (level, at the same size). */
-  world(room: DeckFishingRoom, lying: Lying, eye: Point, now: number): { props: EventProp[]; marks: number[] } {
+   *  `lying` lies, every other's on that player's ship as it was drawn, riding the swell. */
+  world(
+    room: DeckFishingRoom,
+    lying: Lying,
+    eye: Point,
+    now: number,
+    ownTip: Point | null = null,
+    drawnShipOf: (player: number) => ShipPlace | null = () => null,
+  ): { props: EventProp[]; marks: number[] } {
     if (!this.fishing) return { props: [], marks: [] };
     const toWorld = (player: number, [x, y, z]: Point): Point | null => {
       if (player === room.own) return deckToWorld(lying, x, y, z);
-      const ship = room.others.find((other) => other.player === player);
-      // shortcut: another's ship is laid level on the sea; its swell's pitch and roll would need its drawn pose.
-      return ship ? deckToWorld({ ...lying, ...ship, heave: 0, pitch: 0, roll: 0 }, x, y, z) : null;
+      // Another's ship where it was drawn, riding the swell; none where it is not drawn.
+      const drawn = drawnShipOf(player);
+      return drawn ? onDrawnShip(lying, drawn, [x, y, z]) : null;
     };
-    return this.fishing.world(eye, now, null, false, { surface: 0, toWorld, scale: lying.scale });
+    return this.fishing.world(eye, now, ownTip, false, { surface: 0, toWorld, scale: lying.scale });
   }
 }

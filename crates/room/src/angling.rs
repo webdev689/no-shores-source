@@ -51,7 +51,8 @@ pub struct AnglerSeen {
 /// What `AnglerSeen::caught` says of a weapon brought up.
 pub const WEAPON_CAUGHT: i16 = 255;
 
-/// The Test Ground's pond: its north-west and south-east corners (x, y) and its surface's height.
+/// A pond on flat ground, which the tests fish in: its north-west and south-east corners (x, y) and its surface's
+/// height. No room of the game lays one.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Pond {
     pub corners: [[f64; 2]; 2],
@@ -100,7 +101,7 @@ pub fn seen_of(player: PlayerId, angling: &Angling) -> AnglerSeen {
 }
 
 /// The surface of the water under a point of a room's ground, or none where it is dry or the floor holds no water: a
-/// node's sea, lakes and rivers, an island's sea, and the Test Ground's pond.
+/// node's sea, lakes and rivers, an island's sea, and a test's pond.
 #[must_use]
 pub fn water_under(floor: &Floor, pond: Option<Pond>, x: f64, y: f64) -> Option<f64> {
     match floor {
@@ -138,7 +139,7 @@ pub fn spot_refused(
 }
 
 impl Room {
-    /// Lays the Test Ground's pond, which its players fish in.
+    /// Lays a pond on a flat room's ground, as the tests fish in.
     pub fn set_pond(&mut self, pond: Option<Pond>) {
         self.pond = pond;
     }

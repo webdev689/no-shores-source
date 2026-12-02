@@ -6,8 +6,8 @@ bottle and a book; the player's healing flask (quaff.py) and Fishing Rod (anglin
 Each frame's origin and up: the stool, the chest, the anvil and the basket stand on the ground at their origin; the
 cane and the broom rise from their foot along +Z; the tray lies on its palm; the yoke sits on the nape, along X; the
 hammer is held at its grip, its haft up +Z; the balls wheel about their middle in the XZ plane; the bowl and the
-bottle stand on their foot, +Z up; the rod rises from its butt along +Z; the book lies open on its spine's foot, its
-pages up +Z and their tops along +Y."""
+bottle stand on their foot, +Z up; the rod rises from its butt along +Z, bowed toward -Y under a fish; the book lies
+open on its spine's foot, its pages up +Z and their tops along +Y."""
 import math
 
 from mathutils import Matrix
@@ -16,7 +16,7 @@ import materials
 from shapes import ellipsoid, loft, plate, tube_path
 
 LAYERS = ('stool', 'chest', 'cane', 'tray', 'yoke', 'balls', 'anvil', 'hammer', 'broom', 'snake_basket', 'bowl',
-          'bottle', 'book', 'flask', 'rod')
+          'bottle', 'book', 'flask', 'rod', 'rod_bent')
 
 
 def materials_():
@@ -183,6 +183,22 @@ def rod(M):
                 M['prop_cord'], subsurf=0)
     spool = loft('rod_spool', (0, 0, 0.44), (0, 0, 0.5), [(0, butt * 2.4, butt * 2.4), (1, butt * 2.4, butt * 2.4)],
                  M['prop_iron'], subsurf=0)
+    return [cane, grip, spool]
+
+
+ROD_BOW = 0.45   # how far a fish pulls the rod's tip off its straight line, metres
+
+
+def rod_bent(M):
+    """The Fishing Rod bowed under a fish: its cane curving away toward the fish (-Y), its tip pulled down off the line
+    of its grip, as the first person's rod bows at the bite and the haul."""
+    length, butt, tip = ROD
+    cane = tube_path('rod_bent_cane', [(0, -ROD_BOW * (k / 8) ** 2, length * k / 8 * (1 - 0.08 * (k / 8) ** 2))
+                                       for k in range(9)], (butt + tip) / 2, M['prop_cane'], subsurf=0)
+    grip = loft('rod_bent_grip', (0, 0, 0.02), (0, 0, 0.42), [(0, butt * 1.5, butt * 1.5), (1, butt * 1.4, butt * 1.4)],
+                M['prop_cord'], subsurf=0)
+    ring = [(0, butt * 2.4, butt * 2.4), (1, butt * 2.4, butt * 2.4)]
+    spool = loft('rod_bent_spool', (0, 0, 0.44), (0, 0, 0.5), ring, M['prop_iron'], subsurf=0)
     return [cane, grip, spool]
 
 

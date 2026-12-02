@@ -69,7 +69,7 @@ did not say is Claude's ([[The Sea, Islands and Fishing as Claude Builds Them]])
   never a swing, the fight's other buttons held off. A cast is refused, its refusal the player's answer, without the
   rod, in a room fished nowhere in (a dungeon, a deck, a social space, a home), on horseback, fallen, struck in the
   last ten seconds, with the menu open, or where the look does not meet water: the cast's point, 3 m ahead at the
-  look's height within 4.5 m of the eye, over a node's sea, lake or river, an island's sea or the Test Ground's pond,
+  look's height within 4.5 m of the eye, over a node's sea, lake or river or an island's sea,
   no more than 5.5 m above its surface. Standing in water is no bar. As the line flies the room rolls the catch on its
   own dice for the waters it lands in (the shore's band by the island's climate, night and the hours of dawn and dusk
   by the sun there, a storm where the sky's storm stands over 0.5, the storm at sea's own, [[Storms at Sea]]), and
@@ -85,12 +85,16 @@ did not say is Claude's ([[The Sea, Islands and Fishing as Claude Builds Them]])
   Albacore only in a school. A weapon there is carried or posted. A refused cast is told (code 26). The line is put
   away once the ship gets under way or fights. On the page the deck walk plays the line as ashore (`deckFishing.ts`):
   E offers "Hold to cast" where the page judges the spot as the sea does, with the same prompt, reel ring, toasts and
-  sounds, and every deck line near is drawn, its float and line laid from its ship's deck into the world (another's
-  ship laid level). A refused cast comes as a toast with its refusal's words.
+  sounds, and every deck line near is drawn, its float and line laid from its ship's deck into the world, another's on
+  their ship as it is drawn riding the swell. In first person the line runs from the rod drawn in the hand, as
+  ashore. A refused cast comes as a toast with its refusal's words. A step the sea lets go untaken in a flood of steps
+  hands its rod's buttons on to the next, so no press is lost.
 - **Schools at sea** are told to each player in the sea snapshot (`schools`), those within 3 km of their ship that
   stand in open water held by no home port; the page's rules find the same by the same law, and a test holds the
   page's `schoolsNear` to the schools the room told. Each is drawn as broken water, fish leaping and birds circling
-  and diving over it (`schoolLook.ts`), and the nearest is named in the notices: "A school rises to the north".
+  and diving over it (`schoolLook.ts`), and the nearest is named in the notices: "A school rises to the north". The
+  notices are the sea's, said each frame on the deck or at the helm: gone below, into a derelict's hold or a dungeon,
+  no school is named.
 - **On the wire.** Every line out or just ended crosses whole in each snapshot on land (`Angler`): its act's
   numbers, where its angler stood, and once landed what came up, its size, a trophy, a record.
 - **On the page.** E offers "Hold to cast" where the page's rules, on the ground they predict on, judge the look meets
@@ -120,5 +124,4 @@ did not say is Claude's ([[The Sea, Islands and Fishing as Claude Builds Them]])
 ## Limits
 
 - Fishing has no ranks: the catch zone is DFO's novice's 5 degrees for everyone.
-- The Test Ground's room takes a cast at its pond, but its page draws no pond and offers no cast.
-- Off the deck in first person, the line starts from the figure's rod tip, not the rod drawn in the hand.
+- The Test Ground draws no water, so its room takes no cast there; the pond in its course is the rules tests' alone.

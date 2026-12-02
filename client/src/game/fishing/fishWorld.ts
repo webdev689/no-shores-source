@@ -3,6 +3,7 @@
 // bobbing where it landed and dipping at each nibble, snatched under at the bite, then running with the fish across the
 // water and drawn in as it is reeled; and the line from the rod's tip to it, sagging while slack and taut once the
 // fish pulls. Everyone near sees every line. Metres, x east, y south, z up; the page decides nothing of it.
+import { type Shot, frameOf } from '../camera.ts';
 import { type ActView, FLY_S, LINE_NEAR_M } from './fishAct.ts';
 
 type Point = readonly [number, number, number];
@@ -116,3 +117,17 @@ export function linePoints(tip: Point, float: Point, sag: number): Point[] {
 /** The line's points as the marks draw a ribbon: each its width and colour. */
 export const lineRibbon = (points: readonly Point[]) =>
   points.map((point) => ({ at: point, width: LINE_WIDTH, colour: LINE_COLOUR }));
+
+/** How far out from the eye a first-person rod's tip is laid, metres: a muzzle's (combat/tracers.ts `MUZZLE_OUT`). */
+const TIP_OUT = 0.55;
+
+/** A point `[u, v]` of the 320 x 200 design screen in the world: out from the eye of `shot` along its ray through it,
+ *  as the first person's rod tip is, `aspect` the view's width over its height. */
+export function screenTip(shot: Shot, aspect: number, [fromLeft, down]: readonly [number, number]): Point {
+  const { eye, forward, right, up } = frameOf(shot);
+  const half = Math.tan(shot.fov / 2);
+  const [across, upward] = [(fromLeft / 160 - 1) * half * aspect, (1 - down / 100) * half];
+  const ray = [0, 1, 2].map((axis) => (forward[axis] ?? 0) + (right[axis] ?? 0) * across + (up[axis] ?? 0) * upward);
+  const length = Math.hypot(...ray);
+  return [0, 1, 2].map((axis) => (eye[axis] ?? 0) + ((ray[axis] ?? 0) / length) * TIP_OUT) as unknown as Point;
+}

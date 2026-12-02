@@ -129,3 +129,20 @@ fn a_cast_turned_back_over_the_deck_as_it_is_drawn_back_lands_on_its_boards() {
     let told = sea.harbour.told.iter().rev().find(|(each, _)| *each == player).map(|(_, numbers)| numbers[2]);
     assert_eq!(told, Some(no_water));
 }
+
+#[test]
+fn a_line_cast_as_its_ship_is_gone_is_put_away_never_left_flying() {
+    let (mut sea, player) = at_rest();
+    let east = core::f64::consts::FRAC_PI_2;
+    for sequence in 1..=30 {
+        step(&mut sea, player, sequence, ROD_HELD, east);
+    }
+    // The ship leaves the sea (its berth sails no more) as the rod is let go.
+    if let Some(berth) = sea.berths.get_mut(&player) {
+        berth.sailing = None;
+    }
+    sea.deck_step(player, 0, east);
+    let angling = line(&sea, player).expect("told");
+    assert_eq!(angling.act.ended, fishing::Ended::PutAway);
+    assert!(angling.catch.is_none());
+}

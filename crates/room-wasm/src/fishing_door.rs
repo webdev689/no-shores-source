@@ -7,7 +7,7 @@ use crate::{floats_of, hand_over};
 use fishing::{Act, Pressed};
 use room::angling::Pond;
 
-/// The Test Ground's pond, as its course lays it (`content/testground/course.json`).
+/// The pond the fishing rules' tests cast into (`content/testground/course.json`); no room lays it.
 #[must_use]
 pub fn course_pond() -> Option<Pond> {
     let course: serde_json::Value =
@@ -34,8 +34,8 @@ pub fn fish_step(bytes: &[u8]) -> Vec<f64> {
 }
 
 /// Why the ground predicted on refuses a cast from feet at (x, y, z) looking along `yaw` and `pitch`, as its answer's
-/// number (`room::asks::answer_code`), or 0 where it takes one; `social` in a social space or a home, `pond` on the
-/// Test Ground.
+/// number (`room::asks::answer_code`), or 0 where it takes one; `social` in a social space or a home, `pond` over
+/// the tests' pond (`course_pond`).
 #[must_use]
 pub fn fish_spot(feet: [f64; 3], look: [f64; 2], social: bool, pond: bool) -> u32 {
     let pond = if pond { course_pond() } else { None };
@@ -43,7 +43,7 @@ pub fn fish_spot(feet: [f64; 3], look: [f64; 2], social: bool, pond: bool) -> u3
     refused.map_or(0, |refusal| u32::from(room::asks::answer_code(Err(refusal))))
 }
 
-/// The water's surface under (x, y) on the ground predicted on, or NaN where it is dry; `pond` on the Test Ground.
+/// The water's surface under (x, y) on the ground predicted on, or NaN where it is dry; `pond` over the tests' pond.
 #[unsafe(no_mangle)]
 pub extern "C" fn fishing_water(x: f64, y: f64, pond: u32) -> f64 {
     let pond = if pond != 0 { course_pond() } else { None };

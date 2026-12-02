@@ -122,3 +122,17 @@ fn the_wheel_is_judged_where_the_steps_waiting_leave_the_body() {
     }
     assert!(!aboard.at_wheel(&deck, 130), "a burst of steps the clock has not reached yet takes no one to it");
 }
+
+#[test]
+fn a_rod_press_in_a_step_let_go_in_a_flood_goes_on_with_the_next() {
+    let deck = test_deck();
+    let mut aboard = Aboard::left_helm(&deck, 0);
+    // A tap of Use in the first step, then a flood past the limit that lets the oldest steps go untaken.
+    let tapped = 1;
+    for sequence in 1..=u32::try_from(WAITING_LIMIT).unwrap() + 3 {
+        let rod = if sequence == tapped { crate::angling::ROD_HELD } else { 0 };
+        aboard.walk(sequence, Controls::default(), rod).unwrap();
+    }
+    let held = aboard.waiting.iter().filter(|(.., rod)| rod & crate::angling::ROD_HELD != 0).count();
+    assert_eq!(held, 1, "the press lives on in a step still waiting");
+}

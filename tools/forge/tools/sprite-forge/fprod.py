@@ -24,7 +24,10 @@ import lifetools  # noqa: E402
 OWN = ('axehead', 'rodwood', 'cord', 'line')
 CLASSES = {'rodwood': 1, 'cord': 1, 'line': 1}
 SHEETS = ()
-SHAPE = {'focal': 200.0, 'aspect': 1.0, **fpguns.ARM, **lifetools.ROD, 'grip_tilt': -10.0}
+# the grip's butt kept short behind the fist and its spool left off, so a rod held upright shows no cord or wound
+# line below the fist
+SHAPE = {'focal': 200.0, 'aspect': 1.0, **fpguns.ARM, **lifetools.ROD, 'grip_tilt': -10.0, 'grip_len': 0.1,
+         'spool': 0.0}
 # the way the forearm leaves the wrist at rest, in the part's space; and in every pose, in the eye's (+X right, +Y away,
 # +Z up): down and to the right and back toward the eye, so the arm always runs off the screen's bottom right corner
 # however far the rod is drawn back or bowed

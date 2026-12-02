@@ -19,7 +19,8 @@ export interface FishingRules {
    *  look's bearing in degrees. Null for numbers that are not an act. */
   fishStep(act: Float64Array | null, held: boolean, attack: boolean, yawDeg: number): Float64Array | null;
   /** Why the ground predicted on refuses a cast from `feet` looking along `yaw` and `pitch` (radians), as the room's
-   *  answer number, or 0 where it takes one; `social` in a social space or a home, `pond` on the Test Ground. */
+   *  answer number, or 0 where it takes one; `social` in a social space or a home, `pond` over the tests' pond, which
+   *  no room lays. */
   fishSpot(feet: readonly [number, number, number], yaw: number, pitch: number, social: boolean, pond: boolean): number;
   /** The water's surface under (x, y) on the ground predicted on, or null where it is dry. */
   waterAt(x: number, y: number, pond: boolean): number | null;

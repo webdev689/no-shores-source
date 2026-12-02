@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { floatModule } from '../../city/floatModule.ts';
 import { actView } from './fishAct.ts';
-import { FLOAT, castOf, figureTip, fishOnWater, floatOf, linePoints, sagOf } from './fishWorld.ts';
+import { FLOAT, castOf, figureTip, fishOnWater, floatOf, linePoints, sagOf, screenTip } from './fishWorld.ts';
 
 const act = (phase: number, set: Record<number, number> = {}) => {
   const numbers = new Float64Array(47);
@@ -54,4 +54,17 @@ test("the float's model rides its waterline, its body white under crimson with a
   for (const mesh of float.meshes) assert.ok(mesh.triangles.length > 0 && mesh.positions.length % 9 === 0);
   const heights = float.meshes.flatMap((mesh) => Array.from(mesh.positions).filter((unused, index) => index % 3 === 2));
   assert.ok(Math.min(...heights) < 0 && Math.max(...heights) > 0.2);
+});
+
+test("a first-person rod's tip is laid out from the eye along the view's ray through its point on the screen", () => {
+  const shot = { eye: [10, 20, 3] as const, yaw: 0, pitch: 0, fov: Math.PI / 2, near: 0.1, far: 100 };
+  const middle = screenTip(shot, 1.6, [160, 100]);
+  assert.deepEqual(
+    middle.map((value) => Math.round(value * 1000) / 1000),
+    [10, 19.45, 3],
+    'straight ahead, north',
+  );
+  const [x, y, z] = screenTip(shot, 1.6, [320, 0]);
+  assert.ok(x > 10 && z > 3 && y < 20, 'the top right corner is right, up and ahead');
+  assert.ok(Math.abs(Math.hypot(x - 10, y - 20, z - 3) - 0.55) < 1e-9, 'a muzzle out from the eye');
 });

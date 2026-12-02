@@ -33,7 +33,7 @@ How each part works is in its system note.
 | Schools | In cells 1.5 km across, one cell in five holds a school each hour of world time (a real hour), in the open sea away from home waters; a cast landing within 25 m is in it, and waits half as long |
 | Refused | Without the rod, in a dungeon, on a deck boarded, in a social space or a home, on horseback, fallen, struck in the last ten seconds, with the menu open, where the look meets no water, and off the player's deck while the ship is under way or in a fight; each with its words |
 | Put away | A line is put away when its angler steps a metre from where they cast, is struck, falls, mounts or opens the menu |
-| The Test Ground | A pond south of the start, 12 m square, to fish in |
+| The Test Ground | No fishing: it draws no water, so its room takes no cast there, as anywhere not fished |
 
 | Fish | Where | Rarity |
 |---|---|---|
