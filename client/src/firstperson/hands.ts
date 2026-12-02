@@ -10,7 +10,16 @@ import {
   strikeHandOf,
   strikePicture,
 } from './handsLaw.ts';
-import { CARRY_FRAMES, Carry, ONE_HANDED_RELOAD, Recoil, SHOOTER_FEEL, ShotMachine, reloadDip } from './shotMachine.ts';
+import {
+  CARRY_FRAMES,
+  Carry,
+  ONE_HANDED_RELOAD,
+  Recoil,
+  SHOOTER_FEEL,
+  ShotMachine,
+  VOLLEY_RELOAD,
+  reloadDip,
+} from './shotMachine.ts';
 import { type AttackInput, DIRECTIONS, type Direction, type Pace, RECORD_OF, WeaponMachine } from './weaponMachine.ts';
 
 /** What the hands set off this frame: a blow landing and the hand that threw it, and a bolt, an arrow or a shot
@@ -205,10 +214,9 @@ export class Hands {
   private armOf(hand: Hand, holding: Holding, plan: HandsPlan | null): Arm {
     const besideBlade = !!plan?.pair && !plan.volley;
     const melee = holding.kind === 'weapon' ? new WeaponMachine(holding.wielded.kind, this.random) : null;
-    const shot =
-      holding.kind === 'shooter'
-        ? new ShotMachine(SHOOTER_FEEL[holding.shooter.kind], besideBlade ? ONE_HANDED_RELOAD : 1)
-        : null;
+    const feel = holding.kind === 'shooter' ? SHOOTER_FEEL[holding.shooter.kind] : null;
+    const reload = besideBlade ? ONE_HANDED_RELOAD : plan?.volley && feel ? VOLLEY_RELOAD / feel.reload : 1;
+    const shot = feel ? new ShotMachine(feel, reload) : null;
     return { hand, holding, melee, shot, recoil: new Recoil(), guard: 0, rise: 0 };
   }
 

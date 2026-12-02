@@ -20,3 +20,6 @@ status: in force
   lands 0.35 s after a foe's swing begins.
 - A player's swings, and their companions', keep their speed. A foe's telegraphed blows keep their own wind-ups.
 - The parry window stays 15 ticks.
+
+Replaced in part by [[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]: a player's swing takes its
+loadout's Speed tier; a companion's keeps three quarters of the law, a foe's seven eighths.

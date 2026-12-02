@@ -82,5 +82,4 @@ building it are [[Boss Rings as Claude Builds Them]].
 - The curtain and the halos hold one strength by day and by night: DFO's ghost-light burned brighter at night.
 - Nothing is heard as the ring rises or falls.
 - A player on a rock inside the ring that the boss's mesh does not reach keeps the boss fighting from below without a
-  way up to them. On the Maw every point the ring's test samples inside it lies on the boss's mesh; rock between
-  those points is unchecked.
+  way up to them. On the Maw every point the ring's test samples inside it lies on the boss's mesh.

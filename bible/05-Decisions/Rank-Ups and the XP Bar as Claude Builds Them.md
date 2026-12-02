@@ -7,7 +7,7 @@ status: in force
 
 The owner asked for rank-up notices and an XP bar after Destiny's, and to "take autonomy and design this to 100%"
 ([[Characters and Ships Rank Up as Destiny Shows It, Over a Thin Gold Bar]]). Everything below is Claude's, and the
-owner may change any of it. How it works: [[Interface]].
+owner may change any of it. How it works: [[Rank-Ups]].
 
 ## The notice
 

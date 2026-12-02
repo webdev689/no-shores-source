@@ -61,9 +61,10 @@ pub struct Weapon {
     pub two_handed: bool,
 }
 
-/// Each class's numbers. Weights are DFO's poise weights by class, two-handed ones a further 1.15. The greatsword,
-/// our own, trades the great axe's blow and weight for reach and the warhammer's for more again, so none of the three
-/// outdoes another at everything.
+/// Each class's numbers, as a foe or a companion fights by them (a player's loadout fights by its tiers, `tiers.rs`,
+/// but for its blow's weight). Weights are DFO's poise weights by class, two-handed ones a further 1.15. The
+/// greatsword, our own, trades the great axe's blow and weight for reach and the warhammer's for more again, so none of
+/// the three outdoes another at everything.
 #[must_use]
 pub const fn weapon(class: WeaponClass) -> Weapon {
     let (reach, damage, weight, handling, two_handed) = match class {
@@ -88,25 +89,15 @@ pub const SWING_PACE: f64 = 0.75;
 const STRIKE_FRAMES: f64 = 5.0;
 const HIT_FRAME: f64 = 2.0;
 
-/// A player's pair's swings come round in this share of its lone weapon's time, each blow at this share of its damage:
-/// about an eighth more a second than the lone weapon, for a left hand that holds no shield.
-pub const PAIR_PACE: f64 = 0.8;
-pub const PAIR_DAMAGE: f64 = 0.9;
-
 /// A foe's swing takes this share of the law's time, slower than a player's three quarters, so a person has a little
 /// longer to see its blow come and parry it: a sword's lands 21 ticks after it begins, a player's 18.
 pub const FOE_SWING_PACE: f64 = 0.875;
 
-/// The ticks from a player's swing's start to its blow landing, and to its end.
+/// The ticks from a swing's start to its blow landing, and to its end, at a player's pace: a companion's, and a
+/// player's weapon that no loadout gives (a player's loadout swings by its tiers, `tiers::swing_ticks`).
 #[must_use]
 pub fn swing_ticks(class: WeaponClass) -> (u32, u32) {
     paced_ticks(class, SWING_PACE)
-}
-
-/// The ticks of a player's pair's swing: PAIR_PACE of its lone weapon's.
-#[must_use]
-pub fn pair_swing_ticks(class: WeaponClass) -> (u32, u32) {
-    paced_ticks(class, SWING_PACE * PAIR_PACE)
 }
 
 /// The ticks of a foe's swing, at FOE_SWING_PACE.

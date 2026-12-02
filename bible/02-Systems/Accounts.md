@@ -143,9 +143,9 @@ they play in holds it while they are there.
   room first kept one apart). The room joins it into the character it gives the player, so the page and every rule
   see one whole character, and each save and the last release send the two parted again (`keptApart`): the accounts
   write the character and the vault in one batch, the vault only while that holder still holds the character, so a
-  room that lost it writes neither. A release with no body (turned away) writes neither. A character kept before the
-  vault was the account's still holds its own vault and Aurem; the first save after parts them into the account's
-  row, once, so nothing is lost or doubled; switched away from or deleted before that, the accounts part them first,
+  room that lost it writes neither. A release with no body (turned away) writes neither. A character that still
+  holds its own vault and Aurem has them parted into the account's row by its first save, once, so nothing is lost or
+  doubled; switched away from or deleted before that, the accounts part them first,
   as the rules would. A switch also counts the guild's week from the chosen character's own record on, so a switch
   back gives the guild nothing twice, and the benched characters' errands keep their answers as the one in play's.
   A vault the room cannot read leaves the character untouched, new or kept, so no save writes an empty vault over it.
@@ -191,7 +191,7 @@ they play in holds it while they are there.
 - **At sea.** The sea room claims and keeps the character too, for its ship's hurts (`ship`: its hull, canvas and men
   in ten-thousandths of whole), where the sea last kept it (`ship_at`, a player who leaves mid-fight kept at the
   port city it would wash up at, as the fight has it), and what floats gathered into it; a deck boarded fights with it,
-  and gives it back as the boarder leaves it ([[Naval Combat]], "How a fight ends"). Before the claim is answered the
+  and gives it back as the boarder leaves it ([[Sinking and Boarding]]). Before the claim is answered the
   sea plays a new character whose ship has the hurts it keeps.
 - **Where a player logs back in** ([[A Player Logs Back In Where They Left the Overworld or a Social Space]]). The
   character keeps the last place it left of the overworld and the social spaces (`last`, `gear::last::Last`): the sea,
@@ -428,4 +428,4 @@ The character screen reads and changes the four by the session's bearer token, 1
 
 - There is no changing a password yet.
 - A sign-in derives PBKDF2 at 100,000 iterations, about 50 ms of CPU, which the paid Workers plan the accounts run
-  on allows; on the Free plan, whose limit is 10 ms, it would fail. Untested live.
+  on allows; on the Free plan, whose limit is 10 ms, it would fail.

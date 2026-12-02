@@ -370,11 +370,11 @@ pub unsafe extern "C" fn fighter_arms(address: *const u8, length: usize) -> u32 
 /// in a player's hands when `player` is 1; 0 for no stroke.
 #[unsafe(no_mangle)]
 pub extern "C" fn fighter_reach(arms: u32, stroke: u32, player: u32) -> f64 {
-    let melee = combat::arms::Arms::from_code(arms).melee;
+    let arms = combat::arms::Arms::from_code(arms);
     u8::try_from(stroke)
         .ok()
         .and_then(combat::Stroke::from_number)
-        .map_or(0.0, |stroke| combat::strike::stroke_reach(melee, stroke, player == 1))
+        .map_or(0.0, |stroke| combat::strike::stroke_reach(arms, stroke, player == 1))
 }
 
 /// The parry window, in ticks, a press of the guard opens: a player's when `player` is 1, else a foe's.

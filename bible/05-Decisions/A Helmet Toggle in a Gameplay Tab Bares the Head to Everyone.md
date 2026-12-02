@@ -25,3 +25,5 @@ Links: [[Interface]], [[Character Creation Gains Skyrim's Hair, Beards and Brows
 | The toggle is kept in this browser, as the graphics are, not with the account | the page alone decides what dress it sends, so no room or account change is needed; it can move to the account later |
 | It reads "Helmet", Shown or Hidden, Shown first | the game's own words for a choice of two, as Shadows' On or Off |
 | It bares the head on foot, in the world, and on the character screen; an item's own picture keeps its helm | the player sees themselves as others see them; a helm item's picture is the helm |
+
+Replaces in part [[Clothing Is Armour, With a Wardrobe Later]]: one toggle, the helmet's, hides a piece still worn.

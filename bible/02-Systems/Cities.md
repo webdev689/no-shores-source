@@ -548,10 +548,9 @@ building's place to the centimetre in the page, the same on every machine.
   crown's three, the sky's nearest lamps are chosen from them as from any city's.
 - **Its cost**, over the six ruins (`ruinBudget.test.ts` holds each under its limits): 101 276 to 161 962 triangles of
   solids (the crown, the heaps, the works); 1 184 to 1 455 great formations, 290 152 to 356 356 triangles, and as many
-  lamps, of which a view sees a part (from each plaza looking at its landmark 164 876 to 186 240; measured once from the
-  sea 600 m off Mistfall's harbour, 297 860); from the landmark, before the view's culling, 882 098 to 1 011 682
-  triangles of the middle distance's crystal and 517 334 to 637 880 of the near cells'; each city built in 0.96 to 1.24
-  s where its buildings whole take 0.48 to 0.68 s.
+  lamps, of which a view sees a part (from each plaza looking at its landmark 164 876 to 186 240); from the landmark,
+  before the view's culling, 882 098 to 1 011 682 triangles of the middle distance's crystal and 517 334 to 637 880 of
+  the near cells'; each city built in 0.96 to 1.24 s where its buildings whole take 0.48 to 0.68 s.
 
 ## Limits
 

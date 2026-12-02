@@ -14,3 +14,5 @@ Said while the dungeons' secrets and decorating were being built:
 
 - **Every prop gets a pass on its textures**, all of them, not a few.
 - **The props are painted by the [[Procedural Textures]]**, not flat colour.
+
+How Claude paints them: [[Prop Textures as Claude Paints Them]].

@@ -15,7 +15,7 @@ function run(machine: ShotMachine, seconds: number, limit: number, until: () => 
   return { elapsed, events };
 }
 
-test('a crossbow looses on its second frame, plays seven frames at seven a second, then reloads for 0.6 s', () => {
+test('a crossbow looses on its second frame, plays seven frames at seven a second, then reloads for 1.4 s', () => {
   const machine = new ShotMachine(SHOOTER_FEEL.crossbow);
   assert.equal(machine.fire(), true);
   assert.equal(machine.fire(), false);
@@ -25,7 +25,7 @@ test('a crossbow looses on its second frame, plays seven frames at seven a secon
     ['hit', 'ready'],
   );
   assert.ok(Math.abs((events[0]?.at ?? 0) - 1 / 7) < 0.011);
-  assert.ok(Math.abs(elapsed - 1.6) < 0.03, `a bolt every ${elapsed} s`);
+  assert.ok(Math.abs(elapsed - 2.4) < 0.03, `a bolt every ${elapsed} s, its Low Reload speed`);
 });
 
 test('a frame on its edge steps on, though the frames summed fall a hair short of it', () => {
@@ -44,11 +44,11 @@ test('the progress runs through the shot, the reload after it, and a gun beside 
   alone.step(0.25);
   assert.deepEqual([alone.progress, alone.reloading], [0.5, null]);
   alone.step(0.26);
-  alone.step(0.7);
-  assert.deepEqual([alone.progress, alone.reloading], [null, 0.5]);
-  assert.equal(beside.reload, 2.8);
+  alone.step(0.35);
+  assert.deepEqual([alone.progress, alone.reloading], [null, 0.5], 'half its High 0.7 s reload');
+  assert.equal(beside.reload, 1.4);
   const timed = run(beside, 0.01, 5, () => beside.loaded);
-  assert.ok(Math.abs(timed.elapsed - (6 / 12 + 2.8)) < 0.03);
+  assert.ok(Math.abs(timed.elapsed - (6 / 12 + 1.4)) < 0.03);
 });
 
 test('the kick is up at once and rides back down to rest', () => {

@@ -39,4 +39,7 @@ hard a foe archer's arrow should hit now that foes draw and aim their bows as pl
   Replaced in part by [[Ranged Picks Off and Melee Kills, After Vermintide]]: a quick shot strikes three fifths of what
   it did, and an aimed shot twice a quick one.
 
+  Replaced in part by [[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]: a player's shot strikes by
+  its loadout's Damage tier, a quick one half an aimed one.
+
 - Every shot draws a tracer from the barrel or the arrow, along its flight to where it stops.

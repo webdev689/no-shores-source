@@ -170,3 +170,6 @@ change to the fight moves either way, and the owner keeps it so for now.
 The owner's answers on it:
 
 - [[Volt's Boost Lights the Character, House Pieces Drop in Dungeons, and a Lip Hangs as Caught]]
+
+Replaced in part by [[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]: a player's bow, pair and
+greatsword strike and reach, and every player's weapon swings, shoots and reloads, by its loadout's tiers.

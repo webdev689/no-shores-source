@@ -18,9 +18,10 @@ status: in force
 
 ## What it settles
 
-- **Every chest is DFO's chest**, the owner's model DFO stood in every chest (a base, a lid, a hinge and a latch;
-  [[Pick - Chest]]): a patrol's and a dungeon's chests to find, a dungeon's cache, and a won public event's plain and
-  heroic chests. It wears the game's own wood, iron and gold, never Daggerfall's pictures ([[Own Work]]).
+- **Every chest is DFO's chest**, the model DFO stood in every chest (a base, a lid, a hinge and a latch;
+  [[Pick - Chest]]; whose model it is is asked in [[Open Questions]]): a patrol's and a dungeon's chests to find, a
+  dungeon's cache, and a won public event's plain and heroic chests. It wears the game's own wood, iron and gold, never
+  Daggerfall's pictures ([[Own Work]]).
 - **A chest's Vestige comes out as project-final's cache pours its loot**: thrown up out of the chest as its lid
   opens, bouncing and settling, and taken by walking over it ([[Pick - project-final Drops]]).
 - **Aurem and patrol materials go straight to the player**, as before.
