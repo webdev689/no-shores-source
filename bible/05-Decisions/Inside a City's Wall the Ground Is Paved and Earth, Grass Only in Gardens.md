@@ -1,7 +1,7 @@
 ---
 type: decision
 date: 2026-12-02
-status: in force
+status: replaced
 ---
 # Inside a City's Wall the Ground Is Paved and Earth, Grass Only in Gardens
 
@@ -23,3 +23,5 @@ stone terraces, the owner chose:
   yards and lanes, and grass only in gardens.
 
 Links: [[Cities]], [[Towns]].
+
+Replaced by [[The Cities Look Detailed and Like an Actual City, as Claude Builds Them]].

@@ -503,6 +503,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[Village Houses Face Their Street, the Port Cities Keep Today's Number, and Roofs Snow on Snowy Heights]]
 - [[A Hamlet on Heights Climbs Its Hill Street by Street]]
 - [[Inside a City's Wall the Ground Is Paved and Earth, Grass Only in Gardens]]
+- [[The Cities Look Detailed and Like an Actual City, as Claude Builds Them]]
 
 ## Claude's calls
 
