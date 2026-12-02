@@ -119,6 +119,35 @@ pub fn avenue(footings: &[Footing], start: (usize, usize)) -> Option<Vec<(usize,
     None
 }
 
+/// How far past its forecourt's edge the harbour's road in starts, metres: a road's half width and a step of its
+/// search.
+const HARBOUR_ROAD_OFF_M: f64 = 26.0;
+
+/// How the harbour's forecourt, its avenue's first cell, joins the forecourt at its avenue's head: by a road in from
+/// beside it, on the side its avenue leaves by, where a cell stands between the two (`start`, where that road starts);
+/// across the edge they share, where they meet; or not at all, where they are one cell.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum HarbourJoin {
+    Road { start: [f64; 2] },
+    Meeting,
+    Same,
+}
+
+/// The harbour's join for its avenue's `cells` and their `head`; None for an avenue of one cell.
+#[must_use]
+pub fn harbour_join(grid: &Grid, cells: &[(usize, usize)], head: (usize, usize)) -> Option<HarbourJoin> {
+    let (&first, &next) = (cells.first()?, cells.get(1)?);
+    if first == head {
+        return Some(HarbourJoin::Same);
+    }
+    if next == head {
+        return Some(HarbourJoin::Meeting);
+    }
+    let (from, to) = (grid.centre(first.0, first.1), grid.centre(next.0, next.1));
+    let out = [(to[0] - from[0]) / CELL_M, (to[1] - from[1]) / CELL_M];
+    Some(HarbourJoin::Road { start: crate::landmarks::ahead(from, out, CELL_M / 2.0 + HARBOUR_ROAD_OFF_M) })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -152,5 +181,52 @@ mod tests {
             footings[index(column, REACH_CELLS - 3)] = Footing::Shore;
         }
         assert!(avenue(&footings, (REACH_CELLS, REACH_CELLS - 6)).is_none());
+    }
+
+    /// A harbour's avenue of `cells` cells running east from (30, 40), its last before the landmark its head.
+    fn harbour_avenue(cells: usize) -> (Grid, Vec<(usize, usize)>, (usize, usize)) {
+        let avenue: Vec<(usize, usize)> = (0..cells).map(|step| (30 + step, 40)).collect();
+        (Grid { west: 0.0, north: 0.0 }, avenue.clone(), avenue[cells.saturating_sub(2)])
+    }
+
+    #[test]
+    fn a_harbour_s_forecourt_is_its_head_or_meets_it_on_a_short_avenue() {
+        let (grid, cells, head) = harbour_avenue(2);
+        assert_eq!(harbour_join(&grid, &cells, head), Some(HarbourJoin::Same));
+        let (grid, cells, head) = harbour_avenue(3);
+        assert_eq!(harbour_join(&grid, &cells, head), Some(HarbourJoin::Meeting));
+        let (grid, cells, head) = harbour_avenue(1);
+        assert_eq!(harbour_join(&grid, &cells, head), None);
+    }
+
+    #[test]
+    fn a_harbour_s_road_starts_clear_of_both_forecourts_on_a_longer_avenue() {
+        for length in 4..9 {
+            let (grid, cells, head) = harbour_avenue(length);
+            let Some(HarbourJoin::Road { start }) = harbour_join(&grid, &cells, head) else {
+                panic!("{length} cells: no road");
+            };
+            let half = town::grown::WayKind::Road.width() / 2.0;
+            for (column, row) in [cells[0], head] {
+                let [west, north, east, south] = grid.bounds(column, row);
+                let off = (west - start[0]).max(start[0] - east).max(north - start[1]).max(start[1] - south);
+                assert!(off > half, "{length} cells: the road starts {off} m off ({column}, {row})");
+            }
+        }
+    }
+
+    #[test]
+    fn where_the_harbour_s_forecourt_meets_its_head_a_ramp_climbs_between_their_levels_across_their_edge() {
+        let (grid, cells, head) = harbour_avenue(3);
+        let (first, levels) = (cells[0], [6.0, 14.0]);
+        let (out, into) = (grid.centre(first.0, first.1), grid.centre(head.0, head.1));
+        let line = [[out[0], out[1], 0.0], [into[0], into[1], 0.0]];
+        let cut = crate::walls::entry(grid.bounds(head.0, head.1), &line, 16.0).expect("the shared edge is cut");
+        let [_, _, east, _] = grid.bounds(first.0, first.1);
+        assert!(cut.north_south && (cut.middle[0] - east).abs() < 1e-9, "{cut:?}");
+        let ramp = crate::ramps::onto(grid.bounds(head.0, head.1), levels[1], &cut, levels[0]).expect("a ramp");
+        assert!((ramp.pad.level_at(east, out[1]) - levels[0]).abs() < 1e-9, "{ramp:?}");
+        let inner = ramp.pad.bounds[2];
+        assert!((ramp.pad.level_at(inner, out[1]) - levels[1]).abs() < 1e-9, "{ramp:?}");
     }
 }

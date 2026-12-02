@@ -30,18 +30,6 @@ const TAVERN: Use = Use::Build(Kind::Tavern);
 impl District {
     pub const ALL: [Self; 6] = [Self::Market, Self::Noble, Self::Temple, Self::Guild, Self::Harbour, Self::Residential];
 
-    #[must_use]
-    pub fn key(self) -> &'static str {
-        match self {
-            Self::Market => "market",
-            Self::Noble => "noble",
-            Self::Temple => "temple",
-            Self::Guild => "guild",
-            Self::Harbour => "harbour",
-            Self::Residential => "residential",
-        }
-    }
-
     /// What its plots stand, as shares out of ten, a plot at a time: the shops, taverns and houses of a market, the
     /// palaces, manors, banks and libraries of the nobles, and so on, each with houses among them. A market's square
     /// and the shops round it come first, as a town's services do; a kind no plot holds even grown stands as a house.

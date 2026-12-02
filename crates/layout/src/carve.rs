@@ -243,7 +243,7 @@ pub fn carve(
             }
             let water = (area.kind == AreaKind::Mill).then(|| along_water(field, area.at)).flatten();
             let basin = basin(area, seating, paths, water, &mut draw);
-            // With heights, a hamlet's blocks step up its hillside on terraces of their own.
+            // With heights, a hamlet's lanes step up its hillside on terraces of their own.
             if heights && area.kind == AreaKind::Hamlet {
                 return Basin { terraces: crate::hamlets::steps(area, seating), ..basin };
             }
@@ -256,8 +256,8 @@ pub fn carve(
     // floor, as does every way graded to it.
     let mut floors: Vec<[f64; 5]> = Vec::new();
     let (mut terraces, mut raised): (Vec<[f64; 7]>, Vec<[f64; 7]>) = (Vec::new(), Vec::new());
-    // With heights, a ruin's spokes rise or fall from its middle to tiers of their own; a hamlet's blocks stand on
-    // terraces of their own (its basin's), on its floor at its level.
+    // With heights, a ruin's spokes rise or fall from its middle to tiers of their own; a hamlet's lanes step up onto
+    // terraces of their own (its basin's), over its floor at its level.
     let held = crate::heights::floors_of(&basins, (areas, paths), (levels, rise, heights), (&mut floors, &mut raised));
 
     // With heights each way is graded and carved on points no more than `GRADED_STEP_M` apart, so two ways that cross

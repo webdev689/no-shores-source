@@ -134,9 +134,14 @@ pub fn on_ground(land: &impl Land, at: [f64; 2]) -> [f64; 3] {
 }
 
 /// A line with every point dropped that lies within `tolerance` of the chord its kept neighbours make, and within
-/// `HEIGHT_KEPT_M` of the height the chord gives it there, where that chord climbs no steeper than `steepest`
-/// (Douglas and Peucker, held to the ground and a grade); its ends kept.
-fn thinned(points: &[[f64; 3]], tolerance: f64, steepest: f64) -> Vec<[f64; 3]> {
+/// `HEIGHT_KEPT_M` of the height the chord gives it there, where that chord climbs no steeper than `steepest` and is
+/// `open` (Douglas and Peucker, held to the ground, a grade and what the way keeps off); its ends kept.
+fn thinned(
+    points: &[[f64; 3]],
+    tolerance: f64,
+    steepest: f64,
+    open: impl Fn([f64; 3], [f64; 3]) -> bool,
+) -> Vec<[f64; 3]> {
     let mut kept = vec![false; points.len()];
     let mut spans = vec![(0, points.len() - 1)];
     while let Some((first, last)) = spans.pop() {
@@ -161,7 +166,7 @@ fn thinned(points: &[[f64; 3]], tolerance: f64, steepest: f64) -> Vec<[f64; 3]> 
         let (far, most) = (first + 1..last)
             .map(|at| (at, off(points[at])))
             .fold((first + 1, -1.0), |best, next| if next.1 > best.1 { next } else { best });
-        if most > 1.0 || grade(from, to) > steepest {
+        if most > 1.0 || grade(from, to) > steepest || !open(from, to) {
             spans.push((far, last));
             spans.push((first, far));
         }
@@ -170,8 +175,13 @@ fn thinned(points: &[[f64; 3]], tolerance: f64, steepest: f64) -> Vec<[f64; 3]> 
 }
 
 /// One pass of corner cutting (Chaikin): each corner cut a quarter along its two legs, where the cut and the legs'
-/// remains climb no steeper than `steepest` or than the legs did; else the corner kept.
-fn rounded(land: &impl Land, points: &[[f64; 3]], steepest: f64) -> Vec<[f64; 3]> {
+/// remains climb no steeper than `steepest` or than the legs did, and are `open`; else the corner kept.
+fn rounded(
+    land: &impl Land,
+    points: &[[f64; 3]],
+    steepest: f64,
+    open: impl Fn([f64; 3], [f64; 3]) -> bool,
+) -> Vec<[f64; 3]> {
     if points.len() < 3 {
         return points.to_vec();
     }
@@ -183,7 +193,8 @@ fn rounded(land: &impl Land, points: &[[f64; 3]], steepest: f64) -> Vec<[f64; 3]
         let (before, corner, after) = (*out.last().unwrap_or(&trio[0]), trio[1], trio[2]);
         let (into, out_of) = (mix(corner, trio[0], 0.25), mix(corner, after, 0.25));
         let limit = steepest.max(grade(before, corner)).max(grade(corner, after));
-        if grade(before, into) <= limit && grade(into, out_of) <= limit && grade(out_of, after) <= limit {
+        let legs = [(before, into), (into, out_of), (out_of, after)];
+        if legs.iter().all(|&(from, to)| grade(from, to) <= limit) && legs.iter().all(|&(from, to)| open(from, to)) {
             out.extend([into, out_of]);
         } else {
             out.push(corner);
@@ -195,7 +206,7 @@ fn rounded(land: &impl Land, points: &[[f64; 3]], steepest: f64) -> Vec<[f64; 3]
 
 /// The way of `kind` in from a way in to the heart (a road in to a town, a street in to a hamlet, a lane to a farm):
 /// found by least climb, held to its kind's steepest where the ground allows it, else the least climbing there is;
-/// thinned and rounded. None where no way reaches the heart at all.
+/// thinned and rounded only where the line stays as clear as its search kept it. None where no way reaches the heart.
 #[must_use]
 pub fn road_in(grid: &Grid, site: &Site, land: &impl Land, gate: [f64; 2], kind: WayKind) -> Option<Way> {
     let (steepest, clear) = (kind.steepest(), kind.width() / 2.0);
@@ -204,10 +215,13 @@ pub fn road_in(grid: &Grid, site: &Site, land: &impl Land, gate: [f64; 2], kind:
     let limit = points.windows(2).map(|pair| grade(pair[0], pair[1])).fold(steepest, f64::max);
     // It starts at its gate, not at the middle of the cell the gate stands in.
     points[0] = [gate[0], gate[1], land.height(gate[0], gate[1])];
-    let mut points: Vec<[f64; 3]> =
-        thinned(&points, grid.cell() * 0.6, limit).iter().map(|point| on_ground(land, [point[0], point[1]])).collect();
+    let open = |from: [f64; 3], to: [f64; 3]| keeps_off(site, land, from, to, clear);
+    let mut points: Vec<[f64; 3]> = thinned(&points, grid.cell() * 0.6, limit, open)
+        .iter()
+        .map(|point| on_ground(land, [point[0], point[1]]))
+        .collect();
     for _ in 0..3 {
-        points = rounded(land, &points, limit);
+        points = rounded(land, &points, limit, open);
     }
     let end = points[points.len() - 1];
     points.dedup_by(|later, earlier| {
@@ -218,4 +232,44 @@ pub fn road_in(grid: &Grid, site: &Site, land: &impl Land, gate: [f64; 2], kind:
     let last = points.len() - 1;
     points[last] = end;
     Some(Way { kind, width: kind.width(), points })
+}
+
+/// How far apart a line's ground is read for water, metres.
+const WET_READ_M: f64 = 2.0;
+
+/// Whether a line keeps off what a way's search keeps its middle off: no part of it on what the site keeps off,
+/// grown by `clear`, but within its heart, and none of it on water, read every `WET_READ_M`.
+fn keeps_off(site: &Site, land: &impl Land, from: [f64; 3], to: [f64; 3], clear: f64) -> bool {
+    let (from, to) = ([from[0], from[1]], [to[0], to[1]]);
+    let in_heart = crossing(&site.heart, from, to);
+    let kept = site.keep_off.iter().filter_map(|area| crossing(&area.grown(clear), from, to));
+    if kept.into_iter().any(|(first, last)| in_heart.is_none_or(|(low, high)| first < low || last > high)) {
+        return false;
+    }
+    let length = ((to[0] - from[0]) * (to[0] - from[0]) + (to[1] - from[1]) * (to[1] - from[1])).sqrt();
+    let reads = libm::ceil(length / WET_READ_M).max(1.0);
+    (0..=reads as usize).all(|read| {
+        let share = read as f64 / reads;
+        !land.wet(land::exact::lerp(from[0], to[0], share), land::exact::lerp(from[1], to[1], share))
+    })
+}
+
+/// The shares along a line from `from` to `to` between which it lies in a box, or None where it misses it
+/// (Liang and Barsky).
+fn crossing(area: &crate::site::Area, from: [f64; 2], to: [f64; 2]) -> Option<(f64, f64)> {
+    let (mut first, mut last) = (0.0_f64, 1.0_f64);
+    for axis in 0..2 {
+        let span = to[axis] - from[axis];
+        let (low, high) = (area.low[axis] - from[axis], area.high[axis] - from[axis]);
+        if span == 0.0 {
+            if low > 0.0 || high < 0.0 {
+                return None;
+            }
+            continue;
+        }
+        let (enter, leave) = if span > 0.0 { (low / span, high / span) } else { (high / span, low / span) };
+        first = first.max(enter);
+        last = last.min(leave);
+    }
+    (first <= last).then_some((first, last))
 }

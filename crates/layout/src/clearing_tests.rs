@@ -200,3 +200,31 @@ fn a_ring_of_huts_past_a_places_middle_holds_the_ways_at_its_own_edge() {
     let off = distance(end, ring);
     assert!(off > rim && off < rim + Tier::Track.width() / 2.0 + 1.5, "{end:?} {off} {rim}");
 }
+
+#[test]
+fn a_building_s_turned_plinth_stands_over_a_point_only_where_its_own_box_holds_it_and_reaches_to_its_corners() {
+    use city::solids::{Material, Shape, Solid};
+    // A plinth 10 m square turned 45 degrees: its square box reaches 7.07 m each way, its walls only 5 m.
+    let plinth = Solid::upright(Shape::Block, [0.0, 0.0, 0.0], [10.0, 10.0, 1.0], Material::Stone).turned(PI / 4.0);
+    // Its building, so the plinth is a building's and not a set piece's.
+    let building = crate::seat::Seated {
+        model: 1,
+        at: [0.0, 0.0, 1.0],
+        yaw: 0.0,
+        building: true,
+        footprint: [-3.0, -3.0, 3.0, 3.0],
+        kind: String::new(),
+        open: false,
+        grounded: false,
+    };
+    let seating = Seating { solids: vec![plinth], buildings: vec![building], ..Seating::default() };
+    // In its square box's corner, outside the plinth: nothing stands over it.
+    assert_eq!(rim_of(&seating, [6.0, 6.0]).1, 0.0);
+    // Over it: its rim is its farthest turned corner, 7.07 m from its middle.
+    let (middle, rim) = rim_of(&seating, [0.0, 0.0]);
+    assert_eq!(middle, [0.0, 0.0]);
+    assert!((rim - 50.0_f64.sqrt()).abs() < 1e-9, "{rim}");
+    // A set piece's solid, with no building, stands over all its box square to the world.
+    let piece = Seating { solids: seating.solids.clone(), ..Seating::default() };
+    assert!(rim_of(&piece, [6.0, 6.0]).1 > 0.0);
+}

@@ -130,14 +130,17 @@ generated and shaped, before any city stands on it:
    ([[World 2.0 Grows Every Town With Its Own Buildings, and Daggerfall's Town Blocks Go]],
    [[The Towns Grow Along Their Ground Before Their Pull Request Merges]],
    [[Village Houses Face Their Street, the Port Cities Keep Today's Number, and Roofs Snow on Snowy Heights]]). It
-   keeps off the plaza, the landmark's cells, the forecourts and the flights. Its ground is read once on a 16 m
-   lattice and blended between. Its buildings and its yards' props are the plan's pieces; its plinths and podiums
+   keeps off the plaza, the landmark's cells, the forecourts and the flights. Where the harbour's forecourt meets the
+   forecourt at its avenue's head, a ramp across their shared edge joins them in place of a road; where the two are
+   one cell, nothing need. Its ground is read once on a 16 m lattice and blended between, its rivers from the land's
+   own lines, however narrow. Its buildings and its yards' props are the plan's pieces; its plinths and podiums
    stand as solids running 3 m under the lowest ground, and its stairs and walls as solids too. A town's buildings
    wear its look ([[Each Town Keeps One Look, Suited to Its Climate]]).
 7. **The works.** The wall along the footprint where the land holds it, 16 m high, a round tower every sixth piece
    and a gatehouse at each gate, each piece footed on the lowest ground under it and as much taller, so none is
    walked under on a slope; a quay along the shore and piers out to sea; a retaining wall round the landmark's cells
-   and each forecourt where it stands apart from the ground beyond it, cut where each road comes on.
+   and each forecourt where it stands apart from the ground beyond it, cut where each road comes on, the cut moved
+   along the edge to lie wholly on it, so the road's ramp onto its forecourt stays in the forecourt.
 8. **The landmark**, of the motif's solids, its great masses dressed as built stone (`articulation`): a stone block
    24 m or more a side gets pilasters a bay of about 9 m apart round its faces and a cornice of trim along its top.
 9. **The social space**: a plaza of 260 × 120 m on the landmark's seaward side, walled all round with a parapet

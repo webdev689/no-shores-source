@@ -1,5 +1,5 @@
 //! The handcrafted modules a layout stands (city's `modules`, built in tools/modules), where its brief asks for
-//! heights: each in its area's middle, in place of the blocks and the dressing its area would otherwise take.
+//! heights: each in its area's middle, in place of the village and the dressing its area would otherwise take.
 
 use crate::areas::Area;
 use crate::brief::AreaKind;

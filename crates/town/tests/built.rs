@@ -348,23 +348,54 @@ fn footings_keep_to_a_plinth_s_0_6_m_and_a_podium_s_6_m() {
 }
 
 #[test]
-fn stairs_climb_from_a_sill_more_than_0_4_m_off_its_way_and_end_short_of_it() {
-    let town = town(&bumps());
+fn stairs_climb_from_a_sill_more_than_0_4_m_off_the_land_and_end_on_the_land_short_of_their_edge() {
+    let land = bumps();
+    // a market wants gentle ground, though not level: its square's ground falls across it
+    let gentle = (|_x: f64, y: f64| 0.07 * y, |_x: f64, _y: f64| false);
+    let mut fronts = std::collections::BTreeMap::new();
+    for (town, land) in [(town(&land), &land as &dyn Land), (town(&gentle), &gentle as &dyn Land)] {
+        for (front, count) in stairs_on_the_land(&town, land) {
+            *fronts.entry(front).or_insert(0) += count;
+        }
+    }
+    for front in ["road", "street", "square"] {
+        assert!(fronts.get(front).copied().unwrap_or(0) > 0, "no stairs before a {front}: {fronts:?}");
+    }
+}
+
+/// Checks each building's stairs against the land, and counts the stairs before each kind of edge.
+fn stairs_on_the_land(town: &Town, land: &dyn Land) -> Vec<(&'static str, usize)> {
     let stairs: Vec<_> = town.stands.iter().filter(|stand| stand.kind == StandKind::Stairs).collect();
-    assert!(!stairs.is_empty(), "no stairs on bumpy ground");
+    let mut counts = vec![("road", 0), ("street", 0), ("lane", 0), ("square", 0), ("clearing", 0)];
     for building in &town.buildings {
-        let Front::Way(way) = building.front else { continue };
-        let way = &town.ways[way];
         let door = [building.door[0], building.door[1]];
-        let off = (building.door[2] - way_height(&way.points, door)).abs();
-        // its own stairs: on its door's line, before it
+        let off = building.door[2] - land.height(door[0], door[1]);
         let look = facing(building);
-        let own = stairs.iter().any(|stand| {
+        // its own stairs: on its door's line, before it
+        let own = stairs.iter().find(|stand| {
             let (across, out) = (stand.at[0] - door[0], stand.at[1] - door[1]);
             (across * look[0] + out * look[1] - stand.size[1] / 2.0).abs() < 0.05
                 && (across * look[1] - out * look[0]).abs() < 0.05
         });
-        assert_eq!(own, off > 0.4 + 0.02, "a door {off} m off its way, stairs {own}: {building:?}");
+        if (off.abs() - 0.4).abs() > 0.02 {
+            assert_eq!(own.is_some(), off.abs() > 0.4, "a sill {off} m off the land at its door: {building:?}");
+        }
+        let Some(stand) = own else { continue };
+        let foot = [door[0] + look[0] * stand.size[1], door[1] + look[1] * stand.size[1]];
+        let foot_height =
+            if (stand.at[2] - building.door[2]).abs() < 0.015 { stand.at[2] + stand.size[2] } else { stand.at[2] };
+        let ground = land.height(foot[0], foot[1]);
+        assert!((foot_height - ground).abs() <= 0.02, "stairs' foot {foot_height} on land {ground}: {stand:?}");
+        let front = match building.front {
+            Front::Way(way) => match town.ways[way].kind {
+                WayKind::Road => "road",
+                WayKind::Street => "street",
+                WayKind::Lane => "lane",
+            },
+            Front::Square(_) => "square",
+            Front::Clearing => "clearing",
+        };
+        counts.iter_mut().find(|(name, _)| *name == front).expect("a front").1 += 1;
     }
     for stand in &stairs {
         let turn = stand.turn.to_radians();
@@ -381,21 +412,7 @@ fn stairs_climb_from_a_sill_more_than_0_4_m_off_its_way_and_end_short_of_it() {
             assert!(!inside(&building.corners, foot) || on_edge(&building.corners, foot), "stairs end in a building");
         }
     }
-}
-
-/// A way's height where it passes nearest a point.
-fn way_height(points: &[[f64; 3]], at: [f64; 2]) -> f64 {
-    let (point, _) = nearest(points, at);
-    let pair = points
-        .windows(2)
-        .min_by(|one, two| {
-            let gap = |pair: &[[f64; 3]]| nearest(pair, point).1;
-            gap(one).total_cmp(&gap(two))
-        })
-        .expect("a way has a segment");
-    let span = length(pair[1][0] - pair[0][0], pair[1][1] - pair[0][1]);
-    let share = if span > 0.0 { length(point[0] - pair[0][0], point[1] - pair[0][1]) / span } else { 0.0 };
-    pair[0][2] + (pair[1][2] - pair[0][2]) * share
+    counts
 }
 
 #[test]

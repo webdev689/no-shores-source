@@ -37,7 +37,9 @@ at every size, and each look's walls its climate's.
 A plan is made from its shape (`plans.rs`): its kind's ground at its size, storeys of 3.2 m within its kind's and its
 look's, and by its own draws (seeded by its id) a balcony over its door on an upper floor, a ledge round its other three
 sides, and a lower wing behind, a storey lower, only on two storeys or more and where 8 m or more stands behind its
-front. Its front is its -z side, where its door opens. A pitched roof rises at least 0.6 m, which the Building Forge
+front. A main wing of two storeys or more needs 7.2 m along its longer side for a walk-in's stair: where it runs
+shorter, the plan gives up its ledge, and where that is still not enough it is widened to 7.2 m. Its front is its -z
+side, where its door opens. A pitched roof rises at least 0.6 m, which the Building Forge
 gables or hips by the building's seed; a flat one has a parapet. Its box takes in a 0.4 m square of open ground round
 its walls, so the drawer runs its eaves out 0.3 m over it.
 

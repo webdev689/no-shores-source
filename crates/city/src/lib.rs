@@ -51,9 +51,6 @@ use town::looks::Look;
 /// over the roofs of the houses below, as Destiny 1's Tower stands over its City.
 pub const OVERLOOK_M: f64 = 250.0;
 pub const PLATFORM_RISE_M: f64 = 12.0;
-/// How far past its forecourt's edge the harbour's road in starts, metres: a road's half width and a step of its
-/// search.
-const HARBOUR_ROAD_OFF_M: f64 = 26.0;
 
 /// What a cell is used for.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -254,18 +251,17 @@ pub fn plan_as(city: &City, ground: &Ground, look: Look, ruined: bool) -> Result
     let mut ways_in = gates.clone();
     let mut town_heads: Vec<[f64; 4]> =
         heads[..gates.len()].iter().map(|head| head.map_or(base, |(column, row)| grid.bounds(column, row))).collect();
-    if let (Some(&first), Some(&next), Some(head)) =
-        (harbour_cells.first(), harbour_cells.get(1), heads.last().copied().flatten())
-        && harbour.is_some()
-    {
-        // Beside its forecourt on the side its avenue leaves by, clear of it by a road's half width and a step.
-        let (from, to) = (grid.centre(first.0, first.1), grid.centre(next.0, next.1));
-        let out = [(to[0] - from[0]) / grid::CELL_M, (to[1] - from[1]) / grid::CELL_M];
-        ways_in.push(landmarks::ahead(from, out, grid::CELL_M / 2.0 + HARBOUR_ROAD_OFF_M));
+    let harbour_join = heads.last().copied().flatten().filter(|_| harbour.is_some()).and_then(|head| {
+        let first = *harbour_cells.first()?;
+        ways::harbour_join(&grid, &harbour_cells, head).map(|join| (first, head, join))
+    });
+    if let Some((_, head, ways::HarbourJoin::Road { start })) = harbour_join {
+        ways_in.push(start);
         town_heads.push(grid.bounds(head.0, head.1));
     }
     let reach = footprint.rays.iter().map(|ray| ray.reach).fold(0.0, f64::max);
-    let surveyed = surveyed::Surveyed::read(ground, centre, reach + 2.0 * surveyed::STEP_M + 40.0);
+    let surveyed =
+        surveyed::Surveyed::read(ground, centre, reach + 2.0 * surveyed::STEP_M + 40.0).with_rivers(&ground.rivers);
     let grounds = grown::Grounds {
         footprint: &footprint,
         ways_in,
@@ -313,15 +309,26 @@ pub fn plan_as(city: &City, ground: &Ground, look: Look, ruined: bool) -> Result
             Some((forecourt_of(head)?, walls::entry(head, &way.points, way.width)?))
         })
         .collect();
+    // The harbour's road leaves its forecourt through its wall, where that road was found.
+    let harbour_road = |start: &[f64; 2]| {
+        grown.ways.iter().any(|way| {
+            way.kind == town::grown::WayKind::Road
+                && way
+                    .points
+                    .first()
+                    .is_some_and(|at| (at[0] - start[0]).abs() < 0.01 && (at[1] - start[1]).abs() < 0.01)
+        })
+    };
     if let (Some(&(column, row)), Some(start)) = (harbour_cells.first(), grounds.ways_in.get(gates.len()))
         && uses[index(column, row)] == Use::Forecourt
+        && harbour_road(start)
     {
         let middle = grid.centre(column, row);
         let line = [[start[0], start[1], 0.0], [middle[0], middle[1], 0.0]];
         let exit = walls::entry(grid.bounds(column, row), &line, town::grown::WayKind::Road.width());
         entries.extend(exit.map(|cut| ((column, row), cut)));
     }
-    let onto: Vec<ramps::Ramp> = entries
+    let mut onto: Vec<ramps::Ramp> = entries
         .iter()
         .filter_map(|&((column, row), cut)| {
             let Footing::Level { level } = kept[index(column, row)] else { return None };
@@ -338,7 +345,20 @@ pub fn plan_as(city: &City, ground: &Ground, look: Look, ruined: bool) -> Result
             ramps::onto(bounds, level, &cut, edge)
         })
         .collect();
-    let cuts: Vec<walls::Cut> = laid.cuts.iter().copied().chain(entries.iter().map(|entry| entry.1)).collect();
+    // Where the harbour's forecourt meets its head's, a ramp climbs from the one's level to the other's across their
+    // edge.
+    let mut cuts: Vec<walls::Cut> = laid.cuts.iter().copied().chain(entries.iter().map(|entry| entry.1)).collect();
+    if let Some((first, head, ways::HarbourJoin::Meeting)) = harbour_join
+        && let (Footing::Level { level: from }, Footing::Level { level }) =
+            (kept[index(first.0, first.1)], kept[index(head.0, head.1)])
+    {
+        let (out, into) = (grid.centre(first.0, first.1), grid.centre(head.0, head.1));
+        let line = [[out[0], out[1], 0.0], [into[0], into[1], 0.0]];
+        if let Some(cut) = walls::entry(grid.bounds(head.0, head.1), &line, town::grown::WayKind::Road.width()) {
+            onto.extend(ramps::onto(grid.bounds(head.0, head.1), level, &cut, from));
+            cuts.push(cut);
+        }
+    }
     let retaining = walls::cut(walls::retaining_walls(ground, &grid, &kept), &cuts);
     works.extend(retaining.into_iter().filter(|wall| {
         let [west, north, east, south, _, _] = wall.bounds();

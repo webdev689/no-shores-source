@@ -80,24 +80,38 @@ pub fn under(footing: Footing, floor: f64, middle: [f64; 2], size: [f64; 2], tur
     Stand::new(kind, [middle[0], middle[1], low], [size[0], size[1], (floor - low).max(0.0)], turn)
 }
 
-/// Whether stairs from a sill `rise` metres off its way fit the `room` before the way's edge at their least tread.
+/// The flight from a door's sill at `floor` out along `facing` toward the edge it fronts, `room` metres off: its rise
+/// (the sill over the land under its foot) and its run. The land is read where the foot ends, from the door out,
+/// and a tread is added while the land there asks for more. No run where the sill stands within `STAIRS_FROM_M` of
+/// the land before the door; None where its treads do not fit before the edge at their least.
 #[must_use]
-pub fn stairs_fit(rise: f64, room: f64) -> bool {
-    rise.abs() <= STAIRS_FROM_M || libm::ceil(rise.abs() / STEP_RISE_M) * TREAD_M[0] <= room - 0.1
+pub fn flight(land: &impl Land, door: [f64; 2], facing: [f64; 2], floor: f64, room: f64) -> Option<[f64; 2]> {
+    let treads_for = |rise: f64| if rise.abs() <= STAIRS_FROM_M { 0.0 } else { libm::ceil(rise.abs() / STEP_RISE_M) };
+    let mut treads = 0.0;
+    loop {
+        if treads > 0.0 && treads * TREAD_M[0] > room - 0.1 {
+            return None;
+        }
+        let run = if treads > 0.0 { treads * ((room - 0.1) / treads).clamp(TREAD_M[0], TREAD_M[1]) } else { 0.0 };
+        let rise = floor - land.height(door[0] + facing[0] * run, door[1] + facing[1] * run);
+        let needed = treads_for(rise);
+        // a height that is no number asks for nothing more
+        if needed <= treads || needed.is_nan() {
+            return Some([rise, run]);
+        }
+        treads = needed;
+    }
 }
 
-/// Stairs from a door's sill (at `floor`) out along `facing` toward its way, whose edge stands `room` metres off and
-/// `edge` high: None where the sill stands within `STAIRS_FROM_M` of it. Its treads drawn in so its foot ends short
-/// of the way's edge, never under the least tread.
+/// Stairs from a door's sill (at `floor`) out along `facing`, as its `flight` (rise and run) found them: their top
+/// at the sill, their foot on the land where their run ends, short of the edge the door fronts. None where the flight
+/// has no run.
 #[must_use]
-pub fn stairs(door: [f64; 2], facing: [f64; 2], floor: f64, edge: f64, room: f64, turn: f64) -> Option<Stand> {
-    let rise = (floor - edge).abs();
-    if rise <= STAIRS_FROM_M {
+pub fn stairs(door: [f64; 2], facing: [f64; 2], floor: f64, [rise, run]: [f64; 2], turn: f64) -> Option<Stand> {
+    if run <= 0.0 {
         return None;
     }
-    let treads = libm::ceil(rise / STEP_RISE_M);
-    let tread = ((room - 0.1) / treads).clamp(TREAD_M[0], TREAD_M[1]);
-    let run = treads * tread;
     let middle = [door[0] + facing[0] * run / 2.0, door[1] + facing[1] * run / 2.0];
-    Some(Stand::new(StandKind::Stairs, [middle[0], middle[1], floor.min(edge)], [STAIR_WIDE_M, run, rise], turn))
+    let base = floor.min(floor - rise);
+    Some(Stand::new(StandKind::Stairs, [middle[0], middle[1], base], [STAIR_WIDE_M, run, rise.abs()], turn))
 }

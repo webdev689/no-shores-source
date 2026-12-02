@@ -87,10 +87,26 @@ pub const STEPPED: f64 = 0.7;
 /// How far inside the claim a path keeps, metres.
 pub(crate) const EDGE_KEEP_M: f64 = 14.0;
 
-/// The cells a body cannot path through: what stands there (a building), or lies past the claim's edge; and those no
-/// way enters even by its ends' yards, a hamlet's terraces raised over its own floor.
+/// The cells a body cannot path through: what stands there (a building), or lies past the claim's edge; those no way
+/// enters even by its ends' yards, a hamlet's terraces raised over its own floor; and those terraces and ramps
+/// themselves, each a line and how far its edge's fall reaches from it, which no step of a way comes near.
 #[derive(Debug, Clone)]
-pub struct Blocked(pub Vec<bool>, pub Vec<bool>);
+pub struct Blocked(pub Vec<bool>, pub Vec<bool>, pub Vec<[f64; 5]>);
+
+impl Blocked {
+    /// Whether a line `half` metres wide keeps off every terrace and ramp, their edges' fall included.
+    #[must_use]
+    pub fn clear_of_terraces(&self, from: [f64; 2], to: [f64; 2], half: f64) -> bool {
+        self.2.iter().all(|&[x1, y1, x2, y2, reach]| {
+            let room = reach + half;
+            let apart =
+                |low: f64, high: f64, one: f64, two: f64| one.max(two) < low - room || one.min(two) > high + room;
+            apart(x1.min(x2), x1.max(x2), from[0], to[0])
+                || apart(y1.min(y2), y1.max(y2), from[1], to[1])
+                || segments_apart([from, to], [[x1, y1], [x2, y2]]) > room
+        })
+    }
+}
 
 /// How far round what stands a cell is still blocked, metres: a way keeps a metre off a wall, a stake or a large prop.
 pub const KEEP_OFF_M: f64 = 1.0;
@@ -144,6 +160,14 @@ pub fn find(
             // A long step must not jump over what a short one would meet: its middle cell is passable too.
             let middle = field.index((column + step_x / 2) as usize, (row + step_y / 2) as usize);
             if !passable(next) || !passable(middle) {
+                continue;
+            }
+            // Nor near a terrace or a ramp anywhere along the step, a diagonal's corners and a long step's cells too.
+            let ends_at = |at: usize| field.centre(at % field.columns, at / field.columns);
+            if cell != start
+                && next != goal
+                && !blocked.clear_of_terraces(ends_at(cell), ends_at(next), Tier::Track.width() / 2.0)
+            {
                 continue;
             }
             // Nor from dry land over a river without setting foot in it, a long step's middle or a diagonal's two
@@ -476,12 +500,16 @@ pub(crate) fn lay(
         for &cell in &cells {
             laid[cell] = true;
         }
-        paths.push(Path {
-            tier,
-            points: smoothed(field, &cells, start, end),
-            crossings: crossings(field, &cells),
-            heights: Vec::new(),
-        });
+        // Where its smoothed line would come near a terrace or a ramp, it runs over its cells' middles as found.
+        let mut points = smoothed(field, &cells, start, end);
+        if !points.windows(2).all(|pair| blocked.clear_of_terraces(pair[0], pair[1], tier.width() / 2.0)) {
+            points = cells.iter().map(|&at| field.centre(at % field.columns, at / field.columns)).collect();
+            let last = points.len() - 1;
+            (points[0], points[last]) = (start, end);
+            points.dedup_by(|later, earlier| distance(*later, *earlier) < 0.5);
+            points = points.iter().map(|point| point.map(|value| (value * 100.0).round() / 100.0)).collect();
+        }
+        paths.push(Path { tier, points, crossings: crossings(field, &cells), heights: Vec::new() });
         true
     };
     for &(from, to, tier) in links {
@@ -513,74 +541,5 @@ pub(crate) fn lay(
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_square_of_points_is_joined_by_a_tree_and_one_loop() {
-        let points = [[0.0, 0.0], [100.0, 0.0], [100.0, 100.0], [0.0, 100.0]];
-        let (tree, closing) = network(&points, 1);
-        assert_eq!(tree.len(), 3);
-        assert_eq!(closing.len(), 1);
-        let (none_tree, none_closing) = network(&points, 0);
-        assert_eq!((none_tree.len(), none_closing.len()), (3, 0));
-    }
-
-    #[test]
-    fn a_way_over_a_river_a_cell_wide_sets_foot_in_it_so_its_crossing_is_found() {
-        // Level dry land 400 m across, all claimed, a river a cell wide running north and south through its middle.
-        let (columns, west) = (50, -200.0);
-        let count = columns * columns;
-        let centre = |at: usize| west + ((at % columns) as f64 + 0.5) * CELL_M;
-        let field = Field {
-            west,
-            north: west,
-            columns,
-            rows: columns,
-            height: vec![5.0; count],
-            water: (0..count)
-                .map(|at| if (centre(at) - 4.0).abs() < 1.0 { Water::River } else { Water::Dry })
-                .collect(),
-            slope: vec![0.0; count],
-            claimed: vec![true; count],
-            to_sea: vec![1e6; count],
-            to_fresh: vec![1e6; count],
-            inside: vec![1e6; count],
-            seaward: [0.0, -1.0],
-        };
-        let cells = find(
-            &field,
-            [[-120.0, 30.0], [120.0, -30.0]],
-            0.3,
-            &vec![false; count],
-            &Blocked(vec![false; count], vec![false; count]),
-            7,
-        )
-        .expect("a way is found");
-        assert!(cells.iter().any(|&at| field.water[at] == Water::River), "it steps into the river");
-        assert_eq!(crossings(&field, &cells).len(), 1, "and its one crossing is found");
-    }
-
-    #[test]
-    fn crossing_segments_are_found_and_touching_ones_are_not() {
-        assert!(segments_cross([0.0, 0.0], [10.0, 10.0], [0.0, 10.0], [10.0, 0.0]));
-        assert!(!segments_cross([0.0, 0.0], [10.0, 0.0], [10.0, 0.0], [10.0, 10.0]));
-    }
-
-    #[test]
-    fn two_segments_are_as_far_apart_as_their_nearest_points() {
-        assert!(segments_apart([[0.0, 0.0], [10.0, 0.0]], [[5.0, -5.0], [5.0, 5.0]]) == 0.0, "crossing");
-        assert!((segments_apart([[0.0, 0.0], [10.0, 0.0]], [[5.0, 3.0], [20.0, 9.0]]) - 3.0).abs() < 1e-9);
-        assert!((segments_apart([[0.0, 0.0], [0.0, 0.0]], [[3.0, 4.0], [3.0, 4.0]]) - 5.0).abs() < 1e-9, "points");
-    }
-
-    #[test]
-    fn a_footprint_is_as_far_from_a_segment_as_their_nearest_points() {
-        let print = [0.0, 0.0, 4.0, 2.0];
-        assert_eq!(rect_off_line(print, [-5.0, 1.0], [10.0, 1.0]), 0.0, "through it");
-        assert!((rect_off_line(print, [-5.0, 5.0], [10.0, 5.0]) - 3.0).abs() < 1e-12, "past its south side");
-        // Passing its corner at a slant: nearest at the corner, not at either end.
-        let slant = rect_off_line(print, [6.0, 0.0], [4.0, -2.0]);
-        assert!((slant - 2.0_f64.sqrt()).abs() < 1e-12, "{slant}");
-    }
-}
+#[path = "paths_tests.rs"]
+mod tests;

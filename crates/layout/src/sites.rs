@@ -109,10 +109,10 @@ pub fn node_stands(
 const SITE_CLEAR_M: f64 = 1.0;
 
 /// Whether a point is clear to stand a site on: walkable land not within a metre of a building or a module's foot,
-/// and off the villages' ways.
+/// and off the villages' ways (`streets`).
 /// A module's floors level the land under its foot once the sites are marked (`city::modules::pads`), so what a site
 /// lays there would hang over the levelled ground or sink into it.
-fn clear(field: &Field, seating: &Seating, at: [f64; 2]) -> bool {
+fn clear(field: &Field, seating: &Seating, streets: &[Path], at: [f64; 2]) -> bool {
     let open_land = field.cell_of(at[0], at[1]).is_some_and(|(column, row)| field.walkable(field.index(column, row)));
     let off = |[west, north, east, south]: [f64; 4]| {
         let keep = SITE_CLEAR_M;
@@ -124,7 +124,7 @@ fn clear(field: &Field, seating: &Seating, at: [f64; 2]) -> bool {
             [west, north, east, south]
         });
     let housed = seating.buildings.iter().any(|building| building.gap(at) <= SITE_CLEAR_M);
-    open_land && feet.into_iter().all(off) && !housed && off_paths(&streets(seating), at)
+    open_land && feet.into_iter().all(off) && !housed && off_paths(streets, at)
 }
 
 /// How far a beacon or a resource keeps from every way's edge, metres: it stands beside the ways, never on one.
@@ -150,6 +150,7 @@ pub fn mark(
     resource: Option<&str>,
 ) -> Vec<Site> {
     let mut sites = Vec::new();
+    let streets = streets(seating);
     let site = |kind: SiteKind, at: [f64; 2], radius: f64, holds: Option<String>| Site {
         kind,
         at,
@@ -198,7 +199,11 @@ pub fn mark(
             let at = [area.at[0] + sine * area.radius * 0.85, area.at[1] - cosine * area.radius * 0.85];
             let apart =
                 sites.iter().filter(|other| other.kind == SiteKind::Beacon).all(|other| distance(other.at, at) > 40.0);
-            if clear(field, seating, at) && apart && off_paths(paths, at) && !crate::areas::on_plot(areas, at, 3.0) {
+            if clear(field, seating, &streets, at)
+                && apart
+                && off_paths(paths, at)
+                && !crate::areas::on_plot(areas, at, 3.0)
+            {
                 sites.push(site(SiteKind::Beacon, at, 3.0, None));
                 placed += 1;
                 if placed == 2 {
@@ -229,7 +234,7 @@ pub fn mark(
                 .all(|other| distance(other.at, at) > RESOURCE_APART_M);
             if resources < RESOURCE_MOST
                 && apart
-                && clear(field, seating, at)
+                && clear(field, seating, &streets, at)
                 && off_paths(paths, at)
                 && areas.iter().all(|area| distance(area.at, at) > area.radius * 0.6)
                 && !crate::areas::on_plot(areas, at, NODE_FRONT_M + 3.0)

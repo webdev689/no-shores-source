@@ -15,21 +15,43 @@ const ROUND_WIDEST_M: f64 = 12.0;
 const MIDDLE_BUILDINGS_M: f64 = 25.0;
 
 /// What stands at a point that a way ending there stops short of, as the middle of a circle round it and its reach: a
-/// set piece over the point (its tower, its hull) round the point itself; where none stands over it, a ring of three or
+/// set piece over the point (its tower, its hull), or a building's plinth or stairs where they stand over it, round the
+/// point itself; where none stands over it, a ring of three or
 /// more buildings within `MIDDLE_BUILDINGS_M` of it (a coven's huts), with every building as near one of those within
 /// twice that of the point, round the ring's own middle, to its farthest corner, so the ways stop at the ring's edge.
 pub(crate) fn rim_of(seating: &Seating, at: [f64; 2]) -> ([f64; 2], f64) {
-    let solids = seating.solids.iter().map(|solid| {
+    // A building's solid (its plinth, its stairs) stands over the point where its own box, turned with it, holds it,
+    // and reaches to its turned corners, top and bottom; a set piece's wherever its box square to the world does.
+    let solids = seating.solids.iter().filter_map(|solid| {
+        let middle = [solid.at[0], solid.at[1]];
+        let built = seating.owner(middle).is_some_and(|building| building.gap(middle) <= town::standing::DOOR_STREET_M);
+        let [half_across, half_deep] = [solid.size[0] / 2.0, solid.size[1] / 2.0];
         let [west, north, east, south, _, _] = solid.bounds();
-        [west, north, east, south]
+        let holds = if built {
+            let [across, deep, _] = solid.own([at[0], at[1], solid.at[2]]);
+            across.abs() <= half_across && deep.abs() <= half_deep
+        } else {
+            at[0] >= west && at[0] <= east && at[1] >= north && at[1] <= south
+        };
+        holds.then(|| {
+            if !built {
+                return [[[west, north], [east, north], [east, south], [west, south]]; 2];
+            }
+            [0.0, solid.size[2]].map(|up| {
+                [[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]].map(|[x, y]| {
+                    let [east, south, _] = solid.place([x * half_across, y * half_deep, up]);
+                    [east, south]
+                })
+            })
+        })
     });
-    let props = seating.props.iter().map(|prop| prop.footprint);
-    let over = solids
-        .chain(props)
+    let props = seating
+        .props
+        .iter()
+        .map(|prop| prop.footprint)
         .filter(|&[west, north, east, south]| at[0] >= west && at[0] <= east && at[1] >= north && at[1] <= south)
-        .flat_map(|[west, north, east, south]| [[west, north], [east, north], [east, south], [west, south]])
-        .map(|corner| distance(corner, at))
-        .fold(0.0, f64::max);
+        .map(|[west, north, east, south]| [[west, north], [east, north], [east, south], [west, south]]);
+    let over = solids.flatten().chain(props).flatten().map(|corner| distance(corner, at)).fold(0.0, f64::max);
     let mut near: Vec<&crate::seat::Seated> =
         seating.buildings.iter().filter(|building| building.gap(at) <= MIDDLE_BUILDINGS_M).collect();
     if over > 0.0 || near.len() < 3 {
@@ -383,15 +405,18 @@ pub(crate) fn blocked_by(field: &Field, seating: &Seating) -> Blocked {
         }
     }
     // A hamlet's terraces and ramps with their edges' fall: no way of the layout crosses one.
+    let capsules: Vec<[f64; 5]> = seating
+        .terraces
+        .iter()
+        .map(|&(_, [x1, y1, x2, y2, half, ..])| [x1, y1, x2, y2, half + crate::basins::TERRACE_EDGE_M])
+        .collect();
     let walled = (0..field.columns * field.rows)
         .map(|cell| {
             let at = field.centre(cell % field.columns, cell / field.columns);
-            seating.terraces.iter().any(|&(_, [x1, y1, x2, y2, half, ..])| {
-                crate::paths::off_line(at, [x1, y1], [x2, y2]) <= half + crate::basins::TERRACE_EDGE_M
-            })
+            capsules.iter().any(|&[x1, y1, x2, y2, reach]| crate::paths::off_line(at, [x1, y1], [x2, y2]) <= reach)
         })
         .collect();
-    Blocked(blocked, walled)
+    Blocked(blocked, walled, capsules)
 }
 
 #[cfg(test)]
