@@ -174,3 +174,18 @@ test('each own orb leaves the hand within a tick of the room loosing it, and non
 test('with Pursuit, each own orb leaves the hand on its sooner beat, and none is drawn twice', () => {
   loosedOnTheBeat(true);
 });
+
+test('an own orb seeks a foe in its path once it has landed, and none still arriving', () => {
+  const { fighting, tick, foe } = swordsman(compiled, 1);
+  assert.ok(foe !== null, 'a foe ahead');
+  fighting.cast({ spell: SPELLS.tempest, aim: null });
+  const ownOrb = () =>
+    [...fighting.spells.spells.values()].find((spell) => spell.kind === SPELLS.orb && spell.caster === fighting.player);
+  for (let count = 0; count < 120 && !ownOrb(); count += 1) tick();
+  const orb = ownOrb();
+  const kept = fighting.foes.get(foe);
+  assert.ok(orb && kept, 'an orb and its foe');
+  assert.equal(foreseenOrb(fighting, orb)?.seeks, foe, 'the landed foe sought');
+  fighting.foes.set(foe, { ...kept, arrival: { kind: 1, from: 0, drops: 10, lands: 40 } });
+  assert.equal(foreseenOrb(fighting, orb)?.seeks, null, 'one still arriving is not');
+});

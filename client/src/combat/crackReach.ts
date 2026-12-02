@@ -17,19 +17,19 @@ const CRACK_HEIGHT_M = 2;
 /** What a crack is judged among: each foe as the page keeps it, a boss's ring, whether a Breach's fight is on, and the
  *  foes the room spares. */
 export interface CrackField {
-  readonly foes: ReadonlyMap<number, Pick<SeenFoe, 'id' | 'type'> & { readonly view: FighterView }>;
+  readonly foes: ReadonlyMap<number, Pick<SeenFoe, 'id' | 'type' | 'arrival'> & { readonly view: FighterView }>;
   readonly bossRing: readonly [number, number, number] | null;
   readonly inBreach: boolean;
   readonly spared: ReadonlySet<number>;
 }
 
 /** Whether a player's spell cast from `from` may strike the foe `id` standing at `stands`: a living foe of the foes'
- *  side, none the room's spells pass by (a deck's crew who gave up, a Breach's bells and Watchers, any across a boss's
- *  ring from `from`). */
+ *  side, landed, none the room's spells pass by (one still arriving, which the room keeps untouched; a deck's crew who
+ *  gave up, a Breach's bells and Watchers, any across a boss's ring from `from`). */
 export function spellsStrike(field: CrackField, id: number, from: Point, stands: Point): boolean {
   const kept = field.foes.get(id);
   const view = kept?.view;
-  if (!kept || !view || view.side !== 'foes' || view.action.kind === 'dead') return false;
+  if (!kept || !view || kept.arrival || view.side !== 'foes' || view.action.kind === 'dead') return false;
   const ring = field.bossRing;
   const inRing = (x: number, y: number) => !!ring && Math.hypot(x - ring[0], y - ring[1]) <= ring[2];
   const passed = field.inBreach && (kept.type === BREACH_BELL || kept.type === BREACH_WATCHER);
