@@ -3,6 +3,7 @@
 // as they build this frame's tree, which is then laid out and drawn. Events are plain data, so the interface runs
 // wherever the game does; a page's events reach it through `canvasEvents.ts`.
 import { announce } from './announce.ts';
+import { DrawnKeys } from './drawnKeys.ts';
 import { DOUBLE, edited, type FieldState, typed } from './field.ts';
 import { ARROWS, inside, modalOf, reachable, scrollToShow, stepped, toward } from './focus.ts';
 import { Fingers } from './fingers.ts';
@@ -12,8 +13,9 @@ import { layout } from './layout.ts';
 import type { Laid, Node } from './node.ts';
 import { PadCursor } from './padCursor.ts';
 import type { State } from './paint.ts';
+import { type Insets, NO_INSETS } from './safeArea.ts';
 import type { Box } from './quads.ts';
-import { keyAt, keysAfterPad, keysFor, pressed, SCREEN_KEY, type ScreenKeys, screenKeysNode } from './screenKeys.ts';
+import { SCREEN_KEY, screenKeysNode } from './screenKeys.ts';
 import { type PadButton, type Typing, type UiEvent, inwardOf, typingOf } from './uiEvent.ts';
 import type { UiRenderer } from './uiRenderer.ts';
 import { WindowMotion } from './windowMotion.ts';
@@ -48,9 +50,6 @@ export class Interface {
   private focusByKeys = false;
   /** How the player last reached the interface, which says whether the keys the game draws are wanted. */
   private way: 'keys' | 'pointer' | 'touch' | 'pen' | 'pad' = 'keys';
-  /** The keys the game draws, while open, and the field a touch or the pad reached this frame, which opens them. */
-  private screen: ScreenKeys | null = null;
-  private opening: string | null = null;
   private keyMoved = false;
   private readonly clicks = new Set<string>();
   private readonly rightClicks = new Set<string>();
@@ -74,6 +73,13 @@ export class Interface {
   private readonly scrollAt = (x: number, y: number, pixels: number) =>
     scrolledAt(this.laid, x, y, pixels, this.scrolls);
   private readonly fields = new KeptFields();
+  /** The keys the game draws. */
+  private readonly keys = new DrawnKeys(
+    this.fields,
+    (id) => this.byId.get(id),
+    this.submits,
+    (w) => this.speak(w),
+  );
   private born = new Map<string, number>();
   private clock = 0;
   private scale = 1;
@@ -81,6 +87,8 @@ export class Interface {
   inward = 1;
   /** On a phone, the least a press stands across and down, CSS px (`LayoutContext.thumbs`); 0 elsewhere. */
   thumbs = 0;
+  /** On a phone, the safe area's insets in the interface's pixels (`LayoutContext.safe`); none elsewhere. */
+  safe: Insets = NO_INSETS;
   private view = { width: 0, height: 0 };
 
   constructor(renderer: UiRenderer) {
@@ -126,7 +134,7 @@ export class Interface {
     const longId = long && targetAt(this.laid, long.x, long.y)?.node.id;
     if (longId) this.rightClicks.add(longId);
     this.padFrame(seconds, pad || this.typing !== null);
-    this.screenKeysHeard();
+    this.keys.heard(this.way === 'keys', this.focus, this.clicks);
     let over = free && this.pointer ? targetAt(this.laid, this.pointer.x, this.pointer.y) : null;
     // A lifted finger keeps its card only on what it tapped, and none once something else is laid under it.
     if (this.lifted !== undefined && (over?.node.id ?? null) !== this.lifted)
@@ -254,7 +262,7 @@ export class Interface {
   get typing(): Typing | null {
     const laid = this.current;
     return laid?.node.field && this.focus
-      ? typingOf(laid, this.fields.stateOf(this.focus), this.inward, !!this.screen)
+      ? typingOf(laid, this.fields.stateOf(this.focus), this.inward, !!this.keys.shown)
       : null;
   }
 
@@ -300,13 +308,13 @@ export class Interface {
     this.renderer.quads.clear();
     const view = { x: 0, y: 0, ...this.view };
     const scrollOf = (id: string) => this.scrolls.get(id) ?? 0;
-    const keys = this.screen;
+    const keys = this.keys.shown;
     const withKeys: Node = keys
       ? { children: [root, screenKeysNode(keys, view, this.boxOf(keys.field), this.way === 'pad')] }
       : root;
     const cursor = this.padCursor.node();
     const shown = cursor ? { ...withKeys, children: [...(withKeys.children ?? []), cursor] } : withKeys;
-    const laid = layout(shown, view, { face: this.renderer.face, scrollOf, thumbs: this.thumbs });
+    const laid = layout(shown, view, { face: this.renderer.face, scrollOf, thumbs: this.thumbs, safe: this.safe });
     this.motion.draw(this.renderer, laid, this.scale, {
       clock: this.clock,
       field: (id) => this.fields.peek(id),
@@ -393,9 +401,9 @@ export class Interface {
         this.way = 'pad';
         if (this.padAtCursor(event.button, Boolean(event.up), free)) return;
         if (event.button === 'previous' || event.button === 'next') this.turn = event.button === 'next' ? 1 : -1;
-        else if (this.screen) this.padOnKeys(event.button);
+        else if (this.keys.shown) this.keys.pad(event.button);
         // A on a field opens the keys again, once B has put them away.
-        else if (event.button === 'accept' && this.current?.node.field) this.opening = this.focus;
+        else if (event.button === 'accept' && this.current?.node.field) this.keys.opening = this.focus;
         else if (event.button === 'accept') this.key('enter', false, false, false);
         else if (event.button === 'back') this.key('escape', false, false, false);
         // The cross's up and down always move focus, even off what takes the arrows itself (a slider).
@@ -425,7 +433,7 @@ export class Interface {
     // On a phone a field touched opens the keys the game draws as its press lifts, unless it scrolled.
     const lifted = targetAt(this.laid, x, y)?.node;
     const touched = this.thumbs > 0 && (this.way === 'touch' || this.way === 'pen');
-    if (touched && !this.fingers.scrolled && lifted?.field && lifted.id === this.focus) this.opening = this.focus;
+    if (touched && !this.fingers.scrolled && lifted?.field && lifted.id === this.focus) this.keys.opening = this.focus;
     if (this.thumbs > 0 && this.way === 'touch') this.lifted = lifted?.id ?? null;
     if (!this.held) return;
     this.dropped = { id: this.held, x, y };
@@ -441,7 +449,7 @@ export class Interface {
     // A key the game draws types into the field it opened for, which keeps the focus.
     if (id?.startsWith(SCREEN_KEY)) return;
     if (id && target?.node.field && this.way !== 'pointer' && (this.thumbs === 0 || this.way === 'pad'))
-      this.opening = id;
+      this.keys.opening = id;
     const last = this.lastDown;
     const double =
       last !== null && this.clock - last.at <= DOUBLE.seconds && Math.hypot(x - last.x, y - last.y) <= DOUBLE.reach;
@@ -497,32 +505,6 @@ export class Interface {
     return true;
   }
 
-  /** The keys the game draws: sent away once a keyboard is used or the field loses the focus, opened where a touch
-   *  or the pad reached a field, and each of their presses typed. */
-  private screenKeysHeard(): void {
-    if (this.screen && (this.way === 'keys' || this.focus !== this.screen.field)) this.screen = null;
-    if (this.opening !== null && this.focus === this.opening) this.screen = keysFor(this.opening);
-    this.opening = null;
-    for (const id of this.clicks) if (id.startsWith(SCREEN_KEY)) this.pressScreenKey(id.slice(SCREEN_KEY.length));
-  }
-
-  private pressScreenKey(key: string): void {
-    const keys = this.screen;
-    if (!keys) return;
-    const most = this.byId.get(keys.field)?.node.field?.most ?? Number.POSITIVE_INFINITY;
-    const done = pressed(keys, key, this.fields.stateOf(keys.field), most);
-    this.fields.set(keys.field, done.state);
-    if (done.submit) this.submits.add(keys.field);
-    this.screen = done.keys;
-  }
-
-  /** The pad on the keys the game draws: its cross walks them, A presses the one it stands on, B puts them away. */
-  private padOnKeys(button: PadButton): void {
-    if (!this.screen) return;
-    if (button === 'accept') this.pressScreenKey(keyAt(this.screen));
-    else this.screen = keysAfterPad(this.screen, button, this.speak);
-  }
-
   /** Where the pad's cursor comes out and acts while it is away: the focus, else where the pointer was, else the
    *  view's middle. */
   private padHome(): Box {
@@ -558,7 +540,7 @@ export class Interface {
       return true;
     }
     const under = targetAt(this.laid, x, y);
-    if (!this.screen && under?.node.id && inside(under, modalOf(this.laid))) this.focus = under.node.id;
+    if (!this.keys.shown && under?.node.id && inside(under, modalOf(this.laid))) this.focus = under.node.id;
     return false;
   }
 
@@ -572,7 +554,7 @@ export class Interface {
     if (!laid?.node.id) return;
     if (this.padCursor.out) this.padCursor.carry(laid.box);
     this.focus = laid.node.id;
-    if (laid.node.field && this.way === 'pad') this.opening = laid.node.id;
+    if (laid.node.field && this.way === 'pad') this.keys.opening = laid.node.id;
     this.focusByKeys = true;
     this.keyMoved = true;
     this.reach = true;

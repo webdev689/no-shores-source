@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { HeldMap } from '../heldmap/heldMap.ts';
-import { wheelFactor } from '../heldmap/heldMapLaw.ts';
+import { SHEET, stageOf, wheelFactor } from '../heldmap/heldMapLaw.ts';
+import { handsCover } from '../heldmap/mapLayout.ts';
 import { PHONE } from '../player/phone.ts';
 import { mapBand, topButtonsOf } from '../player/phoneLayout.ts';
 import { stickHome, stickZoneOf, TOUCH, TouchPad } from '../player/touch.ts';
@@ -369,6 +370,13 @@ test("held sideways the legend's press stands beside the map, inside a notched p
       const zone = stickZoneOf(844, 390, left);
       const apart = box.x >= zone.x + zone.width || box.x + box.width <= zone.x || box.y + box.height <= zone.y;
       assert.ok(apart, `clear of the stick's zone (left hand: ${left})`);
+      // Over the gauntlet that side, never on its fingers or the arm under them: above where its fingers cover the
+      // parchment by a gap, and beside the parchment, not on it.
+      const { sprite } = stageOf({ width: 844, height: 390 });
+      const fingers = handsCover(sprite, { x: 0, y: 0, width: 0, height: 0 })[left ? 0 : 1];
+      assert.ok(fingers && box.y + box.height <= fingers.y - 12, `over the fingers (left hand: ${left})`);
+      const [sheetLeft, sheetRight] = [sprite.x + SHEET.x0 * sprite.width, sprite.x + SHEET.x1 * sprite.width];
+      assert.ok(left ? box.x + box.width <= sheetLeft : box.x >= sheetRight, `beside the parchment (left: ${left})`);
     }
   } finally {
     Object.assign(PHONE, { on: false, left: false, safe: { top: 0, right: 0, bottom: 0, left: 0 } });

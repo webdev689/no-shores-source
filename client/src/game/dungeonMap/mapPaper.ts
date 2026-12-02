@@ -78,7 +78,8 @@ export function paperNode(
       },
       mark.name !== null && {
         through: true,
-        float: { to: 'screen', anchor: [0, 1], x: x + MARK_PX / 2 + 2, y: y - MARK_PX / 2 },
+        // Kept on the view: a mark by the paper's edge on a phone's narrow parchment has its name moved in.
+        float: { to: 'screen', anchor: [0, 1], x: x + MARK_PX / 2 + 2, y: y - MARK_PX / 2, kept: true },
         children: [words(mark.name)],
       },
     ];
@@ -106,8 +107,14 @@ export function paperNode(
         through: true,
         direction: 'column',
         gap: 4,
+        // As wide as the paper leaves, a long name wrapping on a phone's narrow parchment.
+        maxWidth: Math.max(1, Math.round(paper.width - 48)),
         float: { to: 'screen', x: Math.round(paper.x + 24), y: Math.round(paper.y + 20) },
-        children: [words(name, 2), storeyLine ? words(storeyLine) : null, chests ? words(chests) : null],
+        children: [
+          { text: { words: name, size: 2, colour: INK } },
+          storeyLine ? words(storeyLine) : null,
+          chests ? words(chests) : null,
+        ],
       },
       north,
       ...marks,

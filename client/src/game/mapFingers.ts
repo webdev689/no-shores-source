@@ -128,6 +128,10 @@ export function fingersOnMaps(
     );
 }
 
+/** How far down the held map's painting its gauntlets' knuckles stand, a share of its height: over where their
+ *  fingers cover the parchment (`HANDS_COVER`). */
+const HAND_TOP = 70 / 181;
+
 /** On a phone, a press under the land's held map `map` (null while none is up) that shows or hides its legend, which
  *  on a phone's small parchment covers most of the map. The sea's is a button by the thumb (`seaScreen.ts`). */
 export function legendLayer(map: () => HeldMap | null): (ui: Interface) => Child {
@@ -142,7 +146,8 @@ export function legendLayer(map: () => HeldMap | null): (ui: Interface) => Child
     const said = held.legend.shown ? 'Hide the legend' : 'Legend';
     const press = pressNode(LEGEND_PRESS, said, 'button', '', 1);
     // Floated to the screen alone, so nothing round it takes the pointer from the map. Upright under the map's corner
-    // on the side away from the stick; sideways, whose foot is the home bar's, beside the parchment's foot that side.
+    // on the side away from the stick; sideways, whose foot is the home bar's, beside the parchment that side, over
+    // the gauntlet holding it.
     if (band) {
       const x = (PHONE.left ? ink.x : ink.x + ink.width) * ui.inward;
       const y = (ink.y + ink.height) * ui.inward + 12;
@@ -150,7 +155,7 @@ export function legendLayer(map: () => HeldMap | null): (ui: Interface) => Child
     }
     const [left, right] = [sprite.x + SHEET.x0 * sprite.width, sprite.x + SHEET.x1 * sprite.width];
     const x = (PHONE.left ? left - 12 : right + 12) * ui.inward;
-    const y = (ink.y + ink.height) * ui.inward;
+    const y = (sprite.y + HAND_TOP * sprite.height - 12) * ui.inward;
     return { ...press, float: { to: 'screen', anchor: [PHONE.left ? 1 : 0, 1], x, y, kept: true } };
   };
 }

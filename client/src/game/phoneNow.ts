@@ -14,12 +14,14 @@ import { type PhoneNow, PhoneControls } from './phoneControls.ts';
 import { PLAYED } from '../cinema/screen.ts';
 import { LEGEND_PLAYED } from '../heldmap/mapLegend.ts';
 import { FLORA_PLAYED } from '../nature/floraPictures.ts';
-import { PHONE, phoneAsked, phoneFrame } from '../player/phone.ts';
+import { PHONE, phoneAsked, phoneFrame, THUMB } from '../player/phone.ts';
+import { phoneSafe } from '../player/phoneLayout.ts';
 import { stickHome, TOUCH } from '../player/touch.ts';
 import { THUMB_SIDE } from './phoneSea.ts';
 import { holdTouchesOn, playsAsPhone } from '../ui/page.ts';
 import { safeInsets } from '../ui/safeArea.ts';
 import type { Stack } from '../ui/stack.ts';
+import type { Interface } from '../ui/ui.ts';
 
 /** How high over the ground the point a tap uses is taken, metres: a thing's or a person's middle. */
 const USED_AT_M = 1;
@@ -132,4 +134,12 @@ export function startPhone(canvas: HTMLCanvasElement, stack: Stack, input: Input
       if (!onFoot) [offers.map, offers.leave] = [false, false];
     },
   };
+}
+
+/** The interface laid as a phone's where `phone` (`DrawnInterface.present`, each frame): its presses a thumb's at the
+ *  least (`THUMB` CSS px, the interface laying `inward` of its pixels a CSS pixel), and the safe area's insets. */
+export function phoneInterface(ui: Interface, phone: boolean): void {
+  ui.thumbs = phone ? THUMB * ui.inward : 0;
+  PHONE.inward = ui.inward;
+  ui.safe = phoneSafe();
 }

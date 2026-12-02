@@ -71,10 +71,11 @@ export interface Picture {
   readonly dye?: number;
 }
 
-/** A node lifted out of its parent's flow and set against its parent or the screen: its own point at `anchor` (0 to
- *  1 across and down) put on the target's point at `at`, moved by `x`, `y`; drawn and hit over lower `z`. */
+/** A node lifted out of its parent's flow and set against its parent, the screen, or the screen's safe area (`safe`:
+ *  inside a phone's notch, rounded corners and home bar; the screen elsewhere): its own point at `anchor` (0 to 1
+ *  across and down) put on the target's point at `at`, moved by `x`, `y`; drawn and hit over lower `z`. */
 export interface Float {
-  readonly to?: 'parent' | 'screen';
+  readonly to?: 'parent' | 'screen' | 'safe';
   readonly anchor?: readonly [number, number];
   readonly at?: readonly [number, number];
   readonly x?: number;

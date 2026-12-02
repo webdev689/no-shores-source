@@ -3,39 +3,11 @@ import { test } from 'node:test';
 import { keptOffPhone, THREAT } from '../combat/phoneThreats.ts';
 import { PHONE } from '../player/phone.ts';
 import { inStickZone, stickHome, stickZoneOf, TOUCH } from '../player/touch.ts';
-import type { Laid } from '../ui/node.ts';
-import { wordsOf } from '../ui/uiForTests.ts';
 import type { Sea } from './sea.ts';
 import { windowNode } from './prologue/creation.ts';
 import { phoneOver } from './phoneShots.ts';
 import { seaLayer, type SeaScreenGame } from './seaScreen.ts';
-import { footControls, laid, onPhone } from './phoneRig.test.ts';
-
-/** An iPhone's safe area held upright (its notch and its home bar) and sideways (the notch and the corners at both
- *  sides, the home bar at the foot). */
-const PHONES = [
-  { width: 390, height: 844, safe: { top: 47, right: 0, bottom: 34, left: 0 } },
-  { width: 844, height: 390, safe: { top: 0, right: 47, bottom: 21, left: 47 } },
-] as const;
-
-/** What `laid` draws in the safe area's insets on a view `width` by `height`: words, a press, a picture or a painted
- *  box. A fill across the whole view (a window's scrim, the dark of death) may cover the screen, as the world does. */
-function underInsets(laid: readonly Laid[], phone: (typeof PHONES)[number]): string[] {
-  const { width, height, safe } = phone;
-  return laid.flatMap((each) => {
-    const { x, y, width: across, height: down } = each.box;
-    const node = each.node;
-    const shown = node.press || node.text || node.picture || node.role || node.fill || node.draw;
-    const whole = across >= width - 1 && down >= height - 1;
-    if (!shown || whole || across <= 0 || down <= 0) return [];
-    const out =
-      x < safe.left - 0.5 ||
-      y < safe.top - 0.5 ||
-      x + across > width - safe.right + 0.5 ||
-      y + down > height - safe.bottom + 0.5;
-    return out ? [`${node.id ?? wordsOf([each])[0] ?? '(unnamed)'} at ${x},${y} ${across}x${down}`] : [];
-  });
-}
+import { footControls, laid, onPhone, PHONES, underInsets } from './phoneRig.test.ts';
 
 test("a phone's controls and display stand inside the safe area, upright and sideways, either hand", () =>
   onPhone(() => {

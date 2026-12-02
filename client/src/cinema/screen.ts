@@ -7,7 +7,7 @@
 // touch is never cut short.
 import { motionReduced } from '../plus/kit.ts';
 import { announce } from '../ui/announce.ts';
-import type { Child, Node, PictureSource } from '../ui/node.ts';
+import type { Child, Laid, Node, PictureSource } from '../ui/node.ts';
 import { holdTouchesOn } from '../ui/page.ts';
 import type { Layer, Stack } from '../ui/stack.ts';
 import type { Interface } from '../ui/ui.ts';
@@ -21,6 +21,28 @@ import { loadingNode, logoNode, logoScale } from './logo.ts';
 const PROMPT_UP = 0.18;
 const PHONE_PROMPT_UP = 0.36;
 const PHONE_PROMPT_SIDE = 16;
+/** How tall the prompt's words stand at most on a phone, two lines of them, CSS px: the band kept clear of presses. */
+const PROMPT_TALL = 60;
+/** The gap a prompt keeps from a press beside it, CSS px. */
+const PRESS_GAP = 8;
+
+/** The room `sides` (left, right) a prompt keeps on a view `width` wide, widened past each press or drawn button that
+ *  takes a finger (`solid`, as the phone's own) `laid` across its `band` (top and foot), on the side of the view's
+ *  middle it stands. */
+function clearOfPresses(
+  laid: readonly Laid[],
+  width: number,
+  [top, foot]: readonly [number, number],
+  sides: readonly [number, number],
+): [number, number] {
+  let [left, right] = sides;
+  for (const { node, box } of laid) {
+    if (!(node.press || node.solid) || box.y >= foot || box.y + box.height <= top || box.width >= width / 2) continue;
+    if (box.x + box.width / 2 >= width / 2) right = Math.max(right, Math.ceil(width - box.x + PRESS_GAP));
+    else left = Math.max(left, Math.ceil(box.x + box.width + PRESS_GAP));
+  }
+  return [left, right];
+}
 
 /** The title as the screen shows it. */
 export const TITLE = 'No Shores';
@@ -235,8 +257,9 @@ export class Screen {
         bar(false),
         this.dark > 0 && { id: 'cinema-dark', width, height, fill: BLACK, opacity: this.dark, float: { to: 'screen' } },
         this.insetNode(width, height, now),
-        this.titleNode(width, height, now),
-        this.promptNode(width, height, now, still),
+        // Words and the title keep inside a phone's safe area; the bars, the dark and the veils fill the screen.
+        this.titleNode(width - ui.safe.left - ui.safe.right, height - ui.safe.top - ui.safe.bottom, now),
+        this.promptNode(ui, now, still),
         this.skipNode(now),
         veil(this.white, WHITE),
         veil(this.black, BLACK),
@@ -272,7 +295,7 @@ export class Screen {
       height: tall,
       opacity: shown,
       label: insert.label,
-      float: { to: 'screen', at: [0.5, 0.5], anchor: [0.5, 0.5] },
+      float: { to: 'safe', at: [0.5, 0.5], anchor: [0.5, 0.5] },
       picture: { key: `${insert.key} ${wide}x${tall}`, source: { draw: insert.draw } },
     };
   }
@@ -287,7 +310,7 @@ export class Screen {
       gap: 22,
       opacity: shown,
       label: TITLE,
-      float: { to: 'screen', y: Math.round(height * 0.3) },
+      float: { to: 'safe', y: Math.round(height * 0.3) },
       children: [
         // The logo across half the view at most, three times its cells at most.
         logoNode(logoScale(width * 0.5, 3)),
@@ -296,7 +319,8 @@ export class Screen {
     };
   }
 
-  private promptNode(width: number, height: number, now: number, still: boolean): Child {
+  private promptNode(ui: Interface, now: number, still: boolean): Child {
+    const { width, height } = ui.size;
     const shown = this.prompted.value(now);
     if (shown <= 0 || this.prompt === '') return null;
     const breathing = still || this.prompted.target === 0 ? 1 : breath(now);
@@ -306,9 +330,12 @@ export class Screen {
     const up = phone && height >= width ? PHONE_PROMPT_UP : PROMPT_UP;
     // Held sideways they keep between the stick's waiting ring and the thumb buttons (`PLAYED.keep`).
     const kept = phone && height < width && PLAYED.keep;
-    const [left, right] = kept
+    const sides: [number, number] = kept
       ? [Math.ceil(kept[0] * width), Math.ceil(kept[1] * width)]
       : [PHONE_PROMPT_SIDE, PHONE_PROMPT_SIDE];
+    const foot = height - Math.round(height * up);
+    // And on a phone clear of every button laid across its lines last frame (the fight's weapons by the thumb).
+    const [left, right] = phone ? clearOfPresses(ui.laid, width, [foot - PROMPT_TALL, foot], sides) : sides;
     return {
       width,
       alignX: 'center',
@@ -340,7 +367,7 @@ export class Screen {
       direction: 'column',
       gap: SKIP_GAP,
       opacity: shown,
-      float: { to: 'screen', anchor: [1, 1], at: [1, 1], x: -SKIP_MARGIN, y: -SKIP_MARGIN },
+      float: { to: 'safe', anchor: [1, 1], at: [1, 1], x: -SKIP_MARGIN, y: -SKIP_MARGIN },
       children: [
         dropped(
           {

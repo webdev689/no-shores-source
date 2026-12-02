@@ -56,6 +56,18 @@ export function safeOf(): {
   const side = Math.max(left, right) * inward;
   return { top: top * inward, right: right * inward, bottom: bottom * inward, left: left * inward, side };
 }
+
+/** The safe area a screen set against it keeps inside (`Interface.safe`), the interface's pixels: the sides by the
+ *  wider of the two, so either hand's layout clears a notch. */
+export function phoneSafe(): {
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+  readonly left: number;
+} {
+  const { top, bottom, side } = safeOf();
+  return { top, right: side, bottom, left: side };
+}
 const insets = safeOf;
 
 /** `spot` mirrored across a view `width` wide where `left`. */

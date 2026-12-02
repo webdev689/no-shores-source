@@ -169,3 +169,22 @@ test('on a phone held upright the parchment stands from under the top buttons to
     assert.ok(ink.y > sheetTop && ink.y + ink.height < sheetFoot, 'and on the parchment');
   }
 });
+
+test("on a phone held upright the parchment's torn sides stand whole on the view, the band's height kept", () => {
+  for (const [width, height, head] of [
+    [390, 844, 62],
+    [390, 844, 111],
+    [360, 640, 62],
+    [430, 932, 62],
+  ] as const) {
+    const band = { head, foot: height * 0.58 };
+    const { sprite, ink } = stageOf({ width, height, band });
+    const [sheetLeft, sheetRight] = [sprite.x + SHEET.x0 * sprite.width, sprite.x + SHEET.x1 * sprite.width];
+    const named = `${width} by ${height} under ${head}`;
+    assert.ok(sheetLeft >= 8 - 0.01 && sheetRight <= width - 8 + 0.01, `${named}: the torn sides on the view`);
+    assert.ok(Math.abs(sprite.y + SHEET.y1 * sprite.height - band.foot) < 1, `${named}: the band's foot kept`);
+    // Its map nearly as wide as the view, and as tall as the band less the torn edge.
+    assert.ok(ink.width >= 0.9 * (width - 16), `${named}: the map ${ink.width} px wide`);
+    assert.ok(ink.height >= 0.9 * (band.foot - head), `${named}: the map ${ink.height} px tall`);
+  }
+});

@@ -116,7 +116,7 @@ export function companyNode(roster: Roster | null, fighting = false): Child {
   return {
     direction: 'column',
     gap: 4,
-    float: { to: 'screen', x: 28, y: fighting ? 140 : COMPANY_TOP, z: 18 },
+    float: { to: 'safe', x: 28, y: fighting ? 140 : COMPANY_TOP, z: 18 },
     children: [
       ...plates,
       invite && {

@@ -1,6 +1,7 @@
 // The card E opens at a dungeon's entrance, drawn by the game in a window of the menu's kit: what the run it opens is,
 // and the way in.
 import type { Child, Node } from '../ui/node.ts';
+import { safeSizeOf } from '../ui/safeArea.ts';
 import type { Layer } from '../ui/stack.ts';
 import type { Interface } from '../ui/ui.ts';
 import type { EntranceCard } from './activityWords.ts';
@@ -146,9 +147,10 @@ export class EntranceCardView {
           solid: true,
           modal: true,
           direction: 'column',
-          width: Math.min(WIDE * (size + 1), view.width - 32),
+          // Inside a phone's safe area, the scrim over the whole screen.
+          width: Math.min(WIDE * (size + 1), safeSizeOf(view, ui.safe).width - 32),
           padding: 2,
-          float: { to: 'screen', anchor: [0.5, 0.5], at: [0.5, 0.5], z: 20 },
+          float: { to: 'safe', anchor: [0.5, 0.5], at: [0.5, 0.5], z: 20 },
           children: [
             {
               width: 'grow',

@@ -229,7 +229,7 @@ export function landingAskNode(ui: Interface, asking: Asking, answer: (yes: bool
     padding: 2,
     solid: true,
     label: `${words.title} ${words.line}`,
-    float: { to: 'screen', at: [0.5, 0.42], anchor: [0.5, 0.5] },
+    float: { to: 'safe', at: [0.5, 0.42], anchor: [0.5, 0.5] },
     children: [
       {
         width: 'grow',
