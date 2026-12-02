@@ -320,7 +320,9 @@ The numbers are an Art's at level 5.
   on them. An Anima's moves are composed ahead from its cast's charge, and the drawn hands read off the card on the
   screen, the last whole one while the next composes. A crack is heard as the lash's own crack, never the weapon's
   swing, and draws no weapon's arc: a swing begun under the Lashes to its end, however soon after its start they go,
-  told by its crack's pace (combat's `LASH_TICKS`), as the room holds it. No ride is offered and no called horse mounted
+  told by its crack's pace (combat's `LASH_TICKS`), as the room holds it. The player's own crack is heard and felt
+  as their own blow as its predicted blow lands, its hits foreseen on each foe in its cone and reach (`crackReach.ts`),
+  and the room's word on it is not heard or felt again. No ride is offered and no called horse mounted
   under Tempest or the Lashes, as the room refuses one. The first person's own: [[First Person]], "Under an Anima".
 - **A room joined afresh** forgets a cast still waiting to be sent, the room's word on the Arts, the keys' wait and
   any aim: nothing from the old room goes to the new one.

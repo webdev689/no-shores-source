@@ -38,6 +38,11 @@ export const ANIMA_ROWS = 24;
 const EPSILON = 1e-9;
 /** How strong the glow round each ability stands while the Art is unbounded: stronger than a ready one's. */
 export const UNBOUNDED_GLOW = 0.85;
+/** Over an Anima's last seconds its diamond's frame pulses white, this many times a second, so its end comes with
+ *  warning; and it flashes as Dread adds at least `LENGTHENED_S` to it. */
+const ENDING_S = 2;
+const PULSE_HZ = 3;
+const LENGTHENED_S = 0.5;
 
 /** What the bar is shown from: the Art worn (its id in the Arts' file, 0 for none), how far the Anima has charged,
  *  and how far each Tenet has recharged, each a share from 0 (just cast) to 1 (ready); what its road has earned
@@ -54,6 +59,8 @@ export interface AbilityState {
   /** The share of the player's Anima's time left while it goes with them (1 as it is cast, 0 as it ends); none while
    *  none is out. */
   readonly out?: number;
+  /** The seconds the player's Anima has left while it is out. */
+  readonly outLeftS?: number;
 }
 
 /** What the bar shows: the Art, how many of the Anima's rows are lit from the bottom, whether it is full or out (its
@@ -145,7 +152,8 @@ export class AbilityBar {
     keys: readonly [string, string, string] = ABILITY_KEYS,
   ): void {
     this.keys = keys;
-    const spent = spentBetween(this.state, state);
+    const was = this.state;
+    const spent = spentBetween(was, state);
     this.shown = abilityBarOf(state);
     this.state = state;
     this.unable = unable;
@@ -153,6 +161,8 @@ export class AbilityBar {
     spent.forEach(
       (cast, index) => (this.used[index] = cast ? USED_SECONDS : Math.max(0, (this.used[index] ?? 0) - seconds)),
     );
+    // Dread kept the Anima out longer: its diamond flashes as on its cast.
+    if ((state.outLeftS ?? 0) > (was?.outLeftS ?? Infinity) + LENGTHENED_S) this.used[0] = USED_SECONDS;
   }
 
   /** Hides the bar until it is next shown a state. */
@@ -233,13 +243,17 @@ export class AbilityBar {
     // Out, it glows as it does full while its time drains from the top.
     const full = (shown.animaFull || shown.animaOut) && !animaLocked;
     const lit = animaLocked ? 0 : Math.round((shown.animaRows / ANIMA_ROWS) * icon);
+    // Over its last seconds out its frame pulses white; steady white where less motion is asked.
+    const left = this.state?.outLeftS;
+    const pulsing = still || Math.floor(this.clock * PULSE_HZ * 2) % 2 === 0;
+    const ending = shown.animaOut && left !== undefined && left <= ENDING_S && pulsing;
     const anima = layered(diamond, [
       ...framed(
         turned,
         { key: keyOf('diamond'), svg: pictures.diamond },
         [
           full ? 1 : animaLocked ? 0 : 0.45,
-          flashing(this.used[0] ?? 0, still) ? 3 : full ? 1 : animaLocked ? 0.5 : 0.8,
+          flashing(this.used[0] ?? 0, still) || ending ? 3 : full ? 1 : animaLocked ? 0.5 : 0.8,
         ],
         unbounded && !animaLocked
           ? { ...unboundedGlow, width: Math.round(swell * zoom) }

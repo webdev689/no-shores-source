@@ -519,7 +519,7 @@ export class Foot {
           reaches([ownView.x, ownView.y, ownView.z], rest),
         ),
       asksToRespawn: true, // every room on foot waits for the ask, its own death screen telling of it
-      crosshair: bearer ? null : crosshairOf(shown.reticle, sights, ownView, fight.reach),
+      crosshair: bearer ? null : crosshairOf(shown.reticle, sights, ownView, fight.reach, fight),
       arms: armsOf(this.gear?.gear ?? null, walker),
       public: shownPublic.shown,
     };
