@@ -16,7 +16,8 @@ import { audioPoint, listen } from '../listener.ts';
 import { playSample, recorded, rushOfCue } from '../soundSamples.ts';
 import { EVENT, blowLook, feltNow } from './cues.ts';
 import { HorseSounds, type Rider } from './horseSounds.ts';
-import type { Fighting } from './fighting.ts';
+import { Fighting } from './fighting.ts';
+import { SAME_ORB_TICKS, ownLoosed } from './ownOrbs.ts';
 import { elementOfArt } from './spellLooks.ts';
 import { HOLLOW_KNOCK, isHollowWall } from './saltworm.ts';
 import type { Struck } from './tracers.ts';
@@ -143,6 +144,8 @@ const HEARD_FADE_S = 0.5;
 const GIVE_WAY_S = 0.03;
 /** The most sounds at once: past it, the farthest gives way. */
 const MOST_VOICES = 16;
+/** An own orb's foreseen loosing is kept this long (ticks) behind the room's word, to know its word when it comes. */
+const FORGET_CUED_TICKS = 120;
 /** The same cue from the same fighter is heard once in this long (seconds), so a flurry is not a buzz. */
 const GAP_S = 0.1;
 /** How far a one-shot's pitch strays, as a share of it (half either way), and its level, in decibels, so a run of
@@ -217,6 +220,8 @@ export class WorldSounds {
   private readonly horses = new HorseSounds();
   private readonly spells = new Map<number, { kind: number; at: Point; age: number; life: number }>();
   private readonly released = new Map<number, number>();
+  /** The player's own orbs heard as the page foresaw them leave the hand, by the room tick each was loosed at. */
+  private cued: number[] = [];
   private readonly heardAt = new Map<string, number>();
   private youngest = new Map<number, number>();
   private castSent: object | null = null;
@@ -431,13 +436,23 @@ export class WorldSounds {
   }
 
   /** Each spell as it first appears, an Anima's release once a cast, a Tempest orb bursting on what it sought, and an
-   *  Anima's end. */
+   *  Anima's end. The player's own orbs the page foresees (a fight it steps) are heard as they leave the raised hand,
+   *  each once: the room's word on one plays no second cue. */
   private spellsCast(fight: HeardFight, hear: (cue: string | null, at: Point, key: number | null) => void): void {
+    const own = fight instanceof Fighting ? ownLoosed(fight) : null;
+    const cued = (tick: number) => this.cued.some((each) => Math.abs(each - tick) <= SAME_ORB_TICKS);
+    for (const { tick, at } of own?.loosed ?? []) {
+      if (cued(tick)) continue;
+      this.cued.push(tick);
+      for (const cue of spellCues(SPELLS.orb, recorded)) hear(cue, at, fight.player);
+    }
+    if (own) this.cued = this.cued.filter((tick) => tick >= own.roomTick - FORGET_CUED_TICKS);
     const present = fight.spells.spells;
     for (const [id, spell] of present) {
       const known = this.spells.has(id);
       this.spells.set(id, { kind: spell.kind, at: spell.at, age: spell.age, life: spell.life });
       if (known || spell.age > FRESH_TICKS) continue;
+      if (own && spell.kind === SPELLS.orb && spell.caster === fight.player && cued(own.roomTick - spell.age)) continue;
       if (spell.kind === SPELLS.crack && spell.caster === fight.player) continue;
       if (isAnima(spell.kind)) {
         if (this.clock - (this.released.get(spell.caster) ?? -Infinity) < ONE_RELEASE_S) continue;

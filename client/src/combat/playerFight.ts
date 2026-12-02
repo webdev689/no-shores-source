@@ -6,7 +6,8 @@ import type { MovementRules } from '../rules/movementRules.ts';
 import { CastKeys } from './casting.ts';
 import { type Reticle, reticleOf } from './reticle.ts';
 import type { Fighting } from './fighting.ts';
-import { liftIn, orbAge } from './hover.ts';
+import { liftIn } from './hover.ts';
+import { thrustAge } from './ownOrbs.ts';
 import { animaDoing } from '../player/animaShown.ts';
 
 type Point = readonly [number, number, number];
@@ -136,7 +137,7 @@ export class PlayerFight {
       aiming,
       handsSeconds,
       holds: (outfit: Outfit) => fight.own?.arms === this.armsOf(outfit),
-      anima: animaDoing(fight.own, orbAge(fight, fight.player)),
+      anima: animaDoing(fight.own, thrustAge(fight)),
       lift: liftIn(fight, fight.player, clock),
     };
     [fight.swingsBegun, fight.drawsDropped, fight.shotsLoosed] = [0, 0, 0];
