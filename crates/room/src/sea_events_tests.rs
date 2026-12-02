@@ -5,6 +5,7 @@ use super::ships::{LEG_M, PORT_REACH_M};
 use super::*;
 use crate::flotsam::chests::EVENT_CHEST;
 use crate::public::PRESENT_TICKS;
+use crate::public::Who;
 use crate::sea::musters::Stand;
 use crate::sea::{Sea, Ship};
 use world::traffic::Port;
@@ -285,4 +286,36 @@ fn ticks_of(sea: &mut Sea, count: usize) {
     for _ in 0..count {
         sea.tick();
     }
+}
+
+#[test]
+fn with_no_player_counted_in_the_merchantmans_attackers_take_no_harm_and_it_is_never_won() {
+    let mut sea = sea_at(MERCHANT_MINUTE);
+    sea.tick();
+    ticks_of(&mut sea, 60 * 60);
+    let event = running(&sea);
+    assert!(event.ships.iter().all(|ship| ship.hull >= 1.0 && !ship.struck), "its own fire does them no harm");
+    assert!(!event.counted());
+    let mut beaten = sea.events.running.take().unwrap();
+    beaten.ships.iter_mut().for_each(|ship| ship.struck = true);
+    assert_eq!(sea.event_outcome(&beaten), None, "never won with no one counted in");
+    beaten.parts.insert(Who::Player(1), crate::public::Part { present: 0, did: true });
+    assert_eq!(sea.event_outcome(&beaten), Some(true));
+}
+
+#[test]
+fn a_lapsed_event_chest_whose_player_has_left_the_sea_is_dropped() {
+    let mut sea = sea_at(CONVOY_MINUTE);
+    sea.tick();
+    let first = running(&sea).ships[0].hostile;
+    let down =
+        crate::battle::Sank { hostile: first, at: first_at(&first), players: vec![99], wind: [0.0; 2], struck: false };
+    let chest = SeaChest::Event { tier: 1, water: "continent-4" };
+    sea.harbour.flotsam.lay_chest(99, &down, chest, sea.clock + 2);
+    ticks_of(&mut sea, 3);
+    assert!(sea.harbour.flotsam.pieces.iter().all(|piece| piece.player != 99), "nothing kept for one gone");
+}
+
+fn first_at(hostile: &crate::hostiles::Hostile) -> [f64; 2] {
+    [hostile.x, hostile.y]
 }

@@ -348,3 +348,30 @@ fn the_strikes_chest_opened_after_the_day_turns_pays_for_the_day_it_was_won() {
     assert_eq!(character.activity.today.day, won_on, "paid for the day it was won, the new day's still open");
     assert!(character.activity.today.sea_strike);
 }
+
+#[test]
+fn players_near_another_fight_begun_first_join_it_and_never_count_against_the_strikes_four() {
+    let mut sea = sea_at(EVEN_DAY_MINUTE);
+    sea.tick();
+    let escort = sea.strike.ships[1].hostile;
+    // A rolled Tithe ship meets a player 1.3 km east of the Brig first: their fight comes before the strike's.
+    let east = [escort.x + 1_300.0, escort.y];
+    let other = player_by(&mut sea, [east[0], east[1]], 60.0);
+    let bold = Hostile::standing(7, 7, Commission { faction: GREY_TITHE, rank: Rank::Minor }, east, 0.0, true);
+    sea.hostiles.sailing.push(bold);
+    sea.tick();
+    assert!(sea.fights.fighting(other));
+    let first = player_by(&mut sea, [escort.x, escort.y], 500.0);
+    sea.tick();
+    let three: Vec<PlayerId> =
+        (0..3).map(|nth| player_by(&mut sea, [escort.x, escort.y], 450.0 + 20.0 * f64::from(nth))).collect();
+    ticks(&mut sea, 2);
+    assert!(sea.fights.fighting(first) && three.iter().all(|player| sea.fights.fighting(*player)), "four ships");
+    // Two come on between the fights, within reach of both: the first fight takes them, the strike's four stand.
+    let between: Vec<PlayerId> =
+        (0..2).map(|nth| player_by(&mut sea, [escort.x + 650.0, escort.y + 20.0 * f64::from(nth)], 0.0)).collect();
+    ticks(&mut sea, 2);
+    assert!(between.iter().all(|player| sea.fights.fighting(*player)), "joined the fight begun first");
+    let index = sea.strike_fight().unwrap();
+    assert_eq!(sea.fights.list[index].crews.len(), 4);
+}

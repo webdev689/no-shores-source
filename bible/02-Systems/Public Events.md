@@ -210,19 +210,20 @@ not fighting hold while the laden ship fights. Sinking it, or its striking, wins
 
 **A merchantman beset.** A merchantman of the houses, a Brig flying its house's colours as the traffic's ships do
 ([[Sailing]]), lies 4 km farther out along the same lane under the guns of a Tithe Schooner and a Sloop. Their fight
-runs with no player in it until one comes within 750 m of its ships; it becomes theirs, the merchantman beside them
-under their flag ([[Naval Combat]], "At sea"). Its Tithe ships all sunk or struck with it afloat wins it; its going
-down fails it. Its Tithe ships left afloat by a fight its players all left are met again where they lie. Saved, it
-sails for Overlook.
+runs with no player in it until one comes within 750 m of its ships; until a player is counted in, its own fire does its
+attackers no harm, so with no help it is worn down, sinks and the event fails; it becomes theirs, the merchantman beside
+them under their flag ([[Naval Combat]], "At sea"). Its Tithe ships all sunk or struck with it afloat, and a player
+counted in, wins it; its going down fails it. Its Tithe ships left afloat by a fight its players all left are met again
+where they lie. Saved, it sails for Overlook.
 
 **Taking part.** A player out of home waters takes part who sails within 2 km of its middle or of a ship still in it
 for 30 s, or fights in a fight holding one of its ships; the first time, the sea tells them they are counted (line
 46). Parts are kept by account, as on land.
 
 **Its chests.** Won, each player at sea who took part finds a chest in the flotsam where it ended, lying 10 minutes,
-opened for them as it goes if they leave it. It pays as a land event's chest (`open_chest`): tier 1, or 3 where its
-heroic task was met, with a chance at the public events' unique pieces of furniture, and it counts toward the event's
-triumphs in its water. The sea tells what it paid (line 45).
+opened for them as its time is up, dropped if they have left the sea. It pays as a land event's chest (`open_chest`):
+tier 1, or 3 where its heroic task was met, with a chance at the public events' unique pieces of furniture, and it
+counts toward the event's triumphs in its water. The sea tells what it paid (line 45).
 
 **Seen.** The sea's snapshot carries it in the table the land's do (`PublicEvent`), kind 3 a convoy and 4 a
 merchantman: its middle (the laden ship, or the merchantman), 2 km round, its countdown, the next one's kind, place and

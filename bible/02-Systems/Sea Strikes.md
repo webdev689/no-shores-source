@@ -46,22 +46,23 @@ it stands at sea where the fight left it, keeping the hull it had, and is met ag
 
 **The fight.** A player who comes within reach of an escort begins it with both escorts; the flagship holds off. Every
 other player who sails within reach of the fight's ships joins it ([[Naval Combat]], "At sea"), up to four ships
-(`FLEET_MOST`): those coming on in the same tick join together, or, where together they would pass four, none of them
-does, each told once while they stay near that the fight is full (`keep_the_fleet`). A passenger comes in their
-captain's ship. Once both escorts are sunk or struck the flagship comes in, 650 m from the nearest of the fight's
-players toward where it stood. At half its hull it calls a Brig and a Schooner to its side, once, on the ring a called
-captain comes to. It may be boarded once it strikes, as every Tithe captain's ship may, Thule below with its deck crew
-([[Naval Combat]], "At sea"). A player whose ship goes down washes up as after any fight. Once its flagship goes down
-the strike is won for the day; until then, a fight its players all left lets it stand again.
+(`FLEET_MOST`), counting only those whose fight would be the strike's (a player joins the first fight near them): those
+coming on in the same tick join together, or, where together they would pass four, none of them does, each told once
+while they stay near that the fight is full (`keep_the_fleet`). A passenger comes in their captain's ship. Once both
+escorts are sunk or struck the flagship comes in, 650 m from the nearest of the fight's players toward where it stood.
+At half its hull it calls a Brig and a Schooner to its side, once, on the ring a called captain comes to. It may be
+boarded once it strikes, as every Tithe captain's ship may, Thule below with its deck crew ([[Naval Combat]], "At sea").
+A player whose ship goes down washes up as after any fight. Once its flagship goes down the strike is won for the day;
+until then, a fight its players all left lets it stand again.
 
-**Its chest** (`flotsam_chests.rs`, `gear/src/sea_strike.rs`). Sunk, or struck and gone down, the flagship leaves
-the strike's chest in the flotsam where it sank, for each player who fought it whose character has not had one today,
-lying 10 minutes; one left lying is opened for its player as it goes, or waits for a player who is away. Opened, it
-pays for the day it was won, once a day per character, and holds what a
-Boss's kill drops (`loot_kill`), the flagship's own salvage (`Source::Strike`: three common ship materials of four to
-eight, Heartwood one time in two and a sure module coloured as a Boss's drop) and, the first time, the strike's unique
-piece of furniture, the Flagship's Stern Lantern ([[Decorating]]). The week's first chest holds the drop and the
-salvage twice over. Each character's day and week keep `sea_strike` ([[Activities]]).
+**Its chest** (`flotsam_chests.rs`, `gear/src/sea_strike.rs`). Sunk, or struck and gone down, the flagship leaves the
+strike's chest in the flotsam where it sank, for each player who fought it whose character has not had one today, lying
+10 minutes; one left lying is opened for its player as its time is up, or dropped if they have left the sea. Opened, it
+pays for the day it was won, once a day per character, and holds what a Boss's kill drops (`loot_kill`), the flagship's
+own salvage (`Source::Strike`: three common ship materials of four to eight, Heartwood one time in two and a sure module
+coloured as a Boss's drop) and, the first time, the strike's unique piece of furniture, the Flagship's Stern Lantern
+([[Decorating]]). The week's first chest holds the drop and the salvage twice over. Each character's day and week keep
+`sea_strike` ([[Activities]]).
 
 **Told.** The sea tells each player of the fight the strike's beats on its line 43 (begun, the flagship in, two more
 called, won, and to one left out, the fight full), and what the chest held on line 44.

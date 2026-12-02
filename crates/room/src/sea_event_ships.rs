@@ -289,7 +289,20 @@ impl Sea {
         let waters = CoastWaters { coasts: &self.coasts, swell: &clash.swell };
         let wind = clash.wind;
         light_fight(&mut clash.fight, self.weather.world_start_s + time);
+        // Until a player is counted in, the merchantman's fire does its attackers no harm: it holds and is worn down,
+        // so with no help it sinks and the event fails.
+        let unaided = !running.counted();
+        let numbers: Vec<_> = clash.crews().iter().map(|(number, _)| *number).collect();
+        let kept: Vec<_> =
+            numbers.iter().filter_map(|number| Some((*number, clash.fight.vessel(*number)?.damage.clone()))).collect();
         clash.fight.step(&[], &waters, &|_| wind, time);
+        if unaided {
+            for (number, damage) in kept {
+                if let Some(vessel) = clash.fight.ships.get_mut(&number) {
+                    vessel.damage = damage;
+                }
+            }
+        }
         for ship in &mut running.ships {
             let Some((number, _)) = clash.crews().iter().find(|(_, hostile)| hostile.id == ship.hostile.id) else {
                 continue;
@@ -361,7 +374,7 @@ impl Sea {
                 let (_, hull) = running.merchant?;
                 if hull <= 0.0 {
                     Some(false)
-                } else if running.ships.iter().all(|ship| !ship.fights_on()) {
+                } else if running.counted() && running.ships.iter().all(|ship| !ship.fights_on()) {
                     Some(true)
                 } else {
                     None

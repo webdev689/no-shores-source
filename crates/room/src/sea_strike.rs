@@ -206,7 +206,10 @@ impl Sea {
             return ships;
         };
         let fought = &self.fights.list[index];
-        let coming = |ship: &Voyager| !ship.fighting && !ship.home && fought.near(ship.at);
+        // A player joins the first fight near them (`Fights::join`): only those it is the strike's count to its cap.
+        let earlier = &self.fights.list[..index];
+        let theirs = |at: [f64; 2]| fought.near(at) && !earlier.iter().any(|other| other.near(at));
+        let coming = |ship: &Voyager| !ship.fighting && !ship.home && theirs(ship.at);
         let joining: Vec<PlayerId> = ships.iter().filter(|ship| coming(ship)).map(|ship| ship.player).collect();
         self.strike.told_full.retain(|player| joining.contains(player));
         if fought.crews.len() + joining.len() <= FLEET_MOST {

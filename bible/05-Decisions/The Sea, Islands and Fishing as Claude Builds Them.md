@@ -108,7 +108,7 @@ How each part works is in its system note.
 | Taking part | Sailing within 2 km for 30 s, or firing on an event's ship; paid as the land's events are |
 | The strike's waters | The Sunscorch Coves on even days, the Rimeholt Deep on odd; while that island waits for its name and its sea is locked, the Tithe's sea past Overlook's home waters. It stands 8 km clear of every coast and 6 km clear of every lane, its escorts 600 m off it ([[Sea Strikes]]) |
 | Its ships | Bold, of the water's top level raised to the sea's tier, seen from 4 km; left afloat when their players all leave, they stand where they were left, keeping their hulls, those the flagship called with it |
-| Joining together | Players who come on in the same tick join together, or none of them does where they would pass four; one left out is told once while near "Four ships fight the flagship already. The fight is full." |
+| Joining together | Only those whose fight would be the strike's (a player joins the first fight near them) count to its four; players who come on in the same tick join together, or none of them does where they would pass four; one left out is told once while near "Four ships fight the flagship already. The fight is full." |
 | The flagship comes in | Once both escorts are sunk or struck, 650 m from the nearest of its players; it calls a Brig and a Schooner, once |
 | The strike's chest | Once a day per character: a Boss's kill's drop, three common ship materials of four to eight, Heartwood one time in two, a sure module coloured as a Boss's, and the Flagship's Stern Lantern the first time; the week's first pays the drop and the salvage twice. It lies 10 minutes and opens for its player as it goes |
 | Its unique piece | The Flagship's Stern Lantern: the flagship's great lantern of amber glass in a gilt six-sided cage under a dome and finial, on a timber post |
@@ -116,8 +116,8 @@ How each part works is in its system note.
 | Its music | The sea fight's own; no music of its own |
 | The events' clock | One every 30 minutes in each water, the Rimeholt Deep 15 minutes after the Sunscorch Coves; 8 minutes each, heroic within 5; result 12 s |
 | The convoy | A laden Tithe Brig (the Fluyt is not built), a Schooner ahead and two Sloops on its quarters, sailing the last 2.9 km of a lane to its water's port at 7 m/s; a port in a locked sea is made as the convoy passes out of the sea players sail. Its laden ship sunk or struck wins it |
-| The merchantman | A Brig of the houses 4 km farther out along the same lane, under a Tithe Schooner and Sloop; their fight runs alone until a player comes within 750 m. All its Tithe ships sunk or struck with it afloat wins it; saved, it sails for Overlook |
-| An event's chest | Tier 1, or 3 heroic, as a land event's; lies 10 minutes where it ended, opened for its player as they leave it |
+| The merchantman | A Brig of the houses 4 km farther out along the same lane, under a Tithe Schooner and Sloop; their fight runs alone until a player comes within 750 m. Until a player is counted in, its own fire does its attackers no harm: it holds and is worn down, so with no help it sinks and the event fails. All its Tithe ships sunk or struck with it afloat and a player counted in wins it; saved, it sails for Overlook |
+| An event's chest | Tier 1, or 3 heroic, as a land event's; lies 10 minutes where it ended, opened for its player as its time is up, dropped if they have left the sea |
 | Seen at sea | The banner within 4 km of its middle, the status line's word within 8 km, its red ring on the held map; the strike's pennant and ring likewise |
 
 ## Islands

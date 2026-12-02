@@ -84,6 +84,14 @@ pub struct Running {
     parts: BTreeMap<Who, Part>,
 }
 
+impl Running {
+    /// Whether any player is counted in among those taking part.
+    #[must_use]
+    pub fn counted(&self) -> bool {
+        self.parts.values().any(took_part)
+    }
+}
+
 /// The sea's events: the minute each water's last event began (or was let pass), and the one running.
 #[derive(Debug, Default)]
 pub struct SeaEvents {
