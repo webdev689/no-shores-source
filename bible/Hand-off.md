@@ -24,6 +24,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #349 Record how a phone plays: a thumb stick, a tap to swing and a swipe to dodge
 - #351 Record the owner's weapon stat tiers and their 72 picks
 - #353 The patrol zone draws whole as you arrive and the Saltgrass Downs gets its design pass toward Destiny 2's EDZ
+- #358 Mission 1 goes deeper: each post fought in stages, the Tithe overheard, and its audit's fixes
 
 ## Built
 
@@ -145,6 +146,9 @@ yet played by hand or with other players in a deployed room.
     Saltfang's bore since its last change (a darker far end, a rounder outline).
   - #316, Mission 1: Kerra's call, the introduction's ink and wash and its choir, the way down and its guards, the
     Tithe's dig, Hask's phases, Thule's orders, the Test Room's three walks.
+  - #358, Mission 1 deeper: the five storeys' way walked end to end, each post's later stages coming up the way and
+    their barks, the Tithe's talk overheard before each post, the Reeve last at the fourth, the new dig's look round
+    its pit (a dead end, its portal on the west wall); tested offline only.
   - #319: the dialogue, lore and flavour read in the game, the Compendium and on a hover card.
   - #306: a pickup refused through a wall, the Tithe Barns' points in the gatehouse, the ride finished on foot, the
     wreck's notices, the shot step, the knots, smoke rising up the hub's walls, the wall lights' drawn flames, a
@@ -212,7 +216,9 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   mirrors as the forge's renders are, and the Pages copy moved or dropped.
 - **Mission 1 live**: walk it in the Test Room (its three entries: the whole mission, the introduction alone, the
   caves), then say whether it ships live; shipping it is `"live": true` in `content/quests/missions.json`
-  ([[Mission 1 Plays in the Test Room Before It Ships Live]]).
+  ([[Mission 1 Plays in the Test Room Before It Ships Live]]). The Test Room's tester hits far harder than a player
+  and never falls, so the mission plays much shorter there; whether its walk should play at a new player's strength
+  is asked in [[Open Questions]] (#358).
 - **Keys**: rotate the Cloudflare token given in a chat (the Actions secret `CLOUDFLARE_TOKEN`) and the Porkbun key
   posted in an earlier chat (never stored or used).
 - **The Discord**: set the application's interactions endpoint to the bot's `/v1/discord/interactions` and its two
