@@ -55,10 +55,8 @@ export const pinchPixels = (factor: number): number => -Math.log(factor) / 0.001
 
 /** Hears a phone's fingers on `canvas` for the held map `map` while it is up; `onLand` says the land's, whose every
  *  finger is the map's but one landing on the drawn interface (`over`, the page's CSS pixels): its buttons, the Map
- *  button that lowers it and the legend's press among them, which `stack` stands. */
-/** Hears a phone's fingers on `canvas` for the held map `map` while it is up; `onLand` says the land's, whose every
- *  finger is the map's but one landing on the drawn interface (`over`, the page's CSS pixels): its buttons, the Map
- *  button that lowers it and the legend's press among them, which `stack` stands. */
+ *  button that lowers it and the legend's press among them, which `stack` stands. At sea a finger in the stick's zone
+ *  and a second, pinching finger are the map's; each finger the map took going down is its own to the lift. */
 export function fingersOnMaps(
   canvas: HTMLCanvasElement,
   map: () => HeldMap | null,

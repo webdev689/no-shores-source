@@ -169,8 +169,8 @@ const abreastOn = (ui: Interface): number => {
   return Math.max(1, Math.min(3, Math.floor(room / (BUTTON_WIDE + GAP))));
 };
 
-/** The buttons in a column by the right thumb held upright, three abreast held sideways, at the view's foot right, with
- *  `over` (the helm's card) above them: clear of the stick, which takes the left of the view's lower part. */
+/** The buttons in a column by the right thumb held upright, abreast held sideways (`abreastOn`), at the view's foot
+ *  right, with `over` (the helm's card) above them: clear of the stick, which takes the left of the view's foot. */
 export function thumbColumn(
   ui: Interface,
   presses: FingerPresses,
