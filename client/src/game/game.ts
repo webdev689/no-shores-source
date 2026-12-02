@@ -19,7 +19,6 @@ import { lieOffRegionLeft, zoneLeft } from './regionLeft.ts';
 import { Foot, type FootContext } from './foot.ts';
 import { enterBreachRun, enterDungeon, enterLandRun } from './footEntries.ts';
 import type { TripGame } from './dungeonTrips.ts';
-import type { InBreach } from './breachView.ts';
 import { DungeonDrawers } from './dungeonDrawers.ts';
 import { startActivities } from './activityScreens.ts';
 import { HelmMap } from './helmMap.ts';
@@ -101,9 +100,9 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     const [isle, land] = [islesView.groundAt(x, y), scene.groundAt(x, y)];
     return isle === null ? land : land === null ? isle : Math.max(isle, land);
   };
-  // The ways onto foot into a dungeon, a Breach's run and a patrol zone, each as `goInto` goes.
+  // The ways onto foot into a dungeon, a Breach's run, a mission's run on land and a patrol zone, as `goInto` goes.
   const intoDungeon: TripGame['intoDungeon'] = (...into) => goInto(() => enterDungeon(footContext, ...into));
-  const intoBreach = (into: InBreach) => goInto(() => enterBreachRun(footContext, into));
+  const intoBreach = (into: Parameters<typeof enterBreachRun>[1]) => goInto(() => enterBreachRun(footContext, into));
   const intoLandRun = (into: Parameters<typeof enterLandRun>[1]) => goInto(() => enterLandRun(footContext, into));
   const ontoPatrol: TripGame['ontoPatrol'] = (...onto) => goInto(() => Foot.enter(footContext, ...onto));
   const ways = { tell: (words: string) => tell(words), leave: () => onFoot.leaveDwelling?.() };
