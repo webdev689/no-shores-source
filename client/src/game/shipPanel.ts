@@ -72,8 +72,12 @@ export function roomModuleFrom(base: string): {
   const module = fetchRoomWasm(base)
     .then((answer) => (answer.ok ? answer.arrayBuffer() : Promise.reject(new Error(`room.wasm: ${answer.status}`))))
     .then((bytes) => WebAssembly.compile(bytes));
-  let [compiled, built]: [WebAssembly.Module | null, readonly HullBuild[] | null | undefined] = [null, undefined];
-  void module.then((made) => (compiled = made)).catch(() => undefined);
+  let [compiled, built]: [WebAssembly.Instance | null, readonly HullBuild[] | null | undefined] = [null, undefined];
+  // Its own instance, made asynchronously: a page's main thread refuses the room module's `new WebAssembly.Instance`.
+  void module
+    .then((made) => WebAssembly.instantiate(made, {}))
+    .then((made) => (compiled = made))
+    .catch(() => undefined);
   const hulls = () =>
     (compiled && built === undefined ? (built = hullBuildsOf(hullBuildsText(compiled))) : built) ?? null;
   return { module, hulls };

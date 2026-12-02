@@ -201,13 +201,16 @@ export const SIDE_STEPS: readonly (readonly [number, number])[] = [
 /** How high the rock beside the open cells stands for the camera and the shots: over any ceiling. */
 const ROCK_TOP_M = 12;
 
+/** The room module, compiled, or an instance of it a page's main thread made asynchronously. */
+type RoomModule = WebAssembly.Module | WebAssembly.Instance;
+
 /** Each room module's door, kept, and the dungeons it has laid: the prompt names a dungeon before the trip lays it,
  *  and a patrol has three, so each is laid once by each module, whose rules may lay it otherwise. */
-const doors = new WeakMap<WebAssembly.Module, ReturnType<typeof startRoomDoor>>();
-const laidBy = new WeakMap<WebAssembly.Module, Map<string, DungeonLayout>>();
+const doors = new WeakMap<RoomModule, ReturnType<typeof startRoomDoor>>();
+const laidBy = new WeakMap<RoomModule, Map<string, DungeonLayout>>();
 
 /** The dungeons a room module has laid, by their ask. */
-function laidOf(module: WebAssembly.Module): Map<string, DungeonLayout> {
+function laidOf(module: RoomModule): Map<string, DungeonLayout> {
   const laid = laidBy.get(module) ?? new Map<string, DungeonLayout>();
   laidBy.set(module, laid);
   return laid;
@@ -223,7 +226,7 @@ export type DungeonAsk =
   | { readonly throat: string; readonly name: string };
 
 /** The dungeon an ask names, laid by the room module's own rules; an ask it does not answer throws. */
-export function askLayout(module: WebAssembly.Module, ask: DungeonAsk): DungeonLayout {
+export function askLayout(module: RoomModule, ask: DungeonAsk): DungeonLayout {
   const key = JSON.stringify(ask);
   const laid = laidOf(module);
   const known = laid.get(key);
@@ -237,11 +240,11 @@ export function askLayout(module: WebAssembly.Module, ask: DungeonAsk): DungeonL
 }
 
 /** The names asked of each room module by seed and style, kept. */
-const namesOf = new WeakMap<WebAssembly.Module, Map<string, string>>();
+const namesOf = new WeakMap<RoomModule, Map<string, string>>();
 
 /** The name the rooms give the dungeon a seed lays in a style (`dungeon::named`), asked of the room module without
  *  laying it; the style's own word where the module does not answer. */
-export function dungeonName(module: WebAssembly.Module, seed: number, style: StyleKey): string {
+export function dungeonName(module: RoomModule, seed: number, style: StyleKey): string {
   const names = namesOf.get(module) ?? new Map<string, string>();
   namesOf.set(module, names);
   const key = `${seed}:${style}`;

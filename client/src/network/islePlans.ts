@@ -10,7 +10,7 @@ export interface IsleBuilt {
 /** Builds islands through the room module, the same rules the island's room stands on, so the page predicts the
  *  player on the room's own ground: null for a climate the islands' contract does not dress. */
 export function islePlanner(
-  module: WebAssembly.Module,
+  module: WebAssembly.Module | WebAssembly.Instance,
 ): (seed: string, climate: string, at: readonly [number, number]) => IsleBuilt | null {
   const door = startRoomDoor(module);
   return (seed, climate, middle) => {

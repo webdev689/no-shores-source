@@ -353,7 +353,7 @@ export class LocalRoom implements RoomLink {
 }
 
 /** Each player's hull's build as the naval rules hold it, read through a door of its own on the compiled `room-wasm`
- *  module: the same rules the servers' sea rooms run (`RoomDoor.hulls`). */
-export function hullBuildsText(module: WebAssembly.Module): string {
+ *  module or an instance of it: the same rules the servers' sea rooms run (`RoomDoor.hulls`). */
+export function hullBuildsText(module: WebAssembly.Module | WebAssembly.Instance): string {
   return startRoomDoor(module).hulls();
 }
