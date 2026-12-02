@@ -13,7 +13,7 @@ import { PHONE } from '../player/phone.ts';
 import type { FighterView } from '../rules/fighters.ts';
 import { castOf } from '../speech/cast.ts';
 import { DialogueBox } from '../speech/dialogue.ts';
-import type { Node } from '../ui/node.ts';
+import type { Laid, Node } from '../ui/node.ts';
 import { safeSizeOf } from '../ui/safeArea.ts';
 import { Stack } from '../ui/stack.ts';
 import type { Interface } from '../ui/ui.ts';
@@ -22,7 +22,7 @@ import { EntranceCardView } from './entranceCard.ts';
 import { fakeWindow } from './pageForTests.ts';
 import { haulNode, lanternNode, MouthsCardView, signNode } from './passages/passagePanels.ts';
 import { haulView, type MouthsChoice, onwardSign } from './passages/passageWords.ts';
-import { phoneOver } from './phoneShots.ts';
+import { phoneLessonShot, phoneOver } from './phoneShots.ts';
 import { laid, onPhone, PHONES, underInsets } from './phoneRig.test.ts';
 import { deathNode } from './hudPieces.ts';
 import type { MapShown } from './dungeonMap/dungeonMap.ts';
@@ -230,3 +230,61 @@ test("the dungeon's held map lays its name, its storey and its marks inside a ph
   });
   assert.deepEqual(found, []);
 });
+
+test("held sideways the story's prompt keeps clear of the weapons and the thumb's buttons, a notch or none", () => {
+  const media = globalThis.matchMedia;
+  globalThis.matchMedia = ((query: string) => ({ matches: query.includes('reduce') })) as typeof matchMedia;
+  try {
+    onPhone(() => {
+      for (const [width, height, safe] of [
+        [844, 390, { top: 0, right: 47, bottom: 21, left: 47 }],
+        [640, 360, { top: 0, right: 0, bottom: 0, left: 0 }],
+        [932, 430, { top: 0, right: 59, bottom: 21, left: 59 }],
+      ] as const)
+        for (const left of [false, true]) {
+          Object.assign(PHONE, { safe, left });
+          const ui = laid((drawn) => phoneLessonShot(drawn, 'duel', 'Swipe to dodge'), width, height);
+          const words = ui.laid.filter((each) => wordsOf([each])[0]?.startsWith('SWIPE'));
+          assert.ok(words.length > 0, 'the prompt is laid');
+          const presses = ui.laid.filter((each) => each.node.press || each.node.solid);
+          const meets = (one: Laid, two: Laid) =>
+            one.box.x < two.box.x + two.box.width &&
+            two.box.x < one.box.x + one.box.width &&
+            one.box.y < two.box.y + two.box.height &&
+            two.box.y < one.box.y + one.box.height;
+          const met = words.flatMap((word) =>
+            presses.filter((press) => meets(word, press)).map((press) => press.node.id),
+          );
+          assert.deepEqual(met, [], `${width}x${height} (left hand: ${left})`);
+        }
+    });
+  } finally {
+    globalThis.matchMedia = media;
+  }
+});
+
+test("a lesson's tracker stands at a notched phone's side held sideways, cut at its foot where it is too tall", () => {
+  const media = globalThis.matchMedia;
+  globalThis.matchMedia = ((query: string) => ({ matches: query.includes('reduce') })) as typeof matchMedia;
+  try {
+    onPhone(() => {
+      for (const left of [false, true]) {
+        Object.assign(PHONE, { safe: { top: 0, right: 47, bottom: 21, left: 47 }, left });
+        const ui = laid((drawn) => phoneLessonShot(drawn, 'duel', 'Swipe to dodge'), 844, 390);
+        const tracker = ui.laid.find((each) => each.node.id === 'hud:tracker');
+        assert.ok(tracker, `the tracker is laid (left hand: ${left})`);
+        const words = wordsOf(ui.laid.filter((each) => each.parent && isIn(each, tracker)));
+        assert.ok(words.includes('PROLOGUE'), `its quest's name shows: ${words.join(' / ')}`);
+        assert.ok(tracker.clip.height >= 72, 'and its task under it');
+      }
+    });
+  } finally {
+    globalThis.matchMedia = media;
+  }
+});
+
+/** Whether `each` is laid inside `outer`. */
+function isIn(each: Laid, outer: Laid): boolean {
+  for (let up: Laid | null = each; up; up = up.parent) if (up === outer) return true;
+  return false;
+}

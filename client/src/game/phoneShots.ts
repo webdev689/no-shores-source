@@ -26,6 +26,7 @@ import { NOTHING, PhoneControls } from './phoneControls.ts';
 import { NO_TOUCH, stickHome, TOUCH } from '../player/touch.ts';
 import { PLAYED, Screen } from '../cinema/screen.ts';
 import { Stack } from '../ui/stack.ts';
+import { promptKeep } from './phoneNow.ts';
 import { FingerPresses, phoneFightNode } from './phoneSea.ts';
 import { type Done, type Stage, Tutorial } from './prologue/tutorial.ts';
 
@@ -186,6 +187,7 @@ export function phoneOver(ui: Interface, moment: Moment): Node {
   [PHONE.on, PHONE.left, PHONE.large, PLAYED.byPhone] = [true, moment.left ?? false, moment.large ?? false, true];
   const { width, height } = ui.size;
   [PHONE.width, PHONE.height, PHONE.upright] = [width, height, height >= width];
+  PLAYED.keep = PHONE.upright ? null : promptKeep(width, height, PHONE.left);
   const name = `${width}x${height} ${JSON.stringify(moment)}`;
   let shot = kept.get(name);
   if (!shot) {
