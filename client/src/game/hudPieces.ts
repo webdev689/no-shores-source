@@ -340,8 +340,10 @@ export function noticesNode(
     children: rows.map((row, index): Node => {
       const id = `notice:${index}:${row.text}`;
       const come = slidIn(row.since, clock, still);
-      // Slid from 110% of its own width to the right, as last laid, and faded in with it.
+      // Slid from 110% of its own width to the right (on a phone laid for the left hand, the left, where its rail
+      // stands), as last laid, and faded in with it.
       const width = ui.boxOf(id)?.width ?? 0;
+      const from = PHONE.on && PHONE.left ? -1 : 1;
       return {
         id,
         role: 'panel',
@@ -349,7 +351,7 @@ export function noticesNode(
         maxWidth: Math.min(look.most, look.mostShare * view.width),
         padding: [top + inside[0], right + inside[1], bottom + inside[2], left + inside[3]],
         draw: edged([TONES.stoneLit, '', TONES.stoneDark, look.edgeColour], [top, 0, bottom, left]),
-        offset: [Math.round((1 - come) * 1.1 * width), 0],
+        offset: [from * Math.round((1 - come) * 1.1 * width), 0],
         opacity: come,
         children: [said(row.text, { colour: look.colour, edge: 'halo' })],
       };

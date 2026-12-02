@@ -7,6 +7,7 @@
 // controls (`Input.buttonsHeld`). A tap on the use prompt, or near the thing it offers, uses it (`usable`).
 import type { PhoneArms } from '../combat/hud.ts';
 import { weaponRowId } from '../combat/weapons.ts';
+import { motionReduced } from '../plus/kit.ts';
 import { TONES } from '../plus/tones.ts';
 import type { Context } from '../player/binds.ts';
 import { MELEE, RANGED_SLOT } from '../player/gear.ts';
@@ -23,9 +24,10 @@ import {
   unitOf,
 } from '../player/phoneLayout.ts';
 import { type Ring, stickHome, type Taken, TOUCH } from '../player/touch.ts';
-import type { Child, Node, Picture } from '../ui/node.ts';
+import type { Child, Node } from '../ui/node.ts';
 import type { Interface } from '../ui/ui.ts';
 import { onScreen, type Shot } from './camera.ts';
+import { DISC, type DiscLook, disc, ringPicture, taughtPicture } from './phoneDiscs.ts';
 import { GestureMarks } from './phoneGestures.ts';
 import { type FingerPresses, PRESSES } from './phoneSea.ts';
 import { PROMPT_ID } from './usePrompt.ts';
@@ -88,91 +90,22 @@ interface Laid {
   readonly held: boolean;
 }
 
-/** A disc `side` CSS pixels across, dark glass in a brass rim (bright where `lit`), its rim traced in brass `share` of
- *  the way round from the top (a hold's progress) where one is held. */
-function disc(side: number, lit: boolean, share: number | null = null): Picture {
-  const steps = share === null ? -1 : Math.round(share * 24);
-  return {
-    key: `phone disc ${side} ${lit} ${steps}`,
-    pixel: { width: side * 2, height: side * 2 },
-    source: {
-      draw: (context, width, height) => {
-        const line = Math.max(2, Math.round(width / 28));
-        const radius = width / 2 - line;
-        context.beginPath();
-        context.arc(width / 2, height / 2, radius, 0, Math.PI * 2);
-        context.fillStyle = 'rgba(8,9,12,0.62)';
-        context.fill();
-        context.lineWidth = line;
-        context.strokeStyle = lit ? TONES.brass : 'rgba(192,138,62,0.45)';
-        context.stroke();
-        if (steps <= 0) return;
-        context.beginPath();
-        context.arc(width / 2, height / 2, radius, -Math.PI / 2, -Math.PI / 2 + (steps / 24) * Math.PI * 2);
-        context.lineWidth = line * 2;
-        context.strokeStyle = TONES.brassHi;
-        context.stroke();
-      },
-    },
-  };
-}
-
-/** A ring `side` across, its line light on the dark: the stick's. */
-function ringPicture(side: number): Picture {
-  return {
-    key: `phone stick ring ${side}`,
-    pixel: { width: side * 2, height: side * 2 },
-    source: {
-      draw: (context, width, height) => {
-        const line = Math.max(2, Math.round(width / 40));
-        context.beginPath();
-        context.arc(width / 2, height / 2, width / 2 - line, 0, Math.PI * 2);
-        context.fillStyle = 'rgba(8,9,12,0.28)';
-        context.fill();
-        context.lineWidth = line;
-        context.strokeStyle = 'rgba(239,232,214,0.7)';
-        context.stroke();
-      },
-    },
-  };
-}
-
 /** How far a lesson's ring stands out from the button it rings, CSS pixels, and how often it breathes, seconds. */
 const TAUGHT_OUT = 7;
 const TAUGHT_BREATH_S = 1.4;
 
-/** A lesson's ring `side` across: a bright brass line with a soft glow, laid round the button a step asks for. */
-function taughtPicture(side: number): Picture {
-  return {
-    key: `phone taught ${side}`,
-    pixel: { width: side * 2, height: side * 2 },
-    source: {
-      draw: (context, width, height) => {
-        const line = Math.max(3, Math.round(width / 22));
-        context.beginPath();
-        context.arc(width / 2, height / 2, width / 2 - line * 1.5, 0, Math.PI * 2);
-        context.lineWidth = line * 3;
-        context.strokeStyle = 'rgba(232,196,120,0.25)';
-        context.stroke();
-        context.lineWidth = line;
-        context.strokeStyle = TONES.brassHi;
-        context.stroke();
-      },
-    },
-  };
-}
-
-/** A round button `side` across with `id`, its middle `at`, wearing `face`, faint where it cannot be used; `share` of a
- *  hold traced round its rim. */
-function round(
+/** A round button `side` across with `id`, its middle `at`, wearing `face` in `look` (sunk a pixel while a finger is
+ *  on it, dimmed where it cannot act, its glass and rim kept); `share` of a hold traced round its rim. */
+export function round(
   id: string,
   middle: Spot,
   side: number,
   face: Child,
   label: string,
-  usable = true,
+  look: DiscLook = 'rest',
   share?: number,
 ): Node {
+  const sunk = look === 'pressed' || look === 'held' ? 1 : 0;
   return {
     id,
     label,
@@ -180,11 +113,15 @@ function round(
     height: side,
     alignX: 'center',
     alignY: 'center',
-    opacity: usable ? 1 : DIM,
     float: { to: 'screen', x: Math.round(middle.x - side / 2), y: Math.round(middle.y - side / 2), z: 2 },
     children: [
-      { width: side, height: side, picture: disc(side, usable, share ?? null), float: { to: 'parent', z: 0 } },
-      face && { ...face, float: { to: 'parent', at: [0.5, 0.5], anchor: [0.5, 0.5], z: 1 } },
+      { width: side, height: side, picture: disc(side, look, share ?? null), float: { to: 'parent', z: 0 } },
+      face && {
+        ...face,
+        opacity: (face.opacity ?? 1) * (look === 'unable' ? DIM : 1),
+        offset: sunk ? [0, sunk] : face.offset,
+        float: { to: 'parent', at: [0.5, 0.5], anchor: [0.5, 0.5], z: 1 },
+      },
     ],
   };
 }
@@ -219,7 +156,7 @@ export function stickNode(ring: Ring | null, width: number, height: number, inwa
       {
         width: KNOB * inward,
         height: KNOB * inward,
-        picture: disc(KNOB, true),
+        picture: disc(KNOB, 'rest'),
         float: {
           to: 'screen',
           x: Math.round(knob.x - (KNOB * inward) / 2),
@@ -292,6 +229,19 @@ export class PhoneControls {
     return !!seen && Math.hypot(seen[0] - spot.x, seen[1] - spot.y) <= USE_REACH;
   };
 
+  /** How round button `id` stands: a finger on it presses it, or holds it where it is a hold button (`held`); one
+   *  that cannot act now (`usable` false) stands unable. */
+  private look(id: string, held = false, usable = true): DiscLook {
+    if (!usable) return 'unable';
+    if (!this.presses.isHeld(id)) return 'rest';
+    return held ? 'held' : 'pressed';
+  }
+
+  /** A rectangular press's state while a finger is on it, its own look otherwise. */
+  private downOn(id: string): 'active' | undefined {
+    return this.presses.isHeld(id) ? 'active' : undefined;
+  }
+
   /** The layer over the view `ui` lays, none off a phone. */
   node(ui: Interface): Node | null {
     this.ui = ui;
@@ -311,7 +261,9 @@ export class PhoneControls {
     if (now.retry)
       children.push({
         id: press('phone:retry', 'confirm'),
+        label: 'Try the trip again',
         role: 'primary',
+        state: this.downOn('phone:retry'),
         padding: [12, 24],
         minHeight: least,
         alignY: 'center',
@@ -328,7 +280,9 @@ export class PhoneControls {
     if (where === 'dead' && now.follow)
       children.push({
         id: press('phone:follow', 'follow'),
+        label: 'Follow the next of your company',
         role: 'button',
+        state: this.downOn('phone:follow'),
         padding: [12, 20],
         minHeight: least,
         alignY: 'center',
@@ -342,7 +296,10 @@ export class PhoneControls {
     if (box) {
       const out = Math.round(TAUGHT_OUT * this.unit);
       const side = Math.max(box.width, box.height) + out * 2;
-      const breath = 0.5 + 0.5 * Math.cos(((performance.now() / 1000) * Math.PI * 2) / TAUGHT_BREATH_S);
+      // Under reduced motion it holds still, lit.
+      const breath = motionReduced()
+        ? 1
+        : 0.5 + 0.5 * Math.cos(((performance.now() / 1000) * Math.PI * 2) / TAUGHT_BREATH_S);
       children.push({
         id: 'phone:taught',
         width: side,
@@ -373,27 +330,79 @@ export class PhoneControls {
     const [side, big] = [ROUND * this.unit * buttonScale(), ANIMA_ROUND * this.unit * buttonScale()];
     if (body === 'hang' || body === 'climb')
       return [
-        round(press('phone:crouch', 'crouch'), first, side, said('Let go'), 'Let go'),
-        body === 'climb' && round(press('phone:jump', 'jump'), second, side, said('Kick off'), 'Kick off'),
+        round(
+          press('phone:crouch', 'crouch'),
+          first,
+          side,
+          said('Let go'),
+          'Let go of the ledge',
+          this.look('phone:crouch'),
+        ),
+        body === 'climb' &&
+          round(
+            press('phone:jump', 'jump'),
+            second,
+            side,
+            said('Kick off'),
+            'Kick off the wall',
+            this.look('phone:jump'),
+          ),
       ].filter((made): made is Node => !!made);
     if (!arms) return [];
     const made: Node[] = [];
     if (arms.boost)
       made.push(
-        round(press('phone:boost', 'jump', true), anima, big, arms.boost.face, arms.boost.words, arms.boost.ready),
+        round(
+          press('phone:boost', 'jump', true),
+          anima,
+          big,
+          arms.boost.face,
+          arms.boost.words,
+          this.look('phone:boost', true, arms.boost.ready),
+        ),
       );
     else if (arms.arts) {
       const [animaFace, oneFace, twoFace] = arms.arts;
       const ready = arms.ready ?? [false, false, false];
       const words = arms.artWords;
       made.push(
-        round(press('phone:anima', 'anima', true), anima, big, animaFace, words[0] ?? 'Anima', ready[0]),
-        round(press('phone:tenetOne', 'tenetOne', true), first, side, oneFace, words[1] ?? 'First Tenet', ready[1]),
-        round(press('phone:tenetTwo', 'tenetTwo', true), second, side, twoFace, words[2] ?? 'Second Tenet', ready[2]),
+        round(
+          press('phone:anima', 'anima', true),
+          anima,
+          big,
+          animaFace,
+          words[0] ?? 'Anima',
+          this.look('phone:anima', true, ready[0]),
+        ),
+        round(
+          press('phone:tenetOne', 'tenetOne', true),
+          first,
+          side,
+          oneFace,
+          words[1] ?? 'First Tenet',
+          this.look('phone:tenetOne', true, ready[1]),
+        ),
+        round(
+          press('phone:tenetTwo', 'tenetTwo', true),
+          second,
+          side,
+          twoFace,
+          words[2] ?? 'Second Tenet',
+          this.look('phone:tenetTwo', true, ready[2]),
+        ),
       );
     }
     const { node, held } = arms.drink;
-    made.push(round(press('phone:heal', 'heal', true), third, side, node, `Drink, ${held} held`, held > 0));
+    made.push(
+      round(
+        press('phone:heal', 'heal', true),
+        third,
+        side,
+        node,
+        `Drink, ${held} held`,
+        this.look('phone:heal', true, held > 0),
+      ),
+    );
     return made;
   }
 
@@ -406,9 +415,13 @@ export class PhoneControls {
       const box = ui.boxOf(weaponRowId(slot));
       if (!box) return [];
       const action: Action = slot === shown.inHand && !shown.away ? 'ready' : slot === RANGED_SLOT ? 'ranged' : 'melee';
+      const id = press(`phone:weapon-${slot}`, action);
+      // Pressed, the row darkens under a lit brass edge while the finger stays; at rest the row is the fight's own.
+      const down = this.presses.isHeld(id);
       return [
         {
-          id: press(`phone:weapon-${slot}`, action),
+          id,
+          ...(down && { fill: DISC.glassDown, outline: { width: 2, colour: DISC.rimLit } }),
           label: action === 'ready' ? 'Put the weapon away' : slot === RANGED_SLOT ? 'Ranged loadout' : 'Melee loadout',
           solid: true,
           width: box.width,
@@ -429,20 +442,35 @@ export class PhoneControls {
   ): Node[] {
     const { top, body } = this.now;
     const foot = where === 'foot';
-    const shown: [string, Action, string, boolean, number?][] = [
-      ['phone:menu', 'character', 'Menu', true],
-      ['phone:map', 'landMap', 'Map', foot && top.map],
-      ['phone:chat', 'chat', 'Chat', top.chat],
-      ['phone:horse', 'mount', body === 'mounted' ? 'Get down' : 'Horse', foot && (top.horse || body === 'mounted')],
-      ['phone:leave', 'leave', 'Ship', foot && top.leave !== null, top.leave ?? undefined],
+    const mounted = body === 'mounted';
+    // Each with its words and the label that names its act.
+    const shown: [string, Action, string, string, boolean, number?][] = [
+      ['phone:menu', 'character', 'Menu', 'Open the menu', true],
+      ['phone:map', 'landMap', 'Map', 'Open the map', foot && top.map],
+      ['phone:chat', 'chat', 'Chat', 'Open the chat', top.chat],
+      [
+        'phone:horse',
+        'mount',
+        mounted ? 'Down' : 'Horse',
+        mounted ? 'Get down from your horse' : 'Whistle for your horse',
+        foot && (top.horse || mounted),
+      ],
+      [
+        'phone:leave',
+        'leave',
+        'Ship',
+        'Hold to sail back to your ship',
+        foot && top.leave !== null,
+        top.leave ?? undefined,
+      ],
     ];
-    const offered = shown.filter(([, , , acts]) => acts);
+    const offered = shown.filter(([, , , , acts]) => acts);
     const boxes = topButtonsOf(width, height, offered.length, this.unit);
-    return offered.map(([id, action, words, , share], index) => {
+    return offered.map(([id, action, words, label, , share], index) => {
       const box = boxes[index] ?? { x: 0, y: 0, width: TOP_BUTTON, height: TOP_BUTTON };
       const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-      const shortWords = words === 'Get down' ? 'Down' : words;
-      return round(press(id, action, action === 'leave'), middle, box.width, said(shortWords), words, true, share);
+      const held = action === 'leave';
+      return round(press(id, action, held), middle, box.width, said(words), label, this.look(id, held), share);
     });
   }
 }

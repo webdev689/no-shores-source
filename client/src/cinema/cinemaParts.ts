@@ -43,11 +43,11 @@ export class Eased {
   }
 }
 
-/** A prompt's breath: whole, down to 0.35 and back over `period` seconds, eased in and out each way. */
-export function breath(now: number, period = 2.2): number {
+/** A prompt's breath: whole, down to `least` (0.35) and back over `period` seconds, eased in and out each way. */
+export function breath(now: number, period = 2.2, least = 0.35): number {
   const into = (((now % period) + period) % period) / period;
   const half = into < 0.5 ? into * 2 : (1 - into) * 2;
-  return 1 - 0.65 * easeInOut(half);
+  return 1 - (1 - least) * easeInOut(half);
 }
 
 /** Words over a copy of them in `shadow` dropped `drop` pixels straight down. */

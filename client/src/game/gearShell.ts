@@ -16,6 +16,9 @@ import { padCap } from './hudParts.ts';
 import { PHONE } from '../player/phone.ts';
 import { safeOf } from '../player/phoneLayout.ts';
 
+/** A phone's menu's scrim, which nothing of the world shows through. */
+export const SCRIM_WHOLE = 'rgb(5,7,10)';
+
 /** Each tab's name, the control that opens it, and, for one still to come, what it will hold. */
 export const TAB_PRESSES: Readonly<
   Record<Tab, { readonly label: string; readonly opens?: 'character' | 'inventory'; readonly later?: string }>
@@ -274,7 +277,8 @@ export function screenNode(
       width: view.width,
       height: view.height,
       solid: true,
-      fill: 'rgba(5,7,10,0.6)',
+      // A phone's is whole: the world behind it is not drawn once the menu has come in (`gameFrame.ts`).
+      fill: PHONE.on ? SCRIM_WHOLE : 'rgba(5,7,10,0.6)',
       float: { to: 'screen', z: 19 },
     },
     {

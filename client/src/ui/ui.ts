@@ -240,7 +240,9 @@ export class Interface {
   stateOf(id: string, disabled = false): State {
     if (disabled) return 'disabled';
     if (this.held === id && this.hover === id) return 'active';
-    if (this.hover === id || (this.focus === id && this.focusByKeys)) return 'hover';
+    if (this.focus === id && this.focusByKeys) return 'hover';
+    // A phone's finger has no hover: one lifted keeps its card (`lifted`), never a lit look.
+    if (this.hover === id && !(this.thumbs > 0 && this.way === 'touch')) return 'hover';
     return 'rest';
   }
 
@@ -323,6 +325,7 @@ export class Interface {
       fieldScroll: this.fields.scroll,
       // On a phone nothing behind a window reads through it.
       solidWindows: this.thumbs > 0,
+      phone: this.thumbs > 0,
     });
     this.laid = laid;
     const { born, byId, secrets } = indexLaid(laid, this.born, this.clock, this.scrolls);
@@ -373,6 +376,8 @@ export class Interface {
         // A pen is no finger: lifted, it keeps no pointer; on a field it opens the drawn keys as a finger does.
         this.way = event.touch ? (event.finger !== undefined ? 'touch' : 'pen') : 'pointer';
         this.down(event.x, event.y, event.button, Boolean(event.shift), free);
+        // A phone's finger says the label of what it lands on, as a key's focus does.
+        if (this.thumbs > 0 && this.way === 'touch') this.sayAt(event.x, event.y);
         // A finger on the world is never followed to its lift: its place stands as a lifted one's, on nothing.
         if (this.thumbs > 0 && this.way === 'touch' && !targetAt(this.laid, event.x, event.y)) this.lifted = null;
         return;
@@ -423,6 +428,12 @@ export class Interface {
     if (button === 0) this.pressAt(x, y, shift);
     const id = button === 2 ? targetAt(this.laid, x, y)?.node.id : undefined;
     if (id) this.rightClicks.add(id);
+  }
+
+  /** Says the label of the topmost laid node at `x`, `y` that has one, or of the nearest of its parents. */
+  private sayAt(x: number, y: number): void {
+    for (let each = hitAt(this.laid, x, y); each; each = each.parent)
+      if (each.node.label) return this.speak(each.node.label);
   }
 
   /** The pointer, or the pad's cursor, lets `button` go at `x`, `y`: what it held is clicked if it is still over it. */

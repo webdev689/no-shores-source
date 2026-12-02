@@ -5,6 +5,7 @@
 // line's alone: the frame moves it on (`gameFrame.ts`), and nothing here acts on it.
 import { type BindId, CONTROLS, type Context } from '../player/binds.ts';
 import { type Action, BINDS, type Input, type InputFrame, keyNameOf } from '../player/input.ts';
+import { PHONE } from '../player/phone.ts';
 import type { DrawnInterface } from './drawnInterface.ts';
 import { DUNGEON_MAP } from './dungeonMap/dungeonMap.ts';
 import type { Flow, Happening } from './flow.ts';
@@ -176,6 +177,12 @@ export function listenForControls(game: Controlled): void {
     else if (acts('seaView') && flow.mode === 'sea') sea?.switchLevel();
   };
   pressing = (id) => act((one) => one === id, id === 'escape');
+  // A phone's Back (the page's, `pageAway`) closes what is open as Escape does: a window, the chat, the held map, the
+  // dungeon's map, the sheet; with nothing open it does nothing, and the game stays.
+  addEventListener('back', (event) => {
+    const open = overGame() || hud.controls.open || playing.helmMap.shown || DUNGEON_MAP.open;
+    if (PHONE.on && open) (event as Event & { readonly escape?: () => void }).escape?.();
+  });
   addEventListener('keydown', (event) => {
     const key = keyNameOf(event);
     if (ui.typing) return;

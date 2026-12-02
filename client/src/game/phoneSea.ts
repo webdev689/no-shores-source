@@ -152,9 +152,12 @@ function buttonNode(ui: Interface, presses: FingerPresses, button: PhoneButton, 
   if (!disabled && presses.isPressed(id)) button.press?.();
   if (button.hold && !disabled && presses.isPressed(id)) presses.holdDown(id, button.hold);
   if (presses.isReleased(id)) presses.letGo(id);
-  const role = button.primary || presses.isHolding(id) ? 'primary' : 'button';
+  // Kept down, a hold shows held (lit brass and a lit inner edge, apart from a primary at rest); a finger on any other,
+  // whichever finger it is, shows it pressed.
+  const state = disabled ? undefined : presses.isHolding(id) ? 'held' : presses.isHeld(id) ? 'active' : undefined;
   return hudPress(ui, id, button.words, () => undefined, {
-    role,
+    role: button.primary ? 'primary' : 'button',
+    state,
     disabled,
     width: BUTTON_WIDE,
     minHeight: tall,

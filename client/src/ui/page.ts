@@ -47,15 +47,21 @@ export function holdTouchesOn(surface: { readonly style: { touchAction: string }
   if (holders === (held ? 1 : 0)) touchesHeld(surface, held);
 }
 
+/** How long the screen is kept awake with no touch, milliseconds: a phone set down then sleeps as it would. */
+export const AWAKE_IDLE_MS = 180_000;
+
 /** What the page does while the game plays as a phone (`playsAsPhone`): the screen kept awake while the page shows,
- *  as a player reading or watching between touches would have it dim; and full screen asked once, at the first touch
- *  that allows it, giving the game the browser bar's room (where the browser grants it: not an iPhone's, whose own way
- *  is the home screen). */
+ *  as a player reading or watching between touches would have it dim, until three minutes pass with no touch, and
+ *  again from the next; and full screen asked once, at the first touch that allows it, giving the game the browser
+ *  bar's room (where the browser grants it: not an iPhone's, whose own way is the home screen). */
 class PhonePage {
   private playing = false;
   private asked = false;
   private lock: { release(): Promise<void> } | null = null;
   private heard = false;
+  /** Whether no touch has come for `AWAKE_IDLE_MS`, and the wait for it. */
+  private idle = false;
+  private waiting: ReturnType<typeof setTimeout> | undefined;
 
   set(playing: boolean): void {
     this.playing = playing;
@@ -63,13 +69,26 @@ class PhonePage {
       this.heard = true;
       document.addEventListener('visibilitychange', () => this.keep());
       addEventListener('pointerup', (event) => this.full(event));
+      addEventListener('pointerdown', () => this.touched());
     }
+    this.touched();
+  }
+
+  /** A touch, or play begun: the screen kept awake again, for as long again. */
+  private touched(): void {
+    clearTimeout(this.waiting);
+    this.idle = false;
+    if (!this.playing) return this.keep();
+    const waiting = setTimeout(() => ((this.idle = true), this.keep()), AWAKE_IDLE_MS);
+    // Outside a page (the tests' Node) the wait holds nothing up.
+    (waiting as { unref?: () => void }).unref?.();
+    this.waiting = waiting;
     this.keep();
   }
 
   private keep(): void {
     const awake = navigator as Navigator & { wakeLock?: { request(kind: 'screen'): Promise<PhonePage['lock']> } };
-    if (!this.playing || document.hidden) {
+    if (!this.playing || document.hidden || this.idle) {
       void this.lock?.release().catch(() => undefined);
       this.lock = null;
     } else if (!this.lock)
@@ -124,7 +143,10 @@ export function copyText(words: string): void {
  *  can be drawn. */
 export function stopped(message: string): void {
   document.body.textContent = message;
-  document.body.style.cssText = 'color:#ddd;background:#000;font-size:22px;padding:24px';
+  // Kept inside the safe area, clear of a notch held sideways.
+  document.body.style.cssText =
+    'color:#ddd;background:#000;font-size:22px;padding:max(24px,env(safe-area-inset-top)) ' +
+    'max(24px,env(safe-area-inset-right)) 24px max(24px,env(safe-area-inset-left))';
 }
 
 /** How long a file handed over to save stays where the browser can read it, milliseconds. */

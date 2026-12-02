@@ -5,6 +5,7 @@
 
 import { edged } from '../combat/barDraw.ts';
 import { ELEMENTS, RARITIES } from '../player/gear.ts';
+import { PHONE } from '../player/phone.ts';
 import type { Picture } from '../player/picture.ts';
 import type { Child, Node } from '../ui/node.ts';
 import type { Card, Trait } from './gearCards.ts';
@@ -97,6 +98,13 @@ export function cardName(name: string, rarity: number | null, size = 2): Node {
   return { width: 'grow', text: { words: name, size, colour: colour ?? INK.word } };
 }
 
+/** An element's name's colour: its own; on a phone, whose card words are small, its palette's lightest, which reads at
+ *  4.5:1 on every rarity's band. */
+export function elementInk(element: number): string {
+  const shown = ELEMENTS[element];
+  return (PHONE.on ? shown?.palette[2] : undefined) ?? shown?.colour ?? INK.word;
+}
+
 /** An item's kind, its pips and its element's glyph and name, as a line. */
 export function kindLine(
   kind: string,
@@ -118,7 +126,7 @@ export function kindLine(
       glyph && {
         gap: 4,
         alignY: 'center',
-        children: [glyph, words(ELEMENTS[element]?.name ?? '', size, ELEMENTS[element]?.colour ?? INK.word)],
+        children: [glyph, words(ELEMENTS[element]?.name ?? '', size, elementInk(element))],
       },
     ],
   };

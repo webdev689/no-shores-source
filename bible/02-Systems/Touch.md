@@ -109,9 +109,11 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   Each foe outside the view within 15 m has a red chevron at the view's edge pointing to it, from faint at 15 m to whole
   at 3 m; one winding up a blow or drawing a shot on the player is larger, gold in a red ring. None stands on the stick
   where it waits (or as far again over it), the arc or the top's buttons, nor under the vitals and the place's name: one
-  is moved up the side clear of them. A tap leaves a thin ring that widens from 26 to 46 px and fades in a quarter
-  second; a swipe a streak 64 px along its way that fades in 0.22 s; and on foot a hold a 64 px ring that rises with the
-  guard and stands while held; lines only, so a foe under one shows through.
+  is moved up the side clear of them; the red fades with distance down to 65%, its dark outline never, so a mark keeps
+  3:1 on any ground. A tap leaves a thin pale ring that widens from 26 to 46 px and fades in a quarter second; a swipe a
+  bright streak on a dark edge, 64 px along its way, that fades in 0.22 s; and on foot a hold a heavier 64 px brass
+  ring whose fill rises from its middle with the guard and stands while held; each is one picture drawn once and
+  scaled, and a foe under one shows through. Under reduced motion each stands at its full size and only fades.
 - **A pinch.** A second finger landing on the world while the gesture finger is down pinches with it (but in a sea
   fight, where it leaves the aim be, so the lift still fires): drawn apart the
   foot's camera comes nearer, pinched together it stands farther, between 5 and 12 m (held sideways nearer by the
@@ -121,13 +123,23 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   below the top's buttons: the stick's zone and its waiting ring at the right, the arc, the weapons, the use prompt, the
   Acquired feed and the column of notices and tracker at the left, the toasts and the notice of what is obtained to the
   right half upright, the place's name in the left column upright and under the top's buttons sideways, and the helm's
-  and sea fight's buttons at the foot left; Camera, Near (6 m), Middle (8.5 m) or Far (11 m) held upright, the pinch's
-  choice the same; Buttons, Large standing the thumb's buttons a fifth larger (the arc's at the same reach, the
-  sea's taller, but where the helm's card over them would then meet the top's buttons, on a small phone held
-  sideways), the top's buttons kept beside the vitals; and Battery saver, off unless chosen, which draws at most 30
-  frames a second (`framePace.ts`: every second frame of a 60 Hz screen, every fourth of 120 Hz), the rules stepping
-  by the time that passed, the fingers heard at the next frame drawn, and the room's link as ever. A hidden page draws
+  and sea fight's buttons at the foot left, the notices and the feed sliding in from the left; Camera, Near (6 m),
+  Middle (8.5 m) or Far (11 m) held upright, the pinch's choice the same; Buttons, Large standing the thumb's buttons a
+  fifth larger (the arc's at the same reach, the sea's taller, but where the helm's card over them would then meet the
+  top's buttons, on a small phone held sideways), the top's buttons kept beside the vitals; and Battery saver, off
+  unless chosen, which draws at most 30 frames a second (`framePace.ts`: every second frame of a 60 Hz screen, every
+  fourth of 120 Hz), the rules stepping by the time that passed, the fingers heard at the next frame drawn, and the
+  room's link as ever; under it Auto never raises the resolution above where it started. A hidden page draws
   nothing at all: the game's frames come from the browser's animation frames, which a hidden page is given none of.
+- **A press's looks** (`paint.ts` `lookOf`, `phoneDiscs.ts`). On a phone every drawn press shows four states: at rest;
+  pressed while a finger is on it, its ground or glass darker, its edge lit brass and its content sunk a pixel; held, a
+  hold button a finger keeps down (an Art, the drink, the Ship, Brace, Burst), lit brass with a lit inner edge, apart
+  from a primary press at rest (Board); and unable, its ground and edge kept and only its words or picture dimmed. A
+  finger has no hover: a tapped press keeps its card, never a lit look. The round buttons wear a dark keyline outside a
+  light brass rim, so their edge reads at 3:1 on bright and mid-tone ground alike; the stick's ring and a lesson's ring
+  keep a dark keyline under their line. Each button's label names its act ("Hold to sail back to your ship"), and a
+  finger landing on a press says its label where the page can announce, as a key's focus does. A computer's looks are
+  as they were.
 - **The windows** (`fingers.ts`, the menu's shell). The interface follows one finger at a time, the first to land on
   it, so a thumb on the stick never lets a held button go. A finger moved 10 px within 0.35 s scrolls what scrolls
   under it, pressing nothing, and a flick carries on and slows; a finger held still 0.5 s is a right-click (an item's
@@ -136,7 +148,8 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   480 tall, `PHONE_VIEW`) the menu stands 8 px from the edges, its tabs in two rows of four (three rows where a name
   would not keep 8 px either side; held sideways one row, or two), the banner's Aurem under its words (no banner held
   sideways), the Character page's columns one over another and the Guild page one column. A phone's windows are
-  opaque: nothing of the HUD reads through them.
+  opaque: nothing of the HUD reads through them; the menu's scrim is whole, and once the menu has come in (0.45 s) the
+  world behind it is not drawn.
 - **A thumb's presses** (`LayoutContext.thumbs`, `Interface.thumbs`). On a phone every press and field is laid at
   least 44 px across and down (`THUMB`), its content in its middle on a side that grew; the PC lays them as sized.
   Each window is laid so nothing stands past a phone's view upright, small or sideways: a list scrolls up and down,
@@ -147,11 +160,12 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
 - **The lessons** (`tutorial.ts`, `lessons.ts`, `seaLesson.ts`). On a phone each lesson names the touch: the stick,
   a tap, a hold, a swipe. A step done by a drawn button (drinking, the Menu for the Character page, the Storm's
   abilities, the horse, the Ship held) rings that button in breathing brass until the step is met (`Step.asks`,
-  `TaskTracker.taught`); the hulk's gunnery names Hold, Drag and Let go, and the way back to the ship says "Hold Ship".
-  The story's sea fight, which shows a phone no key strip, says "Hold anywhere to aim the guns" until the guns are
-  aimed, "Drag to turn them, let go to fire" until they fire, then "The stick steers and sets the sails" for 6 s.
-  The story's prompts wrap within a phone's view, centred, and held upright stand over the thumbs' controls and the
-  weapons' rows; held sideways they keep between the stick's ring and a thumb button's column, where Hold fire rises.
+  `TaskTracker.taught`), held still and lit under reduced motion; the hulk's gunnery names Hold, Drag and Let go, and
+  the way back to the ship says "Hold Ship". The story's sea fight, which shows a phone no key strip, says "Hold
+  anywhere to aim the guns" until the guns are aimed, "Drag to turn them, let go to fire" until they fire, then "The
+  stick steers and sets the sails" for 6 s. On a phone the story's prompts breathe no lower than 80%. The story's
+  prompts wrap within a phone's view, centred, and held upright stand over the thumbs' controls and the weapons' rows;
+  held sideways they keep between the stick's ring and a thumb button's column, where Hold fire rises.
 - **The held maps** (`mapFingers.ts`). On a phone the land's map rises at once (the camera never reaches the eyes);
   held upright its parchment stands from under the top buttons to 58% of the view (`mapBand`, `stageOf`'s
   `uprightStage`), its painting narrowed so the torn sides stand on the view while the map's ink keeps its own scale.
@@ -172,20 +186,30 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   (`Float.to: 'safe'`, `Interface.safe`, set each frame by `phoneInterface`). The stick's zone ends above the home
   bar, so a swipe up from the foot stays the phone's. The world, a window's scrim and the dark behind death fill the
   whole screen.
-- **On the go** (`ui/page.ts`, `roomConnection.ts`). While the game plays as a phone the page keeps the screen awake
-  while it shows, and asks once, at a touch, for full screen where the browser grants it (an iPhone's way is the home
-  screen: the page opens full screen from there, with no overscroll, tap flash or held-finger menu). A room waiting to
-  rejoin tries at once when the page comes back to the front or the network comes back. A phone starts with half the
-  grass and no shadows until the player chooses in Settings, and Auto's resolution starts the scene at two device
-  pixels a CSS pixel at most (`autoStart`: two thirds on a screen of three), raised from there as the GPU keeps up.
-  The sun's shadow maps are made full only while shadows are cast (`ShadowMap.update`), so a phone's default spares
+- **On the go** (`ui/page.ts`, `thread/pageHost.ts`, `roomConnection.ts`). While the game plays as a phone the page
+  keeps the screen awake while it shows, until three minutes pass with no touch and again from the next, and asks once,
+  at a touch, for full screen where the browser grants it (an iPhone's way is the home screen: the page opens full
+  screen from there, with no overscroll, tap flash, selection or held-finger menu). A page that will play as a phone
+  holds its touches from its start, and until the first frame shows the game's name and "Loading" from its own
+  background. From its first touch the page keeps a history entry of its own (pushed again at the next touch once Back
+  has taken it, as a browser may skip one pushed without a touch): Back (the button or the edge's swipe) closes what is
+  open as Escape does (a window, the chat, a held map, the dungeon's map, the sheet) and with nothing open does nothing;
+  it never leaves the game. A link quiet past its mark (`quiet`) shows "Reconnecting…", and after 5 s quiet its socket
+  is let go and the rejoin begins, as after a close (`QUIET_LINK`; a computer's link is as it was). A room waiting to
+  rejoin tries at once when the page comes back to the front or the network comes back. A lost graphics device starts
+  the game again by itself while the page shows (lost while put away, as it shows again), at most once a minute (kept in
+  the page's session); otherwise the words say a tap starts it, and one does; the screen may sleep again. A phone starts
+  with half the grass and no shadows until the player chooses in Settings, and Auto's resolution starts the scene at two
+  device pixels a CSS pixel at most (`autoStart`: two thirds on a screen of three), raised from there as the GPU keeps
+  up. The sun's shadow maps are made full only while shadows are cast (`ShadowMap.update`), so a phone's default spares
   their 33.6 MB. A biome's plants' pictures (`floraArray`: five 1024 px layers, albedo and normal, 55.9 MB) start on a
   phone at their sheet's second level, 512 px, 14.0 MB.
 - **Put away and back.** As a phone's page hides, every finger, key and drawn button held is let go (`Input`), the
   interface's followed finger and its press too (`CanvasEvents`, `Fingers`), so nothing stays held or waits on a lift
   the page never heard; the sea fight's aim lets go without firing. As a touched page shows again the sound is woken
   at once where the browser lets it (`AudioHost.back`), and the sound starts at a finger's lift, the browser's
-  gesture, as well as at a press. A computer's page is as it was.
+  gesture, as well as at a press; while it is away its sound rests (`AudioHost.rest`), and the room's link stays. A
+  computer's page is as it was.
 - **Installing** (`site/src/art/webApp.ts`). The page names a web app manifest and icon, made at build time: added to
   a phone's home screen the game opens full screen, either way up, on black, wearing the desktop app's own icon (the
   Discord server's, `serverIconSheet`, 1008 px), which a phone may cut round: its letter stands within the middle

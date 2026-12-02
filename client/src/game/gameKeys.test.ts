@@ -16,6 +16,7 @@ import { PLACING_STRIP, placingNow, startPlacing } from './guild/decorPlacing.ts
 import { keysOf } from './hints.ts';
 import { padName } from './controls.ts';
 import { BINDS, type InputFrame } from '../player/input.ts';
+import { PHONE } from '../player/phone.ts';
 
 type Playing = Parameters<typeof contextOf>[0];
 const dead = { standing: { kind: 'dead' }, fallen: true };
@@ -549,4 +550,36 @@ test("a talk's replies take the arrows, W and S, the numbers and the D-pad, and 
   key('3', 'Digit3');
   assert.equal(await again, 2, 'the number picks, never under a window');
   box.remove();
+});
+
+test("a phone's Back closes what is open as Escape does, does nothing with nothing open, and a computer's never", () => {
+  const { window } = fakeWindow();
+  const nothing = () => undefined;
+  const helmMap = { key: () => false, shown: false, busy: false };
+  listenForControls({
+    playing: { flow: { mode: 'foot' }, sea: null, foot: null, helmMap, through: null, after: {} },
+    input: { onButtons: () => undefined, onPad: nothing },
+    ui: { typing: false },
+    hud: { controls: { open: false, rebinding: { slot: null } } },
+    story: null,
+    retry: () => null,
+    landings: { asking: null },
+    change: nothing,
+  } as unknown as Controlled);
+  const was = PHONE.on;
+  let escaped = 0;
+  const back = () => window.dispatchEvent(Object.assign(new FakeEvent('back'), { escape: () => void (escaped += 1) }));
+  try {
+    PHONE.on = true;
+    back();
+    assert.equal(escaped, 0, 'nothing open: it stays in the game and opens nothing');
+    helmMap.shown = true;
+    back();
+    assert.equal(escaped, 1, 'the held map up: Escape lowers it');
+    PHONE.on = false;
+    back();
+    assert.equal(escaped, 1, "a computer's Back is the browser's");
+  } finally {
+    PHONE.on = was;
+  }
 });

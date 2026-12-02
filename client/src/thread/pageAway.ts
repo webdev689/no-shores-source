@@ -274,6 +274,20 @@ export function pageAway(start: Start, send: Send): Away {
       send({ kind: 'signIn', id, keep });
     });
   useSignIns({ keep: async (kept) => void (await signIn(kept)), kept: () => signIn(null) });
+  /** The page's event `type` with `fields` at the window or the canvas (`target`), as on a page: down through the
+   *  window's capture listeners, to the canvas, and back up through its plain ones, each stage reached only if no
+   *  listener before it stopped the event; at the window itself, both, unless one stopped it at once
+   *  (`stopImmediatePropagation`), as at a target. */
+  const dispatched = (
+    target: 'canvas' | 'window' | 'page',
+    type: string,
+    fields: Readonly<Record<string, unknown>>,
+  ) => {
+    const [event, stopped, stoppedAtOnce] = eventOf(type, fields);
+    window.capture.dispatchEvent(event);
+    if (target === 'canvas' && !stopped()) canvas.dispatchEvent(event);
+    if (target === 'window' ? !stoppedAtOnce() : !stopped()) window.bubble.dispatchEvent(event);
+  };
   return {
     canvas,
     events,
@@ -288,13 +302,17 @@ export function pageAway(start: Start, send: Send): Away {
           return;
         case 'event': {
           events.pointer = message.pointer;
-          // As on a page: down through the window's capture listeners, to the canvas, and back up through its plain
-          // ones, each stage reached only if no listener before it stopped the event; at the window itself, both,
-          // unless one stopped it at once (`stopImmediatePropagation`), as at a target.
-          const [event, stopped, stoppedAtOnce] = eventOf(message.type, message.fields);
-          window.capture.dispatchEvent(event);
-          if (message.on === 'canvas' && !stopped()) canvas.dispatchEvent(event);
-          if (message.on === 'window' ? !stoppedAtOnce() : !stopped()) window.bubble.dispatchEvent(event);
+          dispatched(message.on, message.type, message.fields);
+          return;
+        }
+        case 'back': {
+          // The game says whether Back closes what is open (`listenForControls`): if so, Escape is pressed and let go,
+          // heard by the interface and the game's keys alike.
+          const escape = () => {
+            events.heard([{ kind: 'key', key: 'Escape', shift: false, ctrl: false, typed: false }], events.pointer);
+            for (const type of ['keydown', 'keyup']) dispatched('window', type, { key: 'Escape', code: 'Escape' });
+          };
+          globalThis.dispatchEvent(Object.assign(new Event('back'), { escape }));
           return;
         }
         case 'ui':
