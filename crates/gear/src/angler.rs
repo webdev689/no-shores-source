@@ -75,11 +75,16 @@ pub fn skin_number(id: &str) -> Option<u16> {
 }
 
 /// A ware's price as the fish's places in `content/fishing/fish.json` and how many of each; none where it names a fish
-/// the table does not hold.
+/// the table does not hold, or one fish twice, which the counts could not pay whole.
 #[must_use]
 pub fn price_of(ware: &Ware) -> Option<Vec<(usize, u16)>> {
     let place = |id: &str| fishing::fish().iter().position(|fish| fish.id == id);
-    ware.price.iter().map(|(fish, count)| Some((place(fish)?, *count))).collect()
+    let price: Vec<(usize, u16)> =
+        ware.price.iter().map(|(fish, count)| Some((place(fish)?, *count))).collect::<Option<_>>()?;
+    let mut kinds: Vec<usize> = price.iter().map(|(kind, _)| *kind).collect();
+    kinds.sort_unstable();
+    kinds.dedup();
+    (kinds.len() == price.len()).then_some(price)
 }
 
 impl Character {

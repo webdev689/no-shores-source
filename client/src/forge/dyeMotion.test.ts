@@ -10,6 +10,8 @@ import {
   EMBER_S,
   MOTIONS,
   MOVING_DYES,
+  SHIMMER_PERIOD,
+  SHIMMER_SPEED,
   STRIKE_LIT,
   STRIKE_S,
   SUN_S,
@@ -158,6 +160,13 @@ test('the shadow drifts slowly but plainly: some six texels in a second and a ha
   assert.deepEqual(shadowDrift(0), [0, 0]);
   assert.deepEqual(shadowDrift(1.5), [6, 3]);
   assert.deepEqual(shadowDrift(DYE_WRAP_S - 1e-6), [959, 479]);
+});
+
+test('the shimmer sweeps a texel at a time, twelve a second, coming round every 96, whole over the wrap', () => {
+  const band = (time: number) => TIMING.shimmerAt({ time });
+  assert.deepEqual([band(0), band(1), band(1.05), band(7.99), band(8)], [0, 12, 12, 95, 0]);
+  assert.equal(band(DYE_WRAP_S - 1e-6), SHIMMER_PERIOD - 1);
+  assert.equal((DYE_WRAP_S * SHIMMER_SPEED) % SHIMMER_PERIOD, 0, 'whole over the wrap');
 });
 
 test("every motion is whole over the clock's wrap: a spark in flight as the clock wraps stays where it was", () => {

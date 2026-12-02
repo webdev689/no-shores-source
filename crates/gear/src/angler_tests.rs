@@ -49,6 +49,9 @@ fn every_ware_names_a_thing_of_its_list_and_is_priced_by_the_fishs_rarity() {
     assert_eq!(ids.len(), wares().len(), "each ware once");
     assert!(wares().len() <= usize::from(u8::MAX), "a ware's place crosses the wire as a byte");
     assert!(skins().iter().all(|skin| wares().iter().any(|ware| ware.kind == WareKind::Skin && ware.id == skin.id)));
+    let twice =
+        super::Ware { kind: WareKind::Skin, id: "gilded".to_owned(), price: vec![("grey_char".to_owned(), 10); 2] };
+    assert_eq!(price_of(&twice), None, "a fish named twice could not be paid whole");
 }
 
 #[test]
@@ -127,6 +130,8 @@ fn the_angler_title_is_earned_by_a_catch_of_every_kind() {
     }
     assert!(character.titles.contains(&"angler".to_owned()));
     assert_eq!(crate::triumphs::progress_of(&character, "every-kind"), u32::try_from(kinds).unwrap());
+    let every = crate::triumphs::triumph("every-kind").unwrap();
+    assert_eq!(every.target, u32::try_from(kinds).unwrap(), "its target is every kind the table holds");
 }
 
 #[test]
