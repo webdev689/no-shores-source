@@ -64,3 +64,6 @@ export function climbOf(body: Body): Climb | null {
     rise: over ? over.to[2] - over.from[2] : 0,
   };
 }
+
+/** The dress shown while an Anima holds the hands: the weapon put away, whatever the fight's rules hold. */
+export const underAnima = (worn: Dress): Dress => ({ ...worn, outfit: { ...worn.outfit, drawn: false } });

@@ -20,7 +20,7 @@ import { RUNNING, bareOf } from './others.ts';
 import { CAST_SECONDS, type Player, shownBody, updatePlayer } from './player.ts';
 import { drinkMoves, likelyMoves, Loop, type Shown, shownMove, steadyMoves } from './playerMoves.ts';
 import { Whistle } from './whistle.ts';
-import { climbOf, drawnInFight, otherHand, ownColours, shownDress, strokesAfter } from './walkerParts.ts';
+import { climbOf, drawnInFight, otherHand, ownColours, shownDress, strokesAfter, underAnima } from './walkerParts.ts';
 import {
   ANIMA_SPELLS,
   type AnimaDoing,
@@ -291,7 +291,7 @@ export class Walker {
     const dress = fighting
       ? { ...worn, outfit: { ...worn.outfit, right: kept.right, left: kept.left, grip: kept.grip, drawn } }
       : animaHolds(own)
-        ? { ...worn, outfit: { ...worn.outfit, drawn: false } }
+        ? underAnima(worn)
         : worn;
     if (!fighting) this.shownGlow = this.glow;
     const { outfit } = dress;
@@ -423,6 +423,13 @@ export class Walker {
     // The hover's spark glows in the Art cast, so its frames are warmed in that glow from the Tempest's charge on.
     if (this.castSpell === SPELLS.tempest && this.castGlow)
       forge.warm(dress, () => [HOVER_MOVE], this.castGlow, `${you.id} hover`);
+    // An Anima that holds the hands shows the figure bare beneath it, so that dress is warmed from its charge on, the
+    // hover in the cast's glow: the first frame at the hold shows at once.
+    if (player.cast !== null && fpWarmingOf(this.castSpell) && !animaHolds(own)) {
+      const under = underAnima(bareOf(shownDress(you.dress, holding), true));
+      warm(under, 0, `${you.id} anima`);
+      if (this.castGlow) forge.warm(under, () => [HOVER_MOVE], this.castGlow, `${you.id} anima hover`);
+    }
     // The weapon the other way too, standing and on the move, so drawing it or putting it away shows at once; only
     // those, as a whole second dress warmed would crowd the kept cards.
     const other = otherHand(dress);
