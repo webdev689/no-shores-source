@@ -6,9 +6,15 @@ import { IDLE, Input } from '../player/input.ts';
 import { PHONE } from '../player/phone.ts';
 import type { Interface } from '../ui/ui.ts';
 import { type ClickContext, clickAtSea } from './landingAsk.ts';
-import { courseOnPicture, FingerPresses, type Finger, phoneFightNode, thumbColumn } from './phoneSea.ts';
+import { stickZoneOf } from '../player/touch.ts';
+import { DialogueBox, dialogueWaits as dialogueWaitsNow } from '../speech/dialogue.ts';
+import { Stack } from '../ui/stack.ts';
+import { startPhone } from './phoneNow.ts';
+import { drawnUi, laid, middleOf, onPhone } from './phoneRig.test.ts';
+import { courseOnPicture, FingerPresses, type Finger, PRESSES, phoneFightNode, thumbColumn } from './phoneSea.ts';
 import type { Sea } from './sea.ts';
 import { SeaCombat } from './seaCombat.ts';
+import { seaLayer, type SeaScreenGame } from './seaScreen.ts';
 import { steerAtHelm } from './seaFrames.ts';
 import { fightHears, seaPointer } from './seaPointer.ts';
 import type { SeaRoom } from './seaRoom.ts';
@@ -353,4 +359,174 @@ test('a held button let go as it is laid no more, and the buttons always shown k
   thumbColumn(side, presses, []);
   presses.frame([{ id: 9, x: 10, y: 10 }], () => box);
   assert.deepEqual(told, [true, false], 'gone from the view, it is let go');
+});
+
+test('at the helm, or aiming in a sea fight, a quick drag on the sea neither sails, heaves to nor steers', () => {
+  const { input, finger, wait, done } = phonePage();
+  try {
+    input.context = 'helm';
+    const { sea, told } = helmHeard();
+    finger('pointerdown', 1, 300, 300);
+    wait(0.05);
+    finger('pointermove', 1, 300, 240);
+    steerAtHelm(sea, input.frame(), 1 / 60);
+    assert.deepEqual(told.at(-1), { steer: 0, ahead: false, heaveTo: false }, 'dragged up, no sail is set');
+    finger('pointerup', 1, 300, 240);
+    input.frame();
+    input.context = 'fight';
+    finger('pointerdown', 2, 250, 300);
+    wait(0.05);
+    finger('pointermove', 2, 320, 300);
+    const read = input.frame();
+    assert.ok(!read.held('fightRight') && !read.pressed('sailsUp'), 'the aim dragged puts no helm over');
+  } finally {
+    done();
+  }
+});
+
+test('a second finger while the guns are aimed leaves the aim, and the aiming finger lifted fires', async () => {
+  const { fight, orders, frames, finger, done } = phoneFight();
+  try {
+    finger('pointerdown', 1, 300, 300);
+    await frames(45);
+    finger('pointerdown', 2, 250, 200);
+    await frames(2);
+    assert.equal(fight.aimingNow, true, 'still aimed');
+    finger('pointerup', 1, 300, 300);
+    await frames(2);
+    assert.ok(
+      orders.slice(-2).some((sent) => sent.fire),
+      'lifted, it fires',
+    );
+  } finally {
+    done();
+  }
+});
+
+test("held sideways on a small phone the sea fight's buttons stand clear of the stick's zone, mirrored too", () => {
+  for (const [width, height] of [
+    [667, 375],
+    [640, 360],
+    [844, 390],
+    [390, 844],
+  ] as const)
+    for (const left of [false, true]) {
+      const was = PHONE.left;
+      PHONE.left = left;
+      try {
+        const fight = { aiming: true, load: 'round', boardable: true, act: () => undefined, board: () => undefined };
+        const view = (each: Interface) => ({
+          ...({ width: 'grow', height: 'grow' } as const),
+          children: [phoneFightNode(each, new FingerPresses(), fight)],
+        });
+        const ui = laid(view, width, height);
+        const zone = stickZoneOf(width, height, left);
+        for (const id of ['phone:hold-fire', 'phone:board', 'phone:brace', 'phone:burst', 'phone:shot']) {
+          const box = ui.boxOf(id);
+          assert.ok(box, id);
+          const clear = left ? box.x + box.width <= zone.x : box.x >= zone.x + zone.width;
+          assert.ok(clear && box.x >= 0 && box.x + box.width <= width, `${id} at ${box.x} on ${width}x${height}`);
+        }
+      } finally {
+        PHONE.left = was;
+      }
+    }
+});
+
+test("under a window a finger presses none of the sea's buttons beneath it", () => {
+  const page = phonePage();
+  const world = globalThis as unknown as Record<string, unknown>;
+  Object.assign(world, { matchMedia: () => ({ matches: false }), location: { search: '' } });
+  try {
+    const stack = new Stack();
+    const phone = startPhone(page.canvas, stack, page.input);
+    PHONE.on = true;
+    let left = 0;
+    stack.add((ui) => thumbColumn(ui, PRESSES, [{ id: 'phone:leave', words: 'Leave the helm', press: () => left++ }]));
+    const ui = drawnUi();
+    const frame = () => {
+      phone.before();
+      page.input.frame();
+      ui.frame({ width: 390, height: 844, scale: 1 }, [], 1 / 60);
+      ui.draw(stack.node(ui));
+    };
+    frame();
+    frame();
+    const spot = middleOf(ui.boxOf('phone:leave'));
+    page.input.window('menu');
+    page.finger('pointerdown', 1, spot.x, spot.y);
+    frame();
+    frame();
+    page.finger('pointerup', 1, spot.x, spot.y);
+    frame();
+    assert.equal(left, 0, "the menu's finger leaves the helm alone");
+    page.input.window(null);
+    page.input.touch.press(2, spot.x, spot.y, 0, 390, 844, true);
+    frame();
+    frame();
+    assert.equal(left, 1, 'with no window up, the press leaves the helm');
+  } finally {
+    delete world['matchMedia'];
+    delete world['location'];
+    page.done();
+  }
+});
+
+test('a tap at sea while a line of the dialogue waits moves it on and sails nowhere', () => {
+  const { canvas, input, finger, wait, done } = phonePage();
+  const box = new DialogueBox(new Stack(), () => null);
+  try {
+    const heard: string[] = [];
+    const sea = seaMet(heard);
+    seaPointer(canvas, input, {
+      atSea: () => true,
+      // As the game asks it: the interface under the pointer, or a line waiting.
+      overInterface: () => dialogueWaitsNow(),
+      sea: () => sea as unknown as Sea,
+      map: () => null,
+      clicked: () => heard.push('sailed'),
+    });
+    const cast = {
+      speakers: { mate: { name: 'First Mate', voice: 'mate', colour: null } },
+      voices: { mate: { pitchHz: 120, spreadHz: 10, muffleHz: 1400, volume: 0.3, syllableS: 0.1 } },
+    };
+    void box.play([{ who: 'mate', say: 'Up.' }], cast, { auto: false });
+    finger('pointerdown', 1, 300, 200);
+    wait(0.05);
+    finger('pointerup', 1, 300, 200);
+    assert.deepEqual(heard, [], 'the sea never hears it');
+    assert.ok(input.frame().pressed('continue'), 'the line is moved on');
+  } finally {
+    box.remove();
+    done();
+  }
+});
+
+test("with the sea's map up a phone has its legend's press beside the way back, both clear of the stick", () => {
+  const sea = {
+    ...{ fight: null, boarding: { onDeck: false }, aboard: { managing: false }, view: { helmView: true } },
+    travelling: null,
+  };
+  const layer = seaLayer({
+    ...{ sea: () => sea as unknown as Sea, mode: () => 'sea', landings: { asking: null } },
+  } as unknown as SeaScreenGame);
+  for (const [width, height] of [
+    [390, 844],
+    [667, 375],
+    [640, 360],
+  ] as const)
+    onPhone(() => {
+      const ui = laid((each) => ({ width: 'grow', height: 'grow', children: [layer(each)] }), width, height);
+      const [legend, away] = [ui.boxOf('phone:legend'), ui.boxOf('phone:map-away')];
+      assert.ok(legend && away, `both laid on ${width}x${height}`);
+      const zone = stickZoneOf(width, height, false);
+      for (const box of [legend, away])
+        assert.ok(box.x >= zone.x + zone.width && box.x + box.width <= width && box.y + box.height <= height);
+      const apart =
+        legend.x + legend.width <= away.x ||
+        away.x + away.width <= legend.x ||
+        legend.y + legend.height <= away.y ||
+        away.y + away.height <= legend.y;
+      assert.ok(apart, `apart on ${width}x${height}`);
+    });
 });

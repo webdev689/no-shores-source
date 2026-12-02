@@ -43,7 +43,8 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   left 42% under 30% sideways) is the stick: its ring stands where the thumb lands, reaches 52 px, comes after a thumb
   drawn past its rim, ignores a lean under 12% and runs past 90%. The first other finger that lands off the interface
   is the gesture finger: lifted within 0.18 s it is a tap, held longer a hold, and moved 40 px within 0.35 s a swipe
-  that way (standing in for the stick's way 0.12 s, so the tick that takes its dodge reads it). Any more fingers, and
+  that way (standing in for the stick's way 0.12 s on foot, so the tick that takes its dodge reads it; at the helm and
+  in a sea fight only the thumb leans the stick). Any more fingers, and
   a finger the interface or a window takes, are not the game's.
 - **The controls** (`touchControls.ts`), fed into the frame the keys and the pad feed (`Input.frame`), each marked as
   a touch's (`touched`), a tap's place with it (`tapAt`). On foot the stick walks and runs; a tap swings, with a bow or
@@ -51,7 +52,8 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   nothing else, as a click taken is no guard); a hold guards, the guard pressed as the hold begins, and draws a bow; a
   swipe dodges. At the helm the stick steers and sails; in a sea fight it steers and sets the sails, and the gesture
   finger held aims, dragged turns the aim, lifted fires. The phone's drawn buttons hold their controls through
-  `buttonsHeld`. Under a window the touches press nothing of the game's, and the pointer is never locked.
+  `buttonsHeld`. Under a window the touches press nothing of the game's, its drawn buttons at sea among them, and the
+  pointer is never locked.
 - **The camera and the look** (`phoneLook.ts`, `player.ts`). The phone's camera (`player.camera`) stands 8.5 m behind
   the head upright, 7 m sideways, looking 0.7 rad down; it swings behind the walk as far as the walk goes ahead of it
   (a walk across the view or back toward it turns it none, so it never circles a sideways walk), and turns to a foe
@@ -77,10 +79,11 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   stick's way presses only leant past the pad's half lean, heard as an amount below it, so steering a little off level
   never sets sail. A tap on the sea sails there in either view, as the PC's click plans its voyage; a brass ring and
   dot marks the point until it is reached or another control takes over, held at the view's edge under the compass
-  when off it. On a phone the console gives way to a card over buttons by the right thumb (one column upright, three
-  abreast sideways): the view, the map, sail on, stop or resume, dock or go ashore when offered, manage (repair in it),
-  leave the helm, and back to the sea while the map is up. In a sea fight the gesture finger held aims, its drag turns
-  the aim (about 120 px within 0.3 s swings it to the other side, as the PC's), and its lift fires, the aim held through
+  when off it. On a phone the console gives way to a card over buttons by the right thumb (one column upright; sideways
+  as many abreast as stand clear of the stick's zone, three on a wide phone, two on a small one): the view, the map,
+  sail on, stop or resume, dock or go ashore when offered, manage (repair in it), leave the helm, and the legend and
+  back to the sea while the map is up. In a sea fight the gesture finger held aims, its drag turns the aim (about
+  120 px within 0.3 s swings it to the other side, as the PC's), and its lift fires, the aim held through
   the lift's frame; buttons hold fire while aiming, board when offered, brace while held, burst, and cycle the shot. The
   fight's ship bar stands under the target card, clear of the stick. A button held while the other thumb steers is
   pressed by the finger that lands on it (`FingerPresses`), each finger its own. One reader presses every drawn button
@@ -99,7 +102,8 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   up the side clear of them. A tap leaves a thin ring that widens from 26 to 46 px and fades in a quarter second; a
   swipe a streak 64 px along its way that fades in 0.22 s; and on foot a hold a 64 px ring that rises with the guard and
   stands while held; lines only, so a foe under one shows through.
-- **A pinch.** A second finger landing on the world while the gesture finger is down pinches with it: drawn apart the
+- **A pinch.** A second finger landing on the world while the gesture finger is down pinches with it (but in a sea
+  fight, where it leaves the aim be, so the lift still fires): drawn apart the
   foot's camera comes nearer, pinched together it stands farther, between 5 and 12 m (held sideways nearer by the
   sideways camera's own share), kept in the browser once the fingers part; the gesture finger then taps, holds and
   swipes nothing until it lifts.
@@ -134,8 +138,10 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
 - **The held maps** (`mapFingers.ts`). On a phone the land's map rises at once (the camera never reaches the eyes),
   upright across the view and over the stick's zone (`stageOf`'s `upright`). On land every finger off the interface
   is the map's: one drags it and, lifted where it landed, picks as a click; two pinch it about their middle. At sea
-  only a second finger is taken, for the pinch. The dungeon's map pinches the same way. A press under the map shows or
-  hides its legend.
+  the sea's map stands across the view upright too, a finger in the stick's zone (which steers nothing under the map)
+  is the map's as on land, and a second finger is taken for the pinch; a finger the map did not take lifts to the
+  touch controls. The dungeon's map pinches the same way and leaves a finger on the drawn interface to it, so its Map
+  button shuts it. A press under the land's map shows or hides its legend; at sea a button by the thumb does.
 - **On the go** (`ui/page.ts`, `roomConnection.ts`). While the game plays as a phone the page keeps the screen awake
   while it shows, and asks once, at a touch, for full screen where the browser grants it (an iPhone's way is the home
   screen: the page opens full screen from there, with no overscroll, tap flash or held-finger menu). A room waiting to

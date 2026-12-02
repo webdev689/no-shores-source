@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import type { HeldMap } from '../heldmap/heldMap.ts';
 import { wheelFactor } from '../heldmap/heldMapLaw.ts';
 import { PHONE } from '../player/phone.ts';
+import { TouchPad } from '../player/touch.ts';
 import { DUNGEON_MAP } from './dungeonMap/dungeonMap.ts';
 import { listenToMap } from './dungeonMap/mapPointer.ts';
 import { Stack } from '../ui/stack.ts';
@@ -222,7 +223,7 @@ test("on a phone a press under the held map shows or hides its legend; the PC's 
   }
 });
 
-test("at sea a thumb on the stick under the map is never the map's, so a tap on the map stays the sea's", () => {
+test("at sea with the map up a finger in the stick's zone is the map's, as the stick steers nothing under it", () => {
   PHONE.on = true;
   try {
     const { map, asked } = heldMap();
@@ -236,13 +237,74 @@ test("at sea a thumb on the stick under the map is never the map's, so a tap on 
       ),
     );
     Object.assign(canvas, { clientWidth: 390, clientHeight: 844 });
-    canvas.dispatchEvent(pointer('pointerdown', 9, 60, 780));
-    canvas.dispatchEvent(pointer('pointerdown', 1, 200, 300));
-    canvas.dispatchEvent(pointer('pointerup', 1, 200, 300));
-    canvas.dispatchEvent(pointer('pointermove', 9, 70, 760));
-    assert.deepEqual(asked, [], 'no pinch, no press cancelled');
-    assert.deepEqual(behind, ['pointerdown 9', 'pointerdown 1', 'pointerup 1', 'pointermove 9']);
+    canvas.dispatchEvent(pointer('pointerdown', 9, 60, 600));
+    canvas.dispatchEvent(pointer('pointermove', 9, 90, 600));
+    canvas.dispatchEvent(pointer('pointerup', 9, 90, 600));
+    assert.deepEqual(asked, ['down 60,600', 'move 90,600', 'up 90,600'], 'the parchment there pans and picks');
+    assert.deepEqual(behind, [], 'the stick never hears it');
   } finally {
     PHONE.on = false;
+  }
+});
+
+test("at sea a pinch lifted first finger first leaves that finger's lift to the touch controls: the next tap is a tap", () => {
+  PHONE.on = true;
+  try {
+    const { map } = heldMap();
+    const { canvas } = canvasOf((each) =>
+      fingersOnMaps(
+        each,
+        () => map,
+        () => false,
+        () => false,
+        new Stack(),
+      ),
+    );
+    Object.assign(canvas, { clientWidth: 390, clientHeight: 844 });
+    // The touch controls behind the map, as the input hears them.
+    const pad = new TouchPad();
+    let now = 0;
+    const heard = (event: Event) => event as unknown as { pointerId: number; offsetX: number; offsetY: number };
+    canvas.addEventListener('pointerdown', (event) => {
+      const { pointerId, offsetX, offsetY } = heard(event);
+      pad.press(pointerId, offsetX, offsetY, now, 390, 844, false);
+    });
+    canvas.addEventListener('pointerup', (event) => {
+      const { pointerId, offsetX, offsetY } = heard(event);
+      pad.lift(pointerId, offsetX, offsetY, now);
+    });
+    canvas.dispatchEvent(pointer('pointerdown', 1, 200, 300));
+    canvas.dispatchEvent(pointer('pointerdown', 2, 300, 300));
+    now = 0.5;
+    canvas.dispatchEvent(pointer('pointerup', 1, 200, 300));
+    canvas.dispatchEvent(pointer('pointerup', 2, 300, 300));
+    pad.read(now);
+    canvas.dispatchEvent(pointer('pointerdown', 3, 250, 400));
+    now = 0.55;
+    canvas.dispatchEvent(pointer('pointerup', 3, 250, 400));
+    assert.deepEqual(pad.read(now).tap, { x: 250, y: 400 }, 'no finger is kept down for ever');
+  } finally {
+    PHONE.on = false;
+  }
+});
+
+test("on a phone a finger on the drawn interface over the dungeon's map is left to it, so its Map button shuts it", () => {
+  const asked: string[] = [];
+  const map = DUNGEON_MAP as unknown as Record<string, unknown>;
+  const kept = { open: map.open, pointerDown: map.pointerDown };
+  PHONE.on = true;
+  try {
+    Object.defineProperty(map, 'open', { value: true, configurable: true, writable: true });
+    map.pointerDown = (x: number, y: number) => asked.push(`down ${x},${y}`);
+    const { canvas, behind } = canvasOf((each) => listenToMap(each, (x) => x > 300));
+    canvas.dispatchEvent(pointer('pointerdown', 1, 340, 40));
+    canvas.dispatchEvent(pointer('pointerup', 1, 340, 40));
+    assert.deepEqual([asked, behind], [[], ['pointerdown 1', 'pointerup 1']]);
+    canvas.dispatchEvent(pointer('pointerdown', 2, 100, 300));
+    assert.deepEqual(asked, ['down 100,300'], "a finger off the interface is still the map's");
+  } finally {
+    PHONE.on = false;
+    Object.defineProperty(map, 'open', { value: kept.open, configurable: true, writable: true });
+    map.pointerDown = kept.pointerDown;
   }
 });

@@ -198,7 +198,9 @@ export class Input {
       if (!touching(event)) return;
       const [x, y, now] = finger(event);
       const taken = this.windowUp !== null || drawn.takes(x, y);
-      this.touch.press(event.pointerId, x, y, now, canvas.clientWidth, canvas.clientHeight, taken);
+      // In a sea fight a second finger pinches nothing, so the aim it would drop is still fired as it lifts.
+      const pinches = this.context !== 'fight';
+      this.touch.press(event.pointerId, x, y, now, canvas.clientWidth, canvas.clientHeight, taken, pinches);
     });
     canvas.addEventListener('pointermove', (event) => {
       if (touching(event)) this.touch.move(event.pointerId, ...finger(event));

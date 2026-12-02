@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { stageOf } from '../heldmap/heldMapLaw.ts';
 import type { LandSheet } from '../heldmap/landSheet.ts';
+import { PHONE } from '../player/phone.ts';
 import { HelmMap, type HelmMapContext } from './helmMap.ts';
 import type { Sea } from './sea.ts';
 
@@ -109,4 +111,27 @@ test('a fight met at sea on the way down to the helm, or with its map up, lets t
   assert.deepEqual(lowered, ['lowered']);
   raised.shown = false;
   assert.ok(!up.map.busy, 'nothing is left keeping the player busy once it is down');
+});
+
+test("on a phone held upright the sea's map stands across the view over its middle, as the land's does", () => {
+  const { map, sea } = helm();
+  const seen: { width: number; height: number; upright?: boolean }[] = [];
+  const raised = {
+    shown: true,
+    frame: (_seconds: number, viewport: (typeof seen)[number]) => (seen.push(viewport), null),
+    close: () => undefined,
+    drop: () => undefined,
+  };
+  Object.assign(map, { map: raised });
+  const frame = { free: true, viewport: { width: 390, height: 844 }, dpr: 1, hands: null };
+  const here = { ...sea, fight: null, view: { atHelm: true }, position: [0, 0] } as unknown as Sea;
+  const was = { ...PHONE };
+  [PHONE.on, PHONE.upright] = [true, true];
+  try {
+    map.frame(here, 1 / 60, frame as unknown as Parameters<HelmMap['frame']>[2], {} as Parameters<HelmMap['frame']>[3]);
+  } finally {
+    Object.assign(PHONE, was);
+  }
+  assert.equal(seen.length, 1);
+  assert.deepEqual(stageOf(seen[0] ?? frame.viewport), stageOf({ width: 390, height: 844, upright: true }));
 });

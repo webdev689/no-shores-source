@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import type { Point2 } from '../overworld/ground.ts';
 import { regionsOf } from '../overworld/regions.ts';
 import { BINDS } from '../player/input.ts';
+import { PHONE } from '../player/phone.ts';
 import { byId, fakeInterface } from '../ui/uiForTests.ts';
 import type { IsleAt } from './isleLaw.ts';
 import type { IsleHeld, Isles } from './isles.ts';
@@ -429,4 +430,26 @@ test('back to the sea from the island’s tiles, the ship docked there sails out
   landings.frame(false);
   landings.frame();
   assert.deepEqual(asked, ['view oversea', 'out 1000,-2600']);
+});
+
+test('on a narrow phone the landing’s question stands whole on the view, its words and both presses', () => {
+  const asking = { aim: { kind: 'dock', port: 'Overlook', harbour: HARBOUR } as const, near: false };
+  const was = { ...PHONE };
+  for (const width of [320, 360, 390]) {
+    const { ui, step } = fakeInterface(width, 844);
+    [PHONE.on, PHONE.upright, ui.thumbs] = [true, true, 44];
+    try {
+      const root = () => ({
+        ...({ width: 'grow', height: 'grow' } as const),
+        children: [landingAskNode(ui, asking, () => undefined)],
+      });
+      for (let frame = 0; frame < 3; frame++) step(root);
+      for (const id of ['sea:ask', 'sea:ask-yes', 'sea:ask-no']) {
+        const box = ui.boxOf(id);
+        assert.ok(box && box.x >= 0 && box.x + box.width <= width, `${id} on ${width}: ${JSON.stringify(box)}`);
+      }
+    } finally {
+      Object.assign(PHONE, was);
+    }
+  }
 });

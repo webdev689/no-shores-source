@@ -48,11 +48,13 @@ export function touchActs(
   const ways = STICK_WAYS[context];
   if (ways) {
     const [up, down, left, right] = ways;
+    // A swipe's way walks for the dodge on foot alone: at the helm and in a sea fight only the thumb leans the stick.
+    const stick = context === 'foot' ? read.stick : (read.thumb ?? read.stick);
     const leans: readonly (readonly [BindId, number])[] = [
-      [up, read.stick.y],
-      [down, -read.stick.y],
-      [left, -read.stick.x],
-      [right, read.stick.x],
+      [up, stick.y],
+      [down, -stick.y],
+      [left, -stick.x],
+      [right, stick.x],
     ];
     const least = LEANT_TO_PRESS.has(context) ? LEAN : Number.MIN_VALUE;
     for (const [id, lean] of leans)

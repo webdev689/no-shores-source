@@ -45,6 +45,8 @@ export interface Ring {
 /** A frame of the touches: the stick's lean and its run; and the gesture finger's doings since the last frame. */
 export interface TouchRead {
   readonly stick: Way;
+  /** The thumb's own lean while a swipe's way stands in for it in `stick`, which only a walk takes for its dodge. */
+  readonly thumb?: Way;
   readonly running: boolean;
   /** Where the stick stands while a thumb holds it. */
   readonly ring: Ring | null;
@@ -162,8 +164,18 @@ export class TouchPad {
   private pinch: { readonly id: number; spread: number } | null = null;
 
   /** A finger `id` went down at `x`, `y` at `now` on a view `width` by `height`; `taken` where the interface takes it
-   *  (a button, a window), so it is not the game's. */
-  press(id: number, x: number, y: number, now: number, width: number, height: number, taken: boolean): void {
+   *  (a button, a window), so it is not the game's; `pinches` unless a second finger leaves the gesture finger be (a
+   *  sea fight's aim, which the pinch would drop unfired). */
+  press(
+    id: number,
+    x: number,
+    y: number,
+    now: number,
+    width: number,
+    height: number,
+    taken: boolean,
+    pinches = true,
+  ): void {
     const kinds = [...this.fingers.values()].map((finger) => finger.kind);
     const kind: Finger['kind'] = taken
       ? 'taken'
@@ -196,7 +208,7 @@ export class TouchPad {
     if (kind === 'gesture') this.down = { x, y };
     // A second finger on the world beside the gesture finger pinches with it, and the gesture finger's doings stop.
     const gesture = this.gesture();
-    if (kind === 'other' && gesture && !this.pinch) {
+    if (kind === 'other' && gesture && !this.pinch && pinches) {
       this.pinch = { id, spread: Math.hypot(x - gesture.x, y - gesture.y) };
       if (gesture.holding) [gesture.holding, this.holdEnded] = [false, true];
       gesture.pinched = true;
@@ -309,6 +321,7 @@ export class TouchPad {
       [pinch, this.pinch.spread] = [this.pinch.spread > 0 ? spread / this.pinch.spread : 1, spread];
     const read: TouchRead = {
       stick: swiping ? this.swipeWay : stick,
+      ...(swiping && { thumb: stick }),
       running: !swiping && Math.hypot(stick.x, stick.y) >= TOUCH.run,
       ring,
       down: this.down,
