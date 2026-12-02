@@ -189,6 +189,7 @@ export class LoreTab {
               {
                 gap: 14,
                 opacity: 0.32,
+                wrap: true,
                 children: [0, 1, 2].map(() => artNode('lore slot', 96, slotPixels)),
               },
               { maxWidth: 460, text: { words: NO_LORE, colour: INK.faint, align: 'center' } },

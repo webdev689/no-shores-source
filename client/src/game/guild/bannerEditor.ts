@@ -9,6 +9,7 @@ import type { Node } from '../../ui/node.ts';
 import type { Interface } from '../../ui/ui.ts';
 import { INK, pressNode, words } from '../gearNodes.ts';
 import type { PlainContext } from '../menuPage.ts';
+import { PHONE_VIEW } from '../gearShell.ts';
 import { CLOTH_HEIGHT, CLOTH_WIDTH, STANDARD_HEIGHT, STANDARD_WIDTH } from './bannerArt.ts';
 import {
   type Banner,
@@ -114,6 +115,7 @@ export class BannerEditor {
     const presses: Node = {
       gap: 8,
       alignY: 'center',
+      wrap: true,
       children: [
         given.mayKeep &&
           pressNode(SAVE_ID, 'Keep this banner', 'primary', '', size, { disabled: refusal !== null || given.busy }),
@@ -121,6 +123,35 @@ export class BannerEditor {
         pressNode(BACK_ID, 'Back', 'button', '', size),
       ],
     };
+    // On a phone the banner and its parts stand over the head, the presses and every choice, scrolled with the page,
+    // each part on one line.
+    if (room.width < PHONE_VIEW.width || ui.size.height < PHONE_VIEW.height)
+      return {
+        width: 'grow',
+        direction: 'column',
+        gap: 12,
+        padding: [6, 4, 0, 4],
+        children: [
+          {
+            width: 'grow',
+            gap: 16,
+            children: [
+              { direction: 'column', alignX: 'center', children: [standardNode(this.draft, 2)] },
+              // Held sideways, three parts to a row.
+              this.partsNode(
+                size,
+                room.width - STANDARD_WIDTH * 2 - 16 - 8,
+                true,
+                room.width < PHONE_VIEW.width ? 1 : 3,
+              ),
+            ],
+          },
+          headNode(PART_NAMES[this.part], null),
+          presses,
+          this.sayNode(ui, given, size),
+          this.choicesNode(ui, given.level, size, room.width - 8, room.height),
+        ],
+      };
     return {
       width: 'grow',
       height: room.height - 6,
@@ -168,17 +199,19 @@ export class BannerEditor {
     };
   }
 
-  /** The parts down the middle, `width` wide, each with its choice (on one line where `short`), the chosen part lit. */
-  private partsNode(size: number, width: number, short: boolean): Node {
+  /** The parts down the middle, `width` wide, each with its choice (on one line where `short`), the chosen part lit;
+   *  `across` to a row where more than one. */
+  private partsNode(size: number, width: number, short: boolean, across = 1): Node {
     return {
       width,
-      direction: 'column',
+      direction: across > 1 ? 'row' : 'column',
+      wrap: across > 1,
       gap: 4,
       children: PARTS.map((part) => ({
         id: partId(part),
         press: true,
         role: part === this.part ? 'primary' : 'button',
-        width: 'grow',
+        width: across > 1 ? Math.floor((width - 4 * (across - 1)) / across) : 'grow',
         padding: short ? [4, 10] : [5, 12],
         direction: short ? 'row' : 'column',
         gap: short ? 8 : 2,

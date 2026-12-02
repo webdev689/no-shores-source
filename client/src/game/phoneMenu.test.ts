@@ -101,7 +101,7 @@ test("on a phone Settings' every tab and the Compendium's every book stand in th
     }
     PHONE.on = false;
     open('compendium');
-    const books = ui.laid.flatMap((each) => (each.node.id?.match(/^compendium-tab-/) ? [each.node.id] : []));
+    const books = ui.laid.flatMap((each) => (each.node.id?.match(/^compendium-tab-[a-z]+$/) ? [each.node.id] : []));
     assert.ok(books.length >= 8, 'the Compendium shows its books');
     for (const book of books) {
       tap(book);

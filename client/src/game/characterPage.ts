@@ -536,7 +536,8 @@ export function characterPage(context: MenuContext, open: number | null, choose:
   const { sizes, room } = context;
   // Three columns share the room between their gaps 1, 1.6 and 1, the figure's widest, each at least so wide.
   const share = (room.width - 48) / 3.6;
-  const [side, middle] = [Math.max(220, Math.floor(share)), Math.max(300, Math.floor(share * 1.6))];
+  const side = Math.max(220, Math.floor(share));
+  const middle = Math.max(300, Math.min(Math.floor(share * 1.6), room.width - 48 - 2 * side));
   const gap = sizes.short ? 10 : 14;
   const art = artNode(context);
   // The Art's row holds its 96 px diamond, so the heading under it stands clear; a short view lets its tip into the

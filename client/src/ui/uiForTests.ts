@@ -79,8 +79,10 @@ export function phoneMisfits(laid: readonly Laid[], width: number, height: numbe
     if (press && !each.node.disabled && (across < thumbs || down < thumbs))
       found.push(`${named(each)} is ${across} by ${down}`);
     const shown = press || each.node.text || each.node.picture || each.node.fill || each.node.role;
-    const past = x < -0.5 || y < -0.5 || x + across > width + 0.5 || y + down > height + 0.5;
-    if (shown && past && !scrolled(each.parent)) found.push(`${named(each)} stands past the view`);
+    // A list scrolls up and down, so what stands past the view's foot is reached; past its sides it is not.
+    const sideways = x < -0.5 || x + across > width + 0.5;
+    const past = sideways || (!scrolled(each.parent) && (y < -0.5 || y + down > height + 0.5));
+    if (shown && past) found.push(`${named(each)} stands past the view`);
   }
   return found;
 }

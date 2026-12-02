@@ -46,13 +46,13 @@ function build(given: Node, thumbs: number): Item {
   for (const child of node.children ?? NONE) if (child) (child.float ? floats : kids).push(build(child, thumbs));
   return { node, kids, floats, pad: sidesOf(node.padding), w: 0, h: 0, least: 0, x: 0, y: 0, lines: NONE, content: 0 };
 }
-
-/** Whether a side sized `size` takes only the room its content or its number asks, so a thumb's least grows it. */
-const fitted = (size: Node['width']) => size === undefined || size === 'fit' || typeof size === 'number';
+/** Whether a side sized `size` may grow to a thumb's least `thumbs`: fitted to its content, or a number under it. */
+const fitted = (size: Node['width'], thumbs: number) =>
+  size === undefined || size === 'fit' || (typeof size === 'number' && size < thumbs);
 
 /** A press or field at least `thumbs` across and down, what it holds in its middle on a side that grew. */
 function thumbed(node: Node, thumbs: number): Node {
-  const [across, down] = [fitted(node.width), fitted(node.height)];
+  const [across, down] = [fitted(node.width, thumbs), fitted(node.height, thumbs)];
   return {
     ...node,
     minWidth: Math.max(node.minWidth ?? 0, thumbs),

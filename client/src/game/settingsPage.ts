@@ -323,6 +323,8 @@ const settingRow = (name: string, ...children: Child[]): Node => ({
   width: 'grow',
   gap: 14,
   alignY: 'center',
+  // On a phone's narrow panel what is set goes under its name.
+  wrap: true,
   children: [{ minWidth: 120, ...words(name, 1, INK.word) }, ...children],
 });
 
@@ -409,14 +411,14 @@ function audioNode(context: PlainContext, toCredits: () => void): Node {
 
 /** One volume's slider, its level said beside it; let go, the interface's press is heard at its new level. */
 function volumeRow(
-  { ui }: PlainContext,
+  { ui, room }: PlainContext,
   name: string,
   volume: () => number,
   setVolume: (volume: number) => void,
 ): Node {
   const id = `volume-${name.split(' ')[0]?.toLowerCase() ?? name}`;
   const before = Math.round(volume() * 100);
-  const { node, value } = slider(ui, id, before, { low: 0, high: 100, step: 5, width: 260 });
+  const { node, value } = slider(ui, id, before, { low: 0, high: 100, step: 5, width: Math.min(260, room.width - 90) });
   if (value !== before) setVolume(value / 100);
   // Let go of, or stepped by a key, the slider says its level in the interface's own press.
   const dropped = ui.drag(id) !== null && !ui.pressing(id);
