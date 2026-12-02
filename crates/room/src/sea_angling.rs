@@ -46,10 +46,11 @@ impl Sea {
     /// Why a player aboard may not cast now, or none: the rod held, their ship at sea at rest and in no fight, and the
     /// cast's point 3 m along the look off their deck, over the sea.
     fn deck_cast_refused(&self, player: PlayerId, yaw: f64) -> Option<Refusal> {
-        let character = self.harbour.characters.get(&player)?;
-        let berth = self.berths.get(&player)?;
+        // A player with no character holds no rod, and one with no ship has no deck to cast from.
+        let Some(character) = self.harbour.characters.get(&player) else { return Some(Refusal::NoRod) };
+        let Some(berth) = self.berths.get(&player) else { return Some(Refusal::ShipNotAtRest) };
         let at_rest = berth.sailing.as_ref().is_some_and(|sailing| sailing.course.is_empty());
-        let aboard = self.aboard.get(&player)?;
+        let Some(aboard) = self.aboard.get(&player) else { return Some(Refusal::NoWater) };
         let hull = super::ports::hull_sailed(&self.harbour.characters, player);
         let deck = self.decks.hulls.get(usize::from(hull.number())).unwrap_or(&self.deck);
         let [[west, north], [east, south]] = deck.bounds;

@@ -99,8 +99,8 @@ fn every_keeper_stands_in_a_stall_of_their_own_behind_its_counter_inside_the_rin
     let kinds: Vec<_> = social.stations.iter().map(|station| station.kind).collect();
     assert_eq!(
         social.stations.len(),
-        14,
-        "thirteen kinds of keeper, the Postmaster and the Cabinetmaker among them, the vault twice: {kinds:?}"
+        15,
+        "fourteen kinds of keeper, the Postmaster, the Cabinetmaker and the Angler among them, the vault twice: {kinds:?}"
     );
     for station in &social.stations {
         let apart = libm::hypot(station.counter[0] - station.keeper[0], station.counter[1] - station.keeper[1]);

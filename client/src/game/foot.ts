@@ -8,6 +8,8 @@ import { FoeFigures } from '../combat/foeFigures.ts';
 import { PlayerFight } from '../combat/playerFight.ts';
 import type { Vector } from '../combat/swingArcs.ts';
 import { figureMuzzle, screenMuzzle } from '../combat/tracers.ts';
+import { rodFrame, rodTip } from '../firstperson/rodFrames.ts';
+import { actView } from './fishing/fishAct.ts';
 import { WorldSounds } from '../combat/worldSounds.ts';
 import type { Difficulty } from '../heldmap/heldMap.ts';
 import { DROPPED, type GearState } from '../network/gearMessages.ts';
@@ -371,6 +373,10 @@ export class Foot {
     // Widow's Walk's lamp, door and fires, and its banner near the light (`widowsWalk.ts`).
     const shownPublic = this.walkView.over(zone, fight.public?.marks ?? [], feet, floor);
     const [{ facing, mounted }, boosting] = [walker.player, body.boosting ?? 0];
+    // The rod in the first person's hand while the line is out, its tip tied to the line as a muzzle is to a shot.
+    const lineAct = this.fishing.line.out ? this.fishing.line.act : null;
+    walker.rod = lineAct ? rodFrame(actView(lineAct)) : null;
+    this.fishing.ownTip = walker.rod && firstPerson ? screenMuzzle(kicked, aspect, rodTip(walker.rod)) : null;
     const lines = this.fishing.world(shot.eye, clock, this.fishing.ownTip, false);
     const marks = effects.marks(fight, seconds, {
       eye: shot.eye,

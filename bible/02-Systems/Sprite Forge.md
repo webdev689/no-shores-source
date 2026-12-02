@@ -12,6 +12,8 @@ code:
   - tools/forge_publish.py#figures
   - tools/forge/tools/sprite-forge/quaff.py
   - tools/forge/tools/sprite-forge/whistle.py
+  - tools/forge/tools/sprite-forge/angling.py
+  - tools/forge/tools/sprite-forge/fprod.py
   - tools/forge_dyes.mjs
   - tools/beasts/render.py
   - tools/beasts/moves.py
@@ -54,6 +56,11 @@ The [[Test Ground]] shows them.
   the curled index finger and the thumb at the lips and the elbow out and down; it blows with the head tipped back a
   little and the chest risen, and lowers. The left arm hangs, and there is no prop. Moving stops the whistle, so it has
   no twin on the move and no first-person frames. It is published for every body and outfit, and the page plays it.
+- **Fishing** (`angling.py`, [[Fishing]]): one frame for each of the rod's states, the weapon put away, the Fishing
+  Rod a prop layer of its own (`prop_rod`, props3p.py `rod`, 2.2 m of tapering cane over a cord grip and an iron
+  spool) in the right fist: held out at rest; drawn back over the right shoulder; snapped out forward; held out low as
+  the float waits; snatched up at the bite; and hauled back, the body leaning from the fish and the left fist on the
+  rod above the right. The left arm hangs in the rest. The page shows the frame of the line's state.
 - **The blows**: each captured whole from Quaternius's sword clips, the body stepping, turning and crouching into it:
   the overhead raised behind the shoulder and brought down across the body, the side cut a low lunge sweeping across
   the front, the thrust a crouched charge with the arm driven straight ahead. Both hands stay on a two-handed weapon;
@@ -101,6 +108,14 @@ raised before the face; tipped up at the lips, the neck toward the eye with the 
 the belly glowing past it; and lowered away, tilted out to the right. `fpflask.py --spec` writes the poses
 (`FLASK-fit.json`) and `--grade` the hands' grade, then `fpheldforge.py --spec tools/sprite-forge/specs/FLASK.json
 --objects` draws the flask and the hands in the bare glove and every armour set into `forge/held`.
+
+The Fishing Rod in first person is held the same way (`fprod.py`, `specs/RODHELD.json`): `lifetools.py`'s rod, bent
+as each pose asks, in the right fist, the arm running off the screen's bottom right corner however far it is drawn
+back. Its 18 frames are the rod's own six states (Idle 1, Wind 4, Fly 4, Wait 2, Tug 3, Haul 4), posed as
+`fptools.py`'s rod is (`RODHELD-fit.json`, the rod's fit moved 14 pixels left and 46 up so the fist stays on the
+screen). `fprod.py --grade` grades its iron onto the axe's and its cane onto a haft's, and `--tips` prints where each
+frame's tip lands, which the game ties the line to (`rodFrames.ts`). `fpheldforge.py --spec
+tools/sprite-forge/specs/RODHELD.json --objects` draws the rod and the hands into `forge/held`.
 
 Each strip is a layer in one move: a row for each view, a cell for each frame, at 62 pixels a metre. A strip may be
 2304 texels wide (nine cells of 256, as a standing thrust's reach needs) and 2048 tall. Its twin, `_z`,

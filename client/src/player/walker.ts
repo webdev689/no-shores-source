@@ -20,6 +20,7 @@ import { RUNNING } from './others.ts';
 import { CAST_SECONDS, type Player, shownBody, updatePlayer } from './player.ts';
 import { drinkMoves, likelyMoves, Loop, type Shown, shownMove, steadyMoves } from './playerMoves.ts';
 import { Whistle } from './whistle.ts';
+import { ROD_STATES } from '../firstperson/rodFrames.ts';
 
 /** Nearer than this, the third-person camera is inside the figure, so it is not drawn. */
 export const HIDE_FIGURE_M = 0.6;
@@ -172,6 +173,8 @@ export class Walker {
   /** Whether the weapon was out before this frame's step: the click that readies it does not swing. */
   /** Whether the fight held the player to a drink last frame, which put the shown weapon away. */
   private drank = false;
+  /** The Fishing Rod's frame while the player's line is out, the page's foot sets it each frame; none without one. */
+  rod: { readonly record: number; readonly frame: number } | null = null;
   /** The seconds a tick of the rules lasts, as the last step took them. */
   private tickSeconds = 1 / 60;
   /** The stroke (1 to 6) of the fight's swing under way, which the first person draws its swing with; out of a fight's
@@ -317,8 +320,16 @@ export class Walker {
     const kept = fighting && fight?.holds?.(worn.outfit) ? worn.outfit : this.dress.outfit;
     const drinking = own?.action.kind === 'drink';
     this.whistle.frame(seconds, this.stillOnFoot() && (!own || own.action.kind === 'idle'));
-    const drawn = drawnInFight({ holding, kept: kept.drawn, worn: worn.outfit.drawn, drinking, drank: this.drank });
-    this.drank = drinking;
+    // The rod takes the hands as the flask does, so the weapon is put away while the line is out.
+    const away = drinking || this.rod !== null;
+    const drawn = drawnInFight({
+      holding,
+      kept: kept.drawn,
+      worn: worn.outfit.drawn,
+      drinking: away,
+      drank: this.drank,
+    });
+    this.drank = away;
     const dress = fighting
       ? { ...worn, outfit: { ...worn.outfit, right: kept.right, left: kept.left, grip: kept.grip, drawn } }
       : worn;
@@ -365,6 +376,7 @@ export class Walker {
       zoom,
       pace: own ? paceOf(own.action, this.tickSeconds) : null,
       drinking: own?.action.kind === 'drink' ? own.action.elapsed / FIGHT_TICKS.drink : null,
+      rod: this.rod,
       spare: this.spare && {
         right: this.spare.right,
         left: this.spare.left,
@@ -383,6 +395,9 @@ export class Walker {
     // The forge's whistle where the figure draws it whole; else it stands as it is.
     const whistle = this.whistle.share;
     const whistling = whistle !== null && forge.drawsWhole(dress, WHISTLE_MOVE) ? whistle : null;
+    // The rod held as the line's state holds it, one frame a state (`rodFrames.ts`), where the figure draws it whole.
+    const angling =
+      this.rod && forge.drawsWhole(dress, ANGLE_MOVE) ? (this.rod.record + 0.5) / ROD_STATES.length : null;
     this.shown = shownMove(
       {
         mode: body.mode,
@@ -408,9 +423,11 @@ export class Walker {
         cast: player.cast === null ? null : player.cast / CAST_SECONDS,
         act: player.act
           ? { anim: player.act.anim, progress: player.act.elapsed / player.act.seconds }
-          : whistling === null
-            ? null
-            : { anim: WHISTLE_MOVE, progress: whistling },
+          : angling !== null
+            ? { anim: ANGLE_MOVE, progress: angling }
+            : whistling === null
+              ? null
+              : { anim: WHISTLE_MOVE, progress: whistling },
         // A bow's draw plays with the first person's, and a shot's frames over a gun's aim pose.
         fight: this.fall
           ? { kind: this.fall.tumbling ? 'tumble' : 'down', progress: 1 }
@@ -434,6 +451,7 @@ export class Walker {
               ...likelyMoves(inRight, inLeft, draws, drawn ? (grip ?? null) : null, walking),
               ...drinkMoves(inRight, inLeft, draws, walking),
               ...(this.rides && draws(WHISTLE_MOVE, null) ? [WHISTLE_MOVE] : []),
+              ...(this.rod && draws(ANGLE_MOVE, null) ? [ANGLE_MOVE] : []),
             ];
       forge.warm(shown, likely, glow, owner);
     };
@@ -509,3 +527,5 @@ export function mountAsked<Controls extends { pressed(action: Control): boolean 
 
 /** The forge's move of the whistle, hand to mouth. */
 export const WHISTLE_MOVE = 'whistle';
+/** The forge's fishing move (angling.py), a frame for each of the rod's states. */
+export const ANGLE_MOVE = 'angle';

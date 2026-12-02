@@ -26,7 +26,8 @@ pub fn furnish(bytes: &[u8]) -> bool {
     with_open(|opened| match opened {
         Opened::Land { room, .. } => {
             room.furnish(stall, nodes);
-            room.set_pond(crate::fishing_door::course_pond());
+            // Only the Test Ground's course has a stall; the page's homes and wrecks furnish with none.
+            room.set_pond(stall.and(crate::fishing_door::course_pond()));
             true
         }
         Opened::Sea(_) | Opened::Fleet(_) => false,

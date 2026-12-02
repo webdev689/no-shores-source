@@ -118,3 +118,4 @@ did not say is Claude's ([[The Sea, Islands and Fishing as Claude Builds Them]])
 
 - Fishing has no ranks: the catch zone is DFO's novice's 5 degrees for everyone.
 - The Test Ground's room takes a cast at its pond, but its page draws no pond and offers no cast.
+- Off the deck in first person, the line starts from the figure's rod tip, not the rod drawn in the hand.

@@ -525,6 +525,13 @@ WEAPONS['flask'] = {'parts': {'flask': fpflask.part}, 'mats': fptorch.mats(None,
                     'posed': fpflask.posed, 'length': fpflask.length, 'girth': lambda S, part: 0.05,
                     'root_r': lambda S, part: 0.02, 'root_seen': True}
 
+# the Fishing Rod held in the right fist: the rod at each pose's bend and the arm one part (fprod.py)
+import fprod  # noqa: E402
+WEAPONS['rodheld'] = {'parts': {'rodheld': fprod.part}, 'mats': fptorch.mats(None, fprod.OWN), 'shape': fprod.SHAPE,
+                      'posed': fprod.posed, 'joints': {'rodheld': lifetools.ROD_JOINTS}, 'length': fprod.length,
+                      'girth': lambda S, part: 0.05,
+                      'root_r': lambda S, part: 0.02, 'root_seen': True}
+
 # the shields in the left fist (Shield Widget's): each kind a part, the shield and the arm one rigid piece (fpshield.py)
 import fpshield  # noqa: E402
 WEAPONS['shield'] = {'parts': {kind: fpshield.part_for(kind) for kind in fpshield.KINDS}, 'mats': fpshield.mats(),

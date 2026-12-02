@@ -42,6 +42,7 @@ import {
   crossbowPicture,
   flaskFrame,
   flaskPicture,
+  rodPicture,
   gunPicture,
   lightPicture,
   shieldPicture,
@@ -319,7 +320,8 @@ export class FirstPerson {
     const views = this.hands.views().filter((view) => !shot || holds(view.holding));
     const drinking = state.drinking ?? null;
     if (this.lower < LOWERED_GONE) {
-      if (drinking !== null) wanted.push(this.flaskWanted(worn, flaskFrame(drinking), drop));
+      if (state.rod) wanted.push(this.rodWanted(worn, state.rod.record, state.rod.frame, drop));
+      else if (drinking !== null) wanted.push(this.flaskWanted(worn, flaskFrame(drinking), drop));
       else if (state.running && !shot && (!this.plan || this.hands.bareAtRest)) {
         for (const left of [false, true]) wanted.push(this.runWanted(worn, runFrameAt(state.stride, left), left, drop));
       } else {
@@ -396,6 +398,15 @@ export class FirstPerson {
       key: `run|${worn.hands}|${frame}`,
       ask: () => runPicture(this.source, worn.hands, frame),
       place: atOwnPlace(left, drop),
+    };
+  }
+
+  /** The Fishing Rod in the right hand at its frame. */
+  private rodWanted(worn: Worn, record: number, frame: number, drop: number): Wanted {
+    return {
+      key: `rod|${worn.hands}|${record}|${frame}`,
+      ask: () => rodPicture(this.source, worn.hands, record, frame),
+      place: atOwnPlace(false, drop),
     };
   }
 
