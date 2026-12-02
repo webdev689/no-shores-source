@@ -7,10 +7,10 @@
 use crate::perks::trim_by;
 use crate::power::{PLAYER_HARM, loadout_arms};
 use combat::Trim;
-use combat::arms::{Arms, OffHand, Ranged, Stroke, weapon};
+use combat::arms::{Arms, OffHand, Ranged, weapon};
 use combat::shots::{BRACE_GAP, DRAW_FULL, aimed_power, player_power, shot_numbers};
 use combat::step::AIM_PACE;
-use combat::strike::stroke_reach;
+use combat::strike::weapon_reach;
 use combat::tiers::{RANGE, RELOAD, ranged_tiers};
 use combat::tuning::{DODGE_MEND, DRINK_HEALS, GRACE_MEND, GRACE_PER_WEIGHT, PLAYER_GRACE};
 use gear::Kind;
@@ -48,7 +48,8 @@ pub struct Stats {
     pub aimed: f64,
     /// Blows or shots a second, swung or fired as fast as the weapon comes round.
     pub rate: f64,
-    /// How far a diagonal blow reaches in a player's hands, from their feet to a body's middle, in metres.
+    /// How far its blow reaches in a player's hands, the weapon's own reach in metres (a stroke and a body's girth
+    /// aside).
     pub reach: f64,
     /// The Grace a blow or a shot takes from a foe as it lands.
     pub grace: f64,
@@ -172,7 +173,7 @@ fn swinging(arms: Arms, kind: Kind, trim: &Trim) -> Stats {
         impact: tiers.map_or(held.damage, |tiers| tiers.damage.of(combat::tiers::BLOW)) * PLAYER_HARM * trim.damage,
         rate: 1.0 / (f64::from(ends.max(1)) * TICK_SECONDS),
         seconds: f64::from(ends) * TICK_SECONDS,
-        reach: stroke_reach(arms, Stroke::DownLeft, true),
+        reach: weapon_reach(arms, true),
         grace: held.weight * GRACE_PER_WEIGHT * trim.grace_given,
         hit_grace: trim.hit_grace,
         hands,

@@ -48,6 +48,13 @@ Shown the weapon's page with each stat's tier set beside its number, the owner s
 
 > "No, dont actually show very high, low, balanced, ingame.."
 
+Asked whether a double pistolet should reload after its pair or between every shot, whether a Low-Mitigation guard
+should narrow the parry too, and whether the page should show reach to a foe's middle or the weapon's own, the owner
+asked "Whats your opiniom". Claude recommended the reload after the pair, a parry as wide as a blade's whatever the
+Mitigation, and the weapon's own reach; the owner said:
+
+> "Approved. Merge this"
+
 ## What it settles
 
 - **Each Melee type is rated on four stats:** Damage (Low, Balanced, High, Very High), Speed (Low, Balanced, High),
@@ -82,6 +89,10 @@ Claude proposed the rest, and the owner approved it:
 - **Only a shield blocks shots,** as before.
 - **Each weapon keeps the Grace its blows take.**
 - **The weapon's page leads with the eight stats,** each its number, and the rows it showed stay under them.
+- **A double pistolet fires its pair, then reloads** for its Reload speed's time.
+- **A parry reads a blow as wide as a blade's guard, or a shield's,** whatever the Mitigation: a Low guard narrows
+  only its block.
+- **The page shows each weapon's own reach:** a Balanced sword's 2.0 m.
 
 The owner's picks:
 

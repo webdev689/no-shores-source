@@ -6,7 +6,7 @@ use crate::foes::Foe;
 use crate::perks::trim_of;
 use crate::power::PLAYER_HARM;
 use crate::{FighterId, Room};
-use combat::arms::{WeaponClass, weapon};
+use combat::arms::{Stroke, WeaponClass, weapon};
 use combat::{Blow, BlowKind, CombatInput, Happening, Intent, Surroundings, step_fighter};
 use gear::{At, Item, Rarity, Slot};
 use std::collections::BTreeMap;
@@ -20,8 +20,8 @@ fn a_sword_fights_by_its_balanced_tiers() {
     assert_eq!(trim, Trim::PLAIN);
     assert_eq!(sword.loadout, Loadout::Melee);
     assert_eq!([sword.impact, sword.hit_grace], [21.0, 0.0], "a Balanced blow, and a plain blade mends nothing");
-    assert_eq!(sword.reach, combat::strike::stroke_reach(loadout_arms(Kind::Sword), Stroke::DownLeft, true));
-    assert!((sword.reach - (2.0 + combat::tuning::BODY_RADIUS)).abs() < 1e-12, "Balanced reach, to a body's middle");
+    assert_eq!(sword.reach, combat::strike::weapon_reach(loadout_arms(Kind::Sword), true));
+    assert_eq!(sword.reach, 2.0, "its Balanced reach, the weapon's own");
     assert_eq!(sword.grace, held.weight * GRACE_PER_WEIGHT, "a blow's Grace stays its class's");
     assert_eq!(sword.rate, 1.0 / 0.75, "a Balanced swing");
     assert!((sword.seconds - 0.75).abs() < 1e-12, "the swing's seconds, as the page shows them");
@@ -52,7 +52,7 @@ fn each_melee_loadout_shows_its_tiers_numbers() {
     assert_eq!(daggers.hands, Hands::Pair);
     let (hammer, _) = stats(Kind::Warhammer, NONE);
     assert_eq!([hammer.impact, hammer.rate], [36.0, 1.0 / 0.9], "Very High damage, Low speed");
-    assert!((hammer.reach - (2.6 + combat::tuning::BODY_RADIUS)).abs() < 1e-12, "Very High reach");
+    assert_eq!(hammer.reach, 2.6, "Very High reach");
     assert!((hammer.mitigation - 2.0 / 3.0).abs() < 1e-12, "a Low guard lets a third through");
     assert_eq!(hammer.hands, Hands::Both);
     let (shielded, _) = stats(Kind::SwordAndShield, NONE);

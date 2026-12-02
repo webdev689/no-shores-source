@@ -74,7 +74,7 @@ test("a weapon's bars lead with its four stats, then what else it does; armour's
   const hammer = sheetOf(item({ kind: kind('warhammer') }))?.rows ?? [];
   assert.deepEqual(
     hammer.slice(0, 4).map((row) => row.said),
-    ['36', '0.90 s', '3 m', '67%'],
+    ['36', '0.90 s', '2.6 m', '67%'],
     'its numbers alone: no tier is shown in the game',
   );
   assert.deepEqual(labels(sheetOf(item({ kind: kind('head') }))), [

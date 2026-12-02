@@ -267,7 +267,7 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   `trim_of` makes of a player's worn gear), so a page and play agree to the bit; a test steps a fighter holding each
   weapon's stroke or trigger and holds the rates to it. Damage is a player's on a foe of level 0, half again as the
   room strikes a foe (`PLAYER_HARM`), before the Attack and the levels weigh it. A Melee loadout's: a diagonal blow's
-  damage, blows a second and the seconds a swing takes, how far the blow reaches from the feet to a body's middle, the
+  damage, blows a second and the seconds a swing takes, the weapon's own reach, the
   share of a blow its raised guard stops, the Grace it takes from a foe and the Grace a blow it lands mends. A Ranged
   one's: a quick shot's damage (half its aimed shot's) and a full draw's, how far its shot strikes whole, the seconds
   from one shot to the next (a pair of pistolets', once both have fired), shots a second (the tick a reload ends

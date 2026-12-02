@@ -124,7 +124,8 @@ table says, and bare fists reach 1.0 m for everyone ([[A Player's Melee Weapon R
   A press within half a second of a window left unused opens none, so mashing the button does not parry. After the
   window the guard blocks: a blade's guard covers 60 degrees either side, a shield's 80; a blade lets a fifth of the
   blow through, a shield a twentieth; the guard pays the blow's weight in Grace (a shield six tenths of it); a
-  player's guard is their loadout's Mitigation instead (above), and a blow it cannot pay for breaks it: the fighter is
+  player's guard is their loadout's Mitigation instead (above), its parry still as wide as a blade's or a shield's
+  whatever its Mitigation, and a blow it cannot pay for breaks it: the fighter is
   Felled, half the blow through. Guarding, a fighter moves at under half its pace. Iron blows and shots are never
   parried, iron blows never blocked, and shots blocked only by a shield.
 - **The dodge.** A press dodges: a low, fast hop (3 m/s up, 10 m/s along) the way the keys point, or straight back with

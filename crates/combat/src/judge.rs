@@ -8,7 +8,8 @@ use crate::shapes::{Shape, Telegraph, numbers};
 use crate::sight::{bearing, off};
 use crate::tuning::{
     BEHIND, COUNTER_DAMAGE, COUNTER_GRACE, COUNTER_TICKS, FELLED_THROUGH, FLINCH, GRACE_BEHIND, GRACE_IMMUNE,
-    GRACE_PER_WEIGHT, KNOCKED_DOWN, PARRIED, PUNISH_IRON, PUNISH_PERFECT, PUNISH_TAKEN, RIPOSTE_DAMAGE, STAGGER_TAKEN,
+    GRACE_PER_WEIGHT, GUARD_ARC, KNOCKED_DOWN, PARRIED, PUNISH_IRON, PUNISH_PERFECT, PUNISH_TAKEN, RIPOSTE_DAMAGE,
+    STAGGER_TAKEN,
 };
 
 /// What struck the blow.
@@ -167,22 +168,22 @@ pub fn judge(blow: &Blow, defender: &Fighter) -> Verdict {
         let (arc, chip, share) = defender.guard();
         let shield = defender.arms.off_hand == OffHand::Shield;
         let blockable = blow.blockable && (shield || !matches!(blow.kind, BlowKind::Shot(_)));
-        if off(defender.aim, toward) <= arc {
-            if window && blow.parryable {
-                return Verdict::Parried;
+        let facing = off(defender.aim, toward);
+        // A parry reads a blow at least as wide as a blade's guard: a loadout's Mitigation narrows only its block.
+        if window && blow.parryable && facing <= arc.max(GUARD_ARC) {
+            return Verdict::Parried;
+        }
+        if facing <= arc && blockable {
+            // A guard pays even just after a fell: the stretch after one keeps only blows that land from wearing
+            // it.
+            let worn = blow.guard * share * defender.trim.guard_grace;
+            if worn > 0.0 && worn >= defender.grace {
+                return Verdict::GuardBroken { damage: taken(defender, blow, behind) * FELLED_THROUGH };
             }
-            if blockable {
-                // A guard pays even just after a fell: the stretch after one keeps only blows that land from wearing
-                // it.
-                let worn = blow.guard * share * defender.trim.guard_grace;
-                if worn > 0.0 && worn >= defender.grace {
-                    return Verdict::GuardBroken { damage: taken(defender, blow, behind) * FELLED_THROUGH };
-                }
-                return Verdict::Blocked {
-                    damage: blow.damage * chip * blow.through * telegraphed(defender, blow) * by_health(defender),
-                    grace: worn,
-                };
-            }
+            return Verdict::Blocked {
+                damage: blow.damage * chip * blow.through * telegraphed(defender, blow) * by_health(defender),
+                grace: worn,
+            };
         }
     }
     Verdict::Hit { damage: taken(defender, blow, behind), grace: blow.grace * if behind { GRACE_BEHIND } else { 1.0 } }
