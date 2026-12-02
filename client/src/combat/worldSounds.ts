@@ -5,6 +5,9 @@
 import type { GlowLook } from '../elementGlow.ts';
 import type { FightEvent } from '../network/messages.ts';
 import { cracking } from '../player/animaPoses.ts';
+import { animaHolds } from '../player/animaShown.ts';
+import { SPELLS } from '../network/artMessages.ts';
+import { crackLands } from './animaHold.ts';
 import type { Placed } from '../player/figures.ts';
 import { ridersOf } from '../player/others.ts';
 import type { Fired } from '../rules/combatRules.ts';
@@ -336,7 +339,8 @@ export class WorldSounds {
         id: fight.player,
         view: own,
         at: walker.feet,
-        drawn: walker.drawn,
+        // The weapon put away while an Anima holds the hands, as others' is (`dressNow`).
+        drawn: walker.drawn && !animaHolds(own),
         statuses: own.statuses ?? {},
         alert: 0,
         voice: null,
@@ -388,6 +392,9 @@ export class WorldSounds {
       const lashing = cracking(statuses.lashes, view.action);
       const action = lashing ? null : actionCue(kept.action, view.action, view.arms, (cue) => this.rush(cue) / TICK_S);
       hear(action, at, id);
+      // The player's own crack is heard as its predicted blow lands; the room's word on it is not heard again.
+      if (own && crackLands(kept.action, view.action, statuses.lashes))
+        for (const cue of spellCues(SPELLS.crack, recorded)) hear(cue, at, id);
       if (voice && action?.startsWith('swing.')) hear(voiceCue(voice, 'attack', recorded), at, id);
       hear(air.cue, at, id);
       for (const cue of statusCues(kept.statuses, statuses)) hear(cue, at, id);
@@ -431,6 +438,7 @@ export class WorldSounds {
       const known = this.spells.has(id);
       this.spells.set(id, { kind: spell.kind, at: spell.at, age: spell.age, life: spell.life });
       if (known || spell.age > FRESH_TICKS) continue;
+      if (spell.kind === SPELLS.crack && spell.caster === fight.player) continue;
       if (isAnima(spell.kind)) {
         if (this.clock - (this.released.get(spell.caster) ?? -Infinity) < ONE_RELEASE_S) continue;
         this.released.set(spell.caster, this.clock);

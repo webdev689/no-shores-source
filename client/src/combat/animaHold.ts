@@ -2,7 +2,8 @@
 // each released by the room a set time after the input that cast it, holding its caster in its status from then.
 import arts from '../../../content/arts/arts.json' with { type: 'json' };
 import { SPELLS } from '../network/artMessages.ts';
-import { type FighterView, statusesOf, withStatus } from '../rules/fighters.ts';
+import { type Action, type FighterView, statusesOf, withStatus } from '../rules/fighters.ts';
+import { cracking } from '../player/animaPoses.ts';
 import { UNABLE } from './casting.ts';
 
 /** Ticks from the input carrying a cast to the room's release of it (`arts.json`'s cast), as the room counts them. */
@@ -83,3 +84,10 @@ export interface ForeseenFrom {
  *  staggered, down, drinking or dead (`casting.ts` `UNABLE`), nor to a rider. */
 export const releasedTo = (fighter: FighterView, mounted: boolean): boolean =>
   !mounted && !UNABLE.has(fighter.action.kind);
+
+/** Whether a crack's blow lands between two readings of a fighter's action, `before` and `after`, holding the Lashes
+ *  for `lashes` ticks after: a crack (`cracking`) past its strike now, and not past it before in the same swing. */
+export function crackLands(before: Action | undefined, after: Action | undefined, lashes: number | undefined): boolean {
+  if (after?.kind !== 'attack' || !cracking(lashes, after) || after.elapsed < after.strike) return false;
+  return before?.kind !== 'attack' || before.elapsed > after.elapsed || before.elapsed < after.strike;
+}
