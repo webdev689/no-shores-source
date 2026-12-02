@@ -46,9 +46,12 @@ export function columnRoom(width: number, height: number): number {
 }
 
 /** On a phone held sideways, the room between the top's buttons, all of them, and as far from the left edge, in a
- *  view `width` wide: the compass, level with them, never meets them. */
+ *  view `width` wide: the compass, level with them, never meets them, a letter at its end (half of which stands past
+ *  the strip, `LETTER_OVER`) a gap clear of them too. */
 const topsClear = (width: number, height: number): number =>
-  width - 2 * (PHONE_EDGE + topRowWidth(width, height) + GAP + safeSide());
+  width - 2 * (PHONE_EDGE + topRowWidth(width, height) + GAP + LETTER_OVER + safeSide());
+/** How far a compass letter at the strip's end stands past it: half of NE or NW, CSS px. */
+const LETTER_OVER = 8;
 
 /** The compass's width in a view `width` wide, its column zoomed `zoom` times, in the view's own pixels. */
 export const compassWidth = (width: number, zoom = 1, height = 0): number =>

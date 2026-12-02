@@ -284,3 +284,33 @@ test("a gate's and the deck's offers are plates where the use prompt stands, off
           }
       }
   }));
+
+test("sideways the compass's letters stand a gap clear of the top's buttons, on every small phone, insets or none", () =>
+  onPhone(() => {
+    for (const [width, height] of [
+      [640, 360],
+      [780, 360],
+      [844, 390],
+      [667, 375],
+    ] as const)
+      for (const side of [0, 47]) {
+        PHONE.safe = { top: 0, right: side, bottom: side ? 21 : 0, left: side };
+        const ui = laid((drawn) => phoneOver(drawn, { fight: false, dead: false, use: false }), width, height);
+        const compass = ui.laid.find((each) => each.node.id === 'fight-compass');
+        // On a view under 700 with an iPhone's insets there is no room for it: it gives way to the top's buttons.
+        if (!compass && width < 700 && side === 47) continue;
+        assert.ok(compass, `${width}x${height} side ${side}: the compass stands`);
+        const letters = ui.laid.filter((each) => {
+          for (let up = each.parent; up; up = up.parent) if (up === compass) return !!each.node.text;
+          return false;
+        });
+        const tops = ['phone:menu', 'phone:map', 'phone:chat', 'phone:horse', 'phone:leave']
+          .map((id) => ui.boxOf(id))
+          .filter((box) => !!box);
+        for (const letter of letters)
+          for (const top of tops) {
+            const grown = { x: top.x - 7, y: top.y - 7, width: top.width + 14, height: top.height + 14 };
+            assert.ok(!meets(letter.box, grown), `${width}x${height} side ${side}: a letter at ${letter.box.x}`);
+          }
+      }
+  }));

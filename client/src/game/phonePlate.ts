@@ -85,7 +85,7 @@ export function plateNode(
     alignX: 'center',
     alignY: 'center',
     gap: 8,
-    padding: [6, Math.round(tall / 2) - 4],
+    padding: [6, 14],
     picture: platePicture(look.lit ?? false, look.share ?? null, look.look),
     children: [...children],
   };

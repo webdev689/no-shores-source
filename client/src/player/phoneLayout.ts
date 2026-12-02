@@ -31,6 +31,9 @@ const FOOT_LIFT = 8;
 /** `value` up to the next step. */
 const stepped = (value: number): number => Math.ceil(value / STEP) * STEP;
 
+/** The target's plate's share of the compass's column (`PLATES.boss.share`, `plus/barLayout.ts`). */
+export const TARGET_SHARE = 0.76;
+
 /** A box on the view, CSS pixels from its top left. */
 export interface Spot {
   readonly x: number;
@@ -212,8 +215,10 @@ export function railOf(
   const safe = insets();
   const [top, right] = [PHONE_EDGE + topSide(width, height) + GAP + safe.top, PHONE_EDGE + safe.side];
   if (upright(width, height)) return { right, top, width: Math.floor(width / 2 - PHONE_EDGE - right), left };
-  // Sideways right of the target's plate (340 at most) under the compass.
-  return { right, top, width: Math.min(264, Math.floor(width / 2 - 170 - PHONE_EDGE - right)), left };
+  // Sideways right of the target's plate under the compass, a gap clear of it: the plate as wide as the fight's display
+  // lays it, its share of the compass's column (60% of the view's width), 340 at most.
+  const plate = Math.min(340, TARGET_SHARE * Math.round(width * 0.6));
+  return { right, top, width: Math.min(264, Math.floor(width / 2 - plate / 2 - GAP - right)), left };
 }
 
 /** Where the weapons' rows stand, their right edge's inset and their foot's over the view's foot: over the arc
@@ -226,7 +231,7 @@ export function weaponsOf(
   const [arc, safe] = [arcOf(width, height, false).box, insets()];
   return upright(width, height)
     ? { right: PHONE_EDGE + safe.side, foot: height - arc.y + GAP, left }
-    : { right: width - arc.x + GAP, foot: PHONE_EDGE + safe.bottom, left };
+    : { right: Math.round(width - arc.x + GAP), foot: PHONE_EDGE + safe.bottom, left };
 }
 
 /** Where the use prompt's foot stands over the view's foot, its outer edge across and its widest: upright in the
@@ -247,7 +252,7 @@ export function promptOf(
       }
     : {
         foot: PHONE_EDGE + safe.bottom + weaponsTall(width, height) + GAP,
-        edge: arc.x - GAP,
+        edge: Math.round(arc.x - GAP),
         most: arc.x - GAP - (zone.x + zone.width + GAP),
       };
   return left ? { ...laid, edge: width - laid.edge } : laid;

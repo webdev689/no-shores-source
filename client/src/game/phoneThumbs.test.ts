@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { PHONE } from '../player/phone.ts';
-import { clearOfStick, topButtonsOf } from '../player/phoneLayout.ts';
+import { clearOfStick, railOf, TARGET_SHARE, topButtonsOf } from '../player/phoneLayout.ts';
+import { PLATES } from '../plus/barLayout.ts';
+import { phoneOver } from './phoneShots.ts';
+import { PROMPT_ID } from './usePrompt.ts';
+import { weaponRowId } from '../combat/weapons.ts';
+import { MELEE } from '../player/gear.ts';
 import { NO_TOUCH } from '../player/touch.ts';
 import type { Node } from '../ui/node.ts';
 import { GestureMarks } from './phoneGestures.ts';
@@ -106,3 +111,45 @@ test("a finger held in a sea fight leaves its hold's ring where it holds, as on 
   marks.frame(NO_TOUCH, 'fight', 0.4);
   assert.equal(marks.nodes().length, 0, 'gone as the finger lifts');
 });
+
+test("sideways the column at the right stands a gap clear of the target's plate, wide enough for a step's words", () =>
+  onPhone(() => {
+    assert.equal(TARGET_SHARE, PLATES.boss.share, "the plate's share as the fight's display lays it");
+    for (const [width, height] of [
+      [640, 360],
+      [844, 390],
+    ] as const) {
+      const ui = laid((drawn) => phoneOver(drawn, { fight: true, dead: false, use: false }), width, height);
+      const [rail, target] = [ui.boxOf('hud:rail'), ui.boxOf('fight-target')];
+      assert.ok(target, `${width}x${height}: the target stands`);
+      if (rail)
+        assert.ok(rail.x >= target.x + target.width + 8 - 3, `${width}x${height}: the column clear of the plate`);
+      assert.ok(railOf(width, height).width >= 150, `${width}x${height}: ${railOf(width, height).width} wide`);
+    }
+  }));
+
+test("the use prompt is a finger's height, its words balanced, its outer edge on the weapon cards'", () =>
+  onPhone(() => {
+    for (const [width, height] of [
+      [390, 844],
+      [360, 640],
+      [844, 390],
+      [640, 360],
+    ] as const) {
+      const where = `${width}x${height}`;
+      const ui = laid((drawn) => phoneOver(drawn, { fight: false, dead: false, use: true }), width, height);
+      const prompt = ui.laid.find((each) => each.node.id === PROMPT_ID);
+      assert.ok(prompt, `${where}: the prompt stands`);
+      assert.ok(prompt.box.height >= 44, `${where}: ${prompt.box.height} tall`);
+      // Its words balanced (`balance`): measured on the real face in the atlas's pictures, the tests' stand-in face
+      // being wider than Pixelify.
+      assert.ok(
+        ui.laid.some((each) => each.node.text?.balance && each.node.text.words === 'Speak with the Quartermaster'),
+        `${where}: balanced`,
+      );
+      const cards = ui.boxOf(weaponRowId(MELEE));
+      assert.ok(cards, `${where}: the weapon cards stand`);
+      const [edge, cardsEdge] = [prompt.box.x + prompt.box.width, cards.x + cards.width];
+      assert.ok(Math.abs(edge - cardsEdge) < 1, `${where}: one right edge (${edge}, ${cardsEdge})`);
+    }
+  }));

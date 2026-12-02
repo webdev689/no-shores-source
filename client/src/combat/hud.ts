@@ -47,6 +47,8 @@ const IRON_NEAR_M = 12;
 const FLASH_SECONDS = 0.45;
 /** A view shorter than this (CSS pixels at its zoom) takes the public banner short, clear of the crosshair. */
 const SHORT_VIEW = 480;
+/** The narrowest compass laid, CSS px: one narrower would hold no more than its N. */
+const COMPASS_LEAST = 64;
 /** How far inside the canvas's edge an arrow to a foe off the screen stands, in CSS pixels; and how far clear of the
  *  vitals or the Arts and weapons it stands where it would fall on them: half an arrow and a little more. */
 const ARROW_INSET = 28;
@@ -435,18 +437,20 @@ export class Hud {
       width: 'grow',
       float: { to: 'screen', y: compassTop, z: 1 },
       children: [
-        this.heading !== null && {
-          ...compassNode(
-            compassWidth(this.view.width, zoom, this.view.height),
-            this.heading,
-            zoom,
-            this.places.from,
-            [],
-            this.quest?.at ?? null,
-            { marks: this.places.marks, time: this.time },
-          ),
-          id: 'fight-compass',
-        },
+        // On a phone too narrow to hold it between the vitals and the top's buttons, it gives way to them.
+        this.heading !== null &&
+          compassWidth(this.view.width, zoom, this.view.height) >= COMPASS_LEAST && {
+            ...compassNode(
+              compassWidth(this.view.width, zoom, this.view.height),
+              this.heading,
+              zoom,
+              this.places.from,
+              [],
+              this.quest?.at ?? null,
+              { marks: this.places.marks, time: this.time },
+            ),
+            id: 'fight-compass',
+          },
         // Under the compass, over the boss bar and the target's plate, so neither ever stands on it.
         banner && !inColumn && { ...banner, id: 'fight-banner' },
         inColumn && banner,
