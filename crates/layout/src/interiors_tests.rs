@@ -60,7 +60,7 @@ fn a_tall_room_is_lined_over_a_lower_room_beside_it_and_open_into_it_below() {
     };
     let plan = rooms_of(&measure).expect("a plan");
     let mut built = Built::default();
-    line(&Frame { origin: [0.0; 3], cosine: 1.0, sine: 0.0 }, &plan, &[], &mut built);
+    line(&Frame { origin: [0.0; 3], cosine: 1.0, sine: 0.0, turn: 0.0 }, &plan, &[], &mut built);
     // The tall room's lining on the shared side, x 4 m, inside it.
     let shared: Vec<[f64; 6]> = built
         .solids
@@ -75,13 +75,13 @@ fn a_tall_room_is_lined_over_a_lower_room_beside_it_and_open_into_it_below() {
 
 #[test]
 fn a_quarter_turned_frame_takes_the_plan_s_forward_to_the_east() {
-    let frame = Frame { origin: [100.0, 200.0, 0.0], cosine: 0.0, sine: 1.0 };
+    let frame = Frame { origin: [100.0, 200.0, 0.0], cosine: 0.0, sine: 1.0, turn: 0.0 };
     assert_eq!(frame.world(0.0, 1.0), [101.0, 200.0]);
 }
 
 #[test]
 fn a_rooms_ceiling_is_a_box_a_body_meets_over_it_to_its_outer_faces_so_no_rain_falls_in_it() {
-    let frame = Frame { origin: [10.0, 20.0, 1.0], cosine: 1.0, sine: 0.0 };
+    let frame = Frame { origin: [10.0, 20.0, 1.0], cosine: 1.0, sine: 0.0, turn: 0.0 };
     let one = room(3.2);
     let mut built = Built::default();
     lay_floors(&frame, &one, &[0.0], None, 0.07, &mut built);
