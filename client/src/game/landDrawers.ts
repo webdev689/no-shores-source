@@ -44,6 +44,10 @@ export interface LandDrawers {
   release(): void;
 }
 
+/** How many times a port city's tier distances the layouts' city changes tiers at: its props and buildings stand
+ *  whole to 1.4 km, not 700 m, as a patrol zone's few pieces stand far apart across open land, where a hulk or a ruin
+ *  fading in at 600 m is seen to. */
+const LAYOUT_TIER_SCALE = 2;
 /** How far round the eye layouts are drawn, metres, and how far the eye moves before they are gathered again. */
 const LAYOUT_REACH_M = 4000;
 const LAYOUT_REGATHER_M = 1500;
@@ -69,7 +73,7 @@ function layoutDrawer(
   planted: (tileX: number, tileY: number) => readonly Planted[];
   release(): void;
 } {
-  const view = new CityView(gpu);
+  const view = new CityView(gpu, undefined, LAYOUT_TIER_SCALE);
   const breaks = new PatrolBreakablesView(gpu, ground);
   let [tables, coming] = [null as CityTables | null, true];
   let planted = plantedOf([], TILE_M);

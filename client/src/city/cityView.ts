@@ -126,7 +126,8 @@ export class CityView implements CityDrawer {
   private building: Building | null = null;
   private seen: Seen | null = null;
   /** What a frame selects, laid into lists the view keeps, and its terms, written afresh each frame. */
-  private readonly selector = new CitySelector();
+  private readonly selector: CitySelector;
+  private readonly tierScale: number;
   private readonly uniforms = new Float32Array(VIEW_BYTES / 4);
   private readonly solidRunList: Range[] = [];
   private onPainted: () => void = () => {};
@@ -140,8 +141,12 @@ export class CityView implements CityDrawer {
   /** The size a ruin's wrecks are drawn at now (the ships': larger at sea, true size on foot), its crust's too. */
   private readonly wreckScale: () => number;
 
-  constructor(gpu: Gpu, wreckScale: () => number = () => 1) {
+  /** `tierScale`: how many times the tiers' distances its models stand whole and its buildings turn to masses and
+   *  hulls at; 1 for a port city's crowded blocks, more for the layouts' few pieces seen across open land. */
+  constructor(gpu: Gpu, wreckScale: () => number = () => 1, tierScale = 1) {
     this.gpu = gpu;
+    this.tierScale = tierScale;
+    this.selector = new CitySelector(tierScale);
     this.pipelines = cityPipelines(gpu);
     // The props' surfaces every city wears, made once with the view, not with a city it lets go.
     surfacesOf(gpu);
@@ -419,6 +424,7 @@ export class CityView implements CityDrawer {
     uniforms[23] = data.ruined ? 1 : 0;
     uniforms[24] = hourOf(SKY_NOW.current.worldS);
     uniforms[25] = drawn.pools ? 1 : 0;
+    uniforms[26] = this.tierScale;
     if (drawn.pools) uniforms.set(drawn.pools, 28);
     this.lastEye = shot.eye;
     this.gpu.device.queue.writeBuffer(drawn.view, 0, uniforms);

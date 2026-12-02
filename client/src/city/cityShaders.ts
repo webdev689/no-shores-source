@@ -48,7 +48,8 @@ struct View {
   eye: vec4f,
   // the ground's tiles: the grid's north-west corner from the city's middle, and the tiles a row; and 1 in a ruin
   grid: vec4f,
-  // the world's hour (0 to 24), and 1 where the city is lit at night
+  // the world's hour (0 to 24), 1 where the city is lit at night, and how many times the tiers' distances its tiers
+  // change at (0 read as 1, for a view that writes none)
   night: vec4f,
   // the light map's north-west corner from the city's middle, and the metres it covers east and south
   pools: vec4f,
@@ -102,7 +103,7 @@ fn clip_of(point: vec3f) -> vec4f {
 
 // How far a cell has turned from whole to masses, and from masses to hulls, by the eye's distance to its middle.
 fn fades_of(cell: u32) -> vec2f {
-  let distance = length(cell_table[cell].xyz - view.eye.xyz);
+  let distance = length(cell_table[cell].xyz - view.eye.xyz) / select(1.0, view.night.z, view.night.z > 0.0);
   return vec2f(
     clamp((distance - ${NEAR_M - NEAR_BAND_M}.0) / ${NEAR_BAND_M}.0, 0.0, 1.0),
     clamp((distance - ${FAR_M - FAR_BAND_M}.0) / ${FAR_BAND_M}.0, 0.0, 1.0),

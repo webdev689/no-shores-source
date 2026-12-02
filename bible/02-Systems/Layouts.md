@@ -627,7 +627,10 @@ does nothing.
 ## In the browser
 
 The game draws the layouts within 4 km of the eye with the city layer ([[Cities]]), gathered again once the eye has
-moved 1.5 km: a plan of placed pieces (each building and prop where its layout stood it, a building walked into with
+moved 1.5 km, its tiers at twice a port city's distances, so a piece stands whole to 1.4 km across open land, not
+700 m, and a building turns to its masses only past that ([[The Patrol Zone's Drawing Faults Are Fixed]]); it is
+built once the modules its solids stand have come, not every module the world has ([[Modules]]): a plan of placed
+pieces (each building and prop where its layout stood it, a building walked into with
 its doorways open) and solids (plinths, set pieces, great works, rock, rooms), on a grid of cells just large enough
 to hold them, with no plates. Their lights are the city's ([[Cities]], `cityLights.ts`): a camp's, a watchtower's and
 a brazier's fire burns on its coals and casts its light, a post's lantern and the lighthouse's lantern room glow
