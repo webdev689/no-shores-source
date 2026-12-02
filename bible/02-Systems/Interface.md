@@ -1227,10 +1227,12 @@ Playlist ("An Elite Dungeon drawn as it starts · Foes at level 32"), the Elite 
 place and its foes' level), and the Breach at Normal and at Hard ("From the gate in a copy of <zone> of its own",
 the Saltgrass Downs' name as the world gives it), named from the rules (`testRuns.ts`, from `activities_json` and
 `room_breach`); then, for each story mission, live or not ([[Mission 1 Plays in the Test Room Before It Ships Live]]),
-three: "<mission> · The whole mission" ("From Kerra's call in Overlook to Thule's orders", "· Not yet live" while it is
-not), "<mission> · The introduction" ("Her telling of the world, alone") and "<mission> · The caves" ("From the way down
-to <its boss>'s fall"). Each of the three is a walk of the story (`storyWalk.ts`): from Overlook's test copy at the
-story's first task, the same marked `#reel`, or the mission's test run at its way down. While a walk runs, every place
+its own: "<mission> · The whole mission" ("From Kerra's call in Overlook to Thule's orders", or "to setting sail" for
+one laid on land, "· Not yet live" while it is not), the first's "<mission> · The introduction" ("Her telling of the
+world, alone"), and "<mission> · The caves" ("From the way down to <its boss>'s fall"), or for one laid on land "·
+The harbour" ("From the way over to <its boss>'s duel"). Each is a walk of the story (`storyWalk.ts`): from Overlook's
+test copy at its story quest's first task, the same marked `#reel`, or the mission's test run at its way in, a task
+counted along every story quest's (`storyIndex`). While a walk runs, every place
 on the story's way the page goes to is its test copy at the task the room last told (`nodeAddress`, the mission's mouth
 in `dungeonTrips`), and leaving goes on along the story's way (Overlook to the mission's patrol zone at its landing, the
 zone back to Overlook), never out to sea; the walk ends where the story is done, and back in the Test Room. A walk

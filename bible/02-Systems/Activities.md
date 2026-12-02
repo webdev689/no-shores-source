@@ -535,7 +535,8 @@ The owner's decision is [[Developers Launch Activities From a Test Room, in Max 
     test").
   - a story mission's: `node-<zone>--<mission id>--test-<instance>` at Normal, its run's test whether the mission is
     live or not;
-  - a copy on the story's way, naming the task of the file's story its test character begins at before its instance
+  - a copy on the story's way, naming the task of the file's story its test character begins at before its instance,
+    counted along every story quest's tasks one after another, those before it done
     ([[Mission 1 Plays in the Test Room Before It Ships Live]]): Overlook's,
     `node-overlook-social--story-<task>--test-<instance>`, a mission's patrol zone's,
     `node-<zone>--story-<task>--test-<instance>`, or a mission's run,

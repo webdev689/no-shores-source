@@ -18,7 +18,7 @@ Everything below is Claude's, and the owner may change any of it.
 | Two at once | The story is walked beside the house's road: one story quest at a time, from the pledge, each counting what the player does |
 | The tracker | The road stays the quest tracked until the player makes the story the active quest, so an Art is not skipped on the way in |
 | Her name | Kerra Penrose speaks under her name from this mission on, in the stranger's voice and a lighter shade of her colour (each speaker's colour is its own); before it she is the stranger still |
-| What the story holds | A story quest is every house's, offered by no keeper, with no varied step, lesson or keeper's gift; those stay the houses' roads' |
+| What the story holds | A story quest is every house's, offered by no keeper, with no lesson of riding or using and no keeper's gift; those stay the houses' roads'. It may hold a varied step and setting sail, as the second mission does |
 | Its clear | A story quest is one mission, so it pays one mission's clear, at its end, not one for each task as a road does |
 | Its piece | A story's reward may give a piece of gear, of an armour's or a weapon's kind and any rarity but Atheric, at the player's level, once a character |
 | Its card | The story's card stands in the Journal beside the road's, at its task, and its steps are noticed at the foot of the screen as a road's are |

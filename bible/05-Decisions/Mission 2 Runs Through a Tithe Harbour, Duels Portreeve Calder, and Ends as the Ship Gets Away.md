@@ -174,7 +174,8 @@ Asked whether its work goes into the first mission's pull request or one of its 
   player's helmsman.**
 - **Finishing it gives a piece of gear and Aurem**, as the first mission does.
 - **The rest of its details are Claude's to build**: the lines spoken, the foes in each fight, the harbour's layout and
-  Calder's attacks. Claude's choices go in a note of Claude's calls, each the owner's to change.
+  Calder's attacks. Claude's choices go in a note of Claude's calls, each the owner's to change
+  ([[Mission 2 as Claude Builds It]]).
 - **It ships live with the first mission**: until then it plays in the Test Room, as the first mission does
   ([[Mission 1 Plays in the Test Room Before It Ships Live]]).
 

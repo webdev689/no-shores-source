@@ -99,7 +99,7 @@ code:
   - content/arts/arts.json
   - content/quests/missions.json
   - server/roomNames.ts
-  - content/story/underDowns.json
+  - content/story/actOne.json
   - client/src/game/reels/reelPlayer.ts
   - client/src/game/quests/waypoint.ts
   - crates/protocol/gear.fbs
@@ -185,8 +185,13 @@ run (`roomNames.ts`). The road's lane never walks a story quest. Both lanes
 are told of everything the player does, so one kill may count for the road and the story at once, and a keeper's word
 is answered when a talk goal of either asks it.
 
-A story quest is every house's (`faction` 0), offered by no keeper, and holds no varied step, no lesson (`ride`, `sail`,
-`use`) and no keeper's gift, the first horse or the ship: those stay the roads'. The file is refused otherwise. It pays
+A story quest is every house's (`faction` 0), offered by no keeper, and holds no lesson of riding or using (`ride`,
+`use`) and no keeper's gift, the first horse or the ship: those stay the roads'. The file is refused otherwise. It may
+hold a varied step (the second mission's porter, followed unseen on its run) and setting sail (`sail`, its end). Its
+step runs in a room as a road's does, the road's first where both lanes want one here; its failures are sent apart
+(`story_fails`), with its figure, so the page tells them under the story's card and never the road's. A tail's `alarm`
+is the foes a figure that notices the player raises: they stand round it and come at the player, it waits while they
+stand, then walks on noticing no more. It pays
 one mission's clear, at its end, not one a task. A task's reward may give a piece of gear (`piece`: `kind` an armour's
 or a weapon's, `rarity` any but Atheric), any quest's but never a goal's: made at the player's level with its traits
 rolled, carried, else in the vault, else posted, and kept given by `quest/task` beside the keepers' gifts, so it is
@@ -205,7 +210,7 @@ a notice and no piece carried.
 ### Under the Downs
 
 The file's story quest is `under-the-downs`, appended last: Act One's first mission (its lines in
-`content/story/underDowns.json`, Claude's calls in [[Mission 1 as Claude Builds It]], "The story quest"). Its tasks, in
+`content/story/actOne.json`, Claude's calls in [[Mission 1 as Claude Builds It]], "The story quest"). Its tasks, in
 order:
 
 1. **Hear the stranger out**: a `talk` with the stranger, its scene `kerraCheck`, which is her talk: her greeting, the
