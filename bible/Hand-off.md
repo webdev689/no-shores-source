@@ -23,7 +23,6 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
   crack
 - #349 Record how a phone plays: a thumb stick, a tap to swing and a swipe to dodge
 - #351 Record the owner's weapon stat tiers and their 72 picks
-- #353 The patrol zone draws whole as you arrive and the Saltgrass Downs gets its design pass toward Destiny 2's EDZ
 
 ## Built
 
@@ -285,6 +284,10 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **The nightly's whole Rust sweep fails on `main` since #351** (run on 36b0c440, 2 December): of 1,257 foes a
+  player strikes across every dungeon, one stood unanswering
+  (`dungeon_room::answer_tests::every_foe_of_every_dungeon_a_player_strikes_answers_them`: sanctum-11's Brute 21 at
+  36.8, 120.0, struck by a Shot). The cause is unchecked; #351 changed how each weapon fights.
 - **Left by the Downs' design pass (#353)**, found by its audits and not yet done, each the owner's to order: the
   meadow is as light under the groves as in the open, and its tufts grow through boulders and trunks (its growth
   checks the ground, never the tall plants); past the near shadow map's 225 m a tree lays no shade but its contact
