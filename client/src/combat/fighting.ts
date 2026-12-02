@@ -10,8 +10,8 @@ import type { RoomLink, Snapshot } from '../network/roomConnection.ts';
 import type { CombatRules, Fired, Glanced } from '../rules/combatRules.ts';
 import { BODY_FLOATS, type Body, type Controls, type MovementRules, bodyOf } from '../rules/movementRules.ts';
 import { type FighterView, fighterView, glanceFrom, glanceView, intentOf, trimmed } from '../rules/fighters.ts';
-import { type Foreseen, type TakesHold, foreseenHold, heardHold, heldBy, releasedTo } from './animaHold.ts';
-import { statusesOf } from '../rules/fighters.ts';
+import { type TakesHold, heldBy } from './animaHold.ts';
+import { OwnAnima } from './ownAnima.ts';
 import { ACTION_AT, ARMS_AT, BLOWS_AT, MISSED_PARRY_AT } from '../rules/fighters.ts';
 import type { AbilityState } from './abilityBar.ts';
 import { animaOf } from './animaMoment.ts';
@@ -146,10 +146,7 @@ export class Fighting {
   castSent: { readonly spell: number; readonly tick: number } | null = null;
   /** A sent Anima that takes the hands, from the tick it holds them until the room's word on its release input shows
    *  whether it did; `released` once the page has seen its fighter able to take it at the release. */
-  private takingHold: Foreseen | null = null;
-  /** The room tick the player's own Anima was last seen ending, and whether the last snapshot held one out. */
-  private animaEnded = 0;
-  private animaSeen = false;
+  private anima = new OwnAnima();
   private shotsReceived: FlyingShot[] = [];
 
   constructor(rules: CombatRules, link: RoomLink) {
@@ -168,7 +165,7 @@ export class Fighting {
     [this.prediction, this.fighter, this.seen, this.view, this.sentDress] = [new Prediction(), null, 0n, [], ''];
     this.sentLately = [];
     [this.castQueued, this.castSent, this.artsTaken, this.artsAt] = [null, null, null, 0];
-    [this.takingHold, this.animaEnded, this.animaSeen] = [null, 0, false];
+    this.anima = new OwnAnima();
     this.foes.clear();
     this.spared.clear();
     this.others.clear();
@@ -235,13 +232,10 @@ export class Fighting {
    *  time left of the player's own Anima while it goes with them. */
   get abilities(): AbilityState | null {
     const spell = this.ownAnima();
-    const taking = this.takingHold?.released ? this.takingHold : null;
     // Out as the room's snapshots hold it, or from the release the page foresees before their word comes.
-    const out = spell
-      ? 1 - spell.age / Math.max(1, spell.life)
-      : taking && 1 - (this.roomTick + this.ahead - taking.from) / Math.max(1, taking.ticks);
+    const out = spell ? 1 - spell.age / Math.max(1, spell.life) : this.anima.foreseenOut(this.roomTick + this.ahead);
     // The room charges no Anima while one is out: it runs on from the last one's end.
-    const state = abilitiesAt(this.artsTaken, this.artsAt, this.roomTick, this.animaEnded);
+    const state = abilitiesAt(this.artsTaken, this.artsAt, this.roomTick, this.anima.ended);
     if (!state || out === null) return state;
     // Released, the Anima is spent; a horde's lent Art is full again at once.
     return { ...state, animaShare: state.unbounded ? state.animaShare : 0, out: Math.min(1, Math.max(0, out)) };
@@ -350,14 +344,7 @@ export class Fighting {
     const arms = this.bearing ? 0 : held;
     this.ahead += 1;
     const stepAt = Number(this.seen) + this.ahead;
-    let taking = this.takingHold;
-    // At the release the room lets go an Anima its fighter cannot take (staggered, drinking, a rider...): so does the
-    // page, by its fighter as predicted then.
-    if (taking && !taking.released && stepAt >= taking.from) {
-      const able = releasedTo(fighterView(this.fighter), controls.mounted);
-      taking = this.takingHold = able ? { ...taking, released: true } : null;
-    }
-    const holds = taking?.released ? taking : null;
+    const holds = this.anima.holdsAt(stepAt, this.fighter, controls.mounted);
     const asked: Asked = { intent, view, arms, tick: stepAt, fired: null, foresaw: false, holds };
     const sequence = this.prediction.next(asked);
     // Rejoining, the link sends nothing: what is asked then waits for the first input the new room takes.
@@ -370,8 +357,7 @@ export class Fighting {
       const share = this.abilities?.animaShare ?? 0;
       const [grounds, levels] = [this.castGrounds, this.link.artLevels];
       const from = { grounds, arts: this.artsTaken?.art, share, levels, tick: stepAt, sequence };
-      const foreseen = foreseenHold(cast.spell, from);
-      if (foreseen) this.takingHold = foreseen;
+      this.anima.sent(cast.spell, from);
     }
     const parts = {
       intent,
@@ -460,10 +446,7 @@ export class Fighting {
         this.standing = seen.standing;
         // The room's word past the release says whether the Anima took hold: no input is held to it after, replayed
         // or new.
-        const taking = this.takingHold;
-        const held = taking ? (statusesOf(whole)[taking.status] ?? 0) : 0;
-        if (taking) this.takingHold = heardHold(taking, Number(snapshot.tick), seen.acknowledged, held);
-        const holding = this.takingHold !== null;
+        const holding = this.anima.heard(Number(snapshot.tick), seen.acknowledged, whole);
         const dead = seen.standing.kind === 'dead';
         this.fighter = this.prediction.corrected(whole, seen.acknowledged, (fighter, asked) => {
           // The room took every input after a death as the body lying, whatever the input asked.
@@ -504,10 +487,7 @@ export class Fighting {
     for (const id of this.foes.keys()) if (!present.has(id)) this.foes.delete(id);
     this.view = view;
     this.spells.take(snapshot.spells);
-    // The room sends no word as an Anima ends: its end is the first snapshot without it.
-    const animaOut = this.ownAnima() !== undefined;
-    if (this.animaSeen && !animaOut) this.animaEnded = this.roomTick;
-    this.animaSeen = animaOut;
+    this.anima.seenOut(this.ownAnima() !== undefined, this.roomTick);
     // The room's word on the Arts holds from the snapshot it came with: a share runs on from that tick.
     if (this.link.arts && this.link.arts !== this.artsTaken)
       [this.artsTaken, this.artsAt] = [this.link.arts, this.roomTick];
