@@ -37,13 +37,15 @@ export interface Seen {
  *  buzzes, whether it is laid for the left hand (the stick on the right, the buttons on the left), whether its
  *  buttons are large, and how far back its camera stands held upright, metres. The screen's safe area with them
  *  (`safe`, `ui/safeArea.ts`): how far in from each edge nothing the phone draws stands, for a notch, a cut-out,
- *  rounded corners or the home bar, CSS px. */
+ *  rounded corners or the home bar, CSS px; and how many of the interface's pixels a CSS pixel takes (`inward`, set
+ *  as the interface lays its thumbs' presses, `game/drawnInterface.ts`). */
 export const PHONE: {
   on: boolean;
   upright: boolean;
   width: number;
   height: number;
   safe: { top: number; right: number; bottom: number; left: number };
+  inward: number;
   shot: Seen | null;
   buzz: boolean;
   left: boolean;
@@ -55,6 +57,7 @@ export const PHONE: {
   width: 0,
   height: 0,
   safe: { top: 0, right: 0, bottom: 0, left: 0 },
+  inward: 1,
   shot: null,
   buzz: true,
   left: false,

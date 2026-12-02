@@ -6,7 +6,7 @@
 import { COMPASS } from '../plus/compass.ts';
 import { CORNER, tipOf, VITAL_SIZES } from '../plus/barFrame.ts';
 import { PHONE } from '../player/phone.ts';
-import { GAP, PHONE_EDGE, TOP_BUTTON, TOP_MOST_WIDTH, TOP_ROW_WIDTH, unitOf } from '../player/phoneLayout.ts';
+import { GAP, PHONE_EDGE, safeOf, TOP_BUTTON, TOP_MOST_WIDTH, TOP_ROW_WIDTH, unitOf } from '../player/phoneLayout.ts';
 
 /** The least view that takes the larger step, and the least that doubles the first. */
 export const WIDE = { width: 1500, height: 900 } as const;
@@ -49,7 +49,8 @@ export function columnRoom(width: number, height: number): number {
 
 /** On a phone held sideways, the room between the top's buttons, all of them, and as far from the left edge, in a
  *  view `width` wide: the compass, level with them, never meets them. */
-const topsClear = (width: number): number => width - 2 * (phoneSide() + TOP_MOST_WIDTH + GAP) * phoneUnit(width);
+const topsClear = (width: number): number =>
+  width - 2 * ((PHONE_EDGE + TOP_MOST_WIDTH + GAP) * phoneUnit(width) + safeSide());
 
 /** How many of a view's pixels, `width` of them across, a phone's buttons take to a CSS pixel (`unitOf`). */
 const phoneUnit = (width: number): number => unitOf(PHONE.width > 0 ? width / PHONE.width : 1);
@@ -69,11 +70,11 @@ export function vitalsDepth(wide: boolean): number {
   return vitalsTop() + sizes.health + sizes.grace + sizes.drinks + sizes.gap * 3 + sizes.buffs;
 }
 
-/** Where the vitals' top stands, at their own size: on a phone under the safe area's top (`PHONE.safe`). */
-export const vitalsTop = (): number => CORNER.top + (PHONE.on ? PHONE.safe.top : 0);
+/** Where the vitals' top stands, at their own size: on a phone under the safe area's top (`safeOf`). */
+export const vitalsTop = (): number => CORNER.top + safeOf().top;
 
-/** How far in from either side the safe area stands on a phone (`PHONE.safe`, its larger side); 0 elsewhere. */
-export const safeSide = (): number => (PHONE.on ? Math.max(PHONE.safe.left, PHONE.safe.right) : 0);
+/** How far in from either side the safe area stands on a phone (`safeOf`, its larger side); 0 elsewhere. */
+export const safeSide = (): number => safeOf().side;
 
 /** How far in from the left edge a phone's vitals stand, past the safe area's side. */
 export const phoneSide = (): number => PHONE_EDGE + safeSide();
@@ -85,8 +86,8 @@ export function hudLayout(width: number, height: number): HudLayout {
   if (PHONE.on && height >= width) {
     const unit = phoneUnit(width);
     const side = phoneSide() - PHONE_EDGE;
-    const length = Math.round(width - (TOP_ROW_WIDTH + PHONE_EDGE + side) * unit - 2 * PHONE_EDGE - side - 2 * GAP);
-    const compassTop = Math.max(vitalsDepth(false), (PHONE_EDGE + TOP_BUTTON + GAP + PHONE.safe.top) * unit);
+    const length = Math.round(width - (TOP_ROW_WIDTH + PHONE_EDGE) * unit - 2 * side - 2 * PHONE_EDGE - 2 * GAP);
+    const compassTop = Math.max(vitalsDepth(false), (PHONE_EDGE + TOP_BUTTON + GAP) * unit + safeOf().top);
     return { wide: false, zoom: 1, length, stacked: true, compassTop };
   }
   const zoom = width >= DOUBLE.width && height >= DOUBLE.height ? 2 : 1;

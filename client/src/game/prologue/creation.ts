@@ -16,6 +16,7 @@ import { lineHeight } from '../../ui/text.ts';
 import { ACCOUNT_CHANGED } from '../gearScreen.ts';
 import { header, keycap } from '../hudParts.ts';
 import { PHONE } from '../../player/phone.ts';
+import { safeOf } from '../../player/phoneLayout.ts';
 import {
   type AccountAsk,
   type AccountOutcome,
@@ -128,8 +129,8 @@ export function windowNode(ui: Interface, title: string, body: readonly Child[],
   const wide = wideIn(ui);
   const tall = height >= width;
   const across = Math.round(width * 0.04);
-  // A phone's stands inside the screen's safe area (`PHONE.safe`).
-  const safe = PHONE.on ? PHONE.safe : { top: 0, right: 0, bottom: 0, left: 0 };
+  // A phone's stands inside the screen's safe area.
+  const safe = safeOf();
   const place: Partial<Node> = tall
     ? {
         width: width - 2 * across - safe.left - safe.right,

@@ -118,8 +118,14 @@ test('the PC draws its presses as sized, a thumb asked only on a phone', () => {
   assert.equal(new Interface(fakeInterface().ui.renderer).thumbs, 0);
 });
 
-test("on a phone every tab's name keeps its tab's inner margin, none reworded", () => {
-  for (const [width, height] of PHONES) {
+test("on a phone every tab's name keeps its tab's inner margin, none reworded, a notch's insets too", () => {
+  const notched = [
+    [390, 844, { top: 47, right: 0, bottom: 34, left: 0 }],
+    [844, 390, { top: 0, right: 47, bottom: 21, left: 47 }],
+  ] as const;
+  for (const [width, height, safe] of [...PHONES.map(([across, down]) => [across, down, null] as const), ...notched]) {
+    const was = { ...PHONE };
+    if (safe) Object.assign(PHONE, { on: true, width, height, upright: height >= width, safe });
     const { ui, open } = phoneMenu(width, height);
     open('character');
     for (const tab of TABS) {
@@ -137,6 +143,7 @@ test("on a phone every tab's name keeps its tab's inner margin, none reworded", 
       const [left, right] = [name.box.x - box.x, box.x + box.width - (name.box.x + name.box.width)];
       assert.ok(left >= 8 && right >= 8, `${width}x${height}: ${tab} has ${left} and ${right} px either side`);
     }
+    Object.assign(PHONE, was);
   }
 });
 

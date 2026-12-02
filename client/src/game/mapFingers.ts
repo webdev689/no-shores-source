@@ -4,7 +4,7 @@
 // in the stick's zone, which steers nothing under the map, and a second finger is taken here, for the pinch. The
 // dungeon's map hears its own (`dungeonMap/mapPointer.ts`).
 import type { HeldMap } from '../heldmap/heldMap.ts';
-import { stageOf } from '../heldmap/heldMapLaw.ts';
+import { SHEET, stageOf } from '../heldmap/heldMapLaw.ts';
 import { PHONE } from '../player/phone.ts';
 import { mapBand } from '../player/phoneLayout.ts';
 import { inStickZone } from '../player/touch.ts';
@@ -137,15 +137,20 @@ export function legendLayer(map: () => HeldMap | null): (ui: Interface) => Child
     if (ui.clicked(LEGEND_PRESS)) held.legend.toggle();
     // The map's parchment in the page's CSS pixels, as the map lays it; the interface's own pixels are `inward` more.
     const [width, height] = [ui.size.width / ui.inward, ui.size.height / ui.inward];
-    const { ink } = stageOf({ width, height, band: mapBand(width, height) });
-    // Under the map's corner on the side away from the stick, whichever hand it is laid for.
-    const x = (PHONE.left ? ink.x : ink.x + ink.width) * ui.inward;
-    const y = (ink.y + ink.height) * ui.inward + 12;
+    const band = mapBand(width, height);
+    const { ink, sprite } = stageOf({ width, height, band });
     const said = held.legend.shown ? 'Hide the legend' : 'Legend';
-    // Floated to the screen alone, so nothing round it takes the pointer from the map.
-    return {
-      ...pressNode(LEGEND_PRESS, said, 'button', '', 1),
-      float: { to: 'screen', anchor: [PHONE.left ? 0 : 1, 0], x, y, kept: true },
-    };
+    const press = pressNode(LEGEND_PRESS, said, 'button', '', 1);
+    // Floated to the screen alone, so nothing round it takes the pointer from the map. Upright under the map's corner
+    // on the side away from the stick; sideways, whose foot is the home bar's, beside the parchment's foot that side.
+    if (band) {
+      const x = (PHONE.left ? ink.x : ink.x + ink.width) * ui.inward;
+      const y = (ink.y + ink.height) * ui.inward + 12;
+      return { ...press, float: { to: 'screen', anchor: [PHONE.left ? 0 : 1, 0], x, y, kept: true } };
+    }
+    const [left, right] = [sprite.x + SHEET.x0 * sprite.width, sprite.x + SHEET.x1 * sprite.width];
+    const x = (PHONE.left ? left - 12 : right + 12) * ui.inward;
+    const y = (ink.y + ink.height) * ui.inward;
+    return { ...press, float: { to: 'screen', anchor: [PHONE.left ? 1 : 0, 1], x, y, kept: true } };
   };
 }

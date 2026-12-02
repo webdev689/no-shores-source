@@ -14,6 +14,7 @@ import { NEW_PIXELS, NEW_SVG } from './compendium/loreArt.ts';
 import { pixelNode } from './journalIcons.ts';
 import { padCap } from './hudParts.ts';
 import { PHONE } from '../player/phone.ts';
+import { safeOf } from '../player/phoneLayout.ts';
 
 /** Each tab's name, the control that opens it, and, for one still to come, what it will hold. */
 export const TAB_PRESSES: Readonly<
@@ -50,7 +51,8 @@ export const tabId = (tab: Tab): string => `tab-${tab}`;
 /** The tabs filling the top line `top` pixels wide beside the account's mark, each a whole number of pixels wide; the
  *  chosen one a lit brass press, and one `marked` wearing Destiny's small diamond for what is new on it. Keycaps show
  *  where the menu is wide enough; narrower, a tab to come says so under its name, narrower still its words step down,
- *  and on a phone the tabs stand in two rows, or three where a name would not keep its tab's inner margin in two. */
+ *  and on a phone the tabs stand in two rows (held sideways, where a name would not keep its tab's inner margin in
+ *  one), or three where it would not in two. */
 export function tabsNode(
   ui: Interface,
   chosen: string,
@@ -66,7 +68,8 @@ export function tabsNode(
     rows === 1 ? Math.floor((width - 36) / TABS.length) : Math.floor((width - 3 * (across(rows) - 1)) / across(rows));
   const named = (each: number) =>
     TABS.every((tab) => ui.renderer.measure(TAB_PRESSES[tab].label.toUpperCase(), 1) + 16 <= each);
-  const rows = view.width >= PHONE_VIEW.width ? 1 : named(eachOf(2)) ? 2 : 3;
+  // A phone's wide view stands them in two rows too where a name would not keep its margin in one.
+  const rows = view.width >= PHONE_VIEW.width && (!PHONE.on || named(eachOf(1))) ? 1 : named(eachOf(2)) ? 2 : 3;
   const [perRow, each] = [across(rows), eachOf(rows)];
   const keys = view.width >= 1500 && !(view.width >= 2400 && view.height >= 1300);
   // The names step down together under 1100 px, or where one would not fit its tab, its keycap beside it.
@@ -257,8 +260,8 @@ export function screenNode(
 ): Node[] {
   const phone = view.width < PHONE_VIEW.width || view.height < PHONE_VIEW.height;
   const [across, down] = phone ? PHONE_INSET : INSET;
-  // A phone's stands inside the screen's safe area (`PHONE.safe`), its scrim over the whole screen.
-  const safe = PHONE.on ? PHONE.safe : { top: 0, right: 0, bottom: 0, left: 0 };
+  // A phone's stands inside the screen's safe area, its scrim over the whole screen.
+  const safe = safeOf();
   return [
     {
       id: 'gear-scrim',

@@ -365,6 +365,8 @@ export class Interface {
         // A pen is no finger: lifted, it keeps no pointer; on a field it opens the drawn keys as a finger does.
         this.way = event.touch ? (event.finger !== undefined ? 'touch' : 'pen') : 'pointer';
         this.down(event.x, event.y, event.button, Boolean(event.shift), free);
+        // A finger on the world is never followed to its lift: its place stands as a lifted one's, on nothing.
+        if (this.thumbs > 0 && this.way === 'touch' && !targetAt(this.laid, event.x, event.y)) this.lifted = null;
         return;
       case 'up':
         this.up(event.x, event.y, event.button, free);

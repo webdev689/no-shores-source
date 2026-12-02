@@ -102,7 +102,7 @@ export function stickZoneOf(
 ): { x: number; y: number; width: number; height: number } {
   const zone = height >= width ? STICK_ZONE.upright : STICK_ZONE.sideways;
   const [across, top] = [width * zone.right, height * zone.top];
-  return { x: left ? width - across : 0, y: top, width: across, height: height - PHONE.safe.bottom - top };
+  return { x: left ? width - across : 0, y: top, width: across, height: height - safeFoot() - top };
 }
 
 /** Whether a thumb landing at `x`, `y` on a view `width` by `height` takes the stick (`STICK_ZONE`). */
@@ -111,10 +111,13 @@ export function inStickZone(x: number, y: number, width: number, height: number,
   return x >= zone.x && x < zone.x + zone.width && y > zone.y && y < zone.y + zone.height;
 }
 
+/** The safe area's foot on a phone, the home bar's, CSS px (`PHONE.safe`); none elsewhere. */
+const safeFoot = (): number => (PHONE.on ? PHONE.safe.bottom : 0);
+
 /** Where the stick waits while no thumb holds it, drawn there to show where it is, inside the safe area. */
 export function stickHome(width: number, height: number, left: boolean = PHONE.left): Spot {
   const inset = TOUCH.reach + 28;
-  const { bottom, left: leftInset, right } = PHONE.safe;
+  const { bottom, left: leftInset, right } = PHONE.on ? PHONE.safe : { bottom: 0, left: 0, right: 0 };
   const side = Math.max(leftInset, right);
   return { x: left ? width - inset - side : inset + side, y: height - bottom - inset - (height >= width ? 24 : 0) };
 }
@@ -221,7 +224,7 @@ export class TouchPad {
           : 'other';
     // The ring stands whole in the safe area, however near the view's edge the thumb lands.
     const edge = TOUCH.reach + 4;
-    const safe = PHONE.safe;
+    const safe = PHONE.on ? PHONE.safe : { top: 0, right: 0, bottom: 0, left: 0 };
     const ringX = kind === 'stick' ? Math.min(Math.max(x, edge + safe.left), width - safe.right - edge) : x;
     const ringY = kind === 'stick' ? Math.min(Math.max(y, edge + safe.top), height - safe.bottom - edge) : y;
     const finger = {

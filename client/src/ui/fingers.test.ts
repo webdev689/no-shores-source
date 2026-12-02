@@ -267,3 +267,14 @@ test('a tap that opens a window leaves no hover on what the window lays under th
     assert.ok(!ui.hovered('button'), 'nor once the tapped button is back under it');
   }
 });
+
+test('a finger on the world leaves no hover on what is laid under it after', () => {
+  const { ui, step } = fakeInterface(390, 844);
+  const opened = (): Node => ({ children: [{ id: 'tab', press: true, width: 100, height: 100 }] });
+  step(() => ({ children: [] }));
+  // Not over anything the interface lays: the world's, its lift never followed.
+  step(() => ({ children: [] }), [{ kind: 'down', x: 60, y: 10, button: 0, touch: true, finger: 4 }]);
+  step(opened);
+  step(opened);
+  assert.ok(!ui.hovered('tab'), 'no card on the window laid under the thumb');
+});

@@ -348,3 +348,29 @@ test("a phone held upright stands the held map between its top buttons and its s
     PHONE.on = false;
   }
 });
+
+test("held sideways the legend's press stands beside the map, inside a notched phone's safe area", () => {
+  const legend = { shown: false, toggle: () => (legend.shown = !legend.shown) };
+  const held = { shown: true, legend } as unknown as HeldMap;
+  const layer = legendLayer(() => held);
+  const { ui, step } = fakeInterface(844, 390);
+  const safe = { top: 0, right: 47, bottom: 21, left: 47 };
+  Object.assign(PHONE, { on: true, upright: false, width: 844, height: 390, safe });
+  ui.thumbs = 44;
+  try {
+    for (const left of [false, true]) {
+      PHONE.left = left;
+      step(() => ({ width: 'grow', height: 'grow', children: [layer(ui)] }));
+      const box = ui.boxOf(LEGEND_PRESS);
+      assert.ok(box, 'laid');
+      const inside =
+        box.x >= safe.left && box.x + box.width <= 844 - safe.right && box.y + box.height <= 390 - safe.bottom;
+      assert.ok(inside, `inside the safe area (left hand: ${left}): ${JSON.stringify(box)}`);
+      const zone = stickZoneOf(844, 390, left);
+      const apart = box.x >= zone.x + zone.width || box.x + box.width <= zone.x || box.y + box.height <= zone.y;
+      assert.ok(apart, `clear of the stick's zone (left hand: ${left})`);
+    }
+  } finally {
+    Object.assign(PHONE, { on: false, left: false, safe: { top: 0, right: 0, bottom: 0, left: 0 } });
+  }
+});

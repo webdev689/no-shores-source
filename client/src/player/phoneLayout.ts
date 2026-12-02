@@ -6,7 +6,7 @@
 // all of it below the top's buttons is mirrored, the stick then on the right and the arc on the left; the top's
 // buttons keep the top right, the vitals holding the top left.
 import { PHONE } from './phone.ts';
-import { inStickZone } from './touch.ts';
+import { stickZoneOf } from './touch.ts';
 
 /** The view's edge kept clear, a round button's side (past the least a finger takes, 44), the Anima's, a top
  *  button's and the gap between two. */
@@ -41,12 +41,22 @@ export interface Box {
 
 const upright = (width: number, height: number): boolean => height >= width;
 
-/** The safe area's insets (`PHONE.safe`) while the game plays as a phone: its top and foot, and its sides as the larger
- *  of the two, as what stands at one side stands at the other laid for the left hand. */
-const insets = (): { readonly top: number; readonly bottom: number; readonly side: number } => {
-  const { top, bottom, left, right } = PHONE.on ? PHONE.safe : { top: 0, bottom: 0, left: 0, right: 0 };
-  return { top, bottom, side: Math.max(left, right) };
-};
+/** The safe area's insets (`PHONE.safe`) while the game plays as a phone, in the interface's pixels (`PHONE.inward` a
+ *  CSS pixel); none elsewhere. `side` is the larger of its sides, as what stands at one side stands at the other laid
+ *  for the left hand. */
+export function safeOf(): {
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+  readonly left: number;
+  readonly side: number;
+} {
+  if (!PHONE.on) return { top: 0, right: 0, bottom: 0, left: 0, side: 0 };
+  const [{ top, right, bottom, left }, inward] = [PHONE.safe, PHONE.inward];
+  const side = Math.max(left, right) * inward;
+  return { top: top * inward, right: right * inward, bottom: bottom * inward, left: left * inward, side };
+}
+const insets = safeOf;
 
 /** `spot` mirrored across a view `width` wide where `left`. */
 const flipped = (spot: Spot, width: number, left: boolean): Spot => (left ? { x: width - spot.x, y: spot.y } : spot);
@@ -70,8 +80,8 @@ export function arcOf(
 ): { anima: Spot; round: readonly [Spot, Spot, Spot]; box: Box } {
   const size = buttonScale();
   const { bottom, side } = insets();
-  const [edge, anima0] = [(PHONE_EDGE + FOOT_LIFT + bottom) * unit, (ANIMA_ROUND / 2) * unit * size];
-  const anima = { x: width - (PHONE_EDGE + side) * unit - anima0, y: height - edge - anima0 };
+  const [edge, anima0] = [(PHONE_EDGE + FOOT_LIFT) * unit + bottom, (ANIMA_ROUND / 2) * unit * size];
+  const anima = { x: width - PHONE_EDGE * unit - side - anima0, y: height - edge - anima0 };
   const toward = (degrees: number): Spot => ({
     x: Math.round(anima.x + Math.cos((degrees * Math.PI) / 180) * ARC_REACH * unit),
     y: Math.round(anima.y - Math.sin((degrees * Math.PI) / 180) * ARC_REACH * unit),
@@ -108,8 +118,8 @@ export function topButtonsOf(width: number, height: number, count: number, unit 
   return Array.from({ length: count }, (unused, index) => {
     const [across, down] = index < row ? [index, 0] : [0, index - row + 1];
     return {
-      x: width - edge - safe.side * unit - (across + 1) * side - across * gap,
-      y: edge + safe.top * unit + down * (side + gap),
+      x: width - edge - safe.side - (across + 1) * side - across * gap,
+      y: edge + safe.top + down * (side + gap),
       width: side,
       height: side,
     };
@@ -124,7 +134,9 @@ const MAP_FOOT = 0.58;
  *  buttons (the column's top) to over the thumbs' controls. Null when the game plays as no phone, or held sideways. */
 export function mapBand(width: number, height: number): { readonly head: number; readonly foot: number } | null {
   if (!PHONE.on || !upright(width, height)) return null;
-  return { head: railOf(width, height).top, foot: MAP_FOOT * height };
+  // The top's buttons are laid in the interface's pixels, never under a CSS pixel each (`unitOf`).
+  const buttons = ((PHONE_EDGE + TOP_BUTTON + GAP) * unitOf(PHONE.inward)) / PHONE.inward;
+  return { head: buttons + PHONE.safe.top, foot: MAP_FOOT * height };
 }
 
 /** The column at the right holding the place's name, the notices and the tracker: its right edge's inset, its top
@@ -179,16 +191,15 @@ export function promptOf(
   return left ? { ...laid, middle: width - laid.middle } : laid;
 }
 
-/** Whether `box` keeps out of the stick's zone on a view `width` by `height`: none of its corners nor its middle in it
- *  (the zone is a rectangle low on the left, so a box clear at its corners is clear). */
+/** Whether `box` keeps out of the stick's zone on a view `width` by `height`: no part of it over the zone's box. */
 export function clearOfStick(box: Box, width: number, height: number): boolean {
-  const corners = [
-    [box.x, box.y],
-    [box.x + box.width - 1, box.y],
-    [box.x, box.y + box.height - 1],
-    [box.x + box.width - 1, box.y + box.height - 1],
-  ] as const;
-  return corners.every(([x, y]) => !inStickZone(x, y, width, height));
+  const zone = stickZoneOf(width, height);
+  return (
+    box.x + box.width <= zone.x ||
+    box.x >= zone.x + zone.width ||
+    box.y + box.height <= zone.y + 1 ||
+    box.y >= zone.y + zone.height
+  );
 }
 
 /** Where the toasts' column stands, a step smaller than a computer's: from `under` (the compass's column's foot) down

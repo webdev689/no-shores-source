@@ -4,6 +4,7 @@
 // A gain eases the fill on and glows the stretch just gained; a level runs it to its end, flashes it and starts it
 // again from the new share. The character's on land, the ship's at sea, in the same gold.
 import { PHONE } from '../player/phone.ts';
+import { safeOf } from '../player/phoneLayout.ts';
 import { faded, type Pen, paintBox, span } from '../combat/barDraw.ts';
 import { TONES } from '../plus/tones.ts';
 import type { Node, Picture } from '../ui/node.ts';
@@ -147,8 +148,8 @@ export class XpBar {
   /** The bar across the foot of a view `view` CSS pixels; its passing light held under reduced motion. */
   node(view: { readonly width: number; readonly height: number }, still: boolean): Node {
     const tall = barTall(view.height);
-    // A phone's keeps inside the safe area (`PHONE.safe`): under a notch, between rounded corners.
-    const { top, left, right } = PHONE.on ? PHONE.safe : { top: 0, left: 0, right: 0 };
+    // A phone's keeps inside the safe area: under a notch, between rounded corners.
+    const { top, left, right } = safeOf();
     return {
       id: 'xp-bar',
       width: view.width - left - right,

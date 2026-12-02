@@ -4,7 +4,7 @@
 // what they are handed.
 import { VITAL_SIZES } from '../plus/barFrame.ts';
 import { compassWidth, phoneSide, vitalsDepth } from '../combat/hudLayout.ts';
-import { PHONE_EDGE, railOf } from '../player/phoneLayout.ts';
+import { PHONE_EDGE, railOf, safeOf } from '../player/phoneLayout.ts';
 import { PHONE } from '../player/phone.ts';
 import { NOTICE_LOOK, type NoticeRow, slidIn } from '../plus/notices.ts';
 import { TONES } from '../plus/tones.ts';
@@ -76,7 +76,7 @@ export function placeNode(view: HudView, title: string, kind: string): Node | nu
           ? railOf(view.width, view.height).top
           : sideways && view.fight
             ? under
-            : PHONE_EDGE + PHONE.safe.top,
+            : PHONE_EDGE + safeOf().top,
       ]
     : [28 * zoom, 22 * zoom];
   const most = PHONE.on

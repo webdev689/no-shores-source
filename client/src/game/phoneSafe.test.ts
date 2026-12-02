@@ -8,7 +8,7 @@ import type { Sea } from './sea.ts';
 import { windowNode } from './prologue/creation.ts';
 import { phoneOver } from './phoneShots.ts';
 import { seaLayer, type SeaScreenGame } from './seaScreen.ts';
-import { laid, onPhone } from './phoneRig.test.ts';
+import { footControls, laid, onPhone } from './phoneRig.test.ts';
 
 /** An iPhone's safe area held upright (its notch and its home bar) and sideways (the notch and the corners at both
  *  sides, the home bar at the foot). */
@@ -126,6 +126,25 @@ test("the story's making of a character stands its window inside a phone's safe 
         assert.deepEqual(underInsets(ui.laid, phone), [], `${phone.width}x${phone.height}`);
       } finally {
         PHONE.safe = { top: 0, right: 0, bottom: 0, left: 0 };
+      }
+    }
+  }));
+
+test("the safe area's insets, CSS pixels, stand as many of the interface's pixels as a CSS pixel takes", () =>
+  onPhone(() => {
+    for (const phone of PHONES) {
+      const { width, height, safe } = phone;
+      // Two of the interface's pixels a CSS pixel: the view and its insets twice the CSS pixels.
+      Object.assign(PHONE, { width, height, upright: height >= width, safe: { ...safe }, inward: 2 });
+      try {
+        const { ui } = footControls(width * 2, height * 2, 2);
+        const doubled = {
+          ...{ width: width * 2, height: height * 2 },
+          safe: { top: safe.top * 2, right: safe.right * 2, bottom: safe.bottom * 2, left: safe.left * 2 },
+        };
+        assert.deepEqual(underInsets(ui.laid, doubled as unknown as (typeof PHONES)[number]), [], `${width}x${height}`);
+      } finally {
+        Object.assign(PHONE, { safe: { top: 0, right: 0, bottom: 0, left: 0 }, inward: 1 });
       }
     }
   }));
