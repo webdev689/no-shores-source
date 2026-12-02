@@ -102,12 +102,12 @@ export function flagGrowth(fromEye: Float32Array, hoist: Point, eye: Point): num
   return tall > 0 ? Math.max(1, FLAG_LEAST_SCREEN / tall) : 1;
 }
 
-/** Grows a flag's grid `growth` times about its hoist's top `hoist`, its wave kept as it is drawn. */
-export function grown(grid: Float32Array, hoist: Point, growth: number): void {
+/** Grows a flag's grid `growth` times about the point `about`, its wave kept as it is drawn. */
+export function grown(grid: Float32Array, about: Point, growth: number): void {
   if (growth === 1) return;
   for (let point = 0; point < grid.length; point += 3)
     for (let axis = 0; axis < 3; axis++)
-      grid[point + axis] = (hoist[axis] ?? 0) + ((grid[point + axis] ?? 0) - (hoist[axis] ?? 0)) * growth;
+      grid[point + axis] = (about[axis] ?? 0) + ((grid[point + axis] ?? 0) - (about[axis] ?? 0)) * growth;
 }
 
 /** The cloth's triangles, two a cell of its grid. */
@@ -264,7 +264,9 @@ export class IsleFlags {
     const offDeg = windDeg(wind);
     near.forEach((flag, index) => {
       const grid = flagGrid(flag.at, FLAG_LENGTH_M, offDeg, time);
-      grown(grid, flag.at, flagGrowth(fromEye, flag.at, eye));
+      // Grown up from the cloth's foot at the pole, so a far flag stands over its island and never sinks into the hill.
+      const foot: Point = [flag.at[0], flag.at[1], flag.at[2] - FLAG_DEPTH_M];
+      grown(grid, foot, flagGrowth(fromEye, flag.at, eye));
       clothVertices(grid, eye, this.values, index * VERTICES * VERTEX_FLOATS);
     });
     if (!this.vertices) return;

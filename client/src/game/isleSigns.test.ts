@@ -56,11 +56,11 @@ test("a flag's cloth streams the way the wind blows, from the eye, its normals u
 
 const camp: Fire = { at: [0, 0, 5], sizeM: 0.8, seed: 9, signal: 'camp' };
 
-test("a camp's plume climbs some 70 m and leans with the wind, widening as it goes", () => {
+test("a camp's plume climbs some 300 m and leans with the wind, widening as it goes", () => {
   const puffs = plumePuffs(camp, 40, [4, 0]);
   const top = Math.max(...puffs.map((puff) => puff.position[2]));
-  assert.ok(top > 60, `its top ${top} m up`);
-  const high = puffs.filter((puff) => puff.position[2] > 40);
+  assert.ok(top > 250, `its top ${top} m up`);
+  const high = puffs.filter((puff) => puff.position[2] > 100);
   assert.ok(
     high.every((puff) => puff.position[0] > 10),
     'blown east, downwind',
@@ -170,7 +170,7 @@ test('a far flag is drawn no smaller than its floor on screen, and its own size 
   assert.equal(atNear, 1, 'its true size at 80 m');
   const grid = new Float32Array([0, 0, 10, 2, 0, 9]);
   grown(grid, [0, 0, 10], 3);
-  assert.deepEqual(Array.from(grid), [0, 0, 10, 6, 0, 7], 'grown about its hoist');
+  assert.deepEqual(Array.from(grid), [0, 0, 10, 6, 0, 7], 'grown about the point given');
 });
 
 test("a storehouse's beacon is a glowing point at its fire basket, as a far lantern is", () => {
@@ -191,7 +191,7 @@ test('a plume is pale and lit by the sky by day, and lit from below by its fire 
     'its foot glows from the fire',
   );
   assert.ok(
-    night.filter((puff) => puff.position[2] > 70).every((puff) => puff.fire === 0),
+    night.filter((puff) => puff.position[2] > 150).every((puff) => puff.fire === 0),
     'its top is dark',
   );
 });

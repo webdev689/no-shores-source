@@ -13,13 +13,13 @@ export type { Signal };
 /** How far off a sign fire's plume and far light are drawn, metres: as far as an island is. */
 export const SIGN_READS_M = 20_000;
 
-/** The plume: how many puffs make it, how long each takes from the fire's smoke to its top, how fast it climbs (some
- *  100 m in all), its width at the foot and the top, metres, and how much of the wind it drifts with. A beacon's burns
- *  pitch, thicker. */
-const PLUME = { puffs: 36, lifeS: 44, riseMS: 2.3, fromM: 2.4, toM: 15, pull: 0.5 } as const;
+/** The plume: how many puffs make it, how long each takes from the fire to its top, how fast it climbs (some 300 m in
+ *  all, as a signal fire's column stands over the sea), its width at the foot and the top, metres, and how much of the
+ *  wind it drifts with. A beacon's burns pitch, thicker. */
+const PLUME = { puffs: 56, lifeS: 60, riseMS: 5, fromM: 1.6, toM: 45, pull: 0.35 } as const;
 const BEACON_THICKER = 1.3;
-/** Where the plume takes over from the fire's own smoke, metres over its base. */
-const PLUME_FOOT_M = 5;
+/** Where the plume rises from, metres over the fire's base: a sign fire's smoke is its plume alone. */
+const PLUME_FOOT_M = 1.5;
 /** A beacon's light near: its reach over the tower and the yard, metres. */
 const BEACON_REACH_M = 26;
 /** How much of its life a puff stays lit from below by its fire at night. */

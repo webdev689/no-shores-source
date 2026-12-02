@@ -15,9 +15,10 @@ type Point = readonly [number, number, number];
  *  (tools/islands/kits/storehouse.py). */
 const TOWER = 'common.storehouse.tower';
 const FIRE: Point = [0, 0, 12.2];
-/** The point's colour, a brazier's flame brighter than a lantern's, and its glow's size across, metres. */
-const BEACON_COLOUR = [1.25, 0.78, 0.36] as const;
-const BEACON_GLOW_M = 4;
+/** The point's colour, a pitch brazier's flame brighter than a lantern's, and its glow's size across, metres: wide
+ *  enough to stand some 2 pixels at its full brightness 6 km off, its halo three times that. */
+const BEACON_COLOUR = [1.9, 1.15, 0.5] as const;
+const BEACON_GLOW_M = 10;
 
 /** The glowing point of each beacon the shown islands burn, at its fire. */
 export function beaconsOf(isles: readonly IsleShown[]): GlowPoint[] {

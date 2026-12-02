@@ -108,9 +108,9 @@ function packedFire(fire: Fire, time: number, wind: Wind, far: boolean, stops: S
   const parts = far
     ? signParts(fire, time)
     : fireParts(fire, time, wind, stops ? clearOf(fire, wind, stops) : Infinity);
-  // A sign fire's plume over its own smoke, read from the sea; a beacon's light thrown wide over its tower.
+  // A sign fire's smoke is its plume, read from the sea; a beacon's light thrown wide over its tower.
   const plume = fire.signal && smoky ? plumePuffs(fire, time, wind, SKY_NOW.current.look.daylight) : [];
-  const smoke = smoky ? parts.smoke : NO_SMOKE;
+  const smoke = smoky && !fire.signal ? parts.smoke : NO_SMOKE;
   const lights = fire.signal === 'beacon' ? [...parts.glows, beaconGlow(fire, time)] : parts.glows;
   const count = plume.length + smoke.length + parts.wisps.length + parts.tongues.length + parts.embers.length;
   // Written over what it packed last where the counts hold: a near fire is packed again at each turn of its frame.
