@@ -18,7 +18,7 @@ function pointed(pointing: Omit<SeaPointing, 'atSea' | 'clicked'> & Partial<Pick
   const canvas = { addEventListener: listen, setPointerCapture: () => undefined, clientHeight: 720 };
   seaPointer(
     canvas as unknown as HTMLCanvasElement,
-    { locked: false, touch: { kindOf: () => null, others: () => [] } },
+    { locked: false, touch: { kindOf: () => null } },
     { atSea: () => true, clicked: () => undefined, ...pointing },
   );
   delete page['addEventListener'];

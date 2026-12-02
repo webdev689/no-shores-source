@@ -13,10 +13,10 @@ import type { LandingAim } from './landingAsk.ts';
 import {
   COURSE,
   courseMarkNode,
-  FingerPresses,
+  type FingerPresses,
   phoneFightNode,
   phoneHelmNode,
-  TAKEN,
+  PRESSES,
   thumbColumn,
 } from './phoneSea.ts';
 import type { Sea } from './sea.ts';
@@ -95,7 +95,6 @@ export function consoleShown(sea: Sea | null, mode: string): sea is Sea {
  *  where a tap set the course; Repair while Manage is open; putting the map away while it is up; and in a sea fight its
  *  own buttons (`phoneSea.ts`). */
 export function seaLayer(game: SeaScreenGame): Layer {
-  const presses = new FingerPresses();
   return (ui) => {
     const sea = game.sea();
     const mode = game.mode();
@@ -108,13 +107,12 @@ export function seaLayer(game: SeaScreenGame): Layer {
     };
     const asking = game.landings.asking;
     const phone = PHONE.on;
-    if (phone) presses.frame(TAKEN.fingers(), (id) => ui.boxOf(id), ui.inward);
     return {
       width: 'grow',
       height: 'grow',
       children: [
         shown && !phone && shipConsoleNode(ui, consoleOf(sea, game), actions, ui.size.width),
-        ...(phone && sea && mode === 'sea' ? phoneSeaNodes(ui, presses, sea, game, actions) : []),
+        ...(phone && sea && mode === 'sea' ? phoneSeaNodes(ui, PRESSES, sea, game, actions) : []),
         shown && asking && landingAskNode(ui, asking, (yes) => game.landings.answer(yes)),
         mode === 'landing' && game.island(ui),
       ],

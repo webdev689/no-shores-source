@@ -7,7 +7,6 @@ import { gearScreenOpen } from './gearScreen.ts';
 import { chatOpen } from './social/social.ts';
 import { FIGHT_CONTROLS, type SeaCombat } from './seaCombat.ts';
 import { PHONE } from '../player/phone.ts';
-import { TAKEN } from './phoneSea.ts';
 import type { TouchPad } from '../player/touch.ts';
 
 /** What the sea's pointer reaches: whether the player is at sea with no menu up, the sea, the held map (raised at the
@@ -27,11 +26,10 @@ export interface SeaPointing {
  */
 export function seaPointer(
   canvas: HTMLCanvasElement,
-  input: { readonly locked: boolean; readonly touch: { kindOf: TouchPad['kindOf']; others: TouchPad['others'] } },
+  input: { readonly locked: boolean; readonly touch: { kindOf: TouchPad['kindOf'] } },
   pointing: SeaPointing,
 ): void {
   const { sea, map, overInterface } = pointing;
-  TAKEN.fingers = () => input.touch.others();
   // On a phone the fingers are the touch controls' (`Input`), which already left the interface its own: the sea and
   // the map hear the gesture finger alone, so the stick's thumb neither turns the view nor sails anywhere, and in a
   // fight not even that, which aims the guns.

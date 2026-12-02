@@ -256,7 +256,9 @@ test("a sea fight's Hold fire drops the aim unfired, and Brace holds while its o
     ]);
     const acted: string[] = [];
     const lay = () => {
-      presses.frame(input.touch.others(), (id) => boxes.get(id) ?? null);
+      // As each frame reads them: the drawn buttons' fingers first, then the input's own read.
+      presses.frame(input.touch.taken(), (id) => boxes.get(id) ?? null);
+      input.frame();
       phoneFightNode(FAKE_UI, presses, {
         aiming: fight.aimingNow,
         load: 'round',
