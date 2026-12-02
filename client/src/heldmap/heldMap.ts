@@ -502,7 +502,7 @@ export class HeldMap {
     const phase = this.phase;
     if (phase.kind === 'closed') return null;
     if (phase.kind === 'open') return 1;
-    const t = phase.t + dt;
+    const t = phase.t + (motionReduced() ? OPEN_S + CLOSE_S : dt); // under reduced motion it neither rises nor sinks
     if (phase.kind === 'opening') {
       this.phase = t >= OPEN_S ? { kind: 'open' } : { kind: 'opening', t };
       return raised(t / OPEN_S);

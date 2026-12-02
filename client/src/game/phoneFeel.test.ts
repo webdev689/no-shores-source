@@ -254,7 +254,12 @@ test("the fight's display lays a phone's marks at its edge, and a computer's onl
   };
   onPhone(() => {
     const drawn = shown(390, 844);
-    assert.equal(drawn.filter((key) => key.startsWith('phone threat')).length, 2, 'both marked on a phone');
+    // A far mark is two pictures, its fading red and its whole outline; count each mark once.
+    assert.equal(
+      drawn.filter((key) => key.startsWith('phone threat') && !key.endsWith('fill')).length,
+      2,
+      'both marked on a phone',
+    );
     assert.ok(!drawn.includes('threat arrow'), "no computer's arrow beside them");
   });
   const computer = shown(1280, 720);
