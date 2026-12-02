@@ -70,6 +70,8 @@ struct SeaParts {
     captains: Vec<(PlayerId, PlayerId)>,
     /// The schools each player's ship is told of (`room::sea::angling`).
     schools: Vec<(PlayerId, Vec<[f64; 2]>)>,
+    /// Each player a Tithe ship hails, and the hail as they are shown it (`room::sea::tithe`).
+    hails: Vec<(PlayerId, room::sea::tithe::HailSeen)>,
 }
 
 impl SeaParts {
@@ -241,6 +243,7 @@ pub fn prepare() {
                     event: sea.event_seen(),
                     strike: sea.strike_seen(),
                     derelicts: Vec::new(),
+                    hail: None,
                 },
                 deck_views,
                 islands,
@@ -249,6 +252,7 @@ pub fn prepare() {
                 chart_marks,
                 captains: sea.passengers().collect(),
                 schools: sea.ships().map(|(player, ship)| (player, schools_of(sea, &ship))).collect(),
+                hails: sea.ships().filter_map(|(player, _)| Some((player, sea.hail_seen(player)?))).collect(),
             }))
         }
         Opened::Fleet(fleet) => {
@@ -320,6 +324,7 @@ pub fn snapshot_for(player: PlayerId) -> Vec<u8> {
                     .unwrap_or_default(),
                 event: all.event.clone(),
                 strike: all.strike,
+                hail: parts.hails.iter().find(|(each, _)| *each == player).map(|(_, hail)| hail.clone()),
             };
             // Each player's fight view is theirs alone too.
             let fights: Vec<_> = parts.fights.iter().filter(|fight| fight.player == player).cloned().collect();

@@ -149,3 +149,17 @@ test('the sea by weather is calm in a roadstead and the deep sea holds to the fi
   assert.equal(grid.length, 16);
   assert.equal(rules.seaHash(SEA_POINTS, time), pinned('sea.world'));
 });
+
+// Points across a storm at sea, the sky's storm past 0.9 at their middle (waters_door_tests.rs holds the same).
+const STORM_POINTS = Array.from(
+  { length: 40 },
+  (_value, step) => [4_690_390.125 + 1_000.5 * step, 1_878_395.75 + 800.25 * step] as const,
+);
+
+test('the swell rises under a storm at sea to the fingerprint the crate holds natively', async () => {
+  const { rules } = await opened();
+  const time = 1_790_000_123.25;
+  const middle = STORM_POINTS[20] ?? [0, 0];
+  assert.ok(rules.seaSwell(middle, time).state >= 0.65);
+  assert.equal(rules.seaHash(STORM_POINTS, time), pinned('sea.storm'));
+});

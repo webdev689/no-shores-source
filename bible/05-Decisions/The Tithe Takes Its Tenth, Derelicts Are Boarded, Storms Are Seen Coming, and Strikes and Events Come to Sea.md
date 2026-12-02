@@ -45,3 +45,5 @@ Cargo runs between the port cities were offered and not chosen.
 - **No cargo runs.**
 - **Claude builds it in full** and shapes what the owner did not say:
   [[The Sea, Islands and Fishing as Claude Builds Them]].
+
+Built ([[The Tithe's Tenth]], [[Storms at Sea]]).

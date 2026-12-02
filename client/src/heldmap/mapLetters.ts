@@ -4,6 +4,7 @@
 // parchment that its ink pass lays down with the ink, so the gauntlets holding the map cover them as they cover the
 // parchment.
 import { FACE, INK, paintKey, type SeaMark } from './mapKey.ts';
+import { paintStorms, type StormInk } from './stormInks.ts';
 import { FILLS } from '../plus/tones.ts';
 import type { Point2 } from '../overworld/ground.ts';
 import {
@@ -227,10 +228,12 @@ export function paintLettering(
   isles: readonly IsleInk[] = [],
   others: readonly DotInk[] = [],
   hostiles: readonly DotInk[] = [],
+  storms: readonly StormInk[] = [],
 ): void {
   painter.setTransform(1, 0, 0, 1, 0, 0);
   painter.clearRect(0, 0, picture.width, picture.height);
   painter.setTransform(scale, 0, 0, scale, inkAt.x * scale, inkAt.y * scale);
+  paintStorms(painter, storms, lettering.scale);
   painter.textBaseline = 'middle';
   painter.lineJoin = 'round';
   const local = (x: number, y: number, draw: () => void) => {

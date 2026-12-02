@@ -520,6 +520,17 @@ pub unsafe extern "C" fn land_night_sight(address: *const u8, length: usize) -> 
     hand_over(floats_bytes(&sky_door::night_sight_numbers(&floats_of(request))))
 }
 
+/// The storms at sea over a grid round a place, as `sky_door::sea_storms_numbers` reads the request.
+///
+/// # Safety
+/// `address` must point at `length` readable bytes, as `reserve` gives.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn land_sea_storms(address: *const u8, length: usize) -> u64 {
+    // SAFETY: the caller wrote `length` bytes at `address`, in memory `reserve` handed out.
+    let request = unsafe { std::slice::from_raw_parts(address, length) };
+    hand_over(floats_bytes(&sky_door::sea_storms_numbers(&floats_of(request))))
+}
+
 /// The climates' keys in their numbers' order, as JSON text.
 #[unsafe(no_mangle)]
 pub extern "C" fn land_climates() -> u64 {

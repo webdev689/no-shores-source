@@ -56,7 +56,9 @@ fn a_step_of_a_walk_on_deck_and_the_helm_cross_in_a_course_message() {
         read_sea_input(builder.finished_data())
     };
     assert_eq!(asked(4), Ok(SeaInput::Chart), "the held map raised at the helm");
-    assert!(asked(5).is_err(), "no ask past the chart's");
+    assert_eq!(asked(9), Ok(SeaInput::PayTenth), "a Tithe ship's tenth paid");
+    assert_eq!(asked(10), Ok(SeaInput::RefuseTenth), "and refused");
+    assert!(asked(11).is_err(), "no ask past the tenth's");
 }
 
 #[test]

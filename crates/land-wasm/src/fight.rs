@@ -96,6 +96,7 @@ fn piece_name(piece: Piece) -> &'static str {
         Piece::Crate => "crate",
         Piece::Barrel => "barrel",
         Piece::Chest => "chest",
+        Piece::Wrack => "wrack",
     }
 }
 

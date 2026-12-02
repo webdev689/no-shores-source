@@ -187,6 +187,18 @@ pub fn sea_snapshot_bytes(
         })
         .collect();
     let derelicts = (!each.is_empty()).then(|| builder.create_vector(&each));
+    let tithe_hail = harbour.hail.as_ref().map(|hail| {
+        let groups: Vec<u8> = hail.takes.iter().map(|take| take.0).collect();
+        let indices: Vec<u16> = hail.takes.iter().map(|take| take.1).collect();
+        let counts: Vec<u32> = hail.takes.iter().map(|take| take.2).collect();
+        let (groups, indices, counts) = (
+            Some(builder.create_vector(&groups)),
+            Some(builder.create_vector(&indices)),
+            Some(builder.create_vector(&counts)),
+        );
+        let args = messages::TitheHailArgs { ship: hail.ship, groups, indices, counts, left: hail.left_s };
+        messages::TitheHail::create(&mut builder, &args)
+    });
     let args = messages::SnapshotArgs {
         tick,
         players,
@@ -208,6 +220,7 @@ pub fn sea_snapshot_bytes(
         public_event,
         sea_strike,
         derelicts,
+        tithe_hail,
         ..messages::SnapshotArgs::default()
     };
     finish_snapshot(builder, &args)
@@ -264,6 +277,8 @@ pub struct SeaHarbour {
     pub strike: Option<room::sea::strike::StrikeSeen>,
     /// The derelicts the player sees or has found, each told as an island is, its kind unsent.
     pub derelicts: Vec<IsleSeen>,
+    /// The Grey Tithe ship hailing the player for its tenth, if one does.
+    pub hail: Option<room::sea::tithe::HailSeen>,
 }
 
 /// A sea island as a player is told of it: its number and seed, where its middle is, its kind's number, its water's

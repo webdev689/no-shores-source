@@ -33,11 +33,14 @@ pub enum Source {
     Strike,
     /// A derelict's cache: what its salvage crew stripped from the wreck, its timber, canvas and iron.
     Derelict,
+    /// A storm's find at sea, a bundle of wrack: ship materials, Heartwood more often than a fight's piece.
+    Storm,
 }
 
 /// The rank whose drops a source's module is coloured as (1 Minor to 5 Boss): a piece its ship's, a chest the rank it
 /// is rolled at; a cove's wreckage a Minor's, an isle's, which an Elite guards, an Elite's; a Breach's hold a Boss's;
-/// a reef's wreck a Major's, a chart's cache and a derelict's an Elite's and a storehouse's hoard a Miniboss's.
+/// a reef's wreck a Major's, a storm's wrack a Major's, a chart's cache and a derelict's an Elite's and a
+/// storehouse's hoard a Miniboss's.
 fn rank_of(source: Source) -> u8 {
     match source {
         Source::Flotsam { rank, .. } => rank,
@@ -49,6 +52,7 @@ fn rank_of(source: Source) -> u8 {
         Source::Cache => 3,
         Source::Strike => 5,
         Source::Derelict => 3,
+        Source::Storm => 2,
     }
 }
 
@@ -85,6 +89,8 @@ pub(crate) fn holds(source: Source) -> Holds {
         Source::Strike => Holds { commons: 3, each: [4, 8], heartwood: 0.5, module: 1.0 },
         // A guarded isle's wreckage and more: a whole ship's stripping, gathered by its crew.
         Source::Derelict => Holds { commons: 3, each: [4, 7], heartwood: 0.2, module: 0.25 },
+        // A storm's wrack: about a Minor piece's materials twice over, Heartwood one time in five, a module seldom.
+        Source::Storm => Holds { commons: 2, each: [1, 3], heartwood: 0.2, module: 1.0 / 12.0 },
     }
 }
 

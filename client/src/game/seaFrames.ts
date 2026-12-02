@@ -20,6 +20,7 @@ import { SAMPLES } from '../water/waterView.ts';
 import { actView } from './fishing/fishAct.ts';
 import { FishCues } from './fishing/fishCues.ts';
 import { tellLine } from './fishing/fishNews.ts';
+import { wrackMarks, wrackProps } from './stormFinds.ts';
 import { TOLD_MS } from './tripBack.ts';
 
 /** What a sea frame shares with the frames on foot: the world's clock, the words told of why the player is not where
@@ -87,8 +88,16 @@ export function seaFramer(parts: FrameParts, playing: Playing, shared: Shared) {
     const angled = here.aboard.angled;
     hud.usePrompt.show(angled?.words || null, angled?.held ?? null);
     const fished = here.aboard.fishingWorld(shown.shot.eye, shared.clock());
-    parts.eventProps.set(fished?.props ?? []);
-    lineMarks.set(fished?.marks ?? [], [0, 0, 0], shown.shot.eye);
+    const finds = wrackProps(
+      here.sighted?.flotsam ?? [],
+      shared.clock(),
+      shown.shipScale,
+      parts.waterHere(),
+      shared.clock(),
+    );
+    parts.eventProps.set([...(fished?.props ?? []), ...finds]);
+    const found = wrackMarks(here.sighted?.flotsam ?? [], shown.shot.eye, shared.clock(), shown.shipScale);
+    lineMarks.set([...(fished?.marks ?? []), ...found], [0, 0, 0], shown.shot.eye);
     const angler = here.aboard.fishing?.fishing ?? null;
     const gearAtSea = playing.sea?.gear?.gear ?? null;
     const toast = (words: string) => (playing.told = { words, until: performance.now() + TOLD_MS });

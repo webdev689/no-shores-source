@@ -20,6 +20,17 @@ export const TOLD = {
   CAST_REFUSED: 26,
   /** A chart that marked an island not there, its holder at its empty sea (crates/room/src/sea_charts.rs). */
   CHART_WRONG: 30,
+  /** The Grey Tithe's tenth (crates/room/src/sea_tithe.rs): a hail, the tenth paid with what it took, the chase given
+   *  up, and the chase begun. */
+  HAILED: 34,
+  PAID: 35,
+  GAVE_UP: 36,
+  CHASED: 37,
+  /** Storms at sea (crates/room/src/sea_storms.rs): one sighted, which way and how far; the ship in or out of one;
+   *  and what one did, a strike's hurt or a chart in a find. */
+  SIGHTED: 38,
+  WEATHER: 39,
+  STORM_DID: 40,
   /** The sea strike (crates/room/src/sea_strike.rs): what happened, by `STRIKE_TOLD`. */
   STRIKE: 43,
   /** The strike's chest and a won event's opened, and what each paid (crates/room/src/flotsam_chests.rs). */
@@ -43,6 +54,23 @@ export interface SeenStrike {
   readonly turnMinutes: number;
 }
 const STRIKE_STATES = [undefined, 'waiting', 'fought', 'won'] as const;
+
+/** A Grey Tithe ship's hail (crates/room/src/sea_tithe.rs): the hailing ship's number, each count its tenth would
+ *  take (its group, its index in the group and how many, `gear::tithe::Counted::wire`), and the seconds left. */
+export interface SeenHail {
+  readonly ship: number;
+  readonly takes: readonly (readonly [number, number, number])[];
+  readonly left: number;
+}
+
+/** The hail a snapshot carries, if a Tithe ship hails the player. */
+function hailOf(snapshot: Snapshot): SeenHail | null {
+  const hail = snapshot.titheHail();
+  if (!hail) return null;
+  const [groups, indices, counts] = [hail.groupsArray() ?? [], hail.indicesArray() ?? [], hail.countsArray() ?? []];
+  const takes = Array.from(groups, (group, nth) => [group, indices[nth] ?? 0, counts[nth] ?? 0] as const);
+  return { ship: hail.ship(), takes, left: hail.left() };
+}
 
 /** A piece of what floats for one player: theirs, its number, where it floats and what it looks like. */
 export interface SeenFlotsam {
@@ -157,6 +185,8 @@ export interface HarbourPart {
   readonly chartMarks: readonly SeenMark[];
   /** The sea strike today; null in a room without one. */
   readonly strike?: SeenStrike | null;
+  /** The Grey Tithe ship hailing the player; null while none does. */
+  readonly hail?: SeenHail | null;
 }
 
 /** The sea strike a snapshot carries, if any. */
@@ -258,5 +288,18 @@ export function harbourOf(snapshot: Snapshot): HarbourPart {
     return { at: [mark.x(), mark.y()], kind };
   });
   const strike = strikeOf(snapshot);
-  return { flotsam, kept, told, decks, islands, derelicts, taken, friendlies, charted, chartMarks, strike };
+  return {
+    flotsam,
+    kept,
+    told,
+    decks,
+    islands,
+    derelicts,
+    taken,
+    friendlies,
+    charted,
+    chartMarks,
+    strike,
+    hail: hailOf(snapshot),
+  };
 }

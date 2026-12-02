@@ -244,6 +244,9 @@ pub enum SeaInput {
     LeaveDeck,
     /// The held map raised at the helm, which only the page sees.
     Chart,
+    /// A Tithe ship's hail answered: its tenth paid, or refused (`room::sea::tithe`).
+    PayTenth,
+    RefuseTenth,
 }
 
 /// What a message to the sea room asks, or why it does not read: the helm when it asks for it, a step when it carries
@@ -257,9 +260,12 @@ pub fn read_sea_input(bytes: &[u8]) -> Result<SeaInput, String> {
         2 => return Ok(SeaInput::Board),
         3 => return Ok(SeaInput::LeaveDeck),
         4 => return Ok(SeaInput::Chart),
+        9 => return Ok(SeaInput::PayTenth),
+        10 => return Ok(SeaInput::RefuseTenth),
         other => {
             return Err(format!(
-                "an ask is a repair (1), a boarding (2), leaving a deck (3) or the chart raised (4), not {other}"
+                "an ask is a repair (1), a boarding (2), leaving a deck (3), the chart raised (4), or the Tithe's tenth \
+                 paid (9) or refused (10), not {other}"
             ));
         }
     }

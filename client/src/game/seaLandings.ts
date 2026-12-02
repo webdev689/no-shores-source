@@ -21,6 +21,8 @@ import { ISLANDS } from './hudLaw.ts';
 import { berthOf, derelictBerth } from './berths.ts';
 import { type Berthed, Docking } from './docking.ts';
 import { type DungeonDoor, isleWords } from './isleLaw.ts';
+import { isleWords } from './isleLaw.ts';
+import { TitheHail } from './titheHail.ts';
 import type { IsleHeld, Isles } from './isles.ts';
 import {
   askWords,
@@ -104,8 +106,9 @@ export function aimOf(landfall: Landfall, here: ClickContext, ship: Point2): Lan
 /** The sea's clicks and the landings they ask after, answered, made for and docked in sight: on the open landmass's
  *  coast, and on a sea island. */
 export class SeaLandings {
-  /** The confirmation standing, if any. */
+  /** The confirmation standing, if any; and a Grey Tithe ship's hail, which puts any by. */
   asking: Asking | null = null;
+  readonly hail = new TitheHail();
   private readonly course = new LandingCourse();
   private readonly docking = new Docking();
   private readonly game: LandingsGame;
@@ -209,6 +212,8 @@ export class SeaLandings {
    *  in sight once the ship lies within reach of it, and made once the ship lies at its berth and the view lands it. */
   frame(atSea = true): void {
     const sea = this.game.sea();
+    this.hail.frame(atSea ? sea : null);
+    if (this.hail.standing) this.asking = null;
     const back = atSea && !this.wasAtSea;
     this.wasAtSea = atSea;
     if (!atSea) {

@@ -64,7 +64,7 @@ test('the repair key repairs at the helm and walking its own deck, never in a fi
     hud: {},
     story: null,
     retry: () => null,
-    landings: { asking: null },
+    landings: { asking: null, hail: { standing: null } },
     change: nothing,
   } as unknown as Controlled);
   const repair = () => window.dispatchEvent(new FakeEvent('keydown', { key: 'r', code: 'KeyR' }));
@@ -97,7 +97,7 @@ test("the pad's Start opens the Character page in the story as the key does, for
     hud: { controls: { open: false, rebinding: { slot: null } } },
     story: { press: nothing },
     retry: () => null,
-    landings: { asking: null },
+    landings: { asking: null, hail: { standing: null } },
     change: nothing,
   } as unknown as Controlled);
   pad(new Set(['character']), new Set(['Start']));
@@ -126,7 +126,7 @@ test('while the stranger speaks her welcome Escape opens Settings; no other game
     hud: { controls: { rebinding: {}, open: false, toggle: () => changes.push('sheet') }, keysOffered: true },
     story: null,
     retry: () => null,
-    landings: { asking: null },
+    landings: { asking: null, hail: { standing: null } },
     change: (asked: unknown) => changes.push(asked),
     openMap: () => changes.push('map'),
     respawn: () => changes.push('respawn'),
@@ -179,7 +179,7 @@ test('Escape opens Settings with nothing else over the game, and steps back from
     hud: { controls: { rebinding: {}, open: false } },
     story: null,
     retry: () => null,
-    landings: { asking: null },
+    landings: { asking: null, hail: { standing: null } },
     change: (asked: unknown) => changes.push(asked),
     islandBack: () => (zoneMapOpen ? !(zoneMapOpen = false) : false),
   } as unknown as Controlled);
@@ -233,7 +233,7 @@ test('Enter over the island’s tiles does the lit tile’s press, never behind 
     hud: { controls: { rebinding: {}, open: false } },
     story: null,
     retry: () => null,
-    landings: { asking: null },
+    landings: { asking: null, hail: { standing: null } },
     change: () => undefined,
     landAt: (id: string | null) => void landed.push(id),
     islandBack: () => false,
@@ -267,7 +267,7 @@ test('Escape or B while a piece of decoration is placed lets it go first and ope
     hud: { controls: { rebinding: {}, open: false } },
     story: null,
     retry: () => null,
-    landings: { asking: null },
+    landings: { asking: null, hail: { standing: null } },
     change: () => undefined,
   } as unknown as Controlled);
   startPlacing('gull-cove-outpost', 'bench');
@@ -318,7 +318,11 @@ test('at sea a landing’s confirmation takes Enter as yes and Escape as no; V s
     ...{ flow: { mode: 'sea' } as { mode: string; chosen?: string | null }, sea, foot: null },
     ...{ helmMap: { key: () => false, busy: false }, through: null, after: {} },
   };
-  const landings = { asking: null as object | null, answer: (yes: boolean) => done.push(`answer ${yes}`) };
+  const hail = {
+    standing: null as object | null,
+    answer: (sea: unknown, pay: boolean) => done.push(`${pay ? 'pay' : 'refuse'} ${sea === playing.sea}`),
+  };
+  const landings = { asking: null as object | null, answer: (yes: boolean) => done.push(`answer ${yes}`), hail };
   listenForControls({
     playing,
     input: { onPad: () => undefined },
@@ -337,9 +341,14 @@ test('at sea a landing’s confirmation takes Enter as yes and Escape as no; V s
   key('Escape');
   landings.asking = null;
   key('v');
+  // A Tithe ship's hail is answered before anything else: Enter pays, Escape refuses.
+  hail.standing = {};
+  key('Enter');
+  key('Escape');
+  hail.standing = null;
   playing.flow = { mode: 'landing', chosen: null };
   key('Enter');
-  assert.deepEqual(done, ['answer true', 'answer false', 'switch', 'land null']);
+  assert.deepEqual(done, ['answer true', 'answer false', 'switch', 'pay true', 'refuse true', 'land null']);
 });
 
 test('on the pad at sea A asks after the landing the sea offers, and answers yes; B answers no', () => {
@@ -351,6 +360,7 @@ test('on the pad at sea A asks after the landing the sea offers, and answers yes
   };
   const landings = {
     asking: null as object | null,
+    hail: { standing: null },
     askHere: () => done.push('ask'),
     answer: (yes: boolean) => done.push(`answer ${yes}`),
   };
@@ -390,7 +400,7 @@ test('B (Manage) and H (Leave the helm) act at sea level alone, as its console o
     hud: {},
     story: null,
     retry: () => null,
-    landings: { asking: null },
+    landings: { asking: null, hail: { standing: null } },
     change: () => undefined,
     manage: () => done.push('manage'),
     leaveHelm: () => done.push('leave'),
@@ -424,7 +434,7 @@ test('over the island’s tiles the game’s Enter and A yield to a tile the key
     hud: { controls: { rebinding: { slot: null }, open: false } },
     story: null,
     retry: () => null,
-    landings: { asking: null },
+    landings: { asking: null, hail: { standing: null } },
     change: () => undefined,
     landAt: (id: string | null) => void landed.push(id),
     islandBack: () => false,
@@ -465,7 +475,7 @@ test("a talk's replies take the arrows, W and S, the numbers and the D-pad, and 
     hud: { controls: { rebinding: {}, open: false, toggle: () => changes.push('sheet') }, keysOffered: true },
     story: null,
     retry: () => null,
-    landings: { asking: null },
+    landings: { asking: null, hail: { standing: null } },
     change: (asked: unknown) => changes.push(asked),
     openMap: () => changes.push('map'),
     respawn: () => changes.push('respawn'),

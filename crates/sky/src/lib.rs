@@ -7,6 +7,7 @@ pub mod clock;
 pub mod drift;
 pub mod heavens;
 pub mod lightning;
+pub mod sea_storm;
 pub mod weather;
 
 #[cfg(test)]

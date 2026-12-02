@@ -1,3 +1,4 @@
+import { TOWERS_MOST, type Tower } from './farStorms.ts';
 import { SHELTER_CELL_M, SHELTER_CELLS } from './shelter.ts';
 
 /** The most lamps lit round the eye at once, the night's lights that reach the ground. */
@@ -54,6 +55,10 @@ struct Sky {
   // The eye from the shelter grid's north-west corner, east and south, and from its base height; w 1 once one is laid.
   shelter_place: vec4f,
   lamps: array<vec4f, ${LAMPS_MOST * 2}>,
+  // The far storms' towers (farStorms.ts): x how many; then each tower's middle from the eye (east, south, metres),
+  // radius and strength, and the light of its strikes and its seed.
+  storm_count: vec4f,
+  storms: array<vec4f, ${TOWERS_MOST * 2}>,
   // Each cell's highest underside over the base, four cells a row (shelter.ts).
   shelter: array<vec4f, ${SHELTER_VEC4S}>,
 }
@@ -312,6 +317,8 @@ export interface SkyLook {
   /** Underground (a Breach's run), how far from the eye, metres, all is lost in the run's air (`run_air`, from the
    *  zenith, horizon and fog colours): the props fade into it from a third of the way. None under the open sky. */
   readonly darkM?: number;
+  /** At sea, the far storms' towers round the eye, nearest first (`farStorms.ts`); none elsewhere. */
+  readonly towers?: readonly Tower[];
 }
 
 /** A lamp round the eye: where it is from the eye (metres east, south and up), how far it reaches, its light, and
@@ -359,8 +366,9 @@ export const AFTERNOON: SkyLook = {
   moonPhase: 0.5,
 };
 
-/** The rows written each frame: the sky, the eye's places and the lamps; the shelter grid follows them. */
-const VEC4S = 16 + LAMPS_MOST * 2;
+/** The rows written each frame: the sky, the eye's places, the lamps and the far storms; the shelter grid follows. */
+const TOWER_ROW = 16 + LAMPS_MOST * 2;
+const VEC4S = TOWER_ROW + 1 + TOWERS_MOST * 2;
 
 /** A world metre wrapped into [0, period), WRAP_M where none is named. */
 const wrapped = (metres: number, period = WRAP_M): number => ((metres % period) + period) % period;
@@ -402,6 +410,12 @@ export function skyNumbers(
     ]),
   ];
   rows.forEach((row, index) => numbers.set(row, index * 4));
+  const towers = (look.towers ?? []).slice(0, TOWERS_MOST);
+  numbers.set([towers.length, 0, 0, 0], TOWER_ROW * 4);
+  towers.forEach((tower, nth) => {
+    numbers.set([tower.east, tower.south, tower.radiusM, tower.strength], (TOWER_ROW + 1 + nth * 2) * 4);
+    numbers.set([tower.flash, tower.seed, 0, 0], (TOWER_ROW + 2 + nth * 2) * 4);
+  });
   return numbers;
 }
 

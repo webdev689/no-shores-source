@@ -74,6 +74,13 @@ How each part works is in its system note.
 | Paid | The ship sails off, and no Tithe ship hails that player again for ten minutes |
 | Refused, or silence | The fight begins, as a ship that refuses is taken whole |
 | Run | Sailing off is running: the ship gives chase and fights if it closes, and gives up once it loses sight of them |
+| Hailing range | 1200 m off the player's bow: well within the ship's sight, outside its guns' 750 m; by night, when it sights them only within its night sight, it hails as it would have met them ([[The Tithe's Tenth]]) |
+| Which ships | Only a ship the sea's rolls send levies the tenth; one stood by hand (the strike's, an event's, the lesson's hulk) comes on as before |
+| Bound for Overlook | A voyage whose course ends in Overlook's home waters |
+| The ten minutes | Kept by account on the sea's clock, so a rejoin keeps them; the ships that hail let the player be meanwhile: they come for others, and one that meets them sails off |
+| Every count | Fragments, Essence, Fruit of Dagon, Shapes, each island's resource, each ship's material and each kind of fish; a count under ten gives nothing; a fish's record is kept |
+| Running | Any course set while hailed, never a stop or a turn at rest; the ship gives chase bold and gives up past its sight (`sight_for`), telling the player |
+| The card | "The Tithe hails you", the ship's signal ("heave to and pay a tenth") in place of a spoken line, each count, the seconds left, Refuse with Escape and Pay with Enter; its horn two long blasts on the game's own synthesiser |
 
 ## Derelicts
 
@@ -106,6 +113,14 @@ How each part works is in its system note.
 | Inside | The swell rises, the wind and rain come up and lightning strikes near; the hull and canvas wear slowly, and a close strike hurts the ship |
 | What it washes up | A find bobs up near a ship inside every 60 to 90 s: ship materials, Heartwood more often, now and then a module or a chart; the Storm Marlin bites only there |
 | Home waters | A storm there is drawn and felt but hurts no ship |
+| How high | The sky's storm past 0.5, the Storm Marlin's own: over a day about one part in eighty of the sea, and a storm within 20 km of a ship about one time in seven ([[Storms at Sea]]) |
+| The swell | The sea state is the world's or the storm's, whichever is higher: none under 0.3, rough at 0.5, a storm's sea at 1, blended |
+| Wear | 1% of the hull and 1.5% of the canvas a minute inside; a bolt of the sky's lightning to the sea within 1.2 km takes 6% and 10%; a storm leaves a quarter of each at least, so a minute's crossing costs a little and ten minutes sitting in one about a fifth of the hull and a third of the canvas |
+| Finds | Each 60 to 90 s inside, past home waters and out of a fight, 40 to 120 m from the ship: a bundle of wrack holding two lots of 1 to 3 common ship materials, Heartwood one time in five, a module one time in twelve (a Major's colours), a chart one time in sixteen |
+| Sighted | Looked for every 5 s round each ship, out to 20 km; told once which of the eight ways it lies, again only once none is in sight |
+| Seen far off | The six nearest storms within 24 km, from a grid 64 km a side sampled every 3 s; a tower from a base 700 m up to an anvil 7.5 km tall at the threshold and 12 km at the strongest, rain shafts under it, lit from within by the strikes under it; it fades inside its own radius as the deck overhead takes over |
+| The held map | Each storm within 30 km shaded in slate, hatched with rain and ringed by a broken line |
+| Heard | The sea's own ambience: its wind, rain and thunder already follow the sky at the eye |
 
 ## Sea strikes and public events at sea
 

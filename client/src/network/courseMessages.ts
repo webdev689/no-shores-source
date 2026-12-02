@@ -54,10 +54,13 @@ export function helmBytes(leave: boolean, atCabin = false): Uint8Array<ArrayBuff
 }
 
 /** What a player asks of the sea as its bytes, in a course's message: a repair by a port city, to board a captain
- *  who struck, to leave its deck once its goals are met, or the held map raised at the helm, for a lesson. */
-export function askBytes(ask: 'repair' | 'board' | 'leave-deck' | 'chart'): Uint8Array<ArrayBuffer> {
+ *  who struck, to leave its deck once its goals are met, the held map raised at the helm, for a lesson, or a Tithe
+ *  ship's hail answered, its tenth paid or refused. */
+export function askBytes(
+  ask: 'repair' | 'board' | 'leave-deck' | 'chart' | 'pay-tenth' | 'refuse-tenth',
+): Uint8Array<ArrayBuffer> {
   const builder = new flatbuffers.Builder(32);
-  const number = { repair: 1, board: 2, 'leave-deck': 3, chart: 4 }[ask];
+  const number = { repair: 1, board: 2, 'leave-deck': 3, chart: 4, 'pay-tenth': 9, 'refuse-tenth': 10 }[ask];
   builder.finish(Course.createCourse(builder, 0, 0, 0, 0, 0, 0, 0, 0, number, false, 0));
   return builder.asUint8Array().slice();
 }

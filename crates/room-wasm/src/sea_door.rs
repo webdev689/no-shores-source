@@ -1,11 +1,13 @@
 //! The sea by weather for a browser: the swell under the weather at a point, the swell's height over a grid round
-//! the view, and a fingerprint of the deep sea's height at points, all from the world crate's weather and the land
-//! crate's swell over the waters `waters_open` opened (the open sea, no coast or port, before they are).
+//! the view, and a fingerprint of the deep sea's height at points, all from the world crate's weather raised under the
+//! sky's storms (`sky::sea_storm`) and the land crate's swell over the waters `waters_open` opened (the open sea, no
+//! coast or port, before they are).
 
 use crate::hand_over;
 use crate::waters_door::with_waters;
-use land::sea::{FULL_DEPTH_M, GONE_DEPTH_M, SEED, SeaHere, Swell, weather_sea_hash};
+use land::sea::{FULL_DEPTH_M, GONE_DEPTH_M, SEED, SeaHere, Swell};
 use serde_json::json;
+use sky::sea_storm::{open_sea_here, sea_here, weather_sea_hash};
 use world::geometry::Point;
 
 /// The most cells a shelter grid may hold a side.
@@ -13,8 +15,8 @@ pub const MOST_GRID_CELLS: u32 = 64;
 
 /// How the sea stands at world point (x, y) at `time_s`, seconds since the Unix epoch.
 fn here_at(x: f64, y: f64, time_s: f64) -> SeaHere {
-    with_waters(|waters, traffic| SeaHere::at(waters, &traffic.roadsteads, x, y, time_s))
-        .unwrap_or_else(|| SeaHere::open_sea(&world::weather::air_at(x, y, time_s)))
+    with_waters(|waters, traffic| sea_here(waters, &traffic.roadsteads, x, y, time_s))
+        .unwrap_or_else(|| open_sea_here(x, y, time_s))
 }
 
 /// The swell under the weather at (x, y) at `time_s` as JSON: its waves as the land door gives them, the depths it
@@ -61,7 +63,7 @@ pub fn shelter_bytes(x: f64, y: f64, cell_m: f64, columns: u32, rows: u32, time_
 }
 
 /// The deep sea's height under the weather at each point (pairs of little-endian 64-bit numbers) at `time_s`,
-/// fingerprinted (`land::sea::weather_sea_hash`).
+/// fingerprinted (`sky::sea_storm::weather_sea_hash`).
 #[must_use]
 pub fn sea_hash(points: &[u8], time_s: f64) -> u64 {
     let numbers = crate::floats_of(points);
