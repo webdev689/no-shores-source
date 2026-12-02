@@ -135,6 +135,9 @@ const blinking = (frame: Frame, spell: KeptSpell) =>
 const casterOf = (frame: Frame, spell: KeptSpell) => frame.players.find((player) => player.id === spell.caster);
 /** Whether the eye looks out through `caster`'s own eyes. */
 const ownEyes = (frame: Frame, caster: SeenPlayer) => caster.id === frame.own && seenFrom(frame.eye, caster.feet);
+/** How big the storm's closing pop is: smaller through the caster's own eyes. */
+const lastPop = (frame: Frame, caster: SeenPlayer | undefined) =>
+  LAST_POP * (caster && ownEyes(frame, caster) ? OWN_ARCS : 1);
 
 /** Where Tempest's storm crackles for `caster`: through their own eyes at the first person's aimed hand; else at the
  *  drawn figure's hand that its shown move raises (the cast standing in, the left it thrusts out; the forge's hover,
@@ -148,9 +151,16 @@ function stormHand(frame: Frame, caster: SeenPlayer | undefined): Point | null {
 /** Tempest's storm: a ball crackling in the caster's raised hand as the figure is drawn, arcs off it, a ring of static
  *  under them and sparks dropping to it; through the caster's own eyes, the arcs off the first person's aimed hand.
  *  Where the page does not know the drawn hand, it stands where the room holds it (`at`, its hover's height), at the
- *  figure's own. Where the ball is, is kept for its closing pop. */
+ *  figure's own. Where the ball is, is kept for its closing pop; the player's own storm pops as the page lands them, a
+ *  prediction's lead before the room lets it go. */
 export function storm(frame: Frame, spell: KeptSpell, { at, first, kept }: Where, lands: Lands): void {
   const caster = casterOf(frame, spell);
+  if (caster?.id === frame.own && !((caster.statuses?.tempest ?? 0) > 0)) {
+    if (kept.mark && !kept.over) lands.add('pop', kept.mark, VOLT, frame.clock, { size: lastPop(frame, caster) });
+    kept.over = kept.mark !== null;
+    return;
+  }
+  kept.over = false;
   const feet = caster?.feet ?? lift(at, -CHEST_M - HOVER_M);
   const hovering = lift(feet, caster?.lift ?? 0);
   const mine = caster && ownEyes(frame, caster);
@@ -370,8 +380,8 @@ export function crack(frame: Frame, spell: KeptSpell, { first }: Where, lands: L
 }
 
 /** What the Animas leave the frame after the room lets them go: an orb that ends before its time struck, or reached
- *  where it was aimed, and bursts; one spent at its time pops; the storm pops where the ball was last drawn; the lashes
- *  go up in smoke at the grips; the sun bursts. */
+ *  where it was aimed, and bursts; one spent at its time pops; the storm pops where the ball was last drawn, unless it
+ *  already has; the lashes go up in smoke at the grips; the sun bursts. */
 export function animaEnded(frame: Frame, spell: KeptSpell, last: Point, kept: Kept, lands: Lands): boolean {
   const { clock, sparks } = frame;
   const early = spell.age < spell.life - 2;
@@ -380,13 +390,14 @@ export function animaEnded(frame: Frame, spell: KeptSpell, last: Point, kept: Ke
       lands.add(early ? 'nova' : 'pop', spell.at, VOLT, clock, { seed: spell.id });
       if (early) sparks.burst(spell.at, [0, 0], 16, VOLT);
       return true;
-    case SPELLS.tempest: {
-      // Where the ball was last drawn; the room's hand lowered by the hover only for a storm never drawn.
-      const caster = casterOf(frame, spell);
-      const mine = caster && ownEyes(frame, caster);
-      lands.add('pop', kept.mark ?? lift(last, -HOVER_M), VOLT, clock, { size: LAST_POP * (mine ? OWN_ARCS : 1) });
+    case SPELLS.tempest:
+      // Where the ball was last drawn, unless it popped as the page landed its caster; the room's hand lowered by the
+      // hover only for a storm never drawn.
+      if (!kept.over)
+        lands.add('pop', kept.mark ?? lift(last, -HOVER_M), VOLT, clock, {
+          size: lastPop(frame, casterOf(frame, spell)),
+        });
       return true;
-    }
     case SPELLS.shadowLashes:
       lands.add('smoke', last, COSMIC, clock, { seed: spell.id, size: 1.4 });
       lands.add('pop', last, COSMIC, clock, { size: 1.2 });

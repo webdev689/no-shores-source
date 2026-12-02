@@ -371,7 +371,7 @@ export class SpellLooks {
         shown = {
           spell,
           place,
-          kept: { aim: caster?.aim ?? 0, heading: caster?.aim ?? 0, mark: null, markAt: 0, marked: 0 },
+          kept: { aim: caster?.aim ?? 0, heading: caster?.aim ?? 0, mark: null, markAt: 0, marked: 0, over: false },
         };
         this.shown.set(spell.id, shown);
         if (animaOf(spell.kind) && spell.age <= RELEASE_FRESH_TICKS) {

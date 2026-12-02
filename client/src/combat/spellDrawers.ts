@@ -94,6 +94,8 @@ export interface Kept {
   mark: Point | null;
   markAt: number;
   marked: number;
+  /** Whether its end is drawn already: the player's own storm pops as the page lands them. */
+  over: boolean;
 }
 
 /** A spell's place this frame, whether this is its first, where it has been lately (orbs and bolts), and what is kept

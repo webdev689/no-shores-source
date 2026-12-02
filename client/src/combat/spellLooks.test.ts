@@ -563,6 +563,25 @@ test('the storm’s closing pop is at the settled hand, not a hover’s height o
   assert.ok(Math.abs(meanHeight(after) - 1.35) < 0.15, `at the hand as the figure has settled: ${meanHeight(after)}`);
 });
 
+test('the own storm pops where its ball was last drawn as the page lands its caster, and not again as the room ends', () => {
+  const looks = new SpellLooks(new Sparks(() => 0.5), () => 0.5);
+  const storm = (age: number) => spellOf(SPELLS.tempest, 1, { at: [0, -0.55, 1.35 + HOVER_M], age, life: 480 });
+  const pops = () =>
+    (looks as unknown as { lands: { all: { kind: string; at: Point }[] } }).lands.all.filter(
+      (land) => land.kind === 'pop',
+    );
+  let tick = 100;
+  const frame = (spells: SpellEffects, tempest: number) =>
+    looks.marks(fightOf({ spells, own: { ...NONE, tempest }, tick }), EYE, TICK, 1 + (tick++ - 100) * TICK);
+  for (let count = 0; count < 30; count++) frame(withSpells(storm(400 + count)), 60);
+  // The page's own Tempest runs out a prediction's lead before the room's storm does.
+  frame(withSpells(storm(430)), 0);
+  assert.equal(pops().length, 1, 'it pops as the caster lands');
+  assert.ok((pops()[0]?.at[2] ?? 0) > 2, `where the ball was, held up by the hover: ${pops()[0]?.at[2]}`);
+  frame(withSpells(), 0);
+  assert.equal(pops().length, 1, 'and not again as the room lets it go');
+});
+
 test("a crack's struck foe has one star, where the hit lands; a crack striking nothing flashes its own", () => {
   const kinds: string[] = [];
   const lands = { add: (kind: string) => kinds.push(kind) } as unknown as Lands;
