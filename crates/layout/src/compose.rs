@@ -20,6 +20,8 @@ const WAY_IN_INSIDE_M: f64 = 2.0;
 /// A village's heart, half its side, metres: a hamlet's green, a small place's yard.
 const HAMLET_HEART_M: f64 = 15.0;
 const SMALL_HEART_M: f64 = 12.0;
+/// How far past a small place's middle its heart's near edge stands, metres: its path's end, its building beyond.
+const HEART_PAST_M: f64 = 4.0;
 
 /// What an area of a kind grows, if it grows a settlement.
 #[must_use]
@@ -67,7 +69,7 @@ impl Land for Held<'_> {
 }
 
 /// An area's site: its middle and reach, a way in toward each neighbour (toward the claim's middle `toward` where it
-/// has none), its heart round its middle, and its seed from its name.
+/// has none), its heart (a hamlet's green round its middle, a small place's past it), and its seed from its name.
 fn site_of(area: &Area, kind: Settlement, neighbours: &[[f64; 2]], (toward, look): ([f64; 2], Look)) -> Site {
     let inside = area.radius - WAY_IN_INSIDE_M;
     let way_in = |at: [f64; 2]| {
@@ -78,12 +80,22 @@ fn site_of(area: &Area, kind: Settlement, neighbours: &[[f64; 2]], (toward, look
     if ways_in.is_empty() {
         ways_in.push(way_in(toward));
     }
-    let half = if kind == Settlement::Hamlet { HAMLET_HEART_M } else { SMALL_HEART_M };
+    // A hamlet's green is its middle. A small place's path ends at its heart and its building stands past that end,
+    // so its heart lies past its middle from its first way in: its path runs on through its middle, the open ground
+    // its ways arrive at and its quests stand on, to its building beyond.
+    let (half, heart) = if kind == Settlement::Hamlet {
+        (HAMLET_HEART_M, area.at)
+    } else {
+        let off = distance(ways_in[0], area.at).max(1e-9);
+        let past = SMALL_HEART_M + HEART_PAST_M;
+        let on = [(area.at[0] - ways_in[0][0]) / off * past, (area.at[1] - ways_in[0][1]) / off * past];
+        (SMALL_HEART_M, [area.at[0] + on[0], area.at[1] + on[1]])
+    };
     Site {
         centre: area.at,
         reach: Reach::Radius(area.radius),
         ways_in,
-        heart: Box2 { low: [area.at[0] - half, area.at[1] - half], high: [area.at[0] + half, area.at[1] + half] },
+        heart: Box2 { low: [heart[0] - half, heart[1] - half], high: [heart[0] + half, heart[1] + half] },
         heads: Vec::new(),
         keep_off: Vec::new(),
         seed: land::exact::seed_of(0x7A1E, &area.name),
@@ -96,13 +108,15 @@ fn site_of(area: &Area, kind: Settlement, neighbours: &[[f64; 2]], (toward, look
 
 /// Grows and stands every area's village, an area at a time in the order placed, into one seating. An area standing a
 /// module (`moduled`) grows none; `links` are the layout's paths to be, and `look` its buildings' by its climate.
+/// Where the brief asks for heights (a massif `heights` metres high), a hamlet's lanes ramp up onto terraces of their
+/// own (`hamlets`), and no house stands across a terrace's edge or beside a ramp's rise.
 #[must_use]
 pub fn stand(
     areas: &[Area],
     (links, moduled): (&[(usize, usize, Tier)], &[bool]),
     book: &Book,
     (ground, field): (&Ground, &Field),
-    look: Look,
+    (look, heights): (Look, Option<f64>),
 ) -> Seating {
     let section: Vec<bool> =
         (0..field.columns * field.rows).map(|at| field.claimed[at] && field.inside[at] >= 12.0).collect();
@@ -117,30 +131,48 @@ pub fn stand(
         let Some(kind) = settlement(area.kind) else { continue };
         let site = site_of(area, kind, &neighbours(areas, links, number), (middle, look));
         let town = town::grown::grow(&site, &held, |_| District::Residential);
-        seat(&mut seating, book, &town, ground, (field, &section));
+        // With heights a hamlet's lanes step up: the houses its lanes' ramps and terraces would stand across give way.
+        let out = match heights.filter(|_| kind == Settlement::Hamlet) {
+            Some(rise) => {
+                let mut first = Seating::default();
+                seat(&mut first, (book, &town), ground, (field, &section), &|_| true);
+                crate::hamlets::left_out(area, &first, rise)
+            }
+            None => Vec::new(),
+        };
+        let keep = |building: &town::grown::Building| !out.contains(&[building.at[0], building.at[1]]);
+        seat(&mut seating, (book, &town), ground, (field, &section), &keep);
     }
     seating
 }
 
-/// The field's cells a village's streets run over, so the layout's paths take them as already laid.
+/// The field's cells each area's village's streets run over, by area: a path to or from it takes them as already
+/// laid, so it runs on along a street into the village; to any other path they are ground as any other.
 #[must_use]
-pub fn laid(field: &Field, seating: &Seating) -> Vec<bool> {
-    let mut laid = vec![false; field.columns * field.rows];
-    // A lane is narrower than a track: a track runs on along a street, never squeezed between a lane's houses.
-    for way in seating.ways.iter().filter(|way| way.width >= Tier::Track.width()) {
-        for pair in way.points.windows(2) {
-            let (from, to) = ([pair[0][0], pair[0][1]], [pair[1][0], pair[1][1]]);
-            let steps = (distance(from, to) / (crate::field::CELL_M / 2.0)).ceil().max(1.0);
-            for step in 0..=steps as u32 {
-                let share = f64::from(step) / steps;
-                let at = [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share];
-                if let Some((column, row)) = field.cell_of(at[0], at[1]) {
-                    laid[field.index(column, row)] = true;
+pub fn streets_of(field: &Field, seating: &Seating, areas: &[Area]) -> Vec<Vec<usize>> {
+    areas
+        .iter()
+        .map(|area| {
+            let mut cells = Vec::new();
+            // A lane is narrower than a track: a track runs on along a street, never squeezed between a lane's houses.
+            let streets = seating.ways.iter().filter(|way| {
+                way.width >= Tier::Track.width()
+                    && way.points.first().is_some_and(|&[x, y, _]| distance([x, y], area.at) <= area.radius)
+            });
+            for way in streets {
+                for pair in way.points.windows(2) {
+                    let (from, to) = ([pair[0][0], pair[0][1]], [pair[1][0], pair[1][1]]);
+                    let steps = (distance(from, to) / (crate::field::CELL_M / 2.0)).ceil().max(1.0);
+                    for step in 0..=steps as u32 {
+                        let share = f64::from(step) / steps;
+                        let at = [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share];
+                        cells.extend(field.cell_of(at[0], at[1]).map(|(column, row)| field.index(column, row)));
+                    }
                 }
             }
-        }
-    }
-    laid
+            cells
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -172,6 +204,10 @@ mod tests {
         let site = site_of(&areas[0], Settlement::Hamlet, &near, ([0.0, 0.0], Look::Temperate));
         assert_eq!(site.ways_in, [[98.0, 0.0], [0.0, -98.0]]);
         assert_eq!(site.seed, site_of(&areas[1], Settlement::Hamlet, &[], ([0.0, 0.0], Look::Temperate)).seed);
+        // A hamlet's green is round its middle; a small place's heart lies past its middle from its first way in.
+        assert!(site.heart.contains([0.0, 0.0]));
+        let farm = site_of(&areas[0], Settlement::Farm, &near, ([0.0, 0.0], Look::Temperate));
+        assert!(!farm.heart.contains([0.0, 0.0]) && (farm.heart.high[0] + 4.0).abs() < 1e-9);
         // With no neighbour, its way in comes from the claim's middle.
         let alone = site_of(&areas[1], Settlement::Farm, &[], ([0.0, 0.0], Look::Temperate));
         assert_eq!(alone.ways_in, [[302.0, 0.0]]);

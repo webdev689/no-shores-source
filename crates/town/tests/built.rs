@@ -413,6 +413,16 @@ fn a_hamlet_s_spine_joins_its_ways_in() {
     assert!(kinds.contains(&"temple") || kinds.contains(&"chapel"), "{kinds:?}");
     assert!(town.squares.iter().any(|square| square.kind == SquareKind::Green), "no green");
     assert!(town.props.iter().any(|prop| [43202, 43204].contains(&prop.model)), "no well");
+    // The green's middle is open ground: its well's ground, turned as it stands, keeps 2 m off it.
+    let centre = [(site.heart.low[0] + site.heart.high[0]) / 2.0, (site.heart.low[1] + site.heart.high[1]) / 2.0];
+    for well in town.props.iter().filter(|prop| [43202, 43204].contains(&prop.model)) {
+        let foot = town::props::foot_of(well.model);
+        let (sine, cosine) = land::exact::sin_cos(well.yaw.to_radians());
+        let off = [centre[0] - well.at[0], centre[1] - well.at[1]];
+        let local = [off[0] * cosine + off[1] * sine, off[0] * sine - off[1] * cosine];
+        let gap = |value: f64, [low, high]: [f64; 2]| (low - value).max(value - high).max(0.0);
+        assert!(length(gap(local[0], foot.x), gap(local[1], foot.z)) >= 2.0, "a well on the green's middle: {well:?}");
+    }
 }
 
 #[test]

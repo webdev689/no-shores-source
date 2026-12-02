@@ -15,6 +15,8 @@ struct Downs {
     floor: Floor,
     blocks: Blocks,
     buildings: Vec<(Seated, Measure)>,
+    /// Each of its hamlet's lanes' ramps: its foot and its top, as the terraces lay them.
+    ramps: Vec<[[f64; 2]; 2]>,
 }
 
 /// Saltmere's patrol zones as the bake lays them, each with its walk-in buildings.
@@ -39,7 +41,22 @@ fn zones() -> Vec<(String, Downs)> {
                 let measure = builders.book.buildings[&building.model].clone();
                 (building.clone(), measure)
             });
-            let zone = Downs { floor: Floor::land(node.ground.clone()), blocks, buildings: buildings.collect() };
+            // A lane's ramp is its run of rising capsules, from the one at its foot's level to the one at its top's.
+            let rising: Vec<[f64; 7]> =
+                laid.basins.iter().flat_map(|basin| basin.terraces.iter().copied()).filter(|t| t[6] > t[5]).collect();
+            let ramps = rising
+                .iter()
+                .filter(|foot| foot[5] == 0.0)
+                .map(|foot| {
+                    let mut end = *foot;
+                    while let Some(next) = rising.iter().find(|next| next[0] == end[2] && next[1] == end[3]) {
+                        end = *next;
+                    }
+                    [[foot[0], foot[1]], [end[2], end[3]]]
+                })
+                .collect();
+            let floor = Floor::land(node.ground.clone());
+            let zone = Downs { floor, blocks, buildings: buildings.collect(), ramps };
             (id.to_string(), zone)
         })
         .collect()
@@ -136,6 +153,34 @@ fn a_body_walks_in_at_every_door_and_up_to_every_upper_floor() {
             }
         }
     }
-    assert!(doors > 30 && upper > 5, "only {doors} doors and {upper} buildings with an upper floor");
+    assert!(doors > 25 && upper > 5, "only {doors} doors and {upper} buildings with an upper floor");
     assert!(blocked.is_empty(), "{blocked:#?}");
+}
+
+#[test]
+fn a_body_walks_up_each_of_the_hamlet_s_street_ramps_onto_its_terrace() {
+    let zones = zones();
+    let mut walked = 0;
+    for (id, downs) in &zones {
+        for &[foot, top] in &downs.ramps {
+            let length = libm::hypot(top[0] - foot[0], top[1] - foot[1]);
+            let way = [(top[0] - foot[0]) / length, (top[1] - foot[1]) / length];
+            // From 3 m short of its foot, straight up it and 4 m on along the terrace.
+            let from = [foot[0] - way[0] * 3.0, foot[1] - way[1] * 3.0];
+            let bodies = walk(downs, from, libm::atan2(way[0], -way[1]), 600);
+            let start = bodies[0];
+            let into = |body: &movement::Body| (body.x - foot[0]) * way[0] + (body.y - foot[1]) * way[1];
+            let past = bodies.iter().position(|body| into(body) >= length + 4.0);
+            let climbed = bodies.iter().any(|body| matches!(body.mode, Mode::Climb | Mode::Hang | Mode::Mantle));
+            let on = past.map(|at| bodies[at]);
+            assert!(
+                on.is_some_and(|body| body.mode == Mode::Ground && body.z > start.z + 1.0) && !climbed,
+                "{id}: up the ramp from {foot:?} to {top:?} the body stops at {:?}{}",
+                bodies.last().map(|body| [body.x, body.y, body.z - start.z]),
+                if climbed { ", climbing" } else { "" }
+            );
+            walked += 1;
+        }
+    }
+    assert!(walked >= 2, "the hamlet's streets ramp up: {walked} walked");
 }

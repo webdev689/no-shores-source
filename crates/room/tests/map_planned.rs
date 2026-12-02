@@ -443,7 +443,7 @@ fn fly_list() {
 }
 
 #[test]
-fn the_downs_hamlet_stands_up_on_its_raised_floor() {
+fn the_downs_hamlet_steps_up_its_hillside_block_by_block() {
     let laid = continent_one().iter().find(|laid| laid.id == "saltgrass-downs").expect("the Downs lay out");
     let hamlet = laid.areas.iter().find(|area| area.name == "Saltgrass").expect("the hamlet is laid out");
     let carved = land::sculpts::Sculpts::from(vec![laid.sculpt.clone()]);
@@ -459,9 +459,12 @@ fn the_downs_hamlet_stands_up_on_its_raised_floor() {
         .filter(|&at| distance(at, hamlet.at) < hamlet.radius + 60.0)
         .map(|at| carved.raise(at[0], at[1], 1000.0))
         .collect();
-    let low = raised.iter().copied().fold(f64::INFINITY, f64::min);
+    let (low, high) =
+        raised.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(low, high), &each| (low.min(each), high.max(each)));
     assert!(raised.len() >= 4, "the hamlet has its buildings: {}", raised.len());
     assert!(low >= 4.0, "every building stands up on the hamlet's terrace: {raised:?}");
+    // A block up its hillside stands a step over the plaza's, on a terrace of its own.
+    assert!(high - low >= 1.5, "its buildings stand {:.1} m apart in height: {raised:?}", high - low);
 }
 
 #[test]

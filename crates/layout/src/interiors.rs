@@ -44,10 +44,12 @@ const BODY_M: f64 = 0.7;
 /// How far a turned room's ceiling box stands off it at most, metres: over a body's head, so it keeps as loosely as a
 /// city's solid and costs a cell fewer boxes.
 const FLAT_KEEP_M: f64 = city::hug::KEEP_M;
-/// Whether a body walks into a building of a kind (`town::kinds::Kind::walked_into`): all but a barn, a tower and a
-/// warehouse.
-fn walked_into(kind: &str) -> bool {
-    !kind.is_empty() && !matches!(kind, "barn" | "tower" | "warehouse")
+/// Whether a body walks into a building of a kind, by its key (`town::kinds::Kind::walked_into`); a prop's empty key
+/// is none.
+fn walked_into(key: &str) -> bool {
+    use town::kinds::{Kind, Trade};
+    let shops = Trade::ALL.into_iter().map(Kind::Shop);
+    Kind::PLANNED.into_iter().chain(shops).find(|kind| kind.key() == key).is_some_and(Kind::walked_into)
 }
 
 /// A building's frame: its origin, its yaw's cosine and sine for turning its plan into the world, and the turn its

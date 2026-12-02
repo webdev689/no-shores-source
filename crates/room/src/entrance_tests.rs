@@ -332,3 +332,40 @@ fn the_walk_from_a_door_to_its_way_crosses_no_box_and_no_water() {
     let brook = |x: f64, _: f64| !(10.6..11.2).contains(&x);
     assert!(!walked(&Floor::Flat, &brook, &[], [0.0, 0.0], [20.0, 0.0]), "a brook across it");
 }
+
+/// Each cave mouth a layout stands opens toward its way: its yaw turned by its model's door normal (`MODELS`), as an
+/// entrance's door is, bears where the way comes in, whichever mouth it draws.
+#[test]
+fn a_layout_s_cave_mouth_opens_toward_its_way() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let book = bake::builders(&root).expect("the builders").book;
+    let land = land::grid::Grid::new(20, 20, -500.0, -500.0, 50.0).like(10.0);
+    let coast = land.like(land::relief::COAST_REACH_M);
+    let edits = land::edits::Edits::default();
+    let ground = land::ground::Ground::new(&land, &coast, &vec![0.0; land.data.len()], &[], &edits, 1);
+    let area = layout::areas::Area {
+        kind: layout::brief::AreaKind::Cave,
+        name: String::new(),
+        at: [0.0, 0.0],
+        radius: 30.0,
+        leads_to: None,
+        crosses: false,
+    };
+    let mut seen = std::collections::BTreeSet::new();
+    for seed in 0..40_u32 {
+        let (sine, cosine) = land::exact::sin_cos(f64::from(seed) * 0.7);
+        let toward = [sine, -cosine];
+        let mut seating = layout::seat::Seating::default();
+        let mut kit = layout::pieces::Kit { ground: &ground, book: &book, seed, draws: 0, into: &mut seating };
+        layout::pieces_land::cave(&mut kit, &area, toward);
+        let mouth = seating.props.first().expect("its mouth stands first");
+        let model = MODELS.iter().find(|model| model.id == mouth.model).expect("a mouth the entrances know");
+        seen.insert(mouth.model);
+        let door = mouth.yaw.to_radians() + libm::atan2(model.normal[0], model.normal[2]);
+        let way = bearing([0.0, 0.0], toward);
+        let off = (door - way).rem_euclid(std::f64::consts::TAU);
+        let off = off.min(std::f64::consts::TAU - off);
+        assert!(off < 0.01, "mouth {} at yaw {:.1} opens {:.2} rad off its way", mouth.model, mouth.yaw, off);
+    }
+    assert_eq!(seen.len(), 3, "every mouth model is drawn: {seen:?}");
+}

@@ -1,6 +1,6 @@
 //! A village grown on open land (`town::grown::grow`), stood on it: each building seated on its own footprint, turned
 //! to face its way, level with the highest ground under it and on a stone plinth turned with it where the ground falls
-//! away, its pad the largest square-to-the-world rectangle inside that footprint; a building the land cannot hold
+//! away, its pad strips square to the world under that whole footprint; a building the land cannot hold
 //! (water, too steep, past the section) is left out, with its stairs. Props stand on the ground where they are, and the
 //! village's ways and squares are laid on the land.
 
@@ -103,6 +103,14 @@ impl Seated {
     }
 }
 
+impl Seating {
+    /// The building nearest a point by its turned box: what a pad or a flight of stairs there belongs to.
+    #[must_use]
+    pub fn owner(&self, at: [f64; 2]) -> Option<&Seated> {
+        self.buildings.iter().min_by(|first, second| first.gap(at).total_cmp(&second.gap(at)))
+    }
+}
+
 /// A quarter of a village: a way-side's run of plots, or a square's ring of shops; its middle and its bounds (west,
 /// north, east, south).
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -177,49 +185,35 @@ fn under(ground: &Ground, origin: [f64; 2], yaw: f64, half: [f64; 2], grow: f64)
     Some(range)
 }
 
-/// The largest rectangle square to the world, about the middle, inside a box half `half` across and deep turned `yaw`
-/// degrees: its half-width and half-depth (east and south).
-fn inscribed(half: [f64; 2], yaw: f64) -> [f64; 2] {
-    let (sine, cosine) = land::exact::sin_cos(yaw.to_radians());
-    let (sine, cosine) = (sine.abs(), cosine.abs());
-    // A rectangle's corner (east, south) stays inside while east cos + south sin <= half across and east sin + south
-    // cos <= half deep.
-    let most_south = |east: f64| {
-        let first = if sine < 1e-9 { f64::INFINITY } else { (half[0] - east * cosine) / sine };
-        let second = if cosine < 1e-9 { f64::INFINITY } else { (half[1] - east * sine) / cosine };
-        first.min(second).max(0.0)
-    };
-    let most_east = if cosine < 1e-9 {
-        half[1] / sine
-    } else {
-        (half[0] / cosine).min(if sine < 1e-9 { f64::INFINITY } else { half[1] / sine })
-    };
-    (0..=64)
-        .map(|step| {
-            let east = most_east * f64::from(step) / 64.0;
-            [east, most_south(east)]
-        })
-        .max_by(|first, second| (first[0] * first[1]).total_cmp(&(second[0] * second[1])))
-        .unwrap_or([0.0, 0.0])
-}
-
-/// Stands a grown village into `seating`: `section` says which of the field's cells it may stand on. Each building is
-/// seated on the ground under it as above, the stairs up to its door with it; each prop and wall stands where it holds.
-pub fn seat(seating: &mut Seating, book: &Book, town: &Town, ground: &Ground, (field, section): (&Field, &[bool])) {
+/// Stands a grown village into `seating`: `section` says which of the field's cells it may stand on, and `keep` which
+/// of its buildings stand. Each building is seated on the ground under it as above, the stairs up to its door with it;
+/// each prop and wall stands where it holds.
+pub fn seat(
+    seating: &mut Seating,
+    (book, town): (&Book, &Town),
+    ground: &Ground,
+    (field, section): (&Field, &[bool]),
+    keep: &dyn Fn(&town::grown::Building) -> bool,
+) {
     let mut kept: Vec<Option<f64>> = Vec::with_capacity(town.buildings.len());
     for building in &town.buildings {
-        kept.push(seat_building(seating, book, building, ground, (field, section)));
+        kept.push(keep(building).then(|| seat_building(seating, book, building, ground, (field, section))).flatten());
     }
-    // A building's footing comes first of its stands, then its stairs: the stairs keep with their building.
-    let mut footing = 0;
+    // A building's footing comes first of its stands, then its stairs: the stairs keep with their building, their
+    // door's end at its floor as seated here.
+    let (mut footings, mut footing) = (0, None);
     for stand in &town.stands {
         match stand.kind {
-            StandKind::Plinth | StandKind::Podium => footing += 1,
+            StandKind::Plinth | StandKind::Podium => {
+                footings += 1;
+                footing = Some(*stand);
+            }
             StandKind::Stairs => {
-                let Some(level) = kept.get(footing.max(1) - 1).copied().flatten() else { continue };
-                let top =
-                    town::grown::Stand { at: [stand.at[0], stand.at[1], level - 1.0], size: [1.0, 1.0, 1.0], ..*stand };
-                seating.solids.push(city::grown::solid(stand, Some(&top)));
+                let Some(level) = kept.get(footings.max(1) - 1).copied().flatten() else { continue };
+                let Some(stairs) = footing.and_then(|footing| stairs_from(stand, &footing, level)) else { continue };
+                let floor =
+                    town::grown::Stand { at: [stand.at[0], stand.at[1], level - 1.0], size: [1.0; 3], ..*stand };
+                seating.solids.push(city::grown::solid(&stairs, Some(&floor)));
             }
             StandKind::Wall => {
                 if holds(field, section, [stand.at[0], stand.at[1]]) {
@@ -255,6 +249,24 @@ pub fn seat(seating: &mut Seating, book: &Book, town: &Town, ground: &Ground, (f
     }));
 }
 
+/// A town's stairs from its door's sill, as its town stood the door on `footing`, moved so their door's end stands at
+/// the floor's `level` as seated here, their far end where it was; none where that leaves them no rise.
+fn stairs_from(stairs: &town::grown::Stand, footing: &town::grown::Stand, level: f64) -> Option<town::grown::Stand> {
+    let ([x, y, low], [across, deep, high]) = (stairs.at, stairs.size);
+    // As the city lays them: high at the door where the sill stands over the flight's middle, so the far end is the
+    // other; the flight turns round where the floor as seated stands the other side of the far end.
+    let far = if footing.at[2] + footing.size[2] > low + high / 2.0 { low } else { low + high };
+    let rise = (level - far).abs();
+    (rise > STAIRS_LEAST_M).then_some(town::grown::Stand {
+        at: [x, y, level.min(far)],
+        size: [across, deep, rise],
+        ..*stairs
+    })
+}
+
+/// The least a flight of stairs rises to be laid, metres: less is a door at its way's height.
+const STAIRS_LEAST_M: f64 = 0.05;
+
 /// Seats one grown building, its plinth and its pad; its floor's level, or None where the land does not hold it.
 fn seat_building(
     seating: &mut Seating,
@@ -282,8 +294,12 @@ fn seat_building(
         let plinth = Solid::upright(Shape::Block, [origin[0], origin[1], base], size, Material::Stone);
         seating.solids.push(plinth.turned(yaw.to_radians()));
     }
-    let [east, south] = inscribed(half, yaw);
-    seating.pads.push(Pad::flat([origin[0] - east, origin[1] - south, origin[0] + east, origin[1] + south], level));
+    // Its pad levels the ground under its whole turned footprint: strips square to the world, each within
+    // `STRIPS_KEEP_M` of it, as its boxes are.
+    let strips = city::hug::strips(ring, 0.0, 1.0, crate::collide::STRIPS_KEEP_M);
+    seating
+        .pads
+        .extend(strips.iter().map(|&[west, north, east, south, ..]| Pad::flat([west, north, east, south], level)));
     let print = footprint(measure, origin, yaw);
     seating.buildings.push(Seated {
         model: building.plan,
@@ -305,36 +321,28 @@ const HUB_CLEAR_M: f64 = crate::paths::Tier::Track.width() / 2.0 + crate::paths:
 /// How far apart a village's ways are read for a hub, metres.
 const HUB_STEP_M: f64 = 2.0;
 
-/// Where a layout's paths end in a village of `reach` round `at`: the point of its ways nearest its middle that keeps a
-/// track's way clear of its buildings (else the nearest), so a path runs on along its way: of its streets where it has
-/// one (a hamlet's, wide enough for a track), else of its path in (a small place's, ending before its door). Where its
-/// buildings stand round its middle (a coven's huts round its clearing), or it has no way, the middle itself: a way
-/// stops at the rim of what stands there (`clearing::rim_of`).
+/// Where a layout's paths end in a village of `reach` round `at`: the point of its streets (ways a track fits along, a
+/// hamlet's) nearest its middle that keeps a track's way clear of its buildings (else the nearest), so a path runs on
+/// along its street. A small place's path in is a lane narrower than a track: its paths end at its middle as every
+/// other area's do, the open ground its lane runs through to its building beyond (`compose`), stopping at the rim of a
+/// ring of buildings there (`clearing::rim_of`).
 #[must_use]
 pub fn hub(seating: &Seating, (at, reach): ([f64; 2], f64)) -> [f64; 2] {
-    let points_of = |street: bool| -> Vec<[f64; 2]> {
-        seating
-            .ways
-            .iter()
-            .filter(|way| (way.width >= crate::paths::Tier::Track.width()) == street)
-            .flat_map(|way| way.points.windows(2))
-            .flat_map(|pair| {
-                let (from, to) = ([pair[0][0], pair[0][1]], [pair[1][0], pair[1][1]]);
-                let steps = (distance(from, to) / HUB_STEP_M).ceil().max(1.0);
-                (0..=steps as u32).map(move |step| {
-                    let share = f64::from(step) / steps;
-                    [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share]
-                })
+    let points: Vec<[f64; 2]> = seating
+        .ways
+        .iter()
+        .filter(|way| way.width >= crate::paths::Tier::Track.width())
+        .flat_map(|way| way.points.windows(2))
+        .flat_map(|pair| {
+            let (from, to) = ([pair[0][0], pair[0][1]], [pair[1][0], pair[1][1]]);
+            let steps = (distance(from, to) / HUB_STEP_M).ceil().max(1.0);
+            (0..=steps as u32).map(move |step| {
+                let share = f64::from(step) / steps;
+                [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share]
             })
-            .filter(|&point| distance(point, at) <= reach)
-            .collect()
-    };
-    let mut points = points_of(true);
-    let ringed =
-        seating.buildings.iter().filter(|seated| seated.gap(at) <= crate::clearing::MIDDLE_BUILDINGS_M).count() > 1;
-    if points.is_empty() && !ringed {
-        points = points_of(false);
-    }
+        })
+        .filter(|&point| distance(point, at) <= reach)
+        .collect();
     let clear = |point: &&[f64; 2]| seating.buildings.iter().all(|seated| seated.gap(**point) >= HUB_CLEAR_M);
     let nearest = |first: &&[f64; 2], second: &&[f64; 2]| distance(**first, at).total_cmp(&distance(**second, at));
     points.iter().filter(clear).min_by(nearest).or_else(|| points.iter().min_by(nearest)).copied().unwrap_or(at)
@@ -360,6 +368,81 @@ pub fn streets(seating: &Seating) -> Vec<crate::paths::Path> {
 mod tests {
     use super::*;
 
+    /// Ground rising 0.2 m a metre east, and a section holding it all.
+    fn sloped() -> (Ground, Field) {
+        let mut land = land::grid::Grid::new(40, 40, -1000.0, -1000.0, 50.0).like(100.0);
+        for (at, height) in land.data.iter_mut().enumerate() {
+            *height = 100.0 + 0.2 * (-1000.0 + 50.0 * (at % 40) as f64);
+        }
+        let coast = land.like(land::relief::COAST_REACH_M);
+        let edits = land::edits::Edits::default();
+        let ground = Ground::new(&land, &coast, &vec![0.0; land.data.len()], &[], &edits, 1);
+        (ground, Field::level(-96.0, -96.0, 24, 24))
+    }
+
+    /// A house of the plan library standing at the origin, turned `yaw`.
+    fn house(yaw: f64) -> town::grown::Building {
+        use town::districts::District;
+        let anchor = town::grown::Anchor { district: District::Residential, way: 0, sample: 0, side: 1 };
+        town::grown::Building {
+            anchor,
+            plan: town::plan_library::FIRST_PLAN_ID,
+            kind: "house".to_owned(),
+            at: [0.0, 0.0, 0.0],
+            yaw,
+            corners: [[0.0; 2]; 4],
+            door: [0.0; 3],
+            front: town::grown::Front::Clearing,
+            district: District::Residential,
+            footing: town::grown::Footing::Plinth { low: 0.0 },
+        }
+    }
+
+    #[test]
+    fn a_turned_building_s_pads_level_the_ground_under_its_whole_footprint_on_a_slope() {
+        for yaw in [30.0, 45.0] {
+            let (mut ground, field) = sloped();
+            let section = vec![true; field.columns * field.rows];
+            let town = Town { buildings: vec![house(yaw)], ..Town::default() };
+            let mut seating = Seating::default();
+            seat(&mut seating, (&Book::default(), &town), &ground, (&field, &section), &|_| true);
+            let building = &seating.buildings[0];
+            ground.pads = seating.pads.clone().into();
+            let (_, _, half) = building.frame();
+            // Every point inside its walls, a quarter metre apart: the ground there no higher than its floor.
+            let steps = |half: f64| (-(half / 0.25) as i32..=(half / 0.25) as i32).map(|step| f64::from(step) * 0.25);
+            for across in steps(half[0]) {
+                for deep in steps(half[1]) {
+                    let [x, y] = building.world([across, deep]);
+                    let over = ground.height_at(x, y) - building.at[2];
+                    assert!(
+                        over <= 1e-9,
+                        "at {yaw} degrees the ground stands {over:.3} m over the floor at {x:.2},{y:.2}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_flight_of_stairs_meets_the_floor_as_seated() {
+        use town::grown::{Stand, StandKind};
+        let footing = Stand::new(StandKind::Plinth, [0.0, 0.0, 9.0], [8.0, 8.0, 1.0], 30.0);
+        // Up to a sill over its way: its door's end, once 10 m up, now at the seated floor; its foot where it was.
+        let up = Stand::new(StandKind::Stairs, [0.0, 6.0, 9.0], [1.2, 3.0, 1.0], 30.0);
+        let moved = stairs_from(&up, &footing, 10.15).expect("it rises");
+        assert!((moved.at[2] - 9.0).abs() < 1e-9 && (moved.at[2] + moved.size[2] - 10.15).abs() < 1e-9, "{moved:?}");
+        // Seated over its way after all: the flight turns round, up from the way to the floor.
+        let crossed = stairs_from(&up, &footing, 8.5).expect("it rises");
+        assert!((crossed.at[2] - 8.5).abs() < 1e-9 && (crossed.size[2] - 0.5).abs() < 1e-9, "{crossed:?}");
+        // Down to a sill under its way: its door's end at the floor, its far end on the way where it was.
+        let down = Stand::new(StandKind::Stairs, [0.0, 6.0, 10.0], [1.2, 3.0, 1.0], 30.0);
+        let moved = stairs_from(&down, &footing, 9.9).expect("it rises");
+        assert!((moved.at[2] - 9.9).abs() < 1e-9 && (moved.at[2] + moved.size[2] - 11.0).abs() < 1e-9, "{moved:?}");
+        // A sill at its way's height: no flight.
+        assert!(stairs_from(&up, &footing, 9.02).is_none());
+    }
+
     #[test]
     fn a_way_ends_on_the_village_s_street_nearest_the_middle_that_keeps_a_track_off_every_building() {
         let way = |width: f64, points: Vec<[f64; 3]>| Way { kind: town::grown::WayKind::Street, width, points };
@@ -374,7 +457,7 @@ mod tests {
             grounded: true,
         };
         // The street's nearest point half a metre off a house's wall, its point 10 m on well clear of it; a lane
-        // through the middle comes after a street.
+        // through the middle is too narrow for a track.
         let mut seating = Seating {
             ways: vec![
                 way(6.0, vec![[1.0, 0.0, 0.0], [1.0, 10.0, 0.0]]),
@@ -388,25 +471,10 @@ mod tests {
         seating.buildings.push(house([-6.0, 5.5, 6.0, 14.0]));
         assert_eq!(hub(&seating, ([0.0, 0.0], 50.0)), [1.0, 0.0]);
         assert_eq!(hub(&seating, ([100.0, 0.0], 50.0)), [100.0, 0.0]);
-        // A lane alone: its point nearest the middle clear of the house; ringed by buildings, the middle.
+        // A lane alone (a small place's path in): the middle.
         seating.ways.remove(0);
-        seating.buildings.truncate(1);
-        assert_eq!(hub(&seating, ([0.0, 0.0], 50.0)), [-3.0, 0.0]);
-        seating.buildings.push(house([-6.0, -6.0, -4.0, -4.0]));
         assert_eq!(hub(&seating, ([0.0, 0.0], 50.0)), [0.0, 0.0]);
         assert_eq!(hub(&Seating::default(), ([3.0, 4.0], 50.0)), [3.0, 4.0]);
-    }
-
-    #[test]
-    fn a_turned_box_holds_the_largest_square_rectangle_inside_it() {
-        assert_eq!(inscribed([5.0, 2.0], 0.0), [5.0, 2.0]);
-        let quarter = inscribed([5.0, 2.0], 90.0);
-        assert!((quarter[0] - 2.0).abs() < 1e-9 && (quarter[1] - 5.0).abs() < 1e-9, "{quarter:?}");
-        // At 45 degrees a square's inscribed square is half its area, each of its corners on the turned edges.
-        let [east, south] = inscribed([4.0, 4.0], 45.0);
-        assert!((east * south - 8.0).abs() < 0.1 && east > 2.5 && south > 2.5, "{east} {south}");
-        let (sine, cosine) = land::exact::sin_cos(45_f64.to_radians());
-        assert!(east * cosine + south * sine <= 4.0 + 1e-9 && east * sine + south * cosine <= 4.0 + 1e-9);
     }
 
     #[test]
