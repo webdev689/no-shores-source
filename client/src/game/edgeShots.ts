@@ -1,7 +1,7 @@
-// Pictures of the screens a phone shows past its HUD, on an iPhone's safe area (its notch and its home bar, held
-// upright or sideways), for tools/uiShot.mjs: Kerra asking with her replies listed, the story's prompt over a lesson,
-// death's words over the phone's HUD, and the dungeon's map on the parchment the held map stands. The insets are laid
-// over each as faint red bands, so a picture shows what stands clear of them.
+// Pictures of the screens a phone shows past its HUD, on an iPhone's safe area at an iPhone's size (its notch and its
+// home bar, held upright or sideways) and none at another, for tools/uiShot.mjs: Kerra asking with her replies
+// listed, the story's prompt over a lesson, death's words over the phone's HUD, and the dungeon's map on the parchment
+// the held map stands. The insets are laid over each as faint red bands, so a picture shows what stands clear of them.
 import cast from '../../../content/story/cast.json' with { type: 'json' };
 import { PHONE } from '../player/phone.ts';
 import { phoneSafe } from '../player/phoneLayout.ts';
@@ -21,11 +21,20 @@ const IPHONE = {
   sideways: { top: 0, right: 47, bottom: 21, left: 47 },
 } as const;
 
-/** `shown` on a phone the size `ui` is, its insets an iPhone's as the game's frame gives them, the insets marked. */
-function notched(ui: Interface, shown: (ui: Interface) => Child): Node {
+/** An iPhone's insets at an iPhone's size (390 by 844 either way up), and none at any other. */
+const insetsOf = (width: number, height: number) =>
+  width === 390 && height === 844
+    ? IPHONE.upright
+    : width === 844 && height === 390
+      ? IPHONE.sideways
+      : { top: 0, right: 0, bottom: 0, left: 0 };
+
+/** `shown` on a phone the size `ui` is, its insets an iPhone's as the game's frame gives them at an iPhone's size, the
+ *  insets marked. */
+export function notched(ui: Interface, shown: (ui: Interface) => Child): Node {
   const { width, height } = ui.size;
   const upright = height >= width;
-  Object.assign(PHONE, { on: true, width, height, upright, safe: upright ? IPHONE.upright : IPHONE.sideways });
+  Object.assign(PHONE, { on: true, width, height, upright, safe: insetsOf(width, height) });
   PHONE.inward = ui.inward;
   ui.safe = phoneSafe();
   const band = (x: number, y: number, across: number, down: number): Child =>
