@@ -435,19 +435,20 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   leave no room for it; it is cleared as its last stage falls, and its checkpoint moves on to each stage as it stands,
   so its ground is won only then. Its boss alone, with 0.45 more health for each player of the company past the
   first, each player who has been in the run counted once as a Breach counts ([[Enemies]], type 49), by their account
-  once the room knows it (one counted by number before it is not counted again), grown as the company grows. In a dig he is posted 1 m out from the pit's kerb across it from the chamber's doorway (the one the
-  walk from the way in reaches first), in its cold light; he stands turned to the nearest living player on his floor,
-  the one who came onto it, so he wakes facing them across the pit on every machine. Each stands as a garrison post
-  holding its ground, which lays its checkpoint at its room's doorway as it stands, and never stands again once it
-  falls. A fight cleared is told to every player in the run (`Event::Cleared`, its node and place) with every fight
-  cleared before it, all in the way's order, so a story waiting on a fight the company passed by catches up; and all of
-  them again, in that order, to each player who arrives after (`mission_arrived`). One who comes in while their story
-  still waits at the mouth (its way down, its guards) is past it by being in (`Event::WentDown`, each goal at the mouth
-  met whole), so a companion's felled guards or a run joined by name never leave their story behind; a story not yet
-  at the mouth walks nothing down here. A clear goal is met once, never counted up. The page's layout of it
-  (`{ "mission": <id> }`) carries `mission`: its id, its mouth's place, each block's storeys, look and square on the
-  grid of blocks (`squares`, `blockCells` a side), and each fight's place, room (number, name, storey), block and foes,
-  the boss's marked, for the dig's dressing to hang on (below, "A story mission's dig").
+  once the room knows it (one counted by number before it is not counted again), grown as the company grows. In a dig he
+  is posted 1 m out from the pit's kerb across it from the chamber's doorway (the one the walk from the way in reaches
+  first), in its cold light; he stands turned to the nearest living player on his floor, the one who came onto it, so he
+  wakes facing them across the pit on every machine. Each stands as a garrison post holding its ground, which lays its
+  checkpoint at its room's doorway as it stands, and never stands again once it falls. A fight cleared is told to every
+  player in the run (`Event::Cleared`, its node and place) with every fight cleared before it, all in the way's order,
+  so a story waiting on a fight the company passed by catches up; and all of them again, in that order, to each player
+  who arrives after (`mission_arrived`). One who comes in while their story still waits at the mouth (its way down, its
+  guards) is past it by being in (`Event::WentDown`, each goal at the mouth met whole), so a companion's felled guards
+  or a run joined by name never leave their story behind; a story not yet at the mouth walks nothing down here. A clear
+  goal is met once, never counted up. The page's layout of it (`{ "mission": <id> }`) carries `mission`: its id, its
+  mouth's place, each block's storeys, look and square on the grid of blocks (`squares`, `blockCells` a side), and each
+  fight's place, room (number, name, storey), block and foes, the boss's marked, for the dig's dressing to hang on
+  (below, "A story mission's dig").
 - **Saltfang's hollow wall** (`saltfang.rs`; its quest in [[Quests]], "Atheric quests"). The Saltworm Warrens' run at
   Elite, and no other run or tier, stands
   a wall a worm bored hollow on a wall face its layout already has: `Dungeon::hollow_wall` draws it on the lane

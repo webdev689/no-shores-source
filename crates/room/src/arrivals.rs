@@ -76,8 +76,8 @@ pub struct ArrivalSeen {
     pub gone: u64,
 }
 
-/// A foe arriving: what brings it, the number of what brings it (0 for a call or the stairs up; for the way, its fight's
-/// later stage, from 1), the tick it is let down (before which it is not seen) and the tick it lands, whole.
+/// A foe arriving: what brings it, the number of what brings it (0 for a call or the stairs up; for the way, its
+/// fight's later stage, from 1), the tick it is let down (before which it is not seen) and the tick it lands, whole.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FoeArrival {
     pub kind: Bringer,

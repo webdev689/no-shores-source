@@ -1,12 +1,10 @@
-//! A story mission's run under a patrol zone (`gear::missions`): its way down laid by the dungeon generator as one
-//! linear way (`Dungeon::forge_linear`), a fight in each block's deepest room on the way and its boss in the end room.
-//! Nothing stands until a living player comes into a fight's room: then its foes stand, as many as the living company
-//! calls for, and its boss with more health for each player past the first, as a Breach's great foes have. A fight is
-//! fought in stages: each later one stands as the one before it falls, up the way from deeper in, coming in on the
-//! hunt. A fight cleared, its last stage fallen, is told to every player in the run (`Event::Cleared`) with every clear
-//! before it in the way's order, and all again to a latecomer, so a story stays whole however the fights fall; a fight
-//! cleared never stands again. Its places are quest places, so the next fight is marked; its cache is its portal home
-//! alone, paying nothing.
+//! A story mission's run under a patrol zone (`gear::missions`): its way down laid as one linear way
+//! (`Dungeon::forge_linear`), a fight in each block's deepest room on the way and its boss in the end room. Nothing
+//! stands until a living player comes into a fight's room: then its foes stand, as many as the living company calls
+//! for, its boss with more health for each player past the first. A fight is fought in stages, each later one coming
+//! up the way as the one before falls. A fight cleared, its last stage fallen, is told to every player in the run with
+//! every clear before it, and all again to a latecomer, so a story stays whole; it never stands again. Its places are
+//! quest places; its cache is its portal home alone, paying nothing.
 
 use crate::breach::waves::{HEALTH_PER_PLAYER, WAVE_MOST};
 use crate::checkpoints::{Checkpoint, Won};
@@ -357,8 +355,8 @@ impl Room {
         Some(post)
     }
 
-    /// Lays a post of a fight's `members` at `at`, holding its ground, each at the island's levels with its shield drawn
-    /// (none for a great foe), and stands it: its number.
+    /// Lays a post of a fight's `members` at `at`, holding its ground, each at the island's levels with its shield
+    /// drawn (none for a great foe), and stands it: its number.
     fn post_of(&mut self, members: Vec<(u8, Rank, [f64; 3], f64)>, at: [f64; 3]) -> usize {
         let at = members.first().map_or(at, |member| member.2);
         let (seed, chance, levels) = (self.world_seed, self.shield_chance(), self.quests.levels);
