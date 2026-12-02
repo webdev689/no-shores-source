@@ -209,15 +209,15 @@ Each Anima shows in first person from the forge's own first-person pictures ([[A
 [[Each Anima Gets Its Own Forge Move and Roams With Its Caster]]):
 
 - **Tempest.** Aloft, the eye rides the hover's height with the figure, and the weapon is put away. The right casting
-  hand alone stands low in the bottom right corner, its own right edge 32 design pixels past the view's and its top at
-  least 34 under the crosshair, so the centre stays clear for aiming, aimed, in Storm's light: as each orb leaves it
-  the hand shows its release (the cast's sixth record), then gathers (the fourth) and holds the light gathered round
+  hand alone stands in the bottom right, 8 design pixels further right and 28 lower than a casting hand, so more of the
+  centre stays clear for aiming while the hand and its storm stay in view, aimed, in Storm's light: as each orb leaves
+  it the hand shows its release (the cast's sixth record), then gathers (the fourth) and holds the light gathered round
   the palm (the fifth), starting again on each orb the room looses. The storm crackles where the light gathers on the
   hand's picture (its fingers as an orb is loosed), its arcs leaping off it there, thin. The orbs fly out past it
   along the look.
 - **Near the eye.** A crack's star and sparks and a Cosmic kill's stars within 6 m are drawn at four tenths of their
   size, so none crosses the whole view.
-- **The Sunwell's own.** While the player's own Sunwell Links them, a faint gold edge (8% opacity, two 8-pixel bands
+- **The Sunwell's own.** While the player's own Sunwell Links them, a faint gold edge (18% opacity, two 8-pixel bands
   of Blaze's light and body) runs along the top of the view, the sun's side, and a warm pool of its light lies at their
   feet.
 - **The call to the sun.** The Sunwell's cast raises both casting hands into fire pouring down onto them (the cast's

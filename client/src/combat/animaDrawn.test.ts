@@ -378,6 +378,10 @@ test('a thin arc of dusk flashes across the cone at the crack’s full reach for
   for (const side of [-1, 1]) assert.ok(nearestTo(flashed, edge(side)) < 0.15, `at the cone's ${side} edge`);
   const after = flat(lashMarks(crackAt(14)));
   for (const side of [-1, 1]) assert.ok(nearestTo(after, edge(side)) > 0.5, 'gone four frames on');
+  // Through the caster's own eyes it lies on the ground, never across the horizon at the chest.
+  const own = flat(lashMarks(crackAt(11), [0, 0, 1.6], { hands: FISTS, firstPerson: true }));
+  const ground = (side: number): Point => [edge(side)[0], edge(side)[1], 0.05];
+  for (const side of [-1, 1]) assert.ok(nearestTo(own, ground(side)) < 0.15, `on the ground at its ${side} edge`);
 });
 
 const FISTS: readonly [Point, Point] = [

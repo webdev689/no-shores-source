@@ -444,16 +444,17 @@ The numbers are an Art's at level 5.
   past the eye, the cracking fist thrown out no further in than its own third of the view), then rolls out onto its
   line as a wave from the hand, the tip snapping last on the blow, straight out to the struck foe nearest the aim its
   blow had (or its full reach ahead), sagging a little, its core white-hot, a thin arc of dusk flashing across its cone
-  at its full reach for four frames; then it recoils back to rest in an S as the crack follows through. On the caster's
-  own screen it lands at once where their predicted crack strikes, the foe nearest their aim in its cone and reach among
-  those the room's crack strikes (none its spells pass by: a Breach's bells and Watchers, a deck's crew who gave up, any
-  across a boss's ring; the first by number of two alike), kept from its blow however the look turns, never an earlier
-  crack's foe however long the lead; the room's word on that crack corrects it only where it differs. Each crack's tip
-  flashes white-hot with dusk sparks, and an impact star where it struck nothing; each foe it strikes has its one star
-  where the hit lands. Through the player's own eyes, the star and sparks of a crack within 6 m are drawn at four
-  tenths of their size, and so are a Cosmic kill's stars. As they come, a pop and smoke rise once at each grip they are
-  drawn from and dusk sparks burst; as they go, a pop and smoke at each grip they were last drawn from. The player's
-  own come and go with the page's own Shadow Lashes, a lead before the room's word.
+  at its full reach for four frames (on the ground through the caster's own eyes); then it recoils back to rest in an S
+  as the crack follows through. On the caster's own screen it lands at once where their predicted crack strikes, the foe
+  nearest their aim in its cone and reach among those the room's crack strikes (none its spells pass by: a Breach's
+  bells and Watchers, a deck's crew who gave up, any across a boss's ring; the first by number of two alike), kept from
+  its blow however the look turns, never an earlier crack's foe however long the lead; the room's word on that crack
+  corrects it only where it differs. Each crack's tip flashes white-hot with dusk sparks, and an impact star where it
+  struck nothing; each foe it strikes has its one star where the hit lands. Through the player's own eyes, the star and
+  sparks of a crack within 6 m are drawn at four tenths of their size, and so are a Cosmic kill's stars. As they come, a
+  pop and smoke rise once at each grip they are drawn from and dusk sparks burst; as they go, a pop and smoke at each
+  grip they were last drawn from. The player's own come and go with the page's own Shadow Lashes, a lead before the
+  room's word.
 - **Dusk Daggers.** Its ring, as it is aimed and where it lies, is a rune ring: a floor dithered an eighth in the
   element's dark, a dotted circle in its body 0.35 m in, and an edge in its light, white-hot for two ticks at each
   strike, when a slash crosses each foe inside it (white-hot one frame, light two). Eight blades whirl over it, each

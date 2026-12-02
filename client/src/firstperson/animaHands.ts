@@ -7,7 +7,7 @@
 // screen.
 import { type FrameSource, type Wielded, type Worn, castPicture, weaponPicture } from './fpFrames.ts';
 import { CAST_SEQUENCE, CAST_STEP, atOwnPlace, castPlace } from './fpPlaces.ts';
-import { DESIGN_HEIGHT, DESIGN_WIDTH } from './fpMotion.ts';
+import { DESIGN_WIDTH } from './fpMotion.ts';
 import type { Hand } from './handsLaw.ts';
 import type { Picture } from './fpFrames.ts';
 import type { ScreenQuad } from './firstPersonView.ts';
@@ -58,19 +58,18 @@ export function castSteps(calling: boolean | undefined): {
   return calling ? { records: CALL_SEQUENCE, step: CALL_STEP } : { records: CAST_SEQUENCE, step: CAST_STEP };
 }
 
-/** Aloft, the aimed hand stands this far past the view's right edge (design pixels), whatever its record, and its top
- *  no higher than this far under the crosshair at the view's middle, so the centre stays clear for aiming. */
-const ALOFT_RIGHT = 32;
-const ALOFT_CLEAR = 34;
+/** Aloft, the aimed hand stands this much further right and lower than a casting hand (design pixels): the centre
+ *  clearer for aiming, the hand and its storm still in view (pinned lower, the forge's hand left the view). */
+const ALOFT_RIGHT = 8;
+const ALOFT_DROP = 28;
 
-/** The aimed hand placed aloft: sized as a casting hand is, lower and further right, its top well under the crosshair
- *  and its edge in the same place through the beat. */
+/** The aimed hand placed aloft: sized as a casting hand is, a little lower and further right, its edge in the same
+ *  place through the beat. */
 function aloftPlace(record: number, element: string) {
   const cast = castPlace(record, element, true);
   return (picture: Picture) => {
     const placed = cast(picture);
-    const x = DESIGN_WIDTH - placed.width + ALOFT_RIGHT;
-    return { ...placed, x, y: Math.max(placed.y, DESIGN_HEIGHT / 2 + ALOFT_CLEAR) };
+    return { ...placed, x: DESIGN_WIDTH - placed.width + ALOFT_RIGHT, y: placed.y + ALOFT_DROP };
   };
 }
 

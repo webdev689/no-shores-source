@@ -96,7 +96,7 @@ test("through the caster's own eyes a faint gold edge shows from the sun's side 
   };
   const linked = screen(60, true);
   assert.equal(linked.look, BLAZE);
-  assert.ok(linked.edge > 0 && linked.edge <= 0.1, `faint: ${linked.edge}`);
+  assert.ok(linked.edge >= 0.15 && linked.edge < 0.25, `faint, under the release's, yet seen: ${linked.edge}`);
   assert.equal(linked.top, true, "the top's alone, where the sun rides");
   assert.equal(screen(0, true).edge, 0, 'none unless Linked');
   assert.equal(screen(60, false).edge, 0, 'none in third person, where the sun is seen');

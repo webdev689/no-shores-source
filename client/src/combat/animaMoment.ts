@@ -43,7 +43,7 @@ const PUSH_STEPS = [
 /** The view's small shake at each frame after the release: a nod of the look, either way and dying (radians). */
 const SHAKE_STEPS = [0.006, -0.005, 0.004, -0.003, 0.0025, -0.002, 0.0015, -0.001, 0.0005, -0.0005] as const;
 /** Through the caster's own eyes, Linked by their own Sunwell, a faint gold edge from the sun's side: the top's. */
-const SUN_EDGE = 0.08;
+const SUN_EDGE = 0.18;
 const FRAME_S = 1 / 60;
 
 /** The Anima a spell is, if it is one. */

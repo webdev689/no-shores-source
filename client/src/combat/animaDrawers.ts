@@ -481,7 +481,8 @@ export function shadowLashes(frame: Frame, spell: KeptSpell, { first, kept }: Wh
   const throwing = crack && (mine || !caster.hands ? crack.left : throwsLeft(caster.anim, crack.left));
   const action = caster.action;
   const flashing = action?.kind === 'attack' && crack ? action.elapsed - action.strike : -1;
-  if (flashing >= 0 && flashing < FLASH_TICKS) crackFlash(frame, chest, aim);
+  // Through the caster's own eyes it lies on the ground: at the chest it would stand on the horizon as a line.
+  if (flashing >= 0 && flashing < FLASH_TICKS) crackFlash(frame, mine ? lift(caster.feet, 0.05) : chest, aim);
   // Through the caster's own eyes a lash at rest lies ahead, where they can see it; else it trails behind the figure.
   const way = mine ? ([east, south] as const) : ([-Math.sin(caster.facing), Math.cos(caster.facing)] as const);
   const ground = { feet: caster.feet[2], at: frame.groundAt };

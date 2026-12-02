@@ -99,7 +99,7 @@ change. How it all works now is in [[Arts]], [[First Person]] and [[Sprite Forge
 | A hover's end | The figure settles from where it hung over the hover's 0.3 s whenever the hover ends |
 | The hover over the body | Aloft, the hover is drawn whatever the body beneath does |
 | A Tenet under an Anima | The Anima's hands stay through a Tenet cast; in third person, aloft, a Tenet is cast with the hover's thrust from its aimed hand, its spark recoloured as the cast's is, the storm staying in that hand |
-| A crack's shape | A crack rolls out as a wave from the hand, the tip snapping last on the blow's tick, then recoils in an S over the follow-through; a thin Cosmic arc flashes across the cone at its full reach for about 4 frames |
+| A crack's shape | A crack rolls out as a wave from the hand, the tip snapping last on the blow's tick, then recoils in an S over the follow-through; a thin Cosmic arc flashes across the cone at its full reach for about 4 frames, on the ground through the caster's own eyes |
 | The lashes at rest through the eyes | Through the player's own eyes, each lash drapes from the knuckles forward and down to the ground some 3 to 4 m ahead, in view, uncoiling from the fists as they are cast |
 | The cracking fist | The cracking fist throws out to its own third of the view, the lash crossing into the middle |
 | The fork | A lash's fork is its last third, its prongs spreading 0.4 m |
@@ -110,7 +110,7 @@ change. How it all works now is in [[Arts]], [[First Person]] and [[Sprite Forge
 | The crosshair under an Anima | Under the Lashes its brackets close in Cosmic while a foe stands inside the crack's cone and reach, as a sword's close within its reach; aloft, an orb's hit and kill mark it as a shot's do |
 | A spell's heal | A crack's healing and Linked's show their "+N" with the heal light and play no sound until the owner picks one; neither counts as the prologue's drink |
 | An Anima's end | Over its last 2 s its diamond in the bar and its glyph in the buff row pulse, and the diamond flashes when Dread adds time |
-| The aimed hand aloft | Through the player's own eyes the aimed hand sits lower and further right, its top well under the crosshair (34 design pixels at least), and the lightning over it an eighth as thin as on a figure, the centre left clear for aiming |
+| The aimed hand aloft | Through the player's own eyes the aimed hand sits a little lower and further right than a casting hand (28 and 8 design pixels), still in view with its storm, and the lightning over it an eighth as thin as on a figure, more of the centre clear for aiming |
 | An Anima winding down | Over its last 2 s each Anima winds down: the storm sputters (fewer arcs, the ball dimming), the lashes fray (their light thinning, the forks flickering), the Sunwell's sun dims, and the hover sags 0.24 m before it settles |
 | The release | The shaft from the sky holds 12 frames, thinning as it goes; the caster's figure holds its pose 4 frames as it is released (drawing only, the rules untouched); the view nods in a small shake, none with reduced motion, and no flash fills the screen |
 | The Sunwell for its caster | A warm pool of Blaze light lies at the caster's feet while the Sunwell is out, and through their own eyes a faint gold edge shows along the top of the view, the sun's side, while they are Linked |

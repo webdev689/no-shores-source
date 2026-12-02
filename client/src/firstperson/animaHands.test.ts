@@ -44,13 +44,15 @@ test("aloft, the right casting hand alone is aimed in Storm's light, loosing, ga
   assert.equal(animaWanted(null, source, worn, 0, light), null, 'none while no Anima holds the hands');
 });
 
-test('aloft, the aimed hand sits low in the right of the view, its top well under the crosshair, the centre clear', () => {
-  // A hand drawn as tall as the view, as the forge's gathered hand nearly is: placed as a cast, it would reach the top.
+test('aloft, the aimed hand sits a little lower and further right than a cast, still in view', () => {
+  // A hand drawn as tall as the view, as the forge's gathered hand nearly is: placed as a cast, it reaches the top.
   for (const share of [0.05, 0.3, 0.8]) {
     const [hand] = animaWanted({ kind: 'hover', share }, source, worn, 0, light) ?? [];
     const placed = hand?.place(picture(135, 200));
-    assert.ok((placed?.y ?? 0) >= DESIGN_HEIGHT / 2 + 30, `its top ${placed?.y} well under the crosshair at 100`);
-    assert.ok((placed?.x ?? 0) >= (DESIGN_WIDTH * 2) / 3 - 10, `in the right third: from ${placed?.x}`);
+    assert.ok((placed?.y ?? 0) >= 20, `lowered: its top at ${placed?.y}`);
+    assert.ok((placed?.y ?? DESIGN_HEIGHT) <= 30, `the hand kept in view: its top at ${placed?.y} of ${DESIGN_HEIGHT}`);
+    // Sized as a cast is (135 wide is 144 of the view's 320), 8 further right.
+    assert.equal(placed?.x, DESIGN_WIDTH - 144 + 8, 'further right than a cast');
   }
 });
 
