@@ -151,6 +151,22 @@ pub fn steer_orb(
     Some(OrbFlight { at: moved(orb.at, velocity), velocity, seeks: seeks.map(|(id, _)| id) })
 }
 
+/// An orb loosed from `hand`, the room's rule for it wherever it runs: at the hand, flying at `def`'s speed straight
+/// for the foe among `foes` nearest the line its caster aims along (as `steer_orb` seeks), or else the point they aim
+/// at. It steps from the tick after.
+#[must_use]
+pub fn loose_orb(
+    (hand, look, aimed): ([f64; 3], f64, Aimed),
+    def: &SpellDef,
+    foes: impl IntoIterator<Item = (FighterId, [f64; 3])>,
+    reaches: impl Fn(FighterId) -> bool,
+) -> OrbFlight {
+    let aimed_at = aim_point(hand, look, aimed, def.reach);
+    let seeks = nearest_line(hand, aimed_at, (SEEK_NEAR_AIM, def.reach), foes, reaches);
+    let target = seeks.map_or(aimed_at, |(_, at)| at);
+    OrbFlight { at: hand, velocity: toward(hand, target).map(|part| part * def.speed), seeks: seeks.map(|(id, _)| id) }
+}
+
 impl Room {
     /// Tempest cast: its caster aloft for its time, its storm riding their raised hand.
     pub(crate) fn tempest(&mut self, storm: Spell) {
@@ -233,26 +249,21 @@ impl Room {
             return Some(storm);
         }
         let aimed = self.players.get(&storm.caster).map_or_else(Aimed::default, |found| found.casting.aimed);
-        let sought = self.orb_seeks(storm.at, caster, aimed, def.reach);
-        let target = sought.map_or_else(|| aim_point(storm.at, caster.aim, aimed, def.reach), |(_, at)| at);
+        let from = storm.at;
+        let reaches = |id| self.seen_across_ring(from, id, def.reach);
+        let loosed = loose_orb((from, caster.aim, aimed), def, self.seekable(), reaches);
         // An orb flies its reach at most, however it curves.
         let life = ticks(def.reach / def.speed.max(1.0));
-        let velocity = toward(storm.at, target).map(|part| part * def.speed);
-        let seeks = sought.map(|(id, _)| id);
-        let orb = Spell { kind: ORB, age: 0, life, radius: 0.0, velocity, seeks, from: storm.at, ..storm.clone() };
+        let (velocity, seeks) = (loosed.velocity, loosed.seeks);
+        let orb = Spell { kind: ORB, age: 0, life, radius: 0.0, velocity, seeks, from, ..storm.clone() };
         self.add_spell(orb);
         Some(storm)
-    }
-
-    /// The foe an orb from `from` makes for, with its chest: the living one nearest the line its caster aims along,
-    /// within `SEEK_NEAR_AIM` of it and ahead.
-    fn orb_seeks(&self, from: [f64; 3], caster: &Fighter, aimed: Aimed, reach: f64) -> Option<(FighterId, [f64; 3])> {
-        self.sought_along(from, aim_point(from, caster.aim, aimed, reach), SEEK_NEAR_AIM, reach)
     }
 
     /// The living foe of a faction a seeking spell from `from` makes for, with its chest: the one nearest the line on
     /// to `to`, within `near` of it and ahead, within `reach` of `from`; never one the Arts pass by (`arts_pass_by`),
     /// nor one across a boss's ring.
+    #[cfg(test)]
     pub(crate) fn sought_along(
         &self,
         from: [f64; 3],

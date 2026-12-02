@@ -292,3 +292,31 @@ fn an_orb_steered_by_the_shared_rule_flies_as_the_room_steps_it() {
     }
     assert!(sought, "the orb sought the foe on its way");
 }
+
+#[test]
+fn an_orb_loosed_by_the_shared_rule_leaves_the_hand_as_the_room_looses_it() {
+    let (mut room, player) = room_with_player();
+    wearing(&mut room, player, 1, &[]);
+    aiming(&mut room, player, 0.4, None);
+    let foe = stand_foe(&mut room, 4.0, -12.0, 1000.0);
+    cast(&mut room, player, TEMPEST, None, 0);
+    let def = &arts().art(1).expect("Volt").anima;
+    let known: Vec<u32> = seen(&room, ORB).iter().map(|orb| orb.id).collect();
+    for _ in 0..40 {
+        // As the room steps the storm: the caster as they stand this tick, before the spells step.
+        let caster = *room.fighter(player).expect("in");
+        let aimed = room.players.get(&player).expect("in").casting.aimed;
+        let hand = crate::raised_hand([caster.body.x, caster.body.y, caster.body.z], caster.aim, def.hover_m);
+        let chest = room.fighter(foe).expect("standing").chest();
+        let loosed = crate::loose_orb((hand, caster.aim, aimed), def, [(foe, chest)], |_| true);
+        room.tick();
+        let Some(orb) = seen(&room, ORB).into_iter().find(|orb| !known.contains(&orb.id)) else { continue };
+        assert!(crate::spells::distance(orb.at, loosed.at) < 1e-9, "{orb:?} against {loosed:?}");
+        let heads = crate::spells::moved_by(loosed.at, loosed.velocity, 1.0);
+        assert!(crate::spells::distance(orb.heads.expect("heads"), heads) < 1e-9, "{orb:?} against {loosed:?}");
+        assert_eq!(orb.seeks, loosed.seeks);
+        assert_eq!(orb.seeks, Some(foe), "it seeks the foe by the aim");
+        return;
+    }
+    panic!("no orb loosed in 40 ticks");
+}

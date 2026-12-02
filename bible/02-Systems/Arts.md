@@ -270,8 +270,12 @@ The numbers are an Art's at level 5.
   orbs on from the room's last word on it, a tick for each input the room has not yet taken, by the fighter predicted
   after that input and the aim it sent, among the foes as the page keeps them. So an orb turns after the crosshair on
   the next tick, not a round trip later, and stands where the room's word later puts it, the diamond over the foe it
-  now makes for. A new word is eased into over a few frames, never jumped to. Others' orbs glide between the room's
-  words as every spell does.
+  now makes for. A new word is eased into over a few frames, never jumped to. The page also looses them as the room
+  will, before its word on them comes: on the room's beat (the first of a Tempest at once, then every 0.5 s, Pursuit's
+  0.4 s, a recast keeping the last one's beat, one that finds the player staggered or Charged passing unused), each
+  from the raised hand by the room's own rule for it, `room::loose_orb`. As the room's word on each comes it takes the
+  foreseen one over, drawn on as one orb. One the page foresees spent on reaching the point aimed at ends there, and
+  stays gone while the room's word still holds it. Others' orbs glide between the room's words as every spell does.
 - **The snapshot** carries `spells`, left out when there are none: each one's number, kind (its spell's number, 10 for
   an orb, 11 for a crack), caster, Art, where it is, where it heads (the Dawnflare's end, Arc Lash's or a crack's reach
   ahead, an orb's place a second on at its speed), the foe it seeks or the struck foe nearest a crack's aim, its age
@@ -492,8 +496,6 @@ The numbers are an Art's at level 5.
   blow aimed at the ground's height still reaches it.
 - The hover's thrust plays on the orbs the room sends, so on the player's own screen it comes a round trip after the
   orb leaves.
-- The room alone looses an orb, on its beat, so the player's own first shows when the room's word on it comes, already
-  where the page foresees it: a round trip into its flight, some 2 m out on a 100 ms link and 3 m on 150 ms.
 - The room steps an orb on a tick that takes no input (a stalled link) or takes several at once, the page once for each
   input, so under a jittery link the foresight is a tick or two out until the room's next word puts it right.
 - A stalled link holds the player's own figure aloft past its Tempest, as it holds the player standing, until the room

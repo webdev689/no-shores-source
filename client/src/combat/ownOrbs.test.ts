@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { SPELLS } from '../network/artMessages.ts';
+import { ASKS } from '../network/gearMessages.ts';
 import { LATE, TICK, swordsman } from './animaRoomForTests.ts';
 import { OwnOrbs, foreseenOrb } from './ownOrbs.ts';
 
@@ -38,7 +39,7 @@ function flight(turnAt: number) {
     const spell = fighting.spells.spells.get(first.id);
     if (!spell) break;
     truth.set(fighting.roomTick, spell.at);
-    const place = own.place(fighting, spell, TICK)?.at;
+    const place = own.frame(fighting, [...fighting.spells.spells.values()], TICK).places.get(first.id);
     const ahead = foreseenOrb(fighting, spell)?.at;
     assert.ok(place && ahead, 'the own orb foreseen');
     drawn.push(place);
@@ -81,4 +82,95 @@ test("the own orb foreseen for a tick stands where the room's word later puts it
     assert.ok(off < 0.3, `tick ${tick}: drawn ${off} m from the room's`);
   }
   assert.ok(compared >= 10, `compared ${compared} ticks`);
+});
+
+/** A Tempest cast with Pursuit set in the Core or not, the room's word 24 ticks late: each own orb the room looses is
+ *  drawn leaving the hand within a tick of it and where the room's stands the tick after, no two drawn as one, none
+ *  jumping, and no more drawn than it loosed. */
+function loosedOnTheBeat(pursuit: boolean): void {
+  const { fighting, tick } = swordsman(compiled, 1, { foe: false });
+  if (pursuit) {
+    fighting.askGear({ kind: ASKS.setCore, column: 1, slot: 0, node: 0 });
+    for (let count = 0; count < LATE + 15; count += 1) tick();
+  }
+  const own = new OwnOrbs();
+  let standIn: number | null = null;
+  fighting.cast({ spell: SPELLS.tempest, aim: null });
+  // Each drawn own orb by the predicted tick it was drawn for; each the room loosed, by the tick and its hand.
+  const drawn = new Map<number, { id: number; at: Point }[]>();
+  const loosed = new Map<number, { tick: number; at: Point }>();
+  // Where the room's word put each of its orbs at each room tick.
+  const truth = new Map<string, Point>();
+  // The tracks the drawn orbs make: one the room took over keeps its track.
+  const track = new Map<number, number>();
+  for (let count = 0; count < 150; count += 1) {
+    tick({}, { controls: { yaw: count > 60 ? 0.4 : 0 } });
+    const said = [...fighting.spells.spells.values()];
+    // The Tempest held before the room's word on it, as the drawing stands one in (`SpellLooks.withOwn`).
+    const held = (fighting.own?.statuses?.tempest ?? 0) > 0;
+    const storm = said.some((spell) => spell.kind === SPELLS.tempest);
+    standIn = held && !storm ? (standIn ?? fighting.roomTick) : null;
+    if (standIn !== null) {
+      const age = fighting.roomTick - standIn;
+      const [kind, caster, life] = [SPELLS.tempest, fighting.player, age + 1];
+      said.push({ id: -kind, kind, caster, art: 1, at: [0, 0, 0], heads: null, seeks: null, age, life, radius: 0 });
+    }
+    const { spells, places, handed } = own.frame(fighting, said, TICK);
+    for (const [theirs, foreseen] of handed) track.set(theirs, track.get(foreseen) ?? foreseen);
+    for (const spell of said) if (spell.kind === SPELLS.orb) truth.set(`${spell.id}:${fighting.roomTick}`, spell.at);
+    for (const spell of said)
+      if (spell.kind === SPELLS.orb && !loosed.has(spell.id))
+        loosed.set(spell.id, { tick: fighting.roomTick - spell.age, at: spell.age === 0 ? spell.at : [NaN, NaN, NaN] });
+    const ours = spells.filter((spell) => spell.kind === SPELLS.orb && spell.caster === fighting.player);
+    for (const spell of ours) if (!track.has(spell.id)) track.set(spell.id, spell.id);
+    const placeOf = (id: number): Point => places.get(id) ?? [NaN, NaN, NaN];
+    drawn.set(
+      fighting.roomTick + fighting.ticksAhead,
+      ours.map((spell) => ({ id: track.get(spell.id) ?? spell.id, at: placeOf(spell.id) })),
+    );
+  }
+  const apart = (one: Point, other: Point) => Math.hypot(one[0] - other[0], one[1] - other[1], one[2] - other[2]);
+  let met = 0;
+  for (const [id, { tick: loosedAt, at: hand }] of loosed) {
+    if (!drawn.has(loosedAt - 1) || Number.isNaN(hand[0])) continue;
+    met += 1;
+    const ticks = [loosedAt - 1, loosedAt, loosedAt + 1];
+    const near = ticks.some((when) => (drawn.get(when) ?? []).some((orb) => apart(orb.at, hand) < 0.5));
+    assert.ok(
+      near,
+      `the room's orb ${id} loosed at ${loosedAt} from ${hand.join(', ')} is drawn leaving the hand then`,
+    );
+    // The tick after, it flies where the room's does: loosed on the room's own tick, not a tick behind it.
+    const after = truth.get(`${id}:${loosedAt + 1}`);
+    const onPath = after && (drawn.get(loosedAt + 1) ?? []).some((orb) => apart(orb.at, after) < 0.05);
+    assert.ok(onPath, `the room's orb ${id} is drawn where the room has it the tick after its loosing`);
+  }
+  assert.ok(met >= 3, `orbs met leaving the hand: ${met}`);
+  for (const [when, orbs] of drawn) {
+    for (const [index, orb] of orbs.entries())
+      for (const other of orbs.slice(index + 1))
+        assert.ok(apart(orb.at, other.at) > 1, `tick ${when}: two own orbs drawn as one: ${orb.id} and ${other.id}`);
+    // A track that goes on goes on from where it was: no jump, and no second orb in its place.
+    for (const orb of orbs) {
+      const before = drawn.get(when - 1)?.find((other) => other.id === orb.id);
+      if (before)
+        assert.ok(apart(before.at, orb.at) < 0.6, `tick ${when}: orb ${orb.id} jumped ${apart(before.at, orb.at)} m`);
+    }
+  }
+  // Each track first drawn by a tick the room has since spoken of is one of the room's orbs.
+  const first = new Map<number, number>();
+  for (const [when, orbs] of drawn)
+    for (const orb of orbs) first.set(orb.id, Math.min(first.get(orb.id) ?? when, when));
+  const heard = [...first.values()].filter((when) => when <= fighting.roomTick).length;
+  assert.ok(heard <= loosed.size, `${heard} own orbs drawn for the room's ${loosed.size}`);
+  const beats = [...loosed.values()].map((orb) => orb.tick);
+  assert.equal(beats[2]! - beats[1]!, pursuit ? 24 : 30, `the room's beat: ${beats.join(', ')}`);
+}
+
+test('each own orb leaves the hand within a tick of the room loosing it, and none is drawn twice', () => {
+  loosedOnTheBeat(false);
+});
+
+test('with Pursuit, each own orb leaves the hand on its sooner beat, and none is drawn twice', () => {
+  loosedOnTheBeat(true);
 });
