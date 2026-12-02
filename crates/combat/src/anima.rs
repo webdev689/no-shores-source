@@ -1,6 +1,7 @@
 //! A fighter held by its Anima, as the statuses Tempest and Lashes say, stepped alike in the room and in the browser
 //! that predicts its own player. Aloft in a Tempest its hands cast: it neither jumps, crouches, dodges, swings, guards,
-//! shoots nor drinks, faces its aim, and glides at `TEMPEST_PACE`, the room's orbs leaving its hand (room `animas.rs`).
+//! shoots nor drinks, faces its aim, glides at `TEMPEST_PACE` and takes `TEMPEST_TAKEN` of every harm, the room's orbs
+//! leaving its hand (room `animas.rs`).
 //! Holding the Shadow Lashes its weapon is put away: each swing is a lash's crack, the hands taking turns, at the
 //! lash's own pace, moving at full pace; it neither guards nor shoots, and the room judges each crack as a spell.
 //! Either taking hold ends a guard, its parry or a draw in hand at once, and Tempest a weapon's swing too, its blow
@@ -12,6 +13,8 @@ use movement::Controls;
 
 /// A Tempest's caster glides at this share of the pace they would walk or run at.
 pub const TEMPEST_PACE: f64 = 0.75;
+/// A Tempest's caster takes this share of every harm while it holds them aloft (`status::times`).
+pub const TEMPEST_TAKEN: f64 = 0.5;
 /// A lash's crack: the ticks from its start to its blow, and to the next crack's start (0.15 s and 0.4 s).
 pub const LASH_TICKS: (u32, u32) = (9, 24);
 /// How far a lash's crack reaches, as the Arts' file has it (metres): the soft lock turns a crack to a foe this far.
