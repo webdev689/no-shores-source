@@ -10,6 +10,7 @@ import { FILLS } from '../plus/tones.ts';
 import type { FighterView } from '../rules/fighters.ts';
 import { announce } from '../ui/announce.ts';
 import type { Node } from '../ui/node.ts';
+import { type Face, widthOf } from '../ui/text.ts';
 import { edges, paintBox, type Pen, thinBarNode } from './barDraw.ts';
 import { felled } from './vitals.ts';
 
@@ -28,6 +29,9 @@ const BAND_AT = 0.64;
  *  rules' length and height and the band's height, in CSS pixels at the display's own size. */
 const WORD_SIZE = 3;
 const TRACKING = 6;
+const WORDS = 'GRACE FELLED';
+/** The gap either side of the words, CSS pixels at the display's own size, kept where the rules give way. */
+const GAP = 18;
 const RULE = { length: 150, height: 5 } as const;
 const BAND_TALL = 64;
 /** The band's darkness at its middle, and how many held steps it fades in from each end over its outer third. */
@@ -79,11 +83,15 @@ export class GraceFelled {
     return { opacity: 1 - Math.floor((this.ended / FADE_S) * 3 + 1e-9) / 3, size: WORD_SIZE, edge: 0 };
   }
 
-  /** What it draws over a view `width` CSS pixels wide at `zoom`: the band with its words, and the edge's flash; none
-   *  while it shows nothing. */
-  nodes(width: number, zoom: number): Node[] {
-    const { opacity, size, edge } = this.shown;
+  /** What it draws over a view `width` CSS pixels wide at `zoom`, its words measured in `face`: the band with its
+   *  words, and the edge's flash; none while it shows nothing. */
+  nodes(width: number, zoom: number, face: Face): Node[] {
+    const { opacity, edge } = this.shown;
     if (opacity <= 0) return [];
+    // A view too narrow for the words (a phone's, upright) strikes them in no larger, and stands them a step smaller.
+    const fits = (step: number) => widthOf(face, WORDS, step * zoom, TRACKING) + 2 * GAP * zoom <= width;
+    let size = this.shown.size;
+    while (size > 1 && !fits(size)) size -= 1;
     // The rules give way to the words in a narrow view.
     const rule = (): Node => ({
       ...thinBarNode({
@@ -106,14 +114,14 @@ export class GraceFelled {
       direction: 'row',
       alignX: 'center',
       alignY: 'center',
-      gap: 18 * zoom,
+      gap: GAP * zoom,
       float: { to: 'screen', at: [0.5, BAND_AT], anchor: [0.5, 0.5], z: 1 },
       draw: (ui, box, scale, clip, fade) => darkBand({ ui, box, scale, clip, fade }),
       children: [
         rule(),
         {
           text: {
-            words: 'GRACE FELLED',
+            words: WORDS,
             size: size * zoom,
             colour: FILLS.grace,
             edge: 'halo',
