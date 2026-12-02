@@ -214,7 +214,7 @@ export function storm(frame: Frame, spell: KeptSpell, { at, first, kept }: Where
   if (hand) kept.mark = hand;
   const strike = strikeOf(frame, spell);
   // Over its last 2 s it sputters: its arcs fewer, down to one, and the ball and the arcs dimming.
-  const winding = windingOf(spell);
+  const winding = windingOf(frame, spell);
   if (hand && !blinking(frame, spell)) {
     const opacity = 1 - WIND_DIM * winding;
     if (!mine) billboard(frame.out, orbSprite(strike), VOLT, hand, frame.eye, { cell: 0.75 * CELL_M, opacity });
@@ -287,7 +287,7 @@ export function sunwell(frame: Frame, spell: KeptSpell, { at, first, kept }: Whe
   const sun = lift(sunAbove(feet, caster?.aim ?? kept.aim), Math.round(Math.sin(frame.clock * SUN_BOB) * 3) * CELL_M);
   kept.mark = sun;
   // Over its last 2 s the sun dims, and the pool at its caster's feet with it.
-  const opacity = 1 - WIND_DIM * windingOf(spell);
+  const opacity = 1 - WIND_DIM * windingOf(frame, spell);
   if (spell.age < 4) billboard(frame.out, novaSprite(0), BLAZE, sun, frame.eye, { cell: 1.5 * CELL_M });
   else if (!blinking(frame, spell))
     billboard(frame.out, sunSprite(frame.clock * SUN_TURN), BLAZE, sun, frame.eye, { opacity });
@@ -489,7 +489,7 @@ export function shadowLashes(frame: Frame, spell: KeptSpell, { first, kept }: Wh
   const coiled = mine ? Math.min(1, (spell.age + 1) / UNCOIL_TICKS) : 1;
   const body = lift(caster.feet, caster.lift);
   // Over their last 2 s they fray: their light thinning and their forks flickering, held four frames at a time.
-  const winding = windingOf(spell);
+  const winding = windingOf(frame, spell);
   const fray = 1 - WIND_THIN * winding;
   const forked = hashOf(spell.id, Math.floor(frame.clock * 15), 5) >= (1 - WIND_FORKS) * winding;
   const grips = (kept.grips ??= [
