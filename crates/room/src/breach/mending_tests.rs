@@ -87,6 +87,7 @@ fn overtaken_ground_takes_its_whole_share_from_a_caster_held_aloft_by_tempest() 
         room.tick();
         let overtaken = room.take_events().iter().any(|event| event.kind == EventKind::Overtaken);
         if overtaken {
+            assert!(room.fighter(player).expect("in").statuses.has(combat::Status::Tempest), "aloft as it harms");
             let lost = before - room.players[&player].fighter.health;
             assert!(
                 lost >= whole * mending::OVERTAKEN_HARM - 1e-9,
