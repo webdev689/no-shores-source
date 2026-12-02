@@ -114,7 +114,12 @@ test("a quest's search point behind a post, or a storey down, is not offered, an
 test('a wreck behind a post is not offered; its own hull over its heap never hides it', () => {
   const held = {
     seen: { at: [0, 0] },
-    plan: { wrecks: [[10, 0, 0]], door: { at: [500, 500], facing: 0, style: 'caverns' } },
+    plan: {
+      wrecks: [[10, 0, 0]],
+      door: { at: [500, 500], facing: 0, style: 'caverns' },
+      hoard: null,
+      cache: [500, 500],
+    },
   } as unknown as IsleHeld;
   const gear = { gear: { scavenged: [] as number[], answered: 0 } as unknown as GearState };
   const uses = isleUses(held, () => undefined, gear, { continent: 'continent-4', seas: 'normal' });

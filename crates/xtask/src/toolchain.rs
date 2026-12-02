@@ -120,9 +120,18 @@ const STEPS: [Step; 18] = [
         parts: &[Part::Page],
     },
     Step {
-        name: "tests' files (Elite Dungeons)",
+        name: "tests' files (Elite Dungeons, fishing)",
         program: Program::Cargo,
-        args: &["test", "--locked", "-p", "room-wasm", "--lib", "--", "writes_them_for_the_browser"],
+        args: &[
+            "test",
+            "--locked",
+            "-p",
+            "room-wasm",
+            "--lib",
+            "--",
+            "writes_them_for_the_browser",
+            "written_for_the_page",
+        ],
         parts: &[Part::Page],
     },
     Step {
