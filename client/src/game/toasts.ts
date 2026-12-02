@@ -44,8 +44,8 @@ export interface LaidToast {
 }
 
 /** Lays `toasts` in a view `width` by `height` CSS pixels at `clock`: a column centred, its foot `FOOT` above the
- *  view's; or as `place` says (a phone's, `toastsOf`): its foot or its top, its middle across, and its widest. Still
- *  when motion is reduced. */
+ *  view's; or as `place` says (a phone's, `toastsOf`): its top and its floor, its middle across, its widest and its
+ *  words' size. Still when motion is reduced. */
 export function layToasts(
   face: Face,
   toasts: readonly Toast[],
@@ -53,7 +53,6 @@ export function layToasts(
   clock: number,
   still: boolean,
   place: {
-    readonly foot?: number;
     readonly top?: number;
     readonly middle: number;
     readonly most: number;
@@ -73,7 +72,7 @@ export function layToasts(
     return { toast, lines, widths, width, height: lines.length * tall + 2 * (PAD.down + BORDER) };
   });
   const column = shaped.reduce((sum, each) => sum + each.height, 0) + GAP * (shaped.length - 1);
-  let top = place?.top ?? view.height - (place?.foot ?? FOOT) - column;
+  let top = place?.top ?? view.height - FOOT - column;
   // A column too tall for its room rises from its floor rather than run past it.
   if (place?.floor !== undefined) top = Math.min(top, place.floor - column);
   return shaped.map(({ toast, lines, widths, width, height }) => {
