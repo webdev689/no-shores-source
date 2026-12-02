@@ -16,6 +16,7 @@ import { LEGEND_PLAYED } from '../heldmap/mapLegend.ts';
 import { FLORA_PLAYED } from '../nature/floraPictures.ts';
 import { PHONE, phoneAsked, phoneFrame } from '../player/phone.ts';
 import { holdTouchesOn, playsAsPhone } from '../ui/page.ts';
+import { safeInsets } from '../ui/safeArea.ts';
 import type { Stack } from '../ui/stack.ts';
 
 /** How high over the ground the point a tap uses is taken, metres: a thing's or a person's middle. */
@@ -90,7 +91,7 @@ export function phoneFelt(phone: PhoneControls, now: PhoneNow, read: TouchRead, 
  *  and a pinch's camera, once the frame's place is played (`show`). */
 export function startPhone(canvas: HTMLCanvasElement, stack: Stack, input: Input) {
   const [coarse, asked] = [matchMedia('(pointer: coarse)'), phoneAsked(location.search)];
-  const viewed = () => phoneFrame(canvas.clientWidth, canvas.clientHeight, coarse.matches, asked);
+  const viewed = () => phoneFrame(canvas.clientWidth, canvas.clientHeight, coarse.matches, asked, safeInsets());
   viewed();
   const phone = new PhoneControls();
   stack.add((drawn) => phone.node(drawn));

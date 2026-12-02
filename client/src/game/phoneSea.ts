@@ -190,13 +190,14 @@ export function thumbColumn(
       gap: GAP,
       children: shown.slice(Math.max(0, last - abreast), last).map((button) => buttonNode(ui, presses, button, tall)),
     });
-  // Laid for the left hand, by the left thumb at the foot left.
+  // Laid for the left hand, by the left thumb at the foot left; inside the screen's safe area (`PHONE.safe`).
   const side = PHONE.left ? 0 : 1;
+  const [across, foot] = [INSET + Math.max(PHONE.safe.left, PHONE.safe.right), INSET + PHONE.safe.bottom];
   return {
     direction: 'column',
     alignX: PHONE.left ? 'start' : 'end',
     gap: GAP,
-    float: { to: 'screen', at: [side, 1], anchor: [side, 1], x: PHONE.left ? INSET : -INSET, y: -INSET },
+    float: { to: 'screen', at: [side, 1], anchor: [side, 1], x: PHONE.left ? across : -across, y: -foot },
     children: [over, ...rows],
   };
 }

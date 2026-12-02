@@ -9,6 +9,7 @@ import { FrameGuard } from '../frameGuard.ts';
 import { hearFromAway, type PageEvents } from '../ui/canvasEvents.ts';
 import { type KeptSignIn, sendBuzzFrom, sendPhoneFrom, useSignIns } from '../ui/page.ts';
 import { useSvgDrawer } from '../ui/pictures.ts';
+import { insetsFrom } from '../ui/safeArea.ts';
 import type { Typing, UiEvent } from '../ui/ui.ts';
 import { HEARD, type PadRead, type Pointer, type Start, type ToGame, type ToPage, type View } from './pageOps.ts';
 
@@ -214,6 +215,7 @@ export function pageAway(start: Start, send: Send): Away {
     if (start.canvas.height !== size.height) start.canvas.height = size.height;
   };
   sized();
+  insetsFrom(() => view.safe);
   const global = globalThis as unknown as Record<string, unknown>;
   const address = addressOf(start.href, send);
   useDesktop(start.desktop, (ask) => send({ kind: 'desktop', ask }));

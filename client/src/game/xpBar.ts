@@ -147,14 +147,16 @@ export class XpBar {
   /** The bar across the foot of a view `view` CSS pixels; its passing light held under reduced motion. */
   node(view: { readonly width: number; readonly height: number }, still: boolean): Node {
     const tall = barTall(view.height);
+    // A phone's keeps inside the safe area (`PHONE.safe`): under a notch, between rounded corners.
+    const { top, left, right } = PHONE.on ? PHONE.safe : { top: 0, left: 0, right: 0 };
     return {
       id: 'xp-bar',
-      width: view.width,
+      width: view.width - left - right,
       height: tall,
       through: true,
       label: '',
-      // On a phone along the very top, so nothing stands under the stick's zone at its foot.
-      float: PHONE.on ? { to: 'screen' } : { to: 'screen', anchor: [0, 1], at: [0, 1] },
+      // On a phone along the top, so nothing stands under the stick's zone at its foot.
+      float: PHONE.on ? { to: 'screen', x: left, y: top } : { to: 'screen', anchor: [0, 1], at: [0, 1] },
       draw: (ui, box, scale, clip, fade) => this.draw({ ui, box, scale, clip, fade }, still),
     };
   }

@@ -35,12 +35,15 @@ export interface Seen {
  *  shot it was last drawn from on foot, which a tap is aimed through: set each frame (`phoneFrame`, the foot's
  *  frame). The player's phone choices with them, set each frame from Settings (`game/phoneChoices.ts`): whether it
  *  buzzes, whether it is laid for the left hand (the stick on the right, the buttons on the left), whether its
- *  buttons are large, and how far back its camera stands held upright, metres. */
+ *  buttons are large, and how far back its camera stands held upright, metres. The screen's safe area with them
+ *  (`safe`, `ui/safeArea.ts`): how far in from each edge nothing the phone draws stands, for a notch, a cut-out,
+ *  rounded corners or the home bar, CSS px. */
 export const PHONE: {
   on: boolean;
   upright: boolean;
   width: number;
   height: number;
+  safe: { top: number; right: number; bottom: number; left: number };
   shot: Seen | null;
   buzz: boolean;
   left: boolean;
@@ -51,6 +54,7 @@ export const PHONE: {
   upright: true,
   width: 0,
   height: 0,
+  safe: { top: 0, right: 0, bottom: 0, left: 0 },
   shot: null,
   buzz: true,
   left: false,
@@ -58,10 +62,17 @@ export const PHONE: {
   reach: 8.5,
 };
 
-/** Sets `PHONE` from a view `width` by `height` CSS px: read each frame, as the view turns or the pointer changes. */
-export function phoneFrame(width: number, height: number, coarse: boolean, asked: boolean | null): void {
+/** Sets `PHONE` from a view `width` by `height` CSS px and its `safe` area's insets: read each frame, as the view
+ *  turns or the pointer changes. */
+export function phoneFrame(
+  width: number,
+  height: number,
+  coarse: boolean,
+  asked: boolean | null,
+  safe: (typeof PHONE)['safe'] = { top: 0, right: 0, bottom: 0, left: 0 },
+): void {
   PHONE.on = phoneOf(width, height, coarse, asked);
-  [PHONE.upright, PHONE.width, PHONE.height] = [height >= width, width, height];
+  [PHONE.upright, PHONE.width, PHONE.height, PHONE.safe] = [height >= width, width, height, safe];
 }
 
 /** Whether this page plays as a phone, read from the page itself: for what is chosen before the first frame. */

@@ -128,17 +128,28 @@ export function windowNode(ui: Interface, title: string, body: readonly Child[],
   const wide = wideIn(ui);
   const tall = height >= width;
   const across = Math.round(width * 0.04);
+  // A phone's stands inside the screen's safe area (`PHONE.safe`).
+  const safe = PHONE.on ? PHONE.safe : { top: 0, right: 0, bottom: 0, left: 0 };
   const place: Partial<Node> = tall
     ? {
-        width: width - 2 * across,
+        width: width - 2 * across - safe.left - safe.right,
         maxHeight: Math.round(height * 0.43),
-        float: { to: 'screen', anchor: [0, 1], at: [0, 1], x: across, y: -Math.round(height * 0.03) },
+        float: {
+          ...{ to: 'screen', anchor: [0, 1], at: [0, 1] },
+          ...{ x: across + safe.left, y: -Math.round(height * 0.03) - safe.bottom },
+        },
       }
     : {
         width: Math.min(wide ? 660 : 440, Math.round(width * (wide ? 0.4 : 0.47))),
-        maxHeight: Math.round(height * 0.84),
+        maxHeight: Math.round(height * 0.84) - safe.top - safe.bottom,
         // Held from the top, not centred, so the window does not jump as a choice adds or takes away a row.
-        float: { to: 'screen', anchor: [1, 0], at: [1, 0], x: -across, y: Math.round(height * 0.1) },
+        float: {
+          to: 'screen',
+          anchor: [1, 0],
+          at: [1, 0],
+          x: -across - safe.right,
+          y: Math.round(height * 0.1) + safe.top,
+        },
       };
   return {
     id: 'creation',

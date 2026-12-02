@@ -93,7 +93,8 @@ export const NO_TOUCH: TouchRead = {
  *  draws stands clear of it. */
 export const STICK_ZONE = { upright: { right: 0.5, top: 0.42 }, sideways: { right: 0.42, top: 0.3 } } as const;
 
-/** The stick's zone on a view `width` by `height`, as a box, at the right where laid for the left hand (`left`). */
+/** The stick's zone on a view `width` by `height`, as a box, at the right where laid for the left hand (`left`): it
+ *  ends over the safe area's foot (`PHONE.safe`), where a swipe up from the edge is the phone's, to go home. */
 export function stickZoneOf(
   width: number,
   height: number,
@@ -101,19 +102,21 @@ export function stickZoneOf(
 ): { x: number; y: number; width: number; height: number } {
   const zone = height >= width ? STICK_ZONE.upright : STICK_ZONE.sideways;
   const [across, top] = [width * zone.right, height * zone.top];
-  return { x: left ? width - across : 0, y: top, width: across, height: height - top };
+  return { x: left ? width - across : 0, y: top, width: across, height: height - PHONE.safe.bottom - top };
 }
 
 /** Whether a thumb landing at `x`, `y` on a view `width` by `height` takes the stick (`STICK_ZONE`). */
 export function inStickZone(x: number, y: number, width: number, height: number, left: boolean = PHONE.left): boolean {
   const zone = stickZoneOf(width, height, left);
-  return x >= zone.x && x < zone.x + zone.width && y > zone.y;
+  return x >= zone.x && x < zone.x + zone.width && y > zone.y && y < zone.y + zone.height;
 }
 
-/** Where the stick waits while no thumb holds it, drawn there to show where it is. */
+/** Where the stick waits while no thumb holds it, drawn there to show where it is, inside the safe area. */
 export function stickHome(width: number, height: number, left: boolean = PHONE.left): Spot {
   const inset = TOUCH.reach + 28;
-  return { x: left ? width - inset : inset, y: height - inset - (height >= width ? 24 : 0) };
+  const { bottom, left: leftInset, right } = PHONE.safe;
+  const side = Math.max(leftInset, right);
+  return { x: left ? width - inset - side : inset + side, y: height - bottom - inset - (height >= width ? 24 : 0) };
 }
 
 /** A finger the interface took (a drawn button's, `TouchPad.taken`): its id, where it is, and whether it went down
@@ -216,10 +219,11 @@ export class TouchPad {
         : !kinds.includes('gesture')
           ? 'gesture'
           : 'other';
-    // The ring stands whole on the view, however near its edge the thumb lands.
+    // The ring stands whole in the safe area, however near the view's edge the thumb lands.
     const edge = TOUCH.reach + 4;
-    const ringX = kind === 'stick' ? Math.min(Math.max(x, edge), width - edge) : x;
-    const ringY = kind === 'stick' ? Math.min(Math.max(y, edge), height - edge) : y;
+    const safe = PHONE.safe;
+    const ringX = kind === 'stick' ? Math.min(Math.max(x, edge + safe.left), width - safe.right - edge) : x;
+    const ringY = kind === 'stick' ? Math.min(Math.max(y, edge + safe.top), height - safe.bottom - edge) : y;
     const finger = {
       kind,
       x0: x,

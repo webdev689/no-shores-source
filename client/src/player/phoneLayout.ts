@@ -41,6 +41,13 @@ export interface Box {
 
 const upright = (width: number, height: number): boolean => height >= width;
 
+/** The safe area's insets (`PHONE.safe`) while the game plays as a phone: its top and foot, and its sides as the larger
+ *  of the two, as what stands at one side stands at the other laid for the left hand. */
+const insets = (): { readonly top: number; readonly bottom: number; readonly side: number } => {
+  const { top, bottom, left, right } = PHONE.on ? PHONE.safe : { top: 0, bottom: 0, left: 0, right: 0 };
+  return { top, bottom, side: Math.max(left, right) };
+};
+
 /** `spot` mirrored across a view `width` wide where `left`. */
 const flipped = (spot: Spot, width: number, left: boolean): Spot => (left ? { x: width - spot.x, y: spot.y } : spot);
 /** `box` mirrored across a view `width` wide where `left`. */
@@ -62,8 +69,9 @@ export function arcOf(
   left: boolean = PHONE.left,
 ): { anima: Spot; round: readonly [Spot, Spot, Spot]; box: Box } {
   const size = buttonScale();
-  const [edge, anima0] = [(PHONE_EDGE + FOOT_LIFT) * unit, (ANIMA_ROUND / 2) * unit * size];
-  const anima = { x: width - PHONE_EDGE * unit - anima0, y: height - edge - anima0 };
+  const { bottom, side } = insets();
+  const [edge, anima0] = [(PHONE_EDGE + FOOT_LIFT + bottom) * unit, (ANIMA_ROUND / 2) * unit * size];
+  const anima = { x: width - (PHONE_EDGE + side) * unit - anima0, y: height - edge - anima0 };
   const toward = (degrees: number): Spot => ({
     x: Math.round(anima.x + Math.cos((degrees * Math.PI) / 180) * ARC_REACH * unit),
     y: Math.round(anima.y - Math.sin((degrees * Math.PI) / 180) * ARC_REACH * unit),
@@ -95,12 +103,13 @@ export const TOP_MOST_WIDTH = TOP_MOST * TOP_BUTTON + (TOP_MOST - 1) * GAP;
  *  row and the rest down the right edge under the first; every size `unit` times its own. */
 export function topButtonsOf(width: number, height: number, count: number, unit = 1): Box[] {
   const row = upright(width, height) ? TOP_ROW : count;
+  const safe = insets();
   const [edge, side, gap] = [PHONE_EDGE * unit, TOP_BUTTON * unit, GAP * unit];
   return Array.from({ length: count }, (unused, index) => {
     const [across, down] = index < row ? [index, 0] : [0, index - row + 1];
     return {
-      x: width - edge - (across + 1) * side - across * gap,
-      y: edge + down * (side + gap),
+      x: width - edge - safe.side * unit - (across + 1) * side - across * gap,
+      y: edge + safe.top * unit + down * (side + gap),
       width: side,
       height: side,
     };
@@ -127,10 +136,11 @@ export function railOf(
   height: number,
   left: boolean = PHONE.left,
 ): { readonly right: number; readonly top: number; readonly width: number; readonly left: boolean } {
-  const top = PHONE_EDGE + TOP_BUTTON + GAP;
-  if (upright(width, height)) return { right: PHONE_EDGE, top, width: Math.floor(width / 2 - 2 * PHONE_EDGE), left };
+  const safe = insets();
+  const [top, right] = [PHONE_EDGE + TOP_BUTTON + GAP + safe.top, PHONE_EDGE + safe.side];
+  if (upright(width, height)) return { right, top, width: Math.floor(width / 2 - PHONE_EDGE - right), left };
   // Sideways right of the target's plate (340 at most) under the compass.
-  return { right: PHONE_EDGE, top, width: Math.min(264, Math.floor(width / 2 - 170 - 2 * PHONE_EDGE)), left };
+  return { right, top, width: Math.min(264, Math.floor(width / 2 - 170 - PHONE_EDGE - right)), left };
 }
 
 /** Where the weapons' rows stand, their right edge's inset and their foot's over the view's foot: over the arc
@@ -140,10 +150,10 @@ export function weaponsOf(
   height: number,
   left: boolean = PHONE.left,
 ): { readonly right: number; readonly foot: number; readonly left: boolean } {
-  const arc = arcOf(width, height, 1, false).box;
+  const [arc, safe] = [arcOf(width, height, 1, false).box, insets()];
   return upright(width, height)
-    ? { right: PHONE_EDGE, foot: height - arc.y + GAP, left }
-    : { right: width - arc.x + GAP, foot: PHONE_EDGE, left };
+    ? { right: PHONE_EDGE + safe.side, foot: height - arc.y + GAP, left }
+    : { right: width - arc.x + GAP, foot: PHONE_EDGE + safe.bottom, left };
 }
 
 /** Where the use prompt's foot stands over the view's foot, its middle across and its widest: upright in the right
@@ -154,15 +164,15 @@ export function promptOf(
   height: number,
   left: boolean = PHONE.left,
 ): { readonly foot: number; readonly middle: number; readonly most: number } {
-  const arc = arcOf(width, height, 1, false).box;
+  const [arc, safe] = [arcOf(width, height, 1, false).box, insets()];
   const laid = upright(width, height)
     ? {
         foot: height - arc.y + GAP + WEAPONS_TALL + GAP,
-        middle: Math.round((width * 3) / 4 - PHONE_EDGE / 2),
-        most: Math.floor(width / 2 - 2 * PHONE_EDGE),
+        middle: Math.round((width * 3) / 4 - (PHONE_EDGE + safe.side) / 2),
+        most: Math.floor(width / 2 - 2 * PHONE_EDGE - safe.side),
       }
     : {
-        foot: PHONE_EDGE + WEAPONS_TALL + GAP,
+        foot: PHONE_EDGE + safe.bottom + WEAPONS_TALL + GAP,
         middle: Math.round((Math.ceil(width * 0.42) + arc.x) / 2),
         most: arc.x - Math.ceil(width * 0.42) - 2 * GAP,
       };
@@ -200,9 +210,9 @@ export function toastsOf(
   const mirrored = <Laid extends { middle: number }>(laid: Laid): Laid =>
     left ? { ...laid, middle: width - laid.middle } : laid;
   if (upright(width, height)) {
-    const floor = Math.floor(height * 0.42) - GAP;
-    const most = width / 2 - 2 * PHONE_EDGE;
-    return mirrored({ top: under + GAP, floor, middle: width / 4 + PHONE_EDGE / 2, most, size: 1 });
+    const [floor, side] = [Math.floor(height * 0.42) - GAP, insets().side];
+    const most = width / 2 - 2 * PHONE_EDGE - side;
+    return mirrored({ top: under + GAP, floor, middle: width / 4 + (PHONE_EDGE + side) / 2, most, size: 1 });
   }
   // Sideways between the stick's zone and the column at the right.
   const zone = Math.ceil(width * 0.42);
@@ -223,7 +233,7 @@ export function feedOf(
 ): { readonly right: number; readonly foot: number; readonly left: boolean } {
   const arc = arcOf(width, height, 1, false).box;
   const foot = promptOf(width, height, false).foot + PROMPT_TALL + GAP;
-  return { right: upright(width, height) ? PHONE_EDGE : width - arc.x + GAP, foot, left };
+  return { right: upright(width, height) ? PHONE_EDGE + insets().side : width - arc.x + GAP, foot, left };
 }
 
 /** How tall the weapons' two rows stand on a phone, at most, and the use prompt over them held upright, its words on
@@ -238,7 +248,12 @@ export function bandOf(width: number, height: number, tall: number, left: boolea
   // Upright in the left half, the right being the notices' and the tracker's.
   if (upright(width, height))
     return flippedBox(
-      { x: 0, y: Math.round(height * 0.42) - tall, width: Math.floor(width / 2 - GAP), height: tall },
+      {
+        x: insets().side,
+        y: Math.round(height * 0.42) - tall,
+        width: Math.floor(width / 2 - GAP - insets().side),
+        height: tall,
+      },
       width,
       left,
     );

@@ -13,6 +13,7 @@ import { TABS, type Tab, characterOf } from './gearScreen.ts';
 import { NEW_PIXELS, NEW_SVG } from './compendium/loreArt.ts';
 import { pixelNode } from './journalIcons.ts';
 import { padCap } from './hudParts.ts';
+import { PHONE } from '../player/phone.ts';
 
 /** Each tab's name, the control that opens it, and, for one still to come, what it will hold. */
 export const TAB_PRESSES: Readonly<
@@ -256,6 +257,8 @@ export function screenNode(
 ): Node[] {
   const phone = view.width < PHONE_VIEW.width || view.height < PHONE_VIEW.height;
   const [across, down] = phone ? PHONE_INSET : INSET;
+  // A phone's stands inside the screen's safe area (`PHONE.safe`), its scrim over the whole screen.
+  const safe = PHONE.on ? PHONE.safe : { top: 0, right: 0, bottom: 0, left: 0 };
   return [
     {
       id: 'gear-scrim',
@@ -273,10 +276,10 @@ export function screenNode(
       // The keys and the pad are the menu's while it is open: nothing under it takes the focus or a press.
       modal: true,
       direction: 'column',
-      width: view.width - 2 * across,
-      height: view.height - 2 * down,
+      width: view.width - 2 * across - safe.left - safe.right,
+      height: view.height - 2 * down - safe.top - safe.bottom,
       padding: 2,
-      float: { to: 'screen', x: across, y: down, z: 20 },
+      float: { to: 'screen', x: across + safe.left, y: down + safe.top, z: 20 },
       children: [
         { width: 'grow', direction: 'column', gap: 8, padding: [10, 0, 0, 0], children: head },
         body,

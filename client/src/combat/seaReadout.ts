@@ -22,6 +22,7 @@ import {
 } from '../plus/seaFight.ts';
 import { FILLS, TONES } from '../plus/tones.ts';
 import { PHONE } from '../player/phone.ts';
+import { safeSide, vitalsTop } from './hudLayout.ts';
 import { STICK_ZONE } from '../player/touch.ts';
 import { announce } from '../ui/announce.ts';
 import type { Node, Text } from '../ui/node.ts';
@@ -283,7 +284,8 @@ export class SeaFightReadout {
       label: 'Your ship',
       direction: 'column',
       gap: sizes.gap * zoom,
-      float: { to: 'screen', x: CORNER.side * zoom, y: CORNER.top * zoom, z: 1 },
+      // A phone's inside the safe area, as the vitals stand on foot.
+      float: { to: 'screen', x: (CORNER.side + safeSide()) * zoom, y: vitalsTop() * zoom, z: 1 },
       children: [
         bar('hull', 'Hull', FILLS.health),
         bar('sail', 'Sails', FILLS.sails),

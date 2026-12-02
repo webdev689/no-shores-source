@@ -1,0 +1,131 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { PHONE } from '../player/phone.ts';
+import { inStickZone, stickHome, stickZoneOf, TOUCH } from '../player/touch.ts';
+import type { Laid } from '../ui/node.ts';
+import { wordsOf } from '../ui/uiForTests.ts';
+import type { Sea } from './sea.ts';
+import { windowNode } from './prologue/creation.ts';
+import { phoneOver } from './phoneShots.ts';
+import { seaLayer, type SeaScreenGame } from './seaScreen.ts';
+import { laid, onPhone } from './phoneRig.test.ts';
+
+/** An iPhone's safe area held upright (its notch and its home bar) and sideways (the notch and the corners at both
+ *  sides, the home bar at the foot). */
+const PHONES = [
+  { width: 390, height: 844, safe: { top: 47, right: 0, bottom: 34, left: 0 } },
+  { width: 844, height: 390, safe: { top: 0, right: 47, bottom: 21, left: 47 } },
+] as const;
+
+/** What `laid` draws in the safe area's insets on a view `width` by `height`: words, a press, a picture or a painted
+ *  box. A fill across the whole view (a window's scrim, the dark of death) may cover the screen, as the world does. */
+function underInsets(laid: readonly Laid[], phone: (typeof PHONES)[number]): string[] {
+  const { width, height, safe } = phone;
+  return laid.flatMap((each) => {
+    const { x, y, width: across, height: down } = each.box;
+    const node = each.node;
+    const shown = node.press || node.text || node.picture || node.role || node.fill || node.draw;
+    const whole = across >= width - 1 && down >= height - 1;
+    if (!shown || whole || across <= 0 || down <= 0) return [];
+    const out =
+      x < safe.left - 0.5 ||
+      y < safe.top - 0.5 ||
+      x + across > width - safe.right + 0.5 ||
+      y + down > height - safe.bottom + 0.5;
+    return out ? [`${node.id ?? wordsOf([each])[0] ?? '(unnamed)'} at ${x},${y} ${across}x${down}`] : [];
+  });
+}
+
+test("a phone's controls and display stand inside the safe area, upright and sideways, either hand", () =>
+  onPhone(() => {
+    // At rest: a row sliding in or out stands where it comes from.
+    const media = globalThis.matchMedia;
+    globalThis.matchMedia = ((query: string) => ({ matches: query.includes('reduce') })) as typeof matchMedia;
+    for (const phone of PHONES)
+      for (const left of [false, true])
+        for (const moment of [
+          { fight: true, dead: false, use: true, left },
+          { fight: false, dead: false, use: true, left },
+          { fight: true, dead: false, use: false, left, large: true },
+          { fight: true, dead: true, use: false, left },
+        ]) {
+          PHONE.safe = { ...phone.safe };
+          try {
+            const ui = laid((drawn) => phoneOver(drawn, moment), phone.width, phone.height, 150);
+            assert.deepEqual(
+              underInsets(ui.laid, phone),
+              [],
+              `${phone.width}x${phone.height} ${JSON.stringify(moment)}`,
+            );
+          } finally {
+            PHONE.safe = { top: 0, right: 0, bottom: 0, left: 0 };
+          }
+        }
+    globalThis.matchMedia = media;
+  }));
+
+test("the stick's zone ends over the home bar, and its ring stands inside the safe area", () =>
+  onPhone(() => {
+    for (const phone of PHONES)
+      for (const left of [false, true]) {
+        PHONE.safe = { ...phone.safe };
+        try {
+          const { width, height, safe } = phone;
+          const zone = stickZoneOf(width, height, left);
+          const [x, y] = [zone.x + zone.width / 2, height - safe.bottom / 2];
+          assert.ok(!inStickZone(x, y, width, height, left), `${width}x${height}: a swipe up from the foot is home's`);
+          assert.ok(inStickZone(x, height - safe.bottom - 2, width, height, left), 'just over it is the stick');
+          const home = stickHome(width, height, left);
+          const ring = { x: home.x - TOUCH.reach, y: home.y - TOUCH.reach, right: home.x + TOUCH.reach };
+          assert.ok(ring.x >= safe.left && ring.right <= width - safe.right, `${width}x${height}: the ring's sides`);
+          assert.ok(home.y + TOUCH.reach <= height - safe.bottom, `${width}x${height}: the ring's foot`);
+        } finally {
+          PHONE.safe = { top: 0, right: 0, bottom: 0, left: 0 };
+        }
+      }
+  }));
+
+test("at sea with the map up a phone's buttons by the thumb stand inside the safe area, either hand", () =>
+  onPhone(() => {
+    const sea = {
+      ...{ fight: null, boarding: { onDeck: false }, aboard: { managing: false }, view: { helmView: true } },
+      travelling: null,
+    };
+    const layer = seaLayer({
+      ...{ sea: () => sea as unknown as Sea, mode: () => 'sea', landings: { asking: null } },
+    } as unknown as SeaScreenGame);
+    for (const phone of PHONES)
+      for (const left of [false, true]) {
+        Object.assign(PHONE, { safe: { ...phone.safe }, left });
+        try {
+          const ui = laid(
+            (each) => ({ width: 'grow', height: 'grow', children: [layer(each)] }),
+            phone.width,
+            phone.height,
+          );
+          assert.ok(ui.boxOf('phone:legend'), "the legend's press laid");
+          assert.deepEqual(underInsets(ui.laid, phone), [], `${phone.width}x${phone.height}, left hand ${left}`);
+        } finally {
+          Object.assign(PHONE, { safe: { top: 0, right: 0, bottom: 0, left: 0 }, left: false });
+        }
+      }
+  }));
+
+test("the story's making of a character stands its window inside a phone's safe area, upright and sideways", () =>
+  onPhone(() => {
+    for (const phone of PHONES) {
+      PHONE.safe = { ...phone.safe };
+      try {
+        const body = [{ text: { words: 'Choose a face' } }];
+        const ui = laid(
+          (each) => ({ width: 'grow', height: 'grow', children: [windowNode(each, 'Your character', body)] }),
+          phone.width,
+          phone.height,
+        );
+        assert.ok(ui.boxOf('creation'), 'laid');
+        assert.deepEqual(underInsets(ui.laid, phone), [], `${phone.width}x${phone.height}`);
+      } finally {
+        PHONE.safe = { top: 0, right: 0, bottom: 0, left: 0 };
+      }
+    }
+  }));
