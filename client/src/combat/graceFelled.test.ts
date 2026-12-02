@@ -115,6 +115,8 @@ test("Grace Felled's rules give way to its words in a narrow view, and stand who
   // A phone's views, upright and sideways, as the words strike in.
   for (const width of [360, 390, 844])
     for (const [left, right] of spans(width)) assert.ok(left >= 0 && right <= width, `${left}..${right} in ${width}`);
+  // Upright on a phone the rules leave no brass points standing alone at the band's ends.
+  assert.equal(spans(390).length, 1, 'the words alone at 390');
   const [rule] = spans(1280);
   assert.equal((rule?.[1] ?? 0) - (rule?.[0] ?? 0), 150, 'whole in a wide view');
 });
