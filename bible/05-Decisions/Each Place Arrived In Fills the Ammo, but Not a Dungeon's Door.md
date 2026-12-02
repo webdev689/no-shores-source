@@ -27,7 +27,9 @@ arriving in a new place."); whether going into the Breach at the Sunken Gate and
 dungeon door" (offered as "Going in at the gate and coming back out give no ammo, like a patrol's dungeons."); and
 whether a sea island's dungeon, its door on the island and left back to the sea, fills it going in and coming out,
 "No, like the others" (offered as "Going in from the island's door gives no ammo. Coming out to the sea gives none
-either.").
+either."). Asked last whether a reload inside a dungeon, then a Roster rejoin of the company in that same dungeon,
+may refill ("So a reload followed by a Roster rejoin refills. Is that fine?"), the owner chose "Fine as it is"
+(offered as "Rejoining your company through the Roster fills your ammo, even straight after a reload.").
 
 ## What it settles
 
@@ -37,7 +39,7 @@ either.").
   its own zone, a guild's dungeon by its Delve Gate or the Breach at the Sunken Gate, or back out of one to that zone,
   fills nothing; nor going into a sea island's dungeon by its door on the island, or out of it back to the sea.
 - **A company joined inside a dungeon fills it:** coming in from somewhere else, as through the Roster, is not by the
-  door.
+  door, even straight after a reload in that dungeon.
 - **Each passage zone fills:** going in from the Saltgrass Downs, walking on to the next zone and coming home.
 - **Logging back in keeps it as it was,** wherever it puts the player; so does a dropped connection back into the
   same place.
