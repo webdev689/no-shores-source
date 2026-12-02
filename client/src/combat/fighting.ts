@@ -530,7 +530,7 @@ export class Fighting {
     this.foresight.expire(this.roomTick);
     const told = snapshot.events
       .filter((event) => !isPublic(event))
-      .map((event) => this.foresight.felt(event, this.player));
+      .map((event) => this.foresight.felt(event, this.player, snapshot));
     this.events = [...this.events, ...told].slice(-QUEUED_MOST);
     this.publicEvents = [...this.publicEvents, ...snapshot.events.filter(isPublic)].slice(-QUEUED_MOST);
     this.publicWord = snapshot.public ?? null;
