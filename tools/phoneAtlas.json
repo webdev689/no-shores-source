@@ -1,0 +1,1192 @@
+{
+  "scale": 2,
+  "thumbs": 44,
+  "shots": [
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "footRest",
+      "size": [390, 844],
+      "out": "target/atlas/U_footRest.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "gestures",
+      "size": [390, 844],
+      "out": "target/atlas/U_gestures.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "fightClose",
+      "size": [390, 844],
+      "out": "target/atlas/U_fightClose.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "useTap",
+      "size": [390, 844],
+      "out": "target/atlas/U_useTap.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "useHold",
+      "size": [390, 844],
+      "out": "target/atlas/U_useHold.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "dead",
+      "size": [390, 844],
+      "out": "target/atlas/U_dead.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "felled",
+      "size": [390, 844],
+      "out": "target/atlas/U_felled.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "court",
+      "size": [390, 844],
+      "out": "target/atlas/U_court.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "dialogue",
+      "size": [390, 844],
+      "out": "target/atlas/U_dialogue.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "storyPrompt",
+      "size": [390, 844],
+      "out": "target/atlas/U_storyPrompt.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "chat",
+      "size": [390, 844],
+      "out": "target/atlas/U_chat.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "creation",
+      "size": [390, 844],
+      "out": "target/atlas/U_creation.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "character",
+      "size": [390, 844],
+      "out": "target/atlas/U_character.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "inventory",
+      "size": [390, 844],
+      "out": "target/atlas/U_inventory.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "journal",
+      "size": [390, 844],
+      "out": "target/atlas/U_journal.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "compendium",
+      "size": [390, 844],
+      "out": "target/atlas/U_compendium.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "ship",
+      "size": [390, 844],
+      "out": "target/atlas/U_ship.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "social",
+      "size": [390, 844],
+      "out": "target/atlas/U_social.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "guild",
+      "size": [390, 844],
+      "out": "target/atlas/U_guild.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "settings",
+      "size": [390, 844],
+      "out": "target/atlas/U_settingsGraphics.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "settings",
+      "size": [390, 844],
+      "out": "target/atlas/U_settingsAudio.png",
+      "events": [
+        {
+          "kind": "pointer",
+          "on": "settings-audio",
+          "at": 4
+        },
+        {
+          "kind": "down",
+          "on": "settings-audio",
+          "at": 4,
+          "button": 0
+        },
+        {
+          "kind": "up",
+          "on": "settings-audio",
+          "at": 4,
+          "button": 0
+        }
+      ],
+      "frames": 10
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "settings",
+      "size": [390, 844],
+      "out": "target/atlas/U_settingsControls.png",
+      "events": [
+        {
+          "kind": "pointer",
+          "on": "settings-controls",
+          "at": 4
+        },
+        {
+          "kind": "down",
+          "on": "settings-controls",
+          "at": 4,
+          "button": 0
+        },
+        {
+          "kind": "up",
+          "on": "settings-controls",
+          "at": 4,
+          "button": 0
+        }
+      ],
+      "frames": 10
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "settings",
+      "size": [390, 844],
+      "out": "target/atlas/U_settingsGameplay.png",
+      "events": [
+        {
+          "kind": "pointer",
+          "on": "settings-gameplay",
+          "at": 4
+        },
+        {
+          "kind": "down",
+          "on": "settings-gameplay",
+          "at": 4,
+          "button": 0
+        },
+        {
+          "kind": "up",
+          "on": "settings-gameplay",
+          "at": 4,
+          "button": 0
+        }
+      ],
+      "frames": 10
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "settings",
+      "size": [390, 844],
+      "out": "target/atlas/U_settingsAccount.png",
+      "events": [
+        {
+          "kind": "pointer",
+          "on": "settings-account",
+          "at": 4
+        },
+        {
+          "kind": "down",
+          "on": "settings-account",
+          "at": 4,
+          "button": 0
+        },
+        {
+          "kind": "up",
+          "on": "settings-account",
+          "at": 4,
+          "button": 0
+        }
+      ],
+      "frames": 10
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "keeper",
+      "size": [390, 844],
+      "out": "target/atlas/U_keeper.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "vendor",
+      "size": [390, 844],
+      "out": "target/atlas/U_vendor.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "dungeonMap",
+      "size": [390, 844],
+      "out": "target/atlas/U_dungeonMap.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "helmSealevel",
+      "size": [390, 844],
+      "out": "target/atlas/U_helmSealevel.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "helmOversea",
+      "size": [390, 844],
+      "out": "target/atlas/U_helmOversea.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "seaAim",
+      "size": [390, 844],
+      "out": "target/atlas/U_seaAim.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "seaLesson",
+      "size": [390, 844],
+      "out": "target/atlas/U_seaLesson.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "large",
+      "size": [390, 844],
+      "out": "target/atlas/U_large.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "left",
+      "size": [390, 844],
+      "out": "target/atlas/U_left.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "leftCalm",
+      "size": [390, 844],
+      "out": "target/atlas/U_leftCalm.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "helmLarge",
+      "size": [390, 844],
+      "out": "target/atlas/U_helmLarge.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "helmLeft",
+      "size": [390, 844],
+      "out": "target/atlas/U_helmLeft.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "footRest",
+      "size": [844, 390],
+      "out": "target/atlas/S_footRest.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "gestures",
+      "size": [844, 390],
+      "out": "target/atlas/S_gestures.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "fightClose",
+      "size": [844, 390],
+      "out": "target/atlas/S_fightClose.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "useTap",
+      "size": [844, 390],
+      "out": "target/atlas/S_useTap.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "useHold",
+      "size": [844, 390],
+      "out": "target/atlas/S_useHold.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "dead",
+      "size": [844, 390],
+      "out": "target/atlas/S_dead.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "felled",
+      "size": [844, 390],
+      "out": "target/atlas/S_felled.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "court",
+      "size": [844, 390],
+      "out": "target/atlas/S_court.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "dialogue",
+      "size": [844, 390],
+      "out": "target/atlas/S_dialogue.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "storyPrompt",
+      "size": [844, 390],
+      "out": "target/atlas/S_storyPrompt.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "chat",
+      "size": [844, 390],
+      "out": "target/atlas/S_chat.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "creation",
+      "size": [844, 390],
+      "out": "target/atlas/S_creation.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "character",
+      "size": [844, 390],
+      "out": "target/atlas/S_character.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "inventory",
+      "size": [844, 390],
+      "out": "target/atlas/S_inventory.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "journal",
+      "size": [844, 390],
+      "out": "target/atlas/S_journal.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "compendium",
+      "size": [844, 390],
+      "out": "target/atlas/S_compendium.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "ship",
+      "size": [844, 390],
+      "out": "target/atlas/S_ship.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "social",
+      "size": [844, 390],
+      "out": "target/atlas/S_social.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "guild",
+      "size": [844, 390],
+      "out": "target/atlas/S_guild.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "settings",
+      "size": [844, 390],
+      "out": "target/atlas/S_settingsGraphics.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "settings",
+      "size": [844, 390],
+      "out": "target/atlas/S_settingsAudio.png",
+      "events": [
+        {
+          "kind": "pointer",
+          "on": "settings-audio",
+          "at": 4
+        },
+        {
+          "kind": "down",
+          "on": "settings-audio",
+          "at": 4,
+          "button": 0
+        },
+        {
+          "kind": "up",
+          "on": "settings-audio",
+          "at": 4,
+          "button": 0
+        }
+      ],
+      "frames": 10
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "settings",
+      "size": [844, 390],
+      "out": "target/atlas/S_settingsControls.png",
+      "events": [
+        {
+          "kind": "pointer",
+          "on": "settings-controls",
+          "at": 4
+        },
+        {
+          "kind": "down",
+          "on": "settings-controls",
+          "at": 4,
+          "button": 0
+        },
+        {
+          "kind": "up",
+          "on": "settings-controls",
+          "at": 4,
+          "button": 0
+        }
+      ],
+      "frames": 10
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "settings",
+      "size": [844, 390],
+      "out": "target/atlas/S_settingsGameplay.png",
+      "events": [
+        {
+          "kind": "pointer",
+          "on": "settings-gameplay",
+          "at": 4
+        },
+        {
+          "kind": "down",
+          "on": "settings-gameplay",
+          "at": 4,
+          "button": 0
+        },
+        {
+          "kind": "up",
+          "on": "settings-gameplay",
+          "at": 4,
+          "button": 0
+        }
+      ],
+      "frames": 10
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "settings",
+      "size": [844, 390],
+      "out": "target/atlas/S_settingsAccount.png",
+      "events": [
+        {
+          "kind": "pointer",
+          "on": "settings-account",
+          "at": 4
+        },
+        {
+          "kind": "down",
+          "on": "settings-account",
+          "at": 4,
+          "button": 0
+        },
+        {
+          "kind": "up",
+          "on": "settings-account",
+          "at": 4,
+          "button": 0
+        }
+      ],
+      "frames": 10
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "keeper",
+      "size": [844, 390],
+      "out": "target/atlas/S_keeper.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "vendor",
+      "size": [844, 390],
+      "out": "target/atlas/S_vendor.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "dungeonMap",
+      "size": [844, 390],
+      "out": "target/atlas/S_dungeonMap.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "helmSealevel",
+      "size": [844, 390],
+      "out": "target/atlas/S_helmSealevel.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "helmOversea",
+      "size": [844, 390],
+      "out": "target/atlas/S_helmOversea.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "seaAim",
+      "size": [844, 390],
+      "out": "target/atlas/S_seaAim.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "seaLesson",
+      "size": [844, 390],
+      "out": "target/atlas/S_seaLesson.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "large",
+      "size": [844, 390],
+      "out": "target/atlas/S_large.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "left",
+      "size": [844, 390],
+      "out": "target/atlas/S_left.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "leftCalm",
+      "size": [844, 390],
+      "out": "target/atlas/S_leftCalm.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "helmLarge",
+      "size": [844, 390],
+      "out": "target/atlas/S_helmLarge.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "helmLeft",
+      "size": [844, 390],
+      "out": "target/atlas/S_helmLeft.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "footRest",
+      "size": [360, 640],
+      "out": "target/atlas/u_footRest.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "gestures",
+      "size": [360, 640],
+      "out": "target/atlas/u_gestures.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "fightClose",
+      "size": [360, 640],
+      "out": "target/atlas/u_fightClose.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "useTap",
+      "size": [360, 640],
+      "out": "target/atlas/u_useTap.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "useHold",
+      "size": [360, 640],
+      "out": "target/atlas/u_useHold.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "dead",
+      "size": [360, 640],
+      "out": "target/atlas/u_dead.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "felled",
+      "size": [360, 640],
+      "out": "target/atlas/u_felled.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "court",
+      "size": [360, 640],
+      "out": "target/atlas/u_court.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "dialogue",
+      "size": [360, 640],
+      "out": "target/atlas/u_dialogue.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "storyPrompt",
+      "size": [360, 640],
+      "out": "target/atlas/u_storyPrompt.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "chat",
+      "size": [360, 640],
+      "out": "target/atlas/u_chat.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "creation",
+      "size": [360, 640],
+      "out": "target/atlas/u_creation.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "character",
+      "size": [360, 640],
+      "out": "target/atlas/u_character.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "inventory",
+      "size": [360, 640],
+      "out": "target/atlas/u_inventory.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "journal",
+      "size": [360, 640],
+      "out": "target/atlas/u_journal.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "compendium",
+      "size": [360, 640],
+      "out": "target/atlas/u_compendium.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "ship",
+      "size": [360, 640],
+      "out": "target/atlas/u_ship.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "social",
+      "size": [360, 640],
+      "out": "target/atlas/u_social.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "guild",
+      "size": [360, 640],
+      "out": "target/atlas/u_guild.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "settings",
+      "size": [360, 640],
+      "out": "target/atlas/u_settingsGraphics.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "settings",
+      "size": [360, 640],
+      "out": "target/atlas/u_settingsAudio.png",
+      "events": [
+        {
+          "kind": "pointer",
+          "on": "settings-audio",
+          "at": 4
+        },
+        {
+          "kind": "down",
+          "on": "settings-audio",
+          "at": 4,
+          "button": 0
+        },
+        {
+          "kind": "up",
+          "on": "settings-audio",
+          "at": 4,
+          "button": 0
+        }
+      ],
+      "frames": 10,
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "settings",
+      "size": [360, 640],
+      "out": "target/atlas/u_settingsControls.png",
+      "events": [
+        {
+          "kind": "pointer",
+          "on": "settings-controls",
+          "at": 4
+        },
+        {
+          "kind": "down",
+          "on": "settings-controls",
+          "at": 4,
+          "button": 0
+        },
+        {
+          "kind": "up",
+          "on": "settings-controls",
+          "at": 4,
+          "button": 0
+        }
+      ],
+      "frames": 10,
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "settings",
+      "size": [360, 640],
+      "out": "target/atlas/u_settingsGameplay.png",
+      "events": [
+        {
+          "kind": "pointer",
+          "on": "settings-gameplay",
+          "at": 4
+        },
+        {
+          "kind": "down",
+          "on": "settings-gameplay",
+          "at": 4,
+          "button": 0
+        },
+        {
+          "kind": "up",
+          "on": "settings-gameplay",
+          "at": 4,
+          "button": 0
+        }
+      ],
+      "frames": 10,
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "settings",
+      "size": [360, 640],
+      "out": "target/atlas/u_settingsAccount.png",
+      "events": [
+        {
+          "kind": "pointer",
+          "on": "settings-account",
+          "at": 4
+        },
+        {
+          "kind": "down",
+          "on": "settings-account",
+          "at": 4,
+          "button": 0
+        },
+        {
+          "kind": "up",
+          "on": "settings-account",
+          "at": 4,
+          "button": 0
+        }
+      ],
+      "frames": 10,
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "keeper",
+      "size": [360, 640],
+      "out": "target/atlas/u_keeper.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "vendor",
+      "size": [360, 640],
+      "out": "target/atlas/u_vendor.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "dungeonMap",
+      "size": [360, 640],
+      "out": "target/atlas/u_dungeonMap.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "helmSealevel",
+      "size": [360, 640],
+      "out": "target/atlas/u_helmSealevel.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "helmOversea",
+      "size": [360, 640],
+      "out": "target/atlas/u_helmOversea.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "seaAim",
+      "size": [360, 640],
+      "out": "target/atlas/u_seaAim.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "seaLesson",
+      "size": [360, 640],
+      "out": "target/atlas/u_seaLesson.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "footRest",
+      "size": [640, 360],
+      "out": "target/atlas/s_footRest.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "gestures",
+      "size": [640, 360],
+      "out": "target/atlas/s_gestures.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "fightClose",
+      "size": [640, 360],
+      "out": "target/atlas/s_fightClose.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "useTap",
+      "size": [640, 360],
+      "out": "target/atlas/s_useTap.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "useHold",
+      "size": [640, 360],
+      "out": "target/atlas/s_useHold.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "dead",
+      "size": [640, 360],
+      "out": "target/atlas/s_dead.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "felled",
+      "size": [640, 360],
+      "out": "target/atlas/s_felled.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "court",
+      "size": [640, 360],
+      "out": "target/atlas/s_court.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "dialogue",
+      "size": [640, 360],
+      "out": "target/atlas/s_dialogue.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "storyPrompt",
+      "size": [640, 360],
+      "out": "target/atlas/s_storyPrompt.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "chat",
+      "size": [640, 360],
+      "out": "target/atlas/s_chat.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "creation",
+      "size": [640, 360],
+      "out": "target/atlas/s_creation.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "character",
+      "size": [640, 360],
+      "out": "target/atlas/s_character.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "inventory",
+      "size": [640, 360],
+      "out": "target/atlas/s_inventory.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "journal",
+      "size": [640, 360],
+      "out": "target/atlas/s_journal.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "compendium",
+      "size": [640, 360],
+      "out": "target/atlas/s_compendium.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "ship",
+      "size": [640, 360],
+      "out": "target/atlas/s_ship.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "social",
+      "size": [640, 360],
+      "out": "target/atlas/s_social.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "guild",
+      "size": [640, 360],
+      "out": "target/atlas/s_guild.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "settings",
+      "size": [640, 360],
+      "out": "target/atlas/s_settingsGraphics.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "settings",
+      "size": [640, 360],
+      "out": "target/atlas/s_settingsAudio.png",
+      "events": [
+        {
+          "kind": "pointer",
+          "on": "settings-audio",
+          "at": 4
+        },
+        {
+          "kind": "down",
+          "on": "settings-audio",
+          "at": 4,
+          "button": 0
+        },
+        {
+          "kind": "up",
+          "on": "settings-audio",
+          "at": 4,
+          "button": 0
+        }
+      ],
+      "frames": 10,
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "settings",
+      "size": [640, 360],
+      "out": "target/atlas/s_settingsControls.png",
+      "events": [
+        {
+          "kind": "pointer",
+          "on": "settings-controls",
+          "at": 4
+        },
+        {
+          "kind": "down",
+          "on": "settings-controls",
+          "at": 4,
+          "button": 0
+        },
+        {
+          "kind": "up",
+          "on": "settings-controls",
+          "at": 4,
+          "button": 0
+        }
+      ],
+      "frames": 10,
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "settings",
+      "size": [640, 360],
+      "out": "target/atlas/s_settingsGameplay.png",
+      "events": [
+        {
+          "kind": "pointer",
+          "on": "settings-gameplay",
+          "at": 4
+        },
+        {
+          "kind": "down",
+          "on": "settings-gameplay",
+          "at": 4,
+          "button": 0
+        },
+        {
+          "kind": "up",
+          "on": "settings-gameplay",
+          "at": 4,
+          "button": 0
+        }
+      ],
+      "frames": 10,
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "settings",
+      "size": [640, 360],
+      "out": "target/atlas/s_settingsAccount.png",
+      "events": [
+        {
+          "kind": "pointer",
+          "on": "settings-account",
+          "at": 4
+        },
+        {
+          "kind": "down",
+          "on": "settings-account",
+          "at": 4,
+          "button": 0
+        },
+        {
+          "kind": "up",
+          "on": "settings-account",
+          "at": 4,
+          "button": 0
+        }
+      ],
+      "frames": 10,
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "keeper",
+      "size": [640, 360],
+      "out": "target/atlas/s_keeper.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "vendor",
+      "size": [640, 360],
+      "out": "target/atlas/s_vendor.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "dungeonMap",
+      "size": [640, 360],
+      "out": "target/atlas/s_dungeonMap.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "helmSealevel",
+      "size": [640, 360],
+      "out": "target/atlas/s_helmSealevel.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "helmOversea",
+      "size": [640, 360],
+      "out": "target/atlas/s_helmOversea.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "seaAim",
+      "size": [640, 360],
+      "out": "target/atlas/s_seaAim.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "seaLesson",
+      "size": [640, 360],
+      "out": "target/atlas/s_seaLesson.png",
+      "scale": 1
+    }
+  ]
+}

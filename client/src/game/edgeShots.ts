@@ -21,11 +21,20 @@ const IPHONE = {
   sideways: { top: 0, right: 47, bottom: 21, left: 47 },
 } as const;
 
-/** `shown` on a phone the size `ui` is, its insets an iPhone's as the game's frame gives them, the insets marked. */
-function notched(ui: Interface, shown: (ui: Interface) => Child): Node {
+/** An iPhone's insets at an iPhone's size (390 by 844 either way up), and none at any other. */
+const insetsOf = (width: number, height: number) =>
+  width === 390 && height === 844
+    ? IPHONE.upright
+    : width === 844 && height === 390
+      ? IPHONE.sideways
+      : { top: 0, right: 0, bottom: 0, left: 0 };
+
+/** `shown` on a phone the size `ui` is, its insets an iPhone's as the game's frame gives them at an iPhone's size, the
+ *  insets marked. */
+export function notched(ui: Interface, shown: (ui: Interface) => Child): Node {
   const { width, height } = ui.size;
   const upright = height >= width;
-  Object.assign(PHONE, { on: true, width, height, upright, safe: upright ? IPHONE.upright : IPHONE.sideways });
+  Object.assign(PHONE, { on: true, width, height, upright, safe: insetsOf(width, height) });
   PHONE.inward = ui.inward;
   ui.safe = phoneSafe();
   const band = (x: number, y: number, across: number, down: number): Child =>

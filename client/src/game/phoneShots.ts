@@ -4,6 +4,8 @@
 // the shot is drawn at (390 by 844 upright, 360 by 640, 844 by 390 sideways). The game never imports it.
 import { viewProjection } from '../editor/orbit.ts';
 import type { MarkedFoe } from '../combat/foeBars.ts';
+import type { PublicShown } from '../combat/publicBanner.ts';
+import { BOSS_RANK } from '../rules/roster.ts';
 import { Hud as FightHud, type HudFrame } from '../combat/hud.ts';
 import type { GearItem, GearState } from '../network/gearMessages.ts';
 import { abilityPictures } from '../player/artGlyphs.ts';
@@ -97,7 +99,14 @@ const GEAR = {
 
 /** A frame of the fight's display at `width` by `height`: a Warden fought ahead and a Gunner beside it, or none; and
  *  where `beside`, a foe off the view to the left and one to the right winding up a lunge on the player. */
-function fightFrame(width: number, height: number, fight: boolean, dead: boolean, beside = false): HudFrame {
+function fightFrame(
+  width: number,
+  height: number,
+  fight: boolean,
+  dead: boolean,
+  beside = false,
+  court = false,
+): HudFrame {
   const matrix = viewProjection(
     { targetX: 0, targetY: 0, targetZ: 1.7, yaw: 0, pitch: -0.5, distance: 9 },
     width / height,
@@ -114,6 +123,8 @@ function fightFrame(width: number, height: number, fight: boolean, dead: boolean
     view: { ...BODY, side: 'foes', x, y, health: 90, healthMax: 150, target: 1 },
   });
   const foes = fight ? [foe(13, 'Tithe Warden', 3, 0, -5), foe(12, 'Tithe Gunner', 2, 3, -8)] : [];
+  // The Court: its Boss ahead, whose bar stands under the compass, beside the Warden and the Gunner.
+  if (court) foes.push({ ...foe(16, 'Sister-Assessor Aldith', BOSS_RANK, -2, -7), phase: 2 });
   if (beside) {
     const winding: FighterView['action'] = {
       kind: 'telegraph',
@@ -146,6 +157,7 @@ function fightFrame(width: number, height: number, fight: boolean, dead: boolean
     groundAt: null,
     abilities: { art: 1, animaShare: 0.6, tenets: [0.35, 1] },
     arms: { gear: GEAR, loadout: 0, drawn: true, dress: null },
+    public: court ? COURT : null,
   };
 }
 
@@ -159,6 +171,10 @@ export interface Moment {
   readonly gestures?: boolean;
   readonly left?: boolean;
   readonly large?: boolean;
+  /** The use prompt for a deed done by holding (a chest opened), held part of the way. */
+  readonly hold?: boolean;
+  /** The Court's fight: its public event's banner and its Boss's bar over the fight's display. */
+  readonly court?: boolean;
   /** A lesson as a phone sees it: the wreck's tutorial at `stage` in the tracker, the button it asks for ringed, the
    *  screen's `prompt` over it, and at `sea` the story's sea fight's stick in place of the arc. */
   readonly lesson?: { readonly stage?: Stage; readonly prompt?: string; readonly sea?: boolean };
@@ -217,7 +233,7 @@ export function phoneOver(ui: Interface, moment: Moment): Node {
     shot.hud.place('Overlook', 'Social space · Saltmere');
     shot.hud.onBesides(() => ({ fight: true, bossed: false, speaking: false, map: false }));
     for (let step = 0; step < 10; step++)
-      shot.fight.update(fightFrame(width, height, moment.fight, moment.dead, moment.beside), 1 / 60);
+      shot.fight.update(fightFrame(width, height, moment.fight, moment.dead, moment.beside, moment.court), 1 / 60);
     if (moment.gestures) gesturesMade(shot.phone, width, height);
     kept.set(name, shot);
   }
@@ -240,7 +256,8 @@ export function phoneOver(ui: Interface, moment: Moment): Node {
           steps: [{ text: 'Hear the three houses' }, { text: 'Visit the Quartermaster' }],
         },
   );
-  hud.usePrompt.show(moment.use ? 'Speak with the Quartermaster' : null);
+  if (moment.hold) hud.usePrompt.show('Hold to open the chest', 0.45, false, null, true);
+  else hud.usePrompt.show(moment.use ? 'Speak with the Quartermaster' : null);
   hud.toast(moment.fight ? 'Tithe Warden is enraged' : 'Saved');
   hud.notices(['Gained 120 XP']);
   // In the fight a thumb holds the stick, leant up and right; out of it the stick waits.
@@ -295,6 +312,16 @@ function gesturesMade(phone: PhoneControls, width: number, height: number): void
   phone.gestures.frame({ ...read, holding: true, from: { x: middle + 30, y: high + 140 } }, 'foot', 0.1);
 }
 
+/** The Court's banner as the warded Boss's slam is shown, its Fury begun (as `hudCourt.test.ts` has it). */
+const COURT: PublicShown = {
+  banner: {
+    ...{ tone: 'running', kicker: 'Seals broken 3 of 3', title: 'The Court', place: '', clock: '', urgent: false },
+    ...{ objective: 'Get clear of the Boss', bar: { share: 1 / 3, label: '1 of 3' }, heroic: null },
+    bonus: { text: 'Fury ×1.2', state: 'warns' },
+  },
+  ...{ beat: null, places: [], stores: [], call: 'Get clear!' },
+};
+
 /** The story's sea fight as its buttons show it, the guns not yet aimed. */
 const SEA_FIGHT = { aiming: false, load: 'round', boardable: false, act: () => undefined, board: () => undefined };
 
@@ -324,6 +351,10 @@ export const phoneLeftCalmShot = (ui: Interface): Node =>
   phoneOver(ui, { fight: false, dead: false, use: false, left: true });
 export const phoneLargeShot = (ui: Interface): Node =>
   phoneOver(ui, { fight: true, dead: false, use: false, large: true });
+export const phoneHoldShot = (ui: Interface): Node =>
+  phoneOver(ui, { fight: false, dead: false, use: false, hold: true });
+export const phoneCourtShot = (ui: Interface): Node =>
+  phoneOver(ui, { fight: true, dead: false, use: false, court: true });
 
 /** The story's sea fight's buttons alone, as a phone shows them: two abreast on a small phone held sideways. */
 export const phoneSeaFightShot = (ui: Interface): Node => phoneLessonShot(ui, null, undefined, true);
