@@ -43,6 +43,7 @@ import {
 import { LandLettering } from './landLetters.ts';
 import type { LandSheet } from './landSheet.ts';
 import type { Course, HeldMapScene, IsleMark, MapPlace } from './heldMapScene.ts';
+import type { Choice, Phase } from './heldMapPhase.ts';
 import { HeldMapWaters, onOwnSea, ruinedPlaces } from './heldMapWaters.ts';
 import { MapRegions } from './mapRegions.ts';
 import { type KeyPlace, keySize, landUnder } from './mapKey.ts';
@@ -63,20 +64,6 @@ const LAND_SPAN_M = 400;
 export const LAND_SCALE_MOST = 8;
 /** On land the world's ink is turned off the sheet, which shows only what is painted on it. */
 const OFF_WORLD = { left: -1e7, top: -1e7, scale: 1 } as const;
-
-type Phase =
-  | { readonly kind: 'closed' }
-  | { readonly kind: 'opening'; readonly t: number }
-  | { readonly kind: 'open' }
-  | {
-      readonly kind: 'closing';
-      readonly t: number;
-      readonly from: number;
-      readonly sail: Point2 | null;
-      readonly travel: MapWater | null;
-    };
-
-type Choice = { readonly at: Point2; readonly name: string; readonly course: Course; readonly place: string | null };
 
 /** The difficulty a voyage sets out at: its island's foes as they are, or raised, paying more. */
 export type Difficulty = 'normal' | 'elite' | 'abyss';
