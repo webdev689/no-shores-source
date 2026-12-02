@@ -37,6 +37,7 @@ change. How it all works now is in [[Arts]], [[First Person]] and [[Sprite Forge
 | A recast's orbs | A recast keeps the beat: its first orb leaves no sooner than one beat after the last orb of the Tempest it replaces |
 | The Test Ground's statuses | Its status grant leaves out Tempest and the Lashes, which come by casting their Anima, which its Arts' grant fills |
 | A crack's fist | The crack shows from the fist where the forge and the page hold it as the blow lands: 0.24 m to its side, 0.62 m ahead, 1.38 m up |
+| A crack's shown foe | A crack is shown landing on the struck foe nearest the aim, the one the caster's own page predicts it lands on, so the own lash never jumps to another; with none struck, at its full reach ahead |
 | Recharges | As before: 500, 417 and 455 s |
 | Power | Kept to [[The Balance and Economy Pass as Claude Shapes It]]'s "a super and should be powerful": Tempest's orbs strike 30 each on a foe of the player's level, up to 480 over its 8 s if all land, beside the old six orbs' 432 and twice a sword's pace; the lashes 21 a crack on such a foe, about 525 over their 10 s on one foe, and every foe in the cone at once, half of it healed |
 

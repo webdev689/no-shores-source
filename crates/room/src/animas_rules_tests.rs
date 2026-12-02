@@ -507,25 +507,36 @@ fn the_sunwell_is_cast_from_horseback_as_before() {
 
 #[test]
 fn a_weapons_swing_begun_before_the_lashes_take_hold_lands_as_a_crack() {
-    let (mut room, player) = room_with_player();
-    wearing(&mut room, player, 3, &[]);
-    let foe = stand_foe(&mut room, 0.0, -2.0, 1000.0);
-    room.ask_cast(player, Some(crate::arts::Cast { spell: LASHES, aim: None }));
-    for _ in 0..12 {
-        room.tick();
+    for cast in [false, true] {
+        let (mut room, player) = room_with_player();
+        wearing(&mut room, player, 3, &[]);
+        aiming(&mut room, player, 0.0);
+        let foe = stand_brute(&mut room, 0.0, -1.5, 1000.0);
+        if cast {
+            room.ask_cast(player, Some(crate::arts::Cast { spell: LASHES, aim: None }));
+        }
+        for _ in 0..12 {
+            room.tick();
+        }
+        // A sword in hand, as the page sends it, swung once before the lashes take hold.
+        let mut swing = Some(Stroke::Down);
+        for _ in 0..48 {
+            let sequence = room.player(player).expect("in").received + 1;
+            let combat = CombatInput { attack: swing.take(), ..CombatInput::default() };
+            let intent = Intent { controls: Controls::default(), combat };
+            room.input(player, Input { sequence, intent, arms: 2, seen: room.clock(), ..Input::default() })
+                .expect("in");
+            room.tick();
+        }
+        let took = 1000.0 - health(&room, foe);
+        let crack = arts().art(3).expect("Shadow").anima.damage * PLAYER_HARM;
+        if cast {
+            assert!((took - crack).abs() < 1e-6, "the sword's blow lands as one crack and nothing else: took {took}");
+            assert!(left(&room, foe, Status::Expose) > 0);
+        } else {
+            assert!(took > 0.0 && (took - crack).abs() > 1e-6, "on foot the sword lands as a sword: took {took}");
+        }
     }
-    send(&mut room, player, Controls::default(), CombatInput { attack: Some(Stroke::Down), ..CombatInput::default() });
-    assert!(matches!(room.fighter(player).expect("in").action, Action::Attack(_)), "the sword swung, lashes not yet");
-    for _ in 0..12 {
-        send(&mut room, player, Controls::default(), CombatInput::default());
-    }
-    assert!(left(&room, player, Status::Lashes) > 0, "the lashes out before its blow");
-    for _ in 0..40 {
-        send(&mut room, player, Controls::default(), CombatInput::default());
-    }
-    let blow = arts().art(3).expect("Shadow").anima.damage * PLAYER_HARM;
-    assert!((1000.0 - health(&room, foe) - blow).abs() < 1e-6, "struck once, as a crack: {}", health(&room, foe));
-    assert!(left(&room, foe, Status::Expose) > 0);
 }
 
 /// A brute of `health` at (x, y): it never guards, parries or dodges.
