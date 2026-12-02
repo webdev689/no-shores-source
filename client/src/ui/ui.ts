@@ -110,7 +110,7 @@ export class Interface {
     this.clock += seconds;
     this.free = free;
     this.scale = view.scale;
-    this.inward = (view.ratio ?? view.scale) / view.scale;
+    this.inward = this.fingers.inward = (view.ratio ?? view.scale) / view.scale;
     this.view = { width: view.width / view.scale, height: view.height / view.scale };
     this.clicks.clear();
     this.rightClicks.clear();

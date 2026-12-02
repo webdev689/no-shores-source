@@ -183,6 +183,9 @@ export class PhoneControls {
   /** The controls of the buttons last `held` by a finger slid onto them, not one that went down there: held, never
    *  pressed (`Input.buttonsSlid`). */
   slid: ReadonlySet<Action> = new Set();
+  /** The controls of the held buttons let go this frame other than by a lift on them (`FingerPresses.isDropped`): an
+   *  aimed Tenet so let go casts nothing (`Input.buttonsDropped`). */
+  dropped: ReadonlySet<Action> = new Set();
   /** What the gesture finger's taps, swipes and holds leave drawn where they land, fed each frame. */
   readonly gestures = new GestureMarks();
 
@@ -205,7 +208,8 @@ export class PhoneControls {
     const ui = this.ui;
     const held = new Set<Action>();
     const slid = new Set<Action>();
-    this.slid = slid;
+    const dropped = new Set<Action>();
+    [this.slid, this.dropped] = [slid, dropped];
     // Off a phone no button is laid: any still held is let go (a brace held as the phone stopped playing as one).
     if (!PHONE.on) this.presses.letGoAll();
     if (!ui || !PHONE.on) return held;
@@ -215,6 +219,7 @@ export class PhoneControls {
       const pressed = this.presses.isPressed(button.id);
       if (button.held ? this.presses.isHeld(button.id) : pressed) held.add(button.action);
       if (button.held && !pressed && this.presses.isHeld(button.id)) slid.add(button.action);
+      if (button.held && this.presses.isDropped(button.id)) dropped.add(button.action);
     }
     return held;
   }

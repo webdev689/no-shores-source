@@ -7,10 +7,13 @@ import { phoneOver } from './phoneShots.ts';
 import { PROMPT_ID } from './usePrompt.ts';
 import { weaponRowId } from '../combat/weapons.ts';
 import { MELEE } from '../player/gear.ts';
-import { NO_TOUCH } from '../player/touch.ts';
+import { NO_TOUCH, stickHome } from '../player/touch.ts';
 import type { Node } from '../ui/node.ts';
 import { GestureMarks } from './phoneGestures.ts';
-import { drawnUi, laid, onPhone } from './phoneRig.test.ts';
+import { drawnUi, fingersOn, footControls, laid, middleOf, onPhone } from './phoneRig.test.ts';
+import { abilitiesAt, CastKeys } from '../combat/casting.ts';
+import { type ArtState, SPELLS } from '../network/artMessages.ts';
+import type { FighterView } from '../rules/fighters.ts';
 import { keysFor, SCREEN_KEY, screenKeysNode, screenKeysTall } from '../ui/screenKeys.ts';
 import { ChatLog } from './social/chatLog.ts';
 import { ChatPanel } from './social/chatPanel.ts';
@@ -342,4 +345,94 @@ test("a phone's company stands as compact plates under the vitals, over the stic
       844,
     );
     assert.ok(ui.boxOf('hud:company'), 'upright the company stands');
+  }));
+
+test('turning the phone lets every finger go: the stick stops, and a held guard turned is no dodge', () =>
+  onPhone(() => {
+    const page = fingersOn(390, 844, () => false);
+    try {
+      const { input, finger } = page;
+      const now = performance.now;
+      let clock = 0;
+      performance.now = () => clock;
+      try {
+        Object.assign(PHONE, { width: 390, height: 844, upright: true });
+        const home = stickHome(390, 844);
+        input.frame();
+        finger('pointerdown', 1, home.x, home.y);
+        clock += 16;
+        input.frame();
+        finger('pointermove', 1, home.x, home.y - 40);
+        clock += 16;
+        const leaning = input.frame();
+        assert.ok(leaning.held('forward') || input.touchNow.stick.y !== 0, 'the stick leans before the turn');
+        // A guard held, then the phone turns: the same fingers are heard where the turned view puts them.
+        finger('pointerdown', 2, 300, 300);
+        clock += 250;
+        input.frame();
+        Object.assign(PHONE, { width: 844, height: 390, upright: false });
+        finger('pointermove', 1, 710, 310);
+        finger('pointermove', 2, 520, 90);
+        clock += 16;
+        const turned = input.frame();
+        assert.deepEqual(input.touchNow.stick, { x: 0, y: 0 }, 'the stick lets go');
+        assert.equal(input.touchNow.ring, null, 'its ring with it');
+        assert.ok(!turned.pressed('dodge'), 'no dodge');
+        assert.ok(!turned.held('guard'), 'no guard');
+      } finally {
+        performance.now = now;
+      }
+    } finally {
+      page.done();
+    }
+  }));
+
+test('the First Tenet held to aim Dusk Daggers casts as its thumb lifts on it, and nothing as it slides off or is taken back', () =>
+  onPhone(() => {
+    const [width, height] = [390, 844];
+    const arts: ArtState = {
+      art: 3,
+      cores: [
+        [null, null, null],
+        [null, null, null],
+        [null, null, null],
+      ],
+      anima: 1,
+      tenets: [1, 1],
+    };
+    for (const end of ['lift', 'slide', 'cancel'] as const) {
+      const { ui, phone, relay } = footControls(width, height);
+      const page = fingersOn(width, height, (x, y) => ui.takes(x, y));
+      try {
+        const { input, finger } = page;
+        const casting = new CastKeys();
+        const own = { x: 0, y: 0, z: 0, action: { kind: 'idle' } } as unknown as FighterView;
+        const frame = () => {
+          relay();
+          [input.buttonsHeld, input.buttonsSlid] = [phone.held(input.touch.taken()), phone.slid];
+          input.buttonsDropped = phone.dropped;
+          return casting.frame(input.frame(), 1 / 60, {
+            hands: true,
+            state: arts,
+            abilities: abilitiesAt(arts, 0, 0),
+            own,
+            yaw: 0,
+            markOf: () => null,
+            floorAt: () => 0,
+          });
+        };
+        const tenet = middleOf(ui.boxOf('phone:tenetOne'));
+        finger('pointerdown', 4, tenet.x, tenet.y);
+        assert.equal(frame().cast?.spell, 0, `${end}: aimed while held`);
+        assert.equal(frame().cast?.spell, 0, `${end}: still aimed`);
+        if (end === 'lift') finger('pointerup', 4, tenet.x, tenet.y);
+        if (end === 'slide') finger('pointermove', 4, width / 2, height / 3);
+        if (end === 'cancel') finger('pointercancel', 4, tenet.x, tenet.y);
+        const after = [frame(), frame()].map((each) => each.cast?.spell ?? null);
+        const cast = after.includes(SPELLS.duskDaggers);
+        assert.equal(cast, end === 'lift', `${end}: ${after}`);
+      } finally {
+        page.done();
+      }
+    }
   }));

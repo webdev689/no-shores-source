@@ -135,6 +135,7 @@ export function startPhone(canvas: HTMLCanvasElement, stack: Stack, input: Input
       // Under a window every finger is the window's: none presses a drawn button of the game's beneath it.
       const fingers = input.covered ? [] : input.touch.taken();
       [input.buttonsHeld, input.buttonsSlid, input.usableAt] = [phone.held(fingers), phone.slid, phone.usable];
+      input.buttonsDropped = phone.dropped;
     },
     show(game: Omit<Parameters<typeof phoneNowOf>[0], 'input' | 'offers'>, onFoot: boolean): void {
       phoneFelt(phone, phoneNowOf({ ...game, input, offers }), input.touchNow, performance.now() / 1000);

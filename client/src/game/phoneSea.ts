@@ -45,7 +45,7 @@ const COURSE_SIDE = 22;
 /** A finger the interface took, by its id, where it is now on the view (CSS px), and whether it went down since the
  *  input last read the frame (`TouchPad.taken`), which tells a fresh press however soon the browser gives its id again;
  *  without it, a finger is fresh while its id was not down at the last frame. */
-export type Finger = Spot & { readonly id: number; readonly fresh?: boolean };
+export type Finger = Spot & { readonly id: number; readonly fresh?: boolean; readonly lifted?: boolean };
 
 /** Where the course set stands on the picture last drawn at sea, CSS px, set each sea frame on a phone; none with no
  *  course set. */
@@ -67,6 +67,10 @@ export class FingerPresses {
   private readonly held = new Set<string>();
   private readonly pressed = new Set<string>();
   private readonly released = new Set<string>();
+  /** The buttons let go this frame other than by a lift on them: a finger slid off, or taken back by the browser. */
+  private readonly dropped = new Set<string>();
+  /** The fingers on each button held last frame, by its id. */
+  private holders = new Map<string, readonly number[]>();
   /** The held buttons told they are down, each by what lets it go: told up as its finger lifts, or as it is laid no
    *  more (the fight over, a deck boarded), so nothing it holds stays held. */
   private readonly holding = new Map<string, (down: boolean) => void>();
@@ -80,21 +84,37 @@ export class FingerPresses {
     this.held.clear();
     this.pressed.clear();
     this.released.clear();
+    this.dropped.clear();
+    const holders = new Map<string, readonly number[]>();
+    // A finger told lifted holds nothing now; it says its button was let go by a lift.
+    const liftedIds = new Set(fingers.filter((finger) => finger.lifted).map((finger) => finger.id));
+    const down = fingers.filter((finger) => !finger.lifted);
     for (const id of this.laid) {
       const box = boxOf(id);
       const disc = this.discs.has(id);
       const fingersOn = box
-        ? fingers.filter(({ x, y }) => {
+        ? down.filter(({ x, y }) => {
             const [across, down] = [x * inward - box.x, y * inward - box.y];
             if (disc)
               return Math.hypot(across - box.width / 2, down - box.height / 2) <= Math.min(box.width, box.height) / 2;
             return across >= 0 && down >= 0 && across < box.width && down < box.height;
           })
         : [];
-      if (fingersOn.length > 0) this.held.add(id);
+      if (fingersOn.length > 0) {
+        this.held.add(id);
+        holders.set(
+          id,
+          fingersOn.map((finger) => finger.id),
+        );
+      }
       if (fingersOn.some((finger) => finger.fresh ?? !this.seen.has(finger.id))) this.pressed.add(id);
     }
-    for (const id of wasHeld) if (!this.held.has(id)) this.released.add(id);
+    for (const id of wasHeld) {
+      if (this.held.has(id)) continue;
+      this.released.add(id);
+      if (!(this.holders.get(id) ?? []).some((finger) => liftedIds.has(finger))) this.dropped.add(id);
+    }
+    this.holders = holders;
     if (this.pressed.size > 0) buzzFor('button');
     for (const [id, hold] of this.holding)
       if (!this.laid.includes(id)) {
@@ -121,6 +141,11 @@ export class FingerPresses {
   /** Let go this frame. */
   isReleased(id: string): boolean {
     return this.released.has(id);
+  }
+
+  /** Let go this frame other than by a lift on it: its finger slid off, or the browser took it back. */
+  isDropped(id: string): boolean {
+    return this.dropped.has(id);
   }
 
   /** Holds button `id` down by `hold`, told down now and up once it is let go (`letGo`) or laid no more. */

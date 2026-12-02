@@ -158,12 +158,17 @@ test("a finger the interface takes is a drawn button's: fresh until a frame read
   assert.equal(pad.read(0.05).down, null, 'a taken finger is no gesture');
   assert.deepEqual(pad.taken(), [{ id: 1, x: 300, y: 700, fresh: false }], 'held on, it is no longer fresh');
   pad.lift(1, 300, 700, 0.1);
-  assert.deepEqual(pad.taken(), [], 'lifted, it holds nothing');
+  assert.deepEqual(
+    pad.taken(),
+    [{ id: 1, x: 300, y: 700, fresh: false, lifted: true }],
+    'lifted, it holds nothing, told lifted so its button is let go by a lift',
+  );
+  pad.read(0.15);
   pad.press(2, 340, 760, 0.2, WIDTH, HEIGHT, true);
   pad.lift(2, 340, 760, 0.21);
   assert.deepEqual(
     pad.taken(),
-    [{ id: 2, x: 340, y: 760, fresh: true }],
+    [{ id: 2, x: 340, y: 760, fresh: true, lifted: false }],
     'down and up between two frames, still a press',
   );
   pad.read(0.22);

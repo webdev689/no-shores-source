@@ -68,6 +68,8 @@ export interface InputFrame {
   touched?(action: Action): boolean;
   /** Where on the view a phone's tap landed this frame, CSS pixels: where its swing or shot is aimed. */
   readonly tapAt?: Spot | null;
+  /** Whether a control released this frame was let go off its drawn button rather than lifted on it. */
+  dropped?(action: Action): boolean;
 }
 
 /** `frame` with `id`'s press its alone: no control that shares a key or a button with it is pressed, nor, where
@@ -140,6 +142,8 @@ export class Input {
   /** The phone's fingers, and what they did by the last frame, for what draws the stick and reads a tap's place. */
   readonly touch = new TouchPad();
   touchNow: TouchRead = NO_TOUCH;
+  /** Whether the phone stood upright at the last frame, to hear it turn; null before the first. */
+  private upright: boolean | null = null;
   /** Whether a tap at a spot on the view is on a thing the player can use there, so it uses it rather than swing. */
   usableAt: (spot: Spot) => boolean = () => false;
   /** The controls a phone's drawn buttons hold down, as the interface last heard them (the Tenets, the Anima, a
@@ -147,6 +151,9 @@ export class Input {
   buttonsHeld: ReadonlySet<Action> = new Set();
   /** Of those, the ones a finger slid onto holds: held, but never pressed (`PhoneControls.slid`). */
   buttonsSlid: ReadonlySet<Action> = new Set();
+  /** The controls whose drawn buttons were let go this frame other than by a lift on them (a finger slid off, or taken
+   *  back by the browser): their release is no act's, a held aim let go so casting nothing. */
+  buttonsDropped: ReadonlySet<Action> = new Set();
   /** Whether the gesture finger down now went down on a thing it can use, so its hold holds Use to its end. */
   private holdUses: boolean | null = null;
   /** The touch's controls held by the last frame, a tap's among them, so the next lets them go. */
@@ -321,6 +328,10 @@ export class Input {
     // A phone's touches, read on the event's clock; under a window they press nothing of the game's.
     // A page that stops playing as a phone (unfolded, a mouse joined) lets every finger go: their lifts go unheard.
     if (!PHONE.on) this.touch.clear();
+    // A phone turned lets every finger go too: each would be heard at the turned view's coordinates as though it had
+    // moved there, a stick's thumb leaning to its rim and a gesture finger swiping.
+    if (PHONE.on && this.upright !== null && this.upright !== PHONE.upright) this.touch.clear();
+    this.upright = PHONE.upright;
     this.touchNow = PHONE.on ? this.touch.read(performance.now() / 1000) : NO_TOUCH;
     const touched = this.touchNow;
     if (touched.down) this.holdUses = this.usableAt(touched.down);
@@ -355,6 +366,7 @@ export class Input {
       locked: this.locked || BINDS.device === 'pad' || PHONE.on,
       touched: (action) => touchHeld.has(action) || touchReleased.has(action),
       tapAt: this.touchNow.tap,
+      dropped: (action) => touchReleased.has(action) && this.buttonsDropped.has(action),
     };
     this.touchAlone = {
       ...IDLE,
