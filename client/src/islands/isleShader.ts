@@ -41,6 +41,8 @@ const BASE_PARTS: Readonly<Record<string, Colour>> = {
   snow: [0.92, 0.93, 0.95],
   cloth: [0.62, 0.22, 0.17],
   ember: [1.0, 0.5, 0.15],
+  // A hoard's coin, warm metal.
+  gold: [0.9, 0.68, 0.24],
 };
 /** Each biome kit's own stone and growth: sandstone and olive in the arid, basalt and deep green in the tropics,
  *  slate and dark firs in the frozen. */

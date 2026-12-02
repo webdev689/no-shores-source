@@ -4,7 +4,8 @@
 import { BUFFER_USAGE, type Gpu, SHADER_STAGE } from '../gpu.ts';
 import { FLAMES_WGSL, GLOW_GAIN, NOISE_SEEDS, PART, PART_KINDS } from './flamesShader.ts';
 import { inverted } from './inverted.ts';
-import { beaconGlow, beaconSparks, plumePuffs, type Signal, SIGN_READS_M } from './plumes.ts';
+import { beaconGlow, plumePuffs, type Signal, SIGN_READS_M } from './plumes.ts';
+import { SKY_NOW } from '../sky/skyDriver.ts';
 import { FIRELIGHT, type LampPlace } from '../sky/lamps.ts';
 import {
   FIRE_FRAMES_PER_SECOND,
@@ -107,11 +108,11 @@ function packedFire(fire: Fire, time: number, wind: Wind, far: boolean, stops: S
   const parts = far
     ? signParts(fire, time)
     : fireParts(fire, time, wind, stops ? clearOf(fire, wind, stops) : Infinity);
-  // A sign fire's plume over its own smoke, read from the sea; a beacon's light thrown wide over its tower.
-  const plume = fire.signal && smoky ? plumePuffs(fire, time, wind) : NO_SMOKE;
-  const smoke = smoky ? [...plume, ...parts.smoke] : NO_SMOKE;
-  const lights = fire.signal === 'beacon' && !far ? [...parts.glows, beaconGlow(fire, time)] : parts.glows;
-  const count = smoke.length + parts.wisps.length + parts.tongues.length + parts.embers.length;
+  // A sign fire's smoke is its plume, read from the sea; a beacon's light thrown wide over its tower.
+  const plume = fire.signal && smoky ? plumePuffs(fire, time, wind, SKY_NOW.current.look.daylight) : [];
+  const smoke = smoky && !fire.signal ? parts.smoke : NO_SMOKE;
+  const lights = fire.signal === 'beacon' ? [...parts.glows, beaconGlow(fire, time)] : parts.glows;
+  const count = plume.length + smoke.length + parts.wisps.length + parts.tongues.length + parts.embers.length;
   // Written over what it packed last where the counts hold: a near fire is packed again at each turn of its frame.
   const sized = (kept: Float64Array | undefined, many: number) =>
     kept?.length === many * PART_FLOATS ? kept : new Float64Array(many * PART_FLOATS);
@@ -150,6 +151,15 @@ function packedFire(fire: Fire, time: number, wind: Wind, far: boolean, stops: S
     into[from + 2] = third;
     into[from + 3] = strength;
   };
+  for (const puff of plume)
+    look(
+      shown,
+      add(shown, puff.position, PART.plume, puff.radius, 0, 0, 0),
+      puff.light,
+      puff.fire,
+      puff.cover,
+      puff.radius,
+    );
   for (const puff of smoke)
     look(
       shown,
@@ -193,13 +203,11 @@ function packedFire(fire: Fire, time: number, wind: Wind, far: boolean, stops: S
   return packed;
 }
 
-/** A sign fire's parts far off, past where its tongues read: a beacon's sparks of flame and its light thrown wide with
- *  its own glow; a camp's glow alone. Its plume is added where it is packed. */
+/** A sign fire's parts far off, past where its tongues read: its glow alone. Its plume and a beacon's light are added
+ *  where it is packed; a beacon's flame far off is its glowing point (islands/isleBeacons.ts). */
 function signParts(fire: Fire, time: number): FireParts {
-  const beacon = fire.signal === 'beacon';
-  const glows = [...fireGlows(fire, time), ...(beacon ? [beaconGlow(fire, time)] : [])];
-  const embers = beacon ? beaconSparks(fire, time) : [];
-  return { held: fireFrame(fire, time) / FIRE_FRAMES_PER_SECOND, tongues: [], wisps: [], smoke: [], embers, glows };
+  const held = fireFrame(fire, time) / FIRE_FRAMES_PER_SECOND;
+  return { held, tongues: [], wisps: [], smoke: [], embers: [], glows: fireGlows(fire, time) };
 }
 
 /** A far fire's glows alone at `time`, in its frame `frame`, written over what it packed last where that was its glows

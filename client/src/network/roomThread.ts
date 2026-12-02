@@ -203,8 +203,9 @@ export class RoomThread implements RoomLink {
     word: string,
     snapshot: (snapshot: Snapshot) => void,
     seas = 0,
+    gear?: (gear: GearMessage) => void,
   ): Promise<RoomThread> {
-    return RoomThread.open(module, { how: 'island', word, seas }, snapshot);
+    return RoomThread.open(module, { how: 'island', word, seas }, snapshot, gear);
   }
 
   /** A home's or a cabin's room on its flat floor walled in by `blocks`, as `LocalRoom.open`. */

@@ -12,7 +12,7 @@ import { NEAR_FADE_WGSL } from '../nearFade.ts';
 /** How much of its colour a fire of strength 1 adds at its middle; it falls off as the square of the way out. */
 export const GLOW_GAIN = 0.5;
 
-export const PART = { smoke: 0, tongue: 1, ember: 2, glow: 3, wisp: 4 } as const;
+export const PART = { smoke: 0, tongue: 1, ember: 2, glow: 3, wisp: 4, plume: 5 } as const;
 /** The instance's fourth float carries its kind plus this many times its noise seed, one of `NOISE_SEEDS`. */
 export const PART_KINDS = 8;
 export const NOISE_SEEDS = 997;
@@ -121,7 +121,7 @@ fn light_rect(centre: vec3f, reach: f32) -> vec4f {
   } else if (kind == ${PART.ember}u) {
     // A spark never shrinks below about a pixel and a half, so one far off still shows.
     half = vec2f(max(part.shape.x, length(middle) * 0.0007));
-  } else if (kind == ${PART.smoke}u) {
+  } else if (kind == ${PART.smoke}u || kind == ${PART.plume}u) {
     // Last, how much of it shows as the eye comes to it, so a camera in a column never sees a sheet of it.
     out.form = vec4f(right.z, up.z, -normalize(middle).z, near_fade(length(middle) - half.x));
   }
@@ -173,6 +173,28 @@ fn tongue_heat(local: vec2f, form: vec4f, seed: f32, time: f32) -> f32 {
   return heat - max(tear - 0.45, 0.0) * 1.6 * level;
 }
 
+// A sign fire's plume: a soft ball of pale smoke, its edge broken and fading out, lit from above by the sky (its light,
+// in red) and, by night near its fire, warm from below (green); blue its cover. Not cut to the drawn smoke's steps, so
+// it reads as a soft column far off and never as a flat card near.
+fn plume(in: Out, seed: f32) -> vec4f {
+  let radius = max(in.colour.a, 1.0e-4);
+  let across = in.local / radius;
+  let rolled = mat2x2f(cos(seed), sin(seed), -sin(seed), cos(seed)) * across;
+  let edge = 0.72 + 0.28 * noise2(rolled * 1.7 + vec2f(seed * 1.3, 0.0), seed);
+  let reach = length(across) / edge;
+  if (reach >= 1.0) { return vec4f(0.0); }
+  let wisps = 0.7 + 0.3 * noise2(rolled * 3.6 + vec2f(0.0, seed), seed + 7.0);
+  let cover = clamp(in.colour.b * (1.0 - smoothstep(0.2, 1.0, reach)) * wisps * in.form.w, 0.0, 1.0);
+  if (cover <= 0.004) { return vec4f(0.0); }
+  let facing = sqrt(max(0.0, 1.0 - reach * reach));
+  let normal = across / edge;
+  let downward = -(normal.x * in.form.x + normal.y * in.form.y + facing * in.form.z);
+  let sky = in.colour.r;
+  var colour = vec3f(0.7, 0.7, 0.72) * (0.12 + 0.88 * sky) * (0.82 + 0.18 * clamp(0.5 - downward * 0.5, 0.0, 1.0));
+  colour += vec3f(0.95, 0.42, 0.1) * in.colour.g * clamp(0.45 + downward * 0.8, 0.0, 1.0);
+  return vec4f(colour * cover, cover);
+}
+
 fn shaded(in: Out) -> vec4f {
   let kind = u32(in.kind_seed.x);
   let seed = in.kind_seed.y;
@@ -186,6 +208,9 @@ fn shaded(in: Out) -> vec4f {
     return palette(tongue_heat(local, in.form, seed, in.colour.r));
   }
   let radius = max(in.colour.a, 1.0e-4);
+  if (kind == ${PART.plume}u) {
+    return plume(in, seed);
+  }
   if (kind == ${PART.wisp}u) {
     // A wisp is a little flame of its own: a drop pointing up, its edge torn.
     let shape = local / radius;

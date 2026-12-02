@@ -11,7 +11,9 @@ import { isleMarksOf } from './mapMarks.ts';
 import { isleInks } from '../heldmap/mapLetters.ts';
 import { ASKS, type GearAsk, type GearState } from '../network/gearMessages.ts';
 import type { SeenIsle } from '../network/seaHarbour.ts';
-import { clothVertices, flagsOf, windDeg } from './isleFlags.ts';
+import { clothVertices, flagGrowth, flagsOf, grown, windDeg } from './isleFlags.ts';
+import { beaconsOf } from '../islands/isleBeacons.ts';
+import { LEAST_PX } from '../sky/glowPoints.ts';
 import { MODULE_NAMES } from '../islands/isleModules.ts';
 import type { IsleShown } from '../islands/islePlan.ts';
 import { flagGrid } from '../ships/flag.ts';
@@ -55,11 +57,11 @@ test("a flag's cloth streams the way the wind blows, from the eye, its normals u
 
 const camp: Fire = { at: [0, 0, 5], sizeM: 0.8, seed: 9, signal: 'camp' };
 
-test("a camp's plume climbs some 70 m and leans with the wind, widening as it goes", () => {
+test("a camp's plume climbs some 300 m and leans with the wind, widening as it goes", () => {
   const puffs = plumePuffs(camp, 40, [4, 0]);
   const top = Math.max(...puffs.map((puff) => puff.position[2]));
-  assert.ok(top > 60, `its top ${top} m up`);
-  const high = puffs.filter((puff) => puff.position[2] > 40);
+  assert.ok(top > 250, `its top ${top} m up`);
+  const high = puffs.filter((puff) => puff.position[2] > 100);
   assert.ok(
     high.every((puff) => puff.position[0] > 10),
     'blown east, downwind',
@@ -71,7 +73,7 @@ test("a camp's plume climbs some 70 m and leans with the wind, widening as it go
   assert.deepEqual(plumePuffs(camp, 40, [4, 0]), puffs, 'the same from the same seed and moment');
 });
 
-test('a sign fire is drawn as far as an island, its plume and a beacon its flame and light; a plain fire is not', () => {
+test('a sign fire is drawn as far as an island, its plume and a beacon its light; a plain fire is not', () => {
   const into = new Float32Array(4096 * 12);
   const eye = [9_000, 0, 2] as const;
   const kinds = (fire: Fire) => {
@@ -80,9 +82,9 @@ test('a sign fire is drawn as far as an island, its plume and a beacon its flame
   };
   assert.deepEqual(kinds({ ...camp, signal: undefined } as Fire), [], 'a camp fire with no sign is gone at 9 km');
   const smoke = kinds(camp);
-  assert.ok(smoke.filter((kind) => kind === PART.smoke).length >= 20, 'its plume read from 9 km');
+  assert.ok(smoke.filter((kind) => kind === PART.plume).length >= 20, 'its plume read from 9 km');
   const beacon = kinds({ ...camp, signal: 'beacon' });
-  assert.ok(beacon.includes(PART.ember) && beacon.includes(PART.glow), 'a beacon shows its flame and its light');
+  assert.ok(beacon.includes(PART.glow), 'a beacon throws its light; its far flame is a glowing point');
   assert.deepEqual(kinds({ ...camp, at: [0, SIGN_READS_M + eye[0] + 10, 5] }), [], 'none past an island');
 });
 
@@ -157,4 +159,70 @@ test('E on a storehouse opens its hoard once, and holding a chart of the island 
   gear.gear = { scavenged: [HOARD], answered: 3, answer: 0, charts: [] } as unknown as GearState;
   uses.marks?.(() => 1);
   assert.deepEqual([held.chart.held, held.chart.dug], [false, true], 'dug: the chest comes up where it stood');
+});
+
+test('a far flag is drawn no smaller than its floor on screen, and its own size near', () => {
+  // A view 60° tall looking north along the sea: a point's height on screen is its height over its distance.
+  const focal = 1 / Math.tan(Math.PI / 6);
+  const fromEye = new Float32Array([1, 0, 0, 0, 0, 0, 0, -1, 0, focal, 0, 0, 0, 0, 0, 0]);
+  const atFar = flagGrowth(fromEye, [0, -6000, 12], [0, 0, 2]);
+  const atNear = flagGrowth(fromEye, [0, -80, 12], [0, 0, 2]);
+  assert.ok(atFar > 5, `grown ${atFar} times at 6 km`);
+  assert.equal(atNear, 1, 'its true size at 80 m');
+  const grid = new Float32Array([0, 0, 10, 2, 0, 9]);
+  grown(grid, [0, 0, 10], 3);
+  assert.deepEqual(Array.from(grid), [0, 0, 10, 6, 0, 7], 'grown about the point given');
+});
+
+test("a storehouse's beacon is a glowing point at its fire basket, as a far lantern is", () => {
+  const tower = MODULE_NAMES.indexOf('common.storehouse.tower');
+  const isle = { id: 1, at: [1000, 2000], plan: { placements: [[tower, 4, 5, 20, 0, 1, 1]] } } as unknown as IsleShown;
+  const [beacon] = beaconsOf([isle]);
+  assert.deepEqual(beacon?.at, [1004, 2005, 32.2]);
+  assert.ok((beacon?.sizeM ?? 0) >= 3, 'a brazier, wider than a lantern');
+  assert.ok((beacon?.leastPx ?? 0) > LEAST_PX, 'drawn larger far off than a lantern is');
+});
+
+test('a plume is pale and lit by the sky by day, and lit from below by its fire at night', () => {
+  const day = plumePuffs(camp, 40, [4, 0], 1);
+  assert.ok(day.every((puff) => puff.light === 1 && puff.fire === 0));
+  const night = plumePuffs(camp, 40, [4, 0], 0);
+  const low = night.filter((puff) => puff.position[2] < 30);
+  assert.ok(
+    low.some((puff) => puff.fire > 0.3),
+    'its foot glows from the fire',
+  );
+  assert.ok(
+    night.filter((puff) => puff.position[2] > 150).every((puff) => puff.fire === 0),
+    'its top is dark',
+  );
+});
+
+test("played alone, the room's word on the gear in the page's worker offers the dig", () => {
+  const held = {
+    seen: { ...seen('cove'), at: [0, 0] },
+    plan: { wrecks: [], door: { at: [0, 300], facing: 0, style: 'caverns' }, hoard: null, cache: [10, 0] },
+    chart: { held: false, dug: false },
+  } as unknown as IsleHeld;
+  const alone = { scavenged: [], answered: 1, charts: [{ seed: '77', at: null }] } as unknown as GearState;
+  const uses = isleUses(held, () => undefined, { gear: null, alone }, { continent: 'continent-4', seas: 'normal' });
+  assert.equal(uses(10.5, 0, () => undefined)?.words, 'Dig');
+});
+
+test("the room's refusal of the hoard is said under it, and a wrong chart's dug mark says nothing is buried", () => {
+  const held = {
+    seen: { ...seen('storehouse'), at: [0, 0] },
+    plan: { wrecks: [], door: { at: [0, 300], facing: 0, style: null }, hoard: [0, 0], cache: [40, 0] },
+    chart: { held: true, dug: false, wrong: false },
+  } as unknown as IsleHeld;
+  const gear = { gear: { scavenged: [], answered: 4, answer: 0, charts: [] } as unknown as GearState };
+  const uses = isleUses(held, () => undefined, gear, { continent: 'continent-4', seas: 'normal' });
+  uses(1, 0, () => undefined)?.run();
+  gear.gear = { scavenged: [], answered: 5, answer: 196, charts: [] } as unknown as GearState;
+  assert.equal(uses(1, 0, () => undefined)?.under, 'Not while its guards stand.');
+  gear.gear = { scavenged: [], answered: 6, answer: 199, charts: [] } as unknown as GearState;
+  uses.marks?.(() => 0);
+  assert.deepEqual([held.chart.dug, held.chart.wrong], [false, true]);
+  const there = uses(40.5, 0, () => undefined);
+  assert.deepEqual([there?.words, there?.idle], ['Nothing buried here.', true]);
 });

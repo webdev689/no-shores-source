@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { emberBox, isleLights } from './isleLights.ts';
+import { emberBox, emberBoxes, isleLights } from './isleLights.ts';
 import { type KitPack, MODULE_NAMES, PARTS, VERTEX_BYTES } from './isleModules.ts';
 import type { IslePlacement, IsleShown } from './islePlan.ts';
 
@@ -53,7 +53,7 @@ test("a camp fire's coals burn a fire that casts; a lantern's glass its lamp, no
         [MODULE_NAMES.indexOf('passage.mouth.open'), 5, 5, 0, 0, 1, 1],
       ]),
     ],
-    (module) => boxes[module] ?? null,
+    (module) => (boxes[module] ? [boxes[module]] : []),
   );
   assert.equal(lights.fires.length, 1, 'the camp; the lit lamp is enclosed, the cold lamp and the mouth none');
   const [fire] = lights.fires;
@@ -62,4 +62,17 @@ test("a camp fire's coals burn a fire that casts; a lantern's glass its lamp, no
   assert.equal(lights.lamps.length, 1);
   assert.ok((lights.lamps[0]?.at[2] ?? 0) > 3.9 && (lights.lamps[0]?.at[2] ?? 0) < 4.5, 'at its glass');
   assert.equal(lights.lamps[0]?.motion, 'lantern');
+});
+
+test('two lanterns hung apart in one module are two embers, each a lantern, never one wide fire', () => {
+  const glass = (x: number): [number, number, number][] => [
+    [x - 0.07, -0.07, 3.3],
+    [x + 0.07, 0.07, 3.6],
+  ];
+  const pack = packOf('common.storehouse.hall', [...glass(-2.8), ...glass(2.4)], Array(4).fill('ember'));
+  const boxes = emberBoxes(pack, 'common.storehouse.hall');
+  assert.equal(boxes.length, 2);
+  const hall = MODULE_NAMES.indexOf('common.storehouse.hall');
+  const lights = isleLights([isle([[hall, 0, 0, 0, 0, 1, 1]])], () => boxes);
+  assert.deepEqual([lights.fires.length, lights.lamps.length], [0, 2]);
 });

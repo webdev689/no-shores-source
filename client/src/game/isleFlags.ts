@@ -81,6 +81,35 @@ struct Out {
 }
 `;
 
+/** The least height a far flag is drawn on screen, a share of the picture's height (about 9 pixels of 720), as a far
+ *  spark never shrinks under its pixels: a real 2.4 m cloth is a pixel at 6 km, and the Tithe's flag must read
+ *  there. */
+export const FLAG_LEAST_SCREEN = 0.0125;
+/** How deep the cloth hangs, metres (`flagGrid`: two thirds of its fly). */
+const FLAG_DEPTH_M = (FLAG_LENGTH_M * 0.1 * 2) / 3;
+
+/** How many times its own size a flag hoisted at `hoist` is drawn in the view `fromEye` (from the eye at `eye`, column
+ *  by column), so it stands at least `FLAG_LEAST_SCREEN` of the picture tall: 1 once near enough to stand so of
+ *  itself. */
+export function flagGrowth(fromEye: Float32Array, hoist: Point, eye: Point): number {
+  const screenY = ([x, y, z]: Point) => {
+    const clipY = (fromEye[1] ?? 0) * x + (fromEye[5] ?? 0) * y + (fromEye[9] ?? 0) * z + (fromEye[13] ?? 0);
+    const clipW = (fromEye[3] ?? 0) * x + (fromEye[7] ?? 0) * y + (fromEye[11] ?? 0) * z + (fromEye[15] ?? 0);
+    return clipY / Math.max(clipW, 1e-6);
+  };
+  const top: Point = [hoist[0] - eye[0], hoist[1] - eye[1], hoist[2] - eye[2]];
+  const tall = Math.abs(screenY(top) - screenY([top[0], top[1], top[2] - FLAG_DEPTH_M])) / 2;
+  return tall > 0 ? Math.max(1, FLAG_LEAST_SCREEN / tall) : 1;
+}
+
+/** Grows a flag's grid `growth` times about the point `about`, its wave kept as it is drawn. */
+export function grown(grid: Float32Array, about: Point, growth: number): void {
+  if (growth === 1) return;
+  for (let point = 0; point < grid.length; point += 3)
+    for (let axis = 0; axis < 3; axis++)
+      grid[point + axis] = (about[axis] ?? 0) + ((grid[point + axis] ?? 0) - (about[axis] ?? 0)) * growth;
+}
+
 /** The cloth's triangles, two a cell of its grid. */
 function clothIndices(): Uint32Array {
   const indices: number[] = [];
@@ -233,9 +262,13 @@ export class IsleFlags {
       });
     }
     const offDeg = windDeg(wind);
-    near.forEach((flag, index) =>
-      clothVertices(flagGrid(flag.at, FLAG_LENGTH_M, offDeg, time), eye, this.values, index * VERTICES * VERTEX_FLOATS),
-    );
+    near.forEach((flag, index) => {
+      const grid = flagGrid(flag.at, FLAG_LENGTH_M, offDeg, time);
+      // Grown up from the cloth's foot at the pole, so a far flag stands over its island and never sinks into the hill.
+      const foot: Point = [flag.at[0], flag.at[1], flag.at[2] - FLAG_DEPTH_M];
+      grown(grid, foot, flagGrowth(fromEye, flag.at, eye));
+      clothVertices(grid, eye, this.values, index * VERTICES * VERTEX_FLOATS);
+    });
     if (!this.vertices) return;
     this.device.queue.writeBuffer(this.frame, 0, fromEye.subarray(0, 16));
     this.device.queue.writeBuffer(this.vertices, 0, this.values, 0, floats);

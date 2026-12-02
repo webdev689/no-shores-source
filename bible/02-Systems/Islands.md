@@ -218,7 +218,10 @@ The sea room holds its islands (`sea_islands.rs`):
   hoard"), digs at a chart's mark within 1.8 m, held 3 s, holding a chart of the island ("Dig"), and tries the door
   ("Enter the caverns"); a storehouse has none. The glass stands over the hoard while it is shut for them and over a
   chart's mark while the chart is held. The mound stands at the mark while the chart is held, and once a true chart's
-  cache is dug its chest stands opened there (`Isles`, `IsleHeld.chart`). The glass stands 5.7 m
+  cache is dug its chest stands opened there (`Isles`, `IsleHeld.chart`). The room's refusal of the hoard is said
+  under its deed ("Not while its guards stand."), and a wrong chart's mark, dug, says "Nothing buried here." while the
+  player stands there. Played alone, the island's room in the page's worker sends its word on the gear as online
+  rooms do (`RoomThread.openIsland`), which these read (`Held.alone`). The glass stands 5.7 m
   over each wreck not spent for them, over its tallest hull, and over the door the door a patrol's dungeon entrance
   wears, over its module's top (`isleMarks`;
   [[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]]); a node's glass stands as a patrol's.
