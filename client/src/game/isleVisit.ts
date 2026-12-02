@@ -22,7 +22,8 @@ export async function ashoreOn(
   const { word, continent } = where;
   const seas = where.voyage.difficulty ?? 'normal';
   const node = isleNode(held.seen, held.plan, { continent, seas });
-  const gear: { gear: GearState | null } = { gear: null };
+  // Online the room's word on the gear; alone, the room in the page's worker's (`Held.alone`), which E's uses read.
+  const gear: { gear: GearState | null; alone?: GearState | null } = { gear: null };
   let hear: (snapshot: Snapshot) => void = () => undefined;
   const heard = (snapshot: Snapshot) => hear(snapshot);
   const { rooms } = context;
@@ -37,7 +38,8 @@ export async function ashoreOn(
     );
   } else {
     if (!word) throw new Error('the sea no longer holds this island');
-    link = await RoomThread.openIsland(await context.roomModule, word, heard, DIFFICULTIES.indexOf(seas));
+    const alone = (sent: GearState) => (gear.alone = sent);
+    link = await RoomThread.openIsland(await context.roomModule, word, heard, DIFFICULTIES.indexOf(seas), alone);
   }
   const boxes = held.plan.blocks.map(([west, north, east, south, top]) => ({
     minX: west + held.seen.at[0],

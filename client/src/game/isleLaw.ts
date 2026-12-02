@@ -2,6 +2,7 @@
 // is offered to go ashore on, the way in to its anchorage, a voyage's legs bent round every island in sight
 // (the route planner's grid is far coarser than an island), and an island's room and place on foot.
 import { ASKS, type GearAsk, type GearState } from '../network/gearMessages.ts';
+import { answerText } from '../player/refusals.ts';
 import type { Difficulty } from '../heldmap/heldMap.ts';
 import type { SeenIsle, SeenMark } from '../network/seaHarbour.ts';
 import type { Point2 } from '../overworld/ground.ts';
@@ -255,21 +256,27 @@ export function isleMarks(held: IsleHeld, gear: GearState | null, floor: (x: num
 export function isleUses(
   held: IsleHeld,
   enter: (door: DungeonDoor) => void,
-  gear: { readonly gear: GearState | null },
+  gear: { readonly gear: GearState | null; readonly alone?: GearState | null },
   { continent, seas }: { readonly continent: string; readonly seas: Difficulty },
 ): Uses {
+  // The room's word on the gear: online its own, alone what the room in the page's worker says (`Held.alone`).
+  const now = () => gear.gear ?? gear.alone ?? null;
   const marks = (floor: (x: number, y: number) => number) => {
     // Read each frame ashore, so the mound goes as the dig spends the chart, and a true one's chest comes up.
-    const holds = chartOf(gear.gear, held.seen.seed) !== undefined;
-    if (held.chart.held && !holds) held.chart.dug = gear.gear?.answer !== NOTHING_BURIED;
+    const holds = chartOf(now(), held.seen.seed) !== undefined;
+    if (held.chart.held && !holds) {
+      held.chart.dug = now()?.answer !== NOTHING_BURIED;
+      held.chart.wrong = !held.chart.dug;
+    }
     held.chart.held = holds;
-    return isleMarks(held, gear.gear, floor);
+    return isleMarks(held, now(), floor);
   };
   const [atX, atY] = held.seen.at;
-  // Each wreck asked of, and how many asks the room had answered then.
+  // Each wreck asked of, and how many asks the room had answered then; and as the hoard was last asked of.
   const asked = new Map<number, number>();
+  let hoardAsked: number | null = null;
   const spent = (index: number) =>
-    (gear.gear?.scavenged?.includes(index) ?? false) || asked.get(index) === (gear.gear?.answered ?? 0);
+    (now()?.scavenged?.includes(index) ?? false) || asked.get(index) === (now()?.answered ?? 0);
   const uses = (x: number, y: number, ask: (asked: GearAsk) => void, feet?: number): Use | null => {
     // On the player's level with nothing solid between, as the room judges it (`reach.ts`), where their feet are said.
     const there = (wreckX: number, wreckY: number) => feet === undefined || reachesSolid([x, y, feet], wreckX, wreckY);
@@ -283,7 +290,7 @@ export function isleUses(
       return {
         words: 'Scavenge the wreck',
         run: () => {
-          asked.set(wreck, gear.gear?.answered ?? 0);
+          asked.set(wreck, now()?.answered ?? 0);
           ask({ kind: ASKS.scavenge, node: wreck });
         },
       };
@@ -291,17 +298,25 @@ export function isleUses(
     const { hoard, cache } = held.plan;
     const reached = ([placeX, placeY]: Point2) =>
       feet === undefined || reachesSolid([x, y, feet], placeX + atX, placeY + atY);
-    if (hoard !== null && near(hoard, HOARD_USE_M) && reached(hoard) && !spent(HOARD))
+    if (hoard !== null && near(hoard, HOARD_USE_M) && reached(hoard) && !spent(HOARD)) {
+      // The room's refusal of the last ask of it, said under the deed ("Not while its guards stand.").
+      const answered = hoardAsked !== null && now()?.answered !== hoardAsked ? (now()?.answer ?? 0) : 0;
       return {
         words: 'Open the hoard',
+        under: answered === 0 ? null : answerText(answered),
         run: () => {
-          asked.set(HOARD, gear.gear?.answered ?? 0);
+          asked.set(HOARD, now()?.answered ?? 0);
+          hoardAsked = now()?.answered ?? 0;
           ask({ kind: ASKS.openHoard });
         },
       };
+    }
     const seed = held.seen.seed;
-    if (chartOf(gear.gear, seed) && near(cache, DIG_USE_M)) {
-      const stands = () => chartOf(gear.gear, seed) !== undefined;
+    // A wrong chart's mark dug: the room's word on it, while the player stands there.
+    if (held.chart.wrong && !chartOf(now(), seed) && near(cache, DIG_USE_M))
+      return { words: answerText(NOTHING_BURIED), run: () => undefined, idle: true };
+    if (chartOf(now(), seed) && near(cache, DIG_USE_M)) {
+      const stands = () => chartOf(now(), seed) !== undefined;
       return {
         words: 'Dig',
         run: () => ask({ kind: ASKS.dig }),

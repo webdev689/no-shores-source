@@ -195,3 +195,32 @@ test('a plume is pale and lit by the sky by day, and lit from below by its fire 
     'its top is dark',
   );
 });
+
+test("played alone, the room's word on the gear in the page's worker offers the dig", () => {
+  const held = {
+    seen: { ...seen('cove'), at: [0, 0] },
+    plan: { wrecks: [], door: { at: [0, 300], facing: 0, style: 'caverns' }, hoard: null, cache: [10, 0] },
+    chart: { held: false, dug: false },
+  } as unknown as IsleHeld;
+  const alone = { scavenged: [], answered: 1, charts: [{ seed: '77', at: null }] } as unknown as GearState;
+  const uses = isleUses(held, () => undefined, { gear: null, alone }, { continent: 'continent-4', seas: 'normal' });
+  assert.equal(uses(10.5, 0, () => undefined)?.words, 'Dig');
+});
+
+test("the room's refusal of the hoard is said under it, and a wrong chart's dug mark says nothing is buried", () => {
+  const held = {
+    seen: { ...seen('storehouse'), at: [0, 0] },
+    plan: { wrecks: [], door: { at: [0, 300], facing: 0, style: null }, hoard: [0, 0], cache: [40, 0] },
+    chart: { held: true, dug: false, wrong: false },
+  } as unknown as IsleHeld;
+  const gear = { gear: { scavenged: [], answered: 4, answer: 0, charts: [] } as unknown as GearState };
+  const uses = isleUses(held, () => undefined, gear, { continent: 'continent-4', seas: 'normal' });
+  uses(1, 0, () => undefined)?.run();
+  gear.gear = { scavenged: [], answered: 5, answer: 196, charts: [] } as unknown as GearState;
+  assert.equal(uses(1, 0, () => undefined)?.under, 'Not while its guards stand.');
+  gear.gear = { scavenged: [], answered: 6, answer: 199, charts: [] } as unknown as GearState;
+  uses.marks?.(() => 0);
+  assert.deepEqual([held.chart.dug, held.chart.wrong], [false, true]);
+  const there = uses(40.5, 0, () => undefined);
+  assert.deepEqual([there?.words, there?.idle], ['Nothing buried here.', true]);
+});

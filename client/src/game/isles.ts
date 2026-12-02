@@ -22,7 +22,7 @@ export interface IsleHeld {
   /** Whether the player holds a chart of it, as their gear last said (at sea `Isles.update`, ashore `isleUses`), and
    *  its plan with the mound over the chart's cache, drawn only then; whether they dug its cache up, and its plan with
    *  the chest come up there. */
-  readonly chart: { held: boolean; dug: boolean; readonly marked: IslePlan; readonly opened: IslePlan };
+  readonly chart: { held: boolean; dug: boolean; wrong: boolean; readonly marked: IslePlan; readonly opened: IslePlan };
 }
 
 /** An island's key: its number and its seed, as a sea that opens again numbers its new islands from 1. */
@@ -93,7 +93,13 @@ export class Isles {
     own[1] = (own[1] ?? 0) - seen.at[1];
     const withPiece = (piece: IslePlan['mound']) =>
       piece ? { ...plan, placements: [...plan.placements, piece] } : plan;
-    const chart = { held: false, dug: false, marked: withPiece(plan.mound), opened: withPiece(plan.chest) };
+    const chart = {
+      held: false,
+      dug: false,
+      wrong: false,
+      marked: withPiece(plan.mound),
+      opened: withPiece(plan.chest),
+    };
     this.held.set(key, { seen, climate, plan, heights: built.heights, own, chart });
   }
 

@@ -25,7 +25,7 @@ import {
 import { INSTANCE_FLOATS, ISLE_FLOATS, partColours, PARTS_FLOAT, type Pipelines, pipelinesOf } from './isleShader.ts';
 import { gridOf, type IsleGrid, type IslePlacement, type IsleShown } from './islePlan.ts';
 import { isleBox } from './islePlaced.ts';
-import { emberBox, isleLights } from './isleLights.ts';
+import { emberBoxes, isleLights } from './isleLights.ts';
 import { standIn } from '../standIns.ts';
 
 /** Where the eye is, world metres; the rest of a shot (yaw, pitch, field of view) is the scene's. */
@@ -443,7 +443,7 @@ export class IslesView {
   private light(): void {
     const boxOf = (module: string) => {
       const pack = this.packs.get(kitOfModule(module))?.pack;
-      return pack ? emberBox(pack, module) : null;
+      return pack ? emberBoxes(pack, module) : [];
     };
     const { lamps, fires } = isleLights(
       this.drawn.map((drawn) => drawn.shown),
