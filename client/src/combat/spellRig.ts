@@ -132,3 +132,24 @@ export function pointsIn(marks: readonly number[], look: GlowElement): Point[] {
       points.push([marks[start] ?? 0, marks[start + 1] ?? 0, marks[start + 2] ?? 0]);
   return points;
 }
+
+/** How much light the laid marks cast: each triangle's area times its opacity, over the triangles drawn in `look`'s
+ *  stops (any, unless given) whose first corner stands within `within` metres of `near` (anywhere, unless given). */
+export function lightOf(
+  marks: readonly number[],
+  { look, near, within = Infinity }: { look?: GlowElement; near?: Point; within?: number } = {},
+): number {
+  const stops = look ? stopsOf(look) : null;
+  const corner = (index: number): Point => [marks[index] ?? 0, marks[index + 1] ?? 0, marks[index + 2] ?? 0];
+  let light = 0;
+  for (let start = 0; start + 3 * MARK_FLOATS <= marks.length; start += 3 * MARK_FLOATS) {
+    if (stops && !stops.has(marks.slice(start + 3, start + 6).join(','))) continue;
+    const [first, second, third] = [corner(start), corner(start + MARK_FLOATS), corner(start + 2 * MARK_FLOATS)];
+    if (near && Math.hypot(first[0] - near[0], first[1] - near[1], first[2] - near[2]) > within) continue;
+    const [oneX, oneY, oneZ] = [second[0] - first[0], second[1] - first[1], second[2] - first[2]];
+    const [twoX, twoY, twoZ] = [third[0] - first[0], third[1] - first[1], third[2] - first[2]];
+    const area = Math.hypot(oneY * twoZ - oneZ * twoY, oneZ * twoX - oneX * twoZ, oneX * twoY - oneY * twoX) / 2;
+    light += area * (marks[start + 6] ?? 1);
+  }
+  return light;
+}

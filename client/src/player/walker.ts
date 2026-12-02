@@ -17,7 +17,7 @@ import type { Outfit } from '../forge/outfit.ts';
 import { FIGHT_TICKS, dodgeFacing, fightOf } from './fightMoves.ts';
 import { cardStand, type Placed, viewOf } from './figures.ts';
 import type { Action as Control, InputFrame } from './input.ts';
-import { RUNNING } from './others.ts';
+import { RUNNING, bareOf } from './others.ts';
 import { CAST_SECONDS, type Player, shownBody, updatePlayer } from './player.ts';
 import { drinkMoves, likelyMoves, Loop, type Shown, shownMove, steadyMoves } from './playerMoves.ts';
 import { Whistle } from './whistle.ts';
@@ -341,7 +341,7 @@ export class Walker {
     const facing = this.fall?.facing ?? (aimed ? (dodgeFacing(own.action) ?? own.aim) : player.facing);
     Object.assign(you, { x: body.x, y: body.y, z: body.z, facing });
     const holding = player.mounted || body.mode === 'ground' || body.mode === 'air';
-    const worn = shownDress(you.dress, holding);
+    const worn = bareOf(shownDress(you.dress, holding), animaHolds(own));
     // The weapon the frame before held, unless the rules already hold the one worn: drawn by a swing's own click.
     const kept = fighting && fight?.holds?.(worn.outfit) ? worn.outfit : this.dress.outfit;
     // The weapon goes away for a drink, and while an Anima holds the hands (`animaShown.ts`).

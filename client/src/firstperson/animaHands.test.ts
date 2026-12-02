@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { type DyeTable, PaletteSnap, type Rgb } from '../forge/dyes.ts';
 import { animaWanted, castSteps, hoverRecord, knuckleAt, knuckleOn } from './animaHands.ts';
 import { FramePainter, type FrameSource, type Picture } from './fpFrames.ts';
-import { DESIGN_WIDTH } from './fpMotion.ts';
+import { DESIGN_HEIGHT, DESIGN_WIDTH } from './fpMotion.ts';
 
 const band: Rgb[] = Array.from({ length: 16 }, (_unused, step) => [step * 16, step * 16, step * 16]);
 const dyes: DyeTable = { palette: band, clothing: {}, armour: { Steel: band, Iron: band } };
@@ -42,6 +42,16 @@ test("aloft, the right casting hand alone is aimed in Storm's light, loosing, ga
   assert.equal(hand?.hand, 'right', 'the aimed hand says where it is, so the storm crackles there');
   assert.deepEqual(hand?.knuckle, [0.74, 0.62], "at the light gathered at its palm, measured on the forge's picture");
   assert.equal(animaWanted(null, source, worn, 0, light), null, 'none while no Anima holds the hands');
+});
+
+test('aloft, the aimed hand sits low in the right of the view, its top well under the crosshair, the centre clear', () => {
+  // A hand drawn as tall as the view, as the forge's gathered hand nearly is: placed as a cast, it would reach the top.
+  for (const share of [0.05, 0.3, 0.8]) {
+    const [hand] = animaWanted({ kind: 'hover', share }, source, worn, 0, light) ?? [];
+    const placed = hand?.place(picture(135, 200));
+    assert.ok((placed?.y ?? 0) >= DESIGN_HEIGHT / 2 + 30, `its top ${placed?.y} well under the crosshair at 100`);
+    assert.ok((placed?.x ?? 0) >= (DESIGN_WIDTH * 2) / 3 - 10, `in the right third: from ${placed?.x}`);
+  }
 });
 
 test('holding the lashes, both fists stand up glowing; a crack throws its own fist and lowers the other', () => {

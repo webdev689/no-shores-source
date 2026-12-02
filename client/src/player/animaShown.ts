@@ -29,6 +29,20 @@ export function castMoveOf(spell: number | null): string {
   return CAST_MOVE;
 }
 
+/** Where in an Anima's cast its release falls (the room's charge, 18 ticks of the cast's half second), and how long the
+ *  figure holds its pose there (a share of the cast: 4 frames). */
+const RELEASE_SHARE = 18 / 60 / 0.5;
+const RELEASE_HOLD = 4 / 60 / 0.5;
+
+/** The share of its move a cast playing `castMove` shows `share` of the way through: an Anima's holds its pose 4 frames
+ *  as it is released, then plays on to its end over what is left; the plain cast as it goes. Drawing only. */
+export function castShown(castMove: string | undefined, share: number): number {
+  if (castMove === undefined || castMove === CAST_MOVE || share < RELEASE_SHARE) return share;
+  if (share < RELEASE_SHARE + RELEASE_HOLD) return RELEASE_SHARE;
+  const after = (share - RELEASE_SHARE - RELEASE_HOLD) / (1 - RELEASE_SHARE - RELEASE_HOLD);
+  return RELEASE_SHARE + after * (1 - RELEASE_SHARE);
+}
+
 /** The Animas' spells. */
 export const ANIMA_SPELLS = [SPELLS.tempest, SPELLS.shadowLashes, SPELLS.sunwell] as const;
 

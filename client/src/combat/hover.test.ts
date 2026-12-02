@@ -11,12 +11,20 @@ test('a Tempest lifts its caster over its first 0.3 s, holds them up with a slow
   assert.equal(still(0, 480), 0, 'on the ground as it is cast');
   assert.ok(Math.abs(still(9, 471) - HOVER_M / 2) < 1e-9, 'half way up half way through the rise');
   assert.equal(still(18, 400), HOVER_M);
-  assert.ok(Math.abs(still(400, 9) - HOVER_M / 2) < 1e-9, 'settling over its last 0.3 s');
+  const settling = still(400, 9);
+  assert.ok(settling < HOVER_M / 2 && settling > HOVER_M * 0.4, `settling over its last 0.3 s: ${settling}`);
   assert.equal(still(480, 0), 0, 'down as it ends');
   const bobs = [0, 0.4, 0.8, 1.2].map((clock) => hoverLift(100, 300, clock, 0));
   assert.ok(Math.max(...bobs) - Math.min(...bobs) <= 0.08 + 1e-9, 'a bob of a hand at most');
   assert.ok(Math.max(...bobs) > HOVER_M, 'and moving');
   assert.equal(HOVER_M, 1.2, 'as the Arts file holds it');
+});
+
+test('over its last 2 s the hover sags a little before it settles', () => {
+  const still = (left: number) => hoverLift(300, left, 0, 0);
+  assert.equal(still(121), HOVER_M, 'held up until its last 2 s');
+  assert.ok(still(60) < HOVER_M - 0.08 && still(60) > HOVER_M - 0.2, `sagging: ${still(60)}`);
+  assert.ok(still(20) < still(60), 'lower still as it ends');
 });
 
 test('a caster aloft stays aloft through a recast, its storm made anew while the Tempest holds', () => {

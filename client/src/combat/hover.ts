@@ -1,11 +1,12 @@
 // How high a fighter is drawn over where the rules stand it: aloft in a Tempest, its figure, its eyes and what it
-// casts rise to the hover's height over its first 0.3 s, bob a hand's breadth slowly while it hangs there, and settle
-// back down over the Tempest's last 0.3 s, or from wherever it hung over 0.3 s when the hover ends early. The rules
-// keep the body on the ground beneath (combat's `anima.rs`), so only the drawing lifts; the rise is read from the
-// storm's age, kept through a recast's new storm, and the settle from the status's ticks left.
+// casts rise to the hover's height over its first 0.3 s, bob a hand's breadth slowly while it hangs there, sag a little
+// over its last 2 s, and settle back down over the Tempest's last 0.3 s, or from wherever it hung over 0.3 s when the
+// hover ends early. The rules keep the body on the ground beneath (combat's `anima.rs`), so only the drawing lifts; the
+// rise is read from the storm's age, kept through a recast's new storm, and the settle from the status's ticks left.
 import { SPELLS } from '../network/artMessages.ts';
 import { seenFighter } from './seenFighters.ts';
 import { HOVER_M } from '../player/animaPoses.ts';
+import { WINDING_TICKS } from './spellPlaces.ts';
 import type { Fighting } from './fighting.ts';
 
 /** The ticks a rise or a settle takes. */
@@ -15,11 +16,15 @@ const SETTLE_S = RISE_TICKS / 60;
 /** The bob: how far up and down (metres), and how many a second. */
 const BOB_M = 0.04;
 const BOB_HZ = 0.6;
+/** Over a Tempest's last 2 s, as it winds down, the hover sags, down to this much lower as it ends (metres). */
+const SAG_M = 0.24;
 
 /** A lift `age` ticks into a Tempest with `left` ticks of it left, at the page's `clock`; `seed` sets its bob apart. */
 export function hoverLift(age: number, left: number, clock: number, seed: number): number {
   const settled = Math.max(0, Math.min(1, age / RISE_TICKS, left / RISE_TICKS));
-  return settled * (HOVER_M + Math.sin(clock * BOB_HZ * 2 * Math.PI + seed) * BOB_M);
+  // Over its last 2 s it sags a little as the storm sputters out, then settles from there.
+  const sag = SAG_M * Math.max(0, 1 - left / WINDING_TICKS);
+  return settled * (HOVER_M - sag + Math.sin(clock * BOB_HZ * 2 * Math.PI + seed) * BOB_M);
 }
 
 /** The age in ticks of player `id`'s Tempest storm in `fight`, as the room last sent it; null with none out. */

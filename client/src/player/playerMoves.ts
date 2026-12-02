@@ -2,7 +2,7 @@ import type { Mode } from '../rules/movementRules.ts';
 import { SHOOTER_FEEL, type ShooterFeel, type ShooterKind } from '../firstperson/shotMachine.ts';
 import { BOW_LOOSED, STRIKE_PACE } from '../firstperson/weaponMachine.ts';
 import type { StrokeDirection } from '../rules/fighters.ts';
-import { type AnimaDoing, animaMove } from './animaShown.ts';
+import { type AnimaDoing, animaMove, castShown } from './animaShown.ts';
 import type { Placed } from './figures.ts';
 
 /** A swing's direction, as the first-person weapon draws it. */
@@ -392,7 +392,8 @@ export function shownMove(
   // An Anima's cast plays its own move where the forge draws it; a lash's crack, its hand's, winning over a cast's
   // last moments once the lashes hold.
   const castMove = doing.castMove && draws(doing.castMove, null) ? doing.castMove : 'cast';
-  if (doing.cast !== null && doing.anima?.kind !== 'crack') return byProgress(moved(castMove), doing.cast);
+  if (doing.cast !== null && doing.anima?.kind !== 'crack')
+    return byProgress(moved(castMove), castShown(castMove, doing.cast));
   if (doing.anima) return { ...animaMove(doing.anima, frames, drawsAnima, moved), frameSeconds: 0 };
   const kit = kitOf(doing.drawn ? doing.right : null, doing.drawn ? doing.left : null, draws);
   const { blow } = doing;

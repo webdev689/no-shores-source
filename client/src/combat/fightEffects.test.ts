@@ -103,3 +103,19 @@ test('a blow on a player a Tempest holds aloft lands on the figure as drawn, up 
   const landed = (effects as unknown as { impacts: { landed: { feet: readonly number[] }[] } }).impacts.landed;
   assert.ok(Math.abs((landed[0]?.feet[2] ?? 0) - lifted) < 1e-9, `where the figure hangs: ${landed[0]?.feet[2]}`);
 });
+
+test("a kill is told near the player's own eyes only through them, within 6 m of the eye", () => {
+  const fight = { ...fightWith('foes', 'idle'), fired: [], takeEvents: () => [], takeForeseen: () => [] };
+  const effects = new FightEffects();
+  let told: { nearEye?: (at: readonly [number, number, number]) => boolean } = {};
+  const kills = (effects as unknown as { kills: { update: (...args: unknown[]) => void } }).kills;
+  kills.update = (_events, _seconds, given) => (told = given as typeof told);
+  const nearFoe = (firstPerson: boolean) => {
+    const where = { eye: [0, -1, 1.6] as const, blocks: [], bodies: [], muzzleOf: () => [0, 0, 1.4] as const };
+    effects.marks(fight as unknown as Fighting, TICK, { ...where, firstPerson });
+    effects.events(fight as unknown as Fighting, TICK);
+    return [told.nearEye?.([0, -6, 1]), told.nearEye?.([0, -9, 1])];
+  };
+  assert.deepEqual(nearFoe(true), [true, false], 'through their own eyes: the foe 5 m off, not one 8 m off');
+  assert.deepEqual(nearFoe(false), [false, false], 'in third person, none');
+});

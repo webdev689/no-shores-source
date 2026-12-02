@@ -20,6 +20,7 @@ import { type AnimaScreen, QUIET, showAnimaEdge } from './animaMoment.ts';
 import { type HealScreen, QUIET_HEAL, showHealEdge } from './healLight.ts';
 import { LOW_HEALTH } from './lowHealth.ts';
 import { type Drawn, SpellLooks, castLookOf } from './spellLooks.ts';
+import { NEAR_SMALL_M } from './spellPlaces.ts';
 import { IMPACT_SPARKS, type Struck, Tracers, othersArrows } from './tracers.ts';
 import { type GroundAt, shotBodies } from '../player/crosshair.ts';
 
@@ -44,6 +45,8 @@ export class FightEffects {
   private readonly hooves = new HoofDust();
   /** The seconds the effects have run, which a Volt tracer jumps by. */
   private clock = 0;
+  /** The player's own eye as the last frame laid its marks through it, in first person; none in third. */
+  private ownEye: Point | null = null;
   /** The marks beyond the fight's own laid each frame, kept from frame to frame so none is made afresh. */
   private readonly more: number[] = [];
   /** Every mark as last laid, measured from its origin, grown to the most yet: what `marks` hands back. */
@@ -85,7 +88,11 @@ export class FightEffects {
       [...fight.foes.values()].flatMap(({ id: other, view, arrival }) =>
         other !== id && !arrival && view.action.kind !== 'dead' ? [[view.x, view.y, view.z] as const] : [],
       );
-    this.kills.update(events, seconds, { where, lookOf, foesBut, ...(dissolve ? { dissolve } : {}) });
+    // Through the player's own eyes a kill near them pops in small stars.
+    const eye = this.ownEye;
+    const nearEye = (place: Point) =>
+      eye !== null && Math.hypot(place[0] - eye[0], place[1] - eye[1], place[2] - eye[2]) < NEAR_SMALL_M;
+    this.kills.update(events, seconds, { where, lookOf, foesBut, nearEye, ...(dissolve ? { dissolve } : {}) });
     return events;
   }
 
@@ -157,6 +164,7 @@ export class FightEffects {
     const arrows = othersArrows(fight.shots, fight.player, latticeOf);
     const ring = fight.aimRing ? aimRingMesh(fight.aimRing) : [];
     const ownView = { hands: where.ownHands ?? null, firstPerson: where.firstPerson ?? false, groundAt };
+    this.ownEye = ownView.firstPerson ? eye : null;
     const spells = this.spellLooks.marks(fight, eye, seconds, where.clock ?? this.clock, drawn, ownView);
     const glints = foeGlints(fight.foes.values(), eye);
     // Written over from the front and cut to its count: emptied, a list lets its room go and grows again each frame.

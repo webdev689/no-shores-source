@@ -110,6 +110,12 @@ change. How it all works now is in [[Arts]], [[First Person]] and [[Sprite Forge
 | The crosshair under an Anima | Under the Lashes its brackets close in Cosmic while a foe stands inside the crack's cone and reach, as a sword's close within its reach; aloft, an orb's hit and kill mark it as a shot's do |
 | A spell's heal | A crack's healing and Linked's show their "+N" with the heal light and play no sound until the owner picks one; neither counts as the prologue's drink |
 | An Anima's end | Over its last 2 s its diamond in the bar and its glyph in the buff row pulse, and the diamond flashes when Dread adds time |
+| The aimed hand aloft | Through the player's own eyes the aimed hand sits lower and further right, its top well under the crosshair (34 design pixels at least), and the lightning over it an eighth as thin as on a figure, the centre left clear for aiming |
+| An Anima winding down | Over its last 2 s each Anima winds down: the storm sputters (fewer arcs, the ball dimming), the lashes fray (their light thinning, the forks flickering), the Sunwell's sun dims, and the hover sags 0.24 m before it settles |
+| The release | The shaft from the sky holds 12 frames, thinning as it goes; the caster's figure holds its pose 4 frames as it is released (drawing only, the rules untouched); the view nods in a small shake, none with reduced motion, and no flash fills the screen |
+| The Sunwell for its caster | A warm pool of Blaze light lies at the caster's feet while the Sunwell is out, and through their own eyes a faint gold edge shows along the top of the view, the sun's side, while they are Linked |
+| Near the eye | Through the player's own eyes a kill's stars and a crack's star and sparks within 6 m are drawn at four tenths of their size, as the release holds its sparks back near the eye |
+| The worn weapons | While Tempest or the Shadow Lashes are out the worn weapons are not drawn on the figure, on every page, and come back as the Anima ends |
 
 Replaces in part [[Arts and Loadouts as Claude Shapes Them]] (the three Animas' rows, Pursuit, Hunger and Dread)
 and the calls of [[Each House's Lore Book Tells Its Art's Origin]] on the hounds, the first Sunwell and the first
