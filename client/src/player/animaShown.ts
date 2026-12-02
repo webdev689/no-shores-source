@@ -29,6 +29,19 @@ export function castMoveOf(spell: number | null): string {
   return CAST_MOVE;
 }
 
+/** The moves a cast of `spell` holds the figure to once it takes hold, composed ahead while it charges: an Anima's
+ *  own (the hover, both hands' cracks, the call to the sun); none for any other. */
+export function animaMovesOf(spell: number | null): readonly string[] {
+  if (spell === SPELLS.tempest) return [HOVER_MOVE];
+  if (spell === SPELLS.shadowLashes) return [LASH_MOVES.right, LASH_MOVES.left];
+  if (spell === SPELLS.sunwell) return [CALL_MOVE];
+  return [];
+}
+
+/** The first person's hands a cast of `spell` will take, asked for ahead while it charges: aloft, or the lashes. */
+export const fpWarmingOf = (spell: number | null): 'hover' | 'lashes' | null =>
+  spell === SPELLS.tempest ? 'hover' : spell === SPELLS.shadowLashes ? 'lashes' : null;
+
 /** What an Anima holds `fighter` to: aloft while a Tempest holds it, the orb it last loosed `orbAge` ticks old as the
  *  room sent it (none yet, the thrust spent); a lash's crack while it holds the lashes and swings. */
 export function animaDoing(fighter: FighterView | null, orbAge: number | null): AnimaDoing | null {

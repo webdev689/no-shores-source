@@ -371,6 +371,12 @@ export function shownMove(
   const fight = unshown ? null : doing.fight;
   // Moving, an action plays its own on the move where the figure draws it whole; standing, the action's own.
   const moved = (anim: string): string => (doing.moving && doing.mode === 'ground' && walking(anim)) || anim;
+  const drawsAnima = (anim: string) => draws(anim, null);
+  // Aloft, the hover is drawn whatever the body beneath does; a cast there is thrown with its thrust.
+  if (doing.anima?.kind === 'hover') {
+    const hover = doing.cast === null ? doing.anima : ({ kind: 'hover', share: doing.cast } as const);
+    return { ...animaMove(hover, frames, drawsAnima, moved), frameSeconds: 0 };
+  }
   if (fight) return fightMove(doing, fight, frames, draws, byProgress, loop, moved);
   if (doing.act) return byProgress(doing.act.anim, doing.act.progress);
   if (doing.mode === 'mantle' || doing.mode === 'vault') return byProgress(doing.mode, doing.over);
@@ -383,10 +389,11 @@ export function shownMove(
     return doing.speed > 10 ? loop('horsegallop', WALK_FRAME / 4) : loop('horsewalk', WALK_FRAME / 2);
   }
   if (doing.mode === 'air') return { anim: 'jump', frame: jumpFrame(doing.vz), frameSeconds: 0 };
-  // An Anima's cast plays its own move where the forge draws it; aloft, the hover; a lash's crack, its hand's.
+  // An Anima's cast plays its own move where the forge draws it; a lash's crack, its hand's, winning over a cast's
+  // last moments once the lashes hold.
   const castMove = doing.castMove && draws(doing.castMove, null) ? doing.castMove : 'cast';
-  if (doing.cast !== null) return byProgress(moved(castMove), doing.cast);
-  if (doing.anima) return { ...animaMove(doing.anima, frames, (anim) => draws(anim, null), moved), frameSeconds: 0 };
+  if (doing.cast !== null && doing.anima?.kind !== 'crack') return byProgress(moved(castMove), doing.cast);
+  if (doing.anima) return { ...animaMove(doing.anima, frames, drawsAnima, moved), frameSeconds: 0 };
   const kit = kitOf(doing.drawn ? doing.right : null, doing.drawn ? doing.left : null, draws);
   const { blow } = doing;
   if (blow?.reload && kit.reload && draws(kit.reload, doing.right)) return byProgress(moved(kit.reload), blow.progress);

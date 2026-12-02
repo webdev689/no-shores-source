@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { SPELLS } from '../network/artMessages.ts';
 import type { Action, FighterView, Statuses } from '../rules/fighters.ts';
-import { animaDoing, animaHolds, castMoveOf, fpAnimaOf } from './animaShown.ts';
+import { animaDoing, animaHolds, animaMovesOf, castMoveOf, fpAnimaOf, fpWarmingOf } from './animaShown.ts';
 import { type Doing, shownMove } from './playerMoves.ts';
 
 const NONE: Statuses = {
@@ -131,4 +131,37 @@ test('a crack begun under the Lashes is a crack to its end though they go before
   );
   assert.equal(animaDoing(sword, null), null);
   assert.equal(fpAnimaOf(animaDoing(sword, null), sword), null);
+});
+
+test('aloft, the hover is drawn whatever the body beneath does, and a Tenet is cast with its thrust', () => {
+  const hover = animaDoing(fighter({ tempest: 300 }), 60);
+  for (const beneath of [
+    { mode: 'climb', moving: true },
+    { mode: 'hang' },
+    { mode: 'air', vz: -3 },
+    { act: { anim: 'mantle', progress: 0.5 } },
+    { fight: { kind: 'stagger', progress: 0.3 } },
+  ] as const)
+    assert.equal(shownMove({ ...doing, ...beneath, anima: hover } as Doing, frames, drawsAll).anim, 'hover');
+  // A Tenet cast aloft: the hover's thrust from the aimed hand, through the cast.
+  assert.deepEqual(shownMove({ ...doing, cast: 0.5, anima: hover }, frames, drawsAll), {
+    anim: 'hover',
+    frame: 2,
+    frameSeconds: 0,
+  });
+});
+
+test("a crack begun in a cast's last moments shows the crack once the lashes hold", () => {
+  const cracking = animaDoing(fighter({ lashes: 300 }, crack(5, false)), null);
+  assert.equal(shownMove({ ...doing, cast: 0.9, anima: cracking }, frames, drawsAll).anim, 'lashr');
+});
+
+test("an Anima's moves and first-person hands are composed ahead as it charges, so they show from its first frame", () => {
+  assert.deepEqual(animaMovesOf(SPELLS.tempest), ['hover']);
+  assert.deepEqual(animaMovesOf(SPELLS.shadowLashes), ['lashr', 'lashl']);
+  assert.deepEqual(animaMovesOf(SPELLS.sunwell), ['suncall']);
+  assert.deepEqual(animaMovesOf(SPELLS.quicken), []);
+  assert.equal(fpWarmingOf(SPELLS.tempest), 'hover');
+  assert.equal(fpWarmingOf(SPELLS.shadowLashes), 'lashes');
+  assert.equal(fpWarmingOf(SPELLS.mend), null);
 });

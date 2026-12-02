@@ -76,3 +76,25 @@ test('a word said over a player a Tempest holds aloft stands where the figure is
   assert.ok(lifted > 1);
   assert.deepEqual(figureWhere(fight)(1), [2, 3, lifted]);
 });
+
+test("the player's own hands are read off the card on the screen: the last whole one while the next composes", () => {
+  const card = {};
+  const walker = new Walker(
+    { body, previous: body, blend: 1, mounted: false, view: { shown: 0 } } as unknown as Walker['player'],
+    { id: 1, dress: plainDress('human', 0.3), facing: 0 } as unknown as ConstructorParameters<typeof Walker>[1],
+    { strokes: () => 0 } as unknown as ConstructorParameters<typeof Walker>[2],
+    // The forge has only the resting card: the crack's is still composing, so the last shows on.
+    { card: () => card } as unknown as Cards,
+  );
+  const flashes = { flashOf: () => undefined } as unknown as Flashes;
+  const drawnAt = new Map();
+  const feel = { shift: () => [0, 0, 0] as const, smear: () => null, drawnAt };
+  const statuses = { crit: 0, expose: 0, charge: 0, haste: 0, linked: 0, veiled: 0, tempest: 0, lashes: 300 };
+  const fight = { player: 1, own: { statuses }, others: new Map() } as unknown as Fighting;
+  const eye = figuresEye([3, 0, 1.6], [0, 0, 1.6], true);
+  ownCard(walker, fight, flashes, undefined, eye, feel);
+  assert.equal(drawnAt.get(1)?.shown?.anim, 'idle');
+  walker.look = { anim: 'lashr', frame: 2, facing: 0 };
+  ownCard(walker, fight, flashes, undefined, eye, feel);
+  assert.deepEqual([drawnAt.get(1)?.shown?.anim, drawnAt.get(1)?.shown?.frame], ['idle', 0], 'the card still shown');
+});

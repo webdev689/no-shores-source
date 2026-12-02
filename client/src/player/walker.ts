@@ -21,7 +21,7 @@ import { RUNNING } from './others.ts';
 import { CAST_SECONDS, type Player, shownBody, updatePlayer } from './player.ts';
 import { drinkMoves, likelyMoves, Loop, type Shown, shownMove, steadyMoves } from './playerMoves.ts';
 import { Whistle } from './whistle.ts';
-import { type AnimaDoing, animaHolds, castMoveOf, fpAnimaOf } from './animaShown.ts';
+import { type AnimaDoing, animaHolds, animaMovesOf, castMoveOf, fpAnimaOf, fpWarmingOf } from './animaShown.ts';
 import { cracking } from './animaPoses.ts';
 import { SPARK_MOVES } from './castMoves.ts';
 
@@ -374,6 +374,7 @@ export class Walker {
       casting: player.cast !== null,
       calling: this.castSpell === SPELLS.sunwell,
       anima: fpAnimaOf(fight?.anima ?? null, own),
+      warming: fpWarmingOf(this.castSpell),
       ...(this.castGlow ? { element: ART_LIGHTS[this.castGlow], castGlow: this.castGlow } : {}),
       climbing: holding ? 0 : 1,
       climb: climbOf(body),
@@ -462,6 +463,8 @@ export class Walker {
               ...likelyMoves(inRight, inLeft, draws, drawn ? (grip ?? null) : null, walking),
               ...drinkMoves(inRight, inLeft, draws, walking),
               ...(this.rides && draws(WHISTLE_MOVE, null) ? [WHISTLE_MOVE] : []),
+              // The Anima the player casts, from its charge on, standing and on the move.
+              ...animaMovesOf(this.castSpell).flatMap((anima) => [anima, walking(anima) ?? anima]),
             ];
       forge.warm(shown, likely, glow, owner);
     };

@@ -57,7 +57,7 @@ import {
   zoomedOnScreen,
 } from './fpPlaces.ts';
 import type { Armed, FirstPersonState } from './fpState.ts';
-import { animaWanted, castSteps, knuckleAt, knuckleOn } from './animaHands.ts';
+import { type FpAnima, animaWanted, castSteps, knuckleAt, knuckleOn } from './animaHands.ts';
 import type { AttackInput } from './weaponMachine.ts';
 
 export type { FirstPersonState } from './fpState.ts';
@@ -130,6 +130,16 @@ export class FirstPerson {
   private armed: Armed = {};
   private wanted: Wanted[] = [];
   private shown: ScreenQuad[] = [];
+  /** The Anima's knuckles as the pictures on the screen show them (left, then right), and the fists handed out from
+   *  them, laid in place. */
+  private knuckles: readonly [readonly [number, number] | null, readonly [number, number] | null] = [null, null];
+  private readonly fistAt: [[number, number], [number, number]] = [
+    [0, 0],
+    [0, 0],
+  ];
+  private readonly fistsShown: [readonly [number, number] | null, readonly [number, number] | null] = [null, null];
+  /** The Anima whose first-person hands were last asked for ahead, and in what. */
+  private warmed = '';
   private drawnMuzzle: readonly [number, number] | null = null;
   private zoom = 1;
   private readonly kept = new Map<string, Kept | null>();
@@ -262,6 +272,7 @@ export class FirstPerson {
     if (spare && spareKey !== this.spareLook)
       this.prefetchHands(handsPlan(spare.right, spare.left), worn, spare.own ?? {});
     this.spareLook = spareKey;
+    this.warmAnima(state, worn);
     return events;
   }
 
@@ -275,7 +286,8 @@ export class FirstPerson {
   }
 
   private wantedNow(state: FirstPersonState, worn: Worn, drop: number, sway: number, shot: RideShot | null): Wanted[] {
-    if (this.castClock !== null) {
+    // An Anima's hands stay through a Tenet's cast.
+    if (this.castClock !== null && !state.anima) {
       const record = this.cast.records[Math.floor(this.castClock / this.cast.step)] ?? 0;
       const element = state.element ?? 'magic';
       const glow = state.castGlow ?? null;
@@ -384,6 +396,27 @@ export class FirstPerson {
     if (this.plan) this.prefetchHands(this.plan, worn);
   }
 
+  /** Asks ahead for the first-person hands of the Anima the player charges (`state.warming`), in what they wear, so
+   *  they show from its first frame: the hand aloft through its thrust, or the fists at rest and through each crack's
+   *  frames, either hand. */
+  private warmAnima(state: FirstPersonState, worn: Worn): void {
+    const light = { element: state.element ?? 'shock', glow: state.castGlow ?? null };
+    const key = `${state.warming ?? ''}|${worn.hands}|${worn.feet}|${light.element}|${light.glow}`;
+    if (!state.warming || key === this.warmed) return;
+    this.warmed = key;
+    const ahead: FpAnima[] =
+      state.warming === 'hover'
+        ? [0, 0.3, 0.9].map((share) => ({ kind: 'hover', share }))
+        : [
+            { kind: 'lashes', crack: null },
+            ...[false, true].flatMap((left) =>
+              [0, 1, 2, 3].map((frame): FpAnima => ({ kind: 'lashes', crack: { left, frame } })),
+            ),
+          ];
+    for (const anima of ahead)
+      for (const wanted of animaWanted(anima, this.source, worn, 0, light) ?? []) this.request(wanted);
+  }
+
   /** Asks for every picture the hands of `plan` show: the loadout drawn, or the other, so a swap shows it at once. */
   private prefetchHands(plan: HandsPlan, worn: Worn, armed = this.armed): void {
     for (const view of everyView(plan)) this.request(this.viewWanted(view, worn, 0, 0, armed));
@@ -438,19 +471,32 @@ export class FirstPerson {
     return muzzle && zoomedOnScreen(muzzle[0], muzzle[1], this.zoom);
   }
 
-  /** Where an Anima's hands are on the design screen, left then right, zoomed as the hands are: the fists the Shadow
-   *  Lashes leave, and the hand a Tempest's storm crackles in; each null while not drawn, none while neither is. */
+  /** Where an Anima's hands are on the design screen, left then right, zoomed and jolted as the hands are drawn: the
+   *  fists the Shadow Lashes leave, and the hand a Tempest's storm crackles in, as the pictures on the screen show them
+   *  (the last whole set while a new one composes); each null while not drawn, none while neither is. Laid in place:
+   *  good until the next ask. */
   get fists(): readonly [readonly [number, number] | null, readonly [number, number] | null] | null {
-    const fistAt = (hand: Hand) => {
-      const wanted = this.wanted.find((each) => each.knuckle && each.hand === hand);
-      const kept = wanted?.knuckle && this.kept.get(wanted.key);
-      if (!wanted?.knuckle || !kept) return null;
-      const knuckle = knuckleOn(kept.picture, wanted.knuckle);
-      const [x, y] = knuckleAt(swayedQuad(wanted.place(kept.picture), this.swayed), knuckle);
-      return zoomedOnScreen(x, y, this.zoom);
+    const [left, right] = this.knuckles;
+    if (!left && !right) return null;
+    const jolt = performance.now() / 1000 - this.jolt.at < JOLT.seconds ? this.jolt.pixels : 0;
+    const laid = (knuckle: readonly [number, number] | null, into: [number, number]) => {
+      if (!knuckle) return null;
+      const [x, y] = zoomedOnScreen(knuckle[0], knuckle[1] + jolt, this.zoom);
+      [into[0], into[1]] = [x, y];
+      return into;
     };
-    const [left, right] = [fistAt('left'), fistAt('right')];
-    return left || right ? [left, right] : null;
+    [this.fistsShown[0], this.fistsShown[1]] = [laid(left, this.fistAt[0]), laid(right, this.fistAt[1])];
+    return this.fistsShown;
+  }
+
+  /** Where the knuckles of `hand`'s Anima picture wanted stand on the design screen, as it lies swayed; null while it
+   *  has not come or holds none. */
+  private knuckleOf(hand: Hand): readonly [number, number] | null {
+    const wanted = this.wanted.find((each) => each.knuckle && each.hand === hand);
+    const kept = wanted?.knuckle && this.kept.get(wanted.key);
+    if (!wanted?.knuckle || !kept) return null;
+    const knuckle = knuckleOn(kept.picture, wanted.knuckle);
+    return knuckleAt(swayedQuad(wanted.place(kept.picture), this.swayed), knuckle);
   }
 
   /** A kept weapon picture's outline field in `look`, made the first time it glows in it: its blade where a blade is
@@ -498,7 +544,12 @@ export class FirstPerson {
         if (wanted.tip) muzzle = [quad.x + wanted.tip[0], quad.y + wanted.tip[1]];
       }
     }
-    if (ready) [this.shown, this.drawnMuzzle] = [quads, muzzle];
+    if (ready)
+      [this.shown, this.drawnMuzzle, this.knuckles] = [
+        quads,
+        muzzle,
+        [this.knuckleOf('left'), this.knuckleOf('right')],
+      ];
     const zoom = this.zoom;
     const jolt = now - this.jolt.at < JOLT.seconds ? this.jolt.pixels : 0;
     const zoomed = this.shown.map((quad) => {
