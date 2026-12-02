@@ -61,8 +61,8 @@ export interface CastAsk {
 
 /** A spell every player sees, as a snapshot carries it (crates/room/src/spells.rs): its number in the room, its kind
  *  (`SPELLS`), its caster and Art, where it is, where it heads (a Dawnflare's end, Arc Lash's or a crack's reach
- *  ahead), the foe it seeks or a crack struck first, the ticks it has lasted of its life, and how far it reaches (a
- *  ring's or a well's radius, a cone's or a crack's length). */
+ *  ahead), the foe it seeks or the struck foe nearest a crack's aim, the ticks it has lasted of its life, and how far
+ *  it reaches (a ring's or a well's radius, a cone's or a crack's length). */
 export interface SeenSpell {
   readonly id: number;
   readonly kind: number;

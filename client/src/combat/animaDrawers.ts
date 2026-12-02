@@ -17,6 +17,7 @@ import {
   gripAt,
   inWorld,
 } from '../player/animaPoses.ts';
+import { throwsLeft } from '../player/castMoves.ts';
 import type { Kept, Where } from './spellDrawers.ts';
 import type { KeptSpell } from './spellEffects.ts';
 import type { Lands } from './spellLands.ts';
@@ -39,6 +40,7 @@ import {
   type Point,
   type SeenPlayer,
   STRIKE_HZ,
+  TICK_S,
   VOLT,
   seenFrom,
 } from './spellPlaces.ts';
@@ -67,6 +69,13 @@ const ARC_LOOK = { core: 0.02, glow: 0.07, opacity: 1 } as const;
 /** Through the caster's own eyes the hand is a forearm from the eye: its arcs leap this share as far, as thin. */
 const OWN_ARCS = 0.25;
 const OWN_ARC_LOOK = { core: ARC_LOOK.core * OWN_ARCS, glow: ARC_LOOK.glow * OWN_ARCS, opacity: 1 } as const;
+/** The storm's pop, and its last one (a share of a pop's own size); through the caster's own eyes, at the hand, the
+ *  arcs' share of it, so it is seen there rather than left out for standing so near the eye. */
+const POP = 0.8;
+const LAST_POP = 1.2;
+const OWN_POP = POP * OWN_ARCS;
+/** How long an orb eases from the ball in the hand onto the room's path (seconds). */
+const EASE_S = 0.1;
 /** The ring of static under a hovering caster (metres), its joints, and how often a spark drops to it (seconds). */
 const STATIC_M = 0.9;
 const STATIC_JOINTS = 16;
@@ -127,16 +136,28 @@ const casterOf = (frame: Frame, spell: KeptSpell) => frame.players.find((player)
 /** Whether the eye looks out through `caster`'s own eyes. */
 const ownEyes = (frame: Frame, caster: SeenPlayer) => caster.id === frame.own && seenFrom(frame.eye, caster.feet);
 
+/** Where Tempest's storm crackles for `caster`: through their own eyes at the first person's aimed hand; else at the
+ *  drawn figure's hand that its shown move raises (the cast standing in, the left it thrusts out; the forge's hover,
+ *  the right); none where the page knows neither. */
+function stormHand(frame: Frame, caster: SeenPlayer | undefined): Point | null {
+  if (!caster) return null;
+  if (ownEyes(frame, caster)) return frame.ownHands?.[1] ?? null;
+  return caster.hands?.[throwsLeft(caster.anim, false) ? 0 : 1] ?? null;
+}
+
 /** Tempest's storm: a ball crackling in the caster's raised hand as the figure is drawn, arcs off it, a ring of static
  *  under them and sparks dropping to it; through the caster's own eyes, the arcs off the first person's aimed hand.
  *  Where the page does not know the drawn hand, it stands where the room holds it (`at`, its hover's height), at the
- *  figure's own. */
+ *  figure's own. Where the ball is, is kept for its closing pop. */
 export function storm(frame: Frame, spell: KeptSpell, { at, first, kept }: Where, lands: Lands): void {
   const caster = casterOf(frame, spell);
   const feet = caster?.feet ?? lift(at, -CHEST_M - HOVER_M);
   const hovering = lift(feet, caster?.lift ?? 0);
   const mine = caster && ownEyes(frame, caster);
-  const hand = mine ? frame.ownHands?.[1] : (caster?.hands?.[1] ?? lift(at, (caster?.lift ?? HOVER_M) - HOVER_M));
+  // A copy: the drawn hand is laid in a buffer each frame, and the pops and the last pop keep where it was.
+  const drawn = stormHand(frame, caster);
+  const hand = drawn ? lift(drawn, 0) : mine ? null : lift(at, (caster?.lift ?? HOVER_M) - HOVER_M);
+  if (hand) kept.mark = hand;
   const strike = strikeOf(frame, spell);
   if (hand && !blinking(frame, spell)) {
     if (!mine) billboard(frame.out, orbSprite(strike), VOLT, hand, frame.eye, { cell: 0.75 * CELL_M });
@@ -150,7 +171,7 @@ export function storm(frame: Frame, spell: KeptSpell, { at, first, kept }: Where
       boltLine(frame.out, frame.eye, jag, VOLT, look);
     }
   }
-  if (first && hand) lands.add('pop', hand, VOLT, frame.clock, { size: 0.8 });
+  if (first && hand) lands.add('pop', hand, VOLT, frame.clock, { size: mine ? OWN_POP : POP });
   const ring: Point[] = [];
   for (let joint = 0; joint <= STATIC_JOINTS; joint++) {
     const angle = (joint / STATIC_JOINTS) * 2 * Math.PI;
@@ -169,18 +190,26 @@ export function storm(frame: Frame, spell: KeptSpell, { at, first, kept }: Where
 }
 
 /** A Tempest orb: a white-hot heart in Volt's steps, its rim broken and arcs thrown off it, an afterimage behind it on
- *  a trail that narrows and darkens, and Volt motes; it pops as it leaves the hand; a diamond broken at its corners
- *  blinks over the foe it makes for. */
-export function orb(frame: Frame, spell: KeptSpell, { at, first, trail }: Where, lands: Lands): void {
+ *  a trail that narrows and darkens, and Volt motes; it pops as it leaves the ball in the hand and eases onto the
+ *  room's path over its first `EASE_S`, its trail starting there; a diamond broken at its corners blinks over the foe
+ *  it makes for. */
+export function orb(frame: Frame, spell: KeptSpell, { at, first, trail, kept }: Where, lands: Lands): void {
+  if (first) kept.markAt = frame.clock - spell.age * TICK_S;
+  const since = frame.clock - kept.markAt;
+  const caster = casterOf(frame, spell);
+  const ball = since < EASE_S + TRAIL_S ? stormHand(frame, caster) : null;
+  const place = ball && since < EASE_S ? mix(ball, at, since / EASE_S) : at;
+  const trailed = ball ? trail.filter((point) => point.age <= since - EASE_S) : trail;
   const strike = strikeOf(frame, spell);
   const sought = frame.foes.find((foe) => foe.id === spell.seeks);
   if (sought) billboard(frame.out, reticleSprite(Math.floor(frame.clock * 8)), VOLT, lift(sought.feet, 2.3), frame.eye);
-  trailLine(frame.out, frame.eye, trail, VOLT, TRAIL_S, 1.4);
-  const old = trail.find((point) => point.age >= AFTER_S);
+  trailLine(frame.out, frame.eye, trailed, VOLT, TRAIL_S, 1.4);
+  const old = trailed.find((point) => point.age >= AFTER_S);
   if (old) billboard(frame.out, afterimageSprite(strike), VOLT, old.at, frame.eye);
-  billboard(frame.out, orbSprite(strike), VOLT, at, frame.eye);
-  if (first) lands.add('pop', at, VOLT, frame.clock, { size: 0.8 });
-  frame.sparks.trail(at, VOLT, frame.seconds);
+  billboard(frame.out, orbSprite(strike), VOLT, place, frame.eye);
+  const mine = caster && ownEyes(frame, caster);
+  if (first) lands.add('pop', place, VOLT, frame.clock, { size: mine ? OWN_POP : POP });
+  frame.sparks.trail(place, VOLT, frame.seconds);
 }
 
 /** The Sunwell: twelve dashes turning on its ring at its caster's feet and three bands inside pulsing, its sun riding
@@ -246,12 +275,15 @@ function lashCracking(
   const falls = followsFrom(lands);
   SWUNG.forEach((point, joint) => {
     const along = joint / LASH_JOINTS;
-    const out = mix(grip, tip, along);
+    // Straight out from the grip to the tip, laid as plain numbers: this runs for every joint, every frame.
+    const outX = grip[0] + (tip[0] - grip[0]) * along;
+    const outY = grip[1] + (tip[1] - grip[1]) * along;
+    const outZ = grip[2] + (tip[2] - grip[2]) * along;
     if (share >= falls) {
       const back = Math.min(1, (share - falls) / Math.max(1e-6, 1 - falls));
-      const resting = rest[joint] ?? out;
-      set(point, ...mix(out, resting, back));
-    } else if (share >= lands) set(point, out[0], out[1], out[2] - 0.12 * Math.sin(along * Math.PI));
+      const [restX = outX, restY = outY, restZ = outZ] = rest[joint] ?? [];
+      set(point, outX + (restX - outX) * back, outY + (restY - outY) * back, outZ + (restZ - outZ) * back);
+    } else if (share >= lands) set(point, outX, outY, outZ - 0.12 * Math.sin(along * Math.PI));
     else {
       // Swung from behind and low over the top toward ahead: the tip turns through the upright plane along the aim.
       const lag = (0.12 + (share / lands) * 0.75) * Math.PI - along * 0.9;
@@ -288,8 +320,9 @@ function layLash(frame: Frame, points: readonly Point[], hot: boolean): void {
 }
 
 /** The Shadow Lashes in their caster's hands: each grip at the drawn figure's hand (the first person's fists through
- *  the caster's own eyes; the figure's keys where the page does not know its hands), each lash at rest, or cracking as
- *  the caster's swing in that hand goes, out to the foe its crack strikes first or its full reach ahead. */
+ *  the caster's own eyes; the figure's keys where the page does not know its hands), each lash at rest, or cracking
+ *  from the hand the shown move throws as the caster's swing goes, out to the struck foe nearest its aim or its full
+ *  reach ahead. */
 export function shadowLashes(frame: Frame, spell: KeptSpell, { at, first }: Where, lands: Lands): void {
   const caster = casterOf(frame, spell);
   if (!caster || blinking(frame, spell)) return;
@@ -301,22 +334,25 @@ export function shadowLashes(frame: Frame, spell: KeptSpell, { at, first }: Wher
   const chest = lift(caster.feet, CHEST_M);
   const reached: Point = [chest[0] + east * LASH_REACH_M, chest[1] + south * LASH_REACH_M, chest[2]];
   const tip = struck ? lift(struck.feet, CHEST_M) : reached;
+  // The crack leaves the hand the shown move throws: the first person's and the keys' own, the drawn figure's by its
+  // move (the cast standing in throws the left).
+  const throwing = crack && (mine || !caster.hands ? crack.left : throwsLeft(caster.anim, crack.left));
   for (const left of [false, true]) {
     const drawn = mine ? frame.ownHands?.[left ? 0 : 1] : caster.hands?.[left ? 0 : 1];
     const grip = drawn ?? inWorld(caster.feet, caster.aim, gripAt(left, crack));
     // Through the caster's own eyes a lash at rest lies ahead, where they can see it, not trailing behind them.
     const way = mine ? ([east, south] as const) : ([-east, -south] as const);
     const rest = lashAtRest(grip, way, left ? -1 : 1, ground, frame.clock);
-    const cracking = crack && crack.left === left ? crack : null;
+    const cracking = crack && throwing === left ? crack : null;
     const points = cracking ? lashCracking(grip, [east, south], cracking, tip, rest, mine) : rest;
     const hot = !!cracking && crackFrame(cracking) === 2;
     layLash(frame, points, hot);
-    if (first) lands.add('smoke', grip, COSMIC, frame.clock, { seed: spell.id * 3 + (left ? 1 : 0) });
+    if (first) lands.add('smoke', lift(grip, 0), COSMIC, frame.clock, { seed: spell.id * 3 + (left ? 1 : 0) });
   }
   if (first) frame.sparks.burst(at, [0, 0], 16, COSMIC);
 }
 
-/** The foe the newest crack of `caster`'s struck first, if one did. */
+/** The foe the newest crack of `caster`'s struck nearest its aim, if it struck one. */
 function crackStruck(frame: Frame, caster: number): number | null {
   return frame.cracks.get(caster) ?? null;
 }
@@ -334,8 +370,8 @@ export function crack(frame: Frame, spell: KeptSpell, { first }: Where, lands: L
 }
 
 /** What the Animas leave the frame after the room lets them go: an orb that ends before its time struck, or reached
- *  where it was aimed, and bursts; one spent at its time pops; the storm pops in the hand; the lashes go up in smoke
- *  at the grips; the sun bursts. */
+ *  where it was aimed, and bursts; one spent at its time pops; the storm pops where the ball was last drawn; the lashes
+ *  go up in smoke at the grips; the sun bursts. */
 export function animaEnded(frame: Frame, spell: KeptSpell, last: Point, kept: Kept, lands: Lands): boolean {
   const { clock, sparks } = frame;
   const early = spell.age < spell.life - 2;
@@ -344,10 +380,13 @@ export function animaEnded(frame: Frame, spell: KeptSpell, last: Point, kept: Ke
       lands.add(early ? 'nova' : 'pop', spell.at, VOLT, clock, { seed: spell.id });
       if (early) sparks.burst(spell.at, [0, 0], 16, VOLT);
       return true;
-    case SPELLS.tempest:
-      // The room holds the storm at its hover's height to the last; the figure has settled by then.
-      lands.add('pop', lift(last, -HOVER_M), VOLT, clock, { size: 1.2 });
+    case SPELLS.tempest: {
+      // Where the ball was last drawn; the room's hand lowered by the hover only for a storm never drawn.
+      const caster = casterOf(frame, spell);
+      const mine = caster && ownEyes(frame, caster);
+      lands.add('pop', kept.mark ?? lift(last, -HOVER_M), VOLT, clock, { size: LAST_POP * (mine ? OWN_ARCS : 1) });
       return true;
+    }
     case SPELLS.shadowLashes:
       lands.add('smoke', last, COSMIC, clock, { seed: spell.id, size: 1.4 });
       lands.add('pop', last, COSMIC, clock, { size: 1.2 });

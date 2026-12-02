@@ -4,9 +4,9 @@
 // cracks, a hand thrown back over the shoulder and snapped out, the right and the left in turn, the lashes uncoiling
 // in a crack as they are cast. Until the forge's moves are published for a figure the cast's own move stands in.
 import arts from '../../../content/arts/arts.json' with { type: 'json' };
-import { crackFrame, crackOf } from './animaPoses.ts';
+import { crackFrame, crackOf, cracking } from './animaPoses.ts';
 import { SPELLS } from '../network/artMessages.ts';
-import type { FighterView } from '../rules/fighters.ts';
+import type { FighterView, Statuses } from '../rules/fighters.ts';
 import { CALL_MOVE, CAST_MOVE, HOVER_MOVE, LASH_MOVES } from './castMoves.ts';
 import type { FpAnima } from '../firstperson/animaHands.ts';
 
@@ -38,7 +38,7 @@ export function animaDoing(fighter: FighterView | null, orbAge: number | null): 
     const beat = Math.min(BEAT_TICKS - 1, Math.max(0, (orbAge ?? BEAT_TICKS) - 1));
     return { kind: 'hover', share: beat / BEAT_TICKS };
   }
-  const crack = statuses.lashes > 0 ? crackOf(fighter.action) : null;
+  const crack = cracking(statuses.lashes, fighter.action) ? crackOf(fighter.action) : null;
   return crack ? { kind: 'crack', ...crack } : null;
 }
 
@@ -46,7 +46,7 @@ export function animaDoing(fighter: FighterView | null, orbAge: number | null): 
  *  the fighter's swing cracks one. */
 export function fpAnimaOf(doing: AnimaDoing | null, fighter: FighterView | null): FpAnima | null {
   if (doing?.kind === 'hover') return doing;
-  if ((fighter?.statuses?.lashes ?? 0) <= 0) return null;
+  if ((fighter?.statuses?.lashes ?? 0) <= 0 && doing?.kind !== 'crack') return null;
   return {
     kind: 'lashes',
     crack: doing?.kind === 'crack' ? { left: doing.left, frame: crackFrame(doing) } : null,
@@ -54,7 +54,7 @@ export function fpAnimaOf(doing: AnimaDoing | null, fighter: FighterView | null)
 }
 
 /** Whether an Anima holds the hands, so the weapon is put away: aloft, or holding the lashes. */
-export const animaHolds = (fighter: FighterView | null): boolean =>
+export const animaHolds = (fighter: { readonly statuses?: Pick<Statuses, 'tempest' | 'lashes'> } | null): boolean =>
   (fighter?.statuses?.tempest ?? 0) > 0 || (fighter?.statuses?.lashes ?? 0) > 0;
 
 /** The figure's move and frame for what an Anima holds it to: the forge's own where `draws` has it, else the cast's

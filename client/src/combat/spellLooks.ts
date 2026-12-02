@@ -10,7 +10,7 @@ import type { FightEvent } from '../network/messages.ts';
 import { Glides } from '../player/glide.ts';
 import type { Statuses } from '../rules/fighters.ts';
 import { type ForgePoints, shownHands } from '../player/forgeHands.ts';
-import { LASH_HALF_CONE, LASH_REACH_M, crackOf } from '../player/animaPoses.ts';
+import { LASH_HALF_CONE, LASH_REACH_M, crackOf, cracking } from '../player/animaPoses.ts';
 import type { DrawnFigure } from './attackFeel.ts';
 import { seenFighter } from './seenFighters.ts';
 import { AnimaMoments, type AnimaScreen, QUIET, animaOf } from './animaMoment.ts';
@@ -40,6 +40,10 @@ import {
 } from './spellPlaces.ts';
 import { GLINTS, Laid, STAR, billboard } from './spellPixels.ts';
 
+/** A Breach's bell and its Watchers, by their foe numbers (foes' `roster.rs` BELL and IDOL): the room's spells pass
+ *  them by (`arts_pass_by`). */
+const BREACH_BELL = 46;
+const BREACH_WATCHER = 41;
 /** How far up or down a lash's crack reaches a foe (metres), as the room's spells do (`SPELL_HEIGHT`). */
 const CRACK_HEIGHT_M = 2;
 /** The sparks a Charged foe throws a second. */
@@ -70,13 +74,31 @@ export function elementOfArt(art: number | undefined): GlowLook {
 
 /** Every player in the fight at `clock`, seen from `eye`: the player's own fighter as the page predicts it, the
  *  others where `drawn` has their figures (as the room sent them, with none), each with what they are doing, how high
- *  a Tempest holds them, and their drawn hands where the page knows them. */
-function playersOf(fight: Fighting, drawn: Drawn | null, clock: number, eye: Point): SeenPlayer[] {
+ *  a Tempest holds them, and their drawn hands where the page knows them and an Anima is drawn from them, laid in
+ *  `hands`. */
+function playersOf(
+  fight: Fighting,
+  drawn: Drawn | null,
+  clock: number,
+  eye: Point,
+  hands: Map<number, [[number, number, number], [number, number, number]]>,
+): SeenPlayer[] {
   const own = fight.own;
   const lift = (id: number) => liftIn(fight, id, clock);
-  const handsOf = (id: number) => {
+  // Only an Anima out is drawn from the hands: no one else's are read.
+  const handsOf = (id: number, statuses: Statuses | undefined) => {
     const shown = drawn?.figures?.get(id)?.shown;
-    return shown && drawn?.right ? shownHands(drawn.points?.(shown.body), shown, eye, drawn.right) : null;
+    if (!shown || !drawn?.right || !animaOut(statuses)) return null;
+    let into = hands.get(id);
+    if (!into)
+      hands.set(
+        id,
+        (into = [
+          [0, 0, 0],
+          [0, 0, 0],
+        ]),
+      );
+    return shownHands(drawn.points?.(shown.body), shown, eye, drawn.right, into);
   };
   const seen: SeenPlayer[] = own
     ? [
@@ -87,7 +109,8 @@ function playersOf(fight: Fighting, drawn: Drawn | null, clock: number, eye: Poi
           statuses: own.statuses,
           action: own.action,
           lift: lift(fight.player),
-          hands: handsOf(fight.player),
+          hands: handsOf(fight.player, own.statuses),
+          anim: drawn?.figures?.get(fight.player)?.shown?.anim,
         },
       ]
     : [];
@@ -96,24 +119,49 @@ function playersOf(fight: Fighting, drawn: Drawn | null, clock: number, eye: Poi
     const { statuses, action } = other.fighter
       ? seenFighter(other.fighter)
       : { statuses: undefined, action: undefined };
-    seen.push({ id, feet: [x, y, z], aim: other.body.facing, statuses, action, lift: lift(id), hands: handsOf(id) });
+    const anim = drawn?.figures?.get(id)?.shown?.anim;
+    seen.push({
+      id,
+      feet: [x, y, z],
+      aim: other.body.facing,
+      statuses,
+      action,
+      lift: lift(id),
+      hands: handsOf(id, statuses),
+      anim,
+    });
   }
   return seen;
 }
 
 /** The living foe nearest `caster`'s aim within a lash's reach, height and cone, among those the room's crack strikes
- *  (room's `crack`: foes, not the players' side); none for a crack that strikes none. */
+ *  (room's `crack`: foes, not the players' side, none its spells pass by), the first by number of two alike, as the
+ *  room's is; none for a crack that strikes none. */
 function crackStrikes(fight: Fighting, caster: SeenPlayer, foes: readonly SeenFoe[]): number | null {
   let struck: number | null = null;
-  let nearest = LASH_HALF_CONE;
+  let nearest = Infinity;
+  const ring = fight.bossRing;
+  const inRing = (x: number, y: number) => !!ring && Math.hypot(x - ring[0], y - ring[1]) <= ring[2];
   for (const foe of foes) {
     const [east, south] = [foe.feet[0] - caster.feet[0], foe.feet[1] - caster.feet[1]];
-    const view = fight.foes.get(foe.id)?.view;
+    const kept = fight.foes.get(foe.id);
+    const view = kept?.view;
     const across = Math.hypot(east, south) > LASH_REACH_M || Math.abs(foe.feet[2] - caster.feet[2]) > CRACK_HEIGHT_M;
-    if (across || !view || view.side !== 'foes' || view.action.kind === 'dead') continue;
+    if (across || !kept || !view || view.side !== 'foes' || view.action.kind === 'dead') continue;
+    // Those the room's spells pass by: a deck's crew who gave up, a Breach's bells and Watchers, and any across a
+    // boss's ring from the caster.
+    const passed = fight.inBreach && (kept.type === BREACH_BELL || kept.type === BREACH_WATCHER);
+    if (
+      passed ||
+      fight.spared.has(foe.id) ||
+      inRing(foe.feet[0], foe.feet[1]) !== inRing(caster.feet[0], caster.feet[1])
+    )
+      continue;
     const turn = Math.atan2(east, -south) - caster.aim;
     const off = Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn)));
-    if (off <= nearest) [struck, nearest] = [foe.id, off];
+    // The room meets its foes by number and keeps the first of two alike.
+    const nearer = off < nearest || (off === nearest && struck !== null && foe.id < struck);
+    if (off <= LASH_HALF_CONE && nearer) [struck, nearest] = [foe.id, off];
   }
   return struck;
 }
@@ -143,6 +191,13 @@ export function veiledIn(fight: Fighting, id: number): boolean {
 export function hastedIn(fight: Fighting, id: number): boolean {
   return (statusesIn(fight, id)?.haste ?? 0) > 0;
 }
+
+/** Whether `statuses` hold an Anima in the hands, drawn from them: Tempest or the Shadow Lashes. */
+const animaOut = (statuses: Statuses | undefined): boolean =>
+  (statuses?.tempest ?? 0) > 0 || (statuses?.lashes ?? 0) > 0;
+
+/** Whether player `id` holds an Anima in their hands: only then are their drawn hands read (`forgeHands.ts`). */
+export const handsHeldIn = (fight: Fighting, id: number): boolean => animaOut(statusesIn(fight, id));
 
 /** The element player `id`'s cast glows in: the Art of the last spell of theirs the room sent; none before one. */
 export const castLookOf = (fight: Fighting, id: number): GlowLook => elementOfArt(fight.spells.arts.get(id));
@@ -186,6 +241,8 @@ export class SpellLooks {
   /** Each caster's lash's foe and their newest crack's age, made again each frame in place. */
   private readonly cracks = new Map<number, number>();
   private readonly crackAges = new Map<number, number>();
+  /** Each player's drawn hands, laid in place each frame. */
+  private readonly hands = new Map<number, [[number, number, number], [number, number, number]]>();
   private readonly chains: FightEvent[] = [];
   /** The room tick of the last snapshot drawn from, and the seconds since it came. */
   private tick = Number.NaN;
@@ -243,7 +300,8 @@ export class SpellLooks {
       this.heals.clear();
       return ground.laid();
     }
-    const [players, foes] = [playersOf(fight, drawn, clock, eye), foesOf(fight, drawn)];
+    for (const id of this.hands.keys()) if (id !== fight.player && !fight.others.has(id)) this.hands.delete(id);
+    const [players, foes] = [playersOf(fight, drawn, clock, eye, this.hands), foesOf(fight, drawn)];
     const frame: Frame = {
       ground,
       out: standing,
@@ -271,9 +329,9 @@ export class SpellLooks {
     return ground.laid();
   }
 
-  /** The foe each caster's lash cracks out to, by the caster's number: another's newest crack's first foe, as the room
-   *  sent it; the player's own, at once where their predicted crack strikes (`crackStrikes`), the room's word taking
-   *  over only once it is of this crack, never an earlier one's. One that strikes none has none. */
+  /** The foe each caster's lash cracks out to, by the caster's number: another's newest crack's struck foe nearest its
+   *  aim, as the room sent it; the player's own, at once where their predicted crack strikes (`crackStrikes`), the
+   *  room's word taking over only once it is of this crack, never an earlier one's. One that strikes none has none. */
   private cracksOf(fight: Fighting, players: readonly SeenPlayer[], foes: readonly SeenFoe[]): Map<number, number> {
     const { cracks, crackAges } = this;
     cracks.clear();
@@ -287,7 +345,7 @@ export class SpellLooks {
     }
     const own = players.find((player) => player.id === fight.player);
     const action = own?.action;
-    if (!own || action?.kind !== 'attack' || !crackOf(action) || (own.statuses?.lashes ?? 0) <= 0) return cracks;
+    if (!own || action?.kind !== 'attack' || !crackOf(action) || !cracking(own.statuses?.lashes, action)) return cracks;
     // The room's crack is this one's only if it is no older than this crack's blow: an older one is the last crack's.
     const roomAge = crackAges.get(own.id);
     if (roomAge !== undefined && roomAge <= action.elapsed - action.strike + 1) return cracks;
@@ -350,7 +408,8 @@ export class SpellLooks {
     this.chains.length = 0;
   }
 
-  /** The jobs of the statuses that show on the world: motes off the Linked, a Charged foe's crackle. */
+  /** The jobs of the statuses that show on the world: motes off the Linked, where they hover, a Charged foe's
+   *  crackle. */
   private statuses(fight: Fighting, frame: Frame, jobs: Job[]): void {
     for (const player of frame.players) {
       const { id, feet, statuses } = player;
@@ -359,7 +418,8 @@ export class SpellLooks {
       jobs.push({
         far,
         run: () => {
-          for (const mote of risingMotes(id, feet, frame.clock))
+          const from = player.lift > 0 ? ([feet[0], feet[1], feet[2] + player.lift] as const) : feet;
+          for (const mote of risingMotes(id, from, frame.clock))
             billboard(frame.out, GLINTS[mote.stop] ?? STAR, BLAZE, mote.at, frame.eye);
         },
       });

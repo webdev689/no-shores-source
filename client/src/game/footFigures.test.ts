@@ -50,3 +50,17 @@ test("the player's own figure is lit while they are Hasted, and not once it runs
   assert.equal(hastedFor(300), true);
   assert.equal(hastedFor(0), false);
 });
+
+test("the player's own figure aloft carries how high it hangs, so its shade lies on the ground beneath it", () => {
+  const walker = inTheirOwnEyes();
+  const flashes = { flashOf: () => undefined } as unknown as Flashes;
+  const feel = { shift: () => [0, 0, 0] as const, smear: () => null, drawnAt: new Map() };
+  const fight = { player: 1, own: null, others: new Map() } as unknown as Fighting;
+  const card = (lift: number) => {
+    Object.assign(walker.player, { lift });
+    return ownCard(walker, fight, flashes, undefined, figuresEye([3, 0, 1.6], [0, 0, 1.6], true), feel);
+  };
+  assert.equal(card(1.2)?.lift, 1.2);
+  assert.equal(card(1.2)?.hovers, undefined, 'a figure aloft is shaded and casts its shadow, unlike a drop');
+  assert.equal(card(0)?.lift, 0);
+});

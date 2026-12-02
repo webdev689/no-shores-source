@@ -68,6 +68,17 @@ export function crackOf(action: Action | undefined): Crack | null {
   return { left: action.leftHand, share, lands: Math.min(1, Math.max(0, action.strike / action.end)) };
 }
 
+/** A crack's ticks to its blow and to its end, as the rules pace every swing begun under the Shadow Lashes (combat's
+ *  `LASH_TICKS`): no weapon's swing comes near so quick, so its pace alone tells a crack. */
+export const CRACK_TICKS = [9, 24] as const;
+
+/** Whether `action` is a lash's crack, as the room holds it (`swung`): a swing while the Shadow Lashes are held
+ *  (`lashes` ticks left), and one begun under them, paced as a crack, to its end, however soon after they go. */
+export function cracking(lashes: number | undefined, action: Action | undefined): boolean {
+  if (action?.kind !== 'attack') return false;
+  return (lashes ?? 0) > 0 || (action.strike === CRACK_TICKS[0] && action.end === CRACK_TICKS[1]);
+}
+
 /** A grip in body space: at rest, or at the key of the crack's frame shown, as the figure's frames step; the left hand
  *  the right's mirror. */
 export function gripAt(left: boolean, crack: Crack | null): Body3 {

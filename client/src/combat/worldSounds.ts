@@ -4,6 +4,7 @@
 
 import type { GlowLook } from '../elementGlow.ts';
 import type { FightEvent } from '../network/messages.ts';
+import { cracking } from '../player/animaPoses.ts';
 import type { Placed } from '../player/figures.ts';
 import { ridersOf } from '../player/others.ts';
 import type { Fired } from '../rules/combatRules.ts';
@@ -381,8 +382,9 @@ export class WorldSounds {
       const air = airCue(kept?.air ?? null, view.mode, view.z);
       this.kept.set(id, { action: view.action, air: air.air, travelled, at, drawn, statuses, alert });
       if (!kept) continue;
-      // A crack of the Shadow Lashes is heard as the lash's own crack (`spellCues`), never a swing of the weapon away.
-      const lashing = (statuses.lashes ?? 0) > 0 && view.action.kind === 'attack';
+      // A crack of the Shadow Lashes is heard as the lash's own crack (`spellCues`), never a swing of the weapon away,
+      // to its end.
+      const lashing = cracking(statuses.lashes, view.action);
       const action = lashing ? null : actionCue(kept.action, view.action, view.arms, (cue) => this.rush(cue) / TICK_S);
       hear(action, at, id);
       if (voice && action?.startsWith('swing.')) hear(voiceCue(voice, 'attack', recorded), at, id);

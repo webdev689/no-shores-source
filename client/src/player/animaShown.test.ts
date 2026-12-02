@@ -119,3 +119,15 @@ test('an Anima holds the hands while it is aloft or lashing, and the first perso
   assert.deepEqual(fpAnimaOf({ kind: 'hover', share: 0.4 }, fighter({ tempest: 9 })), { kind: 'hover', share: 0.4 });
   assert.equal(fpAnimaOf(null, fighter({})), null);
 });
+
+test('a crack begun under the Lashes is a crack to its end though they go before it; a weapon’s swing is its own', () => {
+  const after = fighter({}, crack(12, true));
+  assert.deepEqual(animaDoing(after, null), { kind: 'crack', left: true, share: 0.5, lands: 0.375 });
+  assert.deepEqual(fpAnimaOf(animaDoing(after, null), after), { kind: 'lashes', crack: { left: true, frame: 2 } });
+  const sword = fighter(
+    {},
+    { kind: 'attack', stroke: 1, elapsed: 12, strike: 18, end: 45, swing: 'plain', leftHand: true },
+  );
+  assert.equal(animaDoing(sword, null), null);
+  assert.equal(fpAnimaOf(animaDoing(sword, null), sword), null);
+});

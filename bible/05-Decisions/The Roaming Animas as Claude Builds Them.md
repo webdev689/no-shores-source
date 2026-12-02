@@ -74,17 +74,20 @@ change. How it all works now is in [[Arts]], [[First Person]] and [[Sprite Forge
 | Lifted with the hover | Whatever the page draws on or from a hovering player is lifted with them: their plate, Quicken's bolts, Arc Lash, a Linked beam |
 | The own lash | The player's own lash lands at once where their predicted crack strikes (the foe nearest their aim in the cone, else its full reach ahead), never on an earlier crack's foe; the room's word on that crack corrects it only where it differs |
 | Over the Anima's hands | In first person the flask, the climb's hands and the reins show over the Anima's hands while they last |
-| The shadow aloft | The shade and the shadow stay on the ground under a hovering figure on every page, and every view lifts every hovering player |
+| The shadow aloft | A hovering figure's contact shade lies on the ground beneath it, fainter as a thing 1.2 m up would cast it (half as dark), and the figure casts its shadow from where it hangs, on every page that draws one; every view lifts every hovering player |
 | No draw under an Anima | A click, the ready key or a loadout's key never draws the weapon under an Anima, a crack plays only the lash's own sound, and the weapon is as it was before the Anima once it ends |
 | The thrust | The hover's thrust plays on each orb the room actually looses, in third and first person |
-| The storm through the eyes | Through the player's own eyes the storm crackles at the aimed hand, its arcs and its pop drawn there |
+| The storm through the eyes | Through the player's own eyes the storm crackles at the aimed hand, its arcs and its pops drawn at the hand, sized to be seen there |
 | One clock | The storm bobs on the page's clock, as the figure and the camera do |
-| The closing pop | The storm's last pop is at the settled hand |
+| The closing pop | The storm's last pop is where the ball last was |
 | One star | A crack's struck foe has one star, where its hit lands; a crack that strikes nothing flashes its own |
 | Footsteps aloft | None, on any page |
 | The knuckles | Where a lash leaves a first-person fist is read off that fist's own picture, whatever set's gauntlets it is drawn in: the middle of its topmost opaque rows, or of its side's as the crack's last frame throws it out. The storm's spot on the aimed hand is measured on each of its pictures |
 | The storm's arcs through the eyes | A quarter as long and as thin as seen on a figure: the hand is a forearm from the eye |
 | A crack's arc | A crack of the lashes draws no weapon's swing arc: the lash is its own |
+| The storm's hand | The storm and a crack's lash leave the hand the shown move raises or throws: the cast's left while it stands in, the forge's own hand once its moves are published |
+| A crack to its end | A swing begun under the Lashes is shown and heard as a crack to its end, on every page |
+| An orb's leaving | An orb is drawn leaving the ball, easing onto the room's path over its first tenth of a second |
 
 Replaces in part [[Arts and Loadouts as Claude Shapes Them]] (the three Animas' rows, Pursuit, Hunger and Dread)
 and the calls of [[Each House's Lore Book Tells Its Art's Origin]] on the hounds, the first Sunwell and the first

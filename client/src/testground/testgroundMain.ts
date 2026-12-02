@@ -409,9 +409,8 @@ async function start(): Promise<void> {
       const statuses = own?.statuses;
       const [charged, exposed] = [(statuses?.charge ?? 0) > 0, (statuses?.expose ?? 0) > 0];
       const [veiled, hasted] = [veiledIn(fighting, fighting.player), hastedIn(fighting, fighting.player)];
-      // Aloft, no shade lies under the feet: the ring of static on the ground is the Tempest's own.
-      const hovers = (player.player.lift ?? 0) > 0.05;
-      drawn.push({ ...ownCard, veiled, charged, exposed, hasted, smear: smear(fighting.player), hovers });
+      const lift = player.player.lift ?? 0;
+      drawn.push({ ...ownCard, veiled, charged, exposed, hasted, smear: smear(fighting.player), lift });
       const feet: Vector = [body.x + ownShift[0], body.y + ownShift[1], body.z + ownShift[2]];
       const { anim, frame: shownFrame } = player.look;
       const shown = figureShown(you.dress.body, anim, shownFrame, you.facing, feet, eye);
@@ -444,7 +443,7 @@ async function start(): Promise<void> {
       const card = forge.card(placed.id, placed.dress, placed.anim, view, shownFrame, flip, glow);
       const flash = effects.flashes.flashOf(number ?? -1);
       const moved: Vector = number === undefined ? [0, 0, 0] : shift(number, otherViews.get(number) ?? null);
-      // A Tempest holds another player aloft: their figure is drawn up there, no shade under it.
+      // A Tempest holds another player aloft: their figure is drawn up there.
       const lifted = number === undefined ? 0 : liftIn(fighting, number, clock);
       const drawnAt: Vector = [placed.x + moved[0], placed.y + moved[1], placed.z + lifted + moved[2]];
       const shown = figureShown(placed.dress.body, placed.anim, shownFrame, placed.facing, drawnAt, eye);
@@ -452,8 +451,7 @@ async function start(): Promise<void> {
       const veiled = number !== undefined && veiledIn(fighting, number);
       const hasted = number !== undefined && hastedIn(fighting, number);
       const stand = cardStand(drawnAt[0], drawnAt[1], eye.x, eye.y, eye.nearest);
-      const hovers = lifted > 0.05;
-      if (card) drawn.push({ card, ...stand, z: drawnAt[2], flip, flash, veiled, hasted, hovers });
+      if (card) drawn.push({ card, ...stand, z: drawnAt[2], flip, flash, veiled, hasted, lift: lifted });
     }
     const foeFeel = { held: (id: number, view: FighterView) => feel.held(id, view), shift, drawn: figuresDrawn, smear };
     const { tickSeconds } = movement;

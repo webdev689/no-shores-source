@@ -1,22 +1,26 @@
 // The Test Ground's statuses, to see and tune them: each one given to the player or to every foe, for its own time or
-// for as many seconds as asked. The room gives them through the same door a spell or a perk will.
+// for as many seconds as asked. The room gives them through the same door a spell or a perk will. Tempest and the
+// Lashes are not among them: the room gives those only by the Anima's cast.
 import { ASKS, type GearAsk } from '../network/gearMessages.ts';
 import { STATUSES } from '../rules/fighters.ts';
 import type { Node } from '../ui/node.ts';
 import type { Interface } from '../ui/ui.ts';
 import { field, heading, presses, hint, labelled, numberIn, press } from './panelKit.ts';
 
-/** The words on each status's button. */
-const NAMES = {
+/** The words on each status's button: Tempest and the Lashes have none, as they come only by casting their Anima. */
+const NAMES: Partial<Record<(typeof STATUSES)[number], string>> = {
   crit: 'Crit',
   expose: 'Expose',
   charge: 'Charge',
   haste: 'Haste',
   linked: 'Linked',
   veiled: 'Veiled',
-  tempest: 'Tempest',
-  lashes: 'Lashes',
-} as const;
+};
+/** The statuses given here, each with its number and the words on its button. */
+export const GIVEN = STATUSES.flatMap((name, number) => {
+  const words = NAMES[name];
+  return words ? [[name, number, words] as const] : [];
+});
 /** The longest a status may be asked for, in seconds. */
 const LONGEST_SECONDS = 600;
 
@@ -31,10 +35,8 @@ export function statusNodes(ui: Interface, ask: (asked: GearAsk) => void): Node[
   const seconds = numberIn(ui, 'tg:status:seconds', 0, 0, LONGEST_SECONDS, 0);
   const row = (onFoes: boolean): Node =>
     presses(
-      STATUSES.map((name, number) =>
-        press(ui, `tg:status:${onFoes ? 'foes' : 'you'}:${name}`, NAMES[name], () =>
-          ask(statusAsk(number, onFoes, seconds)),
-        ),
+      GIVEN.map(([name, number, words]) =>
+        press(ui, `tg:status:${onFoes ? 'foes' : 'you'}:${name}`, words, () => ask(statusAsk(number, onFoes, seconds))),
       ),
     );
   return [

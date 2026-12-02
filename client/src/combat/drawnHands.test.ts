@@ -7,9 +7,10 @@ import { Sparks } from './sparks.ts';
 import { SpellEffects } from './spellEffects.ts';
 import { SpellLooks } from './spellLooks.ts';
 import type { Statuses } from '../rules/fighters.ts';
-import { GRIP_REST, inWorld } from '../player/animaPoses.ts';
+import { GRIP_REST, LASH_REACH_M, inWorld } from '../player/animaPoses.ts';
+import { CHEST_M } from './spellPlaces.ts';
 import { HAND_M, type ForgePoints, type ShownFigure, figureShown, shownHands } from '../player/forgeHands.ts';
-import { PX_PER_M } from '../player/figures.ts';
+import { CARD_NEAREST_M, PX_PER_M } from '../player/figures.ts';
 
 type Point = readonly [number, number, number];
 
@@ -409,15 +410,22 @@ const NONE: Statuses = {
   chargeImmune: 0,
 };
 
-/** The lashes' marks for the player's own figure drawn as `shown` (none known with null), the points `points`. */
-function lashMarks(shown: ShownFigure | null, points: ForgePoints | undefined): number[] {
+/** The lashes' marks (or Tempest's, `kind`) for the player's own figure drawn as `shown` (none known with null), the
+ *  points `points`, the player doing `action`. */
+function lashMarks(
+  shown: ShownFigure | null,
+  points: ForgePoints | undefined,
+  kind: number = SPELLS.shadowLashes,
+  action: object = { kind: 'idle' },
+): number[] {
   const spells = new SpellEffects();
   const lashes: SeenSpell = {
-    ...{ id: 40, kind: SPELLS.shadowLashes, caster: 1, art: 3, at: [0, 0, 1.1], heads: null, seeks: null },
+    ...{ id: 40, kind, caster: 1, art: kind === SPELLS.tempest ? 1 : 3, at: [0, 0, 1.1], heads: null, seeks: null },
     ...{ age: 60, life: 600, radius: 4 },
   };
   spells.take([lashes]);
-  const own = { x: 0, y: 0, z: 0, aim: Math.PI, statuses: { ...NONE, lashes: 500 }, action: { kind: 'idle' } };
+  const statuses = kind === SPELLS.tempest ? { ...NONE, tempest: 500 } : { ...NONE, lashes: 500 };
+  const own = { x: 0, y: 0, z: 0, aim: Math.PI, statuses, action };
   const fight = { roomTick: 100, spells, player: 1, own, others: new Map(), foes: new Map(), castSent: null };
   const figures = new Map(shown ? [[1, { feet: FEET, anim: shown.anim, flip: shown.flip, shown }]] : []);
   const drawn = { foes: new Map(), others: new Map(), figures, right: RIGHT, points: () => points };
@@ -449,4 +457,114 @@ test("the lashes leave the drawn figure's own hands at rest, walking and mirrore
   }
   const rest = inWorld(FEET, Math.PI, GRIP_REST);
   assert.ok(nearest(lashMarks(null, undefined), rest) < 0.03, "the keys' grip while the page knows no hands");
+});
+
+test('while the cast stands in, the storm crackles in the left hand it thrusts out, never the balancing right', () => {
+  // A plain heading and a mirrored one: the hand is the picture's left either way.
+  for (const facing of [Math.PI + (3 * Math.PI) / 4, Math.PI + (5 * Math.PI) / 4]) {
+    const shown = figureShown('male', 'cast', 2, facing, FEET, { x: EYE[0], y: EYE[1] });
+    const hands = shownHands(POINTS, shown, EYE, RIGHT);
+    assert.ok(hands);
+    const marks = lashMarks(shown, POINTS, SPELLS.tempest);
+    assert.ok(nearest(marks, hands[0]) < 0.03, `${facing}: the storm at the raised left hand`);
+    assert.ok(nearest(marks, hands[1]) > 0.1, `${facing}: none at the right fist, ${nearest(marks, hands[1])}`);
+  }
+});
+
+test("while the cast stands in, a crack's lash leaves the left hand it throws, whichever hand the swing names", () => {
+  const right = { kind: 'attack', stroke: 1, elapsed: 12, strike: 9, end: 24, swing: 'plain', leftHand: false };
+  const shown = figureShown('male', 'cast', 2, Math.PI + (5 * Math.PI) / 4, FEET, { x: EYE[0], y: EYE[1] });
+  const hands = shownHands(POINTS, shown, EYE, RIGHT);
+  assert.ok(hands);
+  const marks = lashMarks(shown, POINTS, SPELLS.shadowLashes, right);
+  // Landed, the cracking lash runs straight from its grip to its full reach ahead, sagging a little at its middle.
+  const tip: Point = [Math.sin(Math.PI) * LASH_REACH_M, -Math.cos(Math.PI) * LASH_REACH_M, CHEST_M];
+  const middle = (hand: Point): Point => [
+    (hand[0] + tip[0]) / 2,
+    (hand[1] + tip[1]) / 2,
+    (hand[2] + tip[2]) / 2 - 0.12,
+  ];
+  assert.ok(nearest(marks, middle(hands[0])) < 0.03, 'the crack from the thrown left hand');
+  assert.ok(nearest(marks, middle(hands[1])) > 0.03, 'none from the balancing right fist');
+});
+
+/** The middle of every mark's vertices. */
+function middleOf(marks: readonly number[]): Point {
+  const sum = [0, 0, 0];
+  for (let start = 0; start < marks.length; start += MARK_FLOATS)
+    for (let axis = 0; axis < 3; axis++) sum[axis] = (sum[axis] ?? 0) + (marks[start + axis] ?? 0);
+  const count = Math.max(1, marks.length / MARK_FLOATS);
+  return [(sum[0] ?? 0) / count, (sum[1] ?? 0) / count, (sum[2] ?? 0) / count];
+}
+
+/** The player's own figure under Tempest, drawn as the cast stands in, and a look at the spells in `seen` each call
+ *  (the room's tick on by one, the page's clock at `clock`). */
+function tempestLooks(): { hands: readonly [Point, Point]; marks: (seen: SeenSpell[], clock: number) => number[] } {
+  const shown = figureShown('male', 'cast', 2, Math.PI + (5 * Math.PI) / 4, FEET, { x: EYE[0], y: EYE[1] });
+  const hands = shownHands(POINTS, shown, EYE, RIGHT);
+  assert.ok(hands);
+  const spells = new SpellEffects();
+  const looks = new SpellLooks(new Sparks(() => 0.5), () => 0.5);
+  const own = { x: 0, y: 0, z: 0, aim: Math.PI, statuses: { ...NONE, tempest: 400 }, action: { kind: 'idle' } };
+  const figures = new Map([[1, { feet: FEET, anim: shown.anim, flip: shown.flip, shown }]]);
+  const drawn = { foes: new Map(), others: new Map(), figures, right: RIGHT, points: () => POINTS };
+  let roomTick = 100;
+  const marks = (seen: SeenSpell[], clock: number) => {
+    spells.take(seen);
+    const fight = { roomTick: roomTick++, spells, player: 1, own, others: new Map(), foes: new Map(), castSent: null };
+    return [...looks.marks(fight as unknown as Fighting, EYE, 0, clock, drawn)];
+  };
+  return { hands, marks };
+}
+
+const STORM: SeenSpell = {
+  ...{ id: 41, kind: SPELLS.tempest, caster: 1, art: 1, at: [0.3, 0, 2.6], heads: null, seeks: null },
+  ...{ age: 60, life: 480, radius: 0 },
+};
+
+test('an orb leaves the ball in the drawn hand, and eases onto the room’s path over its first tenth of a second', () => {
+  const { hands, marks } = tempestLooks();
+  // The room looses it from its own hand, half a metre and more off the drawn one.
+  const from: Point = [0.3, 0.2, 2.6];
+  const orb: SeenSpell = { ...STORM, id: 42, kind: SPELLS.orb, at: from, age: 0, life: 100 };
+  const leaving = middleOf(marks([orb], 5));
+  assert.ok(Math.hypot(...hands[0].map((axis, index) => axis - (leaving[index] ?? 0))) < 0.05, `${leaving}`);
+  const onPath = middleOf(marks([{ ...orb, age: 6 }], 5.1));
+  assert.ok(Math.hypot(...from.map((axis, index) => axis - (onPath[index] ?? 0))) < 0.05, `${onPath}`);
+});
+
+test("the storm's last pop is where the ball was last drawn", () => {
+  const { hands, marks } = tempestLooks();
+  marks([STORM], 5);
+  // Past the first pop's and the sparks' few frames, the last pop alone is left.
+  const popped = middleOf(marks([], 5 + 9 / 60));
+  assert.ok(Math.hypot(...hands[0].map((axis, index) => axis - (popped[index] ?? 0))) < 0.05, `${popped} ${hands[0]}`);
+});
+
+test('through the eyes the storm pops at the aimed hand, sized to be seen a forearm from the eye', () => {
+  const spells = new SpellEffects();
+  // In its last stretch, on a frame it blinks out: no arcs at the hand, the pop alone.
+  spells.take([{ ...STORM, age: 470 }]);
+  const own = { x: 0, y: 0, z: 0, aim: Math.PI, statuses: { ...NONE, tempest: 10 }, action: { kind: 'idle' } };
+  const fight = { roomTick: 100, spells, player: 1, own, others: new Map(), foes: new Map(), castSent: null };
+  const eye: Point = [0, 0, 1.6];
+  const hand: Point = [0.3, 0.4, 1.4];
+  const looks = new SpellLooks(new Sparks(() => 0.5), () => 0.5);
+  looks.marks(fight as unknown as Fighting, eye, 0, 1 / 15 + 0.001, null, [null, hand]);
+  // What the storm leaves is laid from the next frame.
+  const marks = looks.marks(fight as unknown as Fighting, eye, 0, 1 / 15 + 0.001 + 1 / 60, null, [null, hand]);
+  assert.ok(nearest(marks, hand) < 0.15, `the pop round the hand, ${nearest(marks, hand)}`);
+});
+
+test("another player's hands nearer than their card is kept off stand at their body, before the card, not behind", () => {
+  // Seen in first person a metre off, their card is kept 1.5 m out along the same line.
+  const eye: Point = [0, 1, 1.6];
+  const shown = figureShown('male', 'idle', 0, Math.PI, FEET, { x: eye[0], y: eye[1], nearest: CARD_NEAREST_M });
+  const hands = shownHands(POINTS, shown, eye, RIGHT);
+  assert.ok(hands);
+  for (const hand of hands) {
+    const apart = Math.hypot(hand[0] - eye[0], hand[1] - eye[1]);
+    // The body a metre off, its hands drawn as much as 0.45 m before it, never behind the card.
+    assert.ok(apart > 0.5 && apart < 1.1, `a hand ${apart} m from the eye`);
+  }
 });

@@ -69,6 +69,9 @@ export interface CardAt {
   readonly facesEye?: boolean;
   /** No contact shade nor shadow: a thing hovering over the ground, as a drop does, not standing on it. */
   readonly hovers?: boolean;
+  /** How far over its ground the figure is drawn (metres), as a Tempest holds its caster: its contact shade lies on
+   *  the ground beneath it, fainter for the height, and it casts its shadow from where it hangs. */
+  readonly lift?: number;
 }
 
 /** Whatever turns a composed picture into a card it can draw, and an outline's field into a texture: the Test

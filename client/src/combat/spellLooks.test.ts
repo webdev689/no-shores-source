@@ -77,6 +77,9 @@ function fightOf({
     others,
     foes,
     castSent: null,
+    spared: new Set<number>(),
+    inBreach: false,
+    bossRing: null,
   };
   return fight as unknown as Fighting;
 }
@@ -353,6 +356,14 @@ test("a Linked player's motes rise off them", () => {
   for (const colour of coloursIn(out)) assert.ok(stopsOf(1).has(colour), 'in Blaze');
 });
 
+test("a Linked player's motes rise off them where they hover", () => {
+  const looks = new SpellLooks(new Sparks(() => 0.5), () => 0.5);
+  const out = looks.marks(fightOf({ own: { ...NONE, linked: 100, tempest: 300 } }), EYE, 0, 1);
+  let lowest = Infinity;
+  for (let start = 0; start < out.length; start += MARK_FLOATS) lowest = Math.min(lowest, out[start + 2] ?? 0);
+  assert.ok(out.length > 0 && lowest > HOVER_M, `the lowest mote ${lowest} m up`);
+});
+
 test('a Veiled player is known as one, the player and the others alike', () => {
   const fighter = new Float64Array(UNTRIMMED_FLOATS);
   fighter[UNTRIMMED_FLOATS - STATUS_FLOATS + 5] = 120;
@@ -471,6 +482,46 @@ test('the own lash lands at once where its predicted crack strikes, never on an 
   assert.ok(nearestTo(said, chestOf(3, -3)) < 0.2, "the room's word on this crack");
 });
 
+test("the own lash's predicted foe is the room's: none it passes by, and on a tie the first by number", () => {
+  const crackAt = {
+    kind: 'attack',
+    stroke: 1,
+    elapsed: 11,
+    strike: 9,
+    end: 24,
+    swing: 'plain',
+    leftHand: false,
+  } as const;
+  const foe = (id: number, x: number, y: number, type = 1) => ({
+    id,
+    type,
+    view: { x, y, z: 0, side: 'foes', action: { kind: 'idle' } },
+  });
+  // Aimed north. Dead ahead stand a Breach's bell and its Watcher, a crewman who gave up, and one across a boss's
+  // ring; 45 degrees off either side, two foes alike, the higher numbered met first.
+  const foes = new Map([
+    [40, foe(40, 0, -3, 46)],
+    [41, foe(41, 0, -3.5, 41)],
+    [42, foe(42, 0.1, -4)],
+    [43, foe(43, 0, -5)],
+    [61, foe(61, 2, -2)],
+    [60, foe(60, -2, -2)],
+  ]);
+  const lashes = spellOf(SPELLS.shadowLashes, 3, { at: [0, 0, 1.1], age: 60, life: 600 });
+  const fight = fightOf({ spells: withSpells(lashes), own: { ...NONE, lashes: 500 }, action: crackAt, foes });
+  Object.assign(fight, { inBreach: true, spared: new Set([42]), bossRing: [0, 0, 4.6] });
+  const marks = new SpellLooks(new Sparks(() => 0.5), () => 0.5).marks(fight, [6, 3, 2], 0, 3);
+  assert.ok(nearestTo(marks, [-2, -2, CHEST]) < 0.2, 'out to the first of the two alike');
+  for (const [x, y] of [
+    [0, -3],
+    [0, -3.5],
+    [0.1, -4],
+    [0, -5],
+    [2, -2],
+  ] as const)
+    assert.ok(nearestTo(marks, [x, y, CHEST]) > 0.3, `not to the foe at ${x}, ${y}`);
+});
+
 test('a lash is two figure pixels across and its core one, as decided', () => {
   assert.equal(Math.round(LASH_WIDE * PX_PER_M * 1e9) / 1e9, 2);
   assert.equal(Math.round(LASH_CORE * PX_PER_M * 1e9) / 1e9, 1);
@@ -511,7 +562,7 @@ test('the storm’s closing pop is at the settled hand, not a hover’s height o
   assert.ok(Math.abs(meanHeight(after) - 1.35) < 0.15, `at the hand as the figure has settled: ${meanHeight(after)}`);
 });
 
-test("a crack's first foe has one star, where the hit lands; a crack striking nothing flashes its own", () => {
+test("a crack's struck foe has one star, where the hit lands; a crack striking nothing flashes its own", () => {
   const kinds: string[] = [];
   const lands = { add: (kind: string) => kinds.push(kind) } as unknown as Lands;
   const frame = { foes: [{ id: 50, feet: [0, -3, 0] }], eye: EYE, clock: 1, out: new Laid(), sparks: new Sparks() };

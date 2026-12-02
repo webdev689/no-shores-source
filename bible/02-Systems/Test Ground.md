@@ -116,7 +116,7 @@ the player's fight (`PlayerFight`), the foes' figures (`FoeFigures`), the fight'
   hands come from the rules' roster through WebAssembly. Each fights by its brain ([[Foes]]) and wears its type's dress
   ([[Enemies]]): the Grey Tithe in grey over leather or iron, the crew's own five types in the Test Ground's first foes'
   clothes.
-- **Statuses.** The panel gives any status but Tempest and Lashes ([[Combat]], "Statuses") to the player or to every
+- **Statuses.** The panel gives any status ([[Combat]], "Statuses") but Tempest and the Lashes to the player or to every
   foe, from the player, for its own time or for as many seconds as asked (ten minutes at most), through the room's own
   door, as a spell or a perk will: the icons show on the foes' plates and under the vitals, and the rules act on them.
   Only a course's room grants them; a node's refuses. The room grants neither Tempest nor Lashes alone: each comes only

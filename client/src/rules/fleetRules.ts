@@ -1,3 +1,4 @@
+import { exportsOf } from '../../../server/roomExports.ts';
 import type { Helm, Pose } from './landRules.ts';
 
 /** A player's look while they aim: its bearing off their bow (degrees, to starboard), how far out it meets the water
@@ -88,9 +89,9 @@ const sightedFloats = (ship: LaySighted): number[] => [
   ship.afloat ? 1 : 0,
 ];
 
-/** Starts the fleet's rules from the compiled `room-wasm` module. */
-export function startFleetRules(module: WebAssembly.Module): FleetRules {
-  const exports = new WebAssembly.Instance(module, {}).exports as unknown as FleetExports;
+/** Starts the fleet's rules from the compiled `room-wasm` module, or an instance of it a page made asynchronously. */
+export function startFleetRules(module: WebAssembly.Module | WebAssembly.Instance): FleetRules {
+  const exports = exportsOf(module) as unknown as FleetExports;
   const ask = (entry: (address: number, length: number) => bigint, numbers: readonly number[]): Float64Array => {
     const floats = new Float64Array(numbers);
     const bytes = new Uint8Array(floats.buffer);
