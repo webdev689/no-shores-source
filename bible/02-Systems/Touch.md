@@ -116,7 +116,8 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   right half upright, the place's name in the left column upright and under the top's buttons sideways, and the helm's
   and sea fight's buttons at the foot left; Camera, Near (6 m), Middle (8.5 m) or Far (11 m) held upright, the pinch's
   choice the same; and Buttons, Large standing the thumb's buttons a fifth larger (the arc's at the same reach, the
-  sea's taller), the top's buttons kept beside the vitals.
+  sea's taller, but where the helm's card over them would then meet the top's buttons, on a small phone held
+  sideways), the top's buttons kept beside the vitals.
 - **The windows** (`fingers.ts`, the menu's shell). The interface follows one finger at a time, the first to land on
   it, so a thumb on the stick never lets a held button go. A finger moved 10 px within 0.35 s scrolls what scrolls
   under it, pressing nothing, and a flick carries on and slows; a finger held still 0.5 s is a right-click (an item's
