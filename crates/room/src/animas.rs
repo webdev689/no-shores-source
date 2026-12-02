@@ -10,7 +10,7 @@ use combat::fighter::{Action, Attack, FighterId};
 use combat::sight::{bearing, off};
 use combat::status::Given;
 use combat::{Fighter, Status, ticks};
-use core::f64::consts::FRAC_PI_2;
+use core::f64::consts::FRAC_PI_4;
 use movement::TICK_SECONDS;
 
 /// An orb seeks the living foe nearest the line its caster aims along, within this of it (metres).
@@ -27,6 +27,9 @@ const CRACK_HAND: [f64; 3] = [0.24, 0.62, 1.38];
 pub(crate) const HANDS: [u8; 2] = [1, 7];
 /// A crack shows from its hand to its reach this long.
 const CRACK_TICKS: u32 = 15;
+/// The crosshair's mark is taken only this near the look, across the ground (radians): a changed page cannot steer
+/// orbs far off the way its figure faces.
+const MARK_ARC: f64 = FRAC_PI_4;
 
 /// Where a player aims, as their last input said: the crosshair's point in the world, if it named one, and the look's
 /// pitch (radians, up positive).
@@ -37,13 +40,12 @@ pub struct Aimed {
 }
 
 impl Aimed {
-    /// An input's aim, a mark that is not all numbers taken as none, and the pitch held within a quarter turn up or
-    /// down, as the look's is (`combat::step::clean`).
+    /// An input's aim, cleaned as the fighter's step cleans it (`combat::step::clean`): a mark that is not all numbers
+    /// taken as none, and the pitch held within a quarter turn up or down.
     #[must_use]
     pub fn of(input: &combat::CombatInput) -> Aimed {
-        let mark = input.mark.filter(|mark| mark.iter().all(|value| value.is_finite()));
-        let pitch = if input.pitch.is_finite() { input.pitch.clamp(-FRAC_PI_2, FRAC_PI_2) } else { 0.0 };
-        Aimed { mark, pitch }
+        let clean = combat::step::clean(&combat::Intent { combat: *input, ..combat::Intent::default() }, 0.0).combat;
+        Aimed { mark: clean.mark, pitch: clean.pitch }
     }
 }
 
@@ -67,12 +69,12 @@ pub(crate) fn hand_of(fighter: &Fighter, lift: f64) -> [f64; 3] {
     in_body(fighter, [right, ahead, up + lift])
 }
 
-/// The point `from` aims at within `reach`: the crosshair's mark if it named one within `reach` of `from` and ahead of
-/// the look (across the ground, past the line square to the aim through `from`), else the point `reach` along the look.
+/// The point `from` aims at within `reach`: the crosshair's mark if it named one within `reach` of `from` and within
+/// `MARK_ARC` of the look across the ground, else the point `reach` along the look.
 fn aim_point(from: [f64; 3], fighter: &Fighter, aimed: Aimed, reach: f64) -> [f64; 3] {
     let [east, south] = [libm::sin(fighter.aim), -libm::cos(fighter.aim)];
-    let ahead = |mark: &[f64; 3]| (mark[0] - from[0]) * east + (mark[1] - from[1]) * south > 0.0;
-    if let Some(mark) = aimed.mark.filter(|mark| distance(from, *mark) <= reach && ahead(mark)) {
+    let near_look = |mark: &[f64; 3]| off(fighter.aim, bearing([from[0], from[1]], [mark[0], mark[1]])) <= MARK_ARC;
+    if let Some(mark) = aimed.mark.filter(|mark| distance(from, *mark) <= reach && near_look(mark)) {
         return mark;
     }
     let flat = libm::cos(aimed.pitch);
@@ -153,11 +155,12 @@ impl Room {
         let def = storm.def;
         storm.at = hand_of(caster, def.hover_m);
         storm.age += 1;
-        let done = storm.age >= storm.life || !living || !caster.statuses.has(Status::Tempest);
-        if done {
+        if storm.age >= storm.life || !living {
             self.let_go(storm.caster, Status::Tempest);
             return None;
         }
+        // Its time is the spell's: the status given again from what is left, however fast the caster's inputs run.
+        self.give(storm.caster, Status::Tempest, Some(storm.life - storm.age), Some(storm.caster));
         let every = storm.fragment("pursuit").map_or(def.orb_every_s, |pursuit| pursuit.orb_every_s);
         let beat = u64::from(ticks(every).max(1));
         let clock = self.clock;
@@ -197,16 +200,13 @@ impl Room {
         near: f64,
         reach: f64,
     ) -> Option<(FighterId, [f64; 3])> {
-        let sought = |id: FighterId, foe: &Fighter| {
-            enemy(foe)
-                && !self.arts_pass_by(id)
-                && !self.untouched(id)
-                && self.reaches(from, &foe.body, reach, f64::INFINITY)
-        };
+        let sought = |id: FighterId, foe: &Fighter| enemy(foe) && !self.arts_pass_by(id) && !self.untouched(id);
         let close = self.foes.iter().filter(|(id, foe)| sought(**id, &foe.fighter)).filter_map(|(id, foe)| {
             let chest = foe.fighter.chest();
             let (apart, ahead) = off_line(chest, from, to);
-            (ahead && apart <= near && distance(from, chest) <= reach).then_some((*id, chest, apart))
+            // The cheap test first: only a foe near the line is looked for across a boss's ring.
+            let near_line = ahead && apart <= near && distance(from, chest) <= reach;
+            (near_line && self.reaches(from, &foe.fighter.body, reach, f64::INFINITY)).then_some((*id, chest, apart))
         });
         close.min_by(|first, second| first.2.total_cmp(&second.2)).map(|(id, chest, _)| (id, chest))
     }
@@ -230,10 +230,10 @@ impl Room {
         if self.break_at(orb.caster, orb.at, super::STRIKE_REACH) {
             return None;
         }
-        let struck = self
-            .foes
-            .iter()
-            .find(|(id, foe)| enemy(&foe.fighter) && !self.untouched(**id) && touches(orb.at, &foe.fighter));
+        // It flies on through a foe it would strike nothing of.
+        let passes = |id: FighterId| self.untouched(id) || self.spell_passes_by(orb.caster, id);
+        let struck =
+            self.foes.iter().find(|(id, foe)| enemy(&foe.fighter) && !passes(**id) && touches(orb.at, &foe.fighter));
         if let Some(foe) = struck.map(|(id, _)| *id) {
             self.spell_strikes(&orb, foe, orb.at, def.damage);
             return None;
@@ -248,12 +248,19 @@ impl Room {
     pub(crate) fn step_lashes(&mut self, mut lashes: Spell, caster: &Fighter, living: bool) -> Option<Spell> {
         lashes.at = caster.chest();
         lashes.age += 1;
-        let ended = lashes.age >= lashes.life || !caster.statuses.has(Status::Lashes);
+        let ended = lashes.age >= lashes.life;
         // A crack begun under the lashes is shown with them until its blow lands, so they go after it.
         let cracking = matches!(caster.action, Action::Attack(_)) && self.spells.cracking.contains_key(&lashes.caster);
-        if !living || (ended && !cracking) {
+        // A kill this tick that Dread keeps them for, its crack's blow on their last tick or after it: they stay for
+        // `keep_lashes_longer`, once every spell has stepped.
+        let dread = lashes.fragment("dread").is_some() && self.spells.kept_longer.contains(&lashes.caster);
+        if !living || (ended && !cracking && !dread) {
             self.let_go(lashes.caster, Status::Lashes);
             return None;
+        }
+        // Their time is the spell's: the status given again from what is left, however fast the caster's inputs run.
+        if !ended {
+            self.give(lashes.caster, Status::Lashes, Some(lashes.life - lashes.age), Some(lashes.caster));
         }
         Some(lashes)
     }
@@ -328,12 +335,14 @@ impl Room {
         self.add_spell(Spell { radius: def.reach, ..shown });
     }
 
-    /// The Shadow Lashes kept longer for a kill (Dread), by its seconds at the Core and lasting they were cast with,
-    /// their status with them.
+    /// The Shadow Lashes kept longer for a kill (Dread), by its seconds at the Core and lasting they were cast with, at
+    /// most to twice their own time from the cast; their status with them.
     pub(crate) fn keep_lashes_longer(&mut self, player: PlayerId, kept: &mut [Spell]) {
         let lashes = kept.iter_mut().filter(|spell| spell.caster == player && spell.def.key == "shadowLashes");
         for lashes in lashes.filter(|spell| spell.kind != CRACK) {
-            lashes.life += lashes.fragment("dread").map_or(0, |dread| lashes.last(ticks(dread.more_s)));
+            let more = lashes.fragment("dread").map_or(0, |dread| lashes.last(ticks(dread.more_s)));
+            let most = 2 * lashes.last(ticks(lashes.def.life_s));
+            lashes.life = (lashes.life + more).min(most).max(lashes.life);
             let left = lashes.life.saturating_sub(lashes.age);
             self.give(player, Status::Lashes, Some(left), Some(player));
         }

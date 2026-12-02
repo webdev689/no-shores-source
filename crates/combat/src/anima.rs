@@ -14,6 +14,8 @@ use movement::Controls;
 pub const TEMPEST_PACE: f64 = 0.75;
 /// A lash's crack: the ticks from its start to its blow, and to the next crack's start (0.15 s and 0.4 s).
 pub const LASH_TICKS: (u32, u32) = (9, 24);
+/// How far a lash's crack reaches, as the Arts' file has it (metres): the soft lock turns a crack to a foe this far.
+pub const LASH_REACH: f64 = 5.5;
 
 /// Whether a Tempest holds the fighter aloft.
 #[must_use]

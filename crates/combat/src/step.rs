@@ -530,7 +530,8 @@ fn move_body<B: Near + ?Sized>(next: &mut Fighter, controls: Controls, around: &
     next.body = if fighting && body.mode == Mode::Ground { Body { facing: next.aim, ..body } } else { body };
 }
 
-/// The arms point where the fighter looks, but a swing's wind-up turns after the soft lock's target in reach and a
+/// The arms point where the fighter looks, but a swing's wind-up turns after the soft lock's target in reach (a crack's
+/// as far as the lash reaches) and a
 /// guard turns to face it; a blow, once it lands, is locked where it was, and a quick shot's weapon stays pointed where
 /// it fired while it reloads. A weapon aimed faces the look, its reload too while the aim is held: the camera stands
 /// over the shoulder, so the bearing to a near mark would turn the fighter aside, and only the shot need reach it.
@@ -550,7 +551,7 @@ fn aim<B: Near + ?Sized>(next: &mut Fighter, intent: &Intent, around: &Surroundi
     };
     next.aim = match next.action {
         Action::Attack(attack) if attack.elapsed < attack.strike => {
-            let reach = reach_of(next) + STEER_REACH;
+            let reach = if anima::lashing(next) { anima::LASH_REACH } else { reach_of(next) + STEER_REACH };
             turned(next.aim, in_reach(reach).unwrap_or(yaw), AIM_TURN)
         }
         Action::Guard { .. } | Action::Parry { .. } => {

@@ -189,7 +189,8 @@ fn a_lashs_crack_strikes_each_foe_in_its_cone_and_reach_exposing_it_and_healing_
         let mut hurt = *room.fighter(player).expect("in");
         hurt.health = 40.0;
         room.set_fighter(player, hurt);
-        let (ahead, aside) = (stand_foe(&mut room, 1.0, -4.0, 1000.0), stand_foe(&mut room, -3.0, -3.0, 1000.0));
+        // The crack turns toward the soft lock's target ahead, and the one aside stays within its cone of that aim.
+        let (ahead, aside) = (stand_foe(&mut room, 1.0, -4.0, 1000.0), stand_foe(&mut room, -2.5, -3.5, 1000.0));
         let (behind, far) = (stand_foe(&mut room, 0.0, 4.0, 1000.0), stand_foe(&mut room, 0.0, -8.0, 1000.0));
         cast(&mut room, player, LASHES, None, 0);
         assert!(left(&room, player, Status::Lashes) > 0, "the lashes in hand");

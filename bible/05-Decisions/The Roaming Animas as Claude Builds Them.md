@@ -33,11 +33,17 @@ change. How it all works now is in [[Arts]], [[First Person]] and [[Sprite Forge
 | Horseback | No mounting while Tempest or the Lashes are out, and neither is released for a rider; the Sunwell as before |
 | A crack in flight | A crack begun under the Lashes lands as a crack, with that cast's Core, whatever the clock does after it began; a weapon's swing begun before they took hold lands as a crack, the weapon being put away |
 | An orb's reach | An orb flies 30 m at most and seeks only foes within 30 m of its caster's hand. Each tick it seeks the foe nearest the caster's current aim line, from their hand along the aim, within 4 m of it, else makes for the point the crosshair is on |
-| The crosshair's mark | Taken only within 30 m of the caster's hand and ahead of the look, the pitch held as the look's is; otherwise the point 30 m along the look stands in |
+| The crosshair's mark | Taken only within 30 m of the caster's hand and within 45 degrees of the look across the ground, the pitch held as the look's is; otherwise the point 30 m along the look stands in |
 | A recast's orbs | A recast keeps the beat: its first orb leaves no sooner than one beat after the last orb of the Tempest it replaces |
 | The Test Ground's statuses | Its status grant leaves out Tempest and the Lashes, which come by casting their Anima, which its Arts' grant fills |
 | A crack's fist | The crack shows from the fist where the forge and the page hold it as the blow lands: 0.24 m to its side, 0.62 m ahead, 1.38 m up |
 | A crack's shown foe | A crack is shown landing on the struck foe nearest the aim, the one the caster's own page predicts it lands on, so the own lash never jumps to another; with none struck, at its full reach ahead |
+| Dread at the lashes' end | A kill by a crack begun under the lashes keeps them 2 s longer on their last tick or after it too, the crack landing with that cast's Core |
+| Dread's ceiling | Dread keeps the lashes at most to twice their own time, counted from the cast |
+| An Anima's time | Tempest's and the Lashes' time is their spell's clock: the status holding the caster is given again each tick from what the spell has left, however fast the player's inputs catch up |
+| An orb past what spells pass by | An orb flies on through a foe a spell strikes nothing of: a Breach's bell or Watcher, or a foe across a boss's ring |
+| A horde's end | A horde's end with an Anima out leaves its share empty, as a cast leaves it |
+| The soft lock under the Lashes | A crack turns to the soft lock's target as far as the lash reaches, 5.5 m |
 | Recharges | As before: 500, 417 and 455 s |
 | Power | Kept to [[The Balance and Economy Pass as Claude Shapes It]]'s "a super and should be powerful": Tempest's orbs strike 30 each on a foe of the player's level, up to 480 over its 8 s if all land, beside the old six orbs' 432 and twice a sword's pace; the lashes 21 a crack on such a foe, about 525 over their 10 s on one foe, and every foe in the cone at once, half of it healed |
 

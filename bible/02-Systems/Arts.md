@@ -177,7 +177,8 @@ asks for a cast, and how each spell looks.
   or a kill's share, as a Super's bar drains in Destiny, nor is any given (the Test Ground's grant leaves it as it is,
   and the story's Storm fills it only as it ends). A caster's fall ends it, in a fight or to the section (past its
   edge, or a fall where falls kill), and the status it holds them in with it. One cast while another is out (an Art
-  held unbounded) takes its place.
+  held unbounded) takes its place. A horde lends the Anima whole: one ending with an Anima out leaves its share empty,
+  as the cast left it.
 - **The hands.** Tempest and the Shadow Lashes take the hands: a guard, its parry or a draw in hand ends as either
   takes hold, and as Tempest takes hold a weapon's swing too, its blow never landing, and none begins while it is out,
   whatever the input says. Neither is released for a rider or for the Lodestone's bearer (a cast let go so costs
@@ -234,14 +235,15 @@ asks for a cast, and how each spell looks.
 - **Gives back.** A Volt kill with Recharge set takes 4% off both Tenets; a Blaze kill while Linked, with Zeal, 5%;
   a weapon's kill with the perk Spellfeed on its loadout, 3% ([[Gear]], "Verbs"). A crit landed out of Vanish's veil,
   with Hunt, gives back half of Vanish's cooldown, once a Vanish. A Cosmic kill on an Exposed foe, with Dread, keeps
-  the player's Shadow Lashes 2 s longer, and the status that holds them with them. With Cruelty, the player's crits on
+  the player's Shadow Lashes 2 s longer, and the status that holds them with them, a crack's kill on their last tick
+  or after it too, at most to twice their own time from the cast. With Cruelty, the player's crits on
   Exposed foes deal 1.1 times. With Overload, every foe the player Charges, by any means, is Exposed too.
 
 The numbers are an Art's at level 5.
 
 | Spell | What the room does | Numbers | Core |
 |---|---|---|---|
-| Tempest | Its caster is held aloft (the status Tempest) for its time, its storm riding their raised right hand at the shoulder 1.2 m up. An orb leaves the hand at once and on each half second's beat after, the beat the caster's own: a recast's first orb leaves a beat after the last of the Tempest it replaces, and a beat that finds them staggered or Charged passes unused. Each tick an orb makes for the living foe nearest the line from the caster's hand along where they aim now (to the crosshair's point each input carries, if it is within 30 m of the hand and ahead of the look, else 30 m along the look, its pitch held within straight up or down), within 4 m of the line, ahead, and within 30 m of the hand, else for the point aimed at; it turns after it as it flies, and is spent on the first foe it touches, on reaching a point with no foe, or once it has flown 30 m | 8 s, an orb every 0.5 s, 30 m, 18 m/s, 6 rad/s, 20 damage | Pursuit: an orb every 0.4 s |
+| Tempest | Its caster is held aloft (the status Tempest) for its time, its storm riding their raised right hand at the shoulder 1.2 m up. An orb leaves the hand at once and on each half second's beat after, the beat the caster's own: a recast's first orb leaves a beat after the last of the Tempest it replaces, and a beat that finds them staggered or Charged passes unused. Each tick an orb makes for the living foe nearest the line from the caster's hand along where they aim now (to the crosshair's point each input carries, if it is within 30 m of the hand and within 45 degrees of the look across the ground, else 30 m along the look, its pitch held within straight up or down), within 4 m of the line, ahead, and within 30 m of the hand, else for the point aimed at; it turns after it as it flies, and is spent on the first foe it touches that a spell strikes (flying on through a bell, a Watcher or a foe across a boss's ring), on reaching a point with no foe, or once it has flown 30 m | 8 s, an orb every 0.5 s, 30 m, 18 m/s, 6 rad/s, 20 damage | Pursuit: an orb every 0.4 s |
 | Quicken | Haste on the caster and every living player within reach | 12 m, Haste's 6 s | Gale: 18 m and 9 s. Momentum: Crit on the caster as long |
 | Arc Lash | Each foe within 7 m in a 70-degree cone along the aim is struck, then Charged | 16 damage, Charge by rank | Conduction: Charge 1.5 times as long. Overload: Exposed |
 | Sunwell | A ring riding at the caster's feet, ending with their fall. Each tick, every living player within reach is Linked, so it lingers 3 s after | 10 m, 12 s | Radiance: 13 m, 16 s |
