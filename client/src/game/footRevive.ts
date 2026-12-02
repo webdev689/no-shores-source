@@ -59,7 +59,7 @@ export function fallenNear(
  *  revive. */
 export function reviveUse(fallen: number, name: string, view: { x: number; y: number } | null = null): Use {
   const words = name ? `Hold to revive ${name}` : 'Hold to revive';
-  return { words, run: () => undefined, revive: fallen, ...(view && { at: [view.x, view.y] as const }) };
+  return { words, run: () => undefined, revive: fallen, holds: true, ...(view && { at: [view.x, view.y] as const }) };
 }
 
 /** E on foot over a fallen ally, where the player may use it (`able`): the revive's Use, and held, the fight's hold of

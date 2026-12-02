@@ -69,8 +69,9 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   place, and on a ledge or a wall its own Let go and Kick off. A tap on a weapon's row takes up that loadout, and on
   the drawn one puts it away. At the top: Menu, Map, Chat, Horse (a whistle, or getting down in the saddle) and Ship
   (the leave, held, its progress traced round its rim); fallen, Follow next under Respawn; a failed trip, Try again.
-  A tap on the use prompt (its cap "Tap", or "Hold" for a deed held, "Hold to search the crate") or within 70 px of
-  what it offers uses it, and a hold there gathers or opens.
+  A tap on the use prompt (its cap "Tap", or "Hold" for a deed done by holding, as the use itself says, `Use.holds`:
+  a gather, a chest or a search, a revive, cutting the flag, lighting or kindling a lamp, the reliquary, taking up a
+  piece) or within 70 px of what it offers uses it, and a hold there gathers or opens.
   Every use names where its thing stands (`Use.at`): a keeper, a door, a horse, a chest, a Breach's gate or way out,
   the Lodestone, an outpost's structure or piece, a held piece's ghost, a passage's lamp or mouth, a mast. Only what
   stands nowhere (Decorate, setting the borne Lodestone down) is used by its prompt alone, never by the player's figure.

@@ -10,7 +10,7 @@ import { letGo, placingStrip, startPlacing } from './decorPlacing.ts';
 import { guildRead, keepGuild } from './guildHeld.ts';
 import { PLOT_M, kindOf, tierName } from './outpostLaw.ts';
 import { decorPlaceOf, placeOf, socketOf } from './outpostPlaces.ts';
-import { tapsOn } from '../phoneRig.test.ts';
+import { capOn, tapsOn } from '../phoneRig.test.ts';
 
 // The page's window events, which the outpost listens on, are none under Node.
 Object.assign(globalThis, {
@@ -287,6 +287,8 @@ test('a piece is offered to take up only to the founder or an admin, held throug
   const take = here.uses(wellX + 1, wellY, () => undefined);
   assert.equal(take?.words, 'Take up the Well');
   assert.deepEqual(take?.at, [wellX, wellY], 'on a phone a tap on the piece takes it up');
+  assert.equal(capOn(take), 'Hold', "on a phone its cap says the finger's hold: taken up once held through");
+  assert.equal(capOn(here.uses(hornX, hornY, () => undefined)), 'Tap', 'a horn is sounded by a tap');
   take?.run();
   now += 400;
   assert.equal(here.uses(wellX, wellY, () => undefined, 0, true)?.held, 0.5, 'held half way');

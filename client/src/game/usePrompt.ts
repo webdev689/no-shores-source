@@ -10,6 +10,7 @@ import { announce } from '../ui/announce.ts';
 import type { Drawing, Float, Node } from '../ui/node.ts';
 import type { Box } from '../ui/quads.ts';
 import { edged, paintBox } from '../combat/barDraw.ts';
+import type { Use } from './footGear.ts';
 
 /** The prompt's id where it stands, low in the middle of the view: the use prompt's, or the leave held in its place. */
 export const PROMPT_ID = 'hud:prompt';
@@ -80,6 +81,7 @@ export class UsePrompt {
   private held: number | null = null;
   private idle = false;
   private under: string | null = null;
+  private holds = false;
 
   /** Whether a deed within reach is shown. */
   get showing(): boolean {
@@ -88,9 +90,16 @@ export class UsePrompt {
 
   /** Shows the deed within reach, or nothing, and how far E has been held for it (0 to 1), or null where it is not
    *  being held; `idle` words (a refusal, E doing nothing) without a key; `under` faint words beneath the deed; a new
-   *  deed is told aloud, as a status is. */
-  show(deed: string | null, held: number | null = null, idle = false, under: string | null = null): void {
+   *  deed is told aloud, as a status is; `holds` where the deed is done by holding Use through (`Use.holds`). */
+  show(
+    deed: string | null,
+    held: number | null = null,
+    idle = false,
+    under: string | null = null,
+    holds = false,
+  ): void {
     this.held = deed === null ? null : held;
+    this.holds = holds;
     this.idle = idle;
     this.under = deed === null ? null : under;
     if (deed === this.said) return;
@@ -98,12 +107,19 @@ export class UsePrompt {
     if (deed !== null) announce(under === null ? deed : `${deed}. ${under}`);
   }
 
+  /** Shows the use within reach (`using`, none where null) as Foot offers it, held as far as `held` (0 to 1; null
+   *  while not): its words, its refusal, its line under, and whether it is done by holding. */
+  showUse(using: Use | null, held: number | null): void {
+    if (!using) return this.show(null);
+    this.show(using.words, held, using.idle === true, using.under ?? null, using.holds === true);
+  }
+
   /** The prompt in a view `width` by `height` CSS pixels, standing taller where the fight's display takes its larger
    *  step; none while nothing is within reach. */
   node(view: { readonly width: number; readonly height: number }): Node | null {
     if (this.said === null) return null;
     return {
-      ...promptChip(this.said, this.held, this.idle ? null : capFor(this.said), this.under),
+      ...promptChip(this.said, this.held, this.idle ? null : capFor(this.holds), this.under),
       id: PROMPT_ID,
       float: promptFloat(view),
       // A phone's words wrap within its room (`promptOf`).
@@ -112,10 +128,9 @@ export class UsePrompt {
   }
 }
 
-/** Use's cap for `deed`: on a phone a deed its words say is held ("Hold to search the crate") wears Hold, as the
- *  finger must do it, not Use's Tap. */
-// shortcut: read from the deed's words, as Foot (588 lines) says no more; pass the use's hold once Foot is split.
-const capFor = (deed: string): string => (PHONE.on && /^Hold\b/.test(deed) ? 'Hold' : boundCap('use'));
+/** Use's cap for a deed: on a phone a deed done by holding (`holds`) wears Hold, as the finger must do it, not Use's
+ *  Tap. */
+const capFor = (holds: boolean): string => (PHONE.on && holds ? 'Hold' : boundCap('use'));
 
 /** A key's cap (`cap`, Use's unless given; none where null) and `deed` in the prompt's chip, `under` in faint words
  *  beneath the deed where given, the keycap ringed as far as it is `held` (0 to 1; null while not), for its caller to

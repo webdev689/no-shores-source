@@ -36,7 +36,7 @@ export function coloursUse(
   if (!goals || goals.cut || Math.hypot(x - goals.mast[0], y - goals.mast[1]) > CUT_REACH_M) return null;
   const hold = { kind: 'colours', index: 0, seconds: CUT_S, stands: flying } as const;
   const mast = [goals.mast[0], goals.mast[1]] as const;
-  return { words: 'Hold to cut their flag', run: () => ask({ kind: ASKS.cutColours }), hold, at: mast };
+  return { words: 'Hold to cut their flag', run: () => ask({ kind: ASKS.cutColours }), hold, holds: true, at: mast };
 }
 
 /** The glass over a deck's mast while its colours still fly there (`goals`), at a crown's height over the deck

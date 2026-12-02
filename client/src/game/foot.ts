@@ -483,8 +483,7 @@ export class Foot {
     // Use let go, as bound (a key, the pad's button, or the page's focus lost): a gather under way is let go of.
     if (!controls.held('use')) this.hold.release();
     const gathered = this.using?.held ?? this.hold.share(clock, able && !mounted, gearHeard);
-    const using = this.using;
-    this.prompt.show(using?.words ?? null, chosen.revive ?? gathered, using?.idle === true, using?.under ?? null);
+    this.prompt.showUse(this.using, chosen.revive ?? gathered);
     const held = gear?.gear;
     // The room leaves an Ammo box lying while the ammunition is full, whether a Ranged weapon is worn or not.
     const full = (held?.ammoShare ?? 1) >= 1;

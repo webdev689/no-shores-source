@@ -3,7 +3,9 @@
 // moved and lifted on a canvas the real input listens on. Shared by the tests of the phone's HUD, its gestures and its
 // feel, so each drives the input and the interface the game runs.
 import { Hud as FightHud } from '../combat/hud.ts';
-import { fakeRenderer } from '../combat/nodes.test.ts';
+import { fakeRenderer, wordsIn } from '../combat/nodes.test.ts';
+import { onPhone } from '../player/fingersForTests.ts';
+import { UsePrompt } from './usePrompt.ts';
 import { viewProjection } from '../editor/orbit.ts';
 import { abilityPictures } from '../player/artGlyphs.ts';
 import { KINDS, WORN } from '../player/gear.ts';
@@ -149,4 +151,19 @@ export function tapsOn(
   const taps = { thing: tap([x, y]), own: tap(own) };
   Object.assign(PHONE, was);
   return taps;
+}
+
+/** The cap a phone's use prompt wears for `using` as Foot shows it (`UsePrompt.showUse`), upright: "Hold" for a deed
+ *  done by holding, "Tap" for one tapped, and null for a refusal, which wears none. */
+export function capOn(using: Use | null): string | null {
+  let cap: string | null = null;
+  onPhone(() => {
+    const prompt = new UsePrompt();
+    prompt.showUse(using, null);
+    const node = prompt.node({ width: 390, height: 844 });
+    const first = node?.children?.[0];
+    // The chip's first child is the cap, null for a refusal.
+    cap = first ? (wordsIn(first)[0] ?? null) : null;
+  });
+  return cap;
 }

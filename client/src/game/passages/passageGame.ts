@@ -178,15 +178,17 @@ export class PassageGame {
       if (prompt.under === 'Not while its guard stands')
         return { words: prompt.under, run: () => undefined, idle: true, at: heldAt };
       const light = () => this.hold({ kind: ASKS.lightLamp }, ask);
-      return { words: prompt.deed, under: prompt.under, run: light, held: share, at: heldAt };
+      return { words: prompt.deed, under: prompt.under, run: light, held: share, holds: true, at: heldAt };
     }
     // A dead lamp lit already is used no more: a mouth beside it is.
     if (held && 'kindle' in held && !(((seen?.lit ?? 0) >> held.kindle) & 1)) {
       const kindle = { kind: ASKS.kindle, column: held.kindle };
-      return { words: 'Kindle the dead lamp', run: () => this.hold(kindle, ask), held: share, at: held.at };
+      const run = () => this.hold(kindle, ask);
+      return { words: 'Kindle the dead lamp', run, held: share, holds: true, at: held.at };
     }
     if (held && 'reliquary' in held && !(seen?.done ?? false)) {
-      return { words: 'Open the reliquary', run: () => this.hold({ kind: ASKS.open }, ask), held: share, at: held.at };
+      const run = () => this.hold({ kind: ASKS.open }, ask);
+      return { words: 'Open the reliquary', run, held: share, holds: true, at: held.at };
     }
     const mouth = onwardAt(plan, x, y);
     const to = mouth === null ? undefined : zone.web.zones.find((each) => each.number === plan.zone.onward[mouth]);
