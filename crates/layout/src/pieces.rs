@@ -155,6 +155,10 @@ pub fn build(kit: &mut Kit, area: &Area, toward: [f64; 2], seaward: [f64; 2]) {
         AreaKind::Cave => crate::pieces_land::cave(kit, area, toward),
         AreaKind::Hulks => crate::pieces_coast::hulks(kit, area, toward),
         AreaKind::Plot => plot(kit, area),
+        AreaKind::Quay => crate::pieces_harbour::quay(kit, area, seaward),
+        AreaKind::Wharf => crate::pieces_harbour::wharf(kit, area, seaward),
+        AreaKind::Stores => crate::pieces_harbour::stores(kit, area, toward),
+        AreaKind::Battery => crate::pieces_harbour::battery(kit, area, seaward),
         _ => {}
     }
 }

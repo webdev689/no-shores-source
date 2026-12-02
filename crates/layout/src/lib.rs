@@ -32,6 +32,7 @@ pub mod modules;
 pub mod paths;
 pub mod pieces;
 pub mod pieces_coast;
+pub mod pieces_harbour;
 pub mod pieces_land;
 pub mod plantings;
 pub mod resources;

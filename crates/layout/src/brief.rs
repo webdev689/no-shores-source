@@ -59,6 +59,15 @@ pub enum AreaKind {
     Plot,
     /// A Breach's gate: the hollow its opening is fought in, sunk in the land before a cliff and its sealed doorway.
     Breach,
+    /// A harbour's stone quay along the water, its bollards and the ship that lies at it: a brief with one lays its
+    /// areas in a harbour's frame (`areas::harbour_frame`).
+    Quay,
+    /// A harbour's timber wharf, its crane and the cargo waiting to go aboard.
+    Wharf,
+    /// A harbour's bonded stores: warehouses under guard, their cargo stacked before their doors.
+    Stores,
+    /// A harbour's battery: a stone bastion on the shore, its guns over the water.
+    Battery,
 }
 
 /// One area a brief asks for.

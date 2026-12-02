@@ -63,6 +63,8 @@ pub fn radius_of(kind: AreaKind, blocks: u8) -> f64 {
         AreaKind::Dock | AreaKind::Wreck | AreaKind::Shrine | AreaKind::Entrance | AreaKind::Gate => 40.0,
         AreaKind::Tower | AreaKind::Lighthouse | AreaKind::Cave => 30.0,
         AreaKind::Plot => PLOT_REACH_M,
+        AreaKind::Quay | AreaKind::Wharf | AreaKind::Stores => 34.0,
+        AreaKind::Battery => 30.0,
     }
 }
 
@@ -95,7 +97,8 @@ fn wants(kind: AreaKind, land: &Reading, radius: f64) -> Option<f64> {
     let flat = |most: f64| (1.0 - land.relief / most).max(0.0);
     let high = (land.prominence / 25.0).clamp(-1.0, 1.0);
     let edge_ok = land.inside >= radius * 0.85;
-    let wet_kind = matches!(kind, AreaKind::Dock | AreaKind::Wreck | AreaKind::Causeway);
+    let wet_kind =
+        matches!(kind, AreaKind::Dock | AreaKind::Wreck | AreaKind::Causeway | AreaKind::Quay | AreaKind::Wharf);
     if !edge_ok || !(land.dry || wet_kind) {
         return None;
     }
@@ -123,6 +126,10 @@ fn wants(kind: AreaKind, land: &Reading, radius: f64) -> Option<f64> {
         AreaKind::Plot => flat(4.0) * 0.8 + 0.2 * (1.0 - land.slope * 4.0).max(0.0),
         // A hollow: flat, and kept off ground higher than the land round it.
         AreaKind::Breach => flat(8.0) * 0.6 + (0.4 - high.max(0.0) * 0.4),
+        AreaKind::Quay | AreaKind::Wharf | AreaKind::Battery => {
+            bell(land.to_sea, 0.0, 40.0, 40.0) * 0.7 + flat(6.0) * 0.3
+        }
+        AreaKind::Stores => flat(8.0) * 0.7 + bell(land.to_sea, 40.0, 200.0, 200.0) * 0.3,
     };
     (score > 0.0).then_some(score)
 }
@@ -131,7 +138,7 @@ fn wants(kind: AreaKind, land: &Reading, radius: f64) -> Option<f64> {
 fn seats(kind: AreaKind, land: &Reading) -> bool {
     match kind {
         AreaKind::Quarry | AreaKind::Cave => land.slope < 1.4,
-        AreaKind::Dock | AreaKind::Wreck | AreaKind::Causeway => true,
+        AreaKind::Dock | AreaKind::Wreck | AreaKind::Causeway | AreaKind::Quay | AreaKind::Wharf => true,
         _ => land.slope < 0.35,
     }
 }
@@ -270,7 +277,8 @@ fn reached_from(field: &Field, from: [f64; 2]) -> Vec<bool> {
 /// Places a brief's areas, and how many blocks each stands (0 for an area of no blocks). A patrol area's landing comes
 /// first, on the seaward side, then a gate at the edge toward each instance it leads to, then the brief's other areas;
 /// an outpost site's landing too, then its plot near it.
-/// An instance's entrance comes first, at the edge toward its patrol area, and each later area lies further on.
+/// An instance's entrance comes first, at the edge toward its patrol area, and each later area lies further on; a
+/// harbour's areas stand in its frame (`harbour_frame`).
 pub(crate) fn place_areas(
     node: &Node,
     field: &Field,
@@ -322,6 +330,8 @@ pub(crate) fn place_areas(
                 if brief_area.kind == AreaKind::Plot { &near_landing } else { &|_| 0.0 };
             put(&mut areas, brief_area.kind, &brief_area.name, brief_area.blocks.unwrap_or(1), None, pull);
         }
+    } else if let Some(framed) = harbour_frame(node, field, brief) {
+        return framed;
     } else {
         let entrance = brief.areas.iter().find(|area| area.kind == AreaKind::Entrance);
         // One its region gives no patrol area is landed at from the sea, so its way in lies on its seaward side.
@@ -340,6 +350,72 @@ pub(crate) fn place_areas(
         }
     }
     (areas, wanted)
+}
+
+/// Where each of a harbour's areas stands in its frame: how far along the shore from the quay, as a share of the
+/// shore's width (to the right of it positive, looking out to sea), and how far in from the water, metres or (past 1)
+/// as a share of the claim's depth inland. Its quay, wharf and battery stand at the water; its stores, yard and gate
+/// behind them, so the way through it runs down to the water from the gate and along the shore.
+fn frame_of(kind: AreaKind) -> Option<(f64, f64)> {
+    match kind {
+        AreaKind::Quay => Some((0.0, 14.0)),
+        AreaKind::Wharf => Some((-0.3, 24.0)),
+        AreaKind::Battery => Some((0.3, 28.0)),
+        AreaKind::Stores => Some((-0.18, -0.3)),
+        AreaKind::Camp => Some((0.08, -0.52)),
+        AreaKind::Entrance => Some((0.0, -0.9)),
+        _ => None,
+    }
+}
+
+/// A harbour instance's areas, laid in its frame (`frame_of`) from its shore, not scored: the quay where the shore
+/// meets the claim's seaward edge, the rest along the shore and inland from it. None for a brief with no quay, a claim
+/// with no way to the sea, or an area its frame puts outside the claim (or inland too near its edge), which leaves the
+/// areas to be scored.
+fn harbour_frame(node: &Node, field: &Field, brief: &Brief) -> Option<(Vec<Area>, Vec<u8>)> {
+    let seaward = field.seaward;
+    if !brief.areas.iter().any(|area| area.kind == AreaKind::Quay) || seaward == [0.0, 0.0] {
+        return None;
+    }
+    let inside = |at: [f64; 2]| field.inside[field.nearest(at[0], at[1])];
+    let march = |from: [f64; 2], way: [f64; 2]| {
+        let steps =
+            (1..400).map(|step| [from[0] + way[0] * f64::from(step) * 4.0, from[1] + way[1] * f64::from(step) * 4.0]);
+        steps.take_while(|&at| inside(at) > 0.0).last().unwrap_or(from)
+    };
+    let (inland, along) = ([-seaward[0], -seaward[1]], [-seaward[1], seaward[0]]);
+    let shore = march(crate::middle_of(node), seaward);
+    let depth = distance(shore, march(shore, inland));
+    let row = [shore[0] + inland[0] * 22.0, shore[1] + inland[1] * 22.0];
+    let (west, east) = (march(row, [-along[0], -along[1]]), march(row, along));
+    let width = distance(west, east);
+    let middle = [(west[0] + east[0]) / 2.0, (west[1] + east[1]) / 2.0];
+    let base = [middle[0] - inland[0] * 22.0, middle[1] - inland[1] * 22.0];
+    let mut areas = Vec::new();
+    for brief_area in &brief.areas {
+        let (share, inward) = frame_of(brief_area.kind)?;
+        let inward = if inward < 0.0 { -inward * depth } else { inward };
+        let at = [
+            base[0] + along[0] * share * width + inland[0] * inward,
+            base[1] + along[1] * share * width + inland[1] * inward,
+        ];
+        let radius = radius_of(brief_area.kind, 0);
+        // At the water an area reaches past the claim's seaward edge, as a quay does; inland it stands within it.
+        let least = if inward < radius { 4.0 } else { radius * 0.5 };
+        if inside(at) < least {
+            return None;
+        }
+        areas.push(Area {
+            kind: brief_area.kind,
+            name: brief_area.name.clone(),
+            at,
+            radius,
+            leads_to: None,
+            crosses: false,
+        });
+    }
+    let wanted = areas.iter().map(|area| if compose::stands_blocks(area.kind) { 1 } else { 0 }).collect();
+    Some((areas, wanted))
 }
 
 #[cfg(test)]

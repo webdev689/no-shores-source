@@ -39,6 +39,9 @@ const fn settled(kind: AreaKind) -> bool {
             | AreaKind::Camp
             | AreaKind::Dock
             | AreaKind::Mill
+            | AreaKind::Quay
+            | AreaKind::Wharf
+            | AreaKind::Stores
     )
 }
 

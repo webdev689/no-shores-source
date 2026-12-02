@@ -77,6 +77,10 @@ pub struct Seating {
     /// a whole.
     #[serde(skip)]
     pub bridges: Vec<[f64; 5]>,
+    /// Where a harbour's ships lie, each its middle and the bearing her bow points (radians clockwise from north): the
+    /// first at its quay, the rest at anchor off it (`pieces_harbour`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub moorings: Vec<[f64; 3]>,
 }
 
 /// A block a layout stood: its name, its middle and its quarter turns.
