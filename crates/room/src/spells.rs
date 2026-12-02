@@ -111,7 +111,8 @@ pub(crate) struct Spells {
 }
 
 /// A spell as every player sees it: its number, its kind (1 Tempest to 9 Vanish's veil, 10 a Tempest's orb, 11 a lash's
-/// crack), its caster, its Art, where it is, where it heads (a Dawnflare's end, Arc Lash's or a crack's reach ahead),
+/// crack), its caster, its Art, where it is, where it heads (a Dawnflare's end, Arc Lash's or a crack's reach ahead, an
+/// orb's place a second on at its velocity, so the page can steer its player's own on),
 /// the foe it seeks or the struck foe nearest a crack's aim, the ticks it has lasted of its life, and how far it
 /// reaches (a ring's or a well's radius, a cone's or a crack's length).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -151,7 +152,12 @@ fn turned(way: [f64; 3], wanted: [f64; 3], most: f64) -> [f64; 3] {
 
 /// A point moved a tick at `velocity`.
 fn moved(at: [f64; 3], velocity: [f64; 3]) -> [f64; 3] {
-    [0, 1, 2].map(|axis| at[axis] + velocity[axis] * TICK_SECONDS)
+    moved_by(at, velocity, TICK_SECONDS)
+}
+
+/// A point moved `seconds` at `velocity`.
+fn moved_by(at: [f64; 3], velocity: [f64; 3], seconds: f64) -> [f64; 3] {
+    [0, 1, 2].map(|axis| at[axis] + velocity[axis] * seconds)
 }
 
 /// Whether a point flying through the room strikes a fighter's body.
@@ -180,7 +186,7 @@ impl Room {
             caster: spell.caster,
             art: spell.art,
             at: spell.at,
-            heads: spell.heads,
+            heads: if spell.kind == ORB { Some(moved_by(spell.at, spell.velocity, 1.0)) } else { spell.heads },
             seeks: spell.seeks,
             age: spell.age,
             life: spell.life,
@@ -440,4 +446,4 @@ mod spell_steps;
 
 #[path = "animas.rs"]
 mod animas;
-pub use animas::Aimed;
+pub use animas::{Aimed, OrbFlight, raised_hand, steer_orb};

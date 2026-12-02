@@ -11,6 +11,7 @@ use combat::sight::{bearing, off};
 use combat::status::Given;
 use combat::{Fighter, Status, ticks};
 use core::f64::consts::FRAC_PI_4;
+use gear::arts::SpellDef;
 use movement::TICK_SECONDS;
 
 /// An orb seeks the living foe nearest the line its caster aims along, within this of it (metres).
@@ -56,24 +57,35 @@ pub(crate) fn animas_of(spells: &[Spell]) -> impl Iterator<Item = PlayerId> + '_
 }
 
 /// A point in a fighter's body space laid in the world: `[right, ahead, up]` from its feet, facing its aim.
-fn in_body(fighter: &Fighter, [right, ahead, up]: [f64; 3]) -> [f64; 3] {
-    let feet = feet_of(fighter);
-    let [east, south] = [libm::sin(fighter.aim), -libm::cos(fighter.aim)];
+fn in_body(fighter: &Fighter, offset: [f64; 3]) -> [f64; 3] {
+    body_point(feet_of(fighter), fighter.aim, offset)
+}
+
+/// `[right, ahead, up]` from `feet`, facing `look` (radians, clockwise from north).
+fn body_point(feet: [f64; 3], look: f64, [right, ahead, up]: [f64; 3]) -> [f64; 3] {
+    let [east, south] = [libm::sin(look), -libm::cos(look)];
     [feet[0] + east * ahead - south * right, feet[1] + south * ahead + east * right, feet[2] + up]
 }
 
 /// The raised hand of a fighter hovering `lift` metres up: at its shoulder's height, right of it and ahead along
 /// its aim.
 pub(crate) fn hand_of(fighter: &Fighter, lift: f64) -> [f64; 3] {
+    raised_hand(feet_of(fighter), fighter.aim, lift)
+}
+
+/// The raised hand of a caster whose feet stand at `feet`, looking along `look` and hovering `lift` metres up: what
+/// an orb steers from, the room's and the page's alike.
+#[must_use]
+pub fn raised_hand(feet: [f64; 3], look: f64, lift: f64) -> [f64; 3] {
     let [right, ahead, up] = RAISED_HAND;
-    in_body(fighter, [right, ahead, up + lift])
+    body_point(feet, look, [right, ahead, up + lift])
 }
 
 /// The point `from` aims at within `reach`: the crosshair's mark if it named one within `reach` of `from` and within
 /// `MARK_ARC` of the look across the ground, else the point `reach` along the look.
-fn aim_point(from: [f64; 3], fighter: &Fighter, aimed: Aimed, reach: f64) -> [f64; 3] {
-    let [east, south] = [libm::sin(fighter.aim), -libm::cos(fighter.aim)];
-    let near_look = |mark: &[f64; 3]| off(fighter.aim, bearing([from[0], from[1]], [mark[0], mark[1]])) <= MARK_ARC;
+fn aim_point(from: [f64; 3], look: f64, aimed: Aimed, reach: f64) -> [f64; 3] {
+    let [east, south] = [libm::sin(look), -libm::cos(look)];
+    let near_look = |mark: &[f64; 3]| off(look, bearing([from[0], from[1]], [mark[0], mark[1]])) <= MARK_ARC;
     if let Some(mark) = aimed.mark.filter(|mark| distance(from, *mark) <= reach && near_look(mark)) {
         return mark;
     }
@@ -89,6 +101,54 @@ fn off_line(point: [f64; 3], from: [f64; 3], to: [f64; 3]) -> (f64, bool) {
     let along = (offset[0] * way[0] + offset[1] * way[1] + offset[2] * way[2]).clamp(0.0, distance(from, to));
     let near = [0, 1, 2].map(|axis| from[axis] + way[axis] * along);
     (distance(point, near), along > 0.0)
+}
+
+/// The foe nearest the line from `from` to `to` among `foes` (each with its chest), within `near` of it and ahead,
+/// within `reach` of `from`, and one `reaches` lets through (asked only of those near the line, the costlier test).
+fn nearest_line(
+    from: [f64; 3],
+    to: [f64; 3],
+    (near, reach): (f64, f64),
+    foes: impl IntoIterator<Item = (FighterId, [f64; 3])>,
+    reaches: impl Fn(FighterId) -> bool,
+) -> Option<(FighterId, [f64; 3])> {
+    let close = foes.into_iter().filter_map(|(id, chest)| {
+        let (apart, ahead) = off_line(chest, from, to);
+        let near_line = ahead && apart <= near && distance(from, chest) <= reach;
+        (near_line && reaches(id)).then_some((id, chest, apart))
+    });
+    close.min_by(|first, second| first.2.total_cmp(&second.2)).map(|(id, chest, _)| (id, chest))
+}
+
+/// A Tempest's orb in flight, as its steering sees it: where it is, its velocity (m/s), and the foe it makes for.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct OrbFlight {
+    pub at: [f64; 3],
+    pub velocity: [f64; 3],
+    pub seeks: Option<FighterId>,
+}
+
+/// A tick of an orb's flight, the room's rule for it wherever it runs: turned, as fast as `def` lets it, toward the
+/// foe among `foes` (each with its chest, every one its spells may strike) nearest the line its caster aims along from
+/// `hand` (looking along `look`, aiming as `aimed` says), or else the point they aim at, and moved on. None: spent on
+/// reaching that point with no foe to seek. What it touches on the way is the room's to judge (`step_orb`).
+#[must_use]
+pub fn steer_orb(
+    orb: OrbFlight,
+    (hand, look, aimed): ([f64; 3], f64, Aimed),
+    def: &SpellDef,
+    foes: impl IntoIterator<Item = (FighterId, [f64; 3])>,
+    reaches: impl Fn(FighterId) -> bool,
+) -> Option<OrbFlight> {
+    let aimed_at = aim_point(hand, look, aimed, def.reach);
+    let seeks = nearest_line(hand, aimed_at, (SEEK_NEAR_AIM, def.reach), foes, reaches);
+    let target = seeks.map_or(aimed_at, |(_, at)| at);
+    if seeks.is_none() && distance(orb.at, target) <= AIM_REACHED {
+        return None;
+    }
+    let way = turned(toward([0.0; 3], orb.velocity), toward(orb.at, target), def.turn_per_s * TICK_SECONDS);
+    let velocity = way.map(|part| part * def.speed);
+    Some(OrbFlight { at: moved(orb.at, velocity), velocity, seeks: seeks.map(|(id, _)| id) })
 }
 
 impl Room {
@@ -174,7 +234,7 @@ impl Room {
         }
         let aimed = self.players.get(&storm.caster).map_or_else(Aimed::default, |found| found.casting.aimed);
         let sought = self.orb_seeks(storm.at, caster, aimed, def.reach);
-        let target = sought.map_or_else(|| aim_point(storm.at, caster, aimed, def.reach), |(_, at)| at);
+        let target = sought.map_or_else(|| aim_point(storm.at, caster.aim, aimed, def.reach), |(_, at)| at);
         // An orb flies its reach at most, however it curves.
         let life = ticks(def.reach / def.speed.max(1.0));
         let velocity = toward(storm.at, target).map(|part| part * def.speed);
@@ -187,7 +247,7 @@ impl Room {
     /// The foe an orb from `from` makes for, with its chest: the living one nearest the line its caster aims along,
     /// within `SEEK_NEAR_AIM` of it and ahead.
     fn orb_seeks(&self, from: [f64; 3], caster: &Fighter, aimed: Aimed, reach: f64) -> Option<(FighterId, [f64; 3])> {
-        self.sought_along(from, aim_point(from, caster, aimed, reach), SEEK_NEAR_AIM, reach)
+        self.sought_along(from, aim_point(from, caster.aim, aimed, reach), SEEK_NEAR_AIM, reach)
     }
 
     /// The living foe of a faction a seeking spell from `from` makes for, with its chest: the one nearest the line on
@@ -200,15 +260,19 @@ impl Room {
         near: f64,
         reach: f64,
     ) -> Option<(FighterId, [f64; 3])> {
+        nearest_line(from, to, (near, reach), self.seekable(), |id| self.seen_across_ring(from, id, reach))
+    }
+
+    /// Every foe a player's seeking spell may make for, with its chest: living, of a faction, and none the Arts pass by
+    /// (`arts_pass_by`) nor one the room keeps untouched.
+    fn seekable(&self) -> impl Iterator<Item = (FighterId, [f64; 3])> + '_ {
         let sought = |id: FighterId, foe: &Fighter| enemy(foe) && !self.arts_pass_by(id) && !self.untouched(id);
-        let close = self.foes.iter().filter(|(id, foe)| sought(**id, &foe.fighter)).filter_map(|(id, foe)| {
-            let chest = foe.fighter.chest();
-            let (apart, ahead) = off_line(chest, from, to);
-            // The cheap test first: only a foe near the line is looked for across a boss's ring.
-            let near_line = ahead && apart <= near && distance(from, chest) <= reach;
-            (near_line && self.reaches(from, &foe.fighter.body, reach, f64::INFINITY)).then_some((*id, chest, apart))
-        });
-        close.min_by(|first, second| first.2.total_cmp(&second.2)).map(|(id, chest, _)| (id, chest))
+        self.foes.iter().filter(move |(id, foe)| sought(**id, &foe.fighter)).map(|(id, foe)| (*id, foe.fighter.chest()))
+    }
+
+    /// Whether foe `id` stands within `reach` of `from` with no boss's ring between them.
+    fn seen_across_ring(&self, from: [f64; 3], id: FighterId, reach: f64) -> bool {
+        self.foes.get(&id).is_some_and(|foe| self.reaches(from, &foe.fighter.body, reach, f64::INFINITY))
     }
 
     /// An orb: turning, as fast as it may, toward the foe nearest where its caster aims now (along the line from their
@@ -218,15 +282,10 @@ impl Room {
         let def = orb.def;
         let aimed = self.players.get(&orb.caster).map_or_else(Aimed::default, |found| found.casting.aimed);
         let hand = hand_of(caster, if combat::anima::aloft(caster) { def.hover_m } else { 0.0 });
-        let seeks = self.orb_seeks(hand, caster, aimed, def.reach);
-        let target = seeks.map_or_else(|| aim_point(hand, caster, aimed, def.reach), |(_, at)| at);
-        orb.seeks = seeks.map(|(id, _)| id);
-        if orb.seeks.is_none() && distance(orb.at, target) <= AIM_REACHED {
-            return None;
-        }
-        let way = turned(toward([0.0; 3], orb.velocity), toward(orb.at, target), def.turn_per_s * TICK_SECONDS);
-        orb.velocity = way.map(|part| part * def.speed);
-        orb.at = moved(orb.at, orb.velocity);
+        let flight = OrbFlight { at: orb.at, velocity: orb.velocity, seeks: orb.seeks };
+        let reaches = |id| self.seen_across_ring(hand, id, def.reach);
+        let flown = steer_orb(flight, (hand, caster.aim, aimed), def, self.seekable(), reaches)?;
+        (orb.at, orb.velocity, orb.seeks) = (flown.at, flown.velocity, flown.seeks);
         if self.break_at(orb.caster, orb.at, super::STRIKE_REACH) {
             return None;
         }

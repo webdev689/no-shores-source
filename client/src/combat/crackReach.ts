@@ -23,20 +23,27 @@ export interface CrackField {
   readonly spared: ReadonlySet<number>;
 }
 
+/** Whether a player's spell cast from `from` may strike the foe `id` standing at `stands`: a living foe of the foes'
+ *  side, none the room's spells pass by (a deck's crew who gave up, a Breach's bells and Watchers, any across a boss's
+ *  ring from `from`). */
+export function spellsStrike(field: CrackField, id: number, from: Point, stands: Point): boolean {
+  const kept = field.foes.get(id);
+  const view = kept?.view;
+  if (!kept || !view || view.side !== 'foes' || view.action.kind === 'dead') return false;
+  const ring = field.bossRing;
+  const inRing = (x: number, y: number) => !!ring && Math.hypot(x - ring[0], y - ring[1]) <= ring[2];
+  const passed = field.inBreach && (kept.type === BREACH_BELL || kept.type === BREACH_WATCHER);
+  return !passed && !field.spared.has(id) && inRing(stands[0], stands[1]) === inRing(from[0], from[1]);
+}
+
 /** How far off the aim `aim` of a crack from `feet` the foe `id` standing at `stands` is (radians), if the crack
  *  strikes it: a living foe of the foes' side, within the lash's reach and height and inside its cone, none the room's
  *  spells pass by (a deck's crew who gave up, a Breach's bells and Watchers, any across a boss's ring from the
  *  caster). */
 export function crackOff(field: CrackField, feet: Point, aim: number, id: number, stands: Point): number | null {
   const [east, south] = [stands[0] - feet[0], stands[1] - feet[1]];
-  const kept = field.foes.get(id);
-  const view = kept?.view;
   const across = Math.hypot(east, south) > LASH_REACH_M || Math.abs(stands[2] - feet[2]) > CRACK_HEIGHT_M;
-  if (across || !kept || !view || view.side !== 'foes' || view.action.kind === 'dead') return null;
-  const ring = field.bossRing;
-  const inRing = (x: number, y: number) => !!ring && Math.hypot(x - ring[0], y - ring[1]) <= ring[2];
-  const passed = field.inBreach && (kept.type === BREACH_BELL || kept.type === BREACH_WATCHER);
-  if (passed || field.spared.has(id) || inRing(stands[0], stands[1]) !== inRing(feet[0], feet[1])) return null;
+  if (across || !spellsStrike(field, id, feet, stands)) return null;
   const turn = Math.atan2(east, -south) - aim;
   const off = Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn)));
   return off <= LASH_HALF_CONE ? off : null;

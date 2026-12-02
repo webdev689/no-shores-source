@@ -116,6 +116,7 @@ change. How it all works now is in [[Arts]], [[First Person]] and [[Sprite Forge
 | The Sunwell for its caster | A warm pool of Blaze light lies at the caster's feet while the Sunwell is out, and through their own eyes a faint gold edge shows along the top of the view, the sun's side, while they are Linked |
 | Near the eye | Through the player's own eyes a kill's stars and a crack's star and sparks within 6 m are drawn at four tenths of their size, as the release holds its sparks back near the eye |
 | The worn weapons | While Tempest or the Shadow Lashes are out the worn weapons are not drawn on the figure, on every page, and come back as the Anima ends |
+| The player's own orbs | They follow the aim as the page predicts it: each is stepped on the page by the room's own rule from the room's last word, a tick for each input the room has not taken, and eased into each new word; others' orbs stay as the room sends them |
 
 Replaces in part [[Arts and Loadouts as Claude Shapes Them]] (the three Animas' rows, Pursuit, Hunger and Dread)
 and the calls of [[Each House's Lore Book Tells Its Art's Origin]] on the hounds, the first Sunwell and the first

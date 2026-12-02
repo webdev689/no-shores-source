@@ -43,6 +43,7 @@ import {
 } from './spellPlaces.ts';
 import { GLINTS, Laid, STAR, billboard } from './spellPixels.ts';
 import { crackOff } from './crackReach.ts';
+import { OwnOrbs } from './ownOrbs.ts';
 
 /** The sparks a Charged foe throws a second. */
 const CRACKLE_SPARKS = 24;
@@ -244,6 +245,7 @@ export class SpellLooks {
   private readonly random: () => number;
   private readonly shown = new Map<number, Shown>();
   private readonly glides = new Glides();
+  private readonly ownOrbs = new OwnOrbs();
   private readonly trails = new Tails();
   private readonly lands = new Lands();
   private readonly anima = new AnimaMoments();
@@ -464,9 +466,13 @@ export class SpellLooks {
     const { lands } = this;
     const present = new Set<number>();
     const frameTicks = frame.seconds / TICK_S;
-    for (const spell of this.withOwn(fight, frame)) {
-      present.add(spell.id);
-      const place = this.glides.follow(spell.id, spell.at, fight.roomTick, frameTicks);
+    for (const said of this.withOwn(fight, frame)) {
+      present.add(said.id);
+      // The player's own orbs fly, and seek, as the page foresees them; every other spell glides between the room's
+      // words.
+      const foreseen = this.ownOrbs.place(fight, said, frame.seconds);
+      const spell = foreseen ? { ...said, seeks: foreseen.seeks } : said;
+      const place = foreseen?.at ?? this.glides.follow(spell.id, spell.at, fight.roomTick, frameTicks);
       const caster = frame.players.find((player) => player.id === spell.caster);
       let shown = this.shown.get(spell.id);
       const first = !shown;
@@ -511,6 +517,7 @@ export class SpellLooks {
       this.shown.delete(id);
     }
     this.glides.keep(present);
+    this.ownOrbs.keep(present);
     this.trails.keep(present);
     for (const hit of this.hits) {
       const foe = frame.foes.find((one) => one.id === hit.defender);
