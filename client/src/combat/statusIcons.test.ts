@@ -173,5 +173,5 @@ test("over an Anima's last 2 s its glyph in the buff row pulses; another status'
     );
   assert.deepEqual(opacities('lashes', 400), new Set([undefined]), 'steady with time to spare');
   assert.ok(opacities('lashes', 110).size > 1, 'pulsing at its end');
-  assert.deepEqual(opacities('haste', 110), new Set([undefined]), 'Haste ends unmarked, as it did');
+  assert.deepEqual(opacities('haste', 110), new Set([undefined]), 'Haste ends unmarked');
 });

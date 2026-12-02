@@ -18,7 +18,7 @@ import {
   intentOf,
   trimmed,
 } from '../rules/fighters.ts';
-import { type TakesHold, crackDamage, crackLands, heldBy } from './animaHold.ts';
+import { TAKES_HOLD, type TakesHold, crackDamage, crackLands, heldBy } from './animaHold.ts';
 import { crackFoes } from './crackReach.ts';
 import { OwnAnima } from './ownAnima.ts';
 import { ACTION_AT, ARMS_AT, BLOWS_AT, MISSED_PARRY_AT } from '../rules/fighters.ts';
@@ -246,10 +246,13 @@ export class Fighting {
    *  time left of the player's own Anima while it goes with them. */
   get abilities(): AbilityState | null {
     const spell = this.ownAnima();
-    // Out as the room's snapshots hold it, or from the release the page foresees before their word comes.
-    const out = spell
-      ? { left: spell.life - spell.age, life: spell.life }
-      : this.anima.foreseenOut(this.roomTick + this.ahead);
+    // Out as the room's snapshots hold it, or from the release the page foresees before their word comes. One that
+    // holds the hands counts down by its status on the predicted fighter, which runs a round trip ahead of the
+    // snapshot's spell: the snapshot's would jump back up as it takes over.
+    const held = Math.max(this.own?.statuses?.tempest ?? 0, this.own?.statuses?.lashes ?? 0);
+    const counted = spell && (TAKES_HOLD.has(spell.kind) ? held : spell.life - spell.age);
+    const seen = spell && { left: counted ?? 0, life: spell.life };
+    const out = seen ?? this.anima.foreseenOut(this.roomTick + this.ahead);
     // The room charges no Anima while one is out: it runs on from the last one's end.
     const state = abilitiesAt(this.artsTaken, this.artsAt, this.roomTick, this.anima.ended);
     if (!state || out === null) return state;

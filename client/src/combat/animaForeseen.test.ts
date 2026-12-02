@@ -107,6 +107,13 @@ test('the bar drains its Anima from the release the page foresees, not a round t
   assert.ok(leftS !== undefined && leftS > 4.7 && leftS <= 4.8, `${leftS} s left`);
 });
 
+test("the bar's seconds left count down without a jump as the room's word on the Anima takes over", () => {
+  const left = barAfterTempest().flatMap((each) => (each.leftS === undefined ? [] : [each.leftS]));
+  const rises = left.flatMap((seconds, index) => (index > 0 && seconds > (left[index - 1] ?? 0) + 0.05 ? [index] : []));
+  assert.ok(left.length > 200, 'out for its time');
+  assert.deepEqual(rises, [], 'never rising, which the bar would take for Dread');
+});
+
 test('after an Anima ends the bar charges it again only from its end, as the room does', () => {
   const bar = barAfterTempest();
   const ended = bar.findIndex((each, index) => index > 0 && !each.storm && bar[index - 1]?.storm === true);

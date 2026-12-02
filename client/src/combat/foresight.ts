@@ -12,14 +12,19 @@ const KEPT_MOST = 256;
 
 export class Foresight {
   private foreseen: FightEvent[] = [];
-  private awaited: { readonly defender: number; readonly stroke: number; readonly tick: number }[] = [];
+  private awaited: {
+    readonly defender: number;
+    readonly stroke: number;
+    readonly tick: number;
+    readonly how: number;
+  }[] = [];
 
   /** Keeps `hits` of `player`'s swing, foreseen on a tick expected at room tick `tick`; whether any were. */
   foresee(hits: readonly ForeseenHit[], player: number, tick: number): boolean {
     for (const { defender, damage, stroke, crit } of hits) {
       const [kind, how, amount] = [EVENT.hit, HOW.swing, damage];
       this.foreseen.push({ tick: BigInt(tick), kind, how, striker: player, defender, amount, stroke, crit });
-      this.awaited.push({ defender, stroke, tick });
+      this.awaited.push({ defender, stroke, tick, how });
     }
     this.foreseen = this.foreseen.slice(-KEPT_MOST);
     return hits.length > 0;
@@ -41,7 +46,7 @@ export class Foresight {
         crack: true,
       };
       this.foreseen.push(event);
-      this.awaited.push({ defender, stroke: 0, tick });
+      this.awaited.push({ defender, stroke: 0, tick, how });
     }
     this.foreseen = this.foreseen.slice(-KEPT_MOST);
   }
@@ -49,7 +54,11 @@ export class Foresight {
   /** The room's `event`, marked felt if it is its word on a hit of `player`'s foreseen. */
   felt(event: FightEvent, player: number): FightEvent {
     if (event.kind !== EVENT.hit || event.striker !== player) return event;
-    const kept = this.awaited.findIndex((each) => each.defender === event.defender && each.stroke === event.stroke);
+    // A spell's word answers only a crack foreseen, never a swing's; a shot's (stroke 0 too) never a crack's.
+    const answers = (each: { readonly how: number }) => (each.how === HOW.spell) === (event.how === HOW.spell);
+    const kept = this.awaited.findIndex(
+      (each) => each.defender === event.defender && each.stroke === event.stroke && answers(each),
+    );
     if (kept < 0) return event;
     this.awaited.splice(kept, 1);
     return { ...event, felt: true };
