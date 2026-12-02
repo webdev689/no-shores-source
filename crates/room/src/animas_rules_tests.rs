@@ -493,36 +493,37 @@ fn no_mount_under_tempest_or_the_lashes_and_neither_released_for_a_rider() {
         crate::horses_tests::beside(&mut room, player);
         send(&mut room, player, Controls { mounted: true, ..Controls::default() }, CombatInput::default());
         assert!(!room.player(player).expect("in").mounted, "spell {spell}: no mounting while it is out");
-        // Mounted first, the cast is let go at its release.
-        let (mut room, player) = room_with_player();
-        room.none_kept(player);
-        crate::gear_tests::horsed(&mut room, player);
-        wearing(&mut room, player, art, &[]);
-        crate::horses_tests::beside(&mut room, player);
-        send(&mut room, player, Controls { mounted: true, ..Controls::default() }, CombatInput::default());
-        assert!(room.player(player).expect("in").mounted, "on horseback");
-        room.ask_cast(player, Some(crate::arts::Cast { spell, aim: None }));
-        for _ in 0..19 {
-            send(&mut room, player, Controls { mounted: true, ..Controls::default() }, CombatInput::default());
-        }
+        let (room, player) = asked_afoot_then_mounted(art, spell);
         assert!(seen(&room, spell).is_empty(), "spell {spell} not released for a rider");
         assert_eq!(room.player(player).expect("in").casting.anima, 1.0, "and it costs nothing");
     }
 }
 
-#[test]
-fn the_sunwell_is_cast_from_horseback_as_before() {
+/// A cast asked on foot through the input path, a horse mounted within its release: the room after its release.
+fn asked_afoot_then_mounted(art: u8, spell: u8) -> (Room, PlayerId) {
     let (mut room, player) = room_with_player();
     room.none_kept(player);
     crate::gear_tests::horsed(&mut room, player);
-    wearing(&mut room, player, 2, &[]);
+    wearing(&mut room, player, art, &[]);
     crate::horses_tests::beside(&mut room, player);
+    let sequence = room.player(player).expect("in").received + 1;
+    let cast = Some(crate::arts::Cast { spell, aim: None });
+    room.input(player, Input { sequence, cast, seen: room.clock(), ..Input::default() }).expect("taken");
+    room.tick();
+    assert!(room.player(player).expect("in").casting.releasing.is_some(), "spell {spell} asked on foot");
     send(&mut room, player, Controls { mounted: true, ..Controls::default() }, CombatInput::default());
-    room.ask_cast(player, Some(crate::arts::Cast { spell: SUNWELL, aim: None }));
-    for _ in 0..19 {
+    assert!(room.player(player).expect("in").mounted, "on horseback within the release");
+    for _ in 0..18 {
         send(&mut room, player, Controls { mounted: true, ..Controls::default() }, CombatInput::default());
     }
+    (room, player)
+}
+
+#[test]
+fn the_sunwell_asked_on_foot_is_cast_from_horseback_as_before() {
+    let (room, player) = asked_afoot_then_mounted(2, SUNWELL);
     assert_eq!(seen(&room, SUNWELL).len(), 1);
+    assert!(room.player(player).expect("in").casting.anima < 0.01, "and spent");
 }
 
 #[test]

@@ -48,7 +48,9 @@ pub fn reaches(striker: &Fighter, attack: &Attack, feet: [f64; 3], blocks: &[Blo
 }
 
 /// The fighters a swing's blow lands on, from `fighters` (`(id, fighter)`): those it reaches on another side, alive,
-/// the striker's soft-lock target first and then the nearest. None for a lash's crack, a spell the room judges.
+/// the striker's soft-lock target first and then the nearest. None for a lash's crack, a spell the room judges: one
+/// swung under the lashes, or a player's swing at the crack's own pace, which no weapon of theirs swings at, so a crack
+/// whose lashes end before its blow lands is still one.
 #[must_use]
 pub fn struck(
     striker_id: FighterId,
@@ -58,7 +60,8 @@ pub fn struck(
     blocks: &[Block],
     terrain: &dyn Terrain,
 ) -> Vec<FighterId> {
-    if crate::anima::lashing(striker) {
+    let crack_paced = striker.is_player() && (attack.strike, attack.end) == crate::anima::LASH_TICKS;
+    if crate::anima::lashing(striker) || crack_paced {
         return Vec::new();
     }
     let mut reached: Vec<(bool, f64, FighterId)> = fighters

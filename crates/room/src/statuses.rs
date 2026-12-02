@@ -3,7 +3,8 @@
 //! fighter keeps its own and runs them down as it steps (combat's `status`), so a browser predicting its player runs
 //! them down alike; the snapshot carries them to every browser.
 
-use crate::{PlayerId, Room};
+use crate::judging::How;
+use crate::{EventKind, PlayerId, Room};
 use combat::fighter::FighterId;
 use combat::status::{LINKED_HEAL, charge_ticks, crits, times};
 use combat::{Blow, Fighter, Status, Verdict, give};
@@ -60,14 +61,23 @@ impl Room {
         let slowed = self.heal_times();
         let players = self.players.iter_mut().map(|(id, found)| (*id, &mut found.fighter, slowed));
         let foes = self.foes.iter_mut().map(|(id, foe)| (*id, &mut foe.fighter, 1.0));
+        let mut told = Vec::new();
         for (id, fighter, times) in players.chain(foes).filter(|(_, fighter, _)| fighter.statuses.has(Status::Linked)) {
             let share = shares.get(&id).copied();
             if !fighter.dead() {
                 let heal = LINKED_HEAL * share.unwrap_or(1.0) * times;
+                let before = fighter.health;
                 fighter.health = (fighter.health + heal).min(fighter.health_max);
+                told.push((id, fighter.statuses.giver(Status::Linked).unwrap_or(id), fighter.health - before));
             }
             if let Some(share) = share {
                 self.spells.linked.insert(id, share);
+            }
+        }
+        // Each player it gives health to is told, as a spell's heal, so the page shows it.
+        for (id, giver, given) in told {
+            if given > 0.0 && self.players.contains_key(&id) {
+                self.tell(EventKind::Healed, Some(How::Spell), giver, id, given);
             }
         }
     }

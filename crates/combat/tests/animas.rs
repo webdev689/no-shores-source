@@ -143,3 +143,56 @@ fn a_guard_or_a_draw_begun_before_the_anima_ends_as_it_takes_hold_whatever_the_i
         assert!(!matches!(after.action, Action::Draw { .. }), "{status:?}: lowered: {:?}", after.action);
     }
 }
+
+#[test]
+fn a_quick_shot_or_an_aim_sent_from_rest_under_either_anima_is_neither_loosed_nor_drawn() {
+    for status in [Status::Tempest, Status::Lashes] {
+        let mut archer = player_at(0.0, 0.0);
+        archer.arms.ranged = Some(combat::Ranged::Bow);
+        let shot = asking(0.0, CombatInput { shoot: true, ..CombatInput::default() });
+        let (after, happenings) = run(held(&archer, status), shot, 20, None);
+        assert!(happenings.iter().all(|(_, happening)| !matches!(happening, Happening::Loosed(_))), "{status:?}");
+        assert!(!matches!(after.action, Action::Draw { .. }), "{status:?}: {:?}", after.action);
+        let aim = asking(0.0, CombatInput { aim: true, ..CombatInput::default() });
+        let (after, _) = run(held(&archer, status), aim, 20, None);
+        assert!(!matches!(after.action, Action::Draw { .. }), "{status:?}: not drawn: {:?}", after.action);
+        let (afoot, happenings) = run(archer, shot, 2, None);
+        assert!(happenings.iter().any(|(_, happening)| matches!(happening, Happening::Loosed(_))), "afoot: {afoot:?}");
+    }
+}
+
+#[test]
+fn no_players_weapon_pair_or_fists_swings_at_the_cracks_pace() {
+    for melee in 0..=8_u32 {
+        for ranged in 0..=5_u32 {
+            for off_hand in 0..=3_u32 {
+                let arms = combat::Arms::from_code(melee | ranged << 8 | off_hand << 16);
+                let fighter = combat::fighter::player(movement::standing(0.0, 0.0), arms);
+                assert_ne!(fighter.swing_ticks(), LASH_TICKS, "{arms:?}");
+            }
+        }
+    }
+}
+
+#[test]
+fn a_crack_whose_lashes_end_before_its_blow_strikes_no_one_by_the_weapons_sweep() {
+    let foe = foe_at(0.0, -1.5, core::f64::consts::PI);
+    let (_, happenings) = run(lashing(), swinging(0.0, Stroke::Down), LASH_TICKS.0 + 1, None);
+    let Some((_, Happening::Struck(attack))) = happenings.last() else { panic!("a crack: {happenings:?}") };
+    // The lashes gone by its blow, as a crack begun in their last ticks lands: still a crack, the room's to judge.
+    let after = player_at(0.0, 0.0);
+    assert!(struck(1, &after, attack, &[(1, after), (2, foe)], &[], &movement::Flat).is_empty());
+}
+
+#[test]
+fn under_the_lashes_the_soft_lock_turns_a_crack_to_a_foe_as_far_as_the_lash_reaches() {
+    let toward = 30.0_f64.to_radians();
+    let at = |metres: f64| Some([metres * libm::sin(toward), -metres * libm::cos(toward), 1.1]);
+    let turned = |fighter: Fighter, metres: f64| {
+        let (after, _) = run(fighter, swinging(0.0, Stroke::Down), LASH_TICKS.0 - 1, at(metres));
+        after.aim
+    };
+    assert!((turned(lashing(), 5.4) - toward).abs() < 1e-9, "a crack turns to a foe 5.4 m off");
+    assert!(turned(lashing(), 5.7).abs() < 1e-9, "not one past the lash's 5.5 m");
+    assert!(turned(player_at(0.0, 0.0), 5.4).abs() < 1e-9, "nor does a sword's swing, whose reach is shorter");
+}

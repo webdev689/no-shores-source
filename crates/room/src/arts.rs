@@ -165,9 +165,15 @@ impl Room {
         let unbounded: Vec<PlayerId> = self.players.keys().copied().filter(|id| self.unbounded(*id)).collect();
         // An Anima out charges no other until it ends, as a Super drains in Destiny.
         let out: Vec<PlayerId> = self.players.keys().copied().filter(|id| self.anima_out(*id)).collect();
+        let lent = std::mem::replace(&mut self.spells.lent, unbounded.iter().copied().collect());
         for (id, found) in &mut self.players {
             let Some(art) = found.character.worn_art() else { continue };
             let casting = &mut found.casting;
+            // A horde lent the Anima whole: ending with one out, it leaves the share empty, as that cast left it.
+            if lent.contains(id) && !unbounded.contains(id) && out.contains(id) {
+                casting.anima = 0.0;
+                (found.gear_changed, found.gear_urgent) = (true, true);
+            }
             // Unbounded, what a cast spent last tick is full again, its word sent at once (`steps_horde.rs`).
             if unbounded.contains(id) && (casting.anima < 1.0 || casting.tenets.iter().any(|tenet| *tenet < 1.0)) {
                 (casting.anima, casting.tenets) = (1.0, [1.0; 2]);
@@ -273,6 +279,8 @@ impl Room {
         if found.character.arts.worn != worn {
             found.casting =
                 Casting { anima: 0.0, tenets: [0.0, 0.0], releasing: None, hunting: false, ..found.casting };
+            // The story's Storm owed the Art it was given to, not the one worn now.
+            self.spells.owed.remove(&player);
         }
         0
     }
@@ -320,6 +328,9 @@ impl Room {
     }
 }
 
+#[cfg(test)]
+#[path = "animas_limits_tests.rs"]
+mod animas_limits_tests;
 #[cfg(test)]
 #[path = "animas_rules_tests.rs"]
 mod animas_rules_tests;

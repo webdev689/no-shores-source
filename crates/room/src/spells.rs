@@ -24,7 +24,7 @@ pub const CRACK: u8 = 11;
 const FLASH_TICKS: u32 = 30;
 /// How far behind the caster the Dawnflare sets out, so it strafes past them (metres).
 const FLARE_BEHIND: f64 = 3.0;
-/// How far past a body's side, and above and below it, an orb or a bolt strikes it (metres).
+/// How far past a body's side, and above and below it, an orb strikes it (metres).
 const STRIKE_REACH: f64 = 0.25;
 /// How far above or below its foe's feet a spell along the ground (a cone, a ring, a flight) still reaches it.
 pub(crate) const SPELL_HEIGHT: f64 = 2.0;
@@ -94,7 +94,8 @@ impl Spell {
 /// the casters with an Anima out as the spells began this tick's step, each Linked fighter's healing share from the
 /// Sunwell that Linked it, each account's Arts as it left, with the Art it wore and the tick it left
 /// (`arts::keep_casting`), the tick of each caster's last Tempest beat, the Shadow Lashes each crack under way was
-/// begun under (`animas.rs`), and the players the story's Storm owes a full Anima once theirs ends (`story.rs`).
+/// begun under (`animas.rs`), the players the story's Storm owes a full Anima once theirs ends (`story.rs`), and those
+/// a horde held their Art unbounded for last tick (`arts.rs`).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct Spells {
     pub list: Vec<Spell>,
@@ -106,6 +107,7 @@ pub(crate) struct Spells {
     pub beats: std::collections::BTreeMap<PlayerId, u64>,
     cracking: std::collections::BTreeMap<PlayerId, Spell>,
     pub owed: std::collections::BTreeSet<PlayerId>,
+    pub lent: std::collections::BTreeSet<PlayerId>,
 }
 
 /// A spell as every player sees it: its number, its kind (1 Tempest to 9 Vanish's veil, 10 a Tempest's orb, 11 a lash's
@@ -214,19 +216,21 @@ impl Room {
         living.filter(|(_, found)| near(&found.fighter.body)).map(|(id, _)| *id).collect()
     }
 
-    pub(crate) fn heal(&mut self, player: PlayerId, amount: f64) {
+    /// Heals a living player by `amount` as heals are slowed now: answers the health it gave.
+    pub(crate) fn heal(&mut self, player: PlayerId, amount: f64) -> f64 {
         let amount = amount * self.heal_times();
-        if let Some(found) = self.players.get_mut(&player).filter(|found| !found.fighter.dead()) {
-            let fighter = &mut found.fighter;
-            fighter.health = (fighter.health + amount).min(fighter.health_max);
-        }
+        let Some(found) = self.players.get_mut(&player).filter(|found| !found.fighter.dead()) else { return 0.0 };
+        let fighter = &mut found.fighter;
+        let before = fighter.health;
+        fighter.health = (fighter.health + amount).min(fighter.health_max);
+        fighter.health - before
     }
 
     /// A spell's blow on a living foe from `from`, `damage` before power: its share by its Art's level at the cast, in
     /// its Art's element, by the caster's best weapon's Attack, judged against the foe as it stands and settled as a
     /// weapon's blow is; none on a foe across a boss's ring from its caster. Answers the health it took.
     pub(crate) fn spell_strikes(&mut self, spell: &Spell, foe: FighterId, from: [f64; 3], damage: f64) -> Option<f64> {
-        if self.arts_pass_by(foe) || self.ring_parts_fighters(spell.caster, foe) {
+        if self.spell_passes_by(spell.caster, foe) {
             return None;
         }
         let found = self.players.get(&spell.caster)?;
@@ -260,6 +264,12 @@ impl Room {
             return None;
         }
         Some((then.health - self.foes.get(&foe).map_or(then.health, |foe| foe.fighter.health)).max(0.0))
+    }
+
+    /// Whether a player's spell strikes nothing of a foe: one the Arts pass by (`arts_pass_by`), or one across a boss's
+    /// ring from its caster.
+    pub(crate) fn spell_passes_by(&self, caster: PlayerId, foe: FighterId) -> bool {
+        self.arts_pass_by(foe) || self.ring_parts_fighters(caster, foe)
     }
 
     /// Lets a cast go: what its spell does at once, and the entity it leaves.
@@ -394,9 +404,10 @@ impl Room {
         let Some(found) = self.players.get_mut(&caster) else { return };
         found.casting.hunting = true;
         let fighter = &mut found.fighter;
-        // Only where a dodge could start: elsewhere (a dodge, an early flinch, a reload) the veil falls without the
-        // roll and what the caster was doing runs on.
-        if fighter.body.mode != Mode::Ground || !combat::step::dodge_leaves(&fighter.action) {
+        // Only where a dodge could start: elsewhere (a dodge, an early flinch, a reload, aloft in a Tempest) the veil
+        // falls without the roll and what the caster was doing runs on.
+        let held = fighter.body.mode != Mode::Ground || combat::anima::aloft(fighter);
+        if held || !combat::step::dodge_leaves(&fighter.action) {
             return;
         }
         let moving = libm::hypot(fighter.body.vx, fighter.body.vy);
