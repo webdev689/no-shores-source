@@ -563,6 +563,9 @@ fn a_weapons_swing_begun_before_tempest_takes_hold_ends_there_its_blow_never_lan
             room.tick();
             let action = room.fighter(player).expect("in").action;
             // The release gives Tempest after the tick's step, before the blow: the next step ends the swing.
+            if tick < 6 {
+                assert!(matches!(action, Action::Attack(_)), "the sword swung, on foot: {action:?}");
+            }
             if cast && tick == 7 {
                 assert!(left(&room, player, Status::Tempest) > 0, "aloft before its blow");
                 assert!(matches!(action, Action::Idle), "the swing ended as Tempest took hold: {action:?}");

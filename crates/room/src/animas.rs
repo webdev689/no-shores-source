@@ -293,7 +293,7 @@ impl Room {
         let half = def.cone_degrees.to_radians() / 2.0;
         self.break_near(caster, feet, (def.reach, SPELL_HEIGHT), Some((fighter.aim, half)));
         // The crack is shown landing on the struck foe nearest the aim, as the caster's own page predicts it.
-        let mut first: Option<(FighterId, f64)> = None;
+        let mut shown_on: Option<(FighterId, f64)> = None;
         for foe in self.foes_near(feet, def.reach, SPELL_HEIGHT) {
             let Some(body) = self.foes.get(&foe).map(|found| found.fighter.body) else { continue };
             let angle = off(fighter.aim, bearing([feet[0], feet[1]], [body.x, body.y]));
@@ -301,8 +301,8 @@ impl Room {
                 continue;
             }
             let Some(took) = self.spell_strikes(&lash, foe, feet, def.damage) else { continue };
-            if first.is_none_or(|(_, nearest)| angle < nearest) {
-                first = Some((foe, angle));
+            if shown_on.is_none_or(|(_, nearest)| angle < nearest) {
+                shown_on = Some((foe, angle));
             }
             self.give(foe, Status::Expose, Some(lash.last(Status::Expose.ticks())), Some(caster));
             let share = lash.fragment("hunger").map_or(def.heal_share, |hunger| hunger.heal_share);
@@ -316,7 +316,7 @@ impl Room {
             kind: CRACK,
             at: hand,
             heads: Some(heads),
-            seeks: first.map(|(foe, _)| foe),
+            seeks: shown_on.map(|(foe, _)| foe),
             age: 0,
             life: CRACK_TICKS,
             ..lash
