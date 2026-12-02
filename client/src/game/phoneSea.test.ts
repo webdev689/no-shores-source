@@ -581,19 +581,27 @@ test("the helm's card stands clear of the top's buttons, Large buttons too, upri
   const nothing = () => undefined;
   const acts = { level: nothing, map: nothing, voyage: nothing, manage: nothing, leave: nothing };
   const sails = { sailOn: nothing, heaveTo: nothing };
-  for (const [large, frames] of [
-    [false, 4],
-    [true, 4],
-    [true, 1],
+  // An iPhone's notch and home bar, upright and sideways (CSS px).
+  const notched = (upright: boolean) =>
+    upright ? { top: 47, right: 0, bottom: 34, left: 0 } : { top: 0, right: 47, bottom: 21, left: 47 };
+  const none = { top: 0, right: 0, bottom: 0, left: 0 };
+  for (const [large, frames, notch] of [
+    [false, 4, false],
+    [true, 4, false],
+    [true, 1, false],
+    [true, 1, true],
   ] as const)
     for (const [width, height] of [
       [640, 360],
       [667, 375],
+      [780, 360],
+      [812, 375],
       [844, 390],
       [390, 844],
     ] as const)
       onPhone(() => {
-        Object.assign(PHONE, { width, height, upright: height >= width, large });
+        const upright = height >= width;
+        Object.assign(PHONE, { width, height, upright, large, safe: notch ? notched(upright) : none });
         const phone = new PhoneControls();
         phone.show({ ...NOTHING, where: 'helm', top: { map: false, chat: true, horse: false, leave: null } });
         const helm = (ui: Interface) =>
@@ -608,7 +616,17 @@ test("the helm's card stands clear of the top's buttons, Large buttons too, upri
         const tops = ['menu', 'chat'].map((id) => ui.boxOf(`phone:${id}`));
         assert.ok(card && tops.every(Boolean), `${width}x${height}: all laid`);
         assert.ok(card.y >= 0, `${width}x${height}${large ? ' Large' : ''}: the card whole on the view`);
-        if (large && width === 844)
+        // Where the view has room the card says where the ship is bound; only a short one drops that line.
+        if (width === 844 || upright) assert.ok(card.height > 60, `${width}x${height}: the whole card`);
+        const zone = stickZoneOf(width, height);
+        for (const id of ['view', 'map', 'voyage', 'land', 'manage', 'leave', 'sail-on']) {
+          const box = ui.boxOf(`phone:${id}`);
+          assert.ok(
+            !box || upright || box.x >= zone.x + zone.width || box.y + box.height <= zone.y,
+            `${width}x${height}${notch ? ' notched' : ''}: ${id} clear of the stick's zone`,
+          );
+        }
+        if (large && width === 844 && !notch)
           assert.ok(
             (ui.boxOf('phone:map')?.height ?? 0) > 44,
             `${width}x${height} frame ${frames}: Large where it clears`,
@@ -616,7 +634,7 @@ test("the helm's card stands clear of the top's buttons, Large buttons too, upri
         for (const top of tops)
           assert.ok(
             !top || card.y >= top.y + top.height || card.x >= top.x + top.width || card.x + card.width <= top.x,
-            `${width}x${height}${large ? ' Large' : ''} frame ${frames}: the card (${JSON.stringify(card)}) on ${JSON.stringify(top)}`,
+            `${width}x${height}${large ? ' Large' : ''}${notch ? ' notched' : ''} frame ${frames}: the card (${JSON.stringify(card)}) on ${JSON.stringify(top)}`,
           );
       });
 });

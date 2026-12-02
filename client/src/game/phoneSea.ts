@@ -167,24 +167,35 @@ function buttonNode(ui: Interface, presses: FingerPresses, button: PhoneButton, 
  *  held upright, three held sideways on a wide phone, two on a small one. */
 const abreastOn = (ui: Interface): number => {
   const { width, height } = ui.size;
-  const room = width - stickZoneOf(width, height).width - INSET + GAP;
+  // The column stands in from the safe area's wider side (`thumbColumn`), so a notch narrows its room.
+  const room = width - stickZoneOf(width, height).width - INSET - safeOf().side + GAP;
   return Math.max(1, Math.min(3, Math.floor(room / (BUTTON_WIDE + GAP))));
 };
 
 /** The buttons in a column by the right thumb held upright, abreast held sideways (`abreastOn`), at the view's foot
- *  right, with `over` (the helm's card) above them: clear of the stick, which takes the left of the view's foot. */
+ *  right, with a card (`overs`, the helm's) above them: clear of the stick, which takes the left of the view's foot. */
 export function thumbColumn(
   ui: Interface,
   presses: FingerPresses,
   buttons: readonly (PhoneButton | false | null)[],
-  over: Child = null,
+  overs: Child | readonly Child[] = null,
 ): Node {
   const abreast = abreastOn(ui);
   const shown = buttons.filter((button): button is PhoneButton => !!button);
-  // Chosen Large, taller only (three abreast held sideways already reach as near the stick's zone as they may), and
-  // only where the card over them still stands clear of the top's buttons.
-  const large = largeClears(ui, Math.ceil(shown.length / abreast), over);
-  const tall = Math.round(TARGET * (large ? buttonScale() : 1));
+  // The fullest card (`overs`, fullest first) that stands clear of the top's buttons over the rows, the rows chosen
+  // Large (taller only: three abreast held sideways already reach as near the stick's zone as they may) where that
+  // clears too; on a view too short for any, the last.
+  const rowCount = Math.ceil(shown.length / abreast);
+  const cards = Array.isArray(overs) ? (overs as readonly Child[]) : [overs as Child];
+  let [over, scale]: [Child, number] = [cards.at(-1) ?? null, 1];
+  for (const card of cards) {
+    const fits = [buttonScale(), 1].find((each) => cardClears(ui, rowCount, card, each));
+    if (fits !== undefined) {
+      [over, scale] = [card, fits];
+      break;
+    }
+  }
+  const tall = Math.round(TARGET * scale);
   // Rows filled from the last, so those listed last (the buttons always shown) keep their place at the foot as one
   // listed before them comes or goes, under a thumb holding one.
   const rows: Node[] = [];
@@ -206,20 +217,22 @@ export function thumbColumn(
   };
 }
 
-/** Whether `rows` rows of buttons chosen Large leave the card `over` them standing under the top's buttons: on a small
- *  phone held sideways they would push it up among them. */
-function largeClears(ui: Interface, rows: number, over: Child): boolean {
+/** Whether `rows` rows of buttons `scale` times their height leave the card `over` them standing under the top's
+ *  buttons: on a small phone held sideways Large ones, or a full card, would push it up among them. */
+function cardClears(ui: Interface, rows: number, over: Child, scale: number): boolean {
   const { width, height } = ui.size;
   const [top] = topButtonsOf(width, height, 1, unitOf(ui.inward));
   // The card laid alone as it is now, so its first frame, and a frame its words change, stand as they will be drawn.
   const card = over ? layout(over, { x: 0, y: 0, width, height }, { face: ui.renderer.face, thumbs: ui.thumbs }) : [];
   const tall = card[0]?.box.height;
   if (tall === undefined || !top) return true;
-  return height - INSET - rows * (Math.round(TARGET * buttonScale()) + GAP) - tall >= top.y + top.height;
+  const foot = INSET + safeOf().bottom;
+  return height - foot - rows * (Math.round(TARGET * scale) + GAP) - tall >= top.y + top.height;
 }
 
-/** What the helm's card says: the ship's name and heading, what it is doing, and where it is bound. */
-function helmCard(state: ConsoleState, width: number): Node {
+/** What the helm's card says: the ship's name and heading, what it is doing, and where it is bound unless `short`
+ *  (for a view too short to stand the whole card over the buttons, under the top's). */
+function helmCard(state: ConsoleState, width: number, short = false): Node {
   const doing = state.sailing ? 'Under way' : state.resumable ? 'Hove to' : 'At anchor';
   const pace = state.sailing ? ` · ×${state.paceNow}` : '';
   const bound = state.bound !== null ? `Bound for ${state.bound}` : state.line !== doing ? state.line : '';
@@ -242,7 +255,7 @@ function helmCard(state: ConsoleState, width: number): Node {
         ],
       },
       said(`${doing}${pace}`, { colour: TONES.ink, wrap: false }),
-      bound !== '' && said(bound, { colour: DIM }),
+      !short && bound !== '' && said(bound, { colour: DIM }),
     ],
   };
 }
@@ -261,7 +274,8 @@ export function phoneHelmNode(ui: Interface, presses: FingerPresses, state: Cons
   const sealevel = state.level === 'sealevel';
   const other: SeaLevel = sealevel ? 'oversea' : 'sealevel';
   const abreast = abreastOn(ui);
-  const card = helmCard(state, abreast * BUTTON_WIDE + (abreast - 1) * GAP);
+  const wide = abreast * BUTTON_WIDE + (abreast - 1) * GAP;
+  const card = [helmCard(state, wide), helmCard(state, wide, true)];
   return thumbColumn(
     ui,
     presses,
