@@ -1,5 +1,8 @@
 import { BIND_IDS, type BindId, type Binds, CONTROLS, type Context, DEFAULTS, type Device } from './binds.ts';
 import { NO_PAD, PadReader, type PadFrame, type PadState, type Waits, padInputs, padOf } from './pad.ts';
+import { PHONE } from './phone.ts';
+import { NO_TOUCH, type Spot, TouchPad, type TouchRead } from './touch.ts';
+import { NO_ACTS, touchActs } from './touchControls.ts';
 
 /** A control the player binds (`binds.ts`). */
 export type Action = BindId;
@@ -43,10 +46,11 @@ export class LiveBinds {
 /** The binds of the page: one game, one player. */
 export const BINDS = new LiveBinds();
 
-/** Whether the player's hands fight this frame: with the pointer locked, or with the pad last used and nothing paused,
- *  since a pad button cannot lock the pointer again; a click on a free pointer only locks it. */
+/** Whether the player's hands fight this frame: with the pointer locked, or with the pad last used or on a phone and
+ *  nothing paused, since neither a pad button nor a finger can lock the pointer; a click on a free pointer only locks
+ *  it. */
 export const handsFree = (controls: InputFrame, paused: boolean): boolean =>
-  controls.locked || (!paused && BINDS.device === 'pad');
+  controls.locked || (!paused && (BINDS.device === 'pad' || PHONE.on));
 
 /** One frame's input: what is held, what was pressed or let go since the last frame, how far it is pressed (a
  *  stick's lean; 1 for a key held), how far the mouse moved while the pointer was locked, and the wheel's notches
@@ -60,13 +64,23 @@ export interface InputFrame {
   readonly lookY: number;
   readonly wheel: number;
   readonly locked: boolean;
+  /** Whether a control's state this frame is a phone's touch's (`touchControls.ts`), not a key's or the pad's. */
+  touched?(action: Action): boolean;
+  /** Where on the view a phone's tap landed this frame, CSS pixels: where its swing or shot is aimed. */
+  readonly tapAt?: Spot | null;
+  /** Whether a control released this frame was let go off its drawn button rather than lifted on it. */
+  dropped?(action: Action): boolean;
 }
 
 /** `frame` with `id`'s press its alone: no control that shares a key or a button with it is pressed, nor, where
  *  `held`, held (a bow drawn fires on the left button held). */
 export function pressTakenBy(frame: InputFrame, id: Action, held: boolean, binds: Binds = BINDS.now): InputFrame {
   const taken = new Set([...binds[id].keys, ...binds[id].pad]);
-  const shares = (action: Action) => [...binds[action].keys, ...binds[action].pad].some((name) => taken.has(name));
+  // A tap that moved the dialogue on is no swing, nor any other touch's control, as a click taken is no guard.
+  const tapTaken = frame.touched?.(id) ?? false;
+  const shares = (action: Action) =>
+    (tapTaken && (frame.touched?.(action) ?? false)) ||
+    [...binds[action].keys, ...binds[action].pad].some((name) => taken.has(name));
   const free = (action: Action) => !shares(action);
   const heldToo = {
     held: (action: Action) => free(action) && frame.held(action),
@@ -96,8 +110,9 @@ export const IDLE: InputFrame = {
 const padsNow = (): readonly (PadState | null)[] =>
   typeof navigator.getGamepads === 'function' ? navigator.getGamepads() : [];
 
-/** Listens to the keyboard, the mouse and the wheel on a canvas, and reads the pad each frame; `frame()` hands over
- *  each frame's input. Clicking the canvas locks the pointer to look round; Escape lets it go. */
+/** Listens to the keyboard, the mouse, the wheel and, on a phone, the fingers on a canvas, and reads the pad each
+ *  frame; `frame()` hands over each frame's input. Clicking the canvas locks the pointer to look round; Escape lets
+ *  it go. */
 export class Input {
   private readonly down = new Set<string>();
   private readonly pressedSince = new Set<string>();
@@ -116,14 +131,50 @@ export class Input {
   private letGo = new Set<string>();
   private readonly padHeard = new Set<(pressed: ReadonlySet<Action>, buttons: ReadonlySet<string>) => void>();
   private readonly shutHeard = new Set<() => void>();
+  private readonly buttonsHeard = new Set<(pressed: ReadonlySet<Action>) => void>();
   /** Where the player is, whose binds say which of the pad's buttons wait to be told a tap from a hold. */
   context: Context = 'foot';
   /** The pad's part of the last frame alone, for what hears the keys as they come and the pad each frame. */
   padAlone: InputFrame = IDLE;
+  /** The phone's part of the last frame alone, its fingers' and its drawn buttons', for the sea fight, which hears it
+   *  each frame as it hears the pad's. */
+  touchAlone: InputFrame = IDLE;
+  /** The phone's fingers, and what they did by the last frame, for what draws the stick and reads a tap's place. */
+  readonly touch = new TouchPad();
+  touchNow: TouchRead = NO_TOUCH;
+  /** Whether the phone stood upright at the last frame, to hear it turn; null before the first. */
+  private upright: boolean | null = null;
+
+  /** A phone turned lets every finger go: each would be heard at the turned view's coordinates as though it had moved
+   *  there, a stick's thumb leaning to its rim and a gesture finger swiping. Heard before the drawn buttons read their
+   *  fingers (`startPhone`) and again by the frame. */
+  heardTurn(): void {
+    if (PHONE.on && this.upright !== null && this.upright !== PHONE.upright) this.touch.clear();
+    this.upright = PHONE.upright;
+  }
+  /** Whether a tap at a spot on the view is on a thing the player can use there, so it uses it rather than swing. */
+  usableAt: (spot: Spot) => boolean = () => false;
+  /** The controls a phone's drawn buttons hold down, as the interface last heard them (the Tenets, the Anima, a
+   *  drink): set before each frame, and heard as the touches' own. */
+  buttonsHeld: ReadonlySet<Action> = new Set();
+  /** Of those, the ones a finger slid onto holds: held, but never pressed (`PhoneControls.slid`). */
+  buttonsSlid: ReadonlySet<Action> = new Set();
+  /** The controls whose drawn buttons were let go this frame other than by a lift on them (a finger slid off, or taken
+   *  back by the browser): their release is no act's, a held aim let go so casting nothing. */
+  buttonsDropped: ReadonlySet<Action> = new Set();
+  /** Whether the gesture finger down now went down on a thing it can use, so its hold holds Use to its end. */
+  private holdUses: boolean | null = null;
+  /** The touch's controls held by the last frame, a tap's among them, so the next lets them go. */
+  private touchHeld: ReadonlySet<Action> = new Set();
 
   /** Listens on `canvas`; while `typing` says words are being typed into the interface, or a key (by its bound name)
-   *  is another's (a held piece's placer), keys are not the game's. */
-  constructor(canvas: HTMLCanvasElement, typing: (name: string) => boolean = () => false) {
+   *  is another's (a held piece's placer), keys are not the game's; a finger that lands where the drawn interface
+   *  `takes` it (CSS pixels) is not the game's either. */
+  constructor(
+    canvas: HTMLCanvasElement,
+    typing: (name: string) => boolean = () => false,
+    drawn: { takes(x: number, y: number): boolean } = { takes: () => false },
+  ) {
     this.canvas = canvas;
     const press = (name: string) => {
       if (!this.down.has(name)) this.pressedSince.add(name);
@@ -142,10 +193,39 @@ export class Input {
       if (this.locked && event.key === ' ') event.preventDefault();
     });
     addEventListener('keyup', (event) => release(keyUpNameOf(event)));
-    addEventListener('blur', () => {
+    const letGo = () => {
       this.down.clear();
       wentDown.clear();
+      this.touch.clear();
+    };
+    addEventListener('blur', letGo);
+    // A phone put away hides the page and may never send the lift of a finger on it, nor blur the window: whatever
+    // was held is let go, so nothing stays held, or waits on a lift, as it comes back. A computer's blur does it.
+    if (typeof document !== 'undefined' && 'addEventListener' in document)
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && PHONE.on) letGo();
+      });
+    // A phone's fingers, each by its own id: a finger a window or the interface takes is never the game's.
+    const finger = (event: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      return [event.clientX - rect.left, event.clientY - rect.top, performance.now() / 1000] as const;
+    };
+    const touching = (event: PointerEvent) => event.pointerType === 'touch' && PHONE.on;
+    canvas.addEventListener('pointerdown', (event) => {
+      if (!touching(event)) return;
+      const [x, y, now] = finger(event);
+      const taken = this.windowUp !== null || drawn.takes(x, y);
+      // In a sea fight a second finger pinches nothing, so the aim it would drop is still fired as it lifts.
+      const pinches = this.context !== 'fight';
+      this.touch.press(event.pointerId, x, y, now, canvas.clientWidth, canvas.clientHeight, taken, pinches);
     });
+    canvas.addEventListener('pointermove', (event) => {
+      if (touching(event)) this.touch.move(event.pointerId, ...finger(event));
+    });
+    canvas.addEventListener('pointerup', (event) => {
+      if (touching(event)) this.touch.lift(event.pointerId, ...finger(event));
+    });
+    canvas.addEventListener('pointercancel', (event) => this.touch.cancel(event.pointerId));
     canvas.addEventListener('contextmenu', (event) => event.preventDefault());
     // A side button also comes as a key of its name (`sideKey`), heard with the pointer free and kept from the game
     // wherever a window keeps the keys.
@@ -195,6 +275,7 @@ export class Input {
     const shut = top === null;
     this.windowUp = top;
     for (const name of this.pad.staleNow()) this.letGo.add(name);
+    this.touch.clear();
     this.running = false;
     if (shut) for (const listener of this.shutHeard) listener();
   }
@@ -213,6 +294,12 @@ export class Input {
    *  what it pressed. */
   onPad(listener: (pressed: ReadonlySet<Action>, buttons: ReadonlySet<string>) => void): void {
     this.padHeard.add(listener);
+  }
+
+  /** Hears the controls a phone's drawn buttons pressed each frame (`buttonsHeld` newly held), as `onPad` hears the
+   *  pad's: what the keys do outside the body's own moves (the menu, the map, the chat) is done for them too. */
+  onButtons(listener: (pressed: ReadonlySet<Action>) => void): void {
+    this.buttonsHeard.add(listener);
   }
 
   /** The pad's buttons down now, for a control being bound. */
@@ -246,16 +333,54 @@ export class Input {
     const releasedSince = new Set(this.releasedSince);
     const keyIn = (action: Action, within: Set<string>) => binds[action].keys.some((name) => within.has(name));
     const running = this.running;
+    // A phone's touches, read on the event's clock; under a window they press nothing of the game's.
+    // A page that stops playing as a phone (unfolded, a mouse joined) lets every finger go: their lifts go unheard.
+    if (!PHONE.on) this.touch.clear();
+    this.heardTurn();
+    this.touchNow = PHONE.on ? this.touch.read(performance.now() / 1000) : NO_TOUCH;
+    const touched = this.touchNow;
+    if (touched.down) this.holdUses = this.usableAt(touched.down);
+    else if (!touched.pressing && !touched.holdEnded) this.holdUses = null;
+    const acts =
+      PHONE.on && this.windowUp === null
+        ? touchActs(this.touchNow, this.context, ranged, this.usableAt, this.holdUses)
+        : NO_ACTS;
+    const buttons = PHONE.on && this.windowUp === null ? this.buttonsHeld : [];
+    const touchHeld = new Set([...acts.held, ...acts.taps, ...buttons]);
+    const fresh = (id: Action) => !this.touchHeld.has(id) && !this.buttonsSlid.has(id);
+    const touchPressed = new Set([...acts.taps, ...[...acts.held, ...buttons].filter(fresh)]);
+    // A tap or a hold on a thing it can use presses Use, which only the keys' acts do (`Foot.use`): heard as a
+    // button's.
+    const fingerUses: Action[] = touchPressed.has('use') ? ['use'] : [];
+    const buttonsPressed = new Set([...[...buttons].filter(fresh), ...fingerUses]);
+    const touchReleased = new Set([...this.touchHeld].filter((id) => !touchHeld.has(id)));
+    this.touchHeld = touchHeld;
+    const touchAmount = (action: Action) => acts.amounts.get(action) ?? Number(touchHeld.has(action));
     const snapshot: InputFrame = {
-      held: (action) => keyIn(action, down) || padIn(action, pad.down) || (action === 'run' && running),
-      pressed: (action) => keyIn(action, pressedSince) || padIn(action, pad.pressed),
-      released: (action) => keyIn(action, releasedSince) || padIn(action, pad.released),
-      amount: (action) => Math.max(Number(keyIn(action, down)), padAmount(action)),
-      lookX: this.lookX,
-      lookY: this.lookY,
+      held: (action) =>
+        keyIn(action, down) || padIn(action, pad.down) || (action === 'run' && running) || touchHeld.has(action),
+      pressed: (action) => keyIn(action, pressedSince) || padIn(action, pad.pressed) || touchPressed.has(action),
+      released: (action) => keyIn(action, releasedSince) || padIn(action, pad.released) || touchReleased.has(action),
+      amount: (action) => Math.max(Number(keyIn(action, down)), padAmount(action), touchAmount(action)),
+      // A finger dragged turns the view as the mouse does, a CSS pixel a pixel.
+      lookX: this.lookX + acts.look.x,
+      lookY: this.lookY - acts.look.y,
       wheel: this.wheel,
-      // Played on the pad, the game has its controls without the pointer: a pad's press is never a click on the page.
-      locked: this.locked || BINDS.device === 'pad',
+      // Played on the pad or a phone, the game has its controls without the pointer: neither a pad's press nor a
+      // finger is a click on the page.
+      locked: this.locked || BINDS.device === 'pad' || PHONE.on,
+      touched: (action) => touchHeld.has(action) || touchReleased.has(action),
+      tapAt: this.touchNow.tap,
+      dropped: (action) => touchReleased.has(action) && this.buttonsDropped.has(action),
+    };
+    this.touchAlone = {
+      ...IDLE,
+      held: (action) => touchHeld.has(action),
+      pressed: (action) => touchPressed.has(action),
+      released: (action) => touchReleased.has(action),
+      amount: touchAmount,
+      lookX: acts.look.x,
+      lookY: -acts.look.y,
     };
     this.padAlone = {
       ...IDLE,
@@ -271,6 +396,7 @@ export class Input {
     this.wheel = 0;
     const pressed = new Set(BIND_IDS.filter((id) => binds[id].pad.some((name) => read.pressed.has(name))));
     if (read.pressed.size > 0) for (const listener of this.padHeard) listener(pressed, read.pressed);
+    if (buttonsPressed.size > 0) for (const listener of this.buttonsHeard) listener(buttonsPressed);
     return snapshot;
   }
 }

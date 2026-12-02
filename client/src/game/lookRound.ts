@@ -3,6 +3,7 @@
 // the lock only a few seconds after a press, and Escape is none, so a window read for a while and shut with Escape is
 // refused it: the lock is then owed, and taken at the player's next key.
 import { BINDS, type Input } from '../player/input.ts';
+import { PHONE } from '../player/phone.ts';
 import type { Playing } from './gameFrame.ts';
 import { clickedOnLine } from './gameKeys.ts';
 import { gearScreenOpen } from './gearWindow.ts';
@@ -27,13 +28,14 @@ export function listenForLook(
   canvas.addEventListener('click', () => {
     // A click on what the game draws of its interface is the interface's, not a look round; while the menu is open
     // the pointer stays free, though the click comes before the interface has heard where it is.
-    if (ui.takesPointer || gearScreenOpen() || clickedOnLine(input.locked)) return;
+    // A phone's finger never locks the pointer: its stick and taps play without it.
+    if (PHONE.on || ui.takesPointer || gearScreenOpen() || clickedOnLine(input.locked)) return;
     if (!input.locked && looksRound()) input.lock();
   });
   // A pad's player, whose stick looks round, is left the pointer free until a key is pressed.
   let owed = false;
   input.onShut(() => {
-    owed = looksRound();
+    owed = looksRound() && !PHONE.on;
     if (owed && !input.locked && BINDS.device === 'keys') input.lock();
   });
   addEventListener('keydown', (event) => {

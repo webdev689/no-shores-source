@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { capOn } from './phoneRig.test.ts';
 import { EVENT } from '../combat/cues.ts';
 import { RESPAWN_TICKS } from '../combat/hudPlace.ts';
 import type { SeenPlayer } from '../network/messages.ts';
@@ -65,6 +66,8 @@ test('E held over a fallen ally holds their revive and shows the room’s share;
     [here.use?.words, here.use?.revive, here.share, fight.reviving],
     ['Hold to revive Ada', 2, 0.25, true],
   );
+  assert.deepEqual(here.use?.at, [1, 0], "the fallen ally's place, where a phone's hold revives them");
+  assert.equal(capOn(here.use), 'Hold', "on a phone its cap says the finger's hold");
   const lettingGo = reviveHere(fight, heard, [0, 0, 0], true, { held: () => false }, () => 'Ada');
   assert.deepEqual([lettingGo.share, fight.reviving], [null, false]);
   const unable = reviveHere(fight, heard, [0, 0, 0], false, held, () => 'Ada');

@@ -3,6 +3,7 @@
 // click on one, or Enter on the one lit, lands there (the decisions "The Saltgrass Downs Plays as Destiny 2's EDZ,
 // Its Three Landing Zones Spread Across It" and "The Landing Zones' Map Is the Held Map, and No Dungeon Stands on a
 // Road").
+import { PHONE } from '../player/phone.ts';
 import {
   onParchment,
   paintZoneMap,
@@ -15,8 +16,9 @@ import {
 import type { LandSheet } from '../heldmap/landSheet.ts';
 import { TONES } from '../plus/tones.ts';
 import type { Node } from '../ui/node.ts';
+import { safeSizeOf } from '../ui/safeArea.ts';
 import type { Interface } from '../ui/ui.ts';
-import { boundWord, noKey } from './controls.ts';
+import { noKey, withKey } from './controls.ts';
 import { DIM } from './hudPieces.ts';
 import { hudPress, said } from './hudParts.ts';
 import type { NodeInfo } from './worldData.ts';
@@ -54,8 +56,10 @@ const fontsNow = () => {
 /** The parchment's size, pixels: as wide as the screen leaves room for, up to `ROOM.widest`, and short enough to
  *  leave room for its words and presses. */
 function parchmentSize(ui: Interface): { readonly width: number; readonly height: number } {
-  const wide = Math.max(160, Math.min(ROOM.widest, ui.size.width - 2 * ROOM.side - 40));
-  const tall = Math.max(120, ui.size.height - ROOM.top - ROOM.foot);
+  // Within a phone's safe area, where the choice is laid.
+  const room = safeSizeOf(ui.size, ui.safe);
+  const wide = Math.max(160, Math.min(ROOM.widest, room.width - 2 * ROOM.side - 40));
+  const tall = Math.max(120, room.height - ROOM.top - ROOM.foot);
   const width = Math.min(wide, tall * PARCHMENT_WIDE);
   return { width: Math.round(width), height: Math.round(width / PARCHMENT_WIDE) };
 }
@@ -112,7 +116,7 @@ export function landingsNode(ui: Interface, node: NodeInfo, art: ZoneArt, lit: n
     solid: true,
     modal: true,
     label: `${node.name}. Choose where to land`,
-    float: { to: 'screen', at: [0.5, 0], anchor: [0.5, 0], y: ROOM.top },
+    float: { to: 'safe', at: [0.5, 0], anchor: [0.5, 0], y: ROOM.top },
     direction: 'column',
     gap: 14,
     padding: 20,
@@ -128,8 +132,8 @@ export function landingsNode(ui: Interface, node: NodeInfo, art: ZoneArt, lit: n
         alignY: 'center',
         children: [
           { width: 'grow' },
-          hudPress(ui, 'landings-land', `Land  ${boundWord('confirm')}`, () => acts.land(lit)),
-          hudPress(ui, 'landings-back', `Back  ${noKey()}`, acts.close),
+          hudPress(ui, 'landings-land', withKey('Land', 'confirm'), () => acts.land(lit)),
+          hudPress(ui, 'landings-back', PHONE.on ? 'Back' : `Back  ${noKey()}`, acts.close),
         ],
       },
     ],

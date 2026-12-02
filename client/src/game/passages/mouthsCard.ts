@@ -41,9 +41,10 @@ export class MouthsCard {
     const uses = (x: number, y: number) => {
       const door = mouthAt(web, runs, x, y);
       if (!door) return null;
-      const sealed = runs.find((run) => run.name === door.run)?.door ?? [x, y];
+      const found = runs.find((run) => run.name === door.run)?.door;
+      const sealed = found ?? [x, y];
       const opened = () => void this.open(web, door.mouth, door.run, [sealed[0], sealed[1]]);
-      return { words: 'Into the passages', run: opened };
+      return { words: 'Into the passages', run: opened, ...(found && { at: [found[0], found[1]] as const }) };
     };
     return Object.assign(uses, { marks });
   }

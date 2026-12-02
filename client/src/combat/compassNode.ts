@@ -14,6 +14,7 @@ import {
 } from '../plus/compass.ts';
 import { motionReduced } from '../plus/kit.ts';
 import { TONES } from '../plus/tones.ts';
+import { PHONE } from '../player/phone.ts';
 import { blinkDark, diamondNode } from './publicBanner.ts';
 
 /** A point at an end fades out over this share of the strip rather than being cut in half, where half of NE would
@@ -89,7 +90,8 @@ export function compassNode(
         text: {
           words: letters,
           size: (cardinal ? 2 : 1) * zoom,
-          colour: cardinal ? TONES.word : TONES.wordDim,
+          // A phone's between letters are read at its 11 px over a bright world: its word ink, not the dim one.
+          colour: cardinal || PHONE.on ? TONES.word : TONES.wordDim,
           // A letter fading at an end has no outline, which would build up where its letters' edges cross.
           ...(shown >= 1 ? { edge: 'halo' as const } : {}),
           wrap: false,

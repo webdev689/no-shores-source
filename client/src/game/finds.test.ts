@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
+import { capOn } from './phoneRig.test.ts';
 import { state } from '../network/gearForTests.ts';
 import { ASKS, type GearAsk, type GearState } from '../network/gearMessages.ts';
 import {
@@ -42,6 +43,7 @@ test('E held by a chest within reach opens it by its number, a second', () => {
   const use = findUse([10 + CHEST_REACH_M - 0.1, 0, 2], gear, (each) => asked.push(each));
   assert.equal(use?.words, 'Hold to open the chest');
   assert.deepEqual(use?.hold, { kind: 'find', index: 7, seconds: OPEN_S });
+  assert.equal(capOn(use), 'Hold', "on a phone its cap says the finger's hold");
   use?.run();
   assert.deepEqual(asked, [{ kind: ASKS.openFind, item: 7 }]);
   assert.equal(
@@ -65,6 +67,7 @@ test('E held beside a container searches it a second and a half, naming it by it
   const use = findUse([0.5, 20 - SEARCH_REACH_M + 0.1, 0], gear, () => undefined);
   assert.equal(use?.words, 'Hold to search the wardrobe');
   assert.deepEqual(use?.hold, { kind: 'find', index: 9, seconds: SEARCH_S });
+  assert.equal(capOn(use), 'Hold', "on a phone its cap says the finger's hold");
   assert.equal(
     findUse([0.5, 20 - SEARCH_REACH_M - 0.1, 0], gear, () => undefined),
     null,

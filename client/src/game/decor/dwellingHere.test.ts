@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { drawn } from '../menuForTests.ts';
+import { tapsOn } from '../phoneRig.test.ts';
 
 // The page's window and its store, which the placer and the hotbar use, are none under Node.
 const listeners: ((event: Partial<KeyboardEvent>) => void)[] = [];
@@ -256,4 +257,21 @@ test("a rejoin's word of the home ends an ask its answer was lost with, so Confi
   assert.equal(here.asking, false, 'the ask is over');
   here.confirm();
   assert.equal(said.length, 2, 'and the draft may be confirmed again');
+});
+
+test("on a phone a tap on the door leaves, one on a piece moves it, and one on the held piece's ghost places it", () => {
+  const { here } = standing();
+  const [doorX, doorY] = HOME.door;
+  const leave = here.use(4, 0.6);
+  assert.deepEqual([leave?.words, leave?.at], ['Leave', [doorX, doorY]]);
+  assert.ok(tapsOn(leave ?? null, [doorX, doorY], [4, 0.6]).thing);
+  const move = here.use(6, 2.9, Math.PI);
+  assert.deepEqual([move?.words, move?.at], ['Move Crate', [6, 4]]);
+  assert.deepEqual(tapsOn(move ?? null, [6, 4], [3, 2.9]), { thing: true, own: false });
+  assert.equal(here.use(2, 4)?.at, undefined, "Decorate is the room's, used by its prompt alone");
+  here.hold('chair');
+  here.props(undefined, [2.5, 2], Math.PI);
+  const place = here.use(2.5, 2);
+  assert.deepEqual([place?.words, place?.at], ['Place Chair', [here.ghost?.x, here.ghost?.y]]);
+  letGo();
 });

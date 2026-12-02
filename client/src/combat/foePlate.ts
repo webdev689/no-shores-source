@@ -3,6 +3,7 @@
 // debuffs' icons beside the bar. Over a figure its size goes with its rank, as Destiny's bars do: a Minor's short and
 // thin, so the crowd's fodder stays quiet, and an Elite's and up long and marked in thirds, so they stand out.
 import { PLATES } from '../plus/barLayout.ts';
+import { PHONE } from '../player/phone.ts';
 import { EMBLEM_PIXELS, markPicture } from '../plus/emblems.ts';
 import { motionReduced } from '../plus/kit.ts';
 import { BEVELS, FILLS, TONES } from '../plus/tones.ts';
@@ -332,7 +333,8 @@ export class FoePlate {
         {
           text: {
             words: foe.name,
-            size: kind === 'boss' ? 2 * zoom : zoom,
+            // A phone's boss bar is narrow: its Boss's name at the face's 11 px, as a target's, so it stands whole.
+            size: kind === 'boss' && !PHONE.on ? 2 * zoom : zoom,
             colour: foe.ally ? TONES.ally : TONES.word,
             edge: 'halo',
             ellipsis: true,

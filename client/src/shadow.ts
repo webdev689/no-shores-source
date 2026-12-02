@@ -271,14 +271,18 @@ const FAR_LAYER = CASCADES.indexOf(FAR);
  *  far map is kept while its view is held and its casters draw as they did, at most FAR_HELD_FRAMES frames. */
 export class ShadowMap {
   private readonly gpu: Gpu;
-  private readonly texture: GPUTexture;
+  /** The maps' side when they cast, and the maps as made now: a texel's alone while shadows are off, as a phone starts
+   *  them, sparing its memory the full maps (33.6 MB at 2048 a side), made full as they are turned on. */
+  private readonly side: number;
+  private texture: GPUTexture;
+  private madeSide = 1;
   /** Each cascade's layer as a view a pass draws into, made the first time. */
   private readonly layerViews: GPUTextureView[] = [];
   private readonly receiving: GPUBuffer;
   private readonly casting: GPUBuffer[];
   private readonly sampler: GPUSampler;
   private readonly casters = new WeakMap<GPURenderPipeline, GPUBindGroup[]>();
-  private readonly receivers = new WeakMap<GPURenderPipeline, GPUBindGroup>();
+  private receivers = new WeakMap<GPURenderPipeline, GPUBindGroup>();
   /** Each cascade's view this frame, and the planes round its square from the eye; none bound one before a frame. */
   private views: (CascadeView | null)[] = CASCADES.map(() => null);
   private planes: Planes[] = CASCADES.map(() => new Float64Array(0));
@@ -294,11 +298,8 @@ export class ShadowMap {
 
   constructor(gpu: Gpu, size = SHADOW_SIZE) {
     this.gpu = gpu;
-    this.texture = gpu.device.createTexture({
-      size: [size, size, CASCADES.length],
-      format: 'depth32float',
-      usage: TEXTURE_USAGE.renderAttachment | TEXTURE_USAGE.textureBinding,
-    });
+    this.side = size;
+    this.texture = this.maps(1);
     const uniform = (floats: number) =>
       gpu.device.createBuffer({ size: floats * 4, usage: BUFFER_USAGE.uniform | BUFFER_USAGE.copyDestination });
     this.receiving = uniform(RECEIVER_FLOATS);
@@ -323,6 +324,13 @@ export class ShadowMap {
    *  along the key light `key` (east, south, up): each square stands ahead of the camera, where most of what it sees
    *  lies, the far one where it is held (`heldView`); none cast where `casting` is false (Settings turned them off). */
   update(eye: Vector, yaw: number, aboveM: number, key: Vector = AFTERNOON_SUN, casting = true): void {
+    if ((casting ? this.side : 1) !== this.madeSide) {
+      this.texture.destroy();
+      this.madeSide = casting ? this.side : 1;
+      this.texture = this.maps(this.madeSide);
+      // What read or drew into the maps let go had views of them: each is made again of the new.
+      [this.layerViews.length, this.receivers, this.farHeld] = [0, new WeakMap(), null];
+    }
     const toward = heldToward(key);
     this.active = casting && aboveM < SHADOW_HIGHEST_M;
     const views = CASCADES.map((cascade, layer) => {
@@ -409,6 +417,15 @@ export class ShadowMap {
     return group;
   }
 
+  /** The maps `side` texels a side, one a cascade. */
+  private maps(side: number): GPUTexture {
+    return this.gpu.device.createTexture({
+      size: [side, side, CASCADES.length],
+      format: 'depth32float',
+      usage: TEXTURE_USAGE.renderAttachment | TEXTURE_USAGE.textureBinding,
+    });
+  }
+
   /** Clears one cascade's map and has `draw` draw into it. */
   private drawLayer(encoder: GPUCommandEncoder, layer: number, draw: (pass: GPURenderPassEncoder) => void): void {
     const pass = encoder.beginRenderPass({
@@ -435,7 +452,7 @@ export class ShadowMap {
       const buffer = this.casting[layer];
       if (buffer) this.gpu.device.queue.writeBuffer(buffer, 0, matrix);
     });
-    floats.set([1 / this.texture.width, 0, 0, active ? 1 : 0], CASCADES.length * MATRIX_FLOATS);
+    floats.set([1 / this.madeSide, 0, 0, active ? 1 : 0], CASCADES.length * MATRIX_FLOATS);
     this.gpu.device.queue.writeBuffer(this.receiving, 0, floats);
   }
 }

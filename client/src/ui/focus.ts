@@ -73,7 +73,7 @@ export function scrollToShow(focused: Laid, scrolls: Map<string, number>): numbe
   let [top, bottom] = [focused.box.y, focused.box.y + focused.box.height];
   for (let holder = focused.parent; holder; holder = holder.parent) {
     const id = holder.node.id;
-    if (!holder.node.scroll || !id) continue;
+    if (!holder.node.scroll || holder.node.scroll === 'across' || !id) continue;
     const scrolled = scrolls.get(id) ?? 0;
     const above = holder.box.y - top;
     const below = bottom - (holder.box.y + holder.box.height);

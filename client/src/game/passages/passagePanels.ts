@@ -5,6 +5,7 @@ import bounties from '../../../../content/gear/atheric_bounties.json' with { typ
 import { BINDS, keyNameOf } from '../../player/input.ts';
 import { RARITIES } from '../../player/gear.ts';
 import type { Child, Node } from '../../ui/node.ts';
+import { safeSizeOf } from '../../ui/safeArea.ts';
 import type { Layer } from '../../ui/stack.ts';
 import type { Interface } from '../../ui/ui.ts';
 import { boundCap } from '../controls.ts';
@@ -190,9 +191,10 @@ export class MouthsCardView {
           solid: true,
           modal: true,
           direction: 'column',
-          width: Math.min(WIDE * (size + 1), view.width - 32),
+          // Inside a phone's safe area, the scrim over the whole screen.
+          width: Math.min(WIDE * (size + 1), safeSizeOf(view, ui.safe).width - 32),
           padding: 2,
-          float: { to: 'screen', anchor: [0.5, 0.5], at: [0.5, 0.5], z: 20 },
+          float: { to: 'safe', anchor: [0.5, 0.5], at: [0.5, 0.5], z: 20 },
           children: [
             {
               width: 'grow',
@@ -237,7 +239,8 @@ function framed(
     direction: 'column',
     gap: 6,
     padding: [10, 16],
-    float: { to: 'screen', at: [spot[0], spot[1]], anchor: [anchor[0], anchor[1]] },
+    // Inside a phone's safe area, the view's room a panel is sized to being the safe area's (`safeSizeOf`).
+    float: { to: 'safe', at: [spot[0], spot[1]], anchor: [anchor[0], anchor[1]] },
     children,
   };
 }
@@ -275,7 +278,7 @@ export function haulNode(haul: HaulView, view: { readonly width: number; readonl
     [1, 0],
   );
   // Clear of the screen's right edge, as the tracker stands.
-  return { ...panel, width, float: { to: 'screen', at: [1, top], anchor: [1, 0], x: -EDGE } };
+  return { ...panel, width, float: { to: 'safe', at: [1, top], anchor: [1, 0], x: -EDGE } };
 }
 
 /** The cold lantern found, for a moment low in the middle of the view, clear of a sign over it and the use prompt

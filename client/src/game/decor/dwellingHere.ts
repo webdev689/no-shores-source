@@ -234,15 +234,24 @@ export class DwellingHere {
    *  dwelling, move it; anywhere else in their own, open the Decorate page. */
   use(x: number, y: number, facing = this.facing): Use | null {
     const held = placingNow();
-    if (held?.holding && held.site === this.into.room)
+    if (held?.holding && held.site === this.into.room) {
+      const ghost = this.ghost && { at: [this.ghost.x, this.ghost.y] as const };
       return this.refusal
-        ? { words: this.refusal, run: () => undefined, idle: true }
-        : { words: `Place ${cataloguePiece(held.piece)?.name ?? 'it'}`, run: () => this.place() };
+        ? { words: this.refusal, run: () => undefined, idle: true, ...ghost }
+        : { words: `Place ${cataloguePiece(held.piece)?.name ?? 'it'}`, run: () => this.place(), ...ghost };
+    }
     const [doorX, doorY] = dwellingIn(this.into.kind).door;
-    if (Math.hypot(doorX - x, doorY - y) <= LEAVE_REACH_M) return { words: 'Leave', run: () => this.parts.leave() };
+    if (Math.hypot(doorX - x, doorY - y) <= LEAVE_REACH_M)
+      return { words: 'Leave', run: () => this.parts.leave(), at: [doorX, doorY] };
     if (!this.mine) return null;
     const faced = this.facedPiece([x, y], facing);
-    if (faced) return { words: `Move ${cataloguePiece(faced.piece)?.name ?? 'it'}`, run: () => this.pickUp(faced.id) };
+    if (faced)
+      return {
+        words: `Move ${cataloguePiece(faced.piece)?.name ?? 'it'}`,
+        run: () => this.pickUp(faced.id),
+        at: [faced.x, faced.y],
+      };
+    // Decorate is the whole room's, no one thing: its prompt alone opens it.
     return { words: 'Decorate', run: () => openGearWindow({ view: 'decorate' }) };
   }
 

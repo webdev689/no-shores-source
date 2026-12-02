@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { AUTO, AutoScale, SCALES } from './autoScale.ts';
+import { AUTO, AutoScale, SCALES, autoStart } from './autoScale.ts';
 
 const REFRESH_MS = 1000 / 60;
 
@@ -118,4 +118,31 @@ test('without the GPU’s clock, frames late for the CPU’s sake leave the pict
   const atFull = heard.filter((each) => each.tier === 0).length / heard.length;
   assert.ok(atFull > 0.9, `whole most of the time: ${(atFull * 100).toFixed(0)}%`);
   assert.equal(auto.tier, 0);
+});
+
+test("on a phone Auto starts the scene at two device pixels a CSS pixel at most, a computer's at the full share", () => {
+  const share = (phone: boolean, ratio: number) => SCALES[autoStart(phone, ratio)];
+  assert.equal(share(false, 3), 1, 'a computer starts whole');
+  assert.equal(share(true, 3), 0.67, "a phone's three device pixels drawn at two");
+  assert.equal(share(true, 2.625), 0.75);
+  assert.equal(share(true, 2), 1, 'two already, drawn whole');
+  assert.equal(share(true, 1), 1);
+  assert.equal(share(true, 4), 0.5, 'never below the last tier');
+  assert.equal(new AutoScale(autoStart(true, 3)).tier, 3, 'and Auto starts there');
+});
+
+test('under the battery saver Auto never raises the resolution above where it started; without it, it would', () => {
+  const start = autoStart(true, 3);
+  for (const saving of [true, false]) {
+    const auto = new AutoScale(start);
+    // A phone without the GPU's clock: each of the saver's frames heard as a beat's interval, meeting the refresh.
+    let second = 0;
+    let highest = auto.tier;
+    while (second < 90) {
+      highest = Math.min(highest, auto.hear(REFRESH_MS, null, saving));
+      second += REFRESH_MS / 1000;
+    }
+    if (saving) assert.equal(highest, start, 'never above its start');
+    else assert.ok(highest < start, 'Auto raises it when the battery is not saved');
+  }
 });
