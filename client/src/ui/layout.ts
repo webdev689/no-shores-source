@@ -30,8 +30,8 @@ export interface LayoutContext {
   /** On a phone, the least a press or a field stands across and down, CSS px, so a thumb can tap it; none unless
    *  said. */
   readonly thumbs?: number;
-  /** On a phone, the screen's safe area's insets from each edge, the interface's pixels (`ui/safeArea.ts`): what a float set
-   *  against `safe` keeps inside; none unless said. */
+  /** On a phone, the screen's safe area's insets from each edge, the interface's pixels (`ui/safeArea.ts`): what a
+   *  float set against `safe` keeps inside; none unless said. */
   readonly safe?: Insets;
 }
 

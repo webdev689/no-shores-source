@@ -101,8 +101,8 @@ export class ChatPanel {
     if (!atSea && this.channel === 'region') this.channel = 'local';
   }
 
-  /** The band this frame for `log` at `now` in a view `whole` CSS pixels big (laid in its safe area); a line typed and said goes to `say`,
-   *  which answers whether the field stays open, is cleared, or shuts. */
+  /** The band this frame for `log` at `now` in a view `whole` CSS pixels big (laid in its safe area); a line typed
+   *  and said goes to `say`, which answers whether the field stays open, is cleared, or shuts. */
   node(
     ui: Interface,
     log: ChatLog,
