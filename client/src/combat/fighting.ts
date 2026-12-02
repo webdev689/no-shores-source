@@ -398,7 +398,7 @@ export class Fighting {
     // Dead, the room steps the fighter as it lies, whatever is asked: nothing is swung or shot, and it falls on.
     if (this.standing.kind === 'dead') {
       this.struck = null;
-      this.fighter = this.lying(this.fighter, view);
+      this.fighter = asked.after = this.lying(this.fighter, view);
       return bodyOf(Array.from(this.fighter.subarray(0, BODY_FLOATS)));
     }
     const before = this.fighter[BLOWS_AT] ?? 0;

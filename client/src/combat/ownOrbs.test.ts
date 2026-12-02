@@ -253,6 +253,7 @@ test('an own orb that meets its foe is spent there and bursts where it is drawn,
   const last = new Map<number, Point>();
   const ended = new Set<number>();
   const whereFoe = new Map<number, readonly [number, number]>();
+  const lastSpell = new Map<number, { readonly age: number; readonly life: number }>();
   let beyond = 0;
   let drawn = 0;
   for (let count = 0; count < 150; count += 1) {
@@ -289,6 +290,7 @@ test('an own orb that meets its foe is spent there and bursts where it is drawn,
       drawn += 1;
       now.add(id);
       last.set(id, place);
+      lastSpell.set(id, spell);
       // Past the foe while it lives, as the page keeps it: beyond its far side along the orbs' way north.
       const met = fighting.foes.get(foe)?.view;
       if (met && met.action.kind !== 'dead' && place[1] < met.y - 1 && Math.abs(place[0] - met.x) < 1.5) beyond += 1;
@@ -298,8 +300,10 @@ test('an own orb that meets its foe is spent there and bursts where it is drawn,
   }
   assert.ok(drawn > 50 && ended.size >= 3, `orbs drawn ${drawn} times, ${ended.size} ended`);
   assert.equal(beyond, 0, 'no own orb drawn past its foe');
-  // Each ended where it met the foe: at its body, within its reach.
+  // Each ended where it met the foe: at its body, within its reach, drawn ending early, so it bursts.
   for (const id of ended) {
+    const spell = lastSpell.get(id);
+    assert.ok(spell && spell.age < spell.life - 2, `orb ${id} bursts: ${spell?.age} of ${spell?.life}`);
     const [end, met] = [last.get(id) ?? [NaN, NaN, NaN], whereFoe.get(id) ?? [NaN, NaN]];
     assert.ok(
       Math.hypot(end[0] - met[0], end[1] - met[1]) < 1,

@@ -31,11 +31,16 @@ const storm = (id: number, caster: number, age: number): SeenSpell => ({
  *  predicts it, the room it is in (`joins`), and the other player standing as `other` says. */
 function fightOf(
   spells: readonly SeenSpell[],
-  { tempest = 0, joins = 0, other = INSIDE }: { tempest?: number; joins?: number; other?: Standing } = {},
+  {
+    tempest = 0,
+    lashes = 0,
+    joins = 0,
+    other = INSIDE,
+  }: { tempest?: number; lashes?: number; joins?: number; other?: Standing } = {},
 ): HeardFight {
   const kept = new SpellEffects();
   kept.take(spells);
-  const statuses = { tempest, lashes: 0 } as Statuses;
+  const statuses = { tempest, lashes } as Statuses;
   const own = { x: 0, y: 0, z: 0, statuses, action: { kind: 'idle' } } as unknown as FighterView;
   const seen = { player: OTHER, fighter: null, standing: other } as unknown as SeenPlayer;
   return {
@@ -88,4 +93,32 @@ test("the player's own Tempest is heard ending as the page ends it, and the room
   assert.deepEqual(endsHeard(frames), [1], 'heard once, as the page ends it');
   // One the room never held (a cast it refused) ends unheard as the page lets its foresight go.
   assert.deepEqual(endsHeard([fightOf([], { tempest: 5 }), fightOf([], { tempest: 0 })]), []);
+});
+
+test("another's Tempest last heard before a stall is still heard ending, its age run on through the stall", () => {
+  // Its last word 10 ticks short of its end, then the room silent a sixth of a second, then gone.
+  const stalled = [
+    fightOf([storm(5, OTHER, 470)]),
+    ...Array.from({ length: 10 }, () => fightOf([storm(5, OTHER, 470)])),
+  ];
+  assert.deepEqual(endsHeard([...stalled, fightOf([])]), [11]);
+});
+
+test("the player's own Lashes kept longer by a kill after the page ended them are heard ending once", () => {
+  const lashes = (age: number): SeenSpell => ({ ...storm(5, PLAYER, age), kind: SPELLS.shadowLashes });
+  const frames = [
+    fightOf([lashes(590)], { lashes: 2 }),
+    fightOf([lashes(591)], { lashes: 0 }),
+    fightOf([lashes(592)], { lashes: 60 }),
+    fightOf([lashes(650)], { lashes: 0 }),
+    fightOf([], { lashes: 0 }),
+  ];
+  const heard: number[] = [];
+  const sounds = new SpellSounds();
+  frames.forEach((fight, frame) =>
+    sounds.frame(fight, frame / 60, (cue) => {
+      if (cue === 'anima.shadow.end') heard.push(frame);
+    }),
+  );
+  assert.deepEqual(heard, [1]);
 });

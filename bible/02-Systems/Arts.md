@@ -516,6 +516,9 @@ The numbers are an Art's at level 5.
 - The page matches its own foreseen orb to the room's within 2 ticks: one more than 2 out is drawn and heard a second
   time until the room's word ends the foreseen one. Past half a second of lag (30 ticks) it foresees no further, so
   the drawn orb, its cue and the thrust come that much late.
+- The player's own orbs are foreseen among the foes where the room last said they stood, not stepped on as the orbs
+  are: a foe crossing fast under a long lag can be foreseen struck and the orb drawn bursting, though the room's orb
+  flies on past it.
 - A stalled link holds the player's own figure aloft past its Tempest, as it holds the player standing, until the room
   speaks again; then the figure settles from there.
 - A crack's blow lands as the rules land it; the hit's own marks are laid where each foe is drawn.
