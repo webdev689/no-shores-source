@@ -20,7 +20,7 @@ fire.
 
 ## What it settles
 
-- Aiming a broadside follows Assassin's Creed IV: Black Flag ([[Naval Combat]], "The aim").
+- Aiming a broadside follows Assassin's Creed IV: Black Flag ([[Naval Combat]], "The aim, as DFO's").
 - The eye stands aboard, over the player's own deck, its rail and guns along the foot of the view, the arcs leaving
   the guns out over the sea; up and down lay the range; the view zooms a little.
 - A player's broadside scatters wider the moment its lay is taken and narrows to the guns' own spread over about a

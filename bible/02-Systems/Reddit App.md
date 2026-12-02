@@ -167,9 +167,7 @@ and `main` stays green. The app itself, `noshores-bot`, was made by the owner at
 
 ## Limits
 
-- Tested offline only: no version has run on Reddit yet ([[Open Questions]]). The form submissions carry the item a
-  menu acted on in the form's data, as Devvit's documentation shows; whether Reddit fetches the welcome post's picture
-  from the website is unchecked.
+- The form submissions carry the item a menu acted on in the form's data, as Devvit's documentation shows.
 - Reddit installs an app it has not reviewed only on a subreddit of fewer than 200 members. Past that, each version
   needs Reddit's review (`devvit publish`), which also asks for a README in the app.
 - A developer is known by the flair template they wear: a Founder or Developer flair made by hand, not by the setup,

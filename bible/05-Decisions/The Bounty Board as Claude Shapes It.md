@@ -39,7 +39,7 @@ can change any. These replace the calls on the tiles, their states, the card, th
 | Pledged to none | The faction's row is three locked wells whose card says "Pledge to a faction at its counter in Overlook to take its bounties." | The row is there to be opened, as the Tracker always shows its rows |
 | Keys | A click, Enter or E on a tile takes or turns it in; E, heard on any tile, padlock or coin holding the focus, takes the one whose card shows, and none while no bounty's card shows; nothing takes the focus for the player, so the pad's A or Enter never takes a bounty unseen; the arrows move between tiles and rows; the footer reads "Click / E Take or turn in", the Character key "Open Character" and "Esc Dismiss" | As before, and the keepers' footer |
 | The Journal's column | A slot for each bounty shown (the town's six, the pledged faction's three and any other faction's held that day), three to a row at the board's tile size; each taken a tile with no press; its card floated beside it by the menu, with its state along its foot | The board's tiles and card; the card no longer under the tiles, so the column is narrow and the quests have the room |
-| Touch | A tap presses a tile at once, and no card shows by touch | Every card of the menu shows by the pointer or the keys alone, and the game has no touch layer yet ([[Interface]], "Limits") |
+| Touch | A tap presses a tile at once, and no card shows by touch | Every card of the menu shows by the pointer or the keys alone, and the game has no touch layer yet ([[Menu]], "Limits") |
 | The timers' bounty row | "Posted each day on the board in Overlook’s plaza." | True for every player, pledged or not, and short |
 
 Links: [[Activities]], [[Interface]], [[Factions]], [[Gear]].

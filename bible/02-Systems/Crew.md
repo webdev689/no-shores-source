@@ -42,7 +42,7 @@ Other ships show their hands and captain on deck ([[Ships Show Their People, and
   player's First Mate and perks lead aboard, never more than their ship has left. They fight the struck ship's crew on
   the players' side with a foe's own brain, as swordsmen of the deck roster at their ship's level, by gear's power as a
   matched player's; a kill they have a hand in is their player's, and a crewman they fell counts toward its deck's goals
-  as one a player fells, though only a player cuts its colours ([[Naval Combat]], "Its goals";
+  as one a player fells, though only a player cuts its colours ([[Sinking and Boarding]], "Its goals";
   [[A Boarded Deck Is Won by Its Crew, Its Flag and Its Captain, After Black Flag]]). Each who falls is a man the
   player's ship has lost once the player is back aboard, or once they leave the sea from that deck.
 

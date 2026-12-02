@@ -22,7 +22,7 @@ and a blast light the ships and the water near them).
 
 - At night night sight holds wherever a ship is seen at sea: also a player joining a clash, and a hostile at sea
   choosing its quarry ([[Ships' Lanterns Come Over From DFO]], [[Naval Combat]]).
-- A ship's stern windows burn while her lanterns do. Every hull is exported again with its windows marked, and
+- A ship's stern windows burn while its lanterns do. Every hull is exported again with its windows marked, and
   published to R2: the owner's yes for that publish ([[Hulls]]).
 - The sea fight's effects are improved, and a gun's flash, a fire and a blast light the ships and the water near them
   ([[Naval Combat]]).

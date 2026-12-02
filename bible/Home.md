@@ -4,7 +4,8 @@ type: index
 # No Shores
 
 This vault is the bible: how No Shores works now, the rules we hold the code to, and the owner's decisions. Open the
-`bible/` folder as a vault in Obsidian. History lives in git and pull requests, not here.
+`bible/` folder as a vault in Obsidian ([[The Bible Is an Obsidian Vault]]). History lives in git and pull requests, not
+here.
 
 ## Start here
 
