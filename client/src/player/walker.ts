@@ -22,6 +22,7 @@ import { CAST_SECONDS, type Player, shownBody, updatePlayer } from './player.ts'
 import { drinkMoves, likelyMoves, Loop, type Shown, shownMove, steadyMoves } from './playerMoves.ts';
 import { Whistle } from './whistle.ts';
 import { type AnimaDoing, animaHolds, castMoveOf, fpAnimaOf } from './animaShown.ts';
+import { cracking } from './animaPoses.ts';
 import { SPARK_MOVES } from './castMoves.ts';
 
 /** Nearer than this, the third-person camera is inside the figure, so it is not drawn. */
@@ -359,8 +360,8 @@ export class Walker {
     if (fight && own && shooter && own.action.kind !== 'reload') firstPerson.loaded();
     const free = swings && !(own && HELD.has(own.action.kind));
     this.fightStroke = own?.action.kind === 'attack' ? own.action.stroke : null;
-    // The fists glow in dusk while they hold the Shadow Lashes.
-    const lashes = (own?.statuses?.lashes ?? 0) > 0;
+    // The fists glow in dusk while they hold the Shadow Lashes, and through a crack begun under them.
+    const lashes = (own?.statuses?.lashes ?? 0) > 0 || cracking(0, own?.action);
     firstPerson.glow = outfit.drawn ? this.shownGlow : lashes ? LASH_GLOW : NO_GLOW;
     firstPerson.update(fight?.handsSeconds ?? seconds, this.button(controls, free, shooter, fight), {
       right: outfit.right,

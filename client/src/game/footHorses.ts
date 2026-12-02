@@ -9,6 +9,7 @@ import { bardingLayer } from '../forge/cosmetics.ts';
 import { HORSE_LAYER } from '../forge/looks.ts';
 import { ASKS, type GearAsk } from '../network/gearMessages.ts';
 import type { SeenHorse } from '../network/horseMessages.ts';
+import { animaHolds } from '../player/animaShown.ts';
 import type { CardAt, Cards } from '../player/cards.ts';
 import type { Dress } from '../player/dressing.ts';
 import { cardStand, viewOf } from '../player/figures.ts';
@@ -56,7 +57,10 @@ function nextHorseCard(): number {
 export interface HorseFight {
   readonly player: number;
   readonly others: ReadonlyMap<number, { readonly anim: string; readonly body: { x: number; y: number; z: number } }>;
-  readonly own: { readonly action: { readonly kind: string } } | null;
+  readonly own: {
+    readonly action: { readonly kind: string };
+    readonly statuses?: { readonly tempest: number; readonly lashes: number };
+  } | null;
   readonly reviving: boolean;
   askGear(asked: GearAsk): void;
 }
@@ -124,12 +128,15 @@ export class FootHorses {
     const reach = horseInReach(horses, player, feet);
     // E held from before a revive is taken up gets the rider down, as E pressed does for every use (`Foot.use`).
     if (fight.reviving) walker.getDown();
-    const free = body.mode === 'ground' && (!fight.own || fight.own.action.kind === 'idle') && !shown.holding;
+    // Tempest or the Lashes hold the hands: no ride is offered or taken, as the room refuses one.
+    const held = animaHolds(fight.own);
+    const free = body.mode === 'ground' && (!fight.own || fight.own.action.kind === 'idle') && !shown.holding && !held;
     // Mounted once as it comes called: a ride the room did not take is not tried again while it waits.
     const tried = shown.clock - this.rodeAt <= CALLED_S;
     if (reach?.called && !walker.player.mounted && free && !tried) this.ride(walker);
     if (own && shown.clock - this.rodeAt > UNTAKEN_S) walker.getDown();
-    this.use = reach && !walker.player.mounted ? { words: 'Ride your horse', run: () => this.ride(walker) } : null;
+    this.use =
+      reach && !walker.player.mounted && !held ? { words: 'Ride your horse', run: () => this.ride(walker) } : null;
     const mine = this.mine(walker, own, player, shown.clock);
     const marks: Marked[] =
       mine && !mine.galloping

@@ -10,6 +10,7 @@ import type { Orbit } from '../editor/orbit.ts';
 import { motionReduced } from '../plus/kit.ts';
 import type { GlowLook } from '../elementGlow.ts';
 import type { FightEvent } from '../network/messages.ts';
+import { cracking } from '../player/animaPoses.ts';
 import { blowWay } from '../player/playerMoves.ts';
 import type { CombatRules } from '../rules/combatRules.ts';
 import { type FighterView, STROKE_DIRECTIONS, directionOf } from '../rules/fighters.ts';
@@ -243,7 +244,7 @@ export class AttackFeel {
       const action = view?.action;
       const figure = drawn.get(id);
       // A crack of the Shadow Lashes is the lash's own (`animaDrawers.ts`): no weapon's arc goes with it.
-      if (!view || !figure || action?.kind !== 'attack' || (view.statuses?.lashes ?? 0) > 0) continue;
+      if (!view || !figure || action?.kind !== 'attack' || cracking(view.statuses?.lashes, action)) continue;
       // A blow is drawn in the right hand; a pair's side cut with its right blade.
       const blow = blowWay(figure.anim);
       const way = blow ?? directionOf(action.stroke);

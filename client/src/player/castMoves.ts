@@ -19,3 +19,9 @@ export const ANIMA_MOVES: ReadonlySet<string> = new Set([
   `${LASH_MOVES.right}walk`,
   `${LASH_MOVES.left}walk`,
 ]);
+
+/** Whether a figure shown in `anim` raises or throws an Anima from its left hand, `left` naming the hand its own move
+ *  uses (a crack's; the hover's is the right): the cast standing in for an Anima's own move thrusts its spell out with
+ *  the left, its right fist balancing at the hip. */
+export const throwsLeft = (anim: string | undefined, left: boolean): boolean =>
+  anim === CAST_MOVE || anim === `${CAST_MOVE}walk` || left;

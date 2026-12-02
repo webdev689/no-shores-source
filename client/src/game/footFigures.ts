@@ -8,7 +8,7 @@ import type { Fighting } from '../combat/fighting.ts';
 import type { Flashes } from '../combat/flashes.ts';
 import type { FoeFigures } from '../combat/foeFigures.ts';
 import { liftIn } from '../combat/hover.ts';
-import { castLookOf, hastedIn, veiledIn } from '../combat/spellLooks.ts';
+import { castLookOf, handsHeldIn, hastedIn, veiledIn } from '../combat/spellLooks.ts';
 import { SPARK_MOVES } from '../player/castMoves.ts';
 import type { Smear, Vector } from '../combat/swingArcs.ts';
 import type { CardAt, Cards } from '../player/cards.ts';
@@ -81,20 +81,17 @@ export function otherCards(
     const [veiled, hasted] = [veiledIn(fight, number), hastedIn(fight, number)];
     const moved = feel.shift(number, feel.otherViews.get(number) ?? null);
     const atFeet: Vector = [placed.x + moved[0], placed.y + moved[1], placed.z + lifted + moved[2]];
-    const shown = figureShown(placed.dress.body, placed.anim, frame, placed.facing, atFeet, {
-      ...feel,
-      x: eyeX,
-      y: eyeY,
-    });
+    const shown = handsHeldIn(fight, number)
+      ? figureShown(placed.dress.body, placed.anim, frame, placed.facing, atFeet, { ...feel, x: eyeX, y: eyeY })
+      : undefined;
     feel.drawnAt.set(number, { feet: atFeet, anim: placed.anim, flip, shown });
     // One dead of a fall leans to face the eye, so it shows whole seen from the ledge above.
     const theirs = fight.others.get(number)?.standing;
     const facesEye = theirs?.kind === 'dead' && theirs.fell;
     const stand = cardStand(atFeet[0], atFeet[1], eyeX, eyeY, feel.nearest);
     const arrival = folk.arrivals.shareOf(number, clock);
-    // Aloft, no shade lies under the feet: the ring of static on the ground is the Tempest's own.
-    const hovers = lifted > 0.05;
-    if (card) cards.push({ card, ...stand, z: atFeet[2], flip, flash, veiled, hasted, facesEye, arrival, hovers });
+    if (card)
+      cards.push({ card, ...stand, z: atFeet[2], flip, flash, veiled, hasted, facesEye, arrival, lift: lifted });
   }
   otherGlides.keep(new Set(folk.otherPlayers.placed.keys()));
   const seconds = frameTicks * folk.tickSeconds;
@@ -164,13 +161,15 @@ export function ownCard(
   const body = shownBody(walker.player);
   const feet: Vector = [body.x + shift[0], body.y + shift[1], body.z + shift[2]];
   const { anim, frame } = walker.look;
-  const shown = figureShown(walker.you.dress.body, anim, frame, walker.you.facing, feet, eye);
+  const shown = handsHeldIn(fight, fight.player)
+    ? figureShown(walker.you.dress.body, anim, frame, walker.you.facing, feet, eye)
+    : undefined;
   feel.drawnAt.set(fight.player, { feet, anim, flip: own.flip, shown });
   const statuses = fight.own?.statuses;
   const [charged, exposed] = [(statuses?.charge ?? 0) > 0, (statuses?.expose ?? 0) > 0];
   const looks = { veiled: veiledIn(fight, fight.player), charged, exposed, smear: feel.smear(fight.player), arrival };
-  const hovers = (walker.player.lift ?? 0) > 0.05;
-  return { ...own, ...looks, hasted: hastedIn(fight, fight.player), facesEye: walker.fall !== null, hovers };
+  const lift = walker.player.lift ?? 0;
+  return { ...own, ...looks, hasted: hastedIn(fight, fight.player), facesEye: walker.fall !== null, lift };
 }
 
 /** The fight's display as every place on foot shows it: the player's own fighter, the foes marked, where each figure

@@ -630,6 +630,28 @@ test("holding the Shadow Lashes, a crack is heard as the lash's own crack alone,
   assert.deepEqual(played, [], 'no swing of the weapon away');
 });
 
+test('a crack begun under the Lashes is heard as a crack to its end, though they go before it lands', () => {
+  const { output, play, played } = fakeSound();
+  const sounds = new WorldSounds(() => output, play);
+  const swing = (elapsed: number, lashes: number, strike = 9, end = 24) =>
+    view({
+      statuses: { ...STATUSES_NONE, lashes },
+      action: { kind: 'attack', stroke: 1, elapsed, strike, end, swing: 'plain', leftHand: false },
+    });
+  for (const [elapsed, lashes] of [
+    [0, 3],
+    [2, 1],
+    [4, 0],
+    [9, 0],
+    [10, 0],
+  ] as const)
+    sounds.frame(frameOf({ own: swing(elapsed, lashes) }));
+  assert.deepEqual(played, [], 'no swing of the weapon away');
+  const swords = new WorldSounds(() => output, play);
+  for (const elapsed of [0, 4, 18, 19]) swords.frame(frameOf({ own: swing(elapsed, 0, 18, 45) }));
+  assert.ok(played.length > 0, "a weapon's own swing is heard");
+});
+
 test('one a Tempest holds aloft takes no steps as they move', () => {
   const { output, play, played } = fakeSound();
   const sounds = new WorldSounds(() => output, play);

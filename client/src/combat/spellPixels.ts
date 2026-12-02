@@ -16,7 +16,8 @@ export const DARK = 0;
 export const BODY = 1;
 export const LIGHT = 2;
 export const HOT = 3;
-/** A picture nearer the eye than this (metres) is not drawn: it would fill the view. */
+/** A picture nearer the eye than this (metres) is not drawn: it would fill the view. A picture drawn smaller than
+ *  life, nearer by as much. */
 const NEAR_M = 0.6;
 /** How far over the ground a picture laid on it lies (metres), as the marks lie. */
 const GROUND_LIFT = 0.04;
@@ -196,7 +197,7 @@ export function billboard(
   // Laid as plain numbers, no arrays: this runs for every run of every picture, every frame.
   const toX = middle[0] - eye[0];
   const toY = middle[1] - eye[1];
-  if (Math.hypot(toX, toY, middle[2] - eye[2]) < NEAR_M) return;
+  if (Math.hypot(toX, toY, middle[2] - eye[2]) < NEAR_M * Math.min(1, cell / CELL_M)) return;
   const apart = Math.hypot(toX, toY);
   const side = flip ? -cell : cell;
   const rightX = apart > 1e-6 ? (-toY / apart) * side : side;

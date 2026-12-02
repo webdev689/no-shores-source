@@ -50,13 +50,29 @@ export function figureShown(
 /** A hand's length, from the wrist to the fist's knuckles (metres). */
 export const HAND_M = 0.1;
 
-/** The drawn figure's hands (left, then right) in the world, seen from `eye` with the eye's right along `right`; null
- *  where the table has not come or lacks the move. Mirrored, the picture's points are mirrored with it. */
+/** A place in the world laid in place, each frame, rather than made anew. */
+type Place = [number, number, number];
+const ELBOW: Place = [0, 0, 0];
+/** Each table's left elbow and wrist and right elbow and wrist among its points, found once a table. */
+const JOINTS = new WeakMap<ForgePoints, readonly number[]>();
+function jointsOf(points: ForgePoints): readonly number[] {
+  let found = JOINTS.get(points);
+  if (!found) JOINTS.set(points, (found = ['elL', 'waL', 'elR', 'waR'].map((name) => points.points.indexOf(name))));
+  return found;
+}
+
+/** The drawn figure's hands (left, then right) in the world, seen from `eye` with the eye's right along `right`, laid
+ *  in `into`; null where the table has not come or lacks the move. Mirrored, the picture's points are mirrored with
+ *  it. */
 export function shownHands(
   points: ForgePoints | undefined,
   figure: ShownFigure,
   eye: Point,
   right: readonly [number, number],
+  into: [Place, Place] = [
+    [0, 0, 0],
+    [0, 0, 0],
+  ],
 ): readonly [Point, Point] | null {
   const anim = points?.anims[figure.anim];
   const keys = anim?.views[figure.view];
@@ -66,32 +82,33 @@ export function shownHands(
   const [rootX, rootY] = anim.root;
   const [feetX, feetY, feetZ] = figure.feet;
   const [standX, standY] = figure.stand;
-  // The card stands this far nearer the eye than the feet, the depths' zero.
-  const standing = Math.hypot(feetX - standX, feetY - standY);
-  const pointAt = (name: string): Point | null => {
-    const point = frame[points.points.indexOf(name)];
-    if (!point) return null;
+  // The card stands this far nearer the eye than the feet, the depths' zero; kept off a near eye, farther (less than
+  // none).
+  const standing = Math.hypot(feetX - eye[0], feetY - eye[1]) - Math.hypot(standX - eye[0], standY - eye[1]);
+  const place = (point: readonly number[] | undefined, out: Place): boolean => {
+    if (!point) return false;
     const [x = rootX, y = rootY, depth = 0] = point;
     const across = (figure.flip ? rootX - x : x - rootX) * metres;
-    const card: Point = [standX + right[0] * across, standY + right[1] * across, feetZ + (rootY - y) * metres];
-    const [toX, toY, toZ] = [card[0] - eye[0], card[1] - eye[1], card[2] - eye[2]];
-    const far = Math.hypot(toX, toY, toZ) || 1;
-    const push = (standing + depth / 100) / far;
-    return [card[0] + toX * push, card[1] + toY * push, card[2] + toZ * push];
-  };
-  const hand = (wrist: string, elbow: string): Point | null => {
-    const [from, to] = [pointAt(elbow), pointAt(wrist)];
-    if (!from || !to) return null;
-    const along = [to[0] - from[0], to[1] - from[1], to[2] - from[2]] as const;
-    const length = Math.hypot(...along) || 1;
-    return [
-      to[0] + (along[0] / length) * HAND_M,
-      to[1] + (along[1] / length) * HAND_M,
-      to[2] + (along[2] / length) * HAND_M,
+    const [cardX, cardY, cardZ] = [
+      standX + right[0] * across,
+      standY + right[1] * across,
+      feetZ + (rootY - y) * metres,
     ];
+    const [toX, toY, toZ] = [cardX - eye[0], cardY - eye[1], cardZ - eye[2]];
+    const push = (standing + depth / 100) / (Math.hypot(toX, toY, toZ) || 1);
+    [out[0], out[1], out[2]] = [cardX + toX * push, cardY + toY * push, cardZ + toZ * push];
+    return true;
   };
-  const [left, rightHand] = [hand('waL', 'elL'), hand('waR', 'elR')];
-  return left && rightHand ? [left, rightHand] : null;
+  const joints = jointsOf(points);
+  for (const side of [0, 1] as const) {
+    const hand = into[side];
+    if (!place(frame[joints[side * 2] ?? -1], ELBOW) || !place(frame[joints[side * 2 + 1] ?? -1], hand)) return null;
+    // The hand stands a hand's length on from the wrist along the forearm.
+    const along = [hand[0] - ELBOW[0], hand[1] - ELBOW[1], hand[2] - ELBOW[2]] as const;
+    const length = Math.hypot(...along) || 1;
+    for (const axis of [0, 1, 2] as const) hand[axis] += (along[axis] / length) * HAND_M;
+  }
+  return into;
 }
 
 /** How long after a failed fetch a body's points table is asked for again (milliseconds). */

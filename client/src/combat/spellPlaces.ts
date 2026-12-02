@@ -41,6 +41,8 @@ export interface SeenPlayer {
   readonly lift: number;
   /** The drawn figure's hands in the world (left, then right), where the page knows them (`forgeHands.ts`). */
   readonly hands?: readonly [Point, Point] | null;
+  /** The move the drawn figure shows, with its hands. */
+  readonly anim?: string;
 }
 
 /** A foe as the spells' looks need it: its number and where its figure's feet are drawn. */
@@ -52,7 +54,7 @@ export interface SeenFoe {
 /** One frame of drawing: the vertices laid on the ground (drawn first) and standing up (drawn after, far to near),
  *  the eye, the frame's seconds and the effects' clock, the fight's sparks and a random source, every player and foe,
  *  the player's own number, the first person's fists in the world (left, then right) while it shows them, and the foe
- *  each caster's newest lash's crack struck first. */
+ *  each caster's newest lash's crack struck nearest its aim. */
 export interface Frame {
   readonly ground: Laid;
   readonly out: Laid;
