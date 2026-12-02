@@ -348,8 +348,9 @@ export class Hud {
     // On a phone the notices and the tracker stand in one column at the right (`phoneRail.ts`), and the place's name
     // with them but sideways laid for the left hand, the column then standing at the left under the vitals.
     const [phone, placeInRail] = [PHONE.on, height >= width || !PHONE.left];
-    // Held upright a phone's map stands from under the top's buttons (`stageOf`): what stands there gives way to it.
-    const mapped = phone && besides.map && height >= width;
+    // Held upright a phone's map stands from under the top's buttons (`stageOf`), and sideways its legend's press over
+    // the hand away from the stick (`legendLayer`): what stands there gives way to it.
+    const mapped = phone && besides.map;
     const dying = (this.standing.kind === 'dead' && this.standing.told) || this.fallen !== null;
     const place = placeNode(view, this.title, this.kind);
     // In a view too narrow for the tracker to stand clear of the compass's column, it gives way to a public event's
@@ -392,7 +393,7 @@ export class Hud {
           ],
         },
       // A phone stands the place's name in the column at the right.
-      !(phone && placeInRail) && place,
+      !(phone && placeInRail) && !mapped && place,
       standing.kind === 'warned' && warningNode(view, countdownText(standing.secondsLeft)),
       this.stripNode(ui, view),
       // On a phone it gives way to death's words, which stand across its middle.

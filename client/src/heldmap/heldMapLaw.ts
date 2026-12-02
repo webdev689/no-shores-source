@@ -49,8 +49,8 @@ export interface Rect {
   readonly height: number;
 }
 
-/** The parchment on a phone held upright: at least nearly the screen's width, and its map kept this far, CSS pixels,
- *  inside the view's edges. */
+/** The parchment on a phone held upright: at least nearly the screen's width, and its torn sides kept this far, CSS
+ *  pixels, inside the view's edges. */
 const UPRIGHT = { width: 0.98, margin: 8 } as const;
 
 /** The painting's rectangle on a screen and the map's within its parchment, the parchment fitted first; on a phone
@@ -97,7 +97,7 @@ export function stageOf(viewport: { readonly width: number; readonly height: num
 }
 
 /** The stage on a phone held upright: the parchment as tall as its `band` between the top buttons and the stick's zone,
- *  wider than the view, its sides and the gauntlets past the view's edges, and the map on the view's part of it. */
+ *  and as wide as the view lets, its torn sides on the view (the painting narrowed to fit), the map within them. */
 function uprightStage(screenW: number, { head, foot }: Band): { readonly sprite: Rect; readonly ink: Rect } {
   const [sheetW, sheetH] = [SHEET.x1 - SHEET.x0, SHEET.y1 - SHEET.y0];
   // Never smaller than the parchment across the view, for a view wider than it is tall.
@@ -106,15 +106,21 @@ function uprightStage(screenW: number, { head, foot }: Band): { readonly sprite:
     (foot - head) / sheetH,
     (UPRIGHT.width * screenW) / sheetW / (SPRITE.width / SPRITE.height),
   );
-  const width = (height * SPRITE.width) / SPRITE.height;
-  const sprite = { x: (screenW - width) / 2, y: head - SHEET.y0 * height, width, height };
+  // Narrowed where it would be wider than the view, so its torn sides stand whole on it, a margin in: the sheet held
+  // whole, not too close.
+  const width = Math.min((height * SPRITE.width) / SPRITE.height, (screenW - 2 * UPRIGHT.margin) / sheetW);
+  // The sheet, not the painting, in the view's middle.
+  const sprite = { x: screenW / 2 - ((SHEET.x0 + SHEET.x1) / 2) * width, y: head - SHEET.y0 * height, width, height };
   const insetX = INK_INSET * sheetW * width;
   const insetY = INK_INSET * sheetH * height;
-  const left = Math.max(sprite.x + SHEET.x0 * width + insetX, UPRIGHT.margin);
-  const right = Math.min(sprite.x + SHEET.x1 * width - insetX, screenW - UPRIGHT.margin);
   return {
     sprite,
-    ink: { x: left, y: head + insetY, width: Math.max(1, right - left), height: sheetH * height - 2 * insetY },
+    ink: {
+      x: sprite.x + SHEET.x0 * width + insetX,
+      y: head + insetY,
+      width: Math.max(1, sheetW * width - 2 * insetX),
+      height: sheetH * height - 2 * insetY,
+    },
   };
 }
 
