@@ -7,6 +7,7 @@ import { FirstPerson, type FirstPersonState, type QuadDrawer } from './firstPers
 import type { ScreenQuad } from './firstPersonView.ts';
 import { FramePainter, type FramesTable } from './fpFrames.ts';
 import { swingFrameSeconds } from './weaponMachine.ts';
+import { DESIGN_WIDTH } from './fpMotion.ts';
 
 const band: Rgb[] = Array.from({ length: 16 }, (_unused, step) => [step * 16, step * 16, step * 16]);
 const dyes: DyeTable = { palette: band, clothing: {}, armour: { Steel: band, Iron: band } };
@@ -462,4 +463,17 @@ test('an Anima charging asks for its first-person hands ahead: the hand aloft, a
       asked.some((path) => path.includes(`cast-${record}`)),
       `the hand aloft, record ${record}`,
     );
+});
+
+test('the cracking fist throws out to its own third of the view, its lash crossing into the middle', async () => {
+  const { frame } = firstPerson(wholeFrames);
+  const lashes = { ...standing, drawn: false } as const;
+  for (const left of [false, true]) {
+    const { quads } = await frame(0.016, { ...lashes, anima: { kind: 'lashes', crack: { left, frame: 2 } } });
+    const fist = quads.find((quad) => quad.flip === left);
+    assert.ok(fist);
+    const middle = fist.x + fist.width / 2;
+    if (left) assert.ok(middle <= DESIGN_WIDTH / 3 + 1e-9, `the left fist in the left third: ${middle}`);
+    else assert.ok(middle >= (DESIGN_WIDTH * 2) / 3 - 1e-9, `the right fist in the right third: ${middle}`);
+  }
 });

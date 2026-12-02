@@ -2,10 +2,12 @@
 // hand alone is held up and aimed, Storm's light round it: loosed as each orb leaves it, gathering, then gathered, on
 // the orbs' beat. Calling down the sun, both casting hands rise into the fire pouring down onto them, hold there and
 // lower. Holding the Shadow Lashes, both fists stand up glowing in dusk; through a crack its hand's fist is thrown up
-// and brought down, the other lowered a little, and the lashes are drawn from each fist out into the world
+// and brought down in its own third of the view, the other lowered a little, and the lashes are drawn from each fist
+// out into the world
 // (`combat/animaDrawers.ts`), so each fist says where it lies on the screen.
 import { type FrameSource, type Wielded, type Worn, castPicture, weaponPicture } from './fpFrames.ts';
 import { CAST_SEQUENCE, CAST_STEP, atOwnPlace, castPlace } from './fpPlaces.ts';
+import { DESIGN_WIDTH } from './fpMotion.ts';
 import type { Hand } from './handsLaw.ts';
 import type { Picture } from './fpFrames.ts';
 import type { ScreenQuad } from './firstPersonView.ts';
@@ -16,6 +18,18 @@ import type { GlowElement } from '../elementGlow.ts';
 export type FpAnima =
   | { readonly kind: 'hover'; readonly share: number }
   | { readonly kind: 'lashes'; readonly crack: { readonly left: boolean; readonly frame: number } | null };
+
+/** A cracking fist thrown out no further in than its own third of the view, the left's or the right's, so the foe at
+ *  the crosshair stays in sight and the lash crosses into the middle from it. */
+function inOwnThird(left: boolean, drop: number) {
+  const own = atOwnPlace(left, drop);
+  return (picture: Picture) => {
+    const placed = own(picture);
+    const middle = placed.x + placed.width / 2;
+    const out = left ? Math.min(0, DESIGN_WIDTH / 3 - middle) : Math.max(0, (DESIGN_WIDTH * 2) / 3 - middle);
+    return { ...placed, x: placed.x + out };
+  };
+}
 
 /** Where on a hand's picture an Anima leaves it: a share across, then down, as drawn unmirrored; or the edge of a
  *  fist its knuckles lead with, read off the picture itself (`knuckleOn`), whatever set's gauntlets it is drawn in. */
@@ -97,7 +111,7 @@ export function animaWanted(
     return {
       key: `weapon|fists|lash|${worn.hands}|${worn.feet}|${record}-${frame}|${left}|${hand}`,
       ask: () => weaponPicture(source, FISTS, worn, record, frame, left, left),
-      place: atOwnPlace(left, drop, lower),
+      place: cracking ? inOwnThird(left, drop) : atOwnPlace(left, drop, lower),
       hand,
       knuckle,
     };

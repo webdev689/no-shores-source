@@ -469,7 +469,7 @@ export class WreckRun {
     const drawnAt = new Map<number, DrawnFigure>();
     const figures: CardAt[] = [];
     const body = shownBody(walker.player);
-    // The player's own figure as on foot: a hovering one with no shade under it.
+    // The player's own figure as on foot, aloft over its shade while a Tempest holds it.
     const arrival = this.arrivals.ownShareOf(fight.player, clock);
     const own = ownCard(walker, fight, effects.flashes, arrival, eye, { shift, smear, drawnAt });
     if (own) figures.push(own);

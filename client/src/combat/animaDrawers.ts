@@ -10,6 +10,7 @@ import { sunAbove } from './animaMoment.ts';
 import {
   type Crack,
   HOVER_M,
+  LASH_HALF_CONE,
   LASH_REACH_M,
   RAISED_HAND,
   crackFrame,
@@ -117,14 +118,27 @@ const BEAM = { core: 0.04, glow: 0.12, opacity: 1 } as const;
 const BEAM_M = 1;
 const HEAD_M = 1.9;
 /** A lash: its joints, its length at rest (metres), how wide it and its core are across (two figure pixels and one),
- *  the share of it that forks, how far its prongs spread, and the least it stands across far off. */
-const LASH_JOINTS = 16;
+ *  the share of it that forks, how far each prong spreads, and the least it stands across far off. */
+const LASH_JOINTS = 18;
 const LASH_M = 2.8;
 export const LASH_WIDE = CELL_M;
 export const LASH_CORE = CELL_M / 2;
-const FORK_SHARE = 0.18;
-const FORK_M = 0.14;
+const FORK_SHARE = 1 / 3;
+const FORK_M = 0.4;
 const LASH_LEAST = 0.0024;
+/** Through the caster's own eyes a lash at rest drapes this far ahead of the knuckles (metres) down to the ground, and
+ *  uncoils from them over this long as it is cast (ticks). */
+const DRAPE_M = 3;
+const UNCOIL_TICKS = 18;
+/** A crack: it rolls out onto its line from this share of the way to its blow, the hand's end first and the tip this
+ *  much later, a wave this high running along it; it recoils in an S this wide over its follow-through; and an arc of
+ *  dusk flashes across its cone at its full reach for its first ticks from the blow, laid in this many joints. */
+const ROLL_FROM = 0.5;
+const ROLL_LAG = 1.5;
+const WAVE_M = 0.25;
+const RECOIL_M = 0.45;
+const FLASH_TICKS = 4;
+const FLASH_JOINTS = 16;
 /** Where a lash's joints are laid each frame, at rest and swung, its stem and its two prongs: kept, never made anew. */
 type Joint = [number, number, number];
 const joints = (count: number): Joint[] => Array.from({ length: count }, (): Joint => [0, 0, 0]);
@@ -136,6 +150,7 @@ const PRONGS = [joints(LASH_JOINTS - FORK_AT + 1), joints(LASH_JOINTS - FORK_AT 
 /** Each line a lash is laid as, and the storm's ring of static: kept, never made anew. */
 const LINES = [STEM, PRONGS[0], PRONGS[1]] as const;
 const RING = joints(STATIC_JOINTS + 1);
+const FLASH = joints(FLASH_JOINTS + 1);
 const set = (joint: Joint, x: number, y: number, z: number): Joint => {
   [joint[0], joint[1], joint[2]] = [x, y, z];
   return joint;
@@ -225,7 +240,8 @@ export function orb(frame: Frame, spell: KeptSpell, { at, first, trail, kept }: 
   const trailed = upTo === trail.length ? trail : trail.slice(0, upTo);
   const strike = strikeOf(frame, spell);
   const sought = frame.foes.find((foe) => foe.id === spell.seeks);
-  if (sought) {
+  // Only the player's own orbs show the foe they make for.
+  if (sought && spell.caster === frame.own) {
     const over = PLATE_OVER_M * (sought.size ?? 1) + apartFrom(frame.eye, sought.feet) * PLATE_PER_M + DIAMOND_OVER_M;
     billboard(frame.out, reticleSprite(Math.floor(frame.clock * 8)), VOLT, lift(sought.feet, over), frame.eye);
   }
@@ -273,34 +289,37 @@ export function sunwell(frame: Frame, spell: KeptSpell, { at, first, kept }: Whe
 }
 
 /** A lash at rest from `grip`, lying away along (`wayX`, `wayY`) (a unit across the ground) and curling to `side` (+1
- *  the caster's right), dropped to the ground beneath it (`groundAt`, else level with `feet`), swaying by `clock`: laid
- *  in `RESTING`. */
+ *  the caster's right), down on the ground beneath it (`groundAt`, else level with `feet`), swaying by `clock`,
+ *  `coiled` of its length out (0 to 1): laid in `RESTING`. Through the caster's own eyes (`mine`) it drapes forward
+ *  from the knuckles and down to the ground `DRAPE_M` ahead, where a level look sees it; else it drops at once and
+ *  trails. */
 function lashAtRest(
   grip: Point,
-  wayX: number,
-  wayY: number,
+  [wayX, wayY]: readonly [number, number],
   side: number,
-  feet: number,
-  groundAt: Frame['groundAt'],
+  ground: { readonly feet: number; readonly at: Frame['groundAt'] },
   clock: number,
+  coiled: number,
+  mine: boolean,
 ): Joint[] {
   const [acrossX, acrossY] = [-wayY * side, wayX * side];
   RESTING.forEach((point, joint) => {
-    const share = joint / LASH_JOINTS;
-    const along = LASH_M * share * 0.85;
-    const sway = Math.sin(clock * 2.2 + share * 6 + side) * 0.18 * share + 0.25 * share;
+    const share = (joint / LASH_JOINTS) * coiled;
+    const along = (mine ? DRAPE_M : LASH_M * 0.85) * share;
+    const sway = (Math.sin(clock * 2.2 + share * 6 + side) * 0.18 + 0.25) * share * (mine ? 0.5 : 1);
     const [x, y] = [grip[0] + wayX * along + acrossX * sway, grip[1] + wayY * along + acrossY * sway];
-    const ground = (groundAt?.(x, y, feet) ?? feet) + 0.03;
-    const fallen = Math.min(1, share / 0.3);
-    set(point, x, y, ground + (grip[2] - ground) * (1 - fallen * (2 - fallen)));
+    const floor = (ground.at?.(x, y, ground.feet) ?? ground.feet) + 0.03;
+    const fallen = mine ? share ** 1.5 : Math.min(1, share / 0.3) * (2 - Math.min(1, share / 0.3));
+    set(point, x, y, grip[2] + (floor - grip[2]) * fallen);
   });
   return RESTING;
 }
 
 /** A lash cracking from `grip` along (`aheadX`, `aheadY`) (a unit across the ground), laid in `SWUNG`: flung back and
- *  up over the shoulder through its first frames (through the caster's own eyes, `mine`, swung out ahead from the
- *  knuckles over the top and down onto its line, never back past the eye), straight out to `tip` from its blow, falling
- *  back to `rest` after. */
+ *  up over the shoulder through its first frames (through the caster's own eyes, `mine`, held up and out ahead of the
+ *  knuckles, never back past the eye), then rolling out onto its line to `tip` as a wave from the hand, the tip
+ *  snapping last on the blow; straight out from its blow, and recoiling in an S back to `rest` over its
+ *  follow-through. */
 function lashCracking(
   grip: Point,
   aheadX: number,
@@ -313,6 +332,7 @@ function lashCracking(
   const { share, lands } = crack;
   const falls = followsFrom(lands);
   const out = Math.hypot(tip[0] - grip[0], tip[1] - grip[1]);
+  const rolled = (share / lands - ROLL_FROM) / (1 - ROLL_FROM);
   SWUNG.forEach((point, joint) => {
     const along = joint / LASH_JOINTS;
     // Straight out from the grip to the tip, laid as plain numbers: this runs for every joint, every frame.
@@ -322,23 +342,42 @@ function lashCracking(
     if (share >= falls) {
       const back = Math.min(1, (share - falls) / Math.max(1e-6, 1 - falls));
       const [restX = outX, restY = outY, restZ = outZ] = rest[joint] ?? [];
-      set(point, outX + (restX - outX) * back, outY + (restY - outY) * back, outZ + (restZ - outZ) * back);
-    } else if (share >= lands) set(point, outX, outY, outZ - 0.12 * Math.sin(along * Math.PI));
-    else if (mine) {
-      // Held up and out ahead over the top, coming down onto the line to the tip as the blow nears.
-      const down = (share / lands) ** 2;
+      // Across the aim, to the right one way along the lash and the left the other, swelling and dying away.
+      const swing = RECOIL_M * Math.sin(2 * Math.PI * along) * Math.sin(Math.PI * back);
+      const [x, y] = [outX + (restX - outX) * back, outY + (restY - outY) * back];
+      set(point, x - aheadY * swing, y + aheadX * swing, outZ + (restZ - outZ) * back);
+      return;
+    }
+    if (share >= lands) {
+      set(point, outX, outY, outZ - 0.12 * Math.sin(along * Math.PI));
+      return;
+    }
+    let [x, y, z] = [0, 0, 0];
+    if (mine) {
       const forth = out * along * 0.6;
-      const [upX, upY, upZ] = [grip[0] + aheadX * forth, grip[1] + aheadY * forth, grip[2] + out * along * 0.35];
-      set(point, upX + (outX - upX) * down, upY + (outY - upY) * down, upZ + (outZ - upZ) * down);
+      [x, y, z] = [grip[0] + aheadX * forth, grip[1] + aheadY * forth, grip[2] + out * along * 0.35];
     } else {
       // Swung from behind and low over the top toward ahead: the tip turns through the upright plane along the aim.
       const lag = (0.12 + (share / lands) * 0.75) * Math.PI - along * 0.9;
       const reach = LASH_M * 0.8 * along;
       const forth = -Math.cos(lag) * reach;
-      set(point, grip[0] + aheadX * forth, grip[1] + aheadY * forth, grip[2] + Math.sin(lag) * reach);
+      [x, y, z] = [grip[0] + aheadX * forth, grip[1] + aheadY * forth, grip[2] + Math.sin(lag) * reach];
     }
+    const roll = Math.min(1, Math.max(0, rolled * (1 + ROLL_LAG) - along * ROLL_LAG));
+    const wave = WAVE_M * Math.sin(Math.PI * roll);
+    set(point, x + (outX - x) * roll, y + (outY - y) * roll, z + (outZ - z) * roll + wave);
   });
   return SWUNG;
+}
+
+/** The arc of dusk a crack flashes across its cone at its full reach, round `chest` about `aim`, its first
+ *  `FLASH_TICKS` from the blow. */
+function crackFlash(frame: Frame, chest: Point, aim: number): void {
+  FLASH.forEach((point, joint) => {
+    const turn = aim + LASH_HALF_CONE * ((joint / FLASH_JOINTS) * 2 - 1);
+    set(point, chest[0] + Math.sin(turn) * LASH_REACH_M, chest[1] - Math.cos(turn) * LASH_REACH_M, chest[2]);
+  });
+  lineRibbon(frame.out, frame.eye, FLASH, LASH_CORE, colourOf(COSMIC, LIGHT, 1), LASH_LEAST / 2);
 }
 
 /** A lash laid along `points`: its body two figure pixels across in dusk, its core one in the element's light
@@ -403,8 +442,14 @@ export function shadowLashes(frame: Frame, spell: KeptSpell, { first, kept }: Wh
   // The crack leaves the hand the shown move throws: the first person's and the keys' own, the drawn figure's by its
   // move (the cast standing in throws the left).
   const throwing = crack && (mine || !caster.hands ? crack.left : throwsLeft(caster.anim, crack.left));
+  const action = caster.action;
+  const flashing = action?.kind === 'attack' && crack ? action.elapsed - action.strike : -1;
+  if (flashing >= 0 && flashing < FLASH_TICKS) crackFlash(frame, chest, aim);
   // Through the caster's own eyes a lash at rest lies ahead, where they can see it; else it trails behind the figure.
-  const [wayX, wayY] = mine ? [east, south] : [-Math.sin(caster.facing), Math.cos(caster.facing)];
+  const way = mine ? ([east, south] as const) : ([-Math.sin(caster.facing), Math.cos(caster.facing)] as const);
+  const ground = { feet: caster.feet[2], at: frame.groundAt };
+  // Through the caster's own eyes they uncoil from the fists as they are cast.
+  const coiled = mine ? Math.min(1, (spell.age + 1) / UNCOIL_TICKS) : 1;
   const body = lift(caster.feet, caster.lift);
   const grips = (kept.grips ??= [
     [0, 0, 0],
@@ -414,7 +459,7 @@ export function shadowLashes(frame: Frame, spell: KeptSpell, { first, kept }: Wh
     const drawn = mine ? frame.ownHands?.[left ? 0 : 1] : caster.hands?.[left ? 0 : 1];
     const grip = drawn ?? inWorld(body, crack ? aim : caster.facing, gripAt(left, crack));
     grips[left ? 0 : 1] = [grip[0], grip[1], grip[2]];
-    const rest = lashAtRest(grip, wayX, wayY, left ? -1 : 1, caster.feet[2], frame.groundAt, frame.clock);
+    const rest = lashAtRest(grip, way, left ? -1 : 1, ground, frame.clock, coiled, mine);
     const swinging = crack && throwing === left ? crack : null;
     const points = swinging ? lashCracking(grip, east, south, swinging, tip, rest, mine) : rest;
     layLash(frame, points, !!swinging && crackFrame(swinging) === 2);

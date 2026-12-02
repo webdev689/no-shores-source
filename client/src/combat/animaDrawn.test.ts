@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { SPELLS, type SeenSpell } from '../network/artMessages.ts';
-import { HOVER_M, LASH_REACH_M, RAISED_HAND, gripAt, inWorld } from '../player/animaPoses.ts';
+import { HOVER_M, LASH_HALF_CONE, LASH_REACH_M, RAISED_HAND, gripAt, inWorld } from '../player/animaPoses.ts';
 import { FIELD_OF_VIEW } from '../editor/orbit.ts';
 import type { Action } from '../rules/fighters.ts';
 import { PLATE_OVER_M } from './plateSight.ts';
@@ -168,7 +168,8 @@ test('the own crack keeps the foe and the aim it had at its blow, however the lo
   looks.marks(fight, [6, 3, 2], TICK, 1);
   Object.assign(fight, fightOf({ spells: withSpells(lashes()), own, action: crackAt(11), foes, aim: Math.PI / 2 }));
   const turned = looks.marks(fight, [6, 3, 2], TICK, 1 + 2 * TICK);
-  assert.ok(nearestTo(turned, [0, -3, CHEST_M]) < 0.2, 'out to the foe it struck');
+  // Its forked tip there, the prongs 0.4 m either side.
+  assert.ok(nearestTo(turned, [0, -3, CHEST_M]) < 0.45, 'out to the foe it struck');
   assert.ok(nearestTo(turned, [3, 0, CHEST_M]) > 0.5, 'not the one the look turned to');
   // Striking none, it reaches out along the aim it had.
   const missed = looksOf();
@@ -176,7 +177,7 @@ test('the own crack keeps the foe and the aim it had at its blow, however the lo
   missed.marks(empty, [6, 3, 2], TICK, 1);
   Object.assign(empty, fightOf({ spells: withSpells(lashes()), own, action: crackAt(11), aim: Math.PI / 2 }));
   const reached = missed.marks(empty, [6, 3, 2], TICK, 1 + 2 * TICK);
-  assert.ok(nearestTo(reached, [0, -LASH_REACH_M, CHEST_M]) < 0.2, 'out to its reach to the north');
+  assert.ok(nearestTo(reached, [0, -LASH_REACH_M, CHEST_M]) < 0.45, 'out to its reach to the north');
   assert.ok(nearestTo(reached, [LASH_REACH_M, 0, CHEST_M]) > 0.5, 'not to the east');
 });
 
@@ -200,7 +201,7 @@ test('a long lead never lends the own lash the previous crack’s foe', () => {
   }
   // Four ticks past its blow, the lash is falling back from its foe.
   const [struck, last] = [nearestTo(out, [0.3, -3, CHEST_M]), nearestTo(out, [1.5, -3, CHEST_M])];
-  assert.ok(struck < 0.5 && last > 2 * struck, `out to the foe this crack struck: ${struck} against ${last}`);
+  assert.ok(struck < 0.6 && last > struck + 0.3, `out to the foe this crack struck: ${struck} against ${last}`);
 });
 
 test('through the caster’s own eyes an orb leaving the hand is drawn small near the eye, as the pops are', () => {
@@ -270,8 +271,7 @@ test('the orb’s diamond stands clear over its foe’s plate, whatever the foe�
   for (const rank of [0, BOSS_RANK]) {
     const foes = new Map([[50, { id: 50, rank, type: 1, view: { x: 0, y: -6, z: 0 } }]]);
     const orb = spellOf(SPELLS.orb, 1, { id: 40, at: [0, -1, 1.3], age: 30, life: 240, seeks: 50 });
-    const others = new Map([[2, { body: { x: 9, y: 9, z: 0, facing: 0 }, fighter: null }]]);
-    const fight = fightOf({ spells: withSpells({ ...orb, caster: 2 }), foes, others });
+    const fight = fightOf({ spells: withSpells(orb), foes, feet: [9, 9, 0] });
     const eye: Point = [0, 6, 1.6];
     const out = pointsOf(looksOf().marks(fight, eye, 0, 3)).filter((point) => Math.abs(point[1] + 6) < 0.3);
     const lowest = Math.min(...out.map((point) => point[2]));
@@ -294,4 +294,125 @@ test('in first person a crack reads out from the knuckles to its reach through t
   const farthest = Math.max(...out.map((point) => -point[1]));
   assert.ok(farthest > LASH_REACH_M / 2, `mid-swing, the lash reaches out ahead: ${farthest} m`);
   for (const point of out) assert.ok(point[2] < 3.2, `and stays in the view: ${point[2]}`);
+});
+
+test("another player's orb draws no diamond over its foe: only the player's own orbs show theirs", () => {
+  const foes = new Map([[50, { id: 50, rank: 0, type: 1, view: { x: 0, y: -6, z: 0 } }]]);
+  const orb = spellOf(SPELLS.orb, 1, { id: 40, at: [0, -1, 1.3], age: 30, life: 240, seeks: 50, caster: 2 });
+  const others = new Map([[2, { body: { x: 9, y: 9, z: 0, facing: 0 }, fighter: null }]]);
+  const out = pointsOf(looksOf().marks(fightOf({ spells: withSpells(orb), foes, others }), [0, 6, 1.6], 0, 3));
+  assert.equal(out.filter((point) => Math.abs(point[1] + 6) < 0.3 && point[2] > 1.5).length, 0);
+});
+
+/** The own lashes' marks, the player aiming north at the origin, with `action`, seen from `eye`, in `view`. */
+const lashMarks = (action: Action, eye: Point = [6, 3, 2], view = {}, more: Partial<SeenSpell> = {}) =>
+  pointsOf(
+    looksOf().marks(
+      fightOf({ spells: withSpells(lashes(more)), own: { ...NONE, lashes: 500 }, action }),
+      eye,
+      0,
+      3,
+      null,
+      view,
+    ),
+  );
+/** How far `point` stands to the right of the upright plane through the origin along the aim north. */
+const across = (point: Point) => point[0];
+
+test('a crack rolls out from the hand as a wave, its tip snapping onto the line last, on the blow', () => {
+  const grip = inWorld([0, 0, 0], 0, gripAt(false, { left: false, share: 8 / 24, lands: 9 / 24 }));
+  const tip: Point = [0, -LASH_REACH_M, CHEST_M];
+  // A tick before the blow: the lash near the hand lies on the line out to the tip, the tip not yet.
+  const before = lashMarks(crackAt(8)).filter((point) => point[0] > 0.1);
+  const onLine = (point: Point) => {
+    const along = Math.max(0, Math.min(1, (grip[1] - point[1]) / (grip[1] - tip[1])));
+    const line = [
+      grip[0] + (tip[0] - grip[0]) * along,
+      grip[1] + (tip[1] - grip[1]) * along,
+      grip[2] + (tip[2] - grip[2]) * along,
+    ];
+    return Math.hypot(point[0] - (line[0] ?? 0), point[1] - (line[1] ?? 0), point[2] - (line[2] ?? 0));
+  };
+  const nearHand = before.filter((point) => Math.hypot(point[0] - grip[0], point[1] - grip[1]) < 0.8);
+  assert.ok(nearHand.length > 0 && nearHand.every((point) => onLine(point) < 0.35), 'the hand’s end rolled out');
+  assert.ok(
+    nearestTo(
+      before.flatMap((point) => [...point, 0, 0, 0, 0]),
+      tip,
+    ) > 0.5,
+    'the tip still coming',
+  );
+  const blow = lashMarks(crackAt(9));
+  assert.ok(
+    nearestTo(
+      blow.flatMap((point) => [...point, 0, 0, 0, 0]),
+      tip,
+    ) < 0.45,
+    'snapped out on the blow, its prongs 0.4 m either side',
+  );
+});
+
+test('a crack recoils in an S over its follow-through, either side of its line', () => {
+  // Its stem, short of the fork, whose prongs spread either side of their own; measured off the chord from the hand.
+  const grip = inWorld([0, 0, 0], 0, gripAt(false, { left: false, share: 19 / 24, lands: 9 / 24 }));
+  const stem = lashMarks(crackAt(19)).filter(
+    (point) => point[1] < -0.3 && Math.hypot(point[0] - grip[0], point[1] - grip[1]) < 2,
+  );
+  const end = stem.reduce((far, point) =>
+    Math.hypot(point[0] - grip[0], point[1] - grip[1]) > Math.hypot(far[0] - grip[0], far[1] - grip[1]) ? point : far,
+  );
+  const [alongX, alongY] = [end[0] - grip[0], end[1] - grip[1]];
+  const length = Math.hypot(alongX, alongY);
+  const off = stem.map((point) => ((point[0] - grip[0]) * -alongY + (point[1] - grip[1]) * alongX) / length);
+  assert.ok(Math.max(...off) > 0.08 && Math.min(...off) < -0.08, 'bowed either side of the chord');
+});
+
+test('a thin arc of dusk flashes across the cone at the crack’s full reach for a few frames from the blow', () => {
+  const edge = (side: number): Point => [
+    Math.sin(side * LASH_HALF_CONE) * LASH_REACH_M,
+    -Math.cos(side * LASH_HALF_CONE) * LASH_REACH_M,
+    CHEST_M,
+  ];
+  const flat = (points: Point[]) => points.flatMap((point) => [...point, 0, 0, 0, 0]);
+  const flashed = flat(lashMarks(crackAt(11)));
+  for (const side of [-1, 1]) assert.ok(nearestTo(flashed, edge(side)) < 0.15, `at the cone's ${side} edge`);
+  const after = flat(lashMarks(crackAt(14)));
+  for (const side of [-1, 1]) assert.ok(nearestTo(after, edge(side)) > 0.5, 'gone four frames on');
+});
+
+const FISTS: readonly [Point, Point] = [
+  [-0.2, -0.5, 1.3],
+  [0.2, -0.5, 1.3],
+];
+const OWN_EYE: Point = [0, 0, 1.6];
+
+test('through the caster’s own eyes the lashes at rest drape from the knuckles down to the ground 3 to 4 m ahead, in view', () => {
+  const lash = lashMarks({ kind: 'idle' }, OWN_EYE, { hands: FISTS, firstPerson: true });
+  const ahead = (point: Point) => -point[1];
+  const farthest = lash.reduce((far, point) => (ahead(point) > ahead(far) ? point : far));
+  assert.ok(ahead(farthest) > 3 && ahead(farthest) < 4, `out to ${ahead(farthest)} m`);
+  assert.ok(Math.abs(farthest[2]) < 0.1, `on the ground: ${farthest[2]}`);
+  for (const point of lash.filter((each) => ahead(each) > 1)) {
+    const down = Math.atan2(OWN_EYE[2] - point[2], ahead(point));
+    assert.ok(down <= FIELD_OF_VIEW / 2 + 0.02, `in a level look's view: ${point.join(', ')}`);
+  }
+});
+
+test('through the caster’s own eyes the lashes uncoil from the fists as they are cast', () => {
+  const view = { hands: FISTS, firstPerson: true };
+  // Off the ground: the sigil flaring at the feet as they are cast is not theirs.
+  const reach = (age: number) =>
+    Math.max(
+      ...lashMarks({ kind: 'idle' }, OWN_EYE, view, { age })
+        .filter((point) => point[2] > 0.06)
+        .map((point) => -point[1]),
+    );
+  assert.ok(reach(1) < 1, `short as they are cast: ${reach(1)}`);
+  assert.ok(reach(60) > 3, `uncoiled a second on: ${reach(60)}`);
+});
+
+test('a lash forks over its last third, its prongs spreading 0.4 m either side', () => {
+  const tips = lashMarks({ kind: 'idle' }, [0, 10, 3]).filter((point) => point[1] > 2.2);
+  const [west, east] = [Math.min(...tips.map(across)), Math.max(...tips.map(across))];
+  assert.ok(east - west > 0.7, `the prongs ${east - west} m apart`);
 });

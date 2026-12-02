@@ -319,7 +319,9 @@ export class Walker {
    *  posed, and the figure held to what the fight holds it to, facing where its arms point, or a dodge the way it
    *  goes. The hands zoom with the view by `zoom`. */
   show(controls: InputFrame, seconds: number, clock: number, fight: FightShown | null = null, zoom = 1): void {
-    this.player = { ...this.player, lift: fight?.lift ?? 0 };
+    // A new player only as the lift changes: most frames it holds.
+    const lift = fight?.lift ?? 0;
+    if ((this.player.lift ?? 0) !== lift) this.player = { ...this.player, lift };
     const { you, forge, firstPerson, player } = this;
     const body = shownBody(player);
     const own = fight?.own ?? null;

@@ -395,12 +395,12 @@ test('the own lash lands at once where its predicted crack strikes, never on an 
   // The room's word on the crack before, 20 ticks old, struck the other foe: this crack's blow landed 2 ticks ago.
   const earlier = spellOf(SPELLS.crack, 3, { id: 70, age: 20, life: 15, seeks: 51 });
   const predicted = marks(earlier);
-  // At its forked tip, the prongs a hand's breadth either side.
-  assert.ok(nearestTo(predicted, chestOf(0.3, -3)) < 0.2, 'out to the foe nearest the aim, at once');
+  // At its forked tip, the prongs 0.4 m either side.
+  assert.ok(nearestTo(predicted, chestOf(0.3, -3)) < 0.45, 'out to the foe nearest the aim, at once');
   assert.ok(nearestTo(predicted, chestOf(3, -3)) > 0.5, "not the earlier crack's foe");
   // The room's word on this very crack corrects it where it differs.
   const said = marks(earlier, spellOf(SPELLS.crack, 3, { id: 71, age: 1, life: 15, seeks: 51 }));
-  assert.ok(nearestTo(said, chestOf(3, -3)) < 0.2, "the room's word on this crack");
+  assert.ok(nearestTo(said, chestOf(3, -3)) < 0.45, "the room's word on this crack");
 });
 
 test("the own lash's predicted foe is the room's: none it passes by, and on a tie the first by number", () => {
@@ -432,7 +432,7 @@ test("the own lash's predicted foe is the room's: none it passes by, and on a ti
   const fight = fightOf({ spells: withSpells(lashes), own: { ...NONE, lashes: 500 }, action: crackAt, foes });
   Object.assign(fight, { inBreach: true, spared: new Set([42]), bossRing: [0, 0, 4.6] });
   const marks = new SpellLooks(new Sparks(() => 0.5), () => 0.5).marks(fight, [6, 3, 2], 0, 3);
-  assert.ok(nearestTo(marks, [-2, -2, CHEST]) < 0.2, 'out to the first of the two alike');
+  assert.ok(nearestTo(marks, [-2, -2, CHEST]) < 0.45, 'out to the first of the two alike');
   for (const [x, y] of [
     [0, -3],
     [0, -3.5],
