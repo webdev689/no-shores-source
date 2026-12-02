@@ -11,7 +11,7 @@ import { edgeHold } from '../overworld/overworldMarks.ts';
 import { TONES } from '../plus/tones.ts';
 import { PHONE } from '../player/phone.ts';
 import { buttonScale } from '../player/phoneLayout.ts';
-import type { Spot } from '../player/touch.ts';
+import { type Spot, stickZoneOf } from '../player/touch.ts';
 import type { Child, Node } from '../ui/node.ts';
 import type { Box } from '../ui/quads.ts';
 import type { Interface } from '../ui/ui.ts';
@@ -161,11 +161,16 @@ function buttonNode(ui: Interface, presses: FingerPresses, button: PhoneButton):
   });
 }
 
-/** How many buttons stand abreast: one held upright, three held sideways, where the view is low and wide. */
-const abreastOn = (ui: Interface): number => (ui.size.width > ui.size.height ? 3 : 1);
+/** How many buttons stand abreast: as many as fit, to three, between the stick's zone and the view's far edge; one
+ *  held upright, three held sideways on a wide phone, two on a small one. */
+const abreastOn = (ui: Interface): number => {
+  const { width, height } = ui.size;
+  const room = width - stickZoneOf(width, height).width - INSET + GAP;
+  return Math.max(1, Math.min(3, Math.floor(room / (BUTTON_WIDE + GAP))));
+};
 
-/** The buttons in a column by the right thumb held upright, three abreast held sideways, at the view's foot right, with
- *  `over` (the helm's card) above them: clear of the stick, which takes the left of the view's lower part. */
+/** The buttons in a column by the right thumb held upright, abreast held sideways (`abreastOn`), at the view's foot
+ *  right, with `over` (the helm's card) above them: clear of the stick, which takes the left of the view's foot. */
 export function thumbColumn(
   ui: Interface,
   presses: FingerPresses,

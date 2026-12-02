@@ -95,11 +95,13 @@ export class DungeonDrawers {
     assets: Promise<CityAssets | null>,
     biomeOf: (continent: string) => string | null,
     canvas: HTMLCanvasElement | null = null,
+    drawn: { takes(x: number, y: number): boolean } | null = null,
   ) {
     this.biomeOf = biomeOf;
     this.gpu = gpu;
     this.canvas = canvas;
-    if (canvas) listenToMap(canvas);
+    // The map's pointer on `canvas`, but a phone's finger on the drawn interface (`drawn`), whose buttons shut it.
+    if (canvas) listenToMap(canvas, (x, y) => drawn?.takes(x, y) ?? false);
     this.scene = new DungeonScene(gpu);
     this.breath = new DungeonBreath(gpu);
     this.view = new DungeonView(gpu);

@@ -322,3 +322,6 @@ export const phoneLeftCalmShot = (ui: Interface): Node =>
   phoneOver(ui, { fight: false, dead: false, use: false, left: true });
 export const phoneLargeShot = (ui: Interface): Node =>
   phoneOver(ui, { fight: true, dead: false, use: false, large: true });
+
+/** The story's sea fight's buttons alone, as a phone shows them: two abreast on a small phone held sideways. */
+export const phoneSeaFightShot = (ui: Interface): Node => phoneLessonShot(ui, null, undefined, true);

@@ -8,6 +8,7 @@ import { chatOpen } from './social/social.ts';
 import { FIGHT_CONTROLS, type SeaCombat } from './seaCombat.ts';
 import { PHONE } from '../player/phone.ts';
 import type { TouchPad } from '../player/touch.ts';
+import { dialogueWaits } from '../speech/dialogue.ts';
 
 /** What the sea's pointer reaches: whether the player is at sea with no menu up, the sea, the held map (raised at the
  *  helm or on land), and whether the pointer is over the interface the game draws, whose press it is then. */
@@ -35,7 +36,8 @@ export function seaPointer(
   // fight not even that, which aims the guns.
   let gesture: number | null = null;
   const heard = (event: PointerEvent) => !fingerOfPhone(event) || (event.pointerId === gesture && !sea()?.fight);
-  const over = (event: PointerEvent) => !fingerOfPhone(event) && overInterface();
+  // A finger is never on the interface here (the input left it its own), but a line waiting takes its tap.
+  const over = (event: PointerEvent) => (fingerOfPhone(event) ? dialogueWaits() : overInterface());
   const atSea = (event: PointerEvent) => pointing.atSea() && !over(event);
   /** While the map is up, the pointer and the wheel are the map's, but where the interface is over it. */
   const mapUp = (event: PointerEvent) => (map()?.shown ?? false) && !over(event);

@@ -186,16 +186,18 @@ export class HelmMap {
       this.wanted = false;
       if (this.map?.shown) this.map.close();
     }
+    // On a phone held upright the map stands across the view over its middle, as the land's (`stageOf`).
+    const viewport = { ...helm.viewport, upright: PHONE.on && PHONE.upright };
     if (this.wanted && here.view.atHelm && helm.free) {
       this.wanted = false;
-      this.made.open(helm.viewport, here.position, helm.hands, this.context.shut());
+      this.made.open(viewport, here.position, helm.hands, this.context.shut());
       // The sea hears that it was raised: only the page sees it, and the Harbourmaster's lesson asks it.
       here.sighted?.ask('chart');
     }
     // The map's scene is gathered only while the map is up.
     const map = this.map;
     const drawn = map?.shown
-      ? map.frame(seconds, helm.viewport, helm.dpr, {
+      ? map.frame(seconds, viewport, helm.dpr, {
           ship: here.position,
           heading: here.heading,
           places: shown.places,

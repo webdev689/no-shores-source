@@ -1,7 +1,8 @@
 // A phone's fingers on a held map: one drags it and, lifted where it went down, taps as a click does; two pinch it
 // closer or farther about their middle. On land the land's map takes every finger while it is up, ahead of the touch
-// controls, so no thumb lands on the stick under it; at sea the map's one finger stays the sea's (`seaPointer.ts`) and
-// only a second finger is taken here, for the pinch. The dungeon's map hears its own (`dungeonMap/mapPointer.ts`).
+// controls, so no thumb lands on the stick under it; at sea the map's one finger stays the sea's (`seaPointer.ts`) but
+// in the stick's zone, which steers nothing under the map, and a second finger is taken here, for the pinch. The
+// dungeon's map hears its own (`dungeonMap/mapPointer.ts`).
 import type { HeldMap } from '../heldmap/heldMap.ts';
 import { stageOf } from '../heldmap/heldMapLaw.ts';
 import { PHONE } from '../player/phone.ts';
@@ -54,7 +55,8 @@ export const pinchPixels = (factor: number): number => -Math.log(factor) / 0.001
 
 /** Hears a phone's fingers on `canvas` for the held map `map` while it is up; `onLand` says the land's, whose every
  *  finger is the map's but one landing on the drawn interface (`over`, the page's CSS pixels): its buttons, the Map
- *  button that lowers it and the legend's press among them, which `stack` stands. */
+ *  button that lowers it and the legend's press among them, which `stack` stands. At sea a finger in the stick's zone
+ *  and a second, pinching finger are the map's; each finger the map took going down is its own to the lift. */
 export function fingersOnMaps(
   canvas: HTMLCanvasElement,
   map: () => HeldMap | null,
@@ -64,6 +66,8 @@ export function fingersOnMaps(
 ): void {
   stack.add(legendLayer(() => (onLand() ? map() : null)));
   const pinch = new Pinch();
+  /** The fingers the map took as they went down: theirs to the lift, which nothing behind it hears either. */
+  const owned = new Set<number>();
   /** Whether the fingers down now pinched since the first landed: no finger of theirs pans or taps after. */
   let pinched = false;
   const up = (event: PointerEvent) => (PHONE.on && event.pointerType === 'touch' ? map() : null);
@@ -78,13 +82,16 @@ export function fingersOnMaps(
     (event) => {
       const held = up(event);
       if (!held?.shown || over(event.offsetX, event.offsetY)) return;
-      // At sea the stick steers under the map: its thumb is never one of the map's fingers.
-      if (!onLand() && inStickZone(event.offsetX, event.offsetY, canvas.clientWidth, canvas.clientHeight)) return;
+      // At sea the stick steers nothing under the map, so a finger in its zone is the map's as on land.
+      const own = onLand() || inStickZone(event.offsetX, event.offsetY, canvas.clientWidth, canvas.clientHeight);
       pinch.down(event.pointerId, event.offsetX, event.offsetY);
       // A second finger ends the first's drag, so neither a pan nor a tap comes of the pinch.
       if (pinch.count > 1) [pinched] = [true, held.pointerCancel()];
-      else if (onLand()) held.pointerDown(event.offsetX, event.offsetY);
-      if (pinch.count > 1 || onLand()) take(event);
+      else if (own) held.pointerDown(event.offsetX, event.offsetY);
+      if (pinch.count > 1 || own) {
+        owned.add(event.pointerId);
+        take(event);
+      }
     },
     heard,
   );
@@ -95,8 +102,8 @@ export function fingersOnMaps(
       if (!held?.shown || !pinch.has(event.pointerId)) return;
       const pinched = pinch.move(event.pointerId, event.offsetX, event.offsetY);
       if (pinched) held.wheel(pinched.x, pinched.y, pinchPixels(pinched.factor), 0);
-      else if (onLand() && !pinched) held.pointerMove(event.offsetX, event.offsetY);
-      if (pinch.count > 1 || onLand()) take(event);
+      else if (owned.has(event.pointerId)) held.pointerMove(event.offsetX, event.offsetY);
+      if (pinch.count > 1 || owned.has(event.pointerId)) take(event);
     },
     heard,
   );
@@ -107,20 +114,21 @@ export function fingersOnMaps(
         // A finger that went down before the map rose is the touch controls' still, so they hear it let go.
         if (!pinch.has(event.pointerId)) return;
         const held = up(event);
-        const many = pinch.count > 1;
+        // Only a finger the map took as it went down is kept from behind: the sea's, pinched beside, lifts there.
+        const own = owned.delete(event.pointerId);
         const tapped = !pinched;
         pinch.up(event.pointerId);
         if (pinch.count === 0) pinched = false;
         if (!held?.shown) return;
-        if (onLand() && tapped && name === 'pointerup') held.pointerUp(event.offsetX, event.offsetY);
-        if (many || onLand()) take(event);
+        if (own && tapped && name === 'pointerup') held.pointerUp(event.offsetX, event.offsetY);
+        if (own) take(event);
       },
       heard,
     );
 }
 
 /** On a phone, a press under the land's held map `map` (null while none is up) that shows or hides its legend, which
- *  on a phone's small parchment covers most of the map. */
+ *  on a phone's small parchment covers most of the map. The sea's is a button by the thumb (`seaScreen.ts`). */
 export function legendLayer(map: () => HeldMap | null): (ui: Interface) => Child {
   return (ui) => {
     const held = map();

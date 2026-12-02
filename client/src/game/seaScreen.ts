@@ -92,8 +92,8 @@ export function consoleShown(sea: Sea | null, mode: string): sea is Sea {
 }
 
 /** The sea's layer. On a phone the helm's presses are buttons by the right thumb in place of the console, with a mark
- *  where a tap set the course; Repair while Manage is open; putting the map away while it is up; and in a sea fight its
- *  own buttons (`phoneSea.ts`). */
+ *  where a tap set the course; Repair while Manage is open; the legend and putting the map away while it is up; and
+ *  in a sea fight its own buttons (`phoneSea.ts`). */
 export function seaLayer(game: SeaScreenGame): Layer {
   return (ui) => {
     const sea = game.sea();
@@ -121,8 +121,8 @@ export function seaLayer(game: SeaScreenGame): Layer {
 }
 
 /** What the sea shows a phone where the player is: at the helm its card and buttons and the course's mark; Manage's
- *  Repair; the map's way back to the sea; a sea fight's buttons (none on a struck ship's deck, which is fought on
- *  foot). */
+ *  Repair; the map's legend and its way back to the sea; a sea fight's buttons (none on a struck ship's deck, which is
+ *  fought on foot). */
 function phoneSeaNodes(
   ui: Interface,
   presses: FingerPresses,
@@ -146,6 +146,7 @@ function phoneSeaNodes(
   if (sea.view.helmView && !sea.travelling)
     return [
       thumbColumn(ui, presses, [
+        { id: 'phone:legend', words: 'Legend', press: () => pressControl('legend') },
         { id: 'phone:map-away', words: 'Back to the sea', press: () => pressControl('escape') },
       ]),
     ];
