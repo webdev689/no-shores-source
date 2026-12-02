@@ -93,11 +93,13 @@ function layoutDrawer(
     const asking = ++asked;
     if (plan && built) {
       fetching = true;
-      void loadModulesFirst(modulesStood(plan.works)).then(() => {
-        if (asking !== asked || released) return;
-        fetching = false;
-        view.beginCity(plan, cityClimate(biome ?? undefined), new Map(), built, whole);
-      });
+      loadModulesFirst(modulesStood(plan.works))
+        .then(() => {
+          if (asking !== asked || released) return;
+          fetching = false;
+          view.beginCity(plan, cityClimate(biome ?? undefined), new Map(), built, whole);
+        })
+        .catch((error: unknown) => console.error("the layouts' city could not be built:", error));
     } else {
       fetching = false;
       view.clear();
