@@ -10,7 +10,7 @@ import { forwardOf, poseOf, projectPoint, type Viewport } from '../overworld/ove
 import { edgeHold } from '../overworld/overworldMarks.ts';
 import { TONES } from '../plus/tones.ts';
 import { PHONE } from '../player/phone.ts';
-import { buttonScale, safeOf, topButtonsOf, unitOf } from '../player/phoneLayout.ts';
+import { buttonScale, safeOf, topButtonsOf } from '../player/phoneLayout.ts';
 import { type Spot, stickZoneOf } from '../player/touch.ts';
 import type { Child, Node } from '../ui/node.ts';
 import type { Box } from '../ui/quads.ts';
@@ -53,6 +53,10 @@ export class FingerPresses {
   private seen = new Set<number>();
   private laid: string[] = [];
   private shown: string[] = [];
+  /** The buttons drawn as discs, pressed only inside their round, so a finger in the corner between two presses
+   *  neither. */
+  private discs = new Set<string>();
+  private discsShown = new Set<string>();
   private readonly held = new Set<string>();
   private readonly pressed = new Set<string>();
   private readonly released = new Set<string>();
@@ -65,14 +69,18 @@ export class FingerPresses {
   frame(fingers: readonly Finger[], boxOf: (id: string) => Box | null, inward = 1): void {
     const wasHeld = new Set(this.held);
     [this.laid, this.shown] = [this.shown, []];
+    [this.discs, this.discsShown] = [this.discsShown, new Set()];
     this.held.clear();
     this.pressed.clear();
     this.released.clear();
     for (const id of this.laid) {
       const box = boxOf(id);
+      const disc = this.discs.has(id);
       const fingersOn = box
         ? fingers.filter(({ x, y }) => {
             const [across, down] = [x * inward - box.x, y * inward - box.y];
+            if (disc)
+              return Math.hypot(across - box.width / 2, down - box.height / 2) <= Math.min(box.width, box.height) / 2;
             return across >= 0 && down >= 0 && across < box.width && down < box.height;
           })
         : [];
@@ -89,9 +97,10 @@ export class FingerPresses {
     this.seen = new Set(fingers.map((finger) => finger.id));
   }
 
-  /** A button laid this frame, read at the next. */
-  lay(id: string): void {
+  /** A button laid this frame, read at the next: a disc (`disc`) pressed only inside its round. */
+  lay(id: string, disc = false): void {
     this.shown.push(id);
+    if (disc) this.discsShown.add(id);
   }
 
   isPressed(id: string): boolean {
@@ -221,7 +230,7 @@ export function thumbColumn(
  *  buttons: on a small phone held sideways Large ones, or a full card, would push it up among them. */
 function cardClears(ui: Interface, rows: number, over: Child, scale: number): boolean {
   const { width, height } = ui.size;
-  const [top] = topButtonsOf(width, height, 1, unitOf(ui.inward));
+  const [top] = topButtonsOf(width, height, 1);
   // The card laid alone as it is now, so its first frame, and a frame its words change, stand as they will be drawn.
   const card = over ? layout(over, { x: 0, y: 0, width, height }, { face: ui.renderer.face, thumbs: ui.thumbs }) : [];
   const tall = card[0]?.box.height;

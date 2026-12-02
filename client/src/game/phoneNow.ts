@@ -18,6 +18,7 @@ import { PHONE, phoneAsked, phoneFrame, THUMB } from '../player/phone.ts';
 import { phoneSafe } from '../player/phoneLayout.ts';
 import { stickHome, TOUCH } from '../player/touch.ts';
 import { THUMB_SIDE } from './phoneSea.ts';
+import { sizedForPhone } from '../ui/interfaceSize.ts';
 import { holdTouchesOn, playsAsPhone } from '../ui/page.ts';
 import { safeInsets } from '../ui/safeArea.ts';
 import type { Stack } from '../ui/stack.ts';
@@ -26,9 +27,11 @@ import type { Interface } from '../ui/ui.ts';
 /** How high over the ground the point a tap uses is taken, metres: a thing's or a person's middle. */
 const USED_AT_M = 1;
 
-/** What a frame on foot found: whether the held map can be raised, and whether the leave is offered. */
+/** What a frame on foot found: whether the held map can be raised, whether it is up, and whether the leave is
+ *  offered. */
 export interface FootOffers {
   map: boolean;
+  looking: boolean;
   leave: boolean;
 }
 
@@ -64,6 +67,7 @@ export function phoneNowOf(game: {
     body: mounted ? 'mounted' : body.mode === 'hang' || body.mode === 'climb' ? body.mode : 'ground',
     top: {
       map: game.offers.map,
+      mapUp: game.offers.map && game.offers.looking,
       chat: game.story === null,
       horse: game.story === null,
       leave: game.offers.leave ? hud.leaving.held : null,
@@ -109,12 +113,13 @@ export function startPhone(canvas: HTMLCanvasElement, stack: Stack, input: Input
   viewed();
   const phone = new PhoneControls();
   stack.add((drawn) => phone.node(drawn));
-  const offers: FootOffers = { map: false, leave: false };
+  const offers: FootOffers = { map: false, looking: false, leave: false };
   let held = false;
   return {
     offers,
     step(): void {
       viewed();
+      sizedForPhone(PHONE.on);
       phoneChosen();
       if (PHONE.on !== held) {
         holdTouchesOn(canvas, (held = PHONE.on));
@@ -131,7 +136,7 @@ export function startPhone(canvas: HTMLCanvasElement, stack: Stack, input: Input
     show(game: Omit<Parameters<typeof phoneNowOf>[0], 'input' | 'offers'>, onFoot: boolean): void {
       phoneFelt(phone, phoneNowOf({ ...game, input, offers }), input.touchNow, performance.now() / 1000);
       // What a frame on foot offered goes with the foot.
-      if (!onFoot) [offers.map, offers.leave] = [false, false];
+      if (!onFoot) [offers.map, offers.looking, offers.leave] = [false, false, false];
     },
   };
 }

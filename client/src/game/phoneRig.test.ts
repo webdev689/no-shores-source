@@ -140,7 +140,7 @@ export function tapsOn(
       story: null,
       arms: null,
       walker: { player: { body: { x: own[0], y: own[1], z: 0, mode: 'ground' }, mounted: false } } as never,
-      offers: { map: false, leave: false },
+      offers: { map: false, looking: false, leave: false },
       follow: false,
       using,
       shot,

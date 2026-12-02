@@ -1,5 +1,5 @@
 import { hudLayout } from '../combat/hudLayout.ts';
-import { railOf, toastsOf, topButtonsOf, unitOf } from '../player/phoneLayout.ts';
+import { railOf, toastsOf, topButtonsOf } from '../player/phoneLayout.ts';
 import { COMPASS } from '../plus/compass.ts';
 import { columnBottom, railNode } from './phoneRail.ts';
 import { PHONE } from '../player/phone.ts';
@@ -377,11 +377,11 @@ export class Hud {
           alignX: 'center',
           through: true,
           // A phone held upright stands it under the top's buttons, as on foot (its knots beside it reach them).
-          float: { to: 'screen', y: phone && height >= width ? railOf(width, height).top * unitOf(ui.inward) : 18 },
+          float: { to: 'screen', y: phone && height >= width ? railOf(width, height).top : 18 },
           children: [
             {
               ...compassNode(
-                seaCompassRoom(width, height, unitOf(ui.inward), this.compassView.knots !== undefined),
+                seaCompassRoom(width, height, this.compassView.knots !== undefined),
                 this.compassView.heading,
                 this.compassView.from,
                 this.compassView.ships,
@@ -519,10 +519,10 @@ const now = () => performance.now() / 1000;
 const KNOTS_ROOM = 80;
 
 /** The width the sea's compass is laid for in a view `width` by `height`: on a phone held sideways narrowed so it,
- *  and its knots beside it (`knots`), end short of the top's buttons (the menu and the chat at sea), `unit` scaled. */
-function seaCompassRoom(width: number, height: number, unit: number, knots: boolean): number {
+ *  and its knots beside it (`knots`), end short of the top's buttons (the menu and the chat at sea). */
+function seaCompassRoom(width: number, height: number, knots: boolean): number {
   if (!(PHONE.on && width > height)) return width;
-  const leftmost = Math.min(...topButtonsOf(width, height, 2, unit).map((box) => box.x));
+  const leftmost = Math.min(...topButtonsOf(width, height, 2).map((box) => box.x));
   const reach = leftmost - width / 2 - (knots ? KNOTS_ROOM : COMPASS.gap);
   return Math.max(0, Math.min(width, (2 * reach) / COMPASS.share));
 }

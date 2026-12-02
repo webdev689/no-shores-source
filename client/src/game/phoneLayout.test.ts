@@ -4,8 +4,10 @@ import { fakeRenderer } from '../combat/nodes.test.ts';
 import { layToasts } from './toasts.ts';
 import {
   ANIMA_ROUND,
+  GAP,
   ROUND,
   arcOf,
+  arcScale,
   bandOf,
   clearOfStick,
   feedOf,
@@ -39,21 +41,48 @@ const around = (middle: { x: number; y: number }, side: number): Box => ({
   height: side,
 });
 
-test("the arc's buttons and the top's stand on the view, clear of the stick's zone and of each other", () => {
-  for (const [width, height] of SIZES) {
-    const arc = arcOf(width, height);
-    const round = [around(arc.anima, ANIMA_ROUND), ...arc.round.map((spot) => around(spot, ROUND))];
-    const top = topButtonsOf(width, height, 5);
-    const all = [...round, ...top];
-    for (const box of all) {
-      assert.ok(onView(box, width, height), `${width}x${height}: on the view`);
-      assert.ok(clearOfStick(box, width, height), `${width}x${height}: clear of the stick`);
-      for (const other of all) assert.ok(box === other || !meets(box, other), `${width}x${height}: apart`);
-    }
-    const home = stickHome(width, height);
-    assert.ok(!meets(around(home, TOUCH.reach * 2), arc.box), "the stick's ring stands clear of the arc");
-  }
-});
+test("the arc's buttons and the top's stand on the view, clear of the stick's zone and a gap apart, Large too", () =>
+  onPhone(() => {
+    for (const large of [false, true])
+      for (const [width, height] of SIZES) {
+        PHONE.large = large;
+        const where = `${width}x${height}${large ? ' Large' : ''}`;
+        const arc = arcOf(width, height);
+        const size = arcScale(width, height);
+        const discs = [
+          { ...arc.anima, side: ANIMA_ROUND * size },
+          ...arc.round.map((spot) => ({ ...spot, side: ROUND * size })),
+        ];
+        const round = discs.map((disc) => around(disc, disc.side));
+        const top = topButtonsOf(width, height, 5);
+        for (const box of [...round, ...top]) {
+          assert.ok(onView(box, width, height), `${where}: on the view`);
+          assert.ok(clearOfStick(box, width, height), `${where}: clear of the stick`);
+        }
+        // The discs are pressed inside their round (`FingerPresses`): a gap apart round to round.
+        for (const one of discs)
+          for (const other of discs)
+            if (one !== other)
+              assert.ok(
+                Math.hypot(one.x - other.x, one.y - other.y) >= (one.side + other.side) / 2 + GAP - 1,
+                `${where}: the arc's discs a gap apart`,
+              );
+        for (const box of top)
+          for (const other of [...top, ...round])
+            if (box !== other) {
+              const grown = {
+                x: box.x - GAP + 1,
+                y: box.y - GAP + 1,
+                width: box.width + 2 * GAP - 2,
+                height: box.height + 2 * GAP - 2,
+              };
+              assert.ok(!meets(grown, other), `${where}: the top's buttons a gap apart`);
+            }
+        const home = stickHome(width, height);
+        assert.ok(!meets(around(home, TOUCH.reach * 2), arc.box), `${where}: the stick's ring clear of the arc`);
+      }
+    assert.ok(arcScale(390, 844, true) > 1.1 && arcScale(844, 390, true) >= 1.2, 'Large grows where it has room');
+  }));
 
 test("the toasts, the feed, a notice's band and the use prompt keep out of the stick's zone and the arc", () => {
   const { face } = fakeRenderer();

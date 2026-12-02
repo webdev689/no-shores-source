@@ -8,24 +8,28 @@
 import { PHONE } from './phone.ts';
 import { stickZoneOf } from './touch.ts';
 
-/** The view's edge kept clear, a round button's side (past the least a finger takes, 44), the Anima's, a top
- *  button's and the gap between two. */
+/** The HUD's one edge and one gap: every piece stands `PHONE_EDGE` in from the safe area's edge and `GAP` from its
+ *  neighbours, sizes and offsets on a `STEP`. A round button's side (past the least a finger takes, 44), the Anima's,
+ *  a top button's. */
 export const PHONE_EDGE = 12;
-export const ROUND = 54;
+export const GAP = 8;
+export const STEP = 4;
+export const ROUND = 56;
 export const ANIMA_ROUND = 76;
 export const TOP_BUTTON = 44;
-export const GAP = 6;
-/** How much larger the thumb's buttons (the arc's, the helm's and the sea fight's) stand chosen Large in Settings;
- *  their reach from the Anima's is kept, so the arc stays clear of the stick. The top's buttons keep their size, the
- *  vitals beside their row upright. */
+/** How much larger the thumb's buttons (the arc's, the helm's and the sea fight's, the weapons') stand chosen Large in
+ *  Settings, where they have room; a top button's side then. */
 export const LARGE = 1.2;
+const TOP_LARGE = 52;
 
 /** How many times its own size each of the phone's buttons stands: `LARGE` where chosen. */
 export const buttonScale = (large: boolean = PHONE.large): number => (large ? LARGE : 1);
-/** How far the arc's buttons stand from the Anima's middle, and how far its corner stands over the view's foot, past
- *  the edge, for a phone's own bar at its foot. */
+/** How far the arc's buttons stand from the Anima's middle at their own size, and how far its corner stands over the
+ *  view's foot, past the edge, for a phone's own bar at its foot. */
 const ARC_REACH = 92;
 const FOOT_LIFT = 8;
+/** `value` up to the next step. */
+const stepped = (value: number): number => Math.ceil(value / STEP) * STEP;
 
 /** A box on the view, CSS pixels from its top left. */
 export interface Spot {
@@ -76,29 +80,55 @@ const flipped = (spot: Spot, width: number, left: boolean): Spot => (left ? { x:
 const flippedBox = (box: Box, width: number, left: boolean): Box =>
   left ? { ...box, x: width - box.x - box.width } : box;
 
-/** How many of the interface's pixels a phone's CSS pixel of these sizes takes, where the interface's pixel is smaller
- *  than the page's (`Interface.inward` over 1), so a button stays a finger's: never under 1. */
-export const unitOf = (inward: number): number => Math.max(1, inward);
-
 /** The right thumb's arc on a view `width` by `height`: the Anima's middle at the corner, and the middles of the
  *  three round buttons round it (the first Tenet's to its left, the second's up and left, the drink's above it); and
- *  the box they stand in; every size `unit` times its own (`unitOf`), the buttons `buttonScale` times that; mirrored
- *  to the bottom left for the left hand's thumb (`left`). */
+ *  the box they stand in; the buttons `buttonScale` times their size; mirrored to the bottom left for the left hand's
+ *  thumb (`left`). */
 export function arcOf(
   width: number,
   height: number,
-  unit = 1,
   left: boolean = PHONE.left,
 ): { anima: Spot; round: readonly [Spot, Spot, Spot]; box: Box } {
-  const size = buttonScale();
+  return arcAt(width, height, arcScale(width, height), left);
+}
+
+/** How far the arc's buttons stand from the Anima's middle at `size` times their own: every two a gap apart, the
+ *  Tenets' at 45 degrees round it. */
+const reachAt = (size: number): number =>
+  Math.max(
+    ARC_REACH,
+    stepped((ROUND * size + GAP) / (2 * Math.sin(Math.PI / 8))),
+    stepped(((ANIMA_ROUND + ROUND) * size) / 2 + GAP),
+  );
+
+/** How many times its own size the arc stands on a view `width` by `height`: Large's where chosen, as near it as the
+ *  stick's zone leaves room for, the First Tenet a gap clear of it. */
+export function arcScale(width: number, height: number, large: boolean = PHONE.large): number {
+  if (!large) return 1;
+  const zone = stickZoneOf(width, height, false);
+  for (let size = LARGE; size > 1; size -= 0.02) {
+    const first = arcAt(width, height, size, false).round[0];
+    if (first.x - (ROUND * size) / 2 >= zone.x + zone.width + GAP) return size;
+  }
+  return 1;
+}
+
+/** The arc at `size` times its own (`arcOf`). */
+function arcAt(
+  width: number,
+  height: number,
+  size: number,
+  left: boolean,
+): { anima: Spot; round: readonly [Spot, Spot, Spot]; box: Box } {
+  const out = reachAt(size);
   const { bottom, side } = insets();
-  const [edge, anima0] = [(PHONE_EDGE + FOOT_LIFT) * unit + bottom, (ANIMA_ROUND / 2) * unit * size];
-  const anima = { x: width - PHONE_EDGE * unit - side - anima0, y: height - edge - anima0 };
+  const [edge, anima0] = [PHONE_EDGE + FOOT_LIFT + bottom, (ANIMA_ROUND / 2) * size];
+  const anima = { x: width - PHONE_EDGE - side - anima0, y: height - edge - anima0 };
   const toward = (degrees: number): Spot => ({
-    x: Math.round(anima.x + Math.cos((degrees * Math.PI) / 180) * ARC_REACH * unit),
-    y: Math.round(anima.y - Math.sin((degrees * Math.PI) / 180) * ARC_REACH * unit),
+    x: Math.round(anima.x + Math.cos((degrees * Math.PI) / 180) * out),
+    y: Math.round(anima.y - Math.sin((degrees * Math.PI) / 180) * out),
   });
-  const reach = (ARC_REACH + (ROUND / 2) * size) * unit;
+  const reach = out + (ROUND / 2) * size;
   const box = {
     x: anima.x - reach,
     y: anima.y - reach,
@@ -113,20 +143,39 @@ export function arcOf(
   };
 }
 
-/** How many of the top's buttons stand in its row held upright, the rest going down under the first; the row's
- *  width. */
-export const TOP_ROW = 4;
-export const TOP_ROW_WIDTH = TOP_ROW * TOP_BUTTON + (TOP_ROW - 1) * GAP;
-/** The most of the top's buttons that ever stand, and their row's width held sideways, all in one row. */
-export const TOP_MOST = 5;
-export const TOP_MOST_WIDTH = TOP_MOST * TOP_BUTTON + (TOP_MOST - 1) * GAP;
+/** How many of the top's buttons stand in its row held upright, the rest going down under the first; the most that
+ *  ever stand, all in one row held sideways. */
+const TOP_ROW = 4;
+const TOP_MOST = 5;
+/** The least room the top's row leaves the vitals beside it held upright, and the compass between it and the vitals'
+ *  side held sideways, CSS px: Large's top buttons give way to their size where they would leave less. */
+const VITALS_LEAST = 100;
+const COMPASS_LEAST = 120;
+
+/** A top button's side on a view `width` by `height`: Large's where chosen and its row leaves the vitals and the
+ *  compass their least room, else a finger's. */
+export function topSide(width: number, height: number, large: boolean = PHONE.large): number {
+  if (!large) return TOP_BUTTON;
+  const side = insets().side;
+  const room = upright(width, height)
+    ? width - 2 * side - 3 * PHONE_EDGE - 2 * GAP - topRowWidth(width, height, TOP_LARGE)
+    : width - 2 * (PHONE_EDGE + topRowWidth(width, height, TOP_LARGE) + GAP + side);
+  return room >= (upright(width, height) ? VITALS_LEAST : COMPASS_LEAST) ? TOP_LARGE : TOP_BUTTON;
+}
+
+/** The top's row's width on a view `width` by `height`, its buttons `side` across: four held upright, all five
+ *  sideways. */
+export function topRowWidth(width: number, height: number, side: number = topSide(width, height)): number {
+  const row = upright(width, height) ? TOP_ROW : TOP_MOST;
+  return row * side + (row - 1) * GAP;
+}
 
 /** The top's buttons' boxes, `count` of them, the first at the right: a row at the top right, held upright four to a
- *  row and the rest down the right edge under the first; every size `unit` times its own. */
-export function topButtonsOf(width: number, height: number, count: number, unit = 1): Box[] {
+ *  row and the rest down the right edge under the first; a gap apart. */
+export function topButtonsOf(width: number, height: number, count: number): Box[] {
   const row = upright(width, height) ? TOP_ROW : count;
   const safe = insets();
-  const [edge, side, gap] = [PHONE_EDGE * unit, TOP_BUTTON * unit, GAP * unit];
+  const [edge, side, gap] = [PHONE_EDGE, topSide(width, height), GAP];
   return Array.from({ length: count }, (unused, index) => {
     const [across, down] = index < row ? [index, 0] : [0, index - row + 1];
     return {
@@ -146,8 +195,8 @@ const MAP_FOOT = 0.58;
  *  buttons (the column's top) to over the thumbs' controls. Null when the game plays as no phone, or held sideways. */
 export function mapBand(width: number, height: number): { readonly head: number; readonly foot: number } | null {
   if (!PHONE.on || !upright(width, height)) return null;
-  // The top's buttons are laid in the interface's pixels, never under a CSS pixel each (`unitOf`).
-  const buttons = ((PHONE_EDGE + TOP_BUTTON + GAP) * unitOf(PHONE.inward)) / PHONE.inward;
+  // The top's buttons are laid in the interface's pixels, `inward` of them to a CSS pixel.
+  const buttons = (PHONE_EDGE + topSide(width * PHONE.inward, height * PHONE.inward) + GAP) / PHONE.inward;
   return { head: buttons + PHONE.safe.top, foot: MAP_FOOT * height };
 }
 
@@ -161,7 +210,7 @@ export function railOf(
   left: boolean = PHONE.left,
 ): { readonly right: number; readonly top: number; readonly width: number; readonly left: boolean } {
   const safe = insets();
-  const [top, right] = [PHONE_EDGE + TOP_BUTTON + GAP + safe.top, PHONE_EDGE + safe.side];
+  const [top, right] = [PHONE_EDGE + topSide(width, height) + GAP + safe.top, PHONE_EDGE + safe.side];
   if (upright(width, height)) return { right, top, width: Math.floor(width / 2 - PHONE_EDGE - right), left };
   // Sideways right of the target's plate (340 at most) under the compass.
   return { right, top, width: Math.min(264, Math.floor(width / 2 - 170 - PHONE_EDGE - right)), left };
@@ -174,7 +223,7 @@ export function weaponsOf(
   height: number,
   left: boolean = PHONE.left,
 ): { readonly right: number; readonly foot: number; readonly left: boolean } {
-  const [arc, safe] = [arcOf(width, height, 1, false).box, insets()];
+  const [arc, safe] = [arcOf(width, height, false).box, insets()];
   return upright(width, height)
     ? { right: PHONE_EDGE + safe.side, foot: height - arc.y + GAP, left }
     : { right: width - arc.x + GAP, foot: PHONE_EDGE + safe.bottom, left };
@@ -188,7 +237,7 @@ export function promptOf(
   height: number,
   left: boolean = PHONE.left,
 ): { readonly foot: number; readonly middle: number; readonly most: number } {
-  const [arc, safe] = [arcOf(width, height, 1, false).box, insets()];
+  const [arc, safe] = [arcOf(width, height, false).box, insets()];
   const laid = upright(width, height)
     ? {
         foot: height - arc.y + GAP + WEAPONS_TALL + GAP,
@@ -242,7 +291,7 @@ export function toastsOf(
   // Sideways between the stick's zone and the column at the right.
   const zone = Math.ceil(width * 0.42);
   const rail = railOf(width, height, false);
-  const right = Math.min(arcOf(width, height, 1, false).box.x, width - rail.right - rail.width);
+  const right = Math.min(arcOf(width, height, false).box.x, width - rail.right - rail.width);
   const floor = height - promptOf(width, height, false).foot - PROMPT_TALL - GAP;
   const middle = Math.round((zone + right) / 2);
   return mirrored({ top, floor, middle, most: right - zone - 2 * GAP, size: 1 });
@@ -256,7 +305,7 @@ export function feedOf(
   height: number,
   left: boolean = PHONE.left,
 ): { readonly right: number; readonly foot: number; readonly left: boolean } {
-  const arc = arcOf(width, height, 1, false).box;
+  const arc = arcOf(width, height, false).box;
   const foot = promptOf(width, height, false).foot + PROMPT_TALL + GAP;
   return { right: upright(width, height) ? PHONE_EDGE + insets().side : width - arc.x + GAP, foot, left };
 }
@@ -283,7 +332,7 @@ export function bandOf(width: number, height: number, tall: number, left: boolea
       left,
     );
   const zone = Math.ceil(width * 0.42);
-  const arc = arcOf(width, height, 1, false).box;
+  const arc = arcOf(width, height, false).box;
   // Over the use prompt, as the toasts' floor stands.
   const foot = height - promptOf(width, height, false).foot - PROMPT_TALL - GAP;
   // Left of the arc and of the column at the right, whose tracker it would cover.

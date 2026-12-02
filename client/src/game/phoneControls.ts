@@ -12,21 +12,13 @@ import type { Context } from '../player/binds.ts';
 import { MELEE, RANGED_SLOT } from '../player/gear.ts';
 import type { Action } from '../player/input.ts';
 import { PHONE } from '../player/phone.ts';
-import {
-  ANIMA_ROUND,
-  arcOf,
-  buttonScale,
-  ROUND,
-  type Spot,
-  TOP_BUTTON,
-  topButtonsOf,
-  unitOf,
-} from '../player/phoneLayout.ts';
+import { ANIMA_ROUND, arcOf, arcScale, ROUND, type Spot, TOP_BUTTON, topButtonsOf } from '../player/phoneLayout.ts';
 import { type Ring, stickHome, type Taken, TOUCH } from '../player/touch.ts';
 import type { Child, Node, Picture } from '../ui/node.ts';
 import type { Interface } from '../ui/ui.ts';
 import { onScreen, type Shot } from './camera.ts';
 import { GestureMarks } from './phoneGestures.ts';
+import { type PhoneMark, phoneMark } from './phoneMarks.ts';
 import { type FingerPresses, PRESSES } from './phoneSea.ts';
 import { PROMPT_ID } from './usePrompt.ts';
 
@@ -37,6 +29,8 @@ const KNOB = 46;
 const WAITING = 0.35;
 /** A button that cannot be used now stands this faint. */
 const DIM = 0.45;
+/** A top button's picture's side, CSS px: its 16 pixels at twice their size. */
+const MARK_SIDE = 32;
 
 /** What the phone's controls show and do this frame, as the game says each frame (`show`). */
 export interface PhoneNow {
@@ -49,10 +43,11 @@ export interface PhoneNow {
   readonly arms: PhoneArms | null;
   /** How the body stands: on the ground, hanging from a ledge, climbing a wall, or riding. */
   readonly body: 'ground' | 'hang' | 'climb' | 'mounted';
-  /** Which of the top's buttons act here: the held map, the chat, the horse, and the way back to the ship (how far it
-   *  is held, 0 to 1; null where it is not offered). */
+  /** Which of the top's buttons act here: the held map (lit while it is up), the chat, the horse, and the way back to
+   *  the ship (how far it is held, 0 to 1; null where it is not offered). */
   readonly top: {
     readonly map: boolean;
+    readonly mapUp?: boolean;
     readonly chat: boolean;
     readonly horse: boolean;
     readonly leave: number | null;
@@ -162,8 +157,28 @@ function taughtPicture(side: number): Picture {
   };
 }
 
+/** A disc's lit state `side` across: brass light filling its glass, for a button whose view is up (the map's). */
+function onPicture(side: number): Picture {
+  return {
+    key: `phone disc on ${side}`,
+    pixel: { width: side * 2, height: side * 2 },
+    source: {
+      draw: (context, width, height) => {
+        const line = Math.max(2, Math.round(width / 28));
+        context.beginPath();
+        context.arc(width / 2, height / 2, width / 2 - line * 2, 0, Math.PI * 2);
+        context.fillStyle = 'rgba(243,207,134,0.32)';
+        context.fill();
+        context.lineWidth = line;
+        context.strokeStyle = TONES.brassHi;
+        context.stroke();
+      },
+    },
+  };
+}
+
 /** A round button `side` across with `id`, its middle `at`, wearing `face`, faint where it cannot be used; `share` of a
- *  hold traced round its rim. */
+ *  hold traced round its rim; lit while what it opens is up. */
 function round(
   id: string,
   middle: Spot,
@@ -172,6 +187,7 @@ function round(
   label: string,
   usable = true,
   share?: number,
+  lit = false,
 ): Node {
   return {
     id,
@@ -184,6 +200,7 @@ function round(
     float: { to: 'screen', x: Math.round(middle.x - side / 2), y: Math.round(middle.y - side / 2), z: 2 },
     children: [
       { width: side, height: side, picture: disc(side, usable, share ?? null), float: { to: 'parent', z: 0 } },
+      lit && { width: side, height: side, picture: onPicture(side), float: { to: 'parent', z: 0 } },
       face && { ...face, float: { to: 'parent', at: [0.5, 0.5], anchor: [0.5, 0.5], z: 1 } },
     ],
   };
@@ -237,8 +254,6 @@ export class PhoneControls {
   /** The buttons as last laid, and the interface they were laid by. */
   private laid: readonly Laid[] = [];
   private ui: Interface | null = null;
-  /** The interface's pixels a phone's CSS pixel of a button takes (`unitOf`). */
-  private unit = 1;
   /** The controls of the buttons last `held` by a finger slid onto them, not one that went down there: held, never
    *  pressed (`Input.buttonsSlid`). */
   slid: ReadonlySet<Action> = new Set();
@@ -300,12 +315,11 @@ export class PhoneControls {
     this.laid = laid;
     if (!PHONE.on) return null;
     const { width, height } = ui.size;
-    this.unit = unitOf(ui.inward);
-    const least = TOP_BUTTON * this.unit;
+    const least = TOP_BUTTON;
     const children: Child[] = [];
-    const press = (id: string, action: Action, held = false) => {
+    const press = (id: string, action: Action, held = false, disc = false) => {
       laid.push({ id, action, held });
-      this.presses.lay(id);
+      this.presses.lay(id, disc);
       return id;
     };
     if (now.retry)
@@ -340,7 +354,7 @@ export class PhoneControls {
     const taught = laid.find((button) => button.action === now.taught);
     const box = taught && ui.boxOf(taught.id);
     if (box) {
-      const out = Math.round(TAUGHT_OUT * this.unit);
+      const out = TAUGHT_OUT;
       const side = Math.max(box.width, box.height) + out * 2;
       const breath = 0.5 + 0.5 * Math.cos(((performance.now() / 1000) * Math.PI * 2) / TAUGHT_BREATH_S);
       children.push({
@@ -364,36 +378,69 @@ export class PhoneControls {
 
   /** The right thumb's arc on foot: the Anima's button (riding, the boost's), the Tenets' and the drink's; on a ledge
    *  or a wall, Let go and Kick off in their place. */
-  private arc(width: number, height: number, press: (id: string, action: Action, held?: boolean) => string): Node[] {
+  private arc(
+    width: number,
+    height: number,
+    press: (id: string, action: Action, held?: boolean, disc?: boolean) => string,
+  ): Node[] {
     const { arms, body } = this.now;
     const {
       anima,
       round: [first, second, third],
-    } = arcOf(width, height, this.unit);
-    const [side, big] = [ROUND * this.unit * buttonScale(), ANIMA_ROUND * this.unit * buttonScale()];
+    } = arcOf(width, height);
+    const size = arcScale(width, height);
+    const [side, big] = [ROUND * size, ANIMA_ROUND * size];
     if (body === 'hang' || body === 'climb')
       return [
-        round(press('phone:crouch', 'crouch'), first, side, said('Let go'), 'Let go'),
-        body === 'climb' && round(press('phone:jump', 'jump'), second, side, said('Kick off'), 'Kick off'),
+        round(press('phone:crouch', 'crouch', false, true), first, side, said('Let go'), 'Let go'),
+        body === 'climb' && round(press('phone:jump', 'jump', false, true), second, side, said('Kick off'), 'Kick off'),
       ].filter((made): made is Node => !!made);
     if (!arms) return [];
     const made: Node[] = [];
     if (arms.boost)
       made.push(
-        round(press('phone:boost', 'jump', true), anima, big, arms.boost.face, arms.boost.words, arms.boost.ready),
+        round(
+          press('phone:boost', 'jump', true, true),
+          anima,
+          big,
+          arms.boost.face,
+          arms.boost.words,
+          arms.boost.ready,
+        ),
       );
     else if (arms.arts) {
       const [animaFace, oneFace, twoFace] = arms.arts;
       const ready = arms.ready ?? [false, false, false];
       const words = arms.artWords;
       made.push(
-        round(press('phone:anima', 'anima', true), anima, big, animaFace, words[0] ?? 'Anima', ready[0]),
-        round(press('phone:tenetOne', 'tenetOne', true), first, side, oneFace, words[1] ?? 'First Tenet', ready[1]),
-        round(press('phone:tenetTwo', 'tenetTwo', true), second, side, twoFace, words[2] ?? 'Second Tenet', ready[2]),
+        round(press('phone:anima', 'anima', true, true), anima, big, animaFace, words[0] ?? 'Anima', ready[0]),
+        round(
+          press('phone:tenetOne', 'tenetOne', true, true),
+          first,
+          side,
+          oneFace,
+          words[1] ?? 'First Tenet',
+          ready[1],
+        ),
+        round(
+          press('phone:tenetTwo', 'tenetTwo', true, true),
+          second,
+          side,
+          twoFace,
+          words[2] ?? 'Second Tenet',
+          ready[2],
+        ),
       );
     }
-    const { node, held } = arms.drink;
-    made.push(round(press('phone:heal', 'heal', true), third, side, node, `Drink, ${held} held`, held > 0));
+    // A flask, the draughts held beside it: the vitals' charges' diamonds read as no drink at a thumb's size.
+    const { held } = arms.drink;
+    const flask: Node = {
+      width: MARK_SIDE,
+      height: MARK_SIDE,
+      picture: phoneMark('drink'),
+      children: [{ ...said(String(held)), float: { to: 'parent', at: [1, 1], anchor: [0.5, 0.75] } }],
+    };
+    made.push(round(press('phone:heal', 'heal', true, true), third, side, flask, `Drink, ${held} held`, held > 0));
     return made;
   }
 
@@ -425,24 +472,33 @@ export class PhoneControls {
     width: number,
     height: number,
     where: Context,
-    press: (id: string, action: Action, held?: boolean) => string,
+    press: (id: string, action: Action, held?: boolean, disc?: boolean) => string,
   ): Node[] {
     const { top, body } = this.now;
     const foot = where === 'foot';
-    const shown: [string, Action, string, boolean, number?][] = [
-      ['phone:menu', 'character', 'Menu', true],
-      ['phone:map', 'landMap', 'Map', foot && top.map],
-      ['phone:chat', 'chat', 'Chat', top.chat],
-      ['phone:horse', 'mount', body === 'mounted' ? 'Get down' : 'Horse', foot && (top.horse || body === 'mounted')],
-      ['phone:leave', 'leave', 'Ship', foot && top.leave !== null, top.leave ?? undefined],
+    const mounted = body === 'mounted';
+    const shown: [string, Action, string, PhoneMark, boolean, number?][] = [
+      ['phone:menu', 'character', 'Menu', 'menu', true],
+      ['phone:map', 'landMap', top.mapUp ? 'Close the map' : 'Map', 'map', foot && top.map],
+      ['phone:chat', 'chat', 'Chat', 'chat', top.chat],
+      [
+        'phone:horse',
+        'mount',
+        mounted ? 'Get down' : 'Horse',
+        mounted ? 'down' : 'horse',
+        foot && (top.horse || mounted),
+      ],
+      ['phone:leave', 'leave', 'Ship', 'ship', foot && top.leave !== null, top.leave ?? undefined],
     ];
-    const offered = shown.filter(([, , , acts]) => acts);
-    const boxes = topButtonsOf(width, height, offered.length, this.unit);
-    return offered.map(([id, action, words, , share], index) => {
+    const offered = shown.filter(([, , , , acts]) => acts);
+    const boxes = topButtonsOf(width, height, offered.length);
+    return offered.map(([id, action, words, mark, , share], index) => {
       const box = boxes[index] ?? { x: 0, y: 0, width: TOP_BUTTON, height: TOP_BUTTON };
       const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-      const shortWords = words === 'Get down' ? 'Down' : words;
-      return round(press(id, action, action === 'leave'), middle, box.width, said(shortWords), words, true, share);
+      // Its picture at twice its pixels; its words the screen reader's (`label`).
+      const face: Node = { width: MARK_SIDE, height: MARK_SIDE, picture: phoneMark(mark) };
+      const lit = id === 'phone:map' && !!top.mapUp;
+      return round(press(id, action, action === 'leave', true), middle, box.width, face, words, true, share, lit);
     });
   }
 }
