@@ -54,8 +54,8 @@ owner has said "later" or "not now", the owner's words follow the question.
   - Where do its props stand ([[The Lattice Has Props of Its Own, Made in Blender]])?
 - **The story's missions**, being talked through with the owner, not rushed
   ([[The Story Opens at the Pledge in Three Acts, Kerra Penrose Sends It, and Act One Follows Thule to Cragmoor]]):
-  - What is the first act's second mission? It takes place on Saltmere.
-  - What is the first act's third mission?
+  - What is the first act's third mission? It begins as the player sets sail on their own ship with Kerra at the
+    helm ([[Mission 2 Runs Through a Tithe Harbour, Duels Portreeve Calder, and Ends as the Ship Gets Away]]).
   - What happens in the second act?
   - What happens in the third act?
 - **The public events** ([[Public Events as Claude Builds Them]]), each built on Claude's call:
