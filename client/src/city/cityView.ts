@@ -31,6 +31,7 @@ import {
   originInstance,
   poolBindings,
 } from './cityGpu.ts';
+import type { CityDrawer, CityFrame, CityShot } from './cityDrawer.ts';
 import { CityPainter, type PaintProgress, painting } from './painter.ts';
 import type { ModelEntry } from './cityModels.ts';
 import { standIn } from '../standIns.ts';
@@ -41,30 +42,12 @@ import { stepWithin } from './steps.ts';
 import { CitySelector, type Modelled, sameCells, type Seen, solidsOf } from './citySelect.ts';
 import { surfaceBindings, surfacesOf } from './surfaces.ts';
 
-/** What the scene hands a drawer each frame: the eye in world metres, and how it looks. */
-export interface CityShot {
-  readonly eye: readonly [number, number, number];
-  readonly yaw: number;
-  readonly pitch: number;
-  readonly fov: number;
-  readonly near: number;
-  readonly far: number;
-}
-
-/** Anything drawn into the scene's pass, as the game's scene takes it. */
-export interface CityDrawer {
-  drawInto(pass: GPURenderPassEncoder, fromEye: Float32Array, shot: CityShot, time: number, shadow?: ShadowMap): void;
-}
-
 /** The near cells' model instances for one selection, written afresh only when its cells change. */
 type Instances = {
   buffer: GPUBuffer | null;
   readonly cells: number[];
   draws: [model: number, first: number, count: number][];
 };
-
-/** What the last frame drew. */
-export type CityFrame = { triangles: number; draws: number; nearCells: number; buildMs: number };
 
 const TIER_WHOLE = 1;
 const VIEW_BYTES = CITY_VIEW_BYTES;
