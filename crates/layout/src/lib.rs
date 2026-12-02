@@ -171,8 +171,9 @@ pub fn plan(
     let moduled = modules::standing(&areas, brief.heights);
     let joins = paths::links(&areas, patrol);
     let look = biome.and_then(town::looks::Look::of_biome).unwrap_or(town::looks::Look::Temperate);
-    let mut seating =
-        compose::stand(&areas, (&joins, &moduled), book, (ground, &field), (look, brief.heights.then_some(rise)));
+    let levels = heights::levels(&areas, brief);
+    let heights = brief.heights.then_some((rise, &levels[..], seed));
+    let mut seating = compose::stand(&areas, (&joins, &moduled), book, (ground, &field), (look, heights));
     let mut buildings = std::mem::take(&mut seating.buildings);
     let mut kit = pieces::Kit { ground, book, seed: seed ^ 0x400D, draws: 0, into: &mut seating };
     for building in &mut buildings {
@@ -215,10 +216,13 @@ pub fn plan(
     let mut rims = Vec::new();
     for (area, _) in areas.iter().zip(&hubs).filter(|&(area, &hub)| distance(hub, area.at) < 1e-6) {
         // A plot's rim stays inside its platform's edge, so a way crossing that edge is ramped up to it.
-        let rim =
-            if area.kind == AreaKind::Plot { areas::PLOT_CORNER_M + 1.0 } else { clearing::rim_of(&seating, area.at) };
+        let rim = if area.kind == AreaKind::Plot {
+            (area.at, areas::PLOT_CORNER_M + 1.0)
+        } else {
+            clearing::rim_of(&seating, area.at)
+        };
         clearing::end_at_rim(&mut paths, area.at, rim);
-        rims.extend((patrol && area.kind != AreaKind::Plot).then_some((area.at, rim)));
+        rims.extend((patrol && area.kind != AreaKind::Plot).then_some(rim));
     }
     let ways = clearing::join_round(&mut paths, &rims, &field, &seating);
     clearing::round_rooms(&mut paths, &seating);
@@ -281,7 +285,6 @@ pub fn plan(
     let mut wide = (patrol && (beyond || brief.river)).then(|| field.widened(ground, &claim, RUNS_MARGIN_M));
     let river = wide.as_ref().filter(|_| brief.river).and_then(|wide| field::river_wing(wide, &claim, avoid));
     let meadows = river.as_ref().map_or(&[][..], |river| river.floors.as_slice());
-    let levels = heights::levels(&areas, brief);
     let network = carve::Network {
         areas: &areas,
         paths: &paths,

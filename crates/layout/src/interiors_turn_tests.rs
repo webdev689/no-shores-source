@@ -141,7 +141,7 @@ fn a_quarter_turned_building_builds_what_it_always_did() {
             assert!(built.solids.iter().all(|solid| solid.turn == 0.0), "{model} at {yaw}: square to the world");
             sum.rotate_left(5) ^ digest(&built, &props)
         });
-    assert_eq!(all, 7_422_936_089_653_743_383, "the quarter turns' digest");
+    assert_eq!(all, 5_287_375_131_082_524_697, "the quarter turns' digest");
 }
 
 /// A solid in the plan to the tenth of a millimetre, to sort by.
@@ -286,16 +286,16 @@ fn a_turned_buildings_stair_is_climbed_tread_by_tread_to_its_upper_floor() {
                 let rise = steps[number + 1].size[2] - steps[number].size[2];
                 assert!((run - RUN_M).abs() < 1e-6 && (rise - RISE_M).abs() < 1e-6, "{model} at {yaw}: step {number}");
             }
-            // A body walks up the middle of the flight on the boxes it meets, from a tread before its foot (from its
-            // first tread where its room is too short to leave the floor before it, and a body steps on from beside
-            // the flight) to past its top, never stepping up more than a step nor meeting anything at its head.
+            // Every plan leaves its stair the floor before its foot (`town::plans::STAIR_ROOM_M`), so a body walks up
+            // the middle of the flight on the boxes it meets, from a tread before its foot to past its top, never
+            // stepping up more than a step nor meeting anything at its head.
             let (first, last) = (treads[0], treads[treads.len() - 1]);
             let way =
                 [(last[0] - first[0]) / (treads.len() - 1) as f64, (last[1] - first[1]) / (treads.len() - 1) as f64];
             let frame = frame_at(yaw);
             let mut floor = base;
-            let before = if foot_room(model) >= FOOT_ROOM_M - 1e-9 { -6 } else { 0 };
-            for sample in before..=(treads.len() as i32 * 6 + 12) {
+            assert!((foot_room(model) - FOOT_ROOM_M).abs() < 1e-9, "{model}: the floor before its stair's foot");
+            for sample in -6..=(treads.len() as i32 * 6 + 12) {
                 let share = f64::from(sample) / 6.0;
                 let at = frame.world(first[0] + way[0] * share, first[1] + way[1] * share);
                 let under = built.boxes.iter().filter(|found| {

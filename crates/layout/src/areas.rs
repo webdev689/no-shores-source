@@ -49,7 +49,7 @@ pub fn on_plot(areas: &[Area], at: [f64; 2], margin: f64) -> bool {
         .any(|area| (at[0] - area.at[0]).abs() <= reach && (at[1] - area.at[1]).abs() <= reach)
 }
 
-/// How far an area of a kind reaches, metres; a hamlet by its blocks.
+/// How far an area of a kind reaches, metres; a hamlet by its size (`blocks`, 1 to 4).
 #[must_use]
 pub fn radius_of(kind: AreaKind, blocks: u8) -> f64 {
     match kind {

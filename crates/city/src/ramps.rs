@@ -1,7 +1,8 @@
-//! The ramps that join an avenue's terraces: a straight ramp the road's width across every edge where two of an
-//! avenue's cells stand apart, and at each avenue's head a switchback up the landmark platform's wall, so the road
-//! runs walkable from the gates and the harbour to the platform. Each is a sloped pad the ground reads, the walls that
-//! hold and guard it, and the cuts it makes in the terraces' retaining walls.
+//! The flights onto a city's levelled cells: the ramp each grown road comes onto its forecourt by, through the cell's
+//! retaining wall (`onto`); the harbour's flight from its first cell down to the quay; and at each avenue's head a
+//! switchback up the landmark platform's wall, so the roads run walkable from the gates and the harbour to the
+//! platform. Each is a sloped pad the ground reads, the walls that hold and guard it, and the cuts it makes in the
+//! retaining walls.
 
 use crate::grid::{CELL_M, Grid, index};
 use crate::landmarks::turn_toward;
@@ -43,7 +44,7 @@ const STAIR_RUN_M: f64 = (CELL_M + ROAD_M) / 2.0;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Piece {
-    /// A straight ramp across the edge between two of an avenue's cells.
+    /// A straight ramp: a road's onto its forecourt, or the harbour's flight down to the quay.
     Ramp,
     /// One sloped leg of a switchback.
     Leg,
@@ -65,7 +66,7 @@ pub struct Ramp {
 /// Every avenue's ramps, their works (walls and paving), and the cuts they make in the retaining walls.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Laid {
-    /// Each avenue's ramps from its start to its head, then its switchback from its foot to its top.
+    /// The harbour avenue's flight to the quay and each avenue's switchback from its foot to its top, by avenue.
     pub ramps: Vec<Ramp>,
     pub works: Vec<Solid>,
     pub cuts: Vec<Cut>,

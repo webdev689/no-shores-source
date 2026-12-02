@@ -130,6 +130,10 @@ pub struct Seating {
     /// Its villages' ways, each point with the ground's height under it, and their squares.
     pub ways: Vec<Way>,
     pub squares: Vec<Square>,
+    /// With heights, its hamlets' lanes' ramps and terraces as their houses were seated for them (`hamlets::plan`),
+    /// each with its hamlet's middle.
+    #[serde(skip)]
+    pub terraces: Vec<([f64; 2], [f64; 7])>,
     pub solids: Vec<Solid>,
     /// The rooms of the buildings walked into: their linings, floors, ceilings and stairs.
     pub rooms: Vec<Solid>,

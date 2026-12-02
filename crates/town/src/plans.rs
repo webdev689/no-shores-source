@@ -11,6 +11,9 @@ use serde::Serialize;
 pub const CELL_M: f64 = 0.4;
 /// A storey, floor to floor, as a walk-in building's floors stand (`layout::interiors`).
 pub const STOREY_M: f64 = 3.2;
+/// The least a plan's main wing runs along its longer side where it stands two storeys or more, metres: room for a
+/// walk-in building's stair up a storey (`layout::interiors`), its walls' lining, its foot's floor and its top's.
+pub const STAIR_ROOM_M: f64 = 7.2;
 /// How far a wing's eaves stand over its top floor's ceiling.
 const EAVES_OVER_M: f64 = 0.3;
 /// A ledge's height, and a balcony's floor: its underside, its depth in squares and its thickness.
@@ -114,9 +117,29 @@ fn squares(metres: f64, least: u32) -> u32 {
 
 /// A building's plan from its shape: its box takes in its eaves' overhang, a square of open ground round its walls; a
 /// rear wing stands a storey lower than the main one, so a single storey has none; a ledge follows a rear wing's
-/// notch; and a pitched roof rises at least `LEAST_RISE_M`.
+/// notch; a pitched roof rises at least `LEAST_RISE_M`; and where neither side of a main wing of two storeys or more
+/// runs `STAIR_ROOM_M`, the plan gives up its ledge, and if that is not enough, is widened.
 #[must_use]
 pub fn plan(shape: &Shape) -> Plan {
+    let short = |built: &Plan| {
+        let main = built.plan.iter().find(|wing| !wing.platform).map_or([0; 4], |wing| wing.rects[0]);
+        shape.storeys >= 2 && f64::from((main[2] - main[0]).max(main[3] - main[1])) * CELL_M < STAIR_ROOM_M - 1e-9
+    };
+    let built = laid(shape);
+    if !short(&built) {
+        return built;
+    }
+    // Its ledge given up first, so it keeps its ground; then widened.
+    let unledged = Shape { ledge: false, ..shape.clone() };
+    let built = laid(&unledged);
+    if !short(&built) {
+        return built;
+    }
+    // without a ledge its main wing runs its whole width
+    laid(&Shape { width: STAIR_ROOM_M, ..unledged })
+}
+
+fn laid(shape: &Shape) -> Plan {
     let (columns, rows) = (squares(shape.width, 12), squares(shape.depth, 12));
     let (width, depth) = (f64::from(columns) * CELL_M, f64::from(rows) * CELL_M);
     let balcony = shape.balcony && shape.storeys >= 2;
@@ -294,6 +317,25 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn every_plan_of_two_storeys_leaves_its_stair_room_along_its_main_wing() {
+        let library = crate::plans_library();
+        for entry in library.entries.iter().filter(|entry| entry.storeys >= 2) {
+            let main = library.plans[&entry.id].plan.iter().find(|wing| !wing.platform).expect("a main wing");
+            let [first, top, last, bottom] = main.rects[0];
+            let longer = f64::from((last - first).max(bottom - top)) * CELL_M;
+            assert!(longer >= STAIR_ROOM_M - 1e-9, "{}: its main wing runs {longer} m", entry.id);
+        }
+        let small = plan(&Shape { width: 6.4, depth: 6.4, balcony: false, rear: None, ..shape(2) });
+        assert_eq!(small.grid, [20, 18], "widened to its stair's room");
+        assert!(small.plan.iter().all(|wing| !wing.platform), "and its ledge given up: {small:?}");
+        // One whose ledge alone takes the room gives it up and keeps its ground.
+        let ledged = plan(&Shape { width: 7.2, depth: 6.4, balcony: false, rear: None, ..shape(2) });
+        assert_eq!(ledged.grid, [20, 18], "{ledged:?}");
+        assert!(ledged.plan.iter().all(|wing| !wing.platform), "no ledge: {ledged:?}");
+        assert_eq!(plan(&Shape { width: 6.4, depth: 6.4, ..shape(1) }).grid[0], 18, "one storey keeps its width");
     }
 
     #[test]
