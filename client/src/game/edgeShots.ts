@@ -1,7 +1,7 @@
-// Pictures of the screens a phone shows past its HUD, on an iPhone's safe area (its notch and its home bar, held
-// upright or sideways), for tools/uiShot.mjs: Kerra asking with her replies listed, the story's prompt over a lesson,
-// death's words over the phone's HUD, and the dungeon's map on the parchment the held map stands. The insets are laid
-// over each as faint red bands, so a picture shows what stands clear of them.
+// Pictures of the screens a phone shows past its HUD, on an iPhone's safe area at an iPhone's size (its notch and its
+// home bar, held upright or sideways) and none at another, for tools/uiShot.mjs: Kerra asking with her replies
+// listed, the story's prompt over a lesson, death's words over the phone's HUD, and the dungeon's map on the parchment
+// the held map stands. The insets are laid over each as faint red bands, so a picture shows what stands clear of them.
 import cast from '../../../content/story/cast.json' with { type: 'json' };
 import { PHONE } from '../player/phone.ts';
 import { phoneSafe } from '../player/phoneLayout.ts';

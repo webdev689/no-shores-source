@@ -98,7 +98,8 @@ const GEAR = {
 } as unknown as GearState;
 
 /** A frame of the fight's display at `width` by `height`: a Warden fought ahead and a Gunner beside it, or none; and
- *  where `beside`, a foe off the view to the left and one to the right winding up a lunge on the player. */
+ *  where `beside`, a foe off the view to the left and one to the right winding up a lunge on the player; where
+ *  `court`, the Court's Boss and its banner too. */
 function fightFrame(
   width: number,
   height: number,
@@ -231,7 +232,12 @@ export function phoneOver(ui: Interface, moment: Moment): Node {
     shot.bar.set('character', 0.62, true, false);
     shot.hud.veil(null);
     shot.hud.place('Overlook', 'Social space · Saltmere');
-    shot.hud.onBesides(() => ({ fight: true, bossed: false, speaking: false, map: false }));
+    // As the game's foot says it (`FootView`): a Boss's bar and a running banner stand the place's name aside.
+    const fighting = shot.fight;
+    shot.hud.onBesides(() => ({
+      ...{ fight: true, bossed: fighting.bossed, speaking: false, map: false },
+      banner: fighting.bannerTone,
+    }));
     for (let step = 0; step < 10; step++)
       shot.fight.update(fightFrame(width, height, moment.fight, moment.dead, moment.beside, moment.court), 1 / 60);
     if (moment.gestures) gesturesMade(shot.phone, width, height);

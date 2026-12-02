@@ -37,11 +37,14 @@ import type { Interface } from '../ui/ui.ts';
 
 type Build = (ui: Interface) => Node;
 
-/** `build` on the phone's insets for its size. */
+/** `build` on the phone's insets for its size, laid for the right hand with buttons at their size unless `build` says
+ *  otherwise, so no shot inherits the last one's hand. */
 const atlased =
   (build: Build): Build =>
-  (ui) =>
-    notched(ui, build);
+  (ui) => {
+    [PHONE.left, PHONE.large] = [false, false];
+    return notched(ui, build);
+  };
 
 // On foot, the fights, the use prompt, death and Grace Felled.
 export const footRest = atlased(phoneCalmShot);
@@ -147,7 +150,6 @@ export const helmLarge = helm('sealevel', 'right', true);
 export const helmLeft = helm('sealevel', 'left');
 /** A sea fight, the guns held to aim. */
 export const seaAim = atlased((ui) => {
-  [PHONE.left, PHONE.large] = [false, false];
   const fight = { aiming: true, load: 'round', boardable: false, act: nothing, board: nothing };
   return overSea(ui, true, (presses) => phoneFightNode(ui, presses, fight));
 });
