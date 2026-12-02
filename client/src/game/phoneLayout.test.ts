@@ -91,3 +91,16 @@ test("the toasts, the feed, a notice's band and the use prompt keep out of the s
     assert.ok(clearOfStick(feedFoot, width, height) && !meets(feedFoot, arc), 'the feed clear');
   }
 });
+
+test("a notice's band keeps clear of the use prompt, upright and sideways", () => {
+  for (const [width, height] of SIZES) {
+    const prompt = promptOf(width, height);
+    const promptBox = {
+      x: prompt.middle - prompt.most / 2,
+      y: height - prompt.foot - 56,
+      width: prompt.most,
+      height: 56,
+    };
+    assert.ok(!meets(bandOf(width, height, 84), promptBox), `${width}x${height}: the band clear of the prompt`);
+  }
+});

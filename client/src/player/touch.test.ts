@@ -33,6 +33,28 @@ test('a thumb past the rim runs and brings the ring after it', () => {
   assert.equal(read.ring?.y, 700 - TOUCH.reach * 2, 'the ring follows, one reach behind the thumb');
 });
 
+test('a thumb landing at the edge lands at rest, its knob in the ring kept on the view, and leans from there', () => {
+  for (const [x, y] of [
+    [20, 800],
+    [10, 834],
+  ] as const) {
+    const pad = down(x, y);
+    const read = pad.read(0.02);
+    assert.deepEqual(read.stick, { x: 0, y: 0 }, `a thumb at ${x}, ${y} leans nowhere`);
+    assert.equal(read.running, false);
+    assert.deepEqual([read.ring?.knobX, read.ring?.knobY], [read.ring?.x, read.ring?.y], 'the knob in the middle');
+    pad.move(1, x + TOUCH.reach / 2, y, 0.05);
+    const leant = pad.read(0.05);
+    assert.ok(Math.abs(leant.stick.x - 0.5) < 1e-9 && Math.abs(leant.stick.y) < 1e-9, 'half a reach right');
+    const toEdge = down(x, y);
+    toEdge.move(1, 0, y, 0.05);
+    const edge = toEdge.read(0.05);
+    assert.ok(edge.stick.x < -0.99 && edge.running, `drawn to the edge it leans and runs left: ${edge.stick.x}`);
+    toEdge.move(1, 0, HEIGHT, 0.1);
+    assert.ok(toEdge.read(0.1).stick.y < -0.6, 'and down, to the foot');
+  }
+});
+
 test('a lean within the rest is none', () => {
   const pad = down(100, 700);
   pad.move(1, 103, 700, 0.05);

@@ -6,7 +6,8 @@ import { drawn, fakeLink, fakePage, heard, settle } from './menuPagesForTests.ts
 import { Rebinding } from './rebinding.ts';
 import { GRASS, SHADOWS, grassShare, shadowsOn } from './graphicsChoices.ts';
 import { HELMET, helmetShown } from './gameplayChoices.ts';
-import { BUTTONS, CAMERA, LEFT_HANDED, phoneChosen, VIBRATION } from './phoneChoices.ts';
+import { BUTTONS, CAMERA, LEFT_HANDED, phoneChosen, pinchCamera, VIBRATION } from './phoneChoices.ts';
+import { PHONE_CAMERA } from '../player/phoneLook.ts';
 import { PHONE } from '../player/phone.ts';
 import { resolution, setResolution } from './renderScale.ts';
 import { SETTINGS_TABS, SWITCH, Settings, type SettingsTab, titleAddress } from './settingsPage.ts';
@@ -169,6 +170,26 @@ test("on a phone Gameplay shows the phone's own choices under Phone, each kept a
     VIBRATION.set('on');
     LEFT_HANDED.set('off');
     BUTTONS.set('normal');
+    CAMERA.set('middle');
+    phoneChosen();
+    Object.assign(PHONE, was);
+  }
+});
+
+test("on a phone Settings' Camera stands the step picked, though a pinch left it nearest that step already", () => {
+  const was = { ...PHONE };
+  PHONE.on = true;
+  try {
+    const page = settingsAt('gameplay', null, fakePage().page, { width: 390, height: 844 });
+    pinchCamera(PHONE_CAMERA.upright / 7.2);
+    phoneChosen();
+    page.frame();
+    assert.match(page.shows(), /Camera \| Near/, 'a pinch to 7.2 m shows Near');
+    page.click('phone-camera');
+    page.click('phone-camera:near');
+    phoneChosen();
+    assert.equal(PHONE.reach, 6, 'Near picked stands the camera at Near');
+  } finally {
     CAMERA.set('middle');
     phoneChosen();
     Object.assign(PHONE, was);

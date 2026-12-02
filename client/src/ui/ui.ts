@@ -6,7 +6,7 @@ import { announce } from './announce.ts';
 import { DOUBLE, edited, emptyField, type FieldState, keyed, placeInLaid, typed, wordAt } from './field.ts';
 import { ARROWS, inside, modalOf, reachable, scrollToShow, stepped, toward } from './focus.ts';
 import { Fingers } from './fingers.ts';
-import { hitAt, keptIn, pressedOutside, scrolledAt, targetAt } from './hit.ts';
+import { hitAt, indexLaid, keptIn, pressedOutside, scrolledAt, targetAt } from './hit.ts';
 import { layout } from './layout.ts';
 import type { Laid, Node } from './node.ts';
 import { PadCursor } from './padCursor.ts';
@@ -43,7 +43,7 @@ export class Interface {
   private toSpeak: string | null = null;
   private focusByKeys = false;
   /** How the player last reached the interface, which says whether the keys the game draws are wanted. */
-  private way: 'keys' | 'pointer' | 'touch' | 'pad' = 'keys';
+  private way: 'keys' | 'pointer' | 'touch' | 'pen' | 'pad' = 'keys';
   /** The keys the game draws, while open, and the field a touch or the pad reached this frame, which opens them. */
   private screen: ScreenKeys | null = null;
   private opening: string | null = null;
@@ -114,6 +114,7 @@ export class Interface {
     this.submits.clear();
     [this.escape, this.wheel, this.keyMoved, this.stickScroll] = [false, false, false, 0];
     this.turn = 0;
+    if (this.thumbs === 0) this.fingers.letGo(); // no phone's: a finger it followed lifts unheard
     const before = this.hover;
     this.reach = false;
     for (const event of events) {
@@ -312,18 +313,7 @@ export class Interface {
       fieldScroll: this.fieldScroll,
     });
     this.laid = laid;
-    const born = new Map<string, number>();
-    const byId = new Map<string, Laid>();
-    const secrets = new Set<string>();
-    for (const each of laid) {
-      const id = each.node.id;
-      if (!id) continue;
-      if (!byId.has(id)) byId.set(id, each);
-      born.set(id, this.born.get(id) ?? this.clock);
-      if (each.node.field?.secret) secrets.add(id);
-      if (each.node.scroll)
-        this.scrolls.set(id, Math.max(0, Math.min(this.scrolls.get(id) ?? 0, each.content - each.box.height)));
-    }
+    const { born, byId, secrets } = indexLaid(laid, this.born, this.clock, this.scrolls);
     [this.born, this.byId] = [born, byId];
     this.forgetGone(secrets);
     const modal = modalOf(laid);
@@ -360,24 +350,30 @@ export class Interface {
   }
 
   private hear(event: UiEvent, free: boolean): void {
-    if (!this.fingers.heard(event, this.clock, (x, y) => hitAt(this.laid, x, y) !== null)) return;
+    // The finger rules are a phone's (`thumbs`): a tablet's fingers and a pen press as the mouse does.
+    const hits = (x: number, y: number) => hitAt(this.laid, x, y) !== null;
+    if (this.thumbs > 0 && !this.fingers.heard(event, this.clock, hits)) return;
     switch (event.kind) {
       case 'pointer':
         // The page's own jump as the pointer is let go is no move of the mouse.
         if (this.padCursor.out && event.still) return;
         this.padCursor.away();
         this.pointer = { x: event.x, y: event.y };
-        // A finger that scrolls presses and selects nothing.
-        if (this.fingers.move(event.x, event.y, this.clock, this.scrollAt)) [this.held, this.selecting] = [null, null];
+        // A mouse moved after a touch is the pointer's way again, whose leave clears its hover.
+        if (event.finger === undefined && this.way === 'touch') this.way = 'pointer';
+        // A finger that scrolls presses and selects nothing, and leaves no pointer for a card to follow.
+        if (this.fingers.move(event.x, event.y, this.clock, this.scrollAt))
+          [this.held, this.selecting, this.pointer] = [null, null, null];
         if (this.selecting) this.selectTo(this.selecting, event.x);
         return;
       case 'leave':
         // A finger lifted leaves its place as the pointer's, so what it tapped keeps its card.
-        if (!this.padCursor.out && this.way !== 'touch') this.pointer = null;
+        if (!this.padCursor.out && !(this.way === 'touch' && this.thumbs > 0)) this.pointer = null;
         return;
       case 'down':
         this.padCursor.away();
-        this.way = event.touch ? 'touch' : 'pointer';
+        // A pen is no finger: lifted, it keeps no pointer; on a field it opens the drawn keys as a finger does.
+        this.way = event.touch ? (event.finger !== undefined ? 'touch' : 'pen') : 'pointer';
         this.down(event.x, event.y, event.button, Boolean(event.shift), free);
         return;
       case 'up':
@@ -434,6 +430,10 @@ export class Interface {
     if (button !== 0) return;
     this.selecting = null;
     this.padCursor.pressing = false;
+    // On a phone a field touched opens the keys the game draws as its press lifts, unless it scrolled.
+    const lifted = targetAt(this.laid, x, y)?.node;
+    const touched = this.thumbs > 0 && (this.way === 'touch' || this.way === 'pen');
+    if (touched && !this.fingers.scrolled && lifted?.field && lifted.id === this.focus) this.opening = this.focus;
     if (!this.held) return;
     this.dropped = { id: this.held, x, y };
     const long = this.fingers.heldLong;
@@ -447,7 +447,8 @@ export class Interface {
     this.held = target?.node.press ? id : null;
     // A key the game draws types into the field it opened for, which keeps the focus.
     if (id?.startsWith(SCREEN_KEY)) return;
-    if (id && target?.node.field && this.way !== 'pointer') this.opening = id;
+    if (id && target?.node.field && this.way !== 'pointer' && (this.thumbs === 0 || this.way === 'pad'))
+      this.opening = id;
     const last = this.lastDown;
     const double =
       last !== null && this.clock - last.at <= DOUBLE.seconds && Math.hypot(x - last.x, y - last.y) <= DOUBLE.reach;

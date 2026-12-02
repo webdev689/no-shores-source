@@ -15,6 +15,7 @@ import { startCombatRules } from '../rules/combatRules.ts';
 import { startMovementRules } from '../rules/movementRules.ts';
 import { Fighting } from './fighting.ts';
 import { PlayerFight } from './playerFight.ts';
+import { fingersOn, onPhone } from '../player/fingersForTests.ts';
 
 const built = (name: string) =>
   readFile(new URL(`../../../target/wasm32-unknown-unknown/release/${name}.wasm`, import.meta.url)).catch(() => {
@@ -444,3 +445,78 @@ test('the click that draws the weapon swings it too: one click with it put away,
     'the first person swings',
   );
 });
+
+test('on a phone a finger held draws a bow, aimed, and its lift looses it; a tap looses at once', () =>
+  onPhone(() => {
+    const { fighting, shown, frame, said } = fightingPlayer('bow');
+    const { input, finger, done } = fingersOn(390, 844, () => false);
+    const was = performance.now;
+    let clock = 1000;
+    performance.now = () => clock;
+    const step = () => {
+      clock += TICK * 1000;
+      return frame(input.frame());
+    };
+    try {
+      const ask = (gear: Parameters<Fighting['askGear']>[0]) => {
+        fighting.askGear(gear);
+        for (let tick = 0; tick < 20; tick++) step();
+      };
+      ask({ kind: ASKS.grantItem, itemKind: KINDS.indexOf('bow'), rarity: 0, level: 1 });
+      const bow = said.gear?.items.find((item) => KINDS[item.kind] === 'bow');
+      ask({ kind: ASKS.wear, item: bow?.id ?? 0, slot: 1 });
+      finger('pointerdown', 1, 300, 300);
+      const kinds = new Set<string>();
+      for (let tick = 0; tick < 70; tick++) {
+        step();
+        kinds.add(fighting.own?.action.kind ?? '');
+      }
+      assert.ok(kinds.has('draw'), `the hold draws the bow: ${[...kinds]}`);
+      assert.ok(!kinds.has('reload'), 'and looses nothing while it holds');
+      shown.length = 0;
+      finger('pointerup', 1, 300, 300);
+      for (let tick = 0; tick < 3; tick++) step();
+      assert.ok(
+        shown.some((each) => each.attackPressed && each.aimHeld),
+        'the lift looses the drawn arrow',
+      );
+      for (let tick = 0; tick < 400 && fighting.own?.action.kind !== 'idle'; tick++) step();
+      shown.length = 0;
+      finger('pointerdown', 2, 300, 300);
+      finger('pointerup', 2, 300, 300);
+      for (let tick = 0; tick < 3; tick++) step();
+      assert.ok(
+        shown.some((each) => each.attackPressed),
+        'a tap looses at once',
+      );
+    } finally {
+      performance.now = was;
+      done();
+    }
+  }));
+
+test("on a phone a ranged shot's first press is sent with the pitch it aims at, not the last frame's", () =>
+  onPhone(() => {
+    const { fighting, walker, frame, said } = fightingPlayer('bow');
+    const ask = (gear: Parameters<Fighting['askGear']>[0]) => {
+      fighting.askGear(gear);
+      for (let tick = 0; tick < 20; tick++) frame(controls());
+    };
+    ask({ kind: ASKS.grantItem, itemKind: KINDS.indexOf('bow'), rarity: 0, level: 1 });
+    const bow = said.gear?.items.find((item) => KINDS[item.kind] === 'bow');
+    ask({ kind: ASKS.wear, item: bow?.id ?? 0, slot: 1 });
+    const { body, yaw } = walker.player;
+    const foe = { x: body.x + Math.sin(yaw) * 8, y: body.y - Math.cos(yaw) * 8, z: body.z + 4, health: 1 };
+    fighting.foes.set(999, { view: foe } as unknown as Parameters<typeof fighting.foes.set>[1]);
+    const pitches: number[] = [];
+    const press = fighting.press.bind(fighting);
+    fighting.press = (buttons) => {
+      if (buttons.shootPressed) pitches.push(buttons.pitch);
+      press(buttons);
+    };
+    assert.equal(walker.player.pitch, 0, 'level before the shot');
+    frame(controls(['guard'], ['guard']));
+    fighting.foes.delete(999);
+    assert.equal(pitches.length, 1);
+    assert.ok(pitches[0]! > 0.1, `sent looking up at the foe: ${pitches[0]}`);
+  }));

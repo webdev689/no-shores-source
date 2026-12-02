@@ -65,6 +65,7 @@ test('E held over a fallen ally holds their revive and shows the room’s share;
     [here.use?.words, here.use?.revive, here.share, fight.reviving],
     ['Hold to revive Ada', 2, 0.25, true],
   );
+  assert.deepEqual(here.use?.at, [1, 0], "the fallen ally's place, where a phone's hold revives them");
   const lettingGo = reviveHere(fight, heard, [0, 0, 0], true, { held: () => false }, () => 'Ada');
   assert.deepEqual([lettingGo.share, fight.reviving], [null, false]);
   const unable = reviveHere(fight, heard, [0, 0, 0], false, held, () => 'Ada');

@@ -24,10 +24,13 @@ export class Fingers {
     y: number;
     at: number;
     dragging: boolean;
+    /** Whether it landed to stop a carry, so its lift is no tap either. */
+    stopped: boolean;
     long: boolean;
   } | null = null;
-  /** Whether the finger that lifted last had right-clicked, so its lift presses nothing. */
+  /** Whether the finger that lifted last had right-clicked, so its lift presses nothing; and whether it scrolled. */
   heldLong = false;
+  scrolled = false;
   /** How far it dragged this frame, interface pixels, its speed over the last frames (pixels a second), and the
    *  carry once it lifted. */
   private moved = 0;
@@ -40,7 +43,7 @@ export class Fingers {
    *  a press away from a window shuts it) and no more. */
   heard(event: UiEvent, clock: number, hits: (x: number, y: number) => boolean): boolean {
     const id = 'finger' in event ? event.finger : undefined;
-    if (event.kind === 'down') this.heldLong = false;
+    if (event.kind === 'down') [this.heldLong, this.scrolled] = [false, false];
     // A cancel of no finger's is the page's own (hidden, a phone put away): the finger followed is let go too, as its
     // lift may never come, so the next finger is heard.
     if (event.kind === 'cancel' && id === undefined) {
@@ -50,15 +53,23 @@ export class Fingers {
     if (id === undefined) return true;
     if (event.kind === 'down') {
       if (this.finger) return false;
+      // One that lands to stop a carry is followed, to scroll on, but presses nothing.
+      const stopping = this.carry !== null && hits(event.x, event.y);
       if (hits(event.x, event.y)) {
-        this.finger = { id, x0: event.x, y0: event.y, x: event.x, y: event.y, at: clock, dragging: false, long: false };
+        const { x, y } = event;
+        this.finger = { id, x0: x, y0: y, x, y, at: clock, dragging: false, stopped: stopping, long: false };
         [this.carry, this.speed, this.moved] = [null, 0, 0];
       }
-      return true;
+      return !stopping;
     }
     if (id !== this.finger?.id) return false;
     if (event.kind === 'up' || event.kind === 'cancel') this.lift();
     return true;
+  }
+
+  /** Lets the finger followed go, and any carry stop: the interface is a phone's no more, so its lift goes unheard. */
+  letGo(): void {
+    [this.finger, this.carry] = [null, null];
   }
 
   /** The finger followed moved to `x`, `y` at `clock`; answers whether it scrolls, so its press is let go
@@ -68,7 +79,9 @@ export class Fingers {
     if (!finger) return false;
     finger.x = x;
     const early = clock - finger.at <= FINGER.longPress;
-    if (!finger.dragging && early && Math.abs(y - finger.y0) > FINGER.slop) finger.dragging = true;
+    // Up or down past the slop, and more than across, so a slider slid with a little drift still slides.
+    const [across, down] = [Math.abs(x - finger.x0), Math.abs(y - finger.y0)];
+    if (!finger.dragging && early && down > FINGER.slop && down > across) finger.dragging = true;
     if (finger.dragging) {
       const pixels = finger.y - y;
       if (scroll(finger.x0, finger.y0, pixels)) this.moved += pixels;
@@ -81,7 +94,7 @@ export class Fingers {
   private lift(): void {
     const finger = this.finger;
     this.finger = null;
-    this.heldLong = finger?.long ?? false;
+    [this.heldLong, this.scrolled] = [finger?.long ?? false, !!(finger?.dragging || finger?.stopped)];
     if (finger?.dragging && Math.abs(this.speed) > FINGER.stop)
       this.carry = { x: finger.x0, y: finger.y0, speed: this.speed };
   }
@@ -99,7 +112,9 @@ export class Fingers {
       if (!went || Math.abs(carry.speed) < FINGER.stop) this.carry = null;
     }
     const still = finger && Math.hypot(finger.x - finger.x0, finger.y - finger.y0) <= FINGER.slop;
-    if (!finger || finger.dragging || finger.long || !still || clock - finger.at < FINGER.rightClick) return null;
+    // A finger that stopped a carry right-clicks nothing either.
+    if (!finger || finger.dragging || finger.stopped || finger.long || !still) return null;
+    if (clock - finger.at < FINGER.rightClick) return null;
     finger.long = true;
     return { x: finger.x, y: finger.y };
   }

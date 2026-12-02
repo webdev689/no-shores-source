@@ -101,13 +101,15 @@ export class PlayerFight {
     this.castFrame(controls, seconds, hands && free && !player.mounted, { markOf: markAt, floorAt, bearer });
     // A cast under way holds off a drink, as the room does: sent, aimed, or its move still playing.
     const casting = this.castKeys.waiting || walker.player.cast !== null;
+    // On a phone the look turns to a tap's or a bow's aim this frame: its first shot is sent with that pitch.
+    const aimed = PHONE.on ? this.aimedOnPhone(controls, ranged, clock) : null;
     fight.press({
       swing: armed && !shooter && controls.held('swing'),
       shoot: ranged && controls.held('guard'),
       guard: guards && controls.held('guard'),
       dodge: hands && controls.pressed('dodge'),
       heal: hands && controls.pressed('heal') && !casting,
-      pitch: -player.pitch,
+      pitch: -(aimed?.pitch ?? player.pitch),
       aim: aiming,
       mark: aiming ? markAt() : null,
       swingPressed: armed && !shooter && controls.pressed('swing'),
@@ -119,7 +121,6 @@ export class PlayerFight {
     // The fight steps only while the room's clock runs: inputs sent while it is held (a cutscene) would wait in its
     // queue after, and every blow with them. A slow frame's ticks are made up, a room in the page's clock with them.
     const ticked = running ? seconds + fight.late : 0;
-    const aimed = PHONE.on ? this.aimedOnPhone(controls, ranged, clock) : null;
     walker.step(controls, steps, ticked, toward, aiming, !fight.own || fight.own.action.kind === 'idle', aimed);
     if (running) fight.pump(ticked);
     const shown = {
@@ -160,7 +161,7 @@ export class PlayerFight {
     const spot = controls.pressed('swing') || controls.pressed('guard') ? (controls.tapAt ?? null) : null;
     const shot = PHONE.shot;
     const tapped = spot && shot ? tapGround(shot, spot, PHONE.width, PHONE.height, feet.z) : null;
-    if (tapped || (ranged && controls.held('guard'))) {
+    if (tapped || (ranged && (controls.held('swing') || controls.held('guard')))) {
       const foes = [...this.fight.foes.values()].map((foe) => foe.view).filter((view) => view.health > 0);
       const target = this.fight.own?.target ?? null;
       const locked = target === null ? null : (this.fight.foes.get(target)?.view ?? null);

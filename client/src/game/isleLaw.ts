@@ -251,6 +251,7 @@ export function isleUses(
     if (wreck >= 0)
       return {
         words: 'Scavenge the wreck',
+        at: [held.plan.wrecks[wreck]![0] + atX, held.plan.wrecks[wreck]![1] + atY],
         run: () => {
           asked.set(wreck, gear.gear?.answered ?? 0);
           ask({ kind: ASKS.scavenge, node: wreck });
@@ -260,7 +261,7 @@ export function isleUses(
     if (Math.hypot(at[0] + atX - x, at[1] + atY - y) > ISLE_USE_M) return null;
     const room = dungeonRoomName(held.seen.seed, style, continent, seas);
     const door: DungeonDoor = { room, at: [at[0] + atX, at[1] + atY], facing };
-    return { words: DOOR_WORDS[style] ?? 'Enter', run: () => enter(door) };
+    return { words: DOOR_WORDS[style] ?? 'Enter', run: () => enter(door), at: door.at };
   };
   return Object.assign(uses, { marks });
 }

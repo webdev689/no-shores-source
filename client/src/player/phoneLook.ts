@@ -137,7 +137,11 @@ export function aimOf(
 ): { bearing: number; pitch: number } | null {
   const alive = [...foes];
   const near = tapped && Math.hypot(tapped.x - feet.x, tapped.y - feet.y) > AIM_REACH.nearest ? tapped : null;
-  const tappedFoe = near && alive.find((foe) => Math.hypot(foe.x - near.x, foe.y - near.y) <= AIM_REACH.foe);
+  // The foe nearest the tap within reach of it, whatever order the foes are listed in.
+  const fromTap = (foe: Point) => (near ? Math.hypot(foe.x - near.x, foe.y - near.y) : Infinity);
+  const tappedFoe = alive
+    .filter((foe) => fromTap(foe) <= AIM_REACH.foe)
+    .reduce<Point | null>((best, foe) => (best && fromTap(best) <= fromTap(foe) ? best : foe), null);
   if (tappedFoe) return { bearing: bearingTo(feet, tappedFoe), pitch: ranged ? pitchAt(feet, tappedFoe) : 0 };
   if (!ranged) return near ? { bearing: bearingTo(feet, near), pitch: 0 } : null;
   const seed = near ? bearingTo(feet, near) : look;

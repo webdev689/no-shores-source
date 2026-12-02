@@ -1,18 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Hud as FightHud } from '../combat/hud.ts';
-import { abilityPictures } from '../player/artGlyphs.ts';
-import { KINDS, WORN } from '../player/gear.ts';
 import { PHONE } from '../player/phone.ts';
 import { TOP_BUTTON, clearOfStick } from '../player/phoneLayout.ts';
 import { inStickZone, stickHome } from '../player/touch.ts';
 import type { Node } from '../ui/node.ts';
-import type { Interface } from '../ui/ui.ts';
 import { onScreen, type Shot } from './camera.ts';
-import { NOTHING, PhoneControls, type PhoneNow, USE_REACH } from './phoneControls.ts';
+import { NOTHING, PhoneControls, USE_REACH } from './phoneControls.ts';
 import { phoneCalmShot, phoneDeadShot, phoneFightShot, phoneUseShot } from './phoneShots.ts';
 import { PROMPT_ID } from './usePrompt.ts';
-import { drawnUi, fingersOn, laid, middleOf, onPhone } from './phoneRig.test.ts';
+import { drawnUi, fingersOn, footControls, laid, middleOf, onPhone } from './phoneRig.test.ts';
 
 const SIZES = [
   [390, 844],
@@ -86,78 +82,6 @@ test('fallen on a phone, Respawn and Follow are presses under the fallen words, 
       assert.equal(ui.boxOf('phone:stick'), null, 'no stick');
     }
   }));
-
-/** The phone's controls on foot over a fight's display that shows an Art, both Tenets ready, and both loadouts. */
-function footControls(width: number, height: number) {
-  const fight = new FightHud(abilityPictures);
-  const own = {
-    x: 0,
-    y: 0,
-    z: 0,
-    facing: 0,
-    mode: 'ground',
-    crouched: false,
-    aim: 0,
-    side: 'players',
-    arms: 0,
-    health: 80,
-    healthMax: 100,
-    grace: 100,
-    graceMax: 100,
-    target: null,
-    action: { kind: 'idle' },
-    charges: 2,
-  } as const;
-  const item = (kind: string, slot: number) => ({
-    id: slot + 1,
-    kind: KINDS.indexOf(kind as (typeof KINDS)[number]),
-    rarity: 1,
-    named: null,
-    name: 0,
-    bucket: slot,
-    at: WORN + slot,
-    element: 0,
-  });
-  const gear = { items: [item('sword', 0), item('crossbow', 1)], ammo: 4, ammoMost: 24 };
-  fight.update(
-    {
-      own,
-      foes: [],
-      where: () => [0, 0, 0],
-      matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
-      width,
-      height,
-      events: [],
-      player: 1,
-      firstPerson: false,
-      lost: null,
-      groundAt: null,
-      abilities: { art: 1, animaShare: 1, tenets: [1, 1] },
-      arms: { gear: gear as never, loadout: 0, drawn: true, dress: null },
-    },
-    1 / 60,
-  );
-  const phone = new PhoneControls();
-  const now: PhoneNow = {
-    ...NOTHING,
-    where: 'foot',
-    arms: fight.phoneArms,
-    top: { map: true, chat: true, horse: true, leave: 0 },
-  };
-  phone.show(now);
-  const build = (drawn: Interface): Node => ({
-    width: 'grow',
-    height: 'grow',
-    children: [fight.node(drawn), phone.node(drawn) ?? {}],
-  });
-  const ui = laid(build, width, height);
-  // The buttons laid again, as each frame of the game lays them before the next reads its fingers.
-  const relay = () => {
-    ui.frame({ width, height, scale: 1 }, [], 1 / 60);
-    ui.draw(build(ui));
-  };
-  return { ui, phone, fight, relay };
-}
 
 test('a finger on a Tenet casts it while a thumb walks the stick, and lets it go as it lifts', () =>
   onPhone(() => {
@@ -317,6 +241,32 @@ test('a hold begun on a usable thing holds Use to its end, though the thing is g
       } finally {
         performance.now = now;
       }
+    } finally {
+      page.done();
+    }
+  }));
+
+test('a thumb slid from the Anima onto the First Tenet holds it without casting it', () =>
+  onPhone(() => {
+    const [width, height] = [390, 844];
+    const { ui, phone, relay } = footControls(width, height);
+    const page = fingersOn(width, height, (x, y) => ui.takes(x, y));
+    try {
+      const { input, finger } = page;
+      const frame = () => {
+        relay();
+        [input.buttonsHeld, input.buttonsSlid] = [phone.held(input.touch.taken()), phone.slid];
+        return input.frame();
+      };
+      const [anima, tenet] = [middleOf(ui.boxOf('phone:anima')), middleOf(ui.boxOf('phone:tenetOne'))];
+      finger('pointerdown', 2, anima.x, anima.y);
+      assert.ok(frame().pressed('anima'), 'the Anima is cast');
+      finger('pointermove', 2, tenet.x, tenet.y);
+      const slid = frame();
+      assert.ok(slid.held('tenetOne'), 'the Tenet is held');
+      assert.ok(!slid.pressed('tenetOne'), 'but not cast');
+      assert.ok(slid.released('anima'), 'the Anima let go');
+      assert.ok(!frame().pressed('tenetOne'), 'nor cast after');
     } finally {
       page.done();
     }

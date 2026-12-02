@@ -65,3 +65,25 @@ export function pressedOutside(downs: readonly (Laid | null)[], id: string): boo
     return true;
   });
 }
+
+/** What a frame laid, by id: the first laid of each, when each was first laid (`born` before, else `clock`), and the
+ *  hidden fields; each scroll kept within what it holds. */
+export function indexLaid(
+  laid: readonly Laid[],
+  bornBefore: ReadonlyMap<string, number>,
+  clock: number,
+  scrolls: Map<string, number>,
+): { born: Map<string, number>; byId: Map<string, Laid>; secrets: Set<string> } {
+  const born = new Map<string, number>();
+  const byId = new Map<string, Laid>();
+  const secrets = new Set<string>();
+  for (const each of laid) {
+    const id = each.node.id;
+    if (!id) continue;
+    if (!byId.has(id)) byId.set(id, each);
+    born.set(id, bornBefore.get(id) ?? clock);
+    if (each.node.field?.secret) secrets.add(id);
+    if (each.node.scroll) scrolls.set(id, Math.max(0, Math.min(scrolls.get(id) ?? 0, each.content - each.box.height)));
+  }
+  return { born, byId, secrets };
+}
