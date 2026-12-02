@@ -278,16 +278,25 @@ fn viaduct(kit: &mut Kit, (middle, way, half): Place, tier: Tier, kept: Kept, ca
             [length, DECK_M, arch_rise],
             Material::Stone,
         );
-        kit.solid(arch.turned(turn + std::f64::consts::FRAC_PI_2));
-        kit.solid(
+        let mut pieces = vec![
+            arch.turned(turn + std::f64::consts::FRAC_PI_2),
             Solid::upright(Shape::Block, [next[0], next[1], deck - 0.8], [DECK_M + 0.8, length, 0.8], Material::Paving)
                 .turned(turn),
-        );
+        ];
         for side in [-1.0, 1.0] {
             let rail = ahead(next, way, side * (DECK_M / 2.0 + 0.2), 0.0);
-            kit.solid(
+            pieces.push(
                 Solid::upright(Shape::Block, [rail[0], rail[1], deck], [0.5, length, 1.1], Material::Trim).turned(turn),
             );
+        }
+        // A span reaching onto a cliff top stands within a head of the ground there: it keeps off the ways on it.
+        let ground = (0..=(length / 2.0).ceil() as i32)
+            .map(|step| carved_at(kit, carved, ahead(middle, across, from + f64::from(step) * 2.0, 0.0)))
+            .fold(floor, f64::max);
+        if clear_of_ways(&pieces, kept, ground) {
+            for piece in pieces {
+                kit.solid(piece);
+            }
         }
     }
     let gap = ahead(middle, across, fallen, 0.0);

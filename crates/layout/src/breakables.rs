@@ -11,6 +11,7 @@ use crate::collide::{Box3, prop_boxes, to_centimetre};
 use crate::field::{distance, ring_holds};
 use crate::paths::off_line;
 use crate::pieces::model::TENTS;
+use crate::seat::{Seated, streets};
 use land::exact::rand01;
 use land::ground::{Ground, WaterAt};
 use serde::Serialize;
@@ -91,11 +92,12 @@ pub fn mark(layout: &mut Layout, book: &Book, ground: &Ground) {
     layout.breakables = found;
 }
 
-/// What the clusters lean on: each building's footprint, then each tent's, with what a cluster there holds.
-fn walls_of(layout: &Layout) -> Vec<([f64; 4], Kinds)> {
-    let buildings = layout.seating.buildings.iter().map(|building| (building.footprint, &BY_WALLS[..]));
+/// What the clusters lean on: each building, its walls turned with it, then each tent by its footprint, with what a
+/// cluster there holds.
+fn walls_of(layout: &Layout) -> Vec<(&Seated, Kinds)> {
+    let buildings = layout.seating.buildings.iter().map(|building| (building, &BY_WALLS[..]));
     let tents = layout.seating.props.iter().filter(|prop| TENTS.contains(&prop.model));
-    buildings.chain(tents.map(|tent| (tent.footprint, &BY_TENTS[..]))).collect()
+    buildings.chain(tents.map(|tent| (tent, &BY_TENTS[..]))).collect()
 }
 
 /// The pots, urns and barrels a layout stands: against each wall it leans on, up to `CLUSTERS_A_WALL` clusters, each on
@@ -103,14 +105,16 @@ fn walls_of(layout: &Layout) -> Vec<([f64; 4], Kinds)> {
 fn vessels_of(layout: &Layout, ground: &Ground) -> Vec<Breakable> {
     let seed = land::exact::seed_of(0x5eed_0b0e, &layout.id);
     let mut laid: Vec<Breakable> = Vec::new();
-    for (nth, (print, kinds)) in walls_of(layout).into_iter().enumerate() {
+    for (nth, (seated, kinds)) in walls_of(layout).into_iter().enumerate() {
         for cluster_number in 0..CLUSTERS_A_WALL {
             let draw = |salt: i64| rand01(seed, &[nth as i64, cluster_number, salt]);
             let count = 1 + (draw(0) * 3.0) as usize;
             let first = (draw(1) * 8.0) as usize;
             let fitted = (0..8).map(|turn| (first + turn) % 8).find_map(|side| {
-                let pieces = cluster(print, side, count.min(3), kinds, &draw, ground)?;
-                (fits(layout, print, &pieces, &laid) && walled(layout, print, side, &pieces)).then_some(pieces)
+                let (pieces, along) = cluster(seated, side, count.min(3), kinds, (&draw, ground))?;
+                let fitted =
+                    fits(layout, seated.footprint, &pieces, &laid) && walled(layout, seated, side, along, &pieces);
+                fitted.then_some(pieces)
             });
             laid.extend(fitted.into_iter().flatten());
         }
@@ -118,33 +122,38 @@ fn vessels_of(layout: &Layout, ground: &Ground) -> Vec<Breakable> {
     laid
 }
 
-/// A cluster of `count` against footprint `print` (west, north, east, south): on side `side` of its eight (each corner
-/// in turn, north-west first, along its north or south wall, then its west or east), the first piece off the corner,
-/// the next further along the wall; none where the ground under it is water or falls too far.
+/// A cluster of `count` against what `seated` stands, its walls turned with it: on side `side` of its eight (each
+/// corner in turn, along its walls across it, then along its walls deep), the first piece off the corner, the next
+/// further along the wall; none where the ground under it is water or falls too far. Its pieces, and how far along its
+/// wall they run in its own frame.
 fn cluster(
-    print: [f64; 4],
+    seated: &Seated,
     side: usize,
     count: usize,
     kinds: &[(u8, [f64; 2])],
-    draw: &dyn Fn(i64) -> f64,
-    ground: &Ground,
-) -> Option<Vec<Breakable>> {
-    let [west, north, east, south] = print;
+    (draw, ground): (&dyn Fn(i64) -> f64, &Ground),
+) -> Option<(Vec<Breakable>, [f64; 2])> {
+    let (_, _, half) = seated.frame();
+    let [west, north, east, south] = [-half[0], -half[1], half[0], half[1]];
     let corner = side / 2;
     let (x, out_x) = if corner == 0 || corner == 3 { (west, -1.0) } else { (east, 1.0) };
     let (y, out_y) = if corner < 2 { (north, -1.0) } else { (south, 1.0) };
     let along_x = side.is_multiple_of(2);
     let mut pieces = Vec::new();
     let mut along = 0.0;
+    let mut span = [f64::INFINITY, f64::NEG_INFINITY];
     for piece in 0..count {
         let (kind, [half, tall]) = kinds[(draw(2 + piece as i64) * kinds.len() as f64) as usize % kinds.len()];
         along += half;
         // Leaning on the wall outside it, running back along it from the corner.
-        let (middle_x, middle_y) = if along_x {
-            (x - out_x * along, y + out_y * (OFF_WALL_M + half))
+        let local = if along_x {
+            [x - out_x * along, y + out_y * (OFF_WALL_M + half)]
         } else {
-            (x + out_x * (OFF_WALL_M + half), y - out_y * along)
+            [x + out_x * (OFF_WALL_M + half), y - out_y * along]
         };
+        let ran = local[usize::from(!along_x)];
+        span = [span[0].min(ran - half), span[1].max(ran + half)];
+        let [middle_x, middle_y] = seated.world(local);
         along += half + GAP_M;
         let foot = [[-half, -half], [half, -half], [half, half], [-half, half]]
             .map(|[east, south]| [middle_x + east, middle_y + south]);
@@ -162,7 +171,7 @@ fn cluster(
         let boxed = to_centimetre([at[0], at[1], at[2], at[3], at[5], at[4]]);
         pieces.push(Breakable { kind, at, prop: None, boxes: vec![boxed] });
     }
-    Some(pieces)
+    Some((pieces, span))
 }
 
 /// How far apart along a wall, and how deep into it, a cluster's wall is felt for (m); and how far into the footprint
@@ -173,9 +182,13 @@ const FELT_DEEP_M: f64 = 1.0;
 const SHIN_BAND_M: f64 = 0.5;
 const HEAD_BAND_M: f64 = 1.6;
 
-/// Whether a real wall stands behind a cluster on side `side` of footprint `print` (as `cluster` lays it), solid from
-/// the ground past a body's head all along it and `PASS_M` on past each end: no doorway, gap or eave alone.
-fn walled(layout: &Layout, print: [f64; 4], side: usize, pieces: &[Breakable]) -> bool {
+/// Whether a real wall stands behind a cluster on side `side` of what `seated` stands (as `cluster` lays it, its
+/// pieces running `span` along the wall in its own frame), solid from the ground past a body's head all along it and
+/// `PASS_M` on past each end: no doorway, gap or eave alone; a building walked into, where no door of its plan opens
+/// there.
+fn walled(layout: &Layout, seated: &Seated, side: usize, span: [f64; 2], pieces: &[Breakable]) -> bool {
+    let (_, _, half) = seated.frame();
+    let print = [-half[0], -half[1], half[0], half[1]];
     let corner = side / 2;
     let along_x = side.is_multiple_of(2);
     let (line, inward) = match (along_x, corner) {
@@ -184,19 +197,33 @@ fn walled(layout: &Layout, print: [f64; 4], side: usize, pieces: &[Breakable]) -
         (false, 0 | 3) => (print[0], 1.0),
         (false, _) => (print[2], -1.0),
     };
-    let (low, high) = pieces.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(low, high), each| {
-        let (from, to) = if along_x { (each.at[0], each.at[2]) } else { (each.at[1], each.at[3]) };
-        (low.min(from), high.max(to))
-    });
     let floor = pieces.iter().map(|each| each.at[4]).fold(f64::INFINITY, f64::min);
     // Round the corner the cluster stands at, past the footprint's end, a body walks on by open ground.
     let (start, end) = if along_x { (print[0], print[2]) } else { (print[1], print[3]) };
-    let (from, to) = ((low - PASS_M).max(start + 0.05), (high + PASS_M).min(end - 0.05));
-    let [west, north, east, south] = if along_x {
-        [from, line - FELT_DEEP_M, to, line + FELT_DEEP_M]
-    } else {
-        [line - FELT_DEEP_M, from, line + FELT_DEEP_M, to]
-    };
+    let (from, to) = ((span[0] - PASS_M).max(start + 0.05), (span[1] + PASS_M).min(end - 0.05));
+    // A building walked into is walled where no door of its plan opens out through that wall along the cluster: its
+    // linings stand open at its windows, which a body does not pass through.
+    if let Some(measure) = seated.open.then(|| crate::book::plans().get(&seated.model)).flatten() {
+        let middle = [(measure.min[0] + measure.max[0]) / 2.0, (measure.min[2] + measure.max[2]) / 2.0];
+        return measure.doors.iter().all(|door| {
+            let ends = [door.sill, door.sill_end].map(|end| [end[0] - middle[0], end[2] - middle[1]]);
+            let pick = |end: [f64; 2], axis: bool| if axis { end[0] } else { end[1] };
+            let (low, high) = (
+                pick(ends[0], along_x).min(pick(ends[1], along_x)),
+                pick(ends[0], along_x).max(pick(ends[1], along_x)),
+            );
+            // A door opens through this wall where it leads out across it, however far back it is set (a balcony's).
+            let out = pick([door.out[0], door.out[2]], !along_x);
+            out * line.signum() < 0.7 || high < from || low > to
+        });
+    }
+    let point = |along: f64, across: f64| seated.world(if along_x { [along, across] } else { [across, along] });
+    let felt = [point(from, line - FELT_DEEP_M), point(to, line - FELT_DEEP_M), point(from, line + FELT_DEEP_M)];
+    let felt = [felt[0], felt[1], felt[2], point(to, line + FELT_DEEP_M)];
+    let start = [f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY];
+    let [west, north, east, south] = felt
+        .iter()
+        .fold(start, |[west, north, east, south], &[x, y]| [west.min(x), north.min(y), east.max(x), south.max(y)]);
     let near: Vec<&Box3> = layout
         .boxes
         .iter()
@@ -217,8 +244,7 @@ fn walled(layout: &Layout, print: [f64; 4], side: usize, pieces: &[Breakable]) -
     (0..=steps).all(|step| {
         let along = from + (to - from) * step as f64 / steps.max(1) as f64;
         (0..=(FELT_DEEP_M / 0.1) as usize).any(|deep| {
-            let across = line + inward * deep as f64 * 0.1;
-            let [x, y] = if along_x { [along, across] } else { [across, along] };
+            let [x, y] = point(along, line + inward * deep as f64 * 0.1);
             solid_at(x, y)
         })
     })
@@ -240,7 +266,7 @@ fn fits(layout: &Layout, print: [f64; 4], pieces: &[Breakable], laid: &[Breakabl
         return false;
     }
     let reach = distance(middle, [west, north]);
-    let on_way = layout.paths.iter().any(|path| {
+    let on_way = layout.paths.iter().chain(&streets(&layout.seating)).any(|path| {
         let clear = path.tier.width() / 2.0 + WAY_CLEAR_M + reach;
         path.points.windows(2).any(|pair| off_line(middle, pair[0], pair[1]) < clear)
     });

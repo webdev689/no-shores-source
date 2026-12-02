@@ -44,9 +44,11 @@ const BODY_M: f64 = 0.7;
 /// How far a turned room's ceiling box stands off it at most, metres: over a body's head, so it keeps as loosely as a
 /// city's solid and costs a cell fewer boxes.
 const FLAT_KEEP_M: f64 = city::hug::KEEP_M;
-/// The building types a body walks into: shops, guild halls, temples, taverns, palaces and houses (not a barn or a
-/// keep's tower).
-const WALKED_INTO: std::ops::RangeInclusive<u8> = 0..=20;
+/// Whether a body walks into a building of a kind (`town::kinds::Kind::walked_into`): all but a barn, a tower and a
+/// warehouse.
+fn walked_into(kind: &str) -> bool {
+    !kind.is_empty() && !matches!(kind, "barn" | "tower" | "warehouse")
+}
 
 /// A building's frame: its origin, its yaw's cosine and sine for turning its plan into the world, and the turn its
 /// solids take (radians clockwise from north), none at a quarter turn, where its plan's boxes stand square to the
@@ -180,7 +182,7 @@ pub struct Built {
 
 /// Builds a building's interior, or none where it is not walked into; then it is open.
 pub fn build(kit: &mut Kit, seated: &mut Seated, book: &Book) -> Option<Built> {
-    if !WALKED_INTO.contains(&seated.purpose) {
+    if !walked_into(&seated.kind) {
         return None;
     }
     let measure = book.buildings.get(&seated.model)?;
@@ -218,7 +220,7 @@ pub fn build(kit: &mut Kit, seated: &mut Seated, book: &Book) -> Option<Built> {
     if let Some((room, _)) = main {
         let stair = stair_room.map(|index| stair_of(&rooms[index].0, &measure.doors));
         let planks = planks_of(kit, &frame, room);
-        furnish(kit, &frame, room, &measure.doors, stair, planks, seated.purpose);
+        furnish(kit, &frame, room, &measure.doors, stair, planks, &seated.kind);
     }
     steps_out(kit, &frame, &measure.doors, measure.min[1], &mut built);
     seated.open = true;

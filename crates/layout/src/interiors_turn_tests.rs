@@ -42,8 +42,8 @@ fn level_ground() -> Ground {
 
 /// Every building of the book a body walks into with a stair up to its upper floor, and its kind: a house, a tavern,
 /// a temple or a shop in turn.
-fn walk_ins() -> Vec<(u32, u8)> {
-    let kinds = [17, 15, 14, 0];
+fn walk_ins() -> Vec<(u32, &'static str)> {
+    let kinds = ["house", "tavern", "temple", "shop:general"];
     book()
         .buildings
         .iter()
@@ -58,11 +58,19 @@ fn walk_ins() -> Vec<(u32, u8)> {
         .collect()
 }
 
-/// A building of `model` and `purpose` built at `yaw` degrees on level ground: what it adds and the props it is
+/// A building of `model` and `kind` built at `yaw` degrees on level ground: what it adds and the props it is
 /// furnished with.
-fn built(ground: &Ground, model: u32, purpose: u8, yaw: f64) -> (Built, Vec<Seated>) {
-    let mut seated =
-        Seated { model, at: AT, yaw, building: true, footprint: [0.0; 4], purpose, open: false, grounded: true };
+fn built(ground: &Ground, model: u32, kind: &str, yaw: f64) -> (Built, Vec<Seated>) {
+    let mut seated = Seated {
+        model,
+        at: AT,
+        yaw,
+        building: true,
+        footprint: [0.0; 4],
+        kind: kind.to_owned(),
+        open: false,
+        grounded: true,
+    };
     let mut seating = Seating::default();
     let mut kit = Kit { ground, book: book(), seed: 7, draws: 0, into: &mut seating };
     let built = build(&mut kit, &mut seated, book()).expect("a walk-in building");
@@ -72,7 +80,16 @@ fn built(ground: &Ground, model: u32, purpose: u8, yaw: f64) -> (Built, Vec<Seat
 /// The frame of a building standing at `AT`, turned `yaw` degrees.
 fn frame_at(yaw: f64) -> Frame {
     let footprint = [0.0; 4];
-    Frame::of(&Seated { model: 0, at: AT, yaw, building: true, footprint, purpose: 0, open: false, grounded: true })
+    Frame::of(&Seated {
+        model: 0,
+        at: AT,
+        yaw,
+        building: true,
+        footprint,
+        kind: String::new(),
+        open: false,
+        grounded: true,
+    })
 }
 
 /// A world point in the plan of a building at `yaw`: `Frame::world` undone.
@@ -122,13 +139,13 @@ fn a_quarter_turned_building_builds_what_it_always_did() {
     let ground = level_ground();
     let all = walk_ins()
         .into_iter()
-        .flat_map(|(model, purpose)| [0.0, 90.0, 180.0, 270.0].map(|yaw| (model, purpose, yaw)))
-        .fold(0_u64, |sum, (model, purpose, yaw)| {
-            let (built, props) = built(&ground, model, purpose, yaw);
+        .flat_map(|(model, kind)| [0.0, 90.0, 180.0, 270.0].map(|yaw| (model, kind, yaw)))
+        .fold(0_u64, |sum, (model, kind, yaw)| {
+            let (built, props) = built(&ground, model, kind, yaw);
             assert!(built.solids.iter().all(|solid| solid.turn == 0.0), "{model} at {yaw}: square to the world");
             sum.rotate_left(5) ^ digest(&built, &props)
         });
-    assert_eq!(all, 14_889_838_853_158_609_954, "the quarter turns' digest");
+    assert_eq!(all, 7_508_336_675_265_107_590, "the quarter turns' digest");
 }
 
 /// A solid in the plan to the tenth of a millimetre, to sort by.
@@ -139,13 +156,13 @@ fn key((plan, _): &([f64; 6], Material)) -> [i64; 6] {
 #[test]
 fn a_turned_buildings_rooms_are_its_unturned_rooms_turned_with_it_inside_its_walls() {
     let ground = level_ground();
-    for (model, purpose) in walk_ins() {
+    for (model, kind) in walk_ins() {
         let measure = &book().buildings[&model];
-        let (square, square_props) = built(&ground, model, purpose, 0.0);
+        let (square, square_props) = built(&ground, model, kind, 0.0);
         let mut want: Vec<_> = square.solids.iter().map(|solid| in_plan(0.0, solid)).collect();
         want.sort_by_key(key);
         for yaw in TURNED {
-            let (turned, props) = built(&ground, model, purpose, yaw);
+            let (turned, props) = built(&ground, model, kind, yaw);
             assert!(turned.solids.iter().all(|solid| (solid.turn - yaw.to_radians()).abs() < 1e-9), "{model} at {yaw}");
             let mut found: Vec<_> = turned.solids.iter().map(|solid| in_plan(yaw, solid)).collect();
             found.sort_by_key(key);
@@ -199,12 +216,12 @@ fn meets(boxes: &[Box3], at: [f64; 2], floor: f64, radius: f64) -> Option<Box3> 
 #[test]
 fn a_turned_buildings_doorways_leave_a_body_room_to_walk_through() {
     let ground = level_ground();
-    for (model, purpose) in walk_ins() {
+    for (model, kind) in walk_ins() {
         let measure = &book().buildings[&model];
         let ground_floor =
             measure.plan.iter().map(|wing| wing.low.unwrap_or(measure.min[1])).fold(f64::INFINITY, f64::min);
         for yaw in std::iter::once(0.0).chain(TURNED) {
-            let (built, _) = built(&ground, model, purpose, yaw);
+            let (built, _) = built(&ground, model, kind, yaw);
             let frame = frame_at(yaw);
             for door in measure.doors.iter().filter(|door| door.sill[1] < ground_floor + 0.8) {
                 let middle = [(door.sill[0] + door.sill_end[0]) / 2.0, (door.sill[2] + door.sill_end[2]) / 2.0];
@@ -241,9 +258,9 @@ fn steps(built: &Built, yaw: f64) -> Vec<Solid> {
 #[test]
 fn a_turned_buildings_stair_is_climbed_tread_by_tread_to_its_upper_floor() {
     let ground = level_ground();
-    for (model, purpose) in walk_ins() {
+    for (model, kind) in walk_ins() {
         for yaw in std::iter::once(0.0).chain(TURNED) {
-            let (built, props) = built(&ground, model, purpose, yaw);
+            let (built, props) = built(&ground, model, kind, yaw);
             let steps = steps(&built, yaw);
             assert_eq!(steps.len(), (STOREY_M / RISE_M).round() as usize, "{model} at {yaw}: a whole flight");
             let base = steps[0].at[2];
@@ -295,10 +312,10 @@ fn a_turned_buildings_stair_is_climbed_tread_by_tread_to_its_upper_floor() {
 #[test]
 fn a_turned_buildings_furniture_keeps_out_of_its_doors_ways_in() {
     let ground = level_ground();
-    for (model, purpose) in walk_ins() {
+    for (model, kind) in walk_ins() {
         let measure = &book().buildings[&model];
         for yaw in std::iter::once(0.0).chain(TURNED) {
-            let (_, props) = built(&ground, model, purpose, yaw);
+            let (_, props) = built(&ground, model, kind, yaw);
             for door in &measure.doors {
                 let (along, across) = if door.out[2].abs() > 0.5 { (0, 2) } else { (2, 0) };
                 let span = [door.sill[along].min(door.sill_end[along]), door.sill[along].max(door.sill_end[along])];
@@ -319,9 +336,9 @@ fn a_turned_buildings_furniture_keeps_out_of_its_doors_ways_in() {
 #[test]
 fn a_turned_buildings_boxes_keep_to_its_walls_each_within_a_cells_budget() {
     let ground = level_ground();
-    for (model, purpose) in walk_ins() {
+    for (model, kind) in walk_ins() {
         for yaw in TURNED {
-            let (built, _) = built(&ground, model, purpose, yaw);
+            let (built, _) = built(&ground, model, kind, yaw);
             // Each turned piece's strips cost no more than a city's solid may (`city::collision::affordable`): every
             // solid as closely as the lining's, and each room's ceiling box, to its outer faces, as loosely as it is
             // laid.

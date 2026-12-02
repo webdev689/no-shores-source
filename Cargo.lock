@@ -228,6 +228,7 @@ dependencies = [
  "libm",
  "serde",
  "serde_json",
+ "town",
  "world",
 ]
 

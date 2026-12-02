@@ -17,6 +17,9 @@ pub enum Tier {
     Track,
     /// A footpath closing a loop or reaching a gate: 2.6 m, at most 32 %.
     Footpath,
+    /// A village's street and lane (`town::grown::WayKind`), laid by its village, never by the layout.
+    Street,
+    Lane,
 }
 
 impl Tier {
@@ -25,6 +28,8 @@ impl Tier {
         match self {
             Self::Track => 4.5,
             Self::Footpath => 2.6,
+            Self::Street => town::grown::WayKind::Street.width(),
+            Self::Lane => town::grown::WayKind::Lane.width(),
         }
     }
 
@@ -34,6 +39,8 @@ impl Tier {
         match self {
             Self::Track => 0.18,
             Self::Footpath => 0.32,
+            Self::Street => town::grown::WayKind::Street.steepest(),
+            Self::Lane => town::grown::WayKind::Lane.steepest(),
         }
     }
 }
@@ -399,18 +406,11 @@ fn segments_cross(a1: [f64; 2], a2: [f64; 2], b1: [f64; 2], b2: [f64; 2]) -> boo
     ((d1 > 0.0 && d2 < 0.0) || (d1 < 0.0 && d2 > 0.0)) && ((d3 > 0.0 && d4 < 0.0) || (d3 < 0.0 && d4 > 0.0))
 }
 
-/// The paths joining a layout's areas. A patrol area's areas are joined by tracks along a tree of the shortest links
-/// and footpaths closing a loop or two; its gates by a footpath from the nearest area. An instance's run in a chain.
-pub(crate) fn lay(
-    field: &Field,
-    areas: &[Area],
-    hubs: &[[f64; 2]],
-    blocked: &Blocked,
-    patrol: bool,
-    seed: u32,
-) -> (Vec<Path>, Vec<[usize; 2]>) {
-    let mut laid = vec![false; field.columns * field.rows];
-    let mut joined = Vec::new();
+/// The pairs of areas a layout's paths join, each with its tier: a patrol area's areas by tracks along a tree of the
+/// shortest links and footpaths closing a loop or two, its gates by a footpath from the nearest area; an instance's in
+/// a chain.
+#[must_use]
+pub fn links(areas: &[Area], patrol: bool) -> Vec<(usize, usize, Tier)> {
     let mut links: Vec<(usize, usize, Tier)> = Vec::new();
     if patrol {
         let open: Vec<usize> = (0..areas.len()).filter(|&at| areas[at].kind != AreaKind::Gate).collect();
@@ -430,6 +430,20 @@ pub(crate) fn lay(
     } else {
         links.extend((1..areas.len()).map(|at| (at - 1, at, Tier::Footpath)));
     }
+    links
+}
+
+/// The paths joining a layout's areas along their `links`, each from one area's hub to the other's. `laid` holds the
+/// cells already laid, the villages' ways among them, so a path runs on along a street rather than beside it.
+pub(crate) fn lay(
+    field: &Field,
+    (areas, hubs): (&[Area], &[[f64; 2]]),
+    links: &[(usize, usize, Tier)],
+    blocked: &Blocked,
+    mut laid: Vec<bool>,
+    seed: u32,
+) -> (Vec<Path>, Vec<[usize; 2]>) {
+    let mut joined = Vec::new();
     let mut paths = Vec::new();
     let mut group: Vec<usize> = (0..areas.len()).collect();
     let root = |group: &[usize], mut at: usize| {
@@ -461,7 +475,7 @@ pub(crate) fn lay(
         });
         true
     };
-    for (from, to, tier) in links {
+    for &(from, to, tier) in links {
         if lay(from, to, tier, &mut laid, &mut paths) {
             joined.push([from, to]);
             let (first, second) = (root(&group, from), root(&group, to));

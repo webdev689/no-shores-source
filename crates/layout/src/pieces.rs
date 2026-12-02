@@ -100,7 +100,8 @@ impl Kit<'_> {
     /// Stands a prop with its origin at a point, turned `yaw` degrees, covering `footprint`.
     pub fn prop_at(&mut self, model: u32, at: [f64; 3], yaw: f64, footprint: [f64; 4]) {
         let yaw = yaw.rem_euclid(360.0);
-        let seated = Seated { model, at, yaw, building: false, footprint, purpose: 0, open: false, grounded: false };
+        let seated =
+            Seated { model, at, yaw, building: false, footprint, kind: String::new(), open: false, grounded: false };
         self.into.props.push(seated);
     }
 

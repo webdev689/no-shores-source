@@ -11,7 +11,7 @@ pub(super) fn furnish(
     doors: &[Door],
     stair: Option<Stair>,
     planks: f64,
-    purpose: u8,
+    kind: &str,
 ) {
     const BED: u32 = 41000;
     const TABLE: u32 = 41108;
@@ -23,10 +23,11 @@ pub(super) fn furnish(
     const BENCH: u32 = 41105;
     const LECTERN: u32 = 41021;
     const CRATE: u32 = 41816;
-    let along_walls: &[u32] = match purpose {
-        15 => &[COUNTER, HEARTH, CRATE, CRATE, BENCH, SHELF],
-        14 => &[LECTERN, BENCH, BENCH, BENCH, BENCH],
-        17..=20 => &[BED, HEARTH, WARDROBE, SHELF, CRATE],
+    let worship = matches!(kind, "temple" | "chapel" | "shrine");
+    let along_walls: &[u32] = match kind {
+        "tavern" => &[COUNTER, HEARTH, CRATE, CRATE, BENCH, SHELF],
+        _ if worship => &[LECTERN, BENCH, BENCH, BENCH, BENCH],
+        "house" | "manor" | "farmhouse" | "hut" => &[BED, HEARTH, WARDROBE, SHELF, CRATE],
         _ => &[COUNTER, SHELF, SHELF, SHELF, CRATE, CRATE],
     };
     let inside = INSET_M + LINING_M + 0.45;
@@ -82,7 +83,7 @@ pub(super) fn furnish(
         let (at, facing) = slots[number * slots.len() / picked.max(1)];
         place(kit, model, at, facing);
     }
-    let middle = (xs[1] - xs[0] > 3.5 && zs[1] - zs[0] > 3.5 && purpose != 14)
+    let middle = (xs[1] - xs[0] > 3.5 && zs[1] - zs[0] > 3.5 && !worship)
         .then(|| table_at(xs, zs, doors, room.base, stair))
         .flatten();
     if let Some(middle) = middle {

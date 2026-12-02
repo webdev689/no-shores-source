@@ -46,10 +46,9 @@ fn zones() -> Vec<(String, Downs)> {
 }
 
 /// A point of a building's plan (x right, z forward) in the world, and a way in its plan as a way in the world, as
-/// the layout turns them: by its yaw snapped to a quarter turn.
+/// the layout turns them: by its yaw, whatever it is (a house faces its street).
 fn turned(building: &Seated) -> impl Fn([f64; 2]) -> [f64; 2] {
-    let quarter = ((building.yaw / 90.0).round() as i64).rem_euclid(4) as usize;
-    let (cosine, sine) = [(1.0, 0.0), (0.0, 1.0), (-1.0, 0.0), (0.0, -1.0)][quarter];
+    let (sine, cosine) = land::exact::sin_cos(building.yaw.to_radians());
     move |[x, z]| [x * cosine + z * sine, x * sine - z * cosine]
 }
 
@@ -103,7 +102,7 @@ fn a_body_walks_in_at_every_door_and_up_to_every_upper_floor() {
                 }
             }
             // An upper floor: some walk from the ground floor, on a metre's grid to half a metre inside the footprint
-            // and each quarter, stands on it.
+            // and along each of its walls' four ways, stands on it.
             let eaves = measure.plan.iter().map(|wing| wing.eaves).fold(0.0, f64::max);
             if eaves < measure.min[1] + STOREY_M + LEAST_ROOM_M {
                 continue;
@@ -115,7 +114,9 @@ fn a_body_walks_in_at_every_door_and_up_to_every_upper_floor() {
             });
             let reached = starts.into_iter().any(|from| {
                 (0..4).any(|quarter| {
-                    let bodies = walk(downs, from, f64::from(quarter) * std::f64::consts::FRAC_PI_2, 240);
+                    // Along its own walls, as its stair runs.
+                    let yaw = building.yaw.to_radians() + f64::from(quarter) * std::f64::consts::FRAC_PI_2;
+                    let bodies = walk(downs, from, yaw, 240);
                     // Up on its upper floor, walked there: no climbing, hanging or mantling on the way.
                     let on_upper = |body: &movement::Body| {
                         let up = body.z - building.at[2] - measure.min[1];

@@ -12,7 +12,7 @@ use layout::book::Book;
 use layout::brief::Briefs;
 use serde::Serialize;
 use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use world::layout::Continent;
 
 mod sites;
@@ -175,8 +175,7 @@ fn answers_gear(kind: StationKind) -> bool {
     kind != StationKind::Chandler
 }
 
-/// What a continent's layouts are built with: the town blocks' contents and the forged models' boxes, and every
-/// node's brief.
+/// What a continent's layouts are built with: the town's plans and the forged props' boxes, and every node's brief.
 #[derive(Debug, Clone, Default)]
 pub struct Builders {
     pub book: Book,
@@ -312,35 +311,14 @@ pub fn lock(nodes: &mut [NodeFile], open: &[String]) {
     }
 }
 
-/// What the layouts are built with: every town block file beside the index, the town's buildings' plans, the forged
-/// props' boxes and parts, and the briefs, each left empty where the repository holds none, under the repository's
-/// `root`.
+/// What the layouts are built with: the town's plans (`town::plans_library`, in memory), the forged props' boxes and
+/// parts, and the briefs, each left empty where the repository holds none, under the repository's `root`.
 pub fn builders(root: &Path) -> Result<Builders, String> {
     let mut builders = Builders::default();
-    let town = root.join("content/world/town");
-    if town.is_dir() {
-        let mut files: Vec<PathBuf> = std::fs::read_dir(&town)
-            .map_err(|error| format!("{}: {error}", town.display()))?
-            .filter_map(|entry| entry.ok().map(|entry| entry.path()))
-            .filter(|path| {
-                path.extension().is_some_and(|extension| extension == "json")
-                    && !path.ends_with("index.json")
-                    && !path.ends_with("buildings.json")
-            })
-            .collect();
-        files.sort();
-        for file in files {
-            builders.book.add_blocks(&read_text(&file)?)?;
-        }
-    }
     let forged = root.join("content/forged");
-    for (path, table) in [
-        (town.join("buildings.json"), &mut builders.book.buildings),
-        (forged.join("props.json"), &mut builders.book.props),
-    ] {
-        if path.is_file() {
-            *table = layout::book::Book::measures(&read_text(&path)?)?;
-        }
+    let props = forged.join("props.json");
+    if props.is_file() {
+        builders.book.props = layout::book::Book::measures(&read_text(&props)?)?;
     }
     let parts = forged.join("parts.json");
     if parts.is_file() {
@@ -436,7 +414,7 @@ mod tests {
             yaw: 0.0,
             building: false,
             footprint: [middle_x - 0.4, middle_y - 0.4, middle_x + 0.4, middle_y + 0.4],
-            purpose: 0,
+            kind: String::new(),
             open: false,
             grounded: true,
         };

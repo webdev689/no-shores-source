@@ -7,6 +7,7 @@ use crate::brief::AreaKind;
 use crate::field::{Field, distance};
 use crate::paths::Path;
 use crate::seat::Seating;
+use crate::seat::streets;
 use city::solids::Shape;
 use land::exact::rand01;
 use serde::Serialize;
@@ -107,7 +108,8 @@ pub fn node_stands(
 /// How far a site keeps from a building's footprint and from a module's foot, metres.
 const SITE_CLEAR_M: f64 = 1.0;
 
-/// Whether a point is clear to stand a site on: walkable land not within a metre of a building or a module's foot.
+/// Whether a point is clear to stand a site on: walkable land not within a metre of a building or a module's foot,
+/// and off the villages' ways.
 /// A module's floors level the land under its foot once the sites are marked (`city::modules::pads`), so what a site
 /// lays there would hang over the levelled ground or sink into it.
 fn clear(field: &Field, seating: &Seating, at: [f64; 2]) -> bool {
@@ -121,7 +123,8 @@ fn clear(field: &Field, seating: &Seating, at: [f64; 2]) -> bool {
             let [west, north, east, south, ..] = solid.bounds();
             [west, north, east, south]
         });
-    open_land && seating.buildings.iter().map(|building| building.footprint).chain(feet).all(off)
+    let housed = seating.buildings.iter().any(|building| building.gap(at) <= SITE_CLEAR_M);
+    open_land && feet.into_iter().all(off) && !housed && off_paths(&streets(seating), at)
 }
 
 /// How far a beacon or a resource keeps from every way's edge, metres: it stands beside the ways, never on one.

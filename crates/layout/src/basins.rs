@@ -1,5 +1,5 @@
 //! The basin an area is carved round, shaped by what the area is: a farm's a long field, a hamlet's a bowl with a lobe
-//! toward each of its blocks, a graveyard's a bowl with raised shelves its graves stand on, a keep's, a camp's or a
+//! toward each of its quarters, a graveyard's a bowl with raised shelves its graves stand on, a keep's, a camp's or a
 //! plot's a bowl with a raised platform reached by ramps, the wilds' a cluster of bowls of different sizes, a ruin's a
 //! bowl broken by spurs of rock, a mill's long along its water, and the rest a round bowl. Every basin holds its area's
 //! reach, and room round its buildings; its shelves and platforms are level capsules of the land crate's climbs.
@@ -150,9 +150,9 @@ pub(crate) fn middle_of([west, north, east, south]: [f64; 4]) -> [f64; 2] {
 fn run_of(area: &Area, seating: &Seating) -> Option<[f64; 2]> {
     let buildings = seating.buildings.iter().map(|building| middle_of(building.footprint));
     let points: Vec<[f64; 2]> = seating
-        .tiles
+        .ways
         .iter()
-        .map(|tile| tile.at)
+        .flat_map(|way| way.points.iter().map(|&[x, y, _]| [x, y]))
         .chain(buildings)
         .filter(|&at| distance(at, area.at) <= area.radius)
         .collect();
@@ -187,13 +187,13 @@ fn field(area: &Area, axis: [f64; 2], corners: &[[f64; 2]]) -> [f64; 5] {
     [area.at[0] - east, area.at[1] - south, area.at[0] + east, area.at[1] + south, half]
 }
 
-/// A hamlet's main bowl and a lobe from it toward each block it stands, so its ways out turn between rock.
+/// A hamlet's main bowl and a lobe from it toward each of its quarters, so its ways out turn between rock.
 fn lobed(area: &Area, seating: &Seating, held: f64, draw: &mut impl FnMut() -> f64) -> Vec<[f64; 5]> {
     let mut floors = vec![[area.at[0], area.at[1], area.at[0], area.at[1], held]];
-    for block in seating.blocks.iter().filter(|block| distance(block.at, area.at) <= area.radius) {
-        let off = distance(block.at, area.at);
+    for quarter in seating.quarters.iter().filter(|quarter| distance(quarter.at, area.at) <= area.radius) {
+        let off = distance(quarter.at, area.at);
         let toward = if off > 1e-6 {
-            [(block.at[0] - area.at[0]) / off, (block.at[1] - area.at[1]) / off]
+            [(quarter.at[0] - area.at[0]) / off, (quarter.at[1] - area.at[1]) / off]
         } else {
             let (sine, cosine) = sin_cos(draw() * TAU);
             [sine, -cosine]
@@ -490,12 +490,14 @@ pub fn seat_on_terraces(
         })
     };
     let mut lifted: Vec<([f64; 4], f64)> = Vec::new();
+    let mut origins: Vec<([f64; 2], f64)> = Vec::new();
     for building in &mut seating.buildings {
         let middle = middle_of(building.footprint);
         if on(middle) {
             let by = raised(middle);
             building.at[2] += by;
             lifted.push((building.footprint, by));
+            origins.push(([building.at[0], building.at[1]], by));
         }
     }
     let within = |[west, north, east, south]: [f64; 4], at: [f64; 2]| {
@@ -505,7 +507,8 @@ pub fn seat_on_terraces(
         lifted.iter().find(|(print, _)| within(*print, at)).map(|&(_, by)| by).or_else(|| on(at).then(|| raised(at)))
     };
     for pad in &mut seating.pads {
-        if let Some(&(_, by)) = lifted.iter().find(|(print, _)| *print == pad.bounds) {
+        // A building's pad stands about its origin.
+        if let Some(&(_, by)) = origins.iter().find(|(at, _)| distance(*at, middle_of(pad.bounds)) < 1e-6) {
             pad.level += by;
         }
     }

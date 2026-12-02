@@ -222,10 +222,11 @@ fn fits(
     }
     let boxed = near.iter().any(|other| overlaps(room, &other[..]) && over(other, ground));
     let propped = standing.props.iter().any(|prop| overlaps(room, &prop.footprint));
+    // Its swing's corners and middle off every building's walls, turned with it.
+    let swung = [[room[0], room[1]], [room[2], room[1]], [room[2], room[3]], [room[0], room[3]], at];
     let housed = standing.buildings.iter().any(|building| {
         let off = if building.open { OFF_ROOMS_M } else { OFF_BUILDINGS_M };
-        let [west, north, east, south] = building.footprint;
-        overlaps(room, &[west - off, north - off, east + off, south + off])
+        swung.iter().any(|&point| building.gap(point) < off)
     });
     let on_way = standing.paths.iter().any(|path| {
         let reach = path.tier.width() / 2.0 + OFF_WAYS_M + HALF_WIDE_M;

@@ -4,7 +4,7 @@
 use super::*;
 use crate::areas::radius_of;
 use crate::paths::Tier;
-use crate::seat::{Placed, Seated, Tile};
+use crate::seat::{Quarter, Seated};
 use city::solids::{Material, Shape, Solid};
 use land::pads::Pad;
 
@@ -22,7 +22,7 @@ fn building(middle: [f64; 2], half: f64) -> Seated {
         yaw: 0.0,
         building: true,
         footprint,
-        purpose: 0,
+        kind: String::new(),
         open: false,
         grounded: false,
     }
@@ -59,14 +59,15 @@ fn offset(east: f64, south: f64) -> [f64; 2] {
 
 #[test]
 fn a_farm_basin_is_long() {
-    // The farm's yards run east and west of its middle.
-    let tiles = (0..12)
+    // The farm's lane runs east and west of its middle.
+    let points = (0..12)
         .map(|step| {
             let at = offset(-55.0 + 10.0 * f64::from(step), if step % 2 == 0 { 4.0 } else { -4.0 });
-            Tile { at, byte: 1, turns: 0, corners: [0.0; 4] }
+            [at[0], at[1], 0.0]
         })
         .collect();
-    let seating = Seating { tiles, ..Seating::default() };
+    let lane = town::grown::Way { kind: town::grown::WayKind::Lane, width: 3.5, points };
+    let seating = Seating { ways: vec![lane], ..Seating::default() };
     let basin = basin(&area(AreaKind::Farm, 95.0), &seating, &[], None, &mut draws());
     assert_eq!(basin.floors.len(), 1, "one straight-sided field");
     assert!(basin.long_over_short() >= 1.6, "{}", basin.long_over_short());
@@ -85,12 +86,12 @@ fn a_mill_basin_runs_along_its_water() {
 }
 
 #[test]
-fn a_hamlet_basin_has_a_lobe_toward_each_block() {
-    let blocks: Vec<Placed> = [offset(-60.0, -40.0), offset(80.0, -20.0), offset(-30.0, 85.0)]
+fn a_hamlet_basin_has_a_lobe_toward_each_quarter() {
+    let blocks: Vec<Quarter> = [offset(-60.0, -40.0), offset(80.0, -20.0), offset(-30.0, 85.0)]
         .into_iter()
-        .map(|at| Placed { name: String::new(), at, turns: 0 })
+        .map(|at| Quarter { at, bounds: [at[0] - 10.0, at[1] - 10.0, at[0] + 10.0, at[1] + 10.0] })
         .collect();
-    let seating = Seating { blocks: blocks.clone(), ..Seating::default() };
+    let seating = Seating { quarters: blocks.clone(), ..Seating::default() };
     let basin = basin(&area(AreaKind::Hamlet, 175.0), &seating, &[], None, &mut draws());
     assert_eq!(basin.lobes(), 3);
     let main = basin.floors[0][4];
@@ -100,7 +101,7 @@ fn a_hamlet_basin_has_a_lobe_toward_each_block() {
             let off = distance([x2, y2], AT);
             ((x2 - AT[0]) * toward[0] + (y2 - AT[1]) * toward[1]) / off > 0.99
         });
-        let lobe = lobe.unwrap_or_else(|| panic!("no lobe toward the block at {:?}", block.at));
+        let lobe = lobe.unwrap_or_else(|| panic!("no lobe toward the quarter at {:?}", block.at));
         assert!(distance([lobe[2], lobe[3]], AT) + lobe[4] > main + 40.0, "it stands out of the bowl: {lobe:?}");
     }
 }
@@ -230,10 +231,11 @@ fn every_basin_holds_its_area_and_its_pieces() {
     for kind in kinds {
         let made = area(kind, radius_of(kind, 3));
         let radius = made.radius;
-        // A building at the reach's edge, one off its middle, and the block they stand in.
+        // A building at the reach's edge, one off its middle, and the quarter they stand in.
         let buildings = vec![building(offset(radius * 0.85, 10.0), 7.0), building(offset(-10.0, -radius * 0.4), 5.0)];
-        let blocks = vec![Placed { name: String::new(), at: offset(radius * 0.3, 0.0), turns: 0 }];
-        let seating = Seating { buildings, blocks, ..Seating::default() };
+        let at = offset(radius * 0.3, 0.0);
+        let quarters = vec![Quarter { at, bounds: [at[0] - 10.0, at[1] - 10.0, at[0] + 10.0, at[1] + 10.0] }];
+        let seating = Seating { buildings, quarters, ..Seating::default() };
         for water in [None, Some([0.0, 1.0])] {
             let basin = basin(&made, &seating, std::slice::from_ref(&path), water, &mut draws());
             for step in 0..48 {
