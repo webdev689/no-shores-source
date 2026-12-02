@@ -119,11 +119,7 @@ function layoutDrawer(
 export async function loadCityAssets(base: string): Promise<CityAssets | null> {
   const read = (path: string) => worldText(base, path);
   try {
-    const [buildings, props] = await Promise.all([
-      read('town/plans/plans.json'),
-      read('forged/props.json'),
-      loadModules(),
-    ]);
+    const [buildings, props] = await Promise.all([read('town/plans.json'), read('forged/props.json'), loadModules()]);
     return { tables: { buildings: JSON.parse(buildings), props: JSON.parse(props) } as CityTables };
   } catch (error) {
     console.error('the city cannot be drawn:', error);

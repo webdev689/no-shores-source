@@ -1,9 +1,9 @@
-//! The city's cells: the town library's blocks, 102.4 m a side, on a grid square to the world and centred on the site,
-//! so every block a city stands lies whole in one cell.
+//! The city's cells, 102.4 m a side, on a grid square to the world and centred on the site: the lattice its ground is
+//! surveyed and its districts are sown on, and the page's drawing index.
 
 use serde::Serialize;
 
-/// A cell's side, metres: one town block (`town::BLOCK_M`).
+/// A cell's side, metres: the city's survey lattice and the page's drawing index.
 pub const CELL_M: f64 = 102.4;
 /// The city wall's distance from the landmark, metres: half DFO's Imperial City, whose wall stands 6.9 km out.
 pub const RADIUS_M: f64 = 3456.0;

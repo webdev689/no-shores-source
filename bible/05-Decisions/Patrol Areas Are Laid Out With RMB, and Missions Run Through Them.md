@@ -46,8 +46,8 @@ reference:
 - Villages, ruins and outposts are built from Daggerfall's RMB blocks ([[Pick - RMB Blocks]]) inside the patrol areas
   and the mission sections, by World 2.0's steps at a village's scale; the port cities stay as they are ([[Cities]]).
   Replaced in part by [[World 2.0 Grows Every Town With Its Own Buildings, and Daggerfall's Town Blocks Go]] and
-  [[The Towns Grow Along Their Ground Before Their Pull Request Merges]]: the patrol areas' villages are grown by
-  World 2.0 along their ground with its own buildings, not laid out with RMB.
+  [[The Towns Grow Along Their Ground Before Their Pull Request Merges]]: the patrol areas' villages and the port
+  cities' towns are grown by World 2.0 along their ground with its own buildings, not laid out with RMB ([[Towns]]).
 - The work now is the layout generator. Patrol areas will hold public events, beacons, resource nodes and more, later;
   story missions come later.
 - Missions are single player, and the player can invite other players. Patrol areas are reused in missions' layouts:

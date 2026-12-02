@@ -17,7 +17,7 @@ import { stepWithin } from './steps.ts';
 const content = (path: string): string => readFileSync(new URL(`../../../content/${path}`, import.meta.url), 'utf8');
 
 const TABLES = {
-  buildings: JSON.parse(content('world/town/plans/plans.json')) as BuildingTable,
+  buildings: JSON.parse(content('world/town/plans.json')) as BuildingTable,
   props: JSON.parse(content('forged/props.json')) as PropTable,
 };
 const TEMPERATE = { climate: 'temperate', season: 'summer' } as const;

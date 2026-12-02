@@ -1,88 +1,53 @@
 ---
-type: code
+type: reference
 code:
   - content/world/town/index.json
-  - crates/town/src/lay.rs
-  - crates/town/src/plans.rs
-  - crates/town/src/families.rs
-  - crates/town/src/grown.rs
+  - crates/town/src/plan_library.rs#plans_library
+  - crates/town/src/plans.rs#plan
+  - crates/town/src/bin/town_library.rs
+  - crates/town/tests/plans.rs
 ---
 # Town Library
 
-`content/world/town/` holds the town library: World 2.0's blocks of our own, laid once by `crates/town` and written
-by `cargo run -p town --bin town_library`, its test holding the files to the generator
-([[World 2.0 Grows Every Town With Its Own Buildings, and Daggerfall's Town Blocks Go]],
-[[World 2.0's Towns as Claude Builds Them]]). Each block is a 102.4 m square of 16 x 16 ground tiles of 6.4 m: its
-lanes, its plots along them, a building of our own on each plot and its yard. A city's districts fill their cells with
-the library's blocks and a patrol area's villages stand them ([[Cities]], [[Layouts]]); the page draws them.
+`content/world/town/` holds the plan library: every building a town may stand, by look, kind and size, in the form
+the page's drawer reads ([[Towns]], [[Forged Models]]). `crates/town` makes the same plans in memory
+(`town::plans_library`), so the bake and the land's worker read no file to grow a town; the page reads the file to
+draw what they grew. The files stay in git beside the tool that writes them ([[The Town Library Stays in Git]]).
 
 ## Files
 
-- `index.json` says what every field means, each family's kind, file and blocks under its key, and a row per block:
-  its name, file and how many buildings and props it stands.
-- One file per family, one block per line: `{"name", "buildings", "props", "ground"}`.
-- `buildings.json`: every building's plan by model id (from 1,000,000,000), in the forged buildings' form
-  ([[Forged Models]]): the only buildings the page, the bake and the land's worker read.
+- `plans.json`: every plan by model id, from 1,100,000,000, one a line, in the forged buildings' form: its box, its
+  grid of 0.4 m squares, its wings (each its eaves, ridge, rectangles, and whether it is a platform), its walls,
+  window, roofs and door pictures, and its door.
+- `index.json`: what every field means; each look's wall sets, roofs, share of flat roofs, pitch, storeys and the
+  biomes whose towns wear it; each kind's key, its plans' key and whether it is walked into; and each look's plans
+  by kind as `[id, width, depth, storeys]`, smallest first.
 
-## The families
+## How they are written
 
-| Key | A block of | Where it stands |
-|---|---|---|
-| `HOME` | Houses along lanes | The residential, temple, guild and harbour districts; a hamlet's houses |
-| `TAVN` | A tavern among houses | The market, harbour and residential districts; a hamlet's tavern |
-| `SHOP` | Two shops among houses | The market, guild, harbour and residential districts; a hamlet's shop |
-| `MRKT` | A paved market square, its stalls, and shops round it | The market and harbour districts |
-| `TMPL` | A temple and its yard | The temple district; a hamlet's temple |
-| `HALL` | A guild hall among houses | The guild district |
-| `MANR` | Great houses and their gardens | The noble district |
-| `PALC` | A palace and its gardens | The noble district |
-| `BANK` | A bank, a library or a gem store | The noble district |
-| `VILL` | A hamlet in one block | A hamlet of one block |
-| `FARM` | A farmstead, its barn and its fenced fields | A farm |
-| `RUIN` | A ruin's broken stones | A ruin |
-| `KEEP` | A keep's tower and its yard | A keep |
-| `GRVE` | A graveyard round its chapel | The temple district; a graveyard |
-| `COVN` | A coven's clearing | A coven |
-| `SHRN` | A wayside shrine | A shrine |
-| `CAVE` | A dungeon's mound or cave mouth | A cave's mouth |
+`cargo run -p town --bin town_library` takes away the folder's `.json` files and writes both from
+`plan_library::plan_texts`. The test `crates/town/tests/plans.rs` holds each committed file to what the tool writes,
+byte for byte, and fails on any other file in the folder; a change to the plans is made in the crate, then the tool
+is run. The same test holds every plan's wings within its grid and apart, a rear wing a storey lower than the main
+one, a ledge against the walls, the eaves within the box, a roof flat or rising at least 0.6 m, every look and kind
+at every size, and each look's walls its climate's.
 
-## Frame and fields
+## A plan
 
-| Field | Meaning |
-|---|---|
-| x, y, z | Metres east of the block's west edge, south of its north edge, and up from its ground |
-| yaw | Degrees clockwise from north, turning a model's +z (its forward: x right, y up, z forward) towards east |
-| `buildings` | `[modelId, x, y, z, yaw, buildingType, record]`: a building's plan is `buildings.json`'s under its id; its door is in its -z face, toward its lane. 0 to 13 are shops and halls, 14 a temple, chapel or shrine, 15 a tavern, 16 a palace, 17 to 20 houses (all walked into), 21 a barn and 22 a keep's tower |
-| `props` | `[modelId, x, y, z, yaw, scale]`: a forged prop, its lowest point on the ground; a cave's mouth at the height the server stands it |
-| `ground` | Base64 of 256 bytes, the 16 x 16 tiles row by row from the north-west tile. A byte is the tile's record, plus 64 for one quarter turn and 128 for two: 1 dirt (the lanes), 2 grass, 10, 11, 12 and 51 the edges between them by their corners, 46 a market's paving, 54 a farm's ploughed field |
+A plan is made from its shape (`plans.rs`): its kind's ground at its size, storeys of 3.2 m within its kind's and its
+look's, and by its own draws (seeded by its id) a balcony over its door on an upper floor, a ledge round its other three
+sides, and a lower wing behind, a storey lower, only on two storeys or more and where 8 m or more stands behind its
+front. Its front is its -z side, where its door opens. A pitched roof rises at least 0.6 m, which the Building Forge
+gables or hips by the building's seed; a flat one has a parapet. Its box takes in a 0.4 m square of open ground round
+its walls, so the drawer runs its eaves out 0.3 m over it.
 
-## The buildings
+Its walls, window, roofs and door are the game's own texture sets: seven wall sets (1060, 1061 and 1063 to 1067, each
+its walls in records 0 and 1 and its window in record 3), the roofs (1069) and the doors (1074), painted by the game's
+own painters, the roofs' snowed twin 1569 on snowy heights ([[Procedural Textures]]).
 
-A building's plan is made from its plot (`plans.rs`): storeys of 3.2 m, a pitched roof the Building Forge gables or
-hips by the building's seed, or a flat one with a parapet; a ledge round three sides; a balcony over its door on an
-upper floor; a lower wing behind. Their walls, windows, roofs and doors are the game's own texture sets: eight wall
-sets (1060 to 1067, record 3 each one's window), the roofs (1069) and the doors (1074), painted by the game's own
-painters ([[Procedural Textures]]).
-
-## Grown towns
-
-`grown::grow` grows a town on its own ground, not yet called by the cities or the layouts. It finds its roads in
-by the least climb, marches streets along the contour and lanes off them, and turns plots to every way. Services
-come first: a market square ringed by shops facing it, with stalls and a well; a hamlet's green and well; a tavern
-near the heart; a temple on high ground; warehouses by a harbour. The rest go by each district's shares, as many as
-the site's built share holds, thinning toward the reach; the rest stay gardens. Each building is a plan from the
-look's library with its door turned to its way and no more than 4.5 m from its edge. It stands on a plinth (0.6 m of
-ground) or a podium (6 m), with stairs where its sill stands more than 0.4 m off its way; past that, its plot is a
-garden. A farm, a keep, a graveyard, a coven, a shrine or a ruin stands at the end of its one path; a cave grows
-nothing. The town returns its ways, plots, squares, buildings, props, stands (footings, stairs, walls) and quarters
-(each way-side's run of plots).
-
-## The seed
-
-Each block's draws are seeded by its family's key, its number and the library's own seed (`town::SEED`). The layouts
-answer any change of blocks across a whole continent: a hamlet's track leaves its block another way, a climb takes
-another heading, a run no longer fits where it did. Of the first ten seeds tried, the chosen one met continent 1's
-layout tests best; the layouts were then mended until every one of the rooms' tests held with it (their ways, stairs,
-keeps, ledges and works kept clear of what the blocks stand). A change to the library is tried the same way:
-regenerate at a few seeds and run the rooms' tests; what fails at every seed is the layouts' to mend, what fails at
-some is the seed's.
+| Look | Houses | Temples, halls and the like | Roofs (records of 1069) |
+|---|---|---|---|
+| Temperate | 1060 plaster and timber | 1061 stone blocks | 0 slate, 1 tiles |
+| Mountain | 1064 rubble | 1061 stone blocks | 0 slate, 2 shingles |
+| Desert | 1067 sandstone | 1063 stucco | 1 tiles, three in four laid flat |
+| Swamp | 1065 planks | 1066 brick and timber | 3 thatch, 2 shingles |

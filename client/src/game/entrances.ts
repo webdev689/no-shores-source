@@ -17,7 +17,7 @@ export const BEFORE_DOOR_M = 1.5;
 type Point = readonly [number, number, number];
 
 /** An entrance as the room gives it: where it stands on the ground, the model's yaw (radians clockwise from north,
- *  turning its +z as a town block's yaw does) and which of the six models it is. */
+ *  turning its +z as a town building's yaw does) and which of the six models it is. */
 export interface Entrance {
   readonly x: number;
   readonly y: number;
@@ -71,7 +71,7 @@ export function layModel(mesh: MeshBuilder, model: ForgedModel, where: Point, ya
     }
 }
 
-/** Where an entrance's model stands: on its ground, lifted as its block lifts it. */
+/** Where an entrance's model stands: on its ground, lifted by its model's lift. */
 export function standOf(entrance: Entrance): [number, number, number] {
   return [entrance.x, entrance.y, entrance.ground + (ENTRANCE_LIFTS_M[entrance.model] ?? 0)];
 }

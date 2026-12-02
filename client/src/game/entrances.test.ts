@@ -30,7 +30,7 @@ test("a model's +z faces north at yaw 0 and east at a quarter turn, as the city 
   assert.ok(near(east[0], 1) && near(east[1], 0));
 });
 
-test('an entrance stands lifted by its block, and its door is its quad’s middle, turned and lifted', () => {
+test('an entrance stands lifted by its model’s lift, and its door is its quad’s middle, turned and lifted', () => {
   const entrance = { x: 100, y: 200, ground: 10, yaw: 0, model: 0 };
   assert.deepEqual(standOf(entrance), [100, 200, 12.5]);
   const door = doorOf(entrance, props);

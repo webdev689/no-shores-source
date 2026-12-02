@@ -478,11 +478,10 @@ const CATALOG: Readonly<Record<number, string>> = {
   1321: '64x64*6',
   1421: '64x64*6',
   1025: '64x64*8',
-  // the town's own buildings (crates/town): eight wall sets, each its walls (records 0 and 1) and its window (record 3,
+  // the town's own buildings (crates/town): seven wall sets, each its walls (records 0 and 1) and its window (record 3,
   // record 2 left empty: no building wears one), the roofs and the doors
   1060: '64x128*2 - 64x128',
   1061: '64x128*2 - 64x128',
-  1062: '64x128*2 - 64x128',
   1063: '64x128*2 - 64x128',
   1064: '64x128*2 - 64x128',
   1065: '64x128*2 - 64x128',

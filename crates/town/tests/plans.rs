@@ -5,11 +5,10 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 use town::kinds::Kind;
-use town::library::{footprints, library, texts};
 use town::looks::Look;
 use town::plan_library::{FIRST_PLAN_ID, SIZES, VARIANTS, plan_texts};
 use town::plans::{CELL_M, LEAST_RISE_M, Plan, STOREY_M, WALL_SETS, Wing};
-use town::{FIRST_ID, plans_library};
+use town::plans_library;
 
 fn root() -> std::path::PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -21,37 +20,24 @@ fn solid(plan: &Plan) -> Vec<&Wing> {
 
 #[test]
 fn the_committed_files_are_the_tool_s_and_none_stands_beside_them() {
-    let props = std::fs::read_to_string(root().join("content/forged/props.json")).expect("the forged props");
-    let blocks = library(&footprints(&props).expect("their footprints"));
-    // the block library's buildings run from FIRST_ID and stay below the plan library's
-    assert!(blocks.plans.keys().all(|id| (FIRST_ID..FIRST_PLAN_ID).contains(id)));
-    let mut written = texts(&blocks);
-    let planned = plan_texts(plans_library());
-    // the block files are held by library.rs's test; these are the plan library's
+    let written = plan_texts(plans_library());
     let folder = root().join("content/world/town");
-    for (name, text) in &planned {
+    for (name, text) in &written {
         let kept = std::fs::read_to_string(folder.join(name)).unwrap_or_default();
         assert!(
             kept == *text,
             "content/world/town/{name} is not the tool's: run `cargo run -p town --bin town_library`"
         );
     }
-    written.extend(planned);
     let names: BTreeSet<&str> = written.iter().map(|(name, _)| name.as_str()).collect();
-    for sub in ["", "plans/"] {
-        for entry in std::fs::read_dir(folder.join(sub)).expect("the folder") {
-            let entry = entry.expect("an entry");
-            if entry.path().is_dir() {
-                continue;
-            }
-            let name = format!("{sub}{}", entry.file_name().to_string_lossy());
-            assert!(names.contains(name.as_str()), "content/world/town/{name} is not written by the tool");
-        }
+    for entry in std::fs::read_dir(&folder).expect("the folder") {
+        let name = entry.expect("an entry").file_name().to_string_lossy().into_owned();
+        assert!(names.contains(name.as_str()), "content/world/town/{name} is not written by the tool");
     }
 }
 
 #[test]
-fn every_look_keeps_plans_of_every_kind_by_id_after_the_block_library_s() {
+fn every_look_keeps_plans_of_every_kind_by_id() {
     let library = plans_library();
     let ids: Vec<u32> = library.entries.iter().map(|entry| entry.id).collect();
     let count = (Look::ALL.len() * Kind::PLANNED.len()) as u32 * SIZES * VARIANTS;

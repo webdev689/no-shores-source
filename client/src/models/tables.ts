@@ -1,5 +1,5 @@
 // The forges' tables: each piece's measures by its id, the props and the room kit as content/forged holds them and
-// the town's buildings as its plan library does (content/world/town/plans, from 1,100,000,000). A page fetches and
+// the town's buildings as its plan library does (content/world/town, from 1,100,000,000). A page fetches and
 // parses the file it needs and hands the parsed table to the forge.
 import type { Picture } from './model.ts';
 

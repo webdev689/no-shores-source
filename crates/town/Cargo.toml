@@ -4,7 +4,7 @@ version = "0.0.0"
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
-description = "World 2.0's settlements at a block's scale: each block's lanes, plots, buildings of our own and yards, written as the town library the cities and layouts stand."
+description = "Towns grown along their ground after World 2.0's settlement stages, and the plan library of their buildings."
 
 [dependencies]
 land = { path = "../land" }

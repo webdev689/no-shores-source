@@ -48,8 +48,7 @@ const TOWN_PICTURES: readonly (readonly [number, number, string, string | null])
   [1060, 0, '769ec573cfa0ade6', null], [1060, 1, 'fd7c5238bfe970c3', null],
   [1060, 3, 'ea0bdda318c5ea24', 'a6a450dd46a1c662'], [1061, 0, 'e36b84b36331a510', null],
   [1061, 1, 'a9eb63080e07558d', null], [1061, 3, 'e6179983bb3c8370', '01cd1e613be39b7d'],
-  [1062, 0, '1e54225b444666e8', null], [1062, 1, '0590ae18a0780ed5', null],
-  [1062, 3, 'a4c62d0a0a5e5642', '5397b2db9e5ab619'], [1063, 0, '173c393792bc4fdc', null],
+  [1063, 0, '173c393792bc4fdc', null],
   [1063, 1, '8b91dea5a8b7e841', null], [1063, 3, '5e6c1fd95d31216b', 'a6a450dd46a1c662'],
   [1064, 0, '6121aaf1aebc11d6', null], [1064, 1, '92fd24b178eb9381', null],
   [1064, 3, '132a90253d266932', 'a6a450dd46a1c662'], [1065, 0, '9dbb3b952d507310', null],
@@ -65,8 +64,8 @@ const TOWN_PICTURES: readonly (readonly [number, number, string, string | null])
   [1569, 2, 'fd60af4e9cc032fe', null], [1569, 3, '517c3987331d14b4', null],
 ];
 
-test("the town wears 32 pictures, and the roofs' 4 snowed twins", () => {
-  assert.equal(town.length, 36, `${town.length} pictures: the wall sets' 24, 4 roofs, 4 doors and the roofs' 4 twins`);
+test("the town wears 29 pictures, and the roofs' 4 snowed twins", () => {
+  assert.equal(town.length, 33, `${town.length} pictures: the wall sets' 21, 4 roofs, 4 doors and the roofs' 4 twins`);
 });
 
 // one test an archive, each a fraction of a second
@@ -116,7 +115,7 @@ test("each town window's glass stands inside its frame", () => {
     );
     checked++;
   }
-  assert.equal(checked, 8, 'the eight wall sets');
+  assert.equal(checked, 7, 'the seven wall sets');
 });
 
 test("the roofs' snowed twin is the roofs with snow over nearly all of them, the walls and doors take none", () => {
@@ -140,7 +139,7 @@ test("the roofs' snowed twin is the roofs with snow over nearly all of them, the
     assert.ok(lift / n > 20, `${twin}.${record}: lighter where the snow lies (${(lift / n).toFixed(1)})`);
   }
   assert.ok(uses.get('1569.0')?.has('roof'), 'the uses carry the roofs to their twin, as to a winter turn');
-  for (const set of [1060, 1061, 1062, 1063, 1064, 1065, 1066, 1067, 1074]) {
+  for (const set of [1060, 1061, 1063, 1064, 1065, 1066, 1067, 1074]) {
     assert.equal(snowedArchive(set, 3000, 1200), set, `${set} keeps itself on snowy ground`);
     assert.equal(pictureSize(set + 500, 0), null, `${set} has no twin`);
   }
@@ -158,7 +157,7 @@ test("a town's roofs take their snowed twin where their ground lies at least hal
 });
 
 test("the wall sets' unworn third record is catalogued nowhere and paints nothing", () => {
-  for (const set of [1060, 1061, 1062, 1063, 1064, 1065, 1066, 1067]) {
+  for (const set of [1060, 1061, 1063, 1064, 1065, 1066, 1067]) {
     assert.ok(![...worn].includes(`${set}.2`), `no building wears ${set}.2`);
     assert.equal(pictureSize(set, 2), null);
     assert.equal(paintPicture(set, 2, 0, uses), null);

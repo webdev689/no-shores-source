@@ -1,4 +1,4 @@
-//! The forged props a grown town's yards stand, by the model ids the block library uses (`families.rs`), with each
+//! The forged props a grown town's yards stand, by their model ids, with each
 //! one's ground: its footprint across and along its model's x and z, and its foot's height under its origin, as
 //! `content/forged/props.json` gives them (a test holds the two the same).
 
@@ -12,8 +12,7 @@ pub struct Prop {
     pub yaw: f64,
 }
 
-/// A market's stalls: a counter, a canopy and carts (`client/src/models/propRoles.ts`; the block library's
-/// "stalls" are signposts there), each facing its -z.
+/// A market's stalls: a counter, a canopy and carts (`client/src/models/propRoles.ts`), each facing its -z.
 pub const STALLS: &[u32] = &[41126, 41002, 41214, 41239, 41241];
 /// Wells, the smaller first.
 pub const WELLS: &[u32] = &[43204, 43202];
@@ -25,7 +24,7 @@ pub const RUBBLE: &[u32] = &[41723, 41722, 43402, 43404, 43410, 43405, 43409, 41
 pub const KEEP_YARD: &[u32] = &[43503, 43502, 43509, 43506, 43508, 43504];
 /// Gravestones and grave markers.
 pub const GRAVES: &[u32] = &[43076, 43101, 43073, 43061, 43074, 43102, 43059, 43054, 43051, 43108];
-/// A coven's clearing (the block library's, but for 41217, a 25 m piece no clearing holds).
+/// A coven's clearing, each piece short enough for a clearing to hold.
 pub const COVEN: &[u32] = &[41723, 41722, 41704, 41706, 41710, 41713, 41712, 62324];
 /// A shrine's offerings.
 pub const SHRINE: &[u32] = &[41221, 41220, 41208];

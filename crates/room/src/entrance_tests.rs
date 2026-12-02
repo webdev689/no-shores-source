@@ -159,9 +159,8 @@ fn content(path: &str) -> serde_json::Value {
 }
 
 #[test]
-fn the_entrance_models_are_the_forged_props_doors_raised_as_the_cave_blocks_raise_them() {
+fn the_entrance_models_are_the_forged_props_doors() {
     let props = content("forged/props.json");
-    let caves = content("world/town/caves.json");
     let near = |first: f64, second: &serde_json::Value| (first - second.as_f64().expect("a number")).abs() < 1e-9;
     for model in MODELS {
         let prop = &props[model.id.to_string()];
@@ -173,18 +172,9 @@ fn the_entrance_models_are_the_forged_props_doors_raised_as_the_cave_blocks_rais
         }
         let normal = door["n"].as_array().expect("a normal");
         assert!(model.normal.iter().zip(normal).all(|(own, theirs)| near(*own, theirs)), "{}'s normal", model.id);
-        let mut stood = 0;
-        for block in caves.as_array().expect("blocks") {
-            for row in block["props"].as_array().into_iter().flatten() {
-                if row[0].as_u64() == Some(u64::from(model.id)) {
-                    assert!(near(model.lift, &row[3]), "{} stands {} up in {}", model.id, row[3], block["name"]);
-                    stood += 1;
-                }
-            }
-        }
-        // the boulder and the great tree stand only by their numbers on the wire: no block stands them
-        let drawn = !matches!(model.id, 42000 | 42001);
-        assert_eq!(stood > 0, drawn, "a cave block stands {} only if it is drawn", model.id);
+        // Its lift stands its lowest point on the ground, to within 5 cm.
+        let low = prop["min"][1].as_f64().expect("its lowest point");
+        assert!((model.lift + low).abs() < 0.05, "{} stands {} up over a foot {low} down", model.id, model.lift);
     }
 }
 

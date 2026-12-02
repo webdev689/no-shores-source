@@ -83,7 +83,8 @@ pub fn plans() -> &'static BTreeMap<u32, Measure> {
 }
 
 impl Book {
-    /// Reads a forged table's boxes (`buildings.json` or `props.json`): every entry's `min` and `max`, by model id.
+    /// Reads a forged table's boxes (the town's `plans.json` or `props.json`): every entry's `min` and `max`, by model
+    /// id.
     pub fn measures(text: &str) -> Result<BTreeMap<u32, Measure>, String> {
         let table: BTreeMap<String, Measure> =
             serde_json::from_str(text).map_err(|error| format!("a forged table: {error}"))?;

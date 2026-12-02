@@ -23,10 +23,33 @@ DFO's World 2.0 is the specification, read as [[Porting from DFO]] asks: its tow
 | Kinds | Our own keys (a house, a tavern, a shop of a trade, a temple, a chapel, a hall, a bank, a library, a palace, a manor, a farmhouse, a barn, a tower, a shrine, a hut, a warehouse), never Daggerfall's numbers | [[Our Own Keys for Materials, Places and Items]] |
 | A building's key | None minted yet: each building carries where it stands along its street; a ledger of keys, as World 2.0's, comes once something saved names a town building | Nothing saved or sent names one: homes are the hub's doors, places are areas, chests and breakables are kept by their layout |
 | The looks | A town's buildings wear its climate's walls and roofs: temperate plaster and timber with stone halls, slate or tiles; mountain rubble with stone halls, slate or shingles; desert sandstone with stucco halls, flat roofs or tiles; swamp planks with brick and timber halls, thatch or shingles ([[Each Town Keeps One Look, Suited to Its Climate]]) | The owner's sandstone, timber and stone, from the wall sets the game already paints |
-| Snow | A snowed set of each wall and roof set, worn by a town whose land lies under snow | The owner's "on snowy heights now" |
-| Street lamps | Laid along the ways by the city, both edges of a road and one side of a street, clear of doors and props | Every street lit, as the owner's "street lamps along the avenues and streets" |
+| Snow | A snowed twin of the roofs alone (1569), worn by a building whose floor stands where the land's snow is at least half faded in (its snow line less half its 200 m fade); the walls and doors keep their own pictures | The owner's "wherever the land around it lies under snow", read as the land's own snow, drawn on the same heights the terrain draws it by |
+| Street lamps | Laid along the ways by the city: every 25.6 m on both edges of a road, every 22 m on one side of a street, 0.8 m in from the edge, 2 m clear of every building and door, 0.6 m of every prop and 12 m off the plaza | Every street lit, as the owner's "street lamps along the avenues and streets"; a road's spacing the avenues' lamps had, a street's a little closer on one side |
 | The villages | A hamlet along a spine street between its ways in, side lanes for a larger one; a farm, a keep, a graveyard, a coven, a shrine and a ruin each grown round its own yard; a cave's mouth keeps its set piece | The patrol areas' kinds as the owner named them |
 | The seeds | Each town's from its own name; never chosen to make a test pass | A test that holds at one seed only hides a fault |
+| A warehouse | A kind of its own, by the harbour, not walked into | It holds goods, not people, as a barn does; the walk-ins stay homes, trades and halls |
+| Gems | A shop's trade, not a kind of its own | A gem store is a shop as the others are, and one kind fewer to plan |
+| A kind's plans | Three sizes a kind in each look, spread evenly over the kind's range, and four variants a size sharing its box | A plot finds a size that fits; the variants vary the roof, the door and the massing; 768 plans stay small |
+| A plan's box | A 0.4 m square of open ground round the walls, a rear wing a storey lower and only on two storeys, a ledge round its notch, a pitched roof rising at least 0.6 m | The drawer runs eaves out only within the box, and lays a roof rising 0.5 m or less flat |
+| The wall sets | Seven worn: the brick set (1062) no look wears is not painted | No building wears it |
+| A market's stalls | A counter (41126), a canopy (41002) and carts (41214, 41239, 41241), in two rows facing in | The props' roles (`propRoles.ts`) name them a counter, a canopy and carts; 43725 and its kin are signposts |
+| A coven's pieces | Its clearing's pieces without 41217 | A 25 m piece no clearing holds |
+| A well | 43204 stands with its origin at the ground; a green's well toward its edge | Its shaft hangs 6 m below its origin; the green's middle, where an escort arrives and a ward stands, stays open |
+| The districts' mixes | Out of ten, a plot at a time: a market shops 5, taverns 2, houses 3; the nobles a palace, a bank and a library 1 each, manors 3, houses 4; the temples a temple 1, a chapel 1, graves 2, houses 6; the guilds halls 3, shops 3, houses 4; the harbour taverns 2, shops 2, warehouses 3, houses 3; the rest houses 7, shops 2, a tavern 1 | Each district's own trade first, with houses among it everywhere |
+| A temple or a chapel | A hamlet stands a chapel where no temple fits | A hamlet keeps a place of worship on ground too small for a temple |
+| Gentle ground | A market square's ground spans 4 m at most; a plot whose stairs would not fit before its way is a garden | A market stands level; no stair runs onto a way |
+| One path | A small place grows one path, from its first way in | One way to its door, as a farm or a keep is reached |
+| A small place's heart | 4 m past its middle, away from its first way in; its path runs through the middle to its building beyond | An escort arrives and a ward stands at the middle, which stays open |
+| A city's houses | Lanes off lanes, and every plot built but for the thinning | To reach about the houses the owner asked for (the port cities' test holds each within a quarter of the houses the blocks stood) |
+| A city's ground | Read once on a 16 m lattice over the reach and blended between; wet where any node round a point is wet | A city's many thousand reads cost a few multiplications each; the city is seen, not walked |
+| A road onto its forecourt | A ramp from the ground where the road crosses the forecourt's edge to its level, six metres to the metre of rise, the retaining wall cut for it | The roads stand on the land, the forecourt on its level; a body walks from one to the other |
+| Where a village's paths end | A hamlet's at the point of its streets nearest its middle and 3.25 m clear of every building; a small place's before its door; a ring of three or more buildings round the middle (a coven's huts) at its rim | A track never ends on a lane narrower than itself, nor threads between huts, and the middle stays open |
+| A walk-in's walls | Walled, for what stands against it, where no door of its plan opens out through that wall | Its linings are open at its windows, so no wall would ever count |
+| A raid's ground | Reaches its hamlet's middle | The held map marks it there |
+| A cave's mouth | Turned by its own model's door to face its way | Each mouth model opens its own way |
+| The green | Painted neither paving nor earth: it keeps the land's ground, as a clearing does | A green is grass |
+| A footing | Drawn with its house: four stone walls 9.5 m deep under its model; a mass only for a podium deeper than 4 m | Ten triangles a plan, not twelve a building, and nothing floats near |
+| A hamlet's streets on heights | Each lane runs level 20 m off the spine, ramps up one step (0.08 of the massif's height) no steeper than a track, then runs on with its houses on a terrace; the houses a ramp would stand beside give way, and a lane that bends on its ramp stays down | The owner's "streets step up" ([[A Hamlet on Heights Climbs Its Hill Street by Street]]), keeping every door on its own ground |
 
 ## Not settled by this
 
@@ -34,4 +57,4 @@ DFO's World 2.0 is the specification, read as [[Porting from DFO]] asks: its tow
   Daggerfall's models ([[Forged Models]]). Told so, the owner answered "These are our models I thought"; they stay as
   they are.
 
-Links: [[Cities]], [[Layouts]], [[Town Library]], [[Pick - World 2.0 Settlements]].
+Links: [[Towns]], [[Cities]], [[Layouts]], [[Town Library]], [[Pick - World 2.0 Settlements]].

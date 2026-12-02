@@ -78,7 +78,7 @@ const RUNS: [Run; 4] = [
     },
 ];
 
-/// The rainforest's nodes as the bake makes them with no town blocks and no briefs, and continent 1's with both.
+/// The rainforest's nodes as the bake makes them with no props' boxes and no briefs, and continent 1's with both.
 fn nodes_of(continent: &str) -> Vec<bake::NodeFile> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let read = |path: &str| std::fs::read_to_string(root.join(path)).expect("the world's files are in the repository");

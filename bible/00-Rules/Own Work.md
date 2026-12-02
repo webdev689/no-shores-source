@@ -14,8 +14,9 @@ libraries, which the owner brought over exactly ([[DFO's Sprite Forge Comes Over
 and its ships' lanterns ([[Ships' Lanterns Come Over From DFO]]);
 the forged models and procedural textures of DFO's branch `ccr-cab30c1a-oddrwb`, with the
 Daggerfall measures, texture archives and palette they are built on
-([[Every Island Is Seen Whole and Reached by Nodes]]; its RMB town blocks are gone, the towns grown by World 2.0 with
-buildings of our own: [[World 2.0 Grows Every Town With Its Own Buildings, and Daggerfall's Town Blocks Go]]); DFO's
+([[Every Island Is Seen Whole and Reached by Nodes]]; the towns are grown by World 2.0 with buildings of our own, and
+nothing of RMB's town blocks is in the game:
+[[World 2.0 Grows Every Town With Its Own Buildings, and Daggerfall's Town Blocks Go]]); DFO's
 blood with DaggerBlood's numbers and Daggerfall's blood red ([[Struck Figures Flash, and DFO's Blood Comes Over]]); the
 face Pixelify Sans, under the SIL Open Font Licence ([[Pixelify Sans Is Overlook's Font]]); and sounds and music from
 Freesound under CC0 or CC-BY, each CC-BY one credited in the game

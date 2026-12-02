@@ -43,4 +43,4 @@ now that they follow the ground:
 It replaces in part [[Each Town Keeps One Look, Suited to Its Climate]]: its roofs taking snow in winter, asked
 while the game was wrongly said to have winters.
 
-Links: [[Cities]], [[Layouts]], [[Town Library]].
+Links: [[Towns]], [[Cities]], [[Layouts]], [[Town Library]].

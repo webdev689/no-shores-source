@@ -23,4 +23,4 @@ and asked how a hamlet on heights should look now:
 It replaces in part [[Zones Rise and Fall, Above and Below Ground]]: its hamlet's blocks each on their own terrace with
 a ramp up from the plaza, as the blocks are gone.
 
-Links: [[Layouts]].
+Links: [[Layouts]], [[Towns]].

@@ -240,7 +240,7 @@ publishes the first bake's meshes with the repository's `CLOUDFLARE_TOKEN`.
   carries its parts, so movement, collision, the
   [[Navmesh]] and the bake meet it box by box as they meet natural rock's parts. Its pads are laid with the layout's
   own.
-- **Where a module stands** ([[Layouts]]): only where the brief asks for heights, in place of the town blocks, set
+- **Where a module stands** ([[Layouts]]): only where the brief asks for heights, in place of the village, set
   piece and dressing its area would otherwise take. A shrine stands the Old Stones and a keep its citadel, at the
   area's middle on the lowest ground under the module's foot, lifted with the land by the least the carving raises it
   under that foot, turned a whole quarter at a time so its parts stay
