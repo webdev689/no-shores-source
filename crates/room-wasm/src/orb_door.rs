@@ -5,7 +5,7 @@
 use crate::{floats_of, hand_over};
 use combat::CombatInput;
 use gear::arts::arts;
-use room::{Aimed, OrbFlight, loose_orb, raised_hand, steer_orb};
+use room::{Aimed, OrbFlight, loose_orb, orb_touches, raised_hand, steer_orb};
 
 /// The numbers before the foes: the orb's place and velocity, the caster's feet, look and whether they are aloft, the
 /// crosshair's mark (1 and its point, or 0 and three numbers unread), the look's pitch, and the Art cast in.
@@ -15,8 +15,9 @@ const FOE: usize = 4;
 
 /// A tick of an orb's flight from its numbers: `LEAD`'s, then each foe it may seek as `FOE`'s. The mark and pitch are
 /// cleaned as the room cleans an input's. An orb with no velocity is one not yet loosed: it is loosed from the raised
-/// hand as the room looses one on a beat (`loose_orb`). Answers its place, its velocity and the foe it seeks (0 none);
-/// nothing when it is spent on reaching the point aimed at, or when the numbers are not that.
+/// hand as the room looses one on a beat (`loose_orb`). Answers its place, its velocity, the foe it seeks (0 none) and
+/// the first foe it now touches, which spends it (`orb_touches`; 0 none, and none as it is loosed); nothing when it is
+/// spent on reaching the point aimed at, or when the numbers are not that.
 #[must_use]
 pub fn steer(bytes: &[u8]) -> Vec<u8> {
     let floats = floats_of(bytes);
@@ -35,13 +36,18 @@ pub fn steer(bytes: &[u8]) -> Vec<u8> {
     let hand = raised_hand([fx, fy, fz], look, if aloft > 0.5 { def.hover_m } else { 0.0 });
     let seekable = foes.chunks_exact(FOE).map(|foe| (crate::fighter_door::whole(foe[0]), [foe[1], foe[2], foe[3]]));
     let orb = OrbFlight { at: [ax, ay, az], velocity: [vx, vy, vz], seeks: None };
-    let flown = if orb.velocity == [0.0; 3] {
-        loose_orb((hand, look, aimed), def, seekable, |_| true)
+    let (flown, struck) = if orb.velocity == [0.0; 3] {
+        (loose_orb((hand, look, aimed), def, seekable, |_| true), None)
     } else {
-        let Some(flown) = steer_orb(orb, (hand, look, aimed), def, seekable, |_| true) else { return Vec::new() };
-        flown
+        let Some(flown) = steer_orb(orb, (hand, look, aimed), def, seekable.clone(), |_| true) else {
+            return Vec::new();
+        };
+        let chest = combat::tuning::CHEST;
+        let touched = |(_, at): &(u32, [f64; 3])| orb_touches(flown.at, [at[0], at[1], at[2] - chest]);
+        (flown, seekable.into_iter().find(touched).map(|(id, _)| id))
     };
-    let numbers = [flown.at, flown.velocity].concat().into_iter().chain([f64::from(flown.seeks.unwrap_or(0))]);
+    let ids = [flown.seeks, struck].map(|id| f64::from(id.unwrap_or(0)));
+    let numbers = [flown.at, flown.velocity].concat().into_iter().chain(ids);
     numbers.flat_map(f64::to_le_bytes).collect()
 }
 

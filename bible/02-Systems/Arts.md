@@ -274,11 +274,12 @@ The numbers are an Art's at level 5.
   will, before its word on them comes: on the room's beat (the first of a Tempest at once, then every 0.5 s, Pursuit's
   0.4 s, a recast keeping the last one's beat, one that finds the player staggered or Charged passing unused), each
   from the raised hand by the room's own rule for it, `room::loose_orb`. As the room's word on each comes it takes the
-  foreseen one over, drawn on as one orb. One the page foresees spent on reaching the point aimed at ends there, and
-  stays gone while the room's word still holds it. The hover's thrust counts from the newest of them, and each is
-  heard as it leaves the raised hand; the room's word on that orb plays no second cue. Where the page foresees none
-  (no door, no Tempest of its player's), both go by the room's orbs. Others' orbs glide between the room's words as
-  every spell does.
+  foreseen one over, drawn on as one orb. One the page foresees spent as the room spends it (on reaching the point
+  aimed at, on the first foe it touches, or at its life's end) ends there, bursting where it is drawn or popping at its
+  life's end, and stays gone while the room's word still holds it. The hover's thrust counts from the newest of them,
+  and each is heard as it leaves the raised hand; the room's word on that orb plays no second cue. Where the page
+  foresees none (no door, no Tempest of its player's), both go by the room's orbs. Others' orbs glide between the room's
+  words as every spell does.
 - **The snapshot** carries `spells`, left out when there are none: each one's number, kind (its spell's number, 10 for
   an orb, 11 for a crack), caster, Art, where it is, where it heads (the Dawnflare's end, Arc Lash's or a crack's reach
   ahead, an orb's place a second on at its speed), the foe it seeks or the struck foe nearest a crack's aim, its age

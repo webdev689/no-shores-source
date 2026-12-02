@@ -18,13 +18,13 @@ import { CHEST_M, TICK_S } from './spellPlaces.ts';
 
 type Point = readonly [number, number, number];
 
-/** An own orb as foreseen: where it is, its velocity (m/s), the foe it makes for (null none), and whether the rule
- *  has spent it on reaching the point aimed at. */
+/** An own orb as foreseen: where it is, its velocity (m/s), the foe it makes for (null none), and how the room's rule
+ *  spends it, if it does: on reaching the point aimed at, on the first foe it touches, or at its life's end. */
 interface Foreseen {
   readonly at: Point;
   readonly velocity: Point;
   readonly seeks: number | null;
-  readonly spent?: boolean;
+  readonly spent?: 'reached' | 'struck' | 'time';
 }
 
 /** How long the drawn orb takes to close about two thirds of a gap to the newest foresight (seconds): a few frames. */
@@ -110,10 +110,18 @@ function beatOf(fight: Fighting, art: number): number {
   return Math.max(1, Math.floor(every * 60 + 0.5));
 }
 
+/** The ticks an orb of Art `art` flies at most, as the room's `step_tempest` gives it: its reach at its speed. */
+function orbLife(art: number): number {
+  const anima = arts.arts.find((each) => each.id === art)?.anima;
+  const [reach, speed] = anima && 'speed' in anima ? [anima.reach, anima.speed] : [0, 1];
+  return Math.floor(((reach ?? 0) / Math.max(1, speed ?? 1)) * 60 + 0.5);
+}
+
 /** Where `spell`, one of the player's own orbs as it stood at room tick `from`, is foreseen now, its velocity and the
  *  foe it makes for: stepped on a tick for each input after `from` the room has not taken, each by the player's
  *  fighter as predicted after it and the aim it sent (as the room steps the orb after the caster each tick), among the
- *  foes as the page keeps them; spent where the rule spends it. None without the rule's door. */
+ *  foes as the page keeps them; spent where the room spends it (the point aimed at reached, a foe touched, its life
+ *  run out). None without the rule's door. */
 export function foreseenOrb(
   fight: Fighting,
   spell: KeptSpell,
@@ -129,12 +137,17 @@ export function foreseenOrb(
     velocity: [heads[0] - spell.at[0], heads[1] - spell.at[1], heads[2] - spell.at[2]],
     seeks: spell.seeks,
   };
+  // One foreseen loosed after the room's word starts from the hand, its life all to come.
+  let age = from > fight.roomTick ? 0 : spell.age;
   for (const { tick, caster, aim } of stepped) {
     if (tick <= from) continue;
     const aloft = (caster.statuses?.tempest ?? 0) > 0;
     const flown = steer({ at: orb.at, velocity: orb.velocity, ...aim, aloft, art: spell.art, foes });
-    if (!flown) return { ...orb, spent: true };
-    orb = flown;
+    if (!flown) return { ...orb, spent: 'reached' };
+    orb = { at: flown.at, velocity: flown.velocity, seeks: flown.seeks };
+    if (flown.struck !== null) return { ...orb, spent: 'struck' };
+    age += 1;
+    if (age >= spell.life) return { ...orb, spent: 'time' };
   }
   return orb;
 }
@@ -244,7 +257,7 @@ function loosingsAfter(fight: Fighting, lastLoosed: number | null, steering: Ste
     if (kind === 'staggered' || kind === 'down' || (caster.statuses?.charge ?? 0) > 0) continue;
     // No velocity asks the door to loose the orb from the raised hand.
     const orb = steer({ at: [0, 0, 0], velocity: [0, 0, 0], ...aim, aloft: true, art, foes });
-    if (orb) loosed.push({ tick, orb, art });
+    if (orb) loosed.push({ tick, orb: { at: orb.at, velocity: orb.velocity, seeks: orb.seeks }, art });
   }
   return loosed;
 }
@@ -277,7 +290,7 @@ export class OwnOrbs {
     const kept = this.foreseen.get(spell.id);
     const foreseen = kept?.key === key ? kept.orb : foreseenOrb(fight, spell, from, steering());
     this.foreseen.set(spell.id, { key, orb: foreseen });
-    if (!foreseen) return null;
+    if (!foreseen || foreseen.spent) return foreseen;
     const tick = fight.roomTick + fight.ticksAhead;
     const last = this.drawn.get(spell.id);
     // Between the page's ticks the orb flies on at its velocity, a tick's worth at most.
@@ -351,7 +364,7 @@ export class OwnOrbs {
       const heads: Point = [orb.at[0] + orb.velocity[0], orb.at[1] + orb.velocity[1], orb.at[2] + orb.velocity[2]];
       const age = predicted - tick;
       const [kind, caster, seeks] = [SPELLS.orb, fight.player, orb.seeks];
-      foreseen.push({ id, kind, caster, art, at: orb.at, heads, seeks, age, life: age + 1, radius: 0 });
+      foreseen.push({ id, kind, caster, art, at: orb.at, heads, seeks, age, life: orbLife(art), radius: 0 });
     }
     for (const id of this.spent)
       if (!this.standIns.has(id) && !said.some((spell) => spell.id === id)) this.spent.delete(id);
@@ -360,10 +373,14 @@ export class OwnOrbs {
     const shown = (spell: KeptSpell, from?: number): KeptSpell[] => {
       if (this.spent.has(spell.id)) return [];
       const drawn = this.place(fight, spell, seconds, steering, from);
-      if (drawn?.spent) this.spent.add(spell.id);
-      if (!drawn || drawn.spent) return drawn ? [] : [spell];
+      if (!drawn) return [spell];
       places.set(spell.id, drawn.at);
-      return [{ ...spell, seeks: drawn.seeks }];
+      if (!drawn.spent) return [{ ...spell, seeks: drawn.seeks }];
+      // Its last frame, where the room's rule spends it: the frame after, its end is drawn there, a burst unless its
+      // life ran out.
+      this.spent.add(spell.id);
+      const age = drawn.spent === 'time' ? spell.life : Math.min(spell.age, spell.life - 3);
+      return [{ ...spell, at: drawn.at, seeks: drawn.seeks, age }];
     };
     const spells = [
       ...said.flatMap((spell) => shown(spell)),

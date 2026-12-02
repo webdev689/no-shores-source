@@ -237,3 +237,73 @@ test("the own orbs are stepped once a tick: the frames between ask the room's ru
   assert.ok(first > 0, 'the first frame of a tick steps the orbs');
   assert.equal(asked, first, 'three more frames in the tick step nothing');
 });
+
+test('an own orb that meets its foe is spent there and bursts where it is drawn, never flying through it', () => {
+  const { fighting, tick, room } = swordsman(compiled, 1, { foe: false });
+  tick();
+  const own = fighting.own;
+  assert.ok(own, 'the player');
+  // Under the hand's line, 10 m ahead: each orb seeks it and dives into it.
+  const [foeX, foeY] = [own.x + 0.28, own.y - 10];
+  const foe = room.standFoe(8, 1, foeX, foeY, Math.PI, 30);
+  const orbs = new OwnOrbs();
+  let standIn: number | null = null;
+  fighting.cast({ spell: SPELLS.tempest, aim: null });
+  const track = new Map<number, number>();
+  const last = new Map<number, Point>();
+  const ended = new Set<number>();
+  const whereFoe = new Map<number, readonly [number, number]>();
+  let beyond = 0;
+  let drawn = 0;
+  for (let count = 0; count < 150; count += 1) {
+    tick();
+    const said = [...fighting.spells.spells.values()];
+    // The Tempest held before the room's word on it, as the drawing stands one in.
+    const held = (fighting.own?.statuses?.tempest ?? 0) > 0 && !said.some((spell) => spell.kind === SPELLS.tempest);
+    standIn = held ? (standIn ?? fighting.roomTick) : null;
+    if (standIn !== null) {
+      const [kind, caster, age] = [SPELLS.tempest, fighting.player, fighting.roomTick - standIn];
+      said.push({
+        id: -kind,
+        kind,
+        caster,
+        art: 1,
+        at: [0, 0, 0],
+        heads: null,
+        seeks: null,
+        age,
+        life: age + 1,
+        radius: 0,
+      });
+    }
+    const { spells, places, handed } = orbs.frame(fighting, said, TICK);
+    for (const [theirs, foreseen] of handed) track.set(theirs, track.get(foreseen) ?? foreseen);
+    const ours = spells.filter((spell) => spell.kind === SPELLS.orb && spell.caster === fighting.player);
+    const now = new Set<number>();
+    for (const spell of ours) {
+      const id = track.get(spell.id) ?? spell.id;
+      track.set(spell.id, id);
+      assert.ok(!ended.has(id), `orb ${id} drawn again after its end`);
+      const place = places.get(spell.id);
+      if (!place) continue;
+      drawn += 1;
+      now.add(id);
+      last.set(id, place);
+      // Past the foe while it lives, as the page keeps it: beyond its far side along the orbs' way north.
+      const met = fighting.foes.get(foe)?.view;
+      if (met && met.action.kind !== 'dead' && place[1] < met.y - 1 && Math.abs(place[0] - met.x) < 1.5) beyond += 1;
+      if (met) whereFoe.set(id, [met.x, met.y]);
+    }
+    for (const id of last.keys()) if (!now.has(id)) ended.add(id);
+  }
+  assert.ok(drawn > 50 && ended.size >= 3, `orbs drawn ${drawn} times, ${ended.size} ended`);
+  assert.equal(beyond, 0, 'no own orb drawn past its foe');
+  // Each ended where it met the foe: at its body, within its reach.
+  for (const id of ended) {
+    const [end, met] = [last.get(id) ?? [NaN, NaN, NaN], whereFoe.get(id) ?? [NaN, NaN]];
+    assert.ok(
+      Math.hypot(end[0] - met[0], end[1] - met[1]) < 1,
+      `orb ${id} ended at ${end.join(', ')} by ${met.join(', ')}`,
+    );
+  }
+});

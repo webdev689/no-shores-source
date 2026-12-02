@@ -61,11 +61,13 @@ export interface OrbAsk {
   readonly foes: readonly { readonly id: number; readonly chest: Point3 }[];
 }
 
-/** An orb a tick on: where it is, its velocity, and the foe it seeks (null none). */
+/** An orb a tick on: where it is, its velocity, the foe it seeks and the first it now touches, which spends it (null
+ *  none). */
 export interface OrbFlown {
   readonly at: Point3;
   readonly velocity: Point3;
   readonly seeks: number | null;
+  readonly struck: number | null;
 }
 
 /** The numbers of an orb's ask before its foes, and of each foe (`orb_door.rs`). */
@@ -286,9 +288,11 @@ export function startCombatRules(module: WebAssembly.Module | WebAssembly.Instan
       floats.set([...orb.at, ...orb.velocity, ...orb.feet, orb.look, orb.aloft ? 1 : 0, ...mark, orb.pitch, orb.art]);
       orb.foes.forEach((foe, index) => floats.set([foe.id, ...foe.chest], ORB_LEAD + index * ORB_FOE));
       const bytes = take(lend(floatBytes(floats), (address) => exports.fighter_orb(address, floats.byteLength)));
-      const [x, y, z, east, south, up, seeks] = new Float64Array(bytes.buffer, bytes.byteOffset, bytes.length / 8);
-      if (seeks === undefined) return null;
-      return { at: [x ?? 0, y ?? 0, z ?? 0], velocity: [east ?? 0, south ?? 0, up ?? 0], seeks: seeks || null };
+      const answer = new Float64Array(bytes.buffer, bytes.byteOffset, bytes.length / 8);
+      const [x, y, z, east, south, up, seeks, struck] = answer;
+      if (struck === undefined) return null;
+      const velocity: Point3 = [east ?? 0, south ?? 0, up ?? 0];
+      return { at: [x ?? 0, y ?? 0, z ?? 0], velocity, seeks: seeks || null, struck: struck || null };
     },
     armsCode: (right, left, drawn) => {
       const text = new TextEncoder().encode(`${right ?? ''}\n${left ?? ''}\n${drawn ? 'drawn' : 'worn'}`);
