@@ -220,8 +220,10 @@ export class WorldSounds {
   private readonly horses = new HorseSounds();
   private readonly spells = new Map<number, { kind: number; at: Point; age: number; life: number }>();
   private readonly released = new Map<number, number>();
-  /** The player's own orbs heard as the page foresaw them leave the hand, by the room tick each was loosed at. */
+  /** The player's own orbs heard as the page foresaw them leave the hand, by the room tick each was loosed at, and the
+   *  room they were of: another room's ticks start again. */
   private cued: number[] = [];
+  private cuedJoins = Number.NaN;
   private readonly heardAt = new Map<string, number>();
   private youngest = new Map<number, number>();
   private castSent: object | null = null;
@@ -440,6 +442,7 @@ export class WorldSounds {
    *  each once: the room's word on one plays no second cue. */
   private spellsCast(fight: HeardFight, hear: (cue: string | null, at: Point, key: number | null) => void): void {
     const own = fight instanceof Fighting ? ownLoosed(fight) : null;
+    if (fight instanceof Fighting && fight.joins !== this.cuedJoins) [this.cued, this.cuedJoins] = [[], fight.joins];
     const cued = (tick: number) => this.cued.some((each) => Math.abs(each - tick) <= SAME_ORB_TICKS);
     for (const { tick, at } of own?.loosed ?? []) {
       if (cued(tick)) continue;
