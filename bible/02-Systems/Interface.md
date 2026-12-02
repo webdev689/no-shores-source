@@ -910,7 +910,7 @@ chosen by pure rules (`combat/worldCues.ts`):
 - **The Arts.** The player's own Anima gathering as it is cast; each spell as it first appears, an Anima with its
   Art's release, once a cast; each Tempest orb as it leaves the hand (Tempest's own cast) and as it bursts on what it
   sought; the Shadow Lashes rising, with a sound of their own and the fire under them; each crack of the lashes (its
-  whip's crack, the raven bolt's quick dark cast until that is picked); each Anima as it ends; Linked and Veiled as
+  whip's crack); each Anima as it ends; Linked and Veiled as
   they are given (Exposed, Charged and Haste make no sound: [[Exposed, Charged and Haste Make No Sound]]).
 - **The rest.** A drop coming to rest, with a chime in its rarity's weight ([[Gear]], "Drops"), an Ammo box taken
   (the ammo pickup, as the room's count of the boxes the player has walked over and taken in it rises: [[Gear]],
