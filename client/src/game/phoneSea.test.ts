@@ -18,6 +18,8 @@ import { seaLayer, type SeaScreenGame } from './seaScreen.ts';
 import { steerAtHelm } from './seaFrames.ts';
 import { fightHears, seaPointer } from './seaPointer.ts';
 import type { SeaRoom } from './seaRoom.ts';
+import { MapLegend } from '../heldmap/mapLegend.ts';
+import { allOf, wordsIn } from '../combat/nodes.test.ts';
 
 /** A phone's page 390 by 844: one canvas whose listeners the game's input and the sea's pointer both keep, in the
  *  order they are added, as the page runs them; a finger put down, moved or lifted there; and a clock. */
@@ -529,4 +531,29 @@ test("with the sea's map up a phone has its legend's press beside the way back, 
         away.y + away.height <= legend.y;
       assert.ok(apart, `apart on ${width}x${height}`);
     });
+});
+
+test("the sea's legend press says Hide the legend while the legend shows, as the land's does", () => {
+  const sea = {
+    ...{ fight: null, boarding: { onDeck: false }, aboard: { managing: false }, view: { helmView: true } },
+    travelling: null,
+  };
+  const layer = seaLayer({
+    ...{ sea: () => sea as unknown as Sea, mode: () => 'sea', landings: { asking: null } },
+  } as unknown as SeaScreenGame);
+  const said = () => {
+    let words: string | null = null;
+    onPhone(() => {
+      const ui = laid((each) => ({ width: 'grow', height: 'grow', children: [layer(each)] }), 390, 844);
+      const press = allOf(layer(ui)).find((each) => each.id === 'phone:legend');
+      words = press ? wordsIn(press).join(' ') : null;
+    });
+    return words;
+  };
+  const legend = new MapLegend();
+  if (!legend.shown) legend.toggle();
+  assert.equal(said(), 'Hide the legend', 'the legend showing');
+  legend.toggle();
+  assert.equal(said(), 'Legend', 'the legend hidden');
+  legend.toggle();
 });
