@@ -1,6 +1,7 @@
 // The player's replies in a talk, listed under the speaker's line in the dialogue box, as The Witcher 3's and Skyrim's
-// are: each a row of the box, its number dim at its left, the one chosen lit in brass with a brass mark at its edge,
-// and one already asked shown faded. Replies are the player's choices, never lines, so none is voiced (`talk.ts`).
+// are: each a row of the box, its number dim at its left (none on a phone), the one chosen lit in brass with a brass
+// mark at its edge, and one already asked shown faded. Replies are the player's choices, never lines, so none is
+// voiced (`talk.ts`).
 import { TONES } from '../plus/tones.ts';
 import type { Node } from '../ui/node.ts';
 import { colourOf } from '../ui/quads.ts';
@@ -31,8 +32,9 @@ const MARK: Node['draw'] = (ui, box, scale, clip, fade) => {
   ui.quads.add({ x: box.x, y: box.y, width: 2 * scale, height: box.height }, [red, green, blue, alpha * fade], clip);
 };
 
-/** The replies under the speaker's words, `focus` the one chosen: rows the pointer presses, over a rule. */
-export function repliesNode(replies: readonly Reply[], focus: number): Node {
+/** The replies under the speaker's words, `focus` the one chosen: rows the pointer presses, over a rule; `numbered`
+ *  where a key picks one by its number (not on a phone, which has no such keys). */
+export function repliesNode(replies: readonly Reply[], focus: number, numbered = true): Node {
   return {
     width: 'grow',
     direction: 'column',
@@ -52,7 +54,7 @@ export function repliesNode(replies: readonly Reply[], focus: number): Node {
           opacity: reply.asked && !chosen ? 0.5 : 1,
           ...(chosen ? { fill: 'rgba(255,255,255,0.05)', draw: MARK } : {}),
           children: [
-            {
+            numbered && {
               // As wide as the widest number, so every reply's words start in one column.
               width: NUMBER_WIDTH_PX,
               text: {
@@ -82,6 +84,7 @@ export function repliesNode(replies: readonly Reply[], focus: number): Node {
   };
 }
 
-/** What a screen reader hears as the replies are listed: each by its number, and whether it was asked. */
-export const repliesHeard = (replies: readonly Reply[]): string =>
-  `Replies: ${replies.map((reply, index) => `${index + 1}, ${reply.say}${reply.asked ? ' (asked)' : ''}`).join('. ')}.`;
+/** What a screen reader hears as the replies are listed: each by its number where `numbered`, and whether it was
+ *  asked. */
+export const repliesHeard = (replies: readonly Reply[], numbered = true): string =>
+  `Replies: ${replies.map((reply, index) => `${numbered ? `${index + 1}, ` : ''}${reply.say}${reply.asked ? ' (asked)' : ''}`).join('. ')}.`;

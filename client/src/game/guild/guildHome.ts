@@ -79,6 +79,10 @@ export function untilWords(now: number, then: number): string {
 /** A number with its thousands marked, as the game writes them. */
 export const counted = (amount: number) => amount.toLocaleString('en-GB');
 
+/** Under this much room, as on a phone, the page stands in one column; its roster then shows this many rows a page. */
+const PHONE_PAGE = 560;
+const PHONE_ROSTER_ROWS = 6;
+
 /** The page: the banner, the middle column (scrolled where the room is short), the roster over the outposts, and the
  *  edge's presses. */
 export function homeNode(context: PlainContext, home: Home, turn: RosterTurn): Node {
@@ -99,6 +103,24 @@ export function homeNode(context: PlainContext, home: Home, turn: RosterTurn): N
     headNode('Outposts'),
     home.outposts ?? words('No outposts yet.', sizes.label, INK.faint),
   ]);
+  // On a phone the page is one column scrolled whole: the banner, the guild's face and week, its presses, the roster
+  // and the outposts, each the column's width.
+  if (room.width < PHONE_PAGE)
+    return {
+      id: 'guild-home',
+      width: 'grow',
+      height,
+      padding: [6, 4, 0, 4],
+      children: [
+        scrollNode(ui, 'guild-home-phone', height, [
+          { width: 'grow', alignX: 'center', children: [standardNode(home.banner, 2)] },
+          ...middleNodes(home, sizes.label, sizes.name),
+          edgeNode(sizes.label, 2),
+          rosterNode(ui, home.members, turn, PHONE_ROSTER_ROWS, sizes.label, room.width - 24),
+          outposts,
+        ]),
+      ],
+    };
   const roster = rosterNode(ui, home.members, turn, rows, sizes.label, rosterWidth);
   // Narrow, the presses head the side so they are never below a short room; the roster and outposts scroll under them.
   const side: Node = narrow

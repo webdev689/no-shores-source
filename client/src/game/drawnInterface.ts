@@ -12,6 +12,8 @@ import { Interface } from '../ui/ui.ts';
 import { UiRenderer } from '../ui/uiRenderer.ts';
 import { interfaceScale } from '../ui/interfaceSize.ts';
 import { FrameGuard } from '../frameGuard.ts';
+import { PHONE, phoneNow } from '../player/phone.ts';
+import { phoneInterface } from './phoneNow.ts';
 import { drawnPress, drawnReach } from './uiSounds.ts';
 
 export class DrawnInterface {
@@ -53,6 +55,12 @@ export class DrawnInterface {
     return Boolean(pointer && this.ui?.takes(pointer.x, pointer.y));
   }
 
+  /** Whether it takes a finger landing at `x`, `y` (the page's CSS pixels), so a phone's touch there is not the
+   *  world's: asked as the touch comes, before the interface's next frame hears it. */
+  takes(x: number, y: number): boolean {
+    return Boolean(this.ui?.takes(x, y));
+  }
+
   /** Hears the events since the last frame, `seconds` ago; with the pointer `free` it can be pressed, and with `keys`
    *  (a menu up) it takes the keys and the pad. Answers whether it took the wheel. */
   hear(seconds: number, free: boolean, keys: boolean): boolean {
@@ -68,6 +76,8 @@ export class DrawnInterface {
     const ui = this.ui;
     if (!ui) return;
     const view = this.view;
+    // Before the game's frames set `PHONE`, the page itself says whether it plays as a phone.
+    phoneInterface(ui, this.framing ? PHONE.on : phoneNow());
     ui.draw(stack.node(ui));
     // As a page's presses sound: a tick as a control is reached, the press unless what it did sounded already.
     if (ui.reached) drawnReach();

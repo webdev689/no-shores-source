@@ -1,10 +1,10 @@
 // The Settings page, set out as other games set theirs out: tabs for Graphics (the resolution the world is drawn at,
 // the interface's size, the grass and the shadows, and in the desktop app its graphics API and version), Audio (the
 // volumes, and the recorded sounds' credits behind a press of their own), Controls (how dialogue moves on, and every
-// control, bound anew there as in the sheet K opens), Gameplay (whether the helm is drawn) and Account (the account
-// and the players blocked or muted), down a rail with Switch character (online), Exit to Menu and Exit to Desktop at
-// its foot, each held. The graphics, the volumes and the helm are kept in this browser, the binds and the dialogue's
-// pace with the account.
+// control, bound anew there as in the sheet K opens), Gameplay (whether the helm is drawn, and on a phone its own
+// choices) and Account (the account and the players blocked or muted), down a rail with Switch character (online),
+// Exit to Menu and Exit to Desktop at its foot, each held. The graphics, the volumes, the helm and the phone's choices
+// are kept in this browser, the binds and the dialogue's pace with the account.
 import { announce } from '../ui/announce.ts';
 import type { Child, Node } from '../ui/node.ts';
 import type { Interface } from '../ui/ui.ts';
@@ -15,16 +15,20 @@ import type { Kept } from '../network/accounts.ts';
 import { type ScreenMarked, markCharacters } from './characters/characterMark.ts';
 import { API_LIST, desktopNodes } from './desktopSettings.ts';
 import { bindingColumns, bindingWords } from './controlsSheet.ts';
+import { touchColumns } from './touchSheet.ts';
+import { PHONE } from '../player/phone.ts';
 import { fillNode } from './gearHold.ts';
 import { INK, words } from './gearNodes.ts';
+import { CREDITS_BACK, creditsNode } from './settingsCredits.ts';
+import { scrollFades, turnStrip } from './scrollFades.ts';
 import type { PlainContext } from './menuPage.ts';
 import { PRESS_PADDING, answerNode, headingNode, hintNode } from './menuPages.ts';
 import { REBINDING, type Rebinding } from './rebinding.ts';
 import { GRASS, SHADOWS, type keptChoice } from './graphicsChoices.ts';
 import { HELMET } from './gameplayChoices.ts';
+import { BATTERY_SAVER, BUTTONS, CAMERA, LEFT_HANDED, VIBRATION } from './phoneChoices.ts';
 import { RESOLUTION } from './renderScale.ts';
 import { interfaceSize, screenPixels, setInterfaceSize, sizesOffered } from '../ui/interfaceSize.ts';
-import { soundCredits } from '../soundSamples.ts';
 import { PACES, dialoguePace, setDialoguePace } from '../speech/pace.ts';
 import {
   ambienceVolume,
@@ -88,12 +92,22 @@ const [RESOLUTION_LIST, GRASS_LIST, SHADOWS_LIST] = ['resolution', 'grass', 'sha
 const SIZE_LIST = 'interface-size';
 const DIALOGUE_LIST = 'dialogue-pace';
 const HELMET_LIST = 'helmet';
-const LISTS = [RESOLUTION_LIST, SIZE_LIST, GRASS_LIST, SHADOWS_LIST, API_LIST, DIALOGUE_LIST, HELMET_LIST];
+/** The phone's own lists, shown on a phone only. */
+const PHONE_LISTS = ['phone-vibration', 'phone-left-handed', 'phone-camera', 'phone-buttons', 'phone-saver'] as const;
+const LISTS = [
+  RESOLUTION_LIST,
+  SIZE_LIST,
+  GRASS_LIST,
+  SHADOWS_LIST,
+  API_LIST,
+  DIALOGUE_LIST,
+  HELMET_LIST,
+  ...PHONE_LISTS,
+];
 /** Switch character's held press. */
 export const SWITCH = 'settings-switch-character';
-/** The credits' press in Audio and their way back. */
+/** The credits' press in Audio. */
 const CREDITS = 'settings-credits';
-const CREDITS_BACK = 'settings-credits-back';
 
 /** `href` with the asks that skip the title taken off, and any fragment, so loaded it opens on the title, as the game
  *  first does. */
@@ -195,6 +209,7 @@ export class Settings {
     const body = this.credits
       ? creditsNode(context, this.page, () => this.toCredits(false))
       : this.tabNode(context, () => this.toCredits(true));
+    if (PHONE.on) return this.phoneNode(context, body);
     const stacked = room.width < STACK_BELOW;
     const tabs = SETTINGS_TABS.map(({ id, name }) =>
       tabPress(context, `settings-${id}`, name, id === this.tab, stacked, () => this.show(id)),
@@ -248,6 +263,60 @@ export class Settings {
           children: [...tabs, { height: 'grow' }, said, ...exits],
         },
         panel,
+      ],
+    };
+  }
+
+  /** The page on a phone: its tabs one strip a finger scrolls across, every tab one width, as the menu's own; the tab's
+   *  panel under it the rest of the room; and the exits apart at the foot of Account, never a slip from a tab. */
+  private phoneNode(context: PlainContext, body: Node): Node {
+    const { ui, room } = context;
+    const each = Math.max(...SETTINGS_TABS.map(({ name }) => ui.renderer.measure(name.toUpperCase(), 1))) + 2 * 16;
+    const tabs = SETTINGS_TABS.map(({ id, name }) => ({
+      ...tabPress(context, `settings-${id}`, name, id === this.tab, true, () => this.show(id)),
+      width: Math.ceil(each),
+      alignX: 'center' as const,
+    }));
+    const last = `settings-${SETTINGS_TABS[SETTINGS_TABS.length - 1]?.id ?? ''}`;
+    turnStrip(ui, 'settings-tabs', `settings-${this.tab}`);
+    const exits = this.tab === 'account' && !this.credits ? this.exits(context, false) : [];
+    return {
+      id: 'page-settings',
+      width: 'grow',
+      height: room.height,
+      direction: 'column',
+      gap: 8,
+      children: [
+        {
+          id: 'settings-tabs',
+          width: 'grow',
+          scroll: 'across',
+          gap: 4,
+          children: [...tabs, ...scrollFades(ui, 'settings-tabs', ['settings-graphics', last], true)],
+        },
+        this.said !== '' && answerNode(this.said),
+        {
+          id: LIST,
+          role: 'panel',
+          width: 'grow',
+          height: 'grow',
+          scroll: true,
+          direction: 'column',
+          padding: [14, 14],
+          children: [
+            { id: `${LIST}-held`, width: 'grow', direction: 'column', gap: 6, children: [body] },
+            // Apart from the account's own presses by a rule and a gap.
+            exits.length > 0 && {
+              id: 'settings-exits',
+              width: 'grow',
+              direction: 'column',
+              gap: 6,
+              padding: [18, 0, 0, 0],
+              children: [{ width: 'grow', height: 1, fill: 'rgba(163,152,128,0.26)' }, { height: 10 }, ...exits],
+            },
+            ...scrollFades(ui, LIST, [`${LIST}-held`, exits.length > 0 ? 'settings-exits' : `${LIST}-held`]),
+          ],
+        },
       ],
     };
   }
@@ -316,13 +385,25 @@ function tabPress(
   };
 }
 
-/** A setting's row: its name, then its control and anything after it. */
-const settingRow = (name: string, ...children: Child[]): Node => ({
-  width: 'grow',
-  gap: 14,
-  alignY: 'center',
-  children: [{ minWidth: 120, ...words(name, 1, INK.word) }, ...children],
-});
+/** How wide a list's press stands in a row on a phone, every one alike, so their edges line up down the column. */
+const CHOICE_PX = 160;
+
+/** A setting's row: its name, then its control and anything after it; on a phone the name takes the room left, each
+ *  list's press one width at the row's end. */
+function settingRow(name: string, ...children: Child[]): Node {
+  const lined = PHONE.on && children.some((child) => child && child.role === 'button');
+  return {
+    width: 'grow',
+    gap: 14,
+    alignY: 'center',
+    // On a narrow panel what is set goes under its name, but for a phone's list.
+    wrap: !lined,
+    children: [
+      { minWidth: lined ? 0 : 120, ...(lined && { width: 'grow' }), ...words(name, 1, INK.word) },
+      ...children.map((child) => (lined && child && child.role === 'button' ? { ...child, width: CHOICE_PX } : child)),
+    ],
+  };
+}
 
 /** A press held to act, across the rail or as wide as its words where `stacked`, in the warn role, its fill showing
  *  how long is left, read as `label`. */
@@ -349,8 +430,9 @@ function held(
 
 /** A setting kept in this browser as a row: its name, and its list, whose choice is kept as it is made. */
 function keptRow(ui: Interface, name: string, id: string, setting: ReturnType<typeof keptChoice>): Node {
-  const { node, chosen } = choice(ui, id, setting.get(), setting.choices);
-  if (chosen !== setting.get()) setting.set(chosen);
+  // On a phone set as picked, the step shown too: a camera a pinch left between two steps shows the nearer.
+  const { node, chosen, picked } = choice(ui, id, setting.get(), setting.choices);
+  if (chosen !== setting.get() || (picked && PHONE.on)) setting.set(chosen);
   const said = setting.choices.find((option) => option.value === chosen)?.words ?? chosen;
   return settingRow(name, { ...node, label: `${name}, ${said}` });
 }
@@ -377,13 +459,30 @@ export function graphicsNode(ui: Interface): Node {
   ]);
 }
 
-/** Gameplay: whether the player's helm is drawn, kept in this browser. */
+/** Gameplay: whether the player's helm is drawn; and on a phone, its own choices (`phoneChoices.ts`); each kept in
+ *  this browser. */
 function gameplayNode(ui: Interface): Node {
+  const [vibration, leftHanded, camera, buttons, saver] = PHONE_LISTS;
   return column([
     headingNode('Appearance'),
     { height: 4 },
     keptRow(ui, 'Helmet', HELMET_LIST, HELMET),
     hintNode('Hidden, everyone sees your head bare. The helm still protects you.'),
+    ...(PHONE.on
+      ? [
+          { height: 8 },
+          headingNode('Phone'),
+          { height: 4 },
+          keptRow(ui, 'Vibration', vibration, VIBRATION),
+          keptRow(ui, 'Left-handed', leftHanded, LEFT_HANDED),
+          hintNode('The stick on the right, the buttons and gestures on the left.'),
+          keptRow(ui, 'Camera', camera, CAMERA),
+          hintNode('Pinch the world with two fingers to set it too.'),
+          keptRow(ui, 'Buttons', buttons, BUTTONS),
+          keptRow(ui, 'Battery saver', saver, BATTERY_SAVER),
+          hintNode('Draws at most 30 frames a second, so the battery lasts longer.'),
+        ]
+      : []),
   ]);
 }
 
@@ -407,14 +506,14 @@ function audioNode(context: PlainContext, toCredits: () => void): Node {
 
 /** One volume's slider, its level said beside it; let go, the interface's press is heard at its new level. */
 function volumeRow(
-  { ui }: PlainContext,
+  { ui, room }: PlainContext,
   name: string,
   volume: () => number,
   setVolume: (volume: number) => void,
 ): Node {
   const id = `volume-${name.split(' ')[0]?.toLowerCase() ?? name}`;
   const before = Math.round(volume() * 100);
-  const { node, value } = slider(ui, id, before, { low: 0, high: 100, step: 5, width: 260 });
+  const { node, value } = slider(ui, id, before, { low: 0, high: 100, step: 5, width: Math.min(260, room.width - 90) });
   if (value !== before) setVolume(value / 100);
   // Let go of, or stepped by a key, the slider says its level in the interface's own press.
   const dropped = ui.drag(id) !== null && !ui.pressing(id);
@@ -438,86 +537,30 @@ function controlsNode({ ui, room, sizes }: PlainContext, rebinding: Rebinding): 
   const said = bindingWords(rebinding);
   // The room the rail and its gap leave, less the panel's own padding and frame.
   const rail = sizes.name > 1 ? RAIL_WIDE + 20 : RAIL + 14;
-  const inside = Math.max(0, room.width - rail - 2 * 24 - 4);
-  const { node: pace, chosen } = choice(ui, DIALOGUE_LIST, dialoguePace(), PACES);
+  // Stacked (a phone), the panel has the whole width, inside its narrower padding.
+  const inside = Math.max(0, room.width < STACK_BELOW ? room.width - 2 * 14 - 4 : room.width - rail - 2 * 24 - 4);
+  // A phone's line waits for a tap.
+  const paces = PHONE.on
+    ? PACES.map((pace) => (pace.value === 'click' ? { ...pace, words: 'Tap to continue' } : pace))
+    : PACES;
+  const { node: pace, chosen } = choice(ui, DIALOGUE_LIST, dialoguePace(), paces);
   if (chosen !== dialoguePace()) setDialoguePace(chosen === 'auto' ? 'auto' : 'click');
-  const paceSaid = PACES.find((option) => option.value === chosen)?.words ?? chosen;
+  const paceSaid = paces.find((option) => option.value === chosen)?.words ?? chosen;
   return column(
     [
       headingNode('Dialogue'),
       settingRow('Dialogue', { ...pace, label: `Dialogue, ${paceSaid}` }),
       hintNode('Auto moves lines on by themselves. Lines in a fight always do.'),
       { height: 14 },
-      headingNode('Controls', reset),
-      said === '' ? hintNode('Choose a key or button, then press its new one.') : answerNode(said),
-      { gap: 24, wrap: true, children: bindingColumns(ui, rebinding, 1, inside) },
+      // A phone binds nothing: it shows its touches.
+      ...(PHONE.on
+        ? [headingNode('Controls'), { gap: 24, wrap: true, children: touchColumns(1, inside) }]
+        : [
+            headingNode('Controls', reset),
+            said === '' ? hintNode('Choose a key or button, then press its new one.') : answerNode(said),
+            { gap: 24, wrap: true, children: bindingColumns(ui, rebinding, 1, inside) },
+          ]),
     ],
     10,
   );
-}
-
-/** A link in the credits: brass words that open their page in a new tab. */
-function linkNode({ ui }: PlainContext, id: string, said: string, url: string, page: Page): Node {
-  if (ui.clicked(id)) page.open(url);
-  return {
-    id,
-    press: true,
-    label: `${said}, opens in a new tab`,
-    direction: 'column',
-    children: [
-      words(said, 1, ui.hovered(id) || ui.focused(id) ? INK.word : INK.brassLit),
-      { width: 'grow', height: 1, fill: ui.hovered(id) || ui.focused(id) ? INK.word : INK.brassLit },
-    ],
-  };
-}
-
-/** Faint words a word at a time, each with its space, so a line of them and links wraps where it must. */
-const plain = (said: string): Node[] => said.split(/(?<= )/).map((word) => words(word, 1, INK.faint));
-
-/** The recorded sounds' credits in Audio's place: a press back, then each sound's name and author, its licence and
- *  its source, and what was changed. */
-function creditsNode(context: PlainContext, page: Page, back: () => void): Node {
-  return column([
-    {
-      width: 'grow',
-      gap: 12,
-      alignY: 'center',
-      children: [
-        button(context.ui, CREDITS_BACK, '‹ Audio', back, { padding: PRESS_PADDING }),
-        { width: 'grow', ...words('SOUND CREDITS', 1, INK.faint, { tracking: 3 }) },
-      ],
-    },
-    hintNode("Each plays at the game's own level."),
-    {
-      width: 'grow',
-      direction: 'column',
-      gap: 4,
-      label: 'Sound credits',
-      children: soundCredits().map((credit, index): Node => {
-        // Its licence by its full name and version, as the licence's own page gives it: CC BY 4.0, CC0 1.0.
-        const version = /(\d\.\d)\/$/.exec(credit.licenceUrl)?.[1] ?? '';
-        const licence = `${credit.licence.replace('-', ' ')} ${version}`.trim();
-        // The bullet stands apart, so the lines its words wrap onto start under them, as a list's do.
-        return {
-          width: 'grow',
-          padding: [0, 0, 0, 8],
-          children: [
-            { width: 10, children: [words('•', 1, INK.faint)] },
-            {
-              width: 'grow',
-              wrap: true,
-              alignY: 'end',
-              children: [
-                ...plain(`"${credit.name}" by ${credit.author}, `),
-                linkNode(context, `credit-${index}-licence`, licence, credit.licenceUrl, page),
-                ...plain(', from '),
-                linkNode(context, `credit-${index}-source`, 'Freesound', credit.page, page),
-                ...plain(`. ${credit.changes}`),
-              ],
-            },
-          ],
-        };
-      }),
-    },
-  ]);
 }

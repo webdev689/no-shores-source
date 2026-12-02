@@ -10,7 +10,7 @@ import type { EventProp, PropModule } from '../city/eventProps.ts';
 import { PROP_MODULES, chestProps } from '../city/eventProps.ts';
 import { loadSealModule, moduleNumber } from '../city/modules.ts';
 import { markLine } from '../combat/drops.ts';
-import type { Banner, PublicShown } from '../combat/publicBanner.ts';
+import type { PublicShown } from '../combat/publicBanner.ts';
 import { markRing } from '../combat/marks.ts';
 import { BREACH_EVENT, BREACH_PHASE, type BreachSeen, STONE } from '../network/breachMessages.ts';
 import { ASKS, type GearAsk } from '../network/gearMessages.ts';
@@ -29,8 +29,8 @@ import { hearBreach } from './audio/music/breachHearing.ts';
 import { warmVale } from './audio/music/vale.ts';
 import { type BreachPlan, breachPlanOf, sealOpen, slabStands, socketAt, spaceAt, spaceSocket } from './breachPlan.ts';
 import { gateWay, idleBells, isShore, shoresShown } from './breachLook.ts';
-import { ENCOUNTER, type Mooring, breachCall, encounterName, encounterOn } from './breachWords.ts';
-import { gateBanner, gateLine, inSentence, runBanner, teachingWords, wonWords } from './breachWords.ts';
+import { ENCOUNTER, type Mooring, breachCall, encounterOn } from './breachWords.ts';
+import { gateBanner, gateLine, inSentence, lateBanner, runBanner, teachingWords } from './breachWords.ts';
 import type { Use } from './footGear.ts';
 import type { StandingAgain } from './footRevive.ts';
 import type { NodeInfo } from './worldData.ts';
@@ -513,7 +513,7 @@ export class BreachView {
    *  counting down to the company's unwriting; null otherwise. */
   urgent(feet: Point, ask: (asked: GearAsk) => void): Use | null {
     const seen = this.plan ? this.word?.seen : null;
-    return seen && seen.lyingTicks > 0 && this.takes(seen, feet) ? this.take(ask) : null;
+    return seen && seen.lyingTicks > 0 && this.takes(seen, feet) ? this.take(ask, seen.stoneAt) : null;
   }
 
   private takes(seen: BreachSeen, feet: Point): boolean {
@@ -521,8 +521,8 @@ export class BreachView {
     return lies && flat(feet, seen.stoneAt) <= TAKE_REACH_M && reaches(feet, seen.stoneAt);
   }
 
-  private take(ask: (asked: GearAsk) => void): Use {
-    return { words: 'Take up the Lodestone', run: () => ask({ kind: ASKS.takeLodestone }) };
+  private take(ask: (asked: GearAsk) => void, stone: Point): Use {
+    return { words: 'Take up the Lodestone', run: () => ask({ kind: ASKS.takeLodestone }), at: [stone[0], stone[1]] };
   }
 
   /** What E does at the player's feet in a Breach once no fallen ally is revived there: sets down or takes up the
@@ -534,19 +534,21 @@ export class BreachView {
     if (!plan || !word || !seen) return null;
     if (seen.stone === STONE.borne && seen.bearer === word.fight.player)
       return { words: 'Set down the Lodestone', run: () => ask({ kind: ASKS.dropLodestone }) };
-    if (this.takes(seen, feet)) return this.take(ask);
+    if (this.takes(seen, feet)) return this.take(ask, seen.stoneAt);
     const trips = this.parts.context.trips;
     if (seen.gate) {
       const gate = this.gateSocket('gate');
       const near = gate && flat(feet, gate) <= GATE_REACH_M;
       return near && this.openToMe(seen)
-        ? { words: `Enter ${inSentence(plan.name)}`, run: () => trips.enterBreach?.() }
+        ? { words: `Enter ${inSentence(plan.name)}`, run: () => trips.enterBreach?.(), at: [gate[0], gate[1]] }
         : null;
     }
     const cleared = seen.phases.length > 0 && seen.phases.every((phase) => phase === BREACH_PHASE.won);
     const ways = [spaceSocket(plan, 'descent', 'entry'), cleared ? spaceSocket(plan, 'court', 'portal') : null];
-    const out = ways.some((way) => way && flat(feet, way) <= OUT_REACH_M && Math.abs(feet[2] - way[2]) <= 3);
-    return out ? { words: `Leave ${inSentence(plan.name)}`, run: () => trips.leaveBreach?.() } : null;
+    const out = ways.find((way) => way && flat(feet, way) <= OUT_REACH_M && Math.abs(feet[2] - way[2]) <= 3);
+    return out
+      ? { words: `Leave ${inSentence(plan.name)}`, run: () => trips.leaveBreach?.(), at: [out[0], out[1]] }
+      : null;
   }
 
   /** Whether the player may revive the fallen player `fallen` as the room's Breach would let them (fallen.rs
@@ -559,25 +561,6 @@ export class BreachView {
     if (seen.gate && !fighting(fallen)) return true;
     return seen.revives !== 0 && (!seen.gate || fighting(word.fight.player));
   };
-}
-
-/** The run's banner while an encounter's line stands (`lately`): its teaching as it begins, in the objective while it
- *  runs; its won line once won, in the won tone, under its own name. As it is otherwise. */
-function lateBanner(
-  plan: BreachPlan,
-  banner: Banner,
-  seen: BreachSeen,
-  lately: { readonly won: boolean; readonly encounter: number } | null,
-): Banner {
-  if (!lately) return banner;
-  if (lately.won)
-    return {
-      ...banner,
-      tone: 'won',
-      title: encounterName(plan, lately.encounter),
-      objective: wonWords(lately.encounter),
-    };
-  return seen.encounter === lately.encounter ? { ...banner, objective: teachingWords(lately.encounter) } : banner;
 }
 
 /** What the fight's display shows of the place's events with a Breach's beside them: the Breach's banner where it

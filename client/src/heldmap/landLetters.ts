@@ -8,10 +8,25 @@ import type { Point2 } from '../overworld/ground.ts';
 import type { Rect, View } from './heldMapLaw.ts';
 import { GLYPH_HALF, paintGlyph } from './landGlyphs.ts';
 import type { GroundKind, LandSheet, MapMarks, Quad } from './landSheet.ts';
-import { barOf, CASING, FAINT, FOOTPATH, paintTable, tablePlace, TRACK, tableRows, tableSize } from './landTable.ts';
+import {
+  barOf,
+  CASING,
+  FAINT,
+  FOOTPATH,
+  paintTable,
+  PHONE_ROWS,
+  tablePlace,
+  TRACK,
+  tableRows,
+  tableSize,
+} from './landTable.ts';
 import { FACE, INK, type KeyPlace } from './mapKey.ts';
+import { LEGEND_PLAYED } from './mapLegend.ts';
 import { PORT_PX } from './mapLayout.ts';
 import { LIGHT_INK, paintArrow, paintDot, type Painter, ROUTE, word } from './mapLetters.ts';
+
+/** A phone's table at this share of the letters' scale: the table's 13 px words (`KEY_FONT`) at 11 px. */
+const PHONE_TABLE = 11 / 13;
 
 /** What a painting of the land asks: the sheet, the view of it (its metres), the map's size, how many times over its
  *  words and marks are drawn (`letterScale`), the gauntlets' cover over the map (ink pixels), where the table stood
@@ -238,21 +253,27 @@ export function paintLand(
   const rows = tableRows(sheet, marksOf(painting).others);
   // A sheet opened whole (the passages' web, whose zones are gone between, never walked) has no bar of lengths.
   const scaled = Number.isFinite(sheet.span ?? 0);
-  const size = tableSize(painter, sheet.name, rows, scaled);
+  // A phone's table smaller, its words at the least a phone reads, and without the bar, so it covers about a quarter
+  // of a phone's parchment and stands clear of the gauntlets held sideways.
+  const [small, barred] = [LEGEND_PLAYED.byPhone, scaled && !LEGEND_PLAYED.byPhone];
+  const tableScale = small ? scale * PHONE_TABLE : scale;
+  const most = small ? PHONE_ROWS : undefined;
+  const size = tableSize(painter, sheet.name, rows, barred, most);
   painter.font = `500 ${PORT_PX}px ${FACE}`;
   painter.textAlign = 'center';
   const named = (clear: readonly Rect[]) =>
     nameSpots(sheet, ink, scale, onMap, painter, [...clear, ...painting.covers]);
-  const tableBox = { width: size.width * scale, height: size.height * scale };
+  const tableBox = { width: size.width * tableScale, height: size.height * tableScale };
   const spots = named(glyphs);
   const first = spots.map((spot) => spot.box);
-  const place = tablePlace(ink, tableBox, scale, [...glyphs, ...first], painting.covers, painting.table);
+  const place = tablePlace(ink, tableBox, tableScale, [...glyphs, ...first], painting.covers, painting.table);
   const shown = painting.legend !== false;
   for (const spot of shown ? named([...glyphs, place.box]) : spots)
     local([spot.box.x + spot.box.width / 2, spot.middle], () =>
       word(painter, spot.name, 0, 0, spot.loss ? ROUTE : INK),
     );
-  if (shown) paintTable(painter, place, scale, { name: sheet.name, rows, bar: scaled ? barOf(view, scale) : null });
+  const bar = barred ? barOf(view, scale) : null;
+  if (shown) paintTable(painter, place, tableScale, { name: sheet.name, rows, bar, ...(most && { most }) });
   painter.restore();
   return place;
 }

@@ -3,7 +3,8 @@
 // it is heard from the page's own pointer and keys, and the intro begins heard.
 import { breath, dropped, Eased, pageClock } from '../../cinema/cinemaParts.ts';
 import { logoNode, logoScale } from '../../cinema/logo.ts';
-import { playedByTouch, SCREEN_Z, TITLE } from '../../cinema/screen.ts';
+import { PLAYED, playedByTouch, SCREEN_Z, TITLE } from '../../cinema/screen.ts';
+import { betaMark } from '../phoneBeta.ts';
 import { motionReduced } from '../../plus/kit.ts';
 import { announce } from '../../ui/announce.ts';
 import type { Child } from '../../ui/node.ts';
@@ -47,6 +48,8 @@ export function tapNode(
     children: [
       // The logo across 45% of the view at most, twice its cells at most.
       logoNode(logoScale(width * 0.45, 2)),
+      // On a phone, its game is in beta.
+      PLAYED.byPhone && betaMark(),
       { opacity: motionReduced() ? 1 : breath(now), children: [said(words.press, 2, '#efe6cf', 5)] },
       { minHeight: 11, children: [words.loading !== '' && said(words.loading, 1, '#6f6656', 2)] },
     ],

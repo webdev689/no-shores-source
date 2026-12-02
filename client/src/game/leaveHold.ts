@@ -6,7 +6,7 @@
 import type { Node } from '../ui/node.ts';
 import { boundCap } from './controls.ts';
 import { charge, play } from './uiSounds.ts';
-import { PROMPT_ID, promptChip } from './usePrompt.ts';
+import { PROMPT_ID, promptChip, promptFloat } from './usePrompt.ts';
 
 /** How long the leave is held to act, and how long a hold let go takes to drain from full, seconds. */
 export const LEAVE_S = 1.5;
@@ -77,7 +77,6 @@ export class LeaveHold {
     warning: string | null = null,
   ): Node | null {
     if (!this.shown) return null;
-    const big = view.width >= 1500 && view.height >= 900;
     const refusal = this.refusal;
     // A place's article small inside the sentence: "Leave a chalk cut".
     const named = place.replace(/^(A|An|The) /, (article) => article.toLowerCase());
@@ -85,7 +84,7 @@ export class LeaveHold {
     const chip = refusal
       ? promptChip(refusal, null, boundCap('leave'))
       : promptChip('Return to ship', this.share, boundCap('leave'), under === '' ? null : under);
-    return { ...chip, id: PROMPT_ID, float: { to: 'screen', at: [0.5, 1], anchor: [0.5, 1], y: big ? -154 : -110 } };
+    return { ...chip, id: PROMPT_ID, float: promptFloat(view) };
   }
 
   private hush(): void {

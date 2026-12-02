@@ -6,6 +6,9 @@ import { drawn, fakeLink, fakePage, heard, settle } from './menuPagesForTests.ts
 import { Rebinding } from './rebinding.ts';
 import { GRASS, SHADOWS, grassShare, shadowsOn } from './graphicsChoices.ts';
 import { HELMET, helmetShown } from './gameplayChoices.ts';
+import { BATTERY_SAVER, BUTTONS, CAMERA, LEFT_HANDED, phoneChosen, pinchCamera, VIBRATION } from './phoneChoices.ts';
+import { PHONE_CAMERA } from '../player/phoneLook.ts';
+import { PHONE } from '../player/phone.ts';
 import { resolution, setResolution } from './renderScale.ts';
 import { SETTINGS_TABS, SWITCH, Settings, type SettingsTab, titleAddress } from './settingsPage.ts';
 import { masterVolume, setMasterVolume } from './uiSounds.ts';
@@ -139,6 +142,63 @@ test('Gameplay shows or hides the helmet, Shown unless chosen otherwise, and kee
     assert.match(page.shows(), /Helmet \| Hidden .* Hidden, everyone sees your head bare/);
   } finally {
     HELMET.set('shown');
+  }
+});
+
+test("on a phone Gameplay shows the phone's own choices under Phone, each kept as chosen; a computer's shows none", () => {
+  const computer = settingsAt('gameplay');
+  computer.frame();
+  assert.doesNotMatch(computer.shows(), /PHONE/);
+  const was = { ...PHONE };
+  PHONE.on = true;
+  try {
+    const page = settingsAt('gameplay', null, fakePage().page, { width: 390, height: 844 });
+    page.frame();
+    assert.match(
+      page.shows(),
+      /PHONE \| Vibration \| On .*Left-handed \| Off .*Camera \| Middle .*Buttons \| Normal .*Battery saver \| Off/,
+    );
+    page.click('phone-left-handed');
+    page.click('phone-left-handed:on');
+    page.click('phone-camera');
+    page.click('phone-camera:far');
+    page.click('phone-buttons');
+    page.click('phone-buttons:large');
+    page.click('phone-vibration');
+    page.click('phone-vibration:off');
+    page.click('phone-saver');
+    page.click('phone-saver:on');
+    phoneChosen();
+    assert.deepEqual([PHONE.left, PHONE.reach, PHONE.large, PHONE.buzz, PHONE.saver], [true, 11, true, false, true]);
+    assert.match(page.shows(), /Vibration \| Off .*Left-handed \| On .*Camera \| Far .*Buttons \| Large .*saver \| On/);
+  } finally {
+    VIBRATION.set('on');
+    LEFT_HANDED.set('off');
+    BUTTONS.set('normal');
+    BATTERY_SAVER.set('off');
+    CAMERA.set('middle');
+    phoneChosen();
+    Object.assign(PHONE, was);
+  }
+});
+
+test("on a phone Settings' Camera stands the step picked, though a pinch left it nearest that step already", () => {
+  const was = { ...PHONE };
+  PHONE.on = true;
+  try {
+    const page = settingsAt('gameplay', null, fakePage().page, { width: 390, height: 844 });
+    pinchCamera(PHONE_CAMERA.upright / 7.2);
+    phoneChosen();
+    page.frame();
+    assert.match(page.shows(), /Camera \| Near/, 'a pinch to 7.2 m shows Near');
+    page.click('phone-camera');
+    page.click('phone-camera:near');
+    phoneChosen();
+    assert.equal(PHONE.reach, 6, 'Near picked stands the camera at Near');
+  } finally {
+    CAMERA.set('middle');
+    phoneChosen();
+    Object.assign(PHONE, was);
   }
 });
 
@@ -393,4 +453,63 @@ test('online, Switch character stands beside Exit to Menu, held, leaving for the
   kept['noshores.characters.open'] = 'test';
   hold(page as unknown as ReturnType<typeof settingsAt>, SWITCH, 2);
   assert.equal(kept['noshores.characters.open'], 'test');
+});
+
+test('on a phone the dialogue waits for a tap, and Controls says so; a computer still clicks', () => {
+  const computer = settingsAt('controls');
+  computer.frame();
+  assert.match(computer.shows(), /Dialogue \| Click to continue/);
+  PHONE.on = true;
+  try {
+    const page = settingsAt('controls', null, fakePage().page, { width: 390, height: 844 });
+    page.frame();
+    assert.match(page.shows(), /Dialogue \| Tap to continue/);
+    assert.doesNotMatch(page.shows(), /Click/);
+  } finally {
+    PHONE.on = false;
+  }
+});
+
+test("on a phone Settings' lists are one width, their edges lined up down the panel, each with a drawn caret", () => {
+  const was = { ...PHONE };
+  PHONE.on = true;
+  try {
+    const page = settingsAt('gameplay', null, fakePage().page, { width: 390, height: 844 });
+    page.ui.thumbs = 44;
+    page.frame();
+    page.frame();
+    const boxes = ['helmet', 'phone-vibration', 'phone-left-handed', 'phone-camera', 'phone-buttons'].map((id) => {
+      const box = page.ui.boxOf(id);
+      assert.ok(box, `${id} laid`);
+      return box;
+    });
+    const [first] = boxes;
+    for (const box of boxes) assert.deepEqual([box.x, box.width], [first?.x, first?.width], 'one width, one edge');
+    assert.ok(!/\| v \|/.test(page.shows()) && !/ v$/.test(page.shows()), 'no letter v for a caret');
+  } finally {
+    Object.assign(PHONE, was);
+  }
+});
+
+test("on a phone Settings' tabs are one strip, each one width, the tab shown turned into view; exits at Account's foot", () => {
+  const was = { ...PHONE };
+  PHONE.on = true;
+  try {
+    const page = settingsAt('account', null, fakePage().page, { width: 358, height: 700 });
+    for (let frame = 0; frame < 4; frame++) page.frame();
+    const strip = page.ui.boxOf('settings-tabs');
+    const tabs = SETTINGS_TABS.map(({ id }) => page.ui.boxOf(`settings-${id}`));
+    assert.ok(strip && tabs.every(Boolean));
+    assert.equal(new Set(tabs.map((box) => box?.width)).size, 1, 'one width');
+    assert.equal(new Set(tabs.map((box) => box?.y)).size, 1, 'one row');
+    const shown = page.ui.boxOf('settings-account');
+    assert.ok(shown && shown.x >= strip.x && shown.x + shown.width <= strip.x + strip.width, 'Account in view');
+    const [exit, panel] = [page.ui.boxOf('settings-exit-menu'), page.ui.boxOf('settings-list')];
+    assert.ok(exit && panel && exit.y >= strip.y + strip.height + 40, 'Exit to Menu apart, in the panel');
+    page.click('settings-graphics');
+    page.frame();
+    assert.equal(page.ui.boxOf('settings-exit-menu'), null, 'no exit beside another tab');
+  } finally {
+    Object.assign(PHONE, was);
+  }
 });

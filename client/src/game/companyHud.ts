@@ -6,6 +6,12 @@
 
 import type { AccountLink, Roster } from '../network/accounts.ts';
 import type { Child, Node } from '../ui/node.ts';
+import type { Interface } from '../ui/ui.ts';
+import { PHONE } from '../player/phone.ts';
+import { GAP } from '../player/phoneLayout.ts';
+import { stickZoneOf } from '../player/touch.ts';
+import { phoneSide, vitalsDepth } from '../combat/hudLayout.ts';
+import { CARD_GLASS, CARD_LINE } from './noticeCard.ts';
 import { COMPANY_TOP } from '../plus/barFrame.ts';
 import { emblemOf } from '../plus/emblemArt.ts';
 import { ACCOUNT_CHANGED, ROSTER_HEARD } from './gearScreen.ts';
@@ -26,9 +32,14 @@ export function ofCompany(): (name: string) => boolean {
   return (name) => name !== '' && names.has(name.toLowerCase());
 }
 
-/** A nameplate's size, its emblem drawn at twice its cells. */
+/** A nameplate's size, its emblem drawn at twice its cells; a phone's compact plate's, its emblem at its cells. */
 const PLATE_WIDTH = 240;
 const PLATE_HEIGHT = 48;
+const COMPACT = { width: 168, height: 28, gap: 4 } as const;
+/** The room kept under a phone's plates held upright for a toast's card, CSS px. */
+const TOAST_ROOM = 48;
+/** The pieces of the HUD a phone's plates stand under: the compass's column held upright, the vitals sideways. */
+const OVER_PLATES = ['fight-compass', 'hud:compass', 'fight-banner', 'fight-boss', 'fight-target', 'fight-call'];
 
 export class CompanyHud {
   private roster: Roster | null = null;
@@ -62,9 +73,10 @@ export class CompanyHud {
     });
   }
 
-  /** The company this frame, at the top left; lower while the fight's vitals hold the top (`fighting`). */
-  node(fighting: boolean): Child {
-    return companyNode(this.roster, fighting);
+  /** The company this frame, at the top left; lower while the fight's vitals hold the top (`fighting`); on a phone as
+   *  `ui` last laid its HUD (`phoneCompany`). */
+  node(fighting: boolean, ui: Interface | null = null): Child {
+    return PHONE.on && ui ? phoneCompany(this.roster, ui) : companyNode(this.roster, fighting);
   }
 }
 
@@ -116,7 +128,7 @@ export function companyNode(roster: Roster | null, fighting = false): Child {
   return {
     direction: 'column',
     gap: 4,
-    float: { to: 'screen', x: 28, y: fighting ? 140 : COMPANY_TOP, z: 18 },
+    float: { to: 'safe', x: 28, y: fighting ? 140 : COMPANY_TOP, z: 18 },
     children: [
       ...plates,
       invite && {
@@ -125,5 +137,51 @@ export function companyNode(roster: Roster | null, fighting = false): Child {
         children: [words(`${invite.name} invites you to their company: answer in Social.`, 1, INK.answer)],
       },
     ],
+  };
+}
+
+/** A phone's company (`CompanyHud.node`): each other member as a compact plate (their emblem and name, the leader's
+ *  edge in brass) at the left, under the vitals held sideways and under the compass's column upright, as many as fit
+ *  over the stick's zone; they take no fingers. An invite waiting is said in Social only. */
+export function phoneCompany(roster: Roster | null, ui: Interface): Child {
+  if (!roster?.me) return null;
+  const own = roster.me.name;
+  const members = (roster.company?.members ?? []).filter((member) => member.name !== own);
+  if (members.length === 0) return null;
+  const { width, height } = ui.size;
+  const upright = height >= width;
+  const over = upright
+    ? Math.max(
+        vitalsDepth(false),
+        ...OVER_PLATES.map((id) => ui.boxOf(id)).map((box) => (box ? box.y + box.height : 0)),
+      )
+    : vitalsDepth(false);
+  const top = over + GAP;
+  const zone = stickZoneOf(width, height);
+  // A toast's room kept under them upright, where the toasts stand: a toast says what is happening now.
+  const room = zone.y - GAP - top - (upright ? TOAST_ROOM : 0);
+  const fits = Math.max(0, Math.floor((room + COMPACT.gap) / (COMPACT.height + COMPACT.gap)));
+  if (fits === 0) return null;
+  const across = Math.min(COMPACT.width, Math.floor(width / 2 - phoneSide() - GAP));
+  return {
+    id: 'hud:company',
+    direction: 'column',
+    gap: COMPACT.gap,
+    through: true,
+    // At the left for either hand, under the vitals, which hold the top left either way.
+    float: { to: 'screen', x: phoneSide(), y: top, z: 18 },
+    children: members.slice(0, fits).map((member): Node => ({
+      width: across,
+      height: COMPACT.height,
+      gap: 6,
+      alignY: 'center',
+      padding: [0, 8, 0, 2],
+      fill: CARD_GLASS,
+      outline: { width: 1, colour: roster.company?.leader === member.name ? '#f3cf6a' : CARD_LINE },
+      children: [
+        emblemNode(emblemOf(member.emblem), 'sign', 24, 24, 24),
+        { width: 'grow', clip: true, children: [words(member.name, 1, INK.word, { edge: 'shadow' })] },
+      ],
+    })),
   };
 }

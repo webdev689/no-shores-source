@@ -5,7 +5,7 @@
 // the interface given it on every frame (1/60 s), so it keeps its state across them, as menuShot keeps its layer in a
 // WeakMap; `events` are heard on frame `at`, or an event's own `at`, each at its place or, with `on`, at the middle
 // of the node of that id. With "call": true, it awaits `build(...args)` for a PNG's data URL. "before" names an export
-// awaited first, given "beforeArgs". The page asks for reduced motion unless `motion` is true.
+// awaited first, given "beforeArgs". Motion is reduced unless `motion`; "thumbs": 44 lays presses as on a phone.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { createRequire } from 'node:module';
@@ -65,12 +65,12 @@ try {
     // One shot failing is printed and the rest are still drawn.
     try {
       const url = await page.evaluate(
-        async ({ module, build, call, before, beforeArgs, args, view, events, frames, at }) => {
+        async ({ module, build, call, before, beforeArgs, args, view, events, frames, at, thumbs }) => {
           const made = await import(module);
           if (before) await made[before](...beforeArgs);
           if (call) return made[build](...args);
           const { shot } = await import('/src/ui/shot.ts');
-          return shot(made[build], view, { events, frames, at });
+          return shot(made[build], view, { events, frames, at, thumbs });
         },
         {
           module: one.module,
@@ -83,6 +83,7 @@ try {
           events: one.events ?? [],
           frames: one.frames ?? asked.frames ?? 9,
           at: one.at ?? 1,
+          thumbs: one.thumbs ?? asked.thumbs ?? 0,
         },
       );
       mkdirSync(dirname(one.out), { recursive: true });

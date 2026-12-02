@@ -380,3 +380,22 @@ export function momentWords(
   if (event.kind === BREACH_EVENT.unwritten) return cause ? 'The company is unwritten.' : null;
   return event.kind === BREACH_EVENT.seen ? `A Watcher saw ${nameOf(Math.round(event.amount))}.` : null;
 }
+
+/** The run's banner while an encounter's line stands (`lately`): its teaching as it begins, in the objective while it
+ *  runs; its won line once won, in the won tone, under its own name. As it is otherwise. */
+export function lateBanner(
+  plan: BreachPlan,
+  banner: Banner,
+  seen: BreachSeen,
+  lately: { readonly won: boolean; readonly encounter: number } | null,
+): Banner {
+  if (!lately) return banner;
+  if (lately.won)
+    return {
+      ...banner,
+      tone: 'won',
+      title: encounterName(plan, lately.encounter),
+      objective: wonWords(lately.encounter),
+    };
+  return seen.encounter === lately.encounter ? { ...banner, objective: teachingWords(lately.encounter) } : banner;
+}

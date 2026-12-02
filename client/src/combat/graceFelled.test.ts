@@ -9,7 +9,7 @@ import type { FighterView } from '../rules/fighters.ts';
 import type { MovementRules } from '../rules/movementRules.ts';
 import { Fighting } from './fighting.ts';
 import { FADE_S, GraceFelled, STRIKE_S } from './graceFelled.ts';
-import { allOf, fakeInterface, laidOf, wordsIn } from './nodes.test.ts';
+import { allOf, fakeInterface, fakeRenderer, laidOf, wordsIn } from './nodes.test.ts';
 import type { MarkedFoe } from './foePlate.ts';
 import { Hud, type HudFrame } from './hud.ts';
 import { withMotionReduced } from './page.test.ts';
@@ -22,6 +22,8 @@ const compiled = new WebAssembly.Module(
   }),
 );
 const TICK = 1 / 60;
+/** The stand-in face the tests lay words in (`laidOf`), which Grace Felled measures its words in too. */
+const FACE = fakeRenderer().face;
 /** A swordsman (crates/foes/src/roster.rs): three at once wear a guard faster than it mends between their blows. */
 const SWORDSMAN = { type: 2, rank: 2 };
 
@@ -82,7 +84,7 @@ test('Grace Felled strikes in from a size larger, stands while the player is Fel
       shown.update(view, TICK);
       vitals.update(view, TICK, false);
       sizes.push(shown.shown.size);
-      words.push(shown.nodes(1280, 1).flatMap((node) => wordsIn(node)));
+      words.push(shown.nodes(1280, 1, FACE).flatMap((node) => wordsIn(node)));
     }
     assert.deepEqual(said, ['Grace felled'], 'said once, as it strikes');
     assert.deepEqual(words[fellAt - 1], [], 'nothing before the fell');
@@ -92,7 +94,7 @@ test('Grace Felled strikes in from a size larger, stands while the player is Fel
     assert.deepEqual(words[stoodAt - 1], ['GRACE FELLED'], 'standing while the player is Felled');
     const faded = stoodAt + Math.ceil(FADE_S / TICK) + 1;
     assert.deepEqual(words[faded], [], 'gone within 0.3 s of standing again');
-    assert.ok(shown.nodes(1280, 1).length === 0);
+    assert.ok(shown.nodes(1280, 1, FACE).length === 0);
   } finally {
     page.document = was;
   }
@@ -102,7 +104,7 @@ test("Grace Felled's rules give way to its words in a narrow view, and stand who
   const shown = new GraceFelled();
   shown.update(views[fellAt] as FighterView, TICK);
   const spans = (width: number) => {
-    const [band] = shown.nodes(width, 1);
+    const [band] = shown.nodes(width, 1, FACE);
     assert.ok(band);
     return laidOf(band, width, 720)
       .filter((each) => each.node !== band)
@@ -110,6 +112,11 @@ test("Grace Felled's rules give way to its words in a narrow view, and stand who
   };
   // The Test Ground's view between its panels, as the words strike in at their larger size.
   for (const [left, right] of spans(692)) assert.ok(left >= 0 && right <= 692, `${left}..${right} in 692`);
+  // A phone's views, upright and sideways, as the words strike in.
+  for (const width of [360, 390, 844])
+    for (const [left, right] of spans(width)) assert.ok(left >= 0 && right <= width, `${left}..${right} in ${width}`);
+  // Upright on a phone the rules leave no brass points standing alone at the band's ends.
+  assert.equal(spans(390).length, 1, 'the words alone at 390');
   const [rule] = spans(1280);
   assert.equal((rule?.[1] ?? 0) - (rule?.[0] ?? 0), 150, 'whole in a wide view');
 });
@@ -119,7 +126,7 @@ test('a fell left under way (foot or the place left) shows nothing on coming bac
   shown.update(views[fellAt] as FighterView, TICK);
   shown.forget();
   shown.update(views[stoodAt] as FighterView, TICK);
-  assert.deepEqual(shown.nodes(1280, 1), []);
+  assert.deepEqual(shown.nodes(1280, 1, FACE), []);
 });
 
 test('as the player is Felled the Grace bar breaks into pieces, says Felled beside it, and fills again as it ends', () => {
@@ -146,7 +153,7 @@ test('with motion reduced, Grace Felled neither strikes in nor flashes the viewâ
     const shown = new GraceFelled();
     for (const view of views.slice(0, fellAt + 1)) shown.update(view, TICK);
     assert.deepEqual([shown.shown.size, shown.shown.edge], [3, 0]);
-    assert.equal(shown.nodes(1280, 1).length, 1, 'the band alone, no edge');
+    assert.equal(shown.nodes(1280, 1, FACE).length, 1, 'the band alone, no edge');
   });
 });
 

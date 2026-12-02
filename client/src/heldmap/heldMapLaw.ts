@@ -2,6 +2,7 @@
 // lowered, and the view of the world on the parchment panned, zoomed and picked. Nothing here draws; the held map's
 // view does.
 
+import { PHONE_INSET } from '../ui/safeArea.ts';
 import type { Difficulty } from './heldMap.ts';
 
 /** The voyage card's difficulties, easiest first. */
@@ -49,12 +50,25 @@ export interface Rect {
   readonly height: number;
 }
 
-/** The painting's rectangle on a screen and the map's within its parchment, the parchment fitted first. */
-export function stageOf(viewport: { readonly width: number; readonly height: number }): {
+/** The parchment on a phone held upright: at least nearly the screen's width, and its torn sides kept a window's
+ *  inset (`PHONE_INSET`) inside the view's edges. */
+const UPRIGHT = { width: 0.98, margin: PHONE_INSET } as const;
+
+/** Where a held map's parchment stands down the view on a phone held upright, CSS pixels (`mapBand`): from under its
+ *  top buttons to over the thumbs' controls, past the top of the stick's zone. */
+export interface Band {
+  readonly head: number;
+  readonly foot: number;
+}
+
+/** The painting's rectangle on a screen and the map's within its parchment, the parchment fitted first; on a phone
+ *  held upright, its parchment over the `band` the phone gives it (`uprightStage`). */
+export function stageOf(viewport: { readonly width: number; readonly height: number; readonly band?: Band | null }): {
   readonly sprite: Rect;
   readonly ink: Rect;
 } {
-  const { width: screenW, height: screenH } = viewport;
+  const { width: screenW, height: screenH, band } = viewport;
+  if (band) return uprightStage(screenW, band);
   const [sheetW, sheetH] = [SHEET.x1 - SHEET.x0, SHEET.y1 - SHEET.y0];
   const aspect = SPRITE.height / SPRITE.width;
   const head = Math.max(FIT.head * screenH, FIT.headPx);
@@ -78,6 +92,34 @@ export function stageOf(viewport: { readonly width: number; readonly height: num
       x: sprite.x + SHEET.x0 * width + insetX,
       y: sprite.y + SHEET.y0 * height + insetY,
       width: sheetW * width - 2 * insetX,
+      height: sheetH * height - 2 * insetY,
+    },
+  };
+}
+
+/** The stage on a phone held upright: the parchment as tall as its `band` between the top buttons and the stick's zone,
+ *  and as wide as the view lets, its torn sides on the view (the painting narrowed to fit), the map within them. */
+function uprightStage(screenW: number, { head, foot }: Band): { readonly sprite: Rect; readonly ink: Rect } {
+  const [sheetW, sheetH] = [SHEET.x1 - SHEET.x0, SHEET.y1 - SHEET.y0];
+  // Never smaller than the parchment across the view, for a view wider than it is tall.
+  const height = Math.max(
+    1,
+    (foot - head) / sheetH,
+    (UPRIGHT.width * screenW) / sheetW / (SPRITE.width / SPRITE.height),
+  );
+  // Narrowed where it would be wider than the view, so its torn sides stand whole on it, a margin in: the sheet held
+  // whole, not too close.
+  const width = Math.min((height * SPRITE.width) / SPRITE.height, (screenW - 2 * UPRIGHT.margin) / sheetW);
+  // The sheet, not the painting, in the view's middle.
+  const sprite = { x: screenW / 2 - ((SHEET.x0 + SHEET.x1) / 2) * width, y: head - SHEET.y0 * height, width, height };
+  const insetX = INK_INSET * sheetW * width;
+  const insetY = INK_INSET * sheetH * height;
+  return {
+    sprite,
+    ink: {
+      x: sprite.x + SHEET.x0 * width + insetX,
+      y: head + insetY,
+      width: Math.max(1, sheetW * width - 2 * insetX),
       height: sheetH * height - 2 * insetY,
     },
   };

@@ -2,6 +2,7 @@
 // prompt breathing until the player presses its key, once a cast would do something: Arc Lash once a foe stands in
 // its cone and reach, Quicken and Tempest's release once foes are near. Each is ticked once cast, read from its charge
 // spent.
+import { PHONE } from '../../player/phone.ts';
 import arts from '../../../../content/arts/arts.json' with { type: 'json' };
 import type { AbilityState } from '../../combat/abilityBar.ts';
 import { UNABLE } from '../../combat/casting.ts';
@@ -30,6 +31,8 @@ const NEAR_M = tenet('quicken')?.radius ?? 12;
 /** What the frozen fight asks of the player for `spell`, naming its key as bound now on the keys or the pad. */
 export const castPrompt = (spell: Spell): string => {
   const { key, name } = ABILITIES[spell];
+  // A phone casts by its drawn button, which shows the spell: the prompt names the deed alone.
+  if (PHONE.on) return spell === 'tempest' ? `Release ${name}` : `Cast ${name}`;
   return spell === 'tempest' ? `Press ${askedKey(key)} to release ${name}` : `Press ${askedKey(key)} to cast ${name}`;
 };
 

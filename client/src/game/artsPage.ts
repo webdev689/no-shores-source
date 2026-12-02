@@ -21,6 +21,7 @@ import { emblemOf } from '../plus/emblemArt.ts';
 import { cardNode } from './gearCard.ts';
 import { INK, elementNode, emblemNode, focusRing, svgNode, words } from './gearNodes.ts';
 import type { MenuContext } from './menuPage.ts';
+import { PHONE_VIEW } from './gearShell.ts';
 import { play } from './uiSounds.ts';
 
 export { ARTS_HINTS };
@@ -54,7 +55,7 @@ function diamondRing(size: number, colour: string): Node {
     `<polygon points="${points(size / 2 + 1.6)}" fill="none" stroke="${colour}" stroke-width="2.8"/></svg>`;
   return {
     ...svgNode(`diamond ring ${size} ${colour}`, svg, whole),
-    float: { to: 'parent', anchor: [0.5, 0.5], at: [0.5, 0.5] },
+    float: { to: 'parent', clipped: true, anchor: [0.5, 0.5], at: [0.5, 0.5] },
   };
 }
 
@@ -202,7 +203,7 @@ function picksNode(context: MenuContext, look: ArtLook, ask: ArtsState['ask']): 
               ui.focused(id) && ui.keyFocused && diamondRing(size, '#f2efe6'),
               !earned && {
                 ...svgNode(`lock ${each.element}`, mapSvg(LOCK_MAP, each.element), 20, 24),
-                float: { to: 'parent', anchor: [0.5, 0.5], at: [0.5, 0.5] },
+                float: { to: 'parent', clipped: true, anchor: [0.5, 0.5], at: [0.5, 0.5] },
               },
             ],
           },
@@ -302,6 +303,8 @@ export function artsPage(context: MenuContext, state: ArtsState): Node {
   // Another Art worn since the screen opened: the screen flashes in its colour, five steps fading.
   const flash = !still && opened - emblemAge > 0.05 && emblemAge < 0.3 ? 0.35 * (1 - stepped(emblemAge, 0.3, 5)) : 0;
   const [top, side, bottom] = look.padding;
+  const narrow = room.width < PHONE_VIEW.width;
+  const phone = narrow || view.height < PHONE_VIEW.height;
   const cell = look.wide ? 6 : 4;
   const [cols, rows] = [Math.ceil(room.width / cell), Math.ceil(room.height / cell)];
   const line = ui.boxOf('arts-line');
@@ -329,7 +332,16 @@ export function artsPage(context: MenuContext, state: ArtsState): Node {
             height: room.height,
             padding: [top, side, bottom, side],
             gap: 44,
-            children: [sideOf(context, art, look, state.ask), artsRows(context, art, look, state, opened)],
+            // On a phone the screen scrolls, upright the Art over its rows.
+            ...(phone && { id: 'arts-scroll', scroll: true, direction: 'column', alignX: 'center' }),
+            children: [
+              {
+                gap: 44,
+                direction: narrow ? 'column' : 'row',
+                alignX: 'center',
+                children: [sideOf(context, art, look, state.ask), artsRows(context, art, look, state, opened)],
+              },
+            ],
           },
         ],
       },

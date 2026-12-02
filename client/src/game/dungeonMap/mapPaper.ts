@@ -1,6 +1,7 @@
 // What the interface lays over the inked dungeon on the held parchment: its name, the storey looked at, the chests
 // found, each mark (the player's caret, the company's, the way in's staff, the portal, the stairs) and the name of the
 // one under the pointer; a mark the gauntlets hold over is not laid. No key's tip is written on the paper.
+import { PHONE } from '../../player/phone.ts';
 import type { Child, Node } from '../../ui/node.ts';
 import type { MapShown, PaperMark } from './dungeonMap.ts';
 import { INK as INKED } from './mapInk.ts';
@@ -78,7 +79,12 @@ export function paperNode(
       },
       mark.name !== null && {
         through: true,
-        float: { to: 'screen', anchor: [0, 1], x: x + MARK_PX / 2 + 2, y: y - MARK_PX / 2 },
+        // Kept on the view; and on a phone's narrow parchment, at the mark's left in the paper's right half, so it
+        // stays on the paper.
+        float:
+          PHONE.on && mark.x > paper.width / 2
+            ? { to: 'screen', anchor: [1, 1], x: x - MARK_PX / 2 - 2, y: y - MARK_PX / 2, kept: true }
+            : { to: 'screen', anchor: [0, 1], x: x + MARK_PX / 2 + 2, y: y - MARK_PX / 2, kept: true },
         children: [words(mark.name)],
       },
     ];
@@ -106,8 +112,14 @@ export function paperNode(
         through: true,
         direction: 'column',
         gap: 4,
+        // As wide as the paper leaves, a long name wrapping on a phone's narrow parchment.
+        maxWidth: Math.max(1, Math.round(paper.width - 48)),
         float: { to: 'screen', x: Math.round(paper.x + 24), y: Math.round(paper.y + 20) },
-        children: [words(name, 2), storeyLine ? words(storeyLine) : null, chests ? words(chests) : null],
+        children: [
+          { text: { words: name, size: 2, colour: INK } },
+          storeyLine ? words(storeyLine) : null,
+          chests ? words(chests) : null,
+        ],
       },
       north,
       ...marks,

@@ -47,6 +47,9 @@ interface TextUpdate extends Event {
 }
 type EditingCanvas = HTMLCanvasElement & { editContext: EditContextLike | null };
 
+/** A finger's own number, for a touch's events: the interface follows one finger of several (`fingers.ts`). */
+const fingerOf = (event: PointerEvent) => (event.pointerType === 'touch' ? { finger: event.pointerId } : {});
+
 /** What the interface hears the page's input through: on the page, its own listeners on the canvas (`CanvasEvents`);
  *  in the game's worker, what the page sends it. */
 export interface PageEvents {
@@ -86,6 +89,9 @@ export class CanvasEvents implements PageEvents {
   /** The look the interface asked for, whether a mouse button is down over the canvas, and the look worn. */
   private asked = '';
   private pressing = false;
+  /** Whether the last press to go down on the canvas was a finger's, which a page hidden lets go (a mouse's is the
+   *  computer's own, kept as it was). */
+  private fingerDown = false;
   private worn = '';
 
   constructor(canvas: HTMLCanvasElement) {
@@ -107,7 +113,8 @@ export class CanvasEvents implements PageEvents {
         if (locked()) return;
         const nowhere = event.movementX === 0 && event.movementY === 0;
         const still = nowhere || (performance.now() - this.lockedAt) / 1000 < LOCK_GRACE_S;
-        this.events.push({ kind: 'pointer', ...(this.pointer = placed(event)), ...(still && { still }) });
+        const pointer = { kind: 'pointer', ...(this.pointer = placed(event)), ...(still && { still }) } as const;
+        this.events.push({ ...pointer, ...fingerOf(event) });
       },
       first,
     );
@@ -121,9 +128,17 @@ export class CanvasEvents implements PageEvents {
         if (!locked()) {
           const touch = event.pointerType === 'touch' || event.pointerType === 'pen';
           const where = (this.pointer = placed(event));
-          this.events.push({ kind: 'down', ...where, button: event.button, touch, shift: event.shiftKey });
+          this.events.push({
+            kind: 'down',
+            ...where,
+            button: event.button,
+            touch,
+            shift: event.shiftKey,
+            ...fingerOf(event),
+          });
           // The gauntlet's press shows at once, with no frame of the game between.
           this.pressing = !touch;
+          this.fingerDown = touch;
           this.wear();
         }
       },
@@ -132,7 +147,7 @@ export class CanvasEvents implements PageEvents {
     addEventListener(
       'pointerup',
       (event) => {
-        if (!locked()) this.events.push({ kind: 'up', ...placed(event), button: event.button });
+        if (!locked()) this.events.push({ kind: 'up', ...placed(event), button: event.button, ...fingerOf(event) });
         this.pressing = false;
         this.wear();
       },
@@ -140,13 +155,23 @@ export class CanvasEvents implements PageEvents {
     );
     addEventListener(
       'pointercancel',
-      () => {
-        this.events.push({ kind: 'cancel' });
+      (event) => {
+        this.events.push({ kind: 'cancel', ...fingerOf(event) });
         this.pressing = false;
         this.wear();
       },
       first,
     );
+    // A phone put away hides the page and may never send a finger's lift: what a finger held on the interface is let
+    // go.
+    if (typeof document !== 'undefined' && 'addEventListener' in document)
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden || !this.fingerDown) return;
+        this.fingerDown = false;
+        this.events.push({ kind: 'cancel' });
+        this.pressing = false;
+        this.wear();
+      });
     canvas.addEventListener('wheel', (event) => {
       if (!locked()) this.events.push({ kind: 'wheel', ...placed(event), dy: event.deltaY });
     });

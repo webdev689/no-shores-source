@@ -71,10 +71,11 @@ export interface Picture {
   readonly dye?: number;
 }
 
-/** A node lifted out of its parent's flow and set against its parent or the screen: its own point at `anchor` (0 to
- *  1 across and down) put on the target's point at `at`, moved by `x`, `y`; drawn and hit over lower `z`. */
+/** A node lifted out of its parent's flow and set against its parent, the screen, or the screen's safe area (`safe`:
+ *  inside a phone's notch, rounded corners and home bar; the screen elsewhere): its own point at `anchor` (0 to 1
+ *  across and down) put on the target's point at `at`, moved by `x`, `y`; drawn and hit over lower `z`. */
 export interface Float {
-  readonly to?: 'parent' | 'screen';
+  readonly to?: 'parent' | 'screen' | 'safe';
   readonly anchor?: readonly [number, number];
   readonly at?: readonly [number, number];
   readonly x?: number;
@@ -130,8 +131,9 @@ export interface Node {
   /** Drawn moved by this much, its room left where it was, as CSS's `transform: translate` does. */
   readonly offset?: readonly [number, number];
   readonly clip?: boolean;
-  /** Its children scroll up and down inside it, clipped. */
-  readonly scroll?: boolean;
+  /** Its children scroll up and down inside it, clipped; with 'across', a row's scroll from side to side (a phone's
+   *  strip of tabs, a finger dragging it). */
+  readonly scroll?: boolean | 'across';
   readonly float?: Float;
   /** Pressed by the pointer, Enter, Space or the pad's A; focusable. */
   readonly press?: boolean;
@@ -144,6 +146,9 @@ export interface Node {
   readonly keys?: readonly string[];
   /** Takes the pointer even with nothing to press, so a click on it does not fall through to the world. */
   readonly solid?: boolean;
+  /** A press that may stand narrower than a thumb's least on a phone (`LayoutContext.thumbs`), never shorter: a key of
+   *  the drawn keys, ten of which share a phone's row. */
+  readonly narrow?: boolean;
   /** Lets the pointer through, it and all it holds, to what lies under it, as words laid over the world do: nothing
    *  in it is pressed, hovered or scrolled. */
   readonly through?: boolean;
