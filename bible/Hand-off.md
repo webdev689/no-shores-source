@@ -22,7 +22,6 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - Draft #348 The three Animas roam with their casters: Tempest hovers and aims, the Sunwell walks, the Shadow Lashes
   crack
 - #349 Record how a phone plays: a thumb stick, a tap to swing and a swipe to dodge
-- #351 Record the owner's weapon stat tiers and their 72 picks
 - #355 Hand-off: #353 merged; the nightly's Rust sweep fails on main since #351
 
 ## Built
