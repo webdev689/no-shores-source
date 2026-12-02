@@ -5,6 +5,7 @@
 // each heap across the way clearing as the wave holding it falls; at its end the camera drives forward to Captain
 // Brannoc Thule, his nameplate struck in as he cries out, and the arena closes on a fight one on one that cannot be
 // won. It ends as the run says, the player felled or overpowered, and the screen fades out on it.
+import { PHONE } from '../../player/phone.ts';
 import { Cues } from '../../cinema/cues.ts';
 import type { AbilityState } from '../../combat/abilityBar.ts';
 import { EVENT } from '../../combat/cues.ts';
@@ -55,8 +56,8 @@ const REHUNT_S = 1;
 /** How long the screen takes to fade out on the fight's end, seconds. */
 const END_S = SCENE.outS;
 /** What the frozen fight asks of the player, naming the key as bound now on the keys or the pad. */
-const asked = (lesson: 'parry' | 'dodge'): string =>
-  lesson === 'parry' ? `Press ${askedKey('guard')} to parry` : `Press ${askedKey('dodge')} to dodge`;
+export const asked = (lesson: 'parry' | 'dodge'): string =>
+  `${PHONE.on ? '' : 'Press '}${askedKey(lesson === 'parry' ? 'guard' : 'dodge')} to ${lesson}`;
 /** The wreck's fight as the music hears it from the foot's `heard`: no foe of `thule`'s rank or over but him, once he
  *  is `heard`; the player dead only once the fight is `beaten`, so his score's end plays then. A death before him is
  *  not heard: the player rises at the last checkpoint in seconds, and the Boarding plays on. */

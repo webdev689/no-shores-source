@@ -39,9 +39,23 @@ const median = (values: readonly number[]): number => {
   return sorted[Math.floor(sorted.length / 2)] ?? 0;
 };
 
+/** On a phone, the most device pixels a CSS pixel Auto starts the scene at, each way: a phone's screen of three to a
+ *  CSS pixel is drawn at two at first, its slighter GPU then raised by Auto where it keeps up. */
+const PHONE_START_RATIO = 2;
+
+/** The tier Auto starts at: the first on a computer; on a phone (`phone`) with `pixelRatio` device pixels a CSS
+ *  pixel, the largest whose scene is at most PHONE_START_RATIO of them each way. */
+export function autoStart(phone: boolean, pixelRatio: number): number {
+  if (!phone) return 0;
+  const share = Math.min(1, PHONE_START_RATIO / Math.max(1, pixelRatio));
+  // A share rounded to two places in SCALES, as 0.67 is two thirds, counts as reaching it.
+  const tier = SCALES.findIndex((scale) => scale <= share + 0.005);
+  return tier < 0 ? SCALES.length - 1 : tier;
+}
+
 export class AutoScale {
   /** The tier drawn now, an index into SCALES. */
-  tier = 0;
+  tier: number;
   /** The display's frame interval, milliseconds, once a window has been heard. */
   refreshMs: number | null = null;
   private intervals: number[] = [];
@@ -60,9 +74,21 @@ export class AutoScale {
   private heldUntil = -Infinity;
   private holdS: number = AUTO.heldS;
 
+  /** The tier it started at, above which it never raises the resolution while the battery is saved. */
+  private readonly start: number;
+  /** Whether the frames heard last were the battery saver's: without the GPU's clock a frame drawn every other beat
+   *  looks quick enough to raise the resolution, which would spend what the saver saves. */
+  private saving = false;
+
+  /** Starts at tier `start` (`autoStart`). */
+  constructor(start = 0) {
+    [this.tier, this.start] = [start, start];
+  }
+
   /** Hears a frame `intervalMs` after the last and the GPU's totals for the frames whose times came back since (null
-   *  without its clock); answers the tier to draw. */
-  hear(intervalMs: number, gpuMs: readonly number[] | null): number {
+   *  without its clock), drawn under the battery saver or not (`saving`); answers the tier to draw. */
+  hear(intervalMs: number, gpuMs: readonly number[] | null, saving = false): number {
+    this.saving = saving;
     if (intervalMs <= 0) return this.tier;
     this.intervals.push(intervalMs);
     for (const took of gpuMs ?? []) this.gpu.push(took);
@@ -106,7 +132,7 @@ export class AutoScale {
       this.settling = true;
       if (!clocked) this.trial = interval;
       if (this.clock - this.raisedAt < AUTO.undoneS) this.waitS = Math.min(AUTO.upMostS, this.waitS * 2);
-    } else if (under && this.tier > 0) {
+    } else if (under && this.tier > 0 && !(this.saving && this.tier <= this.start)) {
       this.underS += seconds;
       if (this.underS < this.waitS) return;
       this.tier--;

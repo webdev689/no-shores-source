@@ -38,7 +38,7 @@ import { BINDS } from '../../player/input.ts';
 import { type Notice, notify } from '../obtained.ts';
 import { buyAt, goalNodes, talkAt, trackedOf, underWay, walked } from './questBook.ts';
 import { activeOf } from './activeQuest.ts';
-import { lessonKeys } from './lessons.ts';
+import { lessonAsks, lessonKeys } from './lessons.ts';
 import { artIcon } from './questNews.ts';
 import { FIGURE_MOVES, FigureGlides, questActors, wardPlate } from './questFigures.ts';
 import { type Chart, type Guide, type Standing, guideOf } from './waypoint.ts';
@@ -287,7 +287,13 @@ export class Quests {
       steps: tracked.steps.map((step, index) => {
         const goal = goals[index];
         const keys = goal && !step.done ? lessonKeys(goal, BINDS.device, BINDS.now) : [];
-        return { ...step, ...(notes[index] ? { note: notes[index] } : {}), ...(keys.length > 0 ? { keys } : {}) };
+        const asks = goal && !step.done ? lessonAsks(goal) : undefined;
+        return {
+          ...step,
+          ...(notes[index] ? { note: notes[index] } : {}),
+          ...(keys.length > 0 ? { keys } : {}),
+          ...(asks && { asks }),
+        };
       }),
     };
   }

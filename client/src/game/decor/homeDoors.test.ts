@@ -7,6 +7,7 @@ import { CONFIRM_WITHIN_MS, homeUseAt, homesSeen } from './homeDoors.ts';
 import { dwellingTrips } from './dwellingTrips.ts';
 import { DwellingHere, standIn } from './dwellingHere.ts';
 import { decoratedIn } from './decorated.ts';
+import { tapsOn } from '../phoneRig.test.ts';
 
 const DOOR: HomeDoor = { key: 'west-2', door: [100, 50], stand: [101.2, 50], facing: -Math.PI / 2 };
 const OTHER: HomeDoor = { key: 'west-3', door: [100, 58], stand: [101.2, 58], facing: -Math.PI / 2 };
@@ -43,6 +44,8 @@ test("a home's door offers it bought for its price, and a second press soon afte
   assert.equal(homeUseAt(NODE, 110, 50, enter, 0), null, 'away from every door');
   const first = homeUseAt(NODE, 101, 50.3, enter, 1_000);
   assert.equal(first?.words, 'Buy this home · 12,000 Aurem');
+  assert.deepEqual(first?.at, DOOR.door, 'on a phone a tap on the door uses it');
+  assert.ok(tapsOn(first, [DOOR.door[0], DOOR.door[1]], [101, 50.3]).thing);
   first?.run();
   const second = homeUseAt(NODE, 101, 50.3, enter, Date.now());
   assert.equal(second?.words, 'Press again to buy this home for 12,000 Aurem');

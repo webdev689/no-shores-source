@@ -2,6 +2,7 @@
 // sea fight (SeaCombat, the World Editor's aim, lay, effects and panel) on the land worker's fight door. The rules
 // sail every ship as a Sloop; the player's is drawn as the Brig, and every ship is posed on the swell the story
 // hands it (a storm's, maybe), for the drawing only.
+import type { BindId } from '../../player/binds.ts';
 import type { InputFrame } from '../../player/input.ts';
 import type { FightSource } from '../../editor/fighting.ts';
 import type { SeaFightModel } from '../../plus/seaFight.ts';
@@ -340,6 +341,16 @@ export class StoryFight {
 
   holdFire(): void {
     this.combat.holdFire();
+  }
+
+  /** One of the fight's controls pressed or let go, as a phone's buttons press them (SeaCombat.act). */
+  act(id: BindId, down: boolean): void {
+    this.combat.act(id, down);
+  }
+
+  /** The shot the guns are loaded with, by its kind. */
+  get load(): string {
+    return this.answered.latest.player.guns.load;
   }
 
   wheel(steps: number): void {

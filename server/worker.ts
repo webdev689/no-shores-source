@@ -96,6 +96,9 @@ export class RoomHost extends DurableObject<Env> {
        *  (`?relog=1`), to stand where their kept character left this social space. */
       door: number | string | null;
       relog?: boolean;
+      /** Whether the page is logging in, its first room since the title (`?login=1`), so the character's ammunition is
+       *  kept as it was, wherever the log-in puts it. */
+      login?: boolean;
       /** At sea, the water their ship lay in as the accounts last took it (unset till they do), which the chat's Region
        *  is; and the word on it in flight, so each is said after the last. */
       water?: string | null;
@@ -207,8 +210,9 @@ export class RoomHost extends DurableObject<Env> {
     server.binaryType = 'arraybuffer';
     server.accept();
     const door = atDoor ? entrance : (placed?.door ?? null);
-    const relog = new URL(request.url).searchParams.get('relog') === '1';
-    const held = { player, address, count: undefined, signed: false, spoke: false, token: null, door, relog };
+    const asked = new URL(request.url).searchParams;
+    const [relog, login] = [asked.get('relog') === '1', asked.get('login') === '1'];
+    const held = { player, address, count: undefined, signed: false, spoke: false, token: null, door, relog, login };
     this.players.set(server, held);
     this.breach?.joined(player, breachAsked(request, this.name));
     this.guarded(() => this.aboard?.joined(player, request), undefined);
@@ -415,7 +419,7 @@ export class RoomHost extends DurableObject<Env> {
       held.signed = true;
       held.count = count;
       // Whatever the keeper answers, the sea then sails the course it held: from where it kept the ship, if it did.
-      void ((this.tester ?? this.keeper)?.signIn(player, message, Date.now, here) ?? Promise.resolve(false))
+      void ((this.tester ?? this.keeper)?.signIn(player, message, Date.now, here, held.login) ?? Promise.resolve(false))
         .catch(() => false)
         .then(async (kept) => {
           // At sea a ship played unkept is its session's, so a rejoin brings it back where the sea last had it.

@@ -19,9 +19,17 @@ export const INTERFACE_SIZES: readonly { readonly value: string; readonly words:
 
 /** The choice once read or set in this page, so a browser that keeps nothing still draws at what it shows. */
 let chosen: string | null = null;
+/** Whether the game plays as a phone (`sizedForPhone`): its interface is Auto's alone, laid for a phone's CSS pixel. */
+let phone = false;
 
-/** The interface size chosen, by its value: Auto unless another is kept. */
+/** Tells the interface's size whether the game plays as a phone, each frame. */
+export function sizedForPhone(playing: boolean): void {
+  phone = playing;
+}
+
+/** The interface size chosen, by its value: Auto unless another is kept; on a phone Auto always. */
 export function interfaceSize(): string {
+  if (phone) return AUTO_CHOSEN;
   if (chosen !== null) return chosen;
   let kept: string | null = null;
   try {
@@ -42,8 +50,11 @@ export function setInterfaceSize(value: string): void {
   }
 }
 
-/** The screen's pixels to each of the game's interface pixels at the screen's `ratio`: the size chosen, or Auto's. */
+/** The screen's pixels to each of the game's interface pixels at the screen's `ratio`: the size chosen, or Auto's; on
+ *  a phone Auto's rounded up, so an interface pixel is never smaller than a CSS pixel and the phone's layout (laid in
+ *  CSS pixels) and its words (11 px at the least) hold at any ratio. */
 export function interfaceScale(ratio: number): number {
+  if (phone) return Math.max(1, Math.ceil(ratio - 1e-6));
   const size = interfaceSize();
   return size === AUTO_CHOSEN ? uiScale(ratio) : Number(size);
 }
@@ -60,8 +71,10 @@ export function screenPixels(): { readonly width: number; readonly height: numbe
 }
 
 /** The sizes offered on a screen `width` by `height` of its own pixels: Auto, each whole size that leaves the view at
- *  least `LEAST`, and the one chosen whatever it leaves. */
+ *  least `LEAST`, and the one chosen whatever it leaves; on a phone Auto alone, every smaller size drawing its words
+ *  under a phone's least. */
 export function sizesOffered(width: number, height: number): typeof INTERFACE_SIZES {
+  if (phone) return INTERFACE_SIZES.filter(({ value }) => value === AUTO_CHOSEN);
   const now = interfaceSize();
   return INTERFACE_SIZES.filter(
     ({ value }) =>

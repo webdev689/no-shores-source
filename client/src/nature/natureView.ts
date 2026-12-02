@@ -1,12 +1,13 @@
 import { SKY_NOW } from '../sky/skyDriver.ts';
 import { skyUniformFor } from '../sky/skyUniform.ts';
-import { BUFFER_USAGE, type Gpu, SHADER_STAGE, TEXTURE_USAGE } from '../gpu.ts';
+import { BUFFER_USAGE, type Gpu, SHADER_STAGE } from '../gpu.ts';
 import { NEAR, ShadowMap, shadowLayouts } from '../shadow.ts';
 import { SLOW_CLOCK_S } from '../water/shore.ts';
 import { SAMPLES } from '../water/waterView.ts';
 import { addRunsInView, Runs, tilesCasting, tilesInView } from './cull.ts';
 import { NatureField, type NatureGround, type Packed } from './field.ts';
-import { FLORA, type LoadedFlora, loadFlora, MESH_VERTEX_BYTES } from './flora.ts';
+import { type LoadedFlora, loadFlora, MESH_VERTEX_BYTES } from './flora.ts';
+import { floraArray } from './floraPictures.ts';
 import { FORM_BLOCK_BYTES, FORM_FLOATS, type FormBuffers, formBuffers, type Part } from './forms.ts';
 import { Kept } from './kept.ts';
 import { type Cast, TREE } from './kinds.ts';
@@ -474,38 +475,14 @@ export class NatureView {
       usage: BUFFER_USAGE.uniform | BUFFER_USAGE.copyDestination,
     });
     device.queue.writeBuffer(blocks, 0, forms.blocks);
-    const albedo = this.pictureArray(loaded.layers.map((layer) => layer.albedo));
-    const normal = this.pictureArray(loaded.layers.map((layer) => layer.normal));
+    const pictures = (kind: 'albedo' | 'normal') => loaded.layers.map((layer) => layer[kind]);
+    const [albedo, normal] = [floraArray(device, pictures('albedo')), floraArray(device, pictures('normal'))];
     this.meshes = { cast, forms, vertices, blocks, albedo, normal };
     kept.keep(cast, this.meshes);
     // Its pictures are on the GPU now: the decoded copies are let go.
     this.loading.loaded = null;
     this.bind = null;
     return true;
-  }
-
-  /** A texture array of a biome's layers, each picture's mip levels copied from where they lie beside it. */
-  private pictureArray(pictures: readonly ImageBitmap[]): GPUTexture {
-    const side = FLORA.layer;
-    const texture = this.gpu.device.createTexture({
-      size: { width: side, height: side, depthOrArrayLayers: pictures.length },
-      format: 'rgba8unorm',
-      mipLevelCount: FLORA.mips,
-      usage: TEXTURE_USAGE.textureBinding | TEXTURE_USAGE.copyDestination | TEXTURE_USAGE.renderAttachment,
-    });
-    for (const [layer, picture] of pictures.entries()) {
-      for (let level = 0; level < FLORA.mips; level++) {
-        const size = side >> level;
-        const origin = level === 0 ? { x: 0, y: 0 } : { x: side, y: side - ((2 * side) >> level) };
-        this.gpu.device.queue.copyExternalImageToTexture(
-          { source: picture, origin },
-          { texture, mipLevel: level, origin: { x: 0, y: 0, z: layer } },
-          { width: size, height: size },
-        );
-      }
-      picture.close();
-    }
-    return texture;
   }
 
   /** Lets go of the flora this view asked for: pictures that came but were never uploaded are closed now. */

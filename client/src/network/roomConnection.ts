@@ -72,6 +72,12 @@ export type Connect = (url: string) => WebSocket;
 /** How long a join must hold before the waits between tries start over: a room that welcomes the player and soon sends
  *  them off (its accounts not answering) is tried again ever more slowly, not every second. */
 export const HELD_MS = 60_000;
+/** How long a link may stay quiet (`quiet`) before its socket is taken for lost, milliseconds: a phone's network gone
+ *  silent (a tunnel, a lift, a mast's hand-over) can leave the socket open but dead, closing only long after. */
+export const QUIET_DROP_MS = 5_000;
+/** Whether a quiet link shows as rejoining and is let go after `QUIET_DROP_MS`: while the game plays as a phone, whose
+ *  network goes silent on the move (`startPhone`); a computer's stands as it did. */
+export const QUIET_LINK = { watched: false };
 
 /** Seconds before the next try to rejoin, after `tries` tries since a join last held: 1, 2, 4, 8,
  *  then 15 at most. */
@@ -129,6 +135,9 @@ const UNREACHED = 'the room could not be reached';
  *  course), and hands on every snapshot. When its socket closes for a deploy or a dropped network, it joins the room
  *  again by itself, waiting longer after each try that fails (`rejoinWait`). */
 export class RoomConnection implements RoomLink {
+  /** Whether the next room joined with a session is the page logging in, its first as it arrives after the title: that
+   *  room keeps the character's ammunition as it was (`?login=1`). Spent once a room welcomes the session. */
+  static loggingIn = false;
   private socket: WebSocket;
   private readonly url: string;
   private readonly snapshot: (snapshot: Snapshot) => void;
@@ -142,7 +151,14 @@ export class RoomConnection implements RoomLink {
   plates: readonly PlayerPlate[];
   node: JoinedNode | null;
   joins = 1;
-  rejoining = false;
+  /** Whether a new socket is being tried after the last closed. */
+  private retrying = false;
+  /** The wait that lets a quiet socket go (`dropQuiet`); null while the room is heard. */
+  private quietTimer: ReturnType<typeof setTimeout> | null = null;
+  /** A quiet socket let go, whose late close is no news. */
+  private letGo: WebSocket | null = null;
+  /** Lets go of the wait's listeners for the page coming back to the front or the network coming back. */
+  private back: AbortController | null = null;
   epoch: number;
   /** Why the room sent the player away, in its words where it gave them; null while the link holds or rejoins. */
   lost: string | null = null;
@@ -202,7 +218,10 @@ export class RoomConnection implements RoomLink {
     connect: Connect = (address) => new WebSocket(address),
   ): Promise<RoomConnection> {
     return new Promise((resolve, reject) => {
-      const socket = connect(url);
+      // shortcut: a page that leaves the mark off gets the fill a log-in withholds; judge log-ins in the accounts if
+      // refills by reload are ever seen.
+      const login = session !== null && RoomConnection.loggingIn;
+      const socket = connect(login ? `${url}${url.includes('?') ? '&' : '?'}login=1` : url);
       let made: RoomConnection | null = null;
       const welcomed = (welcome: Welcome) => {
         if (welcome.protocol !== PROTOCOL) {
@@ -212,6 +231,7 @@ export class RoomConnection implements RoomLink {
           return;
         }
         if (session !== null) socket.send(session);
+        if (login) RoomConnection.loggingIn = false;
         made = new RoomConnection(url, { snapshot, gear, session }, connect, socket, welcome);
         resolve(made);
       };
@@ -242,23 +262,69 @@ export class RoomConnection implements RoomLink {
   private watch(socket: WebSocket): void {
     socket.addEventListener('message', () => {
       if (socket === this.socket) this.unheard = 0;
+      this.heardAgain();
     });
     socket.addEventListener('close', (event) => {
-      if (socket !== this.socket || this.closed) return;
+      if (socket !== this.socket || this.closed || socket === this.letGo) return;
       if (SENT_AWAY.includes(event.code) || event.code === SHUT || event.code === ELSEWHERE) {
-        [this.rejoining, this.lost] = [false, event.reason || 'the room sent the player away'];
+        [this.retrying, this.lost] = [false, event.reason || 'the room sent the player away'];
         if (event.code === SHUT) this.shut = this.lost;
         return;
       }
-      this.rejoining = true;
-      // Only a socket welcomed and held starts the waits over; a try that failed keeps them growing.
-      if (this.welcomedAt !== null && Date.now() - this.welcomedAt >= HELD_MS) this.tries = 0;
-      this.welcomedAt = null;
-      this.waiting = setTimeout(() => this.rejoin(), rejoinWait(this.tries++) * 1000);
+      this.retry();
     });
   }
 
+  /** Whether the link is joining the room again: a new socket tried after the last closed, or, on a watched link, the
+   *  room quiet (the "Reconnecting…" veil shows at once; `quietTimer` lets the socket go past `QUIET_DROP_MS`). */
+  get rejoining(): boolean {
+    return this.retrying || (!this.closed && QUIET_LINK.watched && this.quiet);
+  }
+
+  /** Starts the quiet socket's wait once the link goes quiet, unless one runs already. */
+  private watchQuiet(): void {
+    if (this.quietTimer !== null || !this.quiet) return;
+    this.quietTimer = setTimeout(() => this.dropQuiet(), QUIET_DROP_MS);
+  }
+
+  /** Stops the quiet socket's wait, the room heard again. */
+  private heardAgain(): void {
+    if (this.quietTimer === null || this.quiet) return;
+    clearTimeout(this.quietTimer);
+    this.quietTimer = null;
+  }
+
+  /** Lets a socket quiet for `QUIET_DROP_MS` go and starts the rejoin, on a watched link still quiet. */
+  private dropQuiet(): void {
+    this.quietTimer = null;
+    if (this.closed || this.retrying || !QUIET_LINK.watched || !this.quiet) return;
+    this.letGo = this.socket;
+    this.socket.close();
+    this.retry();
+  }
+
+  /** Tries the room again after a wait, the waits growing with each try that fails. */
+  private retry(): void {
+    this.retrying = true;
+    // Only a socket welcomed and held starts the waits over; a try that failed keeps them growing.
+    if (this.welcomedAt !== null && Date.now() - this.welcomedAt >= HELD_MS) this.tries = 0;
+    this.welcomedAt = null;
+    this.waiting = setTimeout(() => this.rejoin(), rejoinWait(this.tries++) * 1000);
+    // A phone brought back to the front, or its network back, tries at once rather than wait the rest out.
+    const back = new AbortController();
+    this.back = back;
+    const now = () => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      if (this.waiting !== null) clearTimeout(this.waiting);
+      this.rejoin();
+    };
+    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', now, { signal: back.signal });
+    globalThis.addEventListener?.('online', now, { signal: back.signal });
+  }
+
   private rejoin(): void {
+    this.back?.abort();
+    this.back = null;
     this.waiting = null;
     const socket = this.connect(this.url);
     [this.socket, this.sent, this.taken] = [socket, 0, 0];
@@ -281,7 +347,7 @@ export class RoomConnection implements RoomLink {
   private welcomed(socket: WebSocket, welcome: Welcome): void {
     if (socket !== this.socket || this.closed) return;
     if (welcome.protocol !== PROTOCOL) {
-      [this.closed, this.rejoining, this.lost] = [true, false, UPDATED];
+      [this.closed, this.retrying, this.lost] = [true, false, UPDATED];
       socket.close(1000, 'another protocol');
       loadAgainFor(welcome.protocol);
       return;
@@ -289,7 +355,7 @@ export class RoomConnection implements RoomLink {
     if (this.session !== null) socket.send(this.session);
     [this.player, this.dressed, this.node, this.epoch] = [welcome.player, welcome.dressed, welcome.node, welcome.epoch];
     [this.plates, this.welcomeUnheard] = [welcome.plates, welcome];
-    [this.joins, this.welcomedAt, this.rejoining] = [this.joins + 1, Date.now(), false];
+    [this.joins, this.welcomedAt, this.retrying] = [this.joins + 1, Date.now(), false];
     this.measure.clear();
   }
 
@@ -309,6 +375,7 @@ export class RoomConnection implements RoomLink {
   /** The room's word on how many messages it has taken from `socket`, kept while it is the link's. */
   private took(socket: WebSocket, messages: number): void {
     if (socket === this.socket) this.taken = messages;
+    this.heardAgain();
   }
 
   /** The room's word on the player's gear: its trim and arms kept, and the whole handed on. */
@@ -323,6 +390,7 @@ export class RoomConnection implements RoomLink {
     if (this.rejoining || this.socket.readyState !== WebSocket.OPEN) return;
     this.socket.send(bytes);
     [this.unheard, this.sent] = [this.unheard + 1, this.sent + 1];
+    this.watchQuiet();
   }
 
   /** Whether the room has gone unheard for `UNHEARD_MOST` messages, or, though it speaks, has taken that many fewer
@@ -352,6 +420,8 @@ export class RoomConnection implements RoomLink {
   close(): void {
     this.closed = true;
     if (this.waiting !== null) clearTimeout(this.waiting);
+    if (this.quietTimer !== null) clearTimeout(this.quietTimer);
+    this.back?.abort();
     this.socket.close();
   }
 

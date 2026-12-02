@@ -20,6 +20,7 @@ import type { ShipCrew } from '../../ships/shipCrew.ts';
 import type { Founder, Sailed, ShipDraw } from './sailing.ts';
 import { INBOUND_WAY_M_S, STORM_SOUND } from './sighted.ts';
 import { STORM } from './skies.ts';
+import { SeaLesson } from './seaLesson.ts';
 import { QUEST } from './tutorial.ts';
 import { headOnView, type StoryFrame } from './stage.ts';
 import type { Story } from './story.ts';
@@ -131,6 +132,9 @@ export class Battle implements Beat {
   /** Each cry waiting for its speaker to come on the view, and when what it answers happened. */
   private readonly waiting = new Map<Cry, number>();
   private clock = 0;
+  /** On a phone, the fight's touches taught (`SeaLesson`), and the words it shows now. */
+  private readonly lesson = new SeaLesson();
+  private taught: string | null = null;
   done = false;
 
   constructor(story: Story, inbound: readonly Sailed[]) {
@@ -244,6 +248,8 @@ export class Battle implements Beat {
     if (heads) this.sayCries(shown.shot, heads, tick.viewport);
     const { hud } = stage.parts;
     hud.strip(stripOf(fight.aiming ? 'aim' : 'fight'));
+    const taught = shown.over ? null : this.lesson.frame(fight.aiming, tick.seconds);
+    if (taught !== this.taught) stage.parts.screen.showPrompt((this.taught = taught));
     hud.sight(fight.aiming && !shown.over, fight.aimLine);
     hud.seaFight(shown.over ? null : shown.display);
     hud.tasks.show(seaFightQuest(QUEST, shown.readout));
@@ -285,6 +291,7 @@ export class Battle implements Beat {
     hud.sight(false, null);
     hud.toast();
     hud.strip(null);
+    if (this.taught !== null) this.story.stage.parts.screen.showPrompt((this.taught = null));
     hud.shipBars([], poseOf({ eye: [0, 0, 0], forward: [0, 1, 0] }, 1));
     // The calm draws its sails, and each wreck's, on from where the fight left them.
     const { sailing } = this.story;

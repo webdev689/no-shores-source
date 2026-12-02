@@ -43,20 +43,22 @@ export function scrolledAt(
   y: number,
   rolled: number,
   scrolls: Map<string, number>,
+  across = false,
 ): boolean {
   for (let each = hitAt(laid, x, y); each; each = each.parent) {
     const id = each.node.id;
-    if (each.node.scroll && id) {
+    if (each.node.scroll && (each.node.scroll === 'across') === across && id) {
       scrolls.set(id, keptIn(each, (scrolls.get(id) ?? 0) + rolled));
       return true;
     }
   }
-  return hitAt(laid, x, y) !== null;
+  // Across, only a row that scrolls so takes the drag: a slider slid takes it otherwise.
+  return !across && hitAt(laid, x, y) !== null;
 }
 
-/** A scroll of `laid` kept within what it holds. */
+/** A scroll of `laid` kept within what it holds, across for a row that scrolls across. */
 export const keptIn = (laid: Laid, scroll: number): number =>
-  Math.max(0, Math.min(scroll, laid.content - laid.box.height));
+  Math.max(0, Math.min(scroll, laid.content - (laid.node.scroll === 'across' ? laid.box.width : laid.box.height)));
 
 /** Whether any of the pointer's presses `downs` (what each hit) fell on something neither `id` nor inside it. */
 export function pressedOutside(downs: readonly (Laid | null)[], id: string): boolean {
@@ -64,4 +66,26 @@ export function pressedOutside(downs: readonly (Laid | null)[], id: string): boo
     for (let each = hit; each; each = each.parent) if (each.node.id === id) return false;
     return true;
   });
+}
+
+/** What a frame laid, by id: the first laid of each, when each was first laid (`born` before, else `clock`), and the
+ *  hidden fields; each scroll kept within what it holds. */
+export function indexLaid(
+  laid: readonly Laid[],
+  bornBefore: ReadonlyMap<string, number>,
+  clock: number,
+  scrolls: Map<string, number>,
+): { born: Map<string, number>; byId: Map<string, Laid>; secrets: Set<string> } {
+  const born = new Map<string, number>();
+  const byId = new Map<string, Laid>();
+  const secrets = new Set<string>();
+  for (const each of laid) {
+    const id = each.node.id;
+    if (!id) continue;
+    if (!byId.has(id)) byId.set(id, each);
+    born.set(id, bornBefore.get(id) ?? clock);
+    if (each.node.field?.secret) secrets.add(id);
+    if (each.node.scroll) scrolls.set(id, Math.max(0, Math.min(scrolls.get(id) ?? 0, each.content - each.box.height)));
+  }
+  return { born, byId, secrets };
 }

@@ -25,7 +25,7 @@ import { nameCard } from './gearCard.ts';
 import { emblemOf } from '../plus/emblemArt.ts';
 import { HINTS, SHELF_HINTS } from './gearHints.ts';
 import { Holds } from './gearHold.ts';
-import { type Hint, INK, pressNode, sizesOf, words } from './gearNodes.ts';
+import { type Hint, INK, pressNode, sizesOf } from './gearNodes.ts';
 import {
   ACCOUNT_CHANGED,
   type GearHere,
@@ -37,7 +37,9 @@ import {
   setGearScreenOpen,
 } from './gearScreen.ts';
 import { cardFloat } from './gearCardFloat.ts';
-import { TAB_PRESSES, bannerNode, footerNode, screenNode, tabId, tabsNode, topNode } from './gearShell.ts';
+import { PHONE_VIEW, TAB_PRESSES, bannerNode, bannerOn, footerNode, pageBody, screenNode, tabId } from './gearShell.ts';
+import { pageSide, tabsNode, topNode } from './gearShell.ts';
+import { stationHead } from './gearShell.ts';
 import { inventoryPage } from './inventoryPage.ts';
 import { Comparing, ITEM_NAME, itemPage } from './itemPage.ts';
 import { HOURGLASS, Journal, type JournalSource } from './journalPage.ts';
@@ -291,7 +293,7 @@ export function startGearWindow(
     // The Art's, the Appearance and every station's screen stand to the body's edges; the rest inside its padding.
     const opened = station !== null ? Boolean(now?.gear) : appearance || (arts && Boolean(now?.gear?.arts));
     const bleed = (station !== null || shown === 'character') && opened && inspecting === null;
-    const [aroundX, aroundY] = bleed ? [0, 0] : [40, 24];
+    const [aroundX, aroundY] = bleed ? [0, 0] : [2 * pageSide(), 24];
     const room = {
       width: Math.max(0, (body?.width ?? 0) - aroundX),
       height: Math.max(0, (body?.height ?? 0) - aroundY),
@@ -431,18 +433,11 @@ export function startGearWindow(
     const head: Child[] = [
       topNode(
         station
-          ? {
-              width: 'grow',
-              height: 48,
-              alignX: 'center',
-              alignY: 'center',
-              // A station's name stands where the tabs do, in brass capitals spaced wide.
-              children: [words(station.toUpperCase(), 2, INK.brassLit, { tracking: 3 })],
-            }
+          ? stationHead(station, layer, frame)
           : tabsNode(
               frame,
               shown,
-              (frame.boxOf('gear-top')?.width ?? layer.width - 64) - 36 - 60,
+              frame.boxOf('gear-top')?.width ?? layer.width - 64,
               layer,
               sizes.label,
               // The Compendium wears Destiny's diamond while a chapter found waits unread, or a title earned unseen.
@@ -452,25 +447,24 @@ export function startGearWindow(
         shown === 'journal'
           ? journal.hourglass(frame)
           : accountMark(frame, account, figure.picture, toAccount, sizes.ratio),
+        layer.width,
+        // The menu's own tabs say a phone's game is in beta; a keeper's name stands alone, centred on its window.
+        station === null,
       ),
-      // An item's page on a short screen takes the banner's room back; a station's crest holds what it shows.
+      // An item's page on a short screen takes the banner's room back, as every page does on a phone held sideways; a
+      // station's crest holds what it shows.
       (named !== null || bannerGear !== null) &&
         !(item && sizes.short) &&
+        layer.height >= PHONE_VIEW.height &&
         station === null &&
+        bannerOn(shown) &&
         bannerNode(frame, emblemOf(bannerGear?.emblem ?? 0), named, bannerGear, gear, shown !== 'inventory', sizes),
     ];
     cardFor(MARK, () => nameCard(sizes, markName(account)));
-    const bodyNode: Node = {
-      id: 'gear-body',
-      width: 'grow',
-      height: 'grow',
-      // A column, as only a column's children scroll up and down in it. The Art's screen, a keeper's and the bounty
-      // board's are laid to the body's height, a keeper's rows scrolling in it; the rest scroll.
-      direction: 'column',
-      scroll: item === null && !(bleed && !appearance) && !isKeeperView(shown) && shown !== 'board',
-      padding: bleed ? 0 : [10, 20, 14, 20],
-      children: [page, item?.page],
-    };
+    // The Art's screen, a keeper's and the bounty board's are laid to the body's height, a keeper's rows scrolling in
+    // it; the rest scroll.
+    const scrolls = item === null && !(bleed && !appearance) && !isKeeperView(shown) && shown !== 'board';
+    const bodyNode = pageBody(frame, scrolls, bleed, [page, item?.page]);
     const screen = screenNode(layer, head, bodyNode, footerNode(answer, colour, hints ?? [], actions, sizes));
     const shownCard: { beside: string; content: () => Node } | null = card;
     return [...screen, shownCard && cardFloat(frame, shownCard, sizes.card, layer)];
@@ -506,7 +500,7 @@ export function startGearWindow(
     const shown = view;
     const children: Child[] = [
       // The company stands under the fight's vitals while they show.
-      company.node(fighting()),
+      company.node(fighting(), frame),
       ...(shown !== null ? menu(frame, shown, box) : []),
       feed.node(sizes, box, view !== null),
       ...holds.burstNodes(),

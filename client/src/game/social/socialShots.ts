@@ -106,6 +106,8 @@ const relation = (name: string) =>
 const open = new ChatPanel();
 open.show();
 export function chatOpenShot(ui: Interface): Node {
+  // Each picture's own interface takes the field anew: one shut by the last picture's is opened again.
+  if (!open.open) open.show();
   const chat = open.node(ui, log, 0, ui.size, relation, () => 'keep');
   return { width: 'grow', height: 'grow', fill: DUSK, children: [chat] };
 }

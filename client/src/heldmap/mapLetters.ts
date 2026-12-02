@@ -4,6 +4,7 @@
 // parchment that its ink pass lays down with the ink, so the gauntlets holding the map cover them as they cover the
 // parchment.
 import { FACE, INK, paintKey, type SeaMark } from './mapKey.ts';
+import { LEGEND_PLAYED } from './mapLegend.ts';
 import { FILLS } from '../plus/tones.ts';
 import type { Point2 } from '../overworld/ground.ts';
 import {
@@ -32,6 +33,8 @@ export const PARCHMENT = '#eedebe';
 /** A hostile ship's mark, in the Grey Tithe's dark slate, as its waters are hatched (watersWash.ts `HATCHES`). */
 export const HOSTILE_INK = '#4a5563';
 export const SEA_NAME = 'rgba(58, 40, 22, 0.42)';
+/** A sea's name on a phone's smaller parchment, less thinned so it reaches 3:1 against the parchment. */
+export const SEA_NAME_PHONE = 'rgba(58, 40, 22, 0.62)';
 /** The halo of parchment round every word, units wide. */
 const HALO = 3;
 
@@ -206,7 +209,7 @@ function paintArched(painter: Painter, text: string, spread: number): void {
   const length = archedLength(text, painter.measureText(text).width, spread);
   const { radius, rise } = archOf(length);
   painter.textAlign = 'center';
-  painter.fillStyle = SEA_NAME;
+  painter.fillStyle = LEGEND_PLAYED.byPhone ? SEA_NAME_PHONE : SEA_NAME;
   let along = -length / 2;
   letters.forEach((one, index) => {
     const width = widths[index] ?? 0;

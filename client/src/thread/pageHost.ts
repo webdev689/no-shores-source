@@ -3,8 +3,9 @@
 // game asks of it. The game draws on the page's canvas from its worker.
 import { BRIDGE_NAME, type DesktopBridge, RELOCK_HOOK } from '../desktop.ts';
 import { CanvasEvents } from '../ui/canvasEvents.ts';
-import { BROWSERS_SIGN_INS, stopped, touchesHeld } from '../ui/page.ts';
+import { BROWSERS_SIGN_INS, buzz, playsAsPhone, stopped, touchesHeld } from '../ui/page.ts';
 import { drawSvgInPage } from '../ui/pictures.ts';
+import { safeInsets } from '../ui/safeArea.ts';
 import { AudioHost } from './audioHost.ts';
 import { PointerLock } from './pointerLock.ts';
 import {
@@ -31,7 +32,35 @@ const sideButton = (event: Event) => event instanceof MouseEvent && (event.butto
 const bridgeOf = (): DesktopBridge | null =>
   ((globalThis as unknown as Record<string, unknown>)[BRIDGE_NAME] as DesktopBridge | undefined) ?? null;
 
+/** Whether a browser lets sound start on `event`, as its gesture: a key, a press, and a finger's lift (a finger's down
+ *  is none to a browser, so a phone's sound starts as the finger lifts). */
+export const wakesSound = (event: { readonly type: string; readonly pointerType?: string }): boolean =>
+  event.type === 'keydown' ||
+  event.type === 'pointerdown' ||
+  (event.type === 'pointerup' && event.pointerType === 'touch');
+
+/** How long after the game was last started again by itself it may be again, milliseconds, and where the page keeps
+ *  when that was, so a device lost at every start never loops. */
+const AGAIN_MS = 60_000;
+const AGAIN_KEY = 'noshores.startedAgain';
+
+/** Whether the game may start again by itself at `now` (milliseconds): never within a minute of the last time, as the
+ *  page's session keeps it; a page that keeps nothing never starts again by itself. Kept as it is allowed. */
+export function againAllowed(now: number): boolean {
+  try {
+    const last = Number(sessionStorage.getItem(AGAIN_KEY) ?? Number.NEGATIVE_INFINITY);
+    if (now - last < AGAIN_MS) return false;
+    sessionStorage.setItem(AGAIN_KEY, String(now));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export class PageHost {
+  /** Whether a finger has touched the page: its sound is then woken as the page comes back, as a phone's is put away
+   *  and taken out. */
+  private touched = false;
   private readonly canvas: HTMLCanvasElement;
   private readonly worker: Worker;
   private readonly events: CanvasEvents;
@@ -47,6 +76,13 @@ export class PageHost {
   private readonly asking = new Map<number, (answer: unknown) => void>();
   private readonly desktop = bridgeOf();
   private readonly lock: PointerLock;
+  /** Whether the game plays as a phone, as it last said (`playsAsPhone`); and whether the page keeps its Back. */
+  private phone = false;
+  /** Whether the page's own history entry stands, and whether Back is heard; and whether a phone's lost device waits
+   *  for the page to show to start the game again. */
+  private backEntry: 'none' | 'bare' | 'touched' = 'none';
+  private backHeard = false;
+  private againOnShow = false;
 
   constructor(canvas: HTMLCanvasElement, worker: Worker) {
     [this.canvas, this.worker] = [canvas, worker];
@@ -57,7 +93,7 @@ export class PageHost {
     worker.addEventListener('message', (message: MessageEvent<ToPage>) => this.asked(message.data));
     for (const type of HEARD)
       addEventListener(type, (event) => this.heard(event), { passive: type !== 'wheel' ? undefined : false });
-    document.addEventListener('visibilitychange', () => this.post({ kind: 'hidden', hidden: document.hidden }));
+    document.addEventListener('visibilitychange', () => this.shown());
     document.addEventListener('pointerlockchange', () => this.post({ kind: 'lock', locked: this.lock.changed() }));
     for (const query of MEDIA)
       matchMedia(query).addEventListener('change', (change) =>
@@ -81,13 +117,33 @@ export class PageHost {
         });
   }
 
+  /** The page shown or put away: the game told; on a phone its sound rests while away, as the room's link stays; and
+   *  the sound a phone's touch woke is woken again on its return. */
+  private shown(): void {
+    this.post({ kind: 'hidden', hidden: document.hidden });
+    if (document.hidden && this.phone) this.audio.rest();
+    if (!document.hidden && this.touched) this.audio.back();
+    if (!document.hidden && this.againOnShow && againAllowed(Date.now())) location.reload();
+  }
+
   /** The page says why the game stopped, and the game's thread goes with it, so nothing plays or listens behind the
-   *  words: its sound is shut and the page's frames end. */
-  stop(why: string): void {
-    stopped(why);
+   *  words: its sound is shut, the page's frames end and a phone's screen may sleep again. On a phone whose graphics
+   *  device was lost (`lost`), the page starts the game again by itself while it shows, at most once a minute
+   *  (`againAllowed`); otherwise its words say a tap starts it again, and one does. */
+  stop(why: string, lost = false): void {
+    const phone = this.phone;
+    if (phone) playsAsPhone(false);
+    this.phone = false;
     this.ended = true;
     this.audio.close();
     this.worker.terminate();
+    if (lost && phone && !document.hidden && againAllowed(Date.now())) return location.reload();
+    // Lost while put away (the browser took the GPU back), it starts again as the page shows.
+    this.againOnShow = lost && phone && document.hidden;
+    if (lost && phone) {
+      stopped('The graphics device was lost. Tap to start again.');
+      addEventListener('pointerup', () => location.reload(), { once: true });
+    } else stopped(why);
   }
 
   /** An error the game's thread did not catch: before the game has started it is why the game could not start; after,
@@ -126,7 +182,8 @@ export class PageHost {
 
   private view(): View {
     const rect = this.canvas.getBoundingClientRect();
-    return { width: rect.width, height: rect.height, left: rect.left, top: rect.top, ratio: devicePixelRatio };
+    const { width, height, left, top } = rect;
+    return { width, height, left, top, ratio: devicePixelRatio, safe: safeInsets() };
   }
 
   private post(message: ToGame, transfer: Transferable[] = []): void {
@@ -176,7 +233,9 @@ export class PageHost {
   private heard(event: Event): void {
     const locked = this.lock.held;
     // A gesture is the one moment a browser lets sound start; the game hears it after.
-    if (event.type === 'pointerdown' || event.type === 'keydown') this.audio.wake();
+    if (event instanceof PointerEvent && event.pointerType === 'touch') this.touched = true;
+    if (this.phone && event.type === 'pointerup' && this.touched) this.keepBack();
+    if (wakesSound(event as Event & { pointerType?: string })) this.audio.wake();
     if (event instanceof KeyboardEvent) {
       // No key of the game's does the browser's own work (scroll, find, move the focus) unless words are typed.
       if (event.type === 'keydown' && !this.events.typingHere && !browsersOwn(event)) event.preventDefault();
@@ -194,6 +253,26 @@ export class PageHost {
     this.post({ kind: 'event', on: where, type: event.type, fields, pointer: this.events.pointer });
     const asKey = event instanceof MouseEvent ? sideKey(event.type, event.button, this.events.pointer) : null;
     if (asKey) this.post(asKey);
+  }
+
+  /** On a phone the page keeps an entry of its own in the history, and Back (the button, or the edge's swipe) takes
+   *  it, never the page: the entry is put back and the game told (`back`), which closes what is open as Escape does. A
+   *  browser may skip on Back an entry pushed with no touch since (Chrome's history intervention), so the first is
+   *  pushed at a touch, and one put back by Back alone is pushed again at the next touch. */
+  private keepBack(): void {
+    if (!this.backHeard) {
+      this.backHeard = true;
+      addEventListener('popstate', () => {
+        // Taken while not a phone, the entry is gone until the page plays as one again.
+        if (!this.phone) return void (this.backEntry = 'none');
+        history.pushState({ game: true }, '');
+        this.backEntry = 'bare';
+        this.post({ kind: 'back' });
+      });
+    }
+    if (this.backEntry === 'touched' || !this.touched) return;
+    this.backEntry = 'touched';
+    history.pushState({ game: true }, '');
   }
 
   private asked(message: ToPage): void {
@@ -240,6 +319,14 @@ export class PageHost {
       case 'touch':
         touchesHeld(this.canvas, message.held);
         return;
+      case 'phone':
+        this.phone = message.on;
+        playsAsPhone(message.on);
+        if (message.on) this.keepBack();
+        return;
+      case 'buzz':
+        buzz(message.pattern);
+        return;
       case 'say':
         (document as Document & { ariaNotify?: (words: string) => void }).ariaNotify?.(message.words);
         return;
@@ -271,7 +358,7 @@ export class PageHost {
         this.desktop?.ask({ ask: 'drawn' });
         return;
       case 'stopped':
-        this.stop(message.message);
+        this.stop(message.message, message.lost);
         return;
     }
   }

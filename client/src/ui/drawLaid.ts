@@ -5,7 +5,7 @@ import { TONES } from '../plus/tones.ts';
 import type { FieldState } from './field.ts';
 import { meet, sidesOf } from './layout.ts';
 import type { Laid, Span } from './node.ts';
-import { grown, LOOKS, paint, type State } from './paint.ts';
+import { grown, lookOf, paint, type State } from './paint.ts';
 import { type Box, type Colour, colourOf } from './quads.ts';
 import { type Laid as Glyph, layLine, lineHeight } from './text.ts';
 import type { UiRenderer } from './uiRenderer.ts';
@@ -27,6 +27,10 @@ export interface DrawState {
   readonly fieldScroll: Map<string, number>;
   /** How an entry is drawn in place of how it was laid, as a window unfolds (`windowMotion.ts`). */
   readonly motion?: ((laid: Laid) => Moved | undefined) | undefined;
+  /** Whether a window's ground lets nothing behind it through, as on a phone. */
+  readonly solidWindows?: boolean;
+  /** Whether the presses are a phone's (`lookOf`). */
+  readonly phone?: boolean;
 }
 
 const SELECTION = 'rgba(243,207,106,0.35)';
@@ -147,7 +151,7 @@ export function drawLaid(ui: UiRenderer, laid: readonly Laid[], scale: number, s
     // words' colour still passes on.
     const seen = meet(grown(box, SHADE_REACH), motion?.clip ?? each.clip);
     if (seen.width <= 0 || seen.height <= 0) {
-      if (node.role) ink.set(each, LOOKS[node.role][node.state ?? state.state(each)].word);
+      if (node.role) ink.set(each, lookOf(node.role, node.state ?? state.state(each), state.phone).word);
       continue;
     }
     const device = scaled(box, scale);
@@ -158,7 +162,11 @@ export function drawLaid(ui: UiRenderer, laid: readonly Laid[], scale: number, s
         ui.quads,
         ui.tileTexels.bind(ui),
         node.role,
-        { box: device, scale, border: node.bevel ?? 2, state: node.state ?? state.state(each), fade },
+        {
+          ...{ box: device, scale, border: node.bevel ?? 2, state: node.state ?? state.state(each), fade },
+          solid: state.solidWindows,
+          phone: state.phone,
+        },
         clip,
       ).look;
       ink.set(each, look.word);

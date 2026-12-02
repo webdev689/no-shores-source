@@ -1,6 +1,7 @@
 // What the game draws of the patrols' dungeons: a patrol's entrances among its land's drawers, and a dungeon as its own
 // scene, its figures lit by its torches; and a Breach's run, its spaces over the dark as the event props draw them,
 // under its own sky and lamps.
+import { mapBand } from '../player/phoneLayout.ts';
 import { layHollow } from './hollowMesh.ts';
 import { cityClimate } from '../city/plan.ts';
 import { Flames } from '../cinema/flames.ts';
@@ -95,11 +96,13 @@ export class DungeonDrawers {
     assets: Promise<CityAssets | null>,
     biomeOf: (continent: string) => string | null,
     canvas: HTMLCanvasElement | null = null,
+    drawn: { takes(x: number, y: number): boolean } | null = null,
   ) {
     this.biomeOf = biomeOf;
     this.gpu = gpu;
     this.canvas = canvas;
-    if (canvas) listenToMap(canvas);
+    // The map's pointer on `canvas`, but a phone's finger on the drawn interface (`drawn`), whose buttons shut it.
+    if (canvas) listenToMap(canvas, (x, y) => drawn?.takes(x, y) ?? false);
     this.scene = new DungeonScene(gpu);
     this.breath = new DungeonBreath(gpu);
     this.view = new DungeonView(gpu);
@@ -273,7 +276,8 @@ export class DungeonDrawers {
     if ((foot.fallen || reelHoldsView()) && DUNGEON_MAP.open) DUNGEON_MAP.toggle();
     DUNGEON_MAP.tick(you, you.seconds);
     const sheet = you.sheet ?? null;
-    const screen = { width: this.canvas?.clientWidth || size.width, height: this.canvas?.clientHeight || size.height };
+    const [width, height] = [this.canvas?.clientWidth || size.width, this.canvas?.clientHeight || size.height];
+    const screen = { width, height, band: mapBand(width, height) };
     // Until the parchment is up, the map is laid out on the paper it will have, as the held map lays it on this screen.
     const paper = sheet?.ink ?? stageOf(screen).ink;
     // The company is gathered only while the map shows them.

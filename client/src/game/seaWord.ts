@@ -2,6 +2,7 @@
 // their fight, a captain who struck they may board and the boarding, what floats gathered and what it held, washing up
 // at a port city, and their ship's repair by one. The sea decides all of it; the page shows its word and sends the
 // player's asks.
+import { PHONE } from '../player/phone.ts';
 import type { NavalEvent } from '../network/seaFight.ts';
 import { TOLD } from '../network/seaHarbour.ts';
 import { capital } from '../player/gear.ts';
@@ -70,7 +71,8 @@ export function linesOf(told: readonly (readonly number[])[], naval: readonly Na
   };
   for (const event of naval) {
     if (event.kind === 'Struck') {
-      const board = words.boardable(event.ship) ? ` Come alongside and press ${boundWord('use')} to board.` : '';
+      const asked = PHONE.on ? ' Come alongside to board.' : ` Come alongside and press ${boundWord('use')} to board.`;
+      const board = words.boardable(event.ship) ? asked : '';
       lines.push(capital(`${gaveUp(event.ship)}.${board}`));
     }
     if (event.kind === 'Boarding') {

@@ -5,6 +5,8 @@ import type { Node } from '../../ui/node.ts';
 import { Stack } from '../../ui/stack.ts';
 import { fakeInterface, laidOf, wordsOf } from '../../ui/uiForTests.ts';
 import { ACCOUNT_CHANGED } from '../gearScreen.ts';
+import { creation } from '../atlasShots.ts';
+import { laid, onPhone } from '../phoneRig.test.ts';
 import { REFUSED, accountStep, creationOpen, lookStep } from './creation.ts';
 import { FIRST_LOOK, type Look } from './look.ts';
 
@@ -319,3 +321,17 @@ test("the look's window holds the keys: Tab walks its presses alone, never a pre
   assert.ok(seen.has('creation-done'), 'its own presses are walked');
   assert.equal(seen.has('under'), false);
 });
+
+test("on a phone character making's look says it runs on below, and the tone's knob scrolled away is not drawn", () =>
+  onPhone(() => {
+    const ui = laid(creation, 390, 844, 6);
+    const body = ui.boxOf('creation-body');
+    const knob = ui.laid.find((each) => each.node.fill === '#f3cf86' && each.parent?.node.id === 'creation-tone');
+    assert.ok(body && knob);
+    const shown = knob.box.y < knob.clip.y + knob.clip.height && knob.box.y + knob.box.height > knob.clip.y;
+    const inBody = knob.box.y < body.y + body.height && knob.box.y + knob.box.height > body.y;
+    assert.equal(shown, inBody, `the knob at ${knob.box.y} drawn only where the body shows (${body.y}+${body.height})`);
+    const { clip } = knob;
+    assert.ok(clip.y >= body.y && clip.y + clip.height <= body.y + body.height, 'the knob clipped to the body');
+    assert.ok(ui.boxOf('creation-body-fade-foot'), 'a fade at the foot of what runs on');
+  }));

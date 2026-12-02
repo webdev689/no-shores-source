@@ -14,6 +14,7 @@ import { MARK, PUBLIC_KIND, type PublicEvent } from '../network/publicMessages.t
 import type { DungeonLayout } from './dungeonLayout.ts';
 import { mapEventOf } from './publicLaw.ts';
 import { type PublicBodies, PublicView } from './publicView.ts';
+import { tapsOn } from './phoneRig.test.ts';
 import type { NodeInfo } from './worldData.ts';
 
 const raid = (marks: PublicEvent['marks'], phase = 1): PublicEvent => ({
@@ -182,6 +183,8 @@ test('E opens the chest in reach, once; it stands open a while after the room ha
   const lying = [chest(4, [1, 1, 0])];
   const use = view.use(lying, [0, 0, 0], (ask) => asked.push(ask), 5);
   assert.equal(use?.words, 'Open the heroic chest');
+  assert.deepEqual(use?.at, [1, 1], 'on a phone a tap on the chest opens it');
+  assert.ok(tapsOn(use, [1, 1]).thing);
   use?.run();
   use?.run();
   assert.deepEqual(asked, [{ kind: ASKS.openChest, item: 4 }]);

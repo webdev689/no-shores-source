@@ -326,7 +326,11 @@ export class OutpostHere {
         dispatchEvent(new Event(OUTPOST_CHANGED));
       });
     };
-    return refusal === null ? { words: placing.said ?? `Place the ${name}`, run } : { words: refusal, run, idle: true };
+    const [atX = 0, atY = 0] = decorPlaceOf({ id: 0, ...decor }, this.ground).at;
+    const ghost = [atX, atY] as const;
+    return refusal === null
+      ? { words: placing.said ?? `Place the ${name}`, run, at: ghost }
+      : { words: refusal, run, idle: true, at: ghost };
   }
 
   /** Every prop the outpost stands as: each structure and piece of decoration, or the post while it is bare. */
@@ -390,7 +394,11 @@ export class OutpostHere {
     if (!seen) {
       const raises = !guest && guild !== null && guild.rank <= 1 && guild.allowsAnother;
       return raises && near(ground.plot)
-        ? { words: RAISE_WORDS, run: () => openGearWindow({ view: 'guild', outpost: { site } }) }
+        ? {
+            words: RAISE_WORDS,
+            run: () => openGearWindow({ view: 'guild', outpost: { site } }),
+            at: [ground.plot[0], ground.plot[1]],
+          }
         : null;
     }
     const top = gateTier(seen.plot);
@@ -400,15 +408,20 @@ export class OutpostHere {
       if (!near(at) || (x - at[0]) * front[0] + (y - at[1]) * front[1] < -BEHIND_M) continue;
       // A gate standing goes down at its highest tier; a lower one is chosen on the Guild tab.
       if (standing.kind === 'gate' && standing.building === 0 && top !== null && this.delve)
-        return { words: `Delve: ${DELVE_WORDS[top] ?? ''}`, run: () => this.delveAt(top) };
+        return { words: `Delve: ${DELVE_WORDS[top] ?? ''}`, run: () => this.delveAt(top), at };
       if (guest) continue;
       const outpost = { site, structure: standing.id };
       const words = useWords(standing, runs && guild?.hornSounded !== true);
-      return { words, run: () => openGearWindow({ view: 'guild', outpost }) };
+      return { words, run: () => openGearWindow({ view: 'guild', outpost }), at };
     }
-    const piece = this.pieces.find(({ at }) => near(at))?.decor;
-    if (!piece || !this.link || !runs) return null;
-    return this.takeUp(piece, ask, useHeld && taking?.id === piece.id ? taking : null);
+    const found = this.pieces.find(({ at }) => near(at));
+    if (!found || !this.link || !runs) return null;
+    const {
+      decor: piece,
+      at: [atX = 0, atY = 0],
+    } = found;
+    const used = this.takeUp(piece, ask, useHeld && taking?.id === piece.id ? taking : null);
+    return { ...used, at: [atX, atY] };
   };
 
   /** Whether the player is the founder or an admin of the guild whose outpost this is, as the guild was last read. */
@@ -447,7 +460,9 @@ export class OutpostHere {
     const refused = this.takenUp?.id === piece.id ? this.takenUp.why : null;
     const words = refused ?? `Take up the ${pieceOf(piece.piece)?.name ?? 'decoration'}`;
     const run = () => void (this.taking = { id: piece.id, since: this.clock() });
-    return share === null || !this.taking ? { words, run } : { words, run, held: Math.min(1, share) };
+    return share === null || !this.taking
+      ? { words, run, holds: true }
+      : { words, run, held: Math.min(1, share), holds: true };
   }
 
   /** Whether the player, in the room of their own guild's outpost (or the wild site), belongs in another now that
