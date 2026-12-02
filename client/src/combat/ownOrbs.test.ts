@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { SPELLS } from '../network/artMessages.ts';
 import { ASKS } from '../network/gearMessages.ts';
 import { LATE, TICK, swordsman } from './animaRoomForTests.ts';
-import { OwnOrbs, foreseenOrb } from './ownOrbs.ts';
+import { OwnOrbs, foreseenOrb, ownLoosings } from './ownOrbs.ts';
 
 const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
 const compiled = new WebAssembly.Module(
@@ -188,4 +188,34 @@ test('an own orb seeks a foe in its path once it has landed, and none still arri
   assert.equal(foreseenOrb(fighting, orb)?.seeks, foe, 'the landed foe sought');
   fighting.foes.set(foe, { ...kept, arrival: { kind: 1, from: 0, drops: 10, lands: 40 } });
   assert.equal(foreseenOrb(fighting, orb)?.seeks, null, 'one still arriving is not');
+});
+
+/** The orbs foreseen leaving the hand once the room's every word says the player lies dead, as a death leaves them,
+ *  from `after` ticks past the first orb loosed. */
+function foreseenDead(after: number): number {
+  const { fighting, tick } = swordsman(compiled, 1, { foe: false });
+  fighting.cast({ spell: SPELLS.tempest, aim: null });
+  const ownOrb = () =>
+    [...fighting.spells.spells.values()].some((spell) => spell.kind === SPELLS.orb && spell.caster === fighting.player);
+  for (let count = 0; count < 120 && !ownOrb(); count += 1) tick();
+  for (let count = 0; count < after; count += 1) tick();
+  const heard = fighting.receive.bind(fighting);
+  const dead = { kind: 'dead', ticks: 0, fell: false } as const;
+  fighting.receive = (snapshot) =>
+    heard({
+      ...snapshot,
+      players: snapshot.players.map((seen) => (seen.player === fighting.player ? { ...seen, standing: dead } : seen)),
+    });
+  let foreseen = 0;
+  for (let count = 0; count < 40; count += 1) {
+    tick();
+    if (fighting.standing.kind === 'dead') foreseen += ownLoosings(fighting).loosings.length;
+  }
+  assert.equal(fighting.standing.kind, 'dead', 'the death word heard');
+  return foreseen;
+}
+
+test("no own orb is foreseen leaving the hand once the room's word says the player is dead", () => {
+  // Dying anywhere in a beat: with one inside the page's lead, its inputs replayed on the death word lie dead.
+  for (const after of [6, 18]) assert.equal(foreseenDead(after), 0, `dead ${after} ticks after an orb`);
 });

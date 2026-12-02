@@ -201,7 +201,8 @@ export const ownLoosed = (fight: Fighting): OwnLoosed => ({
 function loosingsAfter(fight: Fighting, lastLoosed: number | null): Loosing[] {
   const steer = steerOf(fight);
   const own = fight.own;
-  if (!steer || !own) return [];
+  // A caster the room says lies dead has no storm: the room ends it with them.
+  if (!steer || !own || fight.standing.kind === 'dead') return [];
   // The room's own storm: never the stand-in the drawing holds before the room's word, whose age is not the room's.
   const storm = [...fight.spells.spells.values()].find(
     (spell) => spell.kind === SPELLS.tempest && spell.caster === fight.player,

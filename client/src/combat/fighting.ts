@@ -478,7 +478,7 @@ export class Fighting {
         const dead = seen.standing.kind === 'dead';
         this.fighter = this.prediction.corrected(whole, seen.acknowledged, (fighter, asked) => {
           // The room took every input after a death as the body lying, whatever the input asked.
-          if (dead) return this.lying(fighter, asked.view);
+          if (dead) return (asked.after = this.lying(fighter, asked.view));
           this.standBreach(asked.tick);
           const replayed = this.rules.predict(
             heldBy(fighter, holding ? asked.holds : null),
