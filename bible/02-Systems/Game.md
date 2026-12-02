@@ -926,7 +926,11 @@ roads, its stone on bare rock, its winter grass under snow and the desert's sand
 biome's colour and takes its tile's grain over it (`groundColour.ts`), a tile to 6.4 m as Daggerfall laid them, read
 again 34 m wide and turned so its repeats do not line up, and cast from three sides on cliffs so a face is not
 smeared; a cliff's strata and its stone's grain run by the height the pixel is drawn at, so far off, where a ring's
-triangle spans a cliff, they hold their place as the mesh eases with the eye. One class gives way to the next by
+triangle spans a cliff, they hold their place as the mesh eases with the eye. A stratum's seam and rain's darker runs
+down from its ledge fade out where a pixel is taller than about a third of a metre, its top leans the light up as a
+ledge and the seam over it in under, and moss and turf hold in patches to rock of a middling slope and to its ledges;
+chalk keeps near its white. The grass is lusher in some patches and drier in others, tens to hundreds of metres
+across ([[The Saltgrass Downs' EDZ Pass as Claude Builds It]]). One class gives way to the next by
 their grains' heights (each grain's light, as the tiles are painted lit from above): stones show through the grass
 first as a slope steepens, bare rock standing a little proud of it, and
 snow settles in the hollows before it covers the rises. A grain is mostly its texel's light over its tile's, with

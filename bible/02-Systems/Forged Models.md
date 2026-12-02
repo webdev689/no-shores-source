@@ -13,6 +13,7 @@ code:
   - client/src/models/roomKit.ts#kitModel
   - client/src/models/doors.ts#withDoors
   - client/src/models/parts.ts#partBuilder
+  - client/src/models/parts.ts#facePlace
   - content/forged/buildings.json
   - content/forged/props.json
   - content/forged/roomkit.json
@@ -27,8 +28,10 @@ under its classic model id. They are DFO's Building Forge, Prop Forge and Room K
 over whole with the Daggerfall measures and texture archives their plans are built on
 ([[Every Island Is Seen Whole and Reached by Nodes]], an exception to [[Own Work]]). Each builds DFO's shape to the bit,
 but where the owner had a fault fixed: the well house (props 43202 and 43204), whose posts run up to carry its ridge
-where DFO's stop at the eaves ([[The Well House's Roof Is Fixed]]); a sign's board, which wears its picture once; and
-a prop as drawn, which closes its undersides ([[The Patrol Zone's Drawing Faults Are Fixed]]).
+where DFO's stop at the eaves ([[The Well House's Roof Is Fixed]]); a sign's board, which wears its picture once; a
+prop as drawn, which closes its undersides ([[The Patrol Zone's Drawing Faults Are Fixed]]); and a slope's picture,
+laid down its fall, a ruin's walls a hand inside its plinth and a door's sill a centimetre over its floor as drawn
+([[The Saltgrass Downs' EDZ Pass as Claude Builds It]]).
 
 ## The tables
 
@@ -51,7 +54,9 @@ Every forge answers a `ForgedModel`: positions, normals, UVs and indices, its pa
 - **Winding**: each triangle's (b - a) x (c - a) points along its normal, out of the solid.
 - **Pictures**: a part is one Daggerfall texture, by archive and record, drawn as `count` indices from `start`.
   UVs count pictures: u across a face, v down it from the picture's top row. Most faces are laid at 40 texels a
-  metre, so their UVs run past 0 to 1 and tile: sample with repeat wrapping. A door's or a window's picture is laid
+  metre, so their UVs run past 0 to 1 and tile: sample with repeat wrapping, each face by its own plane: a wall by its
+  run and its height, a flat face from above, a slope (a roof's, a pyramid's) along its eaves and down its fall, so a
+  roof's picture runs from its ridge to its eaves on every slope (`facePlace`). A door's or a window's picture is laid
   once over it, and so is a sign's on each face of its board, upright and the right way round from that side
   (`once`).
 - **Doors**: the classic's, as measured: three corners, the normal, the type and the index saves match on.

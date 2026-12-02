@@ -68,7 +68,10 @@ the water's backdrop draws the sky from them, and the water reflects it.
   round the sun and darker undersides. At sunset they take the glow's colours, and at night the moon lights them.
 - **Lightning** lights the sky and the clouds from within for the flash's moment, and the air and the land under
   them: the ground's light from above, what it throws back, and the haze. The water's reflection carries it.
-- **Haze and fog.** Distant land fades into the sky's colour near the horizon. The weather's fog adds its own density
+- **Haze and fog.** Distant land fades into the sky's colour near the horizon: the clear air thins the light by e over
+  16 km at sea level and thins with height, by e every 1,500 m, so the low land and the sea stand back in it while a
+  high view looks down through less, and toward the sun it glows warm with the sun's own light (`aerial`,
+  [[The Saltgrass Downs' EDZ Pass as Claude Builds It]]). The weather's fog adds its own density
   and colour: grey in rain, tan in sand, and thickest near sea level, so a low coast fills before the hills above it.
   The fog lies between the eye and the clouds: in thick fog the sky closes in to the fog's colour, the clouds fading
   into it, and nothing behind a closed deck (stars, the moon, the sun's disc) shows through. In a sandstorm the light
@@ -82,6 +85,11 @@ the water's backdrop draws the sky from them, and the water reflects it.
 - **The overworld camera** stays under the cloud deck. A deck forms from half cover, about 1150 m up, and lowers as
   the cover closes. Steady rain brings it down to about 400 m, the heaviest to about 200 m and a storm a little lower
   still; the camera keeps 60 m under it, and never comes lower than its floor.
+
+- **The grade.** The sky, the land in its haze and the sea are graded as the water's pass draws them (`graded`): their
+  colours 12% richer, 8% more contrast round a middle grey, the light warmed and the shade cooled, after Destiny 2's,
+  with half a level of dither so the sky's long slopes never band. The main pass is cleared to the sky's horizon, so
+  an edge a silhouette half covers blends into the sky rather than a dark rim.
 
 ## The Breach's run
 

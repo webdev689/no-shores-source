@@ -1,4 +1,5 @@
 import { SHADOW_WGSL } from '../shadow.ts';
+import { AIR_WGSL } from './air.ts';
 import { LAMPS_MOST } from '../sky/skyUniform.ts';
 import { HULL_WGSL } from './hullMask.ts';
 import { SHELTER_WGSL } from './seaWeather.ts';
@@ -16,6 +17,7 @@ import { WAKE_WGSL } from './wakes.ts';
 export const WATER_SHADER = /* wgsl */ `
 ${SHARED_WGSL}
 ${WATER_WGSL}
+${AIR_WGSL}
 ${SKY_DOME_WGSL}
 ${HULL_WGSL}
 ${WAKE_WGSL}
