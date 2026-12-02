@@ -23,6 +23,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
   crack
 - #349 Record how a phone plays: a thumb stick, a tap to swing and a swipe to dodge
 - #351 Record the owner's weapon stat tiers and their 72 picks
+- #353 The patrol zone draws whole as you arrive; mountainsides hold still, signs and roofs are mended
 
 ## Built
 
@@ -68,6 +69,13 @@ Sessions test offline and picture headless. Headless Chromium can lose the game'
 the cores, and SwiftShader is too slow to show the world, so these wait on a real GPU, an ear or a hand. Nothing is
 yet played by hand or with other players in a deployed room.
 
+- **The patrol zone's drawing (#353)**: pictured headless, old build beside new: the signposts' boards wear their
+  picture once, the well house's roof and the gate's bar show their undersides from below, the cliff at the landing
+  keeps level strata. The Downs drawn whole as the veil lifts on a first visit is timed offline only (the old build's
+  veil lifted with "city not ready", its 773 meshes taking 65 s here); the land holding still while walking, and the
+  layouts' pieces standing whole to 1.4 km, wait on a real GPU. The clouds' shadows still drift over the mountainsides,
+  as they are meant to. Left: the port city is not built again when a module group it missed comes later (the layouts'
+  city is), and any group's coming rebuilds the layouts' city, whichever it stands.
 - **The intro (#347)**: the sea of cloud under first light and the black held over Saltmere until its town stands,
   the logo over it, on a real GPU and a first load (pictured headless only: the skip's title over the built town, the
   cloud at 3.2 s); the white held a second more and the glide lifting from black where a slow load reaches the cloud's
