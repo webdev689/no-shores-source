@@ -214,7 +214,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   screen, before its merge (`&phone=1` on a computer shows it; `&insets=47,0,34,0` stands in for an iPhone's notch).
   Never played by hand: every part is tested offline and pictured headless on SwiftShader. Unchecked on a real
   device: the feel of the stick, tap, hold and swipe; the buzz (an iPhone's Safari has no vibration); the safe area's
-  insets a real Safari and Chrome report; Battery saver's GPU saving; the full screen and wake lock.
+  insets a real Safari and Chrome report; Battery saver's GPU saving; the full screen and wake lock; Back and the edge
+  swipe; a lost GPU's restart; a screen reader hearing a button's name at a touch.
 - **Mission 1 live**: walk it in the Test Room (its three entries: the whole mission, the introduction alone, the
   caves), then say whether it ships live; shipping it is `"live": true` in `content/quests/missions.json`
   ([[Mission 1 Plays in the Test Room Before It Ships Live]]).
@@ -297,9 +298,16 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   waiting ring stands over the left gauntlet's arm; a lesson tracker cut short sideways has no bottom edge; a story
   prompt keeps clear of buttons in a 60 px band measured the frame before, so a three-line prompt could rise past it;
   three foes behind in one direction show one edge mark; a pinch whose second finger lands in the stick's zone walks
-  (the zone's rule); a foreseen blow the room then refuses still buzzes, with its hit-stop; the weapons' cards cut
-  long names ("Portwatch…") sideways; a ship's world plates cut at the view's edges and overlap in a row (as on the PC).
-  Decorate and setting the borne Lodestone down are used by their prompt alone.
+  (the zone's rule); a foreseen blow the room then refuses still buzzes, with its hit-stop; a ship's world plates cut at
+  the view's edges and overlap in a row (as on the PC). Decorate and setting the borne Lodestone down are used by their
+  prompt alone.
+- **Left by the phone's design pass (#349)**, in its workers' reports: exports used only in their own file and the
+  test-only `clearOfStick` and `floraBytes` (the system audit's list); the held map's 6 px tap slop against the
+  windows' 10, the dialogue box's scroll and the keepers' Close over the home bar at 640x360 (touch audit P3s); the
+  sea legend press's width unchecked; a gate's offer over the use prompt takes the prompt's height a frame late; the
+  upright use prompt's words close to its plate's rim and the chat's Local and Close drawn smaller than their presses,
+  its channel named twice; no GPU picture of the design pass (the weapon cards' pictures and the forge's art stand
+  empty headless); whether the phone's camera turns more gently under reduced motion is the owner's.
 - **Left by the Downs' design pass (#353)**, found by its audits and not yet done, each the owner's to order: the
   meadow is as light under the groves as in the open, and its tufts grow through boulders and trunks (its growth
   checks the ground, never the tall plants); past the near shadow map's 225 m a tree lays no shade but its contact
