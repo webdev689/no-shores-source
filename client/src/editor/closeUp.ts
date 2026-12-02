@@ -13,6 +13,16 @@ export const PATCH_SAMPLES = 513;
 export const PATCH_STEP_M = 4;
 /** The close-up is sampled again once the target moves this far from its centre. */
 export const REFRESH_M = 400;
+/**
+ * The north-west corner (world metres) of `samples` samples a side `step` apart round a world point: on whole steps
+ * from the world's origin, so a square sampled again round a point moved on samples the ground it shares with the
+ * last at the same points, and draws it the same (the splines through them unchanged), not shifted a few metres.
+ */
+export function latticeCorner(focus: readonly [number, number], step: number, samples: number): [number, number] {
+  const half = ((samples - 1) * step) / 2;
+  return [Math.round((focus[0] - half) / step) * step, Math.round((focus[1] - half) / step) * step];
+}
+
 /** A walker's eyes, and the figure that shows a person's height, metres. */
 export const FIGURE_M = 1.8;
 

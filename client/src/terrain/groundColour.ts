@@ -38,7 +38,13 @@ const HIGHLAND = vec3f(0.50, 0.40, 0.27);
 const ROCK = vec3f(0.48, 0.47, 0.45);
 const SNOW = vec3f(0.94, 0.95, 0.97);
 // The white of chalk, the stone of a zone whose brief names it, in place of the climate's.
-const CHALK = vec3f(0.93, 0.92, 0.88);
+const CHALK = vec3f(0.96, 0.95, 0.91);
+// Moss and turf holding on to rock of a middling slope.
+const MOSS = vec3f(0.27, 0.33, 0.15);
+// A cliff's strata: how tall a layer is, metres, and what its seams darken it by on average, which they fade to
+// where a pixel is too tall to hold them.
+const STRATUM_M = 3.4;
+const SEAM_MEAN = 0.905;
 // How much of the climate's stone's hue bare rock takes.
 const STONE_HUE = 0.6;
 // A path's trodden earth and a street's stone, under their tiles' grain.
@@ -65,38 +71,95 @@ fn stone_grain(at: vec2f, bed: f32, normal: vec3f) -> vec3f {
   return cast_grain(STONE_TILE, across, along, view.tiles.xy + at / TILE_M, normal);
 }
 
-// Bare rock: layered in strata a few metres thick that wander with the face, dark seams between them, each layer its
-// own tone, gritty close up, and leaning toward the biome's own ground colour, so a carved cliff reads as stone.
-fn rock_colour(at: vec2f, bed: f32, chalk: f32) -> vec3f {
+// A cliff's strata at a point: where in its layer (0 at its foot, 1 at its top) the height drawn lies, the layers
+// wandering with the face; and that wander.
+fn strata_of(at: vec2f, drawn: f32) -> vec2f {
   let wobble = fine_noise(at, 32.0, 53) * 1.6 + fine_noise(at, 8.0, 59) * 0.5;
-  let layer = fract(bed / 3.4 + wobble);
-  let seam = smoothstep(0.0, 0.07, layer) * (1.0 - smoothstep(0.88, 1.0, layer));
-  let tone = mix(0.8, 1.14, grove_noise(vec2f(bed * 0.29 + wobble, 0.5), 1.0, 61));
+  return vec2f(fract(drawn / STRATUM_M + wobble), wobble);
+}
+
+// How far a stratum's seams and runs show at a pixel 'pixel_m' metres tall: whole close up, none past half a metre,
+// where a seam thinner than the pixel would crawl as the eye moves.
+fn seams_shown(pixel_m: f32) -> f32 {
+  return 1.0 - smoothstep(0.15, 0.5, pixel_m);
+}
+
+// How a layer's face leans out of the cliff: up at its top, where it stands proud as a ledge and catches the sun, in
+// under the seam over it, where it is shaded.
+fn strata_shelf(layer: f32, shown: f32) -> f32 {
+  return (smoothstep(0.78, 0.96, layer) - (1.0 - smoothstep(0.02, 0.12, layer))) * shown;
+}
+
+// Bare rock: layered in strata a few metres thick that wander with the face, dark seams between them, each layer its
+// own tone, gritty close up, rain's darker runs down from each ledge, and leaning toward the biome's own ground
+// colour, so a carved cliff reads as stone. Chalk keeps nearer its white from layer to layer.
+fn rock_colour(at: vec2f, strata: vec2f, drawn: f32, chalk: f32, shown: f32) -> vec3f {
+  let layer = strata.x;
+  let seam = mix(SEAM_MEAN, smoothstep(0.0, 0.07, layer) * (1.0 - smoothstep(0.88, 1.0, layer)), shown);
+  let banding = grove_noise(vec2f(drawn * 0.29 + strata.y, 0.5), 1.0, 61);
+  let tone = mix(mix(0.8, 1.14, banding), mix(0.92, 1.06, banding), chalk);
   let grit = mix(0.86, 1.08, fine_noise(at, 2.0, 67));
   let tint = mix(mix(stone_tint(), view.ground.rgb * 1.2, 0.07), CHALK, chalk);
-  return tint * tone * grit * mix(0.55, 1.0, seam);
+  let runs = smoothstep(0.55, 0.85, fine_noise(at, 0.8, 71)) * smoothstep(0.35, 0.95, layer) * shown;
+  let streaked = mix(tint, tint * vec3f(0.6, 0.64, 0.58), runs * 0.55);
+  return streaked * tone * grit * mix(0.55, 1.0, seam);
+}
+
+// A field's colour by its lay: a little lusher patches and drier, golden ones some tens to hundreds of metres across,
+// so the downs are not one flat green far off, where the grain has averaged away.
+fn field_tint(at: vec2f) -> vec3f {
+  let lay = fine_noise(at, 64.0, 91) * 0.65 + fine_noise(at, 16.0, 97) * 0.35;
+  return mix(vec3f(0.95, 1.0, 0.94), vec3f(1.1, 1.04, 0.86), smoothstep(0.3, 0.75, lay));
 }
 
 // The low ground is the biome's (view.ground.rgb); snow lies above its snow line (view.ground.w). Along the painted
 // coast ('coast' metres inland) the low, gentle ground is a beach, darker below the swash's reach.
 // Each class wears its ground tile's grain (tile_grain), the rock its stone cast on the face (stone_grain), and one
 // class gives way to the next by their grains' heights (meet): stones show through the grass first as a slope
-// steepens, snow settles in the hollows before it covers the rises.
-fn land_colour(bed: f32, slope: f32, coast: f32, at: vec2f, normal: vec3f, dirt_grain: vec3f, chalk: f32) -> vec3f {
+// steepens, snow settles in the hollows before it covers the rises. The rock's strata and its stone's grain run by
+// the height the pixel is drawn at ('drawn'), not the ground's under it: far off, where a ring's triangles span a
+// cliff, the ground under a pixel rises the cliff's whole height across a step of the mesh, and its strata would ride
+// up and down the face as the mesh slides onto the coarser grid with the eye.
+// A pixel 'pixel_m' metres tall. Answers the colour, and in w how far a ledge leans the light (strata_shelf).
+fn land_colour(
+  bed: f32,
+  drawn: f32,
+  slope: f32,
+  coast: f32,
+  at: vec2f,
+  normal: vec3f,
+  dirt_grain: vec3f,
+  chalk: f32,
+  pixel_m: f32,
+) -> vec4f {
   let grass_grain = tile_grain(GRASS_TILE, at);
-  let stone = stone_grain(at, bed, normal);
   let snow_grain = tile_grain(SNOW_TILE, at);
   let sand_grain = tile_grain(SAND_TILE, at);
-  var land = vec4f(view.ground.rgb * grass_grain, raised(grass_grain));
+  var land = vec4f(view.ground.rgb * field_tint(at) * grass_grain, raised(grass_grain));
   land = meet(land, vec4f(HIGHLAND * dirt_grain, raised(dirt_grain)), smoothstep(200.0, 1600.0, bed));
-  land = meet(land, vec4f(rock_colour(at, bed, chalk) * stone, raised(stone) + ROCK_STANDS), smoothstep(0.3, 0.55, slope));
+  let rocky = smoothstep(0.3, 0.55, slope);
+  var shelf = 0.0;
+  // Its stone is read everywhere, as a picture's implicit derivatives ask for the whole quad; only rock works out its
+  // strata and its moss, so the flat ground pays for neither.
+  let stone = stone_grain(at, drawn, normal);
+  if (rocky > 0.0) {
+    let strata = strata_of(at, drawn);
+    let shown = seams_shown(pixel_m);
+    let rock = vec4f(rock_colour(at, strata, drawn, chalk, shown) * stone, raised(stone) + ROCK_STANDS);
+    land = meet(land, rock, rocky);
+    shelf = strata_shelf(strata.x, shown) * rocky;
+    // Moss and turf hold to rock of a middling slope, and on its ledges, in patches.
+    let ledge = max(1.0 - smoothstep(0.55, 0.75, slope), smoothstep(0.85, 0.97, strata.x) * shown * 0.6);
+    let patches = smoothstep(0.5, 0.75, fine_noise(at, 4.0, 73) * 0.6 + fine_noise(at, 1.0, 79) * 0.4);
+    land = meet(land, vec4f(MOSS * grass_grain, raised(grass_grain) + 0.2), rocky * ledge * patches * 0.75);
+  }
   let snow_line = smoothstep(view.ground.w - 200.0, view.ground.w, bed);
   land = meet(land, vec4f(SNOW * snow_grain, SNOW_SETTLES - raised(snow_grain)), snow_line);
   let low = 1.0 - smoothstep(1.5, 3.0, bed);
   let beach = (1.0 - smoothstep(60.0, 140.0, coast)) * low * (1.0 - smoothstep(0.12, 0.3, slope));
   let wet = (1.0 - smoothstep(0.1, 0.4, bed)) * beach;
   land = meet(land, vec4f(SAND * sand_grain, raised(sand_grain)), beach);
-  return land.rgb * mix(1.0, WET, wet);
+  return vec4f(land.rgb * mix(1.0, WET, wet), shelf);
 }
 
 // The painting at a point (GroundPaint), read once a pixel: each channel's distance from its edge in metres (a channel

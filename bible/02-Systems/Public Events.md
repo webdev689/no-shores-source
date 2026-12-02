@@ -181,7 +181,7 @@ drop of kind 3 is a chest, with its tier. The browser reads it all in `client/sr
 **Agreement.** Every path is tested natively in `crates/room/src/public/`. Two scripted players, reading only their
 snapshots, play a whole Fissure and a whole raid through the room's door
 (`crates/room-wasm/src/public_door_tests.rs`), at level 6 with Rare gear at 6: they win the Fissure, heroic, and
-meet the raid's heroic task and fight it to its countdown's end, losing its last wave ("Limits"), under `main`'s fight
+meet the raid's heroic task and win it at its last wave ("Limits"), under `main`'s fight
 (its harm ×1.5 and ×0.75, its foes' pace and their swings at seven eighths, and the swings' chain the room keeps
 whatever stroke is asked) ([[The Balance Pass Goes Halfway Back, and Loot Follows Destiny 1's Order]],
 [[The Audit's Leftovers Are Fixed as Claude Suggested]], [[The Balance and Economy Pass as Claude Shapes It]],
@@ -338,8 +338,9 @@ sees and hears; the words are `game/publicLaw.ts`'s, worked out from the event a
 - A zone's events wait for the host to set the room's minute, and a room never holds an event across its closing.
 - The door test's scripted players stand over Saltmere's band of 1 to 4 ("Agreement"). They take a foe as standing
   while it is not dead (a sliver of health crosses as none) and wait 8 m from one still arriving, guarded: they seal
-  the Fissure heroic at tick 16,378, and meet the raid's heroic task but lose to its fourth wave, Marrow felling them
-  one at a time while he heals walking home, the stores at 732 per mille at its countdown's end. The room's own raid
+  the Fissure heroic at tick 13,618, its 28 shards set, and meet the raid's heroic task and win it at its fourth wave,
+  Marrow's, at tick 16,798, the stores whole, their swords' Craft reaching further with each blow in a row
+  ([[Gear]], "Crafts"). The room's own raid
   test, striking each foe once it lands, wins it heroic (`raid_tests.rs`), and so do the page's two bots beside its
   standing player (`server/public.test.ts`). The events'
   pacing ([[Public Events as Claude Builds Them]], "The Fissure's waves", "The raid's waves") comes from scripted runs

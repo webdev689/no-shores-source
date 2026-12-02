@@ -4,6 +4,7 @@
 // change's words after the value. The main number, Attack or Defense, stands large with its change beside it.
 
 import type { Child, Node } from '../ui/node.ts';
+import { lineHeight } from '../ui/text.ts';
 import { INK, label, words } from './gearNodes.ts';
 import type { StatRow, StatSheet } from './itemStats.ts';
 
@@ -73,13 +74,18 @@ export function statRowNode(row: StatRow, size: number, wide: boolean): Node {
   };
 }
 
-/** An item's bars, one row each. */
-export function statSheetNode(sheet: StatSheet, size: number, wide: boolean): Node {
+/** An item's bars, one row each, keeping the room of `rows` rows at least: rows a choice may bring and take away
+ *  leave their place empty, so nothing laid below them moves. */
+export function statSheetNode(sheet: StatSheet, size: number, wide: boolean, rows = 0): Node {
+  const kept = Array.from({ length: Math.max(0, rows - sheet.rows.length) }, (): Node => ({
+    width: 'grow',
+    height: lineHeight(size),
+  }));
   return {
     width: 'grow',
     direction: 'column',
     gap: wide ? 9 : 6,
-    children: sheet.rows.map((row) => statRowNode(row, size, wide)),
+    children: [...sheet.rows.map((row) => statRowNode(row, size, wide)), ...kept],
   };
 }
 

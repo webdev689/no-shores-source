@@ -4,6 +4,7 @@
 // trait's gain, and beside another item's or another choice of nodes, what changes.
 
 import items from '../../../content/gear/items.json' with { type: 'json' };
+import traits from '../../../content/gear/traits.json' with { type: 'json' };
 import { type GearItem, NONE } from '../network/gearMessages.ts';
 import { KINDS, RARITIES, isWeapon, slotOf } from '../player/gear.ts';
 import type { CombatRules } from '../rules/combatRules.ts';
@@ -61,14 +62,14 @@ export function statsOf(kind: number, traits: readonly string[]): ItemStats | nu
   return asked.get(key) ?? null;
 }
 
-/** The traits an item gives while worn, as the room counts them (`Item::active_traits`): an Atheric's intrinsic, at
- *  its catalogue's own rarity alone, then each trait column's chosen node, bought; with `trying`, that column's node
- *  in place of what it has chosen. */
+/** The traits an item gives while worn, as the room counts them (`Item::active_traits`): a weapon's Craft, an Atheric
+ *  module's intrinsic, then each trait column's chosen node, bought; with `trying`, that column's node in place of
+ *  what it has chosen. */
 export function givenTraits(
-  item: Pick<GearItem, 'named' | 'rarity' | 'columns' | 'chosen' | 'bought'>,
+  item: Pick<GearItem, 'kind' | 'named' | 'rarity' | 'columns' | 'chosen' | 'bought'>,
   trying: { readonly column: number; readonly node: number } | null = null,
 ): string[] {
-  const intrinsic = intrinsicIdOf(item);
+  const always = [craftIdOf(item), intrinsicIdOf(item)].filter((id) => id !== null);
   let offset = 0;
   const chosen = item.columns.flatMap((column, index) => {
     const start = offset;
@@ -78,16 +79,31 @@ export function givenTraits(
     const id = node === NONE || !bought ? undefined : column.traits[node];
     return id ? [id] : [];
   });
-  return [...(intrinsic ? [intrinsic] : []), ...chosen];
+  return [...always, ...chosen];
 }
 
-/** A named item's intrinsic, where it is of its catalogue entry's rarity: one of another rarity keeps its traits and
- *  takes none, as the room counts it. */
+/** A named item's catalogue entry, where it is of the entry's rarity: one of another rarity keeps its traits and takes
+ *  no Atheric's own, as the room counts it. */
+function entryOf(
+  item: Pick<GearItem, 'named' | 'rarity'>,
+): { readonly intrinsic?: string; readonly craft?: string } | undefined {
+  const entry: { readonly id: string; readonly rarity: string; readonly intrinsic?: string; readonly craft?: string } =
+    items.items.find((found) => found.id === item.named) ?? { id: '', rarity: '' };
+  return entry.rarity === RARITIES[item.rarity]?.name.toLowerCase() ? entry : undefined;
+}
+
+/** An Atheric module's intrinsic, at its catalogue entry's rarity alone. */
 export function intrinsicIdOf(item: Pick<GearItem, 'named' | 'rarity'>): string | null {
-  const entry: { readonly id: string; readonly rarity: string; readonly intrinsic?: string } | undefined =
-    items.items.find((found) => found.id === item.named);
-  const rarity = RARITIES[item.rarity]?.name.toLowerCase();
-  return entry?.intrinsic && entry.rarity === rarity ? entry.intrinsic : null;
+  return entryOf(item)?.intrinsic ?? null;
+}
+
+/** A weapon's Craft, always on: an Atheric's own, at its catalogue entry's rarity, else its kind's (the gear crate's
+ *  `Catalogue::craft_of`); null for any other item. */
+export function craftIdOf(item: Pick<GearItem, 'kind' | 'named' | 'rarity'>): string | null {
+  const own = entryOf(item)?.craft;
+  const key = KINDS[item.kind];
+  const kinds = traits.traits.find((found) => found.column === 'craft' && key !== '' && found.fits === key);
+  return own ?? kinds?.id ?? null;
 }
 
 /** One number as its row shows it: its name, its value and the words for it, its bar's share (none for a count), and

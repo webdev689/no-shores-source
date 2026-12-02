@@ -27,7 +27,7 @@ import {
   type CityPipelines,
   cityPipelines,
   darkPoolMap,
-  MODEL_INSTANCE_BYTES,
+  nearInstances,
   originInstance,
   poolBindings,
 } from './cityGpu.ts';
@@ -40,6 +40,7 @@ import { type CityClimate, type CityPlan } from './plan.ts';
 import { stepWithin } from './steps.ts';
 import { CitySelector, type Modelled, sameCells, type Seen, solidsOf } from './citySelect.ts';
 import { surfaceBindings, surfacesOf } from './surfaces.ts';
+import { loadModules, modulesMended, modulesMissed, modulesStood } from './modules.ts';
 
 /** What the scene hands a drawer each frame: the eye in world metres, and how it looks. */
 export interface CityShot {
@@ -66,7 +67,6 @@ type Instances = {
 /** What the last frame drew. */
 export type CityFrame = { triangles: number; draws: number; nearCells: number; buildMs: number };
 
-const TIER_WHOLE = 1;
 const VIEW_BYTES = CITY_VIEW_BYTES;
 /** How long a frame may spend building a city while an older one stands drawn, milliseconds: the old is drawn until
  *  the new is whole, so no one waits on it. Overlook's takes about a second of steps, so about 500 frames. */
@@ -126,7 +126,10 @@ export class CityView implements CityDrawer {
   private building: Building | null = null;
   private seen: Seen | null = null;
   /** What a frame selects, laid into lists the view keeps, and its terms, written afresh each frame. */
-  private readonly selector = new CitySelector();
+  /** The city last begun, to begin again, the modules it stands and how many times they had come late then. */
+  private begun: { again: () => void; stood: ReadonlySet<number>; mended: number } | null = null;
+  private readonly selector: CitySelector;
+  private readonly tierScale: number;
   private readonly uniforms = new Float32Array(VIEW_BYTES / 4);
   private readonly solidRunList: Range[] = [];
   private onPainted: () => void = () => {};
@@ -140,8 +143,12 @@ export class CityView implements CityDrawer {
   /** The size a ruin's wrecks are drawn at now (the ships': larger at sea, true size on foot), its crust's too. */
   private readonly wreckScale: () => number;
 
-  constructor(gpu: Gpu, wreckScale: () => number = () => 1) {
+  /** `tierScale`: how many times the tiers' distances its models stand whole and its buildings turn to masses and
+   *  hulls at; 1 for a port city's crowded blocks, more for the layouts' few pieces seen across open land. */
+  constructor(gpu: Gpu, wreckScale: () => number = () => 1, tierScale = 1) {
     this.gpu = gpu;
+    this.tierScale = tierScale;
+    this.selector = new CitySelector(tierScale);
     this.pipelines = cityPipelines(gpu);
     // The props' surfaces every city wears, made once with the view, not with a city it lets go.
     surfacesOf(gpu);
@@ -178,6 +185,12 @@ export class CityView implements CityDrawer {
     const owned: Owned[] = [];
     const steps = this.drawnSteps(cityBuildSteps(plan, climate, blocks, tables), owned);
     this.building = { steps, owned, plan, spentMs: 0, whole };
+    const stood = modulesStood([...plan.landmark, ...plan.works, ...plan.social.solids]);
+    this.begun = {
+      again: () => this.beginCity(plan, climate, blocks, tables, whole),
+      stood,
+      mended: modulesMended(stood),
+    };
   }
 
   /** Whether a city is being built and is not yet whole. */
@@ -188,6 +201,9 @@ export class CityView implements CityDrawer {
   /** Carries a build on before a frame is recorded, within the frame's share. A build that fails is let go, the city
    *  drawn before still standing. */
   prepare(): void {
+    // A module group it stands that could not be read is asked for again, and the city built again once it comes.
+    if (modulesMissed()) void loadModules();
+    if (this.begun && modulesMended(this.begun.stood) !== this.begun.mended) this.begun.again();
     try {
       this.keepBuilding(this.drawn ? CITY_SLICE_MS : CITY_FIRST_SLICE_MS);
     } catch (error) {
@@ -212,7 +228,7 @@ export class CityView implements CityDrawer {
     }
     if (!built) return;
     this.building = null;
-    this.clear();
+    this.letGo();
     this.drawn = built.made;
     // Its lights once whole, when its modules' meshes have come: a lamp post's lights stand at its lanterns.
     const lights = glowLights(building.plan);
@@ -221,8 +237,14 @@ export class CityView implements CityDrawer {
     building.whole();
   }
 
-  /** Stops drawing any city and frees its buffers; a city still being built is let go too. */
+  /** Stops drawing any city and frees its buffers; a city still being built is let go too, and none is built again. */
   clear(): void {
+    this.begun = null;
+    this.letGo();
+  }
+
+  /** Frees the city drawn and any being built. */
+  private letGo(): void {
     this.dropBuilding();
     CITY_LAMPS.set(this, []);
     this.seen = null;
@@ -344,6 +366,7 @@ export class CityView implements CityDrawer {
       instances: {
         view: { buffer: null, cells: [], draws: [] },
         near: { buffer: null, cells: [], draws: [] },
+        far: { buffer: null, cells: [], draws: [] },
       },
       crystal: buffer(data.crystal.bytes, CITY_BUFFER_USAGE.vertex),
       wreckCrust: data.wrecks.length
@@ -419,6 +442,7 @@ export class CityView implements CityDrawer {
     uniforms[23] = data.ruined ? 1 : 0;
     uniforms[24] = hourOf(SKY_NOW.current.worldS);
     uniforms[25] = drawn.pools ? 1 : 0;
+    uniforms[26] = this.tierScale;
     if (drawn.pools) uniforms.set(drawn.pools, 28);
     this.lastEye = shot.eye;
     this.gpu.device.queue.writeBuffer(drawn.view, 0, uniforms);
@@ -440,7 +464,7 @@ export class CityView implements CityDrawer {
     pass.setPipeline(cast);
     pass.setBindGroup(0, drawn.group);
     pass.setBindGroup(1, shadow.casterGroup(cast));
-    if (!far) this.drawNear(pass, drawn, 'near', cells, (entry) => !entry.clear);
+    this.drawNear(pass, drawn, far ? 'far' : 'near', cells, (entry) => !entry.clear);
     pass.setVertexBuffer(0, drawn.solidVertices);
     pass.setVertexBuffer(1, drawn.origin);
     pass.setIndexBuffer(drawn.solidIndices, 'uint32');
@@ -543,31 +567,9 @@ export class CityView implements CityDrawer {
     if (!sameCells(cells, held.cells)) {
       held.cells.length = 0;
       for (const cell of cells) held.cells.push(cell);
-      const counts = new Map<number, number>();
-      for (const cell of cells)
-        for (const instance of data.near.get(cell) ?? [])
-          counts.set(instance.model, (counts.get(instance.model) ?? 0) + 1);
-      const starts = new Map<number, number>();
-      let total = 0;
-      held.draws = [];
-      for (const [model, count] of counts) {
-        starts.set(model, total);
-        held.draws.push([model, total, count]);
-        total += count;
-      }
-      const bytes = new ArrayBuffer(Math.max(total, 1) * MODEL_INSTANCE_BYTES);
-      const [floats, whole] = [new Float32Array(bytes), new Uint32Array(bytes)];
-      const stride = MODEL_INSTANCE_BYTES / 4;
-      for (const cell of cells)
-        for (const instance of data.near.get(cell) ?? []) {
-          const slot = starts.get(instance.model) ?? 0;
-          starts.set(instance.model, slot + 1);
-          floats.set(instance.at, slot * stride);
-          whole[slot * stride + 4] = cell;
-          whole[slot * stride + 5] = TIER_WHOLE;
-          floats[slot * stride + 6] = instance.cut;
-          floats[slot * stride + 7] = instance.scale;
-        }
+      // The far square casts a building by its masses, so only its props are drawn into it whole.
+      const { bytes, draws } = nearInstances(data.near, cells, holding !== 'far');
+      held.draws = draws;
       if (!held.buffer || held.buffer.size < bytes.byteLength) {
         held.buffer?.destroy();
         held.buffer = this.gpu.device.createBuffer({

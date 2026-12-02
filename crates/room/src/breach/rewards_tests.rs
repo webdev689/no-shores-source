@@ -244,3 +244,26 @@ fn the_steward_at_hard_alone_gives_errata_now_and_then_once_kept_never_again() {
         assert_eq!(errata(&room, players[0]), kept, "{tier:?}: once at Hard, never at Normal");
     }
 }
+
+#[test]
+fn the_lodestones_bearer_strikes_with_bare_hands_where_another_player_throws_no_blow() {
+    let (mut room, players) = won_to(Tier::Normal, 2, STEWARD);
+    begin_at(&mut room, &players, "court", "chest");
+    room.breach.as_mut().expect("run").lodestone.stone = lodestone::Stone::Borne(players[0]);
+    let chop = combat::CombatInput { attack: Some(Stroke::Down), ..combat::CombatInput::default() };
+    let mut swung = [false; 2];
+    for _ in 0..6 {
+        for (nth, player) in players.iter().enumerate() {
+            let sequence = room.players[player].received + 1;
+            let intent = combat::Intent { combat: chop, ..combat::Intent::default() };
+            room.input(
+                *player,
+                crate::Input { sequence, intent, arms: 0, seen: room.clock(), ..crate::Input::default() },
+            )
+            .expect("taken");
+            room.tick();
+            swung[nth] |= matches!(room.fighter(*player).expect("in").action, combat::fighter::Action::Attack(_));
+        }
+    }
+    assert_eq!(swung, [true, false], "the bearer's swing is the relic's Strike; bare hands make no other");
+}

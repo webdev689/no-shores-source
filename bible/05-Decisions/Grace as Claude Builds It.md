@@ -88,3 +88,6 @@ held, in place of Stamina back, Dodge cost and Poise held.
 |---|---|---|
 | The fighter's numbers on the wire | Grace, its whole, its rest and its immunity stand where stamina and poise stood; the fight's numbers close up behind them | Fewer numbers, nothing left unused |
 | The gear's trim | Each stamina or poise number trims the Grace number in its place: a swing's cost becomes what a blow landed mends, a dodge's cost what a perfect dodge mends, a guard's cost what a block takes, the comeback the mending, poise given and taken Grace taken from a foe and from the wearer | Each trait keeps a number of its own |
+
+Replaced in part by [[Perks Roll From a Shared Pool and From Shield, One-handed and Two-handed Pools]]: Bulwark makes
+blocking a shot Expose its shooter.
