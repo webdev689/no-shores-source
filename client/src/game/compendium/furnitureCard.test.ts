@@ -66,14 +66,22 @@ for (const [width, height] of [
 ] as const)
   test(`at ${width} by ${height}, a unique piece's card covers no section's heading, beside it as every tab's card`, () => {
     const { ui, frame, middleOf } = furnitureTab(width, height);
-    const headings = Array.from({ length: 12 }, (_none, place) => ui.boxOf(`compendium-furniture-heading-${place}`));
-    assert.ok(headings.filter(Boolean).length >= 10, 'every section heading laid');
+    const headingsLaid = () =>
+      Array.from({ length: 12 }, (_none, place) => ui.boxOf(`compendium-furniture-heading-${place}`));
+    assert.ok(headingsLaid().filter(Boolean).length >= 10, 'every section heading laid');
     let tested = 0;
     for (const piece of UNIQUE) {
       const id = `compendium-furniture-${piece.id}`;
-      const tile = ui.boxOf(id);
       const foot = ui.boxOf('gear-foot');
-      assert.ok(tile && foot, `${piece.id} and the menu's foot laid`);
+      const unscrolled = ui.boxOf(id);
+      assert.ok(unscrolled && foot, `${piece.id} and the menu's foot laid`);
+      // A tile under the fold is scrolled into view first, as a player scrolls to it; then back to the top.
+      const under = unscrolled.y + unscrolled.height - foot.y;
+      frame([{ kind: 'wheel', x: foot.x + 20, y: foot.y - 20, dy: under > 0 ? under + 60 : -10_000 }]);
+      frame();
+      const tile = ui.boxOf(id);
+      assert.ok(tile && tile.y + tile.height <= foot.y, `${piece.id} in view`);
+      const headings = headingsLaid();
       frame([{ kind: 'pointer', ...middleOf(id) }]);
       frame();
       frame();
