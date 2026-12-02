@@ -215,7 +215,7 @@ test('a web as wide as a continent’s is framed whole over the island, clear of
     [2_812_500, 1_827_847],
     from,
     to,
-  ];
+  ] as const;
   const across = wayOf({
     ...ask,
     come: [[from[0] + 14_000, from[1]], from],
