@@ -365,7 +365,8 @@ export function screenNode(
   const top = head[0];
   const heading = lifted && top ? [{ ...top, children: [...(top.children ?? []), lifted] }, ...head.slice(1)] : head;
   // A phone's frame stands its inset in CSS px from the safe area, at any interface size.
-  const [across, down] = phone ? [PHONE_INSET * PHONE.inward, PHONE_INSET * PHONE.inward] : INSET;
+  const inset = PHONE.on ? PHONE_INSET * PHONE.inward : PHONE_INSET;
+  const [across, down] = phone ? [inset, inset] : INSET;
   // A phone's stands inside the screen's safe area, its scrim over the whole screen.
   const safe = safeOf();
   return [

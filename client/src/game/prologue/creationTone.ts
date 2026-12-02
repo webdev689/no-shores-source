@@ -2,6 +2,7 @@
 // sets it over their gradient.
 import { shaded } from '../../forge/skins.ts';
 import { type Race } from '../../player/dressing.ts';
+import { PHONE } from '../../player/phone.ts';
 import { TONES } from '../../plus/tones.ts';
 import { slider } from '../../ui/controls.ts';
 import type { Node, Picture } from '../../ui/node.ts';
@@ -62,7 +63,7 @@ export function toneSlider(ui: Interface, race: Race, tone: number): { node: Nod
           fill: '#f3cf86',
           outline: { width: 2, colour: TONES.outline },
           // Clipped as its slider is, so scrolled out of the window's sight it is not drawn over what stands below.
-          float: { to: 'parent', anchor: [share, 0.5], at: [share, 0.5], clipped: true },
+          float: { to: 'parent', anchor: [share, 0.5], at: [share, 0.5], clipped: PHONE.on },
         },
       ],
     },

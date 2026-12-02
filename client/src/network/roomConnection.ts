@@ -268,8 +268,6 @@ export class RoomConnection implements RoomLink {
     });
   }
 
-  /** Whether the link is joining the room again: a new socket tried after the last closed, or the room quiet so long
-   *  that it shows (the "Reconnecting…" veil) and, past `QUIET_DROP_MS`, its socket is let go and the rejoin begins. */
   /** Whether the link is joining the room again: a new socket tried after the last closed, or, on a watched link, the
    *  room quiet (the "Reconnecting…" veil shows at once; `quietTimer` lets the socket go past `QUIET_DROP_MS`). */
   get rejoining(): boolean {

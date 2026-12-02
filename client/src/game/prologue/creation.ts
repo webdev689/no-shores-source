@@ -147,11 +147,14 @@ export function windowNode(ui: Interface, title: string, body: readonly Child[],
             width: 'grow',
             direction: 'column',
             padding: [2, 18],
-            // Held in one column, so a fade says where it runs on (`scrollFades`).
-            children: [
-              { id: 'creation-held', width: 'grow', direction: 'column', gap: 10, children: body },
-              ...(PHONE.on ? scrollFades(ui, 'creation-body', ['creation-held']) : []),
-            ],
+            gap: 10,
+            // On a phone held in one column, so a fade says where it runs on (`scrollFades`).
+            children: PHONE.on
+              ? [
+                  { id: 'creation-held', width: 'grow', direction: 'column', gap: 10, children: body },
+                  ...scrollFades(ui, 'creation-body', ['creation-held']),
+                ]
+              : body,
           },
       ...(foot.length === 0
         ? []
