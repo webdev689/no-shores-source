@@ -252,15 +252,13 @@ pub fn crits(blow: &Blow, striker: Option<&Fighter>, defender: &Fighter) -> bool
     blow.crit || striker.statuses.has(Status::Crit) || backstab
 }
 
-/// What the statuses multiply a blow's damage by: a crit's, its striker's Linked, its defender's Expose, and its
-/// defender held aloft by a Tempest.
+/// What the statuses multiply a blow's damage by: a crit's, its striker's Linked, its defender's Expose.
 #[must_use]
 pub fn times(blow: &Blow, striker: Option<&Fighter>, defender: &Fighter) -> f64 {
     let crit = if crits(blow, striker, defender) { CRIT_TIMES } else { 1.0 };
     let linked = if striker.is_some_and(|striker| striker.statuses.has(Status::Linked)) { LINKED_TIMES } else { 1.0 };
     let exposed = if defender.statuses.has(Status::Expose) { EXPOSE_TIMES } else { 1.0 };
-    let aloft = if crate::anima::aloft(defender) { crate::anima::TEMPEST_TAKEN } else { 1.0 };
-    crit * linked * exposed * aloft
+    crit * linked * exposed
 }
 
 /// The share of its pace a fighter moves at: Hasted, faster; aloft in a Tempest, gliding slower (`anima.rs`).

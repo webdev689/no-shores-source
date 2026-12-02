@@ -288,14 +288,14 @@ gives every one through one door, `Room::give`, for the status's own time unless
 | Charge | Cuts what its fighter was doing, as a stagger of its own cause, and holds it still: no action, no step. It counts as staggered, so it takes a quarter more. Given while its fighter is staggered by another cause, down, overreached or reloading, it waits, still, for that to end, then holds for its whole time. None begins while one holds, or for 3 s after it has held | By rank: Minor 2 s, Major 1.5, Elite 1, Miniboss 0.6, Boss 0.4; a player's as a Minor's |
 | Haste | Its fighter moves 1.3 times as fast on the ground | 6 s |
 | Linked | Heals 8 health at each second of the room's clock, a player told of it as a spell's heal, and its fighter deals 1.3 times | 3 s |
-| Tempest | Holds its fighter aloft in its Anima: it glides at three quarters of its pace and its hands cast, so it neither jumps, crouches, dodges, swings, guards, shoots nor drinks, takes half of every harm, and a guard, a parry, a draw or a weapon's swing in hand ends as it takes hold, the swing's blow never landing ([[Arts]]) | The Anima's time |
+| Tempest | Holds its fighter aloft in its Anima: it glides at three quarters of its pace and its hands cast, so it neither jumps, crouches, dodges, swings, guards, shoots nor drinks, takes half of each foe's hit (a boss's mechanic and harmful ground whole), and a guard, a parry, a draw or a weapon's swing in hand ends as it takes hold, the swing's blow never landing ([[Arts]]) | The Anima's time |
 | Lashes | Holds the Shadow Lashes in its fighter's hands: each swing is a crack, the hands taking turns, its blow 9 ticks in and the next able 24 ticks in, at full pace, judged as the spell, which no guard stops; it neither guards nor shoots, and a guard, a parry or a draw in hand ends as it takes hold ([[Arts]]) | The Anima's time |
 | Veiled | Foes do not notice it, take it as a target or aim at it, and a foe fighting it lets it go; a wind-up already under way still lands. Its swing landing within 60 degrees of a fighter's back is a crit. Its own blow or shot ends it, and so does casting any spell but Vanish: the veil holds through the tick that blow lands or that spell is cast, and is gone the next | 4 s |
 
 - **Weighing a blow.** The room weighs a blow's damage as it settles it, whatever struck it: a crit's 1.5, its
-  striker's Linked (as the striker stands then), its defender's Expose and its defender held aloft by a Tempest (0.5),
-  each multiplying the others, before a foe's
-  shield takes its share. Only a swing makes a Veiled backstab. The event it tells says whether the blow was a crit
+  striker's Linked (as the striker stands then), its defender's Expose and, for a foe's hit, its defender held aloft
+  by a Tempest (0.5), each multiplying the others, before a foe's shield takes its share. Only a swing makes a Veiled
+  backstab. The event it tells says whether the blow was a crit
   (for a hit, a block or a guard broken) and the element it carried: a weapon's own, a spell's Art's, none for a fist;
   a kill's event carries the killing blow's ([[Server]]). It says how the blow was struck: a swing, a riposte, a
   counter, a telegraphed or iron blow, a shot, a spell, or an Atheric's leap, burst, bite or shot struck again

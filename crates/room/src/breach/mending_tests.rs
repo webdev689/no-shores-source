@@ -71,3 +71,29 @@ fn in_a_test_room_what_unwrites_the_company_loses_nothing() {
     assert!(breach(&room).lost.is_none(), "the fusions harm the tester but lose no attempt");
     assert!(room.players[&players[0]].living(), "who still stands");
 }
+
+#[test]
+fn overtaken_ground_takes_its_whole_share_from_a_caster_held_aloft_by_tempest() {
+    let (mut room, players) = run(Tier::Normal, 1);
+    let player = players[0];
+    super::fights_tests::begin_at(&mut room, &players, "mending", "mender");
+    room.breach.as_mut().expect("run").fights.mending.fused = [1, 0, 0];
+    room.give(player, combat::Status::Tempest, Some(100_000), Some(player));
+    room.take_events();
+    let whole = room.players[&player].fighter.health_max;
+    for _ in 0..120 {
+        super::fights_tests::put_at(&mut room, player, "mending", "seam-north");
+        let before = room.players[&player].fighter.health;
+        room.tick();
+        let overtaken = room.take_events().iter().any(|event| event.kind == EventKind::Overtaken);
+        if overtaken {
+            let lost = before - room.players[&player].fighter.health;
+            assert!(
+                lost >= whole * mending::OVERTAKEN_HARM - 1e-9,
+                "harmful ground, its whole share: {lost} of {whole}"
+            );
+            return;
+        }
+    }
+    panic!("never overtaken by the seam's ground");
+}
