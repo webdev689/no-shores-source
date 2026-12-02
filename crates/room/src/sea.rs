@@ -13,8 +13,8 @@ use crate::chart::{Charted, SeaChart};
 use crate::clash::{Clash, light_fight, ship_at, step_clashes};
 pub(crate) use crate::coast::{Coast, leg_meets_land, on_land};
 use crate::deck::{Aboard, Deck, WalkRefused};
-use crate::friendlies::{Friendlies, Friendly};
-use crate::hostiles::{Hostile, Hostiles, Voyager};
+use crate::friendlies::Friendlies;
+use crate::hostiles::{Hostiles, Voyager};
 use crate::sea_weather::SeaWeather;
 use crate::threat::{held_pace, holds};
 use core::f64::consts::{PI, TAU};
@@ -463,63 +463,6 @@ impl Sea {
         self.tell_joined(&joined);
         self.keep_lessons();
     }
-
-    /// Sets the world time the room's clock started at, seconds since the Unix epoch: its fights' weather is the
-    /// world's then.
-    pub fn set_world_start(&mut self, seconds: f64) {
-        self.weather.world_start_s = seconds;
-    }
-
-    /// Every ship at sea, in the order of its player's number.
-    pub fn ships(&self) -> impl Iterator<Item = (PlayerId, Ship)> + '_ {
-        let at_sea =
-            |(&player, berth): (&PlayerId, &Berth)| berth.sailing.as_ref().map(|sailing| (player, sailing.ship));
-        self.berths.iter().filter_map(at_sea)
-    }
-
-    #[must_use]
-    pub fn clock(&self) -> u64 {
-        self.clock
-    }
-
-    /// The hostile ships at sea: each sailing, then each in a clash, where its fight has it. None in a player's fight.
-    #[must_use]
-    pub fn hostiles(&self) -> Vec<Hostile> {
-        let clashing = self.clashes.iter().flat_map(Clash::ships);
-        self.hostiles.sailing.iter().copied().chain(clashing).collect()
-    }
-
-    /// Where every hostile ship lies, as the held map marks them: each `hostiles` gives, and each captain still in a
-    /// player's fight, where its fight has it.
-    #[must_use]
-    pub fn hostiles_marked(&self) -> Vec<[f64; 2]> {
-        self.hostiles().iter().map(|hostile| [hostile.x, hostile.y]).chain(self.fights.captains_at()).collect()
-    }
-
-    /// The friendly ships the room keeps at sea: each sailing on for its port, then each in a clash, where its fight
-    /// has it. None in a player's fight.
-    #[must_use]
-    pub fn friendlies(&self) -> Vec<Friendly> {
-        let clashing = self.clashes.iter().flat_map(Clash::friendlies);
-        self.friendlies.sailing.iter().copied().chain(clashing).collect()
-    }
-
-    /// Each traffic id the room has taken off its route, which the page draws no more.
-    #[must_use]
-    pub fn taken(&self) -> Vec<u64> {
-        self.friendlies.taken().collect()
-    }
-
-    /// Each fight among captains alone at sea, in the order they began.
-    #[must_use]
-    pub fn clashes(&self) -> &[Clash] {
-        &self.clashes
-    }
-
-    /// Each player in a fight with their fight, in the order the fights began and then of their number.
-    pub fn fights(&self) -> impl Iterator<Item = (PlayerId, &SeaFight)> + '_ {
-        self.fights.each()
-    }
 }
 
 /// Brings a player's ship to rest for a fight, calling them to the helm: the player, their ship hove to where it lies,
@@ -570,6 +513,8 @@ mod locked;
 mod ports;
 #[path = "sea_puts_in.rs"]
 mod puts_in;
+#[path = "sea_reads.rs"]
+mod reads;
 #[path = "sea_travel.rs"]
 pub mod travel;
 #[path = "sea_way.rs"]

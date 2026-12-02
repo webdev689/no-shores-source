@@ -4,6 +4,7 @@
 //! to print the tables: `cargo test -p room --release measure_fights -- --ignored --nocapture --test-threads=1`.
 
 use super::*;
+use crate::hostiles::Hostile;
 use crate::measure_tests::world;
 use naval::captain::course::{distance, heading_to, wrap};
 use naval::damage::State;
