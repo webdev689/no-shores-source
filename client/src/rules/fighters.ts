@@ -251,6 +251,13 @@ export function statusesOf(fighter: ArrayLike<number>): Statuses {
   return { ...held, chargeImmune: ticks(STATUSES.length) };
 }
 
+/** A copy of a fighter's whole numbers holding the status `name` for `ticks`. */
+export function withStatus(fighter: Float64Array, name: StatusName, ticks: number): Float64Array {
+  const held = fighter.slice();
+  held[STATUSES_AT + STATUSES.indexOf(name)] = ticks;
+  return held;
+}
+
 /** The shots a fighter's whole numbers (or a snapshot's) say its Ranged weapon has left; null for none counted. */
 export function ammoOf(fighter: ArrayLike<number>): number | null {
   const counted = fighter[AMMO_AT] ?? 0;

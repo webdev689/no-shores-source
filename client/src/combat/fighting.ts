@@ -18,6 +18,8 @@ import type { RoomLink, Snapshot } from '../network/roomConnection.ts';
 import type { CombatRules, Fired, Glanced } from '../rules/combatRules.ts';
 import { BODY_FLOATS, type Body, type Controls, type MovementRules, bodyOf } from '../rules/movementRules.ts';
 import { type FighterView, fighterView, glanceFrom, glanceView, intentOf, trimmed } from '../rules/fighters.ts';
+import { statusesOf } from '../rules/fighters.ts';
+import { RELEASE_TICKS, TAKES_HOLD, type TakesHold, heldBy } from './animaHold.ts';
 import { ACTION_AT, ARMS_AT, BLOWS_AT, MISSED_PARRY_AT } from '../rules/fighters.ts';
 import type { AbilityState } from './abilityBar.ts';
 import { animaOf } from './animaMoment.ts';
@@ -77,6 +79,8 @@ interface Asked {
   fired: Fired | null;
   /** Whether its tick's blow was foreseen to hit, so a replay foresees it no more. */
   foresaw: boolean;
+  /** The Anima a cast sent before has taken hold by its tick, until the room's word shows whether it did. */
+  readonly holds: TakesHold | null;
 }
 
 /**
@@ -173,6 +177,8 @@ export class Fighting {
   aimRing: AimRing | null = null;
   /** The last spell the player cast, with the room tick it was asked at: its look begins as it is asked. */
   castSent: { readonly spell: number; readonly tick: number } | null = null;
+  /** A sent Anima that takes the hands, and the first tick it holds them, until the room's word shows whether it did. */
+  private takingHold: (TakesHold & { readonly from: number }) | null = null;
   private shotsReceived: FlyingShot[] = [];
 
   constructor(rules: CombatRules, link: RoomLink) {
@@ -191,6 +197,7 @@ export class Fighting {
     [this.prediction, this.fighter, this.seen, this.view, this.sentDress] = [new Prediction(), null, 0n, [], ''];
     this.sentLately = [];
     [this.castQueued, this.castSent, this.artsTaken, this.artsAt] = [null, null, null, 0];
+    this.takingHold = null;
     this.foes.clear();
     this.spared.clear();
     this.others.clear();
@@ -357,7 +364,9 @@ export class Fighting {
     const held = !allowed || allowed.length === 0 || allowed.includes(this.arms) ? this.arms : 0;
     const arms = this.bearing ? 0 : held;
     this.ahead += 1;
-    const asked: Asked = { intent, view, arms, tick: Number(this.seen) + this.ahead, fired: null, foresaw: false };
+    const stepAt = Number(this.seen) + this.ahead;
+    const holds = this.takingHold !== null && stepAt >= this.takingHold.from ? this.takingHold : null;
+    const asked: Asked = { intent, view, arms, tick: stepAt, fired: null, foresaw: false, holds };
     const sequence = this.prediction.next(asked);
     // Rejoining, the link sends nothing: what is asked then waits for the first input the new room takes.
     const holding = this.link.rejoining === true;
@@ -365,6 +374,8 @@ export class Fighting {
     const gear = holding ? undefined : this.gearQueued.shift();
     const cast = holding ? null : this.castQueued;
     if (!holding) this.castQueued = null;
+    const takes = cast === null ? undefined : TAKES_HOLD.get(cast.spell);
+    if (takes) this.takingHold = { ...takes, from: stepAt + RELEASE_TICKS + 1 };
     const parts = {
       intent,
       look: this.look,
@@ -394,7 +405,7 @@ export class Fighting {
     const before = this.fighter[BLOWS_AT] ?? 0;
     const drawing = this.fighter[ACTION_AT] === DRAW;
     this.standBreach(asked.tick);
-    const predicted = this.rules.predict(this.fighter, intent, this.player, arms, view);
+    const predicted = this.rules.predict(heldBy(this.fighter, asked.holds), intent, this.player, arms, view);
     this.fighter = predicted.fighter;
     asked.fired = predicted.fired;
     asked.foresaw = this.foresight.foresee(predicted.hits, this.player, asked.tick);
@@ -450,12 +461,23 @@ export class Fighting {
         // The snapshot leaves out the player's trim: it is theirs from their gear.
         const whole = trimmed(seen.fighter, this.link.trim);
         this.standing = seen.standing;
+        // The room's word at or past the release says whether the Anima took hold: no input is held to it after.
+        const taking = this.takingHold;
+        if (taking && (statusesOf(whole)[taking.status] > 0 || Number(snapshot.tick) >= taking.from)) {
+          this.takingHold = null;
+        }
         const dead = seen.standing.kind === 'dead';
         this.fighter = this.prediction.corrected(whole, seen.acknowledged, (fighter, asked) => {
           // The room took every input after a death as the body lying, whatever the input asked.
           if (dead) return this.lying(fighter, asked.view);
           this.standBreach(asked.tick);
-          const replayed = this.rules.predict(fighter, asked.intent, this.player, asked.arms, asked.view);
+          const replayed = this.rules.predict(
+            heldBy(fighter, asked.holds),
+            asked.intent,
+            this.player,
+            asked.arms,
+            asked.view,
+          );
           // A shot this input let go only as replayed on the room's word is the player's too; one it let go before
           // has been drawn already.
           if (replayed.fired && !asked.fired) {
