@@ -9,7 +9,7 @@ import { phoneNowOf } from './phoneNow.ts';
 import { fingersOn, onPhone } from './phoneRig.test.ts';
 
 /** The game as the controls reach it on foot, with a Foot whose `use` is counted. */
-function onFoot(input: Controlled['input']) {
+function onFoot(input: Controlled['input'], welcome = false) {
   const used: string[] = [];
   const nothing = () => undefined;
   listenForControls({
@@ -19,7 +19,7 @@ function onFoot(input: Controlled['input']) {
       foot: { standing: { kind: 'inside' }, fell: null, use: () => used.push('use') },
       helmMap: { key: () => false, busy: false },
       through: null,
-      after: {},
+      after: { holding: welcome, press: () => undefined },
     },
     input,
     ui: { typing: false },
@@ -117,3 +117,33 @@ test('a finger down as the page stops playing as a phone is let go: playing as o
     done();
   }
 });
+
+test('a tap lifted just before the page stops playing as a phone does not swing once it plays as one again', () => {
+  const { input, finger, done } = fingersOn(390, 844, () => false);
+  try {
+    onPhone(() => {
+      input.frame();
+      finger('pointerdown', 1, 300, 300);
+      finger('pointerup', 1, 300, 300);
+    });
+    input.frame();
+    onPhone(() => assert.ok(!input.frame().pressed('swing'), 'no stale swing'));
+  } finally {
+    done();
+  }
+});
+
+test("while the stranger speaks her welcome a finger's Use does nothing, as E does nothing", () =>
+  onPhone(() => {
+    const { input, finger, done } = fingersOn(390, 844, () => false);
+    try {
+      const used = onFoot(input, true);
+      input.usableAt = () => true;
+      finger('pointerdown', 1, 200, 300);
+      finger('pointerup', 1, 200, 300);
+      input.frame();
+      assert.deepEqual(used, []);
+    } finally {
+      done();
+    }
+  }));

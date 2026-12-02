@@ -46,6 +46,12 @@ test('a thumb landing at the edge lands at rest, its knob in the ring kept on th
     pad.move(1, x + TOUCH.reach / 2, y, 0.05);
     const leant = pad.read(0.05);
     assert.ok(Math.abs(leant.stick.x - 0.5) < 1e-9 && Math.abs(leant.stick.y) < 1e-9, 'half a reach right');
+    const toEdge = down(x, y);
+    toEdge.move(1, 0, y, 0.05);
+    const edge = toEdge.read(0.05);
+    assert.ok(edge.stick.x < -0.99 && edge.running, `drawn to the edge it leans and runs left: ${edge.stick.x}`);
+    toEdge.move(1, 0, HEIGHT, 0.1);
+    assert.ok(toEdge.read(0.1).stick.y < -0.6, 'and down, to the foot');
   }
 });
 

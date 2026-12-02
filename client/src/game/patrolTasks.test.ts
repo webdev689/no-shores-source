@@ -16,6 +16,7 @@ test('E at a patrol beacon within reach takes a task there, another where one is
   assert.equal(beaconUse(10 + BEACON_OFFER_M + 0.5, 0, gear, ask), null, 'past its reach');
   const use = beaconUse(200, 1, gear, ask);
   assert.equal(use?.words, 'Take a patrol');
+  assert.deepEqual(use?.at, [200, 0], "the beacon's place, where a phone's tap uses it");
   use?.run();
   assert.deepEqual(asked, [{ kind: 98, node: 1 }], 'the beacon by its number');
   const holding = state({ beacons, patrol: { task: 0, count: 3, target: 12 } });

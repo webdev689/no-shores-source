@@ -365,9 +365,9 @@ function held(
 
 /** A setting kept in this browser as a row: its name, and its list, whose choice is kept as it is made. */
 function keptRow(ui: Interface, name: string, id: string, setting: ReturnType<typeof keptChoice>): Node {
-  // Set as picked, the step shown too: a camera a pinch left between two steps shows the nearer, picked to stand there.
+  // On a phone set as picked, the step shown too: a camera a pinch left between two steps shows the nearer.
   const { node, chosen, picked } = choice(ui, id, setting.get(), setting.choices);
-  if (picked) setting.set(chosen);
+  if (chosen !== setting.get() || (picked && PHONE.on)) setting.set(chosen);
   const said = setting.choices.find((option) => option.value === chosen)?.words ?? chosen;
   return settingRow(name, { ...node, label: `${name}, ${said}` });
 }

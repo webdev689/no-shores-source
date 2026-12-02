@@ -114,6 +114,7 @@ export class Interface {
     this.submits.clear();
     [this.escape, this.wheel, this.keyMoved, this.stickScroll] = [false, false, false, 0];
     this.turn = 0;
+    if (this.thumbs === 0) this.fingers.letGo(); // no phone's: a finger it followed lifts unheard
     const before = this.hover;
     this.reach = false;
     for (const event of events) {
@@ -429,10 +430,10 @@ export class Interface {
     if (button !== 0) return;
     this.selecting = null;
     this.padCursor.pressing = false;
-    // A field touched, or reached by the pad, opens the keys the game draws as its press lifts, unless it scrolled.
+    // On a phone a field touched opens the keys the game draws as its press lifts, unless it scrolled.
     const lifted = targetAt(this.laid, x, y)?.node;
-    if (this.way !== 'pointer' && !this.fingers.scrolled && lifted?.field && lifted.id === this.focus)
-      this.opening = this.focus;
+    const touched = this.thumbs > 0 && (this.way === 'touch' || this.way === 'pen');
+    if (touched && !this.fingers.scrolled && lifted?.field && lifted.id === this.focus) this.opening = this.focus;
     if (!this.held) return;
     this.dropped = { id: this.held, x, y };
     const long = this.fingers.heldLong;
@@ -446,6 +447,8 @@ export class Interface {
     this.held = target?.node.press ? id : null;
     // A key the game draws types into the field it opened for, which keeps the focus.
     if (id?.startsWith(SCREEN_KEY)) return;
+    if (id && target?.node.field && this.way !== 'pointer' && (this.thumbs === 0 || this.way === 'pad'))
+      this.opening = id;
     const last = this.lastDown;
     const double =
       last !== null && this.clock - last.at <= DOUBLE.seconds && Math.hypot(x - last.x, y - last.y) <= DOUBLE.reach;

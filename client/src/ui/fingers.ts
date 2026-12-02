@@ -24,6 +24,8 @@ export class Fingers {
     y: number;
     at: number;
     dragging: boolean;
+    /** Whether it landed to stop a carry, so its lift is no tap either. */
+    stopped: boolean;
     long: boolean;
   } | null = null;
   /** Whether the finger that lifted last had right-clicked, so its lift presses nothing; and whether it scrolled. */
@@ -52,9 +54,10 @@ export class Fingers {
     if (event.kind === 'down') {
       if (this.finger) return false;
       // One that lands to stop a carry is followed, to scroll on, but presses nothing.
-      const stopping = this.carry !== null;
+      const stopping = this.carry !== null && hits(event.x, event.y);
       if (hits(event.x, event.y)) {
-        this.finger = { id, x0: event.x, y0: event.y, x: event.x, y: event.y, at: clock, dragging: false, long: false };
+        const { x, y } = event;
+        this.finger = { id, x0: x, y0: y, x, y, at: clock, dragging: false, stopped: stopping, long: false };
         [this.carry, this.speed, this.moved] = [null, 0, 0];
       }
       return !stopping;
@@ -62,6 +65,11 @@ export class Fingers {
     if (id !== this.finger?.id) return false;
     if (event.kind === 'up' || event.kind === 'cancel') this.lift();
     return true;
+  }
+
+  /** Lets the finger followed go, and any carry stop: the interface is a phone's no more, so its lift goes unheard. */
+  letGo(): void {
+    [this.finger, this.carry] = [null, null];
   }
 
   /** The finger followed moved to `x`, `y` at `clock`; answers whether it scrolls, so its press is let go
@@ -86,7 +94,7 @@ export class Fingers {
   private lift(): void {
     const finger = this.finger;
     this.finger = null;
-    [this.heldLong, this.scrolled] = [finger?.long ?? false, finger?.dragging ?? false];
+    [this.heldLong, this.scrolled] = [finger?.long ?? false, !!(finger?.dragging || finger?.stopped)];
     if (finger?.dragging && Math.abs(this.speed) > FINGER.stop)
       this.carry = { x: finger.x0, y: finger.y0, speed: this.speed };
   }
@@ -104,7 +112,9 @@ export class Fingers {
       if (!went || Math.abs(carry.speed) < FINGER.stop) this.carry = null;
     }
     const still = finger && Math.hypot(finger.x - finger.x0, finger.y - finger.y0) <= FINGER.slop;
-    if (!finger || finger.dragging || finger.long || !still || clock - finger.at < FINGER.rightClick) return null;
+    // A finger that stopped a carry right-clicks nothing either.
+    if (!finger || finger.dragging || finger.stopped || finger.long || !still) return null;
+    if (clock - finger.at < FINGER.rightClick) return null;
     finger.long = true;
     return { x: finger.x, y: finger.y };
   }
