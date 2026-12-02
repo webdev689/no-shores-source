@@ -293,9 +293,10 @@ publishes the first bake's meshes with the repository's `CLOUDFLARE_TOKEN`.
   Saltgrass Downs waits for its 24 groups, not the world's 773
   ([[The Patrol Zone's Drawing Faults Are Fixed]]). A fetch that fails for a while (a network error, a 429, a 5xx) is
   asked again after 0.5, 1.5 and 4 s, or the server's Retry-After up to 10 s (`fetchRetried`); a group still unread is
-  not drawn, and is asked for again 20 s after the asking it failed in, by the layouts' city while one is missing or
-  once a public event's prop needs it. Once it comes the layouts' city is built again (`modulesMended`), the old one
-  drawn until the new is whole. It draws each triangle in its material's picture, laid from the axis it faces most, as
+  not drawn, and is asked for again 20 s after the asking it failed in, by any city drawn while one is missing or once
+  a public event's prop needs it. Once it comes, each city that stands its module (a port city or the layouts') is
+  built again, the old one drawn until the new is whole, and a city that stands none of it is left as it is
+  (`modulesMended`, `CityView`). It draws each triangle in its material's picture, laid from the axis it faces most, as
   natural rock is.
 
 The Saltgrass Downs stands the Old Stones, the citadel at Moorhold, the chamber in the Hollow Coven's cavern and the

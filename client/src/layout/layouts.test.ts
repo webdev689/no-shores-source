@@ -38,7 +38,7 @@ function square(id: string, x: number, y: number): NodeLayout {
   };
 }
 
-test('the ground is painted again each time the eye moves on, and the city built only when its layouts or their meshes change', () => {
+test('the ground is painted again each time the eye moves on, and the city built only when its layouts change', () => {
   const layouts = [square('a', 0, 0), square('b', 3000, 0), square('c', 9000, 0)];
   const moves: string[] = [];
   const builds: string[] = [];
@@ -61,10 +61,6 @@ test('the ground is painted again each time the eye moves on, and the city built
   assert.deepEqual(builds, ['a,b'], 'the same layouts are not built again');
   follow([6000, 0], true);
   assert.deepEqual(builds, ['a,b', 'b,c'], 'built again when the layouts near change');
-  follow([6000, 0], true, 1);
-  assert.deepEqual(builds, ['a,b', 'b,c', 'b,c'], 'and when what they are built from has come anew');
-  follow([6100, 0], true, 1);
-  assert.deepEqual(builds, ['a,b', 'b,c', 'b,c'], 'but once');
 });
 
 test("a layout's places are its areas at their reach and its runs at their mouth, and its node takes them", () => {

@@ -3,7 +3,7 @@ import { blockFiles, parseBlockFile, type RmbBlock } from '../city/blocks.ts';
 import type { CityTables } from '../city/cityBuild.ts';
 import { standIn } from '../standIns.ts';
 import { CityView } from '../city/cityView.ts';
-import { loadModules, loadModulesFirst, modulesMended, modulesMissed, modulesStood } from '../city/modules.ts';
+import { loadModules, loadModulesFirst, modulesStood } from '../city/modules.ts';
 import { cityClimate } from '../city/plan.ts';
 import { layoutFollower, type NodeLayout } from '../layout/layouts.ts';
 import { planOfLayouts, plantedOf } from '../layout/layoutPlan.ts';
@@ -112,9 +112,7 @@ function layoutDrawer(
     drawer: {
       coversGround: view.coversGround,
       prepare: (shot) => {
-        // A module group that could not be read is asked for again, and the city built again once it comes.
-        if (modulesMissed()) void loadModules();
-        follow([shot.eye[0], shot.eye[1]], tables !== null, modulesMended());
+        follow([shot.eye[0], shot.eye[1]], tables !== null);
         view.prepare();
         breaks.prepare(shot);
         // Its tables or its modules still coming, or the city of the layouts near the eye still being built: not

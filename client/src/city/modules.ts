@@ -141,8 +141,8 @@ type Group = { readonly number: number; readonly index: number; readonly mesh: s
 interface Asking {
   readonly at: number;
   missed: boolean;
-  /** How many groups it read. */
-  read: number;
+  /** The module each group it read belongs to. */
+  readonly came: number[];
   /** Let go while under way: what it has yet to fetch is not fetched, and what comes is not kept. */
   letGo: boolean;
   /** Its groups not yet begun, in the order they will be (`loadModulesFirst` may move some ahead). */
@@ -172,7 +172,7 @@ function fetchMeshes(asked: Asking | null, wanted: (name: string) => boolean, no
   const begun: Asking = {
     at: now,
     missed: false,
-    read: 0,
+    came: [],
     letGo: false,
     waiting: [...unread],
     ended,
@@ -184,7 +184,7 @@ function fetchMeshes(asked: Asking | null, wanted: (name: string) => boolean, no
       const read = readModuleMesh((await contentBytes(`${manifest.base}${mesh}`)).bytes);
       if (begun.letGo) return;
       meshes.set(`${number}:${index}`, read);
-      begun.read += 1;
+      begun.came.push(number);
     } catch (error) {
       console.error(`module ${number}'s ${mesh} cannot be drawn:`, error);
     } finally {
@@ -205,8 +205,8 @@ async function inTurn<Item>(items: Item[], most: number, work: (item: Item) => P
   await Promise.all(Array.from({ length: Math.min(most, items.length) }, worker));
 }
 
-/** How many times groups the open world draws have come after an asking that missed them. */
-let mended = 0;
+/** How many times each module's groups have come after an asking that missed them. */
+const late = new Map<number, number>();
 
 /** Fetches every module's meshes the open world draws and has not read, as `fetchMeshes` does. */
 export function loadModules(now = performance.now()): Promise<void> {
@@ -215,7 +215,7 @@ export function loadModules(now = performance.now()): Promise<void> {
   const again = asking;
   if (again !== before && before?.missed)
     void again.done.then(() => {
-      if (again.read > 0) mended += 1;
+      for (const number of new Set(again.came)) late.set(number, (late.get(number) ?? 0) + 1);
     });
   return again.done;
 }
@@ -251,9 +251,11 @@ export function modulesStood(solids: Iterable<{ readonly shape: string; readonly
  *  ASK_AGAIN_MS have passed. */
 export const modulesMissed = (): boolean => asking?.missed ?? false;
 
-/** How many times the open world's missing groups have come since: a city built while one was missing is built again
- *  when this changes, so its module is drawn whole, not short of a part for the rest of the visit. */
-export const modulesMended = (): number => mended;
+/** How many times groups of the modules `numbers` names have come after an asking that missed them: a city built
+ *  while one it stands was missing is built again when this changes (`CityView`), so its module is drawn whole, not
+ *  short of a part for the rest of the visit, and a city that stands none of them is not built again. */
+export const modulesMended = (numbers: ReadonlySet<number>): number =>
+  [...numbers].reduce((sum, number) => sum + (late.get(number) ?? 0), 0);
 
 let sealAsking: Asking | null = null;
 
