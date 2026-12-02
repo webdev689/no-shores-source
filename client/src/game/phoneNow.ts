@@ -12,6 +12,7 @@ import type { Hud } from './hud.ts';
 import { keepCamera, phoneChosen, pinchCamera } from './phoneChoices.ts';
 import { type PhoneNow, PhoneControls } from './phoneControls.ts';
 import { PLAYED } from '../cinema/screen.ts';
+import { FLORA_PLAYED } from '../nature/floraPictures.ts';
 import { PHONE, phoneAsked, phoneFrame } from '../player/phone.ts';
 import { holdTouchesOn, playsAsPhone } from '../ui/page.ts';
 import type { Stack } from '../ui/stack.ts';
@@ -103,7 +104,7 @@ export function startPhone(canvas: HTMLCanvasElement, stack: Stack, input: Input
         holdTouchesOn(canvas, (held = PHONE.on));
         playsAsPhone(PHONE.on);
       }
-      PLAYED.byPhone = PHONE.on;
+      PLAYED.byPhone = FLORA_PLAYED.byPhone = PHONE.on;
     },
     before(): void {
       // Under a window every finger is the window's: none presses a drawn button of the game's beneath it.

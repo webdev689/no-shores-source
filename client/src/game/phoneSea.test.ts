@@ -29,6 +29,7 @@ import { steerAtHelm } from './seaFrames.ts';
 import { fightHears, seaPointer } from './seaPointer.ts';
 import type { SeaRoom } from './seaRoom.ts';
 import { MapLegend } from '../heldmap/mapLegend.ts';
+import { FLORA_PLAYED } from '../nature/floraPictures.ts';
 import { allOf, wordsIn } from '../combat/nodes.test.ts';
 
 /** A phone's page 390 by 844: one canvas whose listeners the game's input and the sea's pointer both keep, in the
@@ -606,4 +607,22 @@ test("the helm's card stands clear of the top's buttons, Large buttons too, upri
             `${width}x${height}${large ? ' Large' : ''}: the card (${JSON.stringify(card)}) on ${JSON.stringify(top)}`,
           );
       });
+});
+
+test("a page played as a phone makes the plants' pictures a phone's, and one played as a computer a computer's", () => {
+  const page = phonePage();
+  const world = globalThis as unknown as Record<string, unknown>;
+  const [search, held] = [world.location, FLORA_PLAYED.byPhone];
+  try {
+    for (const asked of ['?phone=1', ''] as const) {
+      Object.assign(world, { matchMedia: () => ({ matches: false }), location: { search: asked } });
+      Object.assign(page.canvas, { style: {} });
+      startPhone(page.canvas, new Stack(), page.input).step();
+      assert.equal(FLORA_PLAYED.byPhone, asked !== '', `asked "${asked}"`);
+    }
+  } finally {
+    Object.assign(world, { location: search });
+    FLORA_PLAYED.byPhone = held;
+    page.done();
+  }
 });

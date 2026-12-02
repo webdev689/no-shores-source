@@ -2,8 +2,10 @@
 // they lie beside it in its baked sheet. A phone, whose view is narrow and whose camera stands high, takes them from
 // the sheet's second level down: a quarter of the memory (a biome's 56 MB to 14 MB).
 import { TEXTURE_USAGE } from '../gpu.ts';
-import { phoneNow } from '../player/phone.ts';
 import { FLORA } from './flora.ts';
+
+/** Whether the page plays as a phone, as the game last said (`startPhone`): the flora made then is a phone's. */
+export const FLORA_PLAYED = { byPhone: false };
 
 /** The sheet's level a texture array's first is, on a phone (`phone`) and off one. */
 const firstLevel = (phone: boolean): number => (phone ? 1 : 0);
@@ -17,7 +19,11 @@ export function floraBytes(layers: number, phone: boolean): number {
 
 /** A texture array of a biome's layers, each picture's mip levels copied from where they lie beside it: on a phone
  *  (`phone`, as the page is played when the biome comes) from its second level on. */
-export function floraArray(device: GPUDevice, pictures: readonly ImageBitmap[], phone = phoneNow()): GPUTexture {
+export function floraArray(
+  device: GPUDevice,
+  pictures: readonly ImageBitmap[],
+  phone = FLORA_PLAYED.byPhone,
+): GPUTexture {
   const sheet = FLORA.layer;
   const first = firstLevel(phone);
   const side = sheet >> first;
