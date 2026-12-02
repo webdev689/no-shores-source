@@ -177,7 +177,7 @@ export class Fighting {
   aimRing: AimRing | null = null;
   /** The last spell the player cast, with the room tick it was asked at: its look begins as it is asked. */
   castSent: { readonly spell: number; readonly tick: number } | null = null;
-  /** A sent Anima that takes the hands, and the first tick it holds them, until the room's word shows whether it did. */
+  /** A sent Anima that takes the hands, from the tick it holds them until the room's word shows whether it did. */
   private takingHold: (TakesHold & { readonly from: number }) | null = null;
   private shotsReceived: FlyingShot[] = [];
 

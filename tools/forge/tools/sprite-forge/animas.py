@@ -26,8 +26,8 @@ from onehand import GUARD
 from rig import solve_arm
 
 MOVES = {'hover': 4, 'suncall': 4, 'lashr': 4, 'lashl': 4}
-# Tempest's raised hand, as the page and the room place it (animaPoses.ts RAISED_HAND, room animas.rs `hand_of`): 0.28 m
-# right, 0.55 ahead, 1.35 up, the palm ahead
+# Tempest's raised hand, as the room places it (animas.rs RAISED_HAND and `hand_of`): 0.28 m right, 0.55 ahead, 1.35 up,
+# the palm ahead
 AIMED = Vector((-0.28, -0.55, 1.35))
 # each key of the hover: the palm's place off the aimed point, the spark's size (0 none, 1 to 3) and the chest's lean
 # (degrees forward). Thrust as the orb leaves, at the arm's full reach, drawn back a hand, gathering, gathered
