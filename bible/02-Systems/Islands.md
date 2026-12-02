@@ -146,8 +146,9 @@ The sea room holds its islands (`sea_islands.rs`):
   on a navmesh baked over their posts. A storehouse stands more: five led by a Reeve at Elite before its gate, four in
   its yard and three at its beacon's foot. A cove holds none.
 - **The hoard.** A storehouse's hoard opens with E within 2.5 m of it, once every guard of the storehouse is cut down
-  ("Not while its guards stand."), once for each character for each storehouse, kept by its seed with the wrecks they
-  scavenged (`HOARD`, 255, among them; "Already opened."). It pays a hoard's find (`gear::finds`, at the water's middle
+  ("Not while its guards stand."), once for each character for each storehouse, kept by its seed among the latest
+  256 hoards they opened (`Character.hoards`, apart from the 16 islands' wrecks; told to the page as `HOARD`, 255, among
+  the wrecks scavenged there; "Already opened."). It pays a hoard's find (`gear::finds`, at the water's middle
   level raised by the room's seas: a vault's Aurem and four to six of the island's resource), the ship's salvage of a
   hoard (`gear::ship::found`, three common materials of four to seven, Heartwood one time in two, a module three times
   in ten, coloured as a Miniboss's) and one time in three a chart.

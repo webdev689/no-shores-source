@@ -731,6 +731,8 @@ are not among them: a keeper is reached across their counter, and the marks over
 - **Held.** Three at most (`CHARTS_MOST`); a fourth found is posted from `mail::Source::Chart` ("A chart. You held three
   already."). A chart of a seed held already is the same chart, kept once. A chart is spent when its cache is dug, or
   at its empty sea when it marked an island not there.
+- **Hoards.** The storehouses whose hoards a character opened are kept by seed, the latest 256 (`HOARDS_KEPT`,
+  `Character.hoards`), so none opens twice ([[Islands]], "The hoard").
 - **Found** (`room::isle_charts::find_chart`, the one call every find makes): one time in four in a sea island's
   dungeon's cache, one in three in a storehouse's hoard. Its seed is two rolls of the player's dice (`Purpose::Chart`),
   moved on past any seed that makes a storehouse, so its island is a cove or an isle; one in eight marks an island not

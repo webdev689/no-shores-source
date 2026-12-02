@@ -9,6 +9,9 @@ use serde::{Deserialize, Serialize};
 
 /// How many charts a character holds at once.
 pub const CHARTS_MOST: usize = 3;
+/// How many storehouses' hoards a character keeps as opened, the latest: far more than stand in ten minutes' fading,
+/// so none opens twice, kept apart from the 16 islands' scavenged wrecks.
+pub const HOARDS_KEPT: usize = 256;
 
 /// Whether a chart tells true: its island stands with a cache buried at its mark, or it is wrong, marking an island
 /// that is not there, or a spot where nothing is buried.
@@ -43,6 +46,21 @@ impl Character {
         }
         self.charts.push(chart);
         true
+    }
+
+    /// Whether they opened the hoard of the storehouse of `seed`.
+    #[must_use]
+    pub fn opened_hoard(&self, seed: u64) -> bool {
+        self.hoards.contains(&seed)
+    }
+
+    /// Notes the hoard of the storehouse of `seed` opened, the latest `HOARDS_KEPT` kept.
+    pub fn open_hoard(&mut self, seed: u64) {
+        if !self.opened_hoard(seed) {
+            self.hoards.push(seed);
+        }
+        let over = self.hoards.len().saturating_sub(HOARDS_KEPT);
+        self.hoards.drain(..over);
     }
 
     /// The chart of an island's seed, if held.

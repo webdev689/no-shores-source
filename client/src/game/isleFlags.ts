@@ -29,6 +29,8 @@ const FLAG_FARTHEST_M = 20_000;
 /** Floats a vertex: where it stands from the eye, its normal and its place on the picture. */
 const VERTEX_FLOATS = 8;
 const VERTICES = SAIL_COLUMNS * SAIL_ROWS;
+/** The cloth laid flat, for its place on the picture: the same for every flag. */
+const FLAT = flagFlat();
 
 /** A flag on its pole: where its hoist tops out in the world, metres. */
 export interface IsleFlag {
@@ -100,7 +102,7 @@ function clothIndices(): Uint32Array {
 /** One flag's vertices from its grid (`flagGrid`) into `into` at `first`: each point from the eye, its normal across
  *  its neighbours, and its place on the picture. */
 export function clothVertices(grid: Float32Array, eye: Point, into: Float32Array, first: number): void {
-  const flat = flagFlat();
+  const flat = FLAT;
   const gridAt = (column: number, row: number, axis: number) =>
     grid[
       (Math.min(SAIL_ROWS - 1, Math.max(0, row)) * SAIL_COLUMNS + Math.min(SAIL_COLUMNS - 1, Math.max(0, column))) * 3 +
@@ -141,7 +143,6 @@ export class IsleFlags {
   private vertices: GPUBuffer | null = null;
   private values = new Float32Array(0);
   private flags: readonly IsleFlag[] = [];
-  private drawn = 0;
 
   constructor(gpu: Gpu) {
     const { device } = gpu;
@@ -221,7 +222,6 @@ export class IsleFlags {
   drawInto(pass: GPURenderPassEncoder, fromEye: Float32Array, eye: Point, time: number): void {
     const wind = SKY_NOW.current.look.wind;
     const near = this.flags.filter((flag) => Math.hypot(flag.at[0] - eye[0], flag.at[1] - eye[1]) < FLAG_FARTHEST_M);
-    this.drawn = near.length;
     if (near.length === 0) return;
     const floats = near.length * VERTICES * VERTEX_FLOATS;
     if (this.values.length < floats) {
@@ -245,11 +245,6 @@ export class IsleFlags {
     pass.setVertexBuffer(0, this.vertices);
     pass.setIndexBuffer(this.indices, 'uint32');
     for (let flag = 0; flag < near.length; flag++) pass.drawIndexed(this.indexCount, 1, 0, flag * VERTICES);
-  }
-
-  /** How many flags the last frame drew. */
-  get count(): number {
-    return this.drawn;
   }
 
   destroy(): void {

@@ -29,7 +29,7 @@ import {
 } from './gearNodes.ts';
 import type { MenuContext } from './menuPage.ts';
 import { shapesSvg } from './npc/npcMarks.ts';
-import { chartSvg } from './chartPicture.ts';
+import { CHART_WORDS, chartSvg } from './chartPicture.ts';
 
 /** A cell's tile and its picture box, in pixels, a shelf's tiles a row, and the places each shelf shows at least: the
  *  materials' three rows. */
@@ -59,7 +59,10 @@ function cellCard(context: MenuContext, cell: Cell): Node {
   const meta = cell.count === null ? '' : `${cell.count.toLocaleString()} held`;
   // A chart's card opens it: the picture of its island and the X on it.
   const drawn = cell.chart === undefined ? null : chartSvg(cell.chart);
-  const picture = drawn === null ? [] : [svgNode(`chart ${cell.chart ?? ''}`, drawn, CHART_PX)];
+  const picture =
+    drawn === null
+      ? []
+      : [svgNode(`chart ${cell.chart ?? ''}`, drawn, CHART_PX), words(CHART_WORDS, sizes.name, INK.word)];
   return cardFrame(
     sizes,
     rarityTone(rarity),

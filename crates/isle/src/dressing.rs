@@ -287,15 +287,16 @@ fn walled_yard(laying: &mut Laying, yard: Yard) {
         laying.set(wall, at, (facing, 1.0, 0.4));
     }
     laying.set(gate, yard.gate(), (yard.facing, 1.0, 0.4));
+    // The storehouse's plank floor, 0.3 m up its plinth, stands 0.15 m over the pad, and the hoard stands on it.
     let fixed = [
-        ("storehouse.hall", yard::HALL),
-        ("storehouse.hoard", yard::HOARD),
-        ("storehouse.tower", yard::TOWER),
-        ("sign.flagpole", yard::FLAG),
+        ("storehouse.hall", yard::HALL, 0.15),
+        ("storehouse.hoard", yard::HOARD, -0.15),
+        ("storehouse.tower", yard::TOWER, 0.3),
+        ("sign.flagpole", yard::FLAG, 0.3),
     ];
-    for (name, (at, turn)) in fixed {
+    for (name, (at, turn), sink) in fixed {
         if let Some(piece) = module(name) {
-            laying.set(piece, yard.point(at), (yard.turn(turn), 1.0, 0.3));
+            laying.set(piece, yard.point(at), (yard.turn(turn), 1.0, sink));
         }
     }
     laying.set(fire, yard.point(yard::FIRE), (0.0, 1.0, 0.1));

@@ -1,8 +1,9 @@
 // A chart opened: the picture of the island it marks, drawn as the held map's own chart is (its parchment and its
 // iron-gall ink, mapKey.ts and mapLetters.ts), the coast its seed builds through the room module (`plan_json`, the same
-// island the sea stands) with the shallows hatched round it, the X where its cache is buried in the route's red, a
-// compass rose and the words. Old maps lie: a wrong chart's picture is drawn as a true one's.
-import { FACE, INK } from '../heldmap/mapKey.ts';
+// island the sea stands) with the sea hatched round it, the X where its cache is buried in the route's red, and a
+// compass rose; its words (`CHART_WORDS`) are the card's, in the game's face, which a picture cannot load. Old maps
+// lie: a wrong chart's picture is drawn as a true one's.
+import { INK } from '../heldmap/mapKey.ts';
 import { LIGHT_INK, PARCHMENT, ROUTE } from '../heldmap/mapLetters.ts';
 import { type IslePlan, readIslePlan } from '../islands/islePlan.ts';
 import type { IslePlanner } from './isles.ts';
@@ -86,9 +87,7 @@ export function drawChart(plan: Pick<IslePlan, 'ring' | 'cache' | 'reach'>, seed
     `<g stroke="${ROUTE}" stroke-width="3" stroke-linecap="round">${cross(5)}</g>` +
     `<g transform="translate(170 32) rotate(${lean.toFixed(1)})" stroke="${INK}" fill="${INK}" stroke-width="0.8">` +
     `<path d="M0 -16L3 0L0 16L-3 0Z" fill="none" /><path d="M0 -16L3 0L-3 0Z" />` +
-    `<path d="M-12 0L12 0" /><text y="-19" font-size="8" text-anchor="middle" stroke="none">N</text></g>` +
-    `<text x="${middle}" y="${SIDE - 12}" font-family="${FACE}" font-size="11" text-anchor="middle" fill="${INK}">` +
-    `${CHART_WORDS}</text>` +
+    `<path d="M-12 0L12 0" /><path d="M-2.5 -19L-2.5 -26L2.5 -19L2.5 -26" fill="none" /></g>` +
     `<rect x="3" y="3" width="${SIDE - 6}" height="${SIDE - 6}" fill="none" stroke="${INK}" stroke-width="1" />` +
     `</svg>`
   );

@@ -37,7 +37,9 @@ export function plumePuffs(fire: Fire, seconds: number, wind: Wind): FireParts['
     return {
       position: [at[0] + east + sway, at[1] + south - sway * 0.6, at[2] + PLUME_FOOT_M + aloft * PLUME.riseMS] as Point,
       radius: (PLUME.fromM + (PLUME.toM - PLUME.fromM) * Math.sqrt(age)) * thick,
-      age: 0.35 + age * 0.65,
+      // Young as the fires' smoke reckons it, so it is drawn in its greys, never its black, and dense enough to read
+      // against the sky kilometres off.
+      age: 0.15 + age * 0.55,
       opacity: Math.min(1, 0.75 * thick) * Math.min(1, age * 8) * (1 - age) ** 0.8,
       warmth: 0,
     };

@@ -260,7 +260,12 @@ impl Room {
     #[must_use]
     pub fn scavenged(&self, player: PlayerId) -> Vec<u8> {
         let (Some(found), Some(isle)) = (self.players.get(&player), self.isle.as_ref()) else { return Vec::new() };
-        found.character.scavenged_on(isle.seed).to_vec()
+        let mut spent = found.character.scavenged_on(isle.seed).to_vec();
+        // A storehouse's hoard opened is told among them, as `isle_spoils::HOARD`.
+        if found.character.opened_hoard(isle.seed) {
+            spent.push(crate::isle_spoils::HOARD);
+        }
+        spent
     }
 }
 

@@ -118,7 +118,7 @@ test("a chart opens as its island's coast on parchment, an X at its cache and th
   const svg = drawChart({ ring, cache: [20, -10], reach: 80 }, '1234');
   assert.match(svg, /^<svg /);
   assert.equal((svg.match(/<polygon /g) ?? []).length, 2, 'its coast, haloed');
-  assert.match(svg, /A buried cache/);
+  assert.doesNotMatch(svg, /<text/, "its words are the card's, in the game's face");
   // The X's middle: the cache scaled as the coast is, 68 units to the reach, about the picture's middle.
   assert.match(svg, /M112 80\.5L122 90\.5/);
   assert.equal(drawChart({ ring, cache: [20, -10], reach: 80 }, '1234'), svg, 'the same chart each time');

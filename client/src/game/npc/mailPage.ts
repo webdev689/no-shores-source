@@ -27,7 +27,7 @@ import {
 import type { MenuContext } from '../menuPage.ts';
 import { gearName, moduleGlyph } from '../shipGear.ts';
 import type { KeeperLook } from './npcTiles.ts';
-import { chartSvg } from '../chartPicture.ts';
+import { CHART_WORDS, chartSvg } from '../chartPicture.ts';
 
 /** How many letters a mailbox keeps (the gear crate's `MAIL_MOST`). */
 export const MAIL_MOST = 50;
@@ -142,7 +142,7 @@ function chartCard(context: MenuContext, row: LetterRow, seed: string): Node {
     rarityTone(row.rarity),
     [cardName(row.holds, row.rarity)],
     [
-      ...(drawn === null ? [] : [svgNode(`chart ${seed}`, drawn, CHART_PX)]),
+      ...(drawn === null ? [] : [svgNode(`chart ${seed}`, drawn, CHART_PX), words(CHART_WORDS, sizes.name, INK.word)]),
       { width: 'grow', text: { words: said, size: sizes.label, colour: INK.faint } },
     ],
     TAKE_HINTS,

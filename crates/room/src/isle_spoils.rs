@@ -1,5 +1,5 @@
 //! What an island keeps for a raider: a Grey Tithe storehouse's hoard, opened with E once every guard of the
-//! storehouse is cut down, once for each character for each storehouse (kept by its seed with its scavenged wrecks);
+//! storehouse is cut down, once for each character for each storehouse (kept by its seed among the hoards it opened);
 //! and a chart's cache, dug with E held at the mound the chart marks, which spends the chart whatever it turns up.
 //! Each pays at the island's water's middle level raised by the room's seas, as its wrecks do.
 
@@ -15,7 +15,8 @@ use movement::Terrain;
 
 /// How near the hoard's middle a body opens it, metres: as a chest is.
 pub const HOARD_REACH: f64 = 2.5;
-/// The hoard's mark among a character's scavenged wrecks of the storehouse's seed: no island has so many wrecks.
+/// The hoard's mark among the wrecks a player is told they scavenged on a storehouse (`Room::scavenged`), once opened:
+/// no island has so many wrecks. Its own record is the character's (`gear::charts`, `open_hoard`).
 pub const HOARD: u8 = u8::MAX;
 /// How near the mound a body digs, metres, and how long E is held, ticks (three seconds).
 pub const DIG_REACH: f64 = 2.0;
@@ -54,7 +55,7 @@ impl Room {
         if far || !self.ashore(player) {
             return OUT_OF_REACH;
         }
-        let opened = self.players.get(&player).is_some_and(|found| found.character.scavenged_on(seed).contains(&HOARD));
+        let opened = self.players.get(&player).is_some_and(|found| found.character.opened_hoard(seed));
         if opened {
             return answer_code(Err(Refusal::HoardOpened));
         }
@@ -66,7 +67,7 @@ impl Room {
         let dice = self.dice(player);
         let Some(found) = self.players.get_mut(&player) else { return OUT_OF_REACH };
         let character = &mut found.character;
-        character.scavenge(seed, HOARD);
+        character.open_hoard(seed);
         character.find(Find::Hoard, (level, difficulty), resource, source, &dice);
         character.take_salvage(salvage(Source::Hoard, level, difficulty.reward(), &dice));
         find_chart(character, &dice, HOARD_CHART);

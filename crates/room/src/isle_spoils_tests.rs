@@ -69,6 +69,11 @@ fn the_hoard_stays_shut_while_its_guards_stand_and_opens_once_for_each_character
     assert!(character.materials.resource(0) >= 4, "and the island's resource");
     assert!(gear::ship::materials::ShipMaterial::ALL.iter().any(|&kind| character.materials.ship.of(kind) > 0));
     assert!(room.scavenged(player).contains(&HOARD), "kept by the storehouse's seed");
+    // However many islands they scavenge after, it stays opened for them.
+    for island in 0..40 {
+        room.players.get_mut(&player).expect("in").character.scavenge(10_000 + island, 0);
+    }
+    assert_eq!(asked(&mut room, player, Asked::OpenHoard), answer_code(Err(Refusal::HoardOpened)), "40 islands on");
     assert_eq!(asked(&mut room, player, Asked::OpenHoard), answer_code(Err(Refusal::HoardOpened)));
     let other = room.join().expect("a room with space");
     stand_at(&mut room, other, before);
