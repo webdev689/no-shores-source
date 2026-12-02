@@ -245,9 +245,16 @@ export class StatusRow {
   }
 }
 
+/** Over an Anima's last ticks (Tempest's, the Lashes') its glyph pulses, dimmed every `ENDING_BEAT` ticks, so its end
+ *  comes with warning. */
+const ENDING_TICKS = 120;
+const ENDING_BEAT = 10;
+
 /** One icon: its glyph with a hard shadow a pixel down and right, over the line of its time left in its element's
- *  colour; a Charge's immunity faded. */
+ *  colour; a Charge's immunity faded; an Anima's pulsing over its last 2 s. */
 export function statusNode(status: ShownStatus, share: number, size: number, zoom = 1): Node {
+  const anima = status.name === 'tempest' || status.name === 'lashes';
+  const ending = anima && status.left <= ENDING_TICKS && Math.floor(status.left / ENDING_BEAT) % 2 === 1;
   const colour = ELEMENTS[LOOKS[status.name].element]?.colour ?? '#ffffff';
   const glyph = (tint?: string): Picture => ({
     key: `status ${status.name}`,
@@ -260,7 +267,7 @@ export function statusNode(status: ShownStatus, share: number, size: number, zoo
     gap: 2 * zoom,
     width: size,
     label: statusWords(status),
-    ...(status.faded ? { opacity: 0.4 } : {}),
+    ...(status.faded ? { opacity: 0.4 } : ending ? { opacity: 0.45 } : {}),
     children: [
       {
         width: size,

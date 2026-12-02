@@ -247,12 +247,16 @@ export class Fighting {
   get abilities(): AbilityState | null {
     const spell = this.ownAnima();
     // Out as the room's snapshots hold it, or from the release the page foresees before their word comes.
-    const out = spell ? 1 - spell.age / Math.max(1, spell.life) : this.anima.foreseenOut(this.roomTick + this.ahead);
+    const out = spell
+      ? { left: spell.life - spell.age, life: spell.life }
+      : this.anima.foreseenOut(this.roomTick + this.ahead);
     // The room charges no Anima while one is out: it runs on from the last one's end.
     const state = abilitiesAt(this.artsTaken, this.artsAt, this.roomTick, this.anima.ended);
     if (!state || out === null) return state;
     // Released, the Anima is spent; a horde's lent Art is full again at once.
-    return { ...state, animaShare: state.unbounded ? state.animaShare : 0, out: Math.min(1, Math.max(0, out)) };
+    const left = Math.max(0, out.left);
+    const animaShare = state.unbounded ? state.animaShare : 0;
+    return { ...state, animaShare, out: Math.min(1, left / Math.max(1, out.life)), outLeftS: left / 60 };
   }
 
   /** The player's own Anima as the room's snapshots hold it, if one is out. */

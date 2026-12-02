@@ -81,14 +81,19 @@ test('Tempest foreseen stays shown through a catch-up burst until the room has s
 function barAfterTempest() {
   const { fighting, tick } = swordsman(compiled, 1, { foe: false, level: 1 });
   fighting.cast({ spell: SPELLS.tempest, aim: null });
-  const bar: { share: number; out: boolean; storm: boolean }[] = [];
+  const bar: { share: number; out: boolean; storm: boolean; leftS?: number }[] = [];
   for (let count = 0; count < 420; count += 1) {
     tick();
     const storm = [...fighting.spells.spells.values()].some(
       (spell) => spell.caster === fighting.player && spell.kind === SPELLS.tempest,
     );
     const abilities = fighting.abilities;
-    bar.push({ share: abilities?.animaShare ?? -1, out: abilities?.out !== undefined, storm });
+    bar.push({
+      share: abilities?.animaShare ?? -1,
+      out: abilities?.out !== undefined,
+      storm,
+      leftS: abilities?.outLeftS,
+    });
   }
   return bar;
 }
@@ -96,7 +101,10 @@ function barAfterTempest() {
 test('the bar drains its Anima from the release the page foresees, not a round trip later', () => {
   const bar = barAfterTempest();
   const held = RELEASE_TICKS + 2;
-  assert.deepEqual(bar[held], { share: 0, out: true, storm: false }, 'out before the room says so');
+  const { leftS, ...shown } = bar[held] ?? { share: -1, out: false, storm: true };
+  assert.deepEqual(shown, { share: 0, out: true, storm: false }, 'out before the room says so');
+  // Its seconds left, which the bar's diamond pulses over the last of: a level-1 Tempest's 4.8 s, a tick or two gone.
+  assert.ok(leftS !== undefined && leftS > 4.7 && leftS <= 4.8, `${leftS} s left`);
 });
 
 test('after an Anima ends the bar charges it again only from its end, as the room does', () => {

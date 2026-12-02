@@ -223,3 +223,23 @@ test("while the player's Anima is out its diamond glows as full and drains with 
   bar.update({ art: STORM, animaShare: 0, tenets: [1, 1], out: 0.42 });
   assert.match(bar.words()[0] ?? '', /Tempest \(R\), out, 42% left/);
 });
+
+test("over an Anima's last 2 s its diamond pulses, and it flashes as Dread adds time", () => {
+  const pictures = () => ({ anima: '<svg></svg>', animaOutline: '', tenets: ['', ''] as const, diamond: '', ring: '' });
+  const bar = new AbilityBar(pictures);
+  const frames = (outLeftS: number) => {
+    const lit = new Set<string>();
+    for (let frame = 0; frame < 30; frame += 1) {
+      bar.update({ art: SHADOW, animaShare: 0, tenets: [1, 1], out: outLeftS / 10, outLeftS }, 1 / 60);
+      for (const node of allOf(bar.node(false)?.children?.[0])) if (node.picture) lit.add(node.picture.key);
+    }
+    return lit;
+  };
+  const pulsing = (lit: Set<string>) => lit.has(`art ${SHADOW} diamond 1 3`) && lit.has(`art ${SHADOW} diamond 1 1`);
+  assert.equal(pulsing(frames(5)), false, 'steady with 5 s left');
+  assert.equal(pulsing(frames(1.5)), true, 'pulsing over its last 2 s');
+  bar.update({ art: SHADOW, animaShare: 0, tenets: [1, 1], out: 0.5, outLeftS: 5 }, USED_SECONDS);
+  bar.update({ art: SHADOW, animaShare: 0, tenets: [1, 1], out: 0.6, outLeftS: 7 }, 1 / 60);
+  const keys = allOf(bar.node(false)?.children?.[0]).flatMap((node) => node.picture?.key ?? []);
+  assert.ok(keys.includes(`art ${SHADOW} diamond 1 3`), 'Dread lengthened it: its frame flashes white');
+});

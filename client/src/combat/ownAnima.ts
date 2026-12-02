@@ -42,10 +42,10 @@ export class OwnAnima {
     this.seen = out;
   }
 
-  /** The share left of an Anima foreseen out at room tick `tick`, before the room's snapshots hold it; null with none
-   *  foreseen. */
-  foreseenOut(tick: number): number | null {
+  /** The ticks left of an Anima foreseen out at room tick `tick`, of its whole `life`, before the room's snapshots
+   *  hold it; null with none foreseen. */
+  foreseenOut(tick: number): { readonly left: number; readonly life: number } | null {
     const taking = this.taking?.released ? this.taking : null;
-    return taking && 1 - (tick - taking.from) / Math.max(1, taking.ticks);
+    return taking && { left: taking.ticks - (tick - taking.from), life: taking.ticks };
   }
 }

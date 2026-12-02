@@ -162,3 +162,16 @@ test('the Anima holding the player stands first in their buff row, with its own 
   for (const name of ['tempest', 'lashes'] as const) assert.ok(statusPixels(name).some((value) => value > 0));
   assert.ok(STATUSES.includes('tempest') && STATUSES.includes('lashes'));
 });
+
+test("over an Anima's last 2 s its glyph in the buff row pulses; another status's never does", () => {
+  const opacities = (name: 'lashes' | 'haste', from: number) =>
+    new Set(
+      Array.from(
+        { length: 30 },
+        (unused, tick) => statusNode({ name, left: from - tick, faded: false }, 1, 24).opacity,
+      ),
+    );
+  assert.deepEqual(opacities('lashes', 400), new Set([undefined]), 'steady with time to spare');
+  assert.ok(opacities('lashes', 110).size > 1, 'pulsing at its end');
+  assert.deepEqual(opacities('haste', 110), new Set([undefined]), 'Haste ends unmarked, as it did');
+});
