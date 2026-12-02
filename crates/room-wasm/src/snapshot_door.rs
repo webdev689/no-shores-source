@@ -67,6 +67,8 @@ struct SeaParts {
     chart_marks: Vec<(PlayerId, Vec<ChartMark>)>,
     /// Each passenger and the captain whose ship they travel aboard (`room::sea::passengers`).
     captains: Vec<(PlayerId, PlayerId)>,
+    /// The schools each player's ship is told of (`room::sea::angling`).
+    schools: Vec<(PlayerId, Vec<[f64; 2]>)>,
 }
 
 impl SeaParts {
@@ -216,12 +218,15 @@ pub fn prepare() {
                     chart_marks: Vec::new(),
                     plates,
                     looks,
+                    anglers: sea.deck_anglers(),
+                    schools: Vec::new(),
                 },
                 deck_views,
                 islands,
                 lookouts: sea.ships().map(|(player, _)| (player, sea.lookout(player))).collect(),
                 chart_marks,
                 captains: sea.passengers().collect(),
+                schools: sea.ships().map(|(player, ship)| (player, schools_of(sea, &ship))).collect(),
             }))
         }
         Opened::Fleet(fleet) => {
@@ -283,12 +288,24 @@ pub fn snapshot_for(player: PlayerId) -> Vec<u8> {
                     .find(|(each, _)| *each == viewer)
                     .map(|(_, marks)| marks.clone())
                     .unwrap_or_default(),
+                anglers: all.anglers.clone(),
+                schools: parts
+                    .schools
+                    .iter()
+                    .find(|(each, _)| *each == viewer)
+                    .map(|(_, at)| at.clone())
+                    .unwrap_or_default(),
             };
             // Each player's fight view is theirs alone too.
             let fights: Vec<_> = parts.fights.iter().filter(|fight| fight.player == player).cloned().collect();
             parts.bytes((&ships, &hostiles), &fights, &harbour)
         }
     })
+}
+
+/// The schools a ship's player is told of, where each stands.
+fn schools_of(sea: &room::sea::Sea, ship: &room::sea::Ship) -> Vec<[f64; 2]> {
+    sea.schools_near([ship.x, ship.y]).iter().map(|school| [school.x, school.y]).collect()
 }
 
 /// Each ship's marks for the held map: every hostile ship (0), sailing or fighting, and standing island (its kind's

@@ -22,6 +22,12 @@ code:
   - client/src/game/fishing/fishCues.ts#cuesOf
   - client/src/game/fishing/fishSounds.ts#playFish
   - tools/item-pictures/fish_models.py
+  - crates/room/src/sea_angling.rs#keep_deck_lines
+  - crates/room/src/sea_angling.rs#schools_near
+  - client/src/game/fishing/fishWorld.ts#floatOf
+  - client/src/game/fishing/reelMeter.ts#meterOf
+  - client/src/city/floatModule.ts#floatModule
+  - client/src/game/compendium/fishTab.ts#fishSections
 ---
 # Fishing
 
@@ -66,6 +72,14 @@ did not say is Claude's ([[The Sea, Islands and Fishing as Claude Builds Them]])
   by the sun there, a storm where the sky's storm stands over 0.5), and seeds the act's dice from them. A fish landed
   is counted and measured; a weapon is kept as found loot is, laid at the angler's feet for want of room. A line is
   put away when its angler strays a metre, is struck, falls, mounts or opens the menu. An ended line stays told 1.5 s.
+- **Off the deck.** At sea each step of the player's walk on their own deck carries the rod's buttons, and the sea
+  plays the line in the deck's frame as the room does ashore, while the ship lies at rest and in no fight, the cast's
+  point off the deck over the sea ([[Sailing]], "Its deck"). The catch is rolled for the sea it lands in: off the
+  deck's fish, the Moonscale Eel at night, the Storm Marlin where the sky's storm stands over the water, the Gilded
+  Albacore only in a school. A weapon there is carried or posted. A refused cast is told (code 26). The line is put
+  away once the ship gets under way or fights.
+- **Schools at sea** are told to each player in the sea snapshot (`schools`), those within 3 km of their ship that
+  stand in open water held by no home port; the page's rules find the same by the same law.
 - **On the wire.** Every line out or just ended crosses whole in each snapshot on land (`Angler`): its act's
   numbers, where its angler stood, and once landed what came up, its size, a trophy, a record.
 - **On the page.** E offers "Hold to cast" where the page's rules, on the ground they predict on, judge the look meets
@@ -75,6 +89,14 @@ did not say is Claude's ([[The Sea, Islands and Fishing as Claude Builds Them]])
   gathering as the rod draws back, nothing while the line flies and waits, "Strike" at the bite, and "Reel" with the
   ring filling as the fish tires. A fish landed comes as the obtained notice with its own picture, its size and a
   record said; "It got away", "The line snapped" and "A sword from the water" as toasts.
+- **In the world**, every line near is drawn: the float a small model of its own, built in code (`floatModule.ts`),
+  white under a crimson cap with a quill, its foot on the waterline, laid as a prop sunk as far as the water hides it;
+  it hangs from the rod's tip while it is drawn back, flies out in an arc, bobs on the swell and dips at each nibble,
+  is snatched under at the bite, then runs with the fish by its bearing and comes in as it is reeled. The line runs
+  from the rod's tip to it as a ribbon of the marks, a pale cord sagging while the float waits and taut once bitten.
+  A figure holds its tip 1.35 m ahead and 2.35 m up.
+- **The meter and the Compendium**: the reel meter round the crosshair ([[Interface]], "The reel meter") and the
+  Compendium's Fish tab.
 - **Sounds**, on the game's own synthesiser through the world's volume: the cast's swish, the float's plop, a
   nibble's tick, the bite's plunge, the reel's ratchet while Use reels, the line's creak once hard pressed, the snap,
   and the fish landed.

@@ -92,6 +92,11 @@ pub struct Flotsam {
 }
 
 impl Flotsam {
+    /// The seed their contents are rolled from, which the sea's catches are rolled apart from (`sea_angling.rs`).
+    pub(crate) fn seed(&self) -> u64 {
+        self.seed
+    }
+
     /// No pieces yet, their contents rolled from `seed`.
     #[must_use]
     pub fn new(seed: u32) -> Self {

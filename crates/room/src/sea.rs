@@ -241,9 +241,9 @@ impl Sea {
         Ok(())
     }
 
-    /// A step of the player's walk on deck, numbered, for the ticks to come.
-    pub fn walk(&mut self, player: PlayerId, sequence: u32, controls: Controls) -> Result<(), WalkRefused> {
-        self.aboard.get_mut(&player).ok_or(WalkRefused::NotAboard)?.walk(sequence, controls)
+    /// A step of the player's walk on deck, numbered, with the rod's buttons, for the ticks to come.
+    pub fn walk(&mut self, player: PlayerId, sequence: u32, controls: Controls, rod: u8) -> Result<(), WalkRefused> {
+        self.aboard.get_mut(&player).ok_or(WalkRefused::NotAboard)?.walk(sequence, controls, rod)
     }
 
     /// Each player off the helm, in the order of their number.
@@ -372,6 +372,7 @@ impl Sea {
             let hull = ports::hull_sailed(&self.harbour.characters, *player);
             aboard.tick(self.decks.hulls.get(usize::from(hull.number())).unwrap_or(&self.deck), self.clock);
         }
+        self.keep_deck_lines();
         let time = self.clock as f64 * TICK_SECONDS;
         let (hostiles, sailing_count) = (self.hostiles(), self.hostiles.sailing.len());
         // Where each ship lay, then each turn of its course it passes this tick: the way flotsam is gathered along.
@@ -509,6 +510,8 @@ fn heave_to(
     Some((player, ship_at(sailing.ship.x, sailing.ship.y, sailing.ship.heading, 0), kept, hull))
 }
 
+#[path = "sea_angling.rs"]
+pub mod angling;
 #[path = "sea_decks.rs"]
 pub mod decks;
 #[cfg(test)]
@@ -548,6 +551,6 @@ mod sea_home_tests;
 mod sea_locked_tests;
 #[cfg(test)]
 #[path = "sea_tests.rs"]
-mod sea_tests;
+pub(crate) mod sea_tests;
 #[path = "sea_waters.rs"]
 mod waters;

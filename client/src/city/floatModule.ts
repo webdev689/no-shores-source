@@ -31,16 +31,16 @@ export function floatModule(): BuiltModule {
       if (!low || !high || high[2] !== material) continue;
       for (let side = 0; side < SIDES; side++) {
         const [one, two] = [(side / SIDES) * 2 * Math.PI, ((side + 1) / SIDES) * 2 * Math.PI];
-        const at = (radius: number, height: number, angle: number): [number, number, number] => [
+        const ringAt = (radius: number, height: number, angle: number): [number, number, number] => [
           Math.cos(angle) * radius,
           Math.sin(angle) * radius,
           height,
         ];
         const quad = [
-          at(low[1], low[0], one),
-          at(low[1], low[0], two),
-          at(high[1], high[0], two),
-          at(high[1], high[0], one),
+          ringAt(low[1], low[0], one),
+          ringAt(low[1], low[0], two),
+          ringAt(high[1], high[0], two),
+          ringAt(high[1], high[0], one),
         ];
         const middle = (one + two) / 2;
         const rise = (low[1] - high[1]) / Math.max(1e-6, Math.hypot(high[0] - low[0], low[1] - high[1]));

@@ -31,8 +31,8 @@ export interface Cast {
 export function castOf(from: Point, bearingDeg: number, throwM: number, surface: number | null): Cast {
   const turn = (bearingDeg * Math.PI) / 180;
   const forward = [Math.sin(turn), -Math.cos(turn)] as const;
-  const at: Point = [from[0] + forward[0] * throwM, from[1] + forward[1] * throwM, surface ?? from[2]];
-  return { from, at, forward };
+  const landing: Point = [from[0] + forward[0] * throwM, from[1] + forward[1] * throwM, surface ?? from[2]];
+  return { from, at: landing, forward };
 }
 
 /** Where a figure holding the rod out holds its tip, from its feet and its cast's bearing: the rod forward and up
@@ -115,4 +115,4 @@ export function linePoints(tip: Point, float: Point, sag: number): Point[] {
 
 /** The line's points as the marks draw a ribbon: each its width and colour. */
 export const lineRibbon = (points: readonly Point[]) =>
-  points.map((at) => ({ at, width: LINE_WIDTH, colour: LINE_COLOUR }));
+  points.map((point) => ({ at: point, width: LINE_WIDTH, colour: LINE_COLOUR }));

@@ -363,6 +363,10 @@ A body walks its deck ([[The Ship Is Managed and Walked From the Sea's Panel]]):
   is, so a body never leaves its deck.
 - **Its own frame.** A body on deck moves in its frame, so its way, its heading and the swell never move it; the game
   lays it into the world as the ship lies, at its drawn size.
+- **Fishing off it** ([[Fishing]]): each step of the walk carries the rod's buttons (`Course.rod`), and the sea plays
+  the player's line in the deck's frame once a step, while the ship lies at rest and in no fight and the look's cast
+  point 3 m ahead stands off the deck's bounds over the sea; a refused cast is told (code 26, with its refusal). A line
+  out is put away once the ship gets under way or fights.
 
 ## Travel by the held map
 
