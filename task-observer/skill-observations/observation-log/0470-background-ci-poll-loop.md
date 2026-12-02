@@ -1,5 +1,5 @@
 ---
-id: 469
+id: 470
 date: 2026-12-02
 status: open
 skill: none (kit Bash guard, no-shores-source)
