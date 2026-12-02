@@ -13,6 +13,7 @@ import { ASKS, type GearAsk, type GearState } from '../network/gearMessages.ts';
 import type { SeenIsle } from '../network/seaHarbour.ts';
 import { clothVertices, flagGrowth, flagsOf, grown, windDeg } from './isleFlags.ts';
 import { beaconsOf } from '../islands/isleBeacons.ts';
+import { LEAST_PX } from '../sky/glowPoints.ts';
 import { MODULE_NAMES } from '../islands/isleModules.ts';
 import type { IsleShown } from '../islands/islePlan.ts';
 import { flagGrid } from '../ships/flag.ts';
@@ -179,6 +180,7 @@ test("a storehouse's beacon is a glowing point at its fire basket, as a far lant
   const [beacon] = beaconsOf([isle]);
   assert.deepEqual(beacon?.at, [1004, 2005, 32.2]);
   assert.ok((beacon?.sizeM ?? 0) >= 3, 'a brazier, wider than a lantern');
+  assert.ok((beacon?.leastPx ?? 0) > LEAST_PX, 'drawn larger far off than a lantern is');
 });
 
 test('a plume is pale and lit by the sky by day, and lit from below by its fire at night', () => {

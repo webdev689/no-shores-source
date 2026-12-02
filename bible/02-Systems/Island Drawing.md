@@ -101,9 +101,9 @@ modules are made in Blender (`tools/islands`); this note is only the drawing.
     first third of their climb.
   - **A beacon** burns over each storehouse: near, its fire on the basket's coals, its light thrown 26 m over the tower
     and the yard; far off at night, a glowing point at its fire, drawn as far ships' lanterns and a lit city's lamps
-    are (`isleBeacons.ts`, the sky's `GlowPoints`): a pitch brazier's 10 m glow, at full brightness some 2 pixels
-    across at 6 km and never under that, lit as the lamps are as the daylight fades, so it reads from the sea
-    kilometres off.
+    are (`isleBeacons.ts`, the sky's `GlowPoints`): a pitch brazier's 10 m glow, its middle never under 6 pixels
+    across (`leastPx`, past the lamps' 2.2) and its halo three times that, at full brightness, lit as the lamps are as
+    the daylight fades, so it reads plain from the sea 6 km off and more.
   - A cove's **reef wreck** and a storehouse's yard are modules drawn to 20 km. A hoard's coin wears `gold`, warm
     metal (`partColours`).
   - A chart's island draws the **mound** over its cache while the player holds its chart, and the **chest** dug up,
