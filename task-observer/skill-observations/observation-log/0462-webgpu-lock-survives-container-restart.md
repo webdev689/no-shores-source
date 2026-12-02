@@ -1,5 +1,5 @@
 ---
-id: 455
+id: 462
 title: "After a container restart the picture lock named a pid that a new, unrelated process held, so webgpu-shot refused to run until the lock was removed by hand"
 status: open
 type: friction

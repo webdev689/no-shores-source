@@ -1,5 +1,5 @@
 ---
-id: 457
+id: 464
 title: "Phone-build workers each re-made the same touch picture driver and hit the same picture and build gaps"
 status: open
 type: friction

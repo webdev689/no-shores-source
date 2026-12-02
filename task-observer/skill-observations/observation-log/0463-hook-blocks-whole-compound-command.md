@@ -1,5 +1,5 @@
 ---
-id: 456
+id: 463
 title: "The kit's Bash guard refused a whole compound command for its `git stash` during a merge, so an edit earlier in the same command never ran, and later steps assumed it had"
 status: open
 type: friction
