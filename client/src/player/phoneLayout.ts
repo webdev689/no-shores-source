@@ -240,12 +240,12 @@ export function promptOf(
   const [arc, safe] = [arcOf(width, height, false).box, insets()];
   const laid = upright(width, height)
     ? {
-        foot: height - arc.y + GAP + WEAPONS_TALL + GAP,
+        foot: height - arc.y + GAP + weaponsTall(width, height) + GAP,
         middle: Math.round((width * 3) / 4 - (PHONE_EDGE + safe.side) / 2),
         most: Math.floor(width / 2 - 2 * PHONE_EDGE - safe.side),
       }
     : {
-        foot: PHONE_EDGE + safe.bottom + WEAPONS_TALL + GAP,
+        foot: PHONE_EDGE + safe.bottom + weaponsTall(width, height) + GAP,
         middle: Math.round((Math.ceil(width * 0.42) + arc.x) / 2),
         most: arc.x - Math.ceil(width * 0.42) - 2 * GAP,
       };
@@ -297,22 +297,53 @@ export function toastsOf(
   return mirrored({ top, floor, middle, most: right - zone - 2 * GAP, size: 1 });
 }
 
-/** Where the Acquired feed's foot stands, its right edge's inset and its foot's over the view's: upright over the
- *  weapons and the use prompt's room, sideways left of the arc over the use prompt; laid for the left hand (`left`)
- *  the inset is from the left edge. */
+/** Where the Acquired feed's foot stands, its right edge's inset and its foot's over the view's, its widest and how
+ *  tall it may rise: upright over the weapons and the use prompt's room in the right half, clear of the stick's zone,
+ *  up to the view's middle; sideways left of the arc over the use prompt, between the stick's zone and the arc, up to
+ *  under the top's buttons; laid for the left hand (`left`) the inset is from the left edge. */
 export function feedOf(
   width: number,
   height: number,
   left: boolean = PHONE.left,
-): { readonly right: number; readonly foot: number; readonly left: boolean } {
+): {
+  readonly right: number;
+  readonly foot: number;
+  readonly left: boolean;
+  readonly most: number;
+  readonly room: number;
+} {
   const arc = arcOf(width, height, false).box;
   const foot = promptOf(width, height, false).foot + PROMPT_TALL + GAP;
-  return { right: upright(width, height) ? PHONE_EDGE + insets().side : width - arc.x + GAP, foot, left };
+  if (upright(width, height)) {
+    const right = PHONE_EDGE + insets().side;
+    return { right, foot, left, most: Math.floor(width / 2 - right - GAP / 2), room: height - foot - height / 2 };
+  }
+  const zone = stickZoneOf(width, height, false);
+  const top = PHONE_EDGE + topSide(width, height) + GAP + insets().top;
+  const right = width - arc.x + GAP;
+  return { right, foot, left, most: arc.x - GAP - (zone.x + zone.width + GAP), room: height - foot - top };
 }
 
-/** How tall the weapons' two rows stand on a phone, at most, and the use prompt over them held upright, its words on
- *  two lines, CSS pixels. */
-export const WEAPONS_TALL = 96;
+/** A weapon card's width and least height on a phone, CSS px; Large's where it keeps a gap clear of the stick's
+ *  zone. */
+const CARD = { width: 144, tall: 44 } as const;
+const CARD_LARGE = { width: 168, tall: 52 } as const;
+
+/** A weapon card's width and least height on a view `width` by `height` (`WeaponRows.card`): Large's where chosen and
+ *  its cards keep a gap clear of the stick's zone, both cards one size. */
+export function weaponCardOf(
+  width: number,
+  height: number,
+  large: boolean = PHONE.large,
+): { readonly width: number; readonly tall: number } {
+  if (!large) return CARD;
+  const zone = stickZoneOf(width, height, false);
+  const right = upright(width, height) ? width - PHONE_EDGE - insets().side : arcOf(width, height, false).box.x - GAP;
+  return right - CARD_LARGE.width >= zone.x + zone.width + GAP ? CARD_LARGE : CARD;
+}
+
+/** How tall the weapons' two cards stand on a phone, under their brass rule, CSS px. */
+export const weaponsTall = (width: number, height: number): number => 2 * weaponCardOf(width, height).tall + 12;
 const PROMPT_TALL = 56;
 
 /** Where a notice of what is obtained stands on a phone, its band's box: upright in the left half just over the
@@ -323,9 +354,9 @@ export function bandOf(width: number, height: number, tall: number, left: boolea
   if (upright(width, height))
     return flippedBox(
       {
-        x: insets().side,
-        y: Math.round(height * 0.42) - tall,
-        width: Math.floor(width / 2 - GAP - insets().side),
+        x: PHONE_EDGE + insets().side,
+        y: Math.round(height * 0.42) - GAP - tall,
+        width: Math.floor(width / 2 - PHONE_EDGE - GAP / 2 - insets().side),
         height: tall,
       },
       width,
@@ -338,5 +369,5 @@ export function bandOf(width: number, height: number, tall: number, left: boolea
   // Left of the arc and of the column at the right, whose tracker it would cover.
   const rail = railOf(width, height, false);
   const right = Math.min(arc.x, width - rail.right - rail.width);
-  return flippedBox({ x: zone, y: foot - tall, width: right - GAP - zone, height: tall }, width, left);
+  return flippedBox({ x: zone + GAP, y: foot - tall, width: right - 2 * GAP - zone, height: tall }, width, left);
 }

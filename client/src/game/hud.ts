@@ -49,7 +49,7 @@ import { SeaSight, type Sight } from './seaSight.ts';
 import type { ShipPanel } from './shipPanel.ts';
 import { gearScreenOpen } from './gearScreen.ts';
 import { TRACKER_ID, TaskTracker } from './tasks.ts';
-import { drawToasts, keptToasts, layToasts, type Toast } from './toasts.ts';
+import { drawToasts, keptToasts, layToasts, type Toast, toastCards } from './toasts.ts';
 import { PROMPT_ID, UsePrompt } from './usePrompt.ts';
 
 export type { ScreenMark } from './hudMarks.ts';
@@ -407,18 +407,19 @@ export class Hud {
             ['tracker', tracker],
           ])
         : tracker,
-      {
-        width: 'grow',
-        height: 'grow',
-        float: { to: 'screen' },
-        draw: (renderer, box, scale) => {
-          const shown = { width: box.width / scale, height: box.height / scale };
-          // A phone's stand clear of its stick and arc (`toastsOf`).
-          const place = phone ? toastsOf(shown.width, shown.height, columnBottom(ui)) : null;
-          const laid = layToasts(renderer.face, this.quiet ? [] : this.toasts, shown, clock, still, place);
-          drawToasts(renderer, laid, scale);
-        },
-      },
+      // A phone's stand clear of its stick and arc, each on the notices' one card (`toastCards`).
+      phone
+        ? !this.quiet && toastCards(this.toasts, toastsOf(width, height, columnBottom(ui)), clock, still)
+        : {
+            width: 'grow',
+            height: 'grow',
+            float: { to: 'screen' },
+            draw: (renderer, box, scale) => {
+              const shown = { width: box.width / scale, height: box.height / scale };
+              const laid = layToasts(renderer.face, this.quiet ? [] : this.toasts, shown, clock, still);
+              drawToasts(renderer, laid, scale);
+            },
+          },
       !phone && statusNode(view, this.status),
       this.wheel !== null && offerNode(ui, 'hud:wheel', withKey(this.wheel, 'use'), () => this.wheelWanted()),
       !this.quiet && this.passage !== null && offerNode(ui, 'hud:passage', this.passage, () => this.passageWanted()),

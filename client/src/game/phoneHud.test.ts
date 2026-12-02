@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { vitalsDepth } from '../combat/hudLayout.ts';
+import { weaponRowId } from '../combat/weapons.ts';
+import { CARD_GLASS, CARD_LINE } from './noticeCard.ts';
+import { hitAt } from '../ui/hit.ts';
+import { MELEE, RANGED_SLOT } from '../player/gear.ts';
 import { onPhone } from '../player/fingersForTests.ts';
 import { clearOfStick } from '../player/phoneLayout.ts';
 import { phoneOver } from './phoneShots.ts';
@@ -47,6 +51,112 @@ test("the top's buttons stand clear of the compass and the vitals, sideways on a
         assert.ok(box, `${width}x${height}: ${piece} stands`);
         for (const top of tops)
           assert.ok(!top || !meets(top, box), `${width}x${height} at ${ratio}: a top button on the ${piece}`);
+      }
+    }
+  }));
+
+test('the weapon cards show each whole name on two lines at most, one width, a gap clear of the drink and the stick', () =>
+  onPhone(() => {
+    for (const large of [false, true])
+      for (const [width, height] of [
+        [390, 844],
+        [360, 640],
+        [844, 390],
+        [640, 360],
+      ] as const) {
+        const ui = laid((drawn) => phoneOver(drawn, { fight: false, dead: false, use: false, large }), width, height);
+        const where = `${width}x${height}${large ? ' Large' : ''}`;
+        const cards = [weaponRowId(MELEE), weaponRowId(RANGED_SLOT)].map((id) =>
+          ui.laid.find((each) => each.node.id === id),
+        );
+        const [melee, ranged] = cards;
+        assert.ok(melee && ranged, `${where}: both cards stand`);
+        assert.equal(melee.box.width, ranged.box.width, `${where}: one width`);
+        assert.equal(melee.box.x, ranged.box.x, `${where}: one edge`);
+        for (const card of cards) {
+          if (!card) continue;
+          const words = ui.laid.filter((each) => {
+            for (let up = each.parent; up; up = up.parent) if (up === card) return !!each.node.text;
+            return false;
+          });
+          const name = words.find((each) => each.lines.length > 0 && /[a-z]/i.test(each.lines.flat()[0]?.words ?? ''));
+          assert.ok(name, `${where}: a name`);
+          const said = name.lines.map((line) => line.map((span) => span.words).join('')).join(' ');
+          assert.ok(!said.includes('…') && !said.includes('...'), `${where}: "${said}" whole`);
+          assert.ok(name.lines.length <= 2, `${where}: "${said}" on ${name.lines.length} lines`);
+          assert.ok(card.box.height >= 44, `${where}: a finger's height`);
+          assert.ok(clearOfStick(card.box, width, height), `${where}: off the stick`);
+          const drink = ui.boxOf('phone:heal');
+          assert.ok(drink, 'the drink stands');
+          const gap = Math.max(
+            drink.x - card.box.x - card.box.width,
+            card.box.x - drink.x - drink.width,
+            drink.y - card.box.y - card.box.height,
+            card.box.y - drink.y - drink.height,
+          );
+          assert.ok(gap >= 8 - 1, `${where}: ${gap} px from the drink`);
+        }
+      }
+  }));
+
+test('a toast, a gain and a find stand on one card: glass and a brass hairline, a mark at the left, a 12 px margin', () =>
+  onPhone(() => {
+    for (const [width, height] of [
+      [390, 844],
+      [844, 390],
+    ] as const) {
+      const where = `${width}x${height}`;
+      const calm = laid((drawn) => phoneOver(drawn, { fight: false, dead: false, use: false }), width, height);
+      const cards = calm.laid.filter(
+        (each) => each.node.fill === CARD_GLASS && each.node.outline?.colour === CARD_LINE,
+      );
+      const ids = cards.map((each) => each.node.id ?? '');
+      assert.ok(
+        ids.some((id) => id.startsWith('hud:toast')),
+        `${where}: the toast on the card (${ids})`,
+      );
+      assert.ok(
+        ids.some((id) => id === 'hud:obtained'),
+        `${where}: the find on the card`,
+      );
+      if (height > width)
+        assert.ok(
+          ids.some((id) => id.startsWith('notice:')),
+          `${where}: the gain on the card`,
+        );
+      for (const card of cards) {
+        assert.ok(card.box.x >= 12, `${where}: ${card.node.id} keeps the 12 px edge (${card.box.x})`);
+        assert.ok(card.box.x + card.box.width <= width - 12, `${where}: ${card.node.id} keeps the right edge`);
+        assert.ok(clearOfStick(card.box, width, height), `${where}: ${card.node.id} off the stick`);
+        const mark = card.node.children?.[0];
+        assert.ok(mark && typeof mark === 'object', `${where}: ${card.node.id} wears a mark at its left`);
+      }
+    }
+  }));
+
+test("the Acquired feed's cards let a tap through to swing, in the right half upright, off the stick's zone", () =>
+  onPhone(() => {
+    for (const [width, height] of [
+      [390, 844],
+      [360, 640],
+      [844, 390],
+      [640, 360],
+    ] as const) {
+      const where = `${width}x${height}`;
+      const ui = laid((drawn) => phoneOver(drawn, { fight: true, dead: false, use: false }), width, height);
+      const cards = ui.laid.filter((each) => each.node.id?.startsWith('hud:feed:'));
+      assert.ok(cards.length > 0, `${where}: the feed stands`);
+      for (const card of cards) {
+        const { x, y } = { x: card.box.x + card.box.width / 2, y: card.box.y + card.box.height / 2 };
+        // The shot's own ground (its root's fill) stands for the world under it.
+        const hit = hitAt(ui.laid, x, y);
+        assert.ok(!hit || hit === ui.laid[0], `${where}: a tap on ${card.node.id} is the world's`);
+        assert.ok(clearOfStick(card.box, width, height), `${where}: ${card.node.id} off the stick`);
+        if (height > width) assert.ok(card.box.x >= width / 2, `${where}: in the right half`);
+        const tops = ['phone:menu', 'phone:map', 'phone:chat', 'phone:horse']
+          .map((id) => ui.boxOf(id))
+          .filter((box) => !!box);
+        for (const top of tops) assert.ok(card.box.y >= top.y + top.height, `${where}: under the top's buttons`);
       }
     }
   }));

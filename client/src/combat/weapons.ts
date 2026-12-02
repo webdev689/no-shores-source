@@ -35,8 +35,8 @@ export const LOADOUT_KEYS = ['1', '2'] as const;
 export const PICTURE_BOXES = {
   base: { hand: [116, 36], next: [80, 22] },
   wide: { hand: [164, 52], next: [112, 32] },
-  /** A phone's, whose rows stand at the right, narrow enough to keep to its half (`phoneLayout.ts`). */
-  compact: { hand: [92, 30], next: [64, 20] },
+  /** A phone's cards', both alike, the weapon's picture at their left beside its name (`phoneLayout.ts`). */
+  compact: { hand: [40, 28], next: [40, 28] },
 } as const;
 
 /** What the weapons are shown from: the gear worn, the loadout in hand (or the one a draw takes up while the arms are
@@ -109,7 +109,8 @@ export class WeaponRows {
   private readonly pictures: ItemPictures | null;
   private wide = false;
   private zoom = 1;
-  private compact = false;
+  /** A phone's cards' width and least height (`weaponCardOf`), or null off a phone. */
+  private compact: { readonly width: number; readonly tall: number } | null = null;
   private loadout: number | null = null;
   private drawn: boolean | null = null;
   private swapping = 0;
@@ -137,9 +138,9 @@ export class WeaponRows {
     this.face = face;
   }
 
-  /** Lays the rows at the display's step and zoom; `compact` on a phone, the name shown only for a weapon with no
-   *  picture yet. */
-  lay(wide: boolean, zoom = 1, compact = false): void {
+  /** Lays the rows at the display's step and zoom; on a phone as cards `compact` wide and tall, each the weapon's
+   *  picture beside its whole name. */
+  lay(wide: boolean, zoom = 1, compact: { readonly width: number; readonly tall: number } | null = null): void {
     [this.wide, this.zoom, this.compact] = [wide, zoom, compact];
   }
 
@@ -264,7 +265,7 @@ export class WeaponRows {
           },
       ],
     };
-    const nameShown = bare || (!inHand || this.compact ? false : !ranged);
+    const nameShown = bare || (inHand && !ranged);
     const name: Child = nameShown && {
       ...(ranged ? { offset: [0, -onCount(small * zoom)] as const } : {}),
       text: {
@@ -279,7 +280,7 @@ export class WeaponRows {
       direction: 'row',
       gap: 6 * zoom,
       alignY: 'end',
-      ...(this.compact ? { maxWidth: 88 } : { width: (wide ? 128 : 88) * zoom }),
+      width: (wide ? 128 : 88) * zoom,
       clip: true,
       ...(away ? { opacity: 0.6 } : {}),
       children: [
@@ -359,6 +360,8 @@ export class WeaponRows {
         float: { at: [0, 1], anchor: [0, 1], x: 6 * zoom, z: 1 },
         draw: (ui, box, scale, clip, fade) => ring({ ui, box, scale: scale * zoom, clip, fade }, box, TONES.outline),
       };
+    if (this.compact)
+      return this.card(shown, inHand, fit ? pictureNode : glyph !== '' && glyphOf(), shotsColour, reload, swap);
     // The row's height, for a swap's slide: its picture's or its words', and its padding.
     const height = Math.max(fit ? boxHeight * zoom : 0, ranged ? counted * 11 : lineHeight(small * zoom)) + 6 * zoom;
     const from = inHand ? 0.7 : -0.9;
@@ -369,9 +372,7 @@ export class WeaponRows {
       // Both rows as wide as the wider, so their ends line up.
       width: 'grow',
       gap: (wide ? 12 : 8) * zoom,
-      padding: [3 * zoom, (this.compact ? 8 : 28) * zoom, 3 * zoom, 6 * zoom],
-      // A phone's is a finger's at the least, tapped to take it up (`phoneControls.ts`).
-      ...(this.compact && { minHeight: 44 }),
+      padding: [3 * zoom, 28 * zoom, 3 * zoom, 6 * zoom],
       label: weaponWords(shown, inHand, arms?.drawn ?? false),
       opacity: (inHand ? 1 : 0.82) * (0.3 + 0.7 * swap),
       offset: [0, Math.round(from * height * (1 - swap))],
@@ -382,6 +383,71 @@ export class WeaponRows {
           [1, 'rgba(12,14,18,0)'],
         ]),
       children: [lead, bare ? null : pictureNode, reload],
+    };
+  }
+
+  /** A phone's card for `shown`: the weapon's picture (`picture`, its element's glyph while the forge draws it) with
+   *  its shots at its foot in `shotsColour`, beside its whole name on up to two lines, over its `reload`'s line, a
+   *  finger's height; both cards one width, so their edges line up. */
+  private card(
+    shown: WeaponShown,
+    inHand: boolean,
+    picture: Child,
+    shotsColour: string,
+    reload: Child,
+    swap: number,
+  ): Node {
+    const count: Child = shown.slot === RANGED_SLOT && {
+      text: { words: shown.empty ? '0' : (shown.shots ?? ''), size: 1, colour: shotsColour, edge: 'halo' },
+    };
+    const card = this.compact ?? { width: 0, tall: 0 };
+    const [boxWidth, boxHeight] = PICTURE_BOXES.compact.hand;
+    const away = inHand && !(this.arms?.drawn ?? true);
+    const height = card.tall;
+    const from = inHand ? 0.7 : -0.9;
+    return {
+      id: weaponRowId(shown.slot),
+      direction: 'row',
+      alignY: 'center',
+      width: card.width,
+      minHeight: card.tall,
+      gap: 6,
+      padding: [4, 8, 4, 6],
+      label: weaponWords(shown, inHand, this.arms?.drawn ?? false),
+      opacity: (inHand ? 1 : 0.82) * (0.3 + 0.7 * swap),
+      offset: [0, Math.round(from * height * (1 - swap))],
+      draw: (ui, box, scale, clip, fade) =>
+        gradient({ ui, box, scale, clip, fade }, box, [
+          [0, 'rgba(12,14,18,0.66)'],
+          [1, 'rgba(12,14,18,0.44)'],
+        ]),
+      children: [
+        {
+          width: boxWidth,
+          height: boxHeight,
+          alignX: 'center',
+          alignY: 'center',
+          children: [picture, count && { ...count, float: { to: 'parent', at: [1, 1], anchor: [1, 1], x: 2, z: 2 } }],
+        },
+        {
+          width: 'grow',
+          maxHeight: 2 * lineHeight(1),
+          clip: true,
+          ...(away ? { opacity: 0.6 } : {}),
+          children: [
+            {
+              text: {
+                words: shown.name,
+                size: 1,
+                colour: RARITIES[shown.rarity]?.colour ?? TONES.word,
+                edge: 'halo',
+                balance: true,
+              },
+            },
+          ],
+        },
+        reload,
+      ],
     };
   }
 

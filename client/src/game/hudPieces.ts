@@ -15,6 +15,7 @@ import { edged, paintBox } from '../combat/barDraw.ts';
 import { BAR_TONES } from '../plus/barFrame.ts';
 import type { BannerTone } from '../combat/publicBanner.ts';
 import { footer, header, hudPress, ruleUnder, said } from './hudParts.ts';
+import { cardWords, noticeCard, PIPS, pipNode } from './noticeCard.ts';
 import type { ShipPanel } from './shipPanel.ts';
 import type { Fallen } from './footRevive.ts';
 import type { DeathShown } from './hudLaw.ts';
@@ -328,6 +329,23 @@ export function noticesNode(
   still: boolean,
 ): Node | null {
   if (rows.length === 0) return null;
+  // A phone's stand in its column (`phoneRail.ts`), each on the notices' one card, a gain's pip at its left.
+  if (PHONE.on)
+    return {
+      direction: 'column',
+      alignX: 'end',
+      gap: 8,
+      through: true,
+      children: rows.map((row, index) =>
+        noticeCard(
+          `notice:${index}:${row.text}`,
+          pipNode(PIPS.gain),
+          [cardWords(row.text)],
+          slidIn(row.since, clock, still),
+          Math.min(NOTICE_LOOK.most, NOTICE_LOOK.mostShare * view.width),
+        ),
+      ),
+    };
   const look = NOTICE_LOOK;
   const [top, right, bottom, left] = look.edge;
   const inside = look.padding;

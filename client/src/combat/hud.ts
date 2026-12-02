@@ -36,7 +36,7 @@ import { type CapFace, ShipAbilityBar } from './shipAbilityBar.ts';
 import { rideAbilities } from './rideBoost.ts';
 import { FIRST_KEYS, type HudFrame, type HudKeys, type PhoneArms } from './hudFrame.ts';
 import { PHONE } from '../player/phone.ts';
-import { weaponsOf } from '../player/phoneLayout.ts';
+import { weaponCardOf, weaponsOf } from '../player/phoneLayout.ts';
 import { keptOffPhone, phoneThreatsOf, type ThreatMark, threatMarkNode } from './phoneThreats.ts';
 
 export type { HudFrame, HudKeys, PhoneArms } from './hudFrame.ts';
@@ -185,7 +185,7 @@ export class Hud {
     this.view = { width: frame.width, height: frame.height };
     this.layout = hudLayout(frame.width, frame.height);
     this.vitals.lay(this.layout.length, this.layout.wide);
-    this.weapons.lay(this.layout.wide, this.layout.zoom, PHONE.on);
+    this.weapons.lay(this.layout.wide, this.layout.zoom, PHONE.on ? weaponCardOf(frame.width, frame.height) : null);
     this.flash(frame, seconds);
     this.veil = veilOf(frame);
     this.ammo = { ammo: frame.ammo, most: frame.ammoMost ?? null };
