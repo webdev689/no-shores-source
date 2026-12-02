@@ -253,8 +253,8 @@ The numbers are an Art's at level 5.
 - **Seen by all.** Each spell that lasts or moves is an entity every player is sent: each Anima going with its caster
   (Tempest's storm at the raised hand, the Sunwell at the feet, the Shadow Lashes at the chest), each orb, the
   Dawnflare and the daggers' ring. Quicken, Arc Lash, Mend and Vanish each leave one for half a second, and each crack
-  of the lashes one for a quarter of a second from its hand toward its reach, naming the foe it struck first, so every
-  screen can show them. A spell whose caster leaves goes with them.
+  of the lashes one for a quarter of a second from its hand toward its reach, naming the struck foe nearest its aim, so
+  every screen can show them. A spell whose caster leaves goes with them.
 
 ## On the wire
 
@@ -301,16 +301,20 @@ The numbers are an Art's at level 5.
 - **The Animas' figure.** Aloft, the figure faces the aim, as the rules hold the body, and plays the hover's thrust
   on each orb the room looses (an orb leaving as its first frame shows; a sooner one, Pursuit's, starts it again), its
   spark recoloured as the cast's is, the figure, its eyes and its camera drawn up the hover's height (`hover.ts`: up
-  over the storm's first 0.3 s, a 4 cm bob on the page's clock, down over its last 0.3 s; no contact shade nor shadow
-  under it on any page, and no footsteps heard).
+  over the storm's first 0.3 s, a 4 cm bob on the page's clock, down over its last 0.3 s, and kept up through a
+  recast's new storm; its contact shade on the ground beneath it, half as dark 1.2 m up, and its shadow cast from
+  where it hangs, on every page that draws them (the Test Ground draws neither for any figure); no footsteps heard).
   Each crack of the lashes plays its hand's move, its four frames through the crack (thrown back, brought over,
   cracked out as its blow lands, followed through), on the move its twin; at rest the figure runs and stands as it
   would, empty-handed. Where the forge's moves are not yet drawn, the cast's thrust stands for the hover and its
-  throw for a crack. Another player's figure shows the move their page sends, lifted by their status on every page and
-  facing their aim aloft, their weapon put away while an Anima holds them. Whatever is drawn on or from a hovering
-  player is lifted with them: their plate, Quicken's bolts, Arc Lash, a Linked beam. A crack is heard as the lash's own
-  crack, never the weapon's swing, and draws no weapon's arc. The first person's own: [[First Person]], "Under an
-  Anima".
+  throw for a crack, and the storm and a crack's lash then leave the left hand the cast thrusts out, its right fist
+  balancing at the hip; the forge's own moves, once published, their own hand. Another player's figure shows the move
+  their page sends, lifted by their status on every page and facing their aim aloft, their weapon put away while an
+  Anima holds them. Whatever is drawn on or from a hovering player is lifted with them: their plate, Quicken's bolts,
+  Arc Lash, a Linked beam and its motes. A crack is heard as the lash's own crack, never the weapon's swing, and draws
+  no weapon's arc: a swing begun under the Lashes to its end, however soon after its start they go, told by its crack's
+  pace (combat's `LASH_TICKS`), as the room holds it. No ride is offered and no called horse mounted
+  under Tempest or the Lashes, as the room refuses one. The first person's own: [[First Person]], "Under an Anima".
 - **A room joined afresh** forgets a cast still waiting to be sent, the room's word on the Arts, the keys' wait and
   any aim: nothing from the old room goes to the new one.
 - **The bar** is the fight display's, in the game and the Test Ground alike, written each frame from the room's word
@@ -347,14 +351,16 @@ The numbers are an Art's at level 5.
   of its cells), three arcs leaping off it struck afresh 12 times a second; the hand is read as the lashes' grips are
   (below), and where the page has no points it stands where the room holds it. A ring of static lies on the ground
   under the caster, 1.8 m across, jagged by each strike, and a spark drops to it every 0.22 s while they hang aloft;
-  Volt motes fall off them. It pops in the hand as it comes, and at the settled hand as it goes. Through the caster's
-  own eyes it crackles at the first person's aimed hand, its arcs (a quarter as long and as thin, a forearm from
-  the eye) and its pop drawn there. Each orb is 21 cells, a
-  white-hot heart in Volt's steps, its rim broken and three arcs thrown off it at each strike, with an afterimage of
-  itself on every other row three frames behind, trailing a line that narrows and darkens in three steps over a quarter
-  of a second, and Volt motes; a diamond broken at its corners blinks over the foe it makes for. It pops as it leaves
-  the hand. An orb that ends early has struck, or reached where it was aimed: a nova bursts there (a star for 3 frames,
-  a ring for 3, a broken ring for 4, 1.2 m across) with eight forks of lightning; one spent at its time pops.
+  Volt motes fall off them. It pops in the hand as it comes, and where the ball was last drawn as it goes. Through the
+  caster's own eyes it crackles at the first person's aimed hand, its arcs and its pops drawn there a quarter as long,
+  as thin and as large (a forearm from the eye), a picture drawn smaller than life culled only as much nearer the eye.
+  Each orb is 21 cells, a white-hot heart in Volt's steps, its rim broken and three arcs thrown off it at each strike,
+  with an afterimage of itself on every other row three frames behind, trailing a line that narrows and darkens in three
+  steps over a quarter of a second, and Volt motes; a diamond broken at its corners blinks over the foe it makes for. It
+  pops as it leaves the ball in the hand, and eases from there onto the room's path over its first tenth of a second,
+  its trail starting where it joins it. An orb that ends early has struck, or reached where it was aimed: a nova bursts
+  there (a star for 3 frames, a ring for 3, a broken ring for 4, 1.2 m across) with eight forks of lightning; one spent
+  at its time pops.
 - **Quicken.** A jagged ring of lightning on the ground at the caster's feet, swelling in three steps from 0.8 m to
   2 m over its half second, three bolts climbing the caster's front from the ground to the chest for eight frames,
   and a burst of sparks. A Hasted player leaves no trail; their figure is lit round its edge while the Haste lasts
@@ -387,9 +393,11 @@ The numbers are an Art's at level 5.
   At rest each drops to the ground and trails 2.4 m behind its caster, curling to its side and swaying; seen through the
   caster's own eyes it lies ahead, where they can see it. Through a crack, its lash is flung back and up over the
   shoulder through its first two frames (through the caster's own eyes only up, never back past the eye), then
-  straight out from its blow to the foe the crack strikes first (or its full reach ahead), sagging a little, its core
+  straight out from its blow to the struck foe nearest the aim (or its full reach ahead), sagging a little, its core
   white-hot; then it falls back to rest as the crack follows through. On the caster's own screen it lands at once where
-  their predicted crack strikes, the foe nearest their aim in its cone and reach, never an earlier crack's foe; the
+  their predicted crack strikes, the foe nearest their aim in its cone and reach among those the room's crack strikes
+  (none its spells pass by: a Breach's bells and Watchers, a deck's crew who gave up, any across a boss's ring; the
+  first by number of two alike), never an earlier crack's foe; the
   room's word on that crack corrects it only where it differs. Each crack's tip flashes white-hot with dusk sparks, and
   an impact star where it struck nothing; each foe it strikes has its one star where the hit lands. As they come, smoke
   rises at each grip and dusk sparks burst; as they go, a pop and smoke.
