@@ -71,6 +71,8 @@ export interface Use {
   readonly idle?: boolean;
   readonly under?: string | null;
   readonly revive?: number;
+  /** Whether the deed is done by holding Use through, not by a press: on a phone its prompt's cap says Hold. */
+  readonly holds?: boolean;
   /** Where the thing used stands on the ground (x, y), where it is known: a phone's tap near it uses it. */
   readonly at?: readonly [number, number];
 }
@@ -136,6 +138,7 @@ export function useAt(
     words: `Hold to gather ${resourceName(node.resource)}`,
     run: () => ask({ kind: ASKS.gather, node: node.index }),
     hold: { kind: 'node', index: node.index, seconds: GATHER_S },
+    holds: true,
     at: [node.x, node.y],
   };
 }

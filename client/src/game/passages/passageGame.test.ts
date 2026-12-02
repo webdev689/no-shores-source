@@ -13,7 +13,7 @@ import { NO_WAY_HERE, passageRoomName } from '../rooms.ts';
 import { PassageGame, type PassageHost } from './passageGame.ts';
 import type { WayPlayed } from './wayBetween.ts';
 import { SHIFTED } from './passageWords.ts';
-import { tapsOn } from '../phoneRig.test.ts';
+import { capOn, tapsOn } from '../phoneRig.test.ts';
 
 Object.assign(globalThis, {
   innerWidth: 1280,
@@ -444,9 +444,31 @@ test('at the lamp, the use carries the prompt’s second line', () => {
   assert.equal(use?.words, 'Light the lamp');
   assert.equal(use?.under, 'Keeps what you carry');
   assert.deepEqual(use?.at, [4, 5], 'on a phone a tap on the lamp lights it');
+  assert.equal(capOn(use), 'Hold', "on a phone its cap says the finger's hold");
   foot.held.passage = { lampLit: false, open: false, done: true, holding: null } as unknown as PassageSeenState;
   const late = passages.uses()?.(4, 5, () => undefined);
   assert.deepEqual([late?.words, late?.idle], ['Done before you came', true], 'come after its fight: none to light');
+});
+
+test('on a phone the dead lamp and the reliquary, done by holding, wear Hold; the lit lamp home, a tap', () => {
+  const foot = footIn('passage-l', { online: true, dive: null });
+  const { inside, passages } = game(foot);
+  const pieces = [
+    { module: 'lamp', kind: 'kindle', number: 0, at: [4, 5, 0], facing: 0 },
+    { module: 'lamp', kind: 'reliquary', number: 0, at: [20, 5, 0], facing: 0 },
+    { module: 'lamp', kind: 'lamp', number: 0, at: [40, 5, 0], facing: 0 },
+  ];
+  const plan = { ...planOf(3), zone: { ...planOf(3).zone, lamp: 1 }, pieces } as unknown as PassagePlan;
+  inside.zone = { ...zoneIn('passage-l', 3), entry: { plan, room: 'passage-l', patrol } };
+  inside.door = { web: () => web, plan: () => null };
+  foot.held.passage = { lampLit: false, open: true, done: false, holding: null } as unknown as PassageSeenState;
+  const kindle = passages.uses()?.(4, 5, () => undefined) ?? null;
+  const reliquary = passages.uses()?.(20, 5, () => undefined) ?? null;
+  assert.deepEqual([kindle?.words, capOn(kindle)], ['Kindle the dead lamp', 'Hold']);
+  assert.deepEqual([reliquary?.words, capOn(reliquary)], ['Open the reliquary', 'Hold']);
+  foot.held.passage = { lampLit: true, open: true, done: true, holding: null } as unknown as PassageSeenState;
+  const home = passages.uses()?.(40, 5, () => undefined) ?? null;
+  assert.deepEqual([home?.words, capOn(home)], ['Home', 'Tap'], 'lit, the lamp sends home at a tap');
 });
 
 test('a begin at a lamp lays the lamp’s zone the room begins it at: the mouth’s place among the mouths', () => {

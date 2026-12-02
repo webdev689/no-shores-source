@@ -24,7 +24,7 @@ import { PRESS_PADDING, answerNode, headingNode, hintNode } from './menuPages.ts
 import { REBINDING, type Rebinding } from './rebinding.ts';
 import { GRASS, SHADOWS, type keptChoice } from './graphicsChoices.ts';
 import { HELMET } from './gameplayChoices.ts';
-import { BUTTONS, CAMERA, LEFT_HANDED, VIBRATION } from './phoneChoices.ts';
+import { BATTERY_SAVER, BUTTONS, CAMERA, LEFT_HANDED, VIBRATION } from './phoneChoices.ts';
 import { RESOLUTION } from './renderScale.ts';
 import { interfaceSize, screenPixels, setInterfaceSize, sizesOffered } from '../ui/interfaceSize.ts';
 import { soundCredits } from '../soundSamples.ts';
@@ -92,7 +92,7 @@ const SIZE_LIST = 'interface-size';
 const DIALOGUE_LIST = 'dialogue-pace';
 const HELMET_LIST = 'helmet';
 /** The phone's own lists, shown on a phone only. */
-const PHONE_LISTS = ['phone-vibration', 'phone-left-handed', 'phone-camera', 'phone-buttons'] as const;
+const PHONE_LISTS = ['phone-vibration', 'phone-left-handed', 'phone-camera', 'phone-buttons', 'phone-saver'] as const;
 const LISTS = [
   RESOLUTION_LIST,
   SIZE_LIST,
@@ -397,7 +397,7 @@ export function graphicsNode(ui: Interface): Node {
 /** Gameplay: whether the player's helm is drawn; and on a phone, its own choices (`phoneChoices.ts`); each kept in
  *  this browser. */
 function gameplayNode(ui: Interface): Node {
-  const [vibration, leftHanded, camera, buttons] = PHONE_LISTS;
+  const [vibration, leftHanded, camera, buttons, saver] = PHONE_LISTS;
   return column([
     headingNode('Appearance'),
     { height: 4 },
@@ -414,6 +414,8 @@ function gameplayNode(ui: Interface): Node {
           keptRow(ui, 'Camera', camera, CAMERA),
           hintNode('Pinch the world with two fingers to set it too.'),
           keptRow(ui, 'Buttons', buttons, BUTTONS),
+          keptRow(ui, 'Battery saver', saver, BATTERY_SAVER),
+          hintNode('Draws at most 30 frames a second, so the battery lasts longer.'),
         ]
       : []),
   ]);

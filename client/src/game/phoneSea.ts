@@ -14,6 +14,7 @@ import { buttonScale, topButtonsOf, unitOf } from '../player/phoneLayout.ts';
 import { type Spot, stickZoneOf } from '../player/touch.ts';
 import type { Child, Node } from '../ui/node.ts';
 import type { Box } from '../ui/quads.ts';
+import { layout } from '../ui/layout.ts';
 import type { Interface } from '../ui/ui.ts';
 import type { Shot } from './camera.ts';
 import { DIM } from './hudPieces.ts';
@@ -30,6 +31,8 @@ const GAP = 8;
 /** How far the buttons stand in from the view's edges, and how wide each is. */
 const INSET = 12;
 const BUTTON_WIDE = 148;
+/** The room the thumb buttons' column takes at its side of the view, one button wide, with its inset and a gap. */
+export const THUMB_SIDE = BUTTON_WIDE + INSET + GAP;
 const BRASS = '#f3cf86';
 
 /** A finger the interface took, by its id, where it is now on the view (CSS px), and whether it went down since the
@@ -201,14 +204,16 @@ export function thumbColumn(
   };
 }
 
-/** Whether `rows` rows of buttons chosen Large leave the card `over` them, as it was last laid, standing under the
- *  top's buttons: on a small phone held sideways they would push it up among them. */
+/** Whether `rows` rows of buttons chosen Large leave the card `over` them standing under the top's buttons: on a small
+ *  phone held sideways they would push it up among them. */
 function largeClears(ui: Interface, rows: number, over: Child): boolean {
-  const card = over && over.id ? ui.boxOf(over.id) : null;
   const { width, height } = ui.size;
   const [top] = topButtonsOf(width, height, 1, unitOf(ui.inward));
-  if (!card || !top) return true;
-  return height - INSET - rows * (Math.round(TARGET * buttonScale()) + GAP) - card.height >= top.y + top.height;
+  // The card laid alone as it is now, so its first frame, and a frame its words change, stand as they will be drawn.
+  const card = over ? layout(over, { x: 0, y: 0, width, height }, { face: ui.renderer.face, thumbs: ui.thumbs }) : [];
+  const tall = card[0]?.box.height;
+  if (tall === undefined || !top) return true;
+  return height - INSET - rows * (Math.round(TARGET * buttonScale()) + GAP) - tall >= top.y + top.height;
 }
 
 /** What the helm's card says: the ship's name and heading, what it is doing, and where it is bound. */

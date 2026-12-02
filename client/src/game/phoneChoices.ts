@@ -1,7 +1,7 @@
 // What Settings' Gameplay tab chooses for a phone, under its Phone heading and shown on a phone only, each kept in this
 // browser as the graphics' choices are: whether it buzzes, whether it is laid for the left hand, how far back its
-// camera stands (which a pinch sets as well, the two one choice), and whether its buttons are large. Told to the
-// phone's state each frame (`phoneChosen`).
+// camera stands (which a pinch sets as well, the two one choice), whether its buttons are large, and whether it saves
+// its battery. Told to the phone's state each frame (`phoneChosen`).
 import { PHONE } from '../player/phone.ts';
 import { CAMERA_REACH, PHONE_CAMERA } from '../player/phoneLook.ts';
 import { type Choices, keptChoice } from './graphicsChoices.ts';
@@ -17,6 +17,11 @@ export const LEFT_HANDED = keptChoice('noshores.leftHanded', [
 export const BUTTONS = keptChoice('noshores.buttons', [
   { value: 'normal', words: 'Normal' },
   { value: 'large', words: 'Large' },
+]);
+/** Off unless chosen: a fight's timing reads best at the screen's own rate, and a hidden page draws nothing anyway. */
+export const BATTERY_SAVER = keptChoice('noshores.batterySaver', [
+  { value: 'off', words: 'Off' },
+  { value: 'on', words: 'On' },
 ]);
 
 /** The camera's steps in Settings and how far back each stands held upright, metres: Middle the phone's own. */
@@ -85,4 +90,5 @@ export function phoneChosen(): void {
   PHONE.left = LEFT_HANDED.get() === 'on';
   PHONE.large = BUTTONS.get() === 'large';
   PHONE.reach = cameraReach();
+  PHONE.saver = BATTERY_SAVER.get() === 'on';
 }

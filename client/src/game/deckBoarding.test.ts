@@ -14,7 +14,7 @@ import { ASKS, type GearAsk } from '../network/gearMessages.ts';
 import { type BindId, DEFAULTS } from '../player/binds.ts';
 import { deckKey, fightAsk } from './seaWord.ts';
 import { PHONE } from '../player/phone.ts';
-import { tapsOn } from './phoneRig.test.ts';
+import { capOn, tapsOn } from './phoneRig.test.ts';
 
 /** A ship of the fight lying at (x, y), still on the water. */
 const vessel = (x: number, state: FightVessel['state']): FightVessel =>
@@ -314,6 +314,7 @@ test('within 1.8 m of its mast, E held cuts its colours while they fly, and only
   assert.equal(use?.words, 'Hold to cut their flag');
   assert.deepEqual(use?.at, GOALS.mast, 'on a phone a tap on the mast cuts their flag');
   assert.deepEqual(tapsOn(use, [0, 0.2], [1, 1.5]), { thing: true, own: false });
+  assert.equal(capOn(use), 'Hold', "on a phone its cap says the finger's hold");
   assert.deepEqual([use?.hold?.kind, use?.hold?.seconds, use?.hold?.stands?.()], ['colours', 3, true]);
   use?.run();
   assert.deepEqual(asks, [{ kind: ASKS.cutColours }]);

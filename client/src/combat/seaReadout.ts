@@ -217,7 +217,7 @@ export class SeaFightReadout {
           direction: 'column',
           alignX: 'center',
           float: { to: 'screen', at: [this.middle(), 0], anchor: [0.5, 0], y: cardTop, z: 1 },
-          children: [this.cardNode(model.card, said.state)],
+          children: [{ ...this.cardNode(model.card, said.state), id: 'fight-card' }],
         },
         said.tally !== '' && {
           text: words(said.tally, model.tally?.hits === 0 ? INKS.miss : TONES.brassHi, 2),

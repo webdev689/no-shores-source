@@ -460,7 +460,9 @@ export class OutpostHere {
     const refused = this.takenUp?.id === piece.id ? this.takenUp.why : null;
     const words = refused ?? `Take up the ${pieceOf(piece.piece)?.name ?? 'decoration'}`;
     const run = () => void (this.taking = { id: piece.id, since: this.clock() });
-    return share === null || !this.taking ? { words, run } : { words, run, held: Math.min(1, share) };
+    return share === null || !this.taking
+      ? { words, run, holds: true }
+      : { words, run, held: Math.min(1, share), holds: true };
   }
 
   /** Whether the player, in the room of their own guild's outpost (or the wild site), belongs in another now that

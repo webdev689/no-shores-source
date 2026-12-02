@@ -67,7 +67,7 @@ export function findUse(
     const { number } = chest.find;
     const run = () => ask({ kind: ASKS.openFind, item: number });
     const hold = { kind: 'find', index: number, seconds: OPEN_S } as const;
-    return { words: 'Hold to open the chest', run, hold, at: [chest.find.at[0], chest.find.at[1]] };
+    return { words: 'Hold to open the chest', run, hold, holds: true, at: [chest.find.at[0], chest.find.at[1]] };
   }
   const searchables = (gear.searchables ?? []).filter((each) => {
     const [west, north, east, south] = each.box;
@@ -82,6 +82,7 @@ export function findUse(
     words: `Hold to search the ${holderName(model)}`,
     run,
     hold: { kind: 'find', index: number, seconds: SEARCH_S },
+    holds: true,
     at: [(held.find.box[0] + held.find.box[2]) / 2, (held.find.box[1] + held.find.box[3]) / 2],
   };
 }

@@ -14,6 +14,8 @@ import { type PhoneNow, PhoneControls } from './phoneControls.ts';
 import { PLAYED } from '../cinema/screen.ts';
 import { FLORA_PLAYED } from '../nature/floraPictures.ts';
 import { PHONE, phoneAsked, phoneFrame } from '../player/phone.ts';
+import { stickHome, TOUCH } from '../player/touch.ts';
+import { THUMB_SIDE } from './phoneSea.ts';
 import { holdTouchesOn, playsAsPhone } from '../ui/page.ts';
 import type { Stack } from '../ui/stack.ts';
 
@@ -82,6 +84,14 @@ export function phoneFelt(phone: PhoneControls, now: PhoneNow, read: TouchRead, 
   else if (read.pinch === null) keepCamera();
 }
 
+/** The room a story's prompt keeps at its left and right on a phone `width` by `height` CSS px held sideways: past
+ *  the stick's waiting ring by a gap, and one thumb button's column (where the sea fight's Hold fire rises over its
+ *  row), mirrored for the left hand. */
+export function promptKeep(width: number, height: number, left: boolean): readonly [number, number] {
+  const ring = stickHome(width, height, false).x + TOUCH.reach + 8;
+  return left ? [THUMB_SIDE, ring] : [ring, THUMB_SIDE];
+}
+
 /** A phone's controls started over `canvas` as a layer of `stack`, for `input`: whether the page plays as a phone is
  *  known at once, for words said before the first frame (a failed arrival's), and again each frame (`step`) with what
  *  Settings chose for it, its touches then held for the game, no drag panning the page; the drawn buttons' holds and
@@ -105,6 +115,7 @@ export function startPhone(canvas: HTMLCanvasElement, stack: Stack, input: Input
         playsAsPhone(PHONE.on);
       }
       PLAYED.byPhone = FLORA_PLAYED.byPhone = PHONE.on;
+      PLAYED.keep = PHONE.on && !PHONE.upright ? promptKeep(PHONE.width, PHONE.height, PHONE.left) : null;
     },
     before(): void {
       // Under a window every finger is the window's: none presses a drawn button of the game's beneath it.

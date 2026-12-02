@@ -30,7 +30,12 @@ export const playedByTouch = (): boolean =>
   PLAYED.byPhone || (globalThis.matchMedia?.('(pointer: coarse)').matches ?? false);
 
 /** Whether the game plays as on a phone, as the game says each frame: its words then ask for touches too. */
-export const PLAYED = { byPhone: false };
+export const PLAYED: {
+  byPhone: boolean;
+  /** On a phone held sideways, the room a prompt keeps at its left and right, clear of the stick and the thumb
+   *  buttons, interface px (`game/phoneNow.ts`); null elsewhere. */
+  keep: readonly [number, number] | null;
+} = { byPhone: false, keep: null };
 
 /** How the screen stands over every other layer of the interface, the HUD's and the menu's. */
 export const SCREEN_Z = 30;
@@ -299,10 +304,12 @@ export class Screen {
     // arc, the sea fight's buttons), which reach some quarter of the way up.
     const phone = PLAYED.byPhone;
     const up = phone && height >= width ? PHONE_PROMPT_UP : PROMPT_UP;
+    // Held sideways they keep between the stick's waiting ring and the thumb buttons (`PLAYED.keep`).
+    const [left, right] = (phone && height < width && PLAYED.keep) || [PHONE_PROMPT_SIDE, PHONE_PROMPT_SIDE];
     return {
       width,
       alignX: 'center',
-      padding: phone ? [0, PHONE_PROMPT_SIDE] : 0,
+      padding: phone ? [0, right, 0, left] : 0,
       opacity: shown * breathing,
       float: { to: 'screen', anchor: [0, 1], at: [0, 1], y: -Math.round(height * up) },
       children: [

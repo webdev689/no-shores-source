@@ -69,8 +69,9 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   place, and on a ledge or a wall its own Let go and Kick off. A tap on a weapon's row takes up that loadout, and on
   the drawn one puts it away. At the top: Menu, Map, Chat, Horse (a whistle, or getting down in the saddle) and Ship
   (the leave, held, its progress traced round its rim); fallen, Follow next under Respawn; a failed trip, Try again.
-  A tap on the use prompt (its cap "Tap", or "Hold" for a deed held, "Hold to search the crate") or within 70 px of
-  what it offers uses it, and a hold there gathers or opens.
+  A tap on the use prompt (its cap "Tap", or "Hold" for a deed done by holding, as the use itself says, `Use.holds`:
+  a gather, a chest or a search, a revive, cutting the flag, lighting or kindling a lamp, the reliquary, taking up a
+  piece) or within 70 px of what it offers uses it, and a hold there gathers or opens.
   Every use names where its thing stands (`Use.at`): a keeper, a door, a horse, a chest, a Breach's gate or way out,
   the Lodestone, an outpost's structure or piece, a held piece's ghost, a passage's lamp or mouth, a mast. Only what
   stands nowhere (Decorate, setting the borne Lodestone down) is used by its prompt alone, never by the player's figure.
@@ -79,7 +80,8 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   status, notices, the tracker, giving way from its top) under the compass and toasts in the left half above the stick;
   sideways the place name under the vitals and toasts between the stick and the column. The place's name keeps to its
   column's edge however its words wrap. At sea the compass stands under the top's buttons upright, and sideways
-  narrows so its knots end short of them. The XP bar runs along the top.
+  narrows so its knots end short of them; in a sea fight the right column stands under the hostile ship's card and
+  the guns' row, and sideways, where the card stands over it, gives way. The XP bar runs along the top.
   The controls step aside under a window, the chat, the veil, a cutscene, and while a line of the dialogue box waits.
 - **The helm and the sea fight** (`phoneSea.ts`, `seaPointer.ts`, `seaScreen.ts`). At the helm and in a sea fight a
   stick's way presses only leant past the pad's half lean, heard as an amount below it, so steering a little off level
@@ -99,15 +101,16 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   fight's ship abilities are its two broadsides, fired by the gesture finger's hold, drag and lift, and the burst, the
   brace and the shot's load, each a button.
 - **The feel** (`buzzes.ts`, `phoneThreats.ts`, `phoneGestures.ts`). Where the browser can, the phone buzzes under the
-  thumbs, the page asked from the game's worker as for its wake lock: 16 ms as the player's blow lands for harm,
-  14-22-14 ms for a parry, five 8 ms beats for a perfect dodge, 40 ms struck for harm, 22-14-24 ms as Grace is felled, 8
-  ms as a finger lands on a drawn button, and 90-60-180 ms as the player falls; one a frame, the strongest. Each foe
-  outside the view within 15 m has a red chevron at the view's edge pointing to it, from faint at 15 m to whole at 3 m;
-  one winding up a blow or drawing a shot on the player is larger, gold in a red ring. None stands on the stick where it
-  waits (or as far again over it), the arc or the top's buttons, nor under the vitals and the place's name: one is moved
-  up the side clear of them. A tap leaves a thin ring that widens from 26 to 46 px and fades in a quarter second; a
-  swipe a streak 64 px along its way that fades in 0.22 s; and on foot a hold a 64 px ring that rises with the guard and
-  stands while held; lines only, so a foe under one shows through.
+  thumbs, the page asked from the game's worker as for its wake lock: 16 ms as the player's blow lands for harm (the
+  page's own foreseen hit, on the frame its hit-stop is struck; the room's word on it, a round trip later, buzzes no
+  more), 14-22-14 ms for a parry, five 8 ms beats for a perfect dodge, 40 ms struck for harm, 22-14-24 ms as Grace is
+  felled, 8 ms as a finger lands on a drawn button, and 90-60-180 ms as the player falls; one a frame, the strongest.
+  Each foe outside the view within 15 m has a red chevron at the view's edge pointing to it, from faint at 15 m to whole
+  at 3 m; one winding up a blow or drawing a shot on the player is larger, gold in a red ring. None stands on the stick
+  where it waits (or as far again over it), the arc or the top's buttons, nor under the vitals and the place's name: one
+  is moved up the side clear of them. A tap leaves a thin ring that widens from 26 to 46 px and fades in a quarter
+  second; a swipe a streak 64 px along its way that fades in 0.22 s; and on foot a hold a 64 px ring that rises with the
+  guard and stands while held; lines only, so a foe under one shows through.
 - **A pinch.** A second finger landing on the world while the gesture finger is down pinches with it (but in a sea
   fight, where it leaves the aim be, so the lift still fires): drawn apart the
   foot's camera comes nearer, pinched together it stands farther, between 5 and 12 m (held sideways nearer by the
@@ -118,9 +121,12 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   Acquired feed and the column of notices and tracker at the left, the toasts and the notice of what is obtained to the
   right half upright, the place's name in the left column upright and under the top's buttons sideways, and the helm's
   and sea fight's buttons at the foot left; Camera, Near (6 m), Middle (8.5 m) or Far (11 m) held upright, the pinch's
-  choice the same; and Buttons, Large standing the thumb's buttons a fifth larger (the arc's at the same reach, the
+  choice the same; Buttons, Large standing the thumb's buttons a fifth larger (the arc's at the same reach, the
   sea's taller, but where the helm's card over them would then meet the top's buttons, on a small phone held
-  sideways), the top's buttons kept beside the vitals.
+  sideways), the top's buttons kept beside the vitals; and Battery saver, off unless chosen, which draws at most 30
+  frames a second (`framePace.ts`: every second frame of a 60 Hz screen, every fourth of 120 Hz), the rules stepping
+  by the time that passed, the fingers heard at the next frame drawn, and the room's link as ever. A hidden page draws
+  nothing at all: the game's frames come from the browser's animation frames, which a hidden page is given none of.
 - **The windows** (`fingers.ts`, the menu's shell). The interface follows one finger at a time, the first to land on
   it, so a thumb on the stick never lets a held button go. A finger moved 10 px within 0.35 s scrolls what scrolls
   under it, pressing nothing, and a flick carries on and slows; a finger held still 0.5 s is a right-click (an item's
@@ -141,7 +147,7 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   The story's sea fight, which shows a phone no key strip, says "Hold anywhere to aim the guns" until the guns are
   aimed, "Drag to turn them, let go to fire" until they fire, then "The stick steers and sets the sails" for 6 s.
   The story's prompts wrap within a phone's view, centred, and held upright stand over the thumbs' controls and the
-  weapons' rows.
+  weapons' rows; held sideways they keep between the stick's ring and a thumb button's column, where Hold fire rises.
 - **The held maps** (`mapFingers.ts`). On a phone the land's map rises at once (the camera never reaches the eyes),
   upright across the view and over the stick's zone (`stageOf`'s `upright`). On land every finger off the interface
   is the map's: one drags it and, lifted where it landed, picks as a click; two pinch it about their middle. At sea
