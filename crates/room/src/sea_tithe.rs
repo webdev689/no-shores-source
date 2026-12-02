@@ -4,11 +4,13 @@
 //! ship hails that player again for ten minutes of the sea's clock, kept by their account across a rejoin. Refused, or
 //! left unanswered, the fight begins as a met ship's does. Any course set while hailed is running: the ship gives
 //! chase and fights if it closes to `ENGAGE_RANGE`, and gives up once the player is past its sight. A ship bound for
-//! Overlook's home waters is never hailed: it gets no mercy. Elite and greater ships come on as before.
+//! Overlook's home waters is never hailed: it gets no mercy. Elite and greater ships meet a player as any hostile does.
 
 use super::{Sea, heave_to};
 use crate::PlayerId;
+use crate::chart::SeaChart;
 use crate::hostiles::{Hold, Hostile};
+use crate::sighting::Chart;
 use combat::sight::apart;
 use movement::TICK_SECONDS;
 use std::collections::BTreeMap;
@@ -21,6 +23,9 @@ pub const HAIL_M: f64 = 1_200.0;
 /// ticks.
 pub const ANSWER_TICKS: u64 = (30.0 / TICK_SECONDS) as u64;
 pub const PAID_TICKS: u64 = (600.0 / TICK_SECONDS) as u64;
+/// How long after a hail begins a course is held back as one the page sent before it knew (`course_held`), ticks: two
+/// seconds, past a round trip.
+pub const RUN_GRACE_TICKS: u64 = (2.0 / TICK_SECONDS) as u64;
 
 /// The sea's told lines of the tenth: a hail (the code, the tick, the hailing ship's number); the tenth paid (the code,
 /// the tick, then each count taken as its group, its index and how many, `gear::tithe::Counted::wire`); the chase
@@ -108,9 +113,10 @@ impl Sea {
         }
     }
 
-    /// One tick of the tenth, after the hostile ships sailed and met (`met`): a ship that hails meets no one who paid
-    /// lately, and sails off; each chase that lost its player gives up, each hail whose count ran out becomes a fight
-    /// in `met`, and each Tithe ship that came within hailing range of its quarry hails them.
+    /// One tick of the tenth, after the hostile ships sailed and met (`met`): a ship held hailing or sailing off meets
+    /// no one, and one that hails meets no one who paid lately and sails off; one that hails and met a player hails
+    /// them instead, unless it was giving chase; each chase that lost its player gives up, each hail whose count ran
+    /// out becomes a fight in `met`, and each Tithe ship that came within hailing range of its quarry hails them.
     pub(super) fn tick_tithe(&mut self, met: &mut Vec<(PlayerId, Hostile)>) {
         let clock = self.clock;
         self.tithe.paid.retain(|_, at| clock < *at + PAID_TICKS);
@@ -120,16 +126,18 @@ impl Sea {
             .filter(|player| accounts.get(player).is_some_and(|account| paid.contains_key(account)))
             .copied()
             .collect();
-        let (spared, fought): (Vec<_>, Vec<_>) = std::mem::take(met)
-            .into_iter()
-            .partition(|(player, hostile)| hostile.hails() && self.hostiles.let_be.contains(player));
+        let (spared, fought): (Vec<_>, Vec<_>) = std::mem::take(met).into_iter().partition(|(player, hostile)| {
+            self.hostiles.held.contains_key(&hostile.id) || (hostile.hails() && self.hostiles.let_be.contains(player))
+        });
         *met = fought;
         for (player, hostile) in spared {
+            let held = self.hostiles.held.contains_key(&hostile.id);
             self.hostiles.sailing.push(hostile);
-            self.sail_off(hostile.id, player);
+            if !held {
+                self.sail_off(hostile.id, player);
+            }
         }
-        self.keep_chases();
-        // A ship that hails and met a player (by night, within its sight, or a wary one) hails them instead.
+        // By night, within its sight, or a wary one: a ship that hails and met a player hails them instead.
         let (hailing, fought): (Vec<_>, Vec<_>) = std::mem::take(met).into_iter().partition(|(player, hostile)| {
             hostile.hails() && !self.tithe.chases.contains_key(&hostile.id) && self.may_hail(*player)
         });
@@ -138,6 +146,7 @@ impl Sea {
             self.hostiles.sailing.push(hostile);
             self.hail(hostile.id, player);
         }
+        self.keep_chases();
         let hails: Vec<(PlayerId, (u32, u64))> =
             self.tithe.hails.iter().map(|(player, hail)| (*player, *hail)).collect();
         for (player, (ship, due)) in hails {
@@ -154,6 +163,11 @@ impl Sea {
                 met.push((player, self.hostiles.sailing.remove(at)));
             }
         }
+        self.hail_quarries(met);
+    }
+
+    /// Each Tithe ship that came within hailing range of its quarry hails them, where they may be hailed.
+    fn hail_quarries(&mut self, met: &[(PlayerId, Hostile)]) {
         let quarries: Vec<(u32, PlayerId)> = (self.hostiles.sailing.iter())
             .filter(|hostile| hostile.hails() && !self.hostiles.held.contains_key(&hostile.id))
             .filter(|hostile| !self.tithe.chases.contains_key(&hostile.id))
@@ -166,6 +180,12 @@ impl Sea {
                 self.hail(id, player);
             }
         }
+    }
+
+    /// Whether a course the player sets now is held back: one in the moment after a hail began, which the page sent
+    /// before it knew of the hail and is never taken for running.
+    pub(super) fn course_held(&self, player: PlayerId) -> bool {
+        self.tithe.hails.get(&player).is_some_and(|&(_, due)| self.clock + ANSWER_TICKS < due + RUN_GRACE_TICKS)
     }
 
     /// Where a player's ship lies, if it is at sea.
@@ -181,15 +201,19 @@ impl Sea {
         self.ship_at(player).is_some_and(|at| !self.chart.home(at)) && !paid && !busy && !self.bound_home(player)
     }
 
-    /// The sailing ship numbered `id` hails `player`: it comes to rest at hailing range on its bearing from them,
-    /// broadside on, and their ship heaves to facing it.
+    /// The sailing ship numbered `id` hails `player`: it comes to rest at hailing range on its bearing from them where
+    /// the water there is open to it, else where it lies, broadside on, and their ship heaves to facing it.
     fn hail(&mut self, id: u32, player: PlayerId) {
         let Some([x, y]) = self.ship_at(player) else { return };
+        let islands: Vec<&super::Coast> = self.islands.coasts().collect();
+        let chart = SeaChart { coasts: &self.coasts, charted: &self.chart, islands: &islands };
         let Some(hailing) = self.hostiles.sailing.iter_mut().find(|hostile| hostile.id == id) else { return };
         let bearing = libm::atan2(hailing.x - x, -(hailing.y - y));
-        let (east, south) = (libm::sin(bearing) * HAIL_M, -libm::cos(bearing) * HAIL_M);
-        (hailing.x, hailing.y, hailing.heading) = (x + east, y + south, (bearing + PI / 2.0).rem_euclid(TAU));
-        hailing.quarry = Some(player);
+        let off = [x + libm::sin(bearing) * HAIL_M, y - libm::cos(bearing) * HAIL_M];
+        if chart.open([hailing.x, hailing.y], off) {
+            [hailing.x, hailing.y] = off;
+        }
+        (hailing.heading, hailing.quarry) = ((bearing + PI / 2.0).rem_euclid(TAU), Some(player));
         self.hostiles.held.insert(id, Hold::HoveTo);
         heave_to((&mut self.berths, &mut self.aboard, &mut self.harbour), player);
         if let Some(sailing) = self.berths.get_mut(&player).and_then(|berth| berth.sailing.as_mut()) {

@@ -67,6 +67,8 @@ pub enum CourseRefused {
     OffTheHelm,
     /// A point in a locked sea, the sea of an island not yet named.
     Locked,
+    /// A course in the moment after a Tithe ship hailed: one sent before the page knew is never taken for running.
+    Hailed,
 }
 
 /// Why leaving or taking the helm was refused.
@@ -273,6 +275,9 @@ impl Sea {
         }
         if self.hold_course(player, points, pace) {
             return Ok(());
+        }
+        if !points.is_empty() && self.course_held(player) {
+            return Err(CourseRefused::Hailed);
         }
         if self.fights.fighting(player) || self.on_deck(player) {
             return Err(CourseRefused::Fighting);

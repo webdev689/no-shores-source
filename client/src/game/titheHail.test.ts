@@ -18,7 +18,7 @@ test('the hail the room sends names its ship and each count its tenth would take
   if (read?.kind !== 'snapshot') return;
   const hail = read.hail;
   assert.ok(hail, 'the snapshot carries the hail');
-  assert.equal(hail.ship, 1);
+  assert.equal(hail.ship, 1000, 'the ship the room placed');
   assert.deepEqual(tenthLines(hail.takes), ['123 Aurem', '4 Timber', `5 ${FISH[2]?.name}`]);
   assert.ok(hail.left > 29.9 && hail.left <= 30);
   assert.equal(hailWords('Tithe Brig', hail.left).left, '30 s to answer');

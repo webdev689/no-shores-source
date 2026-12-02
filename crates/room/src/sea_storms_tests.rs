@@ -59,7 +59,8 @@ fn inside_a_storm_a_ship_wears_a_little_each_second_and_each_strike_near_it_hurt
     let mut strikes = 0;
     for second in 1..=60 {
         let judged = sky::clock::world_seconds((MOMENT + f64::from(second)) * 1000.0);
-        strikes += sky::lightning::strikes_near(&air, STORM[0], STORM[1], STRIKE_REACH_M, judged - 1.0, judged).len();
+        let near = sky::lightning::strikes_near(&air, STORM[0], STORM[1], STRIKE_REACH_M, judged - 1.0, judged);
+        strikes += near.iter().filter(|strike| strike.to_ground).count();
     }
     ticks(&mut sea, 3_600);
     assert_eq!(told(&sea, player, WEATHER)[0][2], 1.0, "told it sailed into one");

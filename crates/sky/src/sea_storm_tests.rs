@@ -15,11 +15,12 @@ fn spread(columns: u32, rows: u32) -> impl Iterator<Item = [f64; 2]> {
     })
 }
 
-/// Where and when a storm stands over the sea, found by walking the frame through a day.
+/// Where and when a storm stands over the sea, found by walking the frame through a day: Unix seconds, as the sea's
+/// swell is read, the storm on the sky's own clock.
 fn a_storm() -> (f64, f64, f64) {
     (0..24)
         .flat_map(|hour| spread(30, 20).map(move |[x, y]| (x, y, MOMENT + f64::from(hour) * DAY_S / 24.0)))
-        .find(|&(x, y, time)| storm_over_sea(x, y, time) > 0.8)
+        .find(|&(x, y, unix_s)| storm_over_sea(x, y, crate::clock::world_seconds(unix_s * 1000.0)) > 0.8)
         .expect("a storm somewhere in a day")
 }
 

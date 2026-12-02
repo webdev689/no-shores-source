@@ -37,11 +37,12 @@ Claude's calls are in [[The Sea, Islands and Fishing as Claude Builds Them]], "S
   sight, which of the eight ways it lies (told code 38, "A storm to the west."); each second it tells a ship sailing in
   or out of one (told code 39).
 - **Inside**, out of home waters and out of a fight: each second the hull wears 1% and the canvas 1.5% a minute, and
-  each of the sky's own lightning strikes falling within 700 m takes 6% of the hull and 10% of the canvas (told code
-  40, "Lightning strikes the ship."). A storm leaves a ship a quarter of its hull and canvas at least. The hurts are
-  kept with the character as a fight's are, until repaired at a port city. In home waters a storm is drawn, heard and
-  told, and hurts no ship.
-- **What it washes up.** Every 60 to 90 s inside, a find bobs up 40 to 120 m from the ship: a bundle of wrack
+  each of the sky's own bolts to the sea within 1.2 km takes 6% of the hull and 10% of the canvas (told code 40,
+  "Lightning strikes the ship."); a flash that stays in the cloud hurts nothing. A storm leaves a ship a quarter of its
+  hull and canvas at least. The hurts are kept with the character as a fight's are, until repaired at a port city. In
+  home waters a storm is drawn, heard and told, and hurts no ship.
+- **What it washes up.** Every 60 to 90 s inside (the wait starting afresh once out of a fight or home waters), a find
+  bobs up 40 to 120 m from the ship, on open water (else where the ship lies): a bundle of wrack
   (`Piece::Wrack`, flotsam kind 3) that is the player's alone and drifts down the wind, gathered within 25 m as any
   piece. It holds ship materials (`Source::Storm`: two lots of 1 to 3 commons, Heartwood one time in five, a module
   one time in twelve, coloured as a Major's) and a chart one time in sixteen (`find_chart`), told with code 40.

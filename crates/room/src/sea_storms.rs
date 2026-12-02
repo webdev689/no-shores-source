@@ -1,10 +1,11 @@
 //! Storms at sea: wherever the sky's storm stands past `sky::sea_storm::STORM_AT_SEA`. Each ship is told as one comes
 //! within 20 km of it, which way it lies, and as it sails in and out of one. Inside, outside home waters and out of a
-//! fight, its hull and canvas wear a little each second, a lightning strike that falls within `STRIKE_REACH_M` of it
-//! hurts it (the sky's own strikes, `sky::lightning`, the ones the page draws), and every 60 to 90 s a find bobs up
-//! near it: a bundle of wrack holding ship materials, Heartwood more often than a fight's, and now and then a module or
-//! a chart. The hurts are kept as a fight's are, until repaired at a port city; a storm leaves a ship a quarter of its
-//! hull and canvas at least: it batters, it never sinks. In home waters a storm is drawn and felt, and hurts no ship.
+//! fight, its hull and canvas wear a little each second, a lightning bolt that falls within `STRIKE_REACH_M` of it
+//! hurts it (the sky's own strikes to the ground, `sky::lightning`, the ones the page draws), and every 60 to 90 s a
+//! find bobs up near it: a bundle of wrack holding ship materials, Heartwood more often than a fight's, and now and
+//! then a module or a chart. The hurts are kept as a fight's are, until repaired at a port city; a storm leaves a ship
+//! a quarter of its hull and canvas at least: it batters, it never sinks. In home waters a storm is drawn and felt, and
+//! hurts no ship.
 
 use super::Sea;
 use crate::PlayerId;
@@ -25,7 +26,7 @@ use std::f64::consts::TAU;
 pub const WEAR_HULL_A_MINUTE: f64 = 0.01;
 pub const WEAR_CANVAS_A_MINUTE: f64 = 0.015;
 /// How near a lightning strike must fall to hurt a ship, metres, and what it takes of its hull and canvas.
-pub const STRIKE_REACH_M: f64 = 700.0;
+pub const STRIKE_REACH_M: f64 = 1_200.0;
 pub const STRIKE_HULL: f64 = 0.06;
 pub const STRIKE_CANVAS: f64 = 0.1;
 /// The least of its hull and canvas a storm leaves a ship.
@@ -113,12 +114,16 @@ impl Sea {
         }
     }
 
-    /// Tells a player once a storm comes in sight, which way and how far; again only once none is.
+    /// Tells a player once a storm comes in sight, which way and how far; again only once none is. One sailed into
+    /// counts as seen, so coming out of it says nothing more.
     fn look_round(&mut self, player: PlayerId, at: [f64; 2], sky_s: f64) {
         let seen = storm_in_sight(at, sky_s);
         let told = self.storms.sighted.contains(&player);
         match seen {
-            Some((bearing, away)) if !told && !self.storms.inside(player) => {
+            Some(_) if self.storms.inside(player) => {
+                self.storms.sighted.insert(player);
+            }
+            Some((bearing, away)) if !told => {
                 let point = (bearing / (TAU / 8.0)).round().rem_euclid(8.0);
                 self.harbour.told.push((player, vec![SIGHTED, self.clock as f64, point, (away / 1000.0).round()]));
                 self.storms.sighted.insert(player);
@@ -147,10 +152,14 @@ impl Sea {
         }
         let sheltered = self.chart.home(at) || self.fights.fighting(player) || self.on_deck(player);
         if !inside || sheltered {
+            // Its finds wait afresh once it is out in the storm again.
+            self.storms.next_find.remove(&player);
             return;
         }
-        let strikes =
-            sky::lightning::strikes_near(&Air::of_sea(at[1]), at[0], at[1], STRIKE_REACH_M, sky_s - 1.0, sky_s);
+        // Only a bolt to the ground (the sea) strikes a ship; one that stays in the cloud only lights it.
+        let air = Air::of_sea(at[1]);
+        let mut strikes = sky::lightning::strikes_near(&air, at[0], at[1], STRIKE_REACH_M, sky_s - 1.0, sky_s);
+        strikes.retain(|strike| strike.to_ground);
         let seconds = JUDGE_EVERY_TICKS as f64 * TICK_SECONDS;
         let worn = [WEAR_HULL_A_MINUTE * seconds / 60.0, WEAR_CANVAS_A_MINUTE * seconds / 60.0];
         let struck = [STRIKE_HULL, STRIKE_CANVAS].map(|hurt| hurt * strikes.len() as f64);
@@ -180,7 +189,10 @@ impl Sea {
     /// A find bobs up near a player's ship: a bundle of wrack, theirs alone, drifting down the sky's wind.
     fn lay_find(&mut self, player: PlayerId, [x, y]: [f64; 2], sky_s: f64) {
         let (bearing, out) = (self.storms.draws.draw() * TAU, self.storms.draws.between(FIND_OUT_M[0], FIND_OUT_M[1]));
-        let at = [x + libm::sin(bearing) * out, y - libm::cos(bearing) * out];
+        let off = [x + libm::sin(bearing) * out, y - libm::cos(bearing) * out];
+        // On open water past home waters, else where the ship lies.
+        let open = self.chart.water(off).is_some() && !self.chart.home(off);
+        let at = if open { off } else { [x, y] };
         let level = self.chart.water(at).and_then(|(_, levels)| levels).map_or(1, |(low, high)| low.midpoint(high));
         let flotsam = &mut self.harbour.flotsam;
         let id = flotsam.take_id();

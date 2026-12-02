@@ -49,7 +49,7 @@ fn hunted(rank: Rank, out: f64) -> (Sea, PlayerId) {
     sea.harbour.characters.insert(player, laden());
     sea.course(player, &[OUT], 10).unwrap();
     let commission = Commission { faction: GREY_TITHE, rank };
-    sea.hostiles.sailing.push(levying(1, 7, commission, [OUT[0], OUT[1] - out], std::f64::consts::PI, true));
+    sea.hostiles.sailing.push(levying(PLACED, 7, commission, [OUT[0], OUT[1] - out], std::f64::consts::PI, true));
     (sea, player)
 }
 
@@ -70,10 +70,13 @@ fn told(sea: &Sea, player: PlayerId, code: f64) -> Option<Vec<f64>> {
         .map(|(_, numbers)| numbers.clone())
 }
 
-/// A tick with no ship but those the test placed, numbered under 10: the rolls' ships are taken off the sea.
+/// The numbers of the ships the tests place, past any the sea's rolls give.
+const PLACED: u32 = 1_000;
+
+/// A tick with no ship but those the test placed: the rolls' ships are taken off the sea.
 fn tick(sea: &mut Sea) {
     sea.tick();
-    sea.hostiles.sailing.retain(|hostile| hostile.id < 10);
+    sea.hostiles.sailing.retain(|hostile| hostile.id >= PLACED);
 }
 
 fn ticks(sea: &mut Sea, count: usize) {
@@ -99,9 +102,9 @@ fn a_major_tithe_ship_coming_for_a_player_heaves_to_at_hailing_range_and_names_i
     assert!((libm::hypot(hostile.x - at.x, hostile.y - at.y) - HAIL_M).abs() < 1e-6, "at hailing range");
     assert_eq!((at.pace, at.rate), (0, 0), "the player's ship hove to");
     assert!(at.heading.abs() < 1e-9 || (at.heading - TAU).abs() < 1e-9, "facing it, to the north: {}", at.heading);
-    assert_eq!(told(&sea, player, HAILED), Some(vec![HAILED, sea.clock() as f64, 1.0]));
+    assert_eq!(told(&sea, player, HAILED), Some(vec![HAILED, sea.clock() as f64, f64::from(PLACED)]));
     let seen = sea.hail_seen(player).unwrap();
-    assert_eq!((seen.ship, seen.takes.clone()), (1, vec![(0, 0, 123), (6, 0, 4), (7, 2, 5)]));
+    assert_eq!((seen.ship, seen.takes.clone()), (PLACED, vec![(0, 0, 123), (6, 0, 4), (7, 2, 5)]));
     assert!((seen.left_s - 30.0).abs() < 0.02, "{}", seen.left_s);
     tick(&mut sea);
     let still = sea.hostiles()[0];
@@ -110,7 +113,7 @@ fn a_major_tithe_ship_coming_for_a_player_heaves_to_at_hailing_range_and_names_i
 }
 
 #[test]
-fn an_elite_comes_on_and_meets_the_player_as_before() {
+fn an_elite_meets_the_player_as_any_hostile_does() {
     let (mut sea, player) = hunted(Rank::Elite, 2_000.0);
     assert!(until(&mut sea, 60 * 600, |sea| sea.fights.fighting(player)));
     assert!(told(&sea, player, HAILED).is_none());
@@ -161,12 +164,12 @@ fn no_tithe_ship_hails_or_meets_a_player_for_ten_minutes_after_they_paid_and_aft
     sea.harbour.characters.insert(back, laden());
     sea.course(back, &[OUT], 10).unwrap();
     let commission = Commission { faction: GREY_TITHE, rank: Rank::Major };
-    sea.hostiles.sailing.push(levying(2, 9, commission, [OUT[0], OUT[1] + 900.0], 0.0, true));
+    sea.hostiles.sailing.push(levying(PLACED + 1, 9, commission, [OUT[0], OUT[1] + 900.0], 0.0, true));
     assert!(!until(&mut sea, 60 * 60, |sea| sea.hailed(back) || sea.fights.fighting(back)), "let be");
     let ten_minutes = PAID_TICKS as usize - 60 * 60;
     ticks(&mut sea, ten_minutes);
     sea.hostiles.sailing.retain(|hostile| hostile.id == 0);
-    sea.hostiles.sailing.push(levying(3, 11, commission, [OUT[0], OUT[1] - 2_000.0], 0.0, true));
+    sea.hostiles.sailing.push(levying(PLACED + 2, 11, commission, [OUT[0], OUT[1] - 2_000.0], 0.0, true));
     assert!(until(&mut sea, 60 * 600, |sea| sea.hailed(back)), "hailed again once ten minutes have passed");
 }
 
@@ -194,19 +197,35 @@ fn a_hail_left_unanswered_thirty_seconds_begins_the_fight() {
 fn running_ends_the_hail_and_a_chase_that_closes_meets_the_player() {
     let (mut sea, player) = hunted(Rank::Major, 1_300.0);
     assert!(until(&mut sea, 60 * 60, |sea| sea.hailed(player)));
-    ticks(&mut sea, crate::sea::COURSE_EVERY_TICKS as usize);
-    // Running toward it, slowly: it closes and meets them.
+    ticks(&mut sea, RUN_GRACE_TICKS as usize);
+    // Running toward it, slowly: it closes and meets them, never hailing them again.
     sea.course(player, &[[OUT[0], OUT[1] - 5_000.0]], 5).unwrap();
     assert!(!sea.hailed(player));
-    assert_eq!(told(&sea, player, CHASED), Some(vec![CHASED, sea.clock() as f64, 1.0]));
-    assert!(until(&mut sea, 60 * 60, |sea| sea.fights.fighting(player)), "the chase meets them");
+    assert_eq!(told(&sea, player, CHASED), Some(vec![CHASED, sea.clock() as f64, f64::from(PLACED)]));
+    assert!(until(&mut sea, 60 * 60, |sea| sea.fights.fighting(player) || sea.hailed(player)));
+    assert!(sea.fights.fighting(player), "the chase meets them");
+    let hails = sea.harbour.told.iter().filter(|(to, numbers)| *to == player && numbers[0] == HAILED).count();
+    assert_eq!(hails, 1, "hailed once");
+}
+
+#[test]
+fn a_course_the_page_sent_before_it_knew_of_the_hail_is_held_back_not_taken_for_running() {
+    let (mut sea, player) = hunted(Rank::Major, 1_300.0);
+    assert!(until(&mut sea, 60 * 60, |sea| sea.hailed(player)));
+    ticks(&mut sea, crate::sea::COURSE_EVERY_TICKS as usize);
+    assert_eq!(sea.course(player, &[[OUT[0], OUT[1] + 5_000.0]], 10), Err(crate::sea::CourseRefused::Hailed));
+    assert!(sea.hailed(player) && told(&sea, player, CHASED).is_none());
+    assert_eq!(sea.course(player, &[], 10), Ok(()), "the page's stop is taken");
+    ticks(&mut sea, RUN_GRACE_TICKS as usize);
+    sea.course(player, &[[OUT[0], OUT[1] + 5_000.0]], 10).unwrap();
+    assert!(!sea.hailed(player), "a course set after is running");
 }
 
 #[test]
 fn running_past_its_sight_the_ship_gives_up_and_says_so() {
     let (mut sea, player) = hunted(Rank::Minor, 1_300.0);
     assert!(until(&mut sea, 60 * 60, |sea| sea.hailed(player)));
-    ticks(&mut sea, crate::sea::COURSE_EVERY_TICKS as usize);
+    ticks(&mut sea, RUN_GRACE_TICKS as usize);
     sea.course(player, &[[OUT[0], OUT[1] + 200_000.0]], 100).unwrap();
     assert!(until(&mut sea, 60 * 600, |sea| told(sea, player, GAVE_UP).is_some()), "it gives up");
     assert!(!sea.fights.fighting(player));

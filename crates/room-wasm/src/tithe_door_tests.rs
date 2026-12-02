@@ -6,6 +6,9 @@ use crate::{TAKEN, input, open_sea, room_join, room_tick, snapshot_door, with_op
 use protocol::wire::overlook::wire as messages;
 use serde_json::json;
 
+/// The hailing ship's number, past any the sea's rolls give.
+const PLACED: u32 = 1_000;
+
 /// A sea whose one island is the fourth's, the Grey Tithe's waters round it, a laden player at rest out at sea, and a
 /// Major ship of the Tithe levying 1300 m north of them, by day.
 fn hailed() -> u32 {
@@ -28,7 +31,7 @@ fn hailed() -> u32 {
     assert_eq!(input(player, &protocol::course_bytes(&[[50_000.0, 50_000.0]], 10)), TAKEN);
     let commission = naval::ranks::Commission { faction: naval::ranks::GREY_TITHE, rank: naval::ranks::Rank::Major };
     let standing =
-        room::hostiles::Hostile::standing(1, 7, commission, [50_000.0, 48_700.0], std::f64::consts::PI, true);
+        room::hostiles::Hostile::standing(PLACED, 7, commission, [50_000.0, 48_700.0], std::f64::consts::PI, true);
     let levying = room::hostiles::Hostile { levies: true, ..standing };
     with_open(|opened| {
         if let crate::Opened::Sea(sea) = opened {
@@ -58,7 +61,7 @@ fn a_hail_and_its_tenth_are_written_for_the_page_and_paying_through_the_door_end
     }
     let snapshot = messages::root_as_from_room(&bytes).unwrap().snapshot().unwrap();
     let hail = snapshot.tithe_hail().expect("hailed within a minute");
-    assert_eq!(hail.ship(), 1);
+    assert_eq!(hail.ship(), PLACED);
     let groups: Vec<u8> = hail.groups().unwrap().iter().collect();
     let counts: Vec<u32> = hail.counts().unwrap().iter().collect();
     assert_eq!((groups, counts), (vec![0, 6, 7], vec![123, 4, 5]), "a tenth of the Aurem, the Timber and the fish");
