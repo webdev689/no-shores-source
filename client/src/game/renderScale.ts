@@ -2,7 +2,8 @@
 // each way, or Auto (the first choice), which steps between the same shares as the frames run (`autoScale.ts`). The
 // scene draws into targets that size and stretches the picture over the canvas, and the hands and the interface then
 // draw at the canvas's own size, sharp.
-import { AutoScale, SCALES } from './autoScale.ts';
+import { phoneNow } from '../player/phone.ts';
+import { AutoScale, SCALES, autoStart } from './autoScale.ts';
 import { keptChoice } from './graphicsChoices.ts';
 
 const RESOLUTION_KEY = 'noshores.resolution';
@@ -20,7 +21,9 @@ export const RESOLUTIONS: readonly { readonly value: string; readonly words: str
 
 /** The resolution chosen, kept in this browser: Auto unless another is kept. */
 export const RESOLUTION = keptChoice(RESOLUTION_KEY, RESOLUTIONS);
-const auto = new AutoScale();
+/** Auto, started once the page is known: on a phone, lower (`autoStart`). */
+let auto: AutoScale | null = null;
+const autoNow = (): AutoScale => (auto ??= new AutoScale(autoStart(phoneNow(), globalThis.devicePixelRatio || 1)));
 
 /** The resolution chosen, by its value. */
 export const resolution = (): string => RESOLUTION.get();
@@ -32,13 +35,13 @@ export const autoChosen = (): boolean => resolution() === AUTO_CHOSEN;
 
 /** Hears a frame `intervalMs` after the last and the GPU's totals come back since, for Auto. */
 export function heardFrame(intervalMs: number, gpuMs: readonly number[] | null): void {
-  if (autoChosen()) auto.hear(intervalMs, gpuMs);
+  if (autoChosen()) autoNow().hear(intervalMs, gpuMs);
 }
 
 /** The scene's share of the canvas each way now: the one chosen, or Auto's. */
 export function sceneScale(): number {
   const value = resolution();
-  return value === AUTO_CHOSEN ? (SCALES[auto.tier] ?? 1) : Number(value);
+  return value === AUTO_CHOSEN ? (SCALES[autoNow().tier] ?? 1) : Number(value);
 }
 
 /** The size the scene draws at for a canvas `canvas` at the share `scale` each way, kept within MOST_PIXELS. */

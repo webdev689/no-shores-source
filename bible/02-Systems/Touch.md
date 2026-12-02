@@ -17,6 +17,9 @@ code:
   - client/src/game/phoneNow.ts#startPhone
   - client/src/ui/page.ts#playsAsPhone
   - client/src/network/roomConnection.ts#RoomConnection
+  - client/src/game/prologue/seaLesson.ts#SeaLesson
+  - client/src/game/autoScale.ts#autoStart
+  - site/src/art/webApp.ts#webAppFiles
 ---
 # Touch
 
@@ -91,6 +94,14 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   screen, a keeper's offer, the Guild's founding, details and banner editor, the Vault's sides, the dialogue box held
   sideways at the view's foot).
 - **The controls sheet and Settings' Controls** show the phone's touches in their groups, binding nothing.
+- **The lessons** (`tutorial.ts`, `lessons.ts`, `seaLesson.ts`). On a phone each lesson names the touch: the stick,
+  a tap, a hold, a swipe. A step done by a drawn button (drinking, the Menu for the Character page, the Storm's
+  abilities, the horse, the Ship held) rings that button in breathing brass until the step is met (`Step.asks`,
+  `TaskTracker.taught`); the hulk's gunnery names Hold, Drag and Let go, and the way back to the ship says "Hold Ship".
+  The story's sea fight, which shows a phone no key strip, says "Hold anywhere to aim the guns" until the guns are
+  aimed, "Drag to turn them, let go to fire" until they fire, then "The stick steers and sets the sails" for 6 s.
+  The story's prompts wrap within a phone's view, centred, and held upright stand over the thumbs' controls and the
+  weapons' rows.
 - **The held maps** (`mapFingers.ts`). On a phone the land's map rises at once (the camera never reaches the eyes),
   upright across the view and over the stick's zone (`stageOf`'s `upright`). On land every finger off the interface
   is the map's: one drags it and, lifted where it landed, picks as a click; two pinch it about their middle. At sea
@@ -100,7 +111,19 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   while it shows, and asks once, at a touch, for full screen where the browser grants it (an iPhone's way is the home
   screen: the page opens full screen from there, with no overscroll, tap flash or held-finger menu). A room waiting to
   rejoin tries at once when the page comes back to the front or the network comes back. A phone starts with half the
-  grass and no shadows until the player chooses in Settings.
+  grass and no shadows until the player chooses in Settings, and Auto's resolution starts the scene at two device
+  pixels a CSS pixel at most (`autoStart`: two thirds on a screen of three), raised from there as the GPU keeps up.
+  The sun's shadow maps are made full only while shadows are cast (`ShadowMap.update`), so a phone's default spares
+  their 33.6 MB.
+- **Put away and back.** As the page hides, every finger, key and drawn button held is let go (`Input`), the
+  interface's followed finger and its press too (`CanvasEvents`, `Fingers`), so nothing stays held or waits on a lift
+  the page never heard; the sea fight's aim lets go without firing. As it shows again the sound is woken at once where
+  the browser lets it (`AudioHost.back`), and on a phone the sound starts at a finger's lift, the browser's gesture,
+  as well as at a press.
+- **Installing** (`site/src/art/webApp.ts`). The page names a web app manifest and icon, made at build time: added to
+  a phone's home screen the game opens full screen, either way up, on black, wearing the desktop app's own icon (the
+  Discord server's, `serverIconSheet`, 1008 px), which a phone may cut round: its letter stands within the middle
+  four fifths.
 
 ## Limits
 
