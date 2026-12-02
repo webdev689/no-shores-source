@@ -24,6 +24,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #349 Record how a phone plays: a thumb stick, a tap to swing and a swipe to dodge
 - #351 Record the owner's weapon stat tiers and their 72 picks
 - #353 The patrol zone draws whole as you arrive and the Saltgrass Downs gets its design pass toward Destiny 2's EDZ
+- #356 Arriving in another place fills your ammo, but not a dungeon's door or a rejoin
 
 ## Built
 
