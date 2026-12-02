@@ -101,3 +101,18 @@ are Claude's choices in building it, each the owner's to change; how it all work
 | A phone put away | Its sound rests; the room's link stays | Leaving the room while hidden is the owner's call |
 | The world under the menu | Not drawn once the phone's menu has come in, its scrim opaque | The frame drops from eight passes to one |
 | The first load | The game's name and a quiet Loading on black until the first frame, on every device | A slow link never shows a black screen without a word |
+| The menu's tabs on a phone | One strip a finger scrolls sideways, every tab one width, the chosen tab turned into view; Settings' own tabs the same | The menu's chrome falls from about half the view to about a quarter |
+| The level banner | On the Character tab alone, without Prestige and Defense, which its plaques say | Every other tab gives the room to its content |
+| Settings' exits | Exit to menu, Exit to desktop and Switch character at the foot of Account, under a rule | Never a slip from a tab |
+| A sideways window's Close | Alone in its footer, it moves to the top line | About 70 px more of a 390 px view for the page |
+| More below | A stepped fade of the window's own ground at the foot, and the head once scrolled | Nothing cut mid-line without a sign |
+| A window's edge | Header, tabs, banner and page on one edge 12 px in; the frame 8 px in from the safe area | One line down the window |
+| Grids on a phone | As many across as fit, the spare shared out | No ragged space at the right |
+| Settings' lists | One width, 160 px, edges lined up, a drawn chevron | One column reads as one |
+| A keeper's window | Named once, on the top line, centred; the hero a fifth of the room | The wares get the rest |
+| Words for a finger | Tap to continue; replies not numbered; Show the legend and Hide the legend; Put the map away at sea, Back to the sea for Manage alone; Plan a voyage at the helm, as on the PC; Lift for a finger's lifting, Let go for the ledge alone | One act, one name, in one grammar |
+| The touch sheet's Hold | Guard, raised a moment after the finger lands; that moment times the parry | Says what the game does |
+| Death on a phone | No toast while fallen; Fallen's ornaments inside the safe area, dropped where too short; Respawn and Follow next one width; Fallen and Grace Felled centred | One clean screen |
+| The held map's legend on a phone | Four rows a column in 11 px words, a quarter of the parchment upright, clear of the hands held sideways; its press one width shown or hidden | The map stays the map |
+| A dungeon mark's name | Laid at the mark's left in the paper's right half | It stays on the paper |
+| The Character page on a phone | Its slot columns under the figure at the room's width, two abreast where each keeps 300 px | Worn items' names whole |
