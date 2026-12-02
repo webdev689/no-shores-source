@@ -210,6 +210,19 @@ impl Room {
     /// Does what a verdict does to the defender and its striker as they are now, its damage weighed by their statuses,
     /// and tells it. A player's blow that lands on a foe shares its kill, which pays everyone who shares it.
     pub(crate) fn settle(&mut self, blow: &Blow, how: How, defender: FighterId, verdict: Verdict, hand: Option<Slot>) {
+        self.settle_as(blow, how, defender, verdict, hand, false);
+    }
+
+    /// `settle`, a `scripted` harm (a boss's mechanic or harmful ground, `harm_share`) weighed as no foe's hit is.
+    pub(crate) fn settle_as(
+        &mut self,
+        blow: &Blow,
+        how: How,
+        defender: FighterId,
+        verdict: Verdict,
+        hand: Option<Slot>,
+        scripted: bool,
+    ) {
         let Some(before) = self.fighter(defender).copied() else { return };
         // A foe arriving is touched by nothing until it lands (`arrivals.rs`), nor a crewman who gave up
         // (`deck_goals`); no one harms their own side, a player never striking a companion; and the fallen are past
@@ -228,7 +241,7 @@ impl Room {
             found.struck_at = Some(self.clock);
         }
         let crit = harms && crits(blow, self.fighter(blow.striker), &before);
-        let verdict = self.weighed(blow, &before, verdict);
+        let verdict = self.weighed(blow, &before, verdict, scripted);
         let (verdict, shielded) = self.shielded(defender, blow, verdict);
         let held = self.held_up(defender, suffer(&before, blow, &verdict));
         let court = self.warded(defender, held);

@@ -256,3 +256,36 @@ fn linkeds_healing_is_told_as_a_spells_heal_each_second_to_each_player_it_gives_
     }
     assert!(told.iter().all(|heal| heal.1 != whole), "none told to a player it gave nothing: {told:?}");
 }
+
+/// What a player takes from a foe's blow and from its shot, a pace ahead, hovering in a Tempest or on foot.
+fn taken_from_a_foe(aloft: bool) -> [f64; 2] {
+    let (mut room, player) = room_with_player();
+    wearing(&mut room, player, 1, &[]);
+    let mut sturdy = *room.fighter(player).expect("in");
+    (sturdy.health, sturdy.health_max) = (10_000.0, 10_000.0);
+    room.set_fighter(player, sturdy);
+    if aloft {
+        cast(&mut room, player, TEMPEST, None, 0);
+        room.spells.list.retain(|spell| spell.kind != ORB);
+    }
+    assert_eq!(left(&room, player, Status::Tempest) > 0, aloft, "hovering: {aloft}");
+    let foe = stand_foe(&mut room, 0.0, -1.5, 1000.0);
+    let striker = *room.fighter(foe).expect("stood");
+    let swing = combat::judge::swing_blow(foe, &striker, &crate::arts::arts_tests::chop(), player);
+    let bolt = combat::shots::loose(foe, combat::Ranged::Bow, striker.chest(), core::f64::consts::PI, 0.0, 1.0);
+    let shot = combat::judge::shot_blow(&bolt, [0.0, -1.5]);
+    [(swing, crate::How::Swing), (shot, crate::How::Shot)].map(|(blow, how)| {
+        let then = *room.fighter(player).expect("in");
+        room.judge_now(&blow, how, player, &then, None);
+        then.health - health(&room, player)
+    })
+}
+
+#[test]
+fn tempest_halves_the_harm_its_caster_takes_from_a_foes_blow_and_its_shot() {
+    let (afoot, aloft) = (taken_from_a_foe(false), taken_from_a_foe(true));
+    for (name, (afoot, aloft)) in ["blow", "shot"].into_iter().zip(afoot.into_iter().zip(aloft)) {
+        assert!(afoot > 0.0, "the {name} harms on foot");
+        assert!((aloft - afoot / 2.0).abs() < 1e-9, "the {name}: {aloft} aloft, half of {afoot} on foot");
+    }
+}

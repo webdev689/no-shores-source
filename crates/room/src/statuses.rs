@@ -83,12 +83,14 @@ impl Room {
     }
 
     /// A verdict's damage as statuses weigh it: a crit, its striker's Linked (as the striker stands now) and its
-    /// defender's Expose; and a player's crit on an Exposed foe 10% more with Cruelty.
-    pub(crate) fn weighed(&self, blow: &Blow, defender: &Fighter, verdict: Verdict) -> Verdict {
+    /// defender's Expose; a player's crit on an Exposed foe 10% more with Cruelty; and a foe's hit on a caster held
+    /// aloft by a Tempest halved, never a `scripted` harm (a boss's mechanic or harmful ground, `harm_share`).
+    pub(crate) fn weighed(&self, blow: &Blow, defender: &Fighter, verdict: Verdict, scripted: bool) -> Verdict {
         let striker = self.fighter(blow.striker);
         let cruelty = self.core(blow.striker, "cruelty");
         let cruel = cruelty.filter(|_| defender.statuses.has(Status::Expose) && crits(blow, striker, defender));
-        let times = times(blow, striker, defender) * cruel.map_or(1.0, |cruelty| cruelty.crit_times);
+        let aloft = if !scripted && combat::anima::aloft(defender) { combat::anima::TEMPEST_TAKEN } else { 1.0 };
+        let times = times(blow, striker, defender) * cruel.map_or(1.0, |cruelty| cruelty.crit_times) * aloft;
         match verdict {
             Verdict::Hit { damage, grace } => Verdict::Hit { damage: damage * times, grace },
             Verdict::Blocked { damage, grace } => Verdict::Blocked { damage: damage * times, grace },

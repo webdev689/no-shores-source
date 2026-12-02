@@ -23,7 +23,7 @@
       "anima": {
         "key": "tempest",
         "name": "Tempest",
-        "text": "You rise and hover, your hand raised: orbs of lightning leave it and follow your aim, seeking the enemy nearest where you aim.",
+        "text": "You rise and hover, your hand raised: orbs of lightning leave it and follow your aim, seeking the enemy nearest where you aim. Aloft, enemies' hits do you half their damage.",
         "rechargeS": 500,
         "lifeS": 8,
         "orbEveryS": 0.5,
