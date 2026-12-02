@@ -88,3 +88,16 @@ are Claude's choices in building it, each the owner's to change; how it all work
 | The lesson tracker held sideways | The rail's last piece, standing while its quest's name and task fit, cut under its last whole line | On a notched phone held sideways the tracker was lost whole |
 | A story prompt on a phone | Clear of any button laid across its lines | The weapons' column is wider than the thumb buttons' |
 | A short last row of tabs | Its tabs share the row's width | Every row stands full, each name in its margin |
+| A press's four looks | At rest the glass and its brass rim; pressed a darker ground, a lit rim, sunk a pixel; held a lit rim and a lit inner edge; unable the ground and rim kept, the picture and words dimmed; a lifted finger keeps only its card, never a lit edge | One look for one state on every phone control, foot and sea alike |
+| A held button | Shows held the moment the finger is on it | A hold is the finger's own act |
+| Contrast over the world | Every round button's edge, the stick's ring, the lesson ring, the edge marks' outline and the feed's words at least 3:1 on seven worlds; a far foe's red mark never under 65% | A phone is played in sun and snow as well as at night |
+| The gestures' marks | A tap a thin pale ring, a hold a heavier brass ring filling from its middle, a swipe a bright streak on a dark edge; under reduced motion they fade only | Three acts, three marks |
+| Story prompts on a phone | Breathe between whole and 80%, never fainter | They are a phone's only teaching of some touches |
+| A button's name | Says its act: Open the menu, Open the map, Open the chat, Whistle for your horse, Get down from your horse, Hold to sail back to your ship, Let go of the ledge, Kick off the wall, Follow the next of your company, Try the trip again; a finger landing on it speaks it where the browser can | A screen reader hears what a press does |
+| Back | Closes what is open, as Escape does; with nothing open it does nothing, and the game never leaves | A thumb's edge swipe must not end a session |
+| A silent network | The Reconnecting veil as soon as the room goes quiet, the link let go after 5 seconds and joined again; on a phone only | A tunnel or a lift leaves the link open but dead |
+| A lost graphics device | The game starts again by itself while the page shows, at most once a minute; else "Tap to start again" | A phone takes its GPU back often |
+| The screen awake | Kept awake while playing, let sleep after three minutes with no touch | A phone set down sleeps as it would |
+| A phone put away | Its sound rests; the room's link stays | Leaving the room while hidden is the owner's call |
+| The world under the menu | Not drawn once the phone's menu has come in, its scrim opaque | The frame drops from eight passes to one |
+| The first load | The game's name and a quiet Loading on black until the first frame, on every device | A slow link never shows a black screen without a word |
