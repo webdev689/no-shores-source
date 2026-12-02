@@ -28,6 +28,7 @@ import { FriendlyTraffic, waterOf } from './friendlyShips.ts';
 import { shipPeopleOf } from './shipPeople.ts';
 import { type IsleHeld, Isles } from './isles.ts';
 import { islePlanWorker } from '../network/islePlans.ts';
+import { RoomConnection } from '../network/roomConnection.ts';
 import { islesDrawing } from './islesDrawing.ts';
 import { SeaLandings } from './seaLandings.ts';
 import { seaLayer } from './seaScreen.ts';
@@ -325,9 +326,9 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   const arrived = playing.landmass.nodes.find((node) => node.id === start.node) ?? playing.landmass.nodes[0];
   if (!arrived) throw new Error(`${start.name} has no place to arrive at`);
   const { node: firstNode, facing: firstFacing } = askedArrival(arrived, location.search);
-  /** Arrives at Overlook behind the veil; or, `resuming` after the title, back where the player last left the
-   *  overworld or a social space (`relog.ts`). */
+  /** Logs in: at Overlook behind the veil, or, `resuming` after the title, where the player left (`relog.ts`). */
   const arrive = (resuming = false) => {
+    RoomConnection.loggingIn = true;
     const overlook = () => goFoot(firstNode, firstFacing ?? arrivalFacing(firstNode, playing.landmass.plan, null));
     // Into the social space logging back in: its room stands the player where they left it (`?relog=1`).
     const ashore = (node: NodeInfo, facing: number | null) =>

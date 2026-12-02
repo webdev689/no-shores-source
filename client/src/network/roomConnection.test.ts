@@ -360,6 +360,21 @@ test('a room out of reach is told in words, its address kept for the console', a
   await assert.rejects(opening, { message: 'the room could not be reached' });
 });
 
+test('the first room joined with a session as the page arrives is asked as a log-in, and no later room', async () => {
+  const asked: string[] = [];
+  const join = async (session: string | null) => {
+    const socket = new FakeSocket();
+    const connect = (address: string) => (asked.push(address), socket as unknown as WebSocket);
+    const opening = RoomConnection.open('ws://test/room/sea', () => undefined, undefined, session, connect);
+    socket.says({ player: 1 });
+    await opening;
+  };
+  RoomConnection.loggingIn = true;
+  // One with no session keeps no character, so is no log-in.
+  for (const session of [null, 'token', 'token']) await join(session);
+  assert.deepEqual(asked, ['ws://test/room/sea', 'ws://test/room/sea?login=1', 'ws://test/room/sea']);
+});
+
 test("a computer's quiet link stays as it was: no rejoin shown and its socket kept", async (context: TestContext) => {
   context.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
   QUIET_LINK.watched = false;

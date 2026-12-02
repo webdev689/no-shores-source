@@ -1,6 +1,7 @@
 //! Ammunition for the Ranged loadout: each kind's capacity, kept on the character as a share of the full one so a
-//! different Ranged weapon worn keeps the same share; a shot spends one; an Ammo box taken gives back a quarter, and
-//! nothing else does but the Brass Chorus's Encore (`room::atheric`). A kill drops a box by the foe's rank.
+//! different Ranged weapon worn keeps the same share; a shot spends one; an Ammo box taken gives back a quarter, the
+//! Brass Chorus's Encore two shots (`room::atheric`), and arriving in another place fills it (`fill_ammo`). A kill
+//! drops a box by the foe's rank.
 
 use crate::character::Character;
 use crate::kinds::{Kind, Slot};
@@ -78,6 +79,12 @@ impl Character {
         if let Some(most) = self.ammo_most() {
             self.ammo = self.ammo.saturating_sub(AMMO_FULL / most);
         }
+    }
+
+    /// The ammunition full, as the room a character arrives in gives it, but going into a node's dungeon by its door
+    /// or back out of it (the host's `fillsAmmo`).
+    pub fn fill_ammo(&mut self) {
+        self.ammo = AMMO_FULL;
     }
 
     /// An Ammo box taken off the ground: a quarter of the capacity back. Refused, leaving it lying, when full.

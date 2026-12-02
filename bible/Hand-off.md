@@ -24,6 +24,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #351 Record the owner's weapon stat tiers and their 72 picks
 - #353 The patrol zone draws whole as you arrive and the Saltgrass Downs gets its design pass toward Destiny 2's EDZ
 - #357 Leaving any screen takes the mouse back: no pointer is left on the screen
+- #356 Arriving in another place fills your ammo, but not a dungeon's door or a rejoin
 
 ## Built
 

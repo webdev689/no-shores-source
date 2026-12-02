@@ -251,9 +251,10 @@ export class LocalRoom implements RoomLink {
     return this.door.character(this.player);
   }
 
-  /** Gives the player the character `kept` that the room left before was keeping: whether it took. */
-  restore(kept: string): boolean {
-    return this.door.restoreCharacter(this.player, kept);
+  /** Gives the player the character `kept` that the room left before was keeping, its ammunition full with `fill`, as
+   *  each passage zone arrived in fills it (`fillsAmmo`): whether it took. */
+  restore(kept: string, fill = true): boolean {
+    return this.door.restoreJoined(this.player, kept, null, null, fill);
   }
 
   /** The word on its island `id` of the sea this room is, as an island's room opens on it; empty if none stands. */
