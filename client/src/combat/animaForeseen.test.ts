@@ -108,3 +108,11 @@ test('after an Anima ends the bar charges it again only from its end, as the roo
   const most = ((60 + 60 + LATE) / (500 * 60)) * 1.01;
   assert.ok(later && later.share <= most, `a second after its end: ${later?.share} of the Anima, at most ${most}`);
 });
+
+test("the player's own fighter is read once a predicted fighter, however often a frame asks for it", () => {
+  const { fighting, tick } = swordsman(compiled, 1, { foe: false });
+  const first = fighting.own;
+  assert.equal(fighting.own, first, 'the same reading twice');
+  tick();
+  assert.notEqual(fighting.own, first, 'a new reading once stepped');
+});

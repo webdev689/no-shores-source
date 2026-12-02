@@ -61,6 +61,8 @@ export class Fighting {
   /** The link's welcomes the page has followed: one more means the player joined the room again. */
   private joined: number;
   private fighter: Float64Array | null = null;
+  /** The predicted fighter last read, and its reading. */
+  private ownRead: { readonly fighter: Float64Array; readonly view: FighterView } | null = null;
   /** The last inputs sent, which go again with the next on a link that may lose one (`RoomLink.resend`). */
   private sentLately: { readonly sequence: number; readonly parts: InputParts }[] = [];
   /** The trim last laid on the fighter from the room's word on the player's gear. */
@@ -191,7 +193,10 @@ export class Fighting {
 
   /** The player's fighter as the page predicts it, or null before the room's first word. */
   get own(): FighterView | null {
-    return this.fighter ? fighterView(this.fighter) : null;
+    // Read once a predicted fighter: each tick and each word makes a new one, never changing one in place.
+    if (this.ownRead?.fighter !== this.fighter)
+      this.ownRead = this.fighter && { fighter: this.fighter, view: fighterView(this.fighter) };
+    return this.ownRead?.view ?? null;
   }
 
   /** The fight's buttons for the ticks this frame steps; each press is kept until a tick takes it. */
