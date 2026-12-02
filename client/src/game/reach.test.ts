@@ -120,6 +120,7 @@ test('a wreck behind a post is not offered; its own hull over its heap never hid
       hoard: null,
       cache: [500, 500],
     },
+    chart: { held: false, dug: false, wrong: false },
   } as unknown as IsleHeld;
   const gear = { gear: { scavenged: [] as number[], answered: 0 } as unknown as GearState };
   const uses = isleUses(held, () => undefined, gear, { continent: 'continent-4', seas: 'normal' });
