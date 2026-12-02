@@ -24,3 +24,7 @@ and, having gone through it:
 
 How the rules carry the nine: [[Gear]] ("Verbs") and [[Factions]], with Claude's calls in
 [[Gear as Claude Shapes It]] ("The factions' perks").
+
+Replaced in part by [[Perks Roll From a Shared Pool and From Shield, One-handed and Two-handed Pools]]: Bulwark, Hair
+Trigger, Heavy Head, Honed, Keen Edge and Light Stock change, and the shared pool gains pools for Shield, One-handed and
+Two-handed loadouts.

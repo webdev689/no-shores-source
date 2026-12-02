@@ -308,3 +308,6 @@ players.
 
 Replaced in part by [[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]: a player's loadout strikes,
 swings, reaches and guards by its tiers, a greatsword and a double pistolet among them.
+
+Replaced in part by [[Buffs and Debuffs Show in Full Detail]]: the player's effects stand as lines under the vitals,
+their debuffs in a row of their own, and a foe's debuffs on its target plate and boss bar show their seconds and count.

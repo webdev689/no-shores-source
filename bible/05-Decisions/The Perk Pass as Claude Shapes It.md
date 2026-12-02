@@ -101,10 +101,10 @@ Destiny 1's rolls traded one strength for another; these are offered among their
 
 | Perk | Column | Fits | Gives | Takes |
 |---|---|---|---|---|
-| Heavy Head | Handling (replaced in part by [[Grace as Claude Builds It]]) | Melee | Blows strike 12% harder | A swing costs 20% more stamina |
+| Heavy Head | Handling (replaced in part by [[Grace as Claude Builds It]] and [[Perks Roll From a Shared Pool and From Shield, One-handed and Two-handed Pools]]) | Melee | Blows strike 12% harder | A swing costs 20% more stamina |
 | Feather Edge | Handling (replaced in part by [[Grace as Claude Builds It]]) | Melee | A swing costs 25% less stamina | Blows fill poise 15% less |
 | Overdrawn | Handling | Ranged | An aimed shot strikes 20% harder | Reloads 20% slower |
-| Hair Trigger | Handling | Ranged | Reloads 25% faster | An aimed shot strikes 10% softer |
+| Hair Trigger | Handling (replaced in part by [[Perks Roll From a Shared Pool and From Shield, One-handed and Two-handed Pools]]) | Ranged | Reloads 25% faster | An aimed shot strikes 10% softer |
 | Reckless | Finish (replaced in part by [[Grace as Claude Builds It]]) | Any weapon | Blows and shots strike 10% harder | While drawn, blows fill your poise 20% more |
 | Guarded | Finish (replaced in part by [[Grace as Claude Builds It]]) | Any weapon | While drawn, blows fill your poise 20% less | Blows and shots strike 5% softer |
 | Heavy Charge | Handling | Guns | Balls hole a hull 15% more | Guns reload 8% slower |
