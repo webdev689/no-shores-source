@@ -28,6 +28,9 @@ code:
   - client/src/game/fishing/reelMeter.ts#meterOf
   - client/src/city/floatModule.ts#floatModule
   - client/src/game/compendium/fishTab.ts#fishSections
+  - client/src/firstperson/rodFrames.ts#rodFrame
+  - tools/forge/tools/sprite-forge/fprod.py
+  - tools/forge/tools/sprite-forge/angling.py
 ---
 # Fishing
 
@@ -77,9 +80,14 @@ did not say is Claude's ([[The Sea, Islands and Fishing as Claude Builds Them]])
   point off the deck over the sea ([[Sailing]], "Its deck"). The catch is rolled for the sea it lands in: off the
   deck's fish, the Moonscale Eel at night, the Storm Marlin where the sky's storm stands over the water, the Gilded
   Albacore only in a school. A weapon there is carried or posted. A refused cast is told (code 26). The line is put
-  away once the ship gets under way or fights.
+  away once the ship gets under way or fights. On the page the deck walk plays the line as ashore (`deckFishing.ts`):
+  E offers "Hold to cast" where the page judges the spot as the sea does, with the same prompt, reel ring, toasts and
+  sounds, and every deck line near is drawn, its float and line laid from its ship's deck into the world (another's
+  ship laid level). A refused cast comes as a toast with its refusal's words.
 - **Schools at sea** are told to each player in the sea snapshot (`schools`), those within 3 km of their ship that
-  stand in open water held by no home port; the page's rules find the same by the same law.
+  stand in open water held by no home port; the page's rules find the same by the same law, and a test holds the
+  page's `schoolsNear` to the schools the room told. Each is drawn as broken water, fish leaping and birds circling
+  and diving over it (`schoolLook.ts`), and the nearest is named in the notices: "A school rises to the north".
 - **On the wire.** Every line out or just ended crosses whole in each snapshot on land (`Angler`): its act's
   numbers, where its angler stood, and once landed what came up, its size, a trophy, a record.
 - **On the page.** E offers "Hold to cast" where the page's rules, on the ground they predict on, judge the look meets
@@ -95,6 +103,9 @@ did not say is Claude's ([[The Sea, Islands and Fishing as Claude Builds Them]])
   is snatched under at the bite, then runs with the fish by its bearing and comes in as it is reeled. The line runs
   from the rod's tip to it as a ribbon of the marks, a pale cord sagging while the float waits and taut once bitten.
   A figure holds its tip 1.35 m ahead and 2.35 m up.
+- **The rod in the hand.** In first person the rod takes the weapon's place while the line is out, its frame and tip
+  chosen from the act ([[First Person]]); in third person the figure plays the forge's fishing move, a frame for each
+  of the rod's states, the weapon put away, and others see the same ([[Sprite Forge]], "Fishing").
 - **The meter and the Compendium**: the reel meter round the crosshair ([[Interface]], "The reel meter") and the
   Compendium's Fish tab.
 - **Sounds**, on the game's own synthesiser through the world's volume: the cast's swish, the float's plop, a
@@ -106,3 +117,4 @@ did not say is Claude's ([[The Sea, Islands and Fishing as Claude Builds Them]])
 ## Limits
 
 - Fishing has no ranks: the catch zone is DFO's novice's 5 degrees for everyone.
+- The Test Ground's room takes a cast at its pond, but its page draws no pond and offers no cast.

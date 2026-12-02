@@ -366,7 +366,8 @@ A body walks its deck ([[The Ship Is Managed and Walked From the Sea's Panel]]):
 - **Fishing off it** ([[Fishing]]): each step of the walk carries the rod's buttons (`Course.rod`), and the sea plays
   the player's line in the deck's frame once a step, while the ship lies at rest and in no fight and the look's cast
   point 3 m ahead stands off the deck's bounds over the sea; a refused cast is told (code 26, with its refusal). A line
-  out is put away once the ship gets under way or fights.
+  out is put away once the ship gets under way or fights. The page offers the cast, the strike and the reel there as
+  ashore, and draws every deck line near laid from its ship's deck.
 
 ## Travel by the held map
 

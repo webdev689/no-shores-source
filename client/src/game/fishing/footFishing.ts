@@ -31,6 +31,17 @@ export interface AnglerHere {
   readonly social: boolean;
   readonly pond: boolean;
   readonly menu: boolean;
+  /** What the page's own judgement of the spot gives, where the rules' ground does not hold it (off a deck at sea):
+   *  0 where a cast is taken, else the refusal's answer number. */
+  readonly spot?: number;
+}
+
+/** Where a line lies, where it is not on the ground the page stands on (a deck's at sea): the water's surface in its
+ *  frame, each angler's frame laid into the world, and the size it is drawn at. */
+export interface LinesPlaced {
+  readonly surface: number;
+  readonly toWorld: (player: number, point: Point) => Point | null;
+  readonly scale: number;
 }
 
 /** What a line's end tells the player: the toast's words, and for a fish its number, size and whether it is the
@@ -111,7 +122,9 @@ export class FootFishing {
    *  while the line is out (its words empty while it flies and waits), or none. A menu open puts the line away. */
   offer(here: AnglerHere): Use | null {
     const free = here.able && here.rod && !here.mounted && !here.menu;
-    const spot = free ? this.rules.fishSpot(here.feet, here.yaw, here.pitch, here.social, here.pond) : -1;
+    const spot = !free
+      ? -1
+      : (here.spot ?? this.rules.fishSpot(here.feet, here.yaw, here.pitch, here.social, here.pond));
     this.castable = spot === 0;
     this.putAway = here.menu;
     const act = this.line.act;
@@ -131,22 +144,35 @@ export class FootFishing {
   }
 
   /** Every line near as the world shows it, at `now` seconds: each float a prop, each line ribbon marks seen from
-   *  `eye`; the player's own as the page plays it, its rod's tip at `ownTip` (the first person's) or the figure's. */
-  world(eye: Point, now: number, ownTip: Point | null, pond: boolean): { props: EventProp[]; marks: number[] } {
+   *  `eye`; the player's own as the page plays it, its rod's tip at `ownTip` (the first person's) or the figure's.
+   *  `placed` lays lines that lie in a deck's frame into the world. */
+  world(
+    eye: Point,
+    now: number,
+    ownTip: Point | null,
+    pond: boolean,
+    placed: LinesPlaced | null = null,
+  ): { props: EventProp[]; marks: number[] } {
     const props: EventProp[] = [];
     const marks: number[] = [];
     const others = this.anglers.filter((angler) => angler.player !== this.player);
-    const own = this.line.act ? [{ act: this.line.act, from: this.own?.from ?? this.castFrom, tip: ownTip }] : [];
-    for (const line of [...own, ...others.map((angler) => ({ act: angler.act, from: angler.from, tip: null }))]) {
+    const ownLine = { act: this.line.act, from: this.own?.from ?? this.castFrom, tip: ownTip, player: this.player };
+    const own = ownLine.act ? [{ ...ownLine, act: ownLine.act }] : [];
+    const lines = [...own, ...others.map((angler) => ({ ...angler, tip: null }))];
+    for (const line of lines) {
       const view = actView(line.act);
       const tip = line.tip ?? figureTip(line.from, view.castYaw);
       const landing = castOf(line.from, view.castYaw, view.throwM, null);
-      const surface = this.rules.waterAt(landing.at[0], landing.at[1], pond);
+      const surface = placed ? placed.surface : this.rules.waterAt(landing.at[0], landing.at[1], pond);
       const float = floatOf(view, tip, castOf(line.from, view.castYaw, view.throwM, surface), now);
       if (!float) continue;
-      props.push({ module: 'fishing-float', at: float.at, turn: 0, scale: 1, rise: 1 - float.sunk, lid: 0, glow: 1 });
-      const length = Math.hypot(float.at[0] - tip[0], float.at[1] - tip[1], float.at[2] - tip[2]);
-      ribbon(marks, eye, lineRibbon(linePoints(tip, float.at, sagOf(view, length))));
+      const laid = (point: Point) => (placed ? placed.toWorld(line.player, point) : point);
+      const [worldTip, worldFloat] = [line.tip ?? laid(tip), laid(float.at)];
+      if (!worldTip || !worldFloat) continue;
+      const scale = placed?.scale ?? 1;
+      props.push({ module: 'fishing-float', at: worldFloat, turn: 0, scale, rise: 1 - float.sunk, lid: 0, glow: 1 });
+      const length = Math.hypot(worldFloat[0] - worldTip[0], worldFloat[1] - worldTip[1], worldFloat[2] - worldTip[2]);
+      ribbon(marks, eye, lineRibbon(linePoints(worldTip, worldFloat, sagOf(view, length))));
     }
     return { props, marks };
   }

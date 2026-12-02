@@ -50,3 +50,27 @@ test("the schools near a point are the sea law's, each in its cell", () => {
     assert.equal(school.hour, 2);
   }
 });
+
+test("the page's reading of the sea law finds every school the room told for the same ship's place", async () => {
+  // fishing_door_tests.rs writes it: a ship's place, the world time, the schools the room told and the law's own.
+  const text = await readFile(new URL('../../../target/fishing/schools_told.json', import.meta.url), 'utf8').catch(
+    () => {
+      throw new Error('run `cargo test -p room-wasm` first: it writes target/fishing/schools_told.json');
+    },
+  );
+  const { x, y, worldS, told, law } = JSON.parse(text) as {
+    x: number;
+    y: number;
+    worldS: number;
+    told: number[];
+    law: [number, number][];
+  };
+  const rules = startCombatRules(compiled);
+  const page = rules.schoolsNear(x, y, 3000, worldS).map((school) => [school.x, school.y]);
+  assert.deepEqual(page, law, 'the same law, to the bit');
+  for (let index = 0; index + 1 < told.length; index += 2)
+    assert.ok(
+      page.some(([atX, atY]) => atX === told[index] && atY === told[index + 1]),
+      "each told one is the law's",
+    );
+});

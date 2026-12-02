@@ -14,6 +14,13 @@ import { showSeaHud } from './seaHud.ts';
 import type { SeaShip } from './seaShips.ts';
 import { deckHeard } from './seaTravel.ts';
 import { chatAtSea, socialUp } from './social/social.ts';
+import { MarkDraw } from '../combat/markDraw.ts';
+import { answerText } from '../player/refusals.ts';
+import { SAMPLES } from '../water/waterView.ts';
+import { actView } from './fishing/fishAct.ts';
+import { FishCues } from './fishing/fishCues.ts';
+import { tellLine } from './fishing/fishNews.ts';
+import { TOLD_MS } from './tripBack.ts';
 
 /** What a sea frame shares with the frames on foot: the world's clock, the words told of why the player is not where
  *  they went, the drawers standing on the landmass, the HUD's word of the player's standing, and a run let go. */
@@ -34,6 +41,10 @@ export function seaFramer(parts: FrameParts, playing: Playing, shared: Shared) {
   const { canvas, hud, input, scene, walker, firstPerson, footView, traffic, charting, drain } = parts;
   const { toldNow, standing, showStanding, outOfRun } = shared;
   let wasWalking = false;
+  // The rod off the deck: its cues, and the lines' marks drawn into the sea's pass.
+  const fishCues = new FishCues();
+  const lineMarks = new MarkDraw(parts.gpu, SAMPLES);
+  const lines: Drawer = { drawInto: (pass, fromEye) => lineMarks.drawSolid(pass, fromEye) };
   return (here: Sea, controls: InputFrame, seconds: number, size: { width: number; height: number }) => {
     const { flow, helmMap } = playing;
     const viewport = { width: canvas.clientWidth, height: canvas.clientHeight };
@@ -43,7 +54,6 @@ export function seaFramer(parts: FrameParts, playing: Playing, shared: Shared) {
     chatAtSea(here.waterAt?.(here.position)?.name ?? null);
     // The sea by weather round the ship, reaching as far as the view last looked; the land's swell until it opens.
     const swell = parts.seaWeather()?.follow(here.position, parts.seaView.reachM, seconds) ?? scene.land?.swell;
-    parts.eventProps.set([]);
     parts.eventProps.hang(null);
     outOfRun();
     // The helm's controls while the sea's own view is up: the map's and the deck's are their own, and a fight's its.
@@ -73,6 +83,19 @@ export function seaFramer(parts: FrameParts, playing: Playing, shared: Shared) {
     playing.lore.hear(playing.sea?.gear?.gear);
     hud.toast(...toldNow(), ...playing.lore.toasts);
     const herDeck = here.boarding.drawn(footView, seconds, { size, viewport });
+    // The rod off the deck: its prompt and meter, how its line ended, its sounds; every deck line and school drawn.
+    const angled = here.aboard.angled;
+    hud.usePrompt.show(angled?.words || null, angled?.held ?? null);
+    const fished = here.aboard.fishingWorld(shown.shot.eye, shared.clock());
+    parts.eventProps.set(fished?.props ?? []);
+    lineMarks.set(fished?.marks ?? [], [0, 0, 0], shown.shot.eye);
+    const angler = here.aboard.fishing?.fishing ?? null;
+    const gearAtSea = playing.sea?.gear?.gear ?? null;
+    const toast = (words: string) => (playing.told = { words, until: performance.now() + TOLD_MS });
+    const told = angler && tellLine(angler, gearAtSea, toast);
+    if (angler) fishCues.hear(told, angler, shared.clock());
+    const refused = here.aboard.castRefused();
+    if (refused !== null) toast(answerText(refused));
     for (const stir of shown.stirs) scene.stir(stir);
     parts.music.atSea(here, seconds);
     const voyage = { ...shown, deck: deckHeard(here), feet: walker.player.body };
@@ -105,7 +128,11 @@ export function seaFramer(parts: FrameParts, playing: Playing, shared: Shared) {
     };
     const ships = [...shown.ships, ...fleet.ships];
     const crews = parts.crews.cards(ships, shown.shot, viewport.height, seconds, shared.clock());
-    const drawers = standing(ships, [...shown.figures, ...crews], herDeck);
+    const drawers = standing(
+      ships,
+      [...shown.figures, ...crews],
+      herDeck ?? { under: { drawInto: () => undefined }, over: lines },
+    );
     scene.draw(shown.shot, size, shared.clock(), seconds, drawers, more);
     // A boarder fallen on its deck is told so as on foot, Respawn with it.
     showStanding(here.boarding.standing ?? { kind: 'inside' }, here.boarding.foot?.fell ?? null);
@@ -113,8 +140,13 @@ export function seaFramer(parts: FrameParts, playing: Playing, shared: Shared) {
     // The status chip keeps the state alone; the watch's and the sea's word are DFO's toasts. In a fight the fight's
     // own messages say who is sighted, so the watch's last line gives way.
     const watched = here.watchWords && !here.fight ? [here.watchWords] : [];
-    const notices = [...watched, ...(seaWord?.notices(here.sighted, shared.clock()) ?? [])];
-    hud.reel = null;
+    const schooled = here.aboard.schoolWords();
+    const notices = [
+      ...watched,
+      ...(schooled ? [schooled] : []),
+      ...(seaWord?.notices(here.sighted, shared.clock()) ?? []),
+    ];
+    hud.reel = fished?.act ? actView(fished.act) : null;
     showSeaHud(hud, here, shown, {
       landing: flow.mode === 'landing',
       onSea: flow.mode === 'sea',

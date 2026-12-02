@@ -91,3 +91,43 @@ fn the_acts_fields_are_written_for_the_page() {
     std::fs::create_dir_all(folder).expect("the folder");
     std::fs::write(format!("{folder}/act_fields.json"), fields.to_string()).expect("written");
 }
+
+/// The schools the sea tells a player of beside the sea law's for their ship's place, for the page's test to hold its
+/// own reading of the law to (`fishingRules.test.ts`): the room's told schools are the law's in open water.
+#[test]
+fn the_schools_told_at_sea_are_written_for_the_page() {
+    assert!(crate::open_sea(crate::door_tests::TRAFFIC_SEA.as_bytes(), 6));
+    let player = crate::room_join();
+    assert_eq!(
+        crate::input(player, &protocol::course_bytes(&[[450_000.0, 97_000.0], [340_000.0, 86_000.0]], 10)),
+        crate::TAKEN
+    );
+    let mut found = None;
+    for hour in 0..48_u32 {
+        let minute = 29_891_220 + hour * 60;
+        crate::set_minute(minute);
+        crate::room_tick();
+        let bytes = crate::snapshot(player);
+        let message = protocol::wire::overlook::wire::root_as_from_room(&bytes).expect("a message");
+        let snapshot = message.snapshot().expect("a snapshot");
+        let ship = snapshot.ships().expect("ships").iter().find(|ship| ship.player() == player).expect("theirs");
+        let told: Vec<f64> = snapshot.schools().map(|schools| schools.iter().collect()).unwrap_or_default();
+        if !told.is_empty() {
+            found = Some((minute, [ship.x(), ship.y()], told));
+            break;
+        }
+    }
+    let (minute, [x, y], told) = found.expect("a school within reach in two days of hours");
+    let world_s = sky::clock::world_seconds(f64::from(minute) * 60_000.0);
+    let law: Vec<[f64; 2]> = fishing::schools::near(x, y, fishing::schools::TOLD_M, world_s)
+        .iter()
+        .map(|school| [school.x, school.y])
+        .collect();
+    for pair in told.chunks_exact(2) {
+        assert!(law.contains(&[pair[0], pair[1]]), "told {pair:?} is the law's");
+    }
+    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/fishing");
+    std::fs::create_dir_all(folder).expect("the folder");
+    let written = serde_json::json!({ "x": x, "y": y, "worldS": world_s, "told": told, "law": law });
+    std::fs::write(format!("{folder}/schools_told.json"), written.to_string()).expect("written");
+}

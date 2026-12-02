@@ -206,3 +206,31 @@ test('walking its deck, the mount key whistles for no horse', () => {
   for (let frame = 0; frame < 5; frame++) aboard.step(1 / 60, frame / 60, mount, false, deck);
   assert.ok(mounting.length > 0 && mounting.every((pressed) => !pressed), `pressed: ${mounting.join()}`);
 });
+
+test("each step carries the rod's buttons, and the sea sends the line it casts off the deck", () => {
+  const sent: number[] = [];
+  const room = {
+    onDeck: null,
+    words: 0,
+    walk: (sequence: number, controls: readonly number[], rod = 0) => sent.push(rod),
+  };
+  const walker = { player: { view: 'third' } } as unknown as Walker;
+  const walk = new DeckWalk(rules, walker, SLOOP_DECK, room);
+  walk.angling = (sequence) => (sequence <= 2 ? 1 : 0);
+  for (let tick = 0; tick < 4; tick++) walk.rules().step(rules.standing(...SLOOP_DECK.helm), walked(tick));
+  assert.deepEqual(sent, [1, 1, 0, 0]);
+  // The real sea, the ship at rest: Use held over the starboard rail casts, and the line comes back in the deck's
+  // frame.
+  const { room: sea, last } = atSea();
+  sea.send(helmBytes(true));
+  sea.pump(rules.tickSeconds);
+  const starboard = { ...walked(0), forward: 0, sideways: 0, yaw: Math.PI / 2 };
+  for (let step = 1; step <= 3; step++) {
+    sea.send(walkBytes(step, floatsOfControls(starboard), 1));
+    sea.pump(rules.tickSeconds);
+  }
+  const [line] = last()?.anglers ?? [];
+  assert.equal(line?.player, sea.player);
+  assert.equal(line?.act[0], 0, 'drawing the rod back while Use is held');
+  assert.deepEqual(line?.from.slice(0, 2), SLOOP_DECK.helm, "where its angler stood, in the deck's frame");
+});
