@@ -569,7 +569,7 @@ test("the sea's legend press says Hide the legend while the legend shows, as the
   legend.toggle();
 });
 
-test("the helm's card stands clear of the top's buttons, Large buttons too, upright and sideways on small phones", () => {
+test("the helm's card stands clear of the top's buttons, Large buttons too, upright and sideways, from its first frame", () => {
   const state = {
     ...{ level: 'sealevel', name: 'The Long Patience of Morrow', hull: 'Sloop', heading: 1, wind: null },
     ...{ sailing: false, resumable: true, pace: 1, paceNow: 1, held: false, speed: 4 },
@@ -579,7 +579,11 @@ test("the helm's card stands clear of the top's buttons, Large buttons too, upri
   const nothing = () => undefined;
   const acts = { level: nothing, map: nothing, voyage: nothing, manage: nothing, leave: nothing };
   const sails = { sailOn: nothing, heaveTo: nothing };
-  for (const large of [false, true])
+  for (const [large, frames] of [
+    [false, 4],
+    [true, 4],
+    [true, 1],
+  ] as const)
     for (const [width, height] of [
       [640, 360],
       [667, 375],
@@ -596,15 +600,21 @@ test("the helm's card stands clear of the top's buttons, Large buttons too, upri
           (each) => ({ width: 'grow', height: 'grow', children: [helm(each), phone.node(each) ?? {}] }),
           width,
           height,
+          frames,
         );
         const card = ui.boxOf('phone:helm');
         const tops = ['menu', 'chat'].map((id) => ui.boxOf(`phone:${id}`));
         assert.ok(card && tops.every(Boolean), `${width}x${height}: all laid`);
         assert.ok(card.y >= 0, `${width}x${height}${large ? ' Large' : ''}: the card whole on the view`);
+        if (large && width === 844)
+          assert.ok(
+            (ui.boxOf('phone:map')?.height ?? 0) > 44,
+            `${width}x${height} frame ${frames}: Large where it clears`,
+          );
         for (const top of tops)
           assert.ok(
             !top || card.y >= top.y + top.height || card.x >= top.x + top.width || card.x + card.width <= top.x,
-            `${width}x${height}${large ? ' Large' : ''}: the card (${JSON.stringify(card)}) on ${JSON.stringify(top)}`,
+            `${width}x${height}${large ? ' Large' : ''} frame ${frames}: the card (${JSON.stringify(card)}) on ${JSON.stringify(top)}`,
           );
       });
 });
