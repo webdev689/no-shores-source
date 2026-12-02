@@ -22,7 +22,10 @@ export class OwnAnima {
   holdsAt(tick: number, fighter: Float64Array, mounted: boolean): TakesHold | null {
     const taking = this.taking;
     if (taking && !taking.released && tick >= taking.from)
-      this.taking = releasedTo(fighterView(fighter), mounted) ? { ...taking, released: true } : null;
+      // A rider is released no Anima that takes the hands, but the Sunwell all the same.
+      this.taking = releasedTo(fighterView(fighter), mounted && taking.status !== null)
+        ? { ...taking, released: true }
+        : null;
     // The Sunwell foreseen out holds no one.
     const out = this.taking;
     return out?.released && out.status ? { status: out.status, ticks: out.ticks } : null;

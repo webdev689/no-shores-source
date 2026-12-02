@@ -78,12 +78,12 @@ test('Tempest foreseen stays shown through a catch-up burst until the room has s
 
 /** The bar's Anima, tick by tick from the input that casts `spell` (Tempest, of the Art worn, `art`) at level 1: its
  *  share, whether it shows the Anima out, and whether the room's snapshots hold the player's Anima (`storm`). */
-function barAfterTempest(spell: number = SPELLS.tempest, art = 1) {
+function barAfterTempest(spell: number = SPELLS.tempest, art = 1, mounted = false) {
   const { fighting, tick } = swordsman(compiled, art, { foe: false, level: 1 });
   fighting.cast({ spell, aim: null });
   const bar: { share: number; out: boolean; storm: boolean; leftS?: number }[] = [];
   for (let count = 0; count < 420; count += 1) {
-    tick();
+    tick({}, { controls: { mounted } });
     const storm = [...fighting.spells.spells.values()].some(
       (kept) => kept.caster === fighting.player && kept.kind === spell,
     );
@@ -118,6 +118,11 @@ test('the bar drains the Sunwell from the release the page foresees too, and cou
   assert.deepEqual(rises, [], "never rising as the room's word takes over");
   const gaps = bar.slice(RELEASE_TICKS + 2, 300).flatMap((each, index) => (each.out ? [] : [index]));
   assert.deepEqual(gaps, [], 'out without a break as the word comes');
+});
+
+test('a Sunwell cast on foot drains the bar from its release though its caster mounts, as the room releases it', () => {
+  const shown = barAfterTempest(SPELLS.sunwell, 2, true)[RELEASE_TICKS + 2];
+  assert.deepEqual([shown?.share, shown?.out, shown?.storm], [0, true, false]);
 });
 
 test("the bar's seconds left count down without a jump as the room's word on the Anima takes over", () => {

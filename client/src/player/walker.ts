@@ -428,7 +428,8 @@ export class Walker {
     if (player.cast !== null && fpWarmingOf(this.castSpell) && !animaHolds(own)) {
       const under = underAnima(bareOf(shownDress(you.dress, holding), true));
       warm(under, 0, `${you.id} anima`);
-      if (this.castGlow) forge.warm(under, () => [HOVER_MOVE], this.castGlow, `${you.id} anima hover`);
+      if (this.castSpell === SPELLS.tempest && this.castGlow)
+        forge.warm(under, () => [HOVER_MOVE], this.castGlow, `${you.id} anima hover`);
     }
     // The weapon the other way too, standing and on the move, so drawing it or putting it away shows at once; only
     // those, as a whole second dress warmed would crowd the kept cards.

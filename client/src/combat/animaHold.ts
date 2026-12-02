@@ -60,9 +60,9 @@ export interface Foreseen {
 }
 
 /** The Anima a cast sent with input `sequence`, stepped at room tick `tick`, is foreseen out (taking hold, if it takes
- *  the hands): none for a
- *  Lodestone's grounding, nor for one the room would refuse as the page sees it (not the worn Art's, its share not
- *  full); its time the worn Art's level's share of its whole, as the room lasts it (`Spell::last`). */
+ *  the hands): none for a Lodestone's grounding, nor for one the room would refuse as the page sees it (not the worn
+ *  Art's, its share not full); its time the worn Art's level's share of its whole, as the room lasts it
+ *  (`Spell::last`). */
 export function foreseenHold(
   spell: number,
   { grounds, arts: worn, share, levels, tick, sequence }: ForeseenFrom,

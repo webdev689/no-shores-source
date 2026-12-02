@@ -38,5 +38,8 @@ test("a dagger's hit on the foe a crack is foreseen on never takes the crack's p
   });
   const dagger = { ...hit(HOW.spell), tick: 8n };
   assert.equal(foresight.felt(dagger, PLAYER, word(8n, 0)).felt, undefined, "the dagger's flash and sound its own");
+  // Nor one told beside the crack's in a snapshot that shows the crack, a tick before it landed.
+  const before = { ...hit(HOW.spell), tick: 9n };
+  assert.equal(foresight.felt(before, PLAYER, word(12n, 1)).felt, undefined, 'only on the tick the crack landed');
   assert.equal(foresight.felt(hit(HOW.spell), PLAYER, word(12n, 1)).felt, true, "the crack's word felt already");
 });
