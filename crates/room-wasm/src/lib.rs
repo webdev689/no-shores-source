@@ -23,6 +23,7 @@ mod course_door;
 mod deck_door;
 mod dungeon_door;
 mod node_door;
+mod orb_door;
 mod snapshot_door;
 pub use snapshot_door::snapshot;
 mod aboard_door;
@@ -52,6 +53,7 @@ pub use fighter_door::{arms_code, predict, set_course, set_ground, set_heights, 
 pub use gear_door::{character, furnish, gear, restore_character, set_difficulty, set_minute, shut};
 use node_door::NodeFile;
 pub use node_door::open_node;
+pub use orb_door::steer as steer_orb;
 pub use passage_room_door::open_passage;
 pub use public_door::parting;
 pub use run_door::{activities_json, gates_json, open_run};

@@ -58,4 +58,6 @@ export interface Asked {
   foresaw: boolean;
   /** The Anima a cast sent before has taken hold by its tick, until the room's word shows whether it did. */
   readonly holds: TakesHold | null;
+  /** The player's fighter as last predicted after it. */
+  after: Float64Array | null;
 }

@@ -110,6 +110,7 @@ change. How it all works now is in [[Arts]], [[First Person]] and [[Sprite Forge
 | The crosshair under an Anima | Under the Lashes its brackets close in Cosmic while a foe stands inside the crack's cone and reach, as a sword's close within its reach; aloft, an orb's hit and kill mark it as a shot's do |
 | A spell's heal | A crack's healing and Linked's show their "+N" with the heal light and play no sound until the owner picks one; neither counts as the prologue's drink |
 | An Anima's end | Over its last 2 s its diamond in the bar and its glyph in the buff row pulse, and the diamond flashes when Dread adds time |
+| The player's own orbs | They follow the aim as the page predicts it: each is stepped on the page by the room's own rule from the room's last word, a tick for each input the room has not taken, and eased into each new word; others' orbs stay as the room sends them |
 
 Replaces in part [[Arts and Loadouts as Claude Shapes Them]] (the three Animas' rows, Pursuit, Hunger and Dread)
 and the calls of [[Each House's Lore Book Tells Its Art's Origin]] on the hounds, the first Sunwell and the first

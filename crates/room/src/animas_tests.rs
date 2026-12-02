@@ -248,3 +248,47 @@ fn a_player_leaving_mid_tempest_and_mid_crack_leaves_neither_their_beat_nor_thei
     assert!(!room.spells.beats.contains_key(&stormer), "no beat kept for the stormer gone");
     assert!(!room.cracking(lasher), "no crack kept for the lasher gone");
 }
+
+#[test]
+fn an_orb_steered_by_the_shared_rule_flies_as_the_room_steps_it() {
+    let (mut room, player) = room_with_player();
+    wearing(&mut room, player, 1, &[]);
+    aiming(&mut room, player, 0.0, None);
+    let foe = stand_foe(&mut room, 3.0, -14.0, 1000.0);
+    cast(&mut room, player, TEMPEST, None, 0);
+    let def = &arts().art(1).expect("Volt").anima;
+    let first = seen(&room, ORB).first().map(|orb| orb.id).expect("an orb");
+    let mut sought = false;
+    for tick in 0..40 {
+        // The aim swept east partway, and a mark set aside, so the rule is driven through a turn and a mark.
+        if tick == 6 {
+            aiming(&mut room, player, 0.6, None);
+        }
+        if tick == 14 {
+            aiming(&mut room, player, 0.3, Some([4.0, -10.0, 1.5]));
+        }
+        let Some(orb) = seen(&room, ORB).into_iter().find(|orb| orb.id == first) else { break };
+        let heads = orb.heads.expect("an orb heads a second on");
+        let velocity = [0, 1, 2].map(|axis| heads[axis] - orb.at[axis]);
+        let caster = *room.fighter(player).expect("in");
+        let aimed = room.players.get(&player).expect("in").casting.aimed;
+        let hand = crate::raised_hand([caster.body.x, caster.body.y, caster.body.z], caster.aim, def.hover_m);
+        let chest = room.fighter(foe).expect("standing").chest();
+        let flight = crate::OrbFlight { at: orb.at, velocity, seeks: orb.seeks };
+        let steered = crate::steer_orb(flight, (hand, caster.aim, aimed), def, [(foe, chest)], |_| true);
+        room.tick();
+        let stepped = seen(&room, ORB).into_iter().find(|orb| orb.id == first);
+        match (steered, stepped) {
+            (Some(steered), Some(stepped)) => {
+                let apart = crate::spells::distance(steered.at, stepped.at);
+                assert!(apart < 1e-9, "tick {tick}: {steered:?} against {stepped:?}");
+                assert_eq!(steered.seeks, stepped.seeks, "tick {tick}");
+                sought |= stepped.seeks == Some(foe);
+            }
+            // Spent by the rule, or by what it touched: the room's alone to judge.
+            (None, None) | (Some(_), None) => break,
+            (None, Some(stepped)) => panic!("tick {tick}: the rule spent an orb the room flies on: {stepped:?}"),
+        }
+    }
+    assert!(sought, "the orb sought the foe on its way");
+}

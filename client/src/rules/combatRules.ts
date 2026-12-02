@@ -46,6 +46,32 @@ export interface Fired {
   readonly velocity: readonly [number, number, number];
 }
 
+/** One of the player's own Tempest orbs as the page steers it on: where it is and its velocity (m/s), its caster's
+ *  feet, look (radians) and whether they are aloft, the crosshair's mark and the look's pitch as the next input sends
+ *  them, the Art it was cast in, and each foe it may seek, by its number and its chest. */
+export interface OrbAsk {
+  readonly at: Point3;
+  readonly velocity: Point3;
+  readonly feet: Point3;
+  readonly look: number;
+  readonly aloft: boolean;
+  readonly mark: Point3 | null;
+  readonly pitch: number;
+  readonly art: number;
+  readonly foes: readonly { readonly id: number; readonly chest: Point3 }[];
+}
+
+/** An orb a tick on: where it is, its velocity, and the foe it seeks (null none). */
+export interface OrbFlown {
+  readonly at: Point3;
+  readonly velocity: Point3;
+  readonly seeks: number | null;
+}
+
+/** The numbers of an orb's ask before its foes, and of each foe (`orb_door.rs`). */
+const ORB_LEAD = 17;
+const ORB_FOE = 4;
+
 /** The combat crate's player tick and arms, running in WebAssembly: the same tick, to the bit, the room takes. */
 export interface CombatRules {
   readonly sizes: CombatSizes;
@@ -89,6 +115,9 @@ export interface CombatRules {
     arms: number,
     view: readonly Glanced[],
   ): { readonly fighter: Float64Array; readonly fired: Fired | null; readonly hits: readonly ForeseenHit[] };
+  /** One of the player's own orbs a tick on by the room's own rule for it (`room::steer_orb`); null when it is spent
+   *  on reaching the point aimed at, or by rules without the door. What it strikes is the room's to say. */
+  steerOrb?(orb: OrbAsk): OrbFlown | null;
   /** What hands holding these forge layers fight with, as combat's arms code. */
   armsCode(right: string | null, left: string | null, drawn: boolean): number;
   /** The farthest a stroke (1 to 6) of the melee weapon in this arms code reaches, feet to a body's middle, in a
@@ -129,6 +158,7 @@ interface FightExports {
   fighter_broken(address: number, length: number): number;
   fighter_rim(address: number, length: number): number;
   fighter_predict(address: number, length: number): bigint;
+  fighter_orb(address: number, length: number): bigint;
   fighter_arms(address: number, length: number): number;
   fighter_sizes(): number;
   fighter_reach(arms: number, stroke: number, player: number): number;
@@ -249,6 +279,16 @@ export function startCombatRules(module: WebAssembly.Module | WebAssembly.Instan
         return { defender, damage, stroke, crit: crit === 1 };
       });
       return { fighter: numbers.subarray(0, sizes.fighter), fired, hits };
+    },
+    steerOrb: (orb) => {
+      const floats = new Float64Array(ORB_LEAD + orb.foes.length * ORB_FOE);
+      const mark = orb.mark ? [1, ...orb.mark] : [0, 0, 0, 0];
+      floats.set([...orb.at, ...orb.velocity, ...orb.feet, orb.look, orb.aloft ? 1 : 0, ...mark, orb.pitch, orb.art]);
+      orb.foes.forEach((foe, index) => floats.set([foe.id, ...foe.chest], ORB_LEAD + index * ORB_FOE));
+      const bytes = take(lend(floatBytes(floats), (address) => exports.fighter_orb(address, floats.byteLength)));
+      const [x, y, z, east, south, up, seeks] = new Float64Array(bytes.buffer, bytes.byteOffset, bytes.length / 8);
+      if (seeks === undefined) return null;
+      return { at: [x ?? 0, y ?? 0, z ?? 0], velocity: [east ?? 0, south ?? 0, up ?? 0], seeks: seeks || null };
     },
     armsCode: (right, left, drawn) => {
       const text = new TextEncoder().encode(`${right ?? ''}\n${left ?? ''}\n${drawn ? 'drawn' : 'worn'}`);

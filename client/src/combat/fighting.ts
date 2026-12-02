@@ -184,6 +184,17 @@ export class Fighting {
     return Number(this.seen);
   }
 
+  /** How many ticks the player's predicted fighter runs ahead of the room's last word: the inputs it has not taken. */
+  get ticksAhead(): number {
+    return this.prediction.pending;
+  }
+
+  /** Each input the room has not taken, oldest first: the intent it sent and the player's fighter as predicted after
+   *  it (null where none was), what the player's own orbs are steered by tick by tick (`ownOrbs.ts`). */
+  get unanswered(): readonly Pick<Asked, 'intent' | 'after'>[] {
+    return this.prediction.asks;
+  }
+
   /** The player's fighter as the page predicts it, or null before the room's first word. */
   get own(): FighterView | null {
     // Read once a predicted fighter: each tick and each word makes a new one, never changing one in place.
@@ -350,7 +361,7 @@ export class Fighting {
     this.ahead += 1;
     const stepAt = Number(this.seen) + this.ahead;
     const holds = this.anima.holdsAt(stepAt, this.fighter, controls.mounted);
-    const asked: Asked = { intent, view, arms, tick: stepAt, fired: null, foresaw: false, holds };
+    const asked: Asked = { intent, view, arms, tick: stepAt, fired: null, foresaw: false, holds, after: null };
     const sequence = this.prediction.next(asked);
     // Rejoining, the link sends nothing: what is asked then waits for the first input the new room takes.
     const holding = this.link.rejoining === true;
@@ -396,6 +407,7 @@ export class Fighting {
     const was = this.own?.action;
     const predicted = this.rules.predict(heldBy(this.fighter, asked.holds), intent, this.player, arms, view);
     this.fighter = predicted.fighter;
+    asked.after = predicted.fighter;
     this.foreseeCrack(was, asked.tick);
     asked.fired = predicted.fired;
     asked.foresaw = this.foresight.foresee(predicted.hits, this.player, asked.tick);
@@ -482,6 +494,7 @@ export class Fighting {
             this.shotsLoosed += 1;
           }
           asked.fired = replayed.fired ?? asked.fired;
+          asked.after = replayed.fighter;
           // Likewise a hit foreseen only on the room's word.
           if (!asked.foresaw) asked.foresaw = this.foresight.foresee(replayed.hits, this.player, asked.tick);
           return replayed.fighter;
