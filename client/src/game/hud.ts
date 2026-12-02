@@ -63,6 +63,10 @@ export interface Besides {
   readonly map: boolean;
 }
 
+/** The sea's banner's node in a fight, whose height the ships' plates keep under, and its gap above them. */
+const SEA_BANNER_ID = 'hud:sea-banner';
+const BANNER_GAP = 8;
+
 /** How long the edge's darkening (as the world drains in death, `DRAIN_S`) and the veil take to change, seconds. */
 const SHADE_S = 0.4;
 export const VEIL_S = 0.7;
@@ -118,6 +122,8 @@ export class Hud {
   /** At sea, a public event's or the sea strike's banner under the compass, and when it was last shown. */
   private readonly seaBanner = new PublicBanner();
   private seaBannerAt = now();
+  /** How tall the banner was last laid in a fight, CSS pixels, which the ships' plates keep under. */
+  private seaBannerTall = 0;
   /** What happened, as DFO's toasts say it, at the top right. */
   private readonly noticeStack = new NoticeStack();
   private title = '';
@@ -199,8 +205,8 @@ export class Hud {
     // narrow.
     this.fightModel = model;
     this.fight.update(model, now());
-    // The ships' plates keep under the card, as under the compass.
-    this.shipPlates.top = this.fight.under;
+    // The ships' plates keep under the card, as under the compass, and under the banner that stands under the card.
+    this.shipPlates.top = this.fight.under + (model && this.seaBanner.tone ? this.seaBannerTall + BANNER_GAP : 0);
   }
 
   /** Shows the sight at the view's middle while `aiming`, with `line` under it; hides both otherwise. */
@@ -329,6 +335,7 @@ export class Hud {
   /** The display as the game draws it this frame: each piece over the view, in the order the page stacked them. */
   node(ui: Interface): Node {
     const clock = now();
+    this.seaBannerTall = ui.boxOf(SEA_BANNER_ID)?.height ?? this.seaBannerTall;
     const still = motionReduced();
     const { width, height } = ui.size;
     const besides = this.besides();
@@ -379,8 +386,17 @@ export class Hud {
               this.compassView.quest ?? null,
               this.compassView.knots ?? null,
             ),
-            this.seaBanner.node(width, 1),
+            !this.fightModel && this.seaBanner.node(width, 1),
           ],
+        },
+      // In a fight the card stands under the compass, so the banner stands under the card.
+      this.fightModel &&
+        this.seaBanner.tone && {
+          width: 'grow',
+          alignX: 'center',
+          through: true,
+          float: { to: 'screen', y: this.fight.under },
+          children: [{ ...this.seaBanner.node(width, 1), id: SEA_BANNER_ID }],
         },
       placeNode(view, this.title, this.kind),
       standing.kind === 'warned' && warningNode(view, countdownText(standing.secondsLeft)),

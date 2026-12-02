@@ -165,6 +165,8 @@ function weekOf(now: number, untilDay = 20 * HOUR + 55 * 60_000, untilWeek = 2 *
       dungeons: ISLES.map(([name, low, high]) =>
         row(name, { about: `Levels ${low} to ${high}`, band: [low, high], yours: low <= 12 && 12 <= high }),
       ),
+      // As the rules give it while every Tithe island waits for its name (crates/room-wasm/src/run_door.rs).
+      strike: 'The Lantern Sea',
     },
     week: {
       endsAt: now + untilWeek,

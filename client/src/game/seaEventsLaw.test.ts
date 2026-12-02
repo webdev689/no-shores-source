@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { HEROIC, PUBLIC_PHASE, type PublicEvent } from '../network/publicMessages.ts';
 import { STRIKE_TOLD, TOLD, type SeenStrike } from '../network/seaHarbour.ts';
-import { isleMarksOf } from './mapMarks.ts';
+import { chartMarksOf, isleMarksOf } from './mapMarks.ts';
 import { SeaBanners } from './seaBanners.ts';
 import {
   SEA_KIND,
@@ -190,4 +190,26 @@ test('the sea’s word tells the strike’s beats, its chest, an event’s chest
     'Event chest opened: 3200 XP, 260 Aurem. Heroic.',
     'You are counted in the event.',
   ]);
+});
+
+test('on the held map a hostile ship of the strike is left to its pennant, one elsewhere still marked', () => {
+  const marks = [
+    { at: [50_300, 60_200] as const, kind: 'hostile' as const },
+    { at: [70_000, 60_000] as const, kind: 'hostile' as const },
+  ];
+  const sea = { strike: strike(), event: null };
+  const moving = chartMarksOf(
+    [],
+    1,
+    marks,
+    () => false,
+    [0, 0],
+    () => Infinity,
+    [],
+    sea,
+  );
+  assert.deepEqual(
+    moving.hostiles?.map((mark) => mark.at),
+    [[70_000, 60_000]],
+  );
 });

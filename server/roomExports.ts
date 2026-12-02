@@ -88,6 +88,7 @@ export interface RoomExports {
   room_put_player(player: number, x: number, y: number): number;
   room_story_take(player: number, kind: number): number;
   room_story_storm(player: number): number;
+  room_qa_strike(step: number): number;
   room_story_hunt(foe: number, player: number): number;
   room_story_post(crew: number, x: number, y: number, facing: number): number;
   room_stand_block(minX: number, minY: number, maxX: number, maxY: number, top: number, bottom: number): number;

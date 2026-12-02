@@ -7,6 +7,8 @@ code:
   - crates/room/src/sea_strike.rs#strike_water_in
   - crates/room/src/sea_strike.rs#tick_strike
   - crates/room/src/sea_strike.rs#keep_the_fleet
+  - crates/room/src/sea_strike.rs#qa_strike
+  - client/src/network/localRoom.ts#seaRequestText
   - crates/room/src/sea_musters.rs#Mustered
   - crates/room/src/flotsam_chests.rs#open_sea_chest
   - crates/gear/src/sea_strike.rs#open_strike_chest
@@ -70,15 +72,21 @@ called, won, and to one left out, the fight full), and what the chest held on li
 ## The page
 
 `seaEventsLaw.ts` and `seaBanners.ts`. While the player fights within 4 km of the strike's place its banner stands
-under the compass at sea (`Hud.eventBanner`): "Sea strike", "Captain Brannoc Thule's Frigate", the water, how many of
-four ships fight it, "Sink the escorts. The flagship holds off" or "Sink or take the flagship", and the flagship's hull.
-It slides in afresh as the fight begins, as the flagship comes in or calls for help, and as it is won ("Sea strike won",
-standing 12 s); as it is won a toast says "Thule's flagship is taken" for 6 s. Within 8 km while it waits the display's
-status line says the flagship is near. The held map at sea marks it for every player with a red ring and pennant,
-"Sea strike: the Tithe's flagship" and the time until it moves ([[Held Map]]). The Journal's timers list it under
-Today: the water it stands in until the day turns (`activities_json`'s `seaStrike`, [[Activities]], "The screen").
-The sea's word tells each beat and the chest's pay as DFO's notices. The fight plays the sea fight's own music
-([[Music]]).
+under the compass at sea (`Hud.eventBanner`), and in a fight under the fight's card, the ships' plates keeping under
+it and a Boss's plate heading them: "Sea strike", "Captain Brannoc Thule's Frigate", the water, how many of four ships
+fight it, "Sink the escorts. The flagship holds off" or "Sink or take the flagship", and the flagship's hull. It slides
+in afresh as the fight begins, as the flagship comes in or calls for help, and as it is won ("Sea strike won", standing
+12 s); as it is won a toast says "Thule's flagship is taken" for 6 s. Within 8 km while it waits the display's status
+line says the flagship is near, beside the voyage's own word ("At anchor · The Tithe's flagship is near · 6.0 km").
+The held map at sea marks it for every player with a red ring and pennant, "Sea strike: the Tithe's flagship" and the
+time until it moves ([[Held Map]]). The Journal's timers list it under Today with the water it stands in until the day
+turns (`activities_json`'s `seaStrike`, [[Activities]], "The screen"). The sea's word tells each beat and the chest's
+pay as DFO's notices. The fight plays the sea fight's own music ([[Music]]).
+
+**Playing alone.** The page's own sea room is opened as the server opens its sea, with the islands' names
+(`seaRequestText`), so it locks the same seas the page will not sail and stands the strike where the page can travel.
+A development page lends its pictures a step of the strike's fight through the rooms' worker (`LocalRoom.qaStrike`,
+`Sea::qa_strike`: the escorts sunk, the flagship worn under half its hull, the flagship sunk); a player's page has none.
 
 ## Limits
 

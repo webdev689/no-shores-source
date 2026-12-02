@@ -207,6 +207,9 @@ export class HelmMap {
             here.sighted?.chartMarks,
             undefined,
             here.position,
+            undefined,
+            undefined,
+            here.sighted ?? null,
           ),
         })
       : null;

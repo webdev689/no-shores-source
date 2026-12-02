@@ -208,7 +208,7 @@ impl Sea {
         let players: Vec<PlayerId> = self.berths.keys().copied().collect();
         for player in players {
             let taken = running.parts.get(&self.who_at_sea(player)).is_some_and(took_part);
-            if !taken || !self.harbour.characters.contains_key(&player) {
+            if !taken {
                 continue;
             }
             let down =

@@ -238,7 +238,9 @@ export function showSeaHud(hud: Hud, here: Sea, shown: SeaFrame, state: SeaHudSt
   // At rest, no voyage under way (docked, anchored or stopped), her cabin is open below her deck.
   const cabin = onSea && aboard.atCabin && !here.passage.sailing;
   hud.wheelOffer(onSea && aboard.atWheel ? 'Take the helm' : cabin ? 'Enter cabin' : null);
-  hud.note(state.charting ? 'Charting the coast ahead…' : shown.note || (events.near ?? ''));
+  // The word that a strike or an event is near stands beside the voyage's own (at anchor, under way), never under it.
+  const noted = [shown.note, events.near].filter((words) => words).join(' · ');
+  hud.note(state.charting ? 'Charting the coast ahead…' : noted);
 }
 
 /** Takes down what the sea alone shows, once the player is on land: the ships' plates, the marks over other players'

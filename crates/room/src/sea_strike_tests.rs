@@ -375,3 +375,21 @@ fn players_near_another_fight_begun_first_join_it_and_never_count_against_the_st
     let index = sea.strike_fight().unwrap();
     assert_eq!(sea.fights.list[index].crews.len(), 4);
 }
+
+#[test]
+fn a_player_whose_character_the_sea_does_not_hold_still_sees_the_strikes_chest_float() {
+    let mut sea = sea_at(EVEN_DAY_MINUTE);
+    sea.tick();
+    let escort = sea.strike.ships[1].hostile;
+    let player = player_by(&mut sea, [escort.x, escort.y], 500.0);
+    sea.harbour.characters.remove(&player);
+    sea.tick();
+    sink(&mut sea, 1);
+    sink(&mut sea, 2);
+    ticks(&mut sea, 2);
+    sink(&mut sea, FLAGSHIP);
+    while !sea.strike.won {
+        sea.tick();
+    }
+    assert!(sea.harbour.flotsam.pieces.iter().any(|piece| piece.player == player && piece.chest.is_some()));
+}

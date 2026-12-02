@@ -4,6 +4,8 @@ import { test } from 'node:test';
 import { isleMarksOf } from '../client/src/game/mapMarks.ts';
 import { SEA_KIND, seaBannerOf, seaSchedule, strikeMapOf } from '../client/src/game/seaEventsLaw.ts';
 import { readFromRoom } from '../client/src/network/messages.ts';
+import { seaRequestText } from '../client/src/network/localRoom.ts';
+import islands from '../content/world/islands.json' with { type: 'json' };
 import { PUBLIC_PHASE } from '../client/src/network/publicMessages.ts';
 import { startWatersRules } from '../client/src/rules/watersRules.ts';
 import { startRoomDoor } from './roomDoor.ts';
@@ -14,6 +16,9 @@ const built = (name: string) =>
   readFile(new URL(`../target/wasm32-unknown-unknown/release/${name}.wasm`, import.meta.url)).catch(() => {
     throw new Error(`${name}.wasm is not built: run \`npm run wasm\` first`);
   });
+
+/** Whether the island of continent `id` is named, its sea open. */
+const named = (id: string) => id in islands;
 
 /** A minute a convoy starts in the Sunscorch Coves (crates/room/src/sea_events_tests.rs `CONVOY_MINUTE`). */
 const CONVOY_MINUTE = 60 * 480_000;
@@ -49,4 +54,20 @@ test('the sea opened through WebAssembly runs the scheduled convoy and stands th
     ['strike', 'event'],
   );
   assert.deepEqual(marks[0]?.words, strikeMapOf(strike)?.words);
+});
+
+test('the page’s own sea, opened as playing alone opens it, locks the unnamed islands’ seas as the page does, so the strike stands where the page sails', async () => {
+  const module = new WebAssembly.Module(await built('room_wasm'));
+  const sea = startRoomDoor(module);
+  assert.equal(sea.openSea(seaRequestText(JSON.stringify(layout), SEA_PORTS), 7), true);
+  assert.equal(sea.minute(CONVOY_MINUTE), true);
+  const player = sea.join();
+  sea.tick();
+  const seen = readFromRoom(sea.snapshot(player));
+  const strike = seen?.kind === 'snapshot' ? (seen.strike ?? null) : null;
+  assert.ok(strike, 'the strike stands');
+  const rules = startWatersRules(module);
+  rules.open(JSON.stringify(layout), SEA_PORTS);
+  const continent = layout.continents[rules.waterAt(strike.at)?.continent ?? -1]?.id ?? '';
+  assert.ok(named(continent), `in a named island's sea, ${continent}, which the page sails`);
 });

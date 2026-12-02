@@ -100,6 +100,18 @@ test('a Boss’s plate is as wide as the boss bar on foot: 640 px at most, three
   assert.equal(widthAt(800), 608);
 });
 
+test('a Boss’s plate heads the plates’ column under what stands under the compass, the others kept under it', () => {
+  const boss = { key: 1, name: 'Tithe Frigate', faction: 1, rank: 5, share: 1, over: [0, 0, 16] } as const;
+  const brig = { key: 2, name: 'Tithe Brig', faction: 1, rank: 4, share: 1, over: [0, 0, 16] } as const;
+  const layout = new BarLayout();
+  layout.top = 240;
+  const placed = placeShipBars([boss, brig], () => ({ x: 400, y: 100, depth: 50 }), 1280, layout, Infinity);
+  const [frigate, other] = [placed.find((bar) => bar.key === 1), placed.find((bar) => bar.key === 2)];
+  assert.equal(frigate?.top, 240, 'under the card, never across it');
+  assert.ok((other?.top ?? 0) >= 240 + (frigate?.height ?? 0), 'the Brig’s plate under the Frigate’s');
+  assert.equal(layout.top, 240, 'the column’s top given back');
+});
+
 test('its hull’s losses read as a foe’s: it starts whole at its bar, a bite holds a pale strip, falls and flashes', () => {
   const hulls = new HullLosses();
   const plate = (share: number): PlacedBar => ({

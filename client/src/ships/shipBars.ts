@@ -21,6 +21,8 @@ const FRIENDLY = 0;
 /** The ranks by their numbers, 1 to 5. */
 export const RANKS = ['Minor', 'Major', 'Elite', 'Miniboss', 'Boss'] as const;
 const BOSS = 5;
+/** The gap under a Boss's plate before the plates over the ships, CSS pixels. */
+const BOSS_GAP = 8;
 /** A ship's plate over it and a Boss's across the top: a foe's over its head and the boss bar, size for size. */
 const { overhead: PLATE, boss: BOSS_PLATE } = PLATES;
 /** How far over its waterline the Sloop's bar stands, metres: over its masthead. */
@@ -145,10 +147,13 @@ export function placeShipBars(
   });
   const bossWidth = Math.min(BOSS_PLATE.width, BOSS_PLATE.share * width);
   const bosses = bars.filter((bar) => bar.rank >= BOSS);
+  // A Boss's plate heads the plates' column, under the compass or what stands under it (at sea the fight's card), and
+  // the others keep under it.
+  const bossTop = Math.max(BOSS_PLATE.top, layout.top);
   const placedBosses = bosses.map((bar, index) => ({
     ...shown(bar),
     left: (width - bossWidth) / 2,
-    top: BOSS_PLATE.top + index * (BOSS_PLATE.height + BOSS_PLATE.top),
+    top: bossTop + index * (BOSS_PLATE.height + BOSS_PLATE.top),
     width: bossWidth,
     height: BOSS_PLATE.height,
     bar: BOSS_PLATE.bar,
@@ -158,10 +163,13 @@ export function placeShipBars(
     const spot = bar.rank < BOSS ? project(bar.over) : null;
     return spot ? [{ bar, ...spot }] : [];
   });
+  const top = layout.top;
+  layout.top = bosses.length > 0 ? bossTop + bosses.length * (BOSS_PLATE.height + BOSS_GAP) : top;
   const laid = layout.lay(
     spots.map(({ bar, x, y, depth }) => ({ key: bar.key, x, y, depth, width: PLATE.width, height: PLATE.height })),
     seconds,
   );
+  layout.top = top;
   const overheads = spots
     .map(({ bar, x, y }) => ({ bar, x, y, place: laid.get(bar.key) ?? { lift: 0, front: 0 } }))
     .sort((first, second) => second.place.front - first.place.front)

@@ -176,11 +176,13 @@ const weekWords = (dungeon: WeekDungeon): string =>
     .filter(Boolean)
     .join(' ');
 
-/** The sea strike's row: the water its flagship stands in until the day turns, the time the day's reset shows. */
+/** The sea strike's row: the water its flagship stands in until the day turns, shown, the time the day's reset
+ *  shows. */
 function strikeRows(water: string | undefined): Timer[] {
   if (!water) return [];
-  const words = `Captain Brannoc Thule’s Frigate stands in ${water} until the day turns, marked on the sea’s map. Up to four ships fight it. Its chest pays once a day, the week’s first more.`;
-  return [{ id: 'sea-strike', icon: 'sea', name: 'Sea strike: the Tithe’s flagship', lines: [], words }];
+  const said = `Captain Brannoc Thule’s Frigate stands in ${water} until the day turns, marked on the sea’s map. Up to four ships fight it. Its chest pays once a day, the week’s first more.`;
+  const where: Mark = { drawn: [words(water, 1, INK.faint)], words: said, boxed: true };
+  return [{ id: 'sea-strike', icon: 'sea', name: 'Sea strike: the Tithe’s flagship', lines: [[where]], words: said }];
 }
 
 /** The panel's groups, from the rules' word on the day and the week. */
