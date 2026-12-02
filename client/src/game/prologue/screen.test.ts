@@ -215,7 +215,7 @@ test("on a phone held sideways a prompt's words keep between the stick's ring an
         assert.ok(clear, `${handed ? 'left-handed' : 'right-handed'} at ${size}: ${from}..${to}`);
       }
       // Its room is the keep's own, not more: the words wrap no sooner than they must.
-      const kept = laid.find((each) => Array.isArray(each.node.padding))?.node.padding as number[];
+      const kept = laid.find((each) => Array.isArray(each.node.padding))?.node.padding as readonly number[];
       // The keep by the ring is its padding: from the left edge right-handed, from the right edge left-handed.
       const [near, edge] = handed ? [width - kept[1]!, ringSide - 8 / size] : [kept[3]!, ringSide + 8 / size];
       assert.ok(Math.abs(near - edge) <= 1, `the keep by the ring at ${size}: ${near}, not ${edge}`);
