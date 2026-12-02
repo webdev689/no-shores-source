@@ -84,6 +84,7 @@ export const PART_SURFACES: Readonly<Partial<Record<string, SurfaceName>>> = {
   plank: 'timber',
   rope: 'rope',
   iron: 'iron',
+  gold: 'gilt',
   stone: 'dressed',
   stoneAlt: 'dressed',
   moss: 'grass',
