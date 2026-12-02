@@ -66,3 +66,30 @@ their states show in [[Buffs and Debuffs Show in Full Detail]]. Builds on
 [[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]] and
 [[Atheric Gear Plays Like Destiny's Exotics, and Every Model Is Worn]]. How the Crafts fight is in [[Combat]], and
 where they show in [[Gear]] and [[Interface]].
+
+## Claude's calls
+
+The details the owner left open, as Claude built them ([[Recording a Decision]]). Each is the owner's to change.
+
+| Choice | Chosen | Why |
+|---|---|---|
+| Whose Crafts | A player's weapons alone: a foe or a companion wears no gear, so has none | As the tiers and the perks are a player's own |
+| The words in the game | The table's words, each ending in a full stop; Agile's and Crescendo's semicolon a full stop | The game's words keep a sentence to 25 words; no word or number changes |
+| "In a row on the same foe" (Flurry, Crossing Blades, Crescendo) | Counted as Exposing Strikes counts its row: a swing landing (struck, blocked or through a guard) carries it on; one the foe parries or dodges, or one landing on other foes alone, begins it again; a sweep that strikes it beside others keeps it; a swing landing on no one leaves it | The game's one count of a row already |
+| A blow blocked (Rebuke, Bastion) | Any foe's blow the guard blocks, a shot behind a shield too; not a parry | As Coral Guard counts a block |
+| Rebuke's "next swing within 1.5 s" | The next swing begun within 1.5 s of the block strikes 15% harder, each foe its sweep strikes; the next swing spends the block, in time or not | The swing as it begins is what the player times |
+| Bastion at none | The 15 Grace wears the foe as a blow that lands would: none while it is immune after a fell, and Felled when none is left | Grace at none is a fell everywhere else |
+| Agile's row | Swings that land on any foe; a swing that lands on none begins it again; "a second without a swing" is a second from one swing's end to the next one's start | Its words name no foe; a second idle, not a second from swing to swing |
+| Agile's reach | Further for the swing's sweep alone: not its lock's steering, nor what it breaks | The blows are what reach further |
+| Concuss's "stuns it in place" | A Charge, the game's stun: it waits out the fell, then holds the foe still for its own time by rank (2 s a Minor, 0.4 s a Boss) | The existing status that holds a fighter still |
+| Stopping Power's "stuns the foe briefly" | A Charge, for its own time by rank, on an aimed shot (one from the draw) that lands, a blocked one too | As Concuss; "lands" as the game counts a landing |
+| Long Arm's 2 m | Past 2 m feet to feet across the ground, as reach is measured | Reach's own measure |
+| Cleave's "strikes two or more foes" | Two or more foes the swing reaches, whatever each comes to | The blow is struck before any is judged |
+| Broad Guard and the parry | Its parry reads as wide as its guard, 80° each side, as a shield's does; its chip and Grace stay a blade's | The tiers decision has a parry as wide as a blade's or a shield's guard |
+| Crescendo's reset | A crit on the foe, a swing on it that does not land, or 2 s from one swing's end to the next one's start begins it again; any crit counts, a Crit status's too | Its words: "a critical hit, or 2 s without a swing" |
+| The rolls (Crescendo, Full Draw) | A hash of numbers the room and the player's browser both hold: Crescendo the player's number, the foe's and the player's swings so far; Full Draw the player's number and the arrow's own as it leaves | The same everywhere the rules run, no clock or seed |
+| Full Draw's "fully drawn" | An arrow loosed at the draw's whole power, rolled as it leaves | The draw is the bow's own Reload speed's second |
+| Heavy Bolt's Grace | A bolt that lands takes three times the Grace; what a guard pays stays | As Hammering and Weighted take Grace |
+| Quickdraw's "switching to it" | Taking the pistolet up from other arms (the Melee loadout, or none drawn), not as the player arrives holding it; the next shot spends it, landing or not | "First shot after" one switch |
+| Volley's "few seconds" | Expose, 15% more taken from everyone, for its own 6 s; "hit" as the game counts a landing | The existing status that says exactly that |
+| A Craft beside a perk that does the same | They multiply, as any two trims do: Breakthrough's twice with Keen Edge's half again lets three times through | A perk stacks with a Craft, as the perk decision has it |

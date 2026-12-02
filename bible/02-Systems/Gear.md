@@ -38,6 +38,8 @@ code:
   - crates/gear/src/character.rs#Character
   - crates/gear/src/old_hands.rs#read
   - crates/gear/src/kinds.rs#Kind
+  - crates/room/src/crafts.rs#CraftCounts
+  - crates/gear/src/catalogue.rs#craft_of
   - crates/room/src/power.rs#loadout_arms
   - crates/room/src/power.rs#arms_allowed
   - crates/gear/src/catalogue.rs#trait_fits
@@ -121,13 +123,14 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   browser agree. Its content is authored in `content/gear/` and built into it: the traits, the named items, the
   islands' resources, each armour and weapon kind's word and a ship's rolled modules' names. The catalogue is checked
   whole by a test: every trait a named item offers exists, sits in the right kind of column and fits the item; no item
-  offers a trait twice; each signature and each intrinsic belongs to one Atheric, and every Atheric weapon has an
-  intrinsic; every kind of loadout has a named Legendary; every slot has a named Legendary; every armour
-  and weapon kind has its word; every rolled pool holds enough traits for a Legendary; every faction perk is a perk of a
-  faction the factions' file holds, and each faction's armour piece and weapon writes no traits and has one of its
-  faction's perks that fits it; every Breach perk is a perk and no faction's, and every armour and weapon kind has as
-  many of them as its widest piece has perk nodes in all; only an Atheric is given its own way, and the one the Steward
-  gives is written the Breach's, as no other piece is.
+  offers a trait twice; each signature, Atheric weapon's own Craft and Atheric module's intrinsic belongs to one
+  Atheric, every Atheric weapon has a Craft of its own and every Atheric module an intrinsic, and every weapon kind has
+  one Craft of its own ("Crafts"); every kind of loadout has a named Legendary; every slot has a named Legendary; every
+  armour and weapon kind has its word; every rolled pool holds enough traits for a Legendary; every faction perk is a
+  perk of a faction the factions' file holds, and each faction's armour piece and weapon writes no traits and has one of
+  its faction's perks that fits it; every Breach perk is a perk and no faction's, and every armour and weapon kind has
+  as many of them as its widest piece has perk nodes in all; only an Atheric is given its own way, and the one the
+  Steward gives is written the Breach's, as no other piece is.
 - **An item** is a kind (a Melee or a Ranged loadout, four armour pieces, the cloak, or one of a ship's four modules,
   [[Ship Power]]), a rarity, a level (1 to 20; a
   Legendary or Atheric is 20), its XP and the nodes bought and chosen. A faction's armour or weapon keeps the traits it
@@ -144,7 +147,8 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   catalogue no longer holds, or holds in another column (Double Shotted, a perk become a finish), offers in its place
   the perk it merged into where that fits it, else the first plain perk of its column's pool it lacks, bought and
   chosen as it was; with none left but perks that give and take, the first of those, its node given back
-  (`old_hands::unfit`). A named item of another rarity than its entry keeps its traits and takes no intrinsic.
+  (`old_hands::unfit`). A named item of another rarity than its entry keeps its traits and takes no Atheric's own
+  Craft or intrinsic: a weapon of it takes its kind's Craft.
 - **Where it is worn.** Each kind in its one slot: a Melee loadout for Melee, a Ranged one for Ranged, each armour
   piece and the cloak its own ("Loadouts", below). A player wears an item only at its level or above, and one Atheric
   in the loadouts and one in the armour at a time.
@@ -282,7 +286,8 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   crossbow, a thunderlock). Any item's body numbers, which armour shows: the Grace mended a second resting, what a
   perfect dodge mends, the Grace held before a fell and a healing charge's share; a weapon's with its finish's trims
   while it is drawn. The browser asks them of the room's module (`fighter_item_stats`), as it predicts the player's
-  fighter; an Atheric's intrinsic counts only at its catalogue entry's rarity, as the room counts it.
+  fighter; a weapon's Craft counts in them, an Atheric's own only at its catalogue entry's rarity, as the room counts
+  it.
 - **Items as themselves.** A Boss's kill always leaves each player who struck it an item, not sealed, and a Miniboss's
   35 times in 100, each beside its Vestige and by a roll of its own, raised by the tier as the Vestige is
   (`vestige::found_items`, `loot_kill`). It is made as a Vestige of its rank's colours, opened, would make it, for any
@@ -400,7 +405,7 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
 - **Perks.** A trait fits `melee`, `ranged`, `weapon` (either loadout), `armour` or `shield`; a faction's own perk
   fits only its faction's pieces ("Verbs", "The factions' perks"). A shield's block perks
   fit only the loadouts with a shield: Bulwark is rolled onto no other piece, and Coral Guard is The Reefwall's
-  intrinsic. A worn piece gives a trait only where a roll could offer it (`gear::catalogue::trait_fits`). A node bought
+  own Craft. A worn piece gives a trait only where a roll could offer it (`gear::catalogue::trait_fits`). A node bought
   on a kept piece whose trait does not fit it, such as armour with Bulwark, is given back once as the character is read,
   for the Aurem and materials it cost, and a choice of it cleared (`gear::old_hands::unfit`).
 - **Named pieces.** One Legendary for each kind, in the harbour town's voice: Seawall the Sword & Shield, Tidegate the
@@ -486,14 +491,67 @@ player while they are in it (`room::perks`). A blow lands when it strikes, is bl
 - **The pools.** With the verbs and the perks that give and take, a Melee loadout is offered among 6 handling traits,
   7 finishes and 8 perks (9 with a shield), a Ranged one among 6, 7 and 6; armour among its 6 perks.
 
+## Crafts
+
+[[Every Weapon Type Has a Craft, and an Atheric's Own Replaces It]]; Claude's calls are in its table.
+
+- **Every weapon has its kind's Craft,** an effect always on whatever its rarity: a trait in the `craft` column of
+  `content/gear/traits.json` fitting its kind (`Catalogue::craft_of`), never a node. An Atheric weapon's own Craft
+  (`craft` in `items.json`, a Craft fitting that Atheric alone) stands in its kind's place ("Atherics").
+  `Item::active_traits` gives it first, so it counts as a perk of the loadout it is worn in does, while that loadout
+  is drawn (`perk_on`, `has_drawn_trait`): a player's alone, as a foe or a companion wears no gear. The item's page
+  and card name it first, "Craft: always on" ([[Menu]]).
+- **The eighteen**, as the room plays them:
+  - Rebuke, the Sword & Shield: a foe's blow the guard blocks, a shot behind the shield too, readies the next swing;
+    begun within 1.5 s of the block, each blow of it strikes 15% harder. The next swing spends it, in time or not.
+  - Duelist, the Dagger & Shield: a riposte is a crit.
+  - Bastion, the Mace & Shield: a foe's blow the guard blocks takes 15 of the foe's Grace, as a blow landing on it
+    would wear it: none while it is immune after a fell, and Felled, told as a stagger, when none is left.
+  - Flurry, the Double Daggers: every third swing in a row on one foe is a crit, the row counted as Exposing Strikes
+    counts its own ("Verbs"). Crossing Blades, the Double Swords: every second strikes 15% harder, by the same row.
+  - Hammering, the Double Mace: its blows take 30% more Grace.
+  - Agile, the Sword: each swing in a row that lands on any foe reaches 0.1 m further than the last, to 0.5 m after
+    five; a swing that lands on none, or one begun a second or more after the last swing's end, begins it again. The
+    sweep reaches further (`strike::struck`'s `further`), not the lock's steering nor what a swing breaks.
+  - Concuss, the Mace: a swing that fells a foe, landing or through its guard, Charges it: the Charge waits out the
+    fell, then holds it still for the Charge's own time by its rank ([[Combat]], "Statuses").
+  - Breakthrough, the Flail: a foe's guard lets twice as much of its blows through.
+  - Long Arm, the Staff: a swing landing on a foe more than 2 m off, feet to feet across the ground, strikes 20%
+    harder.
+  - Cleave, the Great Axe: a swing whose sweep reaches two or more foes strikes each 20% harder, whatever each comes
+    to.
+  - Broad Guard, the Greatsword: its guard covers a shield's 80 degrees either side, and its parry reads as wide; it
+    lets a blade's fifth through, for a blade's Grace.
+  - Crescendo, the Warhammer: each swing landed in a row on one foe adds 15% to the chance that the next on it crits;
+    a crit, a swing on it that does not land, or 2 s from one swing's end to the next one's start begins its row again.
+  - Full Draw, the Bow: an arrow loosed at its draw's whole power (`shots::fully_drawn`) is a crit half the time,
+    rolled as it leaves and kept with it as it flies.
+  - Heavy Bolt, the Crossbow: a bolt that lands takes three times the Grace; what it costs a guard stays.
+  - Quickdraw, the Pistolet: the first shot after taking the pistolet up from other arms (the Melee loadout, or none
+    drawn; not as the player arrives holding it) strikes 50% harder; the next shot spends it, landing or not.
+  - Volley, the Double Pistolet: a pair whose right and left shots both land on one foe Exposes it.
+  - Stopping Power, the Thunderlock: an aimed shot that lands Charges the foe, for the Charge's own time by its rank.
+- **Where they play.** What a trim can hold is in the trim, which the browser predicts (`perks::trim_by`): Hammering
+  (`grace_given`), Breakthrough (`guard_through`, multiplying Keen Edge's as any two trims do) and Broad Guard
+  (`guard_arc`, the least arc a guard covers). The rest is the room's alone, as the verbs are (`room::crafts`); what it
+  counts (Rebuke's block, Agile's swings, Crescendo's rows, Quickdraw's shot, Volley's right shot) is kept for each
+  player while they are in the room (`CraftCounts`), and Flurry and Crossing Blades read Exposing Strikes' rows. A
+  player's browser foresees a swing's hit without a Craft's crit or Agile's reach: the room's word on those is told as
+  any blow's.
+- **Chances.** Crescendo and Full Draw roll with `combat::roll`, a hash of numbers the room and the player's browser
+  both hold, so a roll comes out the same wherever it is taken: Crescendo's of the player's number, the foe's and the
+  player's swings so far, Full Draw's of the player's number and the arrow's own as it leaves. No clock or seed enters
+  it.
+
 ## Atherics
 
 [[Atheric Gear Plays Like Destiny's Exotics, and Every Model Is Worn]], in [[The Perk Pass as Claude Shapes It]]'s
 shape.
 
-- **Two perks of its own.** An Atheric weapon has an intrinsic, on whenever it is worn, and its own node, bought for
-  1,000 Aurem and 1 Essence in the column the Atheric has for it. Its other columns offer what a Legendary's do. Its
-  page shows the intrinsic at its head, apart from the nodes ([[Interface]]).
+- **Two perks of its own.** An Atheric weapon has a Craft of its own, on whenever it is worn, in place of its kind's
+  ("Crafts"), and its own node, bought for 1,000 Aurem and 1 Essence in the column the Atheric has for it. Its other
+  columns offer what a Legendary's do. Its page shows the Craft at its head, apart from the nodes ([[Menu]]). An
+  Atheric module's always-on perk is its intrinsic ([[Ship Power]]).
 - **Homes**
   ([[Each Atheric Has One Home, Seven Come From Quests, the Hard Breach Gets Its Own, and the Compendium Gives Them Back]]).
   Each Atheric drops only from its home (`source` in `content/gear/items.json`), and where a home has none of a

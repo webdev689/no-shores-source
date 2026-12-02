@@ -9,6 +9,8 @@ code:
   - crates/combat/src/judge.rs#suffer
   - crates/combat/src/lock.rs#hold
   - crates/combat/src/strike.rs#struck
+  - crates/combat/src/lib.rs#roll
+  - crates/combat/src/trim.rs#Trim
   - crates/combat/src/shapes.rs#Telegraph
   - crates/combat/src/shots.rs#fly
   - crates/combat/src/arms.rs#arms_of
@@ -102,7 +104,8 @@ table says, and bare fists reach 1.0 m for everyone ([[A Player's Melee Weapon R
   further, in a narrow arc; down chops, heavier on Grace and half again on a guard; left and right sweep the widest arc;
   the diagonals slash between. A blow strikes every fighter of another side within its reach and arc (close in, almost
   any way it faces), near the striker's height, with no block between them, each taking the whole blow; the soft lock's
-  target first, then the nearest.
+  target first, then the nearest. The host may ask a sweep to reach further than its stroke (`strike::struck`'s
+  `further`): the room does for a Sword's Agile ([[Gear]], "Crafts").
 - **Grace.** After Sekiro's Posture: what blows wear down and a rest mends. A player's is 100, a foe's its type's
   ([[Foes]]). A blow blocked takes its weight against a guard (a weapon's weight times ten, by its stroke's guard
   share: a chop's half again; a shield pays six tenths of it); a blow that lands takes its weight against Grace (the
@@ -125,7 +128,8 @@ table says, and bare fists reach 1.0 m for everyone ([[A Player's Melee Weapon R
   window the guard blocks: a blade's guard covers 60 degrees either side, a shield's 80; a blade lets a fifth of the
   blow through, a shield a twentieth; the guard pays the blow's weight in Grace (a shield six tenths of it); a
   player's guard is their loadout's Mitigation instead (above), its parry still as wide as a blade's or a shield's
-  whatever its Mitigation, and a blow it cannot pay for breaks it: the fighter is
+  whatever its Mitigation, its arc as wide as its trim says at least, and a blow it cannot pay for breaks it: the
+  fighter is
   Felled, half the blow through. Guarding, a fighter moves at under half its pace. Iron blows and shots are never
   parried, iron blows never blocked, and shots blocked only by a shield.
 - **The dodge.** A press dodges: a low, fast hop (3 m/s up, 10 m/s along) the way the keys point, or straight back with
@@ -170,8 +174,10 @@ table says, and bare fists reach 1.0 m for everyone ([[A Player's Melee Weapon R
   drawn, and Veiled) and what a guard's blow takes; how fast Grace mends, and again below half health; a reload's time,
   a bow's draw to full power and the pace kept while aiming; what its blows do (a riposte, a counter, an aimed shot,
   the Grace they take, what a guard lets through and pays, how long a fell they cause lasts); how blows land on it (the
-  Grace they take, and again with a weapon drawn; from behind; telegraphed, through a guard as well); and the Grace it
-  is given back, which the room adds (a blow of its that lands, a kill, a parry, a block). Nothing trimmed is these
+  Grace they take, and again with a weapon drawn; from behind; telegraphed, through a guard as well); the Grace it is
+  given back, which the room adds (a blow of its that lands, a kill, a parry, a block); and the least arc its raised
+  guard covers either side, its parry reading as wide (the Greatsword's Broad Guard: a shield's 80 degrees; [[Gear]],
+  "Crafts"). Nothing trimmed is these
   numbers; a foe's never are. A riposte is the stagger's own answer: the stagger's extra harm, and a striker's trim on a
   staggered foe, never count in it. A snapshot leaves the trim out of each fighter; the room sends a player theirs with
   their gear, and their browser puts it back before it predicts them. A fighter stood again after death keeps its trim.
@@ -309,7 +315,12 @@ gives every one through one door, `Room::give`, for the status's own time unless
 - **The weapons' perks** give them through it too, as a player's blow lands on a foe or the foe falls ([[Gear]],
   "Verbs"): Expose from Exposing Strikes and Marked Shot, Charge from Thunderclap and Shocking Rounds, Crit from Keen
   Eye; Exploit makes a swing on an Exposed foe strike 25% harder. Each is the perk of the loadout the blow came from,
-  never of a spell. None is in the trim: a browser sees them only as the room sends its player's statuses.
+  never of a spell. None is in the trim: a browser sees them only as the room sends its player's statuses. So do the
+  weapons' Crafts ([[Gear]], "Crafts"): Charge from Concuss and Stopping Power, Expose from Volley; Duelist,
+  Flurry, Crescendo and Full Draw mark a blow a crit as it is struck or loosed.
+- **A chance the rules take** comes from `combat::roll`: a hash of numbers the room and a browser both hold (fighters'
+  numbers, a count of swings, a shot's own numbers), never a clock or a seed, so it comes out the same wherever the
+  rules run. Crescendo's and Full Draw's are the only ones.
 - **On the wire.** A player's statuses travel in their fighter's numbers, after its action's: their browser predicts
   its own from them, and another browser reads a player's veil there. A foe's Expose, its Charge and the immunity after
   it cross with the foe ([[Server]]). Foes' plates and the player's vitals show them ([[Interface]]), and the

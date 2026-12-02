@@ -198,7 +198,8 @@ never while a press is held. Each press is an ask the room answers.
 - **The card.** An item's name (its set's and its kind's, "Portwatch Helm", or a named piece's own; [[Gear]],
   "Names") on its rarity's band, its kind, pips and element; its picture in a sunk well (its initials while there is
   none) beside its main number large and its lines (level, Prestige, where it was earned); its fight numbers as rows
-  ("The stats", below); its chosen traits, each its glyph and its short line, a cost's in the colour of a loss under it
+  ("The stats", below); a weapon's Craft or a module's intrinsic, then its chosen traits, each its glyph (an Atheric's
+  own node's for the first) and its short line, a cost's in the colour of a loss under it
   ([[A Hover Card's Perks Are Their Icon and a Short Line, and Plain Text's Growth Is a Square]]); its words. A carried
   piece's card, a ware's, a vault cell's and a letter's are set beside the piece worn in its own slot, a module's beside
   the module fitted, a horse's beside none (`wornFor`): the main number's change and each row's in green or red, and
@@ -233,9 +234,10 @@ never while a press is held. Each press is an ask the room answers.
   fading to the right over a rule of it. Under it, at the left, its words, upright and faint, over a rule; Attack or
   Defense large with its element's glyph and its Prestige under it, level with the middle of its rows beside it, or
   over them where the column has less than 340 px across beside the number for them (480 at the larger words); the
-  node grid, "Hold, Buy" and "Click, Choose" over it; and its perks (an Atheric's two first: its
-  intrinsic, marked always on, and its own node's perk, marked and dimmed until it is chosen, never listed twice; a
-  perk that gives and takes with its cost on a line of its own in the colour of a loss). That column is half the page
+  node grid, "Hold, Buy" and "Click, Choose" over it; and its perks (first a weapon's Craft, its kind's or an
+  Atheric's own, marked "Craft: always on", or an Atheric module's intrinsic, marked "Intrinsic: always on"; beside it
+  an Atheric's own node's perk, marked and dimmed until it is chosen, never listed twice; a perk that gives and takes
+  with its cost on a line of its own in the colour of a loss; [[Gear]], "Crafts"). That column is half the page
   across, 460 to 600 px (780 at the larger words), and scrolls, its foot fading into the page. At the right the item
   drawn large on a lit floor, as large as its place lets it stand whole, up to 760 px. Each node is a square tile of
   the kit's stone with its kind's glyph (an Atheric's own a square with square rays), never a circle: sunk while
