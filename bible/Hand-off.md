@@ -19,8 +19,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - Draft #114 The gear message carries the pledge once
 - Draft #335 World 2.0 grows every town with its own buildings, and Daggerfall's town blocks go
 - Draft #345 Reddit setup: AutoModerator's rules are written one at a time when Reddit refuses the page
-- Draft #348 The three Animas roam with their casters: Tempest hovers and aims, the Sunwell walks, the Shadow Lashes
-  crack
+- #348 The three Animas roam with their casters: Tempest hovers and aims, the Sunwell walks, the Shadow Lashes crack
 - #349 Record how a phone plays: a thumb stick, a tap to swing and a swipe to dodge
 - #351 Record the owner's weapon stat tiers and their 72 picks
 
@@ -68,6 +67,11 @@ Sessions test offline and picture headless. Headless Chromium can lose the game'
 the cores, and SwiftShader is too slow to show the world, so these wait on a real GPU, an ear or a hand. Nothing is
 yet played by hand or with other players in a deployed room.
 
+- **The roaming Animas** (#348): each was cast and pictured headless on the Test Ground, in third and first person
+  (Tempest's ring, storm and aimed hand; the call's raised hands in the falling fire, the sun and the ring; the lashes
+  at rest, a crack flung back and landing), with the cast standing in for the forge's moves; the moves are published
+  since, and pictured only as the forge renders them. Left for a real GPU and a hand: the moves in play, the orbs
+  turning after the aim, the hover's lift over stairs and slopes, and the ring walking with the caster.
 - **The intro (#347)**: the sea of cloud under first light and the black held over Saltmere until its town stands,
   the logo over it, on a real GPU and a first load (pictured headless only: the skip's title over the built town, the
   cloud at 3.2 s); the white held a second more and the glide lifting from black where a slow load reaches the cloud's
@@ -192,6 +196,8 @@ yet played by hand or with other players in a deployed room.
 
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
+- **A whip's crack for the Shadow Lashes** (#348): each crack plays the raven bolt's quick dark cast until a sound of
+  its own is picked from the sound sheet.
 - **Making the repository private**, asked and not decided: the repository is public. GitHub Actions is free only for
   public repositories, and a private one's monthly allowance ($12 of compute on Free, $18 on Pro, about 2,000 to 3,000
   minutes) is some half a day of this repository's runs (1,511 runs in the week to 30 November); the GitHub Pages copy
@@ -272,6 +278,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **Left by #348**: the Test Ground works out every player's drawn hands each frame (`figureShown`), where the game
+  does only for a player an Anima holds; its `testgroundMain.ts` is near the line cap.
 - **Left by the intro and the audits (#347)**, each traced in #347's description: measured at the hub on foot (20 s),
   the fires' part generation (`fireParts`, some 220 MB, now the largest site), the drawn interface's layout each frame
   (`drawLaid` and its kin, about 150 MB), figure and terrain `prepare` (43 MB), fighter views, townsfolk cards, the

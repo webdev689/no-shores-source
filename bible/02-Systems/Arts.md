@@ -309,7 +309,7 @@ The numbers are an Art's at level 5.
   cracked out as its blow lands, followed through), on the move its twin; at rest the figure runs and stands as it
   would, empty-handed. Where the forge's moves are not yet drawn, the cast's thrust stands for the hover and its
   throw for a crack, and the storm and a crack's lash then leave the left hand the cast thrusts out, its right fist
-  balancing at the hip; the forge's own moves, once published, their own hand. Another player's figure shows the move
+  balancing at the hip; the forge's own moves, their own hand. Another player's figure shows the move
   their page sends, lifted by their status on every page and facing their aim aloft, their weapon put away while an
   Anima holds them. Whatever is drawn on or from a hovering player is lifted with them: their plate, Quicken's bolts,
   Arc Lash, a Linked beam and its motes. A crack is heard as the lash's own crack, never the weapon's swing, and draws
@@ -454,8 +454,6 @@ The numbers are an Art's at level 5.
 - A spell's pictures stand upright, as the figures do: seen from straight above they are thin.
 - The hover is drawn, not flown: the body walks the ground beneath, so it crosses no gap a walker cannot, and a foe's
   blow aimed at the ground's height still reaches it.
-- The forge's own Anima moves are not published yet: until they are, the figure plays the cast, and the storm and the
-  lashes are drawn from the cast's measured hands.
 - The hover's thrust plays on the orbs the room sends, so on the player's own screen it comes a round trip after the
   orb leaves.
 - A stalled link holds the player's own figure aloft past its Tempest, as it holds the player standing, until the room
