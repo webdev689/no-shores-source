@@ -36,6 +36,7 @@ export async function landOn(
     return;
   }
   const dungeon = seaDungeonRoom(landing.name) !== null;
-  if (landed === 0) landing.letGo(player, 1008, 'your ship does not lie at this island');
+  const where = landing.name.startsWith('sea-derelict-') ? 'by this derelict' : 'at this island';
+  if (landed === 0) landing.letGo(player, 1008, `your ship does not lie ${where}`);
   else if (dungeon) landing.letGo(player, AGAIN, 'the sea did not answer');
 }
