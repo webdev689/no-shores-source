@@ -114,9 +114,10 @@ export function stickHome(width: number, height: number, left: boolean = PHONE.l
   return { x: left ? width - inset : inset, y: height - inset - (height >= width ? 24 : 0) };
 }
 
-/** A finger the interface took (a drawn button's, `TouchPad.taken`): where it is, and whether it went down since the
- *  last frame's read. */
+/** A finger the interface took (a drawn button's, `TouchPad.taken`): its id, where it is, and whether it went down
+ *  since the last frame's read. */
 export interface Taken {
+  readonly id: number;
   readonly x: number;
   readonly y: number;
   readonly fresh: boolean;
@@ -237,7 +238,7 @@ export class TouchPad {
     if (!finger) return;
     this.move(id, x, y, now);
     this.fingers.delete(id);
-    if (finger.kind === 'taken' && finger.fresh) this.takenLifted.push({ x, y, fresh: true });
+    if (finger.kind === 'taken' && finger.fresh) this.takenLifted.push({ id, x, y, fresh: true });
     // Either pinching finger lifted ends the pinch.
     if (this.pinch?.id === id || (finger.kind === 'gesture' && this.pinch)) this.pinch = null;
     if (finger.kind !== 'gesture' || finger.pinched) return;
@@ -268,18 +269,11 @@ export class TouchPad {
     return this.fingers.get(id)?.kind ?? null;
   }
 
-  /** The fingers the interface took, each by its id where it is now: the sea's drawn buttons are held by them
-   *  (`FingerPresses`). */
-  others(): readonly (Spot & { readonly id: number })[] {
-    return [...this.fingers].flatMap(([id, finger]) =>
-      finger.kind === 'taken' ? [{ id, x: finger.x, y: finger.y }] : [],
-    );
-  }
-
-  /** The fingers the interface took, where they are now: the drawn buttons they hold, read before each frame. */
+  /** The fingers the interface took, each by its id where it is now, and those lifted before a frame read them: the
+   *  drawn buttons they hold, read before each frame (`FingerPresses`). */
   taken(): readonly Taken[] {
-    const held = [...this.fingers.values()].flatMap((finger) =>
-      finger.kind === 'taken' ? [{ x: finger.x, y: finger.y, fresh: finger.fresh }] : [],
+    const held = [...this.fingers].flatMap(([id, finger]) =>
+      finger.kind === 'taken' ? [{ id, x: finger.x, y: finger.y, fresh: finger.fresh }] : [],
     );
     return [...held, ...this.takenLifted];
   }

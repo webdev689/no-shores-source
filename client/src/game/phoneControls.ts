@@ -2,10 +2,9 @@
 // where it waits); on foot the right thumb's arc (the Anima, the Tenets and the drink, each wearing what the Arts bar
 // and the vitals show, dimmed while unusable; riding, the boost; on a ledge or a wall, Let go and Kick off), presses
 // over the weapons' rows, and the top's buttons; fallen, Follow; under a failed trip's veil, Try again. What fingers
-// hold on them is read from the touches the interface took (`TouchPad.taken`), so a thumb on the stick and a finger on
-// a Tenet act together, and fed to the input as held controls (`Input.buttonsHeld`). A tap on the use prompt, or near
-// the thing it offers, uses it (`usable`).
-import { buzzFor } from '../combat/buzzes.ts';
+// hold on them is read from the touches the interface took (`TouchPad.taken`) by the one reader of every drawn button's
+// fingers (`FingerPresses`), so a thumb on the stick and a finger on a Tenet act together, and fed to the input as held
+// controls (`Input.buttonsHeld`). A tap on the use prompt, or near the thing it offers, uses it (`usable`).
 import type { PhoneArms } from '../combat/hud.ts';
 import { weaponRowId } from '../combat/weapons.ts';
 import { TONES } from '../plus/tones.ts';
@@ -28,6 +27,7 @@ import type { Child, Node, Picture } from '../ui/node.ts';
 import type { Interface } from '../ui/ui.ts';
 import { onScreen, type Shot } from './camera.ts';
 import { GestureMarks } from './phoneGestures.ts';
+import { FingerPresses } from './phoneSea.ts';
 import { PROMPT_ID } from './usePrompt.ts';
 
 /** How near a tap must land to the thing the use prompt offers, as the shot projects it, to use it, CSS pixels. */
@@ -213,6 +213,14 @@ export class PhoneControls {
   /** What the gesture finger's taps, swipes and holds leave drawn where they land, fed each frame. */
   readonly gestures = new GestureMarks();
 
+  /** `presses` reads the fingers on every drawn button, these and any other layer's that lays its own there (the
+   *  sea's, `PRESSES`). */
+  private readonly presses: FingerPresses;
+
+  constructor(presses: FingerPresses = new FingerPresses()) {
+    this.presses = presses;
+  }
+
   /** What the controls show and do this frame. */
   show(now: PhoneNow): void {
     this.now = now;
@@ -223,19 +231,11 @@ export class PhoneControls {
   held(taken: readonly Taken[]): ReadonlySet<Action> {
     const ui = this.ui;
     const held = new Set<Action>();
-    let pressed = false;
     if (!ui || !PHONE.on) return held;
-    for (const button of this.laid) {
-      const box = ui.boxOf(button.id);
-      const onIt = (finger: Taken) => {
-        const [x, y] = [finger.x * ui.inward, finger.y * ui.inward];
-        return !!box && x >= box.x && y >= box.y && x < box.x + box.width && y < box.y + box.height;
-      };
-      if (taken.some((finger) => (button.held || finger.fresh) && onIt(finger))) held.add(button.action);
-      if (taken.some((finger) => finger.fresh && onIt(finger))) pressed = true;
-    }
-    // A finger landing on a button buzzes under it.
-    if (pressed) buzzFor('button');
+    // Every drawn button's press, the sea's among them, is read here once a frame, before the input reads its own.
+    this.presses.frame(taken, (id) => ui.boxOf(id), ui.inward);
+    for (const button of this.laid)
+      if (button.held ? this.presses.isHeld(button.id) : this.presses.isPressed(button.id)) held.add(button.action);
     return held;
   }
 
@@ -264,7 +264,11 @@ export class PhoneControls {
     this.unit = unitOf(ui.inward);
     const least = TOP_BUTTON * this.unit;
     const children: Child[] = [];
-    const press = (id: string, action: Action, held = false) => (laid.push({ id, action, held }), id);
+    const press = (id: string, action: Action, held = false) => {
+      laid.push({ id, action, held });
+      this.presses.lay(id);
+      return id;
+    };
     if (now.retry)
       children.push({
         id: press('phone:retry', 'confirm'),

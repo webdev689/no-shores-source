@@ -117,14 +117,18 @@ test('a drag is read once a frame, up the screen positive', () => {
 
 test("a finger the interface takes is a drawn button's: fresh until a frame reads it, a quick tap still heard", () => {
   const pad = down(300, 700, 1, true);
-  assert.deepEqual(pad.taken(), [{ x: 300, y: 700, fresh: true }]);
+  assert.deepEqual(pad.taken(), [{ id: 1, x: 300, y: 700, fresh: true }]);
   assert.equal(pad.read(0.05).down, null, 'a taken finger is no gesture');
-  assert.deepEqual(pad.taken(), [{ x: 300, y: 700, fresh: false }], 'held on, it is no longer fresh');
+  assert.deepEqual(pad.taken(), [{ id: 1, x: 300, y: 700, fresh: false }], 'held on, it is no longer fresh');
   pad.lift(1, 300, 700, 0.1);
   assert.deepEqual(pad.taken(), [], 'lifted, it holds nothing');
   pad.press(2, 340, 760, 0.2, WIDTH, HEIGHT, true);
   pad.lift(2, 340, 760, 0.21);
-  assert.deepEqual(pad.taken(), [{ x: 340, y: 760, fresh: true }], 'down and up between two frames, still a press');
+  assert.deepEqual(
+    pad.taken(),
+    [{ id: 2, x: 340, y: 760, fresh: true }],
+    'down and up between two frames, still a press',
+  );
   pad.read(0.22);
   assert.deepEqual(pad.taken(), []);
 });

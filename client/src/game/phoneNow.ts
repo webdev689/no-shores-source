@@ -11,6 +11,7 @@ import type { Use } from './footGear.ts';
 import type { Hud } from './hud.ts';
 import { keepCamera, phoneChosen, pinchCamera } from './phoneChoices.ts';
 import { type PhoneNow, PhoneControls } from './phoneControls.ts';
+import { PRESSES } from './phoneSea.ts';
 import { PLAYED } from '../cinema/screen.ts';
 import { PHONE, phoneAsked, phoneFrame } from '../player/phone.ts';
 import { holdTouchesOn, playsAsPhone } from '../ui/page.ts';
@@ -85,7 +86,7 @@ export function startPhone(canvas: HTMLCanvasElement, stack: Stack, input: Input
   const [coarse, asked] = [matchMedia('(pointer: coarse)'), phoneAsked(location.search)];
   const viewed = () => phoneFrame(canvas.clientWidth, canvas.clientHeight, coarse.matches, asked);
   viewed();
-  const phone = new PhoneControls();
+  const phone = new PhoneControls(PRESSES);
   stack.add((drawn) => phone.node(drawn));
   const offers: FootOffers = { map: false, leave: false };
   let held = false;

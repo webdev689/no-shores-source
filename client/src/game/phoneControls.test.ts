@@ -7,6 +7,7 @@ import { PHONE } from '../player/phone.ts';
 import { TOP_BUTTON, clearOfStick } from '../player/phoneLayout.ts';
 import { inStickZone, stickHome } from '../player/touch.ts';
 import type { Node } from '../ui/node.ts';
+import type { Interface } from '../ui/ui.ts';
 import { onScreen, type Shot } from './camera.ts';
 import { NOTHING, PhoneControls, type PhoneNow, USE_REACH } from './phoneControls.ts';
 import { phoneCalmShot, phoneDeadShot, phoneFightShot, phoneUseShot } from './phoneShots.ts';
@@ -144,22 +145,29 @@ function footControls(width: number, height: number) {
     top: { map: true, chat: true, horse: true, leave: 0 },
   };
   phone.show(now);
-  const ui = laid(
-    (drawn) => ({ width: 'grow', height: 'grow', children: [fight.node(drawn), phone.node(drawn) ?? {}] }),
-    width,
-    height,
-  );
-  return { ui, phone, fight };
+  const build = (drawn: Interface): Node => ({
+    width: 'grow',
+    height: 'grow',
+    children: [fight.node(drawn), phone.node(drawn) ?? {}],
+  });
+  const ui = laid(build, width, height);
+  // The buttons laid again, as each frame of the game lays them before the next reads its fingers.
+  const relay = () => {
+    ui.frame({ width, height, scale: 1 }, [], 1 / 60);
+    ui.draw(build(ui));
+  };
+  return { ui, phone, fight, relay };
 }
 
 test('a finger on a Tenet casts it while a thumb walks the stick, and lets it go as it lifts', () =>
   onPhone(() => {
     const [width, height] = [390, 844];
-    const { ui, phone } = footControls(width, height);
+    const { ui, phone, relay } = footControls(width, height);
     const page = fingersOn(width, height, (x, y) => ui.takes(x, y));
     try {
       const { input, finger } = page;
       const frame = () => {
+        relay();
         input.buttonsHeld = phone.held(input.touch.taken());
         return input.frame();
       };
@@ -189,7 +197,7 @@ test('a finger on a Tenet casts it while a thumb walks the stick, and lets it go
 test("a tap on a weapon's row draws that loadout or puts the drawn one away; the top's buttons are heard as keys", () =>
   onPhone(() => {
     const [width, height] = [844, 390];
-    const { ui, phone, fight } = footControls(width, height);
+    const { ui, phone, fight, relay } = footControls(width, height);
     const page = fingersOn(width, height, (x, y) => ui.takes(x, y));
     try {
       const { input, finger } = page;
@@ -199,6 +207,7 @@ test("a tap on a weapon's row draws that loadout or puts the drawn one away; the
         const spot = middleOf(ui.boxOf(id));
         finger('pointerdown', 9, spot.x, spot.y);
         finger('pointerup', 9, spot.x, spot.y);
+        relay();
         input.buttonsHeld = phone.held(input.touch.taken());
         return input.frame();
       };

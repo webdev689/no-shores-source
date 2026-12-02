@@ -490,3 +490,42 @@ test('Settings shows the phone its own choices under Phone, kept, and told to th
   }));
 
 const PROMPT = 'hud:prompt';
+
+test("one reader presses every drawn button: a sea's button tapped between two frames, twice by one finger's id", () =>
+  onPhone(() => {
+    const presses = new FingerPresses();
+    const phone = new PhoneControls(presses);
+    phone.show({ ...NOTHING, where: 'fight' });
+    const pressed: string[] = [];
+    const build = (drawn: Interface) => ({
+      width: 'grow' as const,
+      height: 'grow' as const,
+      children: [
+        phone.node(drawn) ?? {},
+        thumbColumn(drawn, presses, [{ id: 'phone:burst', words: 'Burst', press: () => void pressed.push('burst') }]),
+      ],
+    });
+    const ui = laid(build, 390, 844);
+    const page = fingersOn(390, 844, (x, y) => ui.takes(x, y));
+    try {
+      const burst = middleOf(ui.boxOf('phone:burst'));
+      const frame = () => {
+        page.input.buttonsHeld = phone.held(page.input.touch.taken());
+        page.input.frame();
+        ui.frame({ width: 390, height: 844, scale: 1 }, [], 1 / 60);
+        ui.draw(build(ui));
+      };
+      const sent = buzzed(() => {
+        for (let tap = 0; tap < 2; tap++) {
+          page.finger('pointerdown', 5, burst.x, burst.y);
+          page.finger('pointerup', 5, burst.x, burst.y);
+          // One frame between the two taps: the first's finger still listed as it was lifted unread.
+          frame();
+        }
+      });
+      assert.deepEqual(pressed, ['burst', 'burst'], 'each quick tap bursts, the same id again a fresh press');
+      assert.deepEqual(sent, [BUZZ.button, BUZZ.button], 'and buzzes under it');
+    } finally {
+      page.done();
+    }
+  }));

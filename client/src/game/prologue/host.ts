@@ -15,7 +15,7 @@ import { beatNamed, prologuePlayed } from './beat.ts';
 import type { Epilogue } from './epilogue.ts';
 import { fightPointer } from './fightPointer.ts';
 import { fightHears } from '../seaPointer.ts';
-import { FingerPresses, phoneFightNode, TAKEN } from '../phoneSea.ts';
+import { phoneFightNode, PRESSES } from '../phoneSea.ts';
 import { PHONE } from '../../player/phone.ts';
 import { plainDressOf } from './look.ts';
 import { type Started, startStory, type StoryGame } from './storyStart.ts';
@@ -46,14 +46,12 @@ export class StoryHost {
     const fight = () => this.story?.prologue.fight ?? null;
     fightPointer(canvas, () => (covered() ? null : fight()), fight);
     // On a phone the story's sea fight has the sea's own buttons by the right thumb: hold fire, brace, burst, the shot.
-    const presses = new FingerPresses();
     stack.add((ui) => {
       const fought = fight();
       if (!PHONE.on) return null;
-      presses.frame(TAKEN.fingers(), (id) => ui.boxOf(id), ui.inward);
       return (
         fought &&
-        phoneFightNode(ui, presses, {
+        phoneFightNode(ui, PRESSES, {
           ...{ aiming: fought.aiming, load: fought.load, boardable: false },
           act: (id, down) => fought.act(id, down),
           board: () => undefined,

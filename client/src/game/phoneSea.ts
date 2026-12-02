@@ -32,12 +32,10 @@ const INSET = 12;
 const BUTTON_WIDE = 148;
 const BRASS = '#f3cf86';
 
-/** A finger the interface took, by its id, where it is now on the view (CSS px). */
-export type Finger = Spot & { readonly id: number };
-
-/** The fingers the interface took, as the page's touches keep them: put in place as the sea's pointer is heard
- *  (`seaPointer`). */
-export const TAKEN: { fingers: () => readonly Finger[] } = { fingers: () => [] };
+/** A finger the interface took, by its id, where it is now on the view (CSS px), and whether it went down since the
+ *  input last read the frame (`TouchPad.taken`), which tells a fresh press however soon the browser gives its id again;
+ *  without it, a finger is fresh while its id was not down at the last frame. */
+export type Finger = Spot & { readonly id: number; readonly fresh?: boolean };
 
 /** Where the course set stands on the picture last drawn at sea, CSS px, set each sea frame on a phone; none with no
  *  course set. */
@@ -45,7 +43,9 @@ export const COURSE: { at: Spot | null } = { at: null };
 
 /** The phone's buttons as the fingers on them press and hold them, read once a frame: a button is pressed as a finger
  *  lands on it and held while one stays on it. The interface hears one pointer, which a second finger's press moves,
- *  so a button held while the stick steers is told by its own finger. */
+ *  so a button held while the stick steers is told by its own finger. One reads every drawn button of the game's
+ *  (`PRESSES`): the foot's controls read it before the input reads the frame (`PhoneControls.held`), with the fingers
+ *  the interface took and those lifted before a frame read them, so a quick tap on any button is heard. */
 export class FingerPresses {
   private seen = new Set<number>();
   private laid: string[] = [];
@@ -74,7 +74,7 @@ export class FingerPresses {
           })
         : [];
       if (fingersOn.length > 0) this.held.add(id);
-      if (fingersOn.some((finger) => !this.seen.has(finger.id))) this.pressed.add(id);
+      if (fingersOn.some((finger) => finger.fresh ?? !this.seen.has(finger.id))) this.pressed.add(id);
     }
     for (const id of wasHeld) if (!this.held.has(id)) this.released.add(id);
     if (this.pressed.size > 0) buzzFor('button');
@@ -122,6 +122,9 @@ export class FingerPresses {
     return this.holding.has(id);
   }
 }
+
+/** The game's one reader of its drawn buttons' fingers, the foot's, the helm's and the sea fight's. */
+export const PRESSES = new FingerPresses();
 
 /** One of the phone's buttons: its words, and what its press does, or what holding it does as it goes down (`true`)
  *  and up (`false`). */
