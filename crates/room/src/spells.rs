@@ -273,7 +273,16 @@ impl Room {
         let blow = self.empower_as(
             blow,
             foe,
-            Some(Loosed { attack, element, trim: Trim::PLAIN, aimed: false, item: None, veiled: false, linked: false }),
+            Some(Loosed {
+                attack,
+                element,
+                trim: Trim::PLAIN,
+                aimed: false,
+                item: None,
+                veiled: false,
+                linked: false,
+                crit: false,
+            }),
         );
         // A dodge passes a spell whole: none of its harm, nor the status it would give.
         if matches!(self.judge_now(&blow, How::Spell, foe, &then, Some(hand)), Verdict::Dodged { .. }) {

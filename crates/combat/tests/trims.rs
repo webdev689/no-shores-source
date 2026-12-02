@@ -231,14 +231,39 @@ fn every_number_of_a_trim_crosses_to_its_own_place() {
     for (nth, number) in numbers.iter_mut().enumerate() {
         *number = 1.0 + 0.01 * (nth as f64 + 1.0);
     }
-    numbers[combat::trim::TRIM_FLOATS - 1] = 1.0;
+    // The kill's reload is a flag, before the guard's least arc.
+    numbers[combat::trim::TRIM_FLOATS - 2] = 1.0;
     let trim = Trim::from_floats(&numbers);
     assert_eq!(trim.to_floats(), numbers);
     assert!(trim.kill_reload);
+    assert_eq!(trim.guard_arc, numbers[combat::trim::TRIM_FLOATS - 1]);
 }
 
 #[test]
 fn a_fighter_seen_at_a_glance_reads_as_untrimmed() {
     let seen = Fighter::from_glance(&armed(Trim { dodge_grace: 1.5, ..Trim::PLAIN }).glance());
     assert_eq!(seen.trim, Trim::PLAIN);
+}
+
+#[test]
+fn a_trims_least_arc_widens_a_guard_and_its_parry_as_broad_guard_does() {
+    use combat::tiers::GUARD;
+    let greatsword = Arms { melee: WeaponClass::Greatsword, ranged: None, off_hand: OffHand::Empty };
+    let raised = |trim: Trim, window: u32| Fighter {
+        arms: greatsword,
+        trim,
+        action: Action::Guard { elapsed: 0, window },
+        ..player_at(0.0, 0.0)
+    };
+    // A blow from 70 degrees off its aim: past a Balanced guard's 60, within a shield's 80.
+    let aside = 70.0_f64.to_radians();
+    let from = Blow { from: [libm::sin(aside) * 1.5, -libm::cos(aside) * 1.5], ..blow(BlowKind::Swing(Stroke::Down)) };
+    let broad = Trim { guard_arc: GUARD[2].0, ..Trim::PLAIN };
+    assert!(matches!(judge(&from, &raised(Trim::PLAIN, 0)), Verdict::Hit { .. }), "a blade's guard misses it");
+    assert!(matches!(judge(&from, &raised(broad, 0)), Verdict::Blocked { .. }), "a shield's arc blocks it");
+    assert!(matches!(judge(&from, &raised(broad, 15)), Verdict::Parried), "and parries it, as a shield's guard does");
+    let (arc, through, share) = raised(broad, 0).guard();
+    assert_eq!((arc, through, share), (GUARD[2].0, GUARD[1].1, GUARD[1].2), "only the arc: a blade's chip and cost");
+    let crossed = Fighter::from_floats(&raised(broad, 0).to_floats());
+    assert_eq!(crossed.trim.guard_arc, GUARD[2].0, "and it crosses with its fighter");
 }

@@ -266,6 +266,7 @@ impl Room {
             self.perks_after(blow.striker, defender, &verdict, after.dead());
         }
         self.verbs_after(blow, defender, &verdict, after.dead());
+        self.crafts_after(blow, defender, &verdict, crit, (&before, &after));
         self.hollow_struck(blow, defender, &verdict);
         self.arts_after(blow, &before, &verdict, after.dead() && self.foes.contains_key(&defender));
         if after.dead() && self.foes.contains_key(&defender) {
@@ -527,7 +528,8 @@ impl Room {
             let covered = libm::sqrt(east * east + south * south + up * up);
             let blow = held.map_or(blow, |held| Self::at_range(blow, covered, &held.trim));
             let blow = self.vigil(blow, covered);
-            self.judge_now(&blow, How::Shot, defender, &then, Some(Slot::Ranged));
+            let verdict = self.judge_now(&blow, How::Shot, defender, &then, Some(Slot::Ranged));
+            self.ball_after(shot, defender, &verdict);
         } else {
             self.shot_missed(shot.owner);
             if stopped && struck.is_none() {

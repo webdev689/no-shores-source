@@ -10,7 +10,7 @@ import { type Face, widthOf } from '../ui/text.ts';
 import { Interface } from '../ui/ui.ts';
 import type { UiRenderer } from '../ui/uiRenderer.ts';
 import { traitNode } from './gearCard.ts';
-import { cardOf, intrinsicOf } from './gearCards.ts';
+import { cardOf, craftOf, intrinsicOf } from './gearCards.ts';
 import { Holds } from './gearHold.ts';
 import { INK, sizesOf } from './gearNodes.ts';
 import { itemPage } from './itemPage.ts';
@@ -19,11 +19,22 @@ import type { MenuContext } from './menuPage.ts';
 
 const reefwall = item({ named: 'the_reefwall', kind: KINDS.indexOf('sword_and_shield'), rarity: 4, attack: 200 });
 
-test('an Atheric names its intrinsic, and no other item has one', () => {
-  assert.equal(intrinsicOf(reefwall)?.name, 'Coral Guard');
-  assert.match(intrinsicOf(reefwall)?.words ?? '', /15 Grace/);
-  assert.equal(intrinsicOf(item({ named: 'harpooner' })), null, "a Legendary's");
-  assert.equal(intrinsicOf(item({})), null, 'a rolled piece');
+test("every weapon names its kind's Craft, an Atheric its own in its place, and only an Atheric module an intrinsic", () => {
+  assert.equal(craftOf(reefwall)?.name, 'Coral Guard');
+  assert.match(craftOf(reefwall)?.words ?? '', /15 Grace/);
+  const shielded = KINDS.indexOf('sword_and_shield');
+  assert.equal(
+    craftOf(item({ named: 'seawall', kind: shielded, rarity: 3 }))?.name,
+    'Rebuke',
+    "a Legendary's, its kind's",
+  );
+  assert.equal(craftOf(item({ kind: shielded, rarity: 0 }))?.name, 'Rebuke', 'a rolled Normal piece');
+  const crafts = KINDS.map((_name, kind) => craftOf(item({ kind }))?.name).filter((name) => name !== undefined);
+  assert.equal(new Set(crafts).size, 18, `thirteen Melee loadouts and five Ranged: ${crafts.join(', ')}`);
+  assert.equal(craftOf(item({ kind: KINDS.indexOf('head') })), null, 'armour has none');
+  assert.match(craftOf(item({ kind: KINDS.indexOf('warhammer') }))?.words ?? '', /^Each blow in a row on the same foe/);
+  assert.equal(intrinsicOf(reefwall), null, "a weapon's is its Craft");
+  assert.equal(intrinsicOf(item({ named: 'krakens_roar', kind: 24, rarity: 4 }))?.name, 'From the Deep', "a module's");
 });
 
 const block = glyphDrawn({ rows: ['##', '##'], advance: 600 });
@@ -81,8 +92,8 @@ test("an Atheric's page shows both its perks at the head of its perks, its own n
   const place = (said: string | RegExp) =>
     texts.findIndex((text) => (typeof said === 'string' ? text.words === said : said.test(text.words)));
   assert.ok(place('PERKS') >= 0, 'its heading');
-  assert.ok(place('PERKS') < place('Coral Guard') && place('Coral Guard') < place('Riptide'), 'the intrinsic first');
-  assert.ok(place(/^INTRINSIC: ALWAYS ON$/) > place('Coral Guard'), 'marked always on');
+  assert.ok(place('PERKS') < place('Coral Guard') && place('Coral Guard') < place('Riptide'), 'its Craft first');
+  assert.ok(place(/^CRAFT: ALWAYS ON$/) > place('Coral Guard'), 'marked always on');
   assert.equal(texts[place('Riptide')]?.colour, INK.faint, 'dim until it is chosen');
   const chosen = pageTexts(own(0));
   assert.equal(chosen.find((text) => text.words === 'Riptide')?.colour, INK.brassLit, 'lit once chosen');
@@ -90,9 +101,19 @@ test("an Atheric's page shows both its perks at the head of its perks, its own n
   assert.equal(chosen.filter((text) => text.words === 'PERKS').length, 1, 'one heading over all of them');
 });
 
-test("an Atheric's card names its intrinsic first", () => {
+test("a weapon's card names its Craft first", () => {
   assert.equal(cardOf(own(255)).traits[0]?.name, 'Coral Guard');
-  assert.equal(cardOf(item({ named: 'harpooner' })).traits.length, 0, "a Legendary's lists only what it gives now");
+  const harpooner = cardOf(item({ named: 'harpooner', kind: KINDS.indexOf('crossbow'), rarity: 3 }));
+  assert.deepEqual(
+    harpooner.traits.map((trait) => [trait.name, trait.note]),
+    [['Heavy Bolt', 'Craft: always on']],
+    "a Legendary's: its kind's Craft, then only what it gives now",
+  );
+  const page = textsOf(itemPage(context, item({ kind: KINDS.indexOf('flail') }), () => {}).page as Node);
+  assert.ok(
+    page.some((text) => text.words === 'Breakthrough'),
+    'a rolled Normal flail shows its Craft',
+  );
 });
 
 test('a perk that gives and takes sets its cost apart, in the colour of a loss', () => {

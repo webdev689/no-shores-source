@@ -468,3 +468,24 @@ fn a_shot_loosed_inside_a_cliff_stops_where_it_is_loosed() {
         assert_eq!((at, struck), (shot.at, None), "{:?} stops where it was loosed", shot.ranged);
     }
 }
+
+#[test]
+fn a_bow_drawn_whole_looses_a_fully_drawn_arrow_and_one_drawn_less_does_not() {
+    use combat::shots::{DRAW_FULL, drawn_power, fully_drawn, loose};
+    let trim = combat::Trim { aimed: 1.1, ..combat::Trim::PLAIN };
+    let arrow =
+        |drawn: u32| loose(1, Ranged::Bow, [0.0, 0.0, 1.0], 0.0, 0.0, drawn_power(Ranged::Bow, drawn, &trim, 1.0));
+    assert!(fully_drawn(&arrow(DRAW_FULL), &trim, 1.0));
+    assert!(!fully_drawn(&arrow(DRAW_FULL - 1), &trim, 1.0), "a tick short");
+    assert!(!fully_drawn(&arrow(DRAW_FULL), &combat::Trim::PLAIN, 1.0), "by another trim");
+}
+
+#[test]
+fn a_roll_from_the_same_numbers_comes_out_the_same_and_spreads_evenly() {
+    assert_eq!(combat::roll(&[1, 2, 3]), combat::roll(&[1, 2, 3]));
+    assert_ne!(combat::roll(&[1, 2, 3]), combat::roll(&[1, 2, 4]));
+    let rolls: Vec<f64> = (0..10_000_u64).map(|swing| combat::roll(&[7, 9, swing])).collect();
+    assert!(rolls.iter().all(|roll| (0.0..1.0).contains(roll)));
+    let under_half = rolls.iter().filter(|roll| **roll < 0.5).count();
+    assert!((4_800..=5_200).contains(&under_half), "{under_half} of 10,000 under a half");
+}

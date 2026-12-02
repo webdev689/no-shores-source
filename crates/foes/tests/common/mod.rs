@@ -316,7 +316,7 @@ impl Room {
             }
             Happening::Struck(attack) => {
                 let striker = self.fighter(by);
-                for defender in struck(by, &striker, &attack, &self.fighters, &self.blocks, &movement::Flat) {
+                for defender in struck((by, &striker), &attack, 0.0, &self.fighters, &self.blocks, &movement::Flat) {
                     let blow = swing_blow(by, &self.fighter(by), &attack, defender);
                     let verdict = self.judged(by, defender, &blow);
                     self.tell(by, Seen::Landed { on: defender, verdict });

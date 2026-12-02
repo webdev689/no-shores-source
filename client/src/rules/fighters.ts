@@ -89,7 +89,7 @@ export const GLANCE_FLOATS = 16 + ACTION_NUMBERS;
  *  counted), its drinks (the healing charges in the low two bits, the drink's press kept and held above them) and the
  *  meter toward the next charge, its statuses (each one's ticks, a Charge's immunity, each one's giver), then its
  *  gear's trim (combat's TRIM_FLOATS). */
-export const TRIM_FLOATS = 33;
+export const TRIM_FLOATS = 34;
 /** Where the fight's numbers keep, in a fighter's whole numbers, its arms, the ticks since a parry window passed unused
  *  (0 once a press may open another), its swings so far and its action's kind, the action's numbers after it. */
 export const ARMS_AT = COMBAT_AT + 1;
@@ -107,8 +107,9 @@ export const FIGHTER_FLOATS = STATUSES_AT + STATUS_FLOATS + TRIM_FLOATS;
 export const INTENT_FLOATS = CONTROLS_FLOATS + 10;
 /** A fighter as a snapshot carries it: all but its trim, which only its own player has, in their gear. */
 export const UNTRIMMED_FLOATS = FIGHTER_FLOATS - TRIM_FLOATS;
-/** The trim of a fighter whose gear trims nothing (combat's `Trim::PLAIN`): every factor 1, nothing given back. */
-export const PLAIN_TRIM: readonly number[] = [...Array<number>(28).fill(1), 0, 0, 0, 0, 0];
+/** The trim of a fighter whose gear trims nothing (combat's `Trim::PLAIN`): every factor 1, nothing given back, and
+ *  its guard's own arc. */
+export const PLAIN_TRIM: readonly number[] = [...Array<number>(28).fill(1), 0, 0, 0, 0, 0, 0];
 
 /** What an intent asks of the fight after its controls; each left out asks nothing, and no mark aims along the look. */
 export interface FightAsked {

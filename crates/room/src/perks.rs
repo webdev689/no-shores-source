@@ -68,25 +68,32 @@ const LATTICE_SHELL_TAKEN: Graded<f64> = Graded { plain: 0.8, forged: 0.7 };
 /// Fracture's and Shard Round's.
 const FORGED_LASTS: f64 = 1.5;
 
-/// What a player's verbs count from blow to blow, kept by the room alone: the ticks of their last two swings that
-/// landed, and each foe struck in a row with how many and the tick of the last (Exposing Strikes); the living foes
-/// their shots have marked (Marked Shot); their shots landed since Shocking Rounds last Charged; and the foe their
-/// last shots landed on in a row, with how many (Gathering Storm).
+/// What a player's verbs count from blow to blow, kept by the room alone: each foe struck by swings in a row (Exposing
+/// Strikes, and the Crafts that count it); the living foes their shots have marked (Marked Shot); their shots landed
+/// since Shocking Rounds last Charged; and the foe their last shots landed on in a row, with how many (Gathering
+/// Storm).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct PerkCounts {
-    swung: [u64; 2],
-    rows: Vec<(FighterId, u32, u64)>,
+    pub(crate) rows: Rows,
     marked: Vec<FighterId>,
     shots: u32,
     shot_row: Option<(FighterId, u32)>,
 }
 
-impl PerkCounts {
+/// Each foe a player's swings landed on in a row, with how many and the tick of the last, and the ticks of the player's
+/// last two swings that landed.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Rows {
+    swung: [u64; 2],
+    rows: Vec<(FighterId, u32, u64)>,
+}
+
+impl Rows {
     /// Counts a swing's blow on a foe at a tick, answering its place in the foe's row (0 for none). Landed, it carries
     /// on the foe's row if the player's last swing before this one landed on the foe too, so a sweep that strikes it
     /// beside others keeps it; else it begins one. Parried or dodged, it ends the foe's row. A swing that lands on no
     /// one leaves the other foes' rows as they were.
-    fn in_row(&mut self, foe: FighterId, landed: bool, tick: u64) -> u32 {
+    pub(crate) fn in_row(&mut self, foe: FighterId, landed: bool, tick: u64) -> u32 {
         let held = self.rows.iter().find(|row| row.0 == foe).copied();
         self.rows.retain(|row| row.0 != foe);
         if !landed {
@@ -106,6 +113,13 @@ impl PerkCounts {
     pub(crate) fn row_after(&self, foe: FighterId, tick: u64) -> u32 {
         let before = if self.swung[1] == tick { self.swung[0] } else { self.swung[1] };
         self.rows.iter().find(|row| row.0 == foe && row.2 == before).map_or(1, |row| row.1 + 1)
+    }
+}
+
+impl PerkCounts {
+    /// The place in a foe's row a swing landing on it at a tick would take (`Rows::row_after`).
+    pub(crate) fn row_after(&self, foe: FighterId, tick: u64) -> u32 {
+        self.rows.row_after(foe, tick)
     }
 
     /// Marks a foe a shot landed on, answering whether it is the first to: a foe is marked once. A foe dead or gone
@@ -227,6 +241,11 @@ pub fn trim_by<'a>(traits: impl IntoIterator<Item = &'a str>, forged: impl Fn(&s
             // The Breaches' armour perks that trim: Crystal Skin's blows taken while hale, Lattice Shell's while low.
             "crystal_skin" => trim.hale_taken *= CRYSTAL_SKIN_TAKEN.at(forged(id)),
             "lattice_shell" => trim.low_taken *= LATTICE_SHELL_TAKEN.at(forged(id)),
+            // The Crafts a trim holds (`crafts.rs`): the Double Mace's Grace, the Flail's way through a guard, and the
+            // Greatsword's guard as wide as a shield's.
+            "hammering" => trim.grace_given *= crate::crafts::HAMMERING_TIMES,
+            "breakthrough" => trim.guard_through *= crate::crafts::BREAKTHROUGH_TIMES,
+            "broad_guard" => trim.guard_arc = trim.guard_arc.max(crate::crafts::BROAD_GUARD_ARC),
             _ => {}
         }
     }
@@ -252,8 +271,8 @@ impl Room {
     /// foe (a riposte, the stagger's own answer, aside, as combat counts it), Undertow on one below half its health,
     /// Exploit on a swing at an Exposed foe, Attuned on a blow in the worn Art's element, Thunderhead on a Charged foe,
     /// Vein Strike on an Exposed one, Shared Flame while its striker was Linked and From the Dark's crit while they
-    /// were Veiled, as the blow was struck or the shot loosed (`held`), and what an Atheric's own adds
-    /// (`struck_harder`) (`perk_on`: of the loadout the blow came from, never a spell's).
+    /// were Veiled, as the blow was struck or the shot loosed (`held`), what an Atheric's own adds (`struck_harder`)
+    /// and what a Craft does (`crafted`) (`perk_on`: of the loadout the blow came from, never a spell's).
     pub(crate) fn sharpened(&self, blow: Blow, defender: FighterId, held: &Loosed) -> Blow {
         let Some(foe) = self.fighter(defender) else { return blow };
         let Some(player) = self.players.get(&blow.striker).filter(|_| self.foes.contains_key(&defender)) else {
@@ -278,7 +297,7 @@ impl Room {
         let atheric = self.struck_harder(&blow, defender);
         let damage = blow.damage * trim.damage * staggered * low * attuned * exploited * thunderhead * shared_flame;
         let damage = damage * vein_strike * atheric;
-        Blow { damage, crit: blow.crit || from_the_dark, ..blow }
+        self.crafted(Blow { damage, crit: blow.crit || from_the_dark, ..blow }, defender, held)
     }
 
     /// A player's shot by the ground it covered to its mark and the trim it was loosed with: its weapon's drop-off by
@@ -415,6 +434,7 @@ impl Room {
         ]
         .map(|id| self.perk_on(blow, id));
         let forged = |id: &str| self.forged_on(blow, id);
+        let crafts = self.perk_on(blow, "flurry") || self.perk_on(blow, "crossing_blades");
         let apart = self.fighter(blow.striker).zip(self.fighter(defender)).map(|(striker, foe)| {
             crate::spells::distance(crate::spells::feet_of(striker), crate::spells::feet_of(foe))
         });
@@ -454,8 +474,10 @@ impl Room {
         let mut to_players = Vec::new();
         match blow.kind {
             BlowKind::Swing(_) => {
-                // Thousand Cuts and Gathering Storm count the same rows, the one's blows struck harder by their place.
-                let row = if rows || cuts || storm { found.counts.in_row(defender, landed, clock) } else { 0 };
+                // Thousand Cuts, Gathering Storm, Flurry and Crossing Blades count the same rows, by whose place
+                // Thousand Cuts, Flurry and Crossing Blades strike.
+                let row =
+                    if rows || cuts || storm || crafts { found.counts.rows.in_row(defender, landed, clock) } else { 0 };
                 if rows && row > 0 && row % ROW_EXPOSES == 0 {
                     given.push((Status::Expose, false));
                 }

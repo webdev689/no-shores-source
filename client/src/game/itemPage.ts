@@ -10,7 +10,7 @@ import { RARITIES, STOCK_NAMES, WORN, isModule, isWeapon, resourceName, statless
 import { LARGE_CAP } from '../player/iconFit.ts';
 import type { Child, Node } from '../ui/node.ts';
 import { cardNode, flavourNode, kindLine, traitNode } from './gearCard.ts';
-import { ATHERIC_OWN, cardOf, intrinsicOf, ownOf, traitsShown } from './gearCards.ts';
+import { ATHERIC_OWN, cardOf, craftOf, intrinsicOf, ownOf, traitsShown } from './gearCards.ts';
 import { HOLD_MS, dismantleMs, fillNode, quiver } from './gearHold.ts';
 import { HINTS } from './gearHints.ts';
 import {
@@ -367,8 +367,9 @@ export function itemPage(
     ? sheetOf(item, statsOf(item.kind, own), givenTraits(item, tried))
     : sheetOf(item, compared ? statsOf(compared.kind, givenTraits(compared)) : null, own);
   const traits = traitsShown(item).filter((trait) => trait.kind !== ATHERIC_OWN);
-  // An Atheric's two perks of its own head its perks together, its own node's shown even before it is chosen.
-  const atheric = [intrinsicOf(item), ownOf(item)].filter((trait) => trait !== null);
+  // A weapon's Craft, or a module's intrinsic, heads its perks, with an Atheric's own node's beside it, shown even
+  // before it is chosen.
+  const atheric = [craftOf(item), intrinsicOf(item), ownOf(item)].filter((trait) => trait !== null);
   const across = (ui.boxOf('gear-body')?.width ?? 0) - 2 * (PAGE_EDGE + BODY_ACROSS);
   const wordsWidth = Math.round(
     Math.min(size > 1 ? WORDS_MOST_LARGE : WORDS_MOST, Math.max(WORDS_LEAST, across * 0.5)),

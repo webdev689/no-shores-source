@@ -32,6 +32,20 @@ pub use step::{Happening, Surroundings, step_fighter};
 pub use trim::Trim;
 pub use turn::player_tick;
 
+/// A number in [0, 1) from numbers a room and a browser both hold (fighters' ids, a count of swings, a shot's
+/// numbers), so a chance the rules take comes out the same wherever they run: SplitMix64's finaliser over each in turn.
+#[must_use]
+pub fn roll(numbers: &[u64]) -> f64 {
+    let mix = |value: u64| {
+        let mut mixed = value.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        mixed = (mixed ^ (mixed >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        mixed = (mixed ^ (mixed >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        mixed ^ (mixed >> 31)
+    };
+    let hashed = numbers.iter().fold(0, |hash, number| mix(hash ^ number));
+    (hashed >> 11) as f64 / (1_u64 << 53) as f64
+}
+
 /// Whole ticks in `seconds`, to the nearest.
 #[must_use]
 pub fn ticks(seconds: f64) -> u32 {

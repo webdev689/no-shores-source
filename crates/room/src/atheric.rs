@@ -1,5 +1,5 @@
-//! The Atheric weapons' perks the room alone plays, as it plays the verbs (Gear, "Atherics"): what an intrinsic adds
-//! to a blow as it is struck, what a blow that lands or kills sets off, and what each counts.
+//! The Atheric weapons' perks the room alone plays, as it plays the verbs (Gear, "Atherics"): what an Atheric's own
+//! Craft adds to a blow as it is struck, what a blow that lands or kills sets off, and what each counts.
 //!
 //! A leap, a burst, a bite or a shot struck again rides `BlowKind::Spell(CHAIN)`, a number no spell has, rather than a
 //! kind of its own: a spell's blow is already never parried or guarded, passed by a dodge, taken by a shield by its
@@ -66,7 +66,7 @@ pub struct AthericCounts {
 }
 
 impl Room {
-    /// What an Atheric's intrinsic adds to a player's blow as it is struck: Thousand Cuts by a swing's place in its
+    /// What an Atheric's own Craft adds to a player's blow as it is struck: Thousand Cuts by a swing's place in its
     /// foe's row, Call and Answer on the shot that answers, and Swell by its kills while they last. 1 for none.
     pub(crate) fn struck_harder(&self, blow: &Blow, defender: FighterId) -> f64 {
         let Some(found) = self.players.get(&blow.striker) else { return 1.0 };
@@ -278,10 +278,11 @@ impl Room {
         landed && count == THROUGH_SHOTS
     }
 
-    /// A player's shot that struck no one ends Strikethrough's row.
+    /// A player's shot that struck no one ends Strikethrough's row, and a Volley's pair.
     pub(crate) fn shot_missed(&mut self, player: PlayerId) {
         if let Some(found) = self.players.get_mut(&player) {
             found.atheric.through = None;
+            found.crafts.volley = None;
         }
     }
 

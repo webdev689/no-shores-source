@@ -198,14 +198,16 @@ impl Item {
             && crate::catalogue::catalogue().traits.iter().any(|found| found.breach && found.id == id)
     }
 
-    /// The traits it gives while worn: an Atheric's intrinsic, and the one chosen in each trait column, if bought and
-    /// if it fits the item as a roll would offer it (a kept piece's node whose trait does not fit it is given back as
-    /// it is read).
+    /// The traits it gives while worn: a weapon's Craft (an Atheric's own, else its kind's), an Atheric module's
+    /// intrinsic, and the one chosen in each trait column, if bought and if it fits the item as a roll would offer it
+    /// (a kept piece's node whose trait does not fit it is given back as it is read).
     pub fn active_traits(&self) -> impl Iterator<Item = &str> {
         let content = crate::catalogue::catalogue();
         let entry =
             self.named.as_deref().and_then(|named| content.named(named)).filter(|entry| entry.rarity == self.rarity);
-        let intrinsic = entry.and_then(|entry| entry.intrinsic.as_deref());
+        let own = entry.and_then(|entry| entry.craft.as_deref());
+        let craft = own.or_else(|| content.craft_of(self.kind).map(|found| found.id.as_str()));
+        let intrinsic = craft.into_iter().chain(entry.and_then(|entry| entry.intrinsic.as_deref()));
         let chosen = self.chosen.iter().enumerate().filter_map(move |(column, &node)| {
             (node != NONE_CHOSEN && self.has(column, node))
                 .then(|| self.traits_of(column).get(usize::from(node)).map(String::as_str))

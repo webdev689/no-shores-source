@@ -126,6 +126,19 @@ pub fn aimed_power(ranged: Ranged, aimed: u32) -> f64 {
     player_power(ranged) * (1.0 + (AIMED_POWER - 1.0) * share)
 }
 
+/// The power a player's aimed shot is loosed at, drawn `drawn` ticks (to `DRAW_FULL`), as its trim and might make it.
+#[must_use]
+pub fn drawn_power(ranged: Ranged, drawn: u32, trim: &crate::Trim, might: f64) -> f64 {
+    aimed_power(ranged, drawn) * trim.aimed * might
+}
+
+/// Whether a player's shot was loosed from its weapon at its full draw by a fighter of this trim and might: a bow's
+/// drawn whole, a crossbow's or a gun's from the draw at all.
+#[must_use]
+pub fn fully_drawn(shot: &Shot, trim: &crate::Trim, might: f64) -> bool {
+    shot.damage == shot_numbers(shot.ranged).1 * drawn_power(shot.ranged, DRAW_FULL, trim, might)
+}
+
 /// The bearing and pitch that carry a shot from a chest to a target's: straight for a ball, and for an arrow or a
 /// bolt high enough for its fall over the flight, as a quick shot at a locked foe flies.
 #[must_use]

@@ -104,11 +104,11 @@ fn columns_unlock_as_the_item_earns_and_only_a_chosen_bought_trait_counts() {
     assert_eq!(item.traits_of(2), ["riposte_master", "guardbreaker"], "the second trait column");
     assert!(item.traits_of(1).is_empty(), "an upgrade offers no trait");
     item.bought |= item.node_bit(0, 1).expect("weighted's node");
-    assert_eq!(item.active_traits().count(), 0, "bought but not chosen");
+    assert_eq!(item.active_traits().collect::<Vec<_>>(), ["agile"], "bought but not chosen: its kind's Craft alone");
     item.chosen[0] = 1;
-    assert_eq!(item.active_traits().collect::<Vec<_>>(), ["weighted"]);
+    assert_eq!(item.active_traits().collect::<Vec<_>>(), ["agile", "weighted"]);
     item.chosen[0] = 2;
-    assert_eq!(item.active_traits().count(), 0, "chosen but not bought");
+    assert_eq!(item.active_traits().collect::<Vec<_>>(), ["agile"], "chosen but not bought");
     assert_eq!(item.chosen.len(), columns(Rarity::Legendary, true).len());
     assert!(item.chosen[1..].iter().all(|chosen| *chosen == NONE_CHOSEN));
 }
@@ -149,6 +149,29 @@ fn a_shields_block_perk_rolls_and_counts_only_on_a_loadout_with_a_shield() {
     let helm = vec![pair("bulwark", "hardy"), pair("unshaken", "scholar")];
     assert!(worn(Kind::Head, helm, 0).is_empty(), "armour gives no Bulwark");
     let sword = vec![pair("light_grip", "weighted"), pair("bulwark", "executioner"), pair("honed", "steady")];
-    assert!(worn(Kind::Sword, sword.clone(), 2).is_empty(), "nor a loadout with no shield");
-    assert_eq!(worn(Kind::SwordAndShield, sword, 2), ["bulwark"]);
+    assert_eq!(worn(Kind::Sword, sword.clone(), 2), ["agile"], "nor a loadout with no shield: its Craft alone");
+    assert_eq!(worn(Kind::SwordAndShield, sword, 2), ["rebuke", "bulwark"]);
+}
+
+#[test]
+fn every_weapon_has_its_kinds_craft_and_an_atheric_its_own_in_its_place() {
+    let content = crate::catalogue::catalogue();
+    let craft = |item: &Item| item.active_traits().next().map(str::to_owned);
+    for kind in Kind::ALL.into_iter().filter(|kind| kind.weapon()) {
+        let found = content.craft_of(kind).unwrap_or_else(|| panic!("{kind:?} has a Craft"));
+        for rarity in [Rarity::Normal, Rarity::Rare, Rarity::Legendary] {
+            let item = Item::new(1, kind, rarity, 10, kind.slot());
+            assert_eq!(craft(&item).as_deref(), Some(found.id.as_str()), "a {rarity:?} {kind:?}");
+        }
+    }
+    let crafts: Vec<&str> =
+        Kind::ALL.iter().filter_map(|kind| content.craft_of(*kind)).map(|found| &*found.id).collect();
+    assert_eq!(crafts.len(), 18, "thirteen Melee loadouts and five Ranged");
+    for kind in [Kind::Head, Kind::Cloak, Kind::Guns, Kind::Horse] {
+        assert!(content.craft_of(kind).is_none(), "no {kind:?} has one");
+    }
+    let entry = content.named("the_reefwall").expect("The Reefwall");
+    let reefwall = crate::vestige::named_item(1, entry, Slot::Melee);
+    let given: Vec<&str> = reefwall.active_traits().collect();
+    assert_eq!(given, ["coral_guard"], "its own Craft in place of Rebuke");
 }

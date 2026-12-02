@@ -25,8 +25,8 @@ pub const FOE_HARM: f64 = 0.75;
 /// What a player's blow carries of its striker: the Attack and element of the loadout it came from, and their trim. An
 /// arrow or a bolt keeps those it was loosed with, so a weapon changed while it flies changes nothing of it, whether it
 /// was aimed (loosed from the draw, striking harder than a quick shot), for Storm Gull, and the item it was loosed
-/// from, whose perks it takes wherever that item is when it lands; and whether its striker was Veiled (From the Dark)
-/// and Linked (Shared Flame) as it was struck or loosed.
+/// from, whose perks it takes wherever that item is when it lands; whether its striker was Veiled (From the Dark)
+/// and Linked (Shared Flame) as it was struck or loosed; and whether it was loosed a crit (the Bow's Full Draw).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Loosed {
     pub attack: u32,
@@ -36,6 +36,7 @@ pub struct Loosed {
     pub item: Option<u32>,
     pub veiled: bool,
     pub linked: bool,
+    pub crit: bool,
 }
 
 /// What a loadout puts in a player's hands, drawn: a pair's second blade or mace and an "& Shield"'s shield in the
@@ -186,7 +187,7 @@ impl Room {
         let item = character.worn(loadout).map(|item| item.id);
         let statuses = player.fighter.statuses;
         let (veiled, linked) = (statuses.has(Status::Veiled), statuses.has(Status::Linked));
-        Some(Loosed { attack, element, trim: player.fighter.trim, aimed: false, item, veiled, linked })
+        Some(Loosed { attack, element, trim: player.fighter.trim, aimed: false, item, veiled, linked, crit: false })
     }
 
     /// A blow as `empower` makes it, a player's by the Attack and trim `held` gives.
