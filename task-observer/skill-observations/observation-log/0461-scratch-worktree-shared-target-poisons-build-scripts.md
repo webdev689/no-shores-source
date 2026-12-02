@@ -1,5 +1,5 @@
 ---
-id: 458
+id: 461
 title: "A scratch worktree built into the main tree's target dir left build scripts that read the worktree's path, and combat's lib from the worktree's sources; the main tree's tests then failed or ran stale code"
 status: open
 type: internal
