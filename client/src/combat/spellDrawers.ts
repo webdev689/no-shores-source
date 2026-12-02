@@ -18,14 +18,19 @@ import {
   type Frame,
   LASH_BOLTS,
   type Point,
-  STRIKE_HZ,
   TICK_S,
   VOLT,
   apartFrom,
+  blinking,
+  casterOf,
   facesLeft,
   lashEnd,
   lashed,
+  lift,
   onBody,
+  shareOf,
+  strikeOf,
+  toward,
 } from './spellPlaces.ts';
 import {
   BODY,
@@ -44,8 +49,6 @@ import {
   stepOf,
 } from './spellPixels.ts';
 
-/** How long an orb's trail lasts (seconds). */
-export const TRAIL_S = 0.25;
 /** Quicken's ring at the feet, swelling in three steps (metres), and its joints. */
 const QUICKEN_RING_M = [0.8, 1.4, 2] as const;
 const RING_JOINTS = 20;
@@ -56,8 +59,6 @@ const LASH_FADES = [
   { core: 0.035, glow: 0.1, opacity: 0.85 },
   { core: 0, glow: 0.06, opacity: 0.6 },
 ] as const;
-/** The last stretch of a lasting spell, in which it blinks out (ticks). */
-const ENDING_TICKS = 30;
 /** Mend's embers and the crosses rising off its caster; the Dawnflare's beats a second; the Dawnflare's lane laid this
  *  often (seconds) under its bird, which flies this much higher than its caster's chest,
  *  its cells three of a figure's pixels; Vanish's motes; Quicken's sparks. */
@@ -94,8 +95,11 @@ export interface Kept {
   mark: Point | null;
   markAt: number;
   marked: number;
-  /** Whether its end is drawn already: the player's own storm pops as the page lands them. */
+  /** Whether its end is drawn already: the player's own storm pops as the page lands them, their lashes go up in
+   *  smoke as the page ends them. */
   over: boolean;
+  /** Where the lashes' grips were last drawn (left, then right), where they go up in smoke. */
+  grips: [Point, Point] | null;
 }
 
 /** A spell's place this frame, whether this is its first, where it has been lately (orbs and bolts), and what is kept
@@ -106,19 +110,6 @@ export interface Where {
   readonly trail: readonly { readonly at: Point; readonly age: number }[];
   readonly kept: Kept;
 }
-
-const shareOf = (spell: KeptSpell) => Math.min(1, spell.age / Math.max(1, spell.life));
-const strikeOf = (frame: Frame, spell: KeptSpell) => Math.floor(frame.clock * STRIKE_HZ) + spell.id * 7;
-const lift = (point: Point, up: number): Point => [point[0], point[1], point[2] + up];
-const toward = (from: Point, to: Point, share: number): Point => [
-  from[0] + (to[0] - from[0]) * share,
-  from[1] + (to[1] - from[1]) * share,
-  from[2] + (to[2] - from[2]) * share,
-];
-/** Whether a lasting spell blinks off this frame: in its last stretch, every other step of four frames. */
-const blinking = (frame: Frame, spell: KeptSpell) =>
-  spell.life >= 4 * ENDING_TICKS && spell.life - spell.age < ENDING_TICKS && Math.floor(frame.clock * 15) % 2 === 1;
-const casterOf = (frame: Frame, spell: KeptSpell) => frame.players.find((player) => player.id === spell.caster);
 
 /** Quicken: a ring of static round the caster's feet, and three bolts climbing their front as the haste takes them,
  *  on their figure aloft as a Tempest holds it. */
@@ -174,8 +165,11 @@ function arcLash(frame: Frame, spell: KeptSpell, { at: chest, first, kept }: Whe
   if (first) lands.add('impact', from, VOLT, frame.clock, { size: 0.7 });
 }
 
+/** Mend: a nova over its caster's chest and crosses of light rising off them, on their figure aloft as a Tempest
+ *  holds it. */
 function mend(frame: Frame, spell: KeptSpell, { at, first }: Where): void {
-  const feet = casterOf(frame, spell)?.feet ?? at;
+  const caster = casterOf(frame, spell);
+  const feet = caster ? lift(caster.feet, caster.lift) : at;
   // Over the caster's figure and its cast, nearer the eye than both.
   const chest = onBody(feet, frame.eye, 0.5, CHEST_UP, 0.25);
   billboard(frame.out, novaSprite(shareOf(spell)), BLAZE, chest, frame.eye);
@@ -189,11 +183,13 @@ function mend(frame: Frame, spell: KeptSpell, { at, first }: Where): void {
   if (first) frame.sparks.burst(chest, [0, 0], MEND_EMBERS, BLAZE);
 }
 
+/** The Dawnflare: the forge's fire bird flying from its caster's chest (aloft as a Tempest holds them), beating its
+ *  wings, embers trailing, and a lane of fire burning on the ground beneath it. */
 function dawnflare(frame: Frame, spell: KeptSpell, { at, first, kept }: Where, lands: Lands): void {
   const heads = spell.heads ?? at;
   // At its end, where it heads is where it is: it keeps the way it flew.
   if (Math.hypot(heads[0] - at[0], heads[1] - at[1]) > 1e-3) kept.heading = bearing(at[0], at[1], heads[0], heads[1]);
-  const bird = lift(at, FLARE_RAISE_M);
+  const bird = lift(at, FLARE_RAISE_M + (casterOf(frame, spell)?.lift ?? 0));
   const flip = facesLeft(frame.eye, bird, [Math.sin(kept.heading), -Math.cos(kept.heading)]);
   const beat = Math.floor(frame.clock * FLARE_BEATS_HZ) % 4;
   // The forge's bird, turned to the eye as it flies and its cells a figure's own pixels, once it has come; until then
@@ -249,15 +245,21 @@ function duskDaggers(frame: Frame, spell: KeptSpell, { at, kept }: Where, lands:
     billboard(frame.out, bladeSprite(frame.clock * BLADE_SPIN + blade), COSMIC, blades[blade] ?? at, frame.eye);
 }
 
+/** Vanish: a puff of dusk where its caster stood (aloft as a Tempest holds them), motes and smoke thrown off it. */
 function vanish(frame: Frame, spell: KeptSpell, { at, first }: Where, lands: Lands): void {
-  const puff = lift(at, 0.9);
+  const stood = lift(at, casterOf(frame, spell)?.lift ?? 0);
+  const puff = lift(stood, 0.9);
   billboard(frame.out, puffSprite(shareOf(spell), spell.id), COSMIC, puff, frame.eye, { opacity: 0.9 });
   if (!first) return;
   frame.sparks.burst(puff, [0, 0], VANISH_MOTES, COSMIC);
   for (let smoke = 0; smoke < VANISH_SMOKE; smoke++) {
     const turn = hashOf(spell.id, smoke, 1) * 2 * Math.PI;
     const out = 0.3 + hashOf(spell.id, smoke, 2) * 0.6;
-    const place: Point = [at[0] + Math.sin(turn) * out, at[1] - Math.cos(turn) * out, at[2] + 0.3 + smoke * 0.2];
+    const place: Point = [
+      stood[0] + Math.sin(turn) * out,
+      stood[1] - Math.cos(turn) * out,
+      stood[2] + 0.3 + smoke * 0.2,
+    ];
     lands.add('smoke', place, COSMIC, frame.clock, { seed: spell.id * 7 + smoke });
   }
 }

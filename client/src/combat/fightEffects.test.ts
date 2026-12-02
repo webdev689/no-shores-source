@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { FightEffects } from './fightEffects.ts';
+import { liftIn } from './hover.ts';
 import type { Fighting } from './fighting.ts';
 import { SPELLS } from '../network/artMessages.ts';
 import { SpellEffects } from './spellEffects.ts';
@@ -80,4 +81,25 @@ test('a hovering storm bobs on the page’s clock, as its figure does, whatever 
   run.events(fight as unknown as Fighting, 0.77);
   const [first, second] = [fresh, run].map((effects) => [...effects.marks(fight as unknown as Fighting, 0, where)]);
   assert.deepEqual(first, second);
+});
+
+test('a blow on a player a Tempest holds aloft lands on the figure as drawn, up there, not on the ground beneath', () => {
+  const statuses = { crit: 0, expose: 0, charge: 0, haste: 0, linked: 0, veiled: 0, tempest: 300, lashes: 0 };
+  const own = { x: 0, y: 0, z: 0, aim: 0, statuses: { ...statuses, chargeImmune: 0 }, action: { kind: 'idle' } };
+  const hit = { tick: 1n, kind: 1, how: 1, striker: 7, defender: 1, amount: 10, stroke: 3 };
+  const fight = {
+    ...fightWith('foes', 'idle'),
+    roomTick: 500,
+    own,
+    spells: { spells: new Map([[9, { kind: SPELLS.tempest, caster: 1, age: 100 }]]), arts: new Map() },
+    takeEvents: () => [hit],
+    takeForeseen: () => [],
+  } as unknown as Fighting;
+  // The page works out the figure's lift first, as it draws it (`playerFight.ts`).
+  const lifted = liftIn(fight, 1, 3);
+  assert.ok(lifted > 1);
+  const effects = new FightEffects();
+  effects.events(fight, TICK);
+  const landed = (effects as unknown as { impacts: { landed: { feet: readonly number[] }[] } }).impacts.landed;
+  assert.ok(Math.abs((landed[0]?.feet[2] ?? 0) - lifted) < 1e-9, `where the figure hangs: ${landed[0]?.feet[2]}`);
 });

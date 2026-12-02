@@ -7,7 +7,9 @@ import { plainDress } from '../player/dressing.ts';
 import { CARD_NEAREST_M } from '../player/figures.ts';
 import { Walker } from '../player/walker.ts';
 import type { Body } from '../rules/movementRules.ts';
-import { figuresEye, ownCard } from './footFigures.ts';
+import { liftIn } from '../combat/hover.ts';
+import { SPELLS } from '../network/artMessages.ts';
+import { figureWhere, figuresEye, ownCard } from './footFigures.ts';
 
 const body = { x: 0, y: 0, z: 0, facing: 0, mode: 'ground', over: null } as unknown as Body;
 
@@ -63,4 +65,14 @@ test("the player's own figure aloft carries how high it hangs, so its shade lies
   assert.equal(card(1.2)?.lift, 1.2);
   assert.equal(card(1.2)?.hovers, undefined, 'a figure aloft is shaded and casts its shadow, unlike a drop');
   assert.equal(card(0)?.lift, 0);
+});
+
+test('a word said over a player a Tempest holds aloft stands where the figure is drawn', () => {
+  const statuses = { crit: 0, expose: 0, charge: 0, haste: 0, linked: 0, veiled: 0, tempest: 300, lashes: 0 };
+  const own = { x: 2, y: 3, z: 0, statuses };
+  const spells = { spells: new Map([[9, { kind: SPELLS.tempest, caster: 1, age: 100 }]]) };
+  const fight = { player: 1, own, others: new Map(), roomTick: 500, spells } as unknown as Fighting;
+  const lifted = liftIn(fight, 1, 3);
+  assert.ok(lifted > 1);
+  assert.deepEqual(figureWhere(fight)(1), [2, 3, lifted]);
 });

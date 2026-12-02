@@ -1,13 +1,28 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { GLOW_RAMPS, type GlowElement } from '../elementGlow.ts';
 import { SPELLS, type SeenSpell } from '../network/artMessages.ts';
-import { STATUS_FLOATS, type Statuses, UNTRIMMED_FLOATS } from '../rules/fighters.ts';
-import type { Fighting } from './fighting.ts';
+import { STATUS_FLOATS, UNTRIMMED_FLOATS } from '../rules/fighters.ts';
 import { MARK_FLOATS } from './marks.ts';
 import { Sparks } from './sparks.ts';
-import { SpellEffects } from './spellEffects.ts';
+import type { SpellEffects } from './spellEffects.ts';
+import {
+  EYE,
+  NONE,
+  OTHER,
+  OWN,
+  type Point,
+  TICK,
+  coloursIn,
+  fightOf,
+  meanHeight,
+  nearestTo,
+  pointsIn,
+  pointsOf,
+  spellOf,
+  stopsOf,
+  withSpells,
+} from './spellRig.ts';
 import { BREACH_BELL, BREACH_WATCHER, SpellLooks, castLookOf, elementOfArt, hastedIn, veiledIn } from './spellLooks.ts';
 import { facesLeft, lashEnd, lashed, onBody } from './spellPlaces.ts';
 import { CRACK_KEYS, CRACK_TICKS, GRIP_REST, HOVER_M, LASH_REACH_M, gripAt, inWorld } from '../player/animaPoses.ts';
@@ -18,85 +33,6 @@ import type { Lands } from './spellLands.ts';
 import { Laid } from './spellPixels.ts';
 import { CHEST_M as CHEST, type Frame } from './spellPlaces.ts';
 import type { Action } from '../rules/fighters.ts';
-
-type Point = readonly [number, number, number];
-
-const OWN = 1;
-const OTHER = 2;
-const EYE: Point = [0, 8, 1.6];
-const NONE: Statuses = {
-  crit: 0,
-  expose: 0,
-  charge: 0,
-  haste: 0,
-  linked: 0,
-  veiled: 0,
-  tempest: 0,
-  lashes: 0,
-  chargeImmune: 0,
-};
-
-const spellOf = (kind: number, art: number, more: Partial<SeenSpell> = {}): SeenSpell => ({
-  id: 10 + kind,
-  kind,
-  caster: OWN,
-  art,
-  at: [0, 0, 1],
-  heads: null,
-  seeks: null,
-  age: 5,
-  life: 30,
-  radius: 4,
-  ...more,
-});
-
-/** A fight holding just what the spells' looks read: the room's tick, its spells, the player's own fighter, the other
- *  players and the foes. */
-function fightOf({
-  spells = new SpellEffects(),
-  own = NONE,
-  feet = [0, 0, 0] as Point,
-  others = new Map<number, { body: object; fighter: Float64Array | null }>(),
-  foes = new Map<number, object>(),
-  tick = 100,
-  action = { kind: 'idle' } as Action,
-}: {
-  spells?: SpellEffects;
-  own?: Statuses;
-  feet?: Point;
-  others?: Map<number, { body: object; fighter: Float64Array | null }>;
-  foes?: Map<number, object>;
-  tick?: number;
-  action?: Action;
-} = {}): Fighting {
-  const [x, y, z] = feet;
-  const fight = {
-    roomTick: tick,
-    spells,
-    player: OWN,
-    own: { x, y, z, aim: 0, statuses: own, action },
-    others,
-    foes,
-    castSent: null,
-    spared: new Set<number>(),
-    inBreach: false,
-    bossRing: null,
-  };
-  return fight as unknown as Fighting;
-}
-
-const withSpells = (...seen: SeenSpell[]) => {
-  const spells = new SpellEffects();
-  spells.take(seen);
-  return spells;
-};
-const TICK = 1 / 60;
-const stopsOf = (look: GlowElement) => new Set(GLOW_RAMPS[look].map((colour) => colour.join(',')));
-const coloursIn = (out: readonly number[]) => {
-  const found = new Set<string>();
-  for (let start = 0; start < out.length; start += MARK_FLOATS) found.add(out.slice(start + 3, start + 6).join(','));
-  return found;
-};
 
 test("each Art's spells take its element: Storm's Volt, Divine's Blaze, Shadow's Cosmic", () => {
   assert.equal(elementOfArt(1), 2);
@@ -359,10 +295,14 @@ test("a Linked player's motes rise off them", () => {
 
 test("a Linked player's motes rise off them where they hover", () => {
   const looks = new SpellLooks(new Sparks(() => 0.5), () => 0.5);
-  const out = looks.marks(fightOf({ own: { ...NONE, linked: 100, tempest: 300 } }), EYE, 0, 1);
-  let lowest = Infinity;
-  for (let start = 0; start < out.length; start += MARK_FLOATS) lowest = Math.min(lowest, out[start + 2] ?? 0);
-  assert.ok(out.length > 0 && lowest > HOVER_M, `the lowest mote ${lowest} m up`);
+  // Risen: the player's own Tempest holds them from their predicted release on.
+  const aloft = fightOf({ own: { ...NONE, linked: 100, tempest: 300 } });
+  for (let tick = 100; tick < 120; tick++)
+    looks.marks(Object.assign(aloft, { roomTick: tick }), EYE, TICK, tick * TICK);
+  // The motes, not the storm the hover holds in the hand.
+  const motes = pointsIn(looks.marks(Object.assign(aloft, { roomTick: 120 }), EYE, TICK, 120 * TICK), 1);
+  const lowest = Math.min(...motes.map((point) => point[2]));
+  assert.ok(motes.length > 0 && lowest > HOVER_M, `the lowest mote ${lowest} m up`);
 });
 
 test('a Veiled player is known as one, the player and the others alike', () => {
@@ -430,26 +370,6 @@ test("Arc Lash's bolts pass a foe still arriving, as the room's spells do, and f
   assert.deepEqual(marksWith(new Map([[7, arriving]])), marksWith(new Map()));
   assert.notDeepEqual(marksWith(new Map([[7, foe]])), marksWith(new Map()), 'a landed foe is found');
 });
-
-/** How near any mark's vertex comes to `point`. */
-function nearestTo(marks: readonly number[], point: Point): number {
-  let near = Infinity;
-  for (let start = 0; start < marks.length; start += MARK_FLOATS) {
-    const [x = 0, y = 0, z = 0] = [marks[start], marks[start + 1], marks[start + 2]];
-    near = Math.min(near, Math.hypot(x - point[0], y - point[1], z - point[2]));
-  }
-  return near;
-}
-
-/** The marks' height, on average over their vertices. */
-function meanHeight(marks: readonly number[]): number {
-  let [height, count] = [0, 0];
-  for (let start = 0; start < marks.length; start += MARK_FLOATS) {
-    height += marks[start + 2] ?? 0;
-    count += 1;
-  }
-  return height / Math.max(1, count);
-}
 
 test('the own lash lands at once where its predicted crack strikes, never on an earlier crack’s foe', () => {
   const crackAt = (elapsed: number) =>
@@ -538,7 +458,10 @@ test('through the caster’s own eyes a lash flung back over the shoulder never 
     [-0.2, -0.5, 1.3],
     [0.2, -0.5, 1.3],
   ];
-  const out = new SpellLooks(new Sparks(() => 0.5), () => 0.5).marks(fight, eye, 0, 3, null, fists);
+  const out = new SpellLooks(new Sparks(() => 0.5), () => 0.5).marks(fight, eye, 0, 3, null, {
+    hands: fists,
+    firstPerson: true,
+  });
   assert.ok(out.length > 0);
   for (let start = 0; start < out.length; start += MARK_FLOATS)
     assert.ok((out[start + 1] ?? 0) <= -0.3, `every joint ahead of the eye: ${out[start + 1]}`);
@@ -546,12 +469,20 @@ test('through the caster’s own eyes a lash flung back over the shoulder never 
 
 test('Arc Lash cast aloft leaves the caster’s chest up where a Tempest holds the figure', () => {
   const lash = spellOf(SPELLS.arcLash, 1, { at: [0, 0, CHEST], heads: [0, -7, CHEST], age: 3, life: 30, radius: 7 });
-  const aloft = fightOf({ spells: withSpells(lash), own: { ...NONE, tempest: 300 } });
-  const looks = new SpellLooks(new Sparks(() => 0.5), () => 0.5);
-  looks.marks(aloft, EYE, 0, 3);
-  const out = looks.marks(aloft, EYE, 0, 3);
-  assert.ok(nearestTo(out, [0, 0, CHEST + HOVER_M]) < 0.3, 'from the chest aloft');
-  assert.ok(nearestTo(out, [0, 0, CHEST]) > 0.6, 'not from the ground beneath');
+  const marksOf = (...spells: SeenSpell[]) => {
+    const aloft = fightOf({ spells: withSpells(...spells), own: { ...NONE, tempest: 300 } });
+    const looks = new SpellLooks(new Sparks(() => 0.5), () => 0.5);
+    // Risen: the player's own Tempest holds them from their predicted release on.
+    for (let tick = 100; tick < 120; tick++) looks.marks(Object.assign(aloft, { roomTick: tick }), EYE, 0, tick * TICK);
+    return pointsOf(looks.marks(Object.assign(aloft, { roomTick: 120 }), EYE, 0, 120 * TICK));
+  };
+  // The lash's own, not the storm's the hover holds in the hand.
+  const storm = new Set(marksOf().map((point) => point.join(',')));
+  const out = marksOf(lash).filter((point) => !storm.has(point.join(',')));
+  const nearest = (to: Point) =>
+    Math.min(...out.map((point) => Math.hypot(...point.map((axis, index) => axis - (to[index] ?? 0)))));
+  assert.ok(nearest([0, 0, CHEST + HOVER_M]) < 0.3, 'from the chest aloft');
+  assert.ok(nearest([0, 0, CHEST]) > 0.6, 'not from the ground beneath');
 });
 
 test('the storm’s closing pop is at the settled hand, not a hover’s height over it', () => {

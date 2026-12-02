@@ -507,6 +507,7 @@ export class WreckRun {
       },
       clock,
       ownHands: screenFists(kicked, aspect, walker.fists),
+      firstPerson: firstPerson && !cutscene,
       more: [...this.storyArms.marks(foes.overheads(seen, clock), clock, seen), ...(cutscene?.marks ?? [])],
     });
     this.sounds.frame({

@@ -6,8 +6,7 @@
 import { GLOW_RAMPS, type GlowElement, type GlowLook } from '../elementGlow.ts';
 import { SPELLS } from '../network/artMessages.ts';
 import type { Lands } from './spellLands.ts';
-import { GRIP_REST, inWorld } from '../player/animaPoses.ts';
-import { BLAZE, COSMIC, type Frame, type Point, VOLT, apartFrom, seenFrom } from './spellPlaces.ts';
+import { BLAZE, COSMIC, type Frame, type Point, VOLT, apartFrom } from './spellPlaces.ts';
 import { sigilSprite, sigilState } from './spellPictures.ts';
 import { BODY, CELL_M, LIGHT, groundSprite } from './spellPixels.ts';
 import { motionReduced } from '../plus/kit.ts';
@@ -128,20 +127,12 @@ export class AnimaMoments {
       // The sun called down: a broad shaft onto its caster from on high (through their own eyes it would run through
       // the eye: theirs falls ahead, where the sun will ride), and the light bursting at their feet.
       const sun = sunAbove(feet, aim);
-      const onto = seenFrom(frame.eye, feet) ? lift(sun, -sun[2] + feet[2]) : feet;
+      const onto = caster === frame.own && frame.firstPerson ? lift(sun, -sun[2] + feet[2]) : feet;
       lands.add('pillar', lift(onto, CALLED_FROM_M), BLAZE, clock, { to: onto, size: 1.6 });
       lands.add('pillar', sun, BLAZE, clock, { to: lift(sun, -sun[2] + feet[2]) });
       burst(lift(onto, 0.1), 30, BLAZE);
-    } else if (!seenFrom(frame.eye, feet)) {
-      // The lashes rise out of dusk in both hands; through the caster's own eyes the dusk would stand against the eye.
-      for (const side of [-1, 1]) {
-        const [right, ahead, up] = GRIP_REST;
-        const grip = inWorld(feet, aim, [right * side, ahead, up]);
-        lands.add('pop', grip, COSMIC, clock);
-        lands.add('smoke', lift(grip, -0.4), COSMIC, clock, { seed: caster * 3 + side, size: 1.6 });
-        burst(grip, 14, COSMIC);
-      }
     }
+    // The lashes rise out of dusk in both hands where they are drawn (`animaDrawers.ts` shadowLashes).
     if (caster === frame.own) [this.own, this.charging] = [{ look: anima.look, from: clock }, null];
   }
 }

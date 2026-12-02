@@ -5,6 +5,7 @@ import { litMarksSeen, marksHidden, marksSeen } from '../combat/marksOver.ts';
 import { FightEffects, quietEdges } from '../combat/fightEffects.ts';
 import { Fighting } from '../combat/fighting.ts';
 import { FoeFigures } from '../combat/foeFigures.ts';
+import { liftOf } from '../combat/hover.ts';
 import { PlayerFight } from '../combat/playerFight.ts';
 import type { Vector } from '../combat/swingArcs.ts';
 import { figureMuzzle, screenFists, screenMuzzle } from '../combat/tracers.ts';
@@ -315,8 +316,13 @@ export class Foot {
     dressInGear(walker, forge, this.held.gear, this.dressed, bearer !== null);
     this.prologueTold = tellPrologue(this.held.gear, this.prologueTold, this.gear);
     this.plaza?.frame(WORLD_CLOCK.seconds(), this.gear?.gear ?? null);
-    const near = [...foes.placed.values(), ...this.otherPlayers.placed.values()];
-    const bodies = near.map((placed) => [placed.x, placed.y, placed.z] as const);
+    // A shot meets another player a Tempest holds aloft where their figure hangs.
+    const bodies = [
+      ...[...foes.placed.values()].map((placed) => [placed.x, placed.y, placed.z] as const),
+      ...[...this.otherPlayers.placed].map(
+        ([id, placed]) => [placed.x, placed.y, placed.z + liftOf(fight, id)] as const,
+      ),
+    ];
     const { feel } = this;
     // The tumble starts the way the figure was last drawn facing (the aim, while aiming).
     walker.fall = this.falling.figure(fight.standing, walker.player.body, walker.you.facing);
@@ -434,6 +440,7 @@ export class Foot {
       more: dropped.marks,
       riders: [{ id: fight.player, feet, facing, mounted, boosting }, ...ridersOf(others, fight.others)],
       ownHands: screenFists(kicked, aspect, walker.fists),
+      firstPerson: firstPerson && !cutscene,
     });
     const told = (this.standing.kind === 'dead' && this.standing.told) || this.fell !== null;
     const nameOf = (id: number) => foes.marked(fight).find((foe) => foe.id === id)?.name;

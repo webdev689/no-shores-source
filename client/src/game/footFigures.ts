@@ -7,7 +7,7 @@ import type { FightEffects } from '../combat/fightEffects.ts';
 import type { Fighting } from '../combat/fighting.ts';
 import type { Flashes } from '../combat/flashes.ts';
 import type { FoeFigures } from '../combat/foeFigures.ts';
-import { liftIn } from '../combat/hover.ts';
+import { liftIn, liftOf } from '../combat/hover.ts';
 import { castLookOf, handsHeldIn, hastedIn, veiledIn } from '../combat/spellLooks.ts';
 import { SPARK_MOVES } from '../player/castMoves.ts';
 import type { Smear, Vector } from '../combat/swingArcs.ts';
@@ -84,7 +84,7 @@ export function otherCards(
     const shown = handsHeldIn(fight, number)
       ? figureShown(placed.dress.body, placed.anim, frame, placed.facing, atFeet, { ...feel, x: eyeX, y: eyeY })
       : undefined;
-    feel.drawnAt.set(number, { feet: atFeet, anim: placed.anim, flip, shown });
+    feel.drawnAt.set(number, { feet: atFeet, anim: placed.anim, flip, shown, facing: placed.facing });
     // One dead of a fall leans to face the eye, so it shows whole seen from the ledge above.
     const theirs = fight.others.get(number)?.standing;
     const facesEye = theirs?.kind === 'dead' && theirs.fell;
@@ -126,16 +126,16 @@ export function strikersOf(
 }
 
 /** Where each figure stands, by its fighter's number: the player's as the room last saw them, a foe's or another
- *  player's as drawn; null for one not there. */
+ *  player's as drawn, a player a Tempest holds aloft up where their figure hangs; null for one not there. */
 export function figureWhere(
   fight: Fighting,
   ...drawn: readonly ReadonlyMap<number, { readonly x: number; readonly y: number; readonly z: number }>[]
 ): (id: number) => readonly [number, number, number] | null {
   const own = fight.own;
   return (id) => {
-    if (id === fight.player && own) return [own.x, own.y, own.z];
+    if (id === fight.player && own) return [own.x, own.y, own.z + liftOf(fight, id)];
     const figure = drawn.map((placed) => placed.get(id)).find((found) => found !== undefined);
-    return figure ? [figure.x, figure.y, figure.z] : null;
+    return figure ? [figure.x, figure.y, figure.z + liftOf(fight, id)] : null;
   };
 }
 
@@ -164,7 +164,7 @@ export function ownCard(
   const shown = handsHeldIn(fight, fight.player)
     ? figureShown(walker.you.dress.body, anim, frame, walker.you.facing, feet, eye)
     : undefined;
-  feel.drawnAt.set(fight.player, { feet, anim, flip: own.flip, shown });
+  feel.drawnAt.set(fight.player, { feet, anim, flip: own.flip, shown, facing: walker.you.facing });
   const statuses = fight.own?.statuses;
   const [charged, exposed] = [(statuses?.charge ?? 0) > 0, (statuses?.expose ?? 0) > 0];
   const looks = { veiled: veiledIn(fight, fight.player), charged, exposed, smear: feel.smear(fight.player), arrival };
