@@ -1038,16 +1038,22 @@
     {
       "id": "anima.divine.end",
       "use": "The Sunwell ends: the sun's fire dies away",
-      "query": "fire fade out",
+      "query": "fire extinguish",
       "seconds": [
         0.4,
-        2.0
+        2.5
+      ],
+      "skip": [
+        739473,
+        843248,
+        843249,
+        843250
       ]
     },
     {
       "id": "anima.shadow.end",
       "use": "The Shadow Lashes end: the two lashes go up in smoke",
-      "query": "dark magic dissipate",
+      "query": "magic disappear",
       "seconds": [
         0.4,
         2.0
@@ -1056,7 +1062,7 @@
     {
       "id": "spell.shadowlashes",
       "use": "The Shadow Lashes rise into the caster's hands: two cords of dusk uncoiling",
-      "query": "dark magic whoosh",
+      "query": "magic whoosh",
       "seconds": [
         0.3,
         1.5
