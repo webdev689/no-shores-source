@@ -10,7 +10,6 @@ import { menuShot, phoneSettingsShot, weaponsmithShot } from './journalShots.ts'
 import { sampleGear } from './gearShots.ts';
 import { compendiumSampleShot } from './compendium/compendiumShots.ts';
 import { guildShot } from './guild/guildShots.ts';
-import { mageShot } from './npc/keeperShots.ts';
 import { chatOpenShot } from './social/socialShots.ts';
 import {
   phoneBesideShot,
@@ -87,7 +86,8 @@ export const ship = atlased(menuShot('ship'));
 export const social = atlased(menuShot('social'));
 export const guild = atlased(guildShot);
 export const settings = atlased(phoneSettingsShot);
-export const keeper = atlased(mageShot);
+// A keeper's window built for each picture (keeperShots' own is one window shared by every shot drawn after it).
+export const keeper = atlased(menuShot('mage'));
 export const vendor = atlased(weaponsmithShot);
 export const dungeonMap = dungeonPaperShot;
 

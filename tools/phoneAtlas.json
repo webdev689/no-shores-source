@@ -477,24 +477,31 @@
       "out": "target/atlas/S_settingsGameplay.png",
       "events": [
         {
+          "kind": "wheel",
+          "x": 169,
+          "y": 234,
+          "dy": 400,
+          "at": 3
+        },
+        {
           "kind": "pointer",
           "on": "settings-gameplay",
-          "at": 4
+          "at": 7
         },
         {
           "kind": "down",
           "on": "settings-gameplay",
-          "at": 4,
+          "at": 7,
           "button": 0
         },
         {
           "kind": "up",
           "on": "settings-gameplay",
-          "at": 4,
+          "at": 7,
           "button": 0
         }
       ],
-      "frames": 10
+      "frames": 12
     },
     {
       "module": "/src/game/atlasShots.ts",
@@ -503,24 +510,31 @@
       "out": "target/atlas/S_settingsAccount.png",
       "events": [
         {
+          "kind": "wheel",
+          "x": 169,
+          "y": 234,
+          "dy": 400,
+          "at": 3
+        },
+        {
           "kind": "pointer",
           "on": "settings-account",
-          "at": 4
+          "at": 7
         },
         {
           "kind": "down",
           "on": "settings-account",
-          "at": 4,
+          "at": 7,
           "button": 0
         },
         {
           "kind": "up",
           "on": "settings-account",
-          "at": 4,
+          "at": 7,
           "button": 0
         }
       ],
-      "frames": 10
+      "frames": 12
     },
     {
       "module": "/src/game/atlasShots.ts",
@@ -1092,24 +1106,31 @@
       "out": "target/atlas/s_settingsGameplay.png",
       "events": [
         {
+          "kind": "wheel",
+          "x": 128,
+          "y": 216,
+          "dy": 400,
+          "at": 3
+        },
+        {
           "kind": "pointer",
           "on": "settings-gameplay",
-          "at": 4
+          "at": 7
         },
         {
           "kind": "down",
           "on": "settings-gameplay",
-          "at": 4,
+          "at": 7,
           "button": 0
         },
         {
           "kind": "up",
           "on": "settings-gameplay",
-          "at": 4,
+          "at": 7,
           "button": 0
         }
       ],
-      "frames": 10,
+      "frames": 12,
       "scale": 1
     },
     {
@@ -1119,24 +1140,31 @@
       "out": "target/atlas/s_settingsAccount.png",
       "events": [
         {
+          "kind": "wheel",
+          "x": 128,
+          "y": 216,
+          "dy": 400,
+          "at": 3
+        },
+        {
           "kind": "pointer",
           "on": "settings-account",
-          "at": 4
+          "at": 7
         },
         {
           "kind": "down",
           "on": "settings-account",
-          "at": 4,
+          "at": 7,
           "button": 0
         },
         {
           "kind": "up",
           "on": "settings-account",
-          "at": 4,
+          "at": 7,
           "button": 0
         }
       ],
-      "frames": 10,
+      "frames": 12,
       "scale": 1
     },
     {
