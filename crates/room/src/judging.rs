@@ -168,6 +168,8 @@ pub(crate) struct Pending {
     pub defender: FighterId,
     pub tick: u64,
     pub check: Check,
+    /// A boss's mechanic (its roar), weighed as no foe's hit is (`settle_as`).
+    pub scripted: bool,
 }
 
 /// A telegraphed blow's landing, waiting for every player in its reach to be judged: whether any was struck or
@@ -434,7 +436,7 @@ impl Room {
             _ => Some(judge(&pending.blow, then)),
         };
         if let Some(verdict) = verdict {
-            self.settle(&pending.blow, pending.how, pending.defender, verdict, None);
+            self.settle_as(&pending.blow, pending.how, pending.defender, verdict, None, pending.scripted);
         }
         self.group_judged(pending, verdict);
     }
@@ -554,7 +556,7 @@ impl Room {
     /// their view.
     pub(crate) fn blow_lands(&mut self, blow: &Blow, how: How, defender: FighterId, check: Check) -> Option<Verdict> {
         if self.players.contains_key(&defender) {
-            self.pending.push(Pending { blow: *blow, how, defender, tick: self.clock, check });
+            self.pending.push(Pending { blow: *blow, how, defender, tick: self.clock, check, scripted: false });
             None
         } else {
             let then = self.fighter(defender).copied()?;

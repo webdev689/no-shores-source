@@ -34,7 +34,7 @@ impl Room {
                     let how = how_of_swing(&attack, defender);
                     if self.players.contains_key(&defender) {
                         let check = Check::Swing { striker: Box::new(*fighter), attack };
-                        self.pending.push(Pending { blow, how, defender, tick: self.clock, check });
+                        self.pending.push(Pending { blow, how, defender, tick: self.clock, check, scripted: false });
                     } else if let Some(then) = self.as_seen(defender, view) {
                         let loadout = self.striking(id);
                         self.judge_now(&blow, how, defender, &then, Some(loadout));
