@@ -78,6 +78,8 @@ The owner's answers to the questions that followed:
   collided like the rest, where the ground's one height a point cannot reach.
 - **A hamlet's blocks step up on terraces** where the brief asks for heights: its blocks are laid with lanes wide enough
   for a ramp, and each block uphill stands on its own terrace with a ramp up from the plaza.
+  Replaced in part: each street and its houses climb on their own terrace
+  ([[A Hamlet on Heights Climbs Its Hill Street by Street]]).
 
 Replaced in part by [[Saltmere Keeps Only the Saltgrass Downs, and Everything Folds Into It]]: Saltmere's one zone is
 the Saltgrass Downs, and it is the one worked on.

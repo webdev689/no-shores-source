@@ -501,6 +501,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[Each Town Keeps One Look, Suited to Its Climate]]
 - [[The Town Library Stays in Git]]
 - [[Village Houses Face Their Street, the Port Cities Keep Today's Number, and Roofs Snow on Snowy Heights]]
+- [[A Hamlet on Heights Climbs Its Hill Street by Street]]
 
 ## Claude's calls
 
