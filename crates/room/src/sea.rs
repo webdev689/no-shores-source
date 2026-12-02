@@ -13,8 +13,10 @@ use crate::chart::{Charted, SeaChart};
 use crate::clash::{Clash, light_fight, ship_at, step_clashes};
 pub(crate) use crate::coast::{Coast, leg_meets_land, on_land};
 use crate::deck::{Aboard, Deck, WalkRefused};
-use crate::friendlies::{Friendlies, Friendly};
-use crate::hostiles::{Hostile, Hostiles, Voyager};
+use crate::friendlies::Friendlies;
+#[cfg(test)]
+use crate::hostiles::Hostile;
+use crate::hostiles::{Hostiles, Voyager};
 use crate::sea_weather::SeaWeather;
 use crate::threat::{held_pace, holds};
 use core::f64::consts::{PI, TAU};
@@ -65,6 +67,8 @@ pub enum CourseRefused {
     OffTheHelm,
     /// A point in a locked sea, the sea of an island not yet named.
     Locked,
+    /// A course in the moment after a Tithe ship hailed: one sent before the page knew is never taken for running.
+    Hailed,
 }
 
 /// Why leaving or taking the helm was refused.
@@ -134,9 +138,14 @@ pub struct Sea {
     harbour: crate::harbour::Harbour,
     decks: decks::Decks,
     islands: islands::Islands,
+    derelicts: derelicts::Derelicts,
     parked: parked::ParkedShips,
     passengers: passengers::Passengers,
     lessons: lessons::Lessons,
+    strike: strike::Strike,
+    events: events::SeaEvents,
+    tithe: tithe::Tithe,
+    storms: storms::Storms,
     /// The minute it is, counted from the Unix epoch, as the host sets it.
     pub minute: u64,
 }
@@ -173,9 +182,14 @@ impl Sea {
             },
             decks: decks::Decks::default(),
             islands: islands::Islands::new(seed, layout.continents.iter().map(islands::climate_and_resource).collect()),
+            derelicts: derelicts::Derelicts::new(seed),
             parked: parked::ParkedShips::new(layout),
             passengers: passengers::Passengers::default(),
             lessons: lessons::Lessons::default(),
+            strike: strike::Strike::new(layout),
+            events: events::SeaEvents::default(),
+            tithe: tithe::Tithe::default(),
+            storms: storms::Storms::new(seed),
             minute: 0,
         }
     }
@@ -197,6 +211,7 @@ impl Sea {
         self.leave_decks(player);
         self.harbour.forget(player);
         self.islands.forget(player);
+        self.derelicts.forget(player);
         self.berths.remove(&player);
         self.fights.leave(player);
         self.aboard.remove(&player);
@@ -239,9 +254,9 @@ impl Sea {
         Ok(())
     }
 
-    /// A step of the player's walk on deck, numbered, for the ticks to come.
-    pub fn walk(&mut self, player: PlayerId, sequence: u32, controls: Controls) -> Result<(), WalkRefused> {
-        self.aboard.get_mut(&player).ok_or(WalkRefused::NotAboard)?.walk(sequence, controls)
+    /// A step of the player's walk on deck, numbered, with the rod's buttons, for the ticks to come.
+    pub fn walk(&mut self, player: PlayerId, sequence: u32, controls: Controls, rod: u8) -> Result<(), WalkRefused> {
+        self.aboard.get_mut(&player).ok_or(WalkRefused::NotAboard)?.walk(sequence, controls, rod)
     }
 
     /// Each player off the helm, in the order of their number.
@@ -263,6 +278,9 @@ impl Sea {
         }
         if self.hold_course(player, points, pace) {
             return Ok(());
+        }
+        if !points.is_empty() && self.course_held(player) {
+            return Err(CourseRefused::Hailed);
         }
         if self.fights.fighting(player) || self.on_deck(player) {
             return Err(CourseRefused::Fighting);
@@ -307,6 +325,7 @@ impl Sea {
         if let Some(berth) = self.berths.get_mut(&player) {
             berth.sailing = Some(Sailing { ship, course });
         }
+        self.run_from_hail(player);
         Ok(())
     }
 
@@ -370,6 +389,7 @@ impl Sea {
             let hull = ports::hull_sailed(&self.harbour.characters, *player);
             aboard.tick(self.decks.hulls.get(usize::from(hull.number())).unwrap_or(&self.deck), self.clock);
         }
+        self.keep_deck_lines();
         let time = self.clock as f64 * TICK_SECONDS;
         let (hostiles, sailing_count) = (self.hostiles(), self.hostiles.sailing.len());
         // Where each ship lay, then each turn of its course it passes this tick: the way flotsam is gathered along.
@@ -408,9 +428,11 @@ impl Sea {
                 turns.truncate(reached);
             }
         }
+        self.harbour.flotsam.minute = self.minute;
         self.tick_harbour(&sailed);
         self.give_guilds();
         self.tick_islands();
+        self.tick_derelicts();
         self.fights.fit(&self.harbour.characters);
         let chart = &self.chart;
         self.fights.break_off_home(|at| chart.home(at));
@@ -422,7 +444,10 @@ impl Sea {
         let (outcomes, sank) = self.fights.step(&self.coasts, time);
         self.friendlies.back_from_clash(&[], std::mem::take(&mut self.fights.freed));
         self.after_fights(outcomes, &sank);
+        self.tick_strike(&sank, time);
+        self.tick_events(&sank, time);
         self.tick_decks();
+        self.tick_storms(world_s);
         let players: Vec<[f64; 2]> = self.ships().map(|(_, ship)| [ship.x, ship.y]).collect();
         // A clash, as a hostile ship, stays at sea for no player inside home waters.
         let past_home: Vec<[f64; 2]> = players.iter().copied().filter(|&at| !self.chart.home(at)).collect();
@@ -457,6 +482,8 @@ impl Sea {
             light_fight(&mut clash.fight, world_s);
             self.clashes.push(clash);
         }
+        self.tick_tithe(&mut met);
+        let ships = self.keep_the_fleet(ships);
         let mut heave = |player| heave_to((&mut self.berths, &mut self.aboard, &mut self.harbour), player);
         let at_sea = (&mut self.clashes, &mut self.hostiles);
         let joined = self.fights.take_in(met, &ships, at_sea, &mut heave, (&self.coasts, &self.weather, time));
@@ -480,45 +507,6 @@ impl Sea {
     #[must_use]
     pub fn clock(&self) -> u64 {
         self.clock
-    }
-
-    /// The hostile ships at sea: each sailing, then each in a clash, where its fight has it. None in a player's fight.
-    #[must_use]
-    pub fn hostiles(&self) -> Vec<Hostile> {
-        let clashing = self.clashes.iter().flat_map(Clash::ships);
-        self.hostiles.sailing.iter().copied().chain(clashing).collect()
-    }
-
-    /// Where every hostile ship lies, as the held map marks them: each `hostiles` gives, and each captain still in a
-    /// player's fight, where its fight has it.
-    #[must_use]
-    pub fn hostiles_marked(&self) -> Vec<[f64; 2]> {
-        self.hostiles().iter().map(|hostile| [hostile.x, hostile.y]).chain(self.fights.captains_at()).collect()
-    }
-
-    /// The friendly ships the room keeps at sea: each sailing on for its port, then each in a clash, where its fight
-    /// has it. None in a player's fight.
-    #[must_use]
-    pub fn friendlies(&self) -> Vec<Friendly> {
-        let clashing = self.clashes.iter().flat_map(Clash::friendlies);
-        self.friendlies.sailing.iter().copied().chain(clashing).collect()
-    }
-
-    /// Each traffic id the room has taken off its route, which the page draws no more.
-    #[must_use]
-    pub fn taken(&self) -> Vec<u64> {
-        self.friendlies.taken().collect()
-    }
-
-    /// Each fight among captains alone at sea, in the order they began.
-    #[must_use]
-    pub fn clashes(&self) -> &[Clash] {
-        &self.clashes
-    }
-
-    /// Each player in a fight with their fight, in the order the fights began and then of their number.
-    pub fn fights(&self) -> impl Iterator<Item = (PlayerId, &SeaFight)> + '_ {
-        self.fights.each()
     }
 }
 
@@ -546,8 +534,14 @@ fn heave_to(
     Some((player, ship_at(sailing.ship.x, sailing.ship.y, sailing.ship.heading, 0), kept, hull))
 }
 
+#[path = "sea_angling.rs"]
+pub mod angling;
 #[path = "sea_decks.rs"]
 pub mod decks;
+#[path = "sea_derelicts.rs"]
+pub mod derelicts;
+#[path = "sea_events.rs"]
+pub mod events;
 #[cfg(test)]
 #[path = "fight_measure_tests.rs"]
 pub(crate) mod fight_measure_tests;
@@ -557,12 +551,16 @@ mod guilds;
 pub mod islands;
 #[path = "sea_lessons.rs"]
 pub mod lessons;
+#[path = "sea_musters.rs"]
+pub mod musters;
 #[path = "sea_parked.rs"]
 pub mod parked;
 #[path = "sea_passengers.rs"]
 pub mod passengers;
 #[path = "sea_plates.rs"]
 mod plates;
+#[path = "sea_seen.rs"]
+mod seen;
 pub use plates::ShipLook;
 #[path = "sea_locked.rs"]
 mod locked;
@@ -570,6 +568,12 @@ mod locked;
 mod ports;
 #[path = "sea_puts_in.rs"]
 mod puts_in;
+#[path = "sea_storms.rs"]
+pub mod storms;
+#[path = "sea_strike.rs"]
+pub mod strike;
+#[path = "sea_tithe.rs"]
+pub mod tithe;
 #[path = "sea_travel.rs"]
 pub mod travel;
 #[path = "sea_way.rs"]
@@ -583,6 +587,6 @@ mod sea_home_tests;
 mod sea_locked_tests;
 #[cfg(test)]
 #[path = "sea_tests.rs"]
-mod sea_tests;
+pub(crate) mod sea_tests;
 #[path = "sea_waters.rs"]
 mod waters;

@@ -61,19 +61,31 @@ pub struct Hostile {
     pub bold: bool,
     /// The player a bold ship comes for, from its sighting them until it meets or loses them.
     pub quarry: Option<PlayerId>,
+    /// Whether it sails levying the tenth: a ship the sea's rolls send, never one stood by hand (a strike's, an
+    /// event's, a lesson's hulk), so only those of the ranks that hail ever do (`hails`).
+    pub levies: bool,
 }
 
 impl Hostile {
     /// A ship of level 0 seen from the least sight, as tests and doors stand one by hand.
     #[must_use]
     pub fn standing(id: u32, seed: u32, commission: Commission, [x, y]: [f64; 2], heading: f64, bold: bool) -> Self {
-        Hostile { id, seed, commission, level: 0, sight_m: SIGHT_LEAST_M, x, y, heading, bold, quarry: None }
+        let sight_m = SIGHT_LEAST_M;
+        Hostile { id, seed, commission, level: 0, sight_m, x, y, heading, bold, quarry: None, levies: false }
     }
 
     /// What its level makes of its hull, its men and its guns' harm: as a foe's level raises its health on land.
     #[must_use]
     pub fn strength(&self) -> f64 {
         gear::power::foe_health_times(self.level)
+    }
+
+    /// Whether it hails a player before it fights (`sea_tithe`): the Grey Tithe's Minor and Major ships levying.
+    #[must_use]
+    pub fn hails(&self) -> bool {
+        self.levies
+            && self.commission.faction == naval::ranks::GREY_TITHE
+            && matches!(self.commission.rank, naval::ranks::Rank::Minor | naval::ranks::Rank::Major)
     }
 
     /// Whether a point lies within its sight.
@@ -121,6 +133,18 @@ pub struct Hostiles {
     /// The world time over the sea, seconds since the Unix epoch, as its room tells it each tick: by night a ship
     /// sights a player only within night sight. Until told, its ships sight as by day.
     pub clock_s: Option<f64>,
+    /// The ships the Tithe's tenth holds out of the hunt, by number: hove to hailing a player, or sailing off.
+    pub held: BTreeMap<u32, Hold>,
+    /// The players who paid the tenth lately, whom the ships that hail let be.
+    pub let_be: std::collections::BTreeSet<PlayerId>,
+}
+
+/// How the Tithe's tenth holds a ship (`sea_tithe`): hove to while it hails, lying still and meeting no one; or
+/// sailing off on its heading, paid or given up, coming for no one until it is gone.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Hold {
+    HoveTo,
+    SailingOff,
 }
 
 #[cfg(test)]
@@ -200,6 +224,8 @@ impl Hostiles {
             chasing: BTreeMap::new(),
             difficulty: gear::Difficulty::Normal,
             clock_s: None,
+            held: BTreeMap::new(),
+            let_be: std::collections::BTreeSet::new(),
         }
     }
 
@@ -230,6 +256,8 @@ impl Hostiles {
     /// leaves the sea.
     pub fn tick(&mut self, seconds: f64, ships: &[Voyager], chart: &impl Chart) -> Vec<(PlayerId, Hostile)> {
         let nearest = |at: [f64; 2]| ships.iter().map(|ship| apart(at, ship.at)).fold(f64::INFINITY, f64::min);
+        // A player who paid the tenth lately is let be by the ships that hail (`sea_tithe`).
+        let unpaid: Vec<Voyager> = ships.iter().filter(|ship| !self.let_be.contains(&ship.player)).copied().collect();
         for index in 0..self.sailing.len() {
             let hostile = self.sailing[index];
             let at = [hostile.x, hostile.y];
@@ -240,7 +268,13 @@ impl Hostiles {
             });
             let clock = clock_at(&hostile, ships);
             let daylight = self.clock_s.map_or(1.0, |unix_s| daylight_at(hostile.y, unix_s));
-            let (heading, quarry) = come_for(&hostile, ships, (seconds, clock), daylight);
+            // A ship hove to hailing lies still; one sailing off comes for no one (`sea_tithe`).
+            let (heading, quarry) = match self.held.get(&hostile.id) {
+                Some(Hold::HoveTo) => continue,
+                Some(Hold::SailingOff) => (hostile.heading, None),
+                None if hostile.hails() => come_for(&hostile, &unpaid, (seconds, clock), daylight),
+                None => come_for(&hostile, ships, (seconds, clock), daylight),
+            };
             let step = way_of(hostile.commission.rank) * seconds * clock;
             let ahead = [hostile.x + libm::sin(heading) * step, hostile.y - libm::cos(heading) * step];
             let sailed = &mut self.sailing[index];
@@ -258,7 +292,12 @@ impl Hostiles {
             }
         }
         // Home waters shelter a player whole: none is hunted there, and none keeps a ship at sea.
-        self.sailing.retain(|hostile| ships.iter().any(|ship| !ship.home && hostile.kept_by(ship.at)));
+        let held = &mut self.held;
+        self.sailing.retain(|hostile| {
+            held.get(&hostile.id) == Some(&Hold::HoveTo)
+                || ships.iter().any(|ship| !ship.home && hostile.kept_by(ship.at))
+        });
+        held.retain(|id, _| self.sailing.iter().any(|hostile| hostile.id == *id));
         let mut met = Vec::new();
         for ship in ships {
             // One by the edge of home waters meets no player inside them.
@@ -266,7 +305,11 @@ impl Hostiles {
                 continue;
             }
             let chased = self.chasing.get(&ship.player).copied();
+            let held = &self.held;
             let meets = |hostile: &Hostile| {
+                if held.contains_key(&hostile.id) {
+                    return false;
+                }
                 let away = apart([hostile.x, hostile.y], ship.at);
                 away <= BUMP_M || ((hostile.bold || chased == Some(hostile.id)) && away <= ENGAGE_RANGE)
             };
@@ -349,7 +392,8 @@ impl Hostiles {
         let slanted = (heading_to(at, ship.at) + slant).rem_euclid(TAU);
         let heading = lane.map_or(slanted, |(_, (_, way))| along_lane(way, slanted));
         let [x, y] = at;
-        Some(Hostile { id: self.next_id, seed, commission, level, sight_m, x, y, heading, bold, quarry: None })
+        let id = self.next_id;
+        Some(Hostile { id, seed, commission, level, sight_m, x, y, heading, bold, quarry: None, levies: true })
     }
 
     /// Ships back at sea from a clash, where it left them.

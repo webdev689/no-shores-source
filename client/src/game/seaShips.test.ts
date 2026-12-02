@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import type { SeenHostile, SeenShip } from '../network/messages.ts';
 import type { SeenFriendly } from '../network/seaHarbour.ts';
 import { HULL_DECKS } from '../ships/deck.ts';
+import { derelictHull, derelictModel } from '../ships/derelictHulls.ts';
 import { colourOf } from '../ships/dress.ts';
 import { friendlyLook, SHIP_DRESSES } from '../ships/fleetDress.ts';
 import { hullOfCaptain, hullSails, hullWaterline, SLOOP_HULL } from '../ships/hulls.ts';
@@ -176,7 +177,7 @@ test("each player's ship is drawn in the hull they sail and the dress they keep,
   const dress = [1, 11, 21, 31, SHIP_DRESSES.findIndex((entry) => entry.id === 'gilt')];
   const own: SeenShip = { player: 1, x: 0, y: 0, heading: 0, pace: 0, hull: 3, dress, name: [], emblem: 2 };
   const other: SeenShip = { player: 2, x: 500, y: 0, heading: 0, pace: 0, hull: 2, dress: [], name: [], emblem: 0 };
-  const ships = new SeaShips(undefined, FAIR_LINES, () => own);
+  const ships = new SeaShips(undefined, FAIR_LINES, () => ({ ownShip: own, derelicts: [] }));
   const [drawnOwn, drawnOther] = ships.ships(1 / 60, 10, 0.4, OWN, [other], [], 4, WATER);
   assert.deepEqual([drawnOwn?.hull, drawnOther?.hull], [3, 2], 'the Frigate sailed, and the other player’s Brig');
   assert.deepEqual(drawnOwn?.look, playerLook(own), 'in the dress the room says they keep');
@@ -192,8 +193,24 @@ test("each player's ship is drawn in the hull they sail and the dress they keep,
   const shown = new SeaShips(
     (hull) => (hull === 3 ? SLOOP_HULL : hull),
     FAIR_LINES,
-    () => own,
+    () => ({ ownShip: own, derelicts: [] }),
   );
   assert.equal(shown.ownHull(), SLOOP_HULL, 'drawn as the Sloop until its own model has come');
   assert.equal(shown.ownDeck(), HULL_DECKS[3], 'yet walked on its own deck, as the room walks it');
+});
+
+test('a derelict lies bare and dark among the ships once its own model has come, never a sound Sloop meanwhile', () => {
+  const derelict = { id: 2 ** 31, seed: '6', at: [900, 0] as const, continent: 3, found: true };
+  const said = () => ({ ownShip: null, derelicts: [derelict] });
+  const hull = derelictHull(derelictModel(derelict.seed));
+  const coming = new SeaShips(() => SLOOP_HULL, FAIR_LINES, said);
+  assert.equal(coming.ships(1 / 60, 10, 0.4, OWN, [], [], 1, WATER).length, 1, 'its model still coming: not drawn');
+  const ships = new SeaShips(undefined, FAIR_LINES, said);
+  const [, wreck] = ships.ships(1 / 60, 10, 0.4, OWN, [], [], 1, WATER);
+  assert.equal(wreck?.hull, hull, 'in its own model, the Brig it was');
+  assert.equal(wreck?.rig, null, 'no canvas at all, nor a flag');
+  assert.equal(wreck?.look.dark, true, 'its lanterns out');
+  assert.ok(Math.hypot((wreck?.place.x ?? 0) - 900, wreck?.place.y ?? 0) <= 6.01, 'adrift by where the room keeps it');
+  const [, footprint] = ships.hulls(OWN.lies, [], [], 1);
+  assert.equal(footprint?.halfLength, hullWaterline(2).lengthM / 2, "its footprint the Brig's");
 });

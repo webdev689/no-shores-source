@@ -151,6 +151,7 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
 | Mines (`mines`) | 2 to 4 | galleries 5 to 12 by 2; stopes (caves) 3 to 8; a few rectangles 2 to 5 and Ts 5 to 9 by 4 to 8 | 3.2 to 4.4 | flat | 119, 120 | Caverns | 43603, 43604 |
 | Chalk (`chalk`, in `PASSAGE_STYLES`: no patrol's or the sea's draw) | 3 to 5 | galleries 4 to 7 by 2; rectangles 3 to 5 by 3 to 4; Ls 4 to 6 | 3.2 to 4.0 | flat | 123, 120 | Barrow | 43603, 43604 |
 | Barrow (`barrow`, in `PASSAGE_STYLES`) | 3 to 5 | rectangles 2 to 4; alcoves 3 to 5 by 3 to 4; octagons 4 to 5 | 3.6 to 4.8 | arched | 124, 122 | Caverns | 43601, 43602 |
+| Hold (`hold`, in `hold.rs`: a derelict's alone, [[Derelicts]]) | 3 to 5 | decks 5 to 12 by 2 to 3; holds 5 to 7 by 3 to 5; cabins 4 to 5 by 4 | 3.2 to 3.6 | flat | 1030, 1031 (the game's own timber) | Hold | 43601, 43602 (never laid) |
 
   A room's sides are its form's and its part's, whichever is less, so the largest stand where a storey is split least.
 
@@ -291,8 +292,9 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   rooms have taken least, so none is taken twice while one is left. A mines' gallery is a rectangle and its stope a
   cave. Each purpose has a short key (`role`: `ossuary`, `war-room`) and a name, "the Ossuary"; a name taken again
   takes a word before it, "the Old Ossuary", then "the Lower Ossuary", and so on through ten words, then two ("the Old
-  Lower Ossuary"), so every name in a dungeon is its own. Each of the six styles' banks holds two rooms of dread among
-  its eight (open graves, a slaughter hall, a flaying room, a desecrated chapel, a nest, a sealed drift, ...), which
+  Lower Ossuary"), so every name in a dungeon is its own. Each of the six styles' banks, and the hold's, holds two
+  rooms of dread among its eight (open graves, a slaughter hall, a flaying room, a desecrated chapel, a nest, a sealed
+  drift, the hold's rats' nest and drowned berths, ...), which
   the page dresses in blood and bones ("In the Game"); the mines' and the caverns' fall in as rock and timber, never
   masonry.
 - **Props** (`furnish`). A purpose lays its props from the forged models' families ([[Forged Models]]): some 250
@@ -327,7 +329,9 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   glows (`content/dungeon/landmarks.json`, which the crate's `build.rs` reads as it builds). A dungeon of
   two or three blocks stands one, of four or five two, none twice, each in a room of its look's style but never the
   way in's, the end or a vault. Rooms are tried from the middle of the walk outward, each style's landmarks in an order
-  drawn on the lane `landmark:<seed>`.
+  drawn on the lane `landmark:<seed>`. A style's landmark whose role is its end purpose's (the hold's captain's cabin
+  under its stern windows) stands in the end room alone, besides those, and may stand beside the end's doorways and
+  portal though never on them, as an end room is often small; 299 holds in 300 fit it.
 - **A landmark's place.** It covers whole cells of its room. A free one stands nearest the room's middle at a drawn
   quarter turn, clear of the room's rim where any spot is, else with its edges on the rock. A wall one stands its
   back row on rock along its whole width, faces away from it with its other sides in the room, nearest that wall's

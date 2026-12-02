@@ -3,7 +3,7 @@
 //! walking its way, fighting the Tithe, never made whole, and moving to an unseen den once cleared; and a quarter of a
 //! dungeon's band rooms holding a pack in place of the Tithe, every other room's band drawn as before.
 
-use super::packs::{pack, pack_rooms, room_pack};
+use super::packs::{PACKS, pack, pack_rooms, room_pack};
 use super::{LIFT_AFTER, LIFT_FAR, SITE_NEAR};
 use crate::garrison::garrison_tests::{clear, node, run_baked, stand_player};
 use crate::garrison::{CLEAR_AROUND, DUNGEON, STAND_AGAIN, draws_of, index};
@@ -306,7 +306,7 @@ fn a_half_fallen_pack_is_never_made_whole() {
 
 #[test]
 fn a_dungeon_room_holds_a_pack_one_time_in_four_never_the_end_room_every_other_band_drawn_as_before() {
-    let held = (0..2000).filter(|&room| room_pack(7, room, 3).is_some()).count();
+    let held = (0..2000).filter(|&room| room_pack(7, room, 3, &PACKS).is_some()).count();
     assert!((400..=600).contains(&held), "one in four: {held}");
     let mut packs = 0;
     for (seed, key) in [(4242, "caverns"), (77, "crypt"), (9001, "mines")] {
@@ -318,7 +318,7 @@ fn a_dungeon_room_holds_a_pack_one_time_in_four_never_the_end_room_every_other_b
             .iter()
             .map(|found| (dungeon.room_at(dungeon.cell_at(found.at)).unwrap(), found.members.len()))
             .collect();
-        let drawn = pack_rooms(room.world_seed, &rooms);
+        let drawn = pack_rooms(room.world_seed, &rooms, &PACKS);
         assert!(drawn.iter().any(Option::is_some), "a few rooms hold a pack, never none");
         for ((found, &(at, count)), pack) in room.garrison[1..].iter().zip(&rooms).zip(drawn) {
             assert_ne!(at, dungeon.end(), "never the end room");
@@ -336,15 +336,15 @@ fn a_dungeon_room_holds_a_pack_one_time_in_four_never_the_end_room_every_other_b
 fn a_dungeon_of_two_band_rooms_or_more_holds_a_pack_in_one_at_least_each_drawn_as_before() {
     let rooms = [(1, 3), (2, 3), (3, 2), (4, 4)];
     for seed in 0..300 {
-        let packs = pack_rooms(seed, &rooms);
+        let packs = pack_rooms(seed, &rooms, &PACKS);
         assert!(packs.iter().any(Option::is_some), "seed {seed}: none of its rooms holds a pack");
         let drawn: Vec<Option<Vec<(u8, Rank)>>> =
-            rooms.iter().map(|&(room, count)| room_pack(seed, room, count).map(|pack| pack.members)).collect();
+            rooms.iter().map(|&(room, count)| room_pack(seed, room, count, &PACKS).map(|pack| pack.members)).collect();
         if drawn.iter().any(Option::is_some) {
             assert_eq!(packs.into_iter().map(|pack| pack.map(|pack| pack.members)).collect::<Vec<_>>(), drawn);
         }
     }
-    assert!(pack_rooms(5, &[(1, 3)]).len() == 1, "one band room is left to its own draw");
+    assert!(pack_rooms(5, &[(1, 3)], &PACKS).len() == 1, "one band room is left to its own draw");
 }
 
 /// A patrol's room as `wild_room` lays it, with a dungeon's entrance standing at `entrance` and its ways `ways`.

@@ -100,7 +100,9 @@ export function fleetSections(context: CompendiumContext): Section[] {
                   ? 'Yours from the start.'
                   : entry.source.kind === 'faction'
                     ? `Given by a house at its rank ${entry.source.rank ?? 1}.`
-                    : `Sold at the Harbourmaster's paint yard from ship level ${entry.source.level ?? 1}.`,
+                    : entry.source.kind === 'angler'
+                      ? 'Traded for fish by the Angler in Overlook.'
+                      : `Sold at the Harbourmaster's paint yard from ship level ${entry.source.level ?? 1}.`,
               icon: () => swatchOf({ entry, number }, gear?.emblem ?? 0),
             },
           ],

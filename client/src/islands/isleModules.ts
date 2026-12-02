@@ -80,7 +80,8 @@ export function readKitPack(bytes: ArrayBuffer): KitPack {
   const header = (JSON.parse(text) ?? {}) as Record<string, unknown>;
   if (header.format !== 1) throw new Error(`a module pack of format ${String(header.format)} is not one this reads`);
   const { parts, style } = header;
-  if (!Array.isArray(parts) || parts.length !== PARTS.length || parts.some((part, index) => part !== PARTS[index]))
+  // A pack built before a part was added at the end holds the parts before it, each where it was.
+  if (!Array.isArray(parts) || parts.length > PARTS.length || parts.some((part, index) => part !== PARTS[index]))
     throw new Error("a module pack's parts are not the islands' parts, in their order");
   if (typeof style !== 'string' || !KITS.includes(style))
     throw new Error(`a module pack is for ${String(style)}, a kit the islands do not know`);

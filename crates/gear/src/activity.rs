@@ -73,6 +73,9 @@ pub struct Today {
     /// The islands whose passages' day's lamp has paid today (`lamps.rs`): the day's first lamp lit on each.
     #[serde(skip_serializing_if = "BTreeSet::is_empty")]
     pub passage_lamp: BTreeSet<String>,
+    /// Whether the sea strike's chest has paid today: once a day per character (`sea_strike.rs`).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub sea_strike: bool,
     /// What a later build kept here, kept as it was through a rollback.
     #[serde(flatten)]
     pub unknown: crate::character::UnknownKeys,
@@ -105,6 +108,9 @@ pub struct ThisWeek {
     /// then its hidden chests (`crate::breach`).
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub breaches: BTreeMap<String, u16>,
+    /// Whether the week's first sea strike chest, which pays more, is paid (`sea_strike.rs`).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub sea_strike: bool,
     /// What a later build kept here, kept as it was through a rollback.
     #[serde(flatten)]
     pub unknown: crate::character::UnknownKeys,

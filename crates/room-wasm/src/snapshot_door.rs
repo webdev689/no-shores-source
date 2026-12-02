@@ -59,14 +59,19 @@ struct SeaParts {
     harbour: protocol::SeaHarbour,
     /// Each deck's own snapshot as each of its boarders is sent it, by their number at sea, in `harbour`'s order.
     deck_views: Vec<Vec<(PlayerId, Vec<u8>)>>,
-    /// Every standing island, each with the players who have found it.
+    /// Every standing island, and every standing derelict, each with the players who have found it.
     islands: Vec<(protocol::IsleSeen, Vec<PlayerId>)>,
+    derelicts: Vec<(protocol::IsleSeen, Vec<PlayerId>)>,
     /// How much farther each player's Lookout sights ships, 1 for none.
     lookouts: Vec<(PlayerId, f64)>,
     /// With the chart, each player's marks: every hostile ship and standing island in their ship's water.
     chart_marks: Vec<(PlayerId, Vec<ChartMark>)>,
     /// Each passenger and the captain whose ship they travel aboard (`room::sea::passengers`).
     captains: Vec<(PlayerId, PlayerId)>,
+    /// The schools each player's ship is told of (`room::sea::angling`).
+    schools: Vec<(PlayerId, Vec<[f64; 2]>)>,
+    /// Each player a Tithe ship hails, and the hail as they are shown it (`room::sea::tithe`).
+    hails: Vec<(PlayerId, room::sea::tithe::HailSeen)>,
 }
 
 impl SeaParts {
@@ -116,8 +121,9 @@ impl SeaParts {
         self.ships.iter().find(|(each, _)| *each == player).map(|(_, ship)| [ship.x, ship.y])
     }
 
-    /// The islands `player` is told of: those in sight of their ship, and those they have found, wherever they lie.
-    fn islands(&self, player: PlayerId) -> Vec<protocol::IsleSeen> {
+    /// The islands, or the derelicts (`standing`), `player` is told of: those in sight of their ship, and those they
+    /// have found, wherever they lie. Islands and derelicts are seen from as far.
+    fn islands(&self, player: PlayerId, standing: &[(protocol::IsleSeen, Vec<PlayerId>)]) -> Vec<protocol::IsleSeen> {
         let own = self.own(player);
         let in_sight = |at: [f64; 2]| {
             own.is_some_and(|[x, y]| {
@@ -125,7 +131,7 @@ impl SeaParts {
                 east * east + south * south <= room::sea::islands::SIGHT_M * room::sea::islands::SIGHT_M
             })
         };
-        let told = self.islands.iter().filter(|(island, finders)| finders.contains(&player) || in_sight(island.at));
+        let told = standing.iter().filter(|(island, finders)| finders.contains(&player) || in_sight(island.at));
         told.map(|(island, finders)| protocol::IsleSeen { found: finders.contains(&player), ..*island }).collect()
     }
 }
@@ -183,6 +189,22 @@ pub fn prepare() {
                     (seen, finders.collect())
                 })
                 .collect();
+            let derelicts = sea
+                .derelicts()
+                .standing()
+                .map(|derelict| {
+                    let seen = protocol::IsleSeen {
+                        id: derelict.id,
+                        seed: derelict.seed,
+                        at: derelict.at,
+                        kind: 0,
+                        continent: u8::try_from(derelict.continent).unwrap_or(u8::MAX),
+                        found: false,
+                    };
+                    let finders = players.iter().copied().filter(|&player| sea.derelicts().found(player, derelict.id));
+                    (seen, finders.collect())
+                })
+                .collect();
             let mut plates: Vec<_> = sea.ships().filter_map(|(player, _)| Some((player, sea.plate(player)?))).collect();
             plates.extend(sea.parked().map(|parked| (parked.number, parked.plate.clone())));
             let mut looks: Vec<_> = sea.ships().filter_map(|(player, _)| Some((player, sea.look(player)?))).collect();
@@ -216,12 +238,21 @@ pub fn prepare() {
                     chart_marks: Vec::new(),
                     plates,
                     looks,
+                    anglers: sea.deck_anglers(),
+                    schools: Vec::new(),
+                    event: sea.event_seen(),
+                    strike: sea.strike_seen(),
+                    derelicts: Vec::new(),
+                    hail: None,
                 },
                 deck_views,
                 islands,
+                derelicts,
                 lookouts: sea.ships().map(|(player, _)| (player, sea.lookout(player))).collect(),
                 chart_marks,
                 captains: sea.passengers().collect(),
+                schools: sea.ships().map(|(player, ship)| (player, schools_of(sea, &ship))).collect(),
+                hails: sea.ships().filter_map(|(player, _)| Some((player, sea.hail_seen(player)?))).collect(),
             }))
         }
         Opened::Fleet(fleet) => {
@@ -271,7 +302,8 @@ pub fn snapshot_for(player: PlayerId) -> Vec<u8> {
                         Some((aboard.clone(), *hull, bytes.clone(), *hold, *goals))
                     })
                     .collect(),
-                islands: parts.islands(viewer),
+                islands: parts.islands(viewer, &parts.islands),
+                derelicts: parts.islands(viewer, &parts.derelicts),
                 taken: all.taken.clone(),
                 friendlies: friendlies_seen(parts.own(viewer), &all.friendlies),
                 plates: all.plates.iter().filter(|(other, _)| sent(other)).cloned().collect(),
@@ -283,12 +315,27 @@ pub fn snapshot_for(player: PlayerId) -> Vec<u8> {
                     .find(|(each, _)| *each == viewer)
                     .map(|(_, marks)| marks.clone())
                     .unwrap_or_default(),
+                anglers: all.anglers.clone(),
+                schools: parts
+                    .schools
+                    .iter()
+                    .find(|(each, _)| *each == viewer)
+                    .map(|(_, at)| at.clone())
+                    .unwrap_or_default(),
+                event: all.event.clone(),
+                strike: all.strike,
+                hail: parts.hails.iter().find(|(each, _)| *each == player).map(|(_, hail)| hail.clone()),
             };
             // Each player's fight view is theirs alone too.
             let fights: Vec<_> = parts.fights.iter().filter(|fight| fight.player == player).cloned().collect();
             parts.bytes((&ships, &hostiles), &fights, &harbour)
         }
     })
+}
+
+/// The schools a ship's player is told of, where each stands.
+fn schools_of(sea: &room::sea::Sea, ship: &room::sea::Ship) -> Vec<[f64; 2]> {
+    sea.schools_near([ship.x, ship.y]).iter().map(|school| [school.x, school.y]).collect()
 }
 
 /// Each ship's marks for the held map: every hostile ship (0), sailing or fighting, and standing island (its kind's
@@ -367,6 +414,7 @@ fn whole_for_each(room: &mut Room, aboard: &[(PlayerId, PlayerId)]) -> Vec<(Play
                 horses: &[],
                 hollow: None,
                 broken: &[],
+                anglers: &[],
             };
             (at_sea, protocol::snapshot_bytes(&snapshot))
         })

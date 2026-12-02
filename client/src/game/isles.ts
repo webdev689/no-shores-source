@@ -7,6 +7,8 @@ import type { Point2 } from '../overworld/ground.ts';
 import { groundHeight } from '../islands/isleGround.ts';
 import { gridOf, type IslePlan, type IsleShown, readIslePlan } from '../islands/islePlan.ts';
 import type { IsleAt } from './isleLaw.ts';
+import type { GearChart } from '../network/mailMessages.ts';
+import { chartPlanner } from './chartPicture.ts';
 
 /** An island built: the room's word on it, its climate, its plan, and its ground's numbers in the world's metres (what
  *  the page predicts the player on). */
@@ -17,6 +19,10 @@ export interface IsleHeld {
   readonly heights: Float64Array;
   /** The same ground in the island's own frame, as the islands' view draws it. */
   readonly own: Float64Array;
+  /** Whether the player holds a chart of it, as their gear last said (at sea `Isles.update`, ashore `isleUses`), and
+   *  its plan with the mound over the chart's cache, drawn only then; whether they dug its cache up, and its plan with
+   *  the chest come up there. */
+  readonly chart: { held: boolean; dug: boolean; wrong: boolean; readonly marked: IslePlan; readonly opened: IslePlan };
 }
 
 /** An island's key: its number and its seed, as a sea that opens again numbers its new islands from 1. */
@@ -37,14 +43,18 @@ export class Isles {
   /** `climates` each continent's, in the layout's order, which its water's islands are dressed by. */
   constructor(planner: IslePlanner, climates: readonly (string | null)[]) {
     this.planner = planner;
+    // The same planner draws the charts the player holds.
+    chartPlanner(planner);
     this.climates = climates;
   }
 
   /** Takes the room's latest word, and sets the first island seen that is not built yet building, if none is: whether
    *  an island the room tells of is new to the page since the last word. */
-  update(seen: readonly SeenIsle[]): boolean {
+  update(seen: readonly SeenIsle[], charts: readonly GearChart[] = []): boolean {
     const before = new Set(this.seen.map(keyOf));
     this.seen = seen;
+    for (const held of this.held.values())
+      if (held) held.chart.held = charts.some((one) => one.seed === held.seen.seed);
     const changed = seen.some((isle) => !before.has(keyOf(isle)));
     // An island the room no longer tells of is let go of: it faded, or the player sailed out of its sight.
     const told = new Set(seen.map(keyOf));
@@ -81,7 +91,16 @@ export class Isles {
     const own = Float64Array.from(built.heights);
     own[0] = (own[0] ?? 0) - seen.at[0];
     own[1] = (own[1] ?? 0) - seen.at[1];
-    this.held.set(key, { seen, climate, plan, heights: built.heights, own });
+    const withPiece = (piece: IslePlan['mound']) =>
+      piece ? { ...plan, placements: [...plan.placements, piece] } : plan;
+    const chart = {
+      held: false,
+      dug: false,
+      wrong: false,
+      marked: withPiece(plan.mound),
+      opened: withPiece(plan.chest),
+    };
+    this.held.set(key, { seen, climate, plan, heights: built.heights, own, chart });
   }
 
   /** Every island the room tells of now, built or not yet. */
@@ -108,7 +127,10 @@ export class Isles {
   shown(ashore: IsleHeld | null): IsleShown[] {
     const held = this.built();
     if (ashore && !held.includes(ashore)) held.push(ashore);
-    return held.map(({ seen, climate, plan, own }) => ({ id: seen.id, at: seen.at, climate, plan, heights: own }));
+    return held.map(({ seen, climate, plan, own, chart }) => {
+      const drawn = chart.held ? chart.marked : chart.dug ? chart.opened : plan;
+      return { id: seen.id, at: seen.at, climate, plan: drawn, heights: own };
+    });
   }
 
   /** The ground's height at a world point on any island built, null off every one: where a click at sea meets it. */

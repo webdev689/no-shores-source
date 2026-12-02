@@ -70,6 +70,11 @@ pub enum Purpose {
     AthericQuest = 3_500,
     /// Whether a player's Craft crits: Crescendo's blow (the foe's number added) or Full Draw's arrow.
     Craft = 3_600,
+    /// A chart found: its island's seed and whether it is wrong (`charts.rs`); and a buried cache's or a storehouse
+    /// hoard's chance of a chart (the question added).
+    Chart = 3_700,
+    /// A fishing cast's catch and the act's own dice (`fishing::catch`), its draws in turn added.
+    Fishing = 3_800,
 }
 
 /// One player's dice for one tick of one room.

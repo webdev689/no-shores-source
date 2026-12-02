@@ -3,14 +3,15 @@ use crate::sites::ANCHORAGE_OFF_M;
 use crate::{Kind, Plan, reach_of};
 use movement::Terrain;
 
-const CLIMATES: [&str; 8] = ["woodland", "highland", "desert", "savanna", "steppe", "rainforest", "swamp", "tundra"];
+pub(crate) const CLIMATES: [&str; 8] =
+    ["woodland", "highland", "desert", "savanna", "steppe", "rainforest", "swamp", "tundra"];
 
-fn plan(seed: u64, climate: &str) -> Plan {
+pub(crate) fn plan(seed: u64, climate: &str) -> Plan {
     Plan::new(seed, climate).unwrap_or_else(|| panic!("{climate} dresses no island"))
 }
 
 /// The first seed from `from` that makes an island of the kind.
-fn seed_of(kind: Kind, from: u64) -> u64 {
+pub(crate) fn seed_of(kind: Kind, from: u64) -> u64 {
     (from..).find(|&seed| Kind::of(seed) == kind).unwrap_or(from)
 }
 
@@ -34,7 +35,7 @@ fn fingerprint(plan: &Plan) -> u64 {
 #[test]
 fn a_seed_builds_the_same_island_every_time() {
     for climate in CLIMATES {
-        for seed in [1, seed_of(Kind::Ruin, 2), seed_of(Kind::Quarry, 3)] {
+        for seed in [1, seed_of(Kind::Ruin, 2), seed_of(Kind::Quarry, 3), seed_of(Kind::Storehouse, 4)] {
             assert_eq!(fingerprint(&plan(seed, climate)), fingerprint(&plan(seed, climate)), "{seed} in {climate}");
         }
     }
@@ -43,7 +44,12 @@ fn a_seed_builds_the_same_island_every_time() {
 #[test]
 fn an_island_is_the_same_bits_on_every_machine() {
     // Pinned once: a change to how islands are made changes these, and every machine must take the new ones together.
-    let pinned = [(41, "desert"), (seed_of(Kind::Ruin, 50), "tundra"), (seed_of(Kind::Quarry, 60), "rainforest")];
+    let pinned = [
+        (41, "desert"),
+        (seed_of(Kind::Ruin, 50), "tundra"),
+        (seed_of(Kind::Quarry, 60), "rainforest"),
+        (seed_of(Kind::Storehouse, 70), "woodland"),
+    ];
     let found: Vec<u64> = pinned.iter().map(|&(seed, climate)| fingerprint(&plan(seed, climate))).collect();
     assert_eq!(found, GOLDEN, "the islands' bits moved: {found:?}");
 }
@@ -60,7 +66,8 @@ fn the_grounds_bits_are_the_ones_the_page_pins() {
     assert_eq!(format!("{hash:016x}"), pinned("isle.ground_41_desert"));
 }
 
-const GOLDEN: [u64; 3] = [11_144_284_493_814_852_190, 2_909_213_143_875_111_928, 8_242_008_013_292_094_504];
+const GOLDEN: [u64; 4] =
+    [6_778_064_350_295_001_233, 8_601_563_849_955_921_835, 10_826_243_989_836_186_433, 17_710_325_647_702_559_980];
 
 #[test]
 fn seeds_and_climates_make_different_islands() {
@@ -73,11 +80,13 @@ fn seeds_and_climates_make_different_islands() {
 }
 
 #[test]
-fn about_one_island_in_eight_is_an_isle_half_ruins_and_half_quarries() {
-    let kinds: Vec<Kind> = (0..8_000).map(Kind::of).collect();
+fn seven_islands_in_eight_are_coves_and_one_in_sixteen_a_storehouse() {
+    let kinds: Vec<Kind> = (0..16_000).map(Kind::of).collect();
     let count = |kind| kinds.iter().filter(|&&found| found == kind).count();
+    assert!((13_700..14_300).contains(&count(Kind::Cove)), "{} coves in 16000", count(Kind::Cove));
+    assert!((850..1_150).contains(&count(Kind::Storehouse)), "{} storehouses in 16000", count(Kind::Storehouse));
     let isles = count(Kind::Ruin) + count(Kind::Quarry);
-    assert!((850..1_150).contains(&isles), "{isles} isles in 8000");
+    assert!((850..1_150).contains(&isles), "{isles} ruins and quarries in 16000");
     assert!(count(Kind::Ruin).abs_diff(count(Kind::Quarry)) < 150);
 }
 
@@ -124,17 +133,21 @@ fn a_player_lands_on_the_beach_from_an_anchorage_in_open_water() {
 #[test]
 fn every_island_has_its_kinds_door_on_its_land() {
     for climate in CLIMATES {
-        for seed in [0, 1, seed_of(Kind::Ruin, 5), seed_of(Kind::Quarry, 9)] {
+        for seed in [0, 1, seed_of(Kind::Ruin, 5), seed_of(Kind::Quarry, 9), seed_of(Kind::Storehouse, 11)] {
             let plan = plan(seed, climate);
             let door = plan.sites.door;
             assert_eq!(door.style, plan.kind.dungeon());
             assert!(plan.ground.height_at(door.at[0], door.at[1]) > 0.5, "{seed} {climate}: the door is in the sea");
-            let name = format!("common.door.{}", door.style);
-            let module = catalog().number(&name);
-            assert_eq!(plan.placements.iter().filter(|placement| Some(placement.module) == module).count(), 1);
+            let doors =
+                plan.placements.iter().filter(|placement| catalog().module(placement.module).role == Role::Door);
+            assert_eq!(doors.count(), usize::from(door.style.is_some()), "{seed} {climate}: a storehouse has none");
+            if let Some(style) = door.style {
+                let module = catalog().number(&format!("common.door.{style}"));
+                assert!(plan.placements.iter().any(|placement| Some(placement.module) == module));
+            }
         }
     }
-    assert_eq!(Kind::ALL.map(Kind::dungeon), ["caverns", "crypt", "mines"]);
+    assert_eq!(Kind::ALL.map(Kind::dungeon), [Some("caverns"), Some("crypt"), Some("mines"), None]);
 }
 
 #[test]
@@ -159,9 +172,10 @@ fn wrecks_lie_on_the_strand_each_with_its_hull() {
     for climate in CLIMATES {
         for seed in 0..12 {
             let plan = plan(seed, climate);
+            let strand = plan.sites.wrecks.iter().filter(|wreck| !wreck.reef).count();
             let wanted = if plan.kind.is_isle() { 3..=5 } else { 2..=3 };
-            assert!(wanted.contains(&plan.sites.wrecks.len()), "{seed} {climate}: {} wrecks", plan.sites.wrecks.len());
-            for wreck in &plan.sites.wrecks {
+            assert!(wanted.contains(&strand), "{seed} {climate}: {strand} wrecks");
+            for wreck in plan.sites.wrecks.iter().filter(|wreck| !wreck.reef) {
                 let ground = plan.ground.height_at(wreck.at[0], wreck.at[1]);
                 assert!((0.0..2.5).contains(&ground), "{seed} {climate}: a wreck {ground} m up");
                 let hull = plan.placements.iter().any(|placement| {
@@ -219,9 +233,23 @@ fn reach_of_placed(placement: &crate::Placement) -> f64 {
 
 #[test]
 fn no_module_stands_on_a_place_kept_clear_or_on_the_door_landmark_wrecks_and_camp() {
-    let set = |role: Role| matches!(role, Role::Door | Role::Landmark | Role::Wreck | Role::WreckBit | Role::Camp);
+    let set = |role: Role| {
+        matches!(
+            role,
+            Role::Door
+                | Role::Landmark
+                | Role::Wreck
+                | Role::WreckBit
+                | Role::Camp
+                | Role::Sign
+                | Role::Storehouse
+                | Role::Reef
+        )
+    };
+    let reefed = (0..).find(|&seed| plan(seed, "woodland").sites.wrecks.iter().any(|wreck| wreck.reef)).unwrap_or(0);
     for climate in CLIMATES {
-        for seed in [0, 1, 2, seed_of(Kind::Ruin, 3), seed_of(Kind::Quarry, 4), seed_of(Kind::Quarry, 400)] {
+        let seeds = [0, 1, 2, reefed, seed_of(Kind::Ruin, 3), seed_of(Kind::Quarry, 4), seed_of(Kind::Quarry, 400)];
+        for seed in seeds.into_iter().chain([seed_of(Kind::Storehouse, 5)]) {
             let plan = plan(seed, climate);
             let clear = plan.sites.clear(&plan.shape);
             let (fixed, laid): (Vec<&crate::Placement>, Vec<&crate::Placement>) =
@@ -302,6 +330,9 @@ fn the_contract_gives_every_biome_kit_the_same_pieces_and_every_climate_its_tree
         );
     }
 }
+
+#[path = "signs_tests.rs"]
+mod signs_tests;
 
 #[path = "../../land/tests/support/pinned.rs"]
 mod pinned;

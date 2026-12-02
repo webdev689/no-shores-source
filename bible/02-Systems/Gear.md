@@ -83,6 +83,7 @@ code:
   - client/src/combat/vestigeCrystal.ts#crystalFrame
   - crates/room/src/drops.rs#mail_lying
   - crates/gear/src/mail.rs#Letter
+  - crates/gear/src/charts.rs#take_chart
   - crates/gear/src/mail.rs#carry_or_post
   - crates/gear/src/ammo.rs#capacity
   - crates/gear/src/ammo.rs#box_chance
@@ -108,6 +109,9 @@ code:
   - client/src/player/sourceLooks.ts#rareSet
   - client/src/player/sourceLooks.ts#rolledMetal
   - crates/room/src/run_room.rs#dungeon_run
+  - crates/gear/src/catches.rs#Catches
+  - crates/gear/src/catches.rs#land_weapon
+  - client/src/network/fishMessages.ts#fishOf
 ---
 # Gear
 
@@ -768,7 +772,8 @@ are not among them: a keeper is reached across their counter, and the marks over
   "Where it is paid"); a Vestige in flotsam gathered while the ten were full; a module salvaged while its slot carried
   nine ([[Ship Power]]); a Normal item found, or come in a Vestige's place, while its slot carried nine and the vault
   was full ("Commons drop as themselves"), and so Errata from the Steward ([[Breaches]]); an Atheric taken back out of
-  the Compendium while its slot carried nine and the vault was full ("Atherics"); and the keepers' gifts on the
+  the Compendium while its slot carried nine and the vault was full ("Atherics"); a chart found while three were held
+  ("Charts"); and the keepers' gifts on the
   opening's round: the Postmaster's letter, and the Mage's Vestige while the carried ten are full ([[Quests]], "The
   opening"). Each letter says in plain words where its piece came from. Ammo boxes and materials past their most are not
   items, and stay as they were.
@@ -781,11 +786,34 @@ are not among them: a keeper is reached across their counter, and the marks over
 - **Taking.** At the mail counter in Overlook's plaza only ([[Counters]]), free: 71
   takes one letter by its number in `item`, its Vestige into the carried ten or its item into its slot's nine, each
   numbered anew; refused while there is no room ("Vestiges full.", "Slot full."), and a letter not there is refused as
-  "No such letter." 72 takes every letter there is room for, oldest first, leaving the rest, and is refused only when it
-  can take none.
+  "No such letter."; a chart's while three are held ("You hold three charts."). 72 takes every letter there is room for,
+  oldest first, leaving the rest, and is refused only when it can take none.
 - **Sent.** The gear message carries the letters, oldest first (`GearLetter`): each its number, its source, whether it
   tells of a letter a full mailbox let go, and its Vestige or its item with every column of its nodes, as a carried
   piece's.
+
+## Charts
+
+[[Islands Show What Is on Them, the Tithe Keeps Storehouses, and Charts Lead to Buried Caches]], its calls in
+[[The Sea, Islands and Fishing as Claude Builds Them]].
+
+- **What one is.** A chart (`gear::charts::Chart`, kept in `Character.charts`) names its island by the seed it is built
+  from, whether it tells true (`Truth`: true, or wrong, marking an island not there or a spot where nothing is
+  buried), and where at sea it marks, to the whole metre, once the sea has set it ([[Islands]], "Charts").
+- **Held.** Three at most (`CHARTS_MOST`); a fourth found is posted from `mail::Source::Chart` ("A chart. You held three
+  already."). A chart of a seed held already is the same chart, kept once. A chart is spent when its cache is dug, or
+  at its empty sea when it marked an island not there.
+- **Hoards.** The storehouses whose hoards a character opened are kept by seed, the latest 256 (`HOARDS_KEPT`,
+  `Character.hoards`), so none opens twice ([[Islands]], "The hoard").
+- **Found** (`room::isle_charts::find_chart`, the one call every find makes): one time in four in a sea island's
+  dungeon's cache, one in three in a storehouse's hoard. Its seed is two rolls of the player's dice (`Purpose::Chart`),
+  moved on past any seed that makes a storehouse, so its island is a cove or an isle; one in eight marks an island not
+  there and one in eight a spot where nothing is buried.
+- **Sent.** The gear message carries the charts (`GearChart`: its seed, and whether it is set and where; never whether
+  it tells true, which only the sea and the dig show), and a letter holding one carries it too. A full mailbox lets a
+  chart's letter go last, as a letter holding what this build does not know. The inventory shows each on its Charts
+  shelf with the chart's own picture (the item pictures' `chart`, [[Item Pictures]]); its card opens it
+  ([[Island Drawing]], "A chart opened").
 
 ## Ammo
 
@@ -882,8 +910,8 @@ and its art (`gear::emblems`).
   the Elite and Abyss playlists', 1 in 8 for each run of theirs finished where it pays (`playlist_finished`); each
   faction's, 1 in 10 for each of its packages collected ([[Factions]]); the Breach's Normal and Hard emblems at their
   last encounter's first clear at each tier ([[Breaches]]); and the Tailor, who sells all six of his every day, at
-  2,500 Aurem, some from a level. Levels are earned as they happen (`earn_due`); a new emblem shows in the gains feed as
-  any other gain.
+  2,500 Aurem, some from a level; and the Angler's Mark, traded for fish by the Angler (`angler`, [[Fishing]], "The
+  Angler"). Levels are earned as they happen (`earn_due`); a new emblem shows in the gains feed as any other gain.
 - **Asks**: wearing one kept, anywhere; buying one of the day's at the Tailor's counter. A kept character carries what
   others see of it beside it (`shown`): level, Defense, the Melee loadout's Attack (the Ranged one's without one),
   the emblem worn, and each piece worn.
@@ -905,33 +933,39 @@ is a horse's hide, kept as its horse ("Horses").
   any Elite Dungeon (at Normal or Elite, the week's, the playlist) and Ink Black of any Abyss run (the week's, the
   playlist), both by the room's content (`gear::Source`, `Room::find_run_dyes`), Storm Slate one public event won in
   the Saltgrass Downs in 40, Pale Gold one foe felled there or in its six dungeons in 2,000 (a Miniboss or Boss in
-  200; `Room::felled_zone`), and each faction's dye one of its packages in 40 ([[Factions]]). Each roll has a number of
+  200; `Room::felled_zone`), and each faction's dye one of its packages in 40 ([[Factions]]); and four dyes traded for
+  fish by the Angler (`angler`): Herring Silver, Snapper Red, Kelp and Brine, and Moonscale ([[Fishing]], "The
+  Angler"). Each roll has a number of
   its own (`Purpose::CosmeticDrop`); the cache's and the chest's are taken beside the room's other rolls
   (`Room::dice_aside`), so none moves a roll the room made before.
 - **Asks**: wearing a dye or barding kept, anywhere (55, its number in `item`); buying one of the day's at its
   seller's counter (56), a coat's number buying its horse. The gear message carries those kept, the dye and barding
   worn and the worn horse's coat, and in a social space those sold today.
-- **Four dyes move** ([[The Armour Shaders Are Gone Through One by One]]), each named by its `moves`: Stormcaller Blue
+- **Five dyes move** ([[The Armour Shaders Are Gone Through One by One]]; the Angler's Moonscale, [[Fishing]]), each
+  named by its `moves`: Stormcaller Blue
   `lightning` (now and then a bolt in six jagged legs flickers across it, a texel of white with a dim edge, the rest a
   step lighter while lit), Lamplighter Gold `sun` (its gold steps rise a step past their own and set four below, over
   six seconds), Veiled Dusk `shadow` (large smoke patches, near black and dithered at their edge, drift across it some
   four texels a second) and Drowned Embers `embers` (sparks born over the upper body rise 28 texels off it and out to
   the sides, white-gold to red, and die; its pictures are grown clear above and beside, `padForEmbers`, so they rise
-  past the outline uncut). They move wherever
+  past the outline uncut) and Moonscale `shimmer` (a pale band sweeps across it on the slant, twelve texels a
+  second, coming round every 96, the steps under it raised four and a step either side of it raised one). They move
+  wherever
   the dye lies: on the armour and garments it covers, on a faction's cape drawn in its faction's dye, on other players,
   in first person on the gauntlets and boots, and on the Appearance screen's figure. A frame is composed once, as for
   any dye; each texel the moving dye lies on keeps its motion and ramp step in its alpha (160 plus 16 a motion past
-  the first, plus the step, `markAlpha`), and the shader that draws the picture moves it: the scene's figures, the Test
-  Ground's, first person and the interface share one WGSL (`dyeMotionWgsl.ts`). Every motion keeps the pixel look:
-  whole texels, whole steps of the dye's own ramp (a spark the emblem's ember colours), on a stepped clock that wraps
-  every 240 seconds, the same for every figure, each motion whole over the wrap. Each motion's timing is written once
-  (`DYE_FORMULAS`): the shader embeds it and the tests evaluate the same text. A card names the motions its picture is
-  marked with (`marksOf`), so a figure with no moving dye draws as plainly as ever, and the interface and first person
-  move only the motions a picture carries; a spark past the outline takes no status, flash or smear, and what reads a
-  figure's height or middle (its arrival and death, the Veiled shimmer, its contact shade, its weapon's glow) leaves an
-  embers card's pad out. A player who asks for less motion sees every moving dye still, as a still dye draws, in the
-  world, first person and the Appearance screen. Every other page's picture of a moving dye (the item pictures, the
-  inspect window, the gear window's figure, the Appearance tiles) is drawn still, and a still dye's frame is as it was.
+  the first, plus the step, `markAlpha`; a picture's motions a bit each, `STILL` the next bit, 32), and the shader that
+  draws the picture moves it: the scene's figures, the Test Ground's, first person and the interface share one WGSL
+  (`dyeMotionWgsl.ts`). Every motion keeps the pixel look: whole texels, whole steps of the dye's own ramp (a spark the
+  emblem's ember colours), on a stepped clock that wraps every 240 seconds, the same for every figure, each motion whole
+  over the wrap. Each motion's timing is written once (`DYE_FORMULAS`): the shader embeds it and the tests evaluate the
+  same text. A card names the motions its picture is marked with (`marksOf`), so a figure with no moving dye draws as
+  plainly as ever, and the interface and first person move only the motions a picture carries; a spark past the outline
+  takes no status, flash or smear, and what reads a figure's height or middle (its arrival and death, the Veiled
+  shimmer, its contact shade, its weapon's glow) leaves an embers card's pad out. A player who asks for less motion sees
+  every moving dye still, as a still dye draws, in the world, first person and the Appearance screen. Every other page's
+  picture of a moving dye (the item pictures, the inspect window, the gear window's figure, the Appearance tiles) is
+  drawn still, and a still dye's frame is as it was.
 
 ## Horses
 
@@ -1025,9 +1059,10 @@ the Tack in
 Every item and Vestige keeps the content it came from (`gear::Source`), as the owner chose
 ([[Armour and Weapon Looks Belong to the Content That Gives Them]]; Claude's calls in
 [[The Playlist and Its Dungeons as Claude Shapes Them]]): the world, a faction, a dungeon, an Elite Dungeon, an Abyss
-Dungeon, a sea dungeon or a Breach. Its looks follow it ("Looks", below), and its card and its page name it ("From",
-capitalised: "The world", "An Elite Dungeon"; a faction's piece its faction, "The Veiled", `earnedFrom`), but a ship's
-module's, which keeps no look of a content. A Vestige's line says it too ("Head, level 20, from an Abyss Dungeon.").
+Dungeon, a sea dungeon, a Breach or the water. Its looks follow it ("Looks", below), and its card and its page name it
+("From", capitalised: "The world", "An Elite Dungeon"; a faction's piece its faction, "The Veiled", `earnedFrom`), but a
+ship's module's, which keeps no look of a content. A Vestige's line says it too ("Head, level 20, from an Abyss
+Dungeon.").
 
 - **The room's content** (`Room.source`): a patrol's dungeon, shared or a run at any tier, is a dungeon's; an Elite
   Dungeon's run at Normal or Elite an Elite Dungeon's, and at Abyss an Abyss Dungeon's; a sea island's dungeon a sea
@@ -1044,8 +1079,16 @@ module's, which keeps no look of a content. A Vestige's line says it too ("Head,
   a Vestige for want of room is of the content it dropped in; one found elsewhere keeps its item's.
 - **Kept with the character**: written only when not the world's, so a save without it reads as the world's; a named
   piece reads as its entry's content whenever it was kept (`old_hands::unfit`).
+- **The water** ([[Fishing]]): a weapon brought up on a fishing line is coloured as a Minor foe's drop at the water's
+  level, gated by that level as every drop is, a melee or ranged weapon, and kept as a found item is
+  (`Character::land_weapon`). It looks as the world's, since the looks' table holds none of its own, and its card
+  says it came "From: The water".
 - **On the wire**: `source` at the end of `GearItem` and `GearVestige`, by `Source`'s numbers (0 the world to 6 a
-  Breach).
+  Breach, 7 the water).
+- **Fish** are kept apart from the materials (`gear::catches`): each kind's count up to 999, the biggest of each
+  caught in centimetres, whether the rod is held (the Angler gives it), and the rod's skin, 0 the plain rod. A
+  character who never fished writes none of it. On the wire at the end of `Gear`: `fish`, `fish_biggest`, `rod` and
+  `rod_skin`.
 
 ## Looks
 

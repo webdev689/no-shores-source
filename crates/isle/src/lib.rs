@@ -11,6 +11,7 @@ pub mod draws;
 pub mod dressing;
 pub mod shape;
 pub mod sites;
+pub mod yard;
 
 use crate::catalog::catalog;
 use crate::draws::Draws;
@@ -23,38 +24,45 @@ pub const CELL_M: f64 = 2.0;
 /// How far past the coast's farthest reach the ground is laid, metres: past the anchorage and the section's shallows.
 pub const SHELF_M: f64 = 60.0;
 
-/// What kind of island a seed makes: a cove, or an isle that is a ruin or a quarry. Each has its dungeon's style.
+/// What kind of island a seed makes: a cove, an isle that is a ruin or a quarry, each with its dungeon's style, or a
+/// storehouse of the Grey Tithe's, walled, with no dungeon.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
     Cove,
     Ruin,
     Quarry,
+    Storehouse,
 }
 
 impl Kind {
-    pub const ALL: [Kind; 3] = [Kind::Cove, Kind::Ruin, Kind::Quarry];
+    pub const ALL: [Kind; 4] = [Kind::Cove, Kind::Ruin, Kind::Quarry, Kind::Storehouse];
 
-    /// The kind a seed makes: one in eight an isle, a ruin or a quarry alike.
+    /// The kind a seed makes: seven in eight a cove; of the rest, half the Grey Tithe's storehouses, a quarter ruins
+    /// and a quarter quarries.
     #[must_use]
     pub fn of(seed: u64) -> Self {
         let mut draws = Draws::of(seed, 0);
         if draws.unit() >= 0.125 {
-            Kind::Cove
-        } else if draws.unit() < 0.5 {
-            Kind::Ruin
-        } else {
-            Kind::Quarry
+            return Kind::Cove;
+        }
+        // The middle half of the second draw is the storehouse's, so a ruin or a quarry drawn low or high keeps its
+        // kind.
+        match draws.unit() {
+            share if share < 0.25 => Kind::Ruin,
+            share if share >= 0.75 => Kind::Quarry,
+            _ => Kind::Storehouse,
         }
     }
 
     /// The style of the dungeon behind its door, as the dungeons' kits name it: caverns in a cove, a crypt in a ruin,
-    /// mines where it is quarried.
+    /// mines where it is quarried; a storehouse has none.
     #[must_use]
-    pub fn dungeon(self) -> &'static str {
+    pub fn dungeon(self) -> Option<&'static str> {
         match self {
-            Kind::Cove => "caverns",
-            Kind::Ruin => "crypt",
-            Kind::Quarry => "mines",
+            Kind::Cove => Some("caverns"),
+            Kind::Ruin => Some("crypt"),
+            Kind::Quarry => Some("mines"),
+            Kind::Storehouse => None,
         }
     }
 
@@ -65,6 +73,7 @@ impl Kind {
             Kind::Cove => 0,
             Kind::Ruin => 1,
             Kind::Quarry => 2,
+            Kind::Storehouse => 3,
         }
     }
 
@@ -74,10 +83,11 @@ impl Kind {
             Kind::Cove => "cove",
             Kind::Ruin => "ruin",
             Kind::Quarry => "quarry",
+            Kind::Storehouse => "storehouse",
         }
     }
 
-    /// Whether it is an isle, with a landmark and guards.
+    /// Whether it is an isle, with a landmark and guards: a ruin, a quarry or a storehouse.
     #[must_use]
     pub fn is_isle(self) -> bool {
         self != Kind::Cove
@@ -186,6 +196,18 @@ impl Plan {
         let blocks = dressing::blocks(&placements);
         let ring = Sites::ring(&shape);
         Some(Plan { seed, kind, climate: climate.to_owned(), shape, ground, sites, placements, blocks, ring })
+    }
+
+    /// The mound over the cache a chart marks on this island, set on its ground at the cache's place.
+    #[must_use]
+    pub fn mound(&self) -> Option<Placement> {
+        dressing::on_cache(&self.ground, self.sites.cache, "mound")
+    }
+
+    /// The chest a dug cache brings up, opened, where its mound stood.
+    #[must_use]
+    pub fn chest(&self) -> Option<Placement> {
+        dressing::on_cache(&self.ground, self.sites.cache, "chest")
     }
 }
 

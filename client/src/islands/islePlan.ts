@@ -22,11 +22,15 @@ export type IslePlacement = readonly [
 /** A solid as the room stands it: west, north, east, south, top. */
 export type IsleBlock = readonly [west: number, north: number, east: number, south: number, top: number];
 
-export type IsleKind = 'cove' | 'ruin' | 'quarry';
+export type IsleKind = 'cove' | 'ruin' | 'quarry' | 'storehouse';
+
+/** A wreck: its heap's middle, the bearing its hull lies along, and 1 on a cove's reef or 0 on the strand. */
+export type IsleWreck = readonly [x: number, y: number, lies: number, reef: number];
 
 export interface IslePlan {
   readonly kind: IsleKind;
-  readonly dungeon: string;
+  /** Its dungeon's style; null on a storehouse, which has none. */
+  readonly dungeon: string | null;
   readonly radius: number;
   readonly reach: number;
   /** The bearing from its middle its landing beach faces, radians clockwise from north. */
@@ -34,14 +38,22 @@ export interface IslePlan {
   readonly anchorage: Point2;
   readonly spawns: readonly Point2[];
   readonly facing: number;
-  readonly door: { readonly at: Point2; readonly facing: number; readonly style: string };
+  /** Its dungeon's door; a storehouse's yard's gate, with no style. */
+  readonly door: { readonly at: Point2; readonly facing: number; readonly style: string | null };
   readonly landmark: readonly [Point2, number] | null;
   readonly guards: readonly Point2[];
   /** Its guards' camp, on an isle; null on a cove. */
   readonly camp: Point2 | null;
-  readonly wrecks: readonly (readonly [x: number, y: number, lies: number])[];
+  readonly wrecks: readonly IsleWreck[];
   /** Where its resource nodes stand: the resource of the island whose waters it lies in. */
   readonly nodes: readonly Point2[];
+  /** A storehouse's hoard, in its storehouse; null elsewhere. */
+  readonly hoard: Point2 | null;
+  /** Where a chart's cache is buried, and the mound that stands there on an island a chart marks. */
+  readonly cache: Point2;
+  readonly mound: IslePlacement | null;
+  /** The chest a dug cache brings up, opened, where its mound stood. */
+  readonly chest: IslePlacement | null;
   readonly ring: readonly Point2[];
   readonly placements: readonly IslePlacement[];
   /** The blocks the room stands the modules' solids as; empty from a room that does not send them. */
@@ -61,7 +73,7 @@ export interface IsleShown {
   readonly ground?: GroundLook;
 }
 
-const KINDS: readonly IsleKind[] = ['cove', 'ruin', 'quarry'];
+const KINDS: readonly IsleKind[] = ['cove', 'ruin', 'quarry', 'storehouse'];
 
 const fail = (what: string): never => {
   throw new Error(`an island's plan ${what}`);
@@ -83,6 +95,10 @@ function list<T>(value: unknown, what: string, each: (item: unknown) => T): T[] 
   return (value as unknown[]).map(each);
 }
 
+/** A placement the plan may leave out: none, or seven numbers. */
+const laid = (value: unknown, what: string): IslePlacement | null =>
+  value === null || value === undefined ? null : (numbers(value, 7, what) as unknown as IslePlacement);
+
 /** Reads a plan's JSON, or throws saying what is wrong with it: anything missing, of the wrong shape, not a number. */
 export function readIslePlan(text: string): IslePlan {
   let raw: unknown;
@@ -94,9 +110,10 @@ export function readIslePlan(text: string): IslePlan {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) fail('is not an object');
   const plan = raw as Record<string, unknown>;
   const kind = KINDS.find((known) => known === plan.kind) ?? fail(`is of kind ${String(plan.kind)}`);
-  if (typeof plan.dungeon !== 'string') fail('names no dungeon');
+  const styled = (value: unknown): boolean => typeof value === 'string' || (kind === 'storehouse' && value === null);
+  if (!styled(plan.dungeon)) fail('names no dungeon');
   const door = (plan.door ?? {}) as Record<string, unknown>;
-  if (typeof door.style !== 'string') fail("names no door's style");
+  if (!styled(door.style)) fail("names no door's style");
   const landmark = plan.landmark as unknown[] | null;
   if (landmark !== null && (!Array.isArray(landmark) || landmark.length !== 2)) fail('has a landmark of no shape');
   const placements = list(plan.placements, 'placements', (each) => {
@@ -106,7 +123,7 @@ export function readIslePlan(text: string): IslePlan {
   });
   return {
     kind,
-    dungeon: plan.dungeon as string,
+    dungeon: plan.dungeon as string | null,
     radius: finite(plan.radius, 'radius'),
     reach: finite(plan.reach, 'reach'),
     landing: finite(plan.landing, 'landing'),
@@ -116,18 +133,18 @@ export function readIslePlan(text: string): IslePlan {
     door: {
       at: point(door.at, "a door's place"),
       facing: finite(door.facing, "door's facing"),
-      style: door.style as string,
+      style: door.style as string | null,
     },
     landmark:
       landmark === null ? null : [point(landmark[0], "a landmark's place"), finite(landmark[1], "landmark's facing")],
     guards: list(plan.guards, 'guards', (each) => point(each, "a guard's post")),
     camp: plan.camp === null ? null : point(plan.camp, 'a camp'),
-    wrecks: list(
-      plan.wrecks,
-      'wrecks',
-      (each) => numbers(each, 3, 'a wreck') as unknown as readonly [number, number, number],
-    ),
+    wrecks: list(plan.wrecks, 'wrecks', (each) => numbers(each, 4, 'a wreck') as unknown as IsleWreck),
     nodes: plan.nodes === undefined ? [] : list(plan.nodes, 'nodes', (each) => point(each, "a node's place")),
+    hoard: plan.hoard === null || plan.hoard === undefined ? null : point(plan.hoard, 'a hoard'),
+    cache: point(plan.cache, "a cache's place"),
+    mound: laid(plan.mound, 'a mound'),
+    chest: laid(plan.chest, 'a chest'),
     ring: list(plan.ring, 'ring points', (each) => point(each, 'a ring point')),
     placements,
     blocks:

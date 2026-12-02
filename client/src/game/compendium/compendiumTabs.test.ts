@@ -98,7 +98,19 @@ test("its tabs run across its top in Destiny's order, each with how many of its 
   const tabs = COMPENDIUM_TABS.map((tab) => byId(tree(), compendiumTabId(tab)));
   assert.deepEqual(
     tabs.map((tab) => tab?.label?.split(':')[0]),
-    ['Titles', 'Lore', 'Emblems', 'Atherics', 'Weapons', 'Armour', 'Ship', 'Cosmetics', 'Furniture', 'Materials'],
+    [
+      'Titles',
+      'Lore',
+      'Emblems',
+      'Atherics',
+      'Weapons',
+      'Armour',
+      'Ship',
+      'Cosmetics',
+      'Furniture',
+      'Fish',
+      'Materials',
+    ],
   );
   assert.equal(tabs[0]?.role, 'primary', 'the Titles open first, lit');
   assert.match(tabs[0]?.label ?? '', new RegExp(`^Titles: 1 of ${TITLES.length} found, new$`));
@@ -493,7 +505,7 @@ test('furniture shows every piece by where it comes from: a unique one dark unti
   assert.match(byId(tree(), 'compendium-furniture-crate')?.label ?? '', /, found$/, 'an ordinary piece, never locked');
   assert.ok(cardOf('compendium-furniture-bed').includes('Found. 3 held.'));
   assert.ok(cardOf('compendium-furniture-bed').includes('Hollis Thorne, the Cabinetmaker'));
-  assert.match(byId(tree(), compendiumTabId('furniture'))?.label ?? '', /^Furniture: 46 of 69 found$/);
+  assert.match(byId(tree(), compendiumTabId('furniture'))?.label ?? '', /^Furniture: 46 of 76 found$/);
 });
 
 test("each piece's tile is its own model's picture, a locked one's darkened as every locked entry's is", () => {

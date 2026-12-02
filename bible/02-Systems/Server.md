@@ -451,7 +451,10 @@ will take it, by the room's own tick.
   (`room_sea_dungeon`, `dungeon_room`), so no page opens one for a seed or a style it names. It holds that island while
   players are in it, lets go of an account the sea has not landed there (one the sea did not answer for, or not within
   20 seconds, may join again), and plays each input before the sea's answer as standing still, though a dress sent then
-  is shown as any other.
+  is shown as any other. A derelict's hold (`sea-derelict-...`, [[Derelicts]]) opens the same way, on the sea's word
+  that it holds a derelict of that seed in that water (`sea_derelict`), and plays only accounts the sea says lie by it
+  aboard their ship at rest; the sea numbers its derelicts from 2³¹, so its word, its boardings (`Sea::landed`) and
+  its holding (`hold_ashore`) answer for islands and derelicts alike.
 - **Parked ships** (`sea_parked.rs`, `ashore.ts`;
   [[A Ship Docks in Sight, Undocks as Its Player Leaves, and Lies Parked Where Others See It]]). A player who leaves
   the sea with their ship at rest within 5 km of a continent's coast or a standing sea island's (`PARKED_REACH_M`:
@@ -705,15 +708,16 @@ so every decision is Rust and the shell only carries bytes and time.
   tile (`node-<Elite Dungeon>--sea--run-<i>`, no tier before the mark) as the Elite Dungeon's run at Normal.
   `startedAtSea` reads these and a playlist's run as started at sea; `sea` is never read as a tier, a patrol's dungeon
   takes no `--sea`, and `--sea` with no run after it is no room. A sea island's dungeon is
-  `sea-dungeon-<continent>-<style>-<seed, 8 hex digits>`, shared at
-  Normal, with `--elite--run-<i>` or `--abyss--run-<i>` after it a run (`seaDungeonRoom`). A Breach's run names its
-  gate's patrol zone and its tier, `node-<zone>--breach-<normal|hard>--run-<i>` (`nodeRoom`'s `breach`), and opens from
-  `breachAsk`'s ask; it lets a character in only once its zone's room says its company's gate opened, and holds eight
-  accounts ([[Breaches]]). A story mission's run names its patrol zone and its id, `node-<zone>--mission-<n>--run-<i>`
-  (`nodeRoom`'s `mission`), only for a mission `content/quests/missions.json` lays under that zone, at Normal alone,
-  and opens from `runAsk`'s ask `{ dungeon: { mission }, tier: 0 }`; it is entered from its zone's room and left back
-  to it, a player who leaves standing before its mouth, the zone's entrance after its dungeons' (`cameOutOf`). No
-  name opens a shared
+  `sea-dungeon-<continent>-<style>-<seed, 8 hex digits>`, and a derelict's hold
+  `sea-derelict-<continent>-<seed, 8 hex digits>`, each shared at Normal, with `--elite--run-<i>` or
+  `--abyss--run-<i>` after it a run (`seaDungeonRoom`, which reads a derelict's style as the hold). A Breach's run names
+  its gate's patrol zone and its tier, `node-<zone>--breach-<normal|hard>--run-<i>` (`nodeRoom`'s `breach`), and opens
+  from `breachAsk`'s ask; it lets a character in only once its zone's room says its company's gate opened, and holds
+  eight accounts ([[Breaches]]). A story mission's run names its patrol zone and its id,
+  `node-<zone>--mission-<n>--run-<i>` (`nodeRoom`'s `mission`), only for a mission `content/quests/missions.json` lays
+  under that zone, at Normal alone, and opens from `runAsk`'s ask `{ dungeon: { mission }, tier: 0 }`; it is entered
+  from its zone's room and left back to it, a player who leaves standing before its mouth, the zone's entrance after its
+  dungeons' (`cameOutOf`). No name opens a shared
   Elite or Abyss dungeon, a private Normal one, or a run without its whole instance. A run and a sea island's
   dungeon (on the one sea's word, "The sea") open from their name: `runAsk` makes the ask the room module's `open_run`
   takes, at the minute the first player joins, and a patrol's dungeon's run is given its patrol's node file too, so it

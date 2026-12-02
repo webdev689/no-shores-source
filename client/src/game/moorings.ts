@@ -53,6 +53,8 @@ const byTheCoast = (node: Pick<NodeInfo, 'id'>): boolean => !node.id.startsWith(
 function onIsland(node: Pick<NodeInfo, 'id' | 'continent'>, docked: Berthed): boolean {
   const { aim } = docked;
   if (aim.kind === 'isle') return node.id.startsWith(`isle-${aim.id}-`);
+  // A derelict's hold lies at no island: no node stands by the ship lying alongside it.
+  if (aim.kind === 'derelict') return false;
   return node.continent === docked.landmass && !node.id.startsWith('isle-') && byTheCoast(node);
 }
 

@@ -15,7 +15,7 @@ const roster = rosterOf(
 );
 
 test("every type in the rules' roster is dressed, holding the roster's own weapons drawn, in the forge's dyes", () => {
-  assert.equal(roster.length, 54);
+  assert.equal(roster.length, 55);
   for (const type of roster) {
     const dress = foeDress(type);
     // A Breach's Bell stands as its crystal alone, drawn where it stands: no figure.

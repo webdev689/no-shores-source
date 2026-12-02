@@ -12,6 +12,7 @@ import {
 } from '../network/courseMessages.ts';
 import { readFromRoom, type SeenHostile, type SeenShip } from '../network/messages.ts';
 import type { GearState } from '../network/gearMessages.ts';
+import type { SeenAngler } from '../network/anglerMessages.ts';
 import type { PlayerPlate } from '../network/plateMessages.ts';
 import type { RoomLink, Snapshot } from '../network/roomConnection.ts';
 import { type NavalEvent, fightViewOf, ordersNumbers } from '../network/seaFight.ts';
@@ -22,10 +23,14 @@ import {
   type SeenCharted,
   type SeenMark,
   type SeenFriendly,
+  type SeenDerelict,
   type SeenIsle,
   type SeenKept,
+  type SeenHail,
+  type SeenStrike,
   TOLD,
 } from '../network/seaHarbour.ts';
+import type { PublicEvent } from '../network/publicMessages.ts';
 import type { Point2 } from '../overworld/ground.ts';
 import type { Pace } from '../overworld/voyage.ts';
 import type { FightCaptain, FightEvent, FightOrders, FightView } from '../rules/fightRules.ts';
@@ -64,6 +69,11 @@ export class SeaRoom {
   charted: readonly SeenCharted[] = [];
   /** Every hostile ship and standing island in the water the player's ship lies in, as the room last charted them. */
   chartMarks: readonly SeenMark[] = [];
+  /** The sea strike today and the sea's public events, as the room last sent them. */
+  strike: SeenStrike | null = null;
+  event: PublicEvent | null = null;
+  /** The Grey Tithe ship hailing the player for its tenth, as the room last said; null while none does. */
+  hail: SeenHail | null = null;
   /** The room's last word on the player's body on deck, off the helm (the number of their last step it took), or
    *  null while they hold it; and how many words it has sent, so each is taken once. */
   onDeck: { readonly acknowledged: number; readonly body: Body } | null = null;
@@ -89,12 +99,19 @@ export class SeaRoom {
   deck: SeenDeck | null = null;
   /** The islands the room tells the player of: those in sight of their ship, and those they have found. */
   islands: readonly SeenIsle[] = [];
+  /** The derelicts the room tells the player of: those in sight of their ship, and those they have found. */
+  derelicts: readonly SeenDerelict[] = [];
   /** What each snapshot of the deck the player stands on goes to: the page's fight on its deck, once it stands. */
   hearDeck: ((snapshot: Snapshot) => void) | null = null;
   /** Where the room moored the player's ship once they washed up (crates/room/src/harbour.rs), until it is taken. */
   private washedAt: { readonly x: number; readonly y: number; readonly heading: number } | null = null;
   /** Whether the player, travelling aboard a company member's ship, was let off as its captain left the sea. */
   letOff = false;
+  /** Every line off a deck, each in its deck's frame, and the schools the player's ship is told of, as the room last
+   *  said; and a cast off the deck it refused, by its answer's number, until taken. */
+  anglers: readonly SeenAngler[] = [];
+  schools: readonly (readonly [number, number])[] = [];
+  private castRefused: number | null = null;
   /** The room's tick by its last snapshot (none before the first), the tick the last course was sent at, and a course
    *  waiting to be sent. */
   private tick: number | null = null;
@@ -167,6 +184,7 @@ export class SeaRoom {
     this.ships = snapshot.ships;
     this.plates = new Map(snapshot.plates.map((plate) => [plate.player, plate]));
     this.hostiles = snapshot.hostiles;
+    [this.strike, this.event, this.hail] = [snapshot.strike ?? null, snapshot.public, snapshot.hail ?? null];
     [this.friendlies, this.taken] = [snapshot.friendlies, new Set(snapshot.taken)];
     // The chart always holds the player's own ship; its marks, sent with it, may be none.
     if (snapshot.charted.length > 0) [this.charted, this.chartMarks] = [snapshot.charted, snapshot.chartMarks];
@@ -176,6 +194,7 @@ export class SeaRoom {
     this.kept = snapshot.kept.find((kept) => kept.player === this.own) ?? null;
     this.flotsam = snapshot.flotsam.filter((piece) => piece.player === this.own);
     this.islands = snapshot.islands;
+    this.derelicts = snapshot.derelicts;
     this.deck = snapshot.decks.find((deck) => deck.aboard.some(([player]) => player === this.own)) ?? null;
     const onDeck = this.deck && this.hearDeck ? readFromRoom(this.deck.snapshot) : null;
     if (onDeck?.kind === 'snapshot') this.hearDeck?.(onDeck);
@@ -196,10 +215,20 @@ export class SeaRoom {
     const travelled = snapshot.told.find((each) => each.player === this.own && each.numbers[0] === TOLD.TRAVELLED);
     if (travelled) [this.travelled, this.travelAsked] = [travelled.numbers[2] ?? null, false];
     if (told.includes(TOLD.LET_OFF)) this.letOff = true;
+    [this.anglers, this.schools] = [snapshot.anglers ?? [], snapshot.schools ?? []];
+    const refused = snapshot.told.find((each) => each.player === this.own && each.numbers[0] === TOLD.CAST_REFUSED);
+    if (refused) this.castRefused = refused.numbers[2] ?? null;
     if (told.includes(TOLD.WASHED_UP)) this.washUp(snapshot);
     else if (told.includes(TOLD.MOORED)) this.moor(snapshot);
     // Washed up, the fight was sunk first; otherwise one the room no longer lists is gone.
     if (!own) this.leaveFight();
+  }
+
+  /** A cast off the deck the room refused, by its answer's number, once; null with none. */
+  takeCastRefused(): number | null {
+    const refused = this.castRefused;
+    this.castRefused = null;
+    return refused;
   }
 
   /** The player washed up: their fight is over for them, and their ship lies where the room moored it. */
@@ -385,9 +414,10 @@ export class SeaRoom {
     return this.link.quiet === true;
   }
 
-  /** A step of the player's walk on deck: its number and its controls in the movement crate's order. */
-  walk(sequence: number, controls: readonly number[]): void {
-    this.link.send(walkBytes(sequence, controls));
+  /** A step of the player's walk on deck: its number, its controls in the movement crate's order and the rod's
+   *  buttons. */
+  walk(sequence: number, controls: readonly number[], rod = 0): void {
+    this.link.send(walkBytes(sequence, controls, rod));
   }
 
   /** The player's orders in their fight. */

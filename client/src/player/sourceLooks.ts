@@ -25,6 +25,8 @@ export const NORMAL_SET: string = looks.normal;
 
 /** The world's: patrols, missions, the sea's fights, the smiths. */
 const WORLD = 0;
+/** A weapon brought up on a fishing line: it looks as the world's, the table holding no looks of its own. */
+const FROM_THE_WATER = 7;
 /** Where a rolled Rare piece starts on the world's sets: chain, past its Magic leather and the thieves'. */
 const WORLD_RARE_FROM = 2;
 
@@ -110,4 +112,4 @@ const FACTION_OF: ReadonlyMap<string, string> = new Map(
 /** Where a piece or a Vestige was earned, in words: a faction's piece its faction ("the Stormcallers"), anything else
  *  its content ("an Elite Dungeon"). */
 export const earnedFrom = (item: Pick<GearItem, 'source'> & { readonly named?: string | null }): string =>
-  FACTION_OF.get(item.named ?? '') ?? sourceLooks(item).name;
+  FACTION_OF.get(item.named ?? '') ?? (item.source === FROM_THE_WATER ? 'the water' : sourceLooks(item).name);

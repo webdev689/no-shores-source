@@ -8,7 +8,6 @@ import { newPlayer } from '../player/player.ts';
 import { askedView } from '../player/playerCamera.ts';
 import { Walker } from '../player/walker.ts';
 import { MarkView } from '../ships/markView.ts';
-import { HULL_NAMES } from '../ships/hulls.ts';
 import { sailedShip } from './sailedShip.ts';
 import { Ambience } from './audio/ambience/ambience.ts';
 import { MusicDirector } from './audio/music/director.ts';
@@ -59,6 +58,8 @@ import { companyJoin } from './companyJoin.ts';
 import { PassageGame } from './passages/passageGame.ts';
 import { piecesDrawer } from './passages/pieceView.ts';
 import { Sea } from './sea.ts';
+import { seaHullOf } from './seaHull.ts';
+import { goIsleWith } from './goIsle.ts';
 import { sailOrTravel } from './seaTravel.ts';
 import { seaJoin } from './seaJoin.ts';
 import { SeaWord } from './seaWord.ts';
@@ -250,13 +251,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
       playing.sea = new Sea(
         playing.landmass,
         continents.map((each) => each.outline),
-        {
-          waterline: sloop.waterline,
-          marks: new MarkView(gpu),
-          shown: (hull) => shipModels.shown(hull),
-          way: (hull) => hulls()?.[hull]?.way ?? 1,
-          warm: () => Promise.all(HULL_NAMES.map((name) => shipModels.load(HULL_NAMES.indexOf(name)))),
-        },
+        seaHullOf(gpu, sloop.waterline, shipModels, hulls),
         anchorage,
         heading,
         footContext,
@@ -415,34 +410,18 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
    *  to choose where, only while the player is free (never while another landmass opens). */
   const landings = new SeaLandings({
     ...{ sea: () => playing.sea, landmass: () => playing.landmass, isles, free },
+    ...{ board: trips.enterSeaDungeon, continentOf: (index) => continents[index]?.id ?? '' },
+    seas: () => playing.helmMap.difficulty ?? 'normal',
     land: () =>
       playing.flow.mode === 'sea' && free() && !!playing.sea?.goAshore() && (change({ kind: 'view-landings' }), true),
   });
 
-  /** The player walks ashore on an island, the veil saying why: anchored off it, or washed up on its beach. The sea
-   *  is left once the island's room opens; if it does not, they stay aboard, told so, and join the sea room again. */
-  const goIsle = (held: IsleHeld, words: string) => {
-    travel({ kind: 'isle', node: held.seen.id.toString(), words }, async () => {
-      const word = (await playing.sea?.sighted?.isleWord(held.seen.id)) ?? null;
-      let foot: Foot;
-      try {
-        foot = await isleFoot(held, word);
-      } catch (error) {
-        // Still aboard, at sea: the veil lifts on the ship, as no load is under way.
-        playing.flow = { mode: 'sea' };
-        hud.veil(null);
-        tell(`Could not go ashore: ${error instanceof Error ? error.message : String(error)}.`);
-        if (rooms) await enterSea().catch(() => undefined); // the island's room may have taken the character
-        return;
-      }
-      leaveHere();
-      playing.foot?.leave();
-      playing.sea?.leaveRoom();
-      [ashore, ashoreWord] = [held, word];
-      playing.foot = foot;
-      scene.sky.shelterUnder(foot.boxes);
-    });
-  };
+  /** The player walks ashore on an island (`goIsle.ts`). */
+  const goIsle = goIsleWith({
+    ...{ playing, travel, isleFoot, veil: (text) => hud.veil(text), tell, online: rooms !== null, enterSea, leaveHere },
+    ashore: (held, word) => ([ashore, ashoreWord] = [held, word]),
+    shelterUnder: (foot) => scene.sky.shelterUnder(foot.boxes),
+  });
 
   /** Each frame at sea: the islands the room tells of kept and built, and a landing walked ashore once the ship anchors
    *  or a beaten player washed up on a found island's beach. */
@@ -460,10 +439,11 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     if (sea.sighted?.letOff) return getOff('They left the sea.');
     if (aboard !== null && sea.roomLost) return getOff('Their ship could not be boarded.');
     // An island new in sight bends the voyage ahead round it.
-    if (isles.update(sea.sighted?.islands ?? [])) sea.bendRound();
+    if (isles.update(sea.sighted?.islands ?? [], sea.gear?.gear?.charts)) sea.bendRound();
     // Marked only while the map is up, the only time they are drawn.
     const found = playing.helmMap.shown ? isles.all().flatMap(({ seen }) => (seen.found ? [seen] : [])) : null;
-    if (found) playing.helmMap.held?.setIsles(isleMarksOf(found, sea.sighted?.chartMarks ?? []));
+    const marks = found && isleMarksOf(found, sea.sighted?.chartMarks, sea.gear?.gear?.charts, sea.sighted);
+    if (marks) playing.helmMap.held?.setIsles(marks);
     // Ashore only once nothing else is under way: the map put away, the deck left, the fight's view panned home.
     if (!free() || sea.fight) return;
     const washed = playing.seaWord?.washedIsle ?? null;

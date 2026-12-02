@@ -442,6 +442,34 @@
           "target": 1
         }
       ]
+    },
+    {
+      "id": "angler",
+      "title": "Angler",
+      "seal": "Every Water",
+      "words": "Land one of every kind of fish.",
+      "art": {
+        "ground": [
+          "#1d4250",
+          "#071319"
+        ],
+        "ink": "#eae2c8",
+        "accent": "#d3a64a",
+        "texture": "waves",
+        "icon": "angler",
+        "scene": "every-water"
+      },
+      "triumphs": [
+        {
+          "id": "every-kind",
+          "name": "Every Kind",
+          "words": "Land one of each kind of fish.",
+          "moment": "fish",
+          "when": {},
+          "target": 19,
+          "distinct": "fish"
+        }
+      ]
     }
   ]
 }

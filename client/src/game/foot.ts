@@ -3,15 +3,17 @@ import { Arrivals } from '../combat/arrivals.ts';
 import { AttackFeel, type DrawnFigure } from '../combat/attackFeel.ts';
 import { litMarksSeen, marksHidden, marksSeen } from '../combat/marksOver.ts';
 import { FightEffects, quietEdges } from '../combat/fightEffects.ts';
-import { Fighting } from '../combat/fighting.ts';
+import type { Fighting } from '../combat/fighting.ts';
 import { FoeFigures } from '../combat/foeFigures.ts';
 import { PlayerFight } from '../combat/playerFight.ts';
 import type { Vector } from '../combat/swingArcs.ts';
 import { figureMuzzle, screenMuzzle } from '../combat/tracers.ts';
+import { rodFrame, rodTip } from '../firstperson/rodFrames.ts';
+import { actView } from './fishing/fishAct.ts';
 import { WorldSounds } from '../combat/worldSounds.ts';
 import type { Difficulty } from '../heldmap/heldMap.ts';
 import { DROPPED, type GearState } from '../network/gearMessages.ts';
-import type { RoomLink, Snapshot } from '../network/roomConnection.ts';
+import type { RoomLink } from '../network/roomConnection.ts';
 import type { CardAt } from '../player/cards.ts';
 import { crosshairPoint, type GroundAt, shotBodies } from '../player/crosshair.ts';
 import type { Placed } from '../player/figures.ts';
@@ -22,11 +24,9 @@ import { AIM, handsZoom } from '../player/playerCamera.ts';
 import type { PlacedLoop } from '../player/playerMoves.ts';
 import { type OtherPlayers, ridersOf } from '../player/others.ts';
 import type { BrokenCourse } from '../rules/brokenCourse.ts';
-import type { CombatRules } from '../rules/combatRules.ts';
 import { crosshairOf } from '../combat/reticle.ts';
 import { type FighterView, fighterView } from '../rules/fighters.ts';
 import type { Block, MovementRules } from '../rules/movementRules.ts';
-import type { FoeType } from '../rules/roster.ts';
 import { WORLD_CLOCK } from '../sky/worldClock.ts';
 import { CAMERA_CLEARANCE_M, WALK_LENS, shotOfOrbit } from './camera.ts';
 import { FallWatch } from './fallWatch.ts';
@@ -35,26 +35,28 @@ import { footHold } from './gatherHold.ts';
 import { FootHorses } from './footHorses.ts';
 import { FootFinds, findUse } from './finds.ts';
 import { glassOver, markedHere } from './overheadMarks.ts';
-import { seenCourse, standOnGrid } from './footGround.ts';
+import { seenCourse } from './footGround.ts';
 import { ACCOUNT_CHANGED, GUILD_CHANGED, type GearHere } from './gearScreen.ts';
 import { keysShown, onFoot } from './hints.ts';
 import { type Standing, standingOf } from './hudLaw.ts';
 import { PlazaLife, countersOf, floorOver } from './plazaLife.ts';
 import { PublicView } from './publicView.ts';
 import { WalkView } from './widowsWalk.ts';
-import { hearRoom, type InDungeon, roomNameAt, unheard, useOnFoot } from './footTrips.ts';
+import { type InDungeon, roomNameAt, useOnFoot } from './footTrips.ts';
 import { type Fallen, fallenMarks, fallenOf, reviveHere } from './footRevive.ts';
 import { cameraFelt } from './dungeonCanvas.ts';
 import { worldOutput } from './uiSounds.ts';
 import type { UsePrompt } from './usePrompt.ts';
 import { type Dressed, dressInGear, figureWhere, figuresEye, otherCards, ownCard, strikersOf } from './footFigures.ts';
-import type { FootAsk, FootContext, FootFight, FootFrame, Heard, Held, Opened, Uses } from './footPlace.ts';
-import { closedIfThrown } from './footPlace.ts';
+import type { FootAsk, FootContext, FootFight, FootFrame, Held, Opened, Uses } from './footPlace.ts';
 import { type OutpostHere, outpostAt } from './guild/outpostHere.ts';
 import { type InBreach, bearing } from './breachView.ts';
 import { FollowCamera, fallPlayed, followable, livingAmong } from '../player/followCamera.ts';
-import { hearing, placingFolk, roomNote, rulesOf } from './footRoom.ts';
+import { placingFolk, roomNote } from './footRoom.ts';
 import { enterNode } from './footEntries.ts';
+import { FootFishing } from './fishing/footFishing.ts';
+import { anglerHere } from './fishing/anglerHere.ts';
+import { type FootParts, type FootPeople, footOnDeck, startFoot } from './footStarts.ts';
 import { judgeReachBy, reaches } from './reach.ts';
 
 export type { AtEntrance, FootContext, FootFight, FootFrame, Uses } from './footPlace.ts';
@@ -142,16 +144,12 @@ export class Foot {
   readonly hold = footHold(() => ({ fight: this.fight, body: this.context.walker.player.body }));
   /** Everyone's horse standing or galloping, the player's own ridden by E (`footHorses.ts`). */
   private readonly horses = new FootHorses();
+  /** The rod at the water (`fishing/footFishing.ts`). */
+  readonly fishing: FootFishing;
   /** What E does on a sea island where the player stands: a wreck scavenged, the dungeon's door. */
-  private uses: Uses | null = null;
+  uses: Uses | null = null;
 
-  private constructor(
-    context: FootContext,
-    node: NodeInfo,
-    opened: Opened,
-    parts: { link: RoomLink; fight: Fighting; combat: CombatRules; roster: readonly FoeType[] },
-    people: { otherPlayers: OtherPlayers; held: Held; folk: Placed[]; module: WebAssembly.Module },
-  ) {
+  private constructor(context: FootContext, node: NodeInfo, opened: Opened, parts: FootParts, people: FootPeople) {
     this.context = context;
     this.node = node;
     [this.text, this.dungeon, this.seas] = [opened.text, opened.dungeon, opened.seas];
@@ -177,6 +175,8 @@ export class Foot {
     const placing = placingFolk(this.folk, (id) => context.forge.forget(id));
     this.plaza = opened.dungeon || opened.run ? null : new PlazaLife(node, placing, this.floor);
     this.outpost = outpostAt(node, opened, context, parts.combat, people.held);
+    this.fishing = new FootFishing(parts.combat);
+    parts.fight.angling = this.fishing.tick;
     this.publicView = new PublicView(node.id, this.feel, {
       boxes: opened.boxes,
       courses: [context.movement, parts.combat],
@@ -194,62 +194,15 @@ export class Foot {
   }
 
   /** Joins the room `open` opens, handing it what the page hears of it, and stands the fight on it: each way onto foot
-   *  ends here (`footEntries.ts` has the runs'). */
-  static async start(
-    context: FootContext,
-    node: NodeInfo,
-    rules: { combat: CombatRules; roster: readonly FoeType[] },
-    open: (heard: Heard, session: string | null) => Promise<Opened>,
-  ): Promise<Foot> {
-    const { players, heard: hearer, received } = hearing(context.forge, context.movement, node);
-    const held: Held = { gear: null, alone: null, ...unheard() };
-    const online = context.rooms !== null;
-    const asked = online ? [] : context.foesAsked;
-    const heard = hearRoom(held, () => hearer.fight?.player ?? null, received, { online, asks: asked.length > 0 });
-    const opened = await open(heard, await context.session());
-    return closedIfThrown(opened.link, async () => {
-      const fight = new Fighting(rules.combat, opened.link);
-      hearer.fight = fight;
-      if (!opened.dungeon) for (const foe of asked) fight.ask(foe);
-      // Dresses and plates come with the snapshot after the welcome (`RoomConnection`): a late welcome undoes no newer.
-      const people = { otherPlayers: players, held, folk: [], module: await context.roomModule };
-      return new Foot(context, node, opened, { link: opened.link, fight, ...rules }, people);
-    });
+   *  ends here (`footEntries.ts` has the runs'; `footStarts.ts` how). */
+  static start(...args: Parameters<typeof startFoot> extends [unknown, ...infer Rest] ? Rest : never): Promise<Foot> {
+    return startFoot((...made) => new Foot(...made), ...args);
   }
 
-  /** The player on a grid of heights with no ground of the land: boarding a struck ship, on `node` its deck in its own
-   *  frame (`deckFloats`) at the spot its deck room stands a boarder, facing its bow; or landed on a sea island, its
-   *  ground and its modules' boxes in the world's metres, facing inland, E using what lies near (`place`). The room
-   *  is reached through the link `open` makes, which hands on each of its snapshots. */
-  static async onDeck(
-    context: FootContext,
-    node: NodeInfo,
-    grid: readonly number[],
-    open: (received: (snapshot: Snapshot) => void) => RoomLink,
-    place: {
-      readonly boxes?: readonly Block[];
-      readonly facing?: number;
-      readonly uses?: Uses;
-      readonly gear?: { gear: GearState | null };
-    } = {},
-  ): Promise<Foot> {
-    const rules = await rulesOf(context);
-    const boxes = place.boxes ?? [];
-    standOnGrid(context, rules.combat, node, grid, { boxes, facing: place.facing ?? 0 });
-    const { players, heard, received } = hearing(context.forge, context.movement);
-    // The place's own holder of the gear, which its room's word fills, is the one the figure is dressed from.
-    const held: Held = Object.assign(place.gear ?? { gear: null }, { alone: null }, unheard());
-    // Each snapshot is heard as a node's is, so a deck's fallen and their revives show as on land.
-    const own = () => heard.fight?.player ?? null;
-    const link = open(hearRoom(held, own, received, { online: context.rooms !== null, asks: false }).snapshot);
-    const fight = new Fighting(rules.combat, link);
-    heard.fight = fight;
-    players.take(link);
-    const opened: Opened = { link, boxes, text: '', dungeon: null, seas: 'normal' };
-    const people = { otherPlayers: players, held, folk: [], module: await context.roomModule };
-    const foot = new Foot(context, node, opened, { link, fight, ...rules }, people);
-    foot.uses = place.uses ?? null;
-    return foot;
+  /** The player on a grid of heights with no ground of the land: a struck ship's deck or a sea island
+   *  (`footStarts.ts`). */
+  static onDeck(...args: Parameters<typeof footOnDeck> extends [unknown, ...infer Rest] ? Rest : never): Promise<Foot> {
+    return footOnDeck((...made) => new Foot(...made), ...args);
   }
 
   /** The player's gear in their room, and the way to ask of it (`gearInRoom`). */
@@ -420,6 +373,11 @@ export class Foot {
     // Widow's Walk's lamp, door and fires, and its banner near the light (`widowsWalk.ts`).
     const shownPublic = this.walkView.over(zone, fight.public?.marks ?? [], feet, floor);
     const [{ facing, mounted }, boosting] = [walker.player, body.boosting ?? 0];
+    // The rod in the first person's hand while the line is out, its tip tied to the line as a muzzle is to a shot.
+    const lineAct = this.fishing.line.out ? this.fishing.line.act : null;
+    walker.rod = lineAct ? { ...rodFrame(actView(lineAct)), skin: this.fishing.rodSkin } : null;
+    this.fishing.ownTip = walker.rod && firstPerson ? screenMuzzle(kicked, aspect, rodTip(walker.rod)) : null;
+    const lines = this.fishing.world(shot.eye, clock, this.fishing.ownTip, false);
     const marks = effects.marks(fight, seconds, {
       eye: shot.eye,
       blocks: this.boxes,
@@ -429,7 +387,7 @@ export class Foot {
       groundAt,
       sea,
       drawn: { foes: foes.placed, others: this.otherPlayers.placed },
-      more: dropped.marks,
+      more: [...dropped.marks, ...lines.marks],
       riders: [{ id: fight.player, feet, facing, mounted, boosting }, ...ridersOf(others, fight.others)],
     });
     const told = (this.standing.kind === 'dead' && this.standing.told) || this.fell !== null;
@@ -494,14 +452,17 @@ export class Foot {
     const revive = reviveHere(fight, this.held, own, able && !urgent, controls, this.nameOf, may);
     const find = findUse(own, gearHeard, (asked) => fight.askGear(asked));
     const chest = this.publicView.use(chests, feet, (asked) => fight.askGear(asked), clock);
-    const first = urgent ?? revive.use ?? chest ?? find;
+    this.fishing.heard(this.held.anglers, fight.player, fight.acknowledged);
+    const angle = this.fishing.offer(anglerHere(this.node, walker, gear?.gear ?? null, able, fight.menuOpen));
+    const first = (this.fishing.line.out ? angle : null) ?? urgent ?? revive.use ?? chest ?? find;
     const afoot = useOnFoot(x, y, placeUse, counters, gear, here, trips, speak) ?? this.horses.use;
-    this.using = able ? (first ?? afoot) : null;
+    this.using = able ? (first ?? afoot ?? angle) : null;
+    this.fishing.hold(controls.held('use') && this.using !== null && this.using === angle);
     // Use let go, as bound (a key, the pad's button, or the page's focus lost): a gather under way is let go of.
     if (!controls.held('use')) this.hold.release();
     const gathered = this.using?.held ?? this.hold.share(clock, able && !mounted, gearHeard);
     const using = this.using;
-    this.prompt.show(using?.words ?? null, revive.share ?? gathered, using?.idle === true, using?.under ?? null);
+    this.prompt.show(using?.words || null, revive.share ?? gathered, using?.idle === true, using?.under ?? null);
     const held = gear?.gear;
     // The room leaves an Ammo box lying while the ammunition is full, whether a Ranged weapon is worn or not.
     const full = (held?.ammoShare ?? 1) >= 1;
@@ -534,7 +495,7 @@ export class Foot {
     const hints = keysShown(standing, onFoot(walker, shown, fight, !controls.locked && !paused, bearer), this.fell);
     const dark = arrivals.darkOf(fight.player, clock);
     const { quest, sting } = shownPublic;
-    const props = [...(shownPublic.props ?? []), ...found.props];
+    const props = [...(shownPublic.props ?? []), ...found.props, ...lines.props];
     const map = () => mapMarksOf(fight.public, this.otherPlayers);
     const framed = { shot, ear, figures, standing, marks, lit, hidden, swings, fight: fought, hints, dark };
     return { ...framed, props, quest, sting, map };

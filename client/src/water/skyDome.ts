@@ -1,11 +1,15 @@
+import { FAR_STORMS_WGSL } from '../sky/farStormsLook.ts';
+
 /**
  * The sky the water's passes draw: the dome's colours with the twilight's glow toward the sun, the stars wheeling
  * about the pole, the moon by its phase, the sun's disc and halo, two layers of cloud by the weather, lit by the key
- * light, the lightning's flash and the weather's fog over it all. It needs WATER_WGSL's frame (the pixel's size).
+ * light, the far storms' towers on the horizon (FAR_STORMS_WGSL), the lightning's flash and the weather's fog over it
+ * all. It needs WATER_WGSL's frame (the pixel's size).
  * Every noise scale on a cloud plane is a whole number of quarters: the drift wraps at 1024 cells and the noise
  * repeats every 256, so the wrap never shows.
  */
 export const SKY_DOME_WGSL = /* wgsl */ `
+${FAR_STORMS_WGSL}
 const DECK_OCTAVES = vec4f(1.0, 2.25, 4.75, 9.5);
 const DECK_WEIGHTS = vec4f(0.5, 0.27, 0.15, 0.08);
 const SUN_RADIUS = 0.0105;
@@ -274,6 +278,9 @@ fn sky(direction: vec3f, blur: f32) -> vec3f {
       colour = mix(colour, disc_colour, disc);
     }
   }
+  // The far storms stand in front of the dome and behind the deck overhead.
+  let towers = far_storms(direction);
+  colour = mix(colour, towers.rgb, towers.a);
   colour = mix(colour, clouds.rgb, clouds.a);
   if (veil > 0.0) { colour = mix(colour, fog_light(direction), veil); }
   if (toward > 0.0 && luma(sun_colour) > 0.0) {

@@ -20,6 +20,10 @@ pub enum Find {
     HiddenChest,
     Search,
     DungeonSearch,
+    /// A Grey Tithe storehouse's hoard, opened once its guards are cut down.
+    Hoard,
+    /// A chart's cache, dug up where it marks.
+    Cache,
 }
 
 /// What a find holds: its Aurem at level 5, the island's resource (from the first count to the second, each as
@@ -58,6 +62,13 @@ pub const HIDDEN_CHEST: Holds =
 pub const SEARCH: Holds = Holds { aurem: 8, resource: [1, 1], resource_chance: 0.5, vestige: 0.05, item: 0.0, rank: 1 };
 /// A container searched in a dungeon: a patrol's search, but one of the resource one time in four.
 pub const DUNGEON_SEARCH: Holds = Holds { resource_chance: 0.25, ..SEARCH };
+/// A storehouse's hoard, the tenth the Tithe took: a vault's Aurem and more of the island's resource than any chest,
+/// but no Vestige; its ship materials, module and chart are the sea's (`ship::found`, `room::isle_spoils`).
+pub const HOARD: Holds = Holds { aurem: 180, resource: [4, 6], resource_chance: 1.0, vestige: 0.0, item: 0.0, rank: 4 };
+/// A chart's cache: a dungeon chest's Aurem and more, the resource, and a Vestige one time in three in an Elite's
+/// colours; its ship materials and module are the sea's.
+pub const CACHE: Holds =
+    Holds { aurem: 120, resource: [2, 4], resource_chance: 1.0, vestige: 0.34, item: 0.0, rank: 3 };
 
 impl Find {
     #[must_use]
@@ -69,6 +80,8 @@ impl Find {
             Find::HiddenChest => HIDDEN_CHEST,
             Find::Search => SEARCH,
             Find::DungeonSearch => DUNGEON_SEARCH,
+            Find::Hoard => HOARD,
+            Find::Cache => CACHE,
         }
     }
 }

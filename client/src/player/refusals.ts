@@ -97,7 +97,21 @@ const REFUSALS: Readonly<Record<number, string>> = {
   184: 'Not while fallen.',
   185: 'Not while foes are near.',
   186: 'You hold the most of that piece.',
+  188: 'You need a rod.',
+  189: 'No water there.',
+  190: 'No fishing here.',
+  191: 'Not in a fight.',
+  192: 'Not on horseback.',
+  193: 'Not while fallen.',
+  194: 'Close the menu first.',
+  195: 'Bring the ship to rest.',
   187: 'Never held: find it first.',
+  196: 'Not while its guards stand.',
+  197: 'Already opened.',
+  198: 'No chart marks this place.',
+  199: 'Nothing buried here.',
+  200: 'You hold three charts.',
+  204: 'Not enough fish.',
 };
 
 /** What a room's answer to an ask says: nothing for done. */

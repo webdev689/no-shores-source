@@ -15,6 +15,7 @@ import { blocks, crag, mottle } from '../stone.ts';
 import { Surface } from '../surface.ts';
 import { cracks, grime } from '../weathering.ts';
 import { paintDungeon } from './dungeons.ts';
+import { HOLD_SETS, paintHold } from './hold.ts';
 import { paintDungeonRock } from './dungeonRock.ts';
 import { paintDressing } from './dressing.ts';
 import { paintSurface } from './surfaces.ts';
@@ -277,6 +278,7 @@ export function paintThing(ctx: RecipeContext): Job | Rendered | null {
   if (archive < 500 && (set === 19 || set === 20)) return paintDungeonRock(ctx);
   if (archive >= 1000 && set === 21) return paintDressing(ctx);
   if (archive >= 1000 && set === 25) return paintSurface(ctx);
+  if (archive === HOLD_SETS[0] || archive === HOLD_SETS[1]) return paintHold(ctx);
   const roof = ROOFS[archive]?.[record % 4];
   if (roof) {
     const mats = kitMats(roof[1]);

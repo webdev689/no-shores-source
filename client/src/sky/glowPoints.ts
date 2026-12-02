@@ -17,10 +17,12 @@ export interface GlowPoint {
   readonly sizeM: number;
   readonly seed: number;
   readonly overWaterM?: number;
+  /** The fewest pixels across its middle this point is drawn, past LEAST_PX: a signal fire read from far off. */
+  readonly leastPx?: number;
 }
 
-/** Floats an instance takes: its place from the origin and size; its colour and seed; over the water, and whether it
- *  is the light (0) or its column on the water (1). */
+/** Floats an instance takes: its place from the origin and size; its colour and seed; over the water, whether it is
+ *  the light (0) or its column on the water (1), and its own least pixels. */
 export const GLOW_FLOATS = 12;
 /** The fewest pixels across a point's middle is drawn, however far off, and its column on the water's least length. */
 export const LEAST_PX = 2.2;
@@ -49,7 +51,7 @@ export function glowInstances(points: readonly GlowPoint[], origin: readonly [nu
         point.seed,
         point.overWaterM ?? 0,
         column,
-        0,
+        point.leastPx ?? 0,
         0,
       ],
       slot * GLOW_FLOATS,
@@ -112,8 +114,9 @@ fn pulled(offset: vec3f) -> vec3f {
   // the projection's focal length: its row that gives the picture's height is the view's up scaled by it
   let focal = length(vec3f(view.from_eye[0][1], view.from_eye[1][1], view.from_eye[2][1]));
   let true_px = max(point.place.w / clip.w * focal * view.look.w, 0.0);
-  let px = max(true_px, ${LEAST_PX});
-  let bright = clamp(sqrt(true_px / px), 0.45, 1.0);
+  // dimmed as it is drawn past its true size to the common floor, never for its own floor (a signal fire's)
+  let bright = clamp(sqrt(true_px / max(true_px, ${LEAST_PX})), 0.45, 1.0);
+  let px = max(true_px, max(${LEAST_PX}, point.water.z));
   // the glow reaches three times its middle's size, so its halo falls off softly
   var half = vec2f(px * 1.5);
   var shift = vec2f(0.0);

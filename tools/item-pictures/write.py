@@ -1,9 +1,10 @@
 """Bakes the item pictures in Blender and writes them into the client: each island's resource, and the Ammo box's
-still and turn, into `client/src/combat/` (`resourcePictures.ts`, `ammoBoxPictures.ts`); the ship's materials and
+still and turn, and the fish, into `client/src/combat/` (`resourcePictures.ts`, `ammoBoxPictures.ts`,
+`shoreFishPictures.ts`, `seaFishPictures.ts`); the ship's materials and
 modules, with the officers' posts drawn by hand in `posts.py`, into `client/src/game/shipGlyphs.ts`; and a sheet of
 them all at 8 x to look at.
 Run from the repository root with Blender's module (`pip install bpy==5.3.0`):
-`python3 -I tools/item-pictures/write.py [sheet.png]`.
+`python3 -I tools/item-pictures/write.py [sheet.png]`; `--fish` bakes and writes the fish alone.
 """
 import subprocess
 import sys
@@ -11,6 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from fish_models import FISH  # noqa: E402
 from models import AMMUNITION, RESOURCES, SHIP  # noqa: E402
 from posts import GLYPHS as POSTS  # noqa: E402
 from pixels import LETTERS  # noqa: E402
@@ -20,6 +22,9 @@ ROOT = Path(__file__).resolve().parents[2]
 COMBAT = ROOT / 'client/src/combat'
 RESOURCE_FILE = COMBAT / 'resourcePictures.ts'
 AMMUNITION_FILES = [COMBAT / 'ammoBoxPictures.ts']
+# The fish of the shores, the first twelve, and those of the deck and every water, in two files a reader can hold.
+FISH_FILES = [(COMBAT / 'shoreFishPictures.ts', 0, 12, 'The shores\' fish', 'SHORE_FISH_PICTURES'),
+              (COMBAT / 'seaFishPictures.ts', 12, None, "The sea's fish", 'SEA_FISH_PICTURES')]
 GLYPHS = ROOT / 'client/src/game/shipGlyphs.ts'
 # A resource's and ammunition's cells, drawn twice over in a glyph's 36; the ship's, as the posts are.
 CELLS = 18
@@ -38,6 +43,7 @@ NOTES = {
     'hull': 'Its hull: planks, the wale, gunports with red lids, lit stern windows, copper, the bowsprit.',
     'sails': 'A square sail on its yard, full of wind, the mast behind it and the pennant at the masthead.',
     'rigging': 'Shrouds rising from their deadeyes to the masthead, the ratlines rigged across them.',
+    'chart': 'An old sea chart, half rolled and its corner curling, an island inked on it, a red X, its cord.',
     'first_mate': "The First Mate's tricorne, its brim bound in gold braid, a cockade on its side.",
     'gunner': "The Gunner's powder horn, brass-capped and banded, on its strap.",
     'bosun': "The Bosun's call: its silver pipe, keel and buoy, on its chain.",
@@ -83,6 +89,18 @@ def resources_file(resources):
     return baked_file("Each island's resource", lines + ['];'])
 
 
+def fish_file(fish, first, last, what, key):
+    """Fish `first` to `last` of content/fishing/fish.json, as `key`."""
+    lines = [f'/** {what}, in the order of content/fishing/fish.json. */',
+             f'export const {key}: readonly PixelPicture[] = [']
+    for (name, _, _), (rows, palette) in list(zip(FISH, fish))[first:last]:
+        lines.append(f"  // {name.replace('_', ' ').title()}.")
+        lines += picture(rows, palette, 2)
+    text = baked_file(what, lines + ['];'])
+    return text.replace('`tools/item-pictures/models.py`', '`tools/item-pictures/fish_models.py`').replace(
+        '18 cells a side', f'{SHIP_CELLS} cells a side')
+
+
 def ammunition_file(name, still, frames):
     key = name.upper().replace(' ', '_')
     lines = [f'/** The {name} still, as the screens show it. */', f'export const {key}: PixelPicture = ']
@@ -98,15 +116,15 @@ def glyphs_file(glyphs):
     names = list(glyphs)
     lines = [
         "// The ship's glyphs at 24 x 24 as the Arts' emblems are (`player/artGlyphs.ts`), twice the gear's 12 so",
-        "// they hold a picture's detail: its four materials and its four modules, baked from Blender models, the",
-        "// modules standing for a module's picture since the forge draws only what a figure wears; and the five posts",
-        "// its officers hold, drawn by hand. Each map is rows of letters, a letter a colour of its palette (outline",
-        "// first) and a dot none.",
+        "// they hold a picture's detail: its four materials, its four modules and the sea chart, baked from Blender",
+        "// models, the modules standing for a module's picture since the forge draws only what a figure wears; and",
+        "// the five posts its officers hold, drawn by hand. Each map is rows of letters, a letter a colour of its",
+        "// palette (outline first) and a dot none.",
         "// `tools/item-pictures/write.py` writes this file: write it again rather than editing it.",
         '',
         'export const SHIP_GLYPHS = [',
-        '  ' + quoted(names[:8]) + ',',
-        '  ' + quoted(names[8:]) + ',',
+        '  ' + quoted(names[:len(SHIP)]) + ',',
+        '  ' + quoted(names[len(SHIP):]) + ',',
         '] as const;',
         'export type ShipGlyph = (typeof SHIP_GLYPHS)[number];',
         '',
@@ -144,7 +162,20 @@ def sheet(pictures, path):
     image.save(path)
 
 
-if __name__ == '__main__':
+def write_fish(sheet_path=None):
+    fish = [bake(build, SHIP_CELLS, **view) for _, build, view in FISH]
+    for path, first, last, what, key in FISH_FILES:
+        path.write_text(fish_file(fish, first, last, what, key))
+    paths = [str(path) for path, *_ in FISH_FILES]
+    subprocess.run([str(ROOT / 'node_modules/.bin/prettier'), '--write', *paths], cwd=ROOT, check=True)
+    if sheet_path:
+        sheet(fish, sheet_path)
+
+
+if __name__ == '__main__' and '--fish' in sys.argv:
+    write_fish(next((arg for arg in sys.argv[1:] if arg != '--fish'), None))
+elif __name__ == '__main__':
+    write_fish()
     resources = [bake(build, CELLS, **view) for _, build, view in RESOURCES]
     stills = [bake(build, CELLS) for _, build in AMMUNITION]
     ammunition = [[bake(build, CELLS, spin=frame * 360 / FRAMES, steady=True) for frame in range(FRAMES)]

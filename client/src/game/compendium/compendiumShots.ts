@@ -16,7 +16,7 @@ import { Hud } from '../hud.ts';
 
 /** The menu as the game starts it, opened at the Compendium, the player having found `found` of `lore`: built afresh
  *  for each interface a shot draws with. */
-function compendiumShot(
+export function compendiumShot(
   found: readonly number[],
   lore: LoreFile,
   more: Partial<GearState> = {},
@@ -131,3 +131,11 @@ export function foundShot(ui: Interface): Node {
   }
   return found.node(ui);
 }
+
+/** The Fish tab over a character who has landed some of the kinds, a trophy among them (clicked open by the shots). */
+export const fishShot = compendiumShot([], LORE, {
+  ...ALONG,
+  fish: [12, 4, 0, 7, 1, 0, 0, 2, 0, 0, 0, 0, 0, 3, 0, 0, 1, 0, 0],
+  fishBiggest: [31, 58, 0, 44, 96, 0, 0, 72, 0, 0, 0, 0, 0, 120, 0, 0, 210, 0, 0],
+  rod: true,
+});

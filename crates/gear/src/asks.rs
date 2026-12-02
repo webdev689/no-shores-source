@@ -187,6 +187,16 @@ pub enum Ask {
     TakeQuest {
         keeper: u8,
     },
+    /// Takes the rod the Angler gives at the first meeting (`catches.rs`): at her counter.
+    TakeRod,
+    /// Buys one of the Angler's wares for fish, by its place among them (`angler.rs`): at her counter.
+    BuyFromAngler {
+        ware: u8,
+    },
+    /// Wears a rod's skin bought, by its number, 0 the plain rod (`angler.rs`): anywhere.
+    WearRodSkin {
+        skin: u8,
+    },
 }
 
 pub use crate::refusal::Refusal;
@@ -263,6 +273,9 @@ impl Character {
             Ask::Ship(ask) => self.ship_ask(ask, here),
             Ask::TakeOut { named } => self.take_out(named),
             Ask::TakeQuest { keeper } => self.take_quest(keeper, here),
+            Ask::TakeRod => self.take_rod_at(here),
+            Ask::BuyFromAngler { ware } => self.buy_from_angler(ware, here),
+            Ask::WearRodSkin { skin } => self.wear_rod_skin(skin),
         }
         .map(|done| {
             self.collected.extend(held);

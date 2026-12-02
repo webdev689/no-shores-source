@@ -1,6 +1,7 @@
 // The sea's islands drawn: each at its world place, its ground and its modules, by distance. Near (under about
-// 1.5 km) its fine ground and every module; then its coarse ground with its trees and cliffs; past about 6 km its
-// coarse ground alone; past 20 km nothing. The modules are instanced: each kit's pack is one vertex buffer, and an
+// 1.5 km) its fine ground and every module; then its coarse ground with its trees, cliffs and what it shows from the
+// sea (its landmark, flag, storehouse and reef wreck); past about 6 km its coarse ground and those signs alone; past
+// 20 km nothing. The modules are instanced: each kit's pack is one vertex buffer, and an
 // island's placements one instance buffer sorted by module, so a draw is one module's every placement on the island.
 // A drawer of the same shape as the game's scene takes (client/src/game/scene.ts `Drawer`), by structure.
 import { boxSeen, viewPlanes } from '../frustum.ts';
@@ -24,7 +25,7 @@ import {
 import { INSTANCE_FLOATS, ISLE_FLOATS, partColours, PARTS_FLOAT, type Pipelines, pipelinesOf } from './isleShader.ts';
 import { gridOf, type IsleGrid, type IslePlacement, type IsleShown } from './islePlan.ts';
 import { isleBox } from './islePlaced.ts';
-import { emberBox, isleLights } from './isleLights.ts';
+import { emberBoxes, isleLights } from './isleLights.ts';
 import { standIn } from '../standIns.ts';
 
 /** Where the eye is, world metres; the rest of a shot (yaw, pitch, field of view) is the scene's. */
@@ -38,8 +39,13 @@ export const NEAR_M = 1500;
 export const MIDDLE_M = 6000;
 /** How far it is drawn at all: it is seen from far off, as ships are. */
 export const FARTHEST_M = 20_000;
-/** The roles still drawn between `NEAR_M` and `MIDDLE_M`. */
-const MIDDLE_ROLES: ReadonlySet<string> = new Set(['tree', 'cliff', 'stack']);
+/** The roles still drawn past `NEAR_M` and to `MIDDLE_M`, and those drawn as far as `FARTHEST_M`: what an island
+ *  shows from the sea, read from 6 km and more. */
+const FAR_ROLES: ReadonlySet<string> = new Set(['sign', 'storehouse', 'reef']);
+const MIDDLE_ROLES: ReadonlySet<string> = new Set(['tree', 'cliff', 'stack', 'landmark', 'camp', ...FAR_ROLES]);
+
+/** How far out a module of a role is drawn: 0 near only, 1 to `MIDDLE_M`, 2 to `FARTHEST_M`. */
+const tierOf = (role: string): number => (FAR_ROLES.has(role) ? 2 : MIDDLE_ROLES.has(role) ? 1 : 0);
 /** The modules that grow: the game hands them to the land's plants to draw instead (`leaves`). */
 export const GROWTH_ROLES: ReadonlySet<string> = new Set(['tree', 'shrub', 'grass']);
 
@@ -47,7 +53,8 @@ export const GROWTH_ROLES: ReadonlySet<string> = new Set(['tree', 'shrub', 'gras
 interface Run {
   readonly name: string;
   readonly kit: string;
-  readonly middle: boolean;
+  /** How far out it is drawn (`tierOf`). */
+  readonly tier: number;
   readonly first: number;
   readonly count: number;
 }
@@ -112,7 +119,7 @@ export function instancesOf(
       runs.push({
         name,
         kit: kitOfModule(name),
-        middle: MIDDLE_ROLES.has(roleOf(module) ?? ''),
+        tier: tierOf(roleOf(module) ?? ''),
         first: index,
         count: 1,
       });
@@ -187,6 +194,9 @@ export class IslesView {
    *  `onLoaded` is told when a pack or a ground tile comes, so the page draws again, the modules of the roles `leaves`
    *  are not drawn: another drawer draws them, and `tilesOf` paints a climate's ground tiles (without it, the ground
    *  is drawn in its plain colours); the modules wear `surfaces`. */
+  /** Turns each time the islands shown change: shown, gone, moved or replanned. */
+  revision = 0;
+
   constructor(
     gpu: Gpu,
     manifest: IsleManifest | null,
@@ -237,7 +247,10 @@ export class IslesView {
       one.shown.at[1] === other.shown.at[1];
     const changed = next.length !== this.drawn.length || next.some((drawn, index) => !same(this.drawn[index], drawn));
     this.drawn = next;
-    if (changed) this.light();
+    if (changed) {
+      this.light();
+      this.revision++;
+    }
     // A pack that failed is asked for again by a show once PACK_RETRY_MS have passed.
     for (const kit of new Set(next.flatMap((drawn) => drawn.kits))) this.ask(kit);
   }
@@ -298,7 +311,7 @@ export class IslesView {
       pass.setPipeline(castModules);
       pass.setBindGroup(0, drawn.group);
       pass.setBindGroup(1, shadow.casterGroup(castModules));
-      this.drawModules(pass, drawn, false, null);
+      this.drawModules(pass, drawn, 0, null);
     }
   }
 
@@ -327,12 +340,16 @@ export class IslesView {
       pass.setBindGroup(0, drawn.group);
       pass.setBindGroup(1, shadow.receiverGroup(ground));
       this.drawGround(pass, near ? drawn.near : drawn.far, frame);
-      if (distance >= MIDDLE_M) continue;
       pass.setPipeline(modules);
       pass.setBindGroup(0, drawn.group);
       pass.setBindGroup(1, shadow.receiverGroup(modules));
-      this.drawModules(pass, drawn, !near, frame);
+      this.drawModules(pass, drawn, near ? 0 : distance < MIDDLE_M ? 1 : 2, frame);
     }
+  }
+
+  /** The islands shown now. */
+  shown(): IsleShown[] {
+    return this.drawn.map((drawn) => drawn.shown);
   }
 
   /** Lets every island's buffers go. */
@@ -351,6 +368,7 @@ export class IslesView {
     }
     if (drawn) return;
     this.drawn = [];
+    this.revision++;
     CITY_LAMPS.set(this, []);
     for (const tiles of this.tiles.values()) tiles.destroy();
     this.tiles.clear();
@@ -396,12 +414,13 @@ export class IslesView {
     frame.draws++;
   }
 
-  private drawModules(pass: GPURenderPassEncoder, drawn: Drawn, middleOnly: boolean, frame: IslesFrame | null): void {
+  /** Draws an island's modules of tier `tier` and farther (`tierOf`). */
+  private drawModules(pass: GPURenderPassEncoder, drawn: Drawn, tier: number, frame: IslesFrame | null): void {
     if (!drawn.instances) return;
     pass.setVertexBuffer(1, drawn.instances);
     let bound: Pack | null = null;
     for (const run of drawn.runs) {
-      if (middleOnly && !run.middle) continue;
+      if (run.tier < tier) continue;
       const pack = this.packs.get(run.kit);
       if (!pack && this.asked.get(run.kit) === Infinity) standIn('island kits');
       const entry = pack?.pack.modules.get(run.name);
@@ -424,7 +443,7 @@ export class IslesView {
   private light(): void {
     const boxOf = (module: string) => {
       const pack = this.packs.get(kitOfModule(module))?.pack;
-      return pack ? emberBox(pack, module) : null;
+      return pack ? emberBoxes(pack, module) : [];
     };
     const { lamps, fires } = isleLights(
       this.drawn.map((drawn) => drawn.shown),

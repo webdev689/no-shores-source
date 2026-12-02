@@ -2,10 +2,11 @@ import type { Gear } from '../../../generated/messages/ts/overlook/wire/gear.ts'
 import type { GearItem as GearItemTable } from '../../../generated/messages/ts/overlook/wire/gear-item.ts';
 import { type ActivityRecord, activityOf } from './activityRecord.ts';
 import { type ArtState, artsOf } from './artMessages.ts';
-import { type GearLetter, mailOf } from './mailMessages.ts';
+import { type GearChart, type GearLetter, chartsOf, mailOf } from './mailMessages.ts';
 import { type QuestState, questOf, storyOf } from './questMessages.ts';
 import { FIND_ASKS, type FindState, findsOf } from './findMessages.ts';
 import { FURNITURE_ASKS, type FurnitureState, furnitureOf } from './furnitureMessages.ts';
+import { FISH_ASKS, type FishState, fishOf } from './fishMessages.ts';
 import { type PatrolState, patrolOf } from './patrolMessages.ts';
 import { LORE_ASKS, type LoreState, loreOf } from './loreMessages.ts';
 import { PASSAGE_ASKS, type PassageGearState, passagesOf } from './passageMessages.ts';
@@ -68,6 +69,9 @@ export const ASKS = {
   grantOfficers: 43,
   /** A sea island's wreck scavenged, by its place in the island's list in `node`. */
   scavenge: 63,
+  /** A chart's cache begun to be dug, E held, let go of by `stopGather`; a storehouse's hoard opened. */
+  dig: 112,
+  openHoard: 113,
   /** An Art, its number in `column`, set at `level` (1 to 5) owning all its fragments: the Test Ground's grant. */
   grantArtLevel: 42,
   /** A faction's asks, its number in `column`: pledging, one of its wares (its place among them in `node`),
@@ -108,6 +112,7 @@ export const ASKS = {
   ...PASSAGE_ASKS,
   ...FIND_ASKS,
   ...FURNITURE_ASKS,
+  ...FISH_ASKS,
   /** A return to the player's ship, which the room answers (107 yes, or 103 its character not yet given it, 105
    *  fallen, 106 struck in the last ten seconds, 109 no ship kept yet) before the page leaves for the sea. */
   toShip: 73,
@@ -257,7 +262,8 @@ export interface GearNode {
 /** A player's own gear, as the room sends it to them alone when it changes. `stocks` holds their Weapon and Armor
  *  Fragments, Weapon and Armor Essence and Fruit of Dagon; `answer` is their last ask's (0 done), `identified` the
  *  item a Vestige last opened to, `answered` how many asks have been answered. */
-export interface GearState extends LoreState, PassageGearState<GearItem>, FindState, PatrolState, FurnitureState {
+export interface GearState
+  extends LoreState, PassageGearState<GearItem>, FindState, PatrolState, FurnitureState, FishState {
   readonly xp: bigint;
   readonly level: number;
   readonly prestige: number;
@@ -269,8 +275,11 @@ export interface GearState extends LoreState, PassageGearState<GearItem>, FindSt
   readonly vestiges: readonly GearVestige[];
   readonly drops: readonly GearDrop[];
   readonly spent: readonly number[];
-  /** On a sea island, the wrecks they have scavenged there, by their places in its list. */
+  /** On a sea island, the wrecks they have scavenged there, by their places in its list, and its storehouse's hoard as
+   *  `HOARD` once opened. */
   readonly scavenged?: readonly number[];
+  /** The charts they hold, each leading to a buried cache. */
+  readonly charts?: readonly GearChart[];
   /** Whether they stand where a Vestige opens: the Mage's counter, or the Test Ground's stall. */
   readonly atMage: boolean;
   readonly answer: number;
@@ -518,10 +527,12 @@ export function gearOf(gear: Gear): GearState {
     bountyXp: gear.bountyXp(),
     bountyAurem: gear.bountyAurem(),
     mail: mailOf(gear, itemOf),
+    charts: chartsOf(gear),
     ...loreOf(gear),
     ...passagesOf(gear, itemOf),
     ...findsOf(gear),
     ...furnitureOf(gear),
+    ...fishOf(gear),
     ...patrolOf(gear),
   };
 }

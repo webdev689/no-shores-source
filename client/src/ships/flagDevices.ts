@@ -1,7 +1,7 @@
 // What a flag bears over its ground, drawn in its ink on the flag's square picture: shapes laid by where a texel falls
 // on the flag (a cross set toward the hoist, a saltire, a bar, quarters, a border, a star) and signs drawn pixel for
-// pixel (an anchor, a gull, a bolt, a lamp, a moon), each pixel two texels across and three down, so a sign stands
-// square on a flag half again as long as it is deep. A flag's picture is the same bytes every time.
+// pixel (an anchor, a gull, a bolt, a lamp, a moon, a leaping fish), each pixel two texels across and three down, so a
+// sign stands square on a flag half again as long as it is deep. A flag's picture is the same bytes every time.
 
 /** Whether a texel `along` the flag from its hoist and `down` it (each 0 to 1) is ink for a shape `device`; none for a
  *  device drawn as a sign. */
@@ -102,6 +102,19 @@ const SIGNS: Readonly<Record<string, readonly string[]>> = {
     '..##.......',
     '...##......',
     '....####...',
+    '...........',
+  ],
+  fish: [
+    '...........',
+    '.......###.',
+    '.....#####.',
+    '....###.##.',
+    '...######..',
+    '..######...',
+    '..#####....',
+    '.####......',
+    '##.##......',
+    '#...#......',
     '...........',
   ],
 };

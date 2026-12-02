@@ -19,7 +19,10 @@ const held = {
     wrecks: [],
     nodes: [],
     door: { at: [5, 6], facing: 0, style: 'crypt' },
+    hoard: null,
+    cache: [40, 40],
   },
+  chart: { held: false, dug: false },
   heights: new Float32Array(4),
 } as unknown as IsleHeld;
 const rooms = (name: string) => `wss://rooms.test/${name}`;

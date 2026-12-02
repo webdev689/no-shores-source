@@ -14,6 +14,9 @@ code:
   - client/src/game/isleTiles.ts#isleTiles
   - client/src/groundGrain.ts#TILE_GRAIN_WGSL
   - client/src/islands/isleView.ts#IslesView
+  - client/src/game/isleFlags.ts#IsleFlags
+  - client/src/cinema/plumes.ts#plumePuffs
+  - client/src/game/chartPicture.ts#drawChart
   - client/src/islands/islePlaced.ts#placedPoint
   - client/src/islands/islePlaced.ts#isleBox
   - client/src/islands/isleShader.ts#pipelinesOf
@@ -68,10 +71,11 @@ modules are made in Blender (`tools/islands`); this note is only the drawing.
   metres: wood and planks boards, bark bark, leaves leaves, sand and earth earth, grass and moss grass, rope rope,
   iron wrought iron, stone dressed stone (the kit models its walls' blocks and its columns' drums), snow plaster and
   cloth the weave (`PART_SURFACES`); a cold ember the stone's. Within 1.5 km of its coast an island draws its fine
-  ground and every module, and casts shadows; to 6 km its coarse ground with its trees, cliffs and stacks; to 20 km its
-  coarse ground alone. An island out of view is not drawn at all: its box, made once (`isleBox`), holds its whole ground
-  and every module placed on it at the contract's size, however turned. Its offset from the eye is written to the GPU
-  once the eye moves, not once a pass. `groundAt(x, y)` is the nearest shown island's height there, null off every
+  ground and every module, and casts shadows; to 6 km its coarse ground with its trees, cliffs, stacks, landmark and
+  camp; to 20 km its coarse ground with what it shows from the sea: its flagpoles, a storehouse's every piece and a
+  reef's wreck (`tierOf`). An island out of view is not drawn at all: its box, made once (`isleBox`), holds its whole
+  ground and every module placed on it at the contract's size, however turned. Its offset from the eye is written to the
+  GPU once the eye moves, not once a pass. `groundAt(x, y)` is the nearest shown island's height there, null off every
   island.
 - **The lights.** A module's `ember` glows by itself, moving with its own lamp ([[Sky]], "Lamps"). Each shown
   island's embers give light (`isleLights.ts`, [[Lights as Claude Builds Them]]), laid again as an island is shown or
@@ -79,6 +83,31 @@ modules are made in Blender (`tools/islands`); this note is only the drawing.
   casting its light; a narrower one is a lantern's glass (a mine adit's, a passage's lamp and a dead lamp lit), no
   flame seen ([[An Enclosed Light Hides Its Flame]]), its lamp at the glass. An ember stood cold casts nothing, nor does
   an open mouth's way on.
+- **What it shows from the sea**
+  ([[Islands Show What Is on Them, the Tithe Keeps Storehouses, and Charts Lead to Buried Caches]]):
+  - **The Grey Tithe's flag** flies from the top of each flagpole an island places (`isleFlags.ts`, drawn with the
+    islands by `islesDrawing.ts`): the cloth the Tithe's ships fly, laid by the ships' own law (`flagGrid`, a ship of 24
+    m's flag, 2.4 m fly), the Tithe's side's picture (`flagPictures`), streaming the way the sky's wind blows and waving
+    on the clock, lit by the sky as the modules are, as far as the island is drawn. A far flag is never drawn under an
+    eightieth of the picture's height (about 9 pixels of 720, `FLAG_LEAST_SCREEN`): past some 80 m it is grown to that
+    up from the cloth's foot at the pole, standing over its island rather than sinking into its hill, its colours and
+    wave kept, so the Tithe's flag reads from 6 km, and it comes back to its true size as the ship nears (`flagGrowth`).
+  - **Smoke** stands over every guards' camp and every beacon: a camp fire's and a beacon's coals burn sign fires
+    (`isleLights.ts`, `signal`), whose plume (`plumes.ts`) is all their smoke: it climbs some 300 m from 1.5 m over the
+    fire, widening from 1.6 m to 45 m, thinning as it climbs and leaning downwind with a third of the wind's speed, a
+    beacon's a third thicker, drawn by the fires' own renderer as far as 20 km, past where a plain fire's glow reads.
+    Its puffs are a part of their own (`PART.plume`): soft balls of pale grey with broken, fading edges, never cut to
+    the drawn smoke's steps, lit from above by the sky's daylight and, by night, warm from below by their fire over the
+    first third of their climb.
+  - **A beacon** burns over each storehouse: near, its fire on the basket's coals, its light thrown 26 m over the tower
+    and the yard; far off at night, a glowing point at its fire, drawn as far ships' lanterns and a lit city's lamps
+    are (`isleBeacons.ts`, the sky's `GlowPoints`): a pitch brazier's 10 m glow, its middle never under 6 pixels
+    across (`leastPx`, past the lamps' 2.2) and its halo three times that, at full brightness, lit as the lamps are as
+    the daylight fades, so it reads plain from the sea 6 km off and more.
+  - A cove's **reef wreck** and a storehouse's yard are modules drawn to 20 km. A hoard's coin wears `gold`, warm
+    metal (`partColours`).
+  - A chart's island draws the **mound** over its cache while the player holds its chart, and the **chest** dug up,
+    opened, once they dig it (the plan's `mound` and `chest`, `Isles`).
 - **The plants.** In the game an island's trees, shrubs and grass are not its modules but the land's own plants
   ([[Nature]]): `game/isleNature.ts` plants each where the island placed it, on its own foot, turned and scaled as
   placed, a tree as one of its climate's cast's trees and a shrub or grass as one of its low plants, each kind as often
@@ -88,7 +117,13 @@ modules are made in Blender (`tools/islands`); this note is only the drawing.
 - **The World Editor's Islands mode** builds one island at a time through `room.wasm`'s door and draws it with the
   sea round it ([[World Editor]]).
 - **The held map** marks found islands, and every island standing in the ship's water: `HeldMap.setIsles(marks)`, a cove
-  a small ring and an isle a ring with a tower, in the lighter ink under the words ([[Held Map]]).
+  a small ring and an isle a ring with a tower, in the lighter ink under the words, each named beside it ("Cove",
+  "Ruin", "Quarry", "Storehouse"); and an X in the route's red, named "Chart", where each chart held leads
+  ([[Held Map]]).
+- **A chart opened** (`chartPicture.ts`): its card in the inventory's Charts shelf and in the mail shows its island as
+  the held map's chart draws a coast: the coast its seed builds through the room module, inked on aged parchment over
+  hatched sea, the X at its cache in the route's red, a compass rose and "A buried cache". A wrong chart is drawn as a
+  true one.
 
 ## Cost
 

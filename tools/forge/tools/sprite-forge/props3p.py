@@ -1,33 +1,40 @@
 """The placed people's props (people.py): what a pose sets out or holds that is no garment and no weapon, each built in
 its own frame and laid by the matrix its pose gives (`props`): a stool or a chest to sit on, a cane, a tray of cups,
 a yoke with its pails, a juggler's balls, an anvil and a smith's hammer, a broom, a snake charmer's basket, a bowl, a
-bottle and a book; and the player's healing flask (quaff.py).
+bottle and a book; the player's healing flask (quaff.py) and Fishing Rod (angling.py).
 
 Each frame's origin and up: the stool, the chest, the anvil and the basket stand on the ground at their origin; the
 cane and the broom rise from their foot along +Z; the tray lies on its palm; the yoke sits on the nape, along X; the
 hammer is held at its grip, its haft up +Z; the balls wheel about their middle in the XZ plane; the bowl and the
-bottle stand on their foot, +Z up; the book lies open on its spine's foot, its pages up +Z and their tops along +Y."""
+bottle stand on their foot, +Z up; the rod rises from its butt along +Z; the book lies open on its spine's foot, its
+pages up +Z and their tops along +Y."""
 import math
 
 from mathutils import Matrix
 
 import materials
+import rodskins
 from shapes import ellipsoid, loft, plate, tube_path
 
+# the rod in each of the Angler's skins (rodskins.py), each a layer of its own
 LAYERS = ('stool', 'chest', 'cane', 'tray', 'yoke', 'balls', 'anvil', 'hammer', 'broom', 'snake_basket', 'bowl',
-          'bottle', 'book', 'flask')
+          'bottle', 'book', 'flask', 'rod', *(f'rod_{skin}' for skin in rodskins.IDS))
 
 
 def materials_():
     """The props' own materials, by name (each graded in its own light, as an instrument is)."""
     return ('prop_wood', 'prop_darkwood', 'prop_iron', 'prop_pewter', 'prop_wicker', 'prop_straw', 'prop_snake',
             'prop_red', 'prop_yellow', 'prop_blue', 'prop_rope', 'prop_glass', 'prop_leather', 'prop_paper',
-            'prop_flaskglass', 'prop_draught')
+            'prop_flaskglass', 'prop_draught', 'prop_cane', 'prop_cord',
+            *(f'prop_{part}_{skin}' for skin in rodskins.IDS for part in ('cane', 'cord', 'fitting')))
 
 
 def palette():
     p = materials.plain
-    return {'prop_wood': p('prop_wood', (0.30, 0.18, 0.09), rough=0.8, spec=0.2),
+    skins = {}
+    for skin in rodskins.IDS:
+        skins.update(rodskins.materials(skin, f'prop_cane_{skin}', f'prop_cord_{skin}', f'prop_fitting_{skin}'))
+    return {**skins,'prop_wood': p('prop_wood', (0.30, 0.18, 0.09), rough=0.8, spec=0.2),
             'prop_darkwood': p('prop_darkwood', (0.16, 0.09, 0.05), rough=0.8, spec=0.2),
             'prop_iron': p('prop_iron', (0.16, 0.16, 0.17), metal=0.7, rough=0.45),
             'prop_pewter': p('prop_pewter', (0.45, 0.45, 0.46), metal=0.6, rough=0.35),
@@ -42,6 +49,8 @@ def palette():
             'prop_leather': p('prop_leather', (0.28, 0.08, 0.05), rough=0.7, spec=0.2),
             'prop_paper': p('prop_paper', (0.72, 0.66, 0.5), rough=0.95, spec=0.05),
             'prop_flaskglass': p('prop_flaskglass', (0.55, 0.6, 0.62), rough=0.1, spec=0.8),
+            'prop_cane': p('prop_cane', (0.36, 0.24, 0.11), rough=0.6, spec=0.3),
+            'prop_cord': p('prop_cord', (0.42, 0.2, 0.08), rough=0.9, spec=0.1),
             'prop_draught': _lit(p('prop_draught', (0.6, 0.03, 0.02), rough=0.3), (0.9, 0.08, 0.04), 1.5)}
 
 
@@ -167,6 +176,25 @@ def flask(M):
     return [belly, neck, cork]
 
 
+ROD = (2.2, 0.014, 0.003)   # the Fishing Rod's length, its butt's radius and its tip's
+
+
+def rod(M, skin=None):
+    """The Fishing Rod as lifetools.py makes it for the first person, at a figure's size: a cord-wrapped grip over its
+    butt, an iron spool above it, and the cane tapering on to its tip; in one of the Angler's skins, its own."""
+    length, butt, tip = ROD
+    plain = {'cane': 'prop_cane', 'cord': 'prop_cord', 'fitting': 'prop_iron'}
+    own = (lambda part: M[f'prop_{part}_{skin}']) if skin else (lambda part: M[plain[part]])   # noqa: E731
+    named = f'rod_{skin}' if skin else 'rod'
+    cane = loft(f'{named}_cane', (0, 0, 0), (0, 0, length),
+                [(0, butt, butt), (0.2, butt * 0.8, butt * 0.8), (1, tip, tip)], own('cane'), subsurf=0)
+    grip = loft(f'{named}_grip', (0, 0, 0.02), (0, 0, 0.42),
+                [(0, butt * 1.5, butt * 1.5), (1, butt * 1.4, butt * 1.4)], own('cord'), subsurf=0)
+    spool = loft(f'{named}_spool', (0, 0, 0.44), (0, 0, 0.5),
+                 [(0, butt * 2.4, butt * 2.4), (1, butt * 2.4, butt * 2.4)], own('fitting'), subsurf=0)
+    return [cane, grip, spool]
+
+
 BOOK = (0.13, 0.19, 12)   # a leaf's width and height, and how far each half rises from flat (degrees)
 
 
@@ -188,7 +216,7 @@ def book(M):
 def build_all():
     """Every prop's objects, hidden, by name: {prop: [object]}."""
     M = palette()
-    out = {name: globals()[name](M) for name in LAYERS}
+    out = {name: rod(M, name[len('rod_'):]) if name.startswith('rod_') else globals()[name](M) for name in LAYERS}
     for obs in out.values():
         for ob in obs:
             ob.hide_render = True

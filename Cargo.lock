@@ -112,6 +112,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 
 [[package]]
+name = "fishing"
+version = "0.0.0"
+dependencies = [
+ "libm",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "flatbuffers"
 version = "25.12.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -141,6 +150,7 @@ checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
 name = "gear"
 version = "0.0.0"
 dependencies = [
+ "fishing",
  "libm",
  "serde",
  "serde_json",
@@ -364,6 +374,7 @@ name = "protocol"
 version = "0.0.0"
 dependencies = [
  "combat",
+ "fishing",
  "flatbuffers",
  "gear",
  "land",
@@ -397,6 +408,7 @@ dependencies = [
  "city",
  "combat",
  "dungeon",
+ "fishing",
  "foes",
  "gear",
  "isle",
@@ -423,6 +435,7 @@ dependencies = [
  "city",
  "combat",
  "dungeon",
+ "fishing",
  "foes",
  "gear",
  "isle",

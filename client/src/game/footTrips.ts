@@ -8,6 +8,7 @@ import type { GearAsk } from '../network/gearMessages.ts';
 import { RoomThread } from '../network/roomThread.ts';
 import type { Reviving, SeenShip } from '../network/messages.ts';
 import type { SeenHorse } from '../network/horseMessages.ts';
+import type { SeenAngler } from '../network/anglerMessages.ts';
 import type { Hollow } from '../network/bossRingMessages.ts';
 import type { EncounterSeen } from '../network/encounterMessages.ts';
 import type { PassageSeenState } from '../network/passageMessages.ts';
@@ -137,6 +138,7 @@ export function hearRoom(
       [held.ships, held.taken] = [snapshot.ships, new Set(snapshot.taken)];
       held.passage = snapshot.passage ?? null;
       held.horses = snapshot.horses ?? [];
+      held.anglers = snapshot.anglers ?? [];
       held.hollow = snapshot.hollow ?? null;
     },
     gear: (sent) => {
@@ -334,5 +336,6 @@ export const unheard = () => ({
   ships: [] as readonly SeenShip[],
   taken: new Set() as ReadonlySet<number>,
   horses: [] as readonly SeenHorse[],
+  anglers: [] as readonly SeenAngler[],
   hollow: null as Hollow | null,
 });

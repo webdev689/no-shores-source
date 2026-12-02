@@ -843,6 +843,17 @@ below).
   the sea stands on its footer. It is built again only when what it
   shows changes.
 
+## The reel meter
+
+While the player's line is out the meter stands over the crosshair, drawn by the game ([[Fishing]],
+`fishing/reelMeter.ts`); the rod's wind is the use prompt's keycap ring gathering, "Hold to cast". While the float
+waits a small red and white float stands under the crosshair and dips at each nibble. At the bite "Strike!" stands over
+the crosshair in brass inside a ring of brass dots. In a fight an arc of faint dots opens 56 degrees either way over the
+crosshair, the water the fish runs across drawn twice as wide so a dart reads; the catch zone about the look is five
+brass dots at its top, and the fish's mark runs along it by its bearing off the look, held at the arc's end past it,
+sky blue off the look and brass on it. Under the crosshair two bars: the line's strain on the left, orange and red past
+seven tenths, and the fish's tiring on the right in green. A small fish coming straight in shows its green bar alone.
+
 ## The face
 
 Every word on the game's pages, the Test Ground's and the editor's is set in Pixelify Sans, Enhanced Plus's own face

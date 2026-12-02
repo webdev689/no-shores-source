@@ -19,6 +19,7 @@ import type { Sea } from './sea.ts';
 import type { SeaFrame } from './seaFrame.ts';
 import type { SeaRoom } from './seaRoom.ts';
 import { aimLineOf } from './seaSight.ts';
+import { SeaBanners } from './seaBanners.ts';
 import { seaFightQuest } from './seaPanel.ts';
 import { knotsOf, ShipLog } from './shipLog.ts';
 import { type HullBuild, shipPanelOf } from './shipPanel.ts';
@@ -45,6 +46,8 @@ export interface SeaHudState {
   readonly quests: Quests;
   readonly chart: Chart;
   readonly past: boolean;
+  /** What the sea strike told the player this frame, if anything (`SeaWord.takeStrikeTold`). */
+  readonly strikeTold?: number | null;
 }
 
 /** The ships the compass marks at sea, as DFO's helm marks them: in a fight its captains, grey once its colours are
@@ -115,6 +118,15 @@ const travelVeiled = new WeakSet<Hud>();
 /** Each sea's log of its ship's way, in a fight measured frame by frame. */
 const logs = new WeakMap<Sea, ShipLog>();
 
+/** Each sea's public events and strike as its display shows them, kept for their beats. */
+const banners = new WeakMap<Sea, SeaBanners>();
+
+/** The sea strike's toast at `clock`, while it stands (`SeaBanners.toast`). */
+export function seaToastOf(here: Sea, clock: number): string[] {
+  const toast = banners.get(here)?.toast(clock);
+  return toast ? [toast] : [];
+}
+
 /** Each sea's open sea as last found, and the kilometre's square its ship lay in then. */
 const openSeas = new WeakMap<Sea, { readonly square: string; readonly at: Point2 | null }>();
 
@@ -171,6 +183,18 @@ export function showSeaHud(hud: Hud, here: Sea, shown: SeaFrame, state: SeaHudSt
         }),
   );
   hud.notices([...state.notices, ...(fight && !deck ? fight.messages(state.clock) : [])]);
+  const kept = banners.get(here) ?? new SeaBanners();
+  banners.set(here, kept);
+  const events = kept.frame({
+    room: here.sighted,
+    captains: fight?.captains ?? null,
+    from: shown.focus,
+    clock: state.clock,
+    strikeTold: state.strikeTold ?? null,
+    waterName: (point) => here.waterAt?.([point[0] ?? 0, point[1] ?? 0])?.name ?? '',
+  });
+  // The held map raised at the helm covers the view, the banner with the compass.
+  hud.eventBanner(atHelm || deck ? null : events.banner, events.beat);
   // The roads at sea: their waypoint on the compass, from the ship, at the isles and hostile ships in sight (from home
   // waters, where none sails, the nearest open sea) or the landing of the zone a goal is in, or the sea's own mark; in
   // the tracker, a fight's task while one runs, else the quest walked.
@@ -184,7 +208,7 @@ export function showSeaHud(hud: Hud, here: Sea, shown: SeaFrame, state: SeaHudSt
   // The Harbourmaster's hulk is fought for the lesson: in its fight the tracker keeps the quest (its step, then the
   // way home); a Tithe ship met meanwhile is fought on the fight's own readout.
   const task = fight && !deck && !here.sighted?.hulk ? fight.readout(state.clock) : null;
-  hud.tasks.show(task ? seaFightQuest('Sea fight', task) : state.quests.tracked);
+  hud.tasks.show(task ? seaFightQuest('Sea fight', task) : (events.quest ?? state.quests.tracked));
   hud.marks(shown.marks);
   // The player's plate, its abilities' bar, the card and the tally in a fight (on a struck ship's deck, the fight on
   // foot's own), before the ships' plates, which keep under its card.
@@ -214,7 +238,7 @@ export function showSeaHud(hud: Hud, here: Sea, shown: SeaFrame, state: SeaHudSt
   // At rest, no voyage under way (docked, anchored or stopped), her cabin is open below her deck.
   const cabin = onSea && aboard.atCabin && !here.passage.sailing;
   hud.wheelOffer(onSea && aboard.atWheel ? 'Take the helm' : cabin ? 'Enter cabin' : null);
-  hud.note(state.charting ? 'Charting the coast ahead…' : shown.note);
+  hud.note(state.charting ? 'Charting the coast ahead…' : shown.note || (events.near ?? ''));
 }
 
 /** Takes down what the sea alone shows, once the player is on land: the ships' plates, the marks over other players'

@@ -5,6 +5,8 @@ import { behindDoor, openIsland } from './seaIsland.ts';
 
 /** The dungeon behind island 7's door, by its name at Normal, as the sea names it. */
 const DUNGEON = 'sea-dungeon-continent-4-caverns-0a1b2c3d';
+/** The hold of the derelict numbered past every island, by its name at Normal. */
+const HOLD = 'sea-derelict-continent-4-0a1b2c3d';
 
 /** The one sea, holding island 7 of seed 255 and its dungeon, and every sea asked of them, by name. */
 function theSea() {
@@ -14,7 +16,14 @@ function theSea() {
     const holds = sea === 'sea';
     return {
       islandWord: (id: number) => Promise.resolve(holds && id === 7 ? '{"seed":"255"}' : ''),
-      dungeonWord: (room: string) => Promise.resolve(holds && room === DUNGEON ? '{"id":7,"seed":"255"}' : ''),
+      dungeonWord: (room: string) =>
+        Promise.resolve(
+          holds && room === DUNGEON
+            ? '{"id":7,"seed":"255"}'
+            : holds && room === HOLD
+              ? '{"id":2147483648,"seed":"9"}'
+              : '',
+        ),
     };
   };
   return { asked, seas };
@@ -58,4 +67,14 @@ test('a sea island’s dungeon at Elite or Abyss is asked of the one sea, by its
   }
   const { seas } = theSea();
   assert.equal(await behindDoor('sea-dungeon-continent-4-crypt-0a1b2c3d--elite--run-k3j4h5g6', seas), null);
+});
+
+test("a derelict's hold is asked of the one sea by its name at Normal, as an island's dungeon is", async () => {
+  for (const name of [HOLD, `${HOLD}--abyss--run-k3j4h5g6`]) {
+    const { asked, seas } = theSea();
+    assert.deepEqual(await behindDoor(name, seas), { id: 2 ** 31, seed: '9', sea: 'sea' }, name);
+    assert.deepEqual(asked, ['sea'], `${name}: never a sea at its tier`);
+  }
+  const { seas } = theSea();
+  assert.equal(await behindDoor('sea-derelict-continent-5-0a1b2c3d', seas), null, 'a derelict the sea does not hold');
 });

@@ -92,7 +92,7 @@ fn the_cabinetmaker_sells_one_ordinary_piece_at_a_time_at_its_price_never_past_t
 
 #[test]
 fn a_unique_piece_is_found_once_kept_by_id_and_placed_freely_only_once_found() {
-    assert_eq!(uniques().len(), 24, "content/decor/unique.json reads");
+    assert_eq!(uniques().len(), 31, "content/decor/unique.json reads");
     assert!(uniques().iter().all(|unique| catalogue().iter().all(|piece| piece.id != unique.id)), "never ordinary");
     let mut character = Character::starting();
     assert!(!character.to_json().contains("uniques"), "written only once one is found");
@@ -144,6 +144,8 @@ fn every_source_the_list_names_is_one_the_rules_give_from() {
         UniqueSource::Breach,
         UniqueSource::World,
         UniqueSource::HiddenVault,
+        UniqueSource::SeaStrike,
+        UniqueSource::Angler,
     ]);
     let keys: std::collections::BTreeSet<&str> = keys.map(UniqueSource::key).collect();
     assert!(uniques().iter().all(|unique| keys.contains(unique.source.as_str())), "every piece has a giver");

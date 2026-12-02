@@ -1,6 +1,7 @@
 // A room on a sea island, or its dungeon, asks its sea whether a player is landed there (`worker.ts`).
 
 import type { RoomDoor } from './roomDoor.ts';
+import { seaDungeonRoom } from './roomNames.ts';
 import { AGAIN } from './roomTimes.ts';
 
 /** What a landing needs of its room's host: its name, who stands ashore, its room, its guard around a call into the
@@ -34,7 +35,8 @@ export async function landOn(
     landing.guard(() => landing.room.land(account, landed), false);
     return;
   }
-  const dungeon = landing.name.startsWith('sea-dungeon-');
-  if (landed === 0) landing.letGo(player, 1008, 'your ship does not lie at this island');
+  const dungeon = seaDungeonRoom(landing.name) !== null;
+  const where = landing.name.startsWith('sea-derelict-') ? 'by this derelict' : 'at this island';
+  if (landed === 0) landing.letGo(player, 1008, `your ship does not lie ${where}`);
   else if (dungeon) landing.letGo(player, AGAIN, 'the sea did not answer');
 }

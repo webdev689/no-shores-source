@@ -1,7 +1,8 @@
 //! The six dungeon styles: the Forge's crypt, halls, cells and temple (the Sanctum), and its cave and mine (the Caverns
 //! and the Mines). Each says how many rooms a block holds, the forms its rooms take, their ceilings, its two picture
 //! sets, the style a dungeon breaks into on its way down, its rooms' purposes and its entrances.
-//! The passages have two more of their own, the chalk and the barrow, which only they lay.
+//! The passages have two more of their own, the chalk and the barrow, which only they lay, and the derelicts one,
+//! the hold (`hold.rs`).
 
 use crate::banks::{BARROW, CAVERNS, CELLS, CHALK, CRYPT, HALLS, MINES, SANCTUM};
 use crate::purposes::Bank;
@@ -202,10 +203,19 @@ pub const PASSAGE_STYLES: [Style; 2] = [
     },
 ];
 
-/// Every style, the six and the passages' two, for the tests that lay each.
+/// Every style, the six, the passages' two and the derelicts' hold, for the tests that lay each.
 #[cfg(test)]
-pub(crate) const EVERY_STYLE: [Style; 8] =
-    [STYLES[0], STYLES[1], STYLES[2], STYLES[3], STYLES[4], STYLES[5], PASSAGE_STYLES[0], PASSAGE_STYLES[1]];
+pub(crate) const EVERY_STYLE: [Style; 9] = [
+    STYLES[0],
+    STYLES[1],
+    STYLES[2],
+    STYLES[3],
+    STYLES[4],
+    STYLES[5],
+    PASSAGE_STYLES[0],
+    PASSAGE_STYLES[1],
+    crate::hold::HOLD,
+];
 
 impl Style {
     /// Whether a storey of its blocks is now and then one great room: in every style but the cells, whose rooms are
@@ -215,9 +225,9 @@ impl Style {
         self.key != "cells"
     }
 
-    /// The style its last block breaks into on the way down, of the six or the passages' two.
+    /// The style its last block breaks into on the way down, of the six, the passages' two or the hold.
     #[must_use]
     pub fn style_below(&self) -> Style {
-        STYLES.into_iter().chain(PASSAGE_STYLES).find(|style| style.key == self.below).unwrap_or(*self)
+        crate::style_of(self.below).unwrap_or(*self)
     }
 }

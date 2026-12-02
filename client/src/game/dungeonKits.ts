@@ -51,8 +51,9 @@ const RULES: Readonly<Record<StyleKey, Rule>> = kits.styles;
 export const HEAD_M = 2.4;
 /** How far round a wall piece no prop may stand (m). */
 const CLEAR_M = 0.05;
-/** The style whose wall pieces stand in timber sets: on both walls of a way, a beam across it over them. */
-const SETS_STYLE: StyleKey = 'mines';
+/** The styles whose wall pieces stand in timber sets, on both walls of a way and a beam across it over them: the
+ *  mines' shoring, and a derelict's hold's frames under its deck beams. */
+const SETS_STYLES: ReadonlySet<StyleKey | null> = new Set<StyleKey | null>(['mines', 'hold']);
 /** How many strips the page cuts a curved ceiling into each way (`dungeonCeilings.ts`): a cave's rock comes lowest
  *  at one of their corners. */
 const CUTS = 4;
@@ -262,7 +263,7 @@ function wallRuns(site: Site): void {
   for (const side of SIDES) {
     const holds = (cell: number) => {
       const style = styleAt(layout, cell);
-      return !!style && style !== SETS_STYLE && wallsIn(layout, RULES[style], cell) && rockOn(layout, cell, side);
+      return !!style && !SETS_STYLES.has(style) && wallsIn(layout, RULES[style], cell) && rockOn(layout, cell, side);
     };
     for (const run of runsOf(layout, holds, side % 2 === 1)) {
       const style = styleAt(layout, run[0] ?? 0);
@@ -281,25 +282,26 @@ function timberSet(site: Site, cells: readonly number[], walls: readonly Wall[],
   }
 }
 
-/** The mines' timber sets: across every straight corridor, and across each hewn room's narrower way. */
+/** The timber sets: across every straight corridor, and across each hewn room's narrower way. */
 function timberSets(site: Site): void {
   const { layout } = site;
-  const every = RULES[SETS_STYLE].wallEvery;
-  const minesWay = (cell: number) =>
-    styleAt(layout, cell) === SETS_STYLE && layout.cells[cell] === CORRIDOR && !isCave(layout, cell);
+  const every = (style: StyleKey | null | undefined) => (style ? RULES[style].wallEvery : 1);
+  const setsWay = (cell: number) =>
+    SETS_STYLES.has(styleAt(layout, cell)) && layout.cells[cell] === CORRIDOR && !isCave(layout, cell);
   for (const alongX of [true, false]) {
-    const holds = (cell: number) => minesWay(cell) && wayTurns(layout, cell) === (alongX ? 0 : 1);
+    const holds = (cell: number) => setsWay(cell) && wayTurns(layout, cell) === (alongX ? 0 : 1);
     for (const run of runsOf(layout, holds, alongX))
-      for (const index of spaced(run.length, every)) {
+      for (const index of spaced(run.length, every(styleAt(layout, run[0] ?? 0)))) {
         const cell = run[index] ?? 0;
         timberSet(site, [cell], wallsAcross(cell, cell, alongX), alongX ? 1 : 0);
       }
   }
   layout.rooms.forEach((room, number) => {
-    if (layout.looks[room.look]?.style !== SETS_STYLE || room.ceiling === 'cave') return;
+    const style = layout.looks[room.look]?.style ?? null;
+    if (!SETS_STYLES.has(style) || room.ceiling === 'cave') return;
     const alongX = room.width >= room.depth;
     const [length, span] = alongX ? [room.width, room.depth] : [room.depth, room.width];
-    for (const index of spaced(length, every)) {
+    for (const index of spaced(length, every(style))) {
       const line = Array.from({ length: span }, (_unused, across) =>
         alongX
           ? (room.y + across) * layout.columns + room.x + index
@@ -403,7 +405,7 @@ function ceilings(site: Site): void {
     if (!style || !free(site, cell)) return;
     const kind = RULES[style].ceiling;
     if (kind === 'hang' && isCave(layout, cell) && kitHash(layout.name, cell, 'hang') % 6 === 0) stalactite(site, cell);
-    if (kind !== 'beams' || style === SETS_STYLE || !flatOver(layout, cell)) return;
+    if (kind !== 'beams' || SETS_STYLES.has(style) || !flatOver(layout, cell)) return;
     // A beam runs across the way: a room's longer side, or the corridor.
     const shape = layout.rooms[room];
     const way = shape ? (shape.width >= shape.depth ? 0 : 1) : wayTurns(layout, cell);

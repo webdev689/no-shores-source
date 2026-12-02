@@ -76,7 +76,7 @@ const RANKS = ['Minor', 'Major', 'Elite', 'Miniboss', 'Boss'] as const;
 /** A goal's side by name, as the foes' factions number it. */
 const SIDES: Readonly<Record<string, number>> = { tithe: 1 };
 /** The goal's island word by the kinds of isle a sea holds. */
-const ISLANDS: Readonly<Record<string, readonly string[]>> = { cove: ['cove'], isle: ['ruin', 'quarry'] };
+const ISLANDS: Readonly<Record<string, readonly string[]>> = { cove: ['cove'], isle: ['ruin', 'quarry', 'storehouse'] };
 
 /** The words for each leg. */
 export const LEGS = {

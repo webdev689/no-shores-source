@@ -251,6 +251,7 @@ impl Sea {
             numbers.extend(ShipMaterial::ALL.map(|material| f64::from(taken.materials.of(material))));
             numbers.push(f64::from(u8::from(taken.module.is_some())));
             self.harbour.told.push((player, numbers));
+            self.harbour.told.extend(held.told.map(|told| (player, told)));
         }
     }
 

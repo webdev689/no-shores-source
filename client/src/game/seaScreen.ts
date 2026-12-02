@@ -1,6 +1,6 @@
 // The sea's own layer of the interface, over the display and under the game's windows: the ship's console while the
-// ship is the player's to sail, the confirmation of a landing asked after, and over an island docked at, the island's
-// tiles of what it holds (`islandPanel.ts`).
+// ship is the player's to sail, the confirmation of a landing asked after, a Grey Tithe ship's hail (`titheHail.ts`),
+// and over an island docked at, the island's tiles of what it holds (`islandPanel.ts`).
 import { SHIP_SPEED } from '../overworld/voyage.ts';
 import { SKY_NOW } from '../sky/skyDriver.ts';
 import type { Child } from '../ui/node.ts';
@@ -37,6 +37,7 @@ function windNow(): ConsoleState['wind'] {
 export function boundWords(aim: LandingAim | null): string | null {
   if (!aim) return null;
   if (aim.kind === 'dock') return `${aim.port}'s harbour, to dock`;
+  if (aim.kind === 'derelict') return 'the derelict, to board';
   return `${aim.kind === 'isle' ? aim.words : aim.coast}, to go ashore`;
 }
 
@@ -99,6 +100,8 @@ export function seaLayer(game: SeaScreenGame): Layer {
       children: [
         shown && shipConsoleNode(ui, consoleOf(sea, game), actions, ui.size.width),
         shown && asking && landingAskNode(ui, asking, (yes) => game.landings.answer(yes)),
+        // A hail stands wherever the player is aboard, at the helm's map or on deck, out of a fight.
+        mode === 'sea' && !sea?.fight && game.landings.hail.node(ui, (pay) => game.landings.hail.answer(sea, pay)),
         mode === 'landing' && game.island(ui),
       ],
     };

@@ -185,16 +185,17 @@ never while a press is held. Each press is an ask the room answers.
   its left the display: the player's figure alone, its whole height, turning a view every 1.2 s through the forge's
   five views and their mirrors (still with less motion asked for), in the dye worn; no horse, which is the Mount
   slot's. The Character page's card for the button says so: "Emblem, Dye", and "Emblem and armour dye. Horse and barding
-  go in the Mount slot." At its right, under engraved headings counting what is kept, EMBLEM (five a row) and DYE (eight
-  a row), every one of the catalogues: kept pieces lit and worn with a click or Enter, the rest dim, each card saying
-  how it is had ("Sold by the Tailor from level 5.", "Found very rarely in the Lamplighters' packages."); the worn one
-  of each kind in brass with a brass corner. A dye's tile is its ramp over a cuirass; a barding's (the Mount slot's and
-  the Tack's) the horse's head and chest wearing it, cut from 4 to 16 texels over the bare horse's ears so a crest shows
-  and the head stays in. Hovering or focusing a dye shows it on the display before it is worn; after the pointer leaves,
-  a piece keeps its preview only if the keys focused it. The display keeps the figure's pictures without coat or
-  barding, and the barding tiles' horse pictures without the dyes, 96 at most, letting go of the least lately shown.
-  Escape goes back to the button. On a screen 800 px tall or less the tiles are 52 px, so every row shows at
-  1280 by 720.
+  go in the Mount slot." At its right, under engraved headings counting what is kept, EMBLEM (five a row), DYE (eight
+  a row) and ROD (the plain rod and the Angler's skins, its tile the rod in the skin's colours; a click asks to wear
+  one, [[Fishing]], "The Angler"), every one of the catalogues: kept pieces lit and worn with a click or Enter, the rest
+  dim, each card saying how it is had ("Sold by the Tailor from level 5.", "Found very rarely in the Lamplighters'
+  packages."); the worn one of each kind in brass with a brass corner. A dye's tile is its ramp over a cuirass; a
+  barding's (the Mount slot's and the Tack's) the horse's head and chest wearing it, cut from 4 to 16 texels over the
+  bare horse's ears so a crest shows and the head stays in. Hovering or focusing a dye shows it on the display before it
+  is worn; after the pointer leaves, a piece keeps its preview only if the keys focused it. The display keeps the
+  figure's pictures without coat or barding, and the barding tiles' horse pictures without the dyes, 96 at most, letting
+  go of the least lately shown. Escape goes back to the button. On a screen 800 px tall or less the tiles are 52 px, so
+  every row shows at 1280 by 720.
 - **The card.** An item's name (its set's and its kind's, "Portwatch Helm", or a named piece's own; [[Gear]],
   "Names") on its rarity's band, its kind, pips and element; its picture in a sunk well (its initials while there is
   none) beside its main number large and its lines (level, Prestige, where it was earned); its fight numbers as rows
@@ -387,17 +388,17 @@ never while a press is held. Each press is an ask the room answers.
   - **Its tabs**: a row across its top, sorted by icon as Destiny's are: Titles (a seal's shield), Lore (a bound book),
     Emblems (a hanging banner), Atherics (a cut crystal in their blue, before the Weapons as Destiny 2's Collections
     keep their exotics first), Weapons (a sword), Armour (a helm), Ship (a hull), Cosmetics (a dye pot), Furniture (a
-    chair) and Materials (a fragment), each its icon (12 cells at twice their size) over its name in small capitals,
-    spaced wide where the tab holds it so and closer where it would not, and how many of its things are found of all
-    ("8/30", in lit brass once all are), the one chosen a lit brass press underlined in brass. A click chooses one, or
-    the arrows (the pad's cross) from the tab focused, as the menu's own tabs are. Lore wears Destiny's diamond while a
-    chapter found waits unread, Titles while a title earned waits unseen (kept in the browser beside the chapters read,
-    `title:<id>`). It opens at the Titles; Escape steps out of a seal's page or a lore category, then leaves the menu.
-    The counts are made again only as the character's gear changes.
+    chair), Fish (a fish) and Materials (a fragment), each its icon (12 cells at twice their size) over its name in
+    small capitals, spaced wide where the tab holds it so and closer where it would not, and how many of its things are
+    found of all ("8/30", in lit brass once all are), the one chosen a lit brass press underlined in brass. A click
+    chooses one, or the arrows (the pad's cross) from the tab focused, as the menu's own tabs are. Lore wears Destiny's
+    diamond while a chapter found waits unread, Titles while a title earned waits unseen (kept in the browser beside the
+    chapters read, `title:<id>`). It opens at the Titles; Escape steps out of a seal's page or a lore category, then
+    leaves the menu. The counts are made again only as the character's gear changes.
   - **Recently found**: beside the Titles, the Lore's front and the Armour on a menu 1100 px wide or more, a column as
     Destiny's Collections keep one: "RECENTLY FOUND" over up to twelve small tiles (48 px, four across), the things
     last added to the character's record (`collected`, in the order found), newest first.
-  - **A collection's page** (Emblems, Atherics, Weapons, Armour, Ship, Cosmetics, Furniture, Materials;
+  - **A collection's page** (Emblems, Atherics, Weapons, Armour, Ship, Cosmetics, Furniture, Fish, Materials;
     `collection.ts`): sections, each its heading in spaced capitals centred on its rule with how many of its things are
     found beside it ("2/18"), then its tiles, 64 px (56 px on a short screen), wrapped across the page. A thing found
     stands on its rarity's ground (its hue falling from a lit top edge to dark at its foot) in its rarity's frame, with
@@ -447,6 +448,10 @@ never while a press is held. Each press is an ask the room answers.
       every locked entry's is; its card says where it comes from. The sources stand three across, each holding two or
       three pieces, each row of them tall enough that a card beside a tile ends above the next row's headings; the
       ordinary pieces fill the page's width under them.
+    - **Fish** ([[Fishing]], `fishTab.ts`): each of the nineteen kinds under the waters it bites in (cold, mild and
+      warm shores, off the deck, every water), dark until caught, its tile its own picture baked from its Blender
+      model, its frame its rarity's (common Normal to legendary Legendary); its card says where and when it bites
+      ("Off the deck, at night") and the biggest caught, its tile how many are kept.
     - **Materials**: Aurem and Shapes; the fragments, Essence and Fruit of Dagon; the islands' resources;
       the ship's materials: each its inventory glyph, how many are held, and where it comes from; one never held
       (`material:<name>` not collected and none held) a silhouette.

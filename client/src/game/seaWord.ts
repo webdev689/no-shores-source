@@ -3,11 +3,12 @@
 // at a port city, and their ship's repair by one. The sea decides all of it; the page shows its word and sends the
 // player's asks.
 import type { NavalEvent } from '../network/seaFight.ts';
-import { TOLD } from '../network/seaHarbour.ts';
+import { STRIKE_TOLD, TOLD } from '../network/seaHarbour.ts';
 import { capital } from '../player/gear.ts';
 import type { SeaFacts } from '../rules/watersRules.ts';
 import { shipName } from '../ships/shipBars.ts';
 import { boundWord } from './controls.ts';
+import { stormTitheLine } from './stormWords.ts';
 import type { SeaRoom } from './seaRoom.ts';
 import type { Kept } from './shipPanel.ts';
 import type { PortCity } from './worldData.ts';
@@ -61,6 +62,34 @@ export interface WordsOf {
   readonly boardable: (ship: number) => boolean;
 }
 
+/** What the sea says at a chart's empty sea. */
+export const CHART_WRONG_WORDS = 'Nothing here. The chart was wrong.';
+
+/** What the sea strike's told lines say, by what happened (crates/room/src/sea_strike.rs). */
+const STRIKE_WORDS: Readonly<Record<number, string>> = {
+  [STRIKE_TOLD.begun]: 'The flagship’s escorts come on. The flagship holds off.',
+  [STRIKE_TOLD.flagshipIn]: 'The escorts are beaten. Thule’s Frigate comes in.',
+  [STRIKE_TOLD.called]: 'The flagship signals. Two more Tithe ships come to her side.',
+  [STRIKE_TOLD.won]: 'The flagship is taken. The strike’s chest floats where she went down.',
+  [STRIKE_TOLD.full]: 'Four ships fight the flagship already. The fight is full.',
+};
+
+/** `count` of a thing, its name made plural past one. */
+const counted = (count: number, thing: string) => `${count} ${thing}${count === 1 ? '' : 's'}`;
+
+/** What a sea chest opened held (crates/room/src/flotsam_chests.rs): the strike's, or a won event's. */
+function chestWords(numbers: readonly number[]): string {
+  const [code, , , first = 0, second = 0, third = 0, fourth = 0, fifth = 0, sixth = 0] = numbers;
+  if (code === TOLD.EVENT_CHEST) {
+    const heroic = first >= 3 ? ' Heroic.' : '';
+    return `Event chest opened: ${second} XP, ${third} Aurem.${heroic}`;
+  }
+  if (first === 0 && third === 0 && fourth === 0) return 'The strike’s chest is empty. Its pay came today already.';
+  const held = `The strike’s chest: ${counted(first, 'Vestige')}, ${counted(third, 'module')}, ${fourth} ship materials.`;
+  const lantern = fifth > 0 ? ' The Flagship’s Stern Lantern is yours.' : '';
+  return `${held}${lantern}${sixth > 0 ? ' The week’s first, paid twice over.' : ''}`;
+}
+
 /** The lines the sea's word since it was last taken says to the player. */
 export function linesOf(told: readonly (readonly number[])[], naval: readonly NavalEvent[], words: WordsOf): string[] {
   const lines: string[] = [];
@@ -88,9 +117,21 @@ export function linesOf(told: readonly (readonly number[])[], naval: readonly Na
       lines.push(`${why}. ${washedUpWords(place, isle)}`);
     } else if (code === TOLD.HELD && numbers.slice(3).every((held) => held === 0)) {
       // What a piece held the feed tells, from the gear; one that gave nothing is said here.
-      lines.push(`Gathered a ${words.kinds.get(first) ?? 'crate'}: nothing fit.`);
+      const kind = words.kinds.get(first) ?? 'crate';
+      lines.push(`Gathered a ${kind === 'wrack' ? 'bundle of wrack' : kind}: nothing fit.`);
     } else if (code === TOLD.JOINED) {
       lines.push(first > 0 ? `Player ${first} joined the fight.` : `The ${shipName(second, fourth)} joined the fight.`);
+    } else if (code === TOLD.CHART_WRONG) {
+      lines.push(CHART_WRONG_WORDS);
+    } else if (code === TOLD.STRIKE && STRIKE_WORDS[first]) {
+      lines.push(STRIKE_WORDS[first] ?? '');
+    } else if (code === TOLD.STRIKE_CHEST || code === TOLD.EVENT_CHEST) {
+      lines.push(chestWords(numbers));
+    } else if (code === TOLD.COUNTED) {
+      lines.push('You are counted in the event.');
+    } else {
+      const line = stormTitheLine(numbers);
+      if (line) lines.push(line);
     }
   }
   return lines;
@@ -113,6 +154,8 @@ export class SeaWord {
   private washed: number | null = null;
   private washedOn: number | null = null;
   private said: { readonly line: string; readonly at: number }[] = [];
+  /** What the sea strike last told the player (`STRIKE_TOLD`), until it is taken. */
+  private strikeTold: number | null = null;
 
   /** `ports` the port cities in the sea's order; `facts` the sea's rules as its waters' table gives them. */
   constructor(ports: readonly PortCity[], facts: SeaFacts) {
@@ -130,6 +173,7 @@ export class SeaWord {
       this.kinds.delete(oldest);
     }
     for (const numbers of told) {
+      if (numbers[0] === TOLD.STRIKE) this.strikeTold = numbers[2] ?? null;
       if (numbers[0] !== TOLD.WASHED_UP) continue;
       const isle = numbers[4] ?? 0;
       [this.washed, this.washedOn] = isle > 0 ? [null, isle] : [numbers[2] ?? null, null];
@@ -162,6 +206,13 @@ export class SeaWord {
     if (!node) return null;
     this.washed = null;
     return { node, washUp: { kind: 'wash-up', node: node.id, words: washedUpWords(port.name) } };
+  }
+
+  /** What the sea strike last told the player (`STRIKE_TOLD`), taken once. */
+  takeStrikeTold(): number | null {
+    const told = this.strikeTold;
+    this.strikeTold = null;
+    return told;
   }
 
   /** The found island the player washed up on, by its number, taken once. */

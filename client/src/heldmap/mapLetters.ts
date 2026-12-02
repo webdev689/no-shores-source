@@ -4,6 +4,7 @@
 // parchment that its ink pass lays down with the ink, so the gauntlets holding the map cover them as they cover the
 // parchment.
 import { FACE, INK, paintKey, type SeaMark } from './mapKey.ts';
+import { paintStorms, type StormInk } from './stormInks.ts';
 import { FILLS } from '../plus/tones.ts';
 import type { Point2 } from '../overworld/ground.ts';
 import {
@@ -76,7 +77,22 @@ export interface IsleInk {
   readonly x: number;
   readonly y: number;
   readonly isle: boolean;
+  /** Its kind (`cove`, `ruin`, `quarry`, `storehouse`), named beside its mark, or `chart` for a chart's X; `strike`
+   *  for the sea strike's flag and `event` for a public event's ring, each with its own `words`. */
+  readonly kind?: string;
+  readonly words?: string;
 }
+
+/** The word beside a mark of each kind, and the size of its letters, px. */
+const KIND_WORDS: Readonly<Record<string, string>> = {
+  cove: 'Cove',
+  ruin: 'Ruin',
+  quarry: 'Quarry',
+  storehouse: 'Storehouse',
+  chart: 'Chart',
+  derelict: 'Derelict',
+};
+const KIND_PX = 7;
 
 /** Units across a cove's ring and an isle's, either side of its middle. */
 export const COVE_HALF = 2.5;
@@ -85,7 +101,12 @@ export const ISLE_HALF = 4;
 /** The found islands' marks on the map `ink` wide and high (`inkOf` the ink point of a world point), whole marks
  *  only, `scale` times their units, to the quarter pixel. */
 export function isleInks(
-  isles: readonly { readonly at: readonly [number, number]; readonly isle: boolean }[],
+  isles: readonly {
+    readonly at: readonly [number, number];
+    readonly isle: boolean;
+    readonly kind?: string;
+    readonly words?: string;
+  }[],
   inkOf: (x: number, y: number) => readonly [number, number],
   ink: { readonly width: number; readonly height: number },
   scale: number,
@@ -94,8 +115,90 @@ export function isleInks(
   return isles.flatMap((mark) => {
     const [x, y] = inkOf(mark.at[0], mark.at[1]);
     if (x < half || y < half || x > ink.width - half || y > ink.height - half) return [];
-    return [{ x: Math.round(x * 4) / 4, y: Math.round(y * 4) / 4, isle: mark.isle }];
+    const kind = mark.kind === undefined ? {} : { kind: mark.kind };
+    const words = mark.words === undefined ? {} : { words: mark.words };
+    return [{ x: Math.round(x * 4) / 4, y: Math.round(y * 4) / 4, isle: mark.isle, ...kind, ...words }];
   });
+}
+
+/** A chart's mark at the origin, units: an X in the route's red, as a treasure map marks its spot. */
+function paintChartX(painter: Painter): void {
+  painter.lineWidth = 1.6;
+  painter.strokeStyle = ROUTE;
+  painter.beginPath();
+  painter.moveTo(-2.6, -2.6);
+  painter.lineTo(2.6, 2.6);
+  painter.moveTo(2.6, -2.6);
+  painter.lineTo(-2.6, 2.6);
+  painter.stroke();
+}
+
+/** A mark's kind named beside it (or its own `said` words), right of its ring, haloed in parchment: in the lighter
+ *  ink, or the route's red for a chart, the sea strike and an event. */
+function paintKindWord(painter: Painter, kind: string, said?: string): void {
+  const words = said ?? KIND_WORDS[kind];
+  if (!words) return;
+  painter.font = `500 ${KIND_PX}px ${FACE}`;
+  painter.textAlign = 'left';
+  painter.lineWidth = 2;
+  painter.strokeStyle = PARCHMENT;
+  painter.strokeText(words, ISLE_HALF + 1.5, 0);
+  painter.fillStyle = kind === 'chart' || said !== undefined ? ROUTE : LIGHT_INK;
+  painter.fillText(words, ISLE_HALF + 1.5, 0);
+}
+
+/** The sea strike's mark at the origin, units, in the route's red: a ring, and in it a pennant flown from a staff. */
+function paintStrike(painter: Painter): void {
+  paintEventRing(painter);
+  painter.fillStyle = ROUTE;
+  painter.fillRect(-1.6, -2.6, 0.7, 5.2);
+  painter.beginPath();
+  painter.moveTo(-0.9, -2.6);
+  painter.lineTo(2.4, -1.5);
+  painter.lineTo(-0.9, -0.4);
+  painter.closePath();
+  painter.fill();
+}
+
+/** A public event's mark at the origin, units: a ring in the route's red, as the land's map rings its events. */
+function paintEventRing(painter: Painter): void {
+  painter.lineWidth = 1.4;
+  painter.strokeStyle = ROUTE;
+  painter.beginPath();
+  painter.arc(0, 0, ISLE_HALF, 0, 2 * Math.PI);
+  painter.stroke();
+}
+
+/** A derelict's mark at the origin, units, in the lighter ink: a hull listing low in a ring of water, its one mast
+ *  snapped short. */
+function paintDerelict(painter: Painter): void {
+  painter.lineWidth = 1.2;
+  painter.strokeStyle = LIGHT_INK;
+  painter.fillStyle = LIGHT_INK;
+  painter.beginPath();
+  painter.arc(0, 0, ISLE_HALF, 0, 2 * Math.PI);
+  painter.stroke();
+  painter.save();
+  painter.rotate(-0.25);
+  painter.beginPath();
+  painter.moveTo(-2.3, 0.2);
+  painter.lineTo(2.3, 0.2);
+  painter.lineTo(1.5, 1.5);
+  painter.lineTo(-1.6, 1.5);
+  painter.closePath();
+  painter.fill();
+  painter.fillRect(-0.35, -1.8, 0.7, 2.0);
+  painter.restore();
+}
+
+/** An island's or a chart's mark with its kind named beside it; the sea strike's and an event's with their words. */
+export function paintIsleNamed(painter: Painter, ink: IsleInk): void {
+  if (ink.kind === 'chart') paintChartX(painter);
+  else if (ink.kind === 'derelict') paintDerelict(painter);
+  else if (ink.kind === 'strike') paintStrike(painter);
+  else if (ink.kind === 'event') paintEventRing(painter);
+  else paintIsle(painter, ink.isle);
+  if (ink.kind !== undefined) paintKindWord(painter, ink.kind, ink.words);
 }
 
 /** A found island's mark at the origin, units, in the lighter ink: a cove a small ring; an isle a wider ring with a
@@ -125,10 +228,12 @@ export function paintLettering(
   isles: readonly IsleInk[] = [],
   others: readonly DotInk[] = [],
   hostiles: readonly DotInk[] = [],
+  storms: readonly StormInk[] = [],
 ): void {
   painter.setTransform(1, 0, 0, 1, 0, 0);
   painter.clearRect(0, 0, picture.width, picture.height);
   painter.setTransform(scale, 0, 0, scale, inkAt.x * scale, inkAt.y * scale);
+  paintStorms(painter, storms, lettering.scale);
   painter.textBaseline = 'middle';
   painter.lineJoin = 'round';
   const local = (x: number, y: number, draw: () => void) => {
@@ -138,7 +243,7 @@ export function paintLettering(
     draw();
     painter.restore();
   };
-  for (const mark of isles) local(mark.x, mark.y, () => paintIsle(painter, mark.isle));
+  for (const mark of isles) local(mark.x, mark.y, () => paintIsleNamed(painter, mark));
   for (const letter of lettering.letters) local(letter.x, letter.y, () => paintLetter(painter, letter));
   for (const other of others) local(other.x, other.y, () => paintDot(painter, other.company));
   for (const hostile of hostiles) local(hostile.x, hostile.y, () => paintHostile(painter));

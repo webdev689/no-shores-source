@@ -209,3 +209,35 @@ test('a struck Grey Tithe ship may be boarded and its colours fly until cut; nev
   assert.deepEqual([room.boardable(tithe), room.coloursFly(tithe)], [false, false], 'the lesson’s hulk is not boarded');
   assert.equal(room.mayBeBoarded(1), false, 'a ship of no fight');
 });
+
+test('the sea tells the deck lines, the schools near and a refused cast, the refusal taken once', async () => {
+  const { room, atTick } = await joined();
+  const act = new Float64Array(47);
+  const angler = { player: 1, act, from: [0.8, 1, 0.8] as const, caught: -1, sizeCm: 0, trophy: false, record: false };
+  const told = [[26, 3, 195]];
+  atTick(3, [], told);
+  assert.equal(room.takeCastRefused(), 195, 'the ship not at rest');
+  assert.equal(room.takeCastRefused(), null, 'taken once');
+  (room as unknown as { take(snapshot: Snapshot): void }).take({
+    tick: 4n,
+    players: [],
+    ships: [],
+    hostiles: [],
+    fights: [],
+    flotsam: [],
+    kept: [],
+    told: [],
+    decks: [],
+    islands: [],
+    taken: [],
+    friendlies: [],
+    charted: [],
+    chartMarks: [],
+    derelicts: [],
+    plates: [],
+    anglers: [angler],
+    schools: [[100, 200]],
+  } as unknown as Snapshot);
+  assert.deepEqual(room.anglers, [angler]);
+  assert.deepEqual(room.schools, [[100, 200]]);
+});

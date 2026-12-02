@@ -34,6 +34,7 @@ const law: SkyLaw = {
   strikes: () => [],
   seaWind: () => [4, 0],
   nightSight: (rangeM) => rangeM,
+  seaStorms: () => null,
 };
 
 async function driverAt(clock: { now: number }): Promise<SkyDriver> {

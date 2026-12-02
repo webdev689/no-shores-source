@@ -170,6 +170,35 @@ pub fn sea_snapshot_bytes(
         .map(|&([x, y], kind)| messages::ChartMark::create(&mut builder, &messages::ChartMarkArgs { x, y, kind }))
         .collect();
     let chart_marks = (!each.is_empty()).then(|| builder.create_vector(&each));
+    let anglers = (!harbour.anglers.is_empty()).then(|| crate::land::anglers_vector(&mut builder, &harbour.anglers));
+    let schools: Vec<f64> = harbour.schools.iter().flatten().copied().collect();
+    let schools = (!schools.is_empty()).then(|| builder.create_vector(&schools));
+    let public_event = harbour.event.as_ref().map(|seen| crate::public_wire::public_offset(&mut builder, seen));
+    let sea_strike = harbour.strike.map(|strike| {
+        let room::sea::strike::StrikeSeen { at: [x, y], state, fleet, flagship, turn_minutes } = strike;
+        let args = messages::SeaStrikeArgs { x, y, state, fleet, flagship, turn_minutes };
+        messages::SeaStrike::create(&mut builder, &args)
+    });
+    let each: Vec<_> = harbour
+        .derelicts
+        .iter()
+        .map(|&IsleSeen { id, seed, at: [x, y], continent, found, .. }| {
+            messages::Derelict::create(&mut builder, &messages::DerelictArgs { id, seed, x, y, continent, found })
+        })
+        .collect();
+    let derelicts = (!each.is_empty()).then(|| builder.create_vector(&each));
+    let tithe_hail = harbour.hail.as_ref().map(|hail| {
+        let groups: Vec<u8> = hail.takes.iter().map(|take| take.0).collect();
+        let indices: Vec<u16> = hail.takes.iter().map(|take| take.1).collect();
+        let counts: Vec<u32> = hail.takes.iter().map(|take| take.2).collect();
+        let (groups, indices, counts) = (
+            Some(builder.create_vector(&groups)),
+            Some(builder.create_vector(&indices)),
+            Some(builder.create_vector(&counts)),
+        );
+        let args = messages::TitheHailArgs { ship: hail.ship, groups, indices, counts, left: hail.left_s };
+        messages::TitheHail::create(&mut builder, &args)
+    });
     let args = messages::SnapshotArgs {
         tick,
         players,
@@ -186,6 +215,12 @@ pub fn sea_snapshot_bytes(
         plates,
         charted,
         chart_marks,
+        anglers,
+        schools,
+        public_event,
+        sea_strike,
+        derelicts,
+        tithe_hail,
         ..messages::SnapshotArgs::default()
     };
     finish_snapshot(builder, &args)
@@ -212,7 +247,8 @@ pub(crate) fn ship_offset<'built>(
 /// its repair has left, what each player is told this tick, and each deck boarded (each boarder's number at sea with
 /// theirs on its deck, its hull, and its deck room's snapshot), the islands the player sees or has found, each traffic
 /// id the room has taken off its route, the friendly ships it keeps at sea, the plate over each other player's ship
-/// the player is sent, and the sea's chart when it is sent (`charted`, and `chart_marks` for the player's water).
+/// the player is sent, the sea's chart when it is sent (`charted`, and `chart_marks` for the player's water), every
+/// line off a deck and the schools the player's ship is told of.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct SeaHarbour {
     pub flotsam: Vec<(PlayerId, u32, [f64; 2], u8)>,
@@ -231,6 +267,18 @@ pub struct SeaHarbour {
     /// With the chart, every hostile ship and standing island in the water the player's ship lies in: where it lies,
     /// and 0 for a hostile ship or its island's kind's number and 1.
     pub chart_marks: Vec<([f64; 2], u8)>,
+    /// Every line off a deck, each in its deck's own frame (`Sea::deck_anglers`); and the schools of fish the player's
+    /// ship is told of, where each stands.
+    pub anglers: Vec<room::angling::AnglerSeen>,
+    pub schools: Vec<[f64; 2]>,
+    /// The sea's public events, the one running and the next, the same for every player.
+    pub event: Option<room::public::PublicSeen>,
+    /// Where the sea strike stands today and how it stands, the same for every player.
+    pub strike: Option<room::sea::strike::StrikeSeen>,
+    /// The derelicts the player sees or has found, each told as an island is, its kind unsent.
+    pub derelicts: Vec<IsleSeen>,
+    /// The Grey Tithe ship hailing the player for its tenth, if one does.
+    pub hail: Option<room::sea::tithe::HailSeen>,
 }
 
 /// A sea island as a player is told of it: its number and seed, where its middle is, its kind's number, its water's

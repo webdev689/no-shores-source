@@ -60,6 +60,8 @@ table Input {
   menu: bool;
   // Whether the player holds Use to revive a fallen ally beside them.
   revive: bool;
+  // The rod's buttons (crates/room/src/angling.rs): 1 Use held for it, 2 the rod put away.
+  rod: ubyte;
 }
 
 // A ship's course in the sea room: the world points it sails through in turn, x then y in metres, and its pace, one of
@@ -70,8 +72,8 @@ table Input {
 // the helm left (1), or taken again at the wheel (2), or a chase (3): the hostile ship it chases by that ship's number,
 // `chase`, 0 for none; or the helm left at the cabin's doors, back up from the cabin (4). Or an ask: its repair by a
 // port city (1), to board a captain who struck (2), to leave the captain's deck once its goals are met (3), or the held
-// map raised at the helm (4), told to a sailing lesson. A course asked with `travel` takes the ship anywhere at sea by
-// the held map (crates/room/src/sea_travel.rs).
+// map raised at the helm (4), told to a sailing lesson, or a Tithe ship's hail answered: its tenth paid (9) or refused
+// (10). A course asked with `travel` takes the ship anywhere at sea by the held map (crates/room/src/sea_travel.rs).
 table Course {
   points: [double];
   pace: ushort;
@@ -83,10 +85,12 @@ table Course {
   chase: uint;
   ask: ubyte;
   travel: bool;
+  // With a step of the walk on deck, the rod's buttons (crates/room/src/angling.rs): 1 Use held for it, 2 put away.
+  rod: ubyte;
 }
 
 // A piece of what floats at sea, kept for one player: theirs, its number, where it floats (x, y in metres) and what it
-// looks like (0 a crate, 1 a barrel, 2 a chest).
+// looks like (0 a crate, 1 a barrel, 2 a chest, 3 a storm's wrack).
 table Flotsam {
   player: uint;
   id: uint;
@@ -492,11 +496,13 @@ struct PublicMark {
   state: ubyte;
 }
 
-// A zone's public events: the one running or showing its result (1 the Fissure, 2 the Grey Tithe's raid, 0 none),
+// A zone's public events: the one running or showing its result (1 the Fissure, 2 the Grey Tithe's raid; at sea 3
+// a Tithe convoy, 4 a merchantman beset, crates/room/src/sea_events.rs; 0 none),
 // its phase (0 waiting, 1 running, 2 won, 3 failed), its ground's middle (x, y, z) and radius, and its countdown (its
 // result's time left once won or failed), in ticks; the next's kind, ground and the ticks until it starts, good to
 // the minute; its stage of how many (the Fissure: 1 sealing, 2 the Warden; the raid: its wave); its progress toward
-// what it needs (the Fissure: shards set of shards needed; the raid: the stores' health left per mille of 1000); its
+// what it needs (the Fissure: shards set of shards needed; the raid: the stores' health left per mille of 1000; at
+// sea the laden ship's or the merchantman's hull kept, per mille); its
 // heroic task (0 not yet offered, 1 offered, 2 met, 3 missed) and the ticks left of its window; whether its bonus
 // still holds or was met; its marks; and the ticks until a raid's next wave comes in (0 while none is on its way).
 table PublicEvent {
@@ -709,6 +715,69 @@ table Snapshot {
   // foot's x, y and z, the way it faces into its room (radians clockwise from north), and 1. Empty while it stands,
   // so no page knows where it is, and in any other room.
   hollow: [double];
+  // On land, every player's line out or just ended (Angler), whole in each snapshot; none with no line. At sea, every
+  // line off a deck, each in its deck's own frame (x to the starboard, y to the stern).
+  anglers: [Angler];
+  // At sea, the schools of fish the player's ship is told of: each's middle, x then y in metres.
+  schools: [double];
+  // At sea, the sea strike on the Grey Tithe's flagship (SeaStrike); none in any other room, or a sea that does not
+  // hold the day's Tithe water. The sea's public events ride `public_event`, their kinds after the land's.
+  sea_strike: SeaStrike;
+  // At sea, the derelicts the player sees from their ship or has found (Derelict); none in any other room.
+  derelicts: [Derelict];
+  // At sea, the Grey Tithe ship hailing the player for its tenth (TitheHail); none while none hails them.
+  tithe_hail: TitheHail;
+}
+
+// A derelict at sea (crates/room/src/sea_derelicts.rs): its number, its seed (which draws its hull and look), where it
+// lies (x, y in metres), the index in the layout of the continent whose water it lies in, and whether that player has
+// found it.
+table Derelict {
+  id: uint;
+  seed: ulong;
+  x: double;
+  y: double;
+  continent: ubyte;
+  found: bool;
+}
+
+// A Tithe ship's hail (crates/room/src/sea_tithe.rs): the hailing ship's number, each count its tenth would take, as
+// three lists of one length (the count's group: 0 Aurem, 1 fragments, 2 Essence, 3 Fruit, 4 Shapes, 5 a resource,
+// 6 a ship's material, 7 a fish; its index in its group; how many), and the seconds left to pay or refuse.
+table TitheHail {
+  ship: uint;
+  groups: [ubyte];
+  indices: [ushort];
+  counts: [uint];
+  left: double;
+}
+
+// A player's line at the water (crates/room/src/angling.rs): whose it is, its act's numbers in the fishing crate's
+// order (crates/fishing/src/act_numbers.rs), where its angler stood as they cast (x, y, z), and once landed what came
+// up: a fish's number in content/fishing/fish.json, 255 a weapon, -1 nothing; its size in centimetres, and whether it
+// was a trophy and the biggest of its kind yet.
+table Angler {
+  player: uint;
+  act: [double];
+  from: [double];
+  caught: short = -1;
+  size_cm: ushort;
+  trophy: bool;
+  record: bool;
+  // The rod's skin it is cast with (crates/gear/src/angler.rs; 0 the plain rod).
+  skin: ushort;
+}
+
+// The sea strike (crates/room/src/sea_strike.rs): where the flagship stands today, how it stands (1 waiting, 2 fought,
+// 3 won today), how many ships fight it, the share of the flagship's hull it keeps, and the minutes until the day
+// turns and it moves.
+table SeaStrike {
+  x: double;
+  y: double;
+  state: ubyte;
+  fleet: ubyte;
+  flagship: double;
+  turn_minutes: uint;
 }
 
 // A player's horse in a room on land (crates/room/src/horses.rs): whose it is, its feet (x, y, z, metres), the way it

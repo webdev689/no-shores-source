@@ -30,10 +30,12 @@ fn seed_of(low: u32, high: u32) -> u64 {
 }
 
 /// An island's plan as JSON: its kind and its dungeon's style, its radius and reach, where it is landed and anchored
-/// off, its spawns and the bearing a player landed faces, its door, landmark, guards' posts, camp, wrecks and resource
-/// nodes, its section's ring, every module set on it as [its number in the contract, x, y, z, turn, scale, lift], and
-/// the blocks its modules' solids stand as [west, north, east, south, top]. Empty for a climate the contract does not
-/// dress.
+/// off, its spawns and the bearing a player landed faces, its door (a storehouse's gate, with no style), landmark,
+/// guards' posts, camp, wrecks as [x, y, the bearing it lies along, 1 on the reef or 0], resource nodes, a
+/// storehouse's hoard, the cache's place, the mound a chart's cache stands as and the chest it is dug up as, its
+/// section's ring, every module set
+/// on it as [its number in the contract, x, y, z, turn, scale, lift], and the blocks its modules' solids stand as
+/// [west, north, east, south, top]. Empty for a climate the contract does not dress.
 #[must_use]
 pub fn plan_json(seed: u64, climate: &str) -> String {
     let json = |plan: &Plan| {
@@ -48,7 +50,16 @@ pub fn plan_json(seed: u64, climate: &str) -> String {
             .collect();
         let blocks: Vec<[f64; 5]> =
             plan.blocks.iter().map(|block| [block.min_x, block.min_y, block.max_x, block.max_y, block.top]).collect();
-        let wrecks: Vec<[f64; 3]> = sites.wrecks.iter().map(|wreck| [wreck.at[0], wreck.at[1], wreck.lies]).collect();
+        let wrecks: Vec<[f64; 4]> = sites
+            .wrecks
+            .iter()
+            .map(|wreck| [wreck.at[0], wreck.at[1], wreck.lies, f64::from(u8::from(wreck.reef))])
+            .collect();
+        let laid = |each: isle::Placement| {
+            let [x, y, z] = each.at;
+            [f64::from(each.module), x, y, z, each.turn, each.scale, each.lift]
+        };
+        let (mound, chest) = (plan.mound().map(laid), plan.chest().map(laid));
         serde_json::json!({
             "kind": plan.kind.name(),
             "dungeon": plan.kind.dungeon(),
@@ -64,6 +75,10 @@ pub fn plan_json(seed: u64, climate: &str) -> String {
             "camp": sites.camp,
             "wrecks": wrecks,
             "nodes": sites.nodes,
+            "hoard": sites.hoard,
+            "cache": sites.cache,
+            "mound": mound,
+            "chest": chest,
             "ring": plan.ring,
             "placements": placements,
             "blocks": blocks,
@@ -155,7 +170,20 @@ pub fn sea_dungeon(room: &str) -> String {
         Opened::Sea(sea) => sea.island_behind(room).map(|island| island.id),
         _ => None,
     });
-    id.flatten().map(sea_island).unwrap_or_default()
+    let island = id.flatten().map(sea_island).unwrap_or_default();
+    if island.is_empty() { sea_derelict(room) } else { island }
+}
+
+/// The open sea's word on the standing derelict whose hold is the dungeon room `room` (its name at Normal,
+/// `room::sea::derelicts::derelict_room`): its number and seed, as a room aboard opens on; empty if none is.
+#[must_use]
+pub fn sea_derelict(room: &str) -> String {
+    let word = with_open(|opened| {
+        let Opened::Sea(sea) = opened else { return None };
+        let derelict = sea.derelict_behind(room)?;
+        Some(serde_json::json!({ "id": derelict.id, "seed": derelict.seed.to_string() }).to_string())
+    });
+    word.flatten().unwrap_or_default()
 }
 
 /// An island's plan's JSON (`plan_json`), from its seed's halves and its climate's name written at `address`.
@@ -216,11 +244,11 @@ pub unsafe extern "C" fn room_sea_dungeon(address: *const u8, length: usize) -> 
 }
 
 /// The number of the open sea's landing of `account` on its standing island `id` of `seed` (its ship at rest at that
-/// island's anchorage when last at sea), or 0 if it is not landed there.
+/// island's anchorage when last at sea), or of its boarding of the derelict `id` (its ship at rest by it), or 0 if it
+/// is neither.
 #[must_use]
 pub fn sea_landed(id: u32, seed: u64, account: &str) -> u32 {
-    let landed =
-        with_open(|opened| if let Opened::Sea(sea) = opened { sea.islands().landed(id, seed, account) } else { None });
+    let landed = with_open(|opened| if let Opened::Sea(sea) = opened { sea.landed(id, seed, account) } else { None });
     landed.flatten().unwrap_or(0)
 }
 

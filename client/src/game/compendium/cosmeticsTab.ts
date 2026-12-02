@@ -1,12 +1,13 @@
-// The Compendium's Cosmetics: the dyes, the horses' coats and the bardings, each found once kept, as the Appearance
-// screen and the Mount slot wear them, with how each is had.
+// The Compendium's Cosmetics: the dyes, the horses' coats, the bardings and the fishing rod's skins, each found once
+// kept, as the Appearance screen and the Mount slot wear them, with how each is had.
 import { COSMETICS } from '../../forge/cosmetics.ts';
 import type { GearState } from '../../network/gearMessages.ts';
 import type { Node } from '../../ui/node.ts';
-import { type AppearanceTile, cosmeticTiles } from '../appearance/appearanceModel.ts';
+import { type AppearanceTile, cosmeticTiles, rodTiles } from '../appearance/appearanceModel.ts';
 import { markOf } from '../appearance/appearancePage.ts';
 import { svgNode } from '../gearNodes.ts';
 import type { CompendiumContext, Entry, Section } from './collection.ts';
+import { rodSkinSvg } from '../fishing/rodSkins.ts';
 
 /** The rows, their headings and their cards' kinds. */
 const ROWS = [
@@ -92,9 +93,14 @@ const HEADS = new Map<string, string>();
 
 /** The Cosmetics tab's sections. */
 export function cosmeticSections(context: CompendiumContext): Section[] {
-  return ROWS.map(({ kind, heading, label }) => ({
+  const rows = ROWS.map(({ kind, heading, label }) => ({
     heading,
-    entries: cosmeticTiles(context.gear ?? NONE, kind, label).map((tile: AppearanceTile): Entry => ({
+    tiles: cosmeticTiles(context.gear ?? NONE, kind, label),
+  }));
+  const rods = { heading: "Rods' skins", tiles: rodTiles(context.gear ?? NONE, 'Rod Skin') };
+  return [...rows, rods].map(({ heading, tiles }) => ({
+    heading,
+    entries: tiles.map((tile: AppearanceTile): Entry => ({
       id: `compendium-${tile.kind}-${tile.id}`,
       name: tile.name,
       rarity: tile.rarity,
@@ -104,6 +110,7 @@ export function cosmeticSections(context: CompendiumContext): Section[] {
       source: tile.how,
       icon: (size): Node => {
         if (tile.kind === 'coat') return headNode(tile.id, size, false);
+        if (tile.kind === 'rod') return svgNode(`rod ${tile.number}`, rodSkinSvg(tile.number), size);
         const mark = markOf(context, tile);
         // Without the forge a barding has no picture yet: a plated head stands for it.
         return mark && (mark.picture || tile.kind === 'dye')

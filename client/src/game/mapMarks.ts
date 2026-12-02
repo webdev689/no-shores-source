@@ -6,10 +6,14 @@ import type { MapMarks } from '../heldmap/landSheet.ts';
 import type { PublicEvent } from '../network/publicMessages.ts';
 import type { IsleMark } from '../heldmap/heldMapScene.ts';
 import type { SeenCharted, SeenIsle, SeenMark } from '../network/seaHarbour.ts';
+import type { GearChart } from '../network/mailMessages.ts';
 import type { OtherPlayers } from '../player/others.ts';
+import { stormsNear } from '../sky/farStorms.ts';
 import { SKY_NOW } from '../sky/skyDriver.ts';
 import { ofCompany } from './companyHud.ts';
 import { mapEventOf } from './publicLaw.ts';
+import { seaEventMapOf, strikeMapOf } from './seaEventsLaw.ts';
+import type { SeaRoom } from './seaRoom.ts';
 
 /** The other players in the room and the zone's public event running, as the land's map marks them; `company` says
  *  whether a player's name is in the viewer's company. */
@@ -28,9 +32,9 @@ export function mapMarksOf(
   };
 }
 
-/** Every other player's ship on the sea's `charted`, and each hostile ship among its `marks`, as the sea's map marks
- *  them; the player is `own`, their ship at `from`, whose lookout sees other players' ships as far as the sky lets it
- *  (`sight`): by night only those within sight of her lanterns. */
+/** Every other player's ship on the sea's `charted`, each hostile ship among its `marks`, and the storms within 30 km,
+ *  as the sea's map marks them; the player is `own`, their ship at `from`, whose lookout sees other players' ships as
+ *  far as the sky lets it (`sight`): by night only those within sight of her lanterns. */
 export function chartMarksOf(
   charted: readonly SeenCharted[],
   own: number,
@@ -38,6 +42,7 @@ export function chartMarksOf(
   company = ofCompany(),
   from: readonly [number, number] = [0, 0],
   sight: (rangeM: number, lit: boolean) => number = SKY_NOW.current.sight,
+  storms = stormsNear(SKY_NOW.current.storms, from),
 ): MapMarks {
   const seenTo = sight(Infinity, true);
   const others = charted.filter(
@@ -47,17 +52,35 @@ export function chartMarksOf(
     others: others.map((ship) => ({ at: ship.at, company: company(ship.name) })),
     events: [],
     hostiles: marks.filter((mark) => mark.kind === 'hostile'),
+    storms,
   };
 }
 
 /** The islands the sea's map marks: those the player has `found`, wherever they lie, and each standing in their ship's
- *  water among the chart's `marks`, each once. */
-export function isleMarksOf(found: readonly SeenIsle[], marks: readonly SeenMark[]): IsleMark[] {
+ *  water among the chart's `marks`, each once, each named by its kind; each derelict they have found while it stands;
+ *  an X where each chart they hold marks, once the sea has set it, from the moment it is held; and the sea's strike
+ *  and its event running, each with its words. */
+export function isleMarksOf(
+  found: readonly SeenIsle[],
+  marks: readonly SeenMark[] = [],
+  charts: readonly GearChart[] = [],
+  sea?: (Pick<SeaRoom, 'strike' | 'event'> & Partial<Pick<SeaRoom, 'derelicts'>>) | null,
+): IsleMark[] {
   const marked = new Set<string>();
-  return [...found, ...marks].flatMap(({ at, kind }) => {
+  const isles = [...found, ...marks].flatMap(({ at, kind }) => {
     const key = `${at[0]},${at[1]}`;
     if (kind === 'hostile' || marked.has(key)) return [];
     marked.add(key);
     return [{ at, kind, isle: kind !== 'cove' }];
   });
+  const charted = charts.flatMap(({ at }) => (at ? [{ at, kind: 'chart', isle: false }] : []));
+  const [strike, event] = [strikeMapOf(sea?.strike ?? null), seaEventMapOf(sea?.event ?? null)];
+  const told = [
+    ...(strike ? [{ ...strike, kind: 'strike', isle: false }] : []),
+    ...(event ? [{ ...event, kind: 'event', isle: false }] : []),
+  ];
+  const derelicts = (sea?.derelicts ?? []).flatMap(({ at, found }) =>
+    found ? [{ at, kind: 'derelict', isle: false }] : [],
+  );
+  return [...isles, ...derelicts, ...charted, ...told];
 }

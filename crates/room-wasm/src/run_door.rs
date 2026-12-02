@@ -118,11 +118,18 @@ fn of_week(week: u64, weekly: Weekly) -> Value {
     json!({ "place": place, "modifiers": modifiers, "level": weekly.foes_at(), "opens": weekly.opens_at() })
 }
 
+/// The water the sea strike stands in on `day`, by its continent's id and its name: the day's Tithe water, or while its
+/// island is not named (its sea locked), the Tithe's sea off Overlook.
+fn sea_strike_json(day: u64) -> Value {
+    let water = room::sea::strike::strike_water_in(day, world::islands::named);
+    json!({ "water": water, "name": world::waters::name_of(water).unwrap_or_default() })
+}
+
 /// What is on at a Unix minute, as JSON: the day's and the week's numbers, the minutes to the next of each and to
 /// Shape's leaving (none while he is away), each island's dungeon of the day, the day's modifier, the week's two with
 /// their modifiers and levels, each island's band at each tier as its foes are raised, the revives an Abyss run's
-/// company shares, the name and words of each modifier on, the two playlists (`playlist_json`) and the 18 Elite
-/// Dungeons a playlist's run is drawn from.
+/// company shares, the name and words of each modifier on, the two playlists (`playlist_json`), the 18 Elite
+/// Dungeons a playlist's run is drawn from, and the water the sea strike stands in.
 #[must_use]
 pub fn activities_json(minute: u64) -> String {
     let (day, week) = (day_of(minute), week_of(minute));
@@ -161,6 +168,7 @@ pub fn activities_json(minute: u64) -> String {
         "modifiers": modifiers,
         "playlists": Playlist::ALL.map(|playlist| playlist_json(playlist, day)),
         "elites": gear::activities::elite_dungeons().map(|elite| elite.id).collect::<Vec<_>>(),
+        "seaStrike": sea_strike_json(day),
     })
     .to_string()
 }
@@ -312,6 +320,9 @@ mod tests {
         let modifiers = ["lightswitch", "burn-divine", "juggler"];
         let abyss = json!({ "place": "saltworm-warrens", "modifiers": modifiers, "level": 30, "opens": 28 });
         assert_eq!(on["weekAbyss"], abyss);
+        // The Sunscorch Coves (day 20 778 is even) and the Rimeholt Deep are not yet named, their seas locked: the
+        // strike stands in the Tithe's sea off Overlook.
+        assert_eq!(on["seaStrike"], json!({ "water": "continent-1", "name": "The Lantern Sea" }));
     }
 
     #[test]

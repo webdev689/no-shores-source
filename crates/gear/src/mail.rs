@@ -2,12 +2,14 @@
 //! handed over at the mail counter in Overlook's social space. A letter is where what it holds came from and, for
 //! something the player would have lost, that thing: a Vestige left lying out its time or as they left, a Vestige a
 //! first clear paid while the carried ten and the vault were full or flotsam paid while the carried ten were, a module
-//! salvaged while its slot carried nine, or a Normal item found while its slot and the vault were full. A mailbox keeps
+//! salvaged while its slot carried nine, a Normal item found while its slot and the vault were full, or a chart found
+//! while the most were held. A mailbox keeps
 //! `MAIL_MOST` letters; one more lets go the letter holding the least, the oldest of those, and the newest letter kept
 //! says so. The page words each letter by its source.
 
 use crate::asks::{Done, Here, Refusal};
 use crate::character::{At, CARRIED_MOST, Character, UnknownKeys, VAULT_MOST, VESTIGES_MOST, Vestige};
+use crate::charts::{CHARTS_MOST, Chart};
 use crate::item::Item;
 use crate::rarity::Rarity;
 use serde::{Deserialize, Serialize};
@@ -36,6 +38,8 @@ pub enum Source {
     Gift = 6,
     /// An Atheric taken back out of the Compendium while its slot carried nine and the vault was full.
     Compendium = 7,
+    /// A chart found while the most charts were held (`charts.rs`).
+    Chart = 8,
 }
 
 /// What a letter holds.
@@ -43,6 +47,7 @@ pub enum Source {
 pub enum Posted {
     Vestige(Vestige),
     Item(Item),
+    Chart(Chart),
 }
 
 /// One letter: its number, which no item, Vestige or officer of the character shares, where what it holds came from
@@ -58,6 +63,8 @@ pub struct Letter {
     pub vestige: Option<Vestige>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub item: Option<Item>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub chart: Option<Chart>,
     /// Keys this room does not know, from a later room's save, written back as read, so a room rolled back to
     /// this one or later keeps them.
     #[serde(flatten, default)]
@@ -86,12 +93,14 @@ impl Character {
         {
             return;
         }
-        let (vestige, item) = match posted {
-            Posted::Vestige(vestige) => (Some(vestige), None),
-            Posted::Item(item) => (None, Some(item)),
+        let (vestige, item, chart) = match posted {
+            Posted::Vestige(vestige) => (Some(vestige), None, None),
+            Posted::Item(item) => (None, Some(item), None),
+            Posted::Chart(chart) => (None, None, Some(chart)),
         };
         let id = self.take_id();
-        let letter = Letter { id, from: source as u8, crowded: false, vestige, item, unknown: UnknownKeys::new() };
+        let from = source as u8;
+        let letter = Letter { id, from, crowded: false, vestige, item, chart, unknown: UnknownKeys::new() };
         self.mail.push(letter);
         if self.mail.len() > MAIL_MOST {
             let least = (0..self.mail.len()).min_by_key(|&at| self.mail[at].worth()).unwrap_or(0);
@@ -144,7 +153,8 @@ impl Character {
             let letters = self.mail.len();
             // A letter whose Vestige and item were taken already (it stays for keys this room does not know) gives
             // none.
-            let holds = self.mail[at].vestige.is_some() || self.mail[at].item.is_some();
+            let letter = &self.mail[at];
+            let holds = letter.vestige.is_some() || letter.item.is_some() || letter.chart.is_some();
             match self.open_letter(at) {
                 Ok(_) => {
                     took |= holds;
@@ -170,13 +180,19 @@ impl Character {
         if letter.item.as_ref().is_some_and(|item| self.carried_in(item.bucket) >= CARRIED_MOST) {
             return Err(Refusal::CarriedFull);
         }
-        let (vestige, item) = if self.mail[at].unknown.is_empty() {
+        if letter.chart.is_some() && self.charts.len() >= CHARTS_MOST {
+            return Err(Refusal::ChartsFull);
+        }
+        let (vestige, item, chart) = if self.mail[at].unknown.is_empty() {
             let letter = self.mail.remove(at);
-            (letter.vestige, letter.item)
+            (letter.vestige, letter.item, letter.chart)
         } else {
             let kept = &mut self.mail[at];
-            (kept.vestige.take(), kept.item.take())
+            (kept.vestige.take(), kept.item.take(), kept.chart.take())
         };
+        if let Some(chart) = chart {
+            self.take_chart(chart);
+        }
         if let Some(vestige) = vestige {
             self.pick_up(vestige);
         }

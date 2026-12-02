@@ -52,6 +52,8 @@ pub enum Source {
     Package {
         faction: u8,
     },
+    /// Traded for fish by the Angler at her counter (`angler.rs`).
+    Angler,
 }
 
 /// Where an emblem comes from.
@@ -92,6 +94,8 @@ pub enum EmblemSource {
         aurem: u32,
         level: u8,
     },
+    /// Traded for fish by the Angler at her counter (`angler.rs`).
+    Angler,
 }
 
 /// An island's emblem's chance for each foe felled there, and for a Miniboss or a Boss.

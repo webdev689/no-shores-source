@@ -36,7 +36,8 @@ from a fixed seed and world time: about 140 m long down to about 5 m, each as st
 metres from trough to crest. The shorter a wave, the further it strays from the wind. Their crests sharpen together,
 never folding over.
 
-The swell follows the weather ([[World Map]], "Weather and travel"). There is a set for each of eight bearings round
+The swell follows the weather ([[World Map]], "Weather and travel"), raised under the sky's storms: the sea's state is
+the world's or a storm's, whichever is higher ([[Storms at Sea]]). There is a set for each of eight bearings round
 the compass at two lengths, 0.8 and 1.4 times a moderate sea's. At a point the sea sums the sets at the two bearings
 either side of the weather's wind and the two lengths round its own, each weighted by how near: a set keeps its phases
 everywhere and always, so only the weights change, over kilometres and hours, and the sea never jumps. The weights'

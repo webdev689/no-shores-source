@@ -1,0 +1,158 @@
+// The reel meter, drawn round the crosshair as the HUD's own pieces are (no HTML): while the float waits, a float
+// bobbing under the crosshair that dips at each nibble; at the bite, "Strike!" over a ring; in the fight, an arc over
+// the crosshair spanning the water the fish runs across, the catch zone about the look in brass and the fish's mark
+// on it, lit while the look holds it, with the line's strain filling red on the left under the crosshair and the
+// fish's tiring filling green on the right. The wind is the use prompt's keycap ring (`footFishing.ts`).
+import { TONES } from '../../plus/tones.ts';
+import { paintBox } from '../../combat/barDraw.ts';
+import type { Drawing, Node } from '../../ui/node.ts';
+import { type ActView, SPREAD_DEG, ZONE_DEG } from './fishAct.ts';
+
+/** The meter's id where it stands, over the crosshair. */
+export const METER_ID = 'hud:reel';
+/** The arc's radius about the crosshair and how wide it opens either way, degrees on the screen: the water's 28
+ *  either way of the cast drawn twice as wide so a dart reads. CSS pixels. */
+const RADIUS = 74;
+const OPENS_DEG = 2 * SPREAD_DEG;
+/** The dots the arc is drawn in, their size, and the fish's mark's. */
+const DOTS = 29;
+const DOT = 3;
+const MARK = 9;
+/** The bars under the crosshair: how far below it, each's width and height, and the gap between them. */
+const BARS_BELOW = 44;
+const BAR_WIDTH = 52;
+const BAR_HEIGHT = 5;
+const BARS_GAP = 14;
+/** The float's size and its bob's depth at a full nibble, CSS pixels. */
+const FLOAT = 7;
+const DIP = 8;
+
+/** What the meter shows, laid in CSS pixels about the crosshair (x right, y down). */
+export type MeterShape =
+  | { readonly kind: 'float'; readonly dip: number }
+  | { readonly kind: 'strike' }
+  | {
+      readonly kind: 'fight';
+      readonly dots: readonly (readonly [number, number])[];
+      readonly zone: readonly (readonly [number, number])[];
+      readonly fish: readonly [number, number];
+      readonly onFish: boolean;
+      readonly strain: number;
+      readonly tiring: number;
+    }
+  | { readonly kind: 'reel'; readonly tiring: number };
+
+/** A point on the arc at `degrees` from its top, CSS pixels from the crosshair. */
+const onArc = (degrees: number): [number, number] => {
+  const turn = (degrees * Math.PI) / 180;
+  return [Math.round(Math.sin(turn) * RADIUS), Math.round(-Math.cos(turn) * RADIUS)];
+};
+
+/** The meter for an act, or none: nothing while the rod is drawn back or the line flies, or once it has ended. */
+export function meterOf(view: ActView): MeterShape | null {
+  if (view.phase === 'wait') return { kind: 'float', dip: Math.max(0, Math.min(1, view.nibble)) };
+  if (view.phase === 'tug') return { kind: 'strike' };
+  if (view.phase !== 'haul') return null;
+  if (!view.fighting) return { kind: 'reel', tiring: view.fill };
+  const scale = OPENS_DEG / SPREAD_DEG;
+  const dots = Array.from({ length: DOTS }, (unused, step) => onArc(-OPENS_DEG + (2 * OPENS_DEG * step) / (DOTS - 1)));
+  const zone = Array.from({ length: 5 }, (unused, step) => onArc(((step - 2) / 2) * ZONE_DEG * scale));
+  const bearing = Math.max(-OPENS_DEG, Math.min(OPENS_DEG, (view.fishDeg - view.look) * scale));
+  return {
+    kind: 'fight',
+    dots,
+    zone,
+    fish: onArc(bearing),
+    onFish: view.onFish,
+    strain: view.tension,
+    tiring: view.fill,
+  };
+}
+
+/** A square `size` across about (x, y) CSS pixels from the box's middle. */
+const square = (middle: { x: number; y: number }, scale: number, [x, y]: readonly [number, number], size: number) => ({
+  x: middle.x + (x - size / 2) * scale,
+  y: middle.y + (y - size / 2) * scale,
+  width: size * scale,
+  height: size * scale,
+});
+
+/** A bar `share` full in `colour` over its dark track, its left edge `x` and top `y` CSS pixels from the middle. */
+function bar(
+  pen: Parameters<typeof paintBox>[0],
+  middle: { x: number; y: number },
+  corner: [number, number],
+  share: number,
+  colour: string,
+) {
+  const { scale } = pen;
+  const box = {
+    x: middle.x + corner[0] * scale,
+    y: middle.y + corner[1] * scale,
+    width: BAR_WIDTH * scale,
+    height: BAR_HEIGHT * scale,
+  };
+  paintBox(
+    pen,
+    { x: box.x - scale, y: box.y - scale, width: box.width + 2 * scale, height: box.height + 2 * scale },
+    TONES.outline,
+  );
+  paintBox(pen, box, TONES.groundTrack);
+  paintBox(pen, { ...box, width: box.width * Math.max(0, Math.min(1, share)) }, colour);
+}
+
+/** The meter's drawing over its box, whose middle is the crosshair. */
+export const meterDrawing =
+  (shape: MeterShape): Drawing =>
+  (ui, box, scale, clip, shown) => {
+    const pen = { ui, box, scale, clip, fade: shown };
+    const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    const dot = (spot: readonly [number, number], size: number, colour: string) => {
+      paintBox(pen, square(middle, scale, spot, size + 2), TONES.outline);
+      paintBox(pen, square(middle, scale, spot, size), colour);
+    };
+    if (shape.kind === 'float') {
+      const y = 30 + shape.dip * DIP;
+      dot([0, y], FLOAT, '#e0584a');
+      paintBox(pen, square(middle, scale, [0, y - FLOAT / 4], FLOAT - 2), TONES.word);
+      return;
+    }
+    if (shape.kind === 'strike') {
+      for (let step = 0; step < DOTS; step++) dot(onArc(-180 + (360 * step) / DOTS), DOT, TONES.brassHi);
+      return;
+    }
+    const tiring = shape.tiring;
+    if (shape.kind === 'reel') {
+      bar(pen, middle, [-BAR_WIDTH / 2, BARS_BELOW], tiring, '#4fae4a');
+      return;
+    }
+    for (const spot of shape.dots) dot(spot, DOT, 'rgba(239,232,214,0.45)');
+    for (const spot of shape.zone) dot(spot, DOT + 2, TONES.brassHi);
+    dot(shape.fish, MARK, shape.onFish ? TONES.brassHi : '#9fd4ff');
+    bar(pen, middle, [-BAR_WIDTH - BARS_GAP / 2, BARS_BELOW], shape.strain, shape.strain > 0.7 ? '#e0584a' : '#e07a2a');
+    bar(pen, middle, [BARS_GAP / 2, BARS_BELOW], tiring, '#4fae4a');
+  };
+
+/** The reel meter over the crosshair for the player's line, or none. */
+export function meterNode(view: ActView | null): Node | null {
+  const shape = view && meterOf(view);
+  if (!shape) return null;
+  const strike = shape.kind === 'strike';
+  return {
+    id: METER_ID,
+    through: true,
+    width: 2 * RADIUS + 40,
+    height: 2 * RADIUS + 40,
+    alignX: 'center',
+    alignY: 'center',
+    float: { to: 'screen', at: [0.5, 0.5], anchor: [0.5, 0.5] },
+    draw: meterDrawing(shape),
+    children: strike
+      ? [
+          {
+            text: { words: 'Strike!', colour: TONES.brassHi, edge: 'shadow', edgeColour: '#000', size: 2, wrap: false },
+          },
+        ]
+      : [],
+  };
+}

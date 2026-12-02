@@ -18,7 +18,7 @@ STANDS_M = 0.5
 BUDGET = {
     'tree': 1800, 'shrub': 300, 'grass': 300, 'shore': 600, 'boulder': 600, 'drift': 600, 'outcrop': 1200,
     'stack': 1200, 'cliff': 1600, 'wreck': 2500, 'wreckBit': 600, 'ruin': 1500, 'door': 3000, 'landmark': 9000,
-    'camp': 1200,
+    'camp': 1200, 'sign': 600, 'storehouse': 6000, 'reef': 4000, 'cache': 900,
 }
 
 

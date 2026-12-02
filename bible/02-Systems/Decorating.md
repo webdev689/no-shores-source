@@ -57,13 +57,16 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
   brazier, banners, shields and a weapon rack that hang on a wall, planters, stores, benches and statues. A test pins
   each size to its model's own.
 - **A unique piece** ([[Unique Furniture as Claude Drafts It]], `content/decor/unique.json`) is a model of its own,
-  built on the page as its look reads (`uniqueLooks.ts`): a few dozen boxes, frustums, tapered runs and balls
-  (`builtModule.ts`, as a boss ring's pylon is built) in the props' own materials, its foot's middle at its origin and
-  its front toward +y as a module's, all within the size its list gives. It is drawn as the page-made module
-  `decor-<id>`, as a forged piece is, so a placed piece, the placer's ghost and a guest's view all draw it; it stands
-  as its footprint in the walk as every piece does once the catalogue holds it; its lamps, where its fire lights the
-  room, burn as a lantern's. `uniqueModel(id)` gives the model alone, for its picture in the Compendium (below). Each
-  stands still. A test
+  built on the page as its look reads (`uniqueLooks.ts`, the sea's in `uniqueLooksAtSea.ts`: the sea strike's
+  Flagship's Stern Lantern, [[Sea Strikes]]; the Angler's in `uniqueLooksAngler.ts`: a Mounted Storm Marlin, a Mounted
+  Ghost Carp, a Net Hung with Floats on its drying frame, a Tackle Chest, a Ship in a Bottle and a Jar of Lantern
+  Squid, whose brine lights the room as a lantern does, [[Fishing]], "The Angler"): a few dozen boxes, frustums, tapered
+  runs and balls (`builtModule.ts`, as a boss ring's pylon is built) in the props' own materials, its foot's middle at
+  its origin and its front toward +y as a module's, all within the size its list gives. It is drawn as the page-made
+  module `decor-<id>`, as a forged piece is, so a placed piece, the placer's ghost and a guest's view all draw it; it
+  stands as its footprint in the walk as every piece does once the catalogue holds it; its lamps, where its fire lights
+  the room, burn as a lantern's. `uniqueModel(id)` gives the model alone, for its picture in the Compendium (below).
+  Each stands still. A test
   holds every piece of the list to a model within its size, on 0 and in surfaces the props' list knows.
 - **A piece's picture** (`piecePicture.ts`), one for the Cabinetmaker's wares and the Compendium's Furniture tab, as
   Destiny 2's vendor screens and Collections show the item itself: drawn on the page from the piece's own model, a
@@ -113,9 +116,10 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
   1 in 8 ([[Public Events]]); a Breach's last encounter's first clear in a week 1 in 3 ([[Breaches]]); a foe of the
   Grey Tithe or the Lattice felled in the world (out of every dungeon, Breach and its Waking, off a ship's deck and
   not in a defence tried again) 1 in 500, or a Miniboss's or a Boss's 1 in 50, to each player who shares its kill, as
-  the islands' emblems drop; and a hidden vault's chest always ([[Dungeons]]). The room sends the gear again at once,
-  so the placer and the Compendium hold it, and the page toasts "Found: Drowned Bell" as it toasts a chapter of the
-  lore (`decor/uniquesFound.ts`, heard with the lore). No source gives an ordinary piece: they are bought.
+  the islands' emblems drop; and a hidden vault's chest always ([[Dungeons]]). The Angler's six are never rolled: they
+  are traded for fish at her counter (`UniqueSource::Angler`, [[Fishing]], "The Angler"). The room sends the gear again
+  at once, so the placer and the Compendium hold it, and the page toasts "Found: Drowned Bell" as it toasts a chapter of
+  the lore (`decor/uniquesFound.ts`, heard with the lore). No source gives an ordinary piece: they are bought.
 - **Homes** ([[Cities]], "Homes"). Each of the hub's eighteen plank doors under its ranges' arcades is a home: 8 m along
   its range and 6 m deep behind its door, one storey (5.2 m) high, plastered over a stone dado, boarded, beamed, its
   door in a stone surround and two windows at its back as the range shows them outside, lit by its own lantern. At its

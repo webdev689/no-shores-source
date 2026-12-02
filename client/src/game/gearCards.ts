@@ -225,6 +225,8 @@ export interface Cell {
   readonly press: Press | null;
   readonly other: Press | null;
   readonly item: GearItem | null;
+  /** A chart's island's seed, whose picture its card opens (chartPicture.ts). */
+  readonly chart?: string;
 }
 
 /** The inventory page: its currencies, the Vestiges carried in their ten places, and its tabs of cells. */
@@ -308,6 +310,14 @@ export function inventoryPageOf(state: GearState): InventoryPage {
         press: state.atMage ? { label: 'Open', ask: { kind: ASKS.identify, item: each.id }, role: 'primary' } : null,
       }),
     );
+  const charts = (state.charts ?? []).map((chart) =>
+    cell(`chart-${chart.seed}`, 'chart', 'Chart', {
+      words: chart.at
+        ? 'It marks an island at sea and a buried cache on it. The island is on your map.'
+        : 'It marks an island at sea and a buried cache on it. Put to sea to find where it leads.',
+      chart: chart.seed,
+    }),
+  );
   const empties = Array.from({ length: Math.max(0, VESTIGES_MOST - carried.length) }, (unused, place) =>
     cell(`empty-${place}`, 'empty', 'An empty place'),
   );
@@ -317,6 +327,7 @@ export function inventoryPageOf(state: GearState): InventoryPage {
     tabs: [
       { id: 'consumables', name: 'Consumables', cells: [fruit].filter(held) },
       { id: 'materials', name: 'Materials', cells: [...stocks, ...materials, ...shipMaterials].filter(held) },
+      { id: 'charts', name: 'Charts', cells: charts },
     ],
   };
 }

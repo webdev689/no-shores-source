@@ -151,6 +151,12 @@ pub struct Character {
     /// `SCAVENGED_KEPT` islands kept, so an island's room opened again pays them nothing again.
     #[serde(default)]
     pub scavenged: Vec<(u64, Vec<u8>)>,
+    /// The charts held, each leading to a buried cache, and the storehouses whose hoards they opened, by seed
+    /// (`charts.rs`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub charts: Vec<crate::charts::Chart>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub hoards: Vec<u64>,
     /// The faction pledged to, and the reputation earned with each (`factions.rs`).
     #[serde(default)]
     pub allegiance: crate::factions::Allegiance,
@@ -207,6 +213,9 @@ pub struct Character {
     /// The unique pieces of furniture they have found, by id (`content/decor/unique.json`), never a count.
     #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
     pub uniques: std::collections::BTreeSet<String>,
+    /// Their fish, each kind's biggest, and the rod (`catches.rs`).
+    #[serde(default, skip_serializing_if = "crate::catches::Catches::is_empty")]
+    pub catches: crate::catches::Catches,
     /// The Ammo boxes walked over and taken in this room, which the page plays the ammo pickup by, never saved: the
     /// ammunition cannot tell, as a shot spent in the same tick hides what a box gave back.
     #[serde(skip)]
@@ -308,6 +317,8 @@ impl Character {
             fleet: crate::ship::fleet::Fleet::none(),
             crew: crate::crew::Crew::default(),
             scavenged: Vec::new(),
+            charts: Vec::new(),
+            hoards: Vec::new(),
             allegiance: crate::factions::Allegiance::default().kept(),
             cosmetics: crate::cosmetics::Cosmetics::default(),
             quests: crate::quests::QuestLog::begun(),
@@ -326,6 +337,7 @@ impl Character {
             atheric_bounties: crate::atheric_bounty::Bounties::default(),
             furniture: std::collections::BTreeMap::new(),
             uniques: std::collections::BTreeSet::new(),
+            catches: crate::catches::Catches::default(),
             laid: None,
             boxes_taken: 0,
             testing: false,

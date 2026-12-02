@@ -38,6 +38,10 @@ const MAIL_AT_M: [f64; 2] = [-12.0, -42.0];
 /// from the parapet the counter, its keeper and where a player is served stand, metres.
 const CABINET_TOWARD_M: f64 = -36.0;
 const CABINET_OUT_M: [f64; 3] = [5.5, 4.0, 6.5];
+/// Where the Angler's counter stands on the seaward walk, metres across the plaza, between the benches at 80 and 110,
+/// over the harbour; and how far in from the parapet its counter, its keeper and where a player is served stand.
+const ANGLER_ALONG_M: f64 = 95.0;
+const ANGLER_OUT_M: [f64; 3] = [3.2, 1.8, 4.2];
 
 /// A unit vector across the plaza (toward its positive end), and seaward.
 fn across_of(frame: &Frame) -> [f64; 2] {
@@ -109,6 +113,30 @@ pub fn seaward_walk(ground: &Ground, frame: &Frame, laid: &mut Laid) {
         laid.piece(stand_at("bench", "front", frame.at(51.0, along), frame.level, frame.seaward));
     }
     laid.spots.push(frame.at(57.0, -95.0));
+    let parapet_face = frame.at(HALF_DEPTH_M - 0.4, ANGLER_ALONG_M);
+    angler(parapet_face, frame.level, landward(frame), laid);
+}
+
+/// The Angler's counter on the seaward walk, in from the parapet at `back` and facing along `facing` onto the walk,
+/// the harbour below behind her: a timber counter with a creel and a coil of line on it, her keeper's place behind
+/// it, and against the parapet a rack of rods and a barrel of the day's catch.
+fn angler(back: [f64; 2], level: f64, facing: [f64; 2], laid: &mut Laid) {
+    let own = Frame { middle: back, seaward: facing, depth: 0.0, length: 0.0, level };
+    let [counter, keeper, served] = ANGLER_OUT_M;
+    laid.solids.push(own.block(counter, 0.0, 0.0, [3.2, 0.8, 1.0], Material::Timber));
+    laid.solids.push(own.round(counter, -0.9, 1.0, [0.55, 0.4, 0.45], Material::Timber));
+    laid.solids.push(own.round(counter, 0.8, 1.0, [0.4, 0.12, 0.4], Material::Plaster));
+    for along in [-1.1, -0.85, -0.6] {
+        laid.solids.push(own.round(0.35, along, 0.0, [0.05, 2.6, 0.05], Material::Timber));
+    }
+    laid.solids.push(own.block(0.3, -0.85, 1.6, [0.15, 0.08, 0.8], Material::Iron));
+    laid.solids.push(own.round(0.6, 1.1, 0.0, [0.7, 0.9, 0.7], Material::Timber));
+    laid.stations.push(Station {
+        kind: StationKind::Angler,
+        keeper: own.at(keeper, 0.0),
+        facing: turn_toward(facing),
+        counter: own.at(served, 0.0),
+    });
 }
 
 /// The Watch Court, the landing: the obelisk on its stepped plinth, braziers either side, a processional way from the

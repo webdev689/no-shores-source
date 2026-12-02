@@ -27,10 +27,10 @@ const ROLL_CHANCE: f64 = 0.45;
 /// ships, and of their courses and the friendly ships' lanes past its reach.
 const ROLL_FROM_M: f64 = 3_000.0;
 const ROLL_TO_M: f64 = 7_000.0;
-const CLEAR_OF_COAST_M: f64 = 3_000.0;
-const CLEAR_OF_ISLANDS_M: f64 = 3_000.0;
-const CLEAR_OF_SHIPS_M: f64 = 1_200.0;
-const CLEAR_OF_COURSES_M: f64 = 300.0;
+pub(crate) const CLEAR_OF_COAST_M: f64 = 3_000.0;
+pub(crate) const CLEAR_OF_ISLANDS_M: f64 = 3_000.0;
+pub(crate) const CLEAR_OF_SHIPS_M: f64 = 1_200.0;
+pub(crate) const CLEAR_OF_COURSES_M: f64 = 300.0;
 /// How long an island stands once nothing holds it: ten minutes.
 pub const FADE_TICKS: u64 = 10 * 60 * 60;
 /// How long a word from its room that players stand ashore holds an island: two minutes, well past its room's naming
@@ -46,7 +46,7 @@ pub const LANDING_M: f64 = 40.0;
 
 /// An island at sea: its number, seed and kind, where its middle is, the continent whose water it lies in and that
 /// continent's climate and resource (its place in the gear's catalogue), whose guards hold it, where a ship anchors
-/// off it, its coast as land, and the tick it was last held.
+/// off it, its coast as land, the tick it was last held, and a chart's island's holders, to whom alone it is told.
 #[derive(Debug)]
 pub struct SeaIsland {
     pub id: u32,
@@ -62,6 +62,7 @@ pub struct SeaIsland {
     pub anchorage: [f64; 2],
     pub(crate) coast: Coast,
     held_at: u64,
+    pub holders: Option<BTreeSet<PlayerId>>,
 }
 
 /// A ship as the islands see it: its player, where it is, and the course it sails.
@@ -81,6 +82,8 @@ pub struct Islands {
     /// new number is a new visit, its nodes standing again for it. How many landings there have been.
     landed: BTreeMap<String, (u32, u32)>,
     landings: u32,
+    /// The places the charts held mark, which rolled islands keep clear of (`sea_charts`).
+    kept_clear: Vec<[f64; 2]>,
 }
 
 /// How far a point lies from a leg.
@@ -96,12 +99,13 @@ pub(crate) fn off_leg(point: [f64; 2], from: [f64; 2], to: [f64; 2]) -> f64 {
 }
 
 /// The room of the dungeon behind an island's door at Normal: its water's continent, its style (`isle::Kind::dungeon`)
-/// and its seed folded to 32 bits in 8 hex digits (server/roomNames.ts `seaDungeonRoom`). The page names its door's
-/// room so from the seed and water the sea told it (client/src/game/isleLaw.ts `dungeonRoomName`).
+/// and its seed folded to 32 bits in 8 hex digits (server/roomNames.ts `seaDungeonRoom`); none behind a storehouse,
+/// which has no door. The page names its door's room so from the seed and water the sea told it
+/// (client/src/game/isleLaw.ts `dungeonRoomName`).
 #[must_use]
-pub fn dungeon_room(seed: u64, continent: &str) -> String {
+pub fn dungeon_room(seed: u64, continent: &str) -> Option<String> {
     let folded = (seed ^ (seed >> 32)) as u32;
-    format!("sea-dungeon-{continent}-{}-{folded:08x}", Kind::of(seed).dungeon())
+    Kind::of(seed).dungeon().map(|style| format!("sea-dungeon-{continent}-{style}-{folded:08x}"))
 }
 
 /// Whose guards stand on an isle in a water: the Grey Tithe's in every water but home, where none stand.
@@ -116,6 +120,14 @@ pub(crate) fn climate_and_resource(continent: &world::layout::Continent) -> (Str
     (continent.climate.clone().unwrap_or_default(), resource.and_then(|place| u8::try_from(place).ok()))
 }
 
+impl SeaIsland {
+    /// Whether a player is told of it: any island but a chart's, which only its holders are.
+    #[must_use]
+    pub fn for_player(&self, player: PlayerId) -> bool {
+        self.holders.as_ref().is_none_or(|holders| holders.contains(&player))
+    }
+}
+
 impl Islands {
     /// No island yet, rolled from `seed`; `climates` each continent's climate and resource, in the layout's order.
     #[must_use]
@@ -127,6 +139,7 @@ impl Islands {
             found: BTreeMap::new(),
             landed: BTreeMap::new(),
             landings: 0,
+            kept_clear: Vec::new(),
             climates,
         }
     }
@@ -158,6 +171,7 @@ impl Islands {
             anchorage: [at[0] + x, at[1] + y],
             coast,
             held_at: 0,
+            holders: None,
         })
     }
 
@@ -166,14 +180,18 @@ impl Islands {
         self.standing.iter()
     }
 
-    /// Each standing island's coast, as land.
+    /// Each standing island's coast, as land to every ship; a chart's island is land only to its holders, as they are
+    /// told of it (`Sea::crosses_land`), so no other player's travel or ship meets it.
     pub(crate) fn coasts(&self) -> impl Iterator<Item = &Coast> {
-        self.standing.iter().map(|island| &island.coast)
+        self.standing.iter().filter(|island| island.holders.is_none()).map(|island| &island.coast)
     }
 
-    /// The islands a player at `at` is told of: those in sight, and those they have found, wherever they lie.
+    /// The islands a player at `at` is told of: those in sight, and those they have found, wherever they lie; a
+    /// chart's island only to its holders.
     pub fn told(&self, player: PlayerId, at: [f64; 2]) -> impl Iterator<Item = &SeaIsland> {
-        self.standing.iter().filter(move |island| apart(island.at, at) <= SIGHT_M || self.found(player, island.id))
+        self.standing.iter().filter(move |island| {
+            island.for_player(player) && (apart(island.at, at) <= SIGHT_M || self.found(player, island.id))
+        })
     }
 
     /// The number of an account's landing on the standing island `id` of `seed`, if it is landed there.
@@ -191,7 +209,7 @@ impl Islands {
 
     /// The standing islands a player has found.
     pub fn found_by(&self, player: PlayerId) -> impl Iterator<Item = &SeaIsland> {
-        self.standing.iter().filter(move |island| self.found(player, island.id))
+        self.standing.iter().filter(move |island| island.for_player(player) && self.found(player, island.id))
     }
 
     /// The island by its number, if it stands.
@@ -222,7 +240,7 @@ impl Islands {
                 if off <= NEAR_M {
                     island.held_at = island.held_at.max(clock);
                 }
-                if off <= FIND_M {
+                if off <= FIND_M && island.for_player(*player) {
                     self.found.entry(*player).or_default().insert(island.id);
                 }
             }
@@ -272,6 +290,7 @@ impl Islands {
                 && !super::on_land(coasts, point)
                 && charted.clearance(place) >= CLEAR_OF_COAST_M
                 && self.standing.iter().all(|island| apart(island.at, place) >= CLEAR_OF_ISLANDS_M)
+                && self.kept_clear.iter().all(|&kept| apart(kept, place) >= CLEAR_OF_ISLANDS_M)
                 && others
                     .iter()
                     .chain(ships.iter().map(|(_, ship, _)| ship))
@@ -309,8 +328,12 @@ impl Sea {
         &self.islands
     }
 
-    /// Holds an island while players stand ashore on it, its room's word: whether it stands.
+    /// Holds an island while players stand ashore on it, or a derelict while they are aboard, its room's word:
+    /// whether it stands.
     pub fn hold_ashore(&mut self, id: u32, seed: u64) -> bool {
+        if Self::is_derelict(id) {
+            return self.derelicts.hold_aboard(id, seed, self.clock);
+        }
         self.islands.hold_ashore(id, seed, self.clock)
     }
 
@@ -318,7 +341,8 @@ impl Sea {
     /// island's dungeon opens on this word alone, never for a seed or a style a page names.
     #[must_use]
     pub fn island_behind(&self, room: &str) -> Option<&SeaIsland> {
-        let water = |island: &SeaIsland| self.chart.water_id(island.at).map(|water| dungeon_room(island.seed, water));
+        let water =
+            |island: &SeaIsland| self.chart.water_id(island.at).and_then(|water| dungeon_room(island.seed, water));
         self.islands.standing.iter().find(|island| water(island).is_some_and(|door| door == room))
     }
 
@@ -337,8 +361,9 @@ impl Sea {
         path.iter().any(|&point| land(point)) || path.windows(2).any(crosses)
     }
 
-    /// The islands' tick, after the ships have sailed.
+    /// The islands' tick, after the ships have sailed: the charts' first.
     pub(super) fn tick_islands(&mut self) {
+        self.tick_charts();
         // Only a roll keeps clear of the ships' courses, the hostile ships and the parked ones: on other ticks none is
         // gathered.
         let rolls = self.clock.is_multiple_of(ROLL_EVERY_TICKS);
@@ -365,8 +390,10 @@ impl Sea {
             let Some(account) = self.harbour.accounts.get(player) else { continue };
             let rest = berth.sailing.as_ref().filter(|sailing| sailing.course.is_empty());
             let at = rest.map(|sailing| [sailing.ship.x, sailing.ship.y]);
-            let lies =
-                at.and_then(|at| islands.standing.iter().find(|island| apart(island.anchorage, at) <= LANDING_M));
+            let near = |island: &&SeaIsland| island.for_player(*player);
+            let lies = at.and_then(|at| {
+                islands.standing.iter().filter(near).find(|island| apart(island.anchorage, at) <= LANDING_M)
+            });
             match lies {
                 // Still lying where it landed, the same landing; at another island, a new one.
                 Some(island) if islands.landed.get(account).is_some_and(|&(on, _)| on == island.id) => {}
@@ -389,9 +416,16 @@ impl Sea {
     }
 }
 
+#[path = "sea_charts.rs"]
+pub mod charts;
+
 #[cfg(test)]
 #[path = "sea_islands_tests.rs"]
 mod sea_islands_tests;
+
+#[cfg(test)]
+#[path = "sea_charts_tests.rs"]
+mod sea_charts_tests;
 
 /// The coasts a ship at `from` is held off by: every one but those it already lies within.
 pub(crate) fn outside<'coast>(coasts: impl Iterator<Item = &'coast Coast>, from: Option<Point>) -> Vec<&'coast Coast> {

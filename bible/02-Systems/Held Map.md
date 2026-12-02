@@ -6,6 +6,7 @@ code:
   - client/src/heldmap/heldMapKept.ts#layoutKey
   - client/src/heldmap/mapLayout.ts#shipRoomLost
   - client/src/heldmap/seaLettering.ts#SeaLettering
+  - client/src/heldmap/stormInks.ts#stormInks
   - client/src/heldmap/routeTiles.ts#routeTiles
   - client/src/heldmap/heldMapAsk.ts#MapAsk
   - client/src/heldmap/heldMapAsk.ts#litCells
@@ -133,7 +134,9 @@ on ([[The Held Map Comes to the Social Spaces and Every Land Area]]).
   region's. The ship is a red-brown arrow along its heading, ringed in the parchment. The voyage under way is inked as a
   dashed red-brown line. Islands found, and every one standing in the water the ship lies in (`setIsles`,
   `isleMarksOf`), are marked in the lighter ink under the words: a cove a small ring, an isle a wider ring with a tower
-  in it (`paintIsle`, [[Island Drawing]]).
+  in it (`paintIsle`, [[Island Drawing]]), each named beside it by its kind ("Cove", "Ruin", "Quarry", "Storehouse").
+  Where each chart the player holds leads, once the sea has set it, an X in the route's red is named "Chart"
+  (`paintIsleNamed`), from the moment the chart is held.
 - **Other ships**
   ([[Walk-in Windows Are Seen Through and Larger, Public Events Show on the Map, and So Does Every Player]]). Every
   other player's ship in the sea's room, however far off, is a dot as on land (below), in their nameplate's square's
@@ -142,8 +145,13 @@ on ([[The Held Map Comes to the Social Spaces and Every Land Area]]).
   edged in the parchment, beside them (`paintHostile`;
   [[Hostile Ships and Islands Show on the Sea Map, Travel Goes Anywhere at Sea, and Home Waters End 10 km Out]]). The
   room sends the sea's chart, and with it each player's hostile ships and standing islands in their water
-  (`chart_marks`), about once a second ([[Server]]); the map shows the last. A hostile ship's mark is drawn only whole
-  on the map, never across its edge.
+  (`chart_marks`), about once a second ([[Server]]); the map shows the last. Each storm within 30 km of the ship is
+  shaded under the lettering, a slate wash hatched with rain and ringed by a broken line ([[Storms at Sea]],
+  `paintStorms`). A hostile ship's mark is drawn only whole
+  on the map, never across its edge. The sea strike is marked for every player at sea, wherever their ship lies, by a
+  red ring with a pennant in it and "Sea strike: the Tithe's flagship" with the time until it moves ([[Sea Strikes]]);
+  the sea's public event while it runs by a red ring and its name with its time left ([[Public Events]], "At sea";
+  `isleMarksOf`, `paintIsleNamed`).
 - **Lettering.** Every name, mark, the ship's arrow and the key is part of the parchment: painted, whenever they
   change, onto a picture of the parchment (`paintLettering`), which the ink's pass lays down over the ink, before the
   gauntlets are drawn. So the hands cover them as they cover the parchment. Only the card that offers Set sail stands

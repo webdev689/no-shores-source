@@ -29,6 +29,8 @@ export const DREAD_ROLES: ReadonlySet<string> = new Set([
   'gnawed-den',
   'sealed-drift',
   'drowned-shaft',
+  'rats-nest',
+  'drowned-berths',
 ]);
 /** The dread rooms whose ceilings hang chains and the shrouded dead. */
 const HUNG_ROLES: ReadonlySet<string> = new Set([

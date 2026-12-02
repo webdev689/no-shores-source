@@ -13,11 +13,14 @@ export interface MapPlace {
 }
 
 /** An island as the map marks it (found, or standing in the ship's water): where it lies in the world, its kind
- *  (`cove`, `ruin`, `quarry`), and whether it is an isle, which is marked with a tower. */
+ *  (`cove`, `ruin`, `quarry`, `storehouse`, named beside it; `chart` for a chart's X), and whether it is an isle,
+ *  which is marked with a tower. */
 export interface IsleMark {
   readonly at: Point2;
   readonly kind: string;
   readonly isle: boolean;
+  /** Words beside it in place of its kind's: the sea strike's and an event's, with their clocks. */
+  readonly words?: string;
 }
 
 /** A route as the map inks it, or why there is none. */

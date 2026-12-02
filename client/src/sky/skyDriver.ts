@@ -1,3 +1,4 @@
+import { FarStorms } from './farStorms.ts';
 import { type SkyLaw, type SkyReading, type Strike, windBearing } from './skyLaw.ts';
 import { lookOf } from './skyLook.ts';
 import { type Roofing, type Shelter, shelterOver, stillServes } from './shelter.ts';
@@ -65,6 +66,8 @@ export interface SkyNow {
   readonly sails: number | null;
   /** How far a lookout who sees `rangeM` by day sees a ship under this sky, `lit` or dark (`SkyLaw.nightSight`). */
   readonly sight: (rangeM: number, lit: boolean) => number;
+  /** At sea, the storms round the eye as last sampled (`farStorms.ts`), which the held map shades; none elsewhere. */
+  readonly storms?: FarStorms['grid'];
 }
 
 /** The page's one view of the sky. */
@@ -135,6 +138,8 @@ export class SkyDriver {
   private wasTold = false;
 
   private readonly clock: Pick<WorldClock, 'seconds'>;
+  /** The storms at sea round the eye, drawn far off while the eye is at sea. */
+  private readonly far = new FarStorms();
 
   constructor(
     law: Promise<SkyLaw>,
@@ -188,12 +193,18 @@ export class SkyDriver {
     this.asked = worldS;
     this.strikes = this.strikes.filter((strike) => worldS - strike.atS <= STRIKE_KEPT_S);
     const flash = flashOfAll(this.strikes, worldS, eye);
-    const look = lookOf(reading, worldS, flash);
+    // At sea the storms round the eye stand on the horizon; on land their air is the land's, and none is drawn.
+    const atSea = climate === 'sea';
+    if (atSea) this.far.sample(law, [eye[0], eye[1]], worldS);
+    const near = (strike: Strike, ageS: number) => flashOf(strike, ageS, 0);
+    const towers = atSea ? this.far.towers([eye[0], eye[1]], worldS, this.strikes, near) : [];
+    const look = { ...lookOf(reading, worldS, flash), towers };
     this.uniform.write(look, lamps, [eye[0], eye[1], Math.max(0, groundM)], this.shelterPlace(eye));
     const sails = windBearing(law.seaWind(eye[0], eye[1], worldS));
     const held = heldLight(look, lamps);
     const sight = (rangeM: number, lit: boolean) => law.nightSight(rangeM, reading.daylight, lit);
-    SKY_NOW.current = { reading, look, climate, eye, worldS, strikes: this.strikes, sails, held, sight };
+    const storms = atSea ? this.far.grid : null;
+    SKY_NOW.current = { reading, look, climate, eye, worldS, strikes: this.strikes, sails, held, sight, storms };
     return SKY_NOW.current;
   }
 

@@ -266,5 +266,5 @@ source of each.
 ## Limits
 
 - No isles are placed yet; the nine continents are drawn and each has its biome ([[The Continents' Biomes]]).
-- This weather drives the swell alone: the wind ships sail by, and the clouds, rain and fog drawn, are the sky's
-  ([[Weather]]).
+- This weather drives the swell, raised where the sky's storm stands over the sea ([[Storms at Sea]]): the wind ships
+  sail by, and the clouds, rain and fog drawn, are the sky's ([[Weather]]).

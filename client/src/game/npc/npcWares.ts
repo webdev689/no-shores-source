@@ -27,6 +27,7 @@ import { factionRows } from './factionRows.ts';
 import { CATALOGUE, type CataloguePiece } from '../decor/catalogue.ts';
 import { decorPrice } from '../decor/decorLaw.ts';
 import { FURNITURE_MOST } from '../decor/dwellings.ts';
+import { anglerRows } from './anglerWares.ts';
 
 /** What a ware's tile shows: an item's own picture (a horse's too), a Vestige, a dye's colours, an emblem, a
  *  barding's mark, an Art or one of its fragments, a faction's package, or a piece of furniture's own model. */
@@ -39,7 +40,18 @@ export type WarePicture =
   | { readonly kind: 'art'; readonly art: number }
   | { readonly kind: 'fragment'; readonly art: number; readonly fragment: number }
   | { readonly kind: 'package' }
-  | { readonly kind: 'piece'; readonly id: string };
+  | { readonly kind: 'piece'; readonly id: string }
+  | { readonly kind: 'fish'; readonly fish: number }
+  | { readonly kind: 'dress'; readonly dress: number }
+  | { readonly kind: 'rod'; readonly skin: number };
+
+/** One kind of fish a ware costs at the Angler's: the fish's place in content/fishing/fish.json, how many it takes,
+ *  and how many the player holds. */
+export interface FishCost {
+  readonly fish: number;
+  readonly count: number;
+  readonly held: number;
+}
 
 /** A price: how much, in what, and anything more the keeper takes beside it. */
 export interface Price {
@@ -60,6 +72,8 @@ export interface Ware {
   readonly about: string;
   readonly words: string;
   readonly price: Price | null;
+  /** The fish it costs at the Angler's, in place of a price. */
+  readonly fish?: readonly FishCost[];
   readonly short: boolean;
   readonly note: string;
   readonly ask: GearAsk | null;
@@ -360,6 +374,8 @@ export function rowsOf(kind: KeeperKind, gear: GearState, choosing = false): Row
       return shapeRows(gear);
     case 'cabinetmaker':
       return furnitureRows(gear);
+    case 'angler':
+      return anglerRows(gear);
     default:
       return [];
   }
@@ -370,7 +386,7 @@ export function rowsOf(kind: KeeperKind, gear: GearState, choosing = false): Row
 export function purseOf(kind: KeeperKind, gear: GearState): Coin[] {
   if (kind === 'shape') return [{ glyph: 'shapes', amount: gear.shapes ?? 0, name: 'Shapes' }];
   const aurem: Coin = { glyph: 'aurem', amount: gear.aurem, name: 'Aurem' };
-  if (KEEPERS[kind].faction === undefined) return kind === 'mage' || kind === 'mail' ? [] : [aurem];
+  if (KEEPERS[kind].faction === undefined) return ['mage', 'mail', 'angler'].includes(kind) ? [] : [aurem];
   const stocks = ['weapon-fragments', 'armor-fragments', 'weapon-essence', 'armor-essence'] as const;
   return [
     aurem,
