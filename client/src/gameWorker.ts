@@ -36,7 +36,7 @@ async function begin(start: Start): Promise<void> {
     ]);
     try {
       const gpu = await startGpu(away.canvas);
-      stopWhenLost(gpu.device, (message) => send({ kind: 'stopped', message }));
+      stopWhenLost(gpu.device, (message) => send({ kind: 'stopped', message, lost: true }));
       await starting(gpu, away.canvas);
       send({ kind: 'started' });
     } catch (error) {

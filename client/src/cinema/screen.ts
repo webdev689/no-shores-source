@@ -15,13 +15,15 @@ import { ease } from '../ui/ease.ts';
 import { type Face, lineHeight, widthOf } from '../ui/text.ts';
 import { breath, dropped, Eased, pageClock, ruleOf } from './cinemaParts.ts';
 import { loadingNode, logoNode, logoScale } from './logo.ts';
-import { scrim } from '../plus/scrim.ts';
+import { scrim } from '../ui/scrim.ts';
 
 /** How far up the view a prompt's foot stands, as a share of its height: on a phone held upright, over the thumbs'
  *  controls and the weapons' rows; and on a phone the room kept at each side of its wrapped words, interface pixels. */
 const PROMPT_UP = 0.18;
 const PHONE_PROMPT_UP = 0.36;
 const PHONE_PROMPT_SIDE = 12;
+/** How faint a prompt breathes on a phone at its faintest. */
+const PHONE_BREATH_LEAST = 0.8;
 /** How tall the prompt's words stand at most on a phone, two lines of them, CSS px: the band kept clear of presses. */
 const PROMPT_TALL = 60;
 /** The gap a prompt keeps from a press beside it, CSS px. */
@@ -324,10 +326,12 @@ export class Screen {
     const { width, height } = ui.size;
     const shown = this.prompted.value(now);
     if (shown <= 0 || this.prompt === '') return null;
-    const breathing = still || this.prompted.target === 0 ? 1 : breath(now);
+    const phone = PLAYED.byPhone;
+    // On a phone, whose lessons these prompts are, it breathes no lower than 80% so it always reads.
+    const breathing =
+      still || this.prompted.target === 0 ? 1 : breath(now, undefined, phone ? PHONE_BREATH_LEAST : undefined);
     // On a phone its words wrap within the view, and held upright it stands over the thumbs' controls (the stick, the
     // arc, the sea fight's buttons), which reach some quarter of the way up.
-    const phone = PLAYED.byPhone;
     const up = phone && height >= width ? PHONE_PROMPT_UP : PROMPT_UP;
     // Held sideways they keep between the stick's waiting ring and the thumb buttons (`PLAYED.keep`).
     const kept = phone && height < width && PLAYED.keep;

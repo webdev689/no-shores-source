@@ -163,15 +163,20 @@ export class AbilityBar {
     const unable = this.unable;
     const free = shown.unbounded && !unable ? 'unbounded, ' : '';
     const lock = (index: number, how: string) => (shown.locked[index] ? `earned on ${roadOf(art.id)}` : free + how);
+    // A key in brackets after the name, none where there is no key (a phone's).
+    const key = (index: number) => {
+      const cap = capWords(this.keys[index] ?? '');
+      return cap ? ` (${cap})` : '';
+    };
     const animaWords = shown.animaFull ? 'ready' : `charging, ${Math.floor(share(this.state.animaShare) * 100)}%`;
     return [
-      `${art.anima.name} (${capWords(this.keys[0])}), ${lock(0, unable ? 'cannot be cast now' : animaWords)}`,
+      `${art.anima.name}${key(0)}, ${lock(0, unable ? 'cannot be cast now' : animaWords)}`,
       ...shown.tenets.map((tenet, index) => {
         const name = art.tenets[index]?.name ?? '';
         const rechargeS = (art.tenets[index]?.rechargeS ?? 0) * (this.state?.recharge ?? 1);
         const left = Math.ceil((1 - share(this.state?.tenets[index] ?? 0)) * rechargeS);
         const how = unable ? 'cannot be cast now' : tenet.ready ? 'ready' : `${left} s to recharge`;
-        return `${name} (${capWords(this.keys[index + 1] ?? '')}), ${lock(index + 1, how)}`;
+        return `${name}${key(index + 1)}, ${lock(index + 1, how)}`;
       }),
     ];
   }

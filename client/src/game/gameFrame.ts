@@ -60,6 +60,10 @@ import type { Playing } from './playing.ts';
 
 export type { Playing } from './playing.ts';
 
+/** How long a phone's menu stands over the view before the world behind it is no longer drawn, seconds: its scrim
+ *  dimmed in and its window come in whole (`windowMotion.ts`). */
+const MENU_OVER_S = 0.45;
+
 /** Starts the frames: one each animation frame, at most one waiting on the GPU while the next is drawn. */
 export function startFrames(parts: FrameParts, playing: Playing): void {
   const { gpu, canvas, hud, input, scene, walker, firstPerson, footView, traffic } = parts;
@@ -68,6 +72,9 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
   const phone = startPhone(canvas, stack, input);
   const { offers } = phone;
   let [last, clock, late] = [performance.now(), 0, 0];
+  /** How long a phone's menu has stood over the whole view, seconds: once it has come in, the world is not drawn. */
+  let menuOverS = 0;
+  const worldHidden = (): boolean => menuOverS >= MENU_OVER_S;
   /** Whether the view was in the player's eyes before the land's held map took it there; null while it has not. */
   let eyesBeforeMap: boolean | null = null;
   fingersOnMaps(
@@ -353,7 +360,10 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     };
     // Under ground a node (a vein's) stands among the figures, lit by the torches as they are.
     const below = nodes.length > 0 ? { ...shown, figures: [...shown.figures, ...nodes] } : shown;
-    if (here.dungeon) parts.dungeons.draw(here, below, size, clock, fight, hands, more, carried, you);
+    // On a phone under the menu nothing of the world shows: its opaque scrim covers the margin (`screenNode`).
+    if (worldHidden()) {
+      // Not drawn.
+    } else if (here.dungeon) parts.dungeons.draw(here, below, size, clock, fight, hands, more, carried, you);
     else if (underground) parts.dungeons.drawRun(shown, size, clock, fight, parts.eventProps, hands, more, carried);
     else scene.draw(shown.shot, size, clock, seconds, standing(ships, cards, fight), more);
     showStanding(shown.standing, here.fell);
@@ -402,7 +412,10 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     return here.mapless || (scene.closeReady(body.x, body.y) && playing.drawers.ready());
   };
 
-  const seaFrame = seaFramer(parts, playing, { clock: () => clock, toldNow, standing, showStanding, outOfRun });
+  const seaFrame = seaFramer(parts, playing, {
+    ...{ clock: () => clock, toldNow, standing, showStanding, outOfRun },
+    hidden: worldHidden,
+  });
 
   /** A frame of the story; once it ends, the player arrives at Overlook's social space in their own dress, the stranger
    *  with them if they played it through. */
@@ -450,7 +463,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     meter.start(now, autoChosen());
     guard.run(() => step(now));
     const taken = meter.end();
-    heardFrame(taken.intervalMs / pace.beats, taken.gpuMs);
+    heardFrame(taken.intervalMs / pace.beats, taken.gpuMs, pace.beats > 1);
     // At most one frame waits on the GPU while the next is drawn, so a GPU that falls behind slows the frames.
     const previous = inFlight;
     inFlight = gpu.device.queue.onSubmittedWorkDone();
@@ -465,6 +478,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     last = now;
     clock += seconds + aheadTaken();
     drain.step(seconds);
+    menuOverS = PHONE.on && gearScreenOpen() ? menuOverS + seconds : 0;
     const windowUp = gearTakesKeys() || creationOpen() || charactersOpen() || socialUp();
     // The open chat's field has the keys as a window's would, and the pad plays nothing of the game's under it.
     const covered = socialUp() || chatOpen();

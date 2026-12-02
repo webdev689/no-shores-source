@@ -30,6 +30,8 @@ export interface Shared {
   ) => Drawer[];
   readonly showStanding: (shown: Standing, fallen?: Fallen | null) => void;
   readonly outOfRun: () => void;
+  /** Whether the world is not drawn this frame: a phone's menu over the whole view. */
+  readonly hidden: () => boolean;
 }
 
 /** The helm's controls in a frame: steered as far as they lean, sailing on and heaving to as pressed. */
@@ -115,7 +117,7 @@ export function seaFramer(parts: FrameParts, playing: Playing, shared: Shared) {
     const ships = [...shown.ships, ...fleet.ships];
     const crews = parts.crews.cards(ships, shown.shot, viewport.height, seconds, shared.clock());
     const drawers = standing(ships, [...shown.figures, ...crews], herDeck);
-    scene.draw(shown.shot, size, shared.clock(), seconds, drawers, more);
+    if (!shared.hidden()) scene.draw(shown.shot, size, shared.clock(), seconds, drawers, more);
     // A boarder fallen on its deck is told so as on foot, Respawn with it.
     showStanding(here.boarding.standing ?? { kind: 'inside' }, here.boarding.foot?.fell ?? null);
     const { landmass, seaWord } = playing;

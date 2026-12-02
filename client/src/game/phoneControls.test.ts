@@ -306,11 +306,11 @@ test("the top's buttons wear pictures, their words said to a screen reader, and 
   onPhone(() => {
     const ui = laid((drawn) => phoneCalmShot(drawn), 390, 844);
     for (const [id, label] of [
-      ['phone:menu', 'Menu'],
-      ['phone:map', 'Map'],
-      ['phone:chat', 'Chat'],
-      ['phone:horse', 'Horse'],
-      ['phone:leave', 'Ship'],
+      ['phone:menu', 'Open the menu'],
+      ['phone:map', 'Open the map'],
+      ['phone:chat', 'Open the chat'],
+      ['phone:horse', 'Whistle for your horse'],
+      ['phone:leave', 'Hold to sail back to your ship'],
     ]) {
       const button = ui.laid.find((each) => each.node.id === id);
       assert.equal(button?.node.label, label, `${id} says ${label}`);
@@ -328,11 +328,10 @@ test("the top's buttons wear pictures, their words said to a screen reader, and 
       const map = drawn.laid.find((each) => each.node.id === 'phone:map');
       return {
         label: map?.node.label,
-        lit: drawn.laid.some(
-          (each) => each.parent === map && String(each.node.picture?.key).startsWith('phone disc on'),
-        ),
+        // Lit as a held button stands (`phoneDiscs.ts`).
+        lit: drawn.laid.some((each) => each.parent === map && / held /.test(String(each.node.picture?.key))),
       };
     };
-    assert.deepEqual(lit(false), { label: 'Map', lit: false });
+    assert.deepEqual(lit(false), { label: 'Open the map', lit: false });
     assert.deepEqual(lit(true), { label: 'Close the map', lit: true });
   }));

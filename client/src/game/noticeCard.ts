@@ -45,7 +45,7 @@ export function noticeCard(id: string, mark: Child, words: readonly Child[], com
   };
 }
 
-/** A card's line of `words` in `colour`, wrapped to the card, left-aligned. */
+/** A card's line of `words` in `colour`, wrapped to the card, left-aligned, haloed as every word over the world. */
 export const cardWords = (words: string, colour: string = TONES.ink): Node => ({
-  text: { words, size: 1, colour, align: 'start' },
+  text: { words, size: 1, colour, align: 'start', edge: 'halo' },
 });

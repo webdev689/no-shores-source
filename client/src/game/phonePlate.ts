@@ -5,6 +5,7 @@
 import { PHONE } from '../player/phone.ts';
 import { TONES } from '../plus/tones.ts';
 import type { Child, Node, Picture } from '../ui/node.ts';
+import { DISC, type DiscLook } from './phoneDiscs.ts';
 
 /** A plate's height, CSS px, and Large's. */
 export const PLATE_TALL = 44;
@@ -13,43 +14,53 @@ export const PLATE_TALL_LARGE = 52;
 /** A plate's height: Large's where chosen (`PHONE.large`) and `large` allows it. */
 export const plateTall = (large: boolean = PHONE.large): number => (large ? PLATE_TALL_LARGE : PLATE_TALL);
 
-/** The plate's picture, drawn at the size it is laid: glass, rim (bright where `lit`), and a hold's `share` traced
- *  round it from its top's middle. */
-export function platePicture(lit: boolean, share: number | null = null): Picture {
+/** The plate's picture, drawn at the size it is laid, in `look` as the discs are (`DiscLook`): glass, a dark keyline
+ *  outside the brass rim so it reads on a bright ground, the glass darker and the rim lit while a finger is on it, a
+ *  lit inner edge while held; lit (`lit`, offered first) a brass light in its glass; a hold's `share` traced round
+ *  it. */
+export function platePicture(lit: boolean, share: number | null = null, look: DiscLook = 'rest'): Picture {
   const steps = share === null ? -1 : Math.round(share * 24);
+  const down = look === 'pressed' || look === 'held';
   return {
-    key: `phone plate ${lit} ${steps}`,
+    key: `phone plate ${lit} ${steps} ${down ? look : 'rest'}`,
     source: {
-      draw: (context, across, down) => {
-        const line = Math.max(2, Math.round(down / 22));
-        const radius = down / 2 - line;
-        const pill = () => {
+      draw: (context, across, tall) => {
+        const line = Math.max(2, Math.round(tall / 22));
+        const pill = (inset: number) => {
+          const radius = tall / 2 - inset;
           context.beginPath();
-          context.moveTo(down / 2, line);
-          context.lineTo(across - down / 2, line);
-          context.arc(across - down / 2, down / 2, radius, -Math.PI / 2, Math.PI / 2);
-          context.lineTo(down / 2, down - line);
-          context.arc(down / 2, down / 2, radius, Math.PI / 2, (Math.PI * 3) / 2);
+          context.moveTo(tall / 2, inset);
+          context.lineTo(across - tall / 2, inset);
+          context.arc(across - tall / 2, tall / 2, radius, -Math.PI / 2, Math.PI / 2);
+          context.lineTo(tall / 2, tall - inset);
+          context.arc(tall / 2, tall / 2, radius, Math.PI / 2, (Math.PI * 3) / 2);
           context.closePath();
         };
-        pill();
-        context.fillStyle = lit ? 'rgba(52,40,20,0.78)' : 'rgba(8,9,12,0.62)';
+        const stroke = (inset: number, wide: number, colour: string) => {
+          pill(inset);
+          context.lineWidth = wide;
+          context.strokeStyle = colour;
+          context.stroke();
+        };
+        pill(line * 2);
+        context.fillStyle = down ? DISC.glassDown : DISC.glass;
         context.fill();
-        context.lineWidth = line;
-        context.strokeStyle = lit ? TONES.brassHi : TONES.brass;
-        context.stroke();
+        if (lit) {
+          context.fillStyle = 'rgba(243,207,134,0.2)';
+          context.fill();
+        }
+        stroke(line, line, DISC.keyline);
+        stroke(line * 2, line, down || lit ? DISC.rimLit : DISC.rim);
+        if (look === 'held') stroke(line * 3.5, line, DISC.innerLit);
         if (steps <= 0) return;
         // The hold's progress round the rim, as the Ship's disc traces its own.
         context.save();
         context.beginPath();
-        context.moveTo(across / 2, down / 2);
-        context.arc(across / 2, down / 2, across + down, -Math.PI / 2, -Math.PI / 2 + (steps / 24) * Math.PI * 2);
+        context.moveTo(across / 2, tall / 2);
+        context.arc(across / 2, tall / 2, across + tall, -Math.PI / 2, -Math.PI / 2 + (steps / 24) * Math.PI * 2);
         context.closePath();
         context.clip();
-        pill();
-        context.lineWidth = line * 2;
-        context.strokeStyle = TONES.brassHi;
-        context.stroke();
+        stroke(line * 2, line * 2, TONES.brassHi);
         context.restore();
       },
     },
@@ -61,7 +72,12 @@ export function platePicture(lit: boolean, share: number | null = null): Picture
 export function plateNode(
   children: readonly Child[],
   tall: number,
-  look: { readonly width?: number; readonly lit?: boolean; readonly share?: number | null } = {},
+  look: {
+    readonly width?: number;
+    readonly lit?: boolean;
+    readonly share?: number | null;
+    readonly look?: DiscLook;
+  } = {},
 ): Node {
   return {
     ...(look.width !== undefined && { width: look.width }),
@@ -70,7 +86,7 @@ export function plateNode(
     alignY: 'center',
     gap: 8,
     padding: [6, Math.round(tall / 2) - 4],
-    picture: platePicture(look.lit ?? false, look.share ?? null),
+    picture: platePicture(look.lit ?? false, look.share ?? null, look.look),
     children: [...children],
   };
 }

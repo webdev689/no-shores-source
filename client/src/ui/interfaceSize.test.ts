@@ -30,7 +30,12 @@ test('on a phone the size is Auto alone, rounded up so no word or press is laid 
       ['Auto'],
     );
     // A 3x iPhone, a 2.4 phone set to a small display, a 2.625 Android: never an interface pixel under a CSS pixel.
-    for (const ratio of [1, 2, 2.4, 2.625, 3, 3.5]) assert.ok(ratio / interfaceScale(ratio) <= 1, `ratio ${ratio}`);
+    // Every real phone's ratio: the interface's 11 px face never under 11 CSS px.
+    for (const ratio of [1, 2, 2.25, 2.4, 2.5, 2.625, 2.75, 3, 3.5])
+      assert.ok(
+        (11 * interfaceScale(ratio)) / ratio >= 11,
+        `ratio ${ratio}: words at ${(11 * interfaceScale(ratio)) / ratio}`,
+      );
   } finally {
     sizedForPhone(false);
     setInterfaceSize('auto');

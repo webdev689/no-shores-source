@@ -74,14 +74,21 @@ export class AutoScale {
   private heldUntil = -Infinity;
   private holdS: number = AUTO.heldS;
 
+  /** The tier it started at, above which it never raises the resolution while the battery is saved. */
+  private readonly start: number;
+  /** Whether the frames heard last were the battery saver's: without the GPU's clock a frame drawn every other beat
+   *  looks quick enough to raise the resolution, which would spend what the saver saves. */
+  private saving = false;
+
   /** Starts at tier `start` (`autoStart`). */
   constructor(start = 0) {
-    this.tier = start;
+    [this.tier, this.start] = [start, start];
   }
 
   /** Hears a frame `intervalMs` after the last and the GPU's totals for the frames whose times came back since (null
-   *  without its clock); answers the tier to draw. */
-  hear(intervalMs: number, gpuMs: readonly number[] | null): number {
+   *  without its clock), drawn under the battery saver or not (`saving`); answers the tier to draw. */
+  hear(intervalMs: number, gpuMs: readonly number[] | null, saving = false): number {
+    this.saving = saving;
     if (intervalMs <= 0) return this.tier;
     this.intervals.push(intervalMs);
     for (const took of gpuMs ?? []) this.gpu.push(took);
@@ -125,7 +132,7 @@ export class AutoScale {
       this.settling = true;
       if (!clocked) this.trial = interval;
       if (this.clock - this.raisedAt < AUTO.undoneS) this.waitS = Math.min(AUTO.upMostS, this.waitS * 2);
-    } else if (under && this.tier > 0) {
+    } else if (under && this.tier > 0 && !(this.saving && this.tier <= this.start)) {
       this.underS += seconds;
       if (this.underS < this.waitS) return;
       this.tier--;

@@ -168,8 +168,9 @@ function buttonNode(ui: Interface, presses: FingerPresses, button: PhoneButton, 
   if (!disabled && presses.isPressed(id)) button.press?.();
   if (button.hold && !disabled && presses.isPressed(id)) presses.holdDown(id, button.hold);
   if (presses.isReleased(id)) presses.letGo(id);
-  // A plate of the discs' family (`phonePlate.ts`), lit where offered first or held.
-  const lit = !!button.primary || presses.isHolding(id);
+  // A plate of the discs' family (`phonePlate.ts`), lit where offered first; kept down, a hold shows held, and a finger
+  // on any other, whichever finger it is, shows it pressed.
+  const look = disabled ? 'unable' : presses.isHolding(id) ? 'held' : presses.isHeld(id) ? 'pressed' : 'rest';
   const pressed = hudPress(ui, id, button.words, () => undefined, {
     disabled,
     width: BUTTON_WIDE,
@@ -177,7 +178,8 @@ function buttonNode(ui: Interface, presses: FingerPresses, button: PhoneButton, 
     alignX: 'center',
     padding: [6, 10],
   });
-  return { ...pressed, role: undefined, picture: platePicture(lit), opacity: disabled ? UNABLE : 1 };
+  const picture = platePicture(!!button.primary, null, look);
+  return { ...pressed, role: undefined, picture, opacity: disabled ? UNABLE : 1 };
 }
 
 /** How many buttons stand abreast: as many as fit, to three, between the stick's zone and the view's far edge; one

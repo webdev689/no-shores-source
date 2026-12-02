@@ -1,7 +1,7 @@
 // A soft dark backing for words that stand over the world on a phone (the place's name, a story lesson's prompt): dark
 // glass strongest behind the words, fading out toward its open sides, so the words read on grass, sand and sky without
 // a card's hard edge.
-import type { Picture } from '../ui/node.ts';
+import type { Picture } from './node.ts';
 
 /** How dark the backing stands behind the words, and how far in from an open side it reaches that, as a share. */
 const DARK = 'rgba(8,9,12,0.6)';

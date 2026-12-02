@@ -51,6 +51,10 @@ const LINES_MOST = 5;
 /** How long after a room first gives the player's gear its changes are not gains: a room holds a starting character
  *  until the player's own is claimed, a claim waiting on another room for up to some seconds. */
 const SETTLE_MS = 10_000;
+/** A short line's words over the world: on a phone ringed by a halo, as the other words over the world are. */
+const lineEdge = (): 'halo' | 'shadow' => (PHONE.on ? 'halo' : 'shadow');
+/** A slide in from the side the feed stands on: the right, or on a phone laid for the left hand, the left. */
+const fromSide = (slide: number): number => (PHONE.on && PHONE.left ? -slide : slide);
 /** A row's picture box and its well, in pixels; a bounty's poster at its 24 cells, a quest's banner at its 16 by 24. */
 const ICON_PX = 36;
 const WELL_PX = 44;
@@ -248,10 +252,10 @@ export class AcquiredFeed {
       alignY: 'center',
       padding: [0, 6, 0, 0],
       opacity: fade,
-      offset: [slide, !still && now - row.bumped < ENTER_MS ? -1 : 0],
+      offset: [fromSide(slide), !still && now - row.bumped < ENTER_MS ? -1 : 0],
       children: [
-        words(`+${row.total.toLocaleString()}`, sizes.name, INK.word, { edge: 'shadow' }),
-        row.gain.word !== null && words(row.gain.word, sizes.name, INK.brassLit, { edge: 'shadow' }),
+        words(`+${row.total.toLocaleString()}`, sizes.name, INK.word, { edge: lineEdge() }),
+        row.gain.word !== null && words(row.gain.word, sizes.name, INK.brassLit, { edge: lineEdge() }),
         {
           width: LINE_ICON_PX,
           height: LINE_ICON_PX,
@@ -276,7 +280,7 @@ export class AcquiredFeed {
       alignY: 'center',
       padding: [4, 14, 4, 4],
       opacity: fade,
-      offset: [slide, 0],
+      offset: [fromSide(slide), 0],
       picture: {
         key: 'acquired band',
         source: {

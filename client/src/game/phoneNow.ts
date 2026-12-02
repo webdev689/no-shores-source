@@ -13,6 +13,7 @@ import { keepCamera, phoneChosen, pinchCamera } from './phoneChoices.ts';
 import { type PhoneNow, PhoneControls } from './phoneControls.ts';
 import { PLAYED } from '../cinema/screen.ts';
 import { LEGEND_PLAYED } from '../heldmap/mapLegend.ts';
+import { QUIET_LINK } from '../network/roomConnection.ts';
 import { FLORA_PLAYED } from '../nature/floraPictures.ts';
 import { PHONE, phoneAsked, phoneFrame, THUMB } from '../player/phone.ts';
 import { phoneSafe } from '../player/phoneLayout.ts';
@@ -125,7 +126,7 @@ export function startPhone(canvas: HTMLCanvasElement, stack: Stack, input: Input
         holdTouchesOn(canvas, (held = PHONE.on));
         playsAsPhone(PHONE.on);
       }
-      PLAYED.byPhone = FLORA_PLAYED.byPhone = LEGEND_PLAYED.byPhone = PHONE.on;
+      PLAYED.byPhone = FLORA_PLAYED.byPhone = LEGEND_PLAYED.byPhone = QUIET_LINK.watched = PHONE.on;
       PLAYED.keep = PHONE.on && !PHONE.upright ? promptKeep(PHONE.width, PHONE.height, PHONE.left) : null;
     },
     before(): void {
