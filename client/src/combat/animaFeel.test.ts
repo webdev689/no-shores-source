@@ -85,23 +85,6 @@ test("while the Sunwell is out a warm pool of its light lies at its caster's fee
   assert.ok(lightOf(marks, { look: BLAZE, near: [3, 2, 0], within: 1 }) > 0.5, 'a pool a metre and more across');
 });
 
-test("through the caster's own eyes a faint gold edge shows from the sun's side while they are Linked", () => {
-  const screen = (linked: number, firstPerson: boolean) => {
-    const looks = looksOf();
-    looks.marks(fightOf({ spells: withSpells(sunwell(300)), own: { ...NONE, linked } }), OWN_EYE, 0, 3, null, {
-      ...FIRST,
-      firstPerson,
-    });
-    return looks.screen;
-  };
-  const linked = screen(60, true);
-  assert.equal(linked.look, BLAZE);
-  assert.ok(linked.edge >= 0.15 && linked.edge < 0.25, `faint, under the release's, yet seen: ${linked.edge}`);
-  assert.equal(linked.top, true, "the top's alone, where the sun rides");
-  assert.equal(screen(0, true).edge, 0, 'none unless Linked');
-  assert.equal(screen(60, false).edge, 0, 'none in third person, where the sun is seen');
-});
-
 test('the shaft from the sky holds 12 frames, thinning as it goes', () => {
   const lands = new Lands();
   lands.add('pillar', [0, -4, 14], 1, 0, { to: [0, -4, 0], size: 1.6 });

@@ -42,8 +42,6 @@ const PUSH_STEPS = [
 ] as const;
 /** The view's small shake at each frame after the release: a nod of the look, either way and dying (radians). */
 const SHAKE_STEPS = [0.006, -0.005, 0.004, -0.003, 0.0025, -0.002, 0.0015, -0.001, 0.0005, -0.0005] as const;
-/** Through the caster's own eyes, Linked by their own Sunwell, a faint gold edge from the sun's side: the top's. */
-const SUN_EDGE = 0.18;
 const FRAME_S = 1 / 60;
 
 /** The Anima a spell is, if it is one. */
@@ -56,19 +54,16 @@ export function sunAbove(well: Point, aim: number): Point {
 }
 
 /** The caster's own screen this frame: the element its edge frame is in (none for none), that frame's opacity (0 to
- *  0.25) and whether it is the top's alone, the view's push in (a share of its zoom), and its shake (the look nodded
- *  down, radians). */
+ *  0.25), the view's push in (a share of its zoom), and its shake (the look nodded down, radians). */
 export interface AnimaScreen {
   readonly look: GlowLook;
   readonly edge: number;
   readonly push: number;
   readonly shake: number;
-  readonly top?: boolean;
 }
 /** A screen no Anima takes. */
 export const QUIET: AnimaScreen = { look: 0, edge: 0, push: 0, shake: 0 };
 /** The caster's screen while their own Sunwell Links them, through their own eyes. */
-const SUN_LINKED: AnimaScreen = { look: BLAZE, edge: SUN_EDGE, push: 0, shake: 0, top: true };
 
 /** The caster's screen `seconds` after their own release in `look`. */
 export function animaScreen(look: GlowLook, seconds: number): AnimaScreen {
@@ -104,8 +99,8 @@ export class AnimaMoments {
   screen: AnimaScreen = QUIET;
 
   /** Lays one frame's sigils: the player's own charging at `ownFeet` from `sent`, the cast they last sent, and every
-   *  release's flaring and fading; through their own eyes, Linked by their own Sunwell (`sunLinked`), its gold edge. */
-  frame(frame: Frame, sent: { readonly spell: number } | null, ownFeet: Point | null, sunLinked = false): void {
+   *  release's flaring and fading. */
+  frame(frame: Frame, sent: { readonly spell: number } | null, ownFeet: Point | null): void {
     const anima = sent && sent !== this.sent ? animaOf(sent.spell) : null;
     this.sent = sent;
     if (anima) this.charging = { ...anima, from: frame.clock };
@@ -123,7 +118,7 @@ export class AnimaMoments {
     });
     for (const [caster, when] of this.released) if (frame.clock - when > ONE_RELEASE_S) this.released.delete(caster);
     const released = this.own ? animaScreen(this.own.look, frame.clock - this.own.from) : QUIET;
-    this.screen = released === QUIET && sunLinked && frame.firstPerson ? SUN_LINKED : released;
+    this.screen = released;
   }
 
   /** Marks an Anima `spell` released by `caster`, whose figure stands at `feet` aiming along `aim`: once a cast, its
@@ -165,8 +160,8 @@ export function showAnimaEdge(screen: AnimaScreen): void {
   edgeShown = screen;
 }
 
-/** The edge frame as it was last shown: hard bands 8 pixels each round the view's edge (along its top alone for a
- *  `top` screen), the element's light outside its body, at the screen's opacity; none when it has none. */
+/** The edge frame as it was last shown: hard bands 8 pixels each round the view's edge, the element's light outside
+ *  its body, at the screen's opacity; none when it has none. */
 export function animaEdgeNode(screen: AnimaScreen = edgeShown): Node | null {
   if (!screen.look || screen.edge <= 0) return null;
   const ramp = GLOW_RAMPS[screen.look];
@@ -180,16 +175,13 @@ export function animaEdgeNode(screen: AnimaScreen = edgeShown): Node | null {
       const pen = { ui, box, scale, clip, fade };
       bands.forEach((colour, index) => {
         const step = 8 * scale;
-        // Along the top alone, each band runs the view's whole width.
-        const aside = screen.top ? 0 : index * step;
         const inner = {
-          x: box.x + aside,
+          x: box.x + index * step,
           y: box.y + index * step,
-          width: box.width - 2 * aside,
+          width: box.width - 2 * index * step,
           height: box.height - 2 * index * step,
         };
         paintBox(pen, { ...inner, height: step }, colour);
-        if (screen.top) return;
         paintBox(pen, { ...inner, y: inner.y + inner.height - step, height: step }, colour);
         paintBox(pen, { ...inner, y: inner.y + step, width: step, height: inner.height - 2 * step }, colour);
         paintBox(

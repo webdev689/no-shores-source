@@ -217,9 +217,7 @@ Each Anima shows in first person from the forge's own first-person pictures ([[A
   along the look.
 - **Near the eye.** A crack's star and sparks and a Cosmic kill's stars within 6 m are drawn at four tenths of their
   size, so none crosses the whole view.
-- **The Sunwell's own.** While the player's own Sunwell Links them, a faint gold edge (18% opacity, two 8-pixel bands
-  of Blaze's light and body) runs along the top of the view, the sun's side, and a warm pool of its light lies at their
-  feet.
+- **The Sunwell's own.** While the player's own Sunwell is out, a warm pool of its light lies at their feet.
 - **The call to the sun.** The Sunwell's cast raises both casting hands into fire pouring down onto them (the cast's
   second and third records), holds them there and lowers them, over the cast's half second; the sun's shaft falls a
   little ahead, where the sun will ride, and its ring lies round the player on the ground.
