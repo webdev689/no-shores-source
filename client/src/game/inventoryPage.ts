@@ -233,7 +233,9 @@ export function shelvesNode(
 
 /** The inventory page, `shelf` the one shown; `choose` shows another. */
 export function inventoryPage(context: MenuContext, shelf: string, choose: (shelf: string) => void): Node {
-  const { gear, sizes } = context;
+  const { gear, sizes, room } = context;
+  // As many cells across as the room holds, on a phone's narrow view fewer than a row's ten or the vestiges' five.
+  const fits = Math.max(1, Math.floor((room.width + 6) / (CELL_TILE + 6)));
   const inventory = inventoryPageOf(gear);
   const currencies: Node[] = [
     ...inventory.currencies.map((each) =>
@@ -260,15 +262,15 @@ export function inventoryPage(context: MenuContext, shelf: string, choose: (shel
       {
         direction: 'column',
         children: [
-          countedHeading('Vestiges', `${vestiges.held}/${vestiges.most}`, sizes.name, 344),
+          countedHeading('Vestiges', `${vestiges.held}/${vestiges.most}`, sizes.name, Math.min(344, room.width)),
           gridNode(
             vestiges.cells.map((cell) => (cell.glyph === 'empty' ? vacantNode(true) : cellNode(context, cell))),
-            5,
+            Math.min(5, fits),
           ),
         ],
       },
       tabs,
-      gridNode(shown, SHELF_ROW),
+      gridNode(shown, Math.min(SHELF_ROW, fits)),
     ],
   };
 }

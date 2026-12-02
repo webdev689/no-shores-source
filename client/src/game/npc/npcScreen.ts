@@ -299,8 +299,9 @@ function offerNode(
   }
   const tile = questTileNode(offered.quest, offered.offer, text > 1 ? 104 : 76);
   const gap = text > 1 ? 28 : 18;
-  // Pages laid for the column's whole width (the vault's, the mail's, the Harbourmaster's) stand under the card.
-  if (narrow || kind === 'vault' || kind === 'mail' || kind === 'harbourmaster')
+  // Pages laid for the column's whole width (the vault's, the mail's, the Harbourmaster's) stand under the card, as
+  // every page does on a phone held sideways, whose wares have no room beside it.
+  if (narrow || context.room.height < 320 || kind === 'vault' || kind === 'mail' || kind === 'harbourmaster')
     return {
       tile: null,
       rows: [

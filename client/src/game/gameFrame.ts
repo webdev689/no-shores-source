@@ -8,6 +8,7 @@ import { PHONE } from '../player/phone.ts';
 import { continueDialogue, dialogueWaits, speaking } from '../speech/dialogue.ts';
 import { DUNGEON_MAP } from './dungeonMap/dungeonMap.ts';
 import type { HelmMap } from './helmMap.ts';
+import { fingersOnMaps } from './mapFingers.ts';
 import { dungeonHeardAt } from './audio/ambience/dungeonHeard.ts';
 import { BossMoments, clearedFights } from './bossMoments.ts';
 import { musiciansOf } from './audio/music/band.ts';
@@ -100,6 +101,13 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
   let [last, clock, late] = [performance.now(), 0, 0];
   /** Whether the view was in the player's eyes before the land's held map took it there; null while it has not. */
   let eyesBeforeMap: boolean | null = null;
+  fingersOnMaps(
+    canvas,
+    () => playing.helmMap.held,
+    () => playing.flow.mode === 'foot',
+    (x, y) => ui.takes(x, y),
+    stack,
+  );
 
   /** The drawers that stand on the open landmass this frame (`standingDrawers`); none of its own in a passage's
    *  hollow, which stands alone. */
@@ -244,13 +252,15 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       scene.keepClose([body.x, body.y], parts.closeSource, () => undefined);
       scene.keepMiddle([body.x, body.y], parts.closeSource);
     }
-    const viewport = { width: canvas.clientWidth, height: canvas.clientHeight };
+    // On a phone held upright the held map stands across the view, over the thumb stick (`stageOf`).
+    const viewport = { width: canvas.clientWidth, height: canvas.clientHeight, upright: PHONE.on && PHONE.upright };
     const mapDraw = helmMap.footFrame(seconds, {
       free: !paused && !here.fallen,
       viewport,
       dpr: canvas.width / Math.max(1, canvas.clientWidth),
       hands: walker.you.dress.outfit.armour.gauntlets ?? null,
-      eyes: walker.inFirstPerson,
+      // A phone keeps its camera behind the player, so its map is raised without waiting for the player's eyes.
+      eyes: walker.inFirstPerson || PHONE.on,
       at: [body.x, body.y],
       heading: walker.player.yaw,
       lit: (glyph) => keeperLit(here.gear?.gear ?? null, glyph, (counter) => playing.quests.wants(counter)),

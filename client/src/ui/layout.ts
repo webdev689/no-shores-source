@@ -26,6 +26,9 @@ interface Item {
 export interface LayoutContext {
   readonly face: Face;
   readonly scrollOf?: (id: string) => number;
+  /** On a phone, the least a press or a field stands across and down, CSS px, so a thumb can tap it; none unless
+   *  said. */
+  readonly thumbs?: number;
 }
 
 /** A node's padding on each side: top, right, bottom and left. */
@@ -36,11 +39,27 @@ export const sidesOf = (padding: Padding | undefined): readonly [number, number,
   return padding;
 };
 
-function build(node: Node): Item {
+function build(given: Node, thumbs: number): Item {
+  const node = thumbs > 0 && (given.press || given.field || given.focusable) ? thumbed(given, thumbs) : given;
   const kids: Item[] = [];
   const floats: Item[] = [];
-  for (const child of node.children ?? NONE) if (child) (child.float ? floats : kids).push(build(child));
+  for (const child of node.children ?? NONE) if (child) (child.float ? floats : kids).push(build(child, thumbs));
   return { node, kids, floats, pad: sidesOf(node.padding), w: 0, h: 0, least: 0, x: 0, y: 0, lines: NONE, content: 0 };
+}
+/** Whether a side sized `size` may grow to a thumb's least `thumbs`: fitted to its content, or a number under it. */
+const fitted = (size: Node['width'], thumbs: number) =>
+  size === undefined || size === 'fit' || (typeof size === 'number' && size < thumbs);
+
+/** A press or field at least `thumbs` across and down, what it holds in its middle on a side that grew. */
+function thumbed(node: Node, thumbs: number): Node {
+  const [across, down] = [fitted(node.width, thumbs), fitted(node.height, thumbs)];
+  return {
+    ...node,
+    minWidth: Math.max(node.minWidth ?? 0, thumbs),
+    minHeight: Math.max(node.minHeight ?? 0, thumbs),
+    alignX: node.alignX ?? (across ? 'center' : undefined),
+    alignY: node.alignY ?? (down ? 'center' : undefined),
+  };
 }
 
 const NONE: readonly never[] = [];
@@ -488,7 +507,7 @@ function place(
 /** Lays `root` out in `view` (CSS pixels): the root takes the view's room if it grows, else its own. Answers every
  *  node in drawing order, the lowest `z` first and, at one `z`, parents before children. */
 export function layout(root: Node, view: Box, context: LayoutContext): Laid[] {
-  const item = build(root);
+  const item = build(root, context.thumbs ?? 0);
   fitWidths(context.face, item);
   crossSize(item, view.width, 'w', true);
   shareWidths(item, view);

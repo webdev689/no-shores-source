@@ -1,0 +1,143 @@
+// A phone's fingers on a held map: one drags it and, lifted where it went down, taps as a click does; two pinch it
+// closer or farther about their middle. On land the land's map takes every finger while it is up, ahead of the touch
+// controls, so no thumb lands on the stick under it; at sea the map's one finger stays the sea's (`seaPointer.ts`) and
+// only a second finger is taken here, for the pinch. The dungeon's map hears its own (`dungeonMap/mapPointer.ts`).
+import type { HeldMap } from '../heldmap/heldMap.ts';
+import { stageOf } from '../heldmap/heldMapLaw.ts';
+import { PHONE } from '../player/phone.ts';
+import { inStickZone } from '../player/touch.ts';
+import type { Child } from '../ui/node.ts';
+import type { Stack } from '../ui/stack.ts';
+import type { Interface } from '../ui/ui.ts';
+import { pressNode } from './gearNodes.ts';
+
+/** The press that shows or hides the held map's legend on a phone, which has no key for it. */
+export const LEGEND_PRESS = 'map-legend';
+
+/** A pinch: the fingers down, each where it is now. */
+export class Pinch {
+  private readonly spots = new Map<number, { x: number; y: number }>();
+
+  get count(): number {
+    return this.spots.size;
+  }
+
+  /** Whether finger `id` went down on the map and is down still. */
+  has(id: number): boolean {
+    return this.spots.has(id);
+  }
+
+  down(id: number, x: number, y: number): void {
+    this.spots.set(id, { x, y });
+  }
+
+  up(id: number): void {
+    this.spots.delete(id);
+  }
+
+  /** Finger `id` moved to `x`, `y`: with two down, how many times further apart they are now (over 1 nearer), and
+   *  their middle; null with one. */
+  move(id: number, x: number, y: number): { readonly factor: number; readonly x: number; readonly y: number } | null {
+    const before = this.spots.get(id);
+    if (!before) return null;
+    this.spots.set(id, { x, y });
+    const other = [...this.spots].find(([key]) => key !== id)?.[1];
+    if (!other || this.spots.size !== 2) return null;
+    const apart = Math.hypot(before.x - other.x, before.y - other.y);
+    const factor = apart > 0 ? Math.hypot(x - other.x, y - other.y) / apart : 1;
+    return { factor, x: (x + other.x) / 2, y: (y + other.y) / 2 };
+  }
+}
+
+/** A pinch's `factor` as the wheel's pixels the held map zooms by (`wheelFactor`'s inverse, its pixels mode). */
+export const pinchPixels = (factor: number): number => -Math.log(factor) / 0.0012;
+
+/** Hears a phone's fingers on `canvas` for the held map `map` while it is up; `onLand` says the land's, whose every
+ *  finger is the map's but one landing on the drawn interface (`over`, the page's CSS pixels): its buttons, the Map
+ *  button that lowers it and the legend's press among them, which `stack` stands. */
+export function fingersOnMaps(
+  canvas: HTMLCanvasElement,
+  map: () => HeldMap | null,
+  onLand: () => boolean,
+  over: (x: number, y: number) => boolean,
+  stack: Stack,
+): void {
+  stack.add(legendLayer(() => (onLand() ? map() : null)));
+  const pinch = new Pinch();
+  /** Whether the fingers down now pinched since the first landed: no finger of theirs pans or taps after. */
+  let pinched = false;
+  const up = (event: PointerEvent) => (PHONE.on && event.pointerType === 'touch' ? map() : null);
+  /** Whether the event is the map's alone: nothing behind it hears it. */
+  const take = (event: PointerEvent) => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  };
+  const heard = { capture: true, passive: false } as const;
+  canvas.addEventListener(
+    'pointerdown',
+    (event) => {
+      const held = up(event);
+      if (!held?.shown || over(event.offsetX, event.offsetY)) return;
+      // At sea the stick steers under the map: its thumb is never one of the map's fingers.
+      if (!onLand() && inStickZone(event.offsetX, event.offsetY, canvas.clientWidth, canvas.clientHeight)) return;
+      pinch.down(event.pointerId, event.offsetX, event.offsetY);
+      // A second finger ends the first's drag, so neither a pan nor a tap comes of the pinch.
+      if (pinch.count > 1) [pinched] = [true, held.pointerCancel()];
+      else if (onLand()) held.pointerDown(event.offsetX, event.offsetY);
+      if (pinch.count > 1 || onLand()) take(event);
+    },
+    heard,
+  );
+  canvas.addEventListener(
+    'pointermove',
+    (event) => {
+      const held = up(event);
+      if (!held?.shown || !pinch.has(event.pointerId)) return;
+      const pinched = pinch.move(event.pointerId, event.offsetX, event.offsetY);
+      if (pinched) held.wheel(pinched.x, pinched.y, pinchPixels(pinched.factor), 0);
+      else if (onLand() && !pinched) held.pointerMove(event.offsetX, event.offsetY);
+      if (pinch.count > 1 || onLand()) take(event);
+    },
+    heard,
+  );
+  for (const name of ['pointerup', 'pointercancel'] as const)
+    canvas.addEventListener(
+      name,
+      (event) => {
+        // A finger that went down before the map rose is the touch controls' still, so they hear it let go.
+        if (!pinch.has(event.pointerId)) return;
+        const held = up(event);
+        const many = pinch.count > 1;
+        const tapped = !pinched;
+        pinch.up(event.pointerId);
+        if (pinch.count === 0) pinched = false;
+        if (!held?.shown) return;
+        if (onLand() && tapped && name === 'pointerup') held.pointerUp(event.offsetX, event.offsetY);
+        if (many || onLand()) take(event);
+      },
+      heard,
+    );
+}
+
+/** On a phone, a press under the land's held map `map` (null while none is up) that shows or hides its legend, which
+ *  on a phone's small parchment covers most of the map. */
+export function legendLayer(map: () => HeldMap | null): (ui: Interface) => Child {
+  return (ui) => {
+    const held = map();
+    if (!PHONE.on || !held?.shown) return null;
+    if (ui.clicked(LEGEND_PRESS)) held.legend.toggle();
+    // The map's parchment in the page's CSS pixels, as the map lays it; the interface's own pixels are `inward` more.
+    const { ink } = stageOf({
+      width: ui.size.width / ui.inward,
+      height: ui.size.height / ui.inward,
+      upright: PHONE.upright,
+    });
+    const [x, y] = [(ink.x + ink.width) * ui.inward, (ink.y + ink.height) * ui.inward + 12];
+    const said = held.legend.shown ? 'Hide the legend' : 'Legend';
+    // Floated to the screen alone, so nothing round it takes the pointer from the map.
+    return {
+      ...pressNode(LEGEND_PRESS, said, 'button', '', 1),
+      float: { to: 'screen', anchor: [1, 0], x, y, kept: true },
+    };
+  };
+}

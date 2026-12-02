@@ -3,7 +3,9 @@ import { test } from 'node:test';
 import cast from '../../../content/story/cast.json' with { type: 'json' };
 import { TONES } from '../plus/tones.ts';
 import { Stack } from '../ui/stack.ts';
-import { byId, fakeInterface, laidOf, nodesOf, wordsOf } from '../ui/uiForTests.ts';
+import { FAKE_FACE, byId, fakeInterface, laidOf, nodesOf, phoneMisfits, wordsOf } from '../ui/uiForTests.ts';
+import { layout } from '../ui/layout.ts';
+import { repliesNode } from './replies.ts';
 import type { Node } from '../ui/node.ts';
 import { castOf } from './cast.ts';
 import { DialogueBox, continueDialogue, dialogueNode, dialogueWaits, speaking, typedSpans } from './dialogue.ts';
@@ -186,4 +188,25 @@ test('a voice from nowhere waits too, its prompt under its words and as faint as
   );
   box.remove();
   assert.equal(dialogueWaits(), false, 'a box taken away holds no press');
+});
+
+test("on a phone held sideways the box and its replies stand whole at the view's foot, each reply a thumb's", () => {
+  const [width, height] = [844, 390];
+  const said = typedSpans(
+    'You there, the one the stranger brought in. You can’t walk about unarmed. Take a blade.',
+    '',
+  );
+  const replies = repliesNode(
+    ['Who are you?', 'Where is the rack?', 'I can look after myself.'].map((say) => ({ say, asked: false })),
+    0,
+  );
+  const root = {
+    width: 'grow',
+    height: 'grow',
+    children: [dialogueNode('Kael', said, width, null, null, replies, true)],
+  };
+  const laid = layout(root as Node, { x: 0, y: 0, width, height }, { face: FAKE_FACE, thumbs: 44 });
+  assert.deepEqual(phoneMisfits(laid, width, height), []);
+  const box = laid.find((each) => each.node.role === 'window')?.box;
+  assert.equal(box && box.y + box.height, height - 8);
 });

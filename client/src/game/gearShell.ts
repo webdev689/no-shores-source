@@ -144,6 +144,9 @@ export function bannerNode(
     id: 'gear-banner',
     width: 'grow',
     height: BANNER_HEIGHT,
+    // Its emblem is as wide as the banner was last laid: clipped, the banner can narrow (a phone's inspect window)
+    // and the emblem follows it the next frame.
+    clip: true,
     children: [
       {
         ...(cells >= SIGN_CELLS
@@ -189,6 +192,17 @@ export function bannerNode(
   };
 }
 
+/** The most a hint stands across on a phone's narrow view, its words wrapping, so the presses keep beside it. */
+const HINT_MOST = 170;
+const narrowHint = (hint: Child): Child =>
+  hint && {
+    ...hint,
+    maxWidth: HINT_MOST,
+    children: hint.children?.map((part) =>
+      part && part.text ? { ...part, text: { ...part.text, wrap: true } } : part,
+    ),
+  };
+
 /** The footer: the room's answer to the last press in its colour, what the presses and keys do, and at its right what
  *  may be done. */
 export function footerNode(
@@ -212,7 +226,10 @@ export function footerNode(
         wrap: true,
         // Each hint a child of this row itself: a wrapping row inside a wrapping one would hold its one-line width, so
         // on a phone the hints would run past the window's edge rather than wrap.
-        children: [answer !== '' && words(answer, 1, colour), ...(hintsNode(hints, sizes.label).children ?? [])],
+        children: [
+          answer !== '' && words(answer, 1, colour),
+          ...(hintsNode(hints, sizes.label).children ?? []).map((hint) => (sizes.narrow ? narrowHint(hint) : hint)),
+        ],
       },
       // Too many to stand on one line (an item's page on a narrow screen), the presses wrap.
       { gap: 8, alignY: 'center', alignX: 'end', wrap: true, children: actions },
@@ -259,6 +276,18 @@ export function screenNode(
       ],
     },
   ];
+}
+
+/** A station's name, where the tabs stand, in brass capitals spaced wide (on a phone's narrow view, less wide). */
+export function stationHead(station: string, view: { readonly width: number }): Node {
+  const tracking = view.width < PHONE_VIEW.width ? 1 : 3;
+  return {
+    width: 'grow',
+    height: 48,
+    alignX: 'center',
+    alignY: 'center',
+    children: [words(station.toUpperCase(), 2, INK.brassLit, { tracking })],
+  };
 }
 
 /** The top line: the tabs or a station's name, and the account's mark at its right. */

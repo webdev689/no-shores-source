@@ -14,6 +14,8 @@ import { CONTROL_GROUPS, type Cell, type ControlGroup, type Row, boundWord, cell
 import { footer, header, hudPress, keycap, ruleUnder, said } from './hudParts.ts';
 import { DIM } from './hudPieces.ts';
 import { REBINDING, type Rebinding } from './rebinding.ts';
+import { touchColumns } from './touchSheet.ts';
+import { PHONE } from '../player/phone.ts';
 
 /** Its depth over the other layers: over the menu's hover card and holds, under the screen's keyboard. */
 const DEPTH = 80;
@@ -221,9 +223,10 @@ export class ControlsSheet {
               scroll: true,
               gap: GAP * size,
               padding: [14 * size, 22 * size, 18 * size, 22 * size],
-              children: bindingColumns(ui, this.rebinding, size, room),
+              // A phone binds nothing: it shows its touches.
+              children: PHONE.on ? touchColumns(size, room) : bindingColumns(ui, this.rebinding, size, room),
             },
-            {
+            !PHONE.on && {
               width: 'grow',
               padding: [8 * size, 22 * size, 10 * size, 22 * size],
               alignY: 'center',

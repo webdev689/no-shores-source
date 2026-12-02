@@ -65,3 +65,24 @@ export const wordsIn = (node: Child): string[] =>
 
 /** The node of a tree as built with `id`. */
 export const byId = (node: Child, id: string): Node | undefined => nodesOf(node).find((each) => each.id === id);
+
+/** What a phone gets wrong in `laid` over a view `width` by `height`: a press less than `thumbs` across or down, or
+ *  anything shown past the view's edges outside a list that scrolls. Each named by its id or its words. */
+export function phoneMisfits(laid: readonly Laid[], width: number, height: number, thumbs = 44): string[] {
+  const scrolled = (each: Laid | null): boolean => (each ? Boolean(each.node.scroll) || scrolled(each.parent) : false);
+  const named = (each: Laid) => each.node.id ?? wordsOf([each])[0] ?? '(unnamed)';
+  const found: string[] = [];
+  for (const each of laid) {
+    const { x, y, width: across, height: down } = each.box;
+    if (across <= 0 || down <= 0) continue;
+    const press = Boolean((each.node.press || each.node.field || each.node.focusable) && each.node.id);
+    if (press && !each.node.disabled && (across < thumbs || down < thumbs))
+      found.push(`${named(each)} is ${across} by ${down}`);
+    const shown = press || each.node.text || each.node.picture || each.node.fill || each.node.role;
+    // A list scrolls up and down, so what stands past the view's foot is reached; past its sides it is not.
+    const sideways = x < -0.5 || x + across > width + 0.5;
+    const past = sideways || (!scrolled(each.parent) && (y < -0.5 || y + down > height + 0.5));
+    if (shown && past) found.push(`${named(each)} stands past the view`);
+  }
+  return found;
+}

@@ -5,6 +5,9 @@
 /** The shorter side of a view, CSS px, under which a finger plays as on a phone. */
 export const PHONE_SIDE = 600;
 
+/** The least a thing a thumb taps stands across and down on a phone, CSS px. */
+export const THUMB = 44;
+
 /** What the address asks of the phone's controls: on, off, or as the screen says. */
 export function phoneAsked(search: string): boolean | null {
   const asked = new URLSearchParams(search).get('phone');

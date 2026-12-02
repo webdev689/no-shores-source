@@ -84,6 +84,18 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   details), its lift pressing nothing; a tapped thing keeps its card shown. On a phone's view (under 600 px wide or
   480 tall, `PHONE_VIEW`) the menu stands 8 px from the edges, its tabs in two rows of four, the banner's Aurem under
   its words (no banner held sideways), the Character page's columns one over another and the Guild page one column.
+- **A thumb's presses** (`LayoutContext.thumbs`, `Interface.thumbs`). On a phone every press and field is laid at
+  least 44 px across and down (`THUMB`), its content in its middle on a side that grew; the PC lays them as sized.
+  Each window is laid so nothing stands past a phone's view upright, small or sideways: a list scrolls up and down,
+  never across, so a page too wide for a phone stacks or wraps (the Inventory's cells, Settings' rows, the Art's
+  screen, a keeper's offer, the Guild's founding, details and banner editor, the Vault's sides, the dialogue box held
+  sideways at the view's foot).
+- **The controls sheet and Settings' Controls** show the phone's touches in their groups, binding nothing.
+- **The held maps** (`mapFingers.ts`). On a phone the land's map rises at once (the camera never reaches the eyes),
+  upright across the view and over the stick's zone (`stageOf`'s `upright`). On land every finger off the interface
+  is the map's: one drags it and, lifted where it landed, picks as a click; two pinch it about their middle. At sea
+  only a second finger is taken, for the pinch. The dungeon's map pinches the same way. A press under the map shows or
+  hides its legend.
 
 - **On the go** (`ui/page.ts`, `roomConnection.ts`). While the game plays as a phone the page keeps the screen awake
   while it shows, and asks once, at a touch, for full screen where the browser grants it (an iPhone's way is the home
