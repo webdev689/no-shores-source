@@ -6,7 +6,7 @@ import { announce } from './announce.ts';
 import { DOUBLE, edited, emptyField, type FieldState, keyed, placeInLaid, typed, wordAt } from './field.ts';
 import { ARROWS, inside, modalOf, reachable, scrollToShow, stepped, toward } from './focus.ts';
 import { Fingers } from './fingers.ts';
-import { hitAt, keptIn, pressedOutside, scrolledAt, targetAt } from './hit.ts';
+import { hitAt, indexLaid, keptIn, pressedOutside, scrolledAt, targetAt } from './hit.ts';
 import { layout } from './layout.ts';
 import type { Laid, Node } from './node.ts';
 import { PadCursor } from './padCursor.ts';
@@ -312,18 +312,7 @@ export class Interface {
       fieldScroll: this.fieldScroll,
     });
     this.laid = laid;
-    const born = new Map<string, number>();
-    const byId = new Map<string, Laid>();
-    const secrets = new Set<string>();
-    for (const each of laid) {
-      const id = each.node.id;
-      if (!id) continue;
-      if (!byId.has(id)) byId.set(id, each);
-      born.set(id, this.born.get(id) ?? this.clock);
-      if (each.node.field?.secret) secrets.add(id);
-      if (each.node.scroll)
-        this.scrolls.set(id, Math.max(0, Math.min(this.scrolls.get(id) ?? 0, each.content - each.box.height)));
-    }
+    const { born, byId, secrets } = indexLaid(laid, this.born, this.clock, this.scrolls);
     [this.born, this.byId] = [born, byId];
     this.forgetGone(secrets);
     const modal = modalOf(laid);
