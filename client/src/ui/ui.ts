@@ -471,7 +471,6 @@ export class Interface {
   }
 
   /** The place in field `laid`'s words nearest `x`, as its words are drawn: stars for a hidden one. */
-  /** The place in field `laid`'s words nearest `x`, as its words are drawn: stars for a hidden one. */
   private placeAt(laid: Laid, x: number): number {
     const id = laid.node.id ?? '';
     const units = x + (this.fieldScroll.get(id) ?? 0);

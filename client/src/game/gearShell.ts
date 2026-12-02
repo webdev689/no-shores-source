@@ -192,8 +192,6 @@ export function bannerNode(
   };
 }
 
-/** The footer: the room's answer to the last press in its colour, what the presses and keys do, and at its right what
- *  may be done. */
 /** The most a hint stands across on a phone's narrow view, its words wrapping, so the presses keep beside it. */
 const HINT_MOST = 170;
 const narrowHint = (hint: Child): Child =>
@@ -205,6 +203,8 @@ const narrowHint = (hint: Child): Child =>
     ),
   };
 
+/** The footer: the room's answer to the last press in its colour, what the presses and keys do, and at its right what
+ *  may be done. */
 export function footerNode(
   answer: string,
   colour: string,
@@ -278,7 +278,6 @@ export function screenNode(
   ];
 }
 
-/** The top line: the tabs or a station's name, and the account's mark at its right. */
 /** A station's name, where the tabs stand, in brass capitals spaced wide (on a phone's narrow view, less wide). */
 export function stationHead(station: string, view: { readonly width: number }): Node {
   const tracking = view.width < PHONE_VIEW.width ? 1 : 3;
@@ -291,6 +290,7 @@ export function stationHead(station: string, view: { readonly width: number }): 
   };
 }
 
+/** The top line: the tabs or a station's name, and the account's mark at its right. */
 export function topNode(left: Node, mark: Node): Node {
   return { id: 'gear-top', width: 'grow', padding: [0, 18], gap: 12, alignY: 'center', children: [left, mark] };
 }

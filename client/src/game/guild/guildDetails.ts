@@ -228,7 +228,8 @@ export function foundNode(
       width: 'grow',
       gap: 10,
       alignY: 'center',
-      wrap: true,
+      // On a phone's narrow page the presses go under the invite; a growing row that wraps always would.
+      wrap: stacked,
       children: [
         {
           width: 'grow',

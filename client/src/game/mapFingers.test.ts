@@ -221,3 +221,28 @@ test("on a phone a press under the held map shows or hides its legend; the PC's 
     PHONE.on = false;
   }
 });
+
+test("at sea a thumb on the stick under the map is never the map's, so a tap on the map stays the sea's", () => {
+  PHONE.on = true;
+  try {
+    const { map, asked } = heldMap();
+    const { canvas, behind } = canvasOf((each) =>
+      fingersOnMaps(
+        each,
+        () => map,
+        () => false,
+        () => false,
+        new Stack(),
+      ),
+    );
+    Object.assign(canvas, { clientWidth: 390, clientHeight: 844 });
+    canvas.dispatchEvent(pointer('pointerdown', 9, 60, 780));
+    canvas.dispatchEvent(pointer('pointerdown', 1, 200, 300));
+    canvas.dispatchEvent(pointer('pointerup', 1, 200, 300));
+    canvas.dispatchEvent(pointer('pointermove', 9, 70, 760));
+    assert.deepEqual(asked, [], 'no pinch, no press cancelled');
+    assert.deepEqual(behind, ['pointerdown 9', 'pointerdown 1', 'pointerup 1', 'pointermove 9']);
+  } finally {
+    PHONE.on = false;
+  }
+});

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { AccountLink, GuildFace, Roster } from '../../network/accounts.ts';
 import type { UiEvent } from '../../ui/ui.ts';
-import { fakeInterface, phoneMisfits } from '../../ui/uiForTests.ts';
+import { fakeInterface, phoneMisfits, wordsOf } from '../../ui/uiForTests.ts';
 import { Holds } from '../gearHold.ts';
 import { sizesOf } from '../gearNodes.ts';
 import { partId } from './bannerEditor.ts';
@@ -113,3 +113,12 @@ for (const [width, height] of [
     found.push(...founding.misfits().map((misfit) => `found: ${misfit}`));
     assert.deepEqual(found, []);
   });
+
+test("on the PC an invite's Join and Decline stand beside it, on its line", async () => {
+  const roster = await phoneGuild(1280, 720, null);
+  const [join, decline] = [roster.ui.boxOf('guild-join-TQMB'), roster.ui.boxOf('guild-decline-TQMB')];
+  const said = roster.ui.laid.find((each) => wordsOf([each])[0]?.startsWith('[TQMB]'))?.box;
+  assert.ok(join && decline && said);
+  assert.equal(join.y, decline.y);
+  assert.ok(join.y < said.y + said.height, "Join on the invite's own line");
+});

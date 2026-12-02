@@ -5,6 +5,7 @@
 import type { HeldMap } from '../heldmap/heldMap.ts';
 import { stageOf } from '../heldmap/heldMapLaw.ts';
 import { PHONE } from '../player/phone.ts';
+import { inStickZone } from '../player/touch.ts';
 import type { Child } from '../ui/node.ts';
 import type { Stack } from '../ui/stack.ts';
 import type { Interface } from '../ui/ui.ts';
@@ -77,6 +78,8 @@ export function fingersOnMaps(
     (event) => {
       const held = up(event);
       if (!held?.shown || over(event.offsetX, event.offsetY)) return;
+      // At sea the stick steers under the map: its thumb is never one of the map's fingers.
+      if (!onLand() && inStickZone(event.offsetX, event.offsetY, canvas.clientWidth, canvas.clientHeight)) return;
       pinch.down(event.pointerId, event.offsetX, event.offsetY);
       // A second finger ends the first's drag, so neither a pan nor a tap comes of the pinch.
       if (pinch.count > 1) [pinched] = [true, held.pointerCancel()];
