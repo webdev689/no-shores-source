@@ -63,6 +63,8 @@ export interface PhoneNow {
   readonly retry: boolean;
   /** The thing the use prompt offers, its point in the world and the shot it is seen through; null for none. */
   readonly use: { readonly shot: Shot; readonly at: readonly [number, number, number] } | null;
+  /** The control a lesson's step asks for (`TaskTracker.taught`), its drawn button ringed; null for none. */
+  readonly taught: Action | null;
 }
 
 export const NOTHING: PhoneNow = {
@@ -74,6 +76,7 @@ export const NOTHING: PhoneNow = {
   follow: false,
   retry: false,
   use: null,
+  taught: null,
 };
 
 /** A drawn button as last laid: its node's id, the control it presses, and whether a finger on it holds the control
@@ -127,6 +130,31 @@ function ringPicture(side: number): Picture {
         context.fill();
         context.lineWidth = line;
         context.strokeStyle = 'rgba(239,232,214,0.7)';
+        context.stroke();
+      },
+    },
+  };
+}
+
+/** How far a lesson's ring stands out from the button it rings, CSS pixels, and how often it breathes, seconds. */
+const TAUGHT_OUT = 7;
+const TAUGHT_BREATH_S = 1.4;
+
+/** A lesson's ring `side` across: a bright brass line with a soft glow, laid round the button a step asks for. */
+function taughtPicture(side: number): Picture {
+  return {
+    key: `phone taught ${side}`,
+    pixel: { width: side * 2, height: side * 2 },
+    source: {
+      draw: (context, width, height) => {
+        const line = Math.max(3, Math.round(width / 22));
+        context.beginPath();
+        context.arc(width / 2, height / 2, width / 2 - line * 1.5, 0, Math.PI * 2);
+        context.lineWidth = line * 3;
+        context.strokeStyle = 'rgba(232,196,120,0.25)';
+        context.stroke();
+        context.lineWidth = line;
+        context.strokeStyle = TONES.brassHi;
         context.stroke();
       },
     },
@@ -299,6 +327,28 @@ export class PhoneControls {
         children: [said('Follow next')],
       });
     if (where !== null) children.push(...this.top(width, height, where, press));
+    // The button a lesson asks for, ringed where it was laid last frame, breathing; the ring takes no finger.
+    const taught = laid.find((button) => button.action === now.taught);
+    const box = taught && ui.boxOf(taught.id);
+    if (box) {
+      const out = Math.round(TAUGHT_OUT * this.unit);
+      const side = Math.max(box.width, box.height) + out * 2;
+      const breath = 0.5 + 0.5 * Math.cos(((performance.now() / 1000) * Math.PI * 2) / TAUGHT_BREATH_S);
+      children.push({
+        id: 'phone:taught',
+        width: side,
+        height: side,
+        through: true,
+        opacity: 0.55 + 0.45 * breath,
+        picture: taughtPicture(side),
+        float: {
+          to: 'screen',
+          x: Math.round(box.x + box.width / 2 - side / 2),
+          y: Math.round(box.y + box.height / 2 - side / 2),
+          z: 3,
+        },
+      });
+    }
     // Not let through as a whole: its buttons take the fingers on them; the rest of it takes none, nor does the stick.
     return { width: 'grow', height: 'grow', children };
   }

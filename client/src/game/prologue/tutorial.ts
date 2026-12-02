@@ -12,7 +12,7 @@ import type { BindId } from '../../player/binds.ts';
 import { BINDS } from '../../player/input.ts';
 import { RUNNING } from '../../player/others.ts';
 import type { FighterView } from '../../rules/fighters.ts';
-import { askedKey } from '../controls.ts';
+import { askedKey, buttonAsked } from '../controls.ts';
 import { keysOf } from '../hints.ts';
 import type { Quest, Step } from '../tasks.ts';
 
@@ -116,7 +116,8 @@ type Learned = keyof typeof STEPS;
 function stepOf(learned: Learned, done: boolean): Step {
   const { text, keys, asks }: Taught = STEPS[learned];
   const shown = asks ? [askedKey(asks, true)] : keys ? keysOf(keys, BINDS.device, BINDS.now, true) : [];
-  return { text, ...(shown.length > 0 && { keys: shown.filter(Boolean) }), done };
+  const button = !done && keys ? buttonAsked(keys) : undefined;
+  return { text, ...(shown.length > 0 && { keys: shown.filter(Boolean) }), ...(button && { asks: button }), done };
 }
 
 /** Each stage's task and its steps. */

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { AudioHost } from './audioHost.ts';
-import { PageHost } from './pageHost.ts';
+import { PageHost, wakesSound } from './pageHost.ts';
 
 /** A page whose browser refuses its site data: reading either storage throws, as Chrome's "Don't allow sites to save
  *  data" makes it. */
@@ -83,4 +83,34 @@ test('once the game has stopped its sound is shut and the page sends its thread 
   audio.wake();
   assert.equal(shut, 1, 'a press after it wakes no sound again');
   assert.equal(audio.closed, true);
+});
+
+test("a phone's sound starts as a finger lifts, and wakes again as the page comes back", async () => {
+  const made = { state: 'suspended', resumed: 0 };
+  const audio = new AudioHost(
+    () => undefined,
+    () =>
+      ({
+        get state() {
+          return made.state;
+        },
+        currentTime: 0,
+        sampleRate: 48_000,
+        listener: {},
+        destination: {},
+        resume: async () => void ((made.state = 'running'), made.resumed++),
+        addEventListener: () => undefined,
+      }) as unknown as AudioContext,
+  );
+  assert.ok(wakesSound({ type: 'pointerup', pointerType: 'touch' }), "a finger's lift is the browser's gesture");
+  assert.ok(
+    !wakesSound({ type: 'pointerup', pointerType: 'mouse' }),
+    "a mouse's lift wakes nothing more on a computer",
+  );
+  audio.wake();
+  assert.equal(made.resumed, 1);
+  made.state = 'interrupted';
+  audio.back();
+  await Promise.resolve();
+  assert.equal(made.state, 'running', 'back from the pocket, the sound wakes without a press');
 });

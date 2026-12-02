@@ -298,3 +298,27 @@ test("a ship's place as the far map keeps it: the swell's rise and roll leave it
   assert.notDeepEqual(farPlace([1003, -500.2, 0.1], [heading, pitch, roll], 60), lies, 'sailed 3 m');
   assert.notDeepEqual(farPlace([1000.3, -500.2, 0.1], [heading + 0.05, pitch, roll], 60), lies, 'turned 3 degrees');
 });
+
+test('the maps are made full only while shadows are cast, and let go as they are turned off', () => {
+  const counting = countingGpu();
+  const sides: number[] = [];
+  const device = counting.gpu.device as unknown as { createTexture: (made: { size: number[] }) => unknown };
+  const make = device.createTexture;
+  device.createTexture = (made) => (sides.push(made.size[0] ?? 0), make(made));
+  const map = new ShadowMap(counting.gpu);
+  const live = counting.live();
+  map.update([0, 0, 10], 0, 10, AFTERNOON, false);
+  assert.deepEqual(sides, [1], 'off, as a phone starts, a texel a side alone');
+  map.update([0, 0, 10], 0, 10, AFTERNOON, true);
+  assert.deepEqual(sides, [1, SHADOW_SIZE], 'turned on, the full maps');
+  assert.equal(counting.live(), live, 'the texel let go for them');
+  const pipeline = { getBindGroupLayout: () => ({}) } as unknown as GPURenderPipeline;
+  const before = map.receiverGroup(pipeline);
+  assert.equal(map.receiverGroup(pipeline), before, 'a receiver keeps its group while the maps stand');
+  map.update([0, 0, 10], 0, 10, AFTERNOON, true);
+  assert.equal(sides.length, 2, 'made once');
+  map.update([0, 0, 10], 0, 10, AFTERNOON, false);
+  assert.deepEqual(sides, [1, SHADOW_SIZE, 1], 'turned off, let go again');
+  assert.notEqual(map.receiverGroup(pipeline), before, "and a receiver's group is made again of the maps now");
+  assert.equal(counting.live(), live);
+});

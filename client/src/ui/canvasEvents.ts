@@ -89,6 +89,9 @@ export class CanvasEvents implements PageEvents {
   /** The look the interface asked for, whether a mouse button is down over the canvas, and the look worn. */
   private asked = '';
   private pressing = false;
+  /** Whether the last press to go down on the canvas was a finger's, which a page hidden lets go (a mouse's is the
+   *  computer's own, kept as it was). */
+  private fingerDown = false;
   private worn = '';
 
   constructor(canvas: HTMLCanvasElement) {
@@ -135,6 +138,7 @@ export class CanvasEvents implements PageEvents {
           });
           // The gauntlet's press shows at once, with no frame of the game between.
           this.pressing = !touch;
+          this.fingerDown = touch;
           this.wear();
         }
       },
@@ -158,6 +162,16 @@ export class CanvasEvents implements PageEvents {
       },
       first,
     );
+    // A phone put away hides the page and may never send a finger's lift: what a finger held on the interface is let
+    // go.
+    if (typeof document !== 'undefined' && 'addEventListener' in document)
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden || !this.fingerDown) return;
+        this.fingerDown = false;
+        this.events.push({ kind: 'cancel' });
+        this.pressing = false;
+        this.wear();
+      });
     canvas.addEventListener('wheel', (event) => {
       if (!locked()) this.events.push({ kind: 'wheel', ...placed(event), dy: event.deltaY });
     });

@@ -2,7 +2,9 @@
 // step's keys as bound now on the keys or the pad played last, as the wreck's teaching names them; which steps are done
 // anywhere, so the compass points past them. A step is ticked in the tracker alone, never announced at the foot: the
 // lessons' steps come seconds apart. The rooms judge every step; this only shows.
-import type { Binds, Device } from '../../player/binds.ts';
+import type { BindId, Binds, Device } from '../../player/binds.ts';
+import { PHONE } from '../../player/phone.ts';
+import { buttonAsked } from '../controls.ts';
 import { keysOf } from '../hints.ts';
 import type { Goal } from './questBook.ts';
 
@@ -22,6 +24,9 @@ const LESSON_KEYS: Readonly<Record<string, string>> = {
   'sail:fire': 'aim|fire',
   'use:dye': 'character',
 };
+/** Where a phone does a lesson's act by other touches than the PC's controls name: the guns held, dragged to aim and
+ *  let go to fire. */
+const PHONE_LESSON_KEYS: Readonly<Record<string, string>> = { 'sail:fire': 'aim / Drag / fire' };
 
 /** The lesson's act a goal asks, `ride:gallop` and so on; none for a goal with no act. */
 const actOf = (goal: Goal): string | null => (goal.act ? `${goal.kind}:${goal.act}` : null);
@@ -29,8 +34,15 @@ const actOf = (goal: Goal): string | null => (goal.act ? `${goal.kind}:${goal.ac
 /** The keys a lesson's step is done with on `device` under `binds`, every key of each; none for any other goal. */
 export function lessonKeys(goal: Goal, device: Device, binds: Binds): string[] {
   const act = actOf(goal);
-  const names = act ? LESSON_KEYS[act] : undefined;
+  const names = act ? (PHONE.on && PHONE_LESSON_KEYS[act]) || LESSON_KEYS[act] : undefined;
   return names ? keysOf(names, device, binds, true) : [];
+}
+
+/** On a phone, the drawn button a lesson's step is done with, to be ringed (`buttonAsked`); none for any other. */
+export function lessonAsks(goal: Goal): BindId | undefined {
+  const act = actOf(goal);
+  const names = act ? LESSON_KEYS[act] : undefined;
+  return names ? buttonAsked(names) : undefined;
 }
 
 /** Whether a lesson's step is done wherever the player is, so nothing is pointed at for it: a riding act but riding

@@ -39,9 +39,23 @@ const median = (values: readonly number[]): number => {
   return sorted[Math.floor(sorted.length / 2)] ?? 0;
 };
 
+/** On a phone, the most device pixels a CSS pixel Auto starts the scene at, each way: a phone's screen of three to a
+ *  CSS pixel is drawn at two at first, its slighter GPU then raised by Auto where it keeps up. */
+const PHONE_START_RATIO = 2;
+
+/** The tier Auto starts at: the first on a computer; on a phone (`phone`) with `pixelRatio` device pixels a CSS
+ *  pixel, the largest whose scene is at most PHONE_START_RATIO of them each way. */
+export function autoStart(phone: boolean, pixelRatio: number): number {
+  if (!phone) return 0;
+  const share = Math.min(1, PHONE_START_RATIO / Math.max(1, pixelRatio));
+  // A share rounded to two places in SCALES, as 0.67 is two thirds, counts as reaching it.
+  const tier = SCALES.findIndex((scale) => scale <= share + 0.005);
+  return tier < 0 ? SCALES.length - 1 : tier;
+}
+
 export class AutoScale {
   /** The tier drawn now, an index into SCALES. */
-  tier = 0;
+  tier: number;
   /** The display's frame interval, milliseconds, once a window has been heard. */
   refreshMs: number | null = null;
   private intervals: number[] = [];
@@ -59,6 +73,11 @@ export class AutoScale {
   private trial: number | null = null;
   private heldUntil = -Infinity;
   private holdS: number = AUTO.heldS;
+
+  /** Starts at tier `start` (`autoStart`). */
+  constructor(start = 0) {
+    this.tier = start;
+  }
 
   /** Hears a frame `intervalMs` after the last and the GPU's totals for the frames whose times came back since (null
    *  without its clock); answers the tier to draw. */

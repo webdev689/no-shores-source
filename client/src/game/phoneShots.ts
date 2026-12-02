@@ -1,7 +1,7 @@
 // Pictures of the HUD as a phone shows it, headless (`tools/uiShot.mjs`), over a plain dusk in place of the world: on
 // foot in a fight and out of one, dead, and with the use prompt up; foes beside the view marked at its edge; the
-// gestures' marks; laid for the left hand, and with Large buttons; each at the size the shot is drawn at (390 by 844
-// upright, 360 by 640, 844 by 390 sideways). The game never imports it.
+// gestures' marks; laid for the left hand, and with Large buttons; and each lesson a phone is taught; each at the size
+// the shot is drawn at (390 by 844 upright, 360 by 640, 844 by 390 sideways). The game never imports it.
 import { viewProjection } from '../editor/orbit.ts';
 import type { MarkedFoe } from '../combat/foeBars.ts';
 import { Hud as FightHud, type HudFrame } from '../combat/hud.ts';
@@ -24,6 +24,10 @@ import { XpBar } from './xpBar.ts';
 import type { ItemPictures } from '../player/itemPictures.ts';
 import { NOTHING, PhoneControls } from './phoneControls.ts';
 import { NO_TOUCH, stickHome, TOUCH } from '../player/touch.ts';
+import { PLAYED, Screen } from '../cinema/screen.ts';
+import { Stack } from '../ui/stack.ts';
+import { FingerPresses, phoneFightNode } from './phoneSea.ts';
+import { type Done, type Stage, Tutorial } from './prologue/tutorial.ts';
 
 const DUSK = '#4a5662';
 const DRAWN: OnFoot = {
@@ -154,10 +158,23 @@ export interface Moment {
   readonly gestures?: boolean;
   readonly left?: boolean;
   readonly large?: boolean;
+  /** A lesson as a phone sees it: the wreck's tutorial at `stage` in the tracker, the button it asks for ringed, the
+   *  screen's `prompt` over it, and at `sea` the story's sea fight's stick in place of the arc. */
+  readonly lesson?: { readonly stage?: Stage; readonly prompt?: string; readonly sea?: boolean };
 }
 
+/** What the player has done when a lesson is pictured: nothing yet. */
+const NOTHING_DONE: Done = {
+  ...{ seconds: 0.1, x: 0, y: 0, yaw: 0, speed: 0, rising: false, action: 'idle', arms: 'worn', menu: false },
+  ...{ healed: false, parried: false, dodged: false, boarder: 'none', foes: 0, boss: false, bow: 'none' },
+  ...{ ranged: false, loosed: false, storm: false, cast: [] },
+};
+
 /** Each shot's displays, kept across its frames. */
-const kept = new Map<string, { hud: Hud; fight: FightHud; phone: PhoneControls; bar: XpBar; feed: AcquiredFeed }>();
+const kept = new Map<
+  string,
+  { hud: Hud; fight: FightHud; phone: PhoneControls; bar: XpBar; feed: AcquiredFeed; screen: Screen; frames: number }
+>();
 
 /** The gear before and after a few gains, which the Acquired feed shows. */
 const BEFORE = { ...GEAR, xp: 0n, aurem: 10, stocks: [], resources: [0, 0], vestiges: [], drops: [] } as GearState;
@@ -165,7 +182,8 @@ const AFTER = { ...BEFORE, xp: 120n, aurem: 130, resources: [3, 0] } as GearStat
 
 /** The phone's HUD over dusk in a view `ui` sizes, as `moment` has it. */
 export function phoneOver(ui: Interface, moment: Moment): Node {
-  [PHONE.on, PHONE.left, PHONE.large] = [true, moment.left ?? false, moment.large ?? false];
+  // As the game's frame says it on a phone (`startPhone`), for the story's screen too.
+  [PHONE.on, PHONE.left, PHONE.large, PLAYED.byPhone] = [true, moment.left ?? false, moment.large ?? false, true];
   const { width, height } = ui.size;
   [PHONE.width, PHONE.height, PHONE.upright] = [width, height, height >= width];
   const name = `${width}x${height} ${JSON.stringify(moment)}`;
@@ -183,7 +201,15 @@ export function phoneOver(ui: Interface, moment: Moment): Node {
     );
     feed.look();
     [gear, clock] = [AFTER, 10_000];
-    shot = { hud: new Hud(), fight, phone: new PhoneControls(), bar: new XpBar(), feed };
+    const stack = new Stack();
+    const screen = new Screen(stack, { style: { touchAction: '' } } as unknown as HTMLCanvasElement, () => {
+      // A tenth of a second a frame, so the prompt has come whole within the few frames a picture draws.
+      const frames = kept.get(name)?.frames ?? 0;
+      return frames / 10;
+    });
+    shot = { hud: new Hud(), fight, phone: new PhoneControls(), bar: new XpBar(), feed, screen, frames: 0 };
+    screen.showPrompt(moment.lesson?.prompt ?? null);
+    screenLayers.set(screen, stack);
     shot.bar.set('character', 0.62, true, false);
     shot.hud.veil(null);
     shot.hud.place('Overlook', 'Social space · Saltmere');
@@ -193,7 +219,9 @@ export function phoneOver(ui: Interface, moment: Moment): Node {
     if (moment.gestures) gesturesMade(shot.phone, width, height);
     kept.set(name, shot);
   }
-  const { hud, fight, phone, bar, feed } = shot;
+  shot.frames++;
+  const { hud, fight, phone, bar, feed, screen } = shot;
+  const lesson = moment.lesson;
   // Fallen in the fight, Respawn offered and a Breach's company followed (`withFollow`).
   const fallen = moment.dead
     ? { offered: true, canRespawn: true, line: 'Struck down by the Tithe Warden', waited: 1 }
@@ -201,11 +229,15 @@ export function phoneOver(ui: Interface, moment: Moment): Node {
   hud.reach({ kind: 'inside' }, fallen);
   const strip = keysShown({ kind: 'inside' }, DRAWN, fallen);
   hud.strip(moment.dead ? withFollow(strip, 'Mara') : withMapAndChat(strip));
-  hud.tasks.show({
-    name: 'The Opening',
-    task: 'Meet the houses',
-    steps: [{ text: 'Hear the three houses' }, { text: 'Visit the Quartermaster' }],
-  });
+  hud.tasks.show(
+    lesson?.stage
+      ? new Tutorial(lesson.stage).frame(NOTHING_DONE)
+      : {
+          name: 'The Opening',
+          task: 'Meet the houses',
+          steps: [{ text: 'Hear the three houses' }, { text: 'Visit the Quartermaster' }],
+        },
+  );
   hud.usePrompt.show(moment.use ? 'Speak with the Quartermaster' : null);
   hud.toast(moment.fight ? 'Tithe Warden is enraged' : 'Saved');
   hud.notices(['Gained 120 XP']);
@@ -217,11 +249,12 @@ export function phoneOver(ui: Interface, moment: Moment): Node {
       : null;
   phone.show({
     ...NOTHING,
-    where: moment.dead ? 'dead' : 'foot',
+    where: moment.dead ? 'dead' : lesson?.sea ? 'fight' : 'foot',
     ring,
     arms: fight.phoneArms,
     top: { map: !moment.dead, chat: true, horse: !moment.dead, leave: moment.fight || moment.dead ? null : 0.4 },
     follow: moment.dead,
+    taught: hud.tasks.taught,
   });
   // Out of the fight a notice of a weapon obtained stands; in it the feed says what was gained.
   const notice = {
@@ -236,12 +269,15 @@ export function phoneOver(ui: Interface, moment: Moment): Node {
     fill: DUSK,
     children: [
       // Dead, the fight's display has fallen away (`FootView.fallAway`).
-      !moment.dead && fight.node(ui),
+      // At sea the foot's fight display stands down, and the sea fight's buttons stand by the right thumb.
+      !moment.dead && !lesson?.sea && fight.node(ui),
+      lesson?.sea && phoneFightNode(ui, new FingerPresses(), SEA_FIGHT),
       hud.node(ui),
       bar.node(ui.size, true),
-      !moment.fight && !moment.use && noticeNode(notice, ui.size, 1),
+      !moment.fight && !moment.use && !lesson && noticeNode(notice, ui.size, 1),
       moment.fight && feed.node(sizesOf(ui.size.width, ui.size.height, 2), ui.size, false),
       phone.node(ui),
+      screenLayers.get(screen)?.node(ui),
     ],
   };
 }
@@ -256,6 +292,21 @@ function gesturesMade(phone: PhoneControls, width: number, height: number): void
   phone.gestures.frame({ ...read, holding: true, from: { x: middle + 30, y: high + 140 } }, 'foot', 0.06);
   phone.gestures.frame({ ...read, holding: true, from: { x: middle + 30, y: high + 140 } }, 'foot', 0.1);
 }
+
+/** The story's sea fight as its buttons show it, the guns not yet aimed. */
+const SEA_FIGHT = { aiming: false, load: 'round', boardable: false, act: () => undefined, board: () => undefined };
+
+/** Each shot's story screen and the stack it laid its layer on, for its prompt. */
+const screenLayers = new Map<Screen, Stack>();
+
+/** A lesson as a phone sees it (`Moment.lesson`), out of a fight, over the HUD on foot. */
+export const phoneLessonShot = (ui: Interface, stage: Stage | null, prompt?: string, sea = false): Node =>
+  phoneOver(ui, {
+    fight: false,
+    dead: false,
+    use: false,
+    lesson: { ...(stage && { stage }), ...(prompt && { prompt }), sea },
+  });
 
 export const phoneCalmShot = (ui: Interface): Node => phoneOver(ui, { fight: false, dead: false, use: false });
 export const phoneFightShot = (ui: Interface): Node => phoneOver(ui, { fight: true, dead: false, use: false });

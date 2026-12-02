@@ -82,6 +82,11 @@ const BY_TOUCH: Readonly<Record<string, string>> = {
  *  window's key (by its name) is done by touch, '' where a drawn button or nothing does it. */
 export const touchWord = (name: string): string => BY_TOUCH[name] ?? '';
 
+/** On a phone, the control a lesson's step names (`names`, one control's id) when a drawn button does it, so the lesson
+ *  rings that button; none for a touch's gesture, several controls, a window's key, or off a phone. */
+export const buttonAsked = (names: string): BindId | undefined =>
+  PHONE.on && names in BINDS.now && touchWord(names) === '' ? (names as BindId) : undefined;
+
 const row = (does: string, ...binds: BindId[]): Row => ({ does, binds });
 /** A row the keys alone do, its pad side written (or none). */
 const fixed = (keys: string, does: string, pad?: string): Row => ({ does, binds: [], keys, ...(pad && { pad }) });
