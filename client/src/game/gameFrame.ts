@@ -449,7 +449,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     meter.start(now, autoChosen());
     guard.run(() => step(now));
     const taken = meter.end();
-    heardFrame(taken.intervalMs, taken.gpuMs);
+    heardFrame(taken.intervalMs / pace.beats, taken.gpuMs);
     // At most one frame waits on the GPU while the next is drawn, so a GPU that falls behind slows the frames.
     const previous = inFlight;
     inFlight = gpu.device.queue.onSubmittedWorkDone();

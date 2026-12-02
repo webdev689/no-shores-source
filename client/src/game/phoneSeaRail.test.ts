@@ -55,13 +55,14 @@ const FIGHT: SeaFightModel = {
 const meets = (one: Box, two: Box) =>
   one.x < two.x + two.width && two.x < one.x + one.width && one.y < two.y + two.height && two.y < one.y + one.height;
 
-test("on a phone at sea the tracker's column stands under the hostile ship's card and the guns' row, upright", () =>
+test("on a phone at sea the tracker's column stands under the hostile ship's card and the guns' row", () =>
   onPhone(() => {
     for (const [width, height] of [
       [390, 844],
       [360, 780],
+      [844, 390],
     ] as const) {
-      Object.assign(PHONE, { width, height, upright: true });
+      Object.assign(PHONE, { width, height, upright: height >= width });
       const [ui, hud] = [new Interface(fakeRenderer()), new Hud()];
       hud.veil(null);
       hud.seaFight(FIGHT);
@@ -79,7 +80,9 @@ test("on a phone at sea the tracker's column stands under the hostile ship's car
         ui.draw(hud.node(ui));
       }
       const [rail, card, guns] = ['hud:rail', 'fight-card', 'fight-ship'].map((id) => ui.boxOf(id));
-      assert.ok(rail && card && guns, `${width}x${height}: all laid`);
+      // Sideways the rail would cross the card (the target's plate stands over its column): it gives way there.
+      assert.ok(card && guns && (rail || width > height), `${width}x${height}: all laid`);
+      if (!rail) continue;
       for (const [name, box] of [
         ['card', card],
         ['guns', guns],

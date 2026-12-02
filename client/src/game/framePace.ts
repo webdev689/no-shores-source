@@ -12,12 +12,17 @@ const EARLY_MS = 4;
 export class FramePace {
   /** When the last frame drawn was offered, ms. */
   private last = Number.NEGATIVE_INFINITY;
+  /** The browser's frames offered since the last drawn, and how many the last drawn one spanned: Auto's resolution
+   *  hears a frame's time per frame offered, so the saver's own pace never reads as a slow GPU. */
+  private offered = 0;
+  beats = 1;
 
   /** Whether the frame the browser offers at `now` (ms, its clock) is drawn, at most `most` a second (every one where
    *  null). */
   take(now: number, most: number | null): boolean {
+    this.offered += 1;
     if (most !== null && now - this.last < 1000 / most - EARLY_MS) return false;
-    this.last = now;
+    [this.last, this.beats, this.offered] = [now, this.offered, 0];
     return true;
   }
 }

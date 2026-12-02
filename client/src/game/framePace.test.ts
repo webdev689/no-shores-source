@@ -35,3 +35,12 @@ test('a frame offered late after a pause is drawn at once, never waiting another
   assert.ok(!pace.take(1516, SAVER_FPS));
   assert.ok(pace.take(1533, SAVER_FPS));
 });
+
+test("each drawn frame says how many of the browser's frames it spans, so Auto's resolution hears a frame's own time", () => {
+  const saving = new FramePace();
+  for (const now of [1000, 1016.7, 1033.3, 1050, 1066.7]) saving.take(now, SAVER_FPS);
+  assert.equal(saving.beats, 2, 'two of a 60 Hz screen under the saver');
+  const every = new FramePace();
+  for (const now of [1000, 1016.7, 1033.3]) every.take(now, null);
+  assert.equal(every.beats, 1);
+});

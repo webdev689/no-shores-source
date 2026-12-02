@@ -95,7 +95,7 @@ export class GraceFelled {
     while (size > 1 && !fits(size)) size -= 1;
     // The rules stand only where each has some length beside the words: squeezed to nothing, their brass points
     // would stand alone at the band's ends.
-    const ruled = (width - widthOf(face, WORDS, size * zoom, TRACKING)) / 2 - 2 * GAP * zoom >= RULE.least * zoom;
+    const ruled = (width - widthOf(face, WORDS, size * zoom, TRACKING)) / 2 - GAP * zoom >= RULE.least * zoom;
     // The rules give way to the words in a narrow view.
     const rule = (): Node => ({
       ...thinBarNode({
