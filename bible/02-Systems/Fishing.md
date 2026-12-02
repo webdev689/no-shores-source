@@ -26,11 +26,18 @@ code:
   - crates/room/src/sea_angling.rs#schools_near
   - client/src/game/fishing/fishWorld.ts#floatOf
   - client/src/game/fishing/reelMeter.ts#meterOf
-  - client/src/city/floatModule.ts#floatModule
+  - client/src/city/floatModule.ts#floatModules
   - client/src/game/compendium/fishTab.ts#fishSections
   - client/src/firstperson/rodFrames.ts#rodFrame
   - tools/forge/tools/sprite-forge/fprod.py
   - tools/forge/tools/sprite-forge/angling.py
+  - content/fishing/angler.json
+  - crates/gear/src/angler.rs#buy_from_angler
+  - crates/gear/src/angler.rs#wear_rod_skin
+  - client/src/game/npc/anglerWares.ts#anglerRows
+  - client/src/game/fishing/rodSkins.ts#ROD_SKINS
+  - client/src/forge/rodLayers.ts#carriedWithRod
+  - tools/forge/tools/sprite-forge/rodskins.py
 ---
 # Fishing
 
@@ -92,7 +99,8 @@ did not say is Claude's ([[The Sea, Islands and Fishing as Claude Builds Them]])
   page's `schoolsNear` to the schools the room told. Each is drawn as broken water, fish leaping and birds circling
   and diving over it (`schoolLook.ts`), and the nearest is named in the notices: "A school rises to the north".
 - **On the wire.** Every line out or just ended crosses whole in each snapshot on land (`Angler`): its act's
-  numbers, where its angler stood, and once landed what came up, its size, a trophy, a record.
+  numbers, where its angler stood, and once landed what came up, its size, a trophy, a record; and the rod's skin it
+  was cast with, which its float is drawn in for everyone near.
 - **On the page.** E offers "Hold to cast" where the page's rules, on the ground they predict on, judge the look meets
   water (`fishing_spot`); a line out takes E before anything else. The page plays the line ahead of the room input
   by input through the same act in the room's WebAssembly module, and each snapshot sets it to the room's act and
@@ -101,7 +109,8 @@ did not say is Claude's ([[The Sea, Islands and Fishing as Claude Builds Them]])
   ring filling as the fish tires. A fish landed comes as the obtained notice with its own picture, its size and a
   record said; "It got away", "The line snapped" and "A sword from the water" as toasts.
 - **In the world**, every line near is drawn: the float a small model of its own, built in code (`floatModule.ts`),
-  white under a crimson cap with a quill, its foot on the waterline, laid as a prop sunk as far as the water hides it;
+  white under a crimson cap with a quill (each of the rod's skins a float of its own, its body, cap and quill in the
+  skin's own), its foot on the waterline, laid as a prop sunk as far as the water hides it;
   it hangs from the rod's tip while it is drawn back, flies out in an arc, bobs on the swell and dips at each nibble,
   is snatched under at the bite, then runs with the fish by its bearing and comes in as it is reeled. The line runs
   from the rod's tip to it as a ribbon of the marks, a pale cord sagging while the float waits and taut once bitten.
@@ -116,6 +125,35 @@ did not say is Claude's ([[The Sea, Islands and Fishing as Claude Builds Them]])
   and the fish landed.
 - **Pictures.** Each fish is a model of its own in `tools/item-pictures/fish_models.py`, baked side-on on the
   diagonal at 24 cells by `write.py --fish` into `client/src/combat/fishPictures.ts`.
+
+## The Angler
+
+Wenna Brack, the Angler, keeps a counter on Overlook's seaward walk. She gives the rod at the first meeting (ask 106),
+and trades her wares for fish (`content/fishing/angler.json`).
+
+- **Her wares**, each held once: six unique pieces for a home or the cabin ([[Decorating]]), four ship's dresses
+  ([[Shipyard]]), four dyes, Moonscale moving ([[Gear]], "Cosmetics"), the Angler's Mark ([[Gear]], "Emblems"), and
+  six skins for the rod. A ware crosses the wire by its place in the file.
+- **Priced in kinds of fish**: each ware names the fish it takes and how many, the commons in tens, the uncommons in
+  fives, the rares and the Storm Marlin by the one (a test holds every price to its fish's step).
+- **The trade** (ask 118, the ware's place in `column`) is answered at her counter alone, the room judging its reach
+  as every counter's: refused away from it (`NotHere`), for a ware held already (`Kept`), and with fewer of any fish
+  than it takes (`FishShort`, 203, "Not enough fish."), taking nothing. Bought, the fish are taken from the counts,
+  exactly, and the ware is held: the piece found, the dress, dye or emblem kept, the skin among `catches.skins`.
+- **Her page**: rows For a home, For the ship, Dyes, Emblem and Rod skins, each ware its own picture with its price
+  under it as each fish's picture and the count it takes, red where fewer are held; "Held" once held. Then the
+  player's fish. Her greeting, thanks and her line for too few fish are `content/story/keepers.json`'s. The counters
+  have no trade sound of their own beyond the hold's, and hers has none either.
+- **The rod's skins** (Driftwood, Brass-Bound, Whalebone, Lacquered Red, Gilded, Moonscale) are worn as a dye is: from
+  the Appearance screen's Rod row (ask 119, the skin's number in `column`, 0 the plain rod), anywhere. The skin worn is
+  `catches.rod_skin`, the skins held cross as `rod_skins`. In first person the rod is drawn from the forge's
+  `Rod<Skin>` frames (`fprod.py`, a variant a skin, its cane and grip graded onto the skin's colours and its fittings
+  a metal in their own); on the figure from its `prop_rod_<skin>` layer (`props3p.py`), which the dress names
+  (`rod`) for everyone to see; a skin the forge has not drawn yet falls back to the plain rod's. The float is the
+  skin's own. The Compendium's Cosmetics tab holds a Rods' skins section.
+- **The title** Angler (the seal Every Water) is kept for landing one of every kind: its one triumph, Every Kind,
+  counts each kind landed once (the moment `fish`), and a character who fished before it counts what they kept as
+  their gear is next earned ([[Titles]]).
 
 ## Limits
 

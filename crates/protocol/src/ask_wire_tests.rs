@@ -70,6 +70,8 @@ fn every_ask() -> Vec<Asked> {
         Asked::Gear(Ask::Acquire { keeper: 13 }),
         Asked::Gear(Ask::TakeQuest { keeper: 12 }),
         Asked::Gear(Ask::TakeRod),
+        Asked::Gear(Ask::BuyFromAngler { ware: 14 }),
+        Asked::Gear(Ask::WearRodSkin { skin: 6 }),
         Asked::Gear(Ask::ChooseFragment { art: 2, fragment: 4 }),
         Asked::UsePoint { point: 3 },
         Asked::ToShip,

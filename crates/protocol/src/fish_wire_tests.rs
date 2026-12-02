@@ -4,7 +4,8 @@ use super::gear_bytes;
 use crate::messages;
 use room::{PlayerId, Room};
 
-/// A room's player who holds the rod and has landed two Copper Bream, the bigger 44 cm, and a trophy Storm Marlin.
+/// A room's player who holds the rod and has landed two Copper Bream, the bigger 44 cm, and a trophy Storm Marlin; who
+/// has bought the Driftwood and the Gilded skins from the Angler, and wears the Gilded.
 fn fished() -> (Room, PlayerId) {
     let mut room = Room::new(Vec::new(), (0.0, 0.0));
     let player = room.join().expect("a room with space");
@@ -13,6 +14,8 @@ fn fished() -> (Room, PlayerId) {
     character.land_fish(5, 31);
     character.land_fish(5, 44);
     character.land_fish(18, 488);
+    character.catches.skins = vec!["driftwood".to_owned(), "gilded".to_owned()];
+    character.catches.rod_skin = gear::angler::skin_number("gilded").expect("a skin");
     assert!(room.restore_character(player, &character.to_json()));
     (room, player)
 }
@@ -28,7 +31,8 @@ fn the_fish_their_biggest_and_the_rod_cross_whole() {
     assert_eq!((counts[5], biggest[5], counts[18], biggest[18]), (2, 44, 1, 488));
     assert_eq!(counts.iter().map(|count| u32::from(*count)).sum::<u32>(), 3);
     assert!(gear.rod());
-    assert_eq!(gear.rod_skin(), 0);
+    assert_eq!(gear.rod_skin(), 5);
+    assert_eq!(gear.rod_skins().expect("skins").iter().collect::<Vec<u16>>(), vec![1, 5]);
 }
 
 /// The client's test reads these bytes (`fishMessages.test.ts`).

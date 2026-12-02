@@ -19,6 +19,7 @@ export function anglerHere(
     yaw,
     pitch: -pitch,
     rod: gear?.rod === true,
+    skin: gear?.rodSkin ?? 0,
     mounted,
     able,
     social: node.kind === 'social' || node.dwelling !== undefined,

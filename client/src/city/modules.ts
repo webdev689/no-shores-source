@@ -6,7 +6,7 @@ import manifest from '../../../content/modules/modules.json' with { type: 'json'
 import { contentBytes } from '../contentCache.ts';
 import { chestModules } from './chestModules.ts';
 import { lightDoorModule, lightLampModule } from './doorModule.ts';
-import { floatModule } from './floatModule.ts';
+import { floatModules } from './floatModule.ts';
 import { schoolModules } from './schoolModules.ts';
 import { wrackModules } from './wrackModules.ts';
 
@@ -39,7 +39,7 @@ const built = [
   ...chestModules(),
   lightDoorModule(),
   lightLampModule(),
-  floatModule(),
+  ...floatModules(),
   ...schoolModules(),
   ...wrackModules(),
 ];

@@ -375,7 +375,7 @@ export class Foot {
     const [{ facing, mounted }, boosting] = [walker.player, body.boosting ?? 0];
     // The rod in the first person's hand while the line is out, its tip tied to the line as a muzzle is to a shot.
     const lineAct = this.fishing.line.out ? this.fishing.line.act : null;
-    walker.rod = lineAct ? rodFrame(actView(lineAct)) : null;
+    walker.rod = lineAct ? { ...rodFrame(actView(lineAct)), skin: this.fishing.rodSkin } : null;
     this.fishing.ownTip = walker.rod && firstPerson ? screenMuzzle(kicked, aspect, rodTip(walker.rod)) : null;
     const lines = this.fishing.world(shot.eye, clock, this.fishing.ownTip, false);
     const marks = effects.marks(fight, seconds, {

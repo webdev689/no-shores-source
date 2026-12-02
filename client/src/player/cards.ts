@@ -1,4 +1,4 @@
-import type { GlowElement, GlowField, GlowLook } from '../elementGlow.ts';
+import type { GlowField, GlowLook } from '../elementGlow.ts';
 import { type Colours, onRamp } from '../forge/compose.ts';
 import { cosmeticRamp } from '../forge/cosmetics.ts';
 import { EMBERS, marksOf, padForEmbers, unmarked } from '../forge/dyeMotion.ts';
@@ -16,59 +16,13 @@ import type { Haste } from './composeQueue.ts';
 import { type Composer, PageComposer, WorkerComposer } from './composer.ts';
 import { type Dress, type Wardrobe, figureOf, layerRamps, wardrobeOf } from './dressing.ts';
 import { shrunk } from './iconFit.ts';
+import { carriedWithRod } from '../forge/rodLayers.ts';
 import { onTheMove } from './playerMoves.ts';
 import type { Picture } from './picture.ts';
 import { standIn } from '../standIns.ts';
 
-/** A figure's picture as a scene draws it: its texture, its size in pixels, its feet on it, and for a weapon that
- *  glows the outline's field (GLOW_PAD larger on each side) and its element. */
-export interface Card {
-  readonly texture: GPUTexture;
-  readonly width: number;
-  readonly height: number;
-  readonly root: readonly [number, number];
-  readonly glow?: { readonly texture: GPUTexture; readonly look: GlowElement };
-  /** The motions of the moving dyes its picture is marked with, a bit each (`marksOf`); none for a still picture. */
-  readonly moves?: number;
-}
-
-/** One card to draw: where its feet stand (world metres), whether it is mirrored, its flash as it is struck (its stage,
- *  `FLASH` in cardLooks.ts, and colour), how many times life size it stands (1 unless said: a figure aboard a ship
- *  drawn larger than life is drawn as large as it is), its statuses that show (Veiled, Exposed, Charged, Hasted), how
- *  many pixels it is shaken across, how far it has dissolved as it dies and in which element, how much of it is still
- *  to come as it arrives (1 none to 0 whole, `arrivals.ts`), the smear its own swing leaves behind it (figure pixels
- *  across the eye's right and up, and its colour; only the Test Ground draws one), and how hard its weapon's glow
- *  surges (1 at rest). */
-export interface CardAt {
-  readonly card: Card;
-  readonly x: number;
-  readonly y: number;
-  readonly z: number;
-  readonly flip: boolean;
-  readonly flash?: { readonly stage: number; readonly colour: readonly [number, number, number] };
-  readonly scale?: number;
-  readonly veiled?: boolean;
-  readonly exposed?: boolean;
-  readonly charged?: boolean;
-  readonly hasted?: boolean;
-  readonly jitter?: number;
-  readonly dissolve?: { readonly share: number; readonly look: GlowLook };
-  readonly arrival?: number | undefined;
-  /** The look it is built in while it arrives (`cardLooks.ts` ARRIVING): a player's, unless a foe's says. */
-  readonly arriving?: number | undefined;
-  readonly smear?: {
-    readonly across: number;
-    readonly up: number;
-    readonly colour: readonly [number, number, number];
-  } | null;
-  readonly surge?: number;
-  /** A Lattice figure: its crystal glows of itself, never darker than a floor, so it reads at night. */
-  readonly crystal?: boolean;
-  /** Leaned to face the eye rather than standing upright, as a fallen body seen from above is drawn. */
-  readonly facesEye?: boolean;
-  /** No contact shade nor shadow: a thing hovering over the ground, as a drop does, not standing on it. */
-  readonly hovers?: boolean;
-}
+export type { Card, CardAt } from './cardAt.ts';
+import type { Card } from './cardAt.ts';
 
 /** Whatever turns a composed picture into a card it can draw, and an outline's field into a texture: the Test
  *  Ground's scene, or the game's figures. */
@@ -357,7 +311,7 @@ export class Cards {
       carried = Object.keys(layers).filter((layer) => CARRIED.test(layer) && layers[layer]?.includes(anim));
       this.carriedBy.set(move, carried);
     }
-    const gear = [...dressed.gear, ...carried];
+    const gear = [...dressed.gear, ...carriedWithRod(carried, dress.outfit.rod)];
     // A view drawn mirrored keeps each hip piece at its own hip, and what each fist holds in its own fist.
     const held = [dress.outfit.right, dress.outfit.left, ...carried];
     if (!flip) return { ...dressed, gear };

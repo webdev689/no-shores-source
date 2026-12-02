@@ -530,4 +530,27 @@ export const SCENES: Readonly<Record<string, Scene>> = {
     }
     return sea(across, down, HORIZON + 1, 37);
   },
+  // The Angler's Mark: a quay at dawn, a rod out from it over the water, its line down to the float, the sun rising.
+  'anglers-dawn'(across, down) {
+    if (box(across, down, -40, -10, HORIZON - 1, 25) || box(across, down, -14, -12, HORIZON - 1, 22)) return Near;
+    if (line(across, down, -12, HORIZON - 2, 6, 4)) return Near;
+    if (line(across, down, 6, 4, 9, HORIZON + 3)) return Far;
+    if (box(across, down, 8.5, 9.5, HORIZON + 2.5, HORIZON + 3.5)) return Bright;
+    if (down < HORIZON && Math.hypot(across - 18, down - HORIZON) < 4) return Bright;
+    if (down < HORIZON && Math.hypot(across - 18, down - HORIZON) < 7 && dither2(across, down)) return Haze;
+    if (path(across, down, 18, 4)) return Lit;
+    return sea(across, down, HORIZON, 38);
+  },
+  // The Angler's seal, Every Water: a shore, open sea and a school's broken water far out, fish leaping from it.
+  'every-water'(across, down) {
+    if (down >= HORIZON - 2 + rise(across, -34, 20, 3) * -1 && across < -26 && down < HORIZON + 1) return Near;
+    for (const [centre, high] of [
+      [-6, 3],
+      [4, 5],
+      [14, 2],
+    ] as const)
+      if (Math.abs(Math.hypot(across - centre, (down - HORIZON) * 1.6) - high) < 0.55 && down < HORIZON) return Near;
+    if (down >= HORIZON && down < HORIZON + 3 && Math.abs(across - 4) < 14 && dither2(across, down)) return Lit;
+    return sea(across, down, HORIZON, 39);
+  },
 };

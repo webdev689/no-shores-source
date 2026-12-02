@@ -43,11 +43,11 @@ fn complete(character: &mut Character, triumph: &TriumphDef) {
 fn the_file_reads_with_ids_of_their_own_and_only_moments_the_rules_count() {
     assert_eq!(
         titles().iter().map(|title| title.id.as_str()).collect::<Vec<_>>(),
-        ["fathomless", "valebreaker", "saltwarden"]
+        ["fathomless", "valebreaker", "saltwarden", "angler"]
     );
     let ids: BTreeSet<&str> = triumphs().map(|triumph| triumph.id.as_str()).collect();
     assert_eq!(ids.len(), triumphs().count(), "no two triumphs share an id");
-    let kinds = ["felled", "run", "seal", "breach", "garrison", "event", "gathered", "lamp", "road", "lore"];
+    let kinds = ["felled", "run", "seal", "breach", "garrison", "event", "gathered", "lamp", "road", "lore", "fish"];
     for triumph in triumphs() {
         assert!(kinds.contains(&triumph.moment.as_str()), "{}: {}", triumph.id, triumph.moment);
         assert!(triumph.target > 0, "{}", triumph.id);

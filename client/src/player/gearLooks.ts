@@ -14,6 +14,7 @@ import type { ArmourPiece, Outfit } from '../forge/outfit.ts';
 import { PLAIN_CLOTHES, type Wardrobe } from './dressing.ts';
 import { MELEE, RANGED_SLOT, gearHands, nearest, rung, worn, writtenLook } from './gear.ts';
 import { STORY_SET, nearestOwnFirst, rareSet, rolledArmourSet } from './sourceLooks.ts';
+import { rodSkinId } from '../forge/rodLayers.ts';
 
 const [HEAD, TORSO, ARMS, LEGS, CLOAK] = [2, 3, 4, 5, 6];
 const MAGIC = 1;
@@ -159,6 +160,7 @@ export function gearOutfit(state: GearState, wardrobe: Wardrobe, outfit: Outfit,
     dye: wornCosmetic(state.worn?.dye, 'dye'),
     coat: wornCosmetic(state.worn?.coat, 'coat'),
     barding: wornCosmetic(state.worn?.barding, 'barding'),
+    rod: rodSkinId(state.rodSkin),
   };
 }
 

@@ -109,6 +109,8 @@ pub enum UniqueSource {
     HiddenVault,
     /// The sea strike on the Grey Tithe's flagship, whose chest always gives its piece.
     SeaStrike,
+    /// The Angler, who trades her pieces for fish (`angler.rs`): never rolled.
+    Angler,
 }
 
 impl UniqueSource {
@@ -124,6 +126,7 @@ impl UniqueSource {
             UniqueSource::World => "world",
             UniqueSource::HiddenVault => "hidden-vault",
             UniqueSource::SeaStrike => "sea-strike",
+            UniqueSource::Angler => "angler",
         }
     }
 
@@ -139,6 +142,7 @@ impl UniqueSource {
             UniqueSource::World => 5,
             UniqueSource::HiddenVault => 6,
             UniqueSource::SeaStrike => 7,
+            UniqueSource::Angler => 8,
         }
     }
 }

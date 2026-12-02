@@ -14,7 +14,8 @@ use serde::{Deserialize, Serialize};
 /// A weapon from the water is coloured as a Minor foe's drop is.
 const WATER_RANK: u8 = 1;
 
-/// A character's fishing: each kind's count and its biggest, centimetres, by the fish's numbers.
+/// A character's fishing: each kind's count and its biggest, centimetres, by the fish's numbers; the rod's skins
+/// bought from the Angler, by their ids (`angler.rs`).
 #[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize, Serialize)]
 pub struct Catches {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -25,6 +26,8 @@ pub struct Catches {
     pub rod: bool,
     #[serde(default, skip_serializing_if = "is_plain")]
     pub rod_skin: u16,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub skins: Vec<String>,
 }
 
 fn is_plain(skin: &u16) -> bool {
@@ -35,7 +38,10 @@ impl Catches {
     /// Whether nothing of fishing is kept yet, which a save leaves unwritten.
     #[must_use]
     pub fn is_empty(&self) -> bool {
-        self.counts.iter().all(|count| *count == 0) && self.biggest.iter().all(|size| *size == 0) && !self.rod
+        self.counts.iter().all(|count| *count == 0)
+            && self.biggest.iter().all(|size| *size == 0)
+            && !self.rod
+            && self.skins.is_empty()
     }
 
     /// How many of a kind are kept.
@@ -76,6 +82,8 @@ impl Character {
         if record {
             catches.biggest[kind] = size_cm;
         }
+        let id = fishing::fish()[kind].id.as_str();
+        self.count(&crate::triumphs::Moment::new("fish", &[("fish", id)]));
         Some(Landed { kept, record })
     }
 

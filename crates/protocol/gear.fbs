@@ -340,6 +340,8 @@ table Gear {
   fish_biggest: [ushort];
   rod: bool;
   rod_skin: ushort;
+  // The rod's skins they hold, bought from the Angler, each by its number (content/fishing/angler.json's place plus one).
+  rod_skins: [ushort];
 }
 
 // What a dive has found and not yet kept: its Vestiges and items (as the gear's, numbered 0), its Weapon and Armor

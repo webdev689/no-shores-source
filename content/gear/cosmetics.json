@@ -31,6 +31,10 @@
     {"id": "clockwork", "kind": "barding", "name": "Clockwork", "rarity": "legendary", "source": {"kind": "sold", "aurem": 9000, "level": 20}, "words": "Brass plates, rivets and pistons, and a blue glow between them.", "look": ["horse_automaton"]},
     {"id": "drowned-vale", "kind": "dye", "name": "Drowned Vale", "rarity": "legendary", "source": {"kind": "breach", "tier": "normal"}, "words": "The deep's teal in the shadows, and the crystal's red where the light strikes.", "look": ["#0b1a1e", "#1d3d42", "#8a2733", "#e3a59c"]},
     {"id": "drowned", "kind": "barding", "name": "Drowned", "rarity": "legendary", "source": {"kind": "breach"}, "words": "Weed and barnacle on its flanks, and red crystal grown up through its mane.", "look": ["horse_drowned"]},
-    {"id": "drowned-embers", "kind": "dye", "name": "Drowned Embers", "rarity": "legendary", "source": {"kind": "breach", "tier": "hard"}, "words": "The deep's teal and the crystal's red, and embers the water never put out.", "moves": "embers", "look": ["#0b1a1e", "#1d3d42", "#8a2733", "#e3a59c"]}
+    {"id": "drowned-embers", "kind": "dye", "name": "Drowned Embers", "rarity": "legendary", "source": {"kind": "breach", "tier": "hard"}, "words": "The deep's teal and the crystal's red, and embers the water never put out.", "moves": "embers", "look": ["#0b1a1e", "#1d3d42", "#8a2733", "#e3a59c"]},
+    {"id": "herring_silver", "kind": "dye", "name": "Herring Silver", "rarity": "rare", "source": {"kind": "angler"}, "words": "The silver of a herring's flank, blue at the back.", "look": ["#1c2229", "#4a5a66", "#9fb1bb", "#e6eef2"]},
+    {"id": "snapper_red", "kind": "dye", "name": "Snapper Red", "rarity": "rare", "source": {"kind": "angler"}, "words": "A snapper's red, gold along its belly.", "look": ["#160404", "#5c0e0c", "#a8261a", "#e8a03c"]},
+    {"id": "kelp_and_brine", "kind": "dye", "name": "Kelp and Brine", "rarity": "rare", "source": {"kind": "angler"}, "words": "Weed-brown in the shadows and brine-green where the light falls.", "look": ["#241a0c", "#6b4e22", "#4f8a74", "#cdeee0"]},
+    {"id": "moonscale", "kind": "dye", "name": "Moonscale", "rarity": "legendary", "source": {"kind": "angler"}, "words": "A Moonscale Eel's pale blue, a shimmer running across it.", "moves": "shimmer", "look": ["#0a0f1e", "#2a4a6e", "#7cb4d8", "#e8f8ff"]}
   ]
 }

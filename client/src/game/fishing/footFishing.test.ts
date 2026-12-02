@@ -88,7 +88,7 @@ test('a line ended tells how: the fish, a trophy and its size, a weapon, or that
     [act[0], act[1]] = [5, ending];
     return act;
   };
-  const seen = { player: 1, from: [0, 0, 0] as const, trophy: false, record: true, sizeCm: 41 };
+  const seen = { player: 1, from: [0, 0, 0] as const, trophy: false, record: true, sizeCm: 41, skin: 0 };
   assert.deepEqual(
     told({ ...seen, act: ended(0), caught: 5 }, () => ''),
     {

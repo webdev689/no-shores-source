@@ -11,6 +11,7 @@ import { CAST, REEL, STRIKE, caughtWords, endWords, sizeWords } from './fishWord
 import { LinePrediction } from './linePrediction.ts';
 import type { EventProp } from '../../city/eventProps.ts';
 import { ribbon } from '../../combat/tracers.ts';
+import { floatName } from '../../city/floatModule.ts';
 import { castOf, figureTip, floatOf, linePoints, lineRibbon, sagOf } from './fishWorld.ts';
 
 type Point = readonly [number, number, number];
@@ -31,6 +32,8 @@ export interface AnglerHere {
   readonly social: boolean;
   readonly pond: boolean;
   readonly menu: boolean;
+  /** The rod's skin worn (0 the plain rod), which the player's own float is drawn in before the room tells it. */
+  readonly skin?: number;
   /** What the page's own judgement of the spot gives, where the rules' ground does not hold it (off a deck at sea):
    *  0 where a cast is taken, else the refusal's answer number. */
   readonly spot?: number;
@@ -84,6 +87,13 @@ export class FootFishing {
   private putAway = false;
   /** The room's word on the player's own line, every line it tells of, and the lines whose end has been told. */
   own: SeenAngler | null = null;
+  /** The rod's skin the player wears, as the last frame's `offer` said. */
+  private skin = 0;
+
+  /** The rod's skin the player's own line is cast with: the room's word on it, else the one worn. */
+  get rodSkin(): number {
+    return this.own?.skin ?? this.skin;
+  }
   private anglers: readonly SeenAngler[] = [];
   /** Where the player's feet stood as they cast, and the player's number. */
   private castFrom: readonly [number, number, number] = [0, 0, 0];
@@ -122,6 +132,7 @@ export class FootFishing {
    *  while the line is out (its words empty while it flies and waits), or none. A menu open puts the line away. */
   offer(here: AnglerHere): Use | null {
     const free = here.able && here.rod && !here.mounted && !here.menu;
+    this.skin = here.skin ?? 0;
     const spot = !free
       ? -1
       : (here.spot ?? this.rules.fishSpot(here.feet, here.yaw, here.pitch, here.social, here.pond));
@@ -156,7 +167,13 @@ export class FootFishing {
     const props: EventProp[] = [];
     const marks: number[] = [];
     const others = this.anglers.filter((angler) => angler.player !== this.player);
-    const ownLine = { act: this.line.act, from: this.own?.from ?? this.castFrom, tip: ownTip, player: this.player };
+    const ownLine = {
+      act: this.line.act,
+      from: this.own?.from ?? this.castFrom,
+      tip: ownTip,
+      player: this.player,
+      skin: this.rodSkin,
+    };
     const own = ownLine.act ? [{ ...ownLine, act: ownLine.act }] : [];
     const lines = [...own, ...others.map((angler) => ({ ...angler, tip: null }))];
     for (const line of lines) {
@@ -170,7 +187,15 @@ export class FootFishing {
       const [worldTip, worldFloat] = [line.tip ?? laid(tip), laid(float.at)];
       if (!worldTip || !worldFloat) continue;
       const scale = placed?.scale ?? 1;
-      props.push({ module: 'fishing-float', at: worldFloat, turn: 0, scale, rise: 1 - float.sunk, lid: 0, glow: 1 });
+      props.push({
+        module: floatName(line.skin),
+        at: worldFloat,
+        turn: 0,
+        scale,
+        rise: 1 - float.sunk,
+        lid: 0,
+        glow: 1,
+      });
       const length = Math.hypot(worldFloat[0] - worldTip[0], worldFloat[1] - worldTip[1], worldFloat[2] - worldTip[2]);
       ribbon(marks, eye, lineRibbon(linePoints(worldTip, worldFloat, sagOf(view, length))));
     }

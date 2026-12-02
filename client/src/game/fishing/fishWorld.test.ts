@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { floatModule } from '../../city/floatModule.ts';
+import angler from '../../../../content/fishing/angler.json' with { type: 'json' };
+import { FLOAT_LOOKS, floatModules, floatName } from '../../city/floatModule.ts';
 import { actView } from './fishAct.ts';
 import { FLOAT, castOf, figureTip, fishOnWater, floatOf, linePoints, sagOf } from './fishWorld.ts';
 
@@ -45,13 +46,22 @@ test('a slack line sags while the float waits and runs taut once the fish pulls'
   assert.equal(points[6]?.[2], 0, 'its middle hangs a metre under the straight line, at 1 m');
 });
 
-test("the float's model rides its waterline, its body white under crimson with a quill", () => {
-  const float = floatModule();
+test("the float's model rides its waterline, its body white under crimson with a quill, and each skin's its own", () => {
+  const floats = floatModules();
+  const [plain] = floats;
   assert.deepEqual(
-    float.groups.map((group) => group.material),
+    plain?.groups.map((group) => group.material),
     ['bone', 'crimson', 'timber'],
   );
-  for (const mesh of float.meshes) assert.ok(mesh.triangles.length > 0 && mesh.positions.length % 9 === 0);
-  const heights = float.meshes.flatMap((mesh) => Array.from(mesh.positions).filter((unused, index) => index % 3 === 2));
-  assert.ok(Math.min(...heights) < 0 && Math.max(...heights) > 0.2);
+  assert.equal(floats.length, angler.skins.length + 1, 'the plain float and one each skin');
+  floats.forEach((float, skin) => {
+    assert.equal(float.name, floatName(skin));
+    for (const mesh of float.meshes) assert.ok(mesh.triangles.length > 0 && mesh.positions.length % 9 === 0);
+    const heights = float.meshes.flatMap((mesh) =>
+      Array.from(mesh.positions).filter((unused, index) => index % 3 === 2),
+    );
+    assert.ok(Math.min(...heights) < 0 && Math.max(...heights) > 0.2);
+  });
+  for (const skin of angler.skins) assert.ok(FLOAT_LOOKS[skin.id], `${skin.id}'s float`);
+  assert.equal(new Set(floats.map((float) => float.groups.map((group) => group.material).join())).size, floats.length);
 });

@@ -73,6 +73,8 @@ function standing(tile: DressTile): { readonly said: string; readonly colour: st
       return { said: `${aurem} Aurem`, colour: INK.loss };
     case 'locked':
       return { said: `Ship level ${entry.source.level ?? 1}`, colour: INK.faint };
+    case 'angler':
+      return { said: 'The Angler', colour: INK.faint };
     case 'faction': {
       const house = factions.factions.find((faction) => faction.id === entry.source.faction)?.name ?? 'its house';
       return { said: `${house} rank ${entry.source.rank ?? 1}`, colour: INK.faint };

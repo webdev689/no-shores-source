@@ -121,6 +121,10 @@ pub const TAKE_OUT: u8 = 104;
 pub const TAKE_QUEST: u8 = 105;
 /// The rod taken from the Angler, at her counter.
 pub const TAKE_ROD: u8 = 106;
+/// One of the Angler's wares bought for fish, by its place in `column`, at her counter; and a rod's skin worn, by its
+/// number in `column` (0 the plain rod), anywhere (`gear::angler`).
+pub const BUY_FROM_ANGLER: u8 = 118;
+pub const WEAR_ROD_SKIN: u8 = 119;
 /// A guild bounty claimed, by its slot among the week's four in `column`.
 pub const CLAIM_GUILD_BOUNTY: u8 = 75;
 /// At a guild's outpost: Aurem deposited (`count`), a material delivered to a structure being built (`item` the
@@ -234,6 +238,8 @@ pub fn asked_of(ask: &messages::Ask<'_>) -> Option<Asked> {
         ACQUIRE => Asked::Gear(Ask::Acquire { keeper: column }),
         TAKE_QUEST => Asked::Gear(Ask::TakeQuest { keeper: column }),
         TAKE_ROD => Asked::Gear(Ask::TakeRod),
+        BUY_FROM_ANGLER => Asked::Gear(Ask::BuyFromAngler { ware: column }),
+        WEAR_ROD_SKIN => Asked::Gear(Ask::WearRodSkin { skin: column }),
         CHOOSE_FRAGMENT => Asked::Gear(Ask::ChooseFragment { art: column, fragment: node }),
         USE_POINT => Asked::UsePoint { point: column },
         FIND_LORE => Asked::FindLore { chapter: u16::try_from(item).ok()? },
@@ -339,6 +345,8 @@ pub fn ask_offset<'built>(builder: &mut FlatBufferBuilder<'built>, asked: &Asked
             Ask::Acquire { keeper } => args = messages::AskArgs { kind: ACQUIRE, column: keeper, ..args },
             Ask::TakeQuest { keeper } => args = messages::AskArgs { kind: TAKE_QUEST, column: keeper, ..args },
             Ask::TakeRod => args = messages::AskArgs { kind: TAKE_ROD, ..args },
+            Ask::BuyFromAngler { ware } => args = messages::AskArgs { kind: BUY_FROM_ANGLER, column: ware, ..args },
+            Ask::WearRodSkin { skin } => args = messages::AskArgs { kind: WEAR_ROD_SKIN, column: skin, ..args },
             Ask::ChooseFragment { art, fragment } => {
                 args = messages::AskArgs { kind: CHOOSE_FRAGMENT, column: art, node: fragment, ..args };
             }

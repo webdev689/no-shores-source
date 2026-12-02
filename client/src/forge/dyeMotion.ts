@@ -1,21 +1,21 @@
 // The dyes that move (a cosmetic's `moves` in content/gear/cosmetics.json): Stormcaller Blue's lightning, Lamplighter
-// Gold's sun, Veiled Dusk's shadow and Drowned Embers' embers. A frame is composed once, as for any dye; each texel
-// the moving dye lies on is marked in its alpha with the motion and the step of the dye's ramp it took
-// (`markAlpha`), and the shader that draws the picture moves it (`dyeMotionWgsl.ts`): the scene's figures, the Test
-// Ground's, the first person and the interface's pictures all draw it with the same WGSL. Every motion keeps the
+// Gold's sun, Veiled Dusk's shadow, Drowned Embers' embers and Moonscale's shimmer. A frame is composed once, as for
+// any dye; each texel the moving dye lies on is marked in its alpha with the motion and the step of the dye's ramp it
+// took (`markAlpha`), and the shader that draws the picture moves it (`dyeMotionWgsl.ts`): the scene's figures, the
+// Test Ground's, the first person and the interface's pictures all draw it with the same WGSL. Every motion keeps the
 // pixel look: whole texels, whole steps of the dye's own ramp (or, for the embers, of the palette), at a stepped time.
 
 import { COSMETICS } from './cosmetics.ts';
 
 /** The motions, in the order their numbers name them, 1 first: 0 is none. */
-export const MOTIONS = ['lightning', 'sun', 'shadow', 'embers'] as const;
+export const MOTIONS = ['lightning', 'sun', 'shadow', 'embers', 'shimmer'] as const;
 export type Motion = (typeof MOTIONS)[number];
 
 /** Each moving dye's motion by its id. */
 const MOVING = new Map(
   COSMETICS.filter((each) => each.moves).map((each) => [each.id, MOTIONS.indexOf(each.moves as Motion) + 1]),
 );
-/** The motion a dye's id moves with (1 to 4), or 0 for a still dye, a garment's dye or none. */
+/** The motion a dye's id moves with (1 to 5), or 0 for a still dye, a garment's dye or none. */
 export const motionOf = (id: string | null | undefined): number => MOVING.get(id ?? '') ?? 0;
 
 /** The dye that moves with each motion, in their order. */
@@ -27,17 +27,17 @@ export const MOVING_DYES: readonly string[] = MOTIONS.map(
  *  step. Every mark is drawn (over half alpha) and none is 255, a texel nothing moves. */
 export const MARK_BASE = 160;
 
-/** The alpha a texel takes where a moving dye's ramp lies on it at `step` (0 to 15), `motion` 1 to 4. */
+/** The alpha a texel takes where a moving dye's ramp lies on it at `step` (0 to 15), `motion` 1 to 5. */
 export const markAlpha = (motion: number, step: number): number => MARK_BASE + (motion - 1) * 16 + step;
 
-/** The motion (1 to 4) and the step an alpha marks, or null for an unmarked one. */
+/** The motion (1 to 5) and the step an alpha marks, or null for an unmarked one. */
 export function markOf(alpha: number): readonly [motion: number, step: number] | null {
   if (alpha < MARK_BASE || alpha >= MARK_BASE + MOTIONS.length * 16) return null;
   return [1 + ((alpha - MARK_BASE) >> 4), (alpha - MARK_BASE) & 15];
 }
 
-/** The motions a picture's texels are marked with, a bit each (1 lightning, 2 sun, 4 shadow, 8 embers): none for a
- *  picture no moving dye lies on, which its shader then draws as plainly as ever. */
+/** The motions a picture's texels are marked with, a bit each (1 lightning, 2 sun, 4 shadow, 8 embers, 16 shimmer):
+ *  none for a picture no moving dye lies on, which its shader then draws as plainly as ever. */
 export function marksOf(pixels: Uint8Array | Uint8ClampedArray): number {
   let found = 0;
   for (let texel = 3; texel < pixels.length; texel += 4) {
@@ -51,7 +51,7 @@ export function marksOf(pixels: Uint8Array | Uint8ClampedArray): number {
 export const EMBERS = 8;
 /** A bit added to a picture's motions where they are drawn still, for a player who asks for less motion: the dye then
  *  draws as a still dye does. */
-export const STILL = 16;
+export const STILL = 32;
 
 /** Clears the marks of a picture in place, each marked texel drawn whole, for a page that draws it still. */
 export function unmarked(pixels: Uint8Array | Uint8ClampedArray): void {
@@ -79,6 +79,13 @@ export const EMBER_RISE = 28;
 export const EMBER_DRIFT = 4;
 export const EMBER_LIFE = 0.8;
 export const EMBER_S = 2;
+/** Shimmer: a pale band sweeps across the dye on the slant, this many texels a second, coming round every
+ *  `SHIMMER_PERIOD` texels; its middle `SHIMMER_WIDE` texels wide, raised `SHIMMER_LIFT` steps of the ramp, a step
+ *  either side of it. */
+export const SHIMMER_SPEED = 12;
+export const SHIMMER_PERIOD = 96;
+export const SHIMMER_WIDE = 3;
+export const SHIMMER_LIFT = 4;
 export const EMBER_SHARE = 0.9;
 /** The clear texels a picture an embers dye lies on is grown by, above it and at each side, so its sparks rise past
  *  the outline without being cut. */
@@ -128,6 +135,8 @@ export const DYE_FORMULAS = {
     ` * 31.0 + 5.0)) * (high - ${float(EMBER_PAD.top)}))`,
   /** Young (0), burning (1) or dying (2). */
   sparkStage: `select(select(2.0, 1.0, age / ${float(EMBER_LIFE)} < 0.65), 0.0, age / ${float(EMBER_LIFE)} < 0.3)`,
+  /** Where the shimmer's band stands along its slant, whole texels. */
+  shimmerAt: `floor(time * ${float(SHIMMER_SPEED)}) % ${float(SHIMMER_PERIOD)}`,
   /** The Lamplighters' cloth: the step of Lamplighter Gold's ramp a weave's light takes, its brightest gold. */
   clothStep: `floor(clamp((light - 0.88) / 0.14, 0.0, 1.0) * 15.0)`,
 } as const;

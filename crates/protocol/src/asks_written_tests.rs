@@ -40,6 +40,8 @@ fn the_asks_numbers_are_written_for_the_page() {
         ("TAKE_OUT", gear_wire::TAKE_OUT),
         ("TAKE_QUEST", gear_wire::TAKE_QUEST),
         ("BUY_FURNITURE", gear_wire::BUY_FURNITURE),
+        ("BUY_FROM_ANGLER", gear_wire::BUY_FROM_ANGLER),
+        ("WEAR_ROD_SKIN", gear_wire::WEAR_ROD_SKIN),
     ];
     let listed: Vec<String> = asks.iter().map(|(name, number)| format!("\"{name}\":{number}")).collect();
     let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
