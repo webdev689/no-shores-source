@@ -122,7 +122,6 @@ export const WALL_FAMILIES: Readonly<Record<number, WallFamily>> = {
   // ---- the town's own buildings (crates/town), each family an archive of the game's own -------------------------
   1060: { face: 'plaster', material: 'plasterWhite', frame: 'timber', brace: true, window: { kind: 'shutters', frame: 'woodPale', lead: 'woodPale', shutters: 'clothGreen', sill: 'stone' } },
   1061: { face: 'blocks', material: 'stone', quoin: 'stoneDark', foot: 'stoneDark', window: { kind: 'lattice', frame: 'iron', lead: 'iron' } },
-  1062: { face: 'bricks', material: 'brick', quoin: 'stone', window: { kind: 'grid', frame: 'woodDark', lead: 'woodDark', sill: 'stone' } },
   1063: { face: 'stucco', material: 'plaster', foot: 'stone', window: { kind: 'shutters', frame: 'woodPale', lead: 'woodPale', shutters: 'woodOlive', sill: 'stone' } },
   1064: { face: 'rubble', material: 'cobbleBrown', quoin: 'stone', window: { kind: 'shutters', frame: 'stone', lead: 'woodDark', shutters: 'clothGreen' } },
   1065: { face: 'planks', material: 'wood', foot: 'stone', window: { kind: 'grid', frame: 'woodDark', lead: 'woodDark' } },

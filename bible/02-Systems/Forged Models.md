@@ -13,7 +13,7 @@ code:
   - client/src/models/roomKit.ts#kitModel
   - client/src/models/doors.ts#withDoors
   - client/src/models/parts.ts#partBuilder
-  - content/world/town/buildings.json
+  - content/world/town/plans.json
   - content/fixtures/forgedBuildings.json
   - content/forged/props.json
   - content/forged/roomkit.json
@@ -24,8 +24,8 @@ code:
 # Forged Models
 
 The buildings, props and room kit that Overlook's towns are built from, each made in code from a measured table: the
-props and the room kit under their classic model ids, the buildings by the town library's own plans
-([[Town Library]]). They are DFO's Building Forge, Prop Forge and Room Kit ([[Pick - Forged Models]]), brought
+props and the room kit under their classic model ids, the buildings by the town's own plans ([[Town Library]],
+[[Towns]]). They are DFO's Building Forge, Prop Forge and Room Kit ([[Pick - Forged Models]]), brought
 over whole with the Daggerfall measures and texture archives their plans are built on
 ([[Every Island Is Seen Whole and Reached by Nodes]], an exception to [[Own Work]]). Each builds DFO's shape to the bit,
 but one: the well house (props 43202 and 43204), whose posts run up to carry its ridge where DFO's stop at the eaves
@@ -33,18 +33,18 @@ but one: the well house (props 43202 and 43204), whose posts run up to carry its
 
 ## The tables
 
-`content/forged/` holds three tables, keyed by classic model id, and the town library holds the buildings':
+`content/forged/` holds three tables, keyed by classic model id, and `content/world/town/` the buildings':
 
 | Table | Pieces | What it measures |
 |---|---|---|
-| `content/world/town/buildings.json` | 840 | The box, a plan of wings on a 0.4 m grid (each wing's eaves, ridge and rectangles, its covered ways, steps and platforms), the pictures the walls, roofs and glass wear, and the doors, by model id from 1,000,000,000 |
+| `content/world/town/plans.json` | 768 | The box, a plan of wings on a 0.4 m grid (each wing's eaves, ridge and rectangles, whether it is a platform, and a balcony's underside), the pictures the walls, roofs and glass wear, and the door, by model id from 1,100,000,000 |
 | `props.json` | 434 | The box, the three pictures the piece wears most, its doors, a board's top cover, a canopy bed's bedding and a tall rock's relief |
 | `parts.json` | 255 | The boxes a prop's drawn shape fills (14,671), for each piece its box alone does not keep to, written from the forge |
 | `roomkit.json` | 751 | The box, the pictures, each face square to an axis as a rectangle on its plane, each sloped face as its triangles, and the doors |
 
 A page fetches and parses the table it needs and hands it to the layer, which reads no file itself.
 
-DFO's 387 buildings, measured from Daggerfall's, no longer stand in the game
+DFO's 387 buildings, measured from Daggerfall's, stand nowhere in the game
 ([[World 2.0 Grows Every Town With Its Own Buildings, and Daggerfall's Town Blocks Go]]). Their table is kept as
 `content/fixtures/forgedBuildings.json`, a fixture the drawer's and the textures' tests build from, so the forge
 keeps building every part of a plan (covered ways, steps, curved halls) the town's buildings do not use yet.
@@ -53,13 +53,15 @@ keeps building every part of a plan (covered ways, steps, curved halls) the town
 
 Every forge answers a `ForgedModel`: positions, normals, UVs and indices, its parts and its doors.
 
-- **Frame**: metres in the classic model's own frame, y up, the floor near y 0.
-- **Winding**: each triangle's (b - a) x (c - a) points along its normal, out of the solid.
-- **Pictures**: a part is one Daggerfall texture, by archive and record, drawn as `count` indices from `start`.
+- **Frame**: metres in the model's own frame (a prop's the classic model's), y up, the floor near y 0.
+- **Winding**: each triangle's (b - a) x (c - a) points along its normal, out of the solid. - **Pictures**: a part is
+one picture, by archive and record (Daggerfall's, or the game's own sets from 1000), drawn as `count` indices from
+`start`.
   UVs count pictures: u across a face, v down it from the picture's top row. Most faces are laid at 40 texels a
   metre, so their UVs run past 0 to 1 and tile: sample with repeat wrapping. A door's or a window's picture is laid
   once over it.
-- **Doors**: the classic's, as measured: three corners, the normal, the type and the index saves match on.
+- **Doors**: three corners, the normal, the type and the index saves match on: a prop's as measured, a town
+  building's as its plan lays it.
 
 ## Buildings
 
@@ -125,4 +127,4 @@ normal points in or out), so a doorway is open from outside as well as from insi
 - Building DFO's 387 buildings takes about 0.6 s in Node, the props 0.05 s and the room kit 0.1 s. Build a model when
   a town needs it and keep it. DFO's buildings run from 10 to 5,344 triangles, 206 in the middle.
 - The props' and the room kit's pictures are Daggerfall's archives and records; the town's buildings wear the game's
-  own (1060 to 1074). Swapping them by climate is not part of this layer.
+  own (1060, 1061, 1063 to 1067, 1069 and 1074). Swapping them by climate is not part of this layer.

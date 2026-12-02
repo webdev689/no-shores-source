@@ -42,9 +42,9 @@ impl District {
         }
     }
 
-    /// What its plots stand, as shares out of ten, a plot at a time: the city's mix of blocks
-    /// (`crates/city/src/districts.rs`) read as the buildings those blocks stand. A market's square and the shops round
-    /// it come first, as a town's services do; a kind no plot holds even grown stands as a house.
+    /// What its plots stand, as shares out of ten, a plot at a time: the shops, taverns and houses of a market, the
+    /// palaces, manors, banks and libraries of the nobles, and so on, each with houses among them. A market's square
+    /// and the shops round it come first, as a town's services do; a kind no plot holds even grown stands as a house.
     #[must_use]
     pub fn mix(self) -> &'static [(u32, Use)] {
         use Kind::{Bank, Chapel, Hall, Library, Manor, Palace, Temple, Warehouse};

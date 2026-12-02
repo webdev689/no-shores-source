@@ -54,7 +54,7 @@ test("Overlook's grown town draws within a quarter more than its blocks did, and
       throw new Error('land_wasm.wasm is not built: run `npm run wasm` first');
     }),
   );
-  const [buildings, props] = await Promise.all([content('world/town/plans/plans.json'), content('forged/props.json')]);
+  const [buildings, props] = await Promise.all([content('world/town/plans.json'), content('forged/props.json')]);
   const tables = { buildings: JSON.parse(buildings) as BuildingTable, props: JSON.parse(props) as PropTable };
   const { buildersText } = await builders();
   land.open(

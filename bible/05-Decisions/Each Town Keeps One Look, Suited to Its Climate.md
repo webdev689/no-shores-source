@@ -20,4 +20,4 @@ looked like a temperate one, and no roof took snow in winter, where Daggerfall's
 - **Winter**: the roofs take snow. Replaced in part: the game has no winter, so roofs take snow on snowy heights
   ([[Village Houses Face Their Street, the Port Cities Keep Today's Number, and Roofs Snow on Snowy Heights]]).
 
-Links: [[Cities]], [[Procedural Textures]], [[Town Library]].
+Links: [[Towns]], [[Cities]], [[Procedural Textures]], [[Town Library]].

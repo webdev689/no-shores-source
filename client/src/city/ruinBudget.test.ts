@@ -21,7 +21,7 @@ async function ruinsForBudget(): Promise<{ plans: CityPlan[]; tables: CityTables
       throw new Error('land_wasm.wasm is not built: run `npm run wasm` first');
     }),
   );
-  const [buildings, props] = await Promise.all([content('world/town/plans/plans.json'), content('forged/props.json')]);
+  const [buildings, props] = await Promise.all([content('world/town/plans.json'), content('forged/props.json')]);
   const layout = await content('world/layout.json');
   const plans: CityPlan[] = [];
   for (const continent of RUINS) {

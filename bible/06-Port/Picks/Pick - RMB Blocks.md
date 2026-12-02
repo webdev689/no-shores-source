@@ -27,4 +27,5 @@ Daggerfall's 920 town blocks, which DFO reads from the game's files to fill ever
 
 ## Our version
 
-None: the towns' buildings are World 2.0's own, their plans in the [[Town Library]] ([[Cities]], [[Layouts]]).
+None: every town grows along its ground with buildings of World 2.0's own ([[Towns]]), their plans in the
+[[Town Library]] ([[Cities]], [[Layouts]]).

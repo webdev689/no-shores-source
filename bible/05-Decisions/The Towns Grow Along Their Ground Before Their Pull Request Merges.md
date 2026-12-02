@@ -21,4 +21,4 @@ streets would follow the ground, not block tiles:
 
 It replaces the call that World 2.0 grows at a block's scale in [[World 2.0's Towns as Claude Builds Them]].
 
-Links: [[Cities]], [[Layouts]], [[Town Library]].
+Links: [[Towns]], [[Cities]], [[Layouts]], [[Town Library]].

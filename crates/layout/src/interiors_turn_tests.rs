@@ -1,7 +1,7 @@
 //! A walk-in building turned to any yaw: its rooms stand true in its walls, its doors stay open to a body, its stair
 //! climbs, nothing is furnished on the stair or in a door's way in, and a quarter turn builds the same solids and boxes
-//! as a building square to the compass did. Every building here is a real one of the town's book
-//! (`content/world/town/buildings.json`), furnished from the forged props.
+//! as a building square to the compass did. Every building here is a real one of the town's plan library
+//! (`town::plans_library`), furnished from the forged props.
 
 use super::*;
 use crate::collide::Box3;
@@ -25,11 +25,7 @@ fn book() -> &'static Book {
     BOOK.get_or_init(|| {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let read = |path: &str| std::fs::read_to_string(root.join(path)).expect(path);
-        Book {
-            buildings: Book::measures(&read("content/world/town/buildings.json")).expect("the town's buildings"),
-            props: Book::measures(&read("content/forged/props.json")).expect("the forged props"),
-            ..Book::default()
-        }
+        Book { props: Book::measures(&read("content/forged/props.json")).expect("the forged props"), ..Book::default() }
     })
 }
 
@@ -145,7 +141,7 @@ fn a_quarter_turned_building_builds_what_it_always_did() {
             assert!(built.solids.iter().all(|solid| solid.turn == 0.0), "{model} at {yaw}: square to the world");
             sum.rotate_left(5) ^ digest(&built, &props)
         });
-    assert_eq!(all, 7_508_336_675_265_107_590, "the quarter turns' digest");
+    assert_eq!(all, 7_422_936_089_653_743_383, "the quarter turns' digest");
 }
 
 /// A solid in the plan to the tenth of a millimetre, to sort by.
@@ -255,6 +251,26 @@ fn steps(built: &Built, yaw: f64) -> Vec<Solid> {
     steps
 }
 
+/// The floor a building's stair leaves before its foot, plan metres: `FOOT_ROOM_M` where its room is long enough, as
+/// little as 0.2 m where it is not (`stair_of`).
+fn foot_room(model: u32) -> f64 {
+    let measure = &book().buildings[&model];
+    let plan = rooms_of(measure).expect("its rooms");
+    let (room, _) = plan
+        .rooms
+        .iter()
+        .filter(|(room, wing)| walked(room, wing) && floors_of(room).len() > 1)
+        .max_by(|(first, _), (second, _)| area(first).total_cmp(&area(second)))
+        .expect("a room with a stair");
+    let stair = stair_of(room, &measure.doors);
+    let ends = if stair.along_x { room.xs } else { room.zs };
+    if stair.way > 0.0 {
+        stair.start - ends[0] - INSET_M - LINING_M
+    } else {
+        ends[1] - INSET_M - LINING_M - stair.start
+    }
+}
+
 #[test]
 fn a_turned_buildings_stair_is_climbed_tread_by_tread_to_its_upper_floor() {
     let ground = level_ground();
@@ -270,14 +286,16 @@ fn a_turned_buildings_stair_is_climbed_tread_by_tread_to_its_upper_floor() {
                 let rise = steps[number + 1].size[2] - steps[number].size[2];
                 assert!((run - RUN_M).abs() < 1e-6 && (rise - RISE_M).abs() < 1e-6, "{model} at {yaw}: step {number}");
             }
-            // A body walks up the middle of the flight on the boxes it meets, from a tread before its foot to past its
-            // top, never stepping up more than a step nor meeting anything at its head.
+            // A body walks up the middle of the flight on the boxes it meets, from a tread before its foot (from its
+            // first tread where its room is too short to leave the floor before it, and a body steps on from beside
+            // the flight) to past its top, never stepping up more than a step nor meeting anything at its head.
             let (first, last) = (treads[0], treads[treads.len() - 1]);
             let way =
                 [(last[0] - first[0]) / (treads.len() - 1) as f64, (last[1] - first[1]) / (treads.len() - 1) as f64];
             let frame = frame_at(yaw);
             let mut floor = base;
-            for sample in -6..=(treads.len() as i32 * 6 + 12) {
+            let before = if foot_room(model) >= FOOT_ROOM_M - 1e-9 { -6 } else { 0 };
+            for sample in before..=(treads.len() as i32 * 6 + 12) {
                 let share = f64::from(sample) / 6.0;
                 let at = frame.world(first[0] + way[0] * share, first[1] + way[1] * share);
                 let under = built.boxes.iter().filter(|found| {

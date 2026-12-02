@@ -335,7 +335,8 @@ test('a city’s stalls wear their timber lifted where faint, and the walls that
 
 test('a picture only props wear is lifted where faint, and one a building’s walls or roof wear too stays as painted', () => {
   const uses = pictureUses({ buildings, props, roomkit } as unknown as ForgedTables);
-  // the desert's turn of the walls 107 and the props 43500 to 43517 share, under a fifth from its mean as painted
+  // the desert's turn of the picture the fixture's building 107 and the props 43500 to 43517 share, under a fifth from
+  // its mean as painted: the rule, on a pairing the game's own buildings (the town's own sets) never make
   const book = pictureBook(
     { climate: 'desert', season: 'summer' },
     [{ archive: 112, record: 1, weight: 5, uses: new Set(['prop']) }],

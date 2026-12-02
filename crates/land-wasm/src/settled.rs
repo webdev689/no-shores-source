@@ -29,8 +29,7 @@ thread_local! {
 
 /// What a request gives the layouts to build with, beside the town's plans each machine makes alike
 /// (`town::plans_library`): `forged`, the forged props' tables (`props` and their `parts`); `briefs`, every node's
-/// brief; `regions`, the regions' table that names each brief's region. Each missing part is empty; what else the
-/// request carries (the town blocks, the town's buildings) is not read.
+/// brief; `regions`, the regions' table that names each brief's region. Each missing part is empty.
 pub fn book_from(request: &Value) -> Result<(Book, Briefs), String> {
     let mut book = Book::default();
     let measures = |table: &Value| -> Result<BTreeMap<u32, Measure>, String> {
@@ -205,7 +204,7 @@ mod tests {
     use super::*;
 
     /// A square continent with its city on the east coast, and a node inland.
-    const OPENED: &str = r#"{ "id": "square", "keep": true, "town": null,
+    const OPENED: &str = r#"{ "id": "square", "keep": true,
         "edits": { "strokes": [], "city": { "id": "harbour", "name": "Harbour", "centre": [319000, 360000], "motif": "beacon" } },
         "layout": { "continents": [{ "id": "square", "outline": [[200000, 300000], [320000, 300000], [320000, 420000], [200000, 420000]] }], "isles": [] } }"#;
 
@@ -268,15 +267,8 @@ mod tests {
     fn the_page_s_builders_lay_continent_2_as_the_bake_does() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let read = |path: &str| std::fs::read_to_string(root.join(path)).unwrap();
-        let index: Value = serde_json::from_str(&read("content/world/town/index.json")).unwrap();
-        let files: std::collections::BTreeSet<&str> =
-            index["blocks"].as_array().unwrap().iter().map(|row| row[1].as_str().unwrap()).collect();
-        let blocks: Vec<String> = files.iter().map(|file| read(&format!("content/world/town/{file}"))).collect();
-        let buildings = read("content/world/town/buildings.json");
         let members = format!(
-            r#"{{"townBlocks":[{}],"forged":{{"buildings":{},"props":{},"parts":{}}},"briefs":{},"regions":{}}}"#,
-            blocks.join(","),
-            buildings,
+            r#"{{"forged":{{"props":{},"parts":{}}},"briefs":{},"regions":{}}}"#,
             read("content/forged/props.json"),
             read("content/forged/parts.json"),
             read("content/world/briefs.json"),

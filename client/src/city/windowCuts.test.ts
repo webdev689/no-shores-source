@@ -7,7 +7,7 @@ import type { Solid } from './plan.ts';
 import { cut, cutAtWindows, holeOf } from './windowCuts.ts';
 
 const buildings = JSON.parse(
-  readFileSync(new URL('../../../content/world/town/plans/plans.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('../../../content/world/town/plans.json', import.meta.url), 'utf8'),
 ) as BuildingTable;
 
 const plaster = (foot: readonly [number, number, number], size: readonly [number, number, number]): Solid => ({

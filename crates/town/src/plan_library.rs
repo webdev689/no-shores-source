@@ -1,19 +1,18 @@
 //! The plan library: for each look, each kind a body or a town stands, a few sizes and a few variants of each, a
 //! building's plan, by model id from `FIRST_PLAN_ID` up. Rust builds it once in memory (`plans_library`), and
-//! `cargo run -p town --bin town_library` writes it to `content/world/town/plans/` (a folder of its own, as the bake
-//! reads every file beside the blocks' index as blocks): `plans.json`, the plans in the forged buildings' form the
-//! page's drawer reads, and `index.json`, the looks, the kinds and each look's plans by kind and size.
+//! `cargo run -p town --bin town_library` writes it to `content/world/town/`: `plans.json`, the plans in the forged
+//! buildings' form the page's drawer reads, and `index.json`, the looks, the kinds and each look's plans by kind and
+//! size.
 
 use crate::Draws;
 use crate::kinds::{Kind, Trade};
-use crate::library::{line, tidy};
 use crate::looks::Look;
-use crate::plans::{DOOR_RECORDS, Plan, Rear, Shape, library_plan};
+use crate::plans::{DOOR_RECORDS, Plan, Rear, Shape, plan};
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
-/// The first of the plan library's model ids: past the block library's, which run from `FIRST_ID`.
+/// The first of the plan library's model ids: past every forged model's.
 pub const FIRST_PLAN_ID: u32 = 1_100_000_000;
 /// Each kind's sizes in a look, from its least to its most, and each size's variants.
 pub const SIZES: u32 = 3;
@@ -57,7 +56,7 @@ fn make() -> PlanLibrary {
             for size in 0..SIZES {
                 for variant in 0..VARIANTS {
                     let shape = shape(look, kind, size, variant, &mut Draws::new(id));
-                    plans.insert(id, library_plan(&shape));
+                    plans.insert(id, plan(&shape));
                     entries.push(Entry { id, look, kind, size, variant, storeys: shape.storeys });
                     id += 1;
                 }
@@ -165,14 +164,33 @@ pub fn plan_texts(library: &PlanLibrary) -> Vec<(String, String)> {
     let plans: Vec<String> = library.plans.iter().map(|(id, plan)| format!("\"{id}\": {}", line(plan))).collect();
     vec![
         (
-            "plans/index.json".to_owned(),
+            "index.json".to_owned(),
             format!(
                 "{}\n",
                 unquoted(&serde_json::to_string_pretty(&tidy(index)).expect("the index always serializes"))
             ),
         ),
-        ("plans/plans.json".to_owned(), format!("{{\n{}\n}}\n", plans.join(",\n"))),
+        ("plans.json".to_owned(), format!("{{\n{}\n}}\n", plans.join(",\n"))),
     ]
+}
+
+/// A value with every whole number written as one, as the forged tables write them.
+fn tidy(value: Value) -> Value {
+    match value {
+        Value::Number(number) => match number.as_f64() {
+            Some(float) if float.fract() == 0.0 && float.abs() < 9e15 => json!(float as i64),
+            _ => Value::Number(number),
+        },
+        Value::Array(items) => Value::Array(items.into_iter().map(tidy).collect()),
+        Value::Object(fields) => Value::Object(fields.into_iter().map(|(key, field)| (key, tidy(field))).collect()),
+        other => other,
+    }
+}
+
+/// A value on one line, its whole numbers written as such.
+fn line(value: &impl serde::Serialize) -> String {
+    let value = serde_json::to_value(value).expect("a plan always serializes");
+    serde_json::to_string(&tidy(value)).expect("a value always serializes")
 }
 
 /// The index's text with each row marked `"@[...]"` written as the row itself.

@@ -31,10 +31,10 @@ function changed(from: Picture, to: Picture): { share: number; lift: number } {
   return { share: n / (from.rgba.length / 4), lift: n ? lift / n : 0 };
 }
 
-test("the catalog holds Daggerfall's 6,713 records, the dressing's 24, the props' 8 surfaces, the town's 32 and the roofs' 4 snowed twins", () => {
+test("the catalog holds Daggerfall's 6,713 records, the dressing's 24, the props' 8 surfaces, the town's 29 and the roofs' 4 snowed twins", () => {
   let records = 0;
   for (const archive of catalogArchives()) records += catalogRecords(archive)?.filter((size) => size).length ?? 0;
-  assert.equal(records, 6713 + 24 + 8 + 32 + 4);
+  assert.equal(records, 6713 + 24 + 8 + 29 + 4);
   assert.deepEqual(pictureSize(302, 0), { width: 64, height: 64, frames: 1 });
   assert.deepEqual(pictureSize(87, 0), { width: 64, height: 40, frames: 4 });
   assert.equal(pictureSize(99999, 0), null);

@@ -10,6 +10,7 @@ code:
   - crates/layout/src/areas.rs#place
   - crates/layout/src/compose.rs#stand
   - crates/layout/src/seat.rs#seat
+  - crates/layout/src/hamlets.rs
   - crates/layout/src/paths.rs#find
   - crates/layout/src/carve.rs#carve
   - crates/layout/src/basins.rs#basin
@@ -42,7 +43,7 @@ code:
 
 Every patrol area and instance a continent draws is laid out from its claim on the land by the same rules on the
 server and in every browser ([[Patrol Areas Are Laid Out With RMB, and Missions Run Through Them]]): its places, the
-ways between them, villages of the town library's blocks ([[Town Library]]), the land carved into basins and canyons
+ways between them, villages grown along their ground ([[Towns]]), the land carved into basins and canyons
 under cliffs, great works of stone across its canyons, buildings a body walks into, the sites its activities will stand
 on, and the section a body may walk. Destiny's Cosmodrome is the reference for the feel: large regions joined to one
 another, bounded by rock and walls rather than open ground. How it is laid out is Claude's
@@ -51,24 +52,23 @@ another, bounded by rock and walls rather than open ground. How it is laid out i
 ## The brief
 
 `content/world/briefs.json` gives each node a line on its character and the areas it holds, by kind and name, in the
-order they are placed: a hamlet (one to four town blocks), a farm, a ruin, a keep, a graveyard, a coven, a shrine, a
-camp, a watchtower, a lighthouse, open wilds, a dock, a mill, a quarry, a wreck, a graveyard of ships, the bones of
-something enormous, a causeway, a cave's mouth, an instance's way in and the arena it ends in, and a plot. A node with
-no brief is open ground to arrive on and fight over; an outpost site's is a landing, a plot and an arena (The Landing,
-The Plot, The Muster Ground), and it links to no patrol area. A plot is the ground a guild builds on: a square 64 m a
-side, axis-aligned round its middle, on flat dry ground within 250 m of the landing where the land allows. Nothing
-stands on it: no beacon or resource is marked there, a way ends at its rim, and four low stones stand just outside its
-corners. Of the 153 drawn nodes, the 72 that are not outpost sites each have their own. A brief may also carry hints
-([[Saltmere's Detail Pass Goes Deep]]):
-`rock`, the shape its outcrops stand in where its climate's would not suit it (the Saltgrass Downs' whalebacks);
-`stone`, the stone its cliffs and rubble wear (the Downs' chalk); and `river`, that a river runs through it, which
-carries the claim along the river (below; no brief sets it). `heights` stands its places at heights (the Saltgrass
-Downs, [[Zones Rise and Fall, Above and Below Ground]]), and an area's `level`, in hundredths of the massif's
-height, sets its own height in place of its kind's (the Downs' Sunken Gate stands at 20). A layout
-carries its `stone` out with it, and the client wears it (below).
+order they are placed: a hamlet (sized one to four, its reach 105 to 210 m), a farm, a ruin, a keep, a graveyard, a
+coven, a shrine, a camp, a watchtower, a lighthouse, open wilds, a dock, a mill, a quarry, a wreck, a graveyard of
+ships, the bones of something enormous, a causeway, a cave's mouth, an instance's way in and the arena it ends in, and a
+plot. A node with no brief is open ground to arrive on and fight over; an outpost site's is a landing, a plot and an
+arena (The Landing, The Plot, The Muster Ground), and it links to no patrol area. A plot is the ground a guild builds
+on: a square 64 m a side, axis-aligned round its middle, on flat dry ground within 250 m of the landing where the land
+allows. Nothing stands on it: no beacon or resource is marked there, a way ends at its rim, and four low stones stand
+just outside its corners. Of the 153 drawn nodes, the 72 that are not outpost sites each have their own. A brief may
+also carry hints ([[Saltmere's Detail Pass Goes Deep]]): `rock`, the shape its outcrops stand in where its climate's
+would not suit it (the Saltgrass Downs' whalebacks); `stone`, the stone its cliffs and rubble wear (the Downs' chalk);
+and `river`, that a river runs through it, which carries the claim along the river (below; no brief sets it). `heights`
+stands its places at heights (the Saltgrass Downs, [[Zones Rise and Fall, Above and Below Ground]]), and an area's
+`level`, in hundredths of the massif's height, sets its own height in place of its kind's (the Downs' Sunken Gate stands
+at 20). A layout carries its `stone` out with it, and the client wears it (below).
 
-The Saltgrass Downs' brief holds fourteen areas, in order: Shingle Landing (its landing), the hamlet Saltgrass (three
-blocks), the Old Beacon (a tower), Ewe Fold (a farm), the Barrow Field (a graveyard), the High Downs (wilds),
+The Saltgrass Downs' brief holds fourteen areas, in order: Shingle Landing (its landing), the hamlet Saltgrass (sized
+three), the Old Beacon (a tower), Ewe Fold (a farm), the Barrow Field (a graveyard), the High Downs (wilds),
 Chalkpit Ruin, Tithe Camp, Grey Point Light (a lighthouse), the Old Stones (a shrine), the Saltbreaker Hulks,
 Moorhold (a keep), Hollow Coven and the Sunken Gate (a Breach's gate, [[Breaches]]); and three runs, the Chalk Adit, the
 Beacon Stair and the Tithe Barns ("Runs").
@@ -97,12 +97,22 @@ from the sea, fresh water and the claim's edge), then:
    the same way, then its plot near it. An instance's way in comes first,
    at its edge toward its patrol area, or on its seaward side where its region holds none, as it is landed at from the
    sea; and each later area lies further on, so the way through runs one way.
-2. **The blocks.** A hamlet stands a tavern, houses, a shop and a temple; a farm, a ruin, a keep, a graveyard, a
-   coven, a shrine and a cave's mouth stand one block of their kind. A hamlet's blocks stand apart across lanes and
-   greens, out of line, each at the quarter turn the land holds best. Each building is seated on its own footprint,
-   level with the highest ground under it and on a stone plinth where the ground falls away; one the land cannot
-   hold is left out. Props stand on the ground where they are, and only a block's streets and yards near its
-   buildings are laid on the land, to a ragged edge, never its grass: no block's square shows.
+2. **The villages.** Each hamlet, farm, keep, graveyard, coven, shrine and ruin that stands no module grows along its
+   ground ([[Towns]]; [[World 2.0 Grows Every Town With Its Own Buildings, and Daggerfall's Town Blocks Go]],
+   [[The Towns Grow Along Their Ground Before Their Pull Request Merges]]) from a site of its own: its middle, its
+   reach, a way in 2 m inside its reach toward each area the paths will join it to, its heart (30 m across for a
+   hamlet, at its middle; 24 m for a small place, 4 m past its middle away from its first way in, so its path runs
+   through the open middle to its building beyond), a seed of its name and its look by the biome; the land off the
+   section's dry claimed ground counts as wet. A hamlet stands its spine street between two ways in through its green,
+   lanes where it is large, and houses, a tavern, a shop and a temple or a chapel facing them; a small place stands
+   its own at the end of its path. A cave's mouth grows nothing: its set piece faces the area its first path comes in
+   from. Each building is seated on its own footprint, turned to face its way
+   ([[Village Houses Face Their Street, the Port Cities Keep Today's Number, and Roofs Snow on Snowy Heights]]), level
+   with the highest ground under its turned box grown 0.3 m, less 0.15 m, on a stone plinth turned with it where the
+   ground falls more than 0.12 m, its pads strips square to the world under its whole footprint; one where the ground
+   rises more than 3.2 m under it, or off the section, is left out with its stairs. A town's stairs stay with their
+   building, its walls and props stand where the section holds them, and the village's ways and squares are laid on
+   the land. A green's well stands toward its edge, so its middle stays open.
 3. **The rooms.** Every shop, guild hall, temple, tavern, palace and house is walked into
    ([[Patrol Areas Are Laid Out With RMB, and Missions Run Through Them]]: "Buildings are now open spaces"): its
    doorways stand open, and inside its outline it is lined with plaster, gaps left at its doors with lintels over
@@ -123,7 +133,7 @@ from the sea, fresh water and the claim's edge), then:
    solid. A building turned off the quarter turns has its rooms turned with it, every lining, floor, slab, stair and
    piece of furniture standing in its walls as it would square to the compass; a body meets each turned piece as
    strips that keep within 0.2 m of it (its ceiling, over a body's head, within 0.45 m).
-4. **The set pieces** of the kinds no block stands, each of forged props and the city's solids, facing the way it
+4. **The set pieces** of the kinds no village grows, each of forged props and the city's solids, facing the way it
    is entered: a landing's boardwalk, lanterns, stores and a beached boat; a gate's stone arch between palisades; a
    camp's palisade round tents and a fire, its gap toward the path, no stake within a cell and a metre (9 m) of the
    line out through it along the grid's rows or columns, whichever lie more across it, so a cell's middle always lies
@@ -133,53 +143,53 @@ from the sea, fresh water and the claim's edge), then:
    hulls; ribs and a skull; a broken causeway; a cave's mouth; the wilds' outcrops and broken walls, set every 10 m
    round a ring at about 0.58 of its reach (an arena's every 8 m) with a share left out, round its standing stone.
 5. **The paths.** A tree of the shortest links between the areas is laid as tracks (4.5 m, at most 18 % steep) and a
-   loop or two closed with footpaths (2.6 m, at most 32 %), as Destiny's public areas form a loop; each gate is
-   reached by a footpath. Each is the least-cost way over the 8 m grid in sixteen headings (Galin et al.): a step costs
-   more the steeper it climbs, water is bridged at a price, a way already laid costs a third so later ways branch
-   off it, and a slow noise bends it as worn tracks wander. It ends on a block's own streets and leaves a village
-   between its buildings. No way steps from dry land over a river without setting foot in it, so every crossing is found
-   and bridged; two ways crossing at one place, the second's deck lying on the first's, cross by the first bridge alone
-   (`pieces_land.rs` `deck_over`). A way too steep for its tier is laid as a footpath, then stepped; an area no way
-   reached is
-   joined to the nearest that is. A block's ways end at its street tile nearest its middle that keeps a track's
-   half-width and a metre off every building (the nearest of all where none does). A way that ends at an area's
-   middle stops short of what stands there (a gate's arch, a tower, a hull, the wilds' standing stone), a way of one
-   straight segment as any other, so the piece stays; in a patrol area, where two or more ways
-   stop at that rim, a footpath runs round it from each way's end to the next by bearing, the widest gap between them
-   left open, so the ways meet as a body walks round the piece (`clearing::round_rim`; not round a plot). Each is laid
-   as close round as it keeps on dry walkable land a way's half-width and a metre off every building, every prop over
-   6 m square and every solid over 2.5 m, up to 12 m further out, or not at all; nothing is dressed along it. A
-   graveyard of ships heaps its salvage and its scavengers' fire at its middle, its hulls 44 to 64 m out round it,
-   each snapped mast askew by its hull. Bridges carry paths over rivers: a timber deck 0.5 m
-   thick, so a body walks on it, 0.3 m over the land at its higher end, 3 m past each bank and on out along a lower
-   bank until its two ends' land stands within 0.15 m, so a body steps onto it at either end; rails 0.8 m past the
-   walked width; deck and rails laid in lengths short enough that each one's box keeps close to it on a slant, so no
-   rail's box reaches onto the way.
-   Along every way, beside it and clear of every other way and of what stands: a signpost where it leaves a place and
-   where it reaches one; a milestone every 160 m between the places; a scene every 80 to 180 m (a cart broken down
-   with its crates, a fallen log, a cold campfire with a log to sit on, a heap of stones); lanterns on posts every 42 m
-   along the ways within 70 m of a settlement (a hamlet, farm, keep, landing, camp, dock or mill), side to side; and
-   drystone walls along both sides of the tracks within 170 m of a hamlet or farm, 0.8 m through, broken by gaps,
-   with fallen stones, each length sunk under the lowest ground along it and as much taller as the ground rises.
-   Round the largest thing seated about a shrine's middle, 6 m past its corners, a ring of twelve standing stones 2.6 to
-   4.2 m tall, a few leaning and every fifth fallen, none within 2 m of a way. Beside a farm, 10 m or 20 m past what is
-   seated about its middle and by where its first way comes in where it can be, a fold for its stock: a 12 by 9 m pen of
-   drystone 0.7 m through, its gate toward the farm, on ground level to 0.4 m and clear of every way, of what is seated
-   and of what stands. Each keeps clear of its own way all along it, not only where it was set, so none stands on a
-   bend; and once the ways are laid, every prop whose footprint reaches onto a way's width, the set pieces' small solids
-   in a way's path (a lantern, a fire's stones), with what stands on them, and each building not walked into that a way
-   runs through near its block (a yard's wall), with its pad and plinth, are left out, and a way bends round the corner
-   of a building walked into rather than graze it, a point of its own within its half-width of one pushed out past it
-   where that leaves it clear of the rest. A way may not cross a cell reaching under a building walked into, nor
-   one whose middle stands under anything else or within a metre of it (`KEEP_OFF_M`), each taken at least a cell wide
-   so a thin wall never slips between the grid's cells; and a work's or a wall's turned pieces are laid in lengths whose
-   boxes keep close to them, each kept off the ways, as the drystone walls, the climbs' kerbs, the viaduct's piers and
-   the great wall are.
+   loop or two closed with footpaths (2.6 m, at most 32 %), as Destiny's public areas form a loop; each gate is reached
+   by a footpath. Each is the least-cost way over the 8 m grid in sixteen headings (Galin et al.): a step costs more the
+   steeper it climbs, water is bridged at a price, a way already laid costs a third so later ways branch off it, and a
+   slow noise bends it as worn tracks wander. A village's streets are laid before them, so a way runs on along them and
+   leaves a village between its buildings; its lanes, narrower than a track, are not. No way steps from dry land over a
+   river without setting foot in it, so every crossing is found and bridged; two ways crossing at one place, the
+   second's deck lying on the first's, cross by the first bridge alone (`pieces_land.rs` `deck_over`). A way too steep
+   for its tier is laid as a footpath, then stepped; an area no way reached is joined to the nearest that is. A hamlet's
+   ways end at the point of its streets nearest its middle that keeps a track's half-width and a metre off every
+   building (the nearest of all where none does); a small place's at the point of its path nearest its middle, before
+   its door; and where three or more buildings stand within 25 m round the middle (a coven's huts), at the rim taking
+   them in, so the ways stop outside the ring. A way that ends at an area's middle stops short of what stands there (a
+   gate's arch, a tower, a hull, the wilds' standing stone), a way of one straight segment as any other, so the piece
+   stays; in a patrol area, where two or more ways stop at that rim, a footpath runs round it from each way's end to the
+   next by bearing, the widest gap between them left open, so the ways meet as a body walks round the piece
+   (`clearing::round_rim`; not round a plot). Each is laid as close round as it keeps on dry walkable land a way's
+   half-width and a metre off every building, every prop over 6 m square and every solid over 2.5 m, up to 12 m further
+   out, or not at all; nothing is dressed along it. A graveyard of ships heaps its salvage and its scavengers' fire at
+   its middle, its hulls 44 to 64 m out round it, each snapped mast askew by its hull. Bridges carry paths over rivers:
+   a timber deck 0.5 m thick, so a body walks on it, 0.3 m over the land at its higher end, 3 m past each bank and on
+   out along a lower bank until its two ends' land stands within 0.15 m, so a body steps onto it at either end; rails
+   0.8 m past the walked width; deck and rails laid in lengths short enough that each one's box keeps close to it on a
+   slant, so no rail's box reaches onto the way. Along every way, beside it and clear of every other way and of what
+   stands: a signpost where it leaves a place and where it reaches one; a milestone every 160 m between the places; a
+   scene every 80 to 180 m (a cart broken down with its crates, a fallen log, a cold campfire with a log to sit on, a
+   heap of stones); lanterns on posts every 42 m along the ways within 70 m of a settlement (a hamlet, farm, keep,
+   landing, camp, dock or mill), side to side; and drystone walls along both sides of the tracks within 170 m of a
+   hamlet or farm, 0.8 m through, broken by gaps, with fallen stones, each length sunk under the lowest ground along it
+   and as much taller as the ground rises. Round the largest thing seated about a shrine's middle, 6 m past its corners,
+   a ring of twelve standing stones 2.6 to 4.2 m tall, a few leaning and every fifth fallen, none within 2 m of a way.
+   Beside a farm, 10 m or 20 m past what is seated about its middle and by where its first way comes in where it can be,
+   a fold for its stock: a 12 by 9 m pen of drystone 0.7 m through, its gate toward the farm, on ground level to 0.4 m
+   and clear of every way, of what is seated and of what stands. Each keeps clear of its own way all along it, not only
+   where it was set, so none stands on a bend; and once the ways are laid, every prop whose footprint reaches onto a
+   way's width, the set pieces' small solids in a way's path (a lantern, a fire's stones), with what stands on them, and
+   each building not walked into that a way runs through near it (a yard's wall), with its pads, its plinth and its
+   stairs, are left out, and a way bends round the corner of a building walked into rather than graze it, a point of its
+   own within its half-width of one pushed out past it where that leaves it clear of the rest. A way may not cross a
+   cell reaching under a building walked into, nor one whose middle stands under anything else or within a metre of it
+   (`KEEP_OFF_M`), each taken at least a cell wide so a thin wall never slips between the grid's cells; and a work's or
+   a wall's turned pieces are laid in lengths whose boxes keep close to them, each kept off the ways, as the drystone
+   walls, the climbs' kerbs, the viaduct's piers and the great wall are.
 6. **The land carved.** Each area becomes a basin shaped by its kind, holding its reach and 32 m of floor round each of
    its buildings:
    - a farm: a straight-sided field along the run of its yards and buildings, 1.8 times as long as it is wide; a
      mill: such a field along its water;
-   - a hamlet: a bowl with a lobe 64 m wide toward each of its blocks, standing 56 m out of it, so its ways out turn
+   - a hamlet: a bowl with a lobe 64 m wide toward each of its quarters, standing 56 m out of it, so its ways out turn
      between rock;
    - the wilds and an arena: a bowl with three to five bowls of different sizes standing out of it;
    - a ruin: a bowl broken by five or six capsules whose sides part past its reach, so spurs of rock run in between;
@@ -352,14 +362,13 @@ from the sea, fresh water and the claim's edge), then:
     or pear grows anywhere). A farm with "orchard" as a whole word of its name is planted with the tree in rows along
     its field, 9 m apart in rows 10 m apart, 60 m either way along the field from its middle and 45 m across. Every
     farm's tracks have a hedgerow of the shrub every 2 m either side, as far out as their drystone walls run, 2.2 m
-    behind each wall's line, so a bush clears the wall's half (0.4 m) by its reach; none where no length of wall
-    stands, at a gap or where a way crossing took one. A wilds with "moor" as a whole word
-    of its name holds eight thickets of the shrub, each reaching 5 to 10 m from its middle, a quarter to most of the
-    way out. A planting stands only in the section, on the floor by its reach (a tree 4 m, a shrub 1.6 m) and as far
-    off every climb, run and outcrop, on dry land no steeper than 0.4. It also keeps that far clear of every way, a
-    run's way (at least 6 m) and beats (2 m past them), a building's 10 m yard, a tile, a pad and a prop, and of a solid
-    by its own turned footprint where it stands upright (by its box where it leans or rolls). The tundra plants no
-    orchard and the swamp nothing.
+    behind each wall's line, so a bush clears the wall's half (0.4 m) by its reach; none where no length of wall stands,
+    at a gap or where a way crossing took one. A wilds with "moor" as a whole word of its name holds eight thickets of
+    the shrub, each reaching 5 to 10 m from its middle, a quarter to most of the way out. A planting stands only in the
+    section, on the floor by its reach (a tree 4 m, a shrub 1.6 m) and as far off every climb, run and outcrop, on dry
+    land no steeper than 0.4. It also keeps that far clear of every way, a run's way (at least 6 m) and beats (2 m past
+    them), a building's 10 m yard, a village's way, a pad and a prop, and of a solid by its own turned footprint where
+    it stands upright (by its box where it leans or rolls). The tundra plants no orchard and the swamp nothing.
 
 
 **The lighthouse** (`pieces_coast.rs` `lighthouse`) is a tapering plaster tower 7 m across and 22 to 28 m tall, a
@@ -454,9 +463,8 @@ keep, past its edge.
   run's way stands 2.6 m or more over its floor. A body walks every run from its mouth to within 3 m of its door, and no
   further; up each keep's stair to its turret's top; and over each undercroft's chapel floor and down its stair
   (`crates/room/tests/runs_walked.rs`). Every patrol zone of every continent is given a run of each of four kinds too,
-  one test a continent (`runs_everywhere.rs`), with one failure known and named with its reason, so a new one fails CI
-  ([[The Audit's Leftovers Are Fixed as Claude Suggested]]): on the savanna a body walks round a rampart's door across
-  its face. It waits on the owner's call on the runs there; only the Saltgrass Downs has runs of its own yet.
+  one test a continent (`runs_everywhere.rs`), none known to fail, so a new failure fails CI
+  ([[The Audit's Leftovers Are Fixed as Claude Suggested]]); only the Saltgrass Downs has runs of its own yet.
 
 ## Laid on the land
 
@@ -548,15 +556,16 @@ a plaza at its middle (0.55 of its reach at most), each of its spokes running on
 a ramp up 0.1, up 0.2 or down 0.1 of the massif's height in turn at the steepest a track takes (less where the spoke is
 too short for its ramp) onto a flat tier 4 m wider than the spoke, so a ruin lies on broken ground round a level plaza
 and no building stands across a slope; a spoke a way runs through past the plaza keeps the plaza's level, so no way
-crosses a tier's edge; the outcrops keep off its spokes and tiers. A hamlet's blocks step up its
-hillside. Its lanes are 44 m wide, some up to 10 m wider, so a ramp fits between its blocks. Each block but the
-lowest (by the ground its buildings were seated on) stands on a terrace over its tile and 5 m past it, 0.08 of the
-massif's height above the block before it, laid as level strips across the tile; as a level is a share of the
-massif's height, which rolls with its noise, a block steps up no higher than keeps that roll within 0.9 m across the
-land 4 m round each of its buildings, and stays on the plaza's floor where that leaves no step. A ramp 9 m wide runs
-straight up to it from the plaza, at a lower step where the lane is too short for its ramp. A block a way runs into, one
-holding the plaza, one whose ramp would run along a way and one whose terrace would stand across a building stay on the
-plaza's floor. No hamlet or ruin building on Saltmere stands on more than a metre of the massif's own roll, every
+crosses a tier's edge; the outcrops keep off its spokes and tiers. A hamlet on heights climbs its hill street by street
+([[A Hamlet on Heights Climbs Its Hill Street by Street]], `hamlets.rs`): each lane off its spine runs level 20 m
+from the spine, past the spine's houses beside it, then ramps up one step (0.08 of the massif's height) in one
+straight run no steeper than a track, and runs on with its houses on a terrace of its own, laid as level strips across
+the lane past the ramp's top, as wide as its houses reach and 5 m more. The spine, its houses and its green stay at the
+hamlet's own floor. A lane steps up no higher than keeps the massif's roll within 0.9 m round each house; a house that
+stays down keeps the ground within 4 m of it under 0.9 m of any ramp or terrace, and a lane that would break this, or
+bends on its ramp's stretch, stays down. The houses a ramp would stand beside give way: the hamlet is seated once, they
+are found, and it is seated again without them. No layout way runs into a terrace or a ramp, and the spine keeps off
+every terrace's edge. No hamlet or ruin building on Saltmere stands on more than a metre of the massif's own roll, every
 place stands at its brief's height, and every ruin's spoke is walked from its plaza onto its tier
 (`crates/room/tests`). A way's points on a basin hold the level of the floor under them. What stands
 where a raised floor's edge has wandered past its reach is lifted with it. A way between two areas whose reaches stand
@@ -574,7 +583,7 @@ keep, highest, then the Old Beacon and Grey Point Light, the Old Stones, Chalkpi
 and the High Downs and the Sunken Gate; its landing, the Barrow Field, the hulks and the coven lie at the land's own
 level.
 
-With heights a shrine, a keep and every cavern stand handcrafted [[Modules]] in place of their blocks, set pieces
+With heights a shrine, a keep and every cavern stand handcrafted [[Modules]] in place of their grown places, set pieces
 and dressing, and every river crossing a stone bridge in place of a timber one. A way's points within 2 m past a
 crossing's banks stay at the land's own level, so the bridge stands on its banks.
 
@@ -646,13 +655,12 @@ with their lamps (Grey Point Light's is open between eight iron posts, its lamp 
 [[Quests]], "Hidden missions"), a sunstone breathes. Nature keeps off the buildings' yards, each place's open ground and
 the paths, and grows each layout's plantings where they were planted, as its own kind (`plantedOf`).
 
-The paths and a block's streets are the terrain's own ground ([[Game]], "The ground's pictures"): painted within
-2.5 km of the eye (`paintOfLayouts`) as a distance from their edges, a metre a texel at finest, the paths and a
-block's dirt in one channel, its paving in the next, and a third (only where a chalk layout is painted) holds that
-layout's claim, its wings and the 140 m fade band past them, where its cliffs stand, up to any other layout's claim; the
-claim is filled a row at a time and measured by a distance transform, so its cost is the texels, not the texels times
-its edges. A block's tiles are read by their records' classes at their corners, as Daggerfall's tile map lays them,
-across each tile and the next, so a street has no seam between its tiles and fades out across the first tile not laid.
+The paths and a village's ways and squares are the terrain's own ground ([[Game]], "The ground's pictures"): painted
+within 2.5 km of the eye (`paintOfLayouts`) as a distance from their edges, a metre a texel at finest, the paths, a
+street, a lane and a field in one channel (earth), a road and a market in the next (paving), a green and a clearing in
+neither, so they keep the land's own ground, and a third (only where a chalk layout is painted) holds that layout's
+claim, its wings and the 140 m fade band past them, where its cliffs stand, up to any other layout's claim; the claim is
+filled a row at a time and measured by a distance transform, so its cost is the texels, not the texels times its edges.
 The terrain draws them in its dirt's and paving's grain, their edges wandering as trodden ones do, a path paler in its
 middle and darker where the grass is worn into it. The terrain lays carved cliffs in strata of rock, white in a chalk
 claim and only on its raised, steep ground, so its floors keep their grass, and draws the land's carving as far as the

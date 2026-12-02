@@ -536,8 +536,8 @@ rank each, fight whom they choose, all in one fight ([[Naval Combat]]).
 A whole continent takes 104 to 230 MB to generate, more than a room's 128 MB. So `npm run bake` (`crates/bake`) cuts
 each node's ground at build time: it generates every continent with its edits, settles its city on it, and writes
 `generated/nodes/<node id>.json` for every node, the drawn ones and each city's social space, and an index of them,
-`generated/nodes/index.json`. It reads the town library's index in `content/world/town/index.json` when there is one;
-with none, a city has the same pads and walls.
+`generated/nodes/index.json`. Each city grows its town as it is settled, the plans made in memory ([[Towns]]), so the
+bake reads no town file.
 
 A drawn node's section, spawns and boxes are its layout's: the bake settles every layout on its landmass after its
 city ([[Layouts]]), so the window is cut from the carved land. A node's file holds its id, kind, name and continent; its

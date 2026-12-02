@@ -54,7 +54,7 @@ async function loadTables(base: string): Promise<CityTables | null> {
     return answer.json() as Promise<unknown>;
   };
   try {
-    const [buildings, props] = await Promise.all([read('town/plans/plans'), read('forged/props'), loadModules()]);
+    const [buildings, props] = await Promise.all([read('town/plans'), read('forged/props'), loadModules()]);
     return { buildings, props } as CityTables;
   } catch (error) {
     console.error("the layouts' buildings cannot be drawn:", error);
@@ -77,7 +77,7 @@ export class LayoutCity {
   } | null = null;
   private drawing = false;
 
-  /** `base` is the pages' address, which serves the town's plans under `world/town/plans/` and the forged props
+  /** `base` is the pages' address, which serves the town's plans under `world/town/` and the forged props
    *  under `world/forged/`. */
   constructor(gpu: Gpu, base: string) {
     this.view = new CityView(gpu);

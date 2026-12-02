@@ -34,5 +34,6 @@ plots and buildings, with its terrain shaped as part of it.
 
 ## Our version
 
-The city crate, `crates/city` ([[Cities]]), at a city's scale, and the town crate, `crates/town`, which grows the towns
-and keeps the buildings' plans ([[Town Library]]).
+The town crate, `crates/town`, which grows every town along its ground ([[Towns]]) and keeps the buildings' plans
+([[Town Library]]); the city crate, `crates/city`, its stages at a city's scale round it ([[Cities]]); and the layouts'
+villages ([[Layouts]]).

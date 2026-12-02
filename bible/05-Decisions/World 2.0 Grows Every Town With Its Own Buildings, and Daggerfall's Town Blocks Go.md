@@ -20,8 +20,9 @@ status: in force
 > roofs in the town's style, pitched or hipped roofs, ledges and balconies, their own rooms inside. Our own work;
 > plainer than today's at first."
 
-> Asked to go on to the first stage's plan: "I want you to take autonomy and do everything to 100%. Come back when
-> this is finished in full"
+> Asked to go on to the first of six stages planned for building it (the town plan in the rules, the buildings
+> drawn, the cities, the rooms, the villages, then the blocks gone): "I want you to take autonomy and do everything to
+> 100%. Come back when this is finished in full"
 
 ## What it settles
 
@@ -36,4 +37,4 @@ It replaces in part [[Every Island Is Seen Whole and Reached by Nodes]] (RMB's t
 [[Patrol Areas Are Laid Out With RMB, and Missions Run Through Them]] (RMB laying out the patrol areas' villages), and
 ends the town blocks' place among the exceptions to [[Own Work]] once they are gone.
 
-Links: [[Cities]], [[Layouts]], [[Own Work]].
+Links: [[Towns]], [[Cities]], [[Layouts]], [[Own Work]].
