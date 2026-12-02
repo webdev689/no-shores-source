@@ -103,6 +103,12 @@ change. How it all works now is in [[Arts]], [[First Person]] and [[Sprite Forge
 | The cracking fist | The cracking fist throws out to its own third of the view, the lash crossing into the middle |
 | The fork | A lash's fork is its last third, its prongs spreading 0.4 m |
 | An orb's diamond | Only the player's own orbs show the diamond over the foe they make for |
+| The player's own crack heard | It is heard as its predicted blow lands; the room's crack is then not heard again for that player |
+| The player's own weapon heard | They hear their own weapon put away as an Anima takes the hands and drawn again as it ends, as they hear others' |
+| The player's own crack felt | It is felt as their own blow (the hit-stop, the camera's kick, the first person's jolt and the rim's surge), its hits foreseen on each foe in its cone and reach as it lands, as a sword's are |
+| The crosshair under an Anima | Under the Lashes its brackets close in Cosmic while a foe stands inside the crack's cone and reach, as a sword's close within its reach; aloft, an orb's hit and kill mark it as a shot's do |
+| A spell's heal | A crack's healing and Linked's show their "+N" with the heal light and play no sound until the owner picks one; neither counts as the prologue's drink |
+| An Anima's end | Over its last 2 s its diamond in the bar and its glyph in the buff row pulse, and the diamond flashes when Dread adds time |
 
 Replaces in part [[Arts and Loadouts as Claude Shapes Them]] (the three Animas' rows, Pursuit, Hunger and Dread)
 and the calls of [[Each House's Lore Book Tells Its Art's Origin]] on the hounds, the first Sunwell and the first
