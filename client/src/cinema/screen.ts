@@ -33,7 +33,7 @@ export const playedByTouch = (): boolean =>
 export const PLAYED: {
   byPhone: boolean;
   /** On a phone held sideways, the room a prompt keeps at its left and right, clear of the stick and the thumb
-   *  buttons, interface px (`game/phoneNow.ts`); null elsewhere. */
+   *  buttons, each a share of the view's width (`game/phoneNow.ts`); null elsewhere. */
   keep: readonly [number, number] | null;
 } = { byPhone: false, keep: null };
 
@@ -305,7 +305,10 @@ export class Screen {
     const phone = PLAYED.byPhone;
     const up = phone && height >= width ? PHONE_PROMPT_UP : PROMPT_UP;
     // Held sideways they keep between the stick's waiting ring and the thumb buttons (`PLAYED.keep`).
-    const [left, right] = (phone && height < width && PLAYED.keep) || [PHONE_PROMPT_SIDE, PHONE_PROMPT_SIDE];
+    const kept = phone && height < width && PLAYED.keep;
+    const [left, right] = kept
+      ? [Math.ceil(kept[0] * width), Math.ceil(kept[1] * width)]
+      : [PHONE_PROMPT_SIDE, PHONE_PROMPT_SIDE];
     return {
       width,
       alignX: 'center',

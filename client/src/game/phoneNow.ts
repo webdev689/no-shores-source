@@ -84,12 +84,12 @@ export function phoneFelt(phone: PhoneControls, now: PhoneNow, read: TouchRead, 
   else if (read.pinch === null) keepCamera();
 }
 
-/** The room a story's prompt keeps at its left and right on a phone `width` by `height` CSS px held sideways: past
- *  the stick's waiting ring by a gap, and one thumb button's column (where the sea fight's Hold fire rises over its
- *  row), mirrored for the left hand. */
+/** The room a story's prompt keeps at its left and right on a phone `width` by `height` CSS px held sideways, each a
+ *  share of the width (so it holds at any interface size): past the stick's waiting ring by a gap, and one thumb
+ *  button's column (where the sea fight's Hold fire rises over its row), mirrored for the left hand. */
 export function promptKeep(width: number, height: number, left: boolean): readonly [number, number] {
-  const ring = stickHome(width, height, false).x + TOUCH.reach + 8;
-  return left ? [THUMB_SIDE, ring] : [ring, THUMB_SIDE];
+  const ring = (stickHome(width, height, false).x + TOUCH.reach + 8) / width;
+  return left ? [THUMB_SIDE / width, ring] : [ring, THUMB_SIDE / width];
 }
 
 /** A phone's controls started over `canvas` as a layer of `stack`, for `input`: whether the page plays as a phone is

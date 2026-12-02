@@ -188,26 +188,37 @@ test("on a phone held sideways a prompt's words keep between the stick's ring an
   const was = { ...PLAYED };
   PLAYED.byPhone = true;
   try {
-    for (const handed of [false, true]) {
-      const [width, height] = [844, 390];
-      // As the phone's frame tells it the screen (`startPhone`).
-      PLAYED.keep = promptKeep(width, height, handed);
+    // An interface size above 1 lays fewer interface px across the same CSS px: the keep holds as a share of the view.
+    for (const [handed, size] of [
+      [false, 1],
+      [true, 1],
+      [false, 1.25],
+    ] as const) {
+      const [css, cssHeight] = [844, 390];
+      const [width, height] = [css / size, cssHeight / size];
+      // As the phone's frame tells it the screen (`startPhone`), in CSS px.
+      PLAYED.keep = promptKeep(css, cssHeight, handed);
       const stack = new Stack();
       const clock = { now: 0 };
       const screen = new Screen(stack, { style: { touchAction: '' } } as never, () => clock.now);
       const { ui } = fakeInterface(width, height);
       screen.showPrompt('Drag to turn them, let go to fire');
       clock.now = 2;
-      const words = laidOf(stack.node(ui), width, height).filter((each) => each.node.text);
+      const laid = laidOf(stack.node(ui), width, height);
+      const words = laid.filter((each) => each.node.text);
       assert.ok(words.length > 0, 'the prompt shows');
-      const ring = stickHome(width, height, handed);
+      const ring = stickHome(css, cssHeight, handed);
+      const [ringSide, thumbs] = [(handed ? ring.x - TOUCH.reach : ring.x + TOUCH.reach) / size, THUMB_SIDE / size];
       for (const { box } of words) {
         const [from, to] = [box.x, box.x + box.width];
-        const clear = handed
-          ? from >= THUMB_SIDE && to <= ring.x - TOUCH.reach
-          : from >= ring.x + TOUCH.reach && to <= width - THUMB_SIDE;
-        assert.ok(clear, `${handed ? 'left-handed' : 'right-handed'}: ${from}..${to}`);
+        const clear = handed ? from >= thumbs && to <= ringSide : from >= ringSide && to <= width - thumbs;
+        assert.ok(clear, `${handed ? 'left-handed' : 'right-handed'} at ${size}: ${from}..${to}`);
       }
+      // Its room is the keep's own, not more: the words wrap no sooner than they must.
+      const kept = laid.find((each) => Array.isArray(each.node.padding))?.node.padding as number[];
+      // The keep by the ring is its padding: from the left edge right-handed, from the right edge left-handed.
+      const [near, edge] = handed ? [width - kept[1]!, ringSide - 8 / size] : [kept[3]!, ringSide + 8 / size];
+      assert.ok(Math.abs(near - edge) <= 1, `the keep by the ring at ${size}: ${near}, not ${edge}`);
     }
   } finally {
     Object.assign(PLAYED, was);
