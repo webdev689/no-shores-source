@@ -109,6 +109,7 @@ test('an Anima holds the hands while it is aloft or lashing, and the first perso
   assert.equal(animaHolds(fighter({ tempest: 1 })), true);
   assert.equal(animaHolds(fighter({ lashes: 1 })), true);
   assert.equal(animaHolds(null), false);
+  assert.equal(animaHolds(fighter({}, crack(12, false))), true, 'a crack begun under the lashes, past their time');
   const lashes = fighter({ lashes: 200 });
   assert.deepEqual(fpAnimaOf(null, lashes), { kind: 'lashes', crack: null }, 'both fists up at rest');
   const cracking = fighter({ lashes: 200 }, crack(6, false));

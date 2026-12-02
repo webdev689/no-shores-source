@@ -6,7 +6,7 @@
 
 use super::{CRACK, ORB, SPELL_HEIGHT, Spell, distance, enemy, feet_of, moved, touches, toward, turned};
 use crate::{PlayerId, Room};
-use combat::fighter::{Attack, FighterId};
+use combat::fighter::{Action, Attack, FighterId};
 use combat::sight::{bearing, off};
 use combat::status::Given;
 use combat::{Fighter, Status, ticks};
@@ -243,11 +243,15 @@ impl Room {
     }
 
     /// A tick of the Shadow Lashes: riding their caster's chest while they hold them and are `living` (neither fallen
-    /// in a fight nor killed by the section); ended, the status goes.
+    /// in a fight nor killed by the section), and past their time while a crack begun under them is still swung;
+    /// ended, the status goes.
     pub(crate) fn step_lashes(&mut self, mut lashes: Spell, caster: &Fighter, living: bool) -> Option<Spell> {
         lashes.at = caster.chest();
         lashes.age += 1;
-        if lashes.age >= lashes.life || !living || !caster.statuses.has(Status::Lashes) {
+        let ended = lashes.age >= lashes.life || !caster.statuses.has(Status::Lashes);
+        // A crack begun under the lashes is shown with them until its blow lands, so they go after it.
+        let cracking = matches!(caster.action, Action::Attack(_)) && self.spells.cracking.contains_key(&lashes.caster);
+        if !living || (ended && !cracking) {
             self.let_go(lashes.caster, Status::Lashes);
             return None;
         }

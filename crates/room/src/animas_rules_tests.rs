@@ -390,6 +390,26 @@ fn a_crack_is_shown_landing_on_the_struck_foe_nearest_the_aim_not_the_first_stoo
 }
 
 #[test]
+fn the_lashes_stay_out_past_their_time_until_a_crack_begun_under_them_has_landed() {
+    let (mut room, player) = room_with_player();
+    wearing(&mut room, player, 3, &[]);
+    stand_foe(&mut room, 0.0, -3.0, 1000.0);
+    cast(&mut room, player, LASHES, None, 0);
+    // The lashes three ticks from their end as the crack begins: its blow lands six ticks after their time.
+    let lashes = room.spells.list.iter_mut().find(|spell| spell.kind == LASHES).expect("out");
+    lashes.life = lashes.age + 3;
+    let swing = CombatInput { attack: Some(Stroke::Down), ..CombatInput::default() };
+    let mut out = Vec::new();
+    for _ in 0..LASH_TICKS.0 + 3 {
+        send(&mut room, player, Controls::default(), swing);
+        out.push(!seen(&room, LASHES).is_empty());
+    }
+    let landed = usize::try_from(LASH_TICKS.0).expect("small");
+    assert!(out[..landed].iter().all(|shown| *shown), "shown until the blow lands: {out:?}");
+    assert!(!out[landed + 1], "and gone after it: {out:?}");
+}
+
+#[test]
 fn a_crack_begun_under_the_lashes_lands_as_one_after_they_end() {
     let (mut room, player) = room_with_player();
     wearing(&mut room, player, 3, &[]);

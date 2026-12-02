@@ -73,9 +73,16 @@ export function crackOf(action: Action | undefined): Crack | null {
  *  `LASH_TICKS`): no weapon's swing comes near so quick, so its pace alone tells a crack. */
 export const CRACK_TICKS = [9, 24] as const;
 
+/** An action as far as its pace tells: what it is, and a swing's blow and end ticks. */
+export interface Paced {
+  readonly kind: string;
+  readonly strike?: number;
+  readonly end?: number;
+}
+
 /** Whether `action` is a lash's crack, as the room holds it (`swung`): a swing while the Shadow Lashes are held
  *  (`lashes` ticks left), and one begun under them, paced as a crack, to its end, however soon after they go. */
-export function cracking(lashes: number | undefined, action: Action | undefined): boolean {
+export function cracking(lashes: number | undefined, action: Paced | undefined): boolean {
   if (action?.kind !== 'attack') return false;
   return (lashes ?? 0) > 0 || (action.strike === CRACK_TICKS[0] && action.end === CRACK_TICKS[1]);
 }

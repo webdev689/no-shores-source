@@ -4,7 +4,7 @@
 // cracks, a hand thrown back over the shoulder and snapped out, the right and the left in turn, the lashes uncoiling
 // in a crack as they are cast. Until the forge's moves are published for a figure the cast's own move stands in.
 import arts from '../../../content/arts/arts.json' with { type: 'json' };
-import { crackFrame, crackOf, cracking } from './animaPoses.ts';
+import { type Paced, crackFrame, crackOf, cracking } from './animaPoses.ts';
 import { SPELLS } from '../network/artMessages.ts';
 import type { FighterView, Statuses } from '../rules/fighters.ts';
 import { CALL_MOVE, CAST_MOVE, HOVER_MOVE, LASH_MOVES } from './castMoves.ts';
@@ -53,9 +53,14 @@ export function fpAnimaOf(doing: AnimaDoing | null, fighter: FighterView | null)
   };
 }
 
-/** Whether an Anima holds the hands, so the weapon is put away: aloft, or holding the lashes. */
-export const animaHolds = (fighter: { readonly statuses?: Pick<Statuses, 'tempest' | 'lashes'> } | null): boolean =>
-  (fighter?.statuses?.tempest ?? 0) > 0 || (fighter?.statuses?.lashes ?? 0) > 0;
+/** Whether an Anima holds the hands, so the weapon is put away: aloft, holding the lashes, or swinging a crack begun
+ *  under them, which the room lands as a crack after they end. */
+export const animaHolds = (
+  fighter: { readonly statuses?: Pick<Statuses, 'tempest' | 'lashes'>; readonly action?: Paced } | null,
+): boolean =>
+  (fighter?.statuses?.tempest ?? 0) > 0 ||
+  cracking(fighter?.statuses?.lashes, fighter?.action) ||
+  (fighter?.statuses?.lashes ?? 0) > 0;
 
 /** The figure's move and frame for what an Anima holds it to: the forge's own where `draws` has it, else the cast's
  *  frames stood in (its thrust held aloft; its throw through a crack); `moved` turns an action to its twin on the
