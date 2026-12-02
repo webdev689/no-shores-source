@@ -190,9 +190,9 @@ pub struct Player {
     /// The account that keeps their character, if one does: what they gathered follows it across a rejoin.
     pub owner: Option<String>,
     /// What their worn gear trims of the fight's numbers with the loadout drawn; and with each drawn, Melee then
-    /// Ranged, set whenever their gear may change.
+    /// Ranged, its weapon in hand and then not (no Craft), set whenever their gear may change.
     pub trim: combat::Trim,
-    pub(crate) trims: [combat::Trim; 2],
+    pub(crate) trims: [[combat::Trim; 2]; 2],
     /// Their Anima's charge, their Tenets' recharge and a cast on its way, kept while they are in the room.
     pub casting: crate::arts::Casting,
     /// What their perks count from blow to blow, kept while they are in the room.
@@ -264,7 +264,7 @@ impl Player {
             steed: crate::horses::Steed::default(),
             owner: None,
             trim: combat::Trim::PLAIN,
-            trims: [combat::Trim::PLAIN; 2],
+            trims: [[combat::Trim::PLAIN; 2]; 2],
             casting: crate::arts::Casting::default(),
             counts: crate::perks::PerkCounts::default(),
             crafts: crate::crafts::CraftCounts::default(),
@@ -283,12 +283,15 @@ impl Player {
         }
     }
 
-    /// A fighter of theirs as their gear arms it: trimmed by their armour and the loadout it has drawn, its Ranged
-    /// weapon holding the shots their gear keeps. A loadout drawn that changes the trim sends it to them at once, so
+    /// A fighter of theirs as their gear arms it: trimmed by their armour and the loadout it has drawn, that
+    /// loadout's Craft only with its weapon in hand (`holds_drawn`), its Ranged weapon holding the shots their gear
+    /// keeps. A loadout drawn that changes the trim sends it to them at once, so
     /// their browser predicts them by it.
     #[must_use]
     pub fn armed(&mut self, fighter: Fighter) -> Fighter {
-        let trim = self.trims[usize::from(crate::power::drawn(&self.character, &fighter) == gear::Slot::Ranged)];
+        let ranged = crate::power::drawn(&self.character, &fighter) == gear::Slot::Ranged;
+        let unarmed = !crate::power::holds_drawn(&self.character, &fighter);
+        let trim = self.trims[usize::from(ranged)][usize::from(unarmed)];
         if trim != self.trim {
             self.trim = trim;
             self.gear_changed = true;

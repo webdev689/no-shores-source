@@ -291,7 +291,8 @@ impl Room {
     fn bite(&mut self, blow: &Blow, player: PlayerId) {
         let hand = self.striking(player);
         let Some(found) = self.players.get(&player) else { return };
-        if !found.character.has_drawn_trait("coral_guard", hand) {
+        // Its Craft is the shield's: none with it put away.
+        if !found.character.has_drawn_trait("coral_guard", hand) || !self.weapon_in_hand(player) {
             return;
         }
         let Some(foe) = self.foes.get(&blow.striker) else { return };
@@ -306,8 +307,8 @@ impl Room {
 
     /// One leap, burst, bite or strike again: `raw` of combat's own damage made the player's blow on `foe` by the
     /// Attack of the loadout `hand` against its level, in `element`, judged as a spell's blow is and settled as theirs
-    /// from that loadout, its events telling the fighter it came from. Answers its verdict; none for a foe dead or
-    /// gone.
+    /// from that loadout, its events telling the fighter it came from. Answers its verdict as settled; none for a foe
+    /// dead, gone or set aside (`sets_aside`).
     fn chain(
         &mut self,
         player: PlayerId,
@@ -337,7 +338,7 @@ impl Room {
         self.chain_from = Some(from);
         let verdict = self.judge_now(&blow, how, foe, &then, Some(hand));
         self.chain_from = None;
-        Some(verdict)
+        verdict
     }
 
     /// A player's blow on a foe back in combat's own damage: what it struck with less the power its loadout's Attack

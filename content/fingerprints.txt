@@ -17,7 +17,7 @@ sky.weather 9ad102e7d7c276ec
 node.run 467e3da9bc5b6f9b
 movement.run f3c408c9a9782f6f
 combat.fight a13f669070ca7229
-climb.run 4066de10
-garrison.run 60f9c263
-garrison.patrol_site 82e557bb
-garrison.pair 79bc5524
+climb.run 8b791584
+garrison.run 600e2d0a
+garrison.patrol_site c652a519
+garrison.pair 47a3d301

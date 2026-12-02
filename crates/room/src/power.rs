@@ -101,6 +101,22 @@ pub(crate) fn drawn(character: &Character, fighter: &Fighter) -> Slot {
     if fighter.arms.ranged.is_some() || character.worn(Slot::Melee).is_none() { Slot::Ranged } else { Slot::Melee }
 }
 
+/// Whether a player holds the weapon of the loadout they have drawn (`drawn`): a blade, a mace, a flail or a staff for
+/// Melee, a bow, a crossbow or a gun for Ranged; never bare hands, whatever is put away, nor the Lodestone's bearer.
+#[must_use]
+pub(crate) fn holds_drawn(character: &Character, fighter: &Fighter) -> bool {
+    match drawn(character, fighter) {
+        Slot::Melee => fighter.arms.melee != WeaponClass::Fists,
+        _ => fighter.arms.ranged.is_some(),
+    }
+}
+
+/// Whether a trait is a weapon's Craft, which counts only while its weapon is in hand.
+#[must_use]
+pub(crate) fn crafted(id: &str) -> bool {
+    gear::catalogue::catalogue().trait_def(id).is_some_and(|found| found.column == gear::catalogue::TraitColumn::Craft)
+}
+
 /// The foe kinds as the gear's rewards know them, by the foes crate's numbers.
 pub(crate) fn worth_of(kind: u8) -> Option<Worth> {
     Some(match kind {
@@ -140,10 +156,21 @@ impl Room {
         self.players.get(&player).map_or(Slot::Melee, |found| drawn(&found.character, &found.fighter))
     }
 
+    /// Whether a player holds the weapon of the loadout they strike with (`holds_drawn`).
+    pub(crate) fn weapon_in_hand(&self, player: FighterId) -> bool {
+        self.players.get(&player).is_some_and(|found| holds_drawn(&found.character, &found.fighter))
+    }
+
     /// Whether a player's blow takes a perk: one the armour or the loadout it came from gives, a shot's the Ranged
     /// one, or the item it was loosed from while it is judged (`Room::shot_loosed`), a swing's the one drawn. A spell
-    /// takes no weapon's perk.
+    /// takes no weapon's perk, and a swing a weapon's Craft only with that weapon in hand (`weapon_in_hand`).
     pub(crate) fn perk_on(&self, blow: &Blow, id: &str) -> bool {
+        let swing = matches!(blow.kind, BlowKind::Swing(_));
+        self.gives(blow, id) && (!swing || !crafted(id) || self.weapon_in_hand(blow.striker))
+    }
+
+    /// Whether a player's blow takes a trait, as `perk_on` reads it, whatever is in hand.
+    fn gives(&self, blow: &Blow, id: &str) -> bool {
         let loadout = match blow.kind {
             BlowKind::Shot(_) => Slot::Ranged,
             BlowKind::Spell(_) => return false,

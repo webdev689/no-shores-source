@@ -241,11 +241,12 @@ pub fn trim_by<'a>(traits: impl IntoIterator<Item = &'a str>, forged: impl Fn(&s
             // The Breaches' armour perks that trim: Crystal Skin's blows taken while hale, Lattice Shell's while low.
             "crystal_skin" => trim.hale_taken *= CRYSTAL_SKIN_TAKEN.at(forged(id)),
             "lattice_shell" => trim.low_taken *= LATTICE_SHELL_TAKEN.at(forged(id)),
-            // The Crafts a trim holds (`crafts.rs`): the Double Mace's Grace, the Flail's way through a guard, and the
-            // Greatsword's guard as wide as a shield's.
+            // The Crafts a trim holds (`crafts.rs`): the Double Mace's Grace, the Flail's way through a guard, the
+            // Greatsword's guard as wide as a shield's, and the Crossbow's bolts' Grace.
             "hammering" => trim.grace_given *= crate::crafts::HAMMERING_TIMES,
             "breakthrough" => trim.guard_through *= crate::crafts::BREAKTHROUGH_TIMES,
             "broad_guard" => trim.guard_arc = trim.guard_arc.max(crate::crafts::BROAD_GUARD_ARC),
+            "heavy_bolt" => trim.grace_given *= crate::crafts::HEAVY_BOLT_TIMES,
             _ => {}
         }
     }
@@ -254,14 +255,19 @@ pub fn trim_by<'a>(traits: impl IntoIterator<Item = &'a str>, forged: impl Fn(&s
 
 impl Room {
     /// Sets a player's trims from their worn gear, after an ask that may have changed it, their fighter taking the one
-    /// of the loadout it has drawn (`Player::armed`). The drink heals as every heal on a player does here
-    /// (`heal_times`), so the page predicts it by the trim the room sends.
+    /// of the loadout it has drawn (`Player::armed`), with its weapon in hand and without: a Craft is its weapon's, so
+    /// none trims bare hands. The drink heals as every heal on a player does here (`heal_times`), so the page predicts
+    /// it by the trim the room sends.
     pub(crate) fn retrim(&mut self, player: PlayerId) {
         let healing = self.heal_times();
         if let Some(found) = self.players.get_mut(&player) {
+            let character = &found.character;
             found.trims = [Slot::Melee, Slot::Ranged].map(|drawn| {
-                let trim = trim_of(&found.character, drawn);
-                Trim { drink_heal: trim.drink_heal * healing, ..trim }
+                let traits = character.traits(drawn);
+                let forged = |id: &str| character.forged_drawn_trait(id, drawn);
+                let held = trim_by(traits.iter().copied(), forged);
+                let bare = trim_by(traits.iter().copied().filter(|id| !crate::power::crafted(id)), forged);
+                [held, bare].map(|trim| Trim { drink_heal: trim.drink_heal * healing, ..trim })
             });
             found.fighter = found.armed(found.fighter);
         }

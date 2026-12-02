@@ -240,14 +240,7 @@ fn concuss_stuns_a_foe_whose_grace_a_blow_breaks() {
 }
 
 #[test]
-fn long_arm_strikes_harder_past_two_metres_and_cleave_on_two_foes_or_more() {
-    let (mut room, player, foes) = wielding(Kind::Staff, None, &[0.0]);
-    let near = room.empower(blow(player, SWING), foes[0]).damage;
-    if let Some(found) = room.foes.get_mut(&foes[0]) {
-        found.fighter.body.y = -2.5;
-    }
-    assert!(close(room.empower(blow(player, SWING), foes[0]).damage / near, 1.2));
-
+fn cleave_strikes_each_foe_harder_on_two_or_more() {
     // A sweep reaching two foes strikes each a fifth harder than one reaching one.
     let sweep = Attack { stroke: Stroke::Left, elapsed: 24, ..CHOP };
     let struck = |kind: Kind, at: &[f64]| {
@@ -310,6 +303,7 @@ fn full_draw_crits_half_the_arrows_drawn_whole_and_heavy_bolt_takes_thrice_the_g
     let loosed = |room: &mut Room, drawn: u32, bearing: f64| {
         let power = combat::shots::drawn_power(Ranged::Bow, drawn, &fighter.trim, fighter.might);
         let shot = combat::shots::loose(player, Ranged::Bow, [0.0, 0.0, 1.0], bearing, 0.0, power);
+        room.clock += 1;
         room.happened(player, &fighter, Some(Happening::Loosed(shot)), &[]);
         room.shots.last().and_then(|(_, loosed)| *loosed).expect("loosed by a player").crit
     };
@@ -369,4 +363,194 @@ fn volley_exposes_a_foe_both_shots_of_a_pair_land_on_and_stopping_power_stuns_on
     assert!(!foe(&room, foes[1]).statuses.has(Status::Charge), "dodged");
     room.ball_after(&shot(quick * 2.0), foes[0], &HIT);
     assert!(foe(&room, foes[0]).statuses.has(Status::Charge), "an aimed shot that lands");
+}
+
+/// Marks a foe as still arriving, touched by nothing until it lands.
+fn arriving(room: &mut Room, foe: FighterId) {
+    let lands = room.clock + 1_000;
+    let arrival = crate::arrivals::FoeArrival { kind: crate::arrivals::Bringer::Airship, from: 0, drops: 0, lands };
+    room.arrivals.foes.insert(foe, arrival);
+}
+
+/// The health a foe has lost.
+fn lost(room: &Room, foe: FighterId) -> f64 {
+    HEALTH - room.fighter(foe).expect("in the room").health
+}
+
+/// A player's swing striking now, with `view` as their screen had the foes.
+fn strike(room: &mut Room, player: PlayerId, stroke: Stroke, view: &[(FighterId, Fighter)]) {
+    let fighter = foe(room, player);
+    room.happened(player, &fighter, Some(Happening::Struck(Attack { stroke, elapsed: 24, ..CHOP })), view);
+}
+
+/// Every foe as it stands now, as a view.
+fn view_of(room: &Room, foes: &[FighterId]) -> Vec<(FighterId, Fighter)> {
+    foes.iter().map(|id| (*id, foe(room, *id))).collect()
+}
+
+/// Whether each of `count` fully drawn arrows a player looses the same way, a tick apart, is a crit.
+fn full_draws(room: &mut Room, player: PlayerId, count: usize) -> Vec<bool> {
+    let fighter = foe(room, player);
+    let power = combat::shots::drawn_power(Ranged::Bow, combat::shots::DRAW_FULL, &fighter.trim, fighter.might);
+    let shot = combat::shots::loose(player, Ranged::Bow, [0.0, 0.0, 1.0], 0.0, 0.0, power);
+    (0..count)
+        .map(|_| {
+            room.clock += 1;
+            room.happened(player, &fighter, Some(Happening::Loosed(shot)), &[]);
+            room.shots.last().and_then(|(_, loosed)| *loosed).expect("loosed by a player").crit
+        })
+        .collect()
+}
+
+#[test]
+fn full_draw_rolls_on_the_rooms_own_dice_so_the_same_arrow_crits_now_and_then_and_none_can_foresee_it() {
+    let (mut room, player, _) = wielding(Kind::Bow, None, &[]);
+    let crits = full_draws(&mut room, player, 40);
+    let count = crits.iter().filter(|crit| **crit).count();
+    assert!((5..=35).contains(&count), "{count} of 40 arrows loosed alike: {crits:?}");
+    let (mut other, player, _) = wielding(Kind::Bow, None, &[]);
+    other.reseed(0x5eed, 0);
+    assert_ne!(full_draws(&mut other, player, 40), crits, "another room's secret seed rolls otherwise");
+}
+
+#[test]
+fn crescendo_rolls_on_the_rooms_own_dice_so_no_page_can_foresee_its_crits() {
+    let crits = |seed: u64| {
+        let (mut room, player, foes) = wielding(Kind::Warhammer, None, &[0.0]);
+        room.reseed(seed, 0);
+        (0..60)
+            .map(|swing| {
+                if let Some(found) = room.players.get_mut(&player) {
+                    found.fighter.blows = swing;
+                }
+                landed(&mut room, player, foes[0]).crit
+            })
+            .collect::<Vec<bool>>()
+    };
+    assert_ne!(crits(1), crits(2), "the same swings in rooms of other seeds");
+}
+
+#[test]
+fn a_craft_reads_no_blow_the_room_sets_aside() {
+    // An aimed thunderlock shot, and a Volley's pair, on a foe still arriving: neither stuns nor Exposes it.
+    let (mut room, player, foes) = wielding(Kind::Thunderlock, None, &[0.0]);
+    arriving(&mut room, foes[0]);
+    let fighter = foe(&room, player);
+    let aimed = combat::shots::player_power(Ranged::Thunderlock) * 2.0;
+    let shot = combat::shots::loose(player, Ranged::Thunderlock, [0.0, 0.0, 1.0], 0.0, 0.0, aimed);
+    room.happened(player, &fighter, Some(Happening::Loosed(shot)), &view_of(&room, &foes));
+    assert_eq!(lost(&room, foes[0]), 0.0, "untouched");
+    assert!(!foe(&room, foes[0]).statuses.has(Status::Charge), "and not stunned");
+
+    let (mut room, player, foes) = wielding(Kind::DoublePistolet, None, &[0.0]);
+    arriving(&mut room, foes[0]);
+    let ball = combat::shots::loose(player, Ranged::DoublePistolet, [0.0, 0.0, 1.0], 0.0, 0.0, 1.0);
+    for right in [true, false] {
+        if let Some(found) = room.players.get_mut(&player) {
+            found.fighter.fired_right = right;
+        }
+        let fighter = foe(&room, player);
+        room.happened(player, &fighter, Some(Happening::Loosed(ball)), &view_of(&room, &foes));
+    }
+    assert!(!foe(&room, foes[0]).statuses.has(Status::Expose), "no Volley on a foe arriving");
+
+    // A sword's swing that strikes only a foe arriving lands on no one: Agile's row does not grow.
+    let (mut room, player, foes) = wielding(Kind::Sword, None, &[0.0]);
+    arriving(&mut room, foes[0]);
+    let view = view_of(&room, &foes);
+    strike(&mut room, player, Stroke::Down, &view);
+    assert_eq!(room.agile_reach(player), 0.0);
+
+    // A great axe's sweep reaching one foe and one arriving strikes the one as a lone foe's.
+    let lone = {
+        let (mut room, player, foes) = wielding(Kind::GreatAxe, None, &[0.0]);
+        let view = view_of(&room, &foes);
+        strike(&mut room, player, Stroke::Left, &view);
+        lost(&room, foes[0])
+    };
+    let (mut room, player, foes) = wielding(Kind::GreatAxe, None, &[0.0, 0.6]);
+    arriving(&mut room, foes[1]);
+    let view = view_of(&room, &foes);
+    strike(&mut room, player, Stroke::Left, &view);
+    assert!(close(lost(&room, foes[0]), lone), "no Cleave: {} against {lone}", lost(&room, foes[0]));
+}
+
+#[test]
+fn long_arm_measures_to_the_foe_where_the_player_saw_it() {
+    let taken = |seen: f64, stands: f64| {
+        let (mut room, player, foes) = wielding(Kind::Staff, None, &[0.0]);
+        let mut view = view_of(&room, &foes);
+        view[0].1.body.y = -seen;
+        if let Some(found) = room.foes.get_mut(&foes[0]) {
+            found.fighter.body.y = -stands;
+        }
+        strike(&mut room, player, Stroke::Down, &view);
+        lost(&room, foes[0])
+    };
+    let near = taken(1.5, 1.5);
+    assert!(close(taken(1.5, 2.5), near), "seen at 1.5 m, wherever it stands now");
+    assert!(close(taken(2.5, 1.5) / near, 1.2), "seen past 2 m");
+}
+
+#[test]
+fn a_crescendo_crit_lands_as_any_blow_for_the_other_foes_rows() {
+    let (mut room, player, foes) = wielding(Kind::Warhammer, None, &[0.0, 2.0]);
+    let crit = |room: &mut Room, on: bool| {
+        let fighter = &mut room.players.get_mut(&player).expect("in").fighter;
+        fighter.statuses.held[Status::Crit as usize].ticks = if on { 600 } else { 0 };
+    };
+    landed(&mut room, player, foes[1]);
+    landed(&mut room, player, foes[1]);
+    crit(&mut room, true);
+    landed(&mut room, player, foes[0]);
+    crit(&mut room, false);
+    let clock = room.clock + 30;
+    let crafts = &room.players[&player].crafts;
+    assert_eq!(crafts.crescendo.row_after(foes[1], clock), 1, "a swing landing on another alone ends its row");
+    assert_eq!(crafts.crescendo.row_after(foes[0], clock), 1, "and the crit begins its own again");
+}
+
+#[test]
+fn heavy_bolt_shows_on_the_crossbows_page_as_hammering_does_on_the_double_maces() {
+    let grace = |kind: Kind, traits: &[&str]| crate::stats::stats(kind, traits.iter().copied()).0.grace;
+    assert!(close(grace(Kind::Crossbow, &["heavy_bolt"]), grace(Kind::Crossbow, &[]) * 3.0));
+    assert!(close(grace(Kind::DoubleMace, &["hammering"]), grace(Kind::DoubleMace, &[]) * 1.3));
+}
+
+#[test]
+fn a_craft_is_its_weapons_and_none_counts_with_bare_hands() {
+    // The Lodestone's bearer, or a player with the weapon put away, holds bare hands.
+    let (mut room, player, _) = wielding(Kind::DoubleMace, None, &[]);
+    let bare = |room: &mut Room| {
+        let fighter = foe(room, player);
+        room.set_fighter(player, Fighter { arms: combat::arms::BARE_HANDS, ..fighter });
+        room.retrim(player);
+        room.fighter(player).expect("in").trim
+    };
+    assert!(close(room.fighter(player).expect("in").trim.grace_given, 1.3), "Hammering, the maces in hand");
+    assert!(close(bare(&mut room).grace_given, 1.0), "none with bare hands");
+
+    // The Lodestone's Strike, swung with a great axe worn and put away, takes no Cleave.
+    let struck = |at: &[f64]| {
+        let (mut room, player, foes) = wielding(Kind::GreatAxe, None, at);
+        let fighter = foe(&room, player);
+        room.set_fighter(player, Fighter { arms: combat::arms::BARE_HANDS, ..fighter });
+        for id in &foes {
+            if let Some(found) = room.foes.get_mut(id) {
+                found.fighter.body.y = -1.0;
+                found.fighter.body.x *= 0.5;
+            }
+        }
+        let view = view_of(&room, &foes);
+        strike(&mut room, player, Stroke::Left, &view);
+        foes.iter().map(|id| lost(&room, *id)).collect::<Vec<f64>>()
+    };
+    let (pair, lone) = (struck(&[0.0, 0.6]), struck(&[0.0]));
+    assert!(pair.iter().all(|taken| *taken > 0.0), "the sweep strikes both: {pair:?}");
+    assert!(close(pair[0], lone[0]), "as one alone: {pair:?} against {lone:?}");
+    let (mut room, player, _) = wielding(Kind::Sword, None, &[]);
+    let fighter = foe(&room, player);
+    room.set_fighter(player, Fighter { arms: combat::arms::BARE_HANDS, ..fighter });
+    room.agile_counted(player, true);
+    assert_eq!(room.agile_reach(player), 0.0, "no Agile with the sword put away");
 }
