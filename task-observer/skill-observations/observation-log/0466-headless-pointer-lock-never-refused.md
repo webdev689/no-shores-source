@@ -1,5 +1,5 @@
 ---
-id: 465
+id: 466
 title: "Headless Chromium grants every pointer lock, so a lock refusal is only tested by stubbing Chrome's rule"
 status: open
 type: friction
