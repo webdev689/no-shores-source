@@ -65,6 +65,7 @@ pub mod quests;
 pub mod rarity;
 mod refusal;
 pub mod rewards;
+pub mod sea_strike;
 pub mod shape;
 pub mod shared;
 pub mod ship;

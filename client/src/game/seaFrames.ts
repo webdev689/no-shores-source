@@ -10,7 +10,7 @@ import { ISLANDS, REGION, type Standing } from './hudLaw.ts';
 import { arrivalFacing } from './nodes.ts';
 import type { Drawer, Overlay } from './scene.ts';
 import type { Sea } from './sea.ts';
-import { showSeaHud } from './seaHud.ts';
+import { seaToastOf, showSeaHud } from './seaHud.ts';
 import type { SeaShip } from './seaShips.ts';
 import { deckHeard } from './seaTravel.ts';
 import { chatAtSea, socialUp } from './social/social.ts';
@@ -81,7 +81,7 @@ export function seaFramer(parts: FrameParts, playing: Playing, shared: Shared) {
     playing.quests.hear(playing.sea?.gear?.gear);
     playing.quests.frame(seconds, playing.after.past, paused, parts.music.fighting);
     playing.lore.hear(playing.sea?.gear?.gear);
-    hud.toast(...toldNow(), ...playing.lore.toasts);
+    hud.toast(...toldNow(), ...playing.lore.toasts, ...seaToastOf(here, shared.clock()));
     const herDeck = here.boarding.drawn(footView, seconds, { size, viewport });
     // The rod off the deck: its prompt and meter, how its line ended, its sounds; every deck line and school drawn.
     const angled = here.aboard.angled;
@@ -162,6 +162,7 @@ export function seaFramer(parts: FrameParts, playing: Playing, shared: Shared) {
       quests: playing.quests,
       chart: { nodes: playing.zones, layouts: landmass.layouts },
       past: playing.after.past,
+      strikeTold: seaWord?.takeStrikeTold() ?? null,
     });
     // Only while sailing: a landing chosen, or under way, stands on the landmass open now.
     charting.tick(here.position, landmass.id, seconds, flow.mode === 'sea');

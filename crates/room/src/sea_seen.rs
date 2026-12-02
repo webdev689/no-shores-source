@@ -13,7 +13,9 @@ impl Sea {
     #[must_use]
     pub fn hostiles(&self) -> Vec<Hostile> {
         let clashing = self.clashes.iter().flat_map(Clash::ships);
-        self.hostiles.sailing.iter().copied().chain(clashing).collect()
+        let (events, _) = self.event_ships();
+        let strike = self.strike.at_sea();
+        self.hostiles.sailing.iter().copied().chain(clashing).chain(strike).chain(events).collect()
     }
 
     /// Where every hostile ship lies, as the held map marks them: each `hostiles` gives, and each captain still in a
@@ -28,7 +30,8 @@ impl Sea {
     #[must_use]
     pub fn friendlies(&self) -> Vec<Friendly> {
         let clashing = self.clashes.iter().flat_map(Clash::friendlies);
-        self.friendlies.sailing.iter().copied().chain(clashing).collect()
+        let (_, beset) = self.event_ships();
+        self.friendlies.sailing.iter().copied().chain(clashing).chain(beset).collect()
     }
 
     /// Each traffic id the room has taken off its route, which the page draws no more.

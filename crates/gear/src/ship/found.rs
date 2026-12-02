@@ -28,6 +28,8 @@ pub enum Source {
     Hoard,
     /// A chart's buried cache.
     Cache,
+    /// The sea strike's chest, from the Grey Tithe's flagship: a sure module coloured as a Boss's drop.
+    Strike,
 }
 
 /// The rank whose drops a source's module is coloured as (1 Minor to 5 Boss): a piece its ship's, a chest the rank it
@@ -42,6 +44,7 @@ fn rank_of(source: Source) -> u8 {
         Source::Reef => 2,
         Source::Hoard => 4,
         Source::Cache => 3,
+        Source::Strike => 5,
     }
 }
 
@@ -74,6 +77,8 @@ pub(crate) fn holds(source: Source) -> Holds {
         Source::Reef => Holds { commons: 2, each: [1, 3], heartwood: 0.05, module: 1.0 },
         Source::Hoard => Holds { commons: 3, each: [4, 7], heartwood: 0.5, module: 0.3 },
         Source::Cache => Holds { commons: 2, each: [2, 5], heartwood: 0.25, module: 0.2 },
+        // The flagship's own chest: a Breach's hold, its Heartwood one time in two.
+        Source::Strike => Holds { commons: 3, each: [4, 8], heartwood: 0.5, module: 1.0 },
     }
 }
 

@@ -76,8 +76,10 @@ export interface IsleInk {
   readonly x: number;
   readonly y: number;
   readonly isle: boolean;
-  /** Its kind (`cove`, `ruin`, `quarry`, `storehouse`), named beside its mark, or `chart` for a chart's X. */
+  /** Its kind (`cove`, `ruin`, `quarry`, `storehouse`), named beside its mark, or `chart` for a chart's X; `strike`
+   *  for the sea strike's flag and `event` for a public event's ring, each with its own `words`. */
   readonly kind?: string;
+  readonly words?: string;
 }
 
 /** The word beside a mark of each kind, and the size of its letters, px. */
@@ -97,7 +99,12 @@ export const ISLE_HALF = 4;
 /** The found islands' marks on the map `ink` wide and high (`inkOf` the ink point of a world point), whole marks
  *  only, `scale` times their units, to the quarter pixel. */
 export function isleInks(
-  isles: readonly { readonly at: readonly [number, number]; readonly isle: boolean; readonly kind?: string }[],
+  isles: readonly {
+    readonly at: readonly [number, number];
+    readonly isle: boolean;
+    readonly kind?: string;
+    readonly words?: string;
+  }[],
   inkOf: (x: number, y: number) => readonly [number, number],
   ink: { readonly width: number; readonly height: number },
   scale: number,
@@ -107,7 +114,8 @@ export function isleInks(
     const [x, y] = inkOf(mark.at[0], mark.at[1]);
     if (x < half || y < half || x > ink.width - half || y > ink.height - half) return [];
     const kind = mark.kind === undefined ? {} : { kind: mark.kind };
-    return [{ x: Math.round(x * 4) / 4, y: Math.round(y * 4) / 4, isle: mark.isle, ...kind }];
+    const words = mark.words === undefined ? {} : { words: mark.words };
+    return [{ x: Math.round(x * 4) / 4, y: Math.round(y * 4) / 4, isle: mark.isle, ...kind, ...words }];
   });
 }
 
@@ -123,24 +131,49 @@ function paintChartX(painter: Painter): void {
   painter.stroke();
 }
 
-/** A mark's kind named beside it, right of its ring, in the lighter ink haloed in parchment. */
-function paintKindWord(painter: Painter, kind: string): void {
-  const words = KIND_WORDS[kind];
+/** A mark's kind named beside it (or its own `said` words), right of its ring, haloed in parchment: in the lighter
+ *  ink, or the route's red for a chart, the sea strike and an event. */
+function paintKindWord(painter: Painter, kind: string, said?: string): void {
+  const words = said ?? KIND_WORDS[kind];
   if (!words) return;
   painter.font = `500 ${KIND_PX}px ${FACE}`;
   painter.textAlign = 'left';
   painter.lineWidth = 2;
   painter.strokeStyle = PARCHMENT;
   painter.strokeText(words, ISLE_HALF + 1.5, 0);
-  painter.fillStyle = kind === 'chart' ? ROUTE : LIGHT_INK;
+  painter.fillStyle = kind === 'chart' || said !== undefined ? ROUTE : LIGHT_INK;
   painter.fillText(words, ISLE_HALF + 1.5, 0);
 }
 
-/** An island's or a chart's mark with its kind named beside it. */
+/** The sea strike's mark at the origin, units, in the route's red: a ring, and in it a pennant flown from a staff. */
+function paintStrike(painter: Painter): void {
+  paintEventRing(painter);
+  painter.fillStyle = ROUTE;
+  painter.fillRect(-1.6, -2.6, 0.7, 5.2);
+  painter.beginPath();
+  painter.moveTo(-0.9, -2.6);
+  painter.lineTo(2.4, -1.5);
+  painter.lineTo(-0.9, -0.4);
+  painter.closePath();
+  painter.fill();
+}
+
+/** A public event's mark at the origin, units: a ring in the route's red, as the land's map rings its events. */
+function paintEventRing(painter: Painter): void {
+  painter.lineWidth = 1.4;
+  painter.strokeStyle = ROUTE;
+  painter.beginPath();
+  painter.arc(0, 0, ISLE_HALF, 0, 2 * Math.PI);
+  painter.stroke();
+}
+
+/** An island's or a chart's mark with its kind named beside it; the sea strike's and an event's with their words. */
 export function paintIsleNamed(painter: Painter, ink: IsleInk): void {
   if (ink.kind === 'chart') paintChartX(painter);
+  else if (ink.kind === 'strike') paintStrike(painter);
+  else if (ink.kind === 'event') paintEventRing(painter);
   else paintIsle(painter, ink.isle);
-  if (ink.kind !== undefined) paintKindWord(painter, ink.kind);
+  if (ink.kind !== undefined) paintKindWord(painter, ink.kind, ink.words);
 }
 
 /** A found island's mark at the origin, units, in the lighter ink: a cove a small ring; an isle a wider ring with a

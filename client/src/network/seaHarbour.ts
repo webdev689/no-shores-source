@@ -19,7 +19,29 @@ export const TOLD = {
   CAST_REFUSED: 26,
   /** A chart that marked an island not there, its holder at its empty sea (crates/room/src/sea_charts.rs). */
   CHART_WRONG: 30,
+  /** The sea strike (crates/room/src/sea_strike.rs): what happened, by `STRIKE_TOLD`. */
+  STRIKE: 43,
+  /** The strike's chest and a won event's opened, and what each paid (crates/room/src/flotsam_chests.rs). */
+  STRIKE_CHEST: 44,
+  EVENT_CHEST: 45,
+  /** The player first counted among those taking part in an event at sea (crates/room/src/sea_events.rs). */
+  COUNTED: 46,
 } as const;
+
+/** What a strike's told line says, by its third number: begun, the flagship come in, two more called, won, the fight
+ *  full. */
+export const STRIKE_TOLD = { begun: 1, flagshipIn: 2, called: 3, won: 4, full: 5 } as const;
+
+/** The sea strike as the snapshot carries it: where the Grey Tithe's flagship stands today, how it stands, how many
+ *  ships fight it, the share of the flagship's hull it keeps, and the minutes until the day turns and it moves. */
+export interface SeenStrike {
+  readonly at: readonly [number, number];
+  readonly state: 'waiting' | 'fought' | 'won';
+  readonly fleet: number;
+  readonly flagship: number;
+  readonly turnMinutes: number;
+}
+const STRIKE_STATES = [undefined, 'waiting', 'fought', 'won'] as const;
 
 /** A piece of what floats for one player: theirs, its number, where it floats and what it looks like. */
 export interface SeenFlotsam {
@@ -120,6 +142,22 @@ export interface HarbourPart {
   readonly charted: readonly SeenCharted[];
   /** With the chart, every hostile ship and standing island in the water the player's ship lies in. */
   readonly chartMarks: readonly SeenMark[];
+  /** The sea strike today; null in a room without one. */
+  readonly strike?: SeenStrike | null;
+}
+
+/** The sea strike a snapshot carries, if any. */
+function strikeOf(snapshot: Snapshot): SeenStrike | null {
+  const strike = snapshot.seaStrike();
+  const state = strike && STRIKE_STATES[strike.state()];
+  if (!strike || !state) return null;
+  return {
+    at: [strike.x(), strike.y()],
+    state,
+    fleet: strike.fleet(),
+    flagship: strike.flagship(),
+    turnMinutes: strike.turnMinutes(),
+  };
 }
 
 /** The sea's part of a snapshot: empty from any other room. */
@@ -195,5 +233,5 @@ export function harbourOf(snapshot: Snapshot): HarbourPart {
     if (!mark || !kind) throw new Error(`snapshot chart mark ${index} does not read`);
     return { at: [mark.x(), mark.y()], kind };
   });
-  return { flotsam, kept, told, decks, islands, taken, friendlies, charted, chartMarks };
+  return { flotsam, kept, told, decks, islands, taken, friendlies, charted, chartMarks, strike: strikeOf(snapshot) };
 }

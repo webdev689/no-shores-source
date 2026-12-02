@@ -161,4 +161,5 @@ Done for the Schooner, the Brig and the Frigate:
 Left:
 
 - **The ram**: a ram bow that strikes harder than a stem, for the Tithe Ram.
-- **The Fluyt**: not yet modelled.
+- **The Fluyt**: not yet modelled; the sea's Tithe convoy sails a Brig as its laden ship meanwhile ([[Public Events]],
+  "At sea").

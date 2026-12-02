@@ -173,6 +173,12 @@ pub fn sea_snapshot_bytes(
     let anglers = (!harbour.anglers.is_empty()).then(|| crate::land::anglers_vector(&mut builder, &harbour.anglers));
     let schools: Vec<f64> = harbour.schools.iter().flatten().copied().collect();
     let schools = (!schools.is_empty()).then(|| builder.create_vector(&schools));
+    let public_event = harbour.event.as_ref().map(|seen| crate::public_wire::public_offset(&mut builder, seen));
+    let sea_strike = harbour.strike.map(|strike| {
+        let room::sea::strike::StrikeSeen { at: [x, y], state, fleet, flagship, turn_minutes } = strike;
+        let args = messages::SeaStrikeArgs { x, y, state, fleet, flagship, turn_minutes };
+        messages::SeaStrike::create(&mut builder, &args)
+    });
     let args = messages::SnapshotArgs {
         tick,
         players,
@@ -191,6 +197,8 @@ pub fn sea_snapshot_bytes(
         chart_marks,
         anglers,
         schools,
+        public_event,
+        sea_strike,
         ..messages::SnapshotArgs::default()
     };
     finish_snapshot(builder, &args)
@@ -241,6 +249,10 @@ pub struct SeaHarbour {
     /// ship is told of, where each stands.
     pub anglers: Vec<room::angling::AnglerSeen>,
     pub schools: Vec<[f64; 2]>,
+    /// The sea's public events, the one running and the next, the same for every player.
+    pub event: Option<room::public::PublicSeen>,
+    /// Where the sea strike stands today and how it stands, the same for every player.
+    pub strike: Option<room::sea::strike::StrikeSeen>,
 }
 
 /// A sea island as a player is told of it: its number and seed, where its middle is, its kind's number, its water's

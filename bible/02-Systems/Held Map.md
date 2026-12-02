@@ -145,7 +145,10 @@ on ([[The Held Map Comes to the Social Spaces and Every Land Area]]).
   [[Hostile Ships and Islands Show on the Sea Map, Travel Goes Anywhere at Sea, and Home Waters End 10 km Out]]). The
   room sends the sea's chart, and with it each player's hostile ships and standing islands in their water
   (`chart_marks`), about once a second ([[Server]]); the map shows the last. A hostile ship's mark is drawn only whole
-  on the map, never across its edge.
+  on the map, never across its edge. The sea strike is marked for every player at sea, wherever their ship lies, by a
+  red ring with a pennant in it and "Sea strike: the Tithe's flagship" with the time until it moves ([[Sea Strikes]]);
+  the sea's public event while it runs by a red ring and its name with its time left ([[Public Events]], "At sea";
+  `isleMarksOf`, `paintIsleNamed`).
 - **Lettering.** Every name, mark, the ship's arrow and the key is part of the parchment: painted, whenever they
   change, onto a picture of the parchment (`paintLettering`), which the ink's pass lays down over the ink, before the
   gauntlets are drawn. So the hands cover them as they cover the parchment. Only the card that offers Set sail stands

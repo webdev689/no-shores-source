@@ -139,6 +139,8 @@ pub struct Sea {
     parked: parked::ParkedShips,
     passengers: passengers::Passengers,
     lessons: lessons::Lessons,
+    strike: strike::Strike,
+    events: events::SeaEvents,
     /// The minute it is, counted from the Unix epoch, as the host sets it.
     pub minute: u64,
 }
@@ -178,6 +180,8 @@ impl Sea {
             parked: parked::ParkedShips::new(layout),
             passengers: passengers::Passengers::default(),
             lessons: lessons::Lessons::default(),
+            strike: strike::Strike::new(layout),
+            events: events::SeaEvents::default(),
             minute: 0,
         }
     }
@@ -411,6 +415,7 @@ impl Sea {
                 turns.truncate(reached);
             }
         }
+        self.harbour.flotsam.minute = self.minute;
         self.tick_harbour(&sailed);
         self.give_guilds();
         self.tick_islands();
@@ -425,6 +430,8 @@ impl Sea {
         let (outcomes, sank) = self.fights.step(&self.coasts, time);
         self.friendlies.back_from_clash(&[], std::mem::take(&mut self.fights.freed));
         self.after_fights(outcomes, &sank);
+        self.tick_strike(&sank, time);
+        self.tick_events(&sank, time);
         self.tick_decks();
         let players: Vec<[f64; 2]> = self.ships().map(|(_, ship)| [ship.x, ship.y]).collect();
         // A clash, as a hostile ship, stays at sea for no player inside home waters.
@@ -460,6 +467,7 @@ impl Sea {
             light_fight(&mut clash.fight, world_s);
             self.clashes.push(clash);
         }
+        let ships = self.keep_the_fleet(ships);
         let mut heave = |player| heave_to((&mut self.berths, &mut self.aboard, &mut self.harbour), player);
         let at_sea = (&mut self.clashes, &mut self.hostiles);
         let joined = self.fights.take_in(met, &ships, at_sea, &mut heave, (&self.coasts, &self.weather, time));
@@ -514,6 +522,8 @@ fn heave_to(
 pub mod angling;
 #[path = "sea_decks.rs"]
 pub mod decks;
+#[path = "sea_events.rs"]
+pub mod events;
 #[cfg(test)]
 #[path = "fight_measure_tests.rs"]
 pub(crate) mod fight_measure_tests;
@@ -523,6 +533,8 @@ mod guilds;
 pub mod islands;
 #[path = "sea_lessons.rs"]
 pub mod lessons;
+#[path = "sea_musters.rs"]
+pub mod musters;
 #[path = "sea_parked.rs"]
 pub mod parked;
 #[path = "sea_passengers.rs"]
@@ -538,6 +550,8 @@ mod locked;
 mod ports;
 #[path = "sea_puts_in.rs"]
 mod puts_in;
+#[path = "sea_strike.rs"]
+pub mod strike;
 #[path = "sea_travel.rs"]
 pub mod travel;
 #[path = "sea_way.rs"]

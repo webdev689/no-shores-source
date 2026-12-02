@@ -40,7 +40,8 @@ Cargo runs between the port cities were offered and not chosen.
   Blender, built alongside the islands' overhaul
   ([[Islands Show What Is on Them, the Tithe Keeps Storehouses, and Charts Lead to Buried Caches]]).
 - **Storms are seen coming**, and sailed through for what they wash up or around to stay safe.
-- **Sea strikes** on a Tithe flagship, for a fleet, and **public events at sea** are built.
+- **Sea strikes** on a Tithe flagship, for a fleet, and **public events at sea** are built ([[Sea Strikes]],
+  [[Public Events]]).
 - **No cargo runs.**
 - **Claude builds it in full** and shapes what the owner did not say:
   [[The Sea, Islands and Fishing as Claude Builds Them]].

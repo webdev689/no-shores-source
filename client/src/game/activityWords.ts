@@ -78,6 +78,8 @@ export interface ThisWeek {
     readonly modifier: KeyedModifier | null;
     readonly tiers: readonly WeekRow[];
     readonly dungeons: readonly WeekRow[];
+    /** The water the sea strike stands in today, by name; none where the rules did not say. */
+    readonly strike?: string;
   };
   readonly week: {
     readonly endsAt: number;
@@ -189,6 +191,7 @@ export function thisWeekOf(
       modifier: shown(drawn, [drawn.dayModifier])[0] ?? null,
       tiers,
       dungeons,
+      ...(drawn.seaStrike ? { strike: drawn.seaStrike.name } : {}),
     },
     week: {
       endsAt: (drawn.minute + drawn.untilWeek) * 60_000,

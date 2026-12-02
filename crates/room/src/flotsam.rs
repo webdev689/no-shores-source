@@ -70,15 +70,19 @@ pub struct Floating {
     pub ship: Rank,
     pub lattice: bool,
     pub hold: bool,
+    /// The sea's own chest it is, the strike's or a won event's, which opens as its own rules pay (`chests`).
+    pub chest: Option<SeaChest>,
 }
 
 /// What a piece held once gathered: a Vestige and an Ammo box, each if it held one and there was room (a Vestige
 /// without room goes to the mail), and the ship's salvage taken (`gear::ship::found`).
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Held {
     pub vestige: Option<Vestige>,
     pub ammo_box: bool,
     pub salvage: gear::ship::found::Taken,
+    /// A sea chest's own told line, what it paid (`chests`).
+    pub told: Option<Vec<f64>>,
 }
 
 /// Every piece floating at sea, the next one's number, and the seed their contents are rolled from.
@@ -89,6 +93,8 @@ pub struct Flotsam {
     seed: u64,
     /// The sea's tier, which raises the chance of a Vestige in a piece as it raises a kill's on land.
     pub difficulty: gear::Difficulty,
+    /// The Unix minute the host keeps, by which a sea chest pays once a day and the week's first more.
+    pub minute: u64,
 }
 
 impl Flotsam {
@@ -100,7 +106,20 @@ impl Flotsam {
     /// No pieces yet, their contents rolled from `seed`.
     #[must_use]
     pub fn new(seed: u32) -> Self {
-        Flotsam { pieces: Vec::new(), next_id: 1, seed: u64::from(seed), difficulty: gear::Difficulty::Normal }
+        Flotsam {
+            pieces: Vec::new(),
+            next_id: 1,
+            seed: u64::from(seed),
+            difficulty: gear::Difficulty::Normal,
+            minute: 0,
+        }
+    }
+
+    /// The next piece's number, never 0.
+    pub(crate) fn take_id(&mut self) -> u32 {
+        let id = self.next_id;
+        self.next_id = self.next_id.wrapping_add(1).max(1);
+        id
     }
 
     /// Rolls the contents from the host's own loot seed, which the sea's seed, shown in its islands', never shows.
@@ -131,8 +150,7 @@ impl Flotsam {
                 let raised = |times: u8| (0..times).fold(rank, |rolled, _| one_up(rolled));
                 let rolled = if chest { raised(1 + chest_up) } else { rank };
                 let drop = (nth == 0).then(|| raised(chest_up));
-                let id = self.next_id;
-                self.next_id = self.next_id.wrapping_add(1).max(1);
+                let id = self.take_id();
                 let until = clock + FLOAT_TICKS;
                 // A lay raised `chest_up` ranks is a won deck's hold (`Sea::tick_decks`); its ship sinks after.
                 let (wind, ship, lattice, hold) = (sank.wind, rank, false, chest_up > 0);
@@ -149,6 +167,7 @@ impl Flotsam {
                     ship,
                     lattice,
                     hold,
+                    chest: None,
                 });
                 laid.push(Event::Flotsam { id, at, kind });
             }
@@ -166,9 +185,18 @@ impl Flotsam {
         ships: &[(PlayerId, [[f64; 2]; 2])],
         characters: &mut std::collections::BTreeMap<PlayerId, Character>,
     ) -> Vec<(Event, PlayerId, Held)> {
-        self.pieces.retain(|piece| clock < piece.until);
         let mut gathered = Vec::new();
-        let seed = self.seed;
+        let (seed, minute) = (self.seed, self.minute);
+        // A sea chest left lying its time is opened for its player as it goes, as a land event's chest is; one whose
+        // player has left the sea is dropped, so the sea keeps nothing for a player who never comes back.
+        let (lapsed, lying): (Vec<Floating>, Vec<Floating>) =
+            std::mem::take(&mut self.pieces).into_iter().partition(|piece| clock >= piece.until);
+        self.pieces = lying;
+        for piece in lapsed.iter().filter(|piece| piece.chest.is_some()) {
+            let Some(character) = characters.get_mut(&piece.player) else { continue };
+            let held = open(piece, (seed, minute, clock), self.difficulty, character);
+            gathered.push((Event::Gathered { id: piece.id, by: piece.player }, piece.player, held));
+        }
         self.pieces.retain_mut(|piece| {
             let speed = libm::hypot(piece.wind[0], piece.wind[1]);
             if speed > 0.0 {
@@ -180,7 +208,7 @@ impl Flotsam {
                 .any(|(player, [from, to])| *player == piece.player && off_leg(piece.at, *from, *to) <= GATHER_M);
             // Only a player whose character the room holds can take what it holds: for anyone else it floats on.
             let Some(character) = characters.get_mut(&piece.player).filter(|_| near) else { return true };
-            let held = open(piece, seed, self.difficulty, character);
+            let held = open(piece, (seed, minute, clock), self.difficulty, character);
             gathered.push((Event::Gathered { id: piece.id, by: piece.player }, piece.player, held));
             false
         });
@@ -198,10 +226,18 @@ impl Floating {
 
 /// A piece opened into a character: its salvage, and for the piece holding the kill's drop, what a foe of that rank
 /// and its level drops, each part taken where there is room.
-fn open(piece: &Floating, seed: u64, difficulty: gear::Difficulty, character: &mut Character) -> Held {
+fn open(
+    piece: &Floating,
+    (seed, minute, clock): (u64, u64, u64),
+    difficulty: gear::Difficulty,
+    character: &mut Character,
+) -> Held {
     // Rolled by the piece's own number, unique among all the sea lays, never by its owner's: a rejoin's new number
     // owns it again (`Sea::own`), and must not roll it again.
     let dice = Dice { seed, tick: u64::from(piece.id), player: 0 };
+    if let Some(chest) = piece.chest {
+        return chests::open_sea_chest(piece, chest, (&dice, difficulty, minute, clock), character);
+    }
     let mut held = Held { salvage: ship_salvage(piece, difficulty, &dice, character), ..Held::default() };
     let Some(drop) = piece.drop else { return held };
     // The Atheric quests' finds and pieces of a sinking float in its first piece; a sea's drop is never weekly.
@@ -232,6 +268,10 @@ fn ship_salvage(
     let source = Source::Flotsam { rank: piece.rank.number(), chest: piece.kind == Piece::Chest };
     character.take_salvage(salvage(source, piece.level, difficulty.reward(), dice))
 }
+
+#[path = "flotsam_chests.rs"]
+pub mod chests;
+pub use chests::SeaChest;
 
 #[cfg(test)]
 #[path = "flotsam_tests.rs"]
