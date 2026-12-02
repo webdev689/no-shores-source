@@ -2,6 +2,10 @@
 // and its count, death's words, the status line, the notices, the offers at the foot of the screen, and Manage's panel
 // (the key strip is `keyStrip.ts`). Each answers its node for a frame, or nothing while it does not show; presses run
 // what they are handed.
+import { VITAL_SIZES } from '../plus/barFrame.ts';
+import { compassWidth, vitalsDepth } from '../combat/hudLayout.ts';
+import { PHONE_EDGE } from '../player/phoneLayout.ts';
+import { PHONE } from '../player/phone.ts';
 import { NOTICE_LOOK, type NoticeRow, slidIn } from '../plus/notices.ts';
 import { TONES } from '../plus/tones.ts';
 import type { Drawing, Node } from '../ui/node.ts';
@@ -56,20 +60,29 @@ export function placeNode(view: HudView, title: string, kind: string): Node | nu
   const kindWords = view.map
     ? { words: kind, size: kindSize, tracking: 2 / kindSize }
     : { words: kind.toUpperCase(), size: kindSize, tracking: 3 };
-  const right = view.fight;
+  // A phone held upright stands it at its top right, beside the vitals in the left half; sideways at the top left
+  // under the vitals, over the stick's zone, the top right being the top's buttons' (`phoneLayout.ts`).
+  const sideways = PHONE.on && view.width > view.height;
+  const right = view.fight && !sideways;
   const align = right ? 'end' : 'start';
+  const under = vitalsDepth(false) - VITAL_SIZES.base.buffs;
+  const [edge, top] = PHONE.on ? [PHONE_EDGE, sideways && view.fight ? under : PHONE_EDGE] : [28 * zoom, 22 * zoom];
+  const most = PHONE.on
+    ? (sideways ? (view.width - compassWidth(view.width, 1, view.height)) / 2 : view.width / 2) - 2 * PHONE_EDGE
+    : Math.max(0, view.width / 2 - Math.min(260 * zoom, 0.3 * view.width) - 40 * zoom);
   return {
+    id: 'hud:place',
     direction: 'column',
     gap: 2 * zoom,
     through: true,
     alignX: align,
-    maxWidth: Math.max(0, view.width / 2 - Math.min(260 * zoom, 0.3 * view.width) - 40 * zoom),
+    maxWidth: most,
     float: {
       to: 'screen',
       at: [right ? 1 : 0, 0],
       anchor: [right ? 1 : 0, 0],
-      x: (right ? -28 : 28) * zoom,
-      y: 22 * zoom,
+      x: right ? -edge : edge,
+      y: top,
     },
     children: [
       { text: { words: title, size: 2 * zoom, colour: TONES.ink, edge: 'halo', align } },

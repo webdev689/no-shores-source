@@ -1,8 +1,9 @@
 // The phone's touches as the controls the game hears, where the player is. On foot the stick walks and,
 // leant to its rim, runs; a tap swings (with a bow or a gun drawn, fires), or uses the thing tapped; a hold guards
-// (draws the bow), its start the guard's press that times the parry; a swipe dodges its way. At the helm the stick
-// steers and sails. In a sea fight the stick steers and sets the sails, and the gesture finger held brings the guns to
-// bear, dragged turns their aim, and lifted fires. A tap also moves a waiting line of the dialogue on.
+// (draws the bow), its start the guard's press that times the parry; a finger held down on a thing that can be used
+// holds Use instead (a gather, a chest's opening); a swipe dodges its way. At the helm the stick steers and sails. In a
+// sea fight the stick steers and sets the sails, and the gesture finger held brings the guns to bear, dragged turns
+// their aim, and lifted fires. A tap also moves a waiting line of the dialogue on.
 import type { BindId, Context } from './binds.ts';
 import { LEAN } from './pad.ts';
 import type { Spot, TouchRead, Way } from './touch.ts';
@@ -31,12 +32,14 @@ const STICK_WAYS: Partial<Record<Context, readonly [BindId, BindId, BindId, Bind
 const LEANT_TO_PRESS: ReadonlySet<Context> = new Set(['helm', 'fight']);
 
 /** The touches `read` as controls in `context`: with a ranged weapon drawn on foot (`ranged`), a tap and a hold are
- *  the guard's, which fires it; a tap on a thing `usable` says can be used uses it. */
+ *  the guard's, which fires it; a tap on a thing `usable` says can be used uses it, and a hold begun on one holds
+ *  Use. */
 export function touchActs(
   read: TouchRead,
   context: Context,
   ranged: boolean,
   usable: (spot: Spot) => boolean = () => false,
+  holdUses: boolean | null = null,
 ): TouchActs {
   if (context === 'menu') return NO_ACTS;
   const held = new Set<BindId>();
@@ -63,9 +66,12 @@ export function touchActs(
   if (context === 'foot') {
     if (read.running) held.add('run');
     if (read.tap) taps.add(usable(read.tap) ? 'use' : ranged ? 'guard' : 'swing');
-    if (read.holding) held.add('guard');
-    // A hold begun and ended between two frames still presses the guard, for that frame.
-    else if (read.holdBegan) taps.add('guard');
+    // Whether a hold uses is `holdUses` where its caller judged it as the finger went down, so a prompt gone mid-hold
+    // (a chest opened) never turns it into a guard.
+    const hold: BindId = (holdUses ?? (!!read.from && usable(read.from))) ? 'use' : 'guard';
+    if (read.holding) held.add(hold);
+    // A hold begun and ended between two frames still presses the guard (or Use), for that frame.
+    else if (read.holdBegan) taps.add(hold);
     if (read.swipe) taps.add('dodge');
   } else if (context === 'fight') {
     // The aim stays held through the frame its finger lifts, so the fire comes while it is aimed; the next frame lets

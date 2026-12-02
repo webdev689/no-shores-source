@@ -1,4 +1,5 @@
 import type { ForgeStore } from '../forge/store.ts';
+import { PHONE } from '../player/phone.ts';
 import type { Gpu } from '../gpu.ts';
 import { coastField } from '../heldmap/coastField.ts';
 import { type Difficulty, HeldMap } from '../heldmap/heldMap.ts';
@@ -84,7 +85,7 @@ export class HelmMap {
       stack,
     );
     made.sailKey = () => boundWord('confirm');
-    made.noKey = () => (BINDS.device === 'pad' ? 'B' : 'Escape');
+    made.noKey = () => (PHONE.on ? '' : BINDS.device === 'pad' ? 'B' : 'Escape');
     made.regions.names = ISLANDS;
     made.landTravel.travelled = (zone) => this.context.travel?.(zone);
     made.onLowered((sail, travel) => {

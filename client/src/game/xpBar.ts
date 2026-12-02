@@ -3,6 +3,7 @@
 // its top, faint notches at each tenth, a soft bright point at its leading edge and a slow light passing along it.
 // A gain eases the fill on and glows the stretch just gained; a level runs it to its end, flashes it and starts it
 // again from the new share. The character's on land, the ship's at sea, in the same gold.
+import { PHONE } from '../player/phone.ts';
 import { faded, type Pen, paintBox, span } from '../combat/barDraw.ts';
 import { TONES } from '../plus/tones.ts';
 import type { Node, Picture } from '../ui/node.ts';
@@ -152,7 +153,8 @@ export class XpBar {
       height: tall,
       through: true,
       label: '',
-      float: { to: 'screen', anchor: [0, 1], at: [0, 1] },
+      // On a phone along the very top, so nothing stands under the stick's zone at its foot.
+      float: PHONE.on ? { to: 'screen' } : { to: 'screen', anchor: [0, 1], at: [0, 1] },
       draw: (ui, box, scale, clip, fade) => this.draw({ ui, box, scale, clip, fade }, still),
     };
   }

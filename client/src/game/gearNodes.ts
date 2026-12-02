@@ -10,6 +10,7 @@ import { diagonalFit, drawnBounds, fitIcon, shrunkCanvas } from '../player/iconF
 import type { Picture as Pixels } from '../player/picture.ts';
 import { type BindId, CONTROLS } from '../player/binds.ts';
 import { BINDS } from '../player/input.ts';
+import { PHONE } from '../player/phone.ts';
 import type { Child, Node, Text } from '../ui/node.ts';
 import { colourOf } from '../ui/quads.ts';
 import { elementSvg } from '../player/elementGlyphs.ts';
@@ -25,7 +26,7 @@ import {
 } from '../plus/emblemArt.ts';
 import { motionReduced } from '../plus/kit.ts';
 import type { Glyph } from './gearCards.ts';
-import { keyName } from './controls.ts';
+import { keyName, touchWord } from './controls.ts';
 import { fineGlyph, glyphSvg, growthSvg, nodeGlyphSvg } from './gearGlyphs.ts';
 
 /** What a press or a key does, as a line of keycaps shows it: the key, then its words. */
@@ -157,26 +158,27 @@ export function keycap(key: string, size = 1): Node {
 /** A hint's key as the player has it bound: a control's name stands for its first key (the sheet has the rest), so a
  *  rebound control's hint names its new key; none if it has no key. */
 export const boundKey = (key: string): string =>
-  key in CONTROLS ? keyName(BINDS.now[key as BindId].keys[0] ?? '') : key;
+  PHONE.on ? touchWord(key) : key in CONTROLS ? keyName(BINDS.now[key as BindId].keys[0] ?? '') : key;
 
 /** A line of what the presses and keys do, each key on a keycap, keys that do the same joined by a slash; a control
- *  named in a key is shown by the key it is bound to. */
+ *  named in a key is shown by the key it is bound to. On a phone a hint none of whose keys a finger has (a key the
+ *  window's own press does there, as Close does Escape's) is left out. */
 export function hintsNode(hints: readonly Hint[], size = 1, gap = 14): Node {
+  const shown = hints.flatMap(([key, said]) => {
+    const keys = key
+      .split(' / ')
+      .map(boundKey)
+      .filter((one) => one !== '');
+    return PHONE.on && keys.length === 0 ? [] : [{ keys, said }];
+  });
   return {
     gap,
     wrap: true,
     alignY: 'center',
-    children: hints.map(([key, said]) => ({
+    children: shown.map(({ keys, said }) => ({
       gap: 6,
       alignY: 'center',
-      children: [
-        ...key
-          .split(' / ')
-          .map(boundKey)
-          .filter((one) => one !== '')
-          .map((one) => keycap(one, size)),
-        words(said, size, INK.faint),
-      ],
+      children: [...keys.map((one) => keycap(one, size)), words(said, size, INK.faint)],
     })),
   };
 }
@@ -552,7 +554,8 @@ export function focusRing(width: number, height: number): Node {
   };
 }
 
-/** A press in the kit's `role` with its words, and with `key`, the key that does it too, on a keycap. */
+/** A press in the kit's `role` with its words, and with `key`, the key that does it too, on a keycap: none on a phone,
+ *  whose finger presses the press itself. */
 export function pressNode(
   id: string,
   said: string,
@@ -570,6 +573,6 @@ export function pressNode(
     gap: 8,
     alignY: 'center',
     ...more,
-    children: [words(said, size), key !== '' && keycap(key, size), ...(more.children ?? [])],
+    children: [words(said, size), key !== '' && !PHONE.on && keycap(key, size), ...(more.children ?? [])],
   };
 }

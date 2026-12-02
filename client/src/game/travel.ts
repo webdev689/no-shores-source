@@ -1,6 +1,7 @@
 // Travel between places, behind the veil while the next one loads. Where the player stands is kept as they set out:
 // a trip that fails takes them back there, and should that fail too, to the hub, told why (`tripBack.ts`); one with
 // nowhere left to go stays on the veil, saying why, and Enter tries it again.
+import { PHONE } from '../player/phone.ts';
 import type { Difficulty } from '../heldmap/heldMap.ts';
 import { boundWord } from './controls.ts';
 import { type Happening, next, onTheSea } from './flow.ts';
@@ -93,7 +94,9 @@ export function startTravel(game: TravelGame) {
       })
       .catch((error: unknown) => {
         const why = error instanceof Error ? error.message : String(error);
-        hud.veil(`${words} failed: ${why}. Press ${boundWord('confirm')} to try again.`, false);
+        // A phone tries again by the veil's own press (`phoneControls.ts`).
+        const again = PHONE.on ? '' : ` Press ${boundWord('confirm')} to try again.`;
+        hud.veil(`${words} failed: ${why}.${again}`, false);
         retry = () => behindVeil(words, work, fallback);
       });
   };

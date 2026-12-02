@@ -1,4 +1,7 @@
 import { hudLayout } from '../combat/hudLayout.ts';
+import { toastsOf } from '../player/phoneLayout.ts';
+import { columnBottom, railNode } from './phoneRail.ts';
+import { PHONE } from '../player/phone.ts';
 import { PAPER } from './dungeonMap/mapPaper.ts';
 import type { BannerTone } from '../combat/publicBanner.ts';
 import { SeaFightReadout } from '../combat/seaReadout.ts';
@@ -20,7 +23,7 @@ import type { Child, Node, Picture } from '../ui/node.ts';
 import type { Box } from '../ui/quads.ts';
 import type { Interface } from '../ui/ui.ts';
 import { BINDS } from '../player/input.ts';
-import { boundWord } from './controls.ts';
+import { withKey } from './controls.ts';
 import { type Strip, type StripRow, hintsFor } from './hints.ts';
 import { stripFit, stripFoot, stripNode } from './keyStrip.ts';
 import { FEED_RISE } from './acquiredFeed.ts';
@@ -245,6 +248,11 @@ export class Hud {
   private veilLoading = true;
   private veilShown = true;
 
+  /** Whether the veil stands with a failed trip's words, waiting for it to be tried again. */
+  get veilWaits(): boolean {
+    return this.veilShown && !this.veilLoading;
+  }
+
   /** Whether the loading screen covers the view, a fast travel's among them. */
   get veiled(): boolean {
     return this.veilShown;
@@ -336,6 +344,16 @@ export class Hud {
     if (PAPER.node) return { width: 'grow', height: 'grow', children: [PAPER.node, this.controls.node(ui, view)] };
     const shade = this.shade.value(clock, still);
     const standing = this.standing;
+    // On a phone the notices and the tracker stand in one column at the right (`phoneRail.ts`).
+    const [phone, upright] = [PHONE.on, height >= width];
+    const dying = (this.standing.kind === 'dead' && this.standing.told) || this.fallen !== null;
+    const place = placeNode(view, this.title, this.kind);
+    // In a view too narrow for the tracker to stand clear of the compass's column, it gives way to a public event's
+    // banner, which holds the same objective; the next event's line holds none, so the tracker stands beside it.
+    const tracker =
+      !(besides.banner && besides.banner !== 'next' && width < 1024) &&
+      this.tasks.node(view, clock, still, menuOpen ? ui.boxOf('gear-foot') : null);
+    const notices = noticesNode(ui, view, this.noticeStack.rows, clock, still);
     const children: Child[] = [
       shade > 0 && {
         width: 'grow',
@@ -364,29 +382,39 @@ export class Hud {
             ),
           ],
         },
-      placeNode(view, this.title, this.kind),
+      // A phone held upright stands the place's name in the column at the right.
+      !(phone && upright) && place,
       standing.kind === 'warned' && warningNode(view, countdownText(standing.secondsLeft)),
       this.stripNode(ui, view),
-      // In a view too narrow for the tracker to stand clear of the compass's column, it gives way to a public event's
-      // banner, which holds the same objective; the next event's line holds none, so the tracker stands beside it.
-      !(besides.banner && besides.banner !== 'next' && width < 1024) &&
-        this.tasks.node(view, clock, still, menuOpen ? ui.boxOf('gear-foot') : null),
+      // On a phone it gives way to death's words, which stand across its middle.
+      phone
+        ? !dying &&
+          railNode(ui, [
+            ['place', upright && place],
+            ['status', statusNode(view, this.status)],
+            ['notices', notices],
+            ['tracker', tracker],
+          ])
+        : tracker,
       {
         width: 'grow',
         height: 'grow',
         float: { to: 'screen' },
         draw: (renderer, box, scale) => {
           const shown = { width: box.width / scale, height: box.height / scale };
-          drawToasts(renderer, layToasts(renderer.face, this.quiet ? [] : this.toasts, shown, clock, still), scale);
+          // A phone's stand clear of its stick and arc (`toastsOf`).
+          const place = phone ? toastsOf(shown.width, shown.height, columnBottom(ui)) : null;
+          const laid = layToasts(renderer.face, this.quiet ? [] : this.toasts, shown, clock, still, place);
+          drawToasts(renderer, laid, scale);
         },
       },
-      statusNode(view, this.status),
-      this.wheel !== null && offerNode(ui, 'hud:wheel', `${this.wheel}  ${boundWord('use')}`, () => this.wheelWanted()),
+      !phone && statusNode(view, this.status),
+      this.wheel !== null && offerNode(ui, 'hud:wheel', withKey(this.wheel, 'use'), () => this.wheelWanted()),
       !this.quiet && this.passage !== null && offerNode(ui, 'hud:passage', this.passage, () => this.passageWanted()),
       this.panel && shipPanelNode(ui, this.panel, () => this.manageWanted()),
       // Under the menu, death's words and the veil, which cover them.
       fight,
-      noticesNode(ui, view, this.noticeStack.rows, clock, still),
+      !phone && notices,
       standing.kind === 'dead' &&
         standing.told &&
         deathNode(ui, standingDeath(standing), () => this.respawnWanted(), still),
@@ -405,7 +433,8 @@ export class Hud {
    *  weapons, the ship's console, the ship's bar in a sea fight and the offers; gone while someone speaks. */
   private stripNode(ui: Interface, view: HudView): Node | null {
     const strip = this.stripShown;
-    if (!strip || view.speaking) return null;
+    // A phone shows no strip: its controls are its stick, its gestures and its drawn buttons, which show themselves.
+    if (!strip || view.speaking || PHONE.on) return null;
     const zoom = view.doubled ? 2 : 1;
     const shown = atMost(hintsFor(strip.hints, BINDS.device, BINDS.now), HINTS_MOST);
     const reach = this.fight.reach;

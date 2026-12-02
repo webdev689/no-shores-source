@@ -1,7 +1,7 @@
 // Where a player stands on foot besides a node's own spawns: the address's `&spawn=` (a way to look at one place)
 // and the far side of a layout's gate, when the player goes through it or across to another patrol area.
 import { passageAt } from '../layout/passage.ts';
-import { boundWord } from './controls.ts';
+import { withKey } from './controls.ts';
 import type { Happening } from './flow.ts';
 import type { Landmass } from './landmass.ts';
 import { bearingTo } from './nodes.ts';
@@ -34,7 +34,7 @@ export function gateWay(landmass: Pick<Landmass, 'layouts' | 'nodes'>, here: str
   return {
     offer: node.locked
       ? lockedWords(node.name)
-      : `${passage.across ? 'Go to' : passage.into ? 'Enter' : 'Return to'} ${passage.name}  ${boundWord('use')}`,
+      : withKey(`${passage.across ? 'Go to' : passage.into ? 'Enter' : 'Return to'} ${passage.name}`, 'use'),
     // Across to another patrol area the flow's own `cross` (flow.ts); in or out, `pass`.
     happening: node.locked
       ? null

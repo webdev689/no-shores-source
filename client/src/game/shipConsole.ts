@@ -2,6 +2,7 @@
 // Sealevel views; a compass with its heading and the wind; its voyage (what it is doing, at what pace and speed, where
 // bound, and how far along); its hull, canvas and crew; and the presses of the view switched to: in the Oversea view
 // planning a voyage on the map and stopping or resuming it, at sea level the helm's own and the ship's.
+import { PHONE } from '../player/phone.ts';
 import { CANVAS_FACE } from '../face.ts';
 import { TONES } from '../plus/tones.ts';
 import type { Node } from '../ui/node.ts';
@@ -204,8 +205,10 @@ const heading = (words: string): Node => said(words, { colour: DIM, tracking: 3,
  *  at sea level, where a click sets no course. */
 const restWords = (level: SeaLevel): string =>
   level === 'oversea'
-    ? 'Click the sea to sail at ×60; plan on the map for ×200.'
-    : `${boundWord('sailOn')} sails on; ${boundWord('steerLeft')} and ${boundWord('steerRight')} steer.`;
+    ? `${PHONE.on ? 'Tap' : 'Click'} the sea to sail at ×60; plan on the map for ×200.`
+    : PHONE.on
+      ? 'The stick sails on and steers.'
+      : `${boundWord('sailOn')} sails on; ${boundWord('steerLeft')} and ${boundWord('steerRight')} steer.`;
 
 /** The voyage's column: what it is doing, its pace and speed, where it is bound, and a bar of its way sailed. Held,
  *  its line says why. */
@@ -282,8 +285,10 @@ function pressesOf(ui: Interface, state: ConsoleState, act: ConsoleActions): Nod
 /** What the footer says beside the presses: how this view sails. */
 const sailsBy = (level: SeaLevel): string =>
   level === 'oversea'
-    ? 'Click the sea to sail · ×60'
-    : `${withKey('Steer', 'steerLeft')} / ${withKey('', 'steerRight').trim()}`;
+    ? `${PHONE.on ? 'Tap' : 'Click'} the sea to sail · ×60`
+    : PHONE.on
+      ? 'Steer with the stick'
+      : `${withKey('Steer', 'steerLeft')} / ${withKey('', 'steerRight').trim()}`;
 
 /** The ship's console over the foot of the view, `width` pixels of view across. */
 export function shipConsoleNode(ui: Interface, state: ConsoleState, act: ConsoleActions, width: number): Node {

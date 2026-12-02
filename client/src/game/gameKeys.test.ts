@@ -59,7 +59,7 @@ test('the repair key repairs at the helm and walking its own deck, never in a fi
   const nothing = () => undefined;
   listenForControls({
     playing,
-    input: { onPad: nothing },
+    input: { onButtons: () => undefined, onPad: nothing },
     ui: { typing: false },
     hud: {},
     story: null,
@@ -92,7 +92,7 @@ test("the pad's Start opens the Character page in the story as the key does, for
       through: null,
       after: {},
     },
-    input: { onPad: (heard: typeof pad) => (pad = heard) },
+    input: { onButtons: () => undefined, onPad: (heard: typeof pad) => (pad = heard) },
     ui: { typing: false },
     hud: { controls: { open: false, rebinding: { slot: null } } },
     story: { press: nothing },
@@ -102,6 +102,41 @@ test("the pad's Start opens the Character page in the story as the key does, for
   } as unknown as Controlled);
   pad(new Set(['character']), new Set(['Start']));
   assert.deepEqual(opened, [{ view: 'character', toggle: true }]);
+});
+
+test("a phone's Menu opens the Character page, in the story too; its Map raises the held map on foot and lowers it", () => {
+  const { window } = fakeWindow();
+  const opened: unknown[] = [];
+  window.addEventListener(OPEN_AT, (event) => opened.push(event.detail));
+  let buttons: (pressed: Set<string>) => void = () => undefined;
+  const maps: string[] = [];
+  const playing = {
+    flow: { mode: 'story' },
+    sea: null,
+    foot: { standing: { kind: 'inside' }, fell: null },
+    helmMap: { key: (key: string) => (key ? (maps.push(key), true) : false), busy: false },
+    through: null,
+    after: {},
+  };
+  const nothing = () => undefined;
+  listenForControls({
+    playing,
+    input: { onButtons: (heard: typeof buttons) => (buttons = heard), onPad: nothing },
+    ui: { typing: false },
+    hud: { controls: { open: false, rebinding: { slot: null } } },
+    story: { press: nothing },
+    retry: () => null,
+    landings: { asking: null },
+    change: nothing,
+  } as unknown as Controlled);
+  buttons(new Set(['character']));
+  assert.deepEqual(opened, [{ view: 'character', toggle: true }]);
+  buttons(new Set(['landMap']));
+  assert.deepEqual(maps, [], 'the story keeps no map');
+  playing.flow = { mode: 'foot' };
+  buttons(new Set(['landMap']));
+  buttons(new Set(['landMap']));
+  assert.deepEqual(maps, ['n', 'n'], 'the map is raised, then lowered, as its key does');
 });
 
 test('while the stranger speaks her welcome Escape opens Settings; no other game key acts but Space', () => {
@@ -121,7 +156,10 @@ test('while the stranger speaks her welcome Escape opens Settings; no other game
   const pads: ((pressed: Set<string>, buttons: Set<string>) => void)[] = [];
   listenForControls({
     playing,
-    input: { onPad: (heard: (pressed: Set<string>, buttons: Set<string>) => void) => pads.push(heard) },
+    input: {
+      onButtons: () => undefined,
+      onPad: (heard: (pressed: Set<string>, buttons: Set<string>) => void) => pads.push(heard),
+    },
     ui: { typing: false },
     hud: { controls: { rebinding: {}, open: false, toggle: () => changes.push('sheet') }, keysOffered: true },
     story: null,
@@ -174,7 +212,7 @@ test('Escape opens Settings with nothing else over the game, and steps back from
   };
   listenForControls({
     playing,
-    input: { onPad: () => undefined },
+    input: { onButtons: () => undefined, onPad: () => undefined },
     ui: { typing: false },
     hud: { controls: { rebinding: {}, open: false } },
     story: null,
@@ -228,7 +266,7 @@ test('Enter over the island’s tiles does the lit tile’s press, never behind 
       through: null,
       after: { holding: false },
     },
-    input: { onPad: () => undefined },
+    input: { onButtons: () => undefined, onPad: () => undefined },
     ui: { typing: false },
     hud: { controls: { rebinding: {}, open: false } },
     story: null,
@@ -262,7 +300,10 @@ test('Escape or B while a piece of decoration is placed lets it go first and ope
       through: null,
       after: {},
     },
-    input: { onPad: (heard: (pressed: Set<string>, buttons: Set<string>) => void) => pads.push(heard) },
+    input: {
+      onButtons: () => undefined,
+      onPad: (heard: (pressed: Set<string>, buttons: Set<string>) => void) => pads.push(heard),
+    },
     ui: { typing: false },
     hud: { controls: { rebinding: {}, open: false } },
     story: null,
@@ -321,7 +362,7 @@ test('at sea a landing’s confirmation takes Enter as yes and Escape as no; V s
   const landings = { asking: null as object | null, answer: (yes: boolean) => done.push(`answer ${yes}`) };
   listenForControls({
     playing,
-    input: { onPad: () => undefined },
+    input: { onButtons: () => undefined, onPad: () => undefined },
     ui: { typing: false },
     hud: {},
     story: null,
@@ -357,7 +398,10 @@ test('on the pad at sea A asks after the landing the sea offers, and answers yes
   const pads: ((pressed: Set<string>, buttons: Set<string>) => void)[] = [];
   listenForControls({
     playing,
-    input: { onPad: (heard: (pressed: Set<string>, buttons: Set<string>) => void) => pads.push(heard) },
+    input: {
+      onButtons: () => undefined,
+      onPad: (heard: (pressed: Set<string>, buttons: Set<string>) => void) => pads.push(heard),
+    },
     ui: { typing: false },
     hud: { controls: { rebinding: { slot: null }, open: false } },
     story: null,
@@ -385,7 +429,7 @@ test('B (Manage) and H (Leave the helm) act at sea level alone, as its console o
       through: null,
       after: {},
     },
-    input: { onPad: () => undefined },
+    input: { onButtons: () => undefined, onPad: () => undefined },
     ui: { typing: false },
     hud: {},
     story: null,
@@ -419,7 +463,10 @@ test('over the island’s tiles the game’s Enter and A yield to a tile the key
       through: null,
       after: { holding: false },
     },
-    input: { onPad: (heard: (pressed: Set<string>, buttons: Set<string>) => void) => pads.push(heard) },
+    input: {
+      onButtons: () => undefined,
+      onPad: (heard: (pressed: Set<string>, buttons: Set<string>) => void) => pads.push(heard),
+    },
     ui,
     hud: { controls: { rebinding: { slot: null }, open: false } },
     story: null,
@@ -460,7 +507,10 @@ test("a talk's replies take the arrows, W and S, the numbers and the D-pad, and 
   };
   listenForControls({
     playing,
-    input: { onPad: (heard: (pressed: Set<string>, buttons: Set<string>) => void) => pads.push(heard) },
+    input: {
+      onButtons: () => undefined,
+      onPad: (heard: (pressed: Set<string>, buttons: Set<string>) => void) => pads.push(heard),
+    },
     ui: { typing: false },
     hud: { controls: { rebinding: {}, open: false, toggle: () => changes.push('sheet') }, keysOffered: true },
     story: null,

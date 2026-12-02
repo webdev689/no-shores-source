@@ -3,6 +3,7 @@
 // quest after the prologue uses it as it is. It reads what the player does, never a press of its own, so it serves
 // keys and touch alike. It stays a while and fades, and comes back as a step is met or counts, a new task or quest
 // comes, or the menu is left.
+import { PHONE } from '../player/phone.ts';
 import { TONES } from '../plus/tones.ts';
 import { announce } from '../ui/announce.ts';
 import { cubicBezier } from '../ui/ease.ts';
@@ -230,7 +231,8 @@ export class TaskTracker {
         {
           width: 'grow',
           padding: [8, 11, 4, 11],
-          children: [{ text: { words: quest.task, size: 2, colour: '#fbf8f0', balance: true } }],
+          // A step smaller on a phone, whose column at the right is narrow.
+          children: [{ text: { words: quest.task, size: PHONE.on ? 1 : 2, colour: '#fbf8f0', balance: true } }],
         },
         quest.steps.length > 0 && {
           width: 'grow',

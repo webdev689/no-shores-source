@@ -5,6 +5,8 @@
 // Vestige opened shows what it gave as soon as the room answers, and each batch chimes for its rarest gain; at sea,
 // what is gathered there is told it (`tell`).
 
+import { feedOf } from '../player/phoneLayout.ts';
+import { PHONE } from '../player/phone.ts';
 import { sealEmblem, titleOf } from '../plus/titles.ts';
 import { edged } from '../combat/barDraw.ts';
 import type { GearState } from '../network/gearMessages.ts';
@@ -156,6 +158,8 @@ export class AcquiredFeed {
     this.rows = this.rows.filter((row) => now - row.leaves < LEAVE_MS);
     if (this.rows.length === 0) return null;
     const still = motionReduced();
+    // A phone's stands over its weapons upright, beside its arc sideways (`feedOf`).
+    const phone = PHONE.on && !low ? feedOf(view.width, view.height) : null;
     return {
       direction: 'column',
       alignX: 'end',
@@ -164,8 +168,8 @@ export class AcquiredFeed {
         to: 'screen',
         anchor: [1, 1],
         at: [1, 1],
-        x: -40,
-        y: low ? -96 : -Math.round(view.height * FEED_RISE),
+        x: phone ? -phone.right : -40,
+        y: phone ? -phone.foot : low ? -96 : -Math.round(view.height * FEED_RISE),
         z: 30,
       },
       children: [

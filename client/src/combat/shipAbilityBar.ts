@@ -126,12 +126,35 @@ export class ShipAbilityBar {
   /** The bar at its step (`wide`) and `zoom`, each ability's ring over its key, in its order; none while hidden. */
   node(wide: boolean, zoom = 1): Node | null {
     const abilities = this.abilities;
-    if (!abilities || abilities.length === 0) return null;
+    const rings = this.faces(wide, zoom);
+    if (!abilities || rings.length === 0) return null;
     const { cell, gap } = wide ? ARMS_SIZES.wide : ARMS_SIZES.base;
-    const still = motionReduced();
     const words = this.words();
     const texel = (cell === 2 ? 1 : 2) * zoom;
-    const ring = (ability: ShipAbility): Node => {
+    return {
+      label: this.label,
+      direction: 'row',
+      alignY: 'end',
+      gap: gap * zoom,
+      children: abilities.map((ability, index) =>
+        slotNode(
+          rings[index] ?? {},
+          capWords(ability.key),
+          words[index] ?? '',
+          cell,
+          zoom,
+          this.face?.(ability.key, texel) ?? null,
+        ),
+      ),
+    };
+  }
+
+  /** Each ability's ring at the bar's step (`wide`) and `zoom`, with no keycap, and whether it can be used now (lit,
+   *  not unable): the bar's, and a phone's buttons' faces; none while hidden. */
+  faces(wide: boolean, zoom = 1): readonly Node[] {
+    const { cell } = wide ? ARMS_SIZES.wide : ARMS_SIZES.base;
+    const still = motionReduced();
+    return (this.abilities ?? []).map((ability): Node => {
       const shown = shipSlotShown(ability);
       const lit = ability.state !== 'charging';
       const look: RingLook = {
@@ -146,22 +169,11 @@ export class ShipAbilityBar {
         used: this.used.get(ability.id) ?? 0,
       };
       return ringNode(look, this.pictures, cell, zoom, still);
-    };
-    return {
-      label: this.label,
-      direction: 'row',
-      alignY: 'end',
-      gap: gap * zoom,
-      children: abilities.map((ability, index) =>
-        slotNode(
-          ring(ability),
-          capWords(ability.key),
-          words[index] ?? '',
-          cell,
-          zoom,
-          this.face?.(ability.key, texel) ?? null,
-        ),
-      ),
-    };
+    });
+  }
+
+  /** Whether each ability shown can be used now: ready and not unable. */
+  get ready(): readonly boolean[] {
+    return (this.abilities ?? []).map((ability) => ability.state === 'ready' && !ability.unable);
   }
 }

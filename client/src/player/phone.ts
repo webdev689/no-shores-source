@@ -17,12 +17,15 @@ export const phoneOf = (width: number, height: number, coarse: boolean, asked: b
   asked ?? (coarse && Math.min(width, height) > 0 && Math.min(width, height) < PHONE_SIDE);
 
 /** A camera as the phone aims a tap through it: its eye, its bearing (0 north, a quarter turn east), how far below
- *  the horizon it looks, and its field of view's height, radians; the game's own shots (`game/camera.ts`) are these. */
+ *  the horizon it looks, its field of view's height (radians) and its near and far planes; the game's own shots
+ *  (`game/camera.ts`) are these. */
 export interface Seen {
   readonly eye: readonly [number, number, number];
   readonly yaw: number;
   readonly pitch: number;
   readonly fov: number;
+  readonly near: number;
+  readonly far: number;
 }
 
 /** Whether the game plays as on a phone now, whether the phone is held upright, the view's size in CSS px, and the

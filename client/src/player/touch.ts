@@ -46,8 +46,9 @@ export interface TouchRead {
   readonly running: boolean;
   /** Where the stick stands while a thumb holds it. */
   readonly ring: Ring | null;
-  /** The gesture finger went down, here. */
+  /** The gesture finger went down, here; and where it went down, while it is down. */
   readonly down: Spot | null;
+  readonly from: Spot | null;
   /** It lifted as a tap, here. */
   readonly tap: Spot | null;
   /** It swiped, this way (of length 1). */
@@ -68,6 +69,7 @@ export const NO_TOUCH: TouchRead = {
   running: false,
   ring: null,
   down: null,
+  from: null,
   tap: null,
   swipe: null,
   holding: false,
@@ -94,8 +96,17 @@ export function stickHome(width: number, height: number): Spot {
   return { x: inset, y: height - inset - (height >= width ? 24 : 0) };
 }
 
+/** A finger the interface took (a drawn button's, `TouchPad.taken`): where it is, and whether it went down since the
+ *  last frame's read. */
+export interface Taken {
+  readonly x: number;
+  readonly y: number;
+  readonly fresh: boolean;
+}
+
 interface Finger {
-  readonly kind: 'stick' | 'gesture' | 'other';
+  /** The stick's thumb, the gesture finger, one the interface took, or another. */
+  readonly kind: 'stick' | 'gesture' | 'taken' | 'other';
   readonly x0: number;
   readonly y0: number;
   readonly t0: number;
@@ -106,6 +117,8 @@ interface Finger {
   ringY: number;
   swiped: boolean;
   holding: boolean;
+  /** Not yet read by a frame since it went down. */
+  fresh: boolean;
   /** Where it was at the last frame. */
   seenX: number;
   seenY: number;
@@ -122,13 +135,15 @@ export class TouchPad {
   private lifted: Spot | null = null;
   private swipeUntil = Number.NEGATIVE_INFINITY;
   private swipeWay: Way = { x: 0, y: 0 };
+  /** Fingers the interface took that lifted before a frame read them: a quick tap on a drawn button, still heard. */
+  private takenLifted: Taken[] = [];
 
   /** A finger `id` went down at `x`, `y` at `now` on a view `width` by `height`; `taken` where the interface takes it
    *  (a button, a window), so it is not the game's. */
   press(id: number, x: number, y: number, now: number, width: number, height: number, taken: boolean): void {
     const kinds = [...this.fingers.values()].map((finger) => finger.kind);
     const kind: Finger['kind'] = taken
-      ? 'other'
+      ? 'taken'
       : !kinds.includes('stick') && inStickZone(x, y, width, height)
         ? 'stick'
         : !kinds.includes('gesture')
@@ -149,6 +164,7 @@ export class TouchPad {
       ringY,
       swiped: false,
       holding: false,
+      fresh: true,
       seenX: x,
       seenY: y,
     };
@@ -186,6 +202,7 @@ export class TouchPad {
     if (!finger) return;
     this.move(id, x, y, now);
     this.fingers.delete(id);
+    if (finger.kind === 'taken' && finger.fresh) this.takenLifted.push({ x, y, fresh: true });
     if (finger.kind !== 'gesture') return;
     this.lifted = { x, y };
     if (finger.swiped) return;
@@ -213,12 +230,20 @@ export class TouchPad {
     return this.fingers.get(id)?.kind ?? null;
   }
 
-  /** The fingers down that are neither the stick nor the gesture finger, each by its id where it is now: those the
-   *  interface took, which a phone's drawn buttons are held by. */
+  /** The fingers the interface took, each by its id where it is now: the sea's drawn buttons are held by them
+   *  (`FingerPresses`). */
   others(): readonly (Spot & { readonly id: number })[] {
     return [...this.fingers].flatMap(([id, finger]) =>
-      finger.kind === 'other' ? [{ id, x: finger.x, y: finger.y }] : [],
+      finger.kind === 'taken' ? [{ id, x: finger.x, y: finger.y }] : [],
     );
+  }
+
+  /** The fingers the interface took, where they are now: the drawn buttons they hold, read before each frame. */
+  taken(): readonly Taken[] {
+    const held = [...this.fingers.values()].flatMap((finger) =>
+      finger.kind === 'taken' ? [{ x: finger.x, y: finger.y, fresh: finger.fresh }] : [],
+    );
+    return [...held, ...this.takenLifted];
   }
 
   /** The touches at `now`, and what the gesture finger did since the last read. */
@@ -248,6 +273,7 @@ export class TouchPad {
       running: !swiping && Math.hypot(stick.x, stick.y) >= TOUCH.run,
       ring,
       down: this.down,
+      from: gesture && { x: gesture.x0, y: gesture.y0 },
       tap: this.tap,
       swipe: this.swipe,
       holding: gesture?.holding ?? false,
@@ -257,6 +283,8 @@ export class TouchPad {
       lifted: this.lifted,
       drag,
     };
+    for (const finger of this.fingers.values()) finger.fresh = false;
+    this.takenLifted = [];
     [this.down, this.tap, this.swipe, this.lifted] = [null, null, null, null];
     [this.holdBegan, this.holdEnded] = [false, false];
     return read;

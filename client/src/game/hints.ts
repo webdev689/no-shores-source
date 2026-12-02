@@ -11,7 +11,8 @@ import { SPELLS, spellNumber } from '../network/artMessages.ts';
 import { type Binds, CONTROLS, type Device } from '../player/binds.ts';
 import type { Mode } from '../rules/movementRules.ts';
 import type { Walker } from '../player/walker.ts';
-import { keyName, padName } from './controls.ts';
+import { PHONE } from '../player/phone.ts';
+import { keyName, padName, touchWord } from './controls.ts';
 import type { Standing } from './hudLaw.ts';
 
 /** One entry of the strip: what it names, " / " between them (a control, or a gesture or key by name; `keys|pad`
@@ -203,6 +204,8 @@ function sticksJoined(names: readonly string[]): string[] {
 /** The keys an entry's `names` show for `device` under `binds`: each control by its first key (`every` key with
  *  it), a gesture by its name or the pad's way to do it. */
 export function keysOf(names: string, device: Device, binds: Binds, every = false): string[] {
+  // On a phone each is named by how a finger does it, or not at all (`touchWord`).
+  if (PHONE.on) return [...new Set(names.split(' / ').map(touchWord))].filter((word) => word !== '');
   const shown = names.split(' / ').flatMap((token) => {
     const [forKeys = '', forPad = forKeys] = token.split('|');
     const which = device === 'keys' ? forKeys : forPad;
