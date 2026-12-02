@@ -154,7 +154,9 @@ export function storm(frame: Frame, spell: KeptSpell, { at, first, kept }: Where
   const feet = caster?.feet ?? lift(at, -CHEST_M - HOVER_M);
   const hovering = lift(feet, caster?.lift ?? 0);
   const mine = caster && ownEyes(frame, caster);
-  const hand = stormHand(frame, caster) ?? (mine ? null : lift(at, (caster?.lift ?? HOVER_M) - HOVER_M));
+  // A copy: the drawn hand is laid in a buffer each frame, and the pops and the last pop keep where it was.
+  const drawn = stormHand(frame, caster);
+  const hand = drawn ? lift(drawn, 0) : mine ? null : lift(at, (caster?.lift ?? HOVER_M) - HOVER_M);
   if (hand) kept.mark = hand;
   const strike = strikeOf(frame, spell);
   if (hand && !blinking(frame, spell)) {
@@ -345,7 +347,7 @@ export function shadowLashes(frame: Frame, spell: KeptSpell, { at, first }: Wher
     const points = cracking ? lashCracking(grip, [east, south], cracking, tip, rest, mine) : rest;
     const hot = !!cracking && crackFrame(cracking) === 2;
     layLash(frame, points, hot);
-    if (first) lands.add('smoke', grip, COSMIC, frame.clock, { seed: spell.id * 3 + (left ? 1 : 0) });
+    if (first) lands.add('smoke', lift(grip, 0), COSMIC, frame.clock, { seed: spell.id * 3 + (left ? 1 : 0) });
   }
   if (first) frame.sparks.burst(at, [0, 0], 16, COSMIC);
 }
