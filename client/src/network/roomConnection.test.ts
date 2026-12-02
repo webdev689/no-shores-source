@@ -140,6 +140,29 @@ test('a socket a deploy closes is joined again after a second: a new player, wel
   assert.equal(sockets[1]?.sent.length, 1, 'the new socket carries the inputs');
 });
 
+test('a rejoin waiting out its wait tries at once as the network comes back, and only once', async (context: TestContext) => {
+  context.mock.timers.enable({ apis: ['setTimeout'] });
+  // The page's window, whose 'online' a worker hears too.
+  const window = new EventTarget();
+  const page = globalThis as unknown as Record<string, unknown>;
+  page['addEventListener'] = window.addEventListener.bind(window);
+  context.after(() => delete page['addEventListener']);
+  const online = () => window.dispatchEvent(new Event('online'));
+  const { connection, sockets } = await joined(3);
+  sockets[0]?.closed(1006);
+  sockets.length = 1;
+  for (let tries = 0; tries < 3; tries++) {
+    context.mock.timers.tick(waitMs(tries));
+    sockets.at(-1)?.closed(1006);
+  }
+  const before = sockets.length;
+  online();
+  assert.equal(sockets.length, before + 1, 'no wait of 8 s once the network is back');
+  online();
+  assert.equal(sockets.length, before + 1, 'the next comeback finds no wait to cut short');
+  connection.close();
+});
+
 test('a room unheard for two seconds of inputs goes quiet until it speaks, so a stall never lets through more', async () => {
   const { connection, sockets } = await joined(3);
   for (let sent = 1; sent < UNHEARD_MOST; sent++) connection.send(new Uint8Array([1]));

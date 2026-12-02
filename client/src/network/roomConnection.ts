@@ -143,6 +143,8 @@ export class RoomConnection implements RoomLink {
   node: JoinedNode | null;
   joins = 1;
   rejoining = false;
+  /** Lets go of the wait's listeners for the page coming back to the front or the network coming back. */
+  private back: AbortController | null = null;
   epoch: number;
   /** Why the room sent the player away, in its words where it gave them; null while the link holds or rejoins. */
   lost: string | null = null;
@@ -255,10 +257,22 @@ export class RoomConnection implements RoomLink {
       if (this.welcomedAt !== null && Date.now() - this.welcomedAt >= HELD_MS) this.tries = 0;
       this.welcomedAt = null;
       this.waiting = setTimeout(() => this.rejoin(), rejoinWait(this.tries++) * 1000);
+      // A phone brought back to the front, or its network back, tries at once rather than wait the rest out.
+      const back = new AbortController();
+      this.back = back;
+      const now = () => {
+        if (typeof document !== 'undefined' && document.hidden) return;
+        if (this.waiting !== null) clearTimeout(this.waiting);
+        this.rejoin();
+      };
+      if (typeof document !== 'undefined') document.addEventListener('visibilitychange', now, { signal: back.signal });
+      globalThis.addEventListener?.('online', now, { signal: back.signal });
     });
   }
 
   private rejoin(): void {
+    this.back?.abort();
+    this.back = null;
     this.waiting = null;
     const socket = this.connect(this.url);
     [this.socket, this.sent, this.taken] = [socket, 0, 0];
@@ -352,6 +366,7 @@ export class RoomConnection implements RoomLink {
   close(): void {
     this.closed = true;
     if (this.waiting !== null) clearTimeout(this.waiting);
+    this.back?.abort();
     this.socket.close();
   }
 

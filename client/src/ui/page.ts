@@ -47,6 +47,60 @@ export function holdTouchesOn(surface: { readonly style: { touchAction: string }
   if (holders === (held ? 1 : 0)) touchesHeld(surface, held);
 }
 
+/** What the page does while the game plays as a phone (`playsAsPhone`): the screen kept awake while the page shows,
+ *  as a player reading or watching between touches would have it dim; and full screen asked once, at the first touch
+ *  that allows it, giving the game the browser bar's room (where the browser grants it: not an iPhone's, whose own way
+ *  is the home screen). */
+class PhonePage {
+  private playing = false;
+  private asked = false;
+  private lock: { release(): Promise<void> } | null = null;
+  private heard = false;
+
+  set(playing: boolean): void {
+    this.playing = playing;
+    if (!this.heard) {
+      this.heard = true;
+      document.addEventListener('visibilitychange', () => this.keep());
+      addEventListener('pointerup', (event) => this.full(event));
+    }
+    this.keep();
+  }
+
+  private keep(): void {
+    const awake = navigator as Navigator & { wakeLock?: { request(kind: 'screen'): Promise<PhonePage['lock']> } };
+    if (!this.playing || document.hidden) {
+      void this.lock?.release().catch(() => undefined);
+      this.lock = null;
+    } else if (!this.lock)
+      void awake.wakeLock
+        ?.request('screen')
+        .then((lock) => (this.lock = lock))
+        .catch(() => undefined);
+  }
+
+  private full(event: PointerEvent): void {
+    if (!this.playing || this.asked || event.pointerType !== 'touch' || !document.fullscreenEnabled) return;
+    this.asked = true;
+    if (!document.fullscreenElement) void document.documentElement.requestFullscreen().catch(() => undefined);
+  }
+}
+
+/** The page's own phone, and in the game's worker what tells the page instead. */
+const phonePage = new PhonePage();
+let phoneSent: ((playing: boolean) => void) | null = null;
+
+/** Tells the page the game plays as a phone, or no longer: there, or from the game's worker through `send`. */
+export function playsAsPhone(playing: boolean): void {
+  if (phoneSent) phoneSent(playing);
+  else phonePage.set(playing);
+}
+
+/** In the game's worker, where no page is: `send` tells the page. */
+export function sendPhoneFrom(send: (playing: boolean) => void): void {
+  phoneSent = send;
+}
+
 /** Puts `words` on the clipboard where the page lets it; where it does not, nothing happens. */
 export function copyText(words: string): void {
   globalThis.navigator?.clipboard?.writeText(words).catch(() => undefined);

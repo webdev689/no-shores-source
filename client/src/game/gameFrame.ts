@@ -5,7 +5,7 @@ import { placingStrip, propsHere } from './guild/decorPlacing.ts';
 import type { CardAt } from '../player/cards.ts';
 import { type InputFrame, handsFree, pressTakenBy } from '../player/input.ts';
 import { PHONE, phoneAsked, phoneFrame } from '../player/phone.ts';
-import { holdTouchesOn } from '../ui/page.ts';
+import { holdTouchesOn, playsAsPhone } from '../ui/page.ts';
 import { continueDialogue, dialogueWaits, speaking } from '../speech/dialogue.ts';
 import { DUNGEON_MAP } from './dungeonMap/dungeonMap.ts';
 import type { HelmMap } from './helmMap.ts';
@@ -474,7 +474,10 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
   let phoneHeld = false;
   const step = (now: number) => {
     phoneFrame(canvas.clientWidth, canvas.clientHeight, coarse.matches, phoneSays);
-    if (PHONE.on !== phoneHeld) holdTouchesOn(canvas, (phoneHeld = PHONE.on));
+    if (PHONE.on !== phoneHeld) {
+      holdTouchesOn(canvas, (phoneHeld = PHONE.on));
+      playsAsPhone(PHONE.on);
+    }
     const elapsed = (now - last) / 1000;
     const seconds = Math.min(FRAME_MOST_S, elapsed);
     late = lateSeconds(elapsed);

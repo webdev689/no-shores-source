@@ -141,6 +141,7 @@ export type ToPage =
   | { readonly kind: 'focus' }
   | { readonly kind: 'sync'; readonly typing: Typing | null; readonly cursor: string }
   | { readonly kind: 'touch'; readonly held: boolean }
+  | { readonly kind: 'phone'; readonly on: boolean }
   | { readonly kind: 'say'; readonly words: string }
   | { readonly kind: 'svg'; readonly id: number; readonly svg: string; readonly width: number; readonly height: number }
   /** The worker has no frames of its own: the page sends a tick each of its frames. */

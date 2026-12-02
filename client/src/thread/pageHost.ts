@@ -3,7 +3,7 @@
 // game asks of it. The game draws on the page's canvas from its worker.
 import { BRIDGE_NAME, type DesktopBridge, RELOCK_HOOK } from '../desktop.ts';
 import { CanvasEvents } from '../ui/canvasEvents.ts';
-import { BROWSERS_SIGN_INS, stopped, touchesHeld } from '../ui/page.ts';
+import { BROWSERS_SIGN_INS, playsAsPhone, stopped, touchesHeld } from '../ui/page.ts';
 import { drawSvgInPage } from '../ui/pictures.ts';
 import { AudioHost } from './audioHost.ts';
 import { PointerLock } from './pointerLock.ts';
@@ -239,6 +239,9 @@ export class PageHost {
         return;
       case 'touch':
         touchesHeld(this.canvas, message.held);
+        return;
+      case 'phone':
+        playsAsPhone(message.on);
         return;
       case 'say':
         (document as Document & { ariaNotify?: (words: string) => void }).ariaNotify?.(message.words);
