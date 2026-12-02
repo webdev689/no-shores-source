@@ -11,7 +11,10 @@ use movement::Controls;
 use std::collections::BTreeMap;
 
 const FISTS: u32 = 0;
+const SWORD: u32 = 2;
 const WARHAMMER: u32 = 6;
+/// A bow in the hands, by combat's arms code: the Ranged loadout's.
+const BOW: u32 = 1 << 8;
 
 fn room() -> Room {
     Room::new(Vec::new(), (0.0, 0.0))
@@ -115,21 +118,22 @@ fn a_weapon_changes_only_at_rest_never_in_the_middle_of_a_swing() {
     let mut room = room();
     let player = room.join().expect("a room with space");
     crate::power::hold(&mut room, player, gear::Kind::Warhammer);
+    crate::power::hold(&mut room, player, gear::Kind::Bow);
     let jab = CombatInput { attack: Some(Stroke::Down), ..CombatInput::default() };
-    room.input(player, asking(1, room.clock(), FISTS, jab, 0.0)).unwrap();
+    room.input(player, asking(1, room.clock(), WARHAMMER, jab, 0.0)).unwrap();
     room.tick();
     for sequence in 2..=10 {
-        room.input(player, asking(sequence, room.clock(), WARHAMMER, CombatInput::default(), 0.0)).unwrap();
+        room.input(player, asking(sequence, room.clock(), BOW, CombatInput::default(), 0.0)).unwrap();
         room.tick();
     }
     let swinging = room.fighter(player).expect("in");
     assert!(matches!(swinging.action, Action::Attack(_)));
-    assert_eq!(swinging.arms.melee, WeaponClass::Fists, "the fists' swing is the fists' to the end");
+    assert_eq!(swinging.arms.melee, WeaponClass::Warhammer, "the warhammer's swing is the warhammer's to the end");
     for sequence in 11..=80 {
-        room.input(player, asking(sequence, room.clock(), WARHAMMER, CombatInput::default(), 0.0)).unwrap();
+        room.input(player, asking(sequence, room.clock(), BOW, CombatInput::default(), 0.0)).unwrap();
         room.tick();
     }
-    assert_eq!(room.fighter(player).expect("in").arms.melee, WeaponClass::Warhammer);
+    assert_eq!(room.fighter(player).expect("in").arms.ranged, Some(combat::Ranged::Bow));
 }
 
 #[test]
@@ -194,8 +198,10 @@ fn a_player_who_stands_again_is_left_be_until_they_strike() {
     let struck = room.take_events().iter().any(|event| event.defender == player && event.kind == EventKind::Hit);
     assert!(!struck, "no blow in its first two and a half seconds back");
     assert!(room.players[&player].graced > room.clock());
+    // A player strikes only with a weapon in hand: drawn by the click that swings it.
+    crate::power::hold(&mut room, player, gear::Kind::Sword);
     let jab = CombatInput { attack: Some(Stroke::Down), ..CombatInput::default() };
-    room.input(player, asking(151, room.clock(), FISTS, jab, 0.0)).unwrap();
+    room.input(player, asking(151, room.clock(), SWORD, jab, 0.0)).unwrap();
     room.tick();
     assert_eq!(room.players[&player].graced, 0, "striking ends it");
 }

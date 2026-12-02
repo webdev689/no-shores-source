@@ -56,9 +56,10 @@ export class PlayerFight {
    * only while `hands` (the pointer held), an aimed shot laid on `markOf`'s point (the crosshair's), and the first
    * person's hands zoomed with the view by `zoomOf` once the player has stepped, moving `handsSeconds` on. The buttons:
    * a swing or a shot with the weapon out, the click that draws it swinging too, on foot, the hands free; a guard on
-   * foot; a dodge and a drink whenever pressed (the rules refuse them in the air or the saddle). A bow, a crossbow or a
-   * gun drawn: the swing's button aims it and the guard's fires it, and no guard rises behind it. Bearing the Lodestone
-   * (`bearer`), the Arts' keys ground it.
+   * foot; a dodge and a drink whenever pressed (the rules refuse them in the air or the saddle). A swing needs a melee
+   * weapon: bare hands throw no blow, as the room has it. A bow, a crossbow or a gun drawn: the swing's button aims it
+   * and the guard's fires it, and no guard rises behind it. Bearing the Lodestone (`bearer`), its swing is the relic's
+   * Strike, and the Arts' keys ground it.
    */
   frame(
     controls: InputFrame,
@@ -93,6 +94,8 @@ export class PlayerFight {
     const armed = ready && (you.dress.outfit.drawn || drawing);
     const shooter = SHOOTERS.test(you.dress.outfit.right ?? '');
     const ranged = armed && shooter;
+    // A swing needs a melee weapon in hand, or the Lodestone borne: bare hands make no attack.
+    const swinging = armed && !shooter && (!!you.dress.outfit.right || bearer !== null);
     const aiming = ranged && controls.held('swing');
     const guards = hands && free && !player.mounted && !ranged;
     // Each press is the fight's even when let go within the frame; one of the guard's two keys pressed while the other
@@ -104,7 +107,7 @@ export class PlayerFight {
     // On a phone the look turns to a tap's or a bow's aim this frame: its first shot is sent with that pitch.
     const aimed = PHONE.on ? this.aimedOnPhone(controls, ranged, clock) : null;
     fight.press({
-      swing: armed && !shooter && controls.held('swing'),
+      swing: swinging && controls.held('swing'),
       shoot: ranged && controls.held('guard'),
       guard: guards && controls.held('guard'),
       dodge: hands && controls.pressed('dodge'),
@@ -112,7 +115,7 @@ export class PlayerFight {
       pitch: -(aimed?.pitch ?? player.pitch),
       aim: aiming,
       mark: aiming ? markAt() : null,
-      swingPressed: armed && !shooter && controls.pressed('swing'),
+      swingPressed: swinging && controls.pressed('swing'),
       shootPressed: ranged && controls.pressed('guard'),
       guardPressed: guards && controls.pressed('guard'),
     });

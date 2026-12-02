@@ -9,6 +9,7 @@ code:
   - crates/combat/src/judge.rs#suffer
   - crates/combat/src/lock.rs#hold
   - crates/combat/src/strike.rs#struck
+  - crates/combat/src/trim.rs#Trim
   - crates/combat/src/shapes.rs#Telegraph
   - crates/combat/src/shots.rs#fly
   - crates/combat/src/arms.rs#arms_of
@@ -55,7 +56,11 @@ Players and foes fight by the same rules, which the [[Server]] decides and each 
   staff or greatsword (a sword with both hands on its hilt), fists with nothing drawn, or a bow, crossbow, pistolet,
   double pistolet (a pistolet in each hand) or thunderlock. The left hand holds a shield, a second blade or mace (the
   pair's blows take turns between the hands), a torch, or nothing; a two-handed weapon leaves it empty. In a room a
-  player holds only what a loadout they wear puts in their hands ([[Gear]], "Loadouts"). Metals do not change a
+  player holds only what a loadout they wear puts in their hands ([[Gear]], "Loadouts"). A player's swing needs a
+  melee weapon in hand ([[A Player Cannot Attack Without a Weapon]]): with bare hands or a ranged weapon drawn the
+  swing's button makes no attack and takes up no weapon, and the room takes no swing from a player's input without one
+  but the Lodestone's bearer's, whose swing is the relic's Strike ([[Breaches]]); a melee weapon put away is drawn and
+  swung by the one click ("Presses kept"). Foes and companions keep their fists. Metals do not change a
   fight. A blow carries
   its weapon's element, which only a foe's shield weighs, in the room ([[Gear]], "Elements and shields";
   [[Weapons Carry Blaze, Volt or Cosmic, and Foes Carry Shields]]).
@@ -102,7 +107,8 @@ table says, and bare fists reach 1.0 m for everyone ([[A Player's Melee Weapon R
   further, in a narrow arc; down chops, heavier on Grace and half again on a guard; left and right sweep the widest arc;
   the diagonals slash between. A blow strikes every fighter of another side within its reach and arc (close in, almost
   any way it faces), near the striker's height, with no block between them, each taking the whole blow; the soft lock's
-  target first, then the nearest.
+  target first, then the nearest. The host may ask a sweep to reach further than its stroke (`strike::struck`'s
+  `further`): the room does for a Sword's Agile ([[Gear]], "Crafts").
 - **Grace.** After Sekiro's Posture: what blows wear down and a rest mends. A player's is 100, a foe's its type's
   ([[Foes]]). A blow blocked takes its weight against a guard (a weapon's weight times ten, by its stroke's guard
   share: a chop's half again; a shield pays six tenths of it); a blow that lands takes its weight against Grace (the
@@ -125,7 +131,8 @@ table says, and bare fists reach 1.0 m for everyone ([[A Player's Melee Weapon R
   window the guard blocks: a blade's guard covers 60 degrees either side, a shield's 80; a blade lets a fifth of the
   blow through, a shield a twentieth; the guard pays the blow's weight in Grace (a shield six tenths of it); a
   player's guard is their loadout's Mitigation instead (above), its parry still as wide as a blade's or a shield's
-  whatever its Mitigation, and a blow it cannot pay for breaks it: the fighter is
+  whatever its Mitigation, its arc as wide as its trim says at least, and a blow it cannot pay for breaks it: the
+  fighter is
   Felled, half the blow through. Guarding, a fighter moves at under half its pace. Iron blows and shots are never
   parried, iron blows never blocked, and shots blocked only by a shield.
 - **The dodge.** A press dodges: a low, fast hop (3 m/s up, 10 m/s along) the way the keys point, or straight back with
@@ -170,8 +177,10 @@ table says, and bare fists reach 1.0 m for everyone ([[A Player's Melee Weapon R
   drawn, and Veiled) and what a guard's blow takes; how fast Grace mends, and again below half health; a reload's time,
   a bow's draw to full power and the pace kept while aiming; what its blows do (a riposte, a counter, an aimed shot,
   the Grace they take, what a guard lets through and pays, how long a fell they cause lasts); how blows land on it (the
-  Grace they take, and again with a weapon drawn; from behind; telegraphed, through a guard as well); and the Grace it
-  is given back, which the room adds (a blow of its that lands, a kill, a parry, a block). Nothing trimmed is these
+  Grace they take, and again with a weapon drawn; from behind; telegraphed, through a guard as well); the Grace it is
+  given back, which the room adds (a blow of its that lands, a kill, a parry, a block); and the least arc its raised
+  guard covers either side, its parry reading as wide (the Greatsword's Broad Guard: a shield's 80 degrees; [[Gear]],
+  "Crafts"; [[Every Weapon Type Has a Craft, and an Atheric's Own Replaces It]]). Nothing trimmed is these
   numbers; a foe's never are. A riposte is the stagger's own answer: the stagger's extra harm, and a striker's trim on a
   staggered foe, never count in it. A snapshot leaves the trim out of each fighter; the room sends a player theirs with
   their gear, and their browser puts it back before it predicts them. A fighter stood again after death keeps its trim.
@@ -309,7 +318,13 @@ gives every one through one door, `Room::give`, for the status's own time unless
 - **The weapons' perks** give them through it too, as a player's blow lands on a foe or the foe falls ([[Gear]],
   "Verbs"): Expose from Exposing Strikes and Marked Shot, Charge from Thunderclap and Shocking Rounds, Crit from Keen
   Eye; Exploit makes a swing on an Exposed foe strike 25% harder. Each is the perk of the loadout the blow came from,
-  never of a spell. None is in the trim: a browser sees them only as the room sends its player's statuses.
+  never of a spell. None is in the trim: a browser sees them only as the room sends its player's statuses. So do the
+  weapons' Crafts ([[Gear]], "Crafts"; [[Every Weapon Type Has a Craft, and an Atheric's Own Replaces It]]): Charge from
+  Concuss and Stopping Power, Expose from Volley; Duelist, Flurry, Crescendo and Full Draw mark a blow a crit as it is
+  struck or loosed.
+- **A Craft's chance** (Crescendo's crit, Full Draw's) is the room's alone, rolled on its own dice, its secret seed and
+  its clock, as the foes' choices and the drops are: no page can repeat, steer or foresee it
+  ([[Every Weapon Type Has a Craft, and an Atheric's Own Replaces It]]).
 - **On the wire.** A player's statuses travel in their fighter's numbers, after its action's: their browser predicts
   its own from them, and another browser reads a player's veil there. A foe's Expose, its Charge and the immunity after
   it cross with the foe ([[Server]]). Foes' plates and the player's vitals show them ([[Interface]]), and the

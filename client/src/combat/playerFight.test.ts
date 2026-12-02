@@ -42,7 +42,10 @@ function controls(held: Action[] = [], pressed: Action[] = []): InputFrame {
 /** The player with a sword drawn (or `right`, once the room's gear wears it) in a fight in a room in the page, standing
  *  at `start` (the course's own), the first person's hands standing in: each frame's button, pose, pace and spare are
  *  kept, what the forge warms, and the room's last word on the gear. */
-function fightingPlayer(right = 'sword_iron', start: { readonly x: number; readonly y: number } = course.start) {
+function fightingPlayer(
+  right: string | null = 'sword_iron',
+  start: { readonly x: number; readonly y: number } = course.start,
+) {
   type State = { right?: string | null; pose?: unknown; pace?: unknown; spare?: unknown };
   type Shown = {
     attackPressed: boolean;
@@ -520,3 +523,15 @@ test("on a phone a ranged shot's first press is sent with the pitch it aims at, 
     assert.equal(pitches.length, 1);
     assert.ok(pitches[0]! > 0.1, `sent looking up at the foe: ${pitches[0]}`);
   }));
+
+test('bare hands throw no blow: the swing button makes no attack, and the first person swings no fist', () => {
+  const { fighting, walker, shown, frame } = fightingPlayer(null);
+  frame(controls());
+  frame(controls(['swing'], ['swing']));
+  for (let ticks = 0; ticks < 10; ticks += 1) frame(controls(['swing']));
+  assert.notEqual(fighting.own?.action.kind, 'attack', 'the room is asked for no swing');
+  assert.ok(!shown.some((each) => each.attackPressed), 'no fist swung in the first person');
+  // With no fight under way, the hands swing nothing either.
+  walker.frame(controls(['swing'], ['swing']), movement, TICK, 1);
+  assert.ok(!shown.some((each) => each.attackPressed), 'nor with none');
+});

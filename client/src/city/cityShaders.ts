@@ -7,7 +7,7 @@ import { SHARED_WGSL } from '../water/waterCommon.ts';
 import { CRYSTAL_WGSL } from './crystal.ts';
 import { dyeRampWgsl } from '../dyeMotionWgsl.ts';
 import { CLEAR_GLASS, COLOUR_LAYERS, PICTURE_LAYERS } from './pictures.ts';
-import { FAR_BAND_M, FAR_M, MIDDLE_BAND_M, MIDDLE_M, NEAR_BAND_M, NEAR_M } from './tiers.ts';
+import { FAR_BAND_M, FAR_M, FOOTED, MIDDLE_BAND_M, MIDDLE_M, NEAR_BAND_M, NEAR_M } from './tiers.ts';
 import { TEXELS_PER_METRE } from '../models/parts.ts';
 import { TILE_M } from './blocks.ts';
 import { PAVED_TILE } from './cityGround.ts';
@@ -48,7 +48,8 @@ struct View {
   eye: vec4f,
   // the ground's tiles: the grid's north-west corner from the city's middle, and the tiles a row; and 1 in a ruin
   grid: vec4f,
-  // the world's hour (0 to 24), and 1 where the city is lit at night
+  // the world's hour (0 to 24), 1 where the city is lit at night, and how many times the tiers' distances its tiers
+  // change at (0 read as 1, for a view that writes none)
   night: vec4f,
   // the light map's north-west corner from the city's middle, and the metres it covers east and south
   pools: vec4f,
@@ -92,6 +93,8 @@ const TIER_MASSES = 2u;
 const TIER_HULLS = 4u;
 // The Lattice's crystal formations in a ruin, placed by instance: never dithered between tiers.
 const TIER_CRYSTAL = 8u;
+// An instance's mark, beside its tier, that it is a building, whose model's y is its height over its floor.
+const FOOTED = ${FOOTED}u;
 const BAYER = array<f32, 16>(0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
 
 ${PULL_WGSL}
@@ -102,7 +105,7 @@ fn clip_of(point: vec3f) -> vec4f {
 
 // How far a cell has turned from whole to masses, and from masses to hulls, by the eye's distance to its middle.
 fn fades_of(cell: u32) -> vec2f {
-  let distance = length(cell_table[cell].xyz - view.eye.xyz);
+  let distance = length(cell_table[cell].xyz - view.eye.xyz) / select(1.0, view.night.z, view.night.z > 0.0);
   return vec2f(
     clamp((distance - ${NEAR_M - NEAR_BAND_M}.0) / ${NEAR_BAND_M}.0, 0.0, 1.0),
     clamp((distance - ${FAR_M - FAR_BAND_M}.0) / ${FAR_BAND_M}.0, 0.0, 1.0),
@@ -180,7 +183,8 @@ fn lit(layer: u32, albedo: vec3f, normal: vec3f, from_eye: vec3f) -> vec3f {
     puddle = sky_puddle(from_eye, 0.0) * (1.0 - snow) * open;
   }
   let wet = max(sky_state.ambient_sky.w * 0.7 * (1.0 - snow), puddle) * open;
-  let light = sky_ambient(facing) * (ambient / AMBIENT) + sky_direct(facing, sun) * ((1.0 - ambient) / 0.65);
+  // The ground's bounce adds to a wall's ambient; the sun lights a wall as fully as the ground it stands on.
+  let light = sky_ambient(facing) * (ambient / AMBIENT) + sky_direct(facing, sun);
   let surface = sky_soaked(sky_snowed(albedo, snow), wet);
   // The rings, under 2 cm wide, fade out before they are narrower than a pixel; by distance, as a derivative
   // here would not be in uniform control flow.
@@ -205,6 +209,8 @@ struct Surface {
   // on a mass's wall, metres along it and up from its foot; and the wall's length and height
   @location(8) wall: vec2f,
   @location(9) @interpolate(flat) span: vec2f,
+  // a building's height over its floor, where its walls gather grime and its roofs moss; far above for anything else
+  @location(10) foot: f32,
 };
 
 // A broken wall's edge: how far under the break it has fallen at a point, 0 to 1, the same over each 1.5 m square.
@@ -214,6 +220,22 @@ fn jagged(point: vec3f) -> f32 {
   mixed = (mixed ^ (mixed >> 15u)) * 0x2c1b3c6du;
   mixed = mixed ^ (mixed >> 12u);
   return f32(mixed & 1023u) / 1023.0;
+}
+
+// A building's weathering (its 'foot' metres over its floor, the world's 'place'): its walls dirtied and darker toward
+// the ground, in a ragged band up to two metres, and its roof slopes gathering moss and lichen in patches, most on
+// the slopes facing north (-y) away from the sun.
+fn weathered(albedo: vec3f, normal: vec3f, foot: f32, place: vec3f) -> vec3f {
+  if (foot > 1e3) { return albedo; }
+  let wall = 1.0 - smoothstep(0.55, 0.8, abs(normal.z));
+  let ragged = foot + (sky_noise(place.xy * 0.9 + vec2f(place.z * 0.37, 0.0)) - 0.5) * 0.8;
+  let grime = wall * (1.0 - smoothstep(0.0, 1.9, ragged));
+  var colour = mix(albedo, albedo * vec3f(0.6, 0.56, 0.5), grime * 0.85);
+  let slope = smoothstep(0.3, 0.45, normal.z) * (1.0 - smoothstep(0.93, 0.99, normal.z));
+  let north = 0.55 + 0.45 * clamp(-normal.y * 2.0, 0.0, 1.0);
+  let patches = smoothstep(0.42, 0.78, sky_noise(place.xy / 3.0) * 0.7 + sky_noise(place.xy * 1.3) * 0.3);
+  let moss = vec3f(0.23, 0.26, 0.13) * (0.75 + 0.5 * dot(albedo, vec3f(0.3, 0.6, 0.1)));
+  return mix(colour, moss, slope * north * patches * 0.5);
 }
 
 @fragment
@@ -229,7 +251,8 @@ fn surface_fragment(surface: Surface, @builtin(front_facing) facing: bool) -> @l
   // a ruin's open shell is drawn from inside too, lit from the side seen
   let normal = select(-surface.normal, surface.normal, facing);
   // coloured before any discard: the colour's derivatives want the whole quad
-  let albedo = colour_of(layer, sampled, surface.uv, surface.from_eye + view.eye.xyz, normal);
+  let place = surface.from_eye + view.eye.xyz;
+  let albedo = weathered(colour_of(layer, sampled, surface.uv, place, normal), normal, surface.foot, place);
   if !kept(surface.tier, surface.fades, surface.clip.xy) {
     discard;
   }
@@ -306,21 +329,23 @@ ${MODEL_PLACE}
 @vertex
 fn model_vertex(vertex: Vertex) -> Surface {
   var surface: Surface;
-  let solid = vertex.about.y == TIER_ALWAYS;
+  let tier = vertex.about.y & ~FOOTED;
+  let solid = tier == TIER_ALWAYS;
   let point = placed(vertex);
   surface.clip = clip_of(point);
   surface.from_eye = point - view.eye.xyz;
   surface.normal = select(turned(vertex.normal, vertex.place.w), vertex.normal, solid);
   surface.uv = vertex.uv;
   surface.layer = vertex.layer & ${LAYER_BITS}u;
-  surface.tier = vertex.about.y;
+  surface.tier = tier;
+  surface.foot = select(1e4, vertex.position.y, (vertex.about.y & FOOTED) != 0u);
   // a forged model's windows, placed by instance in a cell, each piece of it drawn whether it is lit
   let piece = vertex.layer >> ${PIECE_SHIFT}u;
   let own = vec2i(vec2f(floor(vertex.place.x * 4.0), floor(vertex.place.y * 4.0))) + vec2i(i32(piece) * 7919, 0);
-  let windowed = vertex.about.y == TIER_WHOLE && piece > 0u;
+  let windowed = tier == TIER_WHOLE && piece > 0u;
   let district = cell_table[vertex.about.x].w - 1.0;
   surface.lights = select(vec4f(0.0), vec4f(texel_hash(own), district, f32(PANES), texel_hash(own + vec2i(31, 977))), windowed);
-  let crystal = vertex.about.y == TIER_CRYSTAL;
+  let crystal = tier == TIER_CRYSTAL;
   surface.fades = select(fades_of(vertex.about.x), crystal_fade(vertex), solid || crystal);
   surface.ruin = select(vec2f(0.0), vec2f(vertex.position.y, vertex.cut), vertex.cut > 0.0);
   return surface;
@@ -410,6 +435,7 @@ fn mass_vertex(@builtin(vertex_index) index: u32, mass: Mass) -> Surface {
   surface.from_eye = point - view.eye.xyz;
   surface.normal = vec3f(normal.x * cosine - normal.y * sine, normal.x * sine + normal.y * cosine, normal.z);
   surface.tier = mass.about.w & 6u;
+  surface.foot = select(1e4, here.z, (mass.about.w & ${MASS_BUILDING}u) != 0u);
   surface.fades = fades_of(mass.about.z);
   // a wall's windows: along it from its end and up from its foot
   let half = select(mass.size.x, mass.size.y, sideways);

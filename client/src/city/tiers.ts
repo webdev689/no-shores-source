@@ -9,6 +9,10 @@ export const NEAR_BAND_M = 140;
 export const FAR_M = 2600;
 export const FAR_BAND_M = 400;
 
+/** Marked beside a model instance's tier: a building, its model's y its height over its floor, so its walls gather
+ *  grime toward the ground and its roofs moss (cityShaders.ts `weathered`). */
+export const FOOTED = 16;
+
 /** A ruin's middle-distance crystal: how far from the eye a chunk's is drawn, metres (past the near cells, to where a
  *  heavily overtaken building's crystal is a few pixels; crystalInstances.ts). */
 export const MIDDLE_M = 1200;

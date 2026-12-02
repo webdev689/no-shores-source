@@ -348,11 +348,14 @@ left undrawn (`moduleFlames.ts`, [[Braziers, Fire Pits and Candles Burn the Game
 the flame seen is the drawn fire alone, and the module's lit cells a few metres across are its lamps, a fire's seeded as
 its nearest flame, so a chapel's row of candles lights as one; the Beacon's 22 m glass burns eight great fires round its
 foot and lights one great lamp; a lantern room wider than 2 m (a lighthouse's) is its glass alone; a dome (a sunstone)
-breathes. A city's lights are laid once it is whole, its modules' meshes come. Faces are lit as the land is, with a
-little light thrown back onto walls from the ground, the lamps' light at night, and the rain's darkening and sheen. In
-the game the solids cast into the sun's near and far shadow maps, the near cells' models into the near one, and each
-building's masses (its hull past where the masses are drawn) into the far one, a few boxes standing in for a model whose
-shadow at the far map's 1.2 m texels is the same; every face and plate is lit through both ([[Game]]). An open
+breathes. A city's lights are laid once it is whole, its modules' meshes come. Faces are lit as the land is, a wall
+taking the sun as fully as the ground and a little light thrown back onto it from the ground, the lamps' light at
+night, and the rain's darkening and sheen. A building's walls darken and dirty toward the ground in a ragged band up to
+about two metres, and its roof slopes gather moss in patches, most on the north side, its masses alike (`weathered`,
+[[The Saltgrass Downs' EDZ Pass as Claude Builds It]]). In the game the solids cast into the sun's near and far shadow
+maps, the near cells' models into the near one and their props into the far one too, and each building's masses (its
+hull past where the masses are drawn) into the far one, a few boxes standing in for a model whose shadow at the far
+map's 1.2 m texels is the same; every face and plate is lit through both ([[Game]]). An open
 building's windows let the sun into its rooms through their clear panes: its models cast through a pass that reads their
 pictures (`MODEL_CLEAR_CAST_SHADER`), every other model through one that reads none.
 

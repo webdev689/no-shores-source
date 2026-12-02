@@ -131,7 +131,7 @@ fn an_items_trim_is_what_wearing_it_trims_a_player() {
     let traits: Vec<String> = sword.active_traits().map(str::to_owned).collect();
     character.items.insert(99, (sword, At::Worn(Slot::Melee)));
     let (_, trim) = stats(Kind::Sword, traits.iter().map(String::as_str));
-    assert_eq!(traits, ["heavy_head", "honed"]);
+    assert_eq!(traits, ["agile", "heavy_head", "honed"], "the Sword's Craft, then its nodes");
     assert_eq!(trim, trim_of(&character, Slot::Melee), "the kit's armour gives nothing, so the sword's is all of it");
 }
 

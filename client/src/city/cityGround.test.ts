@@ -273,7 +273,7 @@ test('a city built a few steps a frame, at any budget, is the very city built in
 
 test("a port city's drawing is as it was before ruins were laid", () => {
   const port = buildCity({ ...madePlan(), ruined: false, wrecks: [] }, TEMPERATE, blocksOf(), TABLES);
-  assert.equal(drawingFingerprint(port), 'ad495f2a');
+  assert.equal(drawingFingerprint(port), '90808acb');
   assert.ok(!port.ruined && [...port.near.values()].flat().every((each) => each.cut === 0));
 });
 

@@ -1,9 +1,11 @@
 //! What a fighter's gear trims of the fight's numbers: the Grace its blocks cost, its dodges, blows and kills mend and
 //! its rest brings back, how its ranged weapon reloads, draws and aims, what its blows do to whom they strike, and how
 //! blows on it land. Each is a factor of combat's own number, one where gear trims nothing, or Grace given back, none
-//! where it gives none; a foe's is always plain. The host sets a player's from the traits their worn gear gives.
+//! where it gives none, or the least its guard covers; a foe's is always plain. The host sets a player's from the
+//! traits their worn gear gives.
 
-/// A fighter's trims. Each factor multiplies combat's own number (1 trims nothing); the Grace given back is added.
+/// A fighter's trims. Each factor multiplies combat's own number (1 trims nothing); the Grace given back is added; the
+/// guard's arc is the least it covers.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Trim {
     /// What a perfect dodge mends; again while its weapon is drawn, on top; and the Grace a guard's blow takes.
@@ -52,10 +54,13 @@ pub struct Trim {
     pub parry_grace: f64,
     pub block_grace: f64,
     pub kill_reload: bool,
+    /// The least arc either side its raised guard covers, in radians: Broad Guard's, a shield's; 0 for its loadout's
+    /// own.
+    pub guard_arc: f64,
 }
 
 /// How many numbers a trim crosses as.
-pub const TRIM_FLOATS: usize = 33;
+pub const TRIM_FLOATS: usize = 34;
 
 impl Default for Trim {
     fn default() -> Self {
@@ -99,6 +104,7 @@ impl Trim {
         parry_grace: 0.0,
         block_grace: 0.0,
         kill_reload: false,
+        guard_arc: 0.0,
     };
 
     /// Its numbers, in order, for the wire and a browser's door.
@@ -138,11 +144,12 @@ impl Trim {
             self.parry_grace,
             self.block_grace,
             if self.kill_reload { 1.0 } else { 0.0 },
+            self.guard_arc,
         ]
     }
 
     /// A trim from its numbers; a factor that is not a positive number reads as none, Grace given back that is not a
-    /// number as nothing.
+    /// number as nothing, and a guard's arc that is not a positive number as its loadout's own.
     #[must_use]
     pub fn from_floats(numbers: &[f64; TRIM_FLOATS]) -> Trim {
         let factor = |at: usize| Some(numbers[at]).filter(|number| number.is_finite() && *number > 0.0).unwrap_or(1.0);
@@ -181,6 +188,7 @@ impl Trim {
             parry_grace: given(30),
             block_grace: given(31),
             kill_reload: numbers[32] == 1.0,
+            guard_arc: Some(numbers[33]).filter(|arc| arc.is_finite() && *arc > 0.0).unwrap_or(0.0),
         }
     }
 }
