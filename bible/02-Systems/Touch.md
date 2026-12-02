@@ -67,22 +67,29 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   in a sea fight), under the thumb while held and faint where it waits. By the right thumb an arc of round buttons:
   the Anima at the corner (76 px), the First Tenet beside it, the Second above-left and the drink above (54 px), each
   wearing the Arts bar's face or the drink's charges and dimmed while it cannot act; riding, a boost takes the Anima's
-  place, and on a ledge or a wall its own Let go and Kick off. A tap on a weapon's row takes up that loadout, and on
-  the drawn one puts it away. At the top: Menu, Map, Chat, Horse (a whistle, or getting down in the saddle) and Ship
-  (the leave, held, its progress traced round its rim); fallen, Follow next under Respawn and as wide; a failed trip,
-  Try again. Fallen, no toast said before the fall stands over death's words; their ornaments keep 12 px inside the safe
+  place, and on a ledge or a wall its own Let go and Kick off. A tap on a weapon's card (its picture and whole name on
+  up to two lines) takes up that loadout, and on the drawn one puts it away. At the top, discs drawn with pictures 8 px
+  apart: Menu, Map (lit while the map is up), Chat, Horse (a whistle, or getting down in the saddle) and Ship (the
+  leave, held, its progress traced round its rim); fallen, Follow next under Respawn and as wide; a failed trip, Try
+  again. Fallen, no toast said before the fall stands over death's words; their ornaments keep 12 px inside the safe
   area (dropped where the word leaves them no length), and the word and Grace Felled's letters stand in the view's
   middle. A tap on the use prompt (its cap "Tap", or "Hold" for a deed done by holding, as the use itself says,
   `Use.holds`: a gather, a chest or a search, a revive, cutting the flag, lighting or kindling a lamp, the reliquary,
-  taking up a piece) or within 70 px of what it offers uses it, and a hold there gathers or opens.
-  Every use names where its thing stands (`Use.at`): a keeper, a door, a horse, a chest, a Breach's gate or way out,
-  the Lodestone, an outpost's structure or piece, a held piece's ghost, a passage's lamp or mouth, a mast. Only what
-  stands nowhere (Decorate, setting the borne Lodestone down) is used by its prompt alone, never by the player's figure.
-  No key strip, crosshair or melee reticle stands, and no word names a key: the lessons, hints, footers and prompts
-  name the touch or the deed. Upright the vitals stand top left and the buttons top right, the right column (place,
-  status, notices, the tracker, giving way from its top) under the compass and toasts in the left half above the stick;
-  sideways the place name under the vitals and toasts between the stick and the column. The place's name keeps to its
-  column's edge however its words wrap. At sea the compass stands under the top's buttons upright, and sideways
+  taking up a piece) or within 70 px of what it offers uses it, and a hold there gathers or opens. The use prompt, a
+  gate's or the deck's offer (standing where the use prompt stands, over it while both show) and every worded action are
+  plates of the discs' family, 44 px tall. Every use names where its thing stands (`Use.at`): a keeper, a door, a horse,
+  a chest, a Breach's gate or way out, the Lodestone, an outpost's structure or piece, a held piece's ghost, a passage's
+  lamp or mouth, a mast. Only what stands nowhere (Decorate, setting the borne Lodestone down) is used by its prompt
+  alone, never by the player's figure. No key strip, crosshair or melee reticle stands, and no word names a key: the
+  lessons, hints, footers and prompts name the touch or the deed. Upright the vitals stand top left and the buttons top
+  right, the right column (place, status, notices, the tracker, giving way from its top) under the compass and toasts in
+  the left half above the stick; sideways the place name under the vitals and toasts between the stick and the column.
+  The place's name keeps to its column's edge however its words wrap, on a soft backing, and gives way while a target is
+  up. Toasts, gains, the Acquired feed and finds share one notice card, the kind told by a pip or a picture at its left,
+  and let a tap through. The company stands as compact plates under the vitals, as many as fit, taking no fingers (none
+  sideways). The chat is a band at the safe area's foot, over the game's keys while typing, with its channel and Close
+  by a thumb; shut, its lines are not drawn and Chat wears a pip for others' unread lines. The game's keys fit the safe
+  area's width, never shorter than 44 px. At sea the compass stands under the top's buttons upright, and sideways
   narrows so its knots end short of them; in a sea fight the right column stands under the hostile ship's card and
   the guns' row, and sideways, where the card stands over it, gives way. The XP bar runs along the top.
   The controls step aside under a window, the chat, the veil, a cutscene, and while a line of the dialogue box waits.
@@ -127,9 +134,11 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   Acquired feed and the column of notices and tracker at the left, the toasts and the notice of what is obtained to the
   right half upright, the place's name in the left column upright and under the top's buttons sideways, and the helm's
   and sea fight's buttons at the foot left, the notices and the feed sliding in from the left; Camera, Near (6 m),
-  Middle (8.5 m) or Far (11 m) held upright, the pinch's choice the same; Buttons, Large standing the thumb's buttons a
-  fifth larger (the arc's at the same reach, the sea's taller, but where the helm's card over them would then meet the
-  top's buttons, on a small phone held sideways), the top's buttons kept beside the vitals; and Battery saver, off
+  Middle (8.5 m) or Far (11 m) held upright, the pinch's choice the same; Buttons, Large growing every thumb control
+  where it fits (the arc a gap apart and clear of the stick's zone, the top's buttons to 52 px where the vitals or the
+  compass keep their room, the weapon cards to 168 px, the sea's plates taller, but not where the helm's card over
+  them would then meet the top's buttons); Interface size, Auto alone on a phone, rounded up so no word is under 11
+  CSS px; and Battery saver, off
   unless chosen, which draws at most 30 frames a second (`framePace.ts`: every second frame of a 60 Hz screen, every
   fourth of 120 Hz), the rules stepping by the time that passed, the fingers heard at the next frame drawn, and the
   room's link as ever; under it Auto never raises the resolution above where it started. A hidden page draws

@@ -116,3 +116,18 @@ are Claude's choices in building it, each the owner's to change; how it all work
 | The held map's legend on a phone | Four rows a column in 11 px words, a quarter of the parchment upright, clear of the hands held sideways; its press one width shown or hidden | The map stays the map |
 | A dungeon mark's name | Laid at the mark's left in the paper's right half | It stays on the paper |
 | The Character page on a phone | Its slot columns under the figure at the room's width, two abreast where each keeps 300 px | Worn items' names whole |
+| Interface size on a phone | Auto alone, the screen's ratio rounded up, so no word is under 11 CSS px and the HUD has one unit | Every smaller size made words unreadable and the layout disagree with itself |
+| The top's buttons | Discs with small pixel pictures (menu, map, chat, horse, getting down, ship; a flask for the drink), 8 px apart, their words kept for the screen reader; Map lit while the map is up, named Close the map | Pictures read at a glance at the edge of a thumb's reach |
+| One family for the right thumb | Worded actions, the use prompt, the helm's and the sea fight's buttons are plates with the discs' round ends, 44 px tall (52 Large); Dock and Hold fire lit as the first choice | One hand's controls read as one set on foot and at sea |
+| One notice card | Toasts, XP gains, the Acquired feed and finds on the toast's glass and brass hairline, words left, the kind told by a pip or a picture; they rise in place rather than slide across; sideways they stand left-aligned at the stick's zone | Four cards were one too many kinds |
+| A toast with no room | Upright, where nothing is left under the compass's column, it gives way and is still spoken | It never stands over the stick |
+| The place's name | On a soft backing, gone while a fight's target is up | Readable over sand, snow and sky; the fight matters more |
+| Weapon cards | The weapon's picture beside its whole name on up to two lines, 144 px (168 Large where it fits) | Each weapon known without reading half a name |
+| The Boss's name on a phone | Whole at 11 px, its faction dropped; upright its bar the view's width | The name matters more than the faction |
+| The compass on a phone | Gives way where it would be under 64 px, its letters clear of the top's buttons | Never under a button |
+| The company on a phone | Compact plates 168 by 28 under the vitals, the leader's edge brass, taking no fingers; none sideways | A stick's thumb must never land on a plate |
+| The chat on a phone | A band at the safe area's foot, over the game's keys while typing, its channel and Close by a thumb; shut, no lines over the world and a pip on Chat for others' unread lines | The field must stand above the keys a thumb types on |
+| The game's keys on a phone | Inside the safe area, 44 px tall, a key narrower than a thumb where the row must fit; Shift and Back 40 px | Every letter reachable upright |
+| The arc's discs | Pressed only inside their round, a gap apart; Large gives way where the First Tenet would meet the stick's zone | A corner press never takes its neighbour |
+| A button let go by sliding off | Casts nothing; a lift or a quick tap still casts | A thumb changing its mind is not a cast |
+| Turning the phone | Every finger let go, before the buttons read them | A turned view's fingers stand somewhere else |
