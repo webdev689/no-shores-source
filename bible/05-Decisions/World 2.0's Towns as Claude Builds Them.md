@@ -50,7 +50,7 @@ DFO's World 2.0 is the specification, read as [[Porting from DFO]] asks: its tow
 | The green | Painted neither paving nor earth: it keeps the land's ground, as a clearing does | A green is grass |
 | A footing | Drawn with its house: four stone walls 9.5 m deep under its model; a mass only for a footing deeper than 3.5 m | Ten triangles a plan, not twelve a building, and nothing floats near |
 | A hamlet's streets on heights | Each lane runs level 20 m off the spine, ramps up no steeper than a track, then runs on with its houses on a terrace; the houses a ramp would stand beside give way | The owner's "streets step up" ([[A Hamlet on Heights Climbs Its Hill Street by Street]]), keeping every door on its own ground |
-| How many steps a hamlet climbs | Several: its lanes taken from the lowest on the hill up, the lowest one step (0.08 of the massif's height) over the spine, each further up one step over the highest lane below it; a lane whose stretch cannot hold its ramp stands at the highest step its ramp reaches | The owner left the number of steps to Claude ("Your choice"); several steps follow the decision's words, each street "a little higher than the one below" |
+| How many steps a hamlet climbs | Several: its lanes taken from the lowest on the hill up, the lowest one step (0.08 of the massif's height) over the spine, each further up one step over the highest lane below it where its houses' ground stands at least half a step higher, else at that lane's step; a lane whose stretch cannot hold its ramp stands at the highest step its ramp reaches | The owner left the number of steps to Claude ("Your choice"); several steps follow the decision's words, each street "a little higher than the one below" |
 
 ## Not settled by this
 

@@ -13,7 +13,7 @@ use city::solids::Material;
 pub use city::collision::Box2 as Box3;
 
 /// Props and solids lower than this over their foot are stepped over, metres.
-const STEPPED_OVER_M: f64 = 0.45;
+pub(crate) const STEPPED_OVER_M: f64 = 0.45;
 /// How far a body's head stands over its feet, and how far from a box its middle keeps, metres.
 const HEAD_M: f64 = 1.8;
 const BODY_CLEAR_M: f64 = 0.5;

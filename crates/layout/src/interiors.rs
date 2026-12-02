@@ -16,6 +16,9 @@ use city::solids::{Material, Shape, Solid};
 #[path = "interiors_furnish.rs"]
 mod furnish;
 use furnish::furnish;
+#[path = "interiors_boxes.rs"]
+mod boxes;
+use boxes::loosened;
 
 /// A storey's height floor to floor, metres, and the least height a room is walked into at.
 const STOREY_M: f64 = 3.2;
@@ -44,6 +47,11 @@ const BODY_M: f64 = 0.7;
 /// How far a turned room's ceiling box stands off it at most, metres: over a body's head, so it keeps as loosely as a
 /// city's solid and costs a cell fewer boxes.
 const FLAT_KEEP_M: f64 = city::hug::KEEP_M;
+/// How many times a stair's step's strips may loosen where it crowds a cell: four times, under half a metre past it.
+const TREAD_LOOSENINGS: u32 = 4;
+/// How many times a ground floor's or a ceiling's strips may loosen: as often as a solid's, as a body walks in at every
+/// door and up every stair of a turned walk-in loosened so (`turn_tests`).
+const FLAT_LOOSENINGS: u32 = city::collision::MOST_LOOSENINGS;
 /// Whether a body walks into a building of a kind, by its key (`town::kinds::Kind::walked_into`); a prop's empty key
 /// is none.
 fn walked_into(key: &str) -> bool {
@@ -94,21 +102,6 @@ impl Frame {
         let size = [(xs[1] - xs[0]).abs(), (zs[1] - zs[0]).abs(), top - bottom];
         Solid::upright(Shape::Block, middle, size, material).turned(self.turn)
     }
-}
-
-/// The boxes a body meets of a solid: one square to the world, or a turned one as strips that keep to it as a turned
-/// prop's do (`collide::prop_kept`), so a wall turned off the world's axes never fills the room it lines.
-fn boxes_of(solid: &Solid, keep: f64) -> Vec<Box3> {
-    let [west, north, east, south, bottom, top] = solid.bounds();
-    if solid.turn == 0.0 {
-        return vec![[west, north, east, south, top, bottom]];
-    }
-    let [half_width, half_depth] = [solid.size[0] / 2.0, solid.size[1] / 2.0];
-    let corners = [[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]].map(|[x, y]| {
-        let [east, south, _] = solid.place([x * half_width, y * half_depth, 0.0]);
-        [east, south]
-    });
-    city::hug::strips(corners, bottom, top, keep)
 }
 
 /// One rectangle of a wing, in plan metres and cells, with its floor and top over the origin.
@@ -180,6 +173,9 @@ fn floors_of(room: &Room) -> Vec<f64> {
 pub struct Built {
     pub solids: Vec<Solid>,
     pub boxes: Vec<Box3>,
+    /// Each piece a body meets, how near its strips keep to it, and how many times they may loosen: a ground floor and
+    /// a ceiling as often as a solid, a stair's step four times, the rest none; boxed once the whole is built.
+    kept: Vec<(Solid, f64, u32)>,
 }
 
 /// Builds a building's interior, or none where it is not walked into; then it is open.
@@ -194,6 +190,7 @@ pub fn build(kit: &mut Kit, seated: &mut Seated, book: &Book) -> Option<Built> {
         return None;
     }
     let frame = Frame::of(seated);
+    let furnished = kit.into.props.len();
     let mut built = Built::default();
     line(&frame, &plan, &measure.doors, &mut built);
     let stair_room = rooms
@@ -205,7 +202,7 @@ pub fn build(kit: &mut Kit, seated: &mut Seated, book: &Book) -> Option<Built> {
     for (index, (room, wing)) in rooms.iter().enumerate() {
         if !walked(room, wing) {
             let solid = frame.block(room.xs, room.zs, room.base, room.top, Material::Stone);
-            built.boxes.extend(boxes_of(&solid, STRIPS_KEEP_M));
+            built.kept.push((solid, STRIPS_KEEP_M, 0));
             continue;
         }
         let floors = floors_of(room);
@@ -225,6 +222,29 @@ pub fn build(kit: &mut Kit, seated: &mut Seated, book: &Book) -> Option<Built> {
         furnish(kit, &frame, room, &measure.doors, stair, planks, &seated.kind);
     }
     steps_out(kit, &frame, &measure.doors, measure.min[1], &mut built);
+    // Its furniture's boxes, and those of what stands already within its footprint (its plinth, its stairs), share
+    // its cells.
+    let [west, north, east, south] = seated.footprint;
+    let within = |[left, top, right, bottom]: [f64; 4]| {
+        left >= west - 0.5 && right <= east + 0.5 && top >= north - 0.5 && bottom <= south + 0.5
+    };
+    let furniture = kit.into.props[furnished..]
+        .iter()
+        .filter_map(|prop| Some((prop, book.measure(prop.model, false)?)))
+        .filter(|(_, measure)| measure.max[1] - measure.min[1] >= crate::collide::STEPPED_OVER_M)
+        .flat_map(|(prop, measure)| crate::collide::prop_boxes(prop, measure, book.parts.get(&prop.model)));
+    let standing = kit.into.solids.iter().filter(|solid| {
+        let [left, top, right, bottom, ..] = solid.bounds();
+        let paved = matches!(solid.material, Material::Paving | Material::Path | Material::Lawn | Material::Earth);
+        !paved && solid.size[2] >= crate::collide::STEPPED_OVER_M && within([left, top, right, bottom])
+    });
+    let furniture: Vec<Box3> = furniture.chain(standing.flat_map(city::collision::boxes)).collect();
+    // Nothing over the storey the stair climbs to is walked, so all of it may loosen; with no stair, over the ground's.
+    let walked = rooms.iter().filter(|(room, wing)| walked(room, wing)).map(|(room, _)| room.base);
+    let ground = walked.fold(f64::INFINITY, f64::min);
+    let storeys = if stair_room.is_some() { 2.0 } else { 1.0 };
+    let over = |storeys: f64| frame.origin[2] + ground + storeys * STOREY_M - SLAB_M;
+    built.boxes = loosened(&built.kept, &furniture, [over(storeys), over(1.0)]);
     seated.open = true;
     Some(built)
 }
@@ -339,13 +359,13 @@ fn line(frame: &Frame, plan: &Plan, doors: &[Door], built: &mut Built) {
                     if span[0] < run[1] && span[1] > run[0] && *door_top < ceiling - 0.05 {
                         let lintel =
                             wall(frame, along_x, [span[0].max(run[0]), span[1].min(run[1])], thick, *door_top, ceiling);
-                        built.boxes.extend(boxes_of(&lintel, STRIPS_KEEP_M));
+                        built.kept.push((lintel, STRIPS_KEEP_M, 0));
                         built.solids.push(lintel);
                     }
                 }
                 for piece in pieces.into_iter().filter(|piece| piece[1] - piece[0] > 0.05) {
                     let lining = wall(frame, along_x, piece, thick, floor, ceiling);
-                    built.boxes.extend(boxes_of(&lining, STRIPS_KEEP_M));
+                    built.kept.push((lining, STRIPS_KEEP_M, 0));
                     built.solids.push(lining);
                 }
             }
@@ -436,7 +456,7 @@ fn climb(frame: &Frame, room: &Room, stair: Stair, built: &mut Built) {
         let (xs, zs) = if stair.along_x { (along, stair.side) } else { (stair.side, along) };
         let tread = room.base + (step + 1) as f64 * RISE_M;
         let solid = frame.block(xs, zs, room.base, tread, Material::Timber);
-        built.boxes.extend(boxes_of(&solid, STRIPS_KEEP_M));
+        built.kept.push((solid, STRIPS_KEEP_M, TREAD_LOOSENINGS));
         built.solids.push(solid);
     }
 }
@@ -447,14 +467,14 @@ fn lay_floors(frame: &Frame, room: &Room, floors: &[f64], stair: Option<Stair>, 
     let inner_x = [room.xs[0] + INSET_M, room.xs[1] - INSET_M];
     let inner_z = [room.zs[0] + INSET_M, room.zs[1] - INSET_M];
     let floor = frame.block(inner_x, inner_z, room.base - FLOOR_M, planks, Material::Timber);
-    built.boxes.extend(boxes_of(&floor, STRIPS_KEEP_M));
+    built.kept.push((floor, STRIPS_KEEP_M, FLAT_LOOSENINGS));
     built.solids.push(floor);
     built.solids.push(frame.block(inner_x, inner_z, room.top - CEILING_M, room.top, Material::Timber));
     // A body meets the ceiling, and the rain stops under what a body meets (client/src/sky/shelter.ts): its box spans
     // the room to its outer faces, as a closed building's whole box does, so the shelter's cells along its walls are
     // dry inside.
     let ceiling = frame.block(room.xs, room.zs, room.top - CEILING_M, room.top, Material::Timber);
-    built.boxes.extend(boxes_of(&ceiling, FLAT_KEEP_M));
+    built.kept.push((ceiling, FLAT_KEEP_M, FLAT_LOOSENINGS));
     for &floor in &floors[1..] {
         let mut slabs = vec![(inner_x, inner_z)];
         if let (Some(stair), true) = (stair, floor - room.base < STOREY_M + 0.1) {
@@ -474,7 +494,7 @@ fn lay_floors(frame: &Frame, room: &Room, floors: &[f64], stair: Option<Stair>, 
         for (xs, zs) in slabs {
             if xs[1] - xs[0] > 0.05 && zs[1] - zs[0] > 0.05 {
                 let slab = frame.block(xs, zs, floor - SLAB_M, floor, Material::Timber);
-                built.boxes.extend(boxes_of(&slab, STRIPS_KEEP_M));
+                built.kept.push((slab, STRIPS_KEEP_M, 0));
                 built.solids.push(slab);
             }
         }
@@ -507,7 +527,7 @@ fn steps_out(kit: &mut Kit, frame: &Frame, doors: &[Door], ground_floor: f64, bu
             };
             let base = tread - drop - 0.6 - frame.origin[2];
             let solid = frame.block(xs, zs, base, tread - frame.origin[2], Material::Stone);
-            built.boxes.extend(boxes_of(&solid, STRIPS_KEEP_M));
+            built.kept.push((solid, STRIPS_KEEP_M, 0));
             built.solids.push(solid);
         }
     }

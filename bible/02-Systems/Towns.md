@@ -119,7 +119,8 @@ once in memory (`plan_library.rs`) and written for the page ([[Town Library]]).
   area its paths will join it to, and a seed of its name; the land off the section's dry claimed ground counts as wet.
   Each building is then seated on the land, turned to face its street with its rooms turned inside it. A hamlet on
   heights climbs its hill street by street ([[A Hamlet on Heights Climbs Its Hill Street by Street]]): its lowest
-  lane a step over its main street, each lane further up the hill a step over the highest below it ([[Layouts]]).
+  lane a step over its main street, each lane further up the hill a step over the highest below it where its ground
+  stands half a step higher ([[Layouts]]).
 - **The page** draws the buildings as forged models from the plans, each footing with its house: near, the
   building's model carries four stone walls 9.5 m deep under its floor; further, a footing deeper than 3.5 m adds
   one stone mass. The ways and squares are painted on the land: a road and a market as paving, a street, a lane and a

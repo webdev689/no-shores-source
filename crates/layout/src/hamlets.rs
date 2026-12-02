@@ -208,13 +208,12 @@ fn on_lane(lane: &Lane, line: &[[f64; 2]], house: &Seated) -> (bool, bool) {
 }
 
 /// A hamlet's lanes that step up, where the brief asks for heights, and the houses that give way to them, by their
-/// origins (`compose` seats the hamlet again without them). Taken from the lowest on the hill up, by their houses'
-/// ground before it is carved, each lane steps onto a terrace one step over the highest lane below it (`lane_at`), no
-/// higher than keeps the massif's roll (`rise` metres high, of a `seed`) at the hamlet's `level` and its step within
-/// `ROLL_MOST_M` round each house. A lane whose terrace would reach the spine stays down; so does one meeting another
-/// lane that stays down, and one meeting a lower lane at another step is held at its step, or else stays down. A lane's
-/// own house beside its ramp gives way, and so does any other whose doors' ground a ramp or a terrace raises over its
-/// own.
+/// origins (`compose` seats the hamlet again without them). Taken from the lowest up by their houses' ground before it
+/// is carved, a lane steps a step over the highest lane below it where its ground stands half a step higher, else to
+/// that lane's step (`lane_at`), no higher than keeps the massif's roll (`rise` m, of a `seed`) at the hamlet's `level`
+/// and its step within `ROLL_MOST_M` round each house. A lane whose terrace would reach the spine stays down; so does
+/// one meeting a lane that stays down, and one meeting a lower lane at another step is held at it or stays down. A
+/// lane's own house beside its ramp gives way, and so does any other whose doors' ground a terrace raises over its own.
 #[must_use]
 pub(crate) fn plan(
     area: &Area,
@@ -251,18 +250,23 @@ pub(crate) fn plan(
         |held: &[(usize, Option<f64>)], number: usize| held.iter().find(|(way, _)| *way == number).map(|h| h.1);
     let lanes = loop {
         let mut lanes: Vec<Lane> = Vec::new();
-        let mut below = 0.0_f64;
+        // The highest lane's step below, and how high its houses' ground stands: a lane steps a step over it only where
+        // its own houses' stands half a step higher, else it shares its step.
+        let mut below = (0.0_f64, f64::NEG_INFINITY);
         for (number, own) in &climbing {
             let wanted = match held_at(&held, *number) {
                 Some(None) => continue,
                 Some(Some(step)) => step,
-                None => below + HAMLET_STEP,
+                None if ground(own) >= below.1 + HAMLET_STEP * rise / 2.0 => below.0 + HAMLET_STEP,
+                None => below.0,
             };
             let Some(lane) = lane_at(&ways, *number, own, wanted.min(roll_most(own)), rise) else { continue };
             if spine.iter().any(|&other| near(&lane.strips, other)) {
                 continue;
             }
-            below = below.max(lane.step);
+            if lane.step > below.0 {
+                below = (lane.step, ground(own));
+            }
             lanes.push(lane);
         }
         // Two lanes meet where a terrace or ramp of one comes near the other's line, or the two's terraces near each
@@ -411,9 +415,28 @@ mod tests {
 
     #[test]
     fn a_hamlet_s_lanes_climb_its_hill_a_step_each_over_the_highest_below() {
-        // The lane south off the spine, its houses on low ground; two more lanes 80 m apart up the hill, higher still.
+        let steps = lanes_stepped([30.0, 20.0]);
+        assert!((steps[0] - HAMLET_STEP).abs() < 1e-9, "{steps:?}");
+        assert!((steps[1] - 2.0 * HAMLET_STEP).abs() < 1e-9, "{steps:?}");
+        assert!((steps[2] - 3.0 * HAMLET_STEP).abs() < 1e-9, "{steps:?}");
+    }
+
+    #[test]
+    fn lanes_on_flat_ground_share_one_step_and_one_less_than_half_a_step_higher_shares_the_one_below() {
+        // Flat: every lane's houses at the first's ground.
+        let steps = lanes_stepped([10.0, 10.0]);
+        assert!(steps.iter().all(|&step| (step - HAMLET_STEP).abs() < 1e-9), "{steps:?}");
+        // A slope gentler than half a step (1.2 m at a 30 m rise) between the first two, then a full step more.
+        let steps = lanes_stepped([14.0, 11.0]);
+        assert!((steps[0] - HAMLET_STEP).abs() < 1e-9 && (steps[1] - HAMLET_STEP).abs() < 1e-9, "{steps:?}");
+        assert!((steps[2] - 2.0 * HAMLET_STEP).abs() < 1e-9, "{steps:?}");
+    }
+
+    /// The steps of three lanes 80 m apart: the first's houses at ground 10, the lane at x = -80's and x = 80's at
+    /// `grounds` (x = 80 first), in that order (x = 0, -80, 80).
+    fn lanes_stepped(grounds: [f64; 2]) -> [f64; 3] {
         let (area, mut seating) = hamlet(&[[7.0, 60.0], [-7.0, 80.0]], false);
-        for (x, ground) in [(80.0, 30.0), (-80.0, 20.0)] {
+        for (x, ground) in [(80.0, grounds[0]), (-80.0, grounds[1])] {
             let points = vec![[x, 4.0, 0.0], [x, 140.0, 0.0]];
             seating.ways.push(town::grown::Way { kind: town::grown::WayKind::Lane, width: 3.5, points });
             for y in [70.0, 95.0] {
@@ -424,22 +447,19 @@ mod tests {
             }
         }
         let (terraces, _) = plan(&area, &seating, (0.0, 30.0, 1));
-        // Each lane's terrace by the lane it stands across: the one at x = 0, then -80, then 80.
+        // Each lane's terrace by the lane it stands across.
         let step_at = |x: f64| {
             let strips = terraces
                 .iter()
                 .filter(|terrace| terrace[5] == terrace[6] && ((terrace[0] + terrace[2]) / 2.0 - x).abs() < 1.0);
             strips.map(|terrace| terrace[5]).fold(None, |_, step| Some(step))
         };
-        let steps = [step_at(0.0), step_at(-80.0), step_at(80.0)].map(|step| step.expect("each lane steps up"));
-        assert!((steps[0] - HAMLET_STEP).abs() < 1e-9, "{steps:?}");
-        assert!((steps[1] - 2.0 * HAMLET_STEP).abs() < 1e-9, "{steps:?}");
-        assert!((steps[2] - 3.0 * HAMLET_STEP).abs() < 1e-9, "{steps:?}");
         // Each ramp climbs from the spine to its own step, no steeper than a track.
         for ramp in terraces.iter().filter(|terrace| terrace[5] != terrace[6]) {
             let run = distance([ramp[0], ramp[1]], [ramp[2], ramp[3]]);
             assert!(ramp[5] == 0.0 && (ramp[6] - ramp[5]) * 30.0 / run <= Tier::Track.steepest() + 1e-9, "{ramp:?}");
         }
+        [step_at(0.0), step_at(-80.0), step_at(80.0)].map(|step| step.expect("each lane steps up"))
     }
 
     #[test]

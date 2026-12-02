@@ -132,7 +132,14 @@ from the sea, fresh water and the claim's edge), then:
    down from a door whose sill stands over the ground. Wings too low to stand in, outdoor steps and platforms stay
    solid. A building turned off the quarter turns has its rooms turned with it, every lining, floor, slab, stair and
    piece of furniture standing in its walls as it would square to the compass; a body meets each turned piece as
-   strips that keep within 0.2 m of it (its ceiling, over a body's head, within 0.45 m).
+   strips that keep within 0.2 m of it (its ceiling, over a body's head, within 0.45 m). Over the ground storey, boxes
+   on one footprint stacked less than 0.5 m apart (a lining storey over storey) are one box; and where a 2 m cell of the
+   ground, counted from any half metre, would still hold more of a walk-in's boxes, with its furniture's and its
+   plinth's and stairs', than one solid may (64), the piece with the most there loosens its strips a quarter at a time,
+   as a solid does: its ground floors and ceilings as often as a solid, its stair's steps four times (under half a metre
+   past them), and whatever stands over the storey its stair climbs to; never a lining, a lintel or a slab a body walks
+   past or under. A pot, urn or barrel leans on a building only where its boxes keep that building's cells within the
+   same budget.
 4. **The set pieces** of the kinds no village grows, each of forged props and the city's solids, facing the way it
    is entered: a landing's boardwalk, lanterns, stores and a beached boat; a gate's stone arch between palisades; a
    camp's palisade round tents and a fire, its gap toward the path, no stake within a cell and a metre (9 m) of the
@@ -559,13 +566,14 @@ and no building stands across a slope; a spoke a way runs through past the plaza
 crosses a tier's edge; the outcrops keep off its spokes and tiers. A hamlet on heights climbs its hill street by street
 ([[A Hamlet on Heights Climbs Its Hill Street by Street]], `hamlets.rs`) in several steps. Its lanes are taken from
 the lowest on the hill up, by how high their houses' ground stands before it is carved: the lowest steps up one step
-(0.08 of the massif's height) over the spine, and each lane further up one step over the highest lane below it. Each
-lane off its spine runs level 20 m from the spine, past the spine's houses beside it, then ramps up from the spine's
-level to its own step in one straight run no steeper than a track, and runs on with its houses on a terrace of its
-own, laid as level strips across the lane past the ramp's top, as wide as its houses reach and 5 m more; a lane whose
-stretch cannot hold the ramp to its step (too short, leaving 8 m of terrace past it, or bending) stands at the highest
-step its ramp reaches. The spine, its houses and its green stay at the hamlet's own floor. A lane steps up no higher
-than keeps the massif's roll within 0.9 m round each house. A lane stays down with all its houses where it has no
+(0.08 of the massif's height) over the spine, and each lane further up one step over the highest lane below it where its
+houses' ground stands at least half a step higher, else at that lane's step, so lanes on flat ground share one step.
+Each lane off its spine runs level 20 m from the spine, past the spine's houses beside it, then ramps up from the
+spine's level to its own step in one straight run no steeper than a track, and runs on with its houses on a terrace of
+its own, laid as level strips across the lane past the ramp's top, as wide as its houses reach and 5 m more; a lane
+whose stretch cannot hold the ramp to its step (too short, leaving 8 m of terrace past it, or bending) stands at the
+highest step its ramp reaches. The spine, its houses and its green stay at the hamlet's own floor. A lane steps up no
+higher than keeps the massif's roll within 0.9 m round each house. A lane stays down with all its houses where it has no
 house, would step up less than 0.03 of the massif's height, or its terrace would reach the spine; and where its
 terrace or ramp comes near another lane's line or terrace, unless that lane steps up as high: a lane meeting one that
 stays down stays down too, and one meeting a lower lane stepped up to another height is held at that lane's step,

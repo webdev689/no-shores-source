@@ -207,8 +207,7 @@ fn each_port_city_s_roads_keep_off_every_forecourt_but_their_own_the_landmark_th
             let own = kept.iter().copied().find(|&bounds| inside(bounds, [end[0], end[1]]));
             // its search kept its middle half its width off; a diagonal step passes a metre nearer a corner
             let clear = road.width / 2.0 - 1.0;
-            // its last step, into its own forecourt, is as its search found it
-            for pair in road.points[..road.points.len() - 1].windows(2) {
+            for pair in road.points.windows(2) {
                 let (across, down) = (pair[1][0] - pair[0][0], pair[1][1] - pair[0][1]);
                 let length = (across * across + down * down).sqrt();
                 let reads = (length / 0.5).ceil().max(1.0) as usize;
