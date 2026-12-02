@@ -147,6 +147,9 @@ export class Fighting {
   /** A sent Anima that takes the hands, from the tick it holds them until the room's word on its release input shows
    *  whether it did; `released` once the page has seen its fighter able to take it at the release. */
   private takingHold: Foreseen | null = null;
+  /** The room tick the player's own Anima was last seen ending, and whether the last snapshot held one out. */
+  private animaEnded = 0;
+  private animaSeen = false;
   private shotsReceived: FlyingShot[] = [];
 
   constructor(rules: CombatRules, link: RoomLink) {
@@ -165,7 +168,7 @@ export class Fighting {
     [this.prediction, this.fighter, this.seen, this.view, this.sentDress] = [new Prediction(), null, 0n, [], ''];
     this.sentLately = [];
     [this.castQueued, this.castSent, this.artsTaken, this.artsAt] = [null, null, null, 0];
-    this.takingHold = null;
+    [this.takingHold, this.animaEnded, this.animaSeen] = [null, 0, false];
     this.foes.clear();
     this.spared.clear();
     this.others.clear();
@@ -231,11 +234,24 @@ export class Fighting {
   /** The Arts as the ability bar shows them now: the room's last word, each share run on to the room's clock, and the
    *  time left of the player's own Anima while it goes with them. */
   get abilities(): AbilityState | null {
-    const state = abilitiesAt(this.artsTaken, this.artsAt, this.roomTick);
-    let out: KeptSpell | undefined;
+    const spell = this.ownAnima();
+    const taking = this.takingHold?.released ? this.takingHold : null;
+    // Out as the room's snapshots hold it, or from the release the page foresees before their word comes.
+    const out = spell
+      ? 1 - spell.age / Math.max(1, spell.life)
+      : taking && 1 - (this.roomTick + this.ahead - taking.from) / Math.max(1, taking.ticks);
+    // The room charges no Anima while one is out: it runs on from the last one's end.
+    const state = abilitiesAt(this.artsTaken, this.artsAt, this.roomTick, this.animaEnded);
+    if (!state || out === null) return state;
+    // Released, the Anima is spent; a horde's lent Art is full again at once.
+    return { ...state, animaShare: state.unbounded ? state.animaShare : 0, out: Math.min(1, Math.max(0, out)) };
+  }
+
+  /** The player's own Anima as the room's snapshots hold it, if one is out. */
+  private ownAnima(): KeptSpell | undefined {
     for (const spell of this.spells.spells.values())
-      if (!out && spell.caster === this.player && animaOf(spell.kind) !== null) out = spell;
-    return state && out ? { ...state, out: 1 - out.age / Math.max(1, out.life) } : state;
+      if (spell.caster === this.player && animaOf(spell.kind) !== null) return spell;
+    return undefined;
   }
 
   /** Asks the room, with the next tick's input, to stand the player again once fallen: where a respawn stands them
@@ -488,6 +504,10 @@ export class Fighting {
     for (const id of this.foes.keys()) if (!present.has(id)) this.foes.delete(id);
     this.view = view;
     this.spells.take(snapshot.spells);
+    // The room sends no word as an Anima ends: its end is the first snapshot without it.
+    const animaOut = this.ownAnima() !== undefined;
+    if (this.animaSeen && !animaOut) this.animaEnded = this.roomTick;
+    this.animaSeen = animaOut;
     // The room's word on the Arts holds from the snapshot it came with: a share runs on from that tick.
     if (this.link.arts && this.link.arts !== this.artsTaken)
       [this.artsTaken, this.artsAt] = [this.link.arts, this.roomTick];

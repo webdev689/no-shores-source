@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { SPELLS } from '../network/artMessages.ts';
 import { RELEASE_TICKS, TAKES_HOLD, lastingAt } from './animaHold.ts';
-import { swordsman } from './animaRoomForTests.ts';
+import { LATE, swordsman } from './animaRoomForTests.ts';
 import { GROUND_SPELL } from './casting.ts';
 
 const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
@@ -74,4 +74,37 @@ test('Tempest foreseen stays shown through a catch-up burst until the room has s
     .filter(([ticks]) => ticks === 0);
   assert.ok(first > 0, 'it took hold');
   assert.deepEqual(gaps, [], 'never dropped and shown again');
+});
+
+/** The bar's Anima, tick by tick from the input that casts Tempest at level 1: its share, whether it shows the Anima
+ *  out, and whether the room's snapshots hold the player's storm. */
+function barAfterTempest() {
+  const { fighting, tick } = swordsman(compiled, 1, { foe: false, level: 1 });
+  fighting.cast({ spell: SPELLS.tempest, aim: null });
+  const bar: { share: number; out: boolean; storm: boolean }[] = [];
+  for (let count = 0; count < 420; count += 1) {
+    tick();
+    const storm = [...fighting.spells.spells.values()].some(
+      (spell) => spell.caster === fighting.player && spell.kind === SPELLS.tempest,
+    );
+    const abilities = fighting.abilities;
+    bar.push({ share: abilities?.animaShare ?? -1, out: abilities?.out !== undefined, storm });
+  }
+  return bar;
+}
+
+test('the bar drains its Anima from the release the page foresees, not a round trip later', () => {
+  const bar = barAfterTempest();
+  const held = RELEASE_TICKS + 2;
+  assert.deepEqual(bar[held], { share: 0, out: true, storm: false }, 'out before the room says so');
+});
+
+test('after an Anima ends the bar charges it again only from its end, as the room does', () => {
+  const bar = barAfterTempest();
+  const ended = bar.findIndex((each, index) => index > 0 && !each.storm && bar[index - 1]?.storm === true);
+  assert.ok(ended > 0, 'the storm ended');
+  const later = bar[ended + 60];
+  // A tick's charge of a 500 s recharge: the room's, counted from the end; a second's worth of slack for the word.
+  const most = ((60 + 60 + LATE) / (500 * 60)) * 1.01;
+  assert.ok(later && later.share <= most, `a second after its end: ${later?.share} of the Anima, at most ${most}`);
 });
