@@ -51,7 +51,7 @@ test("a phone's controls and display stand inside the safe area, upright and sid
         ]) {
           PHONE.safe = { ...phone.safe };
           try {
-            const ui = laid((drawn) => phoneOver(drawn, moment), phone.width, phone.height, 150);
+            const ui = laid((drawn) => phoneOver(drawn, moment), phone.width, phone.height);
             assert.deepEqual(
               underInsets(ui.laid, phone),
               [],
