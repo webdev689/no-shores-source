@@ -261,6 +261,11 @@ function greet(context: MenuContext, kind: FigureKind): void {
     if (column !== undefined && atheric) context.ask({ kind: ASKS.speakWith, column });
     return;
   }
+  // The Angler gives the rod at the first meeting, and says so.
+  if (kind === 'angler' && context.gear.rod !== true) {
+    context.ask({ kind: ASKS.takeRod });
+    return keeperSays(kind, 'Gift');
+  }
   const asked = talkAt(state, kind) ?? talkAt(context.gear.story, kind);
   if (column !== undefined && (asked || atheric)) return context.ask({ kind: ASKS.speakWith, column });
   keeperSays(kind, 'Hello');

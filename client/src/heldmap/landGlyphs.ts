@@ -21,6 +21,7 @@ export type KeeperGlyph =
   | 'chandler'
   | 'mail'
   | 'cabinetmaker'
+  | 'angler'
   | 'stormcallers'
   | 'lamplighters'
   | 'veiled';
@@ -56,6 +57,7 @@ export const GLYPH_GROUPS: readonly (readonly LandGlyph[])[] = [
     'harbourmaster',
     'mail',
     'cabinetmaker',
+    'angler',
     'chandler',
     'board',
   ],
@@ -101,6 +103,7 @@ const COINS: Readonly<Record<KeeperGlyph, readonly [coin: string, device: string
   mail: ['#3b4a5c', BONE],
   // He keeps no stall either: the timber of his counter.
   cabinetmaker: ['#5a3d22', GOLD],
+  angler: ['#2e5a6a', BONE],
   stormcallers: [CLOTH.stormcallers, BONE],
   lamplighters: [CLOTH.lamplighters, PARCHMENT],
   veiled: [CLOTH.veiled, BONE],
@@ -292,6 +295,17 @@ const KEEPER_DEVICES: Readonly<Record<KeeperGlyph, (painter: Painter, coin: stri
   cabinetmaker: (painter) => {
     line(painter, 1, [-2, -4.2], [-2, 3.8]);
     line(painter, 1, [-2, 0.4], [2.6, 0.4], [2.6, 3.8]);
+  },
+  // A fish-hook: its shank from the eye, its bend and its barbed point.
+  angler: (painter) => {
+    ring(painter, [0, -3.6], 0.9, 0.8);
+    line(painter, 1.1, [0, -2.7], [0, 1.6]);
+    const bend = Array.from({ length: 9 }, (unused, step): Point2 => {
+      const angle = (Math.PI * step) / 8;
+      return [-1.7 + Math.cos(angle) * 1.7, 1.6 + Math.sin(angle) * 1.9];
+    });
+    line(painter, 1.1, ...bend, [-3.4, -0.4]);
+    line(painter, 0.9, [-3.4, -0.4], [-2.2, 0.6]);
   },
   harbourmaster: (painter) => {
     ring(painter, [0, 0], 3.0, 1.1);

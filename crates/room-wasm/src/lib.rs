@@ -30,6 +30,7 @@ mod dress_door;
 mod dwelling_door;
 mod fighter_door;
 mod finds_door;
+mod fishing_door;
 mod fleet_door;
 mod gear_door;
 mod guild_door;
@@ -264,8 +265,8 @@ pub fn input(player: PlayerId, bytes: &[u8]) -> i32 {
                     sea.chase(player, ship);
                     return TAKEN;
                 }
-                Ok(SeaInput::Walk(sequence, controls)) => {
-                    return match sea.walk(player, sequence, controls) {
+                Ok(SeaInput::Walk(sequence, controls, rod)) => {
+                    return match sea.walk(player, sequence, controls, rod) {
                         Ok(()) => TAKEN,
                         Err(WalkRefused::OutOfOrder { .. }) => OUT_OF_ORDER,
                         Err(WalkRefused::BadControls) => NOT_AN_INPUT,

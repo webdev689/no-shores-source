@@ -138,6 +138,17 @@ pub enum Refusal {
     FurnitureFull = 185,
     /// An Atheric the character has never held, which the Compendium cannot give back.
     NeverHeld = 186,
+    /// A cast refused (`room::angling`): no rod held; no water where the look meets it, or too far under it; a room
+    /// fished nowhere in (a dungeon, a port city's streets, a social space); in a fight; on horseback; fallen; with the
+    /// menu open; and off a deck while the ship is under way or fighting.
+    NoRod = 187,
+    NoWater = 188,
+    NoFishingHere = 189,
+    FishingInFight = 190,
+    FishingMounted = 191,
+    FishingFallen = 192,
+    FishingMenuOpen = 193,
+    ShipNotAtRest = 194,
     /// A storehouse's hoard, while a guard of its storehouse still stands (the room's).
     HoardGuarded = 195,
     /// A storehouse's hoard this character has opened already.

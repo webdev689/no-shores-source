@@ -58,11 +58,11 @@ export function showOther(placed: Placed, seen: SeenPlayer, draws: (anim: string
 }
 
 /** Another player's dress as their figure wears it now: the weapon put away while the room's snapshot shows them
- *  drinking, riding (`anim`, a horse's move) or whistling, at once, though the dress their page sends, at most once a
- *  second, says so only later; nothing draws a weapon from the saddle. */
+ *  drinking, riding (`anim`, a horse's move), whistling or fishing, at once, though the dress their page sends, at
+ *  most once a second, says so only later; nothing draws a weapon from the saddle. */
 export function dressNow(dress: Dress, fighter: ArrayLike<number> | null, anim = ''): Dress {
   const drinking = fighter !== null && fighter.length > 0 && glanceView(glanceFrom(fighter)).action.kind === 'drink';
-  const away = drinking || anim.startsWith('horse') || anim === 'whistle';
+  const away = drinking || anim.startsWith('horse') || anim === 'whistle' || anim === 'angle';
   return away && dress.outfit.drawn ? { ...dress, outfit: { ...dress.outfit, drawn: false } } : dress;
 }
 

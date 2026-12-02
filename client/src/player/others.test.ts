@@ -103,6 +103,7 @@ test('another player drinking has their weapon put away at once, from the snapsh
   assert.equal(dressNow(armed, doing(0)), armed, 'at rest: as they dress');
   assert.equal(dressNow(armed, doing(0), 'horsegallop').outfit.drawn, false, 'riding: put away');
   assert.equal(dressNow(armed, doing(0), 'whistle').outfit.drawn, false, 'whistling: put away');
+  assert.equal(dressNow(armed, doing(0), 'angle').outfit.drawn, false, 'fishing: put away');
   assert.equal(dressNow(armed, null), armed, 'no fighter: as they dress');
   const placed: Placed[] = [];
   const others = new OtherPlayers({

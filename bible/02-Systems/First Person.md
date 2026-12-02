@@ -11,6 +11,7 @@ code:
   - client/src/firstperson/fpFrames.ts#weaponPicture
   - client/src/firstperson/heldPictures.ts#gunPicture
   - client/src/firstperson/heldPictures.ts#flaskPicture
+  - client/src/firstperson/rodFrames.ts#rodFrame
   - client/src/firstperson/riding.ts#RideMotion
   - client/src/firstperson/fpMotion.ts#Sway
   - client/src/firstperson/fpPlaces.ts#swayedQuad
@@ -144,7 +145,12 @@ A gun is its own layer, plain or gilded, under the hands in the gauntlets worn. 
 strip: iron, steel, silver, elven, dwarven or mithril, each its own model and colours, undyed; any other metal draws
 steel's. One of a pair draws from its metal's pair strip, smaller and farther across. A shield is its metal's make,
 or the plain wooden shield, under the hand on its grip. The torch and the lantern are their own layers under a hand. The
-healing flask is its own layer, its draught's red undyed, under the right hand round its neck.
+healing flask is its own layer, its draught's red undyed, under the right hand round its neck. The Fishing Rod is its
+own layer under the right hand round its grip, shown in place of the weapon while a line is out: its frame is chosen
+from the line's act as DFO's `rodHand` chose it (drawn back through Wind's four frames as the wind is held, Fly's over
+the cast's flight, Wait's two nodding at 1.2 a second, Tug's first at a nibble, Tug's through the bite, Haul's bucking
+at 5 a second as the line strains), and the line is tied to its frame's tip, carried out from the eye along the
+view's ray through it as a muzzle is ([[Fishing]]).
 
 The forge draws every metal grey. A grey texel goes to the nearest step of Daggerfall's metal band and takes that
 step of the metal's ramp; every other colour snaps to the nearest palette colour. Steel, leather, chain and the guilds'

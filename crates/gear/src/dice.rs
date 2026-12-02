@@ -71,6 +71,8 @@ pub enum Purpose {
     /// A chart found: its island's seed and whether it is wrong (`charts.rs`); and a buried cache's or a storehouse
     /// hoard's chance of a chart (the question added).
     Chart = 3_600,
+    /// A fishing cast's catch and the act's own dice (`fishing::catch`), its draws in turn added.
+    Fishing = 3_700,
 }
 
 /// One player's dice for one tick of one room.
