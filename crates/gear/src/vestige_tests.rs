@@ -70,9 +70,9 @@ fn a_catalogue_that_breaks_a_rule_says_which() {
         "no word for a Sword",
         "guild_blade: its faction is none the factions' file holds",
         "no Legendary Greatsword",
-        "bare_atheric: an Atheric weapon or module has an intrinsic",
+        "bare_atheric: an Atheric weapon has a Craft",
         "trait typo fits mele, which is nothing it may fit",
-        "cloak mantle has no nodes, no intrinsic and asks for no resource",
+        "cloak mantle has no nodes, no intrinsic or Craft and asks for no resource",
     ] {
         assert!(problems.iter().any(|problem| problem == expected), "{expected} in {problems:#?}");
     }

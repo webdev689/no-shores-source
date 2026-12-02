@@ -2,7 +2,7 @@
 //! still or standing again, and each judged against the section.
 
 use crate::{CATCH_UP, PlayerId, Room, Standing, allowed_arms, chain};
-use combat::arms::{Arms, BARE_HANDS};
+use combat::arms::{Arms, BARE_HANDS, WeaponClass};
 use combat::player_tick;
 use movement::{Body, Mode};
 use reach::Place;
@@ -58,6 +58,11 @@ impl Room {
                 let asked_arms =
                     if bearer { BARE_HANDS } else { allowed_arms(Arms::from_code(input.arms), &found.character) };
                 let held = found.fighter.holding(asked_arms);
+                // A player swings only with a melee weapon in hand: bare hands and a ranged weapon throw no blow, and
+                // the button takes up no weapon. The Lodestone's bearer holds it, and their swing is its Strike.
+                if held.arms.melee == WeaponClass::Fists && !bearer {
+                    input.intent.combat.attack = None;
+                }
                 let fighter = found.armed(held);
                 let asked = &mut input.intent.combat.attack;
                 *asked = asked.map(|asked| chain::stroke(found.chain, asked, &fighter, &view));

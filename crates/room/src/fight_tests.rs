@@ -361,3 +361,33 @@ fn a_foe_is_told_of_no_shot_loosed_away_from_it() {
     room.tell_brains();
     assert_eq!(room.foes[&foe].brain.seen_coming(), Some(far), "a shot at it");
 }
+
+/// Whether a player asking to swing for a second, holding `arms` (as the page asks them), ever swings: past any swap
+/// between weapons, which holds a swing off.
+fn swings_holding(room: &mut Room, player: PlayerId, arms: u32) -> bool {
+    let chop = CombatInput { attack: Some(Stroke::Down), ..CombatInput::default() };
+    let mut swung = false;
+    for _ in 0..60 {
+        let sequence = room.players[&player].received + 1;
+        room.input(player, Input { arms, ..asking(sequence, room.clock(), chop) }).unwrap();
+        room.tick();
+        swung |= matches!(room.fighter(player).unwrap().action, Action::Attack(_));
+    }
+    swung
+}
+
+#[test]
+fn a_player_throws_no_blow_without_a_melee_weapon_in_hand_but_draws_one_put_away_with_the_click() {
+    let mut room = room();
+    let player = room.join().expect("a room with space");
+    room.players.get_mut(&player).unwrap().character = gear::Character::starting();
+    assert!(room.players[&player].character.worn(gear::Slot::Melee).is_none(), "no weapon worn");
+    assert!(!swings_holding(&mut room, player, 0), "bare hands throw no blow");
+    crate::power::hold(&mut room, player, gear::Kind::Bow);
+    let bow = combat::Arms { melee: WeaponClass::Fists, ranged: Some(combat::Ranged::Bow), off_hand: OffHand::Empty };
+    assert!(!swings_holding(&mut room, player, bow.code()), "nor with a bow drawn, which it takes up no blade for");
+    assert!(!swings_holding(&mut room, player, SWORD), "nor asking for a sword the player does not wear");
+    crate::power::hold(&mut room, player, gear::Kind::Sword);
+    assert!(!swings_holding(&mut room, player, 0), "the sword put away, bare hands");
+    assert!(swings_holding(&mut room, player, SWORD), "the click that draws it swings it");
+}

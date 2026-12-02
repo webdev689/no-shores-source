@@ -13,7 +13,7 @@ use room::SpawnAsk;
 use serde_json::Value;
 
 /// The script: ticks east, then ticks north into the ledge and up it, then facing south; the tick the player asks for
-/// a swordsman, and how often they swing at it after; the run's length.
+/// a swordsman, and how often they press the swing at it after, bare handed, which makes no attack; the run's length.
 const EAST: u32 = 40;
 const NORTH: u32 = 230;
 const ASK_AT: u32 = 300;

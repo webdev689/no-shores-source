@@ -218,7 +218,8 @@ const HIT_FLOATS: usize = 4;
 
 /// The fighters a player's swing hits among those it sees, as the room judges a player's blow (`Room::happened`):
 /// those its sweep reaches, each a hit by `combat::judge` as seen, not blocked, parried or dodged. For each its
-/// number, the blow's damage before the gear's power, the stroke, and 1 for a crit its statuses make.
+/// number, the blow's damage before the gear's power, the stroke, and 1 for a crit its statuses make. Its Craft's
+/// further reach and crits are the room's alone, as the perks' are (`room::crafts`).
 fn hits_of(
     id: u32,
     striker: &Fighter,
@@ -227,7 +228,7 @@ fn hits_of(
     blocks: &[Block],
     floor: &Floor,
 ) -> Vec<f64> {
-    combat::strike::struck(id, striker, attack, view, blocks, floor)
+    combat::strike::struck((id, striker), attack, 0.0, view, blocks, floor)
         .into_iter()
         .filter_map(|defender| {
             let (_, then) = view.iter().find(|(other, _)| *other == defender)?;

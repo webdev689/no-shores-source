@@ -59,7 +59,8 @@ pub const GARRISON_NODE: &str = r#"{ "id": "glade", "kind": "mission", "name": "
             "first_row": 0, "data": [-50, -50, -50, -50, -50, -50, -50, -50, -50, -50, -50, -50, -50, -50, -50,
             -50] } } }"#;
 
-/// Ticks the player runs north into the garrison, then stands and swings each SWING_EVERY ticks until RUN_TICKS.
+/// Ticks the player runs north into the garrison, then stands and presses the swing each SWING_EVERY ticks until
+/// RUN_TICKS: bare handed, so it makes no attack, and the garrison does the fighting.
 const RUN_IN: u32 = 420;
 const SWING_EVERY: u32 = 30;
 const RUN_TICKS: u32 = 1500;
@@ -94,8 +95,9 @@ fn a_patrol_s_foes_site_stands_its_group_to_the_same_fingerprint_natively_as_in_
     assert_eq!(format!("{hash:08x}"), crate::door_tests::pinned("garrison.patrol_site"));
 }
 
-/// A player run north into the node's garrison for RUN_IN ticks, then standing and swinging each SWING_EVERY ticks
-/// until RUN_TICKS: the fingerprint of its snapshots, the most foes alert at once, and the events it saw.
+/// A player run north into the node's garrison for RUN_IN ticks, then standing and pressing the swing, bare handed,
+/// each SWING_EVERY ticks until RUN_TICKS: the fingerprint of its snapshots, the most foes alert at once, and the
+/// events it saw.
 fn run_in(node: &str) -> (u32, usize, usize) {
     assert!(open_node(node.as_bytes()));
     let player = room_join();

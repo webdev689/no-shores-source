@@ -5,7 +5,7 @@ import { item } from '../network/gearForTests.ts';
 import { HORSE, KINDS } from '../player/gear.ts';
 import { startCombatRules } from '../rules/combatRules.ts';
 import { LOADOUT, givenTraits, setItemRules, sheetOf, statsOf } from './itemStats.ts';
-import { cardOf, intrinsicOf } from './gearCards.ts';
+import { cardOf, craftOf } from './gearCards.ts';
 import { INK } from './gearNodes.ts';
 import { statRowNode } from './statBars.ts';
 import type { StatRow } from './itemStats.ts';
@@ -50,13 +50,22 @@ test("an item's numbers are the room's, moved by the traits it gives", () => {
   assert.equal(statsOf(0, []), null, 'no kind is no item');
 });
 
-test('an item gives its intrinsic and each column’s chosen node, bought; a node tried takes its column’s place', () => {
-  assert.deepEqual(givenTraits(sword(0)), ['light_grip']);
-  assert.deepEqual(givenTraits(sword(255, 0)), [], 'nothing chosen gives nothing');
-  assert.deepEqual(givenTraits({ ...sword(1), bought: 0 }), [], 'a choice not bought gives nothing');
-  assert.deepEqual(givenTraits(sword(0), { column: 0, node: 1 }), ['heavy_head'], 'tried, bought or not');
+test('an item gives its Craft and each column’s chosen node, bought; a node tried takes its column’s place', () => {
+  assert.deepEqual(givenTraits(sword(0)), ['agile', 'light_grip']);
+  assert.deepEqual(givenTraits(sword(255, 0)), ['agile'], 'nothing chosen gives its Craft alone');
+  assert.deepEqual(givenTraits({ ...sword(1), bought: 0 }), ['agile'], 'a choice not bought gives nothing');
+  assert.deepEqual(givenTraits(sword(0), { column: 0, node: 1 }), ['agile', 'heavy_head'], 'tried, bought or not');
   const gullwing = item({ named: 'gullwing', kind: kind('bow'), rarity: 4 });
-  assert.deepEqual(givenTraits(gullwing), ['storm_gull'], 'an Atheric always gives its intrinsic');
+  assert.deepEqual(givenTraits(gullwing), ['storm_gull'], 'an Atheric always gives its own Craft, in its kind’s place');
+  assert.deepEqual(givenTraits(item({ kind: kind('head') })), [], 'armour has no Craft');
+});
+
+test("a Craft a trim holds moves its weapon's numbers: Hammering's Grace", () => {
+  const pair = item({ kind: kind('double_mace') });
+  const plain = statsOf(kind('double_mace'), []);
+  const hammering = statsOf(kind('double_mace'), givenTraits(pair));
+  assert.ok(plain && hammering);
+  assert.ok(Math.abs(hammering.grace - plain.grace * 1.3) < 1e-9, `${hammering.grace} against ${plain.grace}`);
 });
 
 test("a weapon's bars lead with its four stats, then what else it does; armour's what a body keeps", () => {
@@ -115,10 +124,10 @@ test('without the rules, an item has no bars, and its card shows none', () => {
   }
 });
 
-test("an Atheric's intrinsic is given only at its own rarity, as the room counts it", () => {
+test("an Atheric's own Craft is given only at its own rarity, as the room counts it", () => {
   const kept = item({ named: 'gullwing', kind: kind('bow'), rarity: 3 });
-  assert.deepEqual(givenTraits(kept), [], 'a Legendary Gullwing gives no Storm Gull');
-  assert.equal(intrinsicOf(kept), null, 'and its page names none');
+  assert.deepEqual(givenTraits(kept), ['full_draw'], 'a Legendary Gullwing gives no Storm Gull, but a bow’s Craft');
+  assert.equal(craftOf(kept)?.name, 'Full Draw', 'and its page names that');
   assert.deepEqual(givenTraits({ ...kept, rarity: 4 }), ['storm_gull']);
 });
 
