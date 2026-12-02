@@ -24,12 +24,16 @@ const ANGLER_GEAR: GearState = {
   rodSkin: 1,
   uniques: ['tackle-chest'],
   cosmetics: [cosmetic('herring_silver')],
-  ship: { ...GEAR.ship, dresses: [dress('scale_band')] } as GearState['ship'],
+  ship: {
+    fleet: [{ hull: 0, name: [], named: false, dress: [0, 0, 0, 0, 0] }],
+    dresses: [dress('scale_band')],
+    stocks: [30, 12, 8, 1],
+  } as never,
   emblems: [EMBLEMS.findIndex((each) => each.id === 'anglers_mark')],
 };
 
 export const anglerShot = menuShot('angler', ANGLER_GEAR);
-export const anglerAppearanceShot = menuShot('appearance', {
+export const anglerAppearanceShot = menuShot('character', {
   ...ANGLER_GEAR,
   worn: { dye: cosmetic('moonscale'), coat: 0, barding: 0 },
   cosmetics: [cosmetic('moonscale')],
