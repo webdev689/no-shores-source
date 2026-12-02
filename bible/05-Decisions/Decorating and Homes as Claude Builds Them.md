@@ -41,10 +41,10 @@ building it ([[Decorating]]); each is the owner's to change.
   it.
 - **Who comes in** is one of: only its owner (the first), their company, their guild, anyone; a cabin keeps the same.
 - **The cabin** opens only at rest, no voyage under way: docked, anchored, or stopped at sea; within 1.2 m of
-  her companionway's doors (the Sloop's spot set on her main deck before her hatch, 3.5 m aft of her middle). Its
-  leaving stands the player on her deck at those doors, facing out. The game draws the cabin by its published mesh
+  its companionway's doors (the Sloop's spot set on its main deck before its hatch, 3.5 m aft of its middle). Its
+  leaving stands the player on its deck at those doors, facing out. The game draws the cabin by its published mesh
   (`export_cabin.py`), a way in waiting for it. The server lets a character into its cabin only from
-  the sea or back from the cabin; the ship at rest and the player by her doors the page alone judges, as the sea's
+  the sea or back from the cabin; the ship at rest and the player by its doors the page alone judges, as the sea's
   room keeps neither on the character.
 - **A change the accounts never answer** sends its asker away unsaved, "Something went wrong. Try again.": they come
   back as the accounts kept them, the change with its payment or neither.

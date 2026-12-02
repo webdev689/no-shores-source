@@ -178,8 +178,8 @@ passages' own pieces standing in it with their solids.
 - **A dive is kept with the character** (`gear::dive::Dive`): its island and week, its route, the patrol zone's
   mouth it began at and the seas that zone's room was at (Home goes back to them), the zone it is in, that zone's
   depth and the depth it began at, whether the zone's deal was done while the player was in it, the deepest lamp lit,
-  the zones whose caches it was paid, whether the sea has kept it, and its haul. An old save reads with none, and a dive
-  kept before its seas at Normal; a later build's keys are kept.
+  the zones whose caches it was paid, whether the sea has kept it, and its haul. A character's save that holds no dive
+  reads with none, and a dive saved without its seas at Normal; keys a later build adds are kept.
 - **The haul** holds what is found in a passage zone: Vestiges picked up, items found as themselves, gathered
   resources, a cache's fragments, Vestiges left lying as the player goes on, and the cold lantern. While the player
   stands in a zone of their dive, the gear's own keeping (`pick_up`, `keep_found`, `gather`, `post`) sends each find
@@ -317,7 +317,7 @@ one whose dive downed a lamp's guard before a reload finds it down still in a ro
   a character of level 27 or more on Saltmere who holds none and has not finished its bounty, each zone rolling only on
   the character's first cache of it in a week (`ThisWeek::passage_finds`). 27 is the least level that harms every
   foe of depth 20, as a test holds it to the band and `power::gap`. Kept at a lamp, lit or gone
-  home from, the bounty is held and its first step done, shown in the Acquired feed ([[Interface]], "Acquired"); then
+  home from, the bounty is held and its first step done, shown in the Acquired feed ([[Menu]], "Acquired"); then
   five Kindle missions finished on Saltmere, 100 foes brought down there with a thunderlock, and the fourth lamp
   kindled: at its last step it stands cold for the holder (`lamp_cold`), held 3 s as a Kindle's dead lamp is, a wave of
   the Tithe coming at its guard's fall and every 30 s after while they have not lit it (`keep_cold_lamp`); the last step
@@ -510,7 +510,7 @@ zone's. On the patrol zone's own map, each run whose door the passages lead down
 The board's fourth pool is the passages', two a day, shown in the town's row after its six ([[Activities]], "Bounties"):
 each wears the town's writ as every town bounty does, its card "Passage bounty" by a lamp's mark. The
 Journal's timers show each island's lamp of the day and its four lamps this week, gold once lit and grey while cold
-([[Interface]], "Journal"). Lanternfall's bounty, held or finished, is a card of its own under the board's in the
+([[Menu]], "Journal"). Lanternfall's bounty, held or finished, is a card of its own under the board's in the
 Journal's bounties (`athericCards`): its name in the Atheric colour, then its steps,
 each done with a tick, under way with its count, or still to come.
 
@@ -546,7 +546,7 @@ and a file of one's own asks for any other. Every picture is drawn by the game's
 - The way comes down over a hollow's arrival clear of its ground and blocks (`passageZone.test.ts`, four weeks'
   hollows), and the foot's camera keeps off the hollow's heights and its dressing's blocks; where a module's mesh
   reaches past the blocks it stands as (a cliff's face, a wreck's timbers), the eye behind the body can still stand
-  in it, as on the sea's islands. That reach is unmeasured.
+  in it, as on the sea's islands.
 - A cache's roll for an Atheric bounty's find counts a zone once a week for all the island's bounties: with a second
   bounty on Saltmere, the first would take each zone's roll (`roll_find`). There is one.
 - The pictures' hollows stand under a plain sky colour, and the way's frames over a plain ground.

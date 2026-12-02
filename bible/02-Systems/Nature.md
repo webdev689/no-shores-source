@@ -191,7 +191,6 @@ box their frames fill and read two frames, not four.
 
 ## Limits
 
-- Its cost is measured on SwiftShader alone (see What it costs); a real GPU's cost is unchecked.
 - The sprites' frames are blended, not morphed: between two azimuths a far plant shows a soft double image.
 
 - Only the near plants within the near shadow map's square cast; past it the contact shade stands in under each one.

@@ -47,7 +47,7 @@ owner can change any of them.
 | The use's words | "Hold to open the chest"; "Hold to search the crate" (the cabinet, cupboard, dresser, shelves, wardrobe, sarcophagus or tomb) | The container named, so the player knows what they search |
 | Before the other uses | A chest or container within reach is offered before every use but a public event's chest: a counter, a point, a chapter, a node or a door | No counter stands in a patrol or a dungeon, and a find is rarer than a node; a chest is never on a doorway's or the way in's cell |
 | Playing alone | The finds read the room's word on the gear online or alone, as a public event's chests do | A page playing alone shows and opens them as a live room's |
-| A patrol's chest's look | The public events' plain chest and its lid (`tools/modules/chest.py`), its lid swinging back as it opens | The game's own chest, made in the Blender pipeline |
+| A patrol's chest's look | The public events' plain chest and its lid (`client/src/models/chest.ts`), its lid swinging back as it opens | The game's own chest, made in the Blender pipeline |
 | A dungeon's chest's look | The cache's chest (`dungeonChest.ts`), lit by the torches, its lid swinging to 1.35 rad, just short of upright | The dungeon's scene draws its own; short of upright, the lid stays clear of the kits on the wall behind |
 | Opened | As the room names it paid for, the lid swings open over 0.6 s and the chest stands open 4 seconds, then goes; one that moved on goes at once | Seen to open; Destiny 1's chests vanished once looted |
 | Its sound | The interface's open as a public event's chest's, and its clunk (`ship.ready`) where it stands | The event chest's own sounds, no new pick |

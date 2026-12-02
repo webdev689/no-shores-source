@@ -179,7 +179,7 @@ alone:
   [[Gear]], "Atherics"): each player's first clear of the Steward at Hard in a week gives it 1 time in 10, until it is
   kept: never once the character has held it (the Compendium gives it back then) or while it waits in their mail. It
   is kept as a found item is, with its slot's nine, else the vault, else the mail, and told in the loot feed and the
-  Acquired toast as any new item is ([[Interface]]). Nothing else in the game gives it.
+  Acquired toast as any new item is ([[Menu]], "Acquired"). Nothing else in the game gives it.
 - **Hidden chests** pay Essence once a week to a player standing within 2 m of one, within 1.5 m of its foot up or
   down and reaching it ([[Gear]], "What a player reaches"); every find keeps its lore chapter of the book *Soundings*
   ([[Lore]]).

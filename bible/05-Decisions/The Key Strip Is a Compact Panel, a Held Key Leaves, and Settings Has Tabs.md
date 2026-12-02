@@ -26,7 +26,7 @@ status: in force
   key held leaves, as Destiny's Ghost does ([[Interface]], "The leave held").
 - Exit to Menu and Exit to Desktop are in Settings.
 - Settings is set out in tabs, as other games set theirs out: Graphics, Audio, the keybinds and the rest; the sound
-  credits are behind a press of their own ([[Interface]], "Settings").
+  credits are behind a press of their own ([[Menu]], "Settings").
 - The details are Claude's to call, below.
 
 ## Claude's calls

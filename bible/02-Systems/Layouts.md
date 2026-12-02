@@ -363,7 +363,7 @@ stands round the gallery 3.95 m out, in 32 lengths, open 1.15 m either side of w
 outside the tower, clockwise from its north-west corner: timber flights 1.4 m wide square to the world round a square
 8.6 m across (clear of the gallery's edge), in risers of 0.2 m, never steeper than 0.65, a landing at each corner, a
 timber post in each landing's outer corner from the ground to the gallery (clear of the door's way), a carriage under
-each flight laid on from its landing that its steps rest on (so nothing of it hangs in the air, as `held_planned` asks),
+each flight laid on from its landing that its steps rest on, so nothing of it hangs in the air (test `held_planned`),
 and the last flight half a side long, ending on a landing that reaches in over the gallery's edge. A stone arch at its
 foot is the door, its opening 1.76 m wide and 2.47 m to its crown; the page hangs its leaf there (open, it stands out
 west along the north jamb), and its box shut, 0.1 m thick across the whole opening 0.2 m up the way, is one of the

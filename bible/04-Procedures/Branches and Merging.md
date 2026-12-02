@@ -20,8 +20,9 @@ type: procedure
   numbers and their TypeScript copies. Two sides that took the same number merge with no conflict; the later side
   renumbers. `cargo xtask repo` refuses a FlatBuffers table whose fields moved against `origin/main`.
 - **Before taking a new wire number**, run `bash tools/claude-toolkit/numbers-in-flight.sh`: the asks, refusals and
-  foe types each open pull request adds over `main`. Take one none of them holds.
-- **Merge a pull request with a merge commit** once the owner says yes ([[Ask Before Deploying]]), so `main` reads as
+  foe types each pull request's head adds over `main`, a closed one never merged among them ([[Toolkit]]). Take one
+  none of them holds.
+- **Merge a pull request with a merge commit**, on the owner's yes ([[Making a Change]], step 7), so `main` reads as
   one merge per change, and delete the branch
   ([[Only the Garrison's Own Kills Share Its Clear, and a Failed Trip Goes Back to the Beach]]).
 - **Bring it up to date first.** Just before the merge, merge `main` into the pull request's branch, and merge once

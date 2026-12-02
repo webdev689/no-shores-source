@@ -16,7 +16,7 @@ Claude's calls inside the owner's thirteen beats ([[The Game Opens With a Story 
 | Choice | Chosen | Why |
 |---|---|---|
 | The foe at the end | Captain Brannoc Thule, the Grey Tithe's Boss on deck, already in the roster ([[Enemies]]) | A foe the world already has, with three phases of his own; "your foe" needed a name the story could strike on a plate |
-| The ship that rams | Thule's ship is the Frigate, at its own size, under sail in the shade the fight's captains wear; in the wreck it lies with its bow driven into the Brig's middle | [[Hulls]] gives the Frigate to Boss ships and a sea strike's flagship, and she is published; the Tithe Ram the roster names is not built |
+| The ship that rams | Thule's ship is the Frigate, at its own size, under sail in the shade the fight's captains wear; in the wreck it lies with its bow driven into the Brig's middle | [[Hulls]] gives the Frigate to Boss ships and a sea strike's flagship, and it is published; the Tithe Ram the roster names is not built |
 | The ships that attack first | Three pirate Sloops of Major rank | Pirates attack ships at sea already; on the wreck they board beside the Tithe ([[The Wreck's Boarders Are One Side]]) |
 | Where the story happens | A storm 24 km out past Saltmere's harbour, in open deep water | "deep into the ocean"; Saltmere is the island the story wakes on |
 | The intro's islands | None since the owner's [[The Intro Goes Straight to Saltmere]]: first light over the cloud, then Saltmere | The owner found the flight between islands too slow |
