@@ -30,8 +30,8 @@
     "hask": { "name": "Bailiff Hask", "voice": "hask", "colour": "#d0a98c" },
     "digger": { "name": "Tithe Digger", "voice": "digger", "colour": "#d6bf9c" },
     "guard": { "name": "Tithe Guard", "voice": "guard", "colour": "#9fb8d0" },
-    "calder": { "name": "Portreeve Calder", "voice": "calder", "colour": "#c9b8e6" },
-    "porter": { "name": "Tithe Porter", "voice": "porter", "colour": "#cfc39a" },
+    "calder": { "name": "Portreeve Calder", "voice": "calder", "colour": "#8189cf" },
+    "porter": { "name": "Tithe Porter", "voice": "porter", "colour": "#b2808a" },
     "cabinetmaker": { "name": "Hollis Thorne", "voice": "cabinetmaker", "colour": "#c8a271" }
   },
   "voices": {
