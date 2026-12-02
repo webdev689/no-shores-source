@@ -15,7 +15,7 @@ import { musiciansOf } from './audio/music/band.ts';
 import { next, READY_WAIT_S } from './flow.ts';
 import type { FrameParts } from './frameParts.ts';
 import { FrameGuard } from '../frameGuard.ts';
-import { FramePace, SAVER_FPS } from './framePace.ts';
+import { FramePace, pacedFrames } from './framePace.ts';
 import { PERF, perfOn, PerfMeter } from '../perfMeter.ts';
 import { autoChosen, heardFrame } from './renderScale.ts';
 import type { Foot } from './foot.ts';
@@ -445,9 +445,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
   const pace = new FramePace();
   const meter = new PerfMeter(gpu.device, perfOn(location.search));
   PERF.current = meter;
-  const frame = (now: number) => {
-    // A phone saving its battery skips the browser's frames between those it draws (`framePace.ts`).
-    if (!pace.take(now, PHONE.on && PHONE.saver ? SAVER_FPS : null)) return void requestAnimationFrame(frame);
+  // A phone saving its battery skips the browser's frames between those it draws (`framePace.ts`).
+  const frame = pacedFrames(pace, (now, next) => {
     meter.start(now, autoChosen());
     guard.run(() => step(now));
     const taken = meter.end();
@@ -455,9 +454,9 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // At most one frame waits on the GPU while the next is drawn, so a GPU that falls behind slows the frames.
     const previous = inFlight;
     inFlight = gpu.device.queue.onSubmittedWorkDone();
-    const again = () => requestAnimationFrame(frame);
+    const again = () => requestAnimationFrame(next);
     void previous.then(again, again);
-  };
+  });
   const step = (now: number) => {
     phone.step();
     const elapsed = (now - last) / 1000;

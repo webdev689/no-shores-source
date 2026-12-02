@@ -2,6 +2,8 @@
 // frames between skipped whole. Only the drawing slows: the rules step by the time that passed, the fingers and keys
 // are heard at the next frame drawn, and the room's link runs on its own.
 
+import { PHONE } from '../player/phone.ts';
+
 /** The most frames a second the battery saver draws. */
 export const SAVER_FPS = 30;
 /** How early, ms, a frame may come and still be drawn: a browser's frames wander a little off the screen's beat, and
@@ -25,4 +27,22 @@ export class FramePace {
     [this.last, this.beats, this.offered] = [now, this.offered, 0];
     return true;
   }
+}
+
+/** The most frames a second the game draws now: the battery saver's on a phone saving it, else every one (null). */
+export const pacedMost = (): number | null => (PHONE.on && PHONE.saver ? SAVER_FPS : null);
+
+/** The game's frame as the browser offers it at `now`: one `pace` skips asks the browser (`ask`) for the next and does
+ *  nothing more, no step, no measure and no work for the GPU; one it takes is `drawn`, given the frame to ask for
+ *  again once the GPU allows. */
+export function pacedFrames(
+  pace: FramePace,
+  drawn: (now: number, frame: (now: number) => void) => void,
+  ask: (frame: (now: number) => void) => unknown = requestAnimationFrame,
+): (now: number) => void {
+  const frame = (now: number): void => {
+    if (!pace.take(now, pacedMost())) return void ask(frame);
+    drawn(now, frame);
+  };
+  return frame;
 }
