@@ -15,6 +15,8 @@ import {
   topButtonsOf,
 } from '../player/phoneLayout.ts';
 import { stickHome, TOUCH } from '../player/touch.ts';
+import { onPhone } from '../player/fingersForTests.ts';
+import { PHONE } from '../player/phone.ts';
 
 const SIZES = [
   [390, 844],
@@ -104,3 +106,27 @@ test("a notice's band keeps clear of the use prompt, upright and sideways", () =
     assert.ok(!meets(bandOf(width, height, 84), promptBox), `${width}x${height}: the band clear of the prompt`);
   }
 });
+
+test("a phone's toasts stand under a notch, even with no column over them, as when the player lies dead", () =>
+  onPhone(() => {
+    for (const [width, height, safe] of [
+      [390, 844, { top: 47, right: 0, bottom: 34, left: 0 }],
+      [844, 390, { top: 0, right: 47, bottom: 21, left: 47 }],
+    ] as const) {
+      Object.assign(PHONE, { width, height, upright: height >= width, safe, inward: 1 });
+      const { face } = fakeRenderer();
+      const place = toastsOf(width, height, 0);
+      const [toast] = layToasts(
+        face,
+        [{ text: 'Tithe Warden is enraged', since: 0 }],
+        { width, height },
+        1,
+        true,
+        place,
+      );
+      assert.ok(
+        toast && toast.box.y >= safe.top,
+        `${width}x${height}: the toast at ${toast?.box.y}, under ${safe.top}`,
+      );
+    }
+  }));

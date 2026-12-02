@@ -232,10 +232,12 @@ export function toastsOf(
   // Never down into the stick's zone upright, nor onto the use prompt sideways: a column too tall rises instead.
   const mirrored = <Laid extends { middle: number }>(laid: Laid): Laid =>
     left ? { ...laid, middle: width - laid.middle } : laid;
+  // Under a notch however short the column over them (none at all while the player lies dead).
+  const top = Math.max(under, insets().top) + GAP;
   if (upright(width, height)) {
     const [floor, side] = [Math.floor(height * 0.42) - GAP, insets().side];
     const most = width / 2 - 2 * PHONE_EDGE - side;
-    return mirrored({ top: under + GAP, floor, middle: width / 4 + (PHONE_EDGE + side) / 2, most, size: 1 });
+    return mirrored({ top, floor, middle: width / 4 + (PHONE_EDGE + side) / 2, most, size: 1 });
   }
   // Sideways between the stick's zone and the column at the right.
   const zone = Math.ceil(width * 0.42);
@@ -243,7 +245,7 @@ export function toastsOf(
   const right = Math.min(arcOf(width, height, 1, false).box.x, width - rail.right - rail.width);
   const floor = height - promptOf(width, height, false).foot - PROMPT_TALL - GAP;
   const middle = Math.round((zone + right) / 2);
-  return mirrored({ top: under + GAP, floor, middle, most: right - zone - 2 * GAP, size: 1 });
+  return mirrored({ top, floor, middle, most: right - zone - 2 * GAP, size: 1 });
 }
 
 /** Where the Acquired feed's foot stands, its right edge's inset and its foot's over the view's: upright over the
