@@ -28,7 +28,9 @@ Blender by code, checked, packed and published as the dungeon's modules are.
 
 `kits.json` holds the parts every piece wears, the kits (four biome kits, temperate, arid, tropical and frozen, which
 hold the same pieces, the common kit every climate shares, and the passages' kit) and each module's role, size and
-solids.
+solids. A part is only ever added at the end of the parts (the hoard's coin, `gold`, came last), so a pack published
+before it names the parts before it, each where it was: the page reads such a pack (`readKitPack`), and the
+committed manifest may name them until the workflow publishes again (`test_envelope.py`).
 `catalog.py` reads it once for every other file.
 
 A module stands in its own frame: x east, y south, z up, metres; its origin the middle of its base, its front facing
@@ -46,15 +48,18 @@ weed lines, sandstone in bands, basalt columns with coral, slate under snow), `k
 its back broken in two halves heeled apart, a stern castle and a snapped mast with its yard hanging), `ruins.py`,
 `doors.py`, `landmarks.py`, `storehouse.py` (the Grey Tithe's storehouse, open inside behind its doorway, a run of its
 yard's palisade, its gate with its leaves folded back, the beacon's trestle tower with its fire basket's coals an
-`ember`, the hoard's iron-bound strongbox, and its stacks of crates and of barrels) and `signs.py` (the Tithe's
-flagpole on its cairn, no cloth on it, the mound of turned earth over a chart's cache with its X of planks, and the
-chest a dug cache brings up, its lid thrown open). The passages' kit (`kits/passage.py`) holds the pieces a passage zone
-above ground stands: the lamp, its mouths open and shut, the way in, the Kindle lamp, the tally post whole and broken,
-and the reliquary shut and open. They are the dungeon's passage pieces, made from the same faces
-(`tools/dungeon/styles/passage/pieces.py`, [[Dungeon Modules]]), each role in an island part: the lamp's glass the
-`ember` the game lights, the chalk on the way in `snow`'s white, roots `bark`. Their names sort before `temperate` and
-`tropical`, whose modules' numbers so come after theirs: an island dressed from those kits is pinned by those numbers.
-No climate gives the grey-green stone its colour: it wears the climate's `stone`.
+`ember`, the hoard's open chest heaped and spilling with coin (`gold`) beside a strongbox and burlap sacks, and its
+stacks of crates and of barrels; the storehouse has windows with their shutters out, a skylight in its back roof and
+two lanterns hung inside, one over the hoard, their glass an `ember` the game lights at night) and `signs.py` (the
+Tithe's flagpole on its cairn, no cloth on it, the mound of turned earth over a chart's cache, a dome of dark earth with
+two stakes crossed in an X standing in it and a spade, and the chest a dug cache brings up, its lid thrown open). The
+passages' kit (`kits/passage.py`) holds the pieces a passage zone above ground stands: the lamp, its mouths open and
+shut, the way in, the Kindle lamp, the tally post whole and broken, and the reliquary shut and open. They are the
+dungeon's passage pieces, made from the same faces (`tools/dungeon/styles/passage/pieces.py`, [[Dungeon Modules]]), each
+role in an island part: the lamp's glass the `ember` the game lights, the chalk on the way in `snow`'s white, roots
+`bark`. Their names sort before `temperate` and `tropical`, whose modules' numbers so come after theirs: an island
+dressed from those kits is pinned by those numbers. No climate gives the grey-green stone its colour: it wears the
+climate's `stone`.
 
 The build refuses a missing or extra module and checks each against `envelope.py`: within its envelope (2 cm
 tolerance), its mesh spanning at least 70% of its size across x and along y and 80% of its height, every part one of

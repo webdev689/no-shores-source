@@ -88,15 +88,22 @@ modules are made in Blender (`tools/islands`); this note is only the drawing.
   - **The Grey Tithe's flag** flies from the top of each flagpole an island places (`isleFlags.ts`, drawn with the
     islands by `islesDrawing.ts`): the cloth the Tithe's ships fly, laid by the ships' own law (`flagGrid`, a ship of
     24 m's flag, 2.4 m fly), the Tithe's side's picture (`flagPictures`), streaming the way the sky's wind blows and
-    waving on the clock, lit by the sky as the modules are, as far as the island is drawn.
+    waving on the clock, lit by the sky as the modules are, as far as the island is drawn. A far flag is never drawn
+    under an eightieth of the picture's height (about 9 pixels of 720, `FLAG_LEAST_SCREEN`): past some 80 m it is
+    grown about its hoist to that, its colours and wave kept, so the Tithe's flag reads from 6 km, and it comes back to
+    its true size as the ship nears (`flagGrowth`).
   - **Smoke** stands over every guards' camp and every beacon: a camp fire's and a beacon's coals burn sign fires
-    (`isleLights.ts`, `signal`), whose plume (`plumes.ts`) climbs some 75 m from 5 m over the fire, widening from 2 m to
-    13 m and leaning downwind with half the wind's speed, a beacon's a third thicker, drawn by the fires' own renderer
-    as far as 20 km, past where a plain fire's glow reads.
-  - **A beacon** burns over each storehouse: near, its fire on the basket's coals; past where its tongues read, four
-    sparks of its flame that never shrink under a pixel and a half and its light thrown 26 m over the tower and the
-    yard, flickering as its fire does, read from far off at night.
-  - A cove's **reef wreck** and a storehouse's yard are modules drawn to 20 km.
+    (`isleLights.ts`, `signal`), whose plume (`plumes.ts`) climbs some 100 m from 5 m over the fire, widening from 2.4 m
+    to 15 m, thinning as it climbs and leaning downwind with half the wind's speed, a beacon's a third thicker, drawn by
+    the fires' own renderer as far as 20 km, past where a plain fire's glow reads. Its puffs are a part of their own
+    (`PART.plume`): soft balls of pale grey with broken, fading edges, never cut to the drawn smoke's steps, lit from
+    above by the sky's daylight and, by night, warm from below by their fire over the first third of their climb.
+  - **A beacon** burns over each storehouse: near, its fire on the basket's coals, its light thrown 26 m over the tower
+    and the yard; far off at night, a glowing point at its fire, drawn as far ships' lanterns and a lit city's lamps
+    are (`isleBeacons.ts`, the sky's `GlowPoints`): a brazier's 4 m glow never under 2.2 pixels across, lit as the
+    lamps are as the daylight fades, so it reads from the sea kilometres off.
+  - A cove's **reef wreck** and a storehouse's yard are modules drawn to 20 km. A hoard's coin wears `gold`, warm
+    metal (`partColours`).
   - A chart's island draws the **mound** over its cache while the player holds its chart, and the **chest** dug up,
     opened, once they dig it (the plan's `mound` and `chest`, `Isles`).
 - **The plants.** In the game an island's trees, shrubs and grass are not its modules but the land's own plants

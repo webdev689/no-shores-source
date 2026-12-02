@@ -43,25 +43,28 @@ def flagpole(kit, module):
 
 
 def mound(kit, module):
-    """A heap of freshly turned earth, lumpy with clods, a few stones thrown out of the hole, two weathered planks
-    laid crossed in an X on its crown, and the spade left standing in it."""
+    """A dome of freshly turned dark earth, clods round its foot and a few stones thrown out of the hole, two stakes
+    crossed in an X driven into its front slope toward whoever comes, and the spade stuck upright in its crown."""
     x, y, z = _size(module)
-    profile = [(0.0, 0.36), (0.45, 0.34), (0.75, 0.26), (0.95, 0.13), (1.1, 0.0), (1.12, -0.12), (0.0, -0.12)]
-    heap = kit.scale(kit.lathe(profile, sides=12, part='earth', smooth=40.0), 1.0, 0.84, 1.0)
+    profile = [(0.0, 0.42), (0.4, 0.38), (0.7, 0.28), (0.92, 0.15), (1.05, 0.02), (1.08, -0.12), (0.0, -0.12)]
+    heap = kit.scale(kit.lathe(profile, sides=12, part='earth', smooth=40.0), 1.0, 0.86, 1.0)
     made = [kit.jitter(heap, 0.035, seed=f'{module}.heap')]
-    for number, (cx, cy) in enumerate(((-0.55, -0.3), (0.5, 0.35), (-0.2, 0.55), (0.75, -0.25), (-0.8, 0.2))):
-        made.append(kit.rock(cx, cy, 0.12, 0.2, seed=f'{module}.clod{number}', detail=0, roughness=0.25, base=0.3,
-                             part='earth', smooth=None))
-    for number, (sx, sy, size) in enumerate(((-1.0, 0.55, 0.2), (0.9, -0.65, 0.16), (0.75, 0.72, 0.22))):
-        made.append(kit.rock(sx, sy, -0.05, size, seed=f'{module}.{number}', detail=0, roughness=0.2, base=0.1,
+    for number in range(6):
+        angle = math.tau * (number + 0.3) / 6
+        made.append(kit.rock(1.0 * math.cos(angle), 0.86 * math.sin(angle), -0.05, 0.2, seed=f'{module}.clod{number}',
+                             detail=0, roughness=0.25, base=0.3, part='earth', smooth=None))
+    for number, (sx, sy, size) in enumerate(((-0.6, 0.45, 0.16), (0.7, 0.5, 0.14))):
+        made.append(kit.rock(sx, sy, 0.15, size, seed=f'{module}.{number}', detail=0, roughness=0.2, base=0.2,
                              part='stone', smooth=None))
-    # Each plank rests on the crown at its middle, one end tipped up, the second laid over the first.
-    for turn, middle, tilt in ((38, 0.39, 5), (-38, 0.45, -5)):
-        plank = kit.box(-0.8, -0.09, -0.025, 0.8, 0.09, 0.025, part='plank')
-        made.append(kit.translate(kit.rotate_z(kit.rotate(plank, tilt, 'y'), turn), 0, 0, middle))
-    made.append(kit.cylinder((0.62, -0.42, 0.2), (0.7, -0.5, z - 0.08), 0.03, sides=5, part='wood'))
-    made.append(kit.box(0.55, -0.48, z - 0.1, 0.77, -0.44, z - 0.05, part='wood'))
-    made.append(kit.box(0.48, -0.36, 0.05, 0.74, -0.34, 0.3, part='iron'))
+    # The X stands in the front slope, so it rises highest above the earth within the module's height.
+    front = -0.62
+    for hand in (-1, 1):
+        made.append(kit.prism((hand * 0.27, front, 0.1), (-hand * 0.2, front + 0.08, z - 0.02), 0.045, sides=4,
+                              turn=45, part='plank', smooth=None))
+    made.append(kit.box(-0.06, front - 0.02, 0.38, 0.06, front + 0.1, 0.46, part='rope'))
+    made.append(kit.cylinder((0.42, 0.1, 0.25), (0.45, 0.12, z - 0.07), 0.03, sides=5, part='wood'))
+    made.append(kit.box(0.35, 0.09, z - 0.08, 0.55, 0.15, z - 0.03, part='wood'))
+    made.append(kit.box(0.32, 0.08, 0.2, 0.52, 0.11, 0.42, part='iron'))
     return kit.fit(kit.join(made), (-x / 2, -y / 2, -0.12), (x / 2, y / 2, z))
 
 

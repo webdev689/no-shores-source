@@ -52,7 +52,7 @@ export function flagsOf(isles: readonly IsleShown[]): IsleFlag[] {
 /** The bearing the wind blows toward (east, south m/s) in the cloth's degrees off x, toward y. */
 export const windDeg = (wind: readonly [number, number]): number => (Math.atan2(wind[1], wind[0]) * 180) / Math.PI;
 
-const SHADER = /* wgsl */ `
+export const FLAG_WGSL = /* wgsl */ `
 ${SKY_WGSL}
 struct Frame { from_eye: mat4x4f };
 @group(0) @binding(0) var<uniform> frame: Frame;
@@ -80,6 +80,35 @@ struct Out {
   return vec4f(colour * light, 1.0);
 }
 `;
+
+/** The least height a far flag is drawn on screen, a share of the picture's height (about 9 pixels of 720), as a far
+ *  spark never shrinks under its pixels: a real 2.4 m cloth is a pixel at 6 km, and the Tithe's flag must read
+ *  there. */
+export const FLAG_LEAST_SCREEN = 0.0125;
+/** How deep the cloth hangs, metres (`flagGrid`: two thirds of its fly). */
+const FLAG_DEPTH_M = (FLAG_LENGTH_M * 0.1 * 2) / 3;
+
+/** How many times its own size a flag hoisted at `hoist` is drawn in the view `fromEye` (from the eye at `eye`, column
+ *  by column), so it stands at least `FLAG_LEAST_SCREEN` of the picture tall: 1 once near enough to stand so of
+ *  itself. */
+export function flagGrowth(fromEye: Float32Array, hoist: Point, eye: Point): number {
+  const screenY = ([x, y, z]: Point) => {
+    const clipY = (fromEye[1] ?? 0) * x + (fromEye[5] ?? 0) * y + (fromEye[9] ?? 0) * z + (fromEye[13] ?? 0);
+    const clipW = (fromEye[3] ?? 0) * x + (fromEye[7] ?? 0) * y + (fromEye[11] ?? 0) * z + (fromEye[15] ?? 0);
+    return clipY / Math.max(clipW, 1e-6);
+  };
+  const top: Point = [hoist[0] - eye[0], hoist[1] - eye[1], hoist[2] - eye[2]];
+  const tall = Math.abs(screenY(top) - screenY([top[0], top[1], top[2] - FLAG_DEPTH_M])) / 2;
+  return tall > 0 ? Math.max(1, FLAG_LEAST_SCREEN / tall) : 1;
+}
+
+/** Grows a flag's grid `growth` times about its hoist's top `hoist`, its wave kept as it is drawn. */
+export function grown(grid: Float32Array, hoist: Point, growth: number): void {
+  if (growth === 1) return;
+  for (let point = 0; point < grid.length; point += 3)
+    for (let axis = 0; axis < 3; axis++)
+      grid[point + axis] = (hoist[axis] ?? 0) + ((grid[point + axis] ?? 0) - (hoist[axis] ?? 0)) * growth;
+}
 
 /** The cloth's triangles, two a cell of its grid. */
 function clothIndices(): Uint32Array {
@@ -147,7 +176,7 @@ export class IsleFlags {
   constructor(gpu: Gpu) {
     const { device } = gpu;
     this.device = device;
-    const module = device.createShaderModule({ code: SHADER });
+    const module = device.createShaderModule({ code: FLAG_WGSL });
     const layout = device.createBindGroupLayout({
       entries: [
         { binding: 0, visibility: SHADER_STAGE.vertex, buffer: {} },
@@ -233,9 +262,11 @@ export class IsleFlags {
       });
     }
     const offDeg = windDeg(wind);
-    near.forEach((flag, index) =>
-      clothVertices(flagGrid(flag.at, FLAG_LENGTH_M, offDeg, time), eye, this.values, index * VERTICES * VERTEX_FLOATS),
-    );
+    near.forEach((flag, index) => {
+      const grid = flagGrid(flag.at, FLAG_LENGTH_M, offDeg, time);
+      grown(grid, flag.at, flagGrowth(fromEye, flag.at, eye));
+      clothVertices(grid, eye, this.values, index * VERTICES * VERTEX_FLOATS);
+    });
     if (!this.vertices) return;
     this.device.queue.writeBuffer(this.frame, 0, fromEye.subarray(0, 16));
     this.device.queue.writeBuffer(this.vertices, 0, this.values, 0, floats);

@@ -36,11 +36,25 @@ def _strap(kit, x0, x1, y, z, part='iron'):
     return kit.box(x0, y - 0.025, z - 0.04, x1, y, z + 0.04, part=part)
 
 
+def _lantern(kit, x, y, low, hook):
+    """A lantern hung from a chain at `hook` over (x, y), its foot at `low`: an iron cage round its glass, the
+    glass an ember under 0.4 m wide, so the game lights it as a lantern."""
+    made = [kit.cylinder((x, y, low + 0.5), (x, y, hook), 0.015, sides=4, part='iron'),
+            kit.box(x - 0.12, y - 0.12, low, x + 0.12, y + 0.12, low + 0.04, part='iron'),
+            kit.cone((x, y, low + 0.36), (x, y, low + 0.5), 0.17, 0.03, sides=4, part='iron', smooth=None),
+            kit.box(x - 0.07, y - 0.07, low + 0.05, x + 0.07, y + 0.07, low + 0.35, part='ember')]
+    for cx, cy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+        made.append(kit.box(x + cx * 0.1 - 0.015, y + cy * 0.1 - 0.015, low + 0.04, x + cx * 0.1 + 0.015,
+                            y + cy * 0.1 + 0.015, low + 0.37, part='iron'))
+    return made
+
+
 def hall(kit, module):
     """A heavy timber-framed hall on a stone plinth: posts at every solid, sills and plates, plank walls, braced
-    corners, shuttered windows with iron hinges, gables under a pitched roof of shingle courses with its ridge along x.
-    In the middle of the front a doorway 3.2 m wide under a lintel, its two doors swung back against the wall inside,
-    and over it the Tithe's board; the floor within is planked and open."""
+    corners, shuttered windows with iron hinges (two open in each side wall, their shutters swung out), gables under a
+    pitched roof of shingle courses with its ridge along x and a skylight left in its back slope. In the middle of the
+    front a doorway 3.2 m wide under a lintel, its two doors swung back against the wall inside, and over it the
+    Tithe's board; within, the floor is planked and open, and two lanterns hang from the tie beams."""
     x, y, z = _size(module)
     contract = catalog.MODULES[module]
     wx, wy, floor, plate, door = 6.4, 4.4, 0.3, 4.6, 1.6
@@ -61,16 +75,22 @@ def hall(kit, module):
     boards = dict(width=0.34, split=0.03)
     made.append(kit.planks((-wx, wy - 0.06, floor + 0.2), (wx, wy + 0.06, plate), along='z', across='x',
                            seed=f'{module}.back', **boards))
+    # Each side wall has two windows open in it, between its posts; elsewhere boards run from sill to plate.
+    sill, head, openings = 1.9, 3.0, (-2.0, 1.2)
+    edges = [-wy] + [edge for middle in openings for edge in (middle - 0.45, middle + 0.45)] + [wy]
     for side in (-1, 1):
-        made.append(kit.planks((side * wx - 0.06, -wy, floor + 0.2), (side * wx + 0.06, wy, plate), along='z',
-                               across='y', seed=f'{module}.side{side}', **boards))
+        for number, (low, high) in enumerate(zip(edges, edges[1:])):
+            heights = [(floor + 0.2, sill), (head, plate)] if number % 2 else [(floor + 0.2, plate)]
+            for bottom, top in heights:
+                made.append(kit.planks((side * wx - 0.06, low, bottom), (side * wx + 0.06, high, top), along='z',
+                                       across='y', seed=f'{module}.side{side}.{number}.{bottom}', **boards))
+                # A lining inside the boards, so no light shows through the joints between them.
+                made.append(kit.box(side * (wx - 0.1), max(low, -wy + 0.1), bottom, side * (wx - 0.06),
+                                    min(high, wy - 0.1), top, part='plank'))
         made.append(kit.planks((side * door, -wy - 0.06, floor + 0.2), (side * wx, -wy + 0.06, plate), along='z',
                                across='x', seed=f'{module}.front{side}', **boards))
-    # A lining inside the boards, so no light shows through the joints between them.
-    made.append(kit.box(-wx + 0.1, wy - 0.1, floor, wx - 0.1, wy - 0.06, plate, part='plank'))
-    for side in (-1, 1):
-        made.append(kit.box(side * (wx - 0.1), -wy + 0.1, floor, side * (wx - 0.06), wy - 0.1, plate, part='plank'))
         made.append(kit.box(side * door, -wy + 0.06, floor, side * (wx - 0.1), -wy + 0.1, plate, part='plank'))
+    made.append(kit.box(-wx + 0.1, wy - 0.1, floor, wx - 0.1, wy - 0.06, plate, part='plank'))
     lintel = 3.5
     made.append(kit.box(-door - 0.35, -wy - 0.2, lintel, door + 0.35, -wy + 0.2, lintel + 0.32, part='wood'))
     made.append(kit.planks((-door, -wy - 0.06, lintel + 0.32), (door, -wy + 0.06, plate), along='x', across='z',
@@ -100,13 +120,20 @@ def hall(kit, module):
         for height in (2.3, 2.7):
             made.append(kit.box(at - 0.5, out + face * 0.1, height - 0.035, at + 0.2, out + face * 0.13,
                                 height + 0.035, part='iron'))
+    # The side windows: a sill and a head across each, and its two shutters swung out on their hinges.
     for side in (-1, 1):
-        out = side * (wx + 0.07)
-        made.append(kit.box(out, -0.95, 2.0, out + side * 0.06, 0.15, 3.0, part='wood'))
-        made.append(kit.box(out + side * 0.06, -0.85, 2.1, out + side * 0.1, 0.05, 2.9, part='plank'))
-        for height in (2.3, 2.7):
-            made.append(kit.box(out + side * 0.1, -0.9, height - 0.035, out + side * 0.13, -0.2, height + 0.035,
-                                part='iron'))
+        for middle in openings:
+            for level in (sill - 0.1, head):
+                made.append(kit.box(side * wx - 0.14, middle - 0.55, level, side * wx + 0.14, middle + 0.55,
+                                    level + 0.1, part='wood'))
+            for hand in (-1, 1):
+                leaf = [kit.box(0.0, -0.025, sill + 0.02, 0.44, 0.025, head - 0.02, part='plank')]
+                for height in (sill + 0.25, head - 0.25):
+                    leaf.append(kit.box(0.0, -0.045, height - 0.03, 0.3, 0.045, height + 0.03, part='iron'))
+                # Swung 110 degrees out from shut: pointing out from the wall, 20 degrees away from the window.
+                turn = math.degrees(math.atan2(hand * math.sin(math.radians(20)), side * math.cos(math.radians(20))))
+                leaf = kit.rotate_z(kit.join(leaf), turn)
+                made.append(kit.translate(leaf, side * (wx + 0.08), middle + hand * 0.45, 0.0))
     # Gables, the roof's courses of shingle laid from the eaves up, and the ridge.
     eave, ridge = y / 2, z - 0.25
     for side in (-1, 1):
@@ -119,13 +146,23 @@ def hall(kit, module):
     for side in (-1, 1):
         for number in range(courses):
             low = eave - number * run * math.cos(slope)
-            course = kit.box(-x / 2, 0.0, -0.05, x / 2, run + 0.25, 0.1, part='wood' if number % 2 else 'plank')
-            course = kit.rotate(course, math.degrees(slope), 'x')
-            course = kit.translate(course, 0, -low, plate + number * run * math.sin(slope) + 0.04 * (number % 2))
-            if side > 0:
-                course = kit.scale(course, 1, -1, 1)
-            made.append(course)
+            part = 'wood' if number % 2 else 'plank'
+            # Over the back half the middle of three courses is left out: a skylight the day falls in through.
+            spans = [(-x / 2, -1.3), (1.3, x / 2)] if side > 0 and 2 <= number <= 4 else [(-x / 2, x / 2)]
+            for west, east in spans:
+                course = kit.box(west, 0.0, -0.05, east, run + 0.25, 0.1, part=part)
+                course = kit.rotate(course, math.degrees(slope), 'x')
+                course = kit.translate(course, 0, -low, plate + number * run * math.sin(slope) + 0.04 * (number % 2))
+                if side > 0:
+                    course = kit.scale(course, 1, -1, 1)
+                made.append(course)
     made.append(kit.box(-x / 2, -0.22, ridge - 0.05, x / 2, 0.22, z, part='wood'))
+    # Tie beams across from the front plate to the back, and a lantern hung from the middle one over the hoard's
+    # place and another inside the door.
+    for at in (-3.2, 0.0, 3.2):
+        made.append(kit.box(at - 0.14, -wy, plate, at + 0.14, wy, plate + 0.28, part='wood'))
+    for ly in (2.4, -2.8):
+        made += _lantern(kit, 0.0, ly, 3.3, plate)
     # The Tithe's board over the door: grey, the white chevron on it.
     board = -wy - 0.2
     made.append(kit.box(-1.3, board - 0.06, 3.95, 1.3, board, 4.5, part='stone'))
@@ -259,40 +296,93 @@ def tower(kit, module):
     return kit.join(made)
 
 
+def _sack(kit, seed, size):
+    """A burlap sack standing on the origin, `size` (x, y, z) metres, gathered and tied at its neck."""
+    sx, sy, sz = size
+    body = kit.rock(0, 0, 0.0, (sx, sy, sz), seed=seed, detail=1, roughness=0.12, base=0.05, part='rope', smooth=50.0)
+    neck = kit.cone((0, 0, sz - 0.04), (0, 0, sz + 0.12), sx * 0.2, sx * 0.3, sides=6, part='rope', smooth=None)
+    tie = kit.ring((0, 0, sz + 0.01), sx * 0.21, 0.02, sides=6, tube_sides=3, part='plank')
+    return kit.join([body, neck, tie])
+
+
+def _coin(kit, x, y, z=0.0, tilt=0.0, turn=0.0, thick=0.012):
+    """A coin (or with `thick` a stack of them) lying on z, tipped by `tilt` degrees and turned by `turn`."""
+    coin = kit.cylinder((0, 0, 0), (0, 0, thick), 0.035, sides=6, part='gold', smooth=None)
+    return kit.translate(kit.rotate_z(kit.rotate(coin, tilt, 'x'), turn), x, y, z)
+
+
 def hoard(kit, module):
-    """The hoard: a great strongbox on its feet, its round lid shut, bound in iron at its corners and across, iron
-    handles at its ends and a heavy lock on its front; two sacks of coin lean against it."""
+    """The hoard: an iron-bound chest, its lid thrown up, heaped with loose coin that spills down its front onto the
+    floor, a goblet and a necklace on top; a small strongbox locked shut beside it, three burlap sacks tied at the
+    neck leaning on them, and coins scattered and stacked in front."""
     x, y, z = _size(module)
-    hx, hy, body, lid = 0.66, 0.36, 0.66, 0.36
-    made = [kit.box(-hx, -hy, 0.06, hx, hy, body, part='plank')]
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            made.append(kit.box(sx * hx - 0.06, sy * hy - 0.06, 0.0, sx * hx + 0.06, sy * hy + 0.06, 0.08,
-                                part='wood'))
-            made.append(kit.box(sx * (hx - 0.05) - 0.03, sy * hy - 0.02, 0.06, sx * (hx - 0.05) + 0.03,
-                                sy * hy + 0.02, body, part='iron'))
-    arc = [(-hy + 2 * hy * k / 8, body + lid * math.sin(math.pi * k / 8)) for k in range(9)]
-    made.append(kit.extrude_outline(arc, -hx - 0.01, hx + 0.01, 'yz', part='plank', smooth=40.0))
-    outer = [(-hy - 0.025 + 2 * (hy + 0.025) * k / 8, body + (lid + 0.025) * math.sin(math.pi * k / 8))
-             for k in range(9)]
-    for band in (-hx + 0.08, -0.22, 0.22, hx - 0.08):
-        made.append(kit.extrude_outline(outer, band - 0.035, band + 0.035, 'yz', part='iron', smooth=None))
-        made.append(kit.box(band - 0.035, -hy - 0.025, 0.06, band + 0.035, -hy, body, part='iron'))
-    made.append(kit.box(-hx - 0.02, -hy - 0.02, body - 0.05, hx + 0.02, hy + 0.02, body + 0.01, part='iron'))
-    for side in (-1, 1):
-        made.append(kit.ring((side * (hx + 0.03), 0, body - 0.18), 0.09, 0.018, axis=(1, 0, 0), sides=8,
-                             tube_sides=4))
-    made.append(kit.box(-0.08, -hy - 0.05, body - 0.12, 0.08, -hy - 0.01, body + 0.18, part='iron'))
-    made.append(kit.box(-0.1, -hy - 0.12, body - 0.32, 0.1, -hy - 0.05, body - 0.12, part='iron'))
-    made.append(kit.ring((0, -hy - 0.085, body - 0.1), 0.06, 0.018, axis=(0, 1, 0), sides=8, tube_sides=4))
-    for number, (sx, lean) in enumerate(((-0.42, 12), (0.5, -16))):
-        sack = kit.rock(0, 0, 0.0, (0.36, 0.3, 0.42), seed=f'{module}.sack{number}', detail=1, roughness=0.1,
-                        base=0.0, part='cloth', smooth=50.0)
-        neck = kit.cone((0, 0, 0.38), (0, 0, 0.52), 0.07, 0.11, sides=6, part='cloth', smooth=None)
-        tie = kit.ring((0, 0, 0.41), 0.075, 0.018, sides=6, tube_sides=3, part='rope')
-        piece = kit.rotate(kit.join([sack, neck, tie]), lean, 'y')
-        made.append(kit.translate(kit.rotate(piece, -10, 'x'), sx, -hy - 0.1, 0.0))
-    return kit.fit(kit.join(made), (-x / 2, -y / 2, 0.0), (x / 2, y / 2, z - 0.05))
+    cx, cy, hx, hy, body = -0.12, 0.14, 0.42, 0.26, 0.5
+    made = [kit.box(cx - hx, cy - hy, 0.0, cx + hx, cy + hy, body, part='plank')]
+    for band in (cx - hx + 0.1, cx + hx - 0.1):
+        made.append(kit.box(band - 0.035, cy - hy - 0.02, 0.0, band + 0.035, cy + hy + 0.02, body + 0.01,
+                            part='iron'))
+    made.append(kit.box(cx - hx - 0.02, cy - hy - 0.02, body - 0.06, cx + hx + 0.02, cy + hy + 0.02, body,
+                        part='iron'))
+    # The lid, made shut and swung up about its hinge on the back edge, a little past upright.
+    lid = [kit.box(cx - hx, cy - hy, body, cx + hx, cy + hy, body + 0.07, part='plank')]
+    for band in (cx - hx + 0.1, cx + hx - 0.1):
+        lid.append(kit.box(band - 0.035, cy - hy - 0.02, body - 0.01, band + 0.035, cy + hy + 0.02, body + 0.09,
+                           part='iron'))
+    made.append(kit.rotate(kit.join(lid), -100, 'x', (0, cy + hy, body)))
+    # The gold: loose coin laid over low heaps, in the chest's mouth, down its front and pooled on the floor; some
+    # coins lie flat, some tip or stand on edge, and a few stacks stand on the floor.
+    draw = kit.seeded(f'{module}.coin')
+    front = cy - hy
+    made.append(kit.rock(cx, cy, body - 0.1, (0.78, 0.44, 0.16), seed=f'{module}.heap', detail=1, roughness=0.12,
+                         base=0.1, part='gold', smooth=None))
+
+    def tip():
+        # Most coins lie near flat; one in five stands up on its edge.
+        return draw.uniform(60, 85) if draw.random() < 0.2 else draw.uniform(-30, 30)
+
+    # Coins laid on the heap's dome, each set on its surface so none sinks in or floats.
+    for _ in range(36):
+        u, v = draw.uniform(-1, 1), draw.uniform(-1, 1)
+        if u * u + v * v > 0.85:
+            u, v = u * 0.6, v * 0.6
+        made.append(_coin(kit, cx + 0.37 * u, cy + 0.2 * v, body - 0.1 + 0.15 * math.sqrt(1 - u * u - v * v),
+                          tip(), draw.uniform(0, 360)))
+    # The spill: a run of thin heaps down the chest's front, each overlapping the one above, coins on each.
+    for step in range(5):
+        share = step / 4
+        low, across = (body - 0.16) * (1 - share) - 0.02, front - 0.05 - 0.26 * share
+        made.append(kit.rock(cx + draw.uniform(-0.04, 0.04), across, low, (0.42 - 0.03 * step, 0.17, 0.12),
+                             seed=f'{module}.spill{step}', detail=0, roughness=0.3, base=0.1, part='gold',
+                             smooth=None))
+        for _ in range(4):
+            made.append(_coin(kit, cx + draw.uniform(-0.16, 0.16), across + draw.uniform(-0.05, 0.05), low + 0.1,
+                              -35 + draw.uniform(-30, 30), draw.uniform(-40, 40)))
+    for px, py in ((-0.5, -0.4), (-0.32, -0.46), (0.12, -0.45), (0.26, -0.38), (0.36, -0.46), (-0.18, -0.47),
+                   (0.05, -0.36), (-0.42, -0.3)):
+        made.append(_coin(kit, px, py, 0.0, draw.uniform(-8, 8), draw.uniform(0, 360)))
+    for px, py, count in ((-0.6, -0.3, 5), (0.3, -0.25, 7), (0.45, -0.42, 3)):
+        made.append(_coin(kit, px, py, 0.0, 0.0, 0.0, 0.012 * count))
+        made.append(_coin(kit, px + 0.012, py - 0.008, 0.012 * count, 4.0, 15.0))
+    # On top of the heap a goblet, and a necklace thrown over it.
+    made.append(kit.cylinder((cx + 0.2, cy + 0.04, body + 0.05), (cx + 0.2, cy + 0.04, body + 0.07), 0.05, sides=6,
+                             part='iron', smooth=None))
+    made.append(kit.cylinder((cx + 0.2, cy + 0.04, body + 0.07), (cx + 0.2, cy + 0.04, body + 0.15), 0.015, sides=4,
+                             part='iron', smooth=None))
+    made.append(kit.cone((cx + 0.2, cy + 0.04, body + 0.15), (cx + 0.2, cy + 0.04, body + 0.27), 0.03, 0.06, sides=6,
+                         part='iron', smooth=None))
+    necklace = kit.ring((0, 0, 0), 0.09, 0.009, sides=12, tube_sides=3, part='gold')
+    made.append(kit.translate(kit.rotate(necklace, 25, 'x'), cx - 0.15, cy - 0.04, body + 0.1))
+    box = [kit.box(0.4, 0.06, 0.0, 0.76, 0.34, 0.26, part='plank')]
+    for band in (0.47, 0.69):
+        box.append(kit.box(band - 0.025, 0.05, 0.0, band + 0.025, 0.35, 0.27, part='iron'))
+    box.append(kit.box(0.54, 0.02, 0.1, 0.62, 0.06, 0.2, part='iron'))
+    made.append(kit.rotate_z(kit.join(box), -8, (0.58, 0.2)))
+    for number, (sx, sy, lean, size) in enumerate(((-0.68, -0.05, 14, (0.24, 0.22, 0.42)),
+                                                   (0.48, -0.3, -12, (0.26, 0.24, 0.4)),
+                                                   (0.64, 0.38, -8, (0.2, 0.18, 0.32)))):
+        sack = kit.rotate(_sack(kit, f'{module}.sack{number}', size), lean, 'y')
+        made.append(kit.translate(kit.rotate(sack, -8, 'x'), sx, sy, 0.0))
+    return kit.fit(kit.join(made), (-x / 2, -y / 2, 0.0), (x / 2, y / 2, z - 0.02))
 
 
 def _crate(kit, size, seed, stripe=False):

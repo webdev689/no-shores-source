@@ -220,7 +220,8 @@ class Publishing(unittest.TestCase):
     def test_the_committed_manifest_names_the_contracts_kits_and_parts(self):
         with open(os.path.join(catalog.CONTENT, 'modules.json')) as file:
             manifest = json.load(file)
-        self.assertEqual(manifest['parts'], list(catalog.PARTS))
+        # Packs published before a part was added at the end name the parts before it, which the page still reads.
+        self.assertEqual(manifest['parts'], list(catalog.PARTS)[:len(manifest['parts'])])
         self.assertLessEqual(set(manifest['kits']), set(catalog.KITS), 'the manifest names a kit the contract lacks')
         # A kit the contract gained reaches the manifest only once the workflow publishes its pack, so a branch that
         # adds one names it here instead of failing until then.
