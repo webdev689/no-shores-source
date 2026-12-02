@@ -203,7 +203,7 @@ pub fn clad(kit: &mut Kit, outcrops: &[Outcrop], paths: &[Path], carved: &Sculpt
         let length = distance(first, last);
         let round = 1.0 + 2.0 * length / (TAU * outcrop.radius);
         let fallen = kit.into.solids.len();
-        let mut fall = |kit: &mut Kit, share: f64| {
+        let fall = |kit: &mut Kit, share: f64| {
             let (from, outward) = round_footprint(outcrop, share);
             let Some(foot) = foot_of(kit, carved, from, outward, outcrop.radius) else { return };
             if !near_path(paths, foot, PATH_CLEAR_M) {
