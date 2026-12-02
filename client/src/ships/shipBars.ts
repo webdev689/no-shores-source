@@ -231,6 +231,12 @@ export class HullLosses {
   }
 }
 
+/** How far down the Boss plates among `placed` reach, CSS pixels, so what stands beside them keeps under them; 0 for
+ *  none. */
+export function bossesBottom(placed: readonly PlacedBar[]): number {
+  return Math.max(0, ...placed.filter((bar) => bar.rank >= BOSS).map((bar) => bar.top + bar.height));
+}
+
 /** The plates of one picture's ships, laid from frame to frame so none covers another, each reading its hull's
  *  losses. */
 export class ShipPlates {

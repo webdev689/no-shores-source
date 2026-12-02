@@ -10,7 +10,7 @@ import type { ShipMark } from '../plus/compass.ts';
 import { motionReduced } from '../plus/kit.ts';
 import { NoticeStack } from '../plus/notices.ts';
 import type { SeaFightModel } from '../plus/seaFight.ts';
-import { type ShipBar, ShipPlates } from '../ships/shipBars.ts';
+import { bossesBottom, type ShipBar, ShipPlates } from '../ships/shipBars.ts';
 import { shipPlateNodes } from './shipPlates.ts';
 import type { PlatedPlayer } from '../combat/playerPlates.ts';
 import { seaPlates } from './seaPlates.ts';
@@ -126,6 +126,8 @@ export class Hud {
   private seaBannerTall = 0;
   /** Where the banner's foot was last laid, CSS pixels from the top, which the notices keep under. */
   private seaBannerBottom = 0;
+  /** How far down this frame's Boss plates reach (`bossesBottom`), CSS pixels; 0 for none. */
+  private platesBottom = 0;
   /** What happened, as DFO's toasts say it, at the top right. */
   private readonly noticeStack = new NoticeStack();
   private title = '';
@@ -424,14 +426,17 @@ export class Hud {
       this.panel && shipPanelNode(ui, this.panel, () => this.manageWanted()),
       // Under the menu, death's words and the veil, which cover them.
       fight,
-      // Under the sea's banner while it shows, so no notice is laid over its words.
+      // Under the sea's banner while it shows, and under a Boss's plate, so no notice is laid over their words.
       noticesNode(
         ui,
         view,
         this.noticeStack.rows,
         clock,
         still,
-        this.seaBanner.tone ? this.seaBannerBottom : undefined,
+        Math.max(
+          this.seaBanner.tone ? this.seaBannerBottom : 0,
+          plates.length > 0 ? this.platesBottom + BANNER_GAP : 0,
+        ),
       ),
       standing.kind === 'dead' &&
         standing.told &&
@@ -480,7 +485,9 @@ export class Hud {
       const seen = projectPoint(pose, viewport, [...point]);
       return seen.front ? seen : null;
     };
-    return shipPlateNodes(this.shipPlates.place(this.bars, spot, width, clock));
+    const placed = this.shipPlates.place(this.bars, spot, width, clock);
+    this.platesBottom = bossesBottom(placed);
+    return shipPlateNodes(placed);
   }
 
   /** The marks over other players' ships as the picture is seen now, laid as the plates on land are. */

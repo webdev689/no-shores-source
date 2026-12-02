@@ -6,6 +6,7 @@ import { BarLayout } from '../plus/barLayout.ts';
 import { FILLS } from '../plus/tones.ts';
 import {
   barOver,
+  bossesBottom,
   flashLeft,
   HULL_FLASH_SECONDS,
   HullLosses,
@@ -118,6 +119,17 @@ test('a Boss’s plate heads the plates’ column under what stands under the co
   assert.equal(frigate?.top, 240, 'under the card, never across it');
   assert.ok((other?.top ?? 0) >= 240 + (frigate?.height ?? 0), 'the Brig’s plate under the Frigate’s');
   assert.equal(layout.top, 240, 'the column’s top given back');
+});
+
+test('what stands beside the plates keeps under a Boss’s plate, and under none without one', () => {
+  const boss = { key: 1, name: 'Tithe Frigate', faction: 1, rank: 5, share: 1, over: [0, 0, 16] } as const;
+  const brig = { key: 2, name: 'Tithe Brig', faction: 1, rank: 4, share: 1, over: [0, 0, 16] } as const;
+  const layout = new BarLayout();
+  layout.top = 240;
+  const placed = placeShipBars([boss, brig], () => ({ x: 400, y: 100, depth: 50 }), 1280, layout, Infinity);
+  const frigate = placed.find((bar) => bar.key === 1);
+  assert.equal(bossesBottom(placed), (frigate?.top ?? 0) + (frigate?.height ?? 0));
+  assert.equal(bossesBottom(placed.filter((bar) => bar.key === 2)), 0);
 });
 
 test('its hull’s losses read as a foe’s: it starts whole at its bar, a bite holds a pale strip, falls and flashes', () => {
