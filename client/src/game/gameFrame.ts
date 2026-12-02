@@ -14,6 +14,7 @@ import { musiciansOf } from './audio/music/band.ts';
 import { next, READY_WAIT_S } from './flow.ts';
 import type { FrameParts } from './frameParts.ts';
 import { FrameGuard } from '../frameGuard.ts';
+import { FramePace, SAVER_FPS } from './framePace.ts';
 import { PERF, perfOn, PerfMeter } from '../perfMeter.ts';
 import { autoChosen, heardFrame } from './renderScale.ts';
 import type { Foot } from './foot.ts';
@@ -439,9 +440,12 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
   /** The GPU's work for the frame drawn last. */
   let inFlight = Promise.resolve();
   const guard = new FrameGuard();
+  const pace = new FramePace();
   const meter = new PerfMeter(gpu.device, perfOn(location.search));
   PERF.current = meter;
   const frame = (now: number) => {
+    // A phone saving its battery skips the browser's frames between those it draws (`framePace.ts`).
+    if (!pace.take(now, PHONE.on && PHONE.saver ? SAVER_FPS : null)) return void requestAnimationFrame(frame);
     meter.start(now, autoChosen());
     guard.run(() => step(now));
     const taken = meter.end();

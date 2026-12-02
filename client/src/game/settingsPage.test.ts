@@ -6,7 +6,7 @@ import { drawn, fakeLink, fakePage, heard, settle } from './menuPagesForTests.ts
 import { Rebinding } from './rebinding.ts';
 import { GRASS, SHADOWS, grassShare, shadowsOn } from './graphicsChoices.ts';
 import { HELMET, helmetShown } from './gameplayChoices.ts';
-import { BUTTONS, CAMERA, LEFT_HANDED, phoneChosen, pinchCamera, VIBRATION } from './phoneChoices.ts';
+import { BATTERY_SAVER, BUTTONS, CAMERA, LEFT_HANDED, phoneChosen, pinchCamera, VIBRATION } from './phoneChoices.ts';
 import { PHONE_CAMERA } from '../player/phoneLook.ts';
 import { PHONE } from '../player/phone.ts';
 import { resolution, setResolution } from './renderScale.ts';
@@ -154,7 +154,10 @@ test("on a phone Gameplay shows the phone's own choices under Phone, each kept a
   try {
     const page = settingsAt('gameplay', null, fakePage().page, { width: 390, height: 844 });
     page.frame();
-    assert.match(page.shows(), /PHONE \| Vibration \| On .*Left-handed \| Off .*Camera \| Middle .*Buttons \| Normal/);
+    assert.match(
+      page.shows(),
+      /PHONE \| Vibration \| On .*Left-handed \| Off .*Camera \| Middle .*Buttons \| Normal .*Battery saver \| Off/,
+    );
     page.click('phone-left-handed');
     page.click('phone-left-handed:on');
     page.click('phone-camera');
@@ -163,13 +166,16 @@ test("on a phone Gameplay shows the phone's own choices under Phone, each kept a
     page.click('phone-buttons:large');
     page.click('phone-vibration');
     page.click('phone-vibration:off');
+    page.click('phone-saver');
+    page.click('phone-saver:on');
     phoneChosen();
-    assert.deepEqual([PHONE.left, PHONE.reach, PHONE.large, PHONE.buzz], [true, 11, true, false]);
-    assert.match(page.shows(), /Vibration \| Off .*Left-handed \| On .*Camera \| Far .*Buttons \| Large/);
+    assert.deepEqual([PHONE.left, PHONE.reach, PHONE.large, PHONE.buzz, PHONE.saver], [true, 11, true, false, true]);
+    assert.match(page.shows(), /Vibration \| Off .*Left-handed \| On .*Camera \| Far .*Buttons \| Large .*saver \| On/);
   } finally {
     VIBRATION.set('on');
     LEFT_HANDED.set('off');
     BUTTONS.set('normal');
+    BATTERY_SAVER.set('off');
     CAMERA.set('middle');
     phoneChosen();
     Object.assign(PHONE, was);
