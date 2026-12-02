@@ -1,7 +1,7 @@
 //! An item's fight numbers as its page shows them, by the rules the room fights by: what its weapon does under the
 //! traits it gives (a blow's or a shot's damage on a foe, how often it comes, how long a swing or a reload takes, how
 //! far a blow reaches or a shot strikes whole, the share of a blow its guard stops, the Grace it takes, the Grace a
-//! blow landed mends, the shots it carries, and its loadout's tiers), and what a body wearing it keeps (its Grace's
+//! blow landed mends, and the shots it carries), and what a body wearing it keeps (its Grace's
 //! mending, a perfect dodge's, the Grace it holds, a healing charge), a weapon's while it is drawn.
 
 use crate::perks::trim_by;
@@ -11,7 +11,7 @@ use combat::arms::{Arms, OffHand, Ranged, Stroke, weapon};
 use combat::shots::{BRACE_GAP, DRAW_FULL, aimed_power, player_power, shot_numbers};
 use combat::step::AIM_PACE;
 use combat::strike::stroke_reach;
-use combat::tiers::{RANGE, RELOAD, Tier, ranged_tiers};
+use combat::tiers::{RANGE, RELOAD, ranged_tiers};
 use combat::tuning::{DODGE_MEND, DRINK_HEALS, GRACE_MEND, GRACE_PER_WEIGHT, PLAYER_GRACE};
 use gear::Kind;
 use movement::TICK_SECONDS;
@@ -75,13 +75,10 @@ pub struct Stats {
     pub range: f64,
     /// The seconds a swing takes, or a reload from one shot to the next (a pair of pistolets', once both have fired).
     pub seconds: f64,
-    /// Its tiers, 1 Low to 4 Very High, 0 where it has none: Damage, then a Melee loadout's Speed, Reach and
-    /// Mitigation, a Ranged one's Range, Ammo and Reload speed.
-    pub tiers: [f64; 4],
 }
 
 /// How many numbers `Stats` crosses as.
-pub const STATS_FLOATS: usize = 22;
+pub const STATS_FLOATS: usize = 18;
 
 impl Stats {
     /// Its numbers, in order, for a browser's door.
@@ -106,10 +103,6 @@ impl Stats {
             self.mitigation,
             self.range,
             self.seconds,
-            self.tiers[0],
-            self.tiers[1],
-            self.tiers[2],
-            self.tiers[3],
         ]
     }
 }
@@ -157,7 +150,6 @@ const ZERO: Stats = Stats {
     mitigation: 0.0,
     range: 0.0,
     seconds: 0.0,
-    tiers: [0.0; 4],
 };
 
 /// A Melee loadout's numbers, as `judge::swing_blow` weighs a player's blow, the step paces their swing and `judge`
@@ -185,14 +177,8 @@ fn swinging(arms: Arms, kind: Kind, trim: &Trim) -> Stats {
         hit_grace: trim.hit_grace,
         hands,
         mitigation: 1.0 - through,
-        tiers: tiers.map_or([0.0; 4], |tiers| numbered([tiers.damage, tiers.speed, tiers.reach, tiers.mitigation])),
         ..ZERO
     }
-}
-
-/// Tiers as their numbers, 1 Low to 4 Very High.
-fn numbered(tiers: [Tier; 4]) -> [f64; 4] {
-    tiers.map(|tier| f64::from(tier as u8))
 }
 
 /// A Ranged loadout's numbers, as the step looses a player's shot and reloads after it: the tick its reload ends
@@ -225,7 +211,6 @@ fn shooting(kind: Kind, ranged: Ranged, trim: &Trim) -> Stats {
         },
         range: tiers.range.of(RANGE).0,
         seconds: (reload + 1.0) * TICK_SECONDS,
-        tiers: numbered([tiers.damage, tiers.range, tiers.ammo, tiers.reload]),
         ..ZERO
     }
 }

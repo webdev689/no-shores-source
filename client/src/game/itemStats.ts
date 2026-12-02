@@ -28,12 +28,6 @@ const FIELDS = [
   'mitigation',
   'range',
   'seconds',
-  // Its tiers, 1 Low to 4 Very High, 0 for none: Damage, then a Melee loadout's Speed, Reach and Mitigation, a Ranged
-  // one's Range, Ammo and Reload speed (`Stats::tiers`).
-  'tier1',
-  'tier2',
-  'tier3',
-  'tier4',
 ] as const;
 type Field = (typeof FIELDS)[number];
 export type ItemStats = Readonly<Record<Field, number>>;
@@ -109,8 +103,6 @@ export interface StatRow {
   readonly fromShare: number | null;
   /** The change's words, signed: "+2.1", "−0.4"; empty where nothing changes as shown. */
   readonly change: string;
-  /** Its weapon type's tier on this stat ("High"), shown under its name; empty where it has none. */
-  readonly tier: string;
 }
 
 /** What an item's numbers show: its rows. */
@@ -119,7 +111,7 @@ export interface StatSheet {
 }
 
 /** A number's row: its name, its field, the places it is shown to (a share shown in hundredths, as a percentage), its
- *  unit, whether it is a count with no bar, the field holding its weapon type's tier, and whether less is better (a
+ *  unit, whether it is a count with no bar, and whether less is better (a
  *  time: its bar and its colour go by how quick it is). */
 interface Stat {
   readonly label: string;
@@ -127,27 +119,23 @@ interface Stat {
   readonly places: number;
   readonly unit?: '/s' | ' m' | '%' | ' s';
   readonly count?: boolean;
-  readonly tier?: Field;
   readonly quicker?: boolean;
 }
 
-/** A tier's words, by its number. */
-const TIERS = ['', 'Low', 'Balanced', 'High', 'Very High'] as const;
-
 const MELEE: readonly Stat[] = [
-  { label: 'Damage', field: 'impact', places: 1, tier: 'tier1' },
-  { label: 'Speed', field: 'seconds', places: 2, unit: ' s', tier: 'tier2', quicker: true },
-  { label: 'Reach', field: 'reach', places: 1, unit: ' m', tier: 'tier3' },
-  { label: 'Mitigation', field: 'mitigation', places: 0, unit: '%', tier: 'tier4' },
+  { label: 'Damage', field: 'impact', places: 1 },
+  { label: 'Speed', field: 'seconds', places: 2, unit: ' s', quicker: true },
+  { label: 'Reach', field: 'reach', places: 1, unit: ' m' },
+  { label: 'Mitigation', field: 'mitigation', places: 0, unit: '%' },
   { label: 'Grace', field: 'grace', places: 1 },
 ];
 /** What a melee blow it lands mends of its wielder's Grace, shown only where it mends some: a few points, no bar. */
 const MEND_ON_HIT: Stat = { label: 'Mend on hit', field: 'hitGrace', places: 1, count: true };
 const RANGED: readonly Stat[] = [
-  { label: 'Damage', field: 'aimed', places: 1, tier: 'tier1' },
-  { label: 'Range', field: 'range', places: 0, unit: ' m', tier: 'tier2' },
-  { label: 'Ammo', field: 'ammo', places: 0, count: true, tier: 'tier3' },
-  { label: 'Reload', field: 'seconds', places: 1, unit: ' s', tier: 'tier4', quicker: true },
+  { label: 'Damage', field: 'aimed', places: 1 },
+  { label: 'Range', field: 'range', places: 0, unit: ' m' },
+  { label: 'Ammo', field: 'ammo', places: 0, count: true },
+  { label: 'Reload', field: 'seconds', places: 1, unit: ' s', quicker: true },
   { label: 'Quick shot', field: 'impact', places: 1 },
   { label: 'Grace', field: 'grace', places: 1 },
   { label: 'Pace aiming', field: 'aimPace', places: 0, unit: '%' },
@@ -206,7 +194,9 @@ function changeOf(stat: Stat, from: number, to: number): string {
   const difference = Math.round((shown(stat, to) - shown(stat, from)) * places) / places;
   if (difference === 0) return '';
   const unit = stat.unit === '%' ? '%' : '';
-  return `${difference > 0 ? '+' : '−'}${wordsOf(stat, Math.abs(difference), unit)}`;
+  // A time's change keeps no trailing zero, so a card's value fits beside it ("0.90 s +0.3").
+  const said = stat.quicker ? String(Math.abs(difference)) : wordsOf(stat, Math.abs(difference), unit);
+  return `${difference > 0 ? '+' : '−'}${said}`;
 }
 
 /** A stat's row of `stats`, beside `compared`'s where it is set. */
@@ -214,7 +204,6 @@ function rowOf(stat: Stat, stats: ItemStats, compared: ItemStats | null): StatRo
   const top = mostOf(stats.loadout, stat) || 1;
   const value = measured(stat, stats);
   const from = compared ? measured(stat, compared) : null;
-  const tier = stat.tier ? (TIERS[stats[stat.tier]] ?? '') : '';
   return {
     label: stat.label,
     value,
@@ -224,7 +213,6 @@ function rowOf(stat: Stat, stats: ItemStats, compared: ItemStats | null): StatRo
     from,
     fromShare: from === null ? null : Math.min(1, from / top),
     change: compared ? changeOf(stat, compared[stat.field], stats[stat.field]) : '',
-    tier,
   };
 }
 

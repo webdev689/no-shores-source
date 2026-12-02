@@ -273,8 +273,9 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   from one shot to the next (a pair of pistolets', once both have fired), shots a second (the tick a reload ends
   begins nothing, so the next shot comes a tick after it; a pair of pistolets fires twice, the left a brace's gap and a
   tick after the right, then reloads), the Grace a shot takes (its weight's alone), the shots it carries
-  (`ammo::capacity`), how fast an arrow or a bolt flies (a ball at once) and the share of the pace kept aiming. Either
-  carries its loadout's four tiers ([[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]). How either is
+  (`ammo::capacity`), how fast an arrow or a bolt flies (a ball at once) and the share of the pace kept aiming, each
+  by its loadout's tiers, whose words the page never shows
+  ([[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]). How either is
   held: a hand free (the page says nothing of it), a shield, a pair, or both hands (a two-handed blade, a bow, a
   crossbow, a thunderlock). Any item's body numbers, which armour shows: the Grace mended a second resting, what a
   perfect dodge mends, the Grace held before a fell and a healing charge's share; a weapon's with its finish's trims

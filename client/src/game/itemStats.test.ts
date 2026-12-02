@@ -59,7 +59,7 @@ test('an item gives its intrinsic and each column’s chosen node, bought; a nod
   assert.deepEqual(givenTraits(gullwing), ['storm_gull'], 'an Atheric always gives its intrinsic');
 });
 
-test("a weapon's bars lead with its four tiered stats, then what else it does; armour's what a body keeps", () => {
+test("a weapon's bars lead with its four stats, then what else it does; armour's what a body keeps", () => {
   const labels = (shown: ReturnType<typeof sheetOf>) => shown?.rows.map((row) => row.label);
   assert.deepEqual(labels(sheetOf(sword(0))), ['Damage', 'Speed', 'Reach', 'Mitigation', 'Grace', 'Mend on hit']);
   assert.deepEqual(
@@ -71,15 +71,12 @@ test("a weapon's bars lead with its four tiered stats, then what else it does; a
   assert.deepEqual(labels(bow), ['Damage', 'Range', 'Ammo', 'Reload', 'Quick shot', 'Grace', 'Pace aiming']);
   const ammo = bow?.rows.find((row) => row.label === 'Ammo');
   assert.ok(ammo && !ammo.bar && ammo.said === '30', "its ammunition a count, as Destiny's magazine, no bar");
-  assert.equal(ammo.tier, 'High');
   const hammer = sheetOf(item({ kind: kind('warhammer') }))?.rows ?? [];
   assert.deepEqual(
-    hammer.map((row) => row.tier),
-    ['Very High', 'Low', 'Very High', 'Low', ''],
-    'each stat says its tier; Grace has none',
+    hammer.slice(0, 4).map((row) => row.said),
+    ['36', '0.90 s', '3 m', '67%'],
+    'its numbers alone: no tier is shown in the game',
   );
-  assert.deepEqual([hammer[0]?.tier, hammer[0]?.said], ['Very High', '36'], 'its tier, and its number');
-  assert.deepEqual([hammer[3]?.tier, hammer[3]?.said], ['Low', '67%'], 'a Low guard stops two thirds');
   assert.deepEqual(labels(sheetOf(item({ kind: kind('head') }))), [
     'Grace back',
     'Dodge mend',
@@ -193,38 +190,38 @@ test("a weapon's sheet holds its rows alone, with no box under them saying how i
   }
 });
 
-test("each weapon's tiered stats read as the owner approved them: a shot's aimed damage, swings and reloads in seconds", () => {
+test("each weapon's stats read as the owner approved them: a shot's aimed damage, swings and reloads in seconds", () => {
   const row = (name: string, label: string) =>
     sheetOf(item({ kind: kind(name) }))?.rows.find((each) => each.label === label);
-  const tierAndSaid = (name: string, label: string) => [row(name, label)?.tier, row(name, label)?.said];
-  assert.deepEqual(tierAndSaid('sword', 'Speed'), ['Balanced', '0.75 s']);
-  assert.deepEqual(tierAndSaid('warhammer', 'Speed'), ['Low', '0.90 s']);
-  assert.deepEqual(tierAndSaid('bow', 'Damage'), ['Balanced', '36'], 'a ranged Damage tier is its aimed shot');
-  assert.deepEqual(tierAndSaid('bow', 'Quick shot'), ['', '18'], 'its quick shot half of it, beneath');
-  assert.deepEqual(tierAndSaid('crossbow', 'Damage'), ['High', '46']);
-  assert.deepEqual(tierAndSaid('pistolet', 'Damage'), ['Very High', '54']);
-  assert.deepEqual(tierAndSaid('double_pistolet', 'Damage'), ['Low', '30']);
-  assert.deepEqual(tierAndSaid('bow', 'Reload'), ['Balanced', '1.8 s']);
-  assert.deepEqual(tierAndSaid('double_pistolet', 'Reload'), ['Balanced', '1.8 s'], 'its reload once both have fired');
-  assert.deepEqual(tierAndSaid('pistolet', 'Reload'), ['High', '1.2 s']);
-  assert.deepEqual(tierAndSaid('thunderlock', 'Reload'), ['Low', '2.4 s']);
+  const said = (name: string, label: string) => row(name, label)?.said;
+  assert.equal(said('sword', 'Speed'), '0.75 s');
+  assert.equal(said('warhammer', 'Speed'), '0.90 s');
+  assert.equal(said('bow', 'Damage'), '36', 'a ranged Damage tier is its aimed shot');
+  assert.equal(said('bow', 'Quick shot'), '18', 'its quick shot half of it, beneath');
+  assert.equal(said('crossbow', 'Damage'), '46');
+  assert.equal(said('pistolet', 'Damage'), '54');
+  assert.equal(said('double_pistolet', 'Damage'), '30');
+  assert.equal(said('bow', 'Reload'), '1.8 s');
+  assert.equal(said('double_pistolet', 'Reload'), '1.8 s', 'its reload once both have fired');
+  assert.equal(said('pistolet', 'Reload'), '1.2 s');
+  assert.equal(said('thunderlock', 'Reload'), '2.4 s');
   const share = (name: string, label: string) => row(name, label)?.share ?? 0;
   assert.ok(share('pistolet', 'Reload') > share('bow', 'Reload'), 'a quicker reload, a longer bar');
   assert.ok(share('flail', 'Speed') > share('sword', 'Speed'), 'a quicker swing, a longer bar');
   const quicker = sheetOf(item({ kind: kind('flail') }), statsOf(kind('sword'), []));
   const speed = quicker?.rows.find((each) => each.label === 'Speed');
   assert.equal(speed?.change, '−0.15', 'beside a sword, its swing 0.15 s shorter');
+  const slower = sheetOf(item({ kind: kind('warhammer') }), statsOf(kind('flail'), []));
+  assert.equal(slower?.rows.find((each) => each.label === 'Speed')?.change, '+0.3', 'a time changes by no zero more');
 });
 
-test("a stat's tier stands under its name on a card and beside it on a page, so its number keeps the value's width", () => {
-  const damage = sheetOf(item({ kind: kind('warhammer') }))?.rows[0];
-  assert.ok(damage);
-  const [name, , value] = (statRowNode(damage, 1, false).children ?? []).filter(Boolean);
-  assert.ok(JSON.stringify(name).includes('"Very High"'), 'under the name');
-  assert.ok(!JSON.stringify(value).includes('Very High'), 'not beside the number');
-  assert.ok(JSON.stringify(value).includes('"36"'));
-  // On a page, which has room across but not down, it stands in a column of its own beside the name.
-  const [named, tier, , number] = (statRowNode(damage, 1, true, true).children ?? []).filter(Boolean);
-  assert.ok(!JSON.stringify(named).includes('Very High') && JSON.stringify(tier).includes('"Very High"'));
-  assert.ok(JSON.stringify(number).includes('"36"'));
+test("no stat's row shows a tier's word, on a card or a page", () => {
+  const words = ['Low', 'Balanced', 'High', 'Very High'];
+  for (const name of ['warhammer', 'sword_and_shield', 'double_daggers', 'bow', 'pistolet', 'double_pistolet']) {
+    const rows = sheetOf(item({ kind: kind(name) }))?.rows ?? [];
+    for (const wide of [false, true]) {
+      const shown = JSON.stringify(rows.map((each) => statRowNode(each, 1, wide)));
+      for (const word of words) assert.ok(!shown.includes(`"${word}`), `${name}: "${word}" shown`);
+    }
+  }
 });

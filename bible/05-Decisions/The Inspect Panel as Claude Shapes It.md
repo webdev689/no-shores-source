@@ -57,5 +57,5 @@ under "Perks".
 | Inspect | Another player's piece's card against the player's own in that slot, neither's nodes counted, "not counting nodes" said; at sea the sea's word on the player's gear | The room tells no one another's nodes; counting the player's own alone would mislead |
 
 Replaced in part by [[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]: a weapon's rows lead with its
-four tiered stats, each with its tier under its name: Melee Damage, Speed, Reach and Mitigation; Ranged Damage (the
+four tiered stats, by their numbers: Melee Damage, Speed, Reach and Mitigation; Ranged Damage (the
 aimed shot), Range, Ammo and Reload, then the quick shot; Speed and Reload in seconds.

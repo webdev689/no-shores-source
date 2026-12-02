@@ -44,6 +44,10 @@ two-handed weapon and an aimed pistolet outpacing every blade but the Greatsword
 
 > "Approved. Once everything is locked in. I want to go over the perks"
 
+Shown the weapon's page with each stat's tier set beside its number, the owner said:
+
+> "No, dont actually show very high, low, balanced, ingame.."
+
 ## What it settles
 
 - **Each Melee type is rated on four stats:** Damage (Low, Balanced, High, Very High), Speed (Low, Balanced, High),
@@ -52,7 +56,7 @@ two-handed weapon and an aimed pistolet outpacing every blade but the Greatsword
   (each Low, Balanced, High).
 - **Reload speed** sets both a weapon's reload and a bow's draw.
 - **Range** sets drop-off: a shot hits less hard the further it flies.
-- **Players see these stats.**
+- **Players see these stats' numbers,** never the tiers' words (Low, Balanced, High, Very High), in the game.
 
 Claude proposed the rest, and the owner approved it:
 
@@ -77,8 +81,7 @@ Claude proposed the rest, and the owner approved it:
 - **A pair's speed and damage come from its picks alone;** its hands still take turns.
 - **Only a shield blocks shots,** as before.
 - **Each weapon keeps the Grace its blows take.**
-- **The weapon's page leads with the eight stats,** each its tier and its number, and the rows it showed stay under
-  them.
+- **The weapon's page leads with the eight stats,** each its number, and the rows it showed stay under them.
 
 The owner's picks:
 

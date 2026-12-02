@@ -19,7 +19,7 @@ function widthsOf(
   size: number,
   wide: boolean,
 ): { readonly name: number; readonly value: number; readonly bar: number } {
-  if (wide) return size > 1 ? { name: 150, value: 150, bar: 14 } : { name: 104, value: 104, bar: 10 };
+  if (wide) return size > 1 ? { name: 168, value: 150, bar: 14 } : { name: 104, value: 104, bar: 10 };
   return size > 1 ? { name: 150, value: 120, bar: 8 } : { name: 86, value: 88, bar: 6 };
 }
 
@@ -48,16 +48,9 @@ function barNode(row: StatRow, height: number): Node {
   };
 }
 
-/** How wide a weapon type's tier stands in a page's column of its own: "Very High" at the face's step. */
-const tierWidthOf = (size: number): number => (size > 1 ? 106 : 66);
-
-/** One stat's row: its name, its bar (none for a count, as Destiny's magazine) and its value, with what changed. Its
- *  weapon type's tier, so its number keeps the value's own width, stands under its name on a card, and on a page
- *  (`wide`), which has room across but not down, in a column of its own beside the name wherever the sheet has tiers
- *  (`tiered`), so every row's bar starts at one edge. */
-export function statRowNode(row: StatRow, size: number, wide: boolean, tiered = false): Node {
+/** One stat's row: its name, its bar (none for a count, as Destiny's magazine) and its value, with what changed. */
+export function statRowNode(row: StatRow, size: number, wide: boolean): Node {
   const { name, value, bar } = widthsOf(size, wide);
-  const tier = row.tier ? words(row.tier, size, INK.word) : null;
   const tone = better(row) ? INK.gain : INK.loss;
   const said: Node = {
     text: {
@@ -71,12 +64,9 @@ export function statRowNode(row: StatRow, size: number, wide: boolean, tiered = 
     width: 'grow',
     gap: 10,
     alignY: 'center',
-    label: `${row.label} ${row.tier ? `${row.tier} ` : ''}${row.said}${row.change ? `, ${row.change}` : ''}`,
+    label: `${row.label} ${row.said}${row.change ? `, ${row.change}` : ''}`,
     children: [
-      wide
-        ? { width: name, alignX: 'end', children: [label(row.label, size)] }
-        : { width: name, alignX: 'end', direction: 'column', children: [label(row.label, size), tier] },
-      wide && tiered && { width: tierWidthOf(size), children: [tier] },
+      { width: name, alignX: 'end', children: [label(row.label, size)] },
       row.bar ? barNode(row, bar) : { width: 'grow', children: [said] },
       row.bar && { width: value, children: [said] },
     ],
@@ -89,14 +79,7 @@ export function statSheetNode(sheet: StatSheet, size: number, wide: boolean): No
     width: 'grow',
     direction: 'column',
     gap: wide ? 9 : 6,
-    children: sheet.rows.map((row) =>
-      statRowNode(
-        row,
-        size,
-        wide,
-        sheet.rows.some((each) => each.tier !== ''),
-      ),
-    ),
+    children: sheet.rows.map((row) => statRowNode(row, size, wide)),
   };
 }
 

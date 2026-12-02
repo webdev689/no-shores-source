@@ -26,7 +26,6 @@ fn a_sword_fights_by_its_balanced_tiers() {
     assert_eq!(sword.rate, 1.0 / 0.75, "a Balanced swing");
     assert!((sword.seconds - 0.75).abs() < 1e-12, "the swing's seconds, as the page shows them");
     assert!((sword.mitigation - 0.8).abs() < 1e-12, "a Balanced guard stops four fifths");
-    assert_eq!(sword.tiers, [2.0; 4]);
     assert_eq!(sword.hands, Hands::Free, "a sword alone leaves the left hand for a torch");
     assert_eq!([sword.aimed, sword.ammo, sword.aim_pace, sword.range], [0.0; 4], "a blade shoots nothing");
 }
@@ -50,7 +49,6 @@ fn traits_move_the_numbers_they_trim() {
 fn each_melee_loadout_shows_its_tiers_numbers() {
     let (daggers, _) = stats(Kind::DoubleDaggers, NONE);
     assert_eq!([daggers.impact, daggers.rate], [15.0, 1.0 / 0.6], "Low damage, High speed");
-    assert_eq!(daggers.tiers, [1.0, 3.0, 1.0, 2.0]);
     assert_eq!(daggers.hands, Hands::Pair);
     let (hammer, _) = stats(Kind::Warhammer, NONE);
     assert_eq!([hammer.impact, hammer.rate], [36.0, 1.0 / 0.9], "Very High damage, Low speed");
@@ -71,7 +69,6 @@ fn a_gun_shoots_its_shot_and_carries_its_ammunition() {
     assert!((gun.impact - damage * PLAYER_HARM * combat::shots::player_power(Ranged::Thunderlock)).abs() < 1e-9);
     assert_eq!(gun.aimed, gun.impact * combat::shots::AIMED_POWER, "a gun aims at once to its full power");
     assert_eq!([gun.range, gun.ammo], [35.0, 10.0], "High range, Low ammo");
-    assert_eq!(gun.tiers, [2.0, 3.0, 1.0, 1.0]);
     assert!((gun.rate - 1.0 / 2.4).abs() < 1e-9, "a Low reload: a shot every 2.4 s");
     assert_eq!([gun.flight, gun.hit_grace, gun.reach], [speed, 0.0, 0.0]);
     assert_eq!(gun.ammo, f64::from(gear::ammo::capacity(Kind::Thunderlock).expect("a gun carries shots")));
