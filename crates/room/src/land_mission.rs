@@ -20,7 +20,7 @@ impl Room {
     pub fn land_mission_run(
         id: &str,
         (floor, blocks, section): (crate::Floor, Vec<movement::Block>, crate::Section),
-        places: &[Place],
+        (places, paths): (&[Place], Vec<Vec<[f64; 2]>>),
         minute: u64,
     ) -> Option<Self> {
         let def = gear::missions::mission(id)?;
@@ -117,6 +117,7 @@ impl Room {
             });
         }
         room.quests.places = fights.iter().map(|fight| fight.place.clone()).collect();
+        room.set_paths(paths);
         if let Some(run) = room.run.as_mut() {
             run.mission = Some(Mission { def, fights, cleared: Vec::new(), roster: BTreeSet::new() });
         }

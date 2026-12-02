@@ -12,8 +12,8 @@ import { panShot, type Shot } from './camera.ts';
 import { motionReduced } from '../plus/kit.ts';
 import { digOf, SHEAR_HEAD_M, shearFeet } from './dungeonDig.ts';
 import { type DungeonLayout, floorOf, STOREY_M } from './dungeonLayout.ts';
-import { MISSIONS } from './missions.ts';
-import { atFight, fighting, PostMoments } from './postMoments.ts';
+import { type Mission, MISSIONS } from './missions.ts';
+import { atFight, fighting, type LandPlace, PostMoments, thereOf } from './postMoments.ts';
 import { met, walked } from './quests/questBook.ts';
 
 type Point3 = readonly [number, number, number];
@@ -38,6 +38,9 @@ export interface FoeSeen {
  *  the player's story, their feet, the foes standing and the page's clock (seconds). */
 export interface BossHere {
   readonly layout: DungeonLayout | null;
+  /** A mission's run laid on land: its mission and its node's places, where he wakes as the player comes to his and
+   *  no look is taken (there is no pit to look across). */
+  readonly land?: { readonly mission: string; readonly land: { readonly places?: readonly LandPlace[] } } | null;
   /** The run's room, which outlasts a layout laid afresh on a reconnect; none named, the layout stands for it. */
   readonly run?: string | null;
   readonly story: QuestState | null | undefined;
@@ -78,6 +81,7 @@ export class BossMoments {
   /** The run the moments are of: its room's name, else its layout. */
   private run: string | DungeonLayout | null = null;
   private layout: DungeonLayout | null = null;
+  private mission: Mission | null = null;
   private woke = false;
   /** Woken, his line not yet begun. */
   private heard = false;
@@ -94,16 +98,18 @@ export class BossMoments {
   frame(here: BossHere): readonly string[] {
     const run = here.run ?? here.layout;
     if (run !== null && run !== this.run) this.forget(run);
-    const layout = here.layout;
-    const mission = layout?.mission && MISSIONS.find((each) => each.id === layout.mission?.id);
+    const layout = here.layout?.mission ? here.layout : null;
+    const id = layout?.mission?.id ?? here.land?.mission;
+    const mission = id === undefined ? undefined : MISSIONS.find((each) => each.id === id);
     // Out of the run a moment (a reconnect), the view is the player's own; what was said stays said.
-    if (!layout || !mission) {
+    if (!mission) {
       [this.look, this.shown] = [null, null];
       return NONE;
     }
-    this.layout = layout;
+    [this.layout, this.mission] = [layout, mission];
+    const places = here.land?.land.places;
     const foes = [...here.foes];
-    const said = [...this.posts.frame({ layout, mission, story: here.story, feet: here.feet, foes })];
+    const said = [...this.posts.frame({ layout, places, mission, story: here.story, feet: here.feet, foes })];
     // One pass over the foes standing: the boss, the one the look is on, and whether a bout newly called is barked.
     let [boss, looked, bark]: [FoeSeen | null, FoeSeen | null, boolean] = [null, null, false];
     for (const foe of foes) {
@@ -117,7 +123,10 @@ export class BossMoments {
       [this.barked, bark] = [here.now, true];
     }
     const fight = QA_BOSS.atFight || atFight(here.story, mission.boss.place);
-    if (!this.woke && !here.fallen && fight && onFloor(layout, here.feet)) {
+    const atHim = layout
+      ? onFloor(layout, here.feet)
+      : (thereOf({ layout, places }, mission.boss.place)?.(here.feet) ?? false);
+    if (!this.woke && !here.fallen && fight && atHim) {
       this.woke = true;
       this.heard = true;
       if (mission.boss.wakes) said.push(mission.boss.wakes);
@@ -126,7 +135,7 @@ export class BossMoments {
     const begun = here.saying === undefined || !mission.boss.wakes || here.saying === mission.boss.wakes;
     if (this.heard && begun) [this.heard, this.wokeAt] = [false, here.now];
     // The look begins once he is seen, unless he never is soon after; never into the fight, with him near or fought.
-    if (this.wokeAt !== null && boss && !this.look) {
+    if (this.wokeAt !== null && boss && !this.look && layout) {
       if (!near(boss, here.feet) && !fighting(boss)) {
         this.look = { boss: boss.id, from: here.now, until: here.now + LOOK.ease + LOOK.hold };
         looked = boss;
@@ -169,8 +178,7 @@ export class BossMoments {
   /** How a moment's scene takes its turn among the scenes waiting (`Quests.moment`): his waking ahead of them all,
    *  a call at once or never, as a bark of the moment is never heard late; a post's as its own say. */
   turnOf(scene: string): 'last' | 'first' | 'now' {
-    const mission = MISSIONS.find((each) => each.id === this.layout?.mission?.id);
-    return this.posts.turnOf(scene) ?? (scene === mission?.boss.calls ? 'now' : 'first');
+    return this.posts.turnOf(scene) ?? (scene === this.mission?.boss.calls ? 'now' : 'first');
   }
 
   /** Whether the look holds the view now. */

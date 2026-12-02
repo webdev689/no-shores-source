@@ -32,7 +32,7 @@ fn the_story_as_it_stands_passes() {
         "content/story/cast.json",
         "content/story/prologue.json",
         "content/story/houses.json",
-        "content/story/underDowns.json",
+        "content/story/actOne.json",
         QUESTS,
         MISSIONS,
     ];

@@ -6,6 +6,7 @@ import { boundWord } from './controls.ts';
 import { type Happening, next, onTheSea } from './flow.ts';
 import { launchedArrival } from './breachTrips.ts';
 import type { InBreach } from './breachView.ts';
+import type { InLandRun } from './footPlace.ts';
 import type { TripGame } from './dungeonTrips.ts';
 import type { Playing } from './gameFrame.ts';
 import type { Hud } from './hud.ts';
@@ -31,6 +32,7 @@ export interface TravelGame extends Pick<TripGame, 'intoDungeon' | 'ontoPatrol'>
   readonly hud: Hud;
   readonly goFoot: (node: NodeInfo, facing: number, seas?: Difficulty) => Promise<void>;
   readonly intoBreach: (into: InBreach) => Promise<void>;
+  readonly intoLandRun: (into: InLandRun) => Promise<void>;
   readonly goSea: () => Promise<void>;
   readonly ashore: () => IsleHeld | null;
   /** Walks ashore on `held` again, as the player stood on it. */
@@ -49,7 +51,16 @@ export interface TravelGame extends Pick<TripGame, 'intoDungeon' | 'ontoPatrol'>
 export function wayBackOf(
   game: Pick<
     TravelGame,
-    'playing' | 'goFoot' | 'ontoPatrol' | 'intoDungeon' | 'intoBreach' | 'goSea' | 'ashore' | 'backAshore' | 'zoneBack'
+    | 'playing'
+    | 'goFoot'
+    | 'ontoPatrol'
+    | 'intoDungeon'
+    | 'intoBreach'
+    | 'intoLandRun'
+    | 'goSea'
+    | 'ashore'
+    | 'backAshore'
+    | 'zoneBack'
   >,
 ): Refuge | null {
   const { flow, foot } = game.playing;
@@ -58,11 +69,13 @@ export function wayBackOf(
   // A passage zone is joined as itself, not as the dungeon or the node it is laid as.
   const zone = game.zoneBack();
   if (zone) return { flow, go: zone };
-  const [stood, { node, dungeon, text, seas, run, launchedFor }, held] = [flow, foot, game.ashore()];
+  const [stood, { node, dungeon, text, seas, run, launchedFor, landRun }, held] = [flow, foot, game.ashore()];
   if (dungeon)
     return { flow: stood, go: () => game.intoDungeon({ node: dungeon.patrol, text }, dungeon, dungeon.layout, seas) };
   // A Breach's run is joined again by its name, as its room lets its company back in.
   if (run) return { flow: stood, go: () => game.intoBreach(run) };
+  // So is a story mission's run laid on land.
+  if (landRun) return { flow: stood, go: () => game.intoLandRun(landRun) };
   if (launchedFor) return { flow: stood, go: () => game.ontoPatrol(node, 0, seas, launchedArrival(launchedFor)) };
   if (held) return { flow: stood, go: () => game.backAshore(held) };
   return { flow: stood, go: () => game.goFoot(node, arrivalFacing(node, game.playing.landmass.plan, null), seas) };

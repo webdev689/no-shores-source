@@ -15,7 +15,10 @@ use gear::quests::{GoalKind, Place};
 
 /// Every road's step of a kind: its quest, task and place in the task, and its goal.
 fn steps_of(kind: GoalKind) -> Vec<([usize; 3], &'static GoalDef)> {
-    let found: Vec<([usize; 3], &'static GoalDef)> = every_goal().filter(|(_, goal)| goal.kind() == kind).collect();
+    // A story's steps are on its mission's run, laid on land (`land_mission_tests.rs`).
+    let road = |quest: usize| !gear::quests::quests().quests[quest].story;
+    let found: Vec<([usize; 3], &'static GoalDef)> =
+        every_goal().filter(|([quest, ..], goal)| road(*quest) && goal.kind() == kind).collect();
     assert!(!found.is_empty(), "a road takes a {kind:?}");
     found
 }

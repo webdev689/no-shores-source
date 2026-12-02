@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import listed from '../../../../content/audio/freesound.json' with { type: 'json' };
-import story from '../../../../content/story/underDowns.json' with { type: 'json' };
+import story from '../../../../content/story/actOne.json' with { type: 'json' };
 import { PICTURE_KEYS } from '../../cinema/plates/pictures/pictures.ts';
 import { SCORED_PICTURES } from '../audio/music/reelScore.ts';
 import { reelsOf } from '../../cinema/plates/reel.ts';

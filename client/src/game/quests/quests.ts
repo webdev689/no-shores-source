@@ -8,7 +8,7 @@
 import arts from '../../../../content/arts/arts.json' with { type: 'json' };
 import cast from '../../../../content/story/cast.json' with { type: 'json' };
 import houses from '../../../../content/story/houses.json' with { type: 'json' };
-import underDowns from '../../../../content/story/underDowns.json' with { type: 'json' };
+import actOne from '../../../../content/story/actOne.json' with { type: 'json' };
 import type { MarkedFoe } from '../../combat/foePlate.ts';
 import type { Rider } from '../../combat/horseSounds.ts';
 import type { GearState } from '../../network/gearMessages.ts';
@@ -354,7 +354,7 @@ export class Quests {
 /** The scenes the roads and the story say, from every story file they name. */
 export const questScenes = (read: Cast): Record<string, readonly Line[]> => ({
   ...scenesOf(houses, read),
-  ...scenesOf(underDowns, read),
+  ...scenesOf(actOne, read),
 });
 
 /** The roads on the game's page: their lines read from content/story/, said in a dialogue box of their own, their

@@ -123,7 +123,7 @@ fn a_word_neither_lane_asks_is_refused_and_a_story_goal_is_never_the_roads() {
 }
 
 #[test]
-fn a_story_quest_is_every_houses_offered_by_none_with_no_varied_step_lesson_gift_or_wrong_piece() {
+fn a_story_quest_is_every_houses_offered_by_none_with_no_lesson_of_riding_gift_or_wrong_piece() {
     let wrong = |change: &dyn Fn(&mut serde_json::Value)| {
         let mut quest = story();
         change(&mut quest);
@@ -131,13 +131,17 @@ fn a_story_quest_is_every_houses_offered_by_none_with_no_varied_step_lesson_gift
     };
     assert_eq!(wrong(&|_| {}), Vec::<String>::new());
     let step = serde_json::json!({ "kind": "unseen", "text": "t", "node": "saltgrass-downs", "place": "p" });
+    let ride = serde_json::json!({ "kind": "ride", "act": "mount", "text": "t" });
+    let sail = serde_json::json!({ "kind": "sail", "act": "sail", "text": "t" });
+    assert_eq!(wrong(&|quest| quest["tasks"][1]["goals"][0] = step.clone()), Vec::<String>::new(), "a varied step");
+    assert_eq!(wrong(&|quest| quest["tasks"][1]["goals"][0] = sail.clone()), Vec::<String>::new(), "setting sail");
     let gift = serde_json::json!({ "kind": "gather", "text": "t", "reward": { "gift": "dye" } });
     let offer =
         serde_json::json!({ "keeper": "mage", "kind": "k", "rarity": 1, "words": "w", "quote": "q", "story": "s" });
     let changes: [&dyn Fn(&mut serde_json::Value); 7] = [
         &|quest| quest["faction"] = 1.into(),
         &|quest| quest["offer"] = offer.clone(),
-        &|quest| quest["tasks"][1]["goals"][0] = step.clone(),
+        &|quest| quest["tasks"][1]["goals"][0] = ride.clone(),
         &|quest| quest["tasks"][1]["goals"][0] = gift.clone(),
         &|quest| quest["tasks"][0]["reward"] = serde_json::json!({ "horse": true }),
         &|quest| quest["tasks"][1]["reward"]["piece"]["kind"] = "cloak".into(),

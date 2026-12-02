@@ -6,7 +6,7 @@
 // she turns and walks back into the town. The player's keys are held from the moment she sets off until the view is
 // theirs again, so no key walks them while her replies wait. Leaving the place ends it all at once.
 import castJson from '../../../../content/story/cast.json' with { type: 'json' };
-import story from '../../../../content/story/underDowns.json' with { type: 'json' };
+import story from '../../../../content/story/actOne.json' with { type: 'json' };
 import { PICTURE_KEYS } from '../../cinema/plates/pictures/pictures.ts';
 import { type Reel, reelsOf } from '../../cinema/plates/reel.ts';
 import { Screen } from '../../cinema/screen.ts';

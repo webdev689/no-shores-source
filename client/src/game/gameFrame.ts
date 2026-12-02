@@ -184,10 +184,11 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     });
     // A mission's boss's moments: his waking said as the dig is first seen, a look at him across the pit, his calls;
     // asked only in a mission's run, or while its look still holds the view.
-    if (here.dungeon?.layout.mission || bossMoments.looking)
+    if (here.dungeon?.layout.mission || here.landRun || bossMoments.looking)
       for (const scene of bossMoments.frame({
         layout: here.dungeon?.layout ?? null,
-        run: here.dungeon?.room ?? null,
+        land: here.landRun,
+        run: here.dungeon?.room ?? here.landRun?.room ?? null,
         story: here.gear?.gear?.story,
         feet: [walker.player.body.x, walker.player.body.y, walker.player.body.z],
         foes: here.fight.foes.values(),

@@ -247,7 +247,7 @@ fn open_land_mission(id: &str, text: &[u8], minute: u64) -> bool {
     let blocks = node.boxes.iter().map(movement::Block::from_floats).collect();
     let section = room::Section { ring: node.ring, spawns: node.spawns, falls_kill: false };
     let laid = (room::Floor::land(node.ground), blocks, section);
-    let Some(room) = Room::land_mission_run(id, laid, &node.places, minute) else { return false };
+    let Some(room) = Room::land_mission_run(id, laid, (&node.places, node.paths), minute) else { return false };
     keep(Opened::Land { room: Box::new(room), node: None, refusal: None, sent: Box::default() });
     true
 }

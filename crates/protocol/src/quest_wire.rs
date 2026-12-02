@@ -61,7 +61,8 @@ pub(crate) fn quests_of<'built>(
 }
 
 /// The gear message's story fields for a player of `room`: the story quest walked beside the road by its place in the
-/// file counted from 1 (0 for none), its task, that task's counts, and where its first unmet goal with a place stands.
+/// file counted from 1 (0 for none), its task, that task's counts, where its first unmet goal with a place stands, and
+/// its step's failures while one runs.
 pub(crate) fn with_story<'built>(
     builder: &mut FlatBufferBuilder<'built>,
     room: &Room,
@@ -78,6 +79,7 @@ pub(crate) fn with_story<'built>(
         story_task: now.map_or(0, |(_, task)| number(task)),
         story_counts: Some(builder.create_vector(&character.counts_in(defs, lane))),
         story_at: Some(builder.create_vector(&at)),
+        story_fails: Some(builder.create_vector(&room.step_seen(player).story_fails)),
         ..args
     }
 }

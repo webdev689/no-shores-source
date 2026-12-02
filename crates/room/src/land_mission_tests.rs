@@ -3,12 +3,15 @@
 //! toward the last; Portreeve Calder stands alone on the quay once the four before him are cleared, and duels, calling
 //! no one.
 
+use crate::quests::quests_tests::{joined, on_road};
+use crate::steps::{Figure, HELD, Step, Stepping, WALKING, ahead, along_way};
 use crate::{Floor, PlayerId, Room, Section};
 use ::foes::Rank;
 use ::foes::roster::PORTREEVE;
 use combat::fighter::Action;
+use core::f64::consts::PI;
 use gear::missions::mission;
-use gear::quests::Place;
+use gear::quests::{Goal, Lane, Place};
 use std::sync::OnceLock;
 
 /// The Unix minute the runs open at.
@@ -42,8 +45,9 @@ fn run() -> Room {
     let ring = serde_json::from_value(read("ring")).expect("its ring");
     let spawns = serde_json::from_value(read("spawns")).expect("its spawns");
     let places: Vec<Place> = serde_json::from_value(read("places")).expect("its places");
+    let paths = serde_json::from_value(read("paths")).expect("its paths");
     let section = Section { ring, spawns, falls_kill: false };
-    Room::land_mission_run("mission-2", (Floor::land(ground), blocks, section), &places, MINUTE)
+    Room::land_mission_run("mission-2", (Floor::land(ground), blocks, section), (&places, paths), MINUTE)
         .expect("the harbour's run opens")
 }
 
@@ -129,4 +133,143 @@ fn on_land_the_fights_stand_one_at_a_time_in_the_ways_order_and_calder_last_alon
     assert!(brain.foe_type.boss_phases.iter().all(|phase| phase.calls.is_none()), "a duel: he calls no one");
     fell_fight(&mut room, last);
     assert!(room.run.as_ref().is_some_and(|run| run.won), "the run won as he is beaten");
+}
+
+/// The second story's place among the file's quests, and the place of its task `id` in it.
+fn greyhythe_task(id: &str) -> (usize, usize) {
+    let defs = gear::quests::quests();
+    let story = defs.quests.iter().position(|quest| quest.id == "greyhythe").expect("the second story");
+    let task = defs.quests[story].tasks.iter().position(|task| task.id == id);
+    (story, task.unwrap_or_else(|| panic!("{id} is a task of the story")))
+}
+
+/// The story's task now of a player.
+fn story_now(room: &Room, player: PlayerId) -> Option<(usize, usize)> {
+    room.player(player).expect("in").character.now_in(gear::quests::quests(), Lane::Story)
+}
+
+/// The porter a player follows, as he stands; and the failures of the step.
+fn porter(room: &Room, player: PlayerId) -> Option<(Figure, u16)> {
+    match room.quests.steps.get(&player) {
+        Some(Step { kind: Stepping::Figure(figure), fails, .. }) => Some((figure.clone(), *fails)),
+        _ => None,
+    }
+}
+
+/// The point `gap` behind a figure along its way, or back past its start along its first leg.
+fn behind(figure: &Figure, gap: f64) -> [f64; 2] {
+    let back = figure.along - gap;
+    if back >= 0.0 {
+        return along_way(&figure.way, back).0;
+    }
+    let (start, bearing) = along_way(&figure.way, 0.0);
+    ahead(start, bearing + PI, -back)
+}
+
+/// Follows the porter `gap` behind along his way until the task moves on, as long as his way could take.
+fn follow(room: &mut Room, player: PlayerId, gap: f64) {
+    let task = greyhythe_task("follow-the-porter");
+    for _ in 0..60 * 600 {
+        if story_now(room, player) != Some(task) {
+            return;
+        }
+        room.tick();
+        if let Some((figure, _)) = porter(room, player) {
+            let [x, y] = behind(&figure, gap);
+            assert!(room.put_player(player, x, y));
+        }
+    }
+    panic!("the porter never reaches the ship");
+}
+
+/// Fights fight `nth` of the run through: into it, its stages felled, and a tick for the story to hear it.
+fn fight_through(room: &mut Room, player: PlayerId, nth: usize) {
+    into_fight(room, player, nth);
+    room.tick();
+    room.tick();
+    fell_fight(room, nth);
+    room.tick();
+}
+
+#[test]
+fn the_story_walks_the_harbour_its_fights_in_order_the_porter_followed_unseen_to_the_quay_then_calder() {
+    let (story, yard) = greyhythe_task("the-tally-yard");
+    let mut room = run();
+    let at = room.quests.places[0].at;
+    let player = joined(&mut room, &on_road(story, yard), at);
+    for nth in 0..3 {
+        fight_through(&mut room, player, nth);
+        assert_eq!(story_now(&room, player), Some((story, yard + nth + 1)), "fight {nth} cleared moves the story on");
+    }
+    assert_eq!(story_now(&room, player), Some(greyhythe_task("follow-the-porter")), "the porter to follow");
+    into_fight(&mut room, player, 1);
+    let (story_at, task) = greyhythe_task("follow-the-porter");
+    let Goal::Tail(tail) = &gear::quests::quests().quests[story_at].tasks[task].goals[0].goal else { panic!("a tail") };
+    follow(&mut room, player, (tail.far + tail.near) / 2.0);
+    assert_eq!(story_now(&room, player), Some(greyhythe_task("the-battery")), "followed to the ship, unseen");
+    assert!(room.foes.values().all(|foe| foe.fighter.dead()), "his way keeps clear of the battery: nothing stood");
+    for nth in 3..5 {
+        fight_through(&mut room, player, nth);
+    }
+    assert_eq!(story_now(&room, player), Some(greyhythe_task("set-sail")), "Calder beaten, the ship to board");
+    assert!(room.run.as_ref().is_some_and(|run| run.won), "the run won");
+}
+
+#[test]
+fn seen_by_the_porter_the_tithe_come_at_the_player_he_waits_while_they_stand_then_walks_on_noticing_no_more() {
+    let (story, task) = greyhythe_task("follow-the-porter");
+    let Goal::Tail(tail) = &gear::quests::quests().quests[story].tasks[task].goals[0].goal else { panic!("a tail") };
+    let gap = (tail.far + tail.near) / 2.0;
+    let mut room = run();
+    let at = room.place(&tail.from).expect("the stores").at;
+    let player = joined(&mut room, &on_road(story, task), at);
+    for _ in 0..60 * 60 {
+        room.tick();
+        let Some((figure, _)) = porter(&room, player) else { continue };
+        if figure.state == WALKING && figure.along > gap {
+            break;
+        }
+        let [x, y] = behind(&figure, gap);
+        assert!(room.put_player(player, x, y));
+    }
+    let (figure, fails) = porter(&room, player).expect("the porter");
+    assert_eq!((figure.state, fails), (WALKING, 0), "he walks, unseen");
+    let [x, y] = behind(&figure, tail.far / 3.0);
+    assert!(room.put_player(player, x, y));
+    let mut alarm = Vec::new();
+    for _ in 0..60 {
+        room.tick();
+        if let Some(ids) = porter(&room, player).and_then(|(figure, _)| figure.ambush).filter(|ids| !ids.is_empty()) {
+            alarm = ids;
+            break;
+        }
+    }
+    assert_eq!(alarm.len(), tail.alarm.len(), "the alarm's foes stand");
+    let (held, fails) = porter(&room, player).expect("the porter");
+    assert_eq!((held.state, fails), (HELD, 1), "seen once, he waits");
+    for _ in 0..30 {
+        room.tick();
+    }
+    let (waiting, fails) = porter(&room, player).expect("the porter");
+    assert_eq!((waiting.along, fails), (held.along, 1), "he waits while they stand, and notices no more");
+    for id in &alarm {
+        let foe = room.foes.get_mut(id).expect("standing");
+        (foe.fighter.health, foe.fighter.action) = (0.0, Action::Dead { elapsed: 0 });
+    }
+    follow(&mut room, player, gap);
+    assert_eq!(story_now(&room, player), Some((story, task + 1)), "the player carries on after, to the ship");
+    room.tick();
+    assert_eq!(porter(&room, player).map(|(_, fails)| fails), None, "the step over");
+}
+
+#[test]
+fn a_test_copy_of_the_harbour_puts_its_tester_on_the_second_story_its_task_counted_after_the_first_storys() {
+    let (story, task) = greyhythe_task("the-crane-wharf");
+    let defs = gear::quests::quests();
+    let first = defs.quests.iter().find(|quest| quest.story).expect("the first story");
+    let mut room = run();
+    room.make_test();
+    room.set_test_story(first.tasks.len() + task);
+    let tester = room.join().expect("in");
+    assert_eq!(story_now(&room, tester), Some((story, task)), "at the crane wharf, the first story done");
 }

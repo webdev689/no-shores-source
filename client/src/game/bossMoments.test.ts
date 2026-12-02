@@ -431,3 +431,21 @@ test('his moments are kept by the run, not its layout: back from a reconnect, no
     MISSION?.boss.wakes,
   ]);
 });
+
+test('on a run laid on land the posts are overheard at their places and Calder wakes on the quay, no pit looked across', () => {
+  const mission = MISSIONS.find((each) => each.land !== undefined);
+  assert.ok(mission, 'a mission laid on land');
+  const names = [...mission.fights.map((fight) => fight.place), mission.boss.place];
+  const places = names.map((name, nth) => ({ name, at: [nth * 100, 0] as const, radius: 20 }));
+  const land = { mission: mission.id, land: { places } };
+  const moments = new BossMoments();
+  const here = (task: string, x: number) => ({
+    ...{ layout: null, land, run: 'node-saltgrass-downs--mission-2--run-1', story: storyAt(task) },
+    ...{ feet: [x, 0, 0] as const, foes: [], now: 0 },
+  });
+  assert.deepEqual(moments.frame(here('the-tally-yard', 50)), [], 'between its places, nothing');
+  assert.deepEqual(moments.frame(here('the-tally-yard', 5)), [mission.fights[0]?.heard], 'at the yard, its talk');
+  assert.deepEqual(moments.frame(here('portreeve-calder', 300)), [], 'short of the quay, he waits');
+  assert.deepEqual(moments.frame(here('portreeve-calder', 405)), [mission.boss.wakes], 'on the quay, he wakes');
+  assert.equal(moments.looking, false, 'and the view stays the player’s own');
+});

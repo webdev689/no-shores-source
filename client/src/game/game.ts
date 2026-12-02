@@ -17,7 +17,7 @@ import { arriving, type Flow, type Happening, next, onTheSea } from './flow.ts';
 import { keepPlace, placeKept, placeNow, resume } from './relog.ts';
 import { lieOffRegionLeft, zoneLeft } from './regionLeft.ts';
 import { Foot, type FootContext } from './foot.ts';
-import { enterBreachRun, enterDungeon } from './footEntries.ts';
+import { enterBreachRun, enterDungeon, enterLandRun } from './footEntries.ts';
 import type { TripGame } from './dungeonTrips.ts';
 import type { InBreach } from './breachView.ts';
 import { DungeonDrawers } from './dungeonDrawers.ts';
@@ -103,6 +103,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   // The ways onto foot into a dungeon, a Breach's run and a patrol zone, each as `goInto` goes.
   const intoDungeon: TripGame['intoDungeon'] = (...into) => goInto(() => enterDungeon(footContext, ...into));
   const intoBreach = (into: InBreach) => goInto(() => enterBreachRun(footContext, into));
+  const intoLandRun = (into: Parameters<typeof enterLandRun>[1]) => goInto(() => enterLandRun(footContext, into));
   const ontoPatrol: TripGame['ontoPatrol'] = (...onto) => goInto(() => Foot.enter(footContext, ...onto));
   const ways = { tell: (words: string) => tell(words), leave: () => onFoot.leaveDwelling?.() };
   const intoDwelling = (into: Parameters<typeof enterDwelling>[1]) =>
@@ -114,7 +115,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     travel: (happening, work) => travel(happening, work),
     tell: (words) => tell(words),
     module: roomModule,
-    ...{ intoDungeon, intoBreach, ontoPatrol, intoDwelling },
+    ...{ intoDungeon, intoBreach, intoLandRun, ontoPatrol, intoDwelling },
     ontoSea: () => backAboard(), // out of a run from the sea: over the island's tiles, or at sea off a sea island
     drawers: dungeons,
   });
@@ -302,7 +303,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
       trips.enterSeaDungeon,
     );
   const { travel, behindVeil, retry, tell, wayOut } = startTravel({
-    ...{ playing, hud, goFoot, goSea, putBack, intoDungeon, intoBreach, ontoPatrol },
+    ...{ playing, hud, goFoot, goSea, putBack, intoDungeon, intoBreach, intoLandRun, ontoPatrol },
     ...{ ashore: () => ashore, zoneBack: () => passages.rejoin() },
     backAshore: async (held) => {
       await goInto(() => isleFoot(held, ashoreWord));

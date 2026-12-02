@@ -278,10 +278,10 @@ impl QuestsDef {
 }
 
 /// What a story quest may not hold, said in a line: it is every house's (faction 0), offered by no keeper, and holds no
-/// varied step, no lesson and no keeper's gift, the first horse or the ship, which stay the roads'.
+/// lesson of riding or using and no keeper's gift, the first horse or the ship, which stay the roads'. A varied step
+/// and setting sail it may hold, as the second mission follows a porter and ends setting sail.
 fn story_problem(quest: &QuestDef) -> Option<String> {
-    let road_only =
-        |goal: &GoalDef| goal.kind().stepped() || matches!(goal.goal, Goal::Ride(_) | Goal::Sail(_) | Goal::Use(_));
+    let road_only = |goal: &GoalDef| matches!(goal.goal, Goal::Ride(_) | Goal::Use(_));
     let keepers = |reward: &RewardDef| reward.gift.is_some() || reward.horse || reward.ship;
     let tasks = || quest.tasks.iter();
     let wrong = quest.faction != 0
@@ -289,7 +289,10 @@ fn story_problem(quest: &QuestDef) -> Option<String> {
         || tasks().any(|task| keepers(&task.reward))
         || tasks().flat_map(|task| &task.goals).any(|goal| road_only(goal) || keepers(&goal.reward));
     (quest.story && wrong).then(|| {
-        format!("{}: a story quest is every house's, offered by none, with no varied step, lesson or gift", quest.id)
+        format!(
+            "{}: a story quest is every house's, offered by none, with no lesson of riding or using, or gift",
+            quest.id
+        )
     })
 }
 

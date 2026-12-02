@@ -13,7 +13,7 @@ use crate::{PlayerId, Room};
 use ::foes::{Alertness, Rank, foe_type};
 use combat::fighter::{FighterId, Side, Weight};
 use core::f64::consts::{PI, TAU};
-use gear::quests::{Defend, Goal, GoalDef, Place, Race, Unseen};
+use gear::quests::{Defend, Goal, GoalDef, Lane, Place, Race, Unseen};
 use movement::{TICK_SECONDS, Terrain};
 use std::collections::BTreeMap;
 
@@ -58,6 +58,8 @@ impl Room {
         at: [f64; 2],
     ) {
         let (clock, step) = (self.clock, pace * TICK_SECONDS);
+        // A tail with an alarm raises it once, as it first notices the player, and walks on after it.
+        let alarmed = matches!(&goal.goal, Goal::Tail(tail) if !tail.alarm.is_empty());
         let (foes, floor) = (&self.foes, &self.floor);
         let Some(Step { kind: Stepping::Figure(figure), .. }) = self.quests.steps.get_mut(&player) else { return };
         let standing = |ids: &Vec<FighterId>| ids.iter().any(|id| foes.get(id).is_some_and(|foe| !foe.fighter.dead()));
@@ -70,8 +72,16 @@ impl Room {
             if figure.along <= 0.0 && figure.noticed.is_some_and(|tick| clock >= tick + RETRY_TICKS) {
                 (figure.state, figure.noticed) = (WAITING, None);
             }
-        } else if figure.state == WALKING && far.is_some_and(|far| away < far) {
-            (figure.state, figure.noticed, noticed) = (NOTICED, Some(clock), true);
+        } else if alarmed && figure.noticed.is_some() && figure.ambush.is_none() {
+            // Its alarm raised, it waits until its foes stand, a tick at a time while there is no room or ground.
+            (figure.state, ambush) = (WAITING, true);
+        } else if figure.state == WALKING && far.is_some_and(|far| away < far) && !(alarmed && figure.noticed.is_some())
+        {
+            if alarmed {
+                (figure.state, figure.noticed, noticed, ambush) = (WAITING, Some(clock), true, true);
+            } else {
+                (figure.state, figure.noticed, noticed) = (NOTICED, Some(clock), true);
+            }
         } else if away <= near && afoot {
             figure.state = MOUNTING;
         } else if away <= near {
@@ -110,11 +120,15 @@ impl Room {
         }
     }
 
-    /// An escort's ambush, standing round its figure on a mesh baked there, coming at the player, and holding the
-    /// figure; it waits a tick while the room has no room for it or a mesh was baked this tick.
+    /// An escort's ambush, or the alarm a tail raises, standing round its figure on a mesh baked there, coming at the
+    /// player, and holding the figure; it waits a tick while the room has no room for it or a mesh was baked this
+    /// tick.
     fn stand_ambush(&mut self, player: PlayerId, goal: &'static GoalDef, at: [f64; 3]) {
-        let Goal::Escort(escort) = &goal.goal else { return };
-        let members = foes_of(escort.ambush.iter());
+        let members = match &goal.goal {
+            Goal::Escort(escort) => foes_of(escort.ambush.iter()),
+            Goal::Tail(tail) => foes_of(tail.alarm.iter()),
+            _ => return,
+        };
         if self.living_foes() + members.len() > self.others_most() {
             return;
         }
@@ -443,8 +457,9 @@ impl Room {
     }
 
     /// What a player is sent of their step here: a race's seconds left or a wait's (below 0 for none), each goal's
-    /// failures this task, the puzzle's points (x, y, 1 lit or 0), their figure (look, x, y, z, facing, state: one that
-    /// arrived stays) and their ward (x, y, its health's share).
+    /// failures this task (the story's task's apart, while a step of the story runs), the puzzle's points (x, y, 1 lit
+    /// or 0), their figure (look, x, y, z, facing, state: one that arrived stays) and their ward (x, y, its health's
+    /// share).
     #[must_use]
     pub fn step_seen(&self, player: PlayerId) -> StepSeen {
         let counts = self.players.get(&player).map_or(0, |found| found.character.quest_counts().len());
@@ -457,7 +472,14 @@ impl Room {
             seen.figures = figure(arrived);
         }
         let Some(step) = self.quests.steps.get(&player) else { return seen };
-        if let Some(fails) = seen.fails.get_mut(step.key[2]) {
+        // A story's step's failures are sent as its own, its task's counts long, while it runs.
+        if self.quest_defs().quests.get(step.key[0]).is_some_and(|quest| quest.story) {
+            let character = self.players.get(&player).map(|found| &found.character);
+            let counts = character.map_or(0, |found| found.counts_in(self.quest_defs(), Lane::Story).len());
+            seen.story_fails = vec![0; counts];
+        }
+        let fails = if seen.story_fails.is_empty() { &mut seen.fails } else { &mut seen.story_fails };
+        if let Some(fails) = fails.get_mut(step.key[2]) {
             *fails = step.fails;
         }
         let clock = self.clock;
@@ -467,7 +489,8 @@ impl Room {
                 seen.figures = figure(walking);
                 // A tail that noticed the player starts again once it waited and walked back, whichever is longer.
                 let back = walking.along / FIGURE_PACE;
-                seen.clock = walking.noticed.map_or(-1.0, |tick| left(tick + RETRY_TICKS).max(back));
+                let noticed = walking.noticed.filter(|_| walking.state == NOTICED);
+                seen.clock = noticed.map_or(-1.0, |tick| left(tick + RETRY_TICKS).max(back));
             }
             Stepping::Defence(defence) => {
                 let ward = defence.ward.and_then(|id| self.foes.get(&id)).filter(|foe| !foe.fighter.dead());

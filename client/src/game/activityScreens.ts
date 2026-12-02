@@ -337,7 +337,7 @@ export function startActivities(
     onFoot: boolean,
   ): boolean;
 } {
-  const dungeons = dungeonTrips({ ...game, companyPlaces: () => companyPlaces(link) });
+  const dungeons = dungeonTrips({ ...game, nodes, companyPlaces: () => companyPlaces(link) });
   const breaches = breachTrips({ ...game, nodes });
   // A company member in a Breach's run is joined in its run; in any other, as a dungeon's.
   const join = (node: NodeInfo, place: string, opened?: Opened) =>
@@ -369,7 +369,7 @@ export function startActivities(
   // A test room launched from the Test Room: the rooms the player stands in on foot, none at sea, null under way.
   const standing = () => {
     const foot = game.foot();
-    if (foot) return [foot.dungeon?.room, foot.run?.run, foot.launchedFor];
+    if (foot) return [foot.dungeon?.room, foot.run?.run, foot.launchedFor, foot.landRun?.room];
     return atSea?.() === undefined ? null : [];
   };
   // A walk of the story steps onto each place on its way, which it joins as its test copy (`storyWalk.ts`), from the

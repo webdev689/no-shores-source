@@ -128,12 +128,13 @@ pub(crate) struct Raced {
     pub started: Option<u64>,
 }
 
-/// What a player is sent of their step: the clock, each goal's failures, the puzzle's points, the figure, the ward,
-/// and a horde's foes left and all of them while it runs.
+/// What a player is sent of their step: the clock, each goal's failures (a story's step's in `story_fails`, empty
+/// while none runs), the puzzle's points, the figure, the ward, and a horde's foes left and all of them while it runs.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct StepSeen {
     pub clock: f64,
     pub fails: Vec<u16>,
+    pub story_fails: Vec<u16>,
     pub points: Vec<f64>,
     pub figures: Vec<f64>,
     pub ward: Vec<f64>,
@@ -271,14 +272,18 @@ impl Room {
         way
     }
 
-    /// The step a player's task waits on in this node, if any: its goal's quest, task and place in the task.
+    /// The step a player's task waits on in this node, if any: its goal's quest, task and place in the task; the
+    /// road's first, then the story's.
     fn step_wanted(&self, player: PlayerId) -> Option<([usize; 3], &'static GoalDef)> {
         let node = self.quests.node.as_deref()?;
         let character = &self.players.get(&player)?.character;
-        let (quest, task) = character.quest_now()?;
-        let (goal, def) =
-            character.goals_unmet().find(|(_, goal)| goal.kind().stepped() && goal.goal.node() == Some(node))?;
-        Some(([quest, task, goal], def))
+        let defs = self.quest_defs();
+        gear::quests::LANES.into_iter().find_map(|lane| {
+            let (quest, task) = character.now_in(defs, lane)?;
+            let mut unmet = character.unmet_in(defs, lane);
+            let (goal, def) = unmet.find(|(_, goal)| goal.kind().stepped() && goal.goal.node() == Some(node))?;
+            Some(([quest, task, goal], def))
+        })
     }
 
     /// Each tick, every player's step: begun as their task comes to it here, ended as it leaves it, and run.

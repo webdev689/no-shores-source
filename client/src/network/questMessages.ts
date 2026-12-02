@@ -84,16 +84,7 @@ export function questOf(gear: Gear): QuestState {
       y: south,
       lit: lit === 1,
     })),
-    figures: chunked(Array.from(gear.questFiguresArray() ?? []), 6).map(
-      ([look = 0, east = 0, south = 0, up = 0, facing = 0, state = 0]) => ({
-        look,
-        x: east,
-        y: south,
-        z: up,
-        facing,
-        state,
-      }),
-    ),
+    figures: figuresOf(gear),
     ward: wardOf(Array.from(gear.questWardArray() ?? [])),
     horde: hordeOf(Array.from(gear.questHordeArray() ?? [])),
     offered: gear.questOffered(),
@@ -103,9 +94,11 @@ export function questOf(gear: Gear): QuestState {
 
 /** The story walked beside the road as a message holds it, read as a road is (`questOf`): the story quest by its
  *  place counted from 1 (0 for none), its task, its counts, each quest done, and where its next goal with a place
- *  stands in the player's room. A story holds no varied step. */
+ *  stands in the player's room; while a step of it runs there (its failures sent), its failures and its figure, which
+ *  the road's word carries too, to be drawn. */
 export function storyOf(gear: Gear): QuestState {
   const [x, y, reach] = Array.from(gear.storyAtArray() ?? []);
+  const fails = Array.from(gear.storyFailsArray() ?? []);
   return {
     quest: gear.story(),
     task: gear.storyTask(),
@@ -114,7 +107,23 @@ export function storyOf(gear: Gear): QuestState {
     choices: [],
     at: x === undefined || y === undefined || reach === undefined ? null : [x, y, reach],
     claimed: gear.claimed(),
+    fails,
+    figures: fails.length > 0 ? figuresOf(gear) : [],
   };
+}
+
+/** The step's figures a message holds, whichever lane's step it is. */
+function figuresOf(gear: Gear): QuestFigure[] {
+  return chunked(Array.from(gear.questFiguresArray() ?? []), 6).map(
+    ([look = 0, east = 0, south = 0, up = 0, facing = 0, state = 0]) => ({
+      look,
+      x: east,
+      y: south,
+      z: up,
+      facing,
+      state,
+    }),
+  );
 }
 
 /** A list of numbers in whole runs of `size`, any part run left over dropped. */

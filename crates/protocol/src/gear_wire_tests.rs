@@ -70,7 +70,8 @@ fn the_gear_message_carries_the_quest_walked_its_counts_what_is_earned_and_where
     let bytes = quest_gear(&pledged);
     let gear = flatbuffers::root::<messages::FromRoom>(&bytes).expect("a message").gear().expect("the gear");
     assert_eq!((gear.quest(), gear.quest_task(), gear.art()), (2, 3, 1), "the Stormcallers' fourth task, Storm worn");
-    assert_eq!((list(gear.quests_done()), list(gear.arts_earned())), (Some(vec![1, 0, 0, 0, 0]), Some(vec![1, 0, 0])));
+    let first_done = (0..quests).map(|nth| u8::from(nth == 0)).collect();
+    assert_eq!((list(gear.quests_done()), list(gear.arts_earned())), (Some(first_done), Some(vec![1, 0, 0])));
     assert_eq!(list(gear.fragment_choices()), Some(vec![2, 0, 0]));
     pledged.quests.set_task(1, 0);
     let bytes = quest_gear(&pledged);

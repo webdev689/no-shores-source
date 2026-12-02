@@ -11,10 +11,18 @@ import { met, walked } from './quests/questBook.ts';
 
 type Point3 = readonly [number, number, number];
 
-/** What the posts' moments read each frame: the run's layout and its mission, the player's story and feet, and the
- *  foes standing. */
+/** A place a run laid on land has a fight at, as its node names it. */
+export interface LandPlace {
+  readonly name: string;
+  readonly at: readonly [number, number];
+  readonly radius: number;
+}
+
+/** What the posts' moments read each frame: the run's layout under the ground, or a run laid on land's places, and its
+ *  mission, the player's story and feet, and the foes standing. */
 export interface PostsHere {
-  readonly layout: DungeonLayout;
+  readonly layout: DungeonLayout | null;
+  readonly places?: readonly LandPlace[];
   readonly mission: Mission;
   readonly story: QuestState | null | undefined;
   readonly feet: Point3;
@@ -31,14 +39,12 @@ export class PostMoments {
 
   /** The scenes the posts' moments bring on this frame, in order. */
   frame(here: PostsHere): readonly string[] {
-    const { layout, mission, story, feet, foes } = here;
+    const { mission, story, feet, foes } = here;
     const fight = mission.fights.find((each) => atFight(story, each.place));
-    const laid = fight && layout.mission?.fights.find((each) => each.place === fight.place);
-    if (!fight || !laid) return [];
+    const there = fight && thereOf(here, fight.place);
+    if (!fight || !there) return [];
     this.turns = turnsOf(mission);
     const said: string[] = [];
-    const there = (point: Point3) =>
-      blockAt(layout, point) === laid.block && storeyAt(layout, point[2]) === laid.storey;
     if (!this.heard.has(fight.place) && fight.heard && there(feet)) {
       // A post already fighting (a latecomer, a player in ahead) is past its talk.
       const calm = !foes.some((foe) => fighting(foe) && there([foe.view.x, foe.view.y, foe.view.z]));
@@ -84,6 +90,20 @@ function turnsOf(mission: Mission): ReadonlyMap<string, 'last' | 'now'> {
 }
 
 const TURNS = new WeakMap<Mission, ReadonlyMap<string, 'last' | 'now'>>();
+
+/** Whether a point stands at a fight's place: in its block on its storey under the ground, within its reach on land;
+ *  none for a place the run does not lay. */
+export function thereOf(
+  here: Pick<PostsHere, 'layout' | 'places'>,
+  place: string,
+): ((point: Point3) => boolean) | null {
+  const { layout } = here;
+  const laid = layout?.mission?.fights.find((each) => each.place === place);
+  if (layout && laid)
+    return (point) => blockAt(layout, point) === laid.block && storeyAt(layout, point[2]) === laid.storey;
+  const named = here.places?.find((each) => each.name === place);
+  return named ? ([x, y]) => Math.hypot(x - named.at[0], y - named.at[1]) <= named.radius : null;
+}
 
 /** The block (its number in the way's order) a point stands over, -1 for none. */
 function blockAt(layout: DungeonLayout, [x, y]: Point3): number {

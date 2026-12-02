@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import cast from '../../../../content/story/cast.json' with { type: 'json' };
-import story from '../../../../content/story/underDowns.json' with { type: 'json' };
+import story from '../../../../content/story/actOne.json' with { type: 'json' };
 import { standing, state } from '../../network/gearForTests.ts';
 import type { GearAsk } from '../../network/gearMessages.ts';
 import type { QuestState } from '../../network/questMessages.ts';

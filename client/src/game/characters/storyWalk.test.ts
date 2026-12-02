@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { nodeOfRoom } from '../rooms.ts';
-import { beginWalk, endWalk, heardTask, walkOn, walkRoom, walkRun, walking } from './storyWalk.ts';
+import { QUESTS } from '../quests/questBook.ts';
+import { beginWalk, endWalk, heardTask, storyIndex, walkOn, walkRoom, walkRun, walking } from './storyWalk.ts';
 
 test('on a walk of the story each place on its way is its test copy at the task last heard, and nothing else is', () => {
   endWalk();
@@ -34,4 +35,15 @@ test('leaving a place on the walk goes on along the story’s way: Overlook to t
   assert.equal(walkOn('overlook-social', orders), null, 'the story done there: the walk is over');
   endWalk();
   assert.equal(walkOn('overlook-social', wayDown), null, 'off a walk, leaving is leaving');
+});
+
+test('a story lane’s task counts along every story quest’s one after another, as the test copies count it', () => {
+  const place = (id: string) => QUESTS.findIndex((quest) => quest.id === id) + 1;
+  const lane = (quest: number, task: number) => ({ quest, task, counts: [], done: [], choices: [], at: null });
+  const first = place('under-the-downs');
+  const before = QUESTS[first - 1]?.tasks.length ?? 0;
+  assert.equal(storyIndex(lane(first, 3)), 3);
+  assert.equal(storyIndex(lane(place('greyhythe'), 1)), before + 1, 'the way over, after the first story');
+  assert.equal(storyIndex(lane(place('house'), 0)), undefined, 'a road is no story');
+  assert.equal(storyIndex(null), undefined);
 });

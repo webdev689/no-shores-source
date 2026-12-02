@@ -260,6 +260,266 @@
         "who": "kerra",
         "say": "It doesn't say what they're digging for. Get some rest. I'll come find you."
       }
+    ],
+    "kerraHarbour": [
+      {
+        "who": "kerra",
+        "say": "There you are. I've been over Thule's orders all night."
+      },
+      {
+        "who": "kerra",
+        "say": "One harbour comes up twice in them, on the Weirland shore. Greyhythe."
+      }
+    ],
+    "kerraHarbourAsks": [
+      {
+        "who": "kerra",
+        "say": "Whatever comes out of that dig goes to Greyhythe. Crated, sealed, and shipped."
+      },
+      {
+        "who": "kerra",
+        "say": "Greyhythe's ships answer to Thule. I want to know where these go."
+      }
+    ],
+    "kerraCrates": [
+      {
+        "who": "kerra",
+        "say": "Nobody's seen inside one. Nobody who's said, anyway."
+      },
+      {
+        "who": "kerra",
+        "say": "The Tithe count every nail through their hands. These they don't write down."
+      }
+    ],
+    "kerraWayOver": [
+      {
+        "who": "kerra",
+        "say": "Over the Downs. On the Weirland side there's a cut through the chalk."
+      },
+      {
+        "who": "kerra",
+        "say": "It comes out above the harbour. They watch it, so expect company."
+      }
+    ],
+    "kerraCalder": [
+      {
+        "who": "kerra",
+        "say": "A portreeve called Calder. He keeps the harbour's books and the harbour's guns."
+      },
+      {
+        "who": "kerra",
+        "say": "They say he's never once called for help. He's never needed to."
+      }
+    ],
+    "kerraSendsHarbour": [
+      {
+        "who": "kerra",
+        "say": "Follow the crates. See which ship takes them, and where she's bound."
+      },
+      {
+        "who": "kerra",
+        "say": "Don't wait for me. I'll find you when it's done."
+      }
+    ],
+    "downsOver": [
+      {
+        "who": "kerra",
+        "say": "That's the cut. The harbour's on the other side of it."
+      }
+    ],
+    "overClear": [
+      {
+        "who": "kerra",
+        "say": "None of them got away. Go on through, before they're missed."
+      }
+    ],
+    "harbourFirst": [
+      {
+        "who": "kerra",
+        "say": "That's Greyhythe below you. The yard first. Everything that comes through is counted there."
+      }
+    ],
+    "heardTallyYard": [
+      {
+        "who": "guard",
+        "say": "How many's that today?"
+      },
+      {
+        "who": "porter",
+        "say": "Forty-one. Forty-two with the one on the cart."
+      },
+      {
+        "who": "guard",
+        "say": "And none of them in the book."
+      },
+      {
+        "who": "porter",
+        "say": "Portreeve's orders. Count them, don't write them."
+      }
+    ],
+    "tallyYardCalls": [
+      {
+        "who": "guard",
+        "say": "The yard! Someone's in the yard!"
+      }
+    ],
+    "tallyYardWon": [
+      {
+        "who": "kerra",
+        "say": "All those tallies, and the crates on none of them. Keep going."
+      }
+    ],
+    "heardBondedStores": [
+      {
+        "who": "porter",
+        "say": "Mind that one. It's heavier than it looks."
+      },
+      {
+        "who": "guard",
+        "say": "They're all heavier than they look."
+      },
+      {
+        "who": "porter",
+        "say": "Cold, though. Put your hand on the lid."
+      },
+      {
+        "who": "guard",
+        "say": "I'm not putting my hand on anything. Seal it and stack it."
+      }
+    ],
+    "bondedStoresCalls": [
+      {
+        "who": "guard",
+        "say": "Shut the stores! Get the doors shut!"
+      }
+    ],
+    "bondedStoresWon": [
+      {
+        "who": "kerra",
+        "say": "Tithe wax on every one. Leave them. We want to see where they go."
+      }
+    ],
+    "heardCraneWharf": [
+      {
+        "who": "calder",
+        "say": "Easy on that line. One goes in the water, you go after it."
+      },
+      {
+        "who": "porter",
+        "say": "Aye, Portreeve."
+      },
+      {
+        "who": "calder",
+        "say": "Two more loads, then the last from the stores. She sails on the tide."
+      }
+    ],
+    "craneWharfCalls": [
+      {
+        "who": "guard",
+        "say": "On the wharf! Get down here!"
+      }
+    ],
+    "craneWharfWon": [
+      {
+        "who": "kerra",
+        "say": "That was Calder you heard. One more crate is coming out of the stores."
+      },
+      {
+        "who": "kerra",
+        "say": "Follow whoever carries it. Don't get close."
+      }
+    ],
+    "porterSets": [
+      {
+        "who": "porter",
+        "say": "Last one for the Cragmoor run. Mind the seal, he says. As if."
+      }
+    ],
+    "porterAlarm": [
+      {
+        "who": "porter",
+        "say": "Thief! There's a thief on the stores!"
+      },
+      {
+        "who": "guard",
+        "say": "After them!"
+      }
+    ],
+    "porterAboard": [
+      {
+        "who": "calder",
+        "say": "That's the last of it. Stow it below and make ready to cast off."
+      },
+      {
+        "who": "kerra",
+        "say": "Cragmoor. That's Thule's port."
+      },
+      {
+        "who": "kerra",
+        "say": "The battery's guns cover that quay. Take them before you go near the ship."
+      }
+    ],
+    "heardBattery": [
+      {
+        "who": "guard",
+        "say": "Ship's making ready. Run them out?"
+      },
+      {
+        "who": "calder",
+        "say": "Run them out and keep them out. Nothing comes near her until she's clear."
+      }
+    ],
+    "batteryCalls": [
+      {
+        "who": "guard",
+        "say": "Up on the guns! Up!"
+      }
+    ],
+    "batteryReeve": [
+      {
+        "who": "reeve",
+        "say": "You've had your fun. The Portreeve wants you alive, if it's all the same."
+      }
+    ],
+    "batteryWon": [
+      {
+        "who": "kerra",
+        "say": "The guns are quiet. Go. She's casting off."
+      }
+    ],
+    "calderWakes": [
+      {
+        "who": "calder",
+        "say": "No. Stand away, all of you. Nobody else is to touch this one."
+      },
+      {
+        "who": "calder",
+        "say": "You've cost me a tide. Let's see what you cost yourself."
+      }
+    ],
+    "calderAboard": [
+      {
+        "who": "calder",
+        "say": "Enough. Cast off! Cast off!"
+      },
+      {
+        "who": "kerra",
+        "say": "He's aboard. Let him go. Watch where she heads."
+      },
+      {
+        "who": "calder",
+        "say": "Make sail for Cragmoor, and don't spare her!"
+      }
+    ],
+    "kerraAboard": [
+      {
+        "who": "kerra",
+        "say": "Don't look so surprised. Someone had to bring her round."
+      },
+      {
+        "who": "kerra",
+        "say": "I'll take the helm. Get aboard, and we'll follow them."
+      }
     ]
   },
   "talks": {
@@ -286,6 +546,32 @@
           "kind": "carry",
           "say": "What do you want me to do?",
           "scene": "kerraSends",
+          "ends": true
+        }
+      ]
+    },
+    "kerraHarbour": {
+      "ask": "kerraHarbourAsks",
+      "replies": [
+        {
+          "kind": "details",
+          "say": "What's in the crates?",
+          "scene": "kerraCrates"
+        },
+        {
+          "kind": "seek",
+          "say": "How do I get there?",
+          "scene": "kerraWayOver"
+        },
+        {
+          "kind": "seek",
+          "say": "Who runs Greyhythe?",
+          "scene": "kerraCalder"
+        },
+        {
+          "kind": "carry",
+          "say": "I'll go.",
+          "scene": "kerraSendsHarbour",
           "ends": true
         }
       ]
