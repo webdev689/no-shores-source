@@ -12,7 +12,7 @@
 import type { Claimed, Characters as Kept } from './accounts/characters.ts';
 import { guildKey } from './accounts/outpostStores.ts';
 import { weekOf } from '../client/src/game/guild/guildLaw.ts';
-import { NO_WAY_HERE } from './arrival.ts';
+import { NO_WAY_HERE, fillsAmmo } from './arrival.ts';
 import { askedAgain, carriedOf } from './outpostHost.ts';
 import { nodeRoom, runFull } from './roomNames.ts';
 import {
@@ -255,7 +255,8 @@ export class Keeper {
     const own = full === null && claimed.body === null ? this.room.keptApart(player) : null;
     const joined =
       full === null && (own === null || this.room.restoreJoined(player, own.body, claimed.vault ?? own.vault));
-    const given = joined && (body === null || this.room.restoreJoined(player, body, claimed.vault, claimed.from));
+    const fill = fillsAmmo(this.name, claimed.from);
+    const given = joined && (body === null || this.room.restoreJoined(player, body, claimed.vault, claimed.from, fill));
     if (!here() || !given || this.held.has(player) || full !== null) {
       // Gone already, full now, or kept as nothing this room can read: let it go untouched rather than save over it.
       await characters.release(claimed.account, holder, null, null).catch(() => false);

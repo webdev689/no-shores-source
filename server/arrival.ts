@@ -233,6 +233,16 @@ export function cameOutOf(room: string, from: string | null, number: number | st
   return was.dungeon === number || (was.dungeon === null && was.run !== null && number === 0);
 }
 
+/** Whether a kept character arriving in `room` from `from`, the room that held it before (null for none), comes in
+ *  with its ammunition full: in any place but the one it left, unless it goes into a node's dungeon or run by its door
+ *  or back out of it to that node, as a patrol's dungeons, a story mission's cave, an Elite Dungeon's door and a
+ *  guild's Delve Gate are gone into. */
+export function fillsAmmo(room: string, from: string | null): boolean {
+  if (room === from) return false;
+  const [to, was] = [nodeOf(room), nodeOf(from)];
+  return !to || !was || to.id !== was.id || inside(to) === inside(was);
+}
+
 /** A patrol zone's gate crossing to another, named for the node it leads to, at its middle (`bake::crossings_of`). */
 export interface Crossing {
   readonly name: string;

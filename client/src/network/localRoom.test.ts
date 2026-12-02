@@ -14,6 +14,13 @@ const compiled = new WebAssembly.Module(
   }),
 );
 
+test('a character carried into a room in the page, as a passage zone is, comes in with its ammunition full', () => {
+  const room = LocalRoom.open(compiled, course.start, course.blocks, () => undefined);
+  const kept = JSON.parse(room.keptCharacter() ?? 'null') as { ammo: number };
+  assert.ok(room.restore(JSON.stringify({ ...kept, ammo: 360 })), 'given back');
+  assert.equal((JSON.parse(room.keptCharacter() ?? 'null') as { ammo: number }).ammo, 720, 'the whole share');
+});
+
 test('a room in the page is told the world’s minute as it steps, so its day turns at 09:00 UTC while it runs', () => {
   const realNow = Date.now;
   let now = Date.UTC(2026, 10, 21, 8, 59, 0);
