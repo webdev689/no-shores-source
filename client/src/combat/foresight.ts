@@ -25,6 +25,27 @@ export class Foresight {
     return hits.length > 0;
   }
 
+  /** Keeps the hits of `player`'s crack of the Shadow Lashes on `defenders`, foreseen as it lands at room tick
+   *  `tick`, each of `damage` before the gear's power: told as a spell's hit, as the room tells it. */
+  foreseeCrack(defenders: readonly number[], player: number, tick: number, damage: number): void {
+    for (const defender of defenders) {
+      const [kind, how] = [EVENT.hit, HOW.spell];
+      const event = {
+        tick: BigInt(tick),
+        kind,
+        how,
+        striker: player,
+        defender,
+        amount: damage,
+        stroke: 0,
+        crack: true,
+      };
+      this.foreseen.push(event);
+      this.awaited.push({ defender, stroke: 0, tick });
+    }
+    this.foreseen = this.foreseen.slice(-KEPT_MOST);
+  }
+
   /** The room's `event`, marked felt if it is its word on a hit of `player`'s foreseen. */
   felt(event: FightEvent, player: number): FightEvent {
     if (event.kind !== EVENT.hit || event.striker !== player) return event;

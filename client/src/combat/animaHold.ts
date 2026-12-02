@@ -15,11 +15,19 @@ export interface TakesHold {
   readonly ticks: number;
 }
 const lifeTicks = (key: string) => Math.round((arts.arts.find((art) => art.anima.key === key)?.anima.lifeS ?? 0) * 60);
-/** A level's share of how long an Art's spells last, as `game/artLevels.ts` gives it: the lowest below 1, the highest
- *  above the last. */
-export const lastingAt = (level: number): number => {
-  const { lasting } = arts.levels;
-  return lasting[Math.min(lasting.length, Math.max(1, level)) - 1] ?? 1;
+/** A level's share of an Art's spells' harm, and of how long they last, as `game/artLevels.ts` gives them: the
+ *  lowest below 1, the highest above the last. */
+const shareAt = (shares: readonly number[], level: number) =>
+  shares[Math.min(shares.length, Math.max(1, level)) - 1] ?? 1;
+export const powerAt = (level: number): number => shareAt(arts.levels.power, level);
+export const lastingAt = (level: number): number => shareAt(arts.levels.lasting, level);
+/** The level of the Art numbered `art`, by each Art's level as the room last said (1 where unsaid). */
+const levelOf = (levels: readonly number[] | null | undefined, art: number | undefined) =>
+  levels?.[arts.arts.findIndex((each) => each.id === art)] ?? 1;
+/** A crack's harm to each foe it strikes at the Lashes' Art's level `levels` give, before the gear's power. */
+export const crackDamage = (levels: readonly number[] | null | undefined): number => {
+  const lashes = arts.arts.find((art) => art.anima.key === 'shadowLashes');
+  return (lashes?.anima.damage ?? 0) * powerAt(levelOf(levels, lashes?.id));
 };
 export const TAKES_HOLD = new Map<number, TakesHold>([
   [SPELLS.tempest, { status: 'tempest', ticks: lifeTicks('tempest') }],
@@ -52,8 +60,7 @@ export function foreseenHold(
   const takes = TAKES_HOLD.get(spell);
   // An Anima's spell number is its Art's less one, times three, plus one (`SPELLS`).
   if (grounds || !takes || worn !== Math.floor((spell - 1) / 3) + 1 || share < 1) return null;
-  const place = arts.arts.findIndex((art) => art.id === worn);
-  const lasting = lastingAt(levels?.[place] ?? 1);
+  const lasting = lastingAt(levelOf(levels, worn));
   const ticks = Math.round(takes.ticks * lasting);
   return { ...takes, ticks, from: tick + RELEASE_TICKS + 1, cast: sequence, stepped: null, released: false };
 }

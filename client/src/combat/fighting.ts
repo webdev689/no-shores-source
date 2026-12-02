@@ -9,8 +9,17 @@ import type { PublicEvent } from '../network/publicMessages.ts';
 import type { RoomLink, Snapshot } from '../network/roomConnection.ts';
 import type { CombatRules, Fired, Glanced } from '../rules/combatRules.ts';
 import { BODY_FLOATS, type Body, type Controls, type MovementRules, bodyOf } from '../rules/movementRules.ts';
-import { type FighterView, fighterView, glanceFrom, glanceView, intentOf, trimmed } from '../rules/fighters.ts';
-import { type TakesHold, heldBy } from './animaHold.ts';
+import {
+  type Action,
+  type FighterView,
+  fighterView,
+  glanceFrom,
+  glanceView,
+  intentOf,
+  trimmed,
+} from '../rules/fighters.ts';
+import { type TakesHold, crackDamage, crackLands, heldBy } from './animaHold.ts';
+import { crackFoes } from './crackReach.ts';
 import { OwnAnima } from './ownAnima.ts';
 import { ACTION_AT, ARMS_AT, BLOWS_AT, MISSED_PARRY_AT } from '../rules/fighters.ts';
 import type { AbilityState } from './abilityBar.ts';
@@ -393,8 +402,10 @@ export class Fighting {
     const before = this.fighter[BLOWS_AT] ?? 0;
     const drawing = this.fighter[ACTION_AT] === DRAW;
     this.standBreach(asked.tick);
+    const was = this.own?.action;
     const predicted = this.rules.predict(heldBy(this.fighter, asked.holds), intent, this.player, arms, view);
     this.fighter = predicted.fighter;
+    this.foreseeCrack(was, asked.tick);
     asked.fired = predicted.fired;
     asked.foresaw = this.foresight.foresee(predicted.hits, this.player, asked.tick);
     if (predicted.fired) {
@@ -408,6 +419,15 @@ export class Fighting {
     if (swinging) this.struck = this.fighter[ACTION_AT + 1] ?? this.struck;
     this.rested = swinging ? 0 : this.rested + 1;
     return bodyOf(Array.from(this.fighter.subarray(0, BODY_FLOATS)));
+  }
+
+  /** The player's own crack of the Shadow Lashes, if its blow lands this tick (from `was`, the action before it):
+   *  its hits foreseen on each foe in its cone and reach as the page keeps them, felt as the player's own blow. */
+  private foreseeCrack(was: Action | undefined, tick: number): void {
+    const own = this.own;
+    if (!own || !crackLands(was, own.action, own.statuses?.lashes)) return;
+    const struck = crackFoes(this, [own.x, own.y, own.z], own.aim);
+    this.foresight.foreseeCrack(struck, this.player, tick, crackDamage(this.link.artLevels));
   }
 
   /** In a Breach's run, the blocks the room stands at `tick` (its seals open and its slabs in their cycle) made the

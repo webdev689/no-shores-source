@@ -79,9 +79,9 @@ export const cameFrom = (event: FightEvent): number =>
 
 /** Whether a blow is no weapon's own swing or shot on its foe: a shot, a blow that lands as a spell's, or an Atheric's
  *  bite back on a block, which flashes on the foe bitten but neither kicks the view, holds the fight nor flares the
- *  arc. */
+ *  arc. The player's own crack foreseen is felt as their own blow. */
 export const notABlow = (event: FightEvent): boolean =>
-  event.how === HOW.shot || event.how === HOW.bite || landsAsSpell(event);
+  !event.crack && (event.how === HOW.shot || event.how === HOW.bite || landsAsSpell(event));
 
 /** The element a blow burns in where it lands: a spell's in its caster's Art's, an Atheric's leap or burst in its
  *  perk's own, the player's own blow or shot in their weapon's glow as their page shows it, and any other in what the

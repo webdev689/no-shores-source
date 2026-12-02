@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { SPELLS } from '../network/artMessages.ts';
 import { swordsman } from './animaRoomForTests.ts';
+import { HOW } from './cues.ts';
 
 const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
 const compiled = new WebAssembly.Module(
@@ -11,7 +12,7 @@ const compiled = new WebAssembly.Module(
   }),
 );
 
-/** The weapon hits the page foresees for a sword swung `after` ticks after the Anima `spell` is cast (none cast at
+/** The weapon's hits the page foresees for a sword swung `after` ticks after the Anima `spell` is cast (none cast at
  *  null), over the next two seconds. */
 function foreseenAfterCasting(art: number, spell: number | null, after: number): number {
   const { fighting, tick } = swordsman(compiled, art);
@@ -22,7 +23,8 @@ function foreseenAfterCasting(art: number, spell: number | null, after: number):
   tick({ swing: true, swingPressed: true });
   let foreseen = 0;
   for (let count = 0; count < 120; count += 1) {
-    foreseen += fighting.takeForeseen().length;
+    // The weapon's hits alone: a crack's is foreseen as a spell's (`crackFelt.test.ts`).
+    foreseen += fighting.takeForeseen().filter((event) => event.how === HOW.swing).length;
     tick();
   }
   return foreseen;

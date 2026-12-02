@@ -10,7 +10,7 @@ import type { FightEvent } from '../network/messages.ts';
 import { Glides } from '../player/glide.ts';
 import type { Statuses } from '../rules/fighters.ts';
 import { type ForgePoints, shownHands } from '../player/forgeHands.ts';
-import { LASH_HALF_CONE, LASH_REACH_M, crackOf, cracking } from '../player/animaPoses.ts';
+import { crackOf, cracking } from '../player/animaPoses.ts';
 import type { DrawnFigure } from './attackFeel.ts';
 import { seenFighter } from './seenFighters.ts';
 import { AnimaMoments, type AnimaScreen, QUIET, animaOf } from './animaMoment.ts';
@@ -42,13 +42,8 @@ import {
   onBody,
 } from './spellPlaces.ts';
 import { GLINTS, Laid, STAR, billboard } from './spellPixels.ts';
+import { crackOff } from './crackReach.ts';
 
-/** A Breach's bell and its Watchers, by their foe numbers (foes' `roster.rs` BELL and IDOL): the room's spells pass
- *  them by (`arts_pass_by`). */
-export const BREACH_BELL = 46;
-export const BREACH_WATCHER = 41;
-/** How far up or down a lash's crack reaches a foe (metres), as the room's spells do (`SPELL_HEIGHT`). */
-const CRACK_HEIGHT_M = 2;
 /** The sparks a Charged foe throws a second. */
 const CRACKLE_SPARKS = 24;
 /** Past this long with no new snapshot (seconds), the room's word has stopped (the link lost, or sent away): its
@@ -173,28 +168,11 @@ function playersOf(
 function crackStrikes(fight: Fighting, caster: SeenPlayer, foes: readonly SeenFoe[]): number | null {
   let struck: number | null = null;
   let nearest = Infinity;
-  const ring = fight.bossRing;
-  const inRing = (x: number, y: number) => !!ring && Math.hypot(x - ring[0], y - ring[1]) <= ring[2];
   for (const foe of foes) {
-    const [east, south] = [foe.feet[0] - caster.feet[0], foe.feet[1] - caster.feet[1]];
-    const kept = fight.foes.get(foe.id);
-    const view = kept?.view;
-    const across = Math.hypot(east, south) > LASH_REACH_M || Math.abs(foe.feet[2] - caster.feet[2]) > CRACK_HEIGHT_M;
-    if (across || !kept || !view || view.side !== 'foes' || view.action.kind === 'dead') continue;
-    // Those the room's spells pass by: a deck's crew who gave up, a Breach's bells and Watchers, and any across a
-    // boss's ring from the caster.
-    const passed = fight.inBreach && (kept.type === BREACH_BELL || kept.type === BREACH_WATCHER);
-    if (
-      passed ||
-      fight.spared.has(foe.id) ||
-      inRing(foe.feet[0], foe.feet[1]) !== inRing(caster.feet[0], caster.feet[1])
-    )
-      continue;
-    const turn = Math.atan2(east, -south) - caster.aim;
-    const off = Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn)));
+    const off = crackOff(fight, caster.feet, caster.aim, foe.id, foe.feet);
     // The room meets its foes by number and keeps the first of two alike.
-    const nearer = off < nearest || (off === nearest && struck !== null && foe.id < struck);
-    if (off <= LASH_HALF_CONE && nearer) [struck, nearest] = [foe.id, off];
+    const nearer = off !== null && (off < nearest || (off === nearest && struck !== null && foe.id < struck));
+    if (off !== null && nearer) [struck, nearest] = [foe.id, off];
   }
   return struck;
 }

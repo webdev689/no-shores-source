@@ -23,7 +23,8 @@ import {
   stopsOf,
   withSpells,
 } from './spellRig.ts';
-import { BREACH_BELL, BREACH_WATCHER, SpellLooks, castLookOf, elementOfArt, hastedIn, veiledIn } from './spellLooks.ts';
+import { SpellLooks, castLookOf, elementOfArt, hastedIn, veiledIn } from './spellLooks.ts';
+import { BREACH_BELL, BREACH_WATCHER } from './crackReach.ts';
 import { facesLeft, lashEnd, lashed, onBody } from './spellPlaces.ts';
 import { CRACK_KEYS, CRACK_TICKS, GRIP_REST, HOVER_M, LASH_REACH_M, gripAt, inWorld } from '../player/animaPoses.ts';
 import { PX_PER_M } from '../player/figures.ts';

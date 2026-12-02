@@ -8,6 +8,7 @@ import { LocalRoom } from '../network/localRoom.ts';
 import type { Snapshot } from '../network/roomConnection.ts';
 import { startCombatRules } from '../rules/combatRules.ts';
 import type { Body, Controls, MovementRules } from '../rules/movementRules.ts';
+import { HOW } from './cues.ts';
 import { type FightButtons, Fighting } from './fighting.ts';
 
 const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
@@ -58,7 +59,8 @@ function foreseenSwingingBeforeTheLashesEnd(before: number): number {
   tick({ swing: true, swingPressed: true });
   let foreseen = 0;
   for (let count = 0; count < 60; count += 1) {
-    foreseen += fighting.takeForeseen().length;
+    // The weapon's hits alone: the crack's own are foreseen as a spell's (`crackFelt.test.ts`).
+    foreseen += fighting.takeForeseen().filter((event) => event.how === HOW.swing).length;
     tick();
   }
   return foreseen;
