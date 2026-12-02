@@ -506,10 +506,9 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   the quest guide pointing at a foe still arriving; the scripted pair in the door test loses the heroic raid's last
   wave, pinned as it is.
 - **The welcome's live pictures**: the header's 400 Aurem after the stranger's gift, the tracker's first task, a
-  starter piece bought at the Weaponsmith and the Character page with it worn. A local room runs (`npm run server`),
-  but under `tools/claude-toolkit/webgpu-shot.cjs` the game's worker opens no socket to it (the driver rewrites the
-  worker's script); the `/editor/` page, which has no game worker, reaches it. Fix the driver, then picture them
-  (`?arrival=1` begins at the arrival under `npm run dev`; `__qaGame` is lent in a live room too). Also unpictured:
+  starter piece bought at the Weaponsmith and the Character page with it worn. The picture driver reaches a local
+  room and accounts now ([[Toolkit]], Live pictures): picture them (`?arrival=1` begins at the arrival under
+  `npm run dev`; `__qaGame` is lent in a live room too). Also unpictured:
   the wreck's ability bar just after the engulfing, the shore and the deep in plain clothes (the shore's taking of her
   hand does not advance headless), and the Mount flyout at 960x540.
 - **Pictures**: a picture plan cannot set the weather (observation 201): a dev hook lending the sky would fix it. The
