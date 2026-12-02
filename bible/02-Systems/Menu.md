@@ -165,7 +165,7 @@ never while a press is held. Each press is an ask the room answers.
   stand to its left, under the worn Art's diamond, the armour to its right, each slot its item's picture with its names,
   the worn Art's diamond first, then the Weapons heading ([[The Weapons Heading Stands Under the Art]]) level with the
   Armour heading across, under the Mount slot, in the Art's row, so each row stands level with the armour's across from
-  it; under the Ranged slot's, the ammunition left of its capacity ("Ammo 9 of 12"), or "No ammo" in the loss colour,
+  it; under the Ranged slot's, the ammunition left of its capacity ("Ammo 9 of 10"), or "No ammo" in the loss colour,
   at 22 where the menu is wide. A kind is named as the screens name it: Sword & Shield, Double Daggers, Great Axe. A
   slot's card shows as the pointer moves over it or the keys bring the focus to it; a click opens its flyout of the nine
   it may carry, toward the figure, upward from each side's two lowest slots, moved back inside the screen wherever it
@@ -212,9 +212,13 @@ never while a press is held. Each press is an ask the room answers.
   against a bone bar on a faint track, its value beside it (`statBars.ts`), a page's bar 10 px tall (14 at the larger
   words) and a card's 6 (8). The numbers are the room's own, asked of its rules through the combat rules' WebAssembly
   once the game has them (`setItemRules`, `itemStats.ts`; [[Gear]], "Stats"), each trait the item gives trimming them: a
-  Melee weapon's Damage, Speed, Reach, Grace (what a blow takes of a foe's) and, where a trait gives one, Mend on hit
-  (what a blow it lands mends of the wielder's), a count with no bar; a Ranged one's Damage, Aimed, Fire rate, Grace,
-  Pace aiming and Ammo, a count with no bar; a weapon that moves the body while it is drawn (its finish, Heavy Head's
+  Melee weapon's Damage, Speed (the seconds a swing takes), Reach (the weapon's own), Mitigation (the share of a blow
+  its raised guard stops), Grace (what a blow takes of a foe's) and, where a trait gives one, Mend on hit (what a blow
+  it lands mends of the wielder's), a count with no bar; a Ranged one's Damage (its aimed shot), Range (how far its
+  shot strikes whole), Ammo, a count with no bar, Reload (the seconds from one shot to the next, a pair of pistolets'
+  once both have fired), Quick shot, Grace and Pace aiming, each by its number alone, no tier's word shown
+  ([[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]), a time's bar growing as it quickens and the
+  shorter time beside another the better; a weapon that moves the body while it is drawn (its finish, Heavy Head's
   slower mending), or one set beside it that does, Grace back, Dodge mend and Grace held, each it moves, after them;
   an armour piece's or the cloak's Grace back (a second, resting), Dodge mend (a perfect dodge's), Grace held and
   Healing, more better on every row ([[The Inspect Panel's Hints Are Plain Verbs, and Impact Is Damage]]). Nothing

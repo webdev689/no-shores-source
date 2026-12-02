@@ -52,13 +52,26 @@ const HANDLING: Readonly<Record<WeaponKind, number>> = {
 const BOTH_HANDS: ReadonlySet<WeaponKind> = new Set(['staff', 'warhammer', 'axe', 'bow']);
 export const takesBothHands = (kind: WeaponKind): boolean => BOTH_HANDS.has(kind);
 
+const STRIKE_FRAMES = 5;
+/** A player's lone loadout's swing, start to end, by its Speed tier (`combat::tiers::SWING`): a fight's own pace
+ *  times every swing in one, so this times only a swing drawn with no fight under way. */
+const LOADOUT_SWING: Partial<Readonly<Record<WeaponKind, number>>> = {
+  sword: 0.75,
+  mace: 0.9,
+  flail: 0.6,
+  axe: 0.9,
+  warhammer: 0.9,
+  staff: 0.6,
+};
+
 /** The seconds one strike frame of `kind` lasts. */
 export function swingFrameSeconds(kind: WeaponKind): number {
+  const loadout = LOADOUT_SWING[kind];
+  if (loadout !== undefined) return loadout / STRIKE_FRAMES;
   const frame = SWING_BASE_FRAME * HANDLING[kind] * (BOTH_HANDS.has(kind) ? TWO_HANDED : 1);
   return Math.min(SWING_FRAME_MAX, Math.max(SWING_FRAME_MIN, frame)) * SWING_PACE;
 }
 
-const STRIKE_FRAMES = 5;
 /** The strike frame a blow lands on. */
 export const HIT_FRAME = 2;
 /** How fast a strike's frames run, faster than DFO's: the frames before the blow in the last three quarters of the

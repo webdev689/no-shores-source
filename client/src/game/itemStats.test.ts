@@ -59,18 +59,24 @@ test('an item gives its intrinsic and each column’s chosen node, bought; a nod
   assert.deepEqual(givenTraits(gullwing), ['storm_gull'], 'an Atheric always gives its intrinsic');
 });
 
-test("a weapon's bars name what it does in a fight, a bow's with its ammunition, armour's what a body keeps", () => {
+test("a weapon's bars lead with its four stats, then what else it does; armour's what a body keeps", () => {
   const labels = (shown: ReturnType<typeof sheetOf>) => shown?.rows.map((row) => row.label);
-  assert.deepEqual(labels(sheetOf(sword(0))), ['Damage', 'Speed', 'Reach', 'Grace', 'Mend on hit']);
+  assert.deepEqual(labels(sheetOf(sword(0))), ['Damage', 'Speed', 'Reach', 'Mitigation', 'Grace', 'Mend on hit']);
   assert.deepEqual(
     labels(sheetOf(item({ kind: kind('sword') }))),
-    ['Damage', 'Speed', 'Reach', 'Grace'],
+    ['Damage', 'Speed', 'Reach', 'Mitigation', 'Grace'],
     'none mended',
   );
   const bow = sheetOf(item({ kind: kind('bow') }));
-  assert.deepEqual(labels(bow), ['Damage', 'Aimed', 'Fire rate', 'Grace', 'Pace aiming', 'Ammo']);
-  const ammo = bow?.rows.at(-1);
+  assert.deepEqual(labels(bow), ['Damage', 'Range', 'Ammo', 'Reload', 'Quick shot', 'Grace', 'Pace aiming']);
+  const ammo = bow?.rows.find((row) => row.label === 'Ammo');
   assert.ok(ammo && !ammo.bar && ammo.said === '30', "its ammunition a count, as Destiny's magazine, no bar");
+  const hammer = sheetOf(item({ kind: kind('warhammer') }))?.rows ?? [];
+  assert.deepEqual(
+    hammer.slice(0, 4).map((row) => row.said),
+    ['36', '0.90 s', '2.6 m', '67%'],
+    'its numbers alone: no tier is shown in the game',
+  );
   assert.deepEqual(labels(sheetOf(item({ kind: kind('head') }))), [
     'Grace back',
     'Dodge mend',
@@ -181,5 +187,41 @@ test("a weapon's sheet holds its rows alone, with no box under them saying how i
   for (const name of ['sword', 'sword_and_shield', 'greatsword', 'double_pistolet', 'thunderlock', 'bow']) {
     const sheet = sheetOf(item({ kind: kind(name) }));
     assert.deepEqual(Object.keys(sheet ?? {}), ['rows'], name);
+  }
+});
+
+test("each weapon's stats read as the owner approved them: a shot's aimed damage, swings and reloads in seconds", () => {
+  const row = (name: string, label: string) =>
+    sheetOf(item({ kind: kind(name) }))?.rows.find((each) => each.label === label);
+  const said = (name: string, label: string) => row(name, label)?.said;
+  assert.equal(said('sword', 'Speed'), '0.75 s');
+  assert.equal(said('warhammer', 'Speed'), '0.90 s');
+  assert.equal(said('bow', 'Damage'), '36', 'a ranged Damage tier is its aimed shot');
+  assert.equal(said('bow', 'Quick shot'), '18', 'its quick shot half of it, beneath');
+  assert.equal(said('crossbow', 'Damage'), '46');
+  assert.equal(said('pistolet', 'Damage'), '54');
+  assert.equal(said('double_pistolet', 'Damage'), '30');
+  assert.equal(said('bow', 'Reload'), '1.8 s');
+  assert.equal(said('double_pistolet', 'Reload'), '1.8 s', 'its reload once both have fired');
+  assert.equal(said('pistolet', 'Reload'), '1.2 s');
+  assert.equal(said('thunderlock', 'Reload'), '2.4 s');
+  const share = (name: string, label: string) => row(name, label)?.share ?? 0;
+  assert.ok(share('pistolet', 'Reload') > share('bow', 'Reload'), 'a quicker reload, a longer bar');
+  assert.ok(share('flail', 'Speed') > share('sword', 'Speed'), 'a quicker swing, a longer bar');
+  const quicker = sheetOf(item({ kind: kind('flail') }), statsOf(kind('sword'), []));
+  const speed = quicker?.rows.find((each) => each.label === 'Speed');
+  assert.equal(speed?.change, '−0.15', 'beside a sword, its swing 0.15 s shorter');
+  const slower = sheetOf(item({ kind: kind('warhammer') }), statsOf(kind('flail'), []));
+  assert.equal(slower?.rows.find((each) => each.label === 'Speed')?.change, '+0.3', 'a time changes by no zero more');
+});
+
+test("no stat's row shows a tier's word, on a card or a page", () => {
+  const words = ['Low', 'Balanced', 'High', 'Very High'];
+  for (const name of ['warhammer', 'sword_and_shield', 'double_daggers', 'bow', 'pistolet', 'double_pistolet']) {
+    const rows = sheetOf(item({ kind: kind(name) }))?.rows ?? [];
+    for (const wide of [false, true]) {
+      const shown = JSON.stringify(rows.map((each) => statRowNode(each, 1, wide)));
+      for (const word of words) assert.ok(!shown.includes(`"${word}`), `${name}: "${word}" shown`);
+    }
   }
 });

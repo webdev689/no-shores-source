@@ -66,7 +66,7 @@ pub(crate) fn stroke(chain: Chain, asked: Stroke, fighter: &Fighter, view: &[(Fi
     let last = chain.last.filter(|_| chain.rested < CHAIN_RESTS);
     let target = fighter.target.and_then(|target| view.iter().find(|(id, _)| *id == target));
     let apart = target.map(|(_, them)| libm::hypot(them.body.x - fighter.body.x, them.body.y - fighter.body.y));
-    let reach = |stroke| stroke_reach(fighter.arms.melee, stroke, true);
+    let reach = |stroke| stroke_reach(fighter.arms, stroke, true);
     let choice = |slack: f64| chained(last, &reaching(apart.map(|apart| apart + slack), reach));
     if [choice(-EDGE_M), choice(EDGE_M)].contains(&asked) { asked } else { choice(0.0) }
 }

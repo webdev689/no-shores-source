@@ -26,3 +26,6 @@ The owner's answer to the proposals Claude made on the open points
   [[Stamina and Poise Become Grace, After Sekiro's Posture]].)
 
 How each is built is Claude's, in [[The Balance and Economy Pass as Claude Shapes It]].
+
+Replaced in part by [[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]: a player's pair swings and
+strikes by its loadout's tiers alone.

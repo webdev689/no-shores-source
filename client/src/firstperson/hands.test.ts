@@ -106,7 +106,8 @@ test("a crossbow's bolt leaves on its second frame and its shot is reported to i
   assert.deepEqual(struck, ['right:loose']);
   hands.update(0.05, none, plan, still);
   assert.deepEqual(hands.swing && [hands.swing.reload, hands.swing.progress > 0], [true, true]);
-  run(hands, plan, 20, 0.05, none);
+  // Its Low Reload speed: a bolt every 2.4 s, the frames' second and a 1.4 s reload.
+  run(hands, plan, 40, 0.05, none);
   assert.equal(hands.swing, null);
 });
 
