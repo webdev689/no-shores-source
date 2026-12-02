@@ -4,7 +4,7 @@
 // parchment that its ink pass lays down with the ink, so the gauntlets holding the map cover them as they cover the
 // parchment.
 import { FACE, INK, paintKey, type SeaMark } from './mapKey.ts';
-import { PHONE } from '../player/phone.ts';
+import { LEGEND_PLAYED } from './mapLegend.ts';
 import { FILLS } from '../plus/tones.ts';
 import type { Point2 } from '../overworld/ground.ts';
 import {
@@ -209,7 +209,7 @@ function paintArched(painter: Painter, text: string, spread: number): void {
   const length = archedLength(text, painter.measureText(text).width, spread);
   const { radius, rise } = archOf(length);
   painter.textAlign = 'center';
-  painter.fillStyle = PHONE.on ? SEA_NAME_PHONE : SEA_NAME;
+  painter.fillStyle = LEGEND_PLAYED.byPhone ? SEA_NAME_PHONE : SEA_NAME;
   let along = -length / 2;
   letters.forEach((one, index) => {
     const width = widths[index] ?? 0;

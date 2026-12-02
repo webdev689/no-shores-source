@@ -20,7 +20,7 @@ import {
   SEA_NAME_PHONE,
 } from './mapLetters.ts';
 import { levelColour } from './watersWash.ts';
-import { PHONE } from '../player/phone.ts';
+import { LEGEND_PLAYED } from './mapLegend.ts';
 
 /** A 2D context that records what is painted, each word 6 pixels a letter wide. */
 function recorder() {
@@ -296,14 +296,14 @@ test("on a phone a sea's name is less thinned, reaching 3:1 against the parchmen
       .join('')}`;
   };
   assert.ok(contrast(composed(Number(SEA_NAME_PHONE.match(/([\d.]+)\)$/)?.[1])), PARCHMENT) >= 3);
-  const was = PHONE.on;
-  PHONE.on = true;
+  const was = LEGEND_PLAYED.byPhone;
+  LEGEND_PLAYED.byPhone = true;
   try {
     const { painter, calls } = recorder();
     paintLettering(painter, { width: 800, height: 500 }, { x: 20, y: 18 }, 2, LETTERING);
     assert.ok(calls.some((call) => call.name === 'fillText' && call.fillStyle === SEA_NAME_PHONE));
     assert.equal(seaLetters(calls), '', "none in the computer's thinner ink");
   } finally {
-    PHONE.on = was;
+    LEGEND_PLAYED.byPhone = was;
   }
 });
