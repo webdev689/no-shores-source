@@ -141,5 +141,13 @@ export const toward = (from: Point, to: Point, share: number): Point => [
 /** Whether a lasting spell blinks off this frame: in its last stretch, every other step of four frames. */
 export const blinking = (frame: Frame, spell: KeptSpell) =>
   spell.life >= 4 * ENDING_TICKS && spell.life - spell.age < ENDING_TICKS && Math.floor(frame.clock * 15) % 2 === 1;
+/** Through the player's own eyes a crack's star and sparks and a kill's stars within this far (metres) are drawn small
+ *  and thin, as an Anima's release holds its sparks back near the eye. */
+export const NEAR_SMALL_M = 6;
+/** An Anima winds down over its last 2 s (ticks), as the bar's and the buff row's pulse warns. */
+export const WINDING_TICKS = 120;
+/** How far `spell` has wound down: 0 until its last `WINDING_TICKS`, 1 as it ends. */
+export const windingOf = (spell: KeptSpell) =>
+  spell.life > WINDING_TICKS ? Math.max(0, Math.min(1, 1 - (spell.life - spell.age) / WINDING_TICKS)) : 0;
 /** The player who cast `spell`, as the frame sees them. */
 export const casterOf = (frame: Frame, spell: KeptSpell) => frame.players.find((player) => player.id === spell.caster);

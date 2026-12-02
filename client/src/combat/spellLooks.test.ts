@@ -332,7 +332,7 @@ test("the player's own Anima takes their screen as it is released: an edge frame
   assert.ok(looks.screen.edge > 0 && looks.screen.edge <= 0.25, 'a faint frame, never a flash');
   assert.ok(looks.screen.push > 0 && looks.screen.push <= 0.05);
   for (let frame = 1; frame <= 20; frame++) looks.marks(fight, EYE, 0, 1 + frame * TICK);
-  assert.deepEqual(looks.screen, { look: 0, edge: 0, push: 0 }, 'a third of a second on, quiet');
+  assert.deepEqual(looks.screen, { look: 0, edge: 0, push: 0, shake: 0 }, 'a third of a second on, quiet');
 });
 
 test("an Anima come upon after its cast has no moment; another player's takes no screen", () => {

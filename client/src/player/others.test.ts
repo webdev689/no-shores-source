@@ -4,7 +4,7 @@ import type { SeenPlayer } from '../network/messages.ts';
 import { ACTION_AT, STATUS_FLOATS, UNTRIMMED_FLOATS } from '../rules/fighters.ts';
 import type { Body } from '../rules/movementRules.ts';
 import type { Cards } from './cards.ts';
-import { plainDress } from './dressing.ts';
+import { figureOf, plainDress } from './dressing.ts';
 import type { Placed } from './figures.ts';
 import { OtherPlayers, dressNow, moveOf, ridersOf, showOther } from './others.ts';
 
@@ -184,4 +184,20 @@ test('another player an Anima holds has their weapon put away, and aloft faces t
   assert.equal(placed.facing, 1.5, 'aloft, as the rules face their body: along the aim');
   showOther(placed, { ...seen, fighter: holding(7) } as unknown as SeenPlayer, () => true);
   assert.equal(placed.facing, 0.2, 'on foot, as their own screen faced');
+});
+
+test('while Tempest or the Lashes are out the worn weapons are not drawn on the figure, and come back as it ends', () => {
+  const worn = plainDress('human', 0.6);
+  const holding = (status: number) =>
+    Object.assign(new Float64Array(UNTRIMMED_FLOATS), { [UNTRIMMED_FLOATS - STATUS_FLOATS + status]: 300 });
+  const layers = { body: ['idle'], sword_iron: ['idle'], sheath_sword: ['idle'], scabbard_sword: ['idle'] };
+  const gear = (fighter: Float64Array | null, anim = 'idle') =>
+    figureOf(dressNow(worn, fighter, anim), layers, anim).gear;
+  assert.ok(gear(null).includes('sheath_sword'), 'at the hip on foot');
+  assert.ok(!gear(holding(6)).some((layer) => /sword/.test(layer)), 'aloft: none');
+  assert.ok(!gear(holding(7)).some((layer) => /sword/.test(layer)), 'holding the Lashes: none');
+  assert.ok(gear(new Float64Array(UNTRIMMED_FLOATS)).includes('sheath_sword'), 'back as it ends');
+  // A page that sent its dress while the Anima held is drawn armed again once the room's snapshot says it ended.
+  const sent = dressNow(worn, holding(6));
+  assert.ok(figureOf(dressNow(sent, null), layers, 'idle').gear.includes('sheath_sword'));
 });

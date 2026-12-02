@@ -60,17 +60,23 @@ export function showOther(placed: Placed, seen: SeenPlayer, draws: (anim: string
   Object.assign(placed, { x, y, z, ...look });
 }
 
+/** `dress` with its worn weapons left off the figure while `bare` (Tempest or the Lashes hold the hands), and drawn
+ *  on it again after. */
+export const bareOf = (dress: Dress, bare: boolean): Dress =>
+  bare === !!dress.outfit.bare ? dress : { ...dress, outfit: { ...dress.outfit, bare } };
+
 /** Another player's dress as their figure wears it now: the weapon put away while the room's snapshot shows them
  *  drinking, riding (`anim`, a horse's move), whistling, or held by an Anima (in its move, or Tempest or the Lashes on
- *  them), at once, though the dress their page sends, at most once a second, says so only later; nothing draws a
- *  weapon from the saddle. */
+ *  them, which leave the worn weapons off the figure too), at once, though the dress their page sends, at most once a
+ *  second, says so only later; nothing draws a weapon from the saddle. */
 export function dressNow(dress: Dress, fighter: ArrayLike<number> | null, anim = ''): Dress {
   const known = fighter !== null && fighter.length > 0;
   const drinking = known && glanceView(glanceFrom(fighter)).action.kind === 'drink';
   const statuses = known ? statusesOf(fighter) : null;
-  const held = ANIMA_MOVES.has(anim) || (statuses !== null && (statuses.tempest > 0 || statuses.lashes > 0));
-  const away = drinking || held || anim.startsWith('horse') || anim === 'whistle';
-  return away && dress.outfit.drawn ? { ...dress, outfit: { ...dress.outfit, drawn: false } } : dress;
+  const holding = statuses !== null && (statuses.tempest > 0 || statuses.lashes > 0);
+  const away = drinking || holding || ANIMA_MOVES.has(anim) || anim.startsWith('horse') || anim === 'whistle';
+  const shown = bareOf(dress, holding);
+  return away && shown.outfit.drawn ? { ...shown, outfit: { ...shown.outfit, drawn: false } } : shown;
 }
 
 /** Every other player in a room as their figures: each in their own dress, standing where the room last saw them, and

@@ -2,7 +2,8 @@ import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { SPELLS } from '../network/artMessages.ts';
 import type { Action, FighterView, Statuses } from '../rules/fighters.ts';
-import { animaDoing, animaHolds, animaMovesOf, castMoveOf, fpAnimaOf, fpWarmingOf } from './animaShown.ts';
+import { animaDoing, animaHolds, animaMovesOf, castMoveOf, castShown, fpAnimaOf, fpWarmingOf } from './animaShown.ts';
+import { CAST_SECONDS } from './player.ts';
 import { type Doing, shownMove } from './playerMoves.ts';
 
 const NONE: Statuses = {
@@ -62,6 +63,26 @@ const doing: Doing = {
 const frames = () => 4;
 const drawsAll = (_anim: string) => true;
 const drawsNone = (anim: string) => !['hover', 'suncall', 'lashr', 'lashl'].includes(anim);
+
+test("an Anima's cast holds the figure's pose 4 frames as it is released, then plays on to its end", () => {
+  // The room releases an Anima 18 ticks into its charge: 0.3 s of the cast's half second.
+  const release = 0.3 / CAST_SECONDS;
+  const frame = 1 / 60 / CAST_SECONDS;
+  for (const spell of [SPELLS.tempest, SPELLS.sunwell, SPELLS.shadowLashes]) {
+    const move = castMoveOf(spell);
+    assert.equal(castShown(move, release / 2), release / 2, 'as it charges, as it was');
+    for (let held = 0; held < 4; held++)
+      assert.ok(Math.abs(castShown(move, release + held * frame) - release) < 1e-9, `held on frame ${held}`);
+    assert.ok(castShown(move, release + 5 * frame) > release, 'and on after');
+    assert.ok(Math.abs(castShown(move, 1 - 1e-9) - 1) < 1e-6, 'to its end');
+  }
+  const plain = castMoveOf(SPELLS.quicken);
+  assert.equal(castShown(plain, release + frame), release + frame, 'any other cast plays as it was');
+  // The figure's own move through the release: the forge's call held on its frame there.
+  const shown = (share: number) =>
+    shownMove({ ...doing, cast: share, castMove: castMoveOf(SPELLS.sunwell) }, () => 9, drawsAll).frame;
+  assert.equal(shown(release + 3 * frame), shown(release), 'the figure holds its pose');
+});
 
 test('each Anima casts with its own move, every other spell the cast', () => {
   assert.equal(castMoveOf(SPELLS.tempest), 'hover');

@@ -1,13 +1,13 @@
 // The first person under an Anima, from the forge's own first-person pictures. Aloft in a Tempest, the right casting
-// hand alone is held up and aimed, Storm's light round it: loosed as each orb leaves it, gathering, then gathered, on
-// the orbs' beat. Calling down the sun, both casting hands rise into the fire pouring down onto them, hold there and
-// lower. Holding the Shadow Lashes, both fists stand up glowing in dusk; through a crack its hand's fist is thrown up
-// and brought down in its own third of the view, the other lowered a little, and the lashes are drawn from each fist
-// out into the world
-// (`combat/animaDrawers.ts`), so each fist says where it lies on the screen.
+// hand alone is held low in the right of the view and aimed, Storm's light round it: loosed as each orb leaves it,
+// gathering, then gathered, on the orbs' beat. Calling down the sun, both casting hands rise into the fire pouring down
+// onto them, hold there and lower. Holding the Shadow Lashes, both fists stand up glowing in dusk; through a crack its
+// hand's fist is thrown up and brought down in its own third of the view, the other lowered a little, and the lashes
+// are drawn from each fist out into the world (`combat/animaDrawers.ts`), so each fist says where it lies on the
+// screen.
 import { type FrameSource, type Wielded, type Worn, castPicture, weaponPicture } from './fpFrames.ts';
 import { CAST_SEQUENCE, CAST_STEP, atOwnPlace, castPlace } from './fpPlaces.ts';
-import { DESIGN_WIDTH } from './fpMotion.ts';
+import { DESIGN_HEIGHT, DESIGN_WIDTH } from './fpMotion.ts';
 import type { Hand } from './handsLaw.ts';
 import type { Picture } from './fpFrames.ts';
 import type { ScreenQuad } from './firstPersonView.ts';
@@ -58,6 +58,22 @@ export function castSteps(calling: boolean | undefined): {
   return calling ? { records: CALL_SEQUENCE, step: CALL_STEP } : { records: CAST_SEQUENCE, step: CAST_STEP };
 }
 
+/** Aloft, the aimed hand stands this far past the view's right edge (design pixels), whatever its record, and its top
+ *  no higher than this far under the crosshair at the view's middle, so the centre stays clear for aiming. */
+const ALOFT_RIGHT = 32;
+const ALOFT_CLEAR = 34;
+
+/** The aimed hand placed aloft: sized as a casting hand is, lower and further right, its top well under the crosshair
+ *  and its edge in the same place through the beat. */
+function aloftPlace(record: number, element: string) {
+  const cast = castPlace(record, element, true);
+  return (picture: Picture) => {
+    const placed = cast(picture);
+    const x = DESIGN_WIDTH - placed.width + ALOFT_RIGHT;
+    return { ...placed, x, y: Math.max(placed.y, DESIGN_HEIGHT / 2 + ALOFT_CLEAR) };
+  };
+}
+
 /** The aimed hand's record through an orb's beat: loosed as the orb leaves, gathering, then gathered. */
 export const hoverRecord = (share: number): number => (share < 0.12 ? 5 : share < 0.6 ? 3 : 4);
 
@@ -94,7 +110,7 @@ export function animaWanted(
       {
         key: `cast|${element}|${glow}|${record}|${worn.hands}`,
         ask: () => castPicture(source, element, record, worn.hands, glow),
-        place: castPlace(record, element, true),
+        place: aloftPlace(record, element),
         hand: 'right',
         knuckle: PALMS[record] ?? PALMS[3],
       },

@@ -345,7 +345,17 @@ export class SpellLooks {
     this.statuses(fight, frame, jobs);
     this.heals.frame(frame, jobs, motionReduced());
     const ownSeen = players.find((player) => player.id === fight.player);
-    this.anima.frame(frame, fight.castSent, ownSeen?.feet ?? null);
+    // Linked by their own Sunwell, a faint gold edge shows from the sun's side through their own eyes.
+    const sunLinked =
+      !!ownSeen &&
+      (ownSeen.statuses?.linked ?? 0) > 0 &&
+      [...fight.spells.spells.values()].some(
+        (spell) =>
+          spell.kind === SPELLS.sunwell &&
+          spell.caster === fight.player &&
+          Math.hypot(spell.at[0] - ownSeen.feet[0], spell.at[1] - ownSeen.feet[1]) <= spell.radius,
+      );
+    this.anima.frame(frame, fight.castSent, ownSeen?.feet ?? null, sunLinked);
     this.lands.jobs(frame, jobs);
     jobs.sort((first, second) => second.far - first.far);
     for (const job of jobs) job.run();
