@@ -211,7 +211,8 @@ passages' own pieces standing in it with their solids.
   more than a death: logging in again, a character whose last room was its dive's zone goes back into it, on the
   same dive, as does a public dive whose last room was the zone it went on from, reloaded on the way between
   ([[Accounts]], "Where a player logs back in"). A body the room stands at a zone's arrival, or before its mouth home,
-  is spared every foe's blow and shot (`grace_arrival`, `landing.rs`): up to 30 s while its page shows the way and
+  is spared every foe's blow and shot (`grace_arrival`, `landing.rs`), from its join, before the server has given its
+  character back, on: up to 30 s while its page shows the way and
   sends nothing, then 6 s from its first input there; sooner, once it goes 9 m from where it was stood (the walk in is
   some 6.6 m), or strikes, shoots or casts. A Gauntlet's runner's time there runs from that first input too
   (`arrival_seen`).
@@ -262,7 +263,7 @@ passages' own pieces standing in it with their solids.
 | Hold | Its ring (a piece at its first spot, 6 m round, drawn on the floor) is held 90 s by a living player; a wave every 30 s, once the last is down |
 | Hunt | The marked band, "The Marked", an Elite, leading it on a round of the spots, is down |
 | Reckoning | Its three collectors, each named "Collector", are down; each, once a player comes within 12 m, runs to the spot farthest from them |
-| Gauntlet | A player whose dive is here and not done, having stood within 6 m of the arrival this round, reaches the farthest onward mouth (marked in the sites, `Sites::far_mouth`), or goes on through it; past 90 s from each one's arrival (an account's first in the zone this round, whatever dive it comes on, so a reload keeps it, counted from its first input there) or the round's start, the later, it is late, and pays no cache; the page's seconds left run the same. Each runner is done as they reach it (`reach_far_mouth`), paid at once if in time; the round is done once one has and no runner set out is still in their time |
+| Gauntlet | A player whose dive is here and not done, having stood within 6 m of the arrival this round, reaches the farthest onward mouth (marked in the sites, `Sites::far_mouth`), or goes on through it; past 90 s from each one's arrival (an account's first in the zone this round, whatever dive it comes on, so a reload keeps it, counted from its first input there; one away as a round begins again comes into it fresh, one there timed from its start) or the round's start, the later, it is late, and pays no cache; the page's seconds left run the same. Each runner is done as they reach it (`reach_far_mouth`), paid at once if in time; the round is done once one has and no runner set out is still in their time |
 | Ambush | Its three waves are beaten, each called as the last is down; its mouths are barred until then |
 | Sever | Its three tally posts, struck as foes standing still at their pieces and drawn as the posts alone, are broken; each is guarded |
 
@@ -274,10 +275,11 @@ floor at the navmesh's point nearest its place, never on a dungeon's rock or on 
 done for the dive of each player in the zone, opening their mouths, and pays its cache, once a dive, to those who took
 part: who brought down one of its foes, lit a dead lamp, opened the reliquary, gathered a node of the vein, held the
 ring or reached the far mouth, the part kept by account, so a player back under a new number after a reload keeps it,
-and one away as the deal was done is paid as they come back; only they count it toward the passages' bounties and the
-Atheric bounties. A hold ends as its player is hurt, measured from the health it found last, so a heal hides no hit;
-the zone's most foes and its great foes' health count only the players its room keeps, never a joiner not yet let
-in. In a public
+and one away as the deal was done is paid as their dive comes back, though another round has begun since
+(`Zone::owed`), never for a part their dive was paid the zone's cache for already; only they count it toward the
+passages' bounties and the Atheric bounties. A hold ends as its player is hurt, measured from the health it found last,
+so a heal hides no hit; the zone's most foes and its great foes' health count only the players its room keeps, never a
+joiner not yet let in. In a public
 room it begins again 60 s on, its guards and targets standing again, its bands as the players there now make room for (a
 Hunt's marked band always among them), the rest standing again as more come; a player who came after it was done goes on
 once that round is done. A company's room does not begin again, and a member who comes after it was done finds it done;

@@ -232,7 +232,9 @@ Replaces in part [[The Balance and Economy Pass as Claude Shapes It]] and
 | Paid outright | A Vestige paid as a reward (a guild's or a faction's package, a lamp's, a first clear's) is never hauled, wherever the player stands: carried, else the vault, else the mail |
 | Going home | Asked of a lamp lit for the dive, wherever in its zone the player stands |
 | An arrival's grace | A body stood at an arrival is spared foes' blows and shots up to 30 s while its page shows the way, then 6 s from its first input; it ends 9 m from where it was stood (past the walk in's 6.6 m, short of the 14 m to the nearest foes' post) or on its own blow, shot or cast, so the grace never carries a runner through a Gauntlet |
-| A Gauntlet's arrival | Counted from the runner's first input in the zone, so the way between costs none of its 90 s |
+| A Gauntlet's arrival | Counted from the runner's first input in the zone, so the way between costs none of its 90 s; an account away as a public round begins again comes into it fresh, one there timed from its start, so a reload never begins its 90 s again |
+| Paid coming back | One away as a public deal was done is paid as their dive comes back, however many rounds have begun since, the deal done for their dive so their ways on open; a part their dive was paid the zone's cache for already is not paid again |
+| Before the claim | A body joining a zone before the server has given its character back is spared as an arrival, so the claim's seconds cost it nothing |
 | The passages' bounties on the board | The town's, at places 15 and 16 after the factions' 6 to 14, so no place a save keeps changes meaning: the town's six stay 0 to 5. They are drawn as the board's fourth pool, kept under the town's keys, and shown in the town's row after its six, in its one design, their card's mark a lamp |
 
 ## The page in a zone
