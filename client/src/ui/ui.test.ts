@@ -503,7 +503,11 @@ test('what the interface keeps by id goes with the ids, and a hidden field’s w
     step(root);
   }
   step({ children: [] });
-  const kept = ui as unknown as Record<'scrolls' | 'fields' | 'fieldScroll', Map<string, unknown>>;
+  const inner = ui as unknown as {
+    scrolls: Map<string, unknown>;
+    fields: Record<'states' | 'scroll', Map<string, unknown>>;
+  };
+  const kept = { scrolls: inner.scrolls, fields: inner.fields.states, fieldScroll: inner.fields.scroll };
   assert.deepEqual([kept.scrolls.size, kept.fields.size, kept.fieldScroll.size], [0, 0, 0]);
   const password: Node = { id: 'pw', field: { secret: true }, width: 200, height: 20 };
   step(password);

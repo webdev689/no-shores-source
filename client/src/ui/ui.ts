@@ -3,10 +3,11 @@
 // as they build this frame's tree, which is then laid out and drawn. Events are plain data, so the interface runs
 // wherever the game does; a page's events reach it through `canvasEvents.ts`.
 import { announce } from './announce.ts';
-import { DOUBLE, edited, emptyField, type FieldState, keyed, placeInLaid, typed, wordAt } from './field.ts';
+import { DOUBLE, edited, type FieldState, typed } from './field.ts';
 import { ARROWS, inside, modalOf, reachable, scrollToShow, stepped, toward } from './focus.ts';
 import { Fingers } from './fingers.ts';
 import { hitAt, indexLaid, keptIn, pressedOutside, scrolledAt, targetAt } from './hit.ts';
+import { KeptFields } from './keptFields.ts';
 import { layout } from './layout.ts';
 import type { Laid, Node } from './node.ts';
 import { PadCursor } from './padCursor.ts';
@@ -69,13 +70,7 @@ export class Interface {
   private readonly fingers = new Fingers();
   private readonly scrollAt = (x: number, y: number, pixels: number) =>
     scrolledAt(this.laid, x, y, pixels, this.scrolls);
-  private readonly fields = new Map<string, FieldState>();
-  /** Fields whose words were asked for or set since the last draw: kept though they are not laid. */
-  private readonly asked = new Set<string>();
-  /** Hidden fields laid last frame, whose words go the frame they do. */
-  private secrets = new Set<string>();
-  /** How far each field's words are scrolled left to keep its caret in sight, in the interface's pixels. */
-  private readonly fieldScroll = new Map<string, number>();
+  private readonly fields = new KeptFields();
   private born = new Map<string, number>();
   private clock = 0;
   private scale = 1;
@@ -237,12 +232,11 @@ export class Interface {
 
   /** The words in field `id`, starting from `initial` the first time it is asked. */
   fieldText(id: string, initial = ''): string {
-    return this.fieldOf(id, initial).text;
+    return this.fields.stateOf(id, initial).text;
   }
 
   setFieldText(id: string, text: string): void {
-    this.asked.add(id);
-    this.fields.set(id, emptyField(text));
+    this.fields.setText(id, text);
   }
 
   /** Whether Enter was pressed in field `id` this frame. */
@@ -253,7 +247,9 @@ export class Interface {
   /** The field being typed in, if focus is on one. */
   get typing(): Typing | null {
     const laid = this.current;
-    return laid?.node.field && this.focus ? typingOf(laid, this.fieldOf(this.focus), this.inward, !!this.screen) : null;
+    return laid?.node.field && this.focus
+      ? typingOf(laid, this.fields.stateOf(this.focus), this.inward, !!this.screen)
+      : null;
   }
 
   /** What has the focus as last laid, while the keys can reach it (inside the topmost modal node, where one is). */
@@ -307,10 +303,10 @@ export class Interface {
     const laid = layout(shown, view, { face: this.renderer.face, scrollOf, thumbs: this.thumbs });
     this.motion.draw(this.renderer, laid, this.scale, {
       clock: this.clock,
-      field: (id) => this.fields.get(id) ?? null,
+      field: (id) => this.fields.peek(id),
       focused: (id) => this.focus === id,
       state: (laid) => (laid.node.id ? this.stateOf(laid.node.id, laid.node.disabled) : 'rest'),
-      fieldScroll: this.fieldScroll,
+      fieldScroll: this.fields.scroll,
     });
     this.laid = laid;
     const { born, byId, secrets } = indexLaid(laid, this.born, this.clock, this.scrolls);
@@ -325,28 +321,14 @@ export class Interface {
     if (this.keyMoved && this.focus && focused) this.padCursor.spot.y += scrollToShow(focused, this.scrolls);
   }
 
-  /** What is kept by id lets go of the ids not laid: a press held, a field being selected across, scrolls; a field's
-   *  words unless asked for since the last frame, and a hidden field's words the frame it goes, asked for or not. */
+  /** What is kept by id lets go of the ids not laid: a press held, a field being selected across, scrolls, and the
+   *  fields' words as `KeptFields.forget` says. */
   private forgetGone(secrets: Set<string>): void {
     const laid = this.born;
     if (this.held && !laid.has(this.held)) this.held = null;
     if (this.selecting && !laid.has(this.selecting)) this.selecting = null;
-    for (const kept of [this.scrolls, this.fieldScroll])
-      for (const id of kept.keys()) if (!laid.has(id)) kept.delete(id);
-    for (const id of this.fields.keys())
-      if (!laid.has(id) && (this.secrets.has(id) || !this.asked.has(id))) this.fields.delete(id);
-    this.secrets = secrets;
-    this.asked.clear();
-  }
-
-  private fieldOf(id: string, initial = ''): FieldState {
-    this.asked.add(id);
-    let state = this.fields.get(id);
-    if (!state) {
-      state = emptyField(initial);
-      this.fields.set(id, state);
-    }
-    return state;
+    for (const id of this.scrolls.keys()) if (!laid.has(id)) this.scrolls.delete(id);
+    this.fields.forget(laid, secrets);
   }
 
   private hear(event: UiEvent, free: boolean): void {
@@ -458,30 +440,23 @@ export class Interface {
     this.focus = id;
     if (!id || !target?.node.field) return;
     // As a page's field takes the mouse: Shift grows the selection, a double click takes the word, a drag selects.
-    const state = this.fieldOf(id);
-    const place = this.placeAt(target, x);
-    if (extend) this.fields.set(id, { ...state, caret: place });
-    else this.fields.set(id, double ? wordAt(state, place) : { ...state, caret: place, anchor: place });
+    this.fields.pressed(id, this.placeAt(target, x), extend, double);
     this.selecting = double ? null : id;
   }
 
   /** The caret of field `id` moved to `x`, its selection's other end kept, as a drag across it moves it. */
   private selectTo(id: string, x: number): void {
     const laid = this.byId.get(id);
-    if (laid) this.fields.set(id, { ...this.fieldOf(id), caret: this.placeAt(laid, x) });
+    if (laid) this.fields.set(id, { ...this.fields.stateOf(id), caret: this.placeAt(laid, x) });
   }
 
-  /** The place in field `laid`'s words nearest `x`, as its words are drawn: stars for a hidden one. */
   private placeAt(laid: Laid, x: number): number {
-    const id = laid.node.id ?? '';
-    const units = x + (this.fieldScroll.get(id) ?? 0);
-    return placeInLaid(laid, this.fieldOf(id).text, units, (words, size) => this.renderer.measure(words, size));
+    return this.fields.placeAt(laid, x, (words, size) => this.renderer.measure(words, size));
   }
 
   private edit(change: (state: FieldState, most: number) => FieldState): void {
     const field = this.current?.node.field;
-    if (!this.focus || !field) return;
-    this.fields.set(this.focus, change(this.fieldOf(this.focus), field.most ?? Number.POSITIVE_INFINITY));
+    if (this.focus && field) this.fields.edit(this.focus, field.most ?? Number.POSITIVE_INFINITY, change);
   }
 
   private key(key: string, shift: boolean, ctrl: boolean, typedAlready: boolean): void {
@@ -507,8 +482,7 @@ export class Interface {
     if (key === 'tab' || key === 'arrowup' || key === 'arrowdown') return false;
     if (key === 'enter') this.submits.add(id);
     else if (key === 'escape') this.focus = null;
-    const next = keyed(this.fieldOf(id), key, shift, ctrl, typedAlready);
-    if (next) this.fields.set(id, next);
+    this.fields.key(id, key, shift, ctrl, typedAlready);
     return true;
   }
 
@@ -525,7 +499,7 @@ export class Interface {
     const keys = this.screen;
     if (!keys) return;
     const most = this.byId.get(keys.field)?.node.field?.most ?? Number.POSITIVE_INFINITY;
-    const done = pressed(keys, key, this.fieldOf(keys.field), most);
+    const done = pressed(keys, key, this.fields.stateOf(keys.field), most);
     this.fields.set(keys.field, done.state);
     if (done.submit) this.submits.add(keys.field);
     this.screen = done.keys;
