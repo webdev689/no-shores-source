@@ -216,12 +216,14 @@ impl Room {
         living.filter(|(_, found)| near(&found.fighter.body)).map(|(id, _)| *id).collect()
     }
 
-    pub(crate) fn heal(&mut self, player: PlayerId, amount: f64) {
+    /// Heals a living player by `amount` as heals are slowed now: answers the health it gave.
+    pub(crate) fn heal(&mut self, player: PlayerId, amount: f64) -> f64 {
         let amount = amount * self.heal_times();
-        if let Some(found) = self.players.get_mut(&player).filter(|found| !found.fighter.dead()) {
-            let fighter = &mut found.fighter;
-            fighter.health = (fighter.health + amount).min(fighter.health_max);
-        }
+        let Some(found) = self.players.get_mut(&player).filter(|found| !found.fighter.dead()) else { return 0.0 };
+        let fighter = &mut found.fighter;
+        let before = fighter.health;
+        fighter.health = (fighter.health + amount).min(fighter.health_max);
+        fighter.health - before
     }
 
     /// A spell's blow on a living foe from `from`, `damage` before power: its share by its Art's level at the cast, in

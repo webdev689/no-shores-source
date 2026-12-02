@@ -1,8 +1,8 @@
 //! Where the Animas' time and reach are held: Dread keeping the lashes for a crack's kill on their last tick or after
 //! it, never past twice their own time; the story's owed Anima let go with the Art it was owed to and kept as a leaving
 //! player's body is; Tempest and the Lashes lasting their spell's whole time however a player's inputs catch up; an orb
-//! flying on through a foe across a boss's ring; Vanish rolling no one aloft; and a crosshair's mark taken only near
-//! the look.
+//! flying on through a foe across a boss's ring; Vanish rolling no one aloft; a crosshair's mark taken only near the
+//! look; and a crack's and Linked's healing told as a spell's heal.
 
 use crate::arts::Cast;
 use crate::arts::arts_tests::{cast, room_with_player, stand_foe, wearing};
@@ -16,6 +16,7 @@ use gear::arts::{ArtAsk, arts};
 use movement::{Controls, Mode};
 
 const TEMPEST: u8 = 1;
+const SUNWELL: u8 = 4;
 const LASHES: u8 = 7;
 const VANISH: u8 = 9;
 /// Dread's place in the Shadow's Core.
@@ -206,4 +207,52 @@ fn a_mark_is_taken_only_within_forty_five_degrees_of_the_look_across_the_ground(
 fn the_soft_locks_reach_under_the_lashes_is_the_lash_reach_the_arts_file_gives() {
     let def = &arts().art(3).expect("Shadow").anima;
     assert!((def.reach - combat::anima::LASH_REACH).abs() < 1e-12, "the card's reach and the rules' agree");
+}
+
+/// The heals told as a spell's, by whom and to whom, and how much.
+fn spell_heals(room: &Room) -> Vec<(FighterId, FighterId, f64)> {
+    let heals = room.events.iter().filter(|event| event.kind == crate::EventKind::Healed);
+    let spells = heals.filter(|event| event.how == Some(crate::How::Spell));
+    spells.map(|event| (event.striker, event.defender, event.amount)).collect()
+}
+
+#[test]
+fn a_cracks_healing_is_told_as_one_spells_heal_summed_over_the_foes_it_struck() {
+    let (mut room, player) = room_with_player();
+    wearing(&mut room, player, 3, &[]);
+    let mut hurt = *room.fighter(player).expect("in");
+    hurt.health = 40.0;
+    room.set_fighter(player, hurt);
+    stand_foe(&mut room, 0.0, -3.0, 1000.0);
+    stand_foe(&mut room, 1.0, -4.0, 1000.0);
+    cast(&mut room, player, LASHES, None, 0);
+    swinging(&mut room, player, LASH_TICKS.0 + 2);
+    let healed = health(&room, player) - 40.0;
+    let damage = arts().art(3).expect("Shadow").anima.damage * crate::power::PLAYER_HARM;
+    assert!((healed - damage).abs() < 1e-6, "half of two foes' harm: {healed}");
+    let told = spell_heals(&room);
+    assert_eq!(told.len(), 1, "one heal for the crack: {told:?}");
+    assert_eq!((told[0].0, told[0].1), (player, player));
+    assert!((told[0].2 - healed).abs() < 1e-9, "all it gave: {told:?}");
+}
+
+#[test]
+fn linkeds_healing_is_told_as_a_spells_heal_each_second_to_each_player_it_gives_health_to() {
+    let (mut room, player) = room_with_player();
+    let (hurt, whole) = (room.join().expect("space"), room.join().expect("space"));
+    for (id, x, health) in [(player, 0.0, 40.0), (hurt, 2.0, 40.0), (whole, -2.0, 0.0)] {
+        let mut fighter = *room.fighter(id).expect("in");
+        fighter.body = movement::standing(x, 0.0);
+        fighter.health = if health > 0.0 { health } else { fighter.health_max };
+        room.set_fighter(id, fighter);
+    }
+    wearing(&mut room, player, 2, &[]);
+    cast(&mut room, player, SUNWELL, None, 120);
+    let told = spell_heals(&room);
+    for id in [player, hurt] {
+        let theirs: Vec<_> = told.iter().filter(|heal| heal.1 == id).collect();
+        assert!(theirs.len() >= 2, "{id}: told each second: {told:?}");
+        assert!(theirs.iter().all(|heal| heal.0 == player && heal.2 > 0.0), "{id}: by the caster: {theirs:?}");
+    }
+    assert!(told.iter().all(|heal| heal.1 != whole), "none told to a player it gave nothing: {told:?}");
 }

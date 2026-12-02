@@ -530,11 +530,11 @@ fn move_body<B: Near + ?Sized>(next: &mut Fighter, controls: Controls, around: &
     next.body = if fighting && body.mode == Mode::Ground { Body { facing: next.aim, ..body } } else { body };
 }
 
-/// The arms point where the fighter looks, but a swing's wind-up turns after the soft lock's target in reach (a crack's
-/// as far as the lash reaches) and a
-/// guard turns to face it; a blow, once it lands, is locked where it was, and a quick shot's weapon stays pointed where
-/// it fired while it reloads. A weapon aimed faces the look, its reload too while the aim is held: the camera stands
-/// over the shoulder, so the bearing to a near mark would turn the fighter aside, and only the shot need reach it.
+/// The arms point where the fighter looks, but a swing's wind-up turns after the soft lock's target in reach (under the
+/// Lashes, within the lash's reach) and a guard turns to face it; a blow, once it lands, is locked where it was, and a
+/// quick shot's weapon stays pointed where it fired while it reloads. A weapon aimed faces the look, its reload too
+/// while the aim is held: the camera stands over the shoulder, so the bearing to a near mark would turn the fighter
+/// aside, and only the shot need reach it.
 fn aim<B: Near + ?Sized>(next: &mut Fighter, intent: &Intent, around: &Surroundings<'_, B>) {
     let (yaw, body) = (intent.controls.yaw, next.body);
     // The lock steers a swing or a guard only at a target the look is toward: turned to face another, the guard

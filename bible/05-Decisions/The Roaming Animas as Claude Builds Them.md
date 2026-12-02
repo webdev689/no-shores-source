@@ -44,6 +44,7 @@ change. How it all works now is in [[Arts]], [[First Person]] and [[Sprite Forge
 | An orb past what spells pass by | An orb flies on through a foe a spell strikes nothing of: a Breach's bell or Watcher, or a foe across a boss's ring |
 | A horde's end | A horde's end with an Anima out leaves its share empty, as a cast leaves it |
 | The soft lock under the Lashes | A crack turns to the soft lock's target as far as the lash reaches, 5.5 m |
+| Heals told | Each crack's healing is told as one heal at the caster, summed over the foes it struck, and Linked's as one heal a second to each player it gives health to, both marked as a spell's heal so the page can tell them from a drink's |
 | Recharges | As before: 500, 417 and 455 s |
 | Power | Kept to [[The Balance and Economy Pass as Claude Shapes It]]'s "a super and should be powerful": Tempest's orbs strike 30 each on a foe of the player's level, up to 480 over its 8 s if all land, beside the old six orbs' 432 and twice a sword's pace; the lashes 21 a crack on such a foe, about 525 over their 10 s on one foe, and every foe in the cone at once, half of it healed |
 

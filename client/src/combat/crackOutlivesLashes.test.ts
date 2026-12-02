@@ -64,7 +64,7 @@ function foreseenSwingingBeforeTheLashesEnd(before: number): number {
   return foreseen;
 }
 
-test('a crack begun as the Shadow Lashes end is foreseen as no weapon hit, whatever reaches the page: the room lands a crack', () => {
+test('a crack begun as the Shadow Lashes end is foreseen as no weapon hit, whatever reaches the page', () => {
   // With 6 to 9 ticks left by the room's word as it is sent, the crack's blow lands after the page's lashes end.
   for (const before of [6, 9]) assert.equal(foreseenSwingingBeforeTheLashesEnd(before), 0, `${before} ticks left`);
 });

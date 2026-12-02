@@ -253,7 +253,9 @@ impl Room {
         let cracking = matches!(caster.action, Action::Attack(_)) && self.spells.cracking.contains_key(&lashes.caster);
         // A kill this tick that Dread keeps them for, its crack's blow on their last tick or after it: they stay for
         // `keep_lashes_longer`, once every spell has stepped.
-        let dread = lashes.fragment("dread").is_some() && self.spells.kept_longer.contains(&lashes.caster);
+        let below_ceiling = lashes.life < 2 * lashes.last(ticks(lashes.def.life_s));
+        let dread =
+            lashes.fragment("dread").is_some() && below_ceiling && self.spells.kept_longer.contains(&lashes.caster);
         if !living || (ended && !cracking && !dread) {
             self.let_go(lashes.caster, Status::Lashes);
             return None;
@@ -305,6 +307,7 @@ impl Room {
         self.break_near(caster, feet, (def.reach, SPELL_HEIGHT), Some((fighter.aim, half)));
         // The crack is shown landing on the struck foe nearest the aim, as the caster's own page predicts it.
         let mut shown_on: Option<(FighterId, f64)> = None;
+        let mut healing = 0.0;
         for foe in self.foes_near(feet, def.reach, SPELL_HEIGHT) {
             let Some(body) = self.foes.get(&foe).map(|found| found.fighter.body) else { continue };
             let angle = off(fighter.aim, bearing([feet[0], feet[1]], [body.x, body.y]));
@@ -317,7 +320,12 @@ impl Room {
             }
             self.give(foe, Status::Expose, Some(lash.last(Status::Expose.ticks())), Some(caster));
             let share = lash.fragment("hunger").map_or(def.heal_share, |hunger| hunger.heal_share);
-            self.heal(caster, took * share);
+            healing += took * share;
+        }
+        // One heal for the crack, summed over the foes it struck, told as a spell's so the page shows it.
+        let given = self.heal(caster, healing);
+        if given > 0.0 {
+            self.tell(crate::EventKind::Healed, Some(crate::judging::How::Spell), caster, caster, given);
         }
         let [right, ahead, up] = CRACK_HAND;
         let hand = in_body(fighter, [if attack.left_hand { -right } else { right }, ahead, up]);
