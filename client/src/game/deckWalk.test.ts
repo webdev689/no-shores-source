@@ -219,18 +219,15 @@ test("each step carries the rod's buttons, and the sea sends the line it casts o
   walk.angling = (sequence) => (sequence <= 2 ? 1 : 0);
   for (let tick = 0; tick < 4; tick++) walk.rules().step(rules.standing(...SLOOP_DECK.helm), walked(tick));
   assert.deepEqual(sent, [1, 1, 0, 0]);
-  // The real sea, the ship at rest: Use held over the starboard rail casts, and the line comes back in the deck's
-  // frame.
+  // The real sea, the ship at rest: Use held over the starboard rail reaches the room, which refuses a cast by a
+  // character without the Angler's rod (the cast itself, in the deck's frame, is the room's own test).
   const { room: sea, last } = atSea();
   sea.send(helmBytes(true));
   sea.pump(rules.tickSeconds);
   const starboard = { ...walked(0), forward: 0, sideways: 0, yaw: Math.PI / 2 };
-  for (let step = 1; step <= 3; step++) {
-    sea.send(walkBytes(step, floatsOfControls(starboard), 1));
-    sea.pump(rules.tickSeconds);
-  }
-  const [line] = last()?.anglers ?? [];
-  assert.equal(line?.player, sea.player);
-  assert.equal(line?.act[0], 0, 'drawing the rod back while Use is held');
-  assert.deepEqual(line?.from.slice(0, 2), SLOOP_DECK.helm, "where its angler stood, in the deck's frame");
+  sea.send(walkBytes(1, floatsOfControls(starboard), 1));
+  sea.pump(rules.tickSeconds);
+  const refused = last()?.told.find((each) => each.player === sea.player && each.numbers[0] === 26);
+  assert.equal(refused?.numbers[2], 188, 'refused for want of the rod');
+  assert.deepEqual(last()?.anglers ?? [], []);
 });

@@ -221,11 +221,28 @@ impl Room {
             let yaw_deg = input.intent.controls.yaw.to_degrees();
             let before = angling.act.phase;
             angling.act.tick(movement::TICK_SECONDS, Pressed { held, attack, yaw_deg });
-            if before == Phase::Wind && angling.act.phase == Phase::Fly {
+            if before == Phase::Wind && angling.act.phase == Phase::Fly && !self.landed_dry(player) {
                 self.roll_bite(player, Place::Shore);
             }
         }
         self.land_line(player, clock);
+    }
+
+    /// A line just cast that lands on dry ground, the look turned off the water while it was drawn back, is put away
+    /// and the cast refused as a dry look's is. Answers whether it was.
+    fn landed_dry(&mut self, player: PlayerId) -> bool {
+        let Some(found) = self.players.get_mut(&player) else { return false };
+        let Some(angling) = found.angling.as_mut() else { return false };
+        let turn = angling.act.cast_yaw.to_radians();
+        let throw = angling.act.throw_m;
+        let at = [angling.from[0] + libm::sin(turn) * throw, angling.from[1] - libm::cos(turn) * throw];
+        if water_under(&self.floor, self.pond, at[0], at[1]).is_some() {
+            return false;
+        }
+        angling.act.put_away();
+        found.answer = crate::asks::answer_code(Err(Refusal::NoWater));
+        (found.answered, found.gear_changed) = (found.answered.wrapping_add(1), true);
+        true
     }
 
     /// The catch rolled for a line just cast, from the shore or a deck, as it flies: what bites in the waters it lands

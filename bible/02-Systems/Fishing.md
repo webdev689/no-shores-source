@@ -75,6 +75,8 @@ did not say is Claude's ([[The Sea, Islands and Fishing as Claude Builds Them]])
   by the sun there, a storm where the sky's storm stands over 0.5), and seeds the act's dice from them. A fish landed
   is counted and measured; a weapon is kept as found loot is, laid at the angler's feet for want of room. A line is
   put away when its angler strays a metre, is struck, falls, mounts or opens the menu. An ended line stays told 1.5 s.
+  A line that lands on dry ground, or on the angler's own deck, the look turned as it was drawn back, is put away and
+  the cast refused for want of water.
 - **Off the deck.** At sea each step of the player's walk on their own deck carries the rod's buttons, and the sea
   plays the line in the deck's frame as the room does ashore, while the ship lies at rest and in no fight, the cast's
   point off the deck over the sea ([[Sailing]], "Its deck"). The catch is rolled for the sea it lands in: off the

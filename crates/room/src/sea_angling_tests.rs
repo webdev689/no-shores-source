@@ -112,3 +112,20 @@ fn the_schools_told_are_the_sea_laws_within_reach_in_open_water() {
         assert_eq!(told.contains(school), open, "{school:?}");
     }
 }
+
+#[test]
+fn a_cast_turned_back_over_the_deck_as_it_is_drawn_back_lands_on_its_boards() {
+    let (mut sea, player) = at_rest();
+    let east = core::f64::consts::FRAC_PI_2;
+    for sequence in 1..=21 {
+        step(&mut sea, player, sequence, ROD_HELD, east);
+    }
+    // Let go looking along the deck to the bow: the short cast falls on the boards.
+    step(&mut sea, player, 22, 0, 0.0);
+    let angling = line(&sea, player).expect("told");
+    assert_eq!(angling.act.ended, fishing::Ended::PutAway);
+    assert!(angling.catch.is_none(), "nothing bites a line on the boards");
+    let no_water = f64::from(crate::asks::answer_code(Err(Refusal::NoWater)));
+    let told = sea.harbour.told.iter().rev().find(|(each, _)| *each == player).map(|(_, numbers)| numbers[2]);
+    assert_eq!(told, Some(no_water));
+}

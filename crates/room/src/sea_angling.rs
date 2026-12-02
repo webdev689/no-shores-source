@@ -51,17 +51,11 @@ impl Sea {
         let Some(berth) = self.berths.get(&player) else { return Some(Refusal::ShipNotAtRest) };
         let at_rest = berth.sailing.as_ref().is_some_and(|sailing| sailing.course.is_empty());
         let Some(aboard) = self.aboard.get(&player) else { return Some(Refusal::NoWater) };
-        let hull = super::ports::hull_sailed(&self.harbour.characters, player);
-        let deck = self.decks.hulls.get(usize::from(hull.number())).unwrap_or(&self.deck);
-        let [[west, north], [east, south]] = deck.bounds;
         let ahead = [
             aboard.body.x + libm::sin(yaw) * fishing::tuning::CAST_AHEAD_M,
             aboard.body.y - libm::cos(yaw) * fishing::tuning::CAST_AHEAD_M,
         ];
-        let on_deck = ahead[0] > west - OFF_DECK_M
-            && ahead[0] < east + OFF_DECK_M
-            && ahead[1] > north - OFF_DECK_M
-            && ahead[1] < south + OFF_DECK_M;
+        let on_deck = self.over_own_deck(player, ahead);
         if !character.catches.rod {
             Some(Refusal::NoRod)
         } else if self.fights().any(|(fighting, _)| fighting == player) {
@@ -73,6 +67,14 @@ impl Sea {
         } else {
             None
         }
+    }
+
+    /// Whether a point in a player's deck's frame is over their deck, or within `OFF_DECK_M` of its edge.
+    fn over_own_deck(&self, player: PlayerId, [across, aft]: [f64; 2]) -> bool {
+        let hull = super::ports::hull_sailed(&self.harbour.characters, player);
+        let deck = self.decks.hulls.get(usize::from(hull.number())).unwrap_or(&self.deck);
+        let [[west, north], [east, south]] = deck.bounds;
+        across > west - OFF_DECK_M && across < east + OFF_DECK_M && aft > north - OFF_DECK_M && aft < south + OFF_DECK_M
     }
 
     /// Each tick, after the steps aboard: every line off a deck played on each step taken, cast where the sea allows
@@ -115,15 +117,40 @@ impl Sea {
             let before = angling.act.phase;
             angling.act.tick(movement::TICK_SECONDS, Pressed { held, attack: false, yaw_deg: yaw.to_degrees() });
             if before == Phase::Wind && angling.act.phase == Phase::Fly {
-                self.deck_bite(player);
+                // A line turned back over the deck as it was drawn back lands on its boards: put away, refused.
+                let turn = angling.act.cast_yaw.to_radians();
+                let landing = [
+                    angling.from[0] + libm::sin(turn) * angling.act.throw_m,
+                    angling.from[1] - libm::cos(turn) * angling.act.throw_m,
+                ];
+                if self.over_own_deck(player, landing) {
+                    self.refuse_deck_landing(player, clock);
+                } else {
+                    self.deck_bite(player);
+                }
             }
         }
         self.land_deck_line(player);
     }
 
+    /// A line off the deck put away where it landed on the deck, and the cast told refused as a look over the deck is.
+    fn refuse_deck_landing(&mut self, player: PlayerId, clock: u64) {
+        if let Some(angling) = self.aboard.get_mut(&player).and_then(|aboard| aboard.angling.as_mut()) {
+            angling.act.put_away();
+        }
+        let answer = f64::from(crate::asks::answer_code(Err(Refusal::NoWater)));
+        self.harbour.told.push((player, vec![CAST_REFUSED, clock as f64, answer]));
+    }
+
     /// The catch rolled for a line just cast off a deck, for the sea it lands in.
     fn deck_bite(&mut self, player: PlayerId) {
-        let Some(ship) = self.ships().find(|(each, _)| *each == player).map(|(_, ship)| ship) else { return };
+        let Some(ship) = self.ships().find(|(each, _)| *each == player).map(|(_, ship)| ship) else {
+            // No ship of theirs at sea to land the line beside: it is put away, never left flying.
+            if let Some(angling) = self.aboard.get_mut(&player).and_then(|aboard| aboard.angling.as_mut()) {
+                angling.act.put_away();
+            }
+            return;
+        };
         let Some(angling) = self.aboard.get(&player).and_then(|aboard| aboard.angling.as_ref()) else { return };
         let turn = angling.act.cast_yaw.to_radians();
         let on_deck = [

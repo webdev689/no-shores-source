@@ -366,8 +366,11 @@ export class Fighting {
     this.ahead += 1;
     const asked: Asked = { intent, view, arms, tick: Number(this.seen) + this.ahead, fired: null, foresaw: false };
     const sequence = this.prediction.next(asked);
-    const rod = this.angling?.(sequence, controls.yaw, this.buttons.swing, pitch) ?? { rod: 0, out: false };
+    const rod = this.angling?.(sequence, controls.yaw, swing, pitch) ?? { rod: 0, out: false };
+    // While the line is out the room takes the attack as the rod's strike and swings nothing, so the page predicts no
+    // swing but still sends the click.
     if (rod.out) intent.set(intentOf(controls, { pitch }));
+    const wired = rod.out && swing ? intentOf(controls, { pitch, stroke: this.stroke }) : intent;
     // Rejoining, the link sends nothing: what is asked then waits for the first input the new room takes.
     const holding = this.link.rejoining === true;
     const spawned = holding ? undefined : this.spawnsQueued.shift();
@@ -375,7 +378,7 @@ export class Fighting {
     const cast = holding ? null : this.castQueued;
     if (!holding) this.castQueued = null;
     const parts = {
-      intent,
+      intent: wired,
       look: this.look,
       arms,
       seen: this.seen,

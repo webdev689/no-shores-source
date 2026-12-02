@@ -154,3 +154,15 @@ fn the_waters_follow_the_climate_the_night_and_the_storm() {
     let noon = waters_at(Place::Shore, "desert", [0.0, 500_000.0], sky::clock::DAY_S / 2.0, false).0;
     assert!(!noon.night);
 }
+
+#[test]
+fn a_cast_turned_off_the_water_as_it_is_drawn_back_lands_nowhere() {
+    let (mut room, player) = at_the_pond();
+    for _ in 0..60 {
+        press(&mut room, player, ROD_HELD, false, 0.0);
+    }
+    press(&mut room, player, 0, false, std::f64::consts::PI);
+    let angling = line(&room, player).expect("told");
+    assert_eq!(angling.act.ended, Ended::PutAway, "the line turned south lands on dry ground");
+    assert!(angling.catch.is_none(), "and nothing bites it");
+}
