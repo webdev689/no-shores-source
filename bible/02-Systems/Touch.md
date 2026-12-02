@@ -100,15 +100,16 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   fight's ship abilities are its two broadsides, fired by the gesture finger's hold, drag and lift, and the burst, the
   brace and the shot's load, each a button.
 - **The feel** (`buzzes.ts`, `phoneThreats.ts`, `phoneGestures.ts`). Where the browser can, the phone buzzes under the
-  thumbs, the page asked from the game's worker as for its wake lock: 16 ms as the player's blow lands for harm,
-  14-22-14 ms for a parry, five 8 ms beats for a perfect dodge, 40 ms struck for harm, 22-14-24 ms as Grace is felled, 8
-  ms as a finger lands on a drawn button, and 90-60-180 ms as the player falls; one a frame, the strongest. Each foe
-  outside the view within 15 m has a red chevron at the view's edge pointing to it, from faint at 15 m to whole at 3 m;
-  one winding up a blow or drawing a shot on the player is larger, gold in a red ring. None stands on the stick where it
-  waits (or as far again over it), the arc or the top's buttons, nor under the vitals and the place's name: one is moved
-  up the side clear of them. A tap leaves a thin ring that widens from 26 to 46 px and fades in a quarter second; a
-  swipe a streak 64 px along its way that fades in 0.22 s; and on foot a hold a 64 px ring that rises with the guard and
-  stands while held; lines only, so a foe under one shows through.
+  thumbs, the page asked from the game's worker as for its wake lock: 16 ms as the player's blow lands for harm (the
+  page's own foreseen hit, on the frame its hit-stop is struck; the room's word on it, a round trip later, buzzes no
+  more), 14-22-14 ms for a parry, five 8 ms beats for a perfect dodge, 40 ms struck for harm, 22-14-24 ms as Grace is
+  felled, 8 ms as a finger lands on a drawn button, and 90-60-180 ms as the player falls; one a frame, the strongest.
+  Each foe outside the view within 15 m has a red chevron at the view's edge pointing to it, from faint at 15 m to whole
+  at 3 m; one winding up a blow or drawing a shot on the player is larger, gold in a red ring. None stands on the stick
+  where it waits (or as far again over it), the arc or the top's buttons, nor under the vitals and the place's name: one
+  is moved up the side clear of them. A tap leaves a thin ring that widens from 26 to 46 px and fades in a quarter
+  second; a swipe a streak 64 px along its way that fades in 0.22 s; and on foot a hold a 64 px ring that rises with the
+  guard and stands while held; lines only, so a foe under one shows through.
 - **A pinch.** A second finger landing on the world while the gesture finger is down pinches with it (but in a sea
   fight, where it leaves the aim be, so the lift still fires): drawn apart the
   foot's camera comes nearer, pinched together it stands farther, between 5 and 12 m (held sideways nearer by the

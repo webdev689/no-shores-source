@@ -131,9 +131,10 @@ export class AttackFeel {
     const anew = clock !== null && this.ownClock !== null && clock < this.ownClock;
     if (kind !== this.ownKind || anew) this.stops.release(player);
     [this.ownKind, this.ownClock] = [kind, clock];
-    this.stops.struck(feltNow(foreseen, events), feel.stop ? feel.stopLength : 0);
-    // A phone buzzes under the thumbs as a blow lands or is met.
-    this.buzzes.frame(events, own, player);
+    const felt = feltNow(foreseen, events);
+    this.stops.struck(felt, feel.stop ? feel.stopLength : 0);
+    // A phone buzzes under the thumbs as a blow lands or is met: the player's own as foreseen, with its hit-stop.
+    this.buzzes.frame(felt, own, player);
     for (const event of events) {
       // Only a blade's own blow flares its arc: a spell or a shot landing mid-swing never touched it.
       if (notABlow(event)) continue;
