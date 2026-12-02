@@ -540,13 +540,22 @@ fn a_weapons_swing_begun_before_the_lashes_take_hold_lands_as_a_crack() {
         }
         // A sword in hand, as the page sends it, swung once before the lashes take hold.
         let mut swing = Some(Stroke::Down);
-        for _ in 0..48 {
+        for tick in 0..48 {
             let sequence = room.player(player).expect("in").received + 1;
             let combat = CombatInput { attack: swing.take(), ..CombatInput::default() };
             let intent = Intent { controls: Controls::default(), combat };
             room.input(player, Input { sequence, intent, arms: 2, seen: room.clock(), ..Input::default() })
                 .expect("in");
             room.tick();
+            if tick == 0 {
+                let action = room.fighter(player).expect("in").action;
+                assert!(matches!(action, Action::Attack(_)), "the sword swung: {action:?}");
+                assert_eq!(left(&room, player, Status::Lashes), 0, "the lashes not yet out");
+            }
+            if cast && tick == 7 {
+                assert!(left(&room, player, Status::Lashes) > 0, "the lashes out before its blow");
+                assert!((1000.0 - health(&room, foe)).abs() < 1e-9, "its blow not yet landed");
+            }
         }
         let took = 1000.0 - health(&room, foe);
         let crack = arts().art(3).expect("Shadow").anima.damage * PLAYER_HARM;
