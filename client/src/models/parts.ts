@@ -25,6 +25,30 @@ const ONCE_MIRRORED = [
   [1, 0],
 ] as const;
 
+/**
+ * Where a corner lies across and up the plane its face is laid in, metres: a face square to x or z by the other and
+ * by y, a flat one by x and z, and a slope (a roof's, a pyramid's) along its own eaves and up its own fall, so a
+ * roof's picture runs from its ridge down to its eaves on every slope, at its true length, not seen from above.
+ */
+export function facePlace(corner: readonly number[], normal: readonly number[]): [across: number, upward: number] {
+  const [alongX, alongY, alongZ] = normal.map(Math.abs);
+  if (alongX >= alongY && alongX >= alongZ) return [corner[2], corner[1]];
+  if (alongY < alongZ) return [corner[0], corner[1]];
+  const level = Math.hypot(normal[0], normal[2]);
+  if (level < 1e-3 * alongY) return [corner[0], corner[2]];
+  // Along the eaves (up x the normal, level), and up the fall (the normal x that, rising).
+  const eaves = [normal[2] / level, 0, -normal[0] / level];
+  const length = Math.hypot(normal[0], normal[1], normal[2]);
+  const fall = [
+    (normal[1] * eaves[2]) / length,
+    (normal[2] * eaves[0] - normal[0] * eaves[2]) / length,
+    (-normal[1] * eaves[0]) / length,
+  ];
+  const sign = fall[1] >= 0 ? 1 : -1;
+  const along = corner[0] * eaves[0] + corner[2] * eaves[2];
+  return [along, sign * (corner[0] * fall[0] + corner[1] * fall[1] + corner[2] * fall[2])];
+}
+
 /** A face: its picture, its corners round its edge, and its normal, else its corners' own. */
 export type Face = (
   picture: readonly number[],
@@ -58,14 +82,7 @@ export function partBuilder({ closed = false }: { readonly closed?: boolean } = 
   const mesh = meshBuilder();
   const uvOf = (picture: readonly number[], corner: readonly number[], normal: readonly number[]): Vector => {
     const [, , wide, tall] = picture;
-    const alongX = Math.abs(normal[0]),
-      alongY = Math.abs(normal[1]);
-    const [across, upward] =
-      alongX >= alongY && alongX >= Math.abs(normal[2])
-        ? [corner[2], corner[1]]
-        : alongY >= Math.abs(normal[2])
-          ? [corner[0], corner[2]]
-          : [corner[0], corner[1]];
+    const [across, upward] = facePlace(corner, normal);
     return [(across * TEXELS_PER_METRE) / wide, (-upward * TEXELS_PER_METRE) / tall];
   };
   const quad: Face = (picture, corners, normal = faceNormal(corners)) =>

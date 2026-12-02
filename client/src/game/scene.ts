@@ -387,7 +387,9 @@ export class GameScene {
         {
           view: viewOf(targets.multisampled),
           resolveTarget: viewOf(targets.colour),
-          clearValue: [0, 0, 0, 1],
+          // The sky's horizon, not black, behind what is drawn: a pixel a silhouette half covers (a cliff top, a
+          // roof, a tree against the sky) resolves to the edge and the sky, not to a dark rim the haze then lays over.
+          clearValue: [...look.horizon, 1],
           loadOp: 'clear',
           storeOp: 'discard',
         },

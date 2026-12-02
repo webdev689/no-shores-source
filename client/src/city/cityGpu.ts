@@ -3,6 +3,7 @@
 import { skyUniformFor } from '../sky/skyUniform.ts';
 import { BUFFER_USAGE, type Gpu, SHADER_STAGE, TEXTURE_USAGE } from '../gpu.ts';
 import { shadowLayouts } from '../shadow.ts';
+import { FOOTED } from './tiers.ts';
 import { SAMPLES } from '../water/waterView.ts';
 import {
   MASS_CAST_SHADER,
@@ -52,9 +53,12 @@ export const MODEL_INSTANCE_LAYOUT = {
 } as const satisfies GPUVertexBufferLayout;
 
 /** The near cells' model instances as the pipeline reads them, each model's in a run of its own (in the order each
- *  model first stands), drawn whole; and each run's model, first instance and count. */
+ *  model first stands), drawn whole, a building marked so; and each run's model, first instance and count. */
 export function nearInstances(
-  near: ReadonlyMap<number, readonly { model: number; at: readonly number[]; cut: number; scale: number }[]>,
+  near: ReadonlyMap<
+    number,
+    readonly { model: number; at: readonly number[]; cut: number; scale: number; footed?: boolean }[]
+  >,
   cells: readonly number[],
 ): { bytes: ArrayBuffer; draws: [model: number, first: number, count: number][] } {
   const counts = new Map<number, number>();
@@ -77,7 +81,7 @@ export function nearInstances(
       starts.set(instance.model, slot + 1);
       floats.set(instance.at, slot * stride);
       whole[slot * stride + 4] = cell;
-      whole[slot * stride + 5] = TIER_WHOLE;
+      whole[slot * stride + 5] = TIER_WHOLE | (instance.footed ? FOOTED : 0);
       floats[slot * stride + 6] = instance.cut;
       floats[slot * stride + 7] = instance.scale;
     }

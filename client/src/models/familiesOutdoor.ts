@@ -46,6 +46,9 @@ function signBoard(
   add.box(wood, [west, east], [foot, head], [back, front], ['+z', '-z']);
 }
 
+/** How far a ruin's walls stand inside its plinth's faces, metres. */
+const LIP_M = 0.02;
+
 export const OUTDOOR_FAMILIES = {
   wallPanel(add, fit, looks) {
     const { add: along, fit: long } = lengthwise(add, fit);
@@ -246,9 +249,11 @@ export const OUTDOOR_FAMILIES = {
     };
     const deep = long.depth > Math.max(1.2, long.length * 0.35);
     const thick = deep ? Math.min(0.6, long.depth * 0.2) : long.depth * 0.8;
-    if (!deep) return wall(along, long.x0, long.x1, long.z0 + long.depth * 0.1, long.z1 - long.depth * 0.1, [0, -1]);
-    wall(along, long.x0, long.x1, long.z0, long.z0 + thick, [0]);
-    wall(along.crosswise(), long.z0 + thick, long.z1, long.x0, long.x0 + thick, [-1]);
+    // The walls stand a hand inside the plinth's faces, never in their planes, where the two pictures would fight.
+    const [west, east, north, south] = [long.x0 + LIP_M, long.x1 - LIP_M, long.z0 + LIP_M, long.z1 - LIP_M];
+    if (!deep) return wall(along, west, east, long.z0 + long.depth * 0.1, long.z1 - long.depth * 0.1, [0, -1]);
+    wall(along, west, east, north, long.z0 + thick, [0]);
+    wall(along.crosswise(), long.z0 + thick, south, west, long.x0 + thick, [-1]);
   },
   ruinArch(add, fit, looks) {
     const { add: along, fit: long } = lengthwise(add, fit);

@@ -42,5 +42,5 @@ export function propModel(
     : { add: AGAINST_PLUS_Z.has(id) ? parts.mirror(fit.z0 + fit.z1) : parts, fit, doors: [] };
   const looks: readonly Picture[] = measure.looks.length ? measure.looks : [PLAIN_WOOD];
   PROP_FAMILIES[role](view.add, view.fit, looks, { ...measure, doors: view.doors }, id);
-  return withDoors(parts.model(), { ...measure, looks }, fit);
+  return withDoors(parts.model(), { ...measure, looks }, fit, undefined, closed ? {} : { sillRise: 0 });
 }

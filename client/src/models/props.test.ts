@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import type { ForgedModel } from './model.ts';
 import { PROP_FAMILIES, propModel } from './props.ts';
 import { PROP_ROLES } from './propRoles.ts';
-import { PLAIN_WOOD, TEXELS_PER_METRE, partBuilder } from './parts.ts';
+import { PLAIN_WOOD, TEXELS_PER_METRE, facePlace, partBuilder } from './parts.ts';
 import { boxFrame, doorAxes, towardDoor } from './frame.ts';
 import { DOOR_FRAME_M, carve, passageOf, type CutVertex } from './doors.ts';
 import { CHAIR_SEAT_M } from './familiesHome.ts';
@@ -239,10 +239,9 @@ test("a piece wears its first picture among its own, each laid at 40 texels a me
       for (let t = part.start; t < part.start + part.count; t += 3) {
         const [i, j] = [model.indices[t], model.indices[t + 1]];
         if (onDoor(i) && onDoor(j)) continue;
-        const n = [0, 1, 2].map((axis) => Math.abs(model.normals[i * 3 + axis]));
-        const [uAxis, vAxis] = n[0] >= n[1] && n[0] >= n[2] ? [2, 1] : n[1] >= n[2] ? [0, 2] : [0, 1];
-        const acrossStep = model.positions[j * 3 + uAxis] - model.positions[i * 3 + uAxis],
-          upStep = model.positions[j * 3 + vAxis] - model.positions[i * 3 + vAxis];
+        const n = [0, 1, 2].map((axis) => model.normals[i * 3 + axis]);
+        const [from, to] = [facePlace(vertexOf(model, i), n), facePlace(vertexOf(model, j), n)];
+        const [acrossStep, upStep] = [to[0] - from[0], to[1] - from[1]];
         const uStep = Math.abs(model.uvs[j * 2] - model.uvs[i * 2]),
           vStep = Math.abs(model.uvs[j * 2 + 1] - model.uvs[i * 2 + 1]);
         assert.ok(Math.abs(uStep - (Math.abs(acrossStep) * 40) / wide) < 1e-4, `${id}: u at 40 texels a metre`);

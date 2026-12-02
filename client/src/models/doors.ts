@@ -20,6 +20,10 @@ const DOOR_ACROSS_M = 2;
 /** How far a frame stands proud of its door at the least, and how far back into the piece it runs (m). */
 const DOOR_PROUD_M = 0.04,
   DOOR_DEPTH_M = 0.5;
+/** How far a door's sill stands over the floor it opens onto as drawn (m), never in its plane, where the two
+ *  pictures would fight (a boat's deck at its deckhouse's door); a prop's open shape, which bodies meet, keeps DFO's
+ *  sill flush. */
+const SILL_RISE_M = 0.01;
 /** How far a door's picture stands off its face (m), clear of a wall in the same plane. */
 const DOOR_OFF_M = 0.004;
 /** How far either side of its own face an open doorway's passage is cut (m): through the wall it stands in, whose
@@ -134,6 +138,7 @@ function dressDoor(
   face: readonly number[] | null,
   side: readonly number[],
   cut: readonly Vector[],
+  sillRise: number,
 ): void {
   const { corners, centre, n, across, up } = doorAxes(door);
   const wide = corners.map((corner) => dot(corner, across)),
@@ -213,7 +218,7 @@ function dressDoor(
   );
   slab(
     [left - rim, right + rim],
-    [low - rim, low],
+    [low - rim, low + sillRise],
     reach((corner) => dot(up, corner) <= low + 0.001),
   );
 }
@@ -228,7 +233,7 @@ export function withDoors(
   measure: DoorMeasure,
   fit: Frame,
   frameLook: readonly number[] = measure.looks[0],
-  { cut = true, picture = true }: { cut?: boolean; picture?: boolean } = {},
+  { cut = true, picture = true, sillRise = SILL_RISE_M }: { cut?: boolean; picture?: boolean; sillRise?: number } = {},
 ): ForgedModel {
   const doors = measure.doors ?? [];
   if (!doors.length) return model;
@@ -280,7 +285,8 @@ export function withDoors(
     const key = [...centre, width, height].map((value) => Math.round(value * 100)).join();
     if (seen.has(key)) return;
     seen.add(key);
-    dressDoor(dressing, door, fit, picture ? (measure.doorLook ?? measure.looks[0]) : null, frameLook, cuts[index]);
+    const face = picture ? (measure.doorLook ?? measure.looks[0]) : null;
+    dressDoor(dressing, door, fit, face, frameLook, cuts[index], sillRise);
   });
   const extra = dressing.model(),
     base = positions.length / 3;
