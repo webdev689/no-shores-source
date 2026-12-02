@@ -65,7 +65,8 @@ export interface WorldOutput {
 export type HeardFight = Pick<
   Fighting,
   'player' | 'own' | 'others' | 'foes' | 'spells' | 'shots' | 'castSent' | 'standing'
->;
+> &
+  Partial<Pick<Fighting, 'joins'>>;
 
 /** One frame as the page has it: the fight and its events since the last, what its shots did (FightEffects'), the eye
  *  and its yaw, the player's walker, every other figure where it is drawn, the ground's blocks and land, the drops that

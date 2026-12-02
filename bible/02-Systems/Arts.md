@@ -280,6 +280,10 @@ The numbers are an Art's at level 5.
   and each is heard as it leaves the raised hand; the room's word on that orb plays no second cue. Where the page
   foresees none (no door, no Tempest of its player's), both go by the room's orbs. Others' orbs glide between the room's
   words as every spell does.
+- **An Anima's end is heard** only as it ends: its time run out, or its caster struck dead. Another room's, left
+  behind on a rejoin, and one a recast replaces end unheard. The player's own Tempest and Lashes are heard ending as
+  the page ends them, where the player stands, once the room has held them out; the room's word on that end adds
+  nothing, and one the room never held (a cast it refused) ends unheard.
 - **The snapshot** carries `spells`, left out when there are none: each one's number, kind (its spell's number, 10 for
   an orb, 11 for a crack), caster, Art, where it is, where it heads (the Dawnflare's end, Arc Lash's or a crack's reach
   ahead, an orb's place a second on at its speed), the foe it seeks or the struck foe nearest a crack's aim, its age
