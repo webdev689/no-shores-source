@@ -1,9 +1,9 @@
 // An item's page, laid over the menu as Destiny 1's weapon page is. At its head the item's tile, its name and its
 // kind, rarity, element and level on a band of its rarity. Down the left, its words; its main number large beside its
-// fight numbers as bars; its node grid; and the perks it gives, an Atheric's two first. To the right, the item drawn
-// large on a lit floor, and with Compare the piece worn in its slot over it. Hovering a node not chosen shows on the
-// bars what choosing it would change; comparing, what this piece changes over the one worn. What may be done with it
-// goes to the menu's footer.
+// fight numbers as bars; its node grid; and the perks it gives, a weapon's Craft first and largest. To the right, the
+// item drawn large on a lit floor, and with Compare the piece worn in its slot over it. Hovering a node not chosen
+// shows on the bars what choosing it would change, the bars keeping their room so nothing moves; comparing, what this
+// piece changes over the one worn. What may be done with it goes to the menu's footer.
 
 import type { GearItem, GearState } from '../network/gearMessages.ts';
 import { RARITIES, STOCK_NAMES, WORN, isModule, isWeapon, resourceName, statless } from '../player/gear.ts';
@@ -45,6 +45,8 @@ const ART_LEAST = 200;
 const ART_MOST = 760;
 const ART_AROUND = 110;
 const ART_LEAST_SHOWN = 140;
+/** A weapon's Craft's glyph at the head of its perks, in pixels: twice a perk's, its cells at whole pixels. */
+const CRAFT_GLYPH = 48;
 /** A module's glyph on its page, in pixels: its 24 cells at eleven times. */
 const GLYPH_PX = 264;
 /** The item's tile at the page's head, in pixels. */
@@ -218,7 +220,7 @@ function statsNode(
   context: MenuContext,
   item: GearItem,
   against: GearItem | null,
-  [sheet, across]: readonly [ReturnType<typeof sheetOf>, number],
+  [sheet, across, rows]: readonly [ReturnType<typeof sheetOf>, number, number],
 ): Node | null {
   const { sizes } = context;
   const size = sizes.label;
@@ -269,7 +271,7 @@ function statsNode(
       sheet && {
         width: 'grow',
         padding: [6, 0, 0, 0],
-        children: [statSheetNode(sheet, size, true)],
+        children: [statSheetNode(sheet, size, true, rows)],
       },
     ],
   };
@@ -363,13 +365,22 @@ export function itemPage(
       ? aimed
       : null;
   const own = givenTraits(item);
-  const sheet = tried
-    ? sheetOf(item, statsOf(item.kind, own), givenTraits(item, tried))
-    : sheetOf(item, compared ? statsOf(compared.kind, givenTraits(compared)) : null, own);
+  const resting = sheetOf(item, compared ? statsOf(compared.kind, givenTraits(compared)) : null, own);
+  const trying = (choice: { readonly column: number; readonly node: number }) =>
+    sheetOf(item, statsOf(item.kind, own), givenTraits(item, choice));
+  const sheet = tried ? trying(tried) : resting;
+  // The stats keep the room of the most rows any node tried could bring (Mend on hit, a finish's body rows), so a
+  // node hovered never moves out from under the pointer.
+  const choices = item.columns.flatMap((column, place) =>
+    column.traits.map((_trait, node) => ({ column: place, node })),
+  );
+  const rows = Math.max(resting?.rows.length ?? 0, ...choices.map((choice) => trying(choice)?.rows.length ?? 0));
   const traits = traitsShown(item).filter((trait) => trait.kind !== ATHERIC_OWN);
-  // A weapon's Craft, or a module's intrinsic, heads its perks, with an Atheric's own node's beside it, shown even
-  // before it is chosen.
-  const atheric = [craftOf(item), intrinsicOf(item), ownOf(item)].filter((trait) => trait !== null);
+  // A weapon's Craft heads its perks, its glyph large and its words whole, set apart from the rest by a rule; a
+  // module's intrinsic heads them as a perk does, and an Atheric's own node's stands first of the rest, even before it
+  // is chosen.
+  const craft = craftOf(item);
+  const atheric = [intrinsicOf(item), ownOf(item)].filter((trait) => trait !== null);
   const across = (ui.boxOf('gear-body')?.width ?? 0) - 2 * (PAGE_EDGE + BODY_ACROSS);
   const wordsWidth = Math.round(
     Math.min(size > 1 ? WORDS_MOST_LARGE : WORDS_MOST, Math.max(WORDS_LEAST, across * 0.5)),
@@ -378,11 +389,13 @@ export function itemPage(
   const left: Child[] = [
     detail.words !== '' && { width: 'grow', padding: [2, 0, 10, 0], children: [flavourNode(detail.words, size)] },
     rule(),
-    statsNode(context, item, tried ? null : compared, [sheet, wordsWidth]),
+    statsNode(context, item, tried ? null : compared, [sheet, wordsWidth, rows]),
     detail.columns.length > 0 && heading('Nodes', size, HINTS.item),
     detail.columns.length > 0 &&
       nodeGrid(context, item, detail.columns, isModule(item.kind) ? null : costsOf(context, item)),
-    perks.length > 0 && heading('Perks', size),
+    (craft || perks.length > 0) && heading('Perks', size),
+    craft && traitNode(craft, size, false, CRAFT_GLYPH),
+    craft && perks.length > 0 && { width: 'grow', padding: [8, 0, 6, 0], children: [rule()] },
     ...perks.map((trait) => traitNode(trait, size)),
   ];
   // The art as large as its box lets it stand whole, a tenth of its width off the floor's light.

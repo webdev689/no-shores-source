@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import traits from '../../../content/gear/traits.json' with { type: 'json' };
 import { item, state } from '../network/gearForTests.ts';
@@ -7,7 +8,10 @@ import { glyphDrawn } from '../ui/glyphs.ts';
 import type { Child, Node, Span } from '../ui/node.ts';
 import { QuadList } from '../ui/quads.ts';
 import { type Face, widthOf } from '../ui/text.ts';
+import { layout } from '../ui/layout.ts';
 import { Interface } from '../ui/ui.ts';
+import { startCombatRules } from '../rules/combatRules.ts';
+import { setItemRules } from './itemStats.ts';
 import type { UiRenderer } from '../ui/uiRenderer.ts';
 import { traitNode } from './gearCard.ts';
 import { cardOf, craftOf, intrinsicOf } from './gearCards.ts';
@@ -256,4 +260,94 @@ test('every trait that moves Grace shows its own words on a card, short and whol
     assert.ok(shown.includes(trait.short), `${each.id} shows "${trait.short}": ${shown.join(' | ')}`);
     assert.ok(shown.includes(trait.gives), `${each.id} shows "${trait.gives}": ${shown.join(' | ')}`);
   }
+});
+
+test("an Atheric module's intrinsic heads its perks on its page and card, marked always on", () => {
+  const roar = item({ named: 'krakens_roar', kind: 24, rarity: 4 });
+  assert.deepEqual(
+    [cardOf(roar).traits[0]?.name, cardOf(roar).traits[0]?.note],
+    ['From the Deep', 'Intrinsic: always on'],
+  );
+  const texts = textsOf(itemPage(context, roar, () => {}).page as Node).map((text) => text.words);
+  const place = (words: string) => texts.indexOf(words);
+  assert.ok(place('From the Deep') > place('PERKS') && place('PERKS') >= 0, texts.join(' | '));
+  assert.ok(place('INTRINSIC: ALWAYS ON') > place('From the Deep'), 'marked always on');
+});
+
+test('hovering a node that brings a stat row of its own moves no node: the stats keep the room their most rows take', () => {
+  const wasm = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
+  setItemRules(startCombatRules(new WebAssembly.Module(readFileSync(wasm))));
+  // Heavy Head chosen mends nothing on a hit; Light Grip, hovered, would: its row comes and goes with the pointer.
+  const sword = item({
+    id: 4,
+    kind: 2,
+    rarity: 3,
+    level: 20,
+    attack: 200,
+    xp: 20_000,
+    columns: [column(1, ['heavy_head', 'light_grip'], 10_000)],
+    bought: 1,
+    chosen: [0],
+  });
+  const ui = new Interface(renderer);
+  const hover = (id: string | null) => ((ui as unknown as { hover: string | null }).hover = id);
+  const boxOf = (hovered: string | null, size: { readonly width: number; readonly height: number }) => {
+    hover(hovered);
+    const { page } = itemPage({ ...context, ui }, sword, () => {});
+    const laid = layout(page as Node, { x: 0, y: 0, ...size }, { face });
+    return laid.find((each) => each.node.id === 'node-0-1')?.box;
+  };
+  for (const size of [
+    { width: 1280, height: 800 },
+    { width: 1600, height: 900 },
+    { width: 1920, height: 1080 },
+  ]) {
+    const still = boxOf(null, size);
+    assert.ok(still, 'the node is laid');
+    assert.deepEqual(boxOf('node-0-1', size), still, `hovered, it stays under the pointer at ${size.width}`);
+  }
+  hover(null);
+  setItemRules(null);
+});
+
+test("a weapon's Craft heads its perks, its glyph twice a perk's and its words whole, a rule between it and the rest", () => {
+  const sword = item({
+    id: 4,
+    kind: 2,
+    rarity: 3,
+    xp: 20_000,
+    columns: [column(1, ['light_grip', 'heavy_head'], 10_000)],
+    bought: 1,
+    chosen: [0],
+  });
+  // Every node of the page in order, so what heads what reads as it is laid.
+  const flat = (node: Child): Node[] => (node ? [node, ...(node.children ?? []).flatMap(flat)] : []);
+  const nodes = flat(itemPage(context, sword, () => {}).page as Node);
+  const said = (node: Node) =>
+    node.text
+      ? typeof node.text.words === 'string'
+        ? node.text.words
+        : node.text.words.map((span) => span.words).join('')
+      : '';
+  const place = (words: string) => nodes.findIndex((node) => said(node) === words);
+  const agile = traits.traits.find((each) => each.id === 'agile');
+  assert.ok(agile);
+  assert.ok(
+    place('PERKS') < place('Agile') && place('Agile') < place('CRAFT: ALWAYS ON'),
+    'its name, then where it stands',
+  );
+  assert.ok(place(agile.words) > place('Agile'), 'its words whole');
+  const glyphs = nodes.filter((node) => node.picture?.key?.startsWith('node 4 '));
+  assert.equal(glyphs[0]?.width, 48, "the Craft's glyph, twice a perk's 24");
+  const ruled = nodes.findIndex(
+    (node, index) => index > place(agile.words) && node.height === 1 && node.fill === 'rgba(163,152,128,0.26)',
+  );
+  assert.ok(ruled > place(agile.words) && ruled < place('Light Grip'), 'a rule, then the rolled perks');
+  const perk = nodes.filter((node) => node.picture?.key?.startsWith('node 1 '));
+  assert.ok(perk.length > 0 && perk.every((node) => node.width === 24), "a rolled perk's glyph stays 24");
+  const roar = flat(itemPage(context, item({ named: 'krakens_roar', kind: 24, rarity: 4 }), () => {}).page as Node);
+  assert.ok(
+    roar.filter((node) => node.picture?.key?.startsWith('node 4 ')).every((node) => node.width === 24),
+    "a module's intrinsic as a perk",
+  );
 });
