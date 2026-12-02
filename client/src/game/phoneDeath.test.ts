@@ -29,7 +29,8 @@ function drawnWords(ui: Interface): string[] {
   } as unknown as UiRenderer;
   for (const each of ui.laid) {
     each.node.draw?.(renderer, each.box, 1, each.clip, 1);
-    if (each.node.text?.words) said.push(each.node.text.words);
+    const words = each.node.text?.words;
+    if (typeof words === 'string') said.push(words);
   }
   return said;
 }
