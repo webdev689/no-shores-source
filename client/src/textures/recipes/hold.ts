@@ -5,7 +5,7 @@
 import { planks } from '../boards.ts';
 import type { Job, RecipeContext } from '../recipe.ts';
 import { Surface } from '../surface.ts';
-import { drips, grime, moss } from '../weathering.ts';
+import { grime, moss } from '../weathering.ts';
 import { kitMats } from './thingMats.ts';
 
 /** The hold's sets, by their archive. */
@@ -15,7 +15,7 @@ export const HOLD_SETS = [1030, 1031] as const;
 export function paintHold(ctx: RecipeContext): Job {
   const { archive, record, width, height, seed } = ctx;
   const tarred = archive === HOLD_SETS[1];
-  const mats = kitMats('woodGrey', 'slime', 'moss');
+  const mats = kitMats('woodGrey', 'moss');
   const index = mats.index;
   const timber = tarred ? index.woodGrey : index.woodDark;
   const surf = new Surface(width, height);
@@ -23,9 +23,8 @@ export function paintHold(ctx: RecipeContext): Job {
   if (record <= 1) {
     // The ceiling planking inside the frames, run along the picture as the planks run fore and aft.
     planks(surf, { material: timber, seed, dir: 'h', count: 4, joints: 'few', gap: 1, base: base + record * 0.04 });
-    moss(surf, { material: index.slime, seed: seed + 1, below: -0.2, joints: 0.35, amount: 0.04 });
+    moss(surf, { material: index.moss, seed: seed + 1, below: -0.2, joints: 0.25, amount: 0.02 });
     grime(surf, { seed: seed + 2, foot: 0.25, blot: 0.3 });
-    drips(surf, { material: index.slime, seed: seed + 3, count: 3, len: 5 });
   } else if (record === 2) {
     planks(surf, { material: timber, seed, dir: 'h', count: 6, gap: 1.2, base, grain: 0.2, crown: 0.4 });
     grime(surf, { seed: seed + 4, foot: 0.05, blot: 0.4 });
@@ -42,7 +41,6 @@ export function paintHold(ctx: RecipeContext): Job {
         y1: Math.round(height * 0.6),
       },
     );
-    drips(surf, { material: index.slime, seed: seed + 6, count: 4, len: 3 });
   } else {
     // Heavy timber: one balk's grain along it, checked and dark, never boards.
     planks(surf, {

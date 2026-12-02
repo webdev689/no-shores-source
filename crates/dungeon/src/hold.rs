@@ -3,7 +3,7 @@
 //! and its end is the captain's cabin under the stern windows. Kept out of `STYLES` as the passages' are, so no
 //! patrol's or sea island's draw takes it and every pinned dungeon stays where it is: only a derelict lays it.
 
-use crate::banks::{lanterns, middle, one, purpose, rows, rubble, tops, walls};
+use crate::banks::{lanterns, middle, one, purpose, rows, rubble, walls};
 use crate::models::{
     BEAMS, BENCHES, CABINETS, CHAIRS, CRATES, CUPBOARDS, GREAT_CRATES, GREAT_ROCKS, LADDERS, LOGS, LONG_TABLES,
     NARROW_BEDS, RACKS, ROCKS, RUBBLE, SHELVES, SIDE_TABLES, SMALL_CRATES, TABLES, TROUGHS, WARDROBES,
@@ -46,7 +46,7 @@ pub(crate) const HOLD_BANK: Bank = Bank {
                 "berth-deck",
                 "Berth Deck",
                 &[walls(3, &[NARROW_BEDS, SMALL_CRATES, CRATES]), rubble(10, &[SMALL_CRATES])],
-                &[lanterns(8)],
+                &[lanterns(5)],
             )
         },
         purpose(
@@ -67,17 +67,12 @@ pub(crate) const HOLD_BANK: Bank = Bank {
             &[walls(3, &[CRATES, RACKS, SMALL_CRATES]), rubble(8, &[SMALL_CRATES, LOGS])],
             &[lanterns(8)],
         ),
-        purpose(
-            "sail-locker",
-            "Sail Locker",
-            &[walls(3, &[SHELVES, CRATES]), middle(&[TABLES])],
-            &[tops(1), lanterns(10)],
-        ),
+        purpose("sail-locker", "Sail Locker", &[walls(3, &[SHELVES, CRATES]), middle(&[TABLES])], &[lanterns(6)]),
         purpose(
             "salvage-camp",
             "Salvage Camp",
             &[walls(3, &[BENCHES, CRATES, NARROW_BEDS]), middle(&[LONG_TABLES]), rubble(6, &[SMALL_CRATES])],
-            &[tops(1), lanterns(6)],
+            &[lanterns(4)],
         ),
         // Its two rooms of dread: the rats' nest in its dark, and the berths where its crew died.
         purpose("rats-nest", "Rats' Nest", &[rubble(3, &[RUBBLE, SMALL_CRATES, LOGS])], &[]),
@@ -92,7 +87,7 @@ pub(crate) const HOLD_BANK: Bank = Bank {
         "captains-cabin",
         "Captain's Cabin",
         &[middle(&[TABLES]), walls(3, &[WARDROBES, CABINETS, CHAIRS]), one(&[SIDE_TABLES])],
-        &[tops(2), lanterns(8)],
+        &[lanterns(5)],
     ),
 };
 

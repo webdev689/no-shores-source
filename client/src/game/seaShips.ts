@@ -55,7 +55,7 @@ export interface SeaWater {
 }
 
 /** How light a derelict's weathered timbers are drawn against a ship's paint. */
-const DERELICT_SHADE = 0.78;
+const DERELICT_SHADE = 0.6;
 
 /** What the sea room last said that the ships' draw reads: the player's own ship, and the derelicts in sight. */
 export interface RoomSaid {
