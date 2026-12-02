@@ -1,7 +1,9 @@
 //! A sea island's room: its fine ground (`isle`) as the floor, its modules' solids as blocks, its coast out into the
 //! shallows as the section, its beach's spawns, and its wrecks, each scavenged once by each player. An isle's guards
-//! of its water's holder stand at its landmark, its door and its camp, at its water's levels; a cove holds none. A
-//! wreck's salvage is the ship's own law's (`gear::ship::found`), paid into the scavenger's ship materials.
+//! of its water's holder stand at its landmark, its door and its camp, at its water's levels, a storehouse's more
+//! heavily at its gate, in its yard and at its beacon; a cove holds none. A wreck's salvage is the ship's own law's
+//! (`gear::ship::found`), paid into the scavenger's ship materials. A storehouse's hoard and a chart's cache are
+//! `isle_spoils`'.
 
 use crate::garrison::{Group, draws_of, gird_of, index};
 use crate::{Floor, PlayerId, Room, SEED, Section, Standing};
@@ -18,22 +20,45 @@ pub const WRECK_REACH: f64 = 4.0;
 const POSTS_AROUND: f64 = 16.0;
 
 /// The island's own: its seed (which each character's scavenged wrecks are kept by), its kind, its water's levels,
-/// its wrecks' heaps and its door, and the accounts the sea says have landed on it where the server checks (`land`).
+/// its wrecks' heaps (and which lies on its reef) and its door, a storehouse's hoard, where a chart's cache is buried
+/// and each dig under way there, and the accounts the sea says have landed on it where the server checks (`land`).
 #[derive(Debug, Default)]
 pub struct Isle {
     pub seed: u64,
     pub kind: Option<Kind>,
     pub levels: Option<(u8, u8)>,
     pub wrecks: Vec<[f64; 2]>,
+    pub reef: Option<u8>,
     pub door: [f64; 2],
+    pub hoard: Option<[f64; 2]>,
+    pub cache: [f64; 2],
+    pub(crate) digging: BTreeMap<PlayerId, crate::find_holds::Opening>,
     /// None where nobody checks (the page's own room); else the accounts whose ships the sea holds at its anchorage,
     /// each with its landing's number.
     pub(crate) landed: Option<BTreeMap<String, u32>>,
 }
 
+/// The groups a storehouse's guards stand in, more and stronger than an isle's: an Elite's band before the gate, a band
+/// in the yard and a band at the beacon's foot.
+fn storehouse_guards() -> [Group; 3] {
+    let gate = [(REEVE, Elite), (ENFORCER, Major), (CROSSBOWMAN, Major), (COLLECTOR, Major), (RUNNER, Major)];
+    let yard = [(ENFORCER, Major), (COLLECTOR, Major), (CROSSBOWMAN, Major), (RUNNER, Minor)];
+    let beacon = [(CROSSBOWMAN, Major), (CROSSBOWMAN, Minor), (COLLECTOR, Major)];
+    let group = |members: &[(u8, ::foes::Rank)], leads| Group {
+        members: members.to_vec(),
+        leads,
+        farthest: false,
+        holds: false,
+    };
+    [group(&gate, true), group(&yard, false), group(&beacon, false)]
+}
+
 /// The groups an isle's guards stand in, the Grey Tithe's: one led at the landmark, one at the door and one at the
-/// camp.
-fn guards(draws: &mut naval::random::Mulberry32) -> [Group; 3] {
+/// camp; a storehouse's its own.
+fn guards(kind: Option<Kind>, draws: &mut naval::random::Mulberry32) -> [Group; 3] {
+    if kind == Some(Kind::Storehouse) {
+        return storehouse_guards();
+    }
     let leader = [(REEVE, Elite), (ENFORCER, Major), (CROSSBOWMAN, Major), (COLLECTOR, Major)];
     let band = [(COLLECTOR, Major), (RUNNER, Major), (CROSSBOWMAN, Minor)];
     let camp = [(RUNNER, Minor), (COLLECTOR, Minor), (CROSSBOWMAN, Minor), (ENFORCER, Major)];
@@ -97,12 +122,16 @@ impl Room {
         room.foes_most = crate::NODE_FOES_MOST;
         // An island is gated by the tier it is landed at, as a node with no patrol is.
         room.place = Some(gear::gate::Place::Node);
+        let reef = plan.sites.wrecks.iter().position(|wreck| wreck.reef).and_then(|reef| u8::try_from(reef).ok());
         room.isle = Some(Isle {
             seed: plan.seed,
             kind: Some(plan.kind),
             levels,
             wrecks: plan.sites.wrecks.iter().map(|wreck| isle::placed(wreck.at, at)).collect(),
+            reef,
             door: isle::placed(plan.sites.door.at, at),
+            hoard: plan.sites.hoard.map(|hoard| isle::placed(hoard, at)),
+            cache: isle::placed(plan.sites.cache, at),
             ..Isle::default()
         });
         if guarded.is_some() {
@@ -123,7 +152,8 @@ impl Room {
         let mut draws = draws_of(self.world_seed);
         // An isle's guards hold their posts: with no lattice to draw a beat from, none walks one.
         let mut beats = draws_of(self.world_seed);
-        for (group, post) in guards(&mut draws).iter().zip(posts) {
+        let kind = self.isle.as_ref().and_then(|isle| isle.kind);
+        for (group, post) in guards(kind, &mut draws).iter().zip(posts) {
             if let Some(found) =
                 self.post_at(group, (post[0], post[1]), (&section, &[], None), (&mut draws, &mut beats))
             {
@@ -210,12 +240,12 @@ impl Room {
         }
         let seed = isle.seed;
         let level = isle.levels.map_or(1, |(low, high)| low + (high.saturating_sub(low)) / 2);
-        let found = salvage(
-            Source::Wreckage { isle: isle.kind.is_some_and(Kind::is_isle) },
-            self.difficulty.raise(level),
-            self.difficulty.reward(),
-            &dice,
-        );
+        let source = if isle.reef == Some(wreck) {
+            Source::Reef
+        } else {
+            Source::Wreckage { isle: isle.kind.is_some_and(Kind::is_isle) }
+        };
+        let found = salvage(source, self.difficulty.raise(level), self.difficulty.reward(), &dice);
         let Some(scavenger) = self.players.get_mut(&player) else { return crate::asks::OUT_OF_REACH };
         // Spent for them on this island for good: their page offers it no more, nor any room of this island again.
         scavenger.character.scavenge(seed, wreck);
@@ -230,7 +260,12 @@ impl Room {
     #[must_use]
     pub fn scavenged(&self, player: PlayerId) -> Vec<u8> {
         let (Some(found), Some(isle)) = (self.players.get(&player), self.isle.as_ref()) else { return Vec::new() };
-        found.character.scavenged_on(isle.seed).to_vec()
+        let mut spent = found.character.scavenged_on(isle.seed).to_vec();
+        // A storehouse's hoard opened is told among them, as `isle_spoils::HOARD`.
+        if found.character.opened_hoard(isle.seed) {
+            spent.push(crate::isle_spoils::HOARD);
+        }
+        spent
     }
 }
 

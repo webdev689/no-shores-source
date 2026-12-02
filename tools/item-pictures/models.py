@@ -195,6 +195,37 @@ def rigging():
     box((2.3, 0.25, 0.12), (0, 0.05, -0.12), '#c8935a', rough=0.8)
 
 
+def chart():
+    # An old sea chart of yellowed parchment, its far end half rolled and its near corner curling up, an island's
+    # coast inked on it in brown, a red X on the island, and the cord that tied the roll.
+    columns, rows, roll = 18, 7, 0.4
+    points = []
+    for row in range(rows):
+        y = -0.75 + 1.5 * row / (rows - 1)
+        for column in range(columns):
+            along = -1.3 + 2.6 * column / (columns - 1)
+            # Past 0.45 the sheet winds up into a roll a little tighter each turn; before it, it lies flat but for
+            # its near corner, lifting.
+            if along > 0.45:
+                turn = (along - 0.45) / roll
+                radius = roll * (1 - 0.12 * turn / math.pi)
+                points.append((0.45 + radius * math.sin(turn), y, roll - radius * math.cos(turn)))
+            else:
+                lift = 0.35 * max(0.0, (-0.7 - along) / 0.6) ** 2 * max(0.0, (y + 0.1) / 0.65)
+                points.append((along, y, lift))
+    faces = [(row * columns + column, row * columns + column + 1, (row + 1) * columns + column + 1,
+              (row + 1) * columns + column) for row in range(rows - 1) for column in range(columns - 1)]
+    mesh(points, faces, '#e3cd92', smooth=True, rough=0.9)
+    coast = [(-0.62, -0.38), (-0.25, -0.5), (0.1, -0.3), (0.18, 0.05), (0.02, 0.38), (-0.35, 0.45), (-0.55, 0.2),
+             (-0.8, 0.05)]
+    for (ax, ay), (bx, by) in zip(coast, coast[1:] + coast[:1]):
+        rod((ax, ay, 0.04), (bx, by, 0.04), 0.08, '#5a3518', sides=6)
+    for turn in (45, -45):
+        box((0.5, 0.15, 0.06), (-0.3, 0.0, 0.07), '#d63a2a', turn=(0, 0, turn))
+    ring(roll + 0.03, 0.07, (0.62, 0.1, roll), '#9c7a45', turn=(90, 0, 0))
+    rod((0.62, -0.05, roll * 2 + 0.03), (0.35, -0.35, 0.04), 0.07, '#9c7a45', sides=6)
+
+
 # Each island's resource in the catalogue's order, then ammunition, then the ship's: its model, and its view.
 RESOURCES = [('Brineglass', brineglass, {}), ('Cairn Iron', cairn_iron, {'azimuth': -55, 'elevation': 30}),
              ('Heartwood Resin', heartwood_resin, {'roll': -15}), ('Sunstone', sunstone, {'elevation': 0}),
@@ -207,5 +238,5 @@ SHIP = {
     'iron': (iron, {'azimuth': -40, 'elevation': 38}), 'heartwood': (heartwood, {'azimuth': -60}),
     'guns': (guns, {'azimuth': -30, 'elevation': 20}),
     'hull': (hull, {'azimuth': -30, 'elevation': 18}), 'sails': (sails, {'azimuth': -15, 'elevation': 8}),
-    'rigging': (rigging, {'azimuth': -12, 'elevation': 6}),
+    'rigging': (rigging, {'azimuth': -12, 'elevation': 6}), 'chart': (chart, {'azimuth': -30, 'elevation': 50}),
 }

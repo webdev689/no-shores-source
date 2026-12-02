@@ -68,6 +68,9 @@ pub enum Purpose {
     Furniture = 3_400,
     /// Whether an Atheric quest's find drops (the quest's place added).
     AthericQuest = 3_500,
+    /// A chart found: its island's seed and whether it is wrong (`charts.rs`); and a buried cache's or a storehouse
+    /// hoard's chance of a chart (the question added).
+    Chart = 3_600,
 }
 
 /// One player's dice for one tick of one room.

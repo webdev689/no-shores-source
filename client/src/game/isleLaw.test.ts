@@ -119,7 +119,7 @@ test("a door's dungeon room is named by its continent, style and the island's se
 test("an island's room is named by its number and its seed in 16 hex digits, and it stands in world metres", () => {
   const island = seen(7, [5000, 6000], 'ruin');
   assert.equal(isleRoomName(island), 'isle-7-00000000000000ff');
-  const plan = { ring: [[1, 2]], spawns: [[3, 4]], nodes: [[10, 20]], wrecks: [[30, 40, 0]] } as const;
+  const plan = { ring: [[1, 2]], spawns: [[3, 4]], nodes: [[10, 20]], wrecks: [[30, 40, 0, 0]] } as const;
   const node = isleNode(island, plan, { continent: 'continent-4', seas: 'normal' });
   assert.equal(isleRoomName(island, 'abyss'), 'isle-7-00000000000000ff--abyss');
   assert.deepEqual([node.ring, node.spawns, node.name], [[[5001, 6002]], [[5003, 6004]], 'A ruined isle']);
@@ -132,11 +132,14 @@ test('E scavenges a wreck within reach until the room says it is spent, else ope
     seen: seen(4, [1000, 2000]),
     plan: {
       wrecks: [
-        [10, 0, 0],
-        [40, 0, 0],
+        [10, 0, 0, 0],
+        [40, 0, 0, 0],
       ],
       door: { at: [0, 30], facing: 2.5, style: 'caverns' },
+      hoard: null,
+      cache: [300, 300],
     },
+    chart: { held: false, dug: false },
   } as unknown as IsleHeld;
   const asked: GearAsk[] = [];
   const doors: DungeonDoor[] = [];

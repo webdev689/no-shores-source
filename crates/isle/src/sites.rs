@@ -1,10 +1,12 @@
 //! Where an island's places stand, drawn from its seed over its shape before its ground is laid: the beach landed on
-//! and the anchorage off it, the dungeon's door, an isle's landmark, guards' posts and camp, the wrecks on its shore,
-//! and its resource nodes inland. Each that wants level ground sets a pad in the shape.
+//! and the anchorage off it, the dungeon's door, an isle's landmark, guards' posts and camp, a storehouse's yard and
+//! hoard, the wrecks on its shore and a cove's on its reef, its resource nodes inland, and where a chart's cache is
+//! buried. Each that wants level ground sets a pad in the shape.
 
 use crate::Kind;
 use crate::draws::Draws;
 use crate::shape::{Pad, Quarry, Shape, bearing_of, way};
+use crate::yard::{self, YARD_PAD_M, Yard};
 use core::f64::consts::{FRAC_PI_2, PI, TAU};
 
 /// How far off the beach the ship anchors, past the coast on the landing's bearing, metres.
@@ -15,19 +17,28 @@ pub const SHALLOWS_M: f64 = 14.0;
 const CAMP_PAD_M: f64 = 7.0;
 const CAMP_EASE_M: f64 = 6.0;
 
-/// The dungeon's door: where it stands, the bearing its front faces, and the dungeon's style.
+/// How far the cache's place stands from every other place, metres, and how far round it the dressing keeps clear.
+const CACHE_APART_M: f64 = 15.0;
+pub const CACHE_CLEAR_M: f64 = 4.0;
+/// How deep the water over a reef wreck stands, metres: shallow enough to wade to.
+const REEF_DEPTH_M: [f64; 2] = [0.5, 1.3];
+
+/// The dungeon's door: where it stands, the bearing its front faces, and the dungeon's style; a storehouse's is its
+/// yard's gate, with no dungeon behind it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Door {
     pub at: [f64; 2],
     pub facing: f64,
-    pub style: &'static str,
+    pub style: Option<&'static str>,
 }
 
-/// A wreck on the shore: the middle of its heap, where it is scavenged, and the bearing its hull lies along.
+/// A wreck: the middle of its heap, where it is scavenged, the bearing its hull lies along, and whether it lies on the
+/// reef off a cove's beach, a large broken hull seen from afar, waded out to.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Wreck {
     pub at: [f64; 2],
     pub lies: f64,
+    pub reef: bool,
 }
 
 /// Every place of an island.
@@ -46,6 +57,11 @@ pub struct Sites {
     pub wrecks: Vec<Wreck>,
     /// Where its resource nodes stand, two to four: the resource of the island whose waters it lies in.
     pub nodes: Vec<[f64; 2]>,
+    /// A storehouse's yard, and its hoard inside the storehouse.
+    pub yard: Option<Yard>,
+    pub hoard: Option<[f64; 2]>,
+    /// Where a chart's cache is buried, on an island a chart marks: every island keeps the place clear.
+    pub cache: [f64; 2],
 }
 
 fn at(bearing: f64, off: f64) -> [f64; 2] {
@@ -83,6 +99,10 @@ fn spawns(shape: &Shape, cliffs: f64) -> Vec<[f64; 2]> {
 fn door(shape: &mut Shape, cliffs: f64, kind: Kind, draws: &mut Draws, landmark: Option<[f64; 2]>) -> Door {
     let style = kind.dungeon();
     match (kind, shape.quarry, landmark) {
+        (Kind::Storehouse, _, Some(middle)) => {
+            let yard = Yard::new(middle, at(shape.landing, shape.edge(shape.landing)));
+            Door { at: yard.gate(), facing: yard.facing, style }
+        }
         (Kind::Quarry, Some(quarry), _) => {
             let wall = bearing_of([shape.peak[0] - quarry.at[0], shape.peak[1] - quarry.at[1]]);
             let [x, y] = at(wall, quarry.radius * 0.78);
@@ -127,7 +147,7 @@ fn wrecks(shape: &Shape, cliffs: f64, kind: Kind, draws: &mut Draws, kept: &[[f6
             && distance(point, [0.0, 0.0]) > shape.edge(bearing) * 0.6;
         if clear {
             let lies = (bearing + FRAC_PI_2 + draws.between(-0.7, 0.7)).rem_euclid(TAU);
-            found.push(Wreck { at: point, lies });
+            found.push(Wreck { at: point, lies, reef: false });
         }
     }
     found
@@ -136,7 +156,7 @@ fn wrecks(shape: &Shape, cliffs: f64, kind: Kind, draws: &mut Draws, kept: &[[f6
 /// The resource nodes: two to four inland, between a third and three fifths of the way from the middle to the coast,
 /// on gentle shores' bearings, apart from each other and from every place kept, and clear of a quarry's pit. Drawn on
 /// a stream of their own, so they move none of the island's other places.
-fn nodes(shape: &Shape, cliffs: f64, seed: u64, kept: &[[f64; 2]]) -> Vec<[f64; 2]> {
+fn nodes(shape: &Shape, cliffs: f64, seed: u64, kept: &[[f64; 2]], yard: Option<Yard>) -> Vec<[f64; 2]> {
     let mut draws = Draws::of(seed, 11);
     let wanted = 2 + draws.index(3);
     let mut found: Vec<[f64; 2]> = Vec::new();
@@ -146,7 +166,8 @@ fn nodes(shape: &Shape, cliffs: f64, seed: u64, kept: &[[f64; 2]]) -> Vec<[f64; 
         }
         let bearing = draws.between(0.0, TAU);
         let point = at(bearing, shape.edge(bearing) * draws.between(0.33, 0.6));
-        let pit = shape.quarry.is_some_and(|quarry| distance(point, quarry.at) < quarry.radius + 8.0);
+        let pit =
+            shape.quarry.is_some_and(|quarry| distance(point, quarry.at) < quarry.radius + 8.0) || walled(yard, point);
         let clear = kept.iter().all(|&other| distance(point, other) > 15.0)
             && found.iter().all(|&other| distance(point, other) > 20.0);
         if clear && !pit && shape.cliffness(bearing, cliffs) <= 0.5 {
@@ -154,6 +175,64 @@ fn nodes(shape: &Shape, cliffs: f64, seed: u64, kept: &[[f64; 2]]) -> Vec<[f64; 
         }
     }
     found
+}
+
+/// Whether a point stands within a storehouse's yard or the ground round its walls.
+fn walled(yard: Option<Yard>, point: [f64; 2]) -> bool {
+    yard.is_some_and(|yard| distance(point, yard.at) < YARD_PAD_M + 6.0)
+}
+
+/// One cove in four has a wreck on its reef: off its beach to one side of the landing, where the water stands to the
+/// waist, within the section's shallows, its hull lying along the shore and apart from the other wrecks and the
+/// spawns. Drawn on a stream of its own, so it moves none of the island's other places.
+fn reef(shape: &Shape, cliffs: f64, seed: u64, kept: &[[f64; 2]]) -> Option<Wreck> {
+    let mut draws = Draws::of(seed, 12);
+    if draws.unit() >= 0.25 {
+        return None;
+    }
+    for _ in 0..24 {
+        let side = if draws.unit() < 0.5 { -1.0 } else { 1.0 };
+        let bearing = shape.landing + side * draws.between(0.3, 0.6);
+        let lies = (bearing + FRAC_PI_2 + draws.between(-0.3, 0.3)).rem_euclid(TAU);
+        let edge = shape.edge(bearing);
+        let mut off = edge;
+        // Out from the coast a metre at a time, to the first ground deep enough, never past the shallows.
+        while off < edge + SHALLOWS_M - 3.0 {
+            let point = at(bearing, off);
+            let depth = -shape.height(point, cliffs);
+            if depth > REEF_DEPTH_M[1] {
+                break;
+            }
+            if depth >= REEF_DEPTH_M[0] && kept.iter().all(|&other| distance(point, other) > 20.0) {
+                return Some(Wreck { at: point, lies, reef: true });
+            }
+            off += 1.0;
+        }
+    }
+    None
+}
+
+/// Where a chart's cache is buried: inland on gentle ground between a third and two thirds of the way to the coast,
+/// apart from every other place, out of a quarry's pit and a yard, and well off a landmark. Drawn on a stream of its
+/// own; on an island that offers no such place, up the beach to one side of the landing.
+fn cache(shape: &Shape, cliffs: f64, seed: u64, kept: &[[f64; 2]], landmark: Option<[f64; 2]>) -> [f64; 2] {
+    let mut draws = Draws::of(seed, 13);
+    for _ in 0..200 {
+        let bearing = draws.between(0.0, TAU);
+        let point = at(bearing, shape.edge(bearing) * draws.between(0.3, 0.65));
+        let pit = shape.quarry.is_some_and(|quarry| distance(point, quarry.at) < quarry.radius + 8.0);
+        let near_landmark = landmark.is_some_and(|middle| distance(point, middle) < YARD_PAD_M + 6.0);
+        let clear = kept.iter().all(|&other| distance(point, other) > CACHE_APART_M);
+        if clear
+            && !pit
+            && !near_landmark
+            && shape.cliffness(bearing, cliffs) <= 0.5
+            && shape.height(point, cliffs) > 1.5
+        {
+            return point;
+        }
+    }
+    inland_to(shape, cliffs, shape.landing + 0.9, 2.0)
 }
 
 /// An isle's landmark at its hill's top on a pad, or at a quarry's rim; its guards' posts by it, by the door and at a
@@ -166,6 +245,12 @@ fn landmark(shape: &mut Shape, cliffs: f64, kind: Kind, draws: &mut Draws) -> Op
             let level = shape.height(point, cliffs) - 0.4;
             shape.pads.push(Pad { at: point, radius: 15.0, level, ease: 10.0 });
             Some((point, bearing_of([-point[0], -point[1]])))
+        }
+        Kind::Storehouse => {
+            let point = shape.peak;
+            let level = shape.height(point, cliffs) - 0.4;
+            shape.pads.push(Pad { at: point, radius: YARD_PAD_M, level, ease: 10.0 });
+            Some((point, Yard::new(point, at(shape.landing, shape.edge(shape.landing))).facing))
         }
         Kind::Quarry => {
             let toward = bearing_of(shape.peak) + draws.between(-0.4, 0.4);
@@ -196,47 +281,66 @@ impl Sites {
         let spawns = spawns(shape, cliffs);
         let facing = (shape.landing + PI).rem_euclid(TAU);
         let anchorage = shape.anchorage();
-        // The guards camp by what they guard, so the room's one baked square holds every post.
-        let camp = landmark.map(|(point, _)| {
-            let toward = bearing_of([-point[0], -point[1]])
-                + draws.between(1.0, 2.2) * if draws.unit() < 0.5 { -1.0 } else { 1.0 };
-            let [x, y] = way(toward);
-            let mut point = [point[0] + x * 28.0, point[1] + y * 28.0];
-            // A quarry's camp stands on its rim, its pad and the ground eased round it clear of the pit.
-            if let Some(quarry) = &shape.quarry {
-                let off = distance(point, quarry.at);
-                let wanted = quarry.radius + CAMP_PAD_M + CAMP_EASE_M;
-                if off < wanted {
-                    let [x, y] = if off > 1e-6 {
-                        [(point[0] - quarry.at[0]) / off, (point[1] - quarry.at[1]) / off]
-                    } else {
-                        way(toward)
-                    };
-                    point = [quarry.at[0] + x * wanted, quarry.at[1] + y * wanted];
+        let yard = landmark.filter(|_| kind == Kind::Storehouse).map(|(at, facing)| Yard { at, facing });
+        // The guards camp by what they guard, so the room's one baked square holds every post: a storehouse's by its
+        // fire in its yard.
+        let camp = if let Some(yard) = yard {
+            Some(yard.point(yard::FIRE))
+        } else {
+            landmark.map(|(point, _)| {
+                let toward = bearing_of([-point[0], -point[1]])
+                    + draws.between(1.0, 2.2) * if draws.unit() < 0.5 { -1.0 } else { 1.0 };
+                let [x, y] = way(toward);
+                let mut point = [point[0] + x * 28.0, point[1] + y * 28.0];
+                // A quarry's camp stands on its rim, its pad and the ground eased round it clear of the pit.
+                if let Some(quarry) = &shape.quarry {
+                    let off = distance(point, quarry.at);
+                    let wanted = quarry.radius + CAMP_PAD_M + CAMP_EASE_M;
+                    if off < wanted {
+                        let [x, y] = if off > 1e-6 {
+                            [(point[0] - quarry.at[0]) / off, (point[1] - quarry.at[1]) / off]
+                        } else {
+                            way(toward)
+                        };
+                        point = [quarry.at[0] + x * wanted, quarry.at[1] + y * wanted];
+                    }
                 }
-            }
-            let level = shape.height(point, cliffs);
-            shape.pads.push(Pad { at: point, radius: CAMP_PAD_M, level, ease: CAMP_EASE_M });
-            point
-        });
+                let level = shape.height(point, cliffs);
+                shape.pads.push(Pad { at: point, radius: CAMP_PAD_M, level, ease: CAMP_EASE_M });
+                point
+            })
+        };
         let mut guards = Vec::new();
-        if let Some((point, _)) = landmark {
+        if let Some(yard) = yard {
+            guards = yard.posts();
+        } else if let Some((point, _)) = landmark {
             let [x, y] = at(draws.between(0.0, TAU), 15.0);
             guards.extend([[point[0] + x, point[1] + y], door.at]);
+            guards.extend(camp);
         }
-        guards.extend(camp);
         let mut kept: Vec<[f64; 2]> = spawns.clone();
         kept.push(door.at);
         kept.extend(camp);
-        let wrecks = wrecks(shape, cliffs, kind, &mut draws, &kept);
+        let mut wrecks = wrecks(shape, cliffs, kind, &mut draws, &kept);
         kept.extend(wrecks.iter().map(|wreck| wreck.at));
+        // The reef's wreck comes last, so the strand's keep their numbers.
+        if kind == Kind::Cove
+            && let Some(reef) = reef(shape, cliffs, seed, &kept)
+        {
+            kept.push(reef.at);
+            wrecks.push(reef);
+        }
         kept.extend(landmark.map(|(point, _)| point));
-        let nodes = nodes(shape, cliffs, seed, &kept);
-        Sites { spawns, facing, anchorage, door, landmark, guards, camp, wrecks, nodes }
+        let nodes = nodes(shape, cliffs, seed, &kept, yard);
+        kept.extend(nodes.iter().copied());
+        let cache = cache(shape, cliffs, seed, &kept, landmark.map(|(point, _)| point));
+        let hoard = yard.map(|yard| yard.point(yard::HOARD.0));
+        Sites { spawns, facing, anchorage, door, landmark, guards, camp, wrecks, nodes, yard, hoard, cache }
     }
 
     /// The places the dressing keeps clear, and how far round each: the beach's spawns and the way from them to the
-    /// door, the door's front, the landmark's pad, the camp, each wreck and each resource node.
+    /// door, the door's front, the landmark's pad (a yard's whole), the camp, each wreck, each resource node and the
+    /// cache's place.
     #[must_use]
     pub fn clear(&self, shape: &Shape) -> Vec<([f64; 2], f64)> {
         let mut clear: Vec<([f64; 2], f64)> = self.spawns.iter().map(|&spawn| (spawn, 7.0)).collect();
@@ -249,14 +353,23 @@ impl Sites {
         let front = way(self.door.facing);
         clear.push(([self.door.at[0] + front[0] * 4.0, self.door.at[1] + front[1] * 4.0], 5.0));
         if let Some((point, _)) = self.landmark {
-            clear.push((point, if shape.quarry.is_some() { 9.0 } else { 18.0 }));
+            let round = if self.yard.is_some() {
+                YARD_PAD_M
+            } else if shape.quarry.is_some() {
+                9.0
+            } else {
+                18.0
+            };
+            clear.push((point, round));
         }
         if let Some(quarry) = shape.quarry {
             clear.push((quarry.at, quarry.radius));
         }
         clear.extend(self.camp.map(|camp| (camp, 9.0)));
-        clear.extend(self.wrecks.iter().map(|wreck| (wreck.at, 8.0)));
+        // A reef's hull is the longest, lying along the shore.
+        clear.extend(self.wrecks.iter().map(|wreck| (wreck.at, if wreck.reef { 13.0 } else { 8.0 })));
         clear.extend(self.nodes.iter().map(|&node| (node, 4.0)));
+        clear.push((self.cache, CACHE_CLEAR_M));
         clear
     }
 

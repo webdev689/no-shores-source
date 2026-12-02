@@ -80,15 +80,25 @@ table GearDrop {
   item: GearItem;
 }
 
+// A chart held, leading to a buried cache (`gear::charts`): its island's seed, and whether the sea has set where it
+// marks, and there. Whether it tells true is never sent: the page learns it only as the sea or the dig does.
+table GearChart {
+  seed: ulong;
+  placed: bool;
+  x: double;
+  y: double;
+}
+
 // A letter of the game's mail: its number, where what it holds came from (the gear crate's `mail::Source`, which the
-// page words), whether it tells of a letter a full mailbox let go, and what it holds, a Vestige (never in the vault) or
-// an item, each numbered anew as it is taken; a letter may hold neither.
+// page words), whether it tells of a letter a full mailbox let go, and what it holds, a Vestige (never in the vault),
+// an item, each numbered anew as it is taken, or a chart; a letter may hold none.
 table GearLetter {
   id: uint;
   from: ubyte;
   crowded: bool;
   vestige: GearVestige;
   item: GearItem;
+  chart: GearChart;
 }
 
 // A bounty of the day's board as it stands for a player: its words, how many it asks, how many they have counted,
@@ -322,6 +332,8 @@ table Gear {
   // and the unique pieces they have found, by their places in content/decor/unique.json.
   furniture: [ushort];
   uniques: [ushort];
+  // The charts they hold, each leading to a buried cache.
+  charts: [GearChart];
 }
 
 // What a dive has found and not yet kept: its Vestiges and items (as the gear's, numbered 0), its Weapon and Armor

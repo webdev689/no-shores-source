@@ -6,6 +6,7 @@ import type { MapMarks } from '../heldmap/landSheet.ts';
 import type { PublicEvent } from '../network/publicMessages.ts';
 import type { IsleMark } from '../heldmap/heldMapScene.ts';
 import type { SeenCharted, SeenIsle, SeenMark } from '../network/seaHarbour.ts';
+import type { GearChart } from '../network/mailMessages.ts';
 import type { OtherPlayers } from '../player/others.ts';
 import { SKY_NOW } from '../sky/skyDriver.ts';
 import { ofCompany } from './companyHud.ts';
@@ -51,13 +52,20 @@ export function chartMarksOf(
 }
 
 /** The islands the sea's map marks: those the player has `found`, wherever they lie, and each standing in their ship's
- *  water among the chart's `marks`, each once. */
-export function isleMarksOf(found: readonly SeenIsle[], marks: readonly SeenMark[]): IsleMark[] {
+ *  water among the chart's `marks`, each once, each named by its kind; and an X where each chart they hold marks, once
+ *  the sea has set it, from the moment it is held. */
+export function isleMarksOf(
+  found: readonly SeenIsle[],
+  marks: readonly SeenMark[] = [],
+  charts: readonly GearChart[] = [],
+): IsleMark[] {
   const marked = new Set<string>();
-  return [...found, ...marks].flatMap(({ at, kind }) => {
+  const isles = [...found, ...marks].flatMap(({ at, kind }) => {
     const key = `${at[0]},${at[1]}`;
     if (kind === 'hostile' || marked.has(key)) return [];
     marked.add(key);
     return [{ at, kind, isle: kind !== 'cove' }];
   });
+  const charted = charts.flatMap(({ at }) => (at ? [{ at, kind: 'chart', isle: false }] : []));
+  return [...isles, ...charted];
 }

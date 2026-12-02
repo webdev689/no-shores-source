@@ -105,3 +105,17 @@ How each part works is in its system note.
 | The chart's island | Stands for its holder at the chart's place once they sail near, and is held while they are |
 | Digging | E held at the chart's mark digs up the cache |
 | Wrong charts | One chart in four is wrong: half mark an island that is not there, half mark a spot where nothing is buried |
+| The storehouse's rate | Of the one seed in eight that is not a cove, the second draw's middle half makes a storehouse, so a ruin or a quarry drawn low or high keeps its kind; ruins and quarries are one seed in 32 each |
+| The yard | A palisade 35 m a side on a pad at the hill's top, its gate facing the landing's strand; the storehouse at its back with the hoard inside, the beacon's tower and the flag in its front corners, the guards' fire with two tents, crates and barrels along its sides |
+| The storehouse's guards | Five led by a Reeve at Elite before the gate, four in the yard, three at the beacon's foot |
+| The hoard's pay | A vault's Aurem and four to six of the island's resource, three common ship materials of four to seven, Heartwood one time in two, a module three times in ten coloured as a Miniboss's, a chart one time in three; no Vestige |
+| Signs' reach | The flag, the storehouse's pieces and a reef's wreck are drawn as far as an island (20 km); smoke climbs some 75 m over each camp fire and beacon, drawn as far; a beacon far off is a point of flame and its light over the tower |
+| The isle's flag | On a pole at the end of its camp's palisade |
+| The reef wreck | Off the beach to one side of the landing under waist-deep water, inside the shallows walked to; its salvage two common materials of one to three, Heartwood 5 in 100, always a module coloured as a Major's |
+| A chart's place | Set by the sea once the chart reaches it, 12 to 30 km from the holder's ship, clear as a rolled island is; rolled islands keep 3 km off it |
+| The wrong chart's word | Spent when its holder comes within 2 km of the empty sea: "Nothing here. The chart was wrong." |
+| The cache's place | A place of every island on its own draw, inland, 15 m from every other place; the mound shows only to the chart's holder, and the chest comes up opened where it stood |
+| The cache's pay | A dungeon chest's Aurem and more, two to four of the resource, a Vestige one time in three in an Elite's colours, two common ship materials of two to five, Heartwood one in four, a module one in five |
+| A chart's seed | Never a storehouse's: a cove or an isle |
+| A chart opened | Its card shows its island's coast on aged parchment, the X at its cache, a compass rose and "A buried cache"; a wrong chart looks true |
+| The fourth chart | Posted as "A chart. You held three already." |

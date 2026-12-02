@@ -2,6 +2,7 @@
 // is drawn. The clock is held in steps, as a sprite's frames are, so a fire flickers in frames rather than smoothly.
 import { FLAME_FRAMES_PER_SECOND, flameFrame, flicker } from '../sky/flicker.ts';
 import { hashUnit, smoothNoise } from './seeded.ts';
+import type { Signal } from './plumes.ts';
 
 export type Point = readonly [number, number, number];
 export type Wind = readonly [number, number];
@@ -9,13 +10,15 @@ export type Wind = readonly [number, number];
  *  solids, as `surfacesOf` answers. */
 export type Stops = (from: Point, direction: Point, reach: number) => { readonly distance: number } | null;
 
-/** A fire: where its base burns (world metres), how tall its tallest flame stands, its seed, and for a fire burning
- *  along an edge (a rail, a spar, a sail's foot) the edge's run from its base, in metres. */
+/** A fire: where its base burns (world metres), how tall its tallest flame stands, its seed, for a fire burning
+ *  along an edge (a rail, a spar, a sail's foot) the edge's run from its base, in metres, and for an island's sign fire
+ *  what it signals (plumes.ts). */
 export interface Fire {
   readonly at: Point;
   readonly sizeM: number;
   readonly seed: number;
   readonly along?: Point;
+  readonly signal?: Signal;
 }
 
 /** A fire at one moment, each part in world metres: its tongues of flame, the wisps torn from their tips, its smoke,

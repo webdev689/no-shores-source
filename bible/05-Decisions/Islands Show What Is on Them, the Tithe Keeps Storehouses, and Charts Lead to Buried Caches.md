@@ -35,3 +35,5 @@ the player is ashore were offered and not chosen.
   some charts are wrong ([[No Shores]], "The premise").
 - **Claude builds it in full** and shapes what the owner did not say:
   [[The Sea, Islands and Fishing as Claude Builds Them]].
+
+Built ([[Islands]], [[Island Modules]], [[Island Drawing]], [[Held Map]], [[Gear]], "Charts").

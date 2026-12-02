@@ -168,7 +168,7 @@ test('the inventory: Aurem its one currency, stacks shown only while held, and V
   assert.match(abyssVestige?.words ?? '', /, from an Abyss Dungeon\./);
   assert.deepEqual(
     away.tabs.map((each) => each.id),
-    ['consumables', 'materials'],
+    ['consumables', 'materials', 'charts'],
     'the Vestiges stand above the shelves, not on one',
   );
   const social = inventoryPageOf(
@@ -177,6 +177,24 @@ test('the inventory: Aurem its one currency, stacks shown only while held, and V
   assert.deepEqual(social.vestiges.cells[0]?.press?.ask, { kind: ASKS.identify, item: 9 });
   assert.equal(social.vestiges.cells[1]?.glyph, 'empty', 'a vaulted Vestige is not carried');
   assert.equal(social.vestiges.held, 1);
+});
+
+test('each chart held is a cell of its own on the charts shelf, whose card opens its picture', () => {
+  const charts = [
+    { seed: '12345678901234567890', at: [250_000, 140_000] as const },
+    { seed: '42', at: null },
+  ];
+  const cells = inventoryPageOf(state({ charts })).tabs.find((tab) => tab.id === 'charts')?.cells ?? [];
+  assert.deepEqual(
+    cells.map((each) => [each.glyph, each.name, each.chart]),
+    [
+      ['chart', 'Chart', '12345678901234567890'],
+      ['chart', 'Chart', '42'],
+    ],
+  );
+  assert.match(cells[0]?.words ?? '', /on your map/, 'a chart the sea has set is on the map');
+  assert.match(cells[1]?.words ?? '', /Put to sea/, 'one not yet set leads nowhere yet');
+  assert.doesNotMatch(cells[1]?.words ?? '', /wrong/i, 'a wrong chart looks as true as any');
 });
 
 test('the vault keeps weapons, armour and Vestiges, twenty of each, a click from what is carried', () => {

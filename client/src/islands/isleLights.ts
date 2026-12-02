@@ -1,7 +1,8 @@
 // The light the islands' modules give where their ember glows, as the land's fires and lamps (../sky/lamps.ts): a camp
-// fire's coals burn a fire that casts its own light; a lantern's glass (a mine adit's, a passage's lamp and a dead lamp
-// lit, in their hollows) glows, no flame seen, its light at the lantern. An ember stood cold (a lamp unlit) gives none.
-import { coalsFire, type FirePlace, type LampPlace, lanternLamp } from '../sky/lamps.ts';
+// fire's coals burn a fire that casts its own light, and with a beacon's sends up the plume seen from the sea; a
+// lantern's glass (a mine adit's, a passage's lamp and a dead lamp lit, in their hollows) glows, no flame seen, its
+// light at the lantern. An ember stood cold (a lamp unlit) gives none.
+import { coalsFire, type FirePlace, type LampPlace, lanternLamp, type Signal } from '../sky/lamps.ts';
 import { type KitPack, MODULE_NAMES, PARTS, VERTEX_BYTES } from './isleModules.ts';
 import type { IslePlacement, IsleShown } from './islePlan.ts';
 import { placedPoint } from './islePlaced.ts';
@@ -15,6 +16,8 @@ const COALS_LEAST_M = 0.5;
 /** The modules whose ember is no flame: an open mouth's way on, daylight beyond it. */
 const NOT_FLAMES: ReadonlySet<string> = new Set(['passage.mouth.open']);
 const EMBER = PARTS.indexOf('ember');
+/** The modules whose fire signals from afar: a guards' camp fire's plume, a storehouse's beacon's plume and light. */
+const SIGNALS: Readonly<Record<string, Signal>> = { 'common.camp.fire': 'camp', 'common.storehouse.tower': 'beacon' };
 
 const boxes = new WeakMap<KitPack, Map<string, EmberBox | null>>();
 
@@ -53,13 +56,13 @@ export function isleLights(isles: readonly IsleShown[], boxOf: (module: string) 
     for (const placement of isle.plan.placements) {
       const name = MODULE_NAMES[placement[0]] ?? '';
       const box = placement[7] === 1 || NOT_FLAMES.has(name) ? null : boxOf(name);
-      if (box) emberLight(isle, placement, box, lights);
+      if (box) emberLight(isle, placement, box, lights, SIGNALS[name]);
     }
   return lights;
 }
 
 /** One placed ember's fire, or lantern's lamp, into `into`, in world metres. */
-function emberLight(isle: IsleShown, placement: IslePlacement, box: EmberBox, into: IsleLights): void {
+function emberLight(isle: IsleShown, placement: IslePlacement, box: EmberBox, into: IsleLights, signal?: Signal): void {
   const [, , , , , scale, lift] = placement;
   const world = (local: readonly [number, number, number]): [number, number, number] => {
     const placed = placedPoint(local, placement);
@@ -69,7 +72,8 @@ function emberLight(isle: IsleShown, placement: IslePlacement, box: EmberBox, in
   const [middleX, middleY] = [(box[0] + box[3]) / 2, (box[1] + box[4]) / 2];
   const wide = Math.max(across, deep);
   if (wide >= COALS_LEAST_M) {
-    into.fires.push(coalsFire(world([middleX, middleY, box[5]]), wide, tall));
+    const fire = coalsFire(world([middleX, middleY, box[5]]), wide, tall);
+    into.fires.push(signal ? { ...fire, signal } : fire);
     return;
   }
   into.lamps.push(lanternLamp(world([middleX, middleY, (box[2] + box[5]) / 2]), wide));

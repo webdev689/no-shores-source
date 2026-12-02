@@ -1,8 +1,8 @@
 // The ship's glyphs at 24 x 24 as the Arts' emblems are (`player/artGlyphs.ts`), twice the gear's 12 so
-// they hold a picture's detail: its four materials and its four modules, baked from Blender models, the
-// modules standing for a module's picture since the forge draws only what a figure wears; and the five posts
-// its officers hold, drawn by hand. Each map is rows of letters, a letter a colour of its palette (outline
-// first) and a dot none.
+// they hold a picture's detail: its four materials, its four modules and the sea chart, baked from Blender
+// models, the modules standing for a module's picture since the forge draws only what a figure wears; and
+// the five posts its officers hold, drawn by hand. Each map is rows of letters, a letter a colour of its
+// palette (outline first) and a dot none.
 // `tools/item-pictures/write.py` writes this file: write it again rather than editing it.
 
 export const SHIP_GLYPHS = [
@@ -14,6 +14,7 @@ export const SHIP_GLYPHS = [
   'hull',
   'sails',
   'rigging',
+  'chart',
   'first_mate',
   'gunner',
   'bosun',
@@ -241,6 +242,33 @@ export const SHIP_MAPS: Readonly<Record<ShipGlyph, readonly string[]>> = {
     '....aijahjahjfgiffhga...',
     '...adddddddddddaaaaa....',
     '....aaaaaaaaaaa.........',
+  ],
+  // An old sea chart, half rolled and its corner curling, an island inked on it, a red X, its cord.
+  chart: [
+    '........................',
+    '........................',
+    '........................',
+    '................a.......',
+    '...............afaaaa...',
+    '...............aehkkla..',
+    '.............aafiiiala..',
+    '...........aabeigeigka..',
+    '.........aaccchhbfifka..',
+    '......aaacceecigbgieia..',
+    '..aaaaccdhilliikiihfkha.',
+    '.ahgedccglkihilkkihikfga',
+    '.ahgfdcchkhjjehkhkiihdea',
+    '..agfedekljljjflhhigbba.',
+    '..agfedilggjihilhccbba..',
+    '...afedgkkhhhilkcccba...',
+    '...aeedcdilkllkeccaa....',
+    '....adccccegfdcaaa......',
+    '.....acccccccaa.........',
+    '.....acccccaa...........',
+    '......accaa.............',
+    '.......aa...............',
+    '........................',
+    '........................',
   ],
   // The First Mate's tricorne, its brim bound in gold braid, a cockade on its side.
   first_mate: [
@@ -492,6 +520,20 @@ export const SHIP_PALETTES: Readonly<Record<ShipGlyph, readonly string[]>> = {
     '#5f4e3a',
     '#514130',
     '#433628',
+  ],
+  chart: [
+    '#120e0a',
+    '#ffffc3',
+    '#ffffbe',
+    '#fef9b7',
+    '#f9edae',
+    '#f1e0a2',
+    '#ddc992',
+    '#c4ac7b',
+    '#a78c60',
+    '#d3614e',
+    '#836746',
+    '#644330',
   ],
   first_mate: ['#120e0a', '#4a4f5a', '#2e323a', '#1f2228', '#f3cf86', '#c08a3e', '#e8e2d2', '#b8322a'],
   gunner: ['#120e0a', '#f3e6c4', '#d9c08a', '#a8854e', '#4a2c16', '#f3cf86', '#b07a2c', '#7a4e2a', '#4f311a'],

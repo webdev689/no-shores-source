@@ -107,9 +107,15 @@ fn the_sea_gives_its_word_on_an_island_by_its_dungeons_room_alone() {
     }
     let (id, seed) = standing().unwrap_or_default();
     let word: serde_json::Value =
-        serde_json::from_str(&sea_dungeon(&room::sea::islands::dungeon_room(seed, "continent-4")))
+        serde_json::from_str(&sea_dungeon(&room::sea::islands::dungeon_room(seed, "continent-4").unwrap_or_default()))
             .expect("the island's word");
     assert_eq!((word["id"].as_u64(), word["seed"].as_str()), (Some(u64::from(id)), Some(seed.to_string().as_str())));
-    assert!(sea_dungeon(&room::sea::islands::dungeon_room(seed, "continent-3")).is_empty(), "another water's");
-    assert!(sea_dungeon(&room::sea::islands::dungeon_room(seed ^ (1 << 40), "continent-4")).is_empty(), "another seed");
+    assert!(
+        sea_dungeon(&room::sea::islands::dungeon_room(seed, "continent-3").unwrap_or_default()).is_empty(),
+        "another water's"
+    );
+    assert!(
+        sea_dungeon(&room::sea::islands::dungeon_room(seed ^ (1 << 40), "continent-4").unwrap_or_default()).is_empty(),
+        "another seed"
+    );
 }

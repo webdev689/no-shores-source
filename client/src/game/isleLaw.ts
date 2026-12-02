@@ -146,10 +146,29 @@ export function isleRoomName(seen: SeenIsle, seas: Difficulty = 'normal'): strin
   return `isle-${seen.id}-${BigInt(seen.seed).toString(16).padStart(16, '0')}${tier}`;
 }
 
-/** An island in words: a cove, or an isle by what stands on it. */
+/** An island in words: a cove, an isle by what stands on it, or the Grey Tithe's storehouse. */
 export function isleWords(seen: SeenIsle): string {
-  return seen.kind === 'cove' ? 'a cove' : seen.kind === 'ruin' ? 'a ruined isle' : 'a quarried isle';
+  const words = { cove: 'a cove', ruin: 'a ruined isle', quarry: 'a quarried isle', storehouse: 'a Tithe storehouse' };
+  return words[seen.kind];
 }
+
+/** A storehouse's hoard among the wrecks the room says a player has scavenged there (crates/room/src/isle_spoils.rs
+ *  `HOARD`). */
+export const HOARD = 255;
+/** How long E is held to dig a chart's cache, and how near its mound, seconds and metres: within the room's own reach
+ *  (`isle_spoils.rs` `DIG_TICKS`, `DIG_REACH`). */
+export const DIG_S = 3;
+export const DIG_USE_M = 1.8;
+/** How near the hoard a player stands for E to open it, metres: inside the room's `HOARD_REACH`. */
+export const HOARD_USE_M = 2.2;
+/** The room's answer to a dig at a wrong chart's mark: `gear::Refusal::NothingBuried`, plus one. */
+const NOTHING_BURIED = 199;
+/** How high over its ground the glass stands over the hoard and over a chart's mark, metres. */
+const HOARD_TOP_M = 1.6;
+const CACHE_TOP_M = 1.2;
+
+/** The chart a player holds of an island, by its seed: what marks its cache. */
+const chartOf = (gear: GearState | null, seed: string) => gear?.charts?.find((chart) => chart.seed === seed);
 
 /** An island as a place on foot, in world metres: its section's ring and its beach's spawns, its middle where the sea
  *  rolled it. */
@@ -214,26 +233,38 @@ const DOOR_TOP_M: Readonly<Record<string, number>> = { caverns: 6, crypt: 4, min
  *  and the door a dungeon's entrance wears over the island's door. */
 export function isleMarks(held: IsleHeld, gear: GearState | null, floor: (x: number, y: number) => number): Marked[] {
   const [atX, atY] = held.seen.at;
-  const wrecks = held.plan.wrecks.flatMap(([x, y], index): Marked[] => {
-    if (gear?.scavenged?.includes(index)) return [];
-    return [glassAt(x + atX, y + atY, floor(x + atX, y + atY), WRECK_TOP_M)];
-  });
+  const glass = ([x, y]: Point2, height: number) => glassAt(x + atX, y + atY, floor(x + atX, y + atY), height);
+  const wrecks = held.plan.wrecks.flatMap(([x, y], index): Marked[] =>
+    gear?.scavenged?.includes(index) ? [] : [glass([x, y], WRECK_TOP_M)],
+  );
+  const { hoard, cache } = held.plan;
+  const shut = hoard !== null && !gear?.scavenged?.includes(HOARD);
+  const marks = [...wrecks, ...(shut ? [glass(hoard, HOARD_TOP_M)] : [])];
+  if (chartOf(gear, held.seen.seed)) marks.push(glass(cache, CACHE_TOP_M));
   const { at, style } = held.plan.door;
+  if (style === null) return marks;
   const [doorX, doorY] = [at[0] + atX, at[1] + atY];
   const top = floor(doorX, doorY) + (DOOR_TOP_M[style] ?? 4) + OVER_HEAD_M;
-  return [...wrecks, { picture: DOOR_PICTURE, at: [doorX, doorY, top] }];
+  return [...marks, { picture: DOOR_PICTURE, at: [doorX, doorY, top] }];
 }
 
 /** What E does on an island where the player stands: a wreck the room has not told them is spent (`gear.scavenged`, for
  *  their account, however often they come), not asked of and still unanswered, and reached as the room judges it;
- *  else the door. Its marks are `isleMarks`'. */
+ *  else a storehouse's hoard not yet opened by them; else, holding a chart of the island, E held at its mark digs;
+ *  else the door, where there is one. Its marks are `isleMarks`'. */
 export function isleUses(
   held: IsleHeld,
   enter: (door: DungeonDoor) => void,
   gear: { readonly gear: GearState | null },
   { continent, seas }: { readonly continent: string; readonly seas: Difficulty },
 ): Uses {
-  const marks = (floor: (x: number, y: number) => number) => isleMarks(held, gear.gear, floor);
+  const marks = (floor: (x: number, y: number) => number) => {
+    // Read each frame ashore, so the mound goes as the dig spends the chart, and a true one's chest comes up.
+    const holds = chartOf(gear.gear, held.seen.seed) !== undefined;
+    if (held.chart.held && !holds) held.chart.dug = gear.gear?.answer !== NOTHING_BURIED;
+    held.chart.held = holds;
+    return isleMarks(held, gear.gear, floor);
+  };
   const [atX, atY] = held.seen.at;
   // Each wreck asked of, and how many asks the room had answered then.
   const asked = new Map<number, number>();
@@ -256,8 +287,29 @@ export function isleUses(
           ask({ kind: ASKS.scavenge, node: wreck });
         },
       };
+    const near = ([placeX, placeY]: Point2, reach: number) => Math.hypot(placeX + atX - x, placeY + atY - y) <= reach;
+    const { hoard, cache } = held.plan;
+    const reached = ([placeX, placeY]: Point2) =>
+      feet === undefined || reachesSolid([x, y, feet], placeX + atX, placeY + atY);
+    if (hoard !== null && near(hoard, HOARD_USE_M) && reached(hoard) && !spent(HOARD))
+      return {
+        words: 'Open the hoard',
+        run: () => {
+          asked.set(HOARD, gear.gear?.answered ?? 0);
+          ask({ kind: ASKS.openHoard });
+        },
+      };
+    const seed = held.seen.seed;
+    if (chartOf(gear.gear, seed) && near(cache, DIG_USE_M)) {
+      const stands = () => chartOf(gear.gear, seed) !== undefined;
+      return {
+        words: 'Dig',
+        run: () => ask({ kind: ASKS.dig }),
+        hold: { kind: 'dig', index: 0, seconds: DIG_S, stands },
+      };
+    }
     const { at, facing, style } = held.plan.door;
-    if (Math.hypot(at[0] + atX - x, at[1] + atY - y) > ISLE_USE_M) return null;
+    if (style === null || Math.hypot(at[0] + atX - x, at[1] + atY - y) > ISLE_USE_M) return null;
     const room = dungeonRoomName(held.seen.seed, style, continent, seas);
     const door: DungeonDoor = { room, at: [at[0] + atX, at[1] + atY], facing };
     return { words: DOOR_WORDS[style] ?? 'Enter', run: () => enter(door) };

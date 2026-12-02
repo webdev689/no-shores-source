@@ -159,6 +159,7 @@ pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
         bounty_xp,
         bounty_aurem,
         mail: Some(crate::mail_wire::mail_offset(&mut builder, character)),
+        charts: Some(crate::mail_wire::charts_offset(&mut builder, character)),
         lore: Some(crate::lore_wire::found_of(&mut builder, room, player)),
         lore_here: Some(crate::lore_wire::here_of(&mut builder, room, player)),
         recharge: room.recharge_times(),

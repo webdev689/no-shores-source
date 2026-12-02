@@ -61,6 +61,9 @@ export interface WordsOf {
   readonly boardable: (ship: number) => boolean;
 }
 
+/** What the sea says at a chart's empty sea. */
+export const CHART_WRONG_WORDS = 'Nothing here. The chart was wrong.';
+
 /** The lines the sea's word since it was last taken says to the player. */
 export function linesOf(told: readonly (readonly number[])[], naval: readonly NavalEvent[], words: WordsOf): string[] {
   const lines: string[] = [];
@@ -91,6 +94,8 @@ export function linesOf(told: readonly (readonly number[])[], naval: readonly Na
       lines.push(`Gathered a ${words.kinds.get(first) ?? 'crate'}: nothing fit.`);
     } else if (code === TOLD.JOINED) {
       lines.push(first > 0 ? `Player ${first} joined the fight.` : `The ${shipName(second, fourth)} joined the fight.`);
+    } else if (code === TOLD.CHART_WRONG) {
+      lines.push(CHART_WRONG_WORDS);
     }
   }
   return lines;

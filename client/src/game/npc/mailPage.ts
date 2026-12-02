@@ -19,6 +19,7 @@ import {
   itemMarks,
   label,
   pressNode,
+  svgNode,
   tileLabel,
   tileNode,
   words,
@@ -26,6 +27,7 @@ import {
 import type { MenuContext } from '../menuPage.ts';
 import { gearName, moduleGlyph } from '../shipGear.ts';
 import type { KeeperLook } from './npcTiles.ts';
+import { CHART_WORDS, chartSvg } from '../chartPicture.ts';
 
 /** How many letters a mailbox keeps (the gear crate's `MAIL_MOST`). */
 export const MAIL_MOST = 50;
@@ -35,6 +37,8 @@ const TILE_PX = 48;
 /** Narrower than this, in pixels, a letter stands in one column. */
 const NARROW = 420;
 const TAKE_HINTS: readonly Hint[] = [['Click / E', 'Take']];
+/** A chart opened on its card, pixels a side. */
+const CHART_PX = 240;
 /** Each source's words, by its name in the gear crate's `mail::Source` and in its numbers' order: where what a letter
  *  holds came from. */
 export const FROM_WORDS = {
@@ -46,6 +50,7 @@ export const FROM_WORDS = {
   Found: 'A find. Its slot and the vault were full.',
   Gift: 'A gift for you.',
   Compendium: 'Taken out of the Compendium. Its slot and the vault were full.',
+  Chart: 'A chart. You held three already.',
 } as const;
 const WORDS_BY_SOURCE: readonly string[] = Object.values(FROM_WORDS);
 /** What a letter that tells of a letter a full mailbox let go adds. */
@@ -72,7 +77,8 @@ export interface LetterRow {
 export function letterRows(gear: GearState): { readonly rows: readonly LetterRow[]; readonly takeAll: GearAsk | null } {
   const rows = (gear.mail ?? []).map((letter) => {
     const { item, vestige } = letter;
-    const holds = item ? gearName(item) : vestige ? `${RARITIES[vestige.rarity]?.name ?? ''} Vestige` : '';
+    const named = vestige ? `${RARITIES[vestige.rarity]?.name ?? ''} Vestige` : letter.chart ? 'Chart' : '';
+    const holds = item ? gearName(item) : named;
     return {
       letter,
       holds,
@@ -87,7 +93,7 @@ export function letterRows(gear: GearState): { readonly rows: readonly LetterRow
 /** A letter's tile's id, and its Take press's. */
 const tileId = (letter: GearLetter) => `letter-${letter.id}`;
 const takeId = (letter: GearLetter) => `npc-take-${letter.id}`;
-const holdsAny = (letter: GearLetter) => letter.item !== null || letter.vestige !== null;
+const holdsAny = (letter: GearLetter) => letter.item !== null || letter.vestige !== null || Boolean(letter.chart);
 
 /** The letters' presses as the keeper's screen moves the focus among them: their Take presses in one row, their tiles
  *  in another, so the focus on a letter taken goes to the same press of the letter after it, else the one before. */
@@ -126,6 +132,23 @@ function vestigeCard(context: MenuContext, row: LetterRow, slot: number, level: 
   );
 }
 
+/** A chart's card: its picture, opened, and what it leads to. */
+function chartCard(context: MenuContext, row: LetterRow, seed: string): Node {
+  const { sizes } = context;
+  const drawn = chartSvg(seed);
+  const said = 'It marks an island at sea and a buried cache on it.';
+  return cardFrame(
+    sizes,
+    rarityTone(row.rarity),
+    [cardName(row.holds, row.rarity)],
+    [
+      ...(drawn === null ? [] : [svgNode(`chart ${seed}`, drawn, CHART_PX), words(CHART_WORDS, sizes.name, INK.word)]),
+      { width: 'grow', text: { words: said, size: sizes.label, colour: INK.faint } },
+    ],
+    TAKE_HINTS,
+  );
+}
+
 /** The tile of what a letter holds, in its rarity with its pips, its card under the pointer or the focus; none for a
  *  letter holding nothing. */
 function heldTile(context: MenuContext, row: LetterRow): Node | null {
@@ -135,16 +158,19 @@ function heldTile(context: MenuContext, row: LetterRow): Node | null {
   const id = tileId(row.letter);
   // A module is no figure's to wear: its glyph stands for it, as on the ship's tab.
   const module = item ? moduleGlyph(item.kind) : null;
+  const chart = row.letter.chart;
   context.card(id, () =>
     item
       ? cardNode(cardOf(item, wornFor(context.gear, item)), module ? null : context.picture(item), TAKE_HINTS, sizes)
-      : vestigeCard(context, row, vestige?.slot ?? 0, vestige?.level ?? 0),
+      : chart
+        ? chartCard(context, row, chart.seed)
+        : vestigeCard(context, row, vestige?.slot ?? 0, vestige?.level ?? 0),
   );
   const icon = module
     ? glyphNode(module)
     : item
       ? itemIconNode(context.picture(item), row.holds, TILE_PX, sizes, item.rarity)
-      : glyphNode('vestige', 36, row.rarity ?? 0);
+      : glyphNode(chart ? 'chart' : 'vestige', chart ? undefined : 36, row.rarity ?? 0);
   const { marks, gilded } = item ? itemMarks(item) : { marks: [], gilded: false };
   const pips = row.rarity === null ? '' : (RARITIES[row.rarity]?.pips ?? '');
   const lit = ui.hovered(id) || (ui.focused(id) && ui.keyFocused);

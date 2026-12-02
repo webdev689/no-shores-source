@@ -99,6 +99,7 @@ impl Shape {
                 Kind::Cove => draws.between(7.0, 14.0),
                 Kind::Ruin => draws.between(20.0, 34.0),
                 Kind::Quarry => draws.between(18.0, 30.0),
+                Kind::Storehouse => draws.between(16.0, 26.0),
             };
         let (behind, off) = (draws.between(-0.5, 0.5), draws.between(0.15, 0.32));
         let cliffs = draws.between(0.6, 1.4);

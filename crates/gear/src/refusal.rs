@@ -138,4 +138,14 @@ pub enum Refusal {
     FurnitureFull = 185,
     /// An Atheric the character has never held, which the Compendium cannot give back.
     NeverHeld = 186,
+    /// A storehouse's hoard, while a guard of its storehouse still stands (the room's).
+    HoardGuarded = 195,
+    /// A storehouse's hoard this character has opened already.
+    HoardOpened = 196,
+    /// Digging where no chart this character holds marks a cache.
+    NoChart = 197,
+    /// A dig at a chart's mark that turned up nothing: the chart was wrong, and is spent.
+    NothingBuried = 198,
+    /// A chart in the mail, while the character holds the most charts.
+    ChartsFull = 199,
 }

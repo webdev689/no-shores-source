@@ -6,10 +6,16 @@ code:
   - crates/isle/src/shape.rs#Shape
   - crates/isle/src/coast.rs#Coast
   - crates/isle/src/sites.rs#Sites
+  - crates/isle/src/yard.rs#Yard
   - crates/isle/src/dressing.rs#dress
   - crates/isle/src/catalog.rs#catalog
   - crates/room/src/sea_islands.rs#Islands
   - crates/room/src/island.rs#island
+  - crates/room/src/isle_spoils.rs#open_hoard
+  - crates/room/src/isle_spoils.rs#keep_digging
+  - crates/room/src/isle_charts.rs#find_chart
+  - crates/room/src/sea_charts.rs#tick_charts
+  - crates/gear/src/charts.rs#Chart
   - crates/room-wasm/src/isle_door.rs#plan_json
   - server/roomNames.ts#isleRoom
   - client/src/game/isleLaw.ts#detour
@@ -21,9 +27,12 @@ code:
 # Islands
 
 The sea's procedural islands ([[Procedural Islands Are Coves, With Rarer Guarded Isles]],
-[[The Ship's Power, Crew and Islands as Claude Shapes Them]]): rolled by the sea room in hostile waters, each a place
+[[The Ship's Power, Crew and Islands as Claude Shapes Them]],
+[[Islands Show What Is on Them, the Tithe Keeps Storehouses, and Charts Lead to Buried Caches]], its calls in
+[[The Sea, Islands and Fishing as Claude Builds Them]]): rolled by the sea room in hostile waters, each a place
 and a seed that every machine builds the same island from, landed on as a continent's node is, its wreckage
-scavenged for the ship and its door leading to a dungeon. The modules that dress them are made in Blender
+scavenged for the ship and its door leading to a dungeon; a Grey Tithe storehouse raided for its hoard; and a chart's
+island, stood for its holder alone, its cache dug up. The modules that dress them are made in Blender
 ([[Island Modules]]) and drawn by the islands layer ([[Island Drawing]]), their ground and rock wearing the land's
 procedural textures ([[The Islands and the Passages' Hollows Wear the Procedural Textures]]).
 
@@ -33,8 +42,11 @@ The `isle` crate builds an island from its seed and its water's climate, the sam
 ([[Agree to the Bit]]): integer draws (SplitMix64), value noise, + − × ÷, square roots and libm's sines and
 arctangents. Its frame is its own: metres from its middle, x east, y south.
 
-- **Its kind.** One seed in eight makes an isle, half of them a ruin and half a quarry; the rest are coves. The
-  dungeon behind its door follows: caverns in a cove, a crypt in a ruin, mines in a quarry.
+- **Its kind.** Seven seeds in eight make a cove. Of the rest, half make a Grey Tithe storehouse (one seed in sixteen),
+  a quarter a ruin and a quarter a quarry: the second draw's middle half is the storehouse's, so a ruin or a quarry
+  drawn low or high kept its kind when storehouses came. A ruin, a quarry and a storehouse are isles, sized as isles
+  are. The dungeon behind its door follows: caverns in a cove, a crypt in a ruin, mines in a quarry; a storehouse has
+  none.
 - **Its shape.** A reach drawn first (66 to 90 m for a cove, about 150 m across; 150 to 250 m for an isle, 300 to
   500 m across), and a coast round it: four ripples of its radius, a bay bitten in on the bearing it is landed on
   (deep in a cove), and a headland jutting either side of the bay, so a cove's beach lies between two arms of land.
@@ -52,6 +64,18 @@ arctangents. Its frame is its own: metres from its middle, x east, y south.
   derrick at its quarry's rim), its camp 28 m from it (a quarry's on its rim, its pad clear of the pit), and its
   guards' posts, one for each group: by the landmark, at the door and at the camp;
   and two or three wrecks on a cove's strand, three to five on an isle's, apart from each other and the landing.
+  - A storehouse's **yard** (`yard.rs`) stands on a pad 25 m round its hill's top, a square of palisade 35 m a side,
+    its gate (the storehouse's way in, where a door would stand) in the middle of the wall facing the landing's strand.
+    Inside, in the yard's own frame: the storehouse 14 by 10 m at its back, its doorway to the gate, and the hoard at
+    the back of it; the beacon's tower and the Grey Tithe's flag in the front corners; the guards' fire with two tents;
+    three stacks of crates and two of barrels along its sides. Its guards' posts: before the gate, in the yard and at
+    the beacon's foot. No node and no cache lies in it or within 6 m of its pad.
+  - One **cove in four** has a wreck on its reef (its own draw stream, so no other place moves): off its beach 0.3 to
+    0.6 radians to one side of the landing, the first point out from the coast under 0.5 to 1.3 m of water, within the
+    section's shallows so it is waded to, 20 m from every other place. It comes last in the wreck list.
+  - Every island keeps a place for a **chart's cache** (its own draw stream): inland on gentle ground between a third
+    and two thirds of the way to the coast, 15 m from every other place, out of a pit and a yard and 31 m off a
+    landmark. Only an island a chart marks shows it.
 - **Its section** is its coast on 64 bearings, 14 m out into the shallows.
 - **Its dressing** (`dressing`), from content/islands/kits.json: cliff faces every 8.5 m along its cliffs, raised to
   the land above them, and now and then a sea stack off them; rocks along the coast that is neither cliff nor beach,
@@ -60,11 +84,13 @@ arctangents. Its frame is its own: metres from its middle, x east, y south.
   two or three ruin pieces of its own); each wreck's hull lying along the strand with two to four of its cargo spilt
   inland of it; an isle's camp. Each climate dresses from its own kit and trees (the contract's `climates`): a tundra
   isle's spruces and snow-capped slate, a desert's date palms and banded sandstone. The door, the landmark, the wrecks'
-  hulls and cargo and the camp are set first, on their places; every module laid after them stands wholly off the
-  places kept clear (the spawns, a lane from them to the door, the door's front, the landmark, the camp and the wrecks)
-  and at least half its own and each neighbour's reach from every other, so a cliff breaks where a wreck lies under it.
-  Each module's solids, discs as tall as it, stand as blocks a body cannot walk through. In the game its trees, shrubs
-  and grass are drawn as its climate's own plants where they stand ([[Island Drawing]]).
+  hulls and cargo and the camp are set first, on their places, an isle's camp flying the Grey Tithe's flag on a pole at
+  its palisade's end, a storehouse's yard with all it holds, and a reef's great hull alone in the water; every module
+  laid after them stands wholly off the places kept clear (the spawns, a lane from them to the door, the door's front,
+  the landmark, the camp and the wrecks) and at least half its own and each neighbour's reach from every other, so a
+  cliff breaks where a wreck lies under it. Each module's solids, discs as tall as it, stand as blocks a body cannot
+  walk through. In the game its trees, shrubs and grass are drawn as its climate's own plants where they stand
+  ([[Island Drawing]]).
 
 ## At sea
 
@@ -89,6 +115,18 @@ The sea room holds its islands (`sea_islands.rs`):
   voyages round those alone; and the hostile ships' chart keeps them off every one. A ship a fight or a roll left within
   an island's land is not held by it: it sails out.
 - **Whose guards**: the Grey Tithe's, in every water but home.
+- **Charts.** A chart a player holds (`gear::charts`) is set by the sea once their character reaches it: a place drawn
+  from its seed and the ship's place, 12 to 30 km from the ship, in hostile open sea as a rolled island's is (out of
+  every locked sea and home waters, 3 km clear of every coast and island, clear of every friendly leg by its reach and
+  300 m), to the whole metre, kept on the chart and told to the page with the gear (never whether it tells true).
+  Rolled islands keep 3 km off every chart's place a character in the sea holds. Within 8 km of a true chart's place
+  (or one where nothing is buried) the sea stands its island there, its seed the chart's, for its holder alone: told,
+  found, landed on and land only to the players whose characters held that chart while it stood (a holder keeps it
+  once the chart is spent, until it fades); no other player's travel, parked ship or the hostile ships' chart meets
+  it. It is held and faded as any island while a ship is near or a player ashore, and stood again on a later voyage
+  while the chart is held. It stands only where the sea there is still open to it, 1.5 km clear of every other island
+  and 1.2 km clear of every other ship. A chart of an island not there stands nothing: once its holder sails within 2 km
+  of the empty sea, the chart is spent and they are told "Nothing here. The chart was wrong." (told code 30).
 - **Washing up.** A player who loses a fight washes up at the nearest port city, or at the nearest island they have
   found that still stands where that is nearer: their ship lies at its anchorage with a sunk ship's hurts, unrepaired
   (only a port city repairs), and once the fight's view has panned home they walk ashore on its beach.
@@ -105,7 +143,22 @@ The sea room holds its islands (`sea_islands.rs`):
   own moved to its place, as a node's do, so the page predicts the player on the room's own ground to the bit.
 - **Guards.** An isle stands three groups of the Grey Tithe's foes at its water's levels, raised by its room's tier as a
   node's foes are: one led by a Reeve at its Elite rank at the landmark, a band at the door and two to four at the camp,
-  on a navmesh baked over their posts. A cove holds none.
+  on a navmesh baked over their posts. A storehouse stands more: five led by a Reeve at Elite before its gate, four in
+  its yard and three at its beacon's foot. A cove holds none.
+- **The hoard.** A storehouse's hoard opens with E within 2.5 m of it, once every guard of the storehouse is cut down
+  ("Not while its guards stand."), once for each character for each storehouse, kept by its seed among the latest
+  256 hoards they opened (`Character.hoards`, apart from the 16 islands' wrecks; told to the page as `HOARD`, 255, among
+  the wrecks scavenged there; "Already opened."). It pays a hoard's find (`gear::finds`, at the water's middle
+  level raised by the room's seas: a vault's Aurem and four to six of the island's resource), the ship's salvage of a
+  hoard (`gear::ship::found`, three common materials of four to seven, Heartwood one time in two, a module three times
+  in ten, coloured as a Miniboss's) and one time in three a chart.
+- **The cache.** Holding a chart of the island, E held 3 s within 2 m of its mark digs, as a node is gathered: stirring,
+  a hurt or a refusal stops it (`isle_spoils.rs`, `keep_digging`). Without one it is refused ("No chart marks this
+  place."). Dug, the chart is spent. A true chart's chest comes up opened: a cache's find (a dungeon chest's Aurem and
+  more, two to four of the resource, a Vestige one time in three in an Elite's colours, poured out before it) and a
+  cache's salvage (two common materials of two to five, Heartwood one time in four, a module one in five, coloured as
+  an Elite's). A chart of a spot where nothing is buried digs up nothing, and the player is told "Nothing buried
+  here." The room decides every dig.
 - **Landing.** The sea lands an account on an island while its ship lies at rest within 40 m of the island's
   anchorage (the page anchors within 30 m), and keeps it landed while the player stands ashore, until its ship is at
   sea and under way or elsewhere, or the island fades. The server's island room checks it: as an account joins, the
@@ -116,7 +169,8 @@ The sea room holds its islands (`sea_islands.rs`):
   them twice, and every character has its own lot. Its salvage is the ship's own law ([[Ship Power]],
   `gear::ship::found`): a cove's wreck one common ship material (Timber, Canvas or Iron) of one or two, Heartwood 1.5
   times in a hundred and a module 3, so its two or three wrecks together hold less than a Minor ship's whole lot, as
-  the owner chose; an isle's
+  the owner chose; a reef's wreck two of one to three, Heartwood 5 times in a hundred and always a module, coloured as a
+  Major's; an isle's
   three of three to six, Heartwood 15 times in a hundred and a module one time in five; each chance raised by the
   room's tier. It is rolled at the middle of the island's water's band raised by the room's seas, and paid
   straight into the player's ship materials, a module carried as any item. The wrecks spent for them are told them in
@@ -160,7 +214,11 @@ The sea room holds its islands (`sea_islands.rs`):
   The leave held ([[Interface]], "The leave held") takes them back aboard, where the ship lies, and it sails out to the
   island's offing ([[Game]], "Landings").
 - On foot E scavenges a wreck within 3 m not spent for them and reached ([[Gear]], "What a player reaches"; its hull
-  over its heap never hides it) ("Scavenge the wreck") and tries the door ("Enter the caverns"). The glass stands 5.7 m
+  over its heap never hides it) ("Scavenge the wreck"), opens a storehouse's hoard not opened by them ("Open the
+  hoard"), digs at a chart's mark within 1.8 m, held 3 s, holding a chart of the island ("Dig"), and tries the door
+  ("Enter the caverns"); a storehouse has none. The glass stands over the hoard while it is shut for them and over a
+  chart's mark while the chart is held. The mound stands at the mark while the chart is held, and once a true chart's
+  cache is dug its chest stands opened there (`Isles`, `IsleHeld.chart`). The glass stands 5.7 m
   over each wreck not spent for them, over its tallest hull, and over the door the door a patrol's dungeon entrance
   wears, over its module's top (`isleMarks`;
   [[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]]); a node's glass stands as a patrol's.
