@@ -230,7 +230,10 @@ export function listenForControls(game: Controlled): void {
   input.onButtons((pressed) => {
     // As the pad's Start does, in the story too: the menu itself refuses where the story keeps no gear.
     if (pressed.has('character') && !playing.sea?.travelling) openGearWindow({ view: 'character', toggle: true });
-    // While the stranger speaks her welcome no game control acts, as the keys' and the pad's do not.
-    if (playing.flow.mode !== 'story') act((id) => !playing.after.holding && pressed.has(id), false);
+    // While the stranger speaks her welcome no game control acts, as the keys' and the pad's do not; a finger's tap
+    // while a line waits or replies are listed is the dialogue's, and uses nothing beneath it.
+    const talking = dialogueWaits() || dialogueChoosing();
+    const acts = (id: Action) => !playing.after.holding && pressed.has(id) && !(talking && id === 'use');
+    if (playing.flow.mode !== 'story') act(acts, false);
   });
 }

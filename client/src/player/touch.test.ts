@@ -55,6 +55,20 @@ test('a thumb landing at the edge lands at rest, its knob in the ring kept on th
   }
 });
 
+test('a thumb landing beside the edge and wobbling a few pixels toward it stays at rest', () => {
+  for (const [x, y, east, south] of [
+    [8, 800, -1, 0],
+    [9, 700, -1, 0],
+    [100, HEIGHT - 8, 0, 1],
+  ] as const)
+    for (const wobble of [1, 2, 3]) {
+      const pad = down(x, y);
+      pad.read(0.02);
+      pad.move(1, x + east * wobble, y + south * wobble, 0.05);
+      assert.deepEqual(pad.read(0.05).stick, { x: 0, y: 0 }, `${wobble} px toward the edge from ${x}, ${y}`);
+    }
+});
+
 test('a lean within the rest is none', () => {
   const pad = down(100, 700);
   pad.move(1, 103, 700, 0.05);
