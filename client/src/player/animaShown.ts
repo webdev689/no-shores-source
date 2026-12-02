@@ -29,6 +29,9 @@ export function castMoveOf(spell: number | null): string {
   return CAST_MOVE;
 }
 
+/** The Animas' spells. */
+export const ANIMA_SPELLS = [SPELLS.tempest, SPELLS.shadowLashes, SPELLS.sunwell] as const;
+
 /** The moves a cast of `spell` holds the figure to once it takes hold, composed ahead while it charges: an Anima's
  *  own (the hover, both hands' cracks, the call to the sun); none for any other. */
 export function animaMovesOf(spell: number | null): readonly string[] {

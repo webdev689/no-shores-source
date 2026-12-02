@@ -99,7 +99,7 @@ export interface Kept {
    *  smoke as the page ends them. */
   over: boolean;
   /** Where the lashes' grips were last drawn (left, then right), where they go up in smoke. */
-  grips: [Point, Point] | null;
+  grips: [[number, number, number], [number, number, number]] | null;
 }
 
 /** A spell's place this frame, whether this is its first, where it has been lately (orbs and bolts), and what is kept

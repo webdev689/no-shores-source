@@ -47,13 +47,12 @@ interface Aloft {
   lift: number;
   ended: number | null;
   from: number;
+  /** The earliest the rise may have begun: a Tempest cast again while settling rises on from where it came down to. */
+  floor: number;
 }
 /** Each fight's casters aloft, by player number. */
 const aloft = new WeakMap<Fighting, Map<number, Aloft>>();
 
-/** Player `id`'s lift in `fight` at `clock`: the player's own as predicted, another's as the room sent; none unless a
- *  Tempest holds them. A caster aloft stays aloft through a recast, which makes the storm anew, as the room keeps
- *  them up; one first seen with no storm of theirs has risen already. */
 /** Player `id`'s lift in `fight` at `clock`: the player's own as predicted, another's as the room sent; none unless a
  *  Tempest holds them, or one just ended lets them down. Worked out once a player a frame (a `clock`). A caster aloft
  *  stays aloft through a recast, which makes the storm anew, as the room keeps them up. The player's own rise begins as
@@ -85,9 +84,14 @@ export function liftIn(fight: Fighting, id: number, clock: number): number {
   let held = was;
   // Seen aloft just now, a younger storm is a recast's: the rise stays the first storm's.
   if (held && held.ended === null && tick - held.seen <= RISE_TICKS) {
-    held.since = Math.min(held.since, since);
+    held.since = Math.max(held.floor, Math.min(held.since, since));
     held.seen = tick;
-  } else kept.set(id, (held = { since, seen: tick, clock, lift: 0, ended: null, from: 0 }));
+  } else {
+    // Cast again while settling: on up from where the figure has come down to, whatever storm the room still has up.
+    const floor = held ? tick - Math.round(Math.min(1, held.lift / HOVER_M) * RISE_TICKS) : -Infinity;
+    const start = held ? floor : since;
+    kept.set(id, (held = { since: start, seen: tick, clock, lift: 0, ended: null, from: 0, floor }));
+  }
   [held.clock, held.lift] = [clock, hoverLift(tick - held.since, left, clock, id)];
   return held.lift;
 }

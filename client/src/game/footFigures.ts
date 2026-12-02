@@ -108,13 +108,14 @@ export function otherCards(
 
 /** What each card shows, as asked for when it first came: a figure's hands are read off the card on the screen,
  *  which stays the last whole one while the next composes (`Cards.card`). */
-const CARD_SHOWS = new WeakMap<Card, Pick<ShownFigure, 'anim' | 'frame' | 'view' | 'flip'>>();
+const CARD_SHOWS = new WeakMap<Card, Pick<ShownFigure, 'anim' | 'frame' | 'view'>>();
 function shownOn(card: Card | null, asked: ShownFigure): ShownFigure {
   if (!card) return asked;
   const was = CARD_SHOWS.get(card);
-  if (!was) CARD_SHOWS.set(card, { anim: asked.anim, frame: asked.frame, view: asked.view, flip: asked.flip });
+  if (!was) CARD_SHOWS.set(card, { anim: asked.anim, frame: asked.frame, view: asked.view });
+  // Mirrored as it is drawn now: a figure alike either way round shares one card, flipped as it is laid.
   const same = !was || (was.anim === asked.anim && was.frame === asked.frame && was.view === asked.view);
-  return same && (!was || was.flip === asked.flip) ? asked : { ...asked, ...was };
+  return same ? asked : { ...asked, anim: was.anim, frame: was.frame, view: was.view };
 }
 
 /** The hands a figure's dress holds. */

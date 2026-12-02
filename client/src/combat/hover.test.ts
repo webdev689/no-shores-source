@@ -93,3 +93,18 @@ test('a hover is worked out once a player a frame, and a player who leaves aloft
   liftIn(fight, 1, 2);
   assert.equal(liftOf(fight, 2), 0, 'gone with them');
 });
+
+test('a Tempest cast again while the figure settles rises on from where it has come down to', () => {
+  const fight = aloftFight(600, 300, [{ caster: 1, age: 100 }]);
+  liftIn(fight, 1, 7);
+  Object.assign(fight, aloftFight(601, 0, [{ caster: 1, age: 101 }]));
+  liftIn(fight, 1, 7 + 1 / 60);
+  const settling = liftIn(fight, 1, 7 + 0.15);
+  // Cast again: the page's own Tempest holds once more while the room's old storm is still up.
+  Object.assign(fight, aloftFight(611, 480, [{ caster: 1, age: 110 }]));
+  const cast = liftIn(fight, 1, 7 + 0.15 + 1 / 60);
+  assert.ok(Math.abs(cast - settling) < 0.15, `on from ${settling}, not ${cast}`);
+  Object.assign(fight, aloftFight(612, 479, [{ caster: 1, age: 111 }]));
+  const next = liftIn(fight, 1, 7 + 0.15 + 2 / 60);
+  assert.ok(next >= cast - 0.02 && next < HOVER_M - 0.1, `rising, not snapped up: ${next}`);
+});

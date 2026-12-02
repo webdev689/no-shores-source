@@ -21,9 +21,17 @@ import { RUNNING } from './others.ts';
 import { CAST_SECONDS, type Player, shownBody, updatePlayer } from './player.ts';
 import { drinkMoves, likelyMoves, Loop, type Shown, shownMove, steadyMoves } from './playerMoves.ts';
 import { Whistle } from './whistle.ts';
-import { type AnimaDoing, animaHolds, animaMovesOf, castMoveOf, fpAnimaOf, fpWarmingOf } from './animaShown.ts';
+import {
+  ANIMA_SPELLS,
+  type AnimaDoing,
+  animaHolds,
+  animaMovesOf,
+  castMoveOf,
+  fpAnimaOf,
+  fpWarmingOf,
+} from './animaShown.ts';
 import { cracking } from './animaPoses.ts';
-import { SPARK_MOVES } from './castMoves.ts';
+import { HOVER_MOVE, SPARK_MOVES } from './castMoves.ts';
 
 /** Nearer than this, the third-person camera is inside the figure, so it is not drawn. */
 export const HIDE_FIGURE_M = 0.6;
@@ -465,12 +473,17 @@ export class Walker {
               ...likelyMoves(inRight, inLeft, draws, drawn ? (grip ?? null) : null, walking),
               ...drinkMoves(inRight, inLeft, draws, walking),
               ...(this.rides && draws(WHISTLE_MOVE, null) ? [WHISTLE_MOVE] : []),
-              // The Anima the player casts, from its charge on, standing and on the move.
-              ...animaMovesOf(this.castSpell).flatMap((anima) => [anima, walking(anima) ?? anima]),
+              // Every Anima's moves, standing and on the move, so the first hover or crack shows at once: a dress is
+              // warmed once, so they cannot wait for a cast. shortcut: all three Animas, as the walker does not know
+              // the worn Art; warm only its own once the page hands the walker the worn Art.
+              ...ANIMA_SPELLS.flatMap(animaMovesOf).flatMap((anima) => [anima, walking(anima) ?? anima]),
             ];
       forge.warm(shown, likely, glow, owner);
     };
     warm(dress, outfit.drawn ? this.shownGlow[0] : 0, you.id);
+    // The hover's spark glows in the Art cast, so its frames are warmed in that glow from the Tempest's charge on.
+    if (this.castSpell === SPELLS.tempest && this.castGlow)
+      forge.warm(dress, () => [HOVER_MOVE], this.castGlow, `${you.id} hover`);
     // The weapon the other way too, standing and on the move, so drawing it or putting it away shows at once; only
     // those, as a whole second dress warmed would crowd the kept cards.
     const other = otherHand(dress);

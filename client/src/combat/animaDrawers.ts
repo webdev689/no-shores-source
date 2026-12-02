@@ -458,7 +458,7 @@ export function shadowLashes(frame: Frame, spell: KeptSpell, { first, kept }: Wh
   for (const left of [false, true]) {
     const drawn = mine ? frame.ownHands?.[left ? 0 : 1] : caster.hands?.[left ? 0 : 1];
     const grip = drawn ?? inWorld(body, crack ? aim : caster.facing, gripAt(left, crack));
-    grips[left ? 0 : 1] = [grip[0], grip[1], grip[2]];
+    set(grips[left ? 0 : 1], grip[0], grip[1], grip[2]);
     const rest = lashAtRest(grip, way, left ? -1 : 1, ground, frame.clock, coiled, mine);
     const swinging = crack && throwing === left ? crack : null;
     const points = swinging ? lashCracking(grip, east, south, swinging, tip, rest, mine) : rest;

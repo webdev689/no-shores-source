@@ -416,9 +416,12 @@ export class SpellLooks {
     while (blows[0] && clock - blows[0].at > BLOW_KEPT_S) blows.shift();
     for (const spell of said.sort((first, second) => second.age - first.age)) {
       cracksMet.add(spell.id);
-      const met = blows.findIndex((blow) => fight.roomTick - spell.age >= blow.from);
-      const blow = met < 0 ? undefined : blows.splice(0, met + 1)[met];
-      if (blow) blow.said = spell.seeks;
+      // The oldest blow is the first the room can speak of; one it never made goes after `BLOW_KEPT_S`.
+      const oldest = blows[0];
+      if (oldest && fight.roomTick - spell.age >= oldest.from) {
+        oldest.said = spell.seeks;
+        blows.shift();
+      }
     }
     if (!own || !swing) return cracks;
     const blow = this.blow;
