@@ -147,8 +147,8 @@ yet played by hand or with other players in a deployed room.
 - **Each load's look and the sea fight's sounds (#370)**, tested offline and never pictured or heard: grapeshot's ring
   opening, chain shot tumbling and heated shot's glow and trail at a fight's distances on a real GPU, and each load's
   muzzle, splash and hit; heard by ear, each fight sound once, the far roll of two ships firing together, a boarded
-  deck's fight on foot placed where it happens, the fight heard from the ship in the raised view, and the prologue's
-  sea fight three times as loud in the ships' sounds.
+  deck's fight on foot placed where it happens and the sea heard from the boarder's head there, the fight heard from
+  the ship in the raised view, and the prologue's sea fight three times as loud in the ships' sounds.
 - **From the merged pull requests**, each tested offline only (its pull request says what was built and checked):
   - #318, wildlife: a pack crossing a player's path on patrol, a pack replaced unseen, a dungeon's pack room, a Major
     scorpion's sting knocking a player down, the animals' sounds in the game.
