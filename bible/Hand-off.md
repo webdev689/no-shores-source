@@ -231,9 +231,15 @@ yet played by hand or with other players in a deployed room.
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 - **Underbough (#365)**: judge the town, its open Pathway Gate and the forest ride from their pictures (the pull
-  request links them, by day and by night), then say yes or no to the merge. The story events the decision has
-  starting at the pathway ("choose to embark or to begin the mission") now meet an open gate with nothing pressed:
-  where that choice is made is in [[Open Questions]].
+  request links them, by day and by night), then say yes or no to the merge. Its audit is done: every finding was
+  shown by a failing test, fixed, and the fix reverted to see that test fail. Its houses are bought as Overlook's are,
+  one home an account, each owner entering their own behind a shared door
+  ([[Houses Are Bought in Underbough as in Overlook, Each Owner Entering Their Own Behind a Shared Door]]). Merge when
+  no company is in a Breach run: the gate's zone moves to Underbough, and a run named for the Downs no longer reads as
+  a run on the page, so one under way could not be rejoined or left back to a gate (traced on the page's side; the
+  room's unchecked). Two questions wait in [[Open Questions]]: where the story's choice to embark is made now the
+  pathway is an open gate, and whether the held map should show the ride. #369 (Explore's forest) is built on this
+  branch.
 - **Making the repository private**, asked and not decided: the repository is public. GitHub Actions is free only for
   public repositories, and a private one's monthly allowance ($12 of compute on Free, $18 on Pro, about 2,000 to 3,000
   minutes) is some half a day of this repository's runs (1,511 runs in the week to 30 November); the GitHub Pages copy
@@ -330,9 +336,14 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 - **Left by Underbough (#365)**: no tree blocks a body anywhere in the game, so a body walks through the town's trees
   as through the world's; the Saltgrass Downs' removal, the next step the owner named, its Sunken Gate module left as
-  scenery until then; Explore's wilderness down the ride; what the houses do; past the ride's section a body is
-  warned back, as at any section's edge. Pictured headless only
-  (SwiftShader), never on a real GPU or a phone.
+  scenery until then; Explore's wilderness down the ride; past the ride's section a body is warned back, as at any
+  section's edge, and a rider on the horse's boost can still come in over the dell's banks from the ride before the
+  warning runs out (on foot none can). Untested glue, each over a tested function: the hub's arrival not looking over
+  a parapet, its plants reaching the city's plantings. Pictured headless only (SwiftShader), never on a real GPU or a
+  phone; the last pictures predate the great trees' sink on a slope (at most 0.17 m) and the houses' insides. The
+  houses are tested offline only: a villa's two storeys, its stair and its upstairs furnishing are unseen, and two
+  owners behind one door are unplayed in a deployed room. The migration that gives each home owned its id runs on the
+  live accounts with the merge.
 - **Left by the load-time pass (#371)**, tested offline only (headless, SwiftShader): the gain on a real GPU and on
   a phone is unmeasured. Most of the wait left before the character screen is the building of the landmass itself (a
   question in [[Open Questions]]); once the four figures arrive, the headless page waits on drawing, not on the game's
