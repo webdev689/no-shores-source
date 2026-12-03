@@ -264,3 +264,4 @@
 2026-12-03T14:16:22Z checkpoint after tasks 1-3: logged stacked-pr-base-moved-with-owner-decision
 2026-12-03 checkpoint: 0482, 0483 written (PR #370)
 2026-12-03T15:37:54Z checkpoint: 0485 written (audit, PR #370)
+2026-12-03 15:52 [no-shores-source] session-start scan: files=207 parsed=198 principles=0
