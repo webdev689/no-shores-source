@@ -565,6 +565,9 @@ pub mod fitting;
 #[path = "fight_helm.rs"]
 mod helm;
 pub use helm::{FIGHT_SAIL, Hurts, sail_hurt};
+#[path = "fight_close.rs"]
+mod close;
+pub use close::CLOSE_IN_M;
 #[path = "fight_ram.rs"]
 mod ram;
 #[path = "fight_step.rs"]
@@ -573,11 +576,9 @@ mod step;
 #[cfg(test)]
 #[path = "fight_tests.rs"]
 mod tests;
-
 #[cfg(test)]
 #[path = "fight_fleet_tests.rs"]
 mod fleet_tests;
-
 #[cfg(test)]
 #[path = "fight_ram_tests.rs"]
 mod ram_tests;
@@ -588,7 +589,6 @@ mod faction_tests;
 #[cfg(test)]
 #[path = "fight_night_tests.rs"]
 mod night_tests;
-
 #[cfg(test)]
 #[path = "fight_ambush_tests.rs"]
 mod ambush_tests;

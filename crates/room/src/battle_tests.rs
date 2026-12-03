@@ -44,10 +44,11 @@ fn each_player_sees_the_fight_from_their_own_ship() {
     let mut fights = begun();
     fights.join((2, sloop(0.0, 700.0), [1.0; 3], HullKind::Sloop), &[], 0.0);
     let views: Vec<(PlayerId, Vec<f64>)> = fights.views(&[], 0.0).map(|seen| (seen.player, seen.numbers)).collect();
-    // A view's player's ship comes after its clock and its end: the ship's x and y first.
+    // A view's player's ship comes after its clock and its end: the ship's x and y first. The second player's, 1,300 m
+    // from the captain 600 m north, is brought in to 250 m south of it.
     let (first, second) = (&views[0].1, &views[1].1);
     assert_eq!((views[0].0, first[2], first[3]), (1, 0.0, 0.0));
-    assert_eq!((views[1].0, second[2], second[3]), (2, 0.0, 700.0));
+    assert_eq!((views[1].0, second[2], second[3]), (2, 0.0, -350.0));
 }
 
 #[test]
@@ -192,7 +193,8 @@ fn a_captain_breaks_off_once_every_player_it_fights_lies_inside_home_waters() {
     fights.break_off_home(|_| false);
     assert!(fights.list[0].fight.vessel(CAPTAIN).is_some_and(Vessel::in_fight), "no player inside home waters");
     assert!(fights.join((2, sloop(0.0, 700.0), [1.0; 3], HullKind::Sloop), &[], 0.0));
-    fights.break_off_home(|[_, y]| y < 100.0);
+    // The second player is brought in to 350 m north of the first.
+    fights.break_off_home(|[_, y]| y > -100.0);
     assert!(fights.list[0].fight.vessel(CAPTAIN).is_some_and(Vessel::in_fight), "one still past them");
     fights.break_off_home(|_| true);
     assert!(fights.list[0].fight.vessel(CAPTAIN).is_some_and(|vessel| !vessel.in_fight()), "both inside: it sails off");

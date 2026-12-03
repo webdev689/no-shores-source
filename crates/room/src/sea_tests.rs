@@ -294,14 +294,15 @@ fn a_voyage_at_speed_meets_a_bold_hostile_ahead_at_the_near_enemy_pace() {
 }
 
 #[test]
-fn a_bold_hostile_in_sight_begins_a_fight_where_it_and_the_ship_lie() {
+fn a_bold_hostile_in_sight_begins_a_fight_brought_in_close_on_its_bearing() {
     let (mut sea, player) = met_at_sea(700.0);
     sea.tick();
     let (fighting, fought) = sea.fights().next().expect("a fight");
     assert_eq!(fighting, player);
     assert!(sea.hostiles().is_empty(), "it left the sea for the fight");
     let captain = sailed(&fought.fight, CAPTAIN);
-    assert!((captain.y - (50_000.0 - 700.0)).abs() < 1.0 && (captain.x - 50_000.0).abs() < 0.01, "{captain:?}");
+    let close = 50_000.0 - naval::fight::CLOSE_IN_M;
+    assert!((captain.y - close).abs() < 1.0 && (captain.x - 50_000.0).abs() < 0.01, "{captain:?}");
     assert_eq!((sailed(&fought.fight, PLAYER).rung, captain.rung), (0, FULL_SAIL), "hove to, it under sail");
     assert_eq!(sea.course(player, &[[60_000.0, 50_000.0]], 10), Err(CourseRefused::Fighting));
 }
