@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { weekOf } from '../client/src/game/guild/guildLaw.ts';
-import { type Passages, arrives } from './arrival.ts';
+import { type Passages, arrives, fillsAmmo } from './arrival.ts';
 import { tripOf } from './forestArrival.ts';
 import { openForestRoom } from './passageHost.ts';
 import {
@@ -10,6 +10,7 @@ import {
   FOREST_MOST,
   RUN_MOST,
   forestAsk,
+  forestDungeonBase,
   forestRoom,
   forestRoomName,
   privateRun,
@@ -36,6 +37,7 @@ test('a block of a forest’s room is named by its hub town, week and depth, a p
     depth: 12,
     copy: 1,
     run: null,
+    dungeon: false,
   });
   assert.equal(forestRoom(`forest-underbough-w2900-d1--${FOREST_COPIES}`)?.copy, FOREST_COPIES, 'the last copy');
   assert.equal(forestRoom('forest-underbough-w2900-d7--run-ab12cd34')?.run, 'ab12cd34');
@@ -47,6 +49,8 @@ test('a block of a forest’s room is named by its hub town, week and depth, a p
     `forest-underbough-w2900-d1--${FOREST_COPIES + 1}`,
     'forest-underbough-w2900-d1--2--run-ab12cd34',
     'forest-underbough-w2900-d1--run-short',
+    'forest-underbough-w2900-d1--dungeon',
+    'forest-underbough-w2900-d1--2--dungeon--run-ab12cd34',
     'forest-under-bough-w2900-d1',
     'forest-underbough-w2900',
     'passage-underbough-w2900-d1',
@@ -127,7 +131,29 @@ test('a trip rejoins its own block, a copy of it, or the block its failed way le
 });
 
 test('a trip is read from a kept body leniently', () => {
-  assert.deepEqual(tripOf('{"trek":{"hub":"underbough","week":2900}}'), { hub: HUB, week: WEEK, depth: 0, from: 0 });
+  const bare = { hub: HUB, week: WEEK, depth: 0, from: 0, dungeon: false };
+  assert.deepEqual(tripOf('{"trek":{"hub":"underbough","week":2900}}'), bare);
   for (const body of [null, '', 'not json', '{}', '{"trek":null}', '{"trek":{"hub":1,"week":2900}}'])
     assert.equal(tripOf(body), null, String(body));
+});
+
+test('a block’s dungeon is a company’s run, opened from its block’s ask, gone into by its door and out into its block', () => {
+  const cave = `${forestDungeonBase(HUB, WEEK, 3)}--run-ab12cd34`;
+  assert.deepEqual(forestRoom(cave), { hub: HUB, week: WEEK, depth: 3, copy: 1, run: 'ab12cd34', dungeon: true });
+  assert.ok(privateRun(cave), 'a run');
+  const asked = JSON.parse((forestAsk(cave, MINUTE) as { ask: string }).ask) as Record<string, unknown>;
+  assert.deepEqual(asked, { hub: HUB, week: WEEK, depth: 3, route: 'company', minute: MINUTE, dungeon: true });
+  const gone = (depth: number) => trekking(depth, depth - 1, { dungeon: true });
+  assert.equal(arrives(cave, block(3), null, null, gone(3)), true, 'in by its door');
+  assert.equal(arrives(cave, block(3, 'ab12cd34'), null, null, gone(3)), true, 'from a company’s block');
+  assert.equal(arrives(cave, block(3), null, null, trekking(3, 2)), false, 'not gone in by the door');
+  assert.equal(arrives(cave, block(2), null, null, gone(2)), false, 'from another block');
+  assert.equal(arrives(cave, HOME, null, null, gone(3)), false, 'from its hub town');
+  assert.equal(arrives(cave, cave, null, null, gone(3)), true, 'a rejoin');
+  assert.equal(arrives(block(3), cave, null, null, gone(3)), true, 'out into its block');
+  assert.equal(arrives(block(4), cave, null, null, gone(4)), false, 'out into another block');
+  assert.equal(arrives(HOME, cave, null, null, gone(3)), false, 'home from it');
+  assert.equal(fillsAmmo(cave, block(3)), false, 'its door kept the ammunition, as a dungeon’s does');
+  assert.equal(fillsAmmo(block(3), cave), false, 'and back out');
+  assert.equal(fillsAmmo(block(4), block(3)), true, 'a block on');
 });
