@@ -216,13 +216,6 @@ yet played by hand or with other players in a deployed room.
 
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
-- **#360 waits on a yes to push its merge of main**: it conflicts with main, so no CI run starts on it (CI was run
-  by hand on its head). Merging main brings main's changes to `freesound.yml`'s and `modules.yml`'s paths, so the
-  push guard refuses it without `ALLOW_PUBLISH=1`, which takes the owner's yes for that push (pushed with
-  `[skip actions]`, as #332's was). The merge is two conflicts: the hand-off's open pull requests take both sides,
-  and `PASSAGE_HASH` in `crates/room-wasm/src/passage_room_door_tests.rs` becomes the merged rooms' own (`f20f03f3`
-  against main at 0464b187; rerun its test against a newer main).
-
 - **Making the repository private**, asked and not decided: the repository is public. GitHub Actions is free only for
   public repositories, and a private one's monthly allowance ($12 of compute on Free, $18 on Pro, about 2,000 to 3,000
   minutes) is some half a day of this repository's runs (1,511 runs in the week to 30 November); the GitHub Pages copy
