@@ -351,7 +351,7 @@ test('a skill’s card says what it works, where, what it gives, and what its le
 test("a skill card's chances of Aurem, a Vestige and gear are the rules' own", async () => {
   const written = await readFile(new URL('../../../target/protocol/skill_chances.json', import.meta.url), 'utf8').catch(
     () => {
-      throw new Error('skill_chances.json is not written: run `cargo test -p gear`');
+      throw new Error('skill_chances.json is not written: run `cargo test -p room --lib written_for_the_page`');
     },
   );
   const rules = JSON.parse(written) as Record<'aurem' | 'vestige' | 'item', [number, number]>;
