@@ -41,6 +41,22 @@ status: in force
 >
 > I honestly feel like this is it"
 
+Asked whether the Saltgrass Downs goes, Explore taking its place; what the hub town of Overlook's region is called and
+what its theme is; and what the wilderness past the pathway should look like:
+
+> "1. Yep its gone.
+> 2. Suggest
+> 3. We build handcrafted "blocks", much like passages but also built to be procedural in nature.
+>
+> For overlook's region I envision I much more dense forest exploration with cliffs, deep walled areas, some more open
+> paths.
+>
+> These are also varied in nature. Some could be larger, some smaller, some more like a long narrow path. I want the
+> horse to still feel like it has a place.
+>
+> The hub area itself should be shrouded in trees, a bustling villa with its own unique centerpiece. Its own mage
+> vendor for decrypting, its own mailbox and vault shared with overlook"
+
 ## What it settles
 
 - **The content, as the owner wants to see it**:
@@ -49,14 +65,21 @@ status: in force
   - **The Playlist**, as it stands.
   - **Explore**: venturing into a region's wilderness.
 - **The sea stays its own place**, where players meet, with a progression of its own.
-- **The island itself is the patrol**, in place of one whole patrol zone. Explore builds on the [[Passages]] into a new
-  idea.
+- **The island itself is the patrol**, in place of one whole patrol zone: the Saltgrass Downs goes. Explore builds on
+  the [[Passages]] into a new idea.
 - **Each region of the island has its own theme**, within the island's biome.
 - **Each region gets a main explore hub.** Overlook's region's is built first, alone.
 - **The hub is a thematic town**: its own vendors, houses a player can buy, and a pathway out into the wilderness.
+- **Overlook's region's hub** is shrouded in trees: a bustling villa with a centerpiece of its own, its own mage vendor
+  for decrypting, and its own mailbox and vault, shared with Overlook's.
 - **The wilderness is made procedurally and changes each week**, so players can always run into each other.
+- **It is built of handcrafted blocks**, much as the Passages are, made to be laid procedurally. They vary: some
+  larger, some smaller, some a long narrow path. The horse still has a place in them.
+- **Overlook's region's wilderness is dense forest**, with cliffs, deep walled areas and some more open paths.
 - **The pathway also starts story events.** A story that sends the player to a mission in a region: they enter
   Explore, go to the pathway, and choose to embark or to begin the mission. The mission has a layout of its own.
 
 It replaces [[The First Region Becomes Three Themed Zones, Linked by Linear Ways]], decided earlier the same day and
-never built. Its questions are in [[Open Questions]].
+never built; [[The Saltgrass Downs Plays as Destiny 2's EDZ, Its Three Landing Zones Spread Across It]]; and, in part,
+[[Saltmere Keeps Only the Saltgrass Downs, and Everything Folds Into It]] (Saltmere's one patrol zone and its design
+pass). Its questions are in [[Open Questions]].

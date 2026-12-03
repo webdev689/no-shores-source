@@ -38,7 +38,8 @@ The owner's answers to the questions that followed:
 
 - **Saltmere keeps one patrol zone, the Saltgrass Downs.** The Gullwing Vale and the Driftwood Moors are removed. The
   island keeps its three regions: the Weirlands and the Grey Reach hold their nodes and no patrol zone, as every other
-  island's second and third regions do.
+  island's second and third regions do. Replaced: the Saltgrass Downs goes, the island itself the patrol, for
+  Explore ([[Explore Sets Out From Each Region's Hub Town, Its Wilderness Changing Each Week]]).
 - **Saltgrass's gates to the other zones go.** The instances of the Weirlands and the Grey Reach are then reached as
   any instance in a region with no patrol zone is ([[Layouts]], "How a layout is planned"): landed at from the sea.
 - **Every function of the two zones folds into Saltgrass**: what the story, the activities and the systems ran there
@@ -47,7 +48,8 @@ The owner's answers to the questions that followed:
   lives on in its lore.
 - **Saltgrass grows with the best few of the Vale's and the Moors' places**, so the houses' tasks set there keep their
   scenes; the other tasks are reworded onto Saltgrass's own places. Which places come is Claude's call.
-- **Saltgrass gets a detailed design pass and a patrol zone design pass, with new enemy placements.**
+- **Saltgrass gets a detailed design pass and a patrol zone design pass, with new enemy placements.** Replaced, as
+  the Downs goes ([[Explore Sets Out From Each Region's Hub Town, Its Wilderness Changing Each Week]]).
 - **The held map on land in Saltgrass and its legend are polished**, and Saltgrass's three landing zones, the zone's
   map to choose one from and their fast travel are built
   ([[The Island's Tiles Are Painted Scenes, and Each Patrol Zone Has Three Landing Zones]]).
