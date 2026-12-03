@@ -100,7 +100,7 @@ export const CONTROL_GROUPS: readonly ControlGroup[] = [
       { ...row('Move; climb', 'forward', 'left', 'back', 'right'), pad: LEFT_STICK },
       row('Run; gallop', 'run'),
       row('Jump; vault; boost a horse', 'jump'),
-      row('Crouch; let go', 'crouch'),
+      row('Let go', 'letGo'),
       row('Whistle; get down', 'mount'),
       row('Use', 'use'),
       row('Hold to leave', 'leave'),

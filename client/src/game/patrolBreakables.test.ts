@@ -107,7 +107,7 @@ test("a patrol's barrel stands drawn in its box, walls the page's walk, and smas
   movement.setBreakables?.(breakables.map((each) => each.boxes));
   // How near its middle a body walking at it from 2 m off one side comes.
   const nearest = (yaw: number, from: readonly [number, number]) => {
-    const controls: Controls = { forward: 1, sideways: 0, yaw, run: false, jump: false, crouch: false, mounted: false };
+    const controls: Controls = { forward: 1, sideways: 0, yaw, run: false, jump: false, letGo: false, mounted: false };
     let body = movement.standing(from[0], from[1]);
     let near = Infinity;
     for (let tick = 0; tick < 60; tick++) {

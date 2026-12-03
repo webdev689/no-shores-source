@@ -1,5 +1,5 @@
-//! A fighter held by its Anima. Aloft in a Tempest it glides slower than it would walk or run, never jumps, crouches,
-//! dodges, swings, guards or drinks, and faces its aim as it goes. Holding the Shadow Lashes, each swing is a crack at
+//! A fighter held by its Anima. Aloft in a Tempest it glides slower than it would walk or run, never jumps, dodges,
+//! swings, guards or drinks, and faces its aim as it goes. Holding the Shadow Lashes, each swing is a crack at
 //! the lash's own pace, the hands taking turns, run at full pace; it never guards, and its sweep strikes no one, the
 //! room judging each crack as a spell.
 
@@ -35,7 +35,7 @@ fn gone(fighter: Fighter, controls: Controls, combat: CombatInput, ticks: u32) -
 }
 
 #[test]
-fn aloft_a_fighter_glides_at_its_share_of_the_pace_and_never_jumps_or_crouches() {
+fn aloft_a_fighter_glides_at_its_share_of_the_pace_and_never_jumps() {
     let walk = Controls { forward: 1.0, ..Controls::default() };
     let run_on = Controls { forward: 1.0, run: true, ..Controls::default() };
     for controls in [walk, run_on] {
@@ -43,10 +43,9 @@ fn aloft_a_fighter_glides_at_its_share_of_the_pace_and_never_jumps_or_crouches()
         let glided = gone(aloft(), controls, CombatInput::default(), 60);
         assert!((glided / afoot - TEMPEST_PACE).abs() < 0.03, "{glided} of {afoot}");
     }
-    let leap = Controls { jump: true, crouch: true, ..Controls::default() };
+    let leap = Controls { jump: true, ..Controls::default() };
     let (after, _) = run(aloft(), going(leap, CombatInput::default()), 10, None);
     assert_eq!(after.body.mode, Mode::Ground, "no jump");
-    assert!(!after.body.crouched, "no crouch");
 }
 
 #[test]

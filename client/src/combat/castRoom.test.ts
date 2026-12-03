@@ -27,7 +27,7 @@ function standing() {
   const fighting = new Fighting(rules, room);
   fight = fighting;
   const steps = fighting.steps({ tickSeconds: TICK } as unknown as MovementRules);
-  const still = { forward: 0, sideways: 0, yaw: 0, run: false, jump: false, crouch: false, mounted: false };
+  const still = { forward: 0, sideways: 0, yaw: 0, run: false, jump: false, letGo: false, mounted: false };
   const tick = (ticks = 1) => {
     for (let count = 0; count < ticks; count++) {
       fighting.press({ swing: false, shoot: false, guard: false, dodge: false, pitch: 0 });

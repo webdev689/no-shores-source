@@ -17,7 +17,7 @@ const rules = await startMovementRules(
     throw new Error('movement_wasm.wasm is not built: run `npm run wasm` first');
   }),
 );
-const FORWARD: Controls = { forward: 1, sideways: 0, yaw: 0, run: false, jump: false, crouch: false, mounted: false };
+const FORWARD: Controls = { forward: 1, sideways: 0, yaw: 0, run: false, jump: false, letGo: false, mounted: false };
 
 test('the full walk and run the walk’s and the run’s frames are drawn for are the movement rules’', () => {
   rules.setCourse([]);

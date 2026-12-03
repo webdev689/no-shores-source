@@ -437,16 +437,7 @@ impl Room {
         // A hop rising at the dodge's lift lands after 2 lift / gravity seconds, so this speed covers `roll`.
         let speed = roll * TUNING.gravity / (2.0 * DODGE_LIFT);
         let (vx, vy) = (way[0] * speed, way[1] * speed);
-        fighter.body = Body {
-            mode: Mode::Air,
-            vx,
-            vy,
-            vz: DODGE_LIFT,
-            grounded: 0.0,
-            crouched: false,
-            moving: true,
-            ..fighter.body
-        };
+        fighter.body = Body { mode: Mode::Air, vx, vy, vz: DODGE_LIFT, grounded: 0.0, moving: true, ..fighter.body };
         fighter.action = Action::Dodge { elapsed: 0, toward: way };
     }
 }

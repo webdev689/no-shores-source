@@ -227,7 +227,7 @@ async function duel() {
   const tick = ({ back, ...buttons }: Buttons = {}, yaw = 0) => {
     fighting.press({ swing: false, shoot: false, guard: false, dodge: false, pitch: 0, ...buttons });
     const [forward, sideways] = buttons.dodge ? (back ? [-1, 0] : [0, 1]) : [0, 0];
-    const controls = { forward, sideways, yaw, run: false, jump: false, crouch: false };
+    const controls = { forward, sideways, yaw, run: false, jump: false, letGo: false };
     steps.step({} as never, { ...controls, mounted: false });
     room.pump(TICK);
   };

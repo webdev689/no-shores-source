@@ -58,7 +58,7 @@ function duel(answer: Answer): string[] {
   fight = fighting;
   fighting.arms = rules.armsCode('sword_steel', 'shield_kite_steel', true);
   const steps = fighting.steps({ tickSeconds: TICK } as unknown as MovementRules);
-  const still = { forward: 0, sideways: 0, yaw: 0, run: false, jump: false, crouch: false, mounted: false };
+  const still = { forward: 0, sideways: 0, yaw: 0, run: false, jump: false, letGo: false, mounted: false };
   const idle = () => {
     fighting.press({ swing: false, shoot: false, guard: false, dodge: false, pitch: 0 });
     steps.step({} as never, still);
@@ -100,7 +100,7 @@ function duel(answer: Answer): string[] {
     fighting.press({ swing: striking > 0, shoot: false, guard: guarding > 0, dodge, pitch: 0 });
     guarding = Math.max(0, guarding - 1);
     striking = Math.max(0, striking - 1);
-    const controls = { forward: 0, sideways: dodge ? 1 : 0, yaw, run: false, jump: false, crouch: false };
+    const controls = { forward: 0, sideways: dodge ? 1 : 0, yaw, run: false, jump: false, letGo: false };
     steps.step({} as never, { ...controls, mounted: false });
     room.pump(TICK);
     for (const event of fighting.takeEvents()) {

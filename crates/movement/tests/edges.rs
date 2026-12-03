@@ -41,7 +41,6 @@ fn inside(blocks: &[Block], body: &Body) -> Option<Block> {
 enum Going {
     Walk,
     Run,
-    Crouch,
     Slow,
     Jump,
     Hop,
@@ -53,7 +52,6 @@ fn set_off(start: Body, yaw: f64, going: Going) -> (Body, Controls) {
     match going {
         Going::Walk => (start, held),
         Going::Run => (start, Controls { run: true, ..held }),
-        Going::Crouch => (Body { crouched: true, crouch: 1.0, ..start }, held),
         Going::Slow => (start, Controls { forward: 0.3, ..held }),
         Going::Jump => (start, Controls { run: true, jump: true, ..held }),
         // The fight's dodge: a hop fast and low the way it goes, its controls held still.
@@ -81,7 +79,7 @@ fn round(block: &Block) -> Vec<(f64, f64, f64)> {
 /// Each start, bearing and way of going whose body ends a tick inside a block, with the first such tick.
 fn sweep(blocks: &[Block], ticks: usize) -> Vec<String> {
     let yaws: Vec<f64> = (0..16).map(|eighth| f64::from(eighth) * PI / 8.0).chain([1.147, -1.147]).collect();
-    let goings = [Going::Walk, Going::Run, Going::Crouch, Going::Slow, Going::Jump, Going::Hop];
+    let goings = [Going::Walk, Going::Run, Going::Slow, Going::Jump, Going::Hop];
     let mut found = Vec::new();
     for (x, y, top) in blocks.iter().flat_map(round) {
         let start = Body { z: ground_at(blocks, &Flat, x, y, top), ..standing(x, y) };

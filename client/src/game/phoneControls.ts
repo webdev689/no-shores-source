@@ -346,12 +346,12 @@ export class PhoneControls {
     if (body === 'hang' || body === 'climb')
       return [
         round(
-          press('phone:crouch', 'crouch', false, true),
+          press('phone:letGo', 'letGo', false, true),
           first,
           side,
           said('Let go'),
           'Let go of the ledge',
-          this.look('phone:crouch'),
+          this.look('phone:letGo'),
         ),
         body === 'climb' &&
           round(

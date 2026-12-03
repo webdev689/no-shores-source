@@ -367,7 +367,7 @@ async function start(): Promise<void> {
     // alone, the room in the page runs on so until it has answered.
     if (!controls.locked && fighting.asking) {
       const { yaw, mounted } = player.player;
-      const still = { forward: 0, sideways: 0, yaw, run: false, jump: false, crouch: false, mounted };
+      const still = { forward: 0, sideways: 0, yaw, run: false, jump: false, letGo: false, mounted };
       const tick = () => {
         player.player = { ...player.player, body: steps.step(player.player.body, still) };
         if (!roomUrl) fighting.pump(movement.tickSeconds);

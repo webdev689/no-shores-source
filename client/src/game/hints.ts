@@ -111,7 +111,6 @@ const STANCES = {
     ['ready', 'Draw'],
     ['run', 'Run'],
     ['jump', 'Jump'],
-    ['crouch', 'Crouch'],
   ],
   melee: [
     ['swing', 'Swing'],
@@ -135,12 +134,12 @@ const STANCES = {
   daggers: [['tenetOne', 'Release to cast']],
   hang: [
     ['forward / left / right', 'Climb'],
-    ['crouch', 'Let go'],
+    ['letGo', 'Let go'],
   ],
   climb: [
     ['forward / left / back / right', 'Climb'],
     ['jump', 'Kick off'],
-    ['crouch', 'Let go'],
+    ['letGo', 'Let go'],
   ],
   mounted: [
     ['mount', 'Get down'],
