@@ -8,7 +8,6 @@ owner has said "later" or "not now", the owner's words follow the question.
 
 - **The first region's three zones**, being talked through with the owner
   ([[The First Region Becomes Three Themed Zones, Linked by Linear Ways]]):
-  - How often should a public event happen?
   - Cairnmoor's public event is "one or the other": the Fissure, the Grey Tithe raid, or either at random each time it
     comes?
   - Which marks should the map still show?
