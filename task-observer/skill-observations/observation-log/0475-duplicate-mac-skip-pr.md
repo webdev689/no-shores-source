@@ -1,5 +1,5 @@
 ---
-id: 471
+id: 475
 date: 2026-12-03
 status: open
 skill: none (CLAUDE.md "Every session" step 2, no-shores-source)
