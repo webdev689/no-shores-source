@@ -330,6 +330,7 @@ pub(crate) fn snapshot<'snapshot>(
         horses: &[],
         hollow: None,
         broken: &[],
+        forest_shut: false,
     }
 }
 

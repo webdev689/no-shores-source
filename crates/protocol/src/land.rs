@@ -71,6 +71,8 @@ pub struct Snapshot<'snapshot> {
     pub hollow: Option<[f64; 5]>,
     /// What a hit breaks broken, a bit each (`Room::broken_bits`); empty, and left out of the bytes, with none.
     pub broken: &'snapshot [u8],
+    /// Whether a forest block's way on is shut while its waves stand (`Room::forest_shut`).
+    pub forest_shut: bool,
 }
 
 /// How many numbers a foe crosses as, packed: its glance, then its role, type, rank, faction, phase, alertness and
@@ -283,6 +285,7 @@ pub fn snapshot_bytes(snapshot: &Snapshot<'_>) -> Vec<u8> {
         horses,
         hollow,
         broken,
+        forest_shut: snapshot.forest_shut,
         ..messages::SnapshotArgs::default()
     };
     finish_snapshot(builder, &args)

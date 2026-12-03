@@ -1,6 +1,6 @@
 //! A block of a hub town's forest as a room behind the door: opened from its ask (the hub town, the week, the depth and
 //! the minute it opens at) as the `wilds` crate lays its tract and the room stands it, so the server's host and a page
-//! playing alone open the same room.
+//! playing alone open the same room; or, asked with `dungeon`, the run of the dungeon behind the block's door.
 
 use crate::{Opened, keep};
 use room::Room;
@@ -14,6 +14,8 @@ struct Asked {
     depth: u32,
     #[serde(default)]
     minute: u64,
+    #[serde(default)]
+    dungeon: bool,
 }
 
 /// The words a block's room refuses players with once its week has turned: its forest is gone.
@@ -27,8 +29,9 @@ pub(crate) fn ground_of(text: &[u8]) -> Option<(room::Floor, Vec<movement::Block
 }
 
 /// Opens a block's room from its ask's JSON, its clock at the ask's minute. It refuses players once the week on its
-/// clock is past the block's, judged at each join (`refusal`). Answers whether the ask named a block of a hub town's
-/// forest.
+/// clock is past the block's, judged at each join (`refusal`). Asked with `dungeon`, it opens the run of the dungeon
+/// behind the block's door instead (`Room::forest_dungeon`). Answers whether the ask named a block of a hub town's
+/// forest, and one with a door where it asks for its dungeon.
 pub fn open_forest(text: &[u8]) -> bool {
     let Ok(asked) = serde_json::from_slice::<Asked>(text) else { return false };
     if asked.depth == 0 {
@@ -36,9 +39,10 @@ pub fn open_forest(text: &[u8]) -> bool {
     }
     let block = (asked.hub.as_str(), asked.week, asked.depth);
     // The door's last laying, when the page asked for the same block's tract first.
-    let Some(mut room) =
-        crate::forest_door::with_tract(block.0, block.1, block.2, |_, tract| Room::forest(tract, block))
-    else {
+    let open = |_: &wilds::Stop, tract: &wilds::Tract| {
+        if asked.dungeon { Room::forest_dungeon(tract, block, asked.minute) } else { Some(Room::forest(tract, block)) }
+    };
+    let Some(mut room) = crate::forest_door::with_tract(block.0, block.1, block.2, open).flatten() else {
         return false;
     };
     room.set_minute(asked.minute);
@@ -83,6 +87,23 @@ mod tests {
         assert!(room_join() > 0, "a player joins");
         assert!(open_forest(ask(3, minute_of(2_901)).as_bytes()));
         assert_eq!(refusal().as_deref(), Some(TURNED));
+    }
+
+    #[test]
+    fn a_blocks_dungeon_opens_as_a_run_behind_its_door_alone() {
+        let ask = |depth: u32| {
+            let ask = format!(r#"{{ "hub": "underbough", "week": 2900, "depth": {depth}, "dungeon": true }}"#);
+            let opened = open_forest(ask.as_bytes());
+            // A dungeon's room, no block's.
+            let run = with_open(|opened| matches!(opened, Opened::Land { room, .. } if room.forest_block().is_none()));
+            opened && run == Some(true)
+        };
+        let door =
+            |depth: u32| crate::forest_door::with_tract("underbough", 2_900, depth, |_, tract| room::door_of(tract));
+        let with = (1..).find(|&depth| door(depth).flatten().is_some()).expect("a block with a door");
+        let without = (1..).find(|&depth| door(depth).flatten().is_none()).expect("a block without");
+        assert!(ask(with), "its dungeon's run");
+        assert!(!ask(without), "no door, no dungeon");
     }
 
     #[test]

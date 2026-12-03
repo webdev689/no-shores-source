@@ -359,12 +359,14 @@ table GearDive {
 }
 
 // A trip into a hub town's forest: its hub town's node id and the week of its forest, the depth of the block it is in
-// (1 the first past the hub town, 0 once it goes home), and the depth of the block it came into that one from.
+// (1 the first past the hub town, 0 once it goes home), the depth of the block it came into that one from, and whether
+// it has gone into that block's dungeon by its door.
 table GearTrek {
   hub: string;
   week: uint;
   depth: uint;
   from: uint;
+  dungeon: bool;
 }
 
 // An island's passages' lamps for a player: the island, the lamps lit this week by number (1 to 4), and whether the
