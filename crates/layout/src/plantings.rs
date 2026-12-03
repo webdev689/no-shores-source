@@ -18,11 +18,14 @@ use land::sculpts::{Sculpt, Sculpts};
 use serde::Serialize;
 use std::f64::consts::TAU;
 
-/// One kind a layout plants and where each of it stands, metres east and south.
+/// One kind a layout plants and where each of it stands, metres east and south; and how much each is grown over the
+/// kind's own size, where it is grown more than nature grows it.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Planting {
     pub kind: String,
     pub points: Vec<[f64; 2]>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub scale: Option<f64>,
 }
 
 /// What a zone plants with and where: its climate (its landmass's biome), its seed, and whether its land takes a
@@ -54,6 +57,27 @@ const CLIMATES: [(&str, Option<&str>, Option<&str>); 9] = [
     ("rainforest", Some("palm"), Some("understory")),
     ("swamp", None, None),
 ];
+
+/// Each climate's woods: the trees its nature grows tall in its groves, each with its share of a wood's trees, as its
+/// cast's chances share them (client/src/nature: the tall kinds that sway, not rock). shortcut: copied from the
+/// casts, read them from one table if either ever changes.
+const WOODS: [(&str, &[(&str, f64)]); 9] = [
+    ("temperate-coast", &[("oak", 0.61), ("pine", 0.39)]),
+    ("highland", &[("fir", 0.72), ("birch", 0.28)]),
+    ("woodland", &[("oak", 0.44), ("beech", 0.4), ("fir", 0.16)]),
+    ("steppe", &[("birch", 1.0)]),
+    ("tundra", &[("spruce", 0.77), ("dead tree", 0.23)]),
+    ("desert", &[("date palm", 0.96), ("cactus", 0.04)]),
+    ("savanna", &[("acacia", 0.83), ("baobab", 0.17)]),
+    ("rainforest", &[("canopy tree", 0.76), ("giant", 0.12), ("palm", 0.12)]),
+    ("swamp", &[("mangrove", 0.74), ("cypress", 0.26)]),
+];
+
+/// The trees a wood of a climate stands and each one's share, the commonest first; none for a climate not named.
+#[must_use]
+pub fn woods_of(biome: Option<&str>) -> &'static [(&'static str, f64)] {
+    WOODS.iter().find(|(climate, _)| Some(*climate) == biome).map_or(&[], |(_, trees)| trees)
+}
 
 /// How far apart an orchard's trees stand along its rows, and its rows, metres, and how far it is planted from its
 /// farm's middle along its field and across it.
@@ -125,6 +149,7 @@ pub fn plantings(
         .map(|(kind, reach, points)| Planting {
             kind: kind.to_owned(),
             points: points.into_iter().filter(|&at| kept.clear(at, reach) && (zone.takes)(at, reach)).collect(),
+            scale: None,
         })
         .filter(|planting| !planting.points.is_empty())
         .collect()

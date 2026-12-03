@@ -184,7 +184,7 @@ pub fn settle(landmass: &mut Landmass, book: &Book, briefs: &Briefs) -> Vec<Layo
             plan(node, &landmass.surface, &brief, linked, book, biome, resource, &avoid)
         })
         .collect();
-    layouts.extend(hubs.iter().map(crate::explore_hub::laid));
+    layouts.extend(hubs.iter().map(|hub| crate::explore_hub::laid(hub, &landmass.surface, biome)));
     landmass.surface.sculpts = Sculpts::from(layouts.iter().map(|layout| layout.sculpt.clone()).collect::<Vec<_>>());
     // The ruins along each layout's cliff tops stand on the land as every sculpt leaves it, the ground settled here: a
     // neighbour's massif may rise over a rim, or its floor hold one down, and a river keeps its banks through it. The

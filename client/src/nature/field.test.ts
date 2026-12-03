@@ -209,3 +209,26 @@ test('a step into another tile moves no plant already kept: their slots stay put
   }
   assert.ok(same > field.packed.list.length * 0.9, `${same} of ${field.packed.list.length} plants kept their slots`);
 });
+
+test('a crown planted grown past its kind reaches as much higher and wider past its tile, so it is not culled early', () => {
+  const eyeTile = [Math.floor(EYE[0] / TILE_M), Math.floor(EYE[1] / TILE_M)];
+  const oak = castOf('temperate-coast').kinds.find((kind) => kind.name === 'oak');
+  assert.ok(oak);
+  // Nothing grows but one oak by the eye, as the land plants it and as a great oak's crown 3.3 times its kind.
+  const packedWith = (scale?: number) => {
+    const field = new NatureField(Infinity);
+    const planted = (x: number, y: number) =>
+      x === eyeTile[0] && y === eyeTile[1] ? [{ kind: 'oak', at: EYE, z: 40, ...(scale ? { scale } : {}) }] : [];
+    field.update(EYE[0], EYE[1], { ...counted('temperate-coast').ground, grows: false, planted });
+    const group = field.packed.groups[0];
+    assert.ok(group && field.packed.groups.length === 1, 'the one oak');
+    const tile = group.tiles[0] ?? 0;
+    const width = field.store.data[(field.packed.list[group.first] ?? 0) * SLOT_FLOATS + 4] ?? 0;
+    const [foot, top] = [footOf(field, group.first)[2], field.packed.tiles[tile * 4 + 3] ?? 0];
+    return { above: top - foot, spread: field.packed.spread, grown: width / oak.sizes[1] };
+  };
+  const [own, great] = [packedWith(), packedWith(3.3)];
+  assert.ok(own.grown <= 1 && great.grown > 2, `${own.grown} and ${great.grown} times the kind's largest`);
+  assert.ok(Math.abs(great.above - own.above * great.grown) < 1e-3, 'its tile reaches as much higher over its foot');
+  assert.ok(Math.abs(great.spread - own.spread * great.grown) < 1e-3, 'and as much further past its edge');
+});

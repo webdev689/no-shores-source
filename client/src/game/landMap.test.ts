@@ -349,6 +349,54 @@ test("a town's sheet is its own land, never its city's plan", () => {
   );
 });
 
+test("an explore hub's sheet is its layout's: its town standing, its keepers, its places and its woods", () => {
+  const layout = {
+    id: 'underbough',
+    ring: RING,
+    ways: [],
+    paths: [],
+    buildings: [],
+    solids: [solid('timber', 6)],
+    plantings: [{ kind: 'oak', points: [[1010, 2010]] }],
+    areas: [],
+    sites: [],
+    hub: {
+      plants: [
+        { growth: 'tree', at: [1100, 2050, 36], turn: 0.4, scale: 3.3 },
+        { growth: 'bush', at: [1120, 2050, 30], turn: 0, scale: 1 },
+      ],
+      areas: [{ name: 'Oak Square', at: [1100, 2050] }],
+    },
+  } as unknown as NodeLayout;
+  const stations = [
+    { kind: 'mage', keeper: [1050, 2020], counter: [1050, 2022] },
+    { kind: 'vault', keeper: [1150, 2020], counter: [1150, 2022] },
+    { kind: 'mail', keeper: [1150, 2080], counter: [1150, 2078] },
+  ] as const;
+  const town: NodeInfo = { ...SOCIAL, id: 'underbough', name: 'Underbough', stations };
+  const sheet = landSheetOf(town, landmass([layout]), flat);
+  assert.equal(sheet.standing.length, 1, 'its house');
+  assert.deepEqual(sheet.places, [{ name: 'Oak Square', at: [140, 90] }], "named, and not its city's places");
+  assert.deepEqual(
+    sheet.plants.map((plant) => [plant.tree, plant.at]),
+    [
+      [true, [50, 50]],
+      [true, [140, 90]],
+      [false, [160, 90]],
+    ],
+    "its woods, then its town's oak and bush",
+  );
+  assert.deepEqual(
+    sheet.marks.map((mark) => [mark.glyph, mark.at]),
+    [
+      ['landing', [145, 130]],
+      ['mage', [90, 62]],
+      ['vault', [190, 62]],
+      ['mail', [190, 118]],
+    ],
+  );
+});
+
 test('land with no layout, an island, shows its ground, its edge and where players land', () => {
   const isle: NodeInfo = { ...SOCIAL, id: 'isle-cove-1', kind: 'patrol', name: 'A cove', stations: [] };
   const sheet = landSheetOf(isle, landmass(), (x) => (x < 1000 ? -1 : 3));

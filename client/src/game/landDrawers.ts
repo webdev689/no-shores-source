@@ -93,7 +93,7 @@ function layoutDrawer(
     const asking = ++asked;
     if (plan && built) {
       fetching = true;
-      loadModulesFirst(modulesStood(plan.works))
+      loadModulesFirst(modulesStood([...plan.works, ...plan.social.solids]))
         .then(() => {
           if (asking !== asked || released) return;
           fetching = false;
@@ -220,7 +220,11 @@ export function landDrawers(
   const unhearWorks = onWorksCleared((area) => changes.change([area]));
   const nature = biome ? new NatureView(gpu) : null;
   const meadow = biome && MEADOW_BIOMES.has(biome) ? new MeadowView(gpu, undefined, grassShare) : null;
-  const cityPlanted = cityPlantings(plan?.social.plants ?? [], biome ?? '');
+  // The city's trees and bushes, and every explore hub's town's, its great oak's crown among them.
+  const cityPlanted = cityPlantings(
+    [...(plan?.social.plants ?? []), ...landmass.layouts.flatMap((layout) => layout.hub?.plants ?? [])],
+    biome ?? '',
+  );
   // Nature is updated once a frame, for its shadow's pass and its own alike.
   let updatedFor: Float32Array | null = null;
   const keepNature = (view: NatureView, fromEye: Float32Array, shot: Shot, time: number, shadow: ShadowMap) => {

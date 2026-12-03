@@ -135,6 +135,7 @@ test("a layout's plantings reach nature as placed instances", () => {
           ],
         },
         { kind: 'gorse', points: [[10, -200]] },
+        { kind: 'oak', points: [[-30, 5]], scale: 1.7 },
       ]),
       laid(),
     ],
@@ -145,6 +146,7 @@ test("a layout's plantings reach nature as placed instances", () => {
     { kind: 'oak', at: [139, 70] },
   ]);
   assert.deepEqual(planted(0, -4), [{ kind: 'gorse', at: [10, -200] }]);
+  assert.deepEqual(planted(-1, 0), [{ kind: 'oak', at: [-30, 5], scale: 1.7 }], 'a great tree grown as it was laid');
   assert.deepEqual(planted(1, 1), [], 'none where nothing is planted');
 });
 
@@ -196,4 +198,30 @@ test("nothing wild grows on a village's ways, to a metre past their edges, nor o
     ({ bounds: [west, north, east, south] }) => west === 50 && north === -10 && east === 70 && south === 10,
   );
   assert.ok(squared, 'the green is kept clear to its ring');
+});
+
+test("an explore hub's town stands as a city's social space, its walks' flagstones in their grain", () => {
+  const solid = (x: number, material: string) => ({ shape: 'block', at: [x, 0, 0], size: [1, 1, 1], material });
+  const [paving, house, rubble] = [solid(0, 'paving'), solid(5, 'timber'), solid(90, 'rubble')];
+  const grain = { solid: 0, turn: 0.5, middle: [0, 0], width: 3 };
+  const layout = (id: string, solids: unknown[], hub?: unknown) =>
+    ({
+      id,
+      buildings: [],
+      props: [],
+      solids,
+      rooms: [],
+      pads: [],
+      squares: [],
+      areas: [],
+      paths: [],
+      ways: [],
+      hub,
+    }) as unknown as NodeLayout;
+  const town = layout('underbough', [paving, house], { grains: [grain] });
+  const plan = planOfLayouts([layout('downs', [rubble]), town]);
+  assert.deepEqual(plan?.social.solids, [paving, house], 'its solids, in the order its grains name them');
+  assert.deepEqual(plan?.social.grains, [grain]);
+  assert.deepEqual(plan?.works, [rubble], "the other layouts' among the works");
+  assert.deepEqual(planOfLayouts([layout('downs', [rubble])])?.social.solids, [], 'none with no town near');
 });

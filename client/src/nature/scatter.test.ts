@@ -3,7 +3,15 @@ import { test } from 'node:test';
 import { castOf } from './cast.ts';
 import type { GroundAt, GroundSampler } from './ground.ts';
 import type { Cast } from './kinds.ts';
-import { formKinds, growthAt, PLANTED_FLOATS, type ScatterGround, scatterTile, TILE_M } from './scatter.ts';
+import {
+  formKinds,
+  growthAt,
+  LANDMARK_SCALE,
+  PLANTED_FLOATS,
+  type ScatterGround,
+  scatterTile,
+  TILE_M,
+} from './scatter.ts';
 
 const FLAT: GroundAt = { height: 40, slope: 0.05, water: 'dry', mark: 0 };
 
@@ -270,6 +278,37 @@ test("a plant planted with its foot, turn and scale stands on the caller's groun
     sample: () => ({ ...FLAT, slope: 0 }),
   });
   assert.ok(grown.length > PLANTED_FLOATS);
+});
+
+test('a tree planted grown as a landmark is never thinned out far off, where one of its own size is', () => {
+  const cast = castOf('temperate-coast');
+  const [tileX, tileY] = [5000, 7000];
+  const corner = [tileX * TILE_M, tileY * TILE_M] as const;
+  // Oaks across the tile, each planted at its kind's size and again grown past it, as a great oak's crown is.
+  const spots = Array.from(
+    { length: 40 },
+    (_unused, number) => [corner[0] + 1 + number * 1.5, corner[1] + 30] as const,
+  );
+  const plantedAt = (scale?: number) => (x: number, y: number) =>
+    x === tileX && y === tileY
+      ? spots.map((spot) => ({ kind: 'oak', at: spot, z: 12, ...(scale ? { scale } : {}) }))
+      : [];
+  const ground = (scale?: number): ScatterGround => ({
+    ...groundOf(() => FLAT),
+    grows: false,
+    planted: plantedAt(scale),
+  });
+  const far = { beyondM: 1000, keepBelow: 0.25 };
+  const count = (plants: Float32Array) => plants.length / PLANTED_FLOATS;
+  const own = scatterTile(cast, 'tall', tileX, tileY, ground(), null, far);
+  assert.ok(count(own) > 0 && count(own) < 20, `${count(own)} of 40 at their kind's size kept far off`);
+  const grown = scatterTile(cast, 'tall', tileX, tileY, ground(1.7), null, far);
+  assert.equal(count(grown), count(own), "a wood's great tree thinned as any");
+  const great = scatterTile(cast, 'tall', tileX, tileY, ground(3.3), null, far);
+  assert.ok(3.3 >= LANDMARK_SCALE && 1.7 < LANDMARK_SCALE);
+  assert.equal(count(great), 40, 'every one grown as a landmark');
+  for (let offset = 0; offset < great.length; offset += PLANTED_FLOATS)
+    assert.equal(great[offset + 8], 0, 'ranked first, so no thinning drops it');
 });
 
 test('no tree, shrub or grass grows where the land is drawn wholly rock, from a slope of 0.55', () => {

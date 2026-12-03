@@ -100,15 +100,19 @@ export function planOfLayouts(layouts: readonly NodeLayout[], breakingApart = fa
       yaw: seated.yaw,
     }));
   });
+  // An explore hub's town stands as a city's social space does, so its walks' flagstones keep their grain
+  // (walkGrain.ts); the first near, as one town stands in reach of the eye.
+  const town = layouts.find((layout) => layout.hub);
   // Rubble wears the zone's own stone where its brief names one (pictures.ts CHALK).
   const solids = layouts.flatMap((layout) =>
-    [...layout.solids, ...layout.rooms].map((solid) =>
+    [...(layout === town ? [] : layout.solids), ...layout.rooms].map((solid) =>
       layout.stone === 'chalk' && solid.material === 'rubble' ? { ...solid, material: 'chalk' as const } : solid,
     ),
   );
+  const social = town?.hub ? { solids: town.solids, grains: town.hub.grains } : { solids: [] };
   const spots = [
     ...pieces.map((piece) => [piece.at[0], piece.at[1]] as const),
-    ...solids.map((solid) => [solid.at[0], solid.at[1]] as const),
+    ...[...solids, ...social.solids].map((solid) => [solid.at[0], solid.at[1]] as const),
   ];
   if (!spots.length) return null;
   const [west, north, east, south] = spots.reduce(
@@ -156,7 +160,7 @@ export function planOfLayouts(layouts: readonly NodeLayout[], breakingApart = fa
     harbour: null,
     landmark: [],
     works: solids,
-    social: { bounds: [0, 0, 0, 0], level: 0, ring: [], spawns: [], solids: [] },
+    social: { bounds: [0, 0, 0, 0], level: 0, ring: [], spawns: [], ...social },
     pads: [...layouts.flatMap((layout) => layout.pads), ...squareRects, ...yards(layouts)],
     pieces,
     clearings: layouts.flatMap((layout) => [
@@ -171,18 +175,21 @@ export function planOfLayouts(layouts: readonly NodeLayout[], breakingApart = fa
 }
 
 /** What the layouts planted, as nature places it (nature/scatter.ts `planted`): each planted kind's name and point,
- *  by the nature tile `tileM` metres a side it stands in. */
+ *  and how much it is grown where it is, by the nature tile `tileM` metres a side it stands in. */
 export function plantedOf(
   layouts: readonly NodeLayout[],
   tileM: number,
-): (tileX: number, tileY: number) => readonly { readonly kind: string; readonly at: readonly [number, number] }[] {
-  const byTile = new Map<string, { kind: string; at: readonly [number, number] }[]>();
-  for (const { kind, points } of layouts.flatMap((layout) => layout.plantings ?? [])) {
+): (
+  tileX: number,
+  tileY: number,
+) => readonly { readonly kind: string; readonly at: readonly [number, number]; readonly scale?: number }[] {
+  const byTile = new Map<string, { kind: string; at: readonly [number, number]; scale?: number }[]>();
+  for (const { kind, points, scale } of layouts.flatMap((layout) => layout.plantings ?? [])) {
     for (const point of points) {
       const key = `${Math.floor(point[0] / tileM)},${Math.floor(point[1] / tileM)}`;
       const tile = byTile.get(key) ?? [];
       byTile.set(key, tile);
-      tile.push({ kind, at: point });
+      tile.push(scale === undefined ? { kind, at: point } : { kind, at: point, scale });
     }
   }
   return (tileX, tileY) => byTile.get(`${tileX},${tileY}`) ?? [];

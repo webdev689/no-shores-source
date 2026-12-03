@@ -484,9 +484,11 @@ post) moves with it; a pile in the water, a battlement or a building's plinth ke
 move together, by as far as the land under its deck's higher end moved, never one length on its own. The streets' and
 paths' heights are then read from the ground as it lies. An explore hub, a drawn social node, is laid after every
 other node, its claim last among those each layout keeps clear of, so the others are laid as they are without it: its
-section its claim, its spawns as drawn and one lane from its first spawn to its middle, carving nothing
-(`explore_hub::laid`, [[Explore Hubs]]). How long Saltmere's layouts take to plan and lay natively is unchecked. The
-bake and the land's worker settle them alike; a node's file takes its section, spawns and boxes from its layout.
+section its claim and its spawns as drawn; where the city crate lays a town there, its dell carved to the town's
+floors between wooded banks, the town standing on pads at its level and its woods planted round it, else one lane
+from its first spawn to its middle, carving nothing (`explore_hub::laid`, [[Explore Hubs]]). How long Saltmere's layouts
+take to plan and lay natively is unchecked. The bake and the land's worker settle them alike; a node's file takes its
+section, spawns and boxes from its layout.
 
 ## Boxes
 
@@ -673,7 +675,8 @@ to hold them, with no plates. Their lights are the city's ([[Cities]], `cityLigh
 a brazier's fire burns on its coals and casts its light, a post's lantern and the lighthouse's lantern room glow
 with their lamps (Grey Point Light's is open between eight iron posts, its lamp the page's, lit by its room alone:
 [[Quests]], "Hidden missions"), a sunstone breathes. Nature keeps off the buildings' yards, each place's open ground and
-the paths, and grows each layout's plantings where they were planted, as its own kind (`plantedOf`).
+the paths, and grows each layout's plantings where they were planted, as its own kind, a great tree grown as it was
+laid (`plantedOf`). An explore hub's town stands as a city's social space does, its walks' flagstones in their grain.
 
 The paths and a village's ways and squares are the terrain's own ground ([[Game]], "The ground's pictures"): painted
 within 2.5 km of the eye (`paintOfLayouts`) as a distance from their edges, a metre a texel at finest, the paths, a

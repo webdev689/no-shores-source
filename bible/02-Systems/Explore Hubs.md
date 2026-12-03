@@ -5,7 +5,11 @@ code:
   - content/world/land/continent-1.json
   - content/world/regions.json
   - crates/layout/src/explore_hub.rs#laid
+  - crates/layout/src/forest.rs#woods
   - crates/layout/src/settle.rs#settle
+  - crates/city/src/explore_hub/mod.rs#lay
+  - crates/bake/src/sites.rs#counters_of
+  - client/src/layout/layouts.ts#laidNodes
   - client/src/game/nodes.ts#isExploreHub
   - client/src/game/nodes.ts#arrivalFacing
   - client/src/game/islandWords.ts#exploreEntry
@@ -28,13 +32,42 @@ the first, Underbough.
   nodes in `content/world/regions.json` ([[World Map]], "Regions"). Underbough's claim is a ring 640 m east to west and
   520 m north to south round (2811600, 1205300), 4.5 km south-east of Overlook's centre and 3.6 km from the coast,
   on a plain 2 to 3 m over the sea and all but flat, with its three spawns on a green at its west edge.
+- **The town.** The city crate lays a hub's town by hand where it has one (`city::explore_hub::lay`; Underbough
+  alone): its streets, houses, keepers and townsfolk in a frame of its own round its centrepiece, moved onto the drawn
+  node, every built thing on the floors it names, each a capsule, at one level, the land's at the centrepiece.
+  Underbough is built round a great oak whose roots run through Oak Square, its crown one of the world's own trees
+  grown 3.3 times over at the trunk's head; West Lane runs in from the arrival green, Gate Lane toward the Breach's
+  hollow, Pathway Lane east to the Pathway Gate, shut, its palisade running up either bank; its keepers are the Mage,
+  the vault and the mail.
 - **Its layout.** The settle lays each hub after every other node, and its claim comes after theirs among the claims
   each layout keeps clear of, so the others are laid as they are without it (`explore_hub::laid`, [[Layouts]], "Laid on
-  the land"). Its section is its claim whole, its spawns are as drawn, and one lane, a track, runs from its first spawn
-  to the middle of its claim, laid as a road as every layout's paths are. It carves nothing and stands nothing.
-- **Its room.** The bake writes its node file as any drawn node's ([[Server]], "The bake"): its section, spawns and
-  lane. As a social space its room stands no garrison and serves the counters its file lists, none, and a fall there
-  kills as it does in a city's.
+  the land"). Its section is its claim whole and its spawns are as drawn. Where a town stands in it, its sculpt claims
+  the ring and leaves the town's floors at the land's level, the banks round them rising about 18 m (the massif's roll
+  takes them between 13 and 21 m): Underbough's floors keep their level a little past their capsules, their edges
+  wandering out by up to a third, and the banks then climb in ledges of about 4 m to a rolling top 14 to 17 m over the
+  dell, closing it all round, the carving fading to the land 140 m past the claim. Flat pads at the town's level cover
+  its floors, gathered from a 2 m grid into about 110 rectangles, so every solid stands where it was laid: the town's
+  solids are the layout's, in their order, their boxes the layout's boxes, and it lays no paths of its own. The rest of
+  the town (its plaza's bounds and level, its keepers' stations, its townsfolk's ways and posts, its trees and bushes,
+  its places by name and its walks' grain) is the layout's `hub`, written only where a town stands. A hub with no town
+  is walked along one lane, a track, from its first spawn to the middle of its claim, and carves nothing.
+- **Its woods.** A town stands shrouded in forest (`forest::woods`), of the trees its climate grows tall in its groves,
+  in the shares its cast grows them (on Saltmere six oaks to four pines): one about every 7 m over the claim, in nine
+  squares of ten, thinning to none 120 m past its edge; each at least 2.5 m off every floor, on dry ground no steeper
+  than 0.5 (the banks' ledges and tops, never a riser), its crown clear of all the town stands. Along each lane, about
+  every 24 m on either side, a great one grown 1.7 times over stands at the foot of the bank, its crown reaching out
+  over the lane. Underbough's are some 3,400 oaks, 2,150 pines and 15 great oaks.
+- **Its room.** The bake writes its node file as any drawn node's ([[Server]], "The bake"), and a town's counters from
+  its keepers' stations as a city's social space's are (`counters_of`): every keeper's but the chandler's. As a social
+  space its room stands no garrison and serves those counters, Underbough's Mage, vault and mail, and a fall there
+  kills as it does in a city's. From each spawn a body walks the town's ways to each of the three counters, and one
+  walking east down Pathway Lane is stopped at the shut gate (`underbough_walked.rs`).
+- **On the page.** The page's node takes the town's keepers, ways, posts and plaza as a city's social space's does
+  (`laidNodes`), so its townsfolk walk and its keepers answer at their counters. Its solids are drawn as a city's
+  social space's, its walks' flagstones in their grain; its woods are planted among the land's nature, the great ones
+  at their size; its trees and bushes as a city's are, the oak's crown among them, which no distance thins out and
+  no cull drops while it shows ([[Nature]]). Its sheet on the held map is its layout's, with its town's places by name,
+  its trees and bushes, its landing and its keepers ([[Held Map]]).
 - **Reaching it.** Docked or ashore off its region, the island's tiles show an Explore tile for each hub the region
   holds, first among its places after a story mission under way ([[Interface]], "The island's tiles"): the town's name,
   its kind "Explore", no levels, and its press, "Explore", lands there. A landfall frames the region's places with the
@@ -54,7 +87,9 @@ the first, Underbough.
 
 ## Limits
 
-- Underbough is its place and its tile alone: no streets, houses, keepers, great oak or pathway stand in it, and its
-  layout stands no `breach-gate` module, so no Breach's gate stands anywhere. A player launched for the Breach arrives
-  at its first spawn, in no company, and no run's gate opens; the Saltgrass Downs' module is scenery alone.
+- Underbough's streets, houses, keepers and great oak stand, but its layout seats no `breach-gate` module yet, so no
+  Breach's gate stands anywhere. A player launched for the Breach arrives at its first spawn, in no company, and no
+  run's gate opens; the Saltgrass Downs' module is scenery alone.
+- The Pathway Gate stops a body walking into it, but not one climbing: taking hold of the palisade, a body that
+  presses along its top finds a stake it goes over, all along its run (tested offline).
 - It sounds as a city's social space does (`audio/place.ts`), and the HUD names it a social space.

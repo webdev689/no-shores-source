@@ -133,3 +133,7 @@ pub fn open_node(text: &[u8]) -> bool {
 #[cfg(test)]
 #[path = "node_breakables_tests.rs"]
 mod node_breakables_tests;
+
+#[cfg(test)]
+#[path = "node_counters_tests.rs"]
+mod node_counters_tests;

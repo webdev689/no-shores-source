@@ -18,7 +18,9 @@ pub mod collide;
 pub mod compose;
 pub mod crossings;
 pub mod dressing;
+pub mod explore_hub;
 pub mod field;
+pub mod forest;
 pub mod grounds;
 pub mod halls;
 mod hamlets;
@@ -47,7 +49,6 @@ pub mod sites;
 pub mod skyline;
 pub mod spaces;
 mod spawns;
-pub mod explore_hub;
 pub mod walked_ground;
 pub mod works;
 
@@ -123,6 +124,9 @@ pub struct Layout {
     pub plantings: Vec<plantings::Planting>,
     /// Its spaces and the connections between them.
     pub map: spaces::Map,
+    /// An explore hub's town, what the page and the bake take of it past its seating (`explore_hub`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hub: Option<explore_hub::Hub>,
 }
 
 /// A claim's ring in world metres.
@@ -528,6 +532,7 @@ pub fn plan(
         breakables: Vec::new(),
         plantings,
         map,
+        hub: None,
     }
 }
 

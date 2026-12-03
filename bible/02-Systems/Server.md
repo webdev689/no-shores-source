@@ -544,19 +544,19 @@ section's ring and spawns; the rect its window covers (the ring's bounds and 100
 body dies); the exact window of the ground over that rect, city terraces and the layouts' carving included; the boxes of
 the city and the layouts a body runs into there, each with its top and its underside; for a social space, the counters
 that serve a player's gear (the Mage's, the vaults', the Armorsmith's, the Weaponsmith's, the Tailor's, the Tack's and
-the three factions'), Shape's eight places (`shape_spots`, Overlook's alone) and in Overlook's, `board`, the bounty
-board's counter, where a player stands before it (none in any other node); and whether it is locked: each patrol area
-and mission the open list, `content/world/open.json`, does not name ([[World Map]], "Seen whole, reached by nodes"), and
-each city's social space but Overlook's ([[Only Overlook's Social Space Opens for Now]]); and its gates: the nodes its
-layout's gates and way in lead to, each with a layout of its own, as the [[Game]]'s passages go (a patrol area's
-instances of its region, [[World Map]], "Regions"); the host lets a player into a node from any node whose gates lead
-there (`server/arrival.ts`, `gatedFrom`), so a patrol area is walked into from each instance whose way in leads to it.
-The index lists each node's id, kind, name,
-continent, rect and gates, which the host reads to judge arrivals. A locked node's room opens but takes no player, and
-so does each dungeon's room of a locked patrol, its runs among them, which open only with the patrol's file. The bake
-takes about 16 s on a CI runner for the nine continents' 163 nodes (154 drawn, the town Underbough among them, and
-nine cities' social spaces), a few at a time, and writes about 51 MB in all, a patrol area's file the largest, its
-boxes keeping to what is drawn ([[Layouts]], "Boxes"); the Saltgrass Downs' size is unchecked. `server`,
+the three factions'; an explore hub's town's, Underbough's Mage, vault and mail, [[Explore Hubs]]), Shape's eight places
+(`shape_spots`, Overlook's alone) and in Overlook's, `board`, the bounty board's counter, where a player stands before
+it (none in any other node); and whether it is locked: each patrol area and mission the open list,
+`content/world/open.json`, does not name ([[World Map]], "Seen whole, reached by nodes"), and each city's social space
+but Overlook's ([[Only Overlook's Social Space Opens for Now]]); and its gates: the nodes its layout's gates and way in
+lead to, each with a layout of its own, as the [[Game]]'s passages go (a patrol area's instances of its region,
+[[World Map]], "Regions"); the host lets a player into a node from any node whose gates lead there (`server/arrival.ts`,
+`gatedFrom`), so a patrol area is walked into from each instance whose way in leads to it. The index lists each node's
+id, kind, name, continent, rect and gates, which the host reads to judge arrivals. A locked node's room opens but takes
+no player, and so does each dungeon's room of a locked patrol, its runs among them, which open only with the patrol's
+file. The bake takes about 16 s on a CI runner for the nine continents' 163 nodes (154 drawn, the town Underbough among
+them, and nine cities' social spaces), a few at a time, and writes about 51 MB in all, a patrol area's file the largest,
+its boxes keeping to what is drawn ([[Layouts]], "Boxes"); the Saltgrass Downs' size is unchecked. `server`,
 `server:bundle` and `server:deploy` run it first. It fails, writing nothing, when two nodes of the world share an id,
 when one is called `index`, or when an id is too long for its rooms' longest name,
 `node-<id>--abyss--dungeon-2--run-00000000`, of at most 64 characters.

@@ -153,15 +153,16 @@ export function landSheetOf(
   const landingWord = (node.landings?.length ?? 0) > 1 ? 'Landing zone' : SITE_WORDS.landing;
   const landing = (): LandMark[] =>
     node.spawns.length ? [{ glyph: 'landing', at: local(middleOf(node.spawns)), word: landingWord }] : [];
+  // A social space's keepers, a city's or an explore hub's town's, each at their counter.
+  const keepers = (node.stations ?? []).flatMap((station): LandMark[] => {
+    const word = stationWords(station.kind) ?? KEEPER_WORDS[station.kind];
+    return word && isGlyph(station.kind) ? [{ glyph: station.kind, at: local(station.counter), word }] : [];
+  });
   const social = node.kind === 'social' && !isExploreHub(node) ? landmass.drawnPlan : null;
   if (social) {
     // Its own solids, the city's landmark, and any of the city's works within its ring; not the avenues round it,
     // which are not the social space's.
     const works = social.works.filter((solid) => insideRing(node.ring, [solid.at[0], solid.at[1]]));
-    const keepers = (node.stations ?? []).flatMap((station): LandMark[] => {
-      const word = stationWords(station.kind) ?? KEEPER_WORDS[station.kind];
-      return word && isGlyph(station.kind) ? [{ glyph: station.kind, at: local(station.counter), word }] : [];
-    });
     const board: LandMark[] = node.board ? [{ glyph: 'board', at: local(node.board), word: SITE_WORDS.board }] : [];
     return {
       ...sheet,
@@ -216,19 +217,30 @@ export function landSheetOf(
         local([left, bottom]),
       ]),
     ],
-    plants: (layout.plantings ?? []).flatMap((planting) =>
-      planting.points.map((point) => ({ tree: !SHRUBS.has(planting.kind), at: local(point) })),
-    ),
-    // Its areas by name, each run's by its door (its mark saying what the door is), and each dungeon's.
+    // Its plantings, and an explore hub's town's trees and bushes.
+    plants: [
+      ...(layout.plantings ?? []).flatMap((planting) =>
+        planting.points.map((point) => ({ tree: !SHRUBS.has(planting.kind), at: local(point) })),
+      ),
+      ...(layout.hub?.plants ?? []).map((plant) => ({
+        tree: plant.growth === 'tree',
+        at: local([plant.at[0], plant.at[1]]),
+      })),
+    ],
+    // Its areas by name, an explore hub's town's places, each run's by its door (its mark saying what the door is),
+    // and each dungeon's.
     places: [
       ...layout.areas.map((area) => ({ name: area.name, at: local(area.at) })),
+      ...(layout.hub?.areas ?? []).map((area) => ({ name: area.name, at: local(area.at) })),
       ...layout.sites.flatMap((site) =>
         site.kind === 'door' && site.holds ? [{ name: site.holds, at: local(site.at), near: true }] : [],
       ),
       ...doorNames,
     ],
     ...(landings.length > 1 && { landings }),
+    // An explore hub's town marked as a city's social space is: where players land, and its keepers.
     marks: [
+      ...(layout.hub ? [...landing(), ...keepers] : []),
       ...zoneMarks,
       ...doorMarks,
       ...layout.sites.flatMap((site): LandMark[] => {

@@ -18,8 +18,8 @@ use world::layout::Continent;
 mod sites;
 use sites::breach_of;
 pub use sites::{
-    OutpostGround, Place, RUN_REACH_M, breakables_of, chests_of, crossings_of, doors_of, foes_of, headings_of,
-    holders_of, landings_of, on_plot, outpost_of, places_of, plot_off,
+    OutpostGround, Place, RUN_REACH_M, breakables_of, chests_of, counters_of, crossings_of, doors_of, foes_of,
+    headings_of, holders_of, landings_of, on_plot, outpost_of, places_of, plot_off,
 };
 
 /// How far past a section's ring its window reaches, metres: beyond the 60 m where a body dies, so no living body
@@ -169,12 +169,6 @@ pub fn bounds_of(ring: &[[f64; 2]]) -> [f64; 4] {
     [west - MARGIN_M, north - MARGIN_M, east + MARGIN_M, south + MARGIN_M]
 }
 
-/// Whether a station answers a player's gear: every one but the chandler's, who makes the plaza busy; the
-/// Harbourmaster's counter sells the Shipwright's modules.
-fn answers_gear(kind: StationKind) -> bool {
-    kind != StationKind::Chandler
-}
-
 /// What a continent's layouts are built with: the town's plans and the forged props' boxes, and every node's brief.
 #[derive(Debug, Clone, Default)]
 pub struct Builders {
@@ -259,6 +253,7 @@ pub fn nodes_of(continent: &Continent, edits: Edits, builders: &Builders) -> Res
         let breach = laid.and_then(breach_of);
         let breakables = patrol.map(breakables_of).unwrap_or_default();
         let landings = laid.map(landings_of).unwrap_or_default();
+        let counters = laid.and_then(|layout| layout.hub.as_ref()).map(|hub| counters_of(&hub.stations));
         let beacons = laid.map(|layout| layout.patrol_beacons.clone()).unwrap_or_default();
         let cut = cut(node.id.clone(), node.kind, node.name.clone(), ring, spawns);
         let outpost =
@@ -280,15 +275,15 @@ pub fn nodes_of(continent: &Continent, edits: Edits, builders: &Builders) -> Res
             outpost,
             breach,
             breakables,
+            counters: counters.unwrap_or_default(),
             ..cut
         }
     });
     let social = plan.as_ref().map(|plan| {
         let (id, social) = (city::social_id(&plan.id), &plan.social);
-        let counters = social.stations.iter().filter(|station| answers_gear(station.kind));
         let visited = city::shape_visits(&plan.id);
         NodeFile {
-            counters: counters.map(|station| Counter { kind: station.kind, at: station.counter }).collect(),
+            counters: counters_of(&social.stations),
             board: social.board.map(|board| board.front),
             shape_spots: if visited { social.visitor_spots.clone() } else { Vec::new() },
             locked: !city::social_open(&plan.id),

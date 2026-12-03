@@ -1,6 +1,9 @@
 //! What a node's layout gives its file: its places, its runs' sealed doors and its crossings to another patrol area,
-//! the sites its foes stand at, its chests and the props that hold things, an outpost's ground and a Breach's gate.
+//! the sites its foes stand at, its chests and the props that hold things, an outpost's ground, a Breach's gate and a
+//! town's counters.
 
+use crate::Counter;
+use city::stations::{Station, StationKind};
 use land::ground::Ground;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -15,6 +18,14 @@ pub(crate) fn breach_of(layout: &layout::Layout) -> Option<([f64; 3], u8)> {
         .find(|solid| solid.shape == city::solids::Shape::Module { module: gate, group: 0 })?;
     let quarters = (solid.turn / std::f64::consts::FRAC_PI_2).round().rem_euclid(4.0) as u8;
     Some((solid.at, quarters))
+}
+
+/// The counters of a town's stations that answer a player's gear, which its room serves only at each: every one but
+/// the chandler's, who makes the plaza busy; the Harbourmaster's counter sells the Shipwright's modules.
+#[must_use]
+pub fn counters_of(stations: &[Station]) -> Vec<Counter> {
+    let answering = stations.iter().filter(|station| station.kind != StationKind::Chandler);
+    answering.map(|station| Counter { kind: station.kind, at: station.counter }).collect()
 }
 
 /// An outpost site's ground: its plot's middle and level (the ground's height on its platform, as the window reads
@@ -211,4 +222,28 @@ pub fn landings_of(layout: &layout::Layout) -> Vec<Place> {
 #[must_use]
 pub fn doors_of(layout: &layout::Layout) -> Vec<Place> {
     layout.runs.iter().map(|run| Place { name: run.name.clone(), at: run.door, radius: 0.0 }).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_towns_counters_are_its_keepers_that_answer_gear_each_at_its_counter_and_never_the_chandlers() {
+        let station = |kind, counter| Station { kind, keeper: [0.0, 0.0], facing: 0.0, counter };
+        let stations = [
+            station(StationKind::Mage, [1.0, 2.0]),
+            station(StationKind::Chandler, [3.0, 4.0]),
+            station(StationKind::Vault, [5.0, 6.0]),
+            station(StationKind::Mail, [7.0, 8.0]),
+        ];
+        assert_eq!(
+            counters_of(&stations),
+            [
+                Counter { kind: StationKind::Mage, at: [1.0, 2.0] },
+                Counter { kind: StationKind::Vault, at: [5.0, 6.0] },
+                Counter { kind: StationKind::Mail, at: [7.0, 8.0] },
+            ]
+        );
+    }
 }

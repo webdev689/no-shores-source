@@ -1,8 +1,8 @@
-//! Every section of the first landmass as the bake lays it holds the ground a body walks to from its ways: sampled on a
-//! grid of 2 m, flooded from the ways over the settled ground, onto ground and up rises no steeper than a body walks
-//! up (movement's slope; no climb, vault or mantle) and never onto the rock the carving raises, on land and in its
-//! node's claim, and none of it outside the section's ring but within a few metres of the claim's edge or of the sea,
-//! where the ring's cells end.
+//! Every section of the first landmass as the bake lays it holds the ground a body walks to from its ways and its
+//! arrivals: sampled on a grid of 2 m, flooded from them over the settled ground, onto ground and up rises no steeper
+//! than a body walks up (movement's slope; no climb, vault or mantle) and never onto the rock the carving raises, on
+//! land and in its node's claim, and none of it outside the section's ring but within a few metres of the claim's edge
+//! or of the sea, where the ring's cells end.
 use layout::Layout;
 use std::collections::VecDeque;
 use std::path::Path;
@@ -83,23 +83,23 @@ fn strayed(ground: &land::ground::Ground, layout: &Layout, claim: &[[f64; 2]]) -
     let rise = slope * STEP_M;
     let mut reached = vec![false; columns * rows];
     let mut queue = VecDeque::new();
-    for line in &layout.paths {
-        for pair in line.points.windows(2) {
-            let length = layout::field::distance(pair[0], pair[1]);
-            for step in 0..=(length / STEP_M).ceil() as usize {
-                let share = (step as f64 * STEP_M / length.max(1e-9)).min(1.0);
-                let [x, y] =
-                    [pair[0][0] + (pair[1][0] - pair[0][0]) * share, pair[0][1] + (pair[1][1] - pair[0][1]) * share];
-                let (column, row) = (((x - west) / STEP_M).round(), ((y - north) / STEP_M).round());
-                if column < 0.0 || row < 0.0 || column as usize >= columns || row as usize >= rows {
-                    continue;
-                }
-                let at = row as usize * columns + column as usize;
-                if !reached[at] && reach::inside(&layout.ring, x, y) && height(at).is_finite() {
-                    reached[at] = true;
-                    queue.push_back(at);
-                }
-            }
+    // From every point of its ways, and from its arrivals: a town's dell has no ways of its own but its townsfolk's.
+    let along = layout.paths.iter().flat_map(|line| line.points.windows(2)).flat_map(|pair| {
+        let length = layout::field::distance(pair[0], pair[1]);
+        (0..=(length / STEP_M).ceil() as usize).map(move |step| {
+            let share = (step as f64 * STEP_M / length.max(1e-9)).min(1.0);
+            [pair[0][0] + (pair[1][0] - pair[0][0]) * share, pair[0][1] + (pair[1][1] - pair[0][1]) * share]
+        })
+    });
+    for [x, y] in along.chain(layout.spawns.iter().copied()) {
+        let (column, row) = (((x - west) / STEP_M).round(), ((y - north) / STEP_M).round());
+        if column < 0.0 || row < 0.0 || column as usize >= columns || row as usize >= rows {
+            continue;
+        }
+        let at = row as usize * columns + column as usize;
+        if !reached[at] && reach::inside(&layout.ring, x, y) && height(at).is_finite() {
+            reached[at] = true;
+            queue.push_back(at);
         }
     }
     while let Some(at) = queue.pop_front() {

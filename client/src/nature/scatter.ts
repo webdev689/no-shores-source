@@ -13,6 +13,10 @@ export const SLOT_M: Readonly<Record<Layer, number>> = { tall: 8, low: 4 };
  *  at its foot. */
 export const PLANTED_FLOATS = 12;
 
+/** How many times its kind's size a planted plant is grown to stand as a landmark, never thinned out far off: past
+ *  any island's growth (1.3 at most) and a town's lane trees and great trees. */
+export const LANDMARK_SCALE = 2;
+
 /** A plant a caller planted: its kind's name in the cast and where it stands, metres east and south; and where the
  *  caller knows them, its foot's height (the ground is then not read under it, so it stands on ground of the caller's
  *  own, such as a sea island's), its turn, and how much its drawn size is scaled. */
@@ -202,19 +206,22 @@ export function scatterTile(
     if (ground.cleared(x, y, (reach[share.kind] ?? 0) * width)) continue;
     planted.push(plantOf(kind, forms[share.kind] ?? 0, seed, [east, south], here));
   }
-  // What the caller planted stands where it was planted, whatever the ground's growth and clearings say.
+  // What the caller planted stands where it was planted, whatever the ground's growth and clearings say. One grown
+  // `LANDMARK_SCALE` times its kind or more (a great oak's crown) is one a place was laid round: never thinned out.
   for (const { kind: name, at, z, turn, scale } of ground.planted?.(tileX, tileY) ?? []) {
     const index = cast.kinds.findIndex((each) => each.name === name && each.layer === layer);
     const kind = cast.kinds[index];
     if (!kind) continue;
     const seed = hashOf(Math.round(at[0] * 100), Math.round(at[1] * 100), salt + 2);
-    if (far && (kind.reachM <= far.beyondM || drawn(seed, 8) >= far.keepBelow)) continue;
+    const great = (scale ?? 1) >= LANDMARK_SCALE;
+    if (far && (kind.reachM <= far.beyondM || (!great && drawn(seed, 8) >= far.keepBelow))) continue;
     const here: GroundAt =
       z === undefined ? ground.sample(at[0], at[1]) : { height: z, slope: 0, water: 'dry', mark: 0 };
     if (here.water !== 'dry') continue;
     const plant = plantOf(kind, forms[index] ?? 0, seed, [at[0] - tileX * TILE_M, at[1] - tileY * TILE_M], here);
     if (turn !== undefined) plant[4] = turn;
     if (scale !== undefined) [plant[5], plant[6]] = [(plant[5] ?? 0) * scale, (plant[6] ?? 0) * scale];
+    if (great) plant[8] = 0;
     planted.push(plant);
   }
   planted.sort((a, b) => (a[0] ?? 0) - (b[0] ?? 0) || (a[8] ?? 0) - (b[8] ?? 0));
