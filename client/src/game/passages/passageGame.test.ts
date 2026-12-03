@@ -139,6 +139,7 @@ function game(foot: unknown, now = () => Date.now(), more: Partial<PassageHost> 
     isles: { warm: async () => undefined },
     modelled: () => held.kit,
     fallback: () => () => undefined,
+    behindVeil: () => undefined,
     now,
     ...more,
   });

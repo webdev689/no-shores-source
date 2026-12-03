@@ -311,19 +311,3 @@ fn a_spoiled_tables_file_is_refused_saying_what_is_wrong() {
     refused(|file| file["islands"][SALTMERE]["mining"] = serde_json::json!({}), "unknown field `mining`");
     assert!(spoiled(|_| ()).is_ok(), "the file as it is reads");
 }
-
-/// The page's test (`client/src/game/skills.test.ts`) reads these numbers, so the page says the levels, ranks and XP
-/// to the next the rules do: each XP with its level, its rank and what it still takes.
-#[test]
-fn the_levels_for_the_pages_test_are_written() {
-    let numbers: Vec<serde_json::Value> = [
-        0, 9, 10, 39, 40, 6_249, 6_250, 24_999, 25_000, 56_250, 99_989, 99_990, 100_000,
-    ]
-    .into_iter()
-    .map(|xp| serde_json::json!({ "xp": xp, "level": level(xp), "rank": rank(level(xp)), "toNext": to_next(xp) }))
-    .collect();
-    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
-    std::fs::create_dir_all(folder).expect("the folder");
-    std::fs::write(format!("{folder}/skill_levels.json"), serde_json::Value::from(numbers).to_string())
-        .expect("written");
-}

@@ -63,6 +63,9 @@ pub(crate) struct NodeFile {
     /// In a patrol area, what a player's hit breaks, as its layout lists them.
     #[serde(default)]
     pub(crate) breakables: Vec<Breakable>,
+    /// In a hub town, its ride's end into its forest, where a trip sets out and comes home.
+    #[serde(default)]
+    pub(crate) forest: Option<[f64; 2]>,
 }
 
 /// A patrol's breakable as the layout writes it (`layout::breakables::Breakable`): what it is, its box, and the boxes
@@ -124,6 +127,9 @@ pub fn open_node(text: &[u8]) -> bool {
         room.lay_elite_entrance(&node.id);
     }
     breach_door::stand_gate(&mut room, &node.id, node.breach);
+    if let Some(at) = node.forest {
+        room.open_ride(&node.id, at);
+    }
     let refusal = dungeon_door::lock_words(node.locked, &node.name);
     let sent = Box::new(Sent::around(protocol::pack::middle_of(Some(node.bounds))));
     keep(Opened::Land { room: Box::new(room), node: Some((node.id, node.bounds)), refusal, sent });

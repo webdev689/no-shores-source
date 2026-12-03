@@ -10,7 +10,7 @@ const STILL: Controls = Controls {
     yaw: 0.0,
     run: false,
     jump: false,
-    crouch: false,
+    let_go: false,
     mounted: false,
     boost: false,
 };
@@ -59,7 +59,7 @@ fn hanging_from(ledge: Block) -> Body {
 }
 
 #[test]
-fn the_body_walks_runs_and_crouches_at_dfos_paces_forward_being_where_it_looks() {
+fn the_body_walks_and_runs_at_dfos_paces_forward_being_where_it_looks() {
     let walked = run(standing(0.0, 0.0), holding(FORWARD), 1.0, &[], None);
     close(walked.y, -TUNING.walk, 0.01);
     close(walked.x, 0.0, 1e-9);
@@ -68,13 +68,6 @@ fn the_body_walks_runs_and_crouches_at_dfos_paces_forward_being_where_it_looks()
         controls.run = true;
     });
     close(run(standing(0.0, 0.0), running, 1.0, &[], None).y, -TUNING.run, 0.01);
-    let crouching = holding(|controls| {
-        controls.forward = 1.0;
-        controls.crouch = true;
-    });
-    let crouched = run(standing(0.0, 0.0), holding(FORWARD), 1.0, &[], Some(crouching));
-    assert!(crouched.crouched);
-    close(crouched.y, -TUNING.crouch, 0.01);
     let east = holding(|controls| {
         controls.forward = 1.0;
         controls.yaw = FRAC_PI_2;
@@ -139,7 +132,7 @@ fn a_lip_in_reach_from_the_ground_is_mantled_straight_over() {
 }
 
 #[test]
-fn hanging_from_a_lip_sideways_shimmies_forward_climbs_over_and_crouch_lets_go() {
+fn hanging_from_a_lip_sideways_shimmies_forward_climbs_over_and_let_go_lets_go() {
     let ledge = block(-5.0, -4.0, 5.0, -1.0, 2.3);
     let body = hanging_from(ledge);
     assert_eq!(body.mode, Mode::Hang);
@@ -150,7 +143,7 @@ fn hanging_from_a_lip_sideways_shimmies_forward_climbs_over_and_crouch_lets_go()
     let over = run(run(body, holding(FORWARD), 0.2, &[ledge], None), STILL, 1.0, &[ledge], None);
     assert_eq!(over.mode, Mode::Ground);
     assert_eq!(over.z, 2.3);
-    let dropped = run(body, STILL, 1.0, &[ledge], Some(holding(|controls| controls.crouch = true)));
+    let dropped = run(body, STILL, 1.0, &[ledge], Some(holding(|controls| controls.let_go = true)));
     assert_eq!(dropped.mode, Mode::Ground);
     assert_eq!(dropped.z, 0.0);
 }
@@ -195,9 +188,7 @@ fn mounted_the_body_rides_at_the_horses_paces_and_does_not_jump() {
     close(run(standing(0.0, 0.0), galloping, 1.0, &[], None).y, -TUNING.ride_gallop, 0.01);
     let jumped = step_body(&standing(0.0, 0.0), &Controls { jump: true, ..riding }, &[], &Flat, TICK_SECONDS);
     assert_eq!(jumped.mode, Mode::Ground);
-    // Crouching does not slow the horse, and a rider does not climb.
-    let crouching = Controls { crouch: true, ..riding };
-    close(run(standing(0.0, 0.0), riding, 1.0, &[], Some(crouching)).y, -TUNING.ride_walk, 0.01);
+    // A rider does not climb.
     let tower = block(-5.0, -4.0, 5.0, -1.0, 4.0);
     assert_eq!(run(standing(0.0, 0.0), riding, 1.0, &[tower], None).mode, Mode::Ground);
 }
@@ -228,17 +219,6 @@ fn a_rider_taps_the_boost_for_half_again_the_horses_pace_for_4_s_then_waits_12_s
     let ran = run(standing(0.0, 0.0), on_foot, 1.0, &[], Some(Controls { boost: true, ..on_foot }));
     close(ran.y, -TUNING.run, 0.01);
     assert_eq!((ran.boosting, ran.recharging), (0.0, 0.0));
-}
-
-#[test]
-fn a_crouched_jump_leaves_at_four_fifths_of_the_speed_and_stands_the_body_up() {
-    let crouched =
-        step_body(&standing(0.0, 0.0), &holding(|controls| controls.crouch = true), &[], &Flat, TICK_SECONDS);
-    assert!(crouched.crouched);
-    let jumped = step_body(&crouched, &holding(|controls| controls.jump = true), &[], &Flat, TICK_SECONDS);
-    assert_eq!(jumped.mode, Mode::Air);
-    close(jumped.vz, TUNING.jump * TUNING.crouched_jump, 1e-9);
-    assert!(!jumped.crouched);
 }
 
 #[test]

@@ -95,6 +95,10 @@ export interface CombatRules {
    *  prediction stands on, as its room stands bodies: under ground the Forge's floor and the pieces' solids, above
    *  ground the hollow's heights and its blocks; false if the ask names no zone. */
   setPassage(ask: string): boolean;
+  /** Keeps the block of a hub town's forest an ask names (`forestAsk`'s JSON: its hub town, week and depth) as the
+   *  ground every later prediction stands on, its tract's heights and blocks, as its room stands bodies; false if the
+   *  ask names no block. */
+  setForest(ask: string): boolean;
   /** Keeps a ship's deck, as its grid's numbers (`deckFloats`), for every later prediction to stand on in place of any
    *  ground; false if the numbers are not a grid. */
   setHeights(grid: readonly number[]): boolean;
@@ -155,6 +159,7 @@ interface FightExports {
   fighter_ring(x: number, y: number, radius: number): number;
   fighter_dungeon(address: number, length: number): number;
   fighter_passage(address: number, length: number): number;
+  fighter_forest(address: number, length: number): number;
   fighter_heights(address: number, length: number): number;
   fighter_breach(open: number, tick: number): number;
   fighter_broken(address: number, length: number): number;
@@ -234,6 +239,11 @@ export function startCombatRules(module: WebAssembly.Module | WebAssembly.Instan
       course.forget();
       const text = new TextEncoder().encode(ask);
       return lend(text, (address) => exports.fighter_passage(address, text.length)) === 1;
+    },
+    setForest: (ask) => {
+      course.forget();
+      const text = new TextEncoder().encode(ask);
+      return lend(text, (address) => exports.fighter_forest(address, text.length)) === 1;
     },
     setHeights: (grid) => {
       course.forget();

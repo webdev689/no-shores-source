@@ -87,18 +87,18 @@ test('the right stick turns and looks as far as it leans', () => {
   done();
 });
 
-test('B tapped dodges as it comes up, B held crouches, and LB with RB casts the Anima, neither Tenet', () => {
+test('B tapped dodges as it comes up, B held lets go, and LB with RB casts the Anima, neither Tenet', () => {
   const { pad, frame, done } = padPage();
   pad.held = { [BUTTON_B]: 1 };
   assert.ok(!frame().pressed('dodge'));
   pad.held = {};
   const tapped = frame();
-  assert.ok(tapped.pressed('dodge') && !tapped.pressed('crouch'));
+  assert.ok(tapped.pressed('dodge') && !tapped.pressed('letGo'));
   pad.held = { [BUTTON_B]: 1 };
   frame();
   frame(HOLD_S / 2);
   const held = frame(HOLD_S / 2);
-  assert.ok(held.pressed('crouch') && !held.pressed('dodge'));
+  assert.ok(held.pressed('letGo') && !held.pressed('dodge'));
   pad.held = {};
   assert.ok(!frame().pressed('dodge'), 'let go after its hold, no dodge');
   pad.held = { [BUMPER_L]: 1, [BUMPER_R]: 1 };
@@ -183,7 +183,7 @@ test('B waits for its hold only where a hold of it is bound: in a sea fight it b
   const { input, pad, frame, done } = padPage();
   input.context = 'fight';
   pad.held = { [BUTTON_B]: 1 };
-  assert.ok(frame().pressed('brace'), 'no crouch at sea to wait for');
+  assert.ok(frame().pressed('brace'), 'no let go at sea to wait for');
   frame(HOLD_S);
   assert.ok(input.padAlone.held('brace'), 'held past the hold, still the brace');
   pad.held = {};

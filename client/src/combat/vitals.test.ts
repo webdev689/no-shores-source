@@ -25,7 +25,6 @@ const fighter: FighterView = {
   z: 0,
   facing: 0,
   mode: 'ground',
-  crouched: false,
   aim: 0,
   side: 'players',
   arms: 0,

@@ -1,7 +1,10 @@
 // What the gear pages' smaller parts show, from the player's gear: an item's card (its name, kind, rarity, numbers,
 // traits and, against the piece it would replace, what changes), a slot's flyout of the nine it carries, the
-// inventory page's currencies and its shelves of cells, and the vault's. The page draws these in the Enhanced Plus kit.
+// inventory page's currencies, its shelves of cells and its life skills, and the vault's. The page draws these in the
+// Enhanced Plus kit.
 
+import lifeskills from '../../../content/lifeskills/tables.json' with { type: 'json' };
+import resources from '../../../content/gear/resources.json' with { type: 'json' };
 import { PHONE } from '../player/phone.ts';
 import { ASKS, type GearItem, type GearState, NONE } from '../network/gearMessages.ts';
 import {
@@ -31,6 +34,7 @@ import { SHIP_MATERIALS, gearKindName, gearName } from './shipGear.ts';
 import type { ShipGlyph } from './shipGlyphs.ts';
 import { earnedFrom } from '../player/sourceLooks.ts';
 import { type StatSheet, craftIdOf, givenTraits, intrinsicIdOf, sheetOf, statsOf } from './itemStats.ts';
+import { LEVEL_MOST, levelAt, rankAt, xpFor } from './skills.ts';
 
 /** How many items a slot carries beside the one worn, how many Vestiges are carried, and how many of each the vault
  *  keeps (the gear crate's `CARRIED_MOST`, `VESTIGES_MOST` and `VAULT_MOST`). */
@@ -228,11 +232,107 @@ export interface Cell {
   readonly item: GearItem | null;
 }
 
-/** The inventory page: its currencies, the Vestiges carried in their ten places, and its tabs of cells. */
+/** The inventory page: its currencies, the Vestiges carried in their ten places, its tabs of cells, and the life
+ *  skills its Skills shelf shows. */
 export interface InventoryPage {
   readonly currencies: readonly { readonly glyph: Glyph; readonly name: string; readonly count: number }[];
   readonly vestiges: { readonly held: number; readonly most: number; readonly cells: readonly Cell[] };
   readonly tabs: readonly { readonly id: string; readonly name: string; readonly cells: readonly Cell[] }[];
+  readonly skills: readonly SkillShown[];
+}
+
+/** A life skill as the Skills shelf shows it: its row's words and bar, and its card's lines. */
+export interface SkillShown {
+  readonly name: string;
+  readonly level: number;
+  readonly rank: string;
+  /** Its name, level and rank: "Forestry 34 · Apprentice". */
+  readonly title: string;
+  /** How far into its level, 0 to 1 (full at the highest), and the words for it. */
+  readonly toNext: number;
+  readonly toNextWords: string;
+  /** What it works and with which tool, where it is found, and what it gives. */
+  readonly about: readonly string[];
+  /** What its level does for a gather, by the rules' numbers. */
+  readonly helps: readonly string[];
+}
+
+/** Each life skill in the rules' order (gear's `Skill::ALL`, as `skillXp` holds them): its name, what it works with
+ *  which tool, and where it is found. */
+export const SKILLS = [
+  { name: 'Forestry', works: 'Trees, with the woodaxe.', found: "Found in Explore and the sea's islands." },
+  { name: 'Quarrying', works: 'Ore, with the pickaxe.', found: "Found in dungeons and the sea's islands." },
+  { name: 'Gathering', works: 'Flora, with the sickle.', found: "Found in Explore and the sea's islands." },
+  {
+    name: 'Fishing',
+    works: 'Water, with the fishing rod.',
+    found: "Found in the ocean, Explore's ponds and dungeons' water.",
+  },
+] as const;
+
+/** A gather's chances of Aurem, a Vestige and a piece of gear: each at level 0, and what level 100 adds to it (gear's
+ *  `AUREM_CHANCE`, `VESTIGE_CHANCE` and `ITEM_CHANCE`). */
+export const GATHER_CHANCES = [
+  ['Aurem', 0.12, 0.08],
+  ['a Vestige', 0.02, 0.03],
+  ['gear', 0.005, 0.015],
+] as const;
+
+/** Words named in a list: "A", "A and B", "A, B and C". */
+const listed = (names: readonly string[]): string =>
+  names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1) ?? ''}` : (names[0] ?? '');
+
+/** What skill `place` gives anywhere, by the tables (content/lifeskills/tables.json): the ship's material, the
+ *  commonest, first, then the islands' resources in the catalogue's order. */
+function givenBy(place: number): string[] {
+  const key = SKILLS[place]?.name.toLowerCase() as 'forestry' | 'quarrying' | 'gathering' | 'fishing';
+  const tables = [...Object.values(lifeskills.islands), ...Object.values(lifeskills.regions)];
+  const ids = new Set(tables.flatMap((table) => Object.keys(table[key])));
+  return [
+    ...SHIP_MATERIALS.filter(({ name }) => ids.has(name.toLowerCase())).map(({ name }) => name),
+    ...resources.resources.filter(({ id }) => ids.has(id)).map(({ name }) => name),
+  ];
+}
+
+/** Each life skill at its XP in all (`skillXp`, none where the room sends none): its level and rank, the XP into its
+ *  level over the level's span, and what it gives and its level does as the rules reckon a gather (gear's `skills`):
+ *  the level's share of 100 more of each gather, a material each tier up that share more likely, and each find's
+ *  chance grown by it. */
+export function skillsOf(skillXp: readonly number[]): SkillShown[] {
+  return SKILLS.map(({ name, works, found }, place) => {
+    const earned = skillXp[place] ?? 0;
+    const level = levelAt(earned);
+    const rank = rankAt(level);
+    const highest = level >= LEVEL_MOST;
+    const [into, span] = [earned - xpFor(level), xpFor(level + 1) - xpFor(level)];
+    const gives = givenBy(place);
+    const share = level / LEVEL_MOST;
+    const likely = (tier: number) => (1 + tier * share).toFixed(2);
+    const chances = GATHER_CHANCES.map(
+      ([what, least, more]) => `${what} ${((least + more * share) * 100).toFixed(1)}%`,
+    );
+    return {
+      name,
+      level,
+      rank,
+      title: `${name} ${level} · ${rank}`,
+      toNext: highest ? 1 : into / span,
+      toNextWords: highest
+        ? 'The highest level'
+        : `${into.toLocaleString('en')} of ${span.toLocaleString('en')} to ${level + 1}`,
+      about: [
+        works,
+        found,
+        `Gives ${listed(gives)}.`,
+        gives.length > 1 ? "An island's own resource is rarer, another island's rarest." : '',
+      ].filter(Boolean),
+      helps: [
+        `Gives ${level}% more.`,
+        gives.length > 1 ? `Rarer finds ${likely(1)} times as likely, the rarest ${likely(2)} times.` : '',
+        `Each gather: ${listed(chances)}.`,
+      ].filter(Boolean),
+    };
+  });
 }
 
 const STOCK_GLYPHS: readonly Glyph[] = ['weapon-fragments', 'armor-fragments', 'weapon-essence', 'armor-essence'];
@@ -319,6 +419,7 @@ export function inventoryPageOf(state: GearState): InventoryPage {
       { id: 'consumables', name: 'Consumables', cells: [fruit].filter(held) },
       { id: 'materials', name: 'Materials', cells: [...stocks, ...materials, ...shipMaterials].filter(held) },
     ],
+    skills: skillsOf(state.standing?.skillXp ?? []),
   };
 }
 

@@ -17,19 +17,16 @@ const body: Body = {
   vz: 0,
   facing: 0,
   mode: 'ground',
-  crouched: false,
-  crouch: 0,
   grounded: 1,
   over: null,
   lip: 0,
   moving: false,
 };
 
-test('another player plays the move their body is in: standing, walking, running, crouching, in the air or on a wall', () => {
+test('another player plays the move their body is in: standing, walking, running, in the air or on a wall', () => {
   assert.equal(moveOf(body), 'idle');
   assert.equal(moveOf({ ...body, moving: true, vy: -4.43 }), 'walk');
   assert.equal(moveOf({ ...body, moving: true, vy: -7.59 }), 'run');
-  assert.equal(moveOf({ ...body, crouched: true }), 'crouch_idle');
   assert.equal(moveOf({ ...body, mode: 'air' }), 'jump');
   assert.equal(moveOf({ ...body, mode: 'hang', moving: true }), 'shimmy');
   assert.equal(moveOf({ ...body, mode: 'vault' }), 'vault');

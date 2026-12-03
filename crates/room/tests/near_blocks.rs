@@ -46,7 +46,7 @@ fn run<B: Near + ?Sized>(blocks: &B, floor: &Floor, start: Body, ticks: usize) -
                 yaw: tick as f64 * 0.013,
                 run: tick % 120 < 60,
                 jump: tick % 97 == 0,
-                crouch: tick % 300 > 280,
+                let_go: tick % 300 > 280,
                 ..Controls::default()
             };
             body = step_body(&body, &controls, blocks, floor, TICK_SECONDS);

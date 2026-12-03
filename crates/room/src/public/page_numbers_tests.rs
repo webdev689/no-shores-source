@@ -5,6 +5,7 @@ use crate::judging::EventKind;
 use crate::public::{fissure, raid, seen};
 use gear::Refusal;
 use gear::mail::Source;
+use gear::skills;
 use gear::vendor::Vendor;
 
 #[test]
@@ -111,4 +112,27 @@ fn the_rooms_numbers_are_written_for_the_page() {
     let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
     std::fs::create_dir_all(folder).expect("the folder");
     std::fs::write(format!("{folder}/room-numbers.json"), written.to_string()).expect("written");
+}
+
+/// The page's test (`client/src/game/skills.test.ts`) reads these numbers, so the page says the levels, ranks and XP
+/// to the next the rules do: each XP with its level, its rank and what it still takes.
+#[test]
+fn the_life_skills_numbers_are_written_for_the_page() {
+    let numbers: Vec<serde_json::Value> = [
+        0, 9, 10, 39, 40, 6_249, 6_250, 24_999, 25_000, 56_250, 99_989, 99_990, 100_000,
+    ]
+    .into_iter()
+    .map(|xp| {
+        let level = skills::level(xp);
+        serde_json::json!({ "xp": xp, "level": level, "rank": skills::rank(level), "toNext": skills::to_next(xp) })
+    })
+    .collect();
+    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
+    std::fs::create_dir_all(folder).expect("the folder");
+    std::fs::write(format!("{folder}/skill_levels.json"), serde_json::Value::from(numbers).to_string())
+        .expect("written");
+    // The card's chances of a gather's finds (`client/src/game/gearCards.test.ts`): each at level 0 and what 100 adds.
+    let (aurem, vestige, item) = (skills::AUREM_CHANCE, skills::VESTIGE_CHANCE, skills::ITEM_CHANCE);
+    let chances = serde_json::json!({ "aurem": aurem, "vestige": vestige, "item": item });
+    std::fs::write(format!("{folder}/skill_chances.json"), chances.to_string()).expect("written");
 }

@@ -111,7 +111,7 @@ pub struct WallAhead {
 #[must_use]
 pub fn wall_ahead<B: Near + ?Sized>(blocks: &B, body: &Body, bearing: f64) -> Option<WallAhead> {
     let (x, y) = probe(body, bearing);
-    let block = *blocking_at(blocks, x, y, body.z, body.height())?;
+    let block = *blocking_at(blocks, x, y, body.z, TUNING.height)?;
     Some(WallAhead { block, depth: depth_along(&block, bearing) })
 }
 
@@ -192,7 +192,7 @@ fn along_axes<B: Near + ?Sized>(
     move_y: f64,
 ) -> (f64, f64) {
     let open = |from: (f64, f64), to: (f64, f64), run: f64| {
-        !in_way(blocks, to.0, to.1, body.height(), || feet_after(blocks, terrain, body, to.0, to.1))
+        !in_way(blocks, to.0, to.1, TUNING.height, || feet_after(blocks, terrain, body, to.0, to.1))
             && !(slopes && too_steep(terrain, body.z, from, to, run))
     };
     let (mut x, mut y) = (body.x, body.y);

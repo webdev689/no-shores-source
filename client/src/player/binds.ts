@@ -48,7 +48,7 @@ export const PAD_BUTTONS = [
 /** A button held this long, seconds, is its hold (`B hold`), where one is bound; let go sooner, its tap. */
 export const HOLD_S = 0.3;
 
-/** DFO's keys, and Destiny's pad (its first layout, but B to dodge and B held to crouch). */
+/** DFO's keys, and Destiny's pad (its first layout, but B to dodge and B held to let go). */
 export const CONTROLS = {
   forward: control(['w'], ['LS up'], FOOT),
   back: control(['s'], ['LS down'], FOOT),
@@ -56,7 +56,7 @@ export const CONTROLS = {
   right: control(['d'], ['LS right'], FOOT),
   run: control(['shift'], ['LS'], FOOT),
   jump: control([' '], ['A'], FOOT),
-  crouch: control(['c'], ['B hold'], FOOT),
+  letGo: control(['c'], ['B hold'], FOOT),
   mount: control([','], ['Up'], FOOT),
   use: control(['e'], ['X'], ['foot', 'fight']),
   ready: control(['z'], ['Y'], FOOT),
@@ -272,8 +272,9 @@ function clashOf(binds: Binds): { one: BindId; other: BindId; device: Device } |
   return null;
 }
 
-/** Controls kept with accounts under another name, by it: `menu`'s key, pressed, is the leave's, held. */
-const KEPT_AS: Readonly<Record<string, BindId>> = { menu: 'leave' };
+/** Controls kept with accounts under another name, by it: `menu`'s key, pressed, is the leave's, held; `crouch`'s,
+ *  the let go's. */
+const KEPT_AS: Readonly<Record<string, BindId>> = { menu: 'leave', crouch: 'letGo' };
 
 /** Overrides as sent or kept, each part checked strictly: a known control's `keys` or `pad`, a list of at most
  *  `MOST_EACH` distinct names it may be bound to, a stick's ways kept as they are. What does not read (a control

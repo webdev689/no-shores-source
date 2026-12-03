@@ -54,7 +54,6 @@ const doing: Doing = {
   mode: 'ground',
   moving: false,
   running: false,
-  crouched: false,
   mounted: false,
   speed: 0,
   vz: 0,
@@ -67,7 +66,7 @@ const doing: Doing = {
   act: null,
 };
 
-test('on foot: rest, walk, run and crouch, the weapon in hand choosing its own rest and walk', () => {
+test('on foot: rest, walk and run, the weapon in hand choosing its own rest and walk', () => {
   assert.equal(shownMove(doing, frames, classic).anim, 'idle');
   assert.deepEqual(shownMove({ ...doing, moving: true }, frames, classic), {
     anim: 'walk',
@@ -75,7 +74,6 @@ test('on foot: rest, walk, run and crouch, the weapon in hand choosing its own r
     frameSeconds: 0.25,
   });
   assert.equal(shownMove({ ...doing, moving: true, running: true }, frames, classic).frameSeconds, 0.125);
-  assert.equal(shownMove({ ...doing, crouched: true, moving: true }, frames, classic).anim, 'crouch_walk');
   assert.equal(shownMove({ ...doing, right: 'bow_long_iron', moving: true }, frames, classic).anim, 'walk_bow');
   assert.equal(shownMove({ ...doing, left: 'shield_kite_iron' }, frames, classic).anim, 'guard');
 });

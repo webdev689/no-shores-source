@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ASKS, type GearItem, type GearState } from '../network/gearMessages.ts';
-import { cardOf, flyoutOf, inventoryPageOf, vaultOf, wearIn, wornFor } from './gearCards.ts';
+import { standing } from '../network/gearForTests.ts';
+import { readFile } from 'node:fs/promises';
+import { GATHER_CHANCES, cardOf, flyoutOf, inventoryPageOf, vaultOf, wearIn, wornFor } from './gearCards.ts';
 import words from '../../../content/gear/words.json' with { type: 'json' };
 
 const item = (fields: Partial<GearItem>): GearItem => ({
@@ -289,4 +291,72 @@ test("the materials shelf holds the ship's Timber, Canvas, Iron and Heartwood af
   assert.match(cells[2]?.words ?? '', /ship's guns, hull and sails.*dismantling a hull module/);
   assert.match(cells[4]?.words ?? '', /a Veteran officer's last ones/);
   assert.deepEqual(shelf(state({ stocks: [2, 0, 0, 0, 0] })).length, 1, 'no ship heard, none of its materials');
+});
+
+test('a skill’s row says its level and rank, and its bar the XP into the level over the level’s span', () => {
+  const skills = inventoryPageOf(state({ standing: standing({ skillXp: [0, 11_800, 99_005, 100_000] }) })).skills;
+  assert.deepEqual(
+    skills.map((skill) => [skill.title, skill.toNextWords]),
+    [
+      ['Forestry 0 · Novice', '0 of 10 to 1'],
+      ['Quarrying 34 · Apprentice', '240 of 690 to 35'],
+      ['Gathering 99 · Expert', '995 of 1,990 to 100'],
+      ['Fishing 100 · Master', 'The highest level'],
+    ],
+  );
+  assert.deepEqual(
+    skills.map((skill) => skill.toNext),
+    [0, 240 / 690, 0.5, 1],
+    'empty at none, full at the highest',
+  );
+  assert.deepEqual(
+    inventoryPageOf(state({})).skills.map((skill) => skill.title),
+    ['Forestry 0 · Novice', 'Quarrying 0 · Novice', 'Gathering 0 · Novice', 'Fishing 0 · Novice'],
+    'a room that sends no skills shows each at none',
+  );
+});
+
+test('a skill’s card says what it works, where, what it gives, and what its level does by the rules’ numbers', () => {
+  const [forestry, quarrying, gathering, fishing] = inventoryPageOf(
+    state({ standing: standing({ skillXp: [0, 11_800, 0, 100_000] }) }),
+  ).skills;
+  assert.deepEqual(quarrying?.about, [
+    'Ore, with the pickaxe.',
+    "Found in dungeons and the sea's islands.",
+    'Gives Iron, Brineglass, Cairn Iron, Sunstone and Rimecrystal.',
+    "An island's own resource is rarer, another island's rarest.",
+  ]);
+  // At 34: 34% more, the tiers 1 + 0.34 and 1 + 0.68 as likely, Aurem 0.12 + 0.08 x 0.34, and so on.
+  assert.deepEqual(quarrying?.helps, [
+    'Gives 34% more.',
+    'Rarer finds 1.34 times as likely, the rarest 1.68 times.',
+    'Each gather: Aurem 14.7%, a Vestige 3.0% and gear 1.0%.',
+  ]);
+  assert.deepEqual(forestry?.helps, [
+    'Gives 0% more.',
+    'Rarer finds 1.00 times as likely, the rarest 1.00 times.',
+    'Each gather: Aurem 12.0%, a Vestige 2.0% and gear 0.5%.',
+  ]);
+  assert.equal(forestry?.about[2], 'Gives Timber, Heartwood Resin and Windthistle.', "the ship's material first");
+  assert.equal(gathering?.about[0], 'Flora, with the sickle.');
+  assert.equal(gathering?.about[2], 'Gives Canvas, Goldgrass Seed and Mistbloom.');
+  assert.deepEqual(
+    fishing?.about,
+    ['Water, with the fishing rod.', "Found in the ocean, Explore's ponds and dungeons' water.", 'Gives Bog Pearl.'],
+    'one material, so no rarer finds',
+  );
+  assert.deepEqual(fishing?.helps, ['Gives 100% more.', 'Each gather: Aurem 20.0%, a Vestige 5.0% and gear 2.0%.']);
+});
+
+test("a skill card's chances of Aurem, a Vestige and gear are the rules' own", async () => {
+  const written = await readFile(new URL('../../../target/protocol/skill_chances.json', import.meta.url), 'utf8').catch(
+    () => {
+      throw new Error('skill_chances.json is not written: run `cargo test -p room --lib written_for_the_page`');
+    },
+  );
+  const rules = JSON.parse(written) as Record<'aurem' | 'vestige' | 'item', [number, number]>;
+  assert.deepEqual(
+    GATHER_CHANCES.map(([, base, more]) => [base, more]),
+    [rules.aurem, rules.vestige, rules.item],
+  );
 });

@@ -16,7 +16,7 @@ export const STILL: Controls = {
   yaw: 0,
   run: false,
   jump: false,
-  crouch: false,
+  letGo: false,
   mounted: false,
 };
 const UNPRESSED: FightButtons = { swing: false, shoot: false, guard: false, dodge: false, pitch: 0 };

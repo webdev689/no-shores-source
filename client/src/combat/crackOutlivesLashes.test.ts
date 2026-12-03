@@ -18,7 +18,7 @@ const compiled = new WebAssembly.Module(
   }),
 );
 const TICK = 1 / 60;
-const STILL: Controls = { forward: 0, sideways: 0, yaw: 0, run: false, jump: false, crouch: false, mounted: false };
+const STILL: Controls = { forward: 0, sideways: 0, yaw: 0, run: false, jump: false, letGo: false, mounted: false };
 const UNPRESSED: FightButtons = { swing: false, shoot: false, guard: false, dodge: false, pitch: 0 };
 /** How late the room's word reaches the page: a server's round trip. */
 const LATE = 24;

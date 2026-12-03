@@ -77,6 +77,8 @@ export interface NodeInfo {
   readonly landedAt?: number;
   /** A patrol area's patrol beacons where its brief asks for patrol tasks, for a room played alone in the page. */
   readonly beacons?: readonly Point[];
+  /** An explore hub's ride's end into its forest, where a trip sets out and comes home. */
+  readonly forest?: Point;
 }
 
 /** Where a node landed at from the sea stands the player: at the landing zone chosen on its map; none for none. */

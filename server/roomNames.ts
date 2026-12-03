@@ -292,6 +292,48 @@ export function passageAsk(name: string, minute: number): { readonly ask: string
   return { ask: JSON.stringify({ island: named.island, week: named.week, zone: named.zone, route, minute }) };
 }
 
+/** A block of a hub town's forest's room: its hub town's node id, the week whose forest it is (`gear::clock::week_of`),
+ *  its depth (1 the first past the hub town), then `--<copy>` (2 to `FOREST_COPIES`) for a public room opened when the
+ *  ones before it were full, or a company's `--run-<instance>`. Numbers are spelled without leading zeros. */
+const FOREST = /^forest-([a-z][a-z0-9]{0,23})-w([1-9][0-9]{0,5})-d([1-9][0-9]{0,5})(?:--([2-9])|--run-([a-z0-9]{8}))?$/;
+
+/** The most public copies of a block's room, and the most players a public one holds, as a passage zone's. */
+export const FOREST_COPIES = PASSAGE_COPIES;
+export const FOREST_MOST = PASSAGE_MOST;
+
+/** A block of a hub town's forest's room by its whole name (`forest-...`): its hub town, week and depth, its copy (1
+ *  for the first public room) and its company's instance (null for a public room); null for any other spelling. */
+export function forestRoom(name: string | null): {
+  readonly hub: string;
+  readonly week: number;
+  readonly depth: number;
+  readonly copy: number;
+  readonly run: string | null;
+} | null {
+  const [, hub = '', week = '', depth = '', copy, run] = FOREST.exec(name ?? '') ?? [];
+  if (hub === '') return null;
+  const [weekNumber, depthNumber] = [Number(week), Number(depth)];
+  return { hub, week: weekNumber, depth: depthNumber, copy: copy === undefined ? 1 : Number(copy), run: run ?? null };
+}
+
+/** A block's room's name: the first public room, a later copy, or a company's by its instance. */
+export function forestRoomName(hub: string, week: number, depth: number, after: number | string = 1): string {
+  const ending = typeof after === 'string' ? `--run-${after}` : after > 1 ? `--${after}` : '';
+  return `forest-${hub}-w${week}-d${depth}${ending}`;
+}
+
+/** The ask `open_forest` opens a block's room from, at the Unix minute `minute`, or why it opens none: a name that is
+ *  no block's, or of any week but this one (last week's forest is gone, and only its way home is left). */
+export function forestAsk(name: string, minute: number): { readonly ask: string } | { readonly why: string } {
+  const named = forestRoom(name);
+  if (!named) return { why: 'No such forest.' };
+  const week = weekOf(minute * 60_000);
+  if (named.week === week - 1) return { why: 'The forest has changed' };
+  if (named.week !== week) return { why: "That week's forest is gone." };
+  const route = named.run === null ? 'public' : 'company';
+  return { ask: JSON.stringify({ hub: named.hub, week: named.week, depth: named.depth, route, minute }) };
+}
+
 /** The ask `open_breach` opens a Breach's run from, by its name and the Unix minute it opens: its gate's zone and its
  *  tier. Null for a name that is no Breach's run. */
 export function breachAsk(room: string, minute: number): string | null {
@@ -345,10 +387,11 @@ export const TEST_GROUND = 'test-';
 export const RUN_MOST = 4;
 export const BREACH_MOST = 8;
 
-/** The most accounts a run holds: a Breach's eight (and its test's zone copy's), any other's four. */
+/** The most accounts a run holds: a Breach's eight (and its test's zone copy's) and a company's block of a forest's,
+ *  any other's four. */
 export function runMost(room: string): number {
   const zoneCopy = testRoom(room) && nodeRoom(room.slice('node-'.length))?.run === null;
-  return breachRun(room) === null && !zoneCopy ? RUN_MOST : BREACH_MOST;
+  return breachRun(room) === null && !zoneCopy && forestRoom(room) === null ? RUN_MOST : BREACH_MOST;
 }
 
 /** The most sockets a room holds: a guard against one client opening sockets without end, since every snapshot
@@ -357,23 +400,26 @@ export function runMost(room: string): number {
  *  and a socket that never signs in is kept up to five seconds (`TOKEN_WAIT_MS`). */
 export function socketsMost(room: string): number {
   if (privateRun(room)) return runMost(room) * 2;
-  return passageRoom(room) ? PASSAGE_MOST * 2 : 64;
+  return passageRoom(room) || forestRoom(room) ? PASSAGE_MOST * 2 : 64;
 }
 
 /** Why a run sends away a player whose account would make it more than its most accounts (`runMost`), counting
- *  theirs, or a public passage zone's room more than PASSAGE_MOST; null for a room with room, or one that is
+ *  theirs, or a public passage zone's or block's room more than its most; null for a room with room, or one that is
  *  neither. */
 export function runFull(room: string, accounts: number): string | null {
   if (privateRun(room)) return accounts > runMost(room) ? 'Run full.' : null;
+  if (forestRoom(room)) return accounts > FOREST_MOST ? FOREST_FULL : null;
   return passageRoom(room) && accounts > PASSAGE_MOST ? PASSAGE_FULL : null;
 }
 
-/** Why a public passage zone's room sends away a ninth account: the page joins the next copy on it. */
+/** Why a public passage zone's room, or a block's, sends away a ninth account: the page joins the next copy on it. */
 export const PASSAGE_FULL = 'Passage full.';
+export const FOREST_FULL = 'Forest full.';
 
-/** Why a room at its most sockets or players turns a socket away: a passage zone's says it is full, so the page tries
- *  its next copy. */
+/** Why a room at its most sockets or players turns a socket away: a passage zone's or a block's says it is full, so
+ *  the page tries its next copy. */
 export function roomFull(room: string): string {
+  if (forestRoom(room)) return FOREST_FULL;
   return passageRoom(room) ? PASSAGE_FULL : 'the room is full';
 }
 

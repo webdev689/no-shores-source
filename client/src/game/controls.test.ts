@@ -43,7 +43,7 @@ test('every control the player binds is on the sheet, on the keys and the pad bu
   assert.deepEqual(shown('Guard, parry; fire', 'keys'), ['Left button', 'F']);
   assert.deepEqual(shown('Move; climb', 'keys'), ['W', 'A', 'S', 'D']);
   assert.deepEqual(shown('Move; climb', 'pad'), ['pad:Left stick'], 'a stick is written, not bound');
-  assert.deepEqual(shown('Crouch; let go', 'pad'), ['pad:B hold']);
+  assert.deepEqual(shown('Let go', 'pad'), ['pad:B hold']);
   assert.deepEqual(shown('Change shot', 'keys'), ['Wheel']);
   assert.deepEqual(shown('Change shot', 'pad'), ['pad:Left', 'pad:Right']);
   assert.deepEqual(shown('Zoom out or in', 'pad'), [], 'no way on the pad');
@@ -77,7 +77,7 @@ test('each row says what it does in a few words, for the keys and the pad', () =
     }
   const swing = rowDoing('Swing; aim');
   assert.deepEqual([doesFor(swing, 'keys'), doesFor(swing, 'pad')], ['Swing; aim', 'Swing; fire']);
-  assert.equal(controlWords('crouch'), 'Crouch; let go');
+  assert.equal(controlWords('letGo'), 'Let go');
 });
 
 test("a prompt names a control's first key, or the pad's button, as last played", () => {

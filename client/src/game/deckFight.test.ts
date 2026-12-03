@@ -238,7 +238,7 @@ test('the page predicts its boarder on its deck exactly as its deck room steps t
   const [railX, railY] = railSpot(schooner, 1);
   assert.ok(Math.abs((fighting.own?.x ?? 0) - railX) < 1e-9 && fighting.own?.y === railY, `${fighting.own?.x}`);
   const steps = fighting.steps({ tickSeconds: 1 / 60 } as unknown as MovementRules);
-  const still: Controls = { forward: 0, sideways: 0, yaw: 0, run: false, jump: false, crouch: false, mounted: false };
+  const still: Controls = { forward: 0, sideways: 0, yaw: 0, run: false, jump: false, letGo: false, mounted: false };
   for (const [count, controls] of [
     [30, { ...still, sideways: 1 }],
     [40, { ...still, forward: -1, yaw: 0.2 }],

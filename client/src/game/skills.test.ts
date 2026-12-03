@@ -14,7 +14,7 @@ interface Measured {
 const measured = async (): Promise<readonly Measured[]> =>
   JSON.parse(
     await readFile(new URL('../../../target/protocol/skill_levels.json', import.meta.url), 'utf8').catch(() => {
-      throw new Error('skill_levels.json is not written: run `cargo test -p gear`');
+      throw new Error('skill_levels.json is not written: run `cargo test -p room --lib written_for_the_page`');
     }),
   ) as readonly Measured[];
 

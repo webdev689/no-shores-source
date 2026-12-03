@@ -1,18 +1,18 @@
 // The inventory page, after Destiny's: Aurem and Shapes, the currencies, along its head, each named under its count;
 // then the Vestiges carried, ten places in two rows of five as Destiny 2's engrams stand, an empty place a dark
-// Vestige; then shelves to switch between the consumables and the materials, each counting what it holds and dimmed
-// while it holds nothing. The gear itself is on the Character page. Each shelf is a grid as Destiny's is: what is held
-// first (the fragments and Essence, the islands' resources, the ship's materials), a stack of none not shown, then
-// empty places to the end of its row of ten, the materials' to thirty. A cell is its glyph in a well of its rarity,
-// its count and pips at its foot, as Enhanced Plus's are; hovered or focused it shows its card, a click does what it
-// is for (a Vestige opened at the Mage), a held one when held, a right press its other use.
+// Vestige; then shelves to switch between the consumables, the materials and the life skills. The gear is on the
+// Character page. The consumables and materials are grids as Destiny's are, what is held first and empty places to
+// the end of its row of ten, the materials' to thirty; the skills are rows, each its words over a bar. A cell is its
+// glyph in a well of its rarity, its count and pips at its foot, as Enhanced Plus's are; hovered or focused a cell or
+// a row shows its card, a click does what a cell is for, a held one when held, a right press its other use.
 
 import { PHONE } from '../player/phone.ts';
 import { ASKS } from '../network/gearMessages.ts';
 import { RARITIES, dismantlable } from '../player/gear.ts';
 import type { Child, Node } from '../ui/node.ts';
+import { gauge } from './bountyTiles.ts';
 import { cardFrame, cardName, cardNode, rarityTone } from './gearCard.ts';
-import { type Cell, cardOf, inventoryPageOf, wornFor } from './gearCards.ts';
+import { type Cell, type SkillShown, cardOf, inventoryPageOf, wornFor } from './gearCards.ts';
 import { DISMANTLE_KEY, fillNode, quiver, washNode } from './gearHold.ts';
 import {
   type Hint,
@@ -216,7 +216,8 @@ export function shelvesNode(
         press: true,
         // Its name and count are read apart, not run together as one word.
         label: each.held === undefined ? each.name : `${each.name}, ${each.held}`,
-        padding: big ? [11, 22] : [7, 12],
+        // On a phone's narrow view a little closer, so the inventory's three stand in one line at 360 px.
+        padding: big ? [11, 22] : sizes.narrow ? [7, 9] : [7, 12],
         gap: 8,
         alignY: 'center',
         children: [
@@ -234,11 +235,64 @@ export function shelvesNode(
   };
 }
 
+/** A life skill's card: its name, its level and rank, what it works and gives, and what its level does. */
+function skillCard({ sizes }: Pick<MenuContext, 'sizes'>, skill: SkillShown): Node {
+  const line = (said: string, colour: string): Node => ({
+    width: 'grow',
+    text: { words: said, size: sizes.label, colour },
+  });
+  return cardFrame(
+    sizes,
+    rarityTone(null),
+    [cardName(skill.name, null), words(`Level ${skill.level} · ${skill.rank}`, sizes.label, INK.word)],
+    [
+      ...skill.about.map((said) => line(said, INK.faint)),
+      { width: 'grow', padding: [4, 0], children: [{ width: 'grow', height: 1, fill: 'rgba(163,152,128,0.26)' }] },
+      ...skill.helps.map((said) => line(said, INK.word)),
+    ],
+  );
+}
+
+/** A life skill's row, `width` wide: its name, level and rank with the XP to its next level beside them (under the bar
+ *  on a phone held upright), over a bar of it, the name lit while pointed at or focused; its card beside it. */
+function skillRow(context: MenuContext, skill: SkillShown, place: number, width: number): Node {
+  const { ui, sizes } = context;
+  const id = `skill-${place}`;
+  context.card(id, () => skillCard(context, skill));
+  const lit = ui.hovered(id) || (ui.focused(id) && ui.keyFocused);
+  const title = words(skill.title, sizes.name, lit ? INK.brassLit : INK.word);
+  const toNext = words(skill.toNextWords, sizes.label, INK.faint);
+  const bar = gauge(skill.toNext, 1, 12, INK.brass);
+  return {
+    id,
+    focusable: true,
+    label: `${skill.title}, ${skill.toNextWords}`,
+    role: 'panel',
+    width,
+    direction: 'column',
+    gap: 8,
+    padding: [10, 14, 12, 14],
+    children: sizes.narrow
+      ? [title, bar, toNext]
+      : [{ width: 'grow', alignY: 'end', children: [{ width: 'grow', children: [title] }, toNext] }, bar],
+  };
+}
+
+/** The Skills shelf: a row for each life skill, `width` wide. */
+function skillsNode(context: MenuContext, skills: readonly SkillShown[], width: number): Node {
+  return {
+    direction: 'column',
+    gap: 6,
+    children: skills.map((skill, place) => skillRow(context, skill, place, width)),
+  };
+}
+
 /** The inventory page, `shelf` the one shown; `choose` shows another. */
 export function inventoryPage(context: MenuContext, shelf: string, choose: (shelf: string) => void): Node {
   const { gear, sizes, room } = context;
   // As many cells across as the room holds, on a phone's narrow view fewer than a row's ten or the vestiges' five.
   const fits = Math.max(1, Math.floor((room.width + 6) / (CELL_TILE + 6)));
+  const across = Math.min(SHELF_ROW, fits);
   const inventory = inventoryPageOf(gear);
   const currencies: Node[] = [
     ...inventory.currencies.map((each) =>
@@ -249,13 +303,16 @@ export function inventoryPage(context: MenuContext, shelf: string, choose: (shel
   ];
   const vestiges = inventory.vestiges;
   const shelves = inventory.tabs.map((each) => ({ ...each, held: each.cells.filter(holds).length }));
-  const tabs = shelvesNode(context, shelves, shelf, choose);
+  // The skills count nothing held, so their shelf has no count and is never dimmed.
+  const tabs = shelvesNode(context, [...shelves, { id: 'skills', name: 'Skills' }], shelf, choose);
   const cells = shelves.find((each) => each.id === shelf)?.cells ?? [];
   const places = Math.max(SHELF_PLACES[shelf] ?? SHELF_ROW, Math.ceil(cells.length / SHELF_ROW) * SHELF_ROW);
   const shown = [
     ...cells.map((cell) => cellNode(context, cell)),
     ...Array.from({ length: places - cells.length }, () => vacantNode()),
   ];
+  // The rows stand as wide as a shelf's row of cells; on a phone, whose cells fill it, the whole room.
+  const rowWidth = PHONE.on ? room.width : Math.min(room.width, across * (CELL_TILE + 6) - 6);
   return {
     width: 'grow',
     direction: 'column',
@@ -280,7 +337,7 @@ export function inventoryPage(context: MenuContext, shelf: string, choose: (shel
         ],
       },
       tabs,
-      gridNode(shown, Math.min(SHELF_ROW, fits), room.width),
+      shelf === 'skills' ? skillsNode(context, inventory.skills, rowWidth) : gridNode(shown, across, room.width),
     ],
   };
 }

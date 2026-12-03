@@ -4,11 +4,11 @@
 use crate::blocks::Block;
 use crate::body::{Body, Controls, Mode, Over};
 
-/// A body's numbers: x, y, z, vx, vy, vz, facing, mode, crouched, crouch, grounded; then whether it is going over a
-/// lip, the start (3) and end (3), progress and seconds of that; then lip and moving; then the boost's seconds and the
-/// recharge's. Booleans are 0 or 1.
-pub const BODY_FLOATS: usize = 24;
-/// The controls' numbers: forward, sideways, yaw, run, jump, crouch, mounted, boost.
+/// A body's numbers: x, y, z, vx, vy, vz, facing, mode, grounded; then whether it is going over a lip, the start (3)
+/// and end (3), progress and seconds of that; then lip and moving; then the boost's seconds and the recharge's.
+/// Booleans are 0 or 1.
+pub const BODY_FLOATS: usize = 22;
+/// The controls' numbers: forward, sideways, yaw, run, jump, let go, mounted, boost.
 pub const CONTROLS_FLOATS: usize = 8;
 /// A block's numbers: min x, min y, max x, max y, top, bottom.
 pub const BLOCK_FLOATS: usize = 6;
@@ -46,8 +46,6 @@ impl Body {
             self.vz,
             self.facing,
             self.mode.number(),
-            flag(self.crouched),
-            self.crouch,
             self.grounded,
             flag(self.over.is_some()),
             over.from[0],
@@ -67,11 +65,11 @@ impl Body {
 
     #[must_use]
     pub fn from_floats(floats: &[f64; BODY_FLOATS]) -> Self {
-        let over = (floats[11] != 0.0).then_some(Over {
-            from: [floats[12], floats[13], floats[14]],
-            to: [floats[15], floats[16], floats[17]],
-            progress: floats[18],
-            seconds: floats[19],
+        let over = (floats[9] != 0.0).then_some(Over {
+            from: [floats[10], floats[11], floats[12]],
+            to: [floats[13], floats[14], floats[15]],
+            progress: floats[16],
+            seconds: floats[17],
         });
         Body {
             x: floats[0],
@@ -82,14 +80,12 @@ impl Body {
             vz: floats[5],
             facing: floats[6],
             mode: Mode::from_number(floats[7]),
-            crouched: floats[8] != 0.0,
-            crouch: floats[9],
-            grounded: floats[10],
+            grounded: floats[8],
             over,
-            lip: floats[20],
-            moving: floats[21] != 0.0,
-            boosting: floats[22],
-            recharging: floats[23],
+            lip: floats[18],
+            moving: floats[19] != 0.0,
+            boosting: floats[20],
+            recharging: floats[21],
         }
     }
 }
@@ -97,8 +93,8 @@ impl Body {
 impl Controls {
     #[must_use]
     pub fn to_floats(&self) -> [f64; CONTROLS_FLOATS] {
-        let (run, jump, crouch, mounted) = (flag(self.run), flag(self.jump), flag(self.crouch), flag(self.mounted));
-        [self.forward, self.sideways, self.yaw, run, jump, crouch, mounted, flag(self.boost)]
+        let (run, jump, let_go, mounted) = (flag(self.run), flag(self.jump), flag(self.let_go), flag(self.mounted));
+        [self.forward, self.sideways, self.yaw, run, jump, let_go, mounted, flag(self.boost)]
     }
 
     #[must_use]
@@ -109,7 +105,7 @@ impl Controls {
             yaw: floats[2],
             run: floats[3] != 0.0,
             jump: floats[4] != 0.0,
-            crouch: floats[5] != 0.0,
+            let_go: floats[5] != 0.0,
             mounted: floats[6] != 0.0,
             boost: floats[7] != 0.0,
         }

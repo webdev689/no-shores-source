@@ -2,6 +2,7 @@ import type { GlowElement } from '../elementGlow.ts';
 import type { Climb } from './climbHands.ts';
 import type { Pace } from './weaponMachine.ts';
 import type { FpAnima } from './animaHands.ts';
+import type { ToolHeld } from './toolPictures.ts';
 
 /** What the first person shows this frame, from the one who sees it. `right` and `left` are forge layers (`sword_iron`,
  *  `bow_long_elven`, `pistolet_l`, `shield_kite_iron`, `torch_l`, `lantern`; null for an empty hand), `armour` the sets
@@ -48,6 +49,8 @@ export interface FirstPersonState {
   readonly spare?: { readonly right: string | null; readonly left: string | null; readonly own?: Armed } | null;
   /** How far through a healing drink the player is, 0 to 1, the weapon put away for it; none while not drinking. */
   readonly drinking?: number | null;
+  /** The life skill's tool in the right hand while it works a node, the weapon put away for it; none otherwise. */
+  readonly tool?: ToolHeld | null;
   /** Whether the cast under way is the Sunwell's call to the sun, which raises both hands into the fire and holds
    *  them. */
   readonly calling?: boolean;

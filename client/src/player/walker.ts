@@ -368,7 +368,6 @@ export class Walker {
         mode: body.mode,
         moving: body.moving,
         running: speed > RUNNING,
-        crouched: body.crouched,
         mounted: player.mounted,
         speed,
         vz: body.vz,

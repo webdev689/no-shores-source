@@ -184,3 +184,37 @@ fn every_lane_and_the_well_green_lies_within_a_short_walk_of_a_lamp() {
         assert!(near <= LIT_M, "{at:.1?} (from the oak) lies {near:.1} m from a lamp");
     }
 }
+
+#[test]
+fn no_trees_crown_grows_into_a_house_the_gatehouse_or_anything_rising_into_its_leaves() {
+    use super::underbough::{CROWN_M, LEAVES_FROM_M};
+    use crate::hub::plants::Growth;
+    let social = &town().social;
+    let middle = oak();
+    let potted = crate::modules::number_of("potted-tree");
+    let pots: Vec<[f64; 2]> = social
+        .solids
+        .iter()
+        .filter(|solid| matches!(solid.shape, Shape::Module { module, .. } if Some(module) == potted))
+        .map(|solid| [solid.at[0], solid.at[1]])
+        .collect();
+    // The oak's crown spreads over its own limbs, and a potted tree is a bush's size: every other tree is a crown.
+    let crowns = social.plants.iter().filter(|plant| {
+        let near = |at: [f64; 2]| libm::hypot(plant.at[0] - at[0], plant.at[1] - at[1]) < 0.1;
+        plant.growth == Growth::Tree && !near(middle) && !pots.iter().any(|&pot| near(pot))
+    });
+    let mut into = Vec::new();
+    for tree in crowns {
+        let (reach, leaves) = (CROWN_M * tree.scale, LEAVES_FROM_M * tree.scale);
+        let met = social.solids.iter().filter(|solid| solid.bounds()[5] > social.level + leaves).find(|solid| {
+            let [west, north, east, south, ..] = solid.bounds();
+            let across = (west - tree.at[0]).max(tree.at[0] - east).max(0.0);
+            libm::hypot(across, (north - tree.at[1]).max(tree.at[1] - south).max(0.0)) < reach
+        });
+        if let Some(solid) = met {
+            let (at, top) = ([tree.at[0] - middle[0], tree.at[1] - middle[1]], solid.bounds()[5] - social.level);
+            into.push(format!("{at:.1?} x{:.2} into a {:?} {top:.1} m tall", tree.scale, solid.material));
+        }
+    }
+    assert!(into.is_empty(), "crowns grow into what stands by them: {into:#?}");
+}

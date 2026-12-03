@@ -21,7 +21,6 @@ export function moveOf(body: Body): string {
   if (body.mode === 'hang') return body.moving ? 'shimmy' : 'hang';
   if (body.mode === 'climb' || body.mode === 'mantle' || body.mode === 'vault') return body.mode;
   if (body.mode === 'air') return 'jump';
-  if (body.crouched) return body.moving ? 'crouch_walk' : 'crouch_idle';
   if (!body.moving) return 'idle';
   return Math.hypot(body.vx, body.vy) > RUNNING ? 'run' : 'walk';
 }

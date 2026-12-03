@@ -65,7 +65,8 @@ export interface LaidRun {
 
 /** An explore hub's town (the layout crate's `explore_hub::Hub`): its plaza's bounds and level, its keepers' stations,
  *  its townsfolk's ways and posts, its trees and bushes, its places by name, the grain of its walks' flagstones (each
- *  by its place among the layout's solids), and the trodden earth fraying from its flagstones into the grass. */
+ *  by its place among the layout's solids), the trodden earth fraying from its flagstones into the grass, and its
+ *  ride's end into its forest, where a trip sets out and comes home. */
 export interface LaidHub {
   readonly bounds: readonly [number, number, number, number];
   readonly level: number;
@@ -76,6 +77,7 @@ export interface LaidHub {
   readonly areas: readonly { readonly name: string; readonly at: Point }[];
   readonly grains: readonly Grain[];
   readonly verges: readonly Way[];
+  readonly forest: Point;
 }
 
 /** A node's layout. */
@@ -192,12 +194,14 @@ interface Placed {
   readonly holderProps?: readonly (readonly [number, number, number, number, number, number])[];
   /** A patrol's breakables, as its room lays them. */
   readonly breakables?: readonly LaidBreakable[];
-  /** An explore hub's town as a social space's: its keepers, its townsfolk's ways and posts, and its plaza. */
+  /** An explore hub's town as a social space's: its keepers, its townsfolk's ways and posts, and its plaza; and its
+   *  ride's end into its forest. */
   readonly stations?: readonly StationInfo[];
   readonly ways?: Ways;
   readonly posts?: readonly Post[];
   readonly visitorSpots?: readonly Point[];
   readonly plazaBounds?: readonly [number, number, number, number];
+  readonly forest?: Point;
 }
 
 /** The drawn nodes with each laid node's section, spawns and places in place of the ring it was drawn with, its
@@ -233,6 +237,7 @@ export function laidNodes<Node extends Placed>(drawn: readonly Node[], layouts: 
           posts: laid.hub.posts,
           visitorSpots: [],
           plazaBounds: laid.hub.bounds,
+          forest: laid.hub.forest,
         }
       : {};
     return {

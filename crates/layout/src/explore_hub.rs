@@ -34,7 +34,8 @@ const SUNK_M: f64 = 1.2;
 /// What the page and the bake take of an explore hub's town that its seating does not carry: its plaza's bounds and
 /// its level, its keepers' stations, the ways its townsfolk walk and the posts they keep, its trees and bushes, its
 /// places by name, the grain its walks' flagstones run in (each indexing the layout's solids, the town's own), and the
-/// trodden earth fraying from its flagstones and its square's rim into the grass, painted on the ground.
+/// trodden earth fraying from its flagstones and its square's rim into the grass, painted on the ground; and its ride's
+/// end into its forest, where a trip sets out and comes home.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Hub {
     pub bounds: [f64; 4],
@@ -46,6 +47,7 @@ pub struct Hub {
     pub areas: Vec<NamedPlace>,
     pub grains: Vec<Grain>,
     pub verges: Vec<Way>,
+    pub forest: [f64; 2],
 }
 
 /// A drawn social node's layout on `ground` as it lies before any layout's sculpt: its town's, in a climate of `biome`,
@@ -114,6 +116,7 @@ pub fn laid(node: &Node, ground: &Ground, biome: Option<&str>) -> Layout {
         areas: social.areas,
         grains: social.grains,
         verges: town.verges,
+        forest: town.forest,
     });
     layout
 }

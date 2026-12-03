@@ -99,6 +99,10 @@ const REFUSALS: Readonly<Record<number, string>> = {
   185: 'Not while foes are near.',
   186: 'You hold the most of that piece.',
   187: 'Never held: find it first.',
+  188: 'No way there on this trip.',
+  189: 'Come closer.',
+  190: 'No forest here.',
+  191: 'The forest has changed. Only the way home is open.',
 };
 
 /** What a room's answer to an ask says: nothing for done. */

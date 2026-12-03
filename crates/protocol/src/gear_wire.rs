@@ -248,7 +248,10 @@ pub fn asked_of(ask: &messages::Ask<'_>) -> Option<Asked> {
         TAKE_LODESTONE => Asked::TakeLodestone,
         DROP_LODESTONE => Asked::DropLodestone,
         ENTER_BREACH => Asked::EnterBreach,
-        _ => return crate::field_wire::asked_of(ask.kind(), node).or_else(|| crate::passage_wire::asked_of(ask)),
+        _ => {
+            let passage_or_forest = || crate::passage_wire::asked_of(ask).or_else(|| crate::forest_wire::asked_of(ask));
+            return crate::field_wire::asked_of(ask.kind(), node).or_else(passage_or_forest);
+        }
     })
 }
 
@@ -369,6 +372,7 @@ pub fn ask_offset<'built>(builder: &mut FlatBufferBuilder<'built>, asked: &Asked
         Asked::ClaimGuild { slot } => args = messages::AskArgs { kind: CLAIM_GUILD_BOUNTY, column: *slot, ..args },
         Asked::Outpost(outpost) => args = outpost_args(*outpost, args),
         Asked::Passage(ask) => args = crate::passage_wire::ask_args(*ask, args),
+        Asked::Forest(ask) => args = crate::forest_wire::ask_args(*ask, args),
         Asked::TakeLodestone => args = messages::AskArgs { kind: TAKE_LODESTONE, ..args },
         Asked::DropLodestone => args = messages::AskArgs { kind: DROP_LODESTONE, ..args },
         Asked::EnterBreach => args = messages::AskArgs { kind: ENTER_BREACH, ..args },

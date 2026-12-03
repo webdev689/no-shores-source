@@ -52,7 +52,7 @@ test('a welcome and a snapshot the server wrote read back to the bit', async () 
   );
   rules.setCourse([]);
   let walked = rules.standing(1.5, -2.25);
-  const walk = { forward: 1, sideways: 0, yaw: 0.3, run: false, jump: false, crouch: false, mounted: false };
+  const walk = { forward: 1, sideways: 0, yaw: 0.3, run: false, jump: false, letGo: false, mounted: false };
   for (let tick = 0; tick < 30; tick++) walked = rules.step(walked, walk);
   assert.equal(snapshot.tick, 1234n);
   const read = snapshot.players.map(({ player, acknowledged, body, anim, frame, facing, standing, work }) => ({

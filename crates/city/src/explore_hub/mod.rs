@@ -17,7 +17,8 @@ use town::grown::Way;
 /// (world metres), left at the land's level and padded at the town's; its rides, floors out through the woods at the
 /// land's own height; the claim its banks close round, cut back where a ride leaves, and the wings carrying it round
 /// what stands past the cut; its section, that claim with what stands past the cut and an arm along each ride; the
-/// woods' ground; its earth paths and yards; and the trodden earth fraying from its flagstones, painted only.
+/// woods' ground; its earth paths and yards; the trodden earth fraying from its flagstones, painted only; and its
+/// ride's end into its forest, where a trip sets out and comes home.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ExploreHub {
     pub social: Social,
@@ -29,6 +30,7 @@ pub struct ExploreHub {
     pub wooded: Vec<[f64; 2]>,
     pub ways: Vec<Way>,
     pub verges: Vec<Way>,
+    pub forest: [f64; 2],
 }
 
 /// The town drawn as node `id` with its ring and spawns, laid on `ground`; None for an id with no town.

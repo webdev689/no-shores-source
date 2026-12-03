@@ -138,4 +138,11 @@ pub enum Refusal {
     FurnitureFull = 185,
     /// An Atheric the character has never held, which the Compendium cannot give back.
     NeverHeld = 186,
+    /// The forest's asks (`trek.rs`): no trip under way, or one of another hub, week or block, or back from its first
+    /// block, which leads only home; out of reach of the way asked; asked outside a block of the forest or its hub
+    /// town's way into it; asked of a block whose week has turned, but home (the room's).
+    NoTrek = 187,
+    NotAtWay = 188,
+    NotInForest = 189,
+    ForestChanged = 190,
 }

@@ -15,8 +15,8 @@ use crate::tuning::{
     STEER_REACH, parry_window,
 };
 use core::f64::consts::FRAC_PI_2;
-use movement::blocks::{ground_at, room_at};
-use movement::{Block, Body, Controls, Mode, Near, TICK_SECONDS, TUNING, Terrain, step_body, step_body_paced};
+use movement::blocks::ground_at;
+use movement::{Block, Body, Controls, Mode, Near, TICK_SECONDS, Terrain, step_body, step_body_paced};
 
 /// A falling hop this near the ground has come down: its last tick, whatever the sums' last bits.
 const LANDED: f64 = 1e-6;
@@ -81,9 +81,9 @@ pub fn step_fighter<B: Near + ?Sized>(
     let mut next = Fighter { held: now, kept: kept(fighter, input, now), statuses, ..held };
     if let Action::Dead { elapsed } = fighter.action {
         next.action = Action::Dead { elapsed: elapsed.saturating_add(1) };
-        // The dead let go of a wall or a lip they held, as a crouch does, and fall.
+        // The dead let go of a wall or a lip they held, and fall.
         let holding = matches!(fighter.body.mode, Mode::Hang | Mode::Climb);
-        let controls = Controls { crouch: holding, ..still(intent.controls) };
+        let controls = Controls { let_go: holding, ..still(intent.controls) };
         next.body = step_body(&fighter.body, &controls, around.blocks, around.terrain, TICK_SECONDS);
         return (next, None);
     }
@@ -441,8 +441,6 @@ fn dodge<B: Near + ?Sized>(next: &mut Fighter, controls: Controls, around: &Surr
         vy: toward[1] * DODGE_SPEED,
         vz: DODGE_LIFT,
         grounded: 0.0,
-        // As a crouched jump does, the hop stands the body up only where it has room.
-        crouched: body.crouched && !room_at(around.blocks, body.x, body.y, body.z, TUNING.height),
         facing,
         moving: true,
         ..body
@@ -492,10 +490,10 @@ pub const AIM_PACE: f64 = 0.5;
 
 /// Controls that hold the body still where it stands, but let it fall.
 fn still(controls: Controls) -> Controls {
-    Controls { forward: 0.0, sideways: 0.0, run: false, jump: false, crouch: false, ..controls }
+    Controls { forward: 0.0, sideways: 0.0, run: false, jump: false, let_go: false, ..controls }
 }
 
-/// Controls slowed to a share of their pace, with no running, jumping or crouching.
+/// Controls slowed to a share of their pace, with no running or jumping.
 fn slowed(controls: Controls, share: f64) -> Controls {
     Controls { forward: controls.forward * share, sideways: controls.sideways * share, ..still(controls) }
 }

@@ -22,7 +22,7 @@ const EAST: Controls = {
   yaw: Math.PI / 2,
   run: true,
   jump: false,
-  crouch: false,
+  letGo: false,
   mounted: false,
 };
 

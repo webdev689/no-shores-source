@@ -414,6 +414,7 @@ dependencies = [
  "serde_json",
  "sky",
  "sweep",
+ "wilds",
  "world",
 ]
 
@@ -599,6 +600,7 @@ dependencies = [
  "libm",
  "movement",
  "passage",
+ "reach",
  "serde",
  "serde_json",
  "world",

@@ -20,7 +20,8 @@ status: in force
 ## What it settles
 
 - The player has every move the [[Sprite Forge]] draws for it, in first and third person: walking, running,
-  crouching, jumping, climbing, hanging, shimmying, mantling, vaulting, riding, casting and fighting.
+  crouching, jumping, climbing, hanging, shimmying, mantling, vaulting, riding, casting and fighting. Replaced in part
+  by [[The Player Does Not Crouch, and C Lets Go]]: the player does not crouch.
 - The scroll wheel moves between first and third person, and the controls are DFO's.
 - Speeds, the jump and the camera use DFO's numbers as Overlook's own tuning. No Daggerfall Unity code comes over.
 - Right click swings; holding it keeps swinging.

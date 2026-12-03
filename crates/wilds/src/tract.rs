@@ -1,10 +1,12 @@
 //! A tract laid whole: its ground, a grid of heights 2 m apart over its floors and the steep wooded banks round them,
 //! ending a little past their top (a wall of the ground no body climbs, as a passage's hollow ends); its trail from its
-//! way in to its way on; where a body arrives; and its dressing (`dress`), all from its kind and its seed.
+//! way in to its way on; where a body arrives; its dressing (`dress`); and what a room takes of it (`sites`), all from
+//! its kind and its seed.
 
 use crate::dress::dress;
 use crate::forest::{Forest, TractKind};
 use crate::shape::Shape;
+use crate::sites::sites;
 use isle::Placement;
 use isle::draws::{Draws, Noise, mix};
 use isle::shape::smooth;
@@ -59,6 +61,14 @@ pub struct Tract {
     /// The way it came in by, back to the tract before or home, and the way on to the next.
     pub way_in: Door,
     pub way_on: Door,
+    /// The ring a little inside its floor's edge, which keeps its foes on the floor, and the ring round all its
+    /// ground, where a body may stand.
+    pub floor: Vec<[f64; 2]>,
+    pub section: Vec<[f64; 2]>,
+    /// Where its bands of foes stand, spread along its floor off the trail, and the other points of its floor off the
+    /// trail where what comes stands in turn: waves, nodes and pieces.
+    pub posts: Vec<[f64; 2]>,
+    pub spots: Vec<[f64; 2]>,
 }
 
 /// A tract's ground before its dressing: its shape and its banks.
@@ -133,6 +143,8 @@ impl Tract {
         let facing = bearing([0.0, 0.0], [onward[0], onward[1]]);
         let (placements, bare) = dress(&ground, &grid, forest, kind, (&way_in, &way_on, arrive), seed);
         let blocks = isle::dressing::blocks(&placements);
+        let doors = (arrive, &way_in, &way_on);
+        let sites = sites(&ground.shape, BANK_RUN_M + LIP_M, (&blocks, &bare), doors, seed);
         Tract {
             key: kind.key.clone(),
             ground: grid,
@@ -146,6 +158,10 @@ impl Tract {
             facing,
             way_in,
             way_on,
+            floor: sites.floor,
+            section: sites.section,
+            posts: sites.posts,
+            spots: sites.spots,
         }
     }
 }

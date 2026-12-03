@@ -214,7 +214,7 @@ fn walked_east(from: [f64; 2], seconds: f64) -> (Body, bool) {
         yaw: std::f64::consts::FRAC_PI_2,
         run: false,
         jump: false,
-        crouch: false,
+        let_go: false,
         mounted: false,
         boost: false,
     };
@@ -286,6 +286,8 @@ fn its_section_holds_the_town_and_its_hollow_and_the_ride_narrow_where_the_banks
         }
     }
     assert!(!inside(section, ride(reach + 10.0, 0.0)), "past the ride's end is out of the section");
+    assert!(inside(section, town.forest) && town.forest[1] == lane, "the way into the forest is on the ride, in it");
+    assert!(town.forest[0] > oak_x + reach - 15.0, "the way into the forest is at the section's end");
     let floor = town.rides.iter().find(|ride| ride[1] == ride[3]).expect("the ride is a floor of its own");
     assert!(
         floor[2] > oak_x + reach + 200.0,

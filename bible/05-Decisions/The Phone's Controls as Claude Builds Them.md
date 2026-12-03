@@ -40,7 +40,7 @@ are Claude's choices in building it, each the owner's to change; how it all work
 | Buttons held while steering | Each pressed by the finger that lands on it, never by one slid onto it, let go as it lifts or the button goes | Steering and pressing at once never drops a press |
 | The right thumb's arc | The Anima at the corner, the First Tenet beside it, the Second above-left, the drink above; 54 px buttons, a 76 px Anima | The Tenets, used most, nearest the resting thumb |
 | The top's buttons | Menu, Map, Chat, Horse and Ship (the leave held, its progress round its rim); four to a row upright, one row sideways | A phone has no other way back to its ship, or to the map |
-| Crouch, the camera's keys, the controls sheet | Not offered on a phone; a ledge's Let go and a wall's Kick off are buttons | Nothing on foot needs crouching; the camera follows by itself; nothing binds by touch |
+| The camera's keys, the controls sheet | Not offered on a phone; a ledge's Let go and a wall's Kick off are buttons | The camera follows by itself; nothing binds by touch |
 | A hold on a usable thing | Holds Use (gathers, opens), decided as the finger lands | A hold there means the thing, not a guard |
 | Using by a tap | On the prompt, or within 70 px of what it offers | A thing is small on a phone |
 | When the controls step aside | Under a window, the chat, the veil, a cutscene, and while a line of dialogue waits | The box and the windows stand where the thumbs do |

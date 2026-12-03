@@ -58,7 +58,7 @@ jobs:
             crates/room crates/room-wasm crates/sailing crates/sky crates/town crates/wilds crates/world server
             :!server/bot tools/schema.mjs tools/numbered.json content/world content/passages content/explore
             content/islands/kits.json content/testground content/gear content/arts content/modules content/dungeon
-            content/lore content/quests
+            content/lore content/quests content/lifeskills
             content/story/cast.json content/ships/ships.json content/forged client/src/game/worldData.ts
             client/src/overworld/regions.ts client/src/game/nodes.ts client/src/city/townsfolk.ts
             client/src/ruinedName.ts client/src/laidBreakable.ts client/src/player/binds.ts
@@ -81,9 +81,9 @@ jobs:
           # What the accounts' Worker is built from: its folder, the room files and the page's laws it imports, the
           # content those read, the locks and the scripts that deploy, and this workflow.
           CODE: >-
-            server/accounts server/address.ts server/arrival.ts server/keeperWords.ts server/keeping.ts
-            server/outpostHost.ts server/roomDoor.ts server/roomDoorTypes.ts server/roomExports.ts server/roomNames.ts
-            client/src/game/guild client/src/game/decor content/decor client/src/player/binds.ts
+            server/accounts server/address.ts server/arrival.ts server/forestArrival.ts server/keeperWords.ts
+            server/keeping.ts server/outpostHost.ts server/roomDoor.ts server/roomDoorTypes.ts server/roomExports.ts
+            server/roomNames.ts client/src/game/guild client/src/game/decor content/decor client/src/player/binds.ts
             client/src/overworld/regions.ts client/src/game/missions.ts content/gear/factions.json content/guilds
             content/modules/modules.json content/quests/missions.json content/world/islands.json
             content/world/regions.json package.json package-lock.json

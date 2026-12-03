@@ -2,11 +2,23 @@
 //! lines and events since it was last asked, and its clock; and each fighter by its number, as the room's rules read
 //! and set it.
 
-use crate::{Event, PlayerId, Room, Seen};
+use crate::{Event, PlayerId, Room, Shown, Standing};
 use combat::Fighter;
 use combat::Shot;
 use combat::fighter::FighterId;
 use combat::shots::Line;
+
+/// A player as the room last stepped them: their fighter, where it stands with the room's section, what their figure
+/// showed with it, the number of their last input it took, and the life skill whose act they work, if any (`gather/`).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Seen {
+    pub player: PlayerId,
+    pub fighter: Fighter,
+    pub standing: Standing,
+    pub shown: Shown,
+    pub acknowledged: u32,
+    pub work: Option<gear::skills::Skill>,
+}
 
 impl Room {
     /// Every fighter now that a blow or a shot may meet, players then foes, each in the order of their numbers: a foe
