@@ -211,8 +211,8 @@ fn past_the_dells_bank_the_ride_runs_through_level_forest_with_no_bank_beside_it
     let town = town();
     let (oak, ground) = (town.oak(), &town.node.ground);
     let lane = oak[1] + GATE_Y;
-    // Its first stretch is cut through the dell's bank; from 300 m past the gate the land either side lies as the ride.
-    for east in [GATE_X + 300.0, 800.0, 1400.0, RIDE_SECTION_M[0] - 10.0] {
+    // It leaves through a short cut in the dell's bank; from 200 m past the gate the land either side lies as the ride.
+    for east in [GATE_X + 200.0, 800.0, 1400.0, RIDE_SECTION_M[0] - 10.0] {
         let x = oak[0] + east;
         let middle = ground.height_at(x, lane);
         for across in [-35.0, -20.0, 20.0, 35.0] {
@@ -221,7 +221,7 @@ fn past_the_dells_bank_the_ride_runs_through_level_forest_with_no_bank_beside_it
         }
     }
     let woods = town.layout.plantings.iter().filter(|planting| planting.scale.is_some());
-    let lining = woods.flat_map(|planting| &planting.points).filter(|point| point[0] > oak[0] + GATE_X + 300.0).count();
+    let lining = woods.flat_map(|planting| &planting.points).filter(|point| point[0] > oak[0] + GATE_X + 200.0).count();
     assert!(lining > 100, "great trees line the ride past the bank: {lining}");
 }
 

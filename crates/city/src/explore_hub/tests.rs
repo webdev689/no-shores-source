@@ -210,6 +210,33 @@ fn its_section_holds_the_drawn_ring_and_the_ride_out_to_its_end_and_no_further()
 }
 
 #[test]
+fn its_banks_close_round_every_floor_and_fall_away_just_past_the_pathway_gate() {
+    let town = town();
+    let in_wing =
+        |at: [f64; 2]| town.wings.iter().any(|&[x1, y1, x2, y2, half]| from_segment(at, [[x1, y1], [x2, y2]]) <= half);
+    let claimed = |at: [f64; 2]| crate::life::check::inside(&town.claim, at) || in_wing(at);
+    for &[x1, y1, x2, y2, half] in &town.floors {
+        let reach = half * 0.9;
+        for along in 0..=10 {
+            let share = f64::from(along) / 10.0;
+            let [x, y] = [x1 + (x2 - x1) * share, y1 + (y2 - y1) * share];
+            for at in [[x, y], [x + reach, y], [x - reach, y], [x, y + reach], [x, y - reach]] {
+                assert!(
+                    claimed(at),
+                    "the floor [{x1:.0}, {y1:.0}, {x2:.0}, {y2:.0}] reaches out of the banks at {at:?}"
+                );
+            }
+        }
+    }
+    let [oak_x, oak_y] = oak();
+    let gate = super::gate::GATE_X;
+    for along in [gate + 20.0, 300.0, 1000.0] {
+        let at = [oak_x + along, oak_y + super::gate::GATE_Y];
+        assert!(!claimed(at), "the ride {along} m east of the oak is still within the dell's banks");
+    }
+}
+
+#[test]
 fn the_breachs_gate_stands_in_its_hollow_facing_gate_lane_on_the_floor_its_cliff_into_the_bank() {
     let town = town();
     let number = crate::modules::number_of("breach-gate").expect("the gate's module");
