@@ -5,6 +5,7 @@ import type { LandView } from '../rules/landRules.ts';
 import type { Mark, Splash } from '../ships/effects.ts';
 import { type FeelShip, FightFeel } from '../ships/fightFeel.ts';
 import { barrelMarks } from '../ships/fireBarrels.ts';
+import { ballPictures } from '../ships/shotPictures.ts';
 import { factionSide } from '../ships/dress.ts';
 import { HULL_LINES } from '../ships/hullLines.ts';
 import { hullOfCaptain, hullSails, hullWaterline, plateOverM, SLOOP_HULL } from '../ships/hulls.ts';
@@ -22,9 +23,6 @@ import { sailsAt } from './sailing.ts';
 
 /** Another player's Sloop is drawn this light: the same model as the player's own. */
 const OTHER_SHADE = 0.85;
-/** A ball is drawn this many times its size, to be seen. */
-const BALL_DRAWN = 2;
-const BALL = [0.12, 0.12, 0.12] as const;
 
 /** Where a ship the room shows is drawn in the window, its height scaled as the land is drawn. */
 function placeOf(vessel: FleetVessel, view: LandView, shown: number): ShipPlace {
@@ -97,7 +95,7 @@ export class FleetScene {
     return this.feel.frame({
       events: this.play.takeEvents(),
       ships: this.feelShips(),
-      balls: this.play.balls(now).map(([x = 0, y = 0, z = 0, radius = 0]) => [x, y, z, radius] as const),
+      balls: this.play.balls(now),
       now,
       seconds,
       windBearing: this.windBearing,
@@ -185,8 +183,10 @@ export class FleetScene {
         }),
       ),
     );
-    for (const [x, y, z, radius] of this.play.balls(now))
-      marks.push({ x: x - view.leftM, y: y - view.topM, z: z * shown, radius: radius * BALL_DRAWN, colour: BALL });
+    for (const ball of this.play.balls(now)) {
+      const [x, y, z] = ball.at;
+      marks.push(...ballPictures(ball, [x - view.leftM, y - view.topM, z * shown], camera.eye, 1, shown));
+    }
     marks.push(...barrelMarks(this.play.session.barrels(), view, shown, now, null));
     this.marks.drawInto(pass, marks, camera);
   }

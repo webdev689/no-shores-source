@@ -14,7 +14,6 @@ import { youAtHelm } from './helm.ts';
 import { SKY_NOW } from '../../sky/skyDriver.ts';
 import type { Hearing } from '../audio/music/directorLaw.ts';
 import { hearSea, heardSky } from '../audio/music/hearing.ts';
-import { STORY_FIGHT_GAIN } from './fightSound.ts';
 import { fought, sung } from './music.ts';
 import type { ShipCrew } from '../../ships/shipCrew.ts';
 import type { Founder, Sailed, ShipDraw } from './sailing.ts';
@@ -272,7 +271,7 @@ export class Battle implements Beat {
         },
       ],
       land: false,
-      heard: { at: 'sea', deck: false, sailing: true, fight: { ...fight.fightHeard, gain: STORY_FIGHT_GAIN } },
+      heard: { at: 'sea', deck: false, sailing: true },
       focus: [brig.x, brig.y],
     };
   }

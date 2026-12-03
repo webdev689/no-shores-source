@@ -212,6 +212,13 @@ pub fn loaded(gun: &Gun, shot: Shot) -> Gun {
     }
 }
 
+/// The ball's own radius from a gun loaded with `shot` (`loaded`'s), its load's sweep taken off: the iron that flies,
+/// which is drawn, where the radius it strikes by is wider.
+#[must_use]
+pub fn bore_m(gun: &Gun, shot: Shot) -> f64 {
+    gun.radius_m - (load(shot).sweep - load(Shot::Round).sweep).max(0.0)
+}
+
 /// The chance a ball of `shot` into a hull sets it alight.
 #[must_use]
 pub fn fire_chance(shot: Shot) -> f64 {

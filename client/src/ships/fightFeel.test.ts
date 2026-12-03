@@ -5,6 +5,11 @@ import { type FeelEvent, type FeelShip, FightFeel, frameOf } from './fightFeel.t
 import { hullSails } from './hulls.ts';
 import { KICKS } from './shake.ts';
 import { SailRig } from './sails.ts';
+import type { Aloft } from '../rules/fightRules.ts';
+
+/** Balls of round shot aloft (where, world metres, and radius), as the fight's view gives them. */
+const flying = (balls: readonly (readonly [number, number, number, number])[]): Aloft[] =>
+  balls.map(([x, y, z, radius]) => ({ at: [x, y, z], radius, shot: 'round', flown: 0, launch: [0, 0, 0] }));
 
 const here = (point: readonly [number, number, number]) => [point[0], point[1], point[2]] as const;
 
@@ -80,6 +85,48 @@ test('a ball through its rig holes the sail it passed, or splinters the spar whe
     1,
     'far over its canvas a ball only splinters its spars',
   );
+});
+
+test('chain shot through a sail tears twice the scraps and cracks a spar; heated shot leaves an ember', () => {
+  const torn = (shot: 'round' | 'chain' | 'heated') => {
+    const ships = new Map([[1, brig()]]);
+    const feel = new FightFeel(3);
+    const rig = ships.get(1)?.rig as SailRig;
+    const canvas = rig.canvas()[2] ?? new Float32Array(3);
+    const middle = (3 * 8 + 4) * 3;
+    const through: [number, number, number] = [canvas[middle] ?? 0, canvas[middle + 1] ?? 0, canvas[middle + 2] ?? 0];
+    frame(feel, ships, [{ kind: 'hit', ship: 1, at: through, part: 'rig', shot }], 0);
+    assert.equal(rig.harm.holes[2]?.size, 1, `${shot} holes it`);
+    const marks = feel.marks(0.05);
+    const scraps = marks.filter((mark) => !mark.blend && mark.colour[0] > 0.75).length;
+    const spars = marks.filter((mark) => !mark.blend && mark.colour[0] < 0.4).length;
+    return { scraps, spars, embers: marks.filter((mark) => mark.blend === 'glow').length };
+  };
+  assert.deepEqual(torn('round'), { scraps: 9, spars: 0, embers: 0 });
+  assert.deepEqual(torn('chain'), { scraps: 18, spars: 12, embers: 0 });
+  assert.deepEqual(torn('heated'), { scraps: 9, spars: 0, embers: 1 });
+});
+
+test("a load's fall in the water is its own, sized by the ball that fell there, which is down by then", () => {
+  const fell = (shot: 'round' | 'grape', radius = 0.07) => {
+    const feel = new FightFeel(5);
+    const balls: Aloft[] = [{ at: [20, 30, 1], radius, shot, flown: 2, launch: [0, 50, 0] }];
+    feel.frame({ events: [], ships: new Map(), balls, now: 0, seconds: 0.1, windBearing: 0, toWindow: here });
+    const [stir] = feel.frame({
+      events: [{ kind: 'splash', at: [20, 30], shot }],
+      ships: new Map(),
+      balls: [],
+      now: 0.1,
+      seconds: 0.1,
+      windBearing: 0,
+      toWindow: here,
+    });
+    return { stir, rings: feel.marks(0.3).filter((mark) => mark.flat).length };
+  };
+  assert.deepEqual([fell('round').stir?.radiusM, fell('round').rings], [1.2, 1], "round shot's one splash");
+  assert.equal(fell('round', 0.2).stir?.radiusM, 2, 'a heavy ball, aloft the frame before it fell, splashes big');
+  assert.equal(fell('grape').rings, 6, "grape's spatter");
+  assert.equal(fell('grape', 0.2).rings, 6, 'grapeshot spatters whatever its balls');
 });
 
 test('its hurts in the view hole its canvas, strike its colours and sink it before any event says so', () => {
@@ -285,7 +332,7 @@ test('a ball going by it close whistles once, where it passed; its own going out
   const feel = new FightFeel(6);
   const ships = new Map([[0, own()]]);
   const step = (balls: [number, number, number, number][], now: number) =>
-    feel.frame({ events: [], ships, balls, now, seconds: 0.1, windBearing: 0, toWindow: here });
+    feel.frame({ events: [], ships, balls: flying(balls), now, seconds: 0.1, windBearing: 0, toWindow: here });
   step([[30, 0, 3, 0.07]], 0);
   step([[12, 0, 3, 0.07]], 0.1);
   step([[6, 0, 3, 0.07]], 0.2);
@@ -384,7 +431,7 @@ test("its own next gun's ball, fired beside one already out, never whistles", ()
   const feel = new FightFeel(10);
   const ships = new Map([[0, own()]]);
   const step = (balls: [number, number, number, number][], now: number) =>
-    feel.frame({ events: [], ships, balls, now, seconds: 0.1, windBearing: 0, toWindow: here });
+    feel.frame({ events: [], ships, balls: flying(balls), now, seconds: 0.1, windBearing: 0, toWindow: here });
   step([[12, 0, 3, 0.07]], 0);
   step(
     [
@@ -417,7 +464,7 @@ test("its volley's tally is told within four seconds of its last shot, though ot
     feel.frame({
       events,
       ships: new Map(),
-      balls: [[500, 500, 9, 0.07]],
+      balls: flying([[500, 500, 9, 0.07]]),
       now,
       seconds: 0.1,
       windBearing: 0,

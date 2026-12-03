@@ -52,7 +52,7 @@ import type { UsePrompt } from './usePrompt.ts';
 import { type Dressed, dressInGear, fightShown, figureWhere, figuresEye, otherCards } from './footFigures.ts';
 import { ownCard, strikersOf } from './footFigures.ts';
 import type { FootAsk, FootContext, FootFight, FootFrame, Heard, Held, Opened, Uses } from './footPlace.ts';
-import { closedIfThrown } from './footPlace.ts';
+import { closedIfThrown, laidOf } from './footPlace.ts';
 import { type OutpostHere, outpostAt } from './guild/outpostHere.ts';
 import { type InBreach, bearing } from './breachView.ts';
 import { FollowCamera, fallPlayed, followable, livingAmong } from '../player/followCamera.ts';
@@ -473,6 +473,7 @@ export class Foot {
       boxesTaken: gearHeard?.boxesTaken ?? null,
       heard: [...shownPublic.sounds, ...found.sounds, ...hurt],
       riders,
+      laid: laidOf(this.context.laidIn?.() ?? null),
     });
     const playerFall = { id: fight.player, feet, tumbling: !!walker.fall?.tumbling };
     const heard = { ...playerFall, lying: walker.fall?.tumbling === false };

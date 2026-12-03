@@ -55,13 +55,15 @@ pub struct Target {
 }
 
 /// What became of a ball: it left its gun, struck a ship, fell into the water or onto the ground, or flew out of
-/// reckoning. Ships are named by their numbers.
+/// reckoning. Ships are named by their numbers; a ball leaving its gun, striking or falling in the water says its
+/// load, which the browser draws it by.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum ShotEvent {
     Muzzle {
         shooter: ShipId,
         point: [f64; 3],
         launch: [f64; 3],
+        shot: Shot,
     },
     /// A ball struck it; on its canvas, `sail` is the sail whose box it entered. On its hull, `rigged` is whether
     /// that ball tore its canvas on the way: one ball, struck twice.
@@ -79,6 +81,7 @@ pub enum ShotEvent {
     Splash {
         shooter: ShipId,
         point: [f64; 3],
+        shot: Shot,
     },
     Land {
         shooter: ShipId,
@@ -202,7 +205,7 @@ fn fly_piece(
         (_, Some((share, true))) => {
             let mut point = between(start, end, share);
             point[2] = floor_at(waters, point, time).0;
-            events.push(ShotEvent::Splash { shooter, point });
+            events.push(ShotEvent::Splash { shooter, point, shot: ball.shot });
         }
         (_, Some((share, false))) => events.push(ShotEvent::Land { shooter, point: between(start, end, share) }),
         (_, None) => {}
@@ -226,7 +229,8 @@ pub fn step_balls(
         }
         if !ball.fired {
             ball.fired = true;
-            events.push(ShotEvent::Muzzle { shooter: ball.shooter, point: ball.start, launch: ball.launch });
+            let (shooter, point, launch, shot) = (ball.shooter, ball.start, ball.launch, ball.shot);
+            events.push(ShotEvent::Muzzle { shooter, point, launch, shot });
         }
         let age = clock - ball.born;
         if age > BALL_LIFE_S {

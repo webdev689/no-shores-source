@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { mock, test } from 'node:test';
 import vale from '../../../../../content/dungeon/breach-drowned-vale.json' with { type: 'json' };
+import { audioPoint } from '../../../listener.ts';
 import { SKY_NOW } from '../../../sky/skyDriver.ts';
 import type { BreachPlan } from '../../breachPlan.ts';
 import type { Landmass } from '../../landmass.ts';
@@ -413,6 +414,41 @@ test("a bed's play is a stretch from a point drawn anew, so a short rain is neve
   );
   assert.deepEqual(bedPlayOf(38, 1, 10, 0, 60), { loop: false, from: 0, endsAt: 48 }, 'or from its start');
   assert.equal(bedPlayOf(38, 1, 10, 0.5, 2).endsAt, 18, 'never shorter than two fades');
+});
+
+test('silenced, it still stands the listener where the player is heard from, for the world sounds placed round it', () => {
+  const fake = fakeAudio();
+  const ambience = new Ambience(world, () => null, { random: seeded(8), audio: () => fake.audio });
+  ambience.atSea(land, [9000, 4000], ear, { sailing: true, pace: 60, deck: true }, 0.1);
+  ambience.frame(0.1);
+  const { listener } = fake.audio as unknown as { listener: Record<string, { value: number }> };
+  const placed = (point: readonly [number, number, number]) => audioPoint(fake.audio, point);
+  assert.deepEqual(
+    [listener.positionX?.value, listener.positionY?.value, listener.positionZ?.value],
+    placed([9000, 4000, 3]),
+    'on its deck, at sea',
+  );
+  assert.deepEqual(placed([9000, 4000, 0]), [0, 0, 0], 'its ship the frame the world sounds are placed in');
+  assert.equal(placesSounding(fake), 0, 'itself silent');
+});
+
+test('on a deck the player boarded it hears from their head on that deck, its ship the frame', () => {
+  const fake = fakeAudio();
+  const ambience = new Ambience(world, () => null, { random: seeded(8), audio: () => fake.audio });
+  const voyage = { sailing: false, pace: 0, deck: true, head: [9004, 4002, 4.6] as const };
+  ambience.atSea(land, [9000, 4000], { eye: [9004, 4002, 4.6], yaw: Math.PI / 2 }, voyage, 0.1);
+  ambience.frame(0.1);
+  const { listener } = fake.audio as unknown as { listener: Record<string, { value: number }> };
+  assert.deepEqual(
+    [listener.positionX?.value, listener.positionY?.value, listener.positionZ?.value],
+    [4, 4.6, 2],
+    'at their head, counted from the ship they boarded',
+  );
+  assert.deepEqual(
+    [listener.forwardX?.value, listener.forwardZ?.value].map((value) => Math.round((value ?? 0) * 1e6) / 1e6 + 0),
+    [1, 0],
+    'facing as they look there',
+  );
 });
 
 test("a Breach's gate's hollow is let go with everything when the ambience may not sound", (context) => {

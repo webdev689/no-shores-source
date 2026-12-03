@@ -25,7 +25,6 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #367 Hand-off: #335 merged
 - #368 Every dungeon gains vast climbs and crossings, hand-built rooms, sights and collapses
 - #369 Explore's forest: contained blocks without end, after Red Dead 2's Tall Trees
-- #370 Each cannonball load looks like itself, and the sea fight is heard once and from the right place
 - #371 Character screen about 1.8 s sooner, and unused code removed
 
 ## Built
@@ -152,6 +151,11 @@ yet played by hand or with other players in a deployed room.
   hand, a barrel drifting onto a ship and its fire; captains firing their bow guns and rolling barrels; the bar's
   bow and stern cells and the wheel's load; the helm lesson's hulk laid alongside at the gunnery step, sunk, and laid
   again after sailing off; the prologue's ambush and every other fight beginning within 250 m.
+- **Each load's look and the sea fight's sounds (#370)**, tested offline and never pictured or heard: grapeshot's ring
+  opening, chain shot tumbling and heated shot's glow and trail at a fight's distances on a real GPU, and each load's
+  muzzle, splash and hit; heard by ear, each fight sound once, the far roll of two ships firing together, a boarded
+  deck's fight on foot placed where it happens and the sea heard from the boarder's head there, the fight heard from
+  the ship in the raised view, and the prologue's sea fight three times as loud in the ships' sounds.
 - **From the merged pull requests**, each tested offline only (its pull request says what was built and checked):
   - #318, wildlife: a pack crossing a player's path on patrol, a pack replaced unseen, a dungeon's pack room, a Major
     scorpion's sting knocking a player down, the animals' sounds in the game.

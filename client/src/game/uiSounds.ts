@@ -109,6 +109,9 @@ export function worldOutput(): { readonly audio: AudioContext; readonly out: Aud
   return { audio: context, out: world };
 }
 
+/** The page's audio whatever its volumes, once woken: its one listener stands where the world is heard from. */
+export const pageAudio = (): AudioContext | null => context;
+
 /** The master volume over every sound, 0 to 1. */
 export const masterVolume = (): number => volumeOf(ALL_KEY, ALL_FIRST);
 
