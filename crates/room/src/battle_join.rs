@@ -18,11 +18,15 @@ impl SeaFight {
     pub(super) fn close_in(&mut self, id: ShipId, coasts: &[Coast], time: f64) {
         let Some(coming) = self.fight.vessel(id) else { return };
         let (from, flag) = ([coming.ship.x, coming.ship.y], coming.flag());
-        let foes =
-            self.fight.ships.iter().filter(|(other, vessel)| **other != id && vessel.in_fight() && vessel.flag() != flag);
+        let foes = self
+            .fight
+            .ships
+            .iter()
+            .filter(|(other, vessel)| **other != id && vessel.in_fight() && vessel.flag() != flag);
         let apart = |at: [f64; 2]| libm::hypot(at[0] - from[0], at[1] - from[1]);
-        let nearest =
-            foes.map(|(_, vessel)| [vessel.ship.x, vessel.ship.y]).min_by(|one, other| apart(*one).total_cmp(&apart(*other)));
+        let nearest = foes
+            .map(|(_, vessel)| [vessel.ship.x, vessel.ship.y])
+            .min_by(|one, other| apart(*one).total_cmp(&apart(*other)));
         let Some(to) = nearest else { return };
         let waters = CoastWaters { coasts, swell: &self.swell };
         self.fight.bring_in(id, to, &waters, time);

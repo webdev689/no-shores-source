@@ -574,21 +574,15 @@ mod ram;
 mod step;
 
 #[cfg(test)]
-#[path = "fight_tests.rs"]
-mod tests;
-#[cfg(test)]
 #[path = "fight_fleet_tests.rs"]
 mod fleet_tests;
 #[cfg(test)]
 #[path = "fight_ram_tests.rs"]
 mod ram_tests;
+#[cfg(test)]
+#[path = "fight_tests.rs"]
+mod tests;
 
-#[cfg(test)]
-#[path = "fight_factions_tests.rs"]
-mod faction_tests;
-#[cfg(test)]
-#[path = "fight_night_tests.rs"]
-mod night_tests;
 #[cfg(test)]
 #[path = "fight_ambush_tests.rs"]
 mod ambush_tests;
@@ -598,3 +592,9 @@ mod class_tests;
 #[cfg(test)]
 #[path = "fight_ending_tests.rs"]
 mod ending_tests;
+#[cfg(test)]
+#[path = "fight_factions_tests.rs"]
+mod faction_tests;
+#[cfg(test)]
+#[path = "fight_night_tests.rs"]
+mod night_tests;
