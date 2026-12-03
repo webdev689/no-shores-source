@@ -1,16 +1,17 @@
 //! What comes down, what clears and what opens in a patrol's dungeon room: a pillar a player's swing brings down
 //! kills the foes on the floor it falls on, for them, and takes a quarter of a great foe's health, harming no player;
 //! a chandelier comes down only to a shot, which stops at its ring; rubble clears and stands again; an alcove's wall
-//! waits while a player stands in it; each mends only once no body stands where it fell; and each is laid in the
-//! order the snapshot's bits name them.
+//! waits while a player stands in it; each mends only once no body stands where it fell; each is laid in the order
+//! the snapshot's bits name them; and an Art reaches them only along a clear line, a chandelier never.
 
 use crate::dungeon_ground::DungeonGround;
 use crate::dungeon_ground::breakables::{Breaks, Kind};
 use crate::judging::{EventKind, How};
 use crate::{Floor, PlayerId, Room};
-use combat::Happening;
 use combat::fighter::FighterId;
 use combat::sight::{bearing, clear_line};
+use combat::tuning::CHEST;
+use combat::{Happening, Status};
 use dungeon::{CELL_M, Collapse, Dungeon, Falls};
 use movement::{TUNING, Terrain};
 
@@ -387,4 +388,125 @@ fn only_a_wooden_piece_a_pot_and_a_barrel_pay_as_they_break_and_each_kind_keeps_
     assert_eq!(all.map(|kind| kind as u8), [0, 1, 2, 3, 4, 5, 6, 7, 8]);
     let falls = [Falls::Pillar, Falls::Chandelier, Falls::Masonry, Falls::Scaffold].map(Kind::falls);
     assert_eq!(falls, [Pillar, Chandelier, Masonry, Scaffold]);
+}
+
+/// Whether a line runs clear from the chest of feet at `spot` to just short of a box's nearest face, as a swing's does.
+fn clear_to(room: &Room, spot: [f64; 3], at: &[f64; 6]) -> bool {
+    let foot = [spot[0].clamp(at[0], at[2]), spot[1].clamp(at[1], at[3])];
+    let across = libm::hypot(foot[0] - spot[0], foot[1] - spot[1]);
+    let short = (across - 0.05).max(0.0) / across.max(1e-9);
+    let end = [spot[0] + (foot[0] - spot[0]) * short, spot[1] + (foot[1] - spot[1]) * short, at[4] + CHEST];
+    clear_line(&room.blocks, &room.floor, [spot[0], spot[1], spot[2] + CHEST], end)
+}
+
+/// The feet at each open cell's middle on a box's floor within `radius` of it across and 0.3 m or more off it, with
+/// whether a line runs clear from there to it.
+fn spots_round(room: &Room, laid: &Dungeon, at: &[f64; 6], radius: f64) -> Vec<([f64; 3], bool)> {
+    let [x, y, floor] = middle(at);
+    let reach = (radius / CELL_M).ceil() as i64 + 1;
+    let mut spots = Vec::new();
+    for (dx, dy) in (-reach..=reach).flat_map(|dx| (-reach..=reach).map(move |dy| (dx, dy))) {
+        let (column, row) = ((x / CELL_M).floor() as i64 + dx, (y / CELL_M).floor() as i64 + dy);
+        if column < 0 || row < 0 || column >= laid.columns as i64 || row >= laid.rows as i64 {
+            continue;
+        }
+        let cell = laid.cell_at([(column as f64 + 0.5) * CELL_M, (row as f64 + 0.5) * CELL_M, floor + 0.1]);
+        let spot = laid.standing_point(cell);
+        let open = matches!(laid.cells[cell], dungeon::Cell::Room(_) | dungeon::Cell::Corridor);
+        let across = libm::hypot(spot[0] - spot[0].clamp(at[0], at[2]), spot[1] - spot[1].clamp(at[1], at[3]));
+        if open && (spot[2] - floor).abs() < 0.1 && (0.3..radius - 0.2).contains(&across) {
+            spots.push((spot, clear_to(room, spot, at)));
+        }
+    }
+    spots
+}
+
+/// Stands again every breakable that broke.
+fn mend(room: &mut Room) {
+    let list = &mut room.finds.breakables.list;
+    let down: Vec<usize> = (0..list.len()).filter(|&number| !list[number].standing).collect();
+    for &number in &down {
+        list[number].standing = true;
+    }
+    room.set_breakables_down(&down, false);
+}
+
+#[test]
+fn an_art_reaches_rubble_an_alcoves_wall_or_what_comes_down_only_along_a_clear_line_and_a_pot_as_ever() {
+    // An Art as far-reaching as Arc Lash, cast all round feet near what it may break.
+    let radius = 7.0;
+    let cast = |room: &mut Room, player: PlayerId, spot: [f64; 3], number: usize| {
+        room.break_near(player, spot, (radius, crate::spells::SPELL_HEIGHT), None);
+        let standing = room.finds.breakables.list[number].standing;
+        mend(room);
+        standing
+    };
+    // Each piece behind rock from one spot and in the clear from another, and each pot behind rock.
+    let (mut through, mut pots) = (0, 0);
+    for (patrol, number, laid) in patrol_dungeons().take(12) {
+        let (mut room, player) = room_of(patrol, number);
+        let (list, hidden) = (room.finds.breakables.list.clone(), room.finds.breakables.hidden);
+        for (nth, each) in list.iter().enumerate() {
+            let added = match each.kind {
+                Kind::Rubble | Kind::Pillar | Kind::Masonry | Kind::Scaffold => true,
+                Kind::Wall => each.behind != hidden,
+                _ => false,
+            };
+            let spots = spots_round(&room, &laid, &each.at, radius);
+            let Some(&(behind, _)) = spots.iter().find(|(_, clear)| !clear) else { continue };
+            let open = spots.iter().find(|(_, clear)| *clear).map(|&(spot, _)| spot);
+            if each.kind.smashes() {
+                assert!(!cast(&mut room, player, behind, nth), "{patrol} {number}: a pot breaks as ever");
+                pots += 1;
+            } else if let Some(open) = open.filter(|_| added) {
+                assert!(cast(&mut room, player, behind, nth), "{patrol} {number}: {:?} stands behind rock", each.kind);
+                assert!(!cast(&mut room, player, open, nth), "{patrol} {number}: {:?} breaks in the clear", each.kind);
+                through += 1;
+            }
+        }
+    }
+    assert!(through > 5 && pots > 5, "{through} pieces behind rock, {pots} pots");
+}
+
+#[test]
+fn no_art_reaches_a_chandelier_not_even_one_cast_from_a_leap_under_its_ring() {
+    let found = patrol_dungeons().find_map(|(patrol, number, laid)| {
+        let ring = laid.collapses.iter().find(|collapse| collapse.falls == Falls::Chandelier).copied()?;
+        Some((room_of(patrol, number), ring))
+    });
+    let ((mut room, player), ring) = found.expect("a chandelier");
+    let number = fallen(&room, &ring);
+    let [x, y, floor] = middle(&ring.crushed);
+    // A Dawnflare cast on taking off, 0.45 m up, straight under the ring: it flies at the caster's chest.
+    room.break_near(player, [x, y, floor + 0.45 + CHEST], (3.0, crate::spells::SPELL_HEIGHT), None);
+    assert!(room.finds.breakables.list[number].standing, "out of an Art's reach");
+}
+
+#[test]
+fn a_crush_takes_a_quarter_of_a_great_foes_health_whatever_statuses_it_or_its_crusher_carry() {
+    let found = patrol_dungeons().find_map(|(patrol, number, laid)| {
+        let pillar = laid.collapses.iter().find(|collapse| collapse.falls == Falls::Pillar).copied()?;
+        let (room, player) = room_of(patrol, number);
+        let spot = beside(&room, &pillar.struck, &pillar.crushed)?;
+        Some((room, player, pillar, spot))
+    });
+    let (mut room, player, pillar, (spot, face)) = found.expect("a pillar a player can reach");
+    let great = *room.foes.iter().find(|(_, foe)| foe.brain.rank >= ::foes::Rank::Miniboss).expect("the Reeve").0;
+    let [fall_x, fall_y] = pillar.fall.expect("the way it falls").unit();
+    let [x, y, floor] = middle(&pillar.struck);
+    let far = pillar.struck[5] - floor - 0.3;
+    stand(&mut room, great, [x + fall_x * far, y + fall_y * far, floor], face);
+    room.foes.get_mut(&great).expect("in").shield = None;
+    stand(&mut room, player, spot, face);
+    // The crusher crits and is Linked; the great foe is Exposed.
+    for (who, status) in [(player, Status::Crit), (player, Status::Linked), (great, Status::Expose)] {
+        assert!(room.give(who, status, None, Some(player)));
+    }
+    room.events.clear();
+    swing(&mut room, player);
+    assert!(!room.finds.breakables.list[fallen(&room, &pillar)].standing, "brought down");
+    let reeve = room.fighter(great).expect("in");
+    assert!((reeve.health - reeve.health_max * 0.75).abs() < 1e-6, "a quarter, no more: {}", reeve.health);
+    let crush = room.events.iter().find(|event| event.how == Some(How::Crush) && event.defender == great);
+    assert!(!crush.expect("told").crit, "no crit");
 }

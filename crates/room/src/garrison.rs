@@ -459,10 +459,11 @@ impl Room {
     }
 
     /// Stands every foe of a post's group at its place, idle, facing as it was posted, leashed to it, at its level
-    /// raised by the seas and with its shield whole, if it has one.
+    /// raised by the seas and with its shield whole, if it has one; a great space's landings past it are given up.
     pub(crate) fn stand_post(&mut self, post: usize) {
         let standing = (0..self.garrison[post].members.len()).filter_map(|nth| self.stand_member(post, nth)).collect();
         self.renew_post(post, standing);
+        self.give_up_landings(post);
     }
 
     /// A post's group as it stands anew, `standing`: led afresh, unbroken, not defending, its beat begun again.

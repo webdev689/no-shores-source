@@ -103,8 +103,9 @@ impl Room {
     }
 
     /// One foe under a collapse: a blow of the player's that kills it, or takes a quarter of a great foe's whole
-    /// health, judged as a spell's blow is, so no weapon's perk or guard touches it, and settled as theirs. It is
-    /// weighed as harmful ground is, so a foe a Tempest holds aloft takes it whole.
+    /// health, judged as a spell's blow is, so no weapon's perk or guard touches it, and settled as theirs. No status
+    /// weighs it (`settle_as`): a great foe loses its quarter whatever it or its crusher carries, and a foe a Tempest
+    /// holds aloft takes it whole.
     fn crush_foe(&mut self, by: FighterId, foe: FighterId, crushed: [f64; 6]) {
         let Some(found) = self.foes.get(&foe) else { return };
         let then = found.fighter;

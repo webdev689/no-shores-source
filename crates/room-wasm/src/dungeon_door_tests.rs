@@ -467,6 +467,16 @@ fn the_worms_throat_reads_as_the_layout_its_run_plays_and_its_run_opens_at_elite
     );
     let native = room::throat_laid("saltworm-warrens").unwrap();
     assert_eq!(laid["cells"].as_array().unwrap().len(), native.cells.len(), "laid as its room lays it");
+    // What a hit breaks there, as its room stands it, the collapses last.
+    let ground = room::dungeon_ground::DungeonGround::of_room(&native, &[]).unwrap();
+    let breakables = laid["breakables"].as_array().expect("what a hit breaks");
+    assert_eq!(breakables.len(), ground.breakables().count());
+    assert!(!native.collapses.is_empty(), "something comes down in the Throat");
+    let falls = &breakables[breakables.len() - native.collapses.len()..];
+    for (nth, (read, collapse)) in falls.iter().zip(&native.collapses).enumerate() {
+        let kind = room::dungeon_ground::breakables::Kind::falls(collapse.falls) as u8;
+        assert_eq!(*read, serde_json::json!([kind, collapse.struck, nth]), "its breakable");
+    }
     let named = dungeon_json(br#"{"throat":"saltworm-warrens","name":"The Worm's Throat","nameOnly":true}"#);
     assert_eq!(named, r#"{"name":"The Worm's Throat"}"#);
     assert_eq!(dungeon_json(br#"{"throat":"nowhere","name":""}"#), "null", "no such place");
@@ -474,4 +484,6 @@ fn the_worms_throat_reads_as_the_layout_its_run_plays_and_its_run_opens_at_elite
     assert!(!crate::run_door::open_run(run(0).as_bytes(), b""), "never at Normal");
     assert!(crate::run_door::open_run(run(1).as_bytes(), b""), "at Elite");
     assert!(crate::on_land(|room| room.throat().is_some()).unwrap(), "the Throat's run");
+    let bits = crate::on_land(|room| room.broken_bits().len()).unwrap();
+    assert_eq!(bits, breakables.len().div_ceil(8), "its room sends a bit for each, as the page numbers them");
 }

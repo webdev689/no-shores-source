@@ -9,6 +9,7 @@ import { meshBuilder, type MeshBuilder } from '../models/model.ts';
 import { BREAKABLE, CRUMBLE_S } from './dungeonBreakables.ts';
 import type { Cc0 } from './dungeonCc0.ts';
 import { cellAt, comingMesh, RUBBLE } from './dungeonCollapses.ts';
+import { worksCrossing } from './dungeonCrossings.ts';
 import { muralMesh, statueMesh } from './dungeonDress.ts';
 import { grandeurMesh } from './dungeonGrandeur.ts';
 import { askLayout, type Box, type DungeonLayout, ROCK, type StyleKey } from './dungeonLayout.ts';
@@ -85,7 +86,8 @@ const boundsOf = (points: readonly Point[]): Box => [
 /** Each collapse and rubble of a dungeon as drawn `seconds` after it broke (null standing). */
 const breaking = (layout: DungeonLayout, seconds: number | null) =>
   (layout.breakables ?? []).flatMap(([kind, solid, prop], index) => {
-    if (kind < RUBBLE) return [];
+    // A Crossing's levers, wheel and flood wear no pick (`dungeonCrossings.ts` draws them).
+    if (kind < RUBBLE || worksCrossing(kind)) return [];
     const fallen = seconds === null ? null : Math.min(1, seconds / CRUMBLE_S);
     return [{ kind, solid: solid as Box, index, fallen, ...(kind > RUBBLE ? { prop } : {}) }];
   });

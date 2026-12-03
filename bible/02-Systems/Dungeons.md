@@ -609,17 +609,18 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   of that Warrens run's company. Its way is laid as a mission's is,
   `Dungeon::forge_linear` on the lane `throat:<place>`, three blocks of the Mines of a storey each, its rooms named the
   Old Bore and its last the Den; its foes stand at the week's Elite level and drop nothing, and it is gated as the
-  week's Elite Dungeon is. Its clock begins with its first player it plays (a joiner its host has yet to let in starts
-  nothing) and runs six minutes whatever happens, sent as an Elite Dungeon's Fury's countdown with no seals (none once
-  the worm falls), which the page's banner reads as m:ss, red in its last minute. Every 25 seconds a wave of the
-  Warrens' own foe table comes down it, one for each living player (two to four), standing seven cells of its way ahead
-  of the foremost player (behind them in the den) and hunting the nearest; no more than ten of them stand at once. The
-  Old Saltworm stands in the den, the end room, as a living player comes into it ([[Enemies]], type 54), as a post of
-  its own so the cache by it opens with its portal home as it falls, paying nothing. Downed before the clock runs out,
-  Saltfang lies at its jaw for each player there who has not had it, from level 22: taken, left lying or left behind,
-  the quest is finished and Saltfang kept (`Dropped::Quest`, `finish_quest`). The clock run out, the run is lost: every
-  player in it, and any who comes after, is told Wiped and sent back to the Warrens, nothing more stands, and a new
-  Warrens run stands its wall again.
+  week's Elite Dungeon is. What a hit breaks in it, its pots, its alcoves' walls, its rubble and what comes down, is
+  laid and known as in every dungeon (`Breakables::of_dungeon`). Its clock begins with its first player it plays (a
+  joiner its host has yet to let in starts nothing) and runs six minutes whatever happens, sent as an Elite Dungeon's
+  Fury's countdown with no seals (none once the worm falls), which the page's banner reads as m:ss, red in its last
+  minute. Every 25 seconds a wave of the Warrens' own foe table comes down it, one for each living player (two to four),
+  standing seven cells of its way ahead of the foremost player (behind them in the den) and hunting the nearest; no more
+  than ten of them stand at once. The Old Saltworm stands in the den, the end room, as a living player comes into it
+  ([[Enemies]], type 54), as a post of its own so the cache by it opens with its portal home as it falls, paying
+  nothing. Downed before the clock runs out, Saltfang lies at its jaw for each player there who has not had it, from
+  level 22: taken, left lying or left behind, the quest is finished and Saltfang kept (`Dropped::Quest`,
+  `finish_quest`). The clock run out, the run is lost: every player in it, and any who comes after, is told Wiped and
+  sent back to the Warrens, nothing more stands, and a new Warrens run stands its wall again.
 
 - **An Elite Dungeon's room** lays its dungeon from its place (`elite_laid`: the seed `elite:<place>` and the style
   `gear::activities` names) in four or five blocks with its seals' arenas (`forge_elite`), its Boss alone on the end
@@ -640,7 +641,9 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   not stand again while anyone is in the room; in a shared dungeon it stands again as any group does, and the checkpoint
   falls back to the one won before it. A great space lays one at each of its two landings, facing into the space at the
   way in and out of it at the way out, won once a living player stands on the ground within half a cell of it
-  (`Won::Landing`), so a missed leap costs the space, not the run.
+  (`Won::Landing`), so a missed leap costs the space, not the run. A band standing again, in a shared dungeon or at an
+  Abyss wipe, gives up every landing won farther along than its room's checkpoint (`give_up_landings`), so no fallen
+  player stands past a band that stands again before them.
 - **A fall over a great space** of 6 m or more kills, as in Overlook: each space's block, inside its rim, is a fall
   zone of the section (`fall_zones`, [[Reach]]); the room judges it, and the page stands on the ledges as the room
   does.
@@ -747,14 +750,18 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
 - **The alcoves' walls and the rubble** (`dungeon_ground.rs`): solids of the ground as the hidden vault's walls are, so
   the navmesh is baked with them standing, and after the pots on the wire, so the pots' bits keep their numbers. Any
   player's hit breaks one as it breaks a hidden wall; an alcove's stands again as the hidden vault's do, waiting while a
-  living player stands in the alcove, and the rubble while a living body stands in its cell.
+  living player stands in the alcove, and the rubble while a living body stands in its cell. An Art breaks one only
+  along a clear line (`clear_line`, as a swing's) from chest height over where it acts to the point a swing would aim
+  at, so none breaks behind rock; a pot, a wooden piece and the hidden vault's walls need none.
 - **What comes down** (`dungeon_collapses.rs`), after the rubble on the wire: a pillar's own solid, or a leaning wall's
   or a scaffold's box, stands in the ground while it does; a chandelier hangs clear of every body, out of a swing's and
-  an Art's reach, and a shot, a ball or a bolt brings it down, stopped where it meets the ring. Any player's hit that
-  reaches one brings it down: every foe standing on its crushed floor is killed by that player, judged as a spell's
-  blow, its spoils as any kill's, but a Miniboss, a Boss or the room's end foe, which loses a quarter of its whole
-  health; every wooden piece, pot and barrel there is smashed by them; no player is ever harmed. It stands again with
-  the walls, waiting while a living body stands in its box or on the floor it crushed.
+  an Art's reach (`break_near` passes it by, by its kind), and a shot, a ball or a bolt brings it down, stopped where
+  it meets the ring. Any player's hit that reaches one, an Art's along a clear line as the rubble's, brings it down:
+  every foe standing on its crushed floor is killed by that player, judged as a spell's blow, its spoils as any kill's,
+  but a Miniboss, a Boss or the room's end foe, which loses exactly a quarter of its whole health, no status of its own
+  or of its crusher's weighing it and no crit; every wooden piece, pot and barrel there is smashed by them; no player
+  is ever harmed. It stands again with the walls, waiting while a living body stands in its box or on the floor it
+  crushed.
 - **A Crossing's levers, wheel and flood** (`dungeon_crossings.rs`), after what comes down on the wire, each naming
   its space: each drawbridge's levers in the order its sections are crossed, each flood's wheel and then the flood
   itself; none a solid, and each still standing to be seen once worked. Any player's hit that would break a wall
@@ -1268,6 +1275,8 @@ as standing none (`readDungeon`).
   cell to nothing (`combat/breakDust.ts`); a wall's stones lie as low irregular rubble. The camera keeps short of a
   standing wall, prop, pot, urn, barrel, rubble, pillar, leaning wall or scaffold, and the crosshair stops on one; once
   broken, both pass (`seenBlocks`, `seenBreakables`, the foot's `seenCourse`). A chandelier is never in their way.
+  What stands or lies still is built once into one mesh, again only as a piece starts or ends moving
+  (`breakablesKey`); what moves is built each frame alone, into buffers of its own written over while they hold it.
 - **The alcoves' walls** are drawn, broken and heard as the hidden vault's are.
 - **The rubble** (`dungeonCollapses.ts`): a heap of broken stone filling its corridor's cell in five courses, each
   standing back a little, the style's rock in the caverns and the mines and dressed blocks elsewhere, an ember-lit crack
@@ -1280,7 +1289,8 @@ as standing none (`readDungeon`).
   own, drops in 0.45 s, its candles out as it falls, and lies with its band buckled and its candles strewn; a leaning
   wall or a scaffold tips out from its foot and breaks into blocks or timbers at the angle that keeps them on its
   crushed floor, each falling, turning and settling there. Each raises dust as it lands (a scaffold's timber dust, the
-  rest stone's) and shakes the view a little (0.35 over 0.3 s) for an eye within 12 m on its storey; what lies stays
+  rest stone's) and shakes the view a little (0.35 over 0.3 s) for a player whose feet stand within 12 m of it on its
+  storey, wherever the camera hangs; what lies stays
   drawn, with no solid, until it stands again, and one down as the dungeon is first heard lies at once. Each is heard as
   the rock tumble.
 - **A Crossing** (`dungeonCrossings.ts`, from its space's `crossing` and its breakables): each drawbridge section a

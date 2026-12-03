@@ -10,13 +10,15 @@ import {
   BREAK_CUES,
   BREAKABLE,
   type BreakableShown,
+  breakableMoving,
   BreaksSeen,
   breakablesMesh,
   CRUMBLE_S,
 } from './dungeonBreakables.ts';
 import { dustOf, tremorAt } from './dungeonCollapses.ts';
 import { CROSSING, CROSSING_RISE_S } from './dungeonCrossings.ts';
-import { askLayout, type DungeonLayout, SIDE_STEPS, type SpaceLayout, type StyleKey } from './dungeonLayout.ts';
+import { askLayout, type DungeonLayout, SIDE_STEPS, type StyleKey } from './dungeonLayout.ts';
+import type { SpaceLayout } from './dungeonPieces.ts';
 import { COLOUR, IRON } from './dungeonMesh.ts';
 
 const roomModule = (() => {
@@ -213,6 +215,9 @@ test('a turned wheel turns over twelve seconds as its water rises with its float
   const halfway = crossing.low + (risenTop - 0.4 - crossing.low) / 2 + 0.4;
   assert.ok(Math.abs(floatsTop(half) - halfway) < NEAR, 'half risen');
   assert.ok(water(half).every((point) => Math.abs(point[2] - (halfway - 0.4)) < NEAR) && water(half).length > 0);
+  // Its flood moves while its wheel turns, so the view builds its water each frame with what moves, not what rests.
+  assert.ok(breakableMoving(half[flood]!, half), 'its flood rises as its wheel turns');
+  assert.ok(!breakableMoving(standing[flood]!, standing), 'and stands still before');
   const risen = seen.frame(laid, bitsOf([wheel, flood]), 1 + CROSSING_RISE_S).shown;
   assert.ok(Math.abs(floatsTop(risen) - risenTop) < NEAR, 'level with the doorways');
   // Its wheel turns as it rises: its iron lies elsewhere half turned.
