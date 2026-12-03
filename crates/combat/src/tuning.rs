@@ -2,29 +2,29 @@
 
 use crate::arms::OffHand;
 
-const DEGREES: f64 = core::f64::consts::PI / 180.0;
+pub(crate) const DEGREES: f64 = core::f64::consts::PI / 180.0;
 
-/// Stamina: the pool, how long it rests after being spent before it comes back, and how fast.
-pub const STAMINA: f64 = 100.0;
-pub const STAMINA_REST: u32 = 30;
-pub const STAMINA_PER_TICK: f64 = 45.0 / 60.0;
-/// Holding a guard, stamina comes back this much slower.
-pub const STAMINA_GUARDING: f64 = 0.4;
-
-/// A player's health and poise; a foe's are its kind's.
+/// A player's health; a foe's is its kind's.
 pub const PLAYER_HEALTH: f64 = 100.0;
-pub const PLAYER_POISE: f64 = 40.0;
-/// A player's weapon reaches this much further than its class's own; a foe's reaches its class's.
+/// A player's weapon that no loadout gives reaches this much further than its class's own (a loadout's reaches by its
+/// tier); a foe's or a companion's reaches its class's.
 pub const PLAYER_REACH: f64 = 1.1;
-/// A blow's poise is its weapon's weight times this, times its stroke's share.
-pub const POISE_PER_WEIGHT: f64 = 10.0;
+
+/// Grace, after Sekiro's Posture: what blows wear down and a rest mends. A player's whole (a foe's is its kind's).
+pub const PLAYER_GRACE: f64 = 100.0;
+/// A blow's Grace is its weapon's weight times this, times its stroke's share.
+pub const GRACE_PER_WEIGHT: f64 = 10.0;
 /// From behind (past this off the fighter's aim), a blow weighs half again.
 pub const BEHIND: f64 = 110.0 * DEGREES;
-pub const POISE_BEHIND: f64 = 1.5;
-/// Poise drains a quarter of the meter a second once nothing has filled it for this long.
-pub const POISE_REST: u32 = 120;
-/// After a poise stagger ends, no new one for this long.
-pub const POISE_IMMUNE: u32 = 180;
+pub const GRACE_BEHIND: f64 = 1.5;
+/// Grace mends once nothing has worn it for this long, this share of its whole a second; half again faster behind a
+/// raised guard, and slower as health falls, at no health this share of that pace.
+pub const GRACE_REST: u32 = 90;
+pub const GRACE_MEND: f64 = 0.25;
+pub const GRACE_GUARDING: f64 = 1.5;
+pub const GRACE_HURT: f64 = 0.5;
+/// After a fell ends, no blow wears Grace for this long.
+pub const GRACE_IMMUNE: u32 = 180;
 /// A staggered fighter takes this much more.
 pub const STAGGER_TAKEN: f64 = 1.25;
 
@@ -66,13 +66,12 @@ pub const SHIELD_ARC: f64 = 80.0 * DEGREES;
 pub const GUARD_TURN: f64 = 720.0 * DEGREES / 60.0;
 /// Moving while guarding.
 pub const GUARD_PACE: f64 = 0.45;
-/// A blocked blow's damage gets through at this share; a shield takes the guard's stamina at this share.
+/// A blocked blow's damage gets through at this share; a shield takes this share of the Grace a guard pays.
 pub const CHIP_WEAPON: f64 = 0.2;
 pub const CHIP_SHIELD: f64 = 0.05;
 pub const SHIELD_GUARD: f64 = 0.6;
-/// A guard broken by a blow it could not pay for: staggered this long, and half the blow gets through.
-pub const GUARD_BROKEN: u32 = 48;
-pub const GUARD_BROKEN_TAKEN: f64 = 0.5;
+/// A guard felled by a blow its Grace could not pay for lets this share of the blow through.
+pub const FELLED_THROUGH: f64 = 0.5;
 
 /// A parry: its deflect plays this long; the parried fighter is staggered this long, open to a riposte.
 pub const PARRY_PLAYS: u32 = 18;
@@ -80,20 +79,20 @@ pub const PARRIED: u32 = 54;
 /// A riposte strikes this much harder, and no guard stops it.
 pub const RIPOSTE_DAMAGE: f64 = 2.0;
 
-/// The dodge: what it costs, its hop (rise in m/s and speed along the ground), how long it lasts, when blows pass
-/// through it, the first stretch of that which is a perfect dodge, and when a swing may follow it.
-pub const DODGE_STAMINA: f64 = 22.0;
+/// The dodge: its hop (rise in m/s and speed along the ground), how long it lasts, when blows pass through it, the
+/// first stretch of that which is a perfect dodge, and when a swing may follow it.
 pub const DODGE_LIFT: f64 = 3.0;
 pub const DODGE_SPEED: f64 = 10.0;
 pub const DODGE_TICKS: u32 = 26;
 pub const DODGE_SAFE: (u32, u32) = (1, 18);
 pub const DODGE_PERFECT: u32 = 12;
 pub const DODGE_ATTACK: u32 = 18;
-/// A perfect dodge's counter: how long it waits for a swing, and what that swing does; and the stamina it gives back.
+/// A perfect dodge's counter: how long it waits for a swing, and what that swing does; and the share of its fighter's
+/// Grace the perfect dodge mends.
 pub const COUNTER_TICKS: u32 = 48;
 pub const COUNTER_DAMAGE: f64 = 1.5;
-pub const COUNTER_POISE: f64 = 2.0;
-pub const COUNTER_STAMINA: f64 = 15.0;
+pub const COUNTER_GRACE: f64 = 2.0;
+pub const DODGE_MEND: f64 = 0.15;
 
 /// A player struck and not guarding flinches this long, and may dodge out of it this far in.
 pub const FLINCH: u32 = 15;

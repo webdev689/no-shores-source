@@ -413,7 +413,7 @@ impl Room {
     }
 
     /// The fight's heat eases a tick; every foe thinks over the room as it stands, then steps by its intent; what each
-    /// set off lands as a player's would. A foe roaring into a new phase has its poise refilled, one walking back to
+    /// set off lands as a player's would. A foe roaring into a new phase has its Grace made whole, one walking back to
     /// its post heals, and the foes a foe calls come once every foe has stepped.
     pub(crate) fn step_foes(&mut self) {
         self.director.step();
@@ -433,8 +433,8 @@ impl Room {
             let calls = brain.take_calls();
             let Some(foe) = self.foes.get_mut(&id) else { continue };
             let mut fighter = Fighter { target, might: brain.might(), ..foe.fighter };
-            if calls.refill_poise {
-                fighter.poise = 0.0;
+            if calls.refill_grace {
+                fighter.grace = fighter.grace_max;
             }
             if calls.cleanse {
                 fighter = combat::status::cleansed(&fighter);
@@ -454,12 +454,14 @@ impl Room {
                 &Surroundings { blocks: &self.blocks, terrain: &self.floor, target_at },
             );
             foe.fighter = next;
+            // The wind-up is kept until the room's word on it, so a roar landing now is still marked as one.
+            let roars = brain.roaring();
             foe.brain = brain;
             if next.dead() {
                 self.board.forget(id);
             }
             match happening {
-                Some(Happening::Landed(telegraph)) => self.telegraph_lands(id, &next, &telegraph),
+                Some(Happening::Landed(telegraph)) => self.telegraph_lands(id, &next, &telegraph, roars),
                 other => self.happened(id, &next, other, &fighters),
             }
         }
@@ -486,8 +488,9 @@ impl Room {
 
     /// A telegraphed blow's wind-up ends: an aimed shot leaves along its line from the foe's own weapon; any other is
     /// judged at once against every foe of another side standing in its shape, and against every player of another
-    /// side near enough to stand in it, as each saw it. Found by no one, it overreaches its foe.
-    pub(crate) fn telegraph_lands(&mut self, id: FighterId, foe: &Fighter, telegraph: &Telegraph) {
+    /// side near enough to stand in it, as each saw it. Found by no one, it overreaches its foe. A `scripted` one (a
+    /// boss's roar into a phase) is a mechanic, weighed as no foe's hit is.
+    pub(crate) fn telegraph_lands(&mut self, id: FighterId, foe: &Fighter, telegraph: &Telegraph, scripted: bool) {
         if telegraph.shape == Shape::Aimed {
             self.aimed_shot(id, foe, telegraph);
             return;
@@ -509,7 +512,7 @@ impl Room {
             // As gear's power has it between a companion and a foe; between two foes, as it stands.
             let blow = self.empower(blow, defender);
             let verdict = judge(&blow, &then);
-            self.settle(&blow, how, defender, verdict, None);
+            self.settle_as(&blow, how, defender, verdict, None, scripted);
             match verdict {
                 Verdict::Dodged { perfect: dodged } => perfect |= dodged,
                 _ => found = true,
@@ -542,7 +545,7 @@ impl Room {
         for defender in near {
             let check = Check::Shape { telegraph: *telegraph, group };
             let blow = self.empower(blow, defender);
-            self.pending.push(Pending { blow, how, defender, tick: self.clock, check });
+            self.pending.push(Pending { blow, how, defender, tick: self.clock, check, scripted });
         }
     }
 

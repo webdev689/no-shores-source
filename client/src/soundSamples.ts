@@ -57,8 +57,14 @@ async function decodedMeasured(audio: BaseAudioContext, bytes: ArrayBuffer) {
   return { buffer, measured: measuredOf(channelsOf(buffer), buffer.sampleRate) };
 }
 
-/** Whether a cue is fetched as soon as the sound wakes: the short sounds of play, not the ambience or the story's. */
-export const fetchedAtWake = (id: string): boolean => !id.startsWith('amb.') && !id.startsWith('story.');
+/** The ambience's and the story's cues heard as play's own short sounds too: a common drop's chime, Grace Felled's
+ *  low blow and low health's heart. */
+const PLAYED_TOO: ReadonlySet<string> = new Set(['amb.breach.crystal', 'story.thud', 'story.heartbeat']);
+
+/** Whether a cue is fetched as soon as the sound wakes: the short sounds of play, not the ambience or the story's,
+ *  so none of play's is silent the first time it is heard. */
+export const fetchedAtWake = (id: string): boolean =>
+  PLAYED_TOO.has(id) || (!id.startsWith('amb.') && !id.startsWith('story.'));
 
 /** A sound's files: a Freesound pick's one, or each variant of one of DFO's own. */
 export const keysOf = (sound: { readonly key: string } | { readonly keys: readonly string[] }): readonly string[] =>
@@ -192,7 +198,9 @@ export class Samples {
       ? matchedLevel(measureOver(sound.measured, like.windowS), like.measured, like.most)
       : sound.measured.level;
     source.connect(gain).connect(out);
-    source.start(play.when ?? 0, play.from?.(sound.buffer.duration) ?? 0);
+    // From its sound, where its file was cut late (`Measured.onset`): heard as it is played, not a tenth of a second
+    // on.
+    source.start(play.when ?? 0, play.from?.(sound.buffer.duration) ?? sound.measured.onset ?? 0);
     return source;
   }
 
@@ -229,7 +237,10 @@ export class Samples {
     if (failedAt !== undefined && audio.currentTime - failedAt < FAILED_WAIT_S) return;
     const cues = new Set([id]);
     this.coming.set(coming, cues);
-    const first = chunk * CHUNK_BYTES;
+    // The last chunk is the file's last CHUNK_BYTES, over the chunk before it, so no short tail is ever played on its
+    // own: a bed plays one too short for its stretch looped, and a few seconds of rain repeat until the player leaves.
+    const size = this.sizes.get(file);
+    const first = Math.max(0, Math.min(chunk * CHUNK_BYTES, size === undefined ? Infinity : size - CHUNK_BYTES));
     void this.read(this.bank.base + file, [first, first + CHUNK_BYTES - 1])
       .then(async ({ bytes, total }) => {
         // Only a part of the file came: it is long, and taken a chunk at a time.

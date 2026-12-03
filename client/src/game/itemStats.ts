@@ -4,6 +4,7 @@
 // trait's gain, and beside another item's or another choice of nodes, what changes.
 
 import items from '../../../content/gear/items.json' with { type: 'json' };
+import traits from '../../../content/gear/traits.json' with { type: 'json' };
 import { type GearItem, NONE } from '../network/gearMessages.ts';
 import { KINDS, RARITIES, isWeapon, slotOf } from '../player/gear.ts';
 import type { CombatRules } from '../rules/combatRules.ts';
@@ -15,16 +16,19 @@ const FIELDS = [
   'aimed',
   'rate',
   'reach',
-  'poise',
-  'stamina',
+  'grace',
+  'hitGrace',
   'ammo',
   'flight',
   'aimPace',
   'hands',
-  'staminaBack',
-  'dodgeCost',
-  'poiseHeld',
+  'mend',
+  'dodgeMend',
+  'graceHeld',
   'healing',
+  'mitigation',
+  'range',
+  'seconds',
 ] as const;
 type Field = (typeof FIELDS)[number];
 export type ItemStats = Readonly<Record<Field, number>>;
@@ -58,14 +62,14 @@ export function statsOf(kind: number, traits: readonly string[]): ItemStats | nu
   return asked.get(key) ?? null;
 }
 
-/** The traits an item gives while worn, as the room counts them (`Item::active_traits`): an Atheric's intrinsic, at
- *  its catalogue's own rarity alone, then each trait column's chosen node, bought; with `trying`, that column's node
- *  in place of what it has chosen. */
+/** The traits an item gives while worn, as the room counts them (`Item::active_traits`): a weapon's Craft, an Atheric
+ *  module's intrinsic, then each trait column's chosen node, bought; with `trying`, that column's node in place of
+ *  what it has chosen. */
 export function givenTraits(
-  item: Pick<GearItem, 'named' | 'rarity' | 'columns' | 'chosen' | 'bought'>,
+  item: Pick<GearItem, 'kind' | 'named' | 'rarity' | 'columns' | 'chosen' | 'bought'>,
   trying: { readonly column: number; readonly node: number } | null = null,
 ): string[] {
-  const intrinsic = intrinsicIdOf(item);
+  const always = [craftIdOf(item), intrinsicIdOf(item)].filter((id) => id !== null);
   let offset = 0;
   const chosen = item.columns.flatMap((column, index) => {
     const start = offset;
@@ -75,27 +79,42 @@ export function givenTraits(
     const id = node === NONE || !bought ? undefined : column.traits[node];
     return id ? [id] : [];
   });
-  return [...(intrinsic ? [intrinsic] : []), ...chosen];
+  return [...always, ...chosen];
 }
 
-/** A named item's intrinsic, where it is of its catalogue entry's rarity: one of another rarity keeps its traits and
- *  takes none, as the room counts it. */
+/** A named item's catalogue entry, where it is of the entry's rarity: one of another rarity keeps its traits and takes
+ *  no Atheric's own, as the room counts it. */
+function entryOf(
+  item: Pick<GearItem, 'named' | 'rarity'>,
+): { readonly intrinsic?: string; readonly craft?: string } | undefined {
+  const entry: { readonly id: string; readonly rarity: string; readonly intrinsic?: string; readonly craft?: string } =
+    items.items.find((found) => found.id === item.named) ?? { id: '', rarity: '' };
+  return entry.rarity === RARITIES[item.rarity]?.name.toLowerCase() ? entry : undefined;
+}
+
+/** An Atheric module's intrinsic, at its catalogue entry's rarity alone. */
 export function intrinsicIdOf(item: Pick<GearItem, 'named' | 'rarity'>): string | null {
-  const entry: { readonly id: string; readonly rarity: string; readonly intrinsic?: string } | undefined =
-    items.items.find((found) => found.id === item.named);
-  const rarity = RARITIES[item.rarity]?.name.toLowerCase();
-  return entry?.intrinsic && entry.rarity === rarity ? entry.intrinsic : null;
+  return entryOf(item)?.intrinsic ?? null;
 }
 
-/** One number as its row shows it: its name, its value and the words for it, its bar's share (none for a count),
- *  whether less is better (a cost), and what it was against another item or choice, where one is set beside it. */
+/** A weapon's Craft, always on: an Atheric's own, at its catalogue entry's rarity, else its kind's (the gear crate's
+ *  `Catalogue::craft_of`); null for any other item. */
+export function craftIdOf(item: Pick<GearItem, 'kind' | 'named' | 'rarity'>): string | null {
+  const own = entryOf(item)?.craft;
+  const key = KINDS[item.kind];
+  const kinds = traits.traits.find((found) => found.column === 'craft' && key !== '' && found.fits === key);
+  return own ?? kinds?.id ?? null;
+}
+
+/** One number as its row shows it: its name, its value and the words for it, its bar's share (none for a count), and
+ *  what it was against another item or choice, where one is set beside it. More is better on every row: a time's value
+ *  is how quick it is, its words the seconds. */
 export interface StatRow {
   readonly label: string;
   readonly value: number;
   readonly said: string;
   readonly bar: boolean;
   readonly share: number;
-  readonly less: boolean;
   readonly from: number | null;
   readonly fromShare: number | null;
   /** The change's words, signed: "+2.1", "−0.4"; empty where nothing changes as shown. */
@@ -108,39 +127,44 @@ export interface StatSheet {
 }
 
 /** A number's row: its name, its field, the places it is shown to (a share shown in hundredths, as a percentage), its
- *  unit, whether less is better, and whether it is a count with no bar. */
+ *  unit, whether it is a count with no bar, and whether less is better (a
+ *  time: its bar and its colour go by how quick it is). */
 interface Stat {
   readonly label: string;
   readonly field: Field;
   readonly places: number;
-  readonly unit?: '/s' | ' m' | '%';
-  readonly less?: boolean;
+  readonly unit?: '/s' | ' m' | '%' | ' s';
   readonly count?: boolean;
+  readonly quicker?: boolean;
 }
 
 const MELEE: readonly Stat[] = [
   { label: 'Damage', field: 'impact', places: 1 },
-  { label: 'Speed', field: 'rate', places: 2, unit: '/s' },
+  { label: 'Speed', field: 'seconds', places: 2, unit: ' s', quicker: true },
   { label: 'Reach', field: 'reach', places: 1, unit: ' m' },
-  { label: 'Poise', field: 'poise', places: 1 },
-  { label: 'Swing cost', field: 'stamina', places: 1, less: true },
+  { label: 'Mitigation', field: 'mitigation', places: 0, unit: '%' },
+  { label: 'Grace', field: 'grace', places: 1 },
 ];
+/** What a melee blow it lands mends of its wielder's Grace, shown only where it mends some: a few points, no bar. */
+const MEND_ON_HIT: Stat = { label: 'Mend on hit', field: 'hitGrace', places: 1, count: true };
 const RANGED: readonly Stat[] = [
-  { label: 'Damage', field: 'impact', places: 1 },
-  { label: 'Aimed', field: 'aimed', places: 1 },
-  { label: 'Fire rate', field: 'rate', places: 2, unit: '/s' },
-  { label: 'Poise', field: 'poise', places: 1 },
-  { label: 'Pace aiming', field: 'aimPace', places: 0, unit: '%' },
+  { label: 'Damage', field: 'aimed', places: 1 },
+  { label: 'Range', field: 'range', places: 0, unit: ' m' },
   { label: 'Ammo', field: 'ammo', places: 0, count: true },
+  { label: 'Reload', field: 'seconds', places: 1, unit: ' s', quicker: true },
+  { label: 'Quick shot', field: 'impact', places: 1 },
+  { label: 'Grace', field: 'grace', places: 1 },
+  { label: 'Pace aiming', field: 'aimPace', places: 0, unit: '%' },
 ];
 const BODY: readonly Stat[] = [
-  { label: 'Stamina back', field: 'staminaBack', places: 1, unit: '/s' },
-  { label: 'Dodge cost', field: 'dodgeCost', places: 1, less: true },
-  { label: 'Poise held', field: 'poiseHeld', places: 1 },
+  { label: 'Grace back', field: 'mend', places: 1, unit: '/s' },
+  { label: 'Dodge mend', field: 'dodgeMend', places: 1 },
+  { label: 'Grace held', field: 'graceHeld', places: 1 },
   { label: 'Healing', field: 'healing', places: 0, unit: '%' },
 ];
-/** What a weapon's finish moves of the body while it is drawn, shown with its own rows where it moves them. */
-const DRAWN: readonly Stat[] = BODY.filter((stat) => stat.field === 'dodgeCost' || stat.field === 'poiseHeld');
+/** What a weapon moves of the body while it is drawn (its finish, Heavy Head's slower mending), shown with its own rows
+ *  where it moves them. */
+const DRAWN: readonly Stat[] = BODY.filter((stat) => stat.field !== 'healing');
 
 /** A number as its row shows it, rounded to its places (a share in hundredths, as a percentage). */
 const shown = (stat: Stat, value: number) => {
@@ -157,6 +181,12 @@ const HEADROOM = 1.3;
 const BODY_ROOM = 1.6;
 const most = new Map<string, number>();
 
+/** What a stat's bar and colour go by: its number, or for a time how quick it is (its inverse). */
+const measured = (stat: Stat, stats: ItemStats): number => {
+  const number = stats[stat.field];
+  return stat.quicker ? (number > 0 ? 1 / number : 0) : number;
+};
+
 function mostOf(loadout: number, stat: Stat): number {
   const key = `${loadout} ${stat.field}`;
   let found = most.get(key);
@@ -166,7 +196,7 @@ function mostOf(loadout: number, stat: Stat): number {
     else {
       const values = KINDS.map((_name, kind) => (isWeapon(kind) ? statsOf(kind, []) : null))
         .filter((stats) => stats?.loadout === loadout)
-        .map((stats) => stats?.[stat.field] ?? 0);
+        .map((stats) => (stats ? measured(stat, stats) : 0));
       found = Math.max(0, ...values) * HEADROOM;
     }
     most.set(key, found);
@@ -180,24 +210,25 @@ function changeOf(stat: Stat, from: number, to: number): string {
   const difference = Math.round((shown(stat, to) - shown(stat, from)) * places) / places;
   if (difference === 0) return '';
   const unit = stat.unit === '%' ? '%' : '';
-  return `${difference > 0 ? '+' : '−'}${wordsOf(stat, Math.abs(difference), unit)}`;
+  // A time's change keeps no trailing zero, so a card's value fits beside it ("0.90 s +0.3").
+  const said = stat.quicker ? String(Math.abs(difference)) : wordsOf(stat, Math.abs(difference), unit);
+  return `${difference > 0 ? '+' : '−'}${said}`;
 }
 
 /** A stat's row of `stats`, beside `compared`'s where it is set. */
 function rowOf(stat: Stat, stats: ItemStats, compared: ItemStats | null): StatRow {
   const top = mostOf(stats.loadout, stat) || 1;
-  const value = stats[stat.field];
-  const from = compared ? compared[stat.field] : null;
+  const value = measured(stat, stats);
+  const from = compared ? measured(stat, compared) : null;
   return {
     label: stat.label,
     value,
-    said: wordsOf(stat, shown(stat, value)),
+    said: wordsOf(stat, shown(stat, stats[stat.field])),
     bar: !stat.count,
     share: Math.min(1, value / top),
-    less: stat.less ?? false,
     from,
     fromShare: from === null ? null : Math.min(1, from / top),
-    change: from === null ? '' : changeOf(stat, from, value),
+    change: compared ? changeOf(stat, compared[stat.field], stats[stat.field]) : '',
   };
 }
 
@@ -224,6 +255,12 @@ export function sheetOf(
   const measures =
     stats.loadout === LOADOUT.none
       ? BODY
-      : [...(stats.loadout === LOADOUT.melee ? MELEE : RANGED), ...DRAWN.filter(moved)];
+      : [
+          ...(stats.loadout === LOADOUT.melee ? MELEE : RANGED),
+          ...(stats.loadout === LOADOUT.melee && (stats.hitGrace > 0 || (compared?.hitGrace ?? 0) > 0)
+            ? [MEND_ON_HIT]
+            : []),
+          ...DRAWN.filter(moved),
+        ];
   return { rows: measures.map((stat) => rowOf(stat, stats, compared)) };
 }

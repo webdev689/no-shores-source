@@ -31,7 +31,7 @@ than in their own place, the owner answered: "Yeah I love this"
 
 ## What it settles
 
-- **Speaking with a keeper follows the reference** ([[Interface]], "The social space's counters"; [[Speech]]).
+- **Speaking with a keeper follows the reference** ([[Counters]]; [[Speech]]).
 - **A quest is an item the player acquires from a keeper**, shown as the reference's card: its name, its kind, its
   words, its objectives ticked as they are met, a quote, and Acquire ([[Quests]]).
 - **What the player obtains is announced as the reference's notice at the foot of the screen** ([[Interface]]).

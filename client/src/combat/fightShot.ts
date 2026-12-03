@@ -19,7 +19,7 @@ import { Hud, type HudFrame } from './hud.ts';
 const PLAYER = 1;
 /** A player's parry window as the room's rules give it, so the scene's rings band it as the game's do. */
 const PARRY_WINDOW = startCombatRules(
-  await WebAssembly.compileStreaming(fetchRoomWasm(import.meta.env.BASE_URL)),
+  (await WebAssembly.instantiateStreaming(fetchRoomWasm(import.meta.env.BASE_URL), {})).instance,
 ).parryWindow(true);
 
 const body: FighterView = {
@@ -34,9 +34,8 @@ const body: FighterView = {
   arms: 0,
   health: 100,
   healthMax: 100,
-  stamina: 100,
-  poise: 0,
-  poiseMax: 35,
+  grace: 35,
+  graceMax: 35,
   target: null,
   action: { kind: 'idle' },
 };
@@ -146,11 +145,21 @@ export function fightScene(width: number, height: number, dead = false): { frame
     ...body,
     side: 'players',
     health: dead ? 0 : 22,
-    stamina: 0,
-    poise: 14,
+    grace: 20,
+    graceMax: 100,
     target: 13,
     ammo: 4,
-    statuses: { crit: 300, expose: 0, charge: 0, haste: 600, linked: 0, veiled: 0, chargeImmune: 0 },
+    statuses: {
+      crit: 300,
+      expose: 0,
+      charge: 0,
+      haste: 600,
+      linked: 0,
+      veiled: 0,
+      tempest: 0,
+      lashes: 0,
+      chargeImmune: 0,
+    },
     action: dead ? { kind: 'dead', elapsed: 60 } : { kind: 'idle' },
   };
   const foes = (struck: boolean): MarkedFoe[] => [
@@ -162,7 +171,7 @@ export function fightScene(width: number, height: number, dead = false): { frame
       3,
       ahead(10, 3.4),
       { shield: { element: 2, left: 60, most: 120 }, statuses: { expose: 400, charge: 200, chargeImmune: 0 } },
-      { health: struck ? 90 : 150, poise: 20, target: PLAYER, action: telegraph(30, 40, false) },
+      { health: struck ? 90 : 150, grace: 15, target: PLAYER, action: telegraph(30, 40, false) },
     ),
     foe(14, 'Captain Brannoc Thule', 5, ahead(24, -7), { phase: 2 }, { health: 180, healthMax: 300 }),
     foe(15, 'Deckhand', 1, ahead(-6, 3), {}, { target: PLAYER, action: telegraph(5, 40, false) }),
@@ -184,7 +193,6 @@ export function fightScene(width: number, height: number, dead = false): { frame
       player: PLAYER,
       parryWindow: PARRY_WINDOW,
       firstPerson: false,
-      pressed: true,
       lost: null,
       groundAt: null,
       crosshair: { reticle: 'bow', charge: 0.6, reach: null },

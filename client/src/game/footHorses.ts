@@ -9,6 +9,7 @@ import { bardingLayer } from '../forge/cosmetics.ts';
 import { HORSE_LAYER } from '../forge/looks.ts';
 import { ASKS, type GearAsk } from '../network/gearMessages.ts';
 import type { SeenHorse } from '../network/horseMessages.ts';
+import { animaHolds } from '../player/animaShown.ts';
 import type { CardAt, Cards } from '../player/cards.ts';
 import type { Dress } from '../player/dressing.ts';
 import { cardStand, viewOf } from '../player/figures.ts';
@@ -40,15 +41,26 @@ const EASE_HZ = 12;
 const SET_M = 6;
 /** How long a frame of a standing and a galloping horse shows, seconds: as the rider's (`playerMoves.ts`). */
 const FRAME_S = { standing: 0.25, galloping: 0.0625 } as const;
-/** The card numbers a horse alone is kept by, below every figure's. */
-const HORSE_CARDS = -3_000_000;
+/** The card numbers a horse alone is kept by, below every figure's, never twice in the page's life: every room numbers
+ *  its riders afresh, and the forge keeps each card number's last card, so a number used again would first show the
+ *  horse of the room left. */
+let horseCards = -3_000_000;
+
+/** The next horse's card number. */
+function nextHorseCard(): number {
+  horseCards -= 1;
+  return horseCards + 1;
+}
 
 /** The fight as the horses read it: the player's number, what the room shows every other player doing, the player's
  *  own fighter as it last stood, whether they hold a revive (`footRevive.ts`), and the way to ask the room. */
 export interface HorseFight {
   readonly player: number;
   readonly others: ReadonlyMap<number, { readonly anim: string; readonly body: { x: number; y: number; z: number } }>;
-  readonly own: { readonly action: { readonly kind: string } } | null;
+  readonly own: {
+    readonly action: { readonly kind: string };
+    readonly statuses?: { readonly tempest: number; readonly lashes: number };
+  } | null;
   readonly reviving: boolean;
   askGear(asked: GearAsk): void;
 }
@@ -75,6 +87,8 @@ export function horseInReach(horses: readonly SeenHorse[], player: number, feet:
 /** The horses on foot, frame by frame. */
 export class FootHorses {
   private readonly drawn = new Map<number, { x: number; y: number; z: number }>();
+  /** Each rider's horse's card number, while it is drawn. */
+  private readonly cardOf = new Map<number, number>();
   private readonly sounds = new WhistleSounds(worldOutput);
   /** The page's clock when it last began a ride, which the room is given `UNTAKEN_S` to take. */
   private rodeAt = Number.NEGATIVE_INFINITY;
@@ -114,12 +128,17 @@ export class FootHorses {
     const reach = horseInReach(horses, player, feet);
     // E held from before a revive is taken up gets the rider down, as E pressed does for every use (`Foot.use`).
     if (fight.reviving) walker.getDown();
-    const free = body.mode === 'ground' && (!fight.own || fight.own.action.kind === 'idle') && !shown.holding;
+    // Tempest or the Lashes hold the hands: no ride is offered or taken, as the room refuses one.
+    const held = animaHolds(fight.own);
+    const free = body.mode === 'ground' && (!fight.own || fight.own.action.kind === 'idle') && !shown.holding && !held;
     // Mounted once as it comes called: a ride the room did not take is not tried again while it waits.
     const tried = shown.clock - this.rodeAt <= CALLED_S;
     if (reach?.called && !walker.player.mounted && free && !tried) this.ride(walker);
     if (own && shown.clock - this.rodeAt > UNTAKEN_S) walker.getDown();
-    this.use = reach && !walker.player.mounted ? { words: 'Ride your horse', run: () => this.ride(walker) } : null;
+    this.use =
+      reach && !walker.player.mounted && !held
+        ? { words: 'Ride your horse', run: () => this.ride(walker), at: [reach.at[0], reach.at[1]] }
+        : null;
     const mine = this.mine(walker, own, player, shown.clock);
     const marks: Marked[] =
       mine && !mine.galloping
@@ -141,6 +160,13 @@ export class FootHorses {
     this.rode = mounted;
     const told = own ?? (this.gotDown && clock - this.gotDown.clock <= UNTAKEN_S ? this.gotDown.horse : null);
     return mounted ? null : told;
+  }
+
+  /** Lets go of every horse's card as the player leaves the room: its numbers are never used again. */
+  leave(forge: Pick<Cards, 'forget'>): void {
+    for (const numbered of this.cardOf.values()) forge.forget(numbered);
+    this.cardOf.clear();
+    this.drawn.clear();
   }
 
   /** Rides the player's own horse, the weapon put away, and gives the room `UNTAKEN_S` to take it. */
@@ -175,13 +201,17 @@ export class FootHorses {
       const barding = bardingLayer(dress.outfit.barding);
       const alone = barding ? [HORSE_LAYER, barding] : [HORSE_LAYER];
       const hooves: Point = [drawn.x, drawn.y, drawn.z];
-      const card = forge.card(HORSE_CARDS - horse.player, dress, anim, view, frame, flip, 0, hooves, alone);
+      const numbered = this.cardOf.get(horse.player) ?? nextHorseCard();
+      this.cardOf.set(horse.player, numbered);
+      const card = forge.card(numbered, dress, anim, view, frame, flip, 0, hooves, alone);
       if (card) cards.push({ card, ...cardStand(drawn.x, drawn.y, eye[0], eye[1]), z: drawn.z, flip });
     }
     for (const id of this.drawn.keys())
       if (!seen.has(id)) {
         this.drawn.delete(id);
-        forge.forget(HORSE_CARDS - id);
+        const numbered = this.cardOf.get(id);
+        if (numbered !== undefined) forge.forget(numbered);
+        this.cardOf.delete(id);
       }
     return cards;
   }

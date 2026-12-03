@@ -16,7 +16,8 @@ export function partFrom(
 }
 
 /** Lets a player go (`part`) once what they still have under way is settled, so their last save holds it: at an
- *  outpost what their errands give back, in a dwelling the answer to their ask. */
+ *  outpost what their errands give back, in a dwelling the answer to their ask. A settling that fails still lets them
+ *  go, or their body would stay in the room and their last save never be made. */
 export function partWhenSettled(
   hosts: {
     readonly outpost: { settled(player: number): Promise<void> } | null;
@@ -26,6 +27,6 @@ export function partWhenSettled(
   part: () => void,
 ): void {
   const settling = hosts.outpost?.settled(player) ?? hosts.dwelling?.settled(player);
-  if (settling) void settling.then(part);
+  if (settling) void settling.then(part, part);
   else part();
 }

@@ -153,7 +153,7 @@ export interface Facts {
 
 export function steps(facts: Facts): readonly Step[] {
   return [
-    { done: facts.wiki, text: 'Turn on the wiki, then run the setup again.' },
+    { done: facts.wiki, text: 'Turn on the wiki, so members can read the guide and the boards.' },
     { done: facts.postFlairs && facts.membersPickFlair, text: 'Turn post flair on and let members pick their own.' },
     { done: facts.media, text: 'Let members post pictures and videos, for the Screenshot or Clip flair.' },
     { done: facts.spoilers, text: 'Turn on spoiler tags, so members can hide the story.' },
@@ -192,17 +192,24 @@ export function checklistPage(subreddit: string, taken: readonly Step[]): string
 }
 
 /**
- * The Modmail message a finished setup sends, so the moderators see the result however long it took: what is there
- * now, and every step only they can take, with the checklist's address once the wiki holds it.
+ * The Modmail message a finished setup sends, so the moderators see the result however long it took: what Reddit
+ * refused, in Reddit's words, what is there now, and every step only they can take, with the checklist's address once
+ * the wiki holds it.
  */
 export function setupReport(
   subreddit: string,
   lines: readonly string[],
   taken: readonly Step[],
   wiki: boolean,
+  refused: readonly string[] = [],
 ): string {
   const open = taken.filter((step) => !step.done);
   return [
+    refused.length
+      ? `**Reddit refused ${refused.length === 1 ? 'one part' : `${refused.length} parts`}, so ${refused.length === 1 ? 'it is' : 'they are'} not ` +
+        'made. Run the setup again to try again; the rest is made either way.**'
+      : '',
+    refused.map((line) => `- ${line}`).join('\n'),
     `The No Shores setup of r/${subreddit} is done. What it holds now:`,
     lines.map((line) => `- ${line}`).join('\n'),
     open.length ? '**What only a moderator can do, in Mod Tools:**' : '**Nothing is left for you to do in Mod Tools.**',

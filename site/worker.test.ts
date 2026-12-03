@@ -122,3 +122,21 @@ test('a range R2 cannot read is past the end (416), not written as bytes (the wh
   assert.deepEqual([words.status, await words.text()], [200, '0123456789']);
   await assert.rejects(asking('bytes=2-5'), /InvalidRange/, 'a range the file holds failed for another reason');
 });
+
+test('a range written backwards, which R2 cannot read, is ignored and the whole file sent', async () => {
+  const backwards = (headers?: Headers) => /^bytes=(\d+)-(\d+)$/.exec(headers?.get('range') ?? '');
+  const strict: DownloadBucket = {
+    ...bucket,
+    get: async (key, options) => {
+      const asked = backwards(options?.range);
+      if (asked && Number(asked[2]) < Number(asked[1])) throw new Error('InvalidRange');
+      return bucket.get(key, options);
+    },
+  };
+  const whole = await download(
+    new Request(`https://noshores.online/download/${installer}`, { headers: { range: 'bytes=5-2' } }),
+    strict,
+  );
+  assert.equal(whole.status, 200);
+  assert.equal(await whole.text(), '0123456789');
+});

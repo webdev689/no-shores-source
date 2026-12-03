@@ -73,14 +73,18 @@ export function onwardAt(plan: PassagePlan, x: number, y: number): number | null
   return found < 0 ? null : found;
 }
 
-/** What a player at (x, y) of a zone holds E at: the lamp, a dead lamp by its number, or the reliquary; null with
- *  none near. Where their feet's height `feet` is said, only one reached as the room judges it (`reach.ts`). */
+/** Where a thing held at stands on the ground (x, y). */
+type Placed = { readonly at: readonly [number, number] };
+
+/** What a player at (x, y) of a zone holds E at, and where it stands: the lamp, a dead lamp by its number, or the
+ *  reliquary; null with none near. Where their feet's height `feet` is said, only one reached as the room judges it
+ *  (`reach.ts`). */
 export function holdAt(
   plan: PassagePlan,
   x: number,
   y: number,
   feet?: number,
-): { readonly lamp: true } | { readonly kindle: number } | { readonly reliquary: true } | null {
+): (({ readonly lamp: true } | { readonly kindle: number } | { readonly reliquary: true }) & Placed) | null {
   const held = ['lamp', 'kindle', 'reliquary'];
   const piece = plan.pieces.find(
     (each) =>
@@ -89,8 +93,9 @@ export function holdAt(
       (feet === undefined || reachesStanding([x, y, feet], [each.at[0], each.at[1], each.at[2]])),
   );
   if (!piece) return null;
-  if (piece.kind === 'reliquary') return { reliquary: true };
-  return piece.kind === 'lamp' ? { lamp: true } : { kindle: piece.number };
+  const stands = [piece.at[0], piece.at[1]] as const;
+  if (piece.kind === 'reliquary') return { reliquary: true, at: stands };
+  return piece.kind === 'lamp' ? { lamp: true, at: stands } : { kindle: piece.number, at: stands };
 }
 
 /** A zone as a place on foot, named for itself: its room's name, its one spawn its arrival, its section about its

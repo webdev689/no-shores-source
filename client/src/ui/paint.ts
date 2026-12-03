@@ -8,8 +8,9 @@ import { type Box, type Colour, colourOf, type QuadList, UNCLIPPED } from './qua
 /** Where a tile lies in the atlas, laid from its RGBA pixels the first time it is wanted. */
 export type Tiles = (key: string, width: number, height: number, pixels: () => Uint8Array) => Box | null;
 
-/** How a pressable surface stands: at rest, under the pointer or focus, held down, or not to be pressed. */
-export type State = 'rest' | 'hover' | 'active' | 'disabled';
+/** How a pressable surface stands: at rest, under the pointer or focus, held down, kept down (on a phone, a hold
+ *  button a finger keeps: Brace, Burst), or not to be pressed. */
+export type State = 'rest' | 'hover' | 'active' | 'held' | 'disabled';
 
 /** The roles the GPU paints: the kit's, less the band roles a sheet lays as rules. */
 export type PaintedRole = 'window' | 'panel' | 'button' | 'primary' | 'warn' | 'tile' | 'chip' | 'well' | 'track';
@@ -72,8 +73,24 @@ function pressLooks(
     rest: press(edges.rest, grounds[0], word[0]),
     hover: press(edges.hover, grounds[1], word[1]),
     active: { ...press(edges.held, grounds[1], word[1]), drops: [RING], insets: [HELD], shift: 1 },
+    held: { ...press(edges.held, grounds[1], word[1]), drops: [RING], insets: [HELD], shift: 1 },
     disabled: DISABLED,
   };
+}
+
+/** A phone's brass edge lit all round, brighter than a press's at rest. */
+const BRASS_LIT = `${TONES.brassHi} ${TONES.brass} ${TONES.brass} ${TONES.brassHi}`;
+/** A held press's lit inner edge, inside its brass. */
+const LIT_EDGE: Shade = { dx: 0, dy: 0, spread: 2, colour: 'rgba(243,207,134,0.85)' };
+/** The words of a press that cannot act on a phone: dimmed, its ground and edge kept. */
+export const UNABLE_WORD = 'rgba(226,220,205,0.55)';
+
+/** A press as a phone shows it: at rest as the computer's; pressed, its ground darker, its edge lit brass and all of
+ *  it sunk a pixel, for as long as the finger stays; held (a hold kept down), lit brass with a lit inner edge; unable,
+ *  its ground and edge kept and only its words dimmed. A finger has no hover, so none is painted. */
+function phonePress(rest: Look, dark: string, edge = BRASS_LIT): Partial<Record<State, Look>> {
+  const down: Look = { ...rest, bevel: edge, ground: dark, drops: [RING], insets: [HELD], shift: 1 };
+  return { active: down, held: { ...down, insets: [LIT_EDGE, HELD] }, disabled: { ...rest, word: UNABLE_WORD } };
 }
 
 /** Each role's look in each state. */
@@ -112,6 +129,7 @@ export const LOOKS: Record<PaintedRole, Record<State, Look>> = {
     rest: tileLook(BEVELS.raisedSoft),
     hover: tileLook(BEVELS.brass),
     active: tileLook(BEVELS.sunk),
+    held: tileLook(BEVELS.sunk),
     disabled: tileLook(BEVELS.raisedSoft),
   },
   chip: same({
@@ -124,8 +142,20 @@ export const LOOKS: Record<PaintedRole, Record<State, Look>> = {
   track: same({ bevel: BEVELS.sunk, ground: TONES.groundTrack, drops: [RING], word: TONES.word }),
 };
 
+/** Where a phone's presses look apart from the computer's (`phonePress`). */
+const PHONE_LOOKS: Partial<Record<PaintedRole, Partial<Record<State, Look>>>> = {
+  button: phonePress(LOOKS.button.rest, '#101217'),
+  primary: phonePress(LOOKS.primary.rest, '#1a140c'),
+  warn: phonePress(LOOKS.warn.rest, '#160c0b', BEVELS.bloodHi),
+};
+
+/** `role`'s look in `state`, a phone's where it has its own (`phone`). */
+export function lookOf(role: PaintedRole, state: State, phone = false): Look {
+  return (phone ? PHONE_LOOKS[role]?.[state] : undefined) ?? LOOKS[role][state];
+}
+
 function same(look: Look): Record<State, Look> {
-  return { rest: look, hover: look, active: look, disabled: look };
+  return { rest: look, hover: look, active: look, held: look, disabled: look };
 }
 
 function tileLook(bevel: string): Look {
@@ -252,6 +282,10 @@ export function paint(
     readonly state?: State;
     /** How far it has faded in, 0 to 1. */
     readonly fade?: number;
+    /** Whether a window's ground lets nothing behind it through, as on a phone. */
+    readonly solid?: boolean;
+    /** Whether it is a phone's, whose presses look as `lookOf` says. */
+    readonly phone?: boolean;
   },
   clip: Box = UNCLIPPED,
 ): { look: Look; box: Box } {
@@ -260,7 +294,7 @@ export function paint(
     const [red, green, blue, alpha] = colourOf(css);
     return [red, green, blue, alpha * fade];
   };
-  const look = LOOKS[role][state];
+  const look = lookOf(role, state, where.phone);
   const shift = (look.shift ?? 0) * scale;
   const box = { ...where.box, x: where.box.x + shift, y: where.box.y + shift };
   const inner = grown(box, -border * scale);
@@ -270,7 +304,10 @@ export function paint(
     const moved = { ...box, x: box.x + drop.dx * scale, y: box.y + drop.dy * scale };
     for (const part of without(grown(moved, drop.spread * scale), box)) quads.add(part, tone(drop.colour), clip);
   }
-  if (look.ground) quads.add(role === 'window' ? inner : box, tone(look.ground), clip);
+  if (look.ground && role === 'window') {
+    const [red, green, blue, alpha] = tone(look.ground);
+    quads.add(inner, [red, green, blue, where.solid ? fade : alpha], clip);
+  } else if (look.ground) quads.add(box, tone(look.ground), clip);
   if (role === 'window') {
     const grain = tiles('grain', 4, 4, grainPixels);
     if (grain) quads.add(inner, [1, 1, 1, 0.022 * fade], clip, { ...grain, tile: scale });

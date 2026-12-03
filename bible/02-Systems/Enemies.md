@@ -184,19 +184,19 @@ in its role's place, a lunge and a sweep, and as a Miniboss charges and leaps as
 is of the Grey Tithe's side, so the Warrens' own foes coming down the Throat never fight it. The room burrows it:
 after 15 seconds of fighting, idle between its blows, it goes under, 6 m below its floor and thinking nothing, out of
 every reach; 3 seconds on it rises 2 m from the living player nearest it and fights on. It is drawn from its own forge
-pictures once they are published ([[Sprite Forge]], [[Lattice]]), its moves played as a Lattice foe's are, and until
-then as a plain bare figure in the salt's dun and grey.
+pictures ([[Sprite Forge]], [[Lattice]]), its moves played as a Lattice foe's are; where they are missing, as a plain
+bare figure in the salt's dun and grey.
 
 The Lattice's hands are those of the forge's weapons of the same reach: the [[Lattice]]'s own blades, emitter, maul and
 anchor are drawn and dressed over them. A foe may stand under a name of its own in place of its type's, sent with it: a
 public event's Warden and Marrow, and the Fissure's crystal growth.
 
-The roles as a Major: Skirmisher 45 health, 18 poise; Swordsman 70, 35; Brute 130, 70; Archer 50, 18; Captain 160,
+The roles as a Major: Skirmisher 45 health, 18 Grace; Swordsman 70, 35; Brute 130, 70; Archer 50, 18; Captain 160,
 60 (with [[Foes]]' other numbers for each).
 
 ## Ranks
 
-| Rank | Bar | Health | Poise | Might | Reaction | Parry, block, dodge | Telegraphed blows | Tier |
+| Rank | Bar | Health | Grace | Might | Reaction | Parry, block, dodge | Telegraphed blows | Tier |
 |---|---|---|---|---|---|---|---|---|
 | Minor | red | ×0.6 | ×0.7 | ×0.9 | 4 ticks slower | ×0.5 | none; a shooter never aims | ordinary |
 | Major | orange | ×1 | ×1 | ×1 | as its role | ×1 | half its role's, rounded up, gap-closers last | ordinary |
@@ -236,10 +236,10 @@ elite tier is [[Foes]]' (quicker wind-ups and cooldowns, one blow in three iron,
 
   Each change of phase is a roar of 1.2 s (an iron ring about its feet) as soon as it is free, owed until its wind-up
   begins (a foe knocked down first roars once it stands), and as it begins the phase's numbers hold (its wind-ups,
-  cooldowns, might, chains and blows), its poise is refilled and the foes its phase names called; a Boss killed in the
+  cooldowns, might, chains and blows), its Grace is made whole and the foes its phase names called; a Boss killed in the
   step its roar begins calls none. Phases advance one at a time, so a blow that cuts through two roars twice.
 
-Each Boss: 1,120 health, 210 poise. Thule fights with an ebony sword, Corvane with an iron flail and a kite shield.
+Each Boss: 1,120 health, 210 Grace. Thule fights with an ebony sword, Corvane with an iron flail and a kite shield.
 
 ## In a room
 
@@ -296,8 +296,7 @@ through WebAssembly, so names, factions and weapons are read in one place.
   the edge of a public event's ground, which the event's own foes hold. A site's group stands when a player comes within
   150 m of it while it stands none, none is within 40 m, and the room's living foes leave room for all of it, on a
   navmesh baked round the site then, a slice a tick, as a quest's place's is ([[Navmesh]]): within a second or two, a
-  keep's walls and floors within three. So no bake slows a room's opening. How many territories the Saltgrass
-  Downs holds over its fourteen areas, beside its runs' beats, is unchecked. It is drawn as a
+  keep's walls and floors within three. So no bake slows a room's opening. It is drawn as a
   patrol's other groups are (two to four Runners, Collectors and Crossbowmen, Minor or Major, at the island's levels,
   raised by the seas, a shield drawn as any foe's), from the room's seed and where the site is, so every machine
   stands the same; it stands round the site's middle, or the nearest point of the lattice within 20 m where its foes
@@ -434,7 +433,8 @@ companions, and a foe a page asks for. The rest arrive (`arrivals.rs`):
   over 1.2 s; each foe begins forming 0.25 s after the one before and forms over 1.3 s; it holds 0.6 s after the last
   and breaks over 0.8 s.
 - **Called**: a Boss's called foes are built where they stand, over 0.6 s.
-- **From below**: a boarded deck's captain climbs up at its companionway over 0.9 s ([[Naval Combat]], "Its goals").
+- **From below**: a boarded deck's captain climbs up at its companionway over 0.9 s ([[Sinking and Boarding]], "Its
+  goals").
 
 A foe arriving neither thinks, steps nor hears (no noise reaches its brain), breaks with no fallen leader, and holds
 its group's beat, is in no foe's sight, and no blow, shot, spell or telegraphed blow touches it until it lands; it
@@ -481,17 +481,17 @@ comes, how high it hangs, and the ticks it set out, hangs, lets its last go and 
   (`shiftedExactly`): out at sea, some 2,800 km from the world's origin, a 32-bit matrix rounds its offset to a quarter
   metre, enough to shake a plate some 30 px as the camera moves.
 - **The boss bar**: for the nearest living Boss that is alert or struck, the same plate wide across the top of the
-  screen: its level, its name and faction, "Phase n of 3", its health in yellow marked at 2/3 and 1/3, and its poise
+  screen: its level, its name and faction, "Phase n of 3", its health in yellow marked at 2/3 and 1/3, and its Grace
   track under it. A Boss has no plate over its head.
 - **The target plate**: the foe the player is fighting (struck, locked or winding up at them), the same plate at the
-  top with its poise track under its health, beneath the boss bar while one shows; it fades 6 s after the last
+  top with its Grace track under its health, beneath the boss bar while one shows; it fades 6 s after the last
   exchange ([[Interface]]).
 - **A blow's harm reads** on the target plate and the boss bar as a strip held where the bar stood and a piece
   breaking off and falling; a blow's number carries what it did besides ([[Interface]]).
 - **Its debuffs** stand beside the bar of every plate of it, over its head, on the target plate and on the boss bar:
   an icon for its Expose in Cosmic purple and its Charge in Volt blue, and once a Charge ends, a faded Charge while it
   cannot be Charged again, each over a thin line that shrinks as its time runs out ([[Combat]], "Statuses";
-  [[Interface]]). A Charged foe's poise track says "Charged". A Veiled player is no foe's target ([[Foes]]).
+  [[Interface]]). A Charged foe's Grace track says "Charged". A Veiled player is no foe's target ([[Foes]]).
 - **A group's break** shows in how its foes move, with no blurb over them
   ([[Foes Fight in Groups That Lead, Break and Give Ground, After Bungie]]): the broken fall back or run, and the one
   that rages charges in, its guard down.

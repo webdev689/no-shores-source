@@ -42,25 +42,25 @@ pub const DEFENCE_MOST: f64 = 0.85;
 /// No rank answers a blow sooner than this many ticks after seeing it begin: a person's quickest.
 pub const REACTION_LEAST: u64 = 13;
 
-/// What a rank multiplies a Major's health, poise, might and defence shares by, and the ticks it adds to its reaction.
+/// What a rank multiplies a Major's health, Grace, might and defence shares by, and the ticks it adds to its reaction.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Scale {
     health: f64,
-    poise: f64,
+    grace: f64,
     might: f64,
     reaction: i64,
     defence: f64,
 }
 
 fn scale(rank: Rank) -> Scale {
-    let (health, poise, might, reaction, defence) = match rank {
+    let (health, grace, might, reaction, defence) = match rank {
         Rank::Minor => (0.6, 0.7, 0.9, 4, 0.5),
         Rank::Major => (1.0, 1.0, 1.0, 0, 1.0),
         Rank::Elite => (2.2, 1.6, 1.15, -2, 1.25),
         Rank::Miniboss => (4.0, 2.4, 1.25, -3, 1.4),
         Rank::Boss => (7.0, 3.5, 1.35, -4, 1.5),
     };
-    Scale { health, poise, might, reaction, defence }
+    Scale { health, grace, might, reaction, defence }
 }
 
 /// One phase a foe fights in: the share of its health at or below which it begins, what its wind-ups and cooldowns are
@@ -209,7 +209,7 @@ pub fn shapes(role: &[Shape], shooter: bool, rank: Rank, boss: &[Phase], phase_n
     }
 }
 
-/// A type's numbers (a Major's) at a rank, in phase `phase_number`: health, poise and might scaled, reaction moved
+/// A type's numbers (a Major's) at a rank, in phase `phase_number`: health, Grace and might scaled, reaction moved
 /// (never under REACTION_LEAST), defence shares scaled (together never past DEFENCE_MOST), its telegraphed blows, its
 /// tier and its phases (a Boss's its type's own, `boss`).
 #[must_use]
@@ -221,7 +221,7 @@ pub fn ranked(base: &Numbers, rank: Rank, boss: &'static [Phase], phase_number: 
     let reaction = u64::try_from(i64::try_from(base.reaction).unwrap_or(i64::MAX) + scale.reaction).unwrap_or(0);
     Numbers {
         health: base.health * scale.health,
-        poise: base.poise * scale.poise,
+        grace: base.grace * scale.grace,
         might: base.might * scale.might,
         reaction: reaction.max(REACTION_LEAST),
         parry: capped[0],

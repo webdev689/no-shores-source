@@ -388,7 +388,7 @@ stands round the gallery 3.95 m out, in 32 lengths, open 1.15 m either side of w
 outside the tower, clockwise from its north-west corner: timber flights 1.4 m wide square to the world round a square
 8.6 m across (clear of the gallery's edge), in risers of 0.2 m, never steeper than 0.65, a landing at each corner, a
 timber post in each landing's outer corner from the ground to the gallery (clear of the door's way), a carriage under
-each flight laid on from its landing that its steps rest on (so nothing of it hangs in the air, as `held_planned` asks),
+each flight laid on from its landing that its steps rest on, so nothing of it hangs in the air (test `held_planned`),
 and the last flight half a side long, ending on a landing that reaches in over the gallery's edge. A stone arch at its
 foot is the door, its opening 1.76 m wide and 2.47 m to its crown; the page hangs its leaf there (open, it stands out
 west along the north jamb), and its box shut, 0.1 m thick across the whole opening 0.2 m up the way, is one of the
@@ -662,7 +662,10 @@ does nothing.
 ## In the browser
 
 The game draws the layouts within 4 km of the eye with the city layer ([[Cities]]), gathered again once the eye has
-moved 1.5 km: a plan of placed pieces (each building and prop where its layout stood it, a building walked into with
+moved 1.5 km, its tiers stretched so a piece stands whole to 1.4 km across open land, not a port city's
+260 m, and a building turns to its masses only past that ([[The Patrol Zone's Drawing Faults Are Fixed]]); it is
+built once the modules its solids stand have come, not every module the world has ([[Modules]]): a plan of placed
+pieces (each building and prop where its layout stood it, a building walked into with
 its doorways open) and solids (plinths, set pieces, great works, rock, rooms), on a grid of cells just large enough
 to hold them, with no plates. Their lights are the city's ([[Cities]], `cityLights.ts`): a camp's, a watchtower's and
 a brazier's fire burns on its coals and casts its light, a post's lantern and the lighthouse's lantern room glow

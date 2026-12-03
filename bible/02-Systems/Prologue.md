@@ -187,7 +187,7 @@ words with it. The game is the player's from there.
 **Her name.** Until the story's first mission she is the stranger, named "Stranger" over her words and on the
 tracker ("The stranger, in Overlook"). From the first line of that mission's talk she speaks as `kerra`, "Kerra
 Penrose", in the stranger's voice and a lighter shade of her colour (`content/story/cast.json`), and the tracker names
-her Kerra ([[Mission 1 as Claude Builds It]], "Her name"; [[Interface]], "Kerra's call").
+her Kerra ([[Mission 1 as Claude Builds It]], "Her name"; [[Quests]], "Kerra's call").
 
 **The stranger's welcome** ([[The Stranger Welcomes the Player, and a Quest Walks Them Round Overlook]],
 [[Keepers Give Gifts, the House Arts Come With a Horde, Escorts Ride, and the Horse and Ship Are Taught]]). Her
@@ -262,11 +262,20 @@ anchorage. It has no words, a screen reader hears "The captain's chart", no one 
 **The sighting's ships are unknown**: the bosun's cry is "Three! No lights!", the mate's "Running dark in a storm like
 this?". The Grey Tithe fly their colours ([[Lore]]); these come running dark, no lantern lit to show their flag.
 
-**The intro** ([[The Intro Goes Straight to Saltmere]]) rises at first light over the cloud above Saltmere, goes
+**The intro** ([[The Intro Goes Straight to Saltmere]]) rises at first light over a sea of cloud above Saltmere,
+whole to the horizon but for a break here and there, under a clear sky (`OVER_CLOUD`), goes
 down into the cloud with a rush of air, the white whole for a second, and lifts on Saltmere's glide in from the sea to
 the title, each shot laid on the island's own town and harbour (`islandFrame`). Saltmere is the land the game opened,
-so nothing loads on the way. A skip brings the black down over the view, and the title shows under it as it lifts.
-The title asks to begin once; begun by a key or a tap between frames, the title drawn after does not ask again.
+so nothing loads on the way but its town, which waits on its modules' meshes and is built a few steps a frame. A skip
+brings the black down over the view, and the title shows under it as it lifts. Saltmere shows only once its town
+stands and the frames under the black draw it whole, nothing standing in (`townStands`): until then the black holds
+over the title's shot, the logo and "Loading" over it past a second
+([[The Prologue's Scenes Change Slower, Behind the Logo While They Load]]), and at most as long as the game's veil
+waits (`READY_WAIT_S`, 20 s). Played through, a town not yet standing as the cloud's white ends holds the white a
+second more, the camera flying on in it, then brings the black down the same way, and the black lifts on the glide
+from its start. A page whose character screen opens first raises the title's scene behind it the same way, with no
+logo under the screen. The title asks to begin once; begun by a key or a tap between frames, the title drawn after
+does not ask again.
 
 **The intro's length.** First light 6 s, the cloud 1.1 s, Saltmere's glide 15 s and the prompt 2.4 s after the
 title: about 25 s.
@@ -328,7 +337,7 @@ beard, and a change of body leaves none. Every figure with hair wears one standa
 ([[Every Figure With Hair Wears One Standard Brow]]). An Anole has no hair, beard or brow. None of them is drawn under a
 helm or a raised hood. Turn and Done stand at the window's foot while the choices above them scroll. The look is kept
 as `noshores.look` in the browser and with the character on the accounts, which check only its shape; a kept look whose
-colour is none of the twelve reads as none, so the helm starts afresh, a look kept before beards wears none, and a
+colour is none of the twelve reads as none, so the helm starts afresh, a look saved without a beard wears none, and a
 Felid or an Anole takes its kept tone as its shade. The dress the page sends carries the tone, the colour's name and
 the beard, so other players' pages draw them too.
 
@@ -380,7 +389,7 @@ the cutscenes, the camera's moves, the nameplate, the fires and the lines are th
   secret, and publishes the mesh, the light and the model to R2 from a second job that only uploads them
   ([[Toolchain]]). It keeps the layout it wrote (artifact `wreck-level`), which a commit takes whole once the run has
   published: a build on another machine can lay the ground a hair differently, and the game walks the ground the mesh
-  was built with. The layout holds the Brig's mainmast stump (`masts`, from `BRIG_MAINMAST_X` as her stern half lies)
+  was built with. The layout holds the Brig's mainmast stump (`masts`, from `BRIG_MAINMAST_X` as its stern half lies)
   and each boarder's rank as `wreck_level.py`'s zones give it.
 - **The layout** is `content/prologue/wreck.json`, written by the export: the mesh's and the light's keys on R2, the
   ground's blocks, each heap's block, the fires, where the sea is not drawn (`dry`), where the player wakes, the
@@ -529,8 +538,8 @@ the cutscenes, the camera's moves, the nameplate, the fires and the lines are th
     rules judge a guard): the room, the bodies, the figures, the storm, the sea, the fires and the barks stand still
     (the beat's `still`), the world drains a little toward grey, and "Press F to parry" breathes on the screen until F
     or the left button is pressed with the pointer the game's, which lets the blow play on into the parry (`Freeze`).
-    Once a parry is made, the next blow freezes at most 10 ticks before it lands (the player on their feet with stamina
-    left, facing any way), "Press V to dodge", until V or the side button. A blow answered never freezes again, and one
+    Once a parry is made, the next blow freezes at most 10 ticks before it lands (the player on their feet, facing any
+    way), "Press V to dodge", until V or the side button. A blow answered never freezes again, and one
     no press could answer passes; a lesson the answer did not meet (a parry spoiled by a press left unused) is asked
     again of the next. A dodge is made by any dodge that gets the player clear of the blow, perfect or not
     (`DodgeWatch`): the room's word that a blow passed through it, or the player seen dodging while the boarder's blow
@@ -549,7 +558,7 @@ the cutscenes, the camera's moves, the nameplate, the fires and the lines are th
     then drops nothing, and none comes after. Steps: Take up the bow, Equip it from the Ranged slot (I), Switch to the
     bow (2), Loose an arrow (Left button or F, an arrow gone from the bow), Back to your sword (1).
   - The wisp ([[The Game Shows the Mystery and Explains Almost None of It]]): once the bow is taught, one of the
-    Stormcallers' hounds ("The Six Hounds") comes out of the storm, shown and never explained (`WispScene`), the
+    Stormcallers' hounds ("The Hounds") comes out of the storm, shown and never explained (`WispScene`), the
     fight held and the tracker hidden: an apple's size of white-blue light in Volt's colours, a white-hot core in
     steps, a soft halo laid as light (dithered far off, as six finer discs within 4 m), a trail of motes falling away (a
     mote near the eye laid no larger than it shows from 4 m) and small arcs crackling off it, its light a pool of Volt's
@@ -596,10 +605,10 @@ the cutscenes, the camera's moves, the nameplate, the fires and the lines are th
     Tempest" once a foe stands within 12 m, each with its charge full. Each step is ticked once cast, read from its
     charge spent: Cast Arc Lash (G), Cast Quicken (Q), Release Tempest (R); then the fight runs as any. Each ability's
     first cast, asked or not, is paced so it can be felt: the room charges the Storm full again (`Room::story_storm`
-    once more), so it can be cast again, and the next is not asked until the fight has run 12 s more (`STORM_PAUSE_S`,
-    Quicken's Haste twice over), or 6 s after it is cast again (`AGAIN_PAUSE_S`, its moment played out), the seconds
-    counted only while a hostile foe stands. The foes are the zones' own waves: a wave down before the lesson ends
-    leaves the rest to the next zone's.
+    once more; Tempest's only as it ends, as no charge is given while it is out), so it can be cast again, and the
+    next is not asked until the fight has run 12 s more (`STORM_PAUSE_S`, Quicken's Haste twice over), or 9 s after
+    it is cast again (`AGAIN_PAUSE_S`, its moment played out), the seconds counted only while a hostile foe stands.
+    The foes are the zones' own waves: a wave down before the lesson ends leaves the rest to the next zone's.
   - "Fight your way through the wreck", counting the hostile foes standing while any do. Until the Storm is given,
     the zones' waves wait: a zone reached keeps its wave waiting and its way on shut (`WreckProgress.held`).
   - The boss fight's task is "Face Captain Brannoc Thule", whatever stands before. The tracker hides while a cutscene
@@ -661,6 +670,6 @@ the cutscenes, the camera's moves, the nameplate, the fires and the lines are th
 - The decks are boxes laid in 0.3 m squares: a deck's camber and the slope of its sheer are steps of 5 cm, a mast or a
   gun inside its deck is walked through, and its hatches are walked over.
 - The heaps are not in the foes' navmesh: a foe that runs at one stops against it until it clears.
-- The sea fight has no touch controls.
+- On a phone the sea fight plays by touch, with the sea's own buttons ([[Touch]]).
 - No figures swim or float in the forge, so no men are drawn in the water by the wrecks; the calm's talk asks only
   about the wrecks the camera shows.

@@ -46,7 +46,7 @@ fn thinks(brain: &mut Brain, fighters: &[(FighterId, Fighter)], board: &Board, t
 }
 
 fn struck(brain: &mut Brain, by: FighterId, tick: u64) {
-    notice(brain, ME, &Seen::Struck { by, verdict: Verdict::Hit { damage: 1.0, poise: 0.0 } }, tick);
+    notice(brain, ME, &Seen::Struck { by, verdict: Verdict::Hit { damage: 1.0, grace: 0.0 } }, tick);
 }
 
 #[test]

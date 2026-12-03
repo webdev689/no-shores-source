@@ -35,12 +35,12 @@ pub enum Plan {
 pub const SAMPLE_TICKS: u64 = 15;
 pub const SAMPLES: usize = (HURT_WINDOW * 60.0) as usize / SAMPLE_TICKS as usize + 1;
 
-/// What a foe's brain asks of its room beyond its fighter's controls: its poise refilled and the foes its phase calls,
-/// as it roars into a new phase; its shout as it turns alert, passing its allies the place it believes its foe is; the
-/// health it gets back this tick, walking back to its post; and its Expose and Charge shed as it turns home.
+/// What a foe's brain asks of its room beyond its fighter's controls: its Grace made whole and the foes its phase
+/// calls, as it roars into a new phase; its shout as it turns alert, passing its allies the place it believes its foe
+/// is; the health it gets back this tick, walking back to its post; and its Expose and Charge shed as it turns home.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Calls {
-    pub refill_poise: bool,
+    pub refill_grace: bool,
     pub crew: Option<Call>,
     pub shout: Option<[f64; 3]>,
     pub heal: f64,
@@ -156,6 +156,12 @@ impl Brain {
     #[must_use]
     pub fn has_leashed(&self) -> bool {
         self.leashed
+    }
+
+    /// Whether the blow it is winding up, or has just landed, is its roar into a new phase: a mechanic, not a hit.
+    #[must_use]
+    pub fn roaring(&self) -> bool {
+        self.tells.windup.as_ref().is_some_and(|windup| windup.roar)
     }
 
     pub(crate) fn new(foe_type: &'static FoeType, rank: Rank, facing: f64) -> Self {

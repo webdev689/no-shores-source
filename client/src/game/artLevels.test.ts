@@ -84,7 +84,7 @@ test('the Core counts and locks the fragments not owned, and refuses them before
   const conduction = art(1).core[1];
   assert.ok(conduction);
   const card = fragmentCard(art(1), conduction, null, 1, howHad(1));
-  assert.equal(card.kind, 'Storm fragment, not owned');
+  assert.equal(card.kind, 'Storm core, not owned');
   assert.match(
     card.words,
     /Choose it on the Stormcallers' road, raise the Art at the Stormcallers' counter, or buy it there from their first rank\.$/,
@@ -94,11 +94,11 @@ test('the Core counts and locks the fragments not owned, and refuses them before
 test('a spell’s numbers at each level are scaled as the room scales them, the rest as written', () => {
   const storm = art(1);
   assert.deepEqual(spellNumbers(storm.anima, 1), [
-    ['Damage', '28.8'],
-    ['Orbs', '6'],
+    ['Damage', '12'],
     ['Reach', '30 m'],
-    ['Speed', '14 m/s'],
-    ['Lasts', '4 s'],
+    ['Speed', '18 m/s'],
+    ['An orb every', '0.5 s'],
+    ['Lasts', '4.8 s'],
   ]);
   const [quicken] = storm.tenets;
   assert.ok(quicken);
@@ -115,10 +115,14 @@ test('a spell’s numbers at each level are scaled as the room scales them, the 
   ]);
   assert.deepEqual(spellNumbers(divine.tenets[0] ?? divine.anima, 4), [['Heals', '36']]);
   const shadow = art(3);
-  const raven = spellNumbers(shadow.anima, 1);
-  assert.ok(raven.some(([label, value]) => label === 'Damage' && value === '9.6'));
-  assert.ok(raven.some(([label, value]) => label === 'Lasts' && value === '7.2 s'));
-  assert.ok(raven.some(([label, value]) => label === 'Heals you' && value === '50% of its damage'));
+  const lashes = spellNumbers(shadow.anima, 1);
+  assert.ok(lashes.some(([label, value]) => label === 'Damage' && value === '8.4'));
+  assert.ok(lashes.some(([label, value]) => label === 'Lasts' && value === '6 s'));
+  assert.ok(
+    lashes.some(([label, value]) => label === 'Cracks every' && value === '0.4 s'),
+    'its pace as written',
+  );
+  assert.ok(lashes.some(([label, value]) => label === 'Heals you' && value === '50% of its damage'));
   assert.deepEqual(spellNumbers(shadow.tenets[1] ?? shadow.anima, 1), [
     ['Roll', '3 m'],
     ['Veil lasts', '2.4 s'],
@@ -154,14 +158,14 @@ test('a spell’s card folds in its Core as the room does, agreeing with its fra
   const gale = storm.core.find((fragment) => fragment.key === 'gale');
   assert.ok(momentum && gale);
   assert.deepEqual(fragmentNumbers(momentum, 1, [gale]), [['Crit lasts', quicken['Haste lasts']]], 'as long as Haste');
-  assert.equal(cardRows(storm, 'tempest', 1, ['pursuit'])['Orbs'], '8');
+  assert.equal(cardRows(storm, 'tempest', 1, ['pursuit'])['An orb every'], '0.4 s');
   assert.equal(cardRows(storm, 'arcLash', 1, ['conduction'])['Charges a Minor for'], '1.8 s');
   const sunwell = cardRows(divine, 'sunwell', 1, ['radiance']);
   assert.deepEqual([sunwell['Radius'], sunwell['Lasts']], ['13 m', '9.6 s']);
   const daggers = cardRows(shadow, 'duskDaggers', 1, ['blades']);
   assert.deepEqual([daggers['Radius'], daggers['Lasts']], ['5.5 m', '4.2 s']);
   assert.equal(cardRows(shadow, 'vanish', 1, ['night'])['Veil lasts'], '3.6 s');
-  assert.equal(cardRows(shadow, 'duskraven', 5, ['hunger'])['Heals you'], '100% of its damage');
+  assert.equal(cardRows(shadow, 'shadowLashes', 5, ['hunger'])['Heals you'], '100% of its damage');
   assert.deepEqual(cardRows(storm, 'quicken', 5, []), Object.fromEntries(spellNumbers(storm.tenets[0] ?? storm.anima)));
 });
 
@@ -179,7 +183,7 @@ test('a fragment’s words name the seconds it adds at the level worn, as writte
   assert.ok(dread);
   assert.match(
     fragmentCard(shadow, dread, null, 1).words,
-    /^Each Cosmic kill on an Exposed enemy keeps the Duskraven 1\.2 s longer\./,
+    /^Each Cosmic kill on an Exposed enemy keeps the Shadow Lashes 1\.2 s longer\./,
   );
 });
 

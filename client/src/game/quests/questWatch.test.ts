@@ -184,12 +184,12 @@ test('what a road gives is noticed: its Art, each Tenet, a fragment to choose, a
     gear(STORM, giving + 1, { pledge: 1, earned: [3, 0, 0], choices: [1, 0, 0] }),
     true,
   );
-  assert.equal(chosen.notices.at(-1)?.title, 'A Storm fragment to choose');
+  assert.equal(chosen.notices.at(-1)?.title, 'A Storm core to choose');
   const price = 1000 + factions.fragmentAurem;
   const paid = heard(before).look(gear(STORM, giving + 1, { pledge: 1, earned: [3, 0, 0], aurem: price }), true);
   assert.equal(
     noticed(paid).at(-1),
-    `No Storm fragment left to choose: ${factions.fragmentAurem.toLocaleString('en')} Aurem instead.`,
+    `No Storm core left to choose: ${factions.fragmentAurem.toLocaleString('en')} Aurem instead.`,
   );
   const spent = heard(gear(STORM, 7, { pledge: 1, choices: [1, 0, 0] }));
   assert.deepEqual(spent.look(gear(STORM, 7, { pledge: 1 }), true).notices, [], 'a choice spent is no gift');

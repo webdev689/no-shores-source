@@ -13,7 +13,7 @@ fn swing(striker: FighterId) -> Blow {
         kind: BlowKind::Spell(1),
         from: [0.0, 0.0],
         damage: 30.0,
-        poise: 10.0,
+        grace: 10.0,
         guard: 0.0,
         parryable: true,
         blockable: true,
@@ -28,7 +28,7 @@ fn swing(striker: FighterId) -> Blow {
 /// Whether a player's swing at `foe` harms it.
 fn harmed(room: &mut Room, player: PlayerId, foe: FighterId) -> bool {
     let health = room.foes[&foe].fighter.health;
-    room.settle(&swing(player), How::Swing, foe, Verdict::Hit { damage: 30.0, poise: 10.0 }, None);
+    room.settle(&swing(player), How::Swing, foe, Verdict::Hit { damage: 30.0, grace: 10.0 }, None);
     room.foes[&foe].fighter.health < health
 }
 

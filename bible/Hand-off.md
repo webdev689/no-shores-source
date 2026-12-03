@@ -9,16 +9,21 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 
 ## Open pull requests
 
-- #335 World 2.0 grows every town with its own buildings, and Daggerfall's town blocks go
 - #159 The rooms' worker tests wait for what they check, not for the clock
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
 - #277 The game's copy on GitHub Pages starts again at webdev689.github.io: the bucket answers it and a sign-in comes
   back to it
 - #292 Hand-off: #285 merged and deployed
-- Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
-- #305 Character creation gains Skyrim's hair and beards, and one standard brow (draft)
-- #321 The owner's Atheric pass: each one's home, quests, the Hard Breach's own, the Compendium gives them back
-- #328 The Lattice's armour drawn in every move, so a pistolet no longer leaves its wearer naked
+- Draft #93 The toolkit's first review: workers start on a free disk and a tested claude-mem; pictures never share a
+  port or a dev server
+- Draft #114 The gear message carries the pledge once
+- Draft #335 World 2.0 grows every town with its own buildings, and Daggerfall's town blocks go
+- Draft #345 Reddit setup: AutoModerator's rules are written one at a time when Reddit refuses the page
+- #351 Record the owner's weapon stat tiers and their 72 picks
+- #353 The patrol zone draws whole as you arrive and the Saltgrass Downs gets its design pass toward Destiny 2's EDZ
+- #357 Leaving any screen takes the mouse back: no pointer is left on the screen
+- #359 A phone's quest list folds at a tap, its camera is the computer's, and its sea view follows the ship
+- #363 The desktop app releases without the Mac for now
 
 ## Built
 
@@ -38,10 +43,12 @@ releases the desktop app when its code changed ([[The Rooms Deploy When Their Co
   characters each.
 - **The world**: three living port cities and six ruins overtaken by the Lattice, Overlook's hub, nodes walked a
   section at a time, the [[Overworld]] ([[Cities]], [[Reach]], [[Layouts]], [[Modules]], [[Islands]], [[Held Map]]).
-- **The fight**: [[Combat]], [[Foes]], [[Enemies]] (the Grey Tithe and the [[Lattice]], territories and arrivals by
-  airship and crown), [[Navmesh]], [[Arts]], [[Factions]], [[Revives]].
+- **The fight**: [[Combat]] with Grace ([[Stamina and Poise Become Grace, After Sekiro's Posture]]), [[Foes]],
+  [[Enemies]] (the Grey Tithe and the [[Lattice]], territories and arrivals by airship and crown), [[Navmesh]],
+  [[Arts]], [[Factions]], [[Revives]].
 - **Gear**: [[Gear]], Vestiges and [[Item Pictures]], house pieces dropping in the world and its dungeons, the
-  keepers' screens after Destiny 2's, the [[Shipyard]], [[Guilds]] and [[Outposts]].
+  keepers' screens after Destiny 2's, the [[Shipyard]], [[Guilds]] and [[Outposts]]; the dyes gone through one by one,
+  four of them moving (#317).
 - **The sea**: [[Sailing]], [[Naval Combat]], [[Hulls]], [[Ship Power]], [[Crew]].
 - **Story and activities**: the [[Prologue]], [[Quests]] with the houses' roads, the welcome's gifts, the hordes,
   the riding escort and the riding and sailing lessons, [[Dungeons]], [[Breaches]] (the
@@ -55,12 +62,45 @@ releases the desktop app when its code changed ([[The Rooms Deploy When Their Co
 - **Outside the game**: the [[Website]] at noshores.online, the [[Discord Bot]] and the server it lays out, the
   [[Desktop App]].
 
+
 ## Not yet seen, heard or played
 
 Sessions test offline and picture headless. Headless Chromium can lose the game's WebGPU device when other jobs share
 the cores, and SwiftShader is too slow to show the world, so these wait on a real GPU, an ear or a hand. Nothing is
 yet played by hand or with other players in a deployed room.
 
+- **The roaming Animas** (#348): pictured headless on the Test Ground with the forge's published moves, in third and
+  first person (91 pictures over the AAA pass; eight pairs on its before-and-after page). Left for a real GPU, an ear
+  and a hand: the five sounds the owner picked heard in play, the player's own orbs and crack on a 100 to 150 ms link,
+  the hover over stairs and slopes, and the glows' light.
+- **The mouse after a screen (#357)**: played by hand in a real browser and the desktop app, each screen left (a window
+  or the chat shut, the held map and the dungeon's lowered, a respawn, an arrival) with the mouse looking round at once;
+  a lock the browser refuses (a window shut with Escape a while after a press, a first arrival) hiding the pointer,
+  the mouse still turning the view, until the next key or press of a mouse button (the right among them); that hidden
+  pointer reaching the screen's edge or leaving a windowed page; Firefox. Pictured headless only, with Chrome's refusal
+  stubbed in.
+- **The patrol zone's drawing (#353)**: pictured headless, old build beside new: the signposts' boards wear their
+  picture once, the well house's roof and the gate's bar show their undersides from below, the cliff at the landing
+  keeps level strata. The Downs drawn whole as the veil lifts on a first visit is timed offline only (the old build's
+  veil lifted with "city not ready", its 773 meshes taking 65 s here); the land holding still while walking, and the
+  layouts' pieces standing whole to 1.4 km, wait on a real GPU. The clouds' shadows still drift over the mountainsides,
+  as they are meant to.
+- **The Downs' design pass toward Destiny 2's EDZ (#353)**: pictured headless under a clear sky, old build beside new,
+  at noon at sixteen of its places and from above at three, and at nightfall at six; the grade's first colours took the
+  grass lime (its saturation 0.45 to 0.6 and over), so it was muted and pictured again at six (0.45 to 0.57). In the old
+  build Grey Point's tower and poles cast toward the eye while lit from the front (unchecked). Not seen on a real GPU:
+  the haze and the grade over a whole view, the strata fading out with distance as the eye walks (no crawl), the
+  buildings' weathering and the far props' shadows at 1.4 km, and the leaves lit through toward the sun.
+- **The intro (#347)**: the sea of cloud under first light and the black held over Saltmere until its town stands,
+  the logo over it, on a real GPU and a first load (pictured headless only: the skip's title over the built town, the
+  cloud at 3.2 s); the white held a second more and the glide lifting from black where a slow load reaches the cloud's
+  end first, never pictured.
+- **Grace** (#332): low health's grey at the view's edges and the death screen's drain in a real frame, in a dungeon
+  and a run as on the land (the scene's own pass: uiShot does not draw it, and no QA hook sets the player's health for
+  webgpu-shot); Grace Felled's words striking in on a phone, which may run past a view under about 480 px for 0.12 s;
+  the heartbeat, the toll, and Grace Felled's crack and blow by ear; Grace played by hand, its balance above all: foes
+  now swing whatever their Grace, so a player who turtles is felled, while the dev page's bots and the door test's
+  scripted pair, their swords' Craft reaching further, win Marrow's heroic raid.
 - **The helm's half sail** (#314): the sails standing half raised, and the step's line on the ship's plate, in a sea
   fight and the World Editor.
 - **Timed on a real GPU**: the game in and out of its worker; the hub with some 125 figures; the wreck with every
@@ -79,16 +119,14 @@ yet played by hand or with other players in a deployed room.
 - **#279's**: heard, a dungeon of each style at each depth, in a room of dread and by a torch, with the owner's
   thirteen Freesound picks; each family's second fight tune; the fight music's rests and its fade-in on arriving among
   foes; the fights' new level under the World bus's limiter, and the steps at their third-person level in first person;
-  the rain's patter and Saltmere's gutters in their stretches. Played, the mouse coming back at the next key after a
-  window shut with Escape.
+  the rain's patter and Saltmere's gutters in their stretches.
 - **#302's**: heard in the Downs, away from a public event, no fight-music ending, pickup sound or ticking rustle; on
   its ground the countdown's tick and its stings; a Breach's own instruments, now made on the page (traced, not heard).
 - **Played by hand**: the prologue in one run; an hour's day; a ranged weapon's fight on foot; the travel's fade
   from the helm; a hostile ship coming out 1 km off at the helm (#235); a clash of a Tithe ship and a merchant, joined;
-  the welcome's tour with its 400 Aurem and a starter
-  piece bought; the key strip, the leave held and a real pad's View held; the hit fixes; the Passages (every deal, a
-  dive's way across zones, a public round, the held map's public way, the sea's new ranks and salvage, the week's Abyss
-  Dungeon run again); the escort on its horse and the hulk at sea.
+  the welcome's tour with its 400 Aurem and a starter piece bought; the key strip, the leave held and a real pad's View
+  held; the hit fixes; the Passages (every deal, a dive's way across zones, a public round, the held map's public way,
+  the sea's new ranks and salvage, the week's Abyss Dungeon run again); the escort on its horse and the hulk at sea.
 - **Live, once deployed**: a dungeon of each style; the Journal and the board (a bounty taken, counted and turned in,
   a sea bounty at sea); an arrival of each kind; a Vestige left lying and taken from the Postmaster; the accounts'
   migration of each character's room; a lore chapter found; two players reviving; the heroic raid with players; the live
@@ -101,19 +139,98 @@ yet played by hand or with other players in a deployed room.
   bought at the Quartermaster's and a Vestige opened at the Reader's; the water's order at a coast; the travel's hover
   and prompt on the pad; a road walked end to end; the plants' sway in a high wind; the Drowned Vale's light, tuned on
   SwiftShader pictures; a keeper's lit mark beating.
+- **Not yet tried live**: the chat; the Reddit app on the subreddit (main's CI uploads and installs it; whether Reddit
+  fetches the welcome post's picture is unchecked); the accounts' password hashing on Cloudflare's Free plan; the
+  Lattice's figures' night shading and glow and the seal's wave, never looked at in the game.
 - **The desktop app**: a Windows or Mac installer run, an update installed, a Discord sign-in in its window, the
   AppImage on Ubuntu 23.10 or later.
+- **From the merged pull requests**, each tested offline only (its pull request says what was built and checked):
+  - #318, wildlife: a pack crossing a player's path on patrol, a pack replaced unseen, a dungeon's pack room, a Major
+    scorpion's sting knocking a player down, the animals' sounds in the game.
+  - #301: a city's stall, banner and lamp, a dungeon's pots and a mission's cracked wall, never pictured (Overlook's
+    hub never draws whole headless).
+  - #311: the unique furniture on a real GPU and in a deployed room.
+  - #321 and #333, the Atherics: the worm in its den; Widow's Walk's fires, the Reeve and the lamp since it was raised;
+    Saltfang's bore since its last change (a darker far end, a rounder outline).
+  - #316, Mission 1: Kerra's call, the introduction's ink and wash and its choir, the way down and its guards, the
+    Tithe's dig, Hask's phases, Thule's orders, the Test Room's three walks.
+  - #319: the dialogue, lore and flavour read in the game, the Compendium and on a hover card.
+  - #306: a pickup refused through a wall, the Tithe Barns' points in the gatehouse, the ride finished on foot, the
+    wreck's notices, the shot step, the knots, smoke rising up the hub's walls, the wall lights' drawn flames, a
+    Frigate's dark lower ports beside gilt guns, the beasts' shades and the new hair colours in the storm.
+  - #308: the glass over every unmarked use, a horse standing and galloping in, the whistle's two notes, E from the
+    saddle, the forge's `whistle`.
+  - #304, the island's emblem tiles; #282, the maps' legends; #221, the sea map, travel and locked seas; #254 and
+    #267, the sea's polish; #251, the drops on the ground; #281, the dungeon's map raised on the held parchment (its
+    art is on R2, so no picture yet).
+  - #300: the Compendium's weapon and armour tiles with the forge's renders (headless shows the kinds' drawn glyphs),
+    Forged in the Vale's embers, the scenes on the darkest banners, a title over another player's head and at character
+    select, an island's or a playlist's emblem dropping in play, and the triumphs counting from real fights.
+  - #297: the rank-up notices and the XP bar on a real GPU and by ear.
+  - #278: the Breach's sky on a real GPU, and its frame cost (the probe cannot reach a run); the Breach's music by ear.
+  - #295: the flag flying on a struck ship and coming down when cut (for a page that joins later too), the hold at the
+    mast, the captain climbing up at each hull's companionway, the crew who give up, the deck's goal line. No headless
+    plan reaches a struck ship at sea.
+  - #268 and #280: the cloaks and the guns at a sprint in the game (seen only in offline renders and the Test Ground
+    headless).
+  - #234: all of it, the sign-in limit's Cloudflare binding and a run's storage alarm among it.
+  - #256: the outline's fix and other players' glow; the Holdfast, the waves' caps, the trimmed navmesh and foes placed
+    clear of solids, played.
+  - #265, the Saltgrass Downs in a running game: the great wall's canyon between the Old Beacon and the Saltbreaker
+    Hulks; the ways up to Moorhold climbing their last stretch at 0.25; the Tithe Barns' corner turret; the landing
+    zones' fires and fade, and a fast travel in a deployed room; the patrols on the roads, the six entrances beside the
+    ways (#285), a camp standing again round a player; a patrol task, keyboard fast travel and a fire's new place.
+  - #272: the boss ring played by hand, on a real GPU and in a deployed room; the hulk waiting at its mooring.
+  - #236: the interface at 2x and above.
+  - #274: the bounty's poster at 24 px, the lamp and the banner at 16 by 24 in the feed's 44 px well; thirty places on
+    the Materials shelf at small views.
+  - #229 and #266, the dungeons on a real GPU and by hand: storeys, flights, galleries and light by storey, the
+    third-person camera on a flight, the 3D map's ink and its frame cost, the published stair and balustrade pieces, a
+    walk through a three-storey dungeon and its vault; five storeys, warrens, the ring, T, round and diamond rooms, the
+    dread, the gilt rite in each seal's room, the entrance facades, the region dungeons' tiles and cards with their
+    skulls.
+  - #216: docking and undocking, parked ships ashore and at sea, the tiles and their icons, the console, the
+    Playlist's crests.
+  - #228, #233 and #241, the lights on a real GPU: at sea, in the city, under ground and on land. Never pictured: a
+    dungeon with many torches, a ship's lantern. Unmeasured: a night sea fight's frame (the probe dies on the battle
+    beat) and the fires' GPU cost.
+  - #283: the game in a big fight on a real GPU, the rooms as WebAssembly and deployed, and the second commit's own
+    timing.
+  - #317: the four moving dyes on a figure in the world, another player, first person and the faction capes; the
+    Lamplighters' cloth in the cities; a dye dropping in play; the rank 2 Vestige arriving and opening Legendary.
+  - #325 and #328: the braids, the standing cloaks and the Lattice's suit in every move, in the game.
 - **Unchecked**: whether the Escape that frees a locked mouse also reaches the game; whether the faction blades'
   first-person frames pair with the published hands; the pistolet's and the thunderlock's first-person pictures (a
   404 at the Test Ground: missing on R2, or slow); whether #70's dead code is cleared; a public event's chest
   (`public/chest.rs`) and a grant (`grants.rs`) still go through `pick_up`, which hauls a Vestige where the player
   stands in a passage zone; a Vein's nodes under ground, never pictured; whether the wreck scene's sunk Sloop still
-  wears the pirates' colours.
+  wears the pirates' colours; rock between the Maw ring test's sample points; how many territories the Saltgrass
+  Downs holds over its 14 areas; whether a real tab's close always stores the closing save (a closing test page did);
+  whether a Downs public event's ground overlaps the garrison's mesh; a public event's props in a server's room
+  (pictured only on a page playing alone). Unmeasured: the woods' cost on a real GPU (measured on SwiftShader alone),
+  the navmesh's bake on demand as WebAssembly, and the foot camera's reach into a passage module's mesh.
 
 ## Waiting on the owner
 
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
+- **Making the repository private**, asked and not decided: the repository is public. GitHub Actions is free only for
+  public repositories, and a private one's monthly allowance ($12 of compute on Free, $18 on Pro, about 2,000 to 3,000
+  minutes) is some half a day of this repository's runs (1,511 runs in the week to 30 November); the GitHub Pages copy
+  needs a paid plan once private. Before flipping it: a budget for Actions, or the heavy workflows moved to public
+  mirrors as the forge's renders are, and the Pages copy moved or dropped.
+- **No Shores on a phone (#349), live in beta**
+  ([[On a Phone the Game Wears a Beta Mark and Says Once That It Is in Its First Stages]]): play it on a real phone,
+  upright and sideways, in the browser and added to the home screen (`&phone=1` on a computer shows it;
+  `&insets=47,0,34,0` stands in for an iPhone's notch). Never played by hand before its merge: every part is tested
+  offline and pictured headless on SwiftShader. Unchecked on a real
+  device: the feel of the stick, tap, hold and swipe; the buzz (an iPhone's Safari has no vibration); the safe area's
+  insets a real Safari and Chrome report; Battery saver's GPU saving; the full screen and wake lock; Back and the edge
+  swipe; a lost GPU's restart; a screen reader hearing a button's name at a touch. The owner's first play, on a Galaxy
+  Z Fold 7 unfolded, brought the quest list's fold, the computer's camera and the sea's view following the ship
+  ([[On a Phone the Camera Stands as the Computer's, Follows the Ship at Sea, and the Quest List Folds at a Tap]]):
+  the camera not yet pictured on the GPU, and a phone's plants' 512 px pictures, chosen for the high camera, unchecked
+  under the nearer one.
 - **Mission 1 live**: walk it in the Test Room (its three entries: the whole mission, the introduction alone, the
   caves), then say whether it ships live; shipping it is `"live": true` in `content/quests/missions.json`
   ([[Mission 1 Plays in the Test Room Before It Ships Live]]).
@@ -123,17 +240,19 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   redirects (unchecked whether done); press Build in the panel's Server layout and follow its checklist in #staff,
   first a fuller invite (the bot's first lacks Manage Threads, Mute Members and the two thread permissions). The
   Developer role appears once the layout is built again.
-- **The subreddit** ([[Reddit App]], #323): the owner says the subreddit, the app `noshores-bot`, the secret
-  `DEVVIT_AUTH_TOKEN` and the variable `REDDIT_SUBREDDIT` are set up (unchecked: a session cannot read them). Once #323
-  is merged and the app updated, pick No Shores: set up the subreddit in the subreddit's moderator menu and follow the
-  checklist it opens.
-- **Branches**: delete `ccr-9e470c58-pm6nyz` (#211, merged) and `ccr-c7c30290-wwnvc5` (#221, merged), and once #301
-  merges `textures` and `breakables-out` (both whole in it); a session cannot.
-- **The repository is private, under webdev689**: `main` has no protection. In Settings: a ruleset on `main` (a pull
-  request and the `check` status, no force-push or deletion); secret scanning with push protection, private
-  vulnerability reporting and Dependabot alerts; Actions asking approval for outside contributors, with a read-only
-  default token; interaction limits to collaborators. A pattern scan of every branch's history found no key (tested
-  offline, not exhaustive).
+- **The subreddit** ([[Reddit App]]): the owner says the subreddit, the app `noshores-bot`, the secret
+  `DEVVIT_AUTH_TOKEN` and the variable `REDDIT_SUBREDDIT` are set up (unchecked: a session cannot read them). #323 has
+  merged and the app updates on each merge: pick No Shores in the subreddit's moderator menu and follow the checklist
+  it opens.
+- **#253** (No Shores Mobile rebuilt in Rust): the owner said "Drop it" for the separate game; closing the pull
+  request is the owner's yes to give.
+- **Branches**: delete `ccr-9e470c58-pm6nyz` (#211, merged), `ccr-c7c30290-wwnvc5` (#221, merged), `textures` and
+  `breakables-out` (both whole in #301, merged); a session cannot.
+- **The repository's settings**: a ruleset on `main` (a pull request and the `check` status, no force-push or
+  deletion); secret scanning with push protection, private vulnerability reporting and Dependabot alerts; Actions
+  asking approval for outside contributors, with a read-only default token; interaction limits to collaborators. A
+  `main` has no protection: the API reads it `protected: false`, and the repository has no ruleset. A pattern scan of
+  every branch's history found no key (tested offline, not exhaustive).
 - **Security and deploys found by the tooling audit** (each needs the owner's named approval, as a rule on keys,
   security or deploys does): any branch's push runs the asset workflows (`modules.yml`, flora, ships, wreck, freesound,
   dungeon-modules, island-modules; lattice on every branch but main) with `CLOUDFLARE_TOKEN`, which writes the bucket
@@ -151,8 +270,6 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   (50 addresses use it up) and a username's password sign-in at 100 tries in 10 minutes from all addresses, so both
   can be locked out on purpose. The sea room takes any number of players (`Sea::join`), where a node's takes
   `PLAYERS_MOST`: a cap is a number for the owner.
-- **A decision names a deleted file**: [[Chests and Searchable Containers as Claude Builds Them]] names
-  `tools/modules/chest.py`, gone; the owner's to reword.
 - **Reports**: a screenshot of the thin black vertical line across the world (the canvas fills the page); the
   browser's console (F12) the next time a frame throws (`FrameGuard` logs each error once) or a public event is not
   drawn (it names the meshes that failed); when walking or sprinting fails to happen on demand.
@@ -164,8 +281,7 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   anvil, a helm, shears, a ship's wheel, a key), over them in the world another (an eye, a sword, a shield, a needle,
   an anchor, a locked chest); which set both should wear is the owner's
   ([[The Map Legends as Claude Builds Them]]).
-- **Writes to R2 that need the owner's named yes**: a test upload for R2's own `Cache-Control`; the Lattice's armour
-  and weapons (#299), every move, both bodies and first person, which publish with the repository's Cloudflare key.
+- **A write to R2 that needs the owner's named yes**: a test upload for R2's own `Cache-Control`.
 - **The codebase audit's three calls** (asked in its session, none decided): signing out everywhere ends a player's
   chat within a minute but leaves them playing in a room or at sea until they leave; in a public Gauntlet the first
   runner at the far end ends the round, so one who came later and is still within their own 90 s is paid no cache;
@@ -175,279 +291,182 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   window motion was read from `webdev689/dfo-online-reference` (`f0a0d06d`). Which one the procedure should name is the
   owner's.
 - **Old pull requests**: #93, #114 and #159 share no history with `main`, which was rewritten since, so none can merge
-  as it stands; closing them is the owner's.
+  as it stands; #292 only says #285 merged, which `main`'s hand-off already holds. Closing them is the owner's.
+- **The assets check and its rule**: [[Generated Files Stay Out of Git]] lets only the [[Sprite Forge]] hold a file over
+  1 MB, but the check also passes `tools/claude-toolkit/` (`checks/mod.rs`): the rule's words or the check, the owner's
+  to say.
 - **A format check before a push**: the push guard runs no `cargo fmt --all --check`, so #295's CI failed on
   formatting a push let through; adding it is a new check, the owner's to agree.
+- **Publishing from a branch**: `modules.yml` bakes and publishes to R2 on a push from any branch that touches its
+  paths, and main now holds sprite-forge files among them, so every branch that merges main meets the push guard's
+  refusal. Giving its push trigger `branches: [main]` (a branch can still run it by hand) is a workflow change, the
+  owner's to agree; until then such a merge is pushed with `[skip actions]` and `ALLOW_PUBLISH=1` on the owner's yes
+  for that push, as #332's were, and CI then runs on the next push.
+- **Node meshes baked ahead**: a node's room opens in 0.7 to 0.9 s natively on the roads' nodes, about 95% of it
+  navmesh bakes. Baking a node's meshes with `npm run bake` would open a room at once but ship larger node files: the
+  owner's call, not asked yet.
 
 ## Next
 
-- **The Lattice's suit in every move (#328)**, the owner's report from the Test Room (a pistolet left a
-  wearer of the Lattice's armour naked): it was drawn in 82 of the 110 moves every other set has, and a piece not
-  drawn in a move drops out of it. Drawn on the public forge mirror (run 46569674768) in the 28 it lacked: the
-  guns' stances, a shield's guard and block, a pair's moves, the roll and the crossbow's run; laid in here
-  (`layin.py`, its cut now kept to what each job drew) and published by `forge-stage.yml`. Tested offline: the
-  suit kept whole in the pistolet's stance against the new table, and one move pictured from the mirror's
-  strips; not seen in the game. The figures workflow and `tools/forge_figures_local.py` draw the suit as a set
-  of their own from now on, and `modelsWorn.test.ts` holds every set to the steel set's moves.
-  - The fitted lists file only the cloaks and the Lattice's suit under the roll, though every set's roll is
-    published: the forge's records, not the game, lack it.
-- **World 2.0's towns (#335, open)**
-  ([[World 2.0 Grows Every Town With Its Own Buildings, and Daggerfall's Town Blocks Go]], [[Town Library]]):
-  `crates/town` lays 140 blocks of 17 families and 840 buildings of our own into `content/world/town/`, which the
-  cities' districts and the patrol areas stand; `content/world/rmb/` is gone and DFO's
-  forged buildings stand only as the tests' fixture (`content/fixtures/`). Where the new blocks met the layouts, the
-  layouts were mended: a block's ways end a track's width off its buildings and bend off walk-in rooms, a way of one
-  segment stops at a gate's rim, a stair leaves floor before its foot and is wider, furniture keeps off stairs and
-  doors, a keep's ward holds its turrets, a ledge lands on walkable floor, the works keep off the runs; `town::SEED` is
-  the library's seed (the note's "The seed"). Tested offline with main merged (`5965a43b`, #347): every test of town,
-  layout, city, bake, land-wasm and room, the whole JavaScript suite and the repo checks. Not seen on a real GPU or
-  played by hand: the buildings in each climate, walking in and up a stair, a hamlet and a port city whole.
-  - The branch holds no merge of main: merging main trips the push guard on `modules.yml` (above). GitHub checks the
-    pull request merged with main.
-  - The streets' props and the rooms' furniture are still the forged props (Daggerfall's measured models): not
-    settled. The buildings are plainer than the forged ones were (no covered ways, outdoor steps or curved halls); the
-    drawer still builds those, its fixture keeping them tested.
-- **Wildlife as fodder (#318, merged on the owner's yes; the rooms, the page and the site deployed, the accounts, the
-  bot, the Reddit app and the desktop app with nothing to deploy)**
-  ([[Wildlife Roams as Fodder - Giant Rats, Bats, Spiders and Scorpions]]): the giant rat, bat, spider and scorpion,
-  drawn by the forge's beasts and published to R2; three packs roaming dens on each patrol zone's ways, replaced unseen;
-  a pack in one dungeon room in four; each bar just over its animal; all sixteen of their sounds picked by the owner
-  and published. Tested offline, and played alone in a development build pictured headless; audited by three
-  reviewers, each finding fixed with a test seen failing first. Not seen on a real GPU, played by hand or in a
-  deployed room: a pack crossing a player's path on patrol, a pack replaced unseen, a dungeon's pack room, a Major
-  scorpion's sting knocking a player down, the animals' sounds in the game.
-- **#301 (merged on the owner's yes; deploys unchecked)**, tested offline only, CI green: decorating (Overlook's homes,
-  the cabin, DFO's placer), every dungeon's hidden vault (a story mission's run too), the dungeons' and the patrols'
-  breakables with the break's dust, and the props' procedural textures. Audited by four reviewers, each finding fixed by
-  its own worker and merged. The cabin's mesh is published (`ships` run 114) and drawn by it.
-  - Not pictured: a city's stall, banner and lamp (Overlook's hub never draws whole headless); a dungeon's pots; a
-    mission's cracked wall.
-  - To judge as a player sees it: the break's dust reads as a large opaque cloud from close by; the outpost hall's
-    shields are flat discs; a Breach gate's side walls are near black; a candle's wax sinks into its table.
-  - Frame cost on a real GPU: the props' surfaces; falling pieces rebuild the smashed mesh each frame.
-  - The ships run builds the Sloop as mesh `49355ee0…`, which ships.json does not name (`b68a71f6…`); R2 serves both.
-  - Near the 600-line cap: worker.ts, keeping.ts, game.ts, gameFrame.ts, cityView.ts and isleView.ts.
-- **#311 (merged on the owner's yes; deploys unchecked)**, tested offline only
-  ([[Unique Furniture Is Earned Across the Game, and a Keeper in Overlook Sells the Rest]]): 24 unique pieces, each a
-  model of its own, found from the factions' packages, Elite and Abyss dungeons, public events and the raid, the
-  Breach, world foes and every hidden vault; Hollis Thorne sells the ordinary pieces in the West Court; decorating
-  places what is held; a "Found:" toast; the Compendium's Furniture tab, each piece pictured from its model.
-  - To judge: the Thunderhead Basin's cloud reads as lumps of stone; the counter has no shop sign; the keeper stands
-    in the West Court, not an alcove (a call); the tab's source rows stand apart so a hover card clears the next
-    headings, which puts the Cabinetmaker's section below the fold. Not seen on a real GPU or in a deployed room.
-- **The Atheric pass**
-  ([[Each Atheric Has One Home, Seven Come From Quests, the Hard Breach Gets Its Own, and the Compendium Gives Them Back]],
-  #321), built whole on the owner's yes to every draft, waiting on their merge yes. Each Atheric drops only from its
-  home, a Legendary where a place has none of the slot; the Compendium's Atherics tab and the take-back (ask 104,
-  refusal 186); Errata, the Hard Steward's pistolet (how 11); the quests' framework with Gullwing, Driftwalkers, The
-  Reefwall and Deepwatch (ask 105); Saltfang (the Warrens' hollow wall, the Worm's Throat, the Old Saltworm, foe type
-  54); Widow's Walk at Grey Point Light (its stair, lamp, door and the Long Wait); no box under a weapon's stats
-  ([[A Weapon's Page Shows No Box Under Its Stats]]). Tested offline on the merged head; CI on the pull request.
-  - Renders on the owner's PC, each a publishing yes: Errata's layers (the recipe comes back with
-    `git revert b3eb0141e`; until then Errata is drawn gilded) and the Old Saltworm (77 frames, the command in #321;
-    until then a stand-in).
-  - Not pictured: the worm in its den; Widow's Walk's fires, the Reeve and the lamp since it was raised. To judge: the
-    lamp reads as a glowing block, the opened wall's bore as a flat dark face.
-  - Put to the owner: Gullwing's last step waits on a storm over the Downs, about one a day there (unchecked probe).
-  - A merge of main whose forge, sound or ship changes would start a publishing workflow is pushed marked
-    `[skip actions]` with `ALLOW_PUBLISH=1` only on the owner's yes for that push; CI then runs on the next push.
-- **Mission 1, Under the Downs (#316, merged on the owner's yes; the rooms, the accounts, the page and the site
-  deployed, the bot and the desktop app with nothing to deploy)**, held for the Test Room
-  ([[Mission 1 as Claude Builds It]], [[Mission 1 Plays in the Test Room Before It Ships Live]]): tested offline only,
-  audited by six independent reviewers and each finding fixed with a test seen failing first; the introduction filmed
-  headless with its sound and its levels measured from the films. Not seen on a real GPU, played by hand or in a
-  deployed room: Kerra's call, the introduction's ink and wash and its choir, the way down and its guards, the Tithe's
-  dig, Hask's phases, Thule's orders, the Test Room's three walks. Left:
-  - The owner's walk in the Test Room and word to ship it live (under Waiting on the owner).
-- **The dialogue, lore and flavour pass (#319, merged on the owner's yes)**, the owner's ask in
-  [[Dialogue Never Reads as if AI Wrote It]]: tested offline only, not read in the game, the Compendium or on a hover
-  card. The felids' and anoles' origins are a mystery ([[Where Felid and Anole Came From Is a Mystery]]), shown in two
-  touches; the races' lore holds no more than that yet.
-- **The kit's hooks follow `main`** ([[Kit Hooks Follow Main]]): post-merge and post-checkout lay them again from
-  `origin/main`. A session whose install predates this gets the two new git hooks only from its next install.
-- **A player's feedback (#306, merged on the owner's yes; the rooms and the GitHub Pages copy deployed, noshores.online
-  unchecked)**, on the owner's "Make the best and most detailed decisions"
-  ([[A Player's Feedback Is Claude's to Act On, in Full]], [[A Player's Feedback as Claude Acts On It]]): tested offline
-  only, audited by seven independent reviewers and each finding fixed or recorded; the gilt guns and the helm's look
-  window pictured headless. Not seen on a real GPU, played by hand or in a deployed room: a pickup refused through a
-  wall, the Tithe Barns' points in the gatehouse, the ride finished on foot, the wreck's notices, the shot step, the
-  knots, smoke rising up the hub's walls, the wall lights' drawn flames, a Frigate's dark lower ports beside gilt guns,
-  the beasts' shades and the new hair colours in the storm. Left:
+- **Left by #348**: the Test Ground works out every player's drawn hands each frame (`figureShown`), where the game
+  does only for a player an Anima holds; a Dusk Daggers hit and a crack on the same foe in the same tick cannot be told
+  apart on the page (the room's hit event marks no crack); `client/src/combat/fighting.ts` is at 586 lines, to split
+  before it grows.
+- **Left by the phone build (#349)**, each in its workers' reports and the pull request: upright the held map's
+  gauntlets are narrowed and cut by the view's edges (the sheet's torn sides now whole), and sideways the stick's
+  waiting ring stands over the left gauntlet's arm; a lesson tracker cut short sideways has no bottom edge; a story
+  prompt keeps clear of buttons in a 60 px band measured the frame before, so a three-line prompt could rise past it;
+  three foes behind in one direction show one edge mark; a pinch whose second finger lands in the stick's zone walks
+  (the zone's rule); a foreseen blow the room then refuses still buzzes, with its hit-stop; a ship's world plates cut at
+  the view's edges and overlap in a row (as on the PC). Decorate and setting the borne Lodestone down are used by their
+  prompt alone.
+- **Left by the phone's design pass (#349)**, in its workers' reports: exports used only in their own file and the
+  test-only `clearOfStick` and `floraBytes` (the system audit's list); the held map's 6 px tap slop against the
+  windows' 10, the dialogue box's scroll and the keepers' Close over the home bar at 640x360 (touch audit P3s); the
+  sea legend press's width unchecked; a gate's offer over the use prompt takes the prompt's height a frame late; the
+  chat's channel named twice; no GPU picture of the design pass (the weapon cards' pictures and the forge's art stand
+  empty headless); whether the phone's camera turns more gently under reduced motion is the owner's.
+- **Left by the Downs' design pass (#353)**, found by its audits and not yet done, each the owner's to order: the
+  meadow is as light under the groves as in the open, and its tufts grow through boulders and trunks (its growth
+  checks the ground, never the tall plants); past the near shadow map's 225 m a tree lays no shade but its contact
+  disc, gone by 225 m too; a boulder seen from low on a slope can show its open underside; the land casts no shadow
+  (a hill never shades the valley under it at evening); chalk is painted within 2.5 km only, its edge cut hard
+  (`PAINT_REACH_M`); the city's depth pull (1.2% of the distance, some 17 m at the layouts' 1.4 km) may show a far
+  piece through a crest just before it (unchecked). The owner's: whether the hamlet's windows light at night, and a
+  downland tree for the chalk (a flora bake).
+
+- **Left by the intro and the audits (#347)**, each traced in #347's description: measured at the hub on foot (20 s),
+  the fires' part generation (`fireParts`, some 220 MB, now the largest site), the drawn interface's layout each frame
+  (`drawLaid` and its kin, about 150 MB), figure and terrain `prepare` (43 MB), fighter views, townsfolk cards, the
+  city's near draws and the lamps (about 20 to 27 MB each); at sea unmeasured: the far shadow's recording proxy, a ship
+  prepared once a pass, room messages copied and sorted, the dress stringified each frame, the sky's three WebAssembly
+  round trips. A first load's town waits some 17 s on R2's rate (`FETCHES_AT_ONCE`); the intro hides it. Found and
+  unchecked: `shutOut` looks for Overlook only on the open landmass (a shipless passenger let off on another
+  continent); charting may swap the landmass after leaving the sea; `onOtherLand` opens the other land before its
+  `try`; a wreck run's rim not undone when its room fails; `loadFlora` failing partway leaves its pictures open; the
+  Appearance display's scale is kept by dress alone across a resize; rain's shelter and lying blood keep a smashed
+  crate's box. Latent: `ShipStock::pay` with a material named twice, a Breach past 16 finds. Dead code, the owner's
+  call: the navmesh's obstacles and `NavMesh::bake`, `bake_colliders` and the `Ramp` collider (tests only).
+- **After Grace (#332)**: the waiting foes' line wanders round its target over a minute (on main too), so
+  `crates/foes/tests/groups.rs` checks the first half minute: anchoring it is foe AI work; a rank's yellow health and
+  Grace's pale gold sit close on a foe's plate.
+- **Near the 600-line cap** (590 or more, under `client/src/`): `heldmap/heldMap.ts`, `game/sea.ts`,
+  `game/seaCombat.ts` and `editor/landEditor.ts` at 600; `game/game.ts` and `prologue/wreckRun.ts` at 599;
+  `prologue/wreckFight.ts`, `ships/fightFeel.ts`, `ships/effects.ts`, `city/cityView.ts`, `prologue/creation.ts` and
+  `combat/fighting.ts`. Split one before growing it.
+- **The forge's records** (#328): the fitted lists file only the cloaks and the Lattice's suit under the roll, though
+  every set's roll is published. The forge's `layin.py` lays only the Lattice, so a mirror redraw of other layers is
+  laid in by hand. A cloak in a moving move still meets the legs where the rig's leg shapes are thinner than the calves
+  (#325).
+- **Props and breakables (#301)**, to judge as a player sees them: the break's dust reads as a large opaque cloud from
+  close by; the outpost hall's shields are flat discs; a Breach gate's side walls are near black; a candle's wax sinks
+  into its table. Frame cost on a real GPU: the props' surfaces; falling pieces rebuild the smashed mesh each frame. The
+  ships run builds the Sloop as mesh `49355ee0…`, which ships.json does not name (`b68a71f6…`); R2 serves both.
+- **Unique furniture (#311)**, to judge: the Thunderhead Basin's cloud reads as lumps of stone; the counter has no shop
+  sign; the keeper stands in the West Court, not an alcove (a call); the Compendium tab's source rows stand apart so a
+  hover card clears the next headings, which puts the Cabinetmaker's section below the fold.
+- **The Atherics (#321, #333)**, to judge: Widow's Walk's lamp reads as a glowing block, Saltfang's opened bore as a
+  flat dark face; a page-drawn wall timber may still cross the bore. Gullwing's last step waits on a storm over the
+  Downs, about one a day there (the owner: "Keep it rare").
+- **A player's feedback (#306)**, left:
   - Candles, braziers in pairs, the outposts' fire pits and braziers, the stalls' candles and the keeper's statue at an
     outpost keep their glowing shapes: their flames want marking apart in their modules, a modules bake that publishes
     to R2 (the owner's yes). A flame modelled in Blender and baked to 2D, as the player put it, is a render on the
     owner's computer.
   - Reach: the line ends 0.3 m short of a thing, so one within that of a thinner wall is still reached; a knee-high
     block between refuses. The page judges a quest point at the ground's height and the room at its navmesh height:
-    one on a block's top could hide its prompt (unchecked whether any stands so). Found and left as it was: an
-    outpost's Take, Deliver and Deposit ask no place of the player at all (`outpost.rs`).
+    one on a block's top could hide its prompt (unchecked whether any stands so). An outpost's Take, Deliver and
+    Deposit ask no place of the player at all (`outpost.rs`).
   - Bounds: a claim's edge across open ground is still out of bounds, as near as 14 m to a way; dry ground within some
     20 m of the sea stays outside; ground reached only by stepping down a drop stays outside; whether rock between two
     floors under about two cells apart beside a rampart run is closed in is unchecked. A layout's walked ground takes
     a field of some 1.9 million samples (about 30 MB) in the land's worker for the Saltgrass Downs, built again on each
     editor stroke; unmeasured.
   - A quest step's first ticks bake its place's ground: 160 to 570 ms natively on the first landmass's puzzles
-    (Moorhold's the longest), as before this change; the walked placement's share is within that run's noise.
-  - Looks: a page of the build before rejects a kept look holding a made hair colour and draws the first look until it
+    (Moorhold's the longest).
+  - Looks: a page of an older build rejects a kept look holding a made hair colour and draws the first look until it
     reloads; the palette's snap of the made colours is untested (the palette is on R2). `foot.ts` and `footEntries.ts`
     import each other, used only inside functions.
   - The page's run headings and the bake's agree to a few units in the last place (one through degrees).
   - From the saddle E gets the rider down a step aside first (#308), and the room judges the reach from there: in a
     rare spot it may refuse what the saddle's prompt offered (unchecked whether any such spot exists).
   - Waiting on the player: where the invisible collision and the textures they meant are.
-- **The legend, the glass and the horse (#308, merged on the owner's yes; its deploys unchecked)**, tested offline
-  only, reviewed once and then audited by four read-only reviewers at 745a582, each finding measured with a test that
-  fails without its fix
-  ([[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]],
-  [[A Rider Keeps the Weapon Away, Gets Down to Use, and the Horse Comes to a Whistle]]). Not seen on a real GPU,
-  heard, played by hand or run in a deployed room: the glass over every unmarked use, a horse standing and galloping
-  in, the whistle's two notes, E from the saddle, the forge's `whistle` (rendered for every body and outfit by
-  `figures` run 46346068404 on the owner's yes, its manifest in `content/forge/renders.json`). Left: in first person the
-  whistle shows the weapon put away and no hand; a horse gallops straight, with no path round what stands, so where no
-  straight way is clear it is called to the rider's side at once; the room does not put a rider's weapon away in the
-  dress it relays (every page draws it away); a player always arrives on foot in a new room, so the room's "came riding"
-  holds only for a socket rejoining the same room, once its character is given back; a public event's chest keeps its
-  gold pillar, no chest mark; a horse's card is not warmed ahead, so its first frame in a new view may be blank.
-  CI passed on the merged head 7c095d65; the page's, site's, rooms', bot's and desktop app's runs for 46dd5a40 are
-  unchecked, as the kit's Bash guard refuses reading them with `gh` (observation 406).
-
-- **The island's emblem tiles and the leave back to them (#304, merged; the page deployed)**, tested offline only,
-  pictured headless, audited for its code and its look and each finding fixed
-  ([[Each Place's Tile Bears Its Emblem on Engraved Rings, and Leaving a Place Goes Back to the Tiles]]). Not seen on
-  a real GPU or in a deployed room. Unchecked: leaving a run gone into from the tiles (offline the dungeon of the
+- **The horse and the glass (#308)**, left: in first person the whistle shows the weapon put away and no hand; a horse
+  gallops straight, with no path round what stands, so where no straight way is clear it is called to the rider's side
+  at once; the room does not put a rider's weapon away in the dress it relays (every page draws it away); a player
+  always arrives on foot in a new room, so the room's "came riding" holds only for a socket rejoining the same room; a
+  public event's chest keeps its gold pillar, no chest mark; a horse's card is not warmed ahead, so its first frame in
+  a new view may be blank.
+- **The island's emblem tiles (#304)**, unchecked: leaving a run gone into from the tiles (offline the dungeon of the
   day's Enter fails, "the dungeon is not one a room can stand in", from the room module; its cause unchecked); a fresh
   page whose server keeps the ship away from Overlook may stand the tiles before the room moves it; a trip from the
-  tiles that fails still falls back to the sea, not the tiles. A tile paints in some 5 ms, the old scenes' 1.4 to
-  4.8. The site's and the bot's deploys of 665c4508 unchecked: the deployments list only the page's, and the kit's
-  Bash guard refuses reading CI with `gh` now the GitHub MCP tools are retired (observation 406).
-- **Emblems, the Compendium and titles (#300, merged and deployed)**, tested offline only, pictured headless, audited by
-  four independent reviewers and each finding fixed or recorded ([[The Emblems Are Gone Through One by One]],
-  [[The Compendium Becomes Destiny 2's Collections and Triumphs]],
-  [[Titles Are Earned Through Triumphs and Seen by Everyone]],
-  [[The Compendium, Triumphs and Titles as Claude Builds Them]], [[Titles]]). Not seen on a real GPU or in a deployed
-  room: the Compendium's weapon and armour tiles with the forge's renders (headless shows the kinds' drawn glyphs),
-  Forged in the Vale's embers, the scenes on the darkest banners (Lightless, Fathomless, Bone Mark, Forged, faint by the
-  owner's "Subtle"), a title over another player's head and at character select, an island's or a playlist's emblem
-  dropping in play (1 in 500 foes, 1 in 50 a Miniboss or Boss; 1 in 8 runs), and the triumphs counting from real fights.
-  Left: the four hulls share one sprite in the Ship tab and the bardings one plated head; Recently found lists only the
-  record's keys (no emblems, cosmetics or titles); a short character-select banner has no room clear of its words, so
-  its scene is a silhouette; the menu's words' clear room is set in cells from the banner's layout (`emblemScenes.ts`),
-  not read from the words' boxes. The Founder emblem is given while `open` is true on its source in
-  `content/gear/emblems.json`: turning it off is a one-word change when the owner says.
-- **#297, tested offline only**: the rank-up notices and the XP bar pictured headless at 1080, 2160 and 360x640,
-  audited and fixed, not seen on a real GPU or heard in the game. The character's diamond reads broken where the
-  words' rows are cleared; Hard's Breach is never named at 29 (the page is not told Normal was won); at 360 px the
-  place name at the top right runs off the view (the HUD's own, before this).
-- **#278, merged and deployed** (the rooms, the site and game, the Pages copy and the accounts with their migration;
-  tested offline only, an independent audit of the foes', the sky's and the music's changes, each finding fixed):
-  - The foes: a sweep strikes every foe of every dungeon style, the Elite Dungeons, a patrol's dungeon, the Waking and
-    the Mending, and each answers. The Mending's Penitents answer no blow by its rules, and a foe under a ledge it
-    cannot climb waits beneath a player on it: if the owner's report meant either, it is theirs. The gate's ground is
-    baked as the zone room opens, one tick of 24 ms natively, unmeasured as WebAssembly.
-  - The Breach's sky: pictured headless, not seen on a real GPU; its frame cost unmeasured (the probe cannot reach a
-    run). Embers show only behind the run's pieces; the court's throne crystals poke into the interface (before this
-    change); a far piece over the horizon line still fades to the band in front of a black crag.
-  - The Breach's music: measured offline, heard by no one. The renders of each piece's first 30 s are not in the repo:
-    `node tools/music/measure.mjs <figures.json> <mp3 folder>` makes them. The measure moves about 0.1 dB run to run
-    (the noise starts at random offsets). The 21 music picks' files stay on R2, referenced by nothing. The songs'
-    highpass (`songPlayer.ts` `makeFloor`) reads its Q as decibels as the lowpasses did, a small peak at its corner,
-    left as fixing it moves every family's loudness.
+  tiles that fails still falls back to the sea, not the tiles.
+- **The Compendium (#300)**, left: the four hulls share one sprite in the Ship tab and the bardings one plated head;
+  Recently found lists only the record's keys (no emblems, cosmetics or titles); a short character-select banner has
+  no room clear of its words, so its scene is a silhouette; the menu's words' clear room is set in cells from the
+  banner's layout (`emblemScenes.ts`), not read from the words' boxes. The Founder emblem is given while `open` is
+  true on its source in `content/gear/emblems.json`: turning it off is a one-word change when the owner says.
+- **Rank-ups (#297)**: the character's diamond reads broken where the words' rows are cleared; Hard's Breach is never
+  named at 29 (the page is not told Normal was won); at 360 px the place name at the top right runs off the view.
+- **#278's leftovers**:
+  - The foes: the Mending's Penitents answer no blow by its rules, and a foe under a ledge it cannot climb waits
+    beneath a player on it: if the owner's report meant either, it is theirs. The gate's ground is baked as the zone
+    room opens, one tick of 24 ms natively, unmeasured as WebAssembly.
+  - The Breach's sky: embers show only behind the run's pieces; the court's throne crystals poke into the interface; a
+    far piece over the horizon line still fades to the band in front of a black crag.
+  - The Breach's music: the renders of each piece's first 30 s are not in the repo
+    (`node tools/music/measure.mjs <figures.json> <mp3 folder>` makes them), and the measure moves about 0.1 dB run to
+    run. The 21 music picks' files stay on R2, referenced by nothing. The songs' highpass (`songPlayer.ts` `makeFloor`)
+    reads its Q as decibels as the lowpasses did, a small peak at its corner, left as fixing it moves every family's
+    loudness.
   - Left for want of a statement to link: [[Attack Visuals Go Beyond the Limits]] from Arts and
     [[The Grey Tithe Take a Tenth, and Overlook Does Not Pay]] from Lore.
   - Dialogue's setting kept with the account: not run on D1 or in a deployed game; a pace kept only in a browser
-    reaches the account at the player's next change. Unmeasured since the bake grew: Server's 0.17 s median room
-    opening and its patrol file's 1.6 MB.
-- **The codebase audit (#288)** (its pull request says each fix and its test): tested offline only. Left, each found and
-  not changed: a draw trimmed slower than a bow's own (`trim.draw` above 1) never reaches full power, its ticks stopping
-  at 60 before they are shared (no perk sets one yet); a status given again keeps the longer time but names the latest
-  giver (`combat::status::give`, whose `giver` only tests read); a captain never checks the lead's bearing against its
-  fire window before it presents (the check stood always true and is gone); the wash-up's wait while another landmass
-  opens has no test; the feed's ring, now grown in 4 px steps, is not pictured; Python imports left unused under the
-  publishing workflows' paths (ruff's F401 and F841 in flora, the forge, modules and the wreck), for the next change
-  there; 366 TypeScript exports read only in their own file (knip). Its answers' new numbers (116 to 118) reach no
+    reaches the account at the player's next change. Unmeasured since the bake grew: Server's median room opening and
+    its patrol file's 1.6 MB.
+- **The codebase audit (#288)**, each found and not changed: a draw trimmed slower than a bow's own (`trim.draw` above
+  1) never reaches full power, its ticks stopping at 60 before they are shared (no perk sets one yet); a status given
+  again keeps the longer time but names the latest giver (`combat::status::give`, whose `giver` only tests read); a
+  captain never checks the lead's bearing against its fire window before it presents; the wash-up's wait while another
+  landmass opens has no test; the feed's ring, grown in 4 px steps, is not pictured; Python imports left unused under
+  the publishing workflows' paths (ruff's F401 and F841 in flora, the forge, modules and the wreck), for the next
+  change there; 366 TypeScript exports read only in their own file (knip). Its answers' numbers (116 to 118) reach no
   tab open across its deploy until it reloads, as the protocol hashes no answer; `RoomHost`'s and `CompanyFinder`'s
   wiring of its fixes has no test, as neither object has one.
-- **The windows' motion (#293)**, tested offline only: the Journal's timers dim the Journal at once as they unfold
-  and lift the dimming at once as they fold, as that dimming stands beside their wrapper, not beside them
-  (`journalPage.ts`); laid beside the timers it would fade with them.
-- **A big fight's cost (#283)**: a player reported hangs in heavy combat. The page's blood, plates' sight, boom,
-  footsteps and shot marks, and the room's foes, read every one of a patrol area's 15,600 to 29,500 boxes; they now
-  read only those near (measured offline, natively: 24 foes on the Saltgrass Downs from 10.6 ms a tick to 0.9 ms).
-  Unchecked: the game in a fight on a real GPU, the rooms as WebAssembly, the deployed rooms, and the second commit's
-  own timing. The server's room still runs every missed tick before it sends snapshots (`server/worker.ts`), so a
-  room that falls behind holds every player's snapshots back.
-- **Boarding after Black Flag (#295, merged and deployed on the owner's yes)**
-  ([[A Boarded Deck Is Won by Its Crew, Its Flag and Its Captain, After Black Flag]],
-  [[Boarded Decks as Claude Builds Them]]; an independent audit of its server, page and bible, each finding fixed):
-  tested offline only, and played through with the room's own brains in a scratch run. Not seen in a running game, on a
-  real GPU or in a deployed room: the flag flying on a struck ship and coming down when cut (for a page that joins later
-  too), the hold at the mast, the captain climbing up at each hull's companionway, the crew who give up with empty hands
-  and no plate, and the deck's goal line. No headless plan reaches a struck ship at sea, so none is pictured. The owner
-  chose "Deck fight" for the day; the ship-to-ship fight was not discussed.
-- **The maps' legends (#282)**: tested offline, the glyphs, a land table and the sea key pictured headless; not seen in
-  a running game. The dungeon's map has no legend yet: its audit's findings (no legend, L showing every storey, the
-  company blue where the held map's is green, the way in saying nothing of leaving, stairs up and down alike) are for
-  the map as #281 rebuilt it on the held map's parchment, now on `main`. The passages' E words say "Light" at a Kindle
+- **The windows' motion (#293)**: the Journal's timers dim the Journal at once as they unfold and lift the dimming at
+  once as they fold, as that dimming stands beside their wrapper, not beside them (`journalPage.ts`); laid beside the
+  timers it would fade with them.
+- **A big fight's cost (#283)**: the server's room still runs every missed tick before it sends snapshots
+  (`server/worker.ts`), so a room that falls behind holds every player's snapshots back.
+- **Boarding (#295)**: the owner chose "Deck fight" for the day; the ship-to-ship fight was not discussed.
+- **The maps' legends (#282)**: the dungeon's map has no legend yet; its audit's findings (no legend, L showing every
+  storey, the company blue where the held map's is green, the way in saying nothing of leaving, stairs up and down
+  alike) are for the map as #281 rebuilt it on the held map's parchment. The passages' E words say "Light" at a Kindle
   and "Kindle" at a cold lamp, the other way round from the deals' names.
-- **Cloaks and guns at a sprint (#268, #280)**: every cloak strip of both adult bodies drawn again with its lining as
-  bright as its outside ([[A Cloak's Inside Is as Bright as Its Outside]]), a still move's cloak hanging at rest, and
-  the Thunderlock and Pistolet held clear of the chest at a sprint; published by `figures` runs 46191655778 and
-  46199863074, laid over `main`'s tables by `publish-from`. Seen only in offline renders and the Test Ground headless.
-  Unchecked: the children's cloaks (the boy's and the girl's, 19 moves), which the figures workflow does not draw,
-  keep the dark lining; hair's cloaked styles against the narrower cloak; the gear screens' large cloaks, drawn again
-  by the merge's `forge` run (`armourart.py` changed), whose manifest a commit takes into `content/forge/renders.json`;
-  some 56,000 strips the forge's plan counts stale, their keys from before #224, left as published.
+- **Cloaks and guns at a sprint (#268, #280)**, unchecked: the children's cloaks (the boy's and the girl's, 19 moves),
+  which the figures workflow does not draw, keep the dark lining; hair's cloaked styles against the narrower cloak; the
+  gear screens' large cloaks, drawn again by the merge's `forge` run (`armourart.py` changed), whose manifest a commit
+  takes into `content/forge/renders.json`; some 56,000 strips the forge's plan counts stale, their keys from before
+  #224, left as published.
 - **After #234** ([[The Open Questions' Answers as Claude Builds Them]]): a friendly ship in a fight still flies
   Overlook's blue; travelling aboard another's ship has no getting off at will, no fight of the captain's shown, the
   helm's controls still offered, no going ashore together, and no way back for one keeping no ship let off far from
-  Overlook; a Breach checkpoint moved less than a second before its last player leaves may not be stored. Its new
-  questions for the owner are in [[Open Questions]]. Not yet seen in a running game, on a real GPU or in a deployed
-  room: all of it, the sign-in limit's Cloudflare binding and a run's storage alarm among it.
-- **A Breach space's paths after its seal opens**: a space's navmesh is baked as it is first reached and never again,
-  so no foe paths through a seal opened since, in a run restored or not (found by #234's audit, as it was before it).
-  Baking a space again as its seal opens would change how foes move: the owner's to say.
-- **#256's leftovers**: the outline's fix and other players' glow unseen on a real GPU and in a deployed room; the
-  Holdfast, the waves' caps, the trimmed navmesh and foes placed clear of solids unplayed; a navmesh region kept from
-  meeting itself costs `partition` some 2 ms more on a 70 m square (release, a noisy machine), and two floors of one
-  region touching only diagonally can still weld one corner at the wrong height. The audit's low findings left: a
-  Court in a 2 by 2 end room stands its anchors inside the slam (an anchor keeps what it holds, so stepping out costs
-  nothing); a passage Hold's ring can stand a mouth 5.5 m off under ground; a lamp's zone whose 64 seeds all miss
-  lays its lamp unchecked; a vein's gathers each call a wave, never waiting.
-- **The sea's polish (#254, #267)**: tested offline only, not yet seen on a real GPU or played by hand.
-- **The dungeon's map on the held parchment (#281)** and **the drops on the ground (#251)**: tested offline only, not
-  yet seen on a real GPU or played by hand; no picture of the map raised yet, the parchment's art being on R2.
-- **The Saltgrass fold-in** (#265, merged on the owner's yes;
-  [[Saltmere Keeps Only the Saltgrass Downs, and Everything Folds Into It]],
-  [[The Saltgrass Fold-In as Claude Builds It]]). Built and tested offline, the Downs never seen in a running game; the
-  pull request says what changed. Not yet seen: the great wall's new canyon between the Old Beacon and the Saltbreaker
-  Hulks; the ways up to Moorhold climbing their last stretch as a ramp at 0.25, steeper than a track; the Tithe Barns'
-  corner turret. Left:
-  - The three landing zones, the zone's map to land at one and their fast travel from the held map are built
-    ([[The Downs' Landing Zones as Claude Builds Them]]), tested offline only: the fires and the fade are not yet seen
-    in a running game, nor a fast travel in a deployed room.
-  - #285 ([[The Landing Zones' Map Is the Held Map, and No Dungeon Stands on a Road]], its calls in
-    [[The Saltgrass Downs' Design Pass as Claude Builds It]]): the zone's map is the held map's sheet on its parchment,
-    the landing zones alone marked, read off the exact ground as it opens; every dungeon entrance stands 15 to 60 m
-    off a way, facing it, its facade clear of boxes. Tested offline and the map pictured headless (real layout, exact
-    ground, R2's parchment); not seen in a running game. Each opening asks the land's worker for the zone's whole
-    ground again. Unchecked: how #282's dungeon marks on the held map sit with the entrances' new places.
-  - The design pass, built under the owner's grant of autonomy
-    ([[The Saltgrass Downs' Design Pass as Claude Builds It]]), tested offline only: camps standing again around
-    players, six dungeons a patrol zone, patrols walking the Downs' ways (left unmarked on the held map), and the
-    held map's table keying none of its lines (#308). Not
-    yet seen: the patrols on the roads, the six entrances beside the ways (#285), a camp standing again round a
-    player.
-  - The comprehensive audit and design pass (three reviews, each finding checked, then fixed) and the patrol tasks at
-    the Downs' beacons, tested offline only: no patrol task, keyboard fast travel or fire's new place seen in a
-    running game. #266's island screen (its Outposts slots gone) holds the Downs' zone map; Escape closes it first.
-  - Its two dungeon navmesh fixes (a waypoint riding a slab to its edge, the bake's own lookups exact; a gap a body
-    fits kept open, `dungeon_gaps.rs`) sit below #256's trim. Lion-grasslands' dungeon 3 reaches 0.981 of the floor
+  Overlook; a Breach checkpoint moved less than a second before its last player leaves may not be stored.
+- **#256's leftovers**: a navmesh region kept from meeting itself costs `partition` some 2 ms more on a 70 m square
+  (release, a noisy machine), and two floors of one region touching only diagonally can still weld one corner at the
+  wrong height. The audit's low findings: a Court in a 2 by 2 end room stands its anchors inside the slam (an anchor
+  keeps what it holds, so stepping out costs nothing); a passage Hold's ring can stand a mouth 5.5 m off under ground;
+  a lamp's zone whose 64 seeds all miss lays its lamp unchecked; a vein's gathers each call a wave, never waiting.
+- **The Saltgrass fold-in (#265)**
+  ([[Saltmere Keeps Only the Saltgrass Downs, and Everything Folds Into It]],
+  [[The Saltgrass Fold-In as Claude Builds It]]):
+  - The zone's map (#285) is read off the exact ground as it opens, and each opening asks the land's worker for the
+    zone's whole ground again. Unchecked: how #282's dungeon marks on the held map sit with the entrances' new places.
+  - Its two dungeon navmesh fixes sit below #256's trim. Lion-grasslands' dungeon 3 reaches 0.981 of the floor
     beside its solids, just over the 0.98 bar: a prop-to-wall gap of 0.7 to 0.95 m stays shut.
   - The passage zone's fingerprint (`passage_room_door_tests.rs`) reads 1d8a1b18 in the whole workspace's tests, as
     pinned and as CI runs them, and f711b19e with `room-wasm`'s alone; why is unchecked (perhaps the dependencies'
     features, unified only in the workspace).
-  - The patrol tasks are Claude's calls ([[The Saltgrass Downs' Design Pass as Claude Builds It]]): their three
-    tasks, their pay (a third of a first tier bounty) and that they are held only while the player stays.
   - A reconnect's join reuses its `?landing=`, so a socket blip stands the player at the zone they first landed at.
   - `tools/modules/breach_gate.py` and `catalogue.py` still say the gate is the Vale's: their next edit sets off the
     modules workflow's bake, so it waits for a modules change.
@@ -457,104 +476,87 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
     so a test can see none laid or kept, its record marked. The tests of where the day's Vestige goes roll on a seed
     of their own (`run_room_tests.rs`'s `DAYS_SEED`), as the room's default rolled Normal once #266 merged in.
   - The garrison pace figures in `gear::band` were measured on the three zones before the cut.
-- **Boss rings and the lesson's hulk** ([[Boss Rings]], #272, merged): tested offline and the ring pictured headless
-  only (staged with `__qaRing`); not played by hand, on a real GPU or in a deployed room. The other islands' world
-  bosses have no ring, and whether each stands far from its arena is unchecked. The hulk waiting at its mooring is
-  unseen on the page.
-- **The players' first asks** (#236), tested offline only: the mouse taken back as a window shuts is unchecked in a
-  browser where the player freed it with Escape first (Chrome may refuse; the desktop app takes it); the interface at
-  2x and above is unseen; the sea map still lays its names out each frame a drag or the wheel moves its view (about
-  13 ms at 1920 x 1080, measured natively), and its picture's repaint and upload (4 to 18 MB) are unmeasured; lighting
-  the water under the pointer takes some 14 ms each time it crosses into another (`litCells`); the sea map's own
-  marks (islands, hostile ships) say nothing under the pointer, the landings' tiles alone do; the Legend has no pad
-  button until one is bound. Its audit's leftovers: the sea's summed tables (`CellSums`) take some 2.6 MB each, the
-  land and each continent asked, kept for the page's life; Firefox's keeping of a side button from going back is
+- **Boss rings (#272)**: the other islands' world bosses have no ring, and whether each stands far from its arena is
   unchecked.
-- **The pickups, the ship's materials, the active quest and the fading tracker** (#274,
-  [[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]): tested
-  offline only, not seen in a running game: the bounty's poster at 24 px, the lamp and the banner at 16 by 24 in the
-  feed's 44 px well; thirty places on the Materials shelf at small views; the compass and the held map still follow the
-  quest walked, not the active quest; the active quest is kept for the page's life only. Whether a clock keeps the
-  tracker up is in [[Open Questions]].
-- **The deeper dungeons (#229) on a real GPU and by hand**: storeys, flights, galleries and light by storey, the
-  third-person camera on a flight, the 3D map's ink and its frame cost, the published stair and balustrade pieces;
-  a walk through a three-storey dungeon and its vault. Headless pictures of three (`dungeon-plan.ts`) were taken before
-  the audit's fixes and show every room, flight, gallery and map drawn; seen from its head in a dim flight the treads'
-  edges merge. The audit's 31 findings, a navmesh bridged-hole bug, a lamp guard that never stood under ground and a
-  vault left no chest place are fixed on the branch (tested offline). Its notes' Limits name what is left (sight under
-  a flight's slope, a landmark's storey by its first solid). Whether passages go deeper than one storey is the
-  owner's call.
-- **The dungeon overhaul (#266)**, tested offline and pictured headless in part:
-  - **On a real GPU and by hand**: five-storey dungeons, warrens, ring, T, round and diamond rooms, the dread (blood,
-    bones, chains, eyes, cold torches), the gilt rite in each seal's room, the entrance facades, and the region
-    dungeons' tiles and cards with their skulls. The facades are tested offline only.
-  - **Facade pictures**: a plan standing 11 m before Saltgrass's first entrance showed no mound, on a build with and
-    without the facade wiring (observation 0350). Whether the entrances draw on an offline page is unchecked.
-  - **The server and the drawn tier**: the server accepts any harder tier a page asks for (within the level gates),
-    not the day's draw; a patrol dungeon's room name loses the patrol's own seas, so leaving one can go to any easier
-    patrol tier. Closing both needs the draw's inputs (the character's level, the day) on the server's arrival judge.
-  - **A region dungeon's run** does not stand its players' ship at sea while they are inside (`shore.stand` runs
-    for node and passage rooms alone).
-  - **Load**: a five-storey dungeon's forge and opening time is unmeasured (the [[Dungeons]] Limits' figures are
-    from three storeys).
-  - **After the audit**: the eyes in the dark fade by the camera's distance, not the character's, so zoomed out they
-    glow beside the character (the character's place must reach the dungeon's shader); a Holdfast's ring is cut by
-    walls in a small room; the island's hover card was not caught in a picture (the shot's pointer never lights it).
+- **The players' first asks (#236)**: the sea map still lays its names out
+  each frame a drag or the wheel moves its view (about 13 ms at 1920 x 1080, measured natively), and its picture's
+  repaint and upload (4 to 18 MB) are unmeasured; lighting the water under the pointer takes some 14 ms each time it
+  crosses into another (`litCells`); the sea map's own marks (islands, hostile ships) say nothing under the pointer,
+  the landings' tiles alone do; the Legend has no pad button until one is bound. Its audit's leftovers: the sea's
+  summed tables (`CellSums`) take some 2.6 MB each, the land and each continent asked, kept for the page's life;
+  Firefox's keeping of a side button from going back is unchecked.
+- **The active quest (#274)**: the compass and the held map still follow the quest walked, not the active quest; the
+  active quest is kept for the page's life only.
+- **The dungeons (#229, #266)**: headless pictures of three (`dungeon-plan.ts`) were taken before #229's audit's
+  fixes; seen from its head in a dim flight the treads' edges merge. [[Dungeons]]' Limits name what is left (sight
+  under a flight's slope, a landmark's storey by its first solid). Facade pictures: a plan standing 11 m before
+  Saltgrass's first entrance showed no mound, on a build with and without the facade wiring (observation 0350); whether
+  the entrances draw on an offline page is unchecked. The server accepts any harder tier a page asks for (within the
+  level gates), not the day's draw; a patrol dungeon's room name loses the patrol's own seas, so leaving one can go to
+  any easier patrol tier: closing both needs the draw's inputs (the character's level, the day) on the server's
+  arrival judge. A region dungeon's run does not stand its players' ship at sea while they are inside (`shore.stand`
+  runs for node and passage rooms alone). A five-storey dungeon's forge and opening time is unmeasured. The eyes in the
+  dark fade by the camera's distance, not the character's, so zoomed out they glow beside the character; a Holdfast's
+  ring is cut by walls in a small room; the island's hover card was not caught in a picture (the shot's pointer never
+  lights it).
 - **The toolkit's barriers** (observations 0040, 0116, 0117, each seen a third time): a worker's run ending before the
   2-hour kill with its edits committed, its target/ deleted once merged, and no picture run driving another
   checkout's server.
-- **#221's sea map, travel and locked seas**, merged: not yet pictured headless, played by hand, on a real GPU or in a
-  deployed room; the chart's marks' bytes are not measured against [[Server]]'s load figures.
-
+- **The sea map (#221)**: the chart's marks' bytes are not measured against [[Server]]'s load figures.
 - **The ships' footprints** (#227's audit): a friendly ship's footprint is laid a moment before its model has come,
   on a hull's first load, as an empty cut in the water (`friendlyShips.ts`; the sea draws such a ship as the Sloop
   stands in, `ShipModels.shown`); a footprint sits up to 0.37 m inside its hull near the ends, hidden by its sides.
-- **After #216** ([[A Ship Docks in Sight, Undocks as Its Player Leaves, and Lies Parked Where Others See It]] and the
-  four decisions before it): ships ashore drawn in friendly colours, not their dress; going back aboard after a page
-  reload ashore does not sail out from the berth; parked ships kept in the sea rooms' memory alone, so a deploy loses
-  them; a ship ashore vanishes up to 15 s after it sails; the island's Elite Dungeon scene and the website's gate alike
-  but not shared; the port's tile paints Overlook wherever it is docked. Not yet seen in a running game, on a real GPU
-  or in a deployed room: docking and undocking, parked ships ashore and at sea, the tiles and their icons, the console,
-  the Playlist's crests.
-
-- **The lights at sea and in the city** (#228 on #233's lights): not pictured on a real GPU or played by hand; the
-  hub's city does not draw in the headless QA page, so Overlook's lights after the fold are unpictured; each lit ship
-  lights up to four lamps, which may crowd the nearest sixteen in a big night fight; the pad's Continue is untested;
-  a keeper's screen says its lines on its own 1.6 s.
-
-- **The lights under ground and on land, the islands' textures, the passages' polish** (#233, #241): not seen on a
-  real GPU or played by hand; not pictured: a dungeon with many torches (`dungeon-plan.ts`'s steps still drive the
-  page, but evals run in the game's worker), a ship's lantern (no offline way into a sea fight at night); not
-  measured: a night sea fight's frame (the probe dies on the battle beat) and the fires' GPU cost. Known: the
-  passages' lamp glass shows two dark marks like a face; a hollow's sky is pale at 1 a.m.; map labels can sit over
-  route lines; a strand's hull stands tilted; an open mouth's daylight is a flat pale sheet; islands' modules sample
-  the rock texture on every fragment; f32 time in the shaders drifts from the CPU's flicker after hours.
-
-- **The five longest system notes**: Interface (1,881 lines), Server (1,003), Game, Gear and Naval Combat (905 to
-  978) want splitting or tightening, once the open pull requests that edit them have merged (the owner's "After they
-  merge").
+- **Docking (#216)** ([[A Ship Docks in Sight, Undocks as Its Player Leaves, and Lies Parked Where Others See It]]):
+  ships ashore drawn in friendly colours, not their dress; going back aboard after a page reload ashore does not sail
+  out from the berth; parked ships kept in the sea rooms' memory alone, so a deploy loses them; a ship ashore vanishes
+  up to 15 s after it sails; the island's Elite Dungeon scene and the website's gate alike but not shared; the port's
+  tile paints Overlook wherever it is docked.
+- **The lights at sea and in the city** (#228): the hub's city does not draw in the headless QA page, so Overlook's
+  lights after the fold are unpictured; each lit ship lights up to four lamps, which may crowd the nearest sixteen in a
+  big night fight; the pad's Continue is untested; a keeper's screen says its lines on its own 1.6 s.
+- **The lights under ground and on land, the islands' textures, the passages' polish** (#233, #241): the passages'
+  lamp glass shows two dark marks like a face; a hollow's sky is pale at 1 a.m.; map labels can sit over route lines;
+  a strand's hull stands tilted; an open mouth's daylight is a flat pale sheet; islands' modules sample the rock
+  texture on every fragment; f32 time in the shaders drifts from the CPU's flicker after hours.
+- **The armour shaders (#317)**: every figure wearing one moving dye moves in step (no stable figure id in the card's
+  uniform); Veiled Dusk's shadows barely show on its own near-black legs; the Appearance screen clips the highest
+  embers; the figure looks' readers of the embers pad (arrival, death, the Veiled shimmer, the contact shade) have no
+  behaviour test; the motion's hash has a TypeScript and a WGSL body.
+- **The longest system notes**: Interface (1,485 lines, some 150 of them its `code:`), Dungeons (1,181), Gear (1,143),
+  Server (1,079) and Game (1,042) want splitting or tightening; Interface, Dungeons, Server and Game once #335 and #348,
+  which edit them, have merged.
+- **Decisions.md's lists are gone** (#350): Decisions.base's three views list the decisions. #335 and #348 each add a
+  line to the old lists, so merging `main` into either meets a conflict there: drop the list line, keep the rest.
+- **Status lines left in notes an open pull request edits** ("unchecked", "tested offline"): five in [[Layouts]] and
+  one in [[Server]] (the Saltgrass Downs' size); move them here once #335 and #348 merge.
+- **Gaps against DFO**, cut from the system notes' limits: Enhanced Plus's other themes (Stone, Iron, Ember, Forest,
+  Night) and a settings screen to choose them; DFO's setting to keep the vitals shown when whole; the compass's places
+  on a narrow screen; compass marks for the player's own boats, a party, the way out, a profession's nodes and Detect
+  spells; the helm bar under the compass with the target card under it; the battery rose (bow and stern, the side
+  struck outlined red); passkeys; a pad button for the land's held map; DFO's crown waters and notoriety at sea, and its
+  captains wandering between waypoints.
 - **DFO's newest site.** `MckaySea/website.df.source`, a fork pushed after `Lattymoy/website.df.source`, stays unread:
   attaching it was refused as another account's. The second pass followed `Lattymoy/website.df.source` at 375ba209.
-- **The cloud environment.** A cloud session runs on the `no-shores-source` environment (personal, set up with the
-  owner's approval; a session begun on the Default, which allows no R2 host, moves there with `switch_environment`): its
-  network allows R2's public bucket (`ships.base`), which `client/src/ships/shipTags.test.ts` fetches meshes from, and
-  its setup script runs `npm ci` (unproven until a fresh session starts on it). Run the check there as
-  `NODE_USE_ENV_PROXY=1 cargo xtask check`: Node's `fetch` ignores `HTTPS_PROXY` without it. On the Default environment
-  those four tests fail with "fetch failed" and xtask stops before the build, the bundle and the repo checks; run
-  `cargo xtask repo` beside it. The Context7 and SkillsMP keys are on neither environment.
+- **The cloud environment.** A session runs on the Default environment: its network is unrestricted, so R2's public
+  bucket answers, and it has no setup script, so run `npm ci` once. The `no-shores-source` environment that the kit's
+  R2 advice and the Toolkit note name is not listed for this account (observation 349). Run the check as
+  `NODE_USE_ENV_PROXY=1 cargo xtask check`: Node's `fetch` ignores `HTTPS_PROXY` without it. The Context7 and SkillsMP
+  keys are on no environment.
 - **Workflows**: `tools/install-flatc.sh` joins `CODE` in `.github/workflows/rooms.yml` (a deploy change, the owner's
   yes); the `modules` workflow bakes with the four Blender chests taken out of the manifest by hand; the forge's
   renders leave `r2.dev`, which limits its rate, once `daggerfalljs.dev`'s DNS moves to Cloudflare
   ([[The Forge's Renders Will Use daggerfalljs.dev]]); whether Cloudflare takes the accounts' binding to the bot's
   `Members` before the bot deploys it (if not, the accounts' deploy is tried again after the bot's).
+- **Ships called "her" outside the bible** ([[Ships Are It, Not Her]]): the prologue's crew barks
+  (`content/story/prologue.json`: "Drive them off her!", "Took one! She holds!") and comments in
+  `tools/modules/airship.py`, `tools/ships/ship_details.py`, `tools/ships/ship_rig.py` and `tools/wreck/`. The tools'
+  next edit sets off a publishing workflow, so each waits for a change there; the barks are lines of dialogue to reword.
 - **The forge**: the Drowned horse renders only by a hand forge run (`figures` =
   `horseidle,horsewalk,horsegallop|horse_drowned`, a write to R2), its first-person frames in no workflow; the
   Scrivener and the Steward wear the Idol's and the Heart's bodies until their own are drawn; the Wraith Mist barding's
   blank ride strips on R2; a hide and mane mask for coats.
 - **The Lattice's armour and weapons** (#299, #315,
-  [[The Lattice Keeps Its Crystal Plate, and Daedric Goes to the Abyss Dungeons]]): audited ([[Auditing Forge Work]]),
-  drawn whole on the public forge mirror, laid in from a cloud session (`tools/lattice/layin.py`, [[Lattice]], "The
-  full render") and published by #315, merged and deployed. Left, each falling back in the game:
+  [[The Lattice Keeps Its Crystal Plate, and Daedric Goes to the Abyss Dungeons]]), each falling back in the game:
   - First person: the Lattice's gauntlets on the hands (the plain glove shows), a pair's left-hand frames (the right
     hand's, mirrored), and the crossbow's firing strip (`heldPictures.ts` `CROSSBOW_METALS`, steel shows): none drawn.
   - The short sword is drawn but not published: no item wears it.
@@ -565,7 +567,7 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
     crossbow's run: held, one falls back to its own moves; worn at the hip or on the back, it is not drawn.
   - The mirror keeps the run's tars on its releases and the stage on its branch `stage-057759626c5e`.
 - **Foe arrivals' leftovers**: tests that tell a smaller group by its make-up, a test of the airship's roll's sign,
-  the quest guide pointing at a foe still arriving; the scripted pair in the door test loses the heroic raid's last
+  the quest guide pointing at a foe still arriving; the scripted pair in the door test wins the heroic raid at its last
   wave, pinned as it is.
 - **The welcome's live pictures**: the header's 400 Aurem after the stranger's gift, the tracker's first task, a
   starter piece bought at the Weaponsmith and the Character page with it worn. A local room runs (`npm run server`),
@@ -579,10 +581,10 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   driver (`tools/claude-toolkit/dungeon-plan.ts`) waits on the game's own drawn "Enter" through `__ui()`; a dungeon has
   not been pictured with it since, nor the entrances' two WebGPU fixes on a node.
 - **The public events' last pictures**, left for later by the owner: the raid's waves marching, a store plundered,
-  Marrow, the Tithe giving up and a failed raid; the Fissure's growth sinking, the Warden, the last minute, the seal
-  and a failed Fissure; the chest, the result and the reward feed; night; the banner at 1280x720, 1000x600, 390x844
-  and 844x390. Pictured and still wrong: a store's bar shows through a house's wall (the bars are interface marks with
-  no depth). Headless frames took 11 to
+  the tithe-taker counting and leaving, Marrow, the Tithe giving up and a failed raid; the Fissure's growth sinking, the
+  scar risen, the Warden, the last minute, the seal and a failed Fissure; the chest, the result and the reward feed;
+  night; the banner at 1280x720, 1000x600, 390x844 and 844x390. Pictured and still wrong: a store's bar shows through a
+  house's wall (the bars are interface marks with no depth). Headless frames took 11 to
   30 s, so a pass needs several runs under the 2-hour limit (observation 0095). Dev play: `&public=`, `&speed=`,
   `&bots=`. #97's one clock can replace the events' own schedule.
 - **The boxing's cost**: a leaning spire of the cities keeps within 13 m only, as boxes square to the world stack up a
@@ -605,9 +607,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   once, up to 48 ms a frame behind the veil; a layouts rebuild re-scatters every tile. Every deploy waits on R2
   answering, as `client/src/ships/shipTags.test.ts` fetches ship meshes from `r2.dev`. Memory to measure: the figure
   cards' 4000-texture budget (`player/cards.ts`).
-- **After the performance pass**: a node's room opens in 0.7 to 0.9 s natively on the roads' nodes, about 95% of it
-  navmesh bakes (the node's own square 370 to 510 ms). Baking a node's meshes with `npm run bake` would open a room at
-  once but ship larger node files: the owner's call, not asked yet. The bake's whole-field slices (some 15 ms each
+- **After the performance pass**: the node's own square bakes its navmesh in 370 to 510 ms (whether to bake them
+  ahead is under Waiting on the owner). The bake's whole-field slices (some 15 ms each
   natively) could be cut finer; their cost in WebAssembly is unmeasured. The GPU audit's other ideas wait on a real
   GPU's timing. A 10 s window at the hub 30 s after loading still allocated some 400 MB while the hub streamed in:
   measure later after loading before taking it on.
@@ -673,7 +674,7 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 - **Fight-life's voice blurb system**, which the owner named for [[Speech]], could not be read, so the likeness is
   unchecked.
 - **The rules on foot**: swimming, which the water has in TypeScript, moves into the `movement` crate; the walker gets
-  a body in the water ([[Water]]); running's stamina and casting's harm ([[Combat]]).
+  a body in the water ([[Water]]); casting's harm ([[Combat]]).
 - **The enemies** ([[Enemies]], [[Server]]): a garrison stands within its room's 70 m navmesh, not its whole section;
   a player waiting near a fallen group in a dungeon, a run or a mission keeps it from standing again; a rejoin loses the
   player's place, any fight and its foes; the boarding fight on a deck that the deck crews are for. None is tested in a
@@ -686,7 +687,7 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 - **The held map** ([[Held Map]]): a quest's goals beyond the keepers it names tracked on it; on land, the relief past
   the camera's 2 km read off the worker's exact ground, and lakes, which only the 1 km grid holds.
 - **Touch**: no touch layer yet, so the sea fight and the wreck's fights need keys or a pad, and no card shows by touch
-  ([[Interface]], "Limits").
+  ([[Menu]], "Limits").
 - **The Lattice's other props**: its sixteen props are pictures only; four of the events' modules are built from
   their parts, and the rest wait on where its corrupted areas lie.
 - **The audit's findings left** (the audit's pull request lists each with its evidence), each needing the owner's word
@@ -727,4 +728,3 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
     on one and NE on the other.
   - Repo checks: the html script check reads `.append(`'s receiver by its last name only, and a bare package import
     that resolves to CSS (`@fontsource-variable/pixelify-sans`) passes as a script.
-

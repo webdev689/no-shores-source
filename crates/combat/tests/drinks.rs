@@ -91,7 +91,7 @@ fn a_blow_that_lands_cuts_a_drink_short_and_keeps_its_charge() {
     let blow = swing_blow(2, &foe, &chop, 1);
     let struck = suffer(&under_way, &blow, &judge(&blow, &under_way));
     assert!(matches!(struck.action, Action::Flinch { .. }), "a blow flinches the drinker: {:?}", struck.action);
-    let heavy = combat::Blow { poise: 1000.0, ..blow };
+    let heavy = combat::Blow { grace: 1000.0, ..blow };
     let staggered = suffer(&under_way, &heavy, &judge(&heavy, &under_way));
     assert!(matches!(staggered.action, Action::Staggered { .. }), "{:?}", staggered.action);
     for cut in [struck, staggered] {

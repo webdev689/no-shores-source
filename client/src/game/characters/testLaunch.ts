@@ -22,6 +22,14 @@ export type StandingIn = readonly (string | null | undefined)[] | null;
 /** Whether a room is a developer's test room. */
 export const testRoomName = (room: string | null | undefined): boolean => Boolean(room && nodeOfRoom(room)?.test);
 
+/** Begins the walk a kept test asks for, where it is a copy on the story's way: at the Launch itself, so the arrival
+ *  after the title already goes into its copy, and again as its mark is taken (`beginWalk` keeps the one walk). */
+export function walkKept(kept: string): void {
+  const [room = '', mark] = kept.split('#');
+  const story = nodeOfRoom(room)?.story;
+  if (story !== undefined) beginWalk(room.slice(-8), story, mark === 'reel');
+}
+
 /** Goes into the test room kept for this load (`keepTestRun`), if any, and back to the characters once out of it. */
 export function enterTestRun(
   tab: Kept,
@@ -51,25 +59,32 @@ export function enterTestRun(
    *  among the world's nodes: Overlook's social space is its landmass's alone (`socialNode`), found as the walk
    *  goes. */
   const take = (): Kept | null => {
-    const [room = null, mark] = takeTestRun(tab)?.split('#') ?? [];
+    const taken = takeTestRun(tab);
+    const [room = null] = taken?.split('#') ?? [];
     const named = room === null ? null : nodeOfRoom(room);
     const node = named ? nodes.find((each) => each.id === named.id) : undefined;
-    if (room === null || !named?.test || (!node && named.story === undefined)) return null;
-    if (named.story !== undefined) beginWalk(room.slice(-8), named.story, mark === 'reel');
+    if (taken === null || room === null || !named?.test || (!node && named.story === undefined)) return null;
+    walkKept(taken);
     return { room, named, ...(node ? { node } : {}) };
   };
   let kept = take();
   let [inside, askedAt, asked] = [false, -Infinity, 0];
   const stop = clock.every(() => {
     kept ??= take();
-    if (!kept) return;
+    const rooms = standing();
+    // A Launch is kept only from the title's character screen, which is gone before the player first stands anywhere:
+    // none kept by then, none comes in this page.
+    if (!kept) {
+      if (rooms !== null) stop();
+      return;
+    }
     const { room, named, node } = kept;
     const walk = named.story !== undefined;
-    const rooms = standing();
     if (rooms === null) return;
     if (walk) heardTask(ways.story?.()?.task);
+    // The introduction alone plays wherever the player stands (`KerraCall`), so it is the test as soon as they do.
     const testing = walk
-      ? walking() !== null && (walking()?.entered || rooms.some(testRoomName))
+      ? walking() !== null && (walking()?.reelOnly || walking()?.entered || rooms.some(testRoomName))
       : rooms.some(testRoomName);
     if (testing && !inside) {
       inside = true;

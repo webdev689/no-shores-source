@@ -9,7 +9,7 @@ export const directionOf = (stroke: number): StrokeDirection => STROKE_DIRECTION
 export const SHAPES = ['lunge', 'sweep', 'slam', 'ring', 'charge', 'leap', 'aimed'] as const;
 export type Shape = (typeof SHAPES)[number];
 const MODES: readonly Mode[] = ['ground', 'air', 'hang', 'climb', 'mantle', 'vault'];
-const CAUSES = ['poise', 'parried', 'guardBroken', 'charged'] as const;
+const CAUSES = ['felled', 'parried', 'charged'] as const;
 const SWINGS = ['plain', 'riposte', 'counter'] as const;
 
 /** What a fighter is doing, as the combat crate's actions; every timer in ticks. */
@@ -60,9 +60,9 @@ export interface FighterView {
   readonly arms: number;
   readonly health: number;
   readonly healthMax: number;
-  readonly stamina: number;
-  readonly poise: number;
-  readonly poiseMax: number;
+  /** Its Grace, what blows wear down and a rest mends, and its whole. */
+  readonly grace: number;
+  readonly graceMax: number;
   readonly target: number | null;
   readonly action: Action;
   /** Its statuses, read from a whole fighter's numbers; a glance carries none. */
@@ -75,8 +75,9 @@ export interface FighterView {
   readonly meter?: number;
 }
 
-/** The statuses, in the combat crate's order (crates/combat/src/status.rs). */
-export const STATUSES = ['crit', 'expose', 'charge', 'haste', 'linked', 'veiled'] as const;
+/** The statuses, in the combat crate's order (crates/combat/src/status.rs): the verbs, the buffs, and the two an
+ *  Anima holds its caster in, aloft in a Tempest and the Shadow Lashes in hand. */
+export const STATUSES = ['crit', 'expose', 'charge', 'haste', 'linked', 'veiled', 'tempest', 'lashes'] as const;
 export type StatusName = (typeof STATUSES)[number];
 /** The ticks each status has left (0 for none), and the ticks left of the immunity a Charge leaves after it. */
 export type Statuses = Readonly<Record<StatusName, number>> & { readonly chargeImmune: number };
@@ -84,13 +85,19 @@ export type Statuses = Readonly<Record<StatusName, number>> & { readonly chargeI
 /** The combat crate's layouts: a fighter's numbers after its body's, a glance's, and an action's numbers. */
 const COMBAT_AT = BODY_FLOATS;
 const ACTION_NUMBERS = 10;
-export const GLANCE_FLOATS = 17 + ACTION_NUMBERS;
+export const GLANCE_FLOATS = 16 + ACTION_NUMBERS;
 /** A whole fighter: its body, the fight's numbers, its action's, the shots its Ranged weapon has left (+ 1, 0 for none
  *  counted), its drinks (the healing charges in the low two bits, the drink's press kept and held above them) and the
  *  meter toward the next charge, its statuses (each one's ticks, a Charge's immunity, each one's giver), then its
  *  gear's trim (combat's TRIM_FLOATS). */
-export const TRIM_FLOATS = 33;
-const AMMO_AT = BODY_FLOATS + 24 + ACTION_NUMBERS;
+export const TRIM_FLOATS = 34;
+/** Where the fight's numbers keep, in a fighter's whole numbers, its arms, the ticks since a parry window passed unused
+ *  (0 once a press may open another), its swings so far and its action's kind, the action's numbers after it. */
+export const ARMS_AT = COMBAT_AT + 1;
+export const MISSED_PARRY_AT = COMBAT_AT + 16;
+export const BLOWS_AT = COMBAT_AT + 18;
+export const ACTION_AT = COMBAT_AT + 20;
+const AMMO_AT = ACTION_AT + 1 + ACTION_NUMBERS;
 export const DRINKS_AT = AMMO_AT + 1;
 const METER_AT = AMMO_AT + 2;
 const STATUSES_AT = AMMO_AT + 3;
@@ -101,8 +108,9 @@ export const FIGHTER_FLOATS = STATUSES_AT + STATUS_FLOATS + TRIM_FLOATS;
 export const INTENT_FLOATS = CONTROLS_FLOATS + 10;
 /** A fighter as a snapshot carries it: all but its trim, which only its own player has, in their gear. */
 export const UNTRIMMED_FLOATS = FIGHTER_FLOATS - TRIM_FLOATS;
-/** The trim of a fighter whose gear trims nothing (combat's `Trim::PLAIN`): every factor 1, nothing given back. */
-export const PLAIN_TRIM: readonly number[] = [...Array<number>(29).fill(1), 0, 0, 0, 0];
+/** The trim of a fighter whose gear trims nothing (combat's `Trim::PLAIN`): every factor 1, nothing given back, and
+ *  its guard's own arc. */
+export const PLAIN_TRIM: readonly number[] = [...Array<number>(28).fill(1), 0, 0, 0, 0, 0, 0];
 
 /** What an intent asks of the fight after its controls; each left out asks nothing, and no mark aims along the look. */
 export interface FightAsked {
@@ -157,7 +165,7 @@ function actionOf(kind: number, numbers: ArrayLike<number>): Action {
     case 5:
       return { kind: 'flinch', left: valueAt(0) };
     case 6:
-      return { kind: 'staggered', left: valueAt(0), cause: CAUSES[valueAt(1)] ?? 'poise' };
+      return { kind: 'staggered', left: valueAt(0), cause: CAUSES[valueAt(1)] ?? 'felled' };
     case 7:
       return { kind: 'down', left: valueAt(0) };
     case 8: {
@@ -202,13 +210,13 @@ export function glanceFrom(fighter: ArrayLike<number>): Float64Array {
     valueAt(6),
     valueAt(7),
     valueAt(8),
-    combat(11),
+    combat(9),
     combat(0),
     combat(1),
     combat(2),
   ]);
-  glance.set([combat(3), combat(4), combat(5), combat(7), combat(8), combat(12), combat(23)], 10);
-  for (let index = 0; index < ACTION_NUMBERS; index += 1) glance[17 + index] = combat(24 + index);
+  glance.set([combat(3), combat(4), combat(5), combat(6), combat(10), combat(20)], 10);
+  for (let index = 0; index < ACTION_NUMBERS; index += 1) glance[16 + index] = combat(21 + index);
   return glance;
 }
 
@@ -227,13 +235,12 @@ export function glanceView(glance: ArrayLike<number>): FighterView {
     arms: valueAt(8),
     health: valueAt(10),
     healthMax: valueAt(11),
-    stamina: valueAt(12),
-    poise: valueAt(13),
-    poiseMax: valueAt(14),
-    target: valueAt(15) === 0 ? null : valueAt(15) - 1,
+    grace: valueAt(12),
+    graceMax: valueAt(13),
+    target: valueAt(14) === 0 ? null : valueAt(14) - 1,
     action: actionOf(
-      valueAt(16),
-      Array.from({ length: ACTION_NUMBERS }, (unused, index) => valueAt(17 + index)),
+      valueAt(15),
+      Array.from({ length: ACTION_NUMBERS }, (unused, index) => valueAt(16 + index)),
     ),
   };
 }
@@ -243,6 +250,13 @@ export function statusesOf(fighter: ArrayLike<number>): Statuses {
   const ticks = (index: number) => fighter[STATUSES_AT + index] ?? 0;
   const held = Object.fromEntries(STATUSES.map((name, index) => [name, ticks(index)])) as Record<StatusName, number>;
   return { ...held, chargeImmune: ticks(STATUSES.length) };
+}
+
+/** A copy of a fighter's whole numbers holding the status `name` for `ticks`. */
+export function withStatus(fighter: Float64Array, name: StatusName, ticks: number): Float64Array {
+  const held = fighter.slice();
+  held[STATUSES_AT + STATUSES.indexOf(name)] = ticks;
+  return held;
 }
 
 /** The shots a fighter's whole numbers (or a snapshot's) say its Ranged weapon has left; null for none counted. */

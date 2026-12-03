@@ -17,6 +17,7 @@ code:
   - client/src/combat/arrivals.ts#Arrivals
   - client/src/game/gameBoot.ts#bootGame
   - client/src/game/gameFrame.ts#startFrames
+  - client/src/game/lookRound.ts#listenForLook
   - client/src/game/pageWaters.ts#watersOnce
   - client/src/game/flow.ts#next
   - client/src/game/travel.ts#startTravel
@@ -117,9 +118,10 @@ interface, the Test Ground's and the editors' panels too, is laid at the ratio i
   page keeps a key's own work (scroll, find, the focus moving) from every key of the game's unless words are typed,
   the browser's shortcuts and function keys aside, and a wheel's and a right click's on the canvas always.
 - **What the game finds in the worker** stands in for the page (`pageAway`): storage read there and each change sent
-  to the page's at once; the page's address, its size, its media queries and its document; the pads, as the page read
-  them each frame (`navigator.getGamepads`, which a worker lacks); the canvas, its pointer's lock and capture asked of
-  the page. The game's own code runs unchanged: the stand-ins answer as a page's do.
+  to the page's at once, a save the game makes as the tab closes among them; the page's address, its size, its media
+  queries and its document; the pads, as the page read them each frame (`navigator.getGamepads`, which a worker lacks);
+  the canvas, its pointer's lock and capture asked of the page. The game's own code runs unchanged: the stand-ins answer
+  as a page's do.
 - **Sound** is made on the page's audio, its cues sent ahead by the worker (`soundAway`, `AudioHost`): every node,
   parameter and buffer the game's sound code makes there is a number the page keeps, each call sent with the rest of
   its task's and carried out on the page; the page's clock is sent back now and then, and the worker runs it on
@@ -186,10 +188,13 @@ opened while sailing compiles none.
 
 A trip that fails, its room full or out of reach, puts the player back where they stood before it, joined again:
 aboard their ship, on the island's beach (online or alone,
-[[Only the Garrison's Own Kills Share Its Clear, and a Failed Trip Goes Back to the Beach]]), in the dungeon, or in the
-node at its arrival spot ([[The Audit's Leftovers Are Fixed as Claude Suggested]]; `travel.ts`, `tripBack.ts`). Should
+[[Only the Garrison's Own Kills Share Its Clear, and a Failed Trip Goes Back to the Beach]]), in the dungeon (its exit
+door leading out as before), or in the node at its arrival spot
+([[The Audit's Leftovers Are Fixed as Claude Suggested]]; `travel.ts`, `tripBack.ts`). Should
 that fail too, or should the trip be one that sent them out of where they stood (a gate shut on them, their company
-fallen), they are taken to the hub, Overlook's social space, its landmass opened first where another is. The veil says
+fallen), they are taken to the hub, Overlook's social space, its landmass opened first where another is. A trip that
+fails on another landmass opens the one left again, in the land's worker as well as drawn, before the way back
+starts, and its own failure is the one told. The veil says
 why while they go ("Could not reach The Saltgrass Downs:" and the reason), and once it lifts the same words stand as
 a toast for 8 s. Only when the hub fails too does the trip stay on the veil, saying why, and Enter tries it again; so
 does the first arrival, which has nowhere to go back to. A room past its sockets takes the join only to close it, saying
@@ -253,11 +258,15 @@ third person, the forge's figure and the first person's hands, and the Test Grou
   0.3 m over the ground, with the Test Ground's 50-degree view. The player's own Anima pushes it in as it is
   released, with a frame of its element round the screen ([[Arts]]).
 - **The world goes on.** The body is stepped every frame, with the pointer locked or not; while a menu is open,
-  with nothing pressed. Click the view to look round with the mouse; the last window over the game shut where the
-  mouse looks round (on foot, walking a deck, a scene of the story that wants it) takes the mouse back at once, the
-  keys and mouse played last (`Input.onShut`). A browser lets a page take it only a few seconds after a press, and
-  Escape is none, so a window shut with Escape after a while is refused it: the lock is then owed, and taken at the
-  player's next key but Escape with no window up (`lookRound.ts`); the [[Desktop App]] takes it for the page.
+  with nothing pressed. Click the view to look round with the mouse. Coming back from any screen to where the mouse
+  looks round (on foot with no map up, walking a deck, a scene of the story that wants it), as a window or the chat
+  shuts, the held map or the dungeon's is lowered, the player rises or arrives, takes the mouse back at once
+  ([[Leaving Any Screen Never Hands the Player the Pointer]]): `lookRound.ts` reads it each frame (`Input.onWindow`).
+  A browser lets a page take the lock without a press only where the page let it go itself, and Escape is no press,
+  so it may be refused: the lock is then owed (`Input.owed`), the pointer hidden and its moves looking round, and
+  taken at the next key but Escape, or the next press of any mouse button wherever it lands, with no window up; owed
+  where the view stops looking round (the helm taken), it is withdrawn. A pad's player, owed it as well, is asked for
+  it only at such a key or press, and a touch screen owes none; the [[Desktop App]] takes it for the page.
 - **The room.** The node's room is the authority, always. Alone, the room crate runs in the game's worker, ticked by its
   clock, on a node file made from the same window and boxes, as the sea's does ([[Server]]); online, the server's.
 - **The fight.** The player fights as on the Test Ground, by its keys and its modules ([[Combat]]): Z readies the
@@ -386,15 +395,15 @@ third person, the forge's figure and the first person's hands, and the Test Grou
   gathered it, until it returns for them; a place the room stands no node at shows only its dressing. No ring or beam
   marks a node: the glass stands over its picture (above). Each chest standing for them in a patrol stands as a public
   event's plain chest and its lid, the owner's chest from DFO built in code ([[Pick - Chest]], `foundChestProps`), its
-  front looking the way its place faces; one the room says it paid them for swings its lid open to 77 degrees over
-  0.6 s, its Vestige poured out as its mouth opens ([[Gear]], "Drops"), and stands open 4 seconds before it goes, the
-  interface's open sound and the chest's clunk heard as an event chest's; one that moves on goes at once (`finds.ts`).
-  Each drop lying for them, online or alone, hovers, a Vestige as its crystal, under its rarity's line
-  (`combat/drops.ts`; [[Gear]], "Drops"), taken by walking over it.
+  front looking the way its place faces; one the room says it paid them for swings its lid open over 0.6 s
+  ([[Dungeons]], "The cache"), its Vestige poured out as its mouth opens ([[Gear]], "Drops"), and stands open 4 seconds
+  before it goes, the interface's open sound and the chest's clunk heard as an event chest's; one that moves on goes at
+  once (`finds.ts`). Each drop lying for them, online or alone, hovers, a Vestige as its crystal, under its rarity's
+  line (`combat/drops.ts`; [[Gear]], "Drops"), taken by walking over it.
 - **E** uses what is within reach and reached as the room judges it, nothing through a wall or from another floor
   ([[Gear]], "What a player reaches"), shown as Destiny shows it, a keycap and the deed low in the middle of the view
   (`UsePrompt`): at a counter, or within 3 m of Shape while he is here, it opens the keeper's screen in the menu
-  ([[Interface]], "The social space's counters"), and at the bounty board its bounties, offered as "The Bounty Board:
+  ([[Counters]]), and at the bounty board its bounties, offered as "The Bounty Board:
   the day’s bounties"; within 2.5 m of a chapter of the lore lying there for the player it reads "Read" and its
   book's name, and asks the room to find it ([[Lore]]); within 2.5 m of a node it reads "Hold to gather" and its
   resource, and held it asks the room to gather it (`GatherHold`): a ring traced round the keycap's edge fills over the
@@ -430,10 +439,9 @@ The room keeps each rider's horse ([[Server]], "Horses";
   not holding E, once in its 3 s wait. E held into a revive gets a rider down for it. A ride the room has not taken
   within 2 s, the horse still standing on its word, is let go of, so the page never rides where the room does not.
 - **The whistle.** The mount key on foot with a horse worn whistles (`whistle.ts`, `mountAsked`) where the room would
-  let it, standing still on the ground, doing nothing of the fight's, casting nothing and the horse not already on its
-  way: the weapon put away, two seconds standing still, the figure in the forge's `whistle` where it draws the dress
-  whole, else standing as it is; moving, leaving the ground, a fight's action, a cast or a fall stops it, as the room
-  stops its own. The room is asked once as it begins (ask 102); one stopped in the frame it began is asked of no one.
+  let it, and stops where the room stops its own ([[Server]], "The whistle"): the weapon put away, two seconds standing
+  still, the figure in the forge's `whistle` where it draws the dress whole, else standing as it is. The room is asked
+  once as it begins (ask 102); one stopped in the frame it began is asked of no one.
   On a ship's deck the key does nothing (`deckControls`). The whistle sounds two rising notes made on the page's
   oscillators (`whistleSounds.ts`: 1250 to 1650 Hz for 0.3 s, then 1500 to 2400 Hz for 0.55 s with a 6 Hz warble), heard
   at the player as it begins and at every other player the room shows whistling, as loud as it is within 10 m and none
@@ -515,11 +523,11 @@ light, its cache and its chests are drawn as [[Dungeons]] says ("In the Game").
 ## The edge
 
 The node's room judges the body against the node's section each tick ([[Reach]]). Past the edge the screen darkens and
-"Return to the area" counts down 10 s; back inside, it ends. At 0, or 60 m past, the player dies: "You died", the
-pointer is freed, and Respawn is offered after 4 s (or Enter). A dead body lies still while its standing ticks on. A
-player killed in the fight falls and lies there the same way, "YOU DIED" over the view counting down to Respawn, until
-they press it or an ally revives them ([[Revives]], "On the page"); a respawn stands them where [[Revives]] says. A
-Breach's fallen keep its own times and places ([[Breaches]]).
+"Return to the area" counts down 10 s; back inside, it ends. At 0, or 60 m past, the player dies: "LOST" ([[Interface]],
+"The death screen"), the pointer is freed, and Respawn is offered after 4 s (or Enter). A dead body lies still while its
+standing ticks on. A player killed in the fight falls and lies there the same way, "FALLEN" over the view counting down
+to Respawn, until they press it or an ally revives them ([[Revives]], "On the page"); a respawn stands them where
+[[Revives]] says. A Breach's fallen keep its own times and places ([[Breaches]]).
 
 ## At sea
 
@@ -614,7 +622,7 @@ sails out from its berth ("Landings").
   helmsman stands at the wheel and it sails on; at rest the player simply leaves it. At its wheel the offer Take the
   helm (E) takes it again, and once the room agrees the view pans back up. A fight that begins calls the player
   straight back to the helm.
-- **Boarding** ([[Naval Combat]], "The fight on a struck deck, on the page";
+- **Boarding** ([[Sinking and Boarding]], "The fight on a struck deck, on the page";
   [[A Boarded Deck Is Won by Its Crew, Its Flag and Its Captain, After Black Flag]]). In a fight, a captain who struck
   alongside (within 30 m, both under 2 m/s) is boarded with E. Once the sea room has the player on the captain's deck
   the view is theirs on foot there, as on land, among the captain's crew and beside every other boarder, the deck riding
@@ -636,10 +644,10 @@ sails out from its berth ("Landings").
   walking and pausing about its deck as the Sloop's do, clear of the wheel. A hull carries its own number of hands:
   the Sloop 3, the Schooner 4, the Brig 5, the Frigate 6. On a Grey Tithe ship the Tithe-Mate stands at the
   wheel in the roster's dress, and on a Grey Tithe Boss's Captain Brannoc Thule; its hands wear the dress of the deck
-  crew its boarders meet ([[Naval Combat]], "Its deck"), its lead (a Major's or an Elite's Bosun) first, then its plain
-  hands in turn. Everyone aboard keeps their weapons sheathed. Another player's ship and a friendly ship, the room's
-  too, carry a plain master and plain hands, as the player's own stand-ins look; seen from land, the friendly ships
-  passing carry theirs too. A figure is drawn only while it would stand 4 pixels tall or more on the picture
+  crew its boarders meet ([[Sinking and Boarding]], "Its deck"), its lead (a Major's or an Elite's Bosun) first, then
+  its plain hands in turn. Everyone aboard keeps their weapons sheathed. Another player's ship and a friendly ship, the
+  room's too, carry a plain master and plain hands, as the player's own stand-ins look; seen from land, the friendly
+  ships passing carry theirs too. A figure is drawn only while it would stand 4 pixels tall or more on the picture
   (`figureReach`): about 250 m off on a 720-pixel picture through the sea's field, as many times farther as its ship is
   drawn larger. The nearest are drawn first, 40 at most a frame across every other ship. In a fight they follow the
   fight ([[Naval Combat]], "How it looks").
@@ -673,23 +681,23 @@ sails out from its berth ("Landings").
   snapshot's `taken`). Coming within 750 m of such a fight, or of one with other players in it, joins it the same way,
   every captain in it under their own plate, the friendly one's in the players' blue beside the player's. Afloat after,
   it sails on where the room has it, for its port.
-- **The sea's word** (`seaWord.ts`, [[Naval Combat]], "How a fight ends"). Each line stands as a notice (DFO's toast,
+- **The sea's word** (`seaWord.ts`, [[Sinking and Boarding]]). Each line stands as a notice (DFO's toast,
   `plus/notices.ts`) for 6 s, several at once: who joins the fight ("Player 4 joined the fight.", "The Tithe Schooner
   joined the fight.", its hull as the room tells it), a captain striking ("The Tithe Brig gives up.
   …"), the boarding ("Boarders away."), a piece of what floats gathered that gave nothing ("No room for the chest.";
-  what one held goes to the Acquired feed, [[Interface]]), and washing up ("Your ship went down. Washed up at Sunspire.
-  Your ship lies in its roadstead.", or "Beaten aboard the ship. …"). Washed up, the fight's view goes back up, the ship
-  lies where the room moored it, and once the landmass of that port city is open the player walks into its social space
-  behind the veil, in the same words ("Washed up at Sunspire. Your ship lies in its roadstead."), standing there as on
-  arriving (`flow.ts`, `wash-up`). Manage's panel shows the ship's hull, canvas and men (men only once its build has a
-  crew) as the sea keeps them, its voyage's state under "Now", and a Repair part: R asks for its repair, which the panel
-  shows with its seconds left ("Repairing · 13 s"), "The ship is whole", or where it is had ("Repair: free, at rest
-  within 3 km of a port city", the rules' own reach from the waters' table; out of the sea, "Repair at sea, near a port
-  city"). The chase's meeting reach and the voyage's hold reach come from that table too (`SeaFacts`); it holds every
-  ship's name as well, which the page's own names (`shipBars.ts` `shipName`) are tested against. A voyage set at Elite
-  or Abyss sails the one sea, `sea`, at Normal, as every voyage does; its tier sets the places it lands at. The
-  ship's voyage sails at the way its kept canvas leaves it, as the room sails it (`seaLaw.ts` `followed`). Back at sea
-  after a session, it lies where the room last kept it.
+  what one held goes to the Acquired feed, [[Menu]], "Acquired"), and washing up ("Your ship went down. Washed up at
+  Sunspire. Your ship lies in its roadstead.", or "Beaten aboard the ship. …"). Washed up, the fight's view goes back
+  up, the ship lies where the room moored it, and once the landmass of that port city is open the player walks into its
+  social space behind the veil, in the same words ("Washed up at Sunspire. Your ship lies in its roadstead."), standing
+  there as on arriving (`flow.ts`, `wash-up`). Manage's panel shows the ship's hull, canvas and men (men only once its
+  build has a crew) as the sea keeps them, its voyage's state under "Now", and a Repair part: R asks for its repair,
+  which the panel shows with its seconds left ("Repairing · 13 s"), "The ship is whole", or where it is had ("Repair:
+  free, at rest within 3 km of a port city", the rules' own reach from the waters' table; out of the sea, "Repair at
+  sea, near a port city"). The chase's meeting reach and the voyage's hold reach come from that table too (`SeaFacts`);
+  it holds every ship's name as well, which the page's own names (`shipBars.ts` `shipName`) are tested against. A voyage
+  set at Elite or Abyss sails the one sea, `sea`, at Normal, as every voyage does; its tier sets the places it lands at.
+  The ship's voyage sails at the way its kept canvas leaves it, as the room sails it (`seaLaw.ts` `followed`). Back at
+  sea after a session, it lies where the room last kept it.
 - **Friendly ships** sail between the three port cities all the time ([[World Map]], "Traffic";
   `friendlyShips.ts`). The game asks the waters' rules where they are at world time, seconds since the Unix epoch by
   the browser's clock (the sea room sends none), four times a second within the sea view's reach of the ship (its far
@@ -831,7 +839,7 @@ the pictures and probes of the [[Toolkit]] do.
   makes the player a guest or keeps their session, and the node's room keeps their character. A page with no session
   (the accounts out of reach, or a local server with no `?accounts=`) is sent away by each room that keeps characters
   five seconds after it joins, as from a shut gate: "Sign in to play online.". Their gear shows in
-  the menu ([[Interface]]), I for Character and O for Inventory, and its presses ride their inputs as asks. Played
+  the menu ([[Menu]]), I for Character and O for Inventory, and its presses ride their inputs as asks. Played
   alone, the room in the game's worker keeps no gear.
 - **A run's room** ([[Activities]]) is its dungeon's room's name and an instance (`runOf`): eight letters or digits
   the page draws at random (`runInstance`). A company member's run of the same dungeon at the same tier is found
@@ -871,7 +879,7 @@ marks and arcs give their light, at sea a fight's puffs, which is added over the
 scene's pixels ([[Test Ground]], "The attack feel"), under the first person's hands. Its first pass is begun only once
 something draws light into it, so on a frame where nothing gives light none of its four passes is made.
 
-**The resolution.** The scene draws at the resolution chosen in Settings ([[Interface]], "Settings"): Auto (the
+**The resolution.** The scene draws at the resolution chosen in Settings ([[Menu]], "Settings"): Auto (the
 first), or 100%, 85%, 75%, 67% or 50% of the canvas's pixels each way, and never more pixels than 3840 by 2160
 (`sceneSize`), so a 5120 by 2880 canvas draws at 3840 by 2160 even at 100%, its targets about 365 MB with four samples
 a pixel. Smaller than the canvas, the scene draws into a picture of its own, stretched over the canvas with each pixel
@@ -921,19 +929,27 @@ forests read from the sea.
 off the game's thread by the city's painter: the terrain set's grass on the low ground, its dirt on the highlands and
 roads, its stone on bare rock, its winter grass under snow and the desert's sand on beaches. Each class keeps its
 biome's colour and takes its tile's grain over it (`groundColour.ts`), a tile to 6.4 m as Daggerfall laid them, read
-again 34 m wide and turned so its repeats do not line up, and cast from three sides on cliffs so a face is not
-smeared. One class gives way to the next by their grains' heights (each grain's light, as the tiles are painted lit
-from above): stones show through the grass first as a slope steepens, bare rock standing a little proud of it, and
-snow settles in the hollows before it covers the rises. A grain is mostly its texel's light over its tile's, with
-a little of its hue, so a dark tile's thin channels never speckle the ground with colours it does not show. Bare rock
-takes its climate's stone's hue at rock's own light (sandstone in a desert, grey on a temperate coast), and the
-layouts' rubble is brought to the same colour. The grain fades into the class's colour with distance as the tile's
-levels average away. Until a tile is painted, and in the World Editor, the class is its plain colour. The layouts' paths
-and streets are painted on it too ([[Layouts]], "In the browser"), in the dirt's and the town paving's grain.
+again 34 m wide and turned so its repeats do not line up, and cast from three sides on cliffs so a face is not smeared;
+a cliff's strata and its stone's grain run by the height the pixel is drawn at, so far off, where a ring's triangle
+spans a cliff, they hold their place as the mesh eases with the eye. A stratum's seam and rain's darker runs down from
+its ledge fade out where a pixel is taller than about a third of a metre, its top leans the light up as a ledge and the
+seam over it in under, and moss and turf hold in patches to rock of a middling slope and to its ledges; chalk keeps near
+its white. The grass is a little lusher in some patches and drier and golden in others, tens to hundreds of metres
+across ([[The Saltgrass Downs' EDZ Pass as Claude Builds It]]). One class gives way to the next by their grains' heights
+(each grain's light, as the tiles are painted lit from above): stones show through the grass first as a slope steepens,
+bare rock standing a little proud of it, and snow settles in the hollows before it covers the rises. A grain is mostly
+its texel's light over its tile's, with a little of its hue, so a dark tile's thin channels never speckle the ground
+with colours it does not show. Bare rock takes its climate's stone's hue at rock's own light (sandstone in a desert,
+grey on a temperate coast), and the layouts' rubble is brought to the same colour. The grain fades into the class's
+colour with distance as the tile's levels average away. Until a tile is painted, and in the World Editor, the class is
+its plain colour. The layouts' paths and streets are painted on it too ([[Layouts]], "In the browser"), in the dirt's
+and the town paving's grain.
 
-**The middle ground.** Between the exact ground round the player (2 km, every 4 m) and the 1 km land, the scene keeps
-the ground sampled every 16 m over 8 km round the player (`keepMiddle`), sampled again once the player moves 1.5 km,
-so a patrol area's canyons, cliffs and mesas stand under its great works and rock as far off as they are drawn. It is
+**The middle ground.** Between the exact ground round the player (2 km, every 4 m, sampled again once the player
+moves 400 m) and the 1 km land, the scene keeps the ground sampled every 16 m over 8 km round the player
+(`keepMiddle`), sampled again once the player moves 1.5 km, so a patrol area's canyons, cliffs and mesas stand under
+its great works and rock as far off as they are drawn. Both lie on whole steps of the world (`latticeCorner`), so
+ground sampled again is read at the points it was before and drawn the same, never shifted a few metres. It is
 eased in from 150 to 400 m inland of the painted coast, so at the shore the land keeps to the 1 km land the water is
 drawn from. Arriving waits for it as for the exact ground.
 
@@ -954,7 +970,7 @@ plants, the figures and the ships (the wrecks too) are then lit through both, so
 land's light thrown back onto its sides: the near map's sharp shadows hold inside its square and give way to the far
 map's toward its rim, and those fade out toward the far square's own, about 2 km ahead. So from the plaza the city below
 is shadowed as far as its masses stand. From more than 400 m over the ground, at sea or over an island's side, no
-shadows are drawn, nor anywhere with Settings' Shadows off ([[Interface]], "Graphics").
+shadows are drawn, nor anywhere with Settings' Shadows off ([[Menu]], "Graphics").
 
 **The far map is kept** from frame to frame (`shadowCache.ts`). Its square stays where it was drawn until where the eye
 would set it is 37.5 m off (32 of its texels: a walk of that far, or a turn of some 2.4 degrees), and its sun until the
@@ -1002,14 +1018,14 @@ In death the world drains to grey the moment the player dies, one look for every
 ([[Bosses Stand Larger, Shields Regrow on More Foes, and Land Hides Plates]]): a fall in a fight, a fall from a height
 (which plays out in grey, the camera holding and turning after the body, no key listed until Respawn is offered) or
 straying, and the pointer is freed as it begins but for a fall in a fight. It comes back in colour on respawn, a
-revive or on leaving: over 1.4 s each way, eased out, grey to 92%, at 72% of its light and 5% more contrast. The scene
+revive or on leaving: over 1.2 s each way, eased out, grey to 92%, at 72% of its light and 5% more contrast; with motion
+reduced, at once. The same pass thins the world's colour toward the view's edges while health is low, as deep as
+low health's vignette is ([[Interface]], "Low health"). The scene
 draws it last into its own picture, so the interface the game draws over the world keeps its colour. In the same pass
 the arriving player's view blinks open: dark for 0.3 s, open to 15% dark by 0.5 s, shut to 90% by 0.6 s, open by 1 s.
 
 ## Limits
 
-- A save the game makes as the tab closes is sent from the worker to the page's storage. A closing test page still
-  stored it; whether a real tab's close always does is unchecked.
 - The samples of a sound the game fills itself are held twice: copied to the page, not moved. A recording is held
   once, on the page, the worker keeping only its shape and how it measures ([[Interface]], "How recordings load").
 - A browser that cannot hand its canvas to a worker says so and does not start.

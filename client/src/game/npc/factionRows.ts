@@ -18,7 +18,7 @@ import { type Row, type Ware, itemWare } from './npcWares.ts';
 
 /** The fragment a rise names when there is none left to choose, which the rules do not read. */
 const NO_FRAGMENT = 255;
-const NO_FRAGMENT_LEFT = 'No fragment left to choose';
+const NO_FRAGMENT_LEFT = 'No core left to choose';
 /** The highest level an Art reaches. */
 const ART_MOST = 5;
 const PER_RANK = factions.reputationPerRank;
@@ -238,8 +238,8 @@ export function factionRows(id: number, gear: GearState, choosing: boolean): Row
       key: 'rise',
       name: `Rise to level ${level + 1}`,
       picture: { kind: 'art', art: art.id },
-      about: none ? NO_FRAGMENT_LEFT : 'Choose a fragment to learn',
-      words: none ? `Raises your ${art.name} Art.` : `Raises your ${art.name} Art and teaches a Core fragment.`,
+      about: none ? NO_FRAGMENT_LEFT : 'Choose a core to learn',
+      words: none ? `Raises your ${art.name} Art.` : `Raises your ${art.name} Art and teaches a core.`,
       price: { amount: rise.aurem, currency: 'aurem', ...(more ? { more } : {}) },
       short,
       ...(none
@@ -265,7 +265,7 @@ export function factionRows(id: number, gear: GearState, choosing: boolean): Row
     });
   const ranked = rank >= factions.fragmentRank;
   rows.push({
-    heading: 'Fragments',
+    heading: 'Cores',
     wares: art.core.map((fragment, place) => {
       const mine = has(place);
       const short = gear.aurem < factions.fragmentAurem;
@@ -274,7 +274,7 @@ export function factionRows(id: number, gear: GearState, choosing: boolean): Row
         name: fragment.name,
         rarity: 3,
         picture: { kind: 'fragment', art: art.id, fragment: place },
-        about: `${art.name} fragment`,
+        about: `${art.name} core`,
         words: fragmentWords(fragment, level),
         price: mine || !ranked ? null : { amount: factions.fragmentAurem, currency: 'aurem' },
         short: !mine && ranked && short,

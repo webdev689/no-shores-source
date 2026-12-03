@@ -1,6 +1,7 @@
 // Travel between places, behind the veil while the next one loads. Where the player stands is kept as they set out:
 // a trip that fails takes them back there, and should that fail too, to the hub, told why (`tripBack.ts`); one with
 // nowhere left to go stays on the veil, saying why, and Enter tries it again.
+import { PHONE } from '../player/phone.ts';
 import type { Difficulty } from '../heldmap/heldMap.ts';
 import { boundWord } from './controls.ts';
 import { type Happening, next, onTheSea } from './flow.ts';
@@ -36,8 +37,9 @@ export interface TravelGame extends Pick<TripGame, 'intoDungeon' | 'ontoPatrol'>
   /** Walks ashore on `held` again, as the player stood on it. */
   readonly backAshore: (held: IsleHeld) => Promise<void>;
   readonly hubLand: () => Promise<void>;
-  /** Draws a landmass in place of the one shown: the one left, put back when the hub is not reached. */
-  readonly showLandmass: (landmass: Playing['landmass']) => void;
+  /** Opens the landmass left again in place of the one shown, in the land's worker and drawn, when the hub is not
+   *  reached. */
+  readonly putBack: (landmass: Playing['landmass']) => Promise<void>;
   /** The passage zone stood in joined again on its dive (`PassageGame.rejoin`); none outside one. */
   readonly zoneBack: () => (() => Promise<void>) | null;
 }
@@ -92,7 +94,9 @@ export function startTravel(game: TravelGame) {
       })
       .catch((error: unknown) => {
         const why = error instanceof Error ? error.message : String(error);
-        hud.veil(`${words} failed: ${why}. Press ${boundWord('confirm')} to try again.`, false);
+        // A phone tries again by the veil's own press (`phoneControls.ts`).
+        const again = PHONE.on ? '' : ` Press ${boundWord('confirm')} to try again.`;
+        hud.veil(`${words} failed: ${why}.${again}`, false);
         retry = () => behindVeil(words, work, fallback);
       });
   };
@@ -104,7 +108,7 @@ export function startTravel(game: TravelGame) {
     name: 'Overlook',
     flow: { mode: 'foot', node: FIRST_NODE },
     go: () =>
-      onOtherLand({ now: () => playing.landmass, open: game.hubLand, put: game.showLandmass }, async () => {
+      onOtherLand({ now: () => playing.landmass, open: game.hubLand, put: game.putBack }, async () => {
         const node = playing.landmass.nodes.find((each) => each.id === FIRST_NODE);
         if (!node) throw new Error('Overlook has no social space');
         await game.goFoot(node, arrivalFacing(node, playing.landmass.plan, null));

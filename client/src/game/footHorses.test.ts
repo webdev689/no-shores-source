@@ -10,6 +10,7 @@ import { Walker } from '../player/walker.ts';
 import { Whistle } from '../player/whistle.ts';
 import { FootHorses, RIDE_OFFER_M, UNTAKEN_S } from './footHorses.ts';
 import { SEARCH_PICTURE } from './overheadMarks.ts';
+import { tapsOn } from './phoneRig.test.ts';
 
 const PLAYER = 1;
 const OTHER = 2;
@@ -107,11 +108,26 @@ test('the player is mounted as their horse waits called at their side, its weapo
   assert.deepEqual([free.player.mounted, free.player.drawn], [true, false]);
 });
 
+test('aloft or lashing, no ride is offered nor a called horse mounted, as the room refuses one', () => {
+  for (const held of [{ tempest: 300 }, { lashes: 300 }]) {
+    const anima = { ...fight(), own: { action: { kind: 'idle' }, statuses: { tempest: 0, lashes: 0, ...held } } };
+    const rider = walker();
+    const horses = new FootHorses();
+    horses.frame(rider, anima, [horse([1.4, 0, 0], { called: true })], people, shown(forge().cards));
+    assert.equal(rider.player.mounted, false, 'the called horse waits');
+    horses.frame(rider, anima, [horse([1.4, 0, 0])], people, shown(forge().cards));
+    assert.equal(horses.use, null, 'no ride offered');
+  }
+});
+
 test('E rides the player’s own horse standing within reach, and the glass stands over it, not over a galloping one', () => {
   const horses = new FootHorses();
   const rider = walker();
   const near = horses.frame(rider, fight(), [horse([RIDE_OFFER_M - 0.1, 0, 0])], people, shown(forge().cards));
   assert.equal(horses.use?.words, 'Ride your horse');
+  const horseAt = [RIDE_OFFER_M - 0.1, 0] as const;
+  assert.deepEqual(horses.use?.at, horseAt, 'on a phone a tap on the horse rides it');
+  assert.deepEqual(tapsOn(horses.use, horseAt, [0, 0]), { thing: true, own: false });
   assert.deepEqual(near.marks, [{ picture: SEARCH_PICTURE, at: [RIDE_OFFER_M - 0.1, 0, 1.9 + OVER_HEAD_M] }]);
   horses.use?.run();
   assert.equal(rider.player.mounted, true);
@@ -188,4 +204,39 @@ test('the player’s own horse is their figure while they ride, and stands besid
   rider.player = { ...rider.player, mounted: true };
   horses.frame(rider, fight(), [], people, shown(cards, 10.2));
   assert.equal(forgot.length, 2, 'its card let go of each time it goes: as they rode, and again');
+});
+
+test('a rider numbered as one in the room left first shows their own horse, not that room’s', () => {
+  // A forge that shows a card number's last card while its next one composes, as the page's does.
+  const last = new Map<number, Card>();
+  const cards = {
+    frames: () => 4,
+    forget: (id: number) => last.delete(id),
+    card: (id: number, dress: Dress) => {
+      const card = last.get(id) ?? ({ dress } as unknown as Card);
+      last.set(id, card);
+      return card;
+    },
+  } as unknown as Cards;
+  const [left, entered] = [plainDress('human', 0.4), plainDress('human', 0.6)];
+  const seen = [horse([20, 0, 0], { player: OTHER })];
+  new FootHorses().frame(walker(), fight(), seen, { dressOf: () => left }, shown(cards));
+  // The next room numbers its riders afresh: its rider OTHER is another player, the last room's horse never let go.
+  const drawn = new FootHorses().frame(walker(), fight(), seen, { dressOf: () => entered }, shown(cards));
+  assert.equal((drawn.cards[0]?.card as unknown as { dress: Dress } | undefined)?.dress, entered);
+});
+
+test('a room left lets go of every horse’s card it drew', () => {
+  const [carded, forgot] = [new Set<number>(), new Set<number>()];
+  const cards = {
+    frames: () => 4,
+    forget: (id: number) => forgot.add(id),
+    card: (id: number) => (carded.add(id), { width: 64, height: 64 } as unknown as Card),
+  } as unknown as Cards;
+  const horses = new FootHorses();
+  const seen = [horse([1, 0, 0]), horse([20, 0, 0], { player: OTHER })];
+  horses.frame(walker(), fight(), seen, { dressOf: () => plainDress('human', 0.6) }, shown(cards));
+  horses.leave(cards);
+  assert.equal(carded.size, 2);
+  assert.deepEqual(forgot, carded);
 });

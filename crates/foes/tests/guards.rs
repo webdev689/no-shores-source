@@ -70,10 +70,10 @@ fn first_swing_at_a_new_guard(blocked_before: bool) -> Option<u64> {
     room.immortal = false;
     room.set(2, |fallen| fallen.action = Action::Dead { elapsed: 0 });
     room.set(PLAYER, |guard| (guard.action, guard.aim) = (Action::Guard { elapsed: 40, window: 12 }, -0.4));
-    room.tell(10, Seen::Struck { by: 2, verdict: Verdict::Hit { damage: 1.0, poise: 1.0 } });
+    room.tell(10, Seen::Struck { by: 2, verdict: Verdict::Hit { damage: 1.0, grace: 1.0 } });
     if blocked_before {
         for _ in 0..2 {
-            room.tell(10, Seen::Landed { on: 2, verdict: Verdict::Blocked { damage: 1.0, stamina: 1.0 } });
+            room.tell(10, Seen::Landed { on: 2, verdict: Verdict::Blocked { damage: 1.0, grace: 1.0 } });
         }
     }
     let mut script = |room: &Room, me: u32| {

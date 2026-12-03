@@ -9,7 +9,7 @@ import numpy as np
 
 import growth
 import materials
-from body import blob, blob_mesh, seg
+from body import blob, blob_mesh
 from rig import rest
 from saltworm_moves import MOVES  # noqa: F401
 
@@ -42,19 +42,26 @@ def stations():
 
 def coils(hide, ring, salt):
     """Its body from the floor to its head, a segment between each pair of joints hung on the lower, a ridged ring at
-    each joint, salt crusted along its back, and the mound of salt it broke out of."""
+    each joint and between, salt crusted round it, and the mound of salt it broke out of."""
     points, wide = stations()
     pick = np.random.default_rng(SEED)
     made = []
     for k, (a, b) in enumerate(zip(points, points[1:])):
         joint = CHAIN[max(k - 1, 0)] if k < len(CHAIN) else CHAIN[-1]
-        body = blob_mesh(f'saltworm_segment_{k}', [seg(a, b, (wide[k] + wide[k + 1]) / 2, stiffness=1.6)], res=0.008)
+        # a round tube of balls run a little past both joints into its neighbours', never one flat lens between them,
+        # so the worm is one body however its joints bend
+        steps = np.linspace(-0.2, 1.2, max(3, int(np.linalg.norm(b - a) / (wide[k + 1] * 0.4)) + 2))
+        tube = [blob(a + (b - a) * t, (girth * 0.78,) * 3)   # overlapping balls swell past their own size
+                for t in steps for girth in [wide[k] + (wide[k + 1] - wide[k]) * float(np.clip(t, 0, 1))]]
+        body = blob_mesh(f'saltworm_segment_{k}', tube, res=0.008)
         body.materials.append(hide)
-        ridge = blob_mesh(f'saltworm_ring_{k}', [blob(b, (wide[k + 1] * 1.07, wide[k + 1] * 1.07, 0.035),
-                                                       along=tuple(b - a))], res=0.006)
+        # two rings a segment, standing proud of the tube's swell, so it reads ringed from every side
+        rings = [blob(a + (b - a) * t, (girth * 1.12, girth * 1.12, 0.045), along=tuple(b - a))
+                 for t in (0.5, 1.0) for girth in [wide[k] + (wide[k + 1] - wide[k]) * t]]
+        ridge = blob_mesh(f'saltworm_ring_{k}', rings, res=0.006)
         ridge.materials.append(ring)
-        crust = [blob(a + (b - a) * pick.uniform(0.15, 0.85) + np.array((pick.normal(0, 0.06), wide[k] * 0.8, 0.0)),
-                      (0.05, 0.03, 0.04)) for _ in range(4)]
+        crust = [blob(a + (b - a) * pick.uniform(0.1, 0.9) + np.array((np.cos(turn), np.sin(turn), 0.0)) * wide[k] * 0.88,
+                      (0.06, 0.06, 0.04)) for turn in pick.uniform(0, 2 * np.pi, 6)]
         dried = blob_mesh(f'saltworm_salt_{k}', crust, res=0.005)
         dried.materials.append(salt)
         made.append((joint, [growth.linked(mesh.name, mesh) for mesh in (body, ridge, dried)]))

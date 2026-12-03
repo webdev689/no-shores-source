@@ -1,9 +1,9 @@
-//! Swings: DFO's timing, the stamina they cost, holding to swing again, a pair's hands taking turns, moving slowly
+//! Swings: DFO's timing, costing no Grace, holding to swing again, a pair's hands taking turns, moving slowly
 //! while swinging, the soft lock steering the blow, and who it reaches.
 
 mod common;
 
-use combat::arms::{OffHand, PAIR_DAMAGE, WeaponClass, foe_swing_ticks, pair_swing_ticks, swing_ticks, weapon};
+use combat::arms::{Arms, OffHand, WeaponClass, foe_swing_ticks, swing_ticks};
 use combat::fighter::{Action, Swing};
 use combat::strike::{struck, weapon_reach};
 use combat::{CombatInput, Happening, Intent, Stroke, Surroundings, step_fighter};
@@ -20,7 +20,7 @@ fn a_sword_swing_lands_its_blow_as_the_third_of_five_frames_begins_and_ends_at_t
     assert!(matches!(happenings[0], (0, Happening::Swung(_))));
     assert!(matches!(happenings[1], (18, Happening::Struck(attack)) if attack.elapsed == 18));
     assert_eq!(happenings.len(), 2);
-    assert!((fighter.stamina - (100.0 - weapon(WeaponClass::Sword).stamina)).abs() < 1e-9);
+    assert_eq!(fighter.grace, fighter.grace_max, "a swing costs nothing");
 }
 
 #[test]
@@ -41,14 +41,10 @@ fn holding_the_button_swings_again_as_each_blow_ends_and_a_tap_swings_once() {
 }
 
 #[test]
-fn a_fighter_with_no_stamina_cannot_swing_and_stamina_comes_back_after_its_rest() {
-    let mut tired = player_at(0.0, 0.0);
-    tired.stamina = 0.0;
-    let (still_tired, happenings) = run(tired, swinging(0.0, Stroke::Up), 29, None);
-    assert!(happenings.is_empty());
-    assert!(still_tired.stamina < 0.6, "it rests half a second before it comes back");
-    let (rested, _) = run(still_tired, idle(0.0), 60, None);
-    assert!(rested.stamina > 30.0, "35 a second once rested");
+fn a_fighter_however_worn_swings() {
+    let worn = combat::Fighter { grace: 1.0, ..player_at(0.0, 0.0) };
+    let (_, happenings) = run(worn, swinging(0.0, Stroke::Up), 1, None);
+    assert!(matches!(happenings.as_slice(), [(0, Happening::Swung(_))]), "{happenings:?}");
 }
 
 #[test]
@@ -76,17 +72,19 @@ fn a_foes_swing_takes_seven_eighths_of_the_laws_time_a_players_three_quarters() 
 }
 
 #[test]
-fn a_players_pair_comes_round_in_four_fifths_of_its_lone_weapons_time_each_blow_nine_tenths_and_a_foes_as_lone() {
-    assert_eq!(pair_swing_ticks(WeaponClass::Sword), (14, 36), "a sword's 18 and 45 at four fifths");
+fn a_players_pair_swings_and_strikes_by_its_loadouts_tiers_and_a_foes_as_its_lone_weapon() {
     let mut striker = player_at(0.0, 0.0);
     let (_, happenings) = run(striker, swinging(0.0, Stroke::Up), 1, None);
     let Some(Happening::Swung(attack)) = happenings.first().map(|(_, happening)| *happening) else { panic!("a swing") };
     let lone = combat::judge::swing_blow(1, &striker, &attack, 2).damage;
     striker.arms.off_hand = OffHand::Weapon;
-    let paired = combat::judge::swing_blow(1, &striker, &attack, 2).damage;
-    assert!((paired - lone * PAIR_DAMAGE).abs() < 1e-9, "{paired} against {lone}");
+    assert_eq!(combat::judge::swing_blow(1, &striker, &attack, 2).damage, lone, "Double Swords rate as a Sword");
+    assert_eq!(striker.swing_ticks(), (18, 45));
+    // Double Daggers: Low damage, High speed.
+    striker.arms.melee = WeaponClass::Dagger;
+    assert_eq!(combat::judge::swing_blow(1, &striker, &attack, 2).damage, 10.0);
     let (_, happenings) = run(striker, swinging(0.0, Stroke::Up), 1, None);
-    assert!(matches!(happenings.first(), Some((_, Happening::Swung(attack))) if attack.end == 36), "a player's pair");
+    assert!(matches!(happenings.first(), Some((_, Happening::Swung(attack))) if attack.end == 36), "High speed");
     let mut foe = foe_at(0.0, 0.0, 0.0);
     let foes_lone = combat::judge::swing_blow(1, &foe, &attack, 2).damage;
     foe.arms.off_hand = OffHand::Weapon;
@@ -142,33 +140,36 @@ fn a_blow_strikes_every_foe_its_arc_and_reach_hold_the_locks_target_first_then_t
         left_hand: false,
     };
     assert_eq!(
-        struck(1, &striker, &attack(Stroke::Up), &fighters, &[], &Flat),
+        struck((1, &striker), &attack(Stroke::Up), 0.0, &fighters, &[], &Flat),
         vec![2],
         "a thrust's narrow arc holds one"
     );
     assert_eq!(
-        struck(1, &striker, &attack(Stroke::Left), &fighters, &[], &Flat),
+        struck((1, &striker), &attack(Stroke::Left), 0.0, &fighters, &[], &Flat),
         vec![8, 2, 4, 3],
         "a sweep strikes all four in its arc, nearest first, no cap"
     );
     assert!(
-        struck(1, &striker, &attack(Stroke::Down), &fighters, &[], &Flat)
+        struck((1, &striker), &attack(Stroke::Down), 0.0, &fighters, &[], &Flat)
             .iter()
             .all(|id| *id != 5 && *id != 6 && *id != 7)
     );
     let wall = [Block { min_x: -2.0, min_y: -1.2, max_x: 2.0, max_y: -1.0, top: 3.0, bottom: 0.0 }];
-    assert!(struck(1, &striker, &attack(Stroke::Left), &fighters, &wall, &Flat).is_empty(), "nothing through a wall");
+    assert!(
+        struck((1, &striker), &attack(Stroke::Left), 0.0, &fighters, &wall, &Flat).is_empty(),
+        "nothing through a wall"
+    );
     let mut locked = striker;
     locked.target = Some(3);
     assert_eq!(
-        struck(1, &locked, &attack(Stroke::DownLeft), &fighters, &[], &Flat),
+        struck((1, &locked), &attack(Stroke::DownLeft), 0.0, &fighters, &[], &Flat),
         vec![3, 8, 2, 4],
         "the lock's target first"
     );
 }
 
 #[test]
-fn a_players_weapon_reaches_a_tenth_further_than_a_foes_and_bare_fists_as_far() {
+fn a_players_weapon_reaches_as_its_reach_tier_a_foes_as_its_class_and_bare_fists_alike() {
     let attack = combat::fighter::Attack {
         stroke: Stroke::Down,
         elapsed: 24,
@@ -177,27 +178,30 @@ fn a_players_weapon_reaches_a_tenth_further_than_a_foes_and_bare_fists_as_far() 
         swing: Swing::Plain,
         left_hand: false,
     };
-    // A chop reaches the weapon's reach and a body's radius: 2.15 m in a foe's hands, 2.33 m in a player's.
+    // A chop reaches the weapon's reach and a body's radius: 2.15 m in a foe's hands, 2.35 m in a player's (a
+    // Sword's Balanced reach).
     let foe_struck = foe_at(0.0, -2.25, core::f64::consts::PI);
     assert_eq!(
-        struck(1, &player_at(0.0, 0.0), &attack, &[(2, foe_struck)], &[], &Flat),
+        struck((1, &player_at(0.0, 0.0)), &attack, 0.0, &[(2, foe_struck)], &[], &Flat),
         vec![2],
         "the player reaches it"
     );
     let player_struck = player_at(0.0, -2.25);
     assert!(
-        struck(1, &foe_at(0.0, 0.0, 0.0), &attack, &[(2, player_struck)], &[], &Flat).is_empty(),
+        struck((1, &foe_at(0.0, 0.0, 0.0)), &attack, 0.0, &[(2, player_struck)], &[], &Flat).is_empty(),
         "a foe falls short"
     );
     let nearer = player_at(0.0, -2.1);
     assert_eq!(
-        struck(1, &foe_at(0.0, 0.0, 0.0), &attack, &[(2, nearer)], &[], &Flat),
+        struck((1, &foe_at(0.0, 0.0, 0.0)), &attack, 0.0, &[(2, nearer)], &[], &Flat),
         vec![2],
         "and reaches nearer in"
     );
-    assert!((weapon_reach(WeaponClass::Greatsword, true) - 2.3 * 1.1).abs() < 1e-12);
-    assert_eq!(weapon_reach(WeaponClass::Greatsword, false), 2.3);
-    assert_eq!(weapon_reach(WeaponClass::Fists, true), weapon_reach(WeaponClass::Fists, false));
+    let held = |melee| Arms { melee, ranged: None, off_hand: OffHand::Empty };
+    assert_eq!(weapon_reach(held(WeaponClass::Greatsword), true), 2.0, "the Greatsword's Balanced reach");
+    assert_eq!(weapon_reach(held(WeaponClass::Greatsword), false), 2.3);
+    assert_eq!(weapon_reach(held(WeaponClass::Warhammer), true), 2.6, "Very High");
+    assert_eq!(weapon_reach(held(WeaponClass::Fists), true), weapon_reach(held(WeaponClass::Fists), false));
 }
 
 #[test]
@@ -227,4 +231,22 @@ fn an_arms_code_names_only_hands_someone_could_hold() {
     let bare = Arms::from_code(0);
     assert_eq!(Arms::from_code(forged(WeaponClass::Warhammer, None, OffHand::Shield)), bare, "two hands and a shield");
     assert_eq!(Arms::from_code(forged(WeaponClass::Sword, Some(Ranged::Thunderlock), OffHand::Empty)), bare);
+}
+
+#[test]
+fn a_blow_reaching_further_strikes_a_foe_past_its_strokes_reach() {
+    let attack = combat::fighter::Attack {
+        stroke: Stroke::Down,
+        elapsed: 24,
+        strike: 24,
+        end: 60,
+        swing: Swing::Plain,
+        left_hand: false,
+    };
+    // A player's chop reaches 2.35 m: a foe 2.6 m off is out of it, and in it 0.3 m further.
+    let far = [(2, foe_at(0.0, -2.6, core::f64::consts::PI))];
+    let striker = player_at(0.0, 0.0);
+    assert!(struck((1, &striker), &attack, 0.0, &far, &[], &Flat).is_empty());
+    assert_eq!(struck((1, &striker), &attack, 0.3, &far, &[], &Flat), vec![2]);
+    assert!(struck((1, &striker), &attack, -1.0, &[(2, foe_at(0.0, -1.5, 0.0))], &[], &Flat).len() == 1, "never less");
 }

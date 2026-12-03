@@ -3,7 +3,8 @@
 //! fighter keeps its own and runs them down as it steps (combat's `status`), so a browser predicting its player runs
 //! them down alike; the snapshot carries them to every browser.
 
-use crate::{PlayerId, Room};
+use crate::judging::How;
+use crate::{EventKind, PlayerId, Room};
 use combat::fighter::FighterId;
 use combat::status::{LINKED_HEAL, charge_ticks, crits, times};
 use combat::{Blow, Fighter, Status, Verdict, give};
@@ -60,35 +61,50 @@ impl Room {
         let slowed = self.heal_times();
         let players = self.players.iter_mut().map(|(id, found)| (*id, &mut found.fighter, slowed));
         let foes = self.foes.iter_mut().map(|(id, foe)| (*id, &mut foe.fighter, 1.0));
+        let mut told = Vec::new();
         for (id, fighter, times) in players.chain(foes).filter(|(_, fighter, _)| fighter.statuses.has(Status::Linked)) {
             let share = shares.get(&id).copied();
             if !fighter.dead() {
                 let heal = LINKED_HEAL * share.unwrap_or(1.0) * times;
+                let before = fighter.health;
                 fighter.health = (fighter.health + heal).min(fighter.health_max);
+                told.push((id, fighter.statuses.giver(Status::Linked).unwrap_or(id), fighter.health - before));
             }
             if let Some(share) = share {
                 self.spells.linked.insert(id, share);
             }
         }
+        // Each player it gives health to is told, as a spell's heal, so the page shows it.
+        for (id, giver, given) in told {
+            if given > 0.0 && self.players.contains_key(&id) {
+                self.tell(EventKind::Healed, Some(How::Spell), giver, id, given);
+            }
+        }
     }
 
     /// A verdict's damage as statuses weigh it: a crit, its striker's Linked (as the striker stands now) and its
-    /// defender's Expose; and a player's crit on an Exposed foe 10% more with Cruelty.
-    pub(crate) fn weighed(&self, blow: &Blow, defender: &Fighter, verdict: Verdict) -> Verdict {
+    /// defender's Expose; a player's crit on an Exposed foe 10% more with Cruelty; and a foe's hit on a caster held
+    /// aloft by a Tempest halved, never a `scripted` harm (a boss's mechanic or harmful ground, `harm_share`).
+    pub(crate) fn weighed(&self, blow: &Blow, defender: &Fighter, verdict: Verdict, scripted: bool) -> Verdict {
         let striker = self.fighter(blow.striker);
         let cruelty = self.core(blow.striker, "cruelty");
         let cruel = cruelty.filter(|_| defender.statuses.has(Status::Expose) && crits(blow, striker, defender));
-        let times = times(blow, striker, defender) * cruel.map_or(1.0, |cruelty| cruelty.crit_times);
+        let aloft = if !scripted && combat::anima::aloft(defender) { combat::anima::TEMPEST_TAKEN } else { 1.0 };
+        let times = times(blow, striker, defender) * cruel.map_or(1.0, |cruelty| cruelty.crit_times) * aloft;
         match verdict {
-            Verdict::Hit { damage, poise } => Verdict::Hit { damage: damage * times, poise },
-            Verdict::Blocked { damage, stamina } => Verdict::Blocked { damage: damage * times, stamina },
+            Verdict::Hit { damage, grace } => Verdict::Hit { damage: damage * times, grace },
+            Verdict::Blocked { damage, grace } => Verdict::Blocked { damage: damage * times, grace },
             Verdict::GuardBroken { damage } => Verdict::GuardBroken { damage: damage * times },
             other => other,
         }
     }
 
-    /// The Test Ground's grant of a status from the player, on themselves or on every foe, for `ticks` or its own time.
+    /// The Test Ground's grant of a status from the player, on themselves or on every foe, for `ticks` or its own time;
+    /// never Tempest's or the Shadow Lashes', which come only with their spell, as their Anima is cast.
     pub(crate) fn grant_status(&mut self, player: PlayerId, status: Status, on_foes: bool, ticks: Option<u32>) {
+        if matches!(status, Status::Tempest | Status::Lashes) {
+            return;
+        }
         let foes = self.foes.iter().filter(|(_, foe)| !foe.fighter.side.is_players()).map(|(id, _)| *id);
         let whom: Vec<FighterId> = if on_foes { foes.collect() } else { vec![player] };
         for fighter in whom {

@@ -20,7 +20,7 @@ fn blow_of(striker: PlayerId, kind: BlowKind) -> Blow {
         kind,
         from: [0.0, 0.0],
         damage: 10.0,
-        poise: 10.0,
+        grace: 10.0,
         guard: 0.0,
         parryable: true,
         blockable: true,

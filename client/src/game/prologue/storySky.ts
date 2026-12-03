@@ -31,7 +31,7 @@ export function toldSky(weather: Weather, worldS: number, strikes: readonly Stri
     hourS: STORY_DAY_S + weather.hour * HOUR_S,
     worldS,
     weather: {
-      cloud: clamp01(Math.max(overcast, weather.clouds?.cover ?? 0)),
+      cloud: clamp01(Math.max(overcast, weather.clouds ? (weather.clouds.sky ?? weather.clouds.cover) : 0)),
       storm: clamp01((overcast - STORM_FROM) / (1 - STORM_FROM)),
       falling,
       snowShare: falling > 0 ? snow / (rain + snow) : 0,

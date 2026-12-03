@@ -71,9 +71,9 @@ test('a welcome and a snapshot the server wrote read back to the bit', async () 
   const stood = floatsOf(rules.standing(1.5, -2.25));
   assert.ok(read[0]?.body.every((number, index) => Math.abs(number - (stood[index] ?? 0)) <= 0.0005 + 1e-9));
   assert.deepEqual([snapshot.dressed, snapshot.plates, snapshot.ships], [dressed, plates, []]);
-  // The second player's fighter: a sword drawn, its lock on foe 12, stamina spent.
+  // The second player's fighter: a sword drawn, its lock on foe 12, some Grace worn.
   const fighting = fighterView(snapshot.players[1]?.fighter ?? []);
-  assert.deepEqual([fighting.target, fighting.stamina, fighting.health, fighting.side], [12, 88, 100, 'players']);
+  assert.deepEqual([fighting.target, fighting.grace, fighting.health, fighting.side], [12, 88, 100, 'players']);
   assert.equal(fighting.x, walked.x);
   // The brute, staggered by a parry, 40 of its 130 health gone, its lock on the player; let down from airship 3 at
   // tick 1230, landing at 1290.
@@ -129,7 +129,17 @@ test('a welcome and a snapshot the server wrote read back to the bit', async () 
   // A foe is no one's companion; the officer ashore beside player 9 is, named by their names' places.
   assert.equal(foe?.companion, null);
   assert.deepEqual(snapshot.foes[1]?.companion, { leader: 9, given: 2, family: 5, post: 4 });
-  const own = { crit: 0, expose: 0, charge: 0, haste: 30, linked: 0, veiled: 150, chargeImmune: 0 };
+  const own = {
+    crit: 0,
+    expose: 0,
+    charge: 0,
+    haste: 30,
+    linked: 0,
+    veiled: 150,
+    tempest: 0,
+    lashes: 0,
+    chargeImmune: 0,
+  };
   assert.deepEqual(statusesOf(snapshot.players[1]?.fighter ?? []), own);
   assert.deepEqual(
     snapshot.events.map((event) => [

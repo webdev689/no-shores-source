@@ -13,6 +13,7 @@ code:
   - client/src/models/roomKit.ts#kitModel
   - client/src/models/doors.ts#withDoors
   - client/src/models/parts.ts#partBuilder
+  - client/src/models/parts.ts#facePlace
   - content/world/town/plans.json
   - content/fixtures/forgedBuildings.json
   - content/forged/props.json
@@ -28,8 +29,11 @@ props and the room kit under their classic model ids, the buildings by the town'
 [[Towns]]). They are DFO's Building Forge, Prop Forge and Room Kit ([[Pick - Forged Models]]), brought
 over whole with the Daggerfall measures and texture archives their plans are built on
 ([[Every Island Is Seen Whole and Reached by Nodes]], an exception to [[Own Work]]). Each builds DFO's shape to the bit,
-but one: the well house (props 43202 and 43204), whose posts run up to carry its ridge where DFO's stop at the eaves
-([[The Well House's Roof Is Fixed]]).
+but where the owner had a fault fixed: the well house (props 43202 and 43204), whose posts run up to carry its ridge
+where DFO's stop at the eaves ([[The Well House's Roof Is Fixed]]); a sign's board, which wears its picture once; a
+prop as drawn, which closes its undersides ([[The Patrol Zone's Drawing Faults Are Fixed]]); and a slope's picture,
+laid down its fall, a ruin's walls a hand inside its plinth and a door's sill a centimetre over its floor as drawn
+([[The Saltgrass Downs' EDZ Pass as Claude Builds It]]).
 
 ## The tables
 
@@ -54,12 +58,15 @@ keeps building every part of a plan (covered ways, steps, curved halls) the town
 Every forge answers a `ForgedModel`: positions, normals, UVs and indices, its parts and its doors.
 
 - **Frame**: metres in the model's own frame (a prop's the classic model's), y up, the floor near y 0.
-- **Winding**: each triangle's (b - a) x (c - a) points along its normal, out of the solid. - **Pictures**: a part is
-one picture, by archive and record (Daggerfall's, or the game's own sets from 1000), drawn as `count` indices from
-`start`.
+- **Winding**: each triangle's (b - a) x (c - a) points along its normal, out of the solid.
+- **Pictures**: a part is one picture, by archive and record (Daggerfall's, or the game's own sets from 1000),
+  drawn as `count` indices from `start`.
   UVs count pictures: u across a face, v down it from the picture's top row. Most faces are laid at 40 texels a
-  metre, so their UVs run past 0 to 1 and tile: sample with repeat wrapping. A door's or a window's picture is laid
-  once over it.
+  metre, so their UVs run past 0 to 1 and tile: sample with repeat wrapping, each face by its own plane: a wall by its
+  run and its height, a flat face from above, a slope (a roof's, a pyramid's) along its eaves and down its fall, so a
+  roof's picture runs from its ridge to its eaves on every slope (`facePlace`). A door's or a window's picture is laid
+  once over it, and so is a sign's on each face of its board, upright and the right way round from that side
+  (`once`).
 - **Doors**: three corners, the normal, the type and the index saves match on: a prop's as measured, a town
   building's as its plan lays it.
 
@@ -87,7 +94,11 @@ building's box. Both use only + - * /, min, max and integer maths, so any engine
 Each prop is one of 65 families (`PROP_ROLES`): a bed, a wardrobe, a shelf, a cart, a headstone, a rock, a temple.
 A family builds from the piece's box, its pictures and its doors alone, from boxes, prisms, gables, pyramids, wedges,
 logs, wheels and rocks. A piece with a door is turned to face it; shelves and the ladder that stand against a wall by
-their +z side are mirrored. A rock's, a ruin's, a column's and a headstone's shape comes of the piece's own id.
+their +z side are mirrored. A rock's, a ruin's, a column's and a headstone's shape comes of the piece's own id. As
+drawn its solids are closed underneath (`propModel`'s `closed`): a box keeps its bottom unless the family skips it, and
+a gable, a pyramid, a prism and a wedge their bases, so a roof over open ground (a gazebo's, a well house's, a gate's
+lintel) or a piece standing proud of a slope shows its underside from below, not the sky through it. DFO's open shape
+is what the fidelity test pins and what a body meets.
 
 ## Parts
 

@@ -1,4 +1,6 @@
 import type { ForgeStore } from '../forge/store.ts';
+import { PHONE } from '../player/phone.ts';
+import { mapBand } from '../player/phoneLayout.ts';
 import type { Gpu } from '../gpu.ts';
 import { coastField } from '../heldmap/coastField.ts';
 import { type Difficulty, HeldMap } from '../heldmap/heldMap.ts';
@@ -84,7 +86,7 @@ export class HelmMap {
       stack,
     );
     made.sailKey = () => boundWord('confirm');
-    made.noKey = () => (BINDS.device === 'pad' ? 'B' : 'Escape');
+    made.noKey = () => (PHONE.on ? '' : BINDS.device === 'pad' ? 'B' : 'Escape');
     made.regions.names = ISLANDS;
     made.landTravel.travelled = (zone) => this.context.travel?.(zone);
     made.onLowered((sail, travel) => {
@@ -178,16 +180,25 @@ export class HelmMap {
       this.landWanted = null;
       if (this.map?.shown) this.map.drop();
     }
+    // A fight met takes the view off the helm and every key that would lower the map: the way down is let go, and the
+    // map lowered as Escape lowers it (one lowering with a destination sails for it still), not left over the fight
+    // nor keeping the player busy after it.
+    if (here.fight) {
+      this.wanted = false;
+      if (this.map?.shown) this.map.close();
+    }
+    // On a phone held upright the map stands across the view over its middle, as the land's (`stageOf`).
+    const viewport = { ...helm.viewport, band: mapBand(helm.viewport.width, helm.viewport.height) };
     if (this.wanted && here.view.atHelm && helm.free) {
       this.wanted = false;
-      this.made.open(helm.viewport, here.position, helm.hands, this.context.shut());
+      this.made.open(viewport, here.position, helm.hands, this.context.shut());
       // The sea hears that it was raised: only the page sees it, and the Harbourmaster's lesson asks it.
       here.sighted?.ask('chart');
     }
     // The map's scene is gathered only while the map is up.
     const map = this.map;
     const drawn = map?.shown
-      ? map.frame(seconds, helm.viewport, helm.dpr, {
+      ? map.frame(seconds, viewport, helm.dpr, {
           ship: here.position,
           heading: here.heading,
           places: shown.places,

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import type { NodeInfo } from '../worldData.ts';
 import { characterMarked, keepTestRun } from './characterMark.ts';
 import { endWalk, enteringCopy, walkRoom, walking } from './storyWalk.ts';
-import { type StandingIn, enterTestRun } from './testLaunch.ts';
+import { type StandingIn, enterTestRun, walkKept } from './testLaunch.ts';
 
 const storeOf = (kept: Record<string, string> = {}) => ({
   kept,
@@ -124,6 +124,27 @@ test('a test kept once the page has started, as the character screen keeps its L
   watch.tick(null);
   assert.equal(walking()?.reelOnly, true, 'the walk begun as soon as the Launch is kept, before the arrival');
   watch.tick(['node-overlook-social', null, null]);
-  assert.deepEqual(watch.asked, ['place overlook-social']);
+  assert.deepEqual(watch.asked, [], 'the introduction plays where the player stands: nothing travels');
+  assert.equal(characterMarked(watch.tab), 'test', 'counted as the test at once');
+  endWalk();
+});
+
+test('with no test kept by the time the player stands anywhere, the page stops looking for one', () => {
+  for (const first of [['node-overlook-social', null, null], []] as const) {
+    const watch = watching(null);
+    watch.tick(null);
+    assert.equal(watch.stopped(), false, 'under the title a Launch may yet be kept');
+    watch.tick(first);
+    assert.ok(watch.stopped(), `stopped once standing in ${JSON.stringify(first)}`);
+    assert.equal(watch.left(), 0, 'nothing to leave');
+  }
+});
+
+test('a walk begun at the Launch is the one walk its mark begins again, as far as it has gone', () => {
+  endWalk();
+  walkKept('node-overlook-social--story-0--test-ab12cd34');
+  enteringCopy();
+  walkKept('node-overlook-social--story-0--test-ab12cd34');
+  assert.equal(walking()?.entered, true, 'the arrival into its copy kept');
   endWalk();
 });

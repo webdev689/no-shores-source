@@ -96,12 +96,29 @@ async function askGateway(env: Env, path: string, init?: RequestInit): Promise<u
   return answer.json();
 }
 
+/** Answers one request. A fault behind any route is logged and answered as JSON with the panel's headers, so the
+ *  panel can read it rather than taking it for the bot out of reach. */
 export async function handle(request: Request, env: Env, execution: Execution, over: Over = {}): Promise<Response> {
+  const cors = corsFor(env, request);
+  try {
+    return await answer(request, env, execution, over, cors);
+  } catch (error) {
+    console.error('bot:', error);
+    return fail('internal', 500, cors);
+  }
+}
+
+async function answer(
+  request: Request,
+  env: Env,
+  execution: Execution,
+  over: Over,
+  cors: ReturnType<typeof corsFor>,
+): Promise<Response> {
   const url = new URL(request.url);
   const nowMs = over.nowMs ?? Date.now();
   const nowS = Math.floor(nowMs / 1000);
   const registry = over.registry ?? REGISTRY;
-  const cors = corsFor(env, request);
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
   if (url.pathname === '/health') return json({ ok: true, version: BOT_VERSION, commit: String(env.BOT_COMMIT ?? '') });
   const context = workerContext(env, execution, () => over.nowMs ?? Date.now(), over);

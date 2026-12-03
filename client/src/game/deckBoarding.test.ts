@@ -13,6 +13,8 @@ import type { Uses } from './footPlace.ts';
 import { ASKS, type GearAsk } from '../network/gearMessages.ts';
 import { type BindId, DEFAULTS } from '../player/binds.ts';
 import { deckKey, fightAsk } from './seaWord.ts';
+import { PHONE } from '../player/phone.ts';
+import { capOn, tapsOn } from './phoneRig.test.ts';
 
 /** A ship of the fight lying at (x, y), still on the water. */
 const vessel = (x: number, state: FightVessel['state']): FightVessel =>
@@ -310,6 +312,9 @@ test('within 1.8 m of its mast, E held cuts its colours while they fly, and only
   const useAt = (x: number, y: number) => foot.uses?.(x, y, (asked) => asks.push(asked)) ?? null;
   const use = useAt(1, 1.5);
   assert.equal(use?.words, 'Hold to cut their flag');
+  assert.deepEqual(use?.at, GOALS.mast, 'on a phone a tap on the mast cuts their flag');
+  assert.deepEqual(tapsOn(use, [0, 0.2], [1, 1.5]), { thing: true, own: false });
+  assert.equal(capOn(use), 'Hold', "on a phone its cap says the finger's hold");
   assert.deepEqual([use?.hold?.kind, use?.hold?.seconds, use?.hold?.stands?.()], ['colours', 3, true]);
   use?.run();
   assert.deepEqual(asks, [{ kind: ASKS.cutColours }]);
@@ -352,5 +357,26 @@ test('with the pad played last, the boarder fights on its deck with the pointer 
     assert.equal(foot.hands, false, 'keys and mouse fight only once the pointer is locked');
   } finally {
     BINDS.device = device;
+  }
+});
+
+test("on a phone a tap on a boarded deck is aimed through the deck's own shot, where its fight on foot stands", async () => {
+  const foot = standOnFoot();
+  const { sea } = seaRoom();
+  const boarding = new Boarding(CONTEXT, foot.stand);
+  const struck = fight('struck');
+  sea.mayBoard = true;
+  sea.deck = { aboard: [[1, 4]], hull: 0, snapshot: new Uint8Array(), holdLeft: null, goals: GOALS };
+  boarding.frame(sea, struck, INPUT);
+  await settle();
+  const [was, wasShot] = [PHONE.on, PHONE.shot];
+  PHONE.on = true;
+  try {
+    const shown = boarding.frame(sea, struck, INPUT);
+    assert.ok(shown && PHONE.shot);
+    assert.deepEqual(PHONE.shot.eye, [0, 3, 2], 'the eye on its deck, not where it lies in the world');
+    assert.notDeepEqual(shown.shot.eye, PHONE.shot.eye);
+  } finally {
+    [PHONE.on, PHONE.shot] = [was, wasShot];
   }
 });

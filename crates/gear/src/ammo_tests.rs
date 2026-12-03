@@ -23,7 +23,7 @@ fn wearing(kind: Kind) -> Character {
 fn each_ranged_kind_carries_its_own_capacity_and_starts_full() {
     let kinds = [Kind::Bow, Kind::Crossbow, Kind::Pistolet, Kind::DoublePistolet, Kind::Thunderlock];
     let carried: Vec<u16> = kinds.iter().map(|kind| wearing(*kind).shots()).collect();
-    assert_eq!(carried, [30, 15, 12, 18, 8]);
+    assert_eq!(carried, [30, 16, 10, 16, 10], "High, Balanced, Low, Balanced, Low");
     for kind in kinds {
         let most = capacity(kind).expect("a Ranged kind");
         assert_eq!(AMMO_FULL % most, 0, "{kind:?}: a shot is a whole number of parts");
@@ -44,7 +44,7 @@ fn a_shot_spends_one_and_another_ranged_weapon_keeps_the_share() {
         .items
         .insert(crossbow, (Item::new(crossbow, Kind::Crossbow, Rarity::Normal, 1, Slot::Ranged), At::Carried));
     assert_eq!(character.ask(Ask::Wear { item: crossbow, slot: Slot::Ranged }, AFIELD, &DICE), Ok(Done::Done));
-    assert_eq!(character.shots(), 7, "half the crossbow's 15: seven and a half, read as seven");
+    assert_eq!(character.shots(), 8, "half the crossbow's 16");
     for _ in 0..10 {
         character.spend_shot();
     }
@@ -57,7 +57,7 @@ fn an_ammo_box_gives_back_a_quarter_and_is_left_lying_when_full() {
     assert!(!character.take_ammo_box(), "full: the box stays where it lies");
     character.ammo = 0;
     assert!(character.take_ammo_box());
-    assert_eq!(character.shots(), 2, "a quarter of 8");
+    assert_eq!(character.shots(), 2, "a quarter of 10: two and a half, read as two");
     for kind in [Kind::Bow, Kind::Crossbow, Kind::Pistolet, Kind::DoublePistolet, Kind::Thunderlock] {
         let mut empty = wearing(kind);
         empty.ammo = 0;
@@ -83,7 +83,7 @@ fn a_character_kept_before_ammunition_reads_full_and_a_kept_one_keeps_its_share(
     let mut old: serde_json::Value = serde_json::from_str(&character.to_json()).expect("json");
     old.as_object_mut().expect("an object").remove("ammo");
     let read = Character::from_json(&old.to_string()).expect("an old save reads");
-    assert_eq!(read.shots(), 15);
+    assert_eq!(read.shots(), 16);
     old["ammo"] = serde_json::json!(9_000);
     let broken = Character::from_json(&old.to_string()).expect("a broken one is made whole");
     assert_eq!(broken.ammo, AMMO_FULL);

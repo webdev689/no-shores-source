@@ -55,6 +55,10 @@ Shown Claude's drafts of the six quests and of the Hard Breach's Atheric (below)
 
 > "Perfection. Lets do this right and be as detailed as possible. Come back when everything is 100% completed"
 
+Told, once it was built, that Gullwing's last step waits on a storm over the Saltgrass Downs, about one short storm a
+day there, and asked whether that is how rare it should be: "Keep it rare" (the last step waits on the Downs' own
+weather).
+
 ## What it settles
 
 - **Each Atheric has one home, and drops only there.**
@@ -140,7 +144,7 @@ Each is had once a character, as Lanternfall's is.
 | The pieces' names and words: Living Coral ("Still growing. It does not like the air."), Reef Iron ("Keel iron the reef took, and gave back harder."), The Old Boss ("A shield-boss older than the Tithe. Marrow never knew what he carried."), The Keeper's Lens ("Cracked glass from the lightship's lamp. It still finds the light."), The Lightship's Chain ("Three links of the anchor chain. The Lattice never let them rust."), The Drowned Log ("The keeper's last nights, in ink the sea could not lift.") | Short, in the game's voice |
 | The keepers' offers: "A shield that grew. Bring me what it grew from, and I'll set it." (the Armorsmith) and "The lightship keeper's staff, broken in three when the lightship went down. Find the pieces." (the Mage), each taken only by pressing Take | The drafts' words |
 | A kill counts for its killing blow's striker alone; a counter counts once a swing | So a shared kill or a sweep counts once |
-| Errata is drawn in old Vale silver (128, 132, 140) with dark rosewood and eight red crystal shards thinning toward the muzzle; until its layers are rendered on the owner's PC it shows gilded | The decision's look |
+| Errata is drawn in old Vale silver (128, 132, 140) with dark rosewood and eight red crystal shards thinning toward the muzzle, in hand, holstered and in first person | The decision's look |
 | The Atherics tab stands before Weapons in the Compendium | Destiny 2's Collections keep the exotics first |
 | One click takes a copy out, its cost on the card, with no confirm | As Destiny 2's Collections do |
 | A refusal for one never held reads "Never held: find it first."; one sent to the mail reads "Taken out of the Compendium. Its slot and the vault were full." | The game's short words |
@@ -152,7 +156,7 @@ Each is had once a character, as Lanternfall's is.
 | Only the run whose wall gave way goes into its Throat, each of its company once; one let in comes back in on a rejoin while that Throat lasts, and a Throat lost is never entered again by that run. One turned away reads "The wall stands whole: there is no way through it." | "The clock run out, the run fails and the wall stands again next run" |
 | The Throat's clock begins with the first player it lets in; its waves come every 25 s, 2 to 4 by the living players, 7 cells ahead of the foremost, never more than 10 standing, at the week's Elite level; its end is a portal home that pays nothing more | "Foes coming all the while and the clock stopping for nothing" |
 | The Throat's rooms are named the Old Bore, its last the Den | The draft's words |
-| The Old Saltworm stands with the Grey Tithe, so the Warrens' foes never fight it; it lunges and sweeps, as a Miniboss also charges and leaps, and every 15 s burrows 6 m down for 3 s, rising 2 m from its nearest foe; until its art is rendered it is drawn as a plain figure in grey and dun, a Miniboss's size | A worm of the Warrens; the fight reads while its art waits |
+| The Old Saltworm stands with the Grey Tithe, so the Warrens' foes never fight it; it lunges and sweeps, as a Miniboss also charges and leaps, and every 15 s burrows 6 m down for 3 s, rising 2 m from its nearest foe; it is drawn as one ringed tube of dark hide crusted with salt, risen from a mound of salt, its round maw of inward teeth at its head, and where its pictures are missing as a plain figure in grey and dun, a Miniboss's size | A worm of the Warrens, read at a glance; the fight reads where its pictures are missing |
 | Grey Point Light alone gets a timber stair, square flights clockwise round the tower from its north-west corner, never steeper than 0.65, each flight resting on a carriage from its landing and each landing on a post 0.25 m thick in its outer corner, off the way to the door, from a stone arch at its foot to a gallery 8.4 m across with an iron rail 1 m high, open where the stair lands; the light is planned as any lighthouse and made over once the ways round it are laid, so nothing else in the zone moves; the old lighthouse stays as it was | "Climb the stair to the gallery"; nothing hangs in the air |
 | Grey Point's lantern room stands open between eight iron posts; the lamp is a block of the props' own fire 1 m across, from the floor 2.5 m up to the dome, so it shows over the rail from the shore, drawn only while the room lights it | "A lamp nobody lit burns in the light's gallery" |
 | Night at the light is the sky's own night there, by the same clock the page draws; by night the door's leaf stands open, swung out west along the arch's north jamb, by day it is shut and blocks the way; a player in the doorway as it shuts is put out to the nearer side | "By night ... the door at its foot opens" |

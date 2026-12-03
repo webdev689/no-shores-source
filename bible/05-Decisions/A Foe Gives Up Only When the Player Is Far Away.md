@@ -20,3 +20,5 @@ fix the close case only; a foe gives up only when the player is well past its ra
   do not reach. Where close ends is Claude's call: 14 m, the range a foe engages a target it sees.
 - It narrows "off the room's navmesh" in [[Foes Leash to Their Posts and Fall With Their Boss]], and the two rows of
   [[Public Events as Claude Builds Them]] that judged a player by the room's mesh, to a player far from the foe.
+
+Claude's calls for foes that did not answer a blow: [[Foes Answer Every Blow as Claude Fixes It]].

@@ -21,7 +21,7 @@ from behind and from behind), each beside how it reads shrunk into a gear tile, 
 
 - Armour, cloaks and clothes are drawn as the weapons are
   ([[Weapons Are Forged Large for the Weapon Rows and Gear Screens]]): rendered again by the [[Sprite Forge]] alone and
-  larger than the figure's layers, for the gear screens and the item pages ([[Interface]], "Pictures").
+  larger than the figure's layers, for the gear screens and the item pages ([[Menu]], "Pictures").
 - Armour is seen from the front, and so is a cloak, its collar, clasp and lining toward the eye.
 - A pair of gauntlets is both gauntlets side by side.
 - Every armour set's pieces, both cloaks and the clothes the gear wears get large pictures.

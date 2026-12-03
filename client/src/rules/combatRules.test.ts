@@ -31,21 +31,18 @@ const SCRIPT: readonly Phase[] = [
   [40, 0, 0, 0, 0, false, false, false, false, false, false],
   [50, 0, 0, -0.2, 0, false, false, false, true, true, false],
   [1, 0, 0, -0.2, 0, false, false, true, true, true, false],
-  [40, 0, 0, -0.2, 0, false, false, false, false, true, false],
+  [110, 0, 0, -0.2, 0, false, false, false, false, true, false],
   [1, 0, 0, -0.2, 0, false, false, true, false, true, false],
-  [40, 0, 0, -0.2, 0, false, false, false, false, true, false],
+  [110, 0, 0, -0.2, 0, false, false, false, false, true, false],
   [70, -1, 0, -0.2, 0, false, false, false, false, true, true],
 ];
 
 /** A fighter's numbers in the combat crate's order: a player standing at (0, 2) facing south with a sword and shield,
- *  wounded to 60 of 100 health, with all three healing charges. */
+ *  wounded to 60 of 100 health, their Grace whole at 100, with all three healing charges. */
 function startingPlayer(): Float64Array {
   const fighter = new Float64Array(FIGHTER_FLOATS);
   fighter.set([0, 2, 0, 0, 0, 0, Math.PI, 0, 0, 0, 1]);
-  fighter.set(
-    [0, SWORD_AND_SHIELD, 1, 60, 100, 100, 0, 0, 40, 0, 0, Math.PI, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0],
-    BODY_FLOATS,
-  );
+  fighter.set([0, SWORD_AND_SHIELD, 1, 60, 100, 60, 100, 0, 0, Math.PI, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0], BODY_FLOATS);
   fighter[DRINKS_AT] = 3;
   return fighter;
 }
@@ -53,7 +50,7 @@ function startingPlayer(): Float64Array {
 /** A glance at the still foe 3 m north of the player's start. */
 function foeGlance(): Float64Array {
   const glance = new Float64Array(GLANCE_FLOATS);
-  glance.set([0, -3, 0, Math.PI, 0, 0, Math.PI, 1, 2, 1, 70, 70, 100, 0, 35, 0, 0]);
+  glance.set([0, -3, 0, Math.PI, 0, 0, Math.PI, 1, 2, 1, 70, 70, 35, 35, 0, 0]);
   return glance;
 }
 
@@ -98,6 +95,12 @@ test('the scripted fight through WebAssembly moves to the same fingerprint as th
   );
 });
 
+test('the rules start from an instance a page made asynchronously, as from the compiled module', async () => {
+  // Chromium refuses `new WebAssembly.Instance` of a module over 8 MiB on a page's main thread.
+  const rules = startCombatRules(await WebAssembly.instantiate(compiled, {}));
+  assert.equal(rules.armsCode('sword_iron', 'shield_kite_steel', true), SWORD_AND_SHIELD);
+});
+
 test('the arms of a forge layer pair read as the combat crate reads them', () => {
   const rules = startCombatRules(compiled);
   assert.equal(rules.armsCode('sword_iron', 'shield_kite_steel', true), SWORD_AND_SHIELD);
@@ -109,7 +112,10 @@ test('a stroke reaches as far as the combat crate says: a sword’s thrust farth
   const rules = startCombatRules(compiled);
   assert.ok(Math.abs(rules.strokeReach(SWORD_AND_SHIELD, 6, false) - (1.8 + 0.5 + 0.35)) < 1e-12);
   assert.ok(Math.abs(rules.strokeReach(SWORD_AND_SHIELD, 3, false) - (1.8 - 0.1 + 0.35)) < 1e-12);
-  assert.ok(Math.abs(rules.strokeReach(SWORD_AND_SHIELD, 6, true) - (1.8 * 1.1 + 0.5 + 0.35)) < 1e-12, 'a player’s');
+  assert.ok(
+    Math.abs(rules.strokeReach(SWORD_AND_SHIELD, 6, true) - (2.3 + 0.5 + 0.35)) < 1e-12,
+    'a player’s Sword & Shield: its High reach',
+  );
   assert.equal(rules.strokeReach(SWORD_AND_SHIELD, 0, true), 0, 'no stroke');
   const degrees = (stroke: number) => Math.round((rules.strokeArc(stroke) * 180) / Math.PI);
   assert.deepEqual(
@@ -128,9 +134,13 @@ test('the parry window a press opens is the combat crate’s: a quarter of a sec
 test("an item's fight numbers come from the room's stats; none for no kind, unknown traits counting nothing", () => {
   const rules = startCombatRules(compiled);
   const sword = rules.itemStats(2, []);
-  assert.equal(sword.length, 15, "the room's stats, as the page reads them");
+  assert.equal(sword.length, 18, "the room's stats, as the page reads them");
   assert.equal(sword[0], 1, 'a sword fights as a Melee loadout');
-  assert.ok((rules.itemStats(2, ['light_grip'])[6] ?? 0) < (sword[6] ?? 0), 'Light Grip: a swing costs less');
+  assert.deepEqual(
+    [sword[6], rules.itemStats(2, ['light_grip'])[6]],
+    [0, 3],
+    'Light Grip: a blow landed mends 3 Grace',
+  );
   assert.deepEqual([...rules.itemStats(2, ['no_such_trait', ''])], [...sword], 'an unknown trait counts nothing');
   assert.equal(rules.itemStats(0, []).length, 0);
   assert.equal(rules.itemStats(99, []).length, 0);

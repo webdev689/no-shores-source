@@ -2,8 +2,9 @@ import type { Gpu } from '../gpu.ts';
 import type { CityTables } from '../city/cityBuild.ts';
 import { standIn } from '../standIns.ts';
 import { CityView } from '../city/cityView.ts';
-import { loadModules } from '../city/modules.ts';
+import { loadModules, loadModulesFirst, modulesStood } from '../city/modules.ts';
 import { type CityClimate, cityClimate } from '../city/plan.ts';
+import { NEAR_M } from '../city/tiers.ts';
 import { townGround } from '../city/townGround.ts';
 import { layoutFollower, type NodeLayout } from '../layout/layouts.ts';
 import { planOfLayouts, plantedOf } from '../layout/layoutPlan.ts';
@@ -43,6 +44,10 @@ export interface LandDrawers {
   release(): void;
 }
 
+/** How many times a port city's tier distances the layouts' city changes tiers at: its props and buildings stand
+ *  whole to 1.4 km, not a city's `NEAR_M`, as a patrol zone's few pieces stand far apart across open land, where a
+ *  hulk or a ruin fading in at 600 m is seen to. */
+const LAYOUT_TIER_SCALE = 1400 / NEAR_M;
 /** How far round the eye layouts are drawn, metres, and how far the eye moves before they are gathered again. */
 const LAYOUT_REACH_M = 4000;
 const LAYOUT_REGATHER_M = 1500;
@@ -68,11 +73,14 @@ function layoutDrawer(
   planted: (tileX: number, tileY: number) => readonly Planted[];
   release(): void;
 } {
-  const view = new CityView(gpu);
+  const view = new CityView(gpu, undefined, LAYOUT_TIER_SCALE);
   const breaks = new PatrolBreakablesView(gpu, ground);
   let [tables, coming] = [null as CityTables | null, true];
   let planted = plantedOf([], TILE_M);
   void assets.then((loaded) => (tables = loaded?.tables ?? null)).finally(() => (coming = false));
+  // The last city asked for, by its count, and whether its modules' meshes are still coming: a city is begun only
+  // once the modules it stands have come (or failed), and only the latest asked.
+  let [asked, fetching, released] = [0, false, false];
   const follow = layoutFollower(layouts, LAYOUT_REACH_M, LAYOUT_REGATHER_M, painted, (near) => {
     const plan = planOfLayouts(near, true);
     if (tables) breaks.set(near, tables, climate);
@@ -81,8 +89,19 @@ function layoutDrawer(
       planted = plantedOf(near, TILE_M);
       rebuilt();
     };
-    if (plan && tables) view.beginCity(plan, climate, tables, whole);
-    else {
+    const built = tables;
+    const asking = ++asked;
+    if (plan && built) {
+      fetching = true;
+      loadModulesFirst(modulesStood(plan.works))
+        .then(() => {
+          if (asking !== asked || released) return;
+          fetching = false;
+          view.beginCity(plan, climate, built, whole);
+        })
+        .catch((error: unknown) => console.error("the layouts' city could not be built:", error));
+    } else {
+      fetching = false;
       view.clear();
       whole();
     }
@@ -96,8 +115,9 @@ function layoutDrawer(
         follow([shot.eye[0], shot.eye[1]], tables !== null);
         view.prepare();
         breaks.prepare(shot);
-        // Its tables still coming, or the city of the layouts near the eye still being built: not drawn yet.
-        if (coming || view.underWay) standIn('city');
+        // Its tables or its modules still coming, or the city of the layouts near the eye still being built: not
+        // drawn yet.
+        if (coming || fetching || view.underWay) standIn('city');
       },
       castInto: (pass, fromEye, shot, time, shadow) => {
         view.castInto(pass, fromEye, shot, time, shadow);
@@ -109,18 +129,21 @@ function layoutDrawer(
       },
     },
     release: () => {
+      released = true;
       view.clear();
       breaks.clear();
     },
   };
 }
 
-/** Reads the town's plans (whose ids the city's and the layouts' buildings name) and the forged props once, and the
- *  modules' meshes, or null where the pages do not serve them. */
+/** Reads the town's plans (whose ids the city's and the layouts' buildings name) and the forged props once, or null
+ *  where the pages do not serve them, and begins fetching the modules' meshes: each city waits for its own modules
+ *  alone (`loadModulesFirst`). */
 export async function loadCityAssets(base: string): Promise<CityAssets | null> {
   const read = (path: string) => worldText(base, path);
   try {
-    const [buildings, props] = await Promise.all([read('town/plans.json'), read('forged/props.json'), loadModules()]);
+    void loadModules();
+    const [buildings, props] = await Promise.all([read('town/plans.json'), read('forged/props.json')]);
     return { tables: { buildings: JSON.parse(buildings), props: JSON.parse(props) } as CityTables };
   } catch (error) {
     console.error('the city cannot be drawn:', error);
@@ -151,9 +174,10 @@ export function landDrawers(
   const climate = cityClimate(biome ?? undefined, landmass.view.snowM ?? DEFAULT_SNOW_M);
   if (plan && city) {
     assets
-      .then((loaded) => {
+      .then(async (loaded) => {
         if (!loaded) return void (cityStands = true);
-        // A landmass let go while its tables came is drawn no more: its city is never built.
+        await loadModulesFirst(modulesStood([...plan.landmark, ...plan.works, ...plan.social.solids]));
+        // A landmass let go while its tables or modules came is drawn no more: its city is never built.
         if (released) return;
         // The nature already scattered knew only the pads; once the city stands, it is scattered again round the
         // city's solids and ways too.

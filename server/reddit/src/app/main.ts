@@ -9,10 +9,10 @@ import { context, createServer, getServerPort, scheduler, settings } from '@devv
 
 import { developerReplied, markState, postCrewCall, postNews, strikeItem, topModerator } from '../actions.ts';
 import type { Answer } from '../actions.ts';
-import { claimSetup, releaseSetup, runLayout, setupRunning } from '../layout/build.ts';
+import { releaseSetup, runLayout } from '../layout/build.ts';
 import type { State } from '../law/words.ts';
 import { STATES } from '../law/words.ts';
-import { setupStep } from '../setup.ts';
+import { setupStep, startSetup } from '../setup.ts';
 import { DevvitReddit } from './devvitPort.ts';
 import { sendJson } from './send.ts';
 import { announcementForm, patchNotesForm, setupForm, stateForm, strikeForm } from './forms.ts';
@@ -42,26 +42,16 @@ async function setupMenu(): Promise<UiResponse> {
   return { showForm: { name: 'setupForm', form: setupForm(context.subredditName, plan.lines) } };
 }
 
-/** Build starts the setup's chain of steps in the background, and the moderator is told where its result will come. */
+/** Build makes the setup's first part at once and asks for the rest in the background; the moderator is told which. */
 async function setupBuild(): Promise<UiResponse> {
   const port = new DevvitReddit();
   if (!(await topModerator(port, context.username))) return { showToast: 'Only the top moderator sets it up.' };
   const now = Date.now();
-  if (await setupRunning(port, now)) {
-    return {
-      showToast: 'A setup is running already. Its Modmail message comes when it is done; if none comes, run it again.',
-    };
-  }
   // the time and a random tail, so two presses in one moment are two chains and the second is turned away
   const chain = `${now.toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-  await claimSetup(port, chain, now);
-  try {
-    await runSetupStep({ chain, step: 1 }, new Date());
-  } catch (error) {
-    await releaseSetup(port);
-    throw error;
-  }
-  return { showToast: 'Building. It takes a minute or two; a Modmail message brings the checklist when it is done.' };
+  const ask = { subreddit: context.subredditName, chain, now, clock: () => Date.now() };
+  const said = await startSetup(port, port, ask, (step) => runSetupStep({ chain, step }, new Date(Date.now() + 5000)));
+  return { showToast: said };
 }
 
 async function runSetupStep(data: { chain: string; step: number }, runAt: Date): Promise<void> {
@@ -80,7 +70,7 @@ async function setupStepRoute(body: JsonObject): Promise<JsonObject> {
   };
   try {
     await setupStep(port, port, ask, () =>
-      runSetupStep({ chain: data.chain, step: data.step + 1 }, new Date(Date.now() + 1000)),
+      runSetupStep({ chain: data.chain, step: data.step + 1 }, new Date(Date.now() + 5000)),
     );
   } catch (error) {
     console.error('No Shores: a setup step failed', error);

@@ -162,7 +162,7 @@ launcher stands, which it otherwise throws away until the game's own frames begi
 
 ### Settings' App part
 
-In the app, Settings' Graphics tab ([[Interface]], "Settings") adds an App part (`desktopSettings.ts`): the graphics
+In the app, Settings' Graphics tab ([[Menu]], "Settings") adds an App part (`desktopSettings.ts`): the graphics
 API where there is a choice (Windows), what the app draws with and on which card, a choice whose every way failed on
 this card, what a restart would bring, the version, and the update, with Restart now, Download, or both. The launcher
 shows the same.
@@ -205,6 +205,9 @@ merge of the game alone releases nothing: the app plays the game the site serves
    the only code loaded; on a Mac the app is then signed ad hoc again, as setting them breaks the signature it had.
 3. Only when every installer is there (`release/publish.ts`) are they put on R2 under `desktop/`, then `latest.json`,
    then the feeds, so no copy reads a feed that names a file not yet there.
+4. For now no Mac is packed: the release is Windows and Linux alone, and given the Mac's version as its feed
+   `latest-mac.yml` names it, `latest.json` keeps the Mac's names that never move on that version's installers, and the
+   Mac's feed is left as it was ([[The Desktop App Releases Without the Mac for Now]]).
 
 `site/worker.ts` answers `noshores.online/download/` from there ([[Website]]): a release's files by name, kept for
 good, each read in one range at a time; the feeds read afresh; and `windows`, `mac-arm64`, `mac-x64`,
@@ -245,7 +248,7 @@ on the game's own build, on SwiftShader, until its log says the game's adapter c
   Chromium drawing on Vulkan itself; for that last way, an open Electron report has one AMD card crash when an app
   draws to offscreen windows, which the game does not.
 - **The AppImage may not start on Ubuntu 23.10 and later**, which keep an app from making the sandbox Chromium needs
-  unless an AppArmor profile allows it. The Debian package installs that profile; an AppImage cannot (unchecked on a
-  real Ubuntu). Its player is better served by the Debian package.
+  unless an AppArmor profile allows it. The Debian package installs that profile; an AppImage cannot. Its player is
+  better served by the Debian package.
 - **WebGPU's developer features are on for every page in the window**, Discord's sign-in pages too: they give the
   watch the backend, card type and driver it judges a launch by, and give a page timers finer than a browser's.

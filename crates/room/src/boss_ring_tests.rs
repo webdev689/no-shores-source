@@ -78,7 +78,7 @@ fn send(room: &mut Room, player: PlayerId, input: Input) {
 fn provoke(room: &mut Room, player: PlayerId, struck: bool) {
     let boss = boss_of(room);
     if struck {
-        let seen = ::foes::Seen::Struck { by: player, verdict: combat::Verdict::Hit { damage: 1.0, poise: 0.0 } };
+        let seen = ::foes::Seen::Struck { by: player, verdict: combat::Verdict::Hit { damage: 1.0, grace: 0.0 } };
         ::foes::notice(&mut room.foes.get_mut(&boss).unwrap().brain, boss, &seen, room.clock);
     }
     for _ in 0..900 {
@@ -238,7 +238,9 @@ fn no_spell_leap_burst_or_heal_reaches_across_a_standing_ring() {
     let from_outside = [middle[0] + RADIUS_M + 3.0, middle[1], z];
     let boss = boss_of(&room);
     assert!(!room.foes_near(from_outside, 60.0, 20.0).contains(&boss), "a burst outside takes no foe inside");
-    assert_eq!(room.nearest_foe(from_outside, 60.0), None, "a seeking spell outside seeks none inside");
+    let toward_boss = room.foes[&boss].fighter.chest();
+    let seeks = room.sought_along(from_outside, toward_boss, 60.0, 60.0);
+    assert_eq!(seeks, None, "a seeking spell outside seeks none inside");
     let from_inside = [middle[0], middle[1], z];
     assert!(room.foes_near(from_inside, 60.0, 20.0).contains(&boss), "one inside takes the boss");
     let healed = room.players_near(from_inside, 60.0);

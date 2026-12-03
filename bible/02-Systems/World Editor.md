@@ -34,6 +34,8 @@ code:
   - client/src/terrain/landTexts.ts#loadLandTexts
   - client/src/terrain/terrainView.ts#TerrainView
   - client/src/terrain/clipmap.ts#ringDraws
+  - client/src/terrain/clipmap.ts#morphOf
+  - client/src/editor/closeUp.ts#latticeCorner
   - vite.config.ts#worldFiles
   - .github/workflows/ci.yml
   - .github/workflows/pages.yml
@@ -113,24 +115,26 @@ The 3D view draws the [[Water]] over the land, under a sky with clouds, and so d
 
 The 3D view draws the land as rings of mesh round the camera, each twice as coarse as the one inside it, from a
 quarter metre a step near a walker. They are snapped to the world, so the land never slides as the camera moves, and
-each ring's edge eases onto the next ring's grid. Every ring's vertices lie on one lattice, so a vertex two rings
-share is the same point to the bit and they meet without a crack. Each pixel reads the ground under it along the
-same Catmull-Rom splines the land crate uses, for its light, its colour and the water's edge; the mesh only places
-it. Near water the mesh lies a little under the ground, so a coarse triangle never hides the water, and the coast
-reaches the sea's level on its painted line. Every pixel is sampled four times. Only what the view may see is drawn
-(`ringDraws`): each ring's 96 x 96 quads lie in 32 sectors by their bearing from its middle, the quads every coarser
-ring leaves to the finer one (47 x 47 of them) last, and a ring draws the sectors whose box, its quads' a quad further
-back where a vertex slides onto the coarser grid, from the lowest ground read to the highest (30% of their span and
-10 m more either way), reaches inside the view's planes. Rings drawing the same quads join in one instanced draw; a
-frame takes from about a tenth to a half of the 829,440 vertices the whole rings would, as the view and the land's
-heights allow. The 2D map reads the land along the
+each ring's edge eases onto the next ring's grid by each vertex's distance from the eye itself, not from its ring's
+middle, which jumps two quads at a time, so the land eases as smoothly as the eye moves (`morphOf`). Every ring's
+vertices lie on one lattice, so a vertex two rings share is the same point to the bit and they meet without a crack.
+Each pixel reads the ground under it along the same Catmull-Rom splines the land crate uses, for its light, its
+colour and the water's edge; the mesh only places it. Near water the mesh lies a little under the ground, so a coarse
+triangle never hides the water, and the coast reaches the sea's level on its painted line. Every pixel is sampled four
+times. Only what the view may see is drawn (`ringDraws`): each ring's 96 x 96 quads lie in 32 sectors by their bearing
+from its middle, the quads every coarser ring leaves to the finer one (47 x 47 of them) last, and a ring draws the
+sectors whose box, its quads' a quad further back where a vertex slides onto the coarser grid, from the lowest ground
+read to the highest (30% of their span and 10 m more either way), reaches inside the view's planes. Rings drawing the
+same quads join in one instanced draw; a frame takes from about a tenth to a half of the 829,440 vertices the whole
+rings would, as the view and the land's heights allow. The 2D map reads the land along the
 same splines and softens every edge across a pixel.
 
 Closer than 8 km, the 3D view shows the exact ground the game uses round the camera's target: a 2 km square sampled
 every 4 m, with river channels at their width and depth and water at its level, road beds, levelled towns, ports
 and the coast. Its spline is held between the four samples round each point, so a city's pads (a terrace, a plaza)
 stand level to their edges, with no ridge where the cubic would overshoot their step. It eases into the 1 km land
-over its outer 96 m. It is sampled again once the target moves 400 m,
+over its outer 96 m. It is sampled again once the target moves 400 m, on whole 4 m steps of the world, so the
+ground the two squares share is read at the same points and drawn the same (`latticeCorner`),
 and after every stroke, place change, undo or redo; the land's worker samples it and works out the breakers over it,
 so the page never waits.
 Except while walking, a 1.8 m figure stands at the target with a scale bar beside it.

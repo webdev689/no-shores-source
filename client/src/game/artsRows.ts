@@ -4,6 +4,7 @@
 // and the fragments set written out under the slots; and while its road's fragment choice waits, the fragments not
 // owned to choose from. A slot the room has just set flares. The screen's look in the worn Art's element is here too.
 
+import { PHONE } from '../player/phone.ts';
 import { earnedOf } from '../network/artMessages.ts';
 import { motionReduced } from '../plus/kit.ts';
 import { earnedOn } from '../player/factionNames.ts';
@@ -49,14 +50,14 @@ import { chime, play } from './uiSounds.ts';
 
 /** What the footer says the screen's presses and keys do. */
 export const ARTS_HINTS: readonly Hint[] = [
-  ['Click', 'Wear an Art or set a fragment'],
+  ['Click', 'Wear an Art or set a core'],
   ['Arrows', 'Move'],
   ['Enter', 'Choose'],
   ['Esc', 'Back'],
 ];
 /** What a card's foot says its tile's press does. */
 const CHANGE: readonly Hint[] = [['Click', 'Change it']];
-const CHOOSE: readonly Hint[] = [['Click', 'Choose a fragment']];
+const CHOOSE: readonly Hint[] = [['Click', 'Choose a core']];
 const SET: readonly Hint[] = [['Click', 'Set it here']];
 const TAKE: readonly Hint[] = [['Click', 'Choose it']];
 /** A cell's tile and its picture, a slot's on a short screen and elsewhere, in pixels. */
@@ -179,7 +180,7 @@ function heading(said: string, look: ArtLook, width: number | 'grow'): Node {
             width: 2,
             height: 5,
             fill: `rgba(${look.tone.rgb},0.9)`,
-            float: { to: 'parent', anchor: [1, 0], at: [1, 0], y: -2 },
+            float: { to: 'parent', clipped: true, anchor: [1, 0], at: [1, 0], y: -2 },
           },
         ],
       },
@@ -264,10 +265,11 @@ function spellTile(context: MenuContext, art: Art, spell: Spell, look: ArtLook):
           float: { to: 'parent', clipped: true, x: -2, y: -2 },
           outline: { width: 2, colour: `rgba(${look.tone.rgb},${0.25 + 0.35 * swelling})` },
         },
-        {
+        // A phone casts by its drawn buttons, so no key stands under the tile there (`hudKeys`).
+        !(PHONE.on && key === '') && {
           ...keycap(key, look.text),
           ...(face ? { children: [face] } : {}),
-          float: { to: 'parent', anchor: [0.5, 0], at: [0.5, 1], y: look.wide ? -14 : -11 },
+          float: { to: 'parent', clipped: true, anchor: [0.5, 0], at: [0.5, 1], y: look.wide ? -14 : -11 },
         },
         ui.focused(id) && ui.keyFocused && focusRing(size, size),
       ],
@@ -528,10 +530,7 @@ function choiceRow(context: MenuContext, art: Art, look: ArtLook, state: ArtsSta
     direction: 'column',
     opacity: rise,
     offset: [0, Math.round(8 * (1 - rise))],
-    children: [
-      heading(`Choose a fragment · ${waiting} waiting`, look, 'grow'),
-      { gap: 11, wrap: true, children: tiles },
-    ],
+    children: [heading(`Choose a core · ${waiting} waiting`, look, 'grow'), { gap: 11, wrap: true, children: tiles }],
   };
 }
 

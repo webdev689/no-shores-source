@@ -6,7 +6,17 @@ import { allOf } from './nodes.test.ts';
 import { foeDebuffs, ownBuffs, StatusClock, StatusRow, statusNode, statusPixels, statusWords } from './statusIcons.ts';
 import { Vitals } from './vitals.ts';
 
-const none: Statuses = { crit: 0, expose: 0, charge: 0, haste: 0, linked: 0, veiled: 0, chargeImmune: 0 };
+const none: Statuses = {
+  crit: 0,
+  expose: 0,
+  charge: 0,
+  haste: 0,
+  linked: 0,
+  veiled: 0,
+  tempest: 0,
+  lashes: 0,
+  chargeImmune: 0,
+};
 const view: FighterView = {
   x: 0,
   y: 0,
@@ -19,9 +29,8 @@ const view: FighterView = {
   arms: 0,
   health: 100,
   healthMax: 100,
-  stamina: 100,
-  poise: 0,
-  poiseMax: 40,
+  grace: 100,
+  graceMax: 100,
   target: null,
   action: { kind: 'idle' },
 };
@@ -126,10 +135,10 @@ test('a foe’s plate shows its debuffs beside its bar', () => {
 test('the vitals show the player’s buffs under their bars, and never rest while a buff holds', () => {
   const vitals = new Vitals();
   const hasted = { ...view, statuses: { ...none, haste: 360 } };
-  for (let frame = 0; frame < 12; frame++) vitals.update(hasted, 0.5, false, false);
+  for (let frame = 0; frame < 12; frame++) vitals.update(hasted, 0.5, false);
   assert.equal(vitals.resting, false, 'awake while Hasted');
   assert.ok(allOf(vitals.node()).some((node) => node.label?.startsWith('Hasted')));
-  for (let frame = 0; frame < 12; frame++) vitals.update({ ...view, statuses: none }, 0.5, false, false);
+  for (let frame = 0; frame < 12; frame++) vitals.update({ ...view, statuses: none }, 0.5, false);
   assert.equal(vitals.resting, true, 'at rest once it ends');
 });
 
@@ -141,4 +150,28 @@ test('past 1440p an icon’s line stands at twice its size with the rest of the 
     return laid ? laid.height : undefined;
   };
   assert.deepEqual([heightOf(1), heightOf(2)], [2, 4]);
+});
+
+test('the Anima holding the player stands first in their buff row, with its own glyph and words', () => {
+  const held = { ...none, tempest: 300, haste: 60 };
+  assert.deepEqual(
+    ownBuffs(held).map((buff) => buff.name),
+    ['tempest', 'haste'],
+  );
+  assert.equal(statusWords({ name: 'lashes', left: 120, faded: false }), 'Shadow Lashes, 2 s left');
+  for (const name of ['tempest', 'lashes'] as const) assert.ok(statusPixels(name).some((value) => value > 0));
+  assert.ok(STATUSES.includes('tempest') && STATUSES.includes('lashes'));
+});
+
+test("over an Anima's last 2 s its glyph in the buff row pulses; another status's never does", () => {
+  const opacities = (name: 'lashes' | 'haste', from: number) =>
+    new Set(
+      Array.from(
+        { length: 30 },
+        (unused, tick) => statusNode({ name, left: from - tick, faded: false }, 1, 24).opacity,
+      ),
+    );
+  assert.deepEqual(opacities('lashes', 400), new Set([undefined]), 'steady with time to spare');
+  assert.ok(opacities('lashes', 110).size > 1, 'pulsing at its end');
+  assert.deepEqual(opacities('haste', 110), new Set([undefined]), 'Haste ends unmarked');
 });

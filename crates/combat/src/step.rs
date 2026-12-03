@@ -1,18 +1,18 @@
-//! One tick of a fighter by its own hand: its stamina and poise resting, its statuses running down (a Charge holding it
+//! One tick of a fighter by its own hand: its Grace mending, its statuses running down (a Charge holding it
 //! still), what it is doing carried on or ended, a new swing, guard, dodge, shot or telegraphed blow begun, its body
 //! moved by the movement rules as that allows (faster Hasted), and its aim turned. What it does to others is the
 //! host's: a blow that lands now is said, and the host judges it.
 
-use crate::arms::{Ranged, weapon};
+use crate::anima;
 use crate::fighter::{Action, Attack, CombatInput, Fighter, Held, Intent, Kept, Swing};
 use crate::shapes::Telegraph;
-use crate::shots::{BRACE_GAP, DRAW_FULL, Shot, aimed_power, by_foe, loose, player_power, shot_numbers, toward};
-use crate::sight::{apart, bearing, off, turned, wrap};
+use crate::shots::{Shot, loose, player_power, toward};
+use crate::sight::{bearing, off, turned, wrap};
 use crate::strike::reach_of;
 use crate::tuning::{
-    AIM_TURN, ATTACK_PACE, BODY_RADIUS, DODGE_ATTACK, DODGE_LIFT, DODGE_SPEED, DODGE_TICKS, FLINCH, FLINCH_DODGE,
-    GUARD_PACE, GUARD_TURN, LOCK_ARC, PARRY_PLAYS, PARRY_RUSHED, POISE_REST, PRESS_KEPT, STAMINA, STAMINA_GUARDING,
-    STAMINA_PER_TICK, STAMINA_REST, STEER_REACH, parry_window,
+    AIM_TURN, ATTACK_PACE, DODGE_ATTACK, DODGE_LIFT, DODGE_SPEED, DODGE_TICKS, FLINCH, FLINCH_DODGE, GRACE_GUARDING,
+    GRACE_HURT, GRACE_MEND, GRACE_REST, GUARD_PACE, GUARD_TURN, LOCK_ARC, PARRY_PLAYS, PARRY_RUSHED, PRESS_KEPT,
+    STEER_REACH, parry_window,
 };
 use core::f64::consts::FRAC_PI_2;
 use movement::blocks::{ground_at, room_at};
@@ -153,20 +153,22 @@ fn kept(fighter: &Fighter, input: &CombatInput, now: Held) -> Kept {
     kept
 }
 
-/// Stamina comes back once it has rested, slower behind a guard; poise drains once nothing has filled it for a
-/// while; the windows a fight opened run down.
+/// Grace stands whole as a fell's stagger runs out, and otherwise mends once nothing has worn it for a while: half
+/// again faster behind a raised guard, slower as health falls, as its gear trims; the windows a fight opened run down.
 fn rest(next: &mut Fighter) {
-    if next.stamina_rest >= STAMINA_REST {
-        let share = if matches!(next.action, Action::Guard { .. }) { STAMINA_GUARDING } else { 1.0 };
-        let low = if next.health < next.health_max / 2.0 { next.trim.regen_low } else { 1.0 };
-        next.stamina = (next.stamina + STAMINA_PER_TICK * share * next.trim.regen * low).min(STAMINA);
+    if matches!(next.action, Action::Staggered { left: 0..=1, cause: crate::fighter::Cause::Felled }) {
+        next.grace = next.grace_max;
     }
-    next.stamina_rest = next.stamina_rest.saturating_add(1);
-    if next.poise_rest >= POISE_REST {
-        next.poise = (next.poise - next.poise_max / 4.0 * TICK_SECONDS).max(0.0);
+    if next.grace_rest >= GRACE_REST && !next.felled() {
+        let guarding = if matches!(next.action, Action::Guard { .. }) { GRACE_GUARDING } else { 1.0 };
+        let health = if next.health_max > 0.0 { (next.health / next.health_max).clamp(0.0, 1.0) } else { 1.0 };
+        let hurt = GRACE_HURT + (1.0 - GRACE_HURT) * health;
+        let low = if next.health < next.health_max / 2.0 { next.trim.mend_low } else { 1.0 };
+        let mended = GRACE_MEND * next.grace_max * TICK_SECONDS * guarding * hurt * next.trim.mend * low;
+        next.grace = (next.grace + mended).min(next.grace_max);
     }
-    next.poise_rest = next.poise_rest.saturating_add(1);
-    next.poise_immune = next.poise_immune.saturating_sub(1);
+    next.grace_rest = next.grace_rest.saturating_add(1);
+    next.grace_immune = next.grace_immune.saturating_sub(1);
     next.counter = next.counter.saturating_sub(1);
     next.punished = next.punished.saturating_sub(1);
     next.riposte = next.riposte.and_then(|(foe, left)| (left > 1).then_some((foe, left - 1)));
@@ -195,14 +197,9 @@ fn reeled(action: Action) -> Option<Action> {
     })
 }
 
-fn spend(next: &mut Fighter, stamina: f64) {
-    next.stamina = (next.stamina - stamina).max(0.0);
-    next.stamina_rest = 0;
-}
-
 /// Whether a fighter can raise a guard: never with a bow, a crossbow or a gun in hand.
 fn guards(fighter: &Fighter) -> bool {
-    fighter.arms.ranged.is_none() && hands_free(fighter)
+    fighter.arms.ranged.is_none() && hands_free(fighter) && !anima::holds_hands(fighter)
 }
 
 /// Whether the hands are free to fight: on foot or in the air, never holding a wall or a lip or going over one.
@@ -219,6 +216,16 @@ fn act<B: Near + ?Sized>(
     pulled: bool,
 ) -> Option<Happening> {
     let input = &intent.combat;
+    // An Anima taking hold takes the hands: a guard, its parry or a draw in them ends at once, and aloft a weapon's
+    // swing too, its blow never landing; under the Lashes a swing lands as a crack (`anima.rs`).
+    let ends = match next.action {
+        Action::Guard { .. } | Action::Parry { .. } | Action::Draw { .. } => anima::holds_hands(next),
+        Action::Attack(_) => anima::aloft(next),
+        _ => false,
+    };
+    if ends {
+        next.action = Action::Idle;
+    }
     if dodge_leaves(&next.action) && next.kept.dodge > 0 && can_dodge(next, intent.controls, around) {
         return Some(dodge(next, intent.controls, around));
     }
@@ -291,7 +298,7 @@ fn act<B: Near + ?Sized>(
             None
         }
         Action::Telegraph(telegraph) => wind_up(next, telegraph, around),
-        Action::Draw { elapsed } => draw(next, elapsed, intent, pulled),
+        Action::Draw { elapsed } => crate::draw::draw(next, elapsed, intent, pulled),
         Action::Drink { elapsed } => crate::drink::drink(next, elapsed, intent.controls),
         // Dead, or reeling (run on above).
         _ => None,
@@ -334,13 +341,17 @@ fn begin<B: Near + ?Sized>(next: &mut Fighter, intent: &Intent, around: &Surroun
         crate::drink::begin_drink(next);
         return None;
     }
+    // Held by an Anima: aloft, the hands cast and begin nothing; holding the lashes, they only crack (`anima.rs`).
+    if anima::holds_hands(next) {
+        return swing(next, intent);
+    }
     if let Some(order) = input.telegraph.filter(|_| !next.is_player()) {
         let body = next.body;
         next.action = Action::Telegraph(Telegraph::begin(&order, [body.x, body.y, body.z]));
         next.aim = order.bearing;
         return None;
     }
-    // A kept click that cannot swing yet (no stamina, a swap) leaves a guard free to rise.
+    // A kept click that cannot swing yet (in a swap, riding off the ground) leaves a guard free to rise.
     if next.kept.attack > 0 && can_swing(next, intent) {
         return swing(next, intent);
     }
@@ -354,7 +365,7 @@ fn begin<B: Near + ?Sized>(next: &mut Fighter, intent: &Intent, around: &Surroun
     }
     // The trigger shoots at once, at the soft lock's target if it holds one the look is toward (turned away from it,
     // the shot flies along the look, as a swing turns only after a target within the lock's arc); the swing's button
-    // swings a ranged holder's fists.
+    // swings a ranged holder's fists: a foe's or a companion's, for a player's room asks no swing of bare hands.
     let trigger = input.shoot || next.kept.shoot > 0;
     if let Some(ranged) = next.arms.ranged.filter(|_| trigger && next.swap == 0 && next.loaded() && hands_free(next)) {
         let (chest, yaw) = (next.chest(), intent.controls.yaw);
@@ -362,7 +373,7 @@ fn begin<B: Near + ?Sized>(next: &mut Fighter, intent: &Intent, around: &Surroun
         let (heading, pitch) =
             around.target_at.filter(ahead).map_or((yaw, input.pitch), |target| toward(ranged, chest, target));
         let power = if next.is_player() { player_power(ranged) } else { 1.0 };
-        return Some(shoot(next, loose(0, ranged, chest, heading, pitch, power)));
+        return Some(crate::draw::shoot(next, loose(0, ranged, chest, heading, pitch, power)));
     }
     swing(next, intent)
 }
@@ -376,7 +387,7 @@ fn raise_guard(next: &mut Fighter) -> Happening {
 }
 
 /// A swing begun with the stroke held, or the one a kept press was made with: a riposte at the foe it parried, a
-/// counter a perfect dodge earned, or a plain one. None without stamina, riding off the ground, or in a swap.
+/// counter a perfect dodge earned, or a plain one. None riding off the ground, or in a swap.
 fn swing(next: &mut Fighter, intent: &Intent) -> Option<Happening> {
     if !can_swing(next, intent) {
         return None;
@@ -391,8 +402,7 @@ fn swing(next: &mut Fighter, intent: &Intent) -> Option<Happening> {
     } else {
         Swing::Plain
     };
-    let left_hand = next.arms.off_hand == crate::arms::OffHand::Weapon && next.blows % 2 == 1;
-    spend(next, weapon(next.arms.melee).stamina * next.trim.swing_stamina);
+    let left_hand = anima::takes_turns(next) && next.blows % 2 == 1;
     next.blows = next.blows.wrapping_add(1);
     next.kept.attack = 0;
     next.kept.stroke = None;
@@ -401,17 +411,16 @@ fn swing(next: &mut Fighter, intent: &Intent) -> Option<Happening> {
     Some(Happening::Swung(attack))
 }
 
-/// Whether a swing could start now: a stroke held or kept, stamina left, the hands free, footed when riding, and no
-/// swap under way.
+/// Whether a swing could start now: a stroke held or kept, the hands free, footed when riding, and no swap under way.
 fn can_swing(next: &Fighter, intent: &Intent) -> bool {
     let stroke = intent.combat.attack.is_some() || (next.kept.attack > 0 && next.kept.stroke.is_some());
     let riding_aloft = intent.controls.mounted && next.body.mode != Mode::Ground;
-    stroke && next.stamina > 0.0 && hands_free(next) && !riding_aloft && next.swap == 0
+    stroke && hands_free(next) && !riding_aloft && next.swap == 0 && !anima::aloft(next)
 }
 
 fn can_dodge<B: Near + ?Sized>(next: &Fighter, controls: Controls, around: &Surroundings<'_, B>) -> bool {
     let footed = next.body.mode == Mode::Ground || touching_down(&next.body, around);
-    footed && !controls.mounted && next.stamina > 0.0
+    footed && !controls.mounted && !anima::aloft(next)
 }
 
 /// The dodge's hop: the way the controls point (straight back with none), fast and low, facing the lock's target if
@@ -426,7 +435,6 @@ fn dodge<B: Near + ?Sized>(next: &mut Fighter, controls: Controls, around: &Surr
     let body = next.body;
     let facing =
         around.target_at.map_or_else(|| bearing([0.0, 0.0], toward), |at| bearing([body.x, body.y], [at[0], at[1]]));
-    spend(next, next.dodge_stamina());
     next.body = Body {
         mode: Mode::Air,
         vx: toward[0] * DODGE_SPEED,
@@ -479,52 +487,6 @@ fn wind_up<B: Near + ?Sized>(
     None
 }
 
-/// The bearing an aimed shot flies along: at the aim's mark, or along the look without one or with one inside the
-/// fighter's own round across the ground (straight below or above, it has no bearing of its own).
-fn aimed_bearing(next: &Fighter, intent: &Intent) -> f64 {
-    let at = [next.body.x, next.body.y];
-    let mark = intent.combat.mark.map(|mark| [mark[0], mark[1]]).filter(|mark| apart(at, *mark) >= BODY_RADIUS);
-    mark.map_or(intent.controls.yaw, |mark| bearing(at, mark))
-}
-
-/// A ranged weapon held up to aim while the aim is held, a bow charging: a pull of the trigger fires the aimed shot
-/// onto the aim's mark (an arrow laid high enough for its fall) or along the look, at the power its aiming has
-/// reached (a foe's at a quick shot's); letting the aim go lowers it unfired.
-fn draw(next: &mut Fighter, elapsed: u32, intent: &Intent, pulled: bool) -> Option<Happening> {
-    let input = &intent.combat;
-    let Some(ranged) = next.arms.ranged.filter(|_| input.aim) else {
-        next.action = Action::Idle;
-        return None;
-    };
-    if pulled && next.loaded() {
-        let (chest, heading) = (next.chest(), aimed_bearing(next, intent));
-        let pitch = input.mark.map_or(input.pitch, |mark| toward(ranged, chest, mark).1);
-        // A foe's drawn shot strikes as a quick one: the aimed shot's power is a player's alone. A quicker draw reaches
-        // its power sooner.
-        let player = next.is_player();
-        let drawn = (f64::from(elapsed) / next.trim.draw).round().min(f64::from(DRAW_FULL)) as u32;
-        let power = if player { aimed_power(ranged, drawn) * next.trim.aimed } else { 1.0 };
-        let shot = loose(0, ranged, chest, heading, pitch, power * next.might);
-        return Some(shoot(next, if player { shot } else { by_foe(&shot) }));
-    }
-    next.action = Action::Draw { elapsed: (elapsed + 1).min(DRAW_FULL) };
-    None
-}
-
-/// A shot leaving: one of its ammunition spent, the weapon reloads, its arms pointing the way the shot flies (an aimed
-/// one's turned back to the look by `aim`). A double pistolet's right shot waits only for its firing frames, the
-/// left's for the reload of both.
-fn shoot(next: &mut Fighter, shot: Shot) -> Happening {
-    next.ammo = next.ammo.map(|left| left.saturating_sub(1));
-    next.kept.shoot = 0;
-    let right = shot.ranged == Ranged::DoublePistolet && !next.fired_right;
-    next.fired_right = right;
-    let reload = if right { f64::from(BRACE_GAP) } else { f64::from(shot_numbers(shot.ranged).3) * next.trim.reload };
-    next.action = Action::Reload { left: reload.round().max(1.0) as u32 };
-    next.aim = crate::sight::bearing([0.0, 0.0], [shot.velocity[0], shot.velocity[1]]);
-    Happening::Loosed(shot)
-}
-
 /// The share of its pace a fighter keeps while it aims a ranged weapon.
 pub const AIM_PACE: f64 = 0.5;
 
@@ -545,6 +507,7 @@ fn move_body<B: Near + ?Sized>(next: &mut Fighter, controls: Controls, around: &
     let allowed = match next.action {
         _ if next.statuses.has(crate::Status::Charge) => still(controls),
         Action::Idle | Action::Reload { .. } => controls,
+        Action::Attack(_) if anima::lashing(next) => controls,
         Action::Attack(_) => slowed(controls, ATTACK_PACE),
         Action::Guard { .. } | Action::Parry { .. } => slowed(controls, GUARD_PACE),
         Action::Draw { .. } => slowed(controls, (AIM_PACE * next.trim.aim_pace).min(1.0)),
@@ -558,19 +521,20 @@ fn move_body<B: Near + ?Sized>(next: &mut Fighter, controls: Controls, around: &
         }
         _ => still(controls),
     };
-    let pace = crate::status::pace(next);
+    let (pace, allowed) = (crate::status::pace(next), anima::gliding(next, allowed));
     let body = step_body_paced(&next.body, &allowed, around.blocks, around.terrain, TICK_SECONDS, pace);
     let fighting = matches!(
         next.action,
         Action::Attack(_) | Action::Guard { .. } | Action::Parry { .. } | Action::Draw { .. } | Action::Telegraph(_)
-    );
+    ) || anima::aloft(next);
     next.body = if fighting && body.mode == Mode::Ground { Body { facing: next.aim, ..body } } else { body };
 }
 
-/// The arms point where the fighter looks, but a swing's wind-up turns after the soft lock's target in reach and a
-/// guard turns to face it; a blow, once it lands, is locked where it was, and a quick shot's weapon stays pointed where
-/// it fired while it reloads. A weapon aimed faces the look, its reload too while the aim is held: the camera stands
-/// over the shoulder, so the bearing to a near mark would turn the fighter aside, and only the shot need reach it.
+/// The arms point where the fighter looks, but a swing's wind-up turns after the soft lock's target in reach (under the
+/// Lashes, within the lash's reach) and a guard turns to face it; a blow, once it lands, is locked where it was, and a
+/// quick shot's weapon stays pointed where it fired while it reloads. A weapon aimed faces the look, its reload too
+/// while the aim is held: the camera stands over the shoulder, so the bearing to a near mark would turn the fighter
+/// aside, and only the shot need reach it.
 fn aim<B: Near + ?Sized>(next: &mut Fighter, intent: &Intent, around: &Surroundings<'_, B>) {
     let (yaw, body) = (intent.controls.yaw, next.body);
     // The lock steers a swing or a guard only at a target the look is toward: turned to face another, the guard
@@ -587,7 +551,7 @@ fn aim<B: Near + ?Sized>(next: &mut Fighter, intent: &Intent, around: &Surroundi
     };
     next.aim = match next.action {
         Action::Attack(attack) if attack.elapsed < attack.strike => {
-            let reach = reach_of(next) + STEER_REACH;
+            let reach = if anima::lashing(next) { anima::LASH_REACH } else { reach_of(next) + STEER_REACH };
             turned(next.aim, in_reach(reach).unwrap_or(yaw), AIM_TURN)
         }
         Action::Guard { .. } | Action::Parry { .. } => {

@@ -6,8 +6,7 @@ import { stillBit } from '../dyeMotionWgsl.ts';
 import type { ForgeStore } from '../forge/store.ts';
 import type { ForgeLooks } from '../forge/looks.ts';
 import type { Gpu } from '../gpu.ts';
-import { ClimbHands, type ClimbShown, GRIP, REACH_HEIGHT } from './climbHands.ts';
-import { climbFrame, climbPicture, climbPlace } from './climbing.ts';
+import { ClimbHands, type ClimbShown } from './climbHands.ts';
 import { FirstPersonView, type ScreenQuad } from './firstPersonView.ts';
 import {
   type FrameSource,
@@ -17,7 +16,6 @@ import {
   FramePainter,
   castPicture,
   forgeName,
-  runPicture,
   weaponPicture,
 } from './fpFrames.ts';
 import {
@@ -35,30 +33,19 @@ import {
 } from './fpMotion.ts';
 import { type HandView, type HandsEvents, Hands, SWAY_FRAMES, SWAY_RECORD, type Swing, everyView } from './hands.ts';
 import { type Hand, type HandsPlan, type Holding, handsPlan } from './handsLaw.ts';
+import { HORSE_KEY, type Wanted, climbWanted, flaskWanted, rideWanted, runWanted } from './fpWanted.ts';
 import {
   FLASK_FRAMES,
   LIGHT_FRAMES,
   SHIELD_FRAMES,
   crossbowPicture,
   flaskFrame,
-  flaskPicture,
   gunPicture,
   lightPicture,
   shieldPicture,
 } from './heldPictures.ts';
+import { type Gait, type RideShot, RIDE_AHEAD, RideMotion } from './riding.ts';
 import {
-  type Gait,
-  type RideShot,
-  RIDE_AHEAD,
-  RideMotion,
-  type Side,
-  horsePicture,
-  reinPicture,
-  ridePlace,
-} from './riding.ts';
-import {
-  CAST_SEQUENCE,
-  CAST_STEP,
   MUZZLE,
   SWORD_DROP,
   SWORD_RIGHT,
@@ -70,6 +57,7 @@ import {
   zoomedOnScreen,
 } from './fpPlaces.ts';
 import type { Armed, FirstPersonState } from './fpState.ts';
+import { type FpAnima, animaWanted, castSteps, knuckleAt, knuckleOn } from './animaHands.ts';
 import type { AttackInput } from './weaponMachine.ts';
 
 export type { FirstPersonState } from './fpState.ts';
@@ -86,18 +74,6 @@ const JOLT = { landed: 2, blocked: 4, seconds: 3 / 60, rim: 1 / 60 } as const;
 /** What the first person draws with: a texture a picture or an outline's field, and the quads over the scene. */
 export type QuadDrawer = Pick<FirstPersonView, 'texture' | 'glow' | 'forget' | 'draw'>;
 
-/** A picture wanted on the screen: what names it, how it is composed, where it lies once it is, where on it a
- *  ranged weapon's muzzle (or its arrow's head) is, and for a weapon the hand that holds it, which may glow. */
-interface Wanted {
-  readonly key: string;
-  readonly ask: () => Promise<Picture | null>;
-  readonly place: (picture: Picture) => Omit<ScreenQuad, 'texture'>;
-  readonly tip?: readonly [number, number];
-  readonly hand?: Hand;
-  /** Held still on the screen, never swayed: a hand on a wall's stone, the horse and its reins. */
-  readonly still?: true;
-}
-
 /** A composed picture kept on the GPU: its texture, and its outline's field in each element it has glowed in. */
 interface Kept {
   readonly texture: GPUTexture;
@@ -108,18 +84,12 @@ interface Kept {
 /** A held light's flame steps a frame this often, and a shield a frame toward its pose this often: our own pace. */
 const FLAME_STEP = 0.1;
 const SHIELD_STEP = 0.05;
-/** What the horse's picture from the saddle is kept by begins so: it never takes a dye. */
-const HORSE_KEY = 'ride|';
 /** A shield at rest is held a frame below raised, and raised whole for a block. */
 const SHIELD_REST = 1;
 const SHIELD_BLOCK = 0;
 /** Composed pictures kept on the GPU before all are let go and composed again as needed. */
 const KEPT_PICTURES = 1500;
 const STILL: AttackInput = { attackHeld: false, attackPressed: false, attackReleased: false };
-const SIDES: readonly [Side, Hand][] = [
-  ['R', 'right'],
-  ['L', 'left'],
-];
 
 const gaitOf = (state: FirstPersonState): Gait => (!state.moving ? 'stand' : state.running ? 'gallop' : 'walk');
 /** The first person: the weapons, the held things or the hands in view, swung by the attack button and drawn over the
@@ -146,6 +116,7 @@ export class FirstPerson {
   /** How far a shield or a torch has ducked out of a strike's way, 0 held to 1 gone below the screen. */
   private duck = 0;
   private castClock: number | null = null;
+  private cast = castSteps(false);
   private wasCasting = false;
   private flameClock = 0;
   private shield = SHIELD_REST;
@@ -159,6 +130,16 @@ export class FirstPerson {
   private armed: Armed = {};
   private wanted: Wanted[] = [];
   private shown: ScreenQuad[] = [];
+  /** The Anima's knuckles as the pictures on the screen show them (left, then right), and the fists handed out from
+   *  them, laid in place. */
+  private knuckles: readonly [readonly [number, number] | null, readonly [number, number] | null] = [null, null];
+  private readonly fistAt: [[number, number], [number, number]] = [
+    [0, 0],
+    [0, 0],
+  ];
+  private readonly fistsShown: [readonly [number, number] | null, readonly [number, number] | null] = [null, null];
+  /** The Anima whose first-person hands were last asked for ahead, and in what. */
+  private warmed = '';
   private drawnMuzzle: readonly [number, number] | null = null;
   private zoom = 1;
   private readonly kept = new Map<string, Kept | null>();
@@ -234,11 +215,12 @@ export class FirstPerson {
       hands: state.armour.gauntlets ? forgeName(state.armour.gauntlets) : null,
       feet: state.armour.boots ? forgeName(state.armour.boots) : null,
     };
-    if (state.casting && !this.wasCasting && !this.hands.busy) this.castClock = 0;
+    if (state.casting && !this.wasCasting && !this.hands.busy)
+      [this.castClock, this.cast] = [0, castSteps(state.calling)];
     this.wasCasting = state.casting;
     if (this.castClock !== null) {
       this.castClock += seconds;
-      if (this.castClock >= CAST_SEQUENCE.length * CAST_STEP) this.castClock = null;
+      if (this.castClock >= this.cast.records.length * this.cast.step) this.castClock = null;
     }
     this.lower = lowerStep(this.lower, state.climbing, seconds);
     const look = { yaw: state.yaw ?? 0, pitch: state.pitch ?? 0, fov: state.fov ?? 0, aspect: this.aspect };
@@ -290,6 +272,7 @@ export class FirstPerson {
     if (spare && spareKey !== this.spareLook)
       this.prefetchHands(handsPlan(spare.right, spare.left), worn, spare.own ?? {});
     this.spareLook = spareKey;
+    this.warmAnima(state, worn);
     return events;
   }
 
@@ -303,8 +286,9 @@ export class FirstPerson {
   }
 
   private wantedNow(state: FirstPersonState, worn: Worn, drop: number, sway: number, shot: RideShot | null): Wanted[] {
-    if (this.castClock !== null) {
-      const record = CAST_SEQUENCE[Math.floor(this.castClock / CAST_STEP)] ?? 0;
+    // An Anima's hands stay through a Tenet's cast.
+    if (this.castClock !== null && !state.anima) {
+      const record = this.cast.records[Math.floor(this.castClock / this.cast.step)] ?? 0;
       const element = state.element ?? 'magic';
       const glow = state.castGlow ?? null;
       const ask = () => castPicture(this.source, element, record, worn.hands, glow);
@@ -314,20 +298,30 @@ export class FirstPerson {
         { key, ask, place: castPlace(record, element, true) },
       ];
     }
-    const wanted: Wanted[] = shot ? this.rideWanted(shot, worn) : [];
+    const light = { element: state.element ?? 'shock', glow: state.castGlow ?? null };
+    const anima = animaWanted(state.anima, this.source, worn, drop, light);
+    const drinking = state.drinking ?? null;
+    if (anima) {
+      // The reins, a drink's flask and a climb's hands show over the Anima's hands while they last.
+      const over: Wanted[] = [...anima, ...(shot ? rideWanted(this.source, shot, worn, this.plan, this.horse) : [])];
+      if (drinking !== null) over.push(flaskWanted(this.source, worn, flaskFrame(drinking), drop));
+      if (this.lower > 0.001 && !shot) over.push(...climbWanted(this.source, this.climbShown, worn));
+      return over;
+    }
+    const wanted: Wanted[] = shot ? rideWanted(this.source, shot, worn, this.plan, this.horse) : [];
     // On a horse an empty hand holds its rein, not its fist up.
     const views = this.hands.views().filter((view) => !shot || holds(view.holding));
-    const drinking = state.drinking ?? null;
     if (this.lower < LOWERED_GONE) {
-      if (drinking !== null) wanted.push(this.flaskWanted(worn, flaskFrame(drinking), drop));
+      if (drinking !== null) wanted.push(flaskWanted(this.source, worn, flaskFrame(drinking), drop));
       else if (state.running && !shot && (!this.plan || this.hands.bareAtRest)) {
-        for (const left of [false, true]) wanted.push(this.runWanted(worn, runFrameAt(state.stride, left), left, drop));
+        for (const left of [false, true])
+          wanted.push(runWanted(this.source, worn, runFrameAt(state.stride, left), left, drop));
       } else {
         if (this.plan?.held) wanted.push(this.heldWanted(this.plan.held, worn, drop));
         wanted.push(...views.map((view) => this.viewWanted(view, worn, drop, sway)));
       }
     }
-    if (this.lower > 0.001 && !shot) wanted.push(...this.climbWanted(worn));
+    if (this.lower > 0.001 && !shot) wanted.push(...climbWanted(this.source, this.climbShown, worn));
     return wanted;
   }
 
@@ -349,7 +343,7 @@ export class FirstPerson {
     const tip = view.hand === 'right' && !this.plan?.pair ? MUZZLE[kind] : undefined;
     if (holding.kind === 'shooter') {
       const { shooter } = holding;
-      const key = `shot|${shooter.kind}|${shooter.metal}|${shooter.gilded}|${worn.hands}|${view.record}-${view.frame}|${view.pairArt}`;
+      const key = `shot|${shooter.kind}|${shooter.metal}|${shooter.finish}|${worn.hands}|${view.record}-${view.frame}|${view.pairArt}`;
       const ask =
         shooter.kind === 'crossbow' && view.record === 0
           ? () => crossbowPicture(this.source, shooter, view.frame, view.pairArt)
@@ -391,77 +385,36 @@ export class FirstPerson {
     return { key, ask: () => lightPicture(this.source, light, worn.hands, frame), place };
   }
 
-  private runWanted(worn: Worn, frame: number, left: boolean, drop: number): Wanted {
-    return {
-      key: `run|${worn.hands}|${frame}`,
-      ask: () => runPicture(this.source, worn.hands, frame),
-      place: atOwnPlace(left, drop),
-    };
-  }
-
-  /** The healing flask in the right hand at the drink's frame `frame`. */
-  private flaskWanted(worn: Worn, frame: number, drop: number): Wanted {
-    return {
-      key: `flask|${worn.hands}|${frame}`,
-      ask: () => flaskPicture(this.source, worn.hands, frame),
-      place: atOwnPlace(false, drop),
-    };
-  }
-
-  /** The hands on a wall as the climb places them: each fist, opening as it reaches or lets go, and the arm reaching
-   *  out while the look is away from the wall. */
-  private climbWanted(worn: Worn): Wanted[] {
-    const wanted: Wanted[] = this.climbShown.grips.map((grip) => {
-      const frame = climbFrame(grip.open);
-      return {
-        key: `grip|${frame}|${worn.hands}`,
-        ask: () => climbPicture(this.source, frame, worn.hands),
-        place: climbPlace('grip', grip.hand, grip.x, grip.y, GRIP.height),
-        still: true,
-      } as const;
-    });
-    const { reach } = this.climbShown;
-    if (!reach) return wanted;
-    const frame = climbFrame(reach.open, 'reach');
-    wanted.push({
-      key: `reach|${frame}|${worn.hands}`,
-      ask: () => climbPicture(this.source, frame, worn.hands, 'reach'),
-      place: climbPlace('reach', reach.hand, reach.x, reach.y, REACH_HEIGHT),
-      still: true,
-    });
-    return wanted;
-  }
-
-  /** The horse from the saddle, and each hand not holding something on its rein: a weapon takes the right hand, and a
-   *  weapon, a shield or a light the left. */
-  private rideWanted(shot: RideShot, worn: Worn): Wanted[] {
-    const busy: Record<Hand, boolean> = {
-      right: holds(this.plan?.right),
-      left: holds(this.plan?.left) || !!this.plan?.held,
-    };
-    const { coat, barding } = this.horse;
-    const horse = {
-      key: `${HORSE_KEY}${shot.key}|${coat}|${barding}`,
-      ask: () => horsePicture(this.source, shot, coat, barding),
-      place: ridePlace(false),
-      still: true as const,
-    };
-    const reins = SIDES.filter(([, hand]) => !busy[hand]).map(([side]) => ({
-      key: `rein|${shot.key}|${side}|${worn.hands}`,
-      ask: () => reinPicture(this.source, shot, side, worn.hands),
-      place: ridePlace(side === 'L'),
-      still: true as const,
-    }));
-    return [horse, ...reins];
-  }
-
   /** Asks for every picture a new look shows, so a swing's frames are ready before it needs them. */
   private prefetch(worn: Worn, mounted: boolean): void {
-    for (let frame = 0; frame < RUN_FRAMES; frame++) this.request(this.runWanted(worn, frame, false, 0));
+    for (let frame = 0; frame < RUN_FRAMES; frame++) this.request(runWanted(this.source, worn, frame, false, 0));
     // The flask's too, so a drink shows from its first frame.
-    for (let frame = 0; frame < FLASK_FRAMES; frame++) this.request(this.flaskWanted(worn, frame, 0));
-    if (mounted) for (const shot of RIDE_AHEAD) for (const wanted of this.rideWanted(shot, worn)) this.request(wanted);
+    for (let frame = 0; frame < FLASK_FRAMES; frame++) this.request(flaskWanted(this.source, worn, frame, 0));
+    if (mounted)
+      for (const shot of RIDE_AHEAD)
+        for (const wanted of rideWanted(this.source, shot, worn, this.plan, this.horse)) this.request(wanted);
     if (this.plan) this.prefetchHands(this.plan, worn);
+  }
+
+  /** Asks ahead for the first-person hands of the Anima the player charges (`state.warming`), in what they wear, so
+   *  they show from its first frame: the hand aloft through its thrust, or the fists at rest and through each crack's
+   *  frames, either hand. */
+  private warmAnima(state: FirstPersonState, worn: Worn): void {
+    const light = { element: state.element ?? 'shock', glow: state.castGlow ?? null };
+    const key = `${state.warming ?? ''}|${worn.hands}|${worn.feet}|${light.element}|${light.glow}`;
+    if (!state.warming || key === this.warmed) return;
+    this.warmed = key;
+    const ahead: FpAnima[] =
+      state.warming === 'hover'
+        ? [0, 0.3, 0.9].map((share) => ({ kind: 'hover', share }))
+        : [
+            { kind: 'lashes', crack: null },
+            ...[false, true].flatMap((left) =>
+              [0, 1, 2, 3].map((frame): FpAnima => ({ kind: 'lashes', crack: { left, frame } })),
+            ),
+          ];
+    for (const anima of ahead)
+      for (const wanted of animaWanted(anima, this.source, worn, 0, light) ?? []) this.request(wanted);
   }
 
   /** Asks for every picture the hands of `plan` show: the loadout drawn, or the other, so a swap shows it at once. */
@@ -518,6 +471,34 @@ export class FirstPerson {
     return muzzle && zoomedOnScreen(muzzle[0], muzzle[1], this.zoom);
   }
 
+  /** Where an Anima's hands are on the design screen, left then right, zoomed and jolted as the hands are drawn: the
+   *  fists the Shadow Lashes leave, and the hand a Tempest's storm crackles in, as the pictures on the screen show them
+   *  (the last whole set while a new one composes); each null while not drawn, none while neither is. Laid in place:
+   *  good until the next ask. */
+  get fists(): readonly [readonly [number, number] | null, readonly [number, number] | null] | null {
+    const [left, right] = this.knuckles;
+    if (!left && !right) return null;
+    const jolt = performance.now() / 1000 - this.jolt.at < JOLT.seconds ? this.jolt.pixels : 0;
+    const laid = (knuckle: readonly [number, number] | null, into: [number, number]) => {
+      if (!knuckle) return null;
+      const [x, y] = zoomedOnScreen(knuckle[0], knuckle[1] + jolt, this.zoom);
+      [into[0], into[1]] = [x, y];
+      return into;
+    };
+    [this.fistsShown[0], this.fistsShown[1]] = [laid(left, this.fistAt[0]), laid(right, this.fistAt[1])];
+    return this.fistsShown;
+  }
+
+  /** Where the knuckles of `hand`'s Anima picture wanted stand on the design screen, as it lies swayed; null while it
+   *  has not come or holds none. */
+  private knuckleOf(hand: Hand): readonly [number, number] | null {
+    const wanted = this.wanted.find((each) => each.knuckle && each.hand === hand);
+    const kept = wanted?.knuckle && this.kept.get(wanted.key);
+    if (!wanted?.knuckle || !kept) return null;
+    const knuckle = knuckleOn(kept.picture, wanted.knuckle);
+    return knuckleAt(swayedQuad(wanted.place(kept.picture), this.swayed), knuckle);
+  }
+
   /** A kept weapon picture's outline field in `look`, made the first time it glows in it: its blade where a blade is
    *  laid over its hand, else all it draws; a picture standing on the screen's foot has no rim along it. */
   private glowOf(kept: Kept, look: GlowElement): GPUTexture {
@@ -563,7 +544,12 @@ export class FirstPerson {
         if (wanted.tip) muzzle = [quad.x + wanted.tip[0], quad.y + wanted.tip[1]];
       }
     }
-    if (ready) [this.shown, this.drawnMuzzle] = [quads, muzzle];
+    if (ready)
+      [this.shown, this.drawnMuzzle, this.knuckles] = [
+        quads,
+        muzzle,
+        [this.knuckleOf('left'), this.knuckleOf('right')],
+      ];
     const zoom = this.zoom;
     const jolt = now - this.jolt.at < JOLT.seconds ? this.jolt.pixels : 0;
     const zoomed = this.shown.map((quad) => {

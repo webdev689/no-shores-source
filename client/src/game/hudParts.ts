@@ -137,24 +137,26 @@ export class Tween {
   private to: number;
   private since = Number.NEGATIVE_INFINITY;
   private readonly seconds: number;
+  private length: number;
   private readonly ease: (share: number) => number;
 
   constructor(value: number, seconds: number, ease: (share: number) => number) {
-    [this.from, this.to, this.seconds, this.ease] = [value, value, seconds, ease];
+    [this.from, this.to, this.seconds, this.length, this.ease] = [value, value, seconds, seconds, ease];
   }
 
-  /** Sets where it goes, from where it stands `now` (seconds). */
-  set(value: number, now: number): void {
+  /** Sets where it goes, from where it stands `now` (seconds), taking `seconds` (its own unless said). */
+  set(value: number, now: number, seconds = this.seconds): void {
     if (value === this.to) return;
     this.from = this.value(now);
     this.to = value;
     this.since = now;
+    this.length = seconds;
   }
 
   /** Where it stands `now`; still, it stands at once where it goes. */
   value(now: number, still = false): number {
     if (still) return this.to;
-    const share = Math.min(1, Math.max(0, (now - this.since) / this.seconds));
+    const share = Math.min(1, Math.max(0, (now - this.since) / this.length));
     return this.from + (this.to - this.from) * this.ease(share);
   }
 }

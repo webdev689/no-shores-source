@@ -96,13 +96,12 @@ pub const RECOVER: (f64, f64) = (0.8, 1.6);
 pub const PATIENCE: f64 = 6.0;
 
 /// This share of its health lost inside the window, a foe backs off to a farther ring for a while, at most once a
-/// cooldown; its poise this full, one that defends itself backs off before the next blow breaks it.
+/// cooldown.
 pub const HURT_SHARE: f64 = 0.25;
 pub const HURT_WINDOW: f64 = 3.0;
 pub const BACKOFF: f64 = 2.0;
 pub const BACKOFF_GAP: f64 = 2.0;
 pub const BACKOFF_COOLDOWN: f64 = 10.0;
-pub const POISE_NEAR: f64 = 0.8;
 /// A coward below this share of its health runs, once, for this long.
 pub const FLEE_SHARE: f64 = 0.2;
 pub const FLEE: f64 = 8.0;
@@ -196,12 +195,13 @@ pub const SPACING: f64 = 1.2;
 pub const SPACING_PACE: f64 = 0.7;
 pub const CLEAR: f64 = 0.8;
 
+/// A foe raises its guard only with more than this share of its Grace left: pressed hard, its guard drops and blows
+/// land.
+pub const GUARD_RESERVE: f64 = 0.3;
 /// A swing begins only with the foe's aim this near its target; in reach it waits between these first, which gives a
 /// holder the moment DFO's motor gave it to wind up a telegraphed blow instead.
 pub const SWING_FACE: f64 = 22.5 * DEGREES;
 pub const SWING_DELAY: (f64, f64) = (0.3, 0.9);
-/// A foe that guards keeps this much stamina for its guard when it swings.
-pub const GUARD_RESERVE: f64 = 30.0;
 /// Blocked this many times running by a guard still raised and facing it, a foe stops swinging into it and steps
 /// round toward the guard's open side; walled off this long, it chops at the guard again. Its swing's beat, begun in
 /// reach, runs on while its target sways out to this much past it.

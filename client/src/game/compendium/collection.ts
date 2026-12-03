@@ -209,7 +209,8 @@ export function headingNode(said: string, found?: number, total?: number): Node 
     padding: [4, 0, 8, 0],
     children: [
       rule,
-      words(said.toUpperCase(), 1, INK.word, { tracking: 3 }),
+      // Its words wrap where a phone's narrow page has no room for them on one line.
+      words(said.toUpperCase(), 1, INK.word, { tracking: 3, wrap: true, align: 'center' }),
       found !== undefined &&
         total !== undefined &&
         words(`${found}/${total}`, 1, found === total && total > 0 ? INK.brassLit : INK.faint, { tracking: 1 }),
@@ -226,7 +227,8 @@ export function sectionsNode(context: CompendiumContext, id: string, sections: r
     return [
       section,
       {
-        width: section.beside ? BESIDE_WIDTH : 'grow',
+        // Beside each other, at most the room across (a phone's narrow page).
+        width: section.beside ? Math.min(BESIDE_WIDTH, context.room.width) : 'grow',
         direction: 'column',
         children: [
           { ...headingNode(section.heading, found, section.entries.length), id: `${id}-heading-${place}` },

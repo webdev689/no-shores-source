@@ -7,7 +7,7 @@ import type { Action, StatusName } from '../rules/fighters.ts';
 import type { Block, Mode } from '../rules/movementRules.ts';
 import { boxesNear } from '../boxesNear.ts';
 import { BEASTS, type Beast } from './beasts.ts';
-import { EVENT, HOW, landsAsSpell } from './cues.ts';
+import { EVENT, HOW, isDrink, landsAsSpell } from './cues.ts';
 import type { Surface } from './shotMarks.ts';
 
 type Point = readonly [number, number, number];
@@ -82,6 +82,10 @@ export function voiceCue(voice: Voice, moment: VoiceMoment, recorded: (cue: stri
   return moment === 'alert' && !recorded(own) ? 'foe.alert' : own;
 }
 
+/** The player's own Grace felled: a crack (a guard's breaking) and a low blow, from the recordings the fight and the
+ *  story already play; no recording of its own. */
+export const FELLED_CUES = ['guard.break', 'story.thud'] as const;
+
 /** A cue an event calls for, heard where its striker or its defender stands. */
 export interface EventCue {
   readonly cue: string;
@@ -121,7 +125,8 @@ export function eventCues(
     case EVENT.shieldBroken:
       return [atDefender('shield.break')];
     case EVENT.healed:
-      return [atDefender('respawn')];
+      // A spell's heal plays no sound until the owner picks one.
+      return isDrink(event) ? [atDefender('respawn')] : [];
     default:
       return [];
   }
@@ -241,24 +246,39 @@ export function statusCues(
 }
 
 const SPELL_CUES: Readonly<Record<number, readonly string[]>> = {
-  [SPELLS.tempest]: ['spell.tempest', 'anima.storm'],
+  [SPELLS.tempest]: ['anima.storm'],
   [SPELLS.quicken]: ['spell.quicken'],
   [SPELLS.arcLash]: ['spell.arclash'],
   [SPELLS.sunwell]: ['spell.sunwell', 'anima.divine'],
   [SPELLS.mend]: ['spell.mend'],
   [SPELLS.dawnflare]: ['spell.dawnflare'],
-  [SPELLS.duskraven]: ['spell.duskraven', 'spell.duskraven.fire', 'anima.shadow'],
+  [SPELLS.shadowLashes]: ['spell.shadowlashes', 'spell.duskraven.fire', 'anima.shadow'],
   [SPELLS.duskDaggers]: ['spell.daggers'],
   [SPELLS.vanish]: ['spell.vanish'],
-  [SPELLS.bolt]: ['spell.ravenbolt'],
+  [SPELLS.orb]: ['spell.tempest'],
 };
 
-/** A spell as it first appears: its own cue, the Duskraven's fire under its raven, and an Anima's release with it. */
-export const spellCues = (kind: number): readonly string[] => SPELL_CUES[kind] ?? [];
+/** A spell as it first appears: its own cue (each Tempest orb loosed from the hand, each lash's crack), and an
+ *  Anima's release; the Shadow Lashes rise with a sound of their own and the fire under them. A crack plays the raven
+ *  bolt's quick dark cast until its whip's crack is `picked`. */
+export const spellCues = (kind: number, picked: (cue: string) => boolean = () => false): readonly string[] =>
+  kind === SPELLS.crack
+    ? [picked('spell.shadowlashes.crack') ? 'spell.shadowlashes.crack' : 'spell.ravenbolt']
+    : (SPELL_CUES[kind] ?? []);
+
+/** What an Anima sounds as it ends; none for any other spell. */
+export const animaEndCue = (kind: number): string | null =>
+  kind === SPELLS.tempest
+    ? 'anima.storm.end'
+    : kind === SPELLS.sunwell
+      ? 'anima.divine.end'
+      : kind === SPELLS.shadowLashes
+        ? 'anima.shadow.end'
+        : null;
 
 /** Whether a spell kind is an Anima, whose cast gathers before it is released. */
 export const isAnima = (kind: number): boolean =>
-  kind === SPELLS.tempest || kind === SPELLS.sunwell || kind === SPELLS.duskraven;
+  kind === SPELLS.tempest || kind === SPELLS.sunwell || kind === SPELLS.shadowLashes;
 
-/** A Tempest orb gone before its time had struck what it sought, and bursts. */
-export const orbBurst = (kind: number, age: number, life: number): boolean => kind === SPELLS.tempest && age < life - 2;
+/** A Tempest orb gone before its time had struck what it sought, or reached where it was aimed, and bursts. */
+export const orbBurst = (kind: number, age: number, life: number): boolean => kind === SPELLS.orb && age < life - 2;

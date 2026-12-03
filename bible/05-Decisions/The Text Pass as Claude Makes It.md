@@ -29,6 +29,19 @@ Claude's choices for [[The Game's Words Come Down to One Word or One Statement]]
 
 Links: [[Plain Text]], [[Interface]].
 
+Replaces in part, each in a line it shows a player: [[Character Slots and the Test Room as Claude Builds Them]],
+[[Factions and Vendors as Claude Shapes Them]], [[Gear as Claude Shapes It]],
+[[Guilds and Outposts as Claude Shapes Them]],
+[[Home Waters Shelter Fully, Islands Keep Clear of the Lanes, and Travel Fades Out and In]],
+[[Locked Seas Are Not Sailed or Travelled Into, Their Ports Locked With Them]], [[Passages as Claude Builds Them]],
+[[Public Events as Claude Builds Them]], [[Revives, Respawns and Relogs as Claude Shapes Them]],
+[[The Bounty Board as Claude Shapes It]],
+[[The Journal Holds the Quests, the Bounties at Its Side and the Timers at Its Top]],
+[[The Playlist and Its Dungeons as Claude Shapes Them]],
+[[The Prologue, Horses and the Welcome to Overlook as Claude Builds Them]], [[The Sea as Claude Shapes It]],
+[[The Ships at the Harbourmaster as Claude Shapes Them]] and
+[[The Welcome's Gifts, the Hordes, the Ride and the Lessons as Claude Builds Them]].
+
 Replaced in part by [[Boarded Decks as Claude Builds Them]]: the fight card says a struck ship "Gave up", its colours
 flying until cut.
 

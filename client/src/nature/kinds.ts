@@ -54,10 +54,11 @@ export const SHRUB: Reach = { nearM: 120, reachM: 700, swayM: 0.06 };
 export const GRASS: Reach = { nearM: Infinity, reachM: 160, swayM: 0.1 };
 export const TREE_FERN: Reach = { nearM: 150, reachM: 900, swayM: 0.15 };
 
-/** Trees keep off the beach, below the snow line by a margin. */
-export const TREES = { slopes: [0, 0.6], lowestM: 2, snowLineM: -300 } as const;
+/** Trees keep off the beach, below the snow line by a margin. Trees and the low plants keep off bare rock: each fades
+ *  out over 0.15 of slope past its steepest, gone by the 0.55 where the land is drawn wholly rock (groundColour.ts). */
+export const TREES = { slopes: [0, 0.4], lowestM: 2, snowLineM: -300 } as const;
 export const ROCKS = { slopes: [0.22, 4], grove: 0, lowestM: 0.5, snowLineM: 1e5 } as const;
-export const LOW = { slopes: [0, 0.75], lowestM: 1.2, snowLineM: -120 } as const;
+export const LOW = { slopes: [0, 0.4], lowestM: 1.2, snowLineM: -120 } as const;
 
 export const tall = (
   name: string,

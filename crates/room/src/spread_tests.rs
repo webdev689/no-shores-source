@@ -69,8 +69,10 @@ pub(crate) fn spread(players: usize, count: usize, apart: f64, seed: u64, swingi
         if swinging && tick % 40 == 39 {
             intent.combat.attack = Some(combat::Stroke::Down);
         }
+        // A swinging player swings their sword, drawn: bare hands make no attack.
+        let arms = if swinging { 2 } else { 0 };
         for player in &ids {
-            room.input(*player, Input { sequence, intent, seen: room.clock(), ..Input::default() }).unwrap();
+            room.input(*player, Input { sequence, intent, seen: room.clock(), arms, ..Input::default() }).unwrap();
         }
         room.tick();
         for player in &ids {
@@ -145,7 +147,7 @@ fn one_player_against_a_group_fights_as_it_always_did() {
     assert_eq!(format!("{hash:016x}"), LONE_CROWD_HASH, "one player's fight against a group changed");
 }
 
-const LONE_CROWD_HASH: &str = "54cef3ea59eeb085";
+const LONE_CROWD_HASH: &str = "2b9dab303651d324";
 
 #[test]
 fn a_group_shares_itself_across_the_players_it_sees_and_holds_its_choice() {

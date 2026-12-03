@@ -20,10 +20,12 @@ export type UiEvent =
       readonly y: number;
       /** Not the mouse moving: the page's own move as the pointer is let go, or one that went nowhere. */
       readonly still?: boolean;
+      /** A finger's own number, which a touch's events carry (`fingers.ts`). */
+      readonly finger?: number;
     }
   | { readonly kind: 'leave' }
   /** A press the browser took back (a touch or a pen's gesture): let go, but neither a click nor a drop. */
-  | { readonly kind: 'cancel' }
+  | { readonly kind: 'cancel'; readonly finger?: number }
   | {
       readonly kind: 'down' | 'up';
       readonly x: number;
@@ -32,6 +34,7 @@ export type UiEvent =
       /** Pressed by a finger or a pen, not a mouse. */
       readonly touch?: boolean;
       readonly shift?: boolean;
+      readonly finger?: number;
     }
   | { readonly kind: 'wheel'; readonly x: number; readonly y: number; readonly dy: number }
   | {

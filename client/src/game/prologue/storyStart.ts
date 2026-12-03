@@ -89,8 +89,9 @@ export interface Started {
   readonly epilogue: Epilogue;
   /** The look the player has made themselves, as it stands now. */
   look(): Look;
-  /** The story's end: the stage gives the game back, and what the story alone drew with is let go on the GPU. */
-  leave(): void;
+  /** The story's end: the stage gives the game back, and what the story alone drew with is let go on the GPU and the
+   *  page; its words and barks stay for the epilogue where the story was `played` through, and go with her. */
+  leave(played: boolean): void;
 }
 
 /** The wreck's mesh and light, fetched once, the first time they are asked for; a fetch that failed is made again the
@@ -225,14 +226,20 @@ export async function startStory(game: StoryGame, from: BeatName | null): Promis
       drawn: wreckDrawn,
     };
     const prologue = new Prologue(story, nameplate, wreckContext, from);
-    const leave = () => {
+    const letWordsGo = () => {
+      dialogue.remove();
+      overheads.remove();
+    };
+    const leave = (played: boolean) => {
       stage.leave();
       prologue.leave();
       // The Sloop is the game's own, drawn after the story too; the rest was the story's alone.
       for (const view of [brigView, frigateView]) view?.destroy();
       birds.destroy();
       flames.destroy();
+      nameplate.remove();
+      if (!played) letWordsGo();
     };
-    return { prologue, epilogue: new Epilogue(stage, game.forge), look: () => story.look, leave };
+    return { prologue, epilogue: new Epilogue(stage, game.forge, letWordsGo), look: () => story.look, leave };
   });
 }

@@ -30,7 +30,7 @@ pub(crate) const KNOCKED_OUT_TICKS: u64 = 8 * 60 * 60;
 pub(crate) const KNOCKED_OUT_MINUTES: u64 = 8;
 /// The deck roster's type a hand who boards fights as: a swordsman.
 pub(crate) const HAND_TYPE: u8 = 14;
-/// What their perks add: Weathered to their health, Brawler to their blows' harm, Steady Nerve to their poise.
+/// What their perks add: Weathered to their health, Brawler to their blows' harm, Steady Nerve to their Grace.
 const WEATHERED: f64 = 1.15;
 const BRAWLER: f64 = 1.1;
 const STEADY_NERVE: f64 = 1.2;
@@ -179,7 +179,8 @@ impl Room {
             fighter.health_max *= WEATHERED;
         }
         if steady {
-            fighter.poise_max *= STEADY_NERVE;
+            fighter.grace_max *= STEADY_NERVE;
+            fighter.grace = fighter.grace_max;
         }
         foe.level = level;
         foe.brain.heels(HEELS[place.min(ASHORE_MOST - 1)]);

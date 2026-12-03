@@ -8,8 +8,14 @@ import { CLEAR, type Weather } from '../../cinema/weather.ts';
  *  layer seen from below would be drawn in the day's white at any hour. */
 const CLOUD_LAYER = { base: 650, top: 1150, cover: 0.62 } as const;
 
-/** High over the cloud, the intro's first light. */
-export const OVER_CLOUD: Weather = { ...CLEAR, clouds: CLOUD_LAYER, wind: [3, 1], hour: 5.25 };
+/** High over the cloud, the intro's first light: a sea of cloud to the horizon, broken only here and there, under a
+ *  clear sky. */
+export const OVER_CLOUD: Weather = {
+  ...CLEAR,
+  clouds: { ...CLOUD_LAYER, cover: 0.9, sky: 0.1 },
+  wind: [3, 1],
+  hour: 5.25,
+};
 /** Saltmere on a fair morning, the title over it: the sun still low, an hour after the first light over the cloud. */
 export const SALTMERE: Weather = { ...CLEAR, clouds: { ...CLOUD_LAYER, cover: 0.42 }, wind: [3, 1], hour: 6.4 };
 /** The stormfront at sea: dark, wild, rain driven slant, the swell gained. Its rain is three quarters of the sky's

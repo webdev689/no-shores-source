@@ -176,7 +176,11 @@ page drawing its own arch, trim band and rail in their place.
 ## Contact sheets
 
 `build.py --preview` renders a labelled sheet of each style's pieces in the game's own pictures by torchlight
-(`previewPictures.ts` paints them), or `--preview flat` in a colour a part. [[Toolkit]] says how to run it.
+(`previewPictures.ts` paints them), or `--preview flat` in a colour a part; its header says the arguments. It runs
+on Blender as a Python module: Python 3.13 with `pip install bpy==5.3.0 pillow`, as
+`python -I tools/dungeon/build.py --out <a folder outside the repo> [--style crypt] --preview`.
+`python3 -I tools/dungeon/test_envelope.py` checks the envelopes without Blender. Look at each sheet, and at a piece
+from more than one side: the sheet shows a door from its corridor.
 
 ## Limits
 

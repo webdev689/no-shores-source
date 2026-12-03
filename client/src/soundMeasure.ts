@@ -26,7 +26,11 @@ export type Loudness = Pick<Measure, 'peak' | 'loud'>;
 /** Everything the game reads of a recording's samples: its level, its rush, and its measure over each window. */
 export interface Measured {
   readonly level: number;
+  /** Seconds from where it is played (`onset`) to its loudest WINDOW_S. */
   readonly rush: number;
+  /** Seconds into the recording its sound begins, past a silent head longer than ONSET_SILENT_S (a file cut late),
+   *  less ONSET_LEAD_S; 0 where it begins at once. Where it is played from. */
+  readonly onset?: number;
   /** By window, as `String(windowS)`. */
   readonly measures: Readonly<Record<string, Measure>>;
 }
@@ -63,8 +67,63 @@ export function measuredOf(channels: readonly Float32Array[], sampleRate: number
   const measures = Object.fromEntries(
     MEASURED_WINDOWS.map((windowS) => [String(windowS), measureOf(channels, sampleRate, windowS)]),
   );
+  return measuredFrom(measures, channels, sampleRate);
+}
+
+/** `measuredOf`, a window and a channel at a time, the thread let go between (`pause`): the page measures each
+ *  recording it decodes, and a long one held its thread, and every sound it was to play, for tens of milliseconds. */
+export async function measuredOfSlowly(
+  channels: readonly Float32Array[],
+  sampleRate: number,
+  pause: () => Promise<void> = () => new Promise((done) => setTimeout(done, 0)),
+): Promise<Measured> {
+  const measures: Record<string, Measure> = {};
+  for (const windowS of MEASURED_WINDOWS) {
+    let whole: Measure = { peak: 0, loud: 0, centre: 0 };
+    for (const samples of channels) {
+      await pause();
+      const one = measureOf([samples], sampleRate, windowS);
+      // As measureOf takes its channels in turn: the loudest stretch the first to be loudest.
+      const louder = one.loud > whole.loud;
+      whole = {
+        peak: Math.max(whole.peak, one.peak),
+        loud: louder ? one.loud : whole.loud,
+        centre: louder ? one.centre : whole.centre,
+      };
+    }
+    measures[String(windowS)] = whole;
+  }
+  return measuredFrom(measures, channels, sampleRate);
+}
+
+/** A recording's measure from its windows' measures. */
+function measuredFrom(
+  measures: Readonly<Record<string, Measure>>,
+  channels: readonly Float32Array[],
+  sampleRate: number,
+): Measured {
   const own = measures[String(WINDOW_S)] ?? { peak: 0, loud: 0, centre: 0 };
-  return { level: levelFrom(own), rush: own.centre, measures };
+  const onset = onsetOf(channels, sampleRate, own.peak);
+  return { level: levelFrom(own), rush: Math.max(0, own.centre - onset), onset, measures };
+}
+
+/** A head this long or shorter, silent, is the recording's own breath before its sound, kept. */
+const ONSET_SILENT_S = 0.02;
+/** How far before its sound a recording cut late is played from, so its attack is whole. */
+const ONSET_LEAD_S = 0.005;
+/** Silence, against a recording's peak: -60 dB, under any hiss a sound rises from. */
+const ONSET_FLOOR = 0.001;
+
+/** Where a recording's sound begins (`Measured.onset`). */
+function onsetOf(channels: readonly Float32Array[], sampleRate: number, peak: number): number {
+  const floor = peak * ONSET_FLOOR;
+  let first = Infinity;
+  for (const samples of channels) {
+    const found = samples.findIndex((sample) => Math.abs(sample) > floor);
+    if (found >= 0) first = Math.min(first, found);
+  }
+  const seconds = first / sampleRate;
+  return Number.isFinite(seconds) && seconds > ONSET_SILENT_S ? seconds - ONSET_LEAD_S : 0;
 }
 
 /** A recording's measure over `windowS`, or over the measured window nearest it where it was not measured over that

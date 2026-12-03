@@ -282,7 +282,8 @@ def palette():
 
 
 def variants(rec):
-    return FINISHES
+    """Each finish the gun is drawn in; the pistolet in Errata's too, the Hard Breach's own (guns3p.py `errata`)."""
+    return (*FINISHES, 'errata') if rec.get('part') == 'pistolet' else FINISHES
 
 
 def set_variant(S, variant):
@@ -290,7 +291,7 @@ def set_variant(S, variant):
 
 
 def object_name(rec, variant):
-    return 'Gun' if variant == 'plain' else 'GunGilded'
+    return {'plain': 'Gun', 'gilded': 'GunGilded', 'errata': 'GunErrata'}[variant]
 
 
 def record_name(rec, r, variant):

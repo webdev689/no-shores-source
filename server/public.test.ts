@@ -141,7 +141,7 @@ test('two scripted players seal a heroic Fissure to the same fingerprint through
 
 test('two scripted players meet a raid’s heroic task and fight to its end, to the same fingerprint in WebAssembly as natively', async () => {
   const { hash, ended, at } = await play(RAID_MINUTE);
-  assert.deepEqual(ended, [2, 3, 2], 'the raid failed at its countdown’s end, its heroic task met');
+  assert.deepEqual(ended, [2, 2, 2], 'the raid won at Marrow’s last wave, its heroic task met');
   assert.deepEqual(at, doorNumbers('RAID_ENDED'), "the tick it ended at, Marrow's wave and the stores left");
   assert.equal(hash, RAID_HASH);
 });
@@ -175,7 +175,9 @@ function playInPage(minute: number, heroic: boolean): readonly number[] {
 test("a dev page's bots play its own room's events through, the heroic task taken or left alone", () => {
   assert.deepEqual(playInPage(FISSURE_MINUTE, true), [1, 2, 2], 'the Fissure won, heroic');
   assert.deepEqual(playInPage(FISSURE_MINUTE, false), [1, 2, 3], 'the Fissure won, its heroic task missed');
-  // Each wave comes by airship, landing some 10 s after it is called, and the bots hold the stores.
+  // Each wave comes by airship, landing some 10 s after it is called, and the bots hold the stores. Taking the heroic
+  // task, they fell Marrow's last wave too, as the room's own scripted players do: their swords' Craft, Agile, reaches
+  // further with each blow in a row.
   assert.deepEqual(playInPage(RAID_MINUTE, true), [2, 2, 2], 'the raid won, its heroic task met');
   assert.deepEqual(playInPage(RAID_MINUTE, false), [2, 2, 3], 'the raid won, its heroic task missed');
 });

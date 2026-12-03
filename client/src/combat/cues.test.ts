@@ -32,11 +32,12 @@ test('a word’s tone is whether it is good or bad for the player, whoever struc
   assert.deepEqual(said(event(EVENT.killed, FOE, PLAYER)), { text: 'Slain', tone: 'taken' });
   assert.deepEqual(said(event(EVENT.killed, PLAYER, FOE)), { text: 'Slain', tone: 'great' });
   assert.deepEqual(said(event(EVENT.guardBroken, PLAYER, FOE)), { text: 'Guard broken', tone: 'great' });
-  assert.deepEqual(said(event(EVENT.guardBroken, FOE, PLAYER)), { text: 'Guard broken', tone: 'taken' });
+  assert.equal(said(event(EVENT.guardBroken, FOE, PLAYER)), null, 'the player’s own: Grace Felled says it');
   assert.deepEqual(said(event(EVENT.parried, FOE, PLAYER)), { text: 'Parry!', tone: 'great' });
   assert.deepEqual(said(event(EVENT.parried, PLAYER, FOE)), { text: 'Parried', tone: 'taken' });
   assert.deepEqual(said(event(EVENT.blocked, FOE, PLAYER)), { text: 'Blocked', tone: 'good' });
-  assert.deepEqual(said(event(EVENT.staggered, PLAYER, FOE)), { text: 'Staggered', tone: 'great' });
+  assert.deepEqual(said(event(EVENT.staggered, PLAYER, FOE)), { text: 'Felled', tone: 'great' });
+  assert.equal(said(event(EVENT.staggered, FOE, PLAYER)), null, 'the player felled: Grace Felled says it');
   assert.deepEqual(said(event(EVENT.killed, FOE, OTHER)), { text: 'Slain', tone: 'plain' });
   assert.equal(said(event(99, FOE, PLAYER)), null);
 });
@@ -53,9 +54,8 @@ const foe = (action: Action, target: number | null): FighterView => ({
   arms: 0,
   health: 70,
   healthMax: 70,
-  stamina: 100,
-  poise: 0,
-  poiseMax: 35,
+  grace: 100,
+  graceMax: 100,
   target,
   action,
 });

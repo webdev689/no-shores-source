@@ -13,6 +13,7 @@ import type { Interface } from '../../ui/ui.ts';
 import type { Hint } from '../gearNodes.ts';
 import { play as sound } from '../uiSounds.ts';
 import { type ScreenMarked, keepTestRun, takeSlot } from './characterMark.ts';
+import { walkKept } from './testLaunch.ts';
 import { DELETE, PLAY, RETRY, TEST_ROOM, UNREAD, bannerId, charactersNode } from './characterNodes.ts';
 import type { SlotFigures } from './slotFigures.ts';
 import { TEST_BACK, launchId, testRoomNode } from './testRoomNodes.ts';
@@ -198,7 +199,9 @@ export function openCharacters(
         sound('refused');
         return;
       }
-      keepTestRun(reach.tab, entry.room(reach.instance()));
+      const room = entry.room(reach.instance());
+      keepTestRun(reach.tab, room);
+      walkKept(room);
       // The arrival before the test room is the character in play's, as the browser then keeps it.
       takeSlot(reach.browser, four.slots[four.playing] ?? null, link);
       finish('onward');

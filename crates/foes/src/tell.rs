@@ -221,10 +221,11 @@ pub fn follow(brain: &mut Brain, here: &Here<'_, '_>, sight: Option<&Sight>) -> 
     let windup = brain.tells.windup?;
     if matches!(here.fighter.action, Action::Telegraph(_)) {
         if windup.roar && !windup.begun {
-            // The roar is under way at last: its new phase begins, its poise refilled, the foes the phase names called.
+            // The roar is under way at last: its new phase begins, its Grace made whole, the foes the phase names
+            // called.
             brain.tells.roar = false;
             brain.tells.phase += 1;
-            brain.calls.refill_poise = true;
+            brain.calls.refill_grace = true;
             brain.calls.crew = now(brain).calls.or(brain.calls.crew);
         }
         brain.tells.windup = Some(Windup { begun: true, ..windup });
@@ -286,7 +287,7 @@ fn chain(brain: &mut Brain, here: &Here<'_, '_>, sight: Option<&Sight>) -> Optio
 }
 
 /// The roar into a new phase, once each, as soon as it is free: at the next phase's share of its health, an iron ring
-/// about its feet; as it begins, the phase's numbers hold, its poise is refilled and the foes the phase names called.
+/// about its feet; as it begins, the phase's numbers hold, its Grace is made whole and the foes the phase names called.
 /// One phase at a time, so a blow that cuts through two still roars twice.
 pub fn roar(brain: &mut Brain, here: &Here<'_, '_>) -> Option<TelegraphOrder> {
     let fighter = &here.fighter;

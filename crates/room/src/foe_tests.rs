@@ -95,11 +95,11 @@ fn a_telegraphed_blow_found_by_no_one_overreaches_its_foe_and_one_on_a_player_wa
     let foe = room.foes_seen().next().unwrap().foe;
     let brute = *room.fighter(foe).unwrap();
     let far = TelegraphOrder { shape: Shape::Slam, windup: 54, iron: true, feint_at: None, bearing: 0.0, ahead: 0.0 };
-    room.telegraph_lands(foe, &brute, &Telegraph::begin(&far, [40.0, 40.0, 0.0]));
+    room.telegraph_lands(foe, &brute, &Telegraph::begin(&far, [40.0, 40.0, 0.0]), false);
     assert!(matches!(room.fighter(foe).unwrap().action, Action::Overreach { .. }));
     // A slam on the player's own feet waits for their view, then knocks them down.
     let on_them = Telegraph::begin(&TelegraphOrder { bearing: 0.0, ..far }, [0.0, 1.0, 0.0]);
-    room.telegraph_lands(foe, &brute, &on_them);
+    room.telegraph_lands(foe, &brute, &on_them, false);
     assert_eq!(room.pending.len(), 1);
     let events = stand_still(&mut room, player, 2, 2);
     assert!(room.pending.is_empty());
@@ -152,7 +152,7 @@ fn turns_at(dominating: bool) -> (usize, f64, f64) {
                 kind: BlowKind::Swing(Stroke::Down),
                 from: [0.0, 0.0],
                 damage: 25.0,
-                poise: 0.0,
+                grace: 0.0,
                 guard: 0.0,
                 parryable: true,
                 blockable: true,
@@ -162,7 +162,7 @@ fn turns_at(dominating: bool) -> (usize, f64, f64) {
                 element: 0,
                 crit: false,
             };
-            room.settle(&blow, How::Swing, brute, Verdict::Hit { damage: 25.0, poise: 0.0 }, None);
+            room.settle(&blow, How::Swing, brute, Verdict::Hit { damage: 25.0, grace: 0.0 }, None);
             room.foes.get_mut(&brute).unwrap().fighter.health = room.foes[&brute].fighter.health_max;
         }
         let whole = room.players[&player].fighter.health_max;

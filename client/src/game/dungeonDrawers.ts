@@ -1,9 +1,11 @@
 // What the game draws of the patrols' dungeons: a patrol's entrances among its land's drawers, and a dungeon as its own
 // scene, its figures lit by its torches; and a Breach's run, its spaces over the dark as the event props draw them,
 // under its own sky and lamps.
+import { mapBand } from '../player/phoneLayout.ts';
 import { layHollow } from './hollowMesh.ts';
 import { cityClimate } from '../city/plan.ts';
-import { EVENT_LAMPS, carriedLight, lampsRound } from '../sky/lamps.ts';
+import { Flames } from '../cinema/flames.ts';
+import { EVENT_LAMPS, type FirePlace, carriedLight, lampsRound, relightFires } from '../sky/lamps.ts';
 import { runLightAt, runSky, undergroundSky } from './breachLook.ts';
 import { ENTRANCE_MODELS, type Entrance } from './entrances.ts';
 import { EntranceView } from './entranceView.ts';
@@ -13,7 +15,7 @@ import { loadStylePack, type ModulePack, PASSAGE_PACK } from './dungeonModules.t
 import type { PassagePlan } from '../rules/passageRules.ts';
 import type { PieceState } from './passages/passagePieces.ts';
 import type { Climate } from '../textures/climate.ts';
-import { DungeonScene } from './dungeonScene.ts';
+import { type Drained, DungeonScene } from './dungeonScene.ts';
 import { breathersOf, breathMarks, DungeonBreath, NO_BREATH } from './dungeonBreath.ts';
 import { DungeonView } from './dungeonView.ts';
 import { BreaksSeen } from './dungeonBreakables.ts';
@@ -72,6 +74,13 @@ export class DungeonDrawers {
   private readonly assets: Promise<CityAssets | null>;
   /** The forged props' table, once read. */
   props: PropTable | null = null;
+  /** The fires a home's, the cabin's or a Breach run's pieces burn, indoors (no smoke, no wind): made the first time
+   *  any burns, lit again only as the pieces' fires change, the ids of those burning by their keys. */
+  private runFires: { flames: Flames | null; fires: readonly FirePlace[]; ids: Map<string, number[]> } = {
+    flames: null,
+    fires: [],
+    ids: new Map(),
+  };
   /** The passage zone shown under ground, its pieces laid from the passages' pack while it has come. */
   private passage: {
     readonly now: PiecesNow;
@@ -86,11 +95,13 @@ export class DungeonDrawers {
     assets: Promise<CityAssets | null>,
     biomeOf: (continent: string) => string | null,
     canvas: HTMLCanvasElement | null = null,
+    drawn: { takes(x: number, y: number): boolean } | null = null,
   ) {
     this.biomeOf = biomeOf;
     this.gpu = gpu;
     this.canvas = canvas;
-    if (canvas) listenToMap(canvas);
+    // The map's pointer on `canvas`, but a phone's finger on the drawn interface (`drawn`), whose buttons shut it.
+    if (canvas) listenToMap(canvas, (x, y) => drawn?.takes(x, y) ?? false);
     this.scene = new DungeonScene(gpu);
     this.breath = new DungeonBreath(gpu);
     this.view = new DungeonView(gpu);
@@ -171,9 +182,9 @@ export class DungeonDrawers {
   /** One frame in a dungeon: its floor and cache, the fight's blood under the figures and its marks over them, the
    *  flames of its torches, fixtures and lamps over all of it (its scene draws them), the figures lit by its lights and
    *  the one `carried` in the player's left hand; `after` may draw over the finished picture, in the light where the
-   *  eye stands, and all of it drains toward grey by `drain`. The player (`you`, `seconds` since the last frame) is
-   *  walked on the dungeon's map, inked on the held parchment while it is up (`you.sheet`, where its map lies), as
-   *  `after` draws it (`drawMap`). */
+   *  eye stands, and all of it drains toward grey as `drained` says. The player (`you`, `seconds` since the last
+   *  frame) is walked on the dungeon's map, inked on the held parchment while it is up (`you.sheet`, where its map
+   *  lies), as `after` draws it (`drawMap`). */
   draw(
     foot: Foot,
     shown: FootFrame,
@@ -181,7 +192,7 @@ export class DungeonDrawers {
     time: number,
     fight: { under: Drawer; over: Drawer },
     after?: (encoder: GPUCommandEncoder, view: GPUTextureView, over: Overlay) => void,
-    drain = 0,
+    drained: Drained = {},
     carried: {
       readonly left: string | null | undefined;
       readonly feet: readonly [number, number, number];
@@ -198,7 +209,7 @@ export class DungeonDrawers {
     this.view.setBreakables(breaks.shown);
     BREAK_DUST.shown = breaks.shown;
     if (foot.dungeon) standWallBlocks(foot.dungeon.layout, foot.held.broken);
-    playCues(worldOutput(), breaks.broke, shown.shot.eye, shown.shot.yaw);
+    playCues(worldOutput(), breaks.broke, shown.shot.eye, [0, 0]);
     const laid = this.piecesLaid();
     // The Warrens' hollow wall, once it has given way, broken open where it stood (`hollowMesh.ts`).
     const hollow = foot.held.hollow?.open && foot.dungeon ? layHollow(foot.dungeon.layout, foot.held.hollow) : null;
@@ -236,7 +247,7 @@ export class DungeonDrawers {
       drawers,
       sky,
       after && ((encoder, view) => after(encoder, view, over)),
-      drain,
+      drained,
     );
   }
 
@@ -263,7 +274,8 @@ export class DungeonDrawers {
     if (foot.fallen && DUNGEON_MAP.open) DUNGEON_MAP.toggle();
     DUNGEON_MAP.tick(you, you.seconds);
     const sheet = you.sheet ?? null;
-    const screen = { width: this.canvas?.clientWidth || size.width, height: this.canvas?.clientHeight || size.height };
+    const [width, height] = [this.canvas?.clientWidth || size.width, this.canvas?.clientHeight || size.height];
+    const screen = { width, height, band: mapBand(width, height) };
     // Until the parchment is up, the map is laid out on the paper it will have, as the held map lays it on this screen.
     const paper = sheet?.ink ?? stageOf(screen).ink;
     // The company is gathered only while the map shows them.
@@ -295,18 +307,19 @@ export class DungeonDrawers {
     };
   }
 
-  /** One frame in a Breach's run: its spaces and pieces as `props` draws them over the dark, the fight's blood under
-   *  the figures and its marks over them; all of it under the run's own sky (underground, no sun), lit by the lamps
-   *  nearest the eye of those the pieces give (EVENT_LAMPS) and the light `carried`, the figures lit as the stone
-   *  round them is; `after` and `drain` as a dungeon's. */
+  /** One frame in a Breach's run, or in a home's or the cabin's room: its spaces and pieces as `props` draws them over
+   *  the dark, the game's fire burning indoors at each of their flames (theirs alone, none of the land's), the fight's
+   *  blood under the figures and its marks over them; all of it under the run's own sky (underground, no sun), lit by
+   *  the lamps nearest the eye of those the pieces give (EVENT_LAMPS) and the light `carried`, the figures lit as the
+   *  stone round them is; `after` and `drained` as a dungeon's. */
   drawRun(
     shown: FootFrame,
     size: { width: number; height: number },
     time: number,
     fight: { under: Drawer; over: Drawer },
-    props: Drawer,
+    props: Drawer & { readonly fires: readonly FirePlace[] },
     after?: (encoder: GPUCommandEncoder, view: GPUTextureView, over: Overlay) => void,
-    drain = 0,
+    drained: Drained = {},
     carried: {
       readonly left: string | null | undefined;
       readonly feet: readonly [number, number, number];
@@ -328,6 +341,12 @@ export class DungeonDrawers {
       },
       fight.over,
     ];
+    const burning = this.runFires;
+    if (burning.fires !== props.fires && (burning.flames || props.fires.length > 0)) {
+      burning.flames ??= Object.assign(new Flames(this.gpu), { indoors: true });
+      [burning.fires, burning.ids] = [props.fires, relightFires(burning.flames, burning.ids, props.fires)];
+    }
+    if (burning.flames && burning.flames.count > 0) drawers.push(burning.flames);
     const over = { width: size.width, height: size.height, light: runLightAt(sky, lamps) };
     const drawn = { look: sky, lamps };
     this.scene.draw(
@@ -337,7 +356,7 @@ export class DungeonDrawers {
       drawers,
       drawn,
       after && ((encoder, view) => after(encoder, view, over)),
-      drain,
+      drained,
     );
   }
 }

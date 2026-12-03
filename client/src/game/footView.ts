@@ -1,12 +1,15 @@
 import { FEEL } from '../combat/attackFeel.ts';
 import { FightBlood, surfacesOf } from '../combat/fightBlood.ts';
 import type { PlayerPlates } from '../combat/playerPlates.ts';
-import { Hud } from '../combat/hud.ts';
+import { Hud, type PhoneArms } from '../combat/hud.ts';
 import type { BannerTone } from '../combat/publicBanner.ts';
 import type { Box as Laid } from '../ui/quads.ts';
 import { abilityPictures } from './artsCards.ts';
 import { hudKeys } from './controls.ts';
-import { capFace } from './hudParts.ts';
+import { capFace, Tween } from './hudParts.ts';
+import { DRAIN_S } from './drain.ts';
+import { motionReduced } from '../plus/kit.ts';
+import { ease } from '../ui/ease.ts';
 import { MarkDraw } from '../combat/markDraw.ts';
 import type { Gpu } from '../gpu.ts';
 import type { Stack } from '../ui/stack.ts';
@@ -19,6 +22,7 @@ import { fromEyeMatrix, type Shot, shifted, shiftedExactly } from './camera.ts';
 import { times } from './deckFight.ts';
 import type { Foot, FootFrame } from './foot.ts';
 import type { NodeInfo } from './worldData.ts';
+import type { Node } from '../ui/node.ts';
 import type { Drawer } from './scene.ts';
 import { SwingView } from './swingView.ts';
 
@@ -48,6 +52,8 @@ export class FootView {
   private readonly hud: Hud;
   /** Whether the fight's display shows: on foot only. */
   private showing = false;
+  /** How far the display has fallen away as the player died: 0 standing, 1 gone, over the world's drain. */
+  private readonly away = new Tween(0, DRAIN_S, ease);
   private blood: { readonly foot: FootShown; readonly drawn: FightBlood; readonly origin: Point } | null = null;
 
   /** The display is a layer of `stack` under the game's own; `beside` answers where the game's own pieces over the
@@ -73,8 +79,24 @@ export class FootView {
     );
     stack.under((ui) => {
       laidBy = ui;
-      return this.showing ? this.hud.node(ui) : null;
+      const gone = this.away.value(performance.now() / 1000, motionReduced());
+      if (!this.showing) return null;
+      if (gone <= 0) return this.hud.node(ui);
+      // Fallen away, the display leaves its veil standing: the link lost or rejoining is still said.
+      const fading: Node | false = gone < 1 && {
+        width: 'grow',
+        height: 'grow',
+        through: true,
+        opacity: 1 - gone,
+        children: [this.hud.node(ui, false)],
+      };
+      return { width: 'grow', height: 'grow', through: true, children: [fading, this.hud.veilAlone()] };
     });
+  }
+
+  /** What a phone's right thumb's buttons wear while the display shows (`Hud.phoneArms`); none while it does not. */
+  get phoneArms(): PhoneArms | null {
+    return this.showing ? this.hud.phoneArms : null;
   }
 
   /** Whether the fight's display shows (on foot), whether a Boss's bar or a public event's banner (its tone) stands
@@ -95,7 +117,10 @@ export class FootView {
     this.hud.forget();
     const [x, y] = foot.node.spawns[0] ?? foot.node.centre;
     const origin: Point = [x, y, 0];
-    const surfaces = surfacesOf(foot.boxes, (east, south, up) => groundAt(east, south, up) ?? 0);
+    const surfaces = surfacesOf(
+      () => foot.boxes,
+      (east, south, up) => groundAt(east, south, up) ?? 0,
+    );
     this.blood = { foot, drawn: new FightBlood(this.gpu, surfaces, location.search, origin, SAMPLES), origin };
     return this.blood;
   }
@@ -188,6 +213,11 @@ export class FootView {
   /** The plates over other players, and the one the crosshair rests on within reach. */
   get playerPlates(): PlayerPlates {
     return this.hud.playerPlates;
+  }
+
+  /** Lets the display fall away while the player is `dead`, and stands it again once they are not. */
+  fallAway(dead: boolean): void {
+    this.away.set(dead ? 1 : 0, performance.now() / 1000);
   }
 
   /** Hides the fight's display for this frame alone, its drawing kept: as while the held map is up. */

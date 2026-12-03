@@ -1,14 +1,17 @@
 // The intro, the story's first beat: the camera fades in high over the cloud at first light, goes down through the
 // cloud to Saltmere, where gulls wheel over the harbour, and ends as the title rises and a prompt to begin breathes.
-// Holding Space goes straight to the title. Where the page has accounts, beginning opens the character screen over the
-// title's scene, and the intro ends once a character is chosen there.
+// Holding Space goes straight to the title. Saltmere shows only once its town stands: until then the black holds over
+// it. Where the page has accounts, beginning opens the character screen over the title's scene, and the intro ends
+// once a character is chosen there.
 import { railShot } from '../../cinema/rail.ts';
 import { playedByTouch } from '../../cinema/screen.ts';
 import { BINDS } from '../../player/input.ts';
 import type { Shot } from '../camera.ts';
 import { boundWord } from '../controls.ts';
 import type { Hearing } from '../audio/music/directorLaw.ts';
-import type { Beat, Tick } from './beat.ts';
+import { READY_WAIT_S } from '../flow.ts';
+import { drawnWhole } from '../../standIns.ts';
+import { type Beat, SCENE, type Tick } from './beat.ts';
 import { HOME_S, homeRail, type IslandFrame, islandFrame, shipsOff, titleEye } from './introShots.ts';
 import { sung } from './music.ts';
 import type { Sailed, Sailing } from './sailing.ts';
@@ -22,13 +25,20 @@ const CLOUD_S = 1.1;
 const CLOUD_WHITE = 0.92;
 /** How fast the camera flies on through the cloud. */
 const CLOUD_M_S = 60;
-/** How long a skip's black takes to come down before the title shows under it. */
+/** How long the black takes to come down over the view before Saltmere's shot is drawn under it. */
 const SKIP_BLACK_S = 0.4;
+/** How long the cloud's white holds past its second, the camera flying on, for a town still not standing before the
+ *  black comes down over it. */
+const CLOUD_HOLD_S = 1;
+/** How long the black lifts over Saltmere: on the title, or on the glide from its start. */
+const LIFT_TITLE_S = 1.2;
+const LIFT_GLIDE_S = 1.6;
 /** How long the prompt waits after the title rises, and how fast the view drifts while the title waits. */
 const PROMPT_AFTER_S = 2.4;
 const DRIFT_M_S = 3;
 
-type Phase = 'dark' | 'dawn' | 'cloud' | 'skipped' | 'home' | 'title';
+/** `veiled`: the black over the view, held until Saltmere's town stands, then lifted on the glide or the title. */
+type Phase = 'dark' | 'dawn' | 'cloud' | 'veiled' | 'home' | 'title';
 
 /** What beginning at the title opens, where the page has accounts: the character screen, which answers whether the
  *  story is played from its storm, the player goes on past it, or comes back to the title. `straight`: it opens at
@@ -50,6 +60,11 @@ export class Intro implements Beat {
   private phase: Phase = 'dark';
   private since = 0;
   private lastShot: Shot | null = null;
+  /** What the black lifts on once the town stands: the title (a skip, or the character screen first), or the glide
+   *  from its start (a cloud the town was not ready behind). */
+  private lifts: 'glide' | 'title' = 'title';
+  /** Whether Saltmere's weather, sound and birds are laid. */
+  private home = false;
   private begun = false;
   private readonly gate: TitleGate | null;
   done = false;
@@ -63,8 +78,8 @@ export class Intro implements Beat {
     this.saltmere = islandFrame(stage.parts.landmass());
     stage.parts.screen.fade(1, 0);
     if (gate?.straight) {
-      // The title's scene comes up behind the screen, from black.
-      this.enter('skipped');
+      // The title's scene comes up behind the screen, from black, once its town stands.
+      this.veil('title');
       this.begin();
     }
   }
@@ -96,7 +111,10 @@ export class Intro implements Beat {
     this.enter('cloud');
   }
 
-  private goHome(): void {
+  /** Saltmere's morning: its weather, its sound and its gulls. */
+  private layHome(): void {
+    if (this.home) return;
+    this.home = true;
     const { birds, ambience } = this.stage.parts;
     const frame = this.saltmere;
     this.stage.weatherTowards(SALTMERE, 2.5);
@@ -111,14 +129,25 @@ export class Intro implements Beat {
       45,
       13,
     );
-    this.enter('home');
+  }
+
+  /** Whether Saltmere's town stands and the last frames drew it whole, nothing standing in: what the black waits on
+   *  before Saltmere shows. A town that could not be built counts as standing, so nothing waits on it. */
+  private townStands(): boolean {
+    return (this.stage.parts.landDrawers()?.ready() ?? true) && drawnWhole();
+  }
+
+  /** The black comes down over the view, and lifts on `lifts` once the town stands. */
+  private veil(lifts: 'glide' | 'title'): void {
+    this.lifts = lifts;
+    this.enter('veiled');
+    this.stage.parts.screen.fade(1, SKIP_BLACK_S);
   }
 
   /** Holding Space goes straight to Saltmere's title: the view goes black, and the title shows under it. */
   skip(): void {
     if (!this.skippable) return;
-    this.enter('skipped');
-    this.stage.parts.screen.fade(1, SKIP_BLACK_S);
+    this.veil('title');
   }
 
   key(key: string, down: boolean): boolean {
@@ -194,11 +223,15 @@ export class Intro implements Beat {
       }
       case 'cloud': {
         const last = this.lastShot ?? lens(railShot(homeRail(frame), 0, LENS.fov));
-        if (this.since >= CLOUD_S) {
-          this.goHome();
-          screen.fade(0, 1.6, 'white');
+        const stands = this.since >= CLOUD_S && this.townStands();
+        if (stands) {
+          this.layHome();
+          this.enter('home');
+          screen.fade(0, LIFT_GLIDE_S, 'white');
           return lens(railShot(homeRail(frame), 0, LENS.fov, 'out'));
         }
+        // The town not standing yet, the camera flies on in the white a second more, then the black waits on it.
+        if (this.since >= CLOUD_S + CLOUD_HOLD_S) this.veil('glide');
         const ahead = tick.seconds * CLOUD_M_S;
         const eye: [number, number, number] = [
           last.eye[0] + Math.sin(last.yaw) * ahead,
@@ -207,14 +240,21 @@ export class Intro implements Beat {
         ];
         return { ...last, eye };
       }
-      case 'skipped': {
-        // The view holds where the skip found it while the black comes down over it.
-        const held = this.lastShot ?? lens(railShot(homeRail(frame), 0, LENS.fov));
-        if (this.since < SKIP_BLACK_S) return held;
-        this.goHome();
-        this.since = HOME_S;
+      case 'veiled': {
+        // The view holds where the black found it while the black comes down over it; under it, Saltmere's shot the
+        // black lifts on is drawn, and its morning laid, until the town stands. Past a second the logo shows over it,
+        // but not under the character screen. The town waits as long as the game's veil does at most.
+        if (this.since < SKIP_BLACK_S) return this.lastShot ?? lens(railShot(homeRail(frame), 0, LENS.fov));
+        this.layHome();
         screen.fade(0, 0, 'white');
-        screen.fade(0, 1.2);
+        const waited = this.since - SKIP_BLACK_S;
+        const stands = this.townStands() || waited >= READY_WAIT_S;
+        screen.showLoading(!stands && !this.begun && waited >= SCENE.blackS);
+        const from = this.lifts === 'title' ? HOME_S : 0;
+        if (!stands) return lens(railShot(homeRail(frame), from, LENS.fov, 'out'));
+        screen.fade(0, this.lifts === 'title' ? LIFT_TITLE_S : LIFT_GLIDE_S);
+        this.enter('home');
+        this.since = from;
         return this.shotNow({ ...tick, seconds: 0 });
       }
       case 'home': {

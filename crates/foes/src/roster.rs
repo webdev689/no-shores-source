@@ -257,7 +257,7 @@ impl FoeType {
 }
 
 /// A new foe of a type at a rank (its first, if it does not come in that one) standing at (x, y) facing `facing`: its
-/// fighter (its type's side, its type's arms, weight, health, poise and might at that rank, an ally on the players'
+/// fighter (its type's side, its type's arms, weight, health, Grace and might at that rank, an ally on the players'
 /// side) and its brain.
 #[must_use]
 pub fn spawn(foe_type: &'static FoeType, rank: Rank, x: f64, y: f64, facing: f64) -> (Fighter, Brain) {
@@ -266,7 +266,7 @@ pub fn spawn(foe_type: &'static FoeType, rank: Rank, x: f64, y: f64, facing: f64
     let mut body = movement::standing(x, y);
     body.facing = facing;
     let arms = arms_of(numbers.right, numbers.left, true);
-    let mut fighter = combat::fighter(foe_type.side(), body, arms, numbers.weight, numbers.health, numbers.poise);
+    let mut fighter = combat::fighter(foe_type.side(), body, arms, numbers.weight, numbers.health, numbers.grace);
     fighter.aim = facing;
     fighter.might = numbers.might;
     fighter.ally = fighter.side.is_players();

@@ -364,3 +364,25 @@ test("worker: a module's route never takes over the sign-in's or the panel's", a
   assert.equal((await bot.call(new Request('https://bot.test/v1/panel/me'))).status, 401);
   assert.equal((await bot.call(start())).status, 302);
 });
+
+test('worker: a fault behind any route is answered as JSON the panel can read, its origin allowed, and logged', async () => {
+  const faulty: ServerModule = {
+    id: 'faulty',
+    fetch: async () => {
+      throw new Error('D1_ERROR: the database is busy');
+    },
+  };
+  const bot = await standWorker({ modules: [faulty] });
+  const logged: unknown[] = [];
+  const error = console.error;
+  console.error = (...said: unknown[]) => void logged.push(said);
+  try {
+    const answer = await bot.call(new Request('https://bot.test/v1/anything', { headers: { Origin: ORIGIN } }));
+    assert.equal(answer.status, 500);
+    assert.equal(answer.headers.get('access-control-allow-origin'), ORIGIN);
+    assert.deepEqual(await bodyOf(answer), { error: 'internal' });
+    assert.equal(logged.length, 1);
+  } finally {
+    console.error = error;
+  }
+});

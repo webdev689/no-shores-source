@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { BROWSERS_SIGN_INS, PAGE, copyText, openFile, saveFile, touchesHeld } from './page.ts';
+import { BROWSERS_SIGN_INS, PAGE, copyText, openFile, playsAsPhone, saveFile, touchesHeld } from './page.ts';
 
 test('a link opens in a new tab, apart from the game', () => {
   const opened: unknown[][] = [];
@@ -132,5 +132,45 @@ test('a sign-in the browser refuses as it makes it is not kept, and keeping it e
   } finally {
     delete (globalThis as { PasswordCredential?: unknown }).PasswordCredential;
     Object.defineProperty(globalThis.navigator, 'credentials', { value: undefined, configurable: true });
+  }
+});
+
+test("a phone's page keeps the screen awake while it shows, and asks for full screen once, at a touch", async () => {
+  const page = globalThis as unknown as Record<string, unknown>;
+  const was = { document: page['document'], navigator: page['navigator'], addEventListener: page['addEventListener'] };
+  const doc = Object.assign(new EventTarget(), {
+    hidden: false,
+    fullscreenEnabled: true,
+    fullscreenElement: null as unknown,
+    documentElement: { requestFullscreen: async () => void (fulls += 1) },
+  });
+  const window = new EventTarget();
+  let [locks, released, fulls] = [0, 0, 0];
+  const wakeLock = { request: async () => ((locks += 1), { release: async () => void (released += 1) }) };
+  Object.defineProperty(globalThis, 'navigator', { value: { wakeLock }, configurable: true });
+  Object.assign(page, { document: doc, addEventListener: window.addEventListener.bind(window) });
+  const settle = () => new Promise((done) => setTimeout(done, 0));
+  try {
+    playsAsPhone(true);
+    await settle();
+    assert.equal(locks, 1, 'the screen kept awake');
+    doc.hidden = true;
+    doc.dispatchEvent(new Event('visibilitychange'));
+    await settle();
+    assert.equal(released, 1, 'let go while the page is away, as the browser would');
+    doc.hidden = false;
+    doc.dispatchEvent(new Event('visibilitychange'));
+    await settle();
+    assert.equal(locks, 2, 'kept again on its return');
+    const touch = Object.assign(new Event('pointerup'), { pointerType: 'touch' });
+    window.dispatchEvent(touch);
+    window.dispatchEvent(Object.assign(new Event('pointerup'), { pointerType: 'touch' }));
+    assert.equal(fulls, 1, 'full screen asked once');
+    playsAsPhone(false);
+    await settle();
+    assert.equal(released, 2);
+  } finally {
+    Object.defineProperty(globalThis, 'navigator', { value: was.navigator, configurable: true });
+    Object.assign(page, { document: was.document, addEventListener: was.addEventListener });
   }
 });

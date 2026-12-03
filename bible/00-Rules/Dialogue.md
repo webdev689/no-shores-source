@@ -36,4 +36,6 @@ and reels' lines (rules 1 and 4, and each reel told by a voiced speaker), and on
 (`content/quests/quests.json`: each scene they name is the story's, each speaker the cast's, and what they show on the
 screen holds no dash or ellipsis, [[The Audit's Leftovers Are Fixed as Claude Suggested]]; and no speaker says more than
 two lines in a row across a quest's seams, its `begin` into its first task's `start` and each task's `end` into the next
-task's `start`, [[The Dialogue Check Holds Two Lines a Turn Across a Quest's Seams]]); review for the rest.
+task's `start`, [[The Dialogue Check Holds Two Lines a Turn Across a Quest's Seams]]), and on the story missions'
+bosses (`content/quests/missions.json`: the scenes a boss wakes with and calls its foes with, `wakes` and `calls`, are
+the story's); review for the rest.

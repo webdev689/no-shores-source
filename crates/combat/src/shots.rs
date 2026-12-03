@@ -21,7 +21,7 @@ pub struct Shot {
 }
 
 /// What each weapon's shot does: speed (0 for a ball, which arrives at once), damage at a full draw, weight against
-/// poise and guards, and the ticks before it shoots again: the first person's firing frames and its reload.
+/// Grace and guards, and the ticks before it shoots again: the first person's firing frames and its reload.
 #[must_use]
 pub fn shot_numbers(ranged: Ranged) -> (f64, f64, f64, u32) {
     match ranged {
@@ -80,6 +80,8 @@ fn ball_spent(shot: &Shot) -> bool {
 /// An aimed shot strikes this many times as hard as a quick one: a gun's or a crossbow's at once, a bow's once it has
 /// been aimed this many ticks, and by its share of them before: taking the aim is worth twice the lock's seeking.
 pub const AIMED_POWER: f64 = 2.0;
+/// shortcut: a bow's draw is fixed at its Balanced Reload speed's second; give it a tier table if a bow is rated
+/// otherwise.
 pub const DRAW_FULL: u32 = 60;
 /// A flight is let go after this many ticks.
 pub const FLIGHT_TICKS: u32 = 240;
@@ -104,23 +106,17 @@ pub fn loose(owner: FighterId, ranged: Ranged, chest: [f64; 3], bearing: f64, pi
     }
 }
 
-/// The share of its weapon's damage a player's shot strikes with before its aim: `QUICK_POWER` of it, and of a bow's
-/// two thirds, as its shots come three times as fast as a crossbow's and would otherwise outstrike every gun. A
-/// foe's shot is whole, quick or aimed.
+/// The share of its weapon's damage a player's quick shot strikes with: its loadout's aimed shot by its Damage tier
+/// (`tiers::SHOT`), at `QUICK_POWER` of it. A foe's shot is whole, quick or aimed.
 #[must_use]
 pub fn player_power(ranged: Ranged) -> f64 {
-    QUICK_POWER * if ranged == Ranged::Bow { PLAYER_BOW } else { 1.0 }
+    QUICK_POWER * crate::tiers::ranged_tiers(ranged).damage.of(crate::tiers::SHOT) / shot_numbers(ranged).1
 }
 
-/// A player's quick shot finds its locked foe without aiming, so it strikes only this share of its weapon's damage:
-/// untrimmed, every Ranged weapon's quick shots strike less a second than any Melee loadout's blows, and a shot picks
-/// a foe off where a blade does the killing.
-pub const QUICK_POWER: f64 = 0.6;
-
-/// A player's bow strikes two thirds of the bow's damage, so its quick shots come about as fast as a thunderlock's, a
-/// quiver of either kind of shot strikes as hard as a gun's carried shots, and an aimed shot is still the same share
-/// more than a quick one as a gun's.
-pub const PLAYER_BOW: f64 = 2.0 / 3.0;
+/// A player's quick shot finds its locked foe without aiming, so it strikes half what the aimed one does
+/// (`AIMED_POWER`): untrimmed, every Ranged weapon's quick shots strike less a second than any Melee loadout's blows,
+/// and a shot picks a foe off where a blade does the killing.
+pub const QUICK_POWER: f64 = 1.0 / AIMED_POWER;
 
 /// The power of a player's shot aimed `aimed` ticks: a bow's grows from a quick shot's to `AIMED_POWER` times as much
 /// over `DRAW_FULL`, a crossbow's or a gun's is `AIMED_POWER` times a quick shot's at once.
@@ -128,6 +124,19 @@ pub const PLAYER_BOW: f64 = 2.0 / 3.0;
 pub fn aimed_power(ranged: Ranged, aimed: u32) -> f64 {
     let share = if ranged == Ranged::Bow { (f64::from(aimed) / f64::from(DRAW_FULL)).min(1.0) } else { 1.0 };
     player_power(ranged) * (1.0 + (AIMED_POWER - 1.0) * share)
+}
+
+/// The power a player's aimed shot is loosed at, drawn `drawn` ticks (to `DRAW_FULL`), as its trim and might make it.
+#[must_use]
+pub fn drawn_power(ranged: Ranged, drawn: u32, trim: &crate::Trim, might: f64) -> f64 {
+    aimed_power(ranged, drawn) * trim.aimed * might
+}
+
+/// Whether a player's shot was loosed from its weapon at its full draw by a fighter of this trim and might: a bow's
+/// drawn whole, a crossbow's or a gun's from the draw at all.
+#[must_use]
+pub fn fully_drawn(shot: &Shot, trim: &crate::Trim, might: f64) -> bool {
+    shot.damage == shot_numbers(shot.ranged).1 * drawn_power(shot.ranged, DRAW_FULL, trim, might)
 }
 
 /// The bearing and pitch that carry a shot from a chest to a target's: straight for a ball, and for an arrow or a

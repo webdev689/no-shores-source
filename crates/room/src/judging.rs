@@ -168,6 +168,8 @@ pub(crate) struct Pending {
     pub defender: FighterId,
     pub tick: u64,
     pub check: Check,
+    /// A boss's mechanic (its roar), weighed as no foe's hit is (`settle_as`).
+    pub scripted: bool,
 }
 
 /// A telegraphed blow's landing, waiting for every player in its reach to be judged: whether any was struck or
@@ -193,7 +195,7 @@ pub fn how_of_swing(attack: &Attack, defender: FighterId) -> How {
 
 impl Room {
     /// Judges a blow against `then`, the defender as its striker saw it, and settles it now. `hand` is the striking
-    /// player's loadout, if a player struck.
+    /// player's loadout, if a player struck. Answers the verdict as it was settled, none for a blow set aside.
     pub(crate) fn judge_now(
         &mut self,
         blow: &Blow,
@@ -201,32 +203,59 @@ impl Room {
         defender: FighterId,
         then: &Fighter,
         hand: Option<Slot>,
-    ) -> Verdict {
-        let verdict = judge(blow, then);
-        self.settle(blow, how, defender, verdict, hand);
-        verdict
+    ) -> Option<Verdict> {
+        self.settle(blow, how, defender, judge(blow, then), hand)
+    }
+
+    /// Whether a blow on `defender` is set aside, touching no one: a foe arriving is touched by nothing until it lands
+    /// (`arrivals.rs`), nor a crewman who gave up (`deck_goals`); no one harms their own side, a player never striking
+    /// a companion; and the fallen are past harm.
+    pub(crate) fn sets_aside(&self, striker: FighterId, defender: FighterId) -> bool {
+        let Some(before) = self.fighter(defender) else { return true };
+        let ally = striker != defender && self.fighter(striker).is_some_and(|by| by.side == before.side);
+        self.untouched(defender) || before.dead() || ally
     }
 
     /// Does what a verdict does to the defender and its striker as they are now, its damage weighed by their statuses,
-    /// and tells it. A player's blow that lands on a foe shares its kill, which pays everyone who shares it.
-    pub(crate) fn settle(&mut self, blow: &Blow, how: How, defender: FighterId, verdict: Verdict, hand: Option<Slot>) {
-        let Some(before) = self.fighter(defender).copied() else { return };
-        // A foe arriving is touched by nothing until it lands (`arrivals.rs`), nor a crewman who gave up
-        // (`deck_goals`); no one harms their own side, a player never striking a companion; and the fallen are past
-        // harm. A shot on any of them strikes no one, which breaks Strikethrough's row as a miss does.
-        let ally = blow.striker != defender && self.fighter(blow.striker).is_some_and(|by| by.side == before.side);
-        if self.untouched(defender) || before.dead() || ally {
+    /// and tells it. A player's blow that lands on a foe shares its kill, which pays everyone who shares it. Answers
+    /// the verdict as it was settled; none for a blow set aside (`sets_aside`), which nothing counts.
+    pub(crate) fn settle(
+        &mut self,
+        blow: &Blow,
+        how: How,
+        defender: FighterId,
+        verdict: Verdict,
+        hand: Option<Slot>,
+    ) -> Option<Verdict> {
+        self.settle_as(blow, how, defender, verdict, hand, false)
+    }
+
+    /// `settle`, a `scripted` harm (a boss's mechanic or harmful ground, `harm_share`) weighed as no foe's hit is.
+    pub(crate) fn settle_as(
+        &mut self,
+        blow: &Blow,
+        how: How,
+        defender: FighterId,
+        verdict: Verdict,
+        hand: Option<Slot>,
+        scripted: bool,
+    ) -> Option<Verdict> {
+        let before = self.fighter(defender).copied()?;
+        // A shot on a fighter set aside strikes no one, which breaks Strikethrough's row as a miss does.
+        if self.sets_aside(blow.striker, defender) {
             if matches!(blow.kind, BlowKind::Shot(_)) {
                 self.shot_missed(blow.striker);
             }
-            return;
+            return None;
         }
+        // Judged against the defender as its striker saw it: a block it cannot pay for now fells its guard.
+        let verdict = combat::judge::judged_now(blow, verdict, &before);
         let harms = matches!(verdict, Verdict::Hit { .. } | Verdict::Blocked { .. } | Verdict::GuardBroken { .. });
         if let Some(found) = self.players.get_mut(&defender).filter(|_| harms) {
             found.struck_at = Some(self.clock);
         }
         let crit = harms && crits(blow, self.fighter(blow.striker), &before);
-        let verdict = self.weighed(blow, &before, verdict);
+        let verdict = self.weighed(blow, &before, verdict, scripted);
         let (verdict, shielded) = self.shielded(defender, blow, verdict);
         let held = self.held_up(defender, suffer(&before, blow, &verdict));
         let court = self.warded(defender, held);
@@ -264,6 +293,7 @@ impl Room {
             self.perks_after(blow.striker, defender, &verdict, after.dead());
         }
         self.verbs_after(blow, defender, &verdict, after.dead());
+        self.crafts_after(blow, defender, &verdict, crit, (&before, &after));
         self.hollow_struck(blow, defender, &verdict);
         self.arts_after(blow, &before, &verdict, after.dead() && self.foes.contains_key(&defender));
         if after.dead() && self.foes.contains_key(&defender) {
@@ -316,6 +346,7 @@ impl Room {
         self.verdicts.push((blow.striker, defender, verdict));
         self.atheric_after(blow, defender, &before, &verdict, &after);
         self.quests_after(blow, how, defender, &verdict, after.dead() && !before.dead());
+        Some(verdict)
     }
 
     /// The verdict as a foe's shield leaves it: the shield takes the blow's damage first, weighed by the blow's element
@@ -337,14 +368,12 @@ impl Room {
         let element = if every_hand { Some(shield.element) } else { gear::Element::from_number(blow.element) };
         let held = shield.left;
         let verdict = match verdict {
-            // A blow the shield holds whole does not reach the foe at all, so it fills no poise either.
-            Verdict::Hit { damage, poise } => {
+            // A blow the shield holds whole does not reach the foe at all, so it takes no Grace either.
+            Verdict::Hit { damage, grace } => {
                 let reached = shield.struck(damage, element);
-                Verdict::Hit { damage: reached, poise: if reached > 0.0 { poise } else { 0.0 } }
+                Verdict::Hit { damage: reached, grace: if reached > 0.0 { grace } else { 0.0 } }
             }
-            Verdict::Blocked { damage, stamina } => {
-                Verdict::Blocked { damage: shield.struck(damage, element), stamina }
-            }
+            Verdict::Blocked { damage, grace } => Verdict::Blocked { damage: shield.struck(damage, element), grace },
             Verdict::GuardBroken { damage } => Verdict::GuardBroken { damage: shield.struck(damage, element) },
             other => return (other, None),
         };
@@ -421,7 +450,7 @@ impl Room {
             _ => Some(judge(&pending.blow, then)),
         };
         if let Some(verdict) = verdict {
-            self.settle(&pending.blow, pending.how, pending.defender, verdict, None);
+            self.settle_as(&pending.blow, pending.how, pending.defender, verdict, None, pending.scripted);
         }
         self.group_judged(pending, verdict);
     }
@@ -527,7 +556,9 @@ impl Room {
             let covered = libm::sqrt(east * east + south * south + up * up);
             let blow = held.map_or(blow, |held| Self::at_range(blow, covered, &held.trim));
             let blow = self.vigil(blow, covered);
-            self.judge_now(&blow, How::Shot, defender, &then, Some(Slot::Ranged));
+            if let Some(verdict) = self.judge_now(&blow, How::Shot, defender, &then, Some(Slot::Ranged)) {
+                self.ball_after(shot, defender, &verdict);
+            }
         } else {
             self.shot_missed(shot.owner);
             if stopped && struck.is_none() {
@@ -541,11 +572,11 @@ impl Room {
     /// their view.
     pub(crate) fn blow_lands(&mut self, blow: &Blow, how: How, defender: FighterId, check: Check) -> Option<Verdict> {
         if self.players.contains_key(&defender) {
-            self.pending.push(Pending { blow: *blow, how, defender, tick: self.clock, check });
+            self.pending.push(Pending { blow: *blow, how, defender, tick: self.clock, check, scripted: false });
             None
         } else {
             let then = self.fighter(defender).copied()?;
-            Some(self.judge_now(blow, how, defender, &then, Some(Slot::Ranged)))
+            self.judge_now(blow, how, defender, &then, Some(Slot::Ranged))
         }
     }
 }

@@ -143,6 +143,8 @@ export class ReelPlayer {
   private readonly removeLayer: () => void;
   /** Whether a touch is held on the view, which skips as held Continue does. */
   private touching = false;
+  /** The reel's time a held plate owes its pictures, taken up once the plate is drawn. */
+  private owed = 0;
   private readonly unlisten: () => void;
 
   constructor(parts: ReelParts) {
@@ -240,9 +242,14 @@ export class ReelPlayer {
    *  held Continue (`skipHeld`) or a touch for a second skips it, keeping every fade. */
   frame(seconds: number, skipHeld: boolean): void {
     const playing = this.playing;
-    // A plate not drawn yet as the reel comes to it (a slow device): the reel and its sound wait on it.
-    const moving = playing?.stage === 'reel' && !this.drawnFor(playing, seconds) ? 0 : seconds;
-    this.sound.frame(moving);
+    // The reel moves as its score's clock does (`ReelSound.step`). A plate not drawn yet as the reel comes to it (a
+    // slow device) holds the pictures, which catch up once it is there; the sound never waits on one.
+    const step = this.sound.step(seconds);
+    const owed = this.owed + step;
+    const held = playing?.stage === 'reel' && !this.drawnFor(playing, owed);
+    this.owed = held ? owed : 0;
+    const moving = held ? 0 : owed;
+    this.sound.frame(step, seconds > 0);
     if (!playing) return;
     const { screen } = this.parts;
     // Only the way in and the plates are skipped: the black after and the view coming back are already the way out.
@@ -383,7 +390,9 @@ export class ReelPlayer {
   private captionNode(ui: Interface): Child {
     const typing = this.playing?.stage === 'reel' ? this.playing.typing : null;
     if (!typing) return null;
-    const { width, height } = ui.size;
+    // Laid inside a phone's safe area (`Float.to: 'safe'`), as the skip hint is.
+    const { height } = ui.size;
+    const width = ui.size.width - ui.safe.left - ui.safe.right;
     // Centred in the bottom bar between the skip hint and its mirror; where that leaves too narrow a column, as on a
     // phone, the caption spans the view and stands above the hint instead.
     const clear = this.parts.screen.skipClear(ui.renderer.face);
@@ -393,8 +402,9 @@ export class ReelPlayer {
     // A caption of more lines than a short view's bar holds is lifted so its last line stays in the view; counted on
     // the whole line, so it never moves while the line is typed.
     const lines = wrapped(ui.renderer.face, typing.text, CAPTION_SIZE, column).length;
+    // The bar's middle is the screen's, measured here from the safe area's foot.
     const middle = Math.max(
-      Math.round(height * 0.055),
+      Math.round(height * 0.055) - ui.safe.bottom,
       Math.ceil((lines * CAPTION_LEADING_PX) / 2) + CAPTION_GAP_PX / 2,
     );
     const float = beside
@@ -402,7 +412,7 @@ export class ReelPlayer {
       : { anchor: [0.5, 1] as const, y: -(clear.height + CAPTION_GAP_PX) };
     return {
       width: column,
-      float: { to: 'screen', at: [0.5, 1], z: SCREEN_Z + 1, ...float },
+      float: { to: 'safe', at: [0.5, 1], z: SCREEN_Z + 1, ...float },
       children: [
         {
           width: 'grow',

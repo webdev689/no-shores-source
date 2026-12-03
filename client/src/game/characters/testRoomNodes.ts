@@ -3,7 +3,7 @@
 // Back to the characters.
 import type { Child, Node } from '../../ui/node.ts';
 import type { Interface } from '../../ui/ui.ts';
-import { PRESTIGE_INK } from '../characterPage.ts';
+import { PRESTIGE_INK } from '../characterMiddle.ts';
 import { INK, type Hint, focusRing, hintsNode, words } from '../gearNodes.ts';
 import { CHARACTERS_Z, VIGNETTE, fitOf } from './characterNodes.ts';
 import { TEST_CHARACTER, TEST_RULES, type TestEntry } from './testRuns.ts';

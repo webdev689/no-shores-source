@@ -1,6 +1,7 @@
 import type { GlowElement } from '../elementGlow.ts';
 import type { Climb } from './climbHands.ts';
 import type { Pace } from './weaponMachine.ts';
+import type { FpAnima } from './animaHands.ts';
 
 /** What the first person shows this frame, from the one who sees it. `right` and `left` are forge layers (`sword_iron`,
  *  `bow_long_elven`, `pistolet_l`, `shield_kite_iron`, `torch_l`, `lantern`; null for an empty hand), `armour` the sets
@@ -47,6 +48,13 @@ export interface FirstPersonState {
   readonly spare?: { readonly right: string | null; readonly left: string | null; readonly own?: Armed } | null;
   /** How far through a healing drink the player is, 0 to 1, the weapon put away for it; none while not drinking. */
   readonly drinking?: number | null;
+  /** Whether the cast under way is the Sunwell's call to the sun, which raises both hands into the fire and holds
+   *  them. */
+  readonly calling?: boolean;
+  /** What an Anima holds the hands to: aloft, or the Shadow Lashes in them (`animaHands.ts`). */
+  readonly anima?: FpAnima | null;
+  /** The Anima whose hands the player's cast will take, asked for ahead while it charges: aloft, or the lashes. */
+  readonly warming?: 'hover' | 'lashes' | null;
 }
 
 /** The faction, by its key, whose own colour each hand's weapon of a loadout wears; none for none. */

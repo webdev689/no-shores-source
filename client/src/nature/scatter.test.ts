@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { castOf } from './cast.ts';
 import type { GroundAt, GroundSampler } from './ground.ts';
 import type { Cast } from './kinds.ts';
-import { formKinds, PLANTED_FLOATS, type ScatterGround, scatterTile, TILE_M } from './scatter.ts';
+import { formKinds, growthAt, PLANTED_FLOATS, type ScatterGround, scatterTile, TILE_M } from './scatter.ts';
 
 const FLAT: GroundAt = { height: 40, slope: 0.05, water: 'dry', mark: 0 };
 
@@ -270,4 +270,17 @@ test("a plant planted with its foot, turn and scale stands on the caller's groun
     sample: () => ({ ...FLAT, slope: 0 }),
   });
   assert.ok(grown.length > PLANTED_FLOATS);
+});
+
+test('no tree, shrub or grass grows where the land is drawn wholly rock, from a slope of 0.55', () => {
+  for (const biome of ['temperate-coast', 'highland', 'woodland', 'savanna', 'rainforest', 'steppe']) {
+    const cast = castOf(biome);
+    for (const kind of cast.kinds) {
+      if (kind.name.includes('rock') || kind.name.includes('boulder') || kind.name.includes('granite')) continue;
+      const grows = (slope: number) => growthAt(kind, { height: 50, slope, water: 'dry', mark: 0 }, 0.5, 2300);
+      assert.equal(grows(0.56), 0, `${biome}'s ${kind.name} on bare rock`);
+      if (kind.growth.slopes[0] === 0 && !kind.growth.byWater?.only)
+        assert.ok(grows(0.1) > 0, `${biome}'s ${kind.name} on gentle ground`);
+    }
+  }
 });

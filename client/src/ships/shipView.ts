@@ -442,7 +442,8 @@ export class ShipView {
     const laid = this.laid[slot];
     const { changes, harm } = rig;
     const flown = flagAt(this.masthead, rig.harm, this.tags.masts, now);
-    const flag = flagGrid(flown.at, this.waterline.lengthM, rig.offDeg, rig.time);
+    // Its flag's grid, worked out only where it is laid: a ship is prepared for each of the frame's passes.
+    const flag = () => flagGrid(flown.at, this.waterline.lengthM, rig.offDeg, rig.time);
     const flagLayer = paint.flagLayer;
     if (
       laid?.rig === rig &&
@@ -454,7 +455,7 @@ export class ShipView {
     ) {
       // The sails stand as laid: only the flag, last of the canvas, is laid again, once a frame.
       if (laid.flown !== now && laid.indices > 0) {
-        const flagBytes = canvasVertices([flag], this.flat, [flagLayer]);
+        const flagBytes = canvasVertices([flag()], this.flat, [flagLayer]);
         const offset = this.sails.length * SAIL_COLUMNS * SAIL_ROWS * VERTEX_BYTES;
         this.device.queue.writeBuffer(drawn.canvas, offset, flagBytes.buffer, 0, flagBytes.byteLength);
       }
@@ -482,7 +483,7 @@ export class ShipView {
       drawn.canvas,
       0,
       (this.canvasBytes = canvasVertices(
-        [...sails, flag],
+        [...sails, flag()],
         [...rig.sails.map((sail) => sail.flat), ...this.flat],
         [...rig.sails.map(() => SHIP_PARTS.indexOf('sail')), flagLayer],
         this.canvasBytes,

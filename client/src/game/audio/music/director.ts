@@ -239,6 +239,8 @@ export class MusicDirector {
   private bus: MusicOut | null = null;
   private players: SongPlayer[] = [];
   private stinger: SongPlayer | null = null;
+  /** A second for a sting coming while one still sounds, which fades rather than being cut where it stands. */
+  private spare: SongPlayer | null = null;
   private readonly band = new Band();
   private current: { player: SongPlayer; song: Song; roles: ReadonlySet<Role>; level: number } | null = null;
   /** A sting plays until then: nothing else begins before it ends but a song that gives it way (`waking` false). */
@@ -321,7 +323,7 @@ export class MusicDirector {
     const calmHere = hearing.place.kind === 'social' && (social || verdict.cue.kind === 'none');
     const nearBand = this.band.frame(calmHere ? band : null, seconds, now);
     const { scores } = this;
-    if (this.stinger?.song && this.stinger.finished(now)) this.stinger.stop();
+    for (const player of [this.stinger, this.spare]) if (player?.song && player.finished(now)) player.stop();
     // The game's moment, unless the law has one of its own this frame.
     const moment: Sting | null = verdict.sting ?? (wanted ? askedSting(wanted, hearing) : null);
     if (moment) {
@@ -392,7 +394,7 @@ export class MusicDirector {
 
   /** Pumps every player to `now`, for a render that runs no timers. */
   pump(now: number): void {
-    for (const player of [...this.players, this.stinger]) player?.pump(now);
+    for (const player of [...this.players, this.stinger, this.spare]) player?.pump(now);
     this.band.pump(now);
   }
 
@@ -405,7 +407,7 @@ export class MusicDirector {
     const { timed, arranger } = this;
     const make = () => new SongPlayer(bus.audio, out, { timed, clock, arranger });
     this.players = [make(), make(), make()];
-    this.stinger = make();
+    [this.stinger, this.spare] = [make(), make()];
     this.band.wire(bus.audio, out, { timed: this.timed, clock });
   }
 
@@ -460,7 +462,13 @@ export class MusicDirector {
         ? leaving.nextBar(now)
         : Math.max(now + START_LEAD_S, this.holdUntil);
     const player = waiting ?? this.free(now);
-    if (playing && !waiting) playing.player.fade(0, when, beatOf(playing.song));
+    // Every other song still sounding gives way there over a beat: the one playing, and one still fading out from the
+    // last fight, whose own fade would run on over the new song in its own tempo.
+    for (const other of this.players) {
+      const beat = other.song ? beatOf(other.song) : 0;
+      if (other !== player && !other.idle(now) && (other.fadingUntil ?? Infinity) > when + beat)
+        other.fade(0, when, beat);
+    }
     // A fight's song come out of silence fades in, never cutting in whole: its danger over two bars, a blow's over one.
     const fadeIn = loop && !leaving ? (roles.has('combat') ? 1 : FADE_IN_BARS) * barOf(song) : 0;
     player.play(song, Math.max(when, this.holdUntil), { roles, level, loop, fadeIn });
@@ -475,6 +483,12 @@ export class MusicDirector {
     if (playing) playing.player.fade(0, when, song ? beatOf(playing.song) : RESOLVE_BARS * barOf(playing.song));
     this.current = null;
     if (!song || !this.stinger) return;
+    // A sting still sounding (a boss's wake as he falls) fades out over a beat on its own player, never cut at once.
+    const ringing = this.stinger.song;
+    if (ringing && !this.stinger.finished(now) && this.spare) {
+      this.stinger.fade(0, when, beatOf(ringing));
+      [this.stinger, this.spare] = [this.spare, this.stinger];
+    }
     this.stinger.play(song, when, { loop: false });
     this.holdUntil = when + (wake ? songSeconds(song) : songTail(song));
     this.waking = wake;
@@ -491,7 +505,7 @@ export class MusicDirector {
     const bus = this.bus;
     if (bus) {
       const now = this.clockOf(bus.audio);
-      for (const player of [...this.players, this.stinger]) player?.hush(now);
+      for (const player of [...this.players, this.stinger, this.spare]) player?.hush(now);
       this.band.hush(now);
     }
     [this.current, this.holdUntil] = [null, -Infinity];

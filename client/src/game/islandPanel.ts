@@ -9,6 +9,7 @@ import type { Point2 } from '../overworld/ground.ts';
 import { motionReduced } from '../plus/kit.ts';
 import { TONES } from '../plus/tones.ts';
 import type { Node } from '../ui/node.ts';
+import { safeSizeOf } from '../ui/safeArea.ts';
 import type { Interface } from '../ui/ui.ts';
 import { noKey } from './controls.ts';
 import { BINDS } from '../player/input.ts';
@@ -339,7 +340,8 @@ export function islandPanelNode(
   chart: IslandChart | null,
   acts: IslandActs,
 ): Node {
-  const { width, height } = ui.size;
+  // Within a phone's safe area, where the panel is laid.
+  const { width, height } = safeSizeOf(ui.size, ui.safe);
   const { columns, tile } = gridOf(width, height);
   const entries = entriesOf(panel);
   const shown = chosen ?? entries[0]?.id ?? null;
@@ -363,7 +365,7 @@ export function islandPanelNode(
     height: Math.max(TILE_TALL.short, height - GRID.top - GRID.foot),
     solid: true,
     label: `${panel.title}. ${panel.where}`,
-    float: { to: 'screen', at: [0.5, 0], anchor: [0.5, 0], y: GRID.top },
+    float: { to: 'safe', at: [0.5, 0], anchor: [0.5, 0], y: GRID.top },
     children: [
       // Room above the first row for a lit tile's step up, so the list never cuts its edge; no fade at its foot, which
       // would paint a card's ground over the island between the tiles.

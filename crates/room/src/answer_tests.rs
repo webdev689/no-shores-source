@@ -58,7 +58,7 @@ fn strike(room: &mut Room, player: PlayerId, foe: FighterId, how: Strike) {
         kind,
         from: [body.x, body.y],
         damage: 1.0,
-        poise: 0.0,
+        grace: 0.0,
         guard: 0.0,
         parryable: true,
         blockable: true,
@@ -68,7 +68,7 @@ fn strike(room: &mut Room, player: PlayerId, foe: FighterId, how: Strike) {
         element: 0,
         crit: false,
     };
-    room.settle(&blow, judged, foe, Verdict::Hit { damage: 1.0, poise: 0.0 }, Some(hand));
+    room.settle(&blow, judged, foe, Verdict::Hit { damage: 1.0, grace: 0.0 }, Some(hand));
 }
 
 /// Whether a body's feet stand at a point: on a floor a player walks to, out of every solid, with nothing between its

@@ -308,7 +308,7 @@ plaza and across the city. Natural rock is drawn as its lumps' triangles, each l
 its picture laid from the axis each triangle faces most; it wears its material's picture as any solid does, rubble for
 rock, which a layout's stone turns to its own (the Downs' chalk). A town's building stands where the plan's piece
 stands it, turned by its yaw, drawn in whichever cell holds it, its footing with it: near, the building's model
-carries four stone walls 9.5 m deep under its floor; past 560 m, a footing deeper than 3.5 m (showing more than half
+carries four stone walls 9.5 m deep under its floor; past 208 m, a footing deeper than 3.5 m (showing more than half
 a metre over its lowest ground) adds one stone mass among the masses and the hulls; in a ruin, a fallen building's
 footing stands alone ([[Towns]]).
 
@@ -363,20 +363,26 @@ other joint's they reach, the walks' strips over every joint and over each other
 over them all; a stone band laid across another in the paving stands 5 mm over it. The glow is lit warm and unshaded,
 brighter at night, moving with its own light ([[Sky]], "Lamps"). Each glowing solid gives light by its shape and size
 (`cityLights.ts`, [[Lights as Claude Builds Them]]): coals (a brazier's, a hoop's, a pyramid's camp fire, a
-watchtower's) burn the game's fire on them, as tall as they are wide and a fifth more, casting its own light; a lantern
+watchtower's) are not drawn: the game's fire fills their bowl from their foot up to as tall over their top as they are
+wide and a fifth more, casting its own light (`isCoals`, `bowlFire`); a lantern
 (narrower than 0.65 m: a station's, a courtyard's, a mail rack's, a lamp post's at each of its glows) shows no flame,
-its glass glowing and flickering with its lamp at the glass ([[An Enclosed Light Hides Its Flame]]); a sconce's candle
-and a wall brazier, and the raised lamp of the Beacon's keeper's statue, burn the game's fire where their mesh's glowing
-flame stands, lit by a fire's lamp, the glowing shape itself left undrawn (`OPEN_MODULE_FLAMES`, `solidMesh.ts`,
-[[A Player's Feedback as Claude Acts On It]]), so the flame seen is the drawn fire alone; the Beacon's 22 m glass burns
-eight great fires round its foot and lights one great lamp; a lantern room wider than 2 m (a lighthouse's) is its glass
-alone; a dome (a sunstone) breathes. A city's lights are laid once it is whole, its modules' meshes come. Faces are lit
-as the land is, with a little light thrown back onto walls from the ground, the lamps' light at night, and the rain's
-darkening and sheen. In the game the solids cast into the sun's near and far shadow maps, the near cells' models into
-the near one, and each building's masses (its hull past where the masses are drawn) into the far one, a few boxes
-standing in for a model whose shadow at the far map's 1.2 m texels is the same; every face and plate is lit through both
-([[Game]]). An open building's windows let the sun into its rooms through their clear panes: its models cast through a
-pass that reads their pictures (`MODEL_CLEAR_CAST_SHADER`), every other model through one that reads none.
+its glass glowing and flickering with its lamp at the glass ([[An Enclosed Light Hides Its Flame]]); every open flame
+of a module (a candle's, a brazier's three tongues as one, a sconce's, a wall brazier's, a fire pit's, the raised lamp
+of the Beacon's keeper's statue) burns the game's fire where its mesh's flame stands, as tall as it, its glowing shape
+left undrawn (`moduleFlames.ts`, [[Braziers, Fire Pits and Candles Burn the Game's Own Fire, Each Flame Its Own]]), so
+the flame seen is the drawn fire alone, and the module's lit cells a few metres across are its lamps, a fire's seeded as
+its nearest flame, so a chapel's row of candles lights as one; the Beacon's 22 m glass burns eight great fires round its
+foot and lights one great lamp; a lantern room wider than 2 m (a lighthouse's) is its glass alone; a dome (a sunstone)
+breathes. A city's lights are laid once it is whole, its modules' meshes come. Faces are lit as the land is, a wall
+taking the sun as fully as the ground and a little light thrown back onto it from the ground, the lamps' light at
+night, and the rain's darkening and sheen. A building's walls darken and dirty toward the ground in a ragged band up to
+about two metres, and its roof slopes gather moss in patches, most on the north side, its masses alike (`weathered`,
+[[The Saltgrass Downs' EDZ Pass as Claude Builds It]]). In the game the solids cast into the sun's near and far shadow
+maps, the near cells' models into the near one and their props into the far one too, and each building's masses (its
+hull past where the masses are drawn) into the far one, a few boxes standing in for a model whose shadow at the far
+map's 1.2 m texels is the same; every face and plate is lit through both ([[Game]]). An open
+building's windows let the sun into its rooms through their clear panes: its models cast through a pass that reads their
+pictures (`MODEL_CLEAR_CAST_SHADER`), every other model through one that reads none.
 
 | Material | Temperate | Desert | Mountain | Swamp |
 |---|---|---|---|---|
@@ -568,16 +574,15 @@ building's place to the centimetre in the page, the same on every machine.
   crown's three, the sky's nearest lamps are chosen from them as from any city's.
 - **Its cost**, over the six ruins (`ruinBudget.test.ts` holds each under its limits): 101 276 to 161 962 triangles of
   solids (the crown, the heaps, the works); 1 184 to 1 455 great formations, 290 152 to 356 356 triangles, and as many
-  lamps, of which a view sees a part (from each plaza looking at its landmark 164 876 to 186 240; measured once from the
-  sea 600 m off Mistfall's harbour, 297 860); from the landmark, before the view's culling, 882 098 to 1 011 682
-  triangles of the middle distance's crystal and 517 334 to 637 880 of the near cells'; each city built in 0.96 to 1.24
-  s where its buildings whole take 0.48 to 0.68 s.
+  lamps, of which a view sees a part (from each plaza looking at its landmark 164 876 to 186 240); from the landmark,
+  before the view's culling, 882 098 to 1 011 682 triangles of the middle distance's crystal and 517 334 to 637 880 of
+  the near cells'; each city built in 0.96 to 1.24 s where its buildings whole take 0.48 to 0.68 s.
 
 ## Limits
 
 - Only the social space is walked; the town stands no colliders.
 - The town's ways are painted only within 2.5 km of the eye, and follow the land under them, not their own heights.
-- A footing shallower than 3.5 m is left out of the masses and hulls: past 560 m a building on gentle ground floats
+- A footing shallower than 3.5 m is left out of the masses and hulls: past 208 m a building on gentle ground floats
   by up to half a metre over its lowest corner, two thirds of a pixel at most.
 - A leaning or rolled solid's box is square round all of it, so a body meets it a little early.
 - The parapet hides the city just below it from back on the plaza: from a spawn, 4 m in, the city shows from about

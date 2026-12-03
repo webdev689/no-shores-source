@@ -82,3 +82,26 @@ fn at_sea_the_patrol_zone_a_kept_character_came_from_puts_its_ship_off_that_zone
     });
     assert_eq!(at, Some(Some((2_805_282.0, 1_196_621.0))), "at the Beacon Shore's anchorage, off the Saltgrass Downs");
 }
+
+#[test]
+fn a_character_given_with_fill_arrives_with_its_bow_full_and_one_given_without_as_kept() {
+    for (fill, shots) in [(Some(true), 30), (Some(false), 15), (None, 15)] {
+        let player = joined();
+        let mut body = gear::Character::starting();
+        let id = body.take_id();
+        let bow = gear::Item::new(id, gear::Kind::Bow, gear::Rarity::Normal, 1, gear::Slot::Ranged);
+        body.items.insert(id, (bow, gear::At::Worn(gear::Slot::Ranged)));
+        body.ammo = gear::ammo::AMMO_FULL / 2;
+        let mut given = json!({ "body": body.to_json(), "vault": null });
+        if let Some(fill) = fill {
+            given["fill"] = json!(fill);
+        }
+        assert!(restore_joined(player, given.to_string().as_bytes()));
+        assert_eq!(read(player).0.shots(), shots, "fill {fill:?}: half the bow's 30 kept, or all 30");
+        let fighter = crate::with_open(|opened| {
+            let crate::Opened::Land { room, .. } = opened else { panic!("a course's room") };
+            room.fighters().into_iter().find(|(each, _)| *each == player).and_then(|(_, fighter)| fighter.ammo)
+        });
+        assert_eq!(fighter, Some(Some(u32::from(shots))), "fill {fill:?}: the fighter holds the character's shots");
+    }
+}

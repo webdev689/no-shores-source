@@ -50,17 +50,20 @@ export const VOLT = { reach: 6, leaps: 2, frames: 8, strike: 5, glow: 0.09, core
  *  its pop of stars and ring (metres across), and the swirl left behind (metres across, seconds). */
 export const COSMIC = { from: 0.75, steps: 5, frames: 10, stars: 16, ring: 1.2, swirl: { across: 1.2, seconds: 3 } };
 
+/** Through the player's own eyes a kill's stars near them are drawn this share of their size, as a crack's are. */
+const NEAR_STAR = 0.4;
 /** No more than this many marks lie on the ground at once: a new one takes the oldest's place. */
 const MOST_MARKS = 4;
 /** What a kill leaves on the ground is drawn in cells twice a spell's: four figure pixels, chunky as ash lies. */
 const DECAL_CELL_M = 2 * CELL_M;
 /** What a frame's kills are told by: where each fighter stands, the element each kill came in, where the living foes
- *  stand other than one, and how to dissolve a body in an element. */
+ *  stand other than one, how to dissolve a body in an element, and whether a place is near the player's own eyes. */
 export interface KillsTold {
   readonly where: (id: number) => Point | null;
   readonly lookOf: (event: FightEvent) => GlowLook;
   readonly foesBut?: (id: number) => readonly Point[];
   readonly dissolve?: (id: number, look: GlowLook) => void;
+  readonly nearEye?: (at: Point) => boolean;
 }
 
 interface Kill {
@@ -69,6 +72,8 @@ interface Kill {
   readonly from: Point | null;
   readonly chain: readonly Point[];
   readonly seed: number;
+  /** Near the player's own eyes: its stars drawn small and thin. */
+  readonly near: boolean;
   age: number;
 }
 interface Mark {
@@ -152,7 +157,8 @@ export class KillLooks {
       const from = told.where(event.striker);
       const feet = restingAt(found, from);
       const chain = look === 2 ? chainOf(feet, told.foesBut?.(event.defender) ?? []) : [];
-      const kill: Kill = { look, feet, from, chain, seed: this.seeds++, age: 0 };
+      const near = told.nearEye?.(chest(feet)) ?? false;
+      const kill: Kill = { look, feet, from, chain, seed: this.seeds++, near, age: 0 };
       this.kills.push(kill);
       this.bits.throw(chest(feet), [0, 0], CHIP_THROW.count, {
         ramp: CHIPS,
@@ -219,6 +225,7 @@ export class KillLooks {
           life: [0.5, 0.9],
           lift: 9.81,
           shape: 'glint',
+          cells: kill.near ? NEAR_STAR : 1,
           rise: 0.6,
         });
         this.marks.push({ look, place: feet, life: COSMIC.swirl.seconds, seed: kill.seed, age: 0, embers: 0 });

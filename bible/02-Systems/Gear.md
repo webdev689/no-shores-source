@@ -38,6 +38,8 @@ code:
   - crates/gear/src/character.rs#Character
   - crates/gear/src/old_hands.rs#read
   - crates/gear/src/kinds.rs#Kind
+  - crates/room/src/crafts.rs#CraftCounts
+  - crates/gear/src/catalogue.rs#craft_of
   - crates/room/src/power.rs#loadout_arms
   - crates/room/src/power.rs#arms_allowed
   - crates/gear/src/catalogue.rs#trait_fits
@@ -84,6 +86,8 @@ code:
   - crates/gear/src/mail.rs#carry_or_post
   - crates/gear/src/ammo.rs#capacity
   - crates/gear/src/ammo.rs#box_chance
+  - crates/gear/src/ammo.rs#fill_ammo
+  - server/arrival.ts#fillsAmmo
   - crates/room/src/asks.rs#answer
   - crates/protocol/src/gear_state_wire.rs#gear_bytes
   - client/src/player/gear.ts#gearHands
@@ -112,7 +116,8 @@ code:
 What a player wears and how it makes them stronger, after Destiny 1 at launch
 ([[Gear and Power Follow Destiny 1 Vanilla]]): items of five rarities whose nodes are unlocked by XP and bought with
 materials, armour whose Prestige carries the player past level 20, and sealed Vestiges opened in a social space. Every
-number is one of [[Gear as Claude Shapes It]].
+number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
+[[Grace as Claude Builds It]]'s, by [[Stamina and Poise Become Grace, After Sekiro's Posture]].
 
 ## How it works
 
@@ -120,18 +125,20 @@ number is one of [[Gear as Claude Shapes It]].
   browser agree. Its content is authored in `content/gear/` and built into it: the traits, the named items, the
   islands' resources, each armour and weapon kind's word and a ship's rolled modules' names. The catalogue is checked
   whole by a test: every trait a named item offers exists, sits in the right kind of column and fits the item; no item
-  offers a trait twice; each signature and each intrinsic belongs to one Atheric, and every Atheric weapon has an
-  intrinsic; every kind of loadout has a named Legendary; every slot has a named Legendary; every armour
-  and weapon kind has its word; every rolled pool holds enough traits for a Legendary; every faction perk is a perk of a
-  faction the factions' file holds, and each faction's armour piece and weapon writes no traits and has one of its
-  faction's perks that fits it; every Breach perk is a perk and no faction's, and every armour and weapon kind has as
-  many of them as its widest piece has perk nodes in all; only an Atheric is given its own way, and the one the Steward
-  gives is written the Breach's, as no other piece is.
+  offers a trait twice; each signature, Atheric weapon's own Craft and Atheric module's intrinsic belongs to one
+  Atheric, every Atheric weapon has a Craft of its own and every Atheric module an intrinsic, and every weapon kind has
+  one Craft of its own ("Crafts"); every kind of loadout has a named Legendary; every slot has a named Legendary; every
+  armour and weapon kind has its word; every rolled pool holds enough traits for a Legendary; every faction perk is a
+  perk of a faction the factions' file holds, and each faction's armour piece and weapon writes no traits and has one of
+  its faction's perks that fits it; every Breach perk is a perk and no faction's, and every armour and weapon kind has
+  as many of them as its widest piece has perk nodes in all; only an Atheric is given its own way, and the one the
+  Steward gives is written the Breach's, as no other piece is.
 - **An item** is a kind (a Melee or a Ranged loadout, four armour pieces, the cloak, or one of a ship's four modules,
   [[Ship Power]]), a rarity, a level (1 to 20; a
   Legendary or Atheric is 20), its XP and the nodes bought and chosen. A faction's armour or weapon keeps the traits it
   rolled as it was made ("Verbs", "The factions' perks"), checked as a rolled item's are, its faction's perks among its
-  perk columns' pools; one kept from before keeps the traits its entry once wrote. A Breach's armour or weapon
+  perk columns' pools; it never follows its catalogue entry, which writes no traits, so it keeps those stored with it.
+  A Breach's armour or weapon
   (`breach`) keeps the traits it rolled too, the Breaches' perks its perk columns' pool, and one of those gone gives
   way to another of them ("The Breaches' perks"). Any other named item follows its
   catalogue entry: in
@@ -142,7 +149,8 @@ number is one of [[Gear as Claude Shapes It]].
   catalogue no longer holds, or holds in another column (Double Shotted, a perk become a finish), offers in its place
   the perk it merged into where that fits it, else the first plain perk of its column's pool it lacks, bought and
   chosen as it was; with none left but perks that give and take, the first of those, its node given back
-  (`old_hands::unfit`). A named item of another rarity than its entry keeps its traits and takes no intrinsic.
+  (`old_hands::unfit`). A named item of another rarity than its entry keeps its traits and takes no Atheric's own
+  Craft or intrinsic: a weapon of it takes its kind's Craft.
 - **Where it is worn.** Each kind in its one slot: a Melee loadout for Melee, a Ranged one for Ranged, each armour
   piece and the cloak its own ("Loadouts", below). A player wears an item only at its level or above, and one Atheric
   in the loadouts and one in the armour at a time.
@@ -182,8 +190,9 @@ number is one of [[Gear as Claude Shapes It]].
 - **The climb to level 20.** A character's level asks 1,000 times the level for each to 5 (10,000 XP), then more
   each level (27% more for each past 4), 654,000 in all, some 17.5 hours of the patrol zone's XP
   ([[The Climb to Level 20 Takes 15 to 20 Hours, Slower Past the First Levels]]; `power::xp_for_level`). A ship's and
-  an officer's levels keep the old climb, 1,000 times the level each, 190,000 to 20 (`crew_xp_for_level`). A save kept
-  before the slower climb is moved onto it as it is read, at its level and as far toward the next (`power::slowed`).
+  an officer's levels ask 1,000 times the level each, 190,000 to 20 (`crew_xp_for_level`). A save without the slower
+  climb's mark (`slower_climb`) is moved onto it as it is read, at its level and as far toward the next
+  (`power::slowed`).
 - **Level and Prestige.** XP alone reaches level 20. Past it, the Prestige of the four armour pieces worn sets the
   level, to 30 ([[Prestige Stays as Built, With a Costly Infusion]]).
   A Rare at level 20 carries 13 to 15, a Legendary 18 to 27 (a Breach's to 28 from Normal, to 30
@@ -266,17 +275,21 @@ number is one of [[Gear as Claude Shapes It]].
   `trim_of` makes of a player's worn gear), so a page and play agree to the bit; a test steps a fighter holding each
   weapon's stroke or trigger and holds the rates to it. Damage is a player's on a foe of level 0, half again as the
   room strikes a foe (`PLAYER_HARM`), before the Attack and the levels weigh it. A Melee loadout's: a diagonal blow's
-  damage (a pair's at its pair's share), blows a second, how far the blow reaches from the feet to a body's middle, the
-  poise it fills and the stamina a swing costs. A Ranged one's: a quick shot's damage (three fifths of its weapon's, a
-  bow's two fifths) and a full draw's, shots a second (the tick a reload ends begins nothing, so the next shot comes a
-  tick after it; a pair of pistolets fires twice, the left a brace's gap and a tick after the right, then reloads), the
-  poise a shot fills (its weight's alone), the shots it carries (`ammo::capacity`), how fast an arrow or a bolt flies (a
-  ball at once) and the share of the pace kept aiming. How either is held: a hand free (the page says nothing of it), a
-  shield, a pair, or both hands (a two-handed blade, a bow, a crossbow, a thunderlock). Any item's body numbers, which
-  armour shows: the stamina back a second resting, a dodge's cost, the poise held before a stagger and a healing
-  charge's share; a weapon's with its finish's trims while it is drawn. The browser asks them of the room's module
-  (`fighter_item_stats`), as it predicts the player's fighter; an Atheric's intrinsic counts only at its catalogue
-  entry's rarity, as the room counts it.
+  damage, blows a second and the seconds a swing takes, the weapon's own reach, the
+  share of a blow its raised guard stops, the Grace it takes from a foe and the Grace a blow it lands mends. A Ranged
+  one's: a quick shot's damage (half its aimed shot's) and a full draw's, how far its shot strikes whole, the seconds
+  from one shot to the next (a pair of pistolets', once both have fired), shots a second (the tick a reload ends
+  begins nothing, so the next shot comes a tick after it; a pair of pistolets fires twice, the left a brace's gap and a
+  tick after the right, then reloads), the Grace a shot takes (its weight's alone), the shots it carries
+  (`ammo::capacity`), how fast an arrow or a bolt flies (a ball at once) and the share of the pace kept aiming, each
+  by its loadout's tiers, whose words the page never shows
+  ([[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]). How either is
+  held: a hand free (the page says nothing of it), a shield, a pair, or both hands (a two-handed blade, a bow, a
+  crossbow, a thunderlock). Any item's body numbers, which armour shows: the Grace mended a second resting, what a
+  perfect dodge mends, the Grace held before a fell and a healing charge's share; a weapon's with its finish's trims
+  while it is drawn. The browser asks them of the room's module (`fighter_item_stats`), as it predicts the player's
+  fighter; a weapon's Craft counts in them, an Atheric's own only at its catalogue entry's rarity, as the room counts
+  it.
 - **Items as themselves.** A Boss's kill always leaves each player who struck it an item, not sealed, and a Miniboss's
   35 times in 100, each beside its Vestige and by a roll of its own, raised by the tier as the Vestige is
   (`vestige::found_items`, `loot_kill`). It is made as a Vestige of its rank's colours, opened, would make it, for any
@@ -333,14 +346,15 @@ number is one of [[Gear as Claude Shapes It]].
   ([[The Stranger Welcomes the Player, and a Quest Walks Them Round Overlook]]), dressed by the prologue's end in
   plain clothes (below); the Test Ground's player, and the
   scripted players that try the public events, wear a level 1 Normal sword and level 1 Normal armour
-  (`Character::kitted`). A character kept before keeps its gear.
+  (`Character::kitted`). A kept character keeps its gear.
 - **Each player's gear** is held by the room they are in ([[Server]]), a new character's as they join, and sent to
   them alone whenever it changes, every column of every item spelled out so the browser draws it without the rules.
 - **Furniture** ([[Decorating]]). A character also keeps the ordinary pieces of furniture they hold, by catalogue id
   with how many (99 of a piece at most), and the unique pieces they have found, by id, never a count; the gear message
   carries both, each catalogue piece's count in its order and the places of the unique pieces found.
-- **Hands.** A player holds only what a loadout they wear puts in their hands, the fists with no Melee worn, or a
-  torch beside a loadout that leaves the left hand free; the browser draws the hands from the loadout drawn, in a
+- **Hands.** A player holds only what a loadout they wear puts in their hands, bare hands with no Melee worn (which
+  make no attack: [[A Player Cannot Attack Without a Weapon]]), or a torch beside a loadout that leaves the left hand
+  free; the browser draws the hands from the loadout drawn, in a
   metal its rarity likes.
 - **Blows.** Every blow is made with its power as it is struck: a player's on a foe by the Attack of the loadout its
   came from (a shot the Ranged one's, as it was when the shot was loosed; a swing Melee's, or Ranged's while it is
@@ -364,13 +378,14 @@ number is one of [[Gear as Claude Shapes It]].
 - **Perks.** The traits a player's worn gear gives make a trim of combat's numbers, which their fighter carries, so
   their browser predicts it to the bit ([[Combat]]). The room adds what only it knows the moment of: Honed, Executioner,
   Undertow, Exploit, Attuned, Thunderhead, Shared Flame and From the Dark as a blow is struck, Point Blank and Long Shot
-  by the ground a shot covered, the stamina a kill, a parry or a block gives back, with Last Light's reload, the verbs
+  by the ground a shot covered, the Grace a blow landed, a kill, a parry or a block gives back, with Last Light's
+  reload, the verbs
   ("Verbs", below) and the Atherics' own ("Atherics", below). A player's
   perks are the armour's and the drawn loadout's alone: the other loadout's wait until it is drawn, and drawing its
   sends the new trim to them at once. A shot takes the Ranged loadout's, a swing the drawn one's. No weapon's perk
   touches a spell or its kill.
 - **Asks** ride the player's inputs and are answered in turn. A city's social space serves each at its own counter: a
-  Vestige opened at the Mage's, the vault at a vault's, a ware at its vendor's ([[Interface]]), a bounty taken
+  Vestige opened at the Mage's, the vault at a vault's, a ware at its vendor's ([[Counters]]), a bounty taken
   or turned in at the bounty board's (`CounterKind::Board`, [[Activities]]), and a letter taken at the mail's
   (`CounterKind::Mail`); the [[Test Ground]] serves them all within reach of its stall. The Test Ground alone hands
   out gear.
@@ -384,7 +399,7 @@ number is one of [[Gear as Claude Shapes It]].
   pistolet or thunderlock (`gear::kinds`). A loadout is one item, however many hands it fills: one Attack, one element,
   one set of perks. A Vestige for Melee opens to any Melee kind, evenly, and one for Ranged to any Ranged.
 - **How each fights** ([[Combat]], `room::power::loadout_arms`). A pair's blows take turns between its two blades or
-  maces, coming round faster than the lone weapon's, each a little lighter; an "& Shield" holds its weapon with a shield
+  maces, at its own Speed and Damage tiers ([[Combat]]); an "& Shield" holds its weapon with a shield
   that blocks as a shield does (80 degrees, and shots); a lone sword, mace or flail, or a pistolet, leaves the left hand
   free for a torch; the Great Axe fights as the axe; the Greatsword is its own, a sword held on its hilt in both hands;
   a double pistolet fires right, then left, before one long reload.
@@ -393,7 +408,7 @@ number is one of [[Gear as Claude Shapes It]].
 - **Perks.** A trait fits `melee`, `ranged`, `weapon` (either loadout), `armour` or `shield`; a faction's own perk
   fits only its faction's pieces ("Verbs", "The factions' perks"). A shield's block perks
   fit only the loadouts with a shield: Bulwark is rolled onto no other piece, and Coral Guard is The Reefwall's
-  intrinsic. A worn piece gives a trait only where a roll could offer it (`gear::catalogue::trait_fits`). A node bought
+  own Craft. A worn piece gives a trait only where a roll could offer it (`gear::catalogue::trait_fits`). A node bought
   on a kept piece whose trait does not fit it, such as armour with Bulwark, is given back once as the character is read,
   for the Aurem and materials it cost, and a choice of it cleared (`gear::old_hands::unfit`).
 - **Named pieces.** One Legendary for each kind, in the harbour town's voice: Seawall the Sword & Shield, Tidegate the
@@ -402,11 +417,12 @@ number is one of [[Gear as Claude Shapes It]].
   Great Axe, Longshore the Greatsword, Mooring Chain, Breakwater, Stormpetrel, Harpooner, Quarterdeck, Signal Pair the
   double pistolet and Broadside. Eleven Atheric weapons, one or more for each family ("Atherics", below).
 - **Perks that give and take**, as Destiny 1's rolls traded one strength for another, offered among their column's
-  others and trimmed as any perk is: Heavy Head (Melee handling) strikes 12% harder for a swing 20% dearer; Feather
-  Edge (Melee handling) swings for 25% less stamina and fills a foe's poise 15% less; Overdrawn (Ranged handling) aims
-  20% harder and reloads 20% slower; Hair Trigger (Ranged handling) reloads 25% faster and aims 10% softer; Reckless
-  (finish) strikes 10% harder while blows fill the player's poise 20% more with it drawn; Guarded (finish) the
-  other way, 20% less poise for 5% softer.
+  others and trimmed as any perk is: Heavy Head (Melee handling) strikes 12% harder for Grace that mends 20% slower
+  while it is drawn; Feather Edge (Melee handling) mends 5 Grace a blow landed and takes 15% less of a foe's from a
+  blow that lands; Overdrawn (Ranged handling) aims 20% harder and reloads 20% slower; Hair Trigger (Ranged handling)
+  reloads 25% faster and aims 10% softer; Reckless (finish) strikes 10% harder while blows that land take 20% more of
+  the player's Grace with it drawn; Guarded (finish) the other way, 20% less Grace lost for 5% softer. A guard's Grace
+  is Bulwark's and Guardbreaker's alone.
 - **A character kept with two hands** is read once into the loadouts (`gear::old_hands`), losing nothing. The main
   hand's piece takes its slot by its kind: a sword, dagger or mace with a shield beside it becomes its "& Shield",
   beside its twin their pair; a lone dagger becomes Double Daggers, an axe a Great Axe. A named weapon takes its named
@@ -445,8 +461,8 @@ player while they are in it (`room::perks`). A blow lands when it strikes, is bl
   reach (none beside them alone); Shared Flame (weapon) strikes 10% harder while its striker is Linked; Lightbearer
   (armour) heals 15% more with each healing charge, a trim. The Veiled's: Nightfall (melee) Veils its striker for 3 s
   on a riposte that lands; From the Dark (weapon) crits a blow or shot struck or loosed while its striker is Veiled,
-  the one that ends the veil; Shade Step (armour) makes a dodge while Veiled cost 20% less stamina, a trim. Shared
-  Flame and From the Dark take the striker's statuses as the blow is struck or the shot loosed. Every number is
+  the one that ends the veil; Shade Step (armour) makes a perfect dodge while Veiled mend twice the Grace, a trim.
+  Shared Flame and From the Dark take the striker's statuses as the blow is struck or the shot loosed. Every number is
   Claude's, in [[Gear as Claude Shapes It]] ("The factions' perks").
 - **The Breaches' perks** ([[Breaches Roll From a Perk Pool of Their Own]]). Thirteen perks, the Breaches' own
   (`breach` in `content/gear/traits.json`), which no shared pool and no faction offers and which fit only a Breach's
@@ -478,14 +494,72 @@ player while they are in it (`room::perks`). A blow lands when it strikes, is bl
 - **The pools.** With the verbs and the perks that give and take, a Melee loadout is offered among 6 handling traits,
   7 finishes and 8 perks (9 with a shield), a Ranged one among 6, 7 and 6; armour among its 6 perks.
 
+## Crafts
+
+[[Every Weapon Type Has a Craft, and an Atheric's Own Replaces It]]; Claude's calls are in its table.
+
+- **Every weapon has its kind's Craft,** an effect always on whatever its rarity: a trait in the `craft` column of
+  `content/gear/traits.json` fitting its kind (`Catalogue::craft_of`), never a node. An Atheric weapon's own Craft
+  (`craft` in `items.json`, a Craft fitting that Atheric alone) stands in its kind's place ("Atherics").
+  `Item::active_traits` gives it first, so it counts as the loadout's perks count, while that loadout is drawn
+  (`perk_on`, `has_drawn_trait`), and only with its weapon in hand (`holds_drawn`): put away, or with the Lodestone
+  borne, a weapon's Craft is no one's, and its trim leaves it out. It is a player's alone, as a foe or a companion
+  wears no gear. The item's page names it first, marked "Craft: always on", and its card shows it first, its glyph
+  and its short line ([[Menu]]).
+- **The eighteen**, as the room plays them:
+  - Rebuke, the Sword & Shield: a foe's blow the guard blocks, a shot behind the shield too, readies the next swing;
+    begun within 1.5 s of the block, each blow of it strikes 15% harder. The next swing spends it, in time or not.
+  - Duelist, the Dagger & Shield: a riposte is a crit.
+  - Bastion, the Mace & Shield: a foe's blow the guard blocks takes 15 of the foe's Grace, as a blow landing on it
+    would wear it: none while it is immune after a fell, and Felled, told as a stagger, when none is left.
+  - Flurry, the Double Daggers: every third swing in a row on one foe is a crit, the row counted as Exposing Strikes
+    counts its own ("Verbs"). Crossing Blades, the Double Swords: every second strikes 15% harder, by the same row.
+  - Hammering, the Double Mace: its blows take 30% more Grace.
+  - Agile, the Sword: each swing in a row that lands on any foe reaches 0.1 m further than the last, to 0.5 m after
+    five; a swing that lands on none (a blow the room sets aside, on a foe still arriving or fallen since, lands on no
+    one), or one begun a second or more after the last swing's end, begins it again. The sweep reaches further
+    (`strike::struck`'s `further`), not the lock's steering nor what a swing breaks.
+  - Concuss, the Mace: a swing that fells a foe, landing or through its guard, Charges it: the Charge waits out the
+    fell, then holds it still for the Charge's own time by its rank ([[Combat]], "Statuses").
+  - Breakthrough, the Flail: a foe's guard lets twice as much of its blows through.
+  - Long Arm, the Staff: a swing landing on a foe more than 2 m off, feet to feet across the ground, where the player
+    saw it as its reach and judgement have it, strikes 20% harder.
+  - Cleave, the Great Axe: a swing whose sweep reaches two or more foes it can touch (none still arriving, nor fallen
+    since) strikes each 20% harder, whatever each comes to.
+  - Broad Guard, the Greatsword: its guard covers a shield's 80 degrees either side, and its parry reads as wide; it
+    lets a blade's fifth through, for a blade's Grace.
+  - Crescendo, the Warhammer: each swing landed in a row on one foe adds 15% to the chance that the next on it crits;
+    a crit, a swing on it that does not land, or 2 s from one swing's end to the next one's start begins its row again.
+    A crit lands as any blow does for the other foes' rows.
+  - Full Draw, the Bow: an arrow loosed at its draw's whole power (`shots::fully_drawn`) is a crit half the time,
+    rolled as it leaves and kept with it as it flies.
+  - Heavy Bolt, the Crossbow: a bolt that lands takes three times the Grace, a trim as Hammering's is, so the page's
+    Grace shows it; what it costs a guard stays.
+  - Quickdraw, the Pistolet: the first shot after taking the pistolet up from other arms (the Melee loadout, or none
+    drawn; not as the player arrives holding it) strikes 50% harder; the next shot spends it, landing or not.
+  - Volley, the Double Pistolet: a pair whose right and left shots both land on one foe Exposes it.
+  - Stopping Power, the Thunderlock: an aimed shot that lands Charges the foe, for the Charge's own time by its rank.
+- **Where they play.** What a trim can hold is in the trim, which the browser predicts (`perks::trim_by`): Hammering
+  and Heavy Bolt (`grace_given`, a shot's Grace too), Breakthrough (`guard_through`, multiplying Keen Edge's as any two
+  trims do) and Broad Guard (`guard_arc`, the least arc a guard covers). The rest is the room's alone, as the verbs
+  are (`room::crafts`), and reads only a blow the room settles, never one it sets aside (`Room::sets_aside`); what it
+  counts (Rebuke's block, Agile's swings, Crescendo's rows, Quickdraw's shot, Volley's right shot) is kept for each
+  player while they are in the room (`CraftCounts`), and Flurry and Crossing Blades read Exposing Strikes' rows. A
+  player's browser foresees a swing's hit without a Craft's crit or Agile's reach: the room's word on those is told as
+  any blow's.
+- **Chances.** Crescendo and Full Draw roll on the room's own dice (`Room::dice_aside`, `gear::dice::Purpose::Craft`),
+  its secret seed and its clock, as its drops roll: Crescendo's as the blow is struck, Full Draw's as the arrow
+  leaves. No page can repeat, steer or foresee a roll.
+
 ## Atherics
 
 [[Atheric Gear Plays Like Destiny's Exotics, and Every Model Is Worn]], in [[The Perk Pass as Claude Shapes It]]'s
 shape.
 
-- **Two perks of its own.** An Atheric weapon has an intrinsic, on whenever it is worn, and its own node, bought for
-  1,000 Aurem and 1 Essence in the column the Atheric has for it. Its other columns offer what a Legendary's do. Its
-  page shows the intrinsic at its head, apart from the nodes ([[Interface]]).
+- **Two perks of its own.** An Atheric weapon has a Craft of its own, on while its loadout is drawn with it in hand,
+  in place of its kind's ("Crafts"), and its own node, bought for 1,000 Aurem and 1 Essence in the column the Atheric
+  has for it. Its other columns offer what a Legendary's do. Its page shows the Craft at its head, apart from the nodes
+  ([[Menu]]). An Atheric module's always-on perk is its intrinsic ([[Ship Power]]).
 - **Homes**
   ([[Each Atheric Has One Home, Seven Come From Quests, the Hard Breach Gets Its Own, and the Compendium Gives Them Back]]).
   Each Atheric drops only from its home (`source` in `content/gear/items.json`), and where a home has none of a
@@ -502,7 +576,7 @@ shape.
     had once, never from a Vestige or a ware ([[Breaches]], "Rewards").
   A piece given its own way stands in no Vestige's pool nor Shape's (`Catalogue::vestige_pool`).
 - **Taken back out.** Every Atheric the character has ever held (`named:<id>` in the Compendium's record, or held now)
-  is taken back out of the Compendium as Destiny 2's Collections give an exotic back ([[Interface]], "Compendium"):
+  is taken back out of the Compendium as Destiny 2's Collections give an exotic back ([[Menu]], "Compendium"):
   ask 104 names it by its catalogue id in `named`, anywhere on foot with no counter (`gear::compendium`). A weapon
   costs 10,000 Aurem and 3 Weapon Essence, an armour piece 6,000 Aurem and 3 Armour Essence, a ship's module 6,000
   Aurem and 3 Heartwood: the Essence what a dismantled Atheric gives back, so taking one out to dismantle it makes
@@ -516,12 +590,12 @@ shape.
     Charged.
   - The Drowned Oath, a sword. Undertow: blows on a foe below half its health strike 30% harder. Pulled Under: a kill
     strikes the foes within 4 m of the slain for a third of the blow, in Cosmic, and Exposes each it lands on.
-  - Lanternfall, a thunderlock. Last Light: a kill reloads it at once and gives back 25 stamina. Lantern's Wake: a
+  - Lanternfall, a thunderlock. Last Light: a kill reloads it at once and gives back 25 Grace. Lantern's Wake: a
     kill bursts in Blaze, half the shot on the foes within 4 m of the slain. No Vestige or Shape gives it: it comes
     from its Atheric bounty alone ([[Passages]]).
-  - The Last Bell, a warhammer. Tolling: a foe it staggers by poise stays staggered half again as long. Knell: a blow
-    that staggers a foe by poise strikes the foes within 5 m of it for a quarter of the blow, in Volt.
-  - The Reefwall, a Sword & Shield. Coral Guard: a blow it blocks gives back 15 stamina and bites its striker for a
+  - The Last Bell, a warhammer. Tolling: a foe it fells stays Felled half again as long. Knell: a blow that fells a
+    foe strikes the foes within 5 m of it for a quarter of the blow, in Volt.
+  - The Reefwall, a Sword & Shield. Coral Guard: a blow it blocks gives back 15 Grace and bites its striker for a
     fifth of the blow. Riptide: a riposte strikes 50% harder and Exposes its foe.
   - Saltfang, Double Daggers. Thousand Cuts: each swing in a row landed on one foe strikes 10% harder than the last,
     to 50%, its row counted as Exposing Strikes' is ("Verbs"). Bleed the Tide: a kill gives Haste for 4 s.
@@ -537,9 +611,10 @@ shape.
   - Errata, a pistolet: "The Vale was written over. What was struck out, this kept." Every Hand: its shots strike any
     foe's shield as if they were the shield's own element, three times what they would do to health. Strikethrough:
     every third shot in a row to land on one foe strikes it again, in full, in Cosmic; a shot that does not land, one
-    that strikes no one, or one on another foe begins the row again. Its look is to be old Vale silver written over
-    with the Lattice's red crystal along the barrel (`pistolet_errata`); no layer of it is drawn yet, so it is worn
-    gilded.
+    that strikes no one, or one on another foe begins the row again. Its look is old Vale silver written over with
+    the Lattice's red crystal along the barrel, drawn in hand and holstered (`pistolet_errata`,
+    `sheath_pistolet_errata`) in every move the gilded pistolet is, and in first person in its own finish
+    (`GunErrata`).
 - **Leaps, bursts, bites and shots struck again** are the player's blows, made with the Attack of the loadout the
   Atheric is worn in against each foe's level, from the blow they came from, and judged as a spell's are: never parried
   or guarded, a dodge passes one whole, a foe's shield takes it by its element. A leap, a burst or a shot struck again
@@ -549,7 +624,7 @@ shape.
   the Anima as any kill does, counts for the worn Art by the element it carries (Recharge, Zeal, Dread: [[Arts]]), and
   pays and shares as a kill of that loadout's; the Crit status crits it as it does any blow.
 - **Where they play.** What a trim can hold is in the trim, which the browser predicts: Undertow, Last Light, Tolling,
-  Coral Guard's stamina and Riptide's 50%. The rest is the room's alone, as the verbs are (`room::atheric`); what it
+  Coral Guard's Grace and Riptide's 50%. The rest is the room's alone, as the verbs are (`room::atheric`); what it
   counts (Call and Answer's shot, Swell's kills and their time, The Ninth's swings, the rows Thousand Cuts shares
   with Exposing Strikes, and Strikethrough's row of shots on one foe) is kept for each player while they are in the
   room. Every Hand is the room's too, as a foe's shield takes the shot (`Room::shielded`).
@@ -568,7 +643,7 @@ DFO's spoils ([[Pick - Loot Drops]]), with no Ammo crate ([[Ranged Picks Off and
 - **What drops.** For each player who earned a kill: their Vestiges, if any dropped (by its rank, "Vestiges" above),
   and their items as themselves ("Commons drop as themselves", "Items as themselves"); an Ammo box by the foe's rank
   (Minor one in five, Major 35 in 100, Elite 60 in 100, a Miniboss or a Boss always) (`room::drops`).
-- **At sea** ([[Naval Combat]], "How a fight ends"), what floats where a captain's ship sank is the same law's: a
+- **At sea** ([[Sinking and Boarding]]), what floats where a captain's ship sank is the same law's: a
   ship drops as one foe of its rank and level does, its Vestige and Ammo box in the first piece laid for each
   player, and a boarded hold as one foe a rank higher, items from a Miniboss or a Boss kept as on land; every piece
   holds the ship's salvage ([[Ship Power]]). A kill on a boarded deck leaves no Vestige or item: the hold is the
@@ -626,7 +701,7 @@ DFO's spoils ([[Pick - Loot Drops]]), with no Ammo crate ([[Ranged Picks Off and
   shards, in its rarity's white, green, yellow, red or cyan blue, each frame baked as its turn first reaches it,
   cel-shaded in five bands, its outline darkened and a halo of its glow round it, added light. An Ammo box is
   its model ([[Item Pictures]]). An item found as itself is its own picture as the gear screens draw it, a weapon the
-  forge's large picture dyed as they dye it, and an armour piece or a cloak as it is worn, each drawn at 1.7 times
+  forge's large picture dyed as they dye it, and an armour piece or a cloak as it is worn, each drawn at 1.25 times
   (a little smaller than a Vestige's twice): a weapon as long as a Vestige's frame is tall, an armour piece its worn
   size. It flies, hovers and bobs as a Vestige does, its picture level and facing the eye, never narrowed by a turn,
   so it keeps its own proportions (`itemDrops.ts`). Each lies in its rarity's light, ammunition in a pale one, drawn
@@ -705,7 +780,7 @@ are not among them: a keeper is reached across their counter, and the marks over
   leaves the mail unsaid. A post makes room for its own letter only, so a mailbox a later build kept fuller loses no
   more than one letter a post. 50 is more than the carried ten and the vault's twenty Vestiges together, and keeps a
   save far under what the [[Accounts]] keep.
-- **Taking.** At the mail counter in Overlook's plaza only ([[Interface]], "The social space's counters"), free: 71
+- **Taking.** At the mail counter in Overlook's plaza only ([[Counters]]), free: 71
   takes one letter by its number in `item`, its Vestige into the carried ten or its item into its slot's nine, each
   numbered anew; refused while there is no room ("Vestiges full.", "Slot full."), and a letter not there is refused as
   "No such letter." 72 takes every letter there is room for, oldest first, leaving the rest, and is refused only when it
@@ -716,15 +791,24 @@ are not among them: a keeper is reached across their counter, and the marks over
 
 ## Ammo
 
-- **Capacity.** A Ranged loadout carries shots: a bow 30, a crossbow 15, a pistolet 12, a double pistolet 18, a
-  thunderlock 8 (`gear::ammo`, [[Ranged Picks Off and Melee Kills, After Vermintide]]). The character keeps the
+- **Capacity.** A Ranged loadout carries shots by its Ammo tier: a bow 30, a crossbow and a double pistolet 16, a
+  pistolet and a thunderlock 10 (`gear::ammo`, [[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]; a
+  room test holds them to `combat::tiers::AMMO`). The character keeps the
   ammunition as a share of the full capacity, in 720 parts every capacity divides, so another Ranged weapon worn keeps
-  the same share; a character kept before ammunition reads full.
+  the same share; a save with no ammunition kept reads full.
 - **Spent.** Each shot spends one shot's parts; at none the weapon will not fire ([[Combat]], "Shots"). Foes never run
   dry.
-- **Back.** Only an Ammo box gives any back, a quarter of the capacity, at least one shot of any kind, but for the
-  Brass Chorus's Encore ("Atherics"). There is no Ammo crate: a kept character still holding some is paid 250 Aurem for
-  each, five at most, as it is read (`ammo::refund_crates`).
+- **Full on arriving.** A kept character comes into any room but the one it left with its ammunition full
+  (`fill_ammo`), but into a node's dungeon or run from that node's own room, or back out of one to it: a patrol's
+  dungeons at any tier, a story mission's cave, an Elite Dungeon by its door, a guild's dungeon by its Delve Gate and
+  the Breach by the Sunken Gate; nor into a sea island's dungeon from that island, or out of it to the sea; nor
+  another copy of the passage zone it was in. A log-in keeps it as it was, wherever it puts the player: the page joins
+  its first room after the title with `?login=1`. The rooms' host judges it by the room the character came from
+  (`fillsAmmo`), and the page, playing alone, as it carries the character into each passage zone
+  ([[Each Place Arrived In Fills the Ammo, but Not a Dungeon's Door]]).
+- **Back.** Besides, an Ammo box gives back a quarter of the capacity, at least one shot of any kind, and the Brass
+  Chorus's Encore two shots on a kill ("Atherics"). There is no Ammo crate: a kept character still holding some is paid
+  250 Aurem for each, five at most, as it is read (`ammo::refund_crates`).
 - **Sent.** The gear message carries the shots left in the Ranged loadout worn, its capacity and the share; the
   fighter carries the shots left, which the browser predicts it by.
 
@@ -743,7 +827,7 @@ the factions' counters are in [[Factions]].
   mace & shield, double mace, flail, warhammer, great axe and staff) and every Ranged one (the bow, crossbow,
   pistolet, double pistolet and thunderlock), each drawn on the figure and in first person. Their screens show them
   under "To start": the Armorsmith's first, the Weaponsmith's after her day's wares, or first while her gift is owed
-  ([[Interface]], "The keepers' rows"). A smith's stock is numbered the day's six first, then the starter stock
+  ([[Counters]], "The keepers' rows"). A smith's stock is numbered the day's six first, then the starter stock
   (`gear::vendor::stock`).
 - **The keepers' gifts**
   ([[Keepers Give Gifts, the House Arts Come With a Horde, Escorts Ride, and the Horse and Ship Are Taught]];
@@ -793,12 +877,12 @@ the factions' counters are in [[Factions]].
 ## Emblems
 
 An emblem is a cosmetic after Destiny's ([[Cosmetics Follow Destiny, Shown in Many Places]]): a sign and the nameplate
-it heads, shown beside a player's name wherever others see it ([[Interface]], "Emblems"). Its catalogue is
+it heads, shown beside a player's name wherever others see it ([[Emblems]]). Its catalogue is
 `content/gear/emblems.json`, numbered by its order on the wire, each with a name, a rarity, words, where it comes from
 and its art (`gear::emblems`).
 
 - **Kept and worn.** A player keeps every emblem they have had, as Destiny's kiosks kept them, and wears one, both in
-  their character; a character kept before emblems reads with the starting one, one wearing an emblem it does not
+  their character; a save with no emblems reads with the starting one, one wearing an emblem it does not
   keep wears the starting one, and an emblem gone from the file is let go of as the character is read (a worn one
   giving way to the Plain Sail) ([[The Emblems Are Gone Through One by One]]).
 - **Where each comes from** (`EmblemSource`): the Plain Sail at the start; the Founder's to every character while
@@ -880,13 +964,13 @@ the Tack in
   of the counters asks the player to speak with her, and that goal's own reward (`"horse": true` in
   `content/quests/quests.json`) is the Bay Horse, given by the room as she is spoken with at her counter, for
   nothing. It is worn in the Mount slot, or carried where one is worn already, and never a second: one who keeps a
-  Bay already is given none. A character already past that goal is given nothing new. A character kept while coats were
-  cosmetics is given, as it is read, a horse in the pack for each coat it kept and the one it wore worn in the Mount
-  slot; one kept before cosmetics wore the Bay, so it is given the Bay Horse worn. The coats leave its cosmetics, and a
-  room with horses marks every character's cosmetics (`horses`), so this is done once: a coat found beside the mark is
-  what a room from before horses wrote back as its own default, and is dropped, so a room rolled back and forward gives
-  no horse; a coat bought from the older room meanwhile is dropped with it, and a character made there is read as one
-  from before horses (the Bay worn). A room rolled back past the welcome to Overlook resets an opening task it does not
+  Bay already is given none. A character already past that goal is given nothing new. A save whose
+  cosmetics hold coats and lack the horses' mark (`horses`) is given, as it is read, a horse in the pack for each coat
+  it kept and the one it wore worn in the Mount slot; a save with no cosmetics reads as wearing the Bay, so it is given
+  the Bay Horse worn. The coats leave its cosmetics, and every room with horses writes the mark, so this is done once:
+  a coat found beside the mark is a room without horses writing back its own default, and is dropped, so a room rolled
+  back and forward gives no horse; a coat bought in the rolled-back room is dropped with it, and a character made there
+  is read as unmarked (the Bay worn). A room rolled back past the welcome to Overlook resets an opening task it does not
   know to its own first, so a new character rolled back and forward reads on "Hear the three houses": the round of the
   counters and the gifts it had not yet given are lost to it.
 
@@ -923,8 +1007,8 @@ the Tack in
   drawn alike) and a sea island's dungeon. A Breach's foes are drawn so too, its encounters' and its Waking's, each from
   its own number (`breach_shield`), but never its bells or Watchers. A foe a Boss calls stands with none, as does a
   public event's. While it holds, a blow wears the shield and not the foe's health: three times as hard with the
-  shield's own element, half as hard with another, as hard as on health with none. A blow the shield holds whole fills
-  no poise; what a guard pays in stamina is paid as ever. What a breaking shield cannot hold reaches health. A broken
+  shield's own element, half as hard with another, as hard as on health with none. A blow the shield holds whole takes
+  no Grace; what a guard pays in Grace is paid as ever. What a breaking shield cannot hold reaches health. A broken
   shield grows back whole once no blow has landed on its foe for ten seconds, as long as a blow still shares a kill
   (`SHIELD_REGROWS`); one worn but not broken stays as it is, and one the Lodestone strips does not come back
   ([[Breaches]]).
@@ -943,7 +1027,7 @@ the Tack in
   drop the same way. The tier Elite is not the foe rank Elite (`Difficulty::Elite`, `Rank::Elite`).
 - **A garrison's foes** ([[Garrisons Take the Gear Loop's Levels and Shields]], [[Enemies]]) each stand at a level
   drawn evenly from their island's band, from the node's id, raised by the room's difficulty; a Boss's called foes at
-  its level. The level sets a foe's power against a player's gear, as above; its rank multiplies its health, poise,
+  its level. The level sets a foe's power against a player's gear, as above; its rank multiplies its health, Grace,
   might and defence on top ([[Foes]]). A node with no island stands its foes at level 0.
 
 ## Where it came from
@@ -1092,7 +1176,7 @@ Officers ashore fight beside their player, as DFO's crew companions did
 - **Power.** They fight at the officer's level as a player matched to it would: a weapon of 15 Attack a level, armour
   of 45 Defense a level and 15% more again, their health their type's, and the land's ×1.5 on their blows and ×0.75
   on a foe's, as a player's. Weathered gives 15% more health, Brawler
-  10% more harm, Steady Nerve 20% more poise.
+  10% more harm, Steady Nerve 20% more Grace.
 - **Never killed.** No player harms them. A blow that would leave one at 1 health or less holds them at 1: they leave
   the fight and rest eight minutes, kept with the officer so a return to this room or another keeps it
   ([[The Audit's Leftovers Are Fixed as Claude Suggested]]), then come ashore again while still on duty ashore. One
@@ -1112,12 +1196,12 @@ Officers ashore fight beside their player, as DFO's crew companions did
   would take it past is lost, a crate refund among it.
 - A loadout's traits work whichever of its hands strikes, and every trait worn counts once however many pieces give
   it. Until a drawn loadout's new trim reaches the browser, the player's own screen predicts them by the old one.
-- A swing's kill gives the stamina of the loadout drawn as it lands. A shot keeps what it was loosed with: its Attack,
-  element and trim (a kill's stamina, Last Light's reload), and the perks of the item it left, wherever that item is
+- A swing's kill gives the Grace of the loadout drawn as it lands. A shot keeps what it was loosed with: its Attack,
+  element and trim (a kill's Grace, Last Light's reload), and the perks of the item it left, wherever that item is
   as it lands (`Room::shot_loosed`), so Gullwing's arrow leaps though Gullwing is put away as it flies.
 - A leap, a burst, a bite or a shot struck again is a share of its blow as it struck: a blow on a foe four or more
   levels above its player does nothing ([[Gear]], "Kills"), so it sets off none.
-- The menu ([[Interface]], "The menu") shows gear on foot in a room; offline, no room keeps
+- The menu ([[Menu]]) shows gear on foot in a room; offline, no room keeps
   gear, so it says so. The Test Ground keeps its own panel, with the grants.
 - Gear is kept between visits only in the game's node rooms, for a page with a session ([[Accounts]]).
 - A look is chosen, not drawn for each item: by a rolled item's rarity, level, name and number, a named item's

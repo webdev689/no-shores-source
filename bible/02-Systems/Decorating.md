@@ -121,8 +121,8 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
   door in a stone surround and two windows at its back as the range shows them outside, lit by its own lantern. At its
   door E offers it for 12,000 Aurem (250 a square metre); a second press within six seconds buys it. One home an
   account. Its owner enters it at its door; selling it, bare of furniture, pays 85% (10,200) back.
-- **The cabin** ([[Hulls]]). At rest (no voyage under way: docked, anchored or stopped), walking her deck, the player
-  opens their ship's cabin at her companionway's doors; it is the one built cabin, drawn from its own published mesh
+- **The cabin** ([[Hulls]]). At rest (no voyage under way: docked, anchored or stopped), walking its deck, the player
+  opens their ship's cabin at its companionway's doors; it is the one built cabin, drawn from its own published mesh
   (the ships' workflow publishes it, [[Hulls]]); a way into the cabin waits for it, and a failed read is read again
   at the next way in.
 - **Who comes in.** A home's or a cabin's room lets in its owner and, as its owner sets it, their company, their guild
@@ -130,7 +130,10 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
   Overlook (the social space's room stands the player where they last stood in it), a cabin back to the sea.
 - **Rooms and stores.** Each home and cabin is a room of its own (`home-<key>`, `cabin-<owner's account key>`): a flat
   floor walled in above its ceiling, so no run, jump or climb leaves it, one arriving stood on its floor, its kept
-  pieces standing as blocks; the camera's boom keeps inside its walls, over its floor and under its ceiling. Its host
+  pieces standing as blocks; the camera's boom keeps inside its walls, over its floor and under its ceiling. It is
+  open ground with no section, as the Test Ground's room is, but its host marks it a dwelling as it opens
+  (`Room::make_dwelling`), so it keeps its players' characters as they are: it grants no gear, stands no foe a player
+  asks for, and a newcomer joins as anyone starts. Its host
   (`server/dwellingHost.ts`) reads its pieces, who owns a home and who may come in from the accounts ([[Accounts]],
   `homes` and `dwellings`). The page and the host speak JSON words on the room's socket, and every ask is answered,
   one that does not read with "That could not be read."

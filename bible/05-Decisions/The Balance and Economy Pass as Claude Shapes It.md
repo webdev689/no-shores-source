@@ -91,6 +91,8 @@ What finishing a piece takes now, every node and one node a column (Aurem, fragm
 | Duskraven | 16 a bolt (was 7): 24 on a matched foe every 0.8 s, 360 over its 12 s, half of it healed | As Tempest; it struck 13 a second on a matched foe, under half a sword's; now 30 |
 | Linked (the Sunwell) | Heals 8 a second (was 5) and deals 1.3 times (was 1.2) | As Tempest; its 12 s and 3 s after now heal 120, a whole player, a support super's worth |
 
+Replaced in part by [[The Roaming Animas as Claude Builds Them]]: Tempest's and the Duskraven's rows.
+
 ### Public events
 
 | Call | Chosen | Why |
@@ -125,7 +127,7 @@ land kills of its rank, and a ship's piece holds a module 36 times in a hundred 
 
 | Call | Chosen | Why |
 |---|---|---|
-| A player's bow | Two thirds of the bow's damage, quick or aimed: 12 a quick shot, 18 at a full draw (`PLAYER_BOW`) | Its quick shots came every 0.62 s at 18 each, 29 a second, beyond every melee weapon (a greatsword's 29 raw, a sword's 19) with no stamina spent; now 19.5 a second, beside a thunderlock's 20.5. A quiver strikes as hard as a gun's carried shots, quick (720) or aimed (1,080), and an aimed shot is still half again a quick one, as the owner chose. A foe archer's arrow keeps the owner's 18 |
+| A player's bow | Two thirds of the bow's damage, quick or aimed: 12 a quick shot, 18 at a full draw (`PLAYER_BOW`) (replaced in part by [[Grace as Claude Builds It]]) | Its quick shots came every 0.62 s at 18 each, 29 a second, beyond every melee weapon (a greatsword's 29 raw, a sword's 19) with no stamina spent; now 19.5 a second, beside a thunderlock's 20.5. A quiver strikes as hard as a gun's carried shots, quick (720) or aimed (1,080), and an aimed shot is still half again a quick one, as the owner chose. A foe archer's arrow keeps the owner's 18 |
 | The greatsword | 21 damage and weight 1.2 × 1.15, reach 2.3 (was 24 and 1.3 × 1.15) | It outdid the great axe at everything; now the longest reach, the lightest blow and the least weight of the three heavy weapons, the warhammer the heaviest blow and weight |
 | A captain's defence | Parry 0.2, block 0.22, dodge 0.13 as a Major (was 0.25, 0.3, 0.15) | Captains fight only as Elites, Minibosses and Bosses; at the old shares every one of those hit the 0.85 cap, so a Miniboss and a Boss defended no better than an Elite. Now each defends more than the one below, the Boss at 0.825 |
 | Exploit | A swing on an Exposed foe strikes 25% harder (was a crit, half again) | With Exposing Strikes keeping a foe Exposed it made every swing a crit, 1.72 times with Exposed's own share, against Honed's 1.05; now a quarter, as Riposte Master's |
@@ -170,3 +172,6 @@ change to the fight moves either way, and the owner keeps it so for now.
 The owner's answers on it:
 
 - [[Volt's Boost Lights the Character, House Pieces Drop in Dungeons, and a Lip Hangs as Caught]]
+
+Replaced in part by [[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]: a player's bow, pair and
+greatsword strike and reach, and every player's weapon swings, shoots and reloads, by its loadout's tiers.

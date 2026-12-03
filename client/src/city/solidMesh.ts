@@ -2,8 +2,9 @@
 // in its own frame (x across, y along, z up from the middle of its base), rolled about its own y, leaned toward its
 // own +y, turned clockwise from north, and stood at its place. Every face is wound out of the solid.
 import { addPolygon, cross, type MeshData, minus, normalised, type Vector } from './mesh.ts';
-import { moduleHeight, moduleMesh, moduleName, moduleShape, OPEN_MODULE_FLAMES } from './modules.ts';
+import { moduleHeight } from './modules.ts';
 import type { Solid } from './plan.ts';
+import { moduled } from './solidModule.ts';
 import { grainUvs } from './walkGrain.ts';
 import { rockMesh } from '../rules/rockMesh.ts';
 import { arch } from './solidArch.ts';
@@ -239,8 +240,23 @@ function gable(half: [number, number], height: number, surface: Surface): Face[]
   ];
 }
 
-/** The solid's faces in its own frame. */
+/** How wide, metres, a glowing solid that is no lantern stands at the least: coals a fire burns on (a brazier's, a
+ *  hoop's, a watchtower's). A pyramid is always a camp fire's. */
+export const COALS_LEAST_M = 0.65;
+/** How wide a glowing solid stands at the least to be a lantern room's glass (the lighthouse's), not coals. */
+export const LANTERN_ROOM_LEAST_M = 2;
+
+/** Whether a glowing solid is coals a fire burns on (a plaza's brazier's, a hoop's, a camp's, a watchtower's): it is
+ *  not drawn, the game's fire burning down into its bowl in its place (`bowlFire`). */
+export function isCoals(solid: Solid): boolean {
+  if (solid.material !== 'glow' || solid.shape === 'module' || solid.shape === 'dome') return false;
+  const wide = Math.max(solid.size[0], solid.size[1]);
+  return solid.shape === 'pyramid' || (wide >= COALS_LEAST_M && wide < LANTERN_ROOM_LEAST_M);
+}
+
+/** The solid's faces in its own frame; none for coals, whose fire is drawn in their place. */
 export function solidFaces(solid: Solid, surface: Surface): Face[] {
+  if (isCoals(solid)) return [];
   const half: [number, number] = [solid.size[0] / 2, solid.size[1] / 2];
   const height = solid.size[2];
   switch (solid.shape) {
@@ -262,47 +278,11 @@ export function solidFaces(solid: Solid, surface: Surface): Face[] {
     case 'tunnelmouth':
       return rock(solid, surface);
     case 'module':
-      return moduled(solid.module, solid.group, height / moduleHeight(solid.module), surface);
+      return moduled(solid.module, solid.group, height / moduleHeight(solid.module), [
+        SOLID_TEXELS_PER_METRE / surface.width,
+        SOLID_TEXELS_PER_METRE / surface.height,
+      ]);
   }
-}
-
-/** A surface's normal once the surface is stretched up by `stretch`: scaled by the stretch's inverse, as a slope is,
- *  so a pressed-down stair's bevels are lit, and their pictures laid, as they stand rather than as they were baked. */
-export function stretchedNormal([x, y, z]: Vector, stretch: number): Vector {
-  return normalised([x, y, z / stretch]);
-}
-
-/** A module's surface group as Blender made it, smooth where it was smooth, stretched up by `stretch` (a stair fitted
- *  to its rise), its picture laid from the axis each triangle faces most, as rock's is; none until its mesh has
- *  come, and none for an open flame's glow, where the drawn fire burns instead. */
-function moduled(module: number, group: number, stretch: number, surface: Surface): Face[] {
-  const mesh = moduleMesh(module, group);
-  const flame = moduleShape(module).materials[group] === 'glow' && OPEN_MODULE_FLAMES.has(moduleName(module));
-  if (!mesh || flame) return [];
-  const [scaleU, scaleV] = [SOLID_TEXELS_PER_METRE / surface.width, SOLID_TEXELS_PER_METRE / surface.height];
-  const point = (index: number): Vector => [
-    mesh.positions[index * 3],
-    mesh.positions[index * 3 + 1],
-    mesh.positions[index * 3 + 2] * stretch,
-  ];
-  const normal = (index: number): Vector =>
-    stretchedNormal(
-      [mesh.normals[index * 3] / 127, mesh.normals[index * 3 + 1] / 127, mesh.normals[index * 3 + 2] / 127],
-      stretch,
-    );
-  const faces: Face[] = [];
-  for (let triangle = 0; triangle < mesh.triangles.length; triangle += 3) {
-    const indices = [mesh.triangles[triangle], mesh.triangles[triangle + 1], mesh.triangles[triangle + 2]];
-    const corners = indices.map(point);
-    const normals = indices.map(normal);
-    // Out is the way its corners' normals point: the file's winding is not relied on.
-    const facing = normalised(normals.reduce((sum, each) => [sum[0] + each[0], sum[1] + each[1], sum[2] + each[2]]));
-    const most = [0, 1, 2].reduce((best, axis) => (Math.abs(facing[axis]) > Math.abs(facing[best]) ? axis : best), 2);
-    const uvOf = ([x, y, z]: Vector): Uv =>
-      most === 2 ? [x * scaleU, y * scaleV] : most === 0 ? [y * scaleU, -z * scaleV] : [x * scaleU, -z * scaleV];
-    faces.push({ corners, normals, uvs: corners.map(uvOf), facing });
-  }
-  return faces;
 }
 
 /** Natural rock's triangles, each lit flat so the rock reads as faceted crags, its picture laid from the axis each

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
+import { capOn } from './phoneRig.test.ts';
 import { MARK_FLOATS } from '../combat/marks.ts';
 import { ASKS, type GearAsk, type GearState } from '../network/gearMessages.ts';
 import type { QuestState } from '../network/questMessages.ts';
@@ -38,6 +39,8 @@ test('E at a counter opens its tab, and near a node asks the room to gather it',
   const gather = useAt(10 + NODE_REACH_M - 0.1, 0, { stations: [WEAPONSMITH] }, lying, ask);
   assert.match(gather?.words ?? '', /^Hold to gather /);
   assert.equal(gather?.hold?.index, 3, 'held there, it gathers that node');
+  assert.equal(capOn(gather), 'Hold', "on a phone its cap says the finger's hold");
+  assert.equal(capOn(useAt(0.5, 0.5, { stations: [WEAPONSMITH] }, lying, ask)), 'Tap', 'a counter is tapped');
   gather?.run();
   assert.deepEqual(asked, [{ kind: ASKS.gather, node: 3 }]);
   assert.equal(
@@ -240,4 +243,13 @@ test('no gear is asked of off a room, as when playing alone', () => {
     gearInRoom(alone, null, () => undefined, { forge: null, dress: null }),
     null,
   );
+});
+
+test("a keeper's counter and the board are used where they stand, so a phone's tap on the keeper uses them", () => {
+  const ask = () => undefined;
+  assert.deepEqual(useAt(0.5, 0.5, { stations: [WEAPONSMITH] }, null, ask)?.at, [0, -2], 'the keeper, not the player');
+  const spoken = useAt(0.5, 0.5, { stations: [WEAPONSMITH] }, null, ask, () => ({ words: 'Speak', run: ask }));
+  assert.deepEqual(spoken?.at, [0, -2], 'a keeper spoken with too');
+  const board = countersOf({ stations: [], board: [5, 0] });
+  assert.deepEqual(useAt(5.5, 0, board, null, ask)?.at, [5, 0]);
 });

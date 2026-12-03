@@ -285,7 +285,8 @@ impl Room {
     }
 
     /// Takes `share` of a player's health as a blow from `striker` (0 for the room itself) that no guard, parry or
-    /// dodge stops, settled as any blow is.
+    /// dodge stops, settled as any blow is but as a scripted harm: a boss's mechanic or harmful ground, never a foe's
+    /// hit, so a Tempest's caster takes it whole.
     pub(crate) fn harm_share(&mut self, player: PlayerId, share: f64, striker: FighterId) {
         let Some(found) = self.players.get(&player) else { return };
         let damage = found.fighter.health_max * share;
@@ -295,7 +296,7 @@ impl Room {
             kind: BlowKind::Telegraph(Shape::Ring),
             from,
             damage,
-            poise: 0.0,
+            grace: 0.0,
             guard: 0.0,
             parryable: false,
             blockable: false,
@@ -305,7 +306,8 @@ impl Room {
             element: 0,
             crit: false,
         };
-        self.settle(&blow, crate::How::Telegraph, player, Verdict::Hit { damage, poise: 0.0 }, None);
+        let hit = Verdict::Hit { damage, grace: 0.0 };
+        self.settle_as(&blow, crate::How::Telegraph, player, hit, None, true);
     }
 
     /// How far a seal has come, 0 to 1.

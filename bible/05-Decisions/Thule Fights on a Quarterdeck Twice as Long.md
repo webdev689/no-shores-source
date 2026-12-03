@@ -15,3 +15,6 @@ still inside the Frigate's hull.
 
 - The wreck's arena, the Frigate's quarterdeck where Captain Brannoc Thule is fought, is built in Blender about 10 m
   across and 20 m long ([[Prologue]]).
+
+Replaces in part [[The Wreck Is Spread Out Much Larger, True to Scale]]: the Frigate's quarterdeck, where Thule is
+fought, is about 10 m across and 20 m long.

@@ -218,7 +218,8 @@ const HIT_FLOATS: usize = 4;
 
 /// The fighters a player's swing hits among those it sees, as the room judges a player's blow (`Room::happened`):
 /// those its sweep reaches, each a hit by `combat::judge` as seen, not blocked, parried or dodged. For each its
-/// number, the blow's damage before the gear's power, the stroke, and 1 for a crit its statuses make.
+/// number, the blow's damage before the gear's power, the stroke, and 1 for a crit its statuses make. Its Craft's
+/// further reach and crits are the room's alone, as the perks' are (`room::crafts`).
 fn hits_of(
     id: u32,
     striker: &Fighter,
@@ -227,7 +228,7 @@ fn hits_of(
     blocks: &[Block],
     floor: &Floor,
 ) -> Vec<f64> {
-    combat::strike::struck(id, striker, attack, view, blocks, floor)
+    combat::strike::struck((id, striker), attack, 0.0, view, blocks, floor)
         .into_iter()
         .filter_map(|defender| {
             let (_, then) = view.iter().find(|(other, _)| *other == defender)?;
@@ -241,7 +242,7 @@ fn hits_of(
 }
 
 /// A fighter's number from a float, 0 for anything that is not one.
-fn whole(number: f64) -> u32 {
+pub(crate) fn whole(number: f64) -> u32 {
     if number.is_finite() && (0.0..=f64::from(u32::MAX)).contains(&number) { number as u32 } else { 0 }
 }
 
@@ -365,11 +366,11 @@ pub unsafe extern "C" fn fighter_arms(address: *const u8, length: usize) -> u32 
 /// in a player's hands when `player` is 1; 0 for no stroke.
 #[unsafe(no_mangle)]
 pub extern "C" fn fighter_reach(arms: u32, stroke: u32, player: u32) -> f64 {
-    let melee = combat::arms::Arms::from_code(arms).melee;
+    let arms = combat::arms::Arms::from_code(arms);
     u8::try_from(stroke)
         .ok()
         .and_then(combat::Stroke::from_number)
-        .map_or(0.0, |stroke| combat::strike::stroke_reach(melee, stroke, player == 1))
+        .map_or(0.0, |stroke| combat::strike::stroke_reach(arms, stroke, player == 1))
 }
 
 /// The parry window, in ticks, a press of the guard opens: a player's when `player` is 1, else a foe's.

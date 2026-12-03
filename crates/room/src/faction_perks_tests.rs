@@ -8,8 +8,8 @@ use crate::{FighterId, How, PlayerId, Room, loadout_arms};
 use combat::{BlowKind, Fighter, Ranged, Status, Verdict, ticks};
 use gear::{At, Slot};
 
-const HIT: Verdict = Verdict::Hit { damage: 10.0, poise: 0.0 };
-const KILL: Verdict = Verdict::Hit { damage: 5_000.0, poise: 0.0 };
+const HIT: Verdict = Verdict::Hit { damage: 10.0, grace: 0.0 };
+const KILL: Verdict = Verdict::Hit { damage: 5_000.0, grace: 0.0 };
 const WORN: u32 = 77;
 
 /// A room with a player wearing the faction's piece `named`, its first column offering `perk`, bought and chosen,
@@ -150,7 +150,7 @@ fn lightbearer_and_shade_step_trim_the_healing_charges_and_a_veiled_dodge() {
     assert!((trim_of(&room.player(player).expect("in").character, Slot::Melee).drink_heal - 1.15).abs() < 1e-9);
     let (room, player, _) = room_wearing("veiled_cowl", "shade_step");
     let trim = trim_of(&room.player(player).expect("in").character, Slot::Melee);
-    assert!((trim.veiled_dodge_stamina - 0.8).abs() < 1e-9);
+    assert!((trim.veiled_dodge_grace - 2.0).abs() < 1e-9);
 }
 
 #[test]

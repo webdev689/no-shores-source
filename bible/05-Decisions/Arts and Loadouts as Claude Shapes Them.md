@@ -19,8 +19,8 @@ made under that word, and the owner may change any of it. Numbers reference Dest
 | Kinds | Melee: `sword_and_shield`, `dagger_and_shield`, `double_daggers`, `sword`, `double_swords`, `staff`, `mace`, `double_mace`, `mace_and_shield`, `great_axe`, `greatsword`, `flail`, `warhammer`. Ranged: `bow`, `crossbow`, `pistolet`, `double_pistolet`, `thunderlock`. Armour and the cloak are unchanged |
 | Slots | `melee`, `ranged`, then head, torso, arms, legs, cloak. A loadout is one item: one Attack, one element, one set of perks |
 | How each fights | The pairs fight as the old pairs did (two daggers, swords or maces alternate hands); "& Shield" holds the weapon with a shield, which blocks as a shield did (80°, blocks shots); a single sword or mace leaves the left hand free; the great axe fights as the axe |
-| Greatsword | Its own class: reach 2.3 m, 24 damage, weight 1.3 x 1.15, stamina 21, handling 1.06, two-handed; drawn with the sword's pictures in the two-handed hilt blows, in first person with the sword's |
-| Bare fists | Reach 1.0 m in a player's hands as in a foe's: the owner's tenth further ([[A Player's Melee Weapon Reaches a Tenth Further]]) is for weapons |
+| Greatsword | Its own class: reach 2.3 m, 24 damage, weight 1.3 x 1.15, stamina 21, handling 1.06, two-handed; drawn with the sword's pictures in the two-handed hilt blows, in first person with the sword's (replaced in part by [[Grace as Claude Builds It]]) |
+| Bare fists (replaced in part by [[A Player Cannot Attack Without a Weapon]]) | Reach 1.0 m in a player's hands as in a foe's: the owner's tenth further ([[A Player's Melee Weapon Reaches a Tenth Further]]) is for weapons |
 | Double pistolet | Two shots, one from each hand, before one reload 1.5 times a pistolet's; each shot 0.85 of a pistolet's damage |
 | Defense | Comes from armour alone; the share a shield had is spread over the four armour pieces |
 | Switching | Melee is drawn by default; `1` draws Melee, `2` Ranged (the mouse wheel stays the camera's, as [[The Player Plays as in DFO]] has it); a swap takes 24 ticks (0.4 s), in which no blow or shot starts, and begins once the fighter is at rest: never in a swing, a guard, a draw or a reload, so a swap never skips one. The room accepts the arms of either worn loadout |
@@ -72,6 +72,9 @@ caster's soft lock.
   controls ([[The Player Plays as in DFO]]); `Q` was the cosmetic cast.
 - Charge and cooldowns are kept by the room while the player is in it, and for ten minutes after they leave, given
   back as they rejoin; a first join starts the Anima empty and the Tenets ready.
+
+Replaced in part by [[The Roaming Animas as Claude Builds Them]]: the three Animas, and the fragments Pursuit, Hunger
+and Dread.
 
 ### Storm (Volt): agile, and deals damage
 
@@ -305,3 +308,12 @@ Replaced in part by [[Ranged Picks Off and Melee Kills, After Vermintide]]: a bo
 
 A Relic slot (the owner dropped it); Arts beyond the three; a separate greatsword picture; spells against other
 players.
+
+Replaced in part by [[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]: a player's loadout strikes,
+swings, reaches and guards by its tiers, a greatsword and a double pistolet among them.
+
+Replaced in part by [[Buffs and Debuffs Show in Full Detail]]: the player's effects stand as lines under the vitals,
+their debuffs in a row of their own, and a foe's debuffs on its target plate and boss bar show their seconds and count.
+
+Replaced in part by [[A Player Cannot Attack Without a Weapon]]: a player's bare hands make no attack; foes and
+companions keep their fists.

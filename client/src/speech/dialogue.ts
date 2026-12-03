@@ -25,6 +25,8 @@ const CLEAR_OF_VITALS_PX = 380;
 const BOX_WIDTH_PX = 660;
 const BOX_LEAST_PX = 330;
 const BOX_FOOT_PX = 104;
+/** A view shorter than this, CSS px (a phone held sideways), lays the box wide at its foot. */
+const SHORT_PX = 480;
 /** Words still to be typed: laid, so the typed words never reflow, but not seen. */
 const UNSEEN = 'rgba(0,0,0,0)';
 
@@ -80,9 +82,9 @@ const promptNode = (cap: Child): Node => ({
 });
 
 /** The box for `name`'s words, their name in `colour` (the kit's brass for none), or the voice from nowhere's words
- *  alone for a speaker with no name, in a view `width` wide; `prompt`, the key's cap, once the line waits for it: at
- *  the right of the name's band, or under the voice from nowhere's words, as faint as they are; `below`, the player's
- *  replies (`replies.ts`), under the words. */
+ *  alone for a speaker with no name, in a view `width` wide (on a phone, its safe area's); `prompt`, the key's cap,
+ *  once the line waits for it: at the right of the name's band, or under the voice from nowhere's words, as faint as
+ *  they are; `below`, the player's replies (`replies.ts`), under the words; `short` on a short view. */
 export function dialogueNode(
   name: string,
   words: readonly Span[],
@@ -90,6 +92,7 @@ export function dialogueNode(
   colour: string | null = null,
   prompt: Child = null,
   below: Child = null,
+  short = false,
 ): Node {
   if (name === '')
     return {
@@ -98,7 +101,7 @@ export function dialogueNode(
       alignX: 'center',
       gap: 10,
       opacity: 0.7,
-      float: { to: 'screen', anchor: [0.5, 0.5], at: [0.5, 0.5] },
+      float: { to: 'safe', anchor: [0.5, 0.5], at: [0.5, 0.5] },
       children: [
         {
           width: 'grow',
@@ -112,8 +115,12 @@ export function dialogueNode(
     role: 'window',
     direction: 'column',
     padding: 2,
-    width: Math.max(BOX_LEAST_PX, Math.min(BOX_WIDTH_PX, width - 2 * CLEAR_OF_VITALS_PX)),
-    float: { to: 'screen', anchor: [0.5, 1], at: [0.5, 1], y: -BOX_FOOT_PX },
+    // On a short view (a phone held sideways) it takes the view's width and stands at its foot, so its words and
+    // replies keep in sight.
+    width: short
+      ? Math.min(BOX_WIDTH_PX, width - 32)
+      : Math.max(BOX_LEAST_PX, Math.min(BOX_WIDTH_PX, width - 2 * CLEAR_OF_VITALS_PX)),
+    float: { to: 'safe', anchor: [0.5, 1], at: [0.5, 1], y: short ? -8 : -BOX_FOOT_PX },
     children: [
       {
         ...HEADER,
@@ -163,6 +170,8 @@ export class DialogueBox {
   private replies: readonly Reply[] = [];
   private focus = 0;
   private onPick: ((index: number) => void) | null = null;
+  /** Whether the replies show their numbers: not on a phone, as the box was last laid. */
+  private numbered = true;
   private pointerWas: string | undefined = undefined;
   /** The cap of the key or button that moves a line on, as the player last played, for the prompt. */
   private readonly promptCap: () => Child;
@@ -319,8 +328,11 @@ export class DialogueBox {
     }
     const words = typedSpans(talk.typing.visible, talk.typing.hidden);
     const prompt = talk.waits && !choosing ? this.promptCap() : null;
-    const below = choosing && repliesNode(this.replies, this.focus);
-    const box = dialogueNode(this.name, words, ui.size.width, this.colour, prompt, below);
+    this.numbered = ui.thumbs === 0;
+    const below = choosing && repliesNode(this.replies, this.focus, this.numbered);
+    // Laid inside a phone's safe area (`Float.to: 'safe'`), as wide as it lets.
+    const width = ui.size.width - ui.safe.left - ui.safe.right;
+    const box = dialogueNode(this.name, words, width, this.colour, prompt, below, ui.size.height < SHORT_PX);
     // Listing replies, the box takes the pointer, so a click on it never falls through to the world.
     return { width: 'grow', height: 'grow', through: !choosing, children: [box] };
   }
@@ -345,7 +357,7 @@ export class DialogueBox {
     }
     // Read aloud whole, not letter by letter as the words type.
     const said = talk.typing.done ? `${this.name === '' ? '' : `${this.name}: `}${talk.typing.text}` : '';
-    const whole = said && talk.choosing ? `${said} ${repliesHeard(this.replies)}` : said;
+    const whole = said && talk.choosing ? `${said} ${repliesHeard(this.replies, this.numbered)}` : said;
     if (whole !== this.told) {
       this.told = whole;
       if (whole) announce(whole);

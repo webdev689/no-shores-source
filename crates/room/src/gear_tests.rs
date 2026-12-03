@@ -420,7 +420,7 @@ fn a_blow_that_cannot_harm_its_foe_shares_nothing_of_its_kill() {
     };
     let blow = room.empower(combat::judge::swing_blow(player, &striker, &attack, foe), foe);
     assert_eq!(blow.damage, 0.0, "eight levels below");
-    room.settle(&blow, How::Swing, foe, Verdict::Hit { damage: 0.0, poise: 0.0 }, Some(Slot::Melee));
+    room.settle(&blow, How::Swing, foe, Verdict::Hit { damage: 0.0, grace: 0.0 }, Some(Slot::Melee));
     assert!(room.foes[&foe].struck_by.is_empty(), "no share of a kill it could not help");
 }
 
@@ -485,13 +485,13 @@ fn a_shield_takes_blows_before_health_and_its_own_element_breaks_it_fastest() {
         let events = chop(room, player, from);
         let took = events.iter().find(|event| event.kind == EventKind::Shielded).map_or(0.0, |event| event.amount);
         let broke = events.iter().any(|event| event.kind == EventKind::ShieldBroken);
-        let poise = room.foes[&foe].fighter.poise;
-        (took, broke, health - room.foes[&foe].fighter.health, poise)
+        let fighter = room.foes[&foe].fighter;
+        (took, broke, health - fighter.health, fighter.grace_max - fighter.grace)
     };
-    let (plain, broke, harmed, poise) = strike(&mut room, None, 500.0, 1);
+    let (plain, broke, harmed, worn) = strike(&mut room, None, 500.0, 1);
     assert!(plain > 0.0 && !broke);
     assert_eq!(harmed, 0.0, "nothing reaches its health while the shield holds");
-    assert_eq!(poise, 0.0, "nor its poise");
+    assert_eq!(worn, 0.0, "nor its Grace");
     let (matched, ..) = strike(&mut room, Some(Element::Volt), 500.0, 31);
     let (other, ..) = strike(&mut room, Some(Element::Blaze), 500.0, 61);
     assert!((matched - plain * MATCHED).abs() < 1e-6, "{matched} against {plain}");

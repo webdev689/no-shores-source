@@ -13,8 +13,10 @@ import { newPlayer } from '../player/player.ts';
 import { Walker } from '../player/walker.ts';
 import { startCombatRules } from '../rules/combatRules.ts';
 import { startMovementRules } from '../rules/movementRules.ts';
+import { SPELLS } from '../network/artMessages.ts';
 import { Fighting } from './fighting.ts';
 import { PlayerFight } from './playerFight.ts';
+import { fingersOn, onPhone } from '../player/fingersForTests.ts';
 
 const built = (name: string) =>
   readFile(new URL(`../../../target/wasm32-unknown-unknown/release/${name}.wasm`, import.meta.url)).catch(() => {
@@ -41,10 +43,14 @@ function controls(held: Action[] = [], pressed: Action[] = []): InputFrame {
 /** The player with a sword drawn (or `right`, once the room's gear wears it) in a fight in a room in the page, standing
  *  at `start` (the course's own), the first person's hands standing in: each frame's button, pose, pace and spare are
  *  kept, what the forge warms, and the room's last word on the gear. */
-function fightingPlayer(right = 'sword_iron', start: { readonly x: number; readonly y: number } = course.start) {
+function fightingPlayer(
+  right: string | null = 'sword_iron',
+  start: { readonly x: number; readonly y: number } = course.start,
+) {
   type State = { right?: string | null; pose?: unknown; pace?: unknown; spare?: unknown };
   type Shown = {
     attackPressed: boolean;
+    aimHeld: boolean;
     right: unknown;
     pose: unknown;
     pace: unknown;
@@ -60,11 +66,19 @@ function fightingPlayer(right = 'sword_iron', start: { readonly x: number; reado
     muzzle: null,
     cancel: () => undefined,
     loaded: () => (loads.count += 1),
-    update: (_seconds: number, button: { attackPressed: boolean }, state: State) => {
+    update: (_seconds: number, button: { attackPressed: boolean; aimHeld?: boolean }, state: State) => {
       const { right = null, pose = null, pace = null, spare = null } = state;
       // The way, 1 to 6, the hands draw a swing begun now: their share of DFO's six, as the walker sets it.
       const way = button.attackPressed ? Math.floor(hands.strokes() * 6) + 1 : null;
-      shown.push({ attackPressed: button.attackPressed, right, pose, pace, spare, way });
+      shown.push({
+        attackPressed: button.attackPressed,
+        aimHeld: button.aimHeld ?? false,
+        right,
+        pose,
+        pace,
+        spare,
+        way,
+      });
     },
   } as unknown as ConstructorParameters<typeof Walker>[2];
   const warmed: { right: string | null; glow: unknown; owner: unknown }[] = [];
@@ -137,8 +151,7 @@ test('a swing pressed reaches the fight, and the first person swings as the rule
   const { fighting, walker, shown, frame } = fightingPlayer();
   frame(controls());
   assert.equal(fighting.arms, startCombatRules(compiled).armsCode('sword_iron', null, true), 'the sword drawn');
-  const pressed = frame(controls(['swing'], ['swing']));
-  assert.equal(pressed.pressed, true);
+  frame(controls(['swing'], ['swing']));
   frame(controls(['swing']));
   assert.equal(fighting.own?.action.kind, 'attack');
   const begun = shown.find((each) => each.attackPressed);
@@ -264,9 +277,9 @@ test('a gun fires in the first person only as the rules let its shot go: with no
     for (let tick = 0; tick < 10; tick++) frame(controls());
     return shown.filter((each) => each.attackPressed).length;
   };
-  assert.equal(fighting.own?.ammo, 12, 'a full pistolet');
+  assert.equal(fighting.own?.ammo, 10, 'a full pistolet: its Low ammo');
   assert.equal(pull(), 1, 'loaded, the shot plays once, as the rules let it go');
-  assert.equal(fighting.own?.ammo, 11);
+  assert.equal(fighting.own?.ammo, 9);
   // The hands are loaded as the rules' reload ends, never during it: a quicker reload or a kill can end it early.
   assert.equal(fighting.own?.action.kind, 'reload');
   loads.count = 0;
@@ -280,6 +293,46 @@ test('a gun fires in the first person only as the rules let its shot go: with no
   assert.equal(fighting.own?.ammo, 0);
   assert.equal(pull(), 0, 'empty, the rules let none go and none plays');
   assert.equal(fighting.own?.action.kind, 'idle');
+});
+
+test('a bow held aimed through its reload draws again in the first person only as the rules do', () => {
+  const { fighting, shown, frame, said } = fightingPlayer('bow');
+  const ask = (gear: Parameters<Fighting['askGear']>[0]) => {
+    fighting.askGear(gear);
+    for (let tick = 0; tick < 20; tick++) frame(controls());
+  };
+  ask({ kind: ASKS.grantItem, itemKind: KINDS.indexOf('bow'), rarity: 0, level: 1 });
+  const bow = said.gear?.items.find((item) => KINDS[item.kind] === 'bow');
+  ask({ kind: ASKS.wear, item: bow?.id ?? 0, slot: 1 });
+  for (let tick = 0; tick < 70; tick++) frame(controls(['swing']));
+  shown.length = 0;
+  frame(controls(['swing'], ['guard']));
+  assert.ok(
+    shown.some((each) => each.attackPressed && each.aimHeld),
+    'the drawn arrow is loosed, not lowered',
+  );
+  // Aim still held: while the rules reload, the hands hold no draw (the page's prediction may end the reload a frame
+  // before the room's own word does); once they draw again, so do the hands.
+  const drawnAt: number[] = [];
+  let reloading = 0;
+  while (fighting.own?.action.kind === 'reload') {
+    shown.length = 0;
+    frame(controls(['swing']));
+    reloading += 1;
+    if (shown.some((each) => each.aimHeld)) drawnAt.push(reloading);
+  }
+  assert.ok(
+    drawnAt.every((frame) => frame >= reloading - 1),
+    `a draw shown during the rules' reload: ${drawnAt}`,
+  );
+  assert.ok(reloading > 60, `the rules reloaded a while: ${reloading} frames`);
+  shown.length = 0;
+  frame(controls(['swing']));
+  assert.equal(fighting.own?.action.kind, 'draw');
+  assert.ok(
+    shown.some((each) => each.aimHeld),
+    'the hands draw as the rules do',
+  );
 });
 
 test('a swing clicked early in a weapon swap plays in the first person on the very tick the swap ends', () => {
@@ -395,4 +448,130 @@ test('the click that draws the weapon swings it too: one click with it put away,
     shown.some((each) => each.attackPressed),
     'the first person swings',
   );
+});
+
+test('on a phone a finger held draws a bow, aimed, and its lift looses it; a tap looses at once', () =>
+  onPhone(() => {
+    const { fighting, shown, frame, said } = fightingPlayer('bow');
+    const { input, finger, done } = fingersOn(390, 844, () => false);
+    const was = performance.now;
+    let clock = 1000;
+    performance.now = () => clock;
+    const step = () => {
+      clock += TICK * 1000;
+      return frame(input.frame());
+    };
+    try {
+      const ask = (gear: Parameters<Fighting['askGear']>[0]) => {
+        fighting.askGear(gear);
+        for (let tick = 0; tick < 20; tick++) step();
+      };
+      ask({ kind: ASKS.grantItem, itemKind: KINDS.indexOf('bow'), rarity: 0, level: 1 });
+      const bow = said.gear?.items.find((item) => KINDS[item.kind] === 'bow');
+      ask({ kind: ASKS.wear, item: bow?.id ?? 0, slot: 1 });
+      finger('pointerdown', 1, 300, 300);
+      const kinds = new Set<string>();
+      for (let tick = 0; tick < 70; tick++) {
+        step();
+        kinds.add(fighting.own?.action.kind ?? '');
+      }
+      assert.ok(kinds.has('draw'), `the hold draws the bow: ${[...kinds]}`);
+      assert.ok(!kinds.has('reload'), 'and looses nothing while it holds');
+      shown.length = 0;
+      finger('pointerup', 1, 300, 300);
+      for (let tick = 0; tick < 3; tick++) step();
+      assert.ok(
+        shown.some((each) => each.attackPressed && each.aimHeld),
+        'the lift looses the drawn arrow',
+      );
+      for (let tick = 0; tick < 400 && fighting.own?.action.kind !== 'idle'; tick++) step();
+      shown.length = 0;
+      finger('pointerdown', 2, 300, 300);
+      finger('pointerup', 2, 300, 300);
+      for (let tick = 0; tick < 3; tick++) step();
+      assert.ok(
+        shown.some((each) => each.attackPressed),
+        'a tap looses at once',
+      );
+    } finally {
+      performance.now = was;
+      done();
+    }
+  }));
+
+test("on a phone a ranged shot's first press is sent with the pitch it aims at, not the last frame's", () =>
+  onPhone(() => {
+    const { fighting, walker, frame, said } = fightingPlayer('bow');
+    const ask = (gear: Parameters<Fighting['askGear']>[0]) => {
+      fighting.askGear(gear);
+      for (let tick = 0; tick < 20; tick++) frame(controls());
+    };
+    ask({ kind: ASKS.grantItem, itemKind: KINDS.indexOf('bow'), rarity: 0, level: 1 });
+    const bow = said.gear?.items.find((item) => KINDS[item.kind] === 'bow');
+    ask({ kind: ASKS.wear, item: bow?.id ?? 0, slot: 1 });
+    const { body, yaw } = walker.player;
+    const foe = { x: body.x + Math.sin(yaw) * 8, y: body.y - Math.cos(yaw) * 8, z: body.z + 4, health: 1 };
+    fighting.foes.set(999, { view: foe } as unknown as Parameters<typeof fighting.foes.set>[1]);
+    const pitches: number[] = [];
+    const press = fighting.press.bind(fighting);
+    fighting.press = (buttons) => {
+      if (buttons.shootPressed) pitches.push(buttons.pitch);
+      press(buttons);
+    };
+    assert.equal(walker.player.pitch, 0, 'level before the shot');
+    frame(controls(['guard'], ['guard']));
+    fighting.foes.delete(999);
+    assert.equal(pitches.length, 1);
+    assert.ok(pitches[0]! > 0.1, `sent looking up at the foe: ${pitches[0]}`);
+  }));
+
+test('bare hands throw no blow: the swing button makes no attack, and the first person swings no fist', () => {
+  const { fighting, walker, shown, frame } = fightingPlayer(null);
+  frame(controls());
+  frame(controls(['swing'], ['swing']));
+  for (let ticks = 0; ticks < 10; ticks += 1) frame(controls(['swing']));
+  assert.notEqual(fighting.own?.action.kind, 'attack', 'the room is asked for no swing');
+  assert.ok(!shown.some((each) => each.attackPressed), 'no fist swung in the first person');
+  // With no fight under way, the hands swing nothing either.
+  walker.frame(controls(['swing'], ['swing']), movement, TICK, 1);
+  assert.ok(!shown.some((each) => each.attackPressed), 'nor with none');
+});
+
+test('holding the Shadow Lashes sheathed, a click cracks a lash and never draws the weapon; the crosshair shows', () => {
+  const { fighting, walker, frame } = fightingPlayer();
+  walker.you.dress = { ...walker.you.dress, outfit: { ...walker.you.dress.outfit, drawn: false } };
+  frame(controls());
+  for (const ask of [{ kind: ASKS.wearArt, column: 3 }, { kind: ASKS.grantArts }]) {
+    fighting.askGear(ask);
+    for (let ticks = 0; ticks < 15; ticks += 1) frame(controls());
+  }
+  fighting.cast({ spell: SPELLS.shadowLashes, aim: null });
+  for (let ticks = 0; ticks < 40; ticks += 1) frame(controls());
+  assert.ok((fighting.own?.statuses?.lashes ?? 0) > 0, 'the Lashes held');
+  const clicked = frame(controls(['swing'], ['swing']));
+  for (let ticks = 0; ticks < 5; ticks += 1) frame(controls(['swing']));
+  assert.equal(fighting.own?.action.kind, 'attack', 'the click cracks a lash');
+  assert.equal(walker.you.dress.outfit.drawn, false, 'no draw: no draw sound, nothing out');
+  assert.equal(fighting.arms, startCombatRules(compiled).armsCode('sword_iron', null, false), 'the room told sheathed');
+  assert.equal(clicked.animaSights, true, 'the plain crosshair shows, though no weapon sets it');
+  // Past the Lashes' ten seconds, the weapon is as it was before them: put away.
+  for (let second = 0; second < 11; second += 1) frame(controls(), null, true, 1);
+  assert.equal(fighting.own?.statuses?.lashes ?? 0, 0, 'the Lashes ended');
+  assert.equal(walker.you.dress.outfit.drawn, false, 'still put away');
+});
+
+test('aloft in a Tempest, the figure faces the aim as the rules hold it: turned round, it turns round', () => {
+  const { fighting, walker, frame } = fightingPlayer();
+  for (let ticks = 0; ticks < 4; ticks += 1) frame(controls());
+  fighting.askGear({ kind: ASKS.grantArts });
+  for (let ticks = 0; ticks < 15; ticks += 1) frame(controls());
+  fighting.cast({ spell: SPELLS.tempest, aim: null });
+  for (let ticks = 0; ticks < 40; ticks += 1) frame(controls());
+  assert.ok((fighting.own?.statuses?.tempest ?? 0) > 0, 'aloft');
+  const before = walker.you.facing;
+  walker.player = { ...walker.player, yaw: walker.player.yaw + Math.PI };
+  for (let ticks = 0; ticks < 20; ticks += 1) frame(controls());
+  const turned = walker.you.facing - before;
+  assert.ok(Math.abs(Math.cos(turned) + 1) < 0.01, `hovering still, the figure turned round with the aim: ${turned}`);
+  assert.ok(Math.abs(Math.cos(walker.you.facing - (fighting.own?.aim ?? 0)) - 1) < 1e-6, "along the rules' aim");
 });

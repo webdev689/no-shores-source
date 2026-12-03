@@ -40,7 +40,7 @@ fn strike_with(room: &mut Room, player: PlayerId, foe: FighterId, damage: f64, k
         kind,
         from: [0.0, 0.0],
         damage,
-        poise: 0.0,
+        grace: 0.0,
         guard: 0.0,
         parryable: true,
         blockable: true,
@@ -55,7 +55,7 @@ fn strike_with(room: &mut Room, player: PlayerId, foe: FighterId, damage: f64, k
         BlowKind::Spell(_) => How::Spell,
         _ => How::Swing,
     };
-    room.settle(&blow, how, foe, Verdict::Hit { damage, poise: 0.0 }, None);
+    room.settle(&blow, how, foe, Verdict::Hit { damage, grace: 0.0 }, None);
 }
 
 /// The player's swing on `foe`, landing for `damage`.

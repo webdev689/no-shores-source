@@ -63,15 +63,12 @@ test("a faction's armour and weapons wear its own set and metal", () => {
   }
 });
 
-/** The named looks whose layers wait on the forge's render, each worn in the look it falls to until then. */
-const AWAITING: Readonly<Record<string, string>> = { errata: 'gilded' };
-
 test('each named piece wears its own look and make, its shield too', () => {
   for (const each of items.items) {
     const kind = KINDS.indexOf(each.kind as never);
     const written = writtenLook(item({ named: each.id })) ?? {};
     const make = written.make;
-    const look = (written.look && AWAITING[written.look]) ?? written.look;
+    const look = written.look;
     if (kind <= 0 || !look) continue;
     const worn = layersOf({ kind, named: each.id, rarity: 3 });
     assert.ok(worn.length > 0, `${each.id} is drawn`);

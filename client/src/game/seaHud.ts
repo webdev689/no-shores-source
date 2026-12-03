@@ -4,13 +4,14 @@
 // `seaScreen.ts`.
 import { forwardOf, poseOf } from '../overworld/overworldCamera.ts';
 import { headingOf, type ShipMark } from '../plus/compass.ts';
+import type { Point2 } from '../overworld/ground.ts';
 import type { FightCaptain } from '../rules/fightRules.ts';
 import { factionSide } from '../ships/dress.ts';
 import { runOutAt } from '../ships/fightDisplay.ts';
 import { lanternsLit } from '../ships/lanterns.ts';
 import type { Waterline } from '../ships/shipMesh.ts';
 import { seaStrip } from './hints.ts';
-import { sightOf, sightedHostiles } from './seaHostiles.ts';
+import { openSeaNear, sightOf, sightedHostiles } from './seaHostiles.ts';
 import type { Quests } from './quests/quests.ts';
 import type { Chart } from './quests/waypoint.ts';
 import type { Hud } from './hud.ts';
@@ -114,6 +115,23 @@ const travelVeiled = new WeakSet<Hud>();
 /** Each sea's log of its ship's way, in a fight measured frame by frame. */
 const logs = new WeakMap<Sea, ShipLog>();
 
+/** Each sea's open sea as last found, and the kilometre's square its ship lay in then. */
+const openSeas = new WeakMap<Sea, { readonly square: string; readonly at: Point2 | null }>();
+
+/** The nearest open sea to the ship at `from` while it lies in home waters (`openSeaNear`), found again only once it
+ *  sails into another kilometre's square: the search reads the waters some hundreds of times. Whether it lies in them
+ *  is read every time, as their edge may cross a square. */
+export function openSeaOf(here: Sea, from: Point2): Point2 | null {
+  const waterAt = here.waterAt;
+  if (waterAt?.(from)?.holder !== 'home') return null;
+  const square = `${Math.floor(from[0] / 1_000)} ${Math.floor(from[1] / 1_000)}`;
+  const kept = openSeas.get(here);
+  if (kept?.square === square) return kept.at;
+  const open = openSeaNear(from, waterAt, (point) => here.passage.locked.at(point));
+  openSeas.set(here, { square, at: open });
+  return open;
+}
+
 /** The ship's way in knots this frame: its voyage's at sea, at rest none; in a fight, measured where the fight lays it
  *  on the fight's own clock, as its steps come, however they bunch between frames. */
 function knotsAt(here: Sea, shown: SeaFrame): number {
@@ -153,15 +171,16 @@ export function showSeaHud(hud: Hud, here: Sea, shown: SeaFrame, state: SeaHudSt
         }),
   );
   hud.notices([...state.notices, ...(fight && !deck ? fight.messages(state.clock) : [])]);
-  // The roads at sea: their waypoint on the compass, from the ship, at the isles and hostile ships in sight or the
-  // landing of the zone a goal is in, or the sea's own mark; in the tracker, a fight's task while one runs, else the
-  // quest walked.
+  // The roads at sea: their waypoint on the compass, from the ship, at the isles and hostile ships in sight (from home
+  // waters, where none sails, the nearest open sea) or the landing of the zone a goal is in, or the sea's own mark; in
+  // the tracker, a fight's task while one runs, else the quest walked.
   const isles = (here.isles?.all() ?? []).map(({ seen }) => ({ kind: seen.kind, at: seen.at }));
   const hostiles = sightedHostiles(here.sighted?.hostiles ?? [], shown.focus).map((ship) => ({
     faction: ship.faction,
     at: [ship.x, ship.y] as const,
   }));
-  const guided = state.quests.guide({ on: 'sea', at: shown.focus, isles, hostiles }, state.chart, state.past);
+  const open = () => openSeaOf(here, shown.focus);
+  const guided = state.quests.guide({ on: 'sea', at: shown.focus, isles, hostiles, open }, state.chart, state.past);
   // The Harbourmaster's hulk is fought for the lesson: in its fight the tracker keeps the quest (its step, then the
   // way home); a Tithe ship met meanwhile is fought on the fight's own readout.
   const task = fight && !deck && !here.sighted?.hulk ? fight.readout(state.clock) : null;

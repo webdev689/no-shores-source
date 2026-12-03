@@ -11,6 +11,9 @@ import { project, spanOf } from './hudPlace.ts';
 import { cameraOf } from './plateSight.ts';
 import { allOf, fakeInterface, laidOf, wordsIn } from './nodes.test.ts';
 import type { PublicShown } from './publicBanner.ts';
+import { PLATES } from '../plus/barLayout.ts';
+import { PHONE } from '../player/phone.ts';
+import { onPhone } from '../player/fingersForTests.ts';
 
 const standing: FighterView = {
   x: 0,
@@ -24,9 +27,8 @@ const standing: FighterView = {
   arms: 0,
   health: 100,
   healthMax: 100,
-  stamina: 100,
-  poise: 0,
-  poiseMax: 35,
+  grace: 100,
+  graceMax: 100,
   target: null,
   action: { kind: 'idle' },
 };
@@ -101,7 +103,6 @@ function courtFrame(width: number, height: number): HudFrame {
     events: [],
     player: 1,
     firstPerson: false,
-    pressed: false,
     lost: null,
     groundAt: null,
     public: court,
@@ -328,3 +329,25 @@ test("the Boss's figure keeps the call from it as far from the view's middle at 
   assert.equal(spanOf(frame, aside(metres), 1), null, '300 px aside at zoom 1: clear of the call');
   assert.ok(spanOf(frame, aside(metres), 2), '300 px aside at zoom 2: in its way');
 });
+
+test("held sideways on a small phone only the compass narrows for the top's buttons: the Boss's bar keeps the column's room", () =>
+  onPhone(() => {
+    for (const [width, height] of [
+      [640, 390],
+      [667, 375],
+    ] as const) {
+      Object.assign(PHONE, { width, height, upright: false });
+      const hud = new Hud();
+      const ui = fakeInterface(width, height);
+      for (let step = 0; step < 6; step++) {
+        hud.update(courtFrame(width, height), 1 / 60);
+        ui.draw(hud.node(ui));
+      }
+      const laid = laidOf(hud.node(ui), width, height);
+      const bar = laid.find((each) => each.node.id === 'fight-boss')?.box;
+      const compass = laid.find((each) => each.node.id === 'fight-compass')?.box;
+      const room = Math.round(width * 0.6);
+      assert.equal(bar?.width, Math.round(Math.min(PLATES.boss.width, PLATES.boss.share * room)), `${width}: the bar`);
+      assert.ok(compass && compass.width < bar.width, `${width}: the compass narrower than the bar`);
+    }
+  }));

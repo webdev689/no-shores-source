@@ -95,6 +95,9 @@ fn the_rooms_numbers_are_written_for_the_page() {
         "broke": EventKind::Broke as u8,
         "shotBreaksM": crate::dungeon_ground::breakables::SHOT_REACH_M,
         "smashing": smashing,
+        "crackTicks": [combat::anima::LASH_TICKS.0, combat::anima::LASH_TICKS.1],
+        "breachBell": ::foes::roster::BELL,
+        "breachWatcher": ::foes::roster::IDOL,
     });
     let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
     std::fs::create_dir_all(folder).expect("the folder");

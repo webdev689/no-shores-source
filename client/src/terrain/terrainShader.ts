@@ -1,6 +1,6 @@
 import { SHADOW_WGSL } from '../shadow.ts';
 import { SHARED_WGSL } from '../water/waterCommon.ts';
-import { CLIPMAP_LEVELS, CLIPMAP_QUADS } from './clipmap.ts';
+import { CLIPMAP_LEVELS, CLIPMAP_QUADS, MORPH_WGSL } from './clipmap.ts';
 import { GROUND_COLOUR_WGSL } from './groundColour.ts';
 
 /** How far inland of the painted coast the middle ground is eased in from, metres: nearer the coast the 1 km land
@@ -20,6 +20,7 @@ export const SHADER = /* wgsl */ `
 ${SHARED_WGSL}
 ${SHADOW_WGSL}
 ${GROUND_COLOUR_WGSL}
+${MORPH_WGSL}
 
 struct View {
   from_eye: mat4x4f,
@@ -129,9 +130,7 @@ fn vertex_main(@builtin(vertex_index) index: u32, @builtin(instance_index) ring:
     return surface;
   }
   let grid = vec2f(quad + CORNERS[index % 6u]);
-  let half = f32(QUADS) * 0.5;
-  let reach = max(abs(grid.x - half), abs(grid.y - half)) / half;
-  let morph = clamp((reach - 0.7) / 0.25, 0.0, 1.0);
+  let morph = morph_of(view.lattice.xy + (first.xy + grid * first.z) * view.lattice.z, spacing);
   let snapped = grid - (grid - 2.0 * floor(grid * 0.5)) * morph;
   // Whole lattice steps, exact in f32, then one rounding: the same for every ring at a shared vertex.
   let offset = view.lattice.xy + (first.xy + snapped * first.z) * view.lattice.z;
@@ -195,20 +194,22 @@ fn fragment_main(surface: Surface) -> @location(0) vec4f {
   let fresh = still.y > 0.5;
   let normal = normalize(vec3f(-ground.yz * view.brush.w, 1.0));
 
-  var wet = bed_colour(max(depth, 0.0), slope, fresh);
+  let wet = bed_colour(max(depth, 0.0), slope, fresh);
   // The caustics are some 1,500 operations a pixel and nothing on dry land or past a fine footprint, where both
   // their factors are 0: only shallow water near the eye pays for them.
+  // Added as light after the land is lit, so the sun is counted once: by the caustics' own key light, in its shadow.
+  var caustic = vec3f(0.0);
   if (depth > 0.0 && fine > 0.0) {
     let light = caustics(local, view.eye.w) * fine * exp(-depth / 9.0) * smoothstep(0.0, 0.4, depth);
-    wet += sky_state.key_light.rgb * light * select(0.32, 0.12, fresh);
+    caustic = sky_state.key_light.rgb * light * select(0.2, 0.075, fresh);
   }
 
   let world = view.world.xy + point;
   // The dirt's grain is read once a pixel: the land, the roads and the paths all wear it.
   let dirt_grain = tile_grain(DIRT_TILE, local);
   let laid = paint_at(point);
-  let land = land_colour(bed, slope, ground.w, local, normal, dirt_grain, chalk_share(laid));
-  let woods = wooded(land, world, bed, slope, reach_to);
+  let land = land_colour(bed, surface.bed, slope, ground.w, local, normal, dirt_grain, chalk_share(laid), reach_to * view.wide.z);
+  let woods = wooded(land.rgb, world, bed, slope, reach_to);
   var dry = woods.rgb;
   // The marks of the grid the pixel is in, from one read of its four texels: the close grid draws no river.
   var cover: vec4f;
@@ -234,7 +235,9 @@ fn fragment_main(surface: Surface) -> @location(0) vec4f {
   var colour = mix(dry, wet, under);
   let rings_seen = 1.0 - smoothstep(SKY_RIPPLE_RING_M, 3.0 * SKY_RIPPLE_RING_M, footprint);
   let ripple = sky_ripple(on_ground) * puddle * rings_seen;
-  let lit_normal = normalize(mix(normal, vec3f(0.0, 0.0, 1.0), puddle) + vec3f(ripple, 0.0));
+  // A cliff's ledges lean the light up at their tops and in under their seams (land_colour's w).
+  let shaped = normalize(normal + vec3f(0.0, 0.0, land.w));
+  let lit_normal = normalize(mix(shaped, vec3f(0.0, 0.0, 1.0), puddle) + vec3f(ripple, 0.0));
   let direct = max(dot(lit_normal, sky_state.key.xyz), 0.0);
   // Under water the sun's shadow fades with the depth it is seen through, scattered by the water above: a ship's
   // shadow lies on the surface beside it, not on the seabed far from it.
@@ -245,6 +248,7 @@ fn fragment_main(surface: Surface) -> @location(0) vec4f {
   }
   let sun = mix(lit, 1.0, under * (1.0 - exp(-max(depth, 0.0) / 1.5)));
   colour *= sky_ambient(lit_normal) + sky_direct(lit_normal, sun) + sky_lamps(on_ground, lit_normal);
+  colour += caustic * under * sun;
   colour += sky_sheen(lit_normal, on_ground, soaked * (0.4 + 0.6 * puddle) * (1.0 - woods.a));
   let ring = 1.0 - smoothstep(0.0, ring_width * 1.5, abs(from_brush - view.brush.z));
   colour = mix(colour, RING, select(0.0, ring, view.brush.z > 0.0));

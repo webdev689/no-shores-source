@@ -21,20 +21,18 @@ export function flagGrid(masthead: Point, lengthM: number, offDeg: number, time:
   const toward = (offDeg * Math.PI) / 180;
   const [alongX, alongY] = [Math.cos(toward), Math.sin(toward)];
   const points = new Float32Array(SAIL_COLUMNS * SAIL_ROWS * 3);
+  // Written point by point, making nothing: every ship in view lays its flag again each frame.
   for (let row = 0; row < SAIL_ROWS; row++)
     for (let column = 0; column < SAIL_COLUMNS; column++) {
-      const [along, up] = [column / (SAIL_COLUMNS - 1), row / (SAIL_ROWS - 1)];
+      const along = column / (SAIL_COLUMNS - 1);
+      const up = row / (SAIL_ROWS - 1);
       const phase = 2 * Math.PI * (WAVE.crests * along - WAVE.perS * time) + up * 0.6;
       const wave = WAVE.share * fly * along * Math.sin(phase);
       const out = fly * along * (1 - 0.04 * along);
-      points.set(
-        [
-          masthead[0] + alongX * out - alongY * wave,
-          masthead[1] + alongY * out + alongX * wave,
-          masthead[2] - depth * (1 - up) - 0.05 * fly * along * along,
-        ],
-        (row * SAIL_COLUMNS + column) * 3,
-      );
+      const point = (row * SAIL_COLUMNS + column) * 3;
+      points[point] = masthead[0] + alongX * out - alongY * wave;
+      points[point + 1] = masthead[1] + alongY * out + alongX * wave;
+      points[point + 2] = masthead[2] - depth * (1 - up) - 0.05 * fly * along * along;
     }
   return points;
 }

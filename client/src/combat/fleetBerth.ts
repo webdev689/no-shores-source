@@ -4,10 +4,11 @@ import { fetchRoomWasm } from '../rules/combatRules.ts';
 import { type FleetRules, startFleetRules } from '../rules/fleetRules.ts';
 import { FleetSession } from './fleetSession.ts';
 
-/** The room's rules from the `room.wasm` a page serves under `base`, compiled. */
+/** The room's rules from the `room.wasm` a page serves under `base`, instantiated asynchronously (a page's main
+ *  thread refuses the room module's `new WebAssembly.Instance`). */
 export async function fleetRulesAt(base: string): Promise<FleetRules> {
   const bytes = await (await fetchRoomWasm(base)).arrayBuffer();
-  return startFleetRules(await WebAssembly.compile(bytes));
+  return startFleetRules((await WebAssembly.instantiate(bytes, {})).instance);
 }
 
 /**

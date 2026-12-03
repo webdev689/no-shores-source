@@ -44,9 +44,12 @@ jobs:
           set -euo pipefail
           npm run build -- --base=/play/
           npm run site:build
+          # Rust's cache restores target/, and a served folder left in it would put the game under /play/dist/.
+          rm -rf target/served
           mkdir -p target/served
           cp -R target/site/. target/served/
           cp -R dist target/served/play
+          test -f target/served/play/index.html || { echo "::error::the game is not at /play/"; exit 1; }
           cp target/site/lost/index.html target/served/404.html
           cp site/_headers target/served/_headers
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

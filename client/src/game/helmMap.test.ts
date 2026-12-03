@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { stageOf } from '../heldmap/heldMapLaw.ts';
 import type { LandSheet } from '../heldmap/landSheet.ts';
+import { PHONE } from '../player/phone.ts';
 import { HelmMap, type HelmMapContext } from './helmMap.ts';
 import type { Sea } from './sea.ts';
 
@@ -82,4 +84,57 @@ test('in a dungeon the parchment is raised bare once the view is in the eyes, in
   assert.equal(map.sheet, sheet, 'where its map lies');
   map.footFrame(0.03, { ...foot, eyes: true, sheet: { up: false, inside } });
   assert.equal(told.at(-1), 'lowered');
+});
+
+test('a fight met at sea on the way down to the helm, or with its map up, lets the map go, so the player is free after it', () => {
+  const frame = { free: true, viewport: { width: 1, height: 1 }, dpr: 1, hands: null };
+  const fightingOf = (sea: Sea) =>
+    ({ ...sea, fight: {}, view: { atHelm: false, helmView: false }, position: [0, 0] }) as unknown as Sea;
+  const step = (map: HelmMap, here: Sea) =>
+    map.frame(here, 1 / 60, frame as unknown as Parameters<HelmMap['frame']>[2], {} as Parameters<HelmMap['frame']>[3]);
+  // On the way down, the fight takes the view back off the helm before it stands there.
+  const descending = helm();
+  descending.map.open(descending.sea);
+  step(descending.map, fightingOf(descending.sea));
+  assert.ok(!descending.map.busy, 'nothing is left wanted');
+  // Up, the fight takes every key that would lower it: it is lowered as Escape lowers it, so a destination set as it
+  // was lowering still sails.
+  const up = helm();
+  const lowered: string[] = [];
+  const raised = {
+    ...{ shown: true, frame: () => null },
+    close: () => lowered.push('lowered'),
+    drop: () => lowered.push('put away, a destination lost'),
+  };
+  Object.assign(up.map, { map: raised });
+  step(up.map, fightingOf(up.sea));
+  assert.deepEqual(lowered, ['lowered']);
+  raised.shown = false;
+  assert.ok(!up.map.busy, 'nothing is left keeping the player busy once it is down');
+});
+
+test("on a phone held upright the sea's map stands across the view over its middle, as the land's does", () => {
+  const { map, sea } = helm();
+  const seen: { width: number; height: number; upright?: boolean }[] = [];
+  const raised = {
+    shown: true,
+    frame: (_seconds: number, viewport: (typeof seen)[number]) => (seen.push(viewport), null),
+    close: () => undefined,
+    drop: () => undefined,
+  };
+  Object.assign(map, { map: raised });
+  const frame = { free: true, viewport: { width: 390, height: 844 }, dpr: 1, hands: null };
+  const here = { ...sea, fight: null, view: { atHelm: true }, position: [0, 0] } as unknown as Sea;
+  const was = { ...PHONE };
+  [PHONE.on, PHONE.upright] = [true, true];
+  try {
+    map.frame(here, 1 / 60, frame as unknown as Parameters<HelmMap['frame']>[2], {} as Parameters<HelmMap['frame']>[3]);
+  } finally {
+    Object.assign(PHONE, was);
+  }
+  assert.equal(seen.length, 1);
+  assert.deepEqual(
+    stageOf(seen[0] ?? frame.viewport),
+    stageOf({ width: 390, height: 844, band: { head: 64, foot: 844 * 0.58 } }),
+  );
 });

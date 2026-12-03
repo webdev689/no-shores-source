@@ -38,6 +38,11 @@ export const ANIMA_ROWS = 24;
 const EPSILON = 1e-9;
 /** How strong the glow round each ability stands while the Art is unbounded: stronger than a ready one's. */
 export const UNBOUNDED_GLOW = 0.85;
+/** Over an Anima's last seconds its diamond's frame pulses white, this many times a second, so its end comes with
+ *  warning; and it flashes as Dread adds at least `LENGTHENED_S` to it. */
+const ENDING_S = 2;
+const PULSE_HZ = 3;
+const LENGTHENED_S = 0.5;
 
 /** What the bar is shown from: the Art worn (its id in the Arts' file, 0 for none), how far the Anima has charged,
  *  and how far each Tenet has recharged, each a share from 0 (just cast) to 1 (ready); what its road has earned
@@ -51,15 +56,21 @@ export interface AbilityState {
   readonly recharge?: number;
   /** Whether the room holds the worn Art unbounded for the player (a house's horde running): nothing costs. */
   readonly unbounded?: boolean;
+  /** The share of the player's Anima's time left while it goes with them (1 as it is cast, 0 as it ends); none while
+   *  none is out. */
+  readonly out?: number;
+  /** The seconds the player's Anima has left while it is out. */
+  readonly outLeftS?: number;
 }
 
-/** What the bar shows: the Art, how many of the Anima's rows are lit from the bottom, whether it is full, each
- *  Tenet's recharge, which of the Anima and the Tenets its road has not yet earned, and whether the room holds the Art
- *  unbounded. */
+/** What the bar shows: the Art, how many of the Anima's rows are lit from the bottom, whether it is full or out (its
+ *  rows then its time left, draining as a Super's does), each Tenet's recharge, which of the Anima and the Tenets its
+ *  road has not yet earned, and whether the room holds the Art unbounded. */
 export interface AbilityShown {
   readonly art: number;
   readonly animaRows: number;
   readonly animaFull: boolean;
+  readonly animaOut: boolean;
   readonly tenets: readonly [Sweep, Sweep];
   readonly locked: readonly [boolean, boolean, boolean];
   readonly unbounded: boolean;
@@ -83,12 +94,14 @@ export const tenetShown = (charged: number, rechargeS: number): Sweep =>
 /** What the bar shows for `state`. */
 export function abilityBarOf(state: AbilityState): AbilityShown {
   const tenets = arts.arts.find((art) => art.id === state.art)?.tenets ?? [];
-  const charged = share(state.animaShare);
+  const out = state.out === undefined ? null : share(state.out);
+  const charged = out ?? share(state.animaShare);
   const lockedOf = (bit: number) => ((state.earned ?? 0b111) & bit) === 0;
   return {
     art: state.art,
-    animaRows: Math.floor(charged * ANIMA_ROWS + EPSILON),
-    animaFull: charged >= 1,
+    animaRows: out === null ? Math.floor(charged * ANIMA_ROWS + EPSILON) : Math.ceil(charged * ANIMA_ROWS - EPSILON),
+    animaFull: out === null && charged >= 1,
+    animaOut: out !== null,
     tenets: [
       tenetShown(state.tenets[0], (tenets[0]?.rechargeS ?? 0) * (state.recharge ?? 1)),
       tenetShown(state.tenets[1], (tenets[1]?.rechargeS ?? 0) * (state.recharge ?? 1)),
@@ -139,7 +152,8 @@ export class AbilityBar {
     keys: readonly [string, string, string] = ABILITY_KEYS,
   ): void {
     this.keys = keys;
-    const spent = spentBetween(this.state, state);
+    const was = this.state;
+    const spent = spentBetween(was, state);
     this.shown = abilityBarOf(state);
     this.state = state;
     this.unable = unable;
@@ -147,6 +161,8 @@ export class AbilityBar {
     spent.forEach(
       (cast, index) => (this.used[index] = cast ? USED_SECONDS : Math.max(0, (this.used[index] ?? 0) - seconds)),
     );
+    // Dread kept the Anima out longer: its diamond flashes as on its cast.
+    if ((state.outLeftS ?? 0) > (was?.outLeftS ?? Infinity) + LENGTHENED_S) this.used[0] = USED_SECONDS;
   }
 
   /** Hides the bar until it is next shown a state. */
@@ -163,15 +179,22 @@ export class AbilityBar {
     const unable = this.unable;
     const free = shown.unbounded && !unable ? 'unbounded, ' : '';
     const lock = (index: number, how: string) => (shown.locked[index] ? `earned on ${roadOf(art.id)}` : free + how);
-    const animaWords = shown.animaFull ? 'ready' : `charging, ${Math.floor(share(this.state.animaShare) * 100)}%`;
+    // A key in brackets after the name, none where there is no key (a phone's).
+    const key = (index: number) => {
+      const cap = capWords(this.keys[index] ?? '');
+      return cap ? ` (${cap})` : '';
+    };
+    const left = Math.ceil(share(this.state.out ?? 0) * 100);
+    const charging = `charging, ${Math.floor(share(this.state.animaShare) * 100)}%`;
+    const animaWords = shown.animaOut ? `out, ${left}% left` : shown.animaFull ? 'ready' : charging;
     return [
-      `${art.anima.name} (${capWords(this.keys[0])}), ${lock(0, unable ? 'cannot be cast now' : animaWords)}`,
+      `${art.anima.name}${key(0)}, ${lock(0, unable ? 'cannot be cast now' : animaWords)}`,
       ...shown.tenets.map((tenet, index) => {
         const name = art.tenets[index]?.name ?? '';
         const rechargeS = (art.tenets[index]?.rechargeS ?? 0) * (this.state?.recharge ?? 1);
         const left = Math.ceil((1 - share(this.state?.tenets[index] ?? 0)) * rechargeS);
         const how = unable ? 'cannot be cast now' : tenet.ready ? 'ready' : `${left} s to recharge`;
-        return `${name} (${capWords(this.keys[index + 1] ?? '')}), ${lock(index + 1, how)}`;
+        return `${name}${key(index + 1)}, ${lock(index + 1, how)}`;
       }),
     ];
   }
@@ -179,15 +202,44 @@ export class AbilityBar {
   /** The bar at its step (`wide`) and `zoom`: the Anima's diamond and the two Tenets' rings, each over its key; none
    *  without an Art drawn. */
   node(wide: boolean, zoom = 1): Node | null {
+    const faces = this.faces(wide, zoom);
+    if (!faces) return null;
+    const { cell, gap } = wide ? ARMS_SIZES.wide : ARMS_SIZES.base;
+    const words = this.words();
+    const texel = (cell === 2 ? 1 : 2) * zoom;
+    const slot = (made: Node, index: number) => {
+      const key = this.keys[index] ?? '';
+      return slotNode(made, capWords(key), words[index] ?? '', cell, zoom, this.face?.(key, texel) ?? null);
+    };
+    return {
+      label: 'Your Art',
+      direction: 'row',
+      alignY: 'end',
+      gap: gap * zoom,
+      children: faces.map(slot),
+    };
+  }
+
+  /** Which of the Anima and the two Tenets can be cast now: charged or ready, earned, and the player able to cast; none
+   *  without an Art shown. */
+  get ready(): readonly [boolean, boolean, boolean] | null {
+    const shown = this.shown;
+    if (!shown) return null;
+    const able = (index: number, charged: boolean) => charged && !(shown.locked[index] ?? true) && !this.unable;
+    return [able(0, shown.animaFull), able(1, shown.tenets[0].ready), able(2, shown.tenets[1].ready)];
+  }
+
+  /** The Anima's diamond and the two Tenets' rings at the bar's step (`wide`) and `zoom`, with no keycaps: the bar's,
+   *  and a phone's buttons' faces; none without an Art drawn. */
+  faces(wide: boolean, zoom = 1): readonly [Node, Node, Node] | null {
     const shown = this.shown;
     const pictures = shown && this.pictures(shown.art);
     const element = shown && ELEMENTS[arts.arts.find((each) => each.id === shown.art)?.element ?? 0];
     if (!shown || !pictures || !element) return null;
-    const { cell, gap } = wide ? ARMS_SIZES.wide : ARMS_SIZES.base;
+    const { cell } = wide ? ARMS_SIZES.wide : ARMS_SIZES.base;
     const unit = cell * zoom;
     const still = motionReduced();
     const unable = this.unable;
-    const words = this.words();
     const turned = this.turned;
     const keyOf = (name: string) => `art ${shown.art} ${name}`;
     const glowing = (this.clock / 0.4) % 8;
@@ -222,15 +274,20 @@ export class AbilityBar {
     const diamond = DIAMOND_CELLS * unit;
     const icon = ANIMA_ROWS * unit;
     const [animaLocked] = shown.locked;
-    const full = shown.animaFull && !animaLocked;
+    // Out, it glows as it does full while its time drains from the top.
+    const full = (shown.animaFull || shown.animaOut) && !animaLocked;
     const lit = animaLocked ? 0 : Math.round((shown.animaRows / ANIMA_ROWS) * icon);
+    // Over its last seconds out its frame pulses white; steady white where less motion is asked.
+    const left = this.state?.outLeftS;
+    const pulsing = still || Math.floor(this.clock * PULSE_HZ * 2) % 2 === 0;
+    const ending = shown.animaOut && left !== undefined && left <= ENDING_S && pulsing;
     const anima = layered(diamond, [
       ...framed(
         turned,
         { key: keyOf('diamond'), svg: pictures.diamond },
         [
           full ? 1 : animaLocked ? 0 : 0.45,
-          flashing(this.used[0] ?? 0, still) ? 3 : full ? 1 : animaLocked ? 0.5 : 0.8,
+          flashing(this.used[0] ?? 0, still) || ending ? 3 : full ? 1 : animaLocked ? 0.5 : 0.8,
         ],
         unbounded && !animaLocked
           ? { ...unboundedGlow, width: Math.round(swell * zoom) }
@@ -284,17 +341,6 @@ export class AbilityBar {
       } as const;
       return ringNode(look, turned, cell, zoom, still);
     };
-    const texel = (cell === 2 ? 1 : 2) * zoom;
-    const slot = (made: Node, index: number) => {
-      const key = this.keys[index] ?? '';
-      return slotNode(made, capWords(key), words[index] ?? '', cell, zoom, this.face?.(key, texel) ?? null);
-    };
-    return {
-      label: 'Your Art',
-      direction: 'row',
-      alignY: 'end',
-      gap: gap * zoom,
-      children: [slot(anima, 0), slot(tenet(0), 1), slot(tenet(1), 2)],
-    };
+    return [anima, tenet(0), tenet(1)];
   }
 }

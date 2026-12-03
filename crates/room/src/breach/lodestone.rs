@@ -101,7 +101,7 @@ impl Room {
     }
 
     /// A player takes the Lodestone up, living and within reach of where it stands, on its level with nothing solid
-    /// between.
+    /// between: their hands are the stone's, so Tempest or the Shadow Lashes, if out, are let go.
     pub(crate) fn take_lodestone(&mut self, id: PlayerId) -> bool {
         let Some(found) = self.players.get(&id).filter(|found| found.living()) else { return false };
         let body = found.fighter.body;
@@ -111,6 +111,7 @@ impl Room {
         }
         let Some(breach) = self.breach.as_mut() else { return false };
         breach.lodestone.stone = Stone::Borne(id);
+        self.free_hands(id);
         self.tell(EventKind::LodestoneTaken, None, id, id, 0.0);
         true
     }

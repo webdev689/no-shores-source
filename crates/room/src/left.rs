@@ -18,7 +18,7 @@ impl Room {
     pub fn kept_character(&self, player: PlayerId) -> Option<String> {
         let found = self.players.get(&player)?;
         let mut character = found.character.clone();
-        character.left = Some(self.left_of(found));
+        character.left = Some(self.left_of(player, found));
         character.last = self.social_spot(found).or(character.last);
         Some(character.to_json())
     }
@@ -68,8 +68,8 @@ impl Room {
         true
     }
 
-    /// The body a player would leave with now.
-    pub(crate) fn left_of(&self, found: &Player) -> Left {
+    /// The body a player would leave with now, `found` being theirs.
+    pub(crate) fn left_of(&self, player: PlayerId, found: &Player) -> Left {
         let fighter = found.fighter;
         let fallen = fighter.dead() || matches!(found.standing, crate::Standing::Dead { .. });
         let health =
@@ -79,7 +79,8 @@ impl Room {
             health,
             charges: fighter.charges,
             art: found.character.arts.worn,
-            anima: share(found.casting.anima),
+            // An Anima the story's Storm owes, theirs ending as they go, kept full, as `keep_casting` keeps it.
+            anima: share(if self.spells.owed.contains(&player) { 1.0 } else { found.casting.anima }),
             tenets: found.casting.tenets.map(share),
             out: !fallen && self.at_way_out([fighter.body.x, fighter.body.y, fighter.body.z]),
         }

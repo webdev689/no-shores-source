@@ -8,7 +8,6 @@
 
 use crate::encounters::{Encounters, WaveOf};
 use crate::{EventKind, Room};
-use combat::Action;
 use combat::Fighter;
 use combat::fighter::FighterId;
 use dungeon::{Cell, Dungeon};
@@ -91,8 +90,7 @@ impl Room {
             return after;
         }
         court.ward_up = true;
-        let action = if after.dead() { Action::Idle } else { after.action };
-        Fighter { health: held, action, ..after }
+        Fighter { health: held, ..after.held_from_death() }
     }
 
     /// The Court's tick: the Boss's health made a match for the company once it stands; Fury's clock started once a

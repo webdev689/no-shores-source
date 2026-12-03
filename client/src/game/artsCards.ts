@@ -79,7 +79,6 @@ export function coreOf(cores: Cores, art: number): (number | null)[] {
 const NUMBERS: readonly (readonly [field: string, label: string, written: (value: number) => string])[] = [
   ['damage', 'Damage', String],
   ['heal', 'Heals', String],
-  ['orbs', 'Orbs', String],
   ['radius', 'Radius', (value) => `${value} m`],
   ['reach', 'Reach', (value) => `${value} m`],
   ['coneDegrees', 'Cone', (value) => `${value} degrees`],
@@ -88,6 +87,8 @@ const NUMBERS: readonly (readonly [field: string, label: string, written: (value
   ['roll', 'Roll', (value) => `${value} m`],
   ['speed', 'Speed', (value) => `${value} m/s`],
   ['everyS', 'Strikes every', (value) => `${value} s`],
+  ['orbEveryS', 'An orb every', (value) => `${value} s`],
+  ['crackS', 'Cracks every', (value) => `${value} s`],
   ['lifeS', 'Lasts', (value) => `${value} s`],
   ['flightS', 'Flight', (value) => `${value} s`],
   ['healShare', 'Heals you', (value) => `${Math.round(value * 100)}% of its damage`],
@@ -171,7 +172,7 @@ export function fragmentCard(
   return {
     name: fragment.name,
     rarity: 0,
-    kind: `${art.name} fragment${howHad ? ', not owned' : ''}`,
+    kind: `${art.name} core${howHad ? ', not owned' : ''}`,
     big: null,
     rows: fragmentNumbers(fragment, level, held),
     element: art.element,
@@ -191,7 +192,7 @@ export function slotCard(art: Art, slot: number): Card {
     rows: [],
     element: art.element,
     traits: [],
-    words: 'Empty. Set a fragment here.',
+    words: 'Empty. Set a core here.',
     compare: null,
   };
 }

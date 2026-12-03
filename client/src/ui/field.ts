@@ -1,6 +1,8 @@
 // A text field's words and where its caret stands, and every edit typing makes to them: plain data and functions, so
 // the field is the same whether keys, a paste or the browser's own typing (`EditContext`) drive it. Places are UTF-16
 // offsets, as the browser counts them.
+import { sidesOf } from './layout.ts';
+import type { Laid } from './node.ts';
 
 /** A field's words, its caret, and the other end of its selection (the caret's own place when none). */
 export interface FieldState {
@@ -91,6 +93,21 @@ export function placeNear(text: string, units: number, widthTo: (place: number) 
     [place, before] = [next, width];
   }
   return text.length;
+}
+
+/** The place in `text`, the words of field `laid`, nearest `x` (scrolled already), as `measure` lays them: stars for
+ *  a hidden field. */
+export function placeInLaid(
+  laid: Laid,
+  text: string,
+  x: number,
+  measure: (words: string, size: number) => number,
+): number {
+  const size = laid.node.field?.size ?? 1;
+  const left = laid.box.x + sidesOf(laid.node.padding)[3];
+  const shown = (place: number) =>
+    laid.node.field?.secret ? '*'.repeat([...text.slice(0, place)].length) : text.slice(0, place);
+  return placeNear(text, x - left, (place) => measure(shown(place), size));
 }
 
 /** The word round `place` selected, the caret at its end; the run of spaces there when it stands among them. */

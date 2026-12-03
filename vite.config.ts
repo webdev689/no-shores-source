@@ -3,6 +3,7 @@ import { dirname } from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
+import { webAppFiles } from './site/src/art/webApp.ts';
 
 const WORLD_DIR = fileURLToPath(new URL('./content/world/', import.meta.url));
 const FORGED_DIR = fileURLToPath(new URL('./content/forged/', import.meta.url));
@@ -100,9 +101,33 @@ function worldFiles(): Plugin {
   };
 }
 
+/** The game's install on a phone's home screen: its manifest and icons (`webAppFiles`), served beside the page and
+ *  written into a build. */
+function webApp(): Plugin {
+  const files = webAppFiles();
+  return {
+    name: 'web-app',
+    configureServer(server) {
+      server.middlewares.use((request: IncomingMessage, response: ServerResponse, next: () => void) => {
+        const name = (request.url ?? '').split('?')[0]?.slice(1) ?? '';
+        const file = files.get(name);
+        if (file === undefined) {
+          next();
+          return;
+        }
+        response.setHeader('content-type', name.endsWith('.png') ? 'image/png' : 'application/manifest+json');
+        response.end(file);
+      });
+    },
+    generateBundle() {
+      for (const [fileName, source] of files) this.emitFile({ type: 'asset', fileName, source });
+    },
+  };
+}
+
 export default defineConfig({
   root: 'client',
-  plugins: [worldFiles()],
+  plugins: [worldFiles(), webApp()],
   // The game's own thread loads its parts as it needs them, so its workers are modules that can be split.
   worker: { format: 'es' },
   build: {

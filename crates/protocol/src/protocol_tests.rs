@@ -30,7 +30,7 @@ pub fn players() -> Vec<Seen> {
     let sword = Arms { melee: WeaponClass::Sword, ranged: None, off_hand: OffHand::Empty };
     let mut fighting = player(walked, sword);
     fighting.target = Some(12);
-    fighting.stamina = 88.0;
+    fighting.grace = 88.0;
     fighting = combat::give(&fighting, combat::Status::Veiled, 150, Some(7)).unwrap();
     fighting = combat::give(&fighting, combat::Status::Haste, 30, Some(7)).unwrap();
     vec![
@@ -184,7 +184,7 @@ fn welcome() -> Vec<u8> {
     joined_bytes(7, crate::Present { dressed: &DRESSED, plates: &plates() }, Some(NODE), 1_234_567.25)
 }
 
-/// A Dawnflare heading to its end, and a Duskraven's bolt seeking a foe.
+/// A Dawnflare heading to its end, and a Tempest's orb seeking a foe.
 const SPELLS: [room::SpellSeen; 2] = [
     room::SpellSeen {
         id: 4,
@@ -200,9 +200,9 @@ const SPELLS: [room::SpellSeen; 2] = [
     },
     room::SpellSeen {
         id: 9,
-        kind: room::BOLT,
+        kind: room::ORB,
         caster: 7,
-        art: 3,
+        art: 1,
         at: [0.5, 0.0, 2.0],
         heads: None,
         seeks: Some(12),
@@ -527,11 +527,11 @@ fn a_welcome_and_snapshots_read_back_to_the_bit() {
     assert!(read.ships().is_none());
     let spells: Vec<_> = read.spells().unwrap().iter().collect();
     let numbers = |spell: &messages::Spell<'_>| (spell.id(), spell.kind(), spell.caster(), spell.art(), spell.seeks());
-    assert_eq!(spells.iter().map(numbers).collect::<Vec<_>>(), [(4, 6, 7, 2, 0), (9, 10, 7, 3, 12)]);
+    assert_eq!(spells.iter().map(numbers).collect::<Vec<_>>(), [(4, 6, 7, 2, 0), (9, 10, 7, 1, 12)]);
     let heads = spells[0].heads().map(|heads| heads.iter().collect::<Vec<_>>());
     let told = (heads, spells[0].age(), spells[0].life(), spells[0].radius());
     assert_eq!(told, (Some(vec![1.0, -26.0, 1.1]), 30, 96, 3.0));
-    assert!(spells[1].heads().is_none(), "a bolt seeks; it heads nowhere");
+    assert!(spells[1].heads().is_none(), "an orb seeks; it heads nowhere");
 
     let bytes = sea_snapshot_bytes(77, &SHIPS, &HOSTILES, &fights_seen(), &aboard_seen(), &SeaHarbour::default());
     let sea = flatbuffers::root::<messages::FromRoom>(&bytes).unwrap().snapshot().unwrap();

@@ -16,6 +16,7 @@ import {
   CLOSE_RANGE_M,
   closeUpData,
   groundUnder,
+  latticeCorner,
   PATCH_SAMPLES,
   PATCH_STEP_M,
   REFRESH_M,
@@ -552,10 +553,10 @@ export class LandScene {
       Math.hypot(x - close.centre[0], y - close.centre[1]) < REFRESH_M;
     if (fresh) return;
     this.patchPending = true;
-    const half = ((PATCH_SAMPLES - 1) * PATCH_STEP_M) / 2;
     const version = frame.editsVersion;
+    const [left, top] = latticeCorner([x, y], PATCH_STEP_M, PATCH_SAMPLES);
     source
-      .ground(id, Math.round(x - half), Math.round(y - half), PATCH_STEP_M, PATCH_SAMPLES)
+      .ground(id, left, top, PATCH_STEP_M, PATCH_SAMPLES)
       .then((ground) => {
         this.patchPending = false;
         if (!ground) return;

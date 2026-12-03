@@ -12,6 +12,8 @@ import { Interface } from '../ui/ui.ts';
 import { UiRenderer } from '../ui/uiRenderer.ts';
 import { interfaceScale } from '../ui/interfaceSize.ts';
 import { FrameGuard } from '../frameGuard.ts';
+import { PHONE, phoneNow } from '../player/phone.ts';
+import { phoneInterface } from './phoneNow.ts';
 import { drawnPress, drawnReach } from './uiSounds.ts';
 
 export class DrawnInterface {
@@ -24,6 +26,8 @@ export class DrawnInterface {
   private framing = false;
   /** What a frame alone throws is reported, and the frames alone go on. */
   private readonly guard = new FrameGuard();
+  /** Whether the pointer is hidden: the world's while its lock is owed (`lookRound.ts`). */
+  private hidden = false;
 
   /** With `stack`, draws it alone each frame (the tap to start, while the world loads) until the game's frames
    *  begin hearing it. */
@@ -53,10 +57,18 @@ export class DrawnInterface {
     return Boolean(pointer && this.ui?.takes(pointer.x, pointer.y));
   }
 
+  /** Whether it takes a finger landing at `x`, `y` (the page's CSS pixels), so a phone's touch there is not the
+   *  world's: asked as the touch comes, before the interface's next frame hears it. */
+  takes(x: number, y: number): boolean {
+    return Boolean(this.ui?.takes(x, y));
+  }
+
   /** Hears the events since the last frame, `seconds` ago; with the pointer `free` it can be pressed, and with `keys`
-   *  (a menu up) it takes the keys and the pad. Answers whether it took the wheel. */
-  hear(seconds: number, free: boolean, keys: boolean): boolean {
+   *  (a menu up) it takes the keys and the pad; a `hidden` pointer wears no cursor. Answers whether it took the
+   *  wheel. */
+  hear(seconds: number, free: boolean, keys: boolean, hidden = false): boolean {
     this.framing = true;
+    this.hidden = hidden;
     const taken = this.events.take();
     this.heardAt = performance.now();
     this.ui?.frame(this.view, taken, seconds, free, keys);
@@ -68,12 +80,14 @@ export class DrawnInterface {
     const ui = this.ui;
     if (!ui) return;
     const view = this.view;
+    // Before the game's frames set `PHONE`, the page itself says whether it plays as a phone.
+    phoneInterface(ui, this.framing ? PHONE.on : phoneNow());
     ui.draw(stack.node(ui));
     // As a page's presses sound: a tick as a control is reached, the press unless what it did sounded already.
     if (ui.reached) drawnReach();
     if (ui.pressed) drawnPress(this.heardAt);
     ui.renderer.present(view.width, view.height);
-    this.events.sync(ui.typing, gauntletOver(ui.cursor));
+    this.events.sync(ui.typing, this.hidden ? 'none' : gauntletOver(ui.cursor));
   }
 
   /** A frame of `stack` alone, before the game's own frames, and the next asked for. */

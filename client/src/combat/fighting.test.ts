@@ -17,7 +17,7 @@ import { GLANCE_FLOATS, UNTRIMMED_FLOATS } from '../rules/fighters.ts';
 import type { Body, Controls, MovementRules } from '../rules/movementRules.ts';
 import { ASKS, type GearState } from '../network/gearMessages.ts';
 import { KINDS, WORN } from '../player/gear.ts';
-import { CHAIN, type FightButtons, Fighting, chained, strokesReaching } from './fighting.ts';
+import { type FightButtons, Fighting } from './fighting.ts';
 import { KIND, wear } from './wornForTests.ts';
 
 /** A room's snapshot for a player made whole, as a page's link makes it; null for one passed over. */
@@ -328,26 +328,6 @@ test('a dress too long for the room is never sent: the room takes every input, a
   assert.deepEqual(dressed, ['{"outfit":{"short":1}}']);
 });
 
-test('a swing rolls among the strokes that reach its target, and among all six when none does or none is locked', () => {
-  const reach = (stroke: number) => (stroke === 6 ? 2.8 : stroke === 1 ? 2.4 : 2.2);
-  assert.deepEqual(strokesReaching(2.6, reach), [6]);
-  assert.deepEqual(strokesReaching(2.3, reach), [1, 6]);
-  assert.deepEqual(strokesReaching(3, reach), [1, 2, 3, 4, 5, 6]);
-  assert.deepEqual(strokesReaching(null, reach), [1, 2, 3, 4, 5, 6]);
-});
-
-test('the chain goes side cut, overhead, thrust and round, passing over a stroke that does not reach', () => {
-  const all = [1, 2, 3, 4, 5, 6];
-  assert.deepEqual(CHAIN, [3, 1, 6]);
-  assert.equal(chained(null, all), 3, 'it starts with the side cut');
-  assert.equal(chained(3, all), 1);
-  assert.equal(chained(1, all), 6);
-  assert.equal(chained(6, all), 3, 'and goes round');
-  assert.equal(chained(6, [1, 2, 5, 6]), 1, 'past the side cut, which reaches least');
-  assert.equal(chained(1, [6]), 6);
-  assert.equal(chained(6, [6]), 6, 'the thrust again where only it reaches');
-});
-
 test('held, the swings chain side cut, overhead and thrust, and start over after a second without one', () => {
   let fight: Fighting | null = null;
   const room = LocalRoom.open(compiled, course.start, course.blocks, (snapshot: Snapshot) => fight?.receive(snapshot));
@@ -498,6 +478,7 @@ test('a fight whose link joins its room again numbers its inputs anew, sends its
   const walked = fighting.own;
   // A cast pressed as the old room went: it was that room's, and never goes to the new one.
   fighting.cast({ spell: SPELLS.quicken, aim: null });
+  fighting.spared.add(7);
   // A deploy: the room starts afresh, and the link joins it as its second player.
   [door, dressed.length, casts.length] = [after, 0, 0];
   // A new socket holds no snapshots of the room before.
@@ -512,7 +493,7 @@ test('a fight whose link joins its room again numbers its inputs anew, sends its
   assert.deepEqual([...answers], ['taken'], 'every input numbered anew, from 1');
   assert.deepEqual(dressed, ['{"outfit":{"short":1}}'], 'the dress sent again');
   assert.ok(casts.length > 0 && casts.every((cast) => cast === 0), 'the old room’s cast is not sent');
-  assert.equal(fighting.joins, 2);
+  assert.deepEqual([fighting.joins, [...fighting.spared]], [2, []], 'no foe of the old room is spared in the new');
   const [x, y] = [fighting.own?.x ?? 0, fighting.own?.y ?? 0];
   assert.ok(Math.hypot(x - course.start.x, y - course.start.y) < 0.01, `at the new room's spawn: ${x}, ${y}`);
   assert.ok(Math.hypot((walked?.x ?? 0) - course.start.x, (walked?.y ?? 0) - course.start.y) > 1, 'it had walked');

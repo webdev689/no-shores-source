@@ -29,7 +29,7 @@ Three factions keep the three Arts, after Destiny 1's factions ([[Three Factions
 the Stormcallers keep Storm, the Lamplighters Divine and the Veiled Shadow. A player pledges to one, earns its
 reputation in the world while wearing its cape, and ranks up without end; each sells its cape, armour and weapons in a
 colour of its own ([[Each Faction Sells Gear of Its Own, in Its Own Colour]]); the faction of each Art raises it from
-level 1 to 5 and sells its Core fragments. Claude's numbers: [[Factions and Vendors as Claude Shapes Them]]. Each
+level 1 to 5 and sells its cores. Claude's numbers: [[Factions and Vendors as Claude Shapes Them]]. Each
 keeps a counter in Overlook's plaza ([[Cities]]), and a lore book its road gives, telling where its Art came from
 ([[Each House's Lore Book Tells Its Art's Origin]], [[Lore]]).
 
@@ -52,8 +52,8 @@ keeps a counter in Overlook's plaza ([[Cities]]), and a lore book its road gives
   unless the house's road begins in the same moment, when its begin is said as it stands and the notice alone tells of
   the piece; the page shows it as the
   leader's gift notice (`houseGiftNotice`). A pledge begins that house's road ([[Quests]]), on which its Art, its two
-  Tenets and three of its fragments are earned, the Art first shown off unbounded against a horde. Reputation with every
-  faction is kept across a switch. A saved character from before the factions reads pledged to none, and a broken one is
+  Tenets and three of its cores are earned, the Art first shown off unbounded against a horde. Reputation with every
+  faction is kept across a switch. A saved character with no faction reads pledged to none, and a broken one is
   made whole.
 - **The houses introduced.** Before the pledge the opening quest has the player hear all three, each keeper
   introducing their house when spoken to at its counter (`content/story/houses.json`): Arlo Kestrel the Stormcallers,
@@ -104,29 +104,29 @@ keeps a counter in Overlook's plaza ([[Cities]]), and a lore book its road gives
   ([[Faction Weapons Wear Their Colour and Roll Their Faction's Perks]]). A faction's cape wears its faction's dye. The
   dress carries it, so other players see it; first person lays it on the gauntlets, boots, bow, staff, shield and a
   blade's trim.
-- **An Art's level.** Each Art keeps a level (1 to 5), XP toward the next and the fragments it owns, one bit each
+- **An Art's level.** Each Art keeps a level (1 to 5), XP toward the next and the cores it owns, one bit each
   (`WornArts`). Every deed's XP fills the worn Art's bar ([[Gear]], "XP"; `content/arts/arts.json` `levels.xp`:
   8,000, 16,000, 32,000 and 64,000) and stops when it is full. At the Art's faction's counter a full bar rises a level
-  for its price (`levels.rise`), and the ask names one fragment not owned, which becomes the player's; one who owns all
+  for its price (`levels.rise`), and the ask names one core not owned, which becomes the player's; one who owns all
   six, bought before rising, rises taking none. The bar starts again.
-- **Fragments.** A Core slot holds only a fragment owned; the room refuses another (answer 114). The faction sells
-  fragments for 7,500 Aurem each from its first rank. A character kept before fragments were owned owns those its
-  Cores held, and every Art starts at level 1.
+- **Cores.** A Core slot holds only a core owned; the room refuses another (answer 114). The faction sells
+  cores for 7,500 Aurem each from its first rank. A save with no cores owned listed owns those its
+  Cores held, and one with no levels starts every Art at level 1.
 - **Power by level.** The room weighs every spell by its caster's level in the Art that cast it (`art_shares`), even
   once another is worn: its harm and healing (the Sunwell's healing each second by its caster's Divine level) by
-  `levels.power`, and by `levels.lasting` how long the Sunwell, the Duskraven and Dusk Daggers last, the buffs the
+  `levels.power`, and by `levels.lasting` how long the three Animas and Dusk Daggers last, the buffs the
   spells give (Quicken's Haste, Momentum's and Resolve's Crit, Vanish's veil), Arc Lash's Charge, the Expose of Dusk
-  Daggers, Searing, the Duskraven's bolts and Overload, the Sunwell's Linked linger and the seconds each fragment
+  Daggers, Searing, the lashes' cracks and Overload, the Sunwell's Linked linger and the seconds each core
   adds, Dread's among them; 0.6 at level 1 up to 1.0 at level 5, the spells as written ([[Arts]]). The Sunwell's
   Linked damage share is a buff: its time is weighed, its 1.3 is not. A spell keeps its Art's level and Core from its
   cast.
-- **At the counters.** The room serves a faction's asks (pledge, wares, package) and its Art's (rise, fragment) only
+- **At the counters.** The room serves a faction's asks (pledge, wares, package) and its Art's (rise, core) only
   within reach of that faction's counter, as it serves a vendor's ([[Gear]], "In the rooms"); the Test Ground's stall
   serves them all.
 - **On the wire.** The gear message carries the pledge, each faction's reputation and packages waiting, and each Art's
-  level, XP and owned fragments, and in a social space every faction's wares as the room makes them (`standing_of`,
-  `faction_wares`); the asks are numbered 50 (pledge), 51 (a ware), 52 (package), 53 (rise) and 54 (fragment), the
-  faction or Art in `column` and the ware or fragment in `node`. The refusals' words are the page's
+  level, XP and owned cores, and in a social space every faction's wares as the room makes them (`standing_of`,
+  `faction_wares`); the asks are numbered 50 (pledge), 51 (a ware), 52 (package), 53 (rise) and 54 (core), the
+  faction or Art in `column` and the ware or core in `node`. The refusals' words are the page's
   (`client/src/player/gear.ts`).
 
 ## Limits

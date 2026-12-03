@@ -93,8 +93,8 @@ test("the ship's plate is the vitals' thin bars, Hull over Sails over Crew, each
     (plate?.children ?? []).flatMap((child) => (child && child.label ? [[child.label, child.height]] : [])),
     [
       ['Hull: 20%', VITAL_SIZES.base.health],
-      ['Sails: 50%', VITAL_SIZES.base.stamina],
-      ['Crew: 100%', VITAL_SIZES.base.stamina],
+      ['Sails: 50%', VITAL_SIZES.base.grace],
+      ['Crew: 100%', VITAL_SIZES.base.grace],
     ],
   );
   assert.equal(labelled(plate, 'Helm')?.text?.words, 'Sail 100%', 'the helm in words under them');

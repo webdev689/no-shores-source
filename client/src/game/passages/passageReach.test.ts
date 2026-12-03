@@ -6,6 +6,8 @@ import type { NodeInfo } from '../worldData.ts';
 import resources from '../../../../content/gear/resources.json' with { type: 'json' };
 import { OVER_HEAD_M } from '../../combat/marksOver.ts';
 import type { PassageSeenState } from '../../network/passageMessages.ts';
+import { fakeWindow } from '../pageForTests.ts';
+import { tapsOn } from '../phoneRig.test.ts';
 import { holdAt, homeSpot, mouthAt, mouthsMarks, onwardAt, zoneMarks, zonePlace } from './passageReach.ts';
 
 const run = (name: string, door: readonly [number, number]): LaidRun => ({
@@ -46,8 +48,8 @@ test('a mouth is used within 4 m of its run’s sealed door, by its place among 
 test('in a zone, an onward mouth within 4 m and the lamp or a dead lamp within 3 m', () => {
   assert.equal(onwardAt(plan, 38, 1), 1);
   assert.equal(onwardAt(plan, 25, 0), null);
-  assert.deepEqual(holdAt(plan, 1, 21), { lamp: true });
-  assert.deepEqual(holdAt(plan, 32, 19), { kindle: 2 });
+  assert.deepEqual(holdAt(plan, 1, 21), { lamp: true, at: [0, 20] });
+  assert.deepEqual(holdAt(plan, 32, 19), { kindle: 2, at: [30, 20] });
   assert.equal(holdAt(plan, 34, 20), null, 'four metres off');
 });
 
@@ -102,4 +104,13 @@ test('the glass stands over each of a patrol zone’s mouths into the passages, 
       [100, 100, 4 + 3 + OVER_HEAD_M],
     ],
   );
+});
+
+test("on a phone a tap on a run's sealed door opens its mouth's card, where the door stands", async () => {
+  fakeWindow();
+  const { MouthsCard } = await import('./mouthsCard.ts');
+  const card = new MouthsCard({} as unknown as ConstructorParameters<typeof MouthsCard>[0]);
+  const use = card.uses(web, [run('The Beacon Stair', [100, 100])])(103, 102, () => undefined);
+  assert.deepEqual([use?.words, use?.at], ['Into the passages', [100, 100]]);
+  assert.deepEqual(tapsOn(use, [100, 100], [103, 102]), { thing: true, own: false });
 });

@@ -70,7 +70,7 @@ pub fn note(brain: &Brain, here: &Here<'_, '_>, board: &mut Board, intent: &Inte
         let shot =
             (order.shape == Shape::Aimed).then(|| aimed_shot(here.me, &here.fighter, order.bearing, order.ahead));
         ended + shot.zip(at).map_or(0, |(shot, at)| flight(&shot, at))
-    } else if combat.attack.is_some() && free && here.fighter.stamina > 0.0 {
+    } else if combat.attack.is_some() && free {
         swing_lands(here)
     } else if combat.shoot && matches!(here.fighter.action, Action::Draw { .. }) {
         let Some(at) = here.find(target).map(|other| [other.body.x, other.body.y, other.body.z]) else { return };

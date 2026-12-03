@@ -1,5 +1,5 @@
-//! The Atheric weapons' perks the room plays: each intrinsic and own node, the leaps, bursts and bites they strike,
-//! what they count, and that nothing chains from a chain.
+//! The Atheric weapons' perks the room plays: each one's own Craft and own node, the leaps, bursts and bites they
+//! strike, what they count, and that nothing chains from a chain.
 
 use super::CHAIN;
 use crate::foes::Foe;
@@ -14,8 +14,8 @@ use std::collections::BTreeMap;
 
 const SWORDSMAN: u8 = ::foes::roster::COLLECTOR;
 const SWING: BlowKind = BlowKind::Swing(Stroke::Down);
-const HIT: Verdict = Verdict::Hit { damage: 10.0, poise: 0.0 };
-const KILL: Verdict = Verdict::Hit { damage: 5_000.0, poise: 0.0 };
+const HIT: Verdict = Verdict::Hit { damage: 10.0, grace: 0.0 };
+const KILL: Verdict = Verdict::Hit { damage: 5_000.0, grace: 0.0 };
 const WORN: u32 = 99;
 const HEALTH: f64 = 1000.0;
 
@@ -59,7 +59,7 @@ fn blow(striker: FighterId, kind: BlowKind) -> Blow {
         kind,
         from: [0.0, 0.0],
         damage: 10.0,
-        poise: 0.0,
+        grace: 0.0,
         guard: 0.0,
         parryable: true,
         blockable: true,
@@ -93,14 +93,14 @@ fn landed(room: &mut Room, player: PlayerId, kind: BlowKind, foe: FighterId, ver
 }
 
 #[test]
-fn eleven_atheric_weapons_each_have_an_intrinsic_and_an_own_node_of_their_own() {
+fn eleven_atheric_weapons_each_have_a_craft_and_an_own_node_of_their_own() {
     let content = gear::catalogue::catalogue();
     let weapons: Vec<_> =
         content.items.iter().filter(|item| item.rarity == Rarity::Atheric && item.kind.weapon()).collect();
     assert_eq!(weapons.len(), 11);
     for weapon in weapons {
-        let intrinsic = weapon.intrinsic.as_deref().expect("an intrinsic");
-        assert!(content.trait_fits(intrinsic, weapon.kind, Some(&weapon.id), false), "{intrinsic} is {}'s", weapon.id);
+        let craft = weapon.craft.as_deref().expect("a Craft of its own");
+        assert!(content.trait_fits(craft, weapon.kind, Some(&weapon.id), false), "{craft} is {}'s", weapon.id);
         assert_eq!(weapon.layout.iter().map(Vec::len).collect::<Vec<_>>(), [3, 1, 2, 2], "{}'s grid", weapon.id);
     }
     assert!(content.trait_def("updraft").is_none(), "Updraft is gone");
@@ -120,19 +120,19 @@ fn the_perks_that_give_and_take_trim_two_numbers_one_each_way() {
         trim_of(character, kind.slot())
     };
     let plain = Trim::PLAIN;
-    assert_eq!(trimmed(Kind::Sword, "heavy_head"), Trim { damage: 1.12, swing_stamina: 1.2, ..plain });
-    assert_eq!(trimmed(Kind::Sword, "feather_edge"), Trim { swing_stamina: 0.75, poise_given: 0.85, ..plain });
+    assert_eq!(trimmed(Kind::Sword, "heavy_head"), Trim { damage: 1.12, mend: 0.8, ..plain });
+    assert_eq!(trimmed(Kind::Sword, "feather_edge"), Trim { hit_grace: 5.0, grace_given: 0.85, ..plain });
     assert_eq!(trimmed(Kind::Bow, "overdrawn"), Trim { aimed: 1.2, reload: 1.2, ..plain });
     assert_eq!(trimmed(Kind::Bow, "hair_trigger"), Trim { reload: 0.75, aimed: 0.9, ..plain });
-    assert_eq!(trimmed(Kind::Sword, "reckless"), Trim { damage: 1.1, drawn_poise_taken: 1.2, ..plain });
-    assert_eq!(trimmed(Kind::Bow, "guarded"), Trim { drawn_poise_taken: 0.8, damage: 0.95, ..plain });
+    assert_eq!(trimmed(Kind::Sword, "reckless"), Trim { damage: 1.1, drawn_grace_taken: 1.2, ..plain });
+    assert_eq!(trimmed(Kind::Bow, "guarded"), Trim { drawn_grace_taken: 0.8, damage: 0.95, ..plain });
 }
 
 #[test]
-fn an_atherics_intrinsic_is_on_while_it_is_worn_and_its_own_node_only_once_chosen() {
+fn an_atherics_craft_is_on_while_it_is_worn_and_its_own_node_only_once_chosen() {
     let (room, player, _) = room_with("the_reefwall", false, &[]);
     let trim = room.fighter(player).expect("in").trim;
-    assert_eq!((trim.block_stamina, trim.riposte), (15.0, 1.0), "Coral Guard, unbought Riptide");
+    assert_eq!((trim.block_grace, trim.riposte), (15.0, 1.0), "Coral Guard, unbought Riptide");
     let (room, player, _) = room_with("the_reefwall", true, &[]);
     assert_eq!(room.fighter(player).expect("in").trim.riposte, 1.5, "Riptide chosen");
 }
@@ -230,29 +230,37 @@ fn lanterns_wake_bursts_in_blaze_and_last_light_reloads() {
 }
 
 #[test]
-fn knell_rings_out_on_a_stagger_by_poise_alone() {
+fn knell_rings_out_on_a_fell_alone() {
     let (mut room, player, foes) = room_with("the_last_bell", true, &[0.0, 4.0]);
     landed(&mut room, player, SWING, foes[0], HIT);
-    assert_eq!(taken(&room, foes[1]), 0.0, "no stagger, no ring");
-    landed(&mut room, player, SWING, foes[0], Verdict::Hit { damage: 10.0, poise: 1_000.0 });
-    assert!(room.fighter(foes[0]).expect("in").staggered());
+    assert_eq!(taken(&room, foes[1]), 0.0, "no fell, no ring");
+    landed(&mut room, player, SWING, foes[0], Verdict::Hit { damage: 10.0, grace: 1_000.0 });
+    assert!(room.fighter(foes[0]).expect("in").felled());
     assert!(close(taken(&room, foes[1]), 2.5), "a quarter of the blow");
     assert_eq!(told(&room, How::Burst), vec![(foes[1], Some(foes[0]), Element::Volt as u8)]);
+}
+
+#[test]
+fn knell_rings_out_on_a_fell_through_the_guard() {
+    let (mut room, player, foes) = room_with("the_last_bell", true, &[0.0, 4.0]);
+    landed(&mut room, player, SWING, foes[0], Verdict::GuardBroken { damage: 10.0 });
+    assert!(room.fighter(foes[0]).expect("in").felled());
+    assert!(close(taken(&room, foes[1]), 2.5), "a quarter of the blow");
 }
 
 #[test]
 fn coral_guard_bites_back_on_a_block_by_the_weapons_attack() {
     let (mut room, player, foes) = room_with("the_reefwall", false, &[0.0]);
     let fighter = *room.fighter(player).expect("in");
-    room.set_fighter(player, Fighter { stamina: 20.0, ..fighter });
-    let blocked = Verdict::Blocked { damage: 2.0, stamina: 0.0 };
+    room.set_fighter(player, Fighter { grace: 20.0, ..fighter });
+    let blocked = Verdict::Blocked { damage: 2.0, grace: 0.0 };
     room.settle(&blow(foes[0], SWING), How::Swing, player, blocked, None);
     let character = &room.player(player).expect("in").character;
     let on_player = gear::power::on_player(character.defense(), character.level(), 0) * FOE_HARM;
     let by_player = gear::power::by_player(character.attack(Slot::Melee).expect("worn"), character.level(), 0);
     assert!(close(taken(&room, foes[0]), 10.0 / on_player * 0.2 * by_player * PLAYER_HARM), "a fifth, by its Attack");
     assert_eq!(told(&room, How::Bite).len(), 1);
-    assert_eq!(room.fighter(player).expect("in").stamina, 35.0, "15 stamina back");
+    assert_eq!(room.fighter(player).expect("in").grace, 35.0, "15 Grace back");
     room.settle(&blow(foes[0], SWING), How::Swing, player, HIT, None);
     assert_eq!(told(&room, How::Bite).len(), 1, "a blow that lands bites nothing");
     // A block whose chip slays its player bites nothing either.
@@ -537,7 +545,7 @@ fn strikethrough_strikes_every_third_shot_in_a_row_on_one_foe_again_in_full_in_c
 fn a_shot_on_a_foe_already_fallen_strikes_no_one_and_breaks_strikethroughs_row() {
     let shot = BlowKind::Shot(Ranged::Pistolet);
     let (mut room, player, foes) = room_with("errata", true, &[0.0, 3.0]);
-    landed(&mut room, player, shot, foes[1], Verdict::Hit { damage: 1.0e9, poise: 0.0 });
+    landed(&mut room, player, shot, foes[1], Verdict::Hit { damage: 1.0e9, grace: 0.0 });
     for _ in 0..2 {
         landed(&mut room, player, shot, foes[0], HIT);
     }

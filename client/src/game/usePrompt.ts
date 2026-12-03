@@ -1,13 +1,17 @@
 // What Use (E, or as bound) does where the player stands, shown as Destiny shows it: a keycap and the deed, low in the
 // middle of the view, above the player's bars; gone when nothing is within reach. The game draws it as a layer of its
 // own.
+import { promptOf } from '../player/phoneLayout.ts';
+import { PHONE } from '../player/phone.ts';
 import { TONES } from '../plus/tones.ts';
 import { boundCap } from './controls.ts';
 import { keycap } from './hudParts.ts';
 import { announce } from '../ui/announce.ts';
-import type { Drawing, Node } from '../ui/node.ts';
+import type { Drawing, Float, Node } from '../ui/node.ts';
 import type { Box } from '../ui/quads.ts';
 import { edged, paintBox } from '../combat/barDraw.ts';
+import { plateNode, plateTall } from './phonePlate.ts';
+import type { Use } from './footGear.ts';
 
 /** The prompt's id where it stands, low in the middle of the view: the use prompt's, or the leave held in its place. */
 export const PROMPT_ID = 'hud:prompt';
@@ -62,11 +66,24 @@ const heldCap =
     if (held !== null) heldRing(held, RING_OUT, RING_LINE)(ui, box, scale, clip, shown);
   };
 
+/** Where the prompt stands in a view `width` by `height`: low in the middle, standing taller where the fight's display
+ *  takes its larger step; on a phone, clear of the stick's zone and the arc (`promptOf`). */
+export function promptFloat(view: { readonly width: number; readonly height: number }): Float {
+  if (PHONE.on) {
+    // Its outer edge on the weapon cards' and the column's, by the thumb.
+    const { foot, edge } = promptOf(view.width, view.height);
+    return { to: 'screen', at: [0, 1], anchor: [PHONE.left ? 0 : 1, 1], x: Math.round(edge), y: -foot };
+  }
+  const big = view.width >= 1500 && view.height >= 900;
+  return { to: 'screen', at: [0.5, 1], anchor: [0.5, 1], y: big ? -154 : -110 };
+}
+
 export class UsePrompt {
   private said: string | null = null;
   private held: number | null = null;
   private idle = false;
   private under: string | null = null;
+  private holds = false;
 
   /** Whether a deed within reach is shown. */
   get showing(): boolean {
@@ -75,9 +92,16 @@ export class UsePrompt {
 
   /** Shows the deed within reach, or nothing, and how far E has been held for it (0 to 1), or null where it is not
    *  being held; `idle` words (a refusal, E doing nothing) without a key; `under` faint words beneath the deed; a new
-   *  deed is told aloud, as a status is. */
-  show(deed: string | null, held: number | null = null, idle = false, under: string | null = null): void {
+   *  deed is told aloud, as a status is; `holds` where the deed is done by holding Use through (`Use.holds`). */
+  show(
+    deed: string | null,
+    held: number | null = null,
+    idle = false,
+    under: string | null = null,
+    holds = false,
+  ): void {
     this.held = deed === null ? null : held;
+    this.holds = holds;
     this.idle = idle;
     this.under = deed === null ? null : under;
     if (deed === this.said) return;
@@ -85,18 +109,30 @@ export class UsePrompt {
     if (deed !== null) announce(under === null ? deed : `${deed}. ${under}`);
   }
 
+  /** Shows the use within reach (`using`, none where null) as Foot offers it, held as far as `held` (0 to 1; null
+   *  while not): its words, its refusal, its line under, and whether it is done by holding. */
+  showUse(using: Use | null, held: number | null): void {
+    if (!using) return this.show(null);
+    this.show(using.words, held, using.idle === true, using.under ?? null, using.holds === true);
+  }
+
   /** The prompt in a view `width` by `height` CSS pixels, standing taller where the fight's display takes its larger
    *  step; none while nothing is within reach. */
   node(view: { readonly width: number; readonly height: number }): Node | null {
     if (this.said === null) return null;
-    const big = view.width >= 1500 && view.height >= 900;
     return {
-      ...promptChip(this.said, this.held, this.idle ? null : boundCap('use'), this.under),
+      ...promptChip(this.said, this.held, this.idle ? null : capFor(this.holds), this.under),
       id: PROMPT_ID,
-      float: { to: 'screen', at: [0.5, 1], anchor: [0.5, 1], y: big ? -154 : -110 },
+      float: promptFloat(view),
+      // A phone's words wrap within its room (`promptOf`).
+      ...(PHONE.on && { maxWidth: promptOf(view.width, view.height).most }),
     };
   }
 }
+
+/** Use's cap for a deed: on a phone a deed done by holding (`holds`) wears Hold, as the finger must do it, not Use's
+ *  Tap. */
+const capFor = (holds: boolean): string => (PHONE.on && holds ? 'Hold' : boundCap('use'));
 
 /** A key's cap (`cap`, Use's unless given; none where null) and `deed` in the prompt's chip, `under` in faint words
  *  beneath the deed where given, the keycap ringed as far as it is `held` (0 to 1; null while not), for its caller to
@@ -107,7 +143,31 @@ export function promptChip(
   cap: string | null = boundCap('use'),
   under: string | null = null,
 ): Node {
-  const said = { text: { words: deed, colour: '#efe8d6', edge: 'shadow', edgeColour: '#000', wrap: false } } as const;
+  const said = {
+    text: { words: deed, colour: '#efe8d6', edge: 'shadow', edgeColour: '#000', wrap: PHONE.on, balance: PHONE.on },
+  } as const;
+  const words =
+    under === null
+      ? said
+      : {
+          direction: 'column' as const,
+          gap: 2,
+          children: [said, { text: { words: under, colour: TONES.stoneHi, wrap: PHONE.on } }],
+        };
+  // A phone's is a plate by the thumb, its cap the touch it asks (Tap, or Hold), a hold's progress traced round its
+  // rim; a Hold cap stands only where its words do not say it already.
+  if (PHONE.on) {
+    const asks = cap !== null && cap !== '' && !(cap === 'Hold' && /^hold\b/i.test(deed));
+    const chip: Node = {
+      minWidth: 36,
+      padding: [2, 7, 4, 7],
+      fill: 'rgba(192,138,62,0.15)',
+      alignX: 'center',
+      draw: heldCap(null),
+      children: [promptKey(cap ?? '')],
+    };
+    return { ...plateNode([asks && chip, words], plateTall(), { share: held }), through: true };
+  }
   return {
     role: 'chip',
     through: true,
@@ -115,7 +175,7 @@ export function promptChip(
     alignY: 'center',
     padding: [8, 16, 8, 10],
     children: [
-      cap === null
+      cap === null || (PHONE.on && cap === '')
         ? null
         : {
             minWidth: 36,
@@ -125,13 +185,7 @@ export function promptChip(
             draw: heldCap(held),
             children: [promptKey(cap)],
           },
-      under === null
-        ? said
-        : {
-            direction: 'column',
-            gap: 2,
-            children: [said, { text: { words: under, colour: TONES.stoneHi, wrap: false } }],
-          },
+      words,
     ],
   };
 }

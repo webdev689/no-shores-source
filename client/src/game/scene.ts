@@ -19,7 +19,15 @@ import { SKY_NOW, SkyDriver } from '../sky/skyDriver.ts';
 import { startSkyLaw } from '../sky/skyLaw.ts';
 import { type SkyLook, skyUniformFor } from '../sky/skyUniform.ts';
 import { cloudBaseOf } from '../overworld/overworldCamera.ts';
-import { CLOSE_RANGE_M, closeUpData, groundUnder, PATCH_SAMPLES, PATCH_STEP_M, REFRESH_M } from '../editor/closeUp.ts';
+import {
+  CLOSE_RANGE_M,
+  closeUpData,
+  groundUnder,
+  latticeCorner,
+  PATCH_SAMPLES,
+  PATCH_STEP_M,
+  REFRESH_M,
+} from '../editor/closeUp.ts';
 import type { GroundPatch, LandView, Swell } from '../rules/landRules.ts';
 import { clipmapLevels, finestSpacing } from '../terrain/clipmap.ts';
 import type { CloseGround } from '../terrain/landClient.ts';
@@ -69,6 +77,9 @@ interface CloseUp {
 
 /** The middle ground's samples a side and their spacing, 8 km square every 16 m, and how far the eye moves before
  *  it is sampled again, metres: enough to show the patrol areas' canyons as far as their pieces are drawn. */
+/** How far the clear air's haze thins the light by e at sea level, metres (air.ts `aerial`, where it thins
+ *  with height): a hill a few kilometres off stands back in it, as Destiny 2's do. */
+const CLEAR_AIR_M = 16_000;
 const MIDDLE_SAMPLES = 513;
 const MIDDLE_STEP_M = 16;
 const MIDDLE_REFRESH_M = 1500;
@@ -221,9 +232,8 @@ export class GameScene {
     if (!view || this.pending) return;
     if (this.close && Math.hypot(focus[0] - this.close.centre[0], focus[1] - this.close.centre[1]) < REFRESH_M) return;
     this.pending = true;
-    const half = ((PATCH_SAMPLES - 1) * PATCH_STEP_M) / 2;
     // The land's door samples in world metres, as the patch and the shore's field keep them.
-    const [left, top] = [Math.round(focus[0] - half), Math.round(focus[1] - half)];
+    const [left, top] = latticeCorner(focus, PATCH_STEP_M, PATCH_SAMPLES);
     source(left, top, PATCH_STEP_M, PATCH_SAMPLES)
       .then((ground) => {
         this.pending = false;
@@ -245,8 +255,7 @@ export class GameScene {
     if (centre && Math.hypot(focus[0] - centre[0], focus[1] - centre[1]) < MIDDLE_REFRESH_M) return;
     const asked = { centre: [focus[0], focus[1]] as const, pending: true };
     this.middle = asked;
-    const half = ((MIDDLE_SAMPLES - 1) * MIDDLE_STEP_M) / 2;
-    const [left, top] = [Math.round(focus[0] - half), Math.round(focus[1] - half)];
+    const [left, top] = latticeCorner(focus, MIDDLE_STEP_M, MIDDLE_SAMPLES);
     source(left, top, MIDDLE_STEP_M, MIDDLE_SAMPLES)
       .then(({ patch }) => {
         asked.pending = false;
@@ -296,8 +305,8 @@ export class GameScene {
    *  water (world metres), which it keeps out of and foams round, and the water's ripples follow `focus` (world
    *  metres; the eye unless said). The sky is the weather's over the eye, in the open sea's air `atSea`, else the
    *  landmass's. Last, the whole picture blurs by a
-   *  deviation of `blur` device pixels, drains toward grey by `drain` and darkens by `dark` (each 0 to 1), under
-   *  whatever the interface draws over it. */
+   *  deviation of `blur` device pixels, drains toward grey by `drain`, darkens by `dark` and greys toward its edges by
+   *  `edge` (each 0 to 1), under whatever the interface draws over it. */
   draw(
     shot: Shot,
     size: { width: number; height: number },
@@ -317,6 +326,7 @@ export class GameScene {
       readonly blur?: number;
       readonly drain?: number;
       readonly dark?: number;
+      readonly edge?: number;
       /** A place drawn alone (a passage's hollow): none of the open landmass's ground or sea under or round it, and its
        *  sky its own climate's over where it lies in the world. */
       readonly bare?: Alone | null;
@@ -380,7 +390,9 @@ export class GameScene {
         {
           view: viewOf(targets.multisampled),
           resolveTarget: viewOf(targets.colour),
-          clearValue: [0, 0, 0, 1],
+          // The sky's horizon, not black, behind what is drawn: a pixel a silhouette half covers (a cliff top, a
+          // roof, a tree against the sky) resolves to the edge and the sky, not to a dark rim the haze then lays over.
+          clearValue: [...look.horizon, 1],
           loadOp: 'clear',
           storeOp: 'discard',
         },
@@ -406,7 +418,7 @@ export class GameScene {
     // cover's base would be. Over the clear air's haze, they thicken it along the line under that.
     const weather = reading ?? { cloud: 0, falling: 0, storm: 0 };
     const deckM = cloudBaseOf({ ...weather, cloud: Math.max(weather.cloud, 0.5) }) ?? 0;
-    const air = { clearM: Math.max(25_000, above * 60), fogDensity: look.fogDensity, topM: deckM };
+    const air = { clearM: Math.max(CLEAR_AIR_M, above * 60), fogDensity: look.fogDensity, topM: deckM };
     perfZone('water');
     this.water.encode(encoder, {
       camera: { ...camera, fromEye, tanHalfView: Math.tan(shot.fov / 2) },
@@ -470,7 +482,7 @@ export class GameScene {
     more.after?.(encoder, shown, { width: size.width, height: size.height, light: SKY_NOW.current.held });
     perfZone('blur and drain');
     this.blur.encode(encoder, canvas, more.blur ?? 0);
-    this.drain.encode(encoder, canvas, more.drain ?? 0, more.dark ?? 0);
+    this.drain.encode(encoder, canvas, more.drain ?? 0, more.dark ?? 0, more.edge ?? 0);
     this.gpu.device.queue.submit([encoder.finish()]);
   }
 

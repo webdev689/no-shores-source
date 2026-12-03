@@ -55,9 +55,11 @@ export function fallenNear(
   return nearest?.id ?? null;
 }
 
-/** What E does over the fallen ally `fallen` (named `name`, '' for a guest): it holds their revive. */
-export function reviveUse(fallen: number, name: string): Use {
-  return { words: name ? `Hold to revive ${name}` : 'Hold to revive', run: () => undefined, revive: fallen };
+/** What E does over the fallen ally `fallen` (named `name`, '' for a guest), lying where `view` stands: it holds their
+ *  revive. */
+export function reviveUse(fallen: number, name: string, view: { x: number; y: number } | null = null): Use {
+  const words = name ? `Hold to revive ${name}` : 'Hold to revive';
+  return { words, run: () => undefined, revive: fallen, holds: true, ...(view && { at: [view.x, view.y] as const }) };
 }
 
 /** E on foot over a fallen ally, where the player may use it (`able`): the revive's Use, and held, the fight's hold of
@@ -76,7 +78,8 @@ export function reviveHere(
   const reviver = (id: number) => word.reviving.some((each) => each.fallen === id && each.reviver !== fight.player);
   const taken = (id: number) => reviver(id) || !may(id);
   const fallen = able && word.revives !== 0 ? fallenNear(feet, fight.others, taken) : null;
-  const found = fallen === null ? null : reviveUse(fallen, nameOf(fallen));
+  const lying = fallen === null ? null : fight.others.get(fallen)?.fighter;
+  const found = fallen === null ? null : reviveUse(fallen, nameOf(fallen), lying ? fighterView(lying) : null);
   fight.reviving = found?.revive !== undefined && use.held('use');
   return { use: found, share: fight.reviving ? heldShare(word, fight.player) : null };
 }
@@ -93,6 +96,10 @@ export interface Fallen {
   readonly offered: boolean;
   readonly canRespawn: boolean;
   readonly line: string;
+  /** How much of the wait for Respawn has passed, 0 to 1, where it is offered (Respawn's face fills with it). */
+  readonly waited?: number;
+  /** What struck the last blow, where the page can tell (`lowHealth.ts`). */
+  readonly cause?: string | null;
 }
 
 /** The player's own fall, from the ticks they have lain and the room's word, with a reviver's name (`nameOf`, '' for a
@@ -115,7 +122,8 @@ export function fallenOf(
   if (word.revives === 0) return { ...waits, line: 'No revives left. Down for the rest of the run.' };
   if (word.darkness) return { ...waits, line: 'Darkness zone. Only an ally can raise you.' };
   const left = Math.ceil(Math.max(0, RESPAWN_TICKS - own.action.elapsed) / 60);
-  return { offered: true, canRespawn: left === 0, line: left > 0 ? `Respawn in ${left} s` : 'You fell.' };
+  const waited = Math.min(1, own.action.elapsed / RESPAWN_TICKS);
+  return { offered: true, canRespawn: left === 0, waited, line: left > 0 ? `Respawn in ${left} s` : 'You fell.' };
 }
 
 /** How a place whose own rules stand its fallen stands the player who has lain `elapsed` ticks: in so many seconds,

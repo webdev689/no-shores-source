@@ -22,14 +22,14 @@ use crate::steer::{Ask, taken, way_to};
 use crate::tell::{After, follow, roar, throw};
 use crate::tuning::{
     BACK_TURNED, BACKOFF, BACKOFF_COOLDOWN, BACKOFF_GAP, BLOCKED_ENOUGH, CIRCLE_PACE, CLOSE_IN, CLOSING, FLEE,
-    FLEE_SHARE, FOLLOW, GUARD_RESERVE, HURT_SHARE, KITE_CORNERED, POISE_NEAR, RANK_GAP, RECOVER, RECOVER_HOP,
-    RING_ROOM, RING_SLACK, RUN_FROM, STALE, STEP_PACE, SWING_FACE, SWING_SLACK, WALLED,
+    FLEE_SHARE, FOLLOW, HURT_SHARE, KITE_CORNERED, RANK_GAP, RECOVER, RECOVER_HOP, RING_ROOM, RING_SLACK, RUN_FROM,
+    STALE, STEP_PACE, SWING_FACE, SWING_SLACK, WALLED,
 };
-use combat::arms::{stroke_shape, weapon};
+use combat::arms::stroke_shape;
 use combat::fighter::Action;
 use combat::sight::{apart, bearing, clear_line, off, wrap};
 use combat::strike::reach_of;
-use combat::tuning::{ATTACK_PACE, BODY_RADIUS, guard_of};
+use combat::tuning::{ATTACK_PACE, BODY_RADIUS};
 use combat::{CombatInput, Stroke};
 use core::f64::consts::{FRAC_PI_2, PI};
 use movement::blocks::blocking_at;
@@ -116,7 +116,7 @@ pub fn decide(brain: &mut Brain, here: &Here<'_, '_>, board: &mut Board) -> Ask 
     if here.tick() < brain.broken_until && (!sight.seen || sight.distance > here.range()) {
         // Broken, it neither hunts its target nor closes on it.
         board.forget(me);
-        let guard = here.numbers.block > 0.0 && here.fighter.stamina > GUARD_RESERVE;
+        let guard = here.keeps_guard();
         return Ask::facing(sight.toward).guarded(guard);
     }
     // A shooter out of sight behind its own post's cover hid there on purpose: it keeps to its post.
@@ -260,17 +260,16 @@ fn flee(brain: &mut Brain, here: &Here<'_, '_>, board: &mut Board, sight: &Sight
     Some(Ask::walking(sight.toward + PI, 1.0, true))
 }
 
-/// A quarter of its health lost in a few seconds (`hurt`, its share), or its poise near breaking for one that defends
-/// itself: out to a farther ring for a while, its turn handed on, at most once a cooldown; never while it rages.
+/// A quarter of its health lost in a few seconds (`hurt`, its share): out to a farther ring for a while, its turn
+/// handed on, at most once a cooldown; never while it rages. Its Grace worn low sends it nowhere: pressing a guard
+/// until it is felled is the way in.
 fn back_off(brain: &mut Brain, here: &Here<'_, '_>, board: &mut Board, sight: &Sight, hurt: f64) {
     let tick = here.tick();
     let fighter = &here.fighter;
     if brain.raging {
         return;
     }
-    let breaking =
-        here.numbers.defends() && fighter.poise >= POISE_NEAR * fighter.poise_max && fighter.poise_immune == 0;
-    if (hurt >= HURT_SHARE || breaking) && brain.plan != Plan::Backoff && tick >= brain.backoff_ready {
+    if hurt >= HURT_SHARE && brain.plan != Plan::Backoff && tick >= brain.backoff_ready {
         brain.plan = Plan::Backoff;
         brain.until = tick + Here::ticks(BACKOFF);
         brain.hop_until = brain.until;
@@ -342,7 +341,7 @@ fn melee(brain: &mut Brain, here: &Here<'_, '_>, board: &mut Board, sight: &Sigh
 /// In to strike: a holder may wind up a telegraphed blow; otherwise it walks into reach (runs, after a target walking
 /// away), squares up, waits its beat and swings, its beat kept while its target sways about the edge of its reach.
 /// Walled by a guard that blocked it twice, it steps round toward the guard's open side, and chops at it again once
-/// WALLED has passed. Out of stamina for a swing and its guard, it hands its turn on.
+/// WALLED has passed.
 fn engage(brain: &mut Brain, here: &Here<'_, '_>, board: &mut Board, sight: &Sight, reach: f64) -> Ask {
     let tick = here.tick();
     let fighter = &here.fighter;
@@ -388,12 +387,6 @@ fn engage(brain: &mut Brain, here: &Here<'_, '_>, board: &mut Board, sight: &Sig
         } else {
             Ask::walking(way, 1.0, chasing || brain.raging || sight.distance > RUN_FROM)
         };
-    }
-    let reserve = if here.numbers.guards() { GUARD_RESERVE } else { 0.0 };
-    let cost = weapon(fighter.arms.melee).stamina + reserve;
-    if fighter.stamina < cost && matches!(fighter.action, Action::Idle) {
-        recover(brain, here, board);
-        return Ask::facing(sight.toward);
     }
     let delay = pressed.swing_delay;
     let ready_at =
@@ -441,7 +434,7 @@ fn open_side(here: &Here<'_, '_>, sight: &Sight) -> f64 {
 
 /// Whether its target's guard is raised and faces it, so a swing from here would be blocked.
 fn guard_toward(here: &Here<'_, '_>, sight: &Sight) -> bool {
-    let (arc, _, _) = guard_of(sight.fighter.arms.off_hand);
+    let (arc, _, _) = sight.fighter.guard();
     let toward_me = bearing([sight.fighter.body.x, sight.fighter.body.y], here.at());
     sight.fighter.guarding().is_some() && off(sight.fighter.aim, toward_me) <= arc
 }
@@ -484,7 +477,7 @@ fn hold_ring(brain: &mut Brain, here: &Here<'_, '_>, sight: &Sight, ring: f64) -
     // the ring's line, and kept up across the ring's give and the step back in from just past it, so a target swaying
     // about the ring's edge never has it drop and rise again tick by tick.
     // Raging, it never guards.
-    let shield = here.numbers.block > 0.0 && here.fighter.stamina > GUARD_RESERVE && !brain.raging;
+    let shield = here.keeps_guard() && !brain.raging;
     let guarding = shield && matches!(here.fighter.action, Action::Guard { .. });
     if brain.plan == Plan::Backoff && sight.distance >= ring - RING_SLACK {
         // Out at its farther ring its walk out is over: a target that follows it turns it to face them, not back.

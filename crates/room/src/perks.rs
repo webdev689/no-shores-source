@@ -8,7 +8,6 @@ use crate::power::Loosed;
 use crate::{PlayerId, Room};
 use combat::fighter::{Action, FighterId};
 use combat::judge::Blow;
-use combat::tuning::STAMINA;
 use combat::{BlowKind, Status, Trim, Verdict, ticks};
 use gear::{Character, Slot};
 
@@ -69,25 +68,32 @@ const LATTICE_SHELL_TAKEN: Graded<f64> = Graded { plain: 0.8, forged: 0.7 };
 /// Fracture's and Shard Round's.
 const FORGED_LASTS: f64 = 1.5;
 
-/// What a player's verbs count from blow to blow, kept by the room alone: the ticks of their last two swings that
-/// landed, and each foe struck in a row with how many and the tick of the last (Exposing Strikes); the living foes
-/// their shots have marked (Marked Shot); their shots landed since Shocking Rounds last Charged; and the foe their
-/// last shots landed on in a row, with how many (Gathering Storm).
+/// What a player's verbs count from blow to blow, kept by the room alone: each foe struck by swings in a row (Exposing
+/// Strikes, and the Crafts that count it); the living foes their shots have marked (Marked Shot); their shots landed
+/// since Shocking Rounds last Charged; and the foe their last shots landed on in a row, with how many (Gathering
+/// Storm).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct PerkCounts {
-    swung: [u64; 2],
-    rows: Vec<(FighterId, u32, u64)>,
+    pub(crate) rows: Rows,
     marked: Vec<FighterId>,
     shots: u32,
     shot_row: Option<(FighterId, u32)>,
 }
 
-impl PerkCounts {
+/// Each foe a player's swings landed on in a row, with how many and the tick of the last, and the ticks of the player's
+/// last two swings that landed.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Rows {
+    swung: [u64; 2],
+    rows: Vec<(FighterId, u32, u64)>,
+}
+
+impl Rows {
     /// Counts a swing's blow on a foe at a tick, answering its place in the foe's row (0 for none). Landed, it carries
     /// on the foe's row if the player's last swing before this one landed on the foe too, so a sweep that strikes it
     /// beside others keeps it; else it begins one. Parried or dodged, it ends the foe's row. A swing that lands on no
     /// one leaves the other foes' rows as they were.
-    fn in_row(&mut self, foe: FighterId, landed: bool, tick: u64) -> u32 {
+    pub(crate) fn in_row(&mut self, foe: FighterId, landed: bool, tick: u64) -> u32 {
         let held = self.rows.iter().find(|row| row.0 == foe).copied();
         self.rows.retain(|row| row.0 != foe);
         if !landed {
@@ -107,6 +113,13 @@ impl PerkCounts {
     pub(crate) fn row_after(&self, foe: FighterId, tick: u64) -> u32 {
         let before = if self.swung[1] == tick { self.swung[0] } else { self.swung[1] };
         self.rows.iter().find(|row| row.0 == foe && row.2 == before).map_or(1, |row| row.1 + 1)
+    }
+}
+
+impl PerkCounts {
+    /// The place in a foe's row a swing landing on it at a tick would take (`Rows::row_after`).
+    pub(crate) fn row_after(&self, foe: FighterId, tick: u64) -> u32 {
+        self.rows.row_after(foe, tick)
     }
 
     /// Marks a foe a shot landed on, answering whether it is the first to: a foe is marked once. A foe dead or gone
@@ -160,37 +173,37 @@ pub fn trim_by<'a>(traits: impl IntoIterator<Item = &'a str>, forged: impl Fn(&s
     let mut trim = Trim::PLAIN;
     for id in traits {
         match id {
-            "light_grip" => trim.swing_stamina *= 0.85,
-            "weighted" => trim.poise_given *= 1.2,
+            "light_grip" => trim.hit_grace += 3.0,
+            "weighted" => trim.grace_given *= 1.2,
             "keen_edge" => trim.guard_through *= 1.5,
             "quick_hands" => trim.reload *= 0.85,
             "steady_draw" => trim.aimed *= 1.1,
             // Two thirds of the pace aiming, not half.
             "light_stock" => trim.aim_pace *= 4.0 / 3.0,
-            "balanced" => trim.drawn_dodge_stamina *= 0.9,
-            "steady" => trim.drawn_poise_taken *= 0.9,
+            "balanced" => trim.drawn_dodge_grace *= 1.25,
+            "steady" => trim.drawn_grace_taken *= 0.9,
             "honed" => trim.damage *= 1.05,
-            "bloodletter" => trim.kill_stamina += 20.0,
+            "bloodletter" => trim.kill_grace += 20.0,
             "executioner" => trim.on_staggered *= 1.15,
             "riposte_master" => trim.riposte *= 1.25,
             "opportunist" => trim.counter *= 1.25,
             "guardbreaker" => trim.guard_wear *= 1.3,
             "point_blank" => trim.point_blank *= 1.2,
             "long_shot" => trim.long_shot *= 1.15,
-            "second_wind" => trim.regen *= 1.15,
-            "sure_footing" => trim.dodge_stamina *= 0.85,
-            "bulwark" => trim.guard_stamina *= 0.85,
-            // Poise holding 15% more: each blow fills it as much less.
-            "unshaken" => trim.poise_taken /= 1.15,
+            "second_wind" => trim.mend *= 1.15,
+            "sure_footing" => trim.dodge_grace *= 1.5,
+            "bulwark" => trim.guard_grace *= 0.85,
+            // Grace holding 15% more: each blow takes as much less of it.
+            "unshaken" => trim.grace_taken /= 1.15,
             "hardy" => trim.telegraph_taken *= 0.9,
             // The perks that give and take: each trims two numbers, one each way.
             "heavy_head" => {
                 trim.damage *= 1.12;
-                trim.swing_stamina *= 1.2;
+                trim.mend *= 0.8;
             }
             "feather_edge" => {
-                trim.swing_stamina *= 0.75;
-                trim.poise_given *= 0.85;
+                trim.hit_grace += 5.0;
+                trim.grace_given *= 0.85;
             }
             "overdrawn" => {
                 trim.aimed *= 1.2;
@@ -202,31 +215,38 @@ pub fn trim_by<'a>(traits: impl IntoIterator<Item = &'a str>, forged: impl Fn(&s
             }
             "reckless" => {
                 trim.damage *= 1.1;
-                trim.drawn_poise_taken *= 1.2;
+                trim.drawn_grace_taken *= 1.2;
             }
             "guarded" => {
-                trim.drawn_poise_taken *= 0.8;
+                trim.drawn_grace_taken *= 0.8;
                 trim.damage *= 0.95;
             }
             "undertow" => trim.on_low *= 1.3,
             "last_light" => {
                 trim.kill_reload = true;
-                trim.kill_stamina += 25.0;
+                trim.kill_grace += 25.0;
             }
             "tolling" => trim.stagger_given *= 1.5,
             // Coral Guard's bite back and Riptide's Expose are the room's (`atheric.rs`); their numbers here are trims.
-            "coral_guard" => trim.block_stamina += 15.0,
+            "coral_guard" => trim.block_grace += 15.0,
             "riptide" => trim.riposte *= 1.5,
-            "deep_breath" => trim.regen_low *= 1.5,
+            "deep_breath" => trim.mend_low *= 1.5,
             "barnacle" => trim.behind_taken *= 2.0 / 3.0,
-            "ebb" => trim.parry_stamina += 30.0,
+            "ebb" => trim.parry_grace += 30.0,
             "slipstream" => trim.counter *= 1.5,
-            // The factions' armour perks that trim: Lightbearer's healing charges and Shade Step's veiled dodge.
+            // The factions' armour perks that trim: Lightbearer's healing charges and Shade Step's veiled perfect
+            // dodge.
             "lightbearer" => trim.drink_heal *= 1.15,
-            "shade_step" => trim.veiled_dodge_stamina *= 0.8,
+            "shade_step" => trim.veiled_dodge_grace *= 2.0,
             // The Breaches' armour perks that trim: Crystal Skin's blows taken while hale, Lattice Shell's while low.
             "crystal_skin" => trim.hale_taken *= CRYSTAL_SKIN_TAKEN.at(forged(id)),
             "lattice_shell" => trim.low_taken *= LATTICE_SHELL_TAKEN.at(forged(id)),
+            // The Crafts a trim holds (`crafts.rs`): the Double Mace's Grace, the Flail's way through a guard, the
+            // Greatsword's guard as wide as a shield's, and the Crossbow's bolts' Grace.
+            "hammering" => trim.grace_given *= crate::crafts::HAMMERING_TIMES,
+            "breakthrough" => trim.guard_through *= crate::crafts::BREAKTHROUGH_TIMES,
+            "broad_guard" => trim.guard_arc = trim.guard_arc.max(crate::crafts::BROAD_GUARD_ARC),
+            "heavy_bolt" => trim.grace_given *= crate::crafts::HEAVY_BOLT_TIMES,
             _ => {}
         }
     }
@@ -235,14 +255,19 @@ pub fn trim_by<'a>(traits: impl IntoIterator<Item = &'a str>, forged: impl Fn(&s
 
 impl Room {
     /// Sets a player's trims from their worn gear, after an ask that may have changed it, their fighter taking the one
-    /// of the loadout it has drawn (`Player::armed`). The drink heals as every heal on a player does here
-    /// (`heal_times`), so the page predicts it by the trim the room sends.
+    /// of the loadout it has drawn (`Player::armed`), with its weapon in hand and without: a Craft is its weapon's, so
+    /// none trims bare hands. The drink heals as every heal on a player does here (`heal_times`), so the page predicts
+    /// it by the trim the room sends.
     pub(crate) fn retrim(&mut self, player: PlayerId) {
         let healing = self.heal_times();
         if let Some(found) = self.players.get_mut(&player) {
+            let character = &found.character;
             found.trims = [Slot::Melee, Slot::Ranged].map(|drawn| {
-                let trim = trim_of(&found.character, drawn);
-                Trim { drink_heal: trim.drink_heal * healing, ..trim }
+                let traits = character.traits(drawn);
+                let forged = |id: &str| character.forged_drawn_trait(id, drawn);
+                let held = trim_by(traits.iter().copied(), forged);
+                let bare = trim_by(traits.iter().copied().filter(|id| !crate::power::crafted(id)), forged);
+                [held, bare].map(|trim| Trim { drink_heal: trim.drink_heal * healing, ..trim })
             });
             found.fighter = found.armed(found.fighter);
         }
@@ -252,8 +277,8 @@ impl Room {
     /// foe (a riposte, the stagger's own answer, aside, as combat counts it), Undertow on one below half its health,
     /// Exploit on a swing at an Exposed foe, Attuned on a blow in the worn Art's element, Thunderhead on a Charged foe,
     /// Vein Strike on an Exposed one, Shared Flame while its striker was Linked and From the Dark's crit while they
-    /// were Veiled, as the blow was struck or the shot loosed (`held`), and what an Atheric's own adds
-    /// (`struck_harder`) (`perk_on`: of the loadout the blow came from, never a spell's).
+    /// were Veiled, as the blow was struck or the shot loosed (`held`), what an Atheric's own adds (`struck_harder`)
+    /// and what a Craft does (`crafted`) (`perk_on`: of the loadout the blow came from, never a spell's).
     pub(crate) fn sharpened(&self, blow: Blow, defender: FighterId, held: &Loosed) -> Blow {
         let Some(foe) = self.fighter(defender) else { return blow };
         let Some(player) = self.players.get(&blow.striker).filter(|_| self.foes.contains_key(&defender)) else {
@@ -278,15 +303,13 @@ impl Room {
         let atheric = self.struck_harder(&blow, defender);
         let damage = blow.damage * trim.damage * staggered * low * attuned * exploited * thunderhead * shared_flame;
         let damage = damage * vein_strike * atheric;
-        Blow { damage, crit: blow.crit || from_the_dark, ..blow }
+        self.crafted(Blow { damage, crit: blow.crit || from_the_dark, ..blow }, defender, held)
     }
 
-    /// A player's shot by the ground it covered to its mark and the trim it was loosed with: Point Blank within 5 m,
-    /// Long Shot past 20.
+    /// A player's shot by the ground it covered to its mark and the trim it was loosed with: its weapon's drop-off by
+    /// its Range tier (`combat::tiers::drop_off`), Point Blank within 5 m, Long Shot past 20.
     pub(crate) fn at_range(blow: Blow, covered: f64, trim: &Trim) -> Blow {
-        if !matches!(blow.kind, BlowKind::Shot(_)) {
-            return blow;
-        }
+        let BlowKind::Shot(ranged) = blow.kind else { return blow };
         let range = if covered <= POINT_BLANK_M {
             trim.point_blank
         } else if covered >= LONG_SHOT_M {
@@ -294,17 +317,15 @@ impl Room {
         } else {
             1.0
         };
-        Blow { damage: blow.damage * range, ..blow }
+        Blow { damage: blow.damage * range * combat::tiers::drop_off(ranged, covered), ..blow }
     }
 
-    /// What a verdict sets off of a player's perks: a parry or a block gives the defender back stamina, a block with
+    /// What a verdict sets off of a player's perks: a parry or a block gives the defender back Grace, a block with
     /// Lattice Wall drawn, a perfect dodge in Resonance and a parry in Fracture Expose the foe who struck, a guard
-    /// broken in Shardburst Exposes every foe near the wearer, and a kill gives its striker stamina and may reload
-    /// their weapon at once.
+    /// felled in Shardburst Exposes every foe near the wearer, a blow that lands gives its striker Grace, and a kill
+    /// gives its striker Grace and may reload their weapon at once.
     pub(crate) fn perks_after(&mut self, striker: FighterId, defender: FighterId, verdict: &Verdict, killed: bool) {
-        let back = |fighter: &mut combat::Fighter, stamina: f64| {
-            fighter.stamina = (fighter.stamina + stamina).min(STAMINA);
-        };
+        let back = |fighter: &mut combat::Fighter, grace: f64| fighter.mend(grace);
         // Each Breach perk that goes off, by whether it is Forged.
         let (mut squall_step, mut exposes_striker, mut shardburst) = (false, None, None);
         let guarding = self.striking(defender);
@@ -314,11 +335,11 @@ impl Room {
             let worn = |id: &str| character.has_trait(id).then(|| character.forged_trait(id));
             match verdict {
                 Verdict::Parried => {
-                    back(&mut found.fighter, trim.parry_stamina);
+                    back(&mut found.fighter, trim.parry_grace);
                     exposes_striker = worn("fracture");
                 }
                 Verdict::Blocked { .. } => {
-                    back(&mut found.fighter, trim.block_stamina);
+                    back(&mut found.fighter, trim.block_grace);
                     exposes_striker = character
                         .has_drawn_trait("lattice_wall", guarding)
                         .then(|| character.forged_drawn_trait("lattice_wall", guarding));
@@ -353,14 +374,20 @@ impl Room {
                 self.give(foe, Status::Expose, None, Some(defender));
             }
         }
+        // A shot gives what the loadout it was loosed from gives, whatever is drawn as it lands.
+        let loosed = self.shot_loosed.map(|loosed| loosed.trim);
+        // A blow that harmed: one a shield held whole, or too far below its foe to touch it, mends nothing.
+        let landed = matches!(*verdict, Verdict::Hit { damage, .. } | Verdict::GuardBroken { damage } if damage > 0.0);
+        if landed && let Some(found) = self.players.get_mut(&striker) {
+            let trim = loosed.unwrap_or(found.fighter.trim);
+            back(&mut found.fighter, trim.hit_grace);
+        }
         if !killed {
             return;
         }
-        // A shot's kill gives what the loadout it was loosed from gives, whatever is drawn as it lands.
-        let loosed = self.shot_loosed.map(|loosed| loosed.trim);
         if let Some(found) = self.players.get_mut(&striker) {
             let trim = loosed.unwrap_or(found.fighter.trim);
-            back(&mut found.fighter, trim.kill_stamina);
+            back(&mut found.fighter, trim.kill_grace);
             if trim.kill_reload && matches!(found.fighter.action, Action::Reload { .. }) {
                 found.fighter.action = Action::Idle;
             }
@@ -413,6 +440,7 @@ impl Room {
         ]
         .map(|id| self.perk_on(blow, id));
         let forged = |id: &str| self.forged_on(blow, id);
+        let crafts = self.perk_on(blow, "flurry") || self.perk_on(blow, "crossing_blades");
         let apart = self.fighter(blow.striker).zip(self.fighter(defender)).map(|(striker, foe)| {
             crate::spells::distance(crate::spells::feet_of(striker), crate::spells::feet_of(foe))
         });
@@ -452,8 +480,10 @@ impl Room {
         let mut to_players = Vec::new();
         match blow.kind {
             BlowKind::Swing(_) => {
-                // Thousand Cuts and Gathering Storm count the same rows, the one's blows struck harder by their place.
-                let row = if rows || cuts || storm { found.counts.in_row(defender, landed, clock) } else { 0 };
+                // Thousand Cuts, Gathering Storm, Flurry and Crossing Blades count the same rows, by whose place
+                // Thousand Cuts, Flurry and Crossing Blades strike.
+                let row =
+                    if rows || cuts || storm || crafts { found.counts.rows.in_row(defender, landed, clock) } else { 0 };
                 if rows && row > 0 && row % ROW_EXPOSES == 0 {
                     given.push((Status::Expose, false));
                 }

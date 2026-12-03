@@ -18,9 +18,8 @@ const view: FighterView = {
   arms: 0,
   health: 40,
   healthMax: 50,
-  stamina: 100,
-  poise: 0,
-  poiseMax: 35,
+  grace: 100,
+  graceMax: 100,
   target: null,
   action: { kind: 'idle' },
 };

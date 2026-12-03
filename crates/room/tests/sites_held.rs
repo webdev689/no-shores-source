@@ -111,7 +111,9 @@ fn step(room: &mut Room, player: PlayerId, to: [f64; 2], foe: bool) {
     let attack = close.then_some(combat::Stroke::Down);
     let combat = combat::CombatInput { attack, ..combat::CombatInput::default() };
     let sequence = room.player(player).expect("the player").received + 1;
-    let input = Input { sequence, intent: Intent { controls, combat }, seen: room.clock(), ..Input::default() };
+    // The kitted sword drawn (combat's arms code 2): a player strikes only with a weapon in hand.
+    let input =
+        Input { sequence, intent: Intent { controls, combat }, seen: room.clock(), arms: 2, ..Input::default() };
     room.input(player, input).expect("in order");
     room.tick();
 }
@@ -156,6 +158,10 @@ fn a_player_walked_into_each_territory_and_along_each_run_of_saltmere_meets_the_
         let mut fresh = |room: &mut Room| {
             room.leave(player);
             player = room.join().expect("a player joins");
+            // Kitted with a sword, the prologue behind them, as a patrol's gate asks.
+            let mut kitted = gear::Character::kitted();
+            kitted.story.prologue = true;
+            assert!(room.restore_character(player, &kitted.to_json()), "kitted with a sword");
             player
         };
         for &site in territories {

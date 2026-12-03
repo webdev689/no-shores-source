@@ -25,7 +25,7 @@ import {
 } from './figureCull.ts';
 
 const VIEW_BYTES = 80;
-const CARD_BYTES = 64 + CARD_LOOK_FLOATS * 4;
+const CARD_BYTES = 80 + CARD_LOOK_FLOATS * 4;
 /** The cards the slots hold before they first grow. */
 const MOST_FIGURES_AT_FIRST = 64;
 /** A card lit by the sun, not by a light the page found. */
@@ -42,7 +42,8 @@ const CARD = /* wgsl */ `
 // 'right' holds the eye's world height in z and, in w, 1 where the figures stand on a city's ground, which is pulled.
 struct View { from_eye: mat4x4f, right: vec4f }
 @group(0) @binding(0) var<uniform> view: View;
-struct Card { feet: vec4f, size: vec4f, root: vec4f, status: vec4f, look: vec4f, tint: vec4f, light: vec4f }
+// 'aloft' holds in x how far over its ground the figure is drawn, metres.
+struct Card { feet: vec4f, size: vec4f, root: vec4f, status: vec4f, look: vec4f, tint: vec4f, light: vec4f, aloft: vec4f }
 @group(2) @binding(0) var<uniform> card: Card;
 @group(2) @binding(1) var picture: texture_2d<f32>;
 
@@ -163,7 +164,8 @@ struct Drawn { @location(0) colour: vec4f, @builtin(frag_depth) depth: f32 }
 
 // A figure's contact shade: a soft dark disc on the ground at its feet. Where the near shadow map holds the figure's
 // own shadow it stays under the feet; past it, it leans a little the way the sun throws shadows and stands in for
-// one, so a card still stands on the ground and not over it.
+// one, so a card still stands on the ground and not over it. Under a figure drawn aloft it lies on the ground beneath,
+// fainter for the height: half as dark 1.2 m up, as a Tempest holds its caster.
 const SHADE_SEGMENTS = 12u;
 struct Shade { @builtin(position) position: vec4f, @location(0) rim: f32, @location(1) darkness: f32 }
 
@@ -176,12 +178,13 @@ struct Shade { @builtin(position) position: vec4f, @location(0) rim: f32, @locat
   // The figure's own height, an embers card's pad (root.w, metres) left out.
   let lean = select(-key_toward().xy / key_toward().z * (card.size.y - card.root.w) * 0.25, vec2f(0.0), own);
   let radius = vec2f(0.45, 0.45) * rim * select(1.0, 0.75, own);
-  let offset = vec3f(card.feet.xy + lean * 0.5 * rim + vec2f(cos(angle), sin(angle)) * radius, card.feet.z + 0.03);
+  let ground = card.feet.z - card.aloft.x;
+  let offset = vec3f(card.feet.xy + lean * 0.5 * rim + vec2f(cos(angle), sin(angle)) * radius, ground + 0.03);
   var out: Shade;
   // On a city's ground, pulled as that ground is, so the shade shows over the slab it lies on.
   out.position = view.from_eye * vec4f(select(offset, pulled(offset, offset.z + view.right.z), view.right.w > 0.5), 1.0);
   out.rim = rim;
-  out.darkness = select(0.42, 0.3, own);
+  out.darkness = select(0.42, 0.3, own) / (1.0 + card.aloft.x / 1.2);
   return out;
 }
 
@@ -478,6 +481,7 @@ export class FigureView implements CardMaker {
       cardLookInto(values, start + 12, shownCard, time, !!smear);
       const [red, green, blue] = light ? light([x, y, z + LIT_AT_M]) : NO_LIGHT;
       putFour(values, start + 12 + CARD_LOOK_FLOATS, red, green, blue, light ? 1 : 0);
+      putFour(values, start + 16 + CARD_LOOK_FLOATS, shownCard.lift ?? 0, 0, 0, 0);
     }
     shown.groups.length = count;
     if (count > 0) queue.writeBuffer(slots.buffer, 0, slots.values, 0, count * floats);

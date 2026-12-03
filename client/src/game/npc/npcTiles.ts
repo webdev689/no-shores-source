@@ -150,7 +150,7 @@ export function wareTile(
   const pressed = ware.ask !== null || ware.opens !== undefined;
   const item: GearItem | null = ware.picture.kind === 'item' ? ware.picture.item : null;
   const rgb = rarityRgb(ware.rarity);
-  const hints: readonly Hint[] = ware.opens ? [['Click', 'Choose a fragment']] : pressed ? HOLD_HINT : [];
+  const hints: readonly Hint[] = ware.opens ? [['Click', 'Choose a core']] : pressed ? HOLD_HINT : [];
   let charged = 0;
   if (ware.opens) {
     if (ui.clicked(id)) open();
@@ -241,6 +241,8 @@ function artLine(art: NonNullable<Row['art']>, look: KeeperLook): Node {
     gap: 11,
     alignY: 'center',
     padding: [0, 0, 8, 0],
+    // On a phone's narrow body the bar's words go under the pips and bar.
+    wrap: true,
     children: [
       { ...svgNode(`npc pips ${art.level} ${look.glow}`, svg, 75, 15), label: `Level ${art.level} of 5` },
       meter(art.toNext, art.words, look.glow, look),

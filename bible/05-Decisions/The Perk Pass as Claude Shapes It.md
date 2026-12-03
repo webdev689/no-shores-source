@@ -21,7 +21,7 @@ them out is [[Gear]] and [[Ship Power]].
 
 | Choice | Chosen | Why |
 |---|---|---|
-| Its two perks | An **intrinsic**, always on while it is worn, shown at the head of its page; and **its own** node, bought in the column the Atheric already has, for 1,000 Aurem and 1 Essence | Destiny 1's exotics: an exotic perk that is the weapon, and a second one earned in its tree. The grid keeps its shape, so no kept item's nodes move |
+| Its two perks (replaced in part by [[Every Weapon Type Has a Craft, and an Atheric's Own Replaces It]]) | An **intrinsic**, always on while it is worn, shown at the head of its page; and **its own** node, bought in the column the Atheric already has, for 1,000 Aurem and 1 Essence | Destiny 1's exotics: an exotic perk that is the weapon, and a second one earned in its tree. The grid keeps its shape, so no kept item's nodes move |
 | What they do | Something a number cannot: lightning that leaps, a kill that bursts, a guard that bites back, a count that builds; never only a share more | The owner: "more like exotic weapons from destiny" |
 | Their element | An Atheric's leaps and bursts carry the perk's own element, whatever the weapon rolled | Lightning is Volt on any bow; whether named weapons keep an element of their own is still the owner's |
 | A kept Atheric | Follows its catalogue entry: a node bought moves with its perk where its column changed, else to the perk it merged into, else stays on the plain perk in its place, a reworked Atheric's own among them; one left only a perk that gives and takes, or a place another took, is given back | Destiny's reworked exotics changed every copy, and nobody bought them again. A node costs the same whatever its perk, so mostly nothing is given back; nor is a cost pressed on a player who never chose it |
@@ -39,9 +39,9 @@ Five reworked, five new: one or more for each family (blades, blunt, pairs, shie
 |---|---|---|---|---|
 | Gullwing | Bow | short, mithril | **Storm Gull**: an aimed shot that lands leaps as lightning to up to 3 more foes within 8 m of the last, each struck for half its harm in Volt | **Squall Line**: every foe a leap strikes is Charged |
 | The Drowned Oath | Sword | ebony | **Undertow**: blows on a foe below half its health strike 30% harder | **Pulled Under**: a kill drags the foes within 4 m of the slain under: each struck for a third of the blow, in Cosmic, and Exposed |
-| Lanternfall | Thunderlock | gilded | **Last Light**: a kill reloads it at once and gives back 25 stamina | **Lantern's Wake**: a kill bursts in Blaze: foes within 4 m of the slain take half the shot's harm |
-| The Last Bell | Warhammer | orcish | **Tolling**: a foe it staggers by poise stays staggered half again as long | **Knell**: a blow that staggers by poise rings out: foes within 5 m of the struck take a quarter of it, in Volt |
-| The Reefwall | Sword & Shield | adamantium, kite | **Coral Guard**: a blow it blocks gives back 15 stamina, and its striker takes a fifth of it back | **Riptide**: a riposte strikes 50% harder and Exposes its foe |
+| Lanternfall | Thunderlock (replaced in part by [[Grace as Claude Builds It]]) | gilded | **Last Light**: a kill reloads it at once and gives back 25 stamina | **Lantern's Wake**: a kill bursts in Blaze: foes within 4 m of the slain take half the shot's harm |
+| The Last Bell | Warhammer (replaced in part by [[Grace as Claude Builds It]]) | orcish | **Tolling**: a foe it staggers by poise stays staggered half again as long | **Knell**: a blow that staggers by poise rings out: foes within 5 m of the struck take a quarter of it, in Volt |
+| The Reefwall | Sword & Shield (replaced in part by [[Grace as Claude Builds It]]) | adamantium, kite | **Coral Guard**: a blow it blocks gives back 15 stamina, and its striker takes a fifth of it back | **Riptide**: a riposte strikes 50% harder and Exposes its foe |
 | Saltfang | Double Daggers | daedric | **Thousand Cuts**: each swing in a row landed on one foe strikes 10% harder than the last, to 50%; the row ends as Exposing Strikes' does | **Bleed the Tide**: a kill gives Haste for 4 s |
 | Widow's Walk | Crossbow | mithril | **Vigil**: a shot at a foe past 20 m is a crit | **Long Wait**: a kill gives Veiled for 3 s |
 | Brass Chorus | Double Pistolet | gilded | **Call and Answer**: every second shot that lands strikes 40% harder | **Encore**: a kill gives back two shots |
@@ -73,7 +73,7 @@ came from, a bite as a flash on its striker.
 | Snare | Slows ships of another flag within 30 m of its centre; the strongest Snare counts, never two | Balls strike only another flag; a Snare is a ship's reach |
 | Squall and Web | Squall counts every ball that strikes it; Web only a ball in the rigging, each new one starting its 6 s again | What each Atheric is made of |
 | A blow that does nothing | Sets off no leap, burst or bite: one on a foe four or more levels above its player, or an arrow on a foe slain this tick | A chain is a share of its blow |
-| A punch with a ranged Atheric drawn | Sets off none of its perks | Its perks are its shots' |
+| A punch with a ranged Atheric drawn (replaced in part by [[A Player Cannot Attack Without a Weapon]]) | Sets off none of its perks | Its perks are its shots' |
 | Conduit's cut | Tells the page as a Tenet comes ready, not at every blow | The gear message carries every item |
 | Snare | Slows a ship at its oars too | A ship rowing is no freer of the web |
 | On the item page | Both an Atheric's perks under "Atheric", its own dimmed until chosen; a trade-off's cost on its own line in the colour of a loss; its intrinsic first on its card | Destiny's exotic pages show both perks; a cost should read as a cost |
@@ -101,12 +101,12 @@ Destiny 1's rolls traded one strength for another; these are offered among their
 
 | Perk | Column | Fits | Gives | Takes |
 |---|---|---|---|---|
-| Heavy Head | Handling | Melee | Blows strike 12% harder | A swing costs 20% more stamina |
-| Feather Edge | Handling | Melee | A swing costs 25% less stamina | Blows fill poise 15% less |
+| Heavy Head | Handling (replaced in part by [[Grace as Claude Builds It]] and [[Perks Roll From a Shared Pool and From Shield, One-handed and Two-handed Pools]]) | Melee | Blows strike 12% harder | A swing costs 20% more stamina |
+| Feather Edge | Handling (replaced in part by [[Grace as Claude Builds It]]) | Melee | A swing costs 25% less stamina | Blows fill poise 15% less |
 | Overdrawn | Handling | Ranged | An aimed shot strikes 20% harder | Reloads 20% slower |
-| Hair Trigger | Handling | Ranged | Reloads 25% faster | An aimed shot strikes 10% softer |
-| Reckless | Finish | Any weapon | Blows and shots strike 10% harder | While drawn, blows fill your poise 20% more |
-| Guarded | Finish | Any weapon | While drawn, blows fill your poise 20% less | Blows and shots strike 5% softer |
+| Hair Trigger | Handling (replaced in part by [[Perks Roll From a Shared Pool and From Shield, One-handed and Two-handed Pools]]) | Ranged | Reloads 25% faster | An aimed shot strikes 10% softer |
+| Reckless | Finish (replaced in part by [[Grace as Claude Builds It]]) | Any weapon | Blows and shots strike 10% harder | While drawn, blows fill your poise 20% more |
+| Guarded | Finish (replaced in part by [[Grace as Claude Builds It]]) | Any weapon | While drawn, blows fill your poise 20% less | Blows and shots strike 5% softer |
 | Heavy Charge | Handling | Guns | Balls hole a hull 15% more | Guns reload 8% slower |
 | Hot Guns | Handling | Guns | Guns reload 18% faster | Broadsides scatter 12% more |
 | Run Out | Perk | Guns | Guns reload 12% faster | Balls cut down 10% more of your men |
@@ -161,3 +161,10 @@ axe) and the laced boots, a garment.
 | Named armour | Tithebreaker dwarven; Saltwind mithril; Crown of the Drowned daedric; Wreckhide orcish; Tidecaller's Grips ebony; Driftwalkers adamantium | The same |
 | The factions | Their own sets and metals, as before ([[Factions]]) | Unchanged |
 | The weapons drawn large | Every make the looks reach, in every metal: each bow long and short, each shield kind plain or in a metal, the orcish short sword, each gun plain and gilded: 145 pictures | The weapon rows and gear screens show every look in fine detail, as [[Weapons Are Forged Large for the Weapon Rows and Gear Screens]] has them |
+
+Replaced in part by [[Every Weapon Type Has a Craft, and an Atheric's Own Replaces It]]: an Atheric weapon's intrinsic,
+as each is named in the table above, is now its Craft, which stands in place of its weapon type's; an Atheric module
+keeps its intrinsic.
+
+Replaced in part by [[A Player Cannot Attack Without a Weapon]]: a player throws no punch, with a ranged weapon drawn
+or none.

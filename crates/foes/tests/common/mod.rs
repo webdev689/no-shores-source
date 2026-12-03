@@ -194,8 +194,8 @@ impl Room {
             };
             let (mut next, intent) = think(id, &brain, &mut self.board, &world);
             let calls = next.take_calls();
-            if calls.refill_poise {
-                self.set(id, |fighter| fighter.poise = 0.0);
+            if calls.refill_grace {
+                self.set(id, |fighter| fighter.grace = fighter.grace_max);
             }
             if let Some(call) = calls.crew {
                 self.crew_calls.push((tick, id, call));
@@ -316,7 +316,7 @@ impl Room {
             }
             Happening::Struck(attack) => {
                 let striker = self.fighter(by);
-                for defender in struck(by, &striker, &attack, &self.fighters, &self.blocks, &movement::Flat) {
+                for defender in struck((by, &striker), &attack, 0.0, &self.fighters, &self.blocks, &movement::Flat) {
                     let blow = swing_blow(by, &self.fighter(by), &attack, defender);
                     let verdict = self.judged(by, defender, &blow);
                     self.tell(by, Seen::Landed { on: defender, verdict });

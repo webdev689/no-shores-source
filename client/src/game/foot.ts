@@ -5,9 +5,10 @@ import { litMarksSeen, marksHidden, marksSeen } from '../combat/marksOver.ts';
 import { FightEffects, quietEdges } from '../combat/fightEffects.ts';
 import { Fighting } from '../combat/fighting.ts';
 import { FoeFigures } from '../combat/foeFigures.ts';
+import { liftOf } from '../combat/hover.ts';
 import { PlayerFight } from '../combat/playerFight.ts';
 import type { Vector } from '../combat/swingArcs.ts';
-import { figureMuzzle, screenMuzzle } from '../combat/tracers.ts';
+import { figureMuzzle, screenFists, screenMuzzle } from '../combat/tracers.ts';
 import { WorldSounds } from '../combat/worldSounds.ts';
 import type { Difficulty } from '../heldmap/heldMap.ts';
 import { DROPPED, type GearState } from '../network/gearMessages.ts';
@@ -33,7 +34,7 @@ import { FallWatch } from './fallWatch.ts';
 import { armsOf, type Use, gearInRoom, questRings, shownDrops, tellPrologue } from './footGear.ts';
 import { footHold } from './gatherHold.ts';
 import { FootHorses } from './footHorses.ts';
-import { FootFinds, findUse } from './finds.ts';
+import { FootFinds } from './finds.ts';
 import { glassOver, markedHere } from './overheadMarks.ts';
 import { seenCourse, standOnGrid } from './footGround.ts';
 import { ACCOUNT_CHANGED, GUILD_CHANGED, type GearHere } from './gearScreen.ts';
@@ -42,12 +43,14 @@ import { type Standing, standingOf } from './hudLaw.ts';
 import { PlazaLife, countersOf, floorOver } from './plazaLife.ts';
 import { PublicView } from './publicView.ts';
 import { WalkView } from './widowsWalk.ts';
-import { hearRoom, type InDungeon, roomNameAt, unheard, useOnFoot } from './footTrips.ts';
-import { type Fallen, fallenMarks, fallenOf, reviveHere } from './footRevive.ts';
+import { hearRoom, type InDungeon, roomNameAt, unheard } from './footTrips.ts';
+import { type Fallen, fallenMarks, fallenOf } from './footRevive.ts';
+import { useHere } from './footUse.ts';
 import { cameraFelt } from './dungeonCanvas.ts';
 import { worldOutput } from './uiSounds.ts';
 import type { UsePrompt } from './usePrompt.ts';
-import { type Dressed, dressInGear, figureWhere, figuresEye, otherCards, ownCard, strikersOf } from './footFigures.ts';
+import { type Dressed, dressInGear, fightShown, figureWhere, figuresEye, otherCards } from './footFigures.ts';
+import { ownCard, strikersOf } from './footFigures.ts';
 import type { FootAsk, FootContext, FootFight, FootFrame, Heard, Held, Opened, Uses } from './footPlace.ts';
 import { closedIfThrown } from './footPlace.ts';
 import { type OutpostHere, outpostAt } from './guild/outpostHere.ts';
@@ -60,6 +63,7 @@ import { judgeReachBy, reaches } from './reach.ts';
 export type { AtEntrance, FootContext, FootFight, FootFrame, Uses } from './footPlace.ts';
 import type { NodeInfo } from './worldData.ts';
 import { mapMarksOf } from './mapMarks.ts';
+import { LOW_HEALTH } from '../combat/lowHealth.ts';
 
 /**
  * The player on foot in one node: standing on its real ground, among its city's walls, inside its section, fighting
@@ -107,6 +111,8 @@ export class Foot {
   private readonly feel: AttackFeel;
   private readonly drops = shownDrops(() => this.context);
   private readonly sounds = new WorldSounds(worldOutput);
+  /** On a struck ship's deck in a sea fight (`deckFight.ts`), whose hull warns of harm, not low health's screen. */
+  atSea = false;
   /** The player's fall in a social space, once the room says they fell: the held shot, the tumble, its sounds. */
   private readonly falling = new FallWatch();
   private readonly arrivals = new Arrivals();
@@ -123,7 +129,7 @@ export class Foot {
   readonly outpost: OutpostHere | null;
   readonly folk: Placed[];
   private readonly prompt: UsePrompt;
-  private using: Use | null = null;
+  using: Use | null = null;
   /** The player's own figure as last drawn; null while it is not. */
   ownFigure: CardAt | null = null;
   /** The zone's public events as the page plays them. */
@@ -311,8 +317,13 @@ export class Foot {
     dressInGear(walker, forge, this.held.gear, this.dressed, bearer !== null);
     this.prologueTold = tellPrologue(this.held.gear, this.prologueTold, this.gear);
     this.plaza?.frame(WORLD_CLOCK.seconds(), this.gear?.gear ?? null);
-    const near = [...foes.placed.values(), ...this.otherPlayers.placed.values()];
-    const bodies = near.map((placed) => [placed.x, placed.y, placed.z] as const);
+    // A shot meets another player a Tempest holds aloft where their figure hangs.
+    const bodies = [
+      ...[...foes.placed.values()].map((placed) => [placed.x, placed.y, placed.z] as const),
+      ...[...this.otherPlayers.placed].map(
+        ([id, placed]) => [placed.x, placed.y, placed.z + liftOf(fight, id)] as const,
+      ),
+    ];
     const { feel } = this;
     // The tumble starts the way the figure was last drawn facing (the aim, while aiming).
     walker.fall = this.falling.figure(fight.standing, walker.player.body, walker.you.facing);
@@ -348,7 +359,7 @@ export class Foot {
     const firstPerson = walker.inFirstPerson;
     // The crosshair shows while a ranged weapon aims, and whenever the Ranged loadout is drawn in first person (a bow's
     // draw rings it); while it shows, the kick moves the view but never turns it, so it stays where shots land.
-    const sights = shown.aiming || (shown.rangedDrawn && firstPerson);
+    const sights = shown.aiming || shown.animaSights || (shown.rangedDrawn && firstPerson);
     const kicked = pushedIn(feel.camera(aimed(), fight.player, fight.own, firstPerson, sights), effects.anima.push);
     const { x: fallX, y: fallY, z: fallZ } = walker.player.body;
     const orbit = shotOfOrbit(kicked, WALK_LENS, cameraGround, CAMERA_CLEARANCE_M);
@@ -425,10 +436,17 @@ export class Foot {
       origin: shot.eye,
       groundAt,
       sea,
-      drawn: { foes: foes.placed, others: this.otherPlayers.placed },
+      drawn: { foes: foes.placed, others, figures: drawnAt, right, points: (body) => forge.points.ofBody(body) },
+      clock,
       more: dropped.marks,
       riders: [{ id: fight.player, feet, facing, mounted, boosting }, ...ridersOf(others, fight.others)],
+      ownHands: screenFists(kicked, aspect, walker.fists),
+      firstPerson: firstPerson && !cutscene,
     });
+    const told = (this.standing.kind === 'dead' && this.standing.told) || this.fell !== null;
+    const nameOf = (id: number) => foes.marked(fight).find((foe) => foe.id === id)?.name;
+    const ownHurt = { player: fight.player, own: fight.own, nameOf, events, told, quiet: paused, feet, seconds };
+    const hurt = LOW_HEALTH.frame({ ...ownHurt, atSea: this.atSea });
     this.sounds.frame({
       seconds,
       quiet: paused,
@@ -438,21 +456,13 @@ export class Foot {
       shots: effects.shotsHeard,
       eye: ear,
       yaw: shot.yaw,
-      walker: {
-        feet: [body.x, body.y, body.z],
-        walked: walker.walked,
-        drawn: walker.you.dress.outfit.drawn,
-        mounted,
-        boosting,
-        look: effects.ownLook,
-        pulled: shown.pulled,
-      },
+      walker: walker.heard(effects.ownLook, shown.pulled),
       others: this.otherPlayers.placed,
       foes: foes.placed,
       ground: { blocks: this.boxes, groundAt, sea },
       landed: dropped.landed,
       boxesTaken: gearHeard?.boxesTaken ?? null,
-      heard: [...shownPublic.sounds, ...found.sounds],
+      heard: [...shownPublic.sounds, ...found.sounds, ...hurt],
       riders,
     });
     const playerFall = { id: fight.player, feet, tumbling: !!walker.fall?.tumbling };
@@ -467,52 +477,23 @@ export class Foot {
     // E does nothing while a menu or the held map is up, or the player lies dead, past the edge or felled by a foe.
     const able = !still && !this.fallen;
     const gear = this.gear;
-    const { x, y } = walker.player.body;
-    const here = {
-      dungeon: this.dungeon,
-      portalOpen: this.held.cache?.open ?? false,
-      hollow: this.held.hollow,
-      patrol: this.node,
-      entrances: this.held.entrances,
-      module: this.module,
-      feet: walker.player.body.z,
-    };
-    const placeUse = this.outpost
-      ? this.outpost.uses(x, y, (asked) => fight.askGear(asked), walker.player.facing, controls.held('use'))
-      : (uses?.(x, y, (asked) => fight.askGear(asked), here.feet) ?? null);
-    const counters = countersOf(this.node);
-    // A fallen ally beside the player first (as Destiny's revive) but a Breach's counting Lodestone; a chest; a find.
-    const urgent = this.publicView.urgent(feet, (asked) => fight.askGear(asked));
-    const [own, may] = [[x, y, walker.player.body.z] as const, this.publicView.mayRevive];
-    const revive = reviveHere(fight, this.held, own, able && !urgent, controls, this.nameOf, may);
-    const find = findUse(own, gearHeard, (asked) => fight.askGear(asked));
-    const chest = this.publicView.use(chests, feet, (asked) => fight.askGear(asked), clock);
-    const first = urgent ?? revive.use ?? chest ?? find;
-    const afoot = useOnFoot(x, y, placeUse, counters, gear, here, trips, speak) ?? this.horses.use;
-    this.using = able ? (first ?? afoot) : null;
+    const { outpost, node, publicView, context, dungeon, module } = this;
+    const place = { node, held: this.held, dungeon, module, outpost, uses, publicView, nameOf: this.nameOf, context };
+    const now = { able, body: walker.player.body, feet, facing, controls, fight, clock, gear, gearHeard, chests };
+    const chosen = useHere({ ...place, horse: this.horses.use }, now);
+    this.using = chosen.using;
     // Use let go, as bound (a key, the pad's button, or the page's focus lost): a gather under way is let go of.
     if (!controls.held('use')) this.hold.release();
     const gathered = this.using?.held ?? this.hold.share(clock, able && !mounted, gearHeard);
-    const using = this.using;
-    this.prompt.show(using?.words ?? null, revive.share ?? gathered, using?.idle === true, using?.under ?? null);
+    this.prompt.showUse(this.using, chosen.revive ?? gathered);
     const held = gear?.gear;
     // The room leaves an Ammo box lying while the ammunition is full, whether a Ranged weapon is worn or not.
     const full = (held?.ammoShare ?? 1) >= 1;
     const fought: FootFight = {
-      own: ownView,
-      foes: foes.marked(fight),
-      where,
-      events,
-      blocks: this.boxes,
-      player: fight.player,
-      firstPerson,
-      pressed: shown.pressed,
-      parryOpen: fight.parryOpen,
-      parryWindow: fight.parryWindow,
-      abilities: fight.abilities,
+      ...fightShown(fight, foes, where, events, this.boxes, firstPerson),
       rider: walker.player.mounted ? walker.player.body : null,
       // The shots left stand beside the crosshair, wherever it shows; the Lodestone's bearer holds no weapon.
-      ammo: sights && !bearer ? (ownView?.ammo ?? null) : null,
+      ammo: sights && !bearer && !shown.animaSights ? (ownView?.ammo ?? null) : null,
       ammoMost: held?.ammoMost ?? null,
       ammoFull:
         !!ownView &&
@@ -520,7 +501,7 @@ export class Foot {
           reaches([ownView.x, ownView.y, ownView.z], rest),
         ),
       asksToRespawn: true, // every room on foot waits for the ask, its own death screen telling of it
-      crosshair: bearer ? null : crosshairOf(shown.reticle, sights, ownView, fight.reach),
+      crosshair: bearer ? null : crosshairOf(shown.reticle, sights, ownView, fight.reach, fight),
       arms: armsOf(this.gear?.gear ?? null, walker),
       public: shownPublic.shown,
     };
@@ -546,7 +527,8 @@ export class Foot {
 
   /** The player's own fall in the fight, as the death screen tells it; null while they stand (`footRevive.ts`). */
   get fell(): Fallen | null {
-    return fallenOf(this.fight.own, this.fight.player, this.held, this.nameOf, this.publicView.fall);
+    const fell = fallenOf(this.fight.own, this.fight.player, this.held, this.nameOf, this.publicView.fall);
+    return fell && { ...fell, cause: LOW_HEALTH.cause };
   }
 
   /** Another player's name, as their plate says it ('' for a guest). */
@@ -567,6 +549,7 @@ export class Foot {
     this.link.close?.();
     this.otherPlayers.clear();
     this.foes.forget(this.context.forge);
+    this.horses.leave(this.context.forge);
     this.arrivals.clear();
     this.plaza?.close();
     this.outpost?.stop();

@@ -24,14 +24,14 @@ fn every_type_spawns_at_each_of_its_ranks_on_its_factions_side_with_its_numbers_
         let role = foes::roles::numbers(foe.role);
         assert!(!foe.ranks.is_empty(), "{}", foe.name);
         for &rank in foe.ranks {
-            let (_, health, poise, might, defence) = *scales.iter().find(|scale| scale.0 == rank).unwrap();
+            let (_, health, grace, might, defence) = *scales.iter().find(|scale| scale.0 == rank).unwrap();
             let (fighter, brain) = spawn(foe, rank, 3.0, -4.0, 1.0);
             let numbers = brain.numbers();
             assert_eq!(fighter.side, Side::from_number(foe.faction), "{}", foe.name);
             assert_eq!(fighter.ally, foe.faction == 0, "{}", foe.name);
             assert_eq!((brain.foe_type.number, brain.rank, brain.phase()), (foe.number, rank, 1));
             assert!((fighter.health_max - role.health * health).abs() < CLOSE, "{} {rank:?}", foe.name);
-            assert!((fighter.poise_max - role.poise * poise).abs() < CLOSE, "{} {rank:?}", foe.name);
+            assert!((fighter.grace_max - role.grace * grace).abs() < CLOSE, "{} {rank:?}", foe.name);
             assert!(
                 (fighter.might - role.might * might).abs() < CLOSE && (brain.might() - fighter.might).abs() < CLOSE
             );
@@ -54,13 +54,13 @@ fn spot_checks_of_the_ranks_multipliers_and_caps() {
     let numbers = |number: u8, rank: Rank| foe_type(number).unwrap().numbers(rank, 1);
     // The crew's swordsman as a Minor: lighter, slower to answer, half as sure.
     let minor = numbers(14, Rank::Minor);
-    assert!((minor.health - 42.0).abs() < CLOSE && (minor.poise - 24.5).abs() < CLOSE);
+    assert!((minor.health - 42.0).abs() < CLOSE && (minor.grace - 24.5).abs() < CLOSE);
     assert!((minor.might - 0.9).abs() < CLOSE && minor.reaction == 20);
     assert!((minor.parry - 0.075).abs() < CLOSE && (minor.block - 0.175).abs() < CLOSE);
     assert!((minor.dodge - 0.05).abs() < CLOSE && !minor.elite && !minor.feints);
     // The crew's captain as an Elite: its shares, 0.55 together, a quarter more; its reaction floored.
     let elite = numbers(17, Rank::Elite);
-    assert!((elite.health - 352.0).abs() < CLOSE && (elite.poise - 96.0).abs() < CLOSE);
+    assert!((elite.health - 352.0).abs() < CLOSE && (elite.grace - 96.0).abs() < CLOSE);
     assert!((elite.might - 1.38).abs() < CLOSE && elite.reaction == 13);
     assert!((elite.parry - 0.2 * 1.25).abs() < CLOSE);
     assert!((elite.parry + elite.block + elite.dodge - 0.55 * 1.25).abs() < CLOSE && elite.elite && !elite.feints);
@@ -144,7 +144,7 @@ fn thule_fights_in_the_phases_he_always_had_and_corvane_in_his_own() {
     assert_eq!(CORVANE.map(|phase| phase.calls), [None, Some(crossbowmen), Some(collectors)]);
     let (fighter, brain) = spawn(corvane, Rank::Boss, 0.0, 0.0, 0.0);
     assert_eq!((fighter.arms.melee, fighter.arms.off_hand), (WeaponClass::Flail, OffHand::Shield));
-    assert!((fighter.health_max - 1120.0).abs() < CLOSE && (fighter.poise_max - 210.0).abs() < CLOSE);
+    assert!((fighter.health_max - 1120.0).abs() < CLOSE && (fighter.grace_max - 210.0).abs() < CLOSE);
     assert_eq!((brain.numbers().phases, foe_type(17).unwrap().numbers(Rank::Miniboss, 1).phases), (3, 2));
     // Bailiff Hask, under the Downs, fights in Corvane's three phases and calls, with a mace and a kite shield.
     let hask = foe_type(BAILIFF).unwrap();

@@ -5,6 +5,7 @@ import type { Block } from '../rules/movementRules.ts';
 import { blowLook, feltNow } from './cues.ts';
 import type { Fighting } from './fighting.ts';
 import { Flashes } from './flashes.ts';
+import { liftOf } from './hover.ts';
 import { type Boosting, HoofDust } from './hoofDust.ts';
 import { layBreakDust } from './breakDust.ts';
 import { foeGlints } from './glints.ts';
@@ -17,7 +18,9 @@ import { MARK_FLOATS, type TelegraphMark, marksMesh } from './marks.ts';
 import { Sparks } from './sparks.ts';
 import { type AnimaScreen, QUIET, showAnimaEdge } from './animaMoment.ts';
 import { type HealScreen, QUIET_HEAL, showHealEdge } from './healLight.ts';
+import { LOW_HEALTH } from './lowHealth.ts';
 import { type Drawn, SpellLooks, castLookOf } from './spellLooks.ts';
+import { NEAR_SMALL_M } from './spellPlaces.ts';
 import { IMPACT_SPARKS, type Struck, Tracers, othersArrows } from './tracers.ts';
 import { type GroundAt, shotBodies } from '../player/crosshair.ts';
 
@@ -42,6 +45,8 @@ export class FightEffects {
   private readonly hooves = new HoofDust();
   /** The seconds the effects have run, which a Volt tracer jumps by. */
   private clock = 0;
+  /** The player's own eye as the last frame laid its marks through it, in first person; none in third. */
+  private ownEye: Point | null = null;
   /** The marks beyond the fight's own laid each frame, kept from frame to frame so none is made afresh. */
   private readonly more: number[] = [];
   /** Every mark as last laid, measured from its origin, grown to the most yet: what `marks` hands back. */
@@ -65,9 +70,10 @@ export class FightEffects {
     this.foreseen = fight.takeForeseen();
     this.clock += seconds;
     this.sparks.update(seconds);
+    // A player a Tempest holds aloft is struck where their figure is drawn, up there.
     const where = (id: number) => {
       const fighter = id === fight.player ? fight.own : (fight.foes.get(id)?.view ?? fight.others.get(id)?.body);
-      return fighter ? ([fighter.x, fighter.y, fighter.z] as const) : null;
+      return fighter ? ([fighter.x, fighter.y, fighter.z + liftOf(fight, id)] as const) : null;
     };
     const spellLook = (caster: number) => castLookOf(fight, caster);
     const healthMax = fight.own?.healthMax ?? 0;
@@ -82,7 +88,11 @@ export class FightEffects {
       [...fight.foes.values()].flatMap(({ id: other, view, arrival }) =>
         other !== id && !arrival && view.action.kind !== 'dead' ? [[view.x, view.y, view.z] as const] : [],
       );
-    this.kills.update(events, seconds, { where, lookOf, foesBut, ...(dissolve ? { dissolve } : {}) });
+    // Through the player's own eyes a kill near them pops in small stars.
+    const eye = this.ownEye;
+    const nearEye = (place: Point) =>
+      eye !== null && Math.hypot(place[0] - eye[0], place[1] - eye[1], place[2] - eye[2]) < NEAR_SMALL_M;
+    this.kills.update(events, seconds, { where, lookOf, foesBut, nearEye, ...(dissolve ? { dissolve } : {}) });
     return events;
   }
 
@@ -107,9 +117,9 @@ export class FightEffects {
    * else's arrows, the sparks and the tracers. The player's own shots leave the weapon at `muzzleOf`'s point; the
    * tracers run on by `seconds` (none while the fight waits), a shot stopped by `blocks`, the ground, the sea (unless
    * `sea` says the place has none) or one of `bodies` (their feet) throwing sparks where it comes to rest; Dusk
-   * Daggers' ring while it is aimed; and every spell in the room, with the statuses that show on the world, laid at the
-   * figures where `drawn` has them; and where blows land and kills fall; and the dust each of the `riders`' horses
-   * throws as it boosts. The marks are handed back in the effects' own array, good until the next frame's.
+   * Daggers' ring while it is aimed; and every spell in the room laid at the figures where `drawn` has them (through
+   * the player's own eyes, `firstPerson`, from the fists at `ownHands`), aloft by the page's `clock`; where blows land
+   * and kills fall; and the dust each of the `riders`' horses throws. The marks are the effects' own, good a frame.
    */
   marks(
     fight: Fighting,
@@ -125,6 +135,9 @@ export class FightEffects {
       readonly more?: readonly number[];
       readonly drawn?: Drawn;
       readonly riders?: readonly Boosting[];
+      readonly ownHands?: readonly [Point | null, Point | null] | null;
+      readonly firstPerson?: boolean;
+      readonly clock?: number;
     },
   ): Float32Array {
     // A companion's telegraphed blows threaten no player: only foes' are marked.
@@ -150,7 +163,9 @@ export class FightEffects {
     const traced = this.tracers.mesh(eye, fight.shots, fight.player, look, this.clock, latticeOf);
     const arrows = othersArrows(fight.shots, fight.player, latticeOf);
     const ring = fight.aimRing ? aimRingMesh(fight.aimRing) : [];
-    const spells = this.spellLooks.marks(fight, eye, seconds, this.clock, drawn);
+    const ownView = { hands: where.ownHands ?? null, firstPerson: where.firstPerson ?? false, groundAt };
+    this.ownEye = ownView.firstPerson ? eye : null;
+    const spells = this.spellLooks.marks(fight, eye, seconds, where.clock ?? this.clock, drawn, ownView);
     const glints = foeGlints(fight.foes.values(), eye);
     // Written over from the front and cut to its count: emptied, a list lets its room go and grows again each frame.
     const laid = this.more;
@@ -173,8 +188,9 @@ export class FightEffects {
   }
 }
 
-/** Takes both edges off the player's screen: the fight is left. */
+/** Takes both edges, and low health, off the player's screen: the fight is left. */
 export function quietEdges(): void {
   showAnimaEdge(QUIET);
   showHealEdge(QUIET_HEAL);
+  LOW_HEALTH.quiet();
 }

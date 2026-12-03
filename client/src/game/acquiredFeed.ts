@@ -5,6 +5,9 @@
 // Vestige opened shows what it gave as soon as the room answers, and each batch chimes for its rarest gain; at sea,
 // what is gathered there is told it (`tell`).
 
+import { feedOf } from '../player/phoneLayout.ts';
+import { cardWords, noticeCard } from './noticeCard.ts';
+import { PHONE } from '../player/phone.ts';
 import { sealEmblem, titleOf } from '../plus/titles.ts';
 import { edged } from '../combat/barDraw.ts';
 import type { GearState } from '../network/gearMessages.ts';
@@ -48,6 +51,10 @@ const LINES_MOST = 5;
 /** How long after a room first gives the player's gear its changes are not gains: a room holds a starting character
  *  until the player's own is claimed, a claim waiting on another room for up to some seconds. */
 const SETTLE_MS = 10_000;
+/** A short line's words over the world: on a phone ringed by a halo, as the other words over the world are. */
+const lineEdge = (): 'halo' | 'shadow' => (PHONE.on ? 'halo' : 'shadow');
+/** A slide in from the side the feed stands on: the right, or on a phone laid for the left hand, the left. */
+const fromSide = (slide: number): number => (PHONE.on && PHONE.left ? -slide : slide);
 /** A row's picture box and its well, in pixels; a bounty's poster at its 24 cells, a quest's banner at its 16 by 24. */
 const ICON_PX = 36;
 const WELL_PX = 44;
@@ -55,6 +62,9 @@ const POSTER_PX = 24;
 const BANNER_PX: readonly [number, number] = [16, 24];
 /** A short line's icon, in pixels: an emblem's small sign whole. */
 const LINE_ICON_PX = 24;
+/** A phone's feed card's height at most, a line's and an item's alike, and the gap between two, CSS px. */
+const CARD_TALL = 40;
+const CARD_GAP = 8;
 
 /** A row shown: its gain, its count so far, when it came, when its count last grew, and when it leaves. */
 interface Row {
@@ -156,6 +166,9 @@ export class AcquiredFeed {
     this.rows = this.rows.filter((row) => now - row.leaves < LEAVE_MS);
     if (this.rows.length === 0) return null;
     const still = motionReduced();
+    // A phone's stands over its weapons upright, beside its arc sideways (`feedOf`), each on the notices' one card.
+    const phone = PHONE.on && !low ? feedOf(view.width, view.height) : null;
+    if (phone) return this.phoneNode(phone, sizes, now, still);
     return {
       direction: 'column',
       alignX: 'end',
@@ -175,6 +188,54 @@ export class AcquiredFeed {
     };
   }
 
+  /** A phone's feed where `place` (`feedOf`) has it: the newest that fit its room, each on the notices' one card (its
+   *  icon at its left, its count and its word, or its name in its rarity's colour), fading in and out; it lets the
+   *  fingers through, a tap there swinging as on the world. */
+  private phoneNode(place: ReturnType<typeof feedOf>, sizes: Sizes, now: number, still: boolean): Node {
+    const fits = Math.max(1, Math.floor((place.room + CARD_GAP) / (CARD_TALL + CARD_GAP)));
+    const rows = [...this.rows.filter((row) => row.gain.compact), ...this.rows.filter((row) => !row.gain.compact)];
+    return {
+      id: 'hud:feed',
+      direction: 'column',
+      alignX: place.left ? 'start' : 'end',
+      gap: CARD_GAP,
+      through: true,
+      float: {
+        to: 'screen',
+        anchor: [place.left ? 0 : 1, 1],
+        at: [place.left ? 0 : 1, 1],
+        x: place.left ? place.right : -place.right,
+        y: -place.foot,
+        z: 30,
+      },
+      children: rows.slice(-fits).map((row, index) => {
+        const { fade } = this.motion(row, now, still);
+        const rarity = row.gain.rarity;
+        const count = row.total > 1 || !row.gain.item ? `+${row.total.toLocaleString()}` : '';
+        const said = row.gain.compact
+          ? [cardWords(`+${row.total.toLocaleString()}${row.gain.word === null ? '' : ` ${row.gain.word}`}`)]
+          : [
+              cardWords(row.gain.name, rarity !== null ? (RARITIES[rarity]?.colour ?? INK.word) : INK.word),
+              count !== '' && row.gain.pips === undefined && cardWords(count, INK.brassLit),
+            ];
+        const mark: Node = {
+          width: LINE_ICON_PX,
+          height: LINE_ICON_PX,
+          alignX: 'center',
+          alignY: 'center',
+          children: [this.iconOf(row.gain, sizes, LINE_ICON_PX)],
+        };
+        return noticeCard(
+          `hud:feed:${index}`,
+          mark,
+          said.filter((each) => !!each),
+          fade,
+          place.most,
+        );
+      }),
+    };
+  }
+
   /** How far a row has come in and gone, as its slide across and its fade. */
   private motion(row: Row, now: number, still: boolean): { slide: number; fade: number } {
     const coming = Math.min(1, (now - row.since) / ENTER_MS);
@@ -191,10 +252,10 @@ export class AcquiredFeed {
       alignY: 'center',
       padding: [0, 6, 0, 0],
       opacity: fade,
-      offset: [slide, !still && now - row.bumped < ENTER_MS ? -1 : 0],
+      offset: [fromSide(slide), !still && now - row.bumped < ENTER_MS ? -1 : 0],
       children: [
-        words(`+${row.total.toLocaleString()}`, sizes.name, INK.word, { edge: 'shadow' }),
-        row.gain.word !== null && words(row.gain.word, sizes.name, INK.brassLit, { edge: 'shadow' }),
+        words(`+${row.total.toLocaleString()}`, sizes.name, INK.word, { edge: lineEdge() }),
+        row.gain.word !== null && words(row.gain.word, sizes.name, INK.brassLit, { edge: lineEdge() }),
         {
           width: LINE_ICON_PX,
           height: LINE_ICON_PX,
@@ -219,7 +280,7 @@ export class AcquiredFeed {
       alignY: 'center',
       padding: [4, 14, 4, 4],
       opacity: fade,
-      offset: [slide, 0],
+      offset: [fromSide(slide), 0],
       picture: {
         key: 'acquired band',
         source: {

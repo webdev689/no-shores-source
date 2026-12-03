@@ -46,3 +46,22 @@ test('the bore is laid as a dark mouth proud of the face, its broken rim and its
     assert.ok((model.positions[vertex * 3 + 1] ?? 0) > 10, 'proud of the wall face');
   }
 });
+
+test('the bore runs back into the dark: its walls stand out from the face, flaring, soot deep and rock at its lip', () => {
+  const mesh = meshBuilder();
+  layHollow(layout, hollow)(mesh);
+  const model = mesh.model();
+  const depthsOf = (archive: number) => {
+    const part = model.parts.filter((each) => each.archive === archive);
+    return part.flatMap((each) =>
+      Array.from(
+        { length: each.count },
+        (unused, k) => model.positions[(model.indices[each.start + k] ?? 0) * 3 + 1] ?? 0,
+      ),
+    );
+  };
+  const face = 10.45 - OFF_WALL_M;
+  // Its soot runs out from the mouth's dark toward the room: depth, not a flat patch.
+  assert.ok(Math.max(...depthsOf(COLOUR.soot)) - face >= BORE.deep / 2 - 1e-9, 'the soot lines its throat');
+  assert.ok(Math.max(...model.positions.filter((unused, k) => k % 3 === 1)) - face >= BORE.deep, 'its lip out');
+});

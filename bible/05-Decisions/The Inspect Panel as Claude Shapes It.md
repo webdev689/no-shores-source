@@ -25,11 +25,11 @@ under "Perks".
 |---|---|---|
 | Where the numbers come from | The room's own rules (`room::stats`), asked through its WebAssembly as the player's fighter is predicted, each trait the item gives trimming them as it trims a player wearing it; a test steps a fighter to hold the rates to combat's own timing | No stat invented for the screen: each is a number the fight turns on, so the page cannot disagree with play ([[Agree to the Bit]]) |
 | Damage (the owner named it, [[The Inspect Panel's Hints Are Plain Verbs, and Impact Is Damage]]) | A player's blow or shot on a foe of level 0, half again as the room strikes it, before Attack and the levels weigh it | The number a player meets first; Attack already shows the item's own power |
-| A Melee weapon's rows | Damage (a diagonal blow), Speed (blows a second), Reach (from the feet to a body's middle), Poise (what a blow fills of a foe's), Swing cost (stamina) | Destiny's Impact, Rate of Fire and Range, as the fight on foot has them; Poise and Swing cost are what tell a dagger from a warhammer |
-| A Ranged weapon's rows | Damage (a quick shot), Aimed (a full draw), Fire rate (shots a second, the reload with it), Poise, Pace aiming, and Ammo as a count with no bar | Destiny's Impact, Rate of Fire and Magazine, the magazine a row of its own as Destiny's is; Pace aiming is what Light Stock moves |
-| A weapon's finish | Where it moves the body while drawn (Balanced, Steady, Reckless, Guarded), Dodge cost and Poise held show under its rows | A perk that gives and takes shows both, as the Pest Control Matrix picture does |
+| A Melee weapon's rows | Damage (a diagonal blow), Speed (blows a second), Reach (from the feet to a body's middle), Poise (what a blow fills of a foe's), Swing cost (stamina) (replaced in part by [[Grace as Claude Builds It]]) | Destiny's Impact, Rate of Fire and Range, as the fight on foot has them; Poise and Swing cost are what tell a dagger from a warhammer |
+| A Ranged weapon's rows | Damage (a quick shot), Aimed (a full draw), Fire rate (shots a second, the reload with it), Poise, Pace aiming, and Ammo as a count with no bar (replaced in part by [[Grace as Claude Builds It]]) | Destiny's Impact, Rate of Fire and Magazine, the magazine a row of its own as Destiny's is; Pace aiming is what Light Stock moves |
+| A weapon's finish | Where it moves the body while drawn (Balanced, Steady, Reckless, Guarded), Dodge cost and Poise held show under its rows (replaced in part by [[Grace as Claude Builds It]]) | A perk that gives and takes shows both, as the Pest Control Matrix picture does |
 | How a weapon is held | A line on the page where it changes how it plays: blocks with its shield, a pair whose blows or shots take turns, two-handed; a gun "Strikes at once" | Each changes how it plays, and none is a number; a card leaves it to the page, to stay short |
-| An armour piece's rows | Stamina back (a second), Dodge cost, Poise held, Healing (of a charge) | Armour carries no weapon numbers; these are what its perks move, as Destiny's armour shows Intellect, Discipline and Strength |
+| An armour piece's rows | Stamina back (a second), Dodge cost, Poise held, Healing (of a charge) (replaced in part by [[Grace as Claude Builds It]]) | Armour carries no weapon numbers; these are what its perks move, as Destiny's armour shows Intellect, Discipline and Strength |
 | A bar's length | Against the most any kind of its loadout reaches with no traits and three tenths again; a body's own number and three fifths again; Pace aiming against the whole pace | So a dagger's short reach reads short beside a greatsword's, and a perk's gain still fits |
 | A change's words | The difference of the two numbers as they are shown, so a change never reads "+0" | A shown number and its change agree |
 | XP | Shown nowhere on the page; the nodes' squares grow | [[Text Is Plain]] |
@@ -55,3 +55,10 @@ under "Perks".
 | What a card compares | A carried piece's, a ware's, a vault's or a letter's card against the piece worn in its own slot, a module's against the module fitted; never a horse's | The compare the owner asked for, wherever a piece could be worn instead |
 | Compare on the page | A Compare press and C (a control of its own, rebound as any is; never with Ctrl or Cmd, which copy), the worn piece's card standing in the art's place while the page stays as it is, "Compare: on" while it shows, kept from page to page until the menu shuts | Destiny 2 holds a compare key; the page does not move, so the eye keeps its place |
 | Inspect | Another player's piece's card against the player's own in that slot, neither's nodes counted, "not counting nodes" said; at sea the sea's word on the player's gear | The room tells no one another's nodes; counting the player's own alone would mislead |
+
+Replaced in part by [[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]: a weapon's rows lead with its
+four tiered stats, by their numbers: Melee Damage, Speed, Reach and Mitigation; Ranged Damage (the
+aimed shot), Range, Ammo and Reload, then the quick shot; Speed and Reload in seconds.
+
+Replaced in part by [[Every Weapon Type Has a Craft, and an Atheric's Own Replaces It]]: every weapon's Craft, its
+type's or an Atheric's own, heads the item page's perks, not only an Atheric's intrinsic.

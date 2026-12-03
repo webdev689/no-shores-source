@@ -22,6 +22,10 @@ The owner's answer to the proposals Claude made on the open points
 - A player's pair swings faster, each blow a little lighter.
 - A foe's guns strike two thirds of their damage.
 - Faction gear has no weekly limit.
-- A swing and a dodge keep needing only some stamina left.
+- A swing and a dodge keep needing only some stamina left. (Replaced: a swing and a dodge cost nothing,
+  [[Stamina and Poise Become Grace, After Sekiro's Posture]].)
 
 How each is built is Claude's, in [[The Balance and Economy Pass as Claude Shapes It]].
+
+Replaced in part by [[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]: a player's pair swings and
+strikes by its loadout's tiers alone.

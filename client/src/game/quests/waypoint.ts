@@ -3,6 +3,7 @@
 // other land, across the water at the zone's landing, with a word to return to the ship; at sea, at that landing. A
 // goal with no single place points at the nearest place it can be done, and one done anywhere at nothing, its step
 // saying so. The rules judge every goal; this only points.
+import { PHONE } from '../../player/phone.ts';
 import type { QuestState } from '../../network/questMessages.ts';
 import type { LayoutArea } from '../../layout/layouts.ts';
 import resources from '../../../../content/gear/resources.json' with { type: 'json' };
@@ -44,6 +45,9 @@ export type Standing =
       readonly isles: readonly { readonly kind: string; readonly at: Point }[];
       readonly hostiles: readonly { readonly faction: number; readonly at: Point }[];
       readonly marked?: Point | null;
+      /** The nearest open sea while the ship lies in home waters, where nothing a goal at sea seeks ever sails; asked
+       *  only while none is in sight. */
+      readonly open?: () => Point | null;
     };
 
 /** The world the waypoint reads: every zone, and the laid zones' gates (a layout's areas leading on). */
@@ -77,8 +81,10 @@ const ISLANDS: Readonly<Record<string, readonly string[]>> = { cove: ['cove'], i
 
 /** The words for each leg. */
 export const LEGS = {
-  /** Named by the leave's key as bound now, or the pad's button, in words: the note is drawn as words, not keycaps. */
+  /** Named by the leave's key as bound now, or the pad's button, in words: the note is drawn as words, not keycaps. On
+   *  a phone, by the top's Ship button that is held for it. */
   get ship(): string {
+    if (PHONE.on) return 'Hold Ship to return to your ship';
     return `Hold ${askedKey('leave').replace(/ hold$/, '')} to return to your ship`;
   },
   sail: (name: string) => `Sail to ${name}`,
@@ -86,6 +92,7 @@ export const LEGS = {
   anywhere: 'Anywhere',
   here: 'Anywhere here',
   search: 'None in sight: sail the open sea',
+  open: 'Sail out past home waters',
 } as const;
 
 const apart = (from: Point, to: Point): number => Math.hypot(to[0] - from[0], to[1] - from[1]);
@@ -249,7 +256,9 @@ function legOf(asked: Goal, standing: Standing, chart: Chart): Leg | null {
     }
     const found = atSea(goal, standing);
     // The hulk lies where the sea marks it: nothing is searched for.
-    return { at: found, note: found || goal.kind === 'sail' ? null : LEGS.search, here: goal.kind === 'sail' };
+    if (found || goal.kind === 'sail') return { at: found, note: null, here: goal.kind === 'sail' };
+    const open = standing.open?.() ?? null;
+    return open ? { at: open, note: LEGS.open } : { at: null, note: LEGS.search };
   }
   if (zone === null) return null;
   if (standing.on === 'land' && standing.node.id === zone.id) {

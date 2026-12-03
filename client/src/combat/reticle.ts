@@ -1,13 +1,16 @@
 // The crosshair, after Destiny's. A ranged weapon's own shape while it aims or is out in first person: a bow a
 // chevron, a crossbow brackets, a pistolet a dot with four ticks, a thunderlock a circle. It turns red on a foe's
 // body, is ringed in gold by a bow's draw and in white by a reload, and marked as a shot lands: white for a hit, gold
-// for a crit, red for a kill. With a melee weapon drawn, a small dot closes into red brackets over a foe in reach.
+// for a crit, red for a kill. With a melee weapon drawn, a small dot closes into red brackets over a foe in reach;
+// holding the Shadow Lashes, into Cosmic ones while a crack would strike a foe; aloft, an orb's hit marks as a shot's.
 // Drawn by the interface at the view's middle, each look one picture drawn in 2D.
 import type { FightEvent } from '../network/messages.ts';
 import { FIGHT_TICKS } from '../player/fightMoves.ts';
+import { ELEMENTS } from '../player/gear.ts';
 import { SHOOTERS } from '../player/walker.ts';
 import type { FighterView } from '../rules/fighters.ts';
 import { EVENT, HOW } from './cues.ts';
+import { type CrackField, crackReaches } from './crackReach.ts';
 import type { Child } from '../ui/node.ts';
 
 /** Which crosshair a weapon drawn shows: a ranged weapon's by its kind, any other's (bare fists too) the melee one. */
@@ -16,11 +19,13 @@ export type Reticle = 'bow' | 'crossbow' | 'pistolet' | 'thunderlock' | 'melee';
 export type Landed = 'hit' | 'crit' | 'kill';
 
 /** The crosshair a frame shows: its reticle, a bow's draw (0 to 1) while it aims, and for the melee one how far apart,
- *  centre to centre, a foe may stand for the longest stroke to reach it. */
+ *  centre to centre, a foe may stand for the longest stroke to reach it; holding the Shadow Lashes, whether a crack
+ *  now would strike a foe. */
 export interface CrosshairFrame {
   readonly reticle: Reticle;
   readonly charge: number | null;
   readonly reach: number | null;
+  readonly crack?: boolean;
 }
 
 /** How long a shot's mark shows as it lands, fading, in seconds. */
@@ -39,15 +44,20 @@ export function reticleOf(right: string | null): Reticle {
   return kind === 'bow' || kind === 'crossbow' || kind === 'pistolet' || kind === 'thunderlock' ? kind : 'melee';
 }
 
-/** The crosshair a frame shows: a ranged one while `sights` (it aims, or is out in first person), a bow's draw ringing
- *  it, the pistolet's plain cross with no ranged weapon drawn (the Test Ground's held aiming view); else the melee one
- *  while a melee weapon is drawn (`reticle`) on a living fighter, judged against `reach`; else none. */
+/** The crosshair a frame shows: holding the Shadow Lashes the melee one, closed while their crack would strike a foe
+ *  among `field`'s (`crackReaches`); a ranged one while `sights` (it aims, or is out in first person), a bow's draw
+ *  ringing it, the pistolet's plain cross with no ranged weapon drawn (the Test Ground's held aiming view, Tempest's);
+ *  else the melee one while a melee weapon is drawn (`reticle`) on a living fighter, judged against `reach`; else
+ *  none. */
 export function crosshairOf(
   reticle: Reticle | null,
   sights: boolean,
   own: FighterView | null,
   reach: number,
+  field: CrackField | null = null,
 ): CrosshairFrame | null {
+  if (sights && (own?.statuses?.lashes ?? 0) > 0)
+    return { reticle: 'melee', charge: null, reach: null, crack: !!field && crackReaches(field, own) };
   if (!sights) return reticle === 'melee' && own?.action.kind !== 'dead' ? { reticle, charge: null, reach } : null;
   const action = own?.action;
   const charge =
@@ -55,11 +65,13 @@ export function crosshairOf(
   return { reticle: reticle === null || reticle === 'melee' ? 'pistolet' : reticle, charge, reach: null };
 }
 
-/** How the player's shots landed among `events`, the strongest of them: a kill, then a crit, then a hit that harmed. */
-export function landedBy(events: readonly FightEvent[], player: number): Landed | null {
+/** How the player's shots landed among `events`, the strongest of them: a kill, then a crit, then a hit that harmed;
+ *  `aloft` in a Tempest, its orbs' (the spells' blows then) as its shots. */
+export function landedBy(events: readonly FightEvent[], player: number, aloft = false): Landed | null {
   let landed: Landed | null = null;
   for (const event of events) {
-    if (event.striker !== player || event.defender === player || event.how !== HOW.shot) continue;
+    const shot = event.how === HOW.shot || (aloft && event.how === HOW.spell);
+    if (event.striker !== player || event.defender === player || !shot) continue;
     if (event.kind === EVENT.killed) return 'kill';
     const struck = event.kind === EVENT.hit || event.kind === EVENT.shielded || event.kind === EVENT.guardBroken;
     const harmed = event.amount > 0 && struck;
@@ -74,6 +86,8 @@ export interface ReticleLook {
   readonly reticle: Reticle;
   readonly ink: 'plain' | 'foe' | 'reloading';
   readonly reach: boolean;
+  /** Whether it is the Shadow Lashes' crosshair, its brackets closing in Cosmic. */
+  readonly cosmic: boolean;
   readonly ring: { readonly fill: number; readonly ink: 'charge' | 'reload' } | null;
   readonly full: boolean;
   readonly mark: { readonly kind: Landed; readonly opacity: number } | null;
@@ -82,6 +96,8 @@ export interface ReticleLook {
 /** The inks: the plain one, a foe's red, the reload's half-faded white, the draw's gold and the ring's empty part. */
 const INKS = { plain: '#f2f2f2', foe: FOE_RED, reloading: 'rgba(242,242,242,0.5)' } as const;
 const GOLD = '#ffd95a';
+/** The Shadow Lashes' brackets, closed: Cosmic's colour, as their Art glows. */
+const COSMIC = ELEMENTS[3]?.colour ?? '#b98cff';
 const RING_EMPTY = 'rgba(255,255,255,0.22)';
 const MARK_INKS: Readonly<Record<Landed, string>> = { hit: '#f2f2f2', crit: GOLD, kill: FOE_RED };
 /** The picture's side, CSS pixels: the 22 px crosshair, its ring 5 px past it, and room for the draw's glow. */
@@ -114,7 +130,9 @@ export class Crosshair {
     // rules' own length once the page holds the weapon's trim.
     this.reloadFrom = left > this.left ? left : left > 0 ? this.reloadFrom : 0;
     this.left = left;
-    const kind = landedBy(events, player);
+    // shortcut: aloft every spell blow of the player's is taken for an orb's, as the wire names no spell on a blow;
+    // a Tenet cast aloft marks too, and an orb landing after the Tempest ends marks none.
+    const kind = landedBy(events, player, (own?.statuses?.tempest ?? 0) > 0);
     this.landed = kind ? { kind, since: 0 } : this.landed && { ...this.landed, since: this.landed.since + seconds };
     // A shot that lands while no crosshair shows marks none later.
     if (!shown) this.landed = null;
@@ -137,7 +155,8 @@ export class Crosshair {
     return {
       reticle: shown.reticle,
       ink: reload !== null ? 'reloading' : !melee && under ? 'foe' : 'plain',
-      reach: melee && apart <= (shown.reach ?? -Infinity),
+      reach: melee && (shown.crack ?? apart <= (shown.reach ?? -Infinity)),
+      cosmic: shown.crack !== undefined,
       ring:
         charge !== null
           ? { fill: Math.min(1, charge), ink: 'charge' }
@@ -159,6 +178,7 @@ export class Crosshair {
       look.reticle,
       look.ink,
       look.reach ? 'reach' : '',
+      look.cosmic ? 'cosmic' : '',
       look.ring ? `${look.ring.ink} ${steps}` : '',
       look.full ? 'full' : '',
     ].join(' ');
@@ -202,7 +222,8 @@ function shaded(context: OffscreenCanvasRenderingContext2D, unit: number, glow: 
  *  crosshair stands in the picture's middle; every length is in CSS pixels. */
 function drawReticle(context: OffscreenCanvasRenderingContext2D, unit: number, look: ReticleLook, steps: number): void {
   const middle = (SIDE / 2) * unit;
-  const ink = look.reticle === 'melee' ? (look.reach ? FOE_RED : INKS.plain) : INKS[look.ink];
+  const closed = look.cosmic ? COSMIC : FOE_RED;
+  const ink = look.reticle === 'melee' ? (look.reach ? closed : INKS.plain) : INKS[look.ink];
   // The crosshair's own box, 22 px square, its top left at (0, 0).
   const box = (x: number, y: number, width: number, height: number) =>
     context.fillRect(middle + (x - 11) * unit, middle + (y - 11) * unit, width * unit, height * unit);

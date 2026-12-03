@@ -69,17 +69,25 @@ the way the Discord bot does. Reddit itself fetches the welcome post's picture w
 
 **No Shores: set up the subreddit**, in the subreddit's moderator menu, is for the top moderator alone, with every
 permission, as only a Discord server's owner builds its layout. It first shows its plan, what it would make, keep and
-leave out, changing nothing; **Build** starts it in the background and says a Modmail message will bring the result.
+leave out, changing nothing; **Build** makes its first part at once and the rest in the background, and a Modmail
+message brings the result. Opening the menu again shows what is made so far and what is still to make.
 
-- **In steps.** Reddit answers a request within 30 seconds, and a first setup takes longer. Build claims the setup
-  at once, so a second press is turned away, and starts a chain of scheduled steps (`setup.ts`): each writes for 12
-  seconds, stops before its next write, and asks for the next step, which carries on with the parts already made
-  kept. The chain renews its claim each step, and a chain silent for two minutes has given it up. The last step sends
-  the moderators a Modmail message: every part the subreddit holds, counted whole, the welcome post and the Founder
-  flair, each step only a moderator can take, and the checklist's address, or, with the wiki off, that the wiki is
-  to be turned on and the setup run again. A step that fails, or a chain still unfinished after 20 steps, gives up
-  the claim and says so in Modmail; a step Reddit cuts off says nothing, and its claim lapses in two minutes. Running
-  the setup again carries on from where it stopped.
+- **In steps.** Reddit answers a request within 30 seconds, and a first setup takes longer. Build claims the setup,
+  so a second press is turned away, makes its first part at once while the moderator waits (`setup.ts`,
+  `startSetup`), and asks Reddit's scheduler for the next step. Each step writes for 12 seconds, stops before its next
+  write, and asks for the one after; Reddit runs a scheduled step about once a minute. The chain renews its claim each
+  step, and a chain silent for two minutes has given it up. If the next step cannot be scheduled, the claim is given
+  up and Build says to run it again: each press makes the next part, so pressing Build finishes the setup whatever
+  the scheduler does. The last step sends the moderators a Modmail message: every part the subreddit holds, counted
+  whole, the welcome post and the Founder flair, each step only a moderator can take, and the checklist's address,
+  or, with the wiki refused, that the wiki is to be turned on and the setup run again. A step that fails, or a chain
+  still unfinished after 20 steps, gives up the claim and says so in Modmail; a step Reddit cuts off says nothing,
+  and its claim lapses in two minutes.
+- **A refusal stops only its part.** Each part, and each section's reading, is tried on its own: one Reddit refuses
+  is kept with Reddit's own words and the setup goes on to the rest. A part refused once is not asked for again in the
+  same chain, so a refusal costs no step its time. The result names each refusal in Reddit's words at its top, its
+  subject counts them, and Build's line says so when the setup finishes while the moderator waits; the plan lists
+  them too. Running the setup again tries them again. A refused wiki `index` stops the other pages being tried.
 - **Parts are made once.** Each rule, removal reason, flair and widget is kept by its key and Reddit's id. One
   already there by the layout's name the first time the layout meets it is adopted and left as its maker set it; one a
   moderator deletes is left out of every later build. Rules have no id, so a rule renamed by hand counts as deleted.
@@ -91,12 +99,15 @@ leave out, changing nothing; **Build** starts it in the background and says a Mo
 - **The wiki**: the guide at `index`, the AutoModerator rules at `config/automoderator`, the four boards' pages, and
   the checklist at `noshores/setup`. A page is written when it is missing or Reddit holds it empty, and rewritten only
   while the app made its last revision; a page a person edited last is left alone. A page is compared after undoing
-  the escapes and line ends Reddit may hand back, so an unchanged page is never rewritten. With the wiki off, its pages
-  wait.
+  the escapes and line ends Reddit may hand back, so an unchanged page is never rewritten. The pages are written even
+  while Reddit reports the wiki off, since moderators may write it then; members read them once it is on, which the
+  checklist says.
 - **The welcome post** is posted as the moderators, flaired Announcement, locked and pinned first, opening on the
   website's share picture, which Reddit is asked to host once and whose Reddit copy is kept; if Reddit cannot fetch
-  it, the post stands on its words alone. A later build updates its words in place when they differ from those the
-  app last wrote, and one deleted by hand stays deleted.
+  it, or refuses the post with it, the post goes up on its words alone. It is made before the wiki, so it never
+  waits on it. Once Reddit takes a post, a refused flair, pin or lock is logged, never thrown, so the app keeps the
+  post's id and never posts it twice. A later build updates its words in place when they differ from those the app
+  last wrote, and one deleted by hand stays deleted.
 - **The checklist** is what only a moderator can do in Reddit itself: the wiki, post flair and members picking it,
   pictures and videos, spoiler tags, the description (its words given to paste), the icon and the banner. Each is ticked
   from what the app can read of the subreddit, and the result's Modmail message names it. Settings the app cannot read,
@@ -156,9 +167,7 @@ and `main` stays green. The app itself, `noshores-bot`, was made by the owner at
 
 ## Limits
 
-- Tested offline only: no version has run on Reddit yet ([[Open Questions]]). The form submissions carry the item a
-  menu acted on in the form's data, as Devvit's documentation shows; whether Reddit fetches the welcome post's picture
-  from the website is unchecked.
+- The form submissions carry the item a menu acted on in the form's data, as Devvit's documentation shows.
 - Reddit installs an app it has not reviewed only on a subreddit of fewer than 200 members. Past that, each version
   needs Reddit's review (`devvit publish`), which also asks for a README in the app.
 - A developer is known by the flair template they wear: a Founder or Developer flair made by hand, not by the setup,

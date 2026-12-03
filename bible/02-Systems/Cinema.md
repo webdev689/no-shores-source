@@ -123,7 +123,9 @@ rather than snap. A storm's flash and bolt come from `Lightning`, above.
 A weather may carry an hour of a story's day. A weather with one is told to the game's sky ([[Sky]]): the sky draws
 its light at that hour, its cloud, rain, snow, fog and lightning, and the atmosphere pass keeps only what the sky
 cannot draw (the cloud flown through, the deep, fire's glow from below). The cloud flown through takes the sky's
-light at the hour, gold at first light, as the sky's own clouds do. The hour eases with the rest of it.
+light at the hour, gold at first light, as the sky's own clouds do. The sky's own cover is the layer's, unless the
+layer names the cover of the sky over it (`sky`): a sea of cloud seen from above has a clear sky over it. The hour
+eases with the rest of it.
 
 The game's scene reads `scene.weather` every frame. The water is drawn on the swell with every wave's height and
 sideways carry times the weather's `seaGain` (`swellGained`); the waves' speeds and lengths stay the rules', so a ship
@@ -139,7 +141,10 @@ and adding its own colour, so the one draw both dims the fixed sun and adds the 
 - the overcast dims and cools the light and turns the sky into a low, mottled ceiling drifting with the wind;
 - mist, rain and snow thicken the air by distance (at a mist of 1 a ship 300 m off is a shadow and 600 m off is gone);
 - a cloud layer is marched through in sixteen steps between its base and top, only while one is set, so flying
-  through it whites out and opens again where the cloud is thin;
+  through it whites out and opens again where the cloud is thin. From in or under it, 3 km of it from the eye; from
+  over it, all of it from where the ray enters to where it leaves, so a sea of cloud runs to the horizon. Its billows
+  thin toward its top, so the sea heaps and hollows, and from over it the tops catch the light while the hollows lie
+  in a cool shade;
 - under the sea the deep's dark blue closes in, motes drift, and fire's glow flickers through the surface above;
 - rain and snow fall on four rings round the eye, each hidden behind what stands nearer, the rain's streaks slanted
   as the wind carries them across the view;
@@ -157,13 +162,16 @@ the scene's pass with depth, and never smaller than a speck however far off.
 
 ### Fire
 
-`Flames.light` lights a fire from a candle's few centimetres to four metres tall and gives its id; `clear` puts every
-fire out. It is the game's one fire: the prologue's, the game's scene's (`GameScene.fires`, [[Sky]]) and every flame
-under ground ([[Dungeons]], "Its flames"; [[Lights as Claude Builds Them]]). Given `along`,
+`Flames.light` lights a fire from 0.2 m (a candle's, drawn no smaller) to four metres tall and gives its id; `clear`
+puts every fire out. It is the game's one fire: the prologue's, the game's scene's (`GameScene.fires`, [[Sky]]) and
+every flame under ground ([[Dungeons]], "Its flames"; [[Lights as Claude Builds Them]]). Given `along`,
 the run in metres of an edge burning from its base (a rail, a fallen spar, a sail's foot), the fire burns all along that
 edge, its flames, smoke and embers spread over its length; without it a fire is round. Given `stops`, the solids of
 the place it burns in, its smoke and embers drift downwind no farther than its column runs before it meets one
-(`smokeClearM`), then rise straight ([[Sky]], "Fires").
+(`smokeClearM`), then rise straight ([[Sky]], "Fires"). A fire under one of them (a ceiling, a roof, a cave's) or in a
+drawer of fires all indoors (`indoors`: a dungeon's, a Breach run's, a home's, the cabin's) draws no smoke and burns as
+in a calm ([[Braziers, Fire Pits and Candles Burn the Game's Own Fire, Each Flame Its Own]]). A fire is drawn 0.2 m tall
+at the least (`FIRE_LEAST_M`): a smaller one, its pixels fixed in metres, would show only its red rim.
 
 A fire is drawn in the game's pixel look. Every part is laid out on a grid of 48 texels a metre, between the ships' 40
 and the figures' 62, and coloured from a stepped palette: deep red at the rim, red, orange, yellow and a pale heart.

@@ -47,20 +47,26 @@ export function coreHolds(state: ArtState, key: string): boolean {
 }
 
 /** The Arts as the bar shows them at room tick `tick`: the room's word `taken` at `takenAt`, each share run on by its
- *  recharge since, as the room charges it, with what the worn Art's road has earned; null before the room's first
- *  word. */
-export function abilitiesAt(taken: ArtState | null | undefined, takenAt: number, tick: number): AbilityState | null {
+ *  recharge since, as the room charges it (the Anima's only since `animaFrom`, the last Anima's end), with what the
+ *  worn Art's road has earned; null before the room's first word. */
+export function abilitiesAt(
+  taken: ArtState | null | undefined,
+  takenAt: number,
+  tick: number,
+  animaFrom = takenAt,
+): AbilityState | null {
   const art = taken && artOf(taken.art);
   // None worn (the prologue's player has none): no bar to show.
   if (!taken || !art) return null;
   // Seconds as the room counts its recharge: fewer under a run's Trickle.
-  const seconds = Math.max(0, tick - takenAt) / 60 / (taken.recharge ?? 1);
-  const runOn = (share: number, rechargeS: number | undefined) =>
-    rechargeS ? Math.min(1, share + seconds / rechargeS) : share;
+  const secondsFrom = (from: number) => Math.max(0, tick - from) / 60 / (taken.recharge ?? 1);
+  const seconds = secondsFrom(takenAt);
+  const runOn = (share: number, rechargeS: number | undefined, since = seconds) =>
+    rechargeS ? Math.min(1, share + since / rechargeS) : share;
   const [first, second] = art.tenets;
   return {
     art: taken.art,
-    animaShare: runOn(taken.anima, art.anima.rechargeS),
+    animaShare: runOn(taken.anima, art.anima.rechargeS, secondsFrom(Math.max(takenAt, animaFrom))),
     tenets: [runOn(taken.tenets[0], first?.rechargeS), runOn(taken.tenets[1], second?.rechargeS)],
     // A horde running lends the worn Art whole: every ability on the bar and the keys, glowing unbounded.
     earned: taken.lent ? ALL_EARNED : earnedOf(taken, taken.art),
@@ -223,6 +229,9 @@ export class CastKeys {
       return { cast: { spell: 0, aim: asked }, ring };
     }
     this.aiming = false;
+    // On a phone a thumb slid off the Tenet, or taken back by the browser, lets the aim go unspent: sliding off is how
+    // a phone's press is cancelled.
+    if (controls.dropped?.(ABILITY_ACTIONS[DAGGERS])) return { cast: null, ring: null };
     this.sent = { art: state.art, ability: DAGGERS, seconds: 0 };
     return { cast: { spell: SPELLS.duskDaggers, aim: asked }, ring: null };
   }

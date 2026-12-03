@@ -30,14 +30,17 @@ fn a_greatsword_is_a_sword_held_on_its_hilt_with_its_own_numbers() {
     assert_eq!(arms, Arms { melee: WeaponClass::Greatsword, ranged: None, off_hand: OffHand::Empty });
     assert_eq!(Arms::from_code(arms.code()), arms, "it crosses whole");
     let held = weapon(WeaponClass::Greatsword);
-    assert_eq!((held.reach, held.damage, held.stamina, held.handling), (2.3, 21.0, 21.0, 1.06));
+    assert_eq!((held.reach, held.damage, held.handling), (2.3, 21.0, 1.06));
     assert!((held.weight - 1.2 * 1.15).abs() < 1e-12 && held.two_handed);
     // Against the great axe and the warhammer: the longest reach, the lightest blow and the least weight of the three.
     let (axe, hammer) = (weapon(WeaponClass::Axe), weapon(WeaponClass::Warhammer));
     assert!(held.reach > axe.reach && held.reach > hammer.reach);
     assert!(held.damage < axe.damage && axe.damage < hammer.damage);
     assert!(held.weight < axe.weight && axe.weight < hammer.weight);
-    assert!(swing_ticks(WeaponClass::Greatsword).1 > swing_ticks(WeaponClass::Sword).1, "it comes round slower");
+    assert!(
+        swing_ticks(WeaponClass::Greatsword).1 > swing_ticks(WeaponClass::Sword).1,
+        "at a companion's pace it comes round slower"
+    );
     assert_eq!(arms_of("sword_steel", "", true).melee, WeaponClass::Sword, "one hand, a sword");
     assert_eq!(arms_of("mace_iron", HILT, true).melee, WeaponClass::Mace, "only a sword is held on its hilt");
 }
@@ -49,7 +52,9 @@ fn a_double_pistolet_fires_right_then_left_before_one_long_reload() {
     assert_eq!(Arms::from_code(arms.code()), arms);
     let (_, damage, _, reload) = shot_numbers(Ranged::DoublePistolet);
     let (_, single, _, single_reload) = shot_numbers(Ranged::Pistolet);
-    assert!((damage - single * 0.85).abs() < 1e-12 && reload == single_reload * 3 / 2);
+    assert!((damage - single * 0.85).abs() < 1e-12 && reload == single_reload * 3 / 2, "a foe's brace");
+    // A player's reloads at its loadout's Reload speed.
+    let reload = combat::tiers::ranged_tiers(Ranged::DoublePistolet).reload.of(combat::tiers::RELOAD);
     let mut gunner = player_at(0.0, 0.0);
     gunner.arms = BRACE;
     let ticks = BRACE_GAP + reload + 4;

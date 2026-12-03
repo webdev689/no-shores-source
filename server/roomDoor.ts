@@ -1,5 +1,5 @@
 import type { Errand } from './accounts/errand.ts';
-import type { RoomExports } from './roomExports.ts';
+import { type RoomExports, exportsOf } from './roomExports.ts';
 
 import { ANSWERS, type CourseBlock, type CourseNode, type InputAnswer } from './roomDoorTypes.ts';
 
@@ -92,6 +92,9 @@ export interface RoomDoor {
   /** Makes the open room on land a developer's test room, before anyone joins it: every player plays the test
    *  character, at `story`'s task of the file's story if given, and the test runs' rules hold. Whether one is open. */
   makeTest(story?: number): boolean;
+  /** Makes the open room on land a home's or a cabin's, before anyone joins it: its players keep their characters, so
+   *  it grants nothing and stands no foe asked for, as the Test Ground does. Whether one is open. */
+  makeDwelling(): boolean;
   /** Lands an account on the open island room, on its sea's word, by its landing's number (a new number, a new
    *  visit): whether it is an island's room. */
   land(account: string, landing: number): boolean;
@@ -170,8 +173,8 @@ export interface RoomDoor {
   keptApart(player: number): { body: string; vault: string } | null;
   /** Gives a player their kept character with the account's vault and Aurem (null for none kept yet) joined into it;
    *  false if either is not one, or as `restoreCharacter`. At sea the room it came from (`from`) puts the ship off
-   *  that node's region. */
-  restoreJoined(player: number, body: string, vault: string | null, from?: string | null): boolean;
+   *  that node's region. With `fill` its ammunition comes in full (`fillsAmmo`), else as kept. */
+  restoreJoined(player: number, body: string, vault: string | null, from?: string | null, fill?: boolean): boolean;
   /** Why the open room's gate shuts to a player's kept character (JSON), or to a new one (null), in its words, with
    *  the story they already hold in the room carried forward, or at sea the sea's tier; empty when it may enter, in a
    *  fleet, or for no character. */
@@ -287,9 +290,10 @@ function halves(seed: string): [number, number] {
   return [Number(whole & 0xffff_ffffn), Number(whole >> 32n)];
 }
 
-/** Starts a room from the compiled `room-wasm` module. Each call is a room of its own. */
-export function startRoomDoor(module: WebAssembly.Module): RoomDoor {
-  const exports = new WebAssembly.Instance(module, {}).exports as unknown as RoomExports;
+/** Starts a room from the compiled `room-wasm` module, or an instance of it of its own. Each call is a room of its
+ *  own. */
+export function startRoomDoor(module: WebAssembly.Module | WebAssembly.Instance): RoomDoor {
+  const exports = exportsOf(module) as unknown as RoomExports;
   /** Copies bytes into the module, runs `use` on where they are, and gives the memory back. */
   const lend = <T>(bytes: Uint8Array, use: (address: number) => T): T => {
     const address = exports.reserve(bytes.length);
@@ -375,6 +379,7 @@ export function startRoomDoor(module: WebAssembly.Module): RoomDoor {
     },
     checkLandings: () => exports.room_isle_check_landings() === 1,
     makeTest: (story = 0xffff_ffff) => exports.room_make_test(story >>> 0) === 1,
+    makeDwelling: () => exports.room_make_dwelling() === 1,
     land: (account, landing) =>
       openWith((address, length) => exports.room_isle_land(address, length, landing >>> 0), account),
     islePlan: (seed, climate) =>
@@ -445,10 +450,10 @@ export function startRoomDoor(module: WebAssembly.Module): RoomDoor {
         ? null
         : (JSON.parse(new TextDecoder().decode(bytes)) as { body: string; vault: string });
     },
-    restoreJoined: (player, body, vault, from = null) =>
+    restoreJoined: (player, body, vault, from = null, fill = false) =>
       openWith(
         (address, length) => exports.room_restore_joined(player, address, length),
-        JSON.stringify({ body, vault, from }),
+        JSON.stringify({ body, vault, from, fill }),
       ),
     own: (player, account) => openWith((address, length) => exports.room_own(player, address, length), account),
     name: (player, name) => openWith((address, length) => exports.room_name(player, address, length), name),

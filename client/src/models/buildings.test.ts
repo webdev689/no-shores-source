@@ -390,3 +390,21 @@ test("a window is its picture's frame alone, 2 m wide at the frame's proportions
     );
   }
 });
+
+test("every roof slope wears its picture's top row at its ridge, laid down its fall", () => {
+  let slopes = 0;
+  for (const id of Object.keys(buildingTable).map(Number)) {
+    const model = buildingModel(buildingTable, id);
+    if (!model) continue;
+    for (let t = 0; t < model.indices.length; t += 3) {
+      const [first, second] = [model.indices[t], model.indices[t + 1]];
+      const rising = model.normals[first * 3 + 1];
+      if (rising < 0.2 || rising > 0.98) continue;
+      slopes++;
+      const up = model.positions[second * 3 + 1] - model.positions[first * 3 + 1];
+      const down = model.uvs[second * 2 + 1] - model.uvs[first * 2 + 1];
+      if (Math.abs(up) > 0.05) assert.ok(Math.sign(down) === -Math.sign(up), `${id}: a slope laid upside down`);
+    }
+  }
+  assert.ok(slopes > 1000, `${slopes} roof slopes`);
+});

@@ -1,3 +1,4 @@
+import { PHONE } from '../player/phone.ts';
 import { BarLayout, PLATES } from '../plus/barLayout.ts';
 import { motionReduced } from '../plus/kit.ts';
 import { TONES } from '../plus/tones.ts';
@@ -88,7 +89,7 @@ interface Overhead {
  *  so none covers another, and under the compass the boss bar of the Boss in the fight, who shows none over its
  *  head. */
 export class FoeBars {
-  readonly boss = new FoePlate({ poise: true, remembers: 'found' });
+  readonly boss = new FoePlate({ grace: true, remembers: 'found' });
   private readonly overheads = new Map<number, FoePlate>();
   /** Where each plate was last laid, kept for one fading out of the cone, which lays out nothing new. */
   private readonly places = new Map<number, { readonly lift: number; readonly front: number }>();
@@ -270,7 +271,12 @@ export class FoeBars {
       kind: 'boss',
       width,
       zoom,
-      words: [small(shown.faction), { width: 'grow' }, ...(shown.phase === '' ? [] : [small(shown.phase)])],
+      // A phone's bar is narrow: its faction gives way, so the Boss's name stands whole beside the phase.
+      words: [
+        ...(PHONE.on ? [] : [small(shown.faction)]),
+        { width: 'grow' },
+        ...(shown.phase === '' ? [] : [small(shown.phase)]),
+      ],
       marks: PHASE_MARKS,
     });
   }

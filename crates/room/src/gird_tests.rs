@@ -25,7 +25,7 @@ fn blow(striker: PlayerId, damage: f64) -> Blow {
         kind: BlowKind::Swing(Stroke::Down),
         from: [0.0, 0.0],
         damage,
-        poise: 10.0,
+        grace: 10.0,
         guard: 0.0,
         parryable: true,
         blockable: true,
@@ -39,7 +39,7 @@ fn blow(striker: PlayerId, damage: f64) -> Blow {
 
 /// Lands `damage` of `striker`'s main hand on `foe`, as the room settles a blow it judged a hit.
 pub(super) fn land(room: &mut Room, striker: PlayerId, foe: FighterId, damage: f64) {
-    let hit = Verdict::Hit { damage, poise: 10.0 };
+    let hit = Verdict::Hit { damage, grace: 10.0 };
     room.settle(&blow(striker, damage), How::Swing, foe, hit, Some(Slot::Melee));
 }
 
@@ -200,15 +200,16 @@ fn the_fights_heat_counts_a_blow_as_combat_is_tuned_for_at_any_level_and_harm_an
     // A blow a shield holds whole still heats the fight, by what the shield took.
     let found = room.foes.get_mut(&foe).expect("standing");
     found.shield = Some(gear::element::Shield::whole(Element::Volt, 1e6));
-    found.fighter.poise = 0.0;
+    found.fighter.grace = found.fighter.grace_max;
     let (heat, health) = (room.director.heat, room.foes[&foe].fighter.health);
     land(&mut room, player, foe, struck);
     assert_eq!(room.foes[&foe].fighter.health, health, "held whole");
-    assert_eq!(room.foes[&foe].fighter.poise, 0.0, "a blow the shield holds whole fills no poise");
+    let fighter = room.foes[&foe].fighter;
+    assert_eq!(fighter.grace, fighter.grace_max, "a blow the shield holds whole takes no Grace");
     assert!((room.director.heat - heat - dealt).abs() < 1e-9);
     // A foe's tuned blow on the player, eased to half, cools the fight as the tuned blow it is.
     room.director.heat = 0.5;
-    let taken = Verdict::Hit { damage: 10.0 * crate::power::FOE_HARM, poise: 0.0 };
+    let taken = Verdict::Hit { damage: 10.0 * crate::power::FOE_HARM, grace: 0.0 };
     room.settle(&blow(foe, 0.0), How::Swing, player, taken, None);
     let cooled = 0.5 - room.director.heat;
     assert!((cooled - 10.0 * ::foes::director::TAKEN_LOSS).abs() < 1e-9, "{cooled}");

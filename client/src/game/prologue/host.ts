@@ -14,6 +14,9 @@ import { backAtHelm } from './accountAsk.ts';
 import { beatNamed, prologuePlayed } from './beat.ts';
 import type { Epilogue } from './epilogue.ts';
 import { fightPointer } from './fightPointer.ts';
+import { fightHears } from '../seaPointer.ts';
+import { phoneFightNode, PRESSES } from '../phoneSea.ts';
+import { PHONE } from '../../player/phone.ts';
 import { plainDressOf } from './look.ts';
 import { type Started, startStory, type StoryGame } from './storyStart.ts';
 import { tapToStart } from './tap.ts';
@@ -42,6 +45,19 @@ export class StoryHost {
       addEventListener(ending, (event) => event.pointerType === 'touch' && this.story?.prologue.touch(false));
     const fight = () => this.story?.prologue.fight ?? null;
     fightPointer(canvas, () => (covered() ? null : fight()), fight);
+    // On a phone the story's sea fight has the sea's own buttons by the right thumb: hold fire, brace, burst, the shot.
+    stack.add((ui) => {
+      const fought = fight();
+      if (!PHONE.on) return null;
+      return (
+        fought &&
+        phoneFightNode(ui, PRESSES, {
+          ...{ aiming: fought.aiming, load: fought.load, boardable: false },
+          act: (id, down) => fought.act(id, down),
+          board: () => undefined,
+        })
+      );
+    });
     // A key let go while the window is away is never heard: the sea fight holds none of them on, as at sea.
     addEventListener('blur', () => this.story?.prologue.fight?.letGo());
     document.addEventListener('visibilitychange', () => this.story?.prologue.fight?.letGo());
@@ -85,9 +101,11 @@ export class StoryHost {
     return this.story?.prologue.fight ? 'fight' : 'foot';
   }
 
-  /** The pad's part of a frame, for the story's sea fight while one is on. */
-  padFrame(pad: InputFrame, seconds: number): void {
-    this.story?.prologue.fight?.padFrame(pad, seconds);
+  /** The pad's and the phone's parts of a frame, for the story's sea fight while one is on, as the sea's fight hears
+   *  them (`fightHears`). */
+  padFrame(heard: { readonly pad: InputFrame; readonly touch: InputFrame }, seconds: number): void {
+    const fight = this.story?.prologue.fight;
+    if (fight) fightHears(fight, heard, false, seconds);
   }
 
   /** A tap or click, as the pad's A is one: the title's beginning, or the stranger's hand taken. */
@@ -114,7 +132,8 @@ export class StoryHost {
     const ended = story.prologue.end;
     if (!ended) return null;
     this.story = null;
-    story.leave();
-    return { epilogue: ended === 'played' ? story.epilogue : null, dress: plainDressOf(story.look()) };
+    const played = ended === 'played';
+    story.leave(played);
+    return { epilogue: played ? story.epilogue : null, dress: plainDressOf(story.look()) };
   }
 }

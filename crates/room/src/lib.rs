@@ -21,6 +21,7 @@ mod clears;
 mod coast;
 mod companions;
 mod course;
+mod crafts;
 pub mod crew;
 pub mod deck;
 mod deck_fight;
@@ -72,6 +73,7 @@ mod recharge;
 mod respawns;
 mod revive;
 mod riding;
+mod room_kind;
 mod routes;
 mod run;
 pub mod sea;
@@ -113,7 +115,7 @@ pub use players::{
 pub use power::{allowed_arms, arms_allowed, loadout_arms};
 pub use revive::{REVIVE_REACH_M, REVIVE_RISE_M, REVIVE_TICKS, Reviving};
 pub use run::{Mission, REVIVES, RunOf, elite_laid, fight_rooms, mission_laid, throat_laid};
-pub use spells::{BOLT, SpellSeen};
+pub use spells::{Aimed, CRACK, ORB, OrbFlight, SpellSeen, loose_orb, orb_touches, raised_hand, steer_orb};
 pub use steps::{StepSeen, way_between, way_length};
 
 use combat::arms::BARE_HANDS;
@@ -163,8 +165,9 @@ pub struct Room {
     arts: bool,
     /// Whether it plays the prologue's wreck (`story.rs`).
     story: bool,
-    /// Whether it is a developer's test room (`test_room.rs`).
+    /// Whether it is a developer's test room (`test_room.rs`); a home's or a cabin's (`room_kind.rs`).
     pub(crate) test: bool,
+    pub(crate) dwelling: bool,
     pub(crate) clock: u64,
     next_fighter: FighterId,
     /// How many players have joined: the next stands at the spawn this many turns on.
@@ -314,6 +317,7 @@ impl Room {
             arts: true,
             story: false,
             test: false,
+            dwelling: false,
             section,
             clock: 0,
             next_fighter: 1,
@@ -431,14 +435,7 @@ impl Room {
     /// A new player standing as `body` stands, with nothing drawn; in the prologue's wreck room, armed for the story.
     pub(crate) fn join_standing(&mut self, body: Body) -> PlayerId {
         let id = self.next_id();
-        let character = if self.test {
-            self.on_test_story(gear::Character::max_test())
-        } else if self.is_test_ground() {
-            gear::Character::test_grounds()
-        } else {
-            gear::Character::starting()
-        };
-        let mut joined = Player::new(player(body, BARE_HANDS), self.clock, character);
+        let mut joined = Player::new(player(body, BARE_HANDS), self.clock, self.joining_character());
         if self.story {
             story::wake_for_story(&mut joined);
         }

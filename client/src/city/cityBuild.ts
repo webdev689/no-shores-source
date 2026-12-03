@@ -69,6 +69,8 @@ export type NearInstance = {
   readonly at: readonly [number, number, number, number];
   readonly cut: number;
   readonly scale: number;
+  /** A building, whose model's y is its height over its floor. */
+  readonly footed?: boolean;
 };
 
 export type Range = { first: number; count: number };
@@ -269,7 +271,14 @@ export function* cityBuildSteps(plan: CityPlan, climate: CityClimate, tables: Ci
     if (ruin?.fallen && !piece.footing) continue;
     const key: ModelKey = ruin?.fallen ? `footing:${piece.row[0]}` : piece.key;
     const list = near.get(piece.cell) ?? [];
-    list.push({ model: modelIndex.get(key) ?? 0, at: piece.at, cut: ruin && !ruin.fallen ? ruin.cut : 0, scale: 1 });
+    const footed = !piece.key.startsWith('prop:');
+    list.push({
+      model: modelIndex.get(key) ?? 0,
+      at: piece.at,
+      cut: ruin && !ruin.fallen ? ruin.cut : 0,
+      scale: 1,
+      footed,
+    });
     near.set(piece.cell, list);
   }
   // The crystal's formations, after the forged models: the near ones by instance in their buildings' cells, with

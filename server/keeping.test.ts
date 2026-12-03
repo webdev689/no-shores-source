@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { NO_WAY_HERE } from './arrival.ts';
 import { GUILD_EVERY_MS, Keeper, leftByWayOut, SAVE_AFTER_CHANGE_MS, SAVE_UNCHANGED_MS } from './keeping.ts';
-import { partFrom } from './partFrom.ts';
+import { partFrom, partWhenSettled } from './partFrom.ts';
 import { roomOf, world } from './keepingForTests.ts';
 import { weekOf } from '../client/src/game/guild/guildLaw.ts';
 
@@ -354,6 +354,47 @@ test('the room a character came from is given with it, so the sea can put the sh
   assert.equal(back.cameFrom(2), 'node-saltgrass-downs');
 });
 
+test('a character comes into another place with its ammunition full, but not by a dungeon’s door, a rejoin nor a log-in', async () => {
+  const { clock, kept, token } = await world();
+  const fills: (boolean | undefined)[] = [];
+  const keptIn = async (name: string, login = false) => {
+    const room = roomOf();
+    room.held.set(1, '{"starting":true}');
+    const restore = room.restoreJoined;
+    room.restoreJoined = (player, body, vault, from, fill) => (
+      fills.push(fill),
+      restore(player, body, vault, from, fill)
+    );
+    const keeper = new Keeper(kept, room, name, () => undefined);
+    const signed = await keeper.signIn(
+      1,
+      token,
+      () => clock.now,
+      () => true,
+      login,
+    );
+    assert.equal(signed, true, name);
+    room.held.set(1, '{"xp":3}');
+    keeper.changed(1);
+    const leaving = keeper.leave(1);
+    room.held.delete(1);
+    await leaving;
+  };
+  for (const name of [
+    'node-saltgrass-downs',
+    'node-saltgrass-downs--dungeon-1',
+    'node-saltgrass-downs',
+    'node-saltgrass-downs',
+    'sea',
+  ])
+    await keptIn(name);
+  // Logging back in, wherever it puts the character.
+  await keptIn('node-overlook-social', true);
+  // The first is a new account's, the room's own given back; then the dungeon and out of it, a rejoin, the sea, a
+  // log-in.
+  assert.deepEqual(fills, [undefined, false, false, false, true, false]);
+});
+
 test("a leaver's chest is opened and what lies for them mailed before their last save reads it; the room lets them go last", () => {
   // The room's character for player 1: its XP, which opening the chest lying for them raises.
   let gained = 10;
@@ -626,4 +667,12 @@ test("a character's body says it left by a dungeon's way out only when its room 
   assert.equal(leftByWayOut(JSON.stringify({ start: 1 })), false, 'no body left anywhere');
   assert.equal(leftByWayOut(null), false, 'no character');
   assert.equal(leftByWayOut('not json'), false, 'one the room cannot read');
+});
+
+test('a player whose settling fails is still let go, their last save made', async () => {
+  const parted: number[] = [];
+  const failing = { settled: () => Promise.reject(new Error('the accounts did not answer')) };
+  partWhenSettled({ outpost: null, dwelling: failing }, 7, () => parted.push(7));
+  await new Promise((done) => setTimeout(done, 0));
+  assert.deepEqual(parted, [7]);
 });

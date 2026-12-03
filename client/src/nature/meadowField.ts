@@ -89,10 +89,14 @@ export function readCell(
   return { grid, clear, low, high, grass };
 }
 
+/** A cell's key in the field's map: its column and row, each within some thirty million either way. */
+const cellKey = (x: number, y: number): number => (x + 2 ** 25) * 2 ** 26 + (y + 2 ** 25);
+
 /** The cells round the eye: kept while near, read nearest first within a budget a frame, read again where the ground
  *  under them changed, their old grids drawn until their turn. */
 export class MeadowField {
-  readonly cells = new Map<string, Cell>();
+  /** By `cellKey`: a number, so the cells round the eye are looked up each frame making nothing. */
+  readonly cells = new Map<number, Cell>();
   /** The slots each frame's reads filled, for the view to send. */
   readonly filled: Cell[] = [];
   private readonly free: number[];
@@ -107,23 +111,21 @@ export class MeadowField {
   update(eyeX: number, eyeY: number, ground: NatureGround, now: () => number = () => performance.now()): boolean {
     this.filled.length = 0;
     const gap = (cellX: number, cellY: number) => {
-      const [nearX, nearY] = [
-        Math.max(cellX * CELL_M, Math.min(eyeX, (cellX + 1) * CELL_M)),
-        Math.max(cellY * CELL_M, Math.min(eyeY, (cellY + 1) * CELL_M)),
-      ];
+      const nearX = Math.max(cellX * CELL_M, Math.min(eyeX, (cellX + 1) * CELL_M));
+      const nearY = Math.max(cellY * CELL_M, Math.min(eyeY, (cellY + 1) * CELL_M));
       return Math.hypot(nearX - eyeX, nearY - eyeY);
     };
-    for (const [key, cell] of this.cells)
-      if (gap(cell.x, cell.y) > REACH_M + KEPT_PAST_M) {
-        this.cells.delete(key);
-        this.free.push(cell.slot);
-      }
+    this.cells.forEach((cell, key) => {
+      if (gap(cell.x, cell.y) <= REACH_M + KEPT_PAST_M) return;
+      this.cells.delete(key);
+      this.free.push(cell.slot);
+    });
     const wanted: { x: number; y: number; gap: number }[] = [];
     const [fromX, toX] = [Math.floor((eyeX - REACH_M) / CELL_M), Math.floor((eyeX + REACH_M) / CELL_M)];
     const [fromY, toY] = [Math.floor((eyeY - REACH_M) / CELL_M), Math.floor((eyeY + REACH_M) / CELL_M)];
     for (let y = fromY; y <= toY; y++)
       for (let x = fromX; x <= toX; x++) {
-        const cell = this.cells.get(`${x},${y}`);
+        const cell = this.cells.get(cellKey(x, y));
         const stale = cell && cell.version !== ground.version && !this.unchanged(cell, ground);
         if (cell && !stale) {
           if (cell.version !== ground.version) cell.version = ground.version;
@@ -137,12 +139,12 @@ export class MeadowField {
     let read = 0;
     for (const { x, y } of wanted) {
       if (read > 0 && now() > until) break;
-      const known = this.cells.get(`${x},${y}`);
+      const known = this.cells.get(cellKey(x, y));
       const slot = known?.slot ?? this.free.pop();
       if (slot === undefined) break;
       const { grid, clear, low, high, grass } = readCell(x, y, ground);
       const cell: Cell = { x, y, slot, grid, clear, version: ground.version, low, high, grass };
-      this.cells.set(`${x},${y}`, cell);
+      this.cells.set(cellKey(x, y), cell);
       this.filled.push(cell);
       read++;
     }

@@ -21,7 +21,7 @@ collections beside it, the lore alone recommended, the owner wrote:
 
 ## What it settles
 
-- The menu has a Compendium tab, home to the lore books ([[Interface]], "Compendium"; [[Lore]]).
+- The menu has a Compendium tab, home to the lore books ([[Menu]], "Compendium"; [[Lore]]).
 - Its front is laid as Destiny's Collections, for the lore alone; a category opened is laid as Destiny's Lore screen.
 - Each lore book holds several chapters, each found through the world, through quests or through the story.
 - The books themselves are the owner's to write later.

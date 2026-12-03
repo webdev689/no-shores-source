@@ -1,7 +1,7 @@
 // The page's side of the game's sound: its one audio context, made and woken by the player's first press or key, and
 // every call the game's worker sends (`audioAway.ts`) carried out on it, each number held for what it stands for
 // until the worker lets it go.
-import { channelsOf, measuredOf } from '../soundMeasure.ts';
+import { channelsOf, measuredOfSlowly } from '../soundMeasure.ts';
 import {
   type AudioOp,
   type AudioReply,
@@ -26,9 +26,20 @@ export class AudioHost {
     [this.reply, this.made] = [reply, made];
   }
 
+  /** Whether the sound is shut for good: the game has stopped, and no press wakes it again. */
+  closed = false;
+
+  /** Shuts the sound for good, cutting off whatever plays: the game has stopped. */
+  close(): void {
+    this.closed = true;
+    void this.audio?.close().catch(() => undefined);
+    this.audio = null;
+  }
+
   /** Makes the context on the player's press or key, as a browser lets sound start only then, and wakes it again on a
    *  later one, should the browser have stopped it; says the clock either way. */
   wake(): void {
+    if (this.closed) return;
     if (!this.audio) {
       let audio: AudioContext;
       try {
@@ -47,6 +58,18 @@ export class AudioHost {
     }
     if (this.audio.state !== 'running') void this.audio.resume();
     this.clock();
+  }
+
+  /** The page shown again (a phone taken out): the sound the browser stopped while it was away is woken without waiting
+   *  for a press, where the browser lets it (one granted sound once may start it again); a later press wakes it
+   *  where not. */
+  back(): void {
+    if (this.audio && !this.closed && this.audio.state !== 'running') void this.audio.resume().catch(() => undefined);
+  }
+
+  /** The page put away on a phone: its sound rests, its thread idle, until the page shows again (`back`). */
+  rest(): void {
+    if (this.audio && !this.closed && this.audio.state === 'running') void this.audio.suspend().catch(() => undefined);
   }
 
   /** The clock as it stands now. */
@@ -156,10 +179,11 @@ export class AudioHost {
         // Kept here alone: the game is told only the buffer's shape and how it measures, never its samples.
         const [, id, data] = told;
         audio.decodeAudioData(data).then(
-          (buffer) => {
+          async (buffer) => {
             this.held.set(id, buffer);
             const { length, numberOfChannels, sampleRate } = buffer;
-            const measured = measuredOf(channelsOf(buffer), sampleRate);
+            // Measured a little at a time, so the sound the page plays meanwhile never waits on it.
+            const measured = await measuredOfSlowly(channelsOf(buffer), sampleRate);
             this.reply({ kind: 'measured', id, length, numberOfChannels, sampleRate, measured });
           },
           (error: unknown) => this.reply({ kind: 'decoded', id, error: String(error) }),

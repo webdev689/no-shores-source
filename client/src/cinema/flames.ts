@@ -12,6 +12,7 @@ import {
   fireGlows,
   fireParts,
   type Point,
+  roofedOver,
   smokeClearM,
   type Stops,
   type Wind,
@@ -38,6 +39,10 @@ const PREMULTIPLIED = { srcFactor: 'one', dstFactor: 'one-minus-src-alpha', oper
 export const TONGUES_READ_M = { perSize: 120, least: 12 } as const;
 /** How far a fire's light reaches, metres a metre of its height, and never less than the least. */
 const LAMP_REACH_M = { perSize: 8, least: 4 } as const;
+
+/** The least height a fire is drawn at, metres: some ten of its texels, enough for its palette to step from the red
+ *  rim to its yellow heart, so a candle's reads as a flame and not a red speck. */
+export const FIRE_LEAST_M = 0.2;
 
 /** How far a fire's glow reads, metres a metre of its height: past it the glow is under some two pixels across, and the
  *  fire is not drawn at all, the glowing thing it burns in (a lantern's glass, a brazier's coals) left to show it. */
@@ -74,46 +79,108 @@ function clearOf(fire: Fire, wind: Wind, stops: Stops): number {
   return clearM;
 }
 
+/** Whether each fire stands under a roof, as last measured against its place's solids. */
+const roofedOf = new WeakMap<Fire, { readonly stops: Stops; readonly roofed: boolean }>();
+const STILL: Wind = [0, 0];
+
+/** Whether `fire` stands under one of `stops` (`roofedOver`): measured again only as the place's solids change. */
+function underRoof(fire: Fire, stops: Stops): boolean {
+  const known = roofedOf.get(fire);
+  if (known?.stops === stops) return known.roofed;
+  const roofed = roofedOver(fire, stops);
+  roofedOf.set(fire, { stops, roofed });
+  return roofed;
+}
+
 /** The fire's packed parts at `time`, worked out again only when its frame turns or it comes near or goes `far`; a
  *  change in the wind is taken up then. Far, it is its glows alone. Its tongues go after its smoke, the core one last,
  *  so the brightest flame stands over the rest. Each part carries its kind and a noise seed of its own from the
  *  fire's, so its licks and edges never hang on its slot. */
-function packedFire(fire: Fire, time: number, wind: Wind, far: boolean, stops: Stops | null): Packed {
+function packedFire(fire: Fire, time: number, wind: Wind, far: boolean, stops: Stops | null, smoky = true): Packed {
   const frame = fireFrame(fire, time);
   const known = packedOf.get(fire);
   if (known?.frame === frame && known.far === far) return known;
   if (far) return farPacked(fire, time, frame, known);
-  const parts = far
-    ? { smoke: [], wisps: [], tongues: [], embers: [], held: 0, glows: fireGlows(fire, time) }
-    : fireParts(fire, time, wind, stops ? clearOf(fire, wind, stops) : Infinity);
-  const shown: number[] = [];
-  const glows: number[] = [];
+  const parts = fireParts(fire, time, wind, stops ? clearOf(fire, wind, stops) : Infinity);
+  const smoke = smoky ? parts.smoke : NO_SMOKE;
+  const count = smoke.length + parts.wisps.length + parts.tongues.length + parts.embers.length;
+  // Written over what it packed last where the counts hold: a near fire is packed again at each turn of its frame.
+  const sized = (kept: Float64Array | undefined, many: number) =>
+    kept?.length === many * PART_FLOATS ? kept : new Float64Array(many * PART_FLOATS);
+  const shown = sized(known?.shown, count);
+  const glows = sized(known?.glows, parts.glows.length);
+  const seed = Math.trunc(fire.seed) * 131;
   let part = 0;
-  const add = (into: number[], place: Point, kind: number, ...rest: number[]) =>
-    into.push(...place, kind + PART_KINDS * (Math.abs(Math.trunc(fire.seed) * 131 + part++) % NOISE_SEEDS), ...rest);
-  for (const puff of parts.smoke)
-    add(shown, puff.position, PART.smoke, puff.radius, 0, 0, 0, puff.age, puff.warmth, puff.opacity, puff.radius);
-  for (const wisp of parts.wisps)
-    add(shown, wisp.position, PART.wisp, wisp.radius, 0, 0, 0, wisp.heat, parts.held, 0, wisp.radius);
-  for (const tongue of parts.tongues.toReversed())
-    add(shown, tongue.position, PART.tongue, tongue.width, tongue.height, ...tongue.lean, parts.held, 0, 0, 1);
-  for (const ember of parts.embers)
-    add(
+  let slot = 0;
+  /** Writes the next part into `into` at its slot: where it stands, its kind and noise seed, and its shape (its size,
+   *  height and lean, as its kind reads them); answers where the four numbers of its look go. */
+  const add = (
+    into: Float64Array,
+    place: Point,
+    kind: number,
+    size: number,
+    height: number,
+    across: number,
+    along: number,
+  ) => {
+    const first = slot * PART_FLOATS;
+    into[first] = place[0];
+    into[first + 1] = place[1];
+    into[first + 2] = place[2];
+    into[first + 3] = kind + PART_KINDS * (Math.abs(seed + part++) % NOISE_SEEDS);
+    into[first + 4] = size;
+    into[first + 5] = height;
+    into[first + 6] = across;
+    into[first + 7] = along;
+    slot += 1;
+    return first + 8;
+  };
+  /** The four numbers of the look of the part just added (its age, warmth or colour, and its strength). */
+  const look = (into: Float64Array, from: number, first: number, second: number, third: number, strength: number) => {
+    into[from] = first;
+    into[from + 1] = second;
+    into[from + 2] = third;
+    into[from + 3] = strength;
+  };
+  for (const puff of smoke)
+    look(
       shown,
-      ember.position,
-      PART.ember,
-      ember.texels / 2 / FIRE_TEXELS_PER_METRE,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      ember.brightness,
+      add(shown, puff.position, PART.smoke, puff.radius, 0, 0, 0),
+      puff.age,
+      puff.warmth,
+      puff.opacity,
+      puff.radius,
     );
+  for (const wisp of parts.wisps)
+    look(shown, add(shown, wisp.position, PART.wisp, wisp.radius, 0, 0, 0), wisp.heat, parts.held, 0, wisp.radius);
+  for (let index = parts.tongues.length - 1; index >= 0; index--) {
+    const tongue = parts.tongues[index];
+    if (!tongue) continue;
+    const [across, along] = tongue.lean;
+    look(
+      shown,
+      add(shown, tongue.position, PART.tongue, tongue.width, tongue.height, across, along),
+      parts.held,
+      0,
+      0,
+      1,
+    );
+  }
+  for (const ember of parts.embers) {
+    const radius = ember.texels / 2 / FIRE_TEXELS_PER_METRE;
+    look(shown, add(shown, ember.position, PART.ember, radius, 0, 0, 0), 0, 0, 0, ember.brightness);
+  }
+  slot = 0;
   for (const glow of parts.glows)
-    add(glows, glow.position, PART.glow, glow.reach, 0, 0, 0, ...GLOW_COLOUR, glow.strength);
-  const packed = { frame, far, shown: Float64Array.from(shown), glows: Float64Array.from(glows) };
+    look(
+      glows,
+      add(glows, glow.position, PART.glow, glow.reach, 0, 0, 0),
+      GLOW_COLOUR[0],
+      GLOW_COLOUR[1],
+      GLOW_COLOUR[2],
+      glow.strength,
+    );
+  const packed = { frame, far, shown, glows };
   packedOf.set(fire, packed);
   return packed;
 }
@@ -142,11 +209,12 @@ function farPacked(fire: Fire, time: number, frame: number, known: Packed | unde
   return packed;
 }
 const NOTHING = new Float64Array(0);
+const NO_SMOKE: readonly never[] = [];
 
 /** The fires' parts at `time`, each as `PART_FLOATS` floats measured from `eye`, into `into` from its start: every
  *  fire's smoke, wisps, flames and embers, then every glow, a fire past where its tongues read its glow alone; its
- *  smoke held short of `stops`, the place's solids, where there are any. Gives how many of each were written; past
- *  the buffer's room, parts are left out before any glow is. */
+ *  smoke held short of `stops`, the place's solids, where there are any, and rising straight under one. Gives how
+ *  many of each were written; past the buffer's room, parts are left out before any glow is. */
 export function packFires(
   fires: Iterable<Fire>,
   time: number,
@@ -154,12 +222,17 @@ export function packFires(
   eye: Point,
   into: Float32Array,
   stops: Stops | null = null,
+  indoors = false,
 ): { shown: number; glows: number } {
   const most = Math.floor(into.length / PART_FLOATS);
   const all: Packed[] = [];
   for (const fire of fires) {
     const away = Math.hypot(fire.at[0] - eye[0], fire.at[1] - eye[1], fire.at[2] - eye[2]);
-    if (away <= GLOW_READS_M * fire.sizeM) all.push(packedFire(fire, time, wind, farFire(fire, eye), stops));
+    if (away > GLOW_READS_M * fire.sizeM) continue;
+    // Under a roof (a ceiling, a cave's, every room of a dungeon's) the sky's wind never reaches a fire, which draws
+    // no smoke there: its flames and embers rise straight.
+    const roofed = indoors || (stops !== null && underRoof(fire, stops));
+    all.push(packedFire(fire, time, roofed ? STILL : wind, farFire(fire, eye), stops, !roofed));
   }
   const glows = Math.min(
     most,
@@ -187,6 +260,9 @@ export class Flames {
   wind: Wind = [0, 0];
   /** The solids of the place the fires burn in, which their smoke rises up the face of; none at sea. */
   stops: Stops | null = null;
+  /** Whether every fire it draws stands indoors (a dungeon's, a Breach run's, a home's, the cabin's): no smoke, no
+   *  wind. */
+  indoors = false;
   private readonly device: GPUDevice;
   private readonly module: GPUShaderModule;
   private readonly overLayout: GPUBindGroupLayout;
@@ -254,12 +330,12 @@ export class Flames {
     this.view = device.createBuffer({ size: 144, usage: BUFFER_USAGE.uniform | BUFFER_USAGE.copyDestination });
   }
 
-  /** Lights a fire `sizeM` tall (half a metre to four) with its base at `base` (world metres); gives its id. With
-   *  `along`, the run in metres of an edge burning from `base` (a rail, a spar), it burns all along that edge. Without
-   *  `casts`, its light is not among `lamps`: its place lights a lamp of its own, seeded alike. */
+  /** Lights a fire `sizeM` tall (drawn `FIRE_LEAST_M` tall at the least) with its base at `base` (world metres); gives
+   *  its id. With `along`, the run in metres of an edge burning from `base` (a rail, a spar), it burns all along that
+   *  edge. Without `casts`, its light is not among `lamps`: its place lights a lamp of its own, seeded alike. */
   light(base: Point, sizeM: number, seed: number, along?: Point, casts = true): number {
     const id = this.nextId++;
-    const fire = { at: base, sizeM, seed, ...(along ? { along } : {}) };
+    const fire = { at: base, sizeM: Math.max(sizeM, FIRE_LEAST_M), seed, ...(along ? { along } : {}) };
     this.fires.set(id, fire);
     if (!casts) this.dark.add(fire);
     this.lit = null;
@@ -314,7 +390,7 @@ export class Flames {
 
   /** Works out the fires' parts at `time`, measured from the eye of `shot`; they are drawn over the water. */
   drawInto(_pass: GPURenderPassEncoder, fromEye: Float32Array, shot: { readonly eye: Point }, time: number): void {
-    this.counts = packFires(this.fires.values(), time, this.wind, shot.eye, this.values, this.stops);
+    this.counts = packFires(this.fires.values(), time, this.wind, shot.eye, this.values, this.stops, this.indoors);
     if (this.counts.shown + this.counts.glows === 0) return;
     const used = this.values.subarray(0, (this.counts.shown + this.counts.glows) * PART_FLOATS);
     this.instances ??= this.device.createBuffer({
