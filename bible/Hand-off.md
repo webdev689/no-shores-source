@@ -23,9 +23,9 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
   crack
 - #351 Record the owner's weapon stat tiers and their 72 picks
 - #353 The patrol zone draws whole as you arrive and the Saltgrass Downs gets its design pass toward Destiny 2's EDZ
+- #361 Sea fights begin close, the helm lesson's hulk comes alongside, and the combat follows DFO
 - #357 Leaving any screen takes the mouse back: no pointer is left on the screen
 - #356 Arriving in another place fills your ammo, but not a dungeon's door or a rejoin
-- #361 Sea fights begin close, the helm lesson's hulk comes alongside, and the combat follows DFO
 
 ## Built
 
@@ -71,11 +71,6 @@ Sessions test offline and picture headless. Headless Chromium can lose the game'
 the cores, and SwiftShader is too slow to show the world, so these wait on a real GPU, an ear or a hand. Nothing is
 yet played by hand or with other players in a deployed room.
 
-- **The sea fight's DFO aim and four batteries (#361)**, tested offline and never played: the eye easing out over
-  each battery and the ribbons, rings and posts on a real GPU; the bow guns, a broadside and a fire barrel fired by
-  hand, a barrel drifting onto a ship and its fire; captains firing their bow guns and rolling barrels; the bar's
-  bow and stern cells and the wheel's load; the helm lesson's hulk laid alongside at the gunnery step, sunk, and laid
-  again after sailing off; the prologue's ambush and every other fight beginning within 250 m.
 - **The mouse after a screen (#357)**: played by hand in a real browser and the desktop app, each screen left (a window
   or the chat shut, the held map and the dungeon's lowered, a respawn, an arrival) with the mouse looking round at once;
   a lock the browser refuses (a window shut with Escape a while after a press, a first arrival) hiding the pointer,
@@ -147,6 +142,11 @@ yet played by hand or with other players in a deployed room.
   Lattice's figures' night shading and glow and the seal's wave, never looked at in the game.
 - **The desktop app**: a Windows or Mac installer run, an update installed, a Discord sign-in in its window, the
   AppImage on Ubuntu 23.10 or later.
+- **The sea fight's DFO aim and four batteries (#361)**, tested offline and never played: the eye easing out over
+  each battery and the ribbons, rings and posts on a real GPU; the bow guns, a broadside and a fire barrel fired by
+  hand, a barrel drifting onto a ship and its fire; captains firing their bow guns and rolling barrels; the bar's
+  bow and stern cells and the wheel's load; the helm lesson's hulk laid alongside at the gunnery step, sunk, and laid
+  again after sailing off; the prologue's ambush and every other fight beginning within 250 m.
 - **From the merged pull requests**, each tested offline only (its pull request says what was built and checked):
   - #318, wildlife: a pack crossing a player's path on patrol, a pack replaced unseen, a dungeon's pack room, a Major
     scorpion's sting knocking a player down, the animals' sounds in the game.
@@ -307,11 +307,6 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
-- **Left by #361**, in its description: a fight's land is the coasts' outlines without the rolled islands, so a ship
-  can be brought in where a rolled island stands, as if it were open water; in the World Editor's fleet room a ship put
-  to sea after a captain is called stays where it was put; a lesson hulk with no clear water round the captain is tried
-  again each tick without a word; the lessons' gunnery records are never pruned. The owner's calls it leaves are in
-  [[Open Questions]] ("The sea fight").
 - **Left by the phone build (#349)**, each in its workers' reports and the pull request: upright the held map's
   gauntlets are narrowed and cut by the view's edges (the sheet's torn sides now whole), and sideways the stick's
   waiting ring stands over the left gauntlet's arm; a lesson tracker cut short sideways has no bottom edge; a story
@@ -320,6 +315,11 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   (the zone's rule); a foreseen blow the room then refuses still buzzes, with its hit-stop; a ship's world plates cut at
   the view's edges and overlap in a row (as on the PC). Decorate and setting the borne Lodestone down are used by their
   prompt alone.
+- **Left by #361**, in its description: a fight's land is the coasts' outlines without the rolled islands, so a ship
+  can be brought in where a rolled island stands, as if it were open water; in the World Editor's fleet room a ship put
+  to sea after a captain is called stays where it was put; a lesson hulk with no clear water round the captain is tried
+  again each tick without a word; the lessons' gunnery records are never pruned. The owner's calls it leaves are in
+  [[Open Questions]] ("The sea fight").
 - **Left by the phone's design pass (#349)**, in its workers' reports: exports used only in their own file and the
   test-only `clearOfStick` and `floraBytes` (the system audit's list); the held map's 6 px tap slop against the
   windows' 10, the dialogue box's scroll and the keepers' Close over the home bar at 640x360 (touch audit P3s); the
