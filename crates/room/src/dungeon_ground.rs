@@ -5,7 +5,7 @@
 //! wall's face. Each column of cells holds open spans one over another (`Dungeon::spans`): a body stands on the
 //! highest floor at or below a step over its feet, and a line or a shot is stopped by rock and the slabs between.
 
-use dungeon::{CANDLES_OVER_M, Cell, Dungeon, FLIGHT_CELLS, Span, Stair, storey_at, storey_floor};
+use dungeon::{Cell, Dungeon, FLIGHT_CELLS, Span, Stair, storey_at, storey_floor};
 use movement::heights::WALL_RISE_M;
 use movement::{Heights, TUNING, Terrain};
 
@@ -35,10 +35,10 @@ pub struct DungeonGround {
     solid_storeys: Vec<usize>,
     pub(crate) near: Vec<Vec<usize>>,
     /// Each solid broken down, which nothing meets (`breakables.rs`): the Forge's boxes, then the hidden vault's walls,
-    /// then the pots.
+    /// then the alcoves' walls, the rubble and the collapses' slabs, then the pots.
     pub(crate) down: Vec<bool>,
-    /// The solids a hit breaks, each its number and what it is, in the order the snapshot's bits name them.
-    pub(crate) breakable: Vec<(usize, breakables::Kind, Option<usize>)>,
+    /// What a hit breaks, in the order the snapshot's bits name them.
+    pub(crate) breakable: Vec<breakables::Breaks>,
     /// Where each great space is left, its way out's landing: no walk joins the floors past it to the way in's, so a
     /// navmesh keeps them by it.
     pub(crate) beyond: Vec<[f64; 3]>,
@@ -117,48 +117,87 @@ impl DungeonGround {
         })
     }
 
-    /// The ground of a dungeon as its room stands it: the Forge's, with the hidden vault's walls standing in its
-    /// doorways after its boxes; and what a hit breaks, those walls and then each light prop that smashes
-    /// (`models::smashed`) but in a room of `kept` (an Elite Dungeon's seals' and its Court's).
+    /// The ground of a dungeon as its room stands it: the Forge's, with the cracked walls standing in the hidden
+    /// vault's and the alcoves' doorways, the rubble in its corridors and the collapses' slabs after its boxes; and
+    /// what a hit breaks: the hidden vault's walls, each wooden prop that smashes (`Dungeon::smashes`), the pots, then
+    /// the alcoves' walls, the rubble and the collapses, but in a room of `kept` (an Elite Dungeon's seals' and its
+    /// Court's), whose pieces and collapses stand for good.
     #[must_use]
     pub fn of_room(dungeon: &Dungeon, kept: &[usize]) -> Option<Self> {
         let mut ground = Self::of(dungeon)?;
-        for wall in dungeon.hidden_walls() {
-            ground.breakable.push((ground.solids.len(), breakables::Kind::Wall, None));
-            ground.add_solid(wall, dungeon.storey_at(wall[4]));
+        let wall = |at: [f64; 6], solid: usize, behind: usize| breakables::Breaks {
+            kind: breakables::Kind::Wall,
+            at,
+            solid: Some(solid),
+            of: None,
+            behind: Some(behind),
+            crushed: None,
+        };
+        if let Some(hidden) = dungeon.hidden {
+            for at in dungeon.walls_of(hidden) {
+                ground.breakable.push(wall(at, ground.solids.len(), hidden));
+                ground.add_solid(at, dungeon.storey_at(at[4]));
+            }
         }
         // The props' solids follow the jambs and the pillars, in the props' order (`Dungeon::boxes`).
         let first = dungeon.frames.len() * 2 + dungeon.pillars.len();
-        // A piece candles burn on is a fixture's, which never breaks: they would burn on over its rubble.
-        let candles: Vec<[f64; 3]> = dungeon
-            .fixtures
-            .iter()
-            .filter(|fixture| fixture.kind == dungeon::Kind::Candles)
-            .map(|fixture| fixture.at)
-            .collect();
-        let lit = |[west, north, east, south, top]: [f64; 5]| {
-            candles.iter().any(|&[x, y, z]| {
-                (west..=east).contains(&x)
-                    && (north..=south).contains(&y)
-                    && (top..=top + 2.0 * CANDLES_OVER_M).contains(&z)
-            })
-        };
-        let solid = dungeon
-            .props
-            .iter()
-            .enumerate()
-            .filter_map(|(number, prop)| prop.solid.map(|box_of| (number, prop, box_of)));
-        for (solid, (number, prop, box_of)) in (first..).zip(solid) {
+        let solid = dungeon.props.iter().enumerate().filter(|(_, prop)| prop.solid.is_some());
+        for (solid, (number, prop)) in (first..).zip(solid) {
             let room = dungeon.room_at(dungeon.cell_at(prop.at));
-            if dungeon::models::smashed(prop.model) && !lit(box_of) && room.is_none_or(|room| !kept.contains(&room)) {
-                ground.breakable.push((solid, breakables::Kind::Wood, Some(number)));
+            if dungeon.smashes(prop) && room.is_none_or(|room| !kept.contains(&room)) {
+                let at = ground.solids[solid];
+                let kind = breakables::Kind::Wood;
+                ground.breakable.push(breakables::Breaks {
+                    kind,
+                    at,
+                    solid: Some(solid),
+                    of: Some(number),
+                    behind: None,
+                    crushed: None,
+                });
             }
+        }
+        // The alcoves' walls, the rubble and the slabs stand before the pots are laid, so none stands in them; what
+        // breaks of them follows the pots, so the bits the pots had keep their numbers.
+        let mut after = Vec::new();
+        for (at, alcove) in dungeon.alcove_walls() {
+            after.push(wall(at, ground.solids.len(), alcove));
+            ground.add_solid(at, dungeon.storey_at(at[4]));
+        }
+        for &cell in &dungeon.rubble {
+            let at = dungeon.rubble_box(cell);
+            let kind = breakables::Kind::Rubble;
+            after.push(breakables::Breaks {
+                kind,
+                at,
+                solid: Some(ground.solids.len()),
+                of: None,
+                behind: None,
+                crushed: None,
+            });
+            ground.add_solid(at, dungeon.storey_of(cell));
+        }
+        for (number, collapse) in dungeon.collapses.iter().enumerate() {
+            let solid = match collapse.falls {
+                dungeon::Falls::Pillar => collapse.pillar.map(|pillar| dungeon.frames.len() * 2 + pillar),
+                dungeon::Falls::Chandelier => None,
+                dungeon::Falls::Masonry | dungeon::Falls::Scaffold => {
+                    ground.add_solid(collapse.struck, dungeon.rooms[collapse.room].storey);
+                    Some(ground.solids.len() - 1)
+                }
+            };
+            // No collapse stands in a seal's arena nor the end's room (`Dungeon::bring_down`).
+            let (kind, at, crushed) =
+                (breakables::Kind::falls(collapse.falls), collapse.struck, Some(collapse.crushed));
+            after.push(breakables::Breaks { kind, at, solid, of: Some(number), behind: None, crushed });
         }
         // Then its pots, urns and barrels, each a solid of its own.
         for (kind, at) in pots::pots_of(dungeon, &ground, kept) {
-            ground.breakable.push((ground.solids.len(), kind, None));
+            let solid = Some(ground.solids.len());
+            ground.breakable.push(breakables::Breaks { kind, at, solid, of: None, behind: None, crushed: None });
             ground.add_solid(at, dungeon.storey_at(at[4]));
         }
+        ground.breakable.extend(after);
         Some(ground)
     }
 
@@ -178,15 +217,15 @@ impl DungeonGround {
         self.down.push(false);
     }
 
-    /// Whether a solid is one of the hidden vault's walls.
+    /// Whether a solid is one of the cracked walls, the hidden vault's or an alcove's.
     pub(crate) fn is_wall(&self, number: usize) -> bool {
-        self.breakable.iter().any(|&(solid, kind, _)| solid == number && kind == breakables::Kind::Wall)
+        self.breakable.iter().any(|each| each.solid == Some(number) && each.kind == breakables::Kind::Wall)
     }
 
-    /// What a hit breaks here, each what it is, its box, and a prop's number among the dungeon's, in the order the
-    /// snapshot's bits name them.
+    /// What a hit breaks here, each what it is, its box, and the prop or the collapse it is by its number among the
+    /// dungeon's, in the order the snapshot's bits name them.
     pub fn breakables(&self) -> impl Iterator<Item = (breakables::Kind, [f64; 6], Option<usize>)> + '_ {
-        self.breakable.iter().map(|&(solid, kind, prop)| (kind, self.solids[solid], prop))
+        self.breakable.iter().map(|each| (each.kind, each.at, each.of))
     }
 
     /// Breaks down each breakable a bit says is broken and stands each other, a bit each in their order, eight to a
@@ -194,7 +233,9 @@ impl DungeonGround {
     pub fn set_broken(&mut self, bits: &[u8]) {
         for nth in 0..self.breakable.len() {
             let broken = bits.get(nth / 8).is_some_and(|byte| byte & (1 << (nth % 8)) != 0);
-            self.set_down(self.breakable[nth].0, broken);
+            if let Some(solid) = self.breakable[nth].solid {
+                self.set_down(solid, broken);
+            }
         }
     }
 

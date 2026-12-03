@@ -128,6 +128,8 @@ pub enum How {
     Burst = 9,
     Bite = 10,
     Again = 11,
+    /// A collapse's fall on a foe under it (`breakables.rs`).
+    Crush = 12,
 }
 
 /// One thing that happened in the fight, at a tick.
@@ -497,7 +499,7 @@ impl Room {
                 .filter(|(id, fighter)| fighter.side != side && !fighter.dead() && !self.spares(shot.owner, *id))
                 .map(|(id, fighter)| (*id, [fighter.body.x, fighter.body.y, fighter.body.z]))
                 .collect();
-            let flight = fly(&shot, &self.blocks, &self.floor, &bodies);
+            let flight = self.ring_stops(&shot, fly(&shot, &self.blocks, &self.floor, &bodies));
             if let Flight::Stopped { at, .. } = flight
                 && combat::shots::shot_numbers(shot.ranged).0 <= 0.0
             {
@@ -542,7 +544,7 @@ impl Room {
             .filter(|(id, fighter)| self.foes.contains_key(id) && !fighter.dead() && !fighter.side.is_players())
             .map(|(id, fighter)| (*id, [fighter.body.x, fighter.body.y, fighter.body.z]))
             .collect();
-        let (stop, struck, stopped) = match fly(shot, &self.blocks, &self.floor, &bodies) {
+        let (stop, struck, stopped) = match self.ring_stops(shot, fly(shot, &self.blocks, &self.floor, &bodies)) {
             Flight::Stopped { at, struck } => (at, struck, true),
             Flight::Flying(next) => (next.at, None, false),
         };

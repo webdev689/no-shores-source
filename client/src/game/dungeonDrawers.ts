@@ -19,6 +19,7 @@ import { type Drained, DungeonScene } from './dungeonScene.ts';
 import { breathersOf, breathMarks, DungeonBreath, NO_BREATH } from './dungeonBreath.ts';
 import { DungeonView } from './dungeonView.ts';
 import { BreaksSeen } from './dungeonBreakables.ts';
+import { dustOf, tremorAt } from './dungeonCollapses.ts';
 import { BREAK_DUST } from '../combat/breakDust.ts';
 import { playCues } from '../ships/fightSounds.ts';
 import { worldOutput } from './uiSounds.ts';
@@ -208,8 +209,14 @@ export class DungeonDrawers {
     this.view.setFinds(foot.finds.drawn);
     const breaks = this.breaks.frame(foot.dungeon?.layout.breakables ?? [], foot.held.broken, time);
     this.view.setBreakables(breaks.shown);
-    BREAK_DUST.shown = breaks.shown;
-    if (foot.dungeon) standWallBlocks(foot.dungeon.layout, foot.held.broken);
+    const dungeon = foot.dungeon?.layout;
+    BREAK_DUST.shown = dungeon ? dustOf(dungeon, breaks.shown) : breaks.shown;
+    if (dungeon) {
+      standWallBlocks(dungeon, foot.held.broken);
+      // What comes down shakes the ground under anyone near as it lands.
+      const tremor = tremorAt(dungeon, breaks.shown, shown.shot.eye);
+      if (tremor > 0) foot.tremor(tremor);
+    }
     playCues(worldOutput(), breaks.broke, shown.shot.eye, [0, 0]);
     const laid = this.piecesLaid();
     // The Warrens' hollow wall, once it has given way, broken open where it stood (`hollowMesh.ts`).

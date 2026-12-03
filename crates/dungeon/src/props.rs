@@ -38,6 +38,21 @@ pub struct Prop {
     pub solid: Option<[f64; 5]>,
 }
 
+impl Prop {
+    /// The middle of its plan at its foot, from its model's box, its origin and its yaw: a hanging's too, whose origin
+    /// may lie in the cell beside it.
+    #[must_use]
+    pub fn middle(&self) -> [f64; 3] {
+        let Some(model) = crate::prop_model(self.model) else { return self.at };
+        let front =
+            crate::SIDES.into_iter().find(|side| (side.bearing() - self.yaw).abs() < 1e-9).unwrap_or(Side::North);
+        let ([front_x, front_y], [right_x, right_y]) = (front.unit(), front.clockwise().unit());
+        let (box_x, box_z) = ((model.min[0] + model.max[0]) / 2.0, (model.min[2] + model.max[2]) / 2.0);
+        let x = self.at[0] + right_x * box_x + front_x * box_z;
+        [x, self.at[1] + right_y * box_x + front_y * box_z, self.at[2] + model.min[1]]
+    }
+}
+
 impl PropModel {
     /// Its plan with its front to `front`: how far it reaches east-west and north-south (m).
     pub(crate) fn plan(&self, front: Side) -> (f64, f64) {
@@ -113,6 +128,26 @@ impl Dungeon {
         solids.any(|[min_x, min_y, max_x, max_y, top]| {
             self.cell_at([(min_x + max_x) / 2.0, (min_y + max_y) / 2.0, top]) == cell
         })
+    }
+
+    /// Whether a prop smashes when hit: a piece of timber (`models::wooden`) with a solid that no light burns on, no
+    /// candles on its top nor a lantern hung on it as a post, which would burn on in the air over its splinters.
+    #[must_use]
+    pub fn smashes(&self, prop: &Prop) -> bool {
+        let Some([west, north, east, south, top]) = prop.solid else { return false };
+        let post = crate::prop_model(prop.model).is_some_and(|model| model.piece == crate::Piece::Post);
+        let middle = [f64::midpoint(west, east), f64::midpoint(north, south)];
+        let lit = |fixture: &crate::Fixture| {
+            let [x, y, z] = fixture.at;
+            let candles = fixture.kind == crate::Kind::Candles
+                && (west..=east).contains(&x)
+                && (north..=south).contains(&y)
+                && (top..=top + 2.0 * crate::CANDLES_OVER_M).contains(&z);
+            let (dx, dy, off) = (x - middle[0], y - middle[1], crate::fixtures::LANTERN_OFF_POST_M + 1e-6);
+            let hung = dx * dx + dy * dy <= off * off;
+            candles || (post && fixture.kind == crate::Kind::Lantern && hung)
+        };
+        crate::models::wooden(prop.model) && !self.fixtures.iter().any(lit)
     }
 
     /// A room's `count` free cells nearest its middle, those that hold no solid: its quiet cells first and then the

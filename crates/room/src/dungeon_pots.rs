@@ -1,7 +1,8 @@
 //! The pots, urns and barrels a dungeon's rooms stand, as Zelda's and Diablo's do: two or three in a cluster in every
 //! free corner of a room, clay in the crypts, the sanctums and the barrows, barrels in the mines, and each other style
 //! a mix, never on a doorway's cell or the way's, nor in the way in's, the end's (the Court's), a seal's or a vault's
-//! room. Each is a solid of the room's ground and breaks as a light prop does (`breakables.rs`).
+//! room; and in each secret alcove, a cluster in the corner of its back wall, its one cell its doorway's. Each is a
+//! solid of the room's ground and breaks as a wooden prop does (`breakables.rs`).
 
 use crate::dungeon_ground::DungeonGround;
 use crate::dungeon_ground::breakables::Kind;
@@ -51,16 +52,20 @@ pub(crate) fn pots_of(dungeon: &Dungeon, ground: &DungeonGround, kept: &[usize])
         let kinds = kinds_of(dungeon.looks[room.look].key);
         // The first place a chest may stand in the room is kept clear, so its pots never take the last a block has.
         let chest = room.cells.iter().find_map(|&cell| against_walls(dungeon, ground, cell).first().map(chest_box));
+        let alcove = dungeon.alcoves.contains(&number);
         for &cell in &room.cells {
-            let Some((one, other)) = corner_of(dungeon, cell) else { continue };
+            let corner = if alcove { back_corner(dungeon, cell) } else { corner_of(dungeon, cell) };
+            let Some((one, other)) = corner else { continue };
             let count = 2 + hash(cell, 0, 2);
             let pieces = cluster(dungeon, cell, (one, other), count, kinds);
             let storey = dungeon.storey_of(cell);
             let clear = |at: &[f64; 6], so_far: &[(Kind, [f64; 6])]| {
                 let middle = [f64::midpoint(at[0], at[2]), f64::midpoint(at[1], at[3])];
                 let half = (at[2] - at[0]) / 2.0;
+                // Only a piece on its own storey stands in its way: another's stands over or under it.
+                let near = so_far.iter().filter(|(_, other)| (other[4] - at[4]).abs() < 1.0);
                 ground.clear_between(middle, middle, half + CLEAR_M, storey)
-                    && so_far.iter().all(|(_, other)| apart(at, other) >= CLEAR_M)
+                    && near.into_iter().all(|(_, other)| apart(at, other) >= CLEAR_M)
                     && chest.is_none_or(|chest| apart(at, &chest) >= CLEAR_M)
             };
             let fits: Vec<(Kind, [f64; 6])> = pieces.into_iter().filter(|(_, at)| clear(at, &laid)).collect();
@@ -98,6 +103,12 @@ fn corner_of(dungeon: &Dungeon, cell: usize) -> Option<(Side, Side)> {
     }
     let rock = |side: Side| dungeon.beside(cell, side).is_none_or(|next| dungeon.cells[next] == Cell::Rock);
     SIDES.into_iter().find_map(|side| (rock(side) && rock(side.clockwise())).then_some((side, side.clockwise())))
+}
+
+/// An alcove's corner for its cluster: its back wall, across from its corridor, and the wall clockwise of that.
+fn back_corner(dungeon: &Dungeon, cell: usize) -> Option<(Side, Side)> {
+    let corridor = |side: Side| dungeon.beside(cell, side).is_some_and(|next| dungeon.cells[next] == Cell::Corridor);
+    SIDES.into_iter().find(|&side| corridor(side.opposite())).map(|back| (back, back.clockwise()))
 }
 
 /// A cluster of `count` in a cell's corner between sides `one` and `other`: the first off both walls, the next along

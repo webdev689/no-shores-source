@@ -162,8 +162,10 @@ fn blocks_next_in_the_chain_share_the_way_on_on_their_deepest_storey_and_others_
 fn every_dead_end_holds_a_chest_a_vault_a_landmark_the_way_in_or_the_end_and_a_storey_has_one_at_most() {
     let (mut dead, mut rooms) = (0, 0);
     for dungeon in DUNGEONS.iter() {
-        rooms += dungeon.rooms.len();
-        for room in (0..dungeon.rooms.len()).filter(|&room| dungeon.dead_end(room)) {
+        // An alcove is its room's own, carved off it.
+        rooms += dungeon.rooms.len() - dungeon.alcoves.len();
+        for room in (0..dungeon.rooms.len()).filter(|&room| dungeon.dead_end(room) && !dungeon.alcoves.contains(&room))
+        {
             dead += 1;
             let holds = room == dungeon.way_in.room
                 || room == dungeon.end()
@@ -307,7 +309,7 @@ fn a_vault_stands_off_the_main_way_one_in_a_short_dungeon_two_in_a_long_one_on_i
         let on_way = |room: usize| dungeon.rooms[room].cells.iter().any(|cell| dungeon.main_way.contains(cell));
         let off: Vec<usize> = (0..dungeon.rooms.len())
             .filter(|&room| room != dungeon.way_in.room && room != dungeon.end() && !on_way(room))
-            .filter(|&room| !dungeon.in_space(room))
+            .filter(|&room| !dungeon.in_space(room) && !dungeon.alcoves.contains(&room))
             .collect();
         assert_eq!(dungeon.vaults.len(), want.min(off.len()));
         let deepest = off.iter().map(|&room| dungeon.rooms[room].storey).max();

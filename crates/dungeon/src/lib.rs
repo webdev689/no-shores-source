@@ -6,9 +6,11 @@
 //! of their own heights. The same seed lays the same dungeon on every machine: the maths is + - * / and comparisons,
 //! and every draw is made on a lane of its own (`lane`).
 
+mod alcoves;
 mod arenas;
 mod banks;
 mod block;
+mod collapses;
 mod descent;
 mod dungeon;
 mod fixtures;
@@ -23,6 +25,7 @@ mod names;
 mod pit;
 mod props;
 mod purposes;
+mod rubble;
 mod shapes;
 mod spaces;
 mod storeys;
@@ -33,6 +36,9 @@ mod ways;
 
 pub use arenas::{ARENA_CELLS, ARENA_HEIGHT_M, arenas_for};
 pub use block::{BLOCK_CELLS, Opening};
+pub use collapses::{
+    Collapse, Falls, PILLAR_CRUSH_HALF_M, RING_HALF_M, RING_OVER_M, RING_TALL_M, SLAB_DEEP_M, SLAB_HIGH_M,
+};
 pub use dungeon::{
     BLOCKS, DOORWAY_HALF_M, Dungeon, ELITE_BLOCKS, EXIT_HEIGHT_M, EXIT_WIDTH_M, FLOOR_M, Frame, JAMB_DEPTH_M, LINTEL_M,
     PILLAR_HALF_M, Room, WallDoor,
@@ -47,6 +53,7 @@ pub use names::named;
 pub use pit::{PIT_KERB_M, Pit};
 pub use props::{HUNG_M, POSTS_A_ROOM, Prop, posts_for};
 pub use purposes::{Bank, Facing, Lay, Light, Lit, Pattern, Purpose};
+pub use rubble::RUBBLE_HIGH_M;
 pub use shapes::{Ceiling, Roof, Shape};
 pub use spaces::{LEDGE_THICK_M, SPACE_ROOF_M, SPACE_STOREYS_LEAST, Space, SpaceKind};
 pub use storeys::{
@@ -161,9 +168,13 @@ pub fn of_patrol(patrol: &str, number: usize) -> (u32, Style) {
 }
 
 #[cfg(test)]
+mod alcoves_tests;
+#[cfg(test)]
 mod arenas_tests;
 #[cfg(test)]
 mod block_tests;
+#[cfg(test)]
+mod collapses_tests;
 #[cfg(test)]
 mod descent_tests;
 #[cfg(test)]
@@ -175,9 +186,13 @@ mod hidden_tests;
 #[cfg(test)]
 mod landmarks_tests;
 #[cfg(test)]
+mod models_tests;
+#[cfg(test)]
 mod props_tests;
 #[cfg(test)]
 mod purposes_tests;
+#[cfg(test)]
+mod rubble_tests;
 #[cfg(test)]
 mod shapes_tests;
 #[cfg(test)]

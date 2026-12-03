@@ -85,7 +85,8 @@ fn where_no_room_can_be_walled_off_a_small_vault_is_carved_one_cell_from_a_room_
         // Beside a room but the way in's and the end, or one of those two where no other room has room for it.
         assert!(host != hidden);
         let last_resort = host == dungeon.way_in.room || host == dungeon.end();
-        assert!(!last_resort || dungeon.rooms.len() <= 4, "the way in's or the end's in a dungeon of few rooms alone");
+        let rooms = dungeon.rooms.len() - dungeon.alcoves.len();
+        assert!(!last_resort || rooms <= 4, "the way in's or the end's in a dungeon of few rooms alone");
         assert!(room.width * room.depth <= 4 && room.cells.len() == room.width * room.depth);
         // Rock all round it but the corridor.
         for &cell in &room.cells {

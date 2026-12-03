@@ -90,7 +90,7 @@ fn keys(value: &Value) -> Vec<&str> {
 
 #[test]
 fn a_dungeon_answers_every_field_of_the_pages_layout_each_consistent_with_the_rest() {
-    let (mut deeper, mut placing) = (0, 0);
+    let (mut deeper, mut placing, mut collapsed) = (0, 0, 0);
     // 180 dungeons, every patrol's every one.
     for nth in 0..180 / dungeon::PER_PATROL {
         for number in 0..dungeon::PER_PATROL {
@@ -106,6 +106,7 @@ fn a_dungeon_answers_every_field_of_the_pages_layout_each_consistent_with_the_re
                 "cellLooks",
                 "ceilings",
                 "cells",
+                "collapses",
                 "columns",
                 "doorway",
                 "end",
@@ -176,6 +177,26 @@ fn a_dungeon_answers_every_field_of_the_pages_layout_each_consistent_with_the_re
                 assert_eq!(*read, serde_json::json!([0, wall]), "a cracked wall and its box");
             }
             assert!(breakables.len() >= walls.len() && !walls.is_empty());
+            // The collapses last, each its kind, its struck box and its number, its own laid out with it.
+            let collapses = laid["collapses"].as_array().unwrap();
+            assert_eq!(collapses.len(), native.collapses.len());
+            let falls = &breakables[breakables.len() - collapses.len()..];
+            for (nth, ((read, fell), collapse)) in collapses.iter().zip(falls).zip(&native.collapses).enumerate() {
+                let kind = room::dungeon_ground::breakables::Kind::falls(collapse.falls) as u8;
+                assert_eq!(*fell, serde_json::json!([kind, collapse.struck, nth]), "its breakable");
+                assert_eq!(read["kind"], kind);
+                assert_eq!(read["box"], serde_json::json!(collapse.struck));
+                assert_eq!(read["crushed"], serde_json::json!(collapse.crushed));
+                assert_eq!(read["fall"], serde_json::json!(collapse.fall.map(super::side_number)));
+                assert_eq!(read["pillar"], serde_json::json!(collapse.pillar));
+                assert_eq!(read["room"], collapse.room);
+                // The page drops a fallen pillar's box from its course by its six numbers, as the room downs it.
+                if let Some(pillar) = collapse.pillar {
+                    let own = &laid["boxes"][native.frames.len() * 2 + pillar];
+                    assert_eq!(*own, serde_json::json!(collapse.struck), "its pillar's box");
+                }
+            }
+            collapsed += collapses.len();
             assert_eq!(laid["props"].as_array().unwrap().len(), native.props.len());
             let spaces = laid["spaces"].as_array().unwrap();
             assert_eq!(spaces.len(), native.spaces.len());
@@ -203,6 +224,7 @@ fn a_dungeon_answers_every_field_of_the_pages_layout_each_consistent_with_the_re
     }
     assert!(deeper > 30 && deeper < 150, "{deeper} of 180 break into the style below");
     assert!(placing > 170, "{placing} of 180 place a landmark");
+    assert!(collapsed > 180, "{collapsed} collapses over 180");
 }
 
 #[test]

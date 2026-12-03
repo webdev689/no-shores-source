@@ -63,7 +63,7 @@ pub const FUNGUS_TOP_M: f64 = 0.5;
 /// A lantern's height, how far off its wall it hangs, and how far from a post's middle (m).
 pub const LANTERN_M: f64 = 2.0;
 const LANTERN_OFF_WALL_M: f64 = 0.25;
-const LANTERN_OFF_POST_M: f64 = 0.3;
+pub(crate) const LANTERN_OFF_POST_M: f64 = 0.3;
 /// A hearth's fire: its height, and how far forward of the hearth's middle it burns, as a share of its depth.
 const HEARTH_FIRE_M: f64 = 0.3;
 const HEARTH_FIRE_FORWARD: f64 = 0.15;

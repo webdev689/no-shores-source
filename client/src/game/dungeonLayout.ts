@@ -109,9 +109,11 @@ export interface DungeonLayout {
   /** An Elite Dungeon's encounters, as its room lays them; none in any other dungeon. */
   readonly encounters?: EncounterLayout;
   /** What a hit breaks, as its room stands it: each its kind (0 a cracked wall, 1 a wooden prop, 2 a pot or an urn, 3 a
-   *  barrel), its box and a prop's number among `props`, in the order the snapshot's bits name them; none in a passage
-   *  zone. */
+   *  barrel, 4 rubble, 5 to 8 a collapse's), its box, and a prop's number among `props` or a collapse's among
+   *  `collapses`, in the order the snapshot's bits name them; none in a passage zone. */
   readonly breakables?: readonly (readonly [number, Box] | readonly [number, Box, number])[];
+  /** What comes down when struck (crates/dungeon/src/collapses.rs); none from a module older than collapses. */
+  readonly collapses?: readonly CollapseLaid[];
   /** A story mission's run: what its dressing hangs on (`dungeonDig.ts`); none in any other dungeon. */
   readonly mission?: MissionLaid;
   /** The Worm's Throat behind an Elite Dungeon's hollow wall, by that dungeon's place; none in any other dungeon. */
@@ -160,6 +162,18 @@ export interface SpaceLayout {
   readonly exit: number;
   readonly floor: number;
   readonly ledges: readonly Box[];
+}
+
+/** A collapse: its kind as a breakable (5 a pillar, 6 a chandelier, 7 a leaning wall of masonry, 8 a scaffold), its
+ *  room, the box a hit strikes, the side it falls to (none: straight down), the floor it crushes up to its room's
+ *  ceiling, and the pillar it is by its number among `pillars`. */
+export interface CollapseLaid {
+  readonly kind: number;
+  readonly room: number;
+  readonly box: Box;
+  readonly fall: number | null;
+  readonly crushed: Box;
+  readonly pillar: number | null;
 }
 
 /** A flight of stairs (`DungeonLayout.stairs`). */
@@ -447,44 +461,60 @@ export function courseOf(layout: DungeonLayout): Block[] {
   ];
 }
 
-/** Each layout's hidden vault's walls as blocks, one object each, kept so a break lays its own flat. */
-const WALL_BLOCKS = new WeakMap<DungeonLayout, { -readonly [Key in keyof Block]: Block[Key] }[]>();
+/** Each layout's cracked walls as blocks, one object each, kept so a break lays its own flat: each with its number
+ *  among the breakables and its top standing. */
+type WallBlock = { -readonly [Key in keyof Block]: Block[Key] } & { readonly index: number; readonly stands: number };
+const WALL_BLOCKS = new WeakMap<DungeonLayout, WallBlock[]>();
 
-/** The hidden vault's walls as blocks (the layout's breakables of kind 0), the same objects every time it is asked. */
-function wallBlocksOf(layout: DungeonLayout) {
+/** The cracked walls as blocks (the layout's breakables of kind 0), each with its number among the breakables, the
+ *  same objects every time it is asked. */
+function wallBlocksOf(layout: DungeonLayout): WallBlock[] {
   const kept = WALL_BLOCKS.get(layout);
   if (kept) return kept;
-  const walls = (layout.breakables ?? []).filter(([kind]) => kind === 0);
-  const made = walls.map(([, [minX, minY, maxX, maxY, bottom, top]]) => ({ minX, minY, maxX, maxY, top, bottom }));
+  const walls = (layout.breakables ?? []).flatMap(([kind, box], index) => (kind === 0 ? [{ box, index }] : []));
+  const made = walls.map(({ box: [minX, minY, maxX, maxY, bottom, top], index }) => ({
+    minX,
+    minY,
+    maxX,
+    maxY,
+    top,
+    bottom,
+    index,
+    stands: top,
+  }));
   WALL_BLOCKS.set(layout, made);
   return made;
 }
 
-/** Stands each of the hidden vault's walls as the snapshot's bits say (a bit each, the walls first): a broken one laid
- *  flat at its foot, so the camera and the shots pass where its stones fell. */
+/** Stands each cracked wall, the hidden vault's and the alcoves', as the snapshot's bits say (a bit each, in the
+ *  breakables' order): a broken one laid flat at its foot, so the camera and the shots pass where its stones fell. */
 export function standWallBlocks(layout: DungeonLayout, bits: readonly number[]): void {
-  const walls = (layout.breakables ?? []).filter(([kind]) => kind === 0);
-  wallBlocksOf(layout).forEach((block, index) => {
-    const broken = (((bits[index >> 3] ?? 0) >> (index & 7)) & 1) === 1;
-    block.top = broken ? block.bottom : (walls[index]?.[1][5] ?? block.top);
-  });
+  for (const block of wallBlocksOf(layout)) {
+    const broken = (((bits[block.index >> 3] ?? 0) >> (block.index & 7)) & 1) === 1;
+    block.top = broken ? block.bottom : block.stands;
+  }
 }
 
 /** Each breakable's box as `seenBlocks` holds it, in the order the snapshot's bits name them, for a `BrokenCourse` to
- *  drop once smashed: none for a wall, laid flat in place (`standWallBlocks`). */
+ *  drop once broken: none for a wall, laid flat in place (`standWallBlocks`), nor for a chandelier, which stands in
+ *  nobody's way; a pillar's is its own among the layout's boxes. */
 export function seenBreakables(layout: DungeonLayout): LaidBox[][] {
   return (layout.breakables ?? []).map(([kind, [minX, minY, maxX, maxY, bottom, top]]) =>
-    kind === 0 ? [] : [[minX, minY, maxX, maxY, top, bottom] as const],
+    kind === 0 || kind === CHANDELIER ? [] : [[minX, minY, maxX, maxY, top, bottom] as const],
   );
 }
 
+/** A chandelier's kind among the breakables, and the kinds that stand as the room's own solids, not the layout's
+ *  boxes: a pot or an urn, a barrel, rubble, a leaning wall and a scaffold. */
+const CHANDELIER = 6;
+const OWN_SOLIDS: ReadonlySet<number> = new Set([2, 3, 4, 7, 8]);
+
 /** The course, every cell of rock beside an open one on its storey (on the top storey standing over the ceilings,
- *  on any other up to the floor over it), the slabs between storeys, the hidden vault's walls while they stand, and
- *  the pots, urns and barrels: what the camera keeps short of and the shots stop on. */
+ *  on any other up to the floor over it), the slabs between storeys, the cracked walls while they stand, and the
+ *  pots, urns, barrels, rubble, leaning walls and scaffolds: what the camera keeps short of and the shots stop on. */
 export function seenBlocks(layout: DungeonLayout): Block[] {
-  // Pots, urns and barrels are the room's own solids, not the layout's boxes.
-  const vessels = (layout.breakables ?? []).filter(([kind]) => kind >= 2);
-  const stood = vessels.map(([, [minX, minY, maxX, maxY, bottom, top]]) => ({ minX, minY, maxX, maxY, top, bottom }));
+  const own = (layout.breakables ?? []).filter(([kind]) => OWN_SOLIDS.has(kind));
+  const stood = own.map(([, [minX, minY, maxX, maxY, bottom, top]]) => ({ minX, minY, maxX, maxY, top, bottom }));
   const blocks = [...courseOf(layout), ...wallBlocksOf(layout), ...stood];
   for (let storey = 0; storey < storeysOf(layout); storey++) {
     const bottom = floorOf(layout, storey);

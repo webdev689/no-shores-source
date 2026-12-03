@@ -177,16 +177,35 @@ fn apart([ax, ay]: [f64; 2], [bx, by]: [f64; 2]) -> f64 {
     (ax - bx) * (ax - bx) + (ay - by) * (ay - by)
 }
 
-/// Whether the straight line from `from` to `to` on `storey` crosses no rock cell (a ring's core, an ell's corner),
-/// looked at every 5 cm along it.
+/// Whether the straight line from `from` to `to` on `storey` crosses no rock cell (a ring's core, an ell's corner), nor
+/// touches one: every cell whose square it meets, edges and corners as well, is open.
 fn rockless(dungeon: &Dungeon, storey: usize, from: [f64; 2], to: [f64; 2]) -> bool {
-    let looks = (apart(from, to).sqrt() / 0.05).ceil().max(1.0) as u32;
-    (0..=looks).all(|look| {
-        let share = f64::from(look) / f64::from(looks);
-        let (x, y) = (from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share);
-        let (column, row) = ((x / CELL_M) as usize, (y / CELL_M) as usize);
-        let cell = (storey * dungeon.rows + row) * dungeon.columns + column;
-        column < dungeon.columns && row < dungeon.rows && dungeon.cells[cell] != Cell::Rock
+    let cells = |axis: usize| {
+        let (low, high) = (from[axis].min(to[axis]), from[axis].max(to[axis]));
+        (low / CELL_M).floor().max(0.0) as usize..=(high / CELL_M).floor().max(0.0) as usize
+    };
+    // Where the line runs inside a square, as shares of its way, from the latest it enters to the earliest it leaves.
+    let meets = |column: usize, row: usize| {
+        let (mut enters, mut leaves) = (0.0_f64, 1.0_f64);
+        for (axis, low) in [(0, column as f64 * CELL_M), (1, row as f64 * CELL_M)] {
+            let along = to[axis] - from[axis];
+            if along.abs() < 1e-12 {
+                if from[axis] < low || from[axis] > low + CELL_M {
+                    return false;
+                }
+                continue;
+            }
+            let (one, other) = ((low - from[axis]) / along, (low + CELL_M - from[axis]) / along);
+            (enters, leaves) = (enters.max(one.min(other)), leaves.min(one.max(other)));
+        }
+        enters <= leaves + 1e-9
+    };
+    cells(1).all(|row| {
+        cells(0).all(|column| {
+            let cell = (storey * dungeon.rows + row) * dungeon.columns + column;
+            let inside = column < dungeon.columns && row < dungeon.rows;
+            !meets(column, row) || (inside && dungeon.cells[cell] != Cell::Rock)
+        })
     })
 }
 
