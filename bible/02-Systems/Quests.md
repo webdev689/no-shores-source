@@ -35,7 +35,7 @@ code:
   - crates/gear/src/quest_lessons.rs#SailAct
   - crates/room/src/lessons.rs#keep_lessons
   - crates/room/src/sea_lessons.rs#keep_lessons
-  - crates/room/src/sea_lessons.rs#moor_hulk
+  - crates/room/src/sea_lessons.rs#lay_hulk
   - crates/room/src/sea_lessons.rs#charted
   - client/src/game/quests/lessons.ts#lessonKeys
   - crates/gear/src/quest_defs.rs#speaker_place
@@ -348,19 +348,19 @@ apart ([[A Lesson's Steps Tick in the Tracker Alone, Not at the Foot]]); the tas
   sea watches each captain on it each tick (`Sea::keep_lessons`), keeping their heading and pace as last seen and how
   far they have turned under way. The page asks the sea (ask 4) each time the held map is raised at the helm
   (`Sea::charted`); the sea takes it only for a captain whose task asks it.
-- **The hulk**: a Grey Tithe Sloop of the lowest rank, its colours struck, moored off Overlook's roadstead on the first
-  bearing clockwise from north, 15 degrees apart, whose water lies clear 1,200 m out and is reached from the roadstead
-  over no land (else 1,000 m; `Sea::mooring`). While a captain's task asks it, their ship at sea and in no fight,
-  the sea sends it to them alone among the hostile ships they see, where it lies (`hulks_waiting`), so there is a ship
-  to sail at. A captain on its step who sails within 900 m of it, out of a fight, is put into a fight of their own
-  with it, their ship hove to (`moor_hulk`): it lies hove to with its hull at
-  the share it struck at, is never scuttled and never boarded, and fires nothing. A ball of the captain's that strikes
-  it is the step. Sailed more than 1,500 m from it while the step waits, or 900 m once the ball is in (short of the
-  roadstead, so the way in is open), it leaves the fight, which ends; while the step waits it is put in again as
-  they come near. Gone down, it lays nothing, pays nothing, and counts for no road and no bounty. While the
-  step waits the sea's gear marks its mooring (`quest_at`, from `Sea::lesson_mark`), which the compass points at,
-  and in its fight (the sea's word says which fight is the hulk's, `lesson`) the tracker keeps the quest in place of
-  the fight's own task: the step, then the way home. A Tithe ship met during the lesson is fought on its own task.
+- **The hulk**: a Grey Tithe Sloop of the lowest rank, its colours struck. It comes once its step is the only one
+  left: the captain at sea and in no fight for 3 s more (so the held map's step ticks and the gunnery's is read), the
+  sea lays it 100 m off their ship, on their heading, its side to them, within a Sloop's 149 m throw: abeam to
+  starboard, else to port, else 60 or 120 degrees off the bow on either side, the first whose water lies 40 m clear of
+  every coast and is reached from the ship over no land (`hulk_spot`); with none, it waits. It is laid in a fight of
+  the captain's own, their ship hove to (`lay_hulk`): it lies hove to with its hull at the share it struck at, is
+  never boarded, and fires nothing. A ball of the captain's that strikes it is the step, and the last of the task;
+  the hulk is scuttled and goes down, and its fight ends with it. Sailed more than 600 m from it before the ball is
+  in, it leaves the fight, which ends, and is laid off their beam again 3 s later. Gone down, it lays nothing, pays
+  nothing, and counts for no road and no bounty. Every step reads "Anywhere" at sea, the gunnery's too; in the hulk's
+  fight (the sea's word says which fight is the hulk's, `lesson`) the tracker keeps the quest in place of the fight's
+  own task: the step, then the way home. A Tithe ship met during the lesson is fought on its own task
+  ([[Sea Combat Comes Over Exactly From DFO, the Helm Lesson Is Overhauled, and Every Sea Fight Begins Close]]).
 - **Bring it home**: docking at Overlook enters its social space, which meets it.
 
 Each lesson's task pays a mission's clear as it is done, as every task that sends the player out does. A save keeps
@@ -481,9 +481,8 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
   from 1, 0 for none), its task (`quest_task`), that task's goals' counts (`quest_counts`), each quest done
   (`quests_done`, 1 or 0 by place), each Art's earned bits (`arts_earned`: 1 the Art, 2 its first Tenet, 4 its
   second), each Art's core choices waiting (`fragment_choices`), where the task's first unmet goal with a
-  place stands in the player's room (`quest_at`: x, y and reach, empty when none is here; at sea, the Harbourmaster's
-  hulk while the sailing lesson asks a ball in it), and the keeper offering the quest walked while it waits
-  (`quest_offered`, their number as ask 64's, 0 for none).
+  place stands in the player's room (`quest_at`: x, y and reach, empty when none is here, as at sea), and the keeper
+  offering the quest walked while it waits (`quest_offered`, their number as ask 64's, 0 for none).
 
 ## In the browser
 

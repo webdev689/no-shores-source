@@ -511,8 +511,8 @@ The sea room ([[Server]]) sails hostile ships among the players' on the [[Overwo
 the Grey Tithe's ships alone ([[Pirates Are Replaced by the Grey Tithe]]). A ship lying parked while its player is
 ashore ([[Server]], "Parked ships") is out of play: no hostile ship sights, chases or meets it.
 
-- **The Harbourmaster's hulk** (`sea_lessons.rs`): the struck Tithe Sloop moored off Overlook, fought alone on the
-  opening's gunnery lesson ([[Quests]], "The lessons").
+- **The Harbourmaster's hulk** (`sea_lessons.rs`): the struck Tithe Sloop laid 100 m off a captain's beam once the
+  opening's gunnery lesson is their last step, fought alone ([[Quests]], "The lessons").
 
 - **Who comes.** Each player at sea rolls half a minute after reaching the water and then every 30 to 70 s
   ([[Hostile Ships and Islands Show on the Sea Map, Travel Goes Anywhere at Sea, and Home Waters End 10 km Out]]); a
@@ -632,15 +632,15 @@ ashore ([[Server]], "Parked ships") is out of play: no hostile ship sights, chas
   a player may not come up with it.
 - **Joining.** A player not fighting, and not in Overlook's home waters, who comes within 750 m of any ship of such a
   fight (by night as far as its lanterns show it, "Night sight"), or of a fight with players in it, joins it: their
-  ship heaves to there and is put into it with the hurts it keeps, beside the friendly ship, and
-  its captains choose whom to fight by their own law, the one each fights reckoned nearer ("Many in a fight"). It is
+  ship heaves to and is put into it with the hurts it keeps, brought in close ("Close in"), beside the friendly ship,
+  and its captains choose whom to fight by their own law, the one each fights reckoned nearer ("Many in a fight"). It is
   won once every Tithe ship is beaten: each pays as a Tithe ship beaten, nothing is paid or lost for the friendly ship
   (`SeaFight::friends`), and one sunk lays nothing that floats. Afloat as the fight ends, it sails on for its port.
 - **The meeting.** A bold ship within 750 m of a player who is not fighting, and not in Overlook's home waters, meets
-  them: it leaves the sea and the fight begins with it where it lay, under sail, and the player's ship hove to
-  (`Fight::meet`). The room steps it each tick by the players' orders on the fight of many ships (a press, the fire,
-  a load, a climb or a burst, is kept until a step uses it, however many orders come in the tick), so the Sloop's stem
-  may ram the captain's, on waters made from the coasts (open sea, the swell on it, dry land on them), until every
+  them: it leaves the sea and the fight begins with it under sail, brought in close ("Close in"), and the player's ship
+  hove to (`Fight::meet`). The room steps it each tick by the players' orders on the fight of many ships (a press, the
+  fire, a load, a climb or a burst, is kept until a step uses it, however many orders come in the tick), so the Sloop's
+  stem may ram the captain's, on waters made from the coasts (open sea, the swell on it, dry land on them), until every
   captain has sunk or gone; its last view is shown once, in the next snapshot however many ticks the room caught up
   before it (`Fights::sent`), and the players sail on from where it left them, keeping their
   hurts.
@@ -665,10 +665,18 @@ ashore ([[Server]], "Parked ships") is out of play: no hostile ship sights, chas
 - **Many in a fight** (`battle.rs`). Any player not fighting and not in Overlook's home waters who comes within 750 m of
   a ship of a fight joins it, a fight with players in it too, their ship hove to under a number of their own; every
   player in it fights every captain, and players never harm one another (a ball passes through a ship of its own flag).
-  A hostile ship at sea within 750 m of a fight joins it on its own side, under sail where it lay: it fights players and
-  captains of other factions. Each player sees the fight from their own ship: their view numbers it as the player's and
-  the fight's first captain as its captain. A player whose ship goes down leaves it; when its last captain has left it,
-  its players sail on from where it left them, each keeping their hurts. Everyone in it is told who joins.
+  A hostile ship at sea within 750 m of a fight joins it on its own side, under sail: it fights players and captains
+  of other factions. Each comes in close ("Close in").
+- **Close in** (`fight_close.rs`, `battle_join.rs`). No sea fight begins out of reach: a ship that comes into one
+  farther than 250 m (`CLOSE_IN_M`) from the nearest ship in it under another flag (a met captain from the player, a
+  joining player from the captains, a joining hostile ship from the players' ships, the player who takes up a clash
+  from its ships) is brought in along its bearing to 250 m of it, keeping its heading and way, so ships closing at a
+  fight's pace bear on each other some ten seconds in. Where the water there, or anywhere on its way in, is too
+  shallow for its draught, it is tried 25 m farther out at a time, up to where it lay; with no such place it stays
+  ([[Sea Combat Comes Over Exactly From DFO, the Helm Lesson Is Overhauled, and Every Sea Fight Begins Close]]). Each
+  player sees the fight from their own ship: their view numbers it as the player's and the fight's first captain as its
+  captain. A player whose ship goes down leaves it; when its last captain has left it, its players sail on from where it
+  left them, each keeping their hurts. Everyone in it is told who joins.
 - **Wary captains** fall only on a ship they outgun 1.25 to one by their fighting powers (`WARY_ODDS`), or one holed
   under 35% of its hull (`GRAPPLE_HULL`), by DFO's `takesPrize`: in a fight by their own mind, and at sea a wary ship
   steers for a player not fighting in its sight whose Sloop it would take as the Sloop's kept hull leaves it

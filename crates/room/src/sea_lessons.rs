@@ -1,8 +1,9 @@
 //! The Harbourmaster's sailing lesson at sea: each tick, a captain whose task asks a sailing act is watched as the sea
 //! sails their ship (`gear::quests::SailAct`): aboard at sea, under way, turned off a heading, the pace dial moved
-//! under way, and the held map raised (the page's word, `charted`); and for the gunnery, a Tithe hulk struck and moored
-//! off Overlook's roadstead, which the sea puts into a fight of the captain's own as they come near: a ball of theirs
-//! that strikes it is the act. It lays nothing and pays nothing as it goes down, and no one boards it.
+//! under way, and the held map raised (the page's word, `charted`). The gunnery comes last: once it is the only act
+//! left, a struck Tithe hulk is laid off the captain's beam within a broadside's reach, in a fight of their own, so the
+//! first shot can strike it; a ball of theirs that strikes it is the act, and it goes down. It lays nothing and pays
+//! nothing as it goes down, and no one boards it.
 
 use super::Sea;
 use crate::PlayerId;
@@ -15,25 +16,25 @@ use naval::damage::State;
 use naval::fight::{CAPTAIN, End, Event as FightEvent, Sailor};
 use naval::ranks::{Commission, GREY_TITHE, Rank};
 use naval::shots::ShotEvent;
-use std::cell::OnceCell;
 use std::collections::BTreeMap;
 
 /// The first number the hulks take among the sea's ships: each captain's is this and their own player's number.
 pub const HULK_FROM: u32 = 0xF000_0000;
-/// How far out from Overlook's roadstead the hulk lies, metres, farthest first: the first clear water on a bearing
-/// whose way from the roadstead meets no land. Each lies past `HULK_NEAR_M`, so a ship putting to sea is not called
-/// to it before it has sailed.
-const MOORED_OUT_M: [f64; 2] = [1_200.0, 1_000.0];
-/// The bearings the hulk's mooring is looked for on, degrees apart, clockwise from north.
-const BEARING_STEP_DEG: f64 = 15.0;
-/// How near the hulk a captain on its lesson sails before the sea puts it into a fight of theirs, metres.
-pub const HULK_NEAR_M: f64 = 900.0;
-/// How far from the hulk a captain sails before it leaves their fight, metres.
-pub const HULK_LEFT_M: f64 = 1_500.0;
+/// How far off the captain's ship the hulk is laid, metres: well within a Sloop's 149 m throw.
+pub const HULK_OFF_M: f64 = 100.0;
+/// How long the captain sails on with the gunnery the only act left before the hulk is laid, seconds: the held map's
+/// step ticks, and the gunnery's is read, before the fight begins.
+pub const HULK_AFTER_S: f64 = 3.0;
+/// How far from the hulk a captain sails, their ball not yet in it, before it leaves their fight, metres; it is laid
+/// off their beam again once the wait is over.
+pub const HULK_LEFT_M: f64 = 600.0;
+/// How clear of every coast the hulk lies, metres, so it rides on open water and not on a shore.
+const HULK_CLEAR_M: i64 = 40;
+/// Where the hulk is tried, degrees clockwise off the captain's heading, in turn: abeam to starboard, then to port,
+/// then each side forward and aft of the beam, so their broadside bears on it, or nearly.
+const HULK_BEARINGS_DEG: [f64; 6] = [90.0, -90.0, 60.0, -60.0, 120.0, -120.0];
 /// How far the captain turns off a heading under way before the step is done, radians.
 pub const STEERED_RAD: f64 = PI / 6.0;
-/// How near the mooring the tracker's mark is met, metres.
-const MOORING_REACH_M: f64 = 60.0;
 
 /// The hulk's number among the sea's ships for a captain, and the captain a number belongs to, if it is a hulk's.
 #[must_use]
@@ -47,11 +48,11 @@ pub fn hulks_captain(id: u32) -> Option<PlayerId> {
 }
 
 /// What the sea keeps for the lesson: each captain's heading and pace as last seen and how far they have turned since
-/// the lesson began, and where the hulk lies, found once.
+/// the lesson began, and the tick since which each captain's only act left is the gunnery, at sea and in no fight.
 #[derive(Debug, Default)]
 pub struct Lessons {
     helmed: BTreeMap<PlayerId, Helmed>,
-    mooring: OnceCell<Option<[f64; 2]>>,
+    gunnery: BTreeMap<PlayerId, u64>,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -78,35 +79,6 @@ fn turn_between(from: f64, to: f64) -> f64 {
 }
 
 impl Sea {
-    /// Where the hulk lies: off Overlook's roadstead, on the first bearing from north whose clear water a way from the
-    /// roadstead reaches, nearest of its distances first; none where the sea holds no Overlook or no such water.
-    #[must_use]
-    pub fn mooring(&self) -> Option<[f64; 2]> {
-        *self.lessons.mooring.get_or_init(|| {
-            let (_, [x, y]) = self.harbour.harbours.ports.iter().find(|(city, _)| city == "overlook")?;
-            let from = super::whole(&[*x, *y])?;
-            let bearings = (0..(360.0 / BEARING_STEP_DEG) as u32).map(|step| f64::from(step) * BEARING_STEP_DEG);
-            MOORED_OUT_M.iter().find_map(|out| {
-                bearings.clone().find_map(|bearing| {
-                    let (east, north) = (libm::sin(bearing.to_radians()), libm::cos(bearing.to_radians()));
-                    let at = [x + east * out, y - north * out];
-                    let point = super::whole(&at)?;
-                    let clear = !on_land(&self.coasts, point) && !leg_meets_land(&self.coasts, from, point);
-                    clear.then_some(at)
-                })
-            })
-        })
-    }
-
-    /// Where the tracker marks a captain's lesson: the hulk's mooring and its reach while their task asks a ball in
-    /// it; none otherwise.
-    #[must_use]
-    pub fn lesson_mark(&self, player: PlayerId) -> Option<[f64; 3]> {
-        let character = self.harbour.characters.get(&player)?;
-        let [x, y] = self.mooring().filter(|_| asked(character).contains(&SailAct::Fire))?;
-        Some([x, y, MOORING_REACH_M])
-    }
-
     /// The page's word that the player raised the held map at the helm: told to their task if it asks it.
     pub fn charted(&mut self, player: PlayerId) {
         let asks =
@@ -116,18 +88,19 @@ impl Sea {
         }
     }
 
-    /// Each tick: each captain whose task asks a sailing act is watched and told each act done; a hulk is put into a
-    /// fight for a captain on its gunnery who comes near it, a ball that strikes it told, and it leaves a fight whose
-    /// captain sails off; a captain whose task asks no sailing is forgotten.
+    /// Each tick: each captain whose task asks a sailing act is watched and told each act done; a captain whose only
+    /// act left is the gunnery, at sea and in no fight for `HULK_AFTER_S`, is laid their hulk; a ball that strikes a
+    /// hulk is told and sinks it, and a hulk leaves a fight whose captain sails off; a captain whose task asks no
+    /// sailing is forgotten.
     pub(super) fn keep_lessons(&mut self) {
         let mut told: Vec<(PlayerId, SailAct)> = Vec::new();
-        let mut near_hulk = Vec::new();
-        let mooring = self.mooring();
+        let mut due = Vec::new();
         for (player, berth) in &self.berths {
             let Some(character) = self.harbour.characters.get(player) else { continue };
             let acts = asked(character);
             if acts.is_empty() {
                 self.lessons.helmed.remove(player);
+                self.lessons.gunnery.remove(player);
                 continue;
             }
             let fighting = self.fights.fighting(*player);
@@ -141,7 +114,7 @@ impl Sea {
                 let turned = was.turned + if steered { turn_between(was.heading, ship.heading) } else { 0.0 };
                 (was, Helmed { heading: ship.heading, pace: ship.pace, under_way, turned })
             });
-            for act in acts {
+            for act in &acts {
                 let done = match act {
                     SailAct::Board => true,
                     SailAct::Sail => under_way,
@@ -152,38 +125,36 @@ impl Sea {
                         let dialed = |pace: u16| super::PACES.contains(&pace);
                         was.under_way && under_way && dialed(was.pace) && dialed(now.pace) && now.pace != was.pace
                     }),
-                    SailAct::Map => false,
-                    SailAct::Fire => {
-                        let near = ship
-                            .zip(mooring)
-                            .is_some_and(|(ship, [x, y])| libm::hypot(ship.x - x, ship.y - y) <= HULK_NEAR_M);
-                        if near && !fighting {
-                            near_hulk.push(*player);
-                        }
-                        false
-                    }
+                    SailAct::Map | SailAct::Fire => false,
                 };
                 if done {
-                    told.push((*player, act));
+                    told.push((*player, *act));
                 }
             }
             if let Some((_, now)) = helmed {
                 self.lessons.helmed.insert(*player, now);
             }
+            if acts == [SailAct::Fire] && ship.is_some() && !fighting {
+                let since = *self.lessons.gunnery.entry(*player).or_insert(self.clock);
+                if (self.clock - since) as f64 * movement::TICK_SECONDS >= HULK_AFTER_S - 1e-9 {
+                    due.push(*player);
+                }
+            } else {
+                self.lessons.gunnery.remove(player);
+            }
         }
         self.lessons.helmed.retain(|player, _| self.berths.contains_key(player));
         told.extend(self.keep_hulks());
-        for player in near_hulk {
-            self.moor_hulk(player);
+        for player in due {
+            self.lay_hulk(player);
         }
         for (player, act) in told {
             self.tell_sea(player, &Event::Sail(act));
         }
     }
 
-    /// The hulks' fights: each ball of its captain's own that struck a hulk this tick is their act, and a hulk whose
-    /// captain lies past `HULK_LEFT_M` of it leaves their fight, or past `HULK_NEAR_M` once the ball is in, so the
-    /// fight is over before they reach Overlook's roadstead and may dock.
+    /// The hulks' fights: each ball of its captain's own that struck a hulk this tick is their act, and sinks it; and
+    /// a hulk still afloat whose captain lies past `HULK_LEFT_M` of it leaves their fight, which ends.
     fn keep_hulks(&mut self) -> Vec<(PlayerId, SailAct)> {
         let mut struck = Vec::new();
         for fought in &mut self.fights.list {
@@ -199,47 +170,39 @@ impl Sea {
             if fought.events.iter().any(theirs) {
                 struck.push((player, SailAct::Fire));
             }
-            let fired = self.harbour.characters.get(&player).is_none_or(|it| !asked(it).contains(&SailAct::Fire));
-            let left = if fired { HULK_NEAR_M } else { HULK_LEFT_M };
             let own = own_ship.and_then(|ship| fought.fight.vessel(ship)).map(|it| it.ship);
             let Some(vessel) = fought.fight.ships.get_mut(&CAPTAIN) else { continue };
-            let off = own.is_some_and(|own| libm::hypot(own.x - vessel.ship.x, own.y - vessel.ship.y) > left);
+            let afloat = vessel.damage.state == State::Struck;
+            let off = own.is_some_and(|own| libm::hypot(own.x - vessel.ship.x, own.y - vessel.ship.y) > HULK_LEFT_M);
             if let Sailor::Captain(command) = &mut vessel.sailor
+                && afloat
                 && off
                 && command.gone.is_none()
             {
                 command.gone = Some(End::Gone);
             }
         }
+        for (player, _) in &struck {
+            self.fights.scuttle_by(hulk_of(*player));
+        }
         struck
     }
 
-    /// Each captain's hulk waiting at its mooring while their task asks the gunnery, their ship is at sea and they are
-    /// in no fight: a ship to sail at, sent to them alone among the hostile ships they see (`room-wasm`'s snapshot).
-    #[must_use]
-    pub fn hulks_waiting(&self) -> Vec<(PlayerId, Hostile)> {
-        let Some(mooring) = self.mooring() else { return Vec::new() };
-        let asks = |player: &PlayerId| {
-            let character = self.harbour.characters.get(player);
-            character.is_some_and(|character| asked(character).contains(&SailAct::Fire))
+    /// Lays a captain's hulk off their ship, where `hulk_spot` finds it water, in a fight of their own: a Grey Tithe
+    /// Sloop of the lowest rank on their heading, its colours struck and its hull at the share it struck at, hove to,
+    /// never scuttled until their ball is in; their own ship hove to.
+    fn lay_hulk(&mut self, player: PlayerId) {
+        let Some(own) = self.berths.get(&player).and_then(|berth| berth.sailing.as_ref()).map(|it| it.ship) else {
+            return;
         };
-        let waiting = self
-            .berths
-            .iter()
-            .filter(|(player, berth)| berth.sailing.is_some() && asks(player) && !self.fights.fighting(**player));
-        waiting.map(|(player, _)| (*player, hulk_at(*player, mooring))).collect()
-    }
-
-    /// Puts the hulk into a fight of the captain's own where it is moored: a Grey Tithe Sloop of the lowest rank, its
-    /// colours struck and its hull at the share it struck at, hove to, never scuttled; their own ship hove to.
-    fn moor_hulk(&mut self, player: PlayerId) {
-        let Some([x, y]) = self.mooring() else { return };
-        let hostile = hulk_at(player, [x, y]);
+        let Some(at) = self.hulk_spot([own.x, own.y], own.heading) else { return };
+        let hostile = hulk_at(player, at, own.heading);
         let time = self.clock as f64 * movement::TICK_SECONDS;
         let Some(own) = super::heave_to((&mut self.berths, &mut self.aboard, &mut self.harbour), player) else {
             return;
         };
-        let weather = self.weather.at([x, y], time);
+        self.lessons.gunnery.remove(&player);
+        let weather = self.weather.at(at, time);
         self.fights.begin_met(own, &hostile, (weather, &self.coasts), time);
         let Some(fought) = self.fights.list.last_mut() else { return };
         let clock = fought.fight.clock;
@@ -251,15 +214,30 @@ impl Sea {
             (command.struck_at, command.boarded) = (Some(clock), true);
         }
     }
+
+    /// Where a captain's hulk is laid: `HULK_OFF_M` off their ship on the first of `HULK_BEARINGS_DEG` off their
+    /// heading whose water lies `HULK_CLEAR_M` clear of every coast, over no land from them; none where no such water
+    /// is.
+    fn hulk_spot(&self, from: [f64; 2], heading: f64) -> Option<[f64; 2]> {
+        let start = super::whole(&from)?;
+        HULK_BEARINGS_DEG.iter().find_map(|off| {
+            let bearing = heading + off.to_radians();
+            let at = [from[0] + libm::sin(bearing) * HULK_OFF_M, from[1] - libm::cos(bearing) * HULK_OFF_M];
+            let point = super::whole(&at)?;
+            let shore = self.coasts.iter().any(|coast| coast.within(point, HULK_CLEAR_M));
+            let clear = !shore && !on_land(&self.coasts, point) && !leg_meets_land(&self.coasts, start, point);
+            clear.then_some(at)
+        })
+    }
 }
 
-/// A captain's hulk as it lies moored: a Grey Tithe Sloop of the lowest rank, hove to, heading east.
-fn hulk_at(player: PlayerId, mooring: [f64; 2]) -> Hostile {
+/// A captain's hulk as it is laid: a Grey Tithe Sloop of the lowest rank, hove to on `heading`.
+fn hulk_at(player: PlayerId, at: [f64; 2], heading: f64) -> Hostile {
     let commission = Commission { faction: GREY_TITHE, rank: Rank::Minor };
-    Hostile::standing(hulk_of(player), player, commission, mooring, PI / 2.0, false)
+    Hostile::standing(hulk_of(player), player, commission, at, heading, false)
 }
 
-/// The captain a fight's hulk is moored for, if it holds one.
+/// The captain a fight's hulk is laid for, if it holds one.
 #[must_use]
 pub fn hulk_in(fought: &SeaFight) -> Option<PlayerId> {
     fought.hostiles.get(&CAPTAIN).and_then(|hostile| hulks_captain(hostile.id))

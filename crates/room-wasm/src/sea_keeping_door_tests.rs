@@ -144,26 +144,3 @@ fn the_sea_says_why_its_tier_shuts_to_a_kept_character_or_a_new_one() {
     seasoned.xp = gear::power::xp_for_level(20);
     assert_eq!(shut(0, seasoned.to_json().as_bytes()), "", "a character of level 20 sails it");
 }
-
-#[test]
-fn a_captain_on_the_sailing_lesson_is_sent_their_hulk_where_it_waits_and_no_one_else_is() {
-    assert!(open_sea(super::TRAFFIC_SEA.as_bytes(), 66));
-    let (captain, other) = (room_join(), room_join());
-    let moored = with_open(|opened| matches!(opened, Opened::Sea(sea) if sea.mooring().is_some()));
-    assert_eq!(moored, Some(true), "the hulk has a mooring off Overlook");
-    for player in [captain, other] {
-        assert_eq!(input(player, &protocol::course_bytes(&[[150_000.0, 95_000.0]], 10)), TAKEN);
-    }
-    room_tick();
-    let mut learning = sailor();
-    let opening = gear::quests::quests().quests.iter().position(|quest| quest.faction == 0).expect("the opening");
-    let tasks = &gear::quests::quests().quests[opening].tasks;
-    learning.quests.set_task(opening, tasks.iter().position(|task| task.id == "learn-the-helm").expect("the lesson"));
-    assert!(gear_door::restore_character(captain, learning.to_json().as_bytes()));
-    assert!(gear_door::restore_character(other, sailor().to_json().as_bytes()));
-    room_tick();
-    snapshot_door::prepare();
-    let hulk = room::sea::lessons::hulk_of(captain);
-    assert!(seen_at_sea(captain).1.contains(&hulk), "the captain sees their hulk: {:?}", seen_at_sea(captain).1);
-    assert!(!seen_at_sea(other).1.contains(&hulk), "no one else does");
-}

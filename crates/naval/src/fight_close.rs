@@ -17,8 +17,8 @@ const SOUND_EVERY_M: f64 = 10.0;
 impl Fight {
     /// Brings ship `id` in toward `to` to `CLOSE_IN_M` off it, on the bearing it lies on from there, where the water
     /// floats it and its way on to `to` crosses nothing too shallow for it: tried at `CLOSE_IN_M`, then each
-    /// `TRY_EVERY_M` farther out, up to where it lies. A ship already as near, or with no such place, stays. Its heading
-    /// and way are kept; its pose is the water's where it comes.
+    /// `TRY_EVERY_M` farther out, up to where it lies. A ship already as near, or with no such place, stays. Its
+    /// heading and way are kept; its pose is the water's where it comes.
     pub fn bring_in(&mut self, id: ShipId, to: [f64; 2], waters: &impl Waters, time: f64) {
         let Some(vessel) = self.ships.get_mut(&id) else { return };
         let (ship, hull) = (vessel.ship, vessel.hull.hull());

@@ -121,8 +121,8 @@ owner has said "later" or "not now", the owner's words follow the question.
   - The Lantern Sea's islands yield brineglass, Saltmere's own resource. Should they yield one of their own?
   - A click on an island the map marks but the sea has not yet told of still asks to travel there, and the trip is
     refused ("The way there crosses land."). What should that click do?
-  - A gunnery lesson's hulk off Overlook counts as a captain in a player's fight, so every player's map in the Lantern
-    Sea marks it. Should it?
+  - A gunnery lesson's hulk counts as a captain in a player's fight, so every player's map in the Lantern Sea marks
+    it. Should it?
 - **The ships** ([[The Ships as Claude Shapes Them]]): should the Tithe Ram and the Fluyt come? The owner: "Not yet".
 - **A voyage stopped by a hostile ship**: should a voyage near one stop, with a roll to slip past it, as DFO's Travel
   Options encounter does ([[Naval Combat]], "Limits")? The owner: "Not now".

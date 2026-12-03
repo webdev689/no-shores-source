@@ -18,11 +18,13 @@ import type { StoryFrame } from './stage.ts';
 import type { Story } from './story.ts';
 
 const LENS = { fov: 0.9, near: 0.3, far: 30_000 } as const;
-/** The ships coming for it: bearing off its bow (radians, to starboard), how far off they first show, and their way. */
+/** The ships coming for it: bearing off its bow (radians, to starboard), how far off they first show, and their way.
+ *  Over the sighting's 13 s at their way they close 65 m, so the fight takes each up within the 250 m a sea fight
+ *  begins at, its guns bearing within seconds. */
 export const INBOUND: readonly { readonly bearing: number; readonly distanceM: number }[] = [
-  { bearing: -0.32, distanceM: 760 },
-  { bearing: 0.05, distanceM: 820 },
-  { bearing: 0.38, distanceM: 720 },
+  { bearing: -0.32, distanceM: 300 },
+  { bearing: 0.05, distanceM: 315 },
+  { bearing: 0.38, distanceM: 290 },
 ];
 export const INBOUND_WAY_M_S = 5;
 /** Their captains, Majors of the Grey Tithe, as the fight takes them up (`ambushersFrom`). */
