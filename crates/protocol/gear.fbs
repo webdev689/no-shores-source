@@ -329,6 +329,8 @@ table Gear {
   skill_xp: [uint];
   // Their trip into a hub town's forest, none outside one.
   trek: GearTrek;
+  // The questline under way in a hub town's forest, none without one.
+  forest_quest: GearForestQuest;
 }
 
 // What a dive has found and not yet kept: its Vestiges and items (as the gear's, numbered 0), its Weapon and Armor
@@ -369,6 +371,15 @@ table GearTrek {
   depth: uint;
   from: uint;
   dungeon: bool;
+}
+
+// A questline under way in a hub town's forest: its hub town's node id and the week of its forest, the depth of the
+// block whose note began it, and its step: 0 the marked body to search, 1 the cache to open.
+table GearForestQuest {
+  hub: string;
+  week: uint;
+  from: uint;
+  step: ubyte;
 }
 
 // An island's passages' lamps for a player: the island, the lamps lit this week by number (1 to 4), and whether the

@@ -1,7 +1,7 @@
-//! A block of a hub town's forest as a room: laid from its tract at its arrival, its posts and spots kept and no foe
-//! stood; a trip set out from the hub town's ride's end, gone on, back and home block by block, each only from its
-//! way; each player stood where they come in, their trip ended in any other room; and once the week turns, only the
-//! way home open.
+//! A block of a hub town's forest as a room: laid from its tract at its arrival, its posts, spots and dead kept
+//! (what stands there, `forest_dead_tests.rs`); a trip set out from the hub town's ride's end, gone on, back and home
+//! block by block, each only from its way; each player stood where they come in, their trip ended in any other room;
+//! and once the week turns, only the way home open.
 
 use super::INSIDE_WAY_M;
 use crate::{ForestAsk, PlayerId, Room, standing_on};
@@ -83,7 +83,7 @@ fn code(refusal: Refusal) -> u8 {
 }
 
 #[test]
-fn a_block_stands_at_its_tracts_arrival_with_its_sites_kept_and_no_foe() {
+fn a_block_stands_at_its_tracts_arrival_with_its_sites_and_its_dead_kept() {
     let room = block();
     let tract = tract();
     assert_eq!(room.section.as_ref().map(|section| section.spawns.clone()), Some(vec![tract.arrive]));
@@ -92,7 +92,8 @@ fn a_block_stands_at_its_tracts_arrival_with_its_sites_kept_and_no_foe() {
     let kept = room.forest_block().expect("a block");
     assert_eq!((kept.hub.as_str(), kept.week, kept.depth), (HUB, WEEK, DEPTH));
     assert_eq!((&kept.posts, &kept.spots), (&tract.posts, &tract.spots));
-    assert_eq!(room.living_foes(), 0);
+    let (dead, marks) = crate::forest_dead::dead_of(tract, (HUB, WEEK, DEPTH));
+    assert_eq!((&kept.dead, kept.marks), (&dead, marks));
     assert!(!room.forest_turned());
     let on_floor = |at: [f64; 2]| [at[0], at[1], room.floor.height_at(at[0], at[1])];
     for &post in &tract.posts {

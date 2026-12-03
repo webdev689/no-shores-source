@@ -363,3 +363,10 @@ fn a_caves_rock_roofs_the_trail_its_whole_length() {
         assert_eq!(caves.is_empty(), kind.caves.is_empty(), "{}: its cave's rock", tract.key);
     }
 }
+
+#[test]
+fn the_notes_beside_the_dead_read_each_a_few_short_lines() {
+    let notes = notes();
+    assert!(notes.len() >= 12, "{} notes", notes.len());
+    assert!(notes.iter().all(|note| !note.is_empty() && note.split_whitespace().count() <= 40));
+}

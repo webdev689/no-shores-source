@@ -55,4 +55,5 @@ Asked whether the islands' own material nodes change the same way, the owner wro
 
 It settles what [[Explore's Forest Is Contained Blocks, Each Leading to the Next, After Red Dead 2's Tall Trees]] left
 to be talked through: what a player finds in a block. It replaces in part, for Overlook's region,
-[[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]. How it works: [[Explore's Forest]].
+[[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]. How it works: [[Explore's Forest]]; Claude's
+choices in building it: [[Life Skills and Explore as Claude Builds Them]].

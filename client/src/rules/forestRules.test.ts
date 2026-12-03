@@ -38,6 +38,8 @@ const answerOf = (tract: ForestTract): Record<string, unknown> => ({
   trail: tract.trail,
   trailHalf: tract.trailHalf,
   sites: tract.sites,
+  dead: tract.dead,
+  marks: tract.marks,
 });
 
 const first = (): ForestTract => {
@@ -89,6 +91,17 @@ test("the page's WebAssembly lays a tract to the room's own bits", () => {
   assert.ok(heights);
   const numbers = Float64Array.from([...heights, ...tract.placements.flat()]);
   assert.equal(fingerprint(numbers), pinned('wilds.underbough_2900_1'));
+});
+
+test("a tract's dead lie at its spots, the village's three to five, each a kind the page knows", () => {
+  for (let depth = 1; depth <= 7; depth++) {
+    const tract = doors.tract(HUB, WEEK, depth);
+    assert.ok(tract);
+    const { dead, marks, stop } = tract;
+    assert.ok(stop.kind === 'village' ? dead.length >= 3 && dead.length <= 5 : dead.length <= 2, stop.kind);
+    const spots = [...dead.map((body) => body.at), marks.body, marks.cache].map((spot) => spot.join(','));
+    assert.equal(new Set(spots).size, spots.length, `${stop.kind}: each at a spot of its own`);
+  }
 });
 
 test('the next depth stands another tract, and a hub with no forest answers nothing', () => {
@@ -149,6 +162,15 @@ test('a tract that is not one is refused', () => {
     'a bare ground of no reach': (answer) => ({ ...answer, bare: [[0, 0, 0]] }),
     'a facing in degrees': (answer) => ({ ...answer, sites: { ...(answer.sites as object), facing: 80 } }),
     'its trail run backwards': (answer) => ({ ...answer, trail: [...(answer.trail as unknown[])].reverse() }),
+    'a body of a kind unknown': (answer) => ({
+      ...answer,
+      dead: [{ at: [0, 0], facing: 0, kind: 'lost', note: 0, look: 1 }],
+    }),
+    'a note of no place among the notes': (answer) => ({
+      ...answer,
+      dead: [{ at: [0, 0], facing: 0, kind: 'note', note: -1, look: 1 }],
+    }),
+    'no cache': (answer) => ({ ...answer, marks: { body: [0, 0] } }),
   };
   for (const [what, spoil] of Object.entries(spoiled))
     assert.throws(() => readForestTract(JSON.stringify(spoil(good))), /the forest's/, what);

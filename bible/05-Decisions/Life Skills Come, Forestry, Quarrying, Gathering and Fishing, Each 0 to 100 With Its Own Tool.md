@@ -76,7 +76,8 @@ Aurem, fragments, Essence, Fruit of Dagon and Shapes), the owner wrote:
   Fishing.
 - **Explore is built in full** with it, as one update: the blocks and what they hold
   ([[Explore's Blocks Hold Patrolled Ruins, Airship Waves, Dungeons and Questlines, and Material Nodes Return]]).
-- **The owner hands it all over** ("full autonomy"): Claude's choices in building it are each the owner's to change.
+- **The owner hands it all over** ("full autonomy"): Claude's choices in building it are each the owner's to change
+  ([[Life Skills and Explore as Claude Builds Them]]).
 
 It replaces in part [[Material Nodes Stand Where They Are Dressed, Worked by Holding E]] (a node no longer gives its
 island's resource alone, and Timber, Canvas and Iron come from nodes as well as wrecks).

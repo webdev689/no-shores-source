@@ -439,12 +439,12 @@ export class PassageGame {
   }
 
   tracker(): Quest | null {
-    return this.stood.tracker();
+    return this.stood.tracker() ?? this.forest.tracker();
   }
 
   /** Where the compass points in a zone, at what its deal asks next; null out of one. */
   waypoint(foes: readonly ZoneFoe[]): readonly [number, number] | null {
-    return this.stood.waypoint(foes);
+    return this.stood.waypoint(foes) ?? this.forest.waypoint();
   }
 
   leaveWarning(): string | null {
@@ -477,10 +477,12 @@ export class PassageGame {
 
   readonly map = (): LandSheet | null => this.stood.map();
 
-  /** The card, the way's overlay, and in a zone an onward mouth's sign and the haul. */
+  /** The card, the way's overlay, a zone's onward mouth's sign and the haul, and a forest block's note read. */
   readonly layer = (ui: Interface): Node | null => {
     // The card goes with the place on foot however it is left, a shut room's way to the ship among them.
     if (this.host.flow().mode !== 'foot') this.card.keep(this.host.foot());
-    return this.card.view.layer(ui) || this.ways.overlay(ui) || this.stood.layer(ui, this.sign);
+    return (
+      this.card.view.layer(ui) || this.ways.overlay(ui) || this.stood.layer(ui, this.sign) || this.forest.layer(ui)
+    );
   };
 }

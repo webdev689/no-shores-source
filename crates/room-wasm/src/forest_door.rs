@@ -3,6 +3,7 @@
 
 use crate::hand_over;
 use crate::passage_door::text_at;
+use room::forest_dead::DeadKind;
 use serde_json::json;
 use std::cell::RefCell;
 use wilds::{Door, Stop, Tract, Venture};
@@ -55,13 +56,12 @@ fn dungeon_door_json(tract: &Tract, depth: u32) -> serde_json::Value {
     })
 }
 
-/// The tract a hub's week's trip stands at `depth`, laid whole, as JSON: its stop (its depth, its kind's key and the
-/// name it is shown by), the forest's climate, the middle of the region round its hub in the world (whose sky lights
-/// it), its ground (every module set in it as [number, x, y, z, turn, scale, lift], the blocks its modules stand as, as
-/// [west, north, east, south, top], and the square its ground is laid in), where nothing grows (each [x, y, reach]),
-/// its trail and how far either side of it is kept clear, its sites (where a body arrives and faces, its way in and
-/// its way on), whether it is barren, where the Grey Tithe's waves shut its way on until the last is down, and its
-/// dungeon's door where it has one (`dungeon_door_json`), else null. Empty for a hub with no forest.
+/// The tract a hub's week's trip stands at `depth`, laid whole, as JSON: its stop, the forest's climate, the middle of
+/// the region round its hub (whose sky lights it), its ground (each module as [number, x, y, z, turn, scale, lift], the
+/// blocks they stand as, as [west, north, east, south, top], and its square), where nothing grows (each [x, y, reach]),
+/// its trail and its clearance, its sites (arrival, facing, way in, way on), whether it is barren, its dungeon's door
+/// (`dungeon_door_json`) or null, its dead (each where it lies, its facing, kind, note and look's number) and its
+/// questline's marked body and cache (`room::forest_dead`). Empty for a hub with no forest.
 #[must_use]
 pub fn forest_tract_json(hub: &str, week: u64, depth: u32) -> String {
     let json = |stop: &Stop, tract: &Tract| {
@@ -74,6 +74,16 @@ pub fn forest_tract_json(hub: &str, week: u64, depth: u32) -> String {
             .collect();
         let blocks: Vec<[f64; 5]> =
             tract.blocks.iter().map(|block| [block.min_x, block.min_y, block.max_x, block.max_y, block.top]).collect();
+        let (dead, marks) = room::forest_dead::dead_of(tract, (hub, week, depth));
+        let kind = |kind| match kind {
+            DeadKind::Posed => "posed",
+            DeadKind::Note => "note",
+            DeadKind::Search => "search",
+        };
+        let dead: Vec<serde_json::Value> = dead
+            .iter()
+            .map(|body| json!({ "at": body.at, "facing": body.facing, "kind": kind(body.kind), "note": body.note, "look": body.look }))
+            .collect();
         Some(
             json!({
                 "stop": { "depth": stop.depth, "kind": tract.key, "name": stop.name },
@@ -91,6 +101,8 @@ pub fn forest_tract_json(hub: &str, week: u64, depth: u32) -> String {
                 },
                 "barren": room::barren(&tract.key, tract.seed),
                 "door": dungeon_door_json(tract, stop.depth),
+                "dead": dead,
+                "marks": { "body": marks.body, "cache": marks.cache },
             })
             .to_string(),
         )
@@ -144,6 +156,9 @@ mod tests {
         let centre = &world::regions::of_node(HUB).unwrap().centre;
         assert_eq!(tract["regionAt"], json!(centre), "the Beacon Shore's middle lights it");
         assert!(tract["ground"]["placements"].as_array().unwrap().len() > 500);
+        let laid = with_tract(HUB, 2_900, 3, |_, tract| room::forest_dead::dead_of(tract, (HUB, 2_900, 3))).unwrap();
+        assert_eq!(tract["dead"].as_array().unwrap().len(), laid.0.len(), "the dead the room lays");
+        assert_eq!(tract["marks"]["cache"], json!(laid.1.cache));
         assert_eq!(tract["ground"]["ring"].as_array().unwrap().len(), 4);
         let floats = forest_heights(HUB, 2_900, 3);
         assert_eq!(floats.len() % 8, 0);

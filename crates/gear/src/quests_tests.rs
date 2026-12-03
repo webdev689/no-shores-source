@@ -56,6 +56,7 @@ fn meeting<'told>(goal: &'told GoalDef, places: &'told [Place]) -> Event<'told> 
         Goal::Land(land) => Event::Land(&land.island),
         Goal::Scavenge(_) => Event::Scavenge,
         Goal::Waves(_) => Event::Waves,
+        Goal::DeadSearched(_) => Event::DeadSearched,
         Goal::Enter(enter) => Event::Enter(&enter.node),
         Goal::Escort(_) => stepped(GoalKind::Escort),
         Goal::Tail(_) => stepped(GoalKind::Tail),
@@ -122,6 +123,7 @@ fn each_kind_of_goal_is_met_by_its_own_event_alone() {
         r#"{ "kind": "ride", "act": "gallop", "text": "t" }"#,
         r#"{ "kind": "sail", "act": "fire", "text": "t" }"#,
         r#"{ "kind": "waves", "text": "t" }"#,
+        r#"{ "kind": "dead_searched", "text": "t" }"#,
     ]
     .map(goal);
     for (at, one) in goals.iter().enumerate() {

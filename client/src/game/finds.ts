@@ -34,9 +34,12 @@ const NAMES: Readonly<Record<string, string>> = {
   wardrobe: 'wardrobe',
 };
 
-/** What a container is called by its model: its family's name, else a container. */
+/** A body's model among a room's holders: a forest block's dead (crates/room `forest_dead.rs` BODY_MODEL). */
+export const BODY_MODEL = -1;
+
+/** What a container is called by its model: a body, its family's name, else a container. */
 export function holderName(model: number): string {
-  return NAMES[PROP_ROLES.get(model) ?? ''] ?? 'container';
+  return model === BODY_MODEL ? 'body' : (NAMES[PROP_ROLES.get(model) ?? ''] ?? 'container');
 }
 
 /** How far a point lies from a box across, 0 inside it. */

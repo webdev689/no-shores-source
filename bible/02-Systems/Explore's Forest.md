@@ -16,6 +16,12 @@ code:
   - client/src/game/explore/forestShots.ts#forestShot
   - crates/room/src/forest_waves.rs#barren
   - crates/room/src/forest_dungeon.rs#door_of
+  - crates/room/src/forest_dead.rs#dead_of
+  - crates/room/src/forest_dead.rs#bands_of
+  - crates/room/src/forest_dead.rs#pay_forest_find
+  - crates/gear/src/forest_week.rs#ForestWeek
+  - content/explore/notes.json
+  - client/src/game/explore/forestDead.ts#ForestDeadShown
 ---
 # Explore's Forest
 
@@ -80,6 +86,26 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
   round of as many depths as the forest has tracts (the Beacon Shore's seven) every tract stands once, in an order drawn
   for the round, never the same tract twice in a row; each is named by one of its own names, the next of them each round
   it comes round again; and each depth's tract is laid from the week's and the depth's seed.
+- **What a block holds.** Drawn from the block's own seed, its hub, week and depth, so every copy of its room holds
+  the same (`forest_dead.rs`). The Grey Tithe patrols a ruined village: a band of 2 to 4 at each of its posts, walking
+  a beat among its spots where they give one, from depth 6 one band in three led by an Elite and from depth 11 every
+  band. A gorge, a ridge, a climb or a cave holds a light band of 2 one block in two; a stand or a glade holds none.
+  Their levels are the hub island's band raised by the depth, as a passage's are ([[Passages]]). A village holds 3 to 5
+  dead, any other block 0 to 2, each at one of its spots: posed where it fell, beside a note, or to search, about a
+  third each. Each lies as a forge figure in its `fallen` move, dressed as townsfolk are from its own number.
+- **The dead's notes and searches.** A note is one of the 16 in `content/explore/notes.json`, each a few lines about
+  the Grey Tithe; E within 2.5 m of its body reads it, its words in a panel high in the view until the player walks
+  off. A body to search is searched as a container is, E held beside it ("Hold to search the body"), once a week by
+  each character in whichever copy (`gear::forest_week`). It pays one material drawn by weight from the region's table
+  (`content/lifeskills/tables.json`, ship materials among them), as much as a gather of that material's skill gives at
+  level 0, with a level-0 gather's chances of Aurem, a Vestige and a piece. Each one searched counts toward a quest's
+  `dead_searched` goal ([[Quests]]).
+- **A questline.** A note begins one, one time in five, the first time a character reads it in a week, unless one is
+  under way. Its marked body lies two blocks deeper than the note, then its cache four, each standing in its block for
+  that character alone. The tracker leads to each ("Reach depth 5", then "Search the marked body" or "Open the
+  cache"), and the compass points at it in its block. The marked body pays as a body and counts as one searched; the
+  cache, a plain chest, pays a material and 10 Aurem a depth. A character has one questline at a time, kept beside
+  their trip and lasting the week.
 - **Barren blocks.** A glade is always barren, and a stand one week in three, drawn from its own seed, so every copy
   of the block agrees; no other tract is. As a player stands in one, the Grey Tithe's airship brings its foes in
   waves, each next once the last is down, stood and sent hunting as a passage's are ([[Passages]]): two waves in the
@@ -113,7 +139,9 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
   blocks with the block's name and how deep the player has travelled, nor the way back by the way in to the block before
   or to Underbough. What a player finds in the blocks is decided
   ([[Explore's Blocks Hold Patrolled Ruins, Airship Waves, Dungeons and Questlines, and Material Nodes Return]]); of
-  it the barren blocks' waves and the blocks' dungeons are built, and no picture yet shows them.
+  it the Grey Tithe's bands, the dead, the questlines, the barren blocks' waves and the blocks' dungeons are built,
+  and the material nodes are not; no picture yet shows them.
+- A note lies nowhere to be seen: it is read at its body. The questline's cache is the plain chest.
 - The cave has no underground stream, and from over it its tunnel shows as a ridge of rock between its banks, since
   the ground cannot run over it.
 - A set piece stands on the floor as it rolls, not levelled under it: its stone footing hides up to 0.6 m. A body

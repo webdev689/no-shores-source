@@ -73,6 +73,9 @@ pub enum Purpose {
     /// A life skill's gather: the material drawn, its yield and the chance of one more, and whether Aurem is found
     /// and how much (the question added).
     Gather = 3_700,
+    /// A dead body searched in a block of a hub town's forest, or a questline's cache opened (`forest_week.rs`): the
+    /// material drawn, its yield, and whether Aurem is found and how much (the question added).
+    Dead = 3_800,
 }
 
 /// One player's dice for one tick of one room.

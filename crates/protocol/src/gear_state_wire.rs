@@ -186,6 +186,7 @@ pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
         full: Some(full),
         skill_xp: Some(skill_xp),
         trek: crate::forest_wire::trek_of(&mut builder, character),
+        forest_quest: crate::forest_wire::forest_quest_of(&mut builder, character),
         ..Default::default()
     };
     let args = crate::field_wire::with_patrol(&mut builder, room, found.patrol, args);

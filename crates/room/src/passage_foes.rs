@@ -82,8 +82,8 @@ fn roster(depth: u8, strand: bool) -> Roster {
     }
 }
 
-/// The roster at a depth off a strand, its members and its Elites, as the band reckons their pay (`gear::band`).
-#[cfg(test)]
+/// The roster at a depth off a strand, its members and its Elites, as the band reckons their pay (`gear::band`) and a
+/// block of a hub town's forest stands its bands (`forest_dead.rs`).
 pub(crate) fn roster_of(depth: u8) -> (&'static [(u8, Rank)], &'static [u8]) {
     let Roster { members, elites } = roster(depth, false);
     (members, elites)

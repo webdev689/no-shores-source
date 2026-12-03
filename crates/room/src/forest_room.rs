@@ -6,9 +6,10 @@
 //! word kept with the character (`gear::trek`), by which the next room judges the arrival (`server/arrival.ts`).
 
 use crate::asks::answer_code;
+use crate::forest_dead::{block_seed, dead_of};
 use crate::forest_dungeon::{BlockDoor, door_of, door_placement};
 use crate::forest_waves::{Waves, waves_of};
-use crate::garrison::{node_seed, ring_bounds};
+use crate::garrison::ring_bounds;
 use crate::{Floor, PlayerId, Room, Standing};
 use combat::sight::apart;
 use gear::Refusal;
@@ -39,7 +40,8 @@ pub enum ForestAsk {
 
 /// A block's room's own: its hub town, the week whose forest it stands in and its depth, its ways, the ring a little
 /// inside its floor's edge, its posts and spots, where what comes will stand, its waves where it is barren
-/// (`forest_waves.rs`) and its dungeon's door where it has one (`forest_dungeon.rs`).
+/// (`forest_waves.rs`), its dungeon's door where it has one (`forest_dungeon.rs`), and its dead and its questline's
+/// marks (`forest_dead.rs`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct ForestBlock {
     pub hub: String,
@@ -52,6 +54,8 @@ pub struct ForestBlock {
     pub spots: Vec<[f64; 2]>,
     pub waves: Option<Waves>,
     pub door: Option<BlockDoor>,
+    pub dead: Vec<crate::forest_dead::Dead>,
+    pub marks: crate::forest_dead::Marks,
 }
 
 /// What the room keeps of the forest: a block's own, its hub town's ride's end, or the block's whose dungeon it is.
@@ -77,8 +81,8 @@ pub fn forest_ground(tract: &Tract) -> (Floor, Vec<movement::Block>) {
 }
 
 impl Room {
-    /// A block of a hub town's forest from its tract, laid at `depth` of `hub`'s forest of `week`. No foe stands in it
-    /// yet.
+    /// A block of a hub town's forest from its tract, laid at `depth` of `hub`'s forest of `week`, its bands standing
+    /// and its dead lying (`forest_dead.rs`).
     #[must_use]
     pub fn forest(tract: &Tract, (hub, week, depth): (&str, u64, u32)) -> Self {
         let (floor, blocks) = forest_ground(tract);
@@ -88,7 +92,9 @@ impl Room {
         let mut room = Self::on(floor, blocks, vec![(tract.arrive[0], tract.arrive[1])], Some(section), nav);
         room.facing = tract.facing;
         room.place = Some(gear::gate::Place::Forest);
-        room.world_seed = node_seed(&format!("forest:{hub}:{week}:{depth}"));
+        room.world_seed = block_seed((hub, week, depth));
+        let (dead, marks) = dead_of(tract, (hub, week, depth));
+        room.lay_dead_finds(&dead, marks);
         room.forest = Some(Forest::Block(Box::new(ForestBlock {
             hub: hub.to_owned(),
             week,
@@ -100,7 +106,10 @@ impl Room {
             spots: tract.spots.clone(),
             waves: waves_of(tract, hub, depth),
             door: door_of(tract),
+            dead,
+            marks,
         })));
+        room.stand_forest_bands(tract, (hub, week, depth));
         room
     }
 
@@ -179,9 +188,9 @@ impl Room {
 
     /// As a player comes into the room with their character: in a block of their trip (or the one it left, a way that
     /// failed, `trek_step_back`), stood before its dungeon's door come out of it, just inside its way on, facing in,
-    /// where they came back from the next block, else at its arrival; in its dungeon gone into by the door their trip
-    /// is kept; in any other room it ends, and at the ride's end of the hub town it went home to they stand there,
-    /// facing the town.
+    /// where they came back from the next block, else at its arrival, its dead as their character's week left them
+    /// (`dead_arrived`); in its dungeon gone into by the door their trip is kept; in any other room it ends, and at the
+    /// ride's end of the hub town it went home to they stand there, facing the town.
     pub(crate) fn forest_arrived(&mut self, player: PlayerId) {
         let (block, ride) = match self.forest.as_ref() {
             Some(Forest::Block(block)) => (Some((block.hub.clone(), block.week, block.depth, block.way_on)), None),
@@ -205,6 +214,8 @@ impl Room {
                 return self.stand_out_of_dungeon(player);
             }
             found.character.trek_step_back((&hub, week, depth));
+            self.dead_arrived(player);
+            let Some(found) = self.players.get_mut(&player) else { return };
             let here = |trek: &&Trek| trek.hub == hub && trek.week == week && trek.depth == depth;
             if found.character.trek.as_ref().filter(here).is_some_and(Trek::came_back) {
                 let inside = [

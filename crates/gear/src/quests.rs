@@ -76,6 +76,8 @@ pub enum Event<'told> {
     /// A forest block's waves cleared: the last wave the Grey Tithe's airship brought there down, told to every player
     /// in the block.
     Waves,
+    /// A dead body searched in a block of a hub town's forest (`forest_week.rs`).
+    DeadSearched,
     /// Arrived in a node, by its id.
     Enter(&'told str),
     /// A smith's ware bought, by its slot.

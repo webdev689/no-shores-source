@@ -12,7 +12,7 @@ mod sites;
 pub mod tract;
 pub mod venture;
 
-pub use forest::{Forest, TractKind, forest, forests};
+pub use forest::{Forest, TractKind, forest, forests, notes};
 pub use tract::{Door, Tract};
 pub use venture::{Stop, Venture};
 
