@@ -31,7 +31,7 @@ plants nearest the look; a page of ranks on the pause menu and a line for each g
 the unreleased versions of these built which can be adapted"):
 [[Life Skills Come, Forestry, Quarrying, Gathering and Fishing, Each 0 to 100 With Its Own Tool]]. The Pick List's row
 (`chopAct, mineAct, … gatherBlow`, Clean) is approved by it. Fishing comes from the paused fishing pull request, its own
-pick.
+pick: [[Pick - Fishing]].
 
 ## What comes over
 
