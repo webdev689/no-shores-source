@@ -128,13 +128,15 @@ export interface SeenVessel {
   readonly barrels: number;
 }
 
-/** A ball aloft: the ship that fired it, where and when (the fight's clock) it left its gun, its launch, its radius. */
+/** A ball aloft: the ship that fired it, where and when (the fight's clock) it left its gun, its launch, its radius,
+ *  and its load as orders number it (1 round to 4 heated). */
 export interface AloftBall {
   readonly shooter: number;
   readonly start: readonly [number, number, number];
   readonly launch: readonly [number, number, number];
   readonly born: number;
   readonly radius: number;
+  readonly shot: number;
 }
 
 /** The kinds of a fleet's events, as the messages number them. */
@@ -166,7 +168,8 @@ export type NavalKind = (typeof NAVAL_KINDS)[number];
 
 /** Something that happened in a fleet room's fight (messages.fbs Naval): what, the ship it happened to (a barrel's
  *  dropper, a blast's ship struck), who struck it with a ball, a stem or a barrel, a number saying more, the battery
- *  refused, a point, a ball's launch, and the seconds that battery has left (or the hull a ram took). */
+ *  refused, a point, a ball's launch, the seconds that battery has left (or the hull a ram took), and the load of a
+ *  ball fired, striking or falling in the water as orders number it (0 for any other event). */
 export interface NavalEvent {
   readonly tick: bigint;
   readonly kind: NavalKind;
@@ -177,6 +180,7 @@ export interface NavalEvent {
   readonly point: readonly [number, number, number];
   readonly launch: readonly [number, number, number];
   readonly left: number;
+  readonly shot: number;
 }
 
 /** What a fleet room's snapshot holds beyond the rest: every ship, the balls aloft, what happened, the fight's
@@ -251,6 +255,7 @@ export function fleetOf(snapshot: Snapshot): FleetPart {
       launch: point(ball?.launchArray() ?? null),
       born: ball?.born() ?? 0,
       radius: ball?.radius() ?? 0,
+      shot: ball?.shot() ?? 0,
     };
   });
   const naval = Array.from({ length: snapshot.navalLength() }, (unused, index): NavalEvent => {
@@ -265,6 +270,7 @@ export function fleetOf(snapshot: Snapshot): FleetPart {
       point: point(event?.pointArray() ?? null),
       launch: point(event?.launchArray() ?? null),
       left: event?.left() ?? 0,
+      shot: event?.shot() ?? 0,
     };
   });
   const afloat = snapshot.barrelsArray() ?? new Float64Array();

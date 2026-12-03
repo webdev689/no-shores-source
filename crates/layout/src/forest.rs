@@ -34,8 +34,9 @@ const CROWN_M: f64 = 5.0;
 const GREAT_EVERY_M: f64 = 24.0;
 const LANE_HALF_M: f64 = 5.0;
 const GREAT_SCALE: f64 = 1.7;
-/// How far past a lane's floor its great trees are looked for, metres: the level foot of the bank beside it.
-const GREAT_PAST_M: f64 = 8.0;
+/// How far past a lane's floor's edge its great trees are looked for, metres, and as far again as the floor is half
+/// wide, since a wider floor's level edge wanders further out: out to the level foot of the bank beside it.
+const GREAT_PAST_M: f64 = 16.0;
 
 /// The ground the woods stand on: the land, carved by the hub's own sculpt.
 type Land<'a> = (&'a Ground, &'a Sculpts);
@@ -149,7 +150,7 @@ fn great_trees(floors: &[[f64; 5]], claim: &[[f64; 2]], foot: &dyn Fn([f64; 2]) 
             let out_along = (f64::from(step) + 0.5) * length / f64::from(count);
             let middle = [x1 + along[0] * out_along, y1 + along[1] * out_along];
             for side in [-1.0, 1.0] {
-                let found = (0..(GREAT_PAST_M * 2.0 + half) as u32 * 2)
+                let found = (0..((GREAT_PAST_M + half) * 2.0) as u32)
                     .map(|half_metre| half + f64::from(half_metre) * 0.5)
                     .find_map(|out| {
                         let at = [middle[0] + across[0] * side * out, middle[1] + across[1] * side * out];

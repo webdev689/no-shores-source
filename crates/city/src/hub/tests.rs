@@ -30,11 +30,7 @@ impl movement::Terrain for Ground<'_> {
     }
 }
 
-pub(crate) fn ring_bounds(ring: &[[f64; 2]]) -> [f64; 4] {
-    ring.iter().fold([f64::MAX, f64::MAX, f64::MIN, f64::MIN], |[west, north, east, south], &[x, y]| {
-        [west.min(x), north.min(y), east.max(x), south.max(y)]
-    })
-}
+pub(crate) use crate::explore_hub::ring_bounds;
 
 #[test]
 fn every_keeper_has_a_stall_of_their_own_and_shape_eight_places() {

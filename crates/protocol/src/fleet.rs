@@ -6,7 +6,7 @@ use naval::arms::Side;
 use naval::captain::Mode;
 use naval::damage::{State, Zone};
 use naval::fight::{Aim, End, Event, Fight, Orders, Refusal};
-use naval::guns::Shot;
+use naval::guns::{Shot, bore_m};
 use naval::ranks::{Commission, GREY_TITHE, Rank};
 use naval::shots::{ShipId, ShotEvent};
 use room::fleet::{Call, Input, Levels};
@@ -180,14 +180,24 @@ pub const BLAST: u8 = 21;
 /// An event's numbers as the messages carry them: kind, ship, who fired, detail, side, point, launch, seconds left.
 type NavalParts = (u8, ShipId, ShipId, u8, u8, [f64; 3], [f64; 3], f64);
 
+/// The load of the ball an event tells of, as Orders numbers it (`load_code`): 0 for any other event.
+fn shot_of(event: &Event) -> u8 {
+    match *event {
+        Event::Shot(ShotEvent::Muzzle { shot, .. } | ShotEvent::Hit { shot, .. } | ShotEvent::Splash { shot, .. }) => {
+            load_code(Some(shot))
+        }
+        _ => 0,
+    }
+}
+
 fn naval_parts(event: &Event) -> Option<NavalParts> {
     let none = [0.0; 3];
     Some(match *event {
-        Event::Shot(ShotEvent::Muzzle { shooter, point, launch }) => (MUZZLE, shooter, 0, 0, 0, point, launch, 0.0),
+        Event::Shot(ShotEvent::Muzzle { shooter, point, launch, .. }) => (MUZZLE, shooter, 0, 0, 0, point, launch, 0.0),
         Event::Shot(ShotEvent::Hit { shooter, target, zone, point, .. }) => {
             (HIT, target, shooter, zone_code(zone), 0, point, none, 0.0)
         }
-        Event::Shot(ShotEvent::Splash { shooter, point }) => (SPLASH, shooter, 0, 0, 0, point, none, 0.0),
+        Event::Shot(ShotEvent::Splash { shooter, point, .. }) => (SPLASH, shooter, 0, 0, 0, point, none, 0.0),
         Event::Shot(ShotEvent::Land { shooter, point }) => (LAND, shooter, 0, 0, 0, point, none, 0.0),
         Event::Shot(ShotEvent::Gone { .. }) => return None,
         Event::RunOut { ship, side } => (RUN_OUT, ship, 0, side_code(side), 0, none, none, 0.0),
@@ -284,18 +294,19 @@ pub fn fleet_snapshot_bytes(
         .filter(|ball| ball.fired)
         .map(|ball| {
             let (start, launch) = (Some(builder.create_vector(&ball.start)), Some(builder.create_vector(&ball.launch)));
-            let args =
-                messages::BallArgs { shooter: ball.shooter, start, launch, born: ball.born, radius: ball.gun.radius_m };
+            let (shooter, born, radius, shot) =
+                (ball.shooter, ball.born, bore_m(&ball.gun, ball.shot), load_code(Some(ball.shot)));
+            let args = messages::BallArgs { shooter, start, launch, born, radius, shot };
             messages::Ball::create(&mut builder, &args)
         })
         .collect();
     let balls = Some(builder.create_vector(&balls));
     let naval: Vec<_> = happened
         .iter()
-        .filter_map(|(tick, event)| naval_parts(event).map(|parts| (*tick, parts)))
-        .map(|(tick, (kind, ship, by, detail, side, point, launch, left))| {
+        .filter_map(|(tick, event)| naval_parts(event).map(|parts| (*tick, parts, shot_of(event))))
+        .map(|(tick, (kind, ship, by, detail, side, point, launch, left), shot)| {
             let (point, launch) = (Some(builder.create_vector(&point)), Some(builder.create_vector(&launch)));
-            let args = messages::NavalArgs { tick, kind, ship, by, detail, side, point, launch, left };
+            let args = messages::NavalArgs { tick, kind, ship, by, detail, side, point, launch, left, shot };
             messages::Naval::create(&mut builder, &args)
         })
         .collect();

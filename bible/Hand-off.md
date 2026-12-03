@@ -17,16 +17,16 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - Draft #93 The toolkit's first review: workers start on a free disk and a tested claude-mem; pictures never share a
   port or a dev server
 - Draft #114 The gear message carries the pledge once
-- Draft #335 World 2.0 grows every town with its own buildings, and Daggerfall's town blocks go
 - Draft #345 Reddit setup: AutoModerator's rules are written one at a time when Reddit refuses the page
-- #351 Record the owner's weapon stat tiers and their 72 picks
-- #353 The patrol zone draws whole as you arrive and the Saltgrass Downs gets its design pass toward Destiny 2's EDZ
-- #361 Sea fights begin close, the helm lesson's hulk comes alongside, and the combat follows DFO
-- #357 Leaving any screen takes the mouse back: no pointer is left on the screen
-- #359 A phone's quest list folds at a tap, its camera is the computer's, and its sea view follows the ship
+- #352 The sea, the islands and fishing (paused): the owner's listings of 1 December
+- #355 Hand-off: #353 merged and deployed; the nightly's Rust sweep fails on main since #351
+- #358 Mission 1 goes deeper, and mission 2 takes the player to Tollhaven
 - #365 Underbough, the first explore hub: a villa round a great oak, the Breach's gate in a hollow of its own, and its
   Pathway Gate open onto a forest ride
+- #367 Hand-off: #335 merged
+- #368 Every dungeon gains vast climbs and crossings, hand-built rooms, sights and collapses
 - #369 Explore's forest: contained blocks without end, after Red Dead 2's Tall Trees
+- #371 Character screen about 1.8 s sooner, and unused code removed
 
 ## Built
 
@@ -152,6 +152,11 @@ yet played by hand or with other players in a deployed room.
   hand, a barrel drifting onto a ship and its fire; captains firing their bow guns and rolling barrels; the bar's
   bow and stern cells and the wheel's load; the helm lesson's hulk laid alongside at the gunnery step, sunk, and laid
   again after sailing off; the prologue's ambush and every other fight beginning within 250 m.
+- **Each load's look and the sea fight's sounds (#370)**, tested offline and never pictured or heard: grapeshot's ring
+  opening, chain shot tumbling and heated shot's glow and trail at a fight's distances on a real GPU, and each load's
+  muzzle, splash and hit; heard by ear, each fight sound once, the far roll of two ships firing together, a boarded
+  deck's fight on foot placed where it happens and the sea heard from the boarder's head there, the fight heard from
+  the ship in the raised view, and the prologue's sea fight three times as loud in the ships' sounds.
 - **From the merged pull requests**, each tested offline only (its pull request says what was built and checked):
   - #318, wildlife: a pack crossing a player's path on patrol, a pack replaced unseen, a dungeon's pack room, a Major
     scorpion's sting knocking a player down, the animals' sounds in the game.
@@ -343,6 +348,12 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   size 1) is wider than the kit's solid (0.3 to 0.45 m), so a body may stand a little inside a great tree's drawn trunk,
   as on the islands: found in the design pass, not yet seen in play. #368 also edits `Own Work`'s exceptions, so
   whichever merges second meets a conflict there. Pictured headless only (SwiftShader).
+- **Left by the load-time pass (#371)**, tested offline only (headless, SwiftShader): the gain on a real GPU and on
+  a phone is unmeasured. Most of the wait left before the character screen is the building of the landmass itself (a
+  question in [[Open Questions]]); once the four figures arrive, the headless page waits on drawing, not on the game's
+  thread. Seen in the probe's requests and unchecked: the boot asks the accounts who the player is (`/v1/me`) three
+  times. knip now lists 438 TypeScript exports read only in their own file. The probe (a page that marks when the
+  slots and their figures first draw) was scratch and is not kept: keeping it is a toolkit change to agree.
 - **Left by the passages' audit (#360)**, found and unchecked: a room that takes over 10 s to judge a way on sends
   the player to the ship; an answer after "No answer" is dropped; the pointer lock after the mouths' card. The way
   between zones and the panels were seen offline only (`tools/uiShot.mjs`, 1280×720 and 844×390): on a real GPU and

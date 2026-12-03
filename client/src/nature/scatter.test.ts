@@ -280,6 +280,23 @@ test("a plant planted with its foot, turn and scale stands on the caller's groun
   assert.ok(grown.length > PLANTED_FLOATS);
 });
 
+test('a tree planted grown past its kind on a slope is sunk by its drawn trunk, so its downhill side meets the ground', () => {
+  const cast = castOf('tundra');
+  const tree = cast.kinds.find((kind) => kind.layer === 'tall' && kind.swayM > 0);
+  assert.ok(tree, 'the tundra grows trees');
+  const [tileX, tileY] = [4, 9];
+  const spot = [tileX * TILE_M + 30, tileY * TILE_M + 30] as const;
+  const bank: GroundAt = { height: 12, slope: 0.5, water: 'dry', mark: 0 };
+  const ground: ScatterGround = {
+    ...groundOf(() => bank),
+    grows: false,
+    planted: (x, y) => (x === tileX && y === tileY ? [{ kind: tree.name, at: spot, scale: 1.7 }] : []),
+  };
+  const plants = scatterTile(cast, 'tall', tileX, tileY, ground);
+  const width = plants[5] ?? 0;
+  assert.ok(Math.abs((plants[3] ?? 0) - (12 - 0.5 * tree.footM * width - 0.1)) < 1e-4, `its foot at ${plants[3]}`);
+});
+
 test('a tree planted grown as a landmark is never thinned out far off, where one of its own size is', () => {
   const cast = castOf('temperate-coast');
   const [tileX, tileY] = [5000, 7000];

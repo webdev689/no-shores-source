@@ -172,6 +172,17 @@ test("a layout's gate is found by its module, turned whole quarters, its area na
   assert.equal(gateOf({ ...layout, solids: [] }), null);
 });
 
+test("a town's gate is named by the town's place it stands in, as an explore hub names its places", () => {
+  const solid = { shape: 'module', module: moduleNumber('breach-gate'), group: 0, at: [150, -150, 3], turn: 0 };
+  const areas = [
+    { name: 'Oak Square', at: [0, 0] },
+    { name: 'The Sunken Gate', at: [150, -150] },
+    { name: 'Gate Lane', at: [80, -70] },
+  ];
+  const layout = { solids: [solid], areas: [], hub: { areas } } as unknown as NodeLayout;
+  assert.equal(gateOf(layout)?.place, 'The Sunken Gate');
+});
+
 test("a gate's banner stands first near it, and elsewhere its line goes under the zone's own", () => {
   const theirs = { banner: null, beat: null, places: [{ x: 1, y: 2, kind: 'breach' as const }], stores: [] };
   const own = {

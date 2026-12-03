@@ -1,36 +1,18 @@
-// The puffs a sea fight throws round its ships, after DFO's (navalEffects.js): a gun's flash and its powder smoke, a
-// ball's faint trail, a splash's spray, spout and ring of foam, a hit's splinters, a sail's shreds, a burning ship's
-// flames, embers and smoke, a battery's glints at its ports as it runs out, a holed hull's planks, a battered hull's
-// smoke, water thrown over a rail, a magazine's blast, and the foam and boil where a ship went down. Each lives a
-// while on its own law: smoke is blended, carried by the wind and swells as it thins; flash, flame, embers and glints
-// are light added unlit; spray and foam are blended; splinters, shreds and planks are solid. Each is kept at its true
-// size about the point it came from, so a fight seen from the raised view, where ships are drawn larger, draws them as
-// large about it. Past the budget, what a fight's picture misses least goes first.
-import type { MarkShape } from './markView.ts';
-import { along, BLEND_OF, EVICT_RANK, fadeOf, type PuffKind, turnOf } from './puffLaw.ts';
+// What each of a sea fight's events throws round its ships, after DFO's (navalEffects.js): a gun's flash and powder
+// smoke, a ball's faint trail, a splash's spray, spout and ring of foam, a hit's splinters, a sail's shreds, a burning
+// ship's flames, embers and smoke, a battery's glints at its ports, a holed hull's planks, a battered hull's smoke,
+// water thrown over a rail, a magazine's blast, and the foam and boil where a ship went down. Each load throws its own,
+// as DFO's shot kinds do: grapeshot's wider, lower smoke and its spatter of spouts or peppering of splinters, chain
+// shot's twice the shreds and a cracked spar, heated shot's red flash, steam and embers. Each is kept at its true size
+// about the point it came from, so a fight seen from the raised view, where ships are drawn larger, draws them as
+// large about it. How the puffs live and are drawn is `Puffs`'.
+import type { ShotName } from '../rules/fightRules.ts';
+import { Puffs } from './puffs.ts';
+
+export type { Blend, Mark } from './puffs.ts';
 
 type Point = readonly [number, number, number];
 type Colour = readonly [number, number, number];
-
-/** How a mark is drawn: solid and lit (none), blended over what is behind it (`smoke`), as light added unlit
- *  (`glow`), or only as the light it throws on what stands round it (`light`, its reach the mark's radius). */
-export type Blend = 'smoke' | 'glow' | 'light';
-
-/** A shape drawn for a moment: where (window metres, its height as drawn), how big, what colour; a sphere unless
- *  said, turned by `yaw` (radians) about the upright. A blended one is a soft round puff facing the eye (or lying on
- *  the water, `flat`), its `alpha` how much it covers. */
-export interface Mark {
-  readonly x: number;
-  readonly y: number;
-  readonly z: number;
-  readonly radius: number;
-  readonly colour: Colour;
-  readonly shape?: MarkShape;
-  readonly yaw?: number;
-  readonly blend?: Blend;
-  readonly alpha?: number;
-  readonly flat?: boolean;
-}
 
 /** A push on the water's ripples where a ball fell. */
 export interface Splash {
@@ -40,33 +22,6 @@ export interface Splash {
   readonly strength: number;
 }
 
-/** A puff: its kind, the point it came from (`anchor`, window metres) and its own start off it (true metres), its
- *  velocity, how fast that dies away (a second: smoke's toward the wind, the rest toward rest), its gravity and lift,
- *  how low it may go, its colour and cover, its width from birth to end (metres), when it began and how long it
- *  lasts (seconds), and whether it lies on the water. */
-interface Puff {
-  readonly kind: PuffKind;
-  readonly anchor: Point;
-  readonly from: Point;
-  readonly velocity: Point;
-  readonly drag: number;
-  readonly gravity: number;
-  readonly lift: number;
-  readonly floor: number;
-  readonly colour: Colour;
-  readonly alpha: number;
-  readonly size: readonly [number, number];
-  readonly born: number;
-  readonly life: number;
-  readonly flat: boolean;
-}
-
-export type PuffMaking = Partial<Omit<Puff, 'anchor' | 'born' | 'kind'>> & Pick<Puff, 'colour' | 'life' | 'size'>;
-
-/** The most puffs alive at once (DFO's PARTICLE_BUDGET). */
-export const PUFF_BUDGET = 900;
-/** The air's speed, metres a second, on a fair day (DFO's WIND_MPS a unit of wind, at one unit). */
-export const WIND_MS = 4;
 /** A broadside's own smoke: its life (seconds, from and to) and its width at its end (metres a unit of gun). */
 export const GUN_SMOKE_LIFE = [9, 14] as const;
 export const GUN_SMOKE_SWELL = [6, 10] as const;
@@ -77,6 +32,8 @@ export const MUZZLE_LIGHT = { reachM: 26, seconds: 0.12, colour: [1.35, 1, 0.6] 
 export const BURN_LIGHT = { reachM: 16, colour: [1.25, 0.72, 0.36] as Colour, most: 3 } as const;
 /** A round shot's radius, metres (crates/naval/src/guns.rs): a heavier ball's splash is a big one. */
 export const ROUND_SHOT_M = 0.07;
+/** The spread a grapeshot's balls land over, metres: its bag opened in flight. */
+export const SPATTER_M = 3;
 /** A ball through its hull throws this many splinters, a heavy ball this many. */
 export const SPLINTERS = 10;
 export const HEAVY_SPLINTERS = 16;
@@ -113,71 +70,16 @@ const PLANK: Colour = [0.3, 0.2, 0.12];
 const FLAME: Colour = [1, 0.45, 0.12];
 const EMBER: Colour = [1, 0.55, 0.18];
 const BLAST: Colour = [1, 0.62, 0.2];
+const RED_FLASH: Colour = [1, 0.36, 0.1];
+const STEAM: Colour = [0.95, 0.95, 0.94];
+const PEPPERED: Colour = [0.4, 0.28, 0.17];
 
-export class Effects {
-  private puffs: Puff[] = [];
-  private seed: number;
+export class Effects extends Puffs {
   private owedFlames = 0;
   private owedFoam = 0;
   private owedSmolder = 0;
   /** When the balls aloft last left their trail's puffs. */
   private trailAt = -Infinity;
-  /** The wind the smoke rides: east and south, m/s. */
-  private wind: readonly [number, number] = [0, 0];
-
-  constructor(seed: number) {
-    this.seed = seed >>> 0 || 1;
-  }
-
-  /** A draw in [0, 1): the variety of the spray, not anything the fight decides. */
-  private draw(): number {
-    this.seed = (Math.imul(this.seed, 1_664_525) + 1_013_904_223) >>> 0;
-    return this.seed / 4_294_967_296;
-  }
-
-  private spread(most: number): number {
-    return (this.draw() * 2 - 1) * most;
-  }
-
-  /** Adds `count` puffs of `kind` from `anchor` at `now`, each as `make` says; past the budget the least go. */
-  add(kind: PuffKind, count: number, anchor: Point, now: number, make: (index: number) => PuffMaking): void {
-    for (let index = 0; index < count; index++)
-      this.puffs.push({
-        from: [0, 0, 0],
-        velocity: [0, 0, 0],
-        drag: 0,
-        gravity: 0,
-        lift: 0,
-        floor: -Infinity,
-        alpha: 1,
-        flat: false,
-        ...make(index),
-        kind,
-        anchor,
-        born: now,
-      });
-    if (this.puffs.length > PUFF_BUDGET) this.evict(this.puffs.length - PUFF_BUDGET, now);
-  }
-
-  /** Lets go of `count` puffs by `EVICT_RANK`, the lowest rank's first, within a rank the nearest its end. */
-  private evict(count: number, now: number): void {
-    const order = this.puffs
-      .map((puff, index) => ({ index, rank: EVICT_RANK[puff.kind], share: (now - puff.born) / puff.life }))
-      .sort((one, other) => one.rank - other.rank || other.share - one.share)
-      .slice(0, count);
-    const dropped = new Set(order.map(({ index }) => index));
-    this.puffs = this.puffs.filter((_puff, index) => !dropped.has(index));
-  }
-
-  /** How many puffs are alive. */
-  get count(): number {
-    return this.puffs.length;
-  }
-
-  /** The wind the smoke rides, blowing toward `bearing` (radians clockwise from north). */
-  blow(bearing: number): void {
-    this.wind = [Math.sin(bearing) * WIND_MS, -Math.cos(bearing) * WIND_MS];
-  }
 
   /** Smoke from `from` (true metres off `anchor`) along `way` (a unit), `count` puffs a `scale` of gun: a broadside's
    *  own hangs long and swells wide (`hang`), a hit's is short. */
@@ -227,8 +129,9 @@ export class Effects {
 
   /** A gun of `scale` fired from `mouth` (true metres off `anchor`, its middle) along `launch` (m/s): its flash and
    *  tongue of fire at the mouth, its light on what stands round it, and its smoke rolling out down the shot to hang
-   *  as a bank down its side and go off on the wind. */
-  fire(anchor: Point, mouth: Point, launch: Point, now: number, scale = 1): void {
+   *  as a bank down its side and go off on the wind. Grapeshot's smoke goes wider and lower, and heated shot's flash
+   *  is red. */
+  fire(anchor: Point, mouth: Point, launch: Point, now: number, scale = 1, shot: ShotName = 'round'): void {
     const length = Math.hypot(...launch) || 1;
     const way: Point = [launch[0] / length, launch[1] / length, launch[2] / length];
     this.bloom(anchor, mouth, [2.2 * scale, 3.1 * scale], FLASH, FLASH_S, now);
@@ -242,6 +145,15 @@ export class Effects {
     }));
     this.light(anchor, mouth, MUZZLE_LIGHT.reachM, MUZZLE_LIGHT.colour, MUZZLE_LIGHT.seconds, now);
     this.smoke(anchor, mouth, way, scale, Math.round(5 + 3 * scale), now, true);
+    if (shot === 'grape') this.smoke(anchor, mouth, [way[0], way[1], way[2] * 0.4 - 0.1], scale * 1.25, 4, now, true);
+    if (shot === 'heated')
+      this.add('flash', 1, anchor, now, () => ({
+        from: [mouth[0] + way[0] * 0.8, mouth[1] + way[1] * 0.8, mouth[2] + way[2] * 0.8],
+        velocity: [way[0] * 9, way[1] * 9, way[2] * 9],
+        colour: RED_FLASH,
+        size: [1.4 * scale, 2.6 * scale],
+        life: 0.16,
+      }));
   }
 
   /** Each ball aloft (window metres) leaves a faint grey trail, a puff of it every few hundredths of a second, carried
@@ -261,8 +173,10 @@ export class Effects {
 
   /** A ball of `ballM` radius fell in the water at `spot` (window metres, the water's height): a column of spray
    *  thrown up and falling back, a spout of a few drops nearly straight up over it, and a ring of foam spreading on
-   *  the water, a heavy ball's all larger. Answers its push on the water's ripples. */
-  splash(spot: Point, now: number, ballM = ROUND_SHOT_M): Splash {
+   *  the water, a heavy ball's all larger; heated shot's hisses up in a puff of steam, and grapeshot lands as a
+   *  spatter. Answers its push on the water's ripples. */
+  splash(spot: Point, now: number, ballM = ROUND_SHOT_M, shot: ShotName = 'round'): Splash {
+    if (shot === 'grape') return this.spatter(spot, now);
     const big = ballM > ROUND_SHOT_M * 1.2;
     this.add('spray', big ? 22 : 12, spot, now, () => {
       const [turn, out] = [this.draw() * 2 * Math.PI, this.draw() * (big ? 2.2 : 1.4)];
@@ -294,7 +208,40 @@ export class Effects {
       life: 1.6 + this.draw() * 0.6,
     }));
     this.ring(spot, [0, 0, 0], big ? [1.6, 9] : [1, 5.5], big ? 3.2 : 2.4, 0.7, now);
+    if (shot === 'heated')
+      this.add('smoke', 4, spot, now, () => ({
+        from: [this.spread(0.4), this.spread(0.4), 0.3],
+        velocity: [this.spread(0.4), this.spread(0.4), 2.2 + this.draw() * 1.2],
+        drag: 0.8,
+        lift: 0.5,
+        colour: STEAM,
+        alpha: 0.6,
+        size: [0.8, 3.2],
+        life: 1.6 + this.draw(),
+      }));
     return { x: spot[0], y: spot[1], radiusM: big ? 2 : 1.2, strength: -0.05 };
+  }
+
+  /** A grapeshot's balls into the sea about `spot`: six small spouts over `SPATTER_M`, each a few drops and a little
+   *  ring of foam, and no post of water. Answers its push on the water's ripples, over the spatter. */
+  private spatter(spot: Point, now: number): Splash {
+    for (let spout = 0; spout < 6; spout++) {
+      const [turn, out] = [this.draw() * 2 * Math.PI, this.draw() * SPATTER_M];
+      const place: Point = [Math.sin(turn) * out, Math.cos(turn) * out, 0];
+      this.add('spray', 3, spot, now, () => ({
+        from: [place[0] + this.spread(0.1), place[1] + this.spread(0.1), 0.05],
+        velocity: [this.spread(0.6), this.spread(0.6), 2.5 + this.draw() * 2],
+        drag: 0.4,
+        gravity: GRAVITY,
+        floor: 0,
+        colour: SPRAY,
+        alpha: 0.75,
+        size: [0.3, 0.55],
+        life: 0.5 + this.draw() * 0.4,
+      }));
+      this.ring(spot, place, [0.4, 1.8], 1.4, 0.55, now);
+    }
+    return { x: spot[0], y: spot[1], radiusM: SPATTER_M / 2, strength: -0.05 };
   }
 
   /** A ring of foam lying on the water at `from` off `spot`, spreading from one width to another as it fades. */
@@ -373,7 +320,7 @@ export class Effects {
 
   /** A ball through its hull at `spot` (true metres off `anchor`, its middle), facing out `out` (east, south):
    *  splinters of its paint and raw timber thrown out and falling to the water, a puff of smoke and a small flash; a
-   *  heavy ball's more. */
+   *  heavy ball's more, heated shot's with embers, and grapeshot's a peppering instead. */
   splinter(
     anchor: Point,
     spot: Point,
@@ -381,7 +328,12 @@ export class Effects {
     paint: Colour | null,
     now: number,
     heavy = false,
+    shot: ShotName = 'round',
   ) {
+    if (shot === 'grape') {
+      this.pepper(anchor, spot, now);
+      return;
+    }
     const colour = paint ?? TIMBER;
     this.add('debris', heavy ? HEAVY_SPLINTERS : SPLINTERS, anchor, now, () => {
       const speed = 3 + this.draw() * 7;
@@ -398,6 +350,36 @@ export class Effects {
     });
     this.smoke(anchor, spot, [out[0] * 0.3, out[1] * 0.3, 0.5], heavy ? 0.8 : 0.55, heavy ? 5 : 3, now, false);
     this.bloom(anchor, spot, [1.2, 1.8], [1, 0.7, 0.35], 0.08, now);
+    if (shot === 'heated')
+      this.add('ember', 10, anchor, now, () => ({
+        from: [spot[0] + this.spread(0.3), spot[1] + this.spread(0.3), spot[2] + this.spread(0.3)],
+        velocity: [this.spread(3), this.spread(3), 1.5 + this.draw() * 3.5],
+        drag: 0.6,
+        lift: 0.3,
+        colour: [EMBER[0], 0.5 + this.draw() * 0.2, 0.15],
+        size: [0.26, 0.06],
+        life: 0.8 + this.draw() * 1.1,
+      }));
+  }
+
+  /** A grapeshot's balls into its hull about `spot` (true metres off `anchor`): small splinters thrown off it over
+   *  `SPATTER_M`, and a thin puff of smoke. */
+  private pepper(anchor: Point, spot: Point, now: number): void {
+    this.add('debris', 16, anchor, now, () => ({
+      from: [
+        spot[0] + this.spread(SPATTER_M * 0.5),
+        spot[1] + this.spread(SPATTER_M * 0.5),
+        spot[2] + this.spread(0.8),
+      ],
+      velocity: [this.spread(3), this.spread(3), 1 + this.draw() * 3],
+      drag: 0.3,
+      gravity: GRAVITY,
+      floor: 0,
+      colour: [PEPPERED[0] + this.spread(0.06), PEPPERED[1] + this.spread(0.04), PEPPERED[2]],
+      size: [0.08 + this.draw() * 0.1, 0.08],
+      life: 0.8 + this.draw() * 0.8,
+    }));
+    this.smoke(anchor, spot, [0, 0, 0.5], 0.4, 2, now, false);
   }
 
   /** A holed hull's planks, `count` of them afloat about `spot` (window metres, on the water), drifting slow. */
@@ -445,6 +427,31 @@ export class Effects {
         life: 2 + this.draw() * 1.5,
       };
     });
+  }
+
+  /** Heated shot through its rig at `spot`: an ember rising from where it passed, and as often as not a gout of dark
+   *  smoke (a tenth of a second of a fire's). */
+  kindle(anchor: Point, spot: Point, now: number): void {
+    this.add('ember', 1, anchor, now, () => ({
+      from: [spot[0] + this.spread(0.8), spot[1] + this.spread(0.8), spot[2] + this.draw() * 0.5],
+      velocity: [this.spread(0.6), this.spread(0.6), 2 + this.draw() * 2.5],
+      drag: 0.5,
+      lift: 0.4,
+      colour: EMBER,
+      size: [0.22, 0.05],
+      life: 1 + this.draw() * 1.2,
+    }));
+    if (this.draw() < 0.5)
+      this.add('smoke', 1, anchor, now, () => ({
+        from: [spot[0] + this.spread(0.5), spot[1] + this.spread(0.5), spot[2] + 1],
+        velocity: [this.spread(0.3), this.spread(0.3), 1.6 + this.draw()],
+        drag: 0.6,
+        lift: 0.3,
+        colour: DARK_SMOKE,
+        alpha: 0.55,
+        size: [1.6, 7],
+        life: 5 + this.draw() * 3,
+      }));
   }
 
   /** A ship's fires over `seconds`: flames, embers rising and gouts of dark smoke up from its deck at `deck` (true
@@ -563,34 +570,5 @@ export class Effects {
       }));
       this.ring(spot, drop, [0.3, 1.4], 1, 0.65, now);
     }
-  }
-
-  /** Every puff still showing at `now`, where it is then, drawn `scale` times its size about where it came from;
-   *  the spent are let go. Smoke rides the wind; a solid puff shrinks as it goes, a blended one thins. */
-  marks(now: number, scale = 1): Mark[] {
-    this.puffs = this.puffs.filter((puff) => now - puff.born < puff.life);
-    return this.puffs
-      .filter((puff) => now >= puff.born)
-      .map((puff) => {
-        const age = now - puff.born;
-        const share = age / puff.life;
-        const [windEast, windSouth] = puff.kind === 'smoke' ? this.wind : [0, 0];
-        const east = along(puff.velocity[0], windEast, puff.drag, 0, age);
-        const south = along(puff.velocity[1], windSouth, puff.drag, 0, age);
-        const up = along(puff.velocity[2], 0, puff.drag, puff.lift - puff.gravity, age);
-        const grows = puff.kind === 'smoke' ? Math.sqrt(share) : share;
-        const width = puff.size[0] + (puff.size[1] - puff.size[0]) * grows;
-        const fade = fadeOf(puff.kind, share);
-        const blend = BLEND_OF[puff.kind];
-        return {
-          x: puff.anchor[0] + (puff.from[0] + east) * scale,
-          y: puff.anchor[1] + (puff.from[1] + south) * scale,
-          z: Math.max(puff.floor, puff.anchor[2] + (puff.from[2] + up) * scale),
-          radius: (width / 2) * (blend ? 1 : fade) * scale,
-          colour: puff.colour,
-          ...(blend ? { blend, alpha: puff.alpha * fade, yaw: turnOf(puff.anchor, puff.from) + share * 0.5 } : {}),
-          ...(puff.flat ? { flat: true, ...(blend ? {} : { shape: 'chest' as const, yaw: puff.born * 7 }) } : {}),
-        };
-      });
   }
 }

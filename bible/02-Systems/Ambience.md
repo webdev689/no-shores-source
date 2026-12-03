@@ -39,10 +39,11 @@ places ([[Music and Ambience Come From DFO's Synthesiser]]), its every sound a F
 - **Where the player is.** Each frame the game tells the ambience where the camera is: on foot in a node, or at sea
   aboard the ship. `placeOf` names the place; each place is one ambience. On foot the listener stands at the
   player's head in either view, or at a tour's or a way's own eye while one holds the view
-  ([[Both Views Hear Alike, the Fights Are Louder and the Rain Repeats Less]]); at sea it stands on its deck and
-  everything placed rides with it. In a dungeon ([[Dungeons]]) none of the open air is
-  heard, not its wind, birds, rain or thunder: the island's ambience fades out as behind a veil, and the dungeon's
-  comes in.
+  ([[Both Views Hear Alike, the Fights Are Louder and the Rain Repeats Less]]); at sea it stands on its deck (on a
+  captain's deck the player boarded, at their head there, facing as they look) and everything placed rides with that
+  ship. It stands there every frame even with the ambience's volume down, for the fight's and the world's sounds are
+  heard from it too. In a dungeon ([[Dungeons]]) none of the open air is heard, not its wind, birds, rain or thunder:
+  the island's ambience fades out as behind a veil, and the dungeon's comes in.
 - **An explore hub's town** (`hub`) sounds as a bustling villa in woods, not as the port city: the town's hum and
   its crowd by day over leaves and a breeze, thrushes, finches, wrens, sparrows, a woodpecker and doves in the trees
   round it, branches creaking and leaves gusting, a hammer and a cart somewhere along its lanes by day, crickets in
@@ -178,9 +179,8 @@ places ([[Music and Ambience Come From DFO's Synthesiser]]), its every sound a F
   words given, and reads only their picks; `tools/freesound/publish.py` keeps every other cue's sound as published
   while its picks in the list stand unchanged. A search asked again starts from the owner's own words (the cue's first
   query, or the words they gave), with several phrasings run side by side.
-- **The sea fight.** A gun fired, a ball striking a ship, a ball falling in the sea and a ship breaking up as it goes
-  down are heard where each happens, through the open sea's room, from the fight's own events, in the game's fights
-  and the story's.
+- **The sea fight** plays no sounds of the open sea's room: it is heard in its ships' own ([[Naval Combat]], "How it
+  looks"; [[The Sea Fight Is Heard Once, in Its Ships' Sounds]]).
 - **Levels.** A bed is levelled to 0.1 RMS over its whole length (the deck's timbers, the canopy's drips, the patter,
   the gutters and the rain on the deck a little softer); a thunder to a set loudness over its loudest 0.4 s, its peaks
   never past 0.6 of full scale; a call by the recordings' own levelling ([[Interface]]).

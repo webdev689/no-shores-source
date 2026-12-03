@@ -9,9 +9,6 @@ import type { DetailKind } from '../textures/surfaceList.ts';
 
 /** Layers the array holds for pictures; the four above them are the plain colours. WebGPU's default limit is 256. */
 export const PICTURE_LAYERS = 252;
-/** The solids' plain colours, drawn by code rather than a picture: gold, iron, bone, the glow of a fire, cloth,
- *  still water and the Lattice's crystal.
- *  A plain colour never samples its own layer, so cloth's numbers lie past the array and cost it none. */
 /** A window's pane's layer (`isPane`), a plain colour past the array: dark glass by day, lit warm as the lamps come
  *  on (cityShaders.ts `lit`). */
 export const PANE_LAYER = 266;
@@ -19,6 +16,9 @@ export const PANE_LAYER = 266;
  *  paintWorker.ts) are drawn as nothing, so the window is seen through. */
 export const CLEAR_GLASS = 0x8000;
 
+/** The solids' plain colours, drawn by code rather than a picture: gold, iron, bone, the glow of a fire, cloth,
+ *  still water and the Lattice's crystal.
+ *  A plain colour never samples its own layer, so cloth's numbers lie past the array and cost it none. */
 export const COLOUR_LAYERS = {
   gold: 252,
   iron: 253,

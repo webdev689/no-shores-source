@@ -22,8 +22,10 @@ import { poseOnSwell } from '../../ships/swellPose.ts';
 import type { LandWorker } from '../../terrain/landClient.ts';
 import type { HullMask } from '../../water/hullMask.ts';
 import type { Founder } from './sailing.ts';
-import type { FightHeard } from '../audio/ambience/seaFight.ts';
 import type { Shot } from '../camera.ts';
+import { playCues } from '../../ships/fightSounds.ts';
+import { worldOutput } from '../uiSounds.ts';
+import { louder, STORY_FIGHT_GAIN } from './fightSound.ts';
 import { SeaCombat } from '../seaCombat.ts';
 import { aimLineOf, type Sight } from '../seaSight.ts';
 import type { FightReadout } from '../seaPanel.ts';
@@ -195,6 +197,8 @@ export class StoryFight {
       fightEnd: () => land.fightEnd(),
     };
     const combat = new SeaCombat({ source, own: 'Brig', hull: HULL_NAMES.indexOf(OWN_HULL) }, first, hull.marks, now);
+    const louderOut = louder(worldOutput, STORY_FIGHT_GAIN);
+    combat.playsCues = (cues, ear, from) => playCues(louderOut(), cues, ear, from);
     return new StoryFight(
       land,
       combat,
@@ -202,11 +206,6 @@ export class StoryFight {
       { sails: hull.sails, lines: hull.lines ?? HULL_LINES },
       rigs,
     );
-  }
-
-  /** The fight's events this frame and its ships as they lie, as the sea's sounds hear them. */
-  get fightHeard(): FightHeard {
-    return this.combat.heard;
   }
 
   /** The fight's two sides, as the music hears them: every captain in it, and the player's own vessel. */

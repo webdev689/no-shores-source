@@ -93,9 +93,11 @@ export function paintOfLayouts(
   if (!near.length && !towned && !walled) return null;
   const spare = REACH_M + 2;
   const bounds = [
+    // a layout's section, and its ways and paths where they run on past it (an explore hub's ride)
     ...near.map((layout): Box => {
       const [west, north, east, south] = chalkBoxes.get(layout) ?? layoutBounds(layout);
-      return [west, north, east, south];
+      const run = [...layout.ways.flatMap((way) => way.points), ...layout.paths.flatMap((path) => path.points)];
+      return run.length ? boxOf([[west, north], [east, south], ...run], 0) : [west, north, east, south];
     }),
     ...[...townWays, ...townSquares].map(({ box }) => box),
     ...(walled && groundBox ? [groundBox] : []),

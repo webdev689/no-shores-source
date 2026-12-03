@@ -84,8 +84,9 @@ owner did not decide is Claude's ([[The First Breach Is Built in Full, on Claude
   do not answer), and the next Launch starts a new one. A member who leaves the company leaves the run with it. Reset
   checkpoints on the Playlist, asked by the company's leader or a player alone (`company/reset`), forgets the company's
   runs of that Breach at that tier, so its next Launch starts the Breach fresh, from the Waking.
-- **The opening, in its zone.** The bake writes where a layout stood the Sunken Gate (the `breach-gate` module, area
-  kind `breach`) into that node's file, and the room stands the gate only in the zone its Breach names, Underbough
+- **The opening, in its zone.** The bake writes where a layout stood the Sunken Gate (the `breach-gate` module) into
+  that node's file, its banner naming the area of kind `breach` round it or, in a town, the town's place nearest it
+  (`gateOf`), and the room stands the gate only in the zone its Breach names, Underbough
   (`stand_gate`), whose town stands it in a hollow of its own off Gate Lane, its cliff set into the bank
   ([[Explore Hubs]], "The Breach's hollow"). The Saltgrass Downs' layout stands the module too, as scenery alone: no
   gate stands there, no run is found or opened for it, and it is inert until the Downs goes. Underbough is a social

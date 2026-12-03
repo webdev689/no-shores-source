@@ -242,8 +242,8 @@ pub fn traced(field: &Field, cells: &[bool], walked: &[[f64; 2]]) -> Vec<[f64; 2
     let mut pinned = vec![false; world.len()];
     loop {
         let ring = smoothed(&world, &pinned);
-        let out: Vec<[f64; 2]> =
-            near_edge.iter().copied().filter(|&[x, y]| !crate::field::ring_holds(&ring, x, y)).collect();
+        let bands = crate::field::RingBands::new(&ring);
+        let out: Vec<[f64; 2]> = near_edge.iter().copied().filter(|&[x, y]| !bands.holds(x, y)).collect();
         let mut more = false;
         for (corner, pin) in world.iter().zip(pinned.iter_mut()) {
             if !*pin && out.iter().any(|&at| crate::field::distance(at, *corner) <= PINNED_M) {

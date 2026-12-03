@@ -87,6 +87,28 @@ test('a keeper is pointed at at their counter in the social space, and the space
   assert.deepEqual(guide(stranger, land(OVERLOOK, [1000, 0]), CHART), { at: null, notes: [LEGS.here] });
 });
 
+test('the stranger is sought in a city’s social space, never in an explore hub, which keeps only its own keepers', () => {
+  const underbough = node({
+    id: 'underbough',
+    kind: 'social',
+    name: 'Underbough',
+    spawns: [[3000, 0]],
+    stations: [{ kind: 'mage', keeper: [3010, 5], counter: [3010, 4] }],
+  });
+  const chart = { ...CHART, nodes: [...CHART.nodes, underbough] };
+  for (const [quest, task] of [
+    ['house', 'hear-the-stranger'],
+    ['under-the-downs', 'thules-orders'],
+  ] as const) {
+    const talk = onTask(quest, task);
+    assert.deepEqual(guide(talk, land(underbough, [3000, 0]), chart), { at: [1000, 0], notes: [LEGS.ship] }, task);
+    assert.deepEqual(guide(talk, sea([2900, 0]), chart), { at: [1000, 0], notes: [LEGS.sail('Overlook')] }, task);
+  }
+  const smiths = onTask('house', 'find-your-way');
+  const unknown = { ...chart, nodes: chart.nodes.map((each) => ({ ...each, stations: undefined })) };
+  assert.deepEqual(guide(smiths, sea([2900, 0]), unknown).at, [1000, 0], 'stations not yet known: a city’s keepers');
+});
+
 test('a goal in a zone through a gate points at the gate in its patrol, and the patrol’s landing from the sea', () => {
   const maw = onTask('stormcallers', 'face-high-assessor');
   assert.deepEqual(guide(maw, land(GULLWING, [-8000, 0]), CHART), {

@@ -238,7 +238,7 @@ test('a fleet room gone quiet is sent no orders until it speaks', () => {
   assert.equal(sent.length, 2);
 });
 
-test("a fleet room's events reach the feel by each ship's own number, the sea's kinds by the one mapping", () => {
+test("a fleet room's events reach the feel by each ship's own number and each ball's load, the sea's kinds by the one mapping", () => {
   const none = [0, 0, 0] as const;
   const told = (
     kind: NavalEvent['kind'],
@@ -246,12 +246,13 @@ test("a fleet room's events reach the feel by each ship's own number, the sea's 
     detail = 0,
     point: readonly [number, number, number] = none,
     striker = 0,
-  ) => ({ tick: 3n, kind, ship, by: striker, detail, side: 0, point, launch: [40, 0, 2], left: 5 }) as NavalEvent;
+    shot = 0,
+  ) => ({ tick: 3n, kind, ship, by: striker, detail, side: 0, point, launch: [40, 0, 2], left: 5, shot }) as NavalEvent;
   const felt = fleetFeel([
-    told('muzzle', 12, 0, [1, 2, 3]),
+    told('muzzle', 12, 0, [1, 2, 3], 0, 4),
     told('struck-at', 31, 1, [2, -3, 1.5]),
-    told('hit', 31, 2, [9, 9, 1], 12),
-    told('splash', 12, 0, [4, 5, 0]),
+    told('hit', 31, 2, [9, 9, 1], 12, 3),
+    told('splash', 12, 0, [4, 5, 0], 0, 2),
     told('sail-lost', 31, 2),
     told('mast-fell', 31, 1),
     told('struck', 31),
@@ -264,9 +265,9 @@ test("a fleet room's events reach the feel by each ship's own number, the sea's 
     told('blast', 31, 0, [5, 6, 0.4], 12),
   ]);
   assert.deepEqual(felt, [
-    { kind: 'muzzle', ship: 12, point: [1, 2, 3], launch: [40, 0, 2] },
-    { kind: 'hit', ship: 31, by: 12, zone: 'rig', point: [9, 9, 1], at: [2, -3, 1.5], part: 'sail' },
-    { kind: 'splash', point: [4, 5, 0] },
+    { kind: 'muzzle', ship: 12, point: [1, 2, 3], launch: [40, 0, 2], shot: 'heated' },
+    { kind: 'hit', ship: 31, by: 12, zone: 'rig', point: [9, 9, 1], shot: 'chain', at: [2, -3, 1.5], part: 'sail' },
+    { kind: 'splash', point: [4, 5, 0], shot: 'grape' },
     { kind: 'SailLost', tick: 3, ship: 31, sail: 2 },
     { kind: 'MastFell', tick: 3, ship: 31, mast: 1 },
     { kind: 'Struck', tick: 3, ship: 31 },
@@ -307,6 +308,7 @@ test("a session whose feel nobody takes keeps only the latest of the fight's eve
     point: [0, 0, 0],
     launch: [1, 0, 0],
     left: 0,
+    shot: 1,
   });
   const many = Array.from({ length: MOST_FELT + 5 }, (unused, index) => muzzle(index));
   play.receive({ ...snapshot, naval: many } as Snapshot, 0);

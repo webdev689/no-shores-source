@@ -23,6 +23,7 @@ import {
   landingsOf,
   reachOf,
   shipOf,
+  stoodIn,
   toCoast,
 } from './arrival.ts';
 import { Keeper, type KeptRoom } from './keeping.ts';
@@ -518,6 +519,30 @@ test("Underbough, the Beacon Shore's town, is landed at from the sea off its reg
   assert.equal(arrives(run, 'node-underbough', weirlands, town), true, 'into the Breach from its gate');
   assert.equal(arrives('node-underbough', run, weirlands, town), true, 'back to the gate from the Breach');
   assert.equal(arrives(run, 'sea', beacon, town), false, 'never from the sea');
+});
+
+test('a character comes back on foot to the social space it last stood in, from whatever room held it since', () => {
+  const town = reachOf(
+    [{ id: 'underbough', kind: 'social', continent: 'continent-1' }],
+    layout.continents,
+    'underbough',
+  );
+  // Gone from Underbough to one of its company in the Downs, then logged out there: it logs back in to Underbough.
+  const downs = 'node-saltgrass-downs';
+  assert.equal(arrives('node-underbough', downs, null, town, null, 'underbough'), true, 'where it last stood');
+  assert.equal(
+    arrives('node-underbough', downs, null, town, null, 'overlook-social'),
+    false,
+    'it last stood in Overlook',
+  );
+  assert.equal(arrives('node-underbough', downs, null, town), false, 'it never stood in a social space');
+  assert.equal(arrives('node-underbough--elite', downs, null, town, null, 'underbough'), false, 'only its own room');
+  // As its kept body says it.
+  const kept = (last: unknown) => JSON.stringify({ ship_at: [1, 2], last });
+  assert.equal(stoodIn(kept({ kind: 'social', node: 'underbough', at: [0, 0, 0], facing: 0 })), 'underbough');
+  assert.equal(stoodIn(kept({ kind: 'sea' })), null);
+  assert.equal(stoodIn(kept(null)), null);
+  assert.equal(stoodIn('not a body'), null);
 });
 
 test("a region's dungeon's run is entered from the sea alone, its ship off that region of its island", () => {

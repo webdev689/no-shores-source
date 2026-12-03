@@ -1,8 +1,8 @@
 //! Every section of the first landmass as the bake lays it holds the ground a body walks to from its ways and its
 //! arrivals: sampled on a grid of 2 m, flooded from them over the settled ground, onto ground and up rises no steeper
 //! than a body walks up (movement's slope; no climb, vault or mantle) and never onto the rock the carving raises, on
-//! land and in its node's claim, and none of it outside the section's ring but within a few metres of the claim's edge
-//! or of the sea, where the ring's cells end.
+//! land and in its node's claim (a town's, the claim its banks close round), and none of it outside the section's ring
+//! but within a few metres of the claim's edge or of the sea, where the ring's cells end.
 use layout::Layout;
 use std::collections::VecDeque;
 use std::path::Path;
@@ -41,7 +41,12 @@ fn first_landmass() -> &'static Landmass {
             .into_iter()
             .map(|layout| {
                 let node = claims.iter().find(|node| node.id == layout.id).expect("a layout's node");
-                let claim = node.ring.iter().map(|point| [point.x as f64, point.y as f64]).collect();
+                // A town's, the claim its banks close round: past it its section holds only its ride, whose level
+                // forest a body walks into and is warned back from, walked in the room's tests (`underbough_walked`).
+                let claim = match &layout.hub {
+                    Some(_) => layout.sculpt.claim.clone(),
+                    None => node.ring.iter().map(|point| [point.x as f64, point.y as f64]).collect(),
+                };
                 (layout, claim)
             })
             .collect();

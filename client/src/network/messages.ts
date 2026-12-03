@@ -203,7 +203,7 @@ export interface FoeShield {
   readonly most: number;
 }
 
-export { type FoeAsk, type InputParts, SHIELD_SHIFT, askOffset, inputBytes } from './inputMessages.ts';
+export { type FoeAsk, type InputParts, inputBytes } from './inputMessages.ts';
 
 /** Something that happened in the fight, as the room numbers it. */
 export interface FightEvent {

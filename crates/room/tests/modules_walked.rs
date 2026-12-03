@@ -1,8 +1,9 @@
 //! The Saltgrass Downs' handcrafted modules (tools/modules) as the bake lays them, walked by the movement rules: up the
 //! Old Stones' flights onto their upper tier, from the coven through the tunnel's mouth into the cavern and up the
 //! chamber's steps onto its shelf, through the citadel's gate to its ward and its wall-walk, from the Sunken Gate's way
-//! to its moorings, its dais and its perches, and up every ledge's cliff stair to the high place; and, with the zones
-//! cut from Saltmere laid back in (support/cut_zones.rs), over every stone bridge on the Gullwing Vale's river.
+//! to its moorings, its dais and its perches (there and in Underbough's hollow), and up every ledge's cliff stair to
+//! the high place; and, with the zones cut from Saltmere laid back in (support/cut_zones.rs), over every stone bridge
+//! on the Gullwing Vale's river.
 
 #[path = "support/cut_zones.rs"]
 mod cut_zones;
@@ -325,15 +326,21 @@ fn a_body_walks_over_every_stone_bridge_both_ways() {
 
 #[test]
 fn a_body_walks_from_the_sunken_gates_way_to_each_mooring_onto_the_dais_and_up_each_ledge_to_its_perch() {
-    let downs = downs();
-    let gate = module_of(&downs, "breach-gate");
+    for id in ["saltgrass-downs", "underbough"] {
+        gate_walked(&zone(id, false));
+    }
+}
+
+/// From the Sunken Gate's way to each mooring, onto the dais and up each ledge to its perch, where `downs` stands it.
+fn gate_walked(downs: &Zone) {
+    let gate = module_of(downs, "breach-gate");
     let module = &city::modules::all()[city::modules::number_of("breach-gate").expect("named") as usize];
     let socket = |name: &str| module.sockets.iter().find(|socket| socket.name == name).expect("the socket");
     let way = socket("way");
     let from = at(gate, [way.at[0] + way.facing[0] * 3.0, way.at[1] + way.facing[1] * 3.0]);
     for name in ["mooring-south", "mooring-west", "mooring-east"] {
         let mooring = socket(name);
-        let (body, passed) = walked(&downs, from, &[at(gate, [mooring.at[0], mooring.at[1]])], 40.0);
+        let (body, passed) = walked(downs, from, &[at(gate, [mooring.at[0], mooring.at[1]])], 40.0);
         assert!(
             passed == 1 && (body.z - gate.at[2] - mooring.at[2]).abs() < 0.05,
             "toward {name} the body stops {:.1},{:.1} from the gate's middle, {:.2} m over its foot",
@@ -343,14 +350,14 @@ fn a_body_walks_from_the_sunken_gates_way_to_each_mooring_onto_the_dais_and_up_e
         );
     }
     let dais = [[0.0, 12.0], [0.0, 2.5]].map(|point| at(gate, point));
-    let (body, passed) = walked(&downs, from, &dais, 40.0);
+    let (body, passed) = walked(downs, from, &dais, 40.0);
     assert!(passed == dais.len() && body.z >= gate.at[2] + 1.15, "the dais's top is walked up to");
     for name in ["perch-1", "perch-2"] {
         let perch = socket(name);
         let foot = [perch.at[0].signum() * 25.0, 26.0];
         let up = [[perch.at[0].signum() * 18.0, 26.0], foot, [foot[0], 10.0], [perch.at[0], perch.at[1]]]
             .map(|point| at(gate, point));
-        let (body, passed) = walked(&downs, from, &up, 60.0);
+        let (body, passed) = walked(downs, from, &up, 60.0);
         assert!(
             passed == up.len() && (body.z - gate.at[2] - perch.at[2]).abs() < 0.05,
             "toward {name} the body stops {:.1},{:.1} from the gate's middle, {:.2} m over its foot, past {passed}, {:?}",

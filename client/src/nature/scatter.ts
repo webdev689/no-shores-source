@@ -218,9 +218,9 @@ export function scatterTile(
     const here: GroundAt =
       z === undefined ? ground.sample(at[0], at[1]) : { height: z, slope: 0, water: 'dry', mark: 0 };
     if (here.water !== 'dry') continue;
-    const plant = plantOf(kind, forms[index] ?? 0, seed, [at[0] - tileX * TILE_M, at[1] - tileY * TILE_M], here);
+    const place = [at[0] - tileX * TILE_M, at[1] - tileY * TILE_M] as const;
+    const plant = plantOf(kind, forms[index] ?? 0, seed, place, here, scale);
     if (turn !== undefined) plant[4] = turn;
-    if (scale !== undefined) [plant[5], plant[6]] = [(plant[5] ?? 0) * scale, (plant[6] ?? 0) * scale];
     if (great) plant[8] = 0;
     planted.push(plant);
   }
@@ -228,10 +228,18 @@ export function scatterTile(
   return Float32Array.from(planted.flat());
 }
 
-/** A plant of a kind standing at a place in its tile (east, south) on the ground there, drawn from its seed: its
- *  form (from the kind's first), place, foot, turn, size, tint, rank and the ground under it, as PLANTED_FLOATS. */
-function plantOf(kind: Kind, first: number, seed: number, place: readonly [number, number], here: GroundAt): number[] {
-  const width = kind.sizes[0] + (kind.sizes[1] - kind.sizes[0]) * drawn(seed, 3);
+/** A plant of a kind standing at a place in its tile (east, south) on the ground there, drawn from its seed and grown
+ *  `scale` times: its form (from the kind's first), place, foot, turn, size, tint, rank and the ground under it, as
+ *  PLANTED_FLOATS. */
+function plantOf(
+  kind: Kind,
+  first: number,
+  seed: number,
+  place: readonly [number, number],
+  here: GroundAt,
+  scale = 1,
+): number[] {
+  const width = (kind.sizes[0] + (kind.sizes[1] - kind.sizes[0]) * drawn(seed, 3)) * scale;
   const form = first + Math.min(kind.forms - 1, Math.floor(drawn(seed, 4) * kind.forms));
   // Sunk by its foot's rise across the slope, so its downhill side never stands clear of the ground.
   const foot = here.height - here.slope * kind.footM * width - 0.1;

@@ -457,17 +457,6 @@ export function spatter(context: Ink2D, width: number, height: number, random: R
   });
 }
 
-/** A solid mass in ink: `shape` filled near black, its contour gone over with the dry brush `width` wide. */
-export function inkMass(context: Ink2D, shape: readonly Point[], width: number, random: Random, colour = INK): void {
-  laying(context, 'multiply', () => {
-    context.fillStyle = css(colour, 0.95);
-    trace(context, shape, true);
-    context.fill();
-  });
-  if (width > 0)
-    dryBrush(context, [...shape, shape[0] as Point], width, random, { colour, dryness: 0.25, pressure: () => 0.8 });
-}
-
 /** Light scraped back out of the ink with a blade, in the paper's own colour: a glint on water, a lit edge. */
 export function scrape(context: Ink2D, line: readonly Point[], width: number, random: Random, colour = PARCHMENT) {
   pen(context, line, width, random, { colour, alpha: 0.85, tremble: width * 0.4, mode: 'source-over' });

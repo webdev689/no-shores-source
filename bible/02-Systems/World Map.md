@@ -166,9 +166,11 @@ The sea is split into nine waters, one an island ([[The Waters Come From the Isl
   pointer; which water the ship and a course's end lie in it asks of the rule itself, which the grid's cells blur by a
   coast.
 - Speed: a bucket grid of 32 km cells lists, for each bucket, every coast edge that can be nearest to some point in it,
-  so a query looks at a few dozen edges; each bucket lists the isles that can be nearest the same way. `water_at`
-  takes about 0.4 µs natively; `grid(4_800.0)`, 1024 × 640 cells, about 80 ms natively in release and 100 ms in
-  WebAssembly. A cell that is not a positive finite number is refused.
+  so a query looks at a few dozen edges; each bucket lists the isles that can be nearest the same way. `water_at` takes
+  about 0.4 µs natively; `grid(4_800.0)`, 1024 × 640 cells, about 80 ms natively in release and 100 ms in WebAssembly. A
+  cell that is not a positive finite number is refused. The buckets are filled 16 by 16 at a time: the edges sorted once
+  by how near their boxes come to the tile's middles, each bucket measures them nearest first and leaves the rest once a
+  bound passes its reach by a metre, the lists those of measuring every edge (about 25 ms natively).
 - Only + − × ÷ and square roots on 64-bit floats, so every machine gives the same answer ([[Agree to the Bit]]).
 
 ## Traffic
@@ -194,8 +196,8 @@ The numbers are Claude's ([[The Sea as Claude Shapes It]], "Friendly ships"), un
   time, at most 900 m out, within the roadstead's 1 km of open water (`BERTH_M`). Each of a course's two ways then runs
   from its departure berth along the course to its arrival berth. Over a day no lying ship comes within 150 m of
   another ship at any of the three ports, and none within 225 m of a roadstead (`traffic_tests.rs`).
-- **Routes.** Between every pair of the port cities, first with second, first with third, second with third, so
-  each port trades with both others and the lanes cross the most waters; each pair sails up to three courses
+- **Routes.** Between every pair of the port cities, first with second, first with third, second with third, so each
+  port trades with both others and the lanes cross the most waters; each pair sails up to three courses
   ([[Friendly Ships Take Several Courses, About Five in View, Sailing Visibly]]). The shortest is planned round land: A*
   over a mask of 5 km cells whose middles are at least 3 km clear of every coast and isle (eight neighbours, no corner
   cut past an unclear cell, ties to the lower cell), from each roadstead's nearest clear cell it reaches by a clear leg;
@@ -204,11 +206,13 @@ The numbers are Claude's ([[The Sea as Claude Shapes It]], "Friendly ships"), un
   drawn on it stays off the land. The other two leave each port 30 degrees either side of the shortest's first heading,
   to the clear cell nearest the point 100 km out, one way leaving and the other arriving so each keeps to one side,
   every stretch planned as the shortest is; a side no clear water makes, or more than 1.3 times the shortest's length,
-  is left out. Today all nine courses sail: Overlook to Sunspire 1,402, 1,421 and 1,468 km, Overlook to Rimeholt
-  1,601, 1,611 and 1,681 km, Sunspire to Rimeholt 2,950, 2,959 and 3,032 km. Out of Overlook they leave on five
-  headings, two of its Sunspire courses sharing the narrow sea east of it; out of Sunspire and Rimeholt on three each.
-  Planning them takes about 0.2 s natively, twice the one course each; a sea room's harbours take the ports' roadsteads
-  alone (`Traffic::roadsteads`), planning no course.
+  is left out. Today all nine courses sail: Overlook to Sunspire 1,402, 1,421 and 1,468 km, Overlook to Rimeholt 1,601,
+  1,611 and 1,681 km, Sunspire to Rimeholt 2,950, 2,959 and 3,032 km. Out of Overlook they leave on five headings, two
+  of its Sunspire courses sharing the narrow sea east of it; out of Sunspire and Rimeholt on three each. Planning them
+  takes about 0.15 s natively, twice the one course each; the mask's cells whose bucket's middle is far from every coast
+  take the side of the first such cell, only their isles measured (`Waters::clear_of_land`), where every coast is
+  simple and apart from the others, as the layout's check holds them, and every cell is measured where not; a sea
+  room's harbours take the ports' roadsteads alone (`Traffic::roadsteads`), planning no course.
 - **Schedule.** On each course a ship leaves each end every 3,000 s of world time, departure n at its course's start
   plus n × 3,000 s, the nine courses' starts a ninth of that apart, so two courses that share a stretch out of a port
   (each of Sunspire's and Rimeholt's ways out carries a course to each of the other two ports) never send ships out

@@ -243,7 +243,7 @@ function gable(half: [number, number], height: number, surface: Surface): Face[]
 /** How thin, metres, a glowing block stands one way at the most to be a window's pane: lit glass, no fire nor lamp. */
 export const PANE_MOST_M = 0.1;
 
-/** Whether a glowing solid is a window's pane: a block thinner than PANE_MOST_M across one way. */
+/** Whether a glowing solid is a window's pane: a block no thicker than PANE_MOST_M across one way. */
 export function isPane(solid: Solid): boolean {
   return solid.material === 'glow' && solid.shape === 'block' && Math.min(solid.size[0], solid.size[1]) <= PANE_MOST_M;
 }

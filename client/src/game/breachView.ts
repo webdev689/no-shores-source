@@ -191,13 +191,16 @@ function planOf(module: WebAssembly.Module): BreachPlan | null {
   }
 }
 
-/** Where a layout stood a Breach's gate: its module's middle, its quarter turns, and its area's name. */
+/** Where a layout stood a Breach's gate: its module's middle, its quarter turns, and its area's name, or in a town
+ *  the town's place nearest it (an explore hub's places have no kinds). */
 export function gateOf(layout: NodeLayout): { at: Point; turn: number; place: string } | null {
   const gate = moduleNumber('breach-gate');
   const solid = layout.solids.find((each) => each.shape === 'module' && each.module === gate && each.group === 0);
   if (!solid) return null;
   const turn = (((Math.round(solid.turn / quarter) % 4) + 4) % 4) as number;
-  return { at: solid.at, turn, place: layout.areas.find((area) => area.kind === 'breach')?.name ?? '' };
+  const away = (point: readonly number[]) => Math.hypot((point[0] ?? 0) - solid.at[0], (point[1] ?? 0) - solid.at[1]);
+  const town = [...(layout.hub?.areas ?? [])].sort((a, b) => away(a.at) - away(b.at))[0];
+  return { at: solid.at, turn, place: layout.areas.find((area) => area.kind === 'breach')?.name ?? town?.name ?? '' };
 }
 
 export class BreachView {

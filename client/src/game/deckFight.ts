@@ -215,6 +215,8 @@ export class DeckFight {
   private taken: readonly SeenFlotsam[] | null = null;
   /** A tick of the sea's, seconds, as the rules' door gives it. */
   private tickSeconds = 0;
+  /** Where its ship last lay at its true size, which the fight on its deck is heard through. */
+  private laid: { lying: Lying | null } = { lying: null };
 
   private constructor(foot: Foot, boarder: number, deck: Deck, sea: DeckSea, near: readonly [number, number]) {
     [this.foot, this.boarder, this.deck, this.sea, this.near] = [foot, boarder, deck, sea, near];
@@ -234,7 +236,9 @@ export class DeckFight {
     const hullDeck = HULL_DECKS[deck.hull] ?? HULL_DECKS[0];
     if (!hullDeck) throw new Error('no hull has a deck');
     const groundAt = (x: number, y: number) => cellHeight(hullDeck, x, y);
-    const onBoarded = { ...context, groundAt, cameraBlocks: deckCameraBlocks(deck.hull) };
+    // Its deck is heard where its ship lies, as last found among the fight's captains.
+    const laid: { lying: Lying | null } = { lying: null };
+    const onBoarded = { ...context, groundAt, cameraBlocks: deckCameraBlocks(deck.hull), laidIn: () => laid.lying };
     // What floats for the player as they board, so a hold won while the fight stands up is told apart from it.
     const before = new Set(sea.flotsam.map((piece) => piece.id));
     let heard: DeckSea['hearDeck'] = null;
@@ -250,7 +254,7 @@ export class DeckFight {
     const foot = await stand(onBoarded, deckNode(hullDeck, 'The deck', side), deckFloats(hullDeck), link, { uses });
     foot.atSea = true;
     const fight = new DeckFight(foot, boarder, hullDeck, sea, near);
-    [fight.before, fight.heard, fight.tickSeconds] = [before, heard, context.movement.tickSeconds];
+    [fight.before, fight.heard, fight.tickSeconds, fight.laid] = [before, heard, context.movement.tickSeconds, laid];
     return fight;
   }
 
@@ -258,6 +262,7 @@ export class DeckFight {
   boarded(view: FightView, scale: number): { readonly captain: FightCaptain; readonly lying: Lying } {
     const found = boardedLying(view, this.near, scale);
     this.near = [found.lying.x, found.lying.y];
+    if (scale === 1) this.laid.lying = found.lying;
     return found;
   }
 

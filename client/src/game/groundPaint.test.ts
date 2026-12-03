@@ -79,6 +79,20 @@ test("an explore hub's trodden earth along its flagstones is painted in earth to
   assert.ok(reachAt(paint, 0, 0.5, 1) <= -3.9, 'it is not paving');
 });
 
+test("a way running on past its layout's ring is painted to its end, as an explore hub's ride runs past its section", () => {
+  const ride: Way = {
+    kind: 'Lane',
+    width: 4,
+    points: [
+      [40, 0.5, 0],
+      [400, 0.5, 0],
+    ],
+  };
+  const paint = paintOfLayouts([layout([], [ride])], [300, 0], 2500, [0, 0]);
+  assert.ok(paint);
+  assert.ok(reachAt(paint, 380, 0.5, 0) > 1, 'its middle well inside, 330 m past the ring');
+});
+
 test("a city's road in is paved and its streets earth, painted round them, and a town out of the window not at all", () => {
   const town = { ways: [way('Road', 16), way('Street', 6, 40.5)], squares: [] };
   const paint = paintOfLayouts([], [0, 0], 100, [0, 0], town);
