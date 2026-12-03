@@ -1,4 +1,4 @@
-// What E held does (the room's `Gathering` and `Opening`): a node worked, a chest opened or a container searched.
+// What E held does (the room's `Opening`): a chest opened or a container searched, or a ship's colours.
 // Begun on E, let go of when E is released, the body stirs or is hurt, or E can do nothing; said done to the room
 // once full where the room waits to be told; done once the room no longer stands it for the player, or refuses it.
 // The room judges it all; this only shows how far it has been held, and sounds the hold's build-up as the menus'
@@ -24,9 +24,8 @@ interface Held {
   said: boolean;
 }
 
-/** Whether the room still stands what a hold does for the player: its node, or its chest or container. */
+/** Whether the room still stands what a hold does for the player: its chest or container. */
 function stands(gear: GearState, use: HeldUse): boolean {
-  if (use.kind === 'node') return gear.nodes.some((node) => node.index === use.index);
   const finds = [...(gear.chests ?? []), ...(gear.searchables ?? [])];
   return finds.some((find) => find.number === use.index);
 }
@@ -66,7 +65,7 @@ export class GatherHold {
 
   /** How far the hold under way has been held at `now` (0 to 1), or null with none. One whose body stirred or was
    *  hurt since the frame before, or that E can no longer do (`able`), is let go of; one the room refused, or whose
-   *  node or find it no longer stands for the player, is done (or was let go there), as is one held well past its
+   *  find it no longer stands for the player, is done (or was let go there), as is one held well past its
    *  time. */
   share(now: number, able: boolean, gear: GearState | null): number | null {
     this.now = now;

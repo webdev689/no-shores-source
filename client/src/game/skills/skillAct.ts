@@ -12,7 +12,7 @@ import { REAP, ReapAct } from './reapAct.ts';
 import { STRIKE, StrikeAct } from './strikeAct.ts';
 import { type Beat, SWING_S } from './swing.ts';
 import { cutPoint, fallWay, shudderAt, shudderWay } from './treeFall.ts';
-import { crackSeed } from './veinCrack.ts';
+import { crackSeed } from '../../veinCrack.ts';
 
 export type Skill = 'forestry' | 'quarrying' | 'gathering';
 

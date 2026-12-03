@@ -212,7 +212,7 @@ export function scatterTile(
     const index = cast.kinds.findIndex((each) => each.name === name && each.layer === layer);
     const kind = cast.kinds[index];
     if (!kind) continue;
-    const seed = hashOf(Math.round(at[0] * 100), Math.round(at[1] * 100), salt + 2);
+    const seed = plantedSeed(at, layer);
     const great = (scale ?? 1) >= LANDMARK_SCALE;
     if (far && (kind.reachM <= far.beyondM || (!great && drawn(seed, 8) >= far.keepBelow))) continue;
     const here: GroundAt =
@@ -228,6 +228,18 @@ export function scatterTile(
   return Float32Array.from(planted.flat());
 }
 
+/** The seed a caller's plant standing at `spot` (world metres) in `layer` is drawn from. */
+export const plantedSeed = (spot: readonly [number, number], layer: Layer): number =>
+  hashOf(Math.round(spot[0] * 100), Math.round(spot[1] * 100), (layer === 'tall' ? 1 : 2) + 2);
+
+/** A plant's width and height scales and its form among its kind's, drawn from its seed and grown `scale` times: most
+ *  stand a little shorter than their width says and a few half again as tall, a wood's ragged skyline. */
+export function plantedLook(kind: Kind, seed: number, scale = 1): { width: number; height: number; form: number } {
+  const width = (kind.sizes[0] + (kind.sizes[1] - kind.sizes[0]) * drawn(seed, 3)) * scale;
+  const form = Math.min(kind.forms - 1, Math.floor(drawn(seed, 4) * kind.forms));
+  return { width, height: width * (0.65 + 0.7 * drawn(seed, 5) ** 2), form };
+}
+
 /** A plant of a kind standing at a place in its tile (east, south) on the ground there, drawn from its seed and grown
  *  `scale` times: its form (from the kind's first), place, foot, turn, size, tint, rank and the ground under it, as
  *  PLANTED_FLOATS. */
@@ -239,14 +251,11 @@ function plantOf(
   here: GroundAt,
   scale = 1,
 ): number[] {
-  const width = (kind.sizes[0] + (kind.sizes[1] - kind.sizes[0]) * drawn(seed, 3)) * scale;
-  const form = first + Math.min(kind.forms - 1, Math.floor(drawn(seed, 4) * kind.forms));
+  const { width, height, form } = plantedLook(kind, seed, scale);
   // Sunk by its foot's rise across the slope, so its downhill side never stands clear of the ground.
   const foot = here.height - here.slope * kind.footM * width - 0.1;
-  // Most stand a little shorter than their width says and a few half again as tall: a wood's ragged skyline.
-  const height = width * (0.65 + 0.7 * drawn(seed, 5) ** 2);
   return [
-    form,
+    first + form,
     place[0],
     place[1],
     foot,

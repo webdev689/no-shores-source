@@ -1,5 +1,6 @@
 import { FEEL } from '../combat/attackFeel.ts';
 import { FightBlood, surfacesOf } from '../combat/fightBlood.ts';
+import { MARKS_LIFT_M } from '../combat/marks.ts';
 import type { PlayerPlates } from '../combat/playerPlates.ts';
 import { Hud, type PhoneArms } from '../combat/hud.ts';
 import type { BannerTone } from '../combat/publicBanner.ts';
@@ -35,9 +36,8 @@ export type FootShown = Pick<Foot, 'boxes' | 'fight' | 'rejoining'> & {
   readonly node: Pick<NodeInfo, 'spawns' | 'centre'>;
 };
 
-/** The land is drawn a little off the ground bodies stand on, so what lies on it (the marks of telegraphed blows, the
- *  blood) is drawn this much higher, in metres, or the drawn land would hide it. */
-const OVER_THE_LAND_M = 0.12;
+/** How far over the land what lies on it is drawn (`MARKS_LIFT_M`). */
+const OVER_THE_LAND_M = MARKS_LIFT_M;
 
 /**
  * The fight on foot as the game shows it: its blood on the node's land and boxes, its marks on the ground and in the

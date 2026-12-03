@@ -20,6 +20,10 @@ const GROUND: Readonly<Record<Shape, { length: number; width: number; inner: num
   aimed: { length: 0, width: 0.25, inner: 0, halfArc: 0 },
 };
 /** A plain blow's mark's ramp, dark to white-hot (an iron one's is the display's iron red, `IRON`). */
+/** The land is drawn a little off the ground bodies stand on, so what lies on it (the marks of telegraphed blows, the
+ *  blood) is drawn this much higher on foot, in metres, or the drawn land would hide it. A mark laid against a thing
+ *  the land's frame stands (a trunk's cut) is laid this much lower to meet it. */
+export const MARKS_LIFT_M = 0.12;
 /** The ground's cells a mark is dithered in: four of a figure's pixels, so its dots read as dots across a fight. */
 export const DITHER_M = 4 / PX_PER_M;
 /** A mark's fill is this share of its cells, and this share in its last stretch (the last 12 ticks, 0.2 s, as the
@@ -226,7 +230,7 @@ export function markStuckArrow(out: number[], place: readonly number[], way: rea
 
 /** A streak `length` long behind a point flying at `velocity` (an arrow, a bolt, a spark): two crossed strips `thick`
  *  wide along its flight, so it shows from any side. */
-function markStreak(
+export function markStreak(
   out: number[],
   [x, y, z]: readonly number[],
   [eastward = 0, southward = 0, upward = 0]: readonly number[],

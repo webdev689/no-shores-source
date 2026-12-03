@@ -198,3 +198,43 @@ test('while Tempest or the Lashes are out the worn weapons are not drawn on the 
   const sent = dressNow(worn, holding(6));
   assert.ok(figureOf(dressNow(sent, null), layers, 'idle').gear.includes('sheath_sword'));
 });
+
+test("another player working a life skill shows the page's move for it, the weapon put away", () => {
+  const placed: Placed[] = [];
+  const asked: number[] = [];
+  const others = new OtherPlayers({
+    place: (dress, x, y, facing) => {
+      const figure: Placed = { id: 2, x, y, z: 0, facing, dress, anim: 'idle', frame: null, spin: false };
+      placed.push(figure);
+      return figure;
+    },
+    remove: () => undefined,
+    working: (work, seconds) => {
+      asked.push(seconds);
+      return work === 0 ? { move: 'fell', frame: 0 } : null;
+    },
+  });
+  const forge = { draws: () => false } as unknown as Cards;
+  const armed = { ...plainDress('human', 0.6), outfit: { ...plainDress('human', 0.6).outfit, drawn: true } };
+  others.take({ dressed: [{ player: 7, dress: JSON.stringify(armed) }] });
+  const seen = (work?: number): SeenPlayer => ({
+    player: 7,
+    acknowledged: 0,
+    body,
+    fighter: new Float64Array(),
+    standing: { kind: 'inside' },
+    anim: '',
+    frame: 0,
+    facing: 0,
+    ...(work === undefined ? {} : { work }),
+  });
+  others.seen([seen(0)], 1, forge);
+  assert.deepEqual([placed[0]?.anim, placed[0]?.frame], ['fell', 0], 'felling: its first frame');
+  assert.equal(placed[0]?.dress.outfit.drawn, false, 'the weapon put away');
+  assert.equal(asked[0], 0, 'its work just begun');
+  others.seen([seen(1)], 1, forge);
+  assert.equal(placed[0]?.anim, 'idle', 'a move the page shows none for: the figure stands as it is');
+  assert.ok((asked[1] ?? -1) >= 0, 'as long into it as it has gone on');
+  others.seen([seen()], 1, forge);
+  assert.deepEqual([placed[0]?.anim, placed[0]?.dress.outfit.drawn], ['idle', true], 'done, the weapon in hand');
+});

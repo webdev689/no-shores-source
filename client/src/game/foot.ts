@@ -33,6 +33,8 @@ import { CAMERA_CLEARANCE_M, WALK_LENS, shotOfOrbit } from './camera.ts';
 import { FallWatch } from './fallWatch.ts';
 import { armsOf, type Use, gearInRoom, questRings, shownDrops, tellPrologue } from './footGear.ts';
 import { footHold } from './gatherHold.ts';
+import { FootAct } from './footAct.ts';
+import type { IsleShown } from '../islands/islePlan.ts';
 import { FootHorses } from './footHorses.ts';
 import { FootFinds } from './finds.ts';
 import { glassOver, markedHere } from './overheadMarks.ts';
@@ -141,8 +143,10 @@ export class Foot {
   followable: string | null = null;
   /** The chests and containers the room stands for the player (`finds.ts`). */
   readonly finds = new FootFinds();
-  /** A node being gathered, or a find opened, while E is held. */
+  /** A find opened while E is held; a node's life skill worked, and the island landed on, whose nodes it works. */
   readonly hold = footHold(() => ({ fight: this.fight, body: this.context.walker.player.body }));
+  readonly act = new FootAct((asked) => this.fight.askGear(asked));
+  private isle: IsleShown | null = null;
   /** Everyone's horse standing or galloping, the player's own ridden by E (`footHorses.ts`). */
   private readonly horses = new FootHorses();
   /** What E does on a sea island where the player stands: a wreck scavenged, the dungeon's door. */
@@ -234,6 +238,7 @@ export class Foot {
       readonly facing?: number;
       readonly uses?: Uses;
       readonly gear?: { gear: GearState | null };
+      readonly isle?: IsleShown;
     } = {},
   ): Promise<Foot> {
     const rules = await rulesOf(context);
@@ -251,7 +256,7 @@ export class Foot {
     const opened: Opened = { link, boxes, text: '', dungeon: null, seas: 'normal' };
     const people = { otherPlayers: players, held, folk: [], module: await context.roomModule };
     const foot = new Foot(context, node, opened, { link, fight, ...rules }, people);
-    foot.uses = place.uses ?? null;
+    [foot.uses, foot.isle] = [place.uses ?? null, place.isle ?? null];
     return foot;
   }
 
@@ -271,12 +276,13 @@ export class Foot {
     return this.standing.kind === 'dead' || this.fight.own?.action.kind === 'dead';
   }
 
-  /** Does what E does where the player stands, if anything is within reach: at a node, begins to gather it while E is
-   *  held. */
+  /** Does what E does where the player stands, if anything is within reach: at a node, begins its act. */
   use(): void {
     // From the saddle E gets the rider down first: every use is done on foot.
     if (this.using && !this.using.idle) this.context.walker.getDown();
-    this.using?.run();
+    const gather = this.using?.gather;
+    if (gather) this.act.begin(gather, this.held.gear, this.isle, this.floor);
+    else this.using?.run();
     this.hold.begin(this.using?.hold, this.held.gear ?? this.held.alone);
   }
 
@@ -351,7 +357,7 @@ export class Foot {
     const moved = walk ?? (still ? IDLE : { ...controls, locked: true });
     const shown = this.player.frame(moved, this.steps, seconds, clock, {
       running: !roomHeld,
-      hands: hands && !still,
+      hands: hands && !still && !this.act.flow.working,
       markOf: () => crosshairPoint(camera(), aspect, this.boxes, shotBodies(foes.placed, fight.foes), groundAt),
       zoomOf: () => handsZoom(camera(), walker.player.view),
       handsSeconds: feel.shownSeconds(fight.player, seconds),
@@ -375,6 +381,10 @@ export class Foot {
     const shot = this.follow.following === null ? this.falling.shot(orbit, [fallX, fallY, fallZ], seconds) : orbit;
     const ear = headOf(this.follow.viewed(walker.player), movement);
     const eye = figuresEye(cutscene, shot.eye, firstPerson);
+    const acting = { now: clock, seconds, controls, gear: this.held.gear ?? this.held.alone, shot, head: ear };
+    const free = hands && !still && !this.fallen && !walker.player.mounted;
+    this.act.frame({ ...acting, feet: [fallX, fallY, fallZ], health: fight.own?.health ?? 0, able: free }, this.isle);
+    walker.tool = this.act.tool;
     const { x: eyeX, y: eyeY, nearest } = eye;
     const frameTicks = seconds / movement.tickSeconds;
     // Each figure drawn off where it stands by the attack feel, and kept as drawn, which its blow's arc follows.
@@ -447,7 +457,7 @@ export class Foot {
       sea,
       drawn: { foes: foes.placed, others, figures: drawnAt, right, points: (body) => forge.points.ofBody(body) },
       clock,
-      more: dropped.marks,
+      more: [...dropped.marks, ...this.act.drawn.marks],
       riders: [{ id: fight.player, feet, facing, mounted, boosting }, ...ridersOf(others, fight.others)],
       ownHands: screenFists(kicked, aspect, walker.fists),
       firstPerson: firstPerson && !cutscene,
@@ -471,7 +481,7 @@ export class Foot {
       ground: { blocks: this.boxes, groundAt, sea },
       landed: dropped.landed,
       boxesTaken: gearHeard?.boxesTaken ?? null,
-      heard: [...shownPublic.sounds, ...found.sounds, ...hurt],
+      heard: [...shownPublic.sounds, ...found.sounds, ...hurt, ...this.act.drawn.heard],
       riders,
       laid: laidOf(this.context.laidIn?.() ?? null),
     });
@@ -491,7 +501,7 @@ export class Foot {
     const place = { node, held: this.held, dungeon, module, outpost, uses, publicView, nameOf: this.nameOf, context };
     const now = { able, body: walker.player.body, feet, facing, controls, fight, clock, gear, gearHeard, chests };
     const chosen = useHere({ ...place, horse: this.horses.use }, now);
-    this.using = chosen.using;
+    this.using = this.act.using(chosen.using);
     // Use let go, as bound (a key, the pad's button, or the page's focus lost): a gather under way is let go of.
     if (!controls.held('use')) this.hold.release();
     const gathered = this.using?.held ?? this.hold.share(clock, able && !mounted, gearHeard);
@@ -514,6 +524,7 @@ export class Foot {
       crosshair: bearer ? null : crosshairOf(shown.reticle, sights, ownView, fight.reach, fight),
       arms: armsOf(this.gear?.gear ?? null, walker),
       public: shownPublic.shown,
+      actMeter: this.act.meter,
     };
     const standing = this.standing;
     const hints = keysShown(standing, onFoot(walker, shown, fight, !controls.locked && !paused, bearer), this.fell);
@@ -521,7 +532,19 @@ export class Foot {
     const { quest, sting } = shownPublic;
     const props = [...(shownPublic.props ?? []), ...found.props];
     const map = () => mapMarksOf(fight.public, this.otherPlayers);
-    const framed = { shot, ear, figures, standing, marks, lit, hidden, swings, fight: fought, hints, dark };
+    const framed = {
+      shot: this.act.drawnShot(shot),
+      ear,
+      figures,
+      standing,
+      marks,
+      lit,
+      hidden,
+      swings,
+      fight: fought,
+      hints,
+      dark,
+    };
     return { ...framed, props, quest, sting, map };
   }
 
@@ -556,6 +579,7 @@ export class Foot {
     for (const changed of [ACCOUNT_CHANGED, GUILD_CHANGED]) removeEventListener(changed, this.renamed);
     // The gather's stop is asked while the link still holds.
     this.hold.release();
+    this.act.flow.stop();
     this.link.close?.();
     this.otherPlayers.clear();
     this.foes.forget(this.context.forge);

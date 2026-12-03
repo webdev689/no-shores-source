@@ -31,6 +31,7 @@ import {
   fpWarmingOf,
 } from './animaShown.ts';
 import { cracking } from './animaPoses.ts';
+import type { ToolHeld } from '../firstperson/toolPictures.ts';
 import { HOVER_MOVE, SPARK_MOVES } from './castMoves.ts';
 
 /** Nearer than this, the third-person camera is inside the figure, so it is not drawn. */
@@ -110,6 +111,8 @@ export class Walker {
   /** A fall the player died of, as the figure shows it: tumbling down or lying where it landed, facing `facing`; null
    *  for none. */
   fall: { readonly tumbling: boolean; readonly facing: number } | null = null;
+  /** A life skill's tool in the right hand while it works a node (`game/footAct.ts`), the weapon put away. */
+  tool: ToolHeld | null = null;
   lookDress: string;
   private readonly firstPerson: FirstPerson;
   private readonly forge: Cards;
@@ -300,7 +303,7 @@ export class Walker {
     const speed = Math.hypot(body.vx, body.vy);
     if (body.moving && body.mode === 'ground') this.stride += speed * seconds;
     // The weapon swings only while it is out, on foot, with the hands free; the click that draws it swings too.
-    const swings = controls.locked && outfit.drawn && holding && !player.mounted;
+    const swings = controls.locked && outfit.drawn && holding && !player.mounted && !this.tool;
     const shooter = SHOOTERS.test(outfit.right ?? '');
     // A swing the rules end early (a dodge, a flinch, a guard) ends in the first person too, as does a bow's draw let
     // go too soon to shoot.
@@ -320,8 +323,9 @@ export class Walker {
       right: outfit.right,
       left: outfit.left,
       armour: { gauntlets: outfit.armour.gauntlets, boots: outfit.armour.boots },
-      drawn: outfit.drawn,
+      drawn: outfit.drawn && !this.tool,
       moving: body.moving,
+      tool: this.tool,
       running: speed > (player.mounted ? GALLOP : RUNNING),
       stride: this.stride,
       casting: player.cast !== null,

@@ -4,17 +4,17 @@ import type { GearState } from '../network/gearMessages.ts';
 import type { HeldUse } from './footGear.ts';
 import { GatherHold, type Holder } from './gatherHold.ts';
 
-/** A player's gear standing node 3 for them, or none; the room's answers so far and its last. */
+/** A player's gear standing chest 3 for them, or none; the room's answers so far and its last. */
 const standing = (stands: boolean, answered = 0, answer = 0) =>
-  ({ nodes: stands ? [{ index: 3, x: 0, y: 0, skill: 0 }] : [], answered, answer }) as unknown as GearState;
+  ({ chests: stands ? [{ number: 3 }] : [], answered, answer }) as unknown as GearState;
 
-/** Two seconds, a felling's least. */
+/** Two seconds, a chest's opening. */
 const GATHER_S = 2;
 
 const holding = () => {
   const said = { letGo: 0, done: 0 };
-  /** Node 3 felled, said done once held through. */
-  const NODE: HeldUse = { kind: 'node', index: 3, seconds: GATHER_S, done: () => said.done++ };
+  /** Chest 3 opened, said done once held through. */
+  const NODE: HeldUse = { kind: 'find', index: 3, seconds: GATHER_S, done: () => said.done++ };
   let body: Holder = { at: [0, 0], health: 100 };
   const hold = new GatherHold(
     () => said.letGo++,
@@ -23,7 +23,7 @@ const holding = () => {
   return { hold, said, NODE, move: (next: Holder) => (body = next) };
 };
 
-test('a gather fills as E is held, is said done once full, and is done once the room no longer stands its node', () => {
+test('a hold fills as E is held, is said done once full, and is done once the room no longer stands its find', () => {
   const { hold, said, NODE } = holding();
   assert.equal(hold.share(10, true, standing(true)), null, 'none until E');
   hold.begin(NODE, standing(true));

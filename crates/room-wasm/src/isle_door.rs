@@ -30,10 +30,10 @@ fn seed_of(low: u32, high: u32) -> u64 {
 }
 
 /// An island's plan as JSON: its kind and its dungeon's style, its radius and reach, where it is landed and anchored
-/// off, its spawns and the bearing a player landed faces, its door, landmark, guards' posts, camp, wrecks and resource
-/// nodes, its section's ring, every module set on it as [its number in the contract, x, y, z, turn, scale, lift], and
-/// the blocks its modules' solids stand as [west, north, east, south, top]. Empty for a climate the contract does not
-/// dress.
+/// off, its spawns and the bearing a player landed faces, its door, landmark, guards' posts, camp and wrecks, its
+/// section's ring, every module set on it as [its number in the contract, x, y, z, turn, scale, lift], its life skills'
+/// nodes in the room's order as [the placement it is, 0 a tree, 1 a rock or 2 a shrub], and the blocks its modules'
+/// solids stand as [west, north, east, south, top]. Empty for a climate the contract does not dress.
 #[must_use]
 pub fn plan_json(seed: u64, climate: &str) -> String {
     let json = |plan: &Plan| {
@@ -49,6 +49,19 @@ pub fn plan_json(seed: u64, climate: &str) -> String {
         let blocks: Vec<[f64; 5]> =
             plan.blocks.iter().map(|block| [block.min_x, block.min_y, block.max_x, block.max_y, block.top]).collect();
         let wrecks: Vec<[f64; 3]> = sites.wrecks.iter().map(|wreck| [wreck.at[0], wreck.at[1], wreck.lies]).collect();
+        // Every node in the room's order, spent or not, so the page draws a spent one as worked until the day turns.
+        let nodes: Vec<[usize; 2]> = plan
+            .nodes()
+            .iter()
+            .map(|node| {
+                let growth = match node.growth {
+                    isle::nodes::Growth::Tree => 0,
+                    isle::nodes::Growth::Rock => 1,
+                    isle::nodes::Growth::Shrub => 2,
+                };
+                [node.placement, growth]
+            })
+            .collect();
         serde_json::json!({
             "kind": plan.kind.name(),
             "dungeon": plan.kind.dungeon(),
@@ -65,6 +78,7 @@ pub fn plan_json(seed: u64, climate: &str) -> String {
             "wrecks": wrecks,
             "ring": plan.ring,
             "placements": placements,
+            "nodes": nodes,
             "blocks": blocks,
         })
         .to_string()
