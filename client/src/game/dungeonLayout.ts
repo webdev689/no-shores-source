@@ -95,6 +95,11 @@ export interface DungeonLayout {
   /** Each gallery's balustrades along its edges over the open air, as boxes; none from a module older than
    *  galleries. */
   readonly balustrades?: readonly Box[];
+  /** Its great spaces (crates/dungeon/src/spaces.rs); none from a module older than them. */
+  readonly spaces?: readonly SpaceLayout[];
+  /** Where a fall of 6 m or more kills: over each great space's block inside its rim, min x, min y, max x and max y;
+   *  none from a module older than the spaces. */
+  readonly fallZones?: readonly (readonly [number, number, number, number])[];
   /** The set pieces its rooms are remembered by (content/dungeon/landmarks.json): each its module, the north-west
    *  corner of its turned footprint (x, y) and its quarter turns clockwise. */
   readonly landmarks: readonly (readonly [string, number, number, number])[];
@@ -143,6 +148,19 @@ export interface MissionLaid {
 
 /** A solid: min x, min y, max x, max y, bottom and top. */
 export type Box = readonly [number, number, number, number, number, number];
+
+/** A great space: a whole block as deep as the dungeon, its floor room on its bottom storey and open air over it. Its
+ *  kind is 0 a Chasm, 1 a Descent or 2 a Shaft; its block is its number in the way's order; its entry and exit are the
+ *  landings its doorways open onto (cells of the whole layout); and its ledges are boxes, in the order a body takes
+ *  them from the entry. */
+export interface SpaceLayout {
+  readonly kind: number;
+  readonly block: number;
+  readonly entry: number;
+  readonly exit: number;
+  readonly floor: number;
+  readonly ledges: readonly Box[];
+}
 
 /** A flight of stairs (`DungeonLayout.stairs`). */
 export interface Stair {
@@ -344,11 +362,13 @@ export interface Span {
 
 /** The open spans of a column, lowest first, as the rules hold them (crates/dungeon storeys.rs `spans`): each
  *  storey's open cell from its floor to its ceiling, a flight's one span over its slope, and a Void lifting the span
- *  under it to its own ceiling. Rock and the grid's outside give none. */
+ *  under it to its own ceiling, and a Void over a Void on up. Rock and the grid's outside give none. */
 export function spansAt(layout: DungeonLayout, column: number, row: number): Span[] {
   const spans: Span[] = [];
   if (column < 0 || row < 0 || column >= layout.columns || row >= layout.rows) return spans;
   const [west, north] = [column * layout.cell, row * layout.cell];
+  // The storey the last span's open air reaches up to, while nothing has closed it over.
+  let reaches: number | null = null;
   for (let storey = storeysOf(layout) - 1; storey >= 0; storey--) {
     const cell = (storey * layout.rows + row) * layout.columns + column;
     const [kind, floor, ceiling] = [layout.cells[cell] ?? ROCK, floorOf(layout, storey), layout.ceilings[cell] ?? 0];
@@ -356,17 +376,28 @@ export function spansAt(layout: DungeonLayout, column: number, row: number): Spa
       const stair = (layout.stairs ?? []).find(
         (each) => each.upper === storey && each.cells.includes(cell % (layout.columns * layout.rows)),
       );
-      if (!stair) continue;
+      if (!stair) {
+        reaches = null;
+        continue;
+      }
       const [one, other] = [
         slopeAt(layout, stair, west, north),
         slopeAt(layout, stair, west + layout.cell, north + layout.cell),
       ];
       spans.push({ storey, floor: Math.min(one, other), ceiling: Math.max(one, other) + FLIGHT_CEILING_M, stair });
+      reaches = storey;
     } else if (kind === VOID) {
-      // Only over the storey just under it: a Void over rock opens nothing.
+      // Only over open air reaching the storey just under it: a Void over rock opens nothing.
       const under = spans.at(-1);
-      if (under && under.storey === storey + 1) spans[spans.length - 1] = { ...under, ceiling: floor + ceiling };
-    } else if (kind !== ROCK) spans.push({ storey, floor, ceiling: floor + ceiling, stair: null });
+      if (under && reaches === storey + 1) {
+        spans[spans.length - 1] = { ...under, ceiling: floor + ceiling };
+        reaches = storey;
+      } else reaches = null;
+    } else if (kind === ROCK) reaches = null;
+    else {
+      spans.push({ storey, floor, ceiling: floor + ceiling, stair: null });
+      reaches = storey;
+    }
   }
   return spans;
 }
@@ -403,18 +434,13 @@ export function feltAt(layout: DungeonLayout, feet: () => number) {
   };
 }
 
-/** The doorways' jambs, the pillars and the solids, the galleries' balustrades, and an Elite Dungeon's Ascents' pads,
- *  as blocks, each standing on its own floor. */
+/** The doorways' jambs, the pillars and the solids, the galleries' balustrades, the great spaces' ledges, and an Elite
+ *  Dungeon's Ascents' pads, as blocks, each standing on its own floor. */
 export function courseOf(layout: DungeonLayout): Block[] {
   const pads = (layout.encounters?.seals ?? []).flatMap((seal) => seal.pads);
-  const solids = [...layout.boxes, ...(layout.balustrades ?? [])].map(([minX, minY, maxX, maxY, bottom, top]) => ({
-    minX,
-    minY,
-    maxX,
-    maxY,
-    top,
-    bottom,
-  }));
+  const ledges = (layout.spaces ?? []).flatMap((space) => space.ledges);
+  const boxes = [...layout.boxes, ...(layout.balustrades ?? []), ...ledges];
+  const solids = boxes.map(([minX, minY, maxX, maxY, bottom, top]) => ({ minX, minY, maxX, maxY, top, bottom }));
   return [
     ...solids,
     ...pads.map(([minX, minY, maxX, maxY, top, bottom = 0]) => ({ minX, minY, maxX, maxY, top, bottom })),

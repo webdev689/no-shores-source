@@ -3,18 +3,23 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { dressingOf } from './dungeonDressing.ts';
 import { placedLandmarks } from './dungeonLandmarks.ts';
+import { startCombatRules } from '../rules/combatRules.ts';
 import {
   askDungeon,
   askLayout,
   ceilingAt,
   courseOf,
   type DungeonLayout,
+  floorOf,
+  groundAt,
   readDungeon,
   seenBlocks,
+  spansAt,
 } from './dungeonLayout.ts';
 import { burningOf } from './dungeonLight.ts';
 import { dungeonMesh } from './dungeonMesh.ts';
 import { FULL_PACKS, propPlansOf } from './dungeonPacks.test.ts';
+import { storeyPlanes } from './dungeonStoreyPlanes.ts';
 
 /** A room's cell and a corridor's in a row of three, rock past them. */
 const small = {
@@ -145,4 +150,72 @@ test('an Elite Dungeon is laid by its place, named as it is, four or five blocks
   assert.ok(layout.columns * layout.rows >= 4 * 16 * 16);
   const patrol = askLayout(module, { patrol: 'saltgrass-downs', name: 'The Saltgrass Downs', number: 0 });
   assert.equal(patrol.name, askDungeon(module, 'saltgrass-downs', 'The Saltgrass Downs', 0).name);
+});
+
+test("a patrol's great space, laid by the room module: one span from its floor to its roof, its ground the rules'", async (context) => {
+  let bytes: Buffer;
+  try {
+    bytes = readFileSync('client/public/room.wasm');
+  } catch {
+    context.skip('room.wasm is not built: run `npm run wasm`');
+    return;
+  }
+  const module = await WebAssembly.compile(new Uint8Array(bytes));
+  const ask = { patrol: 'saltgrass-downs', name: 'The Saltgrass Downs', number: 0 };
+  const layout = askLayout(module, ask);
+  const spaces = layout.spaces ?? [];
+  assert.ok(spaces.length > 0 && (layout.storeys ?? 1) >= 3, 'a patrol dungeon of three storeys holds one');
+  assert.equal(layout.fallZones?.length, spaces.length);
+  const rules = startCombatRules(module);
+  assert.ok(rules.setDungeon(ask));
+  const ledges = spaces.flatMap((space) => space.ledges);
+  const breakables = (layout.breakables ?? []).map(([, box]) => box);
+  const clear = (x: number, y: number) =>
+    [...ledges, ...breakables].every(([minX, minY, maxX, maxY]) => x < minX || x > maxX || y < minY || y > maxY);
+  spaces.forEach((space, index) => {
+    const [west = 0, north = 0, east = 0, south = 0] = layout.fallZones?.[index] ?? [];
+    const bottom = layout.rooms[space.floor]?.storey ?? 0;
+    const plane = layout.columns * layout.rows;
+    for (let y = north + layout.cell / 2; y < south; y += layout.cell)
+      for (let x = west + layout.cell / 2; x < east; x += layout.cell) {
+        const [column, row] = [Math.floor(x / layout.cell), Math.floor(y / layout.cell)];
+        const roof = floorOf(layout, 0) + (layout.ceilings[row * layout.columns + column] ?? 0);
+        const spans = spansAt(layout, column, row);
+        assert.deepEqual(
+          spans.map((span) => [span.storey, span.floor, span.ceiling]),
+          [[bottom, floorOf(layout, bottom), roof]],
+          `${x}, ${y}`,
+        );
+        assert.equal(layout.cells[bottom * plane + row * layout.columns + column], space.floor);
+        if (clear(x, y))
+          assert.equal(groundAt(layout, x, y, roof), rules.groundAt(x, y), `the rules' ground at ${x}, ${y}`);
+      }
+  });
+  const course = courseOf(layout);
+  for (const [minX, minY, maxX, maxY, bottom, top] of ledges)
+    assert.ok(
+      course.some((block) => JSON.stringify(block) === JSON.stringify({ minX, minY, maxX, maxY, top, bottom })),
+    );
+  const planes = storeyPlanes(layout);
+  const laid = planes.flatMap((plane) =>
+    (plane.layout.spaces ?? []).flatMap((space) =>
+      space.ledges.map(([minX, minY, maxX, maxY, bottom, top]) => [
+        minX,
+        minY,
+        maxX,
+        maxY,
+        bottom + plane.floor,
+        top + plane.floor,
+      ]),
+    ),
+  );
+  assert.deepEqual(
+    laid.map((ledge) => ledge.map((value) => Math.round(value * 1e6))).sort(),
+    ledges.map((ledge) => ledge.map((value) => Math.round(value * 1e6))).sort(),
+    'each ledge in one storey, from its floor',
+  );
+  for (const plane of planes)
+    for (const space of plane.layout.spaces ?? [])
+      for (const ledge of space.ledges)
+        assert.ok(ledge[4] >= -1e-9 && ledge[4] < (layout.storeyM ?? 8), 'over its floor');
 });

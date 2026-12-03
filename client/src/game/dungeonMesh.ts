@@ -8,7 +8,7 @@
 import { type ForgedModel, type MeshBuilder, meshBuilder } from '../models/model.ts';
 import { ARCH_M, caveWall, type FlatSpan } from './dungeonCaveWall.ts';
 import { besideOf, ceilingHeights, closeEdge, curvedCeiling, isCave } from './dungeonCeilings.ts';
-import { type Joined, joinedOn, joinsMesh } from './dungeonJoins.ts';
+import { type Joined, joinedOn, joinsMesh, ledgesMesh } from './dungeonJoins.ts';
 import { CORRIDOR, type DungeonLayout, ROCK, SIDE_STEPS, STAIR, VOID } from './dungeonLayout.ts';
 import { raised, type StoreyPlane, storeyPlanes } from './dungeonStoreyPlanes.ts';
 import { uvOf } from './dungeonUv.ts';
@@ -384,6 +384,7 @@ export function dungeonMesh(
   for (const plane of planes) {
     const local = kittedOn(dug, plane, layout.columns * layout.rows);
     storeyMesh(raised(mesh, plane.floor), plane.layout, local, joined(plane.storey));
+    ledgesMesh(raised(mesh, plane.floor), plane.layout);
   }
   joinsMesh(mesh, layout, kitted);
   doorFace(raised(mesh, layout.exitDoor.z ?? 0), layout.exitDoor, layout.wayIn.side, door);

@@ -394,10 +394,12 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   takes them, so its aim, shots and marks stop on a rail as the rules' do), props (each its model, its origin and its
   yaw), landmarks (each its
   module, its turned footprint's north-west corner and its quarter turns clockwise) and glows (each x, y, z and its
-  kind: the fixtures' kinds, then 6 spirit, 7 daylight, 8 water, 9 rune); null for a number past the patrol's six or a
-  place that is no Elite Dungeon. An Elite Dungeon's answers its encounters too (above, "Encounters"): each seal's
-  kind, room, pieces, pads (min x, min y, max x, max y, top, bottom), drowned cells and doorways' middles (x, y, z);
-  the anchors; and
+  kind: the fixtures' kinds, then 6 spirit, 7 daylight, 8 water, 9 rune), its great spaces (`spaces`: each its kind,
+  0 a Chasm, 1 a Descent, 2 a Shaft; its block; its entry and exit landings' cells; its floor room; and its ledges as
+  boxes in the order a body takes them) and where a fall kills (`fallZones`: each min x, min y, max x, max y); null for
+  a number past the patrol's six or a place that is no Elite Dungeon. An Elite Dungeon's answers its encounters too
+  (above, "Encounters"): each seal's kind, room, pieces, pads (min x, min y, max x, max y, top, bottom), drowned cells
+  and doorways' middles (x, y, z); the anchors; and
   how near a piece a player stands on it. The room door's `dungeon` and `layout` ask it. Five dungeons' answers are
   pinned by their hash, natively and through WebAssembly, so a dungeon is the same bytes on every machine: four
   patrols', one of five blocks whose last is a style deeper, and one laid by a seed and a style.
@@ -814,6 +816,14 @@ as standing none (`readDungeon`).
   stands beside it below and rock above. A gallery's edge over the open air takes a balustrade on the gallery's floor,
   1 m high and 0.25 m deep (`BALUSTRADE`): a plinth, seven balusters and a rail in its trim, or its style's
   `balustrade` where the pack has it. Where the gallery's ceiling is lower than the open air's, a wall closes the step.
+  Open air stacked over open air, as a great space's is, is drawn as one: its ceiling stands once, at the highest
+  storey of open air over the hall, and each side closes storey by storey from the hall's floor to it, rock runs drawn
+  as one wall, a gallery or a landing breaking it at its floor and the wall going on from its ceiling, so no slab
+  crosses the air. A space's landings take no balustrade.
+- **A great space's ledges** (`ledgesMesh`): each on the storey whose floor lies at or under its bottom, as dressed
+  stone in its floor room's set: its top in the floor's picture, its sides in the wall's with a trim band 0.08 m high
+  round its top, its underside in the wall's. The page's course takes them (`courseOf`), so a body stands, leaps and
+  hangs on them as the room's does, and a column's spans run up through the open air as the rules' do (`spansAt`).
 - **Kits on a storey.** A storey's kits are laid as a one-storey dungeon's, its props' plans its own; none stands in
   a flight, in open air, or on the walls or under the ceiling of a hall under open air, whose ceiling is far over it
   (its floor pieces stay); a storey without the exit door or the portal lays neither arch. Its kits read a flight's

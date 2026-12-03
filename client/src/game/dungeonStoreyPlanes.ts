@@ -1,5 +1,5 @@
 // A storeyed dungeon cut into its storeys, each a one-storey dungeon of its own with z from its floor: its plane of
-// cells, and the torches, fixtures, glows, props, pillars, doorways, solids, landmarks and seals that stand on it. The
+// cells, and the torches, fixtures, glows, props, pillars, doorways, solids, landmarks, seals and ledges on it. The
 // mesh, the kits and the furnishing draw a storey as they draw a one-storey dungeon, into a mesh raised to its floor,
 // so nothing that lays a room needs to know of storeys. A one-storey dungeon is its own only storey, unchanged.
 import type { MeshBuilder } from '../models/model.ts';
@@ -98,6 +98,12 @@ function planeOfStorey(layout: DungeonLayout, storey: number): StoreyPlane {
   });
   const exit = here(layout.wayIn.cell);
   const portal = storeyUnder(layout, (layout.portal.z ?? 0) + 0.01) === storey;
+  const spaces = layout.spaces?.map((space) => ({
+    ...space,
+    entry: here(space.entry) ? planeOf(layout, space.entry) : -1,
+    exit: here(space.exit) ? planeOf(layout, space.exit) : -1,
+    ledges: space.ledges.filter((ledge) => storeyUnder(layout, ledge[4] + 0.01) === storey).map(lowered),
+  }));
   const encounters = layout.encounters && {
     ...layout.encounters,
     seals: layout.encounters.seals.filter(sealHere).map(seal),
@@ -135,6 +141,7 @@ function planeOfStorey(layout: DungeonLayout, storey: number): StoreyPlane {
     boxes: [...jambs, ...solids],
     landmarks: layout.landmarks.filter((_landmark, index) => (landmarkAt[index] ?? 0) === storey),
     ...(encounters ? { encounters } : {}),
+    ...(spaces ? { spaces } : {}),
   };
   return { storey, floor, layout: local, torches, pillars, props, exit, portal };
 }

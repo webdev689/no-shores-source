@@ -70,3 +70,25 @@ test('feet high in the air under open air are on the storey whose floor is under
   // A pad 3.5 m up under the gallery's open air and a jump of half a metre more.
   assert.equal(storeyOfFeet(STOREYED, storeys, [17.6, 1.6, -8 + 4.006]), 1);
 });
+
+test("over a great space's open air, storeys deep, every storey over its floor is air and the feet are on its floor", () => {
+  // A landing at column 0 on the top storey; open air at column 1 on the top two storeys over the floor on the third.
+  const spaced = {
+    ...STOREYED,
+    columns: 2,
+    storeys: 3,
+    floors: [0, -8, -16],
+    stairs: [],
+    cells: [-1, -4, -2, -4, -2, 0],
+    ceilings: [3.2, 7.2, 0, 8, 0, 8],
+  } as unknown as DungeonLayout;
+  const storeys = readStoreys(spaced);
+  assert.deepEqual(
+    [0, 1, 2].map((storey) => kindAt(spaced, storeys, storey, 1, 0)),
+    ['void', 'void', 'open'],
+  );
+  assert.equal(floorAt(spaced, storeys, 1, 1, 0), null);
+  // On a ledge a metre under the landing's floor, and on the landing itself.
+  assert.equal(storeyOfFeet(spaced, storeys, [4.8, 1.6, -1]), 2);
+  assert.equal(storeyOfFeet(spaced, storeys, [1.6, 1.6, 0]), 0);
+});
