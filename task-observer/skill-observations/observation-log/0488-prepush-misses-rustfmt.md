@@ -1,5 +1,5 @@
 ---
-id: 487
+id: 488
 title: "The pre-push quick checks run no `cargo fmt --check`, so an unformatted Rust line passes the push and fails CI's `format (Rust)`"
 status: open
 type: friction
