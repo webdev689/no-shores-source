@@ -213,19 +213,25 @@ impl BlockLayout {
     /// Carves a room into each part, a cell of rock kept on every side of it: a form of the style drawn among those
     /// that fit the part, its sides drawn within the form's and the part's, its outline drawn in its rectangle, on the
     /// first of a few drawn spots in its part that its plan's cells leave clear. A storey that is a great room is that
-    /// one room: a seal's arena, an octagon under ARENA_HEIGHT_M; else a cave in the caverns, else a hall whose
+    /// one room: a seal's arena, an octagon under ARENA_HEIGHT_M; a chamber under it too, a cave for the sunken ship
+    /// whole round its hull (`chamber_hull_cleared`), else a hall; else a cave in the caverns, else a hall whose
     /// pillars stand.
     pub(crate) fn carve_rooms(&mut self, lane: &mut Lane, style: &Style, plan: &StoreyPlan) {
         if let Some(great) = plan.great {
-            let shape = match (plan.arena, style.key) {
-                (true, _) => Shape::Octagon,
-                (false, "caverns") => Shape::Cave,
-                (false, _) => Shape::Rectangle,
+            let ship = plan.chamber == Some(crate::ChamberKind::Ship);
+            let shape = match (plan.arena, plan.chamber, style.key) {
+                (true, ..) => Shape::Octagon,
+                (false, Some(_), _) if !ship => Shape::Rectangle,
+                (false, _, "caverns") => Shape::Cave,
+                (false, ..) => Shape::Rectangle,
             };
-            let outlined = outline(shape, great.width, great.depth, lane);
+            let mut outlined = outline(shape, great.width, great.depth, lane);
+            if ship {
+                crate::chamber::chamber_hull_cleared(&mut outlined, great.width, great.depth);
+            }
             if self.clear(great.x, great.y, great.width, &outlined.takes) {
                 self.carve_room(lane, style, (great.x, great.y, shape, great.width, great.depth), &outlined.takes);
-                if plan.arena {
+                if plan.arena || plan.chamber.is_some() {
                     self.rooms[0].height = crate::ARENA_HEIGHT_M;
                     self.ceilings
                         .iter_mut()
@@ -335,7 +341,7 @@ impl BlockLayout {
             }
         }
         let simplest = Style { rooms: (1, 1), forms: SIMPLEST_FORMS, heights: SIMPLEST_HEIGHTS, ..*style };
-        let plain = StoreyPlan { great: None, maze: false, arena: false, ..plan.clone() };
+        let plain = StoreyPlan { great: None, maze: false, arena: false, chamber: None, ..plan.clone() };
         (0..TRIES)
             .map(|attempt| Self::laid(seed.wrapping_add(attempt.wrapping_mul(TRY_STEP)), &plain, &simplest))
             .find(|block| block.one_walk() && roomed(block) && (!way_in || block.exit_spot().is_some()))

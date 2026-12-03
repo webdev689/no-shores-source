@@ -53,6 +53,7 @@ fn solids(dungeon: &Dungeon) -> Vec<(usize, [f64; 5])> {
 fn taken(dungeon: &Dungeon) -> Vec<usize> {
     let mut cells: Vec<usize> = solids(dungeon).into_iter().map(|(cell, _)| cell).collect();
     cells.extend(dungeon.landmarks.iter().flat_map(|placed| placed.cells.iter().copied()));
+    cells.extend(dungeon.chamber.iter().flat_map(|chamber| chamber.cells.iter().copied()));
     cells
 }
 
@@ -240,8 +241,9 @@ fn essentially_every_room_is_furnished_and_every_pattern_is_laid() {
                 scattered += 1;
             }
         }
-        // A space's floor stands no props, where its ledges come down, nor an alcove, which holds pots.
-        let bare = |room: usize| dungeon.in_space(room) || dungeon.alcoves.contains(&room);
+        // A space's floor stands no props, where its ledges come down, nor an alcove, which holds pots, nor a chamber,
+        // which stands its own pieces.
+        let bare = |room: usize| dungeon.in_space(room) || dungeon.in_chamber(room) || dungeon.alcoves.contains(&room);
         rooms += (0..dungeon.rooms.len()).filter(|&room| !bare(room)).count();
         furnished += holding.iter().enumerate().filter(|&(room, &holds)| holds && !bare(room)).count();
     }

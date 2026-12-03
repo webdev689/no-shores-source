@@ -39,7 +39,8 @@ import {
 } from './dungeonLight.ts';
 import { dungeonMesh } from './dungeonMesh.ts';
 import { shownOf, Spectacles } from './dungeonSpectacle.ts';
-import type { StoreyPlane } from './dungeonStoreyPlanes.ts';
+import { raised, type StoreyPlane } from './dungeonStoreyPlanes.ts';
+import { chamberMesh } from './dungeonChambers.ts';
 import { layDread } from './dungeonDread.ts';
 import { digOf } from './dungeonDig.ts';
 import { layDig } from './dungeonDigMesh.ts';
@@ -238,6 +239,8 @@ export class DungeonView {
         layDread(mesh, plane, joined(plane.storey).opened);
         const digHere = dig?.storeys[plane.storey];
         if (digHere) layDig(mesh, plane, digHere, { timber: wood }, props);
+        if (layout.chamber && (layout.rooms[layout.chamber.room]?.storey ?? 0) === plane.storey)
+          chamberMesh(raised(mesh, -plane.floor), layout, wood);
         layEncounters(mesh, plane.layout);
       },
       { ...dressing, pillars: new Set([...dressing.pillars, ...falling]) },

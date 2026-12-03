@@ -414,7 +414,8 @@ impl Dungeon {
             let mut fitting = self.fitting(room, &kept, post, steps);
             let spaced = self.in_space(room);
             let way_on = self.way_on(room).filter(|_| room != self.end && !spaced);
-            if let Some(door) = way_on {
+            // A chamber's own pieces stand alone in it: its way on's braziers stand outside.
+            if let Some(door) = way_on.filter(|_| !self.in_chamber(room)) {
                 let anchor = fitting.anchor.replace(door);
                 fitting.light(self, &mut Lane::named(&format!("way:{seed}:{room}")), &crate::purposes::WAY_ON);
                 fitting.anchor = anchor;

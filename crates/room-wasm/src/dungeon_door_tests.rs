@@ -1,6 +1,6 @@
 //! The dungeon door's tests: the layout a page reads, its agreement with the browser's, and the rooms it opens.
 
-use super::dungeon_json;
+use super::{dungeon_json, side_number};
 use serde_json::Value;
 
 #[test]
@@ -90,7 +90,7 @@ fn keys(value: &Value) -> Vec<&str> {
 
 #[test]
 fn a_dungeon_answers_every_field_of_the_pages_layout_each_consistent_with_the_rest() {
-    let (mut deeper, mut placing, mut collapsed, mut sighted) = (0, 0, 0, 0);
+    let (mut deeper, mut placing, mut collapsed, mut sighted, mut chambered) = (0, 0, 0, 0, 0);
     // 180 dungeons, every patrol's every one.
     for nth in 0..180 / dungeon::PER_PATROL {
         for number in 0..dungeon::PER_PATROL {
@@ -103,6 +103,7 @@ fn a_dungeon_answers_every_field_of_the_pages_layout_each_consistent_with_the_re
                 "boxes",
                 "breakables",
                 "cell",
+                "chamber",
                 "cellLooks",
                 "ceilings",
                 "cells",
@@ -224,13 +225,15 @@ fn a_dungeon_answers_every_field_of_the_pages_layout_each_consistent_with_the_re
                 assert_eq!(*read, want, "a landmark is its module, its corner and its turns");
                 assert_eq!(laid["rooms"][placed.room]["role"], placed.landmark.role, "its room takes its role");
             }
-            // The landmarks' glows, then the spaces' sights'.
-            let sights_glows: Vec<[f64; 4]> =
+            // The landmarks' glows, then the spaces' sights', then the chamber's.
+            let mut after: Vec<[f64; 4]> =
                 native.spaces.iter().flat_map(|space| space.sights.glows.iter().copied()).collect();
+            after.extend(native.chamber.iter().flat_map(|chamber| chamber.glows.iter().copied()));
             let glows: usize = native.landmarks.iter().map(|placed| placed.glows.len()).sum();
             let read = laid["glows"].as_array().unwrap();
-            assert_eq!(read.len(), glows + sights_glows.len());
-            assert_eq!(read[glows..], serde_json::json!(sights_glows).as_array().unwrap()[..]);
+            assert_eq!(read.len(), glows + after.len());
+            assert_eq!(read[glows..], serde_json::json!(after).as_array().unwrap()[..]);
+            chambered += usize::from(read_chamber(&laid["chamber"], native.chamber.as_ref()));
             placing += usize::from(!landmarks.is_empty());
         }
     }
@@ -238,6 +241,31 @@ fn a_dungeon_answers_every_field_of_the_pages_layout_each_consistent_with_the_re
     assert!(placing > 170, "{placing} of 180 place a landmark");
     assert!(collapsed > 180, "{collapsed} collapses over 180");
     assert!(sighted > 30, "{sighted} spaces read");
+    assert!(chambered > 170, "{chambered} of 180 read a chamber");
+}
+
+/// That a chamber reads as the rules lay it: its kind, room, far side and water, and each piece its kind, box, the
+/// side it faces and how it stands (0 a solid, 1 climbed, 2 drawn alone); null where the dungeon lays none.
+fn read_chamber(read: &Value, chamber: Option<&dungeon::Chamber>) -> bool {
+    let Some(chamber) = chamber else {
+        assert!(read.is_null());
+        return false;
+    };
+    assert_eq!(keys(read), ["far", "kind", "pieces", "room", "water"]);
+    assert_eq!(read["kind"], chamber.kind.key());
+    assert_eq!(read["room"].as_u64(), Some(chamber.room as u64));
+    assert_eq!(read["far"].as_u64(), Some(u64::from(side_number(chamber.far))));
+    assert_eq!(read["water"].as_f64(), Some(chamber.water));
+    let pieces = read["pieces"].as_array().unwrap();
+    assert_eq!(pieces.len(), chamber.pieces.len());
+    let stands = [dungeon::ChamberStands::Solid, dungeon::ChamberStands::Climbed, dungeon::ChamberStands::Drawn];
+    for (read, piece) in pieces.iter().zip(&chamber.pieces) {
+        assert_eq!(keys(read), ["box", "facing", "kind", "stands"]);
+        assert_eq!((&read["kind"], &read["box"]), (&serde_json::json!(piece.kind), &serde_json::json!(piece.bounds)));
+        assert_eq!(read["facing"].as_u64(), Some(u64::from(side_number(piece.facing))));
+        assert_eq!(stands[read["stands"].as_u64().unwrap() as usize], piece.stands);
+    }
+    true
 }
 
 /// That a space's sights read as the rules lay them: its piers, its colossus part by part, its great braziers, its

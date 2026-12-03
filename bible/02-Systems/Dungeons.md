@@ -8,6 +8,10 @@ code:
   - crates/dungeon/src/collapses.rs#bring_down
   - crates/dungeon/src/rubble.rs#heap_rubble
   - crates/dungeon/src/alcoves.rs#carve_alcoves
+  - crates/dungeon/src/chamber.rs#plan_chamber
+  - crates/dungeon/src/chamber.rs#lay_chamber
+  - crates/dungeon/src/chamber_pieces.rs#build
+  - client/src/game/dungeonChambers.ts#chamberMesh
   - crates/room/src/dungeon_collapses.rs#crush
   - client/src/game/dungeonCollapses.ts#comingMesh
   - client/src/game/dungeonBreakables.ts#breakablesMesh
@@ -265,6 +269,45 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   inside the rim, under a 7.2 m ceiling, with no pillar and no prop. The storeys an arena fits on, of blocks that are
   no great space and neither the way in's storey nor the end's, are taken evenly spread along the chain. No gallery
   rises over one, and no vault, chest or landmark stands in one. Over 400 Elite Dungeons every one lays its arenas.
+- **The hand-built chambers** (`chamber.rs`, `chamber_pieces.rs`; Claude's calls in
+  [[The Vast Dungeons as Claude Builds Them]]): a dungeon of three blocks or more, as deep as a great space's (a
+  patrol's, a sea island's and an Elite Dungeon's), lays one chamber on the lane `chamber:<seed>`, after the arenas: a
+  block storey's one room, as an arena is, on a storey of a block in a style that builds one, no great space's, neither
+  the way in's storey nor the end's, and no arena's, in the block nearest the middle of the chain where one fits, a
+  storey of rooms before a warren, a great room or the storey over a great room (whose gallery it would take); the
+  largest of its sizes, either way round, clear of the storey's flights, landings and openings (`arena_spot`), under a
+  7.2 m ceiling. A flooded chapel (the crypt, the halls, the sanctum, the barrow) is a rectangle of 7 by 9 cells, else
+  6 by 8 or 5 by 7, under a vault, still water 0.3 m deep over its floor; a great pit (the mines, the chalk) a square of
+  7, 6 or 5; a sunken ship (the caverns) a cave of 7 by 9, 6 by 8 or 5 by 7, bitten round its hull's band, which it
+  keeps whole; a drowned gaol (the cells) a rectangle of 6 by 8, 5 by 7 or 4 by 6, water 0.3 m deep over its floor. Its
+  far end lies away from the doorway the walk first enters it by, along its longer side; where its pieces do not stand
+  so, the other end, then across it (a ship's hull lies along it always; a pit's far end is across from its entry
+  first). Its pieces are boxes: solids a body runs into (among the room's `boxes`), blocks it climbs, and pieces drawn
+  alone. Each solid or climbed piece stands only on the room's own cells, none a doorway's, where its other cells stay
+  one walk joining every doorway with room for its band (`chamber_holds`); its glows are a landmark's kinds (1 candles,
+  3 a lantern, 5 fungus, 7 daylight).
+  - The chapel: a dais across its far end, two cells deep, but its side aisles (where a doorway opens onto it, the
+    longest run clear of doorways, two cells at least), rising in two steps of 0.3 m, the upper 0.8 m in: blocks a
+    body climbs, each rise under its 0.5 m step. On it a stone altar 1 m tall with candles at both ends, under a hole
+    in the vault where daylight falls. Half-sunk pews, solids 0.4 m deep and 0.55 m high (over a body's step, so a
+    body runs into one), two to a cell along every row of the nave either side of a middle aisle, a side aisle along
+    each wall, each within one cell of a foe's navmesh so its way runs between every two rows; a fallen column
+    across each side aisle where one stands clear of the doorways.
+  - The pit: its middle 3 by 3 cells (2 by 2 in a room of 6 or 5) a solid 1 m high from edge to edge, drawn as a
+    hollow 12.8 m deep through the two storeys under it, whose cells there are kept rock: no flight, landing, way,
+    great room or carved vault takes them. Over it a headframe of four legs 6.4 m tall, its wheel and a cage on its
+    rope, a ladder down one side; cart rails round it with a cart on them; a winch past them at the far end; a
+    lantern on a post at each corner where one stands.
+  - The ship: a hull along the cave, its bow at the far end, solids for its sides (1.6 m high on its low side, 3 m on
+    its upturned one), its bow, its stern and its keel; a breach 1.8 m wide in the middle of its upturned side, which
+    a body walks through into its hold; the mast's stump in the hold and its spar fallen across the cave out to the
+    wall; up to three barrels spilt in the hold, a lantern hung there, fungus glowing on the wreck.
+  - The gaol: the gaoler's table and chair at its head; along both walls of its length, every cell but a doorway's a
+    barred cell, its bars, its dividers and its door hanging open, solids all; chains hanging from the vault.
+  Its room takes its kind's purpose and name ("the Flooded Chapel", "the Great Pit", "the Sunken Ship", "the Drowned
+  Gaol"), holds its band on its free cells and may hold a chest. It is set apart (`set_apart`): no prop, light,
+  pillar, landmark, vault, collapse, alcove, mural or pot is laid in it, and its way on's braziers stand outside. A
+  passage's, a mission's or a two blocks' dungeon lays none.
 - **A room's shape** (`outline`) lies inside its rectangle, and is always one walk. A rectangle takes all of it; an L
   leaves a corner quarter rock; a cross leaves each corner block rock, a third of each side; an octagon leaves each
   corner cell rock; a round room keeps the cells inside its rectangle's ellipse (one under 5 cells across keeps them
@@ -914,6 +957,21 @@ as standing none (`readDungeon`).
   and a pool of light where it lands; a waterfall is a sheet falling from its cleft, bowing out 2.4 m from the wall by
   its foot, its water running down it, with rings spreading on its pool and mist rising where it lands. None of it is
   solid. Near a waterfall its water is heard ([[Ambience]]).
+- **The hand-built chambers** (`dungeonChambers.ts`, `dungeonChamberPit.ts`, `dungeonChamberShip.ts`,
+  `dungeonChamberShapes.ts`, from the layout's `chamber`: its kind, room, far side and water, and each piece's kind,
+  box, facing and how it stands), drawn by the page alone in its room's stone, trim and floor pictures and the
+  climate's timber and iron, each piece by a function of its own from its box (the headframe draws its legs, the hull
+  its sides, bow and stern), so a model can take one's place: the chapel's dais in dressed stone, its altar under an
+  overhanging slab, the ragged hole in its vault with the stones fallen from it, pews with backs and end boards, and
+  columns broken in two drums; the pit's railing, its hollow's rock walls falling 12.8 m, shored with planks and posts,
+  its floor's cells left open as a dig's pit's are, the headframe's braced legs and great wheel, the ladder, the cage
+  on its rope over the wheel, rails on sleepers, an ore cart, the winch with its crank and rope, and lanterns on
+  posts; the ship's hull planked from keel to gunwale, rolled 15 degrees away from its breach and its stern sunk in
+  heaped earth, ribs inside, its keel bolted, the breach's splintered planks, the mast's stump and spar iron-banded,
+  barrels standing and lying, a lantern hung from a deck beam and fungus caps; the gaol's grilles of bars every 15 cm,
+  its table, its chair and its hanging chains. A flooded chamber's still water is a face 0.3 m over each of its cells.
+  The dais is in the page's course (`courseOf`), so a body climbs it as the room's does, and its lights burn as a
+  landmark's glows do.
 - **Kits on a storey.** A storey's kits are laid as a one-storey dungeon's, its props' plans its own; none stands in
   a flight, in open air, or on the walls or under the ceiling of a hall under open air, whose ceiling is far over it
   (its floor pieces stay); a storey without the exit door or the portal lays neither arch. Its kits read a flight's

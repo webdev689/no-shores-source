@@ -111,6 +111,8 @@ pub(crate) struct StoreyPlan {
     pub maze: bool,
     /// Whether its great room is a seal's arena (`arenas.rs`).
     pub arena: bool,
+    /// The hand-built chamber its great room is, if it is one (`chamber.rs`).
+    pub chamber: Option<crate::ChamberKind>,
 }
 
 /// A block's plan: a plan for each of its storeys, and its flights.
@@ -233,7 +235,7 @@ fn open_round(ends: &[At], closed: &[At]) -> Option<usize> {
 
 /// Whether the ways round a storey's ends are room enough for its rooms: at least half the cells inside the rim that
 /// are not `closed`, so two flights' landings walled in together are never a pocket no room reaches.
-fn roomy(ends: &[At], closed: &[At]) -> bool {
+pub(crate) fn roomy(ends: &[At], closed: &[At]) -> bool {
     let open = (1..BLOCK_CELLS - 1)
         .flat_map(|y| (1..BLOCK_CELLS - 1).map(move |x| (x, y)))
         .filter(|cell| !closed.contains(cell))
@@ -405,7 +407,9 @@ impl BlockPlan {
     /// of the room's sides one after another round it, drawn, a cell wide, and open air over the rest; the rock round
     /// the open air on the sides with no gallery is kept, so no room or way opens onto it. None where it does not fit.
     pub(crate) fn plan_gallery(&mut self, storey: usize, lane: &mut Lane) -> bool {
-        let Some(great) = self.storeys.get(storey).filter(|plan| !plan.arena).and_then(|plan| plan.great) else {
+        let Some(great) =
+            self.storeys.get(storey).filter(|plan| !plan.arena && plan.chamber.is_none()).and_then(|plan| plan.great)
+        else {
             return false;
         };
         let Some(over) = storey.checked_sub(1) else { return false };
@@ -445,15 +449,16 @@ impl BlockPlan {
 }
 
 /// Every block's plan: its storeys' doorways (`linear` and `spaces` as `doorways` takes them), its flights and its
-/// great rooms, a space's its doorways alone; then `arenas` seals' arenas (`arenas.rs`); and, where a great room that
-/// is no arena stands under another storey, the first of them that fits rising into a gallery.
+/// great rooms, a space's its doorways alone; then `arenas` seals' arenas (`arenas.rs`), and its hand-built chamber
+/// where it lays one (`chamber.rs`); and, where a great room that is no arena nor chamber stands under another storey,
+/// the first of them that fits rising into a gallery.
 pub(crate) fn plan_blocks(
     seed: u32,
     squares: &[(usize, usize)],
     storeys: &[usize],
     styles: &[Style],
     (linear, spaces): (bool, &[SpacePlan]),
-    arenas: usize,
+    (arenas, chamber): (usize, bool),
 ) -> Vec<BlockPlan> {
     let mut plans: Vec<BlockPlan> = doorways(seed, squares, storeys, linear, spaces)
         .into_iter()
@@ -469,6 +474,9 @@ pub(crate) fn plan_blocks(
         })
         .collect();
     crate::arenas::plan_arenas(&mut plans, seed, arenas, spaces);
+    if chamber {
+        crate::chamber::plan_chamber(&mut plans, seed, styles, spaces);
+    }
     let lower = |plan: &BlockPlan| plan.storeys.iter().skip(1).any(|storey| storey.great.is_some());
     let mut lane = Lane::named(&format!("gallery:{seed}"));
     let most = if styles.first().is_some_and(deep) { GALLERIES_MOST } else { 1 };

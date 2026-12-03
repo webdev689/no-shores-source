@@ -20,7 +20,10 @@ fn the_way_in_and_the_end_take_their_own_and_every_other_room_one_of_its_banks()
         let end = &dungeon.rooms[dungeon.end()];
         assert_eq!(*end.purpose, dungeon.looks[end.look].purposes.end, "the end's own, in its block's style");
         for (number, room) in dungeon.rooms.iter().enumerate() {
-            if number != dungeon.way_in.room && number != dungeon.end() && !dungeon.alcoves.contains(&number) {
+            if dungeon.in_chamber(number) {
+                let chamber = dungeon.chamber.as_ref().unwrap();
+                assert_eq!(room.purpose, chamber.kind.purpose(), "a chamber its kind's own");
+            } else if number != dungeon.way_in.room && number != dungeon.end() && !dungeon.alcoves.contains(&number) {
                 assert!(dungeon.looks[room.look].purposes.rooms.contains(room.purpose), "{}", room.name);
                 assert!(room.purpose.suits(room.shape), "{} suits its shape", room.name);
             }
@@ -33,7 +36,7 @@ fn no_purpose_is_used_again_while_one_its_room_suits_is_left_unused() {
     for dungeon in every_dungeon(1200) {
         let mut uses: Vec<Vec<usize>> = dungeon.looks.iter().map(|look| vec![0; look.purposes.rooms.len()]).collect();
         for room in along_the_walk(&dungeon) {
-            if room == dungeon.way_in.room || room == dungeon.end() {
+            if room == dungeon.way_in.room || room == dungeon.end() || dungeon.in_chamber(room) {
                 continue;
             }
             let found = &dungeon.rooms[room];

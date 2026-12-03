@@ -166,7 +166,7 @@ pub fn dungeon_json(text: &[u8]) -> String {
 /// east, 1 south, 2 west, 3 north; a bearing is radians clockwise from north. A box (min x, min y, max x, max y,
 /// bottom, top) is a jamb, a pillar, a prop's, a fixture's, a sight's, a landmark's or a pit's solid, a balustrade or a
 /// ledge. A space is its kind (0 Chasm, 1 Descent, 2 Shaft), block, landings' cells, floor room, ledges in order and
-/// sights (`sights_json`), a fall zone over each; the glows are the landmarks' and then the sights', x, y, z and kind.
+/// sights (`sights_json`), a fall zone over each; glows (x, y, z, kind) are the landmarks', sights' and chamber's.
 pub(crate) fn layout_json(laid: &Dungeon, name: &str) -> Value {
     let style = laid.style;
     let cells: Vec<i32> = laid
@@ -225,8 +225,14 @@ pub(crate) fn layout_json(laid: &Dungeon, name: &str) -> Value {
         .map(|placed| json!([placed.landmark.module, placed.origin[0], placed.origin[1], placed.turns]))
         .collect();
     let sights_glows = laid.spaces.iter().flat_map(|space| space.sights.glows.iter().copied());
-    let glows: Vec<[f64; 4]> =
-        laid.landmarks.iter().flat_map(|placed| placed.glows.iter().copied()).chain(sights_glows).collect();
+    let chamber_glows = laid.chamber.iter().flat_map(|chamber| chamber.glows.iter().copied());
+    let glows: Vec<[f64; 4]> = laid
+        .landmarks
+        .iter()
+        .flat_map(|placed| placed.glows.iter().copied())
+        .chain(sights_glows)
+        .chain(chamber_glows)
+        .collect();
     let stairs: Vec<Value> = laid
         .stairs
         .iter()
@@ -305,7 +311,33 @@ pub(crate) fn layout_json(laid: &Dungeon, name: &str) -> Value {
         "collapses": collapses,
         "props": props,
         "landmarks": landmarks,
+        "chamber": laid.chamber.as_ref().map(chamber_json),
         "glows": glows,
+    })
+}
+
+/// A hand-built chamber as JSON (crates/dungeon/src/chamber.rs): its kind's key, its room, the side its far end lies
+/// on, the water over its floor (m), and its pieces, each its kind, box, the side it faces and how it stands (0 a
+/// solid, also among the boxes; 1 a block a body climbs, among the climbed blocks; 2 drawn alone).
+fn chamber_json(chamber: &dungeon::Chamber) -> Value {
+    let pieces: Vec<Value> = chamber
+        .pieces
+        .iter()
+        .map(|piece| {
+            let stands = match piece.stands {
+                dungeon::ChamberStands::Solid => 0,
+                dungeon::ChamberStands::Climbed => 1,
+                dungeon::ChamberStands::Drawn => 2,
+            };
+            json!({ "kind": piece.kind, "box": piece.bounds, "facing": side_number(piece.facing), "stands": stands })
+        })
+        .collect();
+    json!({
+        "kind": chamber.kind.key(),
+        "room": chamber.room,
+        "far": side_number(chamber.far),
+        "water": chamber.water,
+        "pieces": pieces,
     })
 }
 

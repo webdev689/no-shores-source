@@ -127,7 +127,8 @@ fn a_doorway_narrows_to_its_frame_and_its_jambs_stand_in_the_corridor() {
         let fixtures = dungeon.fixtures.iter().filter(|fixture| fixture.solid.is_some()).count();
         let landmarks: usize = dungeon.landmarks.iter().map(|placed| placed.solids.len()).sum();
         let sights: usize = dungeon.spaces.iter().map(|space| space.sights.solids.len()).sum();
-        let built = dungeon.pillars.len() + props + fixtures + sights + landmarks;
+        let chamber = dungeon.chamber.iter().flat_map(|chamber| chamber.boxes(crate::ChamberStands::Solid)).count();
+        let built = dungeon.pillars.len() + props + fixtures + sights + chamber + landmarks;
         assert_eq!(boxes.len(), dungeon.frames.len() * 2 + built);
         for (frame, pair) in dungeon.frames.iter().zip(boxes.chunks(2)) {
             assert!(dungeon.room_at(frame.cell).is_some());
@@ -254,6 +255,7 @@ fn a_rooms_walk_is_the_fewest_cells_crossed_from_the_way_in() {
         collapses: Vec::new(),
         rubble: Vec::new(),
         alcoves: Vec::new(),
+        chamber: None,
     };
     let _ = laid.walk();
     assert_eq!(laid.rooms.iter().map(|room| room.walk).collect::<Vec<_>>(), [0, 3, u32::MAX]);
@@ -297,7 +299,7 @@ fn pillars_stand_on_every_second_inner_corner_of_a_great_hewn_room_four_of_its_o
                     .any(|&(column, row)| dungeon.under_landmark(first + row * dungeon.columns + column))
             };
             let mut want = Vec::new();
-            if room.width >= 4 && room.depth >= 4 && room.shape != Shape::Cave {
+            if room.width >= 4 && room.depth >= 4 && room.shape != Shape::Cave && !dungeon.in_chamber(number) {
                 for y in (room.y + 2..room.y + room.depth - 1).step_by(2) {
                     for x in (room.x + 2..room.x + room.width - 1).step_by(2) {
                         if [own(x, y), own(x - 1, y), own(x, y - 1), own(x - 1, y - 1)]
@@ -469,7 +471,9 @@ fn about_half_break_into_the_style_below_in_their_last_block_alone() {
             assert_eq!(dungeon.look_at(room.cells[0]), Some(room.look), "a room wears its block's look");
             let style = dungeon.looks[room.look];
             let bank = style.purposes;
+            let chamber = dungeon.chamber.as_ref().is_some_and(|chamber| chamber.kind.purpose() == room.purpose);
             let own = bank.rooms.contains(room.purpose) || *room.purpose == bank.end || *room.purpose == bank.way_in;
+            let own = own || chamber;
             assert!(own, "{}'s purpose is its own style's", room.name);
         }
     }

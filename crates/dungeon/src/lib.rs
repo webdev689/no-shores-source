@@ -10,6 +10,8 @@ mod alcoves;
 mod arenas;
 mod banks;
 mod block;
+mod chamber;
+mod chamber_pieces;
 mod collapses;
 mod colossus;
 mod descent;
@@ -40,6 +42,10 @@ mod ways;
 
 pub use arenas::{ARENA_CELLS, ARENA_HEIGHT_M, arenas_for};
 pub use block::{BLOCK_CELLS, Opening};
+pub use chamber::{
+    CHAMBER_PIT_DEEP_M, CHAMBER_WATER_M, Chamber, ChamberKind, ChamberPiece, ChamberStands, chamber_pit_cells,
+};
+pub use chamber_pieces::CHAMBER_STEP_M;
 pub use collapses::{
     Collapse, Falls, PILLAR_CRUSH_HALF_M, RING_HALF_M, RING_OVER_M, RING_TALL_M, SLAB_DEEP_M, SLAB_HIGH_M,
 };
@@ -184,6 +190,8 @@ mod alcoves_tests;
 mod arenas_tests;
 #[cfg(test)]
 mod block_tests;
+#[cfg(test)]
+mod chamber_tests;
 #[cfg(test)]
 mod collapses_tests;
 #[cfg(test)]

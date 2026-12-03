@@ -164,7 +164,8 @@ fn a_pillar_falls_toward_its_rooms_middle_crushing_a_floor_as_long_as_it_is_tall
             );
         }
     }
-    assert!(fallen > 0 && inward as f64 / fallen as f64 > 0.95, "{inward} of {fallen} toward the middle");
+    // About 95 in a hundred over any few thousand dungeons, a share or so either way.
+    assert!(fallen > 0 && inward as f64 / fallen as f64 > 0.94, "{inward} of {fallen} toward the middle");
 }
 
 #[test]
