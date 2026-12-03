@@ -482,6 +482,33 @@ mod tests {
     }
 
     #[test]
+    fn banded_rings_answer_as_the_whole_ring_point_by_point() {
+        // A jagged ring of 80 corners, flat runs among them, tried on a grid past its span, on its corners' own rows
+        // and on the bands' edges; and the rings too small or too flat to have bands.
+        let jag = |step: i32| f64::from([0, 9, 3, 15, 0, 0, 12][(step % 7) as usize]);
+        let along = |step: i32| f64::from(-60 + 6 * step);
+        let jagged: Vec<[f64; 2]> = (0..20)
+            .map(|step| [along(step), -60.0 + jag(step)])
+            .chain((0..20).map(|step| [60.0 - jag(step), along(step)]))
+            .chain((0..20).map(|step| [-along(step), 60.0 - jag(step)]))
+            .chain((0..20).map(|step| [-60.0 + jag(step), -along(step)]))
+            .collect();
+        let flat = [[0.0, 5.0], [10.0, 5.0], [20.0, 5.0]];
+        for ring in [&jagged[..], &flat[..], &[[1.0, 1.0]][..], &[][..]] {
+            let bands = RingBands::new(ring);
+            let mut ys: Vec<f64> = (-90..=90).map(|y| f64::from(y) * 1.13).collect();
+            ys.extend(ring.iter().map(|corner| corner[1]));
+            ys.extend((0..bands.bands.len()).map(|band| bands.north + bands.band_m * band as f64));
+            ys.push(f64::NAN);
+            for &y in &ys {
+                for x in (-90..=90).map(|x| f64::from(x) * 1.07) {
+                    assert_eq!(bands.holds(x, y), ring_holds(ring, x, y), "({x}, {y}) of a ring of {}", ring.len());
+                }
+            }
+        }
+    }
+
+    #[test]
     fn a_planes_slope_is_its_gradient_both_ways() {
         let (columns, rows) = (7, 5);
         // Rising 0.3 a metre east and 0.4 south: a slope of 0.5 everywhere, at the edges too.

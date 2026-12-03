@@ -43,8 +43,8 @@ async function jsonAt<T>(url: string): Promise<T> {
  *  megabytes, so each is fetched and parsed once and shared. One that fails is read afresh the next time. */
 const tablesRead = new Map<string, Promise<unknown>>();
 
-/** One of the forge's tables (`looks`, `skins`, `hair`, `points-male`, `points-female`), read once. It needs no pack
- *  index, so it can be asked for while the index still comes. */
+/** One of the forge's tables (`looks`, `skins`, `hair`, `dyes`, `frames`, `points-male`, `points-female`), read once.
+ *  It needs no pack index, so it can be asked for while the index still comes. */
 export function forgeTable<T>(name: string, manifest: Manifest = renders): Promise<T> {
   const key = manifest.tables[name];
   if (!key) return Promise.reject(new Error(`the forge publishes no table named ${name}`));

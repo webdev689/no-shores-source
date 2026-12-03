@@ -1,7 +1,7 @@
 // The game's boot: the interface's layers and the interface drawn over them, the rooms and the account, the sea room's
-// module, the land's worker, the scene and its views, the world, the movement rules and the forge, then the place the
-// player arrives at and its landmass, opened. `game.ts` keeps the travel and actions on what this has made, and
-// `gameFrame.ts` draws it.
+// module, the land's worker, the scene and its views, the world, and the place the player arrives at with its landmass
+// opened as soon as the world is read, beside the movement rules, the forge and the Sloop. `game.ts` keeps the travel
+// and actions on what this has made, and `gameFrame.ts` draws it.
 import type { Gpu } from '../gpu.ts';
 import { castOf } from '../nature/cast.ts';
 import { woodsOf } from '../nature/woods.ts';

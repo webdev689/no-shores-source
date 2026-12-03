@@ -7,6 +7,7 @@ use crate::check::{FRAME_HEIGHT_M, FRAME_WIDTH_M};
 use crate::geometry::{Point, ring_is_simple, rings_overlap};
 use crate::layout::Layout;
 use std::collections::BTreeSet;
+use std::sync::OnceLock;
 
 /// Who holds a water, or none.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -123,6 +124,8 @@ pub struct Waters {
     isles: Vec<([f64; 2], f64)>,
     /// For each bucket, the isles that can be the nearest land to some point in it.
     isle_lists: Vec<Vec<u32>>,
+    /// Whether the coasts are simple and apart (`coasts_apart`), worked out once, by the first mask that asks.
+    apart: OnceLock<bool>,
 }
 
 /// The squared distance from a point to a segment, and how far along it the nearest point lies (0 at `from`, 1 at
@@ -205,6 +208,7 @@ impl Waters {
                 .map(|isle| ([isle.centre.x as f64, isle.centre.y as f64], isle.radius_m as f64))
                 .collect(),
             isle_lists: Vec::new(),
+            apart: OnceLock::new(),
         };
         waters.fill_buckets();
         waters
@@ -407,25 +411,9 @@ impl Waters {
             .collect()
     }
 
-    /// Whether every coast is simple and neither crosses nor holds another: the rings came from whole metres, so they
-    /// go back to them exactly. Coasts whose boxes are apart are apart without a closer look.
+    /// Whether every coast is simple and neither crosses nor holds another, worked out once.
     fn coasts_apart(&self) -> bool {
-        let rings: Vec<Vec<Point>> =
-            self.rings.iter().map(|ring| ring.iter().map(|&[x, y]| Point::new(x as i64, y as i64)).collect()).collect();
-        let boxes: Vec<[i64; 4]> = rings
-            .iter()
-            .map(|ring| {
-                let (xs, ys) = (ring.iter().map(|point| point.x), ring.iter().map(|point| point.y));
-                [xs.clone().min(), ys.clone().min(), xs.max(), ys.max()].map(|edge| edge.unwrap_or(0))
-            })
-            .collect();
-        let boxes_apart = |a: [i64; 4], b: [i64; 4]| a[2] < b[0] || b[2] < a[0] || a[3] < b[1] || b[3] < a[1];
-        rings.iter().all(|ring| ring.len() >= 3 && ring_is_simple(ring))
-            && (0..rings.len()).all(|first| {
-                (first + 1..rings.len()).all(|second| {
-                    boxes_apart(boxes[first], boxes[second]) || !rings_overlap(&rings[first], &rings[second])
-                })
-            })
+        *self.apart.get_or_init(|| rings_apart(&self.rings))
     }
 
     /// The water at a point; none on land (a continent or an isle), for a layout with no continent, or for a point that
@@ -507,6 +495,26 @@ impl Waters {
         }
         pairs.into_iter().collect()
     }
+}
+
+/// Whether every ring is simple and none crosses or holds another: the rings came from whole metres, so they go back to
+/// them exactly. Rings whose boxes are apart are apart without a closer look.
+fn rings_apart(rings: &[Vec<[f64; 2]>]) -> bool {
+    let rings: Vec<Vec<Point>> =
+        rings.iter().map(|ring| ring.iter().map(|&[x, y]| Point::new(x as i64, y as i64)).collect()).collect();
+    let boxes: Vec<[i64; 4]> = rings
+        .iter()
+        .map(|ring| {
+            let (xs, ys) = (ring.iter().map(|point| point.x), ring.iter().map(|point| point.y));
+            [xs.clone().min(), ys.clone().min(), xs.max(), ys.max()].map(|edge| edge.unwrap_or(0))
+        })
+        .collect();
+    let boxes_apart = |a: [i64; 4], b: [i64; 4]| a[2] < b[0] || b[2] < a[0] || a[3] < b[1] || b[3] < a[1];
+    rings.iter().all(|ring| ring.len() >= 3 && ring_is_simple(ring))
+        && (0..rings.len()).all(|first| {
+            (first + 1..rings.len())
+                .all(|second| boxes_apart(boxes[first], boxes[second]) || !rings_overlap(&rings[first], &rings[second]))
+        })
 }
 
 #[cfg(test)]

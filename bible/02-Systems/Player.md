@@ -108,9 +108,9 @@ moves and figure are DFO's ([[The Player Plays as in DFO]]); the Test Ground's n
   (128 MB, a few moves of a few dresses), so a strip let go is decoded again rather than fetched. Every strip's bytes
   are read from its pack a 256 KB block at a time, each block kept in the browser's storage (`forge/store.ts`,
   `PackBlocks`; [[Areas Load in Chunks With Proper Caching]]): the strips a dress asks for together lie together in a
-  pack, so a burst of them comes in one request, and from the disk after. The forge's tables (the looks, skins, hair
-  and dyes, the hands' frames and points) are read once a page, beside the pack index, and shared by the figures and
-  the hands.
+  pack, so a burst of them comes in one request, and from the disk after. The forge's tables are each read once a page
+  and shared by the figures and the hands: the looks, skins, hair, dyes and the hands' frames beside the pack index, a
+  body's points when a figure of that body is first drawn.
 - **A room** (`Fighting`): it is joined with the player's session, if they have one, to keep their character
   ([[Accounts]]). Each tick's intent goes to it, with what the figure shows, the dress when it changed, a gear ask and
   a respawn when asked. Each snapshot corrects the prediction, keeps the player's standing with the room's section,

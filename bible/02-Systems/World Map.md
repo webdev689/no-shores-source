@@ -210,8 +210,9 @@ The numbers are Claude's ([[The Sea as Claude Shapes It]], "Friendly ships"), un
   1,611 and 1,681 km, Sunspire to Rimeholt 2,950, 2,959 and 3,032 km. Out of Overlook they leave on five headings, two
   of its Sunspire courses sharing the narrow sea east of it; out of Sunspire and Rimeholt on three each. Planning them
   takes about 0.15 s natively, twice the one course each; the mask's cells whose bucket's middle is far from every coast
-  take the side of the first such cell, only their isles measured (`Waters::clear_of_land`); a sea room's harbours take
-  the ports' roadsteads alone (`Traffic::roadsteads`), planning no course.
+  take the side of the first such cell, only their isles measured (`Waters::clear_of_land`), where every coast is
+  simple and apart from the others, as the layout's check holds them, and every cell is measured where not; a sea
+  room's harbours take the ports' roadsteads alone (`Traffic::roadsteads`), planning no course.
 - **Schedule.** On each course a ship leaves each end every 3,000 s of world time, departure n at its course's start
   plus n × 3,000 s, the nine courses' starts a ninth of that apart, so two courses that share a stretch out of a port
   (each of Sunspire's and Rimeholt's ways out carries a course to each of the other two ports) never send ships out
