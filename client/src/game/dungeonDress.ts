@@ -22,14 +22,8 @@ import {
   stroke,
   wornBy,
 } from './dungeonDressShapes.ts';
-import {
-  type DungeonLayout,
-  type MuralLayout,
-  SIDE_STEPS,
-  type StatueLayout,
-  STOREY_M,
-  type StyleKey,
-} from './dungeonLayout.ts';
+import { type DungeonLayout, SIDE_STEPS, STOREY_M, type StyleKey } from './dungeonLayout.ts';
+import type { MuralLayout, StatueLayout } from './dungeonPieces.ts';
 import { IRON } from './dungeonMesh.ts';
 import { plinthMesh } from './dungeonRelics.ts';
 import type { StoreyPlane } from './dungeonStoreyPlanes.ts';

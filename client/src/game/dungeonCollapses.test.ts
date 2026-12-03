@@ -7,15 +7,8 @@ import { BREAK_CUES, BREAKABLE, BreaksSeen, CRUMBLE_S, smashedProp } from './dun
 import { comingMesh, dustOf, fallingPillars, landsAfter, ringLight, RUBBLE, tremorAt } from './dungeonCollapses.ts';
 import { rubbleMesh } from './dungeonRubble.ts';
 import { planeKits } from './dungeonDressing.ts';
-import {
-  type Box,
-  type CollapseLaid,
-  type DungeonLayout,
-  ROCK,
-  seenBlocks,
-  seenBreakables,
-  standWallBlocks,
-} from './dungeonLayout.ts';
+import { type Box, type DungeonLayout, ROCK, seenBlocks, seenBreakables, standWallBlocks } from './dungeonLayout.ts';
+import type { CollapseLaid } from './dungeonPieces.ts';
 import { burningOf, NearestLights, quenched } from './dungeonLight.ts';
 import { COLOUR } from './dungeonMesh.ts';
 import { FULL_PACKS, propPlansOf } from './dungeonPacks.test.ts';

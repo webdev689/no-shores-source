@@ -9,7 +9,8 @@ import { runInNewContext } from 'node:vm';
 import { meshBuilder } from '../models/model.ts';
 import { colossusMesh } from './dungeonColossi.ts';
 import { type Look, grandeurMesh } from './dungeonGrandeur.ts';
-import { askLayout, type Box, type DungeonLayout, floorOf, type SpaceLayout, type StyleKey } from './dungeonLayout.ts';
+import { askLayout, type Box, type DungeonLayout, floorOf, type StyleKey } from './dungeonLayout.ts';
+import type { SpaceLayout } from './dungeonPieces.ts';
 import {
   burningOf,
   CELL_SPACE,

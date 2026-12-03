@@ -5,7 +5,8 @@
 import type { MeshBuilder } from '../models/model.ts';
 import { type Bed, fixtureMesh } from './dungeonFixtures.ts';
 import { type Look, type Measured } from './dungeonGrandeur.ts';
-import { type DungeonLayout, FIXTURE, type SpaceSights, type VistaLaid } from './dungeonLayout.ts';
+import { type DungeonLayout, FIXTURE } from './dungeonLayout.ts';
+import type { SpaceSights, VistaLaid } from './dungeonPieces.ts';
 import { COLOUR } from './dungeonMesh.ts';
 import { block, facet, framed, lathe, outFace, type Point, type Rect, seeded, taper } from './dungeonShapes.ts';
 import { raised } from './dungeonStoreyPlanes.ts';

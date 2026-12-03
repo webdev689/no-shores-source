@@ -5,7 +5,8 @@
 // once as a whole, its height 1, and cut into the parts the rules stand or topple: every part keeps to its box, a
 // toppled part lies on its side, and where it broke its stone is left raw and ragged.
 import type { MeshBuilder } from '../models/model.ts';
-import { type Box, type ColossusLaid } from './dungeonLayout.ts';
+import { type Box } from './dungeonLayout.ts';
+import type { ColossusLaid } from './dungeonPieces.ts';
 import { type Look } from './dungeonGrandeur.ts';
 import { COLOUR, IRON } from './dungeonMesh.ts';
 import {

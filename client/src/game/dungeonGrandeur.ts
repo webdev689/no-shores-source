@@ -7,7 +7,8 @@
 // (`dungeonSpectacle.ts`); the colossi and the vistas have their own (`dungeonColossi.ts`, `dungeonVistas.ts`).
 import type { MeshBuilder } from '../models/model.ts';
 import { colossusMesh } from './dungeonColossi.ts';
-import { type Box, type DungeonLayout, floorOf, type SpaceLayout, type SpectacleLaid } from './dungeonLayout.ts';
+import { type Box, type DungeonLayout, floorOf } from './dungeonLayout.ts';
+import type { SpaceLayout, SpectacleLaid } from './dungeonPieces.ts';
 import { COLOUR, IRON, lookOf, ROLE } from './dungeonMesh.ts';
 import {
   block,

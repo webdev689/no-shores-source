@@ -3,7 +3,8 @@
 // each step of its turn, so the dungeon's mesh is never written again.
 import type { ForgedModel, MeshBuilder } from '../models/model.ts';
 import { meshBuilder } from '../models/model.ts';
-import type { DungeonLayout, RelicLayout, StyleKey } from './dungeonLayout.ts';
+import type { DungeonLayout, StyleKey } from './dungeonLayout.ts';
+import type { RelicLayout } from './dungeonPieces.ts';
 import {
   type Axes,
   BONE,

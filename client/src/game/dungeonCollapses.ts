@@ -6,7 +6,8 @@
 // fell. Rubble is dungeonRubble.ts's.
 import type { MeshBuilder } from '../models/model.ts';
 import { randomFromSeed } from '../models/random.ts';
-import { type Box, type CollapseLaid, type DungeonLayout, SIDE_STEPS } from './dungeonLayout.ts';
+import { type Box, type DungeonLayout, SIDE_STEPS } from './dungeonLayout.ts';
+import type { CollapseLaid } from './dungeonPieces.ts';
 import { BASE_M, COLOUR, face, HEAD_M, IRON, lookAt, ROLE } from './dungeonMesh.ts';
 
 type Point = readonly [number, number, number];
