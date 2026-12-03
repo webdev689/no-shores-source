@@ -1,16 +1,35 @@
 // The sea's islands' trees, shrubs and grass, drawn by the land's own plants (the nature layer, Flora's baked forms)
 // in place of the islands' growing modules: each placement the island's dressing grew stands as a plant of its
-// climate's cast, where the island stands its solid, on its own foot, turned and scaled as placed. Only those stand:
-// the sea grows nothing round them.
-import type { IslePlacement, IsleShown } from '../islands/islePlan.ts';
+// climate's cast, where the island stands its solid, on its own foot, turned and scaled as placed, a shrub the room
+// reaps as a patch of its kind's plants laid round its place. Only those stand: the sea grows nothing round them. A
+// worked plant leans, falls, stands as a stump or sinks as its node's work says (`worked`, the life skills' acts).
+import { groundHeight } from '../islands/isleGround.ts';
+import { gridOf, type IslePlacement, type IsleShown } from '../islands/islePlan.ts';
 import { roleOf } from '../islands/isleModules.ts';
 import { GROWTH_ROLES } from '../islands/isleView.ts';
 import { castOf } from '../nature/cast.ts';
 import type { GroundAt } from '../nature/ground.ts';
 import type { Cast, Kind } from '../nature/kinds.ts';
-import { NatureView } from '../nature/natureView.ts';
+import { NatureView, type WorkedPlant } from '../nature/natureView.ts';
 import { hashOf, type Planted, TILE_M } from '../nature/scatter.ts';
 import type { Drawer } from './scene.ts';
+
+/** A patch the room reaps (its REAP's five plants): how many plants, how far round its place they stand at most,
+ *  metres, and their size against the shrub's. */
+export const PATCH = { plants: 5, spreadM: 0.5, scale: 0.6 } as const;
+/** A shrub node's growth in an island's plan's nodes. */
+const SHRUB_NODE = 2;
+
+/** Where a patch's plants stand round `middle` (x, y), each its own way round and out, drawn from the node's
+ *  number `node`: the same patch for everyone. */
+export function patchAround(middle: readonly [number, number], node: number): [number, number][] {
+  const turn = (hashOf(node, 11) / 4294967296) * Math.PI * 2;
+  return Array.from({ length: PATCH.plants }, (_unused, plant) => {
+    const out = PATCH.spreadM * (0.45 + 0.55 * (hashOf(node, plant, 12) / 4294967296));
+    const way = turn + (plant * Math.PI * 2) / PATCH.plants;
+    return [middle[0] + Math.sin(way) * out, middle[1] - Math.cos(way) * out];
+  });
+}
 
 /** The sea under an island's plants, as the plants' view reads it for how high its eye stands. */
 const SEA: GroundAt = { height: 0, slope: 0, water: 'sea', mark: 0 };
@@ -23,6 +42,10 @@ function kindsFor(cast: Cast, role: string): readonly Kind[] {
   if (role === 'tree') return cast.kinds.filter((kind) => kind.layer === 'tall' && kind.swayM > 0);
   return cast.kinds.filter((kind) => kind.layer === 'low');
 }
+
+/** The kind of `cast` a placement of a growing `role` stands as. */
+export const isleKindOf = (cast: Cast, role: string, placement: IslePlacement): Kind | null =>
+  kindOf(kindsFor(cast, role), placement);
 
 /** The kind a placement stands as: drawn from its place, each kind as often as its chance of growing says. */
 function kindOf(kinds: readonly Kind[], [, x, y]: IslePlacement): Kind | null {
@@ -43,20 +66,36 @@ export function islePlantings(isles: readonly IsleShown[]): Map<string, Map<stri
     const cast = castOf(isle.climate);
     const tiles = climates.get(isle.climate) ?? new Map<string, Planted[]>();
     climates.set(isle.climate, tiles);
-    for (const placement of isle.plan.placements) {
+    const plant = (planted: Planted) => {
+      const key = `${Math.floor(planted.at[0] / TILE_M)},${Math.floor(planted.at[1] / TILE_M)}`;
+      tiles.set(key, [...(tiles.get(key) ?? []), planted]);
+    };
+    const patches = new Map<number, number>();
+    (isle.plan.nodes ?? []).forEach(([placement, growth], node) => {
+      if (growth === SHRUB_NODE) patches.set(placement, node);
+    });
+    isle.plan.placements.forEach((placement, index) => {
       const role = roleOf(placement[0]) ?? '';
-      if (!GROWTH_ROLES.has(role)) continue;
+      if (!GROWTH_ROLES.has(role)) return;
       const kind = kindOf(kindsFor(cast, role), placement);
-      if (!kind) continue;
+      if (!kind) return;
       const [, x, y, z, turn, scale] = placement;
       const world = [x + isle.at[0], y + isle.at[1]] as const;
-      const key = `${Math.floor(world[0] / TILE_M)},${Math.floor(world[1] / TILE_M)}`;
-      const tile = tiles.get(key) ?? [];
-      tile.push({ kind: kind.name, at: world, z, turn, scale });
-      tiles.set(key, tile);
-    }
+      const node = patches.get(index);
+      if (node === undefined) return plant({ kind: kind.name, at: world, z, turn, scale });
+      for (const spot of patchAround(world, node)) {
+        const foot = patchFoot(isle, spot, z);
+        plant({ kind: kind.name, at: spot, z: foot, turn: spot[0] * 7 + spot[1], scale: scale * PATCH.scale });
+      }
+    });
   }
   return climates;
+}
+
+/** The ground under a patch's plant at `spot` (world metres) on `isle`, or its shrub's foot `z` where it has none. */
+export function patchFoot(isle: IsleShown, spot: readonly [number, number], z: number): number {
+  if (isle.heights.length < 5) return z;
+  return groundHeight(gridOf(isle.heights), spot[0] - isle.at[0], spot[1] - isle.at[1]) ?? z;
 }
 
 /** The islands' plants: one view of the land's plants for each climate shown, fed the islands' own plantings. */
@@ -68,6 +107,8 @@ export class IslesNature implements Drawer {
   private version = 0;
   /** The frame the views were last kept for, so a frame's shadow pass and its own keep them once. */
   private keptFor: Float32Array | null = null;
+  /** The plants being worked or worked out, as the life skills' acts and the spent nodes have them now. */
+  worked: readonly WorkedPlant[] = [];
 
   constructor(gpu: ConstructorParameters<typeof NatureView>[0]) {
     this.gpu = gpu;
@@ -102,7 +143,7 @@ export class IslesNature implements Drawer {
     for (const [climate, view] of this.views) {
       const tiles = this.plantings.get(climate);
       view.update(
-        { fromEye, eye, exaggeration: 1, time },
+        { fromEye, eye, exaggeration: 1, time, worked: this.worked },
         {
           biome: climate,
           version: this.version,

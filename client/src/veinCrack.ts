@@ -2,7 +2,8 @@
 // the seams of a field of cells a few of its own texels across; a seam opens once the share worked reaches its turn,
 // and its turn is mostly how far it lies from the heart and a little its own, so the first blow's crack is a star at
 // the middle and each blow after spreads it outward, most of it one network with a few short dashes apart. The same
-// rock cracks the same way every blow, and two rocks differently.
+// rock cracks the same way every blow, and two rocks differently. It stands outside the layers, as elementGlow.ts
+// does, for the act that opens it (game/skills) and the islands that draw it (islands/isleCrack.ts) to take.
 
 /** A crack's cell, in the picture's own texels; what an open seam keeps of the texel's colour; and how much a seam's
  *  turn is its own and how much its distance from the heart. */
