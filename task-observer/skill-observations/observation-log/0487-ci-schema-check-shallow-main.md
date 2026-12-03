@@ -1,5 +1,5 @@
 ---
-id: 483
+id: 487
 title: "CI's schema check fetches main at depth 1, so it cannot find a branch's merge base and fails every branch left behind when main adds a field"
 status: open
 type: tooling-defect
