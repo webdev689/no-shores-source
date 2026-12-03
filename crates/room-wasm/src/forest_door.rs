@@ -2,6 +2,7 @@
 //! laid by the `wilds` crate from the hub, the week and the depth alone, so a page draws the forest the room lays.
 
 use crate::hand_over;
+use crate::isle_door::nodes_json;
 use crate::passage_door::text_at;
 use room::forest_dead::DeadKind;
 use serde_json::json;
@@ -60,8 +61,9 @@ fn dungeon_door_json(tract: &Tract, depth: u32) -> serde_json::Value {
 /// the region round its hub (whose sky lights it), its ground (each module as [number, x, y, z, turn, scale, lift], the
 /// blocks they stand as, as [west, north, east, south, top], and its square), where nothing grows (each [x, y, reach]),
 /// its trail and its clearance, its sites (arrival, facing, way in, way on), whether it is barren, its dungeon's door
-/// (`dungeon_door_json`) or null, its dead (each where it lies, its facing, kind, note and look's number) and its
-/// questline's marked body and cache (`room::forest_dead`). Empty for a hub with no forest.
+/// (`dungeon_door_json`) or null, its dead (each where it lies, its facing, kind, note and look's number), its
+/// questline's marked body and cache (`room::forest_dead`), and its life skills' nodes in the room's order, as an
+/// island's plan lists them (`room::gather::forest_nodes`). Empty for a hub with no forest.
 #[must_use]
 pub fn forest_tract_json(hub: &str, week: u64, depth: u32) -> String {
     let json = |stop: &Stop, tract: &Tract| {
@@ -103,6 +105,7 @@ pub fn forest_tract_json(hub: &str, week: u64, depth: u32) -> String {
                 "door": dungeon_door_json(tract, stop.depth),
                 "dead": dead,
                 "marks": { "body": marks.body, "cache": marks.cache },
+                "nodes": nodes_json(&room::gather::forest_nodes(tract)),
             })
             .to_string(),
         )
@@ -160,6 +163,18 @@ mod tests {
         assert_eq!(tract["dead"].as_array().unwrap().len(), laid.0.len(), "the dead the room lays");
         assert_eq!(tract["marks"]["cache"], json!(laid.1.cache));
         assert_eq!(tract["ground"]["ring"].as_array().unwrap().len(), 4);
+        let room = with_tract(HUB, 2_900, 3, |_, tract| room::Room::forest(tract, (HUB, 2_900, 3))).unwrap();
+        let placements = tract["ground"]["placements"].as_array().unwrap();
+        let nodes = tract["nodes"].as_array().unwrap();
+        assert!(!room.nodes().is_empty(), "a block stands nodes");
+        assert_eq!(nodes.len(), room.nodes().len(), "the nodes the room stands");
+        for (node, stood) in nodes.iter().zip(room.nodes()) {
+            let placement = node[0].as_u64().unwrap() as u32;
+            assert_eq!(stood.look, room::gather::Look::Placement(placement), "in the room's order");
+            let skill = if node[1] == 0 { gear::skills::Skill::Forestry } else { gear::skills::Skill::Gathering };
+            assert_eq!(stood.skill, skill, "a tree felled, a fern reaped");
+            assert!((placement as usize) < placements.len());
+        }
         let floats = forest_heights(HUB, 2_900, 3);
         assert_eq!(floats.len() % 8, 0);
         let number = |at: usize| f64::from_le_bytes(floats[at * 8..at * 8 + 8].try_into().unwrap());

@@ -81,8 +81,8 @@ pub fn forest_ground(tract: &Tract) -> (Floor, Vec<movement::Block>) {
 }
 
 impl Room {
-    /// A block of a hub town's forest from its tract, laid at `depth` of `hub`'s forest of `week`, its bands standing
-    /// and its dead lying (`forest_dead.rs`).
+    /// A block of a hub town's forest from its tract, laid at `depth` of `hub`'s forest of `week`, its bands standing,
+    /// its dead lying (`forest_dead.rs`) and its nodes standing, drawing from its forest's table (`gather/sites.rs`).
     #[must_use]
     pub fn forest(tract: &Tract, (hub, week, depth): (&str, u64, u32)) -> Self {
         let (floor, blocks) = forest_ground(tract);
@@ -95,6 +95,7 @@ impl Room {
         room.world_seed = block_seed((hub, week, depth));
         let (dead, marks) = dead_of(tract, (hub, week, depth));
         room.lay_dead_finds(&dead, marks);
+        room.gather = crate::gather::Nodes::of_forest(tract, crate::forest_dead::forest_place(hub), &room.floor);
         room.forest = Some(Forest::Block(Box::new(ForestBlock {
             hub: hub.to_owned(),
             week,

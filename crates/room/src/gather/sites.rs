@@ -1,6 +1,7 @@
-//! Where each room's nodes stand: a sea island's are its own trees, rocks and shrubs (`isle::nodes`); a dungeon's are
-//! veins of ore and a pool of water against its walls; and a patrol's, a passage's vein and the Test Ground's are a
-//! resource's piles where their layouts stand them, each worked by the skill whose material its resource is.
+//! Where each room's nodes stand: a sea island's are its own trees, rocks and shrubs (`isle::nodes`), and a block of
+//! Explore's forest its tract's own trees and ferns, chosen as an island's are; a dungeon's are veins of ore and a pool
+//! of water against its walls; and a patrol's, a passage's vein and the Test Ground's are a resource's piles where
+//! their layouts stand them, each worked by the skill whose material its resource is.
 
 use super::{Look, MaterialNode, Nodes};
 use crate::Floor;
@@ -8,7 +9,9 @@ use crate::finds::Finds;
 use crate::garrison::{draws_of, index};
 use gear::catalogue::catalogue;
 use gear::skills::Skill;
+use isle::nodes::{Count, Growth, Node};
 use movement::Terrain;
+use wilds::Tract;
 
 /// How many of a dungeon's nodes of each skill stand, least and most, drawn evenly: veins of ore, and a pool.
 const DUNGEON_NODES: [(Skill, usize, usize); 2] = [(Skill::Quarrying, 1, 3), (Skill::Fishing, 0, 1)];
@@ -18,6 +21,30 @@ pub const DUNGEON_APART_M: f64 = 7.0;
 const TRIES: usize = 40;
 /// The stream a dungeon's nodes are drawn on, apart from its foes' and its finds'.
 const NODES_STREAM: u64 = 0x6E0D_E500_0000_0000;
+/// How many nodes of each a block of Explore's forest holds, least and most: an island's count of trees and of shrubs,
+/// its ferns. Its rocks hold none: quarrying is a dungeon's and an island's.
+const FOREST_NODES: [Count; 2] = [(Growth::Tree, 2, 3), (Growth::Shrub, 1, 2)];
+/// The stream of a tract's seed a block's nodes are drawn on, apart from all else its tract draws.
+const FOREST_NODES_STREAM: u64 = 0x7c1;
+
+/// The skill that works a node of a dressing: a tree felled, a rock quarried and a shrub reaped.
+fn skill_of(growth: Growth) -> Skill {
+    match growth {
+        Growth::Tree => Skill::Forestry,
+        Growth::Rock => Skill::Quarrying,
+        Growth::Shrub => Skill::Gathering,
+    }
+}
+
+/// A block of Explore's forest's nodes: its tract's own trees and ferns, chosen as an island's are
+/// (`isle::nodes::chosen`) from its seed on a stream of their own, so every copy of the block stands the same and
+/// nothing else of it moves, each worked from ground clear of its dungeon's door too.
+#[must_use]
+pub fn forest_nodes(tract: &Tract) -> Vec<Node> {
+    let (_, blocks) = crate::forest_ground(tract);
+    let draws = isle::draws::Draws::of(tract.seed, FOREST_NODES_STREAM);
+    isle::nodes::chosen(&FOREST_NODES, draws, (&tract.placements, &tract.ground, &blocks))
+}
 
 /// A resource's place in the catalogue, by its id; the first's for an id it has not.
 fn resource_of(id: &str) -> u8 {
@@ -57,15 +84,21 @@ impl Nodes {
     pub(crate) fn of_isle(plan: &isle::Plan, at: [f64; 2], resource: u8, floor: &Floor) -> Self {
         let list = plan.nodes().into_iter().filter_map(|node| {
             let [x, y] = isle::placed(node.at, at);
-            let skill = match node.growth {
-                isle::nodes::Growth::Tree => Skill::Forestry,
-                isle::nodes::Growth::Rock => Skill::Quarrying,
-                isle::nodes::Growth::Shrub => Skill::Gathering,
-            };
             let look = Look::Placement(u32::try_from(node.placement).ok()?);
-            Some(MaterialNode { x, y, z: floor.height_at(x, y), skill, look })
+            Some(MaterialNode { x, y, z: floor.height_at(x, y), skill: skill_of(node.growth), look })
         });
         let place = catalogue().resources.get(usize::from(resource)).map(|found| found.continent.as_str());
+        Self { list: list.collect(), place, ..Self::default() }
+    }
+
+    /// A block of Explore's forest's, on `floor`: its tract's nodes (`forest_nodes`), each by its placement, drawing
+    /// from the table of `place`, its hub town's forest's (`forest_dead::forest_place`).
+    pub(crate) fn of_forest(tract: &Tract, place: Option<&'static str>, floor: &Floor) -> Self {
+        let list = forest_nodes(tract).into_iter().filter_map(|node| {
+            let [x, y] = node.at;
+            let look = Look::Placement(u32::try_from(node.placement).ok()?);
+            Some(MaterialNode { x, y, z: floor.height_at(x, y), skill: skill_of(node.growth), look })
+        });
         Self { list: list.collect(), place, ..Self::default() }
     }
 

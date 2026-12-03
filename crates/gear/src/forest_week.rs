@@ -1,6 +1,7 @@
 //! What a character keeps of a hub town's forest's week beside their trip, so it lasts past the trip until the week
 //! turns: the dead they searched, block by block, so each body is searched once a week; the notes whose questline they
-//! began, so each begins one once; and the questline under way, one at a time. A questline begun by a note at a block's
+//! began, so each begins one once; the questline under way, one at a time; and the nodes worked today, each spent for
+//! them until the day turns, as a sea island's are (`crate::activity`). A questline begun by a note at a block's
 //! depth leads two blocks deeper, to a marked body to search, then two more, to a cache to open. A body searched pays
 //! from the region's tables (`skills::Table`): one of all its materials by their weights, ship materials among them,
 //! as much of it as a gather at level 0 gives, and a gather's chances at level 0 of Aurem, a Vestige and a piece of
@@ -39,6 +40,10 @@ pub struct ForestWeek {
     pub begun: Vec<[u32; 2]>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub questline: Option<Questline>,
+    /// The day nodes were last worked, and each worked that day, its block's depth and its number among the block's
+    /// nodes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gathered: Option<(u64, Vec<[u32; 2]>)>,
     #[serde(flatten)]
     pub unknown: UnknownKeys,
 }
@@ -103,6 +108,27 @@ impl Character {
     #[must_use]
     pub fn dead_searched(&self, (hub, week, depth): Block<'_>, dead: u32) -> bool {
         self.forest_week(hub, week).is_some_and(|kept| kept.searched.contains(&[depth, dead]))
+    }
+
+    /// The nodes of a block worked on `day`, by their numbers among its nodes: none on another day.
+    #[must_use]
+    pub fn forest_gathered(&self, (hub, week, depth): Block<'_>, day: u64) -> Vec<u8> {
+        let today = self.forest_week(hub, week).and_then(|kept| kept.gathered.as_ref()).filter(|(on, _)| *on == day);
+        let nodes = today.map(|(_, nodes)| nodes.iter().filter(|[at, _]| *at == depth)).into_iter().flatten();
+        nodes.filter_map(|&[_, node]| u8::try_from(node).ok()).collect()
+    }
+
+    /// Notes the `node`th of a block's nodes worked on `day`, begun afresh first when `day` is later than the one kept;
+    /// never turned back, so a room whose clock is a few seconds behind keeps it with the later day's.
+    pub fn gather_in_forest(&mut self, (hub, week, depth): Block<'_>, day: u64, node: u8) {
+        let kept = self.forest_week_mut(hub, week).gathered.get_or_insert_with(|| (day, Vec::new()));
+        if day > kept.0 {
+            *kept = (day, Vec::new());
+        }
+        let worked = [depth, u32::from(node)];
+        if !kept.1.contains(&worked) {
+            kept.1.push(worked);
+        }
     }
 
     /// Reads the note beside the `dead`th body of a block: where it `starts` a questline, none is under way and this

@@ -42,11 +42,11 @@ impl Room {
         self.raise_garrison();
     }
 
-    /// Keeps a patrol or an island going for a tick: each node a player gathered returns for them, in a patrol
-    /// `RETURN_MINUTES` after, on an island once the day turns at 09:00 UTC; and they are sent the nodes they may
-    /// gather now.
+    /// Keeps a patrol, an island or a forest's block going for a tick: each node a player gathered returns for them,
+    /// in a patrol `RETURN_MINUTES` after, elsewhere once the day turns at 09:00 UTC; and they are sent the nodes they
+    /// may gather now.
     pub(crate) fn keep_patrol(&mut self) {
-        if !self.patrol && self.isle.is_none() {
+        if !self.patrol && self.isle.is_none() && self.forest_block().is_none() {
             return;
         }
         let (minute, today, patrol) = (self.minute, self.day(), self.patrol);

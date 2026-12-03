@@ -40,6 +40,7 @@ const answerOf = (tract: ForestTract): Record<string, unknown> => ({
   sites: tract.sites,
   dead: tract.dead,
   marks: tract.marks,
+  nodes: tract.nodes,
 });
 
 const first = (): ForestTract => {
@@ -171,7 +172,23 @@ test('a tract that is not one is refused', () => {
       dead: [{ at: [0, 0], facing: 0, kind: 'note', note: -1, look: 1 }],
     }),
     'no cache': (answer) => ({ ...answer, marks: { body: [0, 0] } }),
+    'a node past its placements': (answer) => ({ ...answer, nodes: [[1e6, 0]] }),
+    'a node of a rock': (answer) => ({ ...answer, nodes: [[0, 1]] }),
+    'no nodes': (answer) => ({ ...answer, nodes: undefined }),
   };
   for (const [what, spoil] of Object.entries(spoiled))
     assert.throws(() => readForestTract(JSON.stringify(spoil(good))), /the forest's/, what);
+});
+
+test('a tract reads its nodes: at most three trees and two ferns, each a piece of its own', () => {
+  let [trees, ferns] = [0, 0];
+  for (let depth = 1; depth <= 7; depth++) {
+    const tract = doors.tract(HUB, WEEK, depth);
+    assert.ok(tract);
+    const count = (growth: number) => tract.nodes.filter(([, each]) => each === growth).length;
+    assert.ok(count(0) <= 3 && count(2) <= 2, `${tract.stop.kind}: ${count(0)} trees, ${count(2)} ferns`);
+    [trees, ferns] = [trees + count(0), ferns + count(2)];
+    assert.equal(new Set(tract.nodes.map(([placement]) => placement)).size, tract.nodes.length, 'each piece once');
+  }
+  assert.ok(trees > 0 && ferns > 0, 'trees felled and ferns reaped');
 });

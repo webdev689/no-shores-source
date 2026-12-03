@@ -1,5 +1,6 @@
 //! A body is searched once a week by each character, and pays from the region's table, ship materials among it; a
-//! note begins one questline at a time, whose marked body and cache pay only at their depths, and once.
+//! note begins one questline at a time, whose marked body and cache pay only at their depths, and once; a node worked
+//! is kept until the day turns.
 
 use crate::character::Character;
 use crate::dice::Dice;
@@ -95,4 +96,24 @@ fn the_week_is_kept_with_the_character_and_read_back() {
     let back: Character = serde_json::from_str(&kept).expect("read");
     assert!(back.dead_searched((HUB, WEEK, 2), 3));
     assert_eq!(back.questline(HUB, WEEK), Some(Questline { from: 2, step: Step::Marked }));
+}
+
+#[test]
+fn a_node_worked_is_kept_for_its_block_until_the_day_turns_and_never_turned_back() {
+    const DAY: u64 = 20_300;
+    let mut character = Character::starting();
+    let written = |character: &Character| serde_json::to_string(character).expect("written");
+    assert!(!written(&character).contains("gathered"), "nothing kept of nodes never worked");
+    character.gather_in_forest((HUB, WEEK, 3), DAY, 1);
+    character.gather_in_forest((HUB, WEEK, 3), DAY, 1);
+    character.gather_in_forest((HUB, WEEK, 3), DAY, 2);
+    character.gather_in_forest((HUB, WEEK, 4), DAY, 0);
+    let back: Character = serde_json::from_str(&written(&character)).expect("read");
+    assert_eq!(back.forest_gathered((HUB, WEEK, 3), DAY), [1, 2], "once each, read back");
+    assert_eq!(back.forest_gathered((HUB, WEEK, 4), DAY), [0], "each block its own");
+    assert!(back.forest_gathered((HUB, WEEK, 3), DAY + 1).is_empty(), "the day turned");
+    character.gather_in_forest((HUB, WEEK, 3), DAY + 1, 0);
+    character.gather_in_forest((HUB, WEEK, 3), DAY, 2);
+    assert_eq!(character.forest_gathered((HUB, WEEK, 3), DAY + 1), [0, 2], "a clock behind keeps it with today's");
+    assert!(character.forest_gathered((HUB, WEEK, 4), DAY + 1).is_empty(), "yesterday's let go");
 }

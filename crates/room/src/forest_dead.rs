@@ -125,14 +125,21 @@ pub fn forest_levels(hub: &str, depth: u32) -> Option<(u8, u8)> {
     Some(passage::levels(band, u8::try_from(depth.min(u32::from(passage::DEPTHS))).unwrap_or(passage::DEPTHS)))
 }
 
-/// The table a hub town's forest pays from: its region's (its name's words but "The", joined by dashes), else its
-/// island's.
+/// The place whose table a hub town's forest pays from, by its key in the tables: its region's (its name's words but
+/// "The", joined by dashes), else its island's.
 #[must_use]
-pub fn forest_table(hub: &str) -> Option<&'static Table> {
+pub fn forest_place(hub: &str) -> Option<&'static str> {
     let region = world::regions::of_node(hub)?;
     let name = region.name.to_lowercase();
     let key = name.strip_prefix("the ").unwrap_or(&name).replace(' ', "-");
-    gear::skills::table(&key).or_else(|| gear::skills::table(&region.island))
+    let tables = gear::skills::tables();
+    tables.key(&key).or_else(|| tables.key(&region.island))
+}
+
+/// The table a hub town's forest pays from (`forest_place`).
+#[must_use]
+pub fn forest_table(hub: &str) -> Option<&'static Table> {
+    forest_place(hub).and_then(gear::skills::table)
 }
 
 /// What a find of a block is: a body to search by its place among the dead, the questline's marked body, or its cache.
