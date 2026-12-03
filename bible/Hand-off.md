@@ -227,10 +227,12 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   banks, 13 to 19 m tall, as its lanes do: Claude's call, the owner's to change. The story events the decision has
   starting at the pathway ("choose to embark or to begin the mission") now meet an open gate with nothing pressed:
   where that choice is made is in [[Open Questions]].
-- **Explore's forest (#369)**: judge its five blocks from their pictures (sent in its session; `npm run wasm`, then
+- **Explore's forest (#369)**: judge its seven blocks from their pictures (sent in its session; `npm run wasm`, then
   `node tools/uiShot.mjs tools/forestShots.json` makes them again), say where the ride past Underbough's gate leads
   into the first block ([[Open Questions]]), then say yes or no to the merge. It is based on #365's branch and merges
-  after it.
+  after it. Its ruined village and cave stand pieces of a new island kit, the wilds', committed on its branch but not
+  pushed: a push of the contract publishes the kit's pack, so it waits on the owner's yes to publish (the six kits
+  already published rebuild byte for byte the same; only the wilds' pack is new).
 - **Making the repository private**, asked and not decided: the repository is public. GitHub Actions is free only for
   public repositories, and a private one's monthly allowance ($12 of compute on Free, $18 on Pro, about 2,000 to 3,000
   minutes) is some half a day of this repository's runs (1,511 runs in the week to 30 November); the GitHub Pages copy
@@ -331,10 +333,11 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   warned back, as at any section's edge. Pictured headless only
   (SwiftShader), never on a real GPU or a phone.
 - **Left by Explore's forest (#369)**: no room stands a block yet, nor the fade with its name and depth, nor the way
-  back by the way in; what a player finds inside is to be talked through; the free models for its rocks, cliffs, floor
-  pieces and set pieces wait on the owner's picks; a horse is not yet ridden on a trail; a block's navmesh for foes is
-  untried (a block runs to 500 m, past any passage's); nothing is drawn past a block's edge. #368 also edits `Own
-  Work`'s exceptions, so whichever merges second meets a conflict there. Pictured headless only (SwiftShader).
+  back by the way in; the cave has no underground stream, and its tunnel shows from above as a ridge of rock; what a
+  player finds inside is to be talked through; the free models for its rocks, cliffs, floor pieces and set pieces wait
+  on the owner's picks; a horse is not yet ridden on a trail; a block's navmesh for foes is untried (a block runs to
+  500 m, past any passage's); nothing is drawn past a block's edge. #368 also edits `Own Work`'s exceptions, so
+  whichever merges second meets a conflict there. Pictured headless only (SwiftShader).
 - **Left by the passages' audit (#360)**, found and unchecked: a room that takes over 10 s to judge a way on sends
   the player to the ship; an answer after "No answer" is dropped; the pointer lock after the mouths' card. The way
   between zones and the panels were seen offline only (`tools/uiShot.mjs`, 1280×720 and 844×390): on a real GPU and
