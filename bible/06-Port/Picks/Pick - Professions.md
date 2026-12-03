@@ -1,0 +1,53 @@
+---
+type: pick
+area: Gameplay Systems
+verdict: Clean (the acts); Cut (the ranks' tiers and the reach, Daggerfall Unity's)
+effort: L
+status: proposed
+dfo_paths:
+  - src/net/professionLaw.js
+  - src/net/nodeLaw.js
+  - src/systems/chopAct.js
+  - src/systems/mineAct.js
+  - src/systems/herbAct.js
+  - src/systems/gatherBlow.js
+  - src/scenes/treeHost.js
+  - src/net/peer/peerGather.js
+  - src/ui/professions/profPages.js
+dfo_commit: f0a0d06d (webdev689/dfo-online-reference)
+---
+# Pick - Professions
+
+DFO's unreleased professions: a rank from 0 to 100 in each, worked at nodes laid by the day, each with an act of its
+own under the crosshair (a ring to chop in, a glint to strike, a stem to hold still), a page of ranks on the pause
+menu and a line for each gain. The owner asked for them ("DFO has the unreleased versions of these built which can be
+adapted"): [[Life Skills Come, Forestry, Quarrying, Gathering and Fishing, Each 0 to 100 With Its Own Tool]]. The
+Pick List's row (`chopAct, mineAct, … gatherBlow`, Clean) is approved by it. Fishing comes from the paused fishing
+pull request, its own pick.
+
+## What comes over
+
+- **The ladder** (`professionLaw.js`): the XP a level asks, 10 × n², the level its square root, 100,000 XP at most,
+  and the rank words Novice, Apprentice, Journeyman, Expert and Master at 0, 25, 50, 75 and 100.
+- **The yields** (`nodeLaw.js` `wholeYield`): a tree 2 to 4, ore 2 to 3, flora 1 to 3, water 1 to 2, a fraction left
+  over a chance of one more.
+- **The acts** (`chopAct.js`, `mineAct.js`, `herbAct.js`): the chop's shrinking ring and its band widening with the
+  level, a clean chop counting two; the vein's five points, one glinting, a strike on it counting double, one strike
+  each 0.45 s; the plant held 2.5 s, turning or stepping bruising it. Each ends with one ask; the room checks the time
+  it took and keeps what the act claims within what it could.
+- **The feel** (`gatherBlow.js`): the camera and the hand dipping as each blow lands.
+- **What others see** (`peerGather.js`): the work shown on the figure, with art of our own.
+- **The page** (`profPages.js`): each skill's level, rank word and a thin bar to the next.
+- **Cancelling**: stepping off, a window opened or Esc ends the act and loses nothing.
+
+## What stays behind
+
+- The ranks' node tiers and their XP cut: the owner's levels raise the amount and the odds of the rarer materials
+  instead.
+- Daggerfall Unity's reach (3.2 m), its weapon sprites and its ore, plant and fish names.
+- The Foraging mod's tools, items and attribute bands (Harbinger451's work, [[Own Work]]).
+- The day's silver finds: a gather's finds are Aurem, a Vestige or a piece of gear.
+
+## Our version
+
+Built in this pull request; filled in as it lands.
