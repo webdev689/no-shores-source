@@ -85,35 +85,3 @@ fn for_ten_seconds_after_the_week_turns_a_record_of_the_week_before_waits_so_its
     let kept = &room.players[&player].character.guild;
     assert_eq!((kept.week, kept.given), (week + 1, 250), "the new week's, given what was gained meanwhile");
 }
-
-#[test]
-fn a_guild_bounty_that_asks_for_gathers_lets_a_full_stock_gather_and_is_sent_as_the_guild_is_told() {
-    let gathers =
-        |bounty: &gear::guild::GuildBounty| matches!(bounty.objective, gear::objectives::Objective::Gather { .. });
-    let gathering = gear::guild::numbers().bounties.iter().position(gathers).expect("a guild bounty of gathers");
-    let drawn = |minute: u64| gear::guild::bounties_of(gear::clock::week_of(minute)).contains(&gathering);
-    let minute = (0..52).map(|weeks| IN_THE_WEEK + weeks * 7 * 1_440).find(|&at| drawn(at)).expect("a week drawing it");
-    let mut room = Room::new(Vec::new(), (0.0, 0.0));
-    room.set_minute(minute);
-    let player = room.join().expect("a room with space");
-    let most = gear::character::STOCK_MOST;
-    room.players.get_mut(&player).expect("in").character.materials.add(gear::character::Stuff::Resource(0), most);
-    while room.take_gear_change(player) {
-        room.tick();
-    }
-    assert_eq!(room.full_of(player), [0], "in no guild, nothing asks");
-    let seen = GuildSeen { id: "salt".to_owned(), standing: Standing::default(), boons: Boons::default() };
-    assert!(room.guild_player(player, Some(seen)));
-    assert!(room.full_of(player).is_empty(), "the guild's bounty asks");
-    // Within the room's pace for sending gear, and with nothing else changing it.
-    let sent = |room: &mut Room| {
-        (0..700).any(|_| {
-            room.tick();
-            room.take_gear_change(player)
-        })
-    };
-    assert!(sent(&mut room), "sent again as the guild is told");
-    let again = GuildSeen { id: "salt".to_owned(), standing: Standing::default(), boons: Boons::default() };
-    assert!(room.guild_player(player, Some(again)));
-    assert!(!sent(&mut room), "told again each half minute, the same guild sends nothing");
-}

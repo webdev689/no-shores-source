@@ -58,7 +58,7 @@ impl Room {
     /// opened, else kept as a found item is, in its slot's nine, else the vault, else the mail.
     pub(crate) fn pay_chest(&mut self, player: PlayerId, (tier, level): (u8, u8), at: [f64; 3], paid_as: Paid) {
         let dice = self.dice(player);
-        let resource = self.resource_nodes.first().map(|node| usize::from(node.resource));
+        let resource = self.resource_here();
         let (difficulty, day) = (self.difficulty, self.day());
         let Some(found) = self.players.get_mut(&player) else { return };
         let open =

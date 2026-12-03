@@ -238,7 +238,7 @@ fn a_vestige_left_lying_goes_to_the_mail_after_two_minutes() {
 #[test]
 fn asks_are_answered_where_the_player_stands() {
     let mut room = room();
-    room.furnish(Some([20.0, 0.0]), vec![ResourceNode { x: 0.0, y: 10.0, z: 0.0, resource: 0 }]);
+    room.furnish(Some([20.0, 0.0]), vec![crate::gather::MaterialNode::of_resource([0.0, 10.0, 0.0], 0)]);
     let player = room.join().expect("a room with space");
     let vestige = Vestige::new(500, Rarity::Magic, Slot::Legs, 3);
     let character = &mut room.players.get_mut(&player).expect("in").character;
@@ -256,13 +256,14 @@ fn asks_are_answered_where_the_player_stands() {
     assert_eq!(ask(&mut room, player, 3, Asked::Gather { node: 0 }), OUT_OF_REACH, "the node is 20 m off");
     move_to(&mut room, player, 1.0, 9.0);
     assert_eq!(ask(&mut room, player, 4, Asked::Gather { node: 0 }), 0);
-    // Held two seconds, it is gathered.
-    for _ in 0..crate::asks::GATHER_TICKS {
+    // Quarried its least time, and said done, it is gathered.
+    for _ in 0..crate::gather::MINE.least_ticks {
         room.tick();
     }
-    assert_eq!(room.player(player).expect("in").character.materials.resource(0), 3);
-    assert_eq!(ask(&mut room, player, 5, Asked::Gather { node: 0 }), OUT_OF_REACH, "spent until they leave");
-    assert_eq!(room.player(player).expect("in").answered, 5);
+    assert_eq!(ask(&mut room, player, 5, Asked::GatherDone { node: 0, clean: false }), 0);
+    assert!(room.player(player).expect("in").character.skills[gear::skills::Skill::Quarrying as usize] > 0);
+    assert_eq!(ask(&mut room, player, 6, Asked::Gather { node: 0 }), OUT_OF_REACH, "spent until they leave");
+    assert_eq!(room.player(player).expect("in").answered, 6);
 }
 
 #[test]
@@ -422,17 +423,6 @@ fn a_blow_that_cannot_harm_its_foe_shares_nothing_of_its_kill() {
     assert_eq!(blow.damage, 0.0, "eight levels below");
     room.settle(&blow, How::Swing, foe, Verdict::Hit { damage: 0.0, grace: 0.0 }, Some(Slot::Melee));
     assert!(room.foes[&foe].struck_by.is_empty(), "no share of a kill it could not help");
-}
-
-#[test]
-fn a_node_whose_resource_is_full_is_left_standing() {
-    let mut room = room();
-    room.furnish(None, vec![ResourceNode { x: 0.0, y: 1.0, z: 0.0, resource: 0 }]);
-    let player = room.join().expect("a room with space");
-    let most = gear::character::STOCK_MOST;
-    room.players.get_mut(&player).expect("in").character.materials.add(gear::character::Stuff::Resource(0), most);
-    assert_eq!(ask(&mut room, player, 1, Asked::Gather { node: 0 }), crate::asks::STOCK_FULL);
-    assert!(room.player(player).expect("in").spent.is_empty(), "not spent");
 }
 
 #[test]

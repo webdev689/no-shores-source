@@ -1,7 +1,8 @@
 use super::*;
 use gear::Vestige;
 use gear::mail::{Posted, Source};
-use room::{Dropped, Input, PlayerId, ResourceNode, Room};
+use room::gather::{Look, MaterialNode};
+use room::{Dropped, Input, PlayerId, Room};
 
 /// The gear message a player of a node's room is sent, its character the one given.
 fn quest_gear(character: &gear::Character) -> Vec<u8> {
@@ -85,7 +86,7 @@ fn the_gear_message_carries_the_quest_walked_its_counts_what_is_earned_and_where
 /// salvaged.
 fn furnished() -> (Room, PlayerId) {
     let mut room = Room::new(Vec::new(), (0.0, 0.0));
-    room.furnish(Some([0.0, 0.0]), vec![ResourceNode { x: 0.0, y: 1.0, z: 0.0, resource: 4 }]);
+    room.furnish(Some([0.0, 0.0]), vec![MaterialNode::of_resource([0.0, 1.0, 0.0], 4)]);
     let player = room.join().expect("a room with space");
     let ask = |room: &mut Room, sequence: u32, asked: Asked| {
         // As long after the last ask as the room takes them.
@@ -100,18 +101,19 @@ fn furnished() -> (Room, PlayerId) {
     let sword = room.player(player).and_then(|found| found.character.items.keys().max().copied()).expect("granted");
     ask(&mut room, 3, Asked::Gear(Ask::Wear { item: sword, slot: Slot::Melee }));
     ask(&mut room, 4, Asked::Gather { node: 0 });
-    // A gather is held two seconds before it is done.
-    for _ in 0..room::asks::GATHER_TICKS {
+    // Goldgrass Seed is reaped, two and a half seconds at least before the act is said done.
+    for _ in 0..room::gather::REAP.least_ticks {
         room.tick();
     }
-    ask(&mut room, 5, Asked::Grant(Grant::Vestige { rarity: Rarity::Atheric, slot: Slot::Head, level: 20 }));
+    ask(&mut room, 5, Asked::GatherDone { node: 0, clean: true });
+    ask(&mut room, 6, Asked::Grant(Grant::Vestige { rarity: Rarity::Atheric, slot: Slot::Head, level: 20 }));
     // Each stock a count of its own, so a reader can tell them apart by their order.
     let mut kept = room.kept_character(player).expect("a player of the room");
     for (key, count) in STOCKS {
         kept = with_count(&kept, key, count);
     }
     assert!(room.restore_character(player, &kept), "the character kept again");
-    ask(&mut room, 6, Asked::Grant(Grant::Ammo(gear::ammo::AMMO_FULL / 2)));
+    ask(&mut room, 7, Asked::Grant(Grant::Ammo(gear::ammo::AMMO_FULL / 2)));
     room.lay_drop(player, Dropped::AmmoBox, [1.0, 2.0, 0.0]);
     let mut kept = gear::Character::from_json(&room.kept_character(player).expect("in")).expect("a character");
     kept.post(Source::LeftLying, Posted::Vestige(Vestige::new(0, Rarity::Rare, Slot::Arms, 9).from(gear::Source::Sea)));
@@ -151,11 +153,16 @@ fn a_players_own_gear_crosses_whole_with_every_column_spelled_out() {
     let message = flatbuffers::root::<messages::FromRoom>(&bytes).expect("a message");
     let gear = message.gear().expect("the gear");
     assert!(message.snapshot().is_none() && message.joined().is_none());
-    assert_eq!((gear.level(), gear.answered(), gear.answer(), gear.at_mage()), (20, 6, 0, true));
+    assert_eq!((gear.level(), gear.answered(), gear.answer(), gear.at_mage()), (20, 7, 0, true));
     assert_eq!((gear.ammo(), gear.ammo_most(), gear.ammo_share()), (0, 0, 0.5), "no Ranged worn, half kept");
     assert_eq!(gear.boxes_taken(), 0, "a box lying is not one taken");
     assert_eq!(gear.spent().map(|spent| spent.iter().collect::<Vec<_>>()), Some(vec![0]));
-    assert_eq!(gear.resources().map(|resources| resources.get(4)), Some(3), "three gathered");
+    // Reaped clean: its XP crosses with the rest of the skills', whose levels the page reads from it.
+    let character = &room.player(player).expect("in").character;
+    let skills: Vec<u32> = gear.skill_xp().expect("the skills' XP").iter().collect();
+    assert_eq!(skills, character.skills, "Forestry, Quarrying, Gathering and Fishing");
+    let reaped = skills[gear::skills::Skill::Gathering as usize];
+    assert!(reaped > 0 && gear::skills::level(reaped) == character.skill_level(gear::skills::Skill::Gathering));
     let items: Vec<_> = gear.items().expect("items").iter().collect();
     assert_eq!(items.len(), 10, "the starting kit, its four modules and the sword");
     let sword = items.iter().find(|item| item.named() == Some("harbourwarden")).expect("the Legendary");
@@ -273,22 +280,23 @@ fn the_patrol_beacons_and_the_task_held_are_sent_and_written_for_the_clients_tes
     std::fs::write(format!("{folder}/gear_patrol.bin"), bytes).expect("written");
 }
 
-/// A resource the stock is full of, with nothing asking for a gather, is sent as full: written for the client's test
-/// (`gear_full.bin`), full of the first resource alone.
+/// Each node standing for the player crosses as six numbers: its number, x, y, the resource its pile pictures (255 for
+/// none), its skill and its placement in its island's plan (-1 for none). Written for the client's test
+/// (`gear_nodes.bin`): a pile of Goldgrass Seed reaped and a tree of a plan's dressing felled.
 #[test]
-fn a_resource_the_stock_is_full_of_is_sent_and_written_for_the_clients_test() {
-    let mut character = gear::Character::starting();
-    character.materials.add(gear::character::Stuff::Resource(0), gear::character::STOCK_MOST);
-    character.materials.add(gear::character::Stuff::Resource(1), gear::character::STOCK_MOST - 1);
+fn each_node_crosses_with_its_skill_and_its_look_and_is_written_for_the_clients_test() {
     let mut room = Room::new(Vec::new(), (0.0, 0.0));
+    let tree =
+        MaterialNode { x: -3.5, y: 4.25, z: 0.0, skill: gear::skills::Skill::Forestry, look: Look::Placement(7) };
+    room.furnish(None, vec![MaterialNode::of_resource([1.5, 2.0, 0.0], 4), tree]);
     let player = room.join().expect("a room with space");
-    assert!(room.restore_character(player, &character.to_json()));
     let bytes = gear_bytes(&room, player).expect("a player of the room");
     let gear = flatbuffers::root::<messages::FromRoom>(&bytes).expect("a message").gear().expect("the gear");
-    assert_eq!(gear.full().map(|full| full.iter().collect::<Vec<u8>>()), Some(vec![0]));
+    let nodes: Vec<f64> = gear.nodes().expect("nodes").iter().collect();
+    assert_eq!(nodes, [0.0, 1.5, 2.0, 4.0, 2.0, -1.0, 1.0, -3.5, 4.25, 255.0, 0.0, 7.0]);
     let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
     std::fs::create_dir_all(folder).expect("the folder");
-    std::fs::write(format!("{folder}/gear_full.bin"), bytes).expect("written");
+    std::fs::write(format!("{folder}/gear_nodes.bin"), bytes).expect("written");
 }
 
 /// Each of the Armorsmith's and the Weaponsmith's wares, the day's then the starter stock, bought in turn at the stall
@@ -299,8 +307,8 @@ fn a_resource_the_stock_is_full_of_is_sent_and_written_for_the_clients_test() {
 fn each_smiths_ware_bought_takes_the_number_sent_and_the_gear_for_the_clients_test_is_written() {
     use gear::vendor::{Vendor, WARES};
     let (mut room, player, _) = standing();
-    // `furnished` sent six asks.
-    let mut sequence = 6;
+    // `furnished` sent seven asks.
+    let mut sequence = 7;
     let mut ask = |room: &mut Room, asked: Asked| {
         for _ in 0..room::asks::ASK_EVERY_TICKS {
             room.tick();
@@ -643,7 +651,7 @@ fn the_ships_part_carries_its_power_stores_hands_and_each_officer_in_their_grid(
     for _ in 0..room::asks::ASK_EVERY_TICKS {
         room.tick();
     }
-    room.input(player, Input { sequence: 7, ask: Some(Asked::Grant(Grant::Officers(6))), ..Input::default() })
+    room.input(player, Input { sequence: 8, ask: Some(Asked::Grant(Grant::Officers(6))), ..Input::default() })
         .expect("taken");
     room.tick();
     let character = room.player(player).map(|found| found.character.clone()).expect("a player of the room");

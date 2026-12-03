@@ -82,7 +82,7 @@ fn the_rooms_numbers_are_written_for_the_page() {
         "growthSinkTicks": fissure::GROWTH_SINK,
         "dropTicks": crate::drops::DROP_TICKS,
         "nodeReach": crate::asks::NODE_REACH,
-        "gatherTicks": crate::asks::GATHER_TICKS,
+        "gatherTicks": [crate::gather::FELL.least_ticks, crate::gather::MINE.least_ticks, crate::gather::REAP.least_ticks],
         "gatherStirM": crate::asks::GATHER_STIR_M,
         "chestOffWallM": crate::finds::OFF_WALL_M,
         "chestHalfDeepM": crate::finds::CHEST_HALF_DEEP_M,

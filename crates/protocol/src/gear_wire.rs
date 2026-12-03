@@ -116,6 +116,8 @@ pub const WHISTLE: u8 = 102;
 pub const TAKE_OUT: u8 = 104;
 /// The Atheric quest a keeper offers taken (`column`: the keeper's number, as `SPEAK`'s): at their counter.
 pub const TAKE_QUEST: u8 = 105;
+/// A node's act said done (`GATHER` began it), its number in `node` and `slot` 1 for a clean act, else 0.
+pub const GATHER_DONE: u8 = 106;
 /// A guild bounty claimed, by its slot among the week's four in `column`.
 pub const CLAIM_GUILD_BOUNTY: u8 = 75;
 /// At a guild's outpost: Aurem deposited (`count`), a material delivered to a structure being built (`item` the
@@ -185,6 +187,7 @@ pub fn asked_of(ask: &messages::Ask<'_>) -> Option<Asked> {
         TRAIN => Asked::Gear(Ask::Train { officer: item, column, node }),
         CHOOSE_OFFICER => Asked::Gear(Ask::ChooseOfficer { officer: item, column, node }),
         GATHER => Asked::Gather { node },
+        GATHER_DONE => Asked::GatherDone { node, clean: ask.slot() == 1 },
         OPEN_CHEST => Asked::OpenChest { chest: item },
         STOP_GATHER => Asked::StopGather,
         SCAVENGE => Asked::Scavenge { wreck: node },
@@ -351,6 +354,9 @@ pub fn ask_offset<'built>(builder: &mut FlatBufferBuilder<'built>, asked: &Asked
             }
         },
         Asked::Gather { node } => args = messages::AskArgs { kind: GATHER, node: *node, ..args },
+        Asked::GatherDone { node, clean } => {
+            args = messages::AskArgs { kind: GATHER_DONE, node: *node, slot: u8::from(*clean), ..args };
+        }
         Asked::OpenChest { chest } => args = messages::AskArgs { kind: OPEN_CHEST, item: *chest, ..args },
         Asked::Scavenge { wreck } => args = messages::AskArgs { kind: SCAVENGE, node: *wreck, ..args },
         Asked::StopGather => args = messages::AskArgs { kind: STOP_GATHER, ..args },

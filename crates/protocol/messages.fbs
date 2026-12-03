@@ -209,7 +209,8 @@ table Joined {
 // stand with a node's section: 0 inside it or on its edge, 1 outside and warned to go back, with the ticks left, 2
 // dead by straying, 3 dead by a fall in a social space, each with the ticks since. A number, not a schema enum, so the
 // TypeScript flatc makes stays erasable. The player the snapshot is for has their fighter whole (`fighter`); everyone
-// else's is `packed` (crates/protocol/src/pack.rs).
+// else's is `packed` (crates/protocol/src/pack.rs). Last, the life skill whose act they work at a node: 0 none, else
+// the skill's number and one (1 Forestry, 2 Quarrying, 3 Gathering, 4 Fishing).
 table Seen {
   player: uint;
   acknowledged: uint;
@@ -225,6 +226,7 @@ table Seen {
   // each (the first number's the lowest bit of the first byte): whole in `fighter` for the player it is for, packed
   // in `packed` for everyone else.
   changed: [ubyte];
+  work: ubyte;
 }
 
 // A foe as the room last stepped it: its number, its role (1 skirmisher, 2 swordsman, 3 brute, 4 archer, 5 captain), a

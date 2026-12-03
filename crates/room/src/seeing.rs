@@ -53,6 +53,7 @@ impl Room {
             standing: found.standing,
             shown: found.shown.clone(),
             acknowledged: found.acknowledged,
+            work: found.gathering.map(|gathering| gathering.skill),
         })
     }
 

@@ -134,17 +134,17 @@ fn a_gauntlet_is_run_from_the_way_in_and_its_seconds_left_from_each_ones_arrival
 }
 
 #[test]
-fn a_veins_gather_is_refused_against_the_hauls_stock() {
+fn a_veins_six_nodes_are_quarried_and_a_full_haul_refuses_none() {
     let (week, plan, mut room) = zone_room(Deal::Vein, None, Route::Public);
     let player = diver(&mut room, week, &plan);
-    let resource = usize::from(room.resource_nodes[0].resource);
-    let found = room.players.get_mut(&player).expect("in");
-    found.character.materials.add(gear::character::Stuff::Resource(resource), gear::character::STOCK_MOST);
-    assert_eq!(room.gather_refused(player, 0), None, "a full stock at home takes nothing from the haul");
+    assert_eq!(room.nodes().len(), 6, "six veins");
+    assert!(room.nodes().iter().all(|node| node.skill == gear::skills::Skill::Quarrying), "each quarried");
     let found = room.players.get_mut(&player).expect("in");
     let haul = &mut found.character.passage.as_mut().expect("diving").haul;
-    haul.materials.add(gear::character::Stuff::Resource(resource), gear::character::STOCK_MOST);
-    assert_eq!(room.gather_refused(player, 0), Some(crate::asks::STOCK_FULL));
+    for resource in 0..gear::catalogue::catalogue().resources.len() {
+        haul.materials.add(gear::character::Stuff::Resource(resource), gear::character::STOCK_MOST);
+    }
+    assert_eq!(room.gather_refused(player, 0), None, "worked for its XP, what the haul cannot hold lost");
 }
 
 /// The first zone over the weeks from 2_900 that `wanted` picks, laid.
@@ -246,7 +246,7 @@ fn a_reliquary_opens_to_e_held_and_calls_its_keepers_and_a_vein_is_its_nodes_gat
     let player = diver(&mut room, week, &plan);
     run(&mut room, 1);
     assert!(room.passage_seen(player).is_some_and(|seen| !seen.done));
-    for node in 0..u8::try_from(room.resource_nodes.len()).expect("few") {
+    for node in 0..u8::try_from(room.nodes().len()).expect("few") {
         // Its first gather's wave comes while its bands stand.
         if node > 0 {
             kill_all(&mut room);
@@ -353,7 +353,7 @@ fn a_deals_own_waves_are_held_apart_from_its_bands_and_a_strand_hunt_is_led_by_t
     let mut room = room_of(week, &plan);
     let player = diver(&mut room, week, &plan);
     run(&mut room, 1);
-    for node in 0..u8::try_from(room.resource_nodes.len()).expect("few") {
+    for node in 0..u8::try_from(room.nodes().len()).expect("few") {
         room.vein_gathered(player, node);
     }
     let zone = room.zone().expect("a zone");
@@ -376,15 +376,16 @@ fn a_deals_own_waves_are_held_apart_from_its_bands_and_a_strand_hunt_is_led_by_t
 
 /// Gathers every node of the room's vein as `player` through the gather ask, its foes kept down meanwhile.
 fn gather_vein(room: &mut Room, player: PlayerId) {
-    for node in 0..u8::try_from(room.resource_nodes.len()).expect("few") {
-        let spot = room.resource_nodes[usize::from(node)];
+    for node in 0..u8::try_from(room.nodes().len()).expect("few") {
+        let spot = room.nodes()[usize::from(node)];
         stand_at(room, player, [spot.x + 0.5, spot.y]);
         kill_all(room);
         room.answer(player, crate::asks::Asked::Gather { node });
-        for _ in 0..=crate::asks::GATHER_TICKS {
+        for _ in 0..crate::gather::MINE.least_ticks {
             kill_all(room);
             room.tick();
         }
+        room.answer(player, crate::asks::Asked::GatherDone { node, clean: false });
     }
 }
 
@@ -393,14 +394,14 @@ fn a_public_veins_nodes_return_as_a_patrols_so_one_who_gathered_them_after_a_rou
     let (week, plan, mut room) = zone_room(Deal::Vein, None, Route::Public);
     let first = diver(&mut room, week, &plan);
     run(&mut room, 1);
-    for node in 0..u8::try_from(room.resource_nodes.len()).expect("few") {
+    for node in 0..u8::try_from(room.nodes().len()).expect("few") {
         room.vein_gathered(first, node);
     }
     run(&mut room, 1);
     assert!(room.zone().is_some_and(|zone| zone.round.done_at.is_some()), "the round done");
     let late = diver(&mut room, week, &plan);
     gather_vein(&mut room, late);
-    assert!(room.players[&late].spent.len() == room.resource_nodes.len(), "every node gathered while it was done");
+    assert!(room.players[&late].spent.len() == room.nodes().len(), "every node gathered while it was done");
     run(&mut room, super::passage_deal::AGAIN_TICKS);
     assert!(room.zone().is_some_and(|zone| zone.round.done_at.is_none()), "begun again");
     room.set_minute(room.minute + crate::patrol::RETURN_MINUTES);
@@ -437,7 +438,7 @@ fn a_vein_counts_toward_the_bounties_of_those_its_cache_paid_once_a_dive_whoever
         room.players.get_mut(&id).expect("in").character.activity.today(day).bounties.insert(place, 0);
     }
     let count = |room: &Room, id: PlayerId| room.players[&id].character.activity.today.bounties[&place];
-    let nodes = u8::try_from(room.resource_nodes.len()).expect("few");
+    let nodes = u8::try_from(room.nodes().len()).expect("few");
     for node in 0..nodes {
         room.vein_gathered(if node < nodes / 2 { one } else { other }, node);
     }
@@ -687,7 +688,7 @@ fn a_company_member_away_as_the_deal_was_done_is_paid_for_their_part_as_they_com
     let (away, stays) =
         (diver_on(&mut room, week, &plan, Route::Company), diver_on(&mut room, week, &plan, Route::Company));
     assert!(room.own(away, "away") && room.own(stays, "stays"));
-    let nodes = u8::try_from(room.resource_nodes.len()).expect("few");
+    let nodes = u8::try_from(room.nodes().len()).expect("few");
     room.vein_gathered(away, 0);
     let character = room.players[&away].character.to_json();
     room.leave(away);

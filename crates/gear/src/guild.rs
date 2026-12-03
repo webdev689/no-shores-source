@@ -240,17 +240,6 @@ impl Character {
         }
     }
 
-    /// Whether a feat would count toward one of the week's guild bounties short of its target (`guild_saw`).
-    #[must_use]
-    pub fn guild_wants(&self, week: u64, feat: &Feat<'_>, together: bool) -> bool {
-        let counts = if self.guild.week == week { self.guild.counts } else { [0; SLOTS] };
-        bounties_of(week).into_iter().zip(counts).any(|(place, count)| {
-            numbers().bounties.get(place).is_some_and(|bounty| {
-                (together || !bounty.together) && count < bounty.target && bounty.objective.counts(feat)
-            })
-        })
-    }
-
     /// Claims a guild bounty the guild finished this week, once: a guild package, as a faction's is.
     ///
     /// # Errors

@@ -1,4 +1,6 @@
-use crate::{PlayerId, ResourceNode, Room, asks::Asked};
+use crate::gather::MaterialNode;
+use crate::gather::act_tests::work;
+use crate::{PlayerId, Room, asks::Asked};
 use combat::Action;
 use gear::objectives::{ELITE_RANK, GREY_TITHE, MINIBOSS_RANK};
 
@@ -48,15 +50,24 @@ fn a_node_gathered_and_a_dungeon_cleared_count_on_the_island_the_room_stands_on(
     let thursday = FRIDAY_NINE - 1_440;
     let mut room = Room::new(Vec::new(), (0.0, 0.0));
     room.set_minute(thursday);
-    room.furnish(None, vec![ResourceNode { x: 1.0, y: 0.0, z: 0.0, resource: 0 }]);
+    room.furnish(None, vec![MaterialNode::of_resource([1.0, 0.0, 0.0], 0)]);
     let gatherer = holding(&mut room, &[0]);
     room.answer(gatherer, Asked::Gather { node: 0 });
     assert_eq!(count(&room, gatherer, 0), Some(0), "not until it is gathered");
-    for _ in 0..=crate::asks::GATHER_TICKS {
-        room.tick();
+    assert_eq!(work(&mut room, gatherer, 0, false), 0);
+    assert_eq!(count(&room, gatherer, 0), Some(1), "whatever it gave");
+    // Worked again until it gives Brineglass, which the triumphs count as it comes.
+    let brineglass = |room: &Room| room.players[&gatherer].character.materials.resource(0);
+    for _ in 0..60 {
+        if brineglass(&room) > 0 {
+            break;
+        }
+        room.players.get_mut(&gatherer).expect("in").spent.clear();
+        assert_eq!(work(&mut room, gatherer, 0, false), 0);
     }
-    assert_eq!(count(&room, gatherer, 0), Some(1));
-    assert_eq!(gear::triumphs::progress_of(&room.players[&gatherer].character, "brineglass"), 1, "toward Saltwarden");
+    assert!(brineglass(&room) > 0, "a quarry of Saltmere's gives its Brineglass");
+    let triumph = gear::triumphs::progress_of(&room.players[&gatherer].character, "brineglass");
+    assert!(triumph >= 1, "toward Saltwarden");
     let brineglass = &gear::catalogue::catalogue().resources[0].id;
     let key = format!("material:resource:{brineglass}");
     assert!(room.players[&gatherer].character.collected.contains(&key), "in the Compendium as it is gathered");
@@ -73,24 +84,6 @@ fn a_node_gathered_and_a_dungeon_cleared_count_on_the_island_the_room_stands_on(
     assert_eq!(downs(delver), 1, "a Saltgrass Downs dungeon cleared, toward Saltwarden");
     room.set_island("glade");
     assert_eq!(room.island, None, "no island's continent");
-}
-
-#[test]
-fn a_full_stock_is_gathered_while_a_bounty_or_a_patrol_task_still_asks_for_it() {
-    // Thursday 09:00: place 0 is Gather 6.
-    let mut room = Room::new(Vec::new(), (0.0, 0.0));
-    room.set_minute(FRIDAY_NINE - 1_440);
-    let [asked, tasked, idle] = [holding(&mut room, &[0]), holding(&mut room, &[]), holding(&mut room, &[])];
-    room.players.get_mut(&tasked).expect("in").patrol.task = Some((2, 0));
-    let most = gear::character::STOCK_MOST;
-    for player in [asked, tasked, idle] {
-        room.players.get_mut(&player).expect("in").character.materials.add(gear::character::Stuff::Resource(0), most);
-    }
-    assert!(room.full_of(asked).is_empty(), "the bounty asks");
-    assert!(room.full_of(tasked).is_empty(), "the patrol task asks");
-    assert_eq!(room.full_of(idle), [0], "nothing asks");
-    room.players.get_mut(&asked).expect("in").character.activity.today.bounties.insert(0, 6);
-    assert_eq!(room.full_of(asked), [0], "the bounty done");
 }
 
 #[test]

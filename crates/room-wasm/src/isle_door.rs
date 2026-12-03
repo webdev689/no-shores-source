@@ -63,7 +63,6 @@ pub fn plan_json(seed: u64, climate: &str) -> String {
             "guards": sites.guards,
             "camp": sites.camp,
             "wrecks": wrecks,
-            "nodes": sites.nodes,
             "ring": plan.ring,
             "placements": placements,
             "blocks": blocks,

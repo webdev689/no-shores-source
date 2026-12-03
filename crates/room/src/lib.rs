@@ -44,6 +44,7 @@ pub mod flotsam;
 mod foes;
 pub mod friendlies;
 mod garrison;
+pub mod gather;
 mod grants;
 mod guild_book;
 mod guild_room;
@@ -94,7 +95,7 @@ pub mod winds;
 
 pub use arrivals::{ArrivalSeen, Bringer, FoeArrival};
 pub use arts::{Cast, Casting};
-pub use asks::{Asked, Grant, ResourceNode};
+pub use asks::{Asked, Grant};
 pub use companions::Companion;
 pub use drops::{AMMO_REST_TICKS, DROP_TICKS, Drop, Dropped, POURED_REST_TICKS, VESTIGE_REST_TICKS};
 pub use entrances::Entrance;
@@ -135,7 +136,7 @@ pub use reach::{Section, Standing};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 /// A player as the room last stepped them: their fighter, where it stands with the room's section, what their figure
-/// showed with it, and the number of their last input it took.
+/// showed with it, the number of their last input it took, and the life skill whose act they work, if any (`gather/`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Seen {
     pub player: PlayerId,
@@ -143,6 +144,7 @@ pub struct Seen {
     pub standing: Standing,
     pub shown: Shown,
     pub acknowledged: u32,
+    pub work: Option<gear::skills::Skill>,
 }
 
 /// One shared space: its floor and course, where players stand, its section if it is a node's, its clock in ticks, its
@@ -221,10 +223,10 @@ pub struct Room {
     /// Every fighter after each of the last ticks, to judge a player's blows as the player saw them.
     past: VecDeque<(u64, Vec<(FighterId, Fighter)>)>,
     /// A social space's counters, each serving its asks within reach (none for a room that is not one); the Test
-    /// Ground's stall, which serves them all within reach; its resource nodes; and the Vestiges lying for its players.
+    /// Ground's stall, which serves them all within reach; its nodes; and the Vestiges lying for its players.
     pub counters: Option<Vec<asks::Counter>>,
     pub(crate) stall: Option<[f64; 2]>,
-    pub(crate) resource_nodes: Vec<ResourceNode>,
+    pub(crate) gather: gather::Nodes,
     /// A patrol's foes' sites, each with whether its group has stood there yet (`stands.rs`).
     pub(crate) foe_sites: Vec<garrison::Site>,
     /// Since when no player has come near each half-fallen patrol group, by its first foe as it stood (`stands.rs`).
@@ -352,7 +354,7 @@ impl Room {
             past: VecDeque::new(),
             counters: None,
             stall: None,
-            resource_nodes: Vec::new(),
+            gather: gather::Nodes::default(),
             foe_sites: Vec::new(),
             unvisited: BTreeMap::new(),
             drops: Vec::new(),
@@ -585,8 +587,6 @@ mod measure_tests;
 mod node_tests;
 #[cfg(test)]
 mod pace_tests;
-#[cfg(test)]
-mod patrol_tests;
 #[cfg(test)]
 mod perks_tests;
 #[cfg(test)]

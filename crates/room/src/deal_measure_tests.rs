@@ -54,7 +54,7 @@ fn objective(room: &Room, me: [f64; 2]) -> Option<([f64; 2], Option<Use>)> {
             .map(|piece| ([piece.at[0], piece.at[1]], Some(Use::Open))),
         Deal::Vein => {
             let away = |at: [f64; 2]| libm::hypot(at[0] - me[0], at[1] - me[1]);
-            let left = (0..).zip(&room.resource_nodes).filter(|(nth, _)| !round.gathered.contains(nth));
+            let left = (0..).zip(room.nodes()).filter(|(nth, _)| !round.gathered.contains(nth));
             let nearest = left.min_by(|one, two| away([one.1.x, one.1.y]).total_cmp(&away([two.1.x, two.1.y])));
             nearest.map(|(nth, node)| ([node.x, node.y], Some(Use::Gather(nth))))
         }
@@ -83,7 +83,15 @@ fn play_one(room: &mut Room, walker: &mut Walker) {
         (Some(_), false) => *apart < NEAR_M,
     });
     match (fight, goal) {
-        _ if holding => walker.steer(room, here, f64::MAX, false),
+        _ if holding => {
+            // An act is said done, rough, as soon as its least time is past.
+            let act = room.players.get(&player).and_then(|found| found.gathering);
+            let least = act.and_then(|act| crate::gather::least_ticks(act.skill).map(|least| (act, least)));
+            if let Some((act, _)) = least.filter(|(act, least)| room.clock >= act.since + least) {
+                room.answer(player, crate::asks::Asked::GatherDone { node: act.node, clean: false });
+            }
+            walker.steer(room, here, f64::MAX, false);
+        }
         (Some((_, foe)), _) => {
             let there = [foe.fighter.body.x, foe.fighter.body.y, foe.fighter.body.z];
             walker.steer(room, there, REACH_M, true);

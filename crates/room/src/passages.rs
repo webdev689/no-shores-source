@@ -242,9 +242,8 @@ impl Room {
             let found = resources.iter().position(|resource| resource.continent == island);
             let resource = found.and_then(|at| u8::try_from(at).ok()).unwrap_or(0);
             let nodes = plan.pieces.iter().filter(|piece| matches!(piece.kind, PieceKind::Node(_)));
-            room.resource_nodes = nodes
-                .map(|piece| crate::ResourceNode { x: piece.at[0], y: piece.at[1], z: piece.at[2], resource })
-                .collect();
+            let veins = nodes.map(|piece| crate::gather::MaterialNode::vein(piece.at, resource));
+            room.gather = crate::gather::Nodes::of(veins.collect());
             // Its nodes return as a patrol's (`keep_patrol`), so one who gathered them can gather a later round.
             room.patrol = true;
         }

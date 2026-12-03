@@ -21,16 +21,6 @@ impl Room {
         self.guild_saw(player, feat);
         self.patrol_saw(player, feat);
     }
-
-    /// Whether a feat would count toward anything `saw` counts it toward: a bounty, a guild bounty or a patrol task.
-    pub(crate) fn wants(&self, player: PlayerId, feat: &Feat<'_>) -> bool {
-        let Some(found) = self.players.get(&player) else { return false };
-        let present: Vec<PlayerId> = self.players.keys().copied().collect();
-        let patrol = found.patrol.task.and_then(|(task, _)| crate::patrol_tasks::TASKS.get(usize::from(task)));
-        found.character.wants(feat, self.day())
-            || self.guilds.wants(player, &found.character, self.guild_week(), feat, &present)
-            || patrol.is_some_and(|(objective, _)| objective.counts(feat))
-    }
 }
 
 #[cfg(test)]

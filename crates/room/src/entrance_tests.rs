@@ -40,7 +40,7 @@ fn patrol(floor: Floor) -> Room {
 
 /// Every distance an entrance keeps, and its door facing the ring's middle.
 fn keeps_its_distances(room: &Room) {
-    let spots: Vec<[f64; 2]> = room.resource_nodes.iter().map(|node| [node.x, node.y]).collect();
+    let spots: Vec<[f64; 2]> = room.nodes().iter().map(|node| [node.x, node.y]).collect();
     for (number, entrance) in room.entrances()[..dungeon::PER_PATROL].iter().enumerate() {
         let at = [entrance.at[0], entrance.at[1]];
         assert!(reach::inside(&ring(), at[0], at[1]) && distance_to_ring(&ring(), at[0], at[1]) >= 60.0, "{at:?}");

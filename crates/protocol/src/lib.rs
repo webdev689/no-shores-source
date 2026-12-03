@@ -460,6 +460,12 @@ pub fn standing_parts(standing: Standing) -> (u8, u32) {
     }
 }
 
+/// The life skill whose act a player works as the snapshot carries it: 0 none, else the skill's number and one.
+#[must_use]
+pub fn work_of(work: Option<gear::skills::Skill>) -> u8 {
+    work.map_or(0, |skill| skill as u8 + 1)
+}
+
 /// A standing from its number and ticks; a number the messages do not give reads as inside.
 #[must_use]
 pub fn standing_of(kind: u8, ticks: u32) -> Standing {

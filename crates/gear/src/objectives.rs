@@ -48,12 +48,13 @@ pub enum Deed {
 }
 
 /// What a room saw happen: a foe felled, by each player who shares its kill, by its faction, rank and island (a
-/// continent's id; none where the room knows none); a resource node gathered, by its resource's place in the
-/// catalogue; a ship sunk or taken, by her water and rank; a dungeon cleared, by its island and tier.
+/// continent's id; none where the room knows none); a node gathered, by the island resource it gave (its place in the
+/// catalogue; none for the ship's Timber, Canvas or Iron); a ship sunk or taken, by her water and rank; a dungeon
+/// cleared, by its island and tier.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Feat<'a> {
     Felled { faction: u8, rank: u8, island: Option<&'a str> },
-    Gathered { resource: u8 },
+    Gathered { resource: Option<u8> },
     Sunk { water: Option<&'a str>, rank: u8 },
     Cleared { island: Option<&'a str>, tier: Difficulty },
     Passage(Deed),
@@ -76,7 +77,7 @@ impl Objective {
                     && same_place(island.as_ref(), on)
             }
             (Objective::Gather { resource }, Feat::Gathered { resource: gathered }) => {
-                resource.is_none_or(|resource| resource == gathered)
+                resource.is_none_or(|resource| gathered == Some(resource))
             }
             (Objective::Sink { water, rank }, Feat::Sunk { water: sunk_in, rank: of }) => {
                 rank.is_none_or(|rank| of >= rank) && same_place(water.as_ref(), sunk_in)
@@ -105,12 +106,6 @@ impl Character {
             }
         }
         !counted.is_empty()
-    }
-
-    /// Whether a feat would count toward a bounty held today (`saw`).
-    #[must_use]
-    pub fn wants(&self, feat: &Feat<'_>, day: u64) -> bool {
-        !self.counted(feat, day).is_empty()
     }
 
     /// The bounties held today a feat counts toward, short of their targets: each a faction's or the town's, and its

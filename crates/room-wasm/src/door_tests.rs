@@ -425,8 +425,9 @@ fn a_patrol_on_overlooks_island_stands_its_foes_at_the_voyages_seas_and_sends_it
     }
     let sent = gear(player);
     let nodes: Vec<f64> = messages::root_as_from_room(&sent).unwrap().gear().unwrap().nodes().unwrap().iter().collect();
-    assert_eq!(nodes.len(), 12 * 4, "every one of its twelve places, four numbers each");
-    assert!(nodes.chunks(4).all(|node| node[3] == 0.0), "Brineglass, the island's own");
+    assert_eq!(nodes.len(), 12 * 6, "every one of its twelve places, six numbers each");
+    let quarried = |node: &[f64]| node[3] == 0.0 && node[4] == 1.0 && node[5] == -1.0;
+    assert!(nodes.chunks(6).all(quarried), "piles of Brineglass, the island's own, quarried");
     let gear = messages::root_as_from_room(&sent).unwrap().gear().unwrap();
     assert_eq!(gear.chests().unwrap().len(), 2 * 6, "a chest for each five places, six numbers each");
     assert_eq!(

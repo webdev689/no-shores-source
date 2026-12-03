@@ -259,7 +259,7 @@ fn feat_for(objective: &Objective) -> Feat<'static> {
         Objective::Fell { faction, rank, .. } => {
             Feat::Felled { faction: faction.unwrap_or(1), rank: rank.unwrap_or(1), island: Some("continent-1") }
         }
-        Objective::Gather { .. } => Feat::Gathered { resource: 0 },
+        Objective::Gather { .. } => Feat::Gathered { resource: Some(0) },
         Objective::Sink { rank, .. } => Feat::Sunk { water: None, rank: rank.unwrap_or(1) },
         Objective::Clear { .. } => Feat::Cleared { island: None, tier: Difficulty::Normal },
         Objective::Passage(_) => unreachable!("no faction posts a passage's bounty"),
