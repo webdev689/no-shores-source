@@ -91,6 +91,14 @@ gate, then the Downs' removal):
 > I want you to build the girst iteration of this zone extremely detailed and precise. Go all out and treat this like
 > your baby. Come back only when this is 100% completed"
 
+Seeing the first pictures of Underbough:
+
+> "Can we blend the pathways like we do in patrol?"
+
+Asked whether its flagstone lanes stay stone with trodden earth along their sides fraying into the grass, its earth
+paths and yards painted on the ground as the patrol's are and the square's rim treated as the lanes; are drawn into
+the ground as cobbles; or become trodden earth throughout, the owner chose the first: "Stone, worn verges".
+
 ## What it settles
 
 - **The content, as the owner wants to see it**:
@@ -111,6 +119,9 @@ gate, then the Downs' removal):
 - **Its keepers are the Mage, the vault and the mailbox**, and no other vendor.
 - **Its pathway stays shut until the forest exists.**
 - **Claude lays out Underbough's streets and buildings**; the owner judges them from pictures.
+- **Underbough's ways blend into the ground as the patrol's paths do.** Its flagstone lanes stay stone, trodden earth
+  along their sides fraying into the grass; its earth paths and yards are painted on the ground, their edges soft and
+  wandering; the square's rim is treated as the lanes.
 - **Each part is developed in full, one by one.**
 - **The Breach's gate stands in Underbough**, off to the side in an area of its own, set into a cliffside.
 - **Claude builds the first iteration of Underbough** in full, as detailed and precise as it can be, before coming
