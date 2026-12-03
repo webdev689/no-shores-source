@@ -3,6 +3,8 @@
 // each step of its turn, so the dungeon's mesh is never written again.
 import type { ForgedModel, MeshBuilder } from '../models/model.ts';
 import { meshBuilder } from '../models/model.ts';
+import type { Cc0 } from './dungeonCc0.ts';
+import { cc0Relic, cc0Wheels } from './dungeonCc0Rooms.ts';
 import type { DungeonLayout, StyleKey } from './dungeonLayout.ts';
 import type { RelicLayout } from './dungeonPieces.ts';
 import {
@@ -47,16 +49,19 @@ export function relicStep(time: number): number {
 }
 
 /** Every relic as it stands turned to `step` of its turn, over its plinth at its own height in the whole layout (its
- *  own buffer, drawn again each step); null in a dungeon that holds none. */
-export function relicsMesh(layout: DungeonLayout, step: number): ForgedModel | null {
+ *  own buffer, drawn again each step), a CC0 pick where `cc0`, their pack, has come and the mines' waterfalls' mill
+ *  wheels turning with them; null in a dungeon that holds none. */
+export function relicsMesh(layout: DungeonLayout, step: number, cc0: Cc0 | null = null): ForgedModel | null {
   const relics = layout.relics ?? [];
-  if (relics.length === 0) return null;
   const mesh = meshBuilder();
+  const wheels = cc0Wheels(mesh, layout, step / RELIC_TURN.steps, cc0);
+  if (relics.length === 0 && !wheels) return null;
   const turn = (step / RELIC_TURN.steps) * Math.PI * 2;
   const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
   for (const relic of relics) {
     const { style, trim, wall } = wornBy(layout, relic.room);
     const origin = relic.at;
+    if (cc0Relic(mesh, cc0, style, origin, turn, { set: trim[0], wall: wall[1] })) continue;
     const plan: Axes = { origin, a: [cos, sin, 0], b: [-sin, cos, 0], c: [0, 0, 1] };
     const front: Axes = { origin, a: [cos, sin, 0], b: [0, 0, 1], c: [-sin, cos, 0] };
     RELICS[style]({

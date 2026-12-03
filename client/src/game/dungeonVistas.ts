@@ -5,7 +5,7 @@
 import type { MeshBuilder } from '../models/model.ts';
 import { type Bed, fixtureMesh } from './dungeonFixtures.ts';
 import { type Look, type Measured } from './dungeonGrandeur.ts';
-import { type DungeonLayout, FIXTURE } from './dungeonLayout.ts';
+import { type Box, type DungeonLayout, FIXTURE } from './dungeonLayout.ts';
 import type { SpaceSights, VistaLaid } from './dungeonPieces.ts';
 import { COLOUR } from './dungeonMesh.ts';
 import { block, facet, framed, lathe, outFace, type Point, type Rect, seeded, taper } from './dungeonShapes.ts';
@@ -23,7 +23,14 @@ const DOORWAY = { wide: 1.2, tall: 2.2 };
 /** The glows' kinds a vista lays: a lit window's, and the shore's crystals' and fungus's (`GLOW_KINDS`). */
 const WINDOW_GLOW = 14;
 
-/** A Chasm's vista on its floor. */
+/** What a lake's shore wears of the owner's CC0 picks (`dungeonCc0Sights.ts`): each lays a rock or crystals into a
+ *  box, true where it did. */
+export interface ShoreWorn {
+  readonly rock: (box: Box) => boolean;
+  readonly crystals: (box: Box) => boolean;
+}
+
+/** A Chasm's vista on its floor, its shore's rocks and crystals as `worn` lays them where it does. */
 export function vistaMesh(
   mesh: MeshBuilder,
   look: Look,
@@ -31,6 +38,7 @@ export function vistaMesh(
   measured: Measured,
   layout: DungeonLayout,
   piers: SpaceSights['piers'],
+  worn: ShoreWorn | null = null,
 ): void {
   const inside = (glow: readonly number[]) =>
     glow[0]! > measured.interior[0] &&
@@ -39,7 +47,7 @@ export function vistaMesh(
     glow[1]! < measured.interior[3] &&
     Math.abs(glow[2]! - measured.floor) < 2;
   const glows = layout.glows.filter(inside);
-  if (vista.kind === 'lake') return lake(mesh, look, vista.level, vista.shore, measured, glows, piers);
+  if (vista.kind === 'lake') return lake(mesh, look, vista.level, vista.shore, measured, glows, piers, worn);
   const windows = layout.glows.filter(
     (glow) =>
       glow[3] === WINDOW_GLOW &&
@@ -61,6 +69,7 @@ function lake(
   { interior, floor }: Measured,
   glows: readonly (readonly number[])[],
   piers: SpaceSights['piers'],
+  worn: ShoreWorn | null,
 ): void {
   const [west, north, east, south] = interior;
   const top = level + SHORE.over;
@@ -110,7 +119,8 @@ function lake(
       [west + out, south - past],
     ][wall]!;
     if (!clear(x!, y!, size)) continue;
-    boulder(mesh, look, [x!, y!, top], size, along);
+    const rockBox: Box = [x! - size, y! - size, x! + size, y! + size, top - 0.1, top + size * 1.1];
+    if (!worn?.rock(rockBox)) boulder(mesh, look, [x!, y!, top], size, along);
   }
   for (const glow of glows) {
     const kind = glow[3] === FIXTURE.fungus ? FIXTURE.fungus : glow[3] === FIXTURE.crystals ? FIXTURE.crystals : -1;
@@ -128,6 +138,8 @@ function lake(
       box: [x - 0.7, y - 0.7, x + 0.7, y + 0.7, 0, kind === FIXTURE.fungus ? 0.6 : 1.1],
       out: [out[0]!, out[1]!],
     };
+    const [minX, minY, maxX, maxY, bottom, high] = bed.box;
+    if (kind === FIXTURE.crystals && worn?.crystals([minX, minY, maxX, maxY, top + bottom, top + high])) continue;
     fixtureMesh(raised(mesh, top), [x, y, 0.6, kind], bed);
   }
 }

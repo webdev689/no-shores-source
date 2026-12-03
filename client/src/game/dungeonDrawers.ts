@@ -11,7 +11,7 @@ import { ENTRANCE_MODELS, type Entrance } from './entrances.ts';
 import { EntranceView } from './entranceView.ts';
 import { type DungeonLayout, standWallBlocks } from './dungeonLayout.ts';
 import { passagePieceLights, passagePiecesLaid, stylePacks } from './dungeonDressing.ts';
-import { loadStylePack, type ModulePack, PASSAGE_PACK } from './dungeonModules.ts';
+import { CC0_PACK, loadStylePack, type ModulePack, PASSAGE_PACK } from './dungeonModules.ts';
 import type { PassagePlan } from '../rules/passageRules.ts';
 import type { PieceState } from './passages/passagePieces.ts';
 import type { Climate } from '../textures/climate.ts';
@@ -143,13 +143,18 @@ export class DungeonDrawers {
     pieces?: PiecesNow,
   ): Promise<void> {
     const passages = pieces ? loadStylePack(PASSAGE_PACK) : Promise.resolve(null);
-    const [packs, loaded, pack] = await Promise.all([stylePacks(layout), this.assets, passages]);
+    const [packs, loaded, pack, cc0] = await Promise.all([
+      stylePacks(layout),
+      this.assets,
+      passages,
+      loadStylePack(CC0_PACK),
+    ]);
     const props = loaded?.tables.props ?? this.props ?? {};
     const look = entrance && props[ENTRANCE_MODELS[entrance.model] ?? -1]?.doorLook;
     const climate = this.climateOf(patrol);
     this.passage = pieces && pack ? { now: pieces, pack, layout, climate: climate.climate } : null;
     const first = this.piecesLaid();
-    this.view.set(layout, climate, look ? [look[0], look[1]] : PLAIN_DOOR, props, packs, first?.lay);
+    this.view.set(layout, climate, look ? [look[0], look[1]] : PLAIN_DOOR, props, packs, first?.lay, cc0);
   }
 
   /** The passage zone's pieces from their pack as they stand now, the lights they burn, and what they stand as; null
