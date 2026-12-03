@@ -14,6 +14,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #277 The game's copy on GitHub Pages starts again at webdev689.github.io: the bucket answers it and a sign-in comes
   back to it
 - #292 Hand-off: #285 merged and deployed
+- #364 Main goes green: Windows and Linux release without the Mac, and a foe on another floor holds no one back
 - Draft #93 The toolkit's first review: workers start on a free disk and a tested claude-mem; pictures never share a
   port or a dev server
 - Draft #114 The gear message carries the pledge once
