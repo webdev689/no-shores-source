@@ -15,9 +15,7 @@ status: in force
 
 - A merge into `main` releases the [[Desktop App]] once the same commit has passed the check, when what its installers
   are built from changed since the last release; a merge of the game alone releases nothing, as the app plays the game
-  the site serves. Run by hand from `main`, it releases all the same. Replaced in part by
-  [[A Merge Releases the Desktop App for Windows and Linux Without Waiting for the Mac]]: a merge releases Windows and
-  Linux, and the Mac waits for a Mac build.
+  the site serves. Run by hand from `main`, it releases all the same.
 - The owner's yes to the merge covers the release, as it covers the site, the rooms and the bot
   ([[Ask Before Deploying]]).
 

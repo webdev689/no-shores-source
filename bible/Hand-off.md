@@ -14,7 +14,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #277 The game's copy on GitHub Pages starts again at webdev689.github.io: the bucket answers it and a sign-in comes
   back to it
 - #292 Hand-off: #285 merged and deployed
-- #364 Main goes green: Windows and Linux release without the Mac, and a foe on another floor holds no one back
+- #364 A foe on another floor holds no one back: the nightly's dungeon sweep passes again
 - Draft #93 The toolkit's first review: workers start on a free disk and a tested claude-mem; pictures never share a
   port or a dev server
 - Draft #114 The gear message carries the pledge once
@@ -31,10 +31,9 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 ## Built
 
 All on `main` and deployed: a merge deploys the page, the site, the rooms and the bot, updates the Reddit app, and
-releases the desktop app for Windows and Linux when its code changed; the Mac's is run by hand
-([[The Rooms Deploy When Their Code Changes]], [[The Discord Bot Deploys on Each Merge]],
-[[The Reddit App Updates on Each Merge]], [[The Desktop App Releases With Each Merge That Changes It]],
-[[A Merge Releases the Desktop App for Windows and Linux Without Waiting for the Mac]]).
+releases the desktop app when its code changed ([[The Rooms Deploy When Their Code Changes]],
+[[The Discord Bot Deploys on Each Merge]], [[The Reddit App Updates on Each Merge]],
+[[The Desktop App Releases With Each Merge That Changes It]]).
 
 - **The scaffold**: the client on WebGPU, the Rust repo checks, CI, this vault, the [[Pick List]] and [[Decisions]],
   the [[Toolkit]]; the [[World Map]] with the owner's nine continents, and the [[World Editor]].
