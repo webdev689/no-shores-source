@@ -38,4 +38,5 @@ export const HINTS: Readonly<Partial<Record<View | 'item', readonly Hint[]>>> = 
 export const SHELF_HINTS: Readonly<Record<string, readonly Hint[]>> = {
   consumables: [['Hover', 'What it does']],
   materials: [['Hover', 'Where it is from']],
+  skills: [['Hover', 'What it gives']],
 };

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ARTS } from './artsCards.ts';
 import { DROPPED, type GearItem, type GearShip, type GearState, gearOf } from '../network/gearMessages.ts';
+import { standing } from '../network/gearForTests.ts';
 import { gainsOf, lootNotices } from './gains.ts';
 import { TRIUMPHS } from '../plus/titles.ts';
 import * as flatbuffers from 'flatbuffers';
@@ -208,6 +209,32 @@ test('XP, reputation and an Art’s progress are short lines; a level, a fragmen
     ['Timber', 2, false],
     ['Ship XP', 30, true],
   ]);
+});
+
+test('a life skill’s XP is a line; a level gained is a row, with its rank’s word where the rank changed', () => {
+  const skilled = (skillXp: number[]) => state({ standing: standing({ skillXp }) });
+  const gained = (before: number[], after: number[]) =>
+    gainsOf(skilled(before), skilled(after)).map((gain) => [gain.name, gain.count, gain.compact, gain.word]);
+  assert.deepEqual(
+    gained([11_600, 0, 0, 0], [11_645, 0, 0, 0]),
+    [['Forestry XP', 45, true, 'Forestry XP']],
+    '"+45 Forestry XP", short of the next level',
+  );
+  assert.deepEqual(gained([12_200, 0, 0, 0], [12_260, 0, 0, 0]), [
+    ['Forestry XP', 60, true, 'Forestry XP'],
+    ['Forestry 35', 1, false, null],
+  ]);
+  // 25, 50, 75 and 100 begin Apprentice, Journeyman, Expert and Master.
+  const levels = (before: number[], after: number[]) =>
+    gained(before, after).flatMap(([name, , compact]) => (compact ? [] : [name]));
+  assert.deepEqual(levels([6_240, 24_990, 56_200, 99_990], [6_260, 25_010, 56_260, 100_000]), [
+    'Forestry 25 · Apprentice',
+    'Quarrying 50 · Journeyman',
+    'Gathering 75 · Expert',
+    'Fishing 100 · Master',
+  ]);
+  assert.deepEqual(levels([24_000, 0, 0, 0], [26_100, 0, 0, 0]), ['Forestry 51 · Journeyman'], 'past a rank at once');
+  assert.deepEqual(levels([0, 0, 0, 100_000], [0, 0, 0, 100_000]), [], 'nothing grown, nothing told');
 });
 
 test('a ship handed over or bought and a ship’s dress bought are gains; a ship sailed again is not', () => {

@@ -88,6 +88,12 @@
     },
     {
       "module": "/src/game/atlasShots.ts",
+      "build": "skills",
+      "size": [390, 844],
+      "out": "target/atlas/U_skills.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
       "build": "journal",
       "size": [390, 844],
       "out": "target/atlas/U_journal.png"
@@ -427,6 +433,12 @@
       "build": "inventory",
       "size": [844, 390],
       "out": "target/atlas/S_inventory.png"
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "skills",
+      "size": [844, 390],
+      "out": "target/atlas/S_skills.png"
     },
     {
       "module": "/src/game/atlasShots.ts",
@@ -782,6 +794,13 @@
       "build": "inventory",
       "size": [360, 640],
       "out": "target/atlas/u_inventory.png",
+      "scale": 1
+    },
+    {
+      "module": "/src/game/atlasShots.ts",
+      "build": "skills",
+      "size": [360, 640],
+      "out": "target/atlas/u_skills.png",
       "scale": 1
     },
     {
