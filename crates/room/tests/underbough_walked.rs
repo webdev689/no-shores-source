@@ -1,8 +1,8 @@
 //! Underbough as continent 1's layouts settle it and the bake cuts its node, walked by the movement rules over its
 //! settled ground and boxes: from each arrival along its townsfolk's ways to the Mage's, the vault's and the mail's
 //! counters, the ones its file serves, and up Gate Lane to the Breach's gate, which its file seats; down Pathway Lane
-//! into the shut gate, which no body walks past, and past which lies outside its section; and every built thing
-//! standing on the ground as it settled, none floating, none sunk.
+//! through the open gate and down the ride to its end, all in its section, and past the end outside it; and every
+//! built thing standing on the ground as it settled, none floating, none sunk.
 
 use movement::{Block, Blocks, Body, Controls, Mode, TICK_SECONDS, step_body};
 use room::{Floor, standing_on};
@@ -15,6 +15,9 @@ const THERE_M: f64 = 1.2;
 /// The Pathway Gate's line east of the oak, and Pathway Lane's middle there south of it (`city::explore_hub::gate`).
 const GATE_X: f64 = 150.0;
 const GATE_Y: f64 = 12.0;
+/// How far east of the oak the section's arm holds the ride, and how far either side of its middle
+/// (`city::explore_hub::underbough::RIDE_SECTION_M`).
+const RIDE_SECTION_M: [f64; 2] = [2150.0, 40.0];
 
 struct Town {
     layout: layout::Layout,
@@ -158,51 +161,49 @@ fn from_each_arrival_a_body_walks_the_ways_to_each_keepers_counter() {
 }
 
 #[test]
-fn a_body_walking_east_down_pathway_lane_is_stopped_at_the_shut_gate_and_never_gets_past_it() {
+fn a_body_runs_east_down_pathway_lane_through_the_open_gate_and_down_the_ride_to_its_end_never_leaving_the_section() {
     let town = town();
-    let oak = town.oak();
-    let gate = oak[0] + GATE_X;
-    // Down the lane's middle, through either leaf, along the palisade either side, and on the banks' feet past it.
-    for across in [-14.0, -12.0, -8.0, -4.0, -1.2, 0.0, 1.2, 4.0, 8.0, 12.0, 14.0] {
-        let from = [gate - 25.0, oak[1] + GATE_Y + across];
+    let (oak, ring) = (town.oak(), &town.node.ring);
+    let (gate, lane) = (oak[0] + GATE_X, oak[1] + GATE_Y);
+    let end = oak[0] + RIDE_SECTION_M[0];
+    // Down the lane's middle and either side of it, under the arch between the open doors, and on to the ride's end.
+    for across in [-2.0, 0.0, 2.0] {
+        let from = [gate - 25.0, lane + across];
         let mut body = standing_on(&town.floor, &town.blocks, from[0], from[1]);
-        let mut stopped = f64::NEG_INFINITY;
-        for tick in 0..(60.0 / TICK_SECONDS) as u32 {
-            // Pressed on east, and again and again jumping and climbing: never through, over or round the gate.
-            let controls = Controls {
-                forward: 1.0,
-                yaw: std::f64::consts::FRAC_PI_2,
-                jump: tick % 90 == 0,
-                ..Controls::default()
-            };
+        let controls = Controls { forward: 1.0, yaw: std::f64::consts::FRAC_PI_2, run: true, ..Controls::default() };
+        for _ in 0..(320.0 / TICK_SECONDS) as u32 {
             body = step_body(&body, &controls, &town.blocks, &town.floor, TICK_SECONDS);
             assert!(
-                body.x < gate,
-                "a body {across} m off the lane's middle gets past the gate, to {:.2} {:?}",
-                body.x,
+                matches!(body.mode, Mode::Ground | Mode::Air),
+                "a body {across} m off the lane's middle is stopped, {:.1} m past the gate {:?}",
+                body.x - gate,
                 body.mode
             );
-            stopped = stopped.max(body.x);
+            assert!(reach::inside(ring, body.x, body.y), "a body on the ride leaves the section at {:.1}", body.x);
+            if body.x > end - 20.0 {
+                break;
+            }
         }
-        assert!(stopped > gate - 3.0, "a body {across} m off the lane's middle is stopped short, at {stopped:.2}");
+        assert!(body.x > end - 20.0, "a body {across} m off the lane's middle runs only to {:.1}", body.x - oak[0]);
     }
 }
 
 #[test]
-fn past_the_shut_gate_and_its_palisade_is_outside_underboughs_section_so_a_body_climbing_over_is_warned_back() {
+fn the_ride_lies_in_underboughs_section_to_its_end_and_past_its_end_or_off_its_sides_is_outside() {
     let town = town();
     let (oak, ring) = (town.oak(), &town.node.ring);
-    let gate = oak[0] + GATE_X;
-    // Every wall on the land is climbed, so the section's edge, not the stakes, keeps the path beyond shut.
-    for across in [-30.0, -18.0, 0.0, 18.0, 30.0] {
-        let y = oak[1] + GATE_Y + across;
-        assert!(reach::inside(ring, gate - 0.5, y), "{across} m along the palisade, its town side is in the section");
-        assert!(!reach::inside(ring, gate + 0.5, y), "{across} m along the palisade, its far side is not");
+    let lane = oak[1] + GATE_Y;
+    let [reach_m, half] = RIDE_SECTION_M;
+    for east in [GATE_X + 5.0, 500.0, 1200.0, reach_m - 10.0] {
+        assert!(reach::inside(ring, oak[0] + east, lane), "the ride {east} m east of the oak is in the section");
     }
-    for east in [10.0, 40.0, 85.0, 160.0] {
-        let at = [gate + east, oak[1] + GATE_Y + east / 10.0];
-        assert!(!reach::inside(ring, at[0], at[1]), "the path {east} m past the gate is outside the section");
+    // Past the drawn ring, the forest either side of the ride's arm and the ride past its end are outside it.
+    for east in [500.0, 1200.0] {
+        for across in [-(half + 5.0), half + 5.0] {
+            assert!(!reach::inside(ring, oak[0] + east, lane + across), "{east} m east, {across} m off: outside");
+        }
     }
+    assert!(!reach::inside(ring, oak[0] + reach_m + 10.0, lane), "past the ride's end is outside the section");
 }
 
 #[test]

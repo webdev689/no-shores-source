@@ -213,7 +213,11 @@ export function laidNodes<Node extends Placed>(drawn: readonly Node[], layouts: 
     const sum = laid.ring.reduce((total, point) => [total[0] + point[0], total[1] + point[1]] as const, [
       0, 0,
     ] as const);
-    const centre = [sum[0] / laid.ring.length, sum[1] / laid.ring.length] as const;
+    // An explore hub's middle is its town's: its section runs on along the ride out of it.
+    const frame = laid.hub?.bounds;
+    const centre = frame
+      ? ([(frame[0] + frame[2]) / 2, (frame[1] + frame[3]) / 2] as const)
+      : ([sum[0] / laid.ring.length, sum[1] / laid.ring.length] as const);
     const resources = laid.sites.flatMap(({ kind, node, holds }) =>
       kind === 'resource' && node ? [{ at: node, holds }] : [],
     );

@@ -1,5 +1,5 @@
 //! Underbough's townsfolk: the ways they walk round the oak, out along every lane to the arrival green, the stable,
-//! the workshop, the Bough, the Hall, the Well Green, the shut Pathway Gate and the Breach's, and the posts where they
+//! the workshop, the Bough, the Hall, the Well Green, the Pathway Gate and the Breach's, and the posts where they
 //! work, play or stay a while: a bard by the oak with listeners, smiths at the anvil, drinkers at the Bough's tables,
 //! sweepers on their rounds, carriers at the woodpile, the Post House and the stable, a stable hand, someone at the
 //! well, talkers in pairs, and walkers who stop to look at the oak, the anvil, the stable and both gates.
@@ -60,7 +60,7 @@ const POINTS: &[(&str, &str, f64, f64)] = &[
     ("gl-4", "", 105.71, -93.92),
     ("gl-5", "", 120.0, -105.65),
     ("sunken", "view:sunken-gate", 140.0, -110.5),
-    // Pathway Lane to the shut gate.
+    // Pathway Lane to the gate.
     ("pw-0", "", 29.6, 0.0),
     ("pw-1", "", 59.22, 4.78),
     ("pw-2", "", 92.0, 10.0),
@@ -156,7 +156,7 @@ const POSTS: &[(Task, f64, f64, f64, Keep, &str)] = &[
     (Task::Gesture, 8.8, 76.5, 270.0, Keep::Kept, "wg-e"),
     (Task::Gesture, -188.0, 5.0, 90.0, Keep::Kept, "gr"),
     (Task::Gesture, -186.4, 5.0, 270.0, Keep::Kept, "gr"),
-    // Walkers stopping to watch the smiths, to look into the stable and at the shut gate.
+    // Walkers stopping to watch the smiths, to look into the stable and out through the gate.
     (Task::Idle, -62.5, 9.2, 180.0, Keep::Visited, "anvil"),
     (Task::Idle, -147.4, 44.0, 180.0, Keep::Visited, "stable"),
     (Task::Idle, 146.3, 13.3, 90.0, Keep::Visited, "gate"),

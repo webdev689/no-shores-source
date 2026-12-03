@@ -264,7 +264,8 @@ The map on land speaks in icon glyphs, with little text, and a table on it says 
   pad's B) lowers it, and the view goes back as it was, the mouse looking round again ([[Game]], "The world goes on").
   The fight's crosshair, plates and compass, and a gate's offer, give way while it is up.
 - **The view** opens centred on the player, 400 m across (in a passage zone, the whole web), held to the land's sheet:
-  its ring and 40 m past it. A drag pans and the wheel zooms, to 8 px a metre at most. A click does nothing but in a
+  its ring and 40 m past it (an explore hub's, its town's drawn ring, not the ride its section runs out along). A drag
+  pans and the wheel zooms, to 8 px a metre at most. A click does nothing but in a
   patrol zone with landing zones: a click within 24 px of one picks it, as the arrow keys (the right stick on a pad)
   step through them, and the card at the map's foot offers "Fast travel to" its name; its press or Enter (A) lowers the
   map and fast travels there ([[Game]], "Landings"), the pick let go at once so a second press asks nothing, and Escape

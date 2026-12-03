@@ -63,9 +63,10 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
 
 ## Limits
 
-- No player reaches it yet: the Pathway Gate stays shut, and no room stands a tract, nor the fade between blocks with
-  the block's name and how deep the player has travelled, nor the way back by the way in to the block before or to
-  Underbough. What a player finds in the blocks is still to be talked through (Open Questions, "Explore").
+- No player reaches it yet: the ride past Underbough's Pathway Gate leads into no block ([[Explore Hubs]], "The
+  Pathway Gate and the ride"; where it should is an open question), and no room stands a tract, nor the fade between
+  blocks with the block's name and how deep the player has travelled, nor the way back by the way in to the block before
+  or to Underbough. What a player finds in the blocks is still to be talked through (Open Questions, "Explore").
 - The trail is not drawn worn into the ground; logs and other floor pieces stand nowhere, the kit's driftwood having no
   solid; the free models the owner may pick for its rocks, cliffs, floor pieces and set pieces are not yet chosen
   ([[Explore's Forest May Wear Free CC0 and CC-BY Models, Each the Owner's Pick, Credited]]).

@@ -99,6 +99,19 @@ Asked whether its flagstone lanes stay stone with trodden earth along their side
 paths and yards painted on the ground as the patrol's are and the square's rim treated as the lanes; are drawn into
 the ground as cobbles; or become trodden earth throughout, the owner chose the first: "Stone, worn verges".
 
+Seeing Underbough's shut Pathway Gate:
+
+> "Also the pathway that leads out of the city shouldnt be an interactable. It should be a large gate with its door
+> open that lets you walk through to the next area. Like visually you can see as far as the eye can see when you look
+> down the pathway"
+
+Asked what a player meets walking through while the wilderness past it is not built, the owner answered: "What the
+player sees isnt another zone. Its like an open pathway lined by forest on each side". Asked what the gate looks like,
+the owner chose "Stone gatehouse": a stone arch with a tower on each side, its iron-bound doors standing open, set in a
+stone wall across the lane. Asked what a player sees looking down the path, the owner chose "A straight forest ride":
+a long, straight path cut through the forest, trees walling it on either side, running on until it fades into the
+distance.
+
 ## What it settles
 
 - **The content, as the owner wants to see it**:
@@ -117,7 +130,9 @@ the ground as cobbles; or become trodden earth throughout, the owner chose the f
   with Overlook's.
 - **A player reaches Underbough from the island's region panel**, by an Explore tile.
 - **Its keepers are the Mage, the vault and the mailbox**, and no other vendor.
-- **Its pathway stays shut until the forest exists.**
+- **Its pathway stands open, and nothing there is pressed.** A stone gatehouse, its doors standing open, that a
+  player walks through; past it no other zone, but a straight ride through the forest, trees walling it on either
+  side, running on until it fades into the distance.
 - **Claude lays out Underbough's streets and buildings**; the owner judges them from pictures.
 - **Underbough's ways blend into the ground as the patrol's paths do.** Its flagstone lanes stay stone, trodden earth
   along their sides fraying into the grass; its earth paths and yards are painted on the ground, their edges soft and

@@ -2,12 +2,13 @@
 //! run through its square. From the arrival green in the west, West Lane runs east between its houses to Oak Square,
 //! where the Mage's stall and the vault's stand with the Hall, the Bough inn with its tables out, and the Post House
 //! with the mail counter before it: its only keepers. Gate Lane leaves the square north-east to the Breach's gate, the
-//! Sunken Gate, in a hollow of its own whose cliff stands into the bank; Pathway Lane runs east to the Pathway Gate
-//! (shut), and an alley runs south to the Well Green and its cottages. The horse has its stable beside the green. Laid
-//! in the oak's frame: metres east and south of it.
+//! Sunken Gate, in a hollow of its own whose cliff stands into the bank; Pathway Lane runs east to the Pathway Gate,
+//! standing open onto a ride through the forest, and an alley runs south to the Well Green and its cottages. The horse
+//! has its stable beside the green. Laid in the oak's frame: metres east and south of it.
 
+use super::gate::{GATE_X, GATE_Y};
 use super::houses::{House, house, share_of};
-use super::{ExploreHub, moved, polar, ring_bounds, yards};
+use super::{ExploreHub, moved, polar, ring_bounds, with_arm, yards};
 use crate::hub::plants::{Growth, Plant, plants};
 use crate::hub::{Laid, stand_at};
 use crate::landmarks::turn_toward;
@@ -20,9 +21,9 @@ use town::grown::{Way, WayKind};
 
 /// The dell's floors, `[x1, y1, x2, y2, half]`: the villa's basin, West Lane, the arrival green, the stable yard and
 /// the lane to it, Gate Lane and its foot before the Breach's hollow, the hollow in bands hugging the gate's yard (so
-/// the banks close round it and its cliff stands into them), Pathway Lane to the gate, the path beyond it, and the
-/// palisade's line, so its stakes stand on the floor from bank to bank.
-pub(crate) const FLOORS: [[f64; 5]; 15] = [
+/// the banks close round it and its cliff stands into them), Pathway Lane to the gate, and the wall's line, so the
+/// gatehouse and its wall stand on the floor from bank to bank.
+pub(crate) const FLOORS: [[f64; 5]; 14] = [
     [0.0, 0.0, 0.0, 0.0, 95.0],
     [-90.0, 0.0, -185.0, 0.0, 16.0],
     [-185.0, 0.0, -185.0, 0.0, 30.0],
@@ -36,9 +37,15 @@ pub(crate) const FLOORS: [[f64; 5]; 15] = [
     [118.0, -134.0, 182.0, -134.0, 6.2],
     [118.0, -122.0, 182.0, -122.0, 6.2],
     [92.0, 10.0, 150.0, 12.0, 10.0],
-    [156.0, 12.0, 235.0, 22.0, 7.0],
-    [150.0, -16.0, 150.0, 40.0, 2.5],
+    [150.0, -16.0, 150.0, 40.0, 4.0],
 ];
+/// The ride out through the Pathway Gate, due east through the forest: its floor, at the land's own height (no pad),
+/// running on past the section's end so the eye never sees it stop; and how far east of the oak the town's section
+/// reaches along it, and how far either side of its middle.
+pub(crate) const RIDE: [f64; 5] = [GATE_X, GATE_Y, 2450.0, GATE_Y, 7.0];
+pub(crate) const RIDE_SECTION_M: [f64; 2] = [2150.0, 40.0];
+/// The path down the ride's middle, metres wide.
+const RIDE_PATH_M: f64 = 4.0;
 /// Where the Breach's gate stands, the middle of its yard's foot: entered from the south off Gate Lane's foot, its
 /// cliff across the hollow's north set into the bank.
 pub(crate) const BREACH_AT: [f64; 2] = [150.0, -150.0];
@@ -198,9 +205,11 @@ pub(super) fn underbough(ground: &Ground, ring: &[[f64; 2]], spawns: &[[f64; 2]]
         grains: laid.grains,
         homes: Vec::new(),
     };
-    let mut floors = FLOORS.to_vec();
-    moved(&mut social, &mut floors, (&mut ways, &mut verges), origin);
-    ExploreHub { social, floors, ways, verges }
+    let (mut floors, mut rides) = (FLOORS.to_vec(), vec![RIDE]);
+    moved(&mut social, (&mut floors, &mut rides), (&mut ways, &mut verges), origin);
+    let [reach, half] = RIDE_SECTION_M;
+    let section = with_arm(ring, origin[1] + GATE_Y, half, origin[0] + reach);
+    ExploreHub { social, floors, rides, section, ways, verges }
 }
 
 /// Every house of the town: West Lane's and the other lanes', those round the square, the Hall, the Bough, the Post
@@ -270,15 +279,16 @@ pub(crate) fn round(at: [f64; 2], level: f64, radius: f64, high: f64, material: 
 const WALKS: [(&[[f64; 2]], f64); 5] = [
     (&[[-29.6, 0.0], [-160.0, 0.0]], 7.0),
     (&[[20.9, -20.9], [40.0, -40.0], [122.0, -107.3], [150.0, -114.5]], 5.0),
-    (&[[29.6, 0.0], [92.0, 10.0], [147.6, 12.0]], 5.0),
+    (&[[29.6, 0.0], [92.0, 10.0], [GATE_X + 3.0, GATE_Y]], 5.0),
     (&[[-10.5, 27.8], [-10.5, 50.0], [-4.5, 59.0], [-1.2, 63.8]], 3.2),
     (&[[0.0, -29.8], [0.0, -36.0]], 3.0),
 ];
 
-/// The town's trodden earth, each its turns and its width: the path on past the Pathway Gate, the stable's lane and
-/// its yard (a round, its one point twice), and the smiths' yard, its far end short so its round end keeps to the yard.
+/// The town's trodden earth, each its turns and its width: the path down the ride from the gate's far mouth, the
+/// stable's lane and its yard (a round, its one point twice), and the smiths' yard, its far end short so its round end
+/// keeps to the yard.
 const EARTH: [(&[[f64; 2]], f64); 4] = [
-    (&[[152.6, 12.0], [235.0, 22.0]], 3.5),
+    (&[[GATE_X + 3.0, GATE_Y], [RIDE[2], GATE_Y]], RIDE_PATH_M),
     (&[[-150.0, 3.6], [-150.0, 38.0]], 4.0),
     (&[[-150.0, 38.0], [-150.0, 38.0]], 24.0),
     (&[[-65.25, 3.6], [-65.25, 15.75]], 15.5),

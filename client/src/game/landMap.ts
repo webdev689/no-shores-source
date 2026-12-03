@@ -84,14 +84,18 @@ export function landSheetOf(
   heightAt: (x: number, y: number) => number | null,
   held: LandHeld = {},
 ): LandSheet {
-  const [west, north, east, south] = node.ring.length
-    ? layoutBounds(node)
-    : [
-        node.centre[0] - BARE_REACH_M,
-        node.centre[1] - BARE_REACH_M,
-        node.centre[0] + BARE_REACH_M,
-        node.centre[1] + BARE_REACH_M,
-      ];
+  // An explore hub's sheet is its town's: its section runs on along the ride out of it.
+  const frame = isExploreHub(node) ? node.plazaBounds : undefined;
+  const [west, north, east, south] = frame
+    ? frame
+    : node.ring.length
+      ? layoutBounds(node)
+      : [
+          node.centre[0] - BARE_REACH_M,
+          node.centre[1] - BARE_REACH_M,
+          node.centre[0] + BARE_REACH_M,
+          node.centre[1] + BARE_REACH_M,
+        ];
   const origin: Point2 = [west - MARGIN_M, north - MARGIN_M];
   const [width, height] = [east - west + 2 * MARGIN_M, south - north + 2 * MARGIN_M];
   const local = (point: readonly [number, number]): Point2 => [point[0] - origin[0], point[1] - origin[1]];
