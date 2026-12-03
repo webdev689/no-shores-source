@@ -18,3 +18,10 @@ commands_verified: "a paths check (scratchpad pubcheck.py) of each branch's diff
 ---
 A RECUR of #130, by the controller. Until #239 is merged and installed, check each push's diff against every
 publishing workflow's push paths before pushing.
+
+2026-12-03, ccr-3f3435ba-yqd2se (#369), handled without a slip: the audit's fixes to tools/islands/kits/wilds.py and
+content/islands/kits.json were held uncommitted, because pushing them starts island-modules.yml, which publishes to R2
+when CLOUDFLARE_TOKEN is set, and the owner's yes covered only the earlier pack. The rules, client and bible commits
+were pushed alone (caa1d5e1f). #239's guard is installed here: the kit's pre-push hook refuses a push from a branch
+that would start a publishing workflow unless ALLOW_PUBLISH=1, so this path is now behind a barrier. Left open: work
+held back this way lives only in the container until the owner answers, since any branch carrying it publishes.
