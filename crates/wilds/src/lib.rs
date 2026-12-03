@@ -8,6 +8,7 @@
 mod dress;
 pub mod forest;
 mod shape;
+mod sites;
 pub mod tract;
 pub mod venture;
 

@@ -599,6 +599,7 @@ dependencies = [
  "libm",
  "movement",
  "passage",
+ "reach",
  "serde",
  "serde_json",
  "world",
