@@ -41,7 +41,7 @@ const SCRIPT: readonly Phase[] = [
  *  wounded to 60 of 100 health, their Grace whole at 100, with all three healing charges. */
 function startingPlayer(): Float64Array {
   const fighter = new Float64Array(FIGHTER_FLOATS);
-  fighter.set([0, 2, 0, 0, 0, 0, Math.PI, 0, 0, 0, 1]);
+  fighter.set([0, 2, 0, 0, 0, 0, Math.PI, 0, 1]);
   fighter.set([0, SWORD_AND_SHIELD, 1, 60, 100, 60, 100, 0, 0, Math.PI, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0], BODY_FLOATS);
   fighter[DRINKS_AT] = 3;
   return fighter;
@@ -50,7 +50,7 @@ function startingPlayer(): Float64Array {
 /** A glance at the still foe 3 m north of the player's start. */
 function foeGlance(): Float64Array {
   const glance = new Float64Array(GLANCE_FLOATS);
-  glance.set([0, -3, 0, Math.PI, 0, 0, Math.PI, 1, 2, 1, 70, 70, 35, 35, 0, 0]);
+  glance.set([0, -3, 0, Math.PI, 0, Math.PI, 1, 2, 1, 70, 70, 35, 35, 0, 0]);
   return glance;
 }
 
