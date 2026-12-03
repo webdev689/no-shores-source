@@ -27,9 +27,10 @@ import shapes
 # Blender renames a datablock that meets another's name by a numbered suffix: a pick's material named 'floor', like
 # the part, comes in as 'floor.001'.
 SUFFIX = re.compile(r'\.\d{3}$')
-# What an import brings: each kind is removed after its module is made, so the next import meets none of its names.
+# What an import brings: each kind is removed after its module is made, so the next import meets none of its names
+# and no pick's text (a script) or font is saved into the published model.
 KINDS = ('objects', 'meshes', 'materials', 'armatures', 'images', 'cameras', 'lights', 'collections', 'actions',
-         'node_groups', 'textures', 'curves', 'worlds', 'libraries')
+         'node_groups', 'textures', 'curves', 'worlds', 'libraries', 'texts', 'fonts')
 # Doubles closer than this share of a piece's size merge.
 MERGE = 1e-5
 # How many times the budget's collapse is tried, each with a smaller share, before the piece is refused: many loose

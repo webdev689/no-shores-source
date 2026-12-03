@@ -72,7 +72,10 @@ def slim(entry, data):
 
 
 def get(url, fetch):
-    """The bytes a URL serves; else the run stops, naming it."""
+    """The bytes a URL serves; else the run stops, naming it. Only an https link is asked: a forged answer's file or
+    ftp link would read the runner's own files, or reach anywhere, in the job that holds the token."""
+    if urllib.parse.urlsplit(url).scheme != 'https':
+        sys.exit(f'{url}: not an https link')
     status, data = fetch('GET', url)
     if status != 200:
         sys.exit(f'{url} answered {status}: {data[:200]!r}')

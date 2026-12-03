@@ -59,9 +59,9 @@ jobs:
         with:
           python-version: '3.13'
       - name: Check the envelopes without Blender
-        run: python -I tools/dungeon/test_envelope.py
+        run: python -I tools/dungeon/test_envelope.py && python -I tools/dungeon/test_cc0.py
       - name: Install Blender's module and the TypeScript tools
-        run: pip install bpy==5.3.0 pillow py7zr && npm ci
+        run: 'pip install --require-hashes --only-binary=:all: -r tools/dungeon/requirements.txt && npm ci'
       # The previews are the pieces in the game's own pictures by torchlight, for a person to look over.
       # The CC0 picks come from the mirror once, kept in a folder the second build takes them from.
       - name: Build every style's pieces
