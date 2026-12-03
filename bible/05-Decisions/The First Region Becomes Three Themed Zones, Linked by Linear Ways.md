@@ -58,6 +58,12 @@ The owner's answers to the questions that followed:
 > its zone"
 >
 > Asked how the zones' names and themes are chosen: "Suggest some"
+>
+> Offered three sets of themes: open chalk grassland, a shingle shore of wrecks and a misty wooded vale; Grey Tithe
+> quarries, windswept heights and a salt marsh; or a walled keep and its farms, grave mounds and standing stones, and a
+> rocky headland: "Keep, barrows, point"
+>
+> Asked whether one of the three zones keeps the name "Saltgrass Downs": "No, all new names"
 
 ## What it settles
 
@@ -67,7 +73,10 @@ The owner's answers to the questions that followed:
 - **The patrol zone's layout is redone; what it has stays.** Its dungeons, its fights in the open, its public events
   and its story quests all remain.
 - **Three main zones**, each with its own name and its own theme, all on new ground. The Saltgrass Downs as it stands
-  goes.
+  goes, and no zone keeps its name. The themes:
+  - **A walled keep and its farms**, the last farmers holding on.
+  - **Grave mounds and standing stones**, where a coven gathers.
+  - **A rocky headland** with a lighthouse and the Grey Tithe's watchtowers.
 - **Linear traversal pathways** link all three, as Destiny 2's links do: a short, walled-in way from one open zone to
   the next.
 - **Each zone has its own landing area**, with no enemies near it.
