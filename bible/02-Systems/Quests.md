@@ -352,7 +352,7 @@ apart ([[A Lesson's Steps Tick in the Tracker Alone, Not at the Foot]]); the tas
   left: the captain at sea and in no fight for 3 s more (so the held map's step ticks and the gunnery's is read), the
   sea lays it 100 m off their ship, on their heading, its side to them, within a Sloop's 149 m throw: abeam to
   starboard, else to port, else 60 or 120 degrees off the bow on either side, the first whose water lies 40 m clear of
-  every coast and is reached from the ship over no land (`hulk_spot`); with none, it waits. It is laid in a fight of
+  every coast, a rolled island's too, and is reached from the ship over no land (`hulk_spot`); with none, it waits. It is laid in a fight of
   the captain's own, their ship hove to (`lay_hulk`): it lies hove to with its hull at the share it struck at, is
   never boarded, and fires nothing. A ball of the captain's that strikes it is the step, and the last of the task;
   the hulk is scuttled and goes down, and its fight ends with it. Sailed more than 600 m from it before the ball is

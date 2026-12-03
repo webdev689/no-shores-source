@@ -1307,21 +1307,23 @@ lost strip and falling pieces), and the ship's bar is built of the Arts' bar's o
 
   | Ability | Icon | Key |
   |---|---|---|
+  | Bow chasers | the same cannon, facing up | the aim's |
   | Port broadside | a cannon on its carriage, facing left | the aim's |
   | Starboard broadside | the same cannon, facing right | the aim's |
+  | Stern fire barrels | a fire barrel with its fuse alight, the barrels left in its corner | the aim's |
   | Burst | a filled sail with lines of speed behind it | the burst's |
   | Brace | a wooden shield rimmed in brass | the brace's |
   | Load | the shot loaded: a ball (round), a cluster (grape), two balls on a chain (chain), a ball glowing red hot (heated) | the next load's |
 
   The rings are the Tenets' ring in brass, the icons drawn cell by cell as the Arts' are (`combat/shipIcons.ts`). An
-  ability ready has its ring lit and glowing in brass. A broadside reloading is dimmed under the Tenets' dark wedge,
-  sweeping clockwise away as its side loads, its whole seconds standing in it under 10 s; the side the look lays
-  glows a wider gold once loaded. The burst, while it runs, is lit near white round its ring, the light draining
+  ability ready has its ring lit and glowing in brass. A battery reloading is dimmed under the Tenets' dark wedge,
+  sweeping clockwise away as it loads, its whole seconds standing in it under 10 s (the stern's short pause between
+  barrels counts none); the battery the look bears on glows a wider gold whatever it is doing, as DFO's lights it. The burst, while it runs, is lit near white round its ring, the light draining
   clockwise as its 4 s run out, then sweeps as it recharges, counting its last seconds. The brace is lit the same
-  way, whole, while it is held. An ability flashes as it is used (a side fires, the burst begins, the brace is taken,
-  the load changes), its frame brightening for 0.25 s, or ringed white for 0.5 s with less motion asked for. One that
-  cannot be used greys under a hatch: the broadsides while braced or once the ship is no longer afloat, the burst
-  once it is no longer afloat, the brace and the load once it is going down. The keycaps show each key as bound, for
+  way, whole, while it is held. An ability flashes as it is used (a battery fires, the burst begins, the brace is
+  taken, the load changes), its frame brightening for 0.25 s, or ringed white for 0.5 s with less motion asked for. One that
+  cannot be used greys under a hatch: the batteries while braced or once the ship is no longer afloat (the stern too
+  once its barrels are rolled), the burst once it is no longer afloat, the brace and the load once it is going down. The keycaps show each key as bound, for
   the keys or the pad played last: a key in words, a mouse's button as the key strip's pixel mouse with that button
   lit in brass, drawn on the cap, and the pad's button as its picture; the load's is the wheel while no key steps the
   load. The bar is laid from a list of abilities (`ships/shipAbilities.ts`), so another ability is one more entry,
@@ -1430,10 +1432,9 @@ Kerra coming to the player for a word of the story: [[Quests]], "Kerra's call".
 - On a view under 386 px tall (a phone held sideways) the broadside warning reaches down over the sight; a phone plays
   the sea fight by touch ([[Touch]]).
 - The sea fight's readout and the sight's aim line write at the face's 11 px; the laid side's glow stands as a hard
-  gold halo round its broadside's ring; and a long ship's name on the card is cut short where the face's letters run
+  gold halo round its battery's ring; and a long ship's name on the card is cut short where the face's letters run
   past it.
-- The ship's bar holds the guns as two broadsides, with no bow or stern: it does not show the side a blow came from,
-  nor flash a side as it comes ready.
+- The ship's bar does not show the side a blow came from, nor flash a battery as it comes ready.
 - A notice of what is obtained stands over the foot of the view for its while, the Arts and weapons and the key strip
   under it among what it covers; the pointer passes through it to them.
 - The place line's small words stay at the face's 11 px at the larger step, and over the held map at 11 (22 at the
