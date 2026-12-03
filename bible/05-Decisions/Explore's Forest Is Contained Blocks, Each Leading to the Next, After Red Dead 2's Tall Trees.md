@@ -45,12 +45,34 @@ or a camp; or riding back out the way they came, block by block):
 
 > "From the path they came in, they can return to the previous block or return back to underbrough"
 
+Shown pictures of the first five blocks (a gorge, a stand of great trees, a glade, a ridge path and a climb), the
+owner wrote:
+
+> "Honestly im impressed. So each block is varied, some are pathways. Some are larger opened spaces, some are ruined
+> towns, some lead into caverns. Like each layout should be different from another"
+
+Asked which game's ruins are closest to the ruined town a block may be, the owner chose "The Witcher 3's villages"
+("Overgrown stone and timber houses, roofs half fallen in, a well and a chapel, the forest taking the village back.").
+Asked where a rider goes when a block leads into a cavern, the owner chose "Through it, same block" ("The trail runs
+into a cave in the block's wall and out the far side; the cave is part of that block."). Asked which game's caverns
+are closest, the owner chose "Skyrim's caves" ("Winding rock tunnels opening into big chambers, roots through the
+roof, a shaft of daylight, an underground stream."). Asked whether a second gorge met deeper in a trip should be laid
+out differently from the first, the owner chose "Same gorge, reshaped" ("The same handmade gorge, flipped and reshaped
+a little each time, as the pictures' blocks are now.").
+
 ## What it settles
 
 - **Each block is a contained experience**, a place of its own, and each one transitions to the next.
 - **The move into the next block is a fade**: the screen fades out, and fades in showing the block's name and how deep
   the player has travelled so far.
 - **The forest has no end.** A trip goes on, block after block, until the player leaves.
+- **The blocks are varied, each layout different from another**: some are pathways, some larger open spaces, some
+  ruined towns, and some lead into caverns. A block met again is the same handmade block, reshaped a little.
+- **A ruined town looks like The Witcher 3's villages**: overgrown stone and timber houses, roofs half fallen in, a
+  well and a chapel, the forest taking the village back.
+- **A cavern is part of its block**: the trail runs into a cave in the block's wall and out the far side. It looks like
+  Skyrim's caves: winding rock tunnels opening into big chambers, roots through the roof, a shaft of daylight, an
+  underground stream.
 - **The way back is where the player came in**: from a block's way in, they return to the block before it, or go
   straight back to Underbough.
 - **The forest looks like Red Dead 2's Tall Trees**: towering old forest on steep ground, cliffs and gorges, and trails
