@@ -55,7 +55,7 @@ fn every_houses_roof_is_pitched_as_its_thatch_or_its_tiles_lie() {
 #[test]
 fn no_piece_stands_in_a_houses_window_or_the_flower_box_under_it() {
     let solids = &town().social.solids;
-    let lights = ["lamp-post", "sconce", "lantern-hung"].map(|name| crate::modules::number_of(name));
+    let lights = ["lamp-post", "sconce", "lantern-hung"].map(crate::modules::number_of);
     let pieces: Vec<Box2> = solids
         .iter()
         .filter(|solid| matches!(solid.shape, Shape::Module { module, .. } if !lights.contains(&Some(module))))
@@ -164,9 +164,10 @@ fn every_lane_and_the_well_green_lies_within_a_short_walk_of_a_lamp() {
         .filter(|solid| matches!(solid.shape, Shape::Module { module, .. } if kinds.contains(&Some(module))))
         .map(|solid| [solid.at[0], solid.at[1]])
         .collect();
-    let nearest =
-        |at: [f64; 2]| lamps.iter().map(|l| libm::hypot(l[0] - at[0], l[1] - at[1])).fold(f64::INFINITY, f64::min);
-    let o = oak();
+    let nearest = |at: [f64; 2]| {
+        lamps.iter().map(|lamp| libm::hypot(lamp[0] - at[0], lamp[1] - at[1])).fold(f64::INFINITY, f64::min)
+    };
+    let middle = oak();
     let lanes = WALKS.iter().flat_map(|(points, _)| points.windows(2)).flat_map(|pair| {
         let long = libm::hypot(pair[1][0] - pair[0][0], pair[1][1] - pair[0][1]);
         (0..=long.ceil() as u32).map(move |step| {
@@ -179,7 +180,7 @@ fn every_lane_and_the_well_green_lies_within_a_short_walk_of_a_lamp() {
         [WELL_AT[0] + 12.0 * libm::cos(bearing), WELL_AT[1] + 12.0 * libm::sin(bearing)]
     });
     for at in lanes.chain(green) {
-        let near = nearest([o[0] + at[0], o[1] + at[1]]);
+        let near = nearest([middle[0] + at[0], middle[1] + at[1]]);
         assert!(near <= LIT_M, "{at:.1?} (from the oak) lies {near:.1} m from a lamp");
     }
 }

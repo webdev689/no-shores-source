@@ -341,14 +341,14 @@ fn the_ground_under_every_built_thing_lies_at_the_towns_level_as_it_settled_no_d
 #[test]
 fn the_pathway_gates_wall_runs_into_either_bank_so_no_body_walks_round_its_ends() {
     let town = town();
-    let o = town.oak();
-    let at = |x: f64, y: f64| [o[0] + x, o[1] + y];
+    let middle = town.oak();
+    let at = |x: f64, y: f64| [middle[0] + x, middle[1] + y];
     for side in [-1.0, 1.0] {
         // From the lane inside the gate, out past the wall's floor's end and back to the ride beyond it.
         let path =
             [at(GATE_X - 3.0, GATE_Y + side * 33.0), at(GATE_X + 7.0, GATE_Y + side * 33.0), at(GATE_X + 25.0, GATE_Y)];
         let (body, _) = walked(town, at(GATE_X - 10.0, GATE_Y + side * 12.0), &path, 120.0);
-        let east = body.x - o[0];
+        let east = body.x - middle[0];
         assert!(east < GATE_X, "round the wall's {side} end, a body reaches {east:.1} m east of the oak");
     }
 }
