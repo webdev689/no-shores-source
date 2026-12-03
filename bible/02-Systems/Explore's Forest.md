@@ -63,14 +63,14 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
   ferns off the trail, and grass along its edges, each kind drawn from draws of its own, so one kind changing moves no
   other. The cliffs, rocks and trees it places stand 9 m clear of its doors and
   where a body arrives, and nothing with a solid stands within the trail's clear breadth; each tree stands at the
-  lowest of the ground round its trunk, so on a bank its downhill side is in the ground; the page grows each tree as
-  its climate's kind (on Saltmere, oaks and pines, [[Nature]]). Its set pieces stand on the lowest of the floor under
-  them. A cave's mouths stand at either end of its stretch facing out, its chambers where written, their floor open
-  11.5 m round, and the tunnel's stretches between, overlapping, at most 5 m apart along the trail and each turned to
-  it, so the tunnel winds as the trail does (`cave_pieces`). Nothing else stands in a set piece's or a cave piece's
-  footprint, but a tree stands up to 2 m inside a tunnel's or a mouth's sides, its trunk through the rock's flank and
-  its crown over it, as on the banks, and 4 m off a chamber's outer face, its crown out of the dome; no fern or grass
-  grows under a cave's roof.
+  lowest of the ground round the trunk the page draws it with, so on a bank its downhill side is in the ground; the page
+  grows each tree as its climate's kind (on Saltmere, oaks and pines, [[Nature]]). Its set pieces stand on the lowest of
+  the floor under them. A cave's mouths stand at either end of its stretch facing out, its chambers where written, their
+  floor open 11.5 m round, and the tunnel's stretches between, overlapping, at most 5 m apart along the trail and each
+  turned to it, so the tunnel winds as the trail does (`cave_pieces`). Nothing else stands in a set piece's or a cave
+  piece's footprint, but a tree stands up to 2 m inside a tunnel's or a mouth's sides, its trunk through the rock's
+  flank and its crown over it, as on the banks, and 4 m off a chamber's outer face, its crown out of the dome; no fern
+  or grass grows under a cave's roof.
 - **Its doors.** Its way in stands at the trail's first turn and its way on at its last, each facing into the tract;
   a body arrives 6 m along the trail from its way in, facing along it.
 - **A trip.** A week's forest past a hub town (`Venture`) stands a tract at every depth from 1, the first past the gate,

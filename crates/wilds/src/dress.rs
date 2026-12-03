@@ -25,6 +25,9 @@ const CLIFF_TALL_M: f64 = 12.0;
 /// How far a great tree is grown over its kind, least and most, and a tree beneath them; how far round a great tree no
 /// other stands, metres.
 const GREAT_SCALE: (f64, f64) = (2.4, 3.4);
+/// The widest trunk the page grows a kit's tree as, metres at size 1 (an oak's, `client/src/nature/coolCasts.ts`
+/// `footM`): the ground is read round a tree this far out to stand it in, wider than the kit's own trunk.
+pub(crate) const DRAWN_TRUNK_M: f64 = 0.6;
 const TREE_SCALE: (f64, f64) = (1.1, 1.8);
 const GREAT_CROWN_M: f64 = 7.0;
 /// How far a grid's point is shaken in its square, a share of the square's side.
@@ -220,9 +223,10 @@ pub(crate) fn dress(
     let clear_of_rocks =
         |rocks: &[Footprint], at: [f64; 2], reach: f64| rocks.iter().all(|&(rock, its)| apart(rock, at) >= its + reach);
     let on_ground = |at: [f64; 2]| ground.height(at);
-    // The lowest of the ground as drawn, from its grid, under a trunk and round it: on a bank a tree stands with its
-    // downhill side in the ground, not over it.
-    let foot = |at: [f64; 2], trunk: f64, height: f64| {
+    // The lowest of the ground as drawn, from its grid, under a trunk and round it out to the trunk the page draws: on
+    // a bank a tree stands with its downhill side in the ground, not over it.
+    let foot = |at: [f64; 2], scale: f64, height: f64| {
+        let trunk = DRAWN_TRUNK_M * scale;
         (0..16u32)
             .map(|step| f64::from(step) * TAU / 16.0)
             .map(|angle| [at[0] + trunk * libm::cos(angle), at[1] + trunk * libm::sin(angle)])
@@ -231,8 +235,6 @@ pub(crate) fn dress(
             .filter(|height| height.is_finite())
             .fold(height, f64::min)
     };
-    let trunk_of =
-        |module: u16, scale: f64| catalog().module(module).solids.first().map_or(0.5, |solid| solid[2]) * scale;
 
     // Its set pieces where written, and its caves along the trail; nothing else stands in them.
     let mut roofed: Vec<Footprint> = Vec::new();
@@ -362,11 +364,11 @@ pub(crate) fn dress(
     let mut great: Vec<[f64; 2]> = Vec::new();
     // A tree where it stands clear, on the floor as often as its kind's share, on a bank or past its top most often.
     let stand_tree = |at: [f64; 2], scale: f64, module: u16, draws: &mut Draws| {
-        let trunk = trunk_of(module, scale);
+        let trunk = catalog().module(module).solids.first().map_or(0.5, |solid| solid[2]) * scale;
         let (z, keep) = match on_ground(at) {
-            Some(height) if shape.inside(at) >= 0.0 => (foot(at, trunk, height), kind.floor_trees),
-            Some(height) => (foot(at, trunk, height), BANK_KEPT),
-            None => (foot(at, trunk, ground.top(at)), PAST_KEPT),
+            Some(height) if shape.inside(at) >= 0.0 => (foot(at, scale, height), kind.floor_trees),
+            Some(height) => (foot(at, scale, height), BANK_KEPT),
+            None => (foot(at, scale, ground.top(at)), PAST_KEPT),
         };
         let turn = draws.between(0.0, TAU);
         let kept = draws.unit() < keep;
@@ -381,7 +383,7 @@ pub(crate) fn dress(
         let mut draws = Stream::Elders.of(seed);
         for &[x, y, scale] in &shape.elders {
             let turn = draws.between(0.0, TAU);
-            let z = foot([x, y], trunk_of(module, scale), shape.floor([x, y])) - 0.2;
+            let z = foot([x, y], scale, shape.floor([x, y])) - 0.2;
             placements.push(Placement { module, at: [x, y, z], turn, scale, lift: 1.0 });
             great.push([x, y]);
         }

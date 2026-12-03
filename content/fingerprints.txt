@@ -21,4 +21,4 @@ climb.run f52031db
 garrison.run 01190c19
 garrison.patrol_site 5a6a310a
 garrison.pair 85844258
-wilds.underbough_2900_1 feffc2805150beb3
+wilds.underbough_2900_1 fecf5e6b4e87b99f

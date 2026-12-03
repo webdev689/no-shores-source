@@ -152,7 +152,7 @@ fn every_tree_stands_in_the_ground_round_its_trunk() {
         for tree in
             tract.placements.iter().filter(|placement| book.module(placement.module).role == isle::catalog::Role::Tree)
         {
-            let trunk = book.module(tree.module).solids.first().map_or(0.5, |solid| solid[2]) * tree.scale;
+            let trunk = crate::dress::DRAWN_TRUNK_M * tree.scale;
             for step in 0..32u32 {
                 let angle = f64::from(step) * core::f64::consts::TAU / 32.0;
                 let [x, y] = [tree.at[0] + trunk * libm::cos(angle), tree.at[1] + trunk * libm::sin(angle)];
