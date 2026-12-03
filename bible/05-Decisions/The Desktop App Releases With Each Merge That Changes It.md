@@ -19,4 +19,6 @@ status: in force
 - The owner's yes to the merge covers the release, as it covers the site, the rooms and the bot
   ([[Ask Before Deploying]]).
 
+Changed for now by [[The Desktop App Releases Without the Mac for Now]]: a release has no Mac.
+
 [[Desktop App]], [[The Desktop App as Claude Builds It]].
