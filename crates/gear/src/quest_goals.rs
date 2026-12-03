@@ -26,6 +26,7 @@ pub enum GoalKind {
     Sea,
     Land,
     Scavenge,
+    DeadSearched,
     Enter,
     Escort,
     Tail,
@@ -56,6 +57,7 @@ impl GoalKind {
             | Self::Sea
             | Self::Land
             | Self::Scavenge
+            | Self::DeadSearched
             | Self::Enter
             | Self::Buy
             | Self::Wear
@@ -267,6 +269,9 @@ pub enum Goal {
     Sea(Beaten),
     Land(Landing),
     Scavenge(Plain),
+    /// A dead body searched in a block of a hub town's forest.
+    #[serde(rename = "dead_searched")]
+    DeadSearched(Plain),
     Enter(Arrival),
     Escort(Escort),
     Tail(Tail),
@@ -329,6 +334,7 @@ impl Goal {
             Goal::Sea(_) => GoalKind::Sea,
             Goal::Land(_) => GoalKind::Land,
             Goal::Scavenge(_) => GoalKind::Scavenge,
+            Goal::DeadSearched(_) => GoalKind::DeadSearched,
             Goal::Enter(_) => GoalKind::Enter,
             Goal::Escort(_) => GoalKind::Escort,
             Goal::Tail(_) => GoalKind::Tail,
@@ -366,6 +372,7 @@ impl Goal {
             | Goal::Sea(_)
             | Goal::Land(_)
             | Goal::Scavenge(_)
+            | Goal::DeadSearched(_)
             | Goal::Buy(_)
             | Goal::Wear(_)
             | Goal::Ride(_)
@@ -391,6 +398,7 @@ impl Goal {
             | Goal::Sea(_)
             | Goal::Land(_)
             | Goal::Scavenge(_)
+            | Goal::DeadSearched(_)
             | Goal::Enter(_)
             | Goal::Escort(_)
             | Goal::Tail(_)
@@ -421,6 +429,7 @@ impl Goal {
             | Goal::Sea(_)
             | Goal::Land(_)
             | Goal::Scavenge(_)
+            | Goal::DeadSearched(_)
             | Goal::Enter(_)
             | Goal::Buy(_)
             | Goal::Wear(_)
@@ -446,6 +455,7 @@ impl Goal {
             | Goal::Sea(_)
             | Goal::Land(_)
             | Goal::Scavenge(_)
+            | Goal::DeadSearched(_)
             | Goal::Enter(_)
             | Goal::Tail(_)
             | Goal::Puzzle(_)
@@ -478,6 +488,7 @@ impl Goal {
             | Goal::Sea(_)
             | Goal::Land(_)
             | Goal::Scavenge(_)
+            | Goal::DeadSearched(_)
             | Goal::Enter(_)
             | Goal::Buy(_)
             | Goal::Wear(_)
@@ -523,6 +534,7 @@ impl Goal {
             ),
             Goal::Land(land) => matches!(event, Event::Land(island) if *island == land.island),
             Goal::Scavenge(_) => matches!(event, Event::Scavenge),
+            Goal::DeadSearched(_) => matches!(event, Event::DeadSearched),
             Goal::Enter(enter) => matches!(event, Event::Enter(node) if *node == enter.node),
             Goal::Escort(_) => stepped(GoalKind::Escort),
             Goal::Tail(_) => stepped(GoalKind::Tail),

@@ -73,6 +73,8 @@ pub enum Event<'told> {
     /// Landed on a sea island of a kind.
     Land(&'told str),
     Scavenge,
+    /// A dead body searched in a block of a hub town's forest (`forest_week.rs`).
+    DeadSearched,
     /// Arrived in a node, by its id.
     Enter(&'told str),
     /// A smith's ware bought, by its slot.

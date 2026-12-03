@@ -314,7 +314,7 @@ impl GoalDef {
             Goal::Talk(talk) => {
                 (!(1..=u8::MAX).any(|keeper| keeper_key(keeper) == Some(talk.to.as_str()))).then_some("to")
             }
-            Goal::Pledge(_) | Goal::Reach(_) | Goal::Scavenge(_) | Goal::Enter(_) => None,
+            Goal::Pledge(_) | Goal::Reach(_) | Goal::Scavenge(_) | Goal::DeadSearched(_) | Goal::Enter(_) => None,
             Goal::Gather(gather) => {
                 let known = |id: &String| crate::catalogue::catalogue().resources.iter().any(|found| &found.id == id);
                 (!gather.resource.as_ref().is_none_or(known)).then_some("resource")

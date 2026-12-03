@@ -197,6 +197,9 @@ pub struct Character {
     /// The trip under way in a hub town's forest (`trek.rs`); none outside one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trek: Option<crate::trek::Trek>,
+    /// What they keep of a hub town forest's week beside the trip: the dead searched, the questline (`forest_week.rs`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub forest: Option<crate::forest_week::ForestWeek>,
     /// The Atheric bounties held and finished (`atheric_bounty.rs`).
     #[serde(default, skip_serializing_if = "crate::atheric_bounty::Bounties::is_empty")]
     pub atheric_bounties: crate::atheric_bounty::Bounties,
@@ -330,6 +333,7 @@ impl Character {
             last: None,
             passage: None,
             trek: None,
+            forest: None,
             atheric_bounties: crate::atheric_bounty::Bounties::default(),
             skills: [0; 4],
             furniture: std::collections::BTreeMap::new(),
