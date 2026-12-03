@@ -38,3 +38,19 @@ them.
 | How many | Two in four blocks, three in five: every Elite Dungeon its full count | No seal is lost where no ordinary room fits a Holdfast or an Ascent |
 | Which seal | The kinds in an order drawn for each dungeon; each arena along the walk takes the first kind left that fits it, never two alike; the walk's first room past the way in's never an Ascent | Each kind about as often; the way in is not straight into a climb |
 | The Ascent | Four to eight pads, rising to 4.4 m under the arena's tall ceiling | A longer climb, as the owner's "Improve the seals we have already" and their larger platforming ask |
+
+## The CC0 pieces
+
+| Choice | Chosen | Why |
+|---|---|---|
+| Their pack | One pack, `cc0.modules`, worn in any style, under its own key in `modules.json` | Each pick fits several styles; the styles' packs and their manifest stay as they were |
+| Where a pick comes from | Its file kept on R2 by its SHA-256, put there by the workflow's first job; the build takes it from there or a local folder | A site that moves or changes a file never changes a pack |
+| The MegaKit | Taken through itch.io's download form, its file then checked by its hash | itch.io gives no fixed link to a file |
+| A COLLADA file | Read by the build's own reader | Blender 5.3 imports none |
+| Parts | Each pick maps its materials' names to the game's parts, the rest its default part; the well, one material, wears wood above its stone ring | The picks' own textures never come over; the game's pictures draw them |
+| Facing | Its front to the north (-y), its foot on the floor, its middle on the origin | As the build was asked; the page turns one to its wall when it lays it |
+| Size | Scaled whole, never stretched, to the size `kits.json` gives: no side over it by 2%, one side as long | A model keeps its proportions; the size is measured from the build, so the contract says what the page gets |
+| Budgets | A great structure 4,000 triangles, a statue or a large prop 2,500, a relic 1,200, a small prop 800; the coiled chain 1,500 | A collapse stalls at 1,450 on the chain's links |
+| Inside out | Each loose piece turned so it encloses more than nothing about its own middle, and checked the same way | Many picks hold open sheets (a rock arch's skin, a lantern's panes) whose outside Blender cannot guess |
+| The colossus | One statue made three ways: standing 16 m tall without its staff and lamp, fallen on its back, and its head cut off at the jaw | A great space's giant, whole or fallen, from one pick |
+| Shaped picks | The kneeling knight, the demon, the pew, the stone stairs, the ogre relief and the lantern's bracket turned to face north; the pew's legs cut to a seat's height; the ship's hull broken open on its north side | Each reads as what it is from the front; the pick's pew stood on legs as long as its back |

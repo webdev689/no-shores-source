@@ -5,20 +5,29 @@
 
 Under -I unittest cannot import a file by its path, and discovery would import the kit, which needs Blender.
 """
+import hashlib
+import io
 import json
 import math
 import os
+import shutil
 import struct
 import sys
+import tempfile
 import unittest
+import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import catalog  # noqa: E402
+import cc0_dae  # noqa: E402
+import cc0_files  # noqa: E402
+import cc0_mirror  # noqa: E402
 import details  # noqa: E402
 import envelope  # noqa: E402
 import export  # noqa: E402
+import r2  # noqa: E402
 import shapes  # noqa: E402
 
 
@@ -499,6 +508,219 @@ class Catalog(unittest.TestCase):
         self.assertTrue(all(name.startswith('passage.') for name in names))
         self.assertTrue(all(catalog.piece_of(name) is None and catalog.landmark(name) is None for name in names))
         self.assertIn(catalog.PASSAGE_PICTURES, catalog.STYLES)
+
+
+def as_packed(faces):
+    """A shape's triangles as a pack holds a piece made of it: Blender's winding, its y mirrored, so each turns."""
+    return [tuple(reversed(corners)) for corners in triangles(faces)]
+
+
+class CC0Envelopes(unittest.TestCase):
+    CONTRACT = {'size': [1.0, 2.0, 1.0], 'budget': 12, 'parts': ['stone']}
+    STONE = catalog.PARTS.index('stone')
+
+    def found(self, faces, parts=None, contract=None):
+        packed = as_packed(faces)
+        return envelope.cc0_problems('cc0.test', contract or self.CONTRACT, packed, parts or [self.STONE] * len(packed))
+
+    def test_a_piece_within_its_size_seated_and_wound_outward_passes(self):
+        self.assertEqual(self.found(shapes.box(-0.5, -0.4, 0, 0.5, 0.4, 0.9)), [])
+
+    def test_a_piece_past_its_size_or_filling_no_side_of_it_is_refused(self):
+        self.assertIn('not within its size', self.found(shapes.box(-0.52, -0.4, 0, 0.52, 0.4, 0.9))[0])
+        self.assertIn('not within its size', self.found(shapes.box(-0.4, -0.4, 0, 0.4, 0.4, 0.9))[0])
+        self.assertEqual(self.found(shapes.box(-0.505, -0.4, 0, 0.505, 0.4, 0.9)), [], 'within 2%')
+
+    def test_a_piece_off_its_foot_or_its_middle_is_refused(self):
+        self.assertIn('not at 0, 0, 0', self.found(shapes.box(-0.5, -0.4, 0.1, 0.5, 0.4, 1.0))[0])
+        self.assertIn('not at 0, 0, 0', self.found(shapes.box(-0.4, -0.4, 0, 0.6, 0.4, 0.9))[0])
+
+    def test_a_piece_over_its_budget_is_refused(self):
+        contract = dict(self.CONTRACT, budget=11)
+        self.assertIn('over its budget of 11', self.found(shapes.box(-0.5, -0.4, 0, 0.5, 0.4, 0.9), None, contract)[0])
+
+    def test_every_part_a_piece_names_is_worn_and_none_other(self):
+        box = shapes.box(-0.5, -0.4, 0, 0.5, 0.4, 0.9)
+        contract = dict(self.CONTRACT, parts=['stone', 'iron'])
+        self.assertEqual(self.found(box, None, contract), ['cc0.test: no face in iron, a part it names'])
+        wood = [self.STONE] * 11 + [catalog.PARTS.index('wood')]
+        self.assertEqual(self.found(box, wood), ['cc0.test: a face in wood, a part it does not name'])
+
+    def test_a_piece_wound_inward_is_refused(self):
+        inward = [tuple(reversed(corners)) for corners in as_packed(shapes.box(-0.5, -0.4, 0, 0.5, 0.4, 0.9))]
+        found = envelope.cc0_problems('cc0.test', self.CONTRACT, inward, [self.STONE] * len(inward))
+        self.assertEqual(len(found), 1)
+        self.assertIn('wind inward', found[0])
+
+    def test_each_loose_piece_winds_about_its_own_middle_so_an_open_one_far_below_another_passes(self):
+        # A lidless bin on the floor and a block hung high above: about the whole's middle the bin's faces hold less
+        # than nothing, about its own they hold the bin.
+        bin_, block = shapes.box(-0.5, -0.4, 0, 0.5, 0.4, 0.2)[1:], shapes.box(-0.1, -0.1, 2.0, 0.1, 0.1, 2.1)
+        contract = dict(self.CONTRACT, size=[1.0, 2.0, 3.0], budget=40)
+        self.assertEqual(self.found(bin_ + block, None, contract), [])
+        turned = [tuple(reversed(corners)) for corners in as_packed(bin_)] + as_packed(block)
+        found = envelope.cc0_problems('cc0.test', contract, turned, [self.STONE] * len(turned))
+        self.assertEqual(found, ['cc0.test: 1 of its loose pieces wind inward (one a volume of -0.1333 m³ about its '
+                                 'middle)'])
+
+    @unittest.skipUnless(os.environ.get('DUNGEON_MODULES'), "set DUNGEON_MODULES to a build's --out folder")
+    def test_a_builds_cc0_pack_reads_whole_and_holds_every_module_in_order_within_its_envelope(self):
+        with open(os.path.join(os.environ['DUNGEON_MODULES'], 'cc0.modules'), 'rb') as file:
+            header, modules = read_pack(file.read())
+        self.assertEqual((header['style'], list(modules)), ('cc0', catalog.required('cc0')))
+        self.assertEqual(len(modules), len(catalog.CC0_MODULES))
+        for name, read in modules.items():
+            found = envelope.cc0_problems(name, catalog.CC0_MODULES[name],
+                                          [[vertex[0:3] for vertex in corners] for corners in read],
+                                          [corners[0][9] for corners in read])
+            self.assertEqual(found, [])
+
+
+COLLADA = '''<?xml version="1.0"?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">
+  <asset><unit meter="0.01"/><up_axis>Y_UP</up_axis></asset>
+  <library_materials><material id="m1" name="Stone"/></library_materials>
+  <library_geometries><geometry id="g"><mesh>
+    <source id="p"><float_array id="pa" count="9">0 0 0 100 0 0 0 100 0</float_array>
+      <technique_common><accessor source="#pa" count="3" stride="3"/></technique_common></source>
+    <vertices id="v"><input semantic="POSITION" source="#p"/></vertices>
+    <polylist material="sym" count="1"><input semantic="VERTEX" source="#v" offset="0"/>
+      <input semantic="NORMAL" source="#n" offset="1"/><vcount>3</vcount><p>0 0 1 0 2 0</p></polylist>
+  </mesh></geometry></library_geometries>
+  <library_visual_scenes><visual_scene id="s">
+    <node name="Rock"><translate>0 0 200</translate><rotate>0 1 0 90</rotate><instance_geometry url="#g">
+      <bind_material><technique_common><instance_material symbol="sym" target="#m1"/></technique_common>
+      </bind_material></instance_geometry></node>
+    <node><instance_geometry url="#g"/></node>
+  </visual_scene></library_visual_scenes>
+</COLLADA>'''
+
+
+class CC0Files(unittest.TestCase):
+    def setUp(self):
+        self.folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.folder)
+
+    def entry(self, data, name='pick.zip', **more):
+        return dict(id='pick', url=f'https://maker.test/{name}', file=name, sha256=hashlib.sha256(data).hexdigest(),
+                    size=len(data), **more)
+
+    def test_a_collada_is_read_placed_by_its_nodes_in_metres_and_z_up_with_its_materials(self):
+        path = os.path.join(self.folder, 'rock.dae')
+        with open(path, 'w') as file:
+            file.write(COLLADA)
+        (rock, placed), (unnamed, bare) = cc0_dae.read(path)
+        self.assertEqual((rock, unnamed), ('Rock', None))
+        # A quarter turn about y takes x to -z, then the node moves 200 cm along z; z up, a file's z is -y.
+        corners, material = placed[0]
+        for got, want in zip(corners, [(0, -2, 0), (0, -1, 0), (0, -2, 1)]):
+            for value, expected in zip(got, want):
+                self.assertAlmostEqual(value, expected, places=9)
+        self.assertEqual(material, 'Stone')
+        self.assertEqual([material for _, material in bare], ['sym'])
+        self.assertEqual(bare[0][0][1], (1.0, -0.0, 0.0))
+
+    def test_the_mirror_sends_only_what_r2_lacks_each_checked_and_named_by_its_hash(self):
+        held, lacked = self.entry(b'held'), self.entry(b'lacked', name='lacked.7z')
+        answers = {('HEAD', r2.PUBLIC + cc0_mirror.key_of(held)): 200, ('GET', lacked['url']): 200}
+        asked, sent = [], []
+
+        def fetch(method, url, data=None, kind=None):
+            asked.append((method, url))
+            return answers.get((method, url), 404), b'lacked'
+
+        def put(data, folder, extension, kind):
+            sent.append((data, folder, extension))
+            return f'{folder}/{hashlib.sha256(data).hexdigest()}.{extension}'
+
+        keys = cc0_mirror.mirror([held, lacked], fetch, put)
+        self.assertEqual(keys, [f"dungeon/cc0/{held['sha256']}.zip", f"dungeon/cc0/{lacked['sha256']}.7z"])
+        self.assertEqual(sent, [(b'lacked', 'dungeon/cc0', '7z')])
+        self.assertNotIn(('GET', held['url']), asked, 'what R2 holds is not downloaded')
+
+    def test_a_file_not_as_the_manifest_says_stops_the_mirror_naming_it_before_it_is_sent(self):
+        wrong = self.entry(b'expected')
+        with self.assertRaises(SystemExit) as stop:
+            cc0_mirror.mirror([wrong], lambda method, url, *rest: (404 if method == 'HEAD' else 200, b'other'),
+                              lambda *args: self.fail('sent'))
+        self.assertIn('pick:', str(stop.exception))
+
+    def test_an_itch_upload_is_fetched_through_the_link_its_page_form_gives(self):
+        entry = dict(self.entry(b'pack', via='itch'), url='https://maker.itch.io/pack/file/7')
+        answers = {('GET', 'https://maker.itch.io/pack'): b'<input name="csrf_token" value="t0k" />',
+                   ('POST', 'https://maker.itch.io/pack/file/7?source=game_download'): b'{"url": "https://cdn.test/p"}',
+                   ('GET', 'https://cdn.test/p'): b'pack'}
+        posted = []
+
+        def fetch(method, url, data=None, kind=None):
+            if method == 'POST':
+                posted.append(data)
+            return (200, answers[(method, url)]) if (method, url) in answers else (404, b'')
+
+        self.assertEqual(cc0_mirror.download(entry, fetch), b'pack')
+        self.assertEqual(posted, [b'csrf_token=t0k'])
+
+    def test_a_pick_comes_from_a_folder_by_its_hash_checked_and_its_members_unpacked(self):
+        archive = io.BytesIO()
+        with zipfile.ZipFile(archive, 'w') as packed:
+            packed.writestr('a/rock.obj', 'v 0 0 0\n')
+            packed.writestr('other.txt', 'not asked for')
+        data = archive.getvalue()
+        entry = self.entry(data)
+        with open(os.path.join(self.folder, f"{entry['sha256']}.zip"), 'wb') as file:
+            file.write(data)
+        self.assertEqual(cc0_files.fetched(entry, self.folder), data)
+        paths = cc0_files.unpacked(entry, data, ['a/rock.obj'], os.path.join(self.folder, 'out'))
+        with open(paths['a/rock.obj']) as file:
+            self.assertEqual(file.read(), 'v 0 0 0\n')
+        self.assertFalse(os.path.exists(os.path.join(self.folder, 'out', 'other.txt')))
+        with self.assertRaises(SystemExit):
+            cc0_files.unpacked(entry, data, ['a/none.obj'], os.path.join(self.folder, 'again'))
+        with self.assertRaises(SystemExit):
+            cc0_files.fetched(dict(entry, sha256='0' * 64), self.folder)
+
+    def test_a_pick_that_is_one_file_is_written_whole_and_holds_no_member(self):
+        entry = self.entry(b'blend', name='statue.blend')
+        paths = cc0_files.unpacked(entry, b'blend', [None], os.path.join(self.folder, 'one'))
+        with open(paths[None], 'rb') as file:
+            self.assertEqual(file.read(), b'blend')
+        with self.assertRaises(SystemExit):
+            cc0_files.unpacked(entry, b'blend', ['a.obj'], os.path.join(self.folder, 'two'))
+
+
+class CC0Manifest(unittest.TestCase):
+    with open(os.path.join(catalog.CONTENT, 'cc0.json')) as file:
+        MANIFEST = json.load(file)
+
+    def test_the_fifty_picks_are_named_each_with_its_source_hash_and_licence(self):
+        listed = self.MANIFEST['picks'] + self.MANIFEST['textures']
+        self.assertEqual((len(self.MANIFEST['picks']), len(self.MANIFEST['textures'])), (47, 3))
+        self.assertEqual(len({entry['id'] for entry in listed}), 50)
+        for entry in listed:
+            self.assertRegex(entry['sha256'], '^[0-9a-f]{64}$')
+            self.assertGreater(entry['size'], 0)
+            for key in ('name', 'source', 'author', 'page', 'licence', 'url', 'file'):
+                self.assertTrue(entry[key], f"{entry['id']} names no {key}")
+        for texture in self.MANIFEST['textures']:
+            self.assertEqual(len(texture['pixels']), 2)
+            self.assertGreaterEqual(texture['frames'], 1)
+
+    def test_each_pick_names_the_modules_made_of_it_and_each_module_its_pick(self):
+        picks = cc0_files.picks(self.MANIFEST)
+        self.assertEqual(len(picks), 47)
+        for pick, entry in picks.items():
+            made = [name for name, module in catalog.CC0_MODULES.items() if module['pick'] == pick]
+            self.assertTrue(made, f'{pick} makes no module')
+            self.assertEqual(entry['uses'], made)
+            self.assertTrue(set(entry['styles']) <= set(catalog.STYLES))
+            self.assertIn(entry['part'], catalog.PARTS)
+            self.assertTrue(set(entry.get('parts', {}).values()) <= set(catalog.PARTS))
+        for name, module in catalog.CC0_MODULES.items():
+            self.assertTrue(name.startswith('cc0.'))
+            self.assertIn(module['pick'], picks)
+            self.assertTrue(module['parts'] and set(module['parts']) <= set(catalog.PARTS), name)
+            self.assertTrue(all(side > 0 for side in module['size']) and len(module['size']) == 3, name)
+            self.assertLessEqual(module['budget'], 4000, name)
 
 
 if __name__ == '__main__':

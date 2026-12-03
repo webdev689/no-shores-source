@@ -115,6 +115,13 @@ code:
   - crates/dungeon/src/warren.rs#carve_warren
   - crates/dungeon/src/descent.rs#roomy
   - crates/movement/src/heights.rs#edged_height_at
+  - content/dungeon/cc0.json
+  - tools/dungeon/cc0_mirror.py#mirror
+  - tools/dungeon/cc0_files.py#fetched
+  - tools/dungeon/cc0_dae.py#read
+  - tools/dungeon/cc0_build.py#make
+  - tools/dungeon/envelope.py#cc0_problems
+  - client/src/game/dungeonModules.ts#CC0_PACK
 ---
 # Dungeons
 
@@ -1149,6 +1156,38 @@ as standing none (`readDungeon`).
   body a player leaves with, whether they left by a way out: within 3.5 m of the exit door or the open portal, and
   alive (`gear::left`'s `out`); the patrol's room stands them before the dungeon's door only then, else at a spawn
   ([[The Patrol Audit's Leftovers Are Fixed as the Owner Chose]]).
+
+## The CC0 pieces
+
+The owner's picks of others' CC0 models ([[The Dungeons May Wear Free CC0 Models and Textures, Each the Owner's Pick]])
+are built into one more pack, `cc0.modules`, beside the styles' and the passages' ([[Dungeon Modules]]). The choices
+are Claude's ([[The Vast Dungeons as Claude Builds Them]]). No dungeon lays a piece of it yet: where each stands comes
+with the rooms that wear it.
+
+- **The manifest** (`content/dungeon/cc0.json`): each pick's id, name, source, author, page, licence, the file's URL,
+  SHA-256 and size, the styles it fits, the part its faces wear (by material name, else its default) and the modules
+  made of it; and the three water textures with their size and frames, which no pack holds.
+- **The mirror** (`cc0_mirror.py`): the workflow's first job downloads each file from its source (the MegaKit through
+  itch.io's download form), checks its hash and size, and puts it on R2 as `dungeon/cc0/<sha256>.<ext>`, a file already
+  there skipped. The build takes each pick from there, or from a folder of them (`--cc0`), never from its site.
+- **The build** (`cc0_build.py`): each pick is checked by its hash, the members its modules use unpacked from its zip
+  or 7z (`cc0_files.py`), and read: a .blend's objects, an OBJ, FBX or glTF through Blender's importers, a COLLADA
+  through its own reader (`cc0_dae.py`), the aurochs' picture raised into a relief. A module's contract in `kits.json`'s
+  `cc0` section takes its part of the pick: only some objects, a turn, a tilt, a box kept, a plane cut and closed, the
+  biggest loose pieces, a ragged breach in its north side, and faces above a height in another part, in that order.
+- **Then every module** is cleaned (doubles merged, degenerate and loose pieces gone, faces turned out) and collapsed
+  to its budget. Each loose piece is turned over if it encloses less than nothing about its own middle, as an open
+  sheet's way out is only known so. It is scaled whole to its size, its foot on z 0, its middle on x 0, y 0 and its
+  front to the north. Each face wears its part, with UVs laid by box projection in metres and shading as the kit's.
+- **The checks** (`envelope.cc0_problems`): each module no side over its size by 2%, one side within it; seated; under
+  its budget; every part it names worn and no other; no loose piece wound inward.
+- **The names** are `cc0.<use>`, in `kits.json`'s order: the colossus, bridges, stairs, chandeliers and lights, the
+  mine's works, rubble, pillars, crates, reliefs, statues, relics, the coffin and urn, the ship's hull, the chapel,
+  crystals, cave forms, the gear and the mill wheel.
+- **The sheets**: `build.py --preview` draws a sheet of the CC0 pieces for each style they fit, each by torchlight in
+  that style's pictures, the pieces turned to show their fronts.
+- **On the page** (`dungeonModules.ts`): `loadStylePack(CC0_PACK)` fetches the pack from `modules.json`'s `cc0` key;
+  its pieces are drawn in the dungeon's own pictures by their parts, never the picks' own textures.
 
 ## Limits
 
