@@ -183,18 +183,23 @@ it packs (`desktop.yml`), so a trial pack's update file names none (`updates.ts`
 
 ### Releases and downloads
 
-A merge into `main` releases the app once the same commit has passed the check, when what its installers are built
-from changed since the last release (`desktop/` but its tests, `client/src/desktop.ts`, the icon's art in
-`site/src/art`, the pixel kit it is drawn with in `client/src/art`, the logo it draws in
+A merge into `main` releases the app for Windows and Linux once the same commit has passed the check, when what its
+installers are built from changed since the last release (`desktop/` but its tests, `client/src/desktop.ts`, the icon's
+art in `site/src/art`, the pixel kit it is drawn with in `client/src/art`, the logo it draws in
 `client/src/cinema/logoPicture.ts`, and `desktop.yml`): `ci.yml` calls `desktop.yml`, whose `ready` job asks
 `.github/deploy-ready.sh`, as the rooms and the bot do, and each release is recorded as a deployment to the `desktop`
 environment for the next to compare with. The owner's yes to the merge covers it
 ([[The Desktop App Releases With Each Merge That Changes It]]). Run by hand from `main`, it releases all the same. A
-merge of the game alone releases nothing: the app plays the game the site serves. Each release:
+merge of the game alone releases nothing: the app plays the game the site serves. A merge leaves the Mac out, so its run
+never waits on a Mac runner GitHub may not give: the Mac is released by hand, `desktop.yml` run from `main` with `mac`,
+after the owner's yes, and recorded under `desktop-mac`
+([[A Merge Releases the Desktop App for Windows and Linux Without Waiting for the Mac]]). Each half, Windows with Linux
+and the Mac, keeps its own version and feed. Each release:
 
 1. Its commit must have passed the CI check. Its version is the commit's UTC time, `year.monthday.hourminute`
    (`2026.1125.1230`; `release/version.ts`), never bumped by hand ([[Versions Are Not Counters]]), and must be after
-   the one published; a feed that answers anything but itself or "not found" stops the release.
+   the one its half published (`latest.yml`, or `latest-mac.yml` for the Mac); a feed that answers anything but itself
+   or "not found" stops the release.
 2. Each platform's installers are packed on its own runner, which holds no Cloudflare token: the Windows installer
    (per user, its folder chosen), a disk image and a zip for each Mac (Apple silicon and Intel), and an AppImage and
    a Debian package for Linux, packed apart and their feeds made one (`release/publish.ts` `mergeFeeds`), as a Debian
@@ -203,8 +208,9 @@ merge of the game alone releases nothing: the app plays the game the site serves
    without the notarizing key stops the release, as a Mac refuses an app signed but not notarized. Electron's fuses are
    set: no running as Node, no Node options or inspector from outside, the app's archive checked against its hash and
    the only code loaded; on a Mac the app is then signed ad hoc again, as setting them breaks the signature it had.
-3. Only when every installer is there (`release/publish.ts`) are they put on R2 under `desktop/`, then `latest.json`,
-   then the feeds, so no copy reads a feed that names a file not yet there.
+3. Only when every installer of its half is there (`release/publish.ts`) are they put on R2 under `desktop/`, then
+   `latest.json`, which names the other half's installers at the version its own feed answers, then the feeds, so no
+   copy reads a feed that names a file not yet there.
 
 `site/worker.ts` answers `noshores.online/download/` from there ([[Website]]): a release's files by name, kept for
 good, each read in one range at a time; the feeds read afresh; and `windows`, `mac-arm64`, `mac-x64`,

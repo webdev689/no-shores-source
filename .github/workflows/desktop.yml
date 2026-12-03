@@ -3,11 +3,12 @@ name: desktop
 # The desktop app: Electron around the game noshores.online serves (desktop/). A pull request or a push to main that
 # changes it packs the app for Linux, with no feed to update from, and starts the packed app on the game's own build,
 # on the CPU's WebGPU, until it says the game's adapter came up. ci.yml calls it from main once the same commit has
-# passed the check, and it releases when what the installers are built from has changed since the last release: the
-# owner's yes to the merge covers it. Run by hand from main it releases whether anything changed or not. A release's
-# version is its commit's time and must be after the one published, each platform's installers are packed on its own
-# runner with no Cloudflare token, and only when every one is whole are they put on R2 under desktop/, the installers
-# before the feeds, where noshores.online/download/ answers.
+# passed the check, and it releases Windows and Linux when what the installers are built from has changed since the
+# last release: the owner's yes to the merge covers it. Run by hand from main it releases whether anything changed or
+# not, and with `mac` the Mac alone, which a merge leaves out so a merge never waits on a Mac runner. A release's
+# version is its commit's time and must be after the one its half published, each platform's installers are packed on
+# its own runner with no Cloudflare token, and only when every one is whole are they put on R2 under desktop/, the
+# installers before the feeds, where noshores.online/download/ answers.
 on:
   pull_request:
     paths:
@@ -39,6 +40,11 @@ on:
         type: boolean
         default: false
   workflow_dispatch:
+    inputs:
+      mac:
+        description: Release the Mac app alone, which a merge leaves out.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -147,6 +153,7 @@ jobs:
       - id: version
         env:
           GH_TOKEN: ${{ github.token }}
+          FEED: ${{ inputs.mac && 'latest-mac.yml' || 'latest.yml' }}
         run: |
           set -euo pipefail
           if [ "$GITHUB_REF" != refs/heads/main ]; then
@@ -161,9 +168,9 @@ jobs:
           fi
           # Only a feed that is not there means nothing is published: any other failure stops the release, so it never
           # goes back behind a version it could not read.
-          status=$(curl -sS -o "$RUNNER_TEMP/latest.yml" -w '%{http_code}' https://noshores.online/download/latest.yml)
+          status=$(curl -sS -o "$RUNNER_TEMP/$FEED" -w '%{http_code}' "https://noshores.online/download/$FEED")
           case "$status" in
-            200) published=$(sed -n 's/^version: //p' "$RUNNER_TEMP/latest.yml") ;;
+            200) published=$(sed -n 's/^version: //p' "$RUNNER_TEMP/$FEED") ;;
             404) published="" ;;
             *) echo "::error::the published feed answered $status"; exit 1 ;;
           esac
@@ -178,7 +185,7 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: ${{ inputs.mac && fromJSON('["macos-latest"]') || fromJSON('["ubuntu-latest", "windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
@@ -253,12 +260,16 @@ jobs:
     needs: [version, build]
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # Each release is recorded against the commit it came from, which the next merge's run compares with.
-    environment: desktop
+    # Each release is recorded against the commit it came from, which the next merge's run compares with; the Mac's
+    # apart, as merges release only Windows and Linux.
+    environment: ${{ inputs.mac && 'desktop-mac' || 'desktop' }}
     env:
       CLOUDFLARE_ACCOUNT_ID: a27adccb38c8e8b82fa32e5736274a94
       BUCKET: overlook-forge
       VERSION: ${{ needs.version.outputs.version }}
+      HALF: ${{ inputs.mac && 'mac' || 'windows-linux' }}
+      FEED: ${{ inputs.mac && 'latest-mac.yml' || 'latest.yml' }}
+      OTHER_FEED: ${{ inputs.mac && 'latest.yml' || 'latest-mac.yml' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -272,8 +283,18 @@ jobs:
           pattern: desktop-*
           path: release
           merge-multiple: true
+      # latest.json names the other half's installers at the version its own feed answers, none where it answers
+      # "not found", and any other answer stops the release.
       - name: Check the release is whole
-        run: node desktop/release/publish.ts release "$VERSION" > "$RUNNER_TEMP/order.txt"
+        run: |
+          set -euo pipefail
+          status=$(curl -sS -o "$RUNNER_TEMP/other.yml" -w '%{http_code}' "https://noshores.online/download/$OTHER_FEED")
+          case "$status" in
+            200) other=$(sed -n 's/^version: //p' "$RUNNER_TEMP/other.yml") ;;
+            404) other="" ;;
+            *) echo "::error::the published $OTHER_FEED answered $status"; exit 1 ;;
+          esac
+          node desktop/release/publish.ts release "$VERSION" "$HALF" "$other" > "$RUNNER_TEMP/order.txt"
       # The list is read whole first: a tool run in the loop could otherwise read the rest of it as its own input.
       - name: Put the release on R2, the installers before the feeds
         env:
@@ -293,9 +314,10 @@ jobs:
       - name: Check noshores.online answers the release
         run: |
           set -euo pipefail
-          answered=$(curl -fsS "https://noshores.online/download/latest.yml?release=$VERSION" | sed -n 's/^version: //p')
+          answered=$(curl -fsS "https://noshores.online/download/$FEED?release=$VERSION" | sed -n 's/^version: //p')
           if [ "$answered" != "$VERSION" ]; then
-            echo "::error::noshores.online/download/latest.yml answers ${answered:-nothing}, not $VERSION"
+            echo "::error::noshores.online/download/$FEED answers ${answered:-nothing}, not $VERSION"
             exit 1
           fi
-          curl -fsS -o /dev/null -w 'windows: %{http_code} %{redirect_url}\n' https://noshores.online/download/windows
+          mine=$([ "$HALF" = mac ] && echo mac-arm64 || echo windows)
+          curl -fsS -o /dev/null -w "$mine: %{http_code} %{redirect_url}\n" "https://noshores.online/download/$mine"

@@ -15,5 +15,6 @@ status: in force
   ([[The World Editor Is on GitHub Pages]]). So are the rooms, when their code changed
   ([[The Rooms Deploy When Their Code Changes]]), the website and the game at noshores.online
   ([[noshores.online Is Served From Cloudflare, and the Game Is Played There]]), the Discord bot, when its code
-  changed ([[The Discord Bot Deploys on Each Merge]]), and the desktop app's release, when its code changed
-  ([[The Desktop App Releases With Each Merge That Changes It]]).
+  changed ([[The Discord Bot Deploys on Each Merge]]), and the desktop app's release for Windows and Linux, when its
+  code changed ([[The Desktop App Releases With Each Merge That Changes It]]). The Mac's is run by hand, after its own
+  yes ([[A Merge Releases the Desktop App for Windows and Linux Without Waiting for the Mac]]).
