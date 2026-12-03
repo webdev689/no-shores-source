@@ -106,6 +106,29 @@ export function sweptBoxes(hull: number): readonly Box[] {
   return boxes;
 }
 
+/** Each sail of a rig as it stands now, set and trimmed to its wind or furled on its spars, as a box in its ship's
+ *  frame: the canvas the aim's eye keeps clear of over an end of the ship. */
+export function canvasBoxes(rig: { canvas(): Float32Array[] }): Box[] {
+  return rig.canvas().flatMap((points): Box[] => {
+    if (points.length < 3) return [];
+    const low = [Infinity, Infinity, Infinity];
+    const high = [-Infinity, -Infinity, -Infinity];
+    points.forEach((value, index) => {
+      const axis = index % 3;
+      low[axis] = Math.min(low[axis] ?? Infinity, value);
+      high[axis] = Math.max(high[axis] ?? -Infinity, value);
+    });
+    const [lowAlong = 0, lowOut = 0, lowUp = 0] = low;
+    const [highAlong = 0, highOut = 0, highUp = 0] = high;
+    return [
+      [
+        [lowAlong, lowOut, lowUp],
+        [highAlong, highOut, highUp],
+      ],
+    ];
+  });
+}
+
 /** Where a ray from `from` along `way` (both in a box's frame) leaves the box, if it ever is in it ahead of `from`. */
 function exitOf(box: Box, from: Point, way: Point): number | null {
   let [enter, leave] = [-Infinity, Infinity];

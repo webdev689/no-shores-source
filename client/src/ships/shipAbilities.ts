@@ -35,9 +35,9 @@ const BATTERY_NAMES: Readonly<Record<SideName, string>> = {
 
 /** The abilities of `player`'s ship in the bar's order (bow, port, starboard, stern, burst, brace, load), the look
  *  bearing on `looked` (none out of the fight's view), each with its key from `keys`. The battery the look bears on is
- *  lit whatever it is doing, as DFO's rose lights it, unless it cannot fire at all. Its guns are silent and it cannot
- *  burst once it is no longer afloat; going down, it no longer braces or loads either; braced, its guns hold; with no
- *  fire barrel left, its stern has none to roll. */
+ *  lit whatever it is doing, as DFO's rose lights it; the stern's pause between barrels counts no seconds, as DFO's
+ *  never does. Its guns are silent and it cannot burst once it is no longer afloat; going down, it no longer braces or
+ *  loads either; braced, its guns hold; with no fire barrel left, its stern has none to roll. */
 export function shipAbilities(player: FightVessel, looked: SideName | null, keys: ShipKeys = SHIP_KEYS): ShipAbility[] {
   const { guns, state } = player;
   const afloat = state === 'afloat';
@@ -49,7 +49,7 @@ export function shipAbilities(player: FightVessel, looked: SideName | null, keys
     const ready = left <= 0;
     const empty = name === 'stern' && guns.barrels <= 0;
     const unable = !afloat || guns.braced || empty;
-    const lit = !unable && looked === name;
+    const lit = looked === name;
     const how = ready ? (lit ? 'laid, ready' : 'ready') : `${Math.ceil(left)} s to reload`;
     return {
       id: name,
@@ -59,7 +59,7 @@ export function shipAbilities(player: FightVessel, looked: SideName | null, keys
       state: ready ? 'ready' : 'charging',
       unable,
       charge: ready ? 1 : share(guns.progress[index] ?? 0),
-      left,
+      left: name === 'stern' ? 0 : left,
       running: 0,
       laid: lit,
       said: !afloat ? 'guns silent' : guns.braced ? 'braced, holding fire' : empty ? 'no barrels' : how,

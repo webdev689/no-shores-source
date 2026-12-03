@@ -16,7 +16,7 @@ import type { HullMask } from '../water/hullMask.ts';
 import type { FleetInput, FleetVessel } from './fleetLink.ts';
 import type { FleetSloop } from './fleetPlay.ts';
 import { AimCamera, type AimShip } from './aimCamera.ts';
-import { aimOf, easedAimOf, type MarkDrawer, SHIP_RUNG } from './naval.ts';
+import { aimOf, type AimScene, easedAimOf, type MarkDrawer, SHIP_RUNG } from './naval.ts';
 import type { Orbit } from './orbit.ts';
 import { sailsAt } from './sailing.ts';
 
@@ -70,9 +70,10 @@ export class FleetScene {
 
   /** The camera `seconds` on: eased to the battery the look bears on while `aiming` and its guns can speak, and home
    *  again; the look it lays while aiming is kept for the next step (`look`). */
-  aimCamera(orbit: Orbit, view: LandView, shown: number, aiming: boolean, seconds: number): Orbit {
-    const speaks = aiming && this.play.session.own()?.state === 'afloat';
-    const how = { shown, aiming, speaks, hull: SLOOP_HULL };
+  aimCamera(orbit: Orbit, view: LandView, scene: AimScene, seconds: number): Orbit {
+    const speaks = scene.aiming && this.play.session.own()?.state === 'afloat';
+    const { shown, canvas } = scene;
+    const how = { shown, aiming: scene.aiming || scene.fired, speaks, hull: SLOOP_HULL, canvas };
     const others = this.play
       .others()
       .filter((vessel) => vessel.state !== 'sunk')

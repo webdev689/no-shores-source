@@ -417,7 +417,7 @@ export class FightFeel {
     if (after !== null) this.magazines.set(number, now + after);
   }
 
-  /** The frame's moments from the ships' numbers: magazines due go up, its sides coming ready and a captain running
+  /** The frame's moments from the ships' numbers: magazines due go up, its batteries coming ready and a captain running
    *  out are heard, its ports glint while it stands run out, and its battered hull smokes. */
   private moments(ships: ReadonlyMap<number, FeelShip>, now: number, seconds: number, toWindow: Window): void {
     const own = ships.get(0);

@@ -4,7 +4,7 @@ import type { FleetLook } from '../rules/fleetRules.ts';
 import type { ShipFloats } from '../rules/landRules.ts';
 import { RANKS, shipName } from '../ships/shipBars.ts';
 import { Afloat } from './afloat.ts';
-import { layWords, wordsFor } from './fighting.ts';
+import { layWords, sideReady, wordsFor } from './fighting.ts';
 import type { FleetInput, FleetSession, FleetVessel } from './fleetLink.ts';
 
 /** How long a message stays on the panel, seconds. */
@@ -84,7 +84,7 @@ export class FleetSloop extends Afloat {
       const load = LOADS[own.load - 1] ?? 'round';
       lines.push(
         `Your Sloop: hull ${whole(own.hurts.hull, own.hurts.maxHull)}, sails ${whole(own.hurts.sail, own.hurts.maxSail)}.` +
-          ` Bow ${side(2)}, port ${side(0)}, starboard ${side(1)}, stern ${side(3)} (${own.barrels} fire barrels).` +
+          ` Bow ${side(2)}, port ${side(0)}, starboard ${side(1)}, stern ${side(3)} (${own.barrels} fire barrel${own.barrels === 1 ? '' : 's'}).` +
           ` ${load[0]?.toUpperCase() ?? ''}${load.slice(1)} shot.` +
           (own.braced ? ' Braced.' : ''),
       );
@@ -104,7 +104,10 @@ export class FleetSloop extends Afloat {
           ` hull ${whole(hurts.hull, hurts.maxHull)}, sails ${whole(hurts.sail, hurts.maxSail)}, ${Math.round(hurts.crew)} men.`,
       );
     }
-    if (lay) lines.push(layWords(lay, true));
+    if (lay && own) {
+      const guns = { left: own.guns.left, braced: own.braced, barrels: own.barrels };
+      lines.push(layWords(lay, sideReady({ state: own.state, guns }, lay.side)));
+    }
     const id = this.session.id;
     const broadside = captains.some(
       (vessel) => vessel.target === id && vessel.runOut !== 0 && vessel.state === 'afloat',

@@ -17,6 +17,7 @@ import type { ShipCamera } from '../ships/shipView.ts';
 import type { HullMask } from '../water/hullMask.ts';
 import type { Afloat } from './afloat.ts';
 import { AimCamera, type AimShip } from './aimCamera.ts';
+import type { Box } from './shipClear.ts';
 import { type FightInput, type FightSource, Fighting, sideReady } from './fighting.ts';
 import { cameraOf, type Orbit, PITCH_LIMITS } from './orbit.ts';
 import { sailsAt, type Sailing } from './sailing.ts';
@@ -220,12 +221,15 @@ export class Naval {
   }
 
   /** The camera `seconds` on (`easedAimOf`): eased to the battery the look bears on while `aiming` and its guns can
-   *  speak, and home again; the look it lays while aiming is kept for the next step (`look`). */
-  aimCamera(orbit: Orbit, sailing: Aboard, view: Window, shown: number, aiming: boolean, seconds: number): Orbit {
+   *  speak, and home again; the look it lays while aiming, or as a release fires, is kept for the next step
+   *  (`look`). */
+  aimCamera(orbit: Orbit, sailing: Aboard, view: Window, scene: AimScene, seconds: number): Orbit {
     const answer = this.fight?.view;
-    const speaks = aiming && answer?.player.state === 'afloat';
+    const speaks = scene.aiming && answer?.player.state === 'afloat';
     const others = answer ? captainShips(answer, this.shown) : [];
-    const how = { shown, aiming, speaks, hull: answer?.player.hull_kind ?? SLOOP_HULL };
+    const guns = answer?.player.hull_kind ?? SLOOP_HULL;
+    const { shown, canvas } = scene;
+    const how = { shown, aiming: scene.aiming || scene.fired, speaks, hull: this.shown(guns), guns, canvas };
     const aimed = easedAimOf(this.aimEye, orbit, sailing, view, how, answer?.lay ?? null, others, seconds);
     [this.aimed, this.looking] = [aimed.look, aimed.side];
     return aimed.orbit;
@@ -394,13 +398,26 @@ function captainShips(answer: FightView, shown: (hull: number) => number): AimSh
     });
 }
 
-/** What the aim is given from its scene: heights drawn `shown` times their own; whether the aim is held; whether
- *  the ship's guns can speak (afloat), so the eye goes out; and the hull it lays from. */
+/** What an editor's scene tells its aim each frame: heights drawn `shown` times their own; whether the aim is held;
+ *  whether a release fires this frame (a quick click fires where the look already is, as DFO's does); and the own
+ *  ship's canvas as it stands. */
+export interface AimScene {
+  readonly shown: number;
+  readonly aiming: boolean;
+  readonly fired: boolean;
+  readonly canvas: readonly Box[];
+}
+
+/** What the aim is given from its scene: heights drawn `shown` times their own; whether it lays a look; whether
+ *  the ship's guns can speak (afloat, the aim held), so the eye goes out; and the hull it is drawn as. */
 export interface AimHow {
   readonly shown: number;
   readonly aiming: boolean;
   readonly speaks: boolean;
   readonly hull: number;
+  /** The hull whose guns the rules fire, where the drawn hull is another; and its canvas as it stands. */
+  readonly guns?: number;
+  readonly canvas?: readonly Box[];
 }
 
 /** The aim camera while laying from a ship (`AimCamera`), as DFO's: `orbit`'s eye eased to the battery the look
@@ -417,7 +434,7 @@ export function easedAimOf(
   others: readonly AimShip[],
   seconds: number,
 ): { readonly orbit: Orbit; readonly look: FightLook | null; readonly side: SideName } {
-  const lying = aimShipOf(ship, view, how.hull);
+  const lying = { ...aimShipOf(ship, view, how.hull), guns: how.guns, canvas: how.canvas };
   // A look over the horizon would put the orbit's own eye under the water: home stands where the lowest look has it.
   const level = { ...orbit, pitch: Math.max(orbit.pitch, PITCH_LIMITS.lowest) };
   const [eastM, southM, upM] = cameraOf(level).eye;

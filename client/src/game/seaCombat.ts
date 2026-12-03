@@ -2,12 +2,12 @@
 // down from the raised sea to their Sloop at true scale, every captain in its own hull and colours, and the sea
 // room's fight is fought there, by the World Editor's own fight (its aim, lay, effects and panel), until every
 // captain sinks or is gone; then it pans back up.
-import { AimCamera, type AimFrame, type AimShip } from '../editor/aimCamera.ts';
+import { AIM_CAM_TAU, AimCamera, type AimFrame, type AimShip } from '../editor/aimCamera.ts';
 import { AIM_HIGHEST_LOOK } from '../editor/aimInput.ts';
 import { type FightInput, type FightSource, Fighting } from '../editor/fighting.ts';
 import { type MarkDrawer, Naval, type Window } from '../editor/naval.ts';
 import { cameraOf, type Orbit } from '../editor/orbit.ts';
-import { ORBIT_CLEAR_M, orbitClearance } from '../editor/shipClear.ts';
+import { canvasBoxes, ORBIT_CLEAR_M, orbitClearance } from '../editor/shipClear.ts';
 import { sailsAt } from '../editor/sailing.ts';
 import { FIELD_OF_VIEW, smooth01 } from '../overworld/overworldCamera.ts';
 import type { SeaFightModel } from '../plus/seaFight.ts';
@@ -278,9 +278,9 @@ export class SeaCombat {
   }
 
   /** A pitch within the aim's reach while aiming (over the horizon, where the guns throw farthest), else the
-   *  orbit's. */
+   *  orbit's, but never higher than a look let go over the horizon as it eases back down. */
   private pitched(pitch: number): number {
-    return Math.min(PITCH[1], Math.max(this.aiming ? AIM_HIGHEST_LOOK : PITCH[0], pitch));
+    return Math.min(PITCH[1], Math.max(this.aiming ? AIM_HIGHEST_LOOK : Math.min(PITCH[0], this.orbit.pitch), pitch));
   }
 
   /** The right button held aims; let go, the battery the look bears on fires as it stands, or the rules say why it
@@ -316,12 +316,13 @@ export class SeaCombat {
     this.wheelAt = time;
   }
 
-  /** The player's ship as it is drawn: on the rules' pose, or the swell it is drawn on. */
-  private ownShip(): AimShip {
+  /** The player's ship as it is drawn: on the rules' pose, or the swell it is drawn on, its canvas as it stands. */
+  ownShip(): AimShip {
     const [x = 0, y = 0, heading = 0] = this.last.player.ship;
     const [heave = 0, pitch = 0, roll = 0] = this.last.player.pose;
     const drawn = this.ownPose?.(x, y, heading) ?? { heave, pitch, roll };
-    return { x, y, heading, ...drawn, hull: this.ownHull, guns: this.ownGuns };
+    const rig = this.rigs.get(0)?.rig;
+    return { x, y, heading, ...drawn, hull: this.ownHull, guns: this.ownGuns, canvas: rig ? canvasBoxes(rig) : [] };
   }
 
   /** The fight's camera round the player's ship `seconds` on, standing back at least as far as clears its hull and
@@ -353,7 +354,8 @@ export class SeaCombat {
         const [heave = 0, pitch = 0, roll = 0] = vessel.pose;
         return { x, y, heading, heave, pitch, roll, hull };
       });
-    const [aiming, speaks] = [this.aiming, this.aiming && this.last.player.state === 'afloat'];
+    // A release fires where the look already is, so its frame lays one, however quick the click.
+    const [aiming, speaks] = [this.aiming || this.fire, this.aiming && this.last.player.state === 'afloat'];
     const ask = { home, ship: this.ownShip(), yaw: orbit.yaw, pitch: orbit.pitch, aiming, speaks, others };
     return this.aimCamera.frame({ ...ask, lay: this.last.lay }, seconds);
   }
@@ -364,6 +366,9 @@ export class SeaCombat {
     [this.swell, this.waterTime] = [swell, time];
     // The answer that came since the last frame first: the ship is drawn from it, so the eye riding it rides it too.
     this.last = this.naval.view ?? this.last;
+    // Let go over the horizon, the look eases down into the orbit's clamp as the eye eases home, never snapping.
+    const over = Math.min(0, this.orbit.pitch - PITCH[0]) * Math.exp(-seconds / AIM_CAM_TAU);
+    if (!this.aiming) this.orbit = { ...this.orbit, pitch: Math.max(this.orbit.pitch, PITCH[0] + over) };
     const aimed = this.aimAt(this.orbitAt(seconds), seconds);
     this.looking = aimed.side;
     const input: FightInput = {

@@ -271,16 +271,20 @@ test("the World Editor's aim eases the eye out to the battery the look bears on 
     return Math.hypot(x - (battery[0] ?? 0), y - (battery[1] ?? 0), z - (battery[2] ?? 0));
   };
   const home = off(orbit);
-  const first = off(naval.aimCamera(orbit, sailing, WINDOW, 1, true, 1 / 60));
+  const first = off(
+    naval.aimCamera(orbit, sailing, WINDOW, { shown: 1, aiming: true, fired: false, canvas: [] }, 1 / 60),
+  );
   assert.ok(first > home * 0.8, `a frame in it has barely left the orbit (${first} of ${home} m)`);
   let seen = orbit;
-  for (let frame = 0; frame < 120; frame++) seen = naval.aimCamera(orbit, sailing, WINDOW, 1, true, 1 / 60);
+  for (let frame = 0; frame < 120; frame++)
+    seen = naval.aimCamera(orbit, sailing, WINDOW, { shown: 1, aiming: true, fired: false, canvas: [] }, 1 / 60);
   assert.ok(off(seen) < 0.05, 'two seconds on it stands at the battery');
   const look = naval.look();
   assert.ok(look && Math.abs(look.bearing - 90) < 1e-9, 'square off its starboard side');
   const ray = look.ray ?? [];
   assert.ok(Math.abs((ray[3] ?? 0) - Math.sin(seen.yaw) * Math.cos(seen.pitch)) < 1e-9, 'along the view');
-  for (let frame = 0; frame < 240; frame++) seen = naval.aimCamera(orbit, sailing, WINDOW, 1, false, 1 / 60);
+  for (let frame = 0; frame < 240; frame++)
+    seen = naval.aimCamera(orbit, sailing, WINDOW, { shown: 1, aiming: false, fired: false, canvas: [] }, 1 / 60);
   assert.equal(seen, orbit, 'let go, it is home');
   assert.equal(naval.look(), null);
 });

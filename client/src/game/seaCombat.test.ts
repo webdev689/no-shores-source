@@ -232,9 +232,7 @@ test('a tap of Shift asks the room for one burst of speed, however long it is he
 
 /** The player's ship as `fight` last drew it, as the aim sees it, and the eye for its battery on `side`. */
 const batteryOf = (fight: SeaCombat, side: 'port' | 'starboard' | 'bow' | 'stern') => {
-  const drawn = fight.ownAt(1);
-  assert.ok(drawn);
-  const ship: AimShip = { ...drawn, hull: SLOOP_HULL };
+  const ship = fight.ownShip();
   return { ship, eye: batteryEye(ship, side, mouthsOf(ship, side, null), []) };
 };
 
@@ -287,7 +285,7 @@ test("a sinking ship's guns are silent: aiming never moves its eye", async () =>
   assert.ok(orbit && shots.every((shot) => away(shot, orbit.eye) < 1e-6));
 });
 
-test('while aiming the look may rise over the horizon to the longest throw; the orbit keeps its own clamp', async () => {
+test("while aiming the look may rise over the horizon to the longest throw; let go, it eases into the orbit's clamp", async () => {
   const { fight, orders, frames } = ordered();
   fight.aim(true);
   // Turned to look over its starboard side, and up past the horizon.
@@ -297,8 +295,10 @@ test('while aiming the look may rise over the horizon to the longest throw; the 
   assert.ok(range >= 153.6, `the look reaches ${range} m`);
   fight.aim(false);
   fight.drag(0, -1000);
-  const [shot] = await frames(1);
-  assert.ok(shot && shot.pitch >= 0.05 - 1e-9, `the orbit looks ${shot?.pitch} down`);
+  const [first] = await frames(1);
+  assert.ok(first && first.pitch < 0 && first.pitch > -0.35, `let go, it eases down, never snapping: ${first?.pitch}`);
+  const settled = (await frames(60)).at(-1);
+  assert.ok(settled && settled.pitch >= 0.05 - 1e-3, `and comes into the orbit's clamp: ${settled?.pitch} down`);
 });
 
 test('a held aim turns with the view, laying the battery its look bears on; a drag up lays it farther', async () => {

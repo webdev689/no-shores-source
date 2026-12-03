@@ -1,10 +1,9 @@
 // The ship's abilities at the bottom left in a sea fight, built as the Art's bar is (`ringSlot.ts`): each an icon in a
 // brass ring over its key's keycap. A battery's ring is swept dark as it reloads, its last seconds counted, lit once
 // loaded and glowing gold while the look bears on it, the stern's counting its fire barrels left; the burst's drains
-// its light as it runs and sweeps
-// as it recharges; the brace's is lit while it is held; the load's shows the shot the guns take. Each flashes as it is
-// used (a side fires, the burst begins, the brace is taken, the load changes) and greys under a hatch while it cannot
-// be. It is drawn from a list of abilities, so another is one more of them.
+// its light as it runs and sweeps as it recharges; the brace's is lit while it is held; the load's shows the shot the
+// guns take. Each flashes as it is used (a battery fires, the burst begins, the brace is taken, the load changes) and
+// greys under a hatch while it cannot be. It is drawn from a list of abilities, so another is one more of them.
 import { motionReduced } from '../plus/kit.ts';
 import type { ShipAbility } from '../plus/seaFight.ts';
 import { TONES } from '../plus/tones.ts';
@@ -61,13 +60,13 @@ export function shipSlotShown(ability: ShipAbility): ShipSlotShown {
   return {
     sweep: state === 'charging' ? sweepOf(ability.charge, ability.left) : null,
     drain: state === 'active' ? drainSteps(ability.running) : 0,
-    glow: ability.unable ? null : glow,
+    glow: ability.unable && !ability.laid ? null : glow,
   };
 }
 
-/** Which of `now`'s abilities were used since `was`: its recharge begun again (a side fired, the burst spent), its
+/** Which of `now`'s abilities were used since `was`: its recharge begun again (a battery fired, the burst spent), its
  *  use begun (the brace taken) or its picture changed (another load). One not there before was not. A new load puts
- *  each loaded side back on its clock, which is no side fired. */
+ *  each loaded battery back on its clock, which is no battery fired. */
 export function usedBetween(was: readonly ShipAbility[] | null, now: readonly ShipAbility[]): boolean[] {
   const changed = (ability: ShipAbility) => was?.find((each) => each.id === ability.id)?.icon !== ability.icon;
   const reloaded = now.some((ability) => ability.id === 'load' && was !== null && changed(ability));

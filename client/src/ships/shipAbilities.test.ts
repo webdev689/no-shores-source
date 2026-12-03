@@ -55,15 +55,17 @@ test('a broadside reloads as its share loaded and the seconds it still takes, re
   assert.deepEqual([bow.state, bow.said, stern.state], ['charging', '3 s to reload', 'ready'], 'each by its own');
 });
 
-test('the battery the look bears on is lit while it loads too, but not while it cannot fire at all', () => {
+test('the battery the look bears on is lit whatever it is doing, as DFO lights it', () => {
   assert.equal(shownOf({}, 'starboard').starboard.laid, true);
   assert.equal(shownOf({}, 'starboard').starboard.said, 'laid, ready');
   assert.equal(shownOf({}, 'port').port.laid, true, 'still loading');
   assert.equal(shownOf({}, 'port').port.said, '4 s to reload');
   assert.equal(shownOf({}, 'port').starboard.laid, false, 'the other side');
   assert.equal(shownOf({}, 'bow').bow.laid, true);
-  assert.equal(shownOf(guns({ braced: true }), 'starboard').starboard.laid, false, 'braced');
-  assert.equal(shownOf(guns({ barrels: 0 }), 'stern').stern.laid, false, 'no fire barrel left');
+  assert.equal(shownOf(guns({ braced: true }), 'starboard').starboard.laid, true, 'braced');
+  assert.equal(shownOf(guns({ barrels: 0 }), 'stern').stern.laid, true, 'no fire barrel left');
+  const pausing = shownOf(guns({ left: [0, 0, 0, 1.2], progress: [1, 1, 1, 0.1] }), 'stern').stern;
+  assert.equal(pausing.left, 0, "the stern's pause counts no seconds");
 });
 
 test("the stern's fire barrels show how many are left, and none left cannot be rolled", () => {

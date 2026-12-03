@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import {
+  batteryMouths,
   HULL_NAMES,
   hullName,
   hullOfCaptain,
@@ -55,4 +57,19 @@ test("a fight captain's hull points are never read as its hull's number", () => 
 test('a ship at sea and a fleet vessel name their hull in `hull`', () => {
   assert.equal(hullOfCaptain({ hull: 1 }), 1, "a Hostile's Schooner at sea");
   assert.equal(hullOfCaptain({}), SLOOP_HULL, 'a room from before hulls: the Sloop');
+});
+
+test("each hull's bow guns and fire barrels stand where the rules' arms put them", async () => {
+  const arms = await readFile(new URL('../../../crates/naval/src/arms.rs', import.meta.url), 'utf8');
+  HULL_NAMES.forEach((name, hull) => {
+    const block = new RegExp(`pub const ${name.toUpperCase()}_ARMS: Arms = Arms \\{([\\s\\S]*?)\\n\\};`).exec(
+      arms,
+    )?.[1];
+    assert.ok(block, `${name}'s arms`);
+    for (const end of ['bow', 'stern'] as const) {
+      const set = new RegExp(`\\b${end}: &(\\[\\[.*?\\]\\]),`).exec(block)?.[1];
+      assert.ok(set, `${name}'s ${end}`);
+      assert.deepEqual(batteryMouths(hull, end), JSON.parse(set), `${name}'s ${end}`);
+    }
+  });
 });

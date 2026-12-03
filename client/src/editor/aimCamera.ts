@@ -6,7 +6,7 @@ import type { FightLook, SideName } from '../rules/fightRules.ts';
 import { batteryMouths, hullBox } from '../ships/hulls.ts';
 import { shipAxes } from '../ships/shipAxes.ts';
 import { aimLook, lookBearing, sideForBearing } from './aim.ts';
-import { type Box, sweptBoxes } from './shipClear.ts';
+import type { Box } from './shipClear.ts';
 
 /** Where the eye stands for a battery, metres: a broadside's `outM` past its guns' middle along their fire and
  *  `aftM` toward the stern; every battery's `upM` over its mouths' middle; the bow's at least `aheadM` past its guns
@@ -19,8 +19,9 @@ export const AIM_CAM_TAU = 0.22;
 type Point = readonly [number, number, number];
 
 /** A ship as the aim sees it, as it is drawn: its middle (metres east and south), heading (radians clockwise from
- *  north), its waterline's height, its bow's rise and its heel to starboard (radians), its hull's number, and the hull
- *  whose guns the rules fire where that is another (the story's Brig fires a Sloop's). */
+ *  north), its waterline's height, its bow's rise and its heel to starboard (radians), its hull's number, the hull
+ *  whose guns the rules fire where that is another (the story's Brig fires a Sloop's), and its canvas as it stands
+ *  (`canvasBoxes`), where it is the ship the aim lays from. */
 export interface AimShip {
   readonly x: number;
   readonly y: number;
@@ -30,6 +31,7 @@ export interface AimShip {
   readonly roll: number;
   readonly hull: number;
   readonly guns?: number;
+  readonly canvas?: readonly Box[];
 }
 
 /** A box as it lies in the world: its middle, its three unit axes, and its half size along each. */
@@ -149,8 +151,8 @@ export function mouthsOf(ship: AimShip, side: SideName, lay: AimAsk['lay']): Poi
 }
 
 /** Where the eye stands for `side`'s battery of `ship`, its mouths at `mouths`: over its broadside's guns, out past
- *  them and toward the stern, or over an end (`endEye`); then pulled in toward the mouths to stand `AIM_EYE.clearM`
- *  short of any hull of `others` the way out would meet. */
+ *  them and toward the stern, or over an end (`endEye`, clear of its hull and its canvas as it stands); then pulled in
+ *  toward the mouths to stand `AIM_EYE.clearM` short of any hull of `others` the way out would meet. */
 export function batteryEye(ship: AimShip, side: SideName, mouths: readonly Point[], others: readonly AimShip[]): Point {
   const count = Math.max(1, mouths.length);
   const middle = mouths.reduce<Point>(
@@ -167,7 +169,7 @@ export function batteryEye(ship: AimShip, side: SideName, mouths: readonly Point
           side,
           middle,
           forward,
-          sweptBoxes(ship.hull).map((box) => lyingBox(ship, box)),
+          [hullBox(ship.hull), ...(ship.canvas ?? [])].map((box) => lyingBox(ship, box)),
         )
       : [
           middle[0] + fire[0] * AIM_EYE.outM - forward[0] * AIM_EYE.aftM,
@@ -193,7 +195,8 @@ export interface AimAsk {
 }
 
 /** What a frame of the aim is given beside `AimAsk`'s: the view's look, yaw clockwise from north and pitch down
- *  (radians); whether the aim is held; and whether the ship's guns can speak (afloat), so the eye goes out. */
+ *  (radians); whether the aim lays a look; and whether the eye goes out to the battery (the aim held and the ship's
+ *  guns able to speak). */
 export interface AimFrameAsk extends Omit<AimAsk, 'side'> {
   readonly yaw: number;
   readonly pitch: number;
