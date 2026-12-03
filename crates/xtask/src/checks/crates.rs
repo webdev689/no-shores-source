@@ -58,6 +58,7 @@ pub const CRATES: &[CrateRule] = &[
         outside: &["serde", "serde_json", "libm"],
         door: false,
     },
+    CrateRule { name: "wilds", workspace: &["isle", "movement"], outside: &["serde", "serde_json", "libm"], door: false },
     CrateRule {
         name: "room",
         workspace: &[

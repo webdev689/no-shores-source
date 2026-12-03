@@ -60,7 +60,7 @@ impl Walk {
 
     /// Above ground: over the hollow's heights, round the blocks that stand higher than a step, within the bounds of
     /// `ring`.
-    pub(crate) fn open(ground: &impl Terrain, blocks: &[Block], ring: &[[f64; 2]]) -> Self {
+    pub fn open(ground: &impl Terrain, blocks: &[Block], ring: &[[f64; 2]]) -> Self {
         let low = ring.iter().fold([f64::MAX; 2], |low, at| [low[0].min(at[0]), low[1].min(at[1])]);
         let high = ring.iter().fold([f64::MIN; 2], |high, at| [high[0].max(at[0]), high[1].max(at[1])]);
         let mut walk = Walk::over(low, high);

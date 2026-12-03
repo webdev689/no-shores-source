@@ -591,6 +591,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ca718471876992059f251e33aafc334346ada08042b7661dd1fe313a9bced557"
 
 [[package]]
+name = "wilds"
+version = "0.0.0"
+dependencies = [
+ "isle",
+ "libm",
+ "movement",
+ "passage",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "world"
 version = "0.0.0"
 dependencies = [
