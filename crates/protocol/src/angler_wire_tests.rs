@@ -17,7 +17,7 @@ fn every_line_crosses_whole_with_its_node_or_the_sea_and_none_is_sent_with_none(
         AnglerSeen { player: 7, act, from: [10.0, 12.0, 0.5], node: Some(2) },
     ];
     let bytes = snapshot_bytes(&Snapshot { anglers: &anglers, ..plain });
-    // The client's test reads these bytes back (`messages.test.ts`).
+    // The client's test reads these bytes back (`anglerMessages.test.ts`).
     let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
     std::fs::create_dir_all(folder).unwrap();
     std::fs::write(format!("{folder}/anglers.bin"), &bytes).unwrap();
