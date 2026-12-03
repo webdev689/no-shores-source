@@ -1,12 +1,13 @@
 /**
  * What a room host does for the passages: opens a passage zone's room from its name (`passageAsk`), and lays an
  * island's week's web with the room's own module, which a passage zone's room and its island's patrol zone judge each
- * kept character's arrival by (`arrival.ts`).
+ * kept character's arrival by (`arrival.ts`). And for a hub town's forest: opens a block's room from its name
+ * (`forestAsk`).
  */
 
 import type { PassageWeb, Passages } from './arrival.ts';
 import { weekOf } from '../client/src/game/guild/guildLaw.ts';
-import { passageAsk } from './roomNames.ts';
+import { forestAsk, passageAsk } from './roomNames.ts';
 import type { RoomDoor } from './roomDoor.ts';
 
 /** An island's passages' web for a week as the room's module lays it; null for an island with none. */
@@ -35,4 +36,11 @@ export function openPassageRoom(room: Pick<RoomDoor, 'openPassage'>, name: strin
   const asked = passageAsk(name, minute);
   if ('why' in asked) return asked.why;
   return room.openPassage(asked.ask) ? '' : 'No such passage.';
+}
+
+/** Opens the block of a hub town's forest's room `name` at Unix minute `minute`: '' when it opened, else why not. */
+export function openForestRoom(room: Pick<RoomDoor, 'openForest'>, name: string, minute: number): string {
+  const asked = forestAsk(name, minute);
+  if ('why' in asked) return asked.why;
+  return room.openForest(asked.ask) ? '' : 'No such forest.';
 }

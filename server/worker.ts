@@ -27,10 +27,11 @@ import {
   SHUT,
 } from './roomTimes.ts';
 import { OutpostHost, outpostGround } from './outpostHost.ts';
-import { openPassageRoom, passagesOf, websOn } from './passageHost.ts';
+import { openForestRoom, openPassageRoom, passagesOf, websOn } from './passageHost.ts';
 import {
   breachAsk,
   breachRun,
+  forestRoom,
   nodeRoom,
   passageRoom,
   privateRun,
@@ -221,6 +222,7 @@ export class RoomHost extends DurableObject<Env> {
     if (
       privateRun(this.name) ||
       passageRoom(this.name) ||
+      forestRoom(this.name) ||
       this.name.startsWith('sea-dungeon-') ||
       this.outpost ||
       this.dwelling
@@ -287,7 +289,7 @@ export class RoomHost extends DurableObject<Env> {
     // The game's nodes, dungeons, islands and the sea keep characters (at sea, with their ship's hurts): the Test
     // Ground grants gear to try it, a test room gives its test character, and a fleet room is the World Editor's.
     const seas = seaRoom(name);
-    const kinds = ['node-', 'sea-dungeon-', 'region-dungeon-', 'isle-', 'passage-', 'home-', 'cabin-'];
+    const kinds = ['node-', 'sea-dungeon-', 'region-dungeon-', 'isle-', 'passage-', 'forest-', 'home-', 'cabin-'];
     const keeps = kinds.some((kind) => name.startsWith(kind)) || seas !== null;
     const away = (player: number, why?: string, rejoinable?: boolean) => {
       const socket = [...this.players].find(([, held]) => held.player === player)?.[0];
@@ -302,17 +304,17 @@ export class RoomHost extends DurableObject<Env> {
     if (privateRun(name)) this.keeper.forCompany();
     this.breach?.keep(this.keeper);
     // A node's room, its dungeons' and its runs' judge where each kept character comes from; a passage zone takes only
-    // the dives its ways lead in, whoever of their company plays here.
+    // the dives its ways lead in, and a block of a forest the trips, whoever of their company plays here.
     const reached = name.startsWith('node-') ? nodeRoom(name.slice('node-'.length)) : null;
-    const passage = passageRoom(name);
+    const [passage, forest] = [passageRoom(name), forestRoom(name)];
     if (reached?.guild) this.keeper.forGuild(reached.guild);
     const region = regionDungeonRoom(name);
-    const judged = (reached !== null && !tested) || passage !== null || region !== null;
+    const judged = (reached !== null && !tested) || passage !== null || region !== null || forest !== null;
     const ports = this.guarded(() => this.room.mainPorts(), '[]');
     const reach = await roomReach(this.env.NODES, reached && !tested ? reached.id : null, region, ports);
     const judge = (from: string | null, body: string | null) =>
       arrives(name, from, shipOf(body), reach, passagesOf(websOn(this.room, guard), body), stoodIn(body));
-    if (judged) this.keeper.judgingArrivals(judge, passage !== null);
+    if (judged) this.keeper.judgingArrivals(judge, passage !== null || forest !== null);
     if ((reached && !tested) || passage) this.shore.stand(placeOf(name, reach, null));
     // Every room on land, and the sea's flotsam and decks, roll their loot from seeds of their own that no player sees:
     // the sea's own seed shows in its islands'.
@@ -328,7 +330,8 @@ export class RoomHost extends DurableObject<Env> {
       );
     if (name.startsWith('fleet-')) return this.room.openFleet(Date.now() / 1000);
     if (passage) this.why = openPassageRoom(this.room, name, Math.floor(Date.now() / MINUTE_MS));
-    if (passage) return this.why === '' && this.room.reseed(seeds);
+    if (forest) this.why = openForestRoom(this.room, name, Math.floor(Date.now() / MINUTE_MS));
+    if (passage || forest) return this.why === '' && this.room.reseed(seeds);
     const isle = /^isle-(.+)$/.exec(name)?.[1];
     if (isle !== undefined) {
       const opened = await openIsland(this.room, isle, (sea) => this.env.ROOMS.getByName(sea));

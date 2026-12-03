@@ -24,6 +24,9 @@ export interface RoomDoor {
   /** Opens a passage zone's room from its ask (JSON: its island, the week of its web, its zone, its route and the Unix
    *  minute it opens, as crates/room-wasm/src/passage_room_door.rs reads it); false for a zone no week's web holds. */
   openPassage(ask: string): boolean;
+  /** Opens a block of a hub town's forest's room from its ask (JSON: its hub town, week, depth, route and the Unix
+   *  minute it opens, as crates/room-wasm/src/forest_room_door.rs reads it); false for a hub with no forest. */
+  openForest(ask: string): boolean;
   /** An island's passages' web for a week, as JSON (`web_json`); empty for an island with none. */
   passageWeb(island: string, week: number): string;
   /** Opens a Breach's run from its ask (JSON: its gate's zone, its tier 0 Normal or 1 Hard and the Unix minute
@@ -341,6 +344,7 @@ export function startRoomDoor(module: WebAssembly.Module | WebAssembly.Instance)
       return openWith(opens, ask);
     },
     openPassage: (ask) => openWith(exports.room_open_passage, ask),
+    openForest: (ask) => openWith(exports.room_open_forest, ask),
     passageWeb: (island, week) =>
       new TextDecoder().decode(
         take(openWithAnswer((address, length) => exports.room_passage_web(week >>> 0, address, length), island)),
