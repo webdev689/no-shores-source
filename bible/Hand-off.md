@@ -25,6 +25,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #353 The patrol zone draws whole as you arrive and the Saltgrass Downs gets its design pass toward Destiny 2's EDZ
 - #357 Leaving any screen takes the mouse back: no pointer is left on the screen
 - #356 Arriving in another place fills your ammo, but not a dungeon's door or a rejoin
+- #359 A phone's quest list folds at a tap, its camera is the computer's, and its sea view follows the ship
 
 ## Built
 
@@ -223,7 +224,11 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   offline and pictured headless on SwiftShader. Unchecked on a real
   device: the feel of the stick, tap, hold and swipe; the buzz (an iPhone's Safari has no vibration); the safe area's
   insets a real Safari and Chrome report; Battery saver's GPU saving; the full screen and wake lock; Back and the edge
-  swipe; a lost GPU's restart; a screen reader hearing a button's name at a touch.
+  swipe; a lost GPU's restart; a screen reader hearing a button's name at a touch. The owner's first play, on a Galaxy
+  Z Fold 7 unfolded, brought the quest list's fold, the computer's camera and the sea's view following the ship
+  ([[On a Phone the Camera Stands as the Computer's, Follows the Ship at Sea, and the Quest List Folds at a Tap]]):
+  the camera not yet pictured on the GPU, and a phone's plants' 512 px pictures, chosen for the high camera, unchecked
+  under the nearer one.
 - **Mission 1 live**: walk it in the Test Room (its three entries: the whole mission, the introduction alone, the
   caves), then say whether it ships live; shipping it is `"live": true` in `content/quests/missions.json`
   ([[Mission 1 Plays in the Test Room Before It Ships Live]]).

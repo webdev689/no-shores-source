@@ -414,7 +414,7 @@ export class Sea {
     this.travelling?.step(dt, this.room);
     if (this.travelling?.fade.control) this.endTravel();
     view.step(dt);
-    if (view.kind === 'sail' && !this.aboard.active) view.turn(input.turn, input.tilt, dt);
+    if (view.kind === 'sail' && !this.aboard.active) view.turn(input.turn, input.tilt, dt, this.heading);
     const { ship } = this.passage;
     const own = { ...ship, underWay: this.passage.sailing };
     // Every view near it is laid on it at its own size; it is drawn as large as the eye's distance calls for.

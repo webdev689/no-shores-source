@@ -156,7 +156,7 @@ test('a finger landing on a drawn button buzzes once under it, at sea as on foot
  *  `foes`. */
 function fightFrame(width: number, height: number, foes: readonly FighterView[]): HudFrame {
   const matrix = viewProjection(
-    { targetX: 0, targetY: 0, targetZ: 1.7, yaw: 0, pitch: -PHONE_CAMERA.pitch, distance: PHONE_CAMERA.upright },
+    { targetX: 0, targetY: 0, targetZ: 1.7, yaw: 0, pitch: -PHONE_CAMERA.pitch, distance: PHONE_CAMERA.back },
     width / height,
   );
   const marked = foes.map((view, index) => ({
@@ -293,7 +293,7 @@ test('two fingers on the world pinch the camera nearer or farther, kept, and the
         phoneFelt(new PhoneControls(), { ...NOTHING, where: 'foot' }, input.touchNow, clock.at);
         phoneChosen();
         assert.ok(PHONE.reach < before, 'the camera comes nearer');
-        const view = phoneView({ distance: before } as never, true, 10, PHONE.reach);
+        const view = phoneView({ distance: before } as never, 10, PHONE.reach);
         assert.ok(Math.abs(view.distance - PHONE.reach) < 0.05, 'and the view stands there');
         finger('pointerup', 2, 290, 330);
         finger('pointerup', 1, 170, 220);
@@ -303,9 +303,13 @@ test('two fingers on the world pinch the camera nearer or farther, kept, and the
           'its lift neither swings, dodges nor guards',
         );
         assert.equal(input.touchNow.pinch, null, 'the pinch ends with it');
-        assert.equal(kept.get('noshores.camera'), undefined, 'not kept while the fingers pinch');
+        assert.equal(kept.get('noshores.phoneCamera'), undefined, 'not kept while the fingers pinch');
         phoneFelt(new PhoneControls(), { ...NOTHING, where: 'foot' }, input.touchNow, clock.at);
-        assert.equal(Number(kept.get('noshores.camera')), Math.round(cameraReach() * 100) / 100, 'kept once it ends');
+        assert.equal(
+          Number(kept.get('noshores.phoneCamera')),
+          Math.round(cameraReach() * 100) / 100,
+          'kept once it ends',
+        );
         for (let step = 0; step < 20; step++) pinchCamera(0.5);
         assert.equal(cameraReach(), CAMERA_REACH.far, 'pinched together, no farther than its farthest');
         for (let step = 0; step < 20; step++) pinchCamera(2);

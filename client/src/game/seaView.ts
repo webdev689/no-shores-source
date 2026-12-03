@@ -8,10 +8,13 @@ import {
   shotOf,
   smooth01,
   stepCamera,
+  turnCamera,
 } from '../overworld/overworldCamera.ts';
 import { dragCamera, keyTurn } from '../overworld/overworldInput.ts';
 import type { Mark } from '../overworld/overworldMarks.ts';
 import { type Deck, type Lying, SLOOP_DECK } from '../ships/deck.ts';
+import { PHONE } from '../player/phone.ts';
+import { PHONE_CAMERA, wrapped } from '../player/phoneLook.ts';
 import type { Shot } from './camera.ts';
 import { CloseZoom } from './seaClose.ts';
 import { HELM, helmEye } from './seaLaw.ts';
@@ -166,9 +169,13 @@ export class SeaView {
     this.camera = dragCamera(this.camera, moved);
   }
 
-  /** The look keys held, `seconds` on, turn and tilt the camera. */
-  turn(turn: number, tilt: number, seconds: number): void {
+  /** The look keys held, `seconds` on, turn and tilt the camera; on a phone it swings round behind the ship, heading
+   *  `heading`, by itself, as its camera swings behind the walk on foot. */
+  turn(turn: number, tilt: number, seconds: number, heading: number): void {
     this.camera = keyTurn(this.camera, turn, tilt, seconds);
+    if (!PHONE.on) return;
+    const behind = wrapped(heading - this.camera.yaw);
+    this.camera = turnCamera(this.camera, behind * Math.min(1, seconds * PHONE_CAMERA.follow), 0);
   }
 
   /** `seconds` on: the ease between the two views, and the view coming down to the helm, there, or going back up. */

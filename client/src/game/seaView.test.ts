@@ -9,6 +9,7 @@ import type { Landmass } from './landmass.ts';
 import { Sea } from './sea.ts';
 import type { SeaHull } from './seaShips.ts';
 import { SeaView } from './seaView.ts';
+import { onPhone } from '../player/fingersForTests.ts';
 
 const toward = (dt: number) => ({ feet: [0, 0, 0] as const, dt, ceiling: 3000, heightAt: () => 0 });
 const quay: Mark = { id: 'quay', kind: 'social', name: 'The Quay', at: [500, 0, 2] };
@@ -30,6 +31,20 @@ test('the view comes down to the helm over a second, stands there, and goes back
   assert.equal(view.kind, 'sail');
   view.step(0.1);
   assert.equal(view.helmShare, 0);
+});
+
+test('on a phone the view swings round behind the ship as it turns; on a computer it stays where it was turned', () => {
+  /** Which way the view looks, level, once the ship has lain east for five seconds. */
+  const lookAfterTurningEast = () => {
+    const view = new SeaView([0, 0], 0);
+    for (let step = 0; step < 50; step += 1) view.turn(0, 0, 0.1, Math.PI / 2);
+    const [east, south] = view.shot(toward(0.1)).forward;
+    return Math.atan2(east, -south);
+  };
+  assert.ok(Math.abs(lookAfterTurningEast()) < 1e-6, 'a computer keeps the view the player set');
+  let followed = Number.NaN;
+  onPhone(() => (followed = lookAfterTurningEast()));
+  assert.ok(Math.abs(followed - Math.PI / 2) < 0.01, `a phone's looks east, behind the ship (${followed})`);
 });
 
 test('the view flies up over an island side, its landings marked, and back down to the ship', () => {

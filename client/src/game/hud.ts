@@ -356,9 +356,14 @@ export class Hud {
     const place = phone && ui.boxOf('fight-target') ? null : placeNode(view, this.title, this.kind);
     // In a view too narrow for the tracker to stand clear of the compass's column, it gives way to a public event's
     // banner, which holds the same objective; the next event's line holds none, so the tracker stands beside it.
+    // A tap on a phone's tracker folds it to its quest's name, or opens it; but while an Acquired card stands over it,
+    // as laid last frame, a tap there is the world's, as the card's is.
+    if (phone && ui.clicked(TRACKER_ID)) this.tasks.fold();
+    const under = ui.boxOf(TRACKER_ID);
+    const fed = !!under && ui.laid.some((each) => each.node.id?.startsWith('hud:feed:') && meets(each.box, under));
     const tracker =
       !(besides.banner && besides.banner !== 'next' && width < 1024) &&
-      this.tasks.node(view, clock, still, menuOpen ? ui.boxOf('gear-foot') : null);
+      this.tasks.node(view, clock, still, menuOpen ? ui.boxOf('gear-foot') : null, !fed);
     const notices = noticesNode(ui, view, this.noticeStack.rows, clock, still);
     // A phone's offers stand where the use prompt does, over it while it shows (`offerNode`).
     const prompted = phone && !this.quiet && this.usePrompt.showing ? ui.boxOf(PROMPT_ID) : null;
@@ -534,3 +539,10 @@ function seaCompassRoom(width: number, height: number, knots: boolean): number {
   const reach = leftmost - width / 2 - (knots ? KNOTS_ROOM : COMPASS.gap);
   return Math.max(0, Math.min(width, (2 * reach) / COMPASS.share));
 }
+
+/** Whether two boxes meet. */
+const meets = (one: Box, other: Box): boolean =>
+  one.x < other.x + other.width &&
+  other.x < one.x + one.width &&
+  one.y < other.y + other.height &&
+  other.y < one.y + one.height;

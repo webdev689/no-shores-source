@@ -1,8 +1,8 @@
 // The task tracker: one window at the right of the view naming the quest the player is on, its task now, and the
 // steps of it, each ticked off as it is met or counting what is left. A quest hands it data alone (`Quest`), so any
 // quest after the prologue uses it as it is. It reads what the player does, never a press of its own, so it serves
-// keys and touch alike. It stays a while and fades, and comes back as a step is met or counts, a new task or quest
-// comes, or the menu is left.
+// keys and touch alike; only on a phone a tap on it folds it to its quest's name, and another opens it. It stays a
+// while and fades, and comes back as a step is met or counts, a new task or quest comes, or the menu is left.
 import type { BindId } from '../player/binds.ts';
 import { PHONE } from '../player/phone.ts';
 import { TONES } from '../plus/tones.ts';
@@ -112,6 +112,8 @@ export function sameQuest(one: Quest | null, other: Quest | null): boolean {
 
 /** The tracker's id where it stands in play, which the key strip keeps under. */
 export const TRACKER_ID = 'hud:tracker';
+/** Where the page keeps that a phone's tracker is folded to its quest's name. */
+const FOLDED_KEY = 'noshores.trackerFolded';
 
 export class TaskTracker {
   private shown: Quest | null = null;
@@ -130,6 +132,29 @@ export class TaskTracker {
   /** Whether the task and its next step stay in sight over the menu while it is open, in the middle of its foot:
    *  the story's lessons, which go on as the menu is used. */
   inMenu = false;
+  /** Whether a phone's tracker is folded to its quest's name, as the page keeps it; read once. */
+  private folded: boolean | null = null;
+
+  /** Whether a phone's tracker stands folded to its quest's name. */
+  get isFolded(): boolean {
+    if (this.folded === null)
+      try {
+        this.folded = localStorage.getItem(FOLDED_KEY) === '1';
+      } catch {
+        this.folded = false;
+      }
+    return this.folded;
+  }
+
+  /** Folds a phone's tracker to its quest's name, or opens it again: a tap on it. Kept by the page. */
+  fold(): void {
+    this.folded = !this.isFolded;
+    try {
+      localStorage.setItem(FOLDED_KEY, this.folded ? '1' : '0');
+    } catch {
+      // A page that keeps nothing keeps it so until it closes.
+    }
+  }
 
   /** The drawn button asked for by the first step not yet met that asks for one (`Step.asks`), for a phone's controls
    *  to ring, though a step before it with no button waits too; null for none. */
@@ -203,12 +228,14 @@ export class TaskTracker {
 
   /** The tracker in a view `width` by `height` CSS pixels at `now` (seconds): at the right, under the place's name,
    *  its words a step larger where the view is 1500 by 900 or more; still when `still`. Faded out, it keeps its place,
-   *  so the key strip under it keeps its size as it comes and goes. */
+   *  so the key strip under it keeps its size as it comes and goes. On a phone, while it shows and `taps`, it is
+   *  pressed to fold and open (`fold`), folded a finger's height of its quest's name alone. */
   node(
     view: { readonly width: number; readonly height: number },
     now: number,
     still: boolean,
     menuFoot: Box | null = null,
+    taps = true,
   ): Node | null {
     const quest = this.shown;
     if (!quest) return null;
@@ -221,13 +248,17 @@ export class TaskTracker {
     const came = still ? 1 : cubicBezier(0.16, 1, 0.3, 1, Math.min(1, Math.max(0, (now - this.freshAt) / FRESH_S)));
     // Four hard steps from lit to settled, as `steps(4, end)` takes them.
     const flash = still ? 0 : 1 - Math.floor(Math.min(1, Math.max(0, (now - this.metAt) / MET_S)) * 4) / 4;
+    const seen = this.seen(now, still);
+    const tapped = PHONE.on && taps && seen > 0;
+    const folded = PHONE.on && this.isFolded;
     return {
       id: TRACKER_ID,
-      role: 'window',
+      role: tapped ? 'button' : 'window',
+      ...(tapped && { label: `${quest.name}: ${folded ? 'show its steps' : 'fold it'}`, press: true }),
       direction: 'column',
-      through: true,
+      through: !tapped,
       width,
-      opacity: came * this.seen(now, still),
+      opacity: came * seen,
       offset: [Math.round((1 - came) * 14), 0],
       float: { to: 'screen', at: [1, 0], anchor: [1, 0], x: -28, y: Math.round(top) },
       padding: 2,
@@ -236,21 +267,24 @@ export class TaskTracker {
           width: 'grow',
           padding: [4, 11, 3, 11],
           ...header(came),
+          // Folded, a finger's height with the frame's padding.
+          ...(folded && { minHeight: 40, alignY: 'center' }),
           children: [{ text: { words: quest.name.toUpperCase(), size, colour: TONES.brassHi, tracking: 3 } }],
         },
-        {
+        !folded && {
           width: 'grow',
           padding: [8, 11, 4, 11],
           // A step smaller on a phone, whose column at the right is narrow.
           children: [{ text: { words: quest.task, size: PHONE.on ? 1 : 2, colour: '#fbf8f0', balance: true } }],
         },
-        quest.steps.length > 0 && {
-          width: 'grow',
-          direction: 'column',
-          gap: 4,
-          padding: [4, 11, 11, 11],
-          children: quest.steps.map((step, index) => stepNode(step, size, this.met.includes(index) ? flash : 0)),
-        },
+        !folded &&
+          quest.steps.length > 0 && {
+            width: 'grow',
+            direction: 'column',
+            gap: 4,
+            padding: [4, 11, 11, 11],
+            children: quest.steps.map((step, index) => stepNode(step, size, this.met.includes(index) ? flash : 0)),
+          },
       ],
     };
   }
