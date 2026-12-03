@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import type { Point2 } from '../../islands/islePlan.ts';
+import { groundHeight } from '../../islands/isleGround.ts';
+import { gridOf, type Point2 } from '../../islands/islePlan.ts';
 import { type ForestTract, startForestDoors } from '../../rules/forestRules.ts';
 import { forestMeadow, tractIsle } from './forestIsle.ts';
 
@@ -32,7 +33,14 @@ function offTrail({ trail }: ForestTract, [x, y]: Point2): number {
   );
 }
 
-test("a tract's meadow grows off its trail, out from under a cave's roof and clear of the arrival, the same each time", () => {
+/** How far the ground rises over the 2 m across a point, the steeper way: east to west or north to south. */
+function rise(heights: Float64Array, [x, y]: Point2): number {
+  const grid = gridOf(heights);
+  const height = (east: number, south: number) => groundHeight(grid, x + east, y + south) ?? NaN;
+  return Math.max(Math.abs(height(1, 0) - height(-1, 0)), Math.abs(height(0, 1) - height(0, -1)));
+}
+
+test("a tract's meadow grows off its trail and its banks' rock, out from under a cave's roof and clear of the arrival, the same each time", () => {
   assert.ok(
     tracts.some(({ tract }) => tract.bare.length > 0),
     "a cave's roof bares the ground under it",
@@ -43,6 +51,7 @@ test("a tract's meadow grows off its trail, out from under a cave's roof and cle
     for (const [, x, y] of meadow) {
       assert.ok(offTrail(tract, [x, y]) > tract.trailHalf, `${tract.stop.kind}: [${x}, ${y}] grows on the trail`);
       assert.ok(Math.hypot(x - tract.sites.arrive[0], y - tract.sites.arrive[1]) >= 3, 'clear of the arrival');
+      assert.ok(rise(heights, [x, y]) < 1.1, `${tract.stop.kind}: [${x}, ${y}] grows on a bank's rock`);
       for (const { at, reach } of tract.bare)
         assert.ok(Math.hypot(x - at[0], y - at[1]) >= reach, `${tract.stop.kind}: [${x}, ${y}] grows under a roof`);
     }

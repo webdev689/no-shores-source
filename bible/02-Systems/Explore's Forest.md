@@ -12,6 +12,7 @@ code:
   - crates/wilds/src/venture.rs#stop
   - crates/room-wasm/src/forest_door.rs#forest_tract_json
   - client/src/rules/forestRules.ts#startForestDoors
+  - client/src/game/explore/forestIsle.ts#tractIsle
   - client/src/game/explore/forestShots.ts#forestShot
 ---
 # Explore's Forest
@@ -24,16 +25,20 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
 
 ## How it works
 
-- **A region's forest.** Each region's forest is a file in `content/explore/` (the Beacon Shore's,
-  `beacon-shore.json`): its region, its climate, the islands' kit its modules come from, the level over the sea its
-  heights are written from (the Beacon Shore's 6 m, its floors clear of the sand the islands' drawing paints on ground
-  under 3 m), and its tracts, the blocks a trip rides through. A tract is written by hand: its names, its trail from its
-  way in to its way on, each turn with the height the ground stands at there, how far either side of the trail is kept
-  clear, its floors (the open ground off the trail, each a capsule), the heights the floor rises to off the trail, how
-  high its banks rise, its cliffs (stretches of the trail, a share of its length, and the side), its stacks, outcrops
-  and elder trees, how thick its trees, ferns and the great trees on its floor stand, its set pieces (a module of the
-  islands' wilds kit by name, where it stands and the way its front faces), and its caves (a stretch of the trail and
-  the shares along it where the cave opens into a chamber).
+- **A hub town's forest.** Each forest is a file in `content/explore/` (the Beacon Shore's, `beacon-shore.json`): the
+  hub town it lies past (Underbough's node, whose region's sky lights it), its climate, the islands' kit its modules
+  come from, the level over the sea its heights are written from (the Beacon Shore's 6 m, its floors clear of the sand
+  the islands' drawing paints on ground under 3 m), and its tracts, the blocks a trip rides through. A tract is written
+  by hand: its names, its trail from its way in to its way on, each turn with the height the ground stands at there, how
+  far either side of the trail is kept clear, its floors (the open ground off the trail, each a capsule), the heights
+  the floor rises to off the trail, how high its banks rise, its cliffs (stretches of the trail, a share of its length,
+  and the side), its stacks, outcrops and elder trees, how thick its trees, ferns and the great trees on its floor
+  stand, its set pieces (a module of the islands' wilds kit by name, where it stands and the way its front faces), and
+  its caves (a stretch of the trail and the shares along it where the cave opens into a chamber). A file that would lay
+  wrong is refused as it is read: a kit missing a kind of thing the dressing places, a trail of one turn or a run of
+  none, walls lower at their top than their foot, trees or ferns closer than 2 m apart, a set piece the kit has no
+  module for, a cave whose mouths and chambers do not fit along its stretch, fewer than three tracts, or a hub that is
+  no explore hub's.
 - **The Beacon Shore's seven.** A stand of great trees, 320 m of trail climbing 6 m over broad floors, its banks 16 to
   26 m; a gorge, 330 m between cliffs on both sides nearly all its length, its walls 26 to 36 m; a ridge path, 410 m
   rising 13 m and falling to 5 m, a cliff along one side; a glade, a round clearing 100 m across with an elder tree and
@@ -55,7 +60,8 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
   the floor's edge facing the trail; stacks and outcrops as written, and boulders scattered off the trail; elder trees
   as written, the kit's tallest tree; great trees, grown 2.4 to 3.4 times over, on a grid over the floor (as thick as
   the tract says), the banks and the woods past them; ordinary trees, 1.1 to 1.8 times over, between their crowns;
-  ferns off the trail, and grass along its edges. The cliffs, rocks and trees it places stand 9 m clear of its doors and
+  ferns off the trail, and grass along its edges, each kind drawn from draws of its own, so one kind changing moves no
+  other. The cliffs, rocks and trees it places stand 9 m clear of its doors and
   where a body arrives, and nothing with a solid stands within the trail's clear breadth; the page grows each tree as
   its climate's kind (on Saltmere, oaks and pines, [[Nature]]). Its set pieces stand on the lowest of the floor under
   them. A cave's mouths stand at either end of its stretch facing out, its chambers where written, their floor open
@@ -66,15 +72,20 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
   grows under a cave's roof.
 - **Its doors.** Its way in stands at the trail's first turn and its way on at its last, each facing into the tract;
   a body arrives 6 m along the trail from its way in, facing along it.
-- **A trip.** A week's forest of a region (`Venture`) stands a tract at every depth from 1, the first past the gate,
-  without end, drawn from the region and the week alone, so every player riding it that week rides the same forest. In
-  each round of five depths every tract stands once, in an order drawn for the round, never the same tract twice in a
-  row; each is named by one of its own names, the next of them each round it comes round again; and each depth's tract
-  is laid from the week's and the depth's seed.
-- **On the page.** The room module lays a tract of a region's week's trip at a depth, and its ground, as the room
-  will (`room_forest_tract`, `room_forest_heights`), and the page reads both (`startForestDoors`). Its pictures are
-  drawn through the game's own renderer as a passage's hollow is, its floor the forest's leaf litter, from a rider's eye
-  at the arrival, halfway along the trail, or over the whole tract (`forestShot`, `tools/forestShots.json`).
+- **A trip.** A week's forest past a hub town (`Venture`) stands a tract at every depth from 1, the first past the gate,
+  without end, drawn from the hub and the week alone, so every player riding it that week rides the same forest. In each
+  round of as many depths as the forest has tracts (the Beacon Shore's seven) every tract stands once, in an order drawn
+  for the round, never the same tract twice in a row; each is named by one of its own names, the next of them each round
+  it comes round again; and each depth's tract is laid from the week's and the depth's seed.
+- **On the page.** The room module lays a tract of a hub's week's trip at a depth, and its ground, as the room will
+  (`room_forest_tract`, `room_forest_heights`), with the middle of the hub's region, whose sky lights it, and where
+  nothing grows (under a cave's roof); the page reads both, checking every field before it draws from it, and refuses a
+  week or depth the room module would read as another (`startForestDoors`). Page and room lay a tract to the same bits
+  (`content/fingerprints.txt`). The page shows a tract as the islands' layer shows open ground, as a passage's hollow is
+  shown (`tractIsle`), its floor a grove's leaf litter, with a grove's meadow of the kit's grass and shrubs grown over
+  it off the trail's clear breadth, off its banks' rock, out from under a cave's roof and 3 m clear of the arrival; the
+  meadow stands nothing solid. Its pictures are drawn through the game's own renderer from a rider's eye at the arrival,
+  halfway along the trail, or over the whole tract (`forestShot`, `tools/forestShots.json`).
 
 ## Limits
 
@@ -82,9 +93,8 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
   Pathway Gate and the ride"; where it should is an open question), and no room stands a tract, nor the fade between
   blocks with the block's name and how deep the player has travelled, nor the way back by the way in to the block before
   or to Underbough. What a player finds in the blocks is still to be talked through (Open Questions, "Explore").
-- The wilds kit's pieces are not yet published: a page draws a village with no ruins and a cave with no rock, and
-  their pictures are drawn from packs built here (`forestShot`'s `packs`). The cave has no underground stream, and from
-  over it its tunnel shows as a ridge of rock between its banks, since the ground cannot run over it.
+- The cave has no underground stream, and from over it its tunnel shows as a ridge of rock between its banks, since
+  the ground cannot run over it.
 - A set piece stands on the floor as it rolls, not levelled under it: its stone footing hides up to 0.6 m. A body
   walks into a house by its door, and finds nothing there.
 - The trail is not drawn worn into the ground; logs and other floor pieces stand nowhere, the kit's driftwood having no

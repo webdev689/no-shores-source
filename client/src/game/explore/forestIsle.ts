@@ -1,11 +1,16 @@
 // Explore's forest as the page shows it: a tract the room module lays (`forestRules.ts`) shown as the islands' layer
 // shows open ground (`openIsle`), on a grove's leaf litter, with a grove's meadow of the kit's grass and shrubs grown
-// over it, off the trail, out from under a cave's roof and clear of where a body arrives. The meadow stands nothing
-// solid, so the page alone draws it and the room's ground and blocks are as it lays them.
-import type { IsleShown, Point2 } from '../../islands/islePlan.ts';
+// over it, off the trail, off its banks' rock, out from under a cave's roof and clear of where a body arrives. The
+// meadow stands nothing solid, so the page alone draws it and the room's ground and blocks are as it lays them.
+import { groundHeight } from '../../islands/isleGround.ts';
+import { gridOf, type IsleShown, type Point2 } from '../../islands/islePlan.ts';
 import type { ForestTract } from '../../rules/forestRules.ts';
 import { CLEAR_OF_ARRIVAL_M, growMeadow, growthOf, hollowGround } from '../passages/hollowLook.ts';
 import { openIsle } from '../passages/passageZone.ts';
+
+/** How steep ground may be for the meadow to grow on it, its rise over its run: where the islands' ground begins
+ *  to turn to rock (`isleShader.ts`, its ground by its slope). */
+const SOIL_SLOPE = 0.55;
 
 /** The distance from a point to a segment, metres. */
 function toSegment([x, y]: Point2, [fromX, fromY]: Point2, [toX, toY]: Point2): number {
@@ -15,12 +20,24 @@ function toSegment([x, y]: Point2, [fromX, fromY]: Point2, [toX, toY]: Point2): 
   return Math.hypot(x - (fromX + east * share), y - (fromY + south * share));
 }
 
-/** A tract's meadow: a grove's, over its ground, off the trail's bare ground, out of its bare grounds and clear of
- *  where a body arrives; drawn from its depth, the same each time. */
+/** A tract's meadow: a grove's, over its ground where it is not rock, off the trail's bare ground, out of its bare
+ *  grounds and clear of where a body arrives; drawn from its depth, the same each time. */
 export function forestMeadow(tract: ForestTract, heights: Float64Array) {
   const { trail, trailHalf, bare, sites } = tract;
+  const grid = gridOf(heights);
   const offTrail = (spot: Point2) =>
     trail.slice(1).every((to, turn) => toSegment(spot, trail[turn] ?? to, to) > trailHalf);
+  // Its slope over a cell's breadth round it; none where any of it has no ground.
+  const soil = ([x, y]: Point2) => {
+    const [west, east, north, south] = [
+      groundHeight(grid, x - 1, y),
+      groundHeight(grid, x + 1, y),
+      groundHeight(grid, x, y - 1),
+      groundHeight(grid, x, y + 1),
+    ];
+    if (west === null || east === null || north === null || south === null) return false;
+    return Math.hypot((east - west) / 2, (south - north) / 2) < SOIL_SLOPE;
+  };
   return growMeadow(
     {
       drawnFrom: tract.stop.depth,
@@ -30,6 +47,7 @@ export function forestMeadow(tract: ForestTract, heights: Float64Array) {
       grows: (spot) =>
         Math.hypot(spot[0] - sites.arrive[0], spot[1] - sites.arrive[1]) >= CLEAR_OF_ARRIVAL_M &&
         offTrail(spot) &&
+        soil(spot) &&
         bare.every(({ at, reach }) => Math.hypot(spot[0] - at[0], spot[1] - at[1]) >= reach),
     },
     heights,

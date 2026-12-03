@@ -1,6 +1,6 @@
 //! A hub town's forest as written by hand (`content/explore/`): the hub its trips set out from, its climate, the kit
-//! its rocks and cliffs come from, and its tracts, each one's trail, floors, rises, walls, cliffs, stacks and trees, in the tract's own frame (metres from
-//! its middle, x east, y south, its trail running west to east).
+//! its rocks and cliffs come from, and its tracts, each one's trail, floors, rises, walls, cliffs, stacks and trees, in
+//! the tract's own frame (metres from its middle, x east, y south, its trail running west to east).
 
 use isle::catalog::{Role, catalog};
 use serde::Deserialize;
