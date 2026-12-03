@@ -229,9 +229,12 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 - **Explore's forest (#369)**: judge its seven blocks from their pictures (sent in its session; `npm run wasm`, then
   `node tools/uiShot.mjs tools/forestShots.json` makes them again), say where the ride past Underbough's gate leads
   into the first block ([[Open Questions]]), then say yes or no to the merge. It is based on #365's branch and merges
-  after it. Its ruined village and cave stand pieces of a new island kit, the wilds', committed on its branch but not
-  pushed: a push of the contract publishes the kit's pack, so it waits on the owner's yes to publish (the six kits
-  already published rebuild byte for byte the same; only the wilds' pack is new).
+  after it; #365's branch itself conflicts with `main` in `Ambience.md` and this note, for #365 to settle. The wilds
+  kit's first pieces are published and named in `content/islands/modules.json`. The audit's fixes to those pieces
+  (none stretched to its box, the long house's door clear, the chapel's arches standing proud of its walls, the cave
+  closed to the sky where its tunnel meets a chamber, roots and moss on the rock, solids that stop a body walking
+  through walls) are built and tested offline but not on the branch: pushing them publishes a new pack, so they wait
+  on the owner's yes to publish, and without it they end with the session's container.
 - **Making the repository private**, asked and not decided: the repository is public. GitHub Actions is free only for
   public repositories, and a private one's monthly allowance ($12 of compute on Free, $18 on Pro, about 2,000 to 3,000
   minutes) is some half a day of this repository's runs (1,511 runs in the week to 30 November); the GitHub Pages copy
