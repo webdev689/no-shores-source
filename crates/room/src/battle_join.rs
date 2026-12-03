@@ -1,6 +1,6 @@
 //! Ships that come into a sea fight under way: a player who comes within `ENGAGE_RANGE` of one, or a hostile ship at
-//! sea. Each is brought in close (`naval::fight::CLOSE_IN_M`), toward the nearest ship of another flag still in it: a
-//! player toward its captains, a hostile ship toward the players' ships, so no fight begins minutes out of reach.
+//! sea. Each is brought in close (`naval::fight::CLOSE_IN_M`), toward the nearest ship of another flag still afloat in
+//! it: a player toward its captains, a hostile ship toward the players' ships, so no fight begins minutes out of reach.
 
 use super::{Fights, PLAYERS_FROM, SeaFight};
 use crate::PlayerId;
@@ -8,13 +8,15 @@ use crate::clash::ship_at;
 use crate::hostiles::Hostile;
 use crate::sea::Coast;
 use crate::sea_weather::CoastWaters;
+use naval::damage::State;
 use naval::fight::PLAYER;
 use naval::shots::ShipId;
 use sailing::HullKind;
 use sailing::ship::{FULL_SAIL, Ship};
 
 impl SeaFight {
-    /// Brings ship `id` in toward the nearest ship still in the fight under another flag than its own.
+    /// Brings ship `id` in toward the nearest ship still afloat in the fight under another flag than its own: a struck
+    /// one's fight is done.
     pub(super) fn close_in(&mut self, id: ShipId, coasts: &[Coast], time: f64) {
         let Some(coming) = self.fight.vessel(id) else { return };
         let (from, flag) = ([coming.ship.x, coming.ship.y], coming.flag());
@@ -22,7 +24,8 @@ impl SeaFight {
             .fight
             .ships
             .iter()
-            .filter(|(other, vessel)| **other != id && vessel.in_fight() && vessel.flag() != flag);
+            .filter(|(other, vessel)| **other != id && vessel.in_fight() && vessel.flag() != flag)
+            .filter(|(_, vessel)| vessel.damage.state == State::Afloat);
         let apart = |at: [f64; 2]| libm::hypot(at[0] - from[0], at[1] - from[1]);
         let nearest = foes
             .map(|(_, vessel)| [vessel.ship.x, vessel.ship.y])

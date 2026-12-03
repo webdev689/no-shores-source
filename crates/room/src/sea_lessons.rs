@@ -10,6 +10,7 @@ use crate::PlayerId;
 use crate::battle::SeaFight;
 use crate::coast::{leg_meets_land, on_land};
 use crate::hostiles::Hostile;
+use crate::sea::Coast;
 use core::f64::consts::{PI, TAU};
 use gear::quests::{Event, Goal, Sail, SailAct};
 use naval::damage::State;
@@ -216,17 +217,19 @@ impl Sea {
     }
 
     /// Where a captain's hulk is laid: `HULK_OFF_M` off their ship on the first of `HULK_BEARINGS_DEG` off their
-    /// heading whose water lies `HULK_CLEAR_M` clear of every coast, over no land from them; none where no such water
-    /// is.
+    /// heading whose water lies `HULK_CLEAR_M` clear of every coast, a rolled island's too, over no land from them;
+    /// none where no such water is.
     fn hulk_spot(&self, from: [f64; 2], heading: f64) -> Option<[f64; 2]> {
         let start = super::whole(&from)?;
+        let coasts: Vec<&Coast> = self.coasts.iter().chain(self.islands.coasts()).collect();
         HULK_BEARINGS_DEG.iter().find_map(|off| {
             let bearing = heading + off.to_radians();
             let at = [from[0] + libm::sin(bearing) * HULK_OFF_M, from[1] - libm::cos(bearing) * HULK_OFF_M];
             let point = super::whole(&at)?;
-            let shore = self.coasts.iter().any(|coast| coast.within(point, HULK_CLEAR_M));
-            let clear = !shore && !on_land(&self.coasts, point) && !leg_meets_land(&self.coasts, start, point);
-            clear.then_some(at)
+            let shore = coasts.iter().any(|coast| coast.within(point, HULK_CLEAR_M));
+            let land =
+                || on_land(coasts.iter().copied(), point) || leg_meets_land(coasts.iter().copied(), start, point);
+            (!shore && !land()).then_some(at)
         })
     }
 }

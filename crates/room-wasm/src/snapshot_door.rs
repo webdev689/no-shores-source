@@ -84,8 +84,7 @@ impl SeaParts {
         protocol::sea_snapshot_bytes(self.tick, ships, hostiles, fights, &aboard, harbour)
     }
 
-    /// The ships and hostile ships `player` is sent: none but their own before their ship is at sea, and their hulk
-    /// while the sailing lesson waits on it.
+    /// The ships and hostile ships `player` is sent: none but their own before their ship is at sea.
     fn near(&self, player: PlayerId) -> (Vec<(PlayerId, room::sea::Ship)>, Vec<room::hostiles::Hostile>) {
         let own = self.own(player);
         let crew = self.crews.iter().find(|crew| crew.contains(&player));

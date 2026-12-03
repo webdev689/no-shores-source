@@ -321,3 +321,26 @@ fn on_the_real_map_a_captain_at_overlooks_roadstead_is_laid_the_hulk_on_open_wat
     let off = libm::hypot(hulk.x - roadstead[0], hulk.y - roadstead[1]);
     assert!(off < HULK_OFF_M + 5.0, "beside them: {off} m");
 }
+
+#[test]
+fn where_starboard_is_a_rolled_island_the_hulk_is_laid_to_port() {
+    let text = r#"{ "continents": [{ "id": "continent-4", "climate": "desert", "outline": [[100000, 100000], [200000, 100000], [200000, 200000], [100000, 200000]] }], "isles": [] }"#;
+    let mut sea = Sea::new(&world::layout::parse(text).unwrap(), crate::deck::test_deck(), 7, &[]);
+    let player = sea.join();
+    sea.course(player, &[ROADSTEAD], 10).expect("open sea");
+    while sea.islands().standing.is_empty() {
+        sea.hostiles.sailing.clear();
+        sea.tick();
+    }
+    let island = &sea.islands().standing[0];
+    let ashore = |[x, y]: [f64; 2]| crate::coast::on_land([&island.coast], crate::sea::whole(&[x, y]).unwrap());
+    // 60 m off its coast to the west, heading north: starboard, 100 m off, lies on the island.
+    let mut coast = island.at;
+    while ashore(coast) {
+        coast[0] -= 1.0;
+    }
+    let from = [coast[0] - 60.0, coast[1]];
+    assert!(ashore([from[0] + HULK_OFF_M, from[1]]), "its starboard beam lies ashore");
+    let spot = sea.hulk_spot(from, 0.0).expect("water to port");
+    assert!((spot[0] - (from[0] - HULK_OFF_M)).abs() < 1e-9 && (spot[1] - from[1]).abs() < 1e-9, "{spot:?}");
+}

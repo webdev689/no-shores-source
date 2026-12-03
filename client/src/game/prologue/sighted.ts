@@ -35,6 +35,8 @@ const MAJOR = 2;
 export const CRY_S = 2;
 const BACK_S = 11.5;
 const SIGHTED_S = 13;
+/** How far they close over the sighting, metres: where a fight taken up without it finds them. */
+export const SIGHTED_CLOSE_M = INBOUND_WAY_M_S * SIGHTED_S;
 /** The storm as it sounds on its deck. */
 export const STORM_SOUND: Partial<AmbienceLevels> = { wind: 1, rain: 1, waves: 1, creak: 0.5 };
 /** The fight's camera as it first stands: behind it, this far, this far down, looking this high over it. */
@@ -87,13 +89,16 @@ export function sightedKeys(start: { readonly eye: Point3; readonly look: Point3
   ];
 }
 
-/** The ships coming for it, as first seen round the Brig where it lies now, each with its captain and crew aboard,
- *  named as the fight numbers its captains. */
-export function inboundAt(brig: { readonly x: number; readonly y: number; readonly heading: number }): Sailed[] {
+/** The ships coming for it, as first seen round the Brig where it lies now, or `closedM` nearer, each with its
+ *  captain and crew aboard, named as the fight numbers its captains. */
+export function inboundAt(
+  brig: { readonly x: number; readonly y: number; readonly heading: number },
+  closedM = 0,
+): Sailed[] {
   return INBOUND.map((ship, index) => {
     const bearing = brig.heading + ship.bearing;
-    const x = brig.x + Math.sin(bearing) * ship.distanceM;
-    const y = brig.y - Math.cos(bearing) * ship.distanceM;
+    const x = brig.x + Math.sin(bearing) * (ship.distanceM - closedM);
+    const y = brig.y - Math.cos(bearing) * (ship.distanceM - closedM);
     return {
       who: `inbound-${index}`,
       hull: 'sloop',

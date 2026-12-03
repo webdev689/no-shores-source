@@ -25,8 +25,8 @@ use std::collections::BTreeMap;
 /// The numbers a one-captain fight gives its two ships (`Fight::begin`).
 pub const PLAYER: ShipId = 0;
 pub const CAPTAIN: ShipId = 1;
-/// A captain is put to sea this far from the ship it is called to (metres), and leaves the fight once every player's
-/// ship is past this, unless fighting.
+/// A captain is put to sea this far from the ship it is called to (metres), then brought in close (`call_captain`),
+/// and leaves the fight once every player's ship is past this, unless fighting.
 pub const SPAWN_RING: [f64; 2] = [650.0, 1000.0];
 pub const SPAWN_TRIES: u32 = 10;
 pub const DESPAWN_BEYOND: f64 = 1900.0;

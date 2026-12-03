@@ -52,6 +52,15 @@ fn each_player_sees_the_fight_from_their_own_ship() {
 }
 
 #[test]
+fn a_player_joining_a_fight_whose_only_captain_has_struck_is_not_brought_in_to_its_wreck() {
+    let mut fights = begun();
+    fights.list[0].fight.ships.get_mut(&CAPTAIN).unwrap().damage.state = naval::damage::State::Struck;
+    assert!(fights.join((2, sloop(0.0, 700.0), [1.0; 3], HullKind::Sloop), &[], 0.0));
+    let joined = fights.list[0].fight.vessel(PLAYERS_FROM).unwrap().ship;
+    assert_eq!((joined.x, joined.y), (0.0, 700.0));
+}
+
+#[test]
 fn a_hostile_ship_within_sight_of_a_fight_joins_it_on_its_own_side() {
     let mut fights = begun();
     let tithe = at_sea(12, Commission { faction: GREY_TITHE, rank: Rank::Minor }, 500.0, false);

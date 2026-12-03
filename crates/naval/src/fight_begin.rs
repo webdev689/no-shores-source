@@ -17,8 +17,8 @@ use sailing::waters::Waters;
 use std::f64::consts::TAU;
 
 impl Fight {
-    /// A player's Sloop and one captain of `commission` in its rank's hull, put to sea on the ring round the Sloop,
-    /// where the water floats the captain, heading across the player's waters on a slant: `PLAYER` and `CAPTAIN`.
+    /// A player's Sloop and one captain of `commission` in its rank's hull, called to it (`call_captain`): `PLAYER`
+    /// and `CAPTAIN`.
     pub fn begin(
         ship: Ship,
         commission: Commission,
@@ -71,7 +71,8 @@ impl Fight {
     }
 
     /// A captain of `commission` in its rank's hull under number `id` put to sea on the ring round `near`, where the
-    /// water floats it, heading across its waters on a slant, then brought in close (`bring_in`); or why none comes.
+    /// water floats it, heading across its waters on a slant, and brought in close (`closed_on`): the first place on
+    /// the ring that can be, else the first that floats, standing off; or why none comes.
     pub fn call_captain(
         &mut self,
         id: ShipId,
@@ -80,25 +81,30 @@ impl Fight {
         waters: &impl Waters,
         time: f64,
     ) -> Result<(), String> {
-        let draws = &mut self.draws;
+        let hull = commission.hull().hull();
+        let mut standing_off = None;
         for _ in 0..SPAWN_TRIES {
-            let bearing = draws.draw() * TAU;
-            let out = draws.between(SPAWN_RING[0], SPAWN_RING[1]);
+            let bearing = self.draws.draw() * TAU;
+            let out = self.draws.between(SPAWN_RING[0], SPAWN_RING[1]);
             let (x, y) = (near.x + libm::sin(bearing) * out, near.y - libm::cos(bearing) * out);
             let at = Ship { x, y, heading: 0.0, ahead: 0.0, abeam: 0.0, turn: 0.0, sail_way: 0.0, rung: 0 };
-            if pose_of(&at, commission.hull().hull(), waters, time).aground {
+            if pose_of(&at, hull, waters, time).aground {
                 continue;
             }
             let to_near = crate::captain::course::heading_to([x, y], [near.x, near.y]);
-            let slant = if draws.draw() < 0.5 { 1.0 } else { -1.0 } * (0.6 + draws.draw() * 0.9);
+            let slant = if self.draws.draw() < 0.5 { 1.0 } else { -1.0 } * (0.6 + self.draws.draw() * 0.9);
             let heading = (to_near + slant).rem_euclid(TAU);
-            let heading = if heading < TAU { heading } else { 0.0 };
-            let seed_drawn = draws.seed();
-            self.enlist(id, Ship { heading, ..at }, commission, seed_drawn, waters, time);
-            self.bring_in(id, [near.x, near.y], waters, time);
-            return Ok(());
+            let at = Ship { heading: if heading < TAU { heading } else { 0.0 }, ..at };
+            let seed_drawn = self.draws.seed();
+            if let Some((brought, _)) = self.closed_on(id, (at, hull), [near.x, near.y], waters, time) {
+                self.enlist(id, brought, commission, seed_drawn, waters, time);
+                return Ok(());
+            }
+            standing_off = standing_off.or(Some((at, seed_drawn)));
         }
-        Err("There is no open water for a captain near the Sloop.".into())
+        let (at, seed_drawn) = standing_off.ok_or("There is no open water for a captain near the Sloop.")?;
+        self.enlist(id, at, commission, seed_drawn, waters, time);
+        Ok(())
     }
 
     /// A fight between the player's Sloop and a captain of `commission` already at sea: the captain's at `captain`,
