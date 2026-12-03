@@ -18,9 +18,9 @@ const FREE_MARGIN_M: f64 = 0.4;
 const ALONG_WALL_M: f64 = CELL_M - 0.1;
 const MOST_INTO_M: f64 = 2.0;
 const FLAME_CLEAR_M: f64 = 0.5;
-/// How far every piece and fixture with a solid keeps from the Reeve's post: past his cache, 1.6 m out and clear by
-/// 0.5 m, with floor round him to fight on.
-const POST_CLEAR_M: f64 = CELL_M;
+/// How far every piece, fixture and mural with a solid keeps from the Reeve's post: past his cache, 1.6 m out and
+/// clear by 0.5 m, with floor round him to fight on.
+pub(crate) const POST_CLEAR_M: f64 = CELL_M;
 
 /// A room while it is furnished: the cells a piece may take, the cells and walls taken, the solids' cells, the flames
 /// a solid keeps clear of, and what has been laid.
@@ -36,6 +36,9 @@ pub(crate) struct Fitting {
     pub flames: Vec<[f64; 2]>,
     /// The Reeve's post, in the end room.
     pub post: Option<[f64; 2]>,
+    /// A great space's ledges, in its floor room, each up from the room's floor as a piece stands (min x, min y,
+    /// max x, max y, bottom, top).
+    pub ledges: Vec<[f64; 6]>,
     /// How many of the room's cells stay free.
     pub keep: usize,
     /// The room's cell first reached from the way in, and the wall a Flank stands by.
@@ -364,6 +367,11 @@ impl Dungeon {
             .filter(|torch| self.storey_of(self.cell_at(torch.at)) == found.storey)
             .map(|torch| [torch.at[0], torch.at[1]])
             .collect();
+        let floor = crate::storey_floor(found.storey);
+        let ledges = (self.spaces.iter().filter(|space| space.floor == room))
+            .flat_map(|space| space.ledges.iter())
+            .map(|&[min_x, min_y, max_x, max_y, bottom, top]| [min_x, min_y, max_x, max_y, bottom - floor, top - floor])
+            .collect();
         let entry = found.cells.iter().copied().min_by_key(|&cell| (steps[cell], cell)).unwrap_or(0);
         let anchor = if room == self.end {
             Some((self.portal.cell, self.portal.side))
@@ -381,6 +389,7 @@ impl Dungeon {
             walls,
             flames,
             post: post.filter(|_| room == self.end).map(|cell| self.centre(cell)),
+            ledges,
             keep: posts_for(found.cells.len()),
             entry,
             anchor,
@@ -403,7 +412,8 @@ impl Dungeon {
 
     /// Furnishes and lights every room by its purpose, each on lanes of its own, after a pair of braziers flanking the
     /// doorway the main way leaves it by, on the room's wall either side of it or, where that holds none, outside it. A
-    /// great space's floor takes only the lights on its walls: its sights stand in its open floor (`sights.rs`).
+    /// great space's floor takes only the lights on its walls, none in its ledges: its sights stand in its open floor
+    /// (`sights.rs`).
     /// The Reeve's post, and the floor round it where his cache and its Vestiges lie, are kept clear. Each room's
     /// pieces and lights are laid on its own storey's floor.
     pub(crate) fn furnish(&mut self, seed: u32, steps: &[u32]) {

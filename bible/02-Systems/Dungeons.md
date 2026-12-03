@@ -253,7 +253,8 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   block after the way in's, too shallow to climb from), a Crossing's across the top once the company opens it (below),
   the kind drawn on the lane `space:<seed>:<block>`, a Crossing after the others so a space that is none keeps its
   kind, each of the four about as often. The walk crosses a space landing to landing; a Chasm's floor is walked to by
-  no way, nor a Crossing's. No chest, band, seal, landmark, vault or prop stands in one.
+  no way, nor a Crossing's. No chest, band, seal, landmark, vault or prop stands in one. Its floor room takes only its
+  purpose's lights on its walls, and none whose solid, or whose flame where it has no solid, meets a ledge.
 - **A Crossing** (`crossing.rs`, on the lane `crossing:<seed>:<block>`): crossed at the top as a Chasm is, but over
   nothing till the company opens it, as Zelda's rooms. Half are a drawbridge: three or four sections, each 6.8 m long
   (past a leap's and a hang's reach, short of the roof stood upright) and a cell wide, on legs running along the axes
@@ -447,7 +448,8 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   over the floor, standing 0.12 m proud of a rock wall two quiet cells of its room run along unbroken, with no torch,
   prop or fixture against them, 0.2 m or more under the ceiling. A sconce of candles lights each end, 2.2 m up, 0.3 m
   in from it and 0.25 m off the wall. One stands in a room 4 cells or more each way, up to one a block storey, never
-  in the way in's room or a statue's; where that lays fewer than two, more from the rooms left. Its cells' floor stays
+  in the way in's room or a statue's; where that lays fewer than two, more from the rooms left. In the end room its
+  panel stands 3.2 m or more from the Reeve's post, as every prop and fixture with a solid does. Its cells' floor stays
   free. Over 400 dungeons more than half hold two or more.
 - **Statues** (`statues.rs`, on the lane `statue:<seed>`): its style's figure on a plinth 1.2 m square and 0.5 m high,
   the figure's top 2.7 m up, in a corner of its room off the main way, 0.15 m off each wall, facing the room's middle.

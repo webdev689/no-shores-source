@@ -1,10 +1,10 @@
 //! The great spaces' laws over the 2000 test dungeons: where they stand, how deep, their cells and open air, their
-//! landings, their ledges, and the walk over them. That a body crosses each one is shown in the room's own tests, by a
-//! body run over its ledges.
+//! landings, their ledges, the walk over them, and the lights kept out of their ledges. That a body crosses each one is
+//! shown in the room's own tests, by a body run over its ledges.
 
 use crate::descent_tests::DUNGEONS;
 use crate::{
-    BLOCK_CELLS, BLOCK_M, CELL_M, Cell, Dungeon, LEDGE_THICK_M, LINTEL_M, PASSAGE_STYLES, SPACE_ROOF_M,
+    BLOCK_CELLS, BLOCK_M, CELL_M, Cell, Dungeon, Kind, LEDGE_THICK_M, LINTEL_M, Lit, PASSAGE_STYLES, SPACE_ROOF_M,
     SPACE_STOREYS_LEAST, STYLES, Space, SpaceKind, storey_floor,
 };
 
@@ -195,4 +195,44 @@ fn a_spaces_ledges_stand_inside_it_from_porch_to_porch_or_floor_none_in_another_
         }
     }
     assert!(leaps > 1000 && drops > 1000, "{leaps} leaps, {drops} drops or climbs");
+}
+
+#[test]
+fn no_light_stands_in_a_spaces_ledges_and_most_spaces_floors_keep_lights_on_their_walls() {
+    let elite: Vec<Dungeon> =
+        (0..300_u32).map(|seed| Dungeon::forge_elite(seed, STYLES[seed as usize % STYLES.len()])).collect();
+    let (mut spaces, mut lit) = (0, 0);
+    for dungeon in DUNGEONS.iter().chain(&elite) {
+        for space in &dungeon.spaces {
+            // The floors whose purpose lights its walls: crystals, fungus or lanterns.
+            let lights = dungeon.rooms[space.floor].purpose.lights;
+            if lights.iter().any(|light| matches!(light.lit, Lit::Walls { .. })) {
+                spaces += 1;
+                let on_floor = |at: [f64; 3]| dungeon.room_at(dungeon.cell_at(at)) == Some(space.floor);
+                let on_walls = |kind: Kind| matches!(kind, Kind::Crystals | Kind::Fungus | Kind::Lantern);
+                lit +=
+                    usize::from(dungeon.fixtures.iter().any(|fixture| on_floor(fixture.at) && on_walls(fixture.kind)));
+            }
+            for fixture in &dungeon.fixtures {
+                // A solid stands up from its storey's floor; a light with none is its flame alone.
+                let body = match fixture.solid {
+                    Some([min_x, min_y, max_x, max_y, top]) => {
+                        [min_x, min_y, max_x, max_y, storey_floor(dungeon.storey_under(top)), top]
+                    }
+                    None => {
+                        let [x, y, z] = fixture.at;
+                        [x, y, x, y, z, z]
+                    }
+                };
+                let meets = |ledge: &[f64; 6]| {
+                    let across =
+                        ledge[0] <= body[2] && body[0] <= ledge[2] && ledge[1] <= body[3] && body[1] <= ledge[3];
+                    across && ledge[4] < body[5] && body[4] < ledge[5]
+                };
+                assert!(!space.ledges.iter().any(meets), "{:?} {body:?} in a ledge of {:?}", fixture.kind, space.kind);
+            }
+        }
+    }
+    // Over 2000 dungeons and 300 Elite Dungeons, each of 846 such floors keeps a light on its walls.
+    assert!(spaces > 500 && lit * 10 > spaces * 9, "{lit} of {spaces} spaces' floors lit on their walls");
 }

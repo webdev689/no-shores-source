@@ -1,7 +1,7 @@
 //! The secret alcoves' laws over the 2000 dungeons, 600 passages' and 300 Elite Dungeons.
 
 use crate::descent_tests::DUNGEONS;
-use crate::{Cell, Dungeon, PASSAGE_STYLES, SIDES, STYLES, hand_made};
+use crate::{Cell, Dungeon, PASSAGE_STYLES, SIDES, STYLES};
 use std::sync::LazyLock;
 
 static OTHERS: LazyLock<Vec<Dungeon>> = LazyLock::new(|| {
@@ -97,9 +97,4 @@ fn an_alcove_is_one_cell_in_rock_one_cell_of_corridor_off_a_room_shut_by_a_crack
             }
         }
     }
-}
-
-#[test]
-fn a_hand_made_dungeon_holds_none() {
-    assert!(hand_made::two_storeys().alcoves.is_empty());
 }

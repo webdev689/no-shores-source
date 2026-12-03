@@ -1,10 +1,12 @@
 //! A room's mural: a carved panel two cells wide on a straight rock wall, lit by a candle sconce at each end. One in
 //! a room of MURAL_ROOM_CELLS or more each way whose wall runs two quiet cells unbroken, with nothing against them; up
 //! to one a block storey, never in the way in's room or a statue's; at least MURALS_LEAST in a dungeon where that many
-//! rooms can take one. Each is a solid, so nothing walks into it; the page carves it in its style's motif.
+//! rooms can take one. Each is a solid, so nothing walks into it, and keeps from the Reeve's post as every solid does
+//! (`furnish.rs`); the page carves it in its style's motif.
 
 use crate::dress::{FLAME_GAP_M, Mural, Standing, apart};
 use crate::fixtures::{Fixture, Kind};
+use crate::furnish::POST_CLEAR_M;
 use crate::lane::Lane;
 use crate::{BLOCK_CELLS, CELL_M, Dungeon, SIDES, Side, storey_floor};
 
@@ -37,8 +39,16 @@ struct Spot {
 impl Dungeon {
     /// The mural on `wall` of `cell` and the cell a quarter clockwise along it, if both are quiet cells of the room
     /// open to the dressing with that wall rock (no stone) and no torch, prop or fixture against it, its panel fits
-    /// under the ceiling clear of every solid and flame, and its sconces' flames keep clear of every solid.
-    fn mural_spot(&self, room: usize, cell: usize, wall: Side, standing: &Standing) -> Option<Spot> {
+    /// under the ceiling clear of every solid and flame and POST_CLEAR_M from the Reeve's `post` where he stands in
+    /// the room, and its sconces' flames keep clear of every solid.
+    fn mural_spot(
+        &self,
+        room: usize,
+        cell: usize,
+        wall: Side,
+        standing: &Standing,
+        post: Option<[f64; 2]>,
+    ) -> Option<Spot> {
         let found = &self.rooms[room];
         let along = wall.clockwise();
         let next = self.beside(cell, along).filter(|&next| self.room_at(next) == Some(room))?;
@@ -82,7 +92,8 @@ impl Dungeon {
                 .map(|held| [held[0], held[1], held[2], held[3], held[5]])
                 .all(|held| apart([x, y], &held) >= FLAME_GAP_M)
         };
-        let clear = standing.clear(self, &solid, found.storey) && sconces.into_iter().all(lit);
+        let off_post = post.is_none_or(|post| apart(post, &solid) >= POST_CLEAR_M);
+        let clear = standing.clear(self, &solid, found.storey) && off_post && sconces.into_iter().all(lit);
         clear.then_some(Spot { mural: Mural { room, cells: [cell, next], wall, solid }, sconces })
     }
 
@@ -91,6 +102,7 @@ impl Dungeon {
     pub(crate) fn lay_murals(&mut self, seed: u32) {
         let mut lane = Lane::named(&format!("mural:{seed}"));
         let standing = self.standing();
+        let post = self.nearest_middle(self.end, 1).first().map(|&cell| self.centre(cell));
         let mut storeys: Vec<((usize, usize, usize), Vec<Spot>)> = Vec::new();
         for room in 0..self.rooms.len() {
             let found = &self.rooms[room];
@@ -101,8 +113,9 @@ impl Dungeon {
             }
             let key = (found.x / BLOCK_CELLS, found.y / BLOCK_CELLS, found.storey);
             let walls = found.cells.iter().flat_map(|&cell| SIDES.into_iter().map(move |wall| (cell, wall)));
+            let post = post.filter(|_| room == self.end);
             let spots: Vec<Spot> =
-                walls.filter_map(|(cell, wall)| self.mural_spot(room, cell, wall, &standing)).collect();
+                walls.filter_map(|(cell, wall)| self.mural_spot(room, cell, wall, &standing, post)).collect();
             match storeys.iter_mut().find(|(each, _)| *each == key) {
                 Some((_, held)) => held.extend(spots),
                 None => storeys.push((key, spots)),
