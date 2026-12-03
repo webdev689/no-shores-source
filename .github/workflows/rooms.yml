@@ -55,9 +55,10 @@ jobs:
           CODE: >-
             crates/bake crates/city crates/combat crates/dungeon crates/foes crates/gear crates/isle crates/land
             crates/layout crates/movement crates/naval crates/navmesh crates/passage crates/protocol crates/reach
-            crates/room crates/room-wasm crates/sailing crates/sky crates/town crates/world server :!server/bot tools/schema.mjs
-            tools/numbered.json content/world content/passages content/islands/kits.json content/testground
-            content/gear content/arts content/modules content/dungeon content/lore content/quests
+            crates/room crates/room-wasm crates/sailing crates/sky crates/town crates/wilds crates/world server
+            :!server/bot tools/schema.mjs tools/numbered.json content/world content/passages content/explore
+            content/islands/kits.json content/testground content/gear content/arts content/modules content/dungeon
+            content/lore content/quests
             content/story/cast.json content/ships/ships.json content/forged client/src/game/worldData.ts
             client/src/overworld/regions.ts client/src/game/nodes.ts client/src/city/townsfolk.ts
             client/src/ruinedName.ts client/src/laidBreakable.ts client/src/player/binds.ts
