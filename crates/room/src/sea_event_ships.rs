@@ -227,7 +227,16 @@ impl Sea {
         running.ships[0].hostile = Hostile { x: moved[0], y: moved[1], heading, ..laden.hostile };
         for (nth, escort) in running.ships.iter_mut().enumerate().skip(1) {
             if escort.stand == Stand::AtSea {
-                let [x, y] = placed(moved, heading, ESCORT_PLACES[nth - 1]);
+                // One left far off by a fight sails back to its place at twice the convoy's way, never jumping there.
+                let place = placed(moved, heading, ESCORT_PLACES[nth - 1]);
+                let from = [escort.hostile.x, escort.hostile.y];
+                let off = libm::hypot(place[0] - from[0], place[1] - from[1]);
+                let [x, y] = if off <= 2.0 * step {
+                    place
+                } else {
+                    let share = 2.0 * step / off;
+                    [from[0] + (place[0] - from[0]) * share, from[1] + (place[1] - from[1]) * share]
+                };
                 escort.hostile = Hostile { x, y, heading, ..escort.hostile };
             }
         }
@@ -289,9 +298,9 @@ impl Sea {
         let waters = CoastWaters { coasts: &self.coasts, swell: &clash.swell };
         let wind = clash.wind;
         light_fight(&mut clash.fight, self.weather.world_start_s + time);
-        // Until a player is counted in, the merchantman's fire does its attackers no harm: it holds and is worn down,
-        // so with no help it sinks and the event fails.
-        let unaided = !running.counted();
+        // Until a player fights one of its ships, the merchantman's fire does its attackers no harm: it holds and is
+        // worn down, so with no help it sinks and the event fails.
+        let unaided = !running.fought();
         let numbers: Vec<_> = clash.crews().iter().map(|(number, _)| *number).collect();
         let kept: Vec<_> =
             numbers.iter().filter_map(|number| Some((*number, clash.fight.vessel(*number)?.damage.clone()))).collect();
@@ -374,7 +383,7 @@ impl Sea {
                 let (_, hull) = running.merchant?;
                 if hull <= 0.0 {
                     Some(false)
-                } else if running.counted() && running.ships.iter().all(|ship| !ship.fights_on()) {
+                } else if running.fought() && running.ships.iter().all(|ship| !ship.fights_on()) {
                     Some(true)
                 } else {
                     None

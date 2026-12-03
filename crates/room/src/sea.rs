@@ -483,7 +483,7 @@ impl Sea {
             self.clashes.push(clash);
         }
         self.tick_tithe(&mut met);
-        let ships = self.keep_the_fleet(ships);
+        let ships = self.keep_the_fleet(ships, &met);
         let mut heave = |player| heave_to((&mut self.berths, &mut self.aboard, &mut self.harbour), player);
         let at_sea = (&mut self.clashes, &mut self.hostiles);
         let joined = self.fights.take_in(met, &ships, at_sea, &mut heave, (&self.coasts, &self.weather, time));

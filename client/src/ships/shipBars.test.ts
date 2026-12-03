@@ -6,6 +6,7 @@ import { BarLayout } from '../plus/barLayout.ts';
 import { FILLS } from '../plus/tones.ts';
 import {
   barOver,
+  bossesBottom,
   flashLeft,
   HULL_FLASH_SECONDS,
   HullLosses,
@@ -98,6 +99,37 @@ test('a Boss’s plate is as wide as the boss bar on foot: 640 px at most, three
   const widthAt = (picture: number) => placeShipBars([boss], () => null, picture, new BarLayout(), Infinity)[0]?.width;
   assert.equal(widthAt(1920), 640);
   assert.equal(widthAt(800), 608);
+});
+
+test('a captain going down or sunk has no plate', () => {
+  const captain = { name: 'Tithe Brig', faction: 1, rank: 4, hull: 0, maxHull: 100, ship: [0, 0], pose: [0] };
+  const view = { leftM: 0, topM: 0 };
+  assert.equal(barOver({ ...captain, state: 'sinking' }, view, 1), null);
+  assert.equal(barOver({ ...captain, state: 'sunk' }, view, 1), null);
+  assert.ok(barOver({ ...captain, state: 'struck' }, view, 1), 'struck, it may still be boarded');
+});
+
+test('a Boss’s plate heads the plates’ column under what stands under the compass, the others kept under it', () => {
+  const boss = { key: 1, name: 'Tithe Frigate', faction: 1, rank: 5, share: 1, over: [0, 0, 16] } as const;
+  const brig = { key: 2, name: 'Tithe Brig', faction: 1, rank: 4, share: 1, over: [0, 0, 16] } as const;
+  const layout = new BarLayout();
+  layout.top = 240;
+  const placed = placeShipBars([boss, brig], () => ({ x: 400, y: 100, depth: 50 }), 1280, layout, Infinity);
+  const [frigate, other] = [placed.find((bar) => bar.key === 1), placed.find((bar) => bar.key === 2)];
+  assert.equal(frigate?.top, 240, 'under the card, never across it');
+  assert.ok((other?.top ?? 0) >= 240 + (frigate?.height ?? 0), 'the Brig’s plate under the Frigate’s');
+  assert.equal(layout.top, 240, 'the column’s top given back');
+});
+
+test('what stands beside the plates keeps under a Boss’s plate, and under none without one', () => {
+  const boss = { key: 1, name: 'Tithe Frigate', faction: 1, rank: 5, share: 1, over: [0, 0, 16] } as const;
+  const brig = { key: 2, name: 'Tithe Brig', faction: 1, rank: 4, share: 1, over: [0, 0, 16] } as const;
+  const layout = new BarLayout();
+  layout.top = 240;
+  const placed = placeShipBars([boss, brig], () => ({ x: 400, y: 100, depth: 50 }), 1280, layout, Infinity);
+  const frigate = placed.find((bar) => bar.key === 1);
+  assert.equal(bossesBottom(placed), (frigate?.top ?? 0) + (frigate?.height ?? 0));
+  assert.equal(bossesBottom(placed.filter((bar) => bar.key === 2)), 0);
 });
 
 test('its hull’s losses read as a foe’s: it starts whole at its bar, a bite holds a pale strip, falls and flashes', () => {

@@ -301,6 +301,7 @@ export function noticesNode(
   rows: readonly NoticeRow[],
   clock: number,
   still: boolean,
+  under?: number,
 ): Node | null {
   if (rows.length === 0) return null;
   const look = NOTICE_LOOK;
@@ -311,7 +312,7 @@ export function noticesNode(
     alignX: 'end',
     gap: look.gap,
     through: true,
-    float: { to: 'screen', at: [1, 0], anchor: [1, 0], x: -look.right, y: look.top },
+    float: { to: 'screen', at: [1, 0], anchor: [1, 0], x: -look.right, y: Math.max(look.top, under ?? 0) },
     children: rows.map((row, index): Node => {
       const id = `notice:${index}:${row.text}`;
       const come = slidIn(row.since, clock, still);

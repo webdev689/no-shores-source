@@ -397,3 +397,38 @@ test('the open sea is asked of the water where the ship lies now, though home wa
   assert.equal(openSeaOf(fresh, [500, -7_600]), null);
   assert.ok(openSeaOf(fresh, [500, -7_450]), 'found out first, then in home waters in the same square');
 });
+
+test('the word that the strike is near stands beside the voyage’s own, at anchor as under way', () => {
+  const notes: unknown[] = [];
+  const hud = new Proxy(
+    {},
+    {
+      get: (_target, key) =>
+        key === 'tasks'
+          ? { show: () => undefined }
+          : key === 'note'
+            ? (text: unknown) => notes.push(text)
+            : () => undefined,
+    },
+  );
+  const strike = { at: [0, -5_000], state: 'waiting', fleet: 0, flagship: 1, turnMinutes: 60 };
+  const sea = {
+    view: { helmView: false },
+    aboard: { walking: false, managing: false, active: false, atWheel: false, where: {} },
+    boarding: { words: null },
+    waterWords: null,
+    fight: null,
+    passage: { sailing: false, speed: 0 },
+    sighted: { strike, event: null, flotsam: [], hostiles: [], others: [], friendlies: [] },
+  } as unknown as Sea;
+  const shown = {
+    shot: { eye: [0, 0, 10], yaw: 0, pitch: 0.3, fov: 1 },
+    marks: [],
+    bars: [],
+    focus: [0, 0],
+    note: 'At anchor',
+  };
+  const state = { ...ROADS, landing: false, onSea: true, region: 'The sea', clock: 0, friendly: [], notices: [] };
+  showSeaHud(hud as unknown as Hud, sea, shown as unknown as SeaFrame, state as unknown as SeaHudState);
+  assert.deepEqual(notes, ['At anchor · The Tithe’s flagship is near · 5.0 km']);
+});

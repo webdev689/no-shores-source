@@ -40,6 +40,8 @@ export interface SeaEventsFrame {
   readonly from: readonly number[];
   readonly clock: number;
   readonly strikeTold: number | null;
+  /** Whether the strike's won line said a chest floats for the player (`SeaWord.strikeChest`). */
+  readonly strikeChest?: boolean;
   readonly waterName: (at: readonly number[]) => string;
 }
 
@@ -73,7 +75,7 @@ export class SeaBanners {
     const won = clock - this.wonAt <= WON_S;
     const fighting = strikeFight ? { flagshipIn: captains.some((captain) => captain.rank === BOSS) } : null;
     const place = (point: readonly number[]) => seen.waterName(point);
-    const strikeBanner = strike && strikeBannerOf(strike, place(strike.at), fighting, won);
+    const strikeBanner = strike && strikeBannerOf(strike, place(strike.at), fighting, won, seen.strikeChest ?? false);
     const eventBeat = seaBeatOf(this.was, event);
     this.was = event;
     if (strikeBanner) {

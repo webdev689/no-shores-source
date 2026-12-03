@@ -100,8 +100,9 @@ impl Sea {
         if before.iter().any(|each| *each != player && self.berths.contains_key(each)) {
             return false;
         }
+        // A sea chest is its character's alone and is dropped if they leave the sea: never another's of the account.
         for piece in &mut self.harbour.flotsam.pieces {
-            if before.contains(&piece.player) {
+            if before.contains(&piece.player) && piece.chest.is_none() {
                 piece.player = player;
             }
         }

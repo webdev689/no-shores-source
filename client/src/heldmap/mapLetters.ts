@@ -92,7 +92,10 @@ const KIND_WORDS: Readonly<Record<string, string>> = {
   chart: 'Chart',
   derelict: 'Derelict',
 };
-const KIND_PX = 7;
+const KIND_PX = WORD_PX;
+/** The sea strike's ink and a public event's: each its own, never the route's red of the player's own arrow. */
+export const STRIKE_INK = '#5b2a86';
+export const EVENT_INK = '#8a4f00';
 
 /** Units across a cove's ring and an isle's, either side of its middle. */
 export const COVE_HALF = 2.5;
@@ -143,14 +146,15 @@ function paintKindWord(painter: Painter, kind: string, said?: string): void {
   painter.lineWidth = 2;
   painter.strokeStyle = PARCHMENT;
   painter.strokeText(words, ISLE_HALF + 1.5, 0);
-  painter.fillStyle = kind === 'chart' || said !== undefined ? ROUTE : LIGHT_INK;
+  painter.fillStyle =
+    kind === 'strike' ? STRIKE_INK : kind === 'event' ? EVENT_INK : kind === 'chart' ? ROUTE : LIGHT_INK;
   painter.fillText(words, ISLE_HALF + 1.5, 0);
 }
 
-/** The sea strike's mark at the origin, units, in the route's red: a ring, and in it a pennant flown from a staff. */
-function paintStrike(painter: Painter): void {
-  paintEventRing(painter);
-  painter.fillStyle = ROUTE;
+/** The sea strike's mark at the origin, units, in its own ink: a ring, and in it a pennant flown from a staff. */
+export function paintStrike(painter: Painter): void {
+  paintEventRing(painter, STRIKE_INK);
+  painter.fillStyle = STRIKE_INK;
   painter.fillRect(-1.6, -2.6, 0.7, 5.2);
   painter.beginPath();
   painter.moveTo(-0.9, -2.6);
@@ -160,10 +164,10 @@ function paintStrike(painter: Painter): void {
   painter.fill();
 }
 
-/** A public event's mark at the origin, units: a ring in the route's red, as the land's map rings its events. */
-function paintEventRing(painter: Painter): void {
+/** A public event's mark at the origin, units: a ring in `ink` (an event's own), as the land's map rings its events. */
+export function paintEventRing(painter: Painter, ink = EVENT_INK): void {
   painter.lineWidth = 1.4;
-  painter.strokeStyle = ROUTE;
+  painter.strokeStyle = ink;
   painter.beginPath();
   painter.arc(0, 0, ISLE_HALF, 0, 2 * Math.PI);
   painter.stroke();
@@ -265,6 +269,8 @@ function keySample(painter: Painter, mark: SeaMark, x: number, y: number): void 
   else if (mark === 'company' || mark === 'player') paintDot(painter, mark === 'company');
   else if (mark === 'ship') paintArrow(painter, Math.PI / 2);
   else if (mark === 'hostile') paintHostile(painter);
+  else if (mark === 'strike') paintStrike(painter);
+  else if (mark === 'event') paintEventRing(painter);
   else {
     painter.lineWidth = 1.5;
     painter.strokeStyle = ROUTE;

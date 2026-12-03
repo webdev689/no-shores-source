@@ -33,10 +33,12 @@ impl Character {
         (day, week): (u64, u64),
         dice: &Dice,
     ) -> Option<StrikeChest> {
-        if std::mem::replace(&mut self.activity.today(day).sea_strike, true) {
+        // A chest of a day the character's record has moved past pays as a later chest, its flags left to their days.
+        let past = self.activity.today.day > day;
+        if !past && std::mem::replace(&mut self.activity.today(day).sea_strike, true) {
             return None;
         }
-        let week_first = !std::mem::replace(&mut self.activity.this_week(week).sea_strike, true);
+        let week_first = !past && !std::mem::replace(&mut self.activity.this_week(week).sea_strike, true);
         let times = if week_first { WEEK_FIRST_TIMES } else { 1 };
         let mut chest = StrikeChest { week_first, ..StrikeChest::default() };
         for nth in 0..times {

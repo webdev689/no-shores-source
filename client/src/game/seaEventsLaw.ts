@@ -36,7 +36,7 @@ const NAMES: Readonly<Record<number, string>> = {
 };
 const OBJECTIVES: Readonly<Record<number, string>> = {
   [SEA_KIND.convoy]: 'Sink the laden ship before it makes port',
-  [SEA_KIND.merchantman]: 'Drive off the Tithe ships before the merchantman sinks',
+  [SEA_KIND.merchantman]: 'Sink or strike its attackers before the merchantman sinks',
 };
 const HEROIC_TASK: Readonly<Record<number, string>> = {
   [SEA_KIND.convoy]: 'Sink it within five minutes',
@@ -65,7 +65,10 @@ export function seaBannerOf(event: PublicEvent | null, place: string, hasChest =
   const heroicMet = event.heroic === HEROIC.met;
   if (over(event)) {
     const won = event.phase === PUBLIC_PHASE.won;
-    const lost = event.kind === SEA_KIND.convoy ? 'The convoy got away' : 'The merchantman went down';
+    // A convoy whose laden ship still fought as its time ran out did not make port: it ran out of time.
+    const held = event.marks.some((mark) => mark.kind === SEA_MARK.laden && mark.state === SHIP_STATE.fighting);
+    const lost =
+      event.kind === SEA_KIND.convoy ? (held ? 'Time ran out' : 'The convoy made port') : 'The merchantman went down';
     return {
       tone: won ? 'won' : 'failed',
       kicker: won ? 'Event complete' : 'Event failed',
@@ -168,12 +171,14 @@ export function strikeMapOf(strike: SeenStrike | null): { at: readonly [number, 
 }
 
 /** The strike's banner while the player fights it (`fighting`, its flagship come in or not), or as it is won, fought
- *  in `place`: its name, how many ships fight it and the flagship's hull. Null otherwise. */
+ *  in `place`: its name, how many ships fight it and the flagship's hull; its chest promised only where one floats for
+ *  the player (`chest`). Null otherwise. */
 export function strikeBannerOf(
   strike: SeenStrike | null,
   place: string,
   fighting: { readonly flagshipIn: boolean } | null,
   won: boolean,
+  chest = false,
 ): Banner | null {
   if (!strike || (!fighting && !won)) return null;
   const title = 'Captain Brannoc Thule’s Frigate';
@@ -184,7 +189,7 @@ export function strikeBannerOf(
       title,
       place,
       clock: '',
-      objective: 'The strike’s chest floats where the flagship went down',
+      objective: chest ? 'The strike’s chest floats where the flagship went down' : 'The flagship is taken',
       bar: null,
       heroic: null,
       bonus: null,

@@ -1,5 +1,5 @@
 // The unique pieces the sea gives, built as `uniqueLooks.ts` builds the rest: the sea strike's Flagship's Stern
-// Lantern, the great lantern off Captain Brannoc Thule's Frigate, stood on a timber post as it was taken from her
+// Lantern, the great lantern off Captain Brannoc Thule's Frigate, stood on a timber post as it was taken from its
 // stern rail.
 import type { Built } from '../builtModule.ts';
 

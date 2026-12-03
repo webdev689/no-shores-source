@@ -20,6 +20,7 @@ import { SAMPLES } from '../water/waterView.ts';
 import { actView } from './fishing/fishAct.ts';
 import { FishCues } from './fishing/fishCues.ts';
 import { tellLine } from './fishing/fishNews.ts';
+import { seaChestMarks, seaChestProps } from './seaChests.ts';
 import { wrackMarks, wrackProps } from './stormFinds.ts';
 import { TOLD_MS } from './tripBack.ts';
 
@@ -95,9 +96,12 @@ export function seaFramer(parts: FrameParts, playing: Playing, shared: Shared) {
       parts.waterHere(),
       shared.clock(),
     );
-    parts.eventProps.set([...(fished?.props ?? []), ...finds]);
-    const found = wrackMarks(here.sighted?.flotsam ?? [], shown.shot.eye, shared.clock(), shown.shipScale);
-    lineMarks.set([...(fished?.marks ?? []), ...found], [0, 0, 0], shown.shot.eye);
+    const floating = here.sighted?.flotsam ?? [];
+    const chests = seaChestProps(floating, shown.shipScale, parts.waterHere(), shared.clock());
+    parts.eventProps.set([...(fished?.props ?? []), ...finds, ...chests]);
+    const found = wrackMarks(floating, shown.shot.eye, shared.clock(), shown.shipScale);
+    const chestMarks = seaChestMarks(floating, shown.shot.eye, shared.clock(), shown.shipScale);
+    lineMarks.set([...(fished?.marks ?? []), ...found, ...chestMarks], [0, 0, 0], shown.shot.eye);
     const angler = here.aboard.fishing?.fishing ?? null;
     const gearAtSea = playing.sea?.gear?.gear ?? null;
     const toast = (words: string) => (playing.told = { words, until: performance.now() + TOLD_MS });
@@ -172,6 +176,7 @@ export function seaFramer(parts: FrameParts, playing: Playing, shared: Shared) {
       chart: { nodes: playing.zones, layouts: landmass.layouts },
       past: playing.after.past,
       strikeTold: seaWord?.takeStrikeTold() ?? null,
+      strikeChest: seaWord?.strikeChest ?? false,
     });
     // Only while sailing: a landing chosen, or under way, stands on the landmass open now.
     charting.tick(here.position, landmass.id, seconds, flow.mode === 'sea');

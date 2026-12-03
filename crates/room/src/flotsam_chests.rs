@@ -76,11 +76,8 @@ pub(super) fn open_sea_chest(
             ];
             Held { vestige: best, ammo_box: false, salvage, told: Some(told) }
         }
-        SeaChest::Event { tier, water } => {
-            character.event_won(water, dice);
-            let mut fields = vec![("zone", water)];
-            fields.extend((tier >= 3).then_some(("heroic", "met")));
-            character.count(&gear::triumphs::Moment::new("event", &fields));
+        // The win was counted as the chest was laid (`Sea::settle_event`).
+        SeaChest::Event { tier, .. } => {
             let paid = character.open_chest(tier, (piece.level, difficulty, day), None, dice);
             let unique = character.earn_unique(UniqueSource::Public, EVENT_UNIQUE, dice).is_some();
             let (xp, aurem) = paid.as_ref().map_or((0, 0), |paid| (paid.xp, paid.aurem));

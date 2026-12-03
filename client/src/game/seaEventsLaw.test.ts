@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { HEROIC, PUBLIC_PHASE, type PublicEvent } from '../network/publicMessages.ts';
 import { STRIKE_TOLD, TOLD, type SeenStrike } from '../network/seaHarbour.ts';
-import { isleMarksOf } from './mapMarks.ts';
+import { chartMarksOf, isleMarksOf } from './mapMarks.ts';
 import { SeaBanners } from './seaBanners.ts';
 import {
   SEA_KIND,
@@ -190,4 +190,61 @@ test('the sea’s word tells the strike’s beats, its chest, an event’s chest
     'Event chest opened: 3200 XP, 260 Aurem. Heroic.',
     'You are counted in the event.',
   ]);
+});
+
+test('on the held map a hostile ship of the strike is left to its pennant, one elsewhere still marked', () => {
+  const marks = [
+    { at: [50_300, 60_200] as const, kind: 'hostile' as const },
+    { at: [70_000, 60_000] as const, kind: 'hostile' as const },
+  ];
+  const sea = { strike: strike(), event: null };
+  const moving = chartMarksOf(
+    [],
+    1,
+    marks,
+    () => false,
+    [0, 0],
+    () => Infinity,
+    [],
+    sea,
+  );
+  assert.deepEqual(
+    moving.hostiles?.map((mark) => mark.at),
+    [[70_000, 60_000]],
+  );
+});
+
+test('the strike won promises its chest only to one it floats for, and a ship is "it"', () => {
+  const words = { kinds: new Map(), ports: [], nameOf: () => null, boardable: () => false };
+  assert.deepEqual(
+    linesOf(
+      [
+        [TOLD.STRIKE, 1, STRIKE_TOLD.won, 1],
+        [TOLD.STRIKE, 1, STRIKE_TOLD.won, 0],
+        [TOLD.STRIKE, 1, STRIKE_TOLD.called],
+      ],
+      [],
+      words,
+    ),
+    [
+      'The flagship is taken. The strike’s chest floats where it went down.',
+      'The flagship is taken.',
+      'The flagship signals. Two more Tithe ships come to its side.',
+    ],
+  );
+  assert.equal(strikeBannerOf(strike(), 'x', null, true, false)?.objective, 'The flagship is taken');
+  assert.equal(
+    strikeBannerOf(strike(), 'x', null, true, true)?.objective,
+    'The strike’s chest floats where the flagship went down',
+  );
+});
+
+test('a convoy held in a fight as its time ran out did not make port', () => {
+  const held = convoy({
+    phase: PUBLIC_PHASE.failed,
+    marks: [{ kind: SEA_MARK.laden, id: 1, at: [0, 0, 0], health: 0.4, state: SHIP_STATE.fighting }],
+  });
+  assert.equal(seaBannerOf(held, 'x')?.objective, 'Time ran out');
+  const made = convoy({ phase: PUBLIC_PHASE.failed, marks: [] });
+  assert.equal(seaBannerOf(made, 'x')?.objective, 'The convoy made port');
 });

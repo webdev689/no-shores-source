@@ -4,6 +4,7 @@ import { readFromRoom } from './messages.ts';
 import { type GearMessage, type RoomLink, type Snapshot, keepGear } from './roomConnection.ts';
 import { SnapshotKeeper } from './snapshots.ts';
 import type { PortInfo } from '../rules/watersRules.ts';
+import islands from '../../../content/world/islands.json' with { type: 'json' };
 
 /** A course's stall, where a social space's asks are answered, and its resource nodes. */
 export interface Furnishing {
@@ -19,6 +20,14 @@ export interface RoomPlay {
   open(door: RoomDoor, player: number): void;
   inputs(door: RoomDoor): void;
   heard(snapshot: Snapshot): boolean;
+}
+
+/** The sea room's opening text for a layout and its ports, as the server opens its own (server/seaPorts.ts): with the
+ *  islands' names, so the seas of those not yet named are locked in the room as the page judges them, and the room
+ *  stands nothing (a strike, an event) where the page will not sail. A layout alone with no ports. */
+export function seaRequestText(layoutText: string, ports: readonly PortInfo[]): string {
+  if (ports.length === 0) return layoutText;
+  return `{"layout":${layoutText},"ports":${JSON.stringify(ports)},"islands":${JSON.stringify(islands)}}`;
 }
 
 /** A room in the page itself, for playing alone: the same room crate the servers run, in its own WebAssembly, ticked
@@ -224,7 +233,7 @@ export class LocalRoom implements RoomLink {
     gear: (gear: GearMessage) => void = () => undefined,
   ): LocalRoom {
     const door = startRoomDoor(module);
-    const text = ports.length > 0 ? `{"layout":${layoutText},"ports":${JSON.stringify(ports)}}` : layoutText;
+    const text = seaRequestText(layoutText, ports);
     if (!door.openSea(text, seed, Date.now() / 1000) || !door.difficulty(seas))
       throw new Error('the world’s layout is not one the sea can open round');
     door.epoch(Date.now());
@@ -285,6 +294,11 @@ export class LocalRoom implements RoomLink {
    *  (`RoomDoor.storyTake`): whether it was given. */
   storyTake(kind: number): boolean {
     return this.door.storyTake(this.player, kind);
+  }
+
+  /** For a development page's pictures, a step of the sea strike's fight brought on at once (`RoomDoor.qaStrike`). */
+  qaStrike(step: number): boolean {
+    return this.door.qaStrike(step);
   }
 
   /** The wisp gives the player the Storm (`RoomDoor.storyStorm`): whether it did. */

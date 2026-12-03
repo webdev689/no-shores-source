@@ -62,7 +62,9 @@ export type StoryAsk =
   /** The boarder met one on one, `foe`, sent at the player again: once they rise, it has no one to fight. */
   | { readonly ask: 'hunt'; readonly foe: number }
   | { readonly ask: 'spawn' | 'put'; readonly x: number; readonly y: number }
-  | { readonly ask: 'block'; readonly block: CourseBlock; readonly stands: boolean };
+  | { readonly ask: 'block'; readonly block: CourseBlock; readonly stands: boolean }
+  /** For a development page's pictures, a step of the sea strike's fight (`LocalRoom.qaStrike`). */
+  | { readonly ask: 'strike'; readonly step: number };
 
 /** A story's ask of `room` made, and its answer, as the rooms' worker makes it. */
 export function storyOn(room: LocalRoom, story: StoryAsk): number {
@@ -87,6 +89,8 @@ export function storyOn(room: LocalRoom, story: StoryAsk): number {
     case 'clear':
       room.clearFoes();
       return 1;
+    case 'strike':
+      return done(room.qaStrike(story.step));
     case 'spawn':
       room.setSpawn(story.x, story.y);
       return 1;

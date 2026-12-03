@@ -233,6 +233,8 @@ export interface RoomDoor {
   /** On the wreck, the wisp gives `player` the Storm, worn, earned and charged (`Room::story_storm`): whether it
    *  did. */
   storyStorm(player: number): boolean;
+  /** For a development page's pictures, a step of the sea strike's fight brought on at once (`Sea::qa_strike`). */
+  qaStrike(step: number): boolean;
   /** On the wreck, sends a foe at a player, alert, as a foe called to a fight is sent; whether it was. */
   storyHunt(foe: number, player: number): boolean;
   /** On the wreck, moves one of the Brig's crew's post, where he walks and keeps; whether it was. */
@@ -488,6 +490,7 @@ export function startRoomDoor(module: WebAssembly.Module): RoomDoor {
     putPlayer: (player, x, y) => exports.room_put_player(player, x, y) === 1,
     storyTake: (player, kind) => exports.room_story_take(player, kind) === 1,
     storyStorm: (player) => exports.room_story_storm(player) === 1,
+    qaStrike: (step) => exports.room_qa_strike(step) === 1,
     storyHunt: (foe, player) => exports.room_story_hunt(foe, player) === 1,
     storyPost: (crew, x, y, facing) => exports.room_story_post(crew, x, y, facing) === 1,
     standBlock: ({ minX, minY, maxX, maxY, top, bottom }) =>

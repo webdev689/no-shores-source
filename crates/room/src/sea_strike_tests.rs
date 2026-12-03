@@ -375,3 +375,100 @@ fn players_near_another_fight_begun_first_join_it_and_never_count_against_the_st
     let index = sea.strike_fight().unwrap();
     assert_eq!(sea.fights.list[index].crews.len(), 4);
 }
+
+#[test]
+fn a_player_whose_character_the_sea_does_not_hold_still_sees_the_strikes_chest_float() {
+    let mut sea = sea_at(EVEN_DAY_MINUTE);
+    sea.tick();
+    let escort = sea.strike.ships[1].hostile;
+    let player = player_by(&mut sea, [escort.x, escort.y], 500.0);
+    sea.harbour.characters.remove(&player);
+    sea.tick();
+    sink(&mut sea, 1);
+    sink(&mut sea, 2);
+    ticks(&mut sea, 2);
+    sink(&mut sea, FLAGSHIP);
+    while !sea.strike.won {
+        sea.tick();
+    }
+    assert!(sea.harbour.flotsam.pieces.iter().any(|piece| piece.player == player && piece.chest.is_some()));
+}
+
+/// The strike won by `player`, their ship in its fight from the start.
+fn won_by(sea: &mut Sea, player: PlayerId) {
+    sea.tick();
+    sink(sea, 1);
+    sink(sea, 2);
+    ticks(sea, 2);
+    sink(sea, FLAGSHIP);
+    while !sea.strike.won {
+        sea.tick();
+    }
+    assert!(sea.fights.list.iter().all(|fought| !fought.crews.contains_key(&player)) || sea.strike.won);
+}
+
+#[test]
+fn another_character_of_the_account_never_takes_the_strikes_chest_nor_a_place_in_its_fight() {
+    let mut sea = sea_at(EVEN_DAY_MINUTE);
+    sea.tick();
+    let escort = sea.strike.ships[1].hostile;
+    let ann = player_by(&mut sea, [escort.x, escort.y], 500.0);
+    assert!(sea.own(ann, "acct"));
+    won_by(&mut sea, ann);
+    assert!(sea.harbour.flotsam.pieces.iter().any(|piece| piece.player == ann && piece.chest.is_some()));
+    // Ann leaves the sea; Bea, another character of the account, comes: the chest is never hers.
+    sea.leave(ann);
+    let bea = player_by(&mut sea, [escort.x - 5_000.0, escort.y], 0.0);
+    assert!(sea.own(bea, "acct"));
+    assert!(sea.harbour.flotsam.pieces.iter().all(|piece| piece.player != bea), "nothing of Ann's is Bea's");
+    // Its time run out: its ten minutes brought to their end.
+    let now = sea.clock;
+    sea.harbour.flotsam.pieces.iter_mut().filter(|piece| piece.chest.is_some()).for_each(|piece| piece.until = now + 1);
+    ticks(&mut sea, 3);
+    assert!(sea.harbour.flotsam.pieces.iter().all(|piece| piece.chest.is_none()), "dropped as its time ran out");
+    assert!(!sea.harbour.characters[&bea].activity.today.sea_strike, "Bea's day not spent");
+}
+
+#[test]
+fn one_given_a_leavers_place_in_the_strikes_fight_without_sailing_in_is_paid_nothing() {
+    let mut sea = sea_at(EVEN_DAY_MINUTE);
+    sea.tick();
+    let escort = sea.strike.ships[1].hostile;
+    let ann = player_by(&mut sea, [escort.x, escort.y], 500.0);
+    let cal = player_by(&mut sea, [escort.x, escort.y], 450.0);
+    assert!(sea.own(ann, "acct"));
+    ticks(&mut sea, 3);
+    sea.leave(ann);
+    let bea = player_by(&mut sea, [escort.x - 9_000.0, escort.y], 0.0);
+    assert!(sea.own(bea, "acct"));
+    won_by(&mut sea, cal);
+    let owners: Vec<PlayerId> =
+        sea.harbour.flotsam.pieces.iter().filter(|piece| piece.chest.is_some()).map(|piece| piece.player).collect();
+    assert_eq!(owners, [cal], "only Cal, who sailed in");
+    let told: Vec<_> =
+        sea.take_told().into_iter().filter(|(_, numbers)| numbers[0] == STRIKE_TOLD && numbers[2] == WON).collect();
+    assert!(told.iter().any(|(to, numbers)| *to == cal && numbers[3] == 1.0), "Cal told a chest floats");
+    assert!(told.iter().all(|(to, numbers)| *to != bea || numbers[3] == 0.0), "Bea told of no chest");
+}
+
+#[test]
+fn every_player_who_sails_into_the_strikes_fight_is_told_it_began() {
+    let mut sea = sea_at(EVEN_DAY_MINUTE);
+    sea.tick();
+    let escort = sea.strike.ships[1].hostile;
+    let first = player_by(&mut sea, [escort.x, escort.y], 500.0);
+    ticks(&mut sea, 2);
+    let second = player_by(&mut sea, [escort.x, escort.y], 450.0);
+    let mut begun = Vec::new();
+    for _ in 0..4 {
+        sea.tick();
+        begun.extend(
+            sea.take_told()
+                .into_iter()
+                .filter(|(_, numbers)| numbers[0] == STRIKE_TOLD && numbers[2] == BEGUN)
+                .map(|(to, _)| to),
+        );
+    }
+    assert!(begun.contains(&second), "the second told too: {begun:?}");
+    assert!(!begun.contains(&first) || begun.iter().filter(|to| **to == first).count() == 1);
+}

@@ -10,7 +10,7 @@ import type { ShipMark } from '../plus/compass.ts';
 import { motionReduced } from '../plus/kit.ts';
 import { NoticeStack } from '../plus/notices.ts';
 import type { SeaFightModel } from '../plus/seaFight.ts';
-import { type ShipBar, ShipPlates } from '../ships/shipBars.ts';
+import { bossesBottom, type ShipBar, ShipPlates } from '../ships/shipBars.ts';
 import { shipPlateNodes } from './shipPlates.ts';
 import type { PlatedPlayer } from '../combat/playerPlates.ts';
 import { seaPlates } from './seaPlates.ts';
@@ -62,6 +62,10 @@ export interface Besides {
   readonly speaking: boolean;
   readonly map: boolean;
 }
+
+/** The sea's banner's node in a fight, whose height the ships' plates keep under, and its gap above them. */
+const SEA_BANNER_ID = 'hud:sea-banner';
+const BANNER_GAP = 8;
 
 /** How long the edge's darkening (as the world drains in death, `DRAIN_S`) and the veil take to change, seconds. */
 const SHADE_S = 0.4;
@@ -118,6 +122,12 @@ export class Hud {
   /** At sea, a public event's or the sea strike's banner under the compass, and when it was last shown. */
   private readonly seaBanner = new PublicBanner();
   private seaBannerAt = now();
+  /** How tall the banner was last laid in a fight, CSS pixels, which the ships' plates keep under. */
+  private seaBannerTall = 0;
+  /** Where the banner's foot was last laid, CSS pixels from the top, which the notices keep under. */
+  private seaBannerBottom = 0;
+  /** How far down this frame's Boss plates reach (`bossesBottom`), CSS pixels; 0 for none. */
+  private platesBottom = 0;
   /** What happened, as DFO's toasts say it, at the top right. */
   private readonly noticeStack = new NoticeStack();
   private title = '';
@@ -199,8 +209,8 @@ export class Hud {
     // narrow.
     this.fightModel = model;
     this.fight.update(model, now());
-    // The ships' plates keep under the card, as under the compass.
-    this.shipPlates.top = this.fight.under;
+    // The ships' plates keep under the card, as under the compass, and under the banner that stands under the card.
+    this.shipPlates.top = this.fight.under + (model && this.seaBanner.tone ? this.seaBannerTall + BANNER_GAP : 0);
   }
 
   /** Shows the sight at the view's middle while `aiming`, with `line` under it; hides both otherwise. */
@@ -329,6 +339,9 @@ export class Hud {
   /** The display as the game draws it this frame: each piece over the view, in the order the page stacked them. */
   node(ui: Interface): Node {
     const clock = now();
+    const bannerBox = ui.boxOf(SEA_BANNER_ID);
+    this.seaBannerTall = bannerBox?.height ?? this.seaBannerTall;
+    this.seaBannerBottom = bannerBox ? bannerBox.y + bannerBox.height + BANNER_GAP : this.seaBannerBottom;
     const still = motionReduced();
     const { width, height } = ui.size;
     const besides = this.besides();
@@ -379,8 +392,17 @@ export class Hud {
               this.compassView.quest ?? null,
               this.compassView.knots ?? null,
             ),
-            this.seaBanner.node(width, 1),
+            !this.fightModel && this.seaBanner.tone && { ...this.seaBanner.node(width, 1), id: SEA_BANNER_ID },
           ],
+        },
+      // In a fight the card stands under the compass, so the banner stands under the card.
+      this.fightModel &&
+        this.seaBanner.tone && {
+          width: 'grow',
+          alignX: 'center',
+          through: true,
+          float: { to: 'screen', y: this.fight.under },
+          children: [{ ...this.seaBanner.node(width, 1), id: SEA_BANNER_ID }],
         },
       placeNode(view, this.title, this.kind),
       standing.kind === 'warned' && warningNode(view, countdownText(standing.secondsLeft)),
@@ -404,7 +426,18 @@ export class Hud {
       this.panel && shipPanelNode(ui, this.panel, () => this.manageWanted()),
       // Under the menu, death's words and the veil, which cover them.
       fight,
-      noticesNode(ui, view, this.noticeStack.rows, clock, still),
+      // Under the sea's banner while it shows, and under a Boss's plate, so no notice is laid over their words.
+      noticesNode(
+        ui,
+        view,
+        this.noticeStack.rows,
+        clock,
+        still,
+        Math.max(
+          this.seaBanner.tone ? this.seaBannerBottom : 0,
+          plates.length > 0 ? this.platesBottom + BANNER_GAP : 0,
+        ),
+      ),
       standing.kind === 'dead' &&
         standing.told &&
         deathNode(ui, standingDeath(standing), () => this.respawnWanted(), still),
@@ -452,7 +485,9 @@ export class Hud {
       const seen = projectPoint(pose, viewport, [...point]);
       return seen.front ? seen : null;
     };
-    return shipPlateNodes(this.shipPlates.place(this.bars, spot, width, clock));
+    const placed = this.shipPlates.place(this.bars, spot, width, clock);
+    this.platesBottom = bossesBottom(placed);
+    return shipPlateNodes(placed);
   }
 
   /** The marks over other players' ships as the picture is seen now, laid as the plates on land are. */

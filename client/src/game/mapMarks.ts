@@ -32,9 +32,19 @@ export function mapMarksOf(
   };
 }
 
+/** How near the sea strike's place or a running event's middle a hostile ship is left to that mark, metres: its
+ *  pennant or ring stands for its ships, which would cover it. */
+const TOLD_MARK_M = 2_000;
+
+/** Whether a hostile ship at `point` is one the strike's or the event's own mark stands for. */
+function inToldMark(point: readonly [number, number], told: Pick<SeaRoom, 'strike' | 'event'> | null): boolean {
+  const places = [strikeMapOf(told?.strike ?? null)?.at, seaEventMapOf(told?.event ?? null)?.at];
+  return places.some((place) => place && Math.hypot(place[0] - point[0], place[1] - point[1]) <= TOLD_MARK_M);
+}
+
 /** Every other player's ship on the sea's `charted`, each hostile ship among its `marks`, and the storms within 30 km,
  *  as the sea's map marks them; the player is `own`, their ship at `from`, whose lookout sees other players' ships as
- *  far as the sky lets it (`sight`): by night only those within sight of her lanterns. */
+ *  far as the sky lets it (`sight`): by night only those within sight of their lanterns. */
 export function chartMarksOf(
   charted: readonly SeenCharted[],
   own: number,
@@ -43,6 +53,7 @@ export function chartMarksOf(
   from: readonly [number, number] = [0, 0],
   sight: (rangeM: number, lit: boolean) => number = SKY_NOW.current.sight,
   storms = stormsNear(SKY_NOW.current.storms, from),
+  told: Pick<SeaRoom, 'strike' | 'event'> | null = null,
 ): MapMarks {
   const seenTo = sight(Infinity, true);
   const others = charted.filter(
@@ -51,7 +62,7 @@ export function chartMarksOf(
   return {
     others: others.map((ship) => ({ at: ship.at, company: company(ship.name) })),
     events: [],
-    hostiles: marks.filter((mark) => mark.kind === 'hostile'),
+    hostiles: marks.filter((mark) => mark.kind === 'hostile' && !inToldMark(mark.at, told)),
     storms,
   };
 }
