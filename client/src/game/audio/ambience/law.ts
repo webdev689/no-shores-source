@@ -6,9 +6,10 @@ import type { Random } from './dsp.ts';
 import type { Place } from '../place.ts';
 import { CLIMATES, type Climate } from '../place.ts';
 
-/** Each of the eleven ambiences of the world: the sea, the social space, and an island's by its climate. */
-export type WorldKey = 'sea' | 'social' | Climate;
-export const AMBIENCES: readonly WorldKey[] = ['sea', 'social', ...CLIMATES];
+/** Each of the twelve ambiences of the world: the sea, the social space, an explore hub's town, and an island's by its
+ *  climate. */
+export type WorldKey = 'sea' | 'social' | 'hub' | Climate;
+export const AMBIENCES: readonly WorldKey[] = ['sea', 'social', 'hub', ...CLIMATES];
 /** A Breach's run's ambiences, one for each kind of its spaces (its Two Shores' four shores sound alike). */
 export const BREACH_AMBIENCES = [
   'breach.descent',
@@ -62,7 +63,9 @@ export const ambienceOf = (place: Place): AmbienceKey =>
   place.kind === 'sea'
     ? 'sea'
     : place.kind === 'social'
-      ? 'social'
+      ? place.hub
+        ? 'hub'
+        : 'social'
       : place.kind === 'breach'
         ? breachAmbienceOf(place.space)
         : place.kind === 'dungeon'

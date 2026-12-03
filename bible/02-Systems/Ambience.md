@@ -26,12 +26,12 @@ code:
 ---
 # Ambience
 
-What the world sounds like where the player is: the open sea, Saltmere's social space and its port, each of the nine
-islands by its climate, and a Breach ([[Breaches]], [[The Drowned Vale Has Its Own Music and Ambience From Freesound]]):
-each space of its run, and its gate's hollow in Underbough. Each is its own: beds of wind, water and leaves
-under it, and the calls of birds, beasts, insects, timbers and a city's work over it, placed round the listener. It is
-DFO's soundscape ([[Pick - Soundscape]]), grown to eleven places ([[Music and Ambience Come From DFO's Synthesiser]]),
-its every sound a Freesound recording the owner picked
+What the world sounds like where the player is: the open sea, Saltmere's social space and its port, an explore hub's
+town ([[Explore Hubs]]), each of the nine islands by its climate, and a Breach ([[Breaches]],
+[[The Drowned Vale Has Its Own Music and Ambience From Freesound]]): each space of its run, and its gate's hollow in
+Underbough. Each is its own: beds of wind, water and leaves under it, and the calls of birds, beasts, insects, timbers
+and a city's work over it, placed round the listener. It is DFO's soundscape ([[Pick - Soundscape]]), grown to twelve
+places ([[Music and Ambience Come From DFO's Synthesiser]]), its every sound a Freesound recording the owner picked
 ([[Every Sound Comes From Freesound, and the Music Rests Between Pieces]]).
 
 ## How it works
@@ -43,6 +43,12 @@ its every sound a Freesound recording the owner picked
   everything placed rides with it. In a dungeon ([[Dungeons]]) none of the open air is
   heard, not its wind, birds, rain or thunder: the island's ambience fades out as behind a veil, and the dungeon's
   comes in.
+- **An explore hub's town** (`hub`) sounds as a bustling villa in woods, not as the port city: the town's hum and
+  its crowd by day over leaves and a breeze, thrushes, finches, wrens, sparrows, a woodpecker and doves in the trees
+  round it, branches creaking and leaves gusting, a hammer and a cart somewhere along its lanes by day, crickets in
+  the evening and a tawny owl at night; no sea is heard from its dell. `placeOf` marks a social space an explore hub
+  (`isExploreHub`) and its ambience is the hub's; its music is the social space's. Every bed and call is one the
+  owner picked for another place.
 - **A dungeon** ([[Dungeons Sound Like Skyrim's Ruins, and the Fight Music Repeats Less]], `dungeonScapes.ts`) sounds
   as Skyrim's ruins do, in place of music out of a fight: each style its own air (the crypt's still stone, the halls'
   great hall with a cold draught through it, the cells' damp gaol, the sanctum's empty temple, the caverns' cave air

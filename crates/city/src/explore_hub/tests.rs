@@ -1,14 +1,14 @@
 //! Underbough as continent 1's ground lays it, on the node drawn there: its three keepers, its townsfolk's ways walked
 //! with the movement rules over its own boxes, every built thing clear of its ways and on its floors, the shut Pathway
-//! Gate, the oak's roots, its named places and its talkers.
+//! Gate, the Breach's gate in its hollow, the oak's roots, its named places and its talkers.
 
-use super::underbough::FLOORS;
+use super::underbough::{BREACH_AT, FLOORS};
 use super::{ExploreHub, lay};
 use crate::collision::{Box2, into_boxes};
 use crate::hub::tests::{Ground, planned};
 use crate::life::check::faults;
 use crate::life::{CLEAR_M, Keep, Task, Ways};
-use crate::solids::Material;
+use crate::solids::{Material, Shape};
 use crate::stations::StationKind;
 use movement::{Block, Blocks, Body, Controls, Mode, TICK_SECONDS, TUNING, standing, step_body};
 use std::sync::OnceLock;
@@ -167,6 +167,49 @@ fn the_pathway_gate_stands_shut_across_its_lane() {
 }
 
 #[test]
+fn the_breachs_gate_stands_in_its_hollow_facing_gate_lane_on_the_floor_its_cliff_into_the_bank() {
+    let town = town();
+    let number = crate::modules::number_of("breach-gate").expect("the gate's module");
+    let module = &crate::modules::all()[number as usize];
+    let is_gate = |shape: &Shape| matches!(shape, Shape::Module { module, .. } if *module == number);
+    let gate = town.social.solids.iter().find(|solid| is_gate(&solid.shape)).expect("the Breach's gate stands");
+    let at = [oak()[0] + BREACH_AT[0], oak()[1] + BREACH_AT[1]];
+    assert!(libm::hypot(gate.at[0] - at[0], gate.at[1] - at[1]) < 1e-9, "it stands in its hollow");
+    assert!(gate.turn.abs() < 1e-9 && (gate.at[2] - town.social.level).abs() < 1e-9, "unturned, on the level");
+    let on_floor = |point: [f64; 2]| {
+        town.floors.iter().any(|&[x1, y1, x2, y2, half]| from_segment(point, [[x1, y1], [x2, y2]]) <= half)
+    };
+    // Its yard wholly on the floor, nothing of the town's in a body's way on it.
+    let others: Vec<Box2> = town
+        .social
+        .solids
+        .iter()
+        .filter(|solid| !is_gate(&solid.shape))
+        .flat_map(into_boxes)
+        .filter(in_the_way)
+        .collect();
+    for &[west, north, east, south, _] in &module.pads {
+        for step_east in 0..=32 {
+            for step_south in 0..=30 {
+                let point = [
+                    at[0] + west + (east - west) * f64::from(step_east) / 32.0,
+                    at[1] + north + (south - north) * f64::from(step_south) / 30.0,
+                ];
+                assert!(on_floor(point), "its yard at {point:?} is on the floor");
+                assert!(others.iter().all(|found| from_box(point, found) > 0.0), "{point:?} in its yard is clear");
+            }
+        }
+    }
+    // Its way in meets Gate Lane's foot; past its cliff and its ledges the banks rise.
+    let way = module.sockets.iter().find(|socket| socket.name == "way").expect("its way in").at;
+    assert!(on_floor([at[0] + way[0], at[1] + way[1] + 2.0]), "the floor runs on out of its way in");
+    let half = module.size[0] / 2.0;
+    for off in [[0.0, -module.size[1] / 2.0 - 1.0], [-half - 9.0, 0.0], [half + 9.0, 0.0]] {
+        assert!(!on_floor([at[0] + off[0], at[1] + off[1]]), "the bank rises {off:?} off its middle");
+    }
+}
+
+#[test]
 fn the_oaks_roots_run_through_the_square_and_leave_a_way_round_it() {
     let social = &town().social;
     let oak = oak();
@@ -201,7 +244,8 @@ fn the_oaks_roots_run_through_the_square_and_leave_a_way_round_it() {
 fn its_places_are_named_inside_its_ring() {
     let social = &town().social;
     let names: Vec<&str> = social.areas.iter().map(|area| area.name.as_str()).collect();
-    for name in ["Oak Square", "West Lane", "The Green", "Stable Yard", "Well Green", "Gate Lane", "Pathway Gate"] {
+    let named = ["Oak Square", "West Lane", "The Green", "Stable Yard", "Well Green", "Gate Lane", "Pathway Gate"];
+    for name in named.into_iter().chain(["The Sunken Gate"]) {
         assert!(names.contains(&name), "{name} is named");
     }
     assert!(names.iter().any(|name| name.contains("Yard") && name.contains("Bough")), "the inn's yard is named");

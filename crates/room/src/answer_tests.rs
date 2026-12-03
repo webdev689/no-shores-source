@@ -268,11 +268,12 @@ fn every_foe_of_the_breach_runs_first_encounter_a_player_strikes_answers_them() 
     assert!(found.unanswered.is_empty(), "of {} struck: {:#?}", found.struck, found.unanswered);
 }
 
-/// The Waking, the first of the Breach's encounters, at a gate where a baked layout stands its module, its company's
-/// one player on a mooring; and its first wave, landed.
+/// The Waking, the first of the Breach's encounters, at the gate its zone's baked layout stands, its company's one
+/// player on a mooring; and its first wave, landed.
 fn waking(mooring: &str) -> (Room, PlayerId) {
     let nodes = crate::quests::quest_grounds_tests::first_landmass();
-    let node = nodes.iter().find(|node| node.breach.is_some()).expect("a layout stands a Breach's gate");
+    let zone = gear::breach::DROWNED_VALE.zone;
+    let node = nodes.iter().find(|node| node.id == zone).expect("the Breach's zone is baked");
     let mut room = crate::quests::quest_grounds_tests::opened(node);
     let (at, quarters) = node.breach.expect("its gate");
     room.open_breach_gate(at, quarters);

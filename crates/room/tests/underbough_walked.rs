@@ -1,7 +1,8 @@
 //! Underbough as continent 1's layouts settle it and the bake cuts its node, walked by the movement rules over its
 //! settled ground and boxes: from each arrival along its townsfolk's ways to the Mage's, the vault's and the mail's
-//! counters, the ones its file serves; down Pathway Lane into the shut gate, which no body gets past however long it
-//! presses on; and every built thing standing on the ground as it settled, none floating, none sunk.
+//! counters, the ones its file serves, and up Gate Lane to the Breach's gate, which its file seats; down Pathway Lane
+//! into the shut gate, which no body walks past, and past which lies outside its section; and every built thing
+//! standing on the ground as it settled, none floating, none sunk.
 
 use movement::{Block, Blocks, Body, Controls, Mode, TICK_SECONDS, step_body};
 use room::{Floor, standing_on};
@@ -188,12 +189,64 @@ fn a_body_walking_east_down_pathway_lane_is_stopped_at_the_shut_gate_and_never_g
 }
 
 #[test]
+fn past_the_shut_gate_and_its_palisade_is_outside_underboughs_section_so_a_body_climbing_over_is_warned_back() {
+    let town = town();
+    let (oak, ring) = (town.oak(), &town.node.ring);
+    let gate = oak[0] + GATE_X;
+    // Every wall on the land is climbed, so the section's edge, not the stakes, keeps the path beyond shut.
+    for across in [-30.0, -18.0, 0.0, 18.0, 30.0] {
+        let y = oak[1] + GATE_Y + across;
+        assert!(reach::inside(ring, gate - 0.5, y), "{across} m along the palisade, its town side is in the section");
+        assert!(!reach::inside(ring, gate + 0.5, y), "{across} m along the palisade, its far side is not");
+    }
+    for east in [10.0, 40.0, 85.0, 160.0] {
+        let at = [gate + east, oak[1] + GATE_Y + east / 10.0];
+        assert!(!reach::inside(ring, at[0], at[1]), "the path {east} m past the gate is outside the section");
+    }
+}
+
+#[test]
+fn the_breachs_gate_is_baked_where_its_module_stands_and_a_body_walks_to_it_from_each_arrival() {
+    let town = town();
+    let number = city::modules::number_of("breach-gate").expect("the gate's module");
+    let module = &city::modules::all()[number as usize];
+    let gate = city::solids::Shape::Module { module: number, group: 0 };
+    let stood = town.layout.seating.solids.iter().find(|solid| solid.shape == gate).expect("the Breach's gate stands");
+    assert_eq!(town.node.breach, Some((stood.at, 0)), "the bake seats the gate where it stands, unturned");
+    let arrival = module.sockets.iter().find(|socket| socket.name == "arrival").expect("its arrival").at;
+    let arrival = [stood.at[0] + arrival[0], stood.at[1] + arrival[1]];
+    for &spawn in &town.node.spawns {
+        let mut path = route(&town.hub().ways, spawn, "view:sunken-gate");
+        let ways = path.len();
+        path.push(arrival);
+        let (body, passed) = walked(town, spawn, &path, 240.0);
+        assert!(passed > ways, "from {spawn:?} to the gate's arrival: stops at {:.1},{:.1}", body.x, body.y);
+        assert!((body.z - town.hub().level).abs() < 0.1, "at the gate, on the town's level: {:.2}", body.z);
+    }
+}
+
+/// Where a solid meets the ground: a module's levelled pads' corners, turned with it, else its footprint's.
+fn feet(solid: &city::solids::Solid) -> Vec<[f64; 2]> {
+    let pads = match solid.shape {
+        city::solids::Shape::Module { module, .. } => &city::modules::all()[module as usize].pads[..],
+        _ => &[],
+    };
+    let (sine, cosine) = (libm::sin(solid.turn), libm::cos(solid.turn));
+    let turned = |[x, y]: [f64; 2]| [solid.at[0] + x * cosine - y * sine, solid.at[1] + x * sine + y * cosine];
+    let corners = |[west, north, east, south]: [f64; 4]| [[west, north], [east, north], [east, south], [west, south]];
+    if pads.is_empty() {
+        let [west, north, east, south, ..] = solid.bounds();
+        return corners([west, north, east, south]).to_vec();
+    }
+    pads.iter().flat_map(|&[west, north, east, south, _]| corners([west, north, east, south]).map(turned)).collect()
+}
+
+#[test]
 fn every_built_thing_stands_on_the_ground_as_it_settled_none_floating_none_sunk() {
     let town = town();
     let (ground, level) = (&town.node.ground, town.hub().level);
     for solid in &town.layout.seating.solids {
-        let [west, north, east, south, ..] = solid.bounds();
-        for [x, y] in [[solid.at[0], solid.at[1]], [west, north], [east, north], [east, south], [west, south]] {
+        for [x, y] in std::iter::once([solid.at[0], solid.at[1]]).chain(feet(solid)) {
             let off = ground.height_at(x, y) - level;
             assert!(
                 off.abs() < 1e-3,

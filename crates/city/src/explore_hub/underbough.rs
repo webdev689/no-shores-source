@@ -1,9 +1,10 @@
 //! Underbough, the hub town of Overlook's region: a villa shrouded in forest, built round a great old oak whose roots
 //! run through its square. From the arrival green in the west, West Lane runs east between its houses to Oak Square,
 //! where the Mage's stall and the vault's stand with the Hall, the Bough inn with its tables out, and the Post House
-//! with the mail counter before it: its only keepers. Gate Lane leaves the square north-east toward the Breach's
-//! hollow, Pathway Lane runs east to the Pathway Gate (shut), and an alley runs south to the Well Green and its
-//! cottages. The horse has its stable beside the green. Laid in the oak's frame: metres east and south of it.
+//! with the mail counter before it: its only keepers. Gate Lane leaves the square north-east to the Breach's gate, the
+//! Sunken Gate, in a hollow of its own whose cliff stands into the bank; Pathway Lane runs east to the Pathway Gate
+//! (shut), and an alley runs south to the Well Green and its cottages. The horse has its stable beside the green. Laid
+//! in the oak's frame: metres east and south of it.
 
 use super::houses::{House, house, share_of};
 use super::{ExploreHub, moved, polar, ring_bounds, yards};
@@ -17,20 +18,29 @@ use crate::stations::StationKind;
 use land::ground::Ground;
 
 /// The dell's floors, `[x1, y1, x2, y2, half]`: the villa's basin, West Lane, the arrival green, the stable yard and
-/// the lane to it, Gate Lane, the Breach's hollow, Pathway Lane to the gate, the path beyond it, and the palisade's
-/// line, so its stakes stand on the floor from bank to bank.
-pub(crate) const FLOORS: [[f64; 5]; 10] = [
+/// the lane to it, Gate Lane and its foot before the Breach's hollow, the hollow in bands hugging the gate's yard (so
+/// the banks close round it and its cliff stands into them), Pathway Lane to the gate, the path beyond it, and the
+/// palisade's line, so its stakes stand on the floor from bank to bank.
+pub(crate) const FLOORS: [[f64; 5]; 15] = [
     [0.0, 0.0, 0.0, 0.0, 95.0],
     [-90.0, 0.0, -185.0, 0.0, 16.0],
     [-185.0, 0.0, -185.0, 0.0, 30.0],
     [-150.0, 42.0, -150.0, 42.0, 22.0],
     [-150.0, 0.0, -150.0, 42.0, 10.0],
     [40.0, -40.0, 118.0, -104.0, 11.0],
-    [150.0, -128.0, 150.0, -128.0, 42.0],
+    [118.0, -104.0, 150.0, -112.0, 11.0],
+    [118.0, -170.0, 182.0, -170.0, 6.2],
+    [118.0, -158.0, 182.0, -158.0, 6.2],
+    [118.0, -146.0, 182.0, -146.0, 6.2],
+    [118.0, -134.0, 182.0, -134.0, 6.2],
+    [118.0, -122.0, 182.0, -122.0, 6.2],
     [92.0, 10.0, 150.0, 12.0, 10.0],
     [156.0, 12.0, 235.0, 22.0, 7.0],
     [150.0, -16.0, 150.0, 40.0, 2.5],
 ];
+/// Where the Breach's gate stands, the middle of its yard's foot: entered from the south off Gate Lane's foot, its
+/// cliff across the hollow's north set into the bank.
+pub(crate) const BREACH_AT: [f64; 2] = [150.0, -150.0];
 /// Oak Square's radius, metres.
 pub(crate) const SQUARE_M: f64 = 30.0;
 /// Bearings round the oak (degrees from east toward south) of the square's benches and its lamp posts, between the
@@ -138,7 +148,7 @@ const TREES: [[f64; 3]; 40] = [
     [115.9, -92.5, 1.3],
 ];
 /// The places as the held map names them, at their middles.
-const AREAS: [(&str, f64, f64); 8] = [
+const AREAS: [(&str, f64, f64); 9] = [
     ("Oak Square", 0.0, 0.0),
     ("West Lane", -78.0, 0.0),
     ("The Green", -185.0, 0.0),
@@ -146,6 +156,7 @@ const AREAS: [(&str, f64, f64); 8] = [
     ("Well Green", 0.0, 70.0),
     ("Gate Lane", 70.0, -64.0),
     ("Pathway Gate", 140.0, 12.0),
+    ("The Sunken Gate", BREACH_AT[0], BREACH_AT[1]),
     ("The Bough's Yard", 24.0, 24.0),
 ];
 
@@ -160,6 +171,7 @@ pub(super) fn underbough(ground: &Ground, ring: &[[f64; 2]], spawns: &[[f64; 2]]
     lanes(level, &mut laid);
     square(level, &mut laid);
     super::oak::oak(level, &mut laid.solids, &mut grown);
+    laid.piece(stand_at("breach-gate", "way", BREACH_AT, level, [0.0, 1.0]));
     let houses = houses();
     for each in &houses {
         laid.solids.extend(house(each, level));
@@ -267,7 +279,7 @@ fn lanes(level: f64, laid: &mut Laid) {
     let path = Material::Path;
     let walks: [(&[[f64; 2]], f64); 5] = [
         (&[[-29.6, 0.0], [-160.0, 0.0]], 7.0),
-        (&[[20.9, -20.9], [40.0, -40.0], [122.0, -107.3]], 5.0),
+        (&[[20.9, -20.9], [40.0, -40.0], [122.0, -107.3], [150.0, -114.5]], 5.0),
         (&[[29.6, 0.0], [92.0, 10.0], [147.6, 12.0]], 5.0),
         (&[[-10.5, 27.8], [-10.5, 50.0], [-4.5, 59.0], [-1.2, 63.8]], 3.2),
         (&[[0.0, -29.8], [0.0, -36.0]], 3.0),

@@ -8,6 +8,7 @@ code:
   - crates/layout/src/forest.rs#woods
   - crates/layout/src/settle.rs#settle
   - crates/city/src/explore_hub/mod.rs#lay
+  - crates/city/src/explore_hub/underbough.rs#BREACH_AT
   - crates/bake/src/sites.rs#counters_of
   - client/src/layout/layouts.ts#laidNodes
   - client/src/game/nodes.ts#isExploreHub
@@ -17,28 +18,34 @@ code:
   - server/arrival.ts#offRegionOf
   - crates/room-wasm/src/breach_door.rs#stand_gate
   - server/accounts/finding.ts#BREACH_ZONES
+  - client/src/game/audio/place.ts#placeOf
 ---
 # Explore Hubs
 
 An explore hub is a region's town: a social space drawn on its island's land, where Explore sets out from, reached
 from the island's tiles by its Explore tile
 ([[Explore Sets Out From Each Region's Hub Town, Its Wilderness Changing Each Week]]). Saltmere's Beacon Shore holds
-the first, Underbough.
+the first, Underbough, built on Claude's calls ([[Underbough as Claude Builds It]]).
 
 ## How it works
 
 - **The node.** A hub is a drawn node of kind `social` in its island's land file, its id never ending `-social`,
   which names a city's social space ([[Cities]]); `isExploreHub` tells the two apart. It is listed among its region's
   nodes in `content/world/regions.json` ([[World Map]], "Regions"). Underbough's claim is a ring 640 m east to west and
-  520 m north to south round (2811600, 1205300), 4.5 km south-east of Overlook's centre and 3.6 km from the coast,
+  520 m north to south round (2811600, 1205300), notched in from the east along the Pathway Gate's line so the path past
+  the gate lies outside it, 4.5 km south-east of Overlook's centre and 3.6 km from the coast,
   on a plain 2 to 3 m over the sea and all but flat, with its three spawns on a green at its west edge.
 - **The town.** The city crate lays a hub's town by hand where it has one (`city::explore_hub::lay`; Underbough
   alone): its streets, houses, keepers and townsfolk in a frame of its own round its centrepiece, moved onto the drawn
   node, every built thing on the floors it names, each a capsule, at one level, the land's at the centrepiece.
   Underbough is built round a great oak whose roots run through Oak Square, its crown one of the world's own trees
-  grown 3.3 times over at the trunk's head; West Lane runs in from the arrival green, Gate Lane toward the Breach's
-  hollow, Pathway Lane east to the Pathway Gate, shut, its palisade running up either bank; its keepers are the Mage,
-  the vault and the mail.
+  grown 3.3 times over at the trunk's head; West Lane runs in from the arrival green, Gate Lane north-east to the
+  Breach's gate in a hollow of its own, Pathway Lane east to the Pathway Gate, shut, its palisade running up either
+  bank; its keepers are the Mage, the vault and the mail.
+- **The Breach's hollow.** The Sunken Gate (`breach-gate`, [[Modules]]) stands at Gate Lane's foot 150 m east and 150 m
+  north of the oak, unturned, entered from the south: its yard on floors laid in bands that hug it, so the banks
+  rise close round its ledges and its cliff, with the sealed doorway, stands into the bank behind it. Gate Lane's
+  flagstones run on to its way in, and townsfolk walk out to look at it as they do at the Pathway Gate.
 - **Its layout.** The settle lays each hub after every other node, and its claim comes after theirs among the claims
   each layout keeps clear of, so the others are laid as they are without it (`explore_hub::laid`, [[Layouts]], "Laid on
   the land"). Its section is its claim whole and its spawns are as drawn. Where a town stands in it, its sculpt claims
@@ -60,8 +67,14 @@ the first, Underbough.
 - **Its room.** The bake writes its node file as any drawn node's ([[Server]], "The bake"), and a town's counters from
   its keepers' stations as a city's social space's are (`counters_of`): every keeper's but the chandler's. As a social
   space its room stands no garrison and serves those counters, Underbough's Mage, vault and mail, and a fall there
-  kills as it does in a city's. From each spawn a body walks the town's ways to each of the three counters, and one
-  walking east down Pathway Lane is stopped at the shut gate (`underbough_walked.rs`).
+  kills as it does in a city's. The bake seats the Breach's gate where its layout stands the module, and its room
+  stands the gate there (`breach_of`, `stand_gate`). From each spawn a body walks the town's ways to each of the three
+  counters and up Gate Lane to the gate's arrival, and one walking east down Pathway Lane is stopped at the shut gate
+  (`underbough_walked.rs`).
+- **The shut gate.** A body climbs any wall on the land ([[Movement]]), the palisade's too, so the gate is shut by the
+  section's edge: the ring runs along the gate's line from the palisade's north end to its south end, and every point
+  past it, the path beyond included, is outside the section. A body that climbs over is warned back, and dies if it
+  stays out, as past any section's edge ([[Reach]]).
 - **On the page.** The page's node takes the town's keepers, ways, posts and plaza as a city's social space's does
   (`laidNodes`), so its townsfolk walk and its keepers answer at their counters. Its solids are drawn as a city's
   social space's, its walks' flagstones in their grain; its woods are planted among the land's nature, the great ones
@@ -87,9 +100,10 @@ the first, Underbough.
 
 ## Limits
 
-- Underbough's streets, houses, keepers and great oak stand, but its layout seats no `breach-gate` module yet, so no
-  Breach's gate stands anywhere. A player launched for the Breach arrives at its first spawn, in no company, and no
-  run's gate opens; the Saltgrass Downs' module is scenery alone.
-- The Pathway Gate stops a body walking into it, but not one climbing: taking hold of the palisade, a body that
-  presses along its top finds a stake it goes over, all along its run (tested offline).
-- It sounds as a city's social space does (`audio/place.ts`), and the HUD names it a social space.
+- Underbough is the only hub, and nothing lies past its Pathway Gate yet: Explore's wilderness is still to be built.
+- A body still climbs the palisade and stands on its stakes, as on any wall; past them it is outside the section and
+  warned back (tested offline).
+- The Saltgrass Downs still stands until its removal, its brief's Sunken Gate area and `breach-gate` module scenery
+  alone, since only Underbough's room stands the gate.
+- Every hub sounds as Underbough's woods do, whatever its climate, and its banner names it a social space, as
+  Overlook's does.

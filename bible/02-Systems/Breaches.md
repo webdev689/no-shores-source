@@ -86,25 +86,26 @@ owner did not decide is Claude's ([[The First Breach Is Built in Full, on Claude
   runs of that Breach at that tier, so its next Launch starts the Breach fresh, from the Waking.
 - **The opening, in its zone.** The bake writes where a layout stood the Sunken Gate (the `breach-gate` module, area
   kind `breach`) into that node's file, and the room stands the gate only in the zone its Breach names, Underbough
-  (`stand_gate`). The Saltgrass Downs' layout stands the module too, as scenery alone: no gate stands there, no run
-  is found or opened for it, and it is inert until the Downs goes. Underbough is a social space, so a fall of 6 m or
-  more kills there, the Waking's company standing again as the Breach's rules say. A launched player joins the zone
-  with `?breach=<run>`, may arrive there from anywhere, and stands at the gate in their run's company.
-  One company holds the gate at a time: **the Waking**. Its win counts toward an Atheric quest's step and may give
-  Gullwing's find, the Storm-Split Stave ([[Quests]], "Atheric quests"). Its three moorings held at once by its living
-  players fill the Spire (150 s); fewer let it ebb (at a quarter the pace at Normal, a half at Hard), and a Bulwark sent
-  out claims a mooring left empty, which holds nothing while it stands. Waves come from the hollow's four growths, two
-  and one more for every two of the company's living holders, six at most, each growth's foes forming under a crown of
-  the Lattice's crystal over it, and its perch's Ravager under its own; a Bulwark sent out forms under a crown over its
-  mouth ([[Enemies]], "Arrivals"; [[Foe Arrivals as Claude Builds Them]]). Its foes find their way on a navmesh
-  baked over the whole hollow, 47 m each way of the gate's middle, as the zone's room first keeps it ([[Navmesh]]), so
-  each comes from its growth to any mooring and the Ravagers climb down off their perches to the company, and each
-  fights anyone anywhere in the hollow, its leash reaching from its growth to the hollow's far side, as each encounter's
-  foes fight over their whole space in the run ([[Foes]], "The leash"). The Spire woken, the gate opens to that
-  company alone until its Breach is cleared or a day has passed, and no company whose run opened takes the gate again (a
-  run it shut is remembered two days from its opening, `SPENT_MINUTES`). The runs it opened and shut outlive an
-  eviction, a restart or a deploy in the zone's object's storage, and a run asking whether its gate opened opens the
-  zone's room where no one has joined it since, so the gate answers as it stood; lost
+  (`stand_gate`), whose town stands it in a hollow of its own off Gate Lane, its cliff set into the bank
+  ([[Explore Hubs]], "The Breach's hollow"). The Saltgrass Downs' layout stands the module too, as scenery alone: no
+  gate stands there, no run is found or opened for it, and it is inert until the Downs goes. Underbough is a social
+  space, so a fall of 6 m or more kills there, the Waking's company standing again as the Breach's rules say. A launched
+  player joins the zone with `?breach=<run>`, may arrive there from anywhere, and stands at the gate in their run's
+  company. One company holds the gate at a time: **the Waking**. Its win counts toward an Atheric quest's step and may
+  give Gullwing's find, the Storm-Split Stave ([[Quests]], "Atheric quests"). Its three moorings held at once by its
+  living players fill the Spire (150 s); fewer let it ebb (at a quarter the pace at Normal, a half at Hard), and a
+  Bulwark sent out claims a mooring left empty, which holds nothing while it stands. Waves come from the hollow's four
+  growths, two and one more for every two of the company's living holders, six at most, each growth's foes forming under
+  a crown of the Lattice's crystal over it, and its perch's Ravager under its own; a Bulwark sent out forms under a
+  crown over its mouth ([[Enemies]], "Arrivals"; [[Foe Arrivals as Claude Builds Them]]). Its foes find their way on a
+  navmesh baked over the whole hollow, 47 m each way of the gate's middle, as the zone's room first keeps it
+  ([[Navmesh]]), so each comes from its growth to any mooring and the Ravagers climb down off their perches to the
+  company, and each fights anyone anywhere in the hollow, its leash reaching from its growth to the hollow's far side,
+  as each encounter's foes fight over their whole space in the run ([[Foes]], "The leash"). The Spire woken, the gate
+  opens to that company alone until its Breach is cleared or a day has passed, and no company whose run opened takes the
+  gate again (a run it shut is remembered two days from its opening, `SPENT_MINUTES`). The runs it opened and shut
+  outlive an eviction, a restart or a deploy in the zone's object's storage, and a run asking whether its gate opened
+  opens the zone's room where no one has joined it since, so the gate answers as it stood; lost
   (a wipe, or the Spire standing empty a whole minute), the company stands whole at the gate's arrival and the gate is
   free. The zone hears only the runs it opened, so a run no one was let into shows no company inside. The gate's
   company holds eight at most, and only those the Breach would let in (its tier's level, and Hard's Normal win); one

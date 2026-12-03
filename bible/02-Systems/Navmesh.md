@@ -64,8 +64,10 @@ say.
 2. **Walkable floor.** The top of each solid span is floor where a body has 1.8 m of headroom and the slope (on the
    ground, measured from the cells either side) is 0.7 or less: the ground under a roof and a deck's top over it
    alike, so floors stand over each other, joined by stairs and ramps. Floor links to the floor beside it within a step
-   (0.5 m, two voxels). The floor is then eroded by the body's radius (0.35 m), so a path's centre keeps clear of
-   every wall and drop.
+   (0.5 m), in voxels (two) and in the two floors' own heights, which each span keeps unrounded: rounded up to
+   voxels, floors 0.51 m apart can lie two voxels apart, as a step's do, though the [[Movement]] rules walk no body up
+   between them. The floor is then eroded by the body's radius (0.35 m), so a path's centre keeps clear of every wall
+   and drop.
 3. **Regions.** A watershed over each cell's distance from the floor's edge splits the floor into rooms and runs
    of corridor. Slivers under 2 m² join their largest neighbour. No region takes, by growing or merging, a cell
    over, under, beside or diagonally beside one of its own that no walk joins it to (a diagonal one is joined only

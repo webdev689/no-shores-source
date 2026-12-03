@@ -14,6 +14,9 @@ owner has said "later" or "not now", the owner's words follow the question.
     (defer).
   - The faction quests and the unique mission types, to be revisited. The owner: "We revisit faction quests and thr
     unique mission types."
+  - In Underbough a fall of 6 m or more kills, as in Overlook, and its wooded banks rise about 18 m round the town.
+    Should a fall there kill?
+  - Back at sea from Underbough, which stands inland, the ship lies where the player left it. Should it?
 - **Half and full sail in a sea fight**
   ([[The Helm Rows, Stops and Sets Half or Full Sail, and Sails Run Twice as Fast in Sea Fights]]):
   - A Boss or a Miniboss now runs down a Sloop that flees under full sail. Should a fleeing Sloop still get clear of

@@ -1,8 +1,8 @@
 //! Underbough's townsfolk: the ways they walk round the oak, out along every lane to the arrival green, the stable,
-//! the workshop, the Bough, the Hall, the Well Green and the shut Pathway Gate, and the posts where they work, play or
-//! stay a while: a bard by the oak with listeners, smiths at the anvil, drinkers at the Bough's tables, sweepers on
-//! their rounds, carriers at the woodpile, the Post House and the stable, a stable hand, someone at the well, talkers
-//! in pairs, and walkers who stop to look at the oak, the anvil, the stable and the gate.
+//! the workshop, the Bough, the Hall, the Well Green, the shut Pathway Gate and the Breach's, and the posts where they
+//! work, play or stay a while: a bard by the oak with listeners, smiths at the anvil, drinkers at the Bough's tables,
+//! sweepers on their rounds, carriers at the woodpile, the Post House and the stable, a stable hand, someone at the
+//! well, talkers in pairs, and walkers who stop to look at the oak, the anvil, the stable and both gates.
 
 use super::bearing_of;
 use super::yards::INN_TABLES;
@@ -59,6 +59,7 @@ const POINTS: &[(&str, &str, f64, f64)] = &[
     ("gl-3", "", 82.52, -74.89),
     ("gl-4", "", 105.71, -93.92),
     ("gl-5", "", 120.0, -105.65),
+    ("sunken", "view:sunken-gate", 140.0, -110.5),
     // Pathway Lane to the shut gate.
     ("pw-0", "", 29.6, 0.0),
     ("pw-1", "", 59.22, 4.78),
@@ -112,6 +113,7 @@ const LINKS: &[(&str, &str)] = &[
     ("gl-2", "gl-3"),
     ("gl-3", "gl-4"),
     ("gl-4", "gl-5"),
+    ("gl-5", "sunken"),
     ("o0", "pw-0"),
     ("pw-0", "pw-1"),
     ("pw-1", "pw-2"),
