@@ -445,7 +445,7 @@ export class Fighting {
   private lying(fighter: Float64Array, view: readonly Glanced[]): Float64Array {
     const body = bodyOf(Array.from(fighter.subarray(0, BODY_FLOATS)));
     const holding = body.mode === 'hang' || body.mode === 'climb';
-    const controls = { forward: 0, sideways: 0, yaw: body.facing, run: false, jump: false, crouch: holding };
+    const controls = { forward: 0, sideways: 0, yaw: body.facing, run: false, jump: false, letGo: holding };
     const intent = intentOf({ ...controls, mounted: false });
     return this.rules.predict(fighter, intent, this.player, fighter[ARMS_AT] ?? 0, view).fighter;
   }

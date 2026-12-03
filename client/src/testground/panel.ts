@@ -51,7 +51,7 @@ export interface PanelHandlers {
 /** DFO's controls, as the hint lists them. */
 const CONTROLS = [
   'Click the view to play; Escape frees the mouse.',
-  'W A S D move, the mouse looks, Shift runs, Space jumps (at a wall: grabs, vaults or mantles), C crouches or lets go.',
+  'W A S D move, the mouse looks, Shift runs, Space jumps (at a wall: grabs, vaults or mantles), C lets go.',
   'Into a wall too high to grab: climb. Hanging: A D shimmy, W climbs over.',
   'Z readies or puts away the weapon; 1 draws Melee, 2 Ranged. Right click swings, holding swings again. Comma whistles for a horse worn in the Mount slot, and gets a rider down; the Test Ground gives none.',
   'R casts the Anima, Q and G the Tenets; Dusk Daggers aims while Q is held and casts on release.',

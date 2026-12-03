@@ -138,12 +138,12 @@ pub fn stand(bytes: &mut [u8; STEP_FLOATS * 8]) {
     }
 }
 
-/// The numbers a browser needs beside the steps, as JSON: the tick, and the eye's height standing and crouched.
+/// The numbers a browser needs beside the steps, as JSON: the tick, and the eye's height.
 #[must_use]
 pub fn tuning_json() -> String {
     format!(
-        r#"{{ "tick_seconds": {}, "step_floats": {STEP_FLOATS}, "body_floats": {BODY_FLOATS}, "eye": {}, "crouched_eye": {} }}"#,
-        TICK_SECONDS, TUNING.eye, TUNING.crouched_eye
+        r#"{{ "tick_seconds": {}, "step_floats": {STEP_FLOATS}, "body_floats": {BODY_FLOATS}, "eye": {} }}"#,
+        TICK_SECONDS, TUNING.eye
     )
 }
 

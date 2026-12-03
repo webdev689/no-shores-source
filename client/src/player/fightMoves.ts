@@ -105,7 +105,6 @@ export function foeDoing(view: FighterView, before: FighterView | null, dress: D
     mode: view.mode,
     moving: speed > 0.2 || climbing,
     running: speed > (view.side === 'players' ? RUNNING : RUNNING * FOE_PACE),
-    crouched: view.crouched,
     mounted: false,
     speed,
     vz: before ? (view.z - before.z) / seconds : 0,

@@ -10,7 +10,6 @@ pub const TICK_SECONDS: f64 = 1.0 / 60.0;
 pub struct Tuning {
     pub walk: f64,
     pub run: f64,
-    pub crouch: f64,
     pub ride_walk: f64,
     pub ride_gallop: f64,
     pub jump: f64,
@@ -18,13 +17,9 @@ pub struct Tuning {
     pub radius: f64,
     pub step: f64,
     pub eye: f64,
-    pub crouched_eye: f64,
-    /// The body's height, feet to crown, standing and crouched: the eye and a little over it.
+    /// The body's height, feet to crown: the eye and a little over it.
     pub height: f64,
-    pub crouched_height: f64,
-    pub crouch_seconds: f64,
     pub grounded_to_jump: f64,
-    pub crouched_jump: f64,
     /// How high a lip can be grabbed from the feet, standing, and how much higher in the air.
     pub reach: f64,
     pub reach_in_air: f64,
@@ -47,7 +42,6 @@ pub struct Tuning {
 pub const TUNING: Tuning = Tuning {
     walk: 4.43,
     run: 7.59,
-    crouch: 2.53,
     ride_walk: 6.0,
     ride_gallop: 12.0,
     jump: 4.5,
@@ -55,12 +49,8 @@ pub const TUNING: Tuning = Tuning {
     radius: 0.35,
     step: 0.5,
     eye: 1.7,
-    crouched_eye: 0.8,
     height: 1.8,
-    crouched_height: 1.0,
-    crouch_seconds: 0.1,
     grounded_to_jump: 0.1,
-    crouched_jump: 0.8,
     reach: 1.8,
     reach_in_air: 0.15,
     vault: 1.2,
@@ -75,7 +65,8 @@ pub const TUNING: Tuning = Tuning {
 };
 
 /// What the player asks of the body this tick: movement relative to where it looks (-1..1), the look's bearing in
-/// radians clockwise from north, and the keys that act once: the jump, the crouch and the rider's boost.
+/// radians clockwise from north, and the keys that act once: the jump, the let go of a lip or a wall, and the rider's
+/// boost.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Controls {
     pub forward: f64,
@@ -83,7 +74,7 @@ pub struct Controls {
     pub yaw: f64,
     pub run: bool,
     pub jump: bool,
-    pub crouch: bool,
+    pub let_go: bool,
     pub mounted: bool,
     pub boost: bool,
 }
@@ -119,9 +110,6 @@ pub struct Body {
     pub vz: f64,
     pub facing: f64,
     pub mode: Mode,
-    pub crouched: bool,
-    /// 0 standing to 1 crouched, easing between.
-    pub crouch: f64,
     /// How long it has stood on the ground, for the jump.
     pub grounded: f64,
     pub over: Option<Over>,
@@ -132,14 +120,6 @@ pub struct Body {
     /// The seconds its rider's boost still runs, then the seconds before it may boost again.
     pub boosting: f64,
     pub recharging: f64,
-}
-
-impl Body {
-    /// How tall it is, feet to crown: crouched or standing.
-    #[must_use]
-    pub fn height(&self) -> f64 {
-        if self.crouched { TUNING.crouched_height } else { TUNING.height }
-    }
 }
 
 /// A body standing on open ground at (x, y), facing south.
@@ -154,8 +134,6 @@ pub const fn standing(x: f64, y: f64) -> Body {
         vz: 0.0,
         facing: PI,
         mode: Mode::Ground,
-        crouched: false,
-        crouch: 0.0,
         grounded: 1.0,
         over: None,
         lip: 0.0,

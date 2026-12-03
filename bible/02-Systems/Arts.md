@@ -305,7 +305,7 @@ The numbers are an Art's at level 5.
 - **Keys.** `R` casts the Anima, `Q` the first Tenet and `G` the second. A press is sent only while the bar shows its
   ability ready, the pointer held and the player on foot, not staggered, down, drinking or dead; then no other is
   sent until the room's word shows that ability spent (its share under full) or another Art worn, 2 s at most (a cast
-  the room lets fall sends no word). Any other word from the room in between leaves the keys waiting. Crouching stays
+  the room lets fall sends no word). Any other word from the room in between leaves the keys waiting. Let go stays
   on `C`, and the guard on the left button or `F`, as DFO has them. While an Anima holds the hands (aloft, or the
   lashes held) the weapon is put away and is not drawn by a click, the ready key or a loadout's key, so it is as it
   was before once the Anima ends; the swing's button cracks the lashes whatever the loadout holds; neither guards nor

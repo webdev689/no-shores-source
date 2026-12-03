@@ -74,7 +74,7 @@ test('a body run off a ledge in a social space dies 6 m down, and the page predi
   fight = fighting;
   room.pump(TICK);
   const steps = fighting.steps(movement);
-  const run = { forward: 1, sideways: 0, yaw: Math.PI, run: true, jump: false, crouch: false, mounted: false };
+  const run = { forward: 1, sideways: 0, yaw: Math.PI, run: true, jump: false, letGo: false, mounted: false };
   let body = {} as Body;
   let diedAt: number | null = null;
   let lying = 0;

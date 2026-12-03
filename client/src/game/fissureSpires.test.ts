@@ -62,7 +62,7 @@ test("at a spire the page's movement and the room's fight both stop a body runni
       yaw,
       run: true,
       jump: false,
-      crouch: false,
+      letGo: false,
       mounted: false,
     });
   assert.ok(body.x < spire.minX, `the page's movement stopped at ${body.x}, short of ${spire.minX}`);
@@ -96,7 +96,7 @@ test("at a spire the page's movement and the room's fight both stop a body runni
   course.frame({ ...fissure, phase: 2 }, () => 0);
   let free = { ...movement.standing(spire.minX - 2, middleY) };
   for (let tick = 0; tick < 90; tick++)
-    free = movement.step(free, { forward: 1, sideways: 0, yaw, run: true, jump: false, crouch: false, mounted: false });
+    free = movement.step(free, { forward: 1, sideways: 0, yaw, run: true, jump: false, letGo: false, mounted: false });
   assert.ok(free.x > spire.maxX, 'once it is over, the spires are gone');
 });
 

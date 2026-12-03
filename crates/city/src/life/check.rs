@@ -163,7 +163,7 @@ impl Floor<'_> {
                 yaw,
                 run: false,
                 jump: false,
-                crouch: false,
+                let_go: false,
                 mounted: false,
                 boost: false,
             };

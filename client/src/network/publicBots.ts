@@ -82,7 +82,7 @@ function yawToward(east: number, south: number): number {
 export function decide(read: Read | null, player: number, tick: number, heroic = true): Float64Array {
   const intent = (forward: number, yaw: number, run: number, stroke: number, guard: number) =>
     intentOf(
-      { forward, sideways: 0, yaw, run: run === 1, jump: false, crouch: false, mounted: false },
+      { forward, sideways: 0, yaw, run: run === 1, jump: false, letGo: false, mounted: false },
       { stroke, guard: guard === 1 },
     );
   const still = intent(0, 0, 0, 0, 0);

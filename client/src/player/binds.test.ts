@@ -21,7 +21,7 @@ const keys = (id: BindId) => DEFAULTS[id].keys;
 const pad = (id: BindId) => DEFAULTS[id].pad;
 
 test("the keys are DFO's as they were, each control on its own where they act alike", () => {
-  assert.deepEqual((['forward', 'left', 'back', 'right', 'run', 'jump', 'crouch', 'ready'] as const).map(keys), [
+  assert.deepEqual((['forward', 'left', 'back', 'right', 'run', 'jump', 'letGo', 'ready'] as const).map(keys), [
     ['w'],
     ['a'],
     ['s'],
@@ -50,8 +50,8 @@ test("the keys are DFO's as they were, each control on its own where they act al
     }
 });
 
-test("the pad is Destiny's, but B taps to dodge and is held to crouch", () => {
-  assert.deepEqual((['forward', 'run', 'jump', 'dodge', 'crouch', 'use', 'ready'] as const).map(pad), [
+test("the pad is Destiny's, but B taps to dodge and is held to let go", () => {
+  assert.deepEqual((['forward', 'run', 'jump', 'dodge', 'letGo', 'use', 'ready'] as const).map(pad), [
     ['LS up'],
     ['LS'],
     ['A'],
@@ -77,8 +77,8 @@ test("the pad is Destiny's, but B taps to dodge and is held to crouch", () => {
 test('a key another control acts with where this one does is swapped between them', () => {
   const after = rebind(DEFAULTS, { id: 'jump', device: 'keys', place: 0 }, 'c');
   assert.ok(after.binds);
-  assert.deepEqual(after.swapped, ['crouch']);
-  assert.deepEqual([after.binds?.jump.keys, after.binds?.crouch.keys], [['c'], [' ']]);
+  assert.deepEqual(after.swapped, ['letGo']);
+  assert.deepEqual([after.binds?.jump.keys, after.binds?.letGo.keys], [['c'], [' ']]);
   const padded = rebind(DEFAULTS, { id: 'dodge', device: 'pad', place: 0 }, 'A');
   assert.ok(padded.binds);
   assert.deepEqual([padded.binds.dodge.pad, padded.binds.jump.pad, padded.swapped], [['A'], ['B'], ['jump']]);
@@ -194,14 +194,14 @@ test('every rebind from the defaults leaves no two controls that act alike on on
     assert.deepEqual(clashesIn(binds), [], `step ${step}: ${id} ${device} to ${name}`);
   }
   const used = rebind(DEFAULTS, { id: 'use', device: 'keys', place: 0 }, 'c');
-  assert.deepEqual([used.binds?.use.keys, used.binds?.crouch.keys, used.binds?.brace.keys], [['c'], ['e'], ['e']]);
-  assert.deepEqual(used.binds && used.swapped, ['crouch', 'brace'], 'each control that gave it up is named');
+  assert.deepEqual([used.binds?.use.keys, used.binds?.letGo.keys, used.binds?.brace.keys], [['c'], ['e'], ['e']]);
+  assert.deepEqual(used.binds && used.swapped, ['letGo', 'brace'], 'each control that gave it up is named');
   const sheet = rebind(DEFAULTS, { id: 'controls', device: 'pad', place: 0 }, 'A');
   assert.deepEqual(
     (['jump', 'respawn', 'confirm'] as const).map((id) => sheet.binds?.[id].pad),
     [['View'], ['View'], ['View']],
   );
-  assert.deepEqual(rebind(DEFAULTS, { id: 'crouch', device: 'keys', place: 0 }, 'e'), { refused: 'use' });
+  assert.deepEqual(rebind(DEFAULTS, { id: 'letGo', device: 'keys', place: 0 }, 'e'), { refused: 'use' });
 });
 
 test("a stick's ways are never bound, nor swapped into another control", () => {
@@ -246,10 +246,10 @@ test("binds kept by another build keep what still reads; a kept key a default no
   const kept = withOverrides({ jump: { keys: ['x'] }, dodge: { keys: ['e'] } });
   assert.deepEqual(clashesIn(kept), []);
   assert.deepEqual([kept.jump.keys, kept.details.keys, kept.dodge.keys, kept.use.keys], [['x'], ['x'], ['e'], []]);
-  assert.deepEqual(withOverrides({ crouch: { keys: [' '] } }).jump.keys, [], 'Jump gives Space up to the crouch');
+  assert.deepEqual(withOverrides({ letGo: { keys: [' '] } }).jump.keys, [], 'Jump gives Space up to the let go');
   // Two kept binds that clash both go back to their own.
-  const both = withOverrides({ jump: { keys: ['q'] }, crouch: { keys: ['q'] } });
-  assert.deepEqual([both.jump.keys, both.crouch.keys], [[' '], ['c']]);
+  const both = withOverrides({ jump: { keys: ['q'] }, letGo: { keys: ['q'] } });
+  assert.deepEqual([both.jump.keys, both.letGo.keys], [[' '], ['c']]);
 });
 
 test("a player's kept key that a new default now holds stays theirs: the default gives it up, as the audit asked", () => {
@@ -269,4 +269,9 @@ test('a bind kept under the menu that M opened is read as the leave held, so a k
   const binds = withOverrides(kept ?? {});
   assert.deepEqual([binds.inventory.keys, binds.leave.keys], [['n'], ['o']], 'neither lost to a clash');
   assert.deepEqual(readOverrides({ menu: { keys: ['o'] }, leave: { keys: ['p'] } }), { leave: { keys: ['p'] } });
+});
+
+test('a bind kept under the crouch is read as the let go, which kept its key', () => {
+  assert.deepEqual(readOverrides({ crouch: { keys: ['x'] } }), { letGo: { keys: ['x'] } });
+  assert.deepEqual(readOverrides({ crouch: { keys: ['x'] }, letGo: { keys: ['y'] } }), { letGo: { keys: ['y'] } });
 });

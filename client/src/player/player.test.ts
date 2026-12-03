@@ -73,15 +73,6 @@ test('locked on, a sprint faces where it runs, and once it ends the figure faces
   assert.equal(ahead.facing, ahead.body.facing, 'a sprint any way faces where it runs');
 });
 
-test('locked on, a crouched figure with the run held goes at a crouch and keeps facing its foe', () => {
-  const toward = 0.5;
-  const crouched = updatePlayer(start(), frame([], ['crouch']), movement, TICK, false, toward);
-  assert.ok(crouched.body.crouched);
-  const creeping = updatePlayer(crouched, frame(['back', 'run']), movement, TICK, false, toward);
-  assert.ok(creeping.body.moving && creeping.body.crouched);
-  assert.equal(creeping.facing, toward);
-});
-
 test('1 draws the Melee loadout and 2 the Ranged, each readying it; Melee is drawn first', () => {
   const player = start();
   assert.equal(player.loadout, 0);
@@ -133,12 +124,6 @@ test('the body moves only in whole ticks, and a jump pressed between ticks is ke
   const jumped = updatePlayer(pressed, frame(), movement, TICK);
   assert.equal(jumped.body.mode, 'air');
   assert.equal(jumped.queued.jump, false);
-});
-
-test('a crouch pressed in a frame of two ticks toggles once, on the first', () => {
-  const crouched = updatePlayer(start(), frame([], ['crouch']), movement, 2 * TICK);
-  assert.equal(crouched.body.crouched, true);
-  assert.equal(crouched.queued.crouch, false);
 });
 
 test('between ticks the body is drawn eased from the tick before toward the last', () => {

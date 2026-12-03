@@ -27,8 +27,8 @@ export interface Player {
   readonly blend: number;
   /** Seconds since the last tick, toward the next. */
   readonly carry: number;
-  /** A jump or a crouch pressed since the last tick, kept for the next so a press between ticks is never lost. */
-  readonly queued: { readonly jump: boolean; readonly crouch: boolean };
+  /** A jump or a let go pressed since the last tick, kept for the next so a press between ticks is never lost. */
+  readonly queued: { readonly jump: boolean; readonly letGo: boolean };
   readonly yaw: number;
   readonly pitch: number;
   readonly view: ViewMode;
@@ -67,7 +67,7 @@ export function newPlayer(movement: MovementRules, x: number, y: number): Player
     previous: body,
     blend: 1,
     carry: 0,
-    queued: { jump: false, crouch: false },
+    queued: { jump: false, letGo: false },
     yaw: 0,
     pitch: 0.1,
     view: { ...scrolled(FIRST_PERSON, 1), shown: 2 },
@@ -83,7 +83,7 @@ export function newPlayer(movement: MovementRules, x: number, y: number): Player
 
 /**
  * One frame of the player with their controls: the mouse (with the pointer locked) and the turn and look controls
- * turn the view; the move controls move, as far as a stick leans; run, jump, crouch; ready readies or puts away the
+ * turn the view; the move controls move, as far as a stick leans; run, jump, let go; ready readies or puts away the
  * weapon, as a swing readies it, never in the saddle; the loadouts draw theirs; mount gets a rider down; the wheel and
  * perspective move between first and third person. A cast plays once the fight takes one (`Walker.beginCast`). The body
  * moves in whole ticks of the movement rules; the view turns every frame.
@@ -140,7 +140,7 @@ export function updatePlayer(
 
   let queued = {
     jump: player.queued.jump || input.pressed('jump'),
-    crouch: player.queued.crouch || input.pressed('crouch'),
+    letGo: player.queued.letGo || input.pressed('letGo'),
   };
   let { body, previous } = player;
   let carry = player.carry + seconds;
@@ -157,12 +157,12 @@ export function updatePlayer(
       boost: queued.jump,
       mounted,
     });
-    queued = { jump: false, crouch: false };
+    queued = { jump: false, letGo: false };
   }
   // DFO's figure faces where it moves and keeps its facing when still; striking or casting, it turns to the view.
   // Locked on, it faces its foe on foot, so walking away backs off rather than turning its back; a sprint faces where
   // it runs, and once it ends the figure faces its foe again. A sprint is a run's pace, as the run's frames are: the
-  // run held while crouched, or slowed against a wall, goes no faster than a walk.
+  // run held while slowed against a wall goes no faster than a walk.
   const acting = swinging || cast !== null;
   const sprinting = Math.hypot(body.vx, body.vy) > RUNNING;
   const locked = toward !== null && !mounted && body.mode === 'ground' && !sprinting;
@@ -202,7 +202,6 @@ export function shownBody(player: Player): Body {
     x: between(previous.x, body.x),
     y: between(previous.y, body.y),
     z: between(previous.z, body.z) + (player.lift ?? 0),
-    crouch: between(previous.crouch, body.crouch),
     over: body.over && going ? { ...body.over, progress: between(going.progress, body.over.progress) } : body.over,
   };
 }
@@ -210,7 +209,7 @@ export function shownBody(player: Player): Body {
 /** Where the player's eyes are, as drawn: where the world is heard from, in either view. */
 export function headOf(player: Player, movement: MovementRules): readonly [number, number, number] {
   const body = shownBody(player);
-  return [body.x, body.y, body.z + movement.eyeHeight(body) + (player.mounted ? SADDLE : 0)];
+  return [body.x, body.y, body.z + movement.eyeHeight() + (player.mounted ? SADDLE : 0)];
 }
 
 /** A node's boxes, an outpost's walls and any more the camera keeps off (a boarded deck's), as one list made once

@@ -105,12 +105,12 @@ is what the fidelity test pins and what a body meets.
 What a body meets of a prop is the shape it is drawn as, not its box ([[What a Body Meets Keeps to What Is Drawn]]):
 `propParts.ts` cuts the piece's floor plan into columns 0.25 m across at most, each as high
 as the piece's mesh reaches over it, and joins neighbouring columns into boxes of its own frame. A column's heights
-are those of the faces crossing it, a gap too low for a crouched body (1 m) filled, an underside lower than that taken
-to the floor, and what stands no higher than the layouts step over (0.45 m) left out; a column no body reaches from
-outside, walled round, is filled to the floor, so a closed piece is solid and one with a door or a gap stays open.
-Columns are joined whose tops lie within 0.25 m and whose undersides are both the floor or both overhead within
-0.5 m. A beached boat is so its hull, deck, deckhouse and mast, a signpost its post with its arms over a body's head, a
-gate's arch its piers and bar. No part's top stands more than 0.45 m from the mesh (`propParts.test.ts`).
+are those of the faces crossing it, a gap lower than 1 m, as a dungeon's span holds a body, filled, an underside lower
+than that taken to the floor, and what stands no higher than the layouts step over (0.45 m) left out; a column no body
+reaches from outside, walled round, is filled to the floor, so a closed piece is solid and one with a door or a gap
+stays open. Columns are joined whose tops lie within 0.25 m and whose undersides are both the floor or both overhead
+within 0.5 m. A beached boat is so its hull, deck, deckhouse and mast, a signpost its post with its arms over a body's
+head, a gate's arch its piers and bar. No part's top stands more than 0.45 m from the mesh (`propParts.test.ts`).
 `node tools/forgedParts.mjs` writes every piece's parts into `content/forged/parts.json`, but for a piece its box
 keeps to or one stepped over whole, and a test holds the file to what the forge builds; the rules read it with the
 props' measures ([[Layouts]], "Boxes"). It is kept in git by the owner's word

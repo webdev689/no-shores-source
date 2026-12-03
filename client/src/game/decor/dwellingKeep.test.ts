@@ -41,7 +41,7 @@ test('no one runs, jumps or climbs out of a home or the cabin: its walls rise in
           yaw,
           run: true,
           jump: tick % 30 === 0,
-          crouch: false,
+          letGo: false,
           mounted: false,
         };
         body = rules.step(body, controls);

@@ -28,7 +28,6 @@ const body: FighterView = {
   z: 0,
   facing: 0,
   mode: 'ground',
-  crouched: false,
   aim: 0,
   side: 'foes',
   arms: 0,

@@ -18,16 +18,10 @@ struct Wish {
     pace: f64,
 }
 
-fn ease(current: f64, target: f64, seconds: f64) -> f64 {
-    current + (target - current) * (seconds / TUNING.crouch_seconds).min(1.0)
-}
-
 /// The speed the body moves at on the ground.
-fn pace_of(crouched: bool, controls: &Controls) -> f64 {
+fn pace_of(controls: &Controls) -> f64 {
     if controls.mounted {
         if controls.run { TUNING.ride_gallop } else { TUNING.ride_walk }
-    } else if crouched {
-        TUNING.crouch
     } else if controls.run {
         TUNING.run
     } else {
@@ -128,8 +122,8 @@ pub fn wrap(angle: f64) -> f64 {
     if wrapped <= -PI { wrapped + 2.0 * PI } else { wrapped }
 }
 
-/// One step of the body for `seconds` among `blocks` standing on `terrain`: walking, running and crouching on the
-/// ground, up steps and slopes; jumping and falling; grabbing a lip on a jump to hang, mantle or vault; shimmying
+/// One step of the body for `seconds` among `blocks` standing on `terrain`: walking and running on the ground, up
+/// steps and slopes; jumping and falling; grabbing a lip on a jump to hang, mantle or vault; shimmying
 /// along a lip; climbing a wall too high to grab.
 #[must_use]
 pub fn step_body<B: Near + ?Sized>(
@@ -196,12 +190,12 @@ fn going_over<B: Near + ?Sized>(body: &Body, blocks: &B, seconds: f64) -> Body {
         over.from[2] + (over.to[2] - over.from[2]) * (progress * 1.6).min(1.0)
     };
     let (x, y) = (along(0), along(1));
-    let z = under_ceiling(blocks, x, y, body.z, z, body.height());
+    let z = under_ceiling(blocks, x, y, body.z, z, TUNING.height);
     let next = Body { x, y, z, over: Some(Over { progress, ..over }), moving: true, ..*body };
     if progress >= 1.0 { Body { mode: Mode::Ground, over: None, z: over.to[2], grounded: 0.0, ..next } } else { next }
 }
 
-/// Hanging from a lip or climbing a wall: crouch lets go, forward at the lip goes over, sideways moves along it, and on
+/// Hanging from a lip or climbing a wall: let go lets go, forward at the lip goes over, sideways moves along it, and on
 /// the wall forward climbs and a jump kicks off.
 fn on_wall<B: Near + ?Sized>(
     body: &Body,
@@ -210,7 +204,7 @@ fn on_wall<B: Near + ?Sized>(
     terrain: &dyn Terrain,
     seconds: f64,
 ) -> Body {
-    if controls.crouch {
+    if controls.let_go {
         return Body { mode: Mode::Air, vz: 0.0, moving: false, ..*body };
     }
     let Some(ahead) = wall_ahead(blocks, body, body.facing) else {
@@ -241,13 +235,13 @@ fn on_wall<B: Near + ?Sized>(
     // nowhere to be.
     let holds = wall_ahead(blocks, &moved, body.facing).is_some()
         && wall_ahead(blocks, &moved, square).is_some()
-        && room_at(blocks, moved.x, moved.y, body.z, body.height())
+        && room_at(blocks, moved.x, moved.y, body.z, TUNING.height)
         && !terrain.walled_at((body.x, body.y), (moved.x, moved.y), body.z);
     let (x, y) = if holds { (moved.x, moved.y) } else { (body.x, body.y) };
     let mut z = body.z;
     if climbing {
         let climbed = (z + controls.forward * TUNING.climb * seconds).max(ground_at(blocks, terrain, x, y, z));
-        z = under_ceiling(blocks, x, y, z, climbed, body.height());
+        z = under_ceiling(blocks, x, y, z, climbed, TUNING.height);
     }
     let lip = ahead.block.top;
     // A hold taken below the wall's top, at a seam between blocks stacked on it, climbs on to the top.
@@ -277,15 +271,14 @@ fn in_air<B: Near + ?Sized>(
     let rising = body.z + body.vz * seconds - 0.5 * TUNING.gravity * seconds * seconds;
     let (x, y) = slide(blocks, terrain, body, body.vx * seconds, body.vy * seconds);
     // The head meets a ceiling: the rise stops there and its upward speed ends.
-    let z = under_ceiling(blocks, x, y, body.z, rising, body.height());
+    let z = under_ceiling(blocks, x, y, body.z, rising, TUNING.height);
     if z < rising {
         fall_speed = fall_speed.min(0.0);
     }
     // Sinking past the top of a block beside it, a body slow to clear it is pushed out, judged where its feet end:
     // on the ground they reach, or else where they fell to.
     let (x, y) =
-        pushed_out(blocks, terrain, x, y, body.height(), |x, y| z.max(ground_at(blocks, terrain, x, y, body.z)));
-    let crouch = ease(body.crouch, if body.crouched { 1.0 } else { 0.0 }, seconds);
+        pushed_out(blocks, terrain, x, y, TUNING.height, |x, y| z.max(ground_at(blocks, terrain, x, y, body.z)));
     let moved = Body { x, y, z, ..*body };
     if wish.length > 0.0
         && controls.forward > 0.0
@@ -320,12 +313,12 @@ fn in_air<B: Near + ?Sized>(
     }
     let ground = ground_at(blocks, terrain, x, y, body.z);
     if z <= ground {
-        return Body { z: ground, vz: 0.0, mode: Mode::Ground, grounded: 0.0, crouch, moving: false, ..moved };
+        return Body { z: ground, vz: 0.0, mode: Mode::Ground, grounded: 0.0, moving: false, ..moved };
     }
-    Body { vz: fall_speed, crouch, moving: false, ..moved }
+    Body { vz: fall_speed, moving: false, ..moved }
 }
 
-/// On the ground: walking, running or crouching where the controls point, up steps and off edges; jumping, or going
+/// On the ground: walking or running where the controls point, up steps and off edges; jumping, or going
 /// over a lip in reach; and taking hold of a wall too high to grab.
 fn on_ground<B: Near + ?Sized>(
     body: &Body,
@@ -337,23 +330,18 @@ fn on_ground<B: Near + ?Sized>(
 ) -> Body {
     // A body set down overlapping a block, as a blow's charge may leave it, is pushed out before it moves.
     let (x, y) =
-        pushed_out(blocks, terrain, body.x, body.y, body.height(), |x, y| feet_after(blocks, terrain, body, x, y));
+        pushed_out(blocks, terrain, body.x, body.y, TUNING.height, |x, y| feet_after(blocks, terrain, body, x, y));
     let body = &Body { x, y, ..*body };
-    // A crouched body stands up only where there is room over its head.
-    let stand_up = controls.crouch && body.crouched && room_to_stand(blocks, body.x, body.y, body.z);
-    let crouched = if controls.crouch && !body.crouched { true } else { body.crouched && !stand_up };
-    let crouch = ease(body.crouch, if crouched { 1.0 } else { 0.0 }, seconds);
     let facing = if wish.length > 0.0 { libm::atan2(wish.x, -wish.y) } else { body.facing };
-    let pace = pace_of(crouched, controls) * wish.pace;
+    let pace = pace_of(controls) * wish.pace;
     let scale = if wish.length > 0.0 { pace * seconds / wish.length.max(1.0) } else { 0.0 };
-    // Moved as tall as it now stands, so standing up never walks the head into a slab.
-    let (x, y) = slide(blocks, terrain, &Body { crouched, ..*body }, wish.x * scale, wish.y * scale);
+    let (x, y) = slide(blocks, terrain, body, wish.x * scale, wish.y * scale);
     let ground = ground_at(blocks, terrain, x, y, body.z);
     let (moved_x, moved_y) = (x - body.x, y - body.y);
     let moving = (moved_x * moved_x + moved_y * moved_y).sqrt() > 1e-6;
     let (vx, vy) = (moved_x / seconds.max(1e-6), moved_y / seconds.max(1e-6));
     let grounded = body.grounded + seconds;
-    let next = Body { x, y, vx, vy, z: ground, crouched, crouch, grounded, facing, moving, ..*body };
+    let next = Body { x, y, vx, vy, z: ground, grounded, facing, moving, ..*body };
     if ground < body.z - TUNING.step {
         return Body { z: body.z, mode: Mode::Air, vz: 0.0, grounded: 0.0, ..next };
     }
@@ -369,27 +357,16 @@ fn on_ground<B: Near + ?Sized>(
         {
             return over;
         }
-        let lift = TUNING.jump * if crouched { TUNING.crouched_jump } else { 1.0 };
-        return Body {
-            mode: Mode::Air,
-            vz: lift,
-            vx: vx * 1.05,
-            vy: vy * 1.05,
-            crouched: crouched && !room_to_stand(blocks, x, y, ground),
-            grounded: 0.0,
-            ..next
-        };
+        return Body { mode: Mode::Air, vz: TUNING.jump, vx: vx * 1.05, vy: vy * 1.05, grounded: 0.0, ..next };
     }
-    // Pressing into a wall too high to grab, the body takes hold of it, square to it, and climbs: standing to, so not
-    // where a crouched body has no room to stand, nor where bodies never climb.
+    // Pressing into a wall too high to grab, the body takes hold of it, square to it, and climbs, where bodies climb.
     let takes_hold = controls.forward > 0.0 && !controls.mounted && terrain.climbs();
     let wall = if takes_hold { wall_ahead(blocks, &next, controls.yaw) } else { None };
-    let can_stand = !next.crouched || room_to_stand(blocks, next.x, next.y, next.z);
     let into = wall
-        .filter(|wall| wall.block.top - next.z > TUNING.reach && can_stand)
+        .filter(|wall| wall.block.top - next.z > TUNING.reach)
         .and_then(|wall| pressed_into(&wall.block, body, &next, controls.yaw).map(|facing| (wall.block.top, facing)));
     match into {
-        Some((lip, facing)) => Body { mode: Mode::Climb, facing, lip, crouched: false, ..next },
+        Some((lip, facing)) => Body { mode: Mode::Climb, facing, lip, ..next },
         None => next,
     }
 }

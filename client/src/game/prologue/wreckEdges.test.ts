@@ -53,7 +53,7 @@ test("the page's own movement holds a body running and jumping off every outer e
         yaw,
         run: true,
         jump: tick % 24 === 12,
-        crouch: false,
+        letGo: false,
         mounted: false,
       });
     assert.ok(

@@ -38,7 +38,7 @@ const walked = (tick: number): Controls => ({
   yaw: 0.02 * tick - 0.6,
   run: tick > 30,
   jump: tick === 60,
-  crouch: false,
+  letGo: false,
   mounted: false,
 });
 
@@ -67,7 +67,7 @@ test('a player off the helm walks down its steps to its deck, and takes the helm
   const onDeck = () => last()?.players.find((player) => player.player === room.player);
   const heights: number[] = [];
   const walk = (ticks: number, yaw: number) => {
-    const controls: Controls = { forward: 1, sideways: 0, yaw, run: false, jump: false, crouch: false, mounted: false };
+    const controls: Controls = { forward: 1, sideways: 0, yaw, run: false, jump: false, letGo: false, mounted: false };
     for (let tick = 0; tick < ticks; tick++) {
       room.send(walkBytes(sequence++, floatsOfControls(controls)));
       room.pump(rules.tickSeconds);
@@ -97,7 +97,7 @@ test('from its wheel a walker or a runner straight to port or to starboard is st
   assert.ok(rules.setHeights(deckFloats(SLOOP_DECK)));
   for (const yaw of [-Math.PI / 2, Math.PI / 2]) {
     for (const run of [false, true]) {
-      const controls: Controls = { forward: 1, sideways: 0, yaw, run, jump: false, crouch: false, mounted: false };
+      const controls: Controls = { forward: 1, sideways: 0, yaw, run, jump: false, letGo: false, mounted: false };
       let body = rules.standing(...SLOOP_DECK.helm);
       for (let tick = 0; tick < 120; tick++) body = rules.step(body, controls);
       assert.ok(body.z > 2.3, `yaw ${yaw.toFixed(2)}${run ? ', running' : ''}: ${body.x.toFixed(2)}, z ${body.z}`);
@@ -105,8 +105,8 @@ test('from its wheel a walker or a runner straight to port or to starboard is st
   }
 });
 
-test("the helm's eye stands a standing body's eye over its deck, as the movement crate stands one", () => {
-  assert.equal(rules.eyeHeight(rules.standing(...SLOOP_DECK.helm)), STANDING_EYE_M);
+test("the helm's eye stands a body's eye over its deck, as the movement crate stands one", () => {
+  assert.equal(rules.eyeHeight(), STANDING_EYE_M);
 });
 
 test("the page corrects its walk to the room's word, once, stepping again the steps the room has not taken", () => {

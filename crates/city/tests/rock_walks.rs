@@ -12,7 +12,7 @@ const NORTH: Controls = Controls {
     yaw: 0.0,
     run: false,
     jump: false,
-    crouch: false,
+    let_go: false,
     mounted: false,
     boost: false,
 };
