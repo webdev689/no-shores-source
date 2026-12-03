@@ -560,15 +560,16 @@ below).
   strip only while it shows.
 - **Status icons** ([[Combat]], "Statuses"): each a 12 by 12 pixel glyph drawn as the elements' are, in its element's
   colours (Crit a burst and Linked two rings in Blaze; Expose a diamond cracked through, the mark the Arts' cores
-  give it, and Veiled a crescent in Cosmic; Charge a crackling bolt and Haste two chevrons in Volt), over a thin line
-  in the element's colour that shrinks from the most time it held since it began or was refreshed. Each is labelled
-  with what it is and the whole seconds it has left. The player's buffs (Crit, Haste, Linked, Veiled) stand in a row
-  under the vitals, 24 px each (36 at the larger step) and 6 apart, and keep the vitals awake while one holds. A
-  foe's debuffs (Expose, then Charge, or the Charge's immunity as a faded Charge) stand beside the bar of each of its
-  plates, 24 px each: over a figure the row keeps its size as the plate shrinks with distance, so it never reads
-  smaller. A weapon's Craft gives these statuses as any perk does (Concuss's and Stopping Power's Charge, Volley's
-  Expose); what a Craft counts or times itself (Agile's reach, Crescendo's chance, Rebuke's swing) is the room's and
-  shows nowhere ([[Gear]], "Crafts"; [[Every Weapon Type Has a Craft, and an Atheric's Own Replaces It]]).
+  give it, Veiled a crescent and the Shadow Lashes two lashes crossed in Cosmic; Charge a crackling bolt, Haste two
+  chevrons and Tempest a ball of lightning in Volt), over a thin line in the element's colour that shrinks from the
+  most time it held since it began or was refreshed. Each is labelled with what it is and the whole seconds it has
+  left. The player's buffs (Tempest, the Shadow Lashes, Crit, Haste, Linked, Veiled) stand in a row under the vitals,
+  24 px each (36 at the larger step) and 6 apart, and keep the vitals awake while one holds. A foe's debuffs (Expose,
+  then Charge, or the Charge's immunity as a faded Charge) stand beside the bar of each of its plates, 24 px each: over
+  a figure the row keeps its size as the plate shrinks with distance, so it never reads smaller. A weapon's Craft gives
+  these statuses as any perk does (Concuss's and Stopping Power's Charge, Volley's Expose); what a Craft counts or
+  times itself (Agile's reach, Crescendo's chance, Rebuke's swing) is the room's and shows nowhere ([[Gear]],
+  "Crafts"; [[Every Weapon Type Has a Craft, and an Atheric's Own Replaces It]]).
 - **A bar's losses.** After a loss a strip holds where the bar stood for 0.55 s (1.2 s at most however the losses
   keep coming), then drains at 70% of the bar a second: on a vital it is the bar's own colour, faint; on a foe's or a
   ship's, pale. A frame that takes a real bite (1.5% of a vital, 0.5% of a foe's health, 1% of a hull) breaks the
@@ -875,10 +876,10 @@ has picked its recording on the sound sheet ([[The World Sounds From the Sound P
 `content/audio/sounds.json`; until then it is silent, with no synthesised sound in its place. A pick is Freesound's,
 put in by `tools/freesound/publish.py` through the `freesound` workflow ([[Code Map]]), or one of DFO's own, by
 `tools/freesound/own.py` ([[DFO's Own Sounds Join the Sound Sheet]]); a cue with several files, as the steps have,
-plays any but the one it played last. The Duskraven plays its raven with a fire of its own under it
-([[The Duskraven Sounds With Fire Under Its Raven]]). The foes' arrivals, the Tithe's airships and the Lattice's
-crowns, are heard through it too: their engines, hatch and forming (`arrival.*`) borrow other cues' recordings until
-the owner picks their own on the arrivals' sound sheet ([[Enemies]], "On screen"). Which cue a moment calls for is
+plays any but the one it played last. The Shadow Lashes rise with the Duskraven's raven and the fire under
+it ([[The Duskraven Sounds With Fire Under Its Raven]]). The foes' arrivals, the Tithe's airships and the
+Lattice's crowns, are heard through it too: their engines, hatch and forming (`arrival.*`) borrow other cues' recordings
+until the owner picks their own on the arrivals' sound sheet ([[Enemies]], "On screen"). Which cue a moment calls for is
 chosen by pure rules (`combat/worldCues.ts`):
 
 - **Blows.** A swing as its blade sweeps to its blow, started so its recording's loudest 20 ms meet the tick the blow
@@ -912,7 +913,9 @@ chosen by pure rules (`combat/worldCues.ts`):
   player's and every other player's horse, another's riding read from its moves. Each is silent until it has its pick on
   the sound sheet, but a hoofbeat on stone or in water, which plays its gait's on the ground until then.
 - **The Arts.** The player's own Anima gathering as it is cast; each spell as it first appears, an Anima with its
-  Art's release, once a cast; a Tempest orb bursting on what it sought; each Duskraven bolt; Linked and Veiled as
+  Art's release, once a cast; each Tempest orb as it leaves the hand (Tempest's own cast) and as it bursts on what it
+  sought; the Shadow Lashes rising, with a sound of their own and the fire under them; each crack of the lashes (its
+  whip's crack); each Anima as it ends; Linked and Veiled as
   they are given (Exposed, Charged and Haste make no sound: [[Exposed, Charged and Haste Make No Sound]]).
 - **The rest.** A drop coming to rest, with a chime in its rarity's weight ([[Gear]], "Drops"), an Ammo box taken
   (the ammo pickup, as the room's count of the boxes the player has walked over and taken in it rises: [[Gear]],

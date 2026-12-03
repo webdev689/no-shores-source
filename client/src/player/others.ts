@@ -1,6 +1,7 @@
 import type { PlayerDress, SeenPlayer } from '../network/messages.ts';
 import type { PlayerPlate } from '../network/plateMessages.ts';
-import { glanceFrom, glanceView } from '../rules/fighters.ts';
+import { glanceFrom, glanceView, statusesOf } from '../rules/fighters.ts';
+import { ANIMA_MOVES } from './castMoves.ts';
 import type { Body } from '../rules/movementRules.ts';
 import type { Cards } from './cards.ts';
 import { type Dress, dressFrom, plainDress } from './dressing.ts';
@@ -47,23 +48,35 @@ export function ridersOf(placed: ReadonlyMap<number, Placed>, seen: ReadonlyMap<
 }
 
 /** Moves another player's figure to the body the room last saw. It shows the move their own screen showed with it,
- *  facing as it faced, where the forge draws that move for this figure; else the move their body is in. */
+ *  facing as it faced, where the forge draws that move for this figure; else the move their body is in. Aloft in a
+ *  Tempest it faces their aim, as the rules hold their body. */
 export function showOther(placed: Placed, seen: SeenPlayer, draws: (anim: string) => boolean): void {
   const own = seen.anim !== '' && draws(seen.anim);
   const { x, y, z } = seen.body;
+  const aloft = seen.fighter !== null && seen.fighter.length > 0 && statusesOf(seen.fighter).tempest > 0;
   const look = own
-    ? { anim: seen.anim, frame: seen.frame, facing: seen.facing }
+    ? { anim: seen.anim, frame: seen.frame, facing: aloft ? seen.body.facing : seen.facing }
     : { anim: moveOf(seen.body), frame: null, facing: seen.body.facing };
   Object.assign(placed, { x, y, z, ...look });
 }
 
+/** `dress` with its worn weapons left off the figure while `bare` (Tempest or the Lashes hold the hands), and drawn
+ *  on it again after. */
+export const bareOf = (dress: Dress, bare: boolean): Dress =>
+  bare === !!dress.outfit.bare ? dress : { ...dress, outfit: { ...dress.outfit, bare } };
+
 /** Another player's dress as their figure wears it now: the weapon put away while the room's snapshot shows them
- *  drinking, riding (`anim`, a horse's move) or whistling, at once, though the dress their page sends, at most once a
+ *  drinking, riding (`anim`, a horse's move), whistling, or held by an Anima (in its move, or Tempest or the Lashes on
+ *  them, which leave the worn weapons off the figure too), at once, though the dress their page sends, at most once a
  *  second, says so only later; nothing draws a weapon from the saddle. */
 export function dressNow(dress: Dress, fighter: ArrayLike<number> | null, anim = ''): Dress {
-  const drinking = fighter !== null && fighter.length > 0 && glanceView(glanceFrom(fighter)).action.kind === 'drink';
-  const away = drinking || anim.startsWith('horse') || anim === 'whistle';
-  return away && dress.outfit.drawn ? { ...dress, outfit: { ...dress.outfit, drawn: false } } : dress;
+  const known = fighter !== null && fighter.length > 0;
+  const drinking = known && glanceView(glanceFrom(fighter)).action.kind === 'drink';
+  const statuses = known ? statusesOf(fighter) : null;
+  const holding = statuses !== null && (statuses.tempest > 0 || statuses.lashes > 0);
+  const away = drinking || holding || ANIMA_MOVES.has(anim) || anim.startsWith('horse') || anim === 'whistle';
+  const shown = bareOf(dress, holding);
+  return away && shown.outfit.drawn ? { ...shown, outfit: { ...shown.outfit, drawn: false } } : shown;
 }
 
 /** Every other player in a room as their figures: each in their own dress, standing where the room last saw them, and

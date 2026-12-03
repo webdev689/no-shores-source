@@ -147,9 +147,9 @@ const OPEN = {
   playlists: [null, null],
 };
 /** The room module, read once before the shots, so the region's dungeons are named as the rooms name them. */
-let rooms: WebAssembly.Module | null = null;
+let rooms: WebAssembly.Instance | null = null;
 export async function readRooms(): Promise<void> {
-  rooms = await WebAssembly.compile(await (await fetch('/room.wasm')).arrayBuffer());
+  rooms = (await WebAssembly.instantiate(await (await fetch('/room.wasm')).arrayBuffer(), {})).instance;
 }
 const OUTLINE = [
   [-900, -300],

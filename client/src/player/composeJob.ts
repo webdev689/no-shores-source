@@ -3,6 +3,7 @@ import { type Colours, type Strip, composeFrame } from '../forge/compose.ts';
 import { coverPaths, coversOf } from '../forge/coverLight.ts';
 import type { Rgb } from '../forge/dyes.ts';
 import { type Figure, type ForgeLooks, layerPath, layersOf } from '../forge/looks.ts';
+import { SPARK_MOVES } from './castMoves.ts';
 
 /** A frame to compose: the figure as drawn (a mirrored view's layers already swapped), its move, view and frame, the
  *  ramps its dyed layers take, the glow its weapon or a cast's spark takes (0 for none), and, for a page's picture,
@@ -44,7 +45,6 @@ export interface ComposedCard {
 
 /** The move a cast plays, whose spark glows in its Art's element; the forge draws the spark as what hangs free, so it
  *  is named to count as the weapon. */
-export const CAST = 'cast';
 const SPARK: ReadonlySet<string> = new Set(['spark']);
 
 /** The layers of a job's frame whose ramp covers them whole (or, with `trim`, lies on their marked trim). Their
@@ -77,7 +77,7 @@ export async function composeCard(
   colours: Colours,
   strip: (path: string) => Promise<Strip | null>,
 ): Promise<ComposedCard | null> {
-  const cast = job.anim === CAST;
+  const cast = SPARK_MOVES.has(job.anim);
   const { figure, anim, view, frame, ramps, glow } = job;
   const [whole, trims] = await Promise.all([
     coversOf(figure.body, coveredOf(job, looks), looks, strip),

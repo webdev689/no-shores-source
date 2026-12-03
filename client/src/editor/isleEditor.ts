@@ -105,7 +105,7 @@ export async function startIsleEditor(editor: EditorFrame): Promise<IsleEditor> 
   const base = import.meta.env.BASE_URL;
   const answer = await fetchRoomWasm(base);
   if (!answer.ok) throw new Error(`room.wasm: ${answer.status}`);
-  const door = startRoomDoor(await WebAssembly.compile(await answer.arrayBuffer()));
+  const door = startRoomDoor((await WebAssembly.instantiate(await answer.arrayBuffer(), {})).instance);
   let active = false;
   const redraw = () => {
     if (active) editor.request();

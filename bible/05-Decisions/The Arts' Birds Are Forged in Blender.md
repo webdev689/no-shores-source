@@ -18,3 +18,6 @@ to be all 8 directions also".
 - Their designs are Claude's ([[Arts and Loadouts as Claude Shapes Them]]).
 - Each is drawn in eight directions, turned to the eye as a figure is.
 - A `forge` workflow renders them and publishes them to R2 with the repository's Cloudflare token.
+
+Replaced in part by [[Each Anima Gets Its Own Forge Move and Roams With Its Caster]]: Shadow's Anima is no longer the
+Duskraven, so its raven is drawn no more; the Dawnflare's bird stands as it is.

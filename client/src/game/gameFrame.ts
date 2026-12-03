@@ -1,6 +1,7 @@
 // The game's frames: each one steps and draws the mode the flow is in, on foot or at sea, with the friendly ships round
 // the eye, the held map over the sea while it is up, and the veil lifted once a place has loaded. `game.ts` boots the
 // pieces and keeps the travel; this draws what they hold, as `Playing` has it this frame.
+import { liftIn } from '../combat/hover.ts';
 import { placingStrip, propsHere } from './guild/decorPlacing.ts';
 import type { CardAt } from '../player/cards.ts';
 import { type InputFrame, handsFree, pressTakenBy } from '../player/input.ts';
@@ -294,7 +295,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // A Breach's Rewritten are marked so on their plates.
     const marked = new Set(here.held.breach?.marked.map((each) => each.player));
     chatInRun(!!here.run);
-    const plated = platedPlayers(here.otherPlayers, [body.x, body.y, body.z]);
+    const plated = platedPlayers(here.otherPlayers, [body.x, body.y, body.z], (id) => liftIn(here.fight, id, clock));
     const players = plated.map((each) => (marked.has(each.id) ? { ...each, marked: true } : each));
     const questShown = { ...shown, fight: { ...shown.fight, foes, questAt, players } };
     const fought = footView.frame(here, questShown, seconds, { size, viewport, groundAt: here.groundAt });

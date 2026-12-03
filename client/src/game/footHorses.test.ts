@@ -108,6 +108,18 @@ test('the player is mounted as their horse waits called at their side, its weapo
   assert.deepEqual([free.player.mounted, free.player.drawn], [true, false]);
 });
 
+test('aloft or lashing, no ride is offered nor a called horse mounted, as the room refuses one', () => {
+  for (const held of [{ tempest: 300 }, { lashes: 300 }]) {
+    const anima = { ...fight(), own: { action: { kind: 'idle' }, statuses: { tempest: 0, lashes: 0, ...held } } };
+    const rider = walker();
+    const horses = new FootHorses();
+    horses.frame(rider, anima, [horse([1.4, 0, 0], { called: true })], people, shown(forge().cards));
+    assert.equal(rider.player.mounted, false, 'the called horse waits');
+    horses.frame(rider, anima, [horse([1.4, 0, 0])], people, shown(forge().cards));
+    assert.equal(horses.use, null, 'no ride offered');
+  }
+});
+
 test('E rides the player’s own horse standing within reach, and the glass stands over it, not over a galloping one', () => {
   const horses = new FootHorses();
   const rider = walker();

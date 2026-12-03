@@ -1,7 +1,7 @@
 // The statuses' icons, drawn pixel by pixel as the elements' and the gear's glyphs are, each in its element's colours:
-// Crit and Linked in Blaze, Expose and Veiled in Cosmic, Charge and Haste in Volt. A row of them stands beside a foe's
-// plate for its debuffs and under the player's vitals for their buffs, each over a thin line that shrinks as its time
-// runs out, each with words for a screen reader.
+// Crit and Linked in Blaze, Expose, Veiled and the Shadow Lashes in Cosmic, Charge, Haste and the Tempest in Volt. A
+// row of them stands beside a foe's plate for its debuffs and under the player's vitals for their buffs, each over a
+// thin line that shrinks as its time runs out, each with words for a screen reader.
 import type { FoeStatuses } from '../network/messages.ts';
 import { ELEMENTS } from '../player/gear.ts';
 import { TONES } from '../plus/tones.ts';
@@ -100,6 +100,36 @@ const MAPS: Readonly<Record<StatusName, readonly string[]>> = {
     '...aabbbba..',
     '.....aaaa...',
   ],
+  // A ball of lightning, a crack of its own dark across it: aloft in a Tempest.
+  tempest: [
+    '....aaaa....',
+    '..aabbbbaa..',
+    '.abbccccbba.',
+    '.abcccccbba.',
+    'abbcccbbbbba',
+    'abccbbbbabba',
+    'abcbbbbabbba',
+    'abbbbbabbbba',
+    '.abbbabbbba.',
+    '.abbbbbbbba.',
+    '..aabbbbaa..',
+    '....aaaa....',
+  ],
+  // Two lashes crossed, forked at their tips, their grips in their light: the Shadow Lashes in hand.
+  lashes: [
+    'a.a......a.a',
+    '.ab......ba.',
+    'a.ab....ba.a',
+    '...ab..ba...',
+    '....abba....',
+    '.....bb.....',
+    '....abba....',
+    '...ab..ba...',
+    '..ab....ba..',
+    '.ab......ba.',
+    'acb......bca',
+    'aa........aa',
+  ],
 };
 
 /** Each status's element, by the gear crate's numbers, and what it is called. */
@@ -110,6 +140,8 @@ const LOOKS: Readonly<Record<StatusName, { readonly element: number; readonly wo
   haste: { element: 2, word: 'Hasted' },
   linked: { element: 1, word: 'Linked' },
   veiled: { element: 3, word: 'Veiled' },
+  tempest: { element: 2, word: 'Tempest' },
+  lashes: { element: 3, word: 'Shadow Lashes' },
 };
 
 /** A status as a row shows it: which, its ticks left, and whether it is faded (the immunity a Charge leaves). */
@@ -129,10 +161,12 @@ export function foeDebuffs(statuses: FoeStatuses | undefined): ShownStatus[] {
   return shown;
 }
 
-/** The player's own buffs, in order: Crit, Haste, Linked, Veiled. */
+/** The player's own buffs, in order: the Anima holding them (Tempest, the Shadow Lashes), Crit, Haste, Linked,
+ *  Veiled. */
 export function ownBuffs(statuses: Statuses | undefined): ShownStatus[] {
   if (!statuses) return [];
-  const buffs = (['crit', 'haste', 'linked', 'veiled'] as const).filter((name) => statuses[name] > 0);
+  const order = ['tempest', 'lashes', 'crit', 'haste', 'linked', 'veiled'] as const;
+  const buffs = order.filter((name) => statuses[name] > 0);
   return buffs.map((name) => ({ name, left: statuses[name], faded: false }));
 }
 
@@ -211,9 +245,16 @@ export class StatusRow {
   }
 }
 
+/** Over an Anima's last ticks (Tempest's, the Lashes') its glyph pulses, dimmed every `ENDING_BEAT` ticks, so its end
+ *  comes with warning. */
+const ENDING_TICKS = 120;
+const ENDING_BEAT = 10;
+
 /** One icon: its glyph with a hard shadow a pixel down and right, over the line of its time left in its element's
- *  colour; a Charge's immunity faded. */
+ *  colour; a Charge's immunity faded; an Anima's pulsing over its last 2 s. */
 export function statusNode(status: ShownStatus, share: number, size: number, zoom = 1): Node {
+  const anima = status.name === 'tempest' || status.name === 'lashes';
+  const ending = anima && status.left <= ENDING_TICKS && Math.floor(status.left / ENDING_BEAT) % 2 === 1;
   const colour = ELEMENTS[LOOKS[status.name].element]?.colour ?? '#ffffff';
   const glyph = (tint?: string): Picture => ({
     key: `status ${status.name}`,
@@ -226,7 +267,7 @@ export function statusNode(status: ShownStatus, share: number, size: number, zoo
     gap: 2 * zoom,
     width: size,
     label: statusWords(status),
-    ...(status.faded ? { opacity: 0.4 } : {}),
+    ...(status.faded ? { opacity: 0.4 } : ending ? { opacity: 0.45 } : {}),
     children: [
       {
         width: size,

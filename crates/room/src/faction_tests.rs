@@ -98,7 +98,7 @@ fn a_telegraphed_blow_lands_on_a_foe_of_another_side_and_never_on_an_ally() {
     let ally = stand(&mut room, COLLECTOR, Rank::Major, 0.8, -1.2, PI);
     let brute = *room.fighter(enforcer).unwrap();
     let slam = TelegraphOrder { shape: Shape::Slam, windup: 54, iron: true, feint_at: None, bearing: 0.0, ahead: 0.0 };
-    room.telegraph_lands(enforcer, &brute, &Telegraph::begin(&slam, [0.0, 0.0, 0.0]));
+    room.telegraph_lands(enforcer, &brute, &Telegraph::begin(&slam, [0.0, 0.0, 0.0]), false);
     let events = room.take_events();
     let struck: Vec<FighterId> =
         events.iter().filter(|event| event.kind == EventKind::Hit).map(|event| event.defender).collect();
@@ -187,7 +187,7 @@ fn a_foes_aimed_gunshot_is_heard_by_a_foe_of_another_side_across_the_room() {
     let gunner = *room.fighter(pistoleer).unwrap();
     let aimed =
         TelegraphOrder { shape: Shape::Aimed, windup: 60, iron: false, feint_at: None, bearing: 0.0, ahead: 20.0 };
-    room.telegraph_lands(pistoleer, &gunner, &Telegraph::begin(&aimed, [0.0, 0.0, 0.0]));
+    room.telegraph_lands(pistoleer, &gunner, &Telegraph::begin(&aimed, [0.0, 0.0, 0.0]), false);
     room.tell_brains();
     let alert = |room: &Room| room.foes_seen().find(|seen| seen.foe == hostile).unwrap().alert;
     assert_eq!(alert(&room), 0, "heard, it stirs at its next thought");
@@ -238,7 +238,7 @@ fn a_crewmans_telegraphed_blow_lands_on_a_boarder_in_its_shape_and_never_on_a_pl
     let tithe = stand(&mut room, COLLECTOR, Rank::Major, 0.0, -1.0, PI);
     let swordsman = *room.fighter(crew).unwrap();
     let slam = TelegraphOrder { shape: Shape::Slam, windup: 54, iron: false, feint_at: None, bearing: 0.0, ahead: 0.0 };
-    room.telegraph_lands(crew, &swordsman, &Telegraph::begin(&slam, [0.0, 0.0, 0.0]));
+    room.telegraph_lands(crew, &swordsman, &Telegraph::begin(&slam, [0.0, 0.0, 0.0]), false);
     for sequence in 1..=30 {
         room.input(player, Input { sequence, seen: room.clock(), ..Input::default() }).unwrap();
         room.tick();
@@ -246,4 +246,35 @@ fn a_crewmans_telegraphed_blow_lands_on_a_boarder_in_its_shape_and_never_on_a_pl
     let events = room.take_events();
     let hit = |defender| between(&events, crew, defender).any(|event| event.kind == EventKind::Hit);
     assert!(hit(tithe) && !hit(player), "{events:?}");
+}
+
+/// A boss's roar into its last stand, an iron ring about its feet, takes its whole harm from a player Tempest holds
+/// aloft, as from one on foot: a boss's mechanic, not a foe's hit (the owner's "Enemies' hits only").
+#[test]
+fn a_bosss_roar_takes_its_whole_harm_from_a_player_tempest_holds_aloft() {
+    let roared = |aloft: bool| {
+        let mut room = Room::new(Vec::new(), (0.0, 0.0));
+        let boss = stand(&mut room, THULE, Rank::Boss, 0.0, -2.5, 0.0);
+        if let Some(found) = room.foes.get_mut(&boss) {
+            found.fighter.health = 0.3 * found.fighter.health_max;
+        }
+        let player = room.join().unwrap();
+        if aloft {
+            room.give(player, combat::Status::Tempest, Some(100_000), Some(player));
+        }
+        // The player's view comes each tick, so the room judges the ring against them as they saw it.
+        let mut events = Vec::new();
+        for _ in 0..400 {
+            let sequence = room.player(player).unwrap().received + 1;
+            room.input(player, Input { sequence, seen: room.clock(), ..Input::default() }).unwrap();
+            room.tick();
+            events.extend(room.take_events());
+        }
+        assert_eq!(room.fighter(player).unwrap().statuses.has(combat::Status::Tempest), aloft);
+        between(&events, boss, player)
+            .find(|event| event.kind == EventKind::Hit && event.how == Some(How::Iron))
+            .map(|event| event.amount)
+    };
+    let afoot = roared(false).expect("the roar's ring strikes the player 2.5 m off, inside its band");
+    assert_eq!(roared(true), Some(afoot), "whole aloft, as on foot");
 }

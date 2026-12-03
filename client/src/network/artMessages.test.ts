@@ -40,7 +40,7 @@ test("the gear word's recharge reads into the Arts: a run's Trickle makes each r
   assert.equal(artsOf(gear).recharge, 1.5);
 });
 
-test('every spell in the snapshot the server wrote reads back, a Dawnflare heading on and a bolt seeking', async () => {
+test('every spell in the snapshot the server wrote reads back, a Dawnflare heading on and an orb seeking', async () => {
   const snapshot = readFromRoom(await written('snapshot.bin'));
   if (snapshot?.kind !== 'snapshot') return assert.fail('no snapshot');
   assert.deepEqual(snapshot.spells, [
@@ -58,9 +58,9 @@ test('every spell in the snapshot the server wrote reads back, a Dawnflare headi
     },
     {
       id: 9,
-      kind: SPELLS.bolt,
+      kind: SPELLS.orb,
       caster: 7,
-      art: 3,
+      art: 1,
       at: [0.5, 0, 2],
       heads: null,
       seeks: 12,

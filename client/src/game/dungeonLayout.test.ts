@@ -81,6 +81,9 @@ test("a patrol's dungeon is read from the room module's own rules, the same each
   assert.notEqual(askDungeon(module, 'saltgrass-downs', 'The Saltgrass Downs', 1), laid);
   // A sea island's: laid by a seed and a style where no patrol lays it, the same as a patrol's laid by them.
   const cove = askLayout(module, { seed: 4242, style: 'caverns', name: 'The Gull Cove' });
+  // From an instance a page's main thread made asynchronously, as the sea's pictures name their dungeons.
+  const made = await WebAssembly.instantiate(module, {});
+  assert.deepEqual(askLayout(made, { seed: 4242, style: 'caverns', name: 'The Gull Cove' }), cove);
   assert.equal(cove.style, 'caverns');
   assert.equal(cove.name, "Aldous's Grotto", 'named by its seed and style, not its place');
   assert.equal(askLayout(module, { seed: 4242, style: 'caverns', name: 'The Gull Cove' }), cove, 'laid once, kept');

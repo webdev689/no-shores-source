@@ -10,6 +10,8 @@ export interface Spark {
   readonly age: number;
   readonly life: number;
   readonly look?: GlowElement;
+  /** How thick it is drawn, a share of a spark's own; its own where absent. */
+  readonly thin?: number;
 }
 
 /** A spark as it flies here: the same numbers, moved on in place each frame. */
@@ -19,6 +21,7 @@ interface Flying {
   age: number;
   life: number;
   readonly look?: GlowElement;
+  readonly thin?: number;
 }
 
 /** A spark's speed (metres a second) and its life (seconds), each between these. */
@@ -40,8 +43,8 @@ export class Sparks {
   }
 
   /** Throws `count` sparks from `from`, up and along `toward` (a way over the ground, east and south): steel's, or
-   *  motes of `look` at its burst's speeds and lives, `slow` of their speed. */
-  burst(from: Vector, toward: readonly [number, number], count: number, look?: GlowElement, slow = 1): void {
+   *  motes of `look` at its burst's speeds and lives, `slow` of their speed and `thin` of their thickness. */
+  burst(from: Vector, toward: readonly [number, number], count: number, look?: GlowElement, slow = 1, thin = 1): void {
     const { speed: speeds, life: lives } = look ? GLOW_BURSTS[look] : { speed: SPEED, life: LIFE };
     for (let spark = 0; spark < count; spark++) {
       const between = (range: readonly [number, number]) => range[0] + (range[1] - range[0]) * this.random();
@@ -55,7 +58,8 @@ export class Sparks {
         (way[2] / length) * speed,
       ];
       const spark: Flying = { at: [from[0], from[1], from[2]], velocity, age: 0, life: between(lives) };
-      this.flying.push(look ? { ...spark, look } : spark);
+      const drawn = thin === 1 ? spark : { ...spark, thin };
+      this.flying.push(look ? { ...drawn, look } : drawn);
     }
   }
 

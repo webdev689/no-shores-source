@@ -574,7 +574,8 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
 - **The hidden vault's walls** (`breakables.rs`): solids of the room's ground after the Forge's boxes, so a body, a
   shot and a look stop at them, and the navmesh is baked with them standing. Any player's hit breaks one: a swing
   whose stroke reaches its face nearest them, a shot stopping within 0.15 m of it, and each Art that strikes (an orb
-  or a bolt that touches it, spent on it; Arc Lash's cone, the Dawnflare's path and Dusk Daggers' ring that reach it);
+  that touches it, spent on it; Arc Lash's cone, a crack of the Shadow Lashes, the Dawnflare's path and Dusk Daggers'
+  ring that reach it);
   a foe's blow never does. One broken drops out of the ground, every player is told (`Broke`), and the snapshot
   carries what is broken, a bit each (`broken`). They stand again as the chests are drawn again, never at an Abyss
   wipe, a wall waiting while a living player stands in its box or in the vault. Opening the vault's chest pays the

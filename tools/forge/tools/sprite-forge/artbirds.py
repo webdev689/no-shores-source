@@ -1,6 +1,6 @@
-"""The Arts' birds: Divine's Dawnflare, a bird of fire, and Shadow's Duskraven, a raven, each in its four wing beats
-(up, half down, down, half up), seen a little from above in the forge's five views as its figures are: facing the
-eye, then turned to the eye's left an eighth at a time to its back (the other three are these mirrored).
+"""The Arts' bird: Divine's Dawnflare, a bird of fire, in its four wing beats (up, half down, down, half up), seen a
+little from above in the forge's five views as its figures are: facing the eye, then turned to the eye's left an eighth
+at a time to its back (the other three are these mirrored).
 
     python -I tools/sprite-forge/artbirds.py --out public/art/arts/birds
 
@@ -18,9 +18,9 @@ from mathutils import Vector
 
 # Each bird's frame in figure pixels, as the game draws it, and the metres of the bird's own measure it spans: wide
 # and tall enough for its tail, its spread wings and its raised ones in every view, at the same pixels a unit.
-# Each as long side on as the spell's own bird was drawn: the phoenix 78 pixels, the raven 23.
-BIRDS = {'fire': (110, 110), 'raven': (40, 40)}
-SPANS = {'fire': 8.35, 'raven': 7.13}
+# As long side on as the spell's own bird was drawn: 78 pixels.
+BIRDS = {'fire': (110, 110)}
+SPANS = {'fire': 8.35}
 # The bird turned in each of the forge's views (its head on +X): facing the eye, then to the eye's left to its back,
 # as forge.py's VIEW_YAW turns a figure.
 VIEW_YAW = [-90.0, -135.0, -180.0, -225.0, -270.0]
@@ -142,26 +142,20 @@ SHAPES = {
     'fire': {'body': (1.25, 0.5, 0.5), 'head': (1.35, 0.0, 0.42, 0.4), 'beak': ((1.7, 0, 0.36), (2.15, 0, 0.22), 0.11),
              'shoulder': (0.25, 0.0, 0.3), 'span': 3.4, 'chord': 1.3, 'sweep': 34, 'coverts': 6, 'covert': 0.8,
              'primaries': 7, 'primary': 2.0, 'curl': 0.35, 'tail': 6, 'tail_length': 3.4, 'tail_curl': 0.9, 'crest': 3},
-    # a raven: a heavy beak and a shaggy throat, fingered wings, a wedge of a tail
-    'raven': {'body': (1.2, 0.55, 0.52), 'head': (1.3, 0.0, 0.3, 0.42), 'beak': ((1.65, 0, 0.3), (2.35, 0, 0.12), 0.17),
-              'shoulder': (0.2, 0.0, 0.28), 'span': 3.2, 'chord': 1.2, 'sweep': 26, 'coverts': 6, 'covert': 0.9,
-              'primaries': 6, 'primary': 1.8, 'curl': 0.12, 'tail': 7, 'tail_length': 1.6, 'tail_curl': 0.05,
-              'crest': 0},
 }
 
 
 def build(bird, beat, fold, twist, yaw):
     """The bird posed at its beat, turned `yaw` degrees about its middle."""
     s = SHAPES[bird]
-    fire = bird == 'fire'
-    # Fire is lit from within, hottest at its heart; the raven is of Cosmic light, its eye the brightest of it.
+    # Fire is lit from within, hottest at its heart.
     mats = {
-        'body': material('body', 0.85 if fire else 0.62, glow=0.28 if fire else 0.12),
-        'head': material('head', 0.85 if fire else 0.64, glow=0.22 if fire else 0.12),
-        'coverts': material('coverts', 0.7 if fire else 0.58, glow=0.08 if fire else 0.05),
-        'primaries': material('primaries', 0.48 if fire else 0.42),
-        'tail': material('tail', 0.62 if fire else 0.45, glow=0.05 if fire else 0.0),
-        'beak': material('beak', 0.85 if fire else 0.3),
+        'body': material('body', 0.85, glow=0.28),
+        'head': material('head', 0.85, glow=0.22),
+        'coverts': material('coverts', 0.7, glow=0.08),
+        'primaries': material('primaries', 0.48),
+        'tail': material('tail', 0.62, glow=0.05),
+        'beak': material('beak', 0.85),
         'eye': material('eye', 1.0, glow=4.0),
     }
     blob('body', (0, 0, 0), s['body'], mats['body'])
@@ -171,10 +165,6 @@ def build(bird, beat, fold, twist, yaw):
     cone('beak', root, tip, radius, mats['beak'])
     for side in (-1, 1):   # an eye each side, so it shows in each side view
         blob(f'eye{side}', (hx + hr * 0.45, side * hr * 0.7, hz + hr * 0.25), (0.07, 0.04, 0.07), mats['eye'])
-    if not fire:   # a raven's shaggy throat
-        for k in range(4):
-            feather(f'hackle{k}', (hx - 0.1, 0, hz - 0.15 - k * 0.06), (hx - 0.45, 0, hz - 0.55 - k * 0.08), 0.25,
-                    mats['head'], normal=(0, 1, 0))
     for k in range(s['crest']):   # flames off the crown
         feather(f'crest{k}', (hx - 0.1, 0, hz + 0.2), (hx - 0.9 - k * 0.3, 0, hz + 0.8 + k * 0.25), 0.3, mats['head'],
                 normal=(0, 1, 0), bend=-0.3)
@@ -182,8 +172,8 @@ def build(bird, beat, fold, twist, yaw):
         t = k / max(1, s['tail'] - 1) - 0.5
         length = s['tail_length'] * (1.0 - 0.25 * abs(t) * 2)
         # the tail's fan stands in the side's plane, each plume's end curling up
-        feather(f'tail{k}', (-1.0, 0.0, t * 0.3), (-1.0 - length, 0.0, t * 1.6 * (1 if fire else 0.5)),
-                0.55 if fire else 0.5, mats['tail'], normal=(0, 1, 0), bend=-s['tail_curl'] * (1 + abs(t)))
+        feather(f'tail{k}', (-1.0, 0.0, t * 0.3), (-1.0 - length, 0.0, t * 1.6), 0.55, mats['tail'], normal=(0, 1, 0),
+                bend=-s['tail_curl'] * (1 + abs(t)))
     for side in 'LR':
         wing(side, beat, fold, twist, s, mats)
     root = bpy.data.objects.new('root', None)
@@ -253,7 +243,7 @@ def save(pixels, path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--out', required=True)
-    parser.add_argument('--birds', default='fire,raven')
+    parser.add_argument('--birds', default='fire')
     args = parser.parse_args()
     os.makedirs(args.out, exist_ok=True)
     for bird in args.birds.split(','):

@@ -53,3 +53,45 @@ test("the player's own hit foreseen holds as it lands, and the room's word on it
   feel.frame([], null, 1, 0.02, new Set());
   assert.ok(feel.shownSeconds(7, 0.02) > 0, "the room's word holds it no more");
 });
+
+test('a crack of the Shadow Lashes draws no weapon’s arc: the lash is its own', () => {
+  const asked: boolean[] = [];
+  const rules = {
+    strokeReach: (_arms: number, _stroke: number, player: boolean) => (asked.push(player), 2),
+    strokeArc: () => 0.5,
+  } as unknown as CombatRules;
+  const feel = new AttackFeel(rules, 1 / 60);
+  const drawn = new Map([[1, { feet: [0, 0, 0] as const, anim: 'cast', flip: false }]]);
+  const statuses = { crit: 0, expose: 0, charge: 0, haste: 0, linked: 0, veiled: 0, tempest: 0, lashes: 300 };
+  const lashing = { ...swinging, statuses: { ...statuses, chargeImmune: 0 } };
+  feel.arcsMesh(
+    0,
+    [{ id: 1, player: true, view: lashing, right: 'sword_iron', left: null }],
+    drawn,
+    [0, 0, 1.6],
+    false,
+  );
+  assert.deepEqual(asked, [], 'no arc asked for');
+});
+
+test('a crack begun under the Lashes draws no weapon’s arc to its end, though they go before it lands', () => {
+  const asked: boolean[] = [];
+  const rules = {
+    strokeReach: (_arms: number, _stroke: number, player: boolean) => (asked.push(player), 2),
+    strokeArc: () => 0.5,
+  } as unknown as CombatRules;
+  const feel = new AttackFeel(rules, 1 / 60);
+  const drawn = new Map([[1, { feet: [0, 0, 0] as const, anim: 'cast', flip: false }]]);
+  const crack = { kind: 'attack', stroke: 1, elapsed: 4, strike: 9, end: 24, swing: 'plain', leftHand: false } as const;
+  const after = { ...swinging, action: crack };
+  feel.arcsMesh(0, [{ id: 1, player: true, view: after, right: 'sword_iron', left: null }], drawn, [0, 0, 1.6], false);
+  assert.deepEqual(asked, [], 'no arc asked for');
+  feel.arcsMesh(
+    0,
+    [{ id: 1, player: true, view: swinging, right: 'sword_iron', left: null }],
+    drawn,
+    [0, 0, 1.6],
+    false,
+  );
+  assert.deepEqual(asked, [true], "a weapon's own swing has its arc");
+});

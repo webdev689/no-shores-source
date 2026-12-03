@@ -18,7 +18,7 @@ pub enum BlowKind {
     Swing(Stroke),
     Telegraph(Shape),
     Shot(Ranged),
-    /// A player's spell, by its number among the Arts' (1 Tempest to 9 Vanish, 10 a Duskraven's bolt): never parried or
+    /// A player's spell, by its number among the Arts' (1 Tempest to 9 Vanish, 10 a Tempest's orb): never parried or
     /// guarded.
     Spell(u8),
 }

@@ -12,15 +12,21 @@ export type Snapshot = Extract<FromRoomMessage, { kind: 'snapshot' }>;
 /** The player's own gear, as a link hands it on whenever it changes. */
 export type GearMessage = Extract<FromRoomMessage, { kind: 'gear' }>;
 
-/** Keeps on a link the player's trim, arms and Arts from the room's word on their gear: a word without one keeps the
- *  last. */
+/** Keeps on a link the player's trim, arms, Arts and the Arts' levels from the room's word on their gear: a word
+ *  without one keeps the last. */
 export function keepGear(
-  link: { trim: readonly number[] | null; arms: readonly number[] | null; arts: ArtState | null },
+  link: {
+    trim: readonly number[] | null;
+    arms: readonly number[] | null;
+    arts: ArtState | null;
+    artLevels: readonly number[] | null;
+  },
   gear: GearMessage,
 ): void {
   if (gear.trim) link.trim = gear.trim;
   if (gear.arms) link.arms = gear.arms;
   if (gear.arts) link.arts = gear.arts;
+  if (gear.standing) link.artLevels = gear.standing.artLevels;
 }
 type Welcome = Extract<FromRoomMessage, { kind: 'joined' }>;
 
@@ -50,6 +56,8 @@ export interface RoomLink {
   readonly arms?: readonly number[] | null;
   /** The player's Arts, from the room's last word on their gear; none until it sends it. */
   readonly arts?: ArtState | null;
+  /** Each Art's level, by its place in content/arts/arts.json, from the room's last word on their standing. */
+  readonly artLevels?: readonly number[] | null;
   /** Why the room's gate shut to the player, in its words; null while it is open, and always for a room alone. */
   readonly shut?: string | null;
   /** How many inputs before each go with it, on a link that may lose one; none on a WebSocket, which loses none. */
@@ -168,6 +176,7 @@ export class RoomConnection implements RoomLink {
   trim: readonly number[] | null = null;
   arms: readonly number[] | null = null;
   arts: ArtState | null = null;
+  artLevels: readonly number[] | null = null;
   private tries = 0;
   /** When the room welcomed the player on the socket open now, by the page's clock; null for a try not welcomed. */
   private welcomedAt: number | null = Date.now();

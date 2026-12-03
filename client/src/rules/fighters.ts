@@ -75,8 +75,9 @@ export interface FighterView {
   readonly meter?: number;
 }
 
-/** The statuses, in the combat crate's order (crates/combat/src/status.rs). */
-export const STATUSES = ['crit', 'expose', 'charge', 'haste', 'linked', 'veiled'] as const;
+/** The statuses, in the combat crate's order (crates/combat/src/status.rs): the verbs, the buffs, and the two an
+ *  Anima holds its caster in, aloft in a Tempest and the Shadow Lashes in hand. */
+export const STATUSES = ['crit', 'expose', 'charge', 'haste', 'linked', 'veiled', 'tempest', 'lashes'] as const;
 export type StatusName = (typeof STATUSES)[number];
 /** The ticks each status has left (0 for none), and the ticks left of the immunity a Charge leaves after it. */
 export type Statuses = Readonly<Record<StatusName, number>> & { readonly chargeImmune: number };
@@ -249,6 +250,13 @@ export function statusesOf(fighter: ArrayLike<number>): Statuses {
   const ticks = (index: number) => fighter[STATUSES_AT + index] ?? 0;
   const held = Object.fromEntries(STATUSES.map((name, index) => [name, ticks(index)])) as Record<StatusName, number>;
   return { ...held, chargeImmune: ticks(STATUSES.length) };
+}
+
+/** A copy of a fighter's whole numbers holding the status `name` for `ticks`. */
+export function withStatus(fighter: Float64Array, name: StatusName, ticks: number): Float64Array {
+  const held = fighter.slice();
+  held[STATUSES_AT + STATUSES.indexOf(name)] = ticks;
+  return held;
 }
 
 /** The shots a fighter's whole numbers (or a snapshot's) say its Ranged weapon has left; null for none counted. */

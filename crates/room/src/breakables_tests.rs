@@ -184,11 +184,24 @@ fn no_foe_waits_in_the_hidden_vault_and_no_path_runs_into_it() {
     }
 }
 
+/// The player's swing held through one lash's crack, an input a tick, looking north.
+fn crack_once(room: &mut Room, player: crate::PlayerId) {
+    let combat = combat::CombatInput { attack: Some(combat::Stroke::Down), ..combat::CombatInput::default() };
+    let after = room.player(player).expect("in").received;
+    for sequence in after + 1..=after + combat::anima::LASH_TICKS.0 + 2 {
+        let controls = movement::Controls { yaw: 0.0, ..movement::Controls::default() };
+        let intent = combat::Intent { controls, combat };
+        room.input(player, crate::Input { sequence, intent, seen: room.clock(), ..crate::Input::default() })
+            .expect("taken");
+        room.tick();
+    }
+}
+
 #[test]
 fn every_art_that_strikes_breaks_what_it_reaches_and_one_that_heals_does_not() {
-    use crate::arts::arts_tests::{cast, room_with_player, stand_foe, wearing};
-    // Each spell by its Art, its number, its aim, and whether it breaks the box; a raven's bolt flies at a foe past
-    // it, and Dusk Daggers whirl where they are aimed.
+    use crate::arts::arts_tests::{cast, room_with_player, wearing};
+    // Each spell by its Art, its number, its aim, and whether it breaks the box; the Shadow Lashes crack once at it,
+    // and Dusk Daggers whirl where they are aimed.
     let spells = [
         (1, 1, None, true),
         (1, 3, None, true),
@@ -208,11 +221,11 @@ fn every_art_that_strikes_breaks_what_it_reaches_and_one_that_heals_does_not() {
             standing: true,
             waits: false,
         });
-        if spell == 7 {
-            stand_foe(&mut room, 0.0, -6.0, 1.0e6);
-        }
         wearing(&mut room, player, art, &[]);
         cast(&mut room, player, spell, aim, 240);
+        if spell == 7 {
+            crack_once(&mut room, player);
+        }
         assert_eq!(!room.finds.breakables.list[0].standing, breaks, "spell {spell}");
     }
 }

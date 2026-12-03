@@ -35,7 +35,7 @@ export const earnedOf = (state: ArtState | null | undefined, art: number): numbe
   state?.earned?.[art - 1] ?? ALL_EARNED;
 
 /** The spells, by the number a cast and a spell's kind carry: each its Art's number less one, times three, plus its
- *  ability (0 the Anima, 1 and 2 the Tenets), plus one; and a Duskraven's bolt. */
+ *  ability (0 the Anima, 1 and 2 the Tenets), plus one; and a Tempest's orb and a lash's crack. */
 export const SPELLS = {
   tempest: 1,
   quicken: 2,
@@ -43,10 +43,11 @@ export const SPELLS = {
   sunwell: 4,
   mend: 5,
   dawnflare: 6,
-  duskraven: 7,
+  shadowLashes: 7,
   duskDaggers: 8,
   vanish: 9,
-  bolt: 10,
+  orb: 10,
+  crack: 11,
 } as const;
 
 /** The number of an Art's ability (0 the Anima, 1 and 2 the Tenets). */
@@ -59,9 +60,9 @@ export interface CastAsk {
 }
 
 /** A spell every player sees, as a snapshot carries it (crates/room/src/spells.rs): its number in the room, its kind
- *  (`SPELLS`), its caster and Art, where it is, where it heads (a Dawnflare's end, Arc Lash's reach ahead), the foe it
- *  seeks, the ticks it has lasted of its life, and how far it reaches (a ring's or a well's radius, a cone's
- *  length). */
+ *  (`SPELLS`), its caster and Art, where it is, where it heads (a Dawnflare's end, Arc Lash's or a crack's reach
+ *  ahead, an orb's place a second on at its speed), the foe it seeks or the struck foe nearest a crack's aim, the ticks
+ *  it has lasted of its life, and how far it reaches (a ring's or a well's radius, a cone's or a crack's length). */
 export interface SeenSpell {
   readonly id: number;
   readonly kind: number;

@@ -4,19 +4,17 @@
 use crate::arts::arts_tests::{cast, room_with_player, stand_foe, wearing};
 use crate::asks::{Asked, Grant};
 use crate::power::PLAYER_HARM;
-use crate::{BOLT, FighterId, PlayerId, Room, SpellSeen};
+use crate::{FighterId, PlayerId, Room, SpellSeen};
 use combat::Status;
 use combat::status::charge_ticks;
 use gear::arts::arts;
 
 /// The spells by their numbers.
-const TEMPEST: u8 = 1;
 const QUICKEN: u8 = 2;
 const ARC_LASH: u8 = 3;
 const SUNWELL: u8 = 4;
 const MEND: u8 = 5;
 const DAWNFLARE: u8 = 6;
-const DUSKRAVEN: u8 = 7;
 const DUSK_DAGGERS: u8 = 8;
 const VANISH: u8 = 9;
 
@@ -39,30 +37,6 @@ fn other_at(room: &mut Room, x: f64, y: f64) -> PlayerId {
     fighter.body = movement::standing(x, y);
     room.set_fighter(other, fighter);
     other
-}
-
-#[test]
-fn tempest_sends_six_orbs_over_a_second_eight_with_pursuit_each_seeking_a_foe_for_its_damage() {
-    let (mut room, player) = room_with_player();
-    wearing(&mut room, player, 1, &[]);
-    let foe = stand_foe(&mut room, 0.0, -10.0, 1000.0);
-    cast(&mut room, player, TEMPEST, None, 0);
-    assert_eq!(seen(&room, TEMPEST).len(), 1, "the first leaves at once, the rest in turn");
-    for _ in 0..60 {
-        room.tick();
-    }
-    let def = &arts().art(1).expect("Storm").anima;
-    let orbs = seen(&room, TEMPEST);
-    assert!(orbs.iter().all(|orb| orb.seeks == Some(foe) && orb.life == combat::ticks(def.life_s)));
-    for _ in 0..240 {
-        room.tick();
-    }
-    let lost = 1000.0 - health(&room, foe);
-    assert!((lost - 6.0 * def.damage * PLAYER_HARM).abs() < 1e-6, "all six struck: {lost}");
-    let (mut room, player) = room_with_player();
-    wearing(&mut room, player, 1, &[0]);
-    cast(&mut room, player, TEMPEST, None, 60);
-    assert_eq!(seen(&room, TEMPEST).len(), 8, "Pursuit sends two more");
 }
 
 #[test]
@@ -194,43 +168,6 @@ fn the_dawnflare_flies_its_line_burning_each_foe_near_it_once_and_back_with_wing
 }
 
 #[test]
-fn the_duskraven_bolts_the_nearest_foe_exposing_it_and_healing_its_caster_half_all_with_hunger() {
-    for (fragments, share) in [(&[][..], 0.5), (&[0][..], 1.0)] {
-        let (mut room, player) = room_with_player();
-        wearing(&mut room, player, 3, fragments);
-        let mut hurt = *room.fighter(player).expect("in");
-        hurt.health = 50.0;
-        room.set_fighter(player, hurt);
-        let (near, far) = (stand_foe(&mut room, 0.0, -15.0, 1000.0), stand_foe(&mut room, 0.0, -30.0, 1000.0));
-        cast(&mut room, player, DUSKRAVEN, None, 0);
-        assert_eq!(seen(&room, BOLT).first().and_then(|bolt| bolt.seeks), Some(near), "the nearest within 22 m");
-        for _ in 0..40 {
-            room.tick();
-        }
-        let damage = arts().art(3).expect("Shadow").anima.damage;
-        assert!((1000.0 - health(&room, near) - damage * PLAYER_HARM).abs() < 1e-6, "its damage, a player's");
-        assert!(has(&room, near, Status::Expose) > 0);
-        assert!((health(&room, player) - (50.0 + damage * PLAYER_HARM * share)).abs() < 1e-6, "healed {share} of it");
-        assert_eq!(health(&room, far), 1000.0);
-        assert_eq!(seen(&room, DUSKRAVEN).first().map(|raven| raven.life), Some(720));
-    }
-}
-
-#[test]
-fn dread_keeps_the_duskraven_two_seconds_longer_for_a_cosmic_kill_on_an_exposed_foe() {
-    let (mut room, player) = room_with_player();
-    wearing(&mut room, player, 3, &[4]);
-    let foe = stand_foe(&mut room, 0.0, -10.0, 7.0);
-    cast(&mut room, player, DUSKRAVEN, None, 0);
-    room.give(foe, Status::Expose, None, None);
-    for _ in 0..40 {
-        room.tick();
-    }
-    assert!(room.fighter(foe).expect("lying there").dead());
-    assert_eq!(seen(&room, DUSKRAVEN).first().map(|raven| raven.life), Some(840));
-}
-
-#[test]
 fn dusk_daggers_whirl_where_aimed_within_sixteen_metres_striking_and_exposing_every_half_second() {
     let (mut room, player) = room_with_player();
     wearing(&mut room, player, 3, &[]);
@@ -323,13 +260,14 @@ fn casting_any_spell_but_vanish_ends_the_veil_and_a_spell_already_out_does_not()
     let (mut room, player) = room_with_player();
     wearing(&mut room, player, 3, &[]);
     let foe = stand_foe(&mut room, 0.0, -10.0, 1000.0);
-    cast(&mut room, player, DUSKRAVEN, None, 0);
+    cast(&mut room, player, DUSK_DAGGERS, Some([0.0, -10.0, 0.0]), 0);
     room.give(player, Status::Veiled, None, Some(player));
     for _ in 0..60 {
         room.tick();
     }
-    assert!(health(&room, foe) < 1000.0, "the raven's bolts strike");
+    assert!(health(&room, foe) < 1000.0, "the daggers strike");
     assert!(has(&room, player, Status::Veiled) > 0, "and leave the veil");
+    room.ready_arts(player);
     cast(&mut room, player, DUSK_DAGGERS, Some([0.0, -10.0, 0.0]), 0);
     assert!(has(&room, player, Status::Veiled) <= 1, "casting is attacking: the veil ends at its release");
     room.tick();

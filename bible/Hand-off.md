@@ -19,8 +19,6 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - Draft #114 The gear message carries the pledge once
 - Draft #335 World 2.0 grows every town with its own buildings, and Daggerfall's town blocks go
 - Draft #345 Reddit setup: AutoModerator's rules are written one at a time when Reddit refuses the page
-- Draft #348 The three Animas roam with their casters: Tempest hovers and aims, the Sunwell walks, the Shadow Lashes
-  crack
 - #351 Record the owner's weapon stat tiers and their 72 picks
 - #353 The patrol zone draws whole as you arrive and the Saltgrass Downs gets its design pass toward Destiny 2's EDZ
 - #357 Leaving any screen takes the mouse back: no pointer is left on the screen
@@ -71,6 +69,10 @@ Sessions test offline and picture headless. Headless Chromium can lose the game'
 the cores, and SwiftShader is too slow to show the world, so these wait on a real GPU, an ear or a hand. Nothing is
 yet played by hand or with other players in a deployed room.
 
+- **The roaming Animas** (#348): pictured headless on the Test Ground with the forge's published moves, in third and
+  first person (91 pictures over the AAA pass; eight pairs on its before-and-after page). Left for a real GPU, an ear
+  and a hand: the five sounds the owner picked heard in play, the player's own orbs and crack on a 100 to 150 ms link,
+  the hover over stairs and slopes, and the glows' light.
 - **The mouse after a screen (#357)**: played by hand in a real browser and the desktop app, each screen left (a window
   or the chat shut, the held map and the dungeon's lowered, a respawn, an arrival) with the mouse looking round at once;
   a lock the browser refuses (a window shut with Escape a while after a press, a first arrival) hiding the pointer,
@@ -306,6 +308,10 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **Left by #348**: the Test Ground works out every player's drawn hands each frame (`figureShown`), where the game
+  does only for a player an Anima holds; a Dusk Daggers hit and a crack on the same foe in the same tick cannot be told
+  apart on the page (the room's hit event marks no crack); `client/src/combat/fighting.ts` is at 586 lines, to split
+  before it grows.
 - **Left by the phone build (#349)**, each in its workers' reports and the pull request: upright the held map's
   gauntlets are narrowed and cut by the view's edges (the sheet's torn sides now whole), and sideways the stick's
   waiting ring stands over the left gauntlet's arm; a lesson tracker cut short sideways has no bottom edge; a story
