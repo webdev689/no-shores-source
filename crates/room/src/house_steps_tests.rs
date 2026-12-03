@@ -81,7 +81,11 @@ fn a_foe_counts_for_the_arts_step_only_when_the_players_own_art_spell_fells_it()
     assert_eq!(counted(&room, defs, player), 1, "the Atheric chain and a sword count for nothing");
     let helper = joined(&mut room, &on_it(defs), [0.0, 1.0]);
     felled_after(&mut room, player, BlowKind::Spell(1), Some(helper));
-    assert_eq!([player, helper].map(|it| counted(&room, defs, it)), [2, 0], "the caster's alone, not the sword's beside");
+    assert_eq!(
+        [player, helper].map(|it| counted(&room, defs, it)),
+        [2, 0],
+        "the caster's alone, not the sword's beside"
+    );
     felled_after(&mut room, helper, BlowKind::Swing(combat::arms::Stroke::Down), Some(player));
     assert_eq!([player, helper].map(|it| counted(&room, defs, it)), [2, 0], "nor a sword's beside the caster");
 }
@@ -105,7 +109,9 @@ fn a_dungeon_from_the_region_panel_counts_as_finished_for_every_player_in_it_as_
     let mut patrol = Room::dungeon("saltgrass-downs", 0, Some((10, 14))).expect("a patrol's dungeon");
     let (mut region, mut sea) = (opened(), opened());
     assert!(region.begun_from_region(), "a run");
-    for (room, counts, what) in [(&mut region, 1, "the region's"), (&mut patrol, 0, "a patrol's"), (&mut sea, 0, "an isle's")] {
+    for (room, counts, what) in
+        [(&mut region, 1, "the region's"), (&mut patrol, 0, "a patrol's"), (&mut sea, 0, "an isle's")]
+    {
         room.set_quest_defs(defs);
         let players = [joined(room, &on_it(defs), [0.0, 0.0]), joined(room, &on_it(defs), [0.0, 0.0])];
         room.tick();
