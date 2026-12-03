@@ -13,6 +13,7 @@ code:
   - tools/islands/kits/trees.py#broadleaf
   - tools/islands/kits/wreck.py#hull
   - tools/islands/kits/passage.py
+  - tools/islands/kits/wilds.py
   - content/islands/kits.json
   - .github/workflows/island-modules.yml
 ---
@@ -24,8 +25,8 @@ Blender by code, checked, packed and published as the dungeon's modules are.
 ## The contract
 
 `kits.json` holds the parts every piece wears, the kits (four biome kits, temperate, arid, tropical and frozen, which
-hold the same pieces, the common kit every climate shares, and the passages' kit) and each module's role, size and
-solids.
+hold the same pieces, the common kit every climate shares, the passages' kit, and the wilds' kit) and each module's
+role, size and solids.
 `catalog.py` reads it once for every other file.
 
 A module stands in its own frame: x east, y south, z up, metres; its origin the middle of its base, its front facing
@@ -46,7 +47,10 @@ open. They are the dungeon's passage pieces, made from the same faces (`tools/du
 [[Dungeon Modules]]), each role in an island part: the lamp's glass the `ember` the game lights, the chalk on the way
 in `snow`'s white, roots `bark`. Their names sort before `temperate` and `tropical`, whose modules' numbers so come
 after theirs: an island dressed from those kits is pinned by those numbers. No climate gives the grey-green stone its
-colour: it wears the climate's `stone`.
+colour: it wears the climate's `stone`. The wilds' kit (`kits/wilds.py`) holds the set pieces Explore's forest stands
+by hand ([[Explore's Forest]]): a ruined village's long house, cottage and barn of stone and timber, its well and its
+chapel, and a cave's mouth, a stretch of its tunnel and its chamber, each a landmark but the well, a ruin. Its names
+sort after every other kit's, so no module's number moved when it came.
 
 The build refuses a missing or extra module and checks each against `envelope.py`: within its envelope (2 cm
 tolerance), its mesh spanning at least 70% of its size across x and along y and 80% of its height, every part one of

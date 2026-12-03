@@ -190,6 +190,82 @@
         }
       ],
       "out": "target/forest/depth-5-above.png"
+    },
+    {
+      "module": "/src/game/explore/forestShots.ts",
+      "build": "forestShot",
+      "call": true,
+      "args": [
+        {
+          "week": 2900,
+          "depth": 6
+        }
+      ],
+      "out": "target/forest/depth-6-arrive.png"
+    },
+    {
+      "module": "/src/game/explore/forestShots.ts",
+      "build": "forestShot",
+      "call": true,
+      "args": [
+        {
+          "week": 2900,
+          "depth": 6,
+          "along": 0.5
+        }
+      ],
+      "out": "target/forest/depth-6-along.png"
+    },
+    {
+      "module": "/src/game/explore/forestShots.ts",
+      "build": "forestShot",
+      "call": true,
+      "args": [
+        {
+          "week": 2900,
+          "depth": 6,
+          "above": true
+        }
+      ],
+      "out": "target/forest/depth-6-above.png"
+    },
+    {
+      "module": "/src/game/explore/forestShots.ts",
+      "build": "forestShot",
+      "call": true,
+      "args": [
+        {
+          "week": 2900,
+          "depth": 7
+        }
+      ],
+      "out": "target/forest/depth-7-arrive.png"
+    },
+    {
+      "module": "/src/game/explore/forestShots.ts",
+      "build": "forestShot",
+      "call": true,
+      "args": [
+        {
+          "week": 2900,
+          "depth": 7,
+          "along": 0.5
+        }
+      ],
+      "out": "target/forest/depth-7-along.png"
+    },
+    {
+      "module": "/src/game/explore/forestShots.ts",
+      "build": "forestShot",
+      "call": true,
+      "args": [
+        {
+          "week": 2900,
+          "depth": 7,
+          "above": true
+        }
+      ],
+      "out": "target/forest/depth-7-above.png"
     }
   ]
 }

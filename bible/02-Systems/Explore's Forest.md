@@ -7,6 +7,8 @@ code:
   - crates/wilds/src/shape.rs#floor
   - crates/wilds/src/tract.rs#lay
   - crates/wilds/src/dress.rs#dress
+  - crates/wilds/src/dress.rs#cave_pieces
+  - tools/islands/kits/wilds.py
   - crates/wilds/src/venture.rs#stop
   - crates/room-wasm/src/forest_door.rs#forest_tract_json
   - client/src/rules/forestRules.ts#startForestDoors
@@ -29,14 +31,21 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
   way in to its way on, each turn with the height the ground stands at there, how far either side of the trail is kept
   clear, its floors (the open ground off the trail, each a capsule), the heights the floor rises to off the trail, how
   high its banks rise, its cliffs (stretches of the trail, a share of its length, and the side), its stacks, outcrops
-  and elder trees, and how thick its trees, ferns and the great trees on its floor stand.
-- **The Beacon Shore's five.** A stand of great trees, 320 m of trail climbing 6 m over broad floors, its banks 16 to
+  and elder trees, how thick its trees, ferns and the great trees on its floor stand, its set pieces (a module of the
+  islands' wilds kit by name, where it stands and the way its front faces), and its caves (a stretch of the trail and
+  the shares along it where the cave opens into a chamber).
+- **The Beacon Shore's seven.** A stand of great trees, 320 m of trail climbing 6 m over broad floors, its banks 16 to
   26 m; a gorge, 330 m between cliffs on both sides nearly all its length, its walls 26 to 36 m; a ridge path, 410 m
   rising 13 m and falling to 5 m, a cliff along one side; a glade, a round clearing 100 m across with an elder tree and
-  a rock stack in it; and a climb, 540 m of switchbacks rising 19 m. Each has four names.
+  a rock stack in it; a climb, 540 m of switchbacks rising 19 m; a ruined village, after The Witcher 3's, its lane
+  280 m through a clearing 64 m across between twelve ruins (five cottages, four long houses, two barns, the chapel
+  with the well before it) and two elder trees; and a cave, after Skyrim's, 355 m from a dell through a rock face into
+  a tunnel 50 m long, a chamber 24 m across, 50 m more of tunnel and out through a face into a second dell, its walls
+  22 to 30 m. Each has four names.
 - **Laid each week.** A tract is laid whole from its kind and a seed (`Tract::lay`): mirrored north to south or not;
   the trail's inner turns swayed up to 3 m across its way and raised or lowered up to 0.8 m; its floors widened or
-  narrowed by up to 8 in a hundred; its rises shifted up to 1.5 m. The floor's height is eased between the heights
+  narrowed by up to 8 in a hundred; its rises shifted up to 1.5 m; its set pieces shifted up to 1 m and turned up to
+  5 degrees. The floor's height is eased between the heights
   written along the trail and its rises, rolling up to 1.2 m away from the trail. Past the floor's edge the bank rises
   to its height, drawn from the tract's range and swinging by up to three tenths round the tract, in 12 m, rough on its
   face, and the ground ends 2 m past its top, so a body that scrambles up is held there, inside the tract, as in a
@@ -48,7 +57,12 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
   the tract says), the banks and the woods past them; ordinary trees, 1.1 to 1.8 times over, between their crowns;
   ferns off the trail, and grass along its edges. The cliffs, rocks and trees it places stand 9 m clear of its doors and
   where a body arrives, and nothing with a solid stands within the trail's clear breadth; the page grows each tree as
-  its climate's kind (on Saltmere, oaks and pines, [[Nature]]).
+  its climate's kind (on Saltmere, oaks and pines, [[Nature]]). Its set pieces stand on the lowest of the floor under
+  them. A cave's mouths stand at either end of its stretch facing out, its chambers where written, their floor open
+  11.5 m round, and the tunnel's stretches between, overlapping, at most 5 m apart along the trail and each turned to
+  it, so the tunnel winds as the trail does (`cave_pieces`). Nothing else stands in a set piece's or a cave piece's
+  footprint, but a tree stands up to 2 m inside a cave piece's sides, its trunk through the rock's flank and its crown
+  over it, as on the banks; no fern or grass grows under a cave's roof.
 - **Its doors.** Its way in stands at the trail's first turn and its way on at its last, each facing into the tract;
   a body arrives 6 m along the trail from its way in, facing along it.
 - **A trip.** A week's forest of a region (`Venture`) stands a tract at every depth from 1, the first past the gate,
@@ -67,6 +81,11 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
   Pathway Gate and the ride"; where it should is an open question), and no room stands a tract, nor the fade between
   blocks with the block's name and how deep the player has travelled, nor the way back by the way in to the block before
   or to Underbough. What a player finds in the blocks is still to be talked through (Open Questions, "Explore").
+- The wilds kit's pieces are not yet published: a page draws a village with no ruins and a cave with no rock, and
+  their pictures are drawn from packs built here (`forestShot`'s `packs`). The cave has no underground stream, and from
+  over it its tunnel shows as a ridge of rock between its banks, since the ground cannot run over it.
+- A set piece stands on the floor as it rolls, not levelled under it: its stone footing hides up to 0.6 m. A body
+  walks into a house by its door, and finds nothing there.
 - The trail is not drawn worn into the ground; logs and other floor pieces stand nowhere, the kit's driftwood having no
   solid; the free models the owner may pick for its rocks, cliffs, floor pieces and set pieces are not yet chosen
   ([[Explore's Forest May Wear Free CC0 and CC-BY Models, Each the Owner's Pick, Credited]]).

@@ -159,3 +159,68 @@ fn every_tract_stands_clear_of_the_shore() {
         assert!(lowest >= SHORE_M, "{}: its ground falls to {lowest:.1} m over the sea", tract.key);
     }
 }
+
+#[test]
+fn every_set_piece_stands_where_its_kind_writes_it() {
+    let forest = the_forest();
+    let book = isle::catalog::catalog();
+    for tract in laid() {
+        let kind = forest.tracts.iter().find(|kind| kind.key == tract.key).expect("its kind");
+        for piece in &kind.pieces {
+            let module = book.number(&piece.module).expect("its module");
+            let near = |placement: &isle::Placement| {
+                placement.module == module
+                    && libm::hypot(placement.at[0] - piece.at[0], placement.at[1].abs() - piece.at[1].abs()) <= 1.5
+            };
+            assert!(tract.placements.iter().any(near), "{}: its {} at {:?}", tract.key, piece.module, piece.at);
+        }
+    }
+}
+
+#[test]
+fn a_caves_rock_roofs_the_trail_its_whole_length() {
+    let forest = the_forest();
+    let book = isle::catalog::catalog();
+    let chamber = book.number("wilds.cave.chamber").expect("the chamber");
+    for tract in laid() {
+        let kind = forest.tracts.iter().find(|kind| kind.key == tract.key).expect("its kind");
+        let caves: Vec<&isle::Placement> = tract
+            .placements
+            .iter()
+            .filter(|placement| book.names[usize::from(placement.module)].starts_with("wilds.cave."))
+            .collect();
+        let covered = |at: [f64; 2]| {
+            caves.iter().any(|placement| {
+                let (east, south) = (at[0] - placement.at[0], at[1] - placement.at[1]);
+                let (sine, cosine) = (libm::sin(placement.turn), libm::cos(placement.turn));
+                let (across, along) = (east * cosine + south * sine, -east * sine + south * cosine);
+                let size = book.module(placement.module).size;
+                if placement.module == chamber {
+                    libm::hypot(across, along) <= size[0] / 2.0
+                } else {
+                    across.abs() <= size[0] / 2.0 && along.abs() <= size[1] / 2.0
+                }
+            })
+        };
+        let runs: Vec<f64> =
+            tract.trail.windows(2).map(|pair| libm::hypot(pair[1][0] - pair[0][0], pair[1][1] - pair[0][1])).collect();
+        let length: f64 = runs.iter().sum();
+        for cave in &kind.caves {
+            let mut metres = cave.from * length;
+            while metres <= cave.to * length {
+                let (mut left, mut at) = (metres, tract.trail[0]);
+                for (pair, run) in tract.trail.windows(2).zip(&runs) {
+                    let into = (left / run).min(1.0);
+                    at = [pair[0][0] + (pair[1][0] - pair[0][0]) * into, pair[0][1] + (pair[1][1] - pair[0][1]) * into];
+                    if left <= *run {
+                        break;
+                    }
+                    left -= run;
+                }
+                assert!(covered(at), "{}: the trail at {at:?} runs out from under the cave's rock", tract.key);
+                metres += 1.0;
+            }
+        }
+        assert_eq!(caves.is_empty(), kind.caves.is_empty(), "{}: its cave's rock", tract.key);
+    }
+}

@@ -42,6 +42,33 @@ pub struct TractKind {
     pub ferns_every: f64,
     /// The share of the trees its banks hold that stand on its floor: an open glade's few, a stand's all.
     pub floor_trees: f64,
+    /// Its set pieces, each standing where written: a village's houses, its well and its chapel.
+    #[serde(default)]
+    pub pieces: Vec<Piece>,
+    /// The caves its trail runs through.
+    #[serde(default)]
+    pub caves: Vec<Cave>,
+}
+
+/// A set piece as written: an island module of the wilds' kit by name, where the middle of its base stands, and the
+/// bearing its front faces, degrees clockwise from north.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Piece {
+    pub module: String,
+    pub at: [f64; 2],
+    pub facing: f64,
+}
+
+/// A cave the trail runs through, after Skyrim's: the stretch of the trail it roofs over, from and to, shares of the
+/// trail's length, and the shares along it where it opens into a chamber.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Cave {
+    pub from: f64,
+    pub to: f64,
+    #[serde(default)]
+    pub chambers: Vec<f64>,
 }
 
 /// A region's forest.
@@ -75,6 +102,19 @@ pub(crate) fn read(text: &str) -> Result<Forest, String> {
         }
         if tract.wall[0] > tract.wall[1] || tract.great_every <= 0.0 || tract.trees_every <= 0.0 {
             return Err(format!("{named}: walls least to most, and trees standing apart"));
+        }
+        if let Some(piece) = tract.pieces.iter().find(|piece| isle::catalog::catalog().number(&piece.module).is_none())
+        {
+            return Err(format!("{named}: no island module {}", piece.module));
+        }
+        let inside = |cave: &Cave| {
+            0.0 < cave.from
+                && cave.from < cave.to
+                && cave.to < 1.0
+                && cave.chambers.iter().all(|&chamber| cave.from < chamber && chamber < cave.to)
+        };
+        if !tract.caves.iter().all(inside) {
+            return Err(format!("{named}: a cave inside its trail, its chambers inside it"));
         }
     }
     if !forest.level.is_finite() || forest.level < 0.0 {

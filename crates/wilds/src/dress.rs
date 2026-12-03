@@ -1,11 +1,13 @@
 //! A tract's dressing, after Red Dead 2's Tall Trees: towering trees over its floor and up its banks, and on past where
 //! its ground ends, so the forest seems to go on; trees beneath them, ferns over the floor, cliffs facing in along the
 //! stretches of its walls its kind names, its stacks and elders where written, outcrops and boulders over its floor.
-//! Nothing with a solid stands in a rider's way along the trail, by its doors or where a body arrives. Each part is
-//! drawn from a stream of its own, so a part drawn more or less leaves the others as they were.
+//! Its set pieces stand where written, and its caves roof the trail where written, after Skyrim's: a mouth at either
+//! end, a tunnel winding along the trail between, a chamber where it opens out. Nothing with a solid stands in a
+//! rider's way along the trail, by its doors or where a body arrives. Each part is drawn from a stream of its own, so a
+//! part drawn more or less leaves the others as they were.
 
 use crate::forest::{Forest, TractKind};
-use crate::shape::VERGE_M;
+use crate::shape::{Shape, VERGE_M};
 use crate::tract::{Door, Ground, bearing};
 use core::f64::consts::TAU;
 use isle::Placement;
@@ -44,8 +46,69 @@ const BOULDER_EVERY_M2: f64 = 700.0;
 const GRASS_BAND_M: f64 = 3.0;
 const GRASS_EVERY_M: f64 = 2.5;
 
+/// The wilds' cave pieces: a cave's mouth, a stretch of its tunnel, and a chamber.
+const MOUTH: &str = "wilds.cave.mouth";
+const TUNNEL: &str = "wilds.cave.tunnel";
+const CHAMBER: &str = "wilds.cave.chamber";
+/// How far a tunnel's stretches run into a mouth, metres; how far apart their middles stand at most, so they overlap
+/// as the trail winds; and how far a chamber's walls are from its middle at the tunnel's foot, inside its outer face.
+const TUNNEL_INTO_M: f64 = 2.0;
+const TUNNEL_EVERY_M: f64 = 5.0;
+const CHAMBER_DOOR_M: f64 = 13.5;
+/// How far in from a cave piece's sides its roof covers, metres: no fern or grass grows under it; and how far in
+/// from them a tree may stand, its trunk through the rock's flank and its crown over the rock, as on the banks.
+const ROOF_IN_M: f64 = 3.0;
+const ROCK_IN_M: f64 = 2.0;
+
 /// Where a thing stands, and how far its footprint reaches.
 type Footprint = ([f64; 2], f64);
+
+/// A cave's pieces along the trail, each its module, its middle and the bearing its front faces: its mouths facing out
+/// at either end, its chambers, and the tunnel's stretches between, overlapping.
+fn cave_pieces(shape: &Shape) -> Vec<(u16, [f64; 2], f64)> {
+    let book = catalog();
+    let (Some(mouth), Some(tunnel), Some(chamber)) = (book.number(MOUTH), book.number(TUNNEL), book.number(CHAMBER))
+    else {
+        return Vec::new();
+    };
+    let (mouth_long, tunnel_long) = (book.module(mouth).size[1], book.module(tunnel).size[1]);
+    let length = shape.length();
+    let at = |metres: f64| {
+        let (point, way) = shape.along(metres / length);
+        (point, bearing([0.0, 0.0], way))
+    };
+    let mut pieces = Vec::new();
+    for cave in &shape.caves {
+        let (from, to) = (cave.from * length, cave.to * length);
+        let (inward, outward) = (at(from + mouth_long / 2.0), at(to - mouth_long / 2.0));
+        pieces.push((mouth, inward.0, inward.1 + core::f64::consts::PI));
+        pieces.push((mouth, outward.0, outward.1));
+        let mut runs = Vec::new();
+        let mut start = from + mouth_long - TUNNEL_INTO_M;
+        for &share in &cave.chambers {
+            let middle = share * length;
+            let (point, facing) = at(middle);
+            pieces.push((chamber, point, facing));
+            runs.push((start, middle - CHAMBER_DOOR_M));
+            start = middle + CHAMBER_DOOR_M;
+        }
+        runs.push((start, to - mouth_long + TUNNEL_INTO_M));
+        for (first, last) in runs {
+            let (first, last) = (first + tunnel_long / 2.0, last - tunnel_long / 2.0);
+            let count = ((last - first) / TUNNEL_EVERY_M).ceil().max(0.0) as u32;
+            for step in 0..=count {
+                let metres = if count == 0 {
+                    (first + last) / 2.0
+                } else {
+                    first + (last - first) * f64::from(step) / f64::from(count)
+                };
+                let (point, facing) = at(metres);
+                pieces.push((tunnel, point, facing));
+            }
+        }
+    }
+    pieces
+}
 
 /// The kit's modules of a role, the stacked small boulder left out: at a wall's foot it reads as boxes left there.
 fn modules(kit: &str, role: Role) -> Vec<u16> {
@@ -101,6 +164,36 @@ pub(crate) fn dress(
     let clear_of_rocks =
         |rocks: &[Footprint], at: [f64; 2], reach: f64| rocks.iter().all(|&(rock, its)| apart(rock, at) >= its + reach);
     let on_ground = |at: [f64; 2]| ground.height(at);
+
+    // Its set pieces where written, and its caves along the trail; nothing else stands in them.
+    let mut roofed: Vec<Footprint> = Vec::new();
+    for piece in &shape.pieces {
+        let reach = reach_of(piece.module, 1.0);
+        let [x, y] = piece.at;
+        let corners = [[x, y], [x - reach * 0.6, y], [x + reach * 0.6, y], [x, y - reach * 0.6], [x, y + reach * 0.6]];
+        let base = corners.iter().map(|&corner| shape.floor(corner)).fold(f64::INFINITY, f64::min);
+        placements.push(Placement {
+            module: piece.module,
+            at: [x, y, base - 0.15],
+            turn: piece.facing,
+            scale: 1.0,
+            lift: 1.0,
+        });
+        rocks.push((piece.at, reach));
+    }
+    for (module, at, facing) in cave_pieces(shape) {
+        placements.push(Placement {
+            module,
+            at: [at[0], at[1], shape.floor(at) - 0.1],
+            turn: facing,
+            scale: 1.0,
+            lift: 1.0,
+        });
+        let half = catalog().module(module).size[0] / 2.0;
+        rocks.push((at, half - ROCK_IN_M));
+        roofed.push((at, half - ROOF_IN_M));
+    }
+    let under_roof = |at: [f64; 2]| roofed.iter().any(|&(middle, reach)| apart(middle, at) < reach);
 
     // Cliffs facing in along the stretches of wall its kind names.
     let mut draws = Draws::of(seed, 0x7b1);
@@ -247,7 +340,7 @@ pub(crate) fn dress(
     for at in grid(ground, kind.ferns_every, &mut draws) {
         let keep = draws.unit() < FERN_KEPT;
         let Some(height) = on_ground(at).filter(|_| keep && !shrubs.is_empty()) else { continue };
-        if shape.trail_distance(at) < shape.trail_half || !clear_of_doors(at, -DOOR_CLEAR_M + 2.0) {
+        if shape.trail_distance(at) < shape.trail_half || !clear_of_doors(at, -DOOR_CLEAR_M + 2.0) || under_roof(at) {
             continue;
         }
         let module = shrubs[draws.index(shrubs.len())];
@@ -257,7 +350,7 @@ pub(crate) fn dress(
     if let Some(&grass) = modules(kit, Role::Grass).first() {
         for at in grid(ground, GRASS_EVERY_M, &mut draws) {
             let off = shape.trail_distance(at) - shape.trail_half;
-            if !(0.0..GRASS_BAND_M).contains(&off) || draws.unit() < 0.5 {
+            if !(0.0..GRASS_BAND_M).contains(&off) || draws.unit() < 0.5 || under_roof(at) {
                 continue;
             }
             let Some(height) = on_ground(at) else { continue };

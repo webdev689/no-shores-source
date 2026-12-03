@@ -184,6 +184,95 @@
       "trees_every": 10,
       "floor_trees": 0.5,
       "ferns_every": 5
+    },
+    {
+      "key": "village",
+      "names": ["Briarholt", "The Fallen Hamlet", "Mossgate", "Old Wending"],
+      "trail": [
+        [-140, 8, 0],
+        [-100, 4, 0.5],
+        [-60, -2, 1],
+        [-20, -4, 1.5],
+        [20, 0, 1.5],
+        [60, 6, 1.5],
+        [100, 2, 2],
+        [140, -6, 2.5]
+      ],
+      "trail_half": 3.0,
+      "floors": [[-75, 0, 75, 0, 32]],
+      "rises": [
+        [-40, -30, 2.5],
+        [40, -30, 3],
+        [-40, 30, 1],
+        [40, 30, 0.5]
+      ],
+      "wall": [14, 22],
+      "cliffs": [],
+      "stacks": [],
+      "outcrops": 2,
+      "elders": [[5, 25, 3.6], [-46, -28, 3.4]],
+      "great_every": 16,
+      "trees_every": 11,
+      "floor_trees": 0.2,
+      "ferns_every": 4,
+      "pieces": [
+        {"module": "wilds.house.cottage", "at": [-74, -13], "facing": 185},
+        {"module": "wilds.house.long", "at": [-62, 12], "facing": 12},
+        {"module": "wilds.house.long", "at": [-50, -14], "facing": 182},
+        {"module": "wilds.house.barn", "at": [-34, 15], "facing": 4},
+        {"module": "wilds.house.cottage", "at": [-28, -16], "facing": 172},
+        {"module": "wilds.house.cottage", "at": [-10, 12], "facing": -6},
+        {"module": "wilds.well", "at": [6, -10], "facing": 180},
+        {"module": "wilds.chapel", "at": [14, -24], "facing": 178},
+        {"module": "wilds.house.long", "at": [22, 14], "facing": 3},
+        {"module": "wilds.house.barn", "at": [40, -14], "facing": 188},
+        {"module": "wilds.house.cottage", "at": [46, 19], "facing": -10},
+        {"module": "wilds.house.cottage", "at": [66, -10], "facing": 200},
+        {"module": "wilds.house.long", "at": [74, 18], "facing": 8}
+      ]
+    },
+    {
+      "key": "cave",
+      "names": ["The Hollow Hill", "Rootdeep", "The Blind Way", "Daylight Hollow"],
+      "trail": [
+        [-170, 0, 0],
+        [-130, -6, 0.5],
+        [-95, -10, 1],
+        [-60, -6, 1.2],
+        [-25, 2, 1],
+        [10, 6, 0.8],
+        [45, 2, 0.8],
+        [80, -6, 1.2],
+        [115, -10, 1.8],
+        [150, -4, 2.4],
+        [180, 2, 3]
+      ],
+      "trail_half": 3.0,
+      "floors": [
+        [-150, -3, -90, -9, 22],
+        [105, -9, 160, -2, 24]
+      ],
+      "rises": [
+        [-120, -30, 3],
+        [-120, 28, 1],
+        [130, -30, 4],
+        [130, 28, 2]
+      ],
+      "wall": [22, 30],
+      "cliffs": [
+        [0.2, 0.3, -1],
+        [0.2, 0.3, 1],
+        [0.73, 0.82, -1],
+        [0.73, 0.82, 1]
+      ],
+      "stacks": [],
+      "outcrops": 3,
+      "elders": [],
+      "great_every": 15,
+      "trees_every": 11,
+      "floor_trees": 0.6,
+      "ferns_every": 5,
+      "caves": [{"from": 0.31, "to": 0.715, "chambers": [0.514]}]
     }
   ]
 }

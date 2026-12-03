@@ -17,7 +17,9 @@ const REGION_AT: readonly [number, number] = [2_807_193, 1_207_454];
 
 /** What a tract's picture asks: the week and depth of the trip, `width` by `height` pixels, the world's hour, and the
  *  eye: over the whole tract (`above`), or on the trail a share of the way along it (`along`, 0 at the arrival)
- *  facing on, `back` metres behind and `up` metres over the ground, pitched `pitch` down (a rider's, unless said). */
+ *  facing on, `back` metres behind and `up` metres over the ground, pitched `pitch` down (a rider's, unless said).
+ *  `packs` reads the kits' packs from a prefix of the page's in place of the published ones: pieces not yet published,
+ *  built into `client/public`. */
 export interface ForestAsked {
   readonly week: number;
   readonly depth: number;
@@ -26,6 +28,7 @@ export interface ForestAsked {
   readonly above?: boolean;
   readonly along?: number;
   readonly eye?: { readonly back: number; readonly up: number; readonly pitch: number };
+  readonly packs?: string;
 }
 
 /** A rider's eye: over a horse's back, a little behind the rider's head, looking a little up the trees. */
@@ -126,7 +129,8 @@ export async function forestShot(asked: ForestAsked): Promise<string> {
   const grid = gridOf(heights);
   const shot = forestEye(tract, (x, y) => groundHeight(grid, x, y), asked);
   const pieces = new PieceView(gpu);
-  await hollowFrames(gpu, tractIsle(tract, heights), shot, { at: REGION_AT, hour: asked.hour ?? 11 }, () => pieces);
+  const lit = { at: REGION_AT, hour: asked.hour ?? 11 };
+  await hollowFrames(gpu, tractIsle(tract, heights), shot, lit, () => pieces, asked.packs ?? null);
   const picture = await readBack(device, target);
   // A device let go, so the software GPU keeps room for the next picture's.
   device.destroy();

@@ -3,7 +3,9 @@
 //! its rises shifted; and from it, how far inside its floor a point lies, how far off the trail, and its floor's
 //! height, eased between the heights written along the trail and its rises and rolling a little away from the trail.
 
-use crate::forest::TractKind;
+use crate::forest::{Cave, TractKind};
+use core::f64::consts::PI;
+use isle::catalog::catalog;
 use isle::draws::{Draws, Noise};
 use isle::shape::smooth;
 
@@ -23,6 +25,20 @@ const KEY_SOFT_M2: f64 = 36.0;
 const ROLL_M: f64 = 1.2;
 const ROLL_BREADTH_M: f64 = 24.0;
 const ROLL_OFF_TRAIL_M: f64 = 6.0;
+/// How far a set piece shifts, metres, and turns, radians, at most, as its tract is laid.
+const PIECE_SHIFT_M: f64 = 1.0;
+const PIECE_TURN: f64 = 0.08;
+/// How far a cave's chamber's open floor reaches from its middle, metres: to inside the wilds' chamber's walls.
+pub(crate) const CHAMBER_FLOOR_M: f64 = 11.5;
+
+/// A set piece as laid: its module, the middle of its base, and the bearing its front faces, radians clockwise from
+/// north.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Standing {
+    pub module: u16,
+    pub at: [f64; 2],
+    pub facing: f64,
+}
 
 /// A tract's shape, in its own frame.
 #[derive(Clone, Debug)]
@@ -37,6 +53,9 @@ pub(crate) struct Shape {
     pub elders: Vec<[f64; 3]>,
     /// Cliffs along the trail's stretches: from, to and side.
     pub cliffs: Vec<[f64; 3]>,
+    /// Its set pieces, and the caves its trail runs through.
+    pub pieces: Vec<Standing>,
+    pub caves: Vec<Cave>,
     /// The heights the floor is eased between: along the trail and its rises, each `[x, y, height]`.
     keys: Vec<[f64; 3]>,
     roll: Noise,
@@ -70,6 +89,10 @@ impl Shape {
             let half = along_trail.max(kind.trail_floor);
             floors.push([pair[0][0], pair[0][1], pair[1][0], pair[1][1], half]);
         }
+        for &share in kind.caves.iter().flat_map(|cave| &cave.chambers) {
+            let (at, _) = along(&trail, share);
+            floors.push([at[0], at[1], at[0], at[1], CHAMBER_FLOOR_M]);
+        }
         let mut keys = Vec::new();
         for pair in trail.windows(2) {
             let run = libm::hypot(pair[1][0] - pair[0][0], pair[1][1] - pair[0][1]);
@@ -84,6 +107,15 @@ impl Shape {
             keys.push([x, y * flip, level + height + draws.between(-RISE_SHIFT_M, RISE_SHIFT_M)]);
         }
         let cliffs = kind.cliffs.iter().map(|&[from, to, side]| [from, to, side * flip]).collect();
+        let mut pieces = Vec::new();
+        for piece in &kind.pieces {
+            let Some(module) = catalog().number(&piece.module) else { continue };
+            let shift = [draws.between(-PIECE_SHIFT_M, PIECE_SHIFT_M), draws.between(-PIECE_SHIFT_M, PIECE_SHIFT_M)];
+            // Mirrored north to south, a front facing a bearing faces its reflection.
+            let facing = if flip < 0.0 { PI - piece.facing.to_radians() } else { piece.facing.to_radians() };
+            let at = [piece.at[0] + shift[0], piece.at[1] * flip + shift[1]];
+            pieces.push(Standing { module, at, facing: facing + draws.between(-PIECE_TURN, PIECE_TURN) });
+        }
         Shape {
             trail,
             trail_half: kind.trail_half,
@@ -91,6 +123,8 @@ impl Shape {
             stacks: kind.stacks.iter().copied().map(mirrored).collect(),
             elders: kind.elders.iter().copied().map(mirrored).collect(),
             cliffs,
+            pieces,
+            caves: kind.caves.clone(),
             keys,
             roll,
         }
@@ -134,18 +168,7 @@ impl Shape {
 
     /// The point a share of the way along the trail, and the unit way it runs there.
     pub(crate) fn along(&self, share: f64) -> ([f64; 2], [f64; 2]) {
-        let mut left = share.clamp(0.0, 1.0) * self.length();
-        let last = self.trail.len() - 2;
-        for (number, pair) in self.trail.windows(2).enumerate() {
-            let (east, south) = (pair[1][0] - pair[0][0], pair[1][1] - pair[0][1]);
-            let run = libm::hypot(east, south).max(1e-9);
-            if left <= run || number == last {
-                let into = (left / run).clamp(0.0, 1.0);
-                return ([pair[0][0] + east * into, pair[0][1] + south * into], [east / run, south / run]);
-            }
-            left -= run;
-        }
-        ([self.trail[0][0], self.trail[0][1]], [1.0, 0.0])
+        along(&self.trail, share)
     }
 
     /// The square every floor lies in: its west, north, east and south edges.
@@ -160,6 +183,23 @@ impl Shape {
             ]
         })
     }
+}
+
+/// The point a share of the way along a trail, and the unit way it runs there.
+fn along(trail: &[[f64; 3]], share: f64) -> ([f64; 2], [f64; 2]) {
+    let length: f64 = trail.windows(2).map(|pair| libm::hypot(pair[1][0] - pair[0][0], pair[1][1] - pair[0][1])).sum();
+    let mut left = share.clamp(0.0, 1.0) * length;
+    let last = trail.len() - 2;
+    for (number, pair) in trail.windows(2).enumerate() {
+        let (east, south) = (pair[1][0] - pair[0][0], pair[1][1] - pair[0][1]);
+        let run = libm::hypot(east, south).max(1e-9);
+        if left <= run || number == last {
+            let into = (left / run).clamp(0.0, 1.0);
+            return ([pair[0][0] + east * into, pair[0][1] + south * into], [east / run, south / run]);
+        }
+        left -= run;
+    }
+    ([trail[0][0], trail[0][1]], [1.0, 0.0])
 }
 
 /// The distance from a point to a segment.
