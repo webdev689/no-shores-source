@@ -1,38 +1,43 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { GearState } from '../network/gearMessages.ts';
-import { GATHER_S, type HeldUse } from './footGear.ts';
+import type { HeldUse } from './footGear.ts';
 import { GatherHold, type Holder } from './gatherHold.ts';
 
 /** A player's gear standing node 3 for them, or none; the room's answers so far and its last. */
 const standing = (stands: boolean, answered = 0, answer = 0) =>
-  ({ nodes: stands ? [{ index: 3, x: 0, y: 0, resource: 0 }] : [], answered, answer }) as unknown as GearState;
+  ({ nodes: stands ? [{ index: 3, x: 0, y: 0, skill: 0 }] : [], answered, answer }) as unknown as GearState;
 
-/** Node 3 gathered, held two seconds. */
-const NODE: HeldUse = { kind: 'node', index: 3, seconds: GATHER_S };
+/** Two seconds, a felling's least. */
+const GATHER_S = 2;
 
 const holding = () => {
-  const said = { letGo: 0 };
+  const said = { letGo: 0, done: 0 };
+  /** Node 3 felled, said done once held through. */
+  const NODE: HeldUse = { kind: 'node', index: 3, seconds: GATHER_S, done: () => said.done++ };
   let body: Holder = { at: [0, 0], health: 100 };
   const hold = new GatherHold(
     () => said.letGo++,
     () => body,
   );
-  return { hold, said, move: (next: Holder) => (body = next) };
+  return { hold, said, NODE, move: (next: Holder) => (body = next) };
 };
 
-test('a gather fills as E is held, and is done once the room no longer stands its node', () => {
-  const { hold, said } = holding();
+test('a gather fills as E is held, is said done once full, and is done once the room no longer stands its node', () => {
+  const { hold, said, NODE } = holding();
   assert.equal(hold.share(10, true, standing(true)), null, 'none until E');
   hold.begin(NODE, standing(true));
   assert.equal(hold.share(10 + GATHER_S / 2, true, standing(true)), 0.5);
+  assert.equal(said.done, 0, 'not yet said done');
   assert.equal(hold.share(10 + GATHER_S, true, standing(true)), 1, 'full, waiting on the room');
+  assert.equal(hold.share(10 + GATHER_S + 0.05, true, standing(true)), 1);
+  assert.equal(said.done, 1, 'said done once');
   assert.equal(hold.share(10 + GATHER_S + 0.1, true, standing(false)), null, 'gathered');
   assert.equal(said.letGo, 0, 'never let go of');
 });
 
 test('letting go of E, stirring or being hurt lets a gather go, and the room is told', () => {
-  const { hold, said, move } = holding();
+  const { hold, said, NODE, move } = holding();
   hold.share(0, true, standing(true));
   hold.begin(NODE, standing(true));
   hold.release();
@@ -47,10 +52,11 @@ test('letting go of E, stirring or being hurt lets a gather go, and the room is 
   hold.begin(NODE, standing(true));
   assert.equal(hold.share(0.5, false, standing(true)), null, 'a menu up');
   assert.equal(said.letGo, 4);
+  assert.equal(said.done, 0, 'none said done');
 });
 
 test('a blow after a heal lets a gather go', () => {
-  const { hold, move } = holding();
+  const { hold, NODE, move } = holding();
   move({ at: [0, 0], health: 50 });
   hold.share(0, true, standing(true));
   hold.begin(NODE, standing(true));
@@ -61,7 +67,7 @@ test('a blow after a heal lets a gather go', () => {
 });
 
 test('let go of once its time is full, the room is not told to stop: it may still be counting to it', () => {
-  const { hold, said } = holding();
+  const { hold, said, NODE } = holding();
   hold.share(0, true, standing(true));
   hold.begin(NODE, standing(true));
   hold.share(GATHER_S, true, standing(true));
@@ -70,7 +76,7 @@ test('let go of once its time is full, the room is not told to stop: it may stil
 });
 
 test('a gather the room refuses ends at once, quietly', () => {
-  const { hold, said } = holding();
+  const { hold, said, NODE } = holding();
   hold.share(0, true, standing(true, 4));
   hold.begin(NODE, standing(true, 4));
   assert.equal(hold.share(0.2, true, standing(true, 4)), 0.1, 'not answered yet');

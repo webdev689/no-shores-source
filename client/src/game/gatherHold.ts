@@ -1,7 +1,8 @@
-// What E held does (the room's `Gathering` and `Opening`): a resource node gathered, a chest opened or a container
-// searched. Begun on E, let go of when E is released, the body stirs or is hurt, or E can do nothing; done once the
-// room no longer stands it for the player, or refuses it. The room judges it all; this only shows how far it has been
-// held, and sounds the hold's build-up as the menus' holds do.
+// What E held does (the room's `Gathering` and `Opening`): a node worked, a chest opened or a container searched.
+// Begun on E, let go of when E is released, the body stirs or is hurt, or E can do nothing; said done to the room
+// once full where the room waits to be told; done once the room no longer stands it for the player, or refuses it.
+// The room judges it all; this only shows how far it has been held, and sounds the hold's build-up as the menus'
+// holds do.
 import { ASKS, type GearAsk, type GearState } from '../network/gearMessages.ts';
 import { GATHER_STIR_M, type HeldUse } from './footGear.ts';
 import { charge } from './uiSounds.ts';
@@ -13,13 +14,14 @@ export interface Holder {
 }
 
 /** A hold under way: what it does, when on the frames' clock it began, where the body stood, its health last frame,
- *  and how many asks the room had answered as it began. */
+ *  how many asks the room had answered as it began, and whether it has been said done. */
 interface Held {
   readonly use: HeldUse;
   readonly since: number;
   readonly at: readonly [number, number];
   health: number;
   readonly answered: number;
+  said: boolean;
 }
 
 /** Whether the room still stands what a hold does for the player: its node, or its chest or container. */
@@ -48,7 +50,7 @@ export class GatherHold {
     if (use === undefined) return;
     this.quiet();
     const { at, health } = this.holder();
-    this.held = { use, since: this.now, at, health, answered: gear?.answered ?? 0 };
+    this.held = { use, since: this.now, at, health, answered: gear?.answered ?? 0, said: false };
     this.quiet = charge(use.seconds * 1000);
   }
 
@@ -80,6 +82,10 @@ export class GatherHold {
       this.quiet();
     } else if (!able || stirred || health < held.health) this.release();
     else held.health = health;
+    if (this.held && share >= 1 && !held.said) {
+      held.said = true;
+      held.use.done?.();
+    }
     return this.held ? Math.min(1, share) : null;
   }
 }

@@ -59,7 +59,6 @@ export function openIsle(open: OpenGround, heights: Float64Array, place: Point2 
       guards: [],
       camp: null,
       wrecks: [],
-      nodes: [],
       ring: open.ring,
       placements: open.placements,
       blocks: open.blocks,

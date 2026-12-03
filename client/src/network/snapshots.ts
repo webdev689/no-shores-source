@@ -44,9 +44,10 @@ function changed(numbers: Float64Array, changes: Changes): Float64Array {
 function laidOver(seen: SeenPlayer, held: SeenPlayer | undefined): SeenPlayer | null {
   if (!seen.changes || !held?.fighter) return null;
   const fighter = changed(held.fighter, seen.changes);
-  const { player, acknowledged, standing, anim, frame, facing } = seen;
+  const { player, acknowledged, standing, anim, frame, facing, work } = seen;
   const body = bodyOf(Array.from(fighter.subarray(0, BODY_FLOATS)));
-  return { player, acknowledged, standing, anim, frame, facing, fighter, body };
+  const working = work === undefined ? {} : { work };
+  return { player, acknowledged, standing, anim, frame, facing, ...working, fighter, body };
 }
 
 const byNumber = <T>(kept: ReadonlyMap<number, T>): T[] =>

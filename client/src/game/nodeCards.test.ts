@@ -31,7 +31,7 @@ test("each node stands its island resource's picture where the room stands it, g
     { at: [70, 80] as const, holds: 'amber' },
     { at: [90, 99] as const, holds: 'brineglass' },
   ];
-  const gear = { nodes: [0, 2, 3].map((index) => ({ index, x: 0, y: 0, resource: 0 })), spent: [1] };
+  const gear = { nodes: [0, 2, 3].map((index) => ({ index, x: 0, y: 0, skill: 1, picture: 0 })), spent: [1] };
   const shown = nodeCardsAt(places, gear, (x) => x / 10);
   assert.equal(shown.length, 3, 'none for a picture not come, nor a resource no island has');
   const [standing, gathered, resting] = shown;
@@ -47,7 +47,11 @@ test("each node stands its island resource's picture where the room stands it, g
     resting?.x === 90 && resting.card === gathered?.card,
     'not stood for the player, it looks spent until it returns',
   );
-  const whole = nodeCardsAt(places.slice(1, 2), { nodes: [{ index: 0, x: 0, y: 0, resource: 0 }], spent: [] }, () => 0);
+  const whole = nodeCardsAt(
+    places.slice(1, 2),
+    { nodes: [{ index: 0, x: 0, y: 0, skill: 1, picture: 0 }], spent: [] },
+    () => 0,
+  );
   assert.ok(whole[0] && whole[0].card !== gathered?.card, 'a node gathered shows its picture gathered');
   assert.deepEqual(
     nodeCardsAt(places, null, () => 0),

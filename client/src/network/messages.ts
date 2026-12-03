@@ -45,6 +45,9 @@ export interface SeenPlayer extends Look {
   readonly body: Body;
   readonly fighter: Float64Array | null;
   readonly standing: Standing;
+  /** The life skill whose act they are at, by its number (0 Forestry, 1 Quarrying, 2 Gathering, 3 Fishing); absent at
+   *  none. */
+  readonly work?: number;
   /** In a snapshot built on another, the player's own fighter as only its numbers that changed since, a bit set for
    *  each (`snapshots.ts` lays them over the fighter it holds); then `fighter` is null and `body` stands for
    *  nothing. */
@@ -386,7 +389,16 @@ export function readFromRoom(bytes: Uint8Array): FromRoomMessage | null {
       const body = bodyOf(Array.from((fighter ?? Float64Array.from(numbers ?? [])).subarray(0, BODY_FLOATS)));
       const look = { anim: seen.anim() ?? '', frame: seen.frame(), facing: seen.facing() };
       const standing = standingOf(seen.standing(), seen.standingTicks());
-      const read = { player: seen.player(), acknowledged: seen.acknowledged(), body, fighter, standing, ...look };
+      const working = seen.work() > 0 ? { work: seen.work() - 1 } : {};
+      const read = {
+        player: seen.player(),
+        acknowledged: seen.acknowledged(),
+        body,
+        fighter,
+        standing,
+        ...look,
+        ...working,
+      };
       return changes ? { ...read, changes } : read;
     });
     const foes = Array.from({ length: snapshot.foesLength() }, (unused, index) => {

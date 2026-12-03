@@ -98,7 +98,7 @@ test("a faction keeper's mark is its emblem in the diamond, edged in its Art's c
 test("Shape wears his mark on his week's spot; a node to gather wears none, its own picture standing on the ground", () => {
   const gear = {
     shape: { place: 0, wares: [] },
-    nodes: [{ index: 1, x: 5, y: 5, resource: 0 }],
+    nodes: [{ index: 1, x: 5, y: 5, skill: 1, picture: 0 }],
   } as unknown as GearState;
   const marked = markedHere(gear, { stations: [], visitorSpots: [[40, 40]] }, () => 1);
   assert.equal(marked[0]?.picture, keeperPicture('shape'));
@@ -188,11 +188,10 @@ test('the Postmaster is lit while letters wait for the player, whether or not a 
 test('the glass stands over each unmarked use the gear tells of, and a dungeonâ€™s way out wears its door', () => {
   const gear = {
     nodes: [
-      { index: 0, x: 4, y: 0, resource: 0 },
-      { index: 1, x: 8, y: 0, resource: 1 },
+      { index: 0, x: 4, y: 0, skill: 1, picture: 0 },
+      { index: 1, x: 8, y: 0, skill: 0, placement: 7 },
     ],
     resources: [999, 999],
-    full: [1],
     beacons: [{ number: 0, x: 0, y: 20 }],
     quest: null,
   } as unknown as GearState;
@@ -202,9 +201,10 @@ test('the glass stands over each unmarked use the gear tells of, and a dungeonâ€
     marked.map((mark) => mark.at),
     [
       [4, 0, 2 + OVER_NODE_M + OVER_HEAD_M],
+      [8, 0, 2 + OVER_NODE_M + OVER_HEAD_M],
       [0, 20, 2 + 2.1 + OVER_HEAD_M],
     ],
-    'the node over its picture and the beacon over its brazier; none over a node of a resource the room says is full, though both are at the most',
+    'each node over its picture, though their stock is at the most, and the beacon over its brazier',
   );
   const layout = {
     exitDoor: { x: 1, y: 2, z: 0, width: 1.4, height: 2.4 },

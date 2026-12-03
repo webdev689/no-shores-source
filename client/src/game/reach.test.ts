@@ -83,7 +83,7 @@ test('a chest or a container behind a post is not offered, and in the open it is
 
 test('a node or a chapter of lore behind a post, or a storey down, is not offered, and in the open it is', () => {
   const gear = {
-    nodes: [{ index: 3, x: 10, y: 0, resource: 0 }],
+    nodes: [{ index: 3, x: 10, y: 0, skill: 0 }],
     resources: [0],
     loreHere: [{ chapter: 7, at: [0, 10] as const }],
   } as unknown as GearState;
@@ -92,7 +92,7 @@ test('a node or a chapter of lore behind a post, or a storey down, is not offere
     assert.equal(useAt(0, 8, {}, gear, ask, undefined, 0), null, 'the lore behind the post');
   });
   judgedBy([], () => {
-    assert.match(useAt(8, 0, {}, gear, ask, undefined, 0)?.words ?? '', /^Hold to gather/);
+    assert.match(useAt(8, 0, {}, gear, ask, undefined, 0)?.words ?? '', /^Fell · Forestry/);
     assert.match(useAt(0, 8, {}, gear, ask, undefined, 0)?.words ?? '', /^Read /);
     assert.equal(useAt(8, 0, {}, gear, ask, undefined, 3.2), null, 'from a storey up');
   });

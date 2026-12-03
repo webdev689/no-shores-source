@@ -92,12 +92,13 @@ test('the player’s own fighter sent as what changed is laid over the one held,
   const own = { player: 9, acknowledged: 1, fighter: held } as unknown as SeenPlayer;
   kept.whole(snapshot(10n, { players: [own] }));
   const changes = { bits: Uint8Array.from([0b0000_0011, 0, 0, 0b0010_0000]), numbers: Float64Array.from([5, 6, 7]) };
-  const sent = { player: 9, acknowledged: 2, fighter: null, changes } as unknown as SeenPlayer;
+  const sent = { player: 9, acknowledged: 2, fighter: null, changes, work: 2 } as unknown as SeenPlayer;
   const whole = kept.whole(snapshot(11n, { base: 10n, players: [sent] }));
   const fighter = whole?.players[0]?.fighter;
   assert.deepEqual([fighter?.[0], fighter?.[1], fighter?.[2], fighter?.[29]], [5, 6, 2, 7]);
   assert.equal(whole?.players[0]?.body.x, 5, 'its body read again from it');
   assert.equal('changes' in (whole?.players[0] ?? {}), false);
+  assert.equal(whole?.players[0]?.work, 2, 'the act they are at kept');
   const fresh = new SnapshotKeeper();
   fresh.whole(snapshot(10n));
   assert.equal(fresh.whole(snapshot(11n, { base: 10n, players: [sent] })), null, 'no fighter held to lay them over');
