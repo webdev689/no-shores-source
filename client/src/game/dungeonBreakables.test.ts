@@ -120,7 +120,7 @@ test("the page's break event and a shot's reach on a breakable are the room's", 
   assert.equal(EVENT.broke, room.broke);
 });
 
-test('the held map shows nothing of the hidden vault seen from before its walls, as it would with none standing', () => {
+test('the held map shows nothing of the hidden vault from before its walls, and all of it once walked into', () => {
   const [, wall] = walls[0] ?? [0, [0, 0, 0, 0, 0, 0]];
   const { cell, out } = doorwayOf(layout, wall);
   const column = cell % layout.columns;
@@ -129,14 +129,11 @@ test('the held map shows nothing of the hidden vault seen from before its walls,
   const vault = layout.cells.flatMap((each, index) => (each === room ? [index] : []));
   const [east, south] = out;
   const [x, y] = [(column + 0.5 + east / 2) * layout.cell, (row + 0.5 + south / 2) * layout.cell];
-  const before: [number, number, number] = [x + east * 1.5, y + south * 1.5, wall[4]];
-  const seen = (shown: DungeonLayout) => {
-    const reveal = new Reveal(shown, readStoreys(shown));
-    reveal.tick(before, REVEAL.everyS);
-    return vault.filter((cell) => reveal.cells.has(cell)).length;
-  };
-  assert.ok(seen({ ...layout, breakables: [] }) > 0, 'with no wall, sight reaches in');
-  assert.equal(seen(layout), 0, 'its walls keep it off the map');
+  const reveal = new Reveal(layout, readStoreys(layout));
+  reveal.tick([x + east * 1.5, y + south * 1.5, wall[4]], REVEAL.everyS);
+  assert.equal(vault.filter((each) => reveal.cells.has(each)).length, 0, 'stood before its walls, nothing of it');
+  reveal.tick([(column + 0.5) * layout.cell, (row + 0.5) * layout.cell, wall[4]], REVEAL.everyS);
+  assert.equal(vault.filter((each) => reveal.cells.has(each)).length, vault.length, 'walked into, all of it');
 });
 
 test('a prop that smashes stands as its own model, and smashed flies apart into its own planks that lie low at its foot', () => {
