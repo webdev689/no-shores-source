@@ -63,6 +63,17 @@ test('each moored ship is drawn as its own hull, its sails furled, with a still 
   });
 });
 
+test('a ship lying in a look, rig, way and crew of her own is drawn in them, her footprint showing her way', () => {
+  const rig = new SailRig(hullSails(FRIGATE));
+  const crew = { key: 'harbour-0', faction: 1, rank: 2, share: 1, state: 'afloat' } as const;
+  const lying = [{ x: 1, y: 2, heading: 0, hull: FRIGATE, look: { side: 'tithe' }, rig, way: 6, crew } as const];
+  const { ships, hulls } = mooredShips(lying, 0, { swell: undefined, depthAt: deep }, LINES);
+  assert.deepEqual(ships[0]?.look, { side: 'tithe' });
+  assert.equal(ships[0]?.rig, rig, 'her own rig, not one furled');
+  assert.deepEqual(ships[0]?.crew, crew);
+  assert.equal(hulls[0]?.way, 6);
+});
+
 /** Overlook's pier, its two places, as its city's plan gives them. */
 const PLAN = {
   social: {

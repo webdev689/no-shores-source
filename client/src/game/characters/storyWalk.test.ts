@@ -37,6 +37,13 @@ test('leaving a place on the walk goes on along the story’s way: Overlook to t
   assert.equal(walkOn('overlook-social', wayDown), null, 'off a walk, leaving is leaving');
 });
 
+test('leaving the harbour on the walk goes on along the story’s way, as leaving its mission’s zone does', () => {
+  beginWalk('k3j4h5g6', 1);
+  const orders = [{ goal: { node: 'overlook-social' } }];
+  assert.deepEqual(walkOn('greyhythe', orders), { node: 'overlook-social', landing: null }, 'the walk goes on');
+  endWalk();
+});
+
 test('a story lane’s task counts along every story quest’s one after another, as the test copies count it', () => {
   const place = (id: string) => QUESTS.findIndex((quest) => quest.id === id) + 1;
   const lane = (quest: number, task: number) => ({ quest, task, counts: [], done: [], choices: [], at: null });

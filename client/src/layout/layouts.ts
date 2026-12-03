@@ -102,6 +102,9 @@ export interface NodeLayout {
   readonly sculpt?: { readonly claim: readonly Point[]; readonly wings?: readonly (readonly number[])[] };
   /** In a patrol area, what a player's hit breaks; none written when it has none. */
   readonly breakables?: readonly LaidBreakable[];
+  /** Where a harbour's ships lie, each its middle and the bearing her bow points (radians clockwise from north): the
+   *  first at the berth beside its quay, the rest at anchor off it; none written where it has none. */
+  readonly moorings?: readonly (readonly [number, number, number])[];
 }
 
 /** The track's and the footpath's widths, metres, as the layout crate lays them. */

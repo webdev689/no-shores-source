@@ -324,8 +324,6 @@ export function startActivities(
     readonly atSea?: () => GearState | null | undefined;
     /** Says why the player is not where they went, or a Breach's word to them. */
     readonly tell?: (words: string) => void;
-    /** The landmass shown's places, its city's social space among them, which the world's `nodes` never hold. */
-    readonly landNodes?: () => readonly NodeInfo[];
   },
 ): {
   readonly trips: ReturnType<typeof dungeonTrips> & ReturnType<typeof breachTrips>;
@@ -337,7 +335,7 @@ export function startActivities(
     onFoot: boolean,
   ): boolean;
 } {
-  const dungeons = dungeonTrips({ ...game, nodes, companyPlaces: () => companyPlaces(link) });
+  const dungeons = dungeonTrips({ ...game, companyPlaces: () => companyPlaces(link) });
   const breaches = breachTrips({ ...game, nodes });
   // A company member in a Breach's run is joined in its run; in any other, as a dungeon's.
   const join = (node: NodeInfo, place: string, opened?: Opened) =>
@@ -358,11 +356,10 @@ export function startActivities(
   countBy(game.module);
   if (import.meta.env.DEV) {
     // A Breach's run (`&run=node-<zone>--breach-normal--run-<8 letters>`) is gone into as a company member's is.
-    const inside = () => (game.foot() ? Boolean(game.foot()?.dungeon || game.foot()?.run) : null);
     enterAskedRun(
       location.search,
       nodes,
-      inside,
+      game.foot,
       (node, run) => void (breaches.joinRun(run) || trips.intoRun(node, run)),
     );
   }
@@ -375,7 +372,8 @@ export function startActivities(
   // A walk of the story steps onto each place on its way, which it joins as its test copy (`storyWalk.ts`), from the
   // task the room last told.
   const toPlace = (id: string) => {
-    const node = [...(game.landNodes?.() ?? []), ...nodes].find((each) => each.id === id);
+    // The landmass shown's places first: its city's social space among them, which the world's `nodes` never hold.
+    const node = [...game.landNodes(), ...nodes].find((each) => each.id === id);
     // Entered as a dungeon is, on foot or at sea: a landing's step is the island's tiles' alone, from the sea.
     if (node) game.travel({ kind: 'enter', node: node.id, name: node.name }, () => game.ontoPatrol(node, 0, 'normal'));
   };

@@ -17,6 +17,9 @@ import { CAMERA_CLEARANCE_M, type Shot, WALK_LENS, shotOfOrbit } from './camera.
 import { Crew } from './crew.ts';
 import { type DeckRoom, DeckWalk } from './deckWalk.ts';
 import type { GearState } from '../network/gearMessages.ts';
+import type { QuestState } from '../network/questMessages.ts';
+import { STRANGER_DRESS } from './prologue/shore.ts';
+import { storyReached } from './quests/questBook.ts';
 
 /** Seconds the view takes to come down aboard, or go back up. */
 const PAN_S = 1.4;
@@ -36,6 +39,8 @@ const LEAVING_S = 2;
 const LOOP_FPS = 6;
 /** The forge keeps a figure's last card by its number: the helmsman's and the hands' are their own. */
 const HELMSMAN_ID = 950;
+/** The story's task from which Kerra sails with the player, at the helm while they walk the deck. */
+const KERRA_ABOARD = { quest: 'greyhythe', task: 'set-sail' } as const;
 const HAND_IDS = 960;
 
 /** What the view aboard needs of the game: the movement rules, the player, and the forge's cards. */
@@ -69,6 +74,8 @@ export class Aboard {
   private laidOn: { readonly deck: Deck; readonly crew: Crew };
   private readonly handDresses: Dress[] = [];
   private readonly helmsman = plainDress('human', 0.55);
+  /** The story as the sea last sent it: who keeps the helm while the player walks the deck. */
+  private story: QuestState | undefined;
   private view: View | null = null;
   private walk: DeckWalk | null = null;
   /** Whether the room has said the player is off the helm since they left it, and how long since they did. */
@@ -198,7 +205,10 @@ export class Aboard {
   step(seconds: number, clock: number, controls: InputFrame, paused: boolean, room: HelmRoom | null): void {
     this.crew.step(seconds);
     // The horse worn is read from the gear wherever it arrives, at sea as ashore.
-    if (room?.gearSent) this.context.walker.ridesIn(room.gearSent);
+    if (room?.gearSent) {
+      this.context.walker.ridesIn(room.gearSent);
+      this.story = room.gearSent.story;
+    }
     if (!this.view) return;
     const down = Math.min(1, Math.max(0, this.view.at + (this.view.going === 'down' ? seconds : -seconds) / PAN_S));
     this.view = { ...this.view, at: down };
@@ -265,8 +275,8 @@ export class Aboard {
   }
 
   /** Every figure aboard for an eye at `eye` (world metres), as it `lying` lies, at its size as drawn, from any view:
-   *  the player walking its deck, with its helmsman at the wheel while it sails on under him; else the player at its
-   *  wheel unless the eye is theirs there (`eyeAtHelm`); and its hands. */
+   *  the player walking its deck, with its helmsman at the wheel while it sails on under him (Kerra, once she sails
+   *  with the player); else the player at its wheel unless the eye is theirs there (`eyeAtHelm`); and its hands. */
   figures(
     lying: Lying,
     eye: readonly [number, number, number],
@@ -292,7 +302,9 @@ export class Aboard {
     const helmZ = cellHeight(this.deck, helmX, helmY) ?? 0;
     if (this.view?.kind === 'deck') {
       lay(walker.figure(eyeX, eyeY));
-      if (underWay && this.walking) place(HELMSMAN_ID, this.helmsman, 'idle', helmX, helmY, helmZ, 0);
+      const kerra = storyReached(this.story, KERRA_ABOARD.quest, KERRA_ABOARD.task);
+      const helmsman = kerra ? STRANGER_DRESS : this.helmsman;
+      if (underWay && this.walking) place(HELMSMAN_ID, helmsman, 'idle', helmX, helmY, helmZ, 0);
     } else if (!eyeAtHelm) place(walker.you.id, walker.you.dress, 'idle', helmX, helmY, helmZ, 0);
     this.crew.hands.forEach((hand, index) => {
       this.handDresses[index] ??= plainDress(hand.race, hand.tone);

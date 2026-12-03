@@ -164,6 +164,15 @@ export function underWay(
   return [walked(state, quests), walked(story, quests)].flatMap((now) => (now ? [now.quest.id] : []));
 }
 
+/** Whether a lane on the player's own character has reached the task `task` of the quest `quest`: at it or past it in
+ *  that quest, or the quest done. */
+export function storyReached(state: QuestState | null | undefined, quest: string, task: string): boolean {
+  const place = QUESTS.findIndex((each) => each.id === quest);
+  const taskAt = QUESTS[place]?.tasks.findIndex((each) => each.id === task) ?? -1;
+  if (!state || state.claimed === false || taskAt < 0) return false;
+  return state.done[place] === 1 || (state.quest === place + 1 && state.task >= taskAt);
+}
+
 /** Whether the goal at `index` of the task now is met. */
 export const met = (goal: Goal, count: number): boolean => count >= most(goal);
 

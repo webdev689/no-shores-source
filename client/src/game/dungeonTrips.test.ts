@@ -26,21 +26,48 @@ const bytes = await readFile(
 const module = WebAssembly.compile(bytes);
 const patrol = { id: 'saltgrass-downs', name: 'The Saltgrass Downs', kind: 'patrol' } as NodeInfo;
 
-/** A game whose trips are written down rather than taken, the player standing where `here` says and their company
- *  playing in `places`; a run's instance and minute pinned unless `pinned` is false. */
-function recorded(here: { foot: object | null }, places: readonly (string | null)[] = [], pinned = true) {
+/** The landmass shown, by its id, and each landmass's nodes as it lays them. */
+type Lands = { shown: string; readonly laid: Readonly<Record<string, readonly NodeInfo[]>> };
+
+/** No landmass's nodes, for a game that goes into no mission's run on land. */
+const NO_LAND: Pick<TripGame, 'intoLandRun' | 'landNodes' | 'onLand'> = {
+  intoLandRun: async () => undefined,
+  landNodes: () => [],
+  onLand: (_continent, work) => work(),
+};
+
+/** A game whose trips are written down rather than taken, the player standing where `here` says (on the landmass
+ *  `here.lands` shows) and their company playing in `places`; a run's instance and minute pinned unless `pinned` is
+ *  false. A trip that fails is kept, and `settled` fails with it. */
+function recorded(
+  here: { foot: object | null; lands?: Lands },
+  places: readonly (string | null)[] = [],
+  pinned = true,
+) {
   const [happenings, ways, travels] = [[] as Happening[], [] as unknown[][], [] as Promise<void>[]];
-  const shown: unknown[] = [];
+  const [shown, failed] = [[] as unknown[], [] as unknown[]];
   const game: TripGame = {
     foot: () => here.foot as TripFoot | null,
     travel: (happening, work) => {
       happenings.push(happening);
-      travels.push(work());
+      travels.push(work().catch((error: unknown) => void failed.push(error)));
     },
     module,
     intoDungeon: async (outside, dungeon, layout, seas) => {
       ways.push(['into', outside.text, dungeon.room, layout.name, seas]);
       here.foot = { ...here.foot, dungeon: { patrol: outside.node, ...dungeon, layout }, seas };
+    },
+    intoLandRun: async (into) => {
+      ways.push(['land run', into.land, into.room, into.zone.id]);
+      here.foot = { ...here.foot, landRun: into };
+    },
+    landNodes: () => (here.lands ? (here.lands.laid[here.lands.shown] ?? []) : []),
+    onLand: async (continent, work) => {
+      if (here.lands && here.lands.shown !== continent) {
+        ways.push(['open', continent]);
+        here.lands.shown = continent;
+      }
+      await work();
     },
     ontoPatrol: async (onto, facing, seas, arriving, guild) => {
       ways.push(['onto', onto.id, facing, seas, arriving, ...(guild === undefined ? [] : [guild])]);
@@ -55,6 +82,7 @@ function recorded(here: { foot: object | null }, places: readonly (string | null
     await module;
     await new Promise((done) => setImmediate(done));
     await Promise.all(travels);
+    if (failed.length > 0) throw failed[0];
   };
   const trips = pinned
     ? dungeonTrips(game, { instance: () => 'k3j4h5g6', minute: () => 29_919_420 })
@@ -101,6 +129,7 @@ test('the veil stays until the dungeon is shown, its styles’ pieces come', asy
     travel: (_happening, work) => travels.push(work()),
     module,
     intoDungeon: async () => undefined,
+    ...NO_LAND,
     ontoPatrol: async () => undefined,
     ontoSea: async () => undefined,
     companyPlaces: async () => [],
@@ -465,6 +494,7 @@ test("a companion joining a guild dungeon's run lays the run's own week and come
       asks.push(dungeon.ask);
       here.foot = { node: outside.node, dungeon: { patrol: outside.node, ...dungeon, layout } };
     },
+    ...NO_LAND,
     ontoPatrol: async (onto, facing, seas, arriving, guild) => void ways.push([onto.id, seas, arriving, guild]),
     ontoSea: async () => undefined,
     companyPlaces: async () => [],
@@ -573,6 +603,63 @@ test('a story mission’s mouth goes into its run, the company’s or a new one,
   joining.trips.join(patrol, member);
   await joining.settled();
   assert.deepEqual(joining.ways, [['into', '', member, 'Under the Downs', 'normal']]);
+});
+
+/** Greyhythe as Saltmere's landmass lays it, with the places its layout names, which the world's edits never hold. */
+const HARBOUR = {
+  ...{ id: 'greyhythe', kind: 'mission', name: 'Greyhythe', continent: 'continent-1', spawns: [[5, 6]] },
+  places: [{ name: 'The Tally Yard', at: [9, 9], radius: 20 }],
+} as unknown as NodeInfo;
+const downs = { ...patrol, continent: 'continent-1' } as NodeInfo;
+const onDowns = () => ({
+  node: downs,
+  text: 'the node file',
+  dungeon: null,
+  seas: 'normal',
+  held: { entrances: { entrances: [] } },
+});
+
+test('a harbour mission’s mouth goes into its run on its node as the landmass lays it, its places with it', async () => {
+  const lands = { shown: 'continent-1', laid: { 'continent-1': [downs, HARBOUR] } };
+  const { trips, happenings, ways, settled } = recorded({ foot: onDowns(), lands });
+  trips.enter(PER_PATROL + 1, 'Greyhythe');
+  await settled();
+  trips.leave();
+  await settled();
+  assert.deepEqual(ways, [
+    ['land run', HARBOUR, 'node-saltgrass-downs--mission-2--run-k3j4h5g6', 'saltgrass-downs'],
+    ['onto', 'saltgrass-downs', 0, 'normal', undefined],
+  ]);
+  assert.deepEqual(
+    happenings.map((happening) => [happening.kind, 'node' in happening ? happening.node : null]),
+    [
+      ['enter', 'saltgrass-downs--mission-2'],
+      ['leave', 'saltgrass-downs'],
+    ],
+  );
+});
+
+test('a harbour run joined from another island, or asked by its name, opens Saltmere first and stands on it as laid', async () => {
+  const member = 'node-saltgrass-downs--mission-2--run-m9n8b7v6';
+  const away = () => ({ shown: 'continent-4', laid: { 'continent-1': [downs, HARBOUR], 'continent-4': [] } });
+  const joining = recorded({ foot: null, lands: away() });
+  joining.trips.join(downs, member);
+  await joining.settled();
+  assert.deepEqual(joining.ways, [
+    ['open', 'continent-1'],
+    ['land run', HARBOUR, member, 'saltgrass-downs'],
+  ]);
+  const asked = recorded({ foot: null, lands: away() });
+  asked.trips.intoRun(downs, member);
+  await asked.settled();
+  assert.deepEqual(asked.ways, joining.ways, 'the Test Room’s entry and `&run=` alike');
+});
+
+test('a harbour run whose node its landmass does not lay is refused and said, never laid as a cave', async () => {
+  const bare = recorded({ foot: onDowns(), lands: { shown: 'continent-1', laid: { 'continent-1': [downs] } } });
+  bare.trips.enter(PER_PATROL + 1, 'Greyhythe');
+  await assert.rejects(bare.settled(), /Greyhythe is not on its landmass/);
+  assert.deepEqual(bare.ways, [], 'nothing gone into');
 });
 
 test('the page counts a patrol zone’s dungeons as the rules lay them, so its missions’ mouths come after', async () => {

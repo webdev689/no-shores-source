@@ -69,6 +69,7 @@ import { startTravel } from './travel.ts';
 import { Drain } from './drain.ts';
 import { leaveOnWalk } from './characters/storyWalk.ts';
 import { returnToShip } from './toShip.ts';
+import { onOtherLand } from './tripBack.ts';
 import { fastTravel } from './fastTravel.ts';
 import { dialogueWaits, speaking } from '../speech/dialogue.ts';
 import { obtainedLayer } from './obtained.ts';
@@ -111,6 +112,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   // The activities: the dungeons' ways in and out, their screens, and the sea's word of gear.
   const { trips, screens, onFoot, heed } = startActivities(world.nodes, link, {
     ...{ foot: () => playing.foot, landNodes: () => playing.landmass.nodes },
+    onLand: (id, work) => onOtherLand({ now: () => playing.landmass, open: () => landOf(id), put: putBack }, work),
     atSea: () => (onTheSea(playing.flow) ? (playing.sea?.gear?.gear ?? null) : undefined),
     travel: (happening, work) => travel(happening, work),
     tell: (words) => tell(words),
@@ -378,15 +380,8 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   /** Joins a company member where they play, on any landmass, at their seas, the ship staying; online, a member at
    *  sea aboard their ship (`companyJoin.ts`). */
   const joinAt = companyJoin({
-    ...{
-      landmass: () => playing.landmass,
-      world,
-      open: landOf,
-      put: putBack,
-      travel,
-      intoDungeon: trips.join,
-      intoRegion: trips.joinRegion,
-    },
+    ...{ landmass: () => playing.landmass, world, open: landOf, put: putBack, travel },
+    ...{ intoDungeon: trips.join, intoRegion: trips.joinRegion },
     now: () => {
       const { flow, sea, foot } = playing;
       return {

@@ -21,6 +21,7 @@ import {
   linesBetween,
   offeredAt,
   puzzlePoints,
+  storyReached,
   talkAt,
   trackedOf,
 } from './questBook.ts';
@@ -348,4 +349,19 @@ test("the Journal's hover card is the keeper's card: the task's objectives ticke
   const done = bookCard('house', onTask(STORM, 0, [], { done: [1, 0, 0, 0] }));
   assert.ok(done?.said === 'Done' && done.steps.every((step) => step.done));
   assert.equal(bookCard('lamplighters', onTask(STORM, 0)), null, 'neither walked nor done');
+});
+
+test('a story lane reaches a task of a story quest at it, past it in that quest, or once the quest is done', () => {
+  const place = QUESTS.findIndex((quest) => quest.id === 'greyhythe') + 1;
+  const sail = QUESTS[place - 1]?.tasks.findIndex((task) => task.id === 'set-sail') ?? -1;
+  const lane = (quest: number, task: number, done: number[] = []) =>
+    ({ quest, task, counts: [], done, choices: [], at: null }) as QuestState;
+  assert.ok(sail > 0);
+  assert.equal(storyReached(lane(place, sail - 1), 'greyhythe', 'set-sail'), false, 'at Calder still');
+  assert.equal(storyReached(lane(place, sail), 'greyhythe', 'set-sail'), true, 'Calder beaten');
+  const done = Array.from({ length: place }, (_each, index) => (index === place - 1 ? 1 : 0));
+  assert.equal(storyReached(lane(0, 0, done), 'greyhythe', 'set-sail'), true, 'the quest done');
+  assert.equal(storyReached(lane(place - 1, 99), 'greyhythe', 'set-sail'), false, 'an earlier quest');
+  assert.equal(storyReached({ ...lane(place, sail), claimed: false }, 'greyhythe', 'set-sail'), false, 'not theirs');
+  assert.equal(storyReached(null, 'greyhythe', 'set-sail'), false);
 });

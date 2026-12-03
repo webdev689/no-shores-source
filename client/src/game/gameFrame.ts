@@ -45,6 +45,7 @@ import type { StoryHost } from './prologue/host.ts';
 import { TOLD_MS } from './tripBack.ts';
 import { gateWay } from './gates.ts';
 import { mooredShips, shipsLying } from './moorings.ts';
+import { HarbourShips } from './harbourShips.ts';
 import { nodeCardsAt } from './nodeCards.ts';
 import { keeperLit } from './overheadMarks.ts';
 import { HULLS } from '../water/hullMask.ts';
@@ -136,6 +137,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
   const reviveNotices = new ReviveNotices();
   const bossMoments = new BossMoments();
   const patrolNews = new PatrolNews();
+  const harbour = new HarbourShips();
 
   const footFrame = (here: Foot, controls: InputFrame, seconds: number, size: { width: number; height: number }) => {
     if (parts.heed(here)) return true;
@@ -199,8 +201,11 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     const sung = playing.after.hearing();
     if (sung) parts.music.frame(sung, seconds);
     else parts.music.onFoot(parts.world, here.node, shown.fight, seconds, band, underground);
-    // An outpost's plot, and a home's or a cabin's room and pieces, are drawn as the events' props are.
-    parts.eventProps.set(propsHere(here, shown.props, listener, walker.player.facing));
+    // An outpost's plot, a home's or a cabin's room and pieces, and the story porter's crate are drawn as the events'
+    // props are.
+    const crate = playing.quests.carried(shown.shot.eye);
+    const besides = crate.length > 0 ? [...(shown.props ?? []), ...crate] : shown.props;
+    parts.eventProps.set(propsHere(here, besides, listener, walker.player.facing));
     parts.eventProps.hang(here.outpost?.cloth() ?? null);
     if (!here.run) outOfRun();
     // A Breach's run is heard under the ground, as a dungeon is, but by its own spaces (`breachView.ts` tells them).
@@ -331,8 +336,13 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     });
     const carried = { left: walker.you.dress.outfit.left, feet: [body.x, body.y, body.z] as const };
     const ownShip = { docked: parts.docked(), lies: playing.sea?.passage.ship, hull: parts.builtShip()?.hull };
-    // A dungeon, a Breach's run, a home and a cabin draw no sea, so no ship lies by them.
-    const lying = underground ? [] : shipsLying(here.node, playing.landmass.plan, ownShip, here.held.ships);
+    // A dungeon, a Breach's run, a home and a cabin draw no sea, so no ship lies by them; a harbour's Tithe ships lie
+    // off it as its layout moors them.
+    const story = here.gear?.gear?.story;
+    const tithe = harbour.lying(here.node, playing.landmass.layouts, story, seconds, clock, water);
+    const lying = underground
+      ? []
+      : [...shipsLying(here.node, playing.landmass.plan, ownShip, here.held.ships), ...tithe];
     const moored = mooredShips(lying, clock, water);
     const more = {
       after: hands,
