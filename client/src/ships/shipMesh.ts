@@ -88,28 +88,33 @@ export function shipWaterline(name: string): Waterline {
   return { lengthM: measured.length_m, beamM: measured.beam_m, draughtM: measured.draught_m };
 }
 
-/** Each mesh's bytes while they come, so a ship warmed ahead (`warmShip`) and loaded before it came is fetched once. */
-const coming = new Map<string, Promise<ArrayBuffer>>();
+/** Each ship's mesh's bytes fetched ahead (`warmShip`), kept until its next loading takes them, so a warmed ship is
+ *  fetched once whether or not the browser's storage keeps it. */
+const warmed = new Map<string, Promise<ArrayBuffer>>();
 
-/** A published ship's mesh's bytes, from R2 by the key the manifest names. */
-async function meshBytes(name: string): Promise<ArrayBuffer> {
+/** Where a published ship's mesh lies, by the key the manifest names; null for none. */
+function meshAddress(name: string): string | null {
   const entry = (ships.ships as Readonly<Record<string, { readonly mesh: string }>>)[name];
-  if (!entry) throw new Error(`no ship is published as "${name}"`);
-  const url = ships.base + entry.mesh;
-  const kept = coming.get(url);
-  if (kept) return kept;
-  const reading = contentBytes(url).then(({ bytes }) => bytes);
-  coming.set(url, reading);
-  return reading.finally(() => coming.delete(url));
+  return entry ? ships.base + entry.mesh : null;
 }
 
-/** A published ship's mesh, fetched from R2 by the key the manifest names. */
+const meshBytes = (url: string): Promise<ArrayBuffer> => contentBytes(url).then(({ bytes }) => bytes);
+
+/** A published ship's mesh, fetched from R2, or taken from its warming; a warming that failed is fetched again. */
 export async function loadShip(name: string): Promise<ShipMesh> {
-  return readShipMesh(await meshBytes(name));
+  const url = meshAddress(name);
+  if (url === null) throw new Error(`no ship is published as "${name}"`);
+  const ahead = warmed.get(url);
+  warmed.delete(url);
+  return readShipMesh(await (ahead ? ahead.catch(() => meshBytes(url)) : meshBytes(url)));
 }
 
-/** Fetches a published ship's mesh into the browser's storage ahead of its loading; a failure is its loading's to
- *  report. */
+/** Fetches a published ship's mesh ahead of its loading, which takes it; a ship not published, or a fetch that failed,
+ *  is its loading's to meet. */
 export function warmShip(name: string): void {
-  void meshBytes(name).catch(() => undefined);
+  const url = meshAddress(name);
+  if (url === null || warmed.has(url)) return;
+  const reading = meshBytes(url);
+  reading.catch(() => undefined);
+  warmed.set(url, reading);
 }

@@ -4,6 +4,7 @@
 //! answer.
 
 use crate::check::{FRAME_HEIGHT_M, FRAME_WIDTH_M};
+use crate::geometry::{Point, ring_is_simple, rings_overlap};
 use crate::layout::Layout;
 use std::collections::BTreeSet;
 
@@ -379,11 +380,16 @@ impl Waters {
     }
 
     /// Whether each point is at least `clear_m` from every coast and isle, as `clearance` judges it, for a mask of many
-    /// points. A point nearer its bucket's middle than that middle is to any coast, by more than `clear_m` and a metre,
-    /// lies on the same side of every coast as each other such point of the bucket, and clear of every coast by
-    /// `clear_m`: the first one's side serves them all, and only the isles are measured for the rest.
+    /// points. Where every coast is simple and apart from the others, as `check` holds them, a point nearer its
+    /// bucket's middle than that middle is to any coast, by more than `clear_m` and a metre, lies on the same side of
+    /// every coast as each other such point of the bucket, and clear of every coast by `clear_m`: the first one's side
+    /// serves them all, and only the isles are measured for the rest. Coasts that cross, hold one another or themselves
+    /// have every point measured.
     #[must_use]
     pub fn clear_of_land(&self, points: impl Iterator<Item = [f64; 2]>, clear_m: f64) -> Vec<bool> {
+        if !self.coasts_apart() {
+            return points.map(|point| self.clearance(point) >= clear_m).collect();
+        }
         let mut sides: Vec<Option<bool>> = vec![None; self.coast_gaps.len()];
         let middle_of = |index: usize| (index as f64 + 0.5) * BUCKET_M;
         points
@@ -399,6 +405,27 @@ impl Waters {
                 (if land { 0.0 } else { self.nearest_isle(point) }) >= clear_m
             })
             .collect()
+    }
+
+    /// Whether every coast is simple and neither crosses nor holds another: the rings came from whole metres, so they
+    /// go back to them exactly. Coasts whose boxes are apart are apart without a closer look.
+    fn coasts_apart(&self) -> bool {
+        let rings: Vec<Vec<Point>> =
+            self.rings.iter().map(|ring| ring.iter().map(|&[x, y]| Point::new(x as i64, y as i64)).collect()).collect();
+        let boxes: Vec<[i64; 4]> = rings
+            .iter()
+            .map(|ring| {
+                let (xs, ys) = (ring.iter().map(|point| point.x), ring.iter().map(|point| point.y));
+                [xs.clone().min(), ys.clone().min(), xs.max(), ys.max()].map(|edge| edge.unwrap_or(0))
+            })
+            .collect();
+        let boxes_apart = |a: [i64; 4], b: [i64; 4]| a[2] < b[0] || b[2] < a[0] || a[3] < b[1] || b[3] < a[1];
+        rings.iter().all(|ring| ring.len() >= 3 && ring_is_simple(ring))
+            && (0..rings.len()).all(|first| {
+                (first + 1..rings.len()).all(|second| {
+                    boxes_apart(boxes[first], boxes[second]) || !rings_overlap(&rings[first], &rings[second])
+                })
+            })
     }
 
     /// The water at a point; none on land (a continent or an isle), for a layout with no continent, or for a point that

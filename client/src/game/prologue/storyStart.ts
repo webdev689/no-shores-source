@@ -107,8 +107,8 @@ export function onceFetched<Drawn = WreckDrawn>(
     }));
 }
 
-/** Fetches the story's ships, the brig and the frigate, into the browser's storage while the game loads, so the story
- *  does not wait on them as it starts. */
+/** Fetches the story's ships, the brig and the frigate, while the game loads, kept for the story to take as it starts
+ *  rather than wait on. */
 export function warmStoryShips(): void {
   warmShip('brig');
   warmShip('frigate');

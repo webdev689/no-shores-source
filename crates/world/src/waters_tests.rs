@@ -328,21 +328,30 @@ fn the_mask_of_clear_points_agrees_with_clearance_point_by_point() {
 }
 
 #[test]
-fn each_bucket_lists_every_edge_that_measuring_them_all_keeps() {
-    let waters = Waters::new(&world_layout());
-    let half_diagonal = BUCKET_M * std::f64::consts::FRAC_1_SQRT_2 + 1.0;
-    for bucket in (0..waters.rows * waters.columns).step_by(11) {
-        let (column, row) = (bucket % waters.columns, bucket / waters.columns);
-        let middle = [(column as f64 + 0.5) * BUCKET_M, (row as f64 + 0.5) * BUCKET_M];
-        let distances: Vec<f64> =
-            waters.edges.iter().map(|edge| to_segment(middle, edge.from, edge.to).0.sqrt()).collect();
-        let least = distances.iter().copied().fold(f64::INFINITY, f64::min);
-        let kept: Vec<u32> = (0..distances.len() as u32)
-            .filter(|&edge| distances[edge as usize] <= least + 2.0 * half_diagonal)
-            .collect();
-        assert_eq!(waters.nearest_lists[bucket], kept, "bucket {bucket}");
-        assert_eq!(waters.coast_gaps[bucket], least, "bucket {bucket}");
+fn crossing_or_nested_coasts_have_every_point_of_a_mask_measured() {
+    let square = |left: i64, top: i64, side: i64| crate::layout::Continent {
+        id: format!("square-{left}-{top}"),
+        outline: [(0, 0), (side, 0), (side, side), (0, side)]
+            .map(|(x, y)| crate::geometry::Point::new(left + x, top + y))
+            .to_vec(),
+        climate: None,
+    };
+    let crossing = Layout {
+        continents: vec![square(400_000, 400_000, 900_000), square(800_000, 700_000, 900_000)],
+        ..Layout::default()
+    };
+    let nested = Layout {
+        continents: vec![square(400_000, 400_000, 1_600_000), square(800_000, 800_000, 300_000)],
+        ..Layout::default()
+    };
+    for layout in [crossing, nested] {
+        let waters = Waters::new(&layout);
+        assert!(!waters.coasts_apart());
+        let points = grid_points(30_000.0);
+        let one_by_one: Vec<bool> = points.iter().map(|&point| waters.clearance(point) >= 3_000.0).collect();
+        assert_eq!(waters.clear_of_land(points.into_iter(), 3_000.0), one_by_one);
     }
+    assert!(Waters::new(&world_layout()).coasts_apart(), "the world's coasts are apart, as its check holds them");
 }
 
 #[test]

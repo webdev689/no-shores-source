@@ -40,21 +40,35 @@ test('a ship mesh reads as its header, its vertices and its triangles', () => {
   assert.deepEqual(mesh.waterline, { lengthM: 6, beamM: 2, draughtM: 0.5 });
 });
 
-test('a ship warmed ahead and loaded while it still comes is fetched once, and loaded later is fetched again', async () => {
+test('a warmed ship is fetched once for the loading that takes it, the next is fetched again, a failed one afresh', async () => {
   const asked: string[] = [];
+  let refuse = false;
   const realFetch = globalThis.fetch;
   globalThis.fetch = (async (url: string) => {
     asked.push(url);
     await new Promise((done) => setTimeout(done, 5));
-    return new Response(meshFile(4, [0, 1, 2]));
+    return refuse ? new Response('', { status: 404 }) : new Response(meshFile(4, [0, 1, 2]));
   }) as typeof fetch;
   try {
     warmShip('brig');
-    const [first, second] = await Promise.all([loadShip('brig'), loadShip('brig')]);
-    assert.equal(asked.length, 1, 'the warm and both loads share one fetch');
-    assert.deepEqual([first.vertexCount, second.vertexCount], [4, 4]);
-    await loadShip('brig');
-    assert.equal(asked.length, 2, 'once it came, nothing holds it here');
+    warmShip('brig');
+    assert.equal((await loadShip('brig')).vertexCount, 4);
+    assert.equal(asked.length, 1, 'the warming, asked twice, and the loading share one fetch');
+    await new Promise((done) => setTimeout(done, 1));
+    warmShip('frigate');
+    await new Promise((done) => setTimeout(done, 20));
+    await loadShip('frigate');
+    assert.equal(asked.length, 2, 'a warming that came is kept for its loading');
+    await loadShip('frigate');
+    assert.equal(asked.length, 3, 'a loading took it, so the next fetches again');
+    refuse = true;
+    warmShip('brig');
+    await new Promise((done) => setTimeout(done, 20));
+    refuse = false;
+    assert.equal((await loadShip('brig')).vertexCount, 4, 'a failed warming is fetched afresh');
+    assert.equal(asked.length, 5);
+    warmShip('no such ship');
+    await assert.rejects(loadShip('no such ship'), /no ship is published/);
   } finally {
     globalThis.fetch = realFetch;
   }
