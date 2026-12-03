@@ -73,6 +73,9 @@ caster's soft lock.
 - Charge and cooldowns are kept by the room while the player is in it, and for ten minutes after they leave, given
   back as they rejoin; a first join starts the Anima empty and the Tenets ready.
 
+Replaced in part by [[The Roaming Animas as Claude Builds Them]]: the three Animas, and the fragments Pursuit, Hunger
+and Dread.
+
 ### Storm (Volt): agile, and deals damage
 
 | Spell | What it does | Recharge |

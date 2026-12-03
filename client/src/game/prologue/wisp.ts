@@ -1,4 +1,4 @@
-// The wisp, one of the Stormcallers' hounds ("The Old Beacon Rolls", "The Six Hounds": the size of an apple, the
+// The wisp, one of the Stormcallers' hounds ("The Old Beacon Rolls", "The Hounds": the size of an apple, the
 // colour at the heart of a gas flame, drifting as if waiting), shown and never explained: how long each part of its
 // coming lasts (where it flies is `wispCourse.ts`), and its look, in Volt's colours as the fight's own spells are
 // drawn: a white-blue core, a soft halo, a trail of motes and small arcs crackling off it; and, as it engulfs them,

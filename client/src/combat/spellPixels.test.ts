@@ -11,7 +11,6 @@ import {
   HOT,
   LIGHT,
   Laid,
-  RAVEN,
   STAR,
   billboard,
   birdSprite,
@@ -133,17 +132,13 @@ test("the sun's rays turn with it, a sixteenth of a turn at a time", () => {
 });
 
 test("a bird's wings beat: up over its back, then down below its belly", () => {
-  for (const shape of [FIRE_BIRD, RAVEN]) {
-    const [up, down] = [birdSprite(shape, 0, 0), birdSprite(shape, 2, 0)];
-    assert.ok(litAbove(up) > litAbove(down), 'the wings are higher on the up beat');
-    assert.notDeepEqual(birdSprite(shape, 1, 0).cells, up.cells);
-  }
+  const [up, down] = [birdSprite(FIRE_BIRD, 0, 0), birdSprite(FIRE_BIRD, 2, 0)];
+  assert.ok(litAbove(up) > litAbove(down), 'the wings are higher on the up beat');
+  assert.notDeepEqual(birdSprite(FIRE_BIRD, 1, 0).cells, up.cells);
 });
 
-test('the fire bird burns white-hot through its body; the raven only at its eye', () => {
+test('the fire bird burns white-hot through its body', () => {
   assert.ok(cellsAt(birdSprite(FIRE_BIRD, 0, 0), HOT) > 10);
-  const ravenHot = cellsAt(birdSprite(RAVEN, 0, 0), HOT);
-  assert.ok(ravenHot > 0 && ravenHot <= 4, `the raven has ${ravenHot} white-hot cells`);
 });
 
 test('a blade a quarter turn round is the same blade turned', () => {

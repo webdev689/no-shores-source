@@ -12,7 +12,8 @@ fn the_arts_file_reads_whole() {
     assert_eq!(keys, ["storm", "divine", "shadow"]);
     assert_eq!(file.art(1).map(|art| art.element), Some(2), "Storm is Volt");
     assert_eq!(file.art(3).and_then(|art| art.spell(2)).map(|spell| spell.key.as_str()), Some("vanish"));
-    assert_eq!(file.art(1).and_then(|art| art.fragment("pursuit")).map(|found| found.orbs), Some(2));
+    assert_eq!(file.art(1).and_then(|art| art.fragment("pursuit")).map(|found| found.orb_every_s), Some(0.4));
+    assert_eq!(file.art(3).and_then(|art| art.spell(0)).map(|spell| spell.name.as_str()), Some("Shadow Lashes"));
     assert!((file.cast.release_s - 0.3).abs() < 1e-9);
 }
 

@@ -81,3 +81,6 @@ Replaced in part by [[The Key Strip Is a Compact Panel, a Held Key Leaves, and S
 the game's menu no longer opens (it is gone); Escape opens Settings, and the leave held waits until she is done.
 
 Replaced in part by [[The Text Pass as Claude Makes It]]: a press with no horse says "No horse."
+
+Replaced in part by [[The Roaming Animas as Claude Builds Them]]: the Stormcallers' book tells the hounds in "The
+Hounds".

@@ -17,7 +17,9 @@ impl Room {
         let on_deck = matches!(self.floor, Floor::Deck(_));
         let Some(found) = self.players.get(&player) else { return };
         let body = found.fighter.body;
-        let lets = found.character.may_ride() && !on_deck && found.steed.lets_ride(&body);
+        // Tempest and the Shadow Lashes hold the hands: no mounting while either is out.
+        let held = combat::anima::holds_hands(&found.fighter);
+        let lets = found.character.may_ride() && !on_deck && !held && found.steed.lets_ride(&body);
         let riding = input.intent.controls.mounted && lets;
         let aside = if found.mounted && !riding { self.aside(&body) } else { [body.x, body.y, body.z] };
         let Some(found) = self.players.get_mut(&player) else { return };

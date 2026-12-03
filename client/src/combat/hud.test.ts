@@ -439,7 +439,17 @@ test('the screen’s red edge comes for a blow the player takes, never for their
 test('every word the display stands still on the screen is a whole step of the face’s 11 px grid, so it draws sharp', () => {
   const hud = new Hud();
   const { matrix, foeAt } = levelView();
-  const statuses = { crit: 0, expose: 0, charge: 0, haste: 600, linked: 0, veiled: 300, chargeImmune: 0 };
+  const statuses = {
+    crit: 0,
+    expose: 0,
+    charge: 0,
+    haste: 600,
+    linked: 0,
+    veiled: 300,
+    tempest: 0,
+    lashes: 0,
+    chargeImmune: 0,
+  };
   hud.update(
     bare({
       matrix,
@@ -460,7 +470,17 @@ test('every word the display stands still on the screen is a whole step of the f
 
 test('a resize across the display’s steps lays its corners again each way, and the narrow view stacks them', () => {
   const hud = new Hud();
-  const statuses = { crit: 0, expose: 0, charge: 0, haste: 600, linked: 0, veiled: 0, chargeImmune: 0 };
+  const statuses = {
+    crit: 0,
+    expose: 0,
+    charge: 0,
+    haste: 600,
+    linked: 0,
+    veiled: 0,
+    tempest: 0,
+    lashes: 0,
+    chargeImmune: 0,
+  };
   const frame = (width: number, height: number): HudFrame => ({
     own: standing,
     foes: [],

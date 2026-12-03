@@ -18,23 +18,29 @@ const COLOURS: Record<PaperMark['kind'], string> = {
   portal: '#6b3fa0',
   stairs: '#3a2816',
 };
-/** A mark's size (CSS px), how much a mark on another storey shows, and how fast the way in's staff pulses (a
- *  second). */
+/** A mark's size and the player's, larger and haloed so it is found at a glance (interface px); how much a mark on
+ *  another storey shows, and how fast the way in's staff pulses (a second). */
 const MARK_PX = 18;
+const PLAYER_PX = 30;
+const HALO = '#f8eed6';
 const FAINT = 0.4;
 const PULSE_HZ = 0.8;
 
-/** Each mark's drawing, 16 units square, in its colour, outlined in ink. */
+/** Each mark's drawing, 16 units square, in its colour, outlined in ink; the player's in a pale halo, with room
+ *  round it for the halo. */
 function markSvg(kind: PaperMark['kind']): string {
   const colour = COLOURS[kind];
   const shapes: Record<PaperMark['kind'], string> = {
-    player: `<path d="M8 1 L14 15 L8 11.5 L2 15 Z" fill="${colour}" stroke="${INK}" stroke-width="1"/>`,
+    player:
+      `<path d="M8 1 L14 15 L8 11.5 L2 15 Z" fill="none" stroke="${HALO}" stroke-width="4" stroke-linejoin="round"/>` +
+      `<path d="M8 1 L14 15 L8 11.5 L2 15 Z" fill="${colour}" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/>`,
     company: `<path d="M8 2 L13 14 L8 11 L3 14 Z" fill="${colour}" stroke="${INK}" stroke-width="1"/>`,
     wayIn: `<path d="M8 4 L8 16" stroke="${colour}" stroke-width="1.6"/><circle cx="8" cy="3" r="2.4" fill="#e2b450" stroke="${colour}"/>`,
     portal: `<path d="M3 15 L3 7 A5 5 0 0 1 13 7 L13 15 Z" fill="${colour}" fill-opacity="0.35" stroke="${colour}" stroke-width="1.4"/>`,
     stairs: `<path d="M1 15 L1 11 L5 11 L5 7 L9 7 L9 3 L15 3 L15 15 Z" fill="#d9c49a" stroke="${colour}" stroke-width="1.2"/>`,
   };
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">${shapes[kind]}</svg>`;
+  const box = kind === 'player' ? '-2 -2 20 20' : '0 0 16 16';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${shapes[kind]}</svg>`;
 }
 
 const words = (text: string, size = 1): Node => ({
@@ -42,15 +48,18 @@ const words = (text: string, size = 1): Node => ({
 });
 
 /** The paper's words and marks for `shown`, of the dungeon `name`, the chests counted as `chests`, at `seconds`, none
- *  under the gauntlets' `covers` (CSS px from the paper's top left). */
+ *  under the gauntlets' `covers` (CSS px from the paper's top left). The map is laid in CSS pixels and the interface in
+ *  its own, `perCss` of them a CSS pixel (not one where the screen's ratio is not whole, or a size is chosen). */
 export function paperNode(
   shown: MapShown,
   name: string,
   chests: string | null,
   seconds: number,
   covers: readonly { readonly x: number; readonly y: number; readonly width: number; readonly height: number }[] = [],
+  perCss = 1,
 ): Node {
   const { paper } = shown;
+  const laid = (css: number) => Math.round(css * perCss);
   const held = (x: number, y: number) =>
     covers.some((cover) => x >= cover.x && y >= cover.y && x <= cover.x + cover.width && y <= cover.y + cover.height);
   const storeyLine =
@@ -61,13 +70,14 @@ export function paperNode(
   const pulse = 0.65 + 0.35 * Math.sin(seconds * Math.PI * 2 * PULSE_HZ);
   const marks: Child[] = shown.marks.flatMap((mark): Child[] => {
     if (held(mark.x, mark.y)) return [];
-    const [x, y] = [Math.round(paper.x + mark.x), Math.round(paper.y + mark.y)];
+    const [x, y] = [laid(paper.x + mark.x), laid(paper.y + mark.y)];
     const turns = mark.kind === 'player' || mark.kind === 'company';
+    const size = mark.kind === 'player' ? PLAYER_PX : MARK_PX;
     const shade = (mark.faint ? FAINT : 1) * (mark.kind === 'wayIn' ? pulse : 1);
     return [
       {
-        width: MARK_PX,
-        height: MARK_PX,
+        width: size,
+        height: size,
         through: true,
         opacity: shade,
         float: { to: 'screen', anchor: [0.5, 0.5], x, y },
@@ -83,8 +93,8 @@ export function paperNode(
         // stays on the paper.
         float:
           PHONE.on && mark.x > paper.width / 2
-            ? { to: 'screen', anchor: [1, 1], x: x - MARK_PX / 2 - 2, y: y - MARK_PX / 2, kept: true }
-            : { to: 'screen', anchor: [0, 1], x: x + MARK_PX / 2 + 2, y: y - MARK_PX / 2, kept: true },
+            ? { to: 'screen', anchor: [1, 1], x: x - size / 2 - 2, y: y - size / 2, kept: true }
+            : { to: 'screen', anchor: [0, 1], x: x + size / 2 + 2, y: y - size / 2, kept: true },
         children: [words(mark.name)],
       },
     ];
@@ -97,8 +107,8 @@ export function paperNode(
     float: {
       to: 'screen',
       anchor: [0.5, 0.5],
-      x: Math.round(paper.x + paper.width - middle + Math.sin(yaw) * reach),
-      y: Math.round(paper.y + middle - Math.cos(yaw) * Math.sin(pitch) * reach),
+      x: laid(paper.x + paper.width - middle + Math.sin(yaw) * reach),
+      y: laid(paper.y + middle - Math.cos(yaw) * Math.sin(pitch) * reach),
     },
     children: [words('N')],
   };
@@ -113,8 +123,8 @@ export function paperNode(
         direction: 'column',
         gap: 4,
         // As wide as the paper leaves, a long name wrapping on a phone's narrow parchment.
-        maxWidth: Math.max(1, Math.round(paper.width - 48)),
-        float: { to: 'screen', x: Math.round(paper.x + 24), y: Math.round(paper.y + 20) },
+        maxWidth: Math.max(1, laid(paper.width) - 48),
+        float: { to: 'screen', x: laid(paper.x) + 24, y: laid(paper.y) + 20 },
         children: [
           { text: { words: name, size: 2, colour: INK } },
           storeyLine ? words(storeyLine) : null,

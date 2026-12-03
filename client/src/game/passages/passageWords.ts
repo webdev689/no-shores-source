@@ -11,7 +11,8 @@ import type {
   PassageWeb,
   PassageZone,
 } from '../../rules/passageRules.ts';
-import { kindWords, lampWords, levelsWords, PUBLIC_WAY, tooHard } from './passageMap.ts';
+import type { LandGlyph } from '../../heldmap/landGlyphs.ts';
+import { DEAL_MARKS, kindWords, lampWords, levelsWords, PUBLIC_WAY, tooHard } from './passageMap.ts';
 
 export { PUBLIC_WAY };
 
@@ -90,6 +91,11 @@ export interface OnwardSign {
   readonly goal: string | null;
   /** Whether the zone beyond lies on the week's public way. */
   readonly public: boolean;
+  /** Its seal, the map's glyph for its kind (a lamp lit this week the lit lamp's); its depth; the lamps lit this week
+   *  on the island, which the dive's track shows lit. */
+  readonly glyph: LandGlyph;
+  readonly at: number;
+  readonly lit: readonly number[];
 }
 
 /** A Gauntlet's far mouth, as its sign says it. */
@@ -169,6 +175,9 @@ export function onwardSign(
     shut: open ? null : 'Shut until the work here is done.',
     goal: far ? FAR_MOUTH : null,
     public: zone.public,
+    glyph: zone.deal === 'lamp' && lit.includes(lamp) ? 'litLamp' : DEAL_MARKS[zone.deal].glyph,
+    at: zone.depth,
+    lit,
   };
 }
 
@@ -235,9 +244,14 @@ export function lampPrompt(lit: boolean, guarded: boolean, cold = false, onward 
   return { lit, deed, under: cold ? 'The Tithe come while you hold' : 'Keeps what you carry' };
 }
 
-/** The haul as its panel shows it: a line each, and the warning while anything is carried. */
+/** What a line of the haul is, which its mark is coloured by: an item by its rarity's name, or a Vestige, a material
+ *  or the cold lantern. */
+export type HaulMark = string;
+
+/** The haul as its panel shows it: a line each and its mark, and the warning while anything is carried. */
 export interface HaulView {
   readonly lines: readonly string[];
+  readonly marks: readonly HaulMark[];
   readonly warning: string | null;
 }
 
@@ -250,7 +264,13 @@ export function haulView(haul: PassageHaul): HaulView {
     ...haul.materials.map((material) => `${material.name} × ${material.count}`),
     ...(haul.lantern ? ['A cold lantern'] : []),
   ];
-  return { lines, warning: lines.length > 0 ? HAUL_WARNING : null };
+  const marks = [
+    ...haul.items.map((item) => item.rarity),
+    ...(haul.vestiges > 0 ? ['Vestige'] : []),
+    ...haul.materials.map(() => 'Material'),
+    ...(haul.lantern ? ['Lantern'] : []),
+  ];
+  return { lines, marks, warning: lines.length > 0 ? HAUL_WARNING : null };
 }
 
 /** What the leave held says under its place in a passage zone while the haul holds anything. */

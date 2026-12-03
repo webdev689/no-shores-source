@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { FightCaptain, FightEvent, FightOrders, FightVessel, FightView } from '../rules/fightRules.ts';
-import { type FightSource, Fighting, wordsFor } from './fighting.ts';
+import type { Batteries, FightCaptain, FightEvent, FightOrders, FightVessel, FightView } from '../rules/fightRules.ts';
+import { type FightSource, Fighting, layWords, sideReady, wordsFor } from './fighting.ts';
 
 const vessel: FightVessel = {
   ship: [0, 0, 0, 0, 0, 0, 0, 2],
@@ -14,7 +14,7 @@ const vessel: FightVessel = {
   max_crew: 0,
   state: 'afloat',
   fires: 0,
-  guns: { left: [0, 0], progress: [1, 1], load: 'round', braced: false },
+  guns: { left: [0, 0, 0, 0], progress: [1, 1, 1, 1], load: 'round', braced: false, barrels: 4 },
   boost: [0, 1],
 };
 const captain: FightCaptain = {
@@ -208,18 +208,18 @@ test('the lay is said on target only while its side can fire', async () => {
     reach: 300,
     ends: [],
     radius: 2,
-    spread: 1,
     on_target: true,
   } as const;
-  const said = async (left: readonly [number, number]) => {
+  const said = async (left: Batteries) => {
     const player = { ...vessel, guns: { ...vessel.guns, left } };
     const fighting = await begun(source({ lay, player }).fights);
     fighting.advance(0.1, IDLE, 1, failed);
     await settle();
     return fighting.lines(1).find((line) => line.startsWith('Laying'));
   };
-  assert.equal(await said([0, 0]), 'Laying the port guns: on target.');
-  assert.equal(await said([4.2, 0]), 'Laying the port guns.', 'reloading');
+  assert.equal(await said([0, 0, 0, 0]), 'Laying the port guns: on target.');
+  assert.equal(await said([4.2, 0, 0, 0]), 'Laying the port guns.', 'reloading');
+  assert.equal(await said([0, 4.2, 0, 0]), 'Laying the port guns: on target.', 'the starboard guns reload');
 });
 
 test("every captain's strike and sinking is told by its own name", async () => {
@@ -241,6 +241,33 @@ test('DFO says a struck captain surrenders and rigging shot away sets no sail', 
   assert.equal(wordsFor({ kind: 'state', ship: 1, state: 'struck' }, named), 'The Tithe Sloop surrenders!');
   assert.equal(wordsFor({ kind: 'no-sail' }, named), 'The rigging is shot away. No sail will set.');
   assert.equal(wordsFor({ kind: 'run-out', side: 'port' }, named), null);
+});
+
+test('DFO tells a battery still reloading by its name, and a stern with no fire barrel left', () => {
+  const named = () => 'Tithe Sloop';
+  const reloading = { kind: 'refused', why: 'reloading', side: 'bow', left: 1.2 } as const;
+  assert.equal(wordsFor(reloading, named), 'The bow guns are reloading (1.2 s).');
+  assert.equal(wordsFor({ kind: 'refused', why: 'no-barrels', side: 'stern' }, named), 'No fire barrels left.');
+});
+
+test('a battery may fire once loaded, afloat and unbraced; the stern only with a fire barrel left', () => {
+  const ready = (more: Partial<FightVessel['guns']>, side: Parameters<typeof sideReady>[1], state = 'afloat') =>
+    sideReady({ state, guns: { ...vessel.guns, ...more } }, side);
+  assert.deepEqual(
+    (['port', 'starboard', 'bow', 'stern'] as const).map((side) => ready({ left: [0, 2, 0, 1] }, side)),
+    [true, false, true, false],
+    'each by its own reload',
+  );
+  assert.equal(ready({ barrels: 0 }, 'stern'), false, 'no fire barrel to roll');
+  assert.equal(ready({ barrels: 0 }, 'bow'), true, 'the bow guns need none');
+  assert.equal(ready({ braced: true }, 'bow'), false);
+  assert.equal(ready({}, 'port', 'sinking'), false);
+});
+
+test("the panel says a lay's battery, on target only while it can fire; the stern's rolls a fire barrel", () => {
+  assert.equal(layWords({ side: 'bow', on_target: true }, true), 'Laying the bow guns: on target.');
+  assert.equal(layWords({ side: 'starboard', on_target: true }, false), 'Laying the starboard guns.');
+  assert.equal(layWords({ side: 'stern', on_target: false }, true), 'Stern: roll a fire barrel.');
 });
 
 test('a release fires the lay the look last held, as the aim lets go', async () => {

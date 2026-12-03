@@ -1,18 +1,18 @@
-//! The lights Overlook's city burns at night: lamp posts along the edges of the avenues' roads and their ramps,
-//! lanterns along the quay's seaward edge and down the piers, and the harbour mouth's light on the heads of the two
-//! piers nearest the harbour. Where each stands is the plan's, the same on every machine. The blocks' own streets are
-//! lit by the page, which holds their ground tiles. Only Overlook is lit, and never as a ruin.
+//! The lights Overlook's city burns at night: lamp posts along its ways (both edges of each road in, one side of each
+//! street), lanterns along the quay's seaward edge and down the piers, and the harbour mouth's light on the heads of
+//! the two piers nearest the harbour. Where each stands is the plan's, the same on every machine. Only Overlook is lit,
+//! and never as a ruin.
 
 use crate::footprint::Footprint;
-use crate::grid::{CELL_M, Grid};
 use crate::landmarks::ahead;
 use crate::solids::Solid;
-use crate::terraces::Footing;
 use crate::walls::{PIER_M, QUAY_M, QUAY_TOP_M, piers, quay_runs};
-use crate::{Cell, Use};
+use land::ground::Ground;
 use land::pads::Pad;
 use serde::Serialize;
-use std::collections::BTreeMap;
+use town::grown::{Building, Prop, Way, WayKind};
+use town::index::Buckets;
+use town::ways::{resampled, to_segment};
 
 /// What kind of light it is: the page draws each its own post and flame.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -33,31 +33,38 @@ pub struct Light {
     pub kind: LightKind,
 }
 
-/// A cell's ground tiles a side, and the road's band through an avenue's middle, in tiles: the page's `avenueTile`.
-const TILES: f64 = 16.0;
-const TILE_M: f64 = CELL_M / TILES;
-const ROAD_LOW: f64 = TILES / 2.0 - 3.0;
-const ROAD_HIGH: f64 = TILES / 2.0 + 3.0;
-/// A lamp every four tiles along a road's edge, the first in the middle of the first two.
-const LAMP_EVERY_TILES: f64 = 4.0;
-/// How far in from the paving's edge a post stands, metres.
+/// A lamp along each edge of a road in, and along one side of a street, every so many metres; none along a lane.
+pub const ROAD_EVERY_M: f64 = 25.6;
+pub const STREET_EVERY_M: f64 = 22.0;
+/// How far in from a way's edge a post stands, metres.
 const EDGE_INSET_M: f64 = 0.8;
 /// How far a post keeps clear of a solid's footprint, metres.
 pub const CLEAR_M: f64 = 0.5;
+/// How far a lamp keeps from a building's walls and its door, from a prop, and from the plaza, metres. A building's
+/// walls stand a cell in from its box at least (its eaves' open ground), so a row standing a metre back from a way's
+/// edge leaves a lamp room at it.
+pub const BUILDING_CLEAR_M: f64 = 2.0;
+pub const BOX_OPEN_M: f64 = town::plans::CELL_M;
+pub const PROP_CLEAR_M: f64 = 0.6;
+pub const PLAZA_CLEAR_M: f64 = 12.0;
 /// Lanterns along the quay, and down each edge of a pier, metres apart.
 const QUAY_EVERY_M: f64 = 20.0;
 const PIER_EVERY_M: f64 = 24.0;
 /// The least distance between two lights, metres, so two edges meeting at a corner light it once.
 pub const LEAST_APART_M: f64 = 6.0;
 
-/// What the lights are placed by: the plan's grid, cells, pads (later over earlier), the solids that stand, the
-/// ground kept clear of lamps (the plaza and the landmark's base) and the footprint the harbour is laid along.
+/// What the lights are placed by: the land and the pads laid on it (later over earlier), the town's ways, buildings
+/// and props, the solids that stand, the plaza and the other ground kept clear of lamps (the landmark's base), and
+/// the footprint the harbour is laid along.
 #[derive(Debug)]
 pub struct Lit<'plan> {
-    pub grid: &'plan Grid,
-    pub cells: &'plan [Cell],
+    pub ground: &'plan Ground,
     pub pads: &'plan [Pad],
+    pub ways: &'plan [Way],
+    pub buildings: &'plan [Building],
+    pub props: &'plan [Prop],
     pub solids: Vec<&'plan Solid>,
+    pub plaza: [f64; 4],
     pub keep_off: &'plan [[f64; 4]],
     pub footprint: &'plan Footprint,
     /// Where the harbour's way meets the shore, if the city has one.
@@ -70,22 +77,59 @@ pub fn lit(city_id: &str, ruined: bool) -> bool {
     city_id == crate::hub::HUB_CITY && !ruined
 }
 
-/// Every light the city burns: the avenues' lamps, then the harbour's lanterns and its mouth, each standing on the
-/// ground or on the quay, clear of every solid and of the kept ground, and no nearer another than LEAST_APART_M.
+/// Every light the city burns: the ways' lamps, then the harbour's lanterns and its mouth, each standing on the ground
+/// or on the quay, clear of every solid, building, door and prop, of the plaza and the kept ground, and no nearer
+/// another than LEAST_APART_M.
 #[must_use]
 pub fn lights(lit: &Lit) -> Vec<Light> {
     let mut kept: Vec<Light> = Vec::new();
-    let candidates = avenue_lamps(lit).into_iter().chain(harbour_lights(lit.footprint, lit.harbour));
+    let mut taken = Buckets::default();
+    let solids: Vec<[f64; 6]> = lit.solids.iter().map(|solid| solid.bounds()).collect();
+    let mut standing = Buckets::default();
+    for (number, bounds) in solids.iter().enumerate() {
+        standing.insert([bounds[0], bounds[1]], [bounds[2], bounds[3]], number);
+    }
+    let mut buildings = Buckets::default();
+    for (number, building) in lit.buildings.iter().enumerate() {
+        let (low, high) = town::index::bounds(&building.corners);
+        buildings.insert(low, high, number);
+    }
+    let mut props = Buckets::default();
+    for (number, prop) in lit.props.iter().enumerate() {
+        props.insert([prop.at[0], prop.at[1]], [prop.at[0], prop.at[1]], number);
+    }
+    let candidates = way_lamps(lit.ways).into_iter().chain(harbour_lights(lit.footprint, lit.harbour));
     for (place, kind, foot) in candidates {
-        let Some(up) = foot.or_else(|| ground_under(lit.pads, place)) else { continue };
-        let kept_off = lit.keep_off.iter().any(|&bounds| within(bounds, place, CLEAR_M));
-        let crowded = kept.iter().any(|light| {
+        let up =
+            foot.or_else(|| ground_under(lit.pads, place)).unwrap_or_else(|| lit.ground.height_at(place[0], place[1]));
+        let kept_off = within(lit.plaza, place, PLAZA_CLEAR_M)
+            || lit.keep_off.iter().any(|&bounds| within(bounds, place, CLEAR_M));
+        let near = |reach: f64| ([place[0] - reach, place[1] - reach], [place[0] + reach, place[1] + reach]);
+        let (low, high) = near(LEAST_APART_M);
+        let crowded = taken.near(low, high).into_iter().any(|number: usize| {
+            let light: &Light = &kept[number];
             let (east, south) = (light.at[0] - place[0], light.at[1] - place[1]);
             east * east + south * south < LEAST_APART_M * LEAST_APART_M
         });
-        if kept_off || crowded || blocked(&lit.solids, place, up) {
+        let (low, high) = near(BUILDING_CLEAR_M);
+        let by_building = buildings.near(low, high).into_iter().any(|number| {
+            let building = &lit.buildings[number];
+            let door = [building.door[0] - place[0], building.door[1] - place[1]];
+            door[0] * door[0] + door[1] * door[1] < BUILDING_CLEAR_M * BUILDING_CLEAR_M
+                || off_ring(&building.corners, place) + BOX_OPEN_M < BUILDING_CLEAR_M
+        });
+        let (low, high) = near(PROP_CLEAR_M);
+        let by_prop = props.near(low, high).into_iter().any(|number| {
+            let at = lit.props[number].at;
+            (at[0] - place[0]) * (at[0] - place[0]) + (at[1] - place[1]) * (at[1] - place[1])
+                < PROP_CLEAR_M * PROP_CLEAR_M
+        });
+        let (low, high) = near(CLEAR_M);
+        let near_solids: Vec<&Solid> = standing.near(low, high).into_iter().map(|number| lit.solids[number]).collect();
+        if kept_off || crowded || by_building || by_prop || blocked(&near_solids, place, up) {
             continue;
         }
+        taken.insert(place, place, kept.len());
         kept.push(Light { at: [place[0], place[1], up], kind });
     }
     kept
@@ -106,6 +150,19 @@ fn within(bounds: [f64; 4], place: [f64; 2], margin: f64) -> bool {
     place[0] > west - margin && place[0] < east + margin && place[1] > north - margin && place[1] < south + margin
 }
 
+/// How far a point stands outside a ring of four corners in turn round it: 0 inside.
+#[must_use]
+pub fn off_ring(ring: &[[f64; 2]; 4], place: [f64; 2]) -> f64 {
+    let side = |from: [f64; 2], to: [f64; 2]| {
+        (to[0] - from[0]) * (place[1] - from[1]) - (to[1] - from[1]) * (place[0] - from[0])
+    };
+    let sides: Vec<f64> = (0..4).map(|at| side(ring[at], ring[(at + 1) % 4])).collect();
+    if sides.iter().all(|&value| value >= 0.0) || sides.iter().all(|&value| value <= 0.0) {
+        return 0.0;
+    }
+    (0..4).map(|at| to_segment(place, ring[at], ring[(at + 1) % 4])).fold(f64::INFINITY, f64::min)
+}
+
 /// The ground's level at a point: the last pad laid over it.
 fn ground_under(pads: &[Pad], place: [f64; 2]) -> Option<f64> {
     pads.iter().rev().find(|pad| within(pad.bounds, place, 0.0)).map(|pad| pad.level_at(place[0], place[1]))
@@ -115,60 +172,22 @@ fn ground_under(pads: &[Pad], place: [f64; 2]) -> Option<f64> {
 /// the ground's under it.
 type Candidate = ([f64; 2], LightKind, Option<f64>);
 
-/// Which of an avenue's sides its road leaves by: north, south, west, east.
-type Sides = [bool; 4];
-
-/// Whether an avenue cell's road covers a point, in tiles from the cell's north-west corner (the page's `avenueTile`).
-fn on_road(sides: Sides, across: f64, down: f64) -> bool {
-    let [north, south, west, east] = sides;
-    let band = ROAD_LOW..ROAD_HIGH;
-    let (in_columns, in_rows) = (band.contains(&across), band.contains(&down));
-    (in_columns && ((north && down < ROAD_HIGH) || (south && down >= ROAD_LOW)))
-        || (in_rows && ((west && across < ROAD_HIGH) || (east && across >= ROAD_LOW)))
-}
-
-/// Lamps along every edge of each avenue's road: at every fourth tile along the four lines the road's band can
-/// end on, where the road lies on one side of the line and not the other, just in on the road's side. A cell paved
-/// whole (a gate's square) has no edge in it.
-fn avenue_lamps(lit: &Lit) -> Vec<Candidate> {
-    let used: BTreeMap<(usize, usize), &Use> =
-        lit.cells.iter().map(|cell| ((cell.column, cell.row), &cell.used)).collect();
-    let paved = |column: usize, row: usize, east: isize, south: isize| {
-        let (Some(column), Some(row)) = (column.checked_add_signed(east), row.checked_add_signed(south)) else {
-            return false;
-        };
-        matches!(used.get(&(column, row)), Some(Use::Avenue | Use::Landmark))
-    };
-    let inset = EDGE_INSET_M / TILE_M;
+/// Lamps along the ways: just in from both edges of a road in every `ROAD_EVERY_M`, from half a step along it, and
+/// from its left edge of a street every `STREET_EVERY_M`; none along a lane.
+fn way_lamps(ways: &[Way]) -> Vec<Candidate> {
     let mut found = Vec::new();
-    for cell in lit.cells {
-        if cell.used != Use::Avenue || !matches!(cell.footing, Footing::Level { .. }) {
-            continue;
-        }
-        let (column, row) = (cell.column, cell.row);
-        let sides =
-            [paved(column, row, 0, -1), paved(column, row, 0, 1), paved(column, row, -1, 0), paved(column, row, 1, 0)];
-        if sides == [false; 4] {
-            continue;
-        }
-        let [west, north, _, _] = lit.grid.bounds(column, row);
-        let mut station = LAMP_EVERY_TILES / 2.0;
-        while station < TILES {
-            for line in [ROAD_LOW, ROAD_HIGH] {
-                // A line down the cell (across = line) and one across it (down = line).
-                for (along_columns, before, after) in [
-                    (true, on_road(sides, line - inset, station), on_road(sides, line + inset, station)),
-                    (false, on_road(sides, station, line - inset), on_road(sides, station, line + inset)),
-                ] {
-                    if before == after {
-                        continue;
-                    }
-                    let edge = if before { line - inset } else { line + inset };
-                    let (across, down) = if along_columns { (edge, station) } else { (station, edge) };
-                    found.push(([west + across * TILE_M, north + down * TILE_M], LightKind::Lamp, None));
-                }
+    for way in ways {
+        let (every, sides): (f64, &[f64]) = match way.kind {
+            WayKind::Road => (ROAD_EVERY_M, &[1.0, -1.0]),
+            WayKind::Street => (STREET_EVERY_M, &[1.0]),
+            WayKind::Lane => continue,
+        };
+        let out = way.width / 2.0 - EDGE_INSET_M;
+        for (on_line, heading) in resampled(&way.points, every) {
+            for &side in sides {
+                let across = [-heading[1] * side, heading[0] * side];
+                found.push((ahead(on_line, across, out), LightKind::Lamp, None));
             }
-            station += LAMP_EVERY_TILES;
         }
     }
     found

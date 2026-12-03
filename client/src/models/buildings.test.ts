@@ -3,7 +3,16 @@ import { test } from 'node:test';
 import type { ForgedModel } from './model.ts';
 import { buildingModel, withoutDoors } from './buildings.ts';
 import { doorAxes } from './frame.ts';
-import { buildingTable, dot, idsOf, rayHit, vertexOf, woundOutward } from './fixtures.test.ts';
+import {
+  drawnTable as buildingTable,
+  planTable,
+  rayTable,
+  dot,
+  idsOf,
+  rayHit,
+  vertexOf,
+  woundOutward,
+} from './fixtures.test.ts';
 
 const ids = idsOf(buildingTable);
 const models = new Map<number, ForgedModel>();
@@ -18,8 +27,8 @@ const modelOf = (id: number): ForgedModel => {
 };
 const minus = (a: readonly number[], b: readonly number[]): number[] => a.map((value, i) => value - b[i]);
 
-test('every town building a block places is measured: a plan inside its grid, each wing no higher at its eaves than its ridge', () => {
-  assert.equal(ids.length, 387);
+test('every building of the fixture and the plan library is measured: a plan inside its grid, each wing no higher at its eaves than its ridge', () => {
+  assert.equal(ids.length, 387 + idsOf(planTable).length);
   for (const id of ids) {
     const measure = buildingTable[id];
     assert.ok(measure.plan.length > 0, `${id}: a plan`);
@@ -256,7 +265,7 @@ test('a building built again without doors has none: its faces whole, no door pi
 });
 
 test("an open building's doorways let a body's sight straight through, from either side, a hand clear of the frame", () => {
-  const table = buildingTable;
+  const table = rayTable;
   for (const id of idsOf(table).filter((each) => (table[each].doors ?? []).length)) {
     const model = buildingModel(table, id, { open: true });
     assert.ok(model, `${id} builds`);
@@ -278,7 +287,7 @@ test("an open building's doorways let a body's sight straight through, from eith
 });
 
 test("an open building's rooms show its windows: each is laid again on the lining's face, facing in", () => {
-  const table = buildingTable;
+  const table = rayTable;
   const glassFaces = (model: ForgedModel, glass: readonly number[]) =>
     model.parts
       .filter((part) => part.archive === glass[0] && part.record === glass[1])
@@ -297,7 +306,7 @@ test("an open building's rooms show its windows: each is laid again on the linin
 });
 
 test("an open building's windows are holes through its wall, seen through from either side; a closed one's are not", () => {
-  const table = buildingTable;
+  const table = rayTable;
   /** The model's mesh without its glass: an open building's clear panes, a closed one's windows. */
   const without = (model: ForgedModel, glass: readonly number[]) => {
     const kept = model.parts.filter((part) => part.archive !== glass[0] || part.record !== glass[1]);

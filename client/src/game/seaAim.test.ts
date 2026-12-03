@@ -25,7 +25,7 @@ const SQUARE = JSON.stringify({
 });
 const SCREEN = { width: 1920, height: 1080 };
 
-test("aiming on the rules' own swell, the volley's fall stands under the crosshair, the ship heaving under the eye", async () => {
+test("aiming on the rules' own swell within the guns' reach, the fall stands under the crosshair, the ship heaving", async () => {
   const bytes = await readFile(MODULE).catch(() => {
     throw new Error('land_wasm.wasm is not built: run `npm run wasm` first');
   });
@@ -53,7 +53,10 @@ test("aiming on the rules' own swell, the volley's fall stands under the crossha
   fight.aim(true);
   let worst = 0;
   for (let frame = 0; frame < 300; frame++) {
-    if (frame === 150) fight.drag(0, -60);
+    // Looked out within the bow guns' reach, where the zone follows the look: nearer than they depress to, or past
+    // their longest throw, it stands where they can lay, as DFO's does.
+    if (frame === 0) fight.drag(0, -35);
+    if (frame === 150) fight.drag(0, -10);
     const shot = fight.frame(1 / 60, 1000 + frame / 60, 3000, (error) => assert.fail(String(error)));
     await new Promise((settled) => setImmediate(settled));
     const ends = (fight.view.lay?.ends ?? []).flatMap((end) => (end?.water ? [end.point] : []));
@@ -64,7 +67,7 @@ test("aiming on the rules' own swell, the volley's fall stands under the crossha
     assert.ok(seen, `frame ${frame}: the fall is behind the eye`);
     worst = Math.max(worst, Math.hypot(seen[0] - SCREEN.width / 2, seen[1] - SCREEN.height / 2));
   }
-  // Inside the landing ring however far it is laid; laid for a sea at rest at the ship's heave, it stood 100 px off.
+  // Inside the landing ring however far it is laid within reach.
   assert.ok(worst < 12, `the fall stood ${worst.toFixed(1)} px off the crosshair on a 1080-line screen`);
   rules.fightEnd();
 });

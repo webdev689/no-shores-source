@@ -47,6 +47,11 @@ impl Captain {
                     if (me[0] - them[0]) * starboard[0] + (me[1] - them[1]) * starboard[1] >= 0.0 { 1.0 } else { -1.0 };
                 let out = if apart > range * CHASE_SHEER { 0.0 } else { range };
                 self.present = None;
+                // Run down with its bow guns loaded, it steers for their lead, not its own intercept: a runner a few
+                // degrees off that line never comes under them.
+                if let Some(chasers) = self.chaser_lead(vessel, me, them, relative).filter(|_| out == 0.0) {
+                    return Plan { want: heading_to(me, chasers), sails: 1.0, track: false };
+                }
                 let berth = [them[0] + starboard[0] * side * out, them[1] + starboard[1] * side * out];
                 return Plan { want: intercept(me, own, berth, enemy_velocity).1, sails: 1.0, track: false };
             }
@@ -119,5 +124,17 @@ impl Captain {
             + PRESENT_GAIN * ((lead[0] - me[0]) * forward[0] + (lead[1] - me[1]) * forward[1]);
         let best = (own * point_of_sail(off_run_deg(forward, vessel.wind))).max(0.5);
         Plan { want, sails: (wanted / best).clamp(PRESENT_SAILS, 1.0), track: true }
+    }
+
+    /// Where its bow guns lay for the enemy at `them` coming on at `relative` to it, while they are loaded and that
+    /// lead lies within their reach as they run out and outside their dead zone.
+    fn chaser_lead(&self, vessel: &Own, me: [f64; 2], them: [f64; 2], relative: [f64; 2]) -> Option<[f64; 2]> {
+        if !vessel.guns.ready(Side::Bow) {
+            return None;
+        }
+        let lead = lead_point(me, them, relative, vessel.guns.gun().speed);
+        let reach = lay(vessel.ship, vessel.pose, vessel.arms, Side::Bow, vessel.guns.load, 0.0, None).reach;
+        let out = distance(me, lead);
+        (out <= reach * aim::RUN_OUT_REACH && out >= self.bow_dead_zone).then_some(lead)
     }
 }

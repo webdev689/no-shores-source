@@ -21,7 +21,7 @@ const kill = (defender = 1): FightEvent => ({
 const where = (id: number) => (id === 40 ? ([0, 2, 0] as const) : id === 1 ? ([0, 0, 0] as const) : null);
 
 /** A kill in `look`, with the dissolves it asked for. */
-function killed(look: GlowLook, foes: readonly (readonly [number, number, number])[] = []) {
+function killed(look: GlowLook, foes: readonly (readonly [number, number, number])[] = [], nearEye = false) {
   const bits = new Bits(() => 0.5);
   const looks = new KillLooks(bits);
   const dissolved: [number, GlowLook][] = [];
@@ -30,6 +30,7 @@ function killed(look: GlowLook, foes: readonly (readonly [number, number, number
     lookOf: () => look,
     foesBut: () => foes,
     dissolve: (id: number, shown: GlowLook) => dissolved.push([id, shown]),
+    nearEye: () => nearEye,
   };
   looks.update([kill()], 0, told);
   const step = (frames: number) => looks.update([], frames * FRAME, told);
@@ -101,4 +102,22 @@ test('Cosmic draws a ring in over its frames, then pops in stars and leaves a sw
   step(1 / FRAME);
   bits.flying.length = 0;
   assert.ok(laid().length > 0, 'its swirl at a second');
+});
+
+test("through the player's own eyes a Cosmic kill within 6 m pops in smaller, thinner stars", () => {
+  const stars = (nearEye: boolean) => {
+    const { bits, step } = killed(3, [], nearEye);
+    step(COSMIC.frames);
+    return bits.flying.filter((bit) => bit.shape === 'glint');
+  };
+  const [near, seen] = [stars(true), stars(false)];
+  assert.equal(near.length, COSMIC.stars);
+  assert.ok(
+    near.every((star) => star.cells <= 0.5),
+    'half the size or less',
+  );
+  assert.ok(
+    seen.every((star) => star.cells === 1),
+    'seen from off, their own size',
+  );
 });

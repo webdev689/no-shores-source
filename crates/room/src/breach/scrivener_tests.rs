@@ -67,7 +67,8 @@ fn no_spell_seeks_or_strikes_a_bell_so_the_arts_never_break_the_choirs_order() {
     for id in others {
         room.gone(id);
     }
-    assert_eq!(room.nearest_foe(at, 30.0), None, "a Tempest's orb seeks no bell");
+    let south = [at[0], at[1] + 5.0, at[2]];
+    assert_eq!(room.sought_along(south, at, 4.0, 30.0), None, "a Tempest's orb seeks no bell");
 }
 
 #[test]

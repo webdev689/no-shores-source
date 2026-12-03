@@ -161,9 +161,11 @@ Dresses and the name's words cross the wire by their place in their lists, so bo
 
 ## Limits
 
-- A broadside fires square ([[Ship Guns Keep Square Broadsides]]), so a battery longer than its target lands less of
-  its weight on it as the range opens. Abeam of an Elite's Schooner, at 60 m every hull lands 96 to 98% of its weight
-  against what the Sloop lands; at 150 m the Schooner 93%, the Brig 85%, the Frigate 79%.
+- A broadside fires square
+  ([[DFO's Ship Aim and Guns in All Four Directions Come Over, the Helm Lesson Is Overhauled, and Fights Begin Close]]),
+  so a battery longer than its target lands less of its weight on it as the range opens. Abeam of an Elite's Schooner,
+  at 60 m every hull lands 96 to 98% of its weight against what the Sloop lands; at 150 m the Schooner 93%, the Brig
+  85%, the Frigate 79%.
 - A captain sizing up a player's ship reckons its class's weight and reload, not its swing or how much of a long
   battery's weight lands, so a wary one rates a Frigate a little above what it throws.
 - A player joined to a companion in a place entered only from the sea (a sea island, a run begun at sea) is not asked

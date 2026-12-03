@@ -3,12 +3,12 @@ use serde_json::Value;
 
 /// Where the player's words live: the game's content, read as one table of strings.
 pub const CONTENT_ROOT: &str = "content/";
-/// Read as pages or others' words, not the game's strings: the lore's books, the world's briefs (never shown), town
-/// blocks and land, and the recordings' names, credited as their authors gave them.
+/// Read as pages or others' words, not the game's strings: the lore's books, the world's briefs (never shown), the
+/// town's plans and the land, and the recordings' names, credited as their authors gave them.
 const PAGES: [&str; 5] = [
     "content/lore/",
     "content/world/briefs.json",
-    "content/world/rmb/",
+    "content/world/town/",
     "content/world/land/",
     "content/audio/sounds.json",
 ];

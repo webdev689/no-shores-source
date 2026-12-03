@@ -115,7 +115,7 @@ pub use players::{
 pub use power::{allowed_arms, arms_allowed, loadout_arms};
 pub use revive::{REVIVE_REACH_M, REVIVE_RISE_M, REVIVE_TICKS, Reviving};
 pub use run::{Mission, REVIVES, RunOf, elite_laid, fight_rooms, mission_laid, throat_laid};
-pub use spells::{BOLT, SpellSeen};
+pub use spells::{Aimed, CRACK, ORB, OrbFlight, SpellSeen, loose_orb, orb_touches, raised_hand, steer_orb};
 pub use steps::{StepSeen, way_between, way_length};
 
 use combat::arms::BARE_HANDS;
@@ -476,6 +476,7 @@ impl Room {
             found.waiting.pop_front();
             found.acknowledged = found.acknowledged.wrapping_add(1);
         }
+        let first = found.received == 0;
         found.received = input.sequence;
         found.plate.menu = input.menu;
         found.shown_tick = found.shown_tick.max(input.seen.min(self.clock));
@@ -492,6 +493,8 @@ impl Room {
         // A player never begins a telegraphed blow.
         input.intent.combat.telegraph = None;
         found.waiting.push_back(input);
+        // A first input here: one the passages stood on an arrival has seen it now (`landing.rs`).
+        self.arrival_seen(player, first);
         Ok(())
     }
 

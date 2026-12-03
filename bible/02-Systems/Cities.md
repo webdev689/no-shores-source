@@ -7,7 +7,8 @@ code:
   - crates/city/src/footprint.rs#Footprint
   - crates/city/src/terraces.rs#footings
   - crates/city/src/ways.rs#avenue
-  - crates/city/src/districts.rs#fill
+  - crates/city/src/districts.rs#Districts
+  - crates/city/src/grown.rs#town
   - crates/city/src/walls.rs#city_wall
   - crates/city/src/landmarks.rs#landmark
   - crates/city/src/landmarks_inland.rs#sun_dome
@@ -37,7 +38,7 @@ code:
   - crates/city/src/overtaken.rs#crusted
   - crates/city/src/overtaken.rs#spire
   - crates/city/src/lights.rs#lights
-  - client/src/city/streetLamps.ts#streetLamps
+  - client/src/city/footings.ts#footedModel
   - client/src/city/nightLights.ts#poolMapSteps
   - client/src/city/windowLights.ts#windowGlow
   - client/src/sky/glowPoints.ts#GlowPoints
@@ -48,7 +49,7 @@ code:
   - client/src/city/cityBuild.ts#cityBuildSteps
   - client/src/city/steps.ts#stepWithin
   - client/src/city/plan.ts#cityClimate
-  - client/src/city/blocks.ts#placed
+  - client/src/city/cityMasses.ts#toWorld
   - client/src/city/tiers.ts#tierFades
   - client/src/city/cityMasses.ts#hullOf
   - client/src/city/solidMesh.ts#meshSolid
@@ -87,7 +88,7 @@ walks only its social space, a plaza the size of Destiny 1's Tower beside its la
 
 ## The site
 
-A continent's edits file names its city: an id, a name, the landmark's site within 3 km of the coast, and a motif
+A continent's edits file names its city: an id, a name, the landmark's site within 2.5 km of the coast, and a motif
 ([[Land]]). The strokes in the same file shape the ground it stands on: Overlook's headland, Cairnwatch's hill.
 
 | Continent | City | Motif | Its landmark |
@@ -108,23 +109,41 @@ World 2.0's settlement stages ([[Pick - World 2.0 Settlements]]), at a city's sc
 generated and shaped, before any city stands on it:
 
 1. **The footprint.** 48 rays out from the landmark, 25 m a step, until the sea, a lake, ground steeper than 0.45, or
-   the city's radius of 3,456 m (half DFO's Imperial City). Each ray's reach is smoothed with its neighbours'.
-2. **The cells.** A grid square to the world of Daggerfall's RMB blocks, 102.4 m a side, its middle cell on the
-   landmark. A cell inside the footprint is built on unless any of it is shore.
-3. **The terraces.** Every built cell is levelled to its ground's mean, rounded to 0.25 m. A cell whose ground spans
-   more than 14 m, or whose level would stand more than 12 m from a built neighbour's, is left as it is.
+   the city's radius of 2,800 m, a short way past where its outskirts thin out, so the wall hugs the town. Each ray's
+   reach is smoothed with its neighbours'.
+2. **The cells.** A grid square to the world, 102.4 m a side, its middle cell on the landmark: the lattice the
+   ground is surveyed and the districts are sown on, and the page's drawing index. A cell inside the footprint is
+   built on unless any of it is shore.
+3. **The terraces.** Every built cell is surveyed for a level at its ground's mean, rounded to 0.25 m; a cell whose
+   ground spans more than 14 m, or whose level would stand more than 12 m from a built neighbour's, has none. Only the
+   landmark's cells and the forecourts are laid at their level; the town stands on the land itself.
 4. **The ways in.** Up to five gates where the reach is long and the wall's ground gentle, never on the shore, spaced
-   round the wall; the harbour where the nearest shore stops a ray. An avenue joins each to the landmark, over built
-   cells only, cheapest where the terraces step least.
+   round the wall; the harbour where the nearest shore stops a ray. An avenue over the surveyed cells from each to
+   the landmark picks its forecourt: the cell at the landmark's foot its switchback climbs from, and the harbour's
+   first cell, which its flight comes down from to the quay. The road itself is the town's.
 5. **The districts.** Seeds sown by World 2.0's rules: markets near the middle and the avenues, the noble quarter and
    temples on high ground, guilds midway out, the harbour by the shore, houses everywhere else. Each built cell joins
    the nearest seed, the borders wandering a little.
-6. **The blocks.** Each district's cells are filled with Daggerfall's RMB blocks of its kinds, as its towns mix them
-   (taverns among houses, shops round a market), never the same block beside itself ([[RMB Blocks]]).
+6. **The town.** The town grows on the land over the footprint, 12 m inside the wall ([[Towns]]): its roads in from
+   the gates and from beside the harbour's forecourt, each to its own forecourt (the landmark's base for one with
+   none), its streets and lanes along the hills and the shore, and each district's buildings on its plots, about the
+   number of houses the owner asked for, standing in rows wall to wall in its dense middle round the landmark and
+   thinning toward the wall ([[The Cities Look Detailed and Like an Actual City, as Claude Builds Them]],
+   [[World 2.0 Grows Every Town With Its Own Buildings, and Daggerfall's Town Blocks Go]],
+   [[The Towns Grow Along Their Ground Before Their Pull Request Merges]],
+   [[Village Houses Face Their Street, the Port Cities Keep Today's Number, and Roofs Snow on Snowy Heights]]). It
+   keeps off the plaza, the landmark's cells, the forecourts and the flights. Where the harbour's forecourt meets the
+   forecourt at its avenue's head, a ramp across their shared edge joins them in place of a road; where the two are
+   one cell, nothing need. Its ground is read once on a 16 m lattice and blended between, its rivers from the land's
+   own lines, however narrow. Its buildings and its yards' props are the plan's pieces; its plinths and podiums
+   stand as solids running 3 m under the lowest ground, and its stairs and walls as solids too. A town's buildings
+   wear its look ([[Each Town Keeps One Look, Suited to Its Climate]]).
 7. **The works.** The wall along the footprint where the land holds it, 16 m high, a round tower every sixth piece
    and a gatehouse at each gate, each piece footed on the lowest ground under it and as much taller, so none is
-   walked under on a slope; a quay along the shore and piers out to sea; a retaining wall wherever a terrace
-   stands apart from the ground or terrace beyond it.
+   walked under on a slope. The wall stops at a gatehouse's sides, and its arch faces along the road, so a body
+   walks in through it; a quay along the shore and piers out to sea; a retaining wall round the landmark's cells
+   and each forecourt where it stands apart from the ground beyond it, cut where each road comes on, the cut moved
+   along the edge to lie wholly on it, so the road's ramp onto its forecourt stays in the forecourt.
 8. **The landmark**, of the motif's solids, its great masses dressed as built stone (`articulation`): a stone block
    24 m or more a side gets pilasters a bay of about 9 m apart round its faces and a cornice of trim along its top.
 9. **The social space**: a plaza of 260 × 120 m on the landmark's seaward side, walled all round with a parapet
@@ -185,17 +204,16 @@ generated and shaped, before any city stands on it:
    ([[The Hub's Plants Are the World's Low-Poly Ones]], [[Nature]]). Its townsfolk walk its ways ([[Game]],
    [[The Hub Feels Lively, Its Ground Populated]]), and in it
    a fall of 6 m or more kills ([[Reach]]).
-10. **Ramps** (`ramps`): every avenue's terraces are joined by a ramp the road's width, and a switchback climbs at
-   each avenue's head; Overlook's harbour way is laid down them to the quay, sealed at its head.
+10. **Ramps** (`ramps`): each road comes onto its forecourt by a ramp from the ground where it crosses the
+   forecourt's edge to the forecourt's level, six metres to the metre of rise, and a switchback climbs from each
+   forecourt up the platform's wall; Overlook's harbour way is laid down to the quay, sealed at its head.
 11. **Lights** (`lights`), Overlook's alone and never a ruin's ([[Overlook's City Below Is Lit at Night, in Detail]]):
-   a lamp post every four ground tiles (25.6 m) along each edge of an avenue's road, 0.8 m in from the paving's edge,
-   standing on the pad over it, so on a ramp at the ramp's height; a lantern every 20 m along the quay's seaward edge
-   and every 24 m down both edges of each pier, a pair at its head; and on the heads of the two piers nearest the
-   harbour, the harbour mouth's light, the tallest. Each keeps 0.5 m clear of every solid that rises over its foot,
-   off the plaza and the landmark's base, and 6 m from every other. The page adds the blocks' own streets' lamps, which
-   only it can place, holding their ground tiles (`streetLamps.ts`): just in from a dirt tile's edge where the street
-   ends beside it within its block, 2 m clear of every building's box (so of its doorways too) and 0.6 m of every
-   prop's, and 22 m from every other light, by one rule in the plan's order, the same on every machine.
+   a lamp post every 25.6 m along both edges of each road in and every 22 m along one side of each street, 0.8 m in
+   from the way's edge, standing on its ground, so on a ramp at the ramp's height; a lantern every 20 m along the
+   quay's seaward edge and every 24 m down both edges of each pier, a pair at its head; and on the heads of the two
+   piers nearest the harbour, the harbour mouth's light, the tallest. Each keeps 0.5 m clear of every solid that rises
+   over its foot, 2 m of every building and its doors, 0.6 m of every prop, 12 m off the plaza and off the landmark's
+   base, and 6 m from every other light, by one rule in the plan's order, the same on every machine.
 
 **Open and locked.** Only Overlook's social space opens for now (`content/world/social.json`, read by the city crate and
 the page; [[Only Overlook's Social Space Opens for Now]]): the bake writes every other city's social node as closed, and
@@ -253,10 +271,10 @@ within 0.45 m of it ([[What a Body Meets Keeps to What Is Drawn]]).
 ## How it is drawn
 
 `CityView` is a drawer for the game's scene, drawn into the scene's own pass. It is handed a plan, the continent's
-climate (`cityClimate` of its biome), the RMB blocks the plan names and the forged tables; `drawInto`
-draws a frame; `cleared(x, y)` is true on the pads and under every solid's footprint, the quays and piers among
-them, for nature to keep off. Every position is measured from the city's middle, so the GPU's floats keep their
-precision 3 km out.
+climate (`cityClimate` of its biome) and the forged tables, the town's plans among them ([[Town Library]]); `drawInto`
+draws a frame; `cleared(x, y)` is true on the pads and under every solid's footprint, the quays and piers among them,
+for nature to keep off. Every position is measured from the city's middle, so the GPU's floats keep their precision 3 km
+out.
 
 **Built a few steps a frame.** The game hands a city over with `beginCity`: its drawing is worked out in small steps
 (`cityBuildSteps`: a cell's pieces, a model forged, a piece's masses and its crystal, a solid, 4,096 vertices laid) and
@@ -280,53 +298,60 @@ tiers, and a 4 x 4 dither pattern gives each pixel to exactly one, so nothing po
 
 | Tier | Out to | What stands |
 |---|---|---|
-| Whole | 700 m (band from 560 m) | Every building and prop of the cell's block, the forged models instanced per model in their own pictures |
-| Masses | 2,600 m (band from 2,200 m) | Each building's masses over 1.5 m high and 6 m² (`buildingMasses`): walls in its wall picture, a gabled, hipped or flat roof in its roof picture. Props are left out; a prop standing for a building is a flat box |
-| Hulls | the horizon | One box a building round its masses, walled to its largest's eaves and roofed as it is |
+| Whole | 260 m (band from 208 m) | Every building and prop standing in the cell, the forged models instanced per model in their own pictures; a terraced house's sides blind, its neighbours hiding them |
+| Masses | 2,600 m (band from 2,200 m) | Each building's masses over 1.5 m high and 6 m² (`buildingMasses`): walls in its wall picture, a gabled, hipped or flat roof in its roof picture; a terrace of the dense middle one mass along its row, its roof one line. Props are left out; a prop standing for a building is a flat box |
+| Hulls | the horizon | One box a building round its masses, walled to its largest's eaves and roofed as it is; a terrace one, as in the masses |
 
 The landmark, the works and the plaza's solids are drawn at every distance, meshed from their specs, their
 pictures laid at 24 texels a metre, coarser than the forged models' 40, so their courses read as ashlar from the
 plaza and across the city. Natural rock is drawn as its lumps' triangles, each lit flat so it reads as faceted crags,
 its picture laid from the axis each triangle faces most; it wears its material's picture as any solid does, rubble for
-rock, which a layout's stone turns to its own (the Downs' chalk). A block's model stands at its cell's corner plus its
-placement, at the cell's level, turned by its yaw ([[RMB Blocks]]).
+rock, which a layout's stone turns to its own (the Downs' chalk). A town's building stands where the plan's piece
+stands it, turned by its yaw, drawn in whichever cell holds it, its footing with it: near, the building's model
+carries four stone walls 9.5 m deep under its floor; past 208 m, a footing deeper than 3.5 m (showing more than half
+a metre over its lowest ground) adds one stone mass among the masses and the hulls; in a ruin, a fallen building's
+footing stands alone ([[Towns]]).
 
-**The ground.** Every levelled cell has a plate at its level at every distance, so the 1 km land's smoothing never
-shows a terrace floating or buried. A block's cell wears its ground tiles in the climate's terrain set, turned as
-Daggerfall Unity turns them. An avenue is a road 38.4 m wide toward each paved cell beside it, lawns either side,
-with no kerb or border, so a run of avenues reads as one road; the landmark's own ground is paved. The terraces'
-retaining walls and a plate's skirts, 30 m down its open sides or to the lower plate beside it, are rubble near the
-ground's colour, so the walls between the terraces read as terracing, not as a grid. The whole city is drawn nearer
-in depth than it stands (not on screen) by 5 cm and 1.2 % of the distance, above the sea only, since the 1 km land
-stands up to about 20 m off a terrace's level (`PULL_WGSL`); a plate is drawn 3 cm under its level, so a floor laid
-at that level shows over it. The plate alone does not hold against the land under it, standing at the same level,
-once the eye looks along it from a body's height some metres off: a place walked needs a floor of its own laid at its
-level, as Overlook's hub paves its plaza and its walks round the Beacon. Where a city or a layout is drawn, a
-figure's lowest quarter metre is pulled the same way, fading to none above it, and so is its contact shade, so the
-walks, lawns and paving under it never cut its soles off; nothing at a body's height (a hit's star, a weapon's
-glow) moves in depth.
+**The ground.** The landmark's cells and each forecourt have a paved plate at their level at every distance, so the 1 km
+land's smoothing never shows them floating or buried. The town's ways and squares are painted on the land as a layout's
+paths are ([[Game]], "The ground's pictures"): a road and a market as paving, a street, a lane and a field as earth,
+within 2.5 km of the eye, and nature keeps off them. In the dense middle the ground is a town's
+([[The Cities Look Detailed and Like an Actual City, as Claude Builds Them]], `townGround.ts`): streets, lanes and
+markets cobbled, roads in flagged, packed earth round each building, and the wild only in the gardens the plan names;
+past it the land keeps its grass and its wild, off the ways and what stands. The
+retaining walls and a plate's skirts, 30 m down its open sides
+or to the lower plate beside it, are rubble near the ground's colour, so the walls between the terraces read as
+terracing, not as a grid. The whole city is drawn nearer in depth than it stands (not on screen) by 5 cm and 1.2 % of
+the distance, above the sea only, since the 1 km land stands up to about 20 m off a terrace's level (`PULL_WGSL`); a
+plate is drawn 3 cm under its level, so a floor laid at that level shows over it. The plate alone does not hold against
+the land under it, standing at the same level, once the eye looks along it from a body's height some metres off: a place
+walked needs a floor of its own laid at its level, as Overlook's hub paves its plaza and its walks round the Beacon.
+Where a city or a layout is drawn, a figure's lowest quarter metre is pulled the same way, fading to none above it, and
+so is its contact shade, so the walks, lawns and paving under it never cut its soles off; nothing at a body's height (a
+hit's star, a weapon's glow) moves in depth.
 
-**The pictures.** One texture array of at most 252 layers, each picture resampled to 128 texels square, sampled
-nearest up close and mipmapped far off. A building's windows are cut to their picture's frame as the city's climate
-turns the picture, a climate's turn holding its own kind of window. A window's panes are clear in its picture's alpha:
-an open building's windows draw them as nothing (`CLEAR_GLASS`), so they are seen through, its room's lining cut away
-behind each (`cutAtWindows`), while a closed building's windows are drawn whole. Daggerfall's stone is dark, so a
-solid's picture may be painted lighter or warmer, a factor a channel, as its own layer. The ground's tiles and the
-solids' pictures come first, then the forged models' by how much the city wears them. Up to four workers paint them; a
-layer shows its guessed colour until painted, and what is painted is kept for the next city, up to two cities'
-whole arrays (504 layers, some 44 MB), the least lately worn let go first (`keptLayers.ts`). Gold, iron, bone, cloth
-and water are painted in the shader on the texels a picture would have, 24 a metre
+**The pictures.** One texture array of at most 252 layers, each picture resampled to 128 texels square, sampled nearest
+up close and mipmapped far off. A building's windows are cut to their picture's frame. The town's own wall sets and
+doors keep their pictures in every climate, a town wearing its look; its roofs take their snowed twin where the
+building's floor stands at or above the land's snow line less 100 m ([[Procedural Textures]]). A window's panes are
+clear in its picture's alpha: an open building's windows draw them as nothing (`CLEAR_GLASS`), so they are seen through,
+its room's lining cut away behind each (`cutAtWindows`), while a closed building's windows are drawn whole. Daggerfall's
+stone is dark, so a solid's picture may be painted lighter or warmer, a factor a channel, as its own layer. The ground's
+tiles and the solids' pictures come first, then the forged models' by how much the city wears them. Up to four workers
+paint them; a layer shows its guessed colour until painted, and what is painted is kept for the next city, up to two
+cities' whole arrays (504 layers, some 44 MB), the least lately worn let go first (`keptLayers.ts`). Gold, iron, bone,
+cloth and water are painted in the shader on the texels a picture would have, 24 a metre
 ([[The Hub's Fidelity Goes Beyond the Limits, by Procedural Textures]]): wrought iron's hammer marks, pits and rust,
-most on what faces up; gilding burnished and worn through to the bronze; bone's grain and yellowing; cloth's dye under
-a weave of uneven threads, taken unevenly. Gold, iron, bone and every cloth also wear their surface over that, gilt
-brass, wrought iron, bone and the weave ([[Procedural Textures]], "The props' surfaces"), read at the same uv; still
-water (`water`: a fountain, a trough) deep green-blue, its face stirring slowly. A picture is lighter or darker in
-patches some metres wide, so its repeats do not line up. A walk's flagstones (`path`) wear their own picture over the
-paving's, the flags in courses, lighter and warmer, so a way reads apart from the ground; a garden's lawn (`lawn`) and a
-working yard's trodden earth (`earth`) wear their climate's own grass and dirt. A lawn and earth take their pattern on
-top from the world, not the piece, so their pieces join as one surface where they meet or overlap (`solidMesh.ts`,
-`grounded`). The plan names a grain for each walk piece and for the hub's paving (`grains`: a turn within a half turn,
-so a walk laid either way along one line runs one, a point on its middle line, and the width whole pictures fit across;
+most on what faces up; gilding burnished and worn through to the bronze; bone's grain and yellowing; cloth's dye under a
+weave of uneven threads, taken unevenly. Gold, iron, bone and every cloth also wear their surface over that, gilt brass,
+wrought iron, bone and the weave ([[Procedural Textures]], "The props' surfaces"), read at the same uv; still water
+(`water`: a fountain, a trough) deep green-blue, its face stirring slowly. A picture is lighter or darker in patches
+some metres wide, so its repeats do not line up. A walk's flagstones (`path`) wear their own picture over the paving's,
+the flags in courses, lighter and warmer, so a way reads apart from the ground; a garden's lawn (`lawn`) and a working
+yard's trodden earth (`earth`) wear their climate's own grass and dirt. A lawn and earth take their pattern on top from
+the world, not the piece, so their pieces join as one surface where they meet or overlap (`solidMesh.ts`, `grounded`).
+The plan names a grain for each walk piece and for the hub's paving (`grains`: a turn within a half turn, so a walk laid
+either way along one line runs one, a point on its middle line, and the width whole pictures fit across;
 `walkGrain.ts`), and a top with a grain takes its pattern from it. A walk's flags run along it, whole pictures across it
 from edge to edge and measured along it from the city's origin, so its pieces join along its way while a diagonal walk's
 courses still run with it. Where walks meet, the round and fillets take the grain of the walk on top there, so it runs
@@ -376,7 +401,7 @@ everything coming up through the dusk as the lamps do (`lampsLit`):
 
 - **Windows.** A forged model's window panes (its glass picture's glass texels) glow warm, each window lit or dark as
   one: a model's pieces, its triangles joined by their corners, are numbered in its vertices (`pieceNumbers`). Far
-  off, each mass's and hull's walls are laid with windows as the forged buildings lay them (one a storey, 3.2 m,
+  off, each mass's and hull's walls are laid with windows as the drawer lays a building's (one a storey, 3.2 m,
   apart, 2 m wide over a 0.9 m sill, the run's ends 0.5 m clear), drawn 1.8 m tall, and evened out to the share lit
   where a window is narrower than a pixel, so far walls read warm without shimmering. Each window draws, from its
   building's place and its own number, whether it is lit tonight and when it goes dark, by its cell's district
@@ -447,8 +472,9 @@ be, so its land, its nodes and its plaza's floor stand as they would. Then what 
   deck's middle height and shaded 0.6 as light as a ship afloat, in no side's colours (its pictures as painted, no
   flag), at the size every ship is drawn at: at sea the Overworld's four times and the size coming in
   (`shownScale`), true size on foot.
-- **Its ways** are strewn with rubble: four heaps in each avenue's cell, each 3 to 7 m by 2 to 5 m and 0.8 to 2 m
-  high, turned at random, seeded by the cell; none within 110 m of the plaza, so no heap stands in its node.
+- **Its ways** are strewn with rubble: a heap every 25.6 m along each road in and every 51.2 m along each street,
+  somewhere across its width, each 3 to 7 m by 2 to 5 m and 0.8 to 2 m high, turned at random, seeded by the way and
+  the step; lanes are left clear, and none stands within 110 m of the plaza, so no heap stands in its node.
 - **Its plaza** is walkable and empty: its counters stand bare, without their goods, and no station is kept, so no
   keeper or townsfolk stand there, no counter is served by its room, and nothing is offered (`stations`): with no
   counters its room is no social space, so it sends no wares and no emblems of the day. Its room's
@@ -554,14 +580,15 @@ building's place to the centimetre in the page, the same on every machine.
 
 ## Limits
 
-- Only the social space is walked; the city's blocks stand no colliders.
-- Streets are the RMB blocks' own; an avenue is an open paved cell, not a street drawn through the blocks.
+- Only the social space is walked; the town stands no colliders.
+- The town's ways are painted only within 2.5 km of the eye, and follow the land under them, not their own heights.
+- A footing shallower than 3.5 m is left out of the masses and hulls: past 208 m a building on gentle ground floats
+  by up to half a metre over its lowest corner, two thirds of a pixel at most.
 - A leaning or rolled solid's box is square round all of it, so a body meets it a little early.
 - The parapet hides the city just below it from back on the plaza: from a spawn, 4 m in, the city shows from about
   250 m out, and all of it only from the parapet itself.
-- Props are drawn only near; flats (trees, people, lamps) are not drawn: a lit city's street lamps stand by its own
-  rule instead.
-- Only Overlook is lit at night. A far mass's windows stand where the forged building's would on a plain wall: a
+- Props are drawn only near; the townsfolk are drawn only in the hub ([[Game]]).
+- Only Overlook is lit at night. A far mass's windows stand where the building's would on a plain wall: a
   door's place or a lower wing's gable is not left out. An open building's panes stay clear at night, its room unlit.
 - The city's lamps light its ground and walls through its light map only: a figure, a ship or the land under it
   takes none of their light, and the light map's pools ignore what stands between a lamp and a wall.

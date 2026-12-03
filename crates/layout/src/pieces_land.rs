@@ -179,11 +179,18 @@ pub fn causeway(kit: &mut Kit, area: &Area, toward: [f64; 2]) {
     }
 }
 
-/// A cave's mouth in the slope, rocks heaped round it, a fire burning before it.
+/// A cave's mouth in the slope, its opening facing `toward` (its way), rocks heaped round it, a fire burning before it.
 pub fn cave(kit: &mut Kit, area: &Area, toward: [f64; 2]) {
     let middle = area.at;
     let mouth = kit.pick(&model::CAVE_MOUTHS);
-    kit.prop(mouth, middle, yaw_toward([-toward[0], -toward[1]]));
+    // Its door's way out in its own frame (`props.json`'s `n`), turned to the way: each mouth model opens its own way;
+    // one the book holds no door for opens its -z.
+    let door = kit
+        .book
+        .measure(mouth, false)
+        .and_then(|measure| measure.doors.first())
+        .map_or(180.0, |door| libm::atan2(door.out[0], door.out[2]).to_degrees());
+    kit.prop(mouth, middle, yaw_toward(toward) - door);
     for rock in 0..9 {
         let at = ahead(middle, toward, -2.0 + kit.draw() * 3.0, 0.9 + f64::from(rock) * 0.5);
         let model = kit.pick(&model::ROCKS);

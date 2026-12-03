@@ -260,6 +260,8 @@ test("a fleet room's events reach the feel by each ship's own number, the sea's 
     told('gathered', 44, 0, none, 12),
     told('boarding', 31),
     told('ram', 31, 0, [7, 8, 1], 12),
+    told('barrel', 12, 0, [4, 6, 0]),
+    told('blast', 31, 0, [5, 6, 0.4], 12),
   ]);
   assert.deepEqual(felt, [
     { kind: 'muzzle', ship: 12, point: [1, 2, 3], launch: [40, 0, 2] },
@@ -273,6 +275,8 @@ test("a fleet room's events reach the feel by each ship's own number, the sea's 
     { kind: 'Gathered', tick: 3, id: 44, by: 12 },
     { kind: 'Boarding', tick: 3, ship: 31 },
     { kind: 'ram', ship: 31, by: 12, point: [7, 8, 1], dealt: 5 },
+    { kind: 'barrel', ship: 12, point: [4, 6, 0] },
+    { kind: 'blast', ship: 31, by: 12, point: [5, 6, 0.4] },
   ]);
 });
 
@@ -316,17 +320,15 @@ test("a session whose feel nobody takes keeps only the latest of the fight's eve
   assert.equal(play.takeEvents().length, MOST_FELT, 'the panel’s events, untaken, are kept as few');
 });
 
-test('a look held through the orders sent lays as narrow as the room counts it, wide again on the other side', () => {
+test('a look over the bow lays the bow guns, one over the stern the fire barrels, falling astern of the ship', () => {
   const fleet = new Fleet(1);
   const play = fleet.join([200_000, 300_000, 0]);
-  fleet.tick();
-  const look = { bearing: 90, range: 80 };
-  const aiming = { ...NOTHING, look };
-  fleet.tick(() => aiming);
-  assert.equal(play.lay(look, 1)?.spread, 2, 'just taken, twice as wide');
-  for (let tick = 0; tick < 91; tick++) fleet.tick(() => aiming);
-  assert.equal(play.lay(look, 2)?.spread, 1, 'held a second and a half of orders, the guns own');
-  const port = { bearing: -90, range: 80 };
-  fleet.tick(() => ({ ...NOTHING, look: port }));
-  assert.equal(play.lay(port, 3)?.spread, 2, 'the other side begins again');
+  for (let tick = 0; tick < 3; tick++) fleet.tick();
+  const bow = play.lay({ bearing: 10, range: 120 }, 1);
+  assert.equal(bow?.side, 'bow');
+  assert.equal(bow?.launches.length, 1, "the Sloop's one bow gun");
+  const stern = play.lay({ bearing: -170, range: 0 }, 2);
+  assert.equal(stern?.side, 'stern');
+  const [landing] = stern?.ends ?? [];
+  assert.deepEqual([landing?.water, landing?.strike, stern?.radius], [true, null, 2]);
 });

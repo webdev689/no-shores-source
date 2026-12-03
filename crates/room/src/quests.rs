@@ -65,8 +65,6 @@ pub(crate) struct QuestGround {
     pub way_on: BTreeMap<FighterId, usize>,
     /// Each rider the Tack's lesson watches here (`lessons.rs`).
     pub ridden: crate::lessons::Riders,
-    /// Where another room marks the task's next goal, written in this one (the sea's, `Sea::lesson_mark`).
-    pub mark: Option<[f64; 3]>,
     /// The lore read for what lies in its node (`lore.rs`): the file's, unless a test gives its own.
     pub lore: Option<&'static gear::lore::LoreDef>,
     /// The quests read for both lanes (`gear::quests`): the file's, unless a test gives its own.
@@ -270,11 +268,6 @@ impl Room {
         self.quests.grounds.len()
     }
 
-    /// Sets where the task's next goal is marked for the player this room writes gear for at sea.
-    pub fn mark_quest(&mut self, mark: Option<[f64; 3]>) {
-        self.quests.mark = mark;
-    }
-
     /// Tells a player's quest log of something they did here; whether it counted toward their quests.
     pub(crate) fn tell_quest(&mut self, player: PlayerId, event: &Event<'_>) -> bool {
         tell_one(&mut self.players, self.quests.defs, player, event)
@@ -468,13 +461,9 @@ impl Room {
     }
 
     /// Where the first goal not yet met of a player's task on the road with a place in this room stands: its middle
-    /// and its reach, or a step's own spot (`step_spot`); none when no such goal is here. A mark set from another room
-    /// (`mark_quest`) stands for it.
+    /// and its reach, or a step's own spot (`step_spot`); none when no such goal is here.
     #[must_use]
     pub fn quest_at(&self, player: PlayerId) -> Option<[f64; 3]> {
-        if self.quests.mark.is_some() {
-            return self.quests.mark;
-        }
         self.lane_at(player, Lane::Road)
     }
 

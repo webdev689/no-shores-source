@@ -2,6 +2,7 @@ import type { Mode } from '../rules/movementRules.ts';
 import { SHOOTER_FEEL, type ShooterFeel, type ShooterKind } from '../firstperson/shotMachine.ts';
 import { BOW_LOOSED, STRIKE_PACE } from '../firstperson/weaponMachine.ts';
 import type { StrokeDirection } from '../rules/fighters.ts';
+import { type AnimaDoing, animaMove, castShown } from './animaShown.ts';
 import type { Placed } from './figures.ts';
 
 /** A swing's direction, as the first-person weapon draws it. */
@@ -33,8 +34,11 @@ export interface Doing {
     readonly lands?: number;
     readonly reload?: boolean;
   } | null;
-  /** A cast's progress 0..1, or null. */
+  /** A cast's progress 0..1, or null, and the move it plays as its own (an Anima's), the forge's cast where unsaid. */
   readonly cast: number | null;
+  readonly castMove?: string;
+  /** What an Anima holds the figure to: aloft, or a lash cracking (`animaShown.ts`). */
+  readonly anima?: AnimaDoing | null;
   /** A move chosen by hand in the panel, and its progress 0..1. */
   readonly act: { readonly anim: string; readonly progress: number } | null;
   /** What the fight holds the figure to, and how far through it, 0..1; null when nothing does. */
@@ -367,6 +371,13 @@ export function shownMove(
   const fight = unshown ? null : doing.fight;
   // Moving, an action plays its own on the move where the figure draws it whole; standing, the action's own.
   const moved = (anim: string): string => (doing.moving && doing.mode === 'ground' && walking(anim)) || anim;
+  const drawsAnima = (anim: string) => draws(anim, null);
+  // Aloft, the hover is drawn whatever the body beneath does; a cast there is thrown with its thrust.
+  if (doing.anima?.kind === 'hover') {
+    const hover =
+      doing.cast === null ? doing.anima : ({ kind: 'hover', share: castShown(doing.castMove, doing.cast) } as const);
+    return { ...animaMove(hover, frames, drawsAnima, moved), frameSeconds: 0 };
+  }
   if (fight) return fightMove(doing, fight, frames, draws, byProgress, loop, moved);
   if (doing.act) return byProgress(doing.act.anim, doing.act.progress);
   if (doing.mode === 'mantle' || doing.mode === 'vault') return byProgress(doing.mode, doing.over);
@@ -379,7 +390,12 @@ export function shownMove(
     return doing.speed > 10 ? loop('horsegallop', WALK_FRAME / 4) : loop('horsewalk', WALK_FRAME / 2);
   }
   if (doing.mode === 'air') return { anim: 'jump', frame: jumpFrame(doing.vz), frameSeconds: 0 };
-  if (doing.cast !== null) return byProgress(moved('cast'), doing.cast);
+  // An Anima's cast plays its own move where the forge draws it; a lash's crack, its hand's, winning over a cast's
+  // last moments once the lashes hold.
+  const castMove = doing.castMove && draws(doing.castMove, null) ? doing.castMove : 'cast';
+  if (doing.cast !== null && doing.anima?.kind !== 'crack')
+    return byProgress(moved(castMove), castShown(castMove, doing.cast));
+  if (doing.anima) return { ...animaMove(doing.anima, frames, drawsAnima, moved), frameSeconds: 0 };
   const kit = kitOf(doing.drawn ? doing.right : null, doing.drawn ? doing.left : null, draws);
   const { blow } = doing;
   if (blow?.reload && kit.reload && draws(kit.reload, doing.right)) return byProgress(moved(kit.reload), blow.progress);

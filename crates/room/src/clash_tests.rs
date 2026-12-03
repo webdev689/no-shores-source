@@ -40,6 +40,16 @@ pub fn friend_at(traffic: u64, hull: sailing::HullKind, x: f64) -> Friendly {
     }
 }
 
+/// A clash begun of `met`, its friendly ship then laid at `x` on the line y = 0: the clash brings it in close, and a
+/// test of how far off each is sighted wants it farther.
+fn begun_apart(met: (Hostile, Friendly), x: f64) -> Clash {
+    let mut clash = Clash::begin(met, still(), &[], 0.0);
+    if let Some(vessel) = clash.fight.ships.get_mut(&(CAPTAIN + 1)) {
+        vessel.ship.x = x;
+    }
+    clash
+}
+
 #[test]
 fn a_tithe_ship_and_a_friendly_ship_fight_where_the_fight_has_them_until_one_strikes_or_runs_and_the_rest_sail_on() {
     let elite = Commission { faction: GREY_TITHE, rank: Rank::Elite };
@@ -74,6 +84,18 @@ fn a_tithe_ship_and_a_friendly_ship_fight_where_the_fight_has_them_until_one_str
     // The Tithe ship sails on only unstruck; the friendly ship whenever it is afloat.
     let on = (hostiles.sailing.len(), friendlies.sailing.len());
     assert!(on.0 <= 1 && on.1 <= 1 && on != (0, 0), "who sails on: {on:?}");
+}
+
+#[test]
+fn a_friendly_ship_met_far_off_is_brought_in_close_to_the_tithe_ship_on_its_bearing() {
+    let met = (
+        at_sea(3, Commission { faction: GREY_TITHE, rank: Rank::Major }, 0.0, true),
+        friend_at(9, sailing::HullKind::Sloop, 700.0),
+    );
+    let clash = Clash::begin(met, still(), &[], 0.0);
+    let ship = |id| clash.fight.vessel(id).map(|vessel| [vessel.ship.x, vessel.ship.y]);
+    assert_eq!(ship(CAPTAIN), Some([0.0, 0.0]), "the Tithe ship where it lay");
+    assert_eq!(ship(CAPTAIN + 1), Some([naval::fight::CLOSE_IN_M, 0.0]), "the friendly ship 250 m east of it");
 }
 
 #[test]
@@ -119,14 +141,14 @@ fn the_one_who_strikes_leaves_the_sea_and_the_winner_sails_on_from_where_it_lies
 fn a_clash_no_player_is_near_leaves_the_sea_and_one_a_player_sights_by_either_ship_is_theirs() {
     let tithe = at_sea(3, Commission { faction: GREY_TITHE, rank: Rank::Major }, 0.0, true);
     let met = (tithe, friend_at(9, sailing::HullKind::Sloop, 400.0));
-    let mut clashes = vec![Clash::begin(met, still(), &[], 0.0)];
+    let mut clashes = vec![begun_apart(met, 400.0)];
     let (mut hostiles, mut friendlies) = (Hostiles::default(), Friendlies::default());
     step_clashes(&mut clashes, (&mut hostiles, &mut friendlies), &[[5_900.0, 0.0]], (&[], 0.0));
     assert_eq!(clashes.len(), 1, "within 1.1 times its sight of a player, it stays");
     step_clashes(&mut clashes, (&mut hostiles, &mut friendlies), &[[6_000.0, 0.0]], (&[], 0.0));
     assert!(clashes.is_empty() && hostiles.sailing.is_empty(), "past it from every player, gone");
     assert!(friendlies.sailing.is_empty(), "the friendly ship with it");
-    let mut clashes = vec![Clash::begin(met, still(), &[], 0.0)];
+    let mut clashes = vec![begun_apart(met, 400.0)];
     assert!(sighted(&mut clashes, [1_200.0, 0.0]).is_none(), "800 m from the nearest: out of sight");
     assert!(sighted(&mut clashes, [1_100.0, 0.0]).is_some_and(|clash| clash.fight.ships.len() == 2));
     assert!(clashes.is_empty(), "taken from the sea");
@@ -177,7 +199,7 @@ fn by_night_a_player_joins_a_clash_only_within_sight_of_its_lanterns_and_by_day_
     // The merchant lies 2 km east of the Tithe ship, so each is sighted alone.
     let met = (tithe, friend_at(9, sailing::HullKind::Sloop, 2_000.0));
     let joins = |at: [f64; 2], daylight: f64| {
-        let mut clashes = vec![Clash::begin(met, still(), &[], 0.0)];
+        let mut clashes = vec![begun_apart(met, 2_000.0)];
         clashes[0].fight.daylight = daylight;
         sighted(&mut clashes, at).is_some()
     };
@@ -192,7 +214,7 @@ fn by_night_a_merchant_running_dark_is_joined_only_within_220_m() {
     let elite = Commission { faction: GREY_TITHE, rank: Rank::Elite };
     let met = (at_sea(3, elite, 0.0, true), friend_at(9, sailing::HullKind::Sloop, 2_000.0));
     let joins = |at: [f64; 2]| {
-        let mut clashes = vec![Clash::begin(met, still(), &[], 0.0)];
+        let mut clashes = vec![begun_apart(met, 2_000.0)];
         clashes[0].fight.daylight = 0.0;
         let friend = clashes[0].friends()[0].0;
         if let Some(naval::fight::Sailor::Captain(command)) =

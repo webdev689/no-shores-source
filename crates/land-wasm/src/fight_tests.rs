@@ -40,12 +40,12 @@ fn step_request(leg: [f64; 9], time: f64) -> String {
 }
 
 #[test]
-fn a_fight_begins_with_a_captain_on_the_ring_round_the_sloop() {
+fn a_fight_begins_with_a_captain_brought_in_close_to_the_sloop() {
     let begun = begun(7);
     assert!(begun.get("error").is_none(), "{begun}");
     let captain = &begun["captain"]["ship"];
     let (x, y) = (captain[0].as_f64().unwrap_or(0.0) - 180_000.0, captain[1].as_f64().unwrap_or(0.0) - 360_000.0);
-    assert!((650.0..=1000.0).contains(&(x * x + y * y).sqrt()));
+    assert!(((x * x + y * y).sqrt() - naval::fight::CLOSE_IN_M).abs() < 1e-6, "{x} {y}");
     assert_eq!(begun["captain"]["name"], "Tithe Sloop");
     assert_eq!(begun["captain"]["faction"], 1, "the Grey Tithe");
     assert_eq!(begun["captain"]["rank"], 2, "a Major");
@@ -102,7 +102,11 @@ fn a_step_answers_the_lay_its_look_holds_and_the_refusals_of_its_fire() {
     assert_eq!(refused.first().map(|event| &event["why"]), Some(&json!("reloading")));
     let ahead =
         answer(&fight_step_json(step_request([0.0, 0.0, 0.0, 80.0, 0.0, 0.0, 0.0, 0.0, 1.0], 1000.0).as_bytes()));
-    assert_eq!(ahead["lay"], Value::Null, "no guns bear dead ahead");
+    assert_eq!(ahead["lay"]["side"], "bow", "dead ahead, the bow guns bear");
+    let astern =
+        answer(&fight_step_json(step_request([0.0, 0.0, 180.0, 30.0, 0.0, 0.0, 0.0, 0.0, 1.0], 1000.0).as_bytes()));
+    assert_eq!(astern["lay"]["side"], "stern", "dead astern, the barrels");
+    assert_eq!(astern["player"]["guns"]["barrels"], 4);
 }
 
 #[test]

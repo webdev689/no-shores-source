@@ -258,6 +258,33 @@ fn a_quarry_running_from_the_captain_it_runs_down_and_sheers_out_to_its_beam() {
 }
 
 #[test]
+fn running_a_quarry_down_with_its_bow_guns_loaded_it_steers_for_their_lead_and_unloaded_for_its_intercept() {
+    let mut deck = Deck::new();
+    let mut mind = captain(Temper::Bold);
+    // Running north at 3 m/s as a fight sails it, eight degrees off the captain's bow and past where it sheers out.
+    let apart = mind.build.range_m.max(mind.dead_zone) * CHASE_SHEER + 10.0;
+    let them = [libm::sin(8.0_f64.to_radians()) * apart, -libm::cos(8.0_f64.to_radians()) * apart];
+    let running = Ship {
+        ahead: 3.0 * crate::fight::FIGHT_SAIL,
+        rung: sailing::ship::FULL_SAIL,
+        ..player_at(them[0], them[1]).ship
+    };
+    let quarry = Sighting { ship: running, ..player_at(them[0], them[1]) };
+    let relative = {
+        let (theirs, mine) = (velocity_of(&running), velocity_of(&deck.ship));
+        [theirs[0] - mine[0], theirs[1] - mine[1]]
+    };
+    let lead = lead_point([0.0, 0.0], them, relative, deck.guns.gun().speed);
+    let reach = lay(&deck.ship, &LEVEL, &SLOOP_ARMS, Side::Bow, deck.guns.load, 0.0, None).reach;
+    assert!(distance([0.0, 0.0], lead) <= reach * aim::RUN_OUT_REACH, "the lead is within its bow guns' reach");
+    let plan = mind.engage(&deck.own(), &quarry, apart, &open);
+    assert!((plan.want - heading_to([0.0, 0.0], lead)).abs() < 1e-9, "{} for {lead:?}", plan.want);
+    deck.guns.fired(Side::Bow, 1.0, true);
+    let plan = mind.engage(&deck.own(), &quarry, apart, &open);
+    assert!((plan.want - heading_to([0.0, 0.0], lead)).abs() > 1e-3, "its own intercept: {}", plan.want);
+}
+
+#[test]
 fn its_lookout_reckons_its_turning_circle_at_its_own_pace_even_lying_still() {
     let mut deck = Deck::new();
     deck.ship = Ship { ahead: 0.0, sail_way: 0.0, ..deck.ship };

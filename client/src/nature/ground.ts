@@ -26,8 +26,9 @@ export interface GroundAt {
 
 /** The ground at a world point (metres east and south). */
 export type GroundSampler = (x: number, y: number) => GroundAt;
-/** Whether the caller keeps a world point clear: a city, a node's plaza. */
-export type Cleared = (x: number, y: number) => boolean;
+/** Whether the caller keeps a world point clear (a city, a node's plaza), or ground within `reach` metres of it, as
+ *  a crown spreading from there would cover; a caller may read the point alone. */
+export type Cleared = (x: number, y: number, reach?: number) => boolean;
 
 /** Hermite smoothstep, as WGSL's. */
 export const smooth = (low: number, high: number, value: number) => {

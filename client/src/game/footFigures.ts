@@ -7,9 +7,11 @@ import type { FightEffects } from '../combat/fightEffects.ts';
 import type { Fighting } from '../combat/fighting.ts';
 import type { Flashes } from '../combat/flashes.ts';
 import type { FoeFigures } from '../combat/foeFigures.ts';
-import { castLookOf, hastedIn, veiledIn } from '../combat/spellLooks.ts';
+import { liftIn, liftOf } from '../combat/hover.ts';
+import { castLookOf, handsHeldIn, hastedIn, veiledIn } from '../combat/spellLooks.ts';
+import { SPARK_MOVES } from '../player/castMoves.ts';
 import type { Smear, Vector } from '../combat/swingArcs.ts';
-import type { CardAt, Cards } from '../player/cards.ts';
+import type { Card, CardAt, Cards } from '../player/cards.ts';
 import { type Dress, weaponGlow } from '../player/dressing.ts';
 import type { GlowLook } from '../elementGlow.ts';
 import { heldElements } from '../player/gear.ts';
@@ -18,10 +20,13 @@ import { CARD_NEAREST_M, cardStand, frameAt, type Placed, viewOf } from '../play
 import type { Glides } from '../player/glide.ts';
 import type { OtherPlayers } from '../player/others.ts';
 import { shownBody } from '../player/player.ts';
+import { type ShownFigure, figureShown } from '../player/forgeHands.ts';
 import type { PlacedLoop } from '../player/playerMoves.ts';
 import type { Walker } from '../player/walker.ts';
 import type { GearState } from '../network/gearMessages.ts';
 import type { FighterView } from '../rules/fighters.ts';
+import type { Block } from '../rules/movementRules.ts';
+import type { HudFrame } from '../combat/hud.ts';
 import { OTHERS_FPS, folkCards } from './footRoom.ts';
 import { helmetShown, shownOutfit } from './gameplayChoices.ts';
 
@@ -67,24 +72,50 @@ export function otherCards(
     const frames = forge.frames(placed.dress.body, placed.anim);
     const frame = placed.frame === null ? frameAt(clock, frames, OTHERS_FPS) : Math.min(placed.frame, frames - 1);
     // A cast's spark glows in the caster's Art, and a drawn weapon in its element, as the player's own do.
-    const glow = placed.anim === 'cast' ? castLookOf(fight, number) : weaponGlow(placed.dress);
-    const feet = [placed.x, placed.y, placed.z] as const;
+    const glow = SPARK_MOVES.has(placed.anim) ? castLookOf(fight, number) : weaponGlow(placed.dress);
+    // A Tempest holds them aloft: the figure is drawn up there, over where the room stands them.
+    const lifted = liftIn(fight, number, clock);
+    const feet = [placed.x, placed.y, placed.z + lifted] as const;
     const card = forge.card(placed.id, placed.dress, placed.anim, view, frame, flip, glow, feet);
     const flash = effects.flashes.flashOf(number);
     const [veiled, hasted] = [veiledIn(fight, number), hastedIn(fight, number)];
     const moved = feel.shift(number, feel.otherViews.get(number) ?? null);
-    const atFeet: Vector = [placed.x + moved[0], placed.y + moved[1], placed.z + moved[2]];
-    feel.drawnAt.set(number, { feet: atFeet, anim: placed.anim, flip });
+    const atFeet: Vector = [placed.x + moved[0], placed.y + moved[1], placed.z + lifted + moved[2]];
+    const asked = () =>
+      figureShown(
+        placed.dress.body,
+        placed.anim,
+        frame,
+        placed.facing,
+        atFeet,
+        { ...feel, x: eyeX, y: eyeY },
+        { view, flip },
+      );
+    const shown = handsHeldIn(fight, number) ? shownOn(card, asked()) : undefined;
+    feel.drawnAt.set(number, { feet: atFeet, anim: placed.anim, flip, shown, facing: placed.facing });
     // One dead of a fall leans to face the eye, so it shows whole seen from the ledge above.
     const theirs = fight.others.get(number)?.standing;
     const facesEye = theirs?.kind === 'dead' && theirs.fell;
     const stand = cardStand(atFeet[0], atFeet[1], eyeX, eyeY, feel.nearest);
     const arrival = folk.arrivals.shareOf(number, clock);
-    if (card) cards.push({ card, ...stand, z: atFeet[2], flip, flash, veiled, hasted, facesEye, arrival });
+    if (card)
+      cards.push({ card, ...stand, z: atFeet[2], flip, flash, veiled, hasted, facesEye, arrival, lift: lifted });
   }
   otherGlides.keep(new Set(folk.otherPlayers.placed.keys()));
   const seconds = frameTicks * folk.tickSeconds;
   return [...cards, ...folkCards(folk.folk, folk.folkLoops, forge, [eyeX, eyeY], clock, seconds)];
+}
+
+/** What each card shows, as asked for when it first came: a figure's hands are read off the card on the screen,
+ *  which stays the last whole one while the next composes (`Cards.card`). */
+const CARD_SHOWS = new WeakMap<Card, Pick<ShownFigure, 'anim' | 'frame' | 'view'>>();
+function shownOn(card: Card | null, asked: ShownFigure): ShownFigure {
+  if (!card) return asked;
+  const was = CARD_SHOWS.get(card);
+  if (!was) CARD_SHOWS.set(card, { anim: asked.anim, frame: asked.frame, view: asked.view });
+  // Mirrored as it is drawn now: a figure alike either way round shares one card, flipped as it is laid.
+  const same = !was || (was.anim === asked.anim && was.frame === asked.frame && was.view === asked.view);
+  return same ? asked : { ...asked, anim: was.anim, frame: was.frame, view: was.view };
 }
 
 /** The hands a figure's dress holds. */
@@ -115,16 +146,16 @@ export function strikersOf(
 }
 
 /** Where each figure stands, by its fighter's number: the player's as the room last saw them, a foe's or another
- *  player's as drawn; null for one not there. */
+ *  player's as drawn, a player a Tempest holds aloft up where their figure hangs; null for one not there. */
 export function figureWhere(
   fight: Fighting,
   ...drawn: readonly ReadonlyMap<number, { readonly x: number; readonly y: number; readonly z: number }>[]
 ): (id: number) => readonly [number, number, number] | null {
   const own = fight.own;
   return (id) => {
-    if (id === fight.player && own) return [own.x, own.y, own.z];
+    if (id === fight.player && own) return [own.x, own.y, own.z + liftOf(fight, id)];
     const figure = drawn.map((placed) => placed.get(id)).find((found) => found !== undefined);
-    return figure ? [figure.x, figure.y, figure.z] : null;
+    return figure ? [figure.x, figure.y, figure.z + liftOf(fight, id)] : null;
   };
 }
 
@@ -149,11 +180,43 @@ export function ownCard(
   if (!own) return null;
   const body = shownBody(walker.player);
   const feet: Vector = [body.x + shift[0], body.y + shift[1], body.z + shift[2]];
-  feel.drawnAt.set(fight.player, { feet, anim: walker.look.anim, flip: own.flip });
+  const { anim, frame } = walker.look;
+  const shown = handsHeldIn(fight, fight.player)
+    ? shownOn(own.card, figureShown(walker.you.dress.body, anim, frame, walker.you.facing, feet, eye))
+    : undefined;
+  feel.drawnAt.set(fight.player, { feet, anim, flip: own.flip, shown, facing: walker.you.facing });
   const statuses = fight.own?.statuses;
   const [charged, exposed] = [(statuses?.charge ?? 0) > 0, (statuses?.expose ?? 0) > 0];
   const looks = { veiled: veiledIn(fight, fight.player), charged, exposed, smear: feel.smear(fight.player), arrival };
-  return { ...own, ...looks, hasted: hastedIn(fight, fight.player), facesEye: walker.fall !== null };
+  const lift = walker.player.lift ?? 0;
+  return { ...own, ...looks, hasted: hastedIn(fight, fight.player), facesEye: walker.fall !== null, lift };
+}
+
+/** The fight's display as every place on foot shows it: the player's own fighter, the foes marked, where each figure
+ *  stands, the frame's events, the blocks that hide what lies behind them, whether through the player's own eyes, the
+ *  parry's window and the ability bar. */
+export function fightShown(
+  fight: Fighting,
+  foes: FoeFigures,
+  where: HudFrame['where'],
+  events: HudFrame['events'],
+  blocks: readonly Block[],
+  firstPerson: boolean,
+): Pick<HudFrame, 'own' | 'foes' | 'where' | 'events' | 'blocks' | 'player' | 'firstPerson' | 'parryOpen'> &
+  Pick<HudFrame, 'parryWindow' | 'abilities'> {
+  const { own, player, parryOpen, parryWindow, abilities } = fight;
+  return {
+    own,
+    foes: foes.marked(fight),
+    where,
+    events,
+    blocks,
+    player,
+    firstPerson,
+    parryOpen,
+    parryWindow,
+    abilities,
+  };
 }
 
 /** Where every figure is placed from this frame (x, y) and how near the eye one may stand: while a cutscene holds the

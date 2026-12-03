@@ -224,6 +224,8 @@ export interface FightEvent {
   readonly from?: number;
   /** The room's word on a hit of the player's own the page foresaw: its flash, sound and hold played as it landed. */
   readonly felt?: boolean;
+  /** A hit of the player's own crack of the Shadow Lashes, foreseen: felt as their own blow, though a spell's. */
+  readonly crack?: boolean;
 }
 
 /** A shot in flight, or a gun's ball in the tick it stopped: `age` is the ticks it has flown. A stopped ball's last

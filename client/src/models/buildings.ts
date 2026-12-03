@@ -1,6 +1,6 @@
 // The Building Forge: a town building made in code from its plan alone. Each wing's masses are walled where they
 // stand in the open, roofed (gabled or hipped by the building's own seed) or flat with a parapet, windowed a storey
-// apart, and dressed in the pictures the classic building's walls and roofs wore. Its doors are kept as measured.
+// apart, and dressed in the pictures its plan names for its walls and roofs. Its doors stand as its measures give them.
 import type { ForgedModel, ModelPart } from './model.ts';
 import type { BuildingMeasure, BuildingTable, MeasuredDoor } from './tables.ts';
 import { boxFrame, type Frame } from './frame.ts';
@@ -455,13 +455,18 @@ const built = new WeakMap<ForgedModel, { table: BuildingTable; id: number; frame
 /**
  * The building's model: its plan's masses, each side that stands in the open walled, its pitched wings roofed (the
  * eaves out over the open where the box allows, a soffit under them), its flat ones walled with a parapet, its doors
- * kept. With `doors` false it has none: its faces whole, no door's picture or frame laid. Null for an id the
- * table does not hold.
+ * kept. With `doors` false it has none: its faces whole, no door's picture or frame laid. `blind` leaves the windows
+ * off its sides (its x faces), a terraced house's, which its neighbours hide. Null for an id the table does not hold.
  */
 export function buildingModel(
   table: BuildingTable,
   id: number,
-  { doors = true, open = false, frameOf }: { doors?: boolean; open?: boolean; frameOf?: WindowFrameOf } = {},
+  {
+    doors = true,
+    open = false,
+    frameOf,
+    blind = false,
+  }: { doors?: boolean; open?: boolean; frameOf?: WindowFrameOf; blind?: boolean } = {},
 ): ForgedModel | null {
   const measure: BuildingMeasure | undefined = table[id];
   if (!measure) return null;
@@ -486,7 +491,9 @@ export function buildingModel(
     // An open building's windows are holes through its wall, seen through from either side.
     const look = block.top - block.base < 1.2 ? trim : wall;
     const runs = sides(parts, look, block, plan, open ? panes : undefined, size);
-    if (glass && size) for (const run of runs) windows(parts, glass, run, panes(run), size, open);
+    // a terraced house's sides stand against its neighbours': blind
+    if (glass && size)
+      for (const run of runs) if (!blind || run.normal[0] === 0) windows(parts, glass, run, panes(run), size, open);
     if (wing.low !== undefined)
       parts.box(
         trim,

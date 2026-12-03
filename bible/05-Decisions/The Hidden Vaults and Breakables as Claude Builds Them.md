@@ -37,7 +37,7 @@ Claude's choices for the hidden vault every dungeon keeps behind cracked walls
 | Breaking | Its stones, irregular (a box with each corner pushed in or out), fall from the top course down under gravity and settle low (0.2 m at most) within about a metre of its foot, over 1.5 s, in soft stone dust that thins to nothing; the rubble stays, blocking nothing, until it stands again; heard as the rock tumble (`amb.rock.fall`) | An existing recording; no new download |
 | The camera | Keeps short of a standing wall as of the dungeon's own walls (`seenBlocks`), and passes once it is broken; so too of a standing prop, pot, urn or barrel, which the crosshair stops on until it is smashed, in a dungeon or a patrol (the foot's `seenCourse`) | A third-person eye must not see through a secret |
 | The chest | The vault chest in silver with a pale sheen of its own where a vault's is gold; its gain is "Hidden vault" | Reads past gold by any style's light |
-| The held map | Sight stops at a wall, taken as thick as sight's step and as wide as its doorway's side, so the room is drawn only once walked into | A map must not tell the secret |
+| The held map | The map draws only where the feet have stood ([[A Run's Dungeon Map Starts Blank, Shows Only Where You Walked, and Your Mark Casts a Light]]), and a step between two reads of the feet never draws a room, so the vault is drawn only once walked into | A map must not tell the secret |
 
 ## What else breaks
 
@@ -81,3 +81,6 @@ Claude's choices for the hidden vault every dungeon keeps behind cracked walls
 
 Replaced in part by [[More Breakables Stand in the Dungeons]]: a cluster of two or three stands in every free corner
 of a room.
+
+Replaced in part by [[The Roaming Animas as Claude Builds Them]]: the Duskraven's bolt is gone, and a crack of the
+Shadow Lashes breaks a wall its cone reaches.

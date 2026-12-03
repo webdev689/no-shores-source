@@ -40,8 +40,8 @@ code:
 The Breaches are the game's hardest content: a company of up to eight through a raid of encounters and traversals, at
 Normal and Hard ([[The First Breach Follows the Vault of Glass, at Normal and Hard]]). The first is **the Drowned
 Vale**, the Gullwing Vale as it was, drowned and written over, opened at the Sunken Gate in its zone, Underbough, the
-Beacon Shore's town ([[Explore Sets Out From Each Region's Hub Town, Its Wilderness Changing Each Week]], [[Towns]]);
-its opening is fought there and the rest in its own run
+Beacon Shore's town ([[Explore Sets Out From Each Region's Hub Town, Its Wilderness Changing Each Week]],
+[[Explore Hubs]]); its opening is fought there and the rest in its own run
 ([[The Breach Opens in the Patrol Zone, and the Rest Is Its Own Instance]]). What the
 owner did not decide is Claude's ([[The First Breach Is Built in Full, on Claude's Autonomy]],
 [[The Drowned Vale as Claude Builds It]]).

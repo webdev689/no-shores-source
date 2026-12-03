@@ -18,24 +18,24 @@ dfo_commit: 06b2b991 (main)
 # Pick - Dungeon Map
 
 DFO's solid dungeon map: the dungeon inked on the held map's parchment, turned and tilted, cut above a storey,
-with the player, the way in, the company and the stairs on it, and only what was walked or seen
-([[Dungeons Go Deeper, With Storeys, Stairs, More Ways and DFO's 3D Map]]).
+with the player, the way in, the company and the stairs on it, and only where the player has walked this run
+([[Dungeons Go Deeper, With Storeys, Stairs, More Ways and DFO's 3D Map]],
+[[A Run's Dungeon Map Starts Blank, Shows Only Where You Walked, and Your Mark Casts a Light]]).
 
 ## What comes over
 
 - **The view**: the orbit's rest (yaw -0.62, pitch 1.12), its tilt's range (0.2 to a quarter turn), the keys' turn
   and tilt (an eighth of a turn, 0.16), a right drag's (0.008, 0.006 radians a pixel), the easing at 10 a second the
   short way round, the plan on P and back, the zoom to 14 px a metre and the rest view of at least 4, fitting what is
-  explored in 0.92 and centred on the player past 0.42 off centre; the view kept per dungeon for the last 30.
+  explored in 0.92 and centred on the player past 0.42 off centre.
 - **The ink**: the one-sided mesh drawn only where it faces the eye (the cutaway), two passes, the graphite floors
   with flagstones in running bond, the walls' light from the paper's upper left and their hatching, the faint risers,
   and the pen's lines where coverage changes, at creases and where the depth bends, trembling, on parchment.
 - **Storeys**: cut at the player's storey, PgUp and PgDn a storey at a time, L for all of them at 0.3.
-- **The walked trail**: the feet read five times a second onto a metre's grid, a step of up to 3 m walked through;
-  the sight cast from each new metre across the floor, 20 m, stopped by rock, solids and a rise.
-- **The marks**: the player's caret, the way in's pulsing staff, the company, the stairs, the compass of radius 24.
+- **The walked trail**: the feet read five times a second onto a metre's grid, a step of up to 3 m walked through.
+- **The marks**: the player's arrow, the way in's pulsing staff, the company, the stairs, the compass of radius 24.
 - **What its tests pinned** that is behaviour: the projection and its inverse, the clamp of the tilt, the zoom about
-  the pointer, the rest view's fit and its centring, the kept views' age, the trail's fill, and the sight's stops.
+  the pointer, the rest view's fit and its centring, and the trail's fill.
 
 ## What stays behind
 

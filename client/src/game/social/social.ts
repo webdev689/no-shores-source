@@ -123,8 +123,9 @@ class Social {
   /** Whether Local reaches the whole room: in a Breach's run (`heardLocally`). */
   wholeRoom = false;
 
-  /** Every other player as their plate is drawn on foot, kept to say whom a Local line is heard from. */
-  plated(others: OtherPlayers, own: Point | null): PlatedPlayer[] {
+  /** Every other player as their plate is drawn on foot, over their figure as a Tempest lifts it (`lift`), kept to say
+   *  whom a Local line is heard from. */
+  plated(others: OtherPlayers, own: Point | null, lift: (id: number) => number = () => 0): PlatedPlayer[] {
     const roster = rosterNow();
     const company = new Set((roster?.company?.members ?? []).map((member) => member.name.toLowerCase()));
     const players: PlatedPlayer[] = [];
@@ -132,7 +133,7 @@ class Social {
     for (const [id, placed] of others.placed) {
       const plate = others.plateOf(id);
       if (!plate) continue;
-      const feet: Point = [placed.x, placed.y, placed.z];
+      const feet: Point = [placed.x, placed.y, placed.z + lift(id)];
       players.push({ id, feet, plate, company: company.has(plate.name.toLowerCase()) });
       if (plate.name !== '') standing.set(plate.name, { feet, id });
     }
@@ -370,9 +371,10 @@ export const chatOpen = (): boolean => social?.panel.open ?? false;
 export const chatUnread = (): boolean =>
   social ? social.panel.unread(social.log, (name) => social?.relation(name) === 'mine') : false;
 
-/** Every other player's plate this frame on foot, the player's own feet at `own`. */
-export const platedPlayers = (others: OtherPlayers, own: Point | null): PlatedPlayer[] =>
-  social?.plated(others, own) ?? [];
+/** Every other player's plate this frame on foot, over their figure as a Tempest lifts it (`lift`), the player's own
+ *  feet at `own`. */
+export const platedPlayers = (others: OtherPlayers, own: Point | null, lift?: (id: number) => number): PlatedPlayer[] =>
+  social?.plated(others, own, lift) ?? [];
 
 /** Whether the player stands in a Breach's run, where Local reaches every player of the room. */
 export function chatInRun(run: boolean): void {

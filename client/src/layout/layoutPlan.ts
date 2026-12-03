@@ -1,7 +1,7 @@
 // Layouts drawn by the city layer: the layouts near the eye gathered into one plan of placed pieces (every building
 // and prop where its layout stood it) and solids (plinths, set pieces, works and rooms), on a grid of cells just large
-// enough to hold them. Its cells carry no plates: what stands in them stands on the land. A block's streets and the
-// paths are the terrain's to draw (the game's groundPaint.ts).
+// enough to hold them. Its cells carry no plates: what stands in them stands on the land. A village's ways and squares
+// and the paths are the terrain's to draw (the game's groundPaint.ts).
 import { type CityPlan, CELL_M, type Pad, type PlanCell, type Piece } from '../city/plan.ts';
 import { type NodeLayout, PATH_WIDTH_M } from './layouts.ts';
 import { breakablesOf } from './smashing.ts';
@@ -31,32 +31,8 @@ const CLEARED_SHARE: Readonly<Record<string, number>> = {
   keep: 0.6,
   hamlet: 0.55,
 };
-/** A ground picture's side on the land, metres: one tile of a block. */
-const PICTURE_M = CELL_M / 16;
-
-/** A tile's corner UVs (north-west, north-east, south-east, south-west), turned as its byte and its block turn it:
- *  a flip read as a half turn, as the city reads it. */
-export function tileUvs(byte: number, blockTurns: number): [number, number][] {
-  const turns = (((byte >> 6) & 1) | (((byte >> 7) & 1) << 1)) + blockTurns;
-  const square: [number, number][] = [
-    [0, 0],
-    [1, 0],
-    [1, 1],
-    [0, 1],
-  ];
-  return square.map(([across, down]) => {
-    switch (turns % 4) {
-      case 1:
-        return [1 - down, across];
-      case 2:
-        return [1 - across, 1 - down];
-      case 3:
-        return [down, 1 - across];
-      default:
-        return [across, down];
-    }
-  });
-}
+/** How far past a village way's edge nothing wild grows, metres, as round a city's (`cityGround.ts`). */
+const WAY_CLEAR_M = 1;
 
 /** A run's ground nothing wild grows on: its beats whole, and its way every few metres. */
 function runClearings(
@@ -73,13 +49,17 @@ function runClearings(
   return [...run.beats.map((beat) => ({ at: beat.at, radius: beat.radius + 2 })), ...along];
 }
 
-/** A path kept clear of the wild where the land paints it dirt (game/groundPaint.ts): circles as wide as the path, a
- *  half-width apart along it, so no grass or plant grows on a track or a footpath. */
+/** A path or a village's way kept clear of the wild where the land paints it (game/groundPaint.ts): circles as wide
+ *  as it (a way's to a metre past its edges), a half-width apart along it, so no grass or plant grows on a track, a
+ *  footpath, a street or a lane. */
 function pathClearings(layout: NodeLayout): { at: readonly [number, number]; radius: number }[] {
-  return layout.paths.flatMap((path) => {
-    const half = PATH_WIDTH_M[path.tier] / 2;
-    return path.points.slice(1).flatMap((to, k) => {
-      const from = path.points[k] ?? to;
+  const lines = [
+    ...layout.paths.map((path) => ({ points: path.points, half: PATH_WIDTH_M[path.tier] / 2 })),
+    ...layout.ways.map((way) => ({ points: way.points, half: way.width / 2 + WAY_CLEAR_M })),
+  ];
+  return lines.flatMap(({ points, half }) => {
+    return points.slice(1).flatMap((to, k) => {
+      const from = points[k] ?? to;
       const steps = Math.max(1, Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / half));
       return Array.from({ length: steps + 1 }, (_unused, step) => ({
         at: [from[0] + ((to[0] - from[0]) * step) / steps, from[1] + ((to[1] - from[1]) * step) / steps] as const,
@@ -128,7 +108,6 @@ export function planOfLayouts(layouts: readonly NodeLayout[], breakingApart = fa
   );
   const spots = [
     ...pieces.map((piece) => [piece.at[0], piece.at[1]] as const),
-    ...layouts.flatMap((layout) => layout.tiles.map((tile) => tile.at)),
     ...solids.map((solid) => [solid.at[0], solid.at[1]] as const),
   ];
   if (!spots.length) return null;
@@ -156,16 +135,15 @@ export function planOfLayouts(layouts: readonly NodeLayout[], breakingApart = fa
     if (!known || piece.at[2] < known.level)
       levels.set(key, { column, row, ground: 'level', level: piece.at[2], use: 'pieces' });
   }
-  const tileRects: Pad[] = layouts.flatMap((layout) =>
-    layout.tiles.map((tile) => ({
-      bounds: [
-        tile.at[0] - PICTURE_M / 2,
-        tile.at[1] - PICTURE_M / 2,
-        tile.at[0] + PICTURE_M / 2,
-        tile.at[1] + PICTURE_M / 2,
-      ],
-      level: tile.corners[0],
-    })),
+  // a village's squares kept clear of the wild, each to the box round its ring
+  const squareRects: Pad[] = layouts.flatMap((layout) =>
+    layout.squares.map(({ ring, level }) => {
+      const [eastings, southings] = [ring.map((point) => point[0]), ring.map((point) => point[1])];
+      return {
+        bounds: [Math.min(...eastings), Math.min(...southings), Math.max(...eastings), Math.max(...southings)],
+        level,
+      };
+    }),
   );
   return {
     id: 'layouts',
@@ -179,7 +157,7 @@ export function planOfLayouts(layouts: readonly NodeLayout[], breakingApart = fa
     landmark: [],
     works: solids,
     social: { bounds: [0, 0, 0, 0], level: 0, ring: [], spawns: [], solids: [] },
-    pads: [...layouts.flatMap((layout) => layout.pads), ...tileRects, ...yards(layouts)],
+    pads: [...layouts.flatMap((layout) => layout.pads), ...squareRects, ...yards(layouts)],
     pieces,
     clearings: layouts.flatMap((layout) => [
       ...layout.areas.flatMap((area) => {

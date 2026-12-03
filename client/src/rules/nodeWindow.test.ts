@@ -30,7 +30,7 @@ const NODE_RUN_HASH = pinned('node.run');
 type Phase = readonly [number, number, number, number, boolean, boolean];
 
 /** Where the run over a whaleback of the Saltgrass Downs starts, and the bearing it runs on, across the whaleback. */
-const OVER_A_WHALEBACK = { from: [2_807_142, 1_208_188], bearing: 1.04 } as const;
+const OVER_A_WHALEBACK = { from: [2_806_699, 1_207_530], bearing: 3.11 } as const;
 
 /** Each run starts at `from`, or at its node's first spawn where none is given. */
 const RUNS: readonly {
@@ -107,14 +107,7 @@ test('the runs over three nodes’ windows, cut by the land’s door, move to th
   const open = async (continent: string) => {
     const editsText = await content(`land/${continent}.json`);
     const laidOut = continent === 'continent-1';
-    land.open(
-      await content('layout.json'),
-      continent,
-      editsText,
-      true,
-      laidOut ? texts.rmbText : null,
-      laidOut ? texts.buildersText : null,
-    );
+    land.open(await content('layout.json'), continent, editsText, true, laidOut ? texts.buildersText : null);
     const laid = JSON.parse(land.layouts()) as { id: string; spawns: [number, number][] }[];
     const plan = JSON.parse(land.cityPlan() ?? 'null') as { id: string; social: { spawns: [number, number][] } } | null;
     spawnOf = (node) =>

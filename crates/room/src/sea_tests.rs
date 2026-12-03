@@ -294,14 +294,15 @@ fn a_voyage_at_speed_meets_a_bold_hostile_ahead_at_the_near_enemy_pace() {
 }
 
 #[test]
-fn a_bold_hostile_in_sight_begins_a_fight_where_it_and_the_ship_lie() {
+fn a_bold_hostile_in_sight_begins_a_fight_brought_in_close_on_its_bearing() {
     let (mut sea, player) = met_at_sea(700.0);
     sea.tick();
     let (fighting, fought) = sea.fights().next().expect("a fight");
     assert_eq!(fighting, player);
     assert!(sea.hostiles().is_empty(), "it left the sea for the fight");
     let captain = sailed(&fought.fight, CAPTAIN);
-    assert!((captain.y - (50_000.0 - 700.0)).abs() < 1.0 && (captain.x - 50_000.0).abs() < 0.01, "{captain:?}");
+    let close = 50_000.0 - naval::fight::CLOSE_IN_M;
+    assert!((captain.y - close).abs() < 1.0 && (captain.x - 50_000.0).abs() < 0.01, "{captain:?}");
     assert_eq!((sailed(&fought.fight, PLAYER).rung, captain.rung), (0, FULL_SAIL), "hove to, it under sail");
     assert_eq!(sea.course(player, &[[60_000.0, 50_000.0]], 10), Err(CourseRefused::Fighting));
 }
@@ -485,7 +486,7 @@ fn a_player_who_comes_within_sight_of_a_clash_joins_it_beside_the_friendly_ship(
     assert_eq!((sailed(&fought.fight, PLAYER).rung, ship(&sea, player).pace), (0, 0), "hove to");
     let friendly = fought.fight.vessel(CAPTAIN + 1).expect("the friendly ship");
     assert_eq!(friendly.flag(), naval::shots::Flag::Player, "on the players' side");
-    let others_at = 2 + 2 * naval::wire::VESSEL_NUMBERS + 4;
+    let others_at = 2 + 2 * naval::wire::VESSEL_NUMBERS + naval::wire::MIND_NUMBERS;
     let views: Vec<Vec<f64>> = sea.fight_views().into_iter().map(|seen| seen.numbers).collect();
     let others = &views[0][others_at..others_at + 4];
     assert_eq!(others, [1.0, 2.0, 0.0, 2.0], "their view shows it: one other, ship 2, a friendly ship's, a Major");

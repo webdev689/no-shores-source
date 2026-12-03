@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { arrivalFacing, bearingTo, type CityPlan, clearedBy, isTown, portOf, socialNode, windowRect } from './nodes.ts';
+import {
+  arrivalFacing,
+  bearingTo,
+  type CityPlan,
+  clearedBy,
+  isExploreHub,
+  portOf,
+  socialNode,
+  windowRect,
+} from './nodes.ts';
 
 const plan: CityPlan = {
   id: 'overlook',
@@ -73,7 +82,10 @@ test('arriving in the social space faces out from the landmark; elsewhere inland
 test('a town is a social space drawn on the land, and arriving in one faces in from its spawns to its middle', () => {
   const social = socialNode(plan, 'continent-1');
   const town = { ...social, id: 'underbough', spawns: [[4800, 5000]] as const, centre: [5000, 5000] as const };
-  assert.deepEqual([isTown(town), isTown(social), isTown({ ...town, kind: 'patrol' })], [true, false, false]);
+  assert.deepEqual(
+    [isExploreHub(town), isExploreHub(social), isExploreHub({ ...town, kind: 'patrol' })],
+    [true, false, false],
+  );
   const facing = arrivalFacing(town, plan, [9000, 5000]);
   assert.ok(Math.abs(facing - Math.PI / 2) < 1e-12, 'east, into the town, whatever the ship or the city');
 });

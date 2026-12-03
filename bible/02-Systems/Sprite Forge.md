@@ -12,6 +12,7 @@ code:
   - tools/forge_publish.py#figures
   - tools/forge/tools/sprite-forge/quaff.py
   - tools/forge/tools/sprite-forge/whistle.py
+  - tools/forge/tools/sprite-forge/animas.py
   - tools/forge_dyes.mjs
   - tools/beasts/render.py
   - tools/beasts/moves.py
@@ -39,11 +40,12 @@ The [[Test Ground]] shows them.
   their outline off the shaped head. Stubble lies on its colour's darker steps, a shadow. A Khajiit's are cut from its
   own face, in the beast set (`beard_full_khajiit`, `brows_khajiit`). Each is in the hair's grey, coloured as the hair
   is.
-- **Moves**: 128 on each adult body. They include walking, running, fighting with each weapon, the owner's blows (an
-  overhead, a side cut and a thrust in each of five holds: one hand, a haft, a long hilt, a pair, and a staff in both
-  hands a forearm apart), the bow's own hold, walk and sprint, casting, dying, climbing, riding, driving a wagon's
-  bench and playing each instrument. Some moves turn the body by CC0 motion: Quaternius's libraries and KayKit's clips.
-  In the walk the free left arm hangs as near the side as the right fist's carry.
+- **Moves**: 135 on each adult body, the Animas' seven (below) among them. They include walking, running, fighting with
+  each weapon, the owner's blows (an overhead, a side cut and a thrust in each of five holds: one hand, a haft, a long
+  hilt, a pair, and a staff in both hands a forearm apart), the bow's own hold, walk and sprint, casting, dying,
+  climbing, riding, driving a wagon's bench and playing each instrument. Some moves turn the body by CC0 motion:
+  Quaternius's libraries and KayKit's clips. In the walk the free left arm hangs as near the side as the right fist's
+  carry.
 - **The healing drink** (`quaff.py`, [[The Healing Drink Is a Red Flask, Drunk in Both Views, and Heals in Red Light]]):
   four frames over the drink's second, the weapon put away. The right fist takes a small round flask of glowing red
   draught from the belt, raises it to the chin, tips it up at the lips with the head thrown back, and lowers it before
@@ -54,6 +56,22 @@ The [[Test Ground]] shows them.
   the curled index finger and the thumb at the lips and the elbow out and down; it blows with the head tipped back a
   little and the chest risen, and lowers. The left arm hangs, and there is no prop. Moving stops the whistle, so it has
   no twin on the move and no first-person frames. It is published for every body and outfit, and the page plays it.
+- **The Animas** (`animas.py`, [[Each Anima Gets Its Own Forge Move and Roams With Its Caster]]): each Art's Anima a
+  move of its own, four frames, the weapon put away and worn weapons sheathed or slung through it. Each hand is placed
+  from the ground under the body, as the page and the room place it, wherever the stance sets the root. `hover`,
+  Tempest's: hanging in the air, the legs loose and the toes down, the left arm out for balance, the right hand raised
+  at the shoulder 0.28 m to the right and 0.55 ahead and aimed, palm ahead, the cast's spark in its palm (thrust out as
+  an orb leaves, drawn back, gathering, gathered). `suncall`, the Sunwell's call to the sun: both arms swept up from the
+  sides, raised open to the sky with the chest risen and the head thrown back, held at full stretch on the toes, lowered
+  open. `lashr` and `lashl`, a crack of the Shadow Lashes from either fist: thrown back high over the shoulder, brought
+  over at the head, cracked out at the shoulder with the weight onto the front foot, followed through low across the
+  body, both fists closed on their grips, the other held at the hip; the legs are the cast's, and the left fist's crack
+  is the right's whole stance mirrored. The call and the cracks have twins on the move (`suncallwalk`, `lashrwalk`,
+  `lashlwalk`). Standing, every hand meets the page's and the room's keys (`client/src/player/animaPoses.ts`) to the
+  centimetre, the thrust's at the arm's full reach; on the move the walk's hips carry the arms with them, a few
+  centimetres off the keys. The page draws the storm and the lashes from where the forge drew each hand, read off the
+  points tables (`forgepoints.py`); a figures publish lays strips in without measuring them again, so run
+  `forgepoints.py` for each body before `add` whenever moves are added.
 - **The blows**: each captured whole from Quaternius's sword clips, the body stepping, turning and crouching into it:
   the overhead raised behind the shoulder and brought down across the body, the side cut a low lunge sweeping across
   the front, the thrust a crouched charge with the arm driven straight ahead. Both hands stay on a two-handed weapon;
@@ -108,10 +126,10 @@ holds the depth of each pixel in red and green, and the part of the body (torso,
 horse, hair) in blue. The forge's index (`forgeLooks.json`) gives each move's cell and the root, where the feet stand.
 It also holds each layer's moves, and the order, cover and under values that decide which layer shows where two meet.
 
-The forge also draws the [[Arts]]' birds (`artbirds.py`): Dawnflare's bird of fire and Duskraven's raven, each in
-four wing beats and the five views a figure is drawn in, a little from above, rendered at four times their size with
-Cycles and averaged down, each texel's light weighted by its cover, as light alone for the page to colour in the
-caster's element. They are published as `@art/arts/birds/<bird>-<view>-<beat>.png`.
+The forge also draws the [[Arts]]' bird (`artbirds.py`): Dawnflare's bird of fire, in four wing beats and the five
+views a figure is drawn in, a little from above, rendered at four times its size with Cycles and averaged down, each
+texel's light weighted by its cover, as light alone for the page to colour in the caster's element. It is published as
+`@art/arts/birds/fire-<view>-<beat>.png`.
 
 It draws the weapons large for the weapon rows and gear screens (`weaponart.py`,
 [[Weapons Are Forged Large for the Weapon Rows and Gear Screens]]): each look a loadout's hand takes, in every metal

@@ -1,3 +1,5 @@
+import { BIOMES, castOf } from './cast.ts';
+import { formsOf } from './flora.ts';
 import { type Cleared, type GroundAt, type GroundSampler, smooth } from './ground.ts';
 import type { Cast, Kind, Layer } from './kinds.ts';
 
@@ -127,6 +129,19 @@ interface Layout {
   readonly kinds: ReturnType<typeof shares>;
   readonly forms: number[];
   readonly kindOf: number[];
+  /** How far each kind reaches from its foot at size 1, metres: its widest baked form's crown, or its foot. */
+  readonly reach: number[];
+}
+
+/** How far each of a cast's kinds reaches from its foot at size 1, metres: its widest baked form's spread, so no
+ *  crown stands over cleared ground; a cast with no baked flora its kinds' feet. */
+function reachOf(cast: Cast): number[] {
+  const forms = formsOf(cast, BIOMES.find((each) => castOf(each) === cast) ?? '');
+  const first = firstForms(cast);
+  return cast.kinds.map((kind, index) => {
+    const own = forms.slice(first[index], (first[index] ?? 0) + kind.forms);
+    return own.length ? Math.max(kind.footM, ...own.map((form) => form.spread)) : kind.footM;
+  });
 }
 
 const layouts = new WeakMap<Cast, Map<Layer, Layout>>();
@@ -137,7 +152,7 @@ function layout(cast: Cast, layer: Layer): Layout {
   layouts.set(cast, byLayer);
   const known = byLayer.get(layer);
   if (known) return known;
-  const made = { kinds: shares(cast, layer), forms: firstForms(cast), kindOf: formKinds(cast) };
+  const made = { kinds: shares(cast, layer), forms: firstForms(cast), kindOf: formKinds(cast), reach: reachOf(cast) };
   byLayer.set(layer, made);
   return made;
 }
@@ -146,7 +161,8 @@ function layout(cast: Cast, layer: Layer): Layout {
  * One layer of one tile: each slot's plant, if the ground grows it, sorted by form and each form's by rank, so the
  * far plants thinned out at a distance are the end of each form's run. The low layer keeps off the feet
  * of the tile's tall plants (`tall`, that layer's scatter). Nothing grows on water, marks or the caller's cleared
- * ground. A `far` tile holds only kinds drawn past `beyondM`, and of them only ranks below `keepBelow`.
+ * ground, nor so near it that its crown would reach over it. A `far` tile holds only kinds drawn past `beyondM`, and
+ * of them only ranks below `keepBelow`.
  */
 export function scatterTile(
   cast: Cast,
@@ -159,7 +175,7 @@ export function scatterTile(
 ): Float32Array {
   const slot = SLOT_M[layer];
   const across = TILE_M / slot;
-  const { kinds, forms, kindOf } = layout(cast, layer);
+  const { kinds, forms, kindOf, reach } = layout(cast, layer);
   const total = kinds[kinds.length - 1]?.to ?? 0;
   const planted: number[][] = [];
   const salt = layer === 'tall' ? 1 : 2;
@@ -183,7 +199,7 @@ export function scatterTile(
     if (((pick - share.from) / (share.to - share.from)) * mostGrowth(kind) >= growth) continue;
     const width = kind.sizes[0] + (kind.sizes[1] - kind.sizes[0]) * drawn(seed, 3);
     if (tall && crowded(cast, kindOf, tall, east, south, kind.footM * width)) continue;
-    if (ground.cleared(x, y)) continue;
+    if (ground.cleared(x, y, (reach[share.kind] ?? 0) * width)) continue;
     planted.push(plantOf(kind, forms[share.kind] ?? 0, seed, [east, south], here));
   }
   // What the caller planted stands where it was planted, whatever the ground's growth and clearings say.

@@ -47,6 +47,7 @@ export class LocalRoom implements RoomLink {
   trim: readonly number[] | null = null;
   arms: readonly number[] | null = null;
   arts: ArtState | null = null;
+  artLevels: readonly number[] | null = null;
   private readonly play: RoomPlay | null;
 
   private constructor(
@@ -82,7 +83,7 @@ export class LocalRoom implements RoomLink {
   /** Opens a room on a course from the compiled `room-wasm` module, its player standing at `spawn`, with its stall and
    *  resource nodes laid out; each snapshot goes to `snapshot`, and the player's own gear to `gear`. */
   static open(
-    module: WebAssembly.Module,
+    module: WebAssembly.Module | WebAssembly.Instance,
     spawn: { readonly x: number; readonly y: number },
     blocks: readonly CourseBlock[],
     snapshot: (snapshot: Snapshot) => void,
@@ -99,7 +100,7 @@ export class LocalRoom implements RoomLink {
   /** Opens a room on a course laid over the open sea, as a wreck's decks are (`LocalRoom.open`, with no stall or
    *  nodes): its foes walk the blocks alone, as the sea under them is no ground. */
   static openOverSea(
-    module: WebAssembly.Module,
+    module: WebAssembly.Module | WebAssembly.Instance,
     spawn: { readonly x: number; readonly y: number },
     blocks: readonly CourseBlock[],
     snapshot: (snapshot: Snapshot) => void,
@@ -354,7 +355,7 @@ export class LocalRoom implements RoomLink {
 }
 
 /** Each player's hull's build as the naval rules hold it, read through a door of its own on the compiled `room-wasm`
- *  module: the same rules the servers' sea rooms run (`RoomDoor.hulls`). */
-export function hullBuildsText(module: WebAssembly.Module): string {
+ *  module or an instance of it: the same rules the servers' sea rooms run (`RoomDoor.hulls`). */
+export function hullBuildsText(module: WebAssembly.Module | WebAssembly.Instance): string {
   return startRoomDoor(module).hulls();
 }

@@ -172,8 +172,9 @@ fn while_a_horde_runs_its_players_art_is_whole_and_never_spent_and_no_one_elses(
     run(&mut room, 2);
     assert!(!room.unbounded(player), "bound again");
     assert!(!cast(&mut room, player, 1), "its unearned Tenet refused once more");
-    assert!(cast(&mut room, player, 0));
-    assert!(shares(&room, player)[0] < 0.01, "its Anima spent as any cast spends it");
+    assert!(room.anima_out(player), "its last Anima still out");
+    assert!(shares(&room, player)[0] < 0.01, "and its share empty, as a cast leaves it, though the horde lent it full");
+    assert!(!cast(&mut room, player, 0), "so no Anima is cast over it");
 }
 
 #[test]

@@ -314,7 +314,10 @@ never while a press is held. Each press is an ask the room answers.
   that shows (aiming, or in first person, the pointer held or not), counted as the fight's rules count them on the
   player's own fighter, so a shot takes one at once: 22 px with the HUD's outline, in brass at a fifth of the capacity
   or less, and "No ammo" at none, in the loss colour. Whether the Ranged loadout is drawn is read from the outfit
-  shown.
+  shown. While Tempest or the Shadow Lashes hold the hands the weapon is away, with no count beside the crosshair, in
+  third and first person and in the prologue ([[Arts]]). Aloft, the plain crosshair shows, the one shown when no weapon
+  sets its own, and an orb's hit, crit and kill mark it as a shot's do. Holding the Lashes the melee crosshair shows,
+  its brackets closing in Cosmic while a foe stands inside the crack's cone and reach.
 - **Sounds.** Every control makes a sound: a tick as the pointer or the keys reach it, a press, a step back, a tab
   turned, the menu opened and shut, a hold's charge rising, a dismantle, a feed, a gain's chime by its rarity, a
   refusal. Each is the owner's pick on the sound sheet ([[Sounds Come From Freesound, Judged on a Test Sheet]]): the

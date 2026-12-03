@@ -97,6 +97,7 @@ export class RoomThread implements RoomLink {
   trim: readonly number[] | null = null;
   arms: readonly number[] | null = null;
   arts: ArtState | null = null;
+  artLevels: readonly number[] | null = null;
   private readonly id: number;
   private snapshot: (snapshot: Snapshot) => void = () => undefined;
   private gear: (gear: GearMessage) => void = () => undefined;

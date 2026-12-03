@@ -19,7 +19,7 @@ code over Daggerfall's texture archives and palette.
 - The engine, the materials and features, the finish and every recipe, with the climate and season swaps, painting
   the same bytes DFO paints for every one of its 1,851 pictures ([[Every Island Is Seen Whole and Reached by Nodes]]:
   "B. It all comes over").
-- The pictures' uses, worked out from the forged models' tables in `content/forged/`.
+- The pictures' uses, worked out from the forged models' tables and the town's plans.
 
 ## What stays behind
 

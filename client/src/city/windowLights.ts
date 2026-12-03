@@ -25,7 +25,7 @@ export const WINDOW_NIGHTS: Readonly<Record<District, { lit: number; darkFrom: n
  *  windows read from the sea at night. */
 export const WINDOW_LIGHT = [1.6, 0.98, 0.46] as const;
 
-/** A building's windows as the forged buildings lay them (`buildings.ts` WINDOW_M): one a storey apart along a wall,
+/** A building's windows as the Building Forge lays them (`buildings.ts` WINDOW_M): one a storey apart along a wall,
  *  each 2 m wide over a 0.9 m sill, the run's ends kept 0.5 m clear; drawn on the far masses and hulls 1.8 m tall. */
 export const WINDOW_RHYTHM = { storey: 3.2, width: 2, sill: 0.9, height: 1.8, clear: 0.5 } as const;
 

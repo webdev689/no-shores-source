@@ -28,8 +28,8 @@ pub const fn posts_for(cells: usize) -> usize {
 }
 
 /// A prop laid: its model, where its origin stands (x east, y south, z up), its yaw (radians clockwise from north,
-/// turning its +z as an RMB block's yaw does), and the box it fills (min x, min y, max x, max y, top); a hanging fills
-/// none.
+/// turning its +z as a town building's yaw does), and the box it fills (min x, min y, max x, max y, top); a hanging
+/// fills none.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Prop {
     pub model: u32,

@@ -28,6 +28,7 @@ import type { CloseGround } from '../terrain/landClient.ts';
 import { DEPTH_COPY } from './depthCopy.ts';
 import type { CellRect } from './landMask.ts';
 import { cameraOf, FIELD_OF_VIEW, type Orbit, PITCH_LIMITS, viewProjection } from './orbit.ts';
+import { canvasBoxes } from './shipClear.ts';
 import { heightAt } from './reliefView.ts';
 import { type TerrainData, type TerrainOptions, TerrainView } from '../terrain/terrainView.ts';
 import { BOOST_KEY, helmOf, isRungKey } from '../ships/helmKeys.ts';
@@ -277,10 +278,11 @@ export class LandScene {
       this.shownClose = near;
     }
     const own = this.harbour.sailing;
+    const aim = { shown, aiming: frame.aiming, fired: frame.fires > 0, canvas: this.rig ? canvasBoxes(this.rig) : [] };
     const seen = fleet
-      ? fleet.aimCamera(this.clearOfBed(orbit), view, shown, frame.aiming, seconds)
+      ? fleet.aimCamera(this.clearOfBed(orbit), view, aim, seconds)
       : own && this.naval.fighting
-        ? this.naval.aimCamera(this.clearOfBed(orbit), own, view, shown, frame.aiming, seconds)
+        ? this.naval.aimCamera(this.clearOfBed(orbit), own, view, aim, seconds)
         : this.clearOfBed(orbit);
     const camera = cameraOf(seen);
     const fromEye = viewProjection(seen, frame.size.width / frame.size.height, true);
@@ -420,7 +422,7 @@ export class LandScene {
       else sailing.press(key);
     }
     if (this.naval.busy) {
-      const look = frame.aiming ? this.naval.look() : null;
+      const look = frame.aiming || frame.fires > 0 ? this.naval.look() : null;
       const input = {
         held: frame.held,
         // A rung press waits with its helm until the fight that takes it is on.
@@ -455,7 +457,7 @@ export class LandScene {
       else if (key === 'x') call = 'send off';
       else if (isRungKey(key)) climbs.push(helmOf(new Set(), key).climb);
     }
-    const look = frame.aiming ? fleet.look() : null;
+    const look = frame.aiming || frame.fires > 0 ? fleet.look() : null;
     const { steer } = helmOf(frame.held, undefined);
     const brace = frame.held.has('c');
     const input = { steer, climbs, look, fire: frame.fires > 0, brace, loadSteps: frame.loadSteps, call };

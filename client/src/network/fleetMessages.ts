@@ -1,6 +1,7 @@
 import * as flatbuffers from 'flatbuffers';
 import { Orders } from '../../../generated/messages/ts/overlook/wire.ts';
 import type { Snapshot } from '../../../generated/messages/ts/overlook/wire/snapshot.ts';
+import type { Batteries } from '../rules/fightRules.ts';
 import { type FleetLook, LEVEL_MOST } from '../rules/fleetRules.ts';
 
 /** A captain asked for: none, one called round the player's ship, or every one sent off. */
@@ -101,10 +102,10 @@ export const MODES = ['cruise', 'engage', 'flee', 'struck', 'sinking'] as const;
 export type CaptainMode = (typeof MODES)[number];
 
 /** One ship in a fleet room as it last stepped it: its number; whether a captain sails it; its helm's numbers and
- *  pose (crates/sailing/src/floats.rs); hull, sail and men with their wholes; its state and fires; its guns' seconds
- *  left to load and progress (port, starboard); its load and brace; a captain's mode, target (0 none) and sides run
- *  out (1 port, 2 starboard); the number of its player's last orders taken; and the faction it sails for (0 a
- *  player's) and a captain's rank (1 Minor to 5 Boss, 0 none). */
+ *  pose (crates/sailing/src/floats.rs); hull, sail and men with their wholes; its state and fires; each battery's
+ *  seconds left to load and progress (port, starboard, bow, stern); its load and brace; a captain's mode, target
+ *  (0 none) and batteries run out (bits: 1 port, 2 starboard, 4 bow); the number of its player's last orders taken;
+ *  the faction it sails for (0 a player's) and a captain's rank (1 Minor to 5 Boss, 0 none); its fire barrels left. */
 export interface SeenVessel {
   readonly id: number;
   readonly captain: boolean;
@@ -113,7 +114,7 @@ export interface SeenVessel {
   readonly hurts: { hull: number; maxHull: number; sail: number; maxSail: number; crew: number; maxCrew: number };
   readonly state: VesselState;
   readonly fires: number;
-  readonly guns: { readonly left: readonly [number, number]; readonly progress: readonly [number, number] };
+  readonly guns: { readonly left: Batteries; readonly progress: Batteries };
   readonly load: number;
   readonly braced: boolean;
   readonly mode: CaptainMode;
@@ -124,6 +125,7 @@ export interface SeenVessel {
   readonly rank: number;
   /** Its hull: 0 the Sloop, 1 the Schooner, 2 the Brig, 3 the Frigate. */
   readonly hull?: number;
+  readonly barrels: number;
 }
 
 /** A ball aloft: the ship that fired it, where and when (the fight's clock) it left its gun, its launch, its radius. */
@@ -157,12 +159,14 @@ export const NAVAL_KINDS = [
   'flotsam',
   'gathered',
   'boarding',
+  'barrel',
+  'blast',
 ] as const;
 export type NavalKind = (typeof NAVAL_KINDS)[number];
 
-/** Something that happened in a fleet room's fight (messages.fbs Naval): what, the ship it happened to, who struck
- *  it with a ball or a stem, a number saying more, the side still loading, a point, a ball's launch, and the seconds
- *  that side has left (or the hull a ram took). */
+/** Something that happened in a fleet room's fight (messages.fbs Naval): what, the ship it happened to (a barrel's
+ *  dropper, a blast's ship struck), who struck it with a ball, a stem or a barrel, a number saying more, the battery
+ *  refused, a point, a ball's launch, and the seconds that battery has left (or the hull a ram took). */
 export interface NavalEvent {
   readonly tick: bigint;
   readonly kind: NavalKind;
@@ -181,6 +185,8 @@ export interface FleetPart {
   readonly vessels: readonly SeenVessel[];
   readonly balls: readonly AloftBall[];
   readonly naval: readonly NavalEvent[];
+  /** Each fire barrel afloat: its number, then where it floats (east, south, up). */
+  readonly barrels: readonly (readonly [number, number, number, number])[];
   readonly fightClock: number;
   /** The world time the fleet room's clock started at, seconds since the Unix epoch (0 from a room that sends none). */
   readonly worldStart: number;
@@ -208,11 +214,13 @@ export function fleetOf(snapshot: Snapshot): FleetPart {
       6,
       `vessel ${index}'s hurts`,
     );
-    const [portLeft = 0, starboardLeft = 0, portProgress = 0, starboardProgress = 0] = whole(
-      vessel.gunsArray(),
-      4,
-      `vessel ${index}'s guns`,
-    );
+    const guns = whole(vessel.gunsArray(), 8, `vessel ${index}'s guns`);
+    const battery = (from: number): Batteries => [
+      guns[from] ?? 0,
+      guns[from + 1] ?? 0,
+      guns[from + 2] ?? 0,
+      guns[from + 3] ?? 0,
+    ];
     return {
       id: vessel.id(),
       captain: vessel.captain(),
@@ -221,7 +229,7 @@ export function fleetOf(snapshot: Snapshot): FleetPart {
       hurts: { hull, maxHull, sail, maxSail, crew, maxCrew },
       state: STATES[vessel.state()] ?? 'afloat',
       fires: vessel.fires(),
-      guns: { left: [portLeft, starboardLeft], progress: [portProgress, starboardProgress] },
+      guns: { left: battery(0), progress: battery(4) },
       load: vessel.load(),
       braced: vessel.braced(),
       mode: MODES[vessel.mode()] ?? 'cruise',
@@ -229,6 +237,7 @@ export function fleetOf(snapshot: Snapshot): FleetPart {
       runOut: vessel.runOut(),
       acknowledged: vessel.acknowledged(),
       hull: vessel.hull(),
+      barrels: vessel.barrels(),
       ...(vessel.captain()
         ? commissionOf(vessel.faction(), vessel.rank())
         : { faction: vessel.faction(), rank: vessel.rank() }),
@@ -258,5 +267,11 @@ export function fleetOf(snapshot: Snapshot): FleetPart {
       left: event?.left() ?? 0,
     };
   });
-  return { vessels, balls, naval, fightClock: snapshot.fightClock(), worldStart: snapshot.worldStart() };
+  const afloat = snapshot.barrelsArray() ?? new Float64Array();
+  if (afloat.length % 4 !== 0) throw new Error('the barrels afloat are not whole');
+  const barrels = Array.from({ length: afloat.length / 4 }, (unused, index) => {
+    const [id = 0, x = 0, y = 0, z = 0] = afloat.subarray(index * 4, index * 4 + 4);
+    return [id, x, y, z] as const;
+  });
+  return { vessels, balls, naval, barrels, fightClock: snapshot.fightClock(), worldStart: snapshot.worldStart() };
 }

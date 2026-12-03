@@ -221,7 +221,7 @@ fn an_aimed_shot_is_aimed_up_for_its_fall_and_carries_its_whole_line() {
             ahead,
         };
         let aimed = combat::shapes::Telegraph::begin(&order, [0.0, -ahead, 0.0]);
-        room.telegraph_lands(archer, &foe, &aimed);
+        room.telegraph_lands(archer, &foe, &aimed, false);
         let (mut shot, _) = room.shots.pop().expect("an arrow leaves");
         let landed = loop {
             match combat::shots::fly(&shot, &[], &movement::Flat, &[]) {
@@ -247,7 +247,7 @@ fn an_aimed_shot_leaves_from_the_foes_own_weapon_a_ball_straight_and_quick() {
         bearing: core::f64::consts::PI,
         ahead: 20.0,
     };
-    room.telegraph_lands(pistoleer, &foe, &combat::shapes::Telegraph::begin(&order, [0.0, -20.0, 0.0]));
+    room.telegraph_lands(pistoleer, &foe, &combat::shapes::Telegraph::begin(&order, [0.0, -20.0, 0.0]), false);
     let (ball, _) = room.shots.pop().expect("a ball leaves");
     let [east, south, up] = ball.velocity;
     assert_eq!(ball.ranged, Ranged::Pistolet);

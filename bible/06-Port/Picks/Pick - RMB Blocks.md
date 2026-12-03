@@ -1,7 +1,7 @@
 ---
 type: pick
 area: Engine and World
-verdict: Can't as a reader; brought over once as data by the owner's choice
+verdict: Can't as a reader; its blocks leave the game by the owner's choice
 effort: M
 status: ported
 dfo_paths:
@@ -15,15 +15,17 @@ Daggerfall's 920 town blocks, which DFO reads from the game's files to fill ever
 
 ## What comes over
 
-- Every block's building and prop placements and ground tiles, read once with DFO's own readers and checked against
-  its layout to the hundredth of a degree, as JSON in `content/world/rmb/` ([[RMB Blocks]],
-  [[Every Island Is Seen Whole and Reached by Nodes]]: "We will also utilize world 2.0/RMB").
+- Nothing: World 2.0 grows every town along its ground with its own buildings
+  ([[World 2.0 Grows Every Town With Its Own Buildings, and Daggerfall's Town Blocks Go]],
+  [[The Towns Grow Along Their Ground Before Their Pull Request Merges]]).
 
 ## What stays behind
 
+- Every block, its building and prop placements and its ground tiles.
 - The readers themselves: No Shores holds no reader of Daggerfall's files ([[Readers of Our Own Formats Only]]).
-- Flats (Daggerfall's sprites), counted but not placed.
+- Flats (Daggerfall's sprites).
 
 ## Our version
 
-The city planner fills its cells with these blocks by district ([[Cities]]).
+None: every town grows along its ground with buildings of World 2.0's own ([[Towns]]), their plans in the
+[[Town Library]] ([[Cities]], [[Layouts]]).

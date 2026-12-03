@@ -15,6 +15,8 @@ pub const WALL_HEIGHT_M: f64 = 16.0;
 pub const WALL_THICK_M: f64 = 6.0;
 const PIECE_M: f64 = 30.0;
 const PIECES_PER_TOWER: usize = 6;
+/// A gatehouse's width along the wall, metres: the wall stops at its sides.
+const GATEHOUSE_M: f64 = 16.0;
 /// How far a wall's foot is sunk into the ground, so a slope never shows under it, metres.
 const SINK_M: f64 = 2.0;
 /// Below this difference a terrace meets the ground without a wall, metres.
@@ -60,6 +62,13 @@ pub fn city_wall(ground: &Ground, footprint: &Footprint, gates: &[usize], ruined
             continue;
         }
         let along = [east / length, south / length];
+        // The wall leaves each gate its gatehouse's width, so the road comes in through the arch.
+        let gap = |at: usize| if gates.contains(&(at % RAYS)) { GATEHOUSE_M / 2.0 } else { 0.0 };
+        let (start, end) = (gap(ray), length - gap(ray + 1));
+        if end - start < 1.0 {
+            continue;
+        }
+        let (from, length) = (ahead(from, along, start), end - start);
         let count = (length / PIECE_M).ceil().max(1.0) as usize;
         for piece in 0..count {
             let middle = ahead(from, along, (piece as f64 + 0.5) * length / count as f64);
@@ -123,10 +132,11 @@ pub fn city_wall(ground: &Ground, footprint: &Footprint, gates: &[usize], ruined
         let arch = Solid::upright(
             Shape::Arch { opening: 0.6 },
             [at[0], at[1], foot],
-            [16.0, 10.0, WALL_HEIGHT_M + 4.0 + SINK_M + (high - low)],
+            [GATEHOUSE_M, 10.0, WALL_HEIGHT_M + 4.0 + SINK_M + (high - low)],
             Material::Trim,
         );
-        solids.push(arch.turned(turn_toward(across)));
+        // Its opening runs through it along the road, in and out.
+        solids.push(arch.turned(turn_toward(outward)));
     }
     solids
 }
@@ -339,4 +349,32 @@ pub fn cut(walls: Vec<Solid>, cuts: &[Cut]) -> Vec<Solid> {
         walls = kept;
     }
     walls
+}
+
+/// The cut a way `width` wide makes coming onto a cell (west, north, east, south) through its edge: where it first
+/// crosses into the cell, a way's width and a metre each side of it, moved along the edge to lie wholly on it, so what
+/// is laid through the cut stays in the cell. None for a way that never comes in from outside.
+#[must_use]
+pub fn entry(cell: [f64; 4], points: &[[f64; 3]], width: f64) -> Option<Cut> {
+    let [west, north, east, south] = cell;
+    let inside = |point: &[f64; 3]| point[0] >= west && point[0] <= east && point[1] >= north && point[1] <= south;
+    let first = points.iter().position(inside).filter(|&first| first > 0)?;
+    let (from, to) = (points[first - 1], points[first]);
+    // The edge it crosses: the one whose line the step meets latest coming in.
+    let share = |value: f64, start: f64, end: f64| {
+        if (end - start).abs() < 1e-9 { -1.0 } else { (value - start) / (end - start) }
+    };
+    let edges = [
+        (share(west, from[0], to[0]), [west, (north + south) / 2.0], true),
+        (share(east, from[0], to[0]), [east, (north + south) / 2.0], true),
+        (share(north, from[1], to[1]), [(west + east) / 2.0, north], false),
+        (share(south, from[1], to[1]), [(west + east) / 2.0, south], false),
+    ];
+    let (along, middle, north_south) =
+        edges.into_iter().filter(|edge| (0.0..=1.0).contains(&edge.0)).max_by(|a, b| a.0.total_cmp(&b.0))?;
+    let crossing = if north_south { from[1] + (to[1] - from[1]) * along } else { from[0] + (to[0] - from[0]) * along };
+    let half = width / 2.0 + 1.0;
+    let (low, high) = if north_south { (north, south) } else { (west, east) };
+    let crossing = crossing.max(low + half).min(high - half);
+    Some(Cut { middle, north_south, span: [crossing - half, crossing + half], top: None })
 }

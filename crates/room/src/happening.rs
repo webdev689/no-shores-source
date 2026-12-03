@@ -17,8 +17,17 @@ impl Room {
         self.crafts_held(id, fighter);
         match happening {
             Some(Happening::Swung(attack)) => {
+                self.swung(id, fighter);
                 self.swings.push((id, attack));
-                self.crafts_swung(id, &attack);
+                // The weapon's crafts count its own swings: a crack is the lashes', the weapon put away.
+                if !combat::anima::lashing(fighter) {
+                    self.crafts_swung(id, &attack);
+                }
+            }
+            // A lash's crack is the Shadow Lashes' own blow, judged as the spell it began under; a swing begun before
+            // they took hold lands as one too, the weapon being put away (`animas.rs`).
+            Some(Happening::Struck(attack)) if self.cracking(id) || combat::anima::lashing(fighter) => {
+                self.crack(id, fighter, &attack);
             }
             Some(Happening::Struck(attack)) => {
                 self.break_by_swing(id, fighter, &attack);
@@ -36,7 +45,7 @@ impl Room {
                     let how = how_of_swing(&attack, defender);
                     if self.players.contains_key(&defender) {
                         let check = Check::Swing { striker: Box::new(*fighter), attack };
-                        self.pending.push(Pending { blow, how, defender, tick: self.clock, check });
+                        self.pending.push(Pending { blow, how, defender, tick: self.clock, check, scripted: false });
                     } else if let Some(then) = seen {
                         let loadout = self.striking(id);
                         // Only a blow the room settled counts toward Agile's row, never one set aside.

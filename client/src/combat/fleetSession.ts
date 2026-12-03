@@ -1,9 +1,16 @@
 import { type FleetOrders, type NavalEvent, type SeenVessel, ordersBytes } from '../network/fleetMessages.ts';
 import { Prediction } from '../network/prediction.ts';
 import type { RoomLink, Snapshot } from '../network/roomConnection.ts';
-import type { FightEvent, ShipState, ShotName } from '../rules/fightRules.ts';
+import {
+  type FightEvent,
+  type FightLay,
+  REFUSALS,
+  type ShipState,
+  type ShotName,
+  SIDE_NAMES,
+} from '../rules/fightRules.ts';
 import { feelOf, type NavalEvent as SeaEvent, PARTS, PIECES } from '../rules/feelEvents.ts';
-import type { FleetLay, FleetLook, FleetRules, LaySighted } from '../rules/fleetRules.ts';
+import type { FleetLook, FleetRules, LaySighted } from '../rules/fleetRules.ts';
 import type { Helm, Pose, ShipFloats } from '../rules/landRules.ts';
 
 /** The rooms' tick, seconds (crates/sailing TICK_SECONDS). */
@@ -17,7 +24,6 @@ const LOADS: readonly ShotName[] = ['round', 'grape', 'chain', 'heated'];
 const ZONES = ['hull', 'holed', 'rig'] as const;
 /** The most of the fight's events kept for its feel, or for the panel, until taken. */
 export const MOST_FELT = 512;
-const SIDES = ['port', 'starboard'] as const;
 const STATES = ['afloat', 'struck', 'sinking', 'sunk'] as const;
 /** A ship whose hurts are not known yet: sound, its canvas whole. */
 const SOUND = { sail: 1, maxSail: 0 } as const;
@@ -58,9 +64,6 @@ export class FleetSession {
   private climbs: number[] = [];
   private calls: Pick<SessionInput, 'call' | 'captain'>[] = [];
   private lastLook: FleetLook | null = null;
-  /** How many orders in a row have held a look on its side (starboard or not), counted as the room counts them
-   *  (`Fight::hold_lays`), so the lay shows the spread the room fires at: -1 while none is held. */
-  private held = { starboard: true, orders: -1 };
   /** The load they last asked for and the orders that asked, until the room has taken them. */
   private loadAsked: { readonly load: number; readonly sequence: number } | null = null;
   private latest: Snapshot | null = null;
@@ -213,9 +216,6 @@ export class FleetSession {
         call,
         ...(captain ? { captain } : {}),
       };
-      const starboard = (orders.look?.bearing ?? 0) >= 0;
-      const kept = orders.look && this.held.orders >= 0 && this.held.starboard === starboard;
-      this.held = { starboard, orders: orders.look ? (kept ? this.held.orders + 1 : 0) : -1 };
       const sequence = this.prediction.next(orders);
       if (load !== 0) this.loadAsked = { load, sequence };
       this.link.send(ordersBytes(sequence, orders));
@@ -239,8 +239,13 @@ export class FleetSession {
       });
   }
 
+  /** Each fire barrel afloat as the room last showed it: its number, then where it floats. */
+  barrels(): readonly (readonly [number, number, number, number])[] {
+    return this.latest?.barrels ?? [];
+  }
+
   /** Their look's lay among the ships they see, as the room would lay it now. */
-  lay(look: FleetLook, now: number): FleetLay | null {
+  lay(look: FleetLook, now: number): FightLay | null {
     const load = this.own()?.load ?? 1;
     const sighted = (vessel: SeenVessel): LaySighted => ({
       id: vessel.id,
@@ -258,9 +263,7 @@ export class FleetSession {
       pose: [heave, pitch, roll, aground ? 1 : 0],
       afloat: true,
     };
-    // Held as long as the orders sent have held it, the first order none.
-    const heldS = Math.max(0, this.held.orders) * TICK_SECONDS;
-    return this.rules.lay(own, load, { ...look, heldS }, this.roomTime(now), this.others().map(sighted));
+    return this.rules.lay(own, load, look, this.roomTime(now), this.others().map(sighted));
   }
 
   /** A ship's number as the editor's fight words know it. */
@@ -285,15 +288,19 @@ export class FleetSession {
       case 'state':
         return { kind: 'state', ship, state: (STATES[event.detail] ?? 'afloat') as ShipState };
       case 'refused': {
-        const why = (['no-guns', 'silent', 'braced', 'reloading'] as const)[event.detail] ?? 'no-guns';
-        return mine ? { kind: 'refused', why, side: SIDES[event.side] ?? 'port', left: event.left } : null;
+        const why = REFUSALS[event.detail] ?? 'no-guns';
+        return mine ? { kind: 'refused', why, side: SIDE_NAMES[event.side] ?? 'port', left: event.left } : null;
       }
       case 'no-sail':
         return mine ? { kind: 'no-sail' } : null;
       case 'load':
         return mine ? { kind: 'load', shot: LOADS[event.detail - 1] ?? 'round' } : null;
       case 'run-out':
-        return { kind: 'run-out', side: SIDES[event.detail] ?? 'port' };
+        return { kind: 'run-out', side: SIDE_NAMES[event.detail] ?? 'port' };
+      case 'barrel':
+        return { kind: 'barrel', ship, point: event.point };
+      case 'blast':
+        return { kind: 'blast', ship, by: this.known(event.by), point: event.point };
       case 'ram':
         return { kind: 'ram', ship, by: this.known(event.by), point: event.point, dealt: event.left };
       case 'gone':
@@ -319,8 +326,8 @@ export class FleetSession {
 }
 
 /** A fleet room's events for the fight's feel, each ship by its own number: a ball's muzzle, hit (where on the ship it
- *  struck and on which part, told just before it), splash, landing and a stem's ram; then the sea's own, through the
- *  feel's one mapping (`feelOf`). */
+ *  struck and on which part, told just before it), splash, landing, a stem's ram, a fire barrel's drop and its blast;
+ *  then the sea's own, through the feel's one mapping (`feelOf`). */
 export function fleetFeel(events: readonly NavalEvent[]): FightEvent[] {
   const felt: FightEvent[] = [];
   let struck: NavalEvent | null = null;
@@ -359,6 +366,8 @@ export function fleetFeel(events: readonly NavalEvent[]): FightEvent[] {
     else if (event.kind === 'muzzle') felt.push({ kind: 'muzzle', ship, point, launch: event.launch });
     else if (event.kind === 'splash' || event.kind === 'land') felt.push({ kind: event.kind, point });
     else if (event.kind === 'ram') felt.push({ kind: 'ram', ship, by: event.by, point, dealt: event.left });
+    else if (event.kind === 'barrel') felt.push({ kind: 'barrel', ship, point });
+    else if (event.kind === 'blast') felt.push({ kind: 'blast', ship, by: event.by, point });
     else if (event.kind === 'hit') {
       const hit = { kind: 'hit', ship, by: event.by, zone: ZONES[event.detail] ?? 'hull', point } as const;
       const along = struck?.ship === ship ? { at: struck.point, part: PARTS[struck.detail] ?? 'hull' } : {};

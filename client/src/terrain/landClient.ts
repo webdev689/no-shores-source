@@ -12,7 +12,6 @@ export type LandRequest =
       readonly id: string;
       readonly editsText: string | null;
       readonly keep: boolean;
-      readonly rmbText?: string | null;
       readonly buildersText?: string | null;
     }
   | { readonly kind: 'city' }
@@ -90,14 +89,13 @@ export interface LandAnswer {
 
 /** The land, worked in a worker so the page stays responsive while a continent takes seconds. */
 export interface LandWorker {
-  /** Opens a landmass; kept, its city is settled on it, its blocks named from the RMB index's text if given, and its
-   *  nodes' layouts with `buildersText` (the open request's `rmbBlocks`, `forged` and `briefs` members) if given. */
+  /** Opens a landmass; kept, its city is settled on it, and its nodes' layouts with `buildersText` (the open request's
+   *  `forged`, `briefs` and `regions` members) if given. */
   open(
     layoutText: string,
     id: string,
     editsText: string | null,
     keep: boolean,
-    rmbText?: string | null,
     buildersText?: string | null,
   ): Promise<LandView>;
   /** The open landmass's city plan as JSON, or null with none. */
@@ -172,8 +170,8 @@ export function startLandWorker(): LandWorker {
     return answer.view;
   };
   return {
-    open: (layoutText, id, editsText, keep, rmbText, buildersText) =>
-      view({ kind: 'open', layoutText, id, editsText, keep, rmbText, buildersText }),
+    open: (layoutText, id, editsText, keep, buildersText) =>
+      view({ kind: 'open', layoutText, id, editsText, keep, buildersText }),
     cityPlan: async () => (await ask({ kind: 'city' })).text ?? null,
     layouts: async () => (await ask({ kind: 'layouts' })).text ?? '[]',
     layoutMarks: async () => (await ask({ kind: 'layout-marks' })).marks ?? [],

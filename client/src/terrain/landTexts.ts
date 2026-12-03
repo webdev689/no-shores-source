@@ -1,11 +1,10 @@
 // What the land's worker settles a landmass with besides its edits, read once from the pages' `world/` folder: the
-// RMB index for its city, and every RMB block file, the forged models' tables, the nodes' briefs and the islands'
-// regions for its layouts, joined as the open request's members so the worker parses them once.
+// forged props' tables, the nodes' briefs and the islands' regions for its layouts, joined as the open request's
+// members so the worker parses them once. The town's plans are made in the worker itself.
 
-/** The RMB index's text, and the layouts' builders as JSON members (`"rmbBlocks":[...],"forged":{...},"briefs":
- *  {...},"regions":[...]`); either null where the pages do not serve it. */
+/** The layouts' builders as JSON members (`"forged":{...},"briefs": {...},"regions":[...]`), or null where the pages
+ *  do not serve them. */
 export interface LandTexts {
-  readonly rmbText: string | null;
   readonly buildersText: string | null;
 }
 
@@ -26,27 +25,19 @@ export function worldText(base: string, path: string): Promise<string> {
   return reading;
 }
 
-/** Reads the land's texts; a part the pages do not serve is null, and the land is settled without it. */
+/** Reads the land's texts; where the pages do not serve them, the land is settled without them. */
 export async function loadLandTexts(base: string): Promise<LandTexts> {
   const read = (path: string) => worldText(base, path);
-  const rmbText = await read('rmb/index.json').catch(() => null);
-  if (rmbText === null) return { rmbText, buildersText: null };
   try {
-    const index = JSON.parse(rmbText) as { blocks: readonly (readonly [string, string, ...unknown[]])[] };
-    const files = [...new Set(index.blocks.map((row) => row[1]))].sort();
-    const [blockFiles, buildings, props, parts, briefs, regions] = await Promise.all([
-      Promise.all(files.map((file) => read(`rmb/${file}`))),
-      read('forged/buildings.json'),
+    const [props, parts, briefs, regions] = await Promise.all([
       read('forged/props.json'),
       read('forged/parts.json'),
       read('briefs.json'),
       read('regions.json'),
     ]);
-    const forged = `{"buildings":${buildings},"props":${props},"parts":${parts}}`;
-    const buildersText = `"rmbBlocks":[${blockFiles.join(',')}],"forged":${forged},"briefs":${briefs},"regions":${regions}`;
-    return { rmbText, buildersText };
+    return { buildersText: `"forged":{"props":${props},"parts":${parts}},"briefs":${briefs},"regions":${regions}` };
   } catch (error) {
     console.error('the layouts cannot be built:', error);
-    return { rmbText, buildersText: null };
+    return { buildersText: null };
   }
 }

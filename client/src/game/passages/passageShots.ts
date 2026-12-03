@@ -37,14 +37,15 @@ import { viewOn } from '../../heldmap/heldMapLaw.ts';
 import { paintLand } from '../../heldmap/landLetters.ts';
 import { passageSheet } from './passageMap.ts';
 import { athericCardNode, athericCards } from './athericBounty.ts';
-import { haulNode, lampNode, MouthsCardView, signNode, wayDotsNode } from './passagePanels.ts';
+import { haulNode, lampNode, lanternNode, MouthsCardView, signNode } from './passagePanels.ts';
+import { wayNode } from './wayOverlay.ts';
 import { boxedPieces, pieceMesh, type PieceState, UNTOUCHED } from './passagePieces.ts';
 import { PieceView } from './pieceView.ts';
 import { RISE_S, DRAW_S, wayAt, wayOf } from './passageWay.ts';
 import { AIM, cameraOrbit } from '../../player/playerCamera.ts';
 import { MODULE_NAMES } from '../../islands/isleModules.ts';
 import { floorOf, withPieces, zoneIsle, zoneLayout } from './passageZone.ts';
-import { haulView, lampPrompt, mouthsChoice, onwardSign } from './passageWords.ts';
+import { depthWords, haulView, lampPrompt, mouthsChoice, onwardSign } from './passageWords.ts';
 import { surfacesOf } from '../../city/surfaces.ts';
 
 const MAP_READ = 0x1;
@@ -56,7 +57,7 @@ const SKY: GPUColor = [0.55, 0.66, 0.78, 1];
 
 async function doorOf() {
   const answer = await fetch('/room.wasm');
-  return startPassageDoor(await WebAssembly.compile(await answer.arrayBuffer()));
+  return startPassageDoor((await WebAssembly.instantiate(await answer.arrayBuffer(), {})).instance);
 }
 
 /** The texture's pixels as a PNG's data URL. */
@@ -184,7 +185,7 @@ export interface IsleAsked {
  *  (a camp's fire, a mine's adit) from in front of its face, as a PNG's data URL. */
 export async function isleShot(asked: IsleAsked): Promise<string> {
   const view = asked.view ?? { width: 1280, height: 720 };
-  const planner = islePlanner(await WebAssembly.compileStreaming(fetch('/room.wasm')));
+  const planner = islePlanner((await WebAssembly.instantiateStreaming(fetch('/room.wasm'), {})).instance);
   for (let seed = asked.seed ?? 1; seed < (asked.seed ?? 1) + 200; seed++) {
     const built = planner(String(seed), asked.climate, [0, 0]);
     const plan = built && readIslePlan(built.json);
@@ -410,16 +411,17 @@ async function hollowFrames(
 }
 
 /** The passages' door this module opened, for the interface's pictures, which build without waiting; and the moment
- *  of the way between zones its picture shows (seconds from its start). */
+ *  of the way between zones its picture shows (seconds from its start, and seconds held over the island). */
 let shownWeb: Awaited<ReturnType<typeof doorOf>> | null = null;
 let wayS = RISE_S + DRAW_S / 2;
-export async function loadDoor(wayAtS = RISE_S + DRAW_S / 2): Promise<void> {
+let wayHeld = 0;
+export async function loadDoor(wayAtS = RISE_S + DRAW_S / 2, heldS = 0): Promise<void> {
   shownWeb = await doorOf();
-  wayS = wayAtS;
+  [wayS, wayHeld] = [wayAtS, heldS];
 }
 
 /** The way between zones at the moment `loadDoor` was given (its leg half drawn unless said), framed over the
- *  island: its dots over a plain ground. */
+ *  island: its overlay over a plain ground, the zone gone to named. */
 export function wayShot(ui: Interface): Node {
   const web = shownWeb?.web(ISLAND, 2_900);
   if (!web) return {};
@@ -435,15 +437,10 @@ export function wayShot(ui: Interface): Node {
     open: true,
     viewport: view,
   });
-  const frame = wayAt(way, wayS);
-  return {
-    ...wayDotsNode(
-      frame,
-      view,
-      web.zones.map((zone) => zone.at),
-    ),
-    fill: '#3f4a3a',
-  };
+  const marks = web.zones.map((zone) => ({ at: zone.at, lamp: zone.lamp !== null }));
+  const title = { kicker: depthWords(to.depth), name: to.name, depth: { at: to.depth, lit: [1] } };
+  const overlay = wayNode(wayAt(way, wayS, wayHeld), view, { marks, title, goal: way.leg.at(-1) });
+  return { ...overlay, fill: '#3f4a3a' };
 }
 
 /** The mouths' choice at the Chalk Adit's door, in a company, the first two lamps lit this week. */
@@ -456,7 +453,8 @@ export function mouthsShot(ui: Interface): Node {
   return { width: 'grow', height: 'grow', children: [card.layer(ui)] };
 }
 
-/** An onward mouth's sign, the haul with its warning and the lamp's prompt half held, over a plain ground. */
+/** An onward mouth's sign, the haul with its warning, the cold lantern found and the lamp's prompt half held, over a
+ *  plain ground. */
 export function panelsShot(ui: Interface): Node {
   const web = shownWeb?.web(ISLAND, 2_900);
   const zone = web?.zones.find((each) => each.currents.length > 1);
@@ -472,8 +470,9 @@ export function panelsShot(ui: Interface): Node {
     height: 'grow',
     children: [
       // A Gauntlet's far mouth, its zone beyond on the public way.
-      signNode(onwardSign({ ...zone, public: true }, true, null, [], true), ui.size),
+      signNode(onwardSign({ ...zone, public: true }, true, null, [1], true), ui.size),
       haulNode(haul, ui.size),
+      lanternNode(ui.size, 1),
       // The fourth lamp, cold for one on Lanternfall's last step.
       {
         ...lampNode(lampPrompt(false, false, true), 0.5),

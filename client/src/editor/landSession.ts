@@ -183,8 +183,8 @@ export class LandSession {
       const nowText = landmass.history[landmass.at] ?? EMPTY_EDITS;
       try {
         // A preview is not settled (the worker settles only the landmass it keeps open), so it needs no texts.
-        const { rmbText, buildersText } = keep ? await this.texts : { rmbText: null, buildersText: null };
-        const view = await this.worker.open(this.layoutText, id, nowText, keep, rmbText, buildersText);
+        const { buildersText } = keep ? await this.texts : { buildersText: null };
+        const view = await this.worker.open(this.layoutText, id, nowText, keep, buildersText);
         if (keep) await this.settled(landmass, view);
         else this.show(landmass, view);
         landmass.state = 'ready';

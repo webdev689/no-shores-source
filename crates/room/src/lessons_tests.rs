@@ -128,14 +128,6 @@ fn the_whole_lesson_takes_the_rider_on_to_the_harbourmaster() {
 }
 
 #[test]
-fn a_mark_set_from_the_sea_is_where_the_gear_marks_the_next_goal() {
-    let (mut room, player) = market();
-    assert_eq!(room.quest_at(player), None, "the riding task marks no place of its own");
-    room.mark_quest(Some([50_000.0, 48_800.0, 60.0]));
-    assert_eq!(room.quest_at(player), Some([50_000.0, 48_800.0, 60.0]));
-}
-
-#[test]
 fn one_riders_acts_tick_their_own_lesson_and_no_other_riders() {
     let (mut room, first) = market();
     // The rider who joined second rides; the first stands on foot.

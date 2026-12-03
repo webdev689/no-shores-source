@@ -12,7 +12,7 @@ import type { ScreenMark } from './hud.ts';
 import { distanceText } from '../plus/compass.ts';
 import { HOSTILE_PREFIX, hostileLook, hostileMarks, hostileNote } from './seaHostiles.ts';
 import type { Landmass } from './landmass.ts';
-import { isTown, portOf, socialLocked } from './nodes.ts';
+import { isExploreHub, portOf, socialLocked } from './nodes.ts';
 import { declutter, namesShown, PORT_SEEN_M } from './seaLaw.ts';
 
 /** How far in from the picture's top and foot a held mark stands, clear of the place's name and the ship's console. */
@@ -27,7 +27,7 @@ const MARK_RISE_M = 2;
  *  harbour. */
 export function islandMarksOf(landmass: Pick<Landmass, 'nodes' | 'plan' | 'heightAt'>): Mark[] {
   const marks: Mark[] = landmass.nodes.map((node) => {
-    const city = node.kind === 'social' && !isTown(node) && landmass.plan;
+    const city = node.kind === 'social' && !isExploreHub(node) && landmass.plan;
     const ground = city ? landmass.plan.social.level : landmass.heightAt(...node.centre);
     const place: Vec3 = [node.centre[0], node.centre[1], Math.max(0, ground) + MARK_RISE_M];
     const locked = node.locked === true || socialLocked(node.id);
@@ -53,7 +53,7 @@ export function landfallMarks(
 ): Mark[] {
   const nodes = island.filter((mark) => mark.kind !== 'port');
   const region = nearestRegion(regions, ship);
-  const city = (mark: Mark) => mark.kind === 'social' && !isTown(mark);
+  const city = (mark: Mark) => mark.kind === 'social' && !isExploreHub(mark);
   const own = (mark: Mark) => region !== null && !city(mark) && regionHolds(regions, region, mark.id);
   const listed = nodes.filter(own);
   const near = listed.length ? listed : sideNodes(ship, centre, nodes);

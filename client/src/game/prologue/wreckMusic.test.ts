@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { hear, type HeardFoe, type Hearing, QUIET } from '../audio/music/directorLaw.ts';
 import { fought } from './music.ts';
-import { heardOnWreck } from './wreckFight.ts';
+import { heardOnWreck } from './music.ts';
 
 const boarder: HeardFoe = { id: 1, name: 'Tithe Hookman', rank: 1, alert: 2, distance: 4, health: 1, engaged: true };
 const thule: HeardFoe = { ...boarder, id: 2, name: 'Captain Brannoc Thule', rank: 5 };

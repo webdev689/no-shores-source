@@ -79,14 +79,22 @@ one that did nothing says why on the console, which the driver prints.
 - `__qaView(view)` arrives again in the node at a point as a fresh character: the gear's Aurem and resources start
   over, and a chest opened stands again. The room stands the body clear of boxes, so check `__qaWhere()` against the
   point before reading a prompt, and try another side.
-- `__qaWhere()` gives the body's `x`, `y`, whether it lies `dead`, and whether the place is drawn `whole`: a layout's
-  city is built a few steps a frame after the arrival, minutes headless. A `views` step waits for `whole`.
+- `__qaWhere()` gives the body's `x`, `y`, whether it lies `dead`, and whether the place is drawn `whole`: a city is
+  built and the plants laid a few milliseconds of the page's clock a frame: some 200 frames after an arrival behind
+  its veil, some 1,000 after a `__qaView`, which raises none (the plants take 6 ms a frame in play, 30 behind a veil),
+  and a headless frame takes seconds. A `views` step, and a `{ "whole": true }` step after a `__qaEye` and a frame,
+  wait for `whole` with the page's clock run 60 times slower, so each frame does that many frames' work; the clock
+  then catches up to the page's own.
 - `__qaEye([east, south, up, bearing, degrees down])` stands the camera anywhere, on foot, at sea and in the story;
   `__qaEye(null)` lets it go. At sea it takes the sea's own metres.
 - `__qaLook(view)` turns the camera to a view without arriving again (development).
 - `__qaDrops(laid, { yaw, pitch, view })`, on a development page of the Test Ground (`/testground/`), lays each kind of
   drop (a Vestige or an Ammo box, or an item as itself by its kind's name) where the player stands and faces,
-  flying or at rest (`testground/qaDrops.ts`).
+  flying or at rest (`testground/qaDrops.ts`); its `view` (`{ firstPerson, distance, shown }`) and `pitch` stand the
+  camera for a picture. `__qaOwn()` there reads the player's fighter as predicted, whether the pointer is held, the
+  move and frame the figure shows, and its facing. The Test Ground's panels are driven by `press` (an Art worn by
+  `tg:arts:worn` then `tg:arts:worn:<number>`, filled by `tg:arts:fill`), the view's click holds the pointer, `r` casts
+  the Anima and the right button swings.
 - `__qaSea()` sets out for the ship as "Return to ship" does, only from on foot: under the arrival's veil it answers
   false. A sea plan asks it again until `self.__qaGame.flow.mode === 'sea'`, and pictures only then.
 - `__qaShip({ hull, dress, emblem })` dresses the own ship as a page alone cannot, holding no gear; `null` lets go.

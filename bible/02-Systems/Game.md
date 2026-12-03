@@ -163,7 +163,7 @@ activities' word (`startActivities`: a gate that shut, a company that fell); eac
 | On foot | E in a gate's basin, or at an instance's way in | The veil, "Entering" the instance or "Returning to" the patrol area, then on foot at the other's way in or gate ([[Layouts]], "Gates") |
 | On foot in a patrol zone with passages | E at a run's sealed door, a route and a start chosen on the mouths' card, and the room's yes | Passing to the zone behind the mouth, or to the lamp begun at ([[Passages]], "Played") |
 | On foot in a passage zone | Through an open onward mouth | Passing: the way between zones in place of the veil ([[Passages]], "The way between zones"), then on foot at the next zone's way in |
-| On foot in a patrol zone | E in the basin of a gate toward another patrol zone of its island (none stands while each island holds one), offered as "Go to" and its name | Passing: the way between zones, the dots running from one zone's place to the other's, then on foot at its gate toward the one left ([[Layouts]], "Gates") |
+| On foot in a patrol zone | E in the basin of a gate toward another patrol zone of its island (none stands while each island holds one), offered as "Go to" and its name | Passing: the way between zones, its leg drawn in gold from one zone's place to the other's, then on foot at its gate toward the one left ([[Layouts]], "Gates") |
 | On foot at a lit lamp | Home | Passing, the way running back to the patrol zone, then on foot there |
 | Passing | The way played and the place come | On foot there |
 | Passing | The room's gate shuts to the character | The veil, the room's reason and "Returning to your ship", then at sea |
@@ -202,12 +202,12 @@ the room is full, as a browser's WebSocket never reads a refused join's status.
 
 ## Arriving
 
-The game reads the world (`loadWorld`: the layout and every continent's edits file) and opens Saltmere, continent 1,
-in the [[Land]]'s worker, kept, with the RMB index's blocks, so its city is settled on it as the bake settles it
-([[Cities]]). Overlook's plan comes from that worker; its social space is the node `overlook-social`, the plaza beside
-the Beacon. The player stands at its first spawn, 4 m inside the seaward parapet, facing out from the landmark and
-looking 17° down over the parapet onto the city, the harbour and the sea. Arriving from the story played through, the
-stranger's last moment plays there once the veil has fallen ([[Prologue]]); leaving the node ends it.
+The game reads the world (`loadWorld`: the layout and every continent's edits file) and opens Saltmere, continent 1, in
+the [[Land]]'s worker, kept, with the forged props' tables and the briefs, so its city is settled on it as the bake
+settles it ([[Cities]]). Overlook's plan comes from that worker; its social space is the node `overlook-social`, the
+plaza beside the Beacon. The player stands at its first spawn, 4 m inside the seaward parapet, facing out from the
+landmark and looking 17° down over the parapet onto the city, the harbour and the sea. Arriving from the story played
+through, the stranger's last moment plays there once the veil has fallen ([[Prologue]]); leaving the node ends it.
 
 Where the page has accounts, the character screen stands between the title and all of this ([[Interface]], "The
 character screen"): the character chosen there decides whether the story plays and where the player arrives, and a
@@ -455,8 +455,8 @@ node's entrances, and a sea island's from its door at sea, each through the Game
 
 - **The entrances.** The patrol's room says where each stands, among the player's gear (`Gear.dungeons`; alone too,
   where the page's room tells nothing else of the gear). Each is drawn among the patrol's drawers as its forged
-  entrance model (`EntranceView`), lifted by the height its Daggerfall dungeon block stands it at and turned as an RMB
-  block's yaw turns a model, in the island's climate's pictures through the city's own pipelines, so the sun lights
+  entrance model (`EntranceView`), lifted by its model's own height ([[Dungeons]]) and turned as a town building's
+  yaw turns a model, in the island's climate's pictures through the city's own pipelines, so the sun lights
   it and it casts its shadow. Its door is its door quad's middle, turned and lifted, and wears a door's mark over it
   (above, "Over what a player can use").
 - **Going in.** Within 2.5 m of a door E offers "Enter" and the dungeon's name, the room module's own `room_dungeon`
@@ -782,8 +782,8 @@ nodes of its side), the city's social space among them when docking, so each reg
 island's tiles hold them ([[Interface]], "The island's tiles", `islandPanel.ts`, `islandWords.ts`;
 [[An Island's Places Stand as Even Tiles in a Grid, and the Playlist's Opens Its Screen]]), even rectangles in a grid
 with space between them. First the island's own, with its chart and Back to the sea; docked, the port's snapshot and the
-Playlist's banner (only where the region holds the port); then the region's town under Explore ([[Towns]]), every patrol
-zone and Elite Dungeon of that region, with any place no region lists, and the region's three dungeons of the day
+Playlist's banner (only where the region holds the port); then the region's town under Explore ([[Explore Hubs]]), every
+patrol zone and Elite Dungeon of that region, with any place no region lists, and the region's three dungeons of the day
 ([[Activities]], "A region's dungeons"); gone ashore, the places alone. The missions, the world boss and the outposts
 have no tile until they are integrated ([[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]).
 The room a place lands in holds to the same rule: from the sea it takes only a player whose ship lies off the region
@@ -917,9 +917,9 @@ copied only on a frame that something drawn over the picture, or its light, begi
 into a command buffer of its own after the scene's, and the copy goes into the scene's only if that one began a pass.
 
 The game adds the open landmass's drawers each frame (`landDrawers`). Its city is the city layer's `CityView`
-([[Cities]]), drawn in its continent's climate once the forged models' tables and the RMB blocks its plan names have
-come from the pages' `world/` folder; the blocks are kept for every later city. Its nodes' layouts within 4 km of the
-eye are drawn by another `CityView` ([[Layouts]], "In the browser"), and each drawn node's section and spawns are its
+([[Cities]]), drawn in its continent's climate once the forged models' tables and the town's plans ([[Town Library]])
+have come from the pages' `world/` folder; they are kept for every later city. Its nodes' layouts within 4 km of the eye
+are drawn by another `CityView` ([[Layouts]], "In the browser"), and each drawn node's section and spawns are its
 layout's. Its nature is the nature layer's `NatureView` ([[Nature]]), grown round the eye from the exact ground round
 the player, off the city's pads and solids (`cleared`). Ships and figures are drawn into the same pass; the first
 person's hands over the finished picture. The land is tinted with its biome's woods past where its trees are drawn, so

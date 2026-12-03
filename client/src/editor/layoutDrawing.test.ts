@@ -36,6 +36,7 @@ const DOWNS: LayoutMarks = {
       heights: [5, 7],
     },
   ],
+  ways: [],
   sites: [
     { kind: 'gate', at: [900, 900], radius: 40, holds: 'burned-mill' },
     { kind: 'resource', at: [500, 500], radius: 4, holds: 'brineglass' },
@@ -109,4 +110,32 @@ test('a run is drawn along its line, its beats as rings and its door as a dot, a
   assert.equal(drawn.dots.length, plain.dots.length + 1, 'its door');
   const names = labels.marks.flatMap((mark) => (mark.shape === 'label' ? [mark.text] : []));
   assert.ok(names.includes('The Chalk Adit · mine'));
+});
+
+test("a village's streets and lanes are drawn along their line at their widths, a street wider than a lane", () => {
+  const ways = [
+    {
+      kind: 'Street',
+      width: 6,
+      points: [
+        [300, 300],
+        [500, 300],
+      ],
+      heights: [5, 5],
+    },
+    {
+      kind: 'Lane',
+      width: 4,
+      points: [
+        [400, 300],
+        [400, 450],
+      ],
+      heights: [5, 6],
+    },
+  ] as const;
+  const plain = layoutMarks([DOWNS], map(1), new Labels());
+  const drawn = layoutMarks([{ ...DOWNS, ways }], map(1), new Labels());
+  assert.equal(drawn.below.length, plain.below.length + 2);
+  const widths = drawn.below.flatMap((mark) => (mark.shape === 'line' && mark.casing ? [mark.width] : []));
+  assert.deepEqual(widths, [4.5, 2.6, 6, 4]);
 });

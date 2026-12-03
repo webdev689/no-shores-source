@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { feelOf } from '../rules/feelEvents.ts';
 import { type FeelEvent, type FeelShip, FightFeel, frameOf } from './fightFeel.ts';
 import { hullSails } from './hulls.ts';
+import { KICKS } from './shake.ts';
 import { SailRig } from './sails.ts';
 
 const here = (point: readonly [number, number, number]) => [point[0], point[1], point[2]] as const;
@@ -230,9 +231,28 @@ test("its own gun kicks the eye and booms; a captain's booms and does not kick",
   frame(feel, ships, [{ kind: 'muzzle', ship: 0, point: [0, 2, 2], launch: [0, 300, 0] }], 0);
   assert.deepEqual(sounds(feel), ['ship.cannon']);
   frame(feel, ships, [{ kind: 'muzzle', ship: 0, point: [0, 2, 2], launch: [0, 300, 0] }], 0.1);
-  assert.deepEqual(kicks(feel), [1.1]);
+  assert.deepEqual(kicks(feel), [KICKS.swivel]);
   frame(feel, ships, [{ kind: 'muzzle', ship: 1, point: [100, 52, 2], launch: [0, 300, 0] }], 0.2);
   assert.deepEqual(kicks(feel), []);
+});
+
+test("a fire barrel's drop is heard as a small splash; its blast is heard, and shakes its own ship alone", () => {
+  const feel = new FightFeel(5);
+  const ships = new Map([
+    [0, own()],
+    [1, brig()],
+  ]);
+  frame(feel, ships, [{ kind: 'barrel', ship: 1, point: [96, 50, 0] }], 0);
+  assert.deepEqual(sounds(feel), ['shot.splash']);
+  frame(feel, ships, [{ kind: 'blast', ship: 0, by: 1, point: [0, 4, 0.3] }], 0.1);
+  const cues = feel.takeCues();
+  assert.ok(cues.some((cue) => cue.cue === 'ship.blast'));
+  assert.deepEqual(
+    cues.flatMap((cue) => (cue.kick === undefined ? [] : [cue.kick])),
+    [KICKS.blast],
+  );
+  frame(feel, ships, [{ kind: 'blast', ship: 1, by: 0, point: [96, 50, 0.3] }], 0.2);
+  assert.deepEqual(kicks(feel), [], "a captain's blast shakes no eye");
 });
 
 test('a ball striking it is heard and jars its eye, a hole harder', () => {
@@ -416,10 +436,13 @@ test('it times each captain side from when it was first seen run out, and forget
     [1, captain],
   ]);
   frame(feel, ships, [], 0);
-  ships.set(1, { ...captain, vessel: { ...captain.vessel, run_out: ['port'] } });
+  ships.set(1, { ...captain, vessel: { ...captain.vessel, run_out: ['port', 'bow'] } });
   frame(feel, ships, [], 0.5);
   frame(feel, ships, [], 1.5);
-  assert.deepEqual([feel.ranOutFor(1, 'port', 1.5), feel.ranOutFor(1, 'starboard', 1.5)], [1, 0]);
+  assert.deepEqual(
+    [feel.ranOutFor(1, 'port', 1.5), feel.ranOutFor(1, 'starboard', 1.5), feel.ranOutFor(1, 'bow', 1.5)],
+    [1, 0, 1],
+  );
   ships.set(1, captain);
   frame(feel, ships, [], 2);
   assert.equal(feel.ranOutFor(1, 'port', 2), 0);

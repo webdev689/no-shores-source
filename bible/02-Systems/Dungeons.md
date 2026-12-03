@@ -574,7 +574,8 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
 - **The hidden vault's walls** (`breakables.rs`): solids of the room's ground after the Forge's boxes, so a body, a
   shot and a look stop at them, and the navmesh is baked with them standing. Any player's hit breaks one: a swing
   whose stroke reaches its face nearest them, a shot stopping within 0.15 m of it, and each Art that strikes (an orb
-  or a bolt that touches it, spent on it; Arc Lash's cone, the Dawnflare's path and Dusk Daggers' ring that reach it);
+  that touches it, spent on it; Arc Lash's cone, a crack of the Shadow Lashes, the Dawnflare's path and Dusk Daggers'
+  ring that reach it);
   a foe's blow never does. One broken drops out of the ground, every player is told (`Broke`), and the snapshot
   carries what is broken, a bit each (`broken`). They stand again as the chests are drawn again, never at an Abyss
   wipe, a wall waiting while a living player stands in its box or in the vault. Opening the vault's chest pays the
@@ -603,19 +604,19 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   dungeon `elite_laid` lays, drawn from its id as a patrol's are (`lay_elite_entrance`). After a patrol's six, each
   story mission under it lays its mouth, a cave mouth of its style drawn from `<zone>:<mission id>`, kept 100 m from
   the six and clear as they are, its door the quest place its mission names, 20 m round, where its guard's kill goal
-  stands (`lay_mission_mouths`); a mouth the ground leaves no room for is never laid. The six Daggerfall's blocks
-  stand keep their numbers on the wire (0 to 5), raised as those blocks raise them:
+  stands (`lay_mission_mouths`); a mouth the ground leaves no room for is never laid. Our six entrance models keep
+  their numbers on the wire (0 to 5), each raised over its ground by its own height:
 
-| Model | Stood by | Raised (m) |
+| Model | What it is | Raised (m) |
 |---|---|---|
-| 42000 | DUNGAA00 | 2.5 |
-| 42001 | DUNGAA01 | 4.8 |
-| 43601 | the other dungeon blocks | 0.775 |
-| 43602 | the other dungeon blocks | 0.475 |
-| 43603 | the ruin blocks | 1.2 |
-| 43604 | the ruin blocks | 1.225 |
+| 42000 | a boulder, on the wire only, never drawn | 2.5 |
+| 42001 | a great tree, on the wire only, never drawn | 4.8 |
+| 43601 | a mound with a door, a built dungeon's | 0.775 |
+| 43602 | a mound with a door, a built dungeon's | 0.475 |
+| 43603 | a cave mouth, the caverns' and the mines' | 1.2 |
+| 43604 | a cave mouth, the caverns' and the mines' | 1.225 |
 
-  Its yaw turns the model's +z as an RMB block's does, so its door (the forged props' `doors` quad) faces the way it
+  Its yaw turns the model's +z as a town building's does, so its door (the forged props' `doors` quad) faces the way it
   stands beside, else the ring's middle. Every player of the patrol's room is sent them in their gear. A player joins
   the patrol's room 1.5 m before an entrance's door, facing away from it, by `?entrance=<number>` on its address, or in
   a page playing alone by the room's `room_join_at`.

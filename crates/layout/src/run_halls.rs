@@ -218,19 +218,43 @@ pub fn build(kit: &mut Kit, run: &Run, carved: &Sculpts) {
 
 /// A turret taller than the wall at each corner of a keep's ward (its middle, floor and inner half-width) but the one
 /// its climb comes onto, and any its way passes near: within 1.5 m of its side, or near enough its box that the run
-/// would leave it out (`run_kits::near_way`), which would leave its merlons standing on nothing.
+/// would leave it out (`run_kits::near_way`), which would leave its merlons standing on nothing. A keep found holds
+/// all four (`ward_holds`).
 fn ward_turrets(out: &mut Vec<Solid>, run: &Run, (middle, ground, half): ([f64; 2], f64, f64), climb: Option<&Climb>) {
-    let way = run.way();
-    for corner in [[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]] {
-        let at = [middle[0] + corner[0] * (half + WALL_M / 2.0), middle[1] + corner[1] * (half + WALL_M / 2.0)];
-        let off_way = way.windows(2).map(|pair| off_line(at, pair[0], pair[1])).fold(f64::INFINITY, f64::min);
-        let climbed = climb.and_then(|climb| climb.walk.last()).is_some_and(|top| distance(*top, at) < 1.0);
-        let reach = TURRET_M / 2.0;
-        let boxed = crate::run_kits::near_way(run, [at[0] - reach, at[1] - reach, at[0] + reach, at[1] + reach]);
-        if !climbed && off_way > TURRET_M / 2.0 + 1.5 && !boxed {
+    for at in ward_corners(middle, half) {
+        if !climbed_onto(climb, at) && turret_clear(run, at) {
             turret(out, at, [ground - 1.0, ground + TOWER_UP_M], None, Material::Stone);
         }
     }
+}
+
+/// The middles of a ward's corners, each on its walls' line.
+fn ward_corners(middle: [f64; 2], half: f64) -> [[f64; 2]; 4] {
+    [[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]]
+        .map(|corner| [middle[0] + corner[0] * (half + WALL_M / 2.0), middle[1] + corner[1] * (half + WALL_M / 2.0)])
+}
+
+/// Whether a keep's climb comes onto the turret at a corner.
+fn climbed_onto(climb: Option<&Climb>, at: [f64; 2]) -> bool {
+    climb.and_then(|climb| climb.walk.last()).is_some_and(|top| distance(*top, at) < 1.0)
+}
+
+/// Whether a turret at a corner stands clear of the run's way.
+fn turret_clear(run: &Run, at: [f64; 2]) -> bool {
+    let off_way = run.way().windows(2).map(|pair| off_line(at, pair[0], pair[1])).fold(f64::INFINITY, f64::min);
+    let reach = TURRET_M / 2.0;
+    let boxed = crate::run_kits::near_way(run, [at[0] - reach, at[1] - reach, at[0] + reach, at[1] + reach]);
+    off_way > TURRET_M / 2.0 + 1.5 && !boxed
+}
+
+/// Whether a keep's ward holds what a keep is: a climb up its wall and a turret at each corner but the one the climb
+/// comes onto, which stands its own (`runs::find` takes no keep whose ward does not).
+#[must_use]
+pub fn ward_holds(run: &Run) -> bool {
+    let (Some(climb), Some(ward)) = (crate::run_climbs::climb(run), run.beats.last()) else { return false };
+    ward_corners(ward.at, ward.radius * ROOM_SHARE)
+        .into_iter()
+        .all(|at| climbed_onto(Some(&climb), at) || turret_clear(run, at))
 }
 
 /// A mine's gallery along a passage: timber sets of two posts and a cap every 2.5 m, boards along both sides between

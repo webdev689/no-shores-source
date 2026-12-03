@@ -206,7 +206,7 @@ function storeyViews() {
 function mapViews() {
   const top = planes[0]!;
   stand([layout.arrival.x, layout.arrival.y], top.floor);
-  steps.push({ eval: 'self.__qaEye(null)' }, { frames: 3 }, { key: 'n' }, { frames: 12 });
+  steps.push({ eval: 'self.__qaEye(null)' }, { frames: 3 }, { key: 'm' }, { frames: 12 });
   shot('the map, the top storey');
   for (let storey = 1; storey < planes.length; storey++) {
     steps.push({ key: '[' }, { frames: 12 });
@@ -214,7 +214,7 @@ function mapViews() {
   }
   steps.push({ key: 'l' }, { frames: 12 });
   shot('the map, every storey');
-  steps.push({ key: 'n' }, { frames: 3 });
+  steps.push({ key: 'm' }, { frames: 3 });
 }
 
 if (!review) {

@@ -6,6 +6,7 @@ code:
   - client/src/textures/picture.ts#pictureUses
   - client/src/textures/catalog.ts#pictureSize
   - client/src/textures/climate.ts#climateArchive
+  - client/src/textures/climate.ts#snowedArchive
   - client/src/textures/palette.ts#PALETTE_RGB
   - client/src/textures/portableMath.ts#pow
   - client/src/textures/finish.ts#finish
@@ -23,14 +24,14 @@ code:
   - client/src/textures/recipes/ground.ts#paintTerrain
   - client/src/textures/shipPictures.ts#shipPictures
   - client/src/ships/flagPictures.ts#flagPictures
-  - content/forged/buildings.json
+  - content/world/town/plans.json
 ---
 # Procedural Textures
 
 DFO Online's procedural textures, brought over whole ([[Pick - Procedural Textures]],
-[[Every Island Is Seen Whole and Reached by Nodes]]). They paint every picture the forged buildings, props and room kit
-wear, and the ground's twelve tile sets, in code; the land, the islands at sea and the passages' hollows wear the
-ground's tiles, and the islands' rock the caverns' layered wall ([[Island Drawing]],
+[[Every Island Is Seen Whole and Reached by Nodes]]). They paint every picture the town's buildings, the props and the
+room kit wear, and the ground's twelve tile sets, in code; the land, the islands at sea and the passages' hollows wear
+the ground's tiles, and the islands' rock the caverns' layered wall ([[Island Drawing]],
 [[The Islands and the Passages' Hollows Wear the Procedural Textures]]). The pictures are filed as Daggerfall files its
 textures, by archive and record, at Daggerfall's sizes and in its palette, so every model's mapping holds. No texture
 file is read. Props wear them, not flat colour ([[Props Wear the Procedural Textures, Not Flat Colour]]).
@@ -40,7 +41,8 @@ file is read. Props wear them, not flat colour ([[Props Wear the Procedural Text
 - `paintPicture(archive, record, frame, uses)` answers a picture, or null where nothing is painted: `width`, `height`,
   `rgba` (the top row first, every texel opaque) and `glass` (1 a texel for a window's panes, top row first too, or
   null for a picture with no window).
-- `pictureUses({ buildings, props, roomkit })` reads the forged tables in `content/forged/` into what each picture is
+- `pictureUses({ buildings, props, roomkit })` reads the forged tables (the town's plans in `content/world/town/`, the
+  props and the room kit in `content/forged/`) into what each picture is
   named for (`wall`, `roof`, `window`, `door`, `floor`, `ceiling`, `slope`, `prop`, `cloth`), carried to every
   climate's and season's turn of it. Within an archive that holds many kinds, the use chooses what is painted.
   `pictureArchives(uses)` lists the archives those uses name.
@@ -126,18 +128,32 @@ texels a metre it lies at everywhere else. A city's solids' timber (a stall, a c
 the walls that wear the same picture, and lifted as a prop's is. A picture only forged props wear that strays less than
 a fifth from its mean, as the ground's grass on a mound does, is lifted to a fifth about its own colour as the workers
 paint it (`liftFaint`, `liftsFaint`); one a building's walls, roof, floors or doors wear too stays as painted, for the
-props as for them.
+props as for them. The game's buildings wear only the town's own sets, so every Daggerfall picture a prop wears is a
+prop's alone and lifted where faint.
 
 Daggerfall's archives 121 and 321 are arches, so No Shores files its own sets 1000 further on. The dressing is 1021 in
 the desert, 1121 in the mountains, 1321 in temperate lands and 1421 in the swamp, and `climateArchive` turns it as it
 turns a dungeon set.
+
+The town's buildings wear the game's own sets ([[Town Library]], [[Towns]]): seven wall sets, 1060, 1061 and 1063 to
+1067, each its walls (records 0 and 1) and its window (record 3; record 2 is left empty, as no building wears one), the
+roofs (1069) and the doors (1074), their recipes in `recipes/wallFamilies.ts` and `recipes/things.ts`. They take no
+climate's or season's turn: a town wears one look for its climate ([[Each Town Keeps One Look, Suited to Its Climate]]).
+Where a town stands on snowy heights its roofs snow over
+([[Village Houses Face Their Street, the Port Cities Keep Today's Number, and Roofs Snow on Snowy Heights]]). The roofs
+alone take a snowed twin, 1569, 500 further on (a range of its own, apart from the sets numbered in a row), painted as a
+winter roof is: blanketed, the roof showing through in the hollows. The walls and doors keep their own pictures on snowy
+ground. `snowedArchive(archive, ground, snowLine)` gives the archive a building's set takes: the roofs' twin where its
+ground stands where the land's snow lies at least half, 100 m below the snow line, the middle of the land's 200 m fade
+(`SNOW_FADE_M`), else itself. `pictureUses` carries the roofs to their twin. The city's drawer passes it each building's
+floor and its landmass's snow line, measured as the terrain measures its own ([[Cities]]).
 
 ## Same bytes everywhere
 
 The maths is IEEE arithmetic only. Sine, cosine, exp, log, atan2, pow and hypot are written out (`portableMath.ts`)
 as V8 computes them, since ECMAScript lets each engine round its own. The pictures DFO Online also paints are the
 bytes its own painter gives: the tests pin 78 of them. The mines, the caverns, the dressing and the props'
-surfaces are the game's own: the tests pin all 72 of their pictures.
+surfaces are the game's own: the tests pin all 72 of their pictures, and all 29 of the town's and the roofs' twin's 4.
 
 ## Limits
 

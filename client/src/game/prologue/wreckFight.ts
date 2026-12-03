@@ -8,7 +8,7 @@
 import { PHONE } from '../../player/phone.ts';
 import { Cues } from '../../cinema/cues.ts';
 import type { AbilityState } from '../../combat/abilityBar.ts';
-import { EVENT } from '../../combat/cues.ts';
+import { EVENT, isDrink } from '../../combat/cues.ts';
 import { lookAt, type Point3 } from '../../cinema/rail.ts';
 import { foeDress } from '../../player/foeDress.ts';
 import { MELEE, RANGED_SLOT } from '../../player/gear.ts';
@@ -24,7 +24,7 @@ import { type Beat, SCENE, type Tick } from './beat.ts';
 import { ACTOR_IDS, type Actor } from './actors.ts';
 import type { HeardFoe, Hearing } from '../audio/music/directorLaw.ts';
 import { type FootHeard, hearFoot } from '../audio/music/hearing.ts';
-import { fought } from './music.ts';
+import { fought, heardOnWreck } from './music.ts';
 import type { Nameplate } from './nameplate.ts';
 import { unarmed } from './look.ts';
 import { headOnView, type StoryFrame } from './stage.ts';
@@ -58,17 +58,6 @@ const END_S = SCENE.outS;
 /** What the frozen fight asks of the player, naming the key as bound now on the keys or the pad. */
 export const asked = (lesson: 'parry' | 'dodge'): string =>
   `${PHONE.on ? '' : 'Press '}${askedKey(lesson === 'parry' ? 'guard' : 'dodge')} to ${lesson}`;
-/** The wreck's fight as the music hears it from the foot's `heard`: no foe of `thule`'s rank or over but him, once he
- *  is `heard`; the player dead only once the fight is `beaten`, so his score's end plays then. A death before him is
- *  not heard: the player rises at the last checkpoint in seconds, and the Boarding plays on. */
-export function heardOnWreck(
-  heard: Hearing,
-  thule: HeardFoe,
-  { thuleHeard, beaten }: { readonly thuleHeard: boolean; readonly beaten: boolean },
-): Hearing {
-  const foes = heard.foes.filter((foe) => foe.rank < thule.rank);
-  return { ...heard, dead: beaten, foes: thuleHeard ? [...foes, thule] : foes };
-}
 
 /** Whether the player holds the Storm, as the room last sent their gear. */
 const holdsStorm = (run: WreckRun): boolean => run.gear?.arts?.art === STORM;
@@ -497,7 +486,7 @@ export class WreckFight implements Beat {
     const befell = (kinds: readonly number[]) =>
       fight.events.some((event) => kinds.includes(event.kind) && event.defender === player);
     const drank = fight.events.some(
-      (event) => event.kind === EVENT.healed && (event.striker === player || event.defender === player),
+      (event) => isDrink(event) && (event.striker === player || event.defender === player),
     );
     // An arrow loosed is a shot gone from the bow; a spell cast is its charge spent.
     const ammo = fight.own?.ammo ?? null;

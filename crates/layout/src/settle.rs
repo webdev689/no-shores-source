@@ -2,7 +2,7 @@
 //! instances of its side (the mission, dungeon and boss nodes of its region nearest it) and to every other patrol
 //! area of its island, each instance entered from that patrol area. Their sculpts carve the land, the buildings'
 //! seats become pads and the paths roads, so every later reading of the ground (a node's window, the browser's land,
-//! nature keeping off the paths) stands on them; then what is laid on the land (a block's streets, the paths) takes
+//! nature keeping off the paths) stands on them; then what is laid on the land (a village's streets, the paths) takes
 //! its heights from the ground as it now lies.
 
 use crate::book::Book;
@@ -154,19 +154,19 @@ fn dense(points: &[[f64; 2]], step: f64) -> Vec<(f64, f64)> {
     out
 }
 
-/// Plans every drawn node's layout on a landmass whose city is already settled, a town's as `town::laid` lays it, and
-/// lays them on its ground.
+/// Plans every drawn node's layout on a landmass whose city is already settled, an explore hub's as
+/// `explore_hub::laid` lays it, and lays them on its ground.
 #[must_use]
 pub fn settle(landmass: &mut Landmass, book: &Book, briefs: &Briefs) -> Vec<Layout> {
-    let (towns, nodes): (Vec<Node>, Vec<Node>) =
+    let (hubs, nodes): (Vec<Node>, Vec<Node>) =
         landmass.edits.nodes.iter().cloned().partition(|node| node.kind == NodeKind::Social);
     let links = links_of(&nodes, &|id| briefs.region_of(id).map(str::to_owned));
     let biome = landmass.biome.map(|biome| biome.key);
     let resource = crate::resources::of(&landmass.id);
-    // The towns' claims follow every other node's, so drawing a town leaves the others' order as it is.
+    // The hubs' claims follow every other node's, so drawing a hub leaves the others' order as it is.
     let claims: Vec<Vec<[f64; 2]>> = nodes
         .iter()
-        .chain(&towns)
+        .chain(&hubs)
         .map(|node| node.ring.iter().map(|point| [point.x as f64, point.y as f64]).collect())
         .collect();
     let mut layouts: Vec<Layout> = nodes
@@ -184,7 +184,7 @@ pub fn settle(landmass: &mut Landmass, book: &Book, briefs: &Briefs) -> Vec<Layo
             plan(node, &landmass.surface, &brief, linked, book, biome, resource, &avoid)
         })
         .collect();
-    layouts.extend(towns.iter().map(crate::town::laid));
+    layouts.extend(hubs.iter().map(crate::explore_hub::laid));
     landmass.surface.sculpts = Sculpts::from(layouts.iter().map(|layout| layout.sculpt.clone()).collect::<Vec<_>>());
     // The ruins along each layout's cliff tops stand on the land as every sculpt leaves it, the ground settled here: a
     // neighbour's massif may rise over a rim, or its floor hold one down, and a river keeps its banks through it. The
@@ -261,11 +261,10 @@ pub fn settle(landmass: &mut Landmass, book: &Book, briefs: &Briefs) -> Vec<Layo
         for path in &mut layout.paths {
             path.heights = path.points.iter().map(|&[x, y]| ground.height_at(x, y)).collect();
         }
-        for tile in &mut layout.seating.tiles {
-            let half = crate::seat::TILE_M / 2.0;
-            let [x, y] = tile.at;
-            tile.corners = [[x - half, y - half], [x + half, y - half], [x + half, y + half], [x - half, y + half]]
-                .map(|[corner_x, corner_y]| ground.height_at(corner_x, corner_y));
+        for way in &mut layout.seating.ways {
+            for point in &mut way.points {
+                point[2] = ground.height_at(point[0], point[1]);
+            }
         }
         layout.boxes = boxes_of(layout, book);
         layout.boxes.extend(crate::grounds::store_boxes(&layout.sites, &|x, y| ground.height_at(x, y)));
@@ -348,7 +347,7 @@ mod tests {
             yaw: 0.0,
             building: false,
             footprint: [0.0; 4],
-            purpose: 0,
+            kind: String::new(),
             open: false,
             grounded,
         };

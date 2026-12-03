@@ -5,6 +5,7 @@ use super::*;
 use crate::arms::Side;
 use crate::captain::{Temper, wary_takes};
 use crate::class::{CLASSES, class_of};
+use crate::ranks::Commission;
 use crate::ranks::{GREY_TITHE, Rank};
 use sailing::TICK_SECONDS;
 use sailing::waters::Spot;
@@ -146,9 +147,11 @@ fn each_gun_elevated_from_its_own_deck_lands_a_broadside_near_its_classs_weight_
         let (hits, balls) = struck_by(class.hull, 60.0);
         // What lands of its side's weight, against what lands of the Sloop's: the Frigate's lower gun deck as its
         // upper one, each gun elevated for the range from its own port.
+        // Close abeam nearly every ball lands (the Sloop's 116 of 120, a Brig's 277 of 280), so a long battery's
+        // few more landing lift it a little over its weight.
         let landed = (hits / balls) / (sloop_hits / sloop_balls) * class.broadside;
         assert!(
-            landed > 0.95 * class.broadside && landed < 1.02 * class.broadside,
+            landed > 0.95 * class.broadside && landed < 1.03 * class.broadside,
             "{:?} lands {landed} of the Sloop's for its {}",
             class.hull,
             class.broadside

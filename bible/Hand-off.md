@@ -19,12 +19,10 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - Draft #114 The gear message carries the pledge once
 - Draft #335 World 2.0 grows every town with its own buildings, and Daggerfall's town blocks go
 - Draft #345 Reddit setup: AutoModerator's rules are written one at a time when Reddit refuses the page
-- Draft #348 The three Animas roam with their casters: Tempest hovers and aims, the Sunwell walks, the Shadow Lashes
-  crack
 - #351 Record the owner's weapon stat tiers and their 72 picks
 - #353 The patrol zone draws whole as you arrive and the Saltgrass Downs gets its design pass toward Destiny 2's EDZ
+- #361 Sea fights begin close, the helm lesson's hulk comes alongside, and the combat follows DFO
 - #357 Leaving any screen takes the mouse back: no pointer is left on the screen
-- #356 Arriving in another place fills your ammo, but not a dungeon's door or a rejoin
 - #359 A phone's quest list folds at a tap, its camera is the computer's, and its sea view follows the ship
 
 ## Built
@@ -71,6 +69,10 @@ Sessions test offline and picture headless. Headless Chromium can lose the game'
 the cores, and SwiftShader is too slow to show the world, so these wait on a real GPU, an ear or a hand. Nothing is
 yet played by hand or with other players in a deployed room.
 
+- **The roaming Animas** (#348): pictured headless on the Test Ground with the forge's published moves, in third and
+  first person (91 pictures over the AAA pass; eight pairs on its before-and-after page). Left for a real GPU, an ear
+  and a hand: the five sounds the owner picked heard in play, the player's own orbs and crack on a 100 to 150 ms link,
+  the hover over stairs and slopes, and the glows' light.
 - **The mouse after a screen (#357)**: played by hand in a real browser and the desktop app, each screen left (a window
   or the chat shut, the held map and the dungeon's lowered, a respawn, an arrival) with the mouse looking round at once;
   a lock the browser refuses (a window shut with Escape a while after a press, a first arrival) hiding the pointer,
@@ -142,6 +144,11 @@ yet played by hand or with other players in a deployed room.
   Lattice's figures' night shading and glow and the seal's wave, never looked at in the game.
 - **The desktop app**: a Windows or Mac installer run, an update installed, a Discord sign-in in its window, the
   AppImage on Ubuntu 23.10 or later.
+- **The sea fight's DFO aim and four batteries (#361)**, tested offline and never played: the eye easing out over
+  each battery and the ribbons, rings and posts on a real GPU; the bow guns, a broadside and a fire barrel fired by
+  hand, a barrel drifting onto a ship and its fire; captains firing their bow guns and rolling barrels; the bar's
+  bow and stern cells and the wheel's load; the helm lesson's hulk laid alongside at the gunnery step, sunk, and laid
+  again after sailing off; the prologue's ambush and every other fight beginning within 250 m.
 - **From the merged pull requests**, each tested offline only (its pull request says what was built and checked):
   - #318, wildlife: a pack crossing a player's path on patrol, a pack replaced unseen, a dungeon's pack room, a Major
     scorpion's sting knocking a player down, the animals' sounds in the game.
@@ -178,7 +185,7 @@ yet played by hand or with other players in a deployed room.
     Hulks; the ways up to Moorhold climbing their last stretch at 0.25; the Tithe Barns' corner turret; the landing
     zones' fires and fade, and a fast travel in a deployed room; the patrols on the roads, the six entrances beside the
     ways (#285), a camp standing again round a player; a patrol task, keyboard fast travel and a fire's new place.
-  - #272: the boss ring played by hand, on a real GPU and in a deployed room; the hulk waiting at its mooring.
+  - #272: the boss ring played by hand, on a real GPU and in a deployed room.
   - #236: the interface at 2x and above.
   - #274: the bounty's poster at 24 px, the lamp and the banner at 16 by 24 in the feed's 44 px well; thirty places on
     the Materials shelf at small views.
@@ -306,6 +313,18 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **Left by the passages' audit (#360)**, found and unchecked: a room that takes over 10 s to judge a way on sends
+  the player to the ship; an answer after "No answer" is dropped; the pointer lock after the mouths' card. The way
+  between zones and the panels were seen offline only (`tools/uiShot.mjs`, 1280×720 and 844×390): on a real GPU and
+  a phone, and the arrival's grace in a live room, unseen.
+- **Left by the dungeon map's fix (#360)**: pictured headless only (SwiftShader, the Coldmouth Cloisters, at a
+  device scale of 1 and 1.25, the arrival room alone): a walk across several rooms, the company's marks under the
+  light, and a real GPU are unseen. `webgpu-shot.cjs` pictures at a device scale of 1 alone; a scale in the plan
+  would let a picture check a screen at 125 %, a toolkit change to agree.
+- **Left by #348**: the Test Ground works out every player's drawn hands each frame (`figureShown`), where the game
+  does only for a player an Anima holds; a Dusk Daggers hit and a crack on the same foe in the same tick cannot be told
+  apart on the page (the room's hit event marks no crack); `client/src/combat/fighting.ts` is at 586 lines, to split
+  before it grows.
 - **Left by the phone build (#349)**, each in its workers' reports and the pull request: upright the held map's
   gauntlets are narrowed and cut by the view's edges (the sheet's torn sides now whole), and sideways the stick's
   waiting ring stands over the left gauntlet's arm; a lesson tracker cut short sideways has no bottom edge; a story
@@ -314,6 +333,11 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   (the zone's rule); a foreseen blow the room then refuses still buzzes, with its hit-stop; a ship's world plates cut at
   the view's edges and overlap in a row (as on the PC). Decorate and setting the borne Lodestone down are used by their
   prompt alone.
+- **Left by #361**, in its description: a fight's land is the coasts' outlines without the rolled islands, so a ship
+  can be brought in where a rolled island stands, as if it were open water; in the World Editor's fleet room a ship put
+  to sea after a captain is called stays where it was put; a lesson hulk with no clear water round the captain is tried
+  again each tick without a word; the lessons' gunnery records are never pruned. The owner's calls it leaves are in
+  [[Open Questions]] ("The sea fight").
 - **Left by the phone's design pass (#349)**, in its workers' reports: exports used only in their own file and the
   test-only `clearOfStick` and `floraBytes` (the system audit's list); the held map's 6 px tap slop against the
   windows' 10, the dialogue box's scroll and the keepers' Close over the home bar at 640x360 (touch audit P3s); the
@@ -458,9 +482,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
     zone's whole ground again. Unchecked: how #282's dungeon marks on the held map sit with the entrances' new places.
   - Its two dungeon navmesh fixes sit below #256's trim. Lion-grasslands' dungeon 3 reaches 0.981 of the floor
     beside its solids, just over the 0.98 bar: a prop-to-wall gap of 0.7 to 0.95 m stays shut.
-  - The passage zone's fingerprint (`passage_room_door_tests.rs`) reads 1d8a1b18 in the whole workspace's tests, as
-    pinned and as CI runs them, and f711b19e with `room-wasm`'s alone; why is unchecked (perhaps the dependencies'
-    features, unified only in the workspace).
+  - The passage zone's fingerprint (`passage_room_door_tests.rs`) reads as pinned (ba8305a8) both in the whole
+    workspace's tests and in `room-wasm`'s alone, seen in #360; the split once seen between them is not seen now.
   - A reconnect's join reuses its `?landing=`, so a socket blip stands the player at the zone they first landed at.
   - `tools/modules/breach_gate.py` and `catalogue.py` still say the gate is the Vale's: their next edit sets off the
     modules workflow's bake, so it waits for a modules change.

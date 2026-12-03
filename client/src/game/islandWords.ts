@@ -13,7 +13,7 @@ import { type IconName, modifierIcon } from './journalIcons.ts';
 import { levelWords } from './activityWords.ts';
 import { ISLANDS } from './hudLaw.ts';
 import type { Landmass } from './landmass.ts';
-import { isTown, LOCKED_WORDS, portOf, socialLater, socialLocked } from './nodes.ts';
+import { isExploreHub, LOCKED_WORDS, portOf, socialLater, socialLocked } from './nodes.ts';
 import { type Mission, missionOfGoal } from './missions.ts';
 import { openGoals } from './quests/questBook.ts';
 import { lockedWords, type NodeKind, type NodeInfo } from './worldData.ts';
@@ -275,7 +275,7 @@ const shutOf = (node: NodeInfo): string | null =>
 /** The port's snapshot: the city, whether its social space is open, its counters and its moorings. */
 function portEntry(landmass: Pick<Landmass, 'plan' | 'nodes'>): IslandEntry | null {
   const port = portOf(landmass.plan);
-  const social = landmass.nodes.find((node) => node.kind === 'social' && !isTown(node));
+  const social = landmass.nodes.find((node) => node.kind === 'social' && !isExploreHub(node));
   if (!port || !landmass.plan || !social) return null;
   const counters = [...new Set((social.stations ?? []).map((station) => COUNTERS[station.kind] ?? station.kind))];
   const shut = shutOf(social);
@@ -455,7 +455,9 @@ export function islandPanelOf(
       });
     return entries.length ? [{ title, entries }] : [];
   });
-  const towns = landmass.nodes.filter((node) => isTown(node) && (!region || regionHolds(regions, region, node.id)));
+  const towns = landmass.nodes.filter(
+    (node) => isExploreHub(node) && (!region || regionHolds(regions, region, node.id)),
+  );
   if (towns.length) groups.unshift({ title: KIND_WORDS.explore, entries: towns.map(exploreEntry) });
   // The story's mission under way stands first, in the region holding its patrol zone.
   const mission = missionUnderWay(facts.story);

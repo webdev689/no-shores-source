@@ -560,15 +560,16 @@ below).
   strip only while it shows.
 - **Status icons** ([[Combat]], "Statuses"): each a 12 by 12 pixel glyph drawn as the elements' are, in its element's
   colours (Crit a burst and Linked two rings in Blaze; Expose a diamond cracked through, the mark the Arts' cores
-  give it, and Veiled a crescent in Cosmic; Charge a crackling bolt and Haste two chevrons in Volt), over a thin line
-  in the element's colour that shrinks from the most time it held since it began or was refreshed. Each is labelled
-  with what it is and the whole seconds it has left. The player's buffs (Crit, Haste, Linked, Veiled) stand in a row
-  under the vitals, 24 px each (36 at the larger step) and 6 apart, and keep the vitals awake while one holds. A
-  foe's debuffs (Expose, then Charge, or the Charge's immunity as a faded Charge) stand beside the bar of each of its
-  plates, 24 px each: over a figure the row keeps its size as the plate shrinks with distance, so it never reads
-  smaller. A weapon's Craft gives these statuses as any perk does (Concuss's and Stopping Power's Charge, Volley's
-  Expose); what a Craft counts or times itself (Agile's reach, Crescendo's chance, Rebuke's swing) is the room's and
-  shows nowhere ([[Gear]], "Crafts"; [[Every Weapon Type Has a Craft, and an Atheric's Own Replaces It]]).
+  give it, Veiled a crescent and the Shadow Lashes two lashes crossed in Cosmic; Charge a crackling bolt, Haste two
+  chevrons and Tempest a ball of lightning in Volt), over a thin line in the element's colour that shrinks from the
+  most time it held since it began or was refreshed. Each is labelled with what it is and the whole seconds it has
+  left. The player's buffs (Tempest, the Shadow Lashes, Crit, Haste, Linked, Veiled) stand in a row under the vitals,
+  24 px each (36 at the larger step) and 6 apart, and keep the vitals awake while one holds. A foe's debuffs (Expose,
+  then Charge, or the Charge's immunity as a faded Charge) stand beside the bar of each of its plates, 24 px each: over
+  a figure the row keeps its size as the plate shrinks with distance, so it never reads smaller. A weapon's Craft gives
+  these statuses as any perk does (Concuss's and Stopping Power's Charge, Volley's Expose); what a Craft counts or
+  times itself (Agile's reach, Crescendo's chance, Rebuke's swing) is the room's and shows nowhere ([[Gear]],
+  "Crafts"; [[Every Weapon Type Has a Craft, and an Atheric's Own Replaces It]]).
 - **A bar's losses.** After a loss a strip holds where the bar stood for 0.55 s (1.2 s at most however the losses
   keep coming), then drains at 70% of the bar a second: on a vital it is the bar's own colour, faint; on a foe's or a
   ship's, pale. A frame that takes a real bite (1.5% of a vital, 0.5% of a foe's health, 1% of a hull) breaks the
@@ -875,10 +876,10 @@ has picked its recording on the sound sheet ([[The World Sounds From the Sound P
 `content/audio/sounds.json`; until then it is silent, with no synthesised sound in its place. A pick is Freesound's,
 put in by `tools/freesound/publish.py` through the `freesound` workflow ([[Code Map]]), or one of DFO's own, by
 `tools/freesound/own.py` ([[DFO's Own Sounds Join the Sound Sheet]]); a cue with several files, as the steps have,
-plays any but the one it played last. The Duskraven plays its raven with a fire of its own under it
-([[The Duskraven Sounds With Fire Under Its Raven]]). The foes' arrivals, the Tithe's airships and the Lattice's
-crowns, are heard through it too: their engines, hatch and forming (`arrival.*`) borrow other cues' recordings until
-the owner picks their own on the arrivals' sound sheet ([[Enemies]], "On screen"). Which cue a moment calls for is
+plays any but the one it played last. The Shadow Lashes rise with the Duskraven's raven and the fire under
+it ([[The Duskraven Sounds With Fire Under Its Raven]]). The foes' arrivals, the Tithe's airships and the
+Lattice's crowns, are heard through it too: their engines, hatch and forming (`arrival.*`) borrow other cues' recordings
+until the owner picks their own on the arrivals' sound sheet ([[Enemies]], "On screen"). Which cue a moment calls for is
 chosen by pure rules (`combat/worldCues.ts`):
 
 - **Blows.** A swing as its blade sweeps to its blow, started so its recording's loudest 20 ms meet the tick the blow
@@ -912,7 +913,9 @@ chosen by pure rules (`combat/worldCues.ts`):
   player's and every other player's horse, another's riding read from its moves. Each is silent until it has its pick on
   the sound sheet, but a hoofbeat on stone or in water, which plays its gait's on the ground until then.
 - **The Arts.** The player's own Anima gathering as it is cast; each spell as it first appears, an Anima with its
-  Art's release, once a cast; a Tempest orb bursting on what it sought; each Duskraven bolt; Linked and Veiled as
+  Art's release, once a cast; each Tempest orb as it leaves the hand (Tempest's own cast) and as it bursts on what it
+  sought; the Shadow Lashes rising, with a sound of their own and the fire under them; each crack of the lashes (its
+  whip's crack); each Anima as it ends; Linked and Veiled as
   they are given (Exposed, Charged and Haste make no sound: [[Exposed, Charged and Haste Make No Sound]]).
 - **The rest.** A drop coming to rest, with a chime in its rarity's weight ([[Gear]], "Drops"), an Ammo box taken
   (the ammo pickup, as the room's count of the boxes the player has walked over and taken in it rises: [[Gear]],
@@ -1071,7 +1074,7 @@ Over an island docked at or gone ashore on, no node is marked on the map; the is
 [[Each Region Shows Its Own Tiles, and the Ship Waits Off the Region Left From]],
 [[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]). On an island cut into regions
 ([[World Map]], "Regions") they are the places of the region the ship lies off, the one whose centre is nearest it:
-those its nodes list, its town first under Explore ([[Towns]]), any place no region lists, and the region's three
+those its nodes list, its town first under Explore ([[Explore Hubs]]), any place no region lists, and the region's three
 dungeons of the day; the port and the Playlist only where that region holds the living port; and first of all, while the
 story's task leads to a mission (its way down, its guards, its fights and its boss, [[Quests]]), that mission's tile in
 the region holding its patrol zone; in Overlook's region alone, last, an Outposts tile over the region's outpost sites
@@ -1307,25 +1310,28 @@ lost strip and falling pieces), and the ship's bar is built of the Arts' bar's o
 
   | Ability | Icon | Key |
   |---|---|---|
+  | Bow chasers | the same cannon, facing up | the aim's |
   | Port broadside | a cannon on its carriage, facing left | the aim's |
   | Starboard broadside | the same cannon, facing right | the aim's |
+  | Stern fire barrels | a fire barrel with its fuse alight, the barrels left in its corner | the aim's |
   | Burst | a filled sail with lines of speed behind it | the burst's |
   | Brace | a wooden shield rimmed in brass | the brace's |
   | Load | the shot loaded: a ball (round), a cluster (grape), two balls on a chain (chain), a ball glowing red hot (heated) | the next load's |
 
   The rings are the Tenets' ring in brass, the icons drawn cell by cell as the Arts' are (`combat/shipIcons.ts`). An
-  ability ready has its ring lit and glowing in brass. A broadside reloading is dimmed under the Tenets' dark wedge,
-  sweeping clockwise away as its side loads, its whole seconds standing in it under 10 s; the side the look lays
-  glows a wider gold once loaded. The burst, while it runs, is lit near white round its ring, the light draining
-  clockwise as its 4 s run out, then sweeps as it recharges, counting its last seconds. The brace is lit the same
-  way, whole, while it is held. An ability flashes as it is used (a side fires, the burst begins, the brace is taken,
-  the load changes), its frame brightening for 0.25 s, or ringed white for 0.5 s with less motion asked for. One that
-  cannot be used greys under a hatch: the broadsides while braced or once the ship is no longer afloat, the burst
-  once it is no longer afloat, the brace and the load once it is going down. The keycaps show each key as bound, for
-  the keys or the pad played last: a key in words, a mouse's button as the key strip's pixel mouse with that button
-  lit in brass, drawn on the cap, and the pad's button as its picture; the load's is the wheel while no key steps the
-  load. The bar is laid from a list of abilities (`ships/shipAbilities.ts`), so another ability is one more entry,
-  and it goes with the readout.
+  ability ready has its ring lit and glowing in brass. A battery reloading is dimmed under the Tenets' dark wedge,
+  sweeping clockwise away as it loads, its whole seconds standing in it under 10 s (the stern's short pause between
+  barrels counts none); the battery the look bears on glows a wider gold whatever it is doing, as DFO's lights it. The
+  burst, while it runs, is lit near white round its ring, the light draining clockwise as its 4 s run out, then sweeps
+  as it recharges, counting its last seconds. The brace is lit the same way, whole, while it is held. An ability flashes
+  as it is used (a battery fires, the burst begins, the brace is taken, the load changes), its frame brightening for
+  0.25 s, or ringed white for 0.5 s with less motion asked for. One that cannot be used greys under a hatch: the
+  batteries while braced or once the ship is no longer afloat (the stern too once its barrels are rolled), the burst
+  once it is no longer afloat, the brace and the load once it is going down. The keycaps show each key as bound, for the
+  keys or the pad played last: a key in words, a mouse's button as the key strip's pixel mouse with that button lit in
+  brass, drawn on the cap, and the pad's button as its picture; the load's is the wheel while no key steps the load. The
+  bar is laid from a list of abilities (`ships/shipAbilities.ts`), so another ability is one more entry, and it goes
+  with the readout.
 - **The horse's ring**
   ([[Other Ships Wear Their Players' Marks, the Sea Map Has No Fog, and New Players Ride a Bay That Bursts]]): while the
   player rides, the rider's boost stands at the bottom left in the Arts' place (no Art is cast from the saddle), one
@@ -1430,10 +1436,9 @@ Kerra coming to the player for a word of the story: [[Quests]], "Kerra's call".
 - On a view under 386 px tall (a phone held sideways) the broadside warning reaches down over the sight; a phone plays
   the sea fight by touch ([[Touch]]).
 - The sea fight's readout and the sight's aim line write at the face's 11 px; the laid side's glow stands as a hard
-  gold halo round its broadside's ring; and a long ship's name on the card is cut short where the face's letters run
+  gold halo round its battery's ring; and a long ship's name on the card is cut short where the face's letters run
   past it.
-- The ship's bar holds the guns as two broadsides, with no bow or stern: it does not show the side a blow came from,
-  nor flash a side as it comes ready.
+- The ship's bar does not show the side a blow came from, nor flash a battery as it comes ready.
 - A notice of what is obtained stands over the foot of the view for its while, the Arts and weapons and the key strip
   under it among what it covers; the pointer passes through it to them.
 - The place line's small words stay at the face's 11 px at the larger step, and over the held map at 11 (22 at the

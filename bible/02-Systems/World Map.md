@@ -113,7 +113,7 @@ from the centre that leaves the island's outline soonest, walked out in whole ki
 hold the table to these rules. Each point of an island's land lies in the region of that island whose centre is
 nearest. Every island keeps one patrol zone, the one by its port city, in its first region
 ([[Each Island Keeps One Patrol Zone, the One by Its Port City]]), and its other two regions hold nodes alone.
-Saltmere's three are the Beacon Shore (Overlook, its town Underbough and the Saltgrass Downs, [[Towns]]), the
+Saltmere's three are the Beacon Shore (Overlook, its town Underbough and the Saltgrass Downs, [[Explore Hubs]]), the
 Weirlands (the Shrine of Tides, Kraken's Grotto and the Maw of the Shallows) and the Grey Reach (Tidewall and the Pearl
 Tomb). Each region holds three outpost sites, its outpost slots ([[Outposts]], "The slots"). An instance's gate leads
 only from a patrol zone of its own region ([[Layouts]], "How a layout is planned"); one in a region with no patrol zone

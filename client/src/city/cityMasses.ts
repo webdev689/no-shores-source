@@ -1,7 +1,22 @@
 // A building far off, as instances of one shape the shader stands up: a box of walls from its base to its eaves, and a
 // roof over it, gabled, hipped or flat. Further out than its masses, a building is one such hull.
 import type { Mass } from '../models/buildingPlan.ts';
-import { type Placement, toWorld } from './blocks.ts';
+
+/** Where a piece stands: its origin in world metres (east, south, up) and its yaw in radians. */
+export type Placement = { readonly east: number; readonly south: number; readonly up: number; readonly yaw: number };
+
+/** A point of a model (x right, y up, z forward) where its placement stands it, in world metres (east, south, up). */
+export function toWorld(
+  placement: Placement,
+  point: readonly [number, number, number],
+): [east: number, south: number, up: number] {
+  const [cosine, sine] = [Math.cos(placement.yaw), Math.sin(placement.yaw)];
+  return [
+    placement.east + point[0] * cosine + point[2] * sine,
+    placement.south + point[0] * sine - point[2] * cosine,
+    placement.up + point[1],
+  ];
+}
 
 /** Numbers an instance takes: its middle and turn, its half sizes, height and rise, then four whole numbers. */
 export const MASS_FLOATS = 12;
@@ -83,6 +98,52 @@ export function hullOf(masses: readonly Mass[]): Mass | null {
     ridge: largest.eaves + rise,
     roof: largest.roof,
     ridgeAlong: east - west >= north - south ? 'x' : 'z',
+  };
+}
+
+/** A terrace's buildings (each its hull where it stands) as one mass in its first's frame: along their row from the
+ *  first's end to the last's, as deep as they stand on the mean, walled to their mean eaves and roofed along the row,
+ *  so a row of houses far off reads as one roof line. Flat where most of them are. */
+export function terraceMass(members: readonly { readonly hull: Mass; readonly place: Placement }[]): Mass {
+  const first = members[0].place;
+  const [cosine, sine] = [Math.cos(first.yaw), Math.sin(first.yaw)];
+  // a point of a member's model, in the first's
+  const inFirst = (place: Placement, x: number, z: number): [number, number] => {
+    const [east, south] = toWorld(place, [x, 0, z]);
+    const [across, down] = [east - first.east, south - first.south];
+    return [across * cosine + down * sine, across * sine - down * cosine];
+  };
+  const corners = members.flatMap(({ hull, place }) =>
+    [hull.west, hull.east].flatMap((x) => [hull.south, hull.north].map((z) => inFirst(place, x, z))),
+  );
+  const mean = (measure: (member: (typeof members)[number]) => number) =>
+    members.reduce((sum, member) => sum + measure(member), 0) / members.length;
+  // as deep as each stands across the first's frame, so a bending row's mass keeps over its houses
+  const depths = members.map(({ hull, place }) =>
+    [hull.west, hull.east].flatMap((x) => [hull.south, hull.north].map((z) => inFirst(place, x, z)[1])),
+  );
+  const south = depths.reduce((sum, across) => sum + Math.min(...across), 0) / depths.length;
+  const north = depths.reduce((sum, across) => sum + Math.max(...across), 0) / depths.length;
+  const lift = ({ place }: (typeof members)[number]) => place.up - first.up;
+  const base = Math.min(...members.map((member) => lift(member) + member.hull.base));
+  const eaves = mean((member) => lift(member) + member.hull.eaves);
+  const flat = members.filter(({ hull }) => hull.roof === 'flat').length * 2 > members.length;
+  const rise = flat
+    ? 0
+    : Math.min(
+        mean(({ hull }) => hull.ridge - hull.eaves),
+        (ROOF_PITCH * (north - south)) / 2,
+      );
+  return {
+    west: Math.min(...corners.map(([x]) => x)),
+    east: Math.max(...corners.map(([x]) => x)),
+    south,
+    north,
+    base,
+    eaves,
+    ridge: eaves + rise,
+    roof: flat ? 'flat' : 'gable',
+    ridgeAlong: 'x',
   };
 }
 

@@ -71,7 +71,7 @@ The same file holds the places the owner draws, each with an id that never chang
 | A road | Its course and its width (2 to 30 m) | All of it on the land |
 | A town | Its area, a ring of points | A ring that never crosses itself, on the land, overlapping no other town |
 | A port | One point | On the land within 3 km of the coast |
-| The port city, one at most | Its name, the middle its landmark stands at, and its motif | Its middle on the land within 3 km of the coast; a name of 1 to 48 characters; a motif of lowercase letters and hyphens |
+| The port city, one at most | Its name, the middle its landmark stands at, and its motif | Its middle on the land within 2.5 km of the coast; a name of 1 to 48 characters; a motif of lowercase letters and hyphens |
 | A node | Its kind (social, patrol, mission, dungeon, boss or outpost), its name, its section (a ring of points) and its spawns | A ring that never crosses itself, on the land along every edge, holding 0.01 to 9 km²; a name of 1 to 48 characters; at least one spawn, every one inside its section; an id that does not end `-social` |
 
 The city and the nodes are the places a player reaches ([[World Map]]): a node is one section of the land, and its
@@ -198,10 +198,10 @@ sea's swell ([[Water]]) over the land's margin at a moment of world time.
 responsive while a continent generates: about 1.5 s for 200,000 km² and 4 s for 500,000 km² on one core.
 
 One landmass at a time is open for shaping. The editor also generates the others as previews (`keep: false`), which
-leave the open one alone. The open landmass has its city settled on it, as the bake settles it: planned with the RMB
-index's blocks when the caller passes the index's text, else with none, which gives the same terraces and walls. The
-city is settled again whenever the ground is laid again (new edits, or the water run after a stroke), and a city that
-cannot be planned is listed among the landmass's problems. The door answers for the open landmass:
+leave the open one alone. The open landmass has its city settled on it as the bake settles it, its town grown with the
+plans each machine makes alike. The city is settled again whenever the ground is laid again (new edits, or the water run
+after a stroke), and a city that cannot be planned is listed among the landmass's problems. The door answers for the
+open landmass:
 
 - `land_patch`: the ground over a grid of up to 1,024 samples a side. Each sample has its height, its water's
   surface, how far past fresh water's edge it lies (beyond a river's channel, or above a lake's surface), and a mark

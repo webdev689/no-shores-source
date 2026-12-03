@@ -124,13 +124,18 @@ owner has said "later" or "not now", the owner's words follow the question.
     its own. Should they keep their places?
   - The view outside the aim: the owner says it "could still use some tweaking along with better design". What
     should it look like ([[Friendly Ships Fly the Three Houses' Colours, and Travel Keeps the Hostile Clock]])?
+  - In the story's ambush the player's Brig fires a Sloop's guns: one bow gun and a Sloop's broadsides and reach.
+    Should it fire a Brig's?
+    ([[DFO's Ship Aim and Guns in All Four Directions Come Over, the Helm Lesson Is Overhauled, and Fights Begin Close]])
+  - Out past home waters, another player's ship or a hostile ship can join a learner's fight with the gunnery
+    lesson's hulk. Should they?
 - **The sea map, travel and home waters**
   ([[Hostile Ships and Islands Show on the Sea Map, Travel Goes Anywhere at Sea, and Home Waters End 10 km Out]]):
   - The Lantern Sea's islands yield brineglass, Saltmere's own resource. Should they yield one of their own?
   - A click on an island the map marks but the sea has not yet told of still asks to travel there, and the trip is
     refused ("The way there crosses land."). What should that click do?
-  - A gunnery lesson's hulk off Overlook counts as a captain in a player's fight, so every player's map in the Lantern
-    Sea marks it. Should it?
+  - A gunnery lesson's hulk counts as a captain in a player's fight, so every player's map in the Lantern Sea marks
+    it. Should it?
 - **The ships** ([[The Ships as Claude Shapes Them]]): should the Tithe Ram and the Fluyt come? The owner: "Not yet".
 - **A voyage stopped by a hostile ship**: should a voyage near one stop, with a roll to slip past it, as DFO's Travel
   Options encounter does ([[Naval Combat]], "Limits")? The owner: "Not now".

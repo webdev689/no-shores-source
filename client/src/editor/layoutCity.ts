@@ -45,15 +45,16 @@ export function layoutsWanted(
   return same && ids.join(',') === gathered.names ? null : ids;
 }
 
-/** Reads the forged models' tables once, and the modules' meshes, or null where the pages do not serve them. */
+/** Reads the town's plans and the forged props once, and the modules' meshes, or null where the pages do not serve
+ *  them. */
 async function loadTables(base: string): Promise<CityTables | null> {
-  const read = async (name: string) => {
-    const answer = await fetch(`${base}world/forged/${name}.json`);
-    if (!answer.ok) throw new Error(`world/forged/${name}.json: ${answer.status}`);
+  const read = async (path: string) => {
+    const answer = await fetch(`${base}world/${path}.json`);
+    if (!answer.ok) throw new Error(`world/${path}.json: ${answer.status}`);
     return answer.json() as Promise<unknown>;
   };
   try {
-    const [buildings, props] = await Promise.all([read('buildings'), read('props'), loadModules()]);
+    const [buildings, props] = await Promise.all([read('town/plans'), read('forged/props'), loadModules()]);
     return { buildings, props } as CityTables;
   } catch (error) {
     console.error("the layouts' buildings cannot be drawn:", error);
@@ -76,7 +77,8 @@ export class LayoutCity {
   } | null = null;
   private drawing = false;
 
-  /** `base` is the pages' address, which serves the forged models' tables under `world/forged/`. */
+  /** `base` is the pages' address, which serves the town's plans under `world/town/` and the forged props
+   *  under `world/forged/`. */
   constructor(gpu: Gpu, base: string) {
     this.view = new CityView(gpu);
     this.base = base;
@@ -120,7 +122,7 @@ export class LayoutCity {
     if (ready.asked !== this.gathered) return;
     try {
       const plan = planOfLayouts(ready.layouts);
-      if (plan) this.view.setCity(plan, cityClimate(ready.climate ?? undefined), new Map(), loaded);
+      if (plan) this.view.setCity(plan, cityClimate(ready.climate ?? undefined), loaded);
       else this.view.clear();
       this.drawing = plan !== null;
     } catch (error) {

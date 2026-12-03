@@ -1,6 +1,6 @@
 // What the held map shows on land (heldmap/landSheet.ts), gathered from the node the player stands in: a social
 // space's plan, its keepers' stalls, its trees, its places by name and where players land; a patrol area's paths,
-// buildings, plantings, areas and sites; and under either the ground's relief.
+// villages' ways, buildings, plantings, areas and sites; and under either the ground's relief.
 import resources from '../../../content/gear/resources.json' with { type: 'json' };
 import { moduleParts } from '../city/modules.ts';
 import type { Solid } from '../city/plan.ts';
@@ -12,7 +12,7 @@ import { chaikin } from '../nature/ground.ts';
 import type { Point2 } from '../overworld/ground.ts';
 import type { RiverCourse } from '../rules/landRules.ts';
 import type { Landmass } from './landmass.ts';
-import { isTown } from './nodes.ts';
+import { isExploreHub } from './nodes.ts';
 import { stationWords } from './plazaLife.ts';
 import type { NodeInfo } from './worldData.ts';
 
@@ -153,7 +153,7 @@ export function landSheetOf(
   const landingWord = (node.landings?.length ?? 0) > 1 ? 'Landing zone' : SITE_WORDS.landing;
   const landing = (): LandMark[] =>
     node.spawns.length ? [{ glyph: 'landing', at: local(middleOf(node.spawns)), word: landingWord }] : [];
-  const social = node.kind === 'social' && !isTown(node) ? landmass.drawnPlan : null;
+  const social = node.kind === 'social' && !isExploreHub(node) ? landmass.drawnPlan : null;
   if (social) {
     // Its own solids, the city's landmark, and any of the city's works within its ring; not the avenues round it,
     // which are not the social space's.
@@ -194,11 +194,19 @@ export function landSheetOf(
   return {
     ...sheet,
     ...laid,
-    paths: layout.paths.map((path) => ({
-      track: path.tier === 'track',
-      width: PATH_WIDTH_M[path.tier],
-      points: path.points.map(local),
-    })),
+    // its paths, and its villages' streets and lanes cased as its tracks are, each as wide as it is laid
+    paths: [
+      ...layout.paths.map((path) => ({
+        track: path.tier === 'track',
+        width: PATH_WIDTH_M[path.tier],
+        points: path.points.map(local),
+      })),
+      ...layout.ways.map((way) => ({
+        track: true,
+        width: way.width,
+        points: way.points.map(([x, y]) => local([x, y])),
+      })),
+    ],
     standing: [
       ...laid.standing,
       ...layout.buildings.map(({ footprint: [left, top, right, bottom] }): Quad => [

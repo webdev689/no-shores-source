@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { FightEvent, SeenPlayer } from '../network/messages.ts';
 import { plainDress } from '../player/dressing.ts';
-import type { FighterView } from '../rules/fighters.ts';
+import type { FighterView, Statuses } from '../rules/fighters.ts';
 import { EVENT } from './cues.ts';
-import { voiceCue } from './worldCues.ts';
+import { spellCues, voiceCue } from './worldCues.ts';
+import { SPELLS } from '../network/artMessages.ts';
 import { recorded } from '../soundSamples.ts';
 import type { KeptFoe } from './fighting.ts';
 import { SpellEffects } from './spellEffects.ts';
@@ -20,6 +21,17 @@ import {
 import { listen } from '../listener.ts';
 
 const SWORD = 2;
+const STATUSES_NONE: Statuses = {
+  crit: 0,
+  expose: 0,
+  charge: 0,
+  haste: 0,
+  linked: 0,
+  veiled: 0,
+  tempest: 0,
+  lashes: 0,
+  chargeImmune: 0,
+};
 const PLAYER = 1;
 const FOE = 7;
 
@@ -603,5 +615,108 @@ test('a one-shot strays in pitch and level, a run of it never one recording over
   assert.deepEqual(
     played.filter((one) => one.id === 'element.cosmic').map((one) => one.rate),
     [1.5],
+  );
+});
+
+test("holding the Shadow Lashes, a crack is heard as the lash's own crack alone, never the weapon's whoosh", () => {
+  const { output, play, played } = fakeSound();
+  const sounds = new WorldSounds(() => output, play);
+  const lashing = { statuses: { ...STATUSES_NONE, lashes: 300 } };
+  const attack = (elapsed: number) =>
+    view({
+      ...lashing,
+      action: { kind: 'attack', stroke: 1, elapsed, strike: 9, end: 24, swing: 'plain', leftHand: false },
+    });
+  for (const elapsed of [0, 4, 8, 9, 10]) sounds.frame(frameOf({ own: attack(elapsed) }));
+  assert.deepEqual(
+    played.map((one) => one.id),
+    spellCues(SPELLS.crack, recorded),
+    'its crack once, as its predicted blow lands, and no swing of the weapon away',
+  );
+});
+
+test('a crack begun under the Lashes is heard as a crack to its end, though they go before it lands', () => {
+  const { output, play, played } = fakeSound();
+  const sounds = new WorldSounds(() => output, play);
+  const swing = (elapsed: number, lashes: number, strike = 9, end = 24) =>
+    view({
+      statuses: { ...STATUSES_NONE, lashes },
+      action: { kind: 'attack', stroke: 1, elapsed, strike, end, swing: 'plain', leftHand: false },
+    });
+  for (const [elapsed, lashes] of [
+    [0, 3],
+    [2, 1],
+    [4, 0],
+    [9, 0],
+    [10, 0],
+  ] as const)
+    sounds.frame(frameOf({ own: swing(elapsed, lashes) }));
+  assert.deepEqual(
+    played.map((one) => one.id),
+    spellCues(SPELLS.crack, recorded),
+    'its crack as it lands, and no swing of the weapon away',
+  );
+  played.length = 0;
+  const swords = new WorldSounds(() => output, play);
+  for (const elapsed of [0, 4, 18, 19]) swords.frame(frameOf({ own: swing(elapsed, 0, 18, 45) }));
+  assert.ok(played.length > 0, "a weapon's own swing is heard");
+});
+
+test('one a Tempest holds aloft takes no steps as they move', () => {
+  const { output, play, played } = fakeSound();
+  const sounds = new WorldSounds(() => output, play);
+  const aloft = view({ statuses: { ...STATUSES_NONE, tempest: 300 } });
+  for (let step = 0; step < 40; step += 1) {
+    const frame = frameOf({ own: aloft });
+    sounds.frame({ ...frame, walker: { ...frame.walker, feet: [0, -step * 0.1, 0], walked: step * 0.1 } });
+  }
+  assert.deepEqual(
+    played.filter(({ id }) => id.startsWith('step')),
+    [],
+  );
+  const walking = new WorldSounds(() => output, play);
+  for (let step = 0; step < 40; step += 1) {
+    const frame = frameOf();
+    walking.frame({ ...frame, walker: { ...frame.walker, feet: [0, -step * 0.1, 0], walked: step * 0.1 } });
+  }
+  assert.ok(
+    played.some(({ id }) => id.startsWith('step')),
+    'on foot, a walk is heard',
+  );
+});
+
+test("the room's word on the player's own crack is not heard again, though another player's crack is", () => {
+  const { output, play, played } = fakeSound();
+  const sounds = new WorldSounds(() => output, play);
+  const frame = frameOf();
+  const crack = (id: number, caster: number) => ({
+    id,
+    kind: SPELLS.crack,
+    caster,
+    art: 3,
+    at: [0, 0, 1] as const,
+    heads: null,
+    seeks: null,
+    age: 0,
+    life: 6,
+    radius: 0,
+  });
+  frame.fight.spells.take([crack(1, PLAYER), crack(2, PLAYER + 1)]);
+  sounds.frame(frame);
+  assert.deepEqual(
+    played.map((one) => one.id),
+    spellCues(SPELLS.crack, recorded),
+    "the other player's alone",
+  );
+});
+
+test('the player hears their own weapon put away as an Anima takes the hands, and drawn again as it ends', () => {
+  const { output, play, played } = fakeSound();
+  const sounds = new WorldSounds(() => output, play);
+  const holding = (tempest: number) => frameOf({ own: view({ statuses: { ...STATUSES_NONE, tempest } }) });
+  for (const tempest of [0, 0, 300, 299, 0, 0]) sounds.frame(holding(tempest));
+  assert.deepEqual(
+    played.map((one) => one.id),
+    ['weapon.sheathe', 'weapon.draw'],
   );
 });

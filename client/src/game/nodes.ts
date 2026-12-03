@@ -161,9 +161,9 @@ const LATER_SOCIAL_SPACES: readonly string[] = social.later;
 export const LOCKED_WORDS = 'Opens later';
 const SOCIAL_SUFFIX = '-social';
 
-/** Whether a node is a town: a social space drawn on its island's land, a region's own, not a city's
- *  (`<city id>-social`). */
-export function isTown(node: { readonly kind: string; readonly id: string }): boolean {
+/** Whether a node is an explore hub: a town drawn as a social space on its island's land, a region's own, not a
+ *  city's (`<city id>-social`). */
+export function isExploreHub(node: { readonly kind: string; readonly id: string }): boolean {
   return node.kind === 'social' && !node.id.endsWith(SOCIAL_SUFFIX);
 }
 
@@ -209,7 +209,7 @@ export function clearedBy(pads: readonly Pad[]): (x: number, y: number) => boole
  *  to come from. */
 export function arrivalFacing(node: NodeInfo, plan: CityPlan | null, from: Point | null): number {
   const spawn = node.spawns[0] ?? node.centre;
-  if (isTown(node)) return bearingTo(spawnsMiddle(node), node.centre);
+  if (isExploreHub(node)) return bearingTo(spawnsMiddle(node), node.centre);
   if (node.kind === 'social' && plan) return bearingTo(plan.centre, spawnsMiddle(node));
   return from && Math.hypot(spawn[0] - from[0], spawn[1] - from[1]) > 1 ? bearingTo(from, spawn) : 0;
 }

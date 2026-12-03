@@ -6,14 +6,17 @@
 // sea's draw through it.
 import { flicker } from '../sky/flicker.ts';
 import type { RoomEvent } from '../rules/feelEvents.ts';
-import type { FightEvent, FightVessel, Point } from '../rules/fightRules.ts';
+import { type FightEvent, type FightVessel, type Point, SIDE_NAMES } from '../rules/fightRules.ts';
 import { DRESSES, type ShipSide } from './dress.ts';
 import { BurstWake } from './burstWake.ts';
 import { BURN_LIGHT, Effects, type Mark, type Splash } from './effects.ts';
 import { Flotsam } from './flotsam.ts';
-import { hullPaint, hullWaterline, SLOOP_HULL } from './hulls.ts';
+import { batteryMouths, hullPaint, hullWaterline, SLOOP_HULL } from './hulls.ts';
 import { type SailRig, windOff } from './sails.ts';
-import { shipAxes } from './shipAxes.ts';
+import { offOf, shipAxes } from './shipAxes.ts';
+import { scarMarks } from './shipScars.ts';
+
+export type { ShipPlaceLike } from './shipScars.ts';
 import { magazineOf, NEAR_MISS_M, NEAR_SPLASH_M } from './fightMoments.ts';
 import { KICKS } from './shake.ts';
 
@@ -42,11 +45,11 @@ export type FeelVessel = Pick<FightVessel, 'fires' | 'sail' | 'max_sail'> &
     readonly ship: Iterable<number> & ArrayLike<number>;
     readonly pose: Iterable<number> & ArrayLike<number>;
     readonly state: string;
-    /** Its hull's hurt, its guns' reload (port, then starboard, seconds left) and a captain's sides run out, where the
-     *  view says them. */
+    /** Its hull's hurt, each battery's reload (seconds left, in `SIDE_NAMES`' order) with the fire barrels it has
+     *  left, and a captain's batteries run out, where the view says them. */
     readonly hull?: number;
     readonly max_hull?: number;
-    readonly guns?: { readonly left: readonly [number, number] };
+    readonly guns?: { readonly left: readonly number[]; readonly barrels?: number };
     readonly run_out?: readonly string[];
   };
 
@@ -72,9 +75,6 @@ export interface Cue {
 
 type Window = (point: Point) => readonly [number, number, number];
 
-/** A hole's dark middle and its rim of raw timber splintered out. */
-const HOLE = [0.05, 0.04, 0.03] as const;
-const RAW_TIMBER = [0.66, 0.5, 0.32] as const;
 /** A sail is struck where a ball passed this close to one of its cells' middles, metres. */
 const SAIL_REACH_M = 1.5;
 /** A fire's flames rise from this far over the Sloop's waterline (metres): just over its deck. */
@@ -105,13 +105,6 @@ function lying(vessel: FeelVessel) {
   return { middle: [x, y, heave] as Point, axes: shipAxes(heading, pitch, roll), heading };
 }
 
-/** A point of its frame as true metres off its middle in the world. */
-function offOf(axes: ReturnType<typeof shipAxes>, spot: Point): Point {
-  return [0, 1, 2].map(
-    (axis) => spot[0] * (axes[0][axis] ?? 0) + spot[1] * (axes[1][axis] ?? 0) + spot[2] * (axes[2][axis] ?? 0),
-  ) as unknown as Point;
-}
-
 /** A world point in its frame: its axes are square to one another, so their transpose turns it back. */
 export function frameOf(vessel: FeelVessel, point: Point): Point {
   const { middle, axes } = lying(vessel);
@@ -138,10 +131,10 @@ export class FightFeel {
   private readonly magazines = new Map<number, number>();
   /** Every ship told going down, so each is told once. */
   private readonly sinking = new Set<number>();
-  /** Its guns' reload and each captain's sides run out at the last frame. */
-  private reloads: readonly [number, number] | null = null;
+  /** Its batteries' reload and each captain's batteries run out at the last frame. */
+  private reloads: readonly number[] | null = null;
   private readonly runOut = new Map<number, number>();
-  /** When each captain's side was first seen run out, by its number and side, while it stands run out. */
+  /** When each captain's battery was first seen run out, by its number and side, while it stands run out. */
   private readonly ranOut = new Map<string, number>();
   /** Its volley while its balls are aloft, and its tally once the last is down. */
   private volley: { balls: number; hits: number; holed: number; rig: number; lastShot: number } | null = null;
@@ -240,7 +233,18 @@ export class FightFeel {
           this.volley ??= { balls: 0, hits: 0, holed: 0, rig: 0, lastShot: now };
           [this.volley.balls, this.volley.lastShot] = [this.volley.balls + 1, now];
         }
-        if (event.ship === 0) this.kick(KICKS.gun, toWindow(event.point));
+        if (event.ship === 0) this.kick(KICKS.swivel, toWindow(event.point));
+        return [];
+      }
+      case 'barrel':
+        // DFO's drop is heard, not seen: a small splash at half its loudness.
+        this.call('shot.splash', toWindow(event.point), 0.5);
+        return [];
+      case 'blast': {
+        const spot = toWindow(event.point);
+        this.effects.blast(spot, now);
+        this.call('ship.blast', spot);
+        if (event.ship === 0) this.kick(KICKS.blast, spot);
         return [];
       }
       case 'splash': {
@@ -413,7 +417,7 @@ export class FightFeel {
     if (after !== null) this.magazines.set(number, now + after);
   }
 
-  /** The frame's moments from the ships' numbers: magazines due go up, its sides coming ready and a captain running
+  /** The frame's moments from the ships' numbers: magazines due go up, its batteries coming ready and a captain running
    *  out are heard, its ports glint while it stands run out, and its battered hull smokes. */
   private moments(ships: ReadonlyMap<number, FeelShip>, now: number, seconds: number, toWindow: Window): void {
     const own = ships.get(0);
@@ -432,19 +436,23 @@ export class FightFeel {
         if (away < KICKS.magazineReachM) this.kick(KICKS.magazine * (1 - away / KICKS.magazineReachM), spot);
       }
     }
-    const left = own?.vessel.guns?.left;
-    if (own && left) {
-      ([0, 1] as const).forEach((side) => {
-        if ((this.reloads?.[side] ?? 0) > 0 && left[side] <= 0)
-          this.call('ship.ready', toWindow(lying(own.vessel).middle));
-      });
-      this.reloads = left;
+    const guns = own?.vessel.guns;
+    if (own && guns) {
+      // The stern's fire barrels come ready only while one is left to roll.
+      const ready = SIDE_NAMES.some(
+        (side, index) =>
+          (this.reloads?.[index] ?? 0) > 0 &&
+          (guns.left[index] ?? 0) <= 0 &&
+          (side !== 'stern' || (guns.barrels ?? 0) > 0),
+      );
+      if (ready) this.call('ship.ready', toWindow(lying(own.vessel).middle));
+      this.reloads = guns.left;
     }
     ships.forEach((ship, number) => {
       const sides = ship.vessel.run_out?.length ?? 0;
       if (sides > (this.runOut.get(number) ?? 0)) this.call('ship.runout', toWindow(lying(ship.vessel).middle));
       this.runOut.set(number, sides);
-      for (const side of ['port', 'starboard']) {
+      for (const side of ['port', 'starboard', 'bow']) {
         const key = `${number} ${side}`;
         if (!ship.vessel.run_out?.includes(side)) this.ranOut.delete(key);
         else if (!this.ranOut.has(key)) this.ranOut.set(key, now);
@@ -468,14 +476,16 @@ export class FightFeel {
     }
   }
 
-  /** A captain's sides run out: a warm flicker at four ports along each. */
+  /** A captain's batteries run out: a warm flicker at four ports along each side, and at each bow gun. */
   private glints(ship: FeelShip, now: number, seconds: number, toWindow: Window): void {
     const { middle, axes } = lying(ship.vessel);
     const { lengthM, beamM } = hullWaterline(ship.hull);
     const ports = (ship.vessel.run_out ?? []).flatMap((side) =>
-      [-0.3, -0.1, 0.1, 0.3].map((share) =>
-        offOf(axes, [share * lengthM, (side === 'port' ? -1 : 1) * (beamM / 2), deckOverM(ship.hull) - 1]),
-      ),
+      side === 'bow'
+        ? batteryMouths(ship.hull, 'bow').map((mouth) => offOf(axes, mouth))
+        : [-0.3, -0.1, 0.1, 0.3].map((share) =>
+            offOf(axes, [share * lengthM, (side === 'port' ? -1 : 1) * (beamM / 2), deckOverM(ship.hull) - 1]),
+          ),
     );
     this.effects.glint(toWindow(middle), ports, 1, now, seconds);
   }
@@ -532,36 +542,9 @@ export class FightFeel {
     return [...this.effects.marks(now, scale), ...lights, ...this.flotsam.marks(now, scale, water, eye)];
   }
 
-  /** The holes in each ship's hull, where it is drawn (window metres, heights as drawn, its scale). */
-  scars(ships: readonly ({ readonly ship: FeelShip; readonly place: ShipPlaceLike } | null)[]): Mark[] {
-    const marks: Mark[] = [];
-    for (const drawn of ships) {
-      if (!drawn?.ship.rig) continue;
-      const { place } = drawn;
-      const axes = shipAxes(place.heading, place.pitch, place.roll);
-      const size = place.scale ?? 1;
-      drawn.ship.rig.harm.scars.forEach((scar, index) => {
-        // A ragged hole: a dark middle in a rim of splintered raw timber, its blots each its own size, standing just
-        // proud of its side; the pale rim reads on any paint, a black hull's too.
-        for (let blot = 0; blot < 4; blot++) {
-          const turn = index * 2.1 + blot * 1.9;
-          const spot: Point = [
-            scar.at[0] + Math.cos(turn) * scar.size * 0.6 * (blot > 0 ? 1 : 0),
-            scar.at[1] + (scar.at[1] >= 0 ? 1 : -1) * scar.size * (blot === 0 ? 0.3 : 0.1),
-            scar.at[2] + Math.sin(turn) * scar.size * 0.4 * (blot > 0 ? 1 : 0),
-          ];
-          const off = offOf(axes, spot);
-          marks.push({
-            x: place.x + off[0] * size,
-            y: place.y + off[1] * size,
-            z: place.z + off[2] * size,
-            radius: scar.size * (blot === 0 ? 0.8 : 0.45 + ((index + blot) % 3) * 0.1) * size,
-            colour: blot === 0 ? HOLE : RAW_TIMBER,
-          });
-        }
-      });
-    }
-    return marks;
+  /** The holes in each ship's hull, where it is drawn (`scarMarks`). */
+  scars(ships: Parameters<typeof scarMarks>[0]): Mark[] {
+    return scarMarks(ships);
   }
 
   /** The sounds called for since last taken. */
@@ -570,17 +553,6 @@ export class FightFeel {
     this.cues = [];
     return cues;
   }
-}
-
-/** Where a ship's place is drawn, as `ShipPlace` says. */
-export interface ShipPlaceLike {
-  readonly x: number;
-  readonly y: number;
-  readonly z: number;
-  readonly heading: number;
-  readonly pitch: number;
-  readonly roll: number;
-  readonly scale?: number;
 }
 
 /** The side of it the wind blows to (1 starboard, -1 port): what tears from it falls that way. */

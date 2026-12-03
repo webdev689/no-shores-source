@@ -20,6 +20,14 @@ export interface PathMark {
   readonly heights: readonly number[];
 }
 
+/** A street or a lane of a village grown in a layout, its width, and the ground's height at each point. */
+export interface WayMark {
+  readonly kind: 'Street' | 'Lane';
+  readonly width: number;
+  readonly points: readonly Point[];
+  readonly heights: readonly number[];
+}
+
 /** Where an activity stands: a landing, a gate, an event, a beacon, a resource or foes. */
 export interface SiteMarkOfLayout {
   readonly kind: string;
@@ -39,7 +47,7 @@ export interface RunMark {
   readonly door: Point;
 }
 
-/** A node's layout as the editor draws it: its section ring, areas, paths, sites and runs. */
+/** A node's layout as the editor draws it: its section ring, areas, paths, its villages' ways, sites and runs. */
 export interface LayoutMarks {
   readonly id: string;
   readonly kind: string;
@@ -47,6 +55,7 @@ export interface LayoutMarks {
   readonly ring: readonly Point[];
   readonly areas: readonly AreaMark[];
   readonly paths: readonly PathMark[];
+  readonly ways: readonly WayMark[];
   readonly sites: readonly SiteMarkOfLayout[];
   readonly runs: readonly RunMark[];
 }
@@ -58,6 +67,11 @@ interface Laid {
   readonly ring: readonly Point[];
   readonly areas: readonly (Omit<AreaMark, 'leadsTo'> & { readonly leads_to?: string })[];
   readonly paths: readonly PathMark[];
+  readonly ways?: readonly {
+    readonly kind: WayMark['kind'];
+    readonly width: number;
+    readonly points: readonly (readonly [number, number, number])[];
+  }[];
   readonly sites: readonly SiteMarkOfLayout[];
   readonly runs?: readonly (RunMark & { readonly beats: readonly { readonly at: Point; readonly radius: number }[] })[];
 }
@@ -66,7 +80,7 @@ interface Laid {
 export function layoutMarksOf(text: string): LayoutMarks[] {
   const laid = JSON.parse(text) as unknown;
   if (!Array.isArray(laid)) return [];
-  return (laid as Laid[]).map(({ id, kind, name, ring, areas, paths, sites, runs }) => ({
+  return (laid as Laid[]).map(({ id, kind, name, ring, areas, paths, ways, sites, runs }) => ({
     id,
     kind,
     name,
@@ -79,6 +93,12 @@ export function layoutMarksOf(text: string): LayoutMarks[] {
       ...(leadsTo === undefined ? {} : { leadsTo }),
     })),
     paths: paths.map(({ tier, points, heights }) => ({ tier, points, heights })),
+    ways: (ways ?? []).map(({ kind: wayKind, width, points }) => ({
+      kind: wayKind,
+      width,
+      points: points.map(([x, y]) => [x, y] as const),
+      heights: points.map((point) => point[2]),
+    })),
     sites: sites.map(({ kind: siteKind, at, radius, holds }) => ({
       kind: siteKind,
       at,

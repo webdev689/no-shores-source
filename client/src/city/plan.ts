@@ -4,7 +4,7 @@ import type { RockShape } from '../rules/rockMesh.ts';
 import type { Climate, Season } from '../textures/picture.ts';
 import type { Grain } from './walkGrain.ts';
 
-/** A cell's side in metres: one RMB block. */
+/** A cell's side in metres: the city's survey of its ground, and the drawing's index of what stands where. */
 export const CELL_M = 102.4;
 
 /** A solid's shape and what it takes: a column's faces round and its top's share of its base, a dome's faces round,
@@ -58,16 +58,32 @@ export type Solid = SolidShape & {
   readonly material: SolidMaterial;
 };
 
-/** What a cell's ground is and what stands on it. Only a levelled cell carries its level. */
+/** What a cell's ground is and what it is used for. Only a levelled cell carries its level: the survey's, which only
+ *  the landmark's cells and the forecourts are set to (`pads`); the town stands on the land itself. */
 export type PlanCell = {
   readonly column: number;
   readonly row: number;
   readonly ground: 'level' | 'steep' | 'shore' | 'outside';
   readonly level?: number;
   /** 'pieces' holds models already placed in the world (a layout's): levelled for the tiers, with no plate. */
-  readonly use: 'open' | 'landmark' | 'avenue' | 'block' | 'pieces';
+  readonly use: 'open' | 'landmark' | 'forecourt' | 'town' | 'pieces';
   readonly district?: string;
-  readonly block?: string;
+};
+
+/** A way of a grown town (the town crate's `Way`): a road in, a street or a lane, its width in metres, and its line,
+ *  each point east, south and the ground's height there. */
+export type Way = {
+  readonly kind: 'Road' | 'Street' | 'Lane';
+  readonly width: number;
+  readonly points: readonly (readonly [number, number, number])[];
+};
+
+/** A square of a grown town (the town crate's `Square`): a market, a village green, a fenced field or a clearing, its
+ *  four corners in turn and its ground's level. */
+export type Square = {
+  readonly kind: 'Market' | 'Green' | 'Field' | 'Clearing';
+  readonly ring: readonly (readonly [number, number])[];
+  readonly level: number;
 };
 
 /** A rectangle of ground the city sets to a level: at its west or north edge, falling to `fall`'s level at its east
@@ -144,8 +160,24 @@ export type CityPlan = {
   /** Whether the city is a ruin, desolate and destroyed (the city crate's `ruins`); a port city's plan says false. */
   readonly ruined?: boolean;
   readonly wrecks?: readonly Wreck[];
-  /** Models placed in the world, beside the blocks the cells stand. */
+  /** Models placed in the world: the town's buildings and its yards' props, or a layout's. */
   readonly pieces?: readonly Piece[];
+  /** The town's ways and squares, painted on the land (the game's groundPaint.ts). A layout's plan has none. */
+  readonly ways?: readonly Way[];
+  readonly squares?: readonly Square[];
+  /** The ground the city's wall closes round (the city crate's `Footprint`): its middle and each ray's way out and
+   *  reach, whose ends in turn ring the ground inside the wall. A layout's plan has none. */
+  readonly footprint?: {
+    readonly centre: readonly [number, number];
+    readonly rays: readonly { readonly direction: readonly [number, number]; readonly reach: number }[];
+  };
+  /** The plots the town left unbuilt, each its four corners: the only grass inside the wall. */
+  readonly gardens?: readonly (readonly (readonly [number, number])[])[];
+  /** How far from its centre the town stands in rows, its dense middle, metres (the town crate's `rows`). */
+  readonly dense?: number;
+  /** The dense middle's terraces: runs of `pieces` (its buildings lead them) standing wall to wall in turn, each drawn
+   *  far off as one mass (`cityMasses.ts` terraceMass); none in a ruin. */
+  readonly terraces?: readonly (readonly number[])[];
   /** Round ground kept clear of the wild: a camp's floor, a landing's shore, an arena. */
   readonly clearings?: readonly { readonly at: readonly [number, number]; readonly radius: number }[];
   /** The lights the city burns at night (the city crate's `lights`): Overlook's alone, never a ruin's. */
@@ -159,8 +191,9 @@ export interface CityLight {
   readonly kind: 'lamp' | 'lantern' | 'mouth';
 }
 
-/** The climate and season a city's pictures are drawn in. */
-export type CityClimate = { readonly climate: Climate; readonly season: Season };
+/** The climate and season a city's pictures are drawn in, and its land's snow line in metres (none: no roof snowed),
+ *  on the heights the terrain draws its snow by: a building's roof is snowed where its floor stands under the snow. */
+export type CityClimate = { readonly climate: Climate; readonly season: Season; readonly snowM?: number };
 
 /** Each continent's biome, as the layout names it, read as Daggerfall's climate sets. The tundra takes the mountain's
  *  set without snow: its coast lies below its snow line, and roofs under snow on bare ground read wrong. */
@@ -176,9 +209,11 @@ const BIOME_CLIMATES: Readonly<Record<string, CityClimate>> = {
   tundra: { climate: 'mountain', season: 'summer' },
 };
 
-/** The climate a continent's city is drawn in, from its biome; temperate for a biome the table does not know. */
-export function cityClimate(biome: string | undefined): CityClimate {
-  return BIOME_CLIMATES[biome ?? ''] ?? { climate: 'temperate', season: 'summer' };
+/** The climate a continent's city is drawn in, from its biome (temperate for a biome the table does not know), with
+ *  its land's snow line where it has one. */
+export function cityClimate(biome: string | undefined, snowM?: number): CityClimate {
+  const climate = BIOME_CLIMATES[biome ?? ''] ?? { climate: 'temperate', season: 'summer' };
+  return snowM === undefined ? climate : { ...climate, snowM };
 }
 
 /** The north-west corner of a cell in world metres. */

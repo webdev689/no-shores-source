@@ -1,6 +1,7 @@
 //! Every patrol zone on every continent given a run of each of four kinds (a ledge and an undercroft in its rock, a
 //! gorge and a rampart past its edge), as the other zones' briefs will one day name them: each run is walked to its
-//! door and no further, none raises another node's floor, and none stands on water.
+//! door and no further, none raises another node's floor, and none stands on water; and every building walked into in
+//! a patrol area puts no more of its boxes over a 2 m cell than one solid may, on every continent.
 
 use land::ground::WaterAt;
 use land::sculpts::Sculpts;
@@ -39,20 +40,17 @@ const BEAT_IN_WATER: &str = "a beat stands in water";
 const WING_ON_WATER: &str = "its wing stands on water";
 const STOPS_SHORT: &str = "stops short of its door";
 const PAST_ITS_DOOR: &str = "a body gets past its door";
+const CROWDED: &str = "a walk-in puts more boxes over a cell than a solid may";
 
-/// Where a body walks round the door across its face: the runs there are undecided, and only Saltmere's
-/// zones have runs of their own yet.
-const WALKS_ROUND: &str = "a body walks round the door across its face";
 /// The failures known, each run with what it fails by and why, so a new one fails the test and one mended must be
 /// taken off this list (`cargo test --release -p room --test runs_everywhere -- --nocapture` names them).
-const KNOWN: [(&str, &str, &str); 1] = [("continent-5: lion-grasslands Test Rampart", PAST_ITS_DOOR, WALKS_ROUND)];
+const KNOWN: [(&str, &str, &str); 0] = [];
 
 /// Every patrol zone of one continent given every run, and what fails: each run by name, what it fails by, and how far.
 fn fails_on(only: &str) -> Vec<(String, &'static str, String)> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let read = |path: &str| std::fs::read_to_string(root.join(path)).expect("the world's files are in the repository");
     let world = world::layout::parse(&read("content/world/layout.json")).expect("the layout parses");
-    let city = city::rmb::Blocks::from_index(&read("content/world/rmb/index.json")).expect("the RMB index reads");
     let wanted = [
         ("Test Ledge", RunKind::Ledge, RunPlace::Rock),
         ("Test Gorge", RunKind::Gorge, RunPlace::Beyond),
@@ -73,9 +71,32 @@ fn fails_on(only: &str) -> Vec<(String, &'static str, String)> {
             builders.briefs.0.insert(node.id.clone(), brief);
         }
         let mut landmass = land::landmass::generate(&continent, edits).expect("the continent generates");
-        city::settle(&mut landmass, &city).expect("its city settles");
+        city::settle(&mut landmass).expect("its city settles");
         let layouts = layout::settle::settle(&mut landmass, &builders.book, &builders.briefs);
         let ground = &landmass.surface;
+        // Each walk-in's own boxes over a 2 m cell, as layouts_laid holds continent 1's (its boxes within its
+        // footprint and half a metre).
+        for layout in layouts.iter().filter(|layout| layout.kind == land::sites::NodeKind::Patrol) {
+            for building in layout.seating.buildings.iter().filter(|building| building.open) {
+                let [west, north, east, south] = building.footprint;
+                let own: Vec<[f64; 6]> = layout
+                    .boxes
+                    .iter()
+                    .filter(|found| {
+                        found[0] >= west - 0.5
+                            && found[2] <= east + 0.5
+                            && found[1] >= north - 0.5
+                            && found[3] <= south + 0.5
+                    })
+                    .copied()
+                    .collect();
+                let crowded = city::collision::crowding(&own);
+                if crowded > city::collision::MOST_OVER_A_CELL {
+                    let name = format!("{}: {} {} at {:.0}", continent.id, layout.id, building.model, building.yaw);
+                    failed.push((name, CROWDED, format!("{crowded} boxes")));
+                }
+            }
+        }
         // No layout's floor is raised by another's sculpt, its wings and their fade too.
         for layout in &layouts {
             let own = Sculpts::from(vec![layout.sculpt.clone()]);

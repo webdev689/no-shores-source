@@ -1,10 +1,10 @@
-// The Arts' birds as the forge draws them (tools/sprite-forge/artbirds.py): Dawnflare's bird of fire and Duskraven's
-// raven, each in its four wing beats and the forge's five views, rendered as light alone and turned here into its
-// element's four stops, so they show in whatever element their caster's Art is. Until all of a bird's frames have
+// The Arts' bird as the forge draws it (tools/sprite-forge/artbirds.py): Dawnflare's bird of fire, in its four wing
+// beats and the forge's five views, rendered as light alone and turned here into its element's four stops, so it shows
+// in whatever element its caster's Art is. Until all of a bird's frames have
 // come, its spell draws its own, so a bird is never drawn in two looks at once.
 import { CLEAR, HOT, type Sprite, hashOf } from './spellPixels.ts';
 
-export type ForgedBird = 'fire' | 'raven';
+export type ForgedBird = 'fire';
 
 /** A forge picture as decoded: its texels' channels, row by row from the top. */
 export interface Texels {
@@ -71,7 +71,7 @@ const come = new Map<ForgedBird, number>();
 /** Fetches every bird's beats from the forge's published pictures through `strip`; a frame that never comes leaves
  *  its bird drawn as its spell draws it. */
 export function loadForgedBirds(strip: (path: string) => Promise<Texels | null>): void {
-  for (const bird of ['fire', 'raven'] as const)
+  for (const bird of ['fire'] as const)
     for (let view = 0; view < VIEWS; view++)
       for (let beat = 0; beat < BEATS; beat++)
         strip(birdPath(bird, view, beat))

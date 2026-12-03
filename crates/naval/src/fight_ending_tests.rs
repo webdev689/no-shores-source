@@ -1,6 +1,7 @@
 use super::*;
 use crate::captain::{CHASE_GIVE_UP_S, Temper, wary_takes};
 use crate::damage::{Hurt, SINK_SECONDS, Zone};
+use crate::ranks::Commission;
 use crate::ranks::{GREY_TITHE, Rank};
 use crate::rigging::masts_of;
 use crate::shots::ShotEvent;

@@ -1,9 +1,10 @@
 import type { FightLay } from '../rules/fightRules.ts';
 import { type AimView, aimViewOf } from '../ships/aimView.ts';
-import type { FleetLay, FleetLook } from '../rules/fleetRules.ts';
+import type { FleetLook } from '../rules/fleetRules.ts';
 import type { LandView } from '../rules/landRules.ts';
 import type { Mark, Splash } from '../ships/effects.ts';
 import { type FeelShip, FightFeel } from '../ships/fightFeel.ts';
+import { barrelMarks } from '../ships/fireBarrels.ts';
 import { factionSide } from '../ships/dress.ts';
 import { HULL_LINES } from '../ships/hullLines.ts';
 import { hullOfCaptain, hullSails, hullWaterline, plateOverM, SLOOP_HULL } from '../ships/hulls.ts';
@@ -14,8 +15,8 @@ import type { ShipCamera, ShipPlace } from '../ships/shipView.ts';
 import type { HullMask } from '../water/hullMask.ts';
 import type { FleetInput, FleetVessel } from './fleetLink.ts';
 import type { FleetSloop } from './fleetPlay.ts';
-import { AimCamera } from './aimCamera.ts';
-import { aimOf, easedAimOf, type MarkDrawer, SHIP_RUNG } from './naval.ts';
+import { AimCamera, type AimShip } from './aimCamera.ts';
+import { aimOf, type AimScene, easedAimOf, type MarkDrawer, SHIP_RUNG } from './naval.ts';
 import type { Orbit } from './orbit.ts';
 import { sailsAt } from './sailing.ts';
 
@@ -24,14 +25,6 @@ const OTHER_SHADE = 0.85;
 /** A ball is drawn this many times its size, to be seen. */
 const BALL_DRAWN = 2;
 const BALL = [0.12, 0.12, 0.12] as const;
-
-/** A lay as the aim draws it. */
-function aimLay(lay: FleetLay | null): FightLay | null {
-  if (!lay) return null;
-  const ends = lay.ends.map((end) => end && { ...end });
-  const { side, launches, elevation, reach, radius, spread, onTarget } = lay;
-  return { side, launches, elevation, reach, ends, radius, spread, on_target: onTarget };
-}
 
 /** Where a ship the room shows is drawn in the window, its height scaled as the land is drawn. */
 function placeOf(vessel: FleetVessel, view: LandView, shown: number): ShipPlace {
@@ -49,7 +42,7 @@ export class FleetScene {
   private readonly feel = new FightFeel(7);
   /** The wind's bearing the sails were last stepped in. */
   private windBearing = 0;
-  private lay: FleetLay | null = null;
+  private lay: FightLay | null = null;
   /** Each other ship's rig by its number, for the hull it sails. */
   private readonly rigs = new Map<number, { readonly hull: number; readonly rig: SailRig }>();
   /** What draws its lay's aim over the water, where the marks' device can, and the eye it is laid from. */
@@ -75,12 +68,21 @@ export class FleetScene {
     return this.aimed;
   }
 
-  /** The camera `seconds` on: eased to its battery while `aiming` and its guns can speak, and home again; the look it
-   *  lays is kept for the next step (`look`). */
-  aimCamera(orbit: Orbit, view: LandView, shown: number, aiming: boolean, seconds: number): Orbit {
-    const speaks = aiming && this.play.session.own()?.state === 'afloat';
-    const how = { shown, aiming: speaks, hull: SLOOP_HULL };
-    const aimed = easedAimOf(this.aimEye, orbit, this.play, view, how, this.lay, seconds);
+  /** The camera `seconds` on: eased to the battery the look bears on while `aiming` and its guns can speak, and home
+   *  again; the look it lays while aiming is kept for the next step (`look`). */
+  aimCamera(orbit: Orbit, view: LandView, scene: AimScene, seconds: number): Orbit {
+    const speaks = scene.aiming && this.play.session.own()?.state === 'afloat';
+    const { shown, canvas } = scene;
+    const how = { shown, aiming: scene.aiming || scene.fired, speaks, hull: SLOOP_HULL, canvas };
+    const others = this.play
+      .others()
+      .filter((vessel) => vessel.state !== 'sunk')
+      .map((vessel): AimShip => {
+        const [x = 0, y = 0, heading = 0] = vessel.ship;
+        const [heave = 0, pitch = 0, roll = 0] = vessel.pose;
+        return { x, y, heading, heave, pitch, roll, hull: this.hullOf(vessel) };
+      });
+    const aimed = easedAimOf(this.aimEye, orbit, this.play, view, how, this.lay, others, seconds);
     this.aimed = aimed.look;
     return aimed.orbit;
   }
@@ -109,7 +111,8 @@ export class FleetScene {
     const ships = new Map<number, FeelShip>();
     for (const vessel of own ? [own, ...this.play.others()] : this.play.others()) {
       const hull = vessel === own ? SLOOP_HULL : this.hullOf(vessel);
-      const fight = { ...vessel, sail: vessel.hurts.sail, max_sail: vessel.hurts.maxSail };
+      const guns = { ...vessel.guns, barrels: vessel.barrels };
+      const fight = { ...vessel, guns, sail: vessel.hurts.sail, max_sail: vessel.hurts.maxSail };
       const rig = vessel === own ? null : (this.rigs.get(vessel.id)?.rig ?? null);
       const side = vessel.captain ? factionSide(vessel.faction) : ('player' as const);
       ships.set(vessel.id, { vessel: fight, rig, hull, side });
@@ -184,6 +187,7 @@ export class FleetScene {
     );
     for (const [x, y, z, radius] of this.play.balls(now))
       marks.push({ x: x - view.leftM, y: y - view.topM, z: z * shown, radius: radius * BALL_DRAWN, colour: BALL });
+    marks.push(...barrelMarks(this.play.session.barrels(), view, shown, now, null));
     this.marks.drawInto(pass, marks, camera);
   }
 
@@ -199,8 +203,8 @@ export class FleetScene {
     now: number,
   ): void {
     const own = this.play.session.own();
-    const guns = own && { left: own.guns.left, braced: own.braced };
-    const aim = own && guns && aimOf(aimLay(this.lay), { state: own.state, guns }, view, shown);
+    const guns = own && { left: own.guns.left, braced: own.braced, barrels: own.barrels };
+    const aim = own && guns && aimOf(this.lay, { state: own.state, guns }, view, shown);
     if (aim) this.aimView?.drawOver(encoder, target, depth, aim, camera, now);
   }
 
