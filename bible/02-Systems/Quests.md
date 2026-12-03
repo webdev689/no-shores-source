@@ -136,6 +136,7 @@ as that task, its counts at nothing. A goal has its tracker words (`text`), a `c
 | `sea` | A hostile ship beaten at sea: sunk, struck or its deck taken | `side` (`tithe`, the Grey Tithe's), `how` (`sink`, `strike` or `board`) |
 | `land` | Landing on a sea island | `island` (`cove` or `isle`) |
 | `scavenge` | A wreck searched on a sea island | |
+| `dead_searched` | A body searched in a block of Explore's forest, a questline's marked body among them ([[Explore's Forest]]) | |
 | `enter` | Arriving in a node | `node` |
 | `escort` | A figure met at a place riding a horse at a gallop to another while the player rides with it; it waits while they lag, while they are off their horse and while an ambush stands | `node`, `from`, `to` (places), `who` (a speaker of the cast), `horse` (the coat its horse wears), `near` (metres; 30 on both roads), `ambush` (`[type, rank]`s stood halfway), `shout` (its bark as they come), `greet` (said as its figure first rides), `mount` (said as it waits for the player to get on their horse) |
 | `tail` | Following a figure from place to place at a distance: never nearer than `far`, never past `near`; nearer, it notices and walks back to start again | `node`, `from`, `to`, `who` or `foe` (a roster type's look), `far`, `near`, `noticed` (its line), `greet` (said as its figure first walks) |

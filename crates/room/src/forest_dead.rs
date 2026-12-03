@@ -1,12 +1,7 @@
-//! What stands in a block of a hub town's forest, drawn from the block's own seed so every copy of it agrees: the Grey
-//! Tithe's bands, and its dead. A village is patrolled, a band of 2 to 4 walking from each post among its spots, from
-//! depth 6 one band in three led by an Elite and from depth 11 every band, as a passage's band walks where its spots
-//! give it a beat; a gorge, a ridge, a climb or
-//! a cave holds a light band of 2, one block in two; a stand and a glade hold none. Their levels are the hub's island's
-//! raised by the depth as a passage's are. A village holds 3 to 5 dead, any other block 0 to 2, each at a spot: one
-//! posed where it fell, one beside a note to read, or one to search, about a third each. A body is searched once a week
-//! by each character, a note begins a questline one time in five, and the questline's marked body and cache stand in
-//! their blocks for that character alone (`gear::forest_week`), searched and opened as any find (`find_holds.rs`).
+//! What stands in a block of a hub town's forest: the Grey Tithe's bands and its dead, drawn from the block's own seed
+//! so every copy of its room agrees (the bible's Explore's Forest). What a character has searched and their questline
+//! are kept on the character (`gear::forest_week`), so they hold in whichever copy; a body to search, the marked body
+//! and the cache are the room's finds, searched and opened as any (`find_holds.rs`).
 
 use crate::asks::{OUT_OF_REACH, answer_code};
 use crate::finds::{Chest, Finds, Holder, Standing};

@@ -475,7 +475,7 @@ export class PassageGame {
 
   readonly map = (): LandSheet | null => this.stood.map();
 
-  /** The card, the way's overlay, in a zone an onward mouth's sign and the haul, and in a forest's block a note read. */
+  /** The card, the way's overlay, a zone's onward mouth's sign and the haul, and a forest block's note read. */
   readonly layer = (ui: Interface): Node | null => {
     // The card goes with the place on foot however it is left, a shut room's way to the ship among them.
     if (this.host.flow().mode !== 'foot') this.card.keep(this.host.foot());
