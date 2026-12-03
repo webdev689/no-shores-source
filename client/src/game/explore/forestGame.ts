@@ -2,7 +2,8 @@
 // its way on goes on to the next, and at its way in back to the block before, or held home to the hub town (from the
 // first block only home). The room judges every ask (crates/room `forest_room.rs`), its yes seen once the trip in the
 // gear has moved; the next room is then joined behind the veil, which shows the block's name and depth. Should the
-// way fail, the room left is joined again and takes the trip back (`onwardOrBack`).
+// way fail, the room left is joined again and takes the trip back (`onwardOrBack`). A block's dead lie in it, a note
+// read beside one, and a questline under way tracked (`forestDead.ts`).
 import { Foot } from '../foot.ts';
 import { rulesOf } from '../footRoom.ts';
 import type { FootContext, Uses } from '../footPlace.ts';
@@ -16,6 +17,9 @@ import type { TrekState } from '../../network/forestMessages.ts';
 import type { Snapshot } from '../../network/roomConnection.ts';
 import { RoomThread } from '../../network/roomThread.ts';
 import type { IsleShown } from '../../islands/islePlan.ts';
+import type { Node } from '../../ui/node.ts';
+import type { Interface } from '../../ui/ui.ts';
+import type { Quest } from '../tasks.ts';
 import { answerText } from '../../player/gear.ts';
 import { type ForestDoors, type ForestTract, startForestDoors } from '../../rules/forestRules.ts';
 import { AWAITING, gearOf } from '../passages/passageAsks.ts';
@@ -28,6 +32,7 @@ import {
   opener,
   solidBlocks,
 } from '../passages/passageEnter.ts';
+import { type DeadBlock, ForestDeadShown } from './forestDead.ts';
 import { tractIsle } from './forestIsle.ts';
 import {
   atRide,
@@ -107,8 +112,15 @@ async function enterBlock(context: FootContext, block: InBlock, minute: number):
   );
 }
 
+/** A block as its dead are shown in it. */
+const deadBlock = (block: InBlock): DeadBlock => ({
+  ...{ tract: block.tract, depth: block.depth },
+  ...{ hub: block.hub.id, week: block.week },
+});
+
 export class ForestGame {
   private readonly host: ForestHost;
+  private readonly dead: ForestDeadShown;
   private doors: ForestDoors | null = null;
   private block: InBlock | null = null;
   /** The names of the blocks laid, by hub town, week and depth, so a way back is named without laying it again. */
@@ -132,6 +144,7 @@ export class ForestGame {
 
   constructor(host: ForestHost) {
     this.host = host;
+    this.dead = new ForestDeadShown((id) => host.context.forge.forget(id));
     // The doors are the room module's own; with none (a build without the forest) nothing of it is offered.
     void host.module.then((module) => {
       try {
@@ -152,7 +165,8 @@ export class ForestGame {
     const foot = this.host.foot();
     if (!foot || !this.doors) return null;
     const block = this.inBlock();
-    if (block) return (x, y, ask) => this.wayUse(foot, block, [x, y], ask);
+    if (block)
+      return (x, y, ask) => this.wayUse(foot, block, [x, y], ask) ?? this.dead.use(deadBlock(block), x, y, ask);
     const ride = foot.node.forest;
     if (!ride || foot.dungeon) return null;
     const end = [ride[0], ride[1]] as const;
@@ -188,6 +202,29 @@ export class ForestGame {
       if (going) this.take(pressed.foot, pressed.block, going, pressed.ask);
     }
     this.heard(foot);
+    const block = this.inBlock();
+    if (!foot || !block) return this.dead.leave();
+    const { x, y } = this.host.context.walker.player.body;
+    const groundAt = (atX: number, atY: number) => this.host.context.movement.standing(atX, atY).z;
+    this.dead.frame(foot.folk, deadBlock(block), gearOf(foot)?.forestQuest, [x, y], groundAt);
+  }
+
+  /** The note read in the block stood in, in its panel. */
+  layer(ui: Interface): Node | null {
+    const block = this.inBlock();
+    return block && this.dead.layer(ui, deadBlock(block));
+  }
+
+  /** The questline under way, while in a block of its forest's week. */
+  tracker(): Quest | null {
+    const block = this.inBlock();
+    return block && this.dead.tracker(deadBlock(block), gearOf(this.host.foot())?.forestQuest);
+  }
+
+  /** Where the compass points in a block: the questline's marked body or cache, where its step stands there. */
+  waypoint(): readonly [number, number] | null {
+    const block = this.inBlock();
+    return block && this.dead.waypoint(deadBlock(block), gearOf(this.host.foot())?.forestQuest);
   }
 
   private heard(foot: Foot | null): void {

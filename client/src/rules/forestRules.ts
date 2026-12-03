@@ -18,10 +18,22 @@ export interface ForestBare {
   readonly reach: number;
 }
 
+/** One of a block's dead (crates/room `forest_dead.rs`): where it lies and the way it faces, what it is (posed where
+ *  it fell, beside a note to read, or to search), its note's place among the notes (a note's alone) and the number
+ *  its look is drawn from. */
+export interface ForestDead {
+  readonly at: Point2;
+  readonly facing: number;
+  readonly kind: 'posed' | 'note' | 'search';
+  readonly note: number;
+  readonly look: number;
+}
+
 /** A tract laid whole: its stop on the trip (how deep, its kind, the name it is shown by), the forest's climate, the
  *  middle of the region round its hub in the world (whose sky lights it), every module set in it, the blocks they
  *  stand as, where nothing grows (under a cave's roof), the square its ground is laid in, its trail and how far either
- *  side of it is kept clear, and where a body arrives and faces, its way in and its way on. */
+ *  side of it is kept clear, where a body arrives and faces, its way in and its way on, its dead, and where its
+ *  questline's marked body lies and its cache stands. */
 export interface ForestTract {
   readonly stop: { readonly depth: number; readonly kind: string; readonly name: string };
   readonly climate: string;
@@ -38,9 +50,11 @@ export interface ForestTract {
     readonly wayIn: ForestDoor;
     readonly wayOn: ForestDoor;
   };
+  readonly dead: readonly ForestDead[];
+  readonly marks: { readonly body: Point2; readonly cache: Point2 };
 }
 
-const { fail, objectOf, finite, text, numbers, point, list, parsed, placement, block, ring } =
+const { fail, objectOf, finite, whole, text, numbers, point, list, oneOf, parsed, placement, block, ring } =
   answerChecks("the forest's");
 
 /** A bearing in radians, clockwise from north: one past a whole turn either way was sent in degrees. */
@@ -52,6 +66,17 @@ const bearing = (value: unknown, what: string): number => {
 const bareOf = (value: unknown): ForestBare => {
   const [x = NaN, y = NaN, reach = NaN] = numbers(value, 3, 'a bare ground');
   return reach > 0 ? { at: [x, y], reach } : fail(`a bare ground's reach ${reach} bares nothing`);
+};
+
+const DEAD_KINDS: readonly ForestDead['kind'][] = ['posed', 'note', 'search'];
+
+const deadOf = (value: unknown): ForestDead => {
+  const raw = objectOf(value, 'a body');
+  return {
+    ...{ at: point(raw.at, "a body's place"), facing: bearing(raw.facing, "a body's facing") },
+    ...{ kind: oneOf(raw.kind, DEAD_KINDS, "a body's kind"), note: whole(raw.note, "a body's note") },
+    look: whole(raw.look, "a body's look"),
+  };
 };
 
 const doorOf = (value: unknown, what: string): ForestDoor => {
@@ -66,6 +91,7 @@ export function readForestTract(answer: string): ForestTract | null {
   const stop = objectOf(raw.stop, "tract's stop");
   const ground = objectOf(raw.ground, "tract's ground");
   const sites = objectOf(raw.sites, "tract's sites");
+  const marks = objectOf(raw.marks, "tract's marks");
   const depth = finite(stop.depth, "stop's depth");
   if (!Number.isInteger(depth) || depth < 1) fail(`stop's depth ${depth} is no depth of a trip`);
   const trail = list(raw.trail, 'trail', (each) => point(each, 'a turn of the trail'));
@@ -101,6 +127,8 @@ export function readForestTract(answer: string): ForestTract | null {
     trail,
     trailHalf,
     sites: { arrive, facing: bearing(sites.facing, "arrival's facing"), wayIn, wayOn },
+    dead: list(raw.dead, 'dead', deadOf),
+    marks: { body: point(marks.body, "the marked body's place"), cache: point(marks.cache, "the cache's place") },
   };
 }
 
