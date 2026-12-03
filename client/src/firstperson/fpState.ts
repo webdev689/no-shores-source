@@ -23,7 +23,8 @@ export interface FirstPersonState {
   readonly climb?: Climb | null;
   /** How far the view looks down, radians, negative up: the fists on a wall stay on it as the view tilts. */
   readonly pitch?: number;
-  /** The view's vertical field, radians: the lens the fists on a wall are pinned to it through. */
+  /** The view's vertical field, radians: the lens the fists on a wall are pinned to it through, and a life skill's tool
+   *  moved onto its work. */
   readonly fov?: number;
   readonly element?: string;
   /** The element a cast's light is recoloured to: its Art's. */

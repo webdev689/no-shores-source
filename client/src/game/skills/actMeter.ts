@@ -1,67 +1,67 @@
-// A life skill's act drawn round the crosshair, as the HUD's own pieces are (no HTML): the chop's ring closing on the
-// brass band about its notch, lit while a chop would cut clean; the vein's five points where they stand on the view,
-// the glinting one in brass; the reap's ring filling as Use is held, gone to blood once bruised. Under it the act's
-// progress as a bar, its verb, and its cue: Clean after a clean blow, Bruised once the reap is.
+// A life skill's act drawn round the crosshair, as the HUD's own pieces are (no HTML). The tools work on the world
+// itself, so the marks only say what the hands are doing: a ring about the crosshair, faint while the look is on the
+// work and lit in brass while a blow now would land in the cut or the crack; a flash as each blow lands, brass in it,
+// pale elsewhere on the work and dim at the air; the count as pips under it, a reap's gone to blood once bruised; and
+// one line of hint under them, gone once it has stood a while.
 import { paintBox } from '../../combat/barDraw.ts';
 import { FILLS, TONES } from '../../plus/tones.ts';
 import type { Drawing, Node } from '../../ui/node.ts';
-import type { ShownAct } from './skillAct.ts';
+import { FLASH_S, type ShownAct } from './skillAct.ts';
 
 /** The meter's id where it stands, over the crosshair. */
 export const ACT_METER_ID = 'hud:act';
-/** The verb each act is named by under the crosshair. */
-export const ACT_VERBS = { chop: 'Chop', glint: 'Strike', reap: 'Reap' } as const;
-/** The notch's radius, the reap's ring's, and how many dots draw a whole ring, each this size; CSS pixels. */
-const NOTCH = 20;
-const REAP_RADIUS = 26;
+/** The aim's ring's radius, and how many dots draw a whole ring, each this size; CSS pixels. */
+const RING = 12;
 const DOTS = 32;
 const DOT = 3;
-/** The glinting point's mark, and every other point's. */
-const GLINT_MARK = 10;
-const POINT_MARK = 4;
-/** The progress bar: how far below the crosshair its top stands, its width and its height. */
-const BAR_BELOW = 70;
-const BAR_WIDTH = 72;
-const BAR_HEIGHT = 6;
-/** Half the meter's width and height: room for the ring at its largest, the points, the bar and the words. */
+/** A flash's ring grows from this share of the aim's ring to this one as it fades. */
+const FLASH_FROM = 0.4;
+const FLASH_TO = 1.4;
+/** The pips: each this size, this far apart, their middles this far below the crosshair; CSS pixels. */
+const PIP = 6;
+const PIP_GAP = 4;
+const PIPS_BELOW = 23;
+/** Half the meter's width and height: room for the ring, the pips and the hint under them. */
 const HALF_WIDTH = 110;
-const HALF_HEIGHT = 112;
-/** The faint ring a hold fills, and a point not glinting. */
-const FAINT = 'rgba(239,232,214,0.35)';
-
-/** The view's lens, for where a point on the vein stands: its vertical field (radians) and its height, CSS pixels. */
-export interface Lens {
-  readonly fov: number;
-  readonly height: number;
-}
+const HALF_HEIGHT = 48;
+/** The ring while the look is on the work, and a flash at the air. */
+const FAINT = 'rgba(233,228,217,0.45)';
+const DIM = 'rgba(200,200,200,0.5)';
 
 type Spot = readonly [number, number];
 /** A spot rounded to whole pixels, never a negative zero. */
 const pixelSpot = (x: number, y: number): Spot => [Math.round(x) + 0, Math.round(y) + 0];
 
-/** What the meter draws, CSS pixels about the crosshair (x right, y down). */
-export type ActShape =
-  | { readonly kind: 'chop'; readonly ring: number; readonly band: number; readonly lit: boolean; readonly bar: number }
-  | { readonly kind: 'glint'; readonly points: readonly Spot[]; readonly glint: Spot | null; readonly bar: number }
-  | { readonly kind: 'reap'; readonly progress: number; readonly bruised: boolean };
-
-/** Where a bearing off the crosshair (degrees right and up) stands on the view, through `lens`. */
-export function onView(yaw: number, pitch: number, lens: Lens): Spot {
-  const focal = lens.height / 2 / Math.tan(lens.fov / 2);
-  const along = (degrees: number) => Math.tan((Math.max(-80, Math.min(80, degrees)) * Math.PI) / 180) * focal;
-  return pixelSpot(along(yaw), -along(pitch));
+/** What the meter draws, CSS pixels about the crosshair (x right, y down): the aim's ring, its colour and its dots'
+ *  size (none off the work, or for a reap), the pips each in its colour, and a flash's ring, how far faded. */
+export interface ActShape {
+  readonly ring: { readonly colour: string; readonly dot: number } | null;
+  readonly pips: readonly { readonly at: Spot; readonly colour: string }[];
+  readonly flash: { readonly radius: number; readonly fade: number; readonly colour: string } | null;
 }
 
 /** The meter's shape for an act as it stands. */
-export function actShape(act: ShownAct, lens: Lens): ActShape {
-  if (act.kind === 'chop') {
-    return { kind: 'chop', ring: act.ring * NOTCH, band: 2 * act.band * NOTCH, lit: act.inBand, bar: act.progress };
-  }
-  if (act.kind === 'glint') {
-    const points = act.points.map((point) => onView(point.yaw, point.pitch, lens));
-    return { kind: 'glint', points, glint: points[act.glint] ?? null, bar: act.progress };
-  }
-  return { kind: 'reap', progress: act.progress, bruised: act.bruised };
+export function actShape(act: ShownAct): ActShape {
+  const ring =
+    act.kind === 'reap' || act.ring === 'off'
+      ? null
+      : act.ring === 'in'
+        ? { colour: TONES.brassHi, dot: DOT }
+        : { colour: FAINT, dot: DOT - 1 };
+  const litColour = act.kind === 'reap' && act.bruised ? FILLS.red : TONES.brass;
+  const width = act.pips * PIP + (act.pips - 1) * PIP_GAP;
+  const pips = Array.from({ length: act.pips }, (_unused, pip) => ({
+    at: pixelSpot(-width / 2 + PIP / 2 + pip * (PIP + PIP_GAP), PIPS_BELOW),
+    colour: pip < act.lit ? litColour : TONES.groundTrack,
+  }));
+  const share = act.flash ? Math.max(0, Math.min(1, act.flash.age / FLASH_S)) : 1;
+  const flashColour = { clean: TONES.brassHi, plain: TONES.ink, miss: DIM };
+  const flash = act.flash && {
+    radius: RING * (FLASH_FROM + (FLASH_TO - FLASH_FROM) * share),
+    fade: 1 - share,
+    colour: flashColour[act.flash.tone],
+  };
+  return { ring, pips, flash };
 }
 
 /** The dots of a ring `radius` about the middle, from its top clockwise, `share` of the way round. */
@@ -77,11 +77,10 @@ export function ringDots(radius: number, share = 1): Spot[] {
 export const actDrawing =
   (shape: ActShape): Drawing =>
   (ui, box, scale, clip, shown) => {
-    const pen = { ui, box, scale, clip, fade: shown };
     const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-    const square = ([x, y]: Spot, size: number, colour: string) =>
+    const square = ([x, y]: Spot, size: number, colour: string, fade = 1) =>
       paintBox(
-        pen,
+        { ui, box, scale, clip, fade: shown * fade },
         {
           x: middle.x + (x - size / 2) * scale,
           y: middle.y + (y - size / 2) * scale,
@@ -90,48 +89,24 @@ export const actDrawing =
         },
         colour,
       );
-    // Each dot ringed dark, so it reads over a bright sky as over a dark wood.
-    const dot = (spot: Spot, size: number, colour: string) => {
-      square(spot, size + 2, TONES.outline);
-      square(spot, size, colour);
+    // Each mark ringed dark, so it reads over a bright sky as over a dark wood.
+    const dot = (spot: Spot, size: number, colour: string, fade = 1) => {
+      square(spot, size + 2, TONES.outline, fade);
+      square(spot, size, colour, fade);
     };
-    const bar = (share: number) => {
-      const [left, top] = [middle.x - (BAR_WIDTH / 2) * scale, middle.y + BAR_BELOW * scale];
-      const [width, height] = [BAR_WIDTH * scale, BAR_HEIGHT * scale];
-      paintBox(
-        pen,
-        { x: left - scale, y: top - scale, width: width + 2 * scale, height: height + 2 * scale },
-        TONES.outline,
-      );
-      paintBox(pen, { x: left, y: top, width, height }, TONES.groundTrack);
-      paintBox(pen, { x: left, y: top, width: width * Math.max(0, Math.min(1, share)), height }, TONES.brassHi);
-    };
-    if (shape.kind === 'chop') {
-      for (const spot of ringDots(NOTCH)) dot(spot, Math.max(DOT, Math.round(shape.band)), TONES.brassLo);
-      for (const spot of ringDots(shape.ring)) dot(spot, DOT, shape.lit ? TONES.brassHi : TONES.ink);
-      return bar(shape.bar);
-    }
-    if (shape.kind === 'glint') {
-      for (const spot of shape.points) if (spot !== shape.glint) dot(spot, POINT_MARK, FAINT);
-      if (shape.glint) {
-        dot(shape.glint, GLINT_MARK, TONES.brass);
-        square(shape.glint, GLINT_MARK / 2, TONES.brassHi);
-      }
-      return bar(shape.bar);
-    }
-    for (const spot of ringDots(REAP_RADIUS)) dot(spot, DOT, FAINT);
-    for (const spot of ringDots(REAP_RADIUS, shape.progress)) dot(spot, DOT, shape.bruised ? FILLS.red : TONES.brassHi);
+    const ring = shape.ring;
+    if (ring) for (const spot of ringDots(RING)) dot(spot, ring.dot, ring.colour);
+    const flash = shape.flash;
+    if (flash) for (const spot of ringDots(flash.radius)) dot(spot, DOT, flash.colour, flash.fade);
+    for (const pip of shape.pips) dot(pip.at, PIP, pip.colour);
   };
 
-/** A word under the meter, in the HUD's ink or a cue's colour. */
-const said = (words: string, colour: string): Node => ({
-  text: { words, colour, edge: 'shadow', edgeColour: TONES.outline, wrap: false },
-});
-
-/** The act's meter over the crosshair, its verb and cue under it; none with no act. */
-export function actNode(act: ShownAct | null, lens: Lens): Node | null {
+/** The act's marks over the crosshair, its hint under them; none with no act. */
+export function actNode(act: ShownAct | null): Node | null {
   if (!act) return null;
-  const cue = act.cue && said(act.cue, act.cue === 'Clean' ? TONES.brassHi : FILLS.red);
+  const hint: Node | null = act.hint
+    ? { text: { words: act.hint, colour: TONES.ink, edge: 'shadow', edgeColour: TONES.outline, wrap: false } }
+    : null;
   return {
     id: ACT_METER_ID,
     through: true,
@@ -140,9 +115,8 @@ export function actNode(act: ShownAct | null, lens: Lens): Node | null {
     direction: 'column',
     alignX: 'center',
     alignY: 'end',
-    gap: 2,
     float: { to: 'screen', at: [0.5, 0.5], anchor: [0.5, 0.5] },
-    draw: actDrawing(actShape(act, lens)),
-    children: [said(ACT_VERBS[act.kind], TONES.ink), cue],
+    draw: actDrawing(actShape(act)),
+    children: [hint],
   };
 }

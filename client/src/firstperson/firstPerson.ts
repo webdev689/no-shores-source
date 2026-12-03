@@ -315,7 +315,8 @@ export class FirstPerson {
     const views = this.hands.views().filter((view) => !shot || holds(view.holding));
     if (this.lower < LOWERED_GONE) {
       if (drinking !== null) wanted.push(flaskWanted(this.source, worn, flaskFrame(drinking), drop));
-      else if (state.tool) wanted.push(toolWanted(this.source, state.tool, drop));
+      else if (state.tool)
+        wanted.push(toolWanted(this.source, state.tool, drop, { fov: state.fov ?? 0, aspect: this.aspect }));
       else if (state.running && !shot && (!this.plan || this.hands.bareAtRest)) {
         for (const left of [false, true])
           wanted.push(runWanted(this.source, worn, runFrameAt(state.stride, left), left, drop));

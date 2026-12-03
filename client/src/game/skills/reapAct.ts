@@ -1,59 +1,74 @@
-// Gathering's act, the sickle at a plant, after DFO's steady hand: Use held through the reap. Turning the view or
-// moving from where it began bruises it, so it is not clean; letting go before the end stops it, nothing lost.
-import type { Beat } from './swing.ts';
+// Gathering's act, the sickle at a patch, after DFO's reap: one plant a swing, the uncut one nearest where
+// the look meets the ground, by attack or with Use held; let go, it waits. Each plant goes under as it is reaped. Only
+// a step harms the patch: once the feet have moved from where they stood as it began, a foot among the uncut plants
+// bruises it. Clean when unbruised.
+import { type PatchContact, type Vec3, nearestOnGround } from './contact.ts';
+import { type Beat, Swing } from './swing.ts';
 
 export const REAP = {
-  /** How long Use is held through a reap, seconds. */
-  holdS: 2.5,
-  /** How far the view may turn, degrees either way, and the body move, metres, before the reap is bruised. */
-  turnDeg: 3,
-  moveM: 0.25,
+  /** How long the sickle takes over a plant, seconds. */
+  swingS: 0.42,
+  /** How near an uncut plant a foot bruises the patch, and how far the feet move before they count, metres. */
+  trampleM: 0.32,
+  stepM: 0.15,
+  /** How far along the ground the look meets the patch, metres. */
+  lookM: 6,
+  /** Where on a plant the sickle's hook takes it, metres up its stems. */
+  hookUpM: 0.27,
 } as const;
 
-/** Where the reaper stands and looks: the ground's metres (x east, y south) and the view's bearing and tilt,
- *  degrees. */
-export interface Reaper {
-  readonly at: readonly [number, number];
-  readonly yaw: number;
-  readonly pitch: number;
-}
-
-/** The shortest turn between two bearings, degrees. */
-const turnOf = (from: number, to: number): number => Math.abs(((((to - from) % 360) + 540) % 360) - 180);
+/** How far under the ground a reaped plant is sunk past its own height, metres. */
+export const PLANT_SUNK_M = 1;
 
 export class ReapAct {
-  /** Seconds held so far. */
-  held = 0;
+  readonly plants: number;
+  readonly swing = new Swing(REAP.swingS);
+  /** The plants reaped, by their numbers in the patch, in the order cut. */
+  readonly down: number[] = [];
   bruised = false;
-  /** Use let go before the end. */
-  letGo = false;
-  private from: Reaper | null = null;
+  /** The uncut plant the look is nearest now; -1 for none. */
+  looking = -1;
+  /** Where the last plant reaped stood. */
+  struck: Vec3 | null = null;
+  /** Where the feet stood as the act began, and whether they have stepped since. */
+  private from: Vec3 | null = null;
+  private stepped = false;
+
+  constructor(plants: number) {
+    this.plants = plants;
+  }
 
   get done(): boolean {
-    return this.held >= REAP.holdS;
+    return this.down.length >= this.plants;
   }
 
   get clean(): boolean {
     return this.done && !this.bruised;
   }
 
-  /** One frame of `seconds`, Use `held` or not, the reaper standing as `reaper` says. */
-  step(seconds: number, held: boolean, reaper: Reaper): Beat[] {
-    if (this.done || this.letGo) return [];
-    if (!held) {
-      this.letGo = true;
-      return [];
-    }
-    this.from ??= reaper;
-    const turned = Math.max(turnOf(this.from.yaw, reaper.yaw), Math.abs(reaper.pitch - this.from.pitch));
-    const moved = Math.hypot(reaper.at[0] - this.from.at[0], reaper.at[1] - this.from.at[1]);
+  /** One frame of `seconds`, attack pressed in it or Use held, the patch as the eye stands over it. */
+  step(seconds: number, press: boolean, held: boolean, contact: PatchContact): Beat[] {
+    this.swing.step(seconds);
+    if (this.done) return [];
+    const { feet, places } = contact;
+    this.from ??= feet;
+    if (Math.hypot(feet[0] - this.from[0], feet[1] - this.from[1]) >= REAP.stepM) this.stepped = true;
+    const standing = places.map((place, index) => (this.down.includes(index) ? null : place));
     const beats: Beat[] = [];
-    if (!this.bruised && (turned > REAP.turnDeg || moved > REAP.moveM)) {
+    const underfoot = (place: Vec3 | null) =>
+      !!place && Math.hypot(place[0] - feet[0], place[1] - feet[1]) < REAP.trampleM;
+    if (!this.bruised && this.stepped && standing.some(underfoot)) {
       this.bruised = true;
       beats.push('bruise');
     }
-    this.held += Math.max(0, seconds);
-    if (this.done) beats.push('done');
+    this.looking = nearestOnGround(contact.look, standing);
+    if (this.swing.busy || !(press || held) || this.looking < 0) return beats;
+    const plant = places[this.looking];
+    this.swing.begin();
+    this.down.push(this.looking);
+    this.struck = plant ?? null;
+    // The hook bites as it is swung: the plant goes under now.
+    beats.push('swing', 'land', ...(this.done ? (['done'] as const) : []));
     return beats;
   }
 }
