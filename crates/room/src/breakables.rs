@@ -55,9 +55,9 @@ impl Kind {
     }
 }
 
-/// A breakable as a dungeon's ground lays it: what it is, its box (min x, min y, max x, max y, bottom, top), its solid's
-/// number among the ground's (none for a chandelier), the prop or the collapse it is by its number among the dungeon's,
-/// the room a cracked wall shuts, and the floor a collapse crushes.
+/// A breakable as a dungeon's ground lays it: what it is, its box (min x, min y, max x, max y, bottom, top), its
+/// solid's number among the ground's (none for a chandelier), the prop or the collapse it is by its number among the
+/// dungeon's, the room a cracked wall shuts, and the floor a collapse crushes.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Breaks {
     pub kind: Kind,

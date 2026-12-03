@@ -5,6 +5,11 @@ code:
   - crates/dungeon/src/lib.rs#of_patrol
   - crates/dungeon/src/hidden.rs#hidden_walls
   - crates/room/src/breakables.rs#Breakables
+  - crates/dungeon/src/collapses.rs#bring_down
+  - crates/dungeon/src/rubble.rs#heap_rubble
+  - crates/dungeon/src/alcoves.rs#carve_alcoves
+  - crates/room/src/dungeon_collapses.rs#crush
+  - client/src/game/dungeonCollapses.ts#comingMesh
   - client/src/game/dungeonBreakables.ts#breakablesMesh
   - crates/room/src/playlist_run.rs#playlist_run
   - crates/dungeon/src/lib.rs#style_of
@@ -279,6 +284,30 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   dungeon of two rooms alone), a ring of rock round it, before the dungeon is lit, and lit by a torch of its own. Its
   walls (`hidden_walls`) stand one in each of its doorways, filling the 1.6 m between the jambs, as deep as they are
   on the corridor's side, from the floor to the doorway's frame. A hand-made dungeon hides none, holding no vault.
+- **The secret alcoves** (`alcoves.rs`; Claude's calls in [[The Vast Dungeons as Claude Builds Them]]): one in a dungeon
+  of up to three blocks, two in a longer one, each a cell carved into the rock off a room, one cell of corridor from its
+  wall, as the carved hidden vault is, lit by a torch of its own and shut by a cracked wall in its doorway as the hidden
+  vault is (`alcove_walls`). None is off the way in's room, the end, a vault, a chest's dead end, another alcove or a
+  room set apart, nor through a wall a torch, a door or a stone stands on, nor over or under a flight; one is off a cell
+  a doorway is in already where one may be, so its room keeps every place a chest stands at. Each takes its room's
+  purpose and name and holds pots, never a chest. A hand-made dungeon holds none.
+- **The rubble** (`rubble.rs`): in each block that has one, the corridor cell off the main way whose closing leaves
+  every room the walk reaches still reached but lengthens the walk to some room the most, so clearing it opens a
+  shortcut (ties to the lowest cell), is heaped with rubble, from the floor to 2.4 m under the corridor's 3.2 m ceiling.
+  None is on a flight's landing or a space's, in a warren, beside a room, a flight or open air, nor where a torch or a
+  fixture stands. The hidden vault and the alcoves are walked shut, as their walls stand, and each block's rubble is
+  weighed with the blocks' laid before it.
+- **What comes down** (`collapses.rs`): in each room that can hold one, one kind of those it can, drawn on the room's
+  lane (`collapse:<seed>:<room>`), never in the way in's room, the end, a vault, an alcove or a room set apart: a third
+  of the room's pillars, one at least, each falling toward the room's middle as near as it can and crushing the floor
+  from its foot out as far as it is tall and 0.7 m either side of its line; a chandelier, an iron ring of candles 1.4 m
+  across on a chain, its bottom 3.2 m over the floor, in a room of the crypt, halls, cells, sanctum or barrow, no cave,
+  5 cells or more each way under a ceiling 4.4 m high or more, over the free cell nearest the room's middle, coming
+  straight down on that cell; or a leaning wall of masonry (a timber scaffold in the caverns and the mines), a cell
+  long, 0.8 m deep and 3 m high, against a straight rock wall of a room 4 cells or more each way where no torch, door,
+  stone, prop, fixture or landmark stands, falling away from the wall onto the floor out from it as far as it is high. A
+  crushed floor keeps to its room's own cells, where no doorway opens, never the way in's or the portal's, and meets no
+  solid that does not smash and no other collapse.
 - **The way in** is in the first room of the way in's block that has a cell with rock beside it, at the cell nearest
   its middle, its quiet cells first: the exit door stands on that rock (never a stone), 1.4 m wide and 2.4 m high, and
   a body arrives 0.4 m past that cell's middle, about 2 m in from the door, facing into the room.
@@ -606,19 +635,30 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   hidden vault's grade ([[Gear]], "A find") and the next chapter of "What the Walls Kept" ([[Lore]]), and always one of
   the hidden vaults' unique pieces of furniture not yet found while any is left ([[Decorating]], "Where a unique piece
   is found").
-- **What smashes** (`models::smashed`; [[More Things Break, Inside and Outside the Dungeons, as in Zelda and Diablo]]):
-  its light props, benches, chairs, tables, cabinets, shelves, racks and crates no more than 2 m across and 1.6 m high,
-  but in an Elite Dungeon's seals' rooms and its end room and but a piece candles burn on, are breakables after the
-  walls. Any player's hit smashes one as it breaks a wall, and every player's gear is sent again; one searchable pays
-  its search to whoever smashed it, once, and is searchable to no one while it lies smashed, keeping its number if it
-  is drawn again (`Breakables::lies_smashed`); one smash in five turns up
-  a search's Aurem, an Ammo box, a healing drink or now and then a Minor's Vestige ([[Gear]], "A find"). They stand
-  again with the walls.
+- **What smashes** (`models::wooden`; [[More Things Break, Inside and Outside the Dungeons, as in Zelda and Diablo]]):
+  every piece of timber furniture whatever its size (`models::WOODEN`: benches, chairs, thrones, lecterns, beds, tables,
+  counters, cabinets, cupboards, wardrobes, dressers, shelves, racks, crates, troughs, ladders, beams and posts), never
+  one of stone, bone or iron, but in an Elite Dungeon's seals' rooms and its end room and but a piece candles burn on,
+  are breakables after the walls. Any player's hit smashes one as it breaks a wall, and every player's gear is sent
+  again; one searchable pays its search to whoever smashed it, once, and is searchable to no one while it lies smashed,
+  keeping its number if it is drawn again (`Breakables::lies_smashed`); one smash in five turns up a search's Aurem, an
+  Ammo box, a healing drink or now and then a Minor's Vestige ([[Gear]], "A find"). They stand again with the walls.
 - **Its pots, urns and barrels** (`dungeon_pots.rs`): two or three in a cluster in every free corner of a room
   ([[More Breakables Stand in the Dungeons]]), clear of the first place a chest may stand in it, never on a doorway's,
   the way in's, the portal's or the main way's cell nor in the way in's, the end's, a seal's or a vault's room: clay in
-  the crypts, sanctums and barrows, barrels in the mines, a mix in the rest. They break as the light props do, after
-  them on the wire.
+  the crypts, sanctums and barrows, barrels in the mines, a mix in the rest; and in each secret alcove, a cluster in the
+  corner of its back wall. They break as the wooden pieces do, after them on the wire.
+- **The alcoves' walls and the rubble** (`dungeon_ground.rs`): solids of the ground as the hidden vault's walls are, so
+  the navmesh is baked with them standing, and after the pots on the wire, so the pots' bits keep their numbers. Any
+  player's hit breaks one as it breaks a hidden wall; an alcove's stands again as the hidden vault's do, waiting while a
+  living player stands in the alcove, and the rubble while a living body stands in its cell.
+- **What comes down** (`dungeon_collapses.rs`), after the rubble on the wire: a pillar's own solid, or a leaning wall's
+  or a scaffold's box, stands in the ground while it does; a chandelier hangs clear of every body, out of a swing's and
+  an Art's reach, and a shot, a ball or a bolt brings it down, stopped where it meets the ring. Any player's hit that
+  reaches one brings it down: every foe standing on its crushed floor is killed by that player, judged as a spell's
+  blow, its spoils as any kill's, but a Miniboss, a Boss or the room's end foe, which loses a quarter of its whole
+  health; every wooden piece, pot and barrel there is smashed by them; no player is ever harmed. It stands again with
+  the walls, waiting while a living body stands in its box or on the floor it crushed.
 - **The entrances**: a patrol's room lays its six dungeons' entrances as it starts ([[Server]], "A patrol"), from
   the node's id, beside its ways and never on them
   ([[The Landing Zones' Map Is the Held Map, and No Dungeon Stands on a Road]]), apart from where bodies land and what
@@ -1061,13 +1101,29 @@ as standing none (`readDungeon`).
   its foot in pale dust, heard as the rock tumble, and lies as rubble until it stands again; one already broken as the
   dungeon is first heard lies as rubble at once. The prediction breaks them as the bits say (`setBroken`).
 - **What smashes** is not baked with the floor: each stands as its own model, built again as one smashes, its planks
-  thrown a little up and out of its box to lie flat within about a metre of its foot over 1.5 s, heard as breaking
-  wood. A pot or an urn is turned on a lathe in fired clay and shatters into clay shards, heard as stone tumbling; a
-  barrel in the climate's timber with two iron hoops (`dungeonVessels.ts`). A break's dust is see-through puffs
-  among the fight's marks, each a round pixel picture densest at its middle, fraying cell by cell to nothing
-  (`combat/breakDust.ts`); a wall's stones lie as low irregular rubble. The
-  camera keeps short of a standing wall, prop, pot, urn or barrel, and the crosshair stops on one; once smashed, both
-  pass (`seenBlocks`, `seenBreakables`, the foot's `seenCourse`).
+  thrown a little up and out of its box to lie flat within about a metre of its foot over 1.5 s, heard as breaking wood:
+  as many planks as its size holds (9 for a crate, 24 at most) in its own picture, and a low heap of splinters left in
+  its footprint, all turned by where it stood. A pot or an urn is turned on a lathe in fired clay and shatters into clay
+  shards, heard as stone tumbling; a barrel in the climate's timber with two iron hoops (`dungeonVessels.ts`). A break's
+  dust is see-through puffs among the fight's marks, each a round pixel picture densest at its middle, fraying cell by
+  cell to nothing (`combat/breakDust.ts`); a wall's stones lie as low irregular rubble. The camera keeps short of a
+  standing wall, prop, pot, urn, barrel, rubble, pillar, leaning wall or scaffold, and the crosshair stops on one; once
+  broken, both pass (`seenBlocks`, `seenBreakables`, the foot's `seenCourse`). A chandelier is never in their way.
+- **The alcoves' walls** are drawn, broken and heard as the hidden vault's are.
+- **The rubble** (`dungeonCollapses.ts`): a heap of broken stone filling its corridor's cell in five courses, each
+  standing back a little, the style's rock in the caverns and the mines and dressed blocks elsewhere, an ember-lit crack
+  across it. Cleared, its stones fall over 1.5 s and spill low toward the corridor's open ends alone, kept between its
+  walls, and lie there until it stands again.
+- **What comes down** (`dungeonCollapses.ts`, from the layout's `collapses`: what each is, its room, its box, the side
+  it falls to, its crushed floor and its pillar): a pillar stands as the layout's own, the kits laying none there, then
+  topples about its foot's edge over 0.8 s, easing in, bounces a few degrees as it lands and lies broken into two or
+  three drums along its crushed floor; a chandelier, an iron ring of eight candles on a chain, lit as a light of its
+  own, drops in 0.45 s, its candles out as it falls, and lies with its band buckled and its candles strewn; a leaning
+  wall or a scaffold tips out from its foot and breaks into blocks or timbers at the angle that keeps them on its
+  crushed floor, each falling, turning and settling there. Each raises dust as it lands (a scaffold's timber dust, the
+  rest stone's) and shakes the view a little (0.35 over 0.3 s) for an eye within 12 m on its storey; what lies stays
+  drawn, with no solid, until it stands again, and one down as the dungeon is first heard lies at once. Each is heard as
+  the rock tumble.
 - **The props** (`layout.props`): each forged prop laid by `layModel` as the city lays one, lit by the torches; the
   `boxes` past the jambs and pillars are their solids, which the camera keeps short of and nothing draws.
 - **Its pictures**, every one painted by the procedural textures: each look's sets (records 0 to 4, each turned by

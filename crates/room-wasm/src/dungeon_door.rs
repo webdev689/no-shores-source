@@ -166,9 +166,7 @@ pub fn dungeon_json(text: &[u8]) -> String {
 /// east, 1 south, 2 west, 3 north; a bearing is radians clockwise from north. A box is (min x, min y, max x, max y,
 /// bottom, top): the jambs, the pillars, the props', the fixtures', the landmarks' and a pit's solids, a balustrade and
 /// a great space's ledge alike. A space is its kind (0 Chasm, 1 Descent, 2 Shaft), block, landings' cells, floor room
-/// and ledges in order; a fall zone (min x, min y, max x, max y) lies over each. A collapse is its kind as a breakable
-/// (5 a pillar, 6 a chandelier, 7 masonry, 8 a scaffold), its room, the box a hit strikes, the side it falls to (none
-/// for straight down), the floor it crushes up to its room's ceiling, and the pillar it is.
+/// and ledges in order; a fall zone (min x, min y, max x, max y) lies over each.
 pub(crate) fn layout_json(laid: &Dungeon, name: &str) -> Value {
     let style = laid.style;
     let cells: Vec<i32> = laid

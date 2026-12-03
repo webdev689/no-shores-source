@@ -211,9 +211,9 @@ impl Dungeon {
         falling
     }
 
-    /// A chandelier where a room holds one: in a room of a style that hangs them, no cave, RING_ROOM_CELLS cells or more
-    /// each way under a ceiling RING_CEILING_M high or more, over the cell nearest the room's middle that no pillar
-    /// touches, no landmark stands on and no open air rises over, whose floor it may crush, straight down.
+    /// A chandelier where a room holds one: in a room of a style that hangs them, no cave, RING_ROOM_CELLS cells or
+    /// more each way under a ceiling RING_CEILING_M high or more, over the cell nearest the room's middle that no
+    /// pillar touches, no landmark stands on and no open air rises over, whose floor it may crush, straight down.
     fn chandelier(&self, room: usize, laid: &[Collapse]) -> Option<Collapse> {
         let found = &self.rooms[room];
         let hangs = matches!(self.looks[found.look].key, "crypt" | "halls" | "sanctum" | "cells" | "barrow");

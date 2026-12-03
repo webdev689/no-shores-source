@@ -5,6 +5,7 @@
 import type { MeshBuilder } from '../models/model.ts';
 import type { Climate } from '../textures/climate.ts';
 import { besideCell, type Rect } from './dungeonCells.ts';
+import { fallingPillars } from './dungeonCollapses.ts';
 import { joinedOn } from './dungeonJoins.ts';
 import { type KitPlacement, kitsOf } from './dungeonKits.ts';
 import { placedLandmarks } from './dungeonLandmarks.ts';
@@ -63,6 +64,7 @@ export type PropPlans = readonly Rect[] | ((plane: StoreyPlane) => readonly Rect
  *  they stand in place of. */
 export function planeKits(layout: DungeonLayout, packs: ReadonlyMap<StyleKey, ModulePack>, props: PropPlans) {
   const joined = joinedOn(layout);
+  const fallen = fallingPillars(layout);
   return storeyPlanes(layout).map((plane) => {
     const { opened, landings } = joined(plane.storey);
     const busy = plane.layout.cells.flatMap((kind, cell) =>
@@ -70,7 +72,8 @@ export function planeKits(layout: DungeonLayout, packs: ReadonlyMap<StyleKey, Mo
     );
     const plans = typeof props === 'function' ? props(plane) : props;
     const read = kitPlane(plane.layout, landings);
-    return { plane, read, ...kitsOf(read, packs, plans, { exit: plane.exit, portal: plane.portal, busy }) };
+    const falling = new Set(plane.pillars.flatMap((pillar, own) => (fallen.has(pillar) ? [own] : [])));
+    return { plane, read, ...kitsOf(read, packs, plans, { exit: plane.exit, portal: plane.portal, busy, falling }) };
   });
 }
 

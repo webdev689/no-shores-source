@@ -134,6 +134,8 @@ function planeOfStorey(layout: DungeonLayout, storey: number): StoreyPlane {
     }),
     boxes: [...jambs, ...solids],
     landmarks: layout.landmarks.filter((_landmark, index) => (landmarkAt[index] ?? 0) === storey),
+    // What comes down is drawn and lit from the whole dungeon's, numbered by its pillars, not a storey's.
+    collapses: [],
     ...(encounters ? { encounters } : {}),
   };
   return { storey, floor, layout: local, torches, pillars, props, exit, portal };

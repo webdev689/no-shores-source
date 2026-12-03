@@ -7,6 +7,7 @@ import { digOf } from './dungeonDig.ts';
 import { fixtureFlames } from './dungeonFixtures.ts';
 import { type DungeonLayout, openAt, SIDE_STEPS, storeysOf, type StyleKey } from './dungeonLayout.ts';
 import { torchFlame } from './dungeonMesh.ts';
+import { FALLS, ringLight } from './dungeonCollapses.ts';
 import { reachOf, type Spaces, spacesOf, STOREY_BITS } from './dungeonSpaces.ts';
 
 type Colour = readonly [number, number, number];
@@ -41,10 +42,11 @@ export const LIGHT_KINDS = {
   water: { colour: [0.22, 0.55, 0.6], reach: 5, flicker: 0, breath: 0.25, gleams: false },
   rune: { colour: [0.85, 0.4, 1.4], reach: 6, flicker: 0, breath: 1 },
   hum: { colour: [0.13, 0.42, 1.25], reach: 4, flicker: 0, breath: 1 },
+  chandelier: { colour: [1.25, 1.0, 0.68], reach: 7, flicker: 0.7 },
 } as const satisfies Record<string, Burning>;
 
-/** A cold torch: no light and no reach. */
-const COLD: Burning = { colour: [0, 0, 0], reach: 0, flicker: 0 };
+/** A cold torch, or a chandelier come down: no light and no reach. */
+export const COLD: Burning = { colour: [0, 0, 0], reach: 0, flicker: 0 };
 
 /** The fixtures' kinds by their number in the layout. */
 export const FIXTURE_KINDS: readonly Burning[] = [
@@ -157,18 +159,20 @@ export interface FlameAt {
 }
 
 /** A light where it burns, its number among the dungeon's (no two flicker in step), how it burns, the flames it burns
- *  from, drawn as fires seeded by its number, so they flicker with it, and the spaces it reaches (`dungeonSpaces.ts`;
- *  everywhere unless named). */
+ *  from, drawn as fires seeded by its number, so they flicker with it, the spaces it reaches (`dungeonSpaces.ts`;
+ *  everywhere unless named), and for a chandelier's the collapse it is, whose fall puts it out. */
 export interface Light {
   readonly at: Point;
   readonly number: number;
   readonly burning: Burning;
   readonly flames?: readonly FlameAt[];
   readonly space?: number;
+  readonly collapse?: number;
 }
 
-/** Every light a dungeon burns but the portal's: its torches, its fixtures, its landmarks' glows and a mission's dig's
- *  lights, numbered in that order, a torch and a fixture with the flames it burns from. */
+/** Every light a dungeon burns but the portal's: its torches, its fixtures, its landmarks' glows, a mission's dig's
+ *  lights and its chandeliers', numbered in that order, a torch, a fixture and a chandelier with the flames it burns
+ *  from. */
 export function burningOf(layout: DungeonLayout): Light[] {
   const torch = { ...LIGHT_KINDS.torch, reach: layout.torchReach };
   // A cold room's torches light nothing and burn no flame, keeping their numbers so every other light keeps its own.
@@ -183,7 +187,7 @@ export function burningOf(layout: DungeonLayout): Light[] {
       return { at: [x, y, z], number: first + index, burning, ...space([x, y, z], burning) };
     };
   const fixture = placed(FIXTURE_KINDS, layout.torches.length);
-  return [
+  const lit = [
     ...layout.torches.map((each, number): Light => {
       const out = coldTorch(layout, cold, each);
       const burning = out ? COLD : torch;
@@ -199,6 +203,23 @@ export function burningOf(layout: DungeonLayout): Light[] {
     ...layout.glows.map(placed(GLOW_KINDS, layout.torches.length + layout.fixtures.length)),
     ...digLights(layout, layout.torches.length + layout.fixtures.length + layout.glows.length, space),
   ];
+  // A chandelier's light, at its ring's middle, with a flame on each candle: lit as it hangs (`DungeonView`).
+  const rings = (layout.collapses ?? []).flatMap((collapse, number) =>
+    collapse.kind === FALLS.chandelier ? [{ ...ringLight(collapse), collapse: number }] : [],
+  );
+  const burning = LIGHT_KINDS.chandelier;
+  return [
+    ...lit,
+    ...rings.map((ring, index) => ({ ...ring, number: lit.length + index, burning, ...space(ring.at, burning) })),
+  ];
+}
+
+/** The lights as they burn with the chandeliers `down` (by their numbers among the collapses) come down: those out,
+ *  lighting nothing and burning no flame, each keeping its number. */
+export function quenched(lit: readonly Light[], down: ReadonlySet<number>): Light[] {
+  return lit.map((light) =>
+    light.collapse !== undefined && down.has(light.collapse) ? { ...light, burning: COLD, flames: [] } : light,
+  );
 }
 
 /** A story mission's dig's own lights (`dungeonDig.ts`), numbered from `first`: its lanterns, then the cold lights

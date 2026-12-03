@@ -17,7 +17,8 @@ import { dungeonBook, type SmallBook } from './dungeonBook.ts';
 import { propPlans } from './dungeonCells.ts';
 import { CLUSTER_COUNT, LightClusters, MOST_LISTED } from './dungeonClusters.ts';
 import { type Cache, chestMesh, chestsMesh, foundChest } from './dungeonChest.ts';
-import { type BreakableShown, breakablesKey, breakablesMesh } from './dungeonBreakables.ts';
+import { BREAKABLE, type BreakableShown, breakablesKey, breakablesMesh } from './dungeonBreakables.ts';
+import { fallingPillars } from './dungeonCollapses.ts';
 import type { ChestDrawn } from './finds.ts';
 import { type DungeonLayout, SIDE_STEPS, STOREY_M, storeysOf, storeyUnder, type StyleKey } from './dungeonLayout.ts';
 import { reachOf, seenFrom, type Spaces, spaceAt, spacesOf } from './dungeonSpaces.ts';
@@ -32,6 +33,7 @@ import {
   lightAt,
   moodOf,
   NearestLights,
+  quenched,
 } from './dungeonLight.ts';
 import { dungeonMesh } from './dungeonMesh.ts';
 import type { StoreyPlane } from './dungeonStoreyPlanes.ts';
@@ -69,8 +71,11 @@ type Buffers = { vertices: GPUBuffer; indices: GPUBuffer; count: number };
 /** What one dungeon draws with, made when it is set. */
 type Drawn = {
   readonly layout: DungeonLayout;
-  /** The torches and the fixtures, each as it burns. */
-  readonly burning: readonly Light[];
+  /** The torches, the fixtures and the rest, each as it burns now, and as each burns before anything comes down. */
+  burning: readonly Light[];
+  readonly lit: readonly Light[];
+  /** The chandeliers come down, by their numbers among the collapses, as last drawn. */
+  ringsDown: string;
   /** The open portal's light, half way up its face and a little out from it. */
   readonly portalLight: Light;
   /** A passage zone's pieces' lights as they burn now, numbered after the portal's. */
@@ -199,8 +204,14 @@ export class DungeonView {
     const [timberArchive, timberRecord] = MATERIALS[climate.climate].timber;
     const wood = [timberArchive, timberRecord] as const;
     const forged = layout.props.map(([id]) => propModel(props, id));
-    // What smashes is drawn as it stands each frame (`setBreakables`), not baked with the rest.
-    const smashing = new Set((layout.breakables ?? []).flatMap(([, , prop]) => (prop === undefined ? [] : [prop])));
+    // What smashes is drawn as it stands each frame (`setBreakables`), not baked with the rest, and so is a pillar
+    // that comes down.
+    const smashing = new Set(
+      (layout.breakables ?? []).flatMap(([kind, , prop]) =>
+        kind !== BREAKABLE.wood || prop === undefined ? [] : [prop],
+      ),
+    );
+    const falling = fallingPillars(layout);
     // Each storey is furnished from its own floor, with its own props, fixtures and seals.
     const forgedOn = (plane: StoreyPlane) => plane.props.map((index) => forged[index] ?? null);
     const dressing = dressingOf(layout, packs, climate.climate, (plane) => propPlans(plane.layout, forgedOn(plane)));
@@ -222,7 +233,7 @@ export class DungeonView {
         if (digHere) layDig(mesh, plane, digHere, { timber: wood }, props);
         layEncounters(mesh, plane.layout);
       },
-      dressing,
+      { ...dressing, pillars: new Set([...dressing.pillars, ...falling]) },
     );
     const laid = meshBuilder();
     pieces?.(laid);
@@ -299,6 +310,8 @@ export class DungeonView {
     this.drawn = {
       layout,
       burning,
+      lit: burning,
+      ringsDown: '',
       portalLight,
       pieceLights: [],
       dressed: dressing.flames,
@@ -380,6 +393,18 @@ export class DungeonView {
     const key = breakablesKey(shown);
     if (key === drawn.breaksShown) return;
     drawn.breaksShown = key;
+    // A chandelier's candles go out as it comes down, and burn again once it hangs again.
+    const down = shown.filter((each) => each.kind === BREAKABLE.chandelier && each.fallen !== null);
+    const ringsDown = down.map((each) => each.prop).join(',');
+    if (ringsDown !== drawn.ringsDown) {
+      drawn.ringsDown = ringsDown;
+      drawn.burning = quenched(
+        drawn.lit,
+        new Set(down.flatMap((each) => (each.prop === undefined ? [] : [each.prop]))),
+      );
+      drawn.picker = this.pickerOf(drawn);
+      this.lightFlames([...drawn.burning, ...drawn.pieceLights], drawn.dressed);
+    }
     for (const buffer of [drawn.breaks?.vertices, drawn.breaks?.indices]) buffer?.destroy();
     drawn.breaks =
       shown.length > 0
