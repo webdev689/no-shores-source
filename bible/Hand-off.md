@@ -335,12 +335,14 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   (SwiftShader), never on a real GPU or a phone.
 - **Left by Explore's forest (#369)**: no room stands a block yet, nor the fade with its name and depth, nor the way
   back by the way in; the cave has no underground stream, and its tunnel shows from above as a ridge of rock; what a
-  player finds inside is to be talked through; the free models for its rocks, cliffs, floor pieces and set pieces wait
-  on the owner's picks; a horse is not yet ridden on a trail; a block's navmesh for foes is untried (a block runs to
-  500 m, past any passage's); nothing is drawn past a block's edge. The page draws a kit's tree as a grown one whose
-  trunk (an oak's 0.6 m round at size 1) is wider than the kit's solid (0.3 to 0.45 m), so a body may stand a little
-  inside a great tree's drawn trunk, as on the islands: found in the design pass, not yet seen in play. #368 also edits
-  `Own Work`'s exceptions, so whichever merges second meets a conflict there. Pictured headless only (SwiftShader).
+  player finds inside is decided
+  ([[Explore's Blocks Hold Patrolled Ruins, Airship Waves, Dungeons and Questlines, and Material Nodes Return]]) and
+  none of it built; the free models for its rocks, cliffs, floor pieces and set pieces wait on the owner's picks; a
+  horse is not yet ridden on a trail; a block's navmesh for foes is untried (a block runs to 500 m, past any passage's);
+  nothing is drawn past a block's edge. The page draws a kit's tree as a grown one whose trunk (an oak's 0.6 m round at
+  size 1) is wider than the kit's solid (0.3 to 0.45 m), so a body may stand a little inside a great tree's drawn trunk,
+  as on the islands: found in the design pass, not yet seen in play. #368 also edits `Own Work`'s exceptions, so
+  whichever merges second meets a conflict there. Pictured headless only (SwiftShader).
 - **Left by the passages' audit (#360)**, found and unchecked: a room that takes over 10 s to judge a way on sends
   the player to the ship; an answer after "No answer" is dropped; the pointer lock after the mouths' card. The way
   between zones and the panels were seen offline only (`tools/uiShot.mjs`, 1280×720 and 844×390): on a real GPU and

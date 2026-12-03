@@ -8,11 +8,9 @@ owner has said "later" or "not now", the owner's words follow the question.
 
 - **Explore**, being talked through with the owner
   ([[Explore Sets Out From Each Region's Hub Town, Its Wilderness Changing Each Week]]):
-  - How are public events reworked? The owner: "Reworked. Defer for now".
-  - How do enemies stand in the wilderness's blocks?
-  - What does a player find inside the forest's blocks (foes holding ground, chests and caches, materials to gather,
-    bounty targets)? The owner: "We will talk about this"
-    ([[Explore's Forest Is Contained Blocks, Each Leading to the Next, After Red Dead 2's Tall Trees]]).
+  - How are public events reworked? The owner: "Reworked. Defer for now", and later: "Public events are still
+    defered, but I have an idea for them when this is fully built"
+    ([[Explore's Blocks Hold Patrolled Ruins, Airship Waves, Dungeons and Questlines, and Material Nodes Return]]).
   - The forest's large set pieces, which free models may make
     ([[Explore's Forest May Wear Free CC0 and CC-BY Models, Each the Owner's Pick, Credited]]): what do you picture,
     or which game's?

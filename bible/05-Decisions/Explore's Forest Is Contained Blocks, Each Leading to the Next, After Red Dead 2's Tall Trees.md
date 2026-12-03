@@ -80,7 +80,8 @@ chose "Leave it as it is" ("The rock stays as the islands draw it today.").
   straight back to Underbough.
 - **The forest looks like Red Dead 2's Tall Trees**: towering old forest on steep ground, cliffs and gorges, and trails
   a horse rides at speed.
-- **What a player finds in a block** is still to be talked through with the owner ([[Open Questions]]).
+- **What a player finds in a block** is settled in
+  [[Explore's Blocks Hold Patrolled Ruins, Airship Waves, Dungeons and Questlines, and Material Nodes Return]].
 
 It builds on [[Explore Sets Out From Each Region's Hub Town, Its Wilderness Changing Each Week]]: the forest is made of
 handcrafted blocks laid procedurally, changing each week, varied in size and shape, dense, with cliffs, deep walled

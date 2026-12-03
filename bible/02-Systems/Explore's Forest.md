@@ -93,7 +93,9 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
 - No player reaches it yet: the ride past Underbough's Pathway Gate leads into no block ([[Explore Hubs]], "The
   Pathway Gate and the ride"; where it should is an open question), and no room stands a tract, nor the fade between
   blocks with the block's name and how deep the player has travelled, nor the way back by the way in to the block before
-  or to Underbough. What a player finds in the blocks is still to be talked through (Open Questions, "Explore").
+  or to Underbough. What a player finds in the blocks is decided
+  ([[Explore's Blocks Hold Patrolled Ruins, Airship Waves, Dungeons and Questlines, and Material Nodes Return]]) and
+  none of it built.
 - The cave has no underground stream, and from over it its tunnel shows as a ridge of rock between its banks, since
   the ground cannot run over it.
 - A set piece stands on the floor as it rolls, not levelled under it: its stone footing hides up to 0.6 m. A body
