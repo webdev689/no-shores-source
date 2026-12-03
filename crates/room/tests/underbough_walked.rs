@@ -1,8 +1,8 @@
 //! Underbough as continent 1's layouts settle it and the bake cuts its node, walked by the movement rules over its
 //! settled ground and boxes: from each arrival along its townsfolk's ways to the Mage's, the vault's and the mail's
 //! counters, the ones its file serves, and up Gate Lane to the Breach's gate, which its file seats; down Pathway Lane
-//! through the open gate and down the ride to its end, all in its section, and past the end outside it; and every
-//! built thing standing on the ground as it settled, none floating, none sunk.
+//! through the open gate and down the ride to its end, all in its section, past the dell's bank through level forest,
+//! and past the end outside it; and every built thing standing on the ground as it settled, none floating, none sunk.
 
 use movement::{Block, Blocks, Body, Controls, Mode, TICK_SECONDS, step_body};
 use room::{Floor, standing_on};
@@ -204,6 +204,25 @@ fn the_ride_lies_in_underboughs_section_to_its_end_and_past_its_end_or_off_its_s
         }
     }
     assert!(!reach::inside(ring, oak[0] + reach_m + 10.0, lane), "past the ride's end is outside the section");
+}
+
+#[test]
+fn past_the_dells_bank_the_ride_runs_through_level_forest_with_no_bank_beside_it() {
+    let town = town();
+    let (oak, ground) = (town.oak(), &town.node.ground);
+    let lane = oak[1] + GATE_Y;
+    // It leaves through a short cut in the dell's bank; from 200 m past the gate the land either side lies as the ride.
+    for east in [GATE_X + 200.0, 800.0, 1400.0, RIDE_SECTION_M[0] - 10.0] {
+        let x = oak[0] + east;
+        let middle = ground.height_at(x, lane);
+        for across in [-35.0, -20.0, 20.0, 35.0] {
+            let off = ground.height_at(x, lane + across) - middle;
+            assert!(off.abs() < 1.0, "{east} m east of the oak, {across} m off the ride stands {off:.2} m over it");
+        }
+    }
+    let woods = town.layout.plantings.iter().filter(|planting| planting.scale.is_some());
+    let lining = woods.flat_map(|planting| &planting.points).filter(|point| point[0] > oak[0] + GATE_X + 200.0).count();
+    assert!(lining > 100, "great trees line the ride past the bank: {lining}");
 }
 
 #[test]

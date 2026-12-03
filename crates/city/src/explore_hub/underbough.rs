@@ -8,7 +8,7 @@
 
 use super::gate::{GATE_X, GATE_Y};
 use super::houses::{House, house, share_of};
-use super::{ExploreHub, moved, polar, ring_bounds, with_arm, yards};
+use super::{ExploreHub, moved, polar, ring_bounds, west_of, with_arm, yards};
 use crate::hub::plants::{Growth, Plant, plants};
 use crate::hub::{Laid, stand_at};
 use crate::landmarks::turn_toward;
@@ -44,6 +44,10 @@ pub(crate) const FLOORS: [[f64; 5]; 14] = [
 /// reaches along it, and how far either side of its middle.
 pub(crate) const RIDE: [f64; 5] = [GATE_X, GATE_Y, 2450.0, GATE_Y, 7.0];
 pub(crate) const RIDE_SECTION_M: [f64; 2] = [2150.0, 40.0];
+/// How far past the Pathway Gate's line the dell's banks stand before they fall away to the forest, metres, and the
+/// wing (`[x1, y1, x2, y2, half]`) carrying them on round the Breach's hollow, which reaches past that line.
+const BANKS_PAST_GATE_M: f64 = 10.0;
+const HOLLOW_WING: [f64; 5] = [150.0, -150.0, 200.0, -150.0, 50.0];
 /// The path down the ride's middle, metres wide.
 const RIDE_PATH_M: f64 = 4.0;
 /// Where the Breach's gate stands, the middle of its yard's foot: entered from the south off Gate Lane's foot, its
@@ -209,7 +213,10 @@ pub(super) fn underbough(ground: &Ground, ring: &[[f64; 2]], spawns: &[[f64; 2]]
     moved(&mut social, (&mut floors, &mut rides), (&mut ways, &mut verges), origin);
     let [reach, half] = RIDE_SECTION_M;
     let section = with_arm(ring, origin[1] + GATE_Y, half, origin[0] + reach);
-    ExploreHub { social, floors, rides, section, ways, verges }
+    let claim = west_of(ring, origin[0] + GATE_X + BANKS_PAST_GATE_M);
+    let [x1, y1, x2, y2, wide] = HOLLOW_WING;
+    let wings = vec![[x1 + origin[0], y1 + origin[1], x2 + origin[0], y2 + origin[1], wide]];
+    ExploreHub { social, floors, rides, section, claim, wings, ways, verges }
 }
 
 /// Every house of the town: West Lane's and the other lanes', those round the square, the Hall, the Bough, the Post
