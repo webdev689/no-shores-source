@@ -1,5 +1,5 @@
-import type { FightEvent } from '../rules/fightRules.ts';
-import type { FleetLay, FleetLook } from '../rules/fleetRules.ts';
+import type { Batteries, FightEvent, FightLay } from '../rules/fightRules.ts';
+import type { FleetLook } from '../rules/fleetRules.ts';
 import type { Pose, ShipFloats } from '../rules/landRules.ts';
 import type { fightDisplay } from '../ships/fightDisplay.ts';
 import type { PlacedBar } from '../ships/shipBars.ts';
@@ -32,7 +32,8 @@ export interface FleetInput {
 }
 
 /** Another ship as the fleet room last showed it: its number, whether a captain sails it, its helm's numbers and
- *  pose, its state, fires aboard, its hurts, a captain's mode, target and sides run out, and its faction and rank. */
+ *  pose, its state, fires aboard, its hurts, each battery's seconds left to load, its fire barrels left, a captain's
+ *  mode, target and batteries run out, and its faction and rank. */
 export interface FleetVessel {
   readonly id: number;
   readonly captain: boolean;
@@ -41,7 +42,8 @@ export interface FleetVessel {
   readonly state: string;
   readonly fires: number;
   readonly hurts: { hull: number; maxHull: number; sail: number; maxSail: number; crew: number };
-  readonly guns: { readonly left: readonly [number, number] };
+  readonly guns: { readonly left: Batteries };
+  readonly barrels: number;
   readonly load: number;
   readonly braced: boolean;
   readonly mode: string;
@@ -68,7 +70,9 @@ export interface FleetSession {
   own(): FleetVessel | null;
   others(): readonly FleetVessel[];
   balls(now: number): (readonly [number, number, number, number])[];
-  lay(look: FleetLook, now: number): FleetLay | null;
+  /** Each fire barrel afloat: its number, then where it floats. */
+  barrels(): readonly (readonly [number, number, number, number])[];
+  lay(look: FleetLook, now: number): FightLay | null;
   takeEvents(): FightEvent[];
   /** The fight's events for its feel, each ship by its own number. */
   takeFeel(): FightEvent[];

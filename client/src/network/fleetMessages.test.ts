@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import * as flatbuffers from 'flatbuffers';
-import { Orders } from '../../../generated/messages/ts/overlook/wire.ts';
-import { commissionOf, ordersBytes } from './fleetMessages.ts';
+import { Naval, Orders, Snapshot, Vessel } from '../../../generated/messages/ts/overlook/wire.ts';
+import { commissionOf, fleetOf, ordersBytes } from './fleetMessages.ts';
 import { readFromRoom } from './messages.ts';
 
 const written = (name: string) =>
@@ -139,6 +139,63 @@ test('orders never wrap a number past its field: its number, load and call are r
   assert.throws(() => ordersBytes(1, { ...calling, captain: { faction: 1, rank: 6 } }), RangeError);
   assert.throws(() => ordersBytes(1, { ...calling, captain: { faction: 1, rank: 2, level: 31 } }), RangeError);
   assert.throws(() => ordersBytes(1, { ...calling, captain: { faction: 1, rank: 2, shipLevel: 31 } }), RangeError);
+});
+
+/** A fleet snapshot of one ship with `guns` (each battery's seconds left, then each one's share loaded) and 3 fire
+ *  barrels, a barrel dropped and one bursting, and the fire barrels afloat as `afloat` says. */
+function fleetSnapshot(guns: readonly number[], afloat: readonly number[]): Snapshot {
+  const builder = new flatbuffers.Builder(256);
+  const numbers = (values: readonly number[]) => Vessel.createShipVector(builder, [...values]);
+  const [ship, pose, hurts, gunsAt] = [
+    numbers([1, 2, 0, 0, 0, 0, 0, 2]),
+    numbers([0, 0, 0, 0]),
+    numbers([240, 240, 96, 96, 10, 10]),
+    Vessel.createGunsVector(builder, [...guns]),
+  ];
+  Vessel.startVessel(builder);
+  Vessel.addId(builder, 3);
+  Vessel.addShip(builder, ship);
+  Vessel.addPose(builder, pose);
+  Vessel.addHurts(builder, hurts);
+  Vessel.addGuns(builder, gunsAt);
+  Vessel.addLoad(builder, 1);
+  // Its port and bow guns run out.
+  Vessel.addRunOut(builder, 5);
+  Vessel.addBarrels(builder, 3);
+  const vessel = Vessel.endVessel(builder);
+  const event = (kind: number, striker: number, point: readonly number[]) => {
+    const where = Naval.createPointVector(builder, [...point]);
+    const launch = Naval.createLaunchVector(builder, [0, 0, 0]);
+    return Naval.createNaval(builder, 9n, kind, 3, striker, 0, 3, where, launch, 0);
+  };
+  const naval = Snapshot.createNavalVector(builder, [event(20, 0, [1, 12, 0]), event(21, 3, [40, 2, 0.4])]);
+  const [vessels, barrels] = [
+    Snapshot.createVesselsVector(builder, [vessel]),
+    Snapshot.createBarrelsVector(builder, [...afloat]),
+  ];
+  Snapshot.startSnapshot(builder);
+  Snapshot.addVessels(builder, vessels);
+  Snapshot.addNaval(builder, naval);
+  Snapshot.addBarrels(builder, barrels);
+  builder.finish(Snapshot.endSnapshot(builder));
+  return Snapshot.getRootAsSnapshot(new flatbuffers.ByteBuffer(builder.asUint8Array()));
+}
+
+test("a fleet's ship reads its four batteries and its fire barrels left; a barrel's drop and blast; the barrels afloat", () => {
+  const fleet = fleetOf(fleetSnapshot([0, 1.5, 0, 4, 1, 0.5, 1, 0.2], [7, 10, 20, 0.1]));
+  const [vessel] = fleet.vessels;
+  assert.deepEqual(vessel?.guns, { left: [0, 1.5, 0, 4], progress: [1, 0.5, 1, 0.2] });
+  assert.deepEqual([vessel?.barrels, vessel?.runOut], [3, 5], 'its port and bow guns run out');
+  assert.deepEqual(
+    fleet.naval.map((event) => [event.kind, event.ship, event.by, event.side, event.point]),
+    [
+      ['barrel', 3, 0, 3, [1, 12, 0]],
+      ['blast', 3, 3, 3, [40, 2, 0.4]],
+    ],
+  );
+  assert.deepEqual(fleet.barrels, [[7, 10, 20, 0.1]]);
+  assert.throws(() => fleetOf(fleetSnapshot([0, 0, 1, 1], [])), /not whole/, 'two sides are not four');
+  assert.throws(() => fleetOf(fleetSnapshot([0, 0, 0, 0, 1, 1, 1, 1], [7, 10, 20])), /not whole/);
 });
 
 test('an older room’s captain, sent with no faction or rank, reads as a Major of the Grey Tithe', () => {

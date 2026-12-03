@@ -603,7 +603,7 @@ test("in a sea fight the ship's bar stands at the bottom left, clear of the key 
     max_crew: 10,
     state: 'afloat',
     fires: 0,
-    guns: { left: [3, 0], progress: [0.5, 1], load: 'round', braced: false },
+    guns: { left: [3, 0, 0, 0], progress: [0.5, 1, 1, 1], load: 'round', braced: false, barrels: 4 },
     boost: [0, 1],
   };
   const ship = {
