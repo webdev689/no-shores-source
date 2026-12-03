@@ -473,8 +473,9 @@ left to beat.
   straight up over it (10 m/s, a heavy ball's 14), and a ring of foam spreading flat on the water for 2.4 s (a heavy
   ball's larger, 3.2 s); a push on the water's ripples ([[Water]], "In the water"). A fall within 6 m of the player's
   hull throws a sheet of its water over the rail toward the deck and rocks the eye, the more the nearer (0.7 at the
-  ship's side). Grapeshot lands instead as six small spouts over 3 m, each a few drops and a little ring of foam, with
-  no column, pushing the ripples less; heated shot hisses up in a puff of steam besides.
+  ship's side). Grapeshot lands instead as six small spouts within 3 m of where it fell, each a few drops and a little
+  ring of foam, with no column, its push on the ripples spread over them; heated shot hisses up in a puff of steam
+  besides.
 - **A hit** (`Hit`, its point in the struck ship's frame and the part struck; until the rules send them, the world point
   turned into its frame and the zone): on its hull, ten splinters, most of its side's paint, thrown out and falling to
   the water, a puff of smoke and a small flash, and a ragged hole, a dark middle in a rim of splintered raw timber that
@@ -482,7 +483,7 @@ left to beat.
   On a sail (a rig hit within 1.5 m of a cell of canvas), that cell is shot through for good, with nine pale scraps
   fluttering down; elsewhere in its rig, a burst of splinters at the spar. A ram's stem throws its splinters but leaves
   no hole. A ball striking the player's own ship jars the eye (1.6, a hole 2.5) and tells the side it came from.
-  Grapeshot peppers a hull instead of splintering it: sixteen small splinters over some 1.5 m and a thin puff of smoke,
+  Grapeshot peppers a hull instead of splintering it: sixteen small splinters across some 3 m and a thin puff of smoke,
   its hole as any ball's. Heated shot throws ten embers from a hull it strikes, and in the rig an ember rising where it
   passed and, as often as not, a gout of dark smoke. Chain shot through canvas tears twice the scraps and cracks the
   spar as well.

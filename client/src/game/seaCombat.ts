@@ -220,7 +220,6 @@ export class SeaCombat {
     return this.going === -1 && this.down === 0;
   }
 
-  /** The fight's events this frame and its ships as they lie, for the sea's sounds. */
   /** Where the fight left the player's Sloop, and its heading. */
   get lying(): { readonly x: number; readonly y: number; readonly heading: number } {
     const [x = 0, y = 0, heading = 0] = this.last.player.ship;

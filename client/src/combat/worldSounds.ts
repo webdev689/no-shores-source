@@ -68,15 +68,16 @@ export type HeardFight = Pick<
 > &
   Partial<Pick<Fighting, 'joins'>>;
 
-/** One frame as the page has it: the fight and its events since the last, what its shots did (FightEffects'), the eye
- *  and its yaw, the player's walker, every other figure where it is drawn, the ground's blocks and land, the drops that
- *  came to rest, the Ammo boxes taken in this room, and whether a menu holds the world quiet. */
 /** Where a frame of its own lies in the world: each of its points placed there, its bearings turned by `heading`. */
 export interface Laid {
   readonly heading: number;
   readonly toWorld: (point: Point) => Point;
 }
 
+/** One frame as the page has it: the fight and its events since the last, what its shots did (FightEffects'), the eye
+ *  and its yaw, the player's walker, every other figure where it is drawn, the ground's blocks and land, the drops that
+ *  came to rest, the Ammo boxes taken in this room, whether a menu holds the world quiet, and where its frame lies in
+ *  the world, where that is a deck of its own. */
 export interface WorldFrame {
   readonly seconds: number;
   readonly quiet: boolean;

@@ -432,6 +432,25 @@ test('silenced, it still stands the listener where the player is heard from, for
   assert.equal(placesSounding(fake), 0, 'itself silent');
 });
 
+test('on a deck the player boarded it hears from their head on that deck, its ship the frame', () => {
+  const fake = fakeAudio();
+  const ambience = new Ambience(world, () => null, { random: seeded(8), audio: () => fake.audio });
+  const voyage = { sailing: false, pace: 0, deck: true, head: [9004, 4002, 4.6] as const };
+  ambience.atSea(land, [9000, 4000], { eye: [9004, 4002, 4.6], yaw: Math.PI / 2 }, voyage, 0.1);
+  ambience.frame(0.1);
+  const { listener } = fake.audio as unknown as { listener: Record<string, { value: number }> };
+  assert.deepEqual(
+    [listener.positionX?.value, listener.positionY?.value, listener.positionZ?.value],
+    [4, 4.6, 2],
+    'at their head, counted from the ship they boarded',
+  );
+  assert.deepEqual(
+    [listener.forwardX?.value, listener.forwardZ?.value].map((value) => Math.round((value ?? 0) * 1e6) / 1e6 + 0),
+    [1, 0],
+    'facing as they look there',
+  );
+});
+
 test("a Breach's gate's hollow is let go with everything when the ambience may not sound", (context) => {
   heardKeys(context);
   const fake = fakeAudio();

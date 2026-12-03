@@ -52,9 +52,9 @@ function facing(centre: Point, eye: Point): readonly [Point, Point] {
   // Looking straight down (or up), its right is east.
   const level = Math.hypot(look[0], look[1]) < 1e-6 ? ([1, 0, 0] as Point) : unit([-look[1], look[0], 0]);
   const up: Point = [
-    level[1] * look[2] - level[2] * look[1],
-    level[2] * look[0] - level[0] * look[2],
-    level[0] * look[1] - level[1] * look[0],
+    look[1] * level[2] - look[2] * level[1],
+    look[2] * level[0] - look[0] * level[2],
+    look[0] * level[1] - look[1] * level[0],
   ];
   return [level, up];
 }

@@ -40,10 +40,10 @@ its every sound a Freesound recording the owner picked
   aboard the ship. `placeOf` names the place; each place is one ambience. On foot the listener stands at the
   player's head in either view, or at a tour's or a way's own eye while one holds the view
   ([[Both Views Hear Alike, the Fights Are Louder and the Rain Repeats Less]]); at sea it stands on its deck (on a
-  captain's deck the player boarded, where they stand on it) and everything placed rides with it. It stands there
-  every frame even with the ambience's volume down, for the fight's and the world's sounds are heard from it too. In a
-  dungeon ([[Dungeons]]) none of the open air is heard, not its wind, birds, rain or thunder: the island's ambience
-  fades out as behind a veil, and the dungeon's comes in.
+  captain's deck the player boarded, at their head there, facing as they look) and everything placed rides with that
+  ship. It stands there every frame even with the ambience's volume down, for the fight's and the world's sounds are
+  heard from it too. In a dungeon ([[Dungeons]]) none of the open air is heard, not its wind, birds, rain or thunder:
+  the island's ambience fades out as behind a veil, and the dungeon's comes in.
 - **A dungeon** ([[Dungeons Sound Like Skyrim's Ruins, and the Fight Music Repeats Less]], `dungeonScapes.ts`) sounds
   as Skyrim's ruins do, in place of music out of a fight: each style its own air (the crypt's still stone, the halls'
   great hall with a cold draught through it, the cells' damp gaol, the sanctum's empty temple, the caverns' cave air

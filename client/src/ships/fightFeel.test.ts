@@ -107,10 +107,10 @@ test('chain shot through a sail tears twice the scraps and cracks a spar; heated
   assert.deepEqual(torn('heated'), { scraps: 9, spars: 0, embers: 1 });
 });
 
-test("a load's fall in the water is its own, and grapeshot's swept balls never splash as a heavy ball", () => {
-  const fell = (shot: 'round' | 'grape') => {
+test("a load's fall in the water is its own, sized by the ball that fell there, which is down by then", () => {
+  const fell = (shot: 'round' | 'grape', radius = 0.07) => {
     const feel = new FightFeel(5);
-    const balls: Aloft[] = [{ at: [20, 30, 1], radius: 0.07, shot, flown: 2, launch: [0, 50, 0] }];
+    const balls: Aloft[] = [{ at: [20, 30, 1], radius, shot, flown: 2, launch: [0, 50, 0] }];
     feel.frame({ events: [], ships: new Map(), balls, now: 0, seconds: 0.1, windBearing: 0, toWindow: here });
     const [stir] = feel.frame({
       events: [{ kind: 'splash', at: [20, 30], shot }],
@@ -124,7 +124,9 @@ test("a load's fall in the water is its own, and grapeshot's swept balls never s
     return { stir, rings: feel.marks(0.3).filter((mark) => mark.flat).length };
   };
   assert.deepEqual([fell('round').stir?.radiusM, fell('round').rings], [1.2, 1], "round shot's one splash");
+  assert.equal(fell('round', 0.2).stir?.radiusM, 2, 'a heavy ball, aloft the frame before it fell, splashes big');
   assert.equal(fell('grape').rings, 6, "grape's spatter");
+  assert.equal(fell('grape', 0.2).rings, 6, 'grapeshot spatters whatever its balls');
 });
 
 test('its hurts in the view hole its canvas, strike its colours and sink it before any event says so', () => {

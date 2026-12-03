@@ -197,9 +197,8 @@ pub fn told_numbers(event: &Event, tick: f64) -> Option<Vec<f64>> {
 }
 
 /// A ball aloft as every view carries it, `ALOFT_NUMBERS`: where it is at `clock` (the fight's), its own radius (not
-/// its load's sweep), its load,
-/// how long it has flown (seconds) and its launch (m/s), so the browser draws each load as it flies: grape's bag
-/// opening, chain tumbling across its line, heated shot's glow trailing back along its way.
+/// its load's sweep), its load, how long it has flown (seconds) and its launch (m/s), so the browser draws each load as
+/// it flies: grape's bag opening, chain tumbling across its line, heated shot's glow trailing back along its way.
 #[must_use]
 pub fn aloft_numbers(ball: &Ball, clock: f64) -> [f64; ALOFT_NUMBERS] {
     let flown = clock - ball.born;

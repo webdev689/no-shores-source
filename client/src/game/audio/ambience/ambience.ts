@@ -176,8 +176,8 @@ export class Ambience {
   }
 
   /** The player's ship at sea at `ship` off `land`, the camera looking along `ear`'s yaw; under way at its pace or
-   *  not, the view on its deck or over it, and the player's feet in its deck's frame, which step on its planks as
-   *  they walk its deck. */
+   *  not, the view on its deck or over it, the player's feet in its deck's frame, which step on its planks as they
+   *  walk its deck, and their head in the world where they stand on a deck they boarded, heard from there. */
   atSea(
     land: Landmass,
     ship: readonly [number, number],
@@ -187,6 +187,7 @@ export class Ambience {
       readonly pace: number;
       readonly deck: boolean;
       readonly feet?: { readonly x: number; readonly y: number; readonly mode: string };
+      readonly head?: readonly [number, number, number];
     },
     seconds = 1 / 60,
   ): void {
@@ -197,7 +198,8 @@ export class Ambience {
     this.deck += ((voyage.deck ? 1 : DECK_FROM_ABOVE) - this.deck) * Math.min(1, seconds / DECK_FOLLOW_S);
     const coast = nearness(shore?.distance ?? Infinity, ...COAST_AT_SEA);
     this.space = null;
-    this.hear({ kind: 'sea' }, [ship[0], ship[1], DECK_EAR_M], ear.yaw, ship, lay, { coast, folk: [] });
+    const head = voyage.head ?? [ship[0], ship[1], DECK_EAR_M];
+    this.hear({ kind: 'sea' }, head, ear.yaw, ship, lay, { coast, folk: [] });
   }
 
   /** Steps the ambience `seconds` on: the place heard this frame, or none, fades in and every other fades out. */

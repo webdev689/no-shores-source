@@ -188,8 +188,9 @@ export class FightFeel {
       now,
     );
     this.whistles(input.balls, ships.get(0), toWindow);
-    this.aloft = input.balls;
+    // A ball that fell this frame is gone from its balls, so its splash is sized from those of the last frame.
     const splashes = input.events.flatMap((event) => this.take(event, ships, now, toWindow, input.windBearing));
+    this.aloft = input.balls;
     this.moments(ships, now, input.seconds, toWindow);
     // Its last ball is down once none is aloft, or once the longest flight has passed (others' balls may stay up).
     const since = this.volley ? now - this.volley.lastShot : 0;
