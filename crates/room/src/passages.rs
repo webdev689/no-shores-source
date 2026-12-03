@@ -70,7 +70,14 @@ pub(crate) struct Round {
     /// Whether a reliquary was opened, and a vein's nodes gathered, by their numbers.
     pub opened: bool,
     pub gathered: BTreeSet<u8>,
+    /// In a round begun again, its guards' posts and its targets yet to stand, each until no player is within
+    /// CLEAR_M of where it stands (`keep_waiting`): a target by its place among the deal's.
+    pub waiting: Vec<usize>,
+    pub waiting_targets: Vec<(usize, DealTarget)>,
 }
+
+/// A deal's target as it stands: its foe, its place and facing, its number among the deal's foes, and its name.
+pub(crate) type DealTarget = ((u8, ::foes::Rank), [f64; 2], f64, u32, &'static str);
 
 /// A band the zone's most foes held back: its foes (kind and rank), whether it holds its post, and its post.
 pub(crate) type HeldBand = (Vec<(u8, ::foes::Rank)>, bool, [f64; 2]);
@@ -88,10 +95,16 @@ pub(crate) struct Zone {
     pub pieces: Vec<Piece>,
     pub round: Round,
     pub holds: BTreeMap<PlayerId, Hold>,
-    /// The tick each player came into the zone, which a Gauntlet's time runs from; and each account's first, which
-    /// holds for any player it keeps, so a reload never begins that time again.
+    /// The tick each player came into the zone, which a Gauntlet's time runs from; and each account's first in the
+    /// round, which holds for any player it keeps, so a reload never begins that time again. An account away as a
+    /// round begins again comes into it anew.
     pub arrived: BTreeMap<PlayerId, u64>,
     pub came: BTreeMap<String, u64>,
+    /// The accounts away as a round they took part in was done, and not late: each is paid as they come back,
+    /// whatever round runs then (`first_arrival`).
+    pub owed: BTreeSet<String>,
+    /// Those stood on its arrival still in the arrival's grace (`landing.rs`).
+    pub arriving: BTreeMap<PlayerId, crate::landing::Arriving>,
     /// The bands the zone's most foes held back, stood in turn once there is room; and those a round begun again left
     /// down, by their posts, stood again in turn once there is room.
     pub held: Vec<HeldBand>,
@@ -111,7 +124,13 @@ const BEFORE_MOUTH_M: f64 = 2.0;
 #[derive(Debug)]
 pub(crate) enum Passage {
     Zone(Box<Zone>),
-    Mouths { island: &'static str, doors: Vec<[f64; 2]>, fronts: Vec<[f64; 2]> },
+    Mouths {
+        island: &'static str,
+        doors: Vec<[f64; 2]>,
+        fronts: Vec<[f64; 2]>,
+        /// Those stood before a mouth come home, still in the arrival's grace (`landing.rs`).
+        arriving: BTreeMap<PlayerId, crate::landing::Arriving>,
+    },
 }
 
 /// The island's continent's id as the world keeps it, for the feats a room counts.
@@ -196,6 +215,8 @@ impl Room {
             holds: BTreeMap::new(),
             arrived: BTreeMap::new(),
             came: BTreeMap::new(),
+            owed: BTreeSet::new(),
+            arriving: BTreeMap::new(),
             held: Vec::new(),
             spare: Vec::new(),
             most_seen: 1,
@@ -244,14 +265,14 @@ impl Room {
         };
         let fronts = mouths.iter().copied().map(front).collect();
         let doors = mouths.into_iter().map(|(door, _)| door).collect();
-        self.passage = Some(Passage::Mouths { island, doors, fronts });
+        self.passage = Some(Passage::Mouths { island, doors, fronts, arriving: BTreeMap::new() });
         true
     }
 
     /// Stands a player come home from a lamp of `island`'s passages before the mouth numbered `mouth`, facing away
     /// from its door, where this room holds that island's mouths.
     pub(crate) fn stand_before_mouth(&mut self, player: PlayerId, island: &str, mouth: u8) {
-        let Some(Passage::Mouths { island: here, doors, fronts }) = self.passage.as_ref() else { return };
+        let Some(Passage::Mouths { island: here, doors, fronts, .. }) = self.passage.as_ref() else { return };
         let (Some(&door), Some(&[x, y])) = (doors.get(usize::from(mouth)), fronts.get(usize::from(mouth))) else {
             return;
         };
@@ -308,6 +329,9 @@ mod passage_play_tests;
 #[cfg(test)]
 #[path = "passage_reach_tests.rs"]
 mod passage_reach_tests;
+#[cfg(test)]
+#[path = "passage_round_tests.rs"]
+mod passage_round_tests;
 #[cfg(test)]
 #[path = "passages_tests.rs"]
 mod passages_tests;

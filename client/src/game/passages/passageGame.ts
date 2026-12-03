@@ -27,7 +27,15 @@ import { enterZone, onwardOrBack } from './passageEnter.ts';
 import { MouthsCard } from './mouthsCard.ts';
 import { heldTarget, holdAt, homeSpot, onwardAt, zoneMarks } from './passageReach.ts';
 import { WayBetween, type WayHost, type WayPlayed } from './wayBetween.ts';
-import { inSentence, lampPrompt, onwardSign, type OnwardSign, type Route, SHIFTED } from './passageWords.ts';
+import {
+  depthWords,
+  inSentence,
+  lampPrompt,
+  onwardSign,
+  type OnwardSign,
+  type Route,
+  SHIFTED,
+} from './passageWords.ts';
 import { zoneIsle, zoneLayout } from './passageZone.ts';
 import { type InZone, lampsLit, type Pieces, ZoneStood } from './zoneStood.ts';
 import type { ZoneFoe } from './passageWaypoint.ts';
@@ -80,7 +88,7 @@ export class PassageGame {
     const { walker } = host.context;
     const face = (facing: number) => void (walker.player = { ...walker.player, yaw: facing, facing });
     const body = () => walker.player.body;
-    this.ways = new WayBetween({ ...host, player: () => walker.player, face });
+    this.ways = new WayBetween({ ...host, player: () => walker.player, face, groundAt: host.context.groundAt });
     this.asks = new PassageAsks(host.now, host.tell);
     this.stood = new ZoneStood({ ...host, body });
     this.card = new MouthsCard({
@@ -309,13 +317,27 @@ export class PassageGame {
         () => this.standIn({ web, entry, isle, passed }),
         left && (() => this.standIn(left)),
       );
-      // Back in the zone left, the player is told why in the zone gone to's own words.
+      // Back in the zone left, the way comes down there, and the player is told why in the zone gone to's own words.
+      if (why !== null && left) {
+        const back = left.entry.plan.zone;
+        const depth = { at: back.depth, lit: lampsLit(this.host.foot(), web.island) };
+        const title = { kicker: depthWords(back.depth), name: back.name, depth };
+        this.ways.turnBack(come.at(-1) ?? zone.at, left.entry.plan.ground.kind === 'open', title);
+      }
       if (why !== null) this.host.tell(why);
       await warmed;
     };
     const happening = { kind: 'onward', node: passageRoomName(dive.island, dive.week, dive.zone) } as const;
     const place = zone.name.replace(/^A /, 'a ');
-    const more = { place, back: left ? patrol : undefined, mouth: laid.mouth, open: plan.ground.kind === 'open' };
+    const depth = { at: zone.depth, lit: lampsLit(this.host.foot(), web.island) };
+    const title = { kicker: depthWords(zone.depth), name: zone.name, depth };
+    const more = {
+      place,
+      back: left ? patrol : undefined,
+      mouth: laid.mouth,
+      open: plan.ground.kind === 'open',
+      title,
+    };
     this.pass(happening, web, come, zone.at, work, more);
   }
 
@@ -370,7 +392,7 @@ export class PassageGame {
       await this.host.goInto(() => Foot.enter(this.host.context, { ...patrol, spawns: [spawn] }, facing, seas));
       this.stood.set(null);
     };
-    const more = { place: patrol.name, back: patrol };
+    const more = { place: patrol.name, back: patrol, title: { kicker: null, name: patrol.name } };
     this.pass({ kind: 'home', node: patrol.id }, zone.web, this.stood.comeOf(patrol), patrol.centre, work, more);
   }
 
@@ -382,13 +404,17 @@ export class PassageGame {
     come: readonly (readonly [number, number])[],
     to: readonly [number, number],
     work: () => Promise<void>,
-    more: Pick<WayPlayed, 'place' | 'back' | 'mouth' | 'open'>,
+    more: Pick<WayPlayed, 'place' | 'back' | 'mouth' | 'open' | 'title'>,
   ): void {
-    // Every zone of the web and the patrol zone, where the way come starts.
+    // Every zone of the web and the patrol zone, where the way come starts; each marked, a lamp's as a lamp.
     const framed = [...web.zones.map((each) => each.at), ...come.slice(0, 1)];
+    const marks = [
+      ...web.zones.map((each) => ({ at: each.at, lamp: each.lamp !== null })),
+      ...come.slice(0, 1).map((place) => ({ at: place, lamp: false })),
+    ];
     const left = this.stood.inZone() ? come[come.length - 1] : undefined;
     const failed = (error: unknown) => (this.stood.set(null), Promise.reject(error));
-    this.ways.play({ happening, come, to, framed, left, ...more }, () => work().catch(failed));
+    this.ways.play({ happening, come, to, framed, marks, left, ...more }, () => work().catch(failed));
   }
 
   /** Each frame on foot, before the foot's own: whether E is held (`useHeld`), the room's answer to an ask awaited,
@@ -438,7 +464,10 @@ export class PassageGame {
 
   readonly map = (): LandSheet | null => this.stood.map();
 
-  /** The card, the way's dots, and in a zone an onward mouth's sign and the haul. */
-  readonly layer = (ui: Interface): Node | null =>
-    this.card.view.layer(ui) || this.ways.dots(ui) || this.stood.layer(ui, this.sign);
+  /** The card, the way's overlay, and in a zone an onward mouth's sign and the haul. */
+  readonly layer = (ui: Interface): Node | null => {
+    // The card goes with the place on foot however it is left, a shut room's way to the ship among them.
+    if (this.host.flow().mode !== 'foot') this.card.keep(this.host.foot());
+    return this.card.view.layer(ui) || this.ways.overlay(ui) || this.stood.layer(ui, this.sign);
+  };
 }

@@ -307,7 +307,16 @@ export class Foot {
     controls: InputFrame,
     seconds: number,
     clock: number,
-    { paused, looking = false, hands, aspect, eye: cutscene = null, riders = [], walk = null }: FootAsk,
+    {
+      paused,
+      looking = false,
+      hands,
+      aspect,
+      eye: cutscene = null,
+      riders = [],
+      walk = null,
+      roomHeld = false,
+    }: FootAsk,
   ): FootFrame {
     const still = paused || looking;
     const { walker, movement, forge } = this.context;
@@ -341,7 +350,7 @@ export class Foot {
     const camera = () => pushedIn(aimed(), effects.anima.push);
     const moved = walk ?? (still ? IDLE : { ...controls, locked: true });
     const shown = this.player.frame(moved, this.steps, seconds, clock, {
-      running: true,
+      running: !roomHeld,
       hands: hands && !still,
       markOf: () => crosshairPoint(camera(), aspect, this.boxes, shotBodies(foes.placed, fight.foes), groundAt),
       zoomOf: () => handsZoom(camera(), walker.player.view),

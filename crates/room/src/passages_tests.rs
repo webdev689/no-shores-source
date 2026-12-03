@@ -348,6 +348,27 @@ fn a_player_back_under_a_new_number_keeps_the_part_their_account_took() {
 }
 
 #[test]
+fn a_player_away_as_a_public_deal_was_done_is_paid_as_they_come_back_though_it_began_again() {
+    let (week, plan, mut room) = zone_room(Deal::Skirmish, None, Route::Public);
+    let (away, stays) = (diver(&mut room, week, &plan), diver(&mut room, week, &plan));
+    assert!(room.own(away, "away") && room.own(stays, "stays"));
+    room.zone_mut().expect("a zone").round.took_part.insert(away);
+    let character = room.players[&away].character.to_json();
+    room.leave(away);
+    for _ in 0..4 {
+        kill_all(&mut room);
+        room.tick();
+    }
+    assert!(room.passage_seen(stays).is_some_and(|seen| seen.done), "done while they were away");
+    run(&mut room, super::passage_deal::AGAIN_TICKS + 2);
+    assert!(room.passage_seen(stays).is_some_and(|seen| !seen.done), "begun again");
+    let back = room.join().expect("joined");
+    assert!(room.restore_character(back, &character));
+    assert!(room.own(back, "away"), "owned after its character is given back, as the server does");
+    assert!(dive(&room, back).is_some_and(|dive| dive.done && dive.paid == [plan.zone.number]), "paid as they came");
+}
+
+#[test]
 fn a_company_all_down_in_a_gloomy_zone_falls_back_and_loses_its_haul() {
     let gloomy = (2_900..2_990).find_map(|week| {
         let web = web(week);
@@ -582,6 +603,35 @@ fn a_homeward_dive_joining_another_islands_patrol_zone_loses_its_haul() {
     let found = &room.players[&player];
     assert!(found.character.passage.is_none());
     assert_eq!(found.character.materials.weapon_fragments, fragments, "lost");
+}
+
+#[test]
+fn a_diver_come_home_before_a_mouth_is_left_be_until_their_page_plays_the_patrol_zone_and_its_grace_after() {
+    let mut room = Room::new(Vec::new(), (0.0, 0.0));
+    assert!(room.open_mouths(ISLAND, vec![([0.0, 0.0], [0.0, 20.0])]));
+    let player = room.join().expect("joined");
+    let mut character = room.players[&player].character.clone();
+    let start = Start {
+        island: ISLAND,
+        week: 2_900,
+        route: Route::Public,
+        mouth: 0,
+        zone: 4,
+        depth: 5,
+        lamp: None,
+        seas: gear::Difficulty::Normal,
+    };
+    character.begin_dive(&start).expect("begun");
+    let dive = character.passage.as_mut().expect("diving");
+    (dive.lamp, dive.homeward) = (1, true);
+    assert!(room.restore_character(player, &character.to_json()));
+    run(&mut room, 15 * 60);
+    assert!(room.left_be(player), "the way home still plays on their page");
+    room.input(player, crate::Input { sequence: 1, seen: room.clock(), ..crate::Input::default() }).expect("in order");
+    run(&mut room, crate::landing::ARRIVAL_GRACE - 1);
+    assert!(room.left_be(player), "the arrival's grace");
+    run(&mut room, 2);
+    assert!(!room.left_be(player), "home, and fought as anyone");
 }
 
 #[test]

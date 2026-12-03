@@ -24,7 +24,8 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #353 The patrol zone draws whole as you arrive and the Saltgrass Downs gets its design pass toward Destiny 2's EDZ
 - #357 Leaving any screen takes the mouse back: no pointer is left on the screen
 - #359 A phone's quest list folds at a tap, its camera is the computer's, and its sea view follows the ship
-- #363 The desktop app releases without the Mac for now
+- #360 The passages overhauled and no death on arrival; the dungeon map placed right, blank each run, walked only,
+  with a light
 
 ## Built
 
@@ -309,6 +310,14 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **Left by the passages' audit (#360)**, found and unchecked: a room that takes over 10 s to judge a way on sends
+  the player to the ship; an answer after "No answer" is dropped; the pointer lock after the mouths' card. The way
+  between zones and the panels were seen offline only (`tools/uiShot.mjs`, 1280×720 and 844×390): on a real GPU and
+  a phone, and the arrival's grace in a live room, unseen.
+- **Left by the dungeon map's fix (#360)**: pictured headless only (SwiftShader, the Coldmouth Cloisters, at a
+  device scale of 1 and 1.25, the arrival room alone): a walk across several rooms, the company's marks under the
+  light, and a real GPU are unseen. `webgpu-shot.cjs` pictures at a device scale of 1 alone; a scale in the plan
+  would let a picture check a screen at 125 %, a toolkit change to agree.
 - **Left by #348**: the Test Ground works out every player's drawn hands each frame (`figureShown`), where the game
   does only for a player an Anima holds; a Dusk Daggers hit and a crack on the same foe in the same tick cannot be told
   apart on the page (the room's hit event marks no crack); `client/src/combat/fighting.ts` is at 586 lines, to split
@@ -465,9 +474,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
     zone's whole ground again. Unchecked: how #282's dungeon marks on the held map sit with the entrances' new places.
   - Its two dungeon navmesh fixes sit below #256's trim. Lion-grasslands' dungeon 3 reaches 0.981 of the floor
     beside its solids, just over the 0.98 bar: a prop-to-wall gap of 0.7 to 0.95 m stays shut.
-  - The passage zone's fingerprint (`passage_room_door_tests.rs`) reads 1d8a1b18 in the whole workspace's tests, as
-    pinned and as CI runs them, and f711b19e with `room-wasm`'s alone; why is unchecked (perhaps the dependencies'
-    features, unified only in the workspace).
+  - The passage zone's fingerprint (`passage_room_door_tests.rs`) reads as pinned (ba8305a8) both in the whole
+    workspace's tests and in `room-wasm`'s alone, seen in #360; the split once seen between them is not seen now.
   - A reconnect's join reuses its `?landing=`, so a socket blip stands the player at the zone they first landed at.
   - `tools/modules/breach_gate.py` and `catalogue.py` still say the gate is the Vale's: their next edit sets off the
     modules workflow's bake, so it waits for a modules change.

@@ -1,7 +1,8 @@
 //! A dive as the rooms play it: begun at a lamp, its depth counted only for the zones gone through, the passages'
-//! bounties counted once a zone, and the fourth lamp standing cold for Lanternfall's last step.
+//! bounties counted once a zone, the fourth lamp standing cold for Lanternfall's last step, and a diver left be as
+//! they arrive.
 
-use crate::{PassageAsk, PlayerId, Room, standing_on};
+use crate::{Input, PassageAsk, PlayerId, Room, standing_on};
 use combat::fighter::Action;
 use gear::dive::{Route, Start};
 use gear::objectives::{Deed, Objective};
@@ -174,12 +175,48 @@ fn the_fourth_lamp_stands_cold_for_lanternfalls_last_step_and_is_kindled_under_w
 }
 
 #[test]
+fn the_fourth_lamp_cold_for_a_diver_brings_its_waves_while_its_guard_waits_to_stand_again() {
+    let (week, plan, mut room) = zone_room(Deal::Lamp, Some(20), Route::Public);
+    let mut character = diving(week, &plan, Route::Public, None);
+    character.atheric_bounties.held.insert("lanternfall".to_owned(), (3, 0));
+    let holder = joined(&mut room, &character);
+    let lamp = plan.sites.lamp.expect("a lamp");
+    stand_at(&mut room, holder, [lamp[0] + 2.0, lamp[1]]);
+    for _ in 0..crate::passages::passage_deal::AGAIN_TICKS + 2 {
+        kill_all(&mut room);
+        room.players.get_mut(&holder).expect("in").fighter.health = 1e9;
+        room.tick();
+    }
+    let round = &room.zone().expect("a zone").round;
+    assert!(round.done_at.is_none() && round.number == 1, "begun again, its guard waiting beside them: {round:?}");
+    assert!(round.waves > 0, "the Tithe come while they have not lit it");
+}
+
+#[test]
 fn a_company_member_already_at_the_lamp_has_its_deal_done_as_another_begins_there() {
     let (week, plan, mut room) = zone_room(Deal::Lamp, Some(10), Route::Company);
     let walker = joined(&mut room, &diving(week, &plan, Route::Company, None));
     assert!(!room.mouths_open(walker), "the guard stands before them");
     joined(&mut room, &diving(week, &plan, Route::Company, Some(2)));
     assert!(room.mouths_open(walker), "the guard gone, the ways on are open for them too");
+}
+
+#[test]
+fn a_company_member_who_fought_a_lamps_guard_is_paid_as_it_stands_down_for_one_begun_there() {
+    let (week, plan, mut room) = zone_room(Deal::Lamp, Some(10), Route::Company);
+    let (fought, watched) = (
+        joined(&mut room, &diving(week, &plan, Route::Company, None)),
+        joined(&mut room, &diving(week, &plan, Route::Company, None)),
+    );
+    room.zone_mut().expect("a zone").round.took_part.insert(fought);
+    let lighter = joined(&mut room, &diving(week, &plan, Route::Company, Some(2)));
+    let dive = |room: &Room, player: PlayerId| {
+        room.players[&player].character.passage.as_ref().map(|dive| (dive.done, dive.paid.clone()))
+    };
+    let number = plan.zone.number;
+    assert_eq!(dive(&room, fought), Some((true, vec![number])), "paid for their part, as if back from away");
+    assert_eq!(dive(&room, watched), Some((true, Vec::new())), "its ways on open, no cache");
+    assert_eq!(dive(&room, lighter), Some((true, vec![number])), "the dive that lit it paid nothing more");
 }
 
 #[test]
@@ -197,4 +234,126 @@ fn a_way_on_that_fails_takes_the_dive_back_into_the_zone_it_went_on_from_as_it_w
     let dive = room.players[&back].character.passage.clone().expect("the dive kept");
     assert_eq!((dive.zone, dive.done, dive.from), (plan.zone.number, true, None), "here again, its deal done");
     assert!(room.mouths_open(back), "its ways on open again");
+}
+
+/// Zone `number` of the web of `week`, its plan and its public room.
+fn zone_of(week: u64, number: u16) -> (Plan, Room) {
+    let web = Web::of(passage::island(ISLAND).expect("Saltmere's passages"), week);
+    let plan = Plan::of(&web, number).expect("the zone lays");
+    let band = gear::world::island_levels(ISLAND).expect("Saltmere's band");
+    let modifiers = gear::passages::week_modifiers(ISLAND, week);
+    let room = Room::passage(&plan, band, modifiers, (ISLAND, week, Route::Public)).expect("a zone's room");
+    (plan, room)
+}
+
+/// A character diving the plan's zone at the highest level of its foes.
+fn leveled(week: u64, plan: &Plan) -> gear::Character {
+    let mut character = diving(week, plan, Route::Public, None);
+    let band = gear::world::island_levels(ISLAND).expect("Saltmere's band");
+    let level = passage::levels(band, plan.zone.depth).1;
+    character.earn_xp(u32::try_from(gear::power::xp_for_level(level)).expect("small"), None);
+    character
+}
+
+/// A diver at the highest level of zone `number`'s foes, come into it on a dive as a way on brings them, their page
+/// yet to play a frame there.
+fn arrived_in(week: u64, number: u16) -> (Room, PlayerId) {
+    let (plan, mut room) = zone_of(week, number);
+    let player = joined(&mut room, &leveled(week, &plan));
+    (room, player)
+}
+
+fn hurt(room: &Room, player: PlayerId) -> bool {
+    let fighter = room.players[&player].fighter;
+    fighter.health < fighter.health_max
+}
+
+fn first_input(room: &mut Room, player: PlayerId) {
+    room.input(player, Input { sequence: 1, seen: room.clock(), ..Input::default() }).expect("in order");
+}
+
+/// Zones whose foes strike a body standing still at the arrival within three seconds: a hollow and a dungeon.
+const STRUCK_SOON: [(u64, u16); 2] = [(2_900, 12), (2_901, 24)];
+
+#[test]
+fn the_foes_leave_a_diver_be_while_the_way_between_zones_plays_and_for_a_grace_once_their_page_plays() {
+    for (week, number) in STRUCK_SOON {
+        let (mut room, player) = arrived_in(week, number);
+        run(&mut room, 15 * 60);
+        assert!(!hurt(&room, player), "week {week} zone {number}: struck before their page played the zone");
+        first_input(&mut room, player);
+        run(&mut room, crate::landing::ARRIVAL_GRACE - 1);
+        assert!(!hurt(&room, player), "week {week} zone {number}: struck in the arrival's grace");
+        run(&mut room, 2);
+        assert!(!room.left_be(player), "week {week} zone {number}: fought as anyone once the grace is over");
+    }
+}
+
+#[test]
+fn a_diver_whose_page_played_before_their_dive_was_known_has_only_the_arrivals_grace() {
+    let (week, number) = STRUCK_SOON[0];
+    let (plan, mut room) = zone_of(week, number);
+    let player = room.join().expect("joined");
+    first_input(&mut room, player);
+    assert!(room.restore_character(player, &diving(week, &plan, Route::Public, None).to_json()));
+    run(&mut room, crate::landing::ARRIVAL_GRACE + 10 * 60);
+    assert!(hurt(&room, player), "a reload playing already is left be no longer than an arrival's grace");
+}
+
+#[test]
+fn a_body_stood_at_the_arrival_before_its_character_is_given_back_is_left_be_as_an_arrival() {
+    let (week, number) = STRUCK_SOON[0];
+    let (plan, mut room) = zone_of(week, number);
+    // The server holds a passage zone's joiner still while it claims their character, a second or more.
+    let player = room.join().expect("joined");
+    assert!(room.hold(player, true));
+    run(&mut room, 10 * 60);
+    assert!(!hurt(&room, player), "struck before their character was given back");
+    assert!(room.restore_character(player, &leveled(week, &plan).to_json()));
+    assert!(room.hold(player, false));
+    run(&mut room, 15 * 60);
+    assert!(!hurt(&room, player), "nor after it, while their page shows the way");
+}
+
+/// Stands the player `metres` from where they stand along the way they face, on the room's floor.
+fn walked(room: &mut Room, player: PlayerId, from: [f64; 2], metres: f64) {
+    let facing = room.players[&player].fighter.body.facing;
+    let [x, y] = [from[0] + libm::sin(facing) * metres, from[1] - libm::cos(facing) * metres];
+    let body = movement::Body { facing, ..standing_on(&room.floor, &room.blocks, x, y) };
+    room.players.get_mut(&player).expect("in").fighter.body = body;
+}
+
+#[test]
+fn the_arrivals_grace_holds_through_the_walk_in_and_ends_once_the_diver_goes_from_where_they_were_stood() {
+    let (week, number) = STRUCK_SOON[0];
+    let (mut room, player) = arrived_in(week, number);
+    first_input(&mut room, player);
+    run(&mut room, 1);
+    let body = room.players[&player].fighter.body;
+    let stood = [body.x, body.y];
+    // The way walks them in 1.5 s at a walk, some 6.6 m: still in the grace there.
+    walked(&mut room, player, stood, 6.6);
+    run(&mut room, 1);
+    assert!(room.left_be(player), "the walk in keeps the grace");
+    // Run on past it, they are fought at once, however much of its 6 s is left: no runner is carried untouched.
+    walked(&mut room, player, stood, 12.0);
+    run(&mut room, 1);
+    assert!(!room.left_be(player), "gone from the arrival, the grace is over");
+    walked(&mut room, player, stood, 0.0);
+    run(&mut room, 1);
+    assert!(!room.left_be(player), "coming back to it does not give it again");
+}
+
+#[test]
+fn a_divers_time_in_the_zone_runs_from_their_first_input_there_not_from_when_the_room_stood_them() {
+    let (week, number) = STRUCK_SOON[0];
+    let (mut room, player) = arrived_in(week, number);
+    let stood = room.clock();
+    run(&mut room, 12 * 60);
+    let seen = room.clock();
+    first_input(&mut room, player);
+    let arrived = room.zone().expect("a zone").arrived.get(&player).copied();
+    assert_eq!(arrived, Some(seen), "a Gauntlet's 90 s begin as the player sees the zone, not {stood}");
+    room.input(player, Input { sequence: 2, seen: room.clock(), ..Input::default() }).expect("in order");
+    assert_eq!(room.zone().expect("a zone").arrived.get(&player).copied(), Some(seen), "only the first input");
 }

@@ -65,6 +65,9 @@ code:
   - client/src/game/passages/pieceView.ts#piecesDrawer
   - client/src/game/passages/passageWay.ts#wayAt
   - client/src/game/passages/wayBetween.ts#WayBetween
+  - client/src/game/passages/wayOverlay.ts#wayNode
+  - client/src/game/passages/passageMarks.ts#depthTrack
+  - crates/room/src/landing.rs#grace_arrival
   - client/src/game/passages/passageMap.ts#passageSheet
   - client/src/game/passages/passageWords.ts#dealTracker
   - client/src/game/passages/passageWaypoint.ts#passageWaypoint
@@ -189,8 +192,9 @@ passages' own pieces standing in it with their solids.
   node file as `doors` (`bake::doors_of`): within 4 m of a door the page asks to begin, by its route, at the zone
   behind it, or at a lamp lit this week on that island or whose zone's foes stand at or under the player's level (its
   lamp counted lit for the dive but not the week, its zone's deal done and cache counted paid, the haul empty). Its
-  room lights that lamp for them as they come, and a company's route stands its guard down, its deal done and paying
-  no one (`stand_down_guard`); a public room's guard stands. The fourth lamp, depth 20, is no begin.
+  room lights that lamp for them as they come, and a company's route stands its guard down, its deal done, paying each
+  member there who took part against it as one back from away is paid, once a dive and never late (`stand_down_guard`);
+  a public room's guard stands. The fourth lamp, depth 20, is no begin.
 - **Going on** is asked within 4 m of an onward mouth, once the zone's deal was done while the player was in it, or
   at once from a Gauntlet; the dive is in the next zone from then, and the host moves the player there. Until it
   comes there it remembers the zone it went on from (`Dive::from`): should the next zone fail them (full, the week
@@ -207,7 +211,12 @@ passages' own pieces standing in it with their solids.
   whole, its haul lost; a homeward dive left fallen comes home with its haul lost. A reload or a closed tab costs no
   more than a death: logging in again, a character whose last room was its dive's zone goes back into it, on the
   same dive, as does a public dive whose last room was the zone it went on from, reloaded on the way between
-  ([[Accounts]], "Where a player logs back in").
+  ([[Accounts]], "Where a player logs back in"). A body the room stands at a zone's arrival, or before its mouth home,
+  is spared every foe's blow and shot (`grace_arrival`, `landing.rs`), from its join, before the server has given its
+  character back, on: up to 30 s while its page shows the way and
+  sends nothing, then 6 s from its first input there; sooner, once it goes 9 m from where it was stood (the walk in is
+  some 6.6 m), or strikes, shoots or casts. A Gauntlet's runner's time there runs from that first input too
+  (`arrival_seen`).
 
 ## A zone's room
 
@@ -255,7 +264,7 @@ passages' own pieces standing in it with their solids.
 | Hold | Its ring (a piece at its first spot, 6 m round, drawn on the floor) is held 90 s by a living player; a wave every 30 s, once the last is down |
 | Hunt | The marked band, "The Marked", an Elite, leading it on a round of the spots, is down |
 | Reckoning | Its three collectors, each named "Collector", are down; each, once a player comes within 12 m, runs to the spot farthest from them |
-| Gauntlet | A player whose dive is here and not done, having stood within 6 m of the arrival this round, reaches the farthest onward mouth (marked in the sites, `Sites::far_mouth`), or goes on through it; past 90 s from each one's arrival (an account's first in the zone this round, whatever dive it comes on, so a reload keeps it) or the round's start, the later, it is late, and pays no cache; the page's seconds left run the same. Each runner is done as they reach it (`reach_far_mouth`), paid at once if in time; the round is done once one has and no runner set out is still in their time |
+| Gauntlet | A player whose dive is here and not done, having stood within 6 m of the arrival this round, reaches the farthest onward mouth (marked in the sites, `Sites::far_mouth`), or goes on through it; past 90 s from each one's arrival (an account's first in the zone this round, whatever dive it comes on, so a reload keeps it, counted from its first input there; one away as a round begins again comes into it fresh, one there timed from its start) or the round's start, the later, it is late, and pays no cache; the page's seconds left run the same. Each runner is done as they reach it (`reach_far_mouth`), paid at once if in time; the round is done once one has and no runner set out is still in their time |
 | Ambush | Its three waves are beaten, each called as the last is down; its mouths are barred until then |
 | Sever | Its three tally posts, struck as foes standing still at their pieces and drawn as the posts alone, are broken; each is guarded |
 
@@ -267,11 +276,13 @@ floor at the navmesh's point nearest its place, never on a dungeon's rock or on 
 done for the dive of each player in the zone, opening their mouths, and pays its cache, once a dive, to those who took
 part: who brought down one of its foes, lit a dead lamp, opened the reliquary, gathered a node of the vein, held the
 ring or reached the far mouth, the part kept by account, so a player back under a new number after a reload keeps it,
-and one away as the deal was done is paid as they come back; only they count it toward the passages' bounties and the
-Atheric bounties. A hold ends as its player is hurt, measured from the health it found last, so a heal hides no hit;
-the zone's most foes and its great foes' health count only the players its room keeps, never a joiner not yet let
-in. In a public
-room it begins again 60 s on, its guards and targets standing again, its bands as the players there now make room for (a
+and one away as the deal was done is paid as their dive comes back, though another round has begun since
+(`Zone::owed`), never for a part their dive was paid the zone's cache for already; only they count it toward the
+passages' bounties and the Atheric bounties. A hold ends as its player is hurt, measured from the health it found last,
+so a heal hides no hit; the zone's most foes and its great foes' health count only the players its room keeps, never a
+joiner not yet let in. In a public
+room it begins again 60 s on, its guards and targets standing again, each once no player is within 12 m of its place
+(`keep_waiting`), the deal not done while one waits, its bands as the players there now make room for (a
 Hunt's marked band always among them), the rest standing again as more come; a player who came after it was done goes on
 once that round is done. A company's room does not begin again, and a member who comes after it was done finds it done;
 one whose dive downed a lamp's guard before a reload finds it down still in a room stood afresh.
@@ -288,8 +299,9 @@ one whose dive downed a lamp's guard before a reload finds it down still in a ro
   cache, the passages' main pay, is sized for that and a third more, which with its foes' share of a kill keeps the
   passages inside the band at every depth a player plays for its pay ([[Activities]], "The band").
 - **A lamp lit** (E held 2 s within 3 m of its plinth, once its guard is down and the deal done for the player's dive,
-  each player for themselves; one who came after its fight waits for the next round's, told "Done before you came")
-  keeps the
+  each player for themselves; in a round begun again, a dive whose fight there is done may light it until its guard
+  has stood again (`lamp_open`), the cold lamp's waves coming as once its guard is down; one who came after its fight
+  waits for the next round's, told "Done before you came") keeps the
   haul: items as found, Vestiges carried or to the vault or the mail, materials added. The day's first lamp lit on an
   island whose zone's foes stand within three levels of the player pays a dungeon of the day's clear and a sure
   Vestige in a Boss's colours; the first time each week each lamp of an island is lit pays its week's lamp, a sure
@@ -444,11 +456,19 @@ The page says only what a choice or an act needs, in short words:
   do, drawn where the room stands them for the player and gathered by E held, under ground among the dungeon's figures.
   A begin at a lamp lays the lamp's zone the room begins it at (the mouth's place among the mouths, or the last). E let
   go ends a hold, as a gather's. The haul stands on the right while anything is carried, its first five lines and then
-  "and 4 more" (on a phone's narrow view two, under the tracker), no wider than the view, with "Lost if you fall or
-  leave"; the leave held adds "What you carry is lost"; a respawn that empties it says "What you carried is lost." The
-  cold lantern found stands a moment low in the view (on a narrow one in the haul's place), its name in the Atheric
-  colour and its words. Home asked again once the dive has turned homeward goes home at once. The place's line reads
-  "Passage"; a company member in one is "In the passages", and Go to them says to go in at a mouth.
+  "and 4 more" (on a phone's narrow view two, under the tracker), no wider than the view, "CARRIED" over a brass rule,
+  each line led by a diamond (an item's in its rarity's colour, its name lit so, a Vestige's brass, the cold lantern's
+  the Atheric colour), and "Lost if you fall or leave" under a rule in the loss's ink; the leave held adds "What you
+  carry is lost"; a respawn that empties it says "What you carried is lost." The cold lantern found stands 6 s low in
+  the view (on a narrow one in the haul's place) as a banner, rising in and fading out: a dark band between two rules
+  in the Atheric colour, the lantern's seal beside its name in that colour's capitals spaced wide, and its words.
+  The zone beyond leads its sign and the mouths' card with its seal (the map's glyph for its kind, `sealNode`) beside
+  its name and the line under it, the dive's track across under them (`depthTrack`: a tick for each of the twenty
+  depths, the way down to it in brass, a diamond for each lamp, lit this week or cold, and its depth ringed bright); a
+  Gauntlet's goal stands on a band of its own over all, and each line of the deal, a current or a shut mouth is led by
+  a diamond in its colour. The mouths' card's name stands on a darker band over a brass rule. Home asked again once the
+  dive has turned homeward goes home at once. The place's line reads "Passage"; a company member in one is "In the
+  passages", and Go to them says to go in at a mouth.
 - **The pieces** stand as the deal stands for the player (`PieceState`): a mouth open or shut, the lamp and the dead
   lamps lit (gold) or cold (grey), a tally post whole or broken, the reliquary shut or opened. Above ground they are
   the islands' kit's `passage` modules, placed in the hollow (`withPieces`), a lamp's and a dead lamp's lantern (the
@@ -479,11 +499,16 @@ back, to the patrol zone from a zone, or to the hub, told why (`wayOut`, `tripOr
 | Beat | Seconds | What is seen |
 |---|---|---|
 | Leave | 1.5 at most | The character turns to the mouth taken and walks into it, the foot's own camera following; the room is left once they reach it. A Home and a crossing gate have none |
-| Rise | 1.5 | From where the foot's camera last stood up to the island seen whole, framed as an island's side is framed from the ship (`frameSide`), every zone of the web inside the picture |
-| Draw | 2 | The way so far (the patrol zone and each zone passed this dive) shown, and the way being taken drawn a dot at a time, 10 a leg, to the next zone's place |
-| Wait | until ready | Held over the island while the room gone to is joined (`wayClock`), a hollow's kits asked for meanwhile (`isles.warm`); then while the place is drawn unseen under the island until it has drawn whole (`drawnWhole`); 20 s at most from the join (`READY_WAIT_S`, as the veil waits) |
-| Down | 1.5 | Above ground, from a low framing over the arrival (3 m back, 10 m up, looking 12 m past it) into the foot's own camera (`settledShot`); under ground, where rock and ceilings stand over the place, none: the way cuts to the foot's own |
-| Walk | 1.5 | The character walks in from where the room stood them, the foot's own camera behind, kept out of the walls as on foot |
+| Rise | 1.5 | From where the foot's camera last stood up to the island seen whole, pulled out as a lens zooms out (its distance from what it looks at growing by the same factor each moment, so it lingers over the character before the island opens under it), the letterbox's bars closing in meanwhile. Over the island every place of the web is framed in the band between the upper bar and the place's name over the lower (`framedClear`): framed as an island's side is from the ship (`frameSide`) for a lens only as tall as that band, drawn back past the islands' highest where a web as wide as a continent's still overfills it, then turned down so the band's middle stands at the view's |
+| Draw | 2 | The way so far (the patrol zone and each zone passed this dive) a pale stitched track, and the way being taken drawn in gold over a glow, a spark at its head, to the next zone's place, ringed; 0.35 s in, the place gone to is named low in the view, rising into place: its depth in brass ("Depth 7 · lamp 2 in 3"; none for the patrol zone), its name in pale gold capitals spaced wide, a brass rule, and the dive's track under them (`depthTrack`) |
+| Wait | until ready | Held over the island while the room gone to is joined (`wayClock`), a hollow's kits asked for meanwhile (`isles.warm`); then while the place is drawn unseen under the island until it has drawn whole (`drawnWhole`); 20 s at most from the join (`READY_WAIT_S`, as the veil waits). The camera drifts in 3.5 % at most toward the island's middle, and the place gone to sends out ripples from its ring. The room gone to is sent no input meanwhile (`roomHeld`): its clock and the player's body there stand still |
+| Dip | 0.3 | The view dips to black, the name standing over it |
+| Down | 1.5 | Above ground, from a low framing over the arrival (3 m back, 10 m up, looking 12 m past it) into the foot's own camera (`settledShot`), coming up out of the black over 0.45 s, the name fading over 1 s where it stands; under ground, where rock and ceilings stand over the place, none: the way comes up out of the black in the foot's own |
+| Walk | 1.5 | The character walks in from where the room stood them, the foot's own camera behind, kept out of the walls as on foot, the letterbox opening |
+
+With motion reduced, nothing over the island breathes, ripples or slides. Each place of the web stands on the island as
+a small diamond, a lamp's larger and in brass (`wayOverlay`). A way on refused turns back (`turnBack`): the leg drawn
+back to the zone left, named as that zone, coming down there as its ground is.
 
 ### The passages' map
 
@@ -491,14 +516,15 @@ Held in a passage zone, under ground or above, the held map shows the web as a l
 [[Held Map]], "On land") in place of the land's: every zone a mark at its place by its deal's glyph, each deal by its
 kind's own on the passages' ringed disc (a Vault a strongbox, a Reliquary a casket under a peaked lid, a Reckoning
 three heads, an Ambush three waves, a Sever three tallies struck through), a Skirmish the land's crossed blades, a Vein
-its resource's mark, a lamp its lamp, burning gold once lit this week; the map's table saying each. Each zone is named
-beside its mark by its foes' levels as its sign says them ("Foes 15-18"; a lamp by its number too, "Lamp 2 lit · Foes
-7-10" once lit this week), in the loss's ink where they stand too strong for the player, the table keying that red
-"Foes too strong for you". The patrol zone is the way in, the passages' mouths' mark ("Way in"), its name lettered
-beside it. Every way of the web is washed faint ("Other ways"), the week's public way inked from zone to zone ("Public
-way"), the way come this dive a track ("The way you came") and the ways on from the player's zone footpaths ("Ways
-on"); "You" at the player's zone. The table keys the way in first, then the lamps and the deals, then the ways, and
-has no bar of lengths: the zones are gone between through mouths, never walked
+its resource's mark, a lamp its lamp, burning gold once lit this week; the map's table saying each. Each depth is named
+once by its zones' foes' levels as their signs say them ("Foes 15-18"; a lamp by its number too, "Lamp 2 lit · Foes
+7-10" once lit this week), beside the mark at the outer end of those that read the same (the lane farthest from the
+web's middle, where it has the most room), in the loss's ink where they stand too strong for the player, the table
+keying that red "Foes too strong for you". The patrol zone is the way in, the passages' mouths' mark ("Way in"), its
+name lettered beside it. Every way of the web is washed faint ("Other ways"), the week's public way inked from zone to
+zone ("Public way"), the way come this dive a track ("The way you came") and the ways on from the player's zone
+footpaths ("Ways on"); "You" at the player's zone. The table keys the way in first, then the lamps and the deals, then
+the ways, and has no bar of lengths: the zones are gone between through mouths, never walked
 ([[Dungeons Are Marked on the Map, Passage Doors Read as Passages, and the Legends Make Sense]]). It opens on the whole
 web, every mark inside it; a zone's name stands under, over or beside its mark or not at all, and those too close to be
 lettered at that scale come as the wheel draws in. Over the island, the way's places are every zone's and the patrol
