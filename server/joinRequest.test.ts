@@ -24,7 +24,8 @@ test('only a name the rooms open is a room: any other is refused before an objec
     passageRoomName('continent-1', 3, 2),
     'fleet-editor',
     'test-room-launch-1',
-    'home-west-1',
+    'home-west-1-0123456789abcdef',
+    'home-villa-31-0123456789abcdef',
     'cabin-0f8e0c3a1d2b4c5d8e9fa0b1c2d3e4f5',
   ];
   for (const name of rooms) assert.equal(roomName(asked(`room/${name}`)), name, name);
@@ -39,7 +40,8 @@ test('only a name the rooms open is a room: any other is refused before an objec
     'node-',
     'fleet',
     'test',
-    'home-west-10',
+    'home-west-1',
+    'home-west-10-0123456789abcdef',
     'cabin-0f8e',
   ])
     assert.equal(roomName(asked(`room/${name}`)), null, name);

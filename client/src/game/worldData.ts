@@ -2,14 +2,14 @@ import { ruinedName } from '../ruinedName.ts';
 import { type MapRegion, regionsOf } from '../overworld/regions.ts';
 import { type Post, type StationInfo, type Ways, socialLocked } from './nodes.ts';
 import type { LaidBreakable } from '../laidBreakable.ts';
-import type { HomeDoor } from '../city/plan.ts';
+import type { HomeDoor } from '../city/townsfolk.ts';
 
 /** A node's kind, as the edits files and the plans name it. */
 export type NodeKind = 'social' | 'patrol' | 'mission' | 'dungeon' | 'boss' | 'outpost';
 
 type Point = readonly [number, number];
 
-export type { HomeDoor } from '../city/plan.ts';
+export type { HomeDoor } from '../city/townsfolk.ts';
 
 /** A node: one section of a continent's land a player lands in, and its spawns. */
 export interface NodeInfo {

@@ -1,7 +1,7 @@
 // A landmass's node layouts as the layout crate serialises them (the land worker hands them over as JSON), and what
 // the game reads off them: each node's section and spawns, and which layouts stand near a point.
-import type { CityPlant, HomeDoor, Pad, Solid, Square, Way } from '../city/plan.ts';
-import type { Post, StationInfo, Ways } from '../city/townsfolk.ts';
+import type { CityPlant, Pad, Solid, Square, Way } from '../city/plan.ts';
+import type { HomeDoor, Post, StationInfo, Ways } from '../city/townsfolk.ts';
 import type { Grain } from '../city/walkGrain.ts';
 import { breakablesOf } from './smashing.ts';
 import type { LaidBreakable } from '../laidBreakable.ts';

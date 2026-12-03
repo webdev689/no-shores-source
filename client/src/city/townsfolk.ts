@@ -1,5 +1,5 @@
-// What the city crate writes of a social space's keepers and townsfolk: their stations, the ways they walk and the
-// posts they keep, read by a node's plan and by an explore hub's layout alike.
+// What the city crate writes of a social space's keepers and townsfolk: their stations, the ways they walk, the posts
+// they keep and its houses' doors, read by a node's plan and by an explore hub's layout alike.
 
 type Point = readonly [number, number];
 
@@ -54,4 +54,14 @@ export interface Post {
   readonly facing: number;
   readonly keep: Keep;
   readonly reached_from: number;
+}
+
+/** A house's shared door, a home bought behind it, in Overlook or Underbough (the city crate's `hub::homes`): the
+ *  house's key, the middle of its door's foot, where one stands before it, and the way they face to it (radians
+ *  clockwise from north). */
+export interface HomeDoor {
+  readonly key: string;
+  readonly door: Point;
+  readonly stand: Point;
+  readonly facing: number;
 }
