@@ -4,7 +4,7 @@ the packs.
     <python with bpy> -I tools/dungeon/build.py --out DIR [--style S ...] [--cc0 DIR] [--preview [flat]] [--pictures D]
 
 Each style (all of kits.json's, the passages' and cc0, by default) is built (styles/<style>.py, or cc0_build.py over
-the picks from --cc0, a folder of them named by SHA-256, else the mirror) and checked (envelope.py). It writes
+the picks as the mirror holds them, kept in --cc0's folder for the next build) and checked (envelope.py). It writes
 DIR/<style>.modules for each that passes, DIR/modules.blend, and with --preview DIR/previews/<sheet>.png by torchlight
 in the pictures from --pictures (else painted by previewPictures.ts) or in flat parts. It fails listing every problem.
 Point --out outside the repository: packs, models and renders are kept out of git.
@@ -119,7 +119,8 @@ def main():
     parser.add_argument('--out', required=True, help='the folder to write into, outside the repository')
     parser.add_argument('--style', action='append', choices=[*catalog.PACKS, catalog.CC0],
                         help='a style, passage or cc0 (repeat for more)')
-    parser.add_argument('--cc0', help="a folder holding the CC0 picks, each named by its SHA-256, else the mirror's")
+    parser.add_argument('--cc0', help='a folder of the CC0 picks as the mirror names them; one missing is fetched '
+                        'and kept there')
     parser.add_argument('--preview', nargs='?', const='pictures', choices=['pictures', 'flat'],
                         help="render a contact sheet a style, in the game's pictures (the default) or flat parts")
     parser.add_argument('--pictures', help="previewPictures.ts's folder, for pictures of another climate or season")

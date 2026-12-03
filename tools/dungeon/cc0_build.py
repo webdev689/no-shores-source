@@ -1,11 +1,12 @@
 """Makes the CC0 pack's modules from the owner's picks: each module of content/dungeon/kits.json's `cc0` section out
 of its pick's file (content/dungeon/cc0.json), in Blender.
 
-A module's contract shapes its pick, in this order: `objects` or `without`, `turn` (degrees counter-clockwise seen
-from above), `tilt` ([degrees its top falls north, then east]), `keep` (a box of the bounds by fractions, x east, y
-south, z up), `cut` (a plane `at` fractions, removing the side `toward` points to), `largest`, `breach` and `split`.
-Then every module is cleaned, cut to its budget, turned outward, scaled and seated facing north, put in its parts and
-given UVs in metres: the Dungeons note's "The CC0 pieces" says how.
+A contract shapes its pick in this order: `objects` or `without`, `turn` (degrees counter-clockwise from above), `tilt`
+([degrees its top falls north, then east]), `join` (a share of the width taken out at the middle, the cut bridged),
+`keep` (a box of the bounds by fractions, x east, y south, z up), `cut` (a plane `at` fractions, removing the side
+`toward` points to), `largest`, `breach` and `split`. Every module is cleaned, cut to its budget, turned outward, its
+open pieces made thin solids, seated facing north, put in its parts, given UVs in metres and shaded (`flat`: flat
+faces).
 """
 import math
 import os
@@ -34,6 +35,8 @@ MERGE = 1e-5
 # How many times the budget's collapse is tried, each with a smaller share, before the piece is refused: many loose
 # pieces (a chain's links) keep a least each that no share goes under.
 TRIES = 8
+# How thick an open piece (a sheet, a pane) is made, a share of its size: its two sides never meet, nor does it show.
+SHEET = 0.002
 # A heightmap's grid, cells a side, before the budget thins it.
 RELIEF_CELLS = 160
 
@@ -284,6 +287,20 @@ def _breach(bm, breach):
     _delete(bm, gone)
 
 
+def _join(bm, share):
+    """Takes out the middle `share` of the width, east to west, and bridges the two cut edges: two halves that taper
+    to meet at a point (a rock arch's horns) become one piece, as deep where they join as where they were cut."""
+    low, high = _bounds(bm)
+    middle, half = (low.x + high.x) / 2, share * (high.x - low.x) / 2
+    for x in (middle - half, middle + half):
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-6, plane_co=(x, 0, 0),
+                               plane_no=(1, 0, 0))
+    _delete(bm, [face for face in bm.faces if abs(_centre(face).x - middle) < half])
+    near = (high.x - low.x) * MERGE
+    bmesh.ops.bridge_loops(bm, edges=[edge for edge in bm.edges if edge.is_boundary and
+                                      all(abs(abs(vertex.co.x - middle) - half) < near for vertex in edge.verts)])
+
+
 def _shape(bm, contract):
     """The contract's turns and cuts, then the clean, in the order the module's docstring gives."""
     first = catalog.PARTS.index(contract['parts'][0])
@@ -295,6 +312,8 @@ def _shape(bm, contract):
         # Blender's y is north: the top falls north by turning about x the other way.
         turn = Matrix.Rotation(math.radians(east), 3, 'Y') @ Matrix.Rotation(math.radians(-north), 3, 'X')
         bmesh.ops.rotate(bm, verts=bm.verts[:], cent=(0, 0, 0), matrix=turn)
+    if 'join' in contract:
+        _join(bm, contract['join'])
     low, high = _bounds(bm)
     size = max(high - low)
     bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=size * MERGE)
@@ -327,10 +346,56 @@ def _triangles(data):
     return sum(len(polygon.vertices) - 2 for polygon in data.polygons)
 
 
+def _open(bm):
+    """The loose pieces with an open edge: a sheet, a pane, a box with no lid."""
+    return [island for island in _islands(bm) if any(edge.is_boundary for face in island for edge in face.edges)]
+
+
+def _backed_triangles(data):
+    """A mesh's triangles once its open pieces are made solid (_back)."""
+    bm = bmesh.new()
+    bm.from_mesh(data)
+    _back(bm)
+    count = sum(len(face.verts) - 2 for face in bm.faces)
+    bm.free()
+    return count
+
+
+def _back(bm):
+    """Makes each open piece a thin solid, SHEET of its size thick: its faces again behind it on points of their own,
+    wound the other way, and its open edges closed between the two. The page draws only a face's front, so a sheet
+    would vanish seen from behind, and a back on the front's own points would fight it wherever both are lit."""
+    # Triangles first: a bent quad's back would be cut along its other diagonal and cross its front.
+    bmesh.ops.triangulate(bm, faces=[face for island in _open(bm) for face in island])
+    seen = set()
+    for face in [face for island in _open(bm) for face in island]:
+        if frozenset(face.verts) in seen:
+            # A face on another's corners (the pick's own, or a folded quad's) goes: its back would be the other's.
+            bm.faces.remove(face)
+        else:
+            seen.add(frozenset(face.verts))
+    bm.normal_update()
+    for island in _open(bm):
+        corners = [vertex.co for face in island for vertex in face.verts]
+        depth = SHEET * max(max(axis) - min(axis) for axis in zip(*corners))
+        # Each point goes back along its own piece's faces only: a point another piece touches is not bent by it.
+        behind = {}
+        for face in island:
+            for vertex in face.verts:
+                behind[vertex] = behind.get(vertex, Vector()) + face.normal
+        copies = {vertex: bm.verts.new(vertex.co - way.normalized() * depth) for vertex, way in behind.items()}
+        for face in island:
+            bm.faces.new([copies[vertex] for vertex in reversed(face.verts)]).material_index = face.material_index
+            for loop in face.loops:
+                if loop.edge.is_boundary:
+                    a, b = loop.vert, loop.link_loop_next.vert
+                    bm.faces.new([b, a, copies[a], copies[b]]).material_index = face.material_index
+
+
 def _budget(item, budget):
-    """Thins an object's mesh to at most `budget` triangles by collapsing edges, trying a smaller share each time
-    the last left too many."""
-    count = _triangles(item.data)
+    """Thins an object's mesh to at most `budget` triangles, its open pieces made solid (_back), by collapsing edges,
+    trying a smaller share each time the last left too many."""
+    count = _backed_triangles(item.data)
     share = budget / count
     for _ in range(TRIES):
         if count <= budget:
@@ -340,7 +405,7 @@ def _budget(item, budget):
         evaluated = item.evaluated_get(bpy.context.evaluated_depsgraph_get())
         data = bpy.data.meshes.new_from_object(evaluated)
         item.modifiers.remove(modifier)
-        count = _triangles(data)
+        count = _backed_triangles(data)
         if count <= budget:
             old, item.data = item.data, data
             data.name = old.name
@@ -402,8 +467,11 @@ def make(module, contract, entry, path, collection):
     bm = bmesh.new()
     bm.from_mesh(item.data)
     _outward(bm)
+    _back(bm)
+    # A point in no face, drawn nowhere, would set where the piece is seated.
+    bmesh.ops.delete(bm, geom=[vertex for vertex in bm.verts if not vertex.link_faces], context='VERTS')
     bm.to_mesh(item.data)
     bm.free()
     _seat(item.data, contract['size'])
     _paint(item.data)
-    return kit.shade(item, 35.0)
+    return kit.shade(item, None if contract.get('flat') else 35.0)

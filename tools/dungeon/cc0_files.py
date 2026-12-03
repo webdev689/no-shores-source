@@ -1,6 +1,6 @@
-"""The CC0 picks' files as the dungeon build takes them: each pick of content/dungeon/cc0.json fetched by its SHA-256
-from a folder or from the mirror, checked against the manifest, and the members its modules use unpacked into a
-folder of its own.
+"""The CC0 picks' files as the dungeon build takes them: each pick of content/dungeon/cc0.json as the mirror holds it
+(a zip's slim copy), from a folder or the mirror, checked against the manifest, and the members its modules use
+unpacked into a folder of its own.
 
 Plain Python, so the tests read it without Blender; a 7z needs py7zr, which only the build job installs.
 """
@@ -22,16 +22,25 @@ def picks(manifest=None):
 
 
 def fetched(entry, folder=None, fetch=r2.fetch):
-    """A pick's bytes: from `folder`, where each file is named by its SHA-256 and extension, else from the mirror;
-    checked against the manifest either way."""
-    name = f"{entry['sha256']}.{cc0_mirror.extension(entry)}"
-    if folder:
-        path = os.path.join(folder, name)
-        if not os.path.isfile(path):
-            sys.exit(f"{entry['id']}: {path} is missing (--cc0 holds each pick named by its SHA-256)")
+    """A pick as the mirror holds it (its slim copy where it has one), checked against the manifest: from `folder`,
+    where each is named as on the mirror, else from the mirror, then kept in `folder` for the next build."""
+    key = cc0_mirror.key_of(entry)
+    path = os.path.join(folder, os.path.basename(key)) if folder else None
+    if path and os.path.isfile(path):
         with open(path, 'rb') as file:
-            return cc0_mirror.checked(entry, file.read())
-    return cc0_mirror.checked(entry, cc0_mirror.get(r2.PUBLIC + cc0_mirror.key_of(entry), fetch))
+            return cc0_mirror.checked(entry, file.read(), cc0_mirror.pinned(entry))
+    status, data = fetch('GET', r2.PUBLIC + key)
+    if status == 404:
+        sys.exit(f"{entry['id']}: {key} is not mirrored yet: the dungeon-modules workflow's mirror job puts it on R2, "
+                 "and it needs the repository's CLOUDFLARE_TOKEN secret")
+    if status != 200:
+        sys.exit(f'{r2.PUBLIC + key} answered {status}: {data[:200]!r}')
+    data = cc0_mirror.checked(entry, data, cc0_mirror.pinned(entry))
+    if path:
+        os.makedirs(folder, exist_ok=True)
+        with open(path, 'wb') as file:
+            file.write(data)
+    return data
 
 
 def unpacked(entry, data, members, into):

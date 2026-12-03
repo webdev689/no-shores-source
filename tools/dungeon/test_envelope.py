@@ -677,7 +677,68 @@ class CC0Files(unittest.TestCase):
         with self.assertRaises(SystemExit):
             cc0_files.unpacked(entry, data, ['a/none.obj'], os.path.join(self.folder, 'again'))
         with self.assertRaises(SystemExit):
-            cc0_files.fetched(dict(entry, sha256='0' * 64), self.folder)
+            cc0_files.fetched(dict(entry, size=1), self.folder)
+
+    def slimmed(self, order, deflated):
+        """crystals-lowpoly's entry and a zip of the build's two members and another, in `order`, packed as asked."""
+        archive = io.BytesIO()
+        kind = zipfile.ZIP_DEFLATED if deflated else zipfile.ZIP_STORED
+        with zipfile.ZipFile(archive, 'w', kind) as packed:
+            for name in order:
+                packed.writestr(zipfile.ZipInfo(name, date_time=(2020, 5, 1, 12, 0, 0) if deflated else
+                                                (2024, 1, 2, 3, 4, 6)), f'{name} in full\n' * 50, kind)
+        data = archive.getvalue()
+        return dict(self.entry(data, name='crystals.zip'), id='crystals-lowpoly'), data
+
+    def test_a_zip_is_mirrored_as_its_slim_copy_the_same_bytes_however_its_source_was_packed(self):
+        wanted, other = ['OBJ/crystal_1.obj', 'OBJ/crystal_18.obj'], 'Textures/crystal.png'
+        self.assertEqual(cc0_mirror.members({'id': 'crystals-lowpoly'}), wanted)
+        first, data = self.slimmed([other, *reversed(wanted)], True)
+        second, again = self.slimmed([*wanted, other], False)
+        self.assertNotEqual(data, again)
+        kept = cc0_mirror.slim(first, data)
+        self.assertEqual(kept, cc0_mirror.slim(second, again))
+        with zipfile.ZipFile(io.BytesIO(kept)) as copy:
+            self.assertEqual(copy.namelist(), wanted)
+            self.assertEqual({(info.compress_type, info.date_time) for info in copy.infolist()},
+                             {(zipfile.ZIP_STORED, cc0_mirror.STAMP)})
+            self.assertEqual(copy.read(wanted[1]), b'OBJ/crystal_18.obj in full\n' * 50)
+        entry = dict(first, slim={'sha256': hashlib.sha256(kept).hexdigest(), 'size': len(kept)})
+        sent = []
+
+        def put(data, folder, extension, kind):
+            sent.append(data)
+            return f'{folder}/{hashlib.sha256(data).hexdigest()}.{extension}'
+
+        answer = lambda method, url, *rest: (404, b'') if method == 'HEAD' else (200, data)  # noqa: E731
+        self.assertEqual(cc0_mirror.mirror([entry], answer, put), [f"dungeon/cc0/{entry['slim']['sha256']}.zip"])
+        self.assertEqual(sent, [kept])
+        with self.assertRaises(SystemExit) as stop:
+            cc0_mirror.mirror([dict(entry, slim=dict(entry['slim'], size=1))], answer, put)
+        self.assertIn('its slim copy', str(stop.exception))
+
+    def test_a_file_over_what_r2_takes_in_one_request_is_refused_before_it_is_downloaded(self):
+        big = dict(self.entry(b'big'), size=cc0_mirror.MOST_BYTES + 1)
+        with self.assertRaises(SystemExit) as stop:
+            cc0_mirror.mirror([big], lambda *args: self.fail('asked'), lambda *args: self.fail('sent'))
+        self.assertIn('pick: 95000001 bytes', str(stop.exception))
+
+    def test_a_pick_missing_from_the_folder_comes_from_the_mirror_and_is_kept_or_names_the_mirror_job(self):
+        entry = self.entry(b'pick bytes')
+        asked = []
+
+        def fetch(method, url):
+            asked.append(url)
+            return 200, b'pick bytes'
+
+        held = os.path.join(self.folder, 'held')
+        self.assertEqual(cc0_files.fetched(entry, held, fetch), b'pick bytes')
+        self.assertEqual(cc0_files.fetched(entry, held, fetch), b'pick bytes')
+        self.assertEqual(asked, [r2.PUBLIC + cc0_mirror.key_of(entry)], 'the second build takes the kept copy')
+        with self.assertRaises(SystemExit) as stop:
+            cc0_files.fetched(self.entry(b'not yet'), held, lambda *args: (404, b''))
+        self.assertIn('not mirrored yet', str(stop.exception))
+        self.assertIn('CLOUDFLARE_TOKEN', str(stop.exception))
 
     def test_a_pick_that_is_one_file_is_written_whole_and_holds_no_member(self):
         entry = self.entry(b'blend', name='statue.blend')
@@ -704,6 +765,14 @@ class CC0Manifest(unittest.TestCase):
         for texture in self.MANIFEST['textures']:
             self.assertEqual(len(texture['pixels']), 2)
             self.assertGreaterEqual(texture['frames'], 1)
+
+    def test_each_zip_the_build_reads_is_mirrored_slim_and_nothing_mirrored_is_over_what_r2_takes(self):
+        for entry in self.MANIFEST['picks'] + self.MANIFEST['textures']:
+            read = cc0_mirror.extension(entry) == 'zip' and cc0_mirror.members(entry)
+            self.assertEqual('slim' in entry, bool(read), entry['id'])
+            pin = cc0_mirror.pinned(entry)
+            self.assertRegex(pin['sha256'], '^[0-9a-f]{64}$')
+            self.assertLessEqual(pin['size'], cc0_mirror.MOST_BYTES, entry['id'])
 
     def test_each_pick_names_the_modules_made_of_it_and_each_module_its_pick(self):
         picks = cc0_files.picks(self.MANIFEST)

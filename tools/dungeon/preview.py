@@ -104,6 +104,8 @@ def dress(style, pictures):
                 shader.inputs['Base Color'].default_value = (0, 0, 0, 1)
                 shader.inputs['Emission Color'].default_value = linear
                 shader.inputs['Emission Strength'].default_value = 1.0
+                if part == 'crystal':
+                    _facing(material, shader)
             continue
         width, height, rgba = picture
         name = f'{style}.{part}'
@@ -120,6 +122,25 @@ def dress(style, pictures):
         links.new(nodes.new('ShaderNodeTexCoord').outputs['UV'], mapping.inputs['Vector'])
         links.new(mapping.outputs['Vector'], texture.inputs['Vector'])
         links.new(texture.outputs['Color'], shader.inputs['Base Color'])
+
+
+def _facing(material, shader):
+    """A crystal's glow by how squarely each face meets the eye, as the page's facing_share (dungeonShaders.ts) has
+    it: 0.55 edge on, its whole glow face on, so its facets differ."""
+    nodes, links = material.node_tree.nodes, material.node_tree.links
+    dot = nodes.new('ShaderNodeVectorMath')
+    dot.operation = 'DOT_PRODUCT'
+    geometry = nodes.new('ShaderNodeNewGeometry')
+    links.new(geometry.outputs['Normal'], dot.inputs[0])
+    links.new(geometry.outputs['Incoming'], dot.inputs[1])
+    square = nodes.new('ShaderNodeMath')
+    square.operation = 'ABSOLUTE'
+    links.new(dot.outputs['Value'], square.inputs[0])
+    share = nodes.new('ShaderNodeMath')
+    share.operation = 'MULTIPLY_ADD'
+    share.inputs[1].default_value, share.inputs[2].default_value = 0.45, 0.55
+    links.new(square.outputs['Value'], share.inputs[0])
+    links.new(share.outputs['Value'], shader.inputs['Emission Strength'])
 
 
 def _stage(lit):

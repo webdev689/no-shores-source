@@ -20,8 +20,9 @@ permissions:
   contents: read
 
 jobs:
-  # Puts each file content/dungeon/cc0.json names on R2 by its hash, one already there skipped, so the build takes
-  # the picks from there and never from the sites they came from. It holds the token, so it installs nothing.
+  # Puts each file content/dungeon/cc0.json names on R2 by its hash (a zip the build reads as its slim copy), one
+  # already there skipped, so the build takes the picks from there and never from the sites they came from. It holds
+  # the token, so it installs nothing.
   mirror:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -62,8 +63,9 @@ jobs:
       - name: Install Blender's module and the TypeScript tools
         run: pip install bpy==5.3.0 pillow py7zr && npm ci
       # The previews are the pieces in the game's own pictures by torchlight, for a person to look over.
+      # The CC0 picks come from the mirror once, kept in a folder the second build takes them from.
       - name: Build every style's pieces
-        run: python -I tools/dungeon/build.py --out "$RUNNER_TEMP/modules" --preview
+        run: python -I tools/dungeon/build.py --out "$RUNNER_TEMP/modules" --cc0 "$RUNNER_TEMP/cc0" --preview
       - name: Check the packs the build wrote
         env:
           DUNGEON_MODULES: ${{ runner.temp }}/modules
@@ -72,7 +74,7 @@ jobs:
       # leave the manifest and every machine's own build disagreeing.
       - name: Build again and check every pack is the same bytes
         run: |
-          python -I tools/dungeon/build.py --out "$RUNNER_TEMP/again"
+          python -I tools/dungeon/build.py --out "$RUNNER_TEMP/again" --cc0 "$RUNNER_TEMP/cc0"
           for pack in "$RUNNER_TEMP"/modules/*.modules; do cmp "$pack" "$RUNNER_TEMP/again/$(basename "$pack")"; done
       # A build that differs from the other is kept for a week, both builds as far as they went, so their packs can be
       # set beside each other and another machine's.

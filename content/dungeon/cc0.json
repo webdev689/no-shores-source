@@ -1,5 +1,5 @@
 {
-  "about": "The owner's fifty CC0 picks for the dungeons (bible/05-Decisions/The Dungeons May Wear Free CC0 Models and Textures, Each the Owner's Pick.md): each file's source, author, licence proof, download, SHA-256 and size, the styles it fits, the part each of its materials wears, and the modules made of it (kits.json's cc0 section); then the three textures. tools/dungeon/cc0_mirror.py keeps a copy of each on R2 by its hash.",
+  "about": "The owner's fifty CC0 picks for the dungeons (bible/05-Decisions/The Dungeons May Wear Free CC0 Models and Textures, Each the Owner's Pick.md): each file's source, author, licence proof, download, SHA-256 and size, the styles it fits, the part each of its materials wears, and the modules made of it (kits.json's cc0 section); then the three textures. tools/dungeon/cc0_mirror.py keeps each on R2 by its hash, a zip the build reads as its slim copy: only those members, its own hash and size beside.",
   "picks": [{
     "id": "colossus",
     "name": "Statue holding Lightpost (armoured giant)",
@@ -11,6 +11,10 @@
     "file": "Statue.zip",
     "sha256": "c3a353c0a8a1beb652f23db5957ae6705efb0fa9dbb480f15ffb9ec4fb32554c",
     "size": 38065250,
+    "slim": {
+      "sha256": "d7f8f190ee9506424340b22db7bf6d7420d23f82396455c222013b3101a34e36",
+      "size": 577413
+    },
     "styles": ["halls", "barrow", "crypt"],
     "part": "stone",
     "uses": ["cc0.colossus.standing", "cc0.colossus.fallen", "cc0.colossus.head"]
@@ -25,6 +29,10 @@
     "file": "stone_bridge_2.zip",
     "sha256": "e6fea4496edf2f5749107f77ea7de4c20bdc1b929da40babf7669b1df7bce7a1",
     "size": 3846194,
+    "slim": {
+      "sha256": "5900d3a4a34fd503b541760714c047b2cf9f0f288ee0274b7799620e7014c485",
+      "size": 510380
+    },
     "styles": ["halls", "crypt", "barrow"],
     "part": "stone",
     "uses": ["cc0.bridge.span"]
@@ -39,6 +47,10 @@
     "file": "bridge_0.zip",
     "sha256": "ef7ba97278328e9efbc9f8e1f661de5b226fcb9473409ec6e955e4948979b1e9",
     "size": 47079323,
+    "slim": {
+      "sha256": "76b3080c7d1615197a86127c551030721861a6e43bde60073e8774c9baeb7226",
+      "size": 1565544
+    },
     "styles": ["halls", "crypt", "sanctum"],
     "part": "stone",
     "uses": ["cc0.bridge.pier"]
@@ -53,6 +65,10 @@
     "file": "005_stone_bridge.zip",
     "sha256": "17cbbb537bfe3ed41adcd6cc85936faabbfe7812b9b0b96a7a7be30e3df214ef",
     "size": 328601,
+    "slim": {
+      "sha256": "eb9032e4ed39090e04e81e45c6381faebaf56530787a683ea9b6116cb7ee3933",
+      "size": 519624
+    },
     "styles": ["barrow", "halls", "mines"],
     "part": "stone",
     "uses": ["cc0.bridge.stone"]
@@ -102,6 +118,10 @@
     "file": "003_bridge.zip",
     "sha256": "7943da44478d751b1e393b91ba6f578efe41a900dd6fc09e99e1c5c9558e7089",
     "size": 153393,
+    "slim": {
+      "sha256": "24f44596de46b1fdb82ac487b4736e4bb654a1e27f50a0405a0ccba87fef40b2",
+      "size": 553972
+    },
     "styles": ["mines", "caverns"],
     "part": "wood",
     "uses": ["cc0.bridge.rope"]
@@ -116,6 +136,10 @@
     "file": "rocky_arch.zip",
     "sha256": "8ef17e03f0c02a7ea707b22813322e592c4c2dbe2e5c44733976786dbdf35ac2",
     "size": 4776831,
+    "slim": {
+      "sha256": "feb0b424b4ab61c5d46a8ab407fa6a96b2edda2ab287e231cbaf011de2de2504",
+      "size": 4746676
+    },
     "styles": ["caverns", "mines"],
     "part": "stone",
     "uses": ["cc0.bridge.rock"]
@@ -147,6 +171,10 @@
     "file": "set_of_stairs_model.zip",
     "sha256": "1cc626bef762cd3b2aa8f0d103eb951ffb15b8f76a8ace2502f6a88bbf97a219",
     "size": 568476,
+    "slim": {
+      "sha256": "dbe1f66597c9e392f695ca1940ea6104333d49ba6e491ca392d2b360ecf54eab",
+      "size": 65136
+    },
     "styles": ["crypt", "halls", "cells"],
     "part": "stone",
     "uses": ["cc0.stair.well"]
@@ -181,6 +209,10 @@
     "file": "Fantasy Props MegaKit[Standard].zip",
     "sha256": "8b6f7e806d222e585478f0e1bdc6b271bbc7bc6f84dd6af8ca703a7c64f0cb1e",
     "size": 150213360,
+    "slim": {
+      "sha256": "69180310d55b31844e5edfd7dfd244d37e3dd31c1292cdb3393607cc65e7c8c2",
+      "size": 1167932
+    },
     "styles": ["crypt", "halls", "mines", "cells"],
     "part": "iron",
     "parts": {
@@ -253,6 +285,10 @@
     "file": "free_mine_assets.zip",
     "sha256": "526057cfbfa67933f7fe9173c730212b479a3fb3feb5a71f33ace377f0e4fcb5",
     "size": 15879070,
+    "slim": {
+      "sha256": "e7d5fbf15c3881a4e2dca69ab1cdaa2dd871ba0c5d8f78cbf6fe9872df0ff7bc",
+      "size": 4787130
+    },
     "styles": ["mines", "caverns"],
     "part": "wood",
     "parts": {
@@ -272,6 +308,10 @@
     "file": "mines_asset_fbx_gltf_blend.zip",
     "sha256": "460bf6e666186b3244bf6e915c4e60cc89a920517bd19793ff451b79aedbabfb",
     "size": 52911960,
+    "slim": {
+      "sha256": "1e5579d92ec7916709177a80efa8168a219bea3122a661eae766110a0f43dc1d",
+      "size": 108906
+    },
     "styles": ["mines"],
     "part": "iron",
     "uses": ["cc0.mine.hoist"]
@@ -401,6 +441,10 @@
     "file": "Fantasy Ruins Pack.zip",
     "sha256": "12dad8708181bef31ac5e688fb61dc3232138206a6f004407044215f5fd64dfd",
     "size": 30991009,
+    "slim": {
+      "sha256": "92e4242268596a09ff6c2746a752740f4fe2ff517488e6116e9b712b00363736",
+      "size": 248035
+    },
     "styles": ["halls", "crypt", "sanctum", "barrow"],
     "part": "stone",
     "parts": {
@@ -460,6 +504,10 @@
     "file": "ogrerelief_by_lfa.com_.zip",
     "sha256": "db4fb09e2ba4ae090a946f559ec16fcdf874628b4cd4bc254e305187758f84b9",
     "size": 3600596,
+    "slim": {
+      "sha256": "10108b61e70a5fc1c139208f21e41c6d8feb77d5a287c8327218e0dc81193d98",
+      "size": 48086
+    },
     "styles": ["crypt", "caverns", "barrow"],
     "part": "stone",
     "uses": ["cc0.relief.ogre"]
@@ -590,6 +638,10 @@
     "file": "cremation_urn.zip",
     "sha256": "cabe67712c8a855fa50f804c125ade4c255489c5a7c7d339e41b4c17caf37d3e",
     "size": 437979,
+    "slim": {
+      "sha256": "995fd2f6d0930c411f2eba7c05748f14b0fdf2aa8035aef66e79dbd25221ecd7",
+      "size": 626742
+    },
     "styles": ["crypt", "sanctum"],
     "part": "stone",
     "uses": ["cc0.urn"]
@@ -618,6 +670,10 @@
     "file": "bloody_altar.zip",
     "sha256": "dbed5d219c4c7836455fdc34a9d8b22b4267f1969af4d3b4a59c5c85131c7752",
     "size": 8453919,
+    "slim": {
+      "sha256": "5ad689d17bea0fb8c0114c4e6ae45880541b8ae79e07162bd5b7a7b83b93aad2",
+      "size": 522226
+    },
     "styles": ["crypt", "cells", "barrow"],
     "part": "stone",
     "uses": ["cc0.chapel.altar"]
@@ -646,6 +702,10 @@
     "file": "3d_crystals_new.zip",
     "sha256": "4d4cbeb76ce6d89b24162b8645be9c636ddd6d34c65fab1936e5af69a71b832e",
     "size": 4561938,
+    "slim": {
+      "sha256": "6e4a69f6e56d0ea7877be22dc75a635825af6818e60f9968f2e75609fb43784b",
+      "size": 4016010
+    },
     "styles": ["caverns", "mines"],
     "part": "crystal",
     "parts": {
@@ -663,6 +723,10 @@
     "file": "crystals_0.zip",
     "sha256": "5ddb07175d793b19c51157354424d7c96f75625a5904b787e5b916bc5e6f5dd8",
     "size": 1572591,
+    "slim": {
+      "sha256": "fdbec2542015a1c815a2eba2dc75c65a8c0cea0f9a0286f34c618fe77c9fba42",
+      "size": 99718
+    },
     "styles": ["caverns", "mines"],
     "part": "crystal",
     "uses": ["cc0.crystal.2", "cc0.crystal.3"]
@@ -677,6 +741,10 @@
     "file": "CAVE_PACK_PRO v.1.0.zip",
     "sha256": "d09c8d7183d596eb678f245f1aca27a12d30eb914333440b02a0e0142345c520",
     "size": 205781626,
+    "slim": {
+      "sha256": "e5e9d89ebc3580df37de2de998936e59ad9144253da3d78e57447d3b8db146bc",
+      "size": 629803
+    },
     "styles": ["caverns", "mines"],
     "part": "stone",
     "uses": ["cc0.cave.1", "cc0.cave.2", "cc0.cave.3", "cc0.cave.4"]
@@ -705,6 +773,10 @@
     "file": "75340_WaterPoweredSawmillUpload_blend.zip",
     "sha256": "401b24a4b240eba41c299072000dd3420262e0a6fa8d86206e0a92e002b02637",
     "size": 1728770,
+    "slim": {
+      "sha256": "4db793182a695a70afa931fea4df6bacd3087ea4ee4b384440c0c2b3a9ee8a5d",
+      "size": 2847120
+    },
     "styles": ["mines"],
     "part": "wood",
     "parts": {
