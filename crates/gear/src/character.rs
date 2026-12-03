@@ -194,6 +194,9 @@ pub struct Character {
     /// The dive under way in an island's passages, with its haul (`dive.rs`); none outside one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub passage: Option<crate::dive::Dive>,
+    /// The trip under way in a hub town's forest (`trek.rs`); none outside one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trek: Option<crate::trek::Trek>,
     /// The Atheric bounties held and finished (`atheric_bounty.rs`).
     #[serde(default, skip_serializing_if = "crate::atheric_bounty::Bounties::is_empty")]
     pub atheric_bounties: crate::atheric_bounty::Bounties,
@@ -323,6 +326,7 @@ impl Character {
             errand: None,
             last: None,
             passage: None,
+            trek: None,
             atheric_bounties: crate::atheric_bounty::Bounties::default(),
             furniture: std::collections::BTreeMap::new(),
             uniques: std::collections::BTreeSet::new(),
