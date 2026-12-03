@@ -1,12 +1,15 @@
 //! The life skills' nodes in a room and the act that works one (`gear::skills`). A player begins the act at a node
 //! within reach (`Asked::Gather`), their page plays it, and says it done, clean or not (`Asked::GatherDone`): the room
 //! pays it once the act's least time has passed and the body still reaches the node, from the table of the room's
-//! place, and the node is spent for the player until it returns (`patrol.rs`). Let go of (`Asked::StopGather`), the
-//! act ends and nothing is lost. Where each room's nodes stand is `sites.rs`; what a full stock leaves out of a
-//! node's draw, `full.rs`.
+//! place, and the node is spent for the player until it returns (`patrol.rs`): on a sea island and in a block of
+//! Explore's forest, kept on their character until the day turns, so it holds in every room of the place. Let go of
+//! (`Asked::StopGather`), the act ends and nothing is lost. Where each room's nodes stand is `sites.rs`; what a full
+//! stock leaves out of a node's draw, `full.rs`.
 
 mod full;
 mod sites;
+
+pub use sites::forest_nodes;
 
 use crate::asks::{GATHER_GRACE_TICKS, MOUNTED, NODE_REACH, NOT_YET, OUT_OF_REACH, STOCK_FULL};
 use crate::{PlayerId, Room, Standing};
@@ -57,7 +60,7 @@ pub struct MaterialNode {
 }
 
 /// A room's nodes, numbered by their place here as the page numbers them, and the place whose table they draw from
-/// where the room names one: a sea island's, or Beacon Shore's Explore (`Room::set_gather_place`).
+/// where the room names one: a sea island's, or a hub town's forest's region's (`Room::set_gather_place`).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Nodes {
     pub(crate) list: Vec<MaterialNode>,
@@ -103,7 +106,7 @@ impl MaterialNode {
 
 impl Room {
     /// Names the place whose table the room's nodes draw from, as a region's key: `beacon-shore` for Beacon Shore's
-    /// Explore, whose island the world names none for.
+    /// Explore, whose island the world names none for, as its forest's blocks name it (`Room::forest`).
     pub fn set_gather_place(&mut self, place: &'static str) {
         self.gather.place = Some(place);
     }
@@ -239,6 +242,7 @@ impl Room {
         let Some(table) = self.draw_of(player, &spot) else { return OUT_OF_REACH };
         let (dice, level, source) = (self.dice(player), self.find_level(), self.source);
         let (isle, day, minute) = (self.isle.as_ref().map(|isle| isle.seed), self.day(), self.minute);
+        let block = self.forest_block().map(|block| (block.hub.clone(), block.week, block.depth));
         let rich_seam = self.current(passage::Current::RichSeam).is_some();
         let Some(found) = self.players.get_mut(&player) else { return OUT_OF_REACH };
         let mut gathered = None;
@@ -261,6 +265,10 @@ impl Room {
         // On a sea island the node stays spent for the character until the day turns, in any room of it.
         if let Some(seed) = isle {
             found.character.activity.gather_on(day, seed, node);
+        }
+        // In a forest's block, on the character's week there, so it holds in every copy of the block.
+        if let Some((hub, week, depth)) = &block {
+            found.character.gather_in_forest((hub, *week, *depth), day, node);
         }
         if let Some(owner) = &found.owner {
             self.gathered.entry(owner.clone()).or_default().push((node, minute));

@@ -275,6 +275,12 @@ impl Tables {
     pub fn of(&self, place: &str) -> Option<&Table> {
         self.0.get(place)
     }
+
+    /// A place's key as the tables hold it, by an island's continent id or a region's key: none for one with no table.
+    #[must_use]
+    pub fn key(&self, place: &str) -> Option<&str> {
+        self.0.get_key_value(place).map(|(key, _)| key.as_str())
+    }
 }
 
 impl PlaceFile {

@@ -1,14 +1,19 @@
-//! Where nodes stand: a sea island's are its own dressing's, a dungeon's against its walls, each drawn the same each
-//! time and worked from open ground beside it.
+//! Where nodes stand: a sea island's are its own dressing's, a forest block's its tract's trees and ferns, a dungeon's
+//! against its walls, each drawn the same each time and worked from open ground beside it. A forest block's node
+//! worked stays spent for its character in every copy of the block until the day turns.
 
 use super::act_tests::work;
+use super::forest_nodes;
 use super::sites::DUNGEON_APART_M;
 use super::{Look, MaterialNode};
-use crate::asks::NODE_REACH;
+use crate::asks::{NODE_REACH, OUT_OF_REACH};
 use crate::{PlayerId, Room};
+use gear::Character;
 use gear::skills::Skill;
-use isle::nodes::Growth;
+use isle::catalog::{Role, catalog};
+use isle::nodes::{Growth, NODES_APART_M};
 use movement::Terrain;
+use wilds::{Tract, Venture};
 
 /// Where the islands of these tests lie in the world.
 const AT: [f64; 2] = [612_345.5, 287_654.25];
@@ -110,4 +115,82 @@ fn a_passages_vein_is_quarried_and_pictured_as_ore() {
         assert_eq!(MaterialNode::of_resource([0.0; 3], vein.pictured().expect("a pile")).skill, Skill::Quarrying);
         assert!(pictured.id == resource.id || pictured.id == "cairn_iron", "{}: {}", resource.id, pictured.id);
     }
+}
+
+const HUB: &str = "underbough";
+const WEEK: u64 = 2_900;
+
+/// The tract of Underbough's forest's week at `depth`, and its kind.
+fn tract_at(depth: u32) -> Tract {
+    let venture = Venture::of(wilds::forest(HUB).expect("Underbough's forest"), WEEK);
+    venture.tract(&venture.stop(depth))
+}
+
+#[test]
+fn a_forest_blocks_nodes_are_its_trees_felled_and_ferns_reaped_apart_alike_in_every_copy_and_worked_beside_them() {
+    let (mut trees, mut ferns) = (0, 0);
+    for depth in 1..=7 {
+        let tract = tract_at(depth);
+        let room = Room::forest(&tract, (HUB, WEEK, depth));
+        let drawn = forest_nodes(&tract);
+        assert_eq!(room.nodes(), Room::forest(&tract_at(depth), (HUB, WEEK, depth)).nodes(), "{depth}: every copy");
+        assert_eq!(room.nodes().len(), drawn.len(), "{depth}: one for each drawn");
+        assert_eq!(room.gather.place, Some("beacon-shore"), "{depth}: the Beacon Shore's table");
+        let count = |growth: Growth| drawn.iter().filter(|node| node.growth == growth).count();
+        assert!(count(Growth::Tree) <= 3 && count(Growth::Shrub) <= 2 && count(Growth::Rock) == 0, "{depth}");
+        (trees, ferns) = (trees + count(Growth::Tree), ferns + count(Growth::Shrub));
+        for (number, (node, from)) in room.nodes().iter().zip(&drawn).enumerate() {
+            let role = catalog().module(tract.placements[from.placement].module).role;
+            let skill = if role == Role::Tree { Skill::Forestry } else { Skill::Gathering };
+            assert!(matches!(role, Role::Tree | Role::Shrub), "{depth}: a tree or a fern, not {role:?}");
+            assert_eq!((node.skill, node.look), (skill, Look::Placement(from.placement as u32)), "{depth}");
+            assert_eq!([node.x, node.y], from.at, "{depth}: in the tract's own frame");
+            let apart = |other: &&isle::nodes::Node| libm::hypot(other.at[0] - from.at[0], other.at[1] - from.at[1]);
+            let before = drawn[..number].iter();
+            assert!(before.clone().all(|other| apart(&other) >= NODES_APART_M), "{depth}: apart");
+            assert!(before.clone().all(|other| other.placement != from.placement), "{depth}: twice");
+        }
+        // Every one is worked from where it says a body stands.
+        let mut room = Room::forest(&tract, (HUB, WEEK, depth));
+        let player = room.join().expect("a room with space");
+        for (number, from) in (0..).zip(&drawn) {
+            room.players.get_mut(&player).expect("in").fighter.health = 1e9;
+            stand_at(&mut room, player, from.stand);
+            let body = room.fighter(player).expect("in").body;
+            let node = room.nodes()[usize::from(number)];
+            assert!(room.node_reached(&body, &node, NODE_REACH), "{depth}: node {number} out of reach");
+            assert_eq!(work(&mut room, player, number, true), 0, "{depth}: node {number} worked");
+        }
+    }
+    assert!(trees > 0 && ferns > 0, "trees felled and ferns reaped");
+}
+
+#[test]
+fn a_forest_blocks_node_worked_stays_spent_for_its_character_in_every_copy_until_the_day_turns() {
+    let depth = 2;
+    let tract = tract_at(depth);
+    let block = || Room::forest(&tract, (HUB, WEEK, depth));
+    let joined = |room: &mut Room, character: &Character| {
+        let player = room.join().expect("a room with space");
+        assert!(room.restore_character(player, &character.to_json()), "let in");
+        room.players.get_mut(&player).expect("in").fighter.health = 1e9;
+        stand_at(room, player, forest_nodes(&tract)[0].stand);
+        player
+    };
+    let mut room = block();
+    let player = joined(&mut room, &Character::starting());
+    assert_eq!(work(&mut room, player, 0, true), 0, "worked");
+    let kept = room.player(player).expect("in").character.clone();
+    let mut copy = block();
+    let again = joined(&mut copy, &kept);
+    assert!(!copy.nodes_for(again).any(|(number, _)| number == 0), "spent in another copy");
+    assert_eq!(work(&mut copy, again, 0, true), OUT_OF_REACH, "and not worked there");
+    assert!(copy.nodes_for(again).any(|(number, _)| number == 1), "the others stand");
+    copy.set_minute(copy.minute + 60 * 24);
+    copy.tick();
+    assert!(copy.nodes_for(again).any(|(number, _)| number == 0), "back once the day turns");
+    let mut later = block();
+    later.set_minute(60 * 24);
+    let next_day = joined(&mut later, &kept);
+    assert!(later.nodes_for(next_day).any(|(number, _)| number == 0), "nor kept spent into the next day");
 }
