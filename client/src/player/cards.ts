@@ -9,7 +9,7 @@ import { TRIM_ALPHA, coverSteps, coversOf } from '../forge/coverLight.ts';
 import { type DyeTable, PaletteSnap, type Rgb } from '../forge/dyes.ts';
 import { type Figure, type ForgeLooks, HORSE_LAYER, layersOf, mirroredGear, mirroredHair } from '../forge/looks.ts';
 import type { HairColours, RaceSkins } from '../forge/skins.ts';
-import { ForgeStore } from '../forge/store.ts';
+import { ForgeStore, forgeTable } from '../forge/store.ts';
 import { FigurePoints } from './forgeHands.ts';
 import { RETRY_AFTER_MS } from '../forge/stripCache.ts';
 import { stripsOf } from './composeJob.ts';
@@ -89,12 +89,13 @@ export interface CardMaker {
 export async function openCards(
   maker: CardMaker,
 ): Promise<{ forge: Cards; store: ForgeStore; looks: ForgeLooks; hair: HairColours }> {
-  const store = await ForgeStore.open();
-  const [looks, skins, hair, dyes] = await Promise.all([
-    store.table<ForgeLooks>('looks'),
-    store.table<RaceSkins>('skins'),
-    store.table<HairColours>('hair'),
-    store.table<DyeTable>('dyes'),
+  // The tables are named by the manifest, not the index, so they come beside it.
+  const [store, looks, skins, hair, dyes] = await Promise.all([
+    ForgeStore.open(),
+    forgeTable<ForgeLooks>('looks'),
+    forgeTable<RaceSkins>('skins'),
+    forgeTable<HairColours>('hair'),
+    forgeTable<DyeTable>('dyes'),
   ]);
   const colours: Colours = { skins, hair, snap: new PaletteSnap(dyes.palette) };
   // Frames are composed in a worker where one can start, so the page's thread only uploads them.

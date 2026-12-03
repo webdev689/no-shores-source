@@ -142,12 +142,14 @@ interface, the Test Ground's and the editors' panels too, is laid at the ratio i
 
 ## The flow
 
-`flow.ts` holds where the player is: loading behind a veil, on foot in a node, at sea, or over an island's side
-choosing a landing. It is pure: the game hands it what happened and draws what
-it answers. `gameBoot.ts` makes the pieces (the rooms, the modules, the scene, the world and the place arrived at),
-`game.ts` keeps the flow, the ways into each place and the player's actions, `travel.ts` the travel between places
-behind the veil, and `gameFrame.ts` draws each frame of the mode the flow is in, a frame on foot first heeding the
-activities' word (`startActivities`: a gate that shut, a company that fell); each mode is its own module.
+`flow.ts` holds where the player is: loading behind a veil, on foot in a node, at sea, or over an island's side choosing
+a landing. It is pure: the game hands it what happened and draws what it answers. `gameBoot.ts` makes the pieces (the
+rooms, the modules, the scene, the world and the place arrived at), opening the landmass as soon as the world is read,
+beside the forge, the movement rules and the Sloop, since the land's worker takes seconds over it; the story's brig and
+frigate are fetched while it does. `game.ts` keeps the flow, the ways into each place and the player's actions,
+`travel.ts` the travel between places behind the veil, and `gameFrame.ts` draws each frame of the mode the flow is in, a
+frame on foot first heeding the activities' word (`startActivities`: a gate that shut, a company that fell); each mode
+is its own module.
 
 | From | Happening | To |
 |---|---|---|
@@ -661,15 +663,14 @@ sails out from its berth ("Landings").
 - **The compass** stands at the top's middle at sea as on foot, turned with the view, the status line under it.
   It marks each hostile ship within its sight of the ship in red, other players' within 900 m in bone, a fight's struck
   captains grey ([[Interface]]). It hides while the held map is up at the helm.
-- **The waters.** The game opens the waters once, just after its first frame (`pageWaters.ts`), with the port
-  cities from the land files (`portsOf`, which the server reads too); the held map, the friendly ships and the sea all
-  read that one opening, the ship's first putting to sea awaiting it. The place's line at sea, at the helm and in
-  Manage names
-  the water the ship is in, its band and holder ("The Fen Deeps, levels 22-26, Grey Tithe"; "The Lantern Sea, Overlook's
-  home waters" within 10 km of its coast, "The Lantern Sea, levels 1-4, Grey Tithe" past it; a ruined city's "The
-  Lattice"). A notice (DFO's toast) says for 6 s when the line changes, the ship entering another water or crossing
-  the Lantern Sea's 10 km either way ("Entering The Mistwrack, levels 16-19, The Lattice.") and when a hostile ship is
-  first sighted ("A Tithe Brig sighted, 12 km off."), the nearest first.
+- **The waters.** The game opens the waters once, just after its first frame (`pageWaters.ts`), with the port cities
+  from the land files (`portsOf`, which the server reads too); the held map, the friendly ships, the sea and its weather
+  all read that one opening, the ship's first putting to sea awaiting it. The place's line at sea, at the helm and in
+  Manage names the water the ship is in, its band and holder ("The Fen Deeps, levels 22-26, Grey Tithe"; "The Lantern
+  Sea, Overlook's home waters" within 10 km of its coast, "The Lantern Sea, levels 1-4, Grey Tithe" past it; a ruined
+  city's "The Lattice"). A notice (DFO's toast) says for 6 s when the line changes, the ship entering another water or
+  crossing the Lantern Sea's 10 km either way ("Entering The Mistwrack, levels 16-19, The Lattice.") and when a hostile
+  ship is first sighted ("A Tithe Brig sighted, 12 km off."), the nearest first.
 - **The Grey Tithe's ships** sail the sea round the ship from the sea room ([[Naval Combat]], "At sea"), at its
   voyage's pace. As one comes near the voyage eases down, held to ×1 within 700 m of the ship, and the voyage's line
   says so; the game sails its ship at the pace the room sailed it at, drawn to where the room has it. A bold one that

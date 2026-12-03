@@ -148,6 +148,10 @@ owner has said "later" or "not now", the owner's words follow the question.
   Options encounter does ([[Naval Combat]], "Limits")? The owner: "Not now".
 - **The Drowned Vale at Hard** ([[The Drowned Vale as Claude Builds It]]): the owner's "no respawn" is read as within a
   running encounter, so the fallen stand again between encounters. Is that the reading meant?
+- **Keeping each built island on the player's computer**: the character screen waits mostly on the game building the
+  island the player stands on. Kept on the player's computer after the first visit (about 15 MB an island, built
+  afresh in the background when the game changes), a second visit would reach the character screen sooner. Should
+  the game keep them?
 - **Chests** ([[Pick - Chest]]): the chest model from DFO is recorded as one the owner supplied. Is it?
 - **The first Breach's new mechanics**, proposed by the audits and not built
   ([[The Drowned Vale as Claude Builds It]]). The owner: "Not now".

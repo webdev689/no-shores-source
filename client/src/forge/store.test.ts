@@ -1,6 +1,15 @@
 import { strict as assert } from 'node:assert';
 import { mock, test } from 'node:test';
-import { BLOCK_BYTES, ForgeStore, PackBlocks, RETRY_AFTER_MS, joinedRange, pictureRange, stripAt } from './store.ts';
+import {
+  BLOCK_BYTES,
+  ForgeStore,
+  PackBlocks,
+  RETRY_AFTER_MS,
+  forgeTable,
+  joinedRange,
+  pictureRange,
+  stripAt,
+} from './store.ts';
 
 const manifest = { base: 'https://renders.example/', index: 'index/a.json', tables: {} };
 const index = {
@@ -105,4 +114,35 @@ test('a strip and its depth side by side in one pack are one range, split where 
     null,
     'another kind',
   );
+});
+
+test('a table the figures and the hands both ask for is read once, and one that failed is read afresh', async () => {
+  const tabled = { base: 'https://renders.example/', index: 'index/b.json', tables: { looks: 'tables/l.json' } };
+  const asked: string[] = [];
+  let failing = true;
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (async (url: string) => {
+    asked.push(url);
+    if (failing) return new Response('', { status: 404 });
+    return url.endsWith('index/b.json') ? Response.json(index) : Response.json({ bodies: {} });
+  }) as typeof fetch;
+  try {
+    await assert.rejects(forgeTable('looks', tabled), /answered 404/);
+    failing = false;
+    const [store, first, second] = await Promise.all([
+      ForgeStore.open(tabled),
+      forgeTable('looks', tabled),
+      forgeTable('looks', tabled),
+    ]);
+    assert.equal(first, second, 'one table, shared');
+    assert.equal(await store.table('looks'), first, 'the store hands on the same read');
+    assert.deepEqual(
+      asked.filter((url) => url.endsWith('tables/l.json')),
+      ['https://renders.example/tables/l.json', 'https://renders.example/tables/l.json'],
+      'the failed read, then one more',
+    );
+    await assert.rejects(forgeTable('hair', tabled), /no table named hair/);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
 });

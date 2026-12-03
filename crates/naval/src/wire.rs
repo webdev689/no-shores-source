@@ -3,11 +3,11 @@
 //! (client/src/network/seaFight.ts).
 
 use crate::arms::Side;
-use crate::ballistics::flight;
+use crate::ballistics::{Ball, flight};
 use crate::captain::{Captain, Mode};
 use crate::damage::{State, Zone};
 use crate::fight::{Aim, CAPTAIN, End, Event, Fight, Orders, PLAYER, Part, Piece, Refusal, Sailor, Vessel};
-use crate::guns::Shot;
+use crate::guns::{Shot, bore_m};
 use crate::shots::ShipId;
 use crate::shots::ShotEvent;
 use crate::shots::Stop;
@@ -19,6 +19,8 @@ pub const VESSEL_NUMBERS: usize = 34;
 /// A captain's mind's numbers in a view (`captain_numbers`).
 pub const MIND_NUMBERS: usize = 5;
 pub const STOP_NUMBERS: usize = 10;
+/// A ball aloft's numbers in a view (`aloft_numbers`).
+pub const ALOFT_NUMBERS: usize = 9;
 /// The farthest a look may lay, metres: past every gun's reach.
 const MOST_RANGE_M: f64 = 1e5;
 
@@ -113,8 +115,9 @@ fn vessel_numbers(vessel: &Vessel) -> Vec<f64> {
 }
 
 /// An event's numbers in a view of the fight's tick `tick`, its ships as the view numbers them (`seen`).
-/// Each begins with its kind: muzzle (ship, point, launch), hit (ship struck, by, zone, point), splash and land
-/// (point), run-out (side), state (ship, state), refused (why, side, seconds left), no-sail, load (shot), ram (ship
+/// Each begins with its kind: muzzle (ship, point, launch, its ball's load), hit (ship struck, by, zone, point, the
+/// ball's load), splash (point, the ball's load) and land (point), run-out (side), state (ship, state), refused (why,
+/// side, seconds left), no-sail, load (shot), ram (ship
 /// struck, by, point, hull dealt); then, each naming the fight's tick it happened on first: splash (x, y), hit (ship,
 /// point in its frame, part), sail lost (ship, sail), mast fell (ship, mast), struck (ship), sinking (ship), flotsam
 /// (its number, x, y, kind), gathered (its number, the player), boarding (ship); then a barrel rolled (ship, where it
@@ -125,18 +128,20 @@ fn event_numbers(event: &Event, tick: f64, seen: &impl Fn(ShipId) -> f64) -> Opt
     let piece = |kind: Piece| f64::from(kind.number());
     let count = |count: usize| count as f64;
     Some(match *event {
-        Event::Shot(ShotEvent::Muzzle { shooter, point: at, launch }) => {
-            [vec![1.0, seen(shooter)], point(at), point(launch)].concat()
+        Event::Shot(ShotEvent::Muzzle { shooter, point: at, launch, shot }) => {
+            [vec![1.0, seen(shooter)], point(at), point(launch), vec![shot_number(shot)]].concat()
         }
-        Event::Shot(ShotEvent::Hit { shooter, target, zone, point: at, .. }) => {
+        Event::Shot(ShotEvent::Hit { shooter, target, zone, point: at, shot, .. }) => {
             let zone = match zone {
                 Zone::Hull => 0.0,
                 Zone::Holed => 1.0,
                 Zone::Rig => 2.0,
             };
-            [vec![2.0, seen(target), seen(shooter), zone], point(at)].concat()
+            [vec![2.0, seen(target), seen(shooter), zone], point(at), vec![shot_number(shot)]].concat()
         }
-        Event::Shot(ShotEvent::Splash { point: at, .. }) => [vec![3.0], point(at)].concat(),
+        Event::Shot(ShotEvent::Splash { point: at, shot, .. }) => {
+            [vec![3.0], point(at), vec![shot_number(shot)]].concat()
+        }
         Event::Shot(ShotEvent::Land { point: at, .. }) => [vec![4.0], point(at)].concat(),
         Event::Shot(ShotEvent::Gone { .. }) => return None,
         Event::RunOut { side, .. } => vec![5.0, side_number(side)],
@@ -189,6 +194,16 @@ pub fn seen_in(me: ShipId, first: ShipId, id: ShipId) -> ShipId {
 #[must_use]
 pub fn told_numbers(event: &Event, tick: f64) -> Option<Vec<f64>> {
     event_numbers(event, tick, &|id: ShipId| f64::from(id))
+}
+
+/// A ball aloft as every view carries it, `ALOFT_NUMBERS`: where it is at `clock` (the fight's), its own radius (not
+/// its load's sweep), its load, how long it has flown (seconds) and its launch (m/s), so the browser draws each load as
+/// it flies: grape's bag opening, chain tumbling across its line, heated shot's glow trailing back along its way.
+#[must_use]
+pub fn aloft_numbers(ball: &Ball, clock: f64) -> [f64; ALOFT_NUMBERS] {
+    let flown = clock - ball.born;
+    let ([x, y, z], [east, south, up]) = (flight(ball.start, ball.launch, flown), ball.launch);
+    [x, y, z, bore_m(&ball.gun, ball.shot), shot_number(ball.shot), flown, east, south, up]
 }
 
 /// Where a gun's ball stops, `STOP_NUMBERS`: whether it does (0 still aloft, else 1), seconds after it left its gun,
@@ -265,8 +280,7 @@ pub fn view_numbers(
     let balls: Vec<&_> = fight.balls.iter().filter(|ball| ball.fired).collect();
     numbers.push(balls.len() as f64);
     for ball in balls {
-        let at = flight(ball.start, ball.launch, fight.clock - ball.born);
-        numbers.extend([at[0], at[1], at[2], ball.gun.radius_m]);
+        numbers.extend(aloft_numbers(ball, fight.clock));
     }
     numbers.push(fight.barrels.len() as f64);
     for barrel in &fight.barrels {

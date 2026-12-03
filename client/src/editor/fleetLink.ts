@@ -1,4 +1,4 @@
-import type { Batteries, FightEvent, FightLay } from '../rules/fightRules.ts';
+import type { Aloft, Batteries, FightEvent, FightLay } from '../rules/fightRules.ts';
 import type { FleetLook } from '../rules/fleetRules.ts';
 import type { Pose, ShipFloats } from '../rules/landRules.ts';
 import type { fightDisplay } from '../ships/fightDisplay.ts';
@@ -69,7 +69,7 @@ export interface FleetSession {
   shipPose(): Pose;
   own(): FleetVessel | null;
   others(): readonly FleetVessel[];
-  balls(now: number): (readonly [number, number, number, number])[];
+  balls(now: number): Aloft[];
   /** Each fire barrel afloat: its number, then where it floats. */
   barrels(): readonly (readonly [number, number, number, number])[];
   lay(look: FleetLook, now: number): FightLay | null;

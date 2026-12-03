@@ -17,12 +17,14 @@ import { newPlayer } from '../player/player.ts';
 import type { Walker } from '../player/walker.ts';
 import type { InputFrame } from '../player/input.ts';
 import type { Block, MovementRules } from '../rules/movementRules.ts';
+import { deckToWorld, type Lying } from '../ships/deck.ts';
 import type { LandWorker } from '../terrain/landClient.ts';
 import type { InDungeon } from './footTrips.ts';
 import type { InBreach } from './breachView.ts';
 import type { Speak } from './footGear.ts';
 import type { UsePrompt } from './usePrompt.ts';
 import type { EventProp } from '../city/eventProps.ts';
+import type { Laid } from '../combat/worldSounds.ts';
 import type { HudFrame } from '../combat/hud.ts';
 import type { Marked } from '../combat/marksOver.ts';
 import type { CardAt } from '../player/cards.ts';
@@ -61,6 +63,8 @@ export interface FootContext {
   readonly cameraBlocks?: readonly Block[];
   /** What E does at the passages where the player stands: a patrol zone's mouths, a zone's ways on and lamps. */
   readonly passageUses?: () => Uses | null;
+  /** Where the place's own frame lies in the world, where it has one (a boarded ship's deck): heard there. */
+  readonly laidIn?: () => Lying | null;
 }
 
 /** How far down a player arriving in a social space looks, radians: over the parapet onto the city, as the Tower's
@@ -278,3 +282,8 @@ export async function closedIfThrown<T>(link: { close?(): void }, work: () => Pr
     throw error;
   }
 }
+
+/** A deck's lying as the world's sounds place its frame: its points where it lies, its bearings turned by its
+ *  heading. */
+export const laidOf = (lying: Lying | null): Laid | null =>
+  lying && { heading: lying.heading, toWorld: ([x, y, z]) => deckToWorld(lying, x, y, z) };

@@ -299,6 +299,59 @@ fn isles_are_land_and_keep_their_own_clearance() {
     }
     let (centre, _) = isles[0];
     assert_eq!(waters.water_at([centre[0].floor(), centre[1].floor()]), None, "inside an isle is land");
+    for clear_m in [3_000.0, 25_000.0] {
+        let points = grid_points(9_000.0);
+        let one_by_one: Vec<bool> = points.iter().map(|&point| waters.clearance(point) >= clear_m).collect();
+        assert_eq!(waters.clear_of_land(points.into_iter(), clear_m), one_by_one, "{clear_m} m clear of the isles");
+    }
+}
+
+/// The points of a grid over the frame and a little past it, `step` apart, off the buckets' lines.
+fn grid_points(step: f64) -> Vec<[f64; 2]> {
+    let (columns, rows) = ((FRAME_WIDTH_M as f64 / step) as i64, (FRAME_HEIGHT_M as f64 / step) as i64);
+    (-1..=rows + 1)
+        .flat_map(|row| {
+            (-1..=columns + 1).map(move |column| [(column as f64 + 0.37) * step, (row as f64 + 0.61) * step])
+        })
+        .collect()
+}
+
+#[test]
+fn the_mask_of_clear_points_agrees_with_clearance_point_by_point() {
+    let waters = Waters::new(&world_layout());
+    let mut points = grid_points(7_000.0);
+    points.extend([[f64::NAN, 0.0], [0.0, 0.0], [FRAME_WIDTH_M as f64, FRAME_HEIGHT_M as f64]]);
+    for clear_m in [0.0, 3_000.0, 40_000.0] {
+        let one_by_one: Vec<bool> = points.iter().map(|&point| waters.clearance(point) >= clear_m).collect();
+        assert_eq!(waters.clear_of_land(points.iter().copied(), clear_m), one_by_one, "{clear_m} m clear");
+    }
+}
+
+#[test]
+fn crossing_or_nested_coasts_have_every_point_of_a_mask_measured() {
+    let square = |left: i64, top: i64, side: i64| crate::layout::Continent {
+        id: format!("square-{left}-{top}"),
+        outline: [(0, 0), (side, 0), (side, side), (0, side)]
+            .map(|(x, y)| crate::geometry::Point::new(left + x, top + y))
+            .to_vec(),
+        climate: None,
+    };
+    let crossing = Layout {
+        continents: vec![square(400_000, 400_000, 900_000), square(800_000, 700_000, 900_000)],
+        ..Layout::default()
+    };
+    let nested = Layout {
+        continents: vec![square(400_000, 400_000, 1_600_000), square(800_000, 800_000, 300_000)],
+        ..Layout::default()
+    };
+    for layout in [crossing, nested] {
+        let waters = Waters::new(&layout);
+        assert!(!waters.coasts_apart());
+        let points = grid_points(30_000.0);
+        let one_by_one: Vec<bool> = points.iter().map(|&point| waters.clearance(point) >= 3_000.0).collect();
+        assert_eq!(waters.clear_of_land(points.into_iter(), 3_000.0), one_by_one);
+    }
+    assert!(Waters::new(&world_layout()).coasts_apart(), "the world's coasts are apart, as its check holds them");
 }
 
 #[test]

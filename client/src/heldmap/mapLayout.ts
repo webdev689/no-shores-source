@@ -22,9 +22,8 @@ export const SEA_FITS: readonly { readonly spread: number; readonly px: number }
   { spread: 0, px: WORD_PX },
 ];
 const ARCH_RADIUS = 0.85;
-/** A line of the map's words, the gap between a mark and its name, and the clear space every word keeps round it. */
+/** A line of the map's words, and the clear space every word keeps round it. */
 export const LINE = 16;
-export const NAME_GAP = 5;
 const SPACE = 2;
 /** Each mark's half width: a port's anchor, a ruin's, a locked sea's padlock, a node's ring, and the ship's arrow. */
 const MARK_HALF: Readonly<Record<string, number>> = { port: 6, ruin: 6, lock: 15, ship: 10 };

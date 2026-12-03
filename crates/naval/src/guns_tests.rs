@@ -18,6 +18,13 @@ fn grape_is_slower_wider_and_kills_men_as_dfos_table_has_it() {
 }
 
 #[test]
+fn every_load_flies_the_guns_own_ball_whatever_its_sweep_strikes_by() {
+    for shot in Shot::CYCLE {
+        assert!(near(bore_m(&loaded(&SWIVEL, shot), shot), SWIVEL.radius_m), "{shot:?}");
+    }
+}
+
+#[test]
 fn chain_tears_canvas_and_heated_shot_burns() {
     let chain = loaded(&SWIVEL, Shot::Chain);
     assert!(

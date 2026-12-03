@@ -234,9 +234,6 @@ export interface LampPrompt {
   readonly under: string | null;
 }
 
-/** How long the lamp is held to light it, seconds. */
-export const LAMP_HOLD_S = 2;
-
 export function lampPrompt(lit: boolean, guarded: boolean, cold = false, onward = true): LampPrompt {
   if (lit) return { lit, deed: 'Home', under: onward ? 'Or go on' : null };
   const deed = 'Light the lamp';

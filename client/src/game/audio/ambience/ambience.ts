@@ -10,8 +10,8 @@ import { stepsBetween } from '../../../combat/worldCues.ts';
 import { SKY_NOW } from '../../../sky/skyDriver.ts';
 import { WORLD_CLOCK, hourOf } from '../../../sky/worldClock.ts';
 import type { Landmass } from '../../landmass.ts';
-import { listen } from '../../../listener.ts';
-import { ambienceOutput } from '../../uiSounds.ts';
+import { DECK_EAR_M, listen } from '../../../listener.ts';
+import { ambienceOutput, pageAudio } from '../../uiSounds.ts';
 import { type BreachPlan, spaceAt } from '../../breachPlan.ts';
 import type { NodeInfo } from '../../worldData.ts';
 import { type Place, placeOf } from '../place.ts';
@@ -21,11 +21,7 @@ import type { Random } from './dsp.ts';
 import { ambienceOf, fadeGain, nearness, phasesAt, stepLevel, underground, walkedOn, wayOf } from './law.ts';
 import { type Lay, type Point3, shoreOf } from './places.ts';
 import { type Heard, ScapePlayer } from './player.ts';
-import { type FightHeard, seaFightCue } from './seaFight.ts';
 import { FAIR, phasesOfSun, rainLevel, shelterOf, thunderOf, weatherOf } from './weatherLaw.ts';
-
-/** The ear's height over its deck at sea, metres. */
-const DECK_EAR_M = 3;
 /** How the deck is heard from the raised view over it: a little way off. */
 const DECK_FROM_ABOVE = 0.55;
 /** How fast its way and the deck's nearness are followed, seconds. */
@@ -82,6 +78,8 @@ function layOf(land: Landmass): Lay {
 export class Ambience {
   private readonly continents: Parameters<typeof placeOf>[0];
   private readonly output: AmbienceOutput;
+  /** The page's audio, whose listener it moves to the place heard though it may not sound itself. */
+  private readonly audio: () => BaseAudioContext | null;
   private readonly random: Random;
   /** A fixed hour, for the sound sheet and tests; else the sky's. */
   private readonly hour: number | null;
@@ -101,8 +99,6 @@ export class Ambience {
   private way = 0;
   private deck = 1;
   private hidden = false;
-  /** The sea fight's events since the last frame, heard where each happens. */
-  private fought: FightHeard | null = null;
   /** The space of a Breach's run last heard, kept while the listener stands between spaces. */
   private space: string | null = null;
   /** A Breach's gate's hollow sounding over its zone's own. */
@@ -111,9 +107,14 @@ export class Ambience {
   constructor(
     continents: Parameters<typeof placeOf>[0],
     output: AmbienceOutput = ambienceOutput,
-    options: { readonly hour?: number; readonly random?: Random } = {},
+    options: {
+      readonly hour?: number;
+      readonly random?: Random;
+      readonly audio?: () => BaseAudioContext | null;
+    } = {},
   ) {
     [this.continents, this.output] = [continents, output];
+    this.audio = options.audio ?? pageAudio;
     this.random = options.random ?? Math.random;
     this.hour = options.hour ?? null;
     // A hidden page hears nothing: its frames stop, so the fade is the page's own event's.
@@ -175,8 +176,8 @@ export class Ambience {
   }
 
   /** The player's ship at sea at `ship` off `land`, the camera looking along `ear`'s yaw; under way at its pace or
-   *  not, the view on its deck or over it, and the player's feet in its deck's frame, which step on its planks as
-   *  they walk its deck. */
+   *  not, the view on its deck or over it, the player's feet in its deck's frame, which step on its planks as they
+   *  walk its deck, and their head in the world where they stand on a deck they boarded, heard from there. */
   atSea(
     land: Landmass,
     ship: readonly [number, number],
@@ -186,19 +187,19 @@ export class Ambience {
       readonly pace: number;
       readonly deck: boolean;
       readonly feet?: { readonly x: number; readonly y: number; readonly mode: string };
-      readonly fightHeard?: FightHeard | null;
+      readonly head?: readonly [number, number, number];
     },
     seconds = 1 / 60,
   ): void {
     this.walk(voyage.feet);
-    this.fought = voyage.fightHeard ?? null;
     const lay = this.layOf(land);
     const shore = shoreOf(ship, lay.outline);
     this.way += (wayOf(voyage.sailing, voyage.pace) - this.way) * Math.min(1, seconds / WAY_FOLLOW_S);
     this.deck += ((voyage.deck ? 1 : DECK_FROM_ABOVE) - this.deck) * Math.min(1, seconds / DECK_FOLLOW_S);
     const coast = nearness(shore?.distance ?? Infinity, ...COAST_AT_SEA);
     this.space = null;
-    this.hear({ kind: 'sea' }, [ship[0], ship[1], DECK_EAR_M], ear.yaw, ship, lay, { coast, folk: [] });
+    const head = voyage.head ?? [ship[0], ship[1], DECK_EAR_M];
+    this.hear({ kind: 'sea' }, head, ear.yaw, ship, lay, { coast, folk: [] });
   }
 
   /** Steps the ambience `seconds` on: the place heard this frame, or none, fades in and every other fades out. */
@@ -208,6 +209,13 @@ export class Ambience {
     this.heard = null;
     BREACH_HEARD.current = null;
     const output = this.output();
+    // The world's sounds are placed round the listener (`audioPoint`): it goes where the place is heard from though
+    // the ambience's own volume is down.
+    const ear = output?.audio ?? this.audio();
+    if (heard && ear) {
+      const [east, south, up] = heard.ear;
+      listen(ear, [east, south, up], heard.yaw, heard.origin);
+    }
     if (!output) {
       this.stopAll();
       return;
@@ -224,11 +232,7 @@ export class Ambience {
     for (const player of this.players) player.target = player.key === heard?.key ? 1 : 0;
     if (heard && !this.players.some((player) => player.key === heard.key))
       this.players.push(new ScapePlayer(audio, master, heard.key, this.random, this.calls));
-    if (heard) {
-      const [east, south, up] = heard.ear;
-      listen(audio, [east, south, up], heard.yaw, heard.origin);
-      this.lastHeard = heard;
-    }
+    if (heard) this.lastHeard = heard;
     const now = audio.currentTime;
     const still = this.lastHeard;
     for (const player of this.players) {
@@ -242,13 +246,6 @@ export class Ambience {
     if (heard && !underground(heard.key)) this.thunder(heard, live);
     if (heard && live && this.stepped && heard.key === 'sea') live.footstep(heard);
     this.stepped = false;
-    const fought = this.fought;
-    this.fought = null;
-    if (heard && live && fought)
-      for (const event of fought.events) {
-        const sound = seaFightCue(event, fought.view);
-        if (sound) live.fight(sound.cue, sound.at, heard, fought.gain);
-      }
     const gone = this.players.filter((player) => player.level === 0 && player.target === 0);
     if (gone.length === 0) return;
     for (const player of gone) player.stop();

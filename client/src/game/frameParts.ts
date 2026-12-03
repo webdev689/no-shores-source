@@ -7,7 +7,7 @@ import type { Walker } from '../player/walker.ts';
 import type { ShipModels } from '../ships/shipModels.ts';
 import type { ShipLights } from '../ships/shipLights.ts';
 import type { Stack } from '../ui/stack.ts';
-import type { seaWeatherOn } from '../water/seaWeather.ts';
+import type { SeaWeather } from '../water/seaWeather.ts';
 import type { Ambience } from './audio/ambience/ambience.ts';
 import type { MusicDirector } from './audio/music/director.ts';
 import type { Charting } from './charting.ts';
@@ -57,7 +57,7 @@ export interface FrameParts {
   readonly crews: ShipPeople;
   readonly shown: WorldShown;
   readonly charting: Charting<Landmass>;
-  readonly seaWeather: ReturnType<typeof seaWeatherOn>;
+  readonly seaWeather: () => SeaWeather | null;
   readonly seaView: { reachM: number };
   /** The waterline and the build of the hull the player sails. */
   readonly waterline: () => Parameters<typeof showSeaHud>[3]['waterline'];

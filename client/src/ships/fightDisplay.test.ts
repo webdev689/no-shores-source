@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import type { FightCaptain, FightVessel, FightView } from '../rules/fightRules.ts';
+import type { Aloft, FightCaptain, FightVessel, FightView } from '../rules/fightRules.ts';
 import { bowWords, fightDisplay, RUN_IN_DEG, RUN_OUT_S } from './fightDisplay.ts';
 import { FightFeel } from './fightFeel.ts';
+
+/** Balls of round shot aloft (where, world metres, and radius), as the fight's view gives them. */
+const flying = (balls: readonly (readonly [number, number, number, number])[]): Aloft[] =>
+  balls.map(([x, y, z, radius]) => ({ at: [x, y, z], radius, shot: 'round', flown: 0, launch: [0, 0, 0] }));
 
 const vessel: FightVessel = {
   ship: [0, 0, 0, 0, 0, 0, 0, 2],
@@ -106,7 +110,7 @@ test("the volley's tally once its last ball is down: how many struck, holed and 
   const feel = new FightFeel(2);
   const ships = new Map();
   const step = (events: never[], balls: [number, number, number, number][], now: number) =>
-    feel.frame({ events, ships, balls, now, seconds: 0.1, windBearing: 0, toWindow: (point) => point });
+    feel.frame({ events, ships, balls: flying(balls), now, seconds: 0.1, windBearing: 0, toWindow: (point) => point });
   const muzzle = { kind: 'muzzle', ship: 0, point: [0, 2, 2], launch: [0, 300, 0] };
   step([muzzle, muzzle, muzzle] as never[], [[0, 5, 2, 0.07]], 0);
   step([{ kind: 'hit', ship: 1, by: 0, zone: 'holed', point: [0, 60, 1] }] as never[], [[0, 30, 2, 0.07]], 0.3);
