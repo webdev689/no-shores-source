@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readShipMesh, shipLanterns, shipSails, shipWaterline, VERTEX_BYTES } from './shipMesh.ts';
+import { loadShip, readShipMesh, shipLanterns, shipSails, shipWaterline, VERTEX_BYTES, warmShip } from './shipMesh.ts';
 
 const WATERLINE = { length_m: 6, beam_m: 2, draught_m: 0.5 };
 
@@ -38,6 +38,40 @@ test('a ship mesh reads as its header, its vertices and its triangles', () => {
   assert.deepEqual([...mesh.indices], [0, 1, 2, 2, 1, 3]);
   assert.equal(mesh.vertices.byteLength, 4 * VERTEX_BYTES);
   assert.deepEqual(mesh.waterline, { lengthM: 6, beamM: 2, draughtM: 0.5 });
+});
+
+test('a warmed ship is fetched once for the loading that takes it, the next is fetched again, a failed one afresh', async () => {
+  const asked: string[] = [];
+  let refuse = false;
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (async (url: string) => {
+    asked.push(url);
+    await new Promise((done) => setTimeout(done, 5));
+    return refuse ? new Response('', { status: 404 }) : new Response(meshFile(4, [0, 1, 2]));
+  }) as typeof fetch;
+  try {
+    warmShip('brig');
+    warmShip('brig');
+    assert.equal((await loadShip('brig')).vertexCount, 4);
+    assert.equal(asked.length, 1, 'the warming, asked twice, and the loading share one fetch');
+    await new Promise((done) => setTimeout(done, 1));
+    warmShip('frigate');
+    await new Promise((done) => setTimeout(done, 20));
+    await loadShip('frigate');
+    assert.equal(asked.length, 2, 'a warming that came is kept for its loading');
+    await loadShip('frigate');
+    assert.equal(asked.length, 3, 'a loading took it, so the next fetches again');
+    refuse = true;
+    warmShip('brig');
+    await new Promise((done) => setTimeout(done, 20));
+    refuse = false;
+    assert.equal((await loadShip('brig')).vertexCount, 4, 'a failed warming is fetched afresh');
+    assert.equal(asked.length, 5);
+    warmShip('no such ship');
+    await assert.rejects(loadShip('no such ship'), /no ship is published/);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
 });
 
 test('a mesh whose header claims more than its bytes hold, or a corner past its vertices, is refused', () => {

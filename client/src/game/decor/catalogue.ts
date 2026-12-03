@@ -28,8 +28,6 @@ export const CATALOGUE: readonly CataloguePiece[] = catalogue.pieces as unknown 
 /** What a piece costs: Aurem a metre of its reach at its size, never under the least nor over the most. */
 export const DECOR_AUREM: { readonly perMetre: number; readonly least: number; readonly most: number } =
   catalogue.aurem;
-/** The finest rank a piece may be. */
-export const RANK_MOST = 2;
 
 /** Every unique piece, in its list's order: as fine as the finest of the catalogue. */
 export const UNIQUE: readonly CataloguePiece[] = unique.pieces.map((piece) => ({

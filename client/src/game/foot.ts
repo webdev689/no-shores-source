@@ -60,7 +60,7 @@ import { hearing, placingFolk, roomNote, rulesOf } from './footRoom.ts';
 import { enterNode } from './footEntries.ts';
 import { judgeReachBy, reaches } from './reach.ts';
 
-export type { AtEntrance, FootContext, FootFight, FootFrame, Uses } from './footPlace.ts';
+export type { FootContext, FootFight, FootFrame, Uses } from './footPlace.ts';
 import type { NodeInfo } from './worldData.ts';
 import { mapMarksOf } from './mapMarks.ts';
 import { LOW_HEALTH } from '../combat/lowHealth.ts';

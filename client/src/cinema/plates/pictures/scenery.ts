@@ -125,15 +125,6 @@ export function reflection(
   }
 }
 
-export interface HouseAsked {
-  readonly ink?: Colour;
-  readonly wall?: Colour;
-  readonly roof?: 'gable' | 'flat' | 'stepped';
-  /** Its windows: dark, lit by a fire within, or none. */
-  readonly windows?: 'dark' | 'lit' | 'none';
-}
-
-/** A building's front, `wide` by `tall` from its foot at `base`, its roof over: answers its outline. */
 /** Paints `shape` over in the paper's own colour, so what stands behind it no longer shows through its washes. */
 export function knockOut(context: Ink2D, shape: readonly Point[]): void {
   context.save();

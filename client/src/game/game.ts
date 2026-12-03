@@ -179,8 +179,8 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
       shipScale = scale;
     },
   };
-  /** The waters, opened once off the first frame: the held map's tint, the friendly ships and the sea's water names. */
-  const { waters, whenOpen } = keptWaters(roomModule, world, (open) => playing.helmMap.held?.setWaters(open));
+  /** The waters, opened once off the first frame: the held map, the friendly ships, the sea's names and its weather. */
+  const { waters, whenOpen, weather } = keptWaters(roomModule, world, (open) => playing.helmMap.held?.setWaters(open));
   const traffic = new FriendlyTraffic(waters, SEA_SHIPS);
   /** The sea's islands the room tells of. */
   const isles = new Isles(
@@ -589,7 +589,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     {
       ...{ gpu, canvas, hud, input, scene, walker, firstPerson, footView, shipModels, figureView, traffic },
       ...{ ui, stack, drain, crews: shipPeopleOf(roomModule, forge) },
-      ...{ shown, charting, seaWeather: boot.seaWeather, seaView: boot.seaView, waterline: sailed.waterline },
+      ...{ shown, charting, seaWeather: weather, seaView: boot.seaView, waterline: sailed.waterline },
       ...{ builtShip: sailed.build, closeSource, waterHere, leave, travel, goFoot, isleFrame, groundAt, story, arrive },
       ...{ isles: islesDrawer, eventProps: boot.eventProps, docked: () => landings.docked },
       ...{ world, music, ambience, dungeons, passages, pieces, shipLights: boot.shipLights },
