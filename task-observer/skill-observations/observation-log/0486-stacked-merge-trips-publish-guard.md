@@ -1,5 +1,5 @@
 ---
-id: 482
+id: 486
 title: "Merging a stacked base that touched a publishing path makes your own branch's push start the publishing workflow: rebuild on your pushed head instead"
 status: open
 type: friction
