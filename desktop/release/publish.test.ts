@@ -36,6 +36,27 @@ test('latest.json names each newest installer, as the builds name them', () => {
   assert.equal(latest.files['linux-appimage'], `No-Shores-${version}-linux-x86_64.AppImage`);
 });
 
+test('a release that skips the Macs asks none of their files, and keeps their downloads on their last release', () => {
+  const earlier = '2026.1201.329';
+  const order = releaseFiles(version, earlier);
+  assert.deepEqual(
+    order.filter((name) => name.includes('mac')),
+    [],
+  );
+  assert.deepEqual(
+    releasePlan(
+      order.filter((name) => name !== 'latest.json'),
+      version,
+      earlier,
+    ).missing,
+    [],
+  );
+  const latest = JSON.parse(latestOf(version, earlier)) as { files: Record<string, string> };
+  assert.equal(latest.files['mac-arm64'], `No-Shores-${earlier}-mac-arm64.dmg`);
+  assert.equal(latest.files['mac-x64'], `No-Shores-${earlier}-mac-x64.dmg`);
+  assert.equal(latest.files['windows'], `No-Shores-${version}-windows-x64-setup.exe`);
+});
+
 const appImageFeed = `version: ${version}
 files:
   - url: No-Shores-${version}-linux-x86_64.AppImage

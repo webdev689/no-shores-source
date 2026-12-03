@@ -178,7 +178,9 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # shortcut: no Mac is built while GitHub's macOS runners cannot be had ([[The Desktop App Skips the Mac for
+        # Now]]): the Macs stay on their last release. Put macos-latest back here to release them again.
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
@@ -272,8 +274,16 @@ jobs:
           pattern: desktop-*
           path: release
           merge-multiple: true
+      # With no Mac built, the Macs' downloads stay on the release their published feed names.
       - name: Check the release is whole
-        run: node desktop/release/publish.ts release "$VERSION" > "$RUNNER_TEMP/order.txt"
+        run: |
+          set -euo pipefail
+          mac="$VERSION"
+          if [ ! -f release/latest-mac.yml ]; then
+            mac=$(curl -fsS https://noshores.online/download/latest-mac.yml | sed -n 's/^version: //p')
+            [[ "$mac" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::the Macs' feed names no version"; exit 1; }
+          fi
+          node desktop/release/publish.ts release "$VERSION" "$mac" > "$RUNNER_TEMP/order.txt"
       # The list is read whole first: a tool run in the loop could otherwise read the rest of it as its own input.
       - name: Put the release on R2, the installers before the feeds
         env:

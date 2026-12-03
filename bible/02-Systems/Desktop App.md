@@ -206,6 +206,9 @@ merge of the game alone releases nothing: the app plays the game the site serves
 3. Only when every installer is there (`release/publish.ts`) are they put on R2 under `desktop/`, then `latest.json`,
    then the feeds, so no copy reads a feed that names a file not yet there.
 
+For now no Mac is built ([[The Desktop App Skips the Mac for Now]]): a release is whole with Windows and Linux, and
+the Macs' copies and downloads stay on the last release with a Mac, whose version the Macs' published feed names.
+
 `site/worker.ts` answers `noshores.online/download/` from there ([[Website]]): a release's files by name, kept for
 good, each read in one range at a time; the feeds read afresh; and `windows`, `mac-arm64`, `mac-x64`,
 `linux-appimage` and `linux-deb`, the names that never move, sent to the newest of each. It runs for `/download/`

@@ -23,7 +23,6 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
   crack
 - #351 Record the owner's weapon stat tiers and their 72 picks
 - #353 The patrol zone draws whole as you arrive and the Saltgrass Downs gets its design pass toward Destiny 2's EDZ
-- #357 Leaving any screen takes the mouse back: no pointer is left on the screen
 - #356 Arriving in another place fills your ammo, but not a dungeon's door or a rejoin
 - #359 A phone's quest list folds at a tap, its camera is the computer's, and its sea view follows the ship
 
@@ -212,6 +211,8 @@ yet played by hand or with other players in a deployed room.
 
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
+- **The Mac's desktop app**, skipped for now ([[The Desktop App Skips the Mac for Now]]): the Macs stay on their last
+  release, 2026.1201.329, until the owner says to build them again (`macos-latest` back in `desktop.yml`).
 - **Making the repository private**, asked and not decided: the repository is public. GitHub Actions is free only for
   public repositories, and a private one's monthly allowance ($12 of compute on Free, $18 on Pro, about 2,000 to 3,000
   minutes) is some half a day of this repository's runs (1,511 runs in the week to 30 November); the GitHub Pages copy
