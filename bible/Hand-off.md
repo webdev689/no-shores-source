@@ -24,6 +24,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #361 Sea fights begin close, the helm lesson's hulk comes alongside, and the combat follows DFO
 - #357 Leaving any screen takes the mouse back: no pointer is left on the screen
 - #359 A phone's quest list folds at a tap, its camera is the computer's, and its sea view follows the ship
+- #365 Underbough, the first explore hub: a villa round a great oak, and the Breach's gate in a hollow of its own
 
 ## Built
 
@@ -219,6 +220,11 @@ yet played by hand or with other players in a deployed room.
 
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
+- **Underbough (#365)**: judge the town from its pictures (the pull request links them, by day and by night), then
+  say yes or no to pushing its branch. It has main merged in, so the push carries main's `freesound.json` and
+  sprite-forge files, which start `freesound.yml`'s and `modules.yml`'s publishing from the branch: on the owner's
+  yes it is pushed as #332's were, `[skip actions]` with `ALLOW_PUBLISH=1`, and CI runs on the next push. Then the
+  merge, on the owner's yes.
 - **Making the repository private**, asked and not decided: the repository is public. GitHub Actions is free only for
   public repositories, and a private one's monthly allowance ($12 of compute on Free, $18 on Pro, about 2,000 to 3,000
   minutes) is some half a day of this repository's runs (1,511 runs in the week to 30 November); the GitHub Pages copy
@@ -313,6 +319,10 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **Left by Underbough (#365)**: no tree blocks a body anywhere in the game, so a body walks through the town's trees
+  as through the world's; the Saltgrass Downs' removal, the next step the owner named, its Sunken Gate module left as
+  scenery until then; Explore's wilderness past the Pathway Gate; what the houses do. Pictured headless only
+  (SwiftShader), never on a real GPU or a phone.
 - **Left by the passages' audit (#360)**, found and unchecked: a room that takes over 10 s to judge a way on sends
   the player to the ship; an answer after "No answer" is dropped; the pointer lock after the mouths' card. The way
   between zones and the panels were seen offline only (`tools/uiShot.mjs`, 1280×720 and 844×390): on a real GPU and
