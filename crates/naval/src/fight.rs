@@ -140,8 +140,9 @@ pub struct Fight {
     fittings: BTreeMap<ShipId, fitting::Fitting>,
     /// Each ship a Web's balls struck in the rigging: until when, and the share of its turn it costs.
     webbed: BTreeMap<ShipId, (f64, f64)>,
-    /// Each player's lay as long as it has been held (`fight_focus.rs`).
-    held: BTreeMap<ShipId, focus::Held>,
+    /// The fire barrels afloat (`fight_barrels.rs`), and the number the next one rolled takes.
+    pub barrels: Vec<barrels::FireBarrel>,
+    next_barrel: u32,
     ambush: bool,
     /// The daylight over the fight (0 night to 1 day), as its room reads the sky there: by night its captains' lookouts
     /// see a ship as her lanterns show her (`night::night_sight`). Day until the room says.
@@ -219,7 +220,7 @@ impl Fight {
     pub fn new(seed: u32) -> Self {
         let ships = BTreeMap::new();
         let (balls, stems, fittings) = (Vec::new(), BTreeMap::new(), BTreeMap::new());
-        let (webbed, held) = (BTreeMap::new(), BTreeMap::new());
+        let webbed = BTreeMap::new();
         Self {
             clock: 0.0,
             draws: Mulberry32::new(seed),
@@ -228,7 +229,8 @@ impl Fight {
             stems,
             fittings,
             webbed,
-            held,
+            barrels: Vec::new(),
+            next_barrel: 0,
             ambush: false,
             daylight: 1.0,
         }
@@ -243,13 +245,12 @@ impl Fight {
         vessel.damage = command.mind.commission.damage_in(vessel.hull, strength);
     }
 
-    /// A ship leaves the fight: the captains forget it; balls it fired fly on.
+    /// A ship leaves the fight: the captains forget it; balls it fired fly on, and barrels it rolled float on.
     pub fn leave(&mut self, id: ShipId) {
         self.ships.remove(&id);
         self.stems.remove(&id);
         self.fittings.remove(&id);
         self.webbed.remove(&id);
-        self.held.remove(&id);
         for vessel in self.ships.values_mut() {
             if let Sailor::Captain(command) = &mut vessel.sailor {
                 command.mind.forget(id);
@@ -338,6 +339,9 @@ impl Fight {
             numbers.push(f64::from(*id));
             numbers.extend(stem.numbers());
         }
+        for barrel in &self.barrels {
+            numbers.extend(barrel.numbers());
+        }
         numbers
     }
 
@@ -357,12 +361,12 @@ impl Fight {
     }
 }
 
+#[path = "fight_barrels.rs"]
+pub mod barrels;
 #[path = "fight_events.rs"]
 mod events;
 #[path = "fight_exotics.rs"]
 pub mod exotics;
-#[path = "fight_focus.rs"]
-pub mod focus;
 pub use events::{End, Event, Part, Piece, Refusal};
 #[path = "fitting.rs"]
 pub mod fitting;

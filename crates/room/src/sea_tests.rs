@@ -486,7 +486,7 @@ fn a_player_who_comes_within_sight_of_a_clash_joins_it_beside_the_friendly_ship(
     assert_eq!((sailed(&fought.fight, PLAYER).rung, ship(&sea, player).pace), (0, 0), "hove to");
     let friendly = fought.fight.vessel(CAPTAIN + 1).expect("the friendly ship");
     assert_eq!(friendly.flag(), naval::shots::Flag::Player, "on the players' side");
-    let others_at = 2 + 2 * naval::wire::VESSEL_NUMBERS + 4;
+    let others_at = 2 + 2 * naval::wire::VESSEL_NUMBERS + naval::wire::MIND_NUMBERS;
     let views: Vec<Vec<f64>> = sea.fight_views().into_iter().map(|seen| seen.numbers).collect();
     let others = &views[0][others_at..others_at + 4];
     assert_eq!(others, [1.0, 2.0, 0.0, 2.0], "their view shows it: one other, ship 2, a friendly ship's, a Major");

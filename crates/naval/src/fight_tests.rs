@@ -151,7 +151,8 @@ fn a_release_the_guns_cannot_answer_is_refused_with_its_reason() {
             })
             .collect::<Vec<_>>()
     };
-    assert_eq!(refusals(run(&mut fight, &fire(10.0), 1)), [Refusal::NoGuns]);
+    assert_eq!(refusals(run(&mut fight, &Orders { fire: true, ..IDLE }, 1)), [Refusal::NoGuns], "no look laid");
+    assert_eq!(refusals(run(&mut fight, &fire(10.0), 1)), [], "a look off the bow fires the bow guns");
     run(&mut fight, &fire(90.0), 1);
     let again = refusals(run(&mut fight, &fire(90.0), 1));
     assert!(matches!(again[..], [Refusal::Reloading { side: Side::Starboard, left }] if left > 5.0), "{again:?}");

@@ -354,9 +354,10 @@ impl Captain {
         }
     }
 
-    /// A chase marked: it gives it up, sparing its quarry, after `CHASE_GIVE_UP_S` in which it neither fired (`aim`),
-    /// was struck by its quarry within `PROVOKED_S` nor, out of the fight's range, closed by a tenth: so a ship that
-    /// sails away gets clear, by its way or by keeping its stern to the captain, but never one that strikes and runs.
+    /// A chase marked: it gives it up, sparing its quarry, after `CHASE_GIVE_UP_S` in which it neither fired a
+    /// broadside (`aim`), was struck by its quarry within `PROVOKED_S` nor, out of the fight's range, closed by a
+    /// tenth: so a ship that sails away gets clear, by its way or by keeping its stern to the captain, but never one
+    /// that strikes and runs.
     fn chase_on(&mut self, apart: f64, quarry: ShipId) -> bool {
         let clock = self.clock;
         let struck = self.provoked_by(quarry);
@@ -553,11 +554,11 @@ impl Captain {
     pub fn aim(&mut self, vessel: &Own, enemy: Option<&Sighting>, draws: &mut Mulberry32) -> Battery {
         let Some(enemy) = enemy.filter(|enemy| self.target == Some(enemy.id)) else {
             self.run.clear();
-            return Battery { run_out: None, fire: None };
+            return Battery { run_out: None, fire: None, barrel: false };
         };
         if !vessel.damage.fighting() {
             self.run.clear();
-            return Battery { run_out: None, fire: None };
+            return Battery { run_out: None, fire: None, barrel: false };
         }
         let mark = Mark {
             place: [enemy.ship.x, enemy.ship.y],
@@ -570,8 +571,10 @@ impl Captain {
         let (ship, pose, arms, guns, build) = (vessel.ship, vessel.pose, vessel.arms, vessel.guns, &self.build);
         let aboard = Aboard { ship, pose, arms, guns, build, aim_error: self.commission.rank.scale().aim_error };
         let battery = captain_guns(&mut self.run, &aboard, &mark, self.clock, draws);
-        // A volley fired keeps its chase on, however little it closes.
-        if let Some(chase) = self.chase.as_mut().filter(|_| battery.fire.is_some()) {
+        // A broadside fired keeps its chase on, however little it closes; its bow guns, fired as it runs a ship down,
+        // do not, so a ship that keeps its stern to it still gets clear.
+        let broadside = battery.fire.as_ref().is_some_and(|laid| laid.side.broadside());
+        if let Some(chase) = self.chase.as_mut().filter(|_| broadside) {
             chase.since = self.clock;
         }
         battery

@@ -22,7 +22,9 @@ code:
   - crates/naval/src/fight_helm.rs#sail_hurt
   - crates/naval/src/boost.rs#Boost
   - crates/naval/src/fight_step.rs
-  - crates/naval/src/fight_focus.rs#spread_after
+  - crates/naval/src/fight_barrels.rs#FireBarrel
+  - crates/naval/src/guns.rs#BARREL
+  - crates/naval/src/arms.rs#side_for_bearing
   - crates/naval/src/laying.rs#preview
   - crates/naval/src/laying.rs#on_water
   - crates/naval/src/ram.rs#ram_blow
@@ -82,9 +84,9 @@ code:
 ---
 # Naval Combat
 
-Broadsides, and rams, between players' ships, each in the hull its player sails ([[Shipyard]]), and the enemy factions'
-captains, each in its rank's hull: DFO's naval
-combat, rebuilt in Rust ([[Pick - Sailing and Naval Combat]]) on the [[Sailing]] crate's ships. The owner fights one
+Broadsides, bow guns, fire barrels and rams, between players' ships, each in the hull its player sails
+([[Shipyard]]), and the enemy factions' captains, each in its rank's hull: DFO's naval combat, rebuilt in Rust
+([[Pick - Sailing and Naval Combat]]) on the [[Sailing]] crate's ships. The owner fights one
 captain alone in the [[World Editor]], or with other players in a fleet room on the [[Server]]. At sea a fight ends
 in a sinking and what floats, or in a captain striking and a boarding; a player who loses washes up at a port city,
 and the damage stays until repaired ([[The Sea Is a Patrol Zone, and the Ship Is Gear]],
@@ -110,18 +112,31 @@ sea's soundscape ([[Ambience]]).
 - **A ball** is a point under gravity alone (9.81 m/s², no drag), leaving its gun at the gun's speed plus the deck's
   way. Its flight is a closed form of its launch, swept as a segment from where it was to where it is, so no step bends
   a shot or tunnels one through a hull.
-- **A gun is laid, not pointed.** A broadside fires square to the hull ([[Ship Guns Keep Square Broadsides]]); the
-  gunner sets only the range, and the low arc that lands there is found within the carriage. Each gun's mouth rides
+- **A gun is laid, not pointed.** A battery fires along its own fixed way, as DFO's do
+  ([[DFO's Ship Aim and Guns in All Four Directions Come Over, the Helm Lesson Is Overhauled, and Fights Begin Close]]):
+  a broadside square to the hull, the bow guns dead ahead; the ship is the traverse. The gunner sets only the range, and
+  the low arc that lands there is found within the carriage. Each gun's mouth rides
   the ship's heel; the lay stays its upright hull's. Every ship's guns, a player's and a captain's
   ([[Captains Lay Gun by Gun, and Each Ship's Aim Follows Its Guns]]), are each elevated for that range from their own
   port and deck (`Lay::laid_on`), so a second gun deck throws as far as the first, and a captain's misjudged range is
   as far off at every gun. Square, a battery longer than the ship it fires at throws its end guns' balls past that
   ship's ends, the more so as the range opens.
-- **The guns** are DFO's swivel, three a side: 55 m/s, -10 to 14 degrees, 149 m at most from the ship's deck. A
-  broadside ripples 0.09 s a gun, each ball from where its port is by then, scattered by the volley's seed (more for a
-  poorer gunner). No battery bears within 35 degrees of its bow or 40 of its stern. Each side reloads on its own clock:
-  a captain's 4 to 7.2 s by its crew left; the player's Sloop's ten hands load its guns in 5.6 s whole, up to 10.1 s
-  with none left ([[Crew]], "Hands"), another hull at its class's pace ([[Shipyard]]).
+- **The guns** are DFO's swivel, in four batteries: three a side on the Sloop, its hull's own on the rest; a bow gun
+  0.35 m to port of the stem on the Sloop and the Schooner, two chasers 1.15 m either side of it on the Brig and the
+  Frigate; and one barrel mouth on the centreline past the stern. A swivel throws 55 m/s, -10 to 14 degrees, 149 m at
+  most from the ship's deck. A battery ripples 0.09 s a gun, each ball from where its port is by then, scattered by the
+  volley's seed (more for a poorer gunner). A bow gun throws a whole Sloop's ball on every hull. The look picks the
+  battery (`side_for_bearing`): the bow within 35 degrees of the bow, the stern from 140, else the beam it lies on.
+  Each battery reloads on its own clock: a captain's 4 to 7.2 s by its crew left; the player's Sloop's ten hands load
+  its guns in 5.6 s whole, up to 10.1 s with none left ([[Crew]], "Hands"), another hull at its class's pace
+  ([[Shipyard]]).
+- **Fire barrels** (`fight_barrels.rs`, `BARREL`): a ship carries 4, and a release with the look astern rolls one over
+  the stern, the next ready 1.2 s later, whatever its crew; none left, the release is refused. A barrel lands 1.5 m
+  astern of its mouth and floats there, drifting 0.1 m/s down the wind; armed after 1.6 s, it bursts on the first ship
+  of another flag whose hull it lies within 7 m of (never the one that rolled it), and one that meets none sinks after
+  90 s. Its blast is a hull hit of 45, half again in a sea fight and through both ships' gear as a ball's is, halved
+  for a braced crew, and it always sets a fire that burns 2.5 hull a second for 12 s. A stern lay shows each barrel's
+  fall from its mouth to where it lands, a 2 m mark there, and is never on target.
 - **The loads** are round, grape, chain and heated shot, with DFO's factors over round shot: grape is slower and wider
   and kills men (less as its flight lengthens), chain tears canvas, heated shot sets a ship alight. A loaded side drawn
   for a new load takes half its reload; one loading keeps its progress.
@@ -139,16 +154,9 @@ sea's soundscape ([[Ambience]]).
   more than 100 m from the player's own ship (`LOOK_EYE_M`: the fight camera's 75 m out from 6 m over it, and the way
   the ship makes meanwhile), so no page lays on a ship by looking from beside it
   ([[The Server Is the Authority Over Everything]]). Whatever the ray meets, the side fires square to the hull, its
-  elevation within its guns' carriage. A release fires that same lay, felt on the water of that tick.
-- **A held lay narrows**, as Black Flag's broadside does ([[Aiming a Ship Follows Black Flag, From Its Deck]];
-  `fight_focus.rs`): a player's volley fired the moment its lay is taken scatters twice as wide as its guns' own,
-  settling evenly to theirs over 1.5 s of holding. The rules count it by the player's orders, a tick an order holding a
-  lay on the same side; one on the other side begins it again, one holding none lets it go, and a tick with no orders
-  keeps it. A Gunner's broadside scatters as the guns' own. The preview's landing zone is as wide as the volley would
-  scatter, as long as it has been held and as the ship's fitting trims it, and the preview carries how much wider it is
-  (`Preview::spread`) to the page. A fleet room's page counts its own hold by the orders it sends, as the room counts
-  them (`FleetSession`); a page whose orders lag past the room's wait has its hold begun again by the room's standing
-  orders, so then its zone reads narrower than the volley scatters.
+  elevation within its guns' carriage. A release fires that same lay, felt on the water of that tick, scattered as its
+  guns' own however long it was held, as DFO's is; the preview's landing zone is as wide as the volley scatters, as
+  the ship's fitting trims it.
 - **The aim shows each gun's end**: its ball, unscattered, flown by the same law a fired ball flies by (in the fight's
   ticks) with the target where its way will have carried it by then, to where it stops. The lay is on target only when
   one of those balls meets the target, canvas or hull. Its landing zone's radius is DFO's: half the width the crew
@@ -244,10 +252,12 @@ share of their rudder and the sail the rung whose way is nearest. Under the ladd
   its beam. Otherwise they bring the side that costs least to bear on where their balls will meet him, laid abeam once
   they will be round within their reach, else bent off the beam to open or close their range of 50 m, and once presented
   keep station with sail. They bend round his hull and sound the land ahead, swinging off a foul course.
-- **Their guns.** A side loaded, in reach, near their beam, bearing soon and whose lay would strike runs out: the tell.
-  Their reach is reckoned centre to centre as a player's balls strike them: their guns' reach, their own half beam out
-  to their mouths, and the mark's depth along the line of fire (half its length end-on, half its beam abeam); their lay
-  strikes if it passes through the mark's middle or its near side.
+- **Their guns.** A battery loaded, in reach, near its way (a broadside within 30 degrees of its beam, the bow guns
+  within 24 of the bow), bearing soon and whose lay would strike runs out: the tell. Their reach is reckoned centre to
+  centre as a player's balls strike them: their guns' reach, their own half beam (or half length, for the bow guns)
+  out to their mouths, and the mark's depth along the line of fire (half its length end-on, half its beam abeam); their
+  lay strikes if it passes through the mark's middle or its near side. With the ship they fight within 20 degrees of
+  dead astern and under 45 m, they roll a fire barrel over the stern as soon as one is ready, with no tell.
   It fires no sooner than 1.3 s on, within their gunners' window, long or short by the gunners' want of skill. Their
   gunners lead the mark by its way as they last saw it (smoothed over a second, so a mark that comes about is led
   where it was going), and each volley they misjudge as its side runs out
@@ -255,17 +265,20 @@ share of their rudder and the sail the rung whose way is nearest. Under the ladd
   (up to 80 m at the mark), its speed (up to 80%) and course (up to 40°) as they lead it, and their elevation (up to
   3°), each at their whole want of skill and a Major's rank, scaled by both, and most often small (the mean of two
   draws). The volley flies wide by what they misjudge across the mark, as the ship swings under them, but never more
-  than the 13° off its beam it ever fires within (`BEAR_DEG`), so the broadside stays square
-  ([[Ship Guns Keep Square Broadsides]]). Against a Sloop at half sail, sailing on or weaving, a Minor's balls strike
-  its hull 22 to 30 times in a hundred (2.3 to 4.5 hull hits a minute), a Major's 32 to 34 (3.4 to 5.9), an Elite's
-  and a Miniboss's 35 to 39 (6.6 to 13.9), a Boss's 38 to 46 (22 to 23 a minute) (`captain_gunnery`, six fights of 4
-  minutes a rank). Their misjudged elevation
+  than the 13° off its beam it ever fires within (`BEAR_DEG`; the bow guns 11° off the bow), so the broadside stays
+  square
+  ([[DFO's Ship Aim and Guns in All Four Directions Come Over, the Helm Lesson Is Overhauled, and Fights Begin Close]]).
+  Against a Sloop at half sail, sailing on or weaving, a Minor's balls strike its hull 22 to 30 times in a hundred (2.3
+  to 4.5 hull hits a minute), a Major's 32 to 34 (3.4 to 5.9), an Elite's and a Miniboss's 35 to 39 (6.6 to 13.9), a
+  Boss's 38 to 46 (22 to 23 a minute) (`captain_gunnery`, six fights of 4 minutes a rank). Their misjudged elevation
   never passes what their carriage depresses or raises to. One run out too long unfired, or that loses its mark, is run
   in.
 - **When they break off.** A captain runs below their rank's share of their hull (a Major's 30%); a wary one runs from a
   ship that outguns them. A chase in which they neither fire nor, out of their fighting range (1.8 times the range
-  they keep), close by a tenth in 150 s is given up, and its quarry spared for 5 minutes, till it strikes them: so a
-  ship that sails away gets clear, by its way or by keeping its stern to them, unless they run it down and fire. A
+  they keep), close by a tenth in 150 s is given up (a volley of their bow guns, fired as they run a ship down, does
+  not keep it on), and its quarry spared for 5 minutes, till it strikes them: so a
+  ship that sails away gets clear, by its way or by keeping its stern to them, unless they run it down and fire a
+  broadside. A
   quarry that struck them in the last 5 minutes is never given up, the 150 s counted from when its blow is let go: one
   that strikes and runs is chased at least 7 and a half minutes after its last blow. A Sloop sailing away under full
   sail from an Elite, which runs it down at 1.1 times its way, comes through afloat and is clear of the fight within

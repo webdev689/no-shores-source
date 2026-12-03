@@ -83,21 +83,34 @@ fn a_captain_of_the_players_side_flies_their_flag_is_bold_and_fights_the_tithe_b
         (0..64).all(|seed| crate::captain::temper_for(friendly, seed) == Temper::Bold),
         "it fights, whatever its seed"
     );
-    let mut fight = two_captains(friendly, Commission { faction: GREY_TITHE, rank: Rank::Major });
-    fight.put_to_sea(PLAYER, Ship { rung: 0, ..sloop_at(-300.0, 0.0) }, &Open, 0.0);
-    assert_eq!(fight.vessel(FIRST).map(Vessel::flag), Some(Flag::Player), "it flies the players' flag");
-    tick(&mut fight);
-    assert_eq!(command(&fight, FIRST).mind.target(), Some(SECOND), "it marks the Tithe's ship, never the Sloop");
-    let mut struck_by_friend = false;
-    for _ in 0..180 * 60 {
-        for event in tick(&mut fight) {
-            if let Event::Shot(ShotEvent::Hit { shooter, target, .. }) = event {
-                assert!(!(shooter == FIRST && target == PLAYER), "its balls never strike the players' Sloop");
-                struck_by_friend |= shooter == FIRST && target == SECOND;
+    // Two Majors fight it out, and whoever's guns tell first strikes the other: so over a dozen fights.
+    let mut struck_by_friend = 0;
+    for seed in 1..=12u32 {
+        let mut fight = Fight::new(seed);
+        fight.enlist(FIRST, sloop_at(0.0, 0.0), friendly, 11 + seed, &Open, 0.0);
+        let tithe = Commission { faction: GREY_TITHE, rank: Rank::Major };
+        fight.enlist(SECOND, sloop_at(400.0, 0.0), tithe, 12 + seed, &Open, 0.0);
+        for vessel in fight.ships.values_mut() {
+            if let Sailor::Captain(command) = &mut vessel.sailor {
+                command.mind.temper = Temper::Bold;
             }
         }
+        fight.put_to_sea(PLAYER, Ship { rung: 0, ..sloop_at(-300.0, 0.0) }, &Open, 0.0);
+        assert_eq!(fight.vessel(FIRST).map(Vessel::flag), Some(Flag::Player), "it flies the players' flag");
+        tick(&mut fight);
+        assert_eq!(command(&fight, FIRST).mind.target(), Some(SECOND), "it marks the Tithe's ship, never the Sloop");
+        let mut struck = false;
+        for _ in 0..180 * 60 {
+            for event in tick(&mut fight) {
+                if let Event::Shot(ShotEvent::Hit { shooter, target, .. }) = event {
+                    assert!(!(shooter == FIRST && target == PLAYER), "its balls never strike the players' Sloop");
+                    struck |= shooter == FIRST && target == SECOND;
+                }
+            }
+        }
+        struck_by_friend += u32::from(struck);
     }
-    assert!(struck_by_friend, "it strikes the Tithe's ship");
+    assert!(struck_by_friend >= 8, "it strikes the Tithe's ship in {struck_by_friend} of 12 fights");
 }
 
 #[test]
@@ -151,7 +164,8 @@ fn its_rank_sets_its_hull_arms_its_volley_and_paces_its_reload() {
         assert_eq!([ball.gun.hull, ball.gun.yaw_spread_deg], [SWIVEL.hull * 0.9, SWIVEL.yaw_spread_deg * 1.3]);
         let Some(vessel) = fight.vessel(FIRST) else { panic!("it fired") };
         let crew_share = vessel.damage.crew_share();
-        let left = vessel.guns.left(Side::Port).max(vessel.guns.left(Side::Starboard));
+        let left =
+            [Side::Port, Side::Starboard, Side::Bow].map(|side| vessel.guns.left(side)).into_iter().fold(0.0, f64::max);
         assert_eq!(left, reload_seconds(&SWIVEL, crew_share, true) * 1.2, "a Minor's reload is 1.2 times");
         return;
     }
