@@ -37,6 +37,17 @@ now is in [[Explore's Forest]] and [[Menu]].
 | DFO's extras left out | Its attribute bands, gentle acts, specialisations and wet ground |
 | The feel | Each blow dips the view and the hand a little, more for a blow in the cut; splinters, chips and dust lie 9 s |
 
+## The work's answer
+
+| Call | Choice |
+|---|---|
+| A shrub on an island | Worked as a patch of five plants, each going under as the sickle reaps it |
+| A felled tree | It shudders, falls about its root and breaks into logs, branches, leaves and dust where it strikes; its logs lie on after the rest, and a log a player walks onto is gone |
+| The stump | It stands as high as the tree was cut, or low where its felling was not seen; its top cut wood with a ring of bark and a darker heart |
+| A log | A six-sided length of bark lit as the sun falls on it, its ends cut wood as the stump's top |
+| A rock | Its crack spreads from where it was struck until it covers the rock; a spent rock stands cracked through |
+| A spent node | Stands worked out (a stump, a rock cracked through, a patch reaped) until it stands again for that player at the day's turn |
+
 ## The skills on the page
 
 | Call | Choice |
