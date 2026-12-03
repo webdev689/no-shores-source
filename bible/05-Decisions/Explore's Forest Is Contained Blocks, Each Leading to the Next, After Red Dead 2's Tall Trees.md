@@ -58,7 +58,9 @@ into a cave in the block's wall and out the far side; the cave is part of that b
 are closest, the owner chose "Skyrim's caves" ("Winding rock tunnels opening into big chambers, roots through the
 roof, a shaft of daylight, an underground stream."). Asked whether a second gorge met deeper in a trip should be laid
 out differently from the first, the owner chose "Same gorge, reshaped" ("The same handmade gorge, flipped and reshaped
-a little each time, as the pictures' blocks are now.").
+a little each time, as the pictures' blocks are now."). Asked, from the cave's pictures, whether the rock that looks
+blocky up close in a cave and on the banks (the rock on every island's cliffs) should stay or look finer, the owner
+chose "Leave it as it is" ("The rock stays as the islands draw it today.").
 
 ## What it settles
 
@@ -73,6 +75,7 @@ a little each time, as the pictures' blocks are now.").
 - **A cavern is part of its block**: the trail runs into a cave in the block's wall and out the far side. It looks like
   Skyrim's caves: winding rock tunnels opening into big chambers, roots through the roof, a shaft of daylight, an
   underground stream.
+- **The rock stays as the islands draw it**, up close in a cave and on the banks as on every island's cliffs.
 - **The way back is where the player came in**: from a block's way in, they return to the block before it, or go
   straight back to Underbough.
 - **The forest looks like Red Dead 2's Tall Trees**: towering old forest on steep ground, cliffs and gorges, and trails
