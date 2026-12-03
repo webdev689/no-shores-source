@@ -15,6 +15,8 @@ pub const WALL_HEIGHT_M: f64 = 16.0;
 pub const WALL_THICK_M: f64 = 6.0;
 const PIECE_M: f64 = 30.0;
 const PIECES_PER_TOWER: usize = 6;
+/// A gatehouse's width along the wall, metres: the wall stops at its sides.
+const GATEHOUSE_M: f64 = 16.0;
 /// How far a wall's foot is sunk into the ground, so a slope never shows under it, metres.
 const SINK_M: f64 = 2.0;
 /// Below this difference a terrace meets the ground without a wall, metres.
@@ -60,6 +62,13 @@ pub fn city_wall(ground: &Ground, footprint: &Footprint, gates: &[usize], ruined
             continue;
         }
         let along = [east / length, south / length];
+        // The wall leaves each gate its gatehouse's width, so the road comes in through the arch.
+        let gap = |at: usize| if gates.contains(&(at % RAYS)) { GATEHOUSE_M / 2.0 } else { 0.0 };
+        let (start, end) = (gap(ray), length - gap(ray + 1));
+        if end - start < 1.0 {
+            continue;
+        }
+        let (from, length) = (ahead(from, along, start), end - start);
         let count = (length / PIECE_M).ceil().max(1.0) as usize;
         for piece in 0..count {
             let middle = ahead(from, along, (piece as f64 + 0.5) * length / count as f64);
@@ -123,10 +132,11 @@ pub fn city_wall(ground: &Ground, footprint: &Footprint, gates: &[usize], ruined
         let arch = Solid::upright(
             Shape::Arch { opening: 0.6 },
             [at[0], at[1], foot],
-            [16.0, 10.0, WALL_HEIGHT_M + 4.0 + SINK_M + (high - low)],
+            [GATEHOUSE_M, 10.0, WALL_HEIGHT_M + 4.0 + SINK_M + (high - low)],
             Material::Trim,
         );
-        solids.push(arch.turned(turn_toward(across)));
+        // Its opening runs through it along the road, in and out.
+        solids.push(arch.turned(turn_toward(outward)));
     }
     solids
 }

@@ -140,7 +140,8 @@ generated and shaped, before any city stands on it:
    wear its look ([[Each Town Keeps One Look, Suited to Its Climate]]).
 7. **The works.** The wall along the footprint where the land holds it, 16 m high, a round tower every sixth piece
    and a gatehouse at each gate, each piece footed on the lowest ground under it and as much taller, so none is
-   walked under on a slope; a quay along the shore and piers out to sea; a retaining wall round the landmark's cells
+   walked under on a slope. The wall stops at a gatehouse's sides, and its arch faces along the road, so a body
+   walks in through it; a quay along the shore and piers out to sea; a retaining wall round the landmark's cells
    and each forecourt where it stands apart from the ground beyond it, cut where each road comes on, the cut moved
    along the edge to lie wholly on it, so the road's ramp onto its forecourt stays in the forecourt.
 8. **The landmark**, of the motif's solids, its great masses dressed as built stone (`articulation`): a stone block

@@ -492,3 +492,32 @@ fn overlook_s_dense_middle_is_dressed_and_each_market_stands_its_well_house_and_
         assert!(stalls >= 6, "a market at {middle:?} with {stalls} stalls");
     }
 }
+
+#[test]
+fn a_body_walks_in_through_each_of_the_port_cities_gates() {
+    for (continent, landmass, plan) in ports() {
+        assert!(!plan.gates.is_empty(), "{continent}: no gate");
+        for &gate in &plan.gates {
+            let (east, south) = (gate[0] - plan.centre[0], gate[1] - plan.centre[1]);
+            let length = (east * east + south * south).sqrt();
+            let outward = [east / length, south / length];
+            let near: Vec<city::collision::Box2> = plan
+                .works
+                .iter()
+                .filter(|solid| town::standing::hypot(solid.at[0] - gate[0], solid.at[1] - gate[1]) < 60.0)
+                .flat_map(city::collision::boxes)
+                .collect();
+            // from 12 m outside the gate to 12 m inside, along the line the gate faces
+            for step in -12..=12 {
+                let at = [gate[0] + outward[0] * f64::from(step), gate[1] + outward[1] * f64::from(step)];
+                let over: Vec<_> =
+                    near.iter().filter(|b| at[0] > b[0] && at[0] < b[2] && at[1] > b[1] && at[1] < b[3]).collect();
+                // the body stands on the ground or on whatever it steps up onto there
+                let ground = landmass.surface.height_at(at[0], at[1]);
+                let floor = over.iter().map(|b| b[4]).filter(|&top| top <= ground + 1.0).fold(ground, f64::max);
+                let blocked = over.iter().any(|b| b[4] > floor + 0.5 && b[5] < floor + 1.8);
+                assert!(!blocked, "{continent}: the gate at {gate:?} is shut {step} m along it");
+            }
+        }
+    }
+}
