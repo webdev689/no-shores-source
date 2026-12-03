@@ -72,6 +72,17 @@ are); and what a player does with a house in Underbough:
 > 2. B
 > 3. Defe4"
 
+Asked, in planning the first hub, how a player reaches Underbough (an Explore tile on the region panel, riding out of
+Overlook on a road, or both); which vendors it has besides the Mage, the mailbox and the vault; where the pathway leads
+until the forest exists (into the Passages as they are, or shut); whether Claude may lay out Underbough's streets and
+buildings and show pictures to judge; and whether the Downs stays playable until Underbough's pathway works:
+
+> "1. Panel
+> 2. Mage, vault, mailbox
+> 3. Stay shut
+> 4. Yes and ill judge
+> 5. We're developing everything in full here one by one"
+
 ## What it settles
 
 - **The content, as the owner wants to see it**:
@@ -88,6 +99,11 @@ are); and what a player does with a house in Underbough:
 - **Overlook's region's hub is Underbough**, shrouded in trees: a bustling villa built around a great old oak, its
   roots running through the square. It has its own mage vendor for decrypting, and its own mailbox and vault, shared
   with Overlook's.
+- **A player reaches Underbough from the island's region panel**, by an Explore tile.
+- **Its keepers are the Mage, the vault and the mailbox**, and no other vendor.
+- **Its pathway stays shut until the forest exists.**
+- **Claude lays out Underbough's streets and buildings**; the owner judges them from pictures.
+- **Each part is developed in full, one by one.**
 - **The Breach's gate stands in Underbough.**
 - **Public events are reworked**, later. What a player does with a house waits too.
 - **The wilderness is made procedurally and changes each week**, so players can always run into each other.
