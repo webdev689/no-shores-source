@@ -13,6 +13,9 @@ owner has said "later" or "not now", the owner's words follow the question.
   - What does a player find inside the forest's blocks (foes holding ground, chests and caches, materials to gather,
     bounty targets)? The owner: "We will talk about this"
     ([[Explore's Forest Is Contained Blocks, Each Leading to the Next, After Red Dead 2's Tall Trees]]).
+  - The forest's large set pieces, which free models may make
+    ([[Explore's Forest May Wear Free CC0 and CC-BY Models, Each the Owner's Pick, Credited]]): what do you picture,
+    or which game's?
   - A house a player buys in Underbough: what do they do with it, or which game's do you picture? The owner: "Defe4"
     (defer).
   - The faction quests and the unique mission types, to be revisited. The owner: "We revisit faction quests and thr
