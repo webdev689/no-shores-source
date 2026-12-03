@@ -1,5 +1,5 @@
-import { type FightLay, type FightLook, layOfNumbers } from './fightRules.ts';
 import type { Helm, Pose } from './landRules.ts';
+import { type FightLay, type FightLook, layOfNumbers } from './fightRules.ts';
 
 /** A player's look while they aim, as the sea room's fight takes it. */
 export type FleetLook = FightLook;
