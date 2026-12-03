@@ -1,5 +1,5 @@
 ---
-id: 485
+id: 501
 title: "The pre-push hook runs `cargo check`, not clippy: run clippy over the workspace's targets before pushing Rust"
 status: open
 type: pattern

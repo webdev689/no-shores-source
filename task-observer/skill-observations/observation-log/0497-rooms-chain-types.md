@@ -1,5 +1,5 @@
 ---
-id: 481
+id: 497
 title: "Moving a client type the rooms' Workers read must keep both the layers rule and the rooms' import chain"
 status: open
 type: pattern

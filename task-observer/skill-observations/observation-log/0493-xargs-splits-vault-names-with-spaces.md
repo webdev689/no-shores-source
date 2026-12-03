@@ -1,5 +1,5 @@
 ---
-id: 477
+id: 493
 title: "`git diff --name-only | xargs` splits vault note names with spaces"
 status: open
 type: friction

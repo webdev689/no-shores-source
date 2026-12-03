@@ -1,5 +1,5 @@
 ---
-id: 486
+id: 502
 title: "`npm test` reads target/protocol/snapshot.bin: rebuild it with `cargo test -p protocol` before a full run, or a cue test fails"
 status: open
 type: pattern

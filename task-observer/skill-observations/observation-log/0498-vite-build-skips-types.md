@@ -1,5 +1,5 @@
 ---
-id: 482
+id: 498
 title: "A page build passes on type errors: run `npm run types` after every TypeScript edit, before the build is trusted"
 status: open
 type: pattern

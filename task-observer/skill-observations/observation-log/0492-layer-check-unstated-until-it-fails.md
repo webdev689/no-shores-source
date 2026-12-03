@@ -1,5 +1,5 @@
 ---
-id: 476
+id: 492
 title: "The client's layer check (layout may import only city) is not stated before it fails"
 status: open
 type: friction

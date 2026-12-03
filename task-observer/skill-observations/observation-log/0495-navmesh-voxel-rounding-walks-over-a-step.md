@@ -1,5 +1,5 @@
 ---
-id: 479
+id: 495
 title: "The navmesh joined floors up to 0.74 m apart as a walk; a body steps 0.5 m"
 status: actioned
 type: technique

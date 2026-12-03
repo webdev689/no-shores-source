@@ -1,5 +1,5 @@
 ---
-id: 475
+id: 491
 title: "rewrap.py works only on piped `cargo xtask repo` output; a plain textwrap breaks wikilinks"
 status: open
 type: friction

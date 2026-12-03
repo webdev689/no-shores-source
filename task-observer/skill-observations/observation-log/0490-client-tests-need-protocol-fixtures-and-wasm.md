@@ -1,5 +1,5 @@
 ---
-id: 474
+id: 490
 title: "Client tests and types fail with no hint until schema, wasm and protocol fixtures are built"
 status: open
 type: friction

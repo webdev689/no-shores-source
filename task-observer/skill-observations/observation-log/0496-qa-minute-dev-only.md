@@ -1,5 +1,5 @@
 ---
-id: 480
+id: 496
 title: "Browser QA's `&minute=` is read only under a dev build, yet the note captures a `vite preview` build"
 status: open
 type: correction

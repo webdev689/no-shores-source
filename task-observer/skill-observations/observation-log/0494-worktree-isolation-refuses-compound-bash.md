@@ -1,5 +1,5 @@
 ---
-id: 478
+id: 494
 title: "A worker in worktree isolation is refused compound bash commands"
 status: open
 type: friction
