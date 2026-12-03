@@ -561,6 +561,9 @@ pub(crate) mod pots;
 pub mod breakables;
 
 #[cfg(test)]
+#[path = "dress_tests.rs"]
+mod dress_tests;
+#[cfg(test)]
 #[path = "dungeon_ground_tests.rs"]
 mod dungeon_ground_tests;
 #[cfg(test)]

@@ -164,9 +164,9 @@ pub fn dungeon_json(text: &[u8]) -> String {
 /// floor, every z absolute; `cells`, `ceilings` and `cellLooks` hold a plane for each storey, storey by storey. A cell
 /// is -2 rock, -1 a corridor, -3 a flight's, -4 open air over the storey under it, or its room's number; a side is 0
 /// east, 1 south, 2 west, 3 north; a bearing is radians clockwise from north. A box (min x, min y, max x, max y,
-/// bottom, top) is a jamb, a pillar, a prop's, a fixture's, a sight's, a landmark's or a pit's solid, a balustrade or a
-/// ledge. A space is its kind (0 Chasm, 1 Descent, 2 Shaft), block, landings' cells, floor room, ledges in order and
-/// sights (`sights_json`), a fall zone over each; the glows are the landmarks' and then the sights', x, y, z and kind.
+/// bottom, top) is a jamb, a pillar, a prop's, a fixture's, a sight's, a dressing's, a landmark's or a pit's solid, a
+/// balustrade or a ledge. A space is its kind (0 Chasm, 1 Descent, 2 Shaft), block, landings' cells, floor room, ledges
+/// in order and sights (`sights_json`), a fall zone over each; the glows are the landmarks' then the sights' (x, y, z).
 pub(crate) fn layout_json(laid: &Dungeon, name: &str) -> Value {
     let style = laid.style;
     let cells: Vec<i32> = laid
@@ -257,6 +257,24 @@ pub(crate) fn layout_json(laid: &Dungeon, name: &str) -> Value {
             json!({ "kind": kind, "room": room, "box": collapse.struck, "fall": fall, "crushed": crushed, "pillar": pillar })
         })
         .collect();
+    let murals: Vec<Value> = laid
+        .murals
+        .iter()
+        .map(|mural| {
+            let (room, cells, wall) = (mural.room, mural.cells, side_number(mural.wall));
+            json!({ "room": room, "cells": cells, "wall": wall, "solid": mural.solid })
+        })
+        .collect();
+    let statues: Vec<Value> = laid
+        .statues
+        .iter()
+        .map(|statue| json!({ "room": statue.room, "at": statue.at, "facing": statue.facing, "solid": statue.solid }))
+        .collect();
+    let relics: Vec<Value> = laid
+        .relics
+        .iter()
+        .map(|relic| json!({ "room": relic.room, "at": relic.at, "glow": relic.glow, "solid": relic.solid }))
+        .collect();
     json!({
         "name": name,
         "style": style.key,
@@ -306,6 +324,9 @@ pub(crate) fn layout_json(laid: &Dungeon, name: &str) -> Value {
         "props": props,
         "landmarks": landmarks,
         "glows": glows,
+        "murals": murals,
+        "statues": statues,
+        "relics": relics,
     })
 }
 

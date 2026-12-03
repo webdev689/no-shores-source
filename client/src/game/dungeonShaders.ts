@@ -47,8 +47,8 @@ export function lightFloats(
 }
 
 /** The surface each of the dungeons' plain colours wears, cast on it in its colour (dungeonLight.ts): candle wax, a
- *  vault chest's gold and the hidden vault's chest's silver gilt, the blood's dried earth, bone, the shroud's weave and
- *  a pot's fired clay. */
+ *  vault chest's gold and the hidden vault's chest's silver gilt, the blood's dried earth, bone, the shroud's weave, a
+ *  pot's fired clay and each seal's cloth its weave. */
 export const PLAIN_SURFACES = {
   wax: 'wax',
   gold: 'gilt',
@@ -57,6 +57,10 @@ export const PLAIN_SURFACES = {
   bone: 'bone',
   shroud: 'weave',
   clay: 'clay',
+  litany: 'weave',
+  weighing: 'weave',
+  ascent: 'weave',
+  holdfast: 'weave',
 } as const satisfies Partial<Record<keyof typeof DUNGEON_LAYERS, SurfaceName>>;
 
 /** Each plain colour's case of the fragment shader: its colour over its surface, lit; the silver with its sheen. */

@@ -14,7 +14,15 @@ export type StyleKey = 'crypt' | 'halls' | 'cells' | 'sanctum' | 'caverns' | 'mi
 export type CeilingForm = 'flat' | 'vault' | 'dome' | 'cave';
 
 /** A light that is not a wall's torch, by its kind's number: what it is drawn as and how it lights. */
-export const FIXTURE = { brazier: 0, candles: 1, crystals: 2, lantern: 3, hearth: 4, fungus: 5 } as const;
+export const FIXTURE = {
+  brazier: 0,
+  candles: 1,
+  crystals: 2,
+  lantern: 3,
+  hearth: 4,
+  fungus: 5,
+  greatBrazier: 6,
+} as const;
 
 /** A patrol's dungeon as `room_dungeon` answers it (crates/room-wasm/src/dungeon_door.rs): x east and y south from
  *  its north-west corner, z up from its top storey's floor, every z absolute. `cells`, `ceilings` and `cellLooks`
@@ -23,7 +31,7 @@ export const FIXTURE = { brazier: 0, candles: 1, crystals: 2, lantern: 3, hearth
  *  torch is x, y, z and its wall's side; a fixture x, y, z and its kind (`FIXTURE`); a frame is its room's cell, the
  *  side its corridor lies on and its height over its floor; a pillar its corner and its top; a box min x, min y, max x,
  *  max y, bottom and top: the jambs, then the pillars, then the props' solids, then the fixtures', then the
- *  landmarks'. */
+ *  dressing's (murals', statues' and relics'), then the landmarks'. */
 export interface DungeonLayout {
   readonly name: string;
   /** The first block's style, which names the dungeon. */
@@ -107,6 +115,10 @@ export interface DungeonLayout {
    *  6 spirit, 7 daylight, 8 water, 9 rune, 10 a great fire, 11 a shaft of sunlight, 12 falling water, 13 an engine's
    *  seams and 14 a lit window. */
   readonly glows: readonly (readonly [number, number, number, number])[];
+  /** What its rooms hold worth stopping at (crates/dungeon/src/dress.rs); none from a module older than them. */
+  readonly murals?: readonly MuralLayout[];
+  readonly statues?: readonly StatueLayout[];
+  readonly relics?: readonly RelicLayout[];
   /** An Elite Dungeon's encounters, as its room lays them; none in any other dungeon. */
   readonly encounters?: EncounterLayout;
   /** What a hit breaks, as its room stands it: each its kind (0 a cracked wall, 1 a wooden prop, 2 a pot or an urn, 3 a
@@ -151,6 +163,34 @@ export interface MissionLaid {
 
 /** A solid: min x, min y, max x, max y, bottom and top. */
 export type Box = readonly [number, number, number, number, number, number];
+
+/** A solid standing on its storey's floor: min x, min y, max x, max y and top. */
+export type Standing = readonly [number, number, number, number, number];
+
+/** A carved panel on a straight rock wall: its room, its two cells along the wall, the wall's side and its solid. */
+export interface MuralLayout {
+  readonly room: number;
+  readonly cells: readonly [number, number];
+  readonly wall: number;
+  readonly solid: Standing;
+}
+
+/** A statue on its plinth in a room's corner: its room, its plinth's middle on the floor, the way it faces (a unit
+ *  step east and south, toward its room's middle) and its solid. */
+export interface StatueLayout {
+  readonly room: number;
+  readonly at: Triple;
+  readonly facing: readonly [number, number];
+  readonly solid: Standing;
+}
+
+/** A relic on its plinth: its room, where it rests on the plinth's top, its own light and the plinth's solid. */
+export interface RelicLayout {
+  readonly room: number;
+  readonly at: Triple;
+  readonly glow: Triple;
+  readonly solid: Standing;
+}
 
 /** A great space: a whole block as deep as the dungeon, its floor room on its bottom storey and open air over it. Its
  *  kind is 0 a Chasm, 1 a Descent or 2 a Shaft; its block is its number in the way's order; its entry and exit are the

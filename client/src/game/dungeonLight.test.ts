@@ -89,7 +89,8 @@ test("a landmark's glows burn by their kind's number: the fixtures' kinds, then 
   landmarks.glowKinds.forEach((name, kind) =>
     assert.equal(GLOW_KINDS[kind], LIGHT_KINDS[name as keyof typeof LIGHT_KINDS], name),
   );
-  FIXTURE_KINDS.forEach((burning, kind) => assert.equal(GLOW_KINDS[kind], burning));
+  // The great brazier, an arena's alone, is no landmark's.
+  FIXTURE_KINDS.slice(0, -1).forEach((burning, kind) => assert.equal(GLOW_KINDS[kind], burning));
   for (const landmark of landmarks.landmarks)
     for (const [, , , kind] of landmark.glows) assert.ok(GLOW_KINDS[kind], `${landmark.module} glows as kind ${kind}`);
 });

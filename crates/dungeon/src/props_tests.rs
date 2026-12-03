@@ -53,6 +53,7 @@ fn solids(dungeon: &Dungeon) -> Vec<(usize, [f64; 5])> {
 fn taken(dungeon: &Dungeon) -> Vec<usize> {
     let mut cells: Vec<usize> = solids(dungeon).into_iter().map(|(cell, _)| cell).collect();
     cells.extend(dungeon.landmarks.iter().flat_map(|placed| placed.cells.iter().copied()));
+    cells.extend(dungeon.statues.iter().map(|statue| statue.cell).chain(dungeon.relics.iter().map(|relic| relic.cell)));
     cells
 }
 

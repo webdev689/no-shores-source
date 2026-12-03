@@ -1,11 +1,12 @@
 // A dungeon's light: no sky and no sun. Each light burns in its kind's colour and fades to nothing at its reach,
 // flickering as its kind does; a faint light lies everywhere, in the mood of the style of the cell, so a wall past
 // every light still reads. The page lights the figures by the same sums the shader lights the walls by (`LIGHT_WGSL`).
+import { CLOTH_COLOURS } from '../city/pictures.ts';
 import { breath, flicker, LIGHT_MOTION_WGSL } from '../sky/flicker.ts';
 import { coldRooms, coldTorch } from './dungeonDread.ts';
 import { digOf } from './dungeonDig.ts';
 import { fixtureFlames } from './dungeonFixtures.ts';
-import { type DungeonLayout, openAt, SIDE_STEPS, storeysOf, type StyleKey } from './dungeonLayout.ts';
+import { type DungeonLayout, FIXTURE, openAt, SIDE_STEPS, storeysOf, type StyleKey } from './dungeonLayout.ts';
 import { torchFlame } from './dungeonMesh.ts';
 import { FALLS, ringLight } from './dungeonCollapses.ts';
 import { reachOf, type Spaces, spacesOf, STOREY_BITS } from './dungeonSpaces.ts';
@@ -38,6 +39,7 @@ const SEEN_ACROSS_M = 24;
 export const LIGHT_KINDS = {
   torch: { colour: [1.5, 0.95, 0.5], reach: 8, flicker: 1 },
   brazier: { colour: [1.8, 0.9, 0.4], reach: 9, flicker: 1.2 },
+  greatBrazier: { colour: [1.8, 0.9, 0.4], reach: 12, flicker: 1.2 },
   candles: { colour: [1.25, 1.0, 0.68], reach: 4.5, flicker: 0.7 },
   crystals: { colour: [0.45, 1.0, 1.25], reach: 7, flicker: 0, breath: 0.75 },
   lantern: { colour: [1.45, 1.05, 0.6], reach: 8, flicker: 0.35 },
@@ -55,6 +57,7 @@ export const LIGHT_KINDS = {
   falls: { colour: [0.35, 0.6, 0.75], reach: 14, flicker: 0, breath: 0.3, seenAcross: SEEN_ACROSS_M },
   engine: { colour: [1.5, 0.5, 0.16], reach: 14, flicker: 0.3, breath: 0.6, seenAcross: SEEN_ACROSS_M },
   window: { colour: [1.45, 1.0, 0.55], reach: 8, flicker: 0.3 },
+  relic: { colour: [1.05, 0.95, 0.72], reach: 5, flicker: 0 },
 } as const satisfies Record<string, Burning>;
 
 /** A cold torch, or a chandelier come down: no light and no reach. */
@@ -68,11 +71,13 @@ export const FIXTURE_KINDS: readonly Burning[] = [
   LIGHT_KINDS.lantern,
   LIGHT_KINDS.hearth,
   LIGHT_KINDS.fungus,
+  LIGHT_KINDS.greatBrazier,
 ];
 
-/** A landmark's glows by their kind's number (`landmarks.json` `glowKinds`): the fixtures' kinds, then its own. */
+/** A landmark's glows by their kind's number (`landmarks.json` `glowKinds`): the fixtures' kinds a landmark burns,
+ *  then its own. */
 export const GLOW_KINDS: readonly Burning[] = [
-  ...FIXTURE_KINDS,
+  ...FIXTURE_KINDS.slice(0, FIXTURE.greatBrazier),
   LIGHT_KINDS.spirit,
   LIGHT_KINDS.daylight,
   LIGHT_KINDS.water,
@@ -159,6 +164,16 @@ export function cellWords(layout: DungeonLayout): Uint32Array {
   });
 }
 
+/** Each seal's colour, its arena's banners' cloth: the Litany's veiled dusk as its runes glow, the Weighing's
+ *  lamplighters' gold as its scales, the Ascent's stormcallers' blue of the sky it climbs to and the Holdfast's
+ *  crimson, each the city's own dye. */
+export const SEAL_CLOTH = {
+  litany: CLOTH_COLOURS.veiled_dusk,
+  weighing: CLOTH_COLOURS.lamplighter_gold,
+  ascent: CLOTH_COLOURS.stormcaller_blue,
+  holdfast: CLOTH_COLOURS.crimson,
+} as const;
+
 /** A flame's own glow, as the city's braziers glow; a crystal's, a fungus cap's, a lantern's glass and an ember's.
  *  A crystal and a lantern's glass are drawn by their facets, so each peaks at 1: brighter, every facet clips alike. */
 export const FLAME: Colour = [1.4, 1.0, 0.5];
@@ -214,8 +229,8 @@ export interface Light {
 }
 
 /** Every light a dungeon burns but the portal's: its torches, its fixtures, its landmarks' glows, a mission's dig's
- *  lights and its chandeliers', numbered in that order, a torch, a fixture and a chandelier with the flames it burns
- *  from. */
+ *  lights, its relics' own and its chandeliers', numbered in that order, a torch, a fixture and a chandelier with the
+ *  flames it burns from. */
 export function burningOf(layout: DungeonLayout): Light[] {
   const torch = { ...LIGHT_KINDS.torch, reach: layout.torchReach };
   // A cold room's torches light nothing and burn no flame, keeping their numbers so every other light keeps its own.
@@ -231,6 +246,8 @@ export function burningOf(layout: DungeonLayout): Light[] {
     };
   const fixture = placed(FIXTURE_KINDS, layout.torches.length);
   const glow = placed([...GLOW_KINDS, ...SIGHT_GLOW_KINDS], layout.torches.length + layout.fixtures.length);
+  const first = layout.torches.length + layout.fixtures.length + layout.glows.length;
+  const dug = digLights(layout, first, space);
   const lit = [
     ...layout.torches.map((each, number): Light => {
       const out = coldTorch(layout, cold, each);
@@ -248,7 +265,14 @@ export function burningOf(layout: DungeonLayout): Light[] {
       ...glow(each, index),
       ...(each[3] === GREAT_FIRE ? { flames: [greatFlame(each)] } : {}),
     })),
-    ...digLights(layout, layout.torches.length + layout.fixtures.length + layout.glows.length, space),
+    ...dug,
+    // A relic's own light, soft and steady over it.
+    ...(layout.relics ?? []).map(({ glow: over }, index): Light => ({
+      at: over,
+      number: first + dug.length + index,
+      burning: LIGHT_KINDS.relic,
+      ...space(over, LIGHT_KINDS.relic),
+    })),
   ];
   // A chandelier's light, at its ring's middle, with a flame on each candle: lit as it hangs (`DungeonView`).
   const rings = (layout.collapses ?? []).flatMap((collapse, number) =>
@@ -410,6 +434,10 @@ const EYES_GLOW = ${vector(EYES_GLOW)};
 const CRACK = ${vector(CRACK)};
 const SILVER = ${vector(SILVER)};
 const CLAY = ${vector(CLAY)};
+const LITANY = ${vector(SEAL_CLOTH.litany)};
+const WEIGHING = ${vector(SEAL_CLOTH.weighing)};
+const ASCENT = ${vector(SEAL_CLOTH.ascent)};
+const HOLDFAST = ${vector(SEAL_CLOTH.holdfast)};
 const SILVER_SHEEN = ${vector(SILVER_SHEEN)};
 const FROST = ${vector(FROST)};
 const CANVAS = ${vector(CANVAS)};

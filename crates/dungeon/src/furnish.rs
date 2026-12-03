@@ -431,8 +431,9 @@ impl Dungeon {
                 fitting.lay(self, &mut lane, lay);
             }
             let mut lane = Lane::named(&format!("lights:{seed}:{room}"));
-            for light in purpose.lights.iter().filter(|light| !spaced || matches!(light.lit, crate::Lit::Walls { .. }))
-            {
+            // An arena is lit by its great braziers (`arena_dress.rs`), its floor's middle kept for its seal's sigil.
+            let lights = if self.arenas.contains(&room) { &[][..] } else { purpose.lights };
+            for light in lights.iter().filter(|light| !spaced || matches!(light.lit, crate::Lit::Walls { .. })) {
                 fitting.light(self, &mut lane, light);
             }
             let floor = crate::storey_floor(self.rooms[room].storey);
