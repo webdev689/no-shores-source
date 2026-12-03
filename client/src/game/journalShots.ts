@@ -232,6 +232,12 @@ export const journalShot = menuShot('journal');
 export const journalTimersShot = menuShot('journal', () => dispatchEvent(new KeyboardEvent('keydown', { key: 't' })));
 /** The Character tab at level 24, Prestige 84. */
 export const characterShot = menuShot('character', undefined, { ...sampleGear(), level: 24, prestige: 84 });
+/** The Inventory at its Skills shelf, over sample gear's four skills. */
+export const skillsShot = menuShot(
+  'inventory',
+  () => openGearWindow({ view: 'inventory', shelf: 'skills' }),
+  sampleGear(),
+);
 /** The bounty board's screen: the town's six and the Lamplighters' three in their states. */
 export const boardShot = menuShot('board');
 /** The board for one pledged to none: the factions' row locked. */

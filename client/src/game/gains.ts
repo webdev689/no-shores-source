@@ -2,9 +2,10 @@
 // reputation, each Art's progress and fragments, fragments, essence and Fruit of Dagon, each island's resource, the
 // ship's materials and XP, ammunition from an Ammo box, every item, Vestige, emblem and cosmetic new to them, each
 // title earned and triumph done, every ship and ship's dress new to them, the letters sent to their mail, each bounty
-// taken and the quest acquired. What they spent or moved is not a gain. Currency, XP, reputation and an Art's progress
-// are short lines, as Destiny shows them over the items' rows. Prestige is not a gain: it is what the armour worn is
-// worth. The feed at the right of the screen shows these as Destiny shows what is picked up.
+// taken, the quest acquired, and each life skill's XP and level. What they spent or moved is not a gain. Currency, XP,
+// reputation and an Art's or a skill's progress are short lines, as Destiny shows them over the items' rows. Prestige
+// is not a gain: it is what the armour worn is worth. The feed at the right of the screen shows these as Destiny shows
+// what is picked up.
 
 import { TITLES, TRIUMPHS } from '../plus/titles.ts';
 import cosmetics from '../../../content/gear/cosmetics.json' with { type: 'json' };
@@ -16,7 +17,8 @@ import { gearName, moduleGlyph, SHIP_MATERIALS } from './shipGear.ts';
 import { cosmeticRamp } from '../forge/cosmetics.ts';
 import { GAME_PALETTE } from './appearance/gamePalette.ts';
 import { EMBLEMS } from '../plus/emblemArt.ts';
-import type { Glyph } from './gearCards.ts';
+import { type Glyph, SKILLS } from './gearCards.ts';
+import { levelAt, rankAt } from './skills.ts';
 import { glyphSvg } from './gearGlyphs.ts';
 import type { Notice } from './obtained.ts';
 import { bardingSvg, keeperMarkSvg, markSvg, shapesSvg } from './npc/npcMarks.ts';
@@ -99,7 +101,8 @@ const line = (key: string, name: string, count: number, fields: Partial<Gain> = 
 const grown = (before: readonly number[] = [], after: readonly number[] = []) =>
   after.map((count, place) => count - (before[place] ?? 0));
 
-/** XP, each faction's reputation, each Art's progress and fragments, and the ship's materials and XP. */
+/** XP, each faction's reputation, each Art's progress and fragments, each life skill's XP and level, and the ship's
+ *  materials and XP. */
 function standingGains(before: GearState, after: GearState): Gain[] {
   const gains: Gain[] = [];
   const earned = Number(after.xp - before.xp);
@@ -124,6 +127,16 @@ function standingGains(before: GearState, after: GearState): Gain[] {
     const fresh = art.core.filter((unused, bit) => (owned & (1 << bit)) !== 0 && (ownedBefore & (1 << bit)) === 0);
     for (const fragment of fresh)
       gains.push(gain(`fragment-${place}-${fragment.name}`, fragment.name, 1, { icon: emblemSvg(art) }));
+  });
+  // A life skill's XP is a line; a level gained is a row, its rank's word with it where the rank changed.
+  SKILLS.forEach(({ name }, place) => {
+    const [earned, earnedBefore] = [now?.skillXp[place] ?? 0, was?.skillXp[place] ?? 0];
+    if (earned > earnedBefore)
+      gains.push(line(`skill-${place}`, `${name} XP`, earned - earnedBefore, { glyph: 'xp', word: `${name} XP` }));
+    const [level, levelBefore] = [levelAt(earned), levelAt(earnedBefore)];
+    const rank = rankAt(level);
+    const said = rank === rankAt(levelBefore) ? `${name} ${level}` : `${name} ${level} · ${rank}`;
+    if (level > levelBefore) gains.push(gain(`skill-level-${place}-${level}`, said, 1, { glyph: 'xp', bare: true }));
   });
   // A word on the gear with no ship, then one with it, gained none of its stock.
   if (before.ship)
