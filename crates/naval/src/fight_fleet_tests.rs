@@ -167,14 +167,14 @@ fn a_player_with_no_orders_lies_where_they_were_and_one_late_catches_up() {
 }
 
 #[test]
-fn a_captain_is_called_onto_the_ring_round_the_ship_it_is_called_to() {
+fn a_captain_is_called_onto_the_ring_round_the_ship_it_is_called_to_and_brought_in_to_250_m() {
     let mut fight = Fight::new(9);
     fight.put_to_sea(PLAYER, sloop_at(5000.0, -300.0), &Open, 0.0);
     fight
         .call_captain(TITHE, &sloop_at(5000.0, -300.0), Commission::default(), &Open, 0.0)
         .unwrap_or_else(|error| panic!("{error}"));
     let off = fight.vessel(TITHE).map_or([0.0; 2], |vessel| [vessel.ship.x - 5000.0, vessel.ship.y + 300.0]);
-    assert!((SPAWN_RING[0]..=SPAWN_RING[1]).contains(&(off[0] * off[0] + off[1] * off[1]).sqrt()));
+    assert!(((off[0] * off[0] + off[1] * off[1]).sqrt() - CLOSE_IN_M).abs() < 1e-9, "{off:?}");
     assert_eq!(fight.over(), None, "it is in the fight");
     assert_eq!(Fight::new(9).over(), None, "a fight with no captain has not ended");
 }

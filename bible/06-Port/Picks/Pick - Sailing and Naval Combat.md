@@ -38,10 +38,10 @@ DFO's sailing (its port of Come Sail Away, [[Come Sail Away's Sailing Comes Over
 - **The boats**: DFO's own hulls (`ownBoats`), built in code, with their rigs and moving parts.
 - **The sails**: DFO's animated canvas (its rigs' poses, Come Sail Away's sail wind and trim), on the owner's
   Sloop's own sails ([[Sailing]]).
-- **Naval combat**: ballistics, shots and shot kinds, damage, gunnery, ramming, boarding and the captains' AI, exactly
-  as DFO's source has them wherever the owner's decisions do not order otherwise
-  ([[Sea Combat Comes Over Exactly From DFO, the Helm Lesson Is Overhauled, and Every Sea Fight Begins Close]]). Their
-  effects and sounds are drawn in the browser.
+- **Naval combat**: ballistics, shots and shot kinds, damage, gunnery, ramming, boarding and the captains' AI. Their
+  effects and sounds are drawn in the browser. The guns bear in all four directions, the bow's chasers and the stern's
+  fire barrels with the broadsides, and the aim handles as DFO's does
+  ([[DFO's Ship Aim and Guns in All Four Directions Come Over, the Helm Lesson Is Overhauled, and Fights Begin Close]]).
 - **The fight's look**: the aim down the sights, the aim's arcs, the fight's display, its effects and its feel, as DFO's
   naval scenes and display draw them ([[The Sea Fight Looks and Aims as DFO's Does]]).
   - Brought over: the aim down the sights, its eased camera, its reach, its sight and aim line, its arcs, rings,

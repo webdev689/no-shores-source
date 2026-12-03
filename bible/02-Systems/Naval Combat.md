@@ -50,7 +50,7 @@ code:
   - client/src/ships/flotsam.ts#Flotsam
   - client/src/ships/fightSounds.ts#playCues
   - client/src/ships/markView.ts#MarkView
-  - crates/naval/src/fight.rs#meet
+  - crates/naval/src/fight_begin.rs#meet
   - crates/naval/src/wire.rs#view_numbers
   - crates/room/src/hostiles.rs#Hostiles
   - crates/room/src/hostiles.rs#BUMP_M
@@ -68,7 +68,7 @@ code:
   - crates/room/src/sighting.rs#come_out_for
   - crates/room/src/chart.rs#Charted
   - crates/room/src/clash.rs#Clash
-  - crates/naval/src/fight.rs#among
+  - crates/naval/src/fight_begin.rs#among
   - client/src/ships/shipBars.ts#placeShipBars
   - crates/naval/src/rigging.rs#Rigging
   - crates/naval/src/rigging.rs#masts_of
@@ -76,7 +76,7 @@ code:
   - crates/naval/src/captain/odds.rs#wary_takes
   - crates/room/src/battle.rs#Fights
   - client/src/game/seaWord.ts#SeaWord
-  - crates/naval/src/fight.rs#ambush
+  - crates/naval/src/fight_begin.rs#ambush
   - client/src/game/prologue/fightAtSea.ts#StoryFight
   - client/src/ships/fightLamps.ts#FightLamps
 ---
@@ -381,7 +381,8 @@ whole bring the Tithe Sloop to strike.
 
 The editor sails the Sloop, or the hull its address names (`?hull=schooner`, `brig` or `frigate`), as that hull's
 rules and drawing. While sailing, `F` calls a Grey Tithe captain, a Major in their Sloop, onto the ring 650 to 1000 m
-round the ship, where the water floats it, heading across its waters on a slant; `F` again sends the captain off. The
+round the ship, where the water floats it, heading across its waters on a slant, then brought in to 250 m ("Close
+in"); `F` again sends the captain off. The
 fight then steps the ship in its helm's place. Holding the right mouse aims as the game's fight does ("The aim, as
 DFO's"): the camera goes round to the battery's eye aboard on the side looked at and looks off it at the lay, and a drag
 up or down lays the range, unless the view's middle is on the captain's ship: then the guns are laid on the point it
@@ -670,13 +671,14 @@ ashore ([[Server]], "Parked ships") is out of play: no hostile ship sights, chas
 - **Close in** (`fight_close.rs`, `battle_join.rs`). No sea fight begins out of reach: a ship that comes into one
   farther than 250 m (`CLOSE_IN_M`) from the nearest ship in it under another flag (a met captain from the player, a
   joining player from the captains, a joining hostile ship from the players' ships, the player who takes up a clash
-  from its ships) is brought in along its bearing to 250 m of it, keeping its heading and way, so ships closing at a
-  fight's pace bear on each other some ten seconds in. Where the water there, or anywhere on its way in, is too
-  shallow for its draught, it is tried 25 m farther out at a time, up to where it lay; with no such place it stays
-  ([[Sea Combat Comes Over Exactly From DFO, the Helm Lesson Is Overhauled, and Every Sea Fight Begins Close]]). Each
-  player sees the fight from their own ship: their view numbers it as the player's and the fight's first captain as its
-  captain. A player whose ship goes down leaves it; when its last captain has left it, its players sail on from where it
-  left them, each keeping their hurts. Everyone in it is told who joins.
+  from its ships, a captain called in the World Editor or a fleet room from the ship it is called to) is brought in
+  along its bearing to 250 m of it, keeping its heading and way, so ships closing at a fight's pace bear on each other
+  some ten seconds in. Where the water there, or anywhere on its way in, is too shallow for its draught, it is tried
+  25 m farther out at a time, up to where it lay; with no such place it stays
+  ([[DFO's Ship Aim and Guns in All Four Directions Come Over, the Helm Lesson Is Overhauled, and Fights Begin Close]]).
+  Each player sees the fight from their own ship: their view numbers it as the player's and the fight's first captain as
+  its captain. A player whose ship goes down leaves it; when its last captain has left it, its players sail on from
+  where it left them, each keeping their hurts. Everyone in it is told who joins.
 - **Wary captains** fall only on a ship they outgun 1.25 to one by their fighting powers (`WARY_ODDS`), or one holed
   under 35% of its hull (`GRAPPLE_HULL`), by DFO's `takesPrize`: in a fight by their own mind, and at sea a wary ship
   steers for a player not fighting in its sight whose Sloop it would take as the Sloop's kept hull leaves it
@@ -807,9 +809,9 @@ the land door sends of each (`founder`). By the rules every ship in it is still 
 
 With `?room=` in the World Editor's address, Sail joins a fleet room ([[Server]]) instead, on the open sea: every
 player's Sloop and every captain called in fight in one fight, the room's. F calls a captain onto the ring round the
-player's Sloop (four at most in a room), of the faction, rank and level chosen in the panel (a Grey Tithe Major of no
-level if none), and fits the caller's ship at the ship level chosen ([[Ship Power]], "In the fleet room"); X sends them
-all off. The Sloop's lay's arcs are laid in the
+player's Sloop, brought in to 250 m ("Close in") (four at most in a room), of the faction, rank and level chosen in the
+panel (a Grey Tithe Major of no level if none), and fits the caller's ship at the ship level chosen ([[Ship Power]], "In
+the fleet room"); X sends them all off. The Sloop's lay's arcs are laid in the
 browser by the same functions the room fires by (`preview`), among the ships the room last showed.
 
 ## One crate, every machine

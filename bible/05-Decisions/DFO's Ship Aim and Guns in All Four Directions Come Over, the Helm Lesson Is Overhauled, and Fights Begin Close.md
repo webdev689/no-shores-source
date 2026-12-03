@@ -3,7 +3,7 @@ type: decision
 date: 2026-12-03
 status: in force
 ---
-# Sea Combat Comes Over Exactly From DFO, the Helm Lesson Is Overhauled, and Every Sea Fight Begins Close
+# DFO's Ship Aim and Guns in All Four Directions Come Over, the Helm Lesson Is Overhauled, and Fights Begin Close
 
 > "1. The ship combat is in a really poor state and needs to really import byte exact from our dfo source."
 
@@ -12,24 +12,30 @@ status: in force
 
 > "Dont come back until my asks are 100%. No questions"
 
+And, on what the first ask meant:
+
+> "So when I meant porting DFO ship stuff.
+>
+> I mean the following
+>
+> 1. The way the aim handles, the aim UI.
+> 2. The ship cannons in all 4 directions + the barrel dropping
+>
+> Basically everything that made the combat with ships feel more fluid than our current ass system"
+
 ## What it settles
 
-- [[Naval Combat]] comes over from DFO's own source exactly: its numbers and its laws, for the captains, the gunnery,
-  the damage, and the fight's look and sound. Where an earlier decision of the owner's orders the game otherwise, that
-  decision stands (below).
+- **The aim comes over from DFO's source**: the way it handles and its UI ([[Naval Combat]]).
+- **A ship's guns fire in all four directions, as DFO's do**: both broadsides, the bow's guns, and the barrels dropped
+  over the stern.
+- Whatever else made DFO's ship combat feel more fluid than ours comes over with them.
 - The sailing lesson, **Learn the helm** ([[Quests]], "The lessons"), is overhauled: its hulk no longer starts far off.
 - No other sea fight starts with its ships far apart either.
 
-The owner's decisions that still stand over DFO's numbers: [[Ships Sail and Hit Half Again Harder in Sea Fights]],
-[[Ships Sail Faster, Turn Twice as Fast and Burst on Shift in Sea Fights]],
-[[The Helm Rows, Stops and Sets Half or Full Sail, and Sails Run Twice as Fast in Sea Fights]],
-[[Ship Guns Keep Square Broadsides]], [[Captains Lay Gun by Gun, and Each Ship's Aim Follows Its Guns]],
-[[Ships Show Their People, and Captains' Gunners Misjudge]], [[Aiming a Ship Follows Black Flag, From Its Deck]],
-[[Aiming a Ship Looks Square Off Its Side, Clear of Its Rig]],
-[[A Held Aim Swings Between the Sides, the Oversea View Keeps Its Height, and No Ship Is Sailed Through]],
-[[Enemies Come in Five Ranks, After Destiny]], [[The Sloop Is Painted, Sails the Overworld and Meets Pirates]] and
-[[Friendly Ships Fly the Three Houses' Colours, and Travel Keeps the Hostile Clock]] (a Sloop can outsail a Boss and
-escape).
+It replaces [[Ship Guns Keep Square Broadsides]], [[Aiming a Ship Follows Black Flag, From Its Deck]],
+[[Aiming a Ship Looks Square Off Its Side, Clear of Its Rig]] and [[A Held Aim Keeps the Camera on Its Side]]. It
+keeps [[A Held Aim Swings Between the Sides, the Oversea View Keeps Its Height, and No Ship Is Sailed Through]]: a look
+turned while aiming carries the aim round to the next battery, as DFO's does.
 
 ## Claude's calls
 
@@ -41,4 +47,3 @@ escape).
 | A ball of the captain's in the hulk ends the step and sinks it, ending its fight; sailed 600 m off before that, it leaves and is laid again 3 s later | Its fight lasted until the captain sailed 900 m away |
 | At sea every step of the lesson reads "Anywhere"; the compass no longer points at a mooring | The hulk comes to the ship |
 | The Harbourmaster's line ("There's a Tithe hulk moored offshore") is kept | It is the owner's text; the hulk still lies offshore |
-| The captains keep the player's speed law, times their rank's way and a fight's pace, under DFO's tacking, wearing, turning and heel | The owner agreed a Sloop can outsail a Boss and escape, which DFO's own speeds for its classes would undo |

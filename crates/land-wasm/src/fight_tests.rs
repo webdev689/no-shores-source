@@ -40,12 +40,12 @@ fn step_request(leg: [f64; 9], time: f64) -> String {
 }
 
 #[test]
-fn a_fight_begins_with_a_captain_on_the_ring_round_the_sloop() {
+fn a_fight_begins_with_a_captain_brought_in_close_to_the_sloop() {
     let begun = begun(7);
     assert!(begun.get("error").is_none(), "{begun}");
     let captain = &begun["captain"]["ship"];
     let (x, y) = (captain[0].as_f64().unwrap_or(0.0) - 180_000.0, captain[1].as_f64().unwrap_or(0.0) - 360_000.0);
-    assert!((650.0..=1000.0).contains(&(x * x + y * y).sqrt()));
+    assert!(((x * x + y * y).sqrt() - naval::fight::CLOSE_IN_M).abs() < 1e-6, "{x} {y}");
     assert_eq!(begun["captain"]["name"], "Tithe Sloop");
     assert_eq!(begun["captain"]["faction"], 1, "the Grey Tithe");
     assert_eq!(begun["captain"]["rank"], 2, "a Major");

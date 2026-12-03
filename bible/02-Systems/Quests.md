@@ -360,7 +360,7 @@ apart ([[A Lesson's Steps Tick in the Tracker Alone, Not at the Foot]]); the tas
   nothing, and counts for no road and no bounty. Every step reads "Anywhere" at sea, the gunnery's too; in the hulk's
   fight (the sea's word says which fight is the hulk's, `lesson`) the tracker keeps the quest in place of the fight's
   own task: the step, then the way home. A Tithe ship met during the lesson is fought on its own task
-  ([[Sea Combat Comes Over Exactly From DFO, the Helm Lesson Is Overhauled, and Every Sea Fight Begins Close]]).
+  ([[DFO's Ship Aim and Guns in All Four Directions Come Over, the Helm Lesson Is Overhauled, and Fights Begin Close]]).
 - **Bring it home**: docking at Overlook enters its social space, which meets it.
 
 Each lesson's task pays a mission's clear as it is done, as every task that sends the player out does. A save keeps

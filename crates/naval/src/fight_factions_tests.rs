@@ -4,6 +4,7 @@ use crate::captain::{Mode, Temper};
 use crate::damage::Hurt;
 use crate::gunnery::reload_seconds;
 use crate::guns::SWIVEL;
+use crate::ranks::Commission;
 use crate::ranks::{GREY_TITHE, PLAYERS, Rank};
 use crate::shots::ShotEvent;
 use sailing::ship::FULL_SAIL;

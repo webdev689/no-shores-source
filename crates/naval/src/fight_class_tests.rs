@@ -5,6 +5,7 @@ use super::*;
 use crate::arms::Side;
 use crate::captain::{Temper, wary_takes};
 use crate::class::{CLASSES, class_of};
+use crate::ranks::Commission;
 use crate::ranks::{GREY_TITHE, Rank};
 use sailing::TICK_SECONDS;
 use sailing::waters::Spot;
