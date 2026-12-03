@@ -7,12 +7,16 @@ Plain Python, so the tests read it without Blender; a 7z needs py7zr, which only
 import io
 import os
 import sys
+import time
 import zipfile
 
 import cc0_mirror
 import r2
 
 ARCHIVES = ('zip', '7z')
+# R2's public address limits a burst of downloads (429) and can answer busy (5xx): seconds to wait before each try
+# again, two and a half minutes in all.
+WAITS = (10, 20, 40, 80)
 
 
 def picks(manifest=None):
@@ -21,7 +25,7 @@ def picks(manifest=None):
     return {entry['id']: entry for entry in listed if 'uses' in entry}
 
 
-def fetched(entry, folder=None, fetch=r2.fetch):
+def fetched(entry, folder=None, fetch=r2.fetch, wait=time.sleep):
     """A pick as the mirror holds it (its slim copy where it has one), checked against the manifest: from `folder`,
     where each is named as on the mirror, else from the mirror, then kept in `folder` for the next build."""
     key = cc0_mirror.key_of(entry)
@@ -30,6 +34,11 @@ def fetched(entry, folder=None, fetch=r2.fetch):
         with open(path, 'rb') as file:
             return cc0_mirror.checked(entry, file.read(), cc0_mirror.pinned(entry))
     status, data = fetch('GET', r2.PUBLIC + key)
+    for seconds in WAITS:
+        if status != 429 and status < 500:
+            break
+        wait(seconds)
+        status, data = fetch('GET', r2.PUBLIC + key)
     if status == 404:
         sys.exit(f"{entry['id']}: {key} is not mirrored yet: the dungeon-modules workflow's mirror job puts it on R2, "
                  "and it needs the repository's CLOUDFLARE_TOKEN secret")

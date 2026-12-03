@@ -201,6 +201,17 @@ class CC0Files(unittest.TestCase):
         self.assertIn('not mirrored yet', str(stop.exception))
         self.assertIn('CLOUDFLARE_TOKEN', str(stop.exception))
 
+    def test_a_mirror_that_says_wait_is_asked_again_after_a_longer_wait_each_time_then_the_run_stops(self):
+        entry, waits = self.entry(b'pick bytes'), []
+        answers = iter([(429, b'error code: 1015'), (503, b''), (200, b'pick bytes')])
+        self.assertEqual(cc0_files.fetched(entry, None, lambda *args: next(answers), waits.append), b'pick bytes')
+        self.assertEqual(waits, [10, 20])
+        waits.clear()
+        with self.assertRaises(SystemExit) as stop:
+            cc0_files.fetched(entry, None, lambda *args: (429, b'error code: 1015'), waits.append)
+        self.assertEqual(waits, [10, 20, 40, 80])
+        self.assertIn('answered 429', str(stop.exception))
+
     def test_a_pick_that_is_one_file_is_written_whole_and_holds_no_member(self):
         entry = self.entry(b'blend', name='statue.blend')
         paths = cc0_files.unpacked(entry, b'blend', [None], os.path.join(self.folder, 'one'))
