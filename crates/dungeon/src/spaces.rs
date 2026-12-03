@@ -67,8 +67,8 @@ pub(crate) struct SpacePlan {
 }
 
 /// A space as laid: its block, its kind, its landings (the rim cells its doorways open onto, the one a body comes in at
-/// and the one it leaves by), its floor room, and its ledges in the order a body takes them from the entry, each a box
-/// (min x, min y, max x, max y, bottom, top).
+/// and the one it leaves by), its floor room, its ledges in the order a body takes them from the entry, each a box
+/// (min x, min y, max x, max y, bottom, top), and its sights (`sights.rs`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Space {
     pub block: usize,
@@ -77,6 +77,7 @@ pub struct Space {
     pub exit: usize,
     pub floor: usize,
     pub ledges: Vec<[f64; 6]>,
+    pub sights: crate::Sights,
 }
 
 /// The spaces of a dungeon of `counts` storeys a block, none deeper than `most`: none on a linear way or in one too
@@ -364,6 +365,7 @@ impl Dungeon {
                 exit: none,
                 floor: floor_room,
                 ledges: Vec::new(),
+                sights: crate::Sights::default(),
             };
         };
         let landing = |storey: usize, opening: Opening| {
@@ -447,6 +449,7 @@ impl Dungeon {
             exit: landing(planned.exit, exit),
             floor: floor_room,
             ledges,
+            sights: crate::Sights::default(),
         }
     }
 

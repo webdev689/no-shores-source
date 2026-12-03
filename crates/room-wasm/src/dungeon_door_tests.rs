@@ -90,7 +90,7 @@ fn keys(value: &Value) -> Vec<&str> {
 
 #[test]
 fn a_dungeon_answers_every_field_of_the_pages_layout_each_consistent_with_the_rest() {
-    let (mut deeper, mut placing) = (0, 0);
+    let (mut deeper, mut placing, mut sighted) = (0, 0, 0);
     // 180 dungeons, every patrol's every one.
     for nth in 0..180 / dungeon::PER_PATROL {
         for number in 0..dungeon::PER_PATROL {
@@ -186,7 +186,14 @@ fn a_dungeon_answers_every_field_of_the_pages_layout_each_consistent_with_the_re
                 let want = serde_json::json!({
                     "kind": kind, "block": block, "entry": entry, "exit": exit, "floor": floor, "ledges": space.ledges,
                 });
-                assert_eq!(*read, want, "a space is its kind, its block, its landings, its floor and its ledges");
+                for key in ["kind", "block", "entry", "exit", "floor", "ledges"] {
+                    assert_eq!(
+                        read[key], want[key],
+                        "a space is its kind, its block, its landings, its floor, its ledges"
+                    );
+                }
+                read_sights(&read["sights"], &space.sights);
+                sighted += 1;
             }
             let landmarks = laid["landmarks"].as_array().unwrap();
             assert_eq!(landmarks.len(), native.landmarks.len());
@@ -196,13 +203,95 @@ fn a_dungeon_answers_every_field_of_the_pages_layout_each_consistent_with_the_re
                 assert_eq!(*read, want, "a landmark is its module, its corner and its turns");
                 assert_eq!(laid["rooms"][placed.room]["role"], placed.landmark.role, "its room takes its role");
             }
+            // The landmarks' glows, then the spaces' sights'.
+            let sights_glows: Vec<[f64; 4]> =
+                native.spaces.iter().flat_map(|space| space.sights.glows.iter().copied()).collect();
             let glows: usize = native.landmarks.iter().map(|placed| placed.glows.len()).sum();
-            assert_eq!(laid["glows"].as_array().unwrap().len(), glows);
+            let read = laid["glows"].as_array().unwrap();
+            assert_eq!(read.len(), glows + sights_glows.len());
+            assert_eq!(read[glows..], serde_json::json!(sights_glows).as_array().unwrap()[..]);
             placing += usize::from(!landmarks.is_empty());
         }
     }
     assert!(deeper > 30 && deeper < 150, "{deeper} of 180 break into the style below");
     assert!(placing > 170, "{placing} of 180 place a landmark");
+    assert!(sighted > 30, "{sighted} spaces read");
+}
+
+/// That a space's sights read as the rules lay them: its piers, its colossus part by part, its great braziers, its
+/// spectacle and its vista, each by its kind's own keys.
+fn read_sights(read: &serde_json::Value, sights: &dungeon::Sights) {
+    use dungeon::{Building, PartKind, Spectacle, Vista};
+    use serde_json::json;
+    let keys = |value: &serde_json::Value| -> Vec<String> { value.as_object().unwrap().keys().cloned().collect() };
+    assert_eq!(keys(read), ["braziers", "colossus", "piers", "spectacle", "vista"]);
+    let piers = read["piers"].as_array().unwrap();
+    assert_eq!(piers.len(), sights.piers.len());
+    for (read, pier) in piers.iter().zip(&sights.piers) {
+        assert_eq!(*read, json!({ "shaft": pier.shaft, "foot": pier.foot, "arches": pier.arches }));
+    }
+    match &sights.colossus {
+        None => assert!(read["colossus"].is_null()),
+        Some(colossus) => {
+            let figure = &read["colossus"];
+            assert_eq!(figure["figure"], colossus.figure.key());
+            assert_eq!(
+                (figure["height"].as_f64(), figure["standing"].as_bool()),
+                (Some(colossus.height), Some(colossus.standing))
+            );
+            let parts = figure["parts"].as_array().unwrap();
+            assert_eq!(parts.len(), colossus.parts.len());
+            for (read, part) in parts.iter().zip(&colossus.parts) {
+                let kind = ["plinth", "legs", "body", "head"][[
+                    PartKind::Plinth,
+                    PartKind::Legs,
+                    PartKind::Body,
+                    PartKind::Head,
+                ]
+                .iter()
+                .position(|kind| *kind == part.kind)
+                .unwrap()];
+                let side = |side: dungeon::Side| dungeon::SIDES.iter().position(|each| *each == side).unwrap();
+                let want = json!({ "box": part.solid, "kind": kind, "from": part.from, "to": part.to,
+                    "up": part.up.map(side), "front": side(part.front) });
+                assert_eq!(*read, want);
+            }
+        }
+    }
+    assert_eq!(read["braziers"], json!(sights.braziers));
+    let spectacle = &read["spectacle"];
+    match &sights.spectacle {
+        Spectacle::None => assert!(spectacle.is_null()),
+        Spectacle::Beam { at, .. } => {
+            assert_eq!((spectacle["kind"].as_str(), &spectacle["at"]), (Some("beam"), &json!(at)))
+        }
+        Spectacle::Falls { pool, .. } => {
+            assert_eq!((spectacle["kind"].as_str(), &spectacle["pool"]), (Some("falls"), &json!(pool)))
+        }
+        Spectacle::Fires { cressets } => {
+            assert_eq!(spectacle["kind"], "fires");
+            assert_eq!(spectacle["cressets"].as_array().unwrap().len(), cressets.len());
+        }
+    }
+    match &sights.vista {
+        Vista::None => assert!(read["vista"].is_null()),
+        Vista::Lake { level } => {
+            assert_eq!(read["vista"], json!({ "kind": "lake", "level": level, "shore": dungeon::SHORE_M }))
+        }
+        Vista::City { buildings } => {
+            let read = read["vista"]["buildings"].as_array().unwrap();
+            assert_eq!(read.len(), buildings.len());
+            for (read, &(kind, plot, top)) in read.iter().zip(buildings) {
+                let kind = match kind {
+                    Building::House => "house",
+                    Building::Tower => "tower",
+                    Building::Dome => "dome",
+                    Building::Colonnade => "colonnade",
+                };
+                assert_eq!(*read, json!([kind, plot, top]));
+            }
+        }
+    }
 }
 
 #[test]

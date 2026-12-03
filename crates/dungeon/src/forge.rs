@@ -263,6 +263,7 @@ impl Dungeon {
         }
         dungeon.chest_rooms = owned.iter().flatten().filter_map(|rooms| dungeon.dead_end_needing(rooms)).collect();
         dungeon.furnish(seed, &steps);
+        dungeon.lay_sights(seed);
         dungeon.frame();
         dungeon
     }
