@@ -192,6 +192,7 @@ test('the glass stands over each unmarked use the gear tells of, and a dungeonâ€
       { index: 1, x: 8, y: 0, skill: 0, placement: 7 },
     ],
     resources: [999, 999],
+    full: [1],
     beacons: [{ number: 0, x: 0, y: 20 }],
     quest: null,
   } as unknown as GearState;
@@ -201,10 +202,9 @@ test('the glass stands over each unmarked use the gear tells of, and a dungeonâ€
     marked.map((mark) => mark.at),
     [
       [4, 0, 2 + OVER_NODE_M + OVER_HEAD_M],
-      [8, 0, 2 + OVER_NODE_M + OVER_HEAD_M],
       [0, 20, 2 + 2.1 + OVER_HEAD_M],
     ],
-    'each node over its picture, though their stock is at the most, and the beacon over its brazier',
+    'the node over its picture and the beacon over its brazier; none over a node the room says a full stock refuses',
   );
   const layout = {
     exitDoor: { x: 1, y: 2, z: 0, width: 1.4, height: 2.4 },

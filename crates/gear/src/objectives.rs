@@ -108,6 +108,12 @@ impl Character {
         !counted.is_empty()
     }
 
+    /// Whether a feat would count toward a bounty held today (`saw`).
+    #[must_use]
+    pub fn wants(&self, feat: &Feat<'_>, day: u64) -> bool {
+        !self.counted(feat, day).is_empty()
+    }
+
     /// The bounties held today a feat counts toward, short of their targets: each a faction's or the town's, and its
     /// place.
     fn counted(&self, feat: &Feat<'_>, day: u64) -> Vec<(bool, u8)> {

@@ -329,13 +329,16 @@ fn a_gather_counts_for_its_goal_once_it_gives_what_the_goal_names() {
 }
 
 #[test]
-fn a_full_stock_still_gathers_for_a_goal_and_keeps_no_more() {
+fn a_full_stock_still_gathers_while_a_goal_asks_for_it_and_keeps_no_more() {
     let (key, goal) = goal_where(|task, goal| goal.kind() == GoalKind::Gather && task.goals.len() > 1);
     let (_, pile) = gathered_for(goal);
     let most = gear::character::STOCK_MOST;
     let mut character = on_goal(key);
     for resource in 0..gear::catalogue::catalogue().resources.len() {
         character.materials.add(gear::character::Stuff::Resource(resource), most);
+    }
+    for ship in gear::ship::materials::ShipMaterial::ALL {
+        character.materials.ship.add(ship, most);
     }
     let mut room = Room::new(Vec::new(), (0.0, 0.0));
     room.furnish(None, vec![MaterialNode::of_resource([1.0, 0.0, 0.0], pile)]);
@@ -345,11 +348,15 @@ fn a_full_stock_still_gathers_for_a_goal_and_keeps_no_more() {
             break;
         }
         room.players.get_mut(&player).expect("in").spent.clear();
-        assert_eq!(work(&mut room, player, 0, false), 0, "a full stock refuses no node");
+        assert!(room.full_of(player).is_empty(), "the goal still asks");
+        assert_eq!(work(&mut room, player, 0, false), 0, "a full stock still gathers what the goal asks for");
     }
     assert_eq!(now(&room, player).1, counted(key, goal.count), "each counted");
     let stock = room.players[&player].character.materials.resource(usize::from(pile));
     assert_eq!(stock, most, "what the stock cannot hold is lost");
+    room.players.get_mut(&player).expect("in").spent.clear();
+    assert_eq!(room.full_of(player), [0], "the goal met, nothing asks for a gather");
+    assert_eq!(room.gather_refused(player, 0), Some(crate::asks::STOCK_FULL));
 }
 
 /// Asks a cast with its charge full, and ticks past its release.

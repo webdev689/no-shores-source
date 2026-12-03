@@ -39,7 +39,7 @@ const ACTS = [
 ] as const;
 /** How long a felling, a quarrying and a reaping are held at least, as the room has them (`gather/mod.rs`): the hold
  *  stands in for each act's own play, and says it done, rough, once full. A fishing the room refuses for now. */
-export const GATHER_S = [2, 1.4, 2.5] as const;
+export const GATHER_S = [1.35, 0.9, 2.1] as const;
 
 /** A life skill's level at its XP in all: the highest whose ten times its square it holds, 100 at most
  *  (`skills.rs`). */
@@ -98,10 +98,10 @@ export type Speak = (counter: string, ask: (asked: GearAsk) => void) => Use | nu
 
 /** The use within reach of a player at (x, y): a station's offer (its keeper spoken with where `speak` says so), then
  *  Shape's, before a node, so a counter is never lost to one. A node is offered by its act and skill, with the
- *  player's level in it. A puzzle's point, a chapter of lore and a node are offered only on the player's level with
- *  nothing solid between, as the room judges it (`reach.ts`), where their feet's height `feet` is said. A chest or a
- *  container is offered before all of these (`finds.ts`); every one on horseback too, where E gets the rider down first
- *  (`Foot.use`). */
+ *  player's level in it, but not one the room says their full stock refuses (`full`). A puzzle's point, a chapter of
+ *  lore and a node are offered only on the player's level with nothing solid between, as the room judges it
+ *  (`reach.ts`), where their feet's height `feet` is said. A chest or a container is offered before all of these
+ *  (`finds.ts`); every one on horseback too, where E gets the rider down first (`Foot.use`). */
 export function useAt(
   x: number,
   y: number,
@@ -149,7 +149,7 @@ export function useAt(
     (each) => Math.hypot(each.x - x, each.y - y) <= NODE_REACH_M && there([each.x, each.y]),
   );
   const [act, skill] = ACTS[node?.skill ?? -1] ?? [];
-  if (!node || !act) return null;
+  if (!node || !act || gear?.full?.includes(node.index)) return null;
   const words = `${act} · ${skill} ${skillLevel(gear?.standing?.skillXp[node.skill] ?? 0)}`;
   const run = () => ask({ kind: ASKS.gather, node: node.index });
   const seconds = GATHER_S[node.skill];

@@ -5,7 +5,7 @@ import { ASKS, type GearAsk } from '../network/gearMessages.ts';
 export const ANSWER_TICKS_MOST = 60;
 /** The longest least time of an act at a node, a reaping's, in ticks as the room has it (`REAP`,
  *  gather/mod.rs), and a tenth of a second over: answered as it begins, an act is said done only after them. */
-export const GATHER_TICKS_MOST = 150 + 6;
+export const GATHER_TICKS_MOST = 126 + 6;
 
 /** The player's fight, as the panels ask through it. */
 interface Asking {

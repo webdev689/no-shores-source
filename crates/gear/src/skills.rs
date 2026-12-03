@@ -198,6 +198,14 @@ impl Table {
         &self.skills[skill as usize]
     }
 
+    /// This table with the materials `left_out` names left out of `skill`'s draw, as though they weighed nothing.
+    #[must_use]
+    pub fn without(&self, skill: Skill, left_out: impl Fn(Material) -> bool) -> Self {
+        let mut table = self.clone();
+        table.skills[skill as usize].retain(|drawn| !left_out(drawn.material));
+        table
+    }
+
     /// A skill's weights at its `level`, in hundredths: each times one and its tier's share of the level, so at 100
     /// the island's own resource is drawn twice as often against the ship's material, another island's three times.
     #[must_use]

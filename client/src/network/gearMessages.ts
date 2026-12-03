@@ -46,7 +46,7 @@ export const ASKS = {
   /** A node's act begun, by its number in `node`. */
   gather: 20,
   /** A node's act said done (`node`), clean in `slot` 1, rough in 0: at its least time or after. */
-  gatherDone: 106,
+  gatherDone: 110,
   /** One's chest from a public event opened, by its number among one's drops in `item`. */
   openChest: 21,
   /** A node's act let go of before it is done: E released, and nothing gathered. */
@@ -315,6 +315,9 @@ export interface GearState
   readonly collected?: readonly string[];
   /** The Ammo boxes they have walked over and taken in this room: a rise plays the ammo pickup. */
   readonly boxesTaken?: number;
+  /** The nodes standing for them, by number, that their full stock refuses: every material the node draws full, and
+   *  no gather of it asked of them. */
+  readonly full?: readonly number[];
   /** Their Arts: the Art worn, each Art's Core, and the Anima's and Tenets' charge. */
   readonly arts?: ArtState;
   /** The shots left in the Ranged loadout worn and its capacity (0 with none worn), and the share of a full capacity
@@ -480,6 +483,7 @@ export function gearOf(gear: Gear): GearState {
     triumphs: Array.from(gear.triumphsArray() ?? []),
     collected: Array.from({ length: gear.collectedLength() }, (unused, index) => gear.collected(index)),
     boxesTaken: gear.boxesTaken(),
+    full: Array.from(gear.fullArray() ?? []),
     arts: artsOf(gear),
     ammo: gear.ammo(),
     ammoMost: gear.ammoMost(),

@@ -28,7 +28,8 @@ pub const ASKS_HELD: usize = 4;
 /// asked outside the Test Ground.
 pub const OUT_OF_REACH: u8 = 100;
 pub const NOT_THE_TEST_GROUND: u8 = 101;
-/// A stock already at its most, which an outpost's stores give none of (`outpost.rs`).
+/// A stock already at its most: a node a full stock leaves nothing to draw (`gather/full.rs`), or an outpost's stores,
+/// which give none to it (`outpost.rs`).
 pub const STOCK_FULL: u8 = 102;
 /// A puzzle takes no use for a while after a wrong one (`steps.rs`), nor an act said done before its least time.
 pub const NOT_YET: u8 = 103;

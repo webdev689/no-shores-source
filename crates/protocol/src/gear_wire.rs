@@ -117,7 +117,7 @@ pub const TAKE_OUT: u8 = 104;
 /// The Atheric quest a keeper offers taken (`column`: the keeper's number, as `SPEAK`'s): at their counter.
 pub const TAKE_QUEST: u8 = 105;
 /// A node's act said done (`GATHER` began it), its number in `node` and `slot` 1 for a clean act, else 0.
-pub const GATHER_DONE: u8 = 106;
+pub const GATHER_DONE: u8 = 110;
 /// A guild bounty claimed, by its slot among the week's four in `column`.
 pub const CLAIM_GUILD_BOUNTY: u8 = 75;
 /// At a guild's outpost: Aurem deposited (`count`), a material delivered to a structure being built (`item` the
@@ -438,6 +438,10 @@ pub fn at_number(at: At) -> u8 {
 #[cfg(test)]
 #[path = "gear_wire_tests.rs"]
 mod gear_wire_tests;
+
+#[cfg(test)]
+#[path = "gear_nodes_wire_tests.rs"]
+mod gear_nodes_wire_tests;
 
 #[cfg(test)]
 #[path = "ask_wire_tests.rs"]

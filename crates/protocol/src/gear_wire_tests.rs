@@ -1,7 +1,7 @@
 use super::*;
 use gear::Vestige;
 use gear::mail::{Posted, Source};
-use room::gather::{Look, MaterialNode};
+use room::gather::MaterialNode;
 use room::{Dropped, Input, PlayerId, Room};
 
 /// The gear message a player of a node's room is sent, its character the one given.
@@ -101,7 +101,7 @@ fn furnished() -> (Room, PlayerId) {
     let sword = room.player(player).and_then(|found| found.character.items.keys().max().copied()).expect("granted");
     ask(&mut room, 3, Asked::Gear(Ask::Wear { item: sword, slot: Slot::Melee }));
     ask(&mut room, 4, Asked::Gather { node: 0 });
-    // Goldgrass Seed is reaped, two and a half seconds at least before the act is said done.
+    // Goldgrass Seed is reaped, 2.1 s at least before the act is said done.
     for _ in 0..room::gather::REAP.least_ticks {
         room.tick();
     }
@@ -278,25 +278,6 @@ fn the_patrol_beacons_and_the_task_held_are_sent_and_written_for_the_clients_tes
     let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
     std::fs::create_dir_all(folder).expect("the folder");
     std::fs::write(format!("{folder}/gear_patrol.bin"), bytes).expect("written");
-}
-
-/// Each node standing for the player crosses as six numbers: its number, x, y, the resource its pile pictures (255 for
-/// none), its skill and its placement in its island's plan (-1 for none). Written for the client's test
-/// (`gear_nodes.bin`): a pile of Goldgrass Seed reaped and a tree of a plan's dressing felled.
-#[test]
-fn each_node_crosses_with_its_skill_and_its_look_and_is_written_for_the_clients_test() {
-    let mut room = Room::new(Vec::new(), (0.0, 0.0));
-    let tree =
-        MaterialNode { x: -3.5, y: 4.25, z: 0.0, skill: gear::skills::Skill::Forestry, look: Look::Placement(7) };
-    room.furnish(None, vec![MaterialNode::of_resource([1.5, 2.0, 0.0], 4), tree]);
-    let player = room.join().expect("a room with space");
-    let bytes = gear_bytes(&room, player).expect("a player of the room");
-    let gear = flatbuffers::root::<messages::FromRoom>(&bytes).expect("a message").gear().expect("the gear");
-    let nodes: Vec<f64> = gear.nodes().expect("nodes").iter().collect();
-    assert_eq!(nodes, [0.0, 1.5, 2.0, 4.0, 2.0, -1.0, 1.0, -3.5, 4.25, 255.0, 0.0, 7.0]);
-    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
-    std::fs::create_dir_all(folder).expect("the folder");
-    std::fs::write(format!("{folder}/gear_nodes.bin"), bytes).expect("written");
 }
 
 /// Each of the Armorsmith's and the Weaponsmith's wares, the day's then the starter stock, bought in turn at the stall

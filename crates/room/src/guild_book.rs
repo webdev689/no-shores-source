@@ -115,6 +115,20 @@ impl Guilds {
         }
     }
 
+    /// Whether a feat would count toward a member's guild bounties (`saw`).
+    #[must_use]
+    pub fn wants(
+        &self,
+        player: PlayerId,
+        character: &Character,
+        week: u64,
+        feat: &Feat<'_>,
+        present: &[PlayerId],
+    ) -> bool {
+        self.counting(player, character, week, present)
+            .is_some_and(|together| character.guild_wants(week, feat, together))
+    }
+
     /// Whether a member's guild bounties count now, and if so whether together, another of `present` in their guild.
     fn counting(&self, player: PlayerId, character: &Character, week: u64, present: &[PlayerId]) -> Option<bool> {
         let own = self.of(player).filter(|_| !self.turning(character, week))?;

@@ -42,13 +42,13 @@ fn ground() -> (Room, PlayerId) {
     (room, player)
 }
 
-fn stand(room: &mut Room, player: PlayerId, [x, y]: [f64; 2]) {
+pub(crate) fn stand(room: &mut Room, player: PlayerId, [x, y]: [f64; 2]) {
     let mut there = *room.fighter(player).expect("in");
     (there.body.x, there.body.y) = (x, y);
     room.set_fighter(player, there);
 }
 
-fn xp(room: &Room, player: PlayerId, skill: Skill) -> u32 {
+pub(crate) fn xp(room: &Room, player: PlayerId, skill: Skill) -> u32 {
     room.player(player).expect("in").character.skills[skill as usize]
 }
 
@@ -97,8 +97,8 @@ fn an_act_is_refused_out_of_reach_spent_down_mounted_at_water_and_where_no_table
 
 #[test]
 fn an_act_said_done_before_its_least_time_is_not_yet_and_goes_on() {
-    for (node, skill, least) in [(0, Skill::Forestry, 120), (1, Skill::Quarrying, 84), (2, Skill::Gathering, 150)] {
-        assert_eq!(least_ticks(skill), Some(least), "{skill:?}: 2 s, 1.4 s and 2.5 s");
+    for (node, skill, least) in [(0, Skill::Forestry, 81), (1, Skill::Quarrying, 54), (2, Skill::Gathering, 126)] {
+        assert_eq!(least_ticks(skill), Some(least), "{skill:?}: 1.35 s, 0.9 s and 2.1 s");
         let (mut room, player) = ground();
         stand(&mut room, player, [f64::from(node) * 20.0, 0.0]);
         assert_eq!(begin(&mut room, player, node, least - GATHER_GRACE_TICKS - 1), 0);
@@ -159,18 +159,6 @@ fn a_clean_act_pays_half_again_the_xp_and_a_rough_one_its_own() {
         assert!(tiers.contains(&paid), "clean {clean}: {paid} is a tier's of {tiers:?}");
         assert_eq!(xp(&room, player, Skill::Forestry) + xp(&room, player, Skill::Gathering), 0, "its own skill");
     }
-}
-
-#[test]
-fn a_full_stock_still_works_a_node_for_its_xp() {
-    let (mut room, player) = ground();
-    stand(&mut room, player, [20.0, 0.0]);
-    let character = &mut room.players.get_mut(&player).expect("in").character;
-    for resource in 0..gear::catalogue::catalogue().resources.len() {
-        character.materials.add(gear::character::Stuff::Resource(resource), gear::character::STOCK_MOST);
-    }
-    assert_eq!(work(&mut room, player, 1, false), 0, "worked");
-    assert!(xp(&room, player, Skill::Quarrying) > 0, "and its XP earned");
 }
 
 #[test]

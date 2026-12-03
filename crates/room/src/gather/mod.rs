@@ -2,11 +2,13 @@
 //! within reach (`Asked::Gather`), their page plays it, and says it done, clean or not (`Asked::GatherDone`): the room
 //! pays it once the act's least time has passed and the body still reaches the node, from the table of the room's
 //! place, and the node is spent for the player until it returns (`patrol.rs`). Let go of (`Asked::StopGather`), the
-//! act ends and nothing is lost. Where each room's nodes stand is `sites.rs`.
+//! act ends and nothing is lost. Where each room's nodes stand is `sites.rs`; what a full stock leaves out of a
+//! node's draw, `full.rs`.
 
+mod full;
 mod sites;
 
-use crate::asks::{GATHER_GRACE_TICKS, MOUNTED, NODE_REACH, NOT_YET, OUT_OF_REACH};
+use crate::asks::{GATHER_GRACE_TICKS, MOUNTED, NODE_REACH, NOT_YET, OUT_OF_REACH, STOCK_FULL};
 use crate::{PlayerId, Room, Standing};
 use gear::catalogue::catalogue;
 use gear::character::Stuff;
@@ -22,12 +24,12 @@ pub struct Act {
     pub least_ticks: u64,
 }
 
-/// A felling: five chops, 2 s at least.
-pub const FELL: Act = Act { blows: 5, least_ticks: 120 };
-/// A quarrying: four strikes, 1.4 s at least.
-pub const MINE: Act = Act { blows: 4, least_ticks: 84 };
-/// A reaping: one plant, 2.5 s at least.
-pub const REAP: Act = Act { blows: 1, least_ticks: 150 };
+/// A felling: five chops, a chop in the cut counting two, so three swings of 0.45 s: 1.35 s at least.
+pub const FELL: Act = Act { blows: 5, least_ticks: 81 };
+/// A quarrying: four strikes, a strike in the crack counting two, so two swings of 0.45 s: 0.9 s at least.
+pub const MINE: Act = Act { blows: 4, least_ticks: 54 };
+/// A reaping: a patch of five plants, one a swing of 0.42 s: 2.1 s at least.
+pub const REAP: Act = Act { blows: 5, least_ticks: 126 };
 /// How far past `NODE_REACH` a body may come during an act, metres: a swing or a step carries it about.
 pub const ACT_REACH_MORE_M: f64 = 1.0;
 /// How long an act stands at most, ticks: thirty seconds, past which one no page said done ends.
@@ -150,7 +152,7 @@ impl Room {
 
     /// Why `player` may not work `node` now, as its answer's code, wherever they stand: it does not stand for them
     /// (they gathered it and it has not returned for them) or draws from no table, they are down or not landed, on
-    /// horseback, or it is water, whose act is yet to come.
+    /// horseback, it is water, whose act is yet to come, or their full stock leaves it nothing to draw (`full.rs`).
     pub(crate) fn gather_refused(&self, player: PlayerId, node: u8) -> Option<u8> {
         let Some(spot) = self.gather.list.get(usize::from(node)) else { return Some(OUT_OF_REACH) };
         let (Some(fighter), Some(found)) = (self.fighter(player), self.players.get(&player)) else {
@@ -170,6 +172,8 @@ impl Room {
             Some(MOUNTED)
         } else if least_ticks(spot.skill).is_none() {
             Some(FISHING_LATER)
+        } else if self.drawn_full(spot, &self.left_out(player)) {
+            Some(STOCK_FULL)
         } else {
             None
         }
@@ -226,19 +230,20 @@ impl Room {
         }
     }
 
-    /// Pays `player` for working `node`: what its skill draws from its table (`Character::gather_by_skill`), one more
-    /// of it under a Rich Seam and one more for the Forager trait, its Vestiges and gear thrown out as a kill's, and
-    /// the node spent for them; told to their quests, bounties and the passages' vein.
+    /// Pays `player` for working `node`: what its skill draws from its table (`Character::gather_by_skill`), but what
+    /// their full stock leaves out (`full.rs`), one more of it under a Rich Seam and one more for the Forager trait,
+    /// its Vestiges and gear thrown out as a kill's, and the node spent for them; told to their quests, bounties and
+    /// the passages' vein.
     fn pay_gather(&mut self, player: PlayerId, node: u8, clean: bool) -> u8 {
         let Some(spot) = self.gather.list.get(usize::from(node)).copied() else { return OUT_OF_REACH };
-        let Some(table) = self.table_of(&spot) else { return OUT_OF_REACH };
+        let Some(table) = self.draw_of(player, &spot) else { return OUT_OF_REACH };
         let (dice, level, source) = (self.dice(player), self.find_level(), self.source);
         let (isle, day, minute) = (self.isle.as_ref().map(|isle| isle.seed), self.day(), self.minute);
         let rich_seam = self.current(passage::Current::RichSeam).is_some();
         let Some(found) = self.players.get_mut(&player) else { return OUT_OF_REACH };
         let mut gathered = None;
         let spoils = crate::drops::laid(&mut found.character, |character| {
-            gathered = character.gather_by_skill(spot.skill, table, clean, (level, source), &dice);
+            gathered = character.gather_by_skill(spot.skill, &table, clean, (level, source), &dice);
             gathered.as_mut().map(|gathered| std::mem::take(&mut gathered.vestiges)).unwrap_or_default()
         });
         let Some(gathered) = gathered else { return OUT_OF_REACH };
@@ -277,6 +282,9 @@ impl Room {
 #[cfg(test)]
 #[path = "act_tests.rs"]
 pub(crate) mod act_tests;
+#[cfg(test)]
+#[path = "full_tests.rs"]
+mod full_tests;
 #[cfg(test)]
 #[path = "sites_tests.rs"]
 mod sites_tests;

@@ -82,6 +82,13 @@ test('each node is offered by its act, held its least time, and a fishing is onl
   assert.deepEqual(asked, [{ kind: ASKS.gather, node: 3 }]);
 });
 
+test('a node is not offered while the room says a full stock refuses it', () => {
+  const near = 10 + NODE_REACH_M - 0.1;
+  const ask = () => undefined;
+  assert.equal(useAt(near, 0, {}, { ...lying, full: [] } as GearState, ask)?.hold?.index, 3);
+  assert.equal(useAt(near, 0, {}, { ...lying, full: [3] } as GearState, ask), null, 'full');
+});
+
 test("a life skill's level is the highest whose ten times its square its XP holds, 100 at most", () => {
   assert.deepEqual(
     [0, 9, 10, 39, 40, 1440, 99_999, 100_000, 400_000].map(skillLevel),

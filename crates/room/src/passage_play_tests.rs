@@ -134,17 +134,27 @@ fn a_gauntlet_is_run_from_the_way_in_and_its_seconds_left_from_each_ones_arrival
 }
 
 #[test]
-fn a_veins_six_nodes_are_quarried_and_a_full_haul_refuses_none() {
+fn a_veins_six_nodes_are_quarried_and_judged_full_against_the_hauls_stock() {
     let (week, plan, mut room) = zone_room(Deal::Vein, None, Route::Public);
     let player = diver(&mut room, week, &plan);
     assert_eq!(room.nodes().len(), 6, "six veins");
     assert!(room.nodes().iter().all(|node| node.skill == gear::skills::Skill::Quarrying), "each quarried");
+    let most = gear::character::STOCK_MOST;
+    let resources = 0..gear::catalogue::catalogue().resources.len();
+    let character = &mut room.players.get_mut(&player).expect("in").character;
+    for resource in resources.clone() {
+        character.materials.add(gear::character::Stuff::Resource(resource), most);
+    }
+    for ship in gear::ship::materials::ShipMaterial::ALL {
+        character.materials.ship.add(ship, most);
+    }
+    assert_eq!(room.gather_refused(player, 0), None, "a full stock at home takes nothing from the haul");
     let found = room.players.get_mut(&player).expect("in");
     let haul = &mut found.character.passage.as_mut().expect("diving").haul;
-    for resource in 0..gear::catalogue::catalogue().resources.len() {
-        haul.materials.add(gear::character::Stuff::Resource(resource), gear::character::STOCK_MOST);
+    for resource in resources {
+        haul.materials.add(gear::character::Stuff::Resource(resource), most);
     }
-    assert_eq!(room.gather_refused(player, 0), None, "worked for its XP, what the haul cannot hold lost");
+    assert_eq!(room.gather_refused(player, 0), Some(crate::asks::STOCK_FULL), "the haul full, the ship's at home");
 }
 
 /// The first zone over the weeks from 2_900 that `wanted` picks, laid.

@@ -43,6 +43,13 @@ test('a patrol zone’s beacons and the task taken at one read back as the room 
   assert.equal(gear.patrolsDone, 0);
 });
 
+test('a node the room says a full stock refuses reads back as full, by its number', async () => {
+  // gear_wire_tests.rs writes it: every material a pile of Cairn Iron draws full, nothing asking; Goldgrass Seed's not.
+  const gear = readFromRoom(await written('gear_full.bin'));
+  if (gear?.kind !== 'gear') return assert.fail('a gear message');
+  assert.deepEqual(gear.full, [0]);
+});
+
 test('each node reads back with its skill and its look: a pile by its picture, a tree by its placement', async () => {
   // gear_wire_tests.rs writes it: a pile of Goldgrass Seed to reap, and the tree of a plan's seventh placement to fell.
   const gear = readFromRoom(await written('gear_nodes.bin'));

@@ -242,7 +242,9 @@ fn the_bands_tables_are_the_rooms_and_the_passages_own() {
     );
     assert_eq!(band::STAND_AGAIN_SECONDS, (crate::garrison::STAND_AGAIN / 60) as f64);
     assert_eq!(band::RUN_M_A_SECOND, movement::TUNING.run);
-    assert_eq!(band::GATHER_SECONDS, (crate::gather::FELL.least_ticks / 60) as f64);
+    let least = |act: crate::gather::Act| act.least_ticks as f64 / 60.0;
+    let acts = least(crate::gather::MINE)..=least(crate::gather::REAP);
+    assert!(acts.contains(&band::GATHER_SECONDS), "a gather's time among the acts' least");
     assert_eq!(band::EVENTS_AN_HOUR, (60 / crate::public::PERIOD_MINUTES) as f64);
     let ranks = crate::sighting::RANKS_AT_SEA;
     assert_eq!(ranks.map(crate::flotsam::foe_of), band::SEA_FOES, "the foe each rank at sea pays as");

@@ -317,8 +317,9 @@ table Gear {
   story_task: ubyte;
   story_counts: [ushort];
   story_at: [double];
-  // Kept deprecated only so the table's field numbers hold: a full stock no longer refuses a node.
-  full: [ubyte] (deprecated);
+  // The nodes standing for them, by number, that their full stock refuses: every material the node draws full, and
+  // no gather of it asked of them (`Room::full_of`).
+  full: [ubyte];
   // The furniture they hold to decorate with: how many of each of content/decor/catalogue.json's pieces in its order,
   // and the unique pieces they have found, by their places in content/decor/unique.json.
   furniture: [ushort];
