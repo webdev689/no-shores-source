@@ -1,8 +1,8 @@
 // The dungeon map as the player holds it: opened with the land map's key in a dungeon, the dungeon is inked on the held
 // map's parchment, raised in the player's hands as on the land. It keeps the dungeon's reveal as the player walks,
-// opened or not, and each dungeon's view and reveal in the browser's storage. Its keys turn and tilt it, lay the plan,
-// zoom and pan, and step the storey it is cut over or show them all; a drag pans and a right drag turns, and the wheel
-// zooms at the pointer.
+// opened or not, for this run alone: out of the dungeon it is let go, and the next run's map starts blank. Its keys
+// turn and tilt it, lay the plan, zoom and pan, and step the storey it is cut over or show them all; a drag pans and a
+// right drag turns, and the wheel zooms at the pointer.
 import { placedLandmarks } from '../dungeonLandmarks.ts';
 import { type DungeonLayout, SIDE_STEPS } from '../dungeonLayout.ts';
 import { landmarkStoreys } from '../dungeonStoreyPlanes.ts';
@@ -19,7 +19,6 @@ import {
   turned,
   zoomedAt,
 } from './mapCamera.ts';
-import { layoutPrint, readKept, writeKept } from './mapKept.ts';
 import { Reveal } from './mapReveal.ts';
 import { cellIndex, kindAt, readStoreys, storeyOfFeet, type Storeys } from './mapStoreys.ts';
 
@@ -27,10 +26,8 @@ type Point = readonly [number, number, number];
 /** Where the paper lies on the screen, CSS px: the held parchment's map. */
 type Paper = { readonly x: number; readonly y: number; readonly width: number; readonly height: number };
 
-/** How far an arrow key pans (CSS px), how often a changed reveal is kept (s), and how near a mark the pointer
- *  names it (CSS px). */
+/** How far an arrow key pans (CSS px), and how near a mark the pointer names it (CSS px). */
 const PAN_PX = 60;
-const KEEP_EVERY_S = 3;
 const NAME_PX = 14;
 /** How far into its room the portal's mark stands from the wall it is on (m), so it reads as in the room. */
 const PORTAL_IN_M = 1;
@@ -70,7 +67,6 @@ export interface MapShown {
 /** One dungeon's map, from going in to coming out. */
 class Walked {
   readonly key: string;
-  readonly print: string;
   readonly layout: DungeonLayout;
   readonly storeys: Storeys;
   readonly reveal: Reveal;
@@ -79,14 +75,10 @@ class Walked {
   version = 0;
   /** Each landmark's cells, by their storey-major index. */
   private readonly landmarks = new Set<number>();
-  /** Cells found since the ink's words were last laid, and since the reveal was last kept. */
+  /** Cells found since the ink's words were last laid. */
   changed = true;
-  unkept = false;
-  sinceKept = 0;
 
   constructor(key: string, layout: DungeonLayout) {
-    this.print = layoutPrint(layout);
-    const kept = readKept(key, this.print);
     this.key = key;
     this.layout = layout;
     this.storeys = readStoreys(layout);
@@ -94,8 +86,8 @@ class Walked {
     placedLandmarks(layout).forEach((landmark, index) => {
       for (const cell of landmark.cells) this.landmarks.add((storeyOf[index] ?? 0) * this.storeys.plane + cell);
     });
-    this.reveal = new Reveal(layout, this.storeys, kept?.cells ?? []);
-    this.view = kept?.view ?? null;
+    this.reveal = new Reveal(layout, this.storeys);
+    this.view = null;
     this.words = new Uint32Array(this.storeys.count * this.storeys.plane);
   }
 
@@ -113,12 +105,6 @@ class Walked {
           this.words[index] = (this.reveal.cells.has(index) ? 1 : 0) | flight | landmark;
         }
     return this.words;
-  }
-
-  keep(): void {
-    writeKept(this.key, { view: this.view, cells: [...this.reveal.cells], print: this.print });
-    this.sinceKept = 0;
-    this.unkept = false;
   }
 }
 
@@ -152,30 +138,23 @@ export class DungeonMap {
     return { layout: walked.layout, words, version: walked.version, storeys: walked.storeys };
   }
 
-  /** Walks the dungeon `key` from now on; another dungeon's map is kept and let go. */
+  /** Walks the dungeon `key` from now on; another dungeon's map is let go. */
   enter(key: string, layout: DungeonLayout): void {
     if (this.walked?.key === key && this.walked.layout === layout) return;
     this.leave();
     this.walked = new Walked(key, layout);
   }
 
-  /** Out of any dungeon: its map kept, and shut. */
+  /** Out of any dungeon: its map let go, and shut. */
   leave(): void {
-    if (this.walked) {
-      this.walked.view = this.goal ?? this.walked.view;
-      this.walked.keep();
-    }
     [this.walked, this.up, this.goal, this.shown, this.beforePlan] = [null, false, null, null, null];
   }
 
-  /** `seconds` on, the player at `player`: the reveal kept up, and kept now and then once it changes. */
+  /** `seconds` on, the player at `player`: the reveal kept up. */
   tick(player: MapBody, seconds: number): void {
     const walked = this.walked;
     this.player = player;
-    if (!walked) return;
-    if (walked.reveal.tick(player.feet, seconds)) [walked.changed, walked.unkept] = [true, true];
-    walked.sinceKept += seconds;
-    if (walked.unkept && walked.sinceKept >= KEEP_EVERY_S) walked.keep();
+    if (walked?.reveal.tick(player.feet, seconds)) walked.changed = true;
   }
 
   /** Opens the map over the view, at the player's storey, on the view it was left at or at rest; or shuts it. */
@@ -201,10 +180,7 @@ export class DungeonMap {
 
   private shut(): void {
     this.up = false;
-    if (this.walked) {
-      this.walked.view = this.goal;
-      this.walked.keep();
-    }
+    if (this.walked) this.walked.view = this.goal;
   }
 
   /** A cell's middle, on its storey's floor. */
@@ -353,3 +329,10 @@ export class DungeonMap {
 
 /** The one map the game holds. */
 export const DUNGEON_MAP = new DungeonMap();
+
+// The maps an earlier game kept in the browser between runs are let go: a run's map is never kept now.
+try {
+  globalThis.localStorage?.removeItem('noShores.dungeonMaps');
+} catch {
+  // A browser that keeps nothing has nothing to let go.
+}

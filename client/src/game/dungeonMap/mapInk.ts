@@ -5,8 +5,9 @@ import type { MapView } from './mapCamera.ts';
 import { MAP_FACES_SHADER, MAP_FLOATS, MAP_INK_SHADER } from './mapShaders.ts';
 
 /** The ink's measures, our own: the cut over the floor looked at (m), full ink to this far under it (m), fading over
- *  the next (m) to the least; a storey not looked at's strength when all show; the depth's range (m); and the compass's
- *  radius and its gap from the paper's corner (CSS px). */
+ *  the next (m) to the least; a storey not looked at's strength when all show; the depth's range (m); the compass's
+ *  radius and its gap from the paper's corner (CSS px); and the player's light, reaching this far ahead (m) but never
+ *  shorter or longer on the paper than these (CSS px), and its strength while they stand on another storey. */
 export const INK = {
   cutOver: 2.6,
   fadeFrom: 2,
@@ -16,6 +17,10 @@ export const INK = {
   depthRange: 2000,
   compassRadius: 24,
   compassGap: 20,
+  lightM: 9,
+  lightLeastPx: 56,
+  lightMostPx: 120,
+  lightFaint: 0.4,
 } as const;
 
 /** Premultiplied ink over what the target holds. */
@@ -42,6 +47,9 @@ export interface MapFrame {
   readonly storey: number;
   readonly storeys: { readonly count: number; readonly storeyM: number; readonly top: number };
   readonly grid: { readonly cell: number; readonly columns: number; readonly rows: number };
+  /** The player's mark (CSS px from the paper's upper left), the way they look (radians clockwise from north), and
+   *  whether they stand on another storey than the one looked at; null with no player on the map. */
+  readonly you: { readonly x: number; readonly y: number; readonly look: number; readonly faint: boolean } | null;
 }
 
 /** The map's uniform for `frame`, as `mapShaders.ts` reads it. */
@@ -64,6 +72,9 @@ export function mapFloats(frame: MapFrame): Float32Array {
   const tremble = Math.max(0.6, Math.min(2.2, view.scale * 0.12)) * ratio;
   const line = Math.max(1, Math.round(Math.min(2.5, 0.6 + view.scale * 0.1) * ratio));
   const compass = (INK.compassRadius + INK.compassGap) * ratio;
+  const { you } = frame;
+  const lightPx = Math.min(INK.lightMostPx, Math.max(INK.lightLeastPx, INK.lightM * view.scale));
+  const lit = you ? (you.faint ? INK.lightFaint : 1) : 0;
   return new Float32Array([
     ...[cosYaw, sinYaw, cosPitch, sinPitch],
     ...[view.centre[0], view.centre[1], view.centre[2], scale],
@@ -77,6 +88,8 @@ export function mapFloats(frame: MapFrame): Float32Array {
     ...[size.width - compass, compass, INK.compassRadius * ratio, sinPitch],
     ...[sinYaw, -cosYaw * sinPitch, 1.5 * ratio, 0],
     ...[frame.at.x, frame.at.y, 0, 0],
+    ...(you ? [you.x * ratio, you.y * ratio, Math.sin(you.look), -Math.cos(you.look)] : [0, 0, 0, 0]),
+    ...[lightPx / view.scale, lit, 0, 0],
   ]);
 }
 

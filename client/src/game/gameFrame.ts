@@ -356,7 +356,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     const near = [...shown.figures, ...nodes, ...walking, ...crews];
     const cards = [...(eye ? clearOfEye(near, eye, here.ownFigure) : near), ...met];
     const you = {
-      ...{ feet: [body.x, body.y, body.z] as const, facing: walker.player.facing, name: '', seconds },
+      // The map's arrow points the way the player looks, as the land's does.
+      ...{ feet: [body.x, body.y, body.z] as const, facing: walker.player.yaw, name: '', seconds },
       sheet: helmMap.sheet,
     };
     // Under ground a node (a vein's) stands among the figures, lit by the torches as they are.

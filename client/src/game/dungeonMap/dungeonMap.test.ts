@@ -46,10 +46,7 @@ test('it opens at rest over the player storey, fitting what is explored, with th
   const player = shown.marks.find((mark) => mark.kind === 'player');
   assert.ok(player && player.x > 0 && player.x < 800 && player.y > 0 && player.y < 600, 'the player on the paper');
   assert.ok(shown.marks.some((mark) => mark.kind === 'wayIn'));
-  assert.ok(
-    shown.marks.some((mark) => mark.kind === 'stairs'),
-    'the flight was seen',
-  );
+  assert.ok(!shown.marks.some((mark) => mark.kind === 'stairs'), 'the flight beside it is not walked yet');
 });
 
 test('the storey keys step the cut a storey at a time, and Home goes back to the player', () => {
@@ -86,29 +83,13 @@ test('E turns the view an eighth, eased there', () => {
   assert.ok(Math.abs((shown?.view.yaw ?? 0) - (ORBIT.yawRest + Math.PI / 4)) < 1e-6);
 });
 
-test('cells found are kept within a few seconds, whether or not the map is looked at', () => {
-  const kept = new Map<string, string>();
-  const storage = {
-    getItem: (key: string) => kept.get(key) ?? null,
-    setItem: (key: string, value: string) => void kept.set(key, value),
-  };
-  Object.assign(globalThis, { localStorage: storage });
-  try {
-    const map = walking();
-    map.frame(0, paper, []);
-    void map.dungeon;
-    for (let read = 0; read < 20; read++) map.tick(you, REVEAL.everyS);
-    assert.ok([...kept.values()].some((value) => value.includes('test dungeon')));
-  } finally {
-    Reflect.deleteProperty(globalThis, 'localStorage');
-  }
-});
-
-test('the ink is told each cell walked or seen and each flight cell', () => {
+test('the ink is told each cell walked and each flight cell', () => {
   const map = walking();
+  map.tick({ ...you, feet: [4.8, 1.6, -1] }, REVEAL.everyS);
   const words = map.dungeon?.words;
   assert.equal(words?.[0], 1, 'walked');
-  assert.equal(words?.[2], 3, 'a flight cell seen');
+  assert.equal(words?.[1], 3, 'a flight cell walked');
+  assert.equal(words?.[2], 2, 'a flight cell not walked');
   assert.equal(words?.[6], 0, 'rock');
 });
 
@@ -137,6 +118,7 @@ test('opened on a storey, the rest view fits only what is explored on it and und
 
 test("looked at from the storey under, a flight's mark stands on that storey's floor at its foot", () => {
   const map = walking();
+  for (const east of [4.8, 8, 11.2, 14.4]) map.tick({ ...you, feet: [east, 1.6, -east / 2] }, REVEAL.everyS);
   map.toggle();
   map.key('pagedown', []);
   const shown = map.frame(10, paper, []);
@@ -165,25 +147,13 @@ test("a landmark's cells are marked on its storey, so a piece sunk under the flo
   assert.equal((map.dungeon?.words[6] ?? 0) & 4, 0, 'not the storey under');
 });
 
-test('a map kept for an older layout of the same dungeon is dropped', () => {
-  const kept = new Map<string, string>();
-  const storage = {
-    getItem: (key: string) => kept.get(key) ?? null,
-    setItem: (key: string, value: string) => void kept.set(key, value),
-  };
-  Object.assign(globalThis, { localStorage: storage });
-  try {
-    const map = walking();
-    map.leave();
-    map.enter('test dungeon', { ...layout });
-    assert.equal(map.dungeon?.words[0], 1, 'the same layout keeps its reveal');
-    map.leave();
-    const changed = { ...layout, cells: [0, -3, -3, -3, -3, -4, -2, -3, -3, -3, -3, 0] } as unknown as DungeonLayout;
-    map.enter('test dungeon', changed);
-    assert.equal(map.dungeon?.words[0], 0, "another layout's reveal is not drawn");
-  } finally {
-    Reflect.deleteProperty(globalThis, 'localStorage');
-  }
+test("a run's map is let go as the player comes out, so the next run starts blank; a rejoin keeps it", () => {
+  const map = walking();
+  map.enter('test dungeon', layout);
+  assert.equal(map.dungeon?.words[0], 1, 'joined again in the same run, the map is as it was');
+  map.leave();
+  map.enter('test dungeon', layout);
+  assert.equal(map.dungeon?.words[0], 0, 'a new run of the same dungeon');
 });
 
 test('on the parchment the map is laid and heard where its paper lies, and drawn on while it is lowered', () => {
