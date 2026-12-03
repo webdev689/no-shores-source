@@ -83,6 +83,14 @@ buildings and show pictures to judge; and whether the Downs stays playable until
 > 4. Yes and ill judge
 > 5. We're developing everything in full here one by one"
 
+Shown the build order (Underbough's place and its Explore tile, the villa and its keepers, the great oak, the Breach's
+gate, then the Downs' removal):
+
+> "So the breach location should stand off to the side in its own area, like embedded into a cliffside.
+>
+> I want you to build the girst iteration of this zone extremely detailed and precise. Go all out and treat this like
+> your baby. Come back only when this is 100% completed"
+
 ## What it settles
 
 - **The content, as the owner wants to see it**:
@@ -104,7 +112,9 @@ buildings and show pictures to judge; and whether the Downs stays playable until
 - **Its pathway stays shut until the forest exists.**
 - **Claude lays out Underbough's streets and buildings**; the owner judges them from pictures.
 - **Each part is developed in full, one by one.**
-- **The Breach's gate stands in Underbough.**
+- **The Breach's gate stands in Underbough**, off to the side in an area of its own, set into a cliffside.
+- **Claude builds the first iteration of Underbough** in full, as detailed and precise as it can be, before coming
+  back to the owner.
 - **Public events are reworked**, later. What a player does with a house waits too.
 - **The wilderness is made procedurally and changes each week**, so players can always run into each other.
 - **It is built of handcrafted blocks**, much as the Passages are, made to be laid procedurally. They vary: some
