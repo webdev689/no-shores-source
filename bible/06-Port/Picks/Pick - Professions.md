@@ -3,7 +3,7 @@ type: pick
 area: Gameplay Systems
 verdict: Clean (the acts); Cut (the ranks' tiers and the reach, Daggerfall Unity's)
 effort: L
-status: proposed
+status: ported
 dfo_paths:
   - src/net/professionLaw.js
   - src/net/nodeLaw.js
@@ -65,4 +65,19 @@ pick: [[Pick - Fishing]].
 
 ## Our version
 
-Built in this pull request; filled in as it lands.
+[[Life Skills]] says how it works now; Claude's choices are in [[Life Skills and Explore as Claude Builds Them]].
+
+- **The rules are Rust** (`crates/gear/src/skills.rs`): DFO's ladder, yields and ranks as they were, and the owner's
+  level doing what DFO's node tiers did: each gather a level's share more, the rarer materials likelier by their tier,
+  and the chances of Aurem, a Vestige or a piece of gear growing with it. One table a place
+  (`content/lifeskills/tables.json`) in place of DFO's nodes by rank.
+- **The room is the judge** (`crates/room/src/gather/`): E asks to begin at a node in reach, the act runs on the page,
+  and its end is one ask, paid once its least time has passed, its care (clean or not) the page's word within what the
+  act could claim. A node worked is spent for that player until the day turns.
+- **The acts are the page's** (`client/src/game/skills/`): `chopAct.ts`, `strikeAct.ts` and `reapAct.ts` after
+  DFO's three, one module for the act's frame (`skillAct.ts`), the ring round the crosshair drawn as the HUD draws
+  (`actMeter.ts`), and the work's answer drawn in the scene's own layers (`workShown.ts`, `treeFall.ts`), not DFO's
+  Three.js hosts.
+- **What others see**: the figure swings the tool in the forge's own moves (felling, quarrying, reaping and angling,
+  `client/src/game/skillMoves.ts`), and stands as it is where the forge has not drawn the move whole for its dress.
+- **The page of ranks** is the inventory's Skills shelf ([[Menu]]), each gain a line in the feed.

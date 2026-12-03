@@ -12,7 +12,7 @@ Claude's choices in building
 [[Life Skills Come, Forestry, Quarrying, Gathering and Fishing, Each 0 to 100 With Its Own Tool]] and
 [[Explore's Blocks Hold Patrolled Ruins, Airship Waves, Dungeons and Questlines, and Material Nodes Return]]. Each is
 the owner's to change. What came over from DFO Online is in [[Pick - Professions]]; how it all works
-now is in [[Explore's Forest]] and [[Menu]].
+now is in [[Explore's Forest]] and [[Menu]]. Fishing's own calls are in [[Fishing as Claude Builds It]].
 
 ## The skills' numbers
 
@@ -79,3 +79,6 @@ now is in [[Explore's Forest]] and [[Menu]].
 | A body searched | Once a week by each character; it gives one material from the region's table, as much as a level-0 gather, with a level-0 gather's chance of Aurem, a Vestige or a piece |
 | The notes | Sixteen, each a few lines about the Grey Tithe, read at the body |
 | A questline | One note read in five begins one, the first time that week, unless one is under way: a marked body two blocks deeper, then a cache four deeper, each there for that character alone. The cache gives a material and 10 Aurem for each block of its depth. One at a time, lasting the week |
+| A block's nodes | Two or three of its own trees for Forestry and one or two of its ferns for Gathering, as many as a sea island's trees and shrubs; no rocks, which a block stands none of; any tree, the great and elder ones too |
+| Their table | The hub town's region's, Beacon Shore's for Underbough, the table a body searched there draws from |
+| A node worked | Spent for that character in every copy of the block until the day turns at 09:00 UTC, as a sea island's; a new week's forest starts afresh |
