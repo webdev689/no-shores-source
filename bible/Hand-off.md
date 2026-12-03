@@ -18,7 +18,6 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
   port or a dev server
 - Draft #114 The gear message carries the pledge once
 - Draft #345 Reddit setup: AutoModerator's rules are written one at a time when Reddit refuses the page
-- #370 Each cannonball load looks like itself, and the sea fight is heard once and from the right place
 
 ## Built
 
