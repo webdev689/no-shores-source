@@ -1051,7 +1051,7 @@ so every decision is Rust and the shell only carries bytes and time.
   no token, so a room that keeps characters sends it away. It predicts on its own course and never asks to respawn,
   its room standing its fallen again unasked; the [[Game]] does both, and fights there. A server's node room takes no
   ask for a foe; only a room a page plays alone is told to (`take_foe_asks`).
-- A dungeon's room bakes its navmesh over the dungeon's whole rectangle: two to five blocks laid in a chain that never
+- A dungeon's room bakes its navmesh over the dungeon's whole rectangle: three to five blocks laid in a chain that never
   crosses itself (an Elite Dungeon's four or five), so up to five blocks one way. Each of the 9 patrols lays all six
   entrances; a dungeon's room opens for its number whether or not its patrol's land found room for its entrance. A
   patrol's room takes `?entrance=` only from a character that came out of that entrance's dungeon; a player who

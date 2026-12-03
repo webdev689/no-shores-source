@@ -160,10 +160,12 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   last block a walk reaches, where the Reeve and the return portal stand. The main way (`main_way`) is the walk from the
   way in's cell to the end room's nearest, each step back to the lowest-numbered cell one step nearer the way in; side
   ways, loops, vaults and the storeys round it are found by looking round.
-- **Its size.** A dungeon is two to five blocks of 51.2 m, each count as likely, drawn on its own lane
-  (`size:<seed>`). An Elite Dungeon is four or five (`ELITE_BLOCKS`), each as likely, drawn on the same lane
-  (`Dungeon::forge_within`), so a seed's other draws are as a patrol's dungeon's would be. The blocks stand in a
-  chain: the way in's first, each next one beside the one before, drawn from the free squares round it.
+- **Its size.** A dungeon is three to five blocks of 51.2 m (`BLOCKS`), each count as likely, drawn on its own lane
+  (`size:<seed>`), so each holds a great space between its way in's block and its last. An Elite Dungeon is four or
+  five (`ELITE_BLOCKS`), each as likely, drawn on the same lane (`Dungeon::forge_elite`), so a seed's other draws are
+  as a patrol's dungeon's would be. A passage's zone under ground is one to three, one storey deep ([[Passages]]).
+  The blocks stand in a chain: the way in's first, each next one beside the one before, drawn from the free squares
+  round it.
 - **How deep** (`descent.rs`, on the lane `storeys:<seed>`): the way in's block holds one or two storeys, any other one
   to five (`STOREYS_MOST`), each count as likely (`block_storeys`), and the last block as many as the deepest, so the
   way down ends at the bottom; the dungeon holds as many as its deepest block. A caller may ask
