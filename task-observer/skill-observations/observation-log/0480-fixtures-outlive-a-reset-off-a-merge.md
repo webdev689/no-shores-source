@@ -1,5 +1,5 @@
 ---
-id: 479
+id: 480
 date: 2026-12-03
 status: open
 type: tool-misfire
