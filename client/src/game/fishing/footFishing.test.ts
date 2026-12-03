@@ -103,7 +103,7 @@ test('a line ended tells how: the fish, a trophy and its size, a weapon, or that
   assert.equal(told({ ...seen, act: ended(0), caught: 18, trophy: true }, () => '')?.words, 'Trophy Storm Marlin');
   assert.equal(told({ ...seen, act: ended(0), caught: 255 }, () => 'A sword from the water')?.weapon, true);
   assert.equal(told({ ...seen, act: ended(1), caught: -1 }, () => '')?.words, 'It got away');
-  assert.equal(told({ ...seen, act: ended(2), caught: -1 }, () => '')?.words, 'The line snapped');
+  assert.equal(told({ ...seen, act: ended(2), caught: -1 }, () => '')?.words, 'The hook slipped');
   assert.equal(
     told({ ...seen, act: ended(4), caught: -1 }, () => ''),
     null,
@@ -117,4 +117,22 @@ test('the strike and the reel are the deeds at the bite and in the fight', () =>
   assert.equal(lineDeed(actView(act))?.words, STRIKE);
   [act[0], act[40]] = [4, 0.25];
   assert.deepEqual(lineDeed(actView(act)), { words: REEL, held: 0.25 });
+});
+
+test('each catch is told once, a second one cast from the same spot along the same line too', () => {
+  const fishing = new FootFishing(rules);
+  const landed = (dice: number) => {
+    const act = new Float64Array(47);
+    [act[0], act[1], act[5], act[6], act[45], act[46]] = [5, 0, 12, 90, dice, dice + 1];
+    return { player: 1, act, from: [8, 21, 0] as const, caught: 5, sizeCm: 41, trophy: false, record: false, skin: 0 };
+  };
+  fishing.heard([landed(7)], 1, 0);
+  assert.equal(fishing.takeTold(() => '')?.fish, 5, 'the first catch');
+  assert.equal(
+    fishing.takeTold(() => ''),
+    null,
+    'told once',
+  );
+  fishing.heard([landed(9)], 1, 0);
+  assert.equal(fishing.takeTold(() => '')?.fish, 5, 'the next, with the same throw and bearing');
 });

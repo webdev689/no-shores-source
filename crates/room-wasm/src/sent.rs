@@ -48,6 +48,8 @@ struct Now {
     breach: Option<room::breach::seen::BreachSeen>,
     reviving: Vec<Reviving>,
     arrivals: Vec<room::ArrivalSeen>,
+    /// Every line out or just ended, built once a tick for every viewer (`Room::anglers_seen`).
+    anglers: Vec<room::angling::AnglerSeen>,
 }
 
 #[derive(Debug, Default)]
@@ -110,6 +112,7 @@ impl Sent {
             foes: room.foes_seen().collect(),
             shots: room.shots().copied().collect(),
             spells: room.spells_seen().collect(),
+            anglers: room.anglers_seen(),
             cache: room.cache(),
             revives: room.revives(),
             public: room.public_seen(),
@@ -244,7 +247,11 @@ impl Sent {
             horses,
             hollow: room.hollow(),
             broken: &room.broken_bits(),
-            anglers: &room.anglers_seen(),
+            anglers: &lines_near(
+                &now.anglers,
+                viewer,
+                room.player(viewer).map(|found| [found.fighter.body.x, found.fighter.body.y]),
+            ),
         })
     }
 }
@@ -252,3 +259,19 @@ impl Sent {
 #[cfg(test)]
 #[path = "sent_tests.rs"]
 mod sent_tests;
+
+/// How far off a line is still sent, metres: past it a float is under a texel of the view.
+const LINES_SEEN_M: f64 = 150.0;
+
+/// The lines a viewer standing at `at` is sent: their own, and each other one cast within `LINES_SEEN_M`.
+fn lines_near(
+    all: &[room::angling::AnglerSeen],
+    viewer: PlayerId,
+    at: Option<[f64; 2]>,
+) -> Vec<room::angling::AnglerSeen> {
+    let near = |line: &room::angling::AnglerSeen| {
+        let apart = |[x, y]: [f64; 2]| (line.from[0] - x).powi(2) + (line.from[1] - y).powi(2);
+        at.is_some_and(|at| apart(at) <= LINES_SEEN_M * LINES_SEEN_M)
+    };
+    all.iter().filter(|line| line.player == viewer || near(line)).cloned().collect()
+}

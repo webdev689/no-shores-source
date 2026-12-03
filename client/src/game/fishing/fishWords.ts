@@ -27,7 +27,7 @@ export const REEL = 'Reel';
 /** What a line's end says, or nothing (a line put away says nothing). */
 export function endWords(ending: Ending): string | null {
   if (ending === 'missed' || ending === 'slow') return 'It got away';
-  if (ending === 'snapped') return 'The line snapped';
+  if (ending === 'slipped') return 'The hook slipped';
   return null;
 }
 

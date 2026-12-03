@@ -6,6 +6,7 @@
 
 use crate::players::Input;
 use crate::{Floor, PlayerId, Room, Standing};
+use fishing::act::Bite;
 use fishing::catch::{Waters, bite_of};
 use fishing::fish::{Band, Place};
 use fishing::tuning::{cast_point, over_water};
@@ -34,6 +35,39 @@ pub struct Angling {
     pub record: bool,
     /// The rod's skin its angler wore as they cast (`gear::angler`), which everyone near sees it in.
     pub skin: u16,
+    /// The waters the line landed in, which the catch is rolled for as the fish bites; none while it flies.
+    pub waters: Option<Waters>,
+}
+
+impl Angling {
+    /// A line just cast from `from` with the rod in its `skin`.
+    #[must_use]
+    pub fn cast(from: [f64; 3], skin: u16) -> Self {
+        Angling { act: Act::new(), from, catch: None, ended_at: None, record: false, skin, waters: None }
+    }
+}
+impl Angling {
+    /// The line landed in `waters`: kept for the catch, and the act's wait by them, its own dice seeded from `dice`. No
+    /// fish is chosen yet, so nothing of it crosses the wire before it bites.
+    pub(crate) fn wait_in(&mut self, waters: Waters, dawn_or_dusk: bool, dice: &gear::dice::Dice) {
+        let seed = (dice.roll(gear::dice::Purpose::Fishing, 0) * (1_u64 << 53) as f64) as u64;
+        let wait_mult = fishing::tuning::wait_mult(dawn_or_dusk, waters.storm, waters.school);
+        self.waters = Some(waters);
+        self.act.bitten_by(Bite { wait_mult, school: waters.school, seed, ..Bite::default() });
+    }
+
+    /// The fish (or a weapon) that bites, rolled on `dice` for the waters the line lies in, and its fight given the
+    /// act.
+    pub(crate) fn roll_catch(&mut self, dice: &gear::dice::Dice) {
+        let Some(waters) = self.waters else { return };
+        let mut nth = 0;
+        let catch = fishing::roll(&waters, || {
+            nth += 1;
+            dice.roll(gear::dice::Purpose::Fishing, nth)
+        });
+        self.catch = catch;
+        self.act.fish_on(bite_of(catch.unwrap_or(Catch::Weapon), 1.0, waters.school, 0));
+    }
 }
 
 /// A line as everyone near sees it: whose, the act's numbers, where its angler stood, and once landed what came up
@@ -54,7 +88,8 @@ pub struct AnglerSeen {
 /// What `AnglerSeen::caught` says of a weapon brought up.
 pub const WEAPON_CAUGHT: i16 = 255;
 
-/// The Test Ground's pond: its north-west and south-east corners (x, y) and its surface's height.
+/// A pond on flat ground, which the tests fish in: its north-west and south-east corners (x, y) and its surface's
+/// height. No room of the game lays one.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Pond {
     pub corners: [[f64; 2]; 2],
@@ -104,7 +139,7 @@ pub fn seen_of(player: PlayerId, angling: &Angling) -> AnglerSeen {
 }
 
 /// The surface of the water under a point of a room's ground, or none where it is dry or the floor holds no water: a
-/// node's sea, lakes and rivers, an island's sea, and the Test Ground's pond.
+/// node's sea, lakes and rivers, an island's sea, and a test's pond.
 #[must_use]
 pub fn water_under(floor: &Floor, pond: Option<Pond>, x: f64, y: f64) -> Option<f64> {
     match floor {
@@ -142,7 +177,7 @@ pub fn spot_refused(
 }
 
 impl Room {
-    /// Lays the Test Ground's pond, which its players fish in.
+    /// Lays a pond on a flat room's ground, as the tests fish in.
     pub fn set_pond(&mut self, pond: Option<Pond>) {
         self.pond = pond;
     }
@@ -213,22 +248,29 @@ impl Room {
             let Some(found) = self.players.get_mut(&player) else { return };
             let from = [found.fighter.body.x, found.fighter.body.y, found.fighter.body.z];
             let skin = found.character.catches.rod_skin;
-            found.angling = Some(Angling { act: Act::new(), from, catch: None, ended_at: None, record: false, skin });
+            found.angling = Some(Angling::cast(from, skin));
         }
         let Some(found) = self.players.get_mut(&player) else { return };
         let Some(angling) = found.angling.as_mut().filter(|angling| !angling.act.done()) else { return };
         let attack = input.intent.combat.attack.is_some();
-        // While the line is out the attack is the rod's strike: no swing, guard, shot or aim.
+        // While the line is out the attack is the rod's strike: no swing, guard, shot, aim or spell.
         input.intent.combat =
             combat::CombatInput { pitch: input.intent.combat.pitch, ..combat::CombatInput::default() };
+        input.cast = None;
         if input.rod & ROD_PUT_AWAY != 0 {
             angling.act.put_away();
         } else {
             let yaw_deg = input.intent.controls.yaw.to_degrees();
             let before = angling.act.phase;
             angling.act.tick(movement::TICK_SECONDS, Pressed { held, attack, yaw_deg });
-            if before == Phase::Wind && angling.act.phase == Phase::Fly && !self.landed_dry(player) {
+            let after = angling.act.phase;
+            if before == Phase::Wind && after == Phase::Fly && !self.landed_dry(player) {
                 self.roll_bite(player, Place::Shore);
+            } else if before == Phase::Wait && after == Phase::Tug {
+                let dice = self.dice(player);
+                if let Some(angling) = self.players.get_mut(&player).and_then(|found| found.angling.as_mut()) {
+                    angling.roll_catch(&dice);
+                }
             }
         }
         self.land_line(player, clock);
@@ -251,8 +293,8 @@ impl Room {
         true
     }
 
-    /// The catch rolled for a line just cast, from the shore or a deck, as it flies: what bites in the waters it lands
-    /// in, on the room's own dice, and the act's own dice seeded from them.
+    /// The waters a line just cast from the shore lands in, kept for the catch, and the wait they give it, the act's
+    /// own dice seeded from the room's.
     pub(crate) fn roll_bite(&mut self, player: PlayerId, place: Place) {
         let dice = self.dice(player);
         let climate = self.climate();
@@ -262,22 +304,18 @@ impl Room {
         let turn = act.cast_yaw.to_radians();
         let at = [angling.from[0] + libm::sin(turn) * act.throw_m, angling.from[1] - libm::cos(turn) * act.throw_m];
         let (waters, dawn_or_dusk) = waters_at(place, climate, at, world_s, false);
-        let mut nth = 0;
-        let catch = fishing::roll(&waters, || {
-            nth += 1;
-            dice.roll(gear::dice::Purpose::Fishing, nth)
-        });
-        let seed = (dice.roll(gear::dice::Purpose::Fishing, 0) * (1_u64 << 53) as f64) as u64;
-        let wait_mult = fishing::tuning::wait_mult(dawn_or_dusk, waters.storm, waters.school);
-        angling.catch = catch;
-        angling.act.bitten_by(bite_of(catch.unwrap_or(Catch::Weapon), wait_mult, waters.school, seed));
+        angling.wait_in(waters, dawn_or_dusk, &dice);
     }
 
     /// Pays a line just ended: a fish landed counted and measured, a weapon kept as found loot is (a Vestige for want
     /// of room laid at the angler's feet); then the line lingers, told, and is gone.
     pub(crate) fn land_line(&mut self, player: PlayerId, clock: u64) {
         let level = self.find_level();
-        let dice = self.dice_aside(player);
+        // A weapon landed takes dice of its own (`dice` counts each roll), so no loot rolled the same tick shares them.
+        let weapon = self.players.get(&player).and_then(|found| found.angling.as_ref()).is_some_and(|angling| {
+            angling.act.ended == Ended::Landed && angling.ended_at.is_none() && angling.catch == Some(Catch::Weapon)
+        });
+        let dice = if weapon { self.dice(player) } else { self.dice_aside(player) };
         let Some(found) = self.players.get_mut(&player) else { return };
         let Some(angling) = found.angling.as_mut() else { return };
         if !angling.act.done() || angling.ended_at.is_some() {

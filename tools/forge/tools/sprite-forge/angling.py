@@ -20,6 +20,7 @@ ANGLE = {'angle': 6}
 BUTT = 0.32                   # the rod's butt behind the right fist (props3p.py `rod`), metres
 ELBOW_R = (-0.8, 0.2, -0.6)   # the right elbow's way: out, back and down
 ELBOW_L = (0.8, 0.2, -0.6)
+BOWED = 4                     # the first frame a fish bows the rod: the tug, then the haul
 LEFT_UP = 0.3                 # how far up the rod from the right fist the left holds it as it hauls
 # each key: the trunk's bend (spine, neck, head, degrees forward), the right fist in body space, the way up the rod
 # from it, and whether the left fist holds the rod too
@@ -33,6 +34,11 @@ KEYS = [
 ]
 
 
+# every rod layer the pose sets out (props3p.py): straight, then bowed under a fish, each plain and in every skin
+RODS = ('rod', *(f'rod_{skin}' for skin in rodskins.IDS))
+BENT = ('rod_bent', *(f'rod_bent_{skin}' for skin in rodskins.IDS))
+
+
 def angle(frame, view, yaw):
     """A key of the fishing (`KEYS`): the rod in the right fist, the left hanging or on the rod as it hauls."""
     (spine, neck, head), at, way, both = KEYS[frame]
@@ -43,11 +49,13 @@ def angle(frame, view, yaw):
     if both:
         poses.grip(p, 'L', tuple(R.inverted() @ (held + way_w * LEFT_UP)), way, ELBOW_L)
     rod = poses.frame_matrix(held - way_w * BUTT, way_w, R.to_3x3() @ Vector((1.0, 0.0, 0.0)))
-    return p, {'fist': {'L': both, 'R': True}, 'props': {'rod': rod}}
+    # at the bite and the haul a fish bows the rod, as the first person's does
+    return p, {'fist': {'L': both, 'R': True}, 'props': {name: rod for name in (BENT if frame >= BOWED else RODS)}}
 
 
 ANIMS = {'angle': angle}
 poses.ANIMS.update(ANIMS)
 poses.FISTS.update({'angle': 'R'})
-# the rod's layer, and each skin's, is drawn where its pose sets it out, as the people's props; the page shows the worn
-people.PROPS_OF['angle'] = ('rod', *(f'rod_{skin}' for skin in rodskins.IDS))
+# the rod's layers, straight and bowed, plain and in each skin, drawn where its pose sets them out, as the people's
+# props; the page shows the worn skin's
+people.PROPS_OF['angle'] = RODS + BENT

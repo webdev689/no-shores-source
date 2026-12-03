@@ -40,6 +40,8 @@ test('the hand follows the line: drawn back, cast, nodding, snatched and bucking
 });
 
 test("every frame's tip is the one fprod.py's tips gave for it", () => {
-  assert.deepEqual(rodTip({ record: 1, frame: 3 }), [352.8, -87.7]);
+  assert.deepEqual(rodTip({ record: 1, frame: 3 }), [303.2, 9.9]);
+  const [across, down] = rodTip({ record: 1, frame: 3 });
+  assert.ok(across >= 0 && across <= 320 && down >= 0 && down <= 200, 'the drawn-back rod’s tip stays on the screen');
   assert.deepEqual(rodTip({ record: 5, frame: 0 }), [132.8, 40.9]);
 });

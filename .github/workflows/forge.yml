@@ -28,7 +28,7 @@ on:
   workflow_dispatch:
     inputs:
       firstperson:
-        description: "First-person frames to draw, both hands: runs split by ';', each 'weapon|metals' (dagger or sword; metals empty for all), or 'pistolet|<layers>' (GunErrata)"
+        description: "First-person frames to draw, both hands: runs split by ';', each 'weapon|metals' (dagger or sword; metals empty for all), 'pistolet|<layers>' (GunErrata), or 'rod|<layers>' (the Fishing Rod held; layers empty for all)"
         required: false
         default: ''
       armour:
@@ -114,6 +114,12 @@ jobs:
             if [ "$weapon" = pistolet ]; then
               (cd tools/forge && python -I tools/sprite-forge/fpheldforge.py --spec tools/sprite-forge/specs/PISTOLET.json \
                 --out public/art/studio/forge/held --objects --no-hands ${metals:+--layers "$metals"})
+              continue
+            fi
+            # the Fishing Rod held (fprod.py): the rod and the hands in the bare glove and every set, or the layers asked
+            if [ "$weapon" = rod ]; then
+              (cd tools/forge && python -I tools/sprite-forge/fpheldforge.py --spec tools/sprite-forge/specs/RODHELD.json \
+                --out public/art/studio/forge/held --objects ${metals:+--layers "$metals"})
               continue
             fi
             case $weapon in dagger) archive=WEAPON02 ;; sword) archive=WEAPON04 ;;

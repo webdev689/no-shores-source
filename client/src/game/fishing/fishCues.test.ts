@@ -12,7 +12,7 @@ const view = (phase: number, set: Record<number, number> = {}): ActView => {
 };
 const last = () => ({ ratchet: -1, strain: -1 });
 
-test('the rod sounds as the line leaves it, lands, is nibbled, bitten, reeled, strained, snaps and lands a fish', () => {
+test('the rod sounds as the line leaves it, lands, is nibbled, bitten, reeled, strained, slips the hook and lands a fish', () => {
   assert.deepEqual(cuesOf(view(0), view(1), null, 0, last()), ['cast']);
   assert.deepEqual(cuesOf(view(1), view(2), null, 0, last()), ['plop']);
   assert.deepEqual(cuesOf(view(2), view(2, { 16: 0.6 }), null, 0, last()), ['nibble']);
@@ -20,8 +20,8 @@ test('the rod sounds as the line leaves it, lands, is nibbled, bitten, reeled, s
   const kept = last();
   assert.deepEqual(cuesOf(view(4), view(4, { 30: 1, 32: 0.8 }), null, 1, kept), ['ratchet', 'strain']);
   assert.deepEqual(cuesOf(view(4), view(4, { 30: 1, 32: 0.8 }), null, 1.05, kept), [], 'not again so soon');
-  const snapped = { words: 'The line snapped', fish: null, size: null, record: false, weapon: false };
-  assert.deepEqual(cuesOf(view(4), null, snapped, 2, last()), ['snap']);
+  const slipped = { words: 'The hook slipped', fish: null, size: null, record: false, weapon: false };
+  assert.deepEqual(cuesOf(view(4), null, slipped, 2, last()), ['slip']);
   const fish = { words: 'Copper Bream', fish: 5, size: '41 cm', record: false, weapon: false };
   assert.deepEqual(cuesOf(view(4), null, fish, 2, last()), ['landed']);
 });

@@ -305,7 +305,7 @@ pub struct Room {
     pub(crate) passage: Option<passages::Passage>,
     /// A ringed world boss's post, where its ring rises round its fight (`boss_ring.rs`).
     pub(crate) ring: Option<boss_ring::Ring>,
-    /// The Test Ground's pond, fished in (`angling.rs`).
+    /// A pond on flat ground the tests fish in (`angling.rs`); none in the game.
     pub(crate) pond: Option<angling::Pond>,
 }
 

@@ -315,7 +315,7 @@ pub fn snapshot_for(player: PlayerId) -> Vec<u8> {
                     .find(|(each, _)| *each == viewer)
                     .map(|(_, marks)| marks.clone())
                     .unwrap_or_default(),
-                anglers: all.anglers.clone(),
+                anglers: lines_seen(&all.anglers, player, captain, sent),
                 schools: parts
                     .schools
                     .iter()
@@ -434,6 +434,19 @@ pub extern "C" fn room_taken(messages: u32) -> u64 {
     crate::hand_over(protocol::taken_bytes(messages))
 }
 
+/// The lines off the decks a viewer is sent, as their plates are: their own, their captain's, and each one off a ship
+/// `sent` them.
+fn lines_seen(
+    all: &[room::angling::AnglerSeen],
+    player: PlayerId,
+    captain: Option<PlayerId>,
+    sent: impl Fn(&PlayerId) -> bool,
+) -> Vec<room::angling::AnglerSeen> {
+    let seen =
+        |line: &&room::angling::AnglerSeen| line.player == player || Some(line.player) == captain || sent(&line.player);
+    all.iter().filter(seen).cloned().collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -457,5 +470,26 @@ mod tests {
         let seen = |own| friendlies_seen(own, &all).iter().map(|ship| ship.traffic).collect::<Vec<_>>();
         assert_eq!(seen(Some([0.0, 0.0])), [1], "within 1.1 times its sight");
         assert!(seen(None).is_empty(), "none before their ship is at sea");
+    }
+
+    #[test]
+    fn a_player_is_sent_only_the_lines_off_their_own_their_captains_and_the_ships_near() {
+        let line = |player| room::angling::AnglerSeen {
+            player,
+            act: Vec::new(),
+            from: [0.0; 3],
+            caught: -1,
+            size_cm: 0,
+            trophy: false,
+            record: false,
+            skin: 0,
+        };
+        let all = [line(1), line(2), line(3), line(4)];
+        let near = |other: &PlayerId| *other == 3;
+        let seen = |player, captain| {
+            lines_seen(&all, player, captain, near).iter().map(|seen| seen.player).collect::<Vec<_>>()
+        };
+        assert_eq!(seen(1, None), [1, 3], "their own and the ship near");
+        assert_eq!(seen(5, Some(2)), [2, 3], "a passenger's captain's, as their own ship");
     }
 }

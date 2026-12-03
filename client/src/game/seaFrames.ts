@@ -88,7 +88,7 @@ export function seaFramer(parts: FrameParts, playing: Playing, shared: Shared) {
     // The rod off the deck: its prompt and meter, how its line ended, its sounds; every deck line and school drawn.
     const angled = here.aboard.angled;
     hud.usePrompt.show(angled?.words || null, angled?.held ?? null);
-    const fished = here.aboard.fishingWorld(shown.shot.eye, shared.clock());
+    const fished = here.aboard.fishingWorld(shown.shot, size.width / Math.max(1, size.height), shared.clock());
     const finds = wrackProps(
       here.sighted?.flotsam ?? [],
       shared.clock(),
@@ -153,7 +153,7 @@ export function seaFramer(parts: FrameParts, playing: Playing, shared: Shared) {
     // The status chip keeps the state alone; the watch's and the sea's word are DFO's toasts. In a fight the fight's
     // own messages say who is sighted, so the watch's last line gives way.
     const watched = here.watchWords && !here.fight ? [here.watchWords] : [];
-    const schooled = here.aboard.schoolWords();
+    const schooled = here.aboard.schoolWords(herDeck !== null || here.fight !== null);
     const notices = [
       ...watched,
       ...(schooled ? [schooled] : []),

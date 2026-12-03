@@ -45,6 +45,7 @@ fn the_rod_is_given_once_and_kept_in_a_save() {
 
 #[test]
 fn a_weapon_from_the_water_is_kept_as_found_loot_at_the_waters_level() {
+    let mut sealed = 0;
     for seed in 0..60 {
         let mut character = Character::starting();
         let before = character.items.len();
@@ -57,7 +58,14 @@ fn a_weapon_from_the_water_is_kept_as_found_loot_at_the_waters_level() {
             assert!(item.kind.weapon());
             assert!(item.rarity <= crate::rarity::Rarity::Rare, "level 9 gates out Legendary and Atheric");
         }
+        // Magic or finer comes sealed, as the world's drops do, from the water.
+        if let Some(vestige) = laid {
+            assert!(vestige.rarity > crate::rarity::Rarity::Normal, "seed {seed}");
+            assert!(matches!(vestige.slot, Slot::Melee | Slot::Ranged) && vestige.source == Source::Fishing);
+            sealed += 1;
+        }
     }
+    assert!(sealed > 0, "some of 60 come sealed");
 }
 
 #[test]

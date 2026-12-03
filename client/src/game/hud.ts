@@ -130,6 +130,8 @@ export class Hud {
   private platesBottom = 0;
   /** What happened, as DFO's toasts say it, at the top right. */
   private readonly noticeStack = new NoticeStack();
+  /** Whether this frame said its notices (`notices`). */
+  private noticesSaid = false;
   private title = '';
   /** What the leave held warns of where it costs something: a passage's haul lost. */
   leaveWarning: string | null = null;
@@ -226,9 +228,11 @@ export class Hud {
     this.seaBannerAt = clock;
   }
 
-  /** The notices standing now (DFO's toasts), the newest last; none for no notice. */
+  /** The notices standing now (DFO's toasts), the newest last; none for no notice. The caller says them every frame
+   *  they stand, as the sea does: a frame that says none, on foot or below decks, shows none. */
   notices(lines: readonly string[]): void {
     this.noticeStack.show(lines, now(), announce);
+    this.noticesSaid = true;
   }
 
   /** The short messages over the middle of the view now, the newest few: the caller says each every frame it holds,
@@ -342,6 +346,8 @@ export class Hud {
     const bannerBox = ui.boxOf(SEA_BANNER_ID);
     this.seaBannerTall = bannerBox?.height ?? this.seaBannerTall;
     this.seaBannerBottom = bannerBox ? bannerBox.y + bannerBox.height + BANNER_GAP : this.seaBannerBottom;
+    if (!this.noticesSaid) this.noticeStack.show([], clock, announce);
+    this.noticesSaid = false;
     const still = motionReduced();
     const { width, height } = ui.size;
     const besides = this.besides();

@@ -131,3 +131,48 @@ fn the_schools_told_at_sea_are_written_for_the_page() {
     let written = serde_json::json!({ "x": x, "y": y, "worldS": world_s, "told": told, "law": law });
     std::fs::write(format!("{folder}/schools_told.json"), written.to_string()).expect("written");
 }
+
+#[test]
+fn the_test_ground_lays_no_pond_so_its_room_takes_no_cast() {
+    use crate::{furnish, gear, open, room_join, room_tick, with_open};
+    let floats = |numbers: &[f64]| numbers.iter().flat_map(|value| value.to_le_bytes()).collect::<Vec<u8>>();
+    assert!(open(&floats(&[0.0, 10.0])));
+    assert!(furnish(&floats(&[7.0, 15.0])), "the Test Ground's course, its stall at (7, 15)");
+    let player = room_join();
+    let mut character = gear::Character::starting();
+    character.take_rod();
+    assert!(crate::gear_door::restore_character(player, character.to_json().as_bytes()));
+    let pond = course_pond().expect("the tests' pond");
+    let body = |player| {
+        with_open(|opened| match opened {
+            crate::Opened::Land { room, .. } => room.player(player).map(|found| found.fighter.body),
+            _ => None,
+        })
+        .flatten()
+        .expect("standing")
+    };
+    // Walk east and south to the middle of where the tests' pond's north edge would be, then look over it and cast.
+    let mut sequence = 0;
+    let mut send = |rod: u8, forward: f64, yaw: f64| {
+        sequence += 1;
+        let controls = movement::Controls { forward, yaw, ..movement::Controls::default() };
+        let intent = combat::Intent { controls, ..combat::Intent::default() };
+        let bytes = protocol::input_bytes(&room::Input { sequence, intent, rod, ..room::Input::default() });
+        assert_eq!(crate::input(player, &bytes), 0);
+        room_tick();
+    };
+    let (east, south) = (core::f64::consts::FRAC_PI_2, core::f64::consts::PI);
+    while body(player).x < (pond.corners[0][0] + pond.corners[1][0]) / 2.0 {
+        send(0, 1.0, east);
+    }
+    while body(player).y < pond.corners[0][1] - 2.0 {
+        send(0, 1.0, south);
+    }
+    send(room::angling::ROD_HELD, 0.0, south);
+    for _ in 0..room::GEAR_EVERY_TICKS {
+        room_tick();
+    }
+    let told = gear(player);
+    let answer = protocol::wire::overlook::wire::root_as_from_room(&told).unwrap().gear().unwrap().answer();
+    assert_eq!(answer, room::asks::answer_code(Err(gear::Refusal::NoWater)), "no water drawn, none fished");
+}

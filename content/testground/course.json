@@ -130,7 +130,7 @@
     }
   ],
   "pond": {
-    "what": "a pond south of the start to fish in, its surface at the ground's height",
+    "what": "a pond the fishing rules' tests cast into, south of the start. The Test Ground draws no water and its room lays none",
     "minX": 2,
     "maxX": 14,
     "minY": 22,

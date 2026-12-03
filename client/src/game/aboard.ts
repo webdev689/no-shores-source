@@ -10,7 +10,9 @@ import { IDLE, type InputFrame } from '../player/input.ts';
 import { deckControls } from '../player/whistle.ts';
 import { playerCamera } from '../player/player.ts';
 import type { Walker } from '../player/walker.ts';
-import { rodFrame } from '../firstperson/rodFrames.ts';
+import { rodFrame, rodTip } from '../firstperson/rodFrames.ts';
+import { screenTip } from './fishing/fishWorld.ts';
+import type { ShipPlace } from '../ships/shipView.ts';
 import { actView } from './fishing/fishAct.ts';
 import type { MovementRules } from '../rules/movementRules.ts';
 import { cellHeight, type Deck, deckToWorld, type Lying, worldToDeck } from '../ships/deck.ts';
@@ -20,7 +22,7 @@ import { Crew } from './crew.ts';
 import { type DeckRoom, DeckWalk } from './deckWalk.ts';
 import type { GearState } from '../network/gearMessages.ts';
 import { DeckFishing, type DeckFishingRoom, fishesAt } from './fishing/deckFishing.ts';
-import { schoolProps, schoolWords } from './fishing/schoolLook.ts';
+import { schoolProps, schoolWords, schoolsTold } from './fishing/schoolLook.ts';
 import { MARK_FLOATS } from '../combat/marks.ts';
 import type { Use } from './footGear.ts';
 
@@ -91,8 +93,17 @@ export class Aboard {
   private lying: Lying | null = null;
   private distance: number = MANAGE.distanceM;
 
-  constructor(context: AboardContext, deck: Deck | (() => Deck)) {
+  /** The sea's drawn ships: where another player's was last drawn, riding the swell, so the lines off its deck ride
+   *  with it. */
+  private readonly ships: { drawnShipOf(player: number): ShipPlace | null };
+
+  constructor(
+    context: AboardContext,
+    deck: Deck | (() => Deck),
+    ships: { drawnShipOf(player: number): ShipPlace | null } = { drawnShipOf: () => null },
+  ) {
     this.context = context;
+    this.ships = ships;
     this.fishing = context.roomModule ? new DeckFishing(context.roomModule) : null;
     this.deckOf = typeof deck === 'function' ? deck : () => deck;
     const laid = this.deckOf();
@@ -169,13 +180,16 @@ export class Aboard {
     return deckToWorld(lying, body.x, body.y, body.z);
   }
 
-  /** Every deck line near and every school told, laid into the world for an eye at `eye` at `now` seconds: their
-   *  props and the lines' marks (measured from the eye), and the player's own line's act; none before the sea's
-   *  word. */
-  fishingWorld(eye: readonly [number, number, number], now: number) {
+  /** Every deck line near and every school told, laid into the world for the camera's `shot` at `now` seconds, the
+   *  view `aspect` wide: their props and the lines' marks (measured from the eye), and the player's own line's act;
+   *  none before the sea's word. In first person the player's own line runs from the rod drawn in the hand. */
+  fishingWorld(shot: Shot, aspect: number, now: number) {
     const [room, lying] = [this.heard, this.lying];
     if (!room || !lying || !this.fishing) return null;
-    const lines = this.fishing.world(room, lying, eye, now);
+    const { rod } = this.context.walker;
+    const ownTip = rod && this.firstPerson ? screenTip(shot, aspect, rodTip(rod)) : null;
+    const eye = shot.eye;
+    const lines = this.fishing.world(room, lying, eye, now, ownTip, (player) => this.ships.drawnShipOf(player));
     const schools = (room.schools ?? []).flatMap((school) => schoolProps(school, now, lying.scale));
     const marks = lines.marks.map(
       (value, index) => value - (index % MARK_FLOATS < 3 ? (eye[index % MARK_FLOATS] ?? 0) : 0),
@@ -188,10 +202,12 @@ export class Aboard {
     return this.heard?.takeCastRefused?.() ?? null;
   }
 
-  /** The sea's word on the nearest school told within 3 km of the player's ship, or none. */
-  schoolWords(): string | null {
-    const ship = this.heard?.ownShip;
-    return ship ? schoolWords([ship.x, ship.y], this.heard?.schools ?? []) : null;
+  /** The sea's word on the nearest school told within 3 km of the player's ship, or none: said only while they could
+   *  fish into it (`schoolsTold`), boarding no other deck (`boarding`). */
+  schoolWords(boarding: boolean): string | null {
+    const [room, ship] = [this.heard, this.heard?.ownShip];
+    if (!room || !ship || !schoolsTold({ atRest: ship.pace === 0, fighting: room.fighting, boarding })) return null;
+    return schoolWords([ship.x, ship.y], room.schools ?? []);
   }
 
   /** Opens Manage from the sea's view, or closes it. */

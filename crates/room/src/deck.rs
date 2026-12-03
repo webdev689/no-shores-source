@@ -75,7 +75,8 @@ impl Aboard {
     }
 
     /// Keeps a step's controls for the ticks to come, in order. Past `WAITING_LIMIT` waiting, the oldest is let go
-    /// as taken, so a flood never refuses one and never breaks the order. A body aboard rides nothing.
+    /// as taken, its rod's buttons kept with the next, so a flood never refuses one and never breaks the order. A body
+    /// aboard rides nothing.
     pub fn walk(&mut self, sequence: u32, controls: Controls, rod: u8) -> Result<(), WalkRefused> {
         let numbers = [controls.forward, controls.sideways, controls.yaw];
         if numbers.iter().any(|number| !number.is_finite())
@@ -88,10 +89,16 @@ impl Aboard {
         if sequence != expected {
             return Err(WalkRefused::OutOfOrder { expected, got: sequence });
         }
+        let mut rod = rod;
         if self.waiting.len() >= WAITING_LIMIT
-            && let Some((dropped, ..)) = self.waiting.pop_front()
+            && let Some((dropped, _, dropped_rod)) = self.waiting.pop_front()
         {
             self.acknowledged = dropped;
+            // Its rod's buttons go on with the next step, so a press or a putting away is never lost with it.
+            match self.waiting.front_mut() {
+                Some((_, _, next)) => *next |= dropped_rod,
+                None => rod |= dropped_rod,
+            }
         }
         self.waiting.push_back((sequence, Controls { mounted: false, ..controls }, rod));
         Ok(())

@@ -16,15 +16,21 @@ const RADIUS = 74;
 const OPENS_DEG = 2 * SPREAD_DEG;
 /** The dots the arc is drawn in, their size, and the fish's mark's. */
 const DOTS = 29;
-const DOT = 3;
-const MARK = 9;
-/** The bars under the crosshair: how far below it, each's width and height, and the gap between them. */
-const BARS_BELOW = 44;
-const BAR_WIDTH = 52;
-const BAR_HEIGHT = 5;
-const BARS_GAP = 14;
-/** The float's size and its bob's depth at a full nibble, CSS pixels. */
-const FLOAT = 7;
+const DOT = 6;
+const MARK = 16;
+/** The bars under the crosshair: how far below it, each's width and height, and the gap between them; and the icon by
+ *  each, the line's by the strain and the fish's by the tiring, its size and gap from its bar. */
+const BARS_BELOW = 48;
+const BAR_WIDTH = 80;
+const BAR_HEIGHT = 10;
+const BARS_GAP = 24;
+const ICON = 12;
+const ICON_GAP = 5;
+/** Half the meter's width: a bar, its icon and their gaps either side of the crosshair. */
+const HALF_WIDTH = BARS_GAP / 2 + BAR_WIDTH + ICON_GAP + ICON + 4;
+/** The float's size, its quill's length and its bob's depth at a full nibble, CSS pixels. */
+const FLOAT = 14;
+const QUILL = 6;
 const DIP = 8;
 
 /** What the meter shows, laid in CSS pixels about the crosshair (x right, y down). */
@@ -107,23 +113,71 @@ export const meterDrawing =
   (ui, box, scale, clip, shown) => {
     const pen = { ui, box, scale, clip, fade: shown };
     const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    // Each dot ringed light, so it reads over the night sea as over the day's.
     const dot = (spot: readonly [number, number], size: number, colour: string) => {
-      paintBox(pen, square(middle, scale, spot, size + 2), TONES.outline);
+      paintBox(pen, square(middle, scale, spot, size + 4), TONES.outline);
+      paintBox(pen, square(middle, scale, spot, size + 2), TONES.word);
       paintBox(pen, square(middle, scale, spot, size), colour);
     };
+    // A round blob `size` across about `spot`: a square with its corners cut, as a pixel circle is.
+    const round = ([x, y]: readonly [number, number], size: number, colour: string) => {
+      const cut = Math.max(1, Math.round(size / 4));
+      const block = (across: number, down: number, width: number, height: number) =>
+        paintBox(
+          pen,
+          {
+            x: middle.x + (x + across) * scale,
+            y: middle.y + (y + down) * scale,
+            width: width * scale,
+            height: height * scale,
+          },
+          colour,
+        );
+      block(-size / 2 + cut, -size / 2, size - 2 * cut, size);
+      block(-size / 2, -size / 2 + cut, size, size - 2 * cut);
+    };
     if (shape.kind === 'float') {
+      // A float as the world's is: a round white body under a crimson cap, its dark quill standing from it, dipping
+      // at each nibble.
       const y = 30 + shape.dip * DIP;
-      dot([0, y], FLOAT, '#e0584a');
-      paintBox(pen, square(middle, scale, [0, y - FLOAT / 4], FLOAT - 2), TONES.word);
+      round([0, y], FLOAT + 4, TONES.outline);
+      round([0, y], FLOAT, TONES.word);
+      round([0, y - FLOAT / 4], FLOAT / 2 + 2, '#e0584a');
+      const quill = square(middle, scale, [0, y - FLOAT / 2 - QUILL / 2], QUILL);
+      paintBox(pen, { ...quill, x: quill.x + ((QUILL - 2) / 2) * scale, width: 2 * scale }, TONES.outline);
       return;
     }
+    // The line's icon, a hook on its line, by the strain; the fish's, a fish and its tail, by the tiring.
+    const icon = ([x, y]: readonly [number, number], which: 'line' | 'fish') => {
+      const block = (across: number, down: number, width: number, height: number) =>
+        paintBox(
+          pen,
+          {
+            x: middle.x + (x + across) * scale,
+            y: middle.y + (y + down) * scale,
+            width: width * scale,
+            height: height * scale,
+          },
+          TONES.word,
+        );
+      if (which === 'line') {
+        block(ICON / 2 - 1, 0, 2, ICON - 3);
+        block(2, ICON - 3, ICON / 2 - 1, 2);
+        block(1, ICON - 6, 2, 4);
+        return;
+      }
+      round([x + ICON / 2 - 2, y + ICON / 2], ICON - 3, TONES.word);
+      block(ICON - 3, ICON / 2 - 3, 3, 6);
+    };
     if (shape.kind === 'strike') {
       for (let step = 0; step < DOTS; step++) dot(onArc(-180 + (360 * step) / DOTS), DOT, TONES.brassHi);
       return;
     }
     const tiring = shape.tiring;
+    const iconY = BARS_BELOW + BAR_HEIGHT / 2 - ICON / 2;
     if (shape.kind === 'reel') {
       bar(pen, middle, [-BAR_WIDTH / 2, BARS_BELOW], tiring, '#4fae4a');
+      icon([BAR_WIDTH / 2 + ICON_GAP, iconY], 'fish');
       return;
     }
     for (const spot of shape.dots) dot(spot, DOT, 'rgba(239,232,214,0.45)');
@@ -131,6 +185,8 @@ export const meterDrawing =
     dot(shape.fish, MARK, shape.onFish ? TONES.brassHi : '#9fd4ff');
     bar(pen, middle, [-BAR_WIDTH - BARS_GAP / 2, BARS_BELOW], shape.strain, shape.strain > 0.7 ? '#e0584a' : '#e07a2a');
     bar(pen, middle, [BARS_GAP / 2, BARS_BELOW], tiring, '#4fae4a');
+    icon([-BARS_GAP / 2 - BAR_WIDTH - ICON_GAP - ICON, iconY], 'line');
+    icon([BARS_GAP / 2 + BAR_WIDTH + ICON_GAP, iconY], 'fish');
   };
 
 /** The reel meter over the crosshair for the player's line, or none. */
@@ -141,7 +197,7 @@ export function meterNode(view: ActView | null): Node | null {
   return {
     id: METER_ID,
     through: true,
-    width: 2 * RADIUS + 40,
+    width: 2 * Math.max(RADIUS + 20, HALF_WIDTH),
     height: 2 * RADIUS + 40,
     alignX: 'center',
     alignY: 'center',

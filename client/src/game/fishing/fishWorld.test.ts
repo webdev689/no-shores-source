@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import angler from '../../../../content/fishing/angler.json' with { type: 'json' };
 import { FLOAT_LOOKS, floatModules, floatName } from '../../city/floatModule.ts';
 import { actView } from './fishAct.ts';
-import { FLOAT, castOf, figureTip, fishOnWater, floatOf, linePoints, sagOf } from './fishWorld.ts';
+import { FLOAT, castOf, figureTip, fishOnWater, floatOf, linePoints, sagOf, screenTip } from './fishWorld.ts';
 
 const act = (phase: number, set: Record<number, number> = {}) => {
   const numbers = new Float64Array(47);
@@ -64,4 +64,17 @@ test("the float's model rides its waterline, its body white under crimson with a
   });
   for (const skin of angler.skins) assert.ok(FLOAT_LOOKS[skin.id], `${skin.id}'s float`);
   assert.equal(new Set(floats.map((float) => float.groups.map((group) => group.material).join())).size, floats.length);
+});
+
+test("a first-person rod's tip is laid out from the eye along the view's ray through its point on the screen", () => {
+  const shot = { eye: [10, 20, 3] as const, yaw: 0, pitch: 0, fov: Math.PI / 2, near: 0.1, far: 100 };
+  const middle = screenTip(shot, 1.6, [160, 100]);
+  assert.deepEqual(
+    middle.map((value) => Math.round(value * 1000) / 1000),
+    [10, 19.45, 3],
+    'straight ahead, north',
+  );
+  const [x, y, z] = screenTip(shot, 1.6, [320, 0]);
+  assert.ok(x > 10 && z > 3 && y < 20, 'the top right corner is right, up and ahead');
+  assert.ok(Math.abs(Math.hypot(x - 10, y - 20, z - 3) - 0.55) < 1e-9, 'a muzzle out from the eye');
 });

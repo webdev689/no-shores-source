@@ -6,8 +6,8 @@ bottle and a book; the player's healing flask (quaff.py) and Fishing Rod (anglin
 Each frame's origin and up: the stool, the chest, the anvil and the basket stand on the ground at their origin; the
 cane and the broom rise from their foot along +Z; the tray lies on its palm; the yoke sits on the nape, along X; the
 hammer is held at its grip, its haft up +Z; the balls wheel about their middle in the XZ plane; the bowl and the
-bottle stand on their foot, +Z up; the rod rises from its butt along +Z; the book lies open on its spine's foot, its
-pages up +Z and their tops along +Y."""
+bottle stand on their foot, +Z up; the rod rises from its butt along +Z, bowed toward -Y under a fish; the book lies
+open on its spine's foot, its pages up +Z and their tops along +Y."""
 import math
 
 from mathutils import Matrix
@@ -16,9 +16,10 @@ import materials
 import rodskins
 from shapes import ellipsoid, loft, plate, tube_path
 
-# the rod in each of the Angler's skins (rodskins.py), each a layer of its own
+# the rod in each of the Angler's skins (rodskins.py), straight and bowed under a fish, each a layer of its own
 LAYERS = ('stool', 'chest', 'cane', 'tray', 'yoke', 'balls', 'anvil', 'hammer', 'broom', 'snake_basket', 'bowl',
-          'bottle', 'book', 'flask', 'rod', *(f'rod_{skin}' for skin in rodskins.IDS))
+          'bottle', 'book', 'flask', 'rod', *(f'rod_{skin}' for skin in rodskins.IDS),
+          'rod_bent', *(f'rod_bent_{skin}' for skin in rodskins.IDS))
 
 
 def materials_():
@@ -195,6 +196,25 @@ def rod(M, skin=None):
     return [cane, grip, spool]
 
 
+ROD_BOW = 0.45   # how far a fish pulls the rod's tip off its straight line, metres
+
+
+def rod_bent(M, skin=None):
+    """The Fishing Rod bowed under a fish: its cane curving away toward the fish (-Y), its tip pulled down off the line
+    of its grip, as the first person's rod bows at the bite and the haul; in one of the Angler's skins, its own."""
+    length, butt, tip = ROD
+    plain = {'cane': 'prop_cane', 'cord': 'prop_cord', 'fitting': 'prop_iron'}
+    own = (lambda part: M[f'prop_{part}_{skin}']) if skin else (lambda part: M[plain[part]])   # noqa: E731
+    named = f'rod_bent_{skin}' if skin else 'rod_bent'
+    bow = [(0, -ROD_BOW * (k / 8) ** 2, length * k / 8 * (1 - 0.08 * (k / 8) ** 2)) for k in range(9)]
+    cane = tube_path(f'{named}_cane', bow, (butt + tip) / 2, own('cane'), subsurf=0)
+    ring = [(0, butt * 1.5, butt * 1.5), (1, butt * 1.4, butt * 1.4)]
+    grip = loft(f'{named}_grip', (0, 0, 0.02), (0, 0, 0.42), ring, own('cord'), subsurf=0)
+    ring = [(0, butt * 2.4, butt * 2.4), (1, butt * 2.4, butt * 2.4)]
+    spool = loft(f'{named}_spool', (0, 0, 0.44), (0, 0, 0.5), ring, own('fitting'), subsurf=0)
+    return [cane, grip, spool]
+
+
 BOOK = (0.13, 0.19, 12)   # a leaf's width and height, and how far each half rises from flat (degrees)
 
 
@@ -216,7 +236,11 @@ def book(M):
 def build_all():
     """Every prop's objects, hidden, by name: {prop: [object]}."""
     M = palette()
-    out = {name: rod(M, name[len('rod_'):]) if name.startswith('rod_') else globals()[name](M) for name in LAYERS}
+    def made(name):   # a rod's layer in a skin by its name's tail: `rod_driftwood`, `rod_bent_driftwood`
+        if name.startswith('rod_bent'):
+            return rod_bent(M, name[len('rod_bent_'):] or None)
+        return rod(M, name[len('rod_'):]) if name.startswith('rod_') else globals()[name](M)
+    out = {name: made(name) for name in LAYERS}
     for obs in out.values():
         for ob in obs:
             ob.hide_render = True

@@ -1087,8 +1087,8 @@ Dungeon.").
   Breach, 7 the water).
 - **Fish** are kept apart from the materials (`gear::catches`): each kind's count up to 999, the biggest of each
   caught in centimetres, whether the rod is held (the Angler gives it), and the rod's skin, 0 the plain rod. A
-  character who never fished writes none of it. On the wire at the end of `Gear`: `fish`, `fish_biggest`, `rod` and
-  `rod_skin`.
+  character who never fished writes none of it. On the wire at the end of `Gear`: `fish`, `fish_biggest`, `rod`,
+  `rod_skin` and `rod_skins`.
 
 ## Looks
 

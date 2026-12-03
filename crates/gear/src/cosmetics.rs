@@ -254,6 +254,12 @@ pub fn dressed(sent: &str, character: &Character) -> Option<String> {
             outfit.insert(key.to_owned(), serde_json::Value::String(piece.to_owned()));
         }
     }
+    // The rod's skin is the one the character wears (`catches.rod_skin`), never one the page names.
+    let skin = usize::from(character.catches.rod_skin).checked_sub(1).and_then(|at| crate::angler::skins().get(at));
+    match skin {
+        Some(skin) => outfit.insert("rod".to_owned(), serde_json::Value::String(skin.id.clone())),
+        None => outfit.remove("rod"),
+    };
     Some(serde_json::Value::Object(dress).to_string())
 }
 

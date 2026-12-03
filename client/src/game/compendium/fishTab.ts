@@ -18,12 +18,16 @@ const WATERS: readonly { readonly heading: string; readonly holds: (fish: FishKi
   { heading: 'Every water', holds: (fish) => fish.place === 'any' },
 ];
 
+/** The most fish a section holds that still stands beside the others: a shore's four. */
+const SIDE_BY_SIDE = 4;
+
 /** The Fish tab's sections. */
 export function fishSections(context: Pick<CompendiumContext, 'gear'>): Section[] {
   const counts = context.gear?.fish ?? [];
   const biggest = context.gear?.fishBiggest ?? [];
   const entry = (fish: FishKind, kind: number): Entry => {
-    const caught = (counts[kind] ?? 0) > 0;
+    // Caught once landed, though every one of the kind was traded to the Angler since: its biggest stays.
+    const caught = (counts[kind] ?? 0) > 0 || (biggest[kind] ?? 0) > 0;
     const best = biggest[kind] ?? 0;
     return {
       id: `compendium-fish-${fish.id}`,
@@ -36,12 +40,14 @@ export function fishSections(context: Pick<CompendiumContext, 'gear'>): Section[
       held: counts[kind] ?? 0,
       icon: (size) => svgNode(`fish ${kind}`, fishSvg(kind), size),
       bare: true,
+      dark: true,
     };
   };
   const listed = FISH.map((fish, kind) => ({ fish, kind }));
-  return WATERS.map(({ heading, holds }) => ({
-    heading,
-    beside: true,
-    entries: listed.filter(({ fish }) => holds(fish)).map(({ fish, kind }) => entry(fish, kind)),
-  }));
+  return WATERS.map(({ heading, holds }) => {
+    const entries = listed.filter(({ fish }) => holds(fish)).map(({ fish, kind }) => entry(fish, kind));
+    // The shores' few stand side by side; the deck's six and every water's one take the page's width, never wrapping
+    // a lone tile under a page left empty.
+    return { heading, beside: entries.length <= SIDE_BY_SIDE, entries };
+  });
 }

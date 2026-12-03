@@ -42,6 +42,16 @@ fn cast(room: &mut Room, player: PlayerId) {
     press(room, player, 0, false, 0.0);
 }
 
+/// Waits until the fish bites, then makes it `catch`, whatever the dice gave: one in 40 casts brings up a weapon.
+fn bitten_by(room: &mut Room, player: PlayerId, catch: Catch) {
+    while line(room, player).is_some_and(|angling| angling.act.phase != Phase::Tug) {
+        press(room, player, 0, false, 0.0);
+    }
+    let angling = room.players.get_mut(&player).expect("in").angling.as_mut().expect("out");
+    angling.catch = Some(catch);
+    angling.act.fish_on(fishing::catch::bite_of(catch, 1.0, false, 0));
+}
+
 /// Waits out the bite, strikes, and reels with the look on the fish until the line ends.
 fn reel_in(room: &mut Room, player: PlayerId) {
     while line(room, player).is_some_and(|angling| angling.act.phase != Phase::Tug) {
@@ -88,12 +98,9 @@ fn a_whole_catch_through_the_rooms_tick_is_counted_and_told() {
     let (mut room, player) = at_the_pond();
     cast(&mut room, player);
     let angling = line(&room, player).expect("the line is out");
-    assert!(angling.act.bitten, "the room rolled what bites as the line flew");
+    assert!(angling.act.bitten, "the room reckoned the wait as the line flew");
     assert!(angling.act.throw_m > 6.0);
-    // Make it a fish, whatever the dice gave: one in 40 casts brings up a weapon.
-    let found = room.players.get_mut(&player).expect("in");
-    let angling = found.angling.as_mut().expect("out");
-    angling.catch = Some(Catch::Fish { kind: 5, size_cm: 41, trophy: false });
+    bitten_by(&mut room, player, Catch::Fish { kind: 5, size_cm: 41, trophy: false });
     reel_in(&mut room, player);
     let found = room.player(player).expect("in");
     let angling = found.angling.as_ref().expect("it lingers, told");
@@ -112,8 +119,7 @@ fn a_fishs_count_stops_at_999() {
     let (mut room, player) = at_the_pond();
     room.players.get_mut(&player).expect("in").character.catches.counts = vec![999; fishing::fish().len()];
     cast(&mut room, player);
-    let angling = room.players.get_mut(&player).expect("in").angling.as_mut().expect("out");
-    angling.catch = Some(Catch::Fish { kind: 0, size_cm: 50, trophy: false });
+    bitten_by(&mut room, player, Catch::Fish { kind: 0, size_cm: 50, trophy: false });
     reel_in(&mut room, player);
     assert_eq!(room.player(player).expect("in").character.catches.count(0), 999);
 }
@@ -123,8 +129,7 @@ fn a_weapon_from_the_water_is_kept_as_found_loot() {
     let (mut room, player) = at_the_pond();
     let before = room.player(player).expect("in").character.items.len();
     cast(&mut room, player);
-    let angling = room.players.get_mut(&player).expect("in").angling.as_mut().expect("out");
-    angling.catch = Some(Catch::Weapon);
+    bitten_by(&mut room, player, Catch::Weapon);
     reel_in(&mut room, player);
     let character = &room.player(player).expect("in").character;
     let from_the_water = character.items.values().filter(|(item, _)| item.source == gear::Source::Fishing).count();
@@ -165,4 +170,31 @@ fn a_cast_turned_off_the_water_as_it_is_drawn_back_lands_nowhere() {
     let angling = line(&room, player).expect("told");
     assert_eq!(angling.act.ended, Ended::PutAway, "the line turned south lands on dry ground");
     assert!(angling.catch.is_none(), "and nothing bites it");
+}
+
+#[test]
+fn nothing_of_the_fish_is_known_or_sent_until_it_bites() {
+    let (mut room, player) = at_the_pond();
+    cast(&mut room, player);
+    let plain = fishing::act::Bite::default();
+    let sent = |room: &Room| room.anglers_seen()[0].act[7..11].to_vec();
+    assert!(line(&room, player).expect("out").catch.is_none(), "no fish chosen as the line flies or waits");
+    assert_eq!(sent(&room), vec![plain.fight, plain.rest[0], plain.rest[1], plain.speed], "nothing of one sent");
+    while line(&room, player).is_some_and(|angling| angling.act.phase != Phase::Tug) {
+        assert!(line(&room, player).expect("out").catch.is_none());
+        press(&mut room, player, 0, false, 0.0);
+    }
+    let catch = line(&room, player).expect("out").catch.expect("rolled as it bites");
+    let rolled = fishing::catch::bite_of(catch, 1.0, false, 0);
+    assert_eq!(sent(&room), vec![rolled.fight, rolled.rest[0], rolled.rest[1], rolled.speed]);
+}
+
+#[test]
+fn a_line_out_takes_the_inputs_spell_as_it_takes_its_swing() {
+    let (mut room, player) = at_the_pond();
+    cast(&mut room, player);
+    let mut input = rod(&room, player, 0, true, 0.0);
+    input.cast = Some(crate::arts::Cast { spell: 0, aim: None });
+    room.angle(player, &mut input);
+    assert_eq!((input.cast, input.intent.combat.attack), (None, None), "neither cast nor swung while fishing");
 }

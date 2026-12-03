@@ -29,10 +29,13 @@ export const isRodLayer = (layer: string): boolean => layer === 'prop_rod' || la
 /** Whether an id is a skin of the file's: what a dress another page sends may name. */
 export const isRodSkin = (id: unknown): boolean => angler.skins.some((skin) => skin.id === id);
 
-/** What a move carries in hand, of all the forge draws in it (`carried`), with the rod in the skin `id` alone: its own
- *  layer where the forge draws it, else the plain rod's. */
+/** The figure's layer of the rod bowed under a fish in a skin (none the plain rod): `prop_rod_bent_driftwood`. */
+const bentRodLayer = (id: string | null | undefined): string => (id ? `prop_rod_bent_${id}` : 'prop_rod_bent');
+
+/** What a move carries in hand, of all the forge draws in it (`carried`), with the rod in the skin `id` alone, straight
+ *  and bowed under a fish: its own layers where the forge draws them, else the plain rod's. */
 export function carriedWithRod(carried: readonly string[], id: string | null | undefined): string[] {
-  const own = figureRodLayer(id);
-  const rod = carried.includes(own) ? own : 'prop_rod';
-  return carried.filter((layer) => !isRodLayer(layer) || layer === rod);
+  const [own, bent] = [figureRodLayer(id), bentRodLayer(id)];
+  const rods = [carried.includes(own) ? own : 'prop_rod', carried.includes(bent) ? bent : 'prop_rod_bent'];
+  return carried.filter((layer) => !isRodLayer(layer) || rods.includes(layer));
 }

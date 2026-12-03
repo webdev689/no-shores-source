@@ -42,7 +42,7 @@ code:
 # Fishing
 
 A rod cast at the water, from a shore, standing in it, or off the deck of the player's own ship at rest. The bite is
-struck in its moment and a fighter is worn down with the look on it, or the line snaps. Nineteen kinds of fish bite,
+struck in its moment and a fighter is worn down with the look on it, or the hook slips. Nineteen kinds of fish bite,
 each in its own waters, hours and weather, and now and then a weapon comes up from the water. It is DFO's rod and its
 act, ported ([[Fishing Comes From DFO's Rod, Off the Deck Too, and a Keeper in Overlook Trades Fish]]); what the owner
 did not say is Claude's ([[The Sea, Islands and Fishing as Claude Builds Them]]).
@@ -58,47 +58,55 @@ did not say is Claude's ([[The Sea, Islands and Fishing as Claude Builds Them]])
 - **The fight.** A fish that fights under 0.2 comes straight in over 1.2 s. A fighter darts across the water up to
   28 degrees either side of the cast and rests between darts by its kind. With Use held and the look within 5 degrees
   of it, it tires; held off it, the line strains, faster for a stronger fish; let go, the strain eases and the fish
-  recovers a little. Tired out, it comes in; at full strain the line snaps; a fight past 25 s is lost. A school's fish
+  recovers a little. Tired out, it comes in; at full strain the hook slips; a fight past 25 s is lost. A missed bite,
+  a slipped hook and a fight run too long each lose the fish
+  ([[A Missed Bite, a Thrown Hook or a Fight Run Too Long Loses the Fish]]). A school's fish
   fight a quarter harder.
 - **The act crosses the wire whole.** Its 47 numbers, its own dice among them, go and come back exactly, so a page
-  set to the room's act runs on from it as the room does.
+  set to the room's act runs on from it as the room does. Its fish's fight, rests and speed are the plain ones until
+  the fish bites, so nothing of what bites crosses before then.
 - **The fish** are in `content/fishing/fish.json`, in the order they cross the wire: each one's place (a shore, a
   deck, or either), its band of waters (cold, mild, warm; a deck's fish take any), its hours, its weather, whether it
   bites only in a school, its rarity's weight, its fight, its rests and speed, and its size. A shore's band is its
   climate's: tundra, highland and steppe are cold; desert, savanna and rainforest warm; the rest mild.
-- **The catch** is rolled on the room's dice as the line lands: one in 40 a weapon, which comes straight in; else a
+- **The catch** is rolled on the room's dice as the fish bites: one in 40 a weapon, which comes straight in; else a
   kind that bites in those waters, by its rarity's weight (common 100, uncommon 35, rare 10, legendary 3), one in 50 of
   them a trophy, up to three tenths bigger than the biggest ordinary catch of its kind.
 - **Schools** stand by the sea's own law: in cells 1.5 km across, one cell in five holds one in each hour of world
   time, at a point drawn from the cell and the hour alone. A cast landing within 25 m of one is cast into it.
-- **In the room.** Each input carries the rod's buttons (`Input.rod`: Use held for the rod, and the rod put away).
-  Use newly held casts where the room allows it, and from then on the act runs once an input, its attack a strike and
-  never a swing, the fight's other buttons held off. A cast is refused, its refusal the player's answer, without the
-  rod, in a room fished nowhere in (a dungeon, a deck, a social space, a home), on horseback, fallen, struck in the
-  last ten seconds, with the menu open, or where the look does not meet water: the cast's point, 3 m ahead at the
-  look's height within 4.5 m of the eye, over a node's sea, lake or river, an island's sea or the Test Ground's pond,
-  no more than 5.5 m above its surface. Standing in water is no bar. As the line flies the room rolls the catch on its
-  own dice for the waters it lands in (the shore's band by the island's climate, night and the hours of dawn and dusk
-  by the sun there, a storm where the sky's storm stands over 0.5, the storm at sea's own, [[Storms at Sea]]), and
-  seeds the act's dice from them. A fish landed is counted and measured; a weapon is kept as found loot is, laid at
-  the angler's feet for want of room. A line is put away when its angler strays a metre, is struck, falls, mounts or
-  opens the menu. An ended line stays told 1.5 s.
-  A line that lands on dry ground, or on the angler's own deck, the look turned as it was drawn back, is put away and
-  the cast refused for want of water.
-- **Off the deck.** At sea each step of the player's walk on their own deck carries the rod's buttons, and the sea
-  plays the line in the deck's frame as the room does ashore, while the ship lies at rest and in no fight, the cast's
-  point off the deck over the sea ([[Sailing]], "Its deck"). The catch is rolled for the sea it lands in: off the
-  deck's fish, the Moonscale Eel at night, the Storm Marlin where the sky's storm stands over the water, the Gilded
-  Albacore only in a school. A weapon there is carried or posted. A refused cast is told (code 26). The line is put
-  away once the ship gets under way or fights. On the page the deck walk plays the line as ashore (`deckFishing.ts`):
-  E offers "Hold to cast" where the page judges the spot as the sea does, with the same prompt, reel ring, toasts and
-  sounds, and every deck line near is drawn, its float and line laid from its ship's deck into the world (another's
-  ship laid level). A refused cast comes as a toast with its refusal's words.
+- **In the room.** Each input carries the rod's buttons (`Input.rod`: Use held for the rod, and the rod put away). Use
+  newly held casts where the room allows it, and from then on the act runs once an input, its attack a strike and never
+  a swing, the fight's other buttons held off. A cast is refused, its refusal the player's answer, without the rod, in a
+  room fished nowhere in (a dungeon, a deck, a social space, a home), on horseback, fallen, struck in the last ten
+  seconds, with the menu open, or where the look does not meet water: the cast's point, 3 m ahead at the look's height
+  within 4.5 m of the eye, over a node's sea, lake or river or an island's sea, no more than 5.5 m above its surface.
+  Standing in water is no bar. As the line flies the room reckons the waters it lands in (the shore's band by the
+  island's climate, night and the hours of dawn and dusk by the sun there, a storm where the sky's storm stands over
+  0.5, the storm at sea's own, [[Storms at Sea]]), the wait they give and the act's own dice; as the fish bites it rolls
+  the catch for those waters on its own dice. A fish landed is counted and measured; a weapon comes as the world's loot
+  does, Magic or finer a sealed Vestige laid at the angler's feet and a Normal one opened and kept. A line is put away
+  when its angler strays a metre, is struck, falls, mounts or opens the menu. An ended line stays told 1.5 s. A line
+  that lands on dry ground, or on the angler's own deck, the look turned as it was drawn back, is put away and the cast
+  refused for want of water.
+- **Off the deck.** At sea each step of the player's walk on their own deck carries the rod's buttons, and the sea plays
+  the line in the deck's frame as the room does ashore, while the ship lies at rest and in no fight, the cast's point
+  off the deck over the sea ([[Sailing]], "Its deck"). The catch is rolled for the sea it lands in: off the deck's fish,
+  the Moonscale Eel at night, the Storm Marlin where the sky's storm stands over the water, the Gilded Albacore only in
+  a school. A weapon there is carried or posted. A refused cast is told (code 26). The line is put away once the ship
+  gets under way or fights, or its angler walks a metre from where they cast. On the page the deck walk plays the line
+  as ashore (`deckFishing.ts`): E offers "Hold to cast" where the page judges the spot as the sea does, with the same
+  prompt, reel ring, toasts and sounds, and every deck line near is drawn, its float and line laid from its ship's deck
+  into the world, another's on their ship as it is drawn riding the swell. In first person the line runs from the rod
+  drawn in the hand, as ashore. A refused cast comes as a toast with its refusal's words. A step the sea lets go untaken
+  in a flood of steps hands its rod's buttons on to the next, so no press is lost.
 - **Schools at sea** are told to each player in the sea snapshot (`schools`), those within 3 km of their ship that
   stand in open water held by no home port; the page's rules find the same by the same law, and a test holds the
   page's `schoolsNear` to the schools the room told. Each is drawn as broken water, fish leaping and birds circling
-  and diving over it (`schoolLook.ts`), and the nearest is named in the notices: "A school rises to the north".
-- **On the wire.** Every line out or just ended crosses whole in each snapshot on land (`Angler`): its act's
+  and diving over it (`schoolLook.ts`), and the nearest is named in the notices: "A school rises to the north". The
+  notices are the sea's, said each frame on the deck or at the helm: gone below, into a derelict's hold or a dungeon,
+  no school is named.
+- **On the wire.** Every line out or just ended crosses whole in each snapshot to the players near it (`Angler`), on
+  land within 150 m and at sea off the decks of the ships each is sent: its act's
   numbers, where its angler stood, and once landed what came up, its size, a trophy, a record; and the rod's skin it
   was cast with, which its float is drawn in for everyone near.
 - **On the page.** E offers "Hold to cast" where the page's rules, on the ground they predict on, judge the look meets
@@ -107,7 +115,7 @@ did not say is Claude's ([[The Sea, Islands and Fishing as Claude Builds Them]])
   steps the inputs since again, as the body is predicted. The prompt says "Hold to cast" with the keycap's ring
   gathering as the rod draws back, nothing while the line flies and waits, "Strike" at the bite, and "Reel" with the
   ring filling as the fish tires. A fish landed comes as the obtained notice with its own picture, its size and a
-  record said; "It got away", "The line snapped" and "A sword from the water" as toasts.
+  record said; "It got away", "The hook slipped" and "A sword from the water" as toasts.
 - **In the world**, every line near is drawn: the float a small model of its own, built in code (`floatModule.ts`),
   white under a crimson cap with a quill (each of the rod's skins a float of its own, its body, cap and quill in the
   skin's own), its foot on the waterline, laid as a prop sunk as far as the water hides it;
@@ -120,11 +128,12 @@ did not say is Claude's ([[The Sea, Islands and Fishing as Claude Builds Them]])
   of the rod's states, the weapon put away, and others see the same ([[Sprite Forge]], "Fishing").
 - **The meter and the Compendium**: the reel meter round the crosshair ([[Interface]], "The reel meter") and the
   Compendium's Fish tab.
-- **Sounds**, on the game's own synthesiser through the world's volume: the cast's swish, the float's plop, a
-  nibble's tick, the bite's plunge, the reel's ratchet while Use reels, the line's creak once hard pressed, the snap,
+- **Sounds**, on the game's own synthesiser through the world's volume: the cast's swish, the float's plop, a nibble's
+  tick, the bite's plunge, the reel's ratchet while Use reels, the line's creak once hard pressed, the hook slipping,
   and the fish landed.
 - **Pictures.** Each fish is a model of its own in `tools/item-pictures/fish_models.py`, baked side-on on the
-  diagonal at 24 cells by `write.py --fish` into `client/src/combat/fishPictures.ts`.
+  diagonal at 24 cells by `write.py --fish` into `client/src/combat/shoreFishPictures.ts` and `seaFishPictures.ts`,
+  joined by `fishPictures.ts`.
 
 ## The Angler
 
@@ -158,5 +167,6 @@ and trades her wares for fish (`content/fishing/angler.json`).
 ## Limits
 
 - Fishing has no ranks: the catch zone is DFO's novice's 5 degrees for everyone.
-- The Test Ground's room takes a cast at its pond, but its page draws no pond and offers no cast.
-- Off the deck in first person, the line starts from the figure's rod tip, not the rod drawn in the hand.
+- The act's own dice cross the wire with it, so a page could foresee each dart's bearing: the price of predicting the
+  act on the page.
+- The Test Ground draws no water, so its room takes no cast there; the pond in its course is the rules tests' alone.

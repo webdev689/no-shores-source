@@ -37,6 +37,14 @@ test('the skin the room says is worn dresses the figure’s rod and the first pe
   assert.deepEqual(carriedWithRod(carried, outfit.rod), ['prop_rod_gilded', 'prop_flask']);
   assert.deepEqual(carriedWithRod(['prop_rod', 'prop_flask'], outfit.rod), ['prop_rod', 'prop_flask']);
   assert.deepEqual(carriedWithRod(carried, null), ['prop_rod', 'prop_flask']);
+  // Under a fish the rod bows: the worn skin's bowed layer beside its straight one, else the plain rod's.
+  const bowed = [...carried, 'prop_rod_bent', 'prop_rod_bent_gilded', 'prop_rod_bent_driftwood'];
+  assert.deepEqual(carriedWithRod(bowed, outfit.rod), ['prop_rod_gilded', 'prop_flask', 'prop_rod_bent_gilded']);
+  assert.deepEqual(carriedWithRod([...carried, 'prop_rod_bent'], 'moonscale'), [
+    'prop_rod_moonscale',
+    'prop_flask',
+    'prop_rod_bent',
+  ]);
   assert.equal(figureRodLayer('brass_bound'), 'prop_rod_brass_bound');
   // Another page's dress names a skin of the file's or none.
   const sent = { body: 'male', race: 'human', tone: 0.5, outfit: { ...outfit, rod: 'gilded' } };

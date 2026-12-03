@@ -146,6 +146,8 @@ export class SeaShips {
   private readonly shown: (hull: number) => number;
   private readonly rigs = new Map<string, { readonly hull: number; readonly rig: SailRig }>();
   private readonly swings = new Map<string, { heading: number; swing: number }>();
+  /** Where each ship was last drawn, by who it is: a deck's lines are laid on it as it rides. */
+  private readonly lastPlaces = new Map<string, ShipPlace>();
   /** The sea over each ship's stem as last drawn and the size it was drawn at, how long since its bow last slammed
    *  (seconds; negative before any) and its bow's spray now. */
   private readonly rides = new Map<string, { bowUnder: number; scale: number; sinceSlamS: number; spray: number }>();
@@ -213,7 +215,7 @@ export class SeaShips {
     const pose = poseOnSwell(water.swell, water.depthAt, lies, halfLength, (beamM / 2) * scale, time);
     const heel = turnHeel(swing, lies.underWay ? SHIP_SPEED : 0) * heelShare(hull);
     if (seconds > 0) this.ride(who, lies, pose, { halfLength, scale }, water, seconds, time);
-    return {
+    const placed = {
       x: lies.x,
       y: lies.y,
       z: pose.heave,
@@ -222,6 +224,13 @@ export class SeaShips {
       roll: pose.roll + heel,
       scale,
     };
+    this.lastPlaces.set(who, placed);
+    return placed;
+  }
+
+  /** Where another player's ship was last drawn, or none while it is not. */
+  drawnShipOf(player: number): ShipPlace | null {
+    return this.lastPlaces.get(`player-${player}`) ?? null;
   }
 
   /** Follows its bow over the swell: a slam when a crest rises past it, and the spray it throws. */
@@ -288,6 +297,7 @@ export class SeaShips {
     for (const who of this.rigs.keys()) if (!sailing.has(who)) this.rigs.delete(who);
     for (const who of this.swings.keys()) if (!sailing.has(who)) this.swings.delete(who);
     for (const who of this.rides.keys()) if (!sailing.has(who)) this.rides.delete(who);
+    for (const who of this.lastPlaces.keys()) if (!sailing.has(who)) this.lastPlaces.delete(who);
     const player = { who: 'own', lies: own.lies, hull: this.ownHull(), look: playerLook(this.ownSeen()) };
     return [riding(player, own.place), ...ships.map((ship) => riding(ship, null))];
   }
