@@ -10,6 +10,9 @@ owner has said "later" or "not now", the owner's words follow the question.
   ([[Explore Sets Out From Each Region's Hub Town, Its Wilderness Changing Each Week]]):
   - How are public events reworked? The owner: "Reworked. Defer for now".
   - How do enemies stand in the wilderness's blocks?
+  - What does a player find inside the forest's blocks (foes holding ground, chests and caches, materials to gather,
+    bounty targets)? The owner: "We will talk about this"
+    ([[Explore's Forest Is Contained Blocks, Each Leading to the Next, After Red Dead 2's Tall Trees]]).
   - A house a player buys in Underbough: what do they do with it, or which game's do you picture? The owner: "Defe4"
     (defer).
   - The faction quests and the unique mission types, to be revisited. The owner: "We revisit faction quests and thr
