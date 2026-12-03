@@ -24,6 +24,7 @@ them.
 | The ledges | Each step a running leap of 1.6 to 2.2 m, rising 0.3 m at most, or a drop of 2 to 3 m; a Chasm's stones 1.8 to 4 m across with gaps of 1.6 m; the lowest ledge 1 to 3 m over the floor | Every gap a run makes and a walk does not, every rise a jump mantles |
 | A fall | Over a space's block, inside its rim, a fall of 6 m or more kills, judged by the room (`fall_zones`) | The owner's "Dies like they do when they fall in overlook" |
 | Coming back | A checkpoint at each of a space's two landings, won once a living player stands there; checkpoints ranked by how far along the main way their ground lies, so none won before a space outranks its far landing | A missed leap costs the space, not the run |
+| A band standing again | Gives up every landing won farther along than its room's checkpoint, in a shared dungeon and at an Abyss wipe | No fallen player stands past a band that stands again before them |
 | Foes | Never cross a space: the navmesh keeps the floors on each side, joined to none across it | No foe leaps, so one that tried would fall |
 | What a space keeps out | No chest, band, seal, landmark, vault, prop or pot; a Chasm's floor is walked to by no way | Its floor is where a fall ends |
 | A dungeon's size | Three to five blocks, a patrol's and a sea island's alike, so each holds a space between its way in's block and its last | Every dungeon gains one, as the owner chose |
@@ -48,7 +49,10 @@ them.
 | Its fall | A pillar toward the room's middle, crushing its length and 1.4 m wide; a wall or a scaffold away from its wall, as far out as it is high; a chandelier straight down on its 3.2 m cell | Each falls the way it would, onto a floor the room can judge |
 | What it may crush | Its room's own cells, never a doorway's, the way in's or the portal's, no solid that does not smash, no other collapse's floor | No way is shut by one, and nothing that stands for good is crushed |
 | The crush | Every foe on its floor killed by the player who struck it, its spoils as any kill's; a Miniboss, a Boss or the end foe loses a quarter of its whole health; the wooden pieces, pots and barrels there smashed; no player harmed | The owner's "crushing the foes under them"; a great foe is hurt, not ended, by one blow of the room |
+| A crush's quarter | Exactly a quarter of a great foe's whole health, no status of its own or of its crusher's weighing it and no crit | One blow of the room hurts every great foe alike |
 | A chandelier struck | By a shot, a ball or a bolt, stopped at its ring; out of a swing's and an Art's reach | It hangs 3.2 m up, over every body's head |
+| A chandelier and an Art | No Art reaches one, by its kind, wherever it is cast from, a leap under its ring too | A shot, a ball or a bolt alone brings it down, as chosen |
+| An Art and what it breaks | Rubble, an alcove's wall and what comes down only along a clear line, as a swing's, from chest height over where the Art acts; a pot, a wooden piece and the hidden vault's walls need none | No Art breaks what stands behind rock |
 | Standing again | With the walls and the chests, waiting while a living body stands in its box or on its crushed floor | As the hidden vault's walls; none rises under a body |
 | The rubble | In each block, the corridor cell off the main way whose closing leaves every room reached but lengthens the walk to one the most, ties to the lowest cell; 2.4 m high; none on a landing, in a warren or beside a room | The owner's "blocked tunnels and rubble you break to open shortcuts": clearing it is the longest way saved |
 | The secret alcoves | One in a dungeon of up to three blocks, two in four or five; a cell carved off a room behind a cracked wall, lit by its own torch, its pots clustered in its back corner, no chest; off a cell a doorway is in already where one may be | The owner's "Cracked walls ... to open ... secrets"; pots pay as pots do; the room keeps every place a chest stands at |
@@ -57,7 +61,7 @@ them.
 | The falls drawn | A pillar topples over 0.8 s, bounces and lies in two or three drums; a chandelier drops in 0.45 s, its candles out, its band buckled; a wall or a scaffold tips, breaks up at the angle that keeps its blocks or timbers on its crushed floor, and they settle there | Diablo III's timing: a quick fall that reads, then debris that stays |
 | The rubble drawn | A heap of stone in five courses, the style's rock in the caverns and the mines, dressed blocks elsewhere, an ember-lit crack across it; cleared, a low spill toward the corridor's open ends alone | It reads as a blocked tunnel, and the crack as something to break |
 | Splinters | As many planks as a piece's size holds (9 for a crate, 24 at most) and a low heap in its footprint, turned by a hash of where it stood | Two alike never lie alike, and a large piece leaves more |
-| Dust and a shake | Each fall's dust as it lands (a scaffold's timber dust); a small shake of the view (0.35 over 0.3 s) for an eye within 12 m on its storey | Felt near, not far; never on another storey |
+| Dust and a shake | Each fall's dust as it lands (a scaffold's timber dust); a small shake of the view (0.35 over 0.3 s) for a player whose feet stand within 12 m on its storey | Felt near, not far; never on another storey |
 | Its sound | The rock tumble, as a wall's breaking | A sound the game already plays |
 
 ## The spaces' structures and sights

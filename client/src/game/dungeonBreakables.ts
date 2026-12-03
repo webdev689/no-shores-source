@@ -398,7 +398,11 @@ export function breakablesMesh(
   return mesh.model();
 }
 
-/** What a set of breakables drawn now is keyed by, so the mesh is built again only as one stands, breaks or falls. */
+/** Whether a breakable moves now: falling, neither standing nor lying where it fell. */
+export const breakableMoving = ({ fallen }: BreakableShown): boolean => fallen !== null && fallen < 1;
+
+/** What the breakables at rest are keyed by: each standing, moving or lying, so their mesh is built again only as one
+ *  stands again or starts or ends moving; what moves is built apart, each frame. */
 export function breakablesKey(shown: readonly BreakableShown[]): string {
-  return shown.map(({ fallen }) => (fallen === null ? 's' : fallen.toFixed(3))).join(',');
+  return shown.map((each) => (each.fallen === null ? 's' : breakableMoving(each) ? 'm' : 'l')).join('');
 }

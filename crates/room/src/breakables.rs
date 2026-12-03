@@ -10,7 +10,8 @@ use crate::drops::Dropped;
 use crate::judging::EventKind;
 use crate::{Floor, Room};
 use combat::fighter::{Attack, FighterId};
-use combat::sight::{bearing, off};
+use combat::sight::{bearing, clear_line, off};
+use combat::tuning::CHEST;
 use combat::{Fighter, strike};
 use gear::finds::Smashed;
 use movement::{Block, Near, TUNING};
@@ -178,6 +179,14 @@ fn nearest_foot(at: [f64; 3], [min_x, min_y, max_x, max_y, bottom, _]: [f64; 6])
     [at[0].clamp(min_x, max_x), at[1].clamp(min_y, max_y), bottom]
 }
 
+/// Where a blow from a body at `body` aims at a box: its foot's point nearest across, SHORT_M short of that face.
+fn aimed_at(body: [f64; 3], at: [f64; 6]) -> [f64; 3] {
+    let foot = nearest_foot(body, at);
+    let across = libm::hypot(foot[0] - body[0], foot[1] - body[1]);
+    let short = (across - SHORT_M).max(0.0) / across.max(1e-9);
+    [body[0] + (foot[0] - body[0]) * short, body[1] + (foot[1] - body[1]) * short, foot[2]]
+}
+
 impl Room {
     /// A player's swing: breaks each standing breakable its stroke reaches as it would reach a fighter standing at the
     /// box's foot nearest the striker, its line clear to just short of that face.
@@ -188,13 +197,7 @@ impl Room {
         let body = [fighter.body.x, fighter.body.y, fighter.body.z];
         let reached: Vec<usize> = self
             .standing_breakables()
-            .filter(|&(_, each)| {
-                let foot = nearest_foot(body, each.at);
-                let across = libm::hypot(foot[0] - body[0], foot[1] - body[1]);
-                let short = (across - SHORT_M).max(0.0) / across.max(1e-9);
-                let aimed = [body[0] + (foot[0] - body[0]) * short, body[1] + (foot[1] - body[1]) * short, foot[2]];
-                strike::reaches(fighter, attack, aimed, &self.blocks, &self.floor)
-            })
+            .filter(|&(_, each)| strike::reaches(fighter, attack, aimed_at(body, each.at), &self.blocks, &self.floor))
             .map(|(number, _)| number)
             .collect();
         for &number in &reached {
@@ -223,7 +226,9 @@ impl Room {
     }
 
     /// A player's Art over an area: breaks each standing breakable within `radius` of `at` across and `height` up or
-    /// down, and within `half` radians of `aim` where a cone is given.
+    /// down, and within `half` radians of `aim` where a cone is given. A pot, a wooden piece or a hidden vault's wall
+    /// breaks wherever it lies; an alcove's wall, rubble or what comes down only where a line runs clear to it from a
+    /// chest's height over `at`, as a swing's does, so none comes down through rock; a chandelier never.
     pub(crate) fn break_near(
         &mut self,
         caster: FighterId,
@@ -234,13 +239,17 @@ impl Room {
         if !self.players.contains_key(&caster) {
             return;
         }
+        let hidden = self.finds.breakables.hidden;
+        let chest = |point: [f64; 3]| [point[0], point[1], point[2] + CHEST];
         let inside = |each: &Breakable| {
             let [across, up] = off_box(at, each.at);
             let foot = nearest_foot(at, each.at);
             let ahead = cone.is_none_or(|(aim, half)| {
                 across < 1e-6 || off(aim, bearing([at[0], at[1]], [foot[0], foot[1]])) <= half
             });
-            across <= radius && up <= height && ahead
+            let anywhere = each.kind.smashes() || (each.kind == Kind::Wall && each.behind == hidden);
+            let seen = || anywhere || clear_line(&self.blocks, &self.floor, chest(at), chest(aimed_at(at, each.at)));
+            each.kind != Kind::Chandelier && across <= radius && up <= height && ahead && seen()
         };
         let reached: Vec<usize> =
             self.standing_breakables().filter(|(_, each)| inside(each)).map(|(number, _)| number).collect();

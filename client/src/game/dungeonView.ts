@@ -17,7 +17,7 @@ import { dungeonBook, type SmallBook } from './dungeonBook.ts';
 import { propPlans } from './dungeonCells.ts';
 import { CLUSTER_COUNT, LightClusters, MOST_LISTED } from './dungeonClusters.ts';
 import { type Cache, chestMesh, chestsMesh, foundChest } from './dungeonChest.ts';
-import { BREAKABLE, type BreakableShown, breakablesKey, breakablesMesh } from './dungeonBreakables.ts';
+import { BREAKABLE, type BreakableShown, breakableMoving, breakablesKey, breakablesMesh } from './dungeonBreakables.ts';
 import { fallingPillars } from './dungeonCollapses.ts';
 import type { ChestDrawn } from './finds.ts';
 import { type DungeonLayout, SIDE_STEPS, STOREY_M, storeysOf, storeyUnder, type StyleKey } from './dungeonLayout.ts';
@@ -110,9 +110,10 @@ type Drawn = {
   /** The chests the dungeon stands for the player to find, and what they were last built from. */
   finds: Buffers | null;
   findsShown: string;
-  /** What a hit breaks, standing, falling or broken, and what it was last built from. */
+  /** What a hit breaks standing or lying, and what it was last built from; and what of it moves now. */
   breaks: Buffers | null;
   breaksShown: string;
+  moving: Buffers | null;
   /** The still water over the Ascents' floors whose seals hold, and which those are, as last built. */
   water: Buffers | null;
   drowned: string;
@@ -183,22 +184,27 @@ export class DungeonView {
     if (drawn.carried) drawn.carried.at.splice(0, 3, feet[0], feet[1], feet[2] + HAND_M);
   }
 
-  /** Lays a model into a vertex and an index buffer, each vertex wearing its picture's layer. */
-  private buffersOf(model: ForgedModel, book: SmallBook): Buffers {
+  /** Lays a model into a vertex and an index buffer, each vertex wearing its picture's layer: written over `into`'s
+   *  own where each is big enough, else into one made anew, `into`'s let go. */
+  private buffersOf(model: ForgedModel, book: SmallBook, into: Buffers | null = null): Buffers {
     const { device } = this.gpu;
     const packed = modelBuffers([model], (archive, record) => book.layerOf(archive, record));
-    const made = (bytes: ArrayBuffer, usage: number) => {
-      const buffer = device.createBuffer({
-        size: Math.max(16, bytes.byteLength),
-        usage: usage | CITY_BUFFER_USAGE.copyDestination,
-      });
+    const made = (bytes: ArrayBuffer, usage: number, kept: GPUBuffer | undefined) => {
+      const buffer =
+        kept && kept.size >= bytes.byteLength
+          ? kept
+          : device.createBuffer({
+              size: Math.max(16, bytes.byteLength),
+              usage: usage | CITY_BUFFER_USAGE.copyDestination,
+            });
+      if (buffer !== kept) kept?.destroy();
       device.queue.writeBuffer(buffer, 0, bytes);
       return buffer;
     };
     const indices = packed.indices.buffer as ArrayBuffer;
     return {
-      vertices: made(packed.vertices, CITY_BUFFER_USAGE.vertex),
-      indices: made(indices, CITY_BUFFER_USAGE.index),
+      vertices: made(packed.vertices, CITY_BUFFER_USAGE.vertex, into?.vertices),
+      indices: made(indices, CITY_BUFFER_USAGE.index, into?.indices),
       count: packed.indices.length,
     };
   }
@@ -358,6 +364,7 @@ export class DungeonView {
       findsShown: '',
       breaks: null,
       breaksShown: '',
+      moving: null,
       water: null,
       drowned: '',
       nearest: null,
@@ -426,10 +433,17 @@ export class DungeonView {
     drawn.finds = shown.length > 0 ? this.buffersOf(chestsMesh(shown, drawn.wood), drawn.book) : null;
   }
 
-  /** What a hit breaks as drawn now (dungeonBreakables.ts), built again only as one stands, breaks or falls. */
+  /** What a hit breaks as drawn now (dungeonBreakables.ts): what is at rest built again only as one stands again or
+   *  starts or ends moving, and what moves built each frame into buffers of its own, written over while they hold
+   *  it. */
   setBreakables(shown: readonly BreakableShown[]): void {
     const drawn = this.drawn;
     if (!drawn) return;
+    const meshOf = (pieces: readonly BreakableShown[]) =>
+      breakablesMesh(drawn.layout, pieces, drawn.props, drawn.wood, drawn.cc0);
+    const moving = shown.filter(breakableMoving);
+    if (moving.length > 0) drawn.moving = this.buffersOf(meshOf(moving), drawn.book, drawn.moving);
+    else if (drawn.moving) drawn.moving.count = 0;
     const key = breakablesKey(shown);
     if (key === drawn.breaksShown) return;
     drawn.breaksShown = key;
@@ -446,10 +460,8 @@ export class DungeonView {
       this.lightFlames([...drawn.burning, ...drawn.pieceLights], drawn.dressed);
     }
     for (const buffer of [drawn.breaks?.vertices, drawn.breaks?.indices]) buffer?.destroy();
-    drawn.breaks =
-      shown.length > 0
-        ? this.buffersOf(breakablesMesh(drawn.layout, shown, drawn.props, drawn.wood, drawn.cc0), drawn.book)
-        : null;
+    const resting = shown.filter((each) => !breakableMoving(each));
+    drawn.breaks = resting.length > 0 ? this.buffersOf(meshOf(resting), drawn.book) : null;
   }
 
   /** An Elite Dungeon's encounters as the room last said: its drowned floors' water built again only as a seal over
@@ -541,7 +553,8 @@ export class DungeonView {
   /** Draws the floor, the cache's chest, the chests to find, what a hit breaks, the drowned floors' water, a
    *  passage's pieces and the relics with the pipeline set. */
   private drawMeshes(pass: GPURenderPassEncoder, drawn: Drawn): void {
-    const meshes = [drawn.floor, drawn.chest, drawn.finds, drawn.breaks, drawn.water, drawn.pieces, drawn.relics];
+    const { floor, chest, finds, breaks, moving, water, pieces, relics } = drawn;
+    const meshes = [floor, chest, finds, breaks, moving, water, pieces, relics];
     for (const buffers of meshes) {
       if (!buffers) continue;
       pass.setVertexBuffer(0, buffers.vertices);
@@ -572,6 +585,8 @@ export class DungeonView {
       drawn.finds?.indices,
       drawn.breaks?.vertices,
       drawn.breaks?.indices,
+      drawn.moving?.vertices,
+      drawn.moving?.indices,
       drawn.water?.vertices,
       drawn.water?.indices,
       drawn.pieces?.vertices,

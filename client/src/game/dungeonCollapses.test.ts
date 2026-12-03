@@ -3,7 +3,20 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { startRoomDoor } from '../../../server/roomDoor.ts';
 import { meshBuilder } from '../models/model.ts';
-import { BREAK_CUES, BREAKABLE, BreaksSeen, CRUMBLE_S, smashedProp } from './dungeonBreakables.ts';
+import { modelBuffers } from '../city/cityModels.ts';
+import { countingGpu } from '../gpuForTests.ts';
+import type { PropTable } from '../models/tables.ts';
+import {
+  BREAK_CUES,
+  BREAKABLE,
+  breakableMoving,
+  breakablesKey,
+  breakablesMesh,
+  BreaksSeen,
+  CRUMBLE_S,
+  smashedProp,
+} from './dungeonBreakables.ts';
+import { DungeonView } from './dungeonView.ts';
 import { comingMesh, dustOf, fallingPillars, landsAfter, ringLight, RUBBLE, tremorAt } from './dungeonCollapses.ts';
 import { rubbleMesh } from './dungeonRubble.ts';
 import { planeKits } from './dungeonDressing.ts';
@@ -317,4 +330,73 @@ test('a collapse laid is read whole as the layout gives it', () => {
   const { collapse } = COLLAPSES[0]!;
   const keys: (keyof CollapseLaid)[] = ['kind', 'room', 'box', 'fall', 'crushed', 'pillar'];
   assert.deepEqual(Object.keys(collapse).sort(), [...keys].sort());
+});
+
+/** The breakables as seen at `seconds` after the one at `index` broke, a second in. */
+function fallingAt(seen: BreaksSeen, layout: DungeonLayout, index: number, seconds: number) {
+  const laid = layout.breakables ?? [];
+  const bits = Array.from({ length: Math.ceil(laid.length / 8) }, () => 0);
+  bits[index >> 3]! |= 1 << (index & 7);
+  return seen.frame(laid, bits, 1 + seconds).shown;
+}
+
+test('while one comes down only it is built again, and what rests drawn with it is the whole as it was', () => {
+  let moments = 0;
+  for (const { layout, index } of COLLAPSES.filter((_each, nth) => nth % 9 === 0)) {
+    const seen = new BreaksSeen();
+    seen.frame(layout.breakables ?? [], [], 0);
+    const resting = breakablesKey(fallingAt(seen, layout, index, 0));
+    for (const seconds of [0.1, 0.4, 0.8, 1.2]) {
+      const shown = fallingAt(seen, layout, index, seconds);
+      const moving = shown.filter(breakableMoving);
+      assert.deepEqual(
+        moving.map((each) => each.index),
+        [index],
+        'only what falls moves',
+      );
+      assert.equal(breakablesKey(shown), resting, 'what rests is not built again while it falls');
+      const spots = (pieces: typeof shown) => points(breakablesMesh(layout, pieces)).map((point) => point.join());
+      const rest = shown.filter((each) => !breakableMoving(each));
+      assert.deepEqual([...spots(rest), ...spots(moving)].sort(), spots(shown).sort(), 'drawn as the whole was');
+      moments += 1;
+    }
+  }
+  assert.ok(moments > 40, `${moments} moments`);
+});
+
+test('each frame of a fall writes only what moves, over the buffers it already has while they hold it', () => {
+  // A painter's worker that never answers, as the page's would not yet have.
+  Object.assign(globalThis, {
+    Worker: class {
+      addEventListener(): void {}
+      postMessage(): void {}
+      terminate(): void {}
+    },
+  });
+  const { layout, index } = COLLAPSES.find(({ collapse }) => collapse.kind === BREAKABLE.pillar)!;
+  const { gpu } = countingGpu();
+  const device = gpu.device as unknown as {
+    createBuffer: (asked: { size: number }) => unknown;
+    queue: { writeBuffer: (buffer: unknown, offset: number, bytes: ArrayBufferLike) => void };
+  };
+  const [made, written]: number[][] = [[], []];
+  const create = device.createBuffer;
+  device.createBuffer = (asked) => (made.push(asked.size), create(asked));
+  device.queue.writeBuffer = (_buffer, _offset, bytes) => void written.push(bytes.byteLength);
+  const view = new DungeonView(gpu);
+  view.set(layout, { climate: 'temperate', season: 'summer' }, [56, 2], {} as PropTable);
+  const seen = new BreaksSeen();
+  view.setBreakables(seen.frame(layout.breakables ?? [], [], 0).shown);
+  view.setBreakables(fallingAt(seen, layout, index, 0));
+  let largest = 0;
+  for (const seconds of [0.1, 0.4, 0.8, 1.2]) {
+    [made.length, written.length] = [0, 0];
+    const shown = fallingAt(seen, layout, index, seconds);
+    view.setBreakables(shown);
+    const packed = modelBuffers([breakablesMesh(layout, shown.filter(breakableMoving))], () => 0);
+    const sizes = [packed.vertices.byteLength, packed.indices.buffer.byteLength];
+    assert.deepEqual(written, sizes, `only what moves is written at ${seconds} s`);
+    if (Math.max(...sizes) <= largest) assert.deepEqual(made, [], `no buffer made at ${seconds} s`);
+    largest = Math.max(largest, ...sizes);
+  }
 });

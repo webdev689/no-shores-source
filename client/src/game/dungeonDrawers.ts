@@ -218,8 +218,8 @@ export class DungeonDrawers {
     BREAK_DUST.shown = dungeon ? dustOf(dungeon, breaks.shown) : breaks.shown;
     if (dungeon) {
       standWallBlocks(dungeon, foot.held.broken);
-      // What comes down shakes the ground under anyone near as it lands.
-      const tremor = tremorAt(dungeon, breaks.shown, shown.shot.eye);
+      // What comes down shakes the ground under the player's feet as it lands near them, wherever the camera hangs.
+      const tremor = carried ? tremorAt(dungeon, breaks.shown, carried.feet) : 0;
       if (tremor > 0) foot.tremor(tremor);
     }
     playCues(worldOutput(), breaks.broke, shown.shot.eye, [0, 0]);

@@ -5,7 +5,7 @@
 //! stand at the won checkpoint farthest along, or before any at the way in. In a run's room, kept to one company, a
 //! band holds the ground its fall won, standing no more while anyone is in it, so no company fights back through rooms
 //! it cleared; a shared room's bands, and an empty run's, stand again after their wait, and an Abyss wipe stands every
-//! one (`abyss.rs`).
+//! one (`abyss.rs`). A band standing again gives up every landing won past it.
 
 use crate::{EventKind, Room};
 use combat::sight::{apart, bearing};
@@ -171,6 +171,18 @@ impl Room {
                 self.respawning.landed.insert(cell);
             }
         }
+    }
+
+    /// A post's band standing again: every landing won farther along than the post's checkpoint is given up, as its
+    /// checkpoint is, so no one stands again past a band that stands again (a wipe stands every band).
+    pub(crate) fn give_up_landings(&mut self, post: usize) {
+        let checkpoints = &self.respawning.checkpoints;
+        let Some(along) = checkpoints.iter().find(|found| found.won == Won::Post(post)).map(|found| found.along) else {
+            return;
+        };
+        let past =
+            |cell: &usize| checkpoints.iter().any(|found| found.won == Won::Landing(*cell) && found.along > along);
+        self.respawning.landed.retain(|cell| !past(cell));
     }
 
     /// The checkpoint the fallen stand at now, by its number among the room's: the won one farthest along, the later

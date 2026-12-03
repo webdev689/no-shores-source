@@ -138,6 +138,7 @@ pub fn dungeon_json(text: &[u8]) -> String {
             return if found.name_only { json!({ "name": found.name }) } else { Value::Null }.to_string();
         };
         let mut layout = layout_json(&laid, &found.name);
+        layout["breakables"] = breakables_json(&laid, &[]);
         layout["throat"] = json!({ "place": place });
         return layout.to_string();
     }

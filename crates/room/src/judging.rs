@@ -256,8 +256,10 @@ impl Room {
         if let Some(found) = self.players.get_mut(&defender).filter(|_| harms) {
             found.struck_at = Some(self.clock);
         }
-        let crit = harms && crits(blow, self.fighter(blow.striker), &before);
-        let verdict = self.weighed(blow, &before, verdict, scripted);
+        // A collapse's crush takes what it takes whatever either side carries: no status weighs it, none crits it.
+        let weighed = how != How::Crush;
+        let crit = harms && weighed && crits(blow, self.fighter(blow.striker), &before);
+        let verdict = if weighed { self.weighed(blow, &before, verdict, scripted) } else { verdict };
         let (verdict, shielded) = self.shielded(defender, blow, verdict);
         let held = self.held_up(defender, suffer(&before, blow, &verdict));
         let court = self.warded(defender, held);

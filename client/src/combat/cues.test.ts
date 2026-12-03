@@ -3,7 +3,10 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { type FightEvent, readFromRoom } from '../network/messages.ts';
 import type { Action, FighterView } from '../rules/fighters.ts';
-import { EVENT, edgeArrow, feltNow, parryCue, threatens, wordOf } from './cues.ts';
+import { kicksOf } from './cameraKick.ts';
+import { EVENT, HOW, edgeArrow, feltNow, notABlow, parryCue, threatens, wordOf } from './cues.ts';
+import { Flashes } from './flashes.ts';
+import { HitStops } from './hitStop.ts';
 
 const PLAYER = 1;
 const FOE = 40;
@@ -145,6 +148,21 @@ test("an Elite Dungeon's moments are numbered as the room numbers them on the wi
     kinds,
     told.map((name) => EVENT[name]),
   );
+});
+
+test("a collapse's crush is no blow of its crusher's: it holds no one, kicks no view and surges no weapon", () => {
+  // The room tells a crush as How::Crush (crates/room/src/judging.rs).
+  const crush = event(EVENT.hit, PLAYER, FOE, 12, 300);
+  assert.equal(HOW.crush, 12);
+  assert.equal(notABlow(crush), true);
+  const stops = new HitStops();
+  stops.struck([crush]);
+  stops.update(0.05);
+  assert.equal(stops.lagOf(PLAYER) + stops.lagOf(FOE), 0, 'no hit-stop');
+  assert.deepEqual(kicksOf([crush], PLAYER), kicksOf([], PLAYER), 'no kick of the view');
+  const flashes = new Flashes();
+  flashes.update([crush], 0.016, { player: PLAYER, look: 1 });
+  assert.equal(flashes.ownOf(null).contact, null, "no weapon's flash");
 });
 
 test("a hit is felt once: the player's own foreseen as it landed, and the room's word on it not again", () => {

@@ -194,8 +194,9 @@ impl Room {
         }
     }
 
-    /// The Worm's Throat behind the Warrens' wall, opened at Unix `minute`: its way laid, nothing yet standing, its
-    /// foes at the week's Elite level, gated as the week's Elite Dungeon is; none for any other place.
+    /// The Worm's Throat behind the Warrens' wall, opened at Unix `minute`: its way laid, what a hit breaks known as
+    /// in every dungeon, nothing yet standing, its foes at the week's Elite level, gated as the week's Elite Dungeon
+    /// is; none for any other place.
     #[must_use]
     pub fn throat_run(place: &str, minute: u64) -> Option<Self> {
         if place != WARRENS {
@@ -206,6 +207,9 @@ impl Room {
         let level = Weekly::Elite.foes_at();
         let run = crate::run::Run { foes_at: Some(level), place: Some(place.to_owned()), ..crate::run::Run::default() };
         let mut room = Self::dungeon_ground(&format!("{place}--worms-throat"), &laid, Vec::new(), &[], Some(run))?;
+        if let crate::Floor::Dungeon(ground) = &room.floor {
+            room.finds.breakables = crate::dungeon_ground::breakables::Breakables::of_dungeon(&laid, ground);
+        }
         room.set_island(island.continent);
         room.place = Some(gear::gate::Place::Week(Weekly::Elite));
         let way: Vec<[f64; 3]> = laid.main_way.iter().map(|&cell| laid.standing_point(cell)).collect();
