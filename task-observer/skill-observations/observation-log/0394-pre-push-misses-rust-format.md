@@ -9,7 +9,7 @@ target_file: ["tools/claude-toolkit/git-hooks/pre-push", "bible/03-Code/Toolkit.
 siblings_checked: "checked: pre-push runs cargo xtask repo, npm run -s schema when stale, npm run -s types and eslint on changed files; no Rust format step"
 area: "pre-push"
 date: 2026-11-29
-session_context: "Boarding deck goals (#295): the first push passed pre-push and every Rust test in CI, but check (rest) failed on format (Rust) for deck_goals.rs, crews.rs and deck_goals_tests.rs."
+session_context: "Boarding deck goals (#295): the first push passed pre-push and every Rust test in CI, but check (rest) failed on format (Rust) for deck_goals.rs, crews.rs and deck_goals_tests.rs.; also PR #369 (2026-12-03): cargo fmt -p wilds formatted the new crate but not the lines added to room-wasm/src/lib.rs and xtask/src/checks/crates.rs; two pushes passed the hook and CI check (rest) failed on format (Rust)"
 parked_until:
 resolved:
 resolution:
@@ -20,3 +20,9 @@ commands_verified: "cargo fmt --all --check after the fix: clean; CI check (rest
 
 A session also type-checked with `npx tsc --noEmit -p .`, which skips the test files' tsconfig; `npm run -s types`
 (as Toolkit says) caught an assertion-narrowed test type the other missed. The pre-push hook already runs it.
+
+## Another instance (2026-12-03, PR #369)
+
+Formatting the one crate being written (`cargo fmt -p wilds`) left a `mod` line and a crate rule added in two other
+crates unformatted. The hook passed both pushes; CI's `check (rest)` failed on `format (Rust)`. A second occurrence:
+the proposal should be the barrier (`cargo fmt --all --check` in the hook's quick checks), not a reminder.

@@ -260,3 +260,5 @@
 2026-12-01 20:36 [no-shores-source] session-start scan: files=158 parsed=149 principles=0
 2026-12-03 00:01 [no-shores-source] session-start scan: files=179 parsed=170 principles=0
 2026-12-03 01:12 [no-shores-source] session-start scan: files=179 parsed=170 principles=0
+2026-12-03 13:32 [no-shores-source] session-start scan: files=203 parsed=194 principles=0
+2026-12-03T14:16:22Z checkpoint after tasks 1-3: logged stacked-pr-base-moved-with-owner-decision
