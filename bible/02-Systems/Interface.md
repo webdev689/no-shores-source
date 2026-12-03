@@ -1073,8 +1073,8 @@ Over an island docked at or gone ashore on, no node is marked on the map; the is
 ([[World Map]], "Regions") they are the places of the region the ship lies off, the one whose centre is nearest it:
 those its nodes list, any place no region lists, and the region's three dungeons of the day; the port and the Playlist
 only where that region holds the living port; and first of all, while the story's task leads to a mission (its way
-down, its guards, its fights and its boss, [[Quests]]), that mission's tile in the region holding its patrol zone; in
-Overlook's region alone, last, an Outposts tile over the region's outpost sites
+down, its guards, its fights and its boss, [[Quests]]), that mission's tile in the region holding the land it is laid
+on, else its patrol zone; in Overlook's region alone, last, an Outposts tile over the region's outpost sites
 ([[The Outposts Tile Comes Back for Overlook, Bearing a Banner Over a Palisade]]). The world boss has no tile until it
 is integrated. They are rectangles of one size in a grid with 16 px between them, across the view under the place's name
 (104 px down, 24 in from each side), centred: each 280 to 340 px wide (narrower only on a view too narrow for one of

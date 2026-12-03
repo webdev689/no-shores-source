@@ -449,6 +449,20 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   mouth's place, each block's storeys, look and square on the grid of blocks (`squares`, `blockCells` a side), and each
   fight's place, room (number, name, storey), block and foes, the boss's marked, for the dig's dressing to hang on
   (below, "A story mission's dig").
+- **A story mission's run on land** (`land_mission.rs`; [[Mission 2 as Claude Builds It]], "The way there"): a
+  mission whose file names a `land` node is laid on that node's own ground as the bake lays it, never under it, from
+  its mouth's door: its fights at the node's places of their names, a mesh baked round each as the run opens, and its
+  run's places those places. A fight's foes stand round its middle facing out, on rings 5, 8, 11 and 14 m out, 12
+  spots a ring, each on the mesh and 1.5 m clear of the next; its later stages 20 m on toward the next place; its
+  checkpoint back toward the last, 26 m at most and within its place's reach (the first's toward the spawn); its boss
+  alone at his middle, facing the way in. A fight stands only once those before it in the way's order are cleared and
+  a player here walks the quest whose task clears it to that task or past it, or none here walks that quest
+  (`story_reached`), so a fight a step of the story waits on, as the Tithe porter's walk, stands only once that step is
+  done. The clears, the catching up and the boss's growth with the company are the run's below the ground's. Foes a
+  step's alarm stands in the run keep their own post, so a fight standing after them keeps its own. A boss who
+  `escapes` is never killed: the blow that would kill him leaves him 1% of his health, his kill is paid once as he
+  runs, and the room leaves him be as he runs at 5 m/s for the ship at the node's first mooring, the quay's edge by
+  her within 30 m of her middle; aboard, or 8 s on wherever he stands, he is gone and his fight is cleared.
 - **Saltfang's hollow wall** (`saltfang.rs`; its quest in [[Quests]], "Atheric quests"). The Saltworm Warrens' run at
   Elite, and no other run or tier, stands
   a wall a worm bored hollow on a wall face its layout already has: `Dungeon::hollow_wall` draws it on the lane

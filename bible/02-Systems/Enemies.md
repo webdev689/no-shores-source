@@ -161,6 +161,7 @@ out among them ([[Foes]]).
 | 52 | Giant Spider (Wildlife) | Skirmisher | | | Minor, Major |
 | 53 | Giant Scorpion (Wildlife) | Brute | | | Minor, Major |
 | 54 | The Old Saltworm (the Worm's Throat's den) | Brute: lunge, sweep | | | Miniboss |
+| 55 | Portreeve Calder (the second story mission's Boss) | Captain | `sword_steel` | | Boss |
 
 Types 21 to 38 are the Elite Dungeons' Bosses, one each ([[Activities]]): each a Grey Tithe land Captain, the faction
 of the dungeon garrison it ends, at Boss rank, fighting in Corvane's three phases under a name of its own over its
@@ -187,6 +188,14 @@ after 15 seconds of fighting, idle between its blows, it goes under, 6 m below i
 every reach; 3 seconds on it rises 2 m from the living player nearest it and fights on. It is drawn from its own forge
 pictures ([[Sprite Forge]], [[Lattice]]), its moves played as a Lattice foe's are; where they are missing, as a plain
 bare figure in the salt's dun and grey.
+
+Type 55 is Portreeve Calder, the Grey Tithe officer over Tollhaven at the end of the second story mission's run, alone
+on the Long Quay ([[Dungeons]], "A story mission's run on land"). He duels in three phases of his own and calls no
+one: sweeps and lunges; from two thirds quicker, the charge added, in chains of two; from one third quicker still and
+harder, the leap and the ring added. He grows with the company as Bailiff Hask does, and is never killed: beaten, he
+runs for his ship and is gone. He is dressed for the quay, iron at the shoulders over leather, a long grey shirt and
+tunic and a short grey cloak, bareheaded and bearded, never as Hask or the High Assessor, and his fight plays the
+Wrath ([[Mission 2 as Claude Builds It]]).
 
 The Lattice's hands are those of the forge's weapons of the same reach: the [[Lattice]]'s own blades, emitter, maul and
 anchor are drawn and dressed over them. A foe may stand under a name of its own in place of its type's, sent with it: a

@@ -450,7 +450,7 @@ export function islandPanelOf(
       });
     return entries.length ? [{ title, entries }] : [];
   });
-  // The story's mission under way stands first, in the region holding its patrol zone.
+  // The story's mission under way stands first, in the region of its land, else of its patrol zone.
   const mission = missionUnderWay(facts.story);
   const zone = mission && landmass.nodes.find((node) => node.id === mission.node);
   if (mission && zone && (!region || regionHolds(regions, region, mission.land ?? zone.id)))
