@@ -6,6 +6,19 @@ type: index
 Decisions waiting on the owner. None is in force until the owner decides it and it moves to [[Decisions]]. Where the
 owner has said "later" or "not now", the owner's words follow the question.
 
+- **The first region's three zones**, being talked through with the owner
+  ([[The First Region Becomes Three Themed Zones, Linked by Linear Ways]]):
+  - Is each zone ground the player knows from the Saltgrass Downs now, its places shared out among the three, or new
+    ground?
+  - What is each zone's name and theme?
+  - What should walking a pathway between two zones look like, or which game's do you picture?
+  - Each zone has one main dungeon. What becomes of the Downs' other dungeons? It has six now.
+  - With public events off the map, how does a player learn that one has begun?
+  - How often should a public event happen?
+  - Which zone gets the Fissure, which the Grey Tithe raid, and what is the third zone's event?
+  - Which marks should the map still show?
+  - What becomes of the Downs' three linear stretches (the Chalk Adit, the Beacon Stair and the Tithe Barns) and the
+    Breach's Sunken Gate?
 - **Half and full sail in a sea fight**
   ([[The Helm Rows, Stops and Sets Half or Full Sail, and Sails Run Twice as Fast in Sea Fights]]):
   - A Boss or a Miniboss now runs down a Sloop that flees under full sail. Should a fleeing Sloop still get clear of

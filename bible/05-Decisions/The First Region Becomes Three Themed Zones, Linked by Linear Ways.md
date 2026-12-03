@@ -1,0 +1,52 @@
+---
+type: decision
+date: 2026-12-03
+status: in force
+---
+# The First Region Becomes Three Themed Zones, Linked by Linear Ways
+
+> "So I think I want to stick with the region we have everything in instead of expanding to new zones. They can of
+> course remain, but I really want to focus on our first region.
+>
+> For patrols, I like what we have but what I want to do different
+>
+> 1. Revamp the layout. 3 main zones with their own name and their own theme. Linking all 3 are linear traversal
+> pathways.
+>
+> - Each zone recieves its own landing area, free of nearby enemies.
+>
+> - Thoughtful placement of enemy groups in each zone. Static placement with how they currently respawn.
+>
+> - The linear pathways can have scattered enemy patrols but not large groups
+>
+> - Each zone has 1 main dungeon. Each dungeon recieves a unique exterior design in each zone
+>
+> - Public Events are no longer shown on the map and instead happen randomly between the 3 zones with set placement.
+> Each zone having its own unique public event
+>
+> I'd like to discuss this design more in depth along with us keeping a proper document"
+
+Before it, of the patrol zone as it stood: "Its a great idea but theres so many icons, too many groups of enemies,
+etc", and "I think we take it from the start and redesign it to be much more palatable". Asked, if a player could do
+only one thing there, whether it should be finding dungeons, fighting in the open, public events or story quests: "All
+4 remain".
+
+## What it settles
+
+- **The work stays on the first region**, the one everything stands in now
+  ([[Saltmere Keeps Only the Saltgrass Downs, and Everything Folds Into It]]). Other zones remain; none grows while it
+  is worked on.
+- **The patrol zone's layout is redone; what it has stays.** Its dungeons, its fights in the open, its public events
+  and its story quests all remain.
+- **Three main zones**, each with its own name and its own theme.
+- **Linear traversal pathways** link all three.
+- **Each zone has its own landing area**, with no enemies near it.
+- **Each zone's enemy groups are placed with thought**, each in a set place, standing again as they do now.
+- **The pathways may have scattered enemy patrols**, never large groups.
+- **Each zone has one main dungeon**, its outside designed for that zone alone.
+- **Public events are no longer shown on the map.** They happen at random among the three zones, each at a set place,
+  and each zone has a public event of its own.
+
+It replaces, in part, [[Public Events Run on a Clock, After Destiny 1]] (the clock) and
+[[Walk-in Windows Are Seen Through and Larger, Public Events Show on the Map, and So Does Every Player]] (the event on
+the map). The rest of the design is being talked through with the owner: its questions are in [[Open Questions]].

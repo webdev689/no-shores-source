@@ -47,6 +47,7 @@ Asked how far "anywhere" is for other players on the map, coloured as their name
   nothing is inside ([[Forged Models]]).
 - The public event's panel shows only on the event's ground; the held map marks each event running, with its name
   and the time it has left ([[Public Events]], [[Held Map]]). A zone's map marks its own zone's event alone; the
-  other zones' show nowhere until the player travels there.
+  other zones' show nowhere until the player travels there. Replaced: public events are no longer shown on the map
+  ([[The First Region Becomes Three Themed Zones, Linked by Linear Ways]]).
 - The held map shows every other player in the room the player is in, a patrol zone's, the sea's or a social
   space's, coloured as their nameplate is ([[Held Map]], [[Interface]]).
