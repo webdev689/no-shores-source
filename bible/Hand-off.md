@@ -24,6 +24,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #349 Record how a phone plays: a thumb stick, a tap to swing and a swipe to dodge
 - #351 Record the owner's weapon stat tiers and their 72 picks
 - #353 The patrol zone draws whole as you arrive and the Saltgrass Downs gets its design pass toward Destiny 2's EDZ
+- #352 The sea, the islands and fishing (paused): the owner's listings of 1 December
 
 ## Built
 
@@ -205,6 +206,10 @@ yet played by hand or with other players in a deployed room.
 
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
+- **The sea, the islands and fishing (#352)**, paused by the owner and stored for later: every listing is built on
+  its branch, but it conflicts with `main` and was judged too large to merge whole. The way back proposed is to land
+  it in pieces cut fresh from `main`, each finished, audited and merged on the owner's yes; what each part still needs
+  is in the pull request. About 130 of Claude's calls wait for the owner's review.
 - **Making the repository private**, asked and not decided: the repository is public. GitHub Actions is free only for
   public repositories, and a private one's monthly allowance ($12 of compute on Free, $18 on Pro, about 2,000 to 3,000
   minutes) is some half a day of this repository's runs (1,511 runs in the week to 30 November); the GitHub Pages copy
