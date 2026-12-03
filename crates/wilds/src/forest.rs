@@ -1,7 +1,8 @@
-//! A region's forest as written by hand (`content/explore/`): its climate, the kit its rocks and cliffs come from, and
-//! its tracts, each one's trail, floors, rises, walls, cliffs, stacks and trees, in the tract's own frame (metres from
+//! A hub town's forest as written by hand (`content/explore/`): the hub its trips set out from, its climate, the kit
+//! its rocks and cliffs come from, and its tracts, each one's trail, floors, rises, walls, cliffs, stacks and trees, in the tract's own frame (metres from
 //! its middle, x east, y south, its trail running west to east).
 
+use isle::catalog::{Role, catalog};
 use serde::Deserialize;
 use std::sync::OnceLock;
 
@@ -71,11 +72,13 @@ pub struct Cave {
     pub chambers: Vec<f64>,
 }
 
-/// A region's forest.
+/// A hub town's forest: the wilderness past its Pathway Gate.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Forest {
-    pub region: String,
+    /// The node id of the hub town its trips set out from (`content/world/regions.json`), which keys it and seeds its
+    /// weeks.
+    pub hub: String,
     /// The climate its plants are drawn in, as the land's nature names it.
     pub climate: String,
     /// The islands' kit its rocks, cliffs and stacks come from.
@@ -86,47 +89,64 @@ pub struct Forest {
     pub tracts: Vec<TractKind>,
 }
 
-/// Every region's forest file.
+/// Every hub's forest file.
 const FILES: [&str; 1] = [include_str!("../../../content/explore/beacon-shore.json")];
+/// The closest its trees, ferns and great trees stand, metres: any closer and a tract's grid of them runs to millions.
+const NEAREST_EVERY_M: f64 = 2.0;
+/// The fewest tracts a forest holds: with two, a round's order could not change without one following itself.
+const FEWEST_TRACTS: usize = 3;
+/// The roles of its kit the dressing stands: a kit without one of them lays a tract with none.
+const DRESSED: [Role; 7] =
+    [Role::Tree, Role::Cliff, Role::Stack, Role::Outcrop, Role::Boulder, Role::Shrub, Role::Grass];
 
 /// A forest read from its file, checked for what laying it needs.
 pub(crate) fn read(text: &str) -> Result<Forest, String> {
     let forest: Forest = serde_json::from_str(text).map_err(|error| error.to_string())?;
-    for tract in &forest.tracts {
-        let named = format!("{}: {}", forest.region, tract.key);
-        if tract.trail.len() < 2 {
-            return Err(format!("{named}: a trail of two turns at least"));
+    let book = catalog();
+    if let Some(role) = DRESSED.iter().find(|&&role| book.of(&forest.kit, role).is_empty()) {
+        return Err(format!("{}: kit {} holds no {role:?} module", forest.hub, forest.kit));
+    }
+    for (number, tract) in forest.tracts.iter().enumerate() {
+        let named = format!("{}: {}", forest.hub, tract.key);
+        if forest.tracts[..number].iter().any(|other| other.key == tract.key) {
+            return Err(format!("{named}: a key of its own"));
+        }
+        let runs = tract.trail.windows(2).map(|pair| libm::hypot(pair[1][0] - pair[0][0], pair[1][1] - pair[0][1]));
+        if tract.trail.len() < 2
+            || runs.clone().any(|run| run.is_nan() || run <= 0.0)
+            || !tract.trail_half.is_finite()
+            || tract.trail_half <= 0.0
+        {
+            return Err(format!("{named}: a trail of two turns at least, each apart, keeping its breadth clear"));
         }
         if tract.names.is_empty() {
             return Err(format!("{named}: a name at least"));
         }
-        if tract.wall[0] > tract.wall[1] || tract.great_every <= 0.0 || tract.trees_every <= 0.0 {
-            return Err(format!("{named}: walls least to most, and trees standing apart"));
+        let spaced =
+            [tract.great_every, tract.trees_every, tract.ferns_every].iter().all(|&every| every >= NEAREST_EVERY_M);
+        if !tract.wall.iter().all(|wall| wall.is_finite()) || tract.wall[0] > tract.wall[1] || !spaced {
+            return Err(format!(
+                "{named}: walls least to most, and trees and ferns {NEAREST_EVERY_M} m apart at least"
+            ));
         }
-        if let Some(piece) = tract.pieces.iter().find(|piece| isle::catalog::catalog().number(&piece.module).is_none())
-        {
+        if let Some(piece) = tract.pieces.iter().find(|piece| book.number(&piece.module).is_none()) {
             return Err(format!("{named}: no island module {}", piece.module));
         }
-        let inside = |cave: &Cave| {
-            0.0 < cave.from
-                && cave.from < cave.to
-                && cave.to < 1.0
-                && cave.chambers.iter().all(|&chamber| cave.from < chamber && chamber < cave.to)
-        };
-        if !tract.caves.iter().all(inside) {
-            return Err(format!("{named}: a cave inside its trail, its chambers inside it"));
+        let length: f64 = runs.sum();
+        if let Some(fault) = tract.caves.iter().find_map(|cave| crate::dress::cave_fault(cave, length)) {
+            return Err(format!("{named}: {fault}"));
         }
     }
     if !forest.level.is_finite() || forest.level < 0.0 {
-        return Err(format!("{}: a level over the sea", forest.region));
+        return Err(format!("{}: a level over the sea", forest.hub));
     }
-    if forest.tracts.len() < 2 {
-        return Err(format!("{}: two tracts at least, so no tract follows itself", forest.region));
+    if forest.tracts.len() < FEWEST_TRACTS {
+        return Err(format!("{}: {FEWEST_TRACTS} tracts at least, so no tract follows itself", forest.hub));
     }
     Ok(forest)
 }
 
-/// Every region's forest.
+/// Every hub's forest.
 ///
 /// # Panics
 /// Only if a file in content/explore is not the shape this reads, which the crate's tests catch first.
@@ -138,8 +158,8 @@ pub fn forests() -> &'static [Forest] {
     })
 }
 
-/// The forest of a region, by its name.
+/// The forest past a hub town's Pathway Gate, by the hub's node id.
 #[must_use]
-pub fn forest(region: &str) -> Option<&'static Forest> {
-    forests().iter().find(|forest| forest.region == region)
+pub fn forest(hub: &str) -> Option<&'static Forest> {
+    forests().iter().find(|forest| forest.hub == hub)
 }

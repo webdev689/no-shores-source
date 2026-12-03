@@ -1,13 +1,20 @@
 //! The forest's tracts as a rider meets them: each laid where a body walks from where it arrives to its way on and back
 //! to its way in, its trail clear of every solid and gentle enough to gallop, its banks closing it in, the same from
-//! the same seed; and a week's trip, each round holding every tract once, never one twice in a row.
+//! the same seed, to the bit the page lays it; a week's trip, each round holding every tract once, never one twice in a
+//! row; and a forest's file refused where laying it would go wrong.
 
 use super::*;
-use crate::shape::along_segment;
+use crate::shape::distance_to_segment;
 use movement::Terrain;
 use passage::Walk;
 
-const REGION: &str = "The Beacon Shore";
+#[path = "../../land/tests/support/pinned.rs"]
+mod pinned;
+
+const HUB: &str = "underbough";
+/// How many seeds each tract is laid from to look for a solid on its trail: its cliffs and its cave's chamber stand by
+/// the trail's sway, which a few seeds may miss.
+const SEEDS_CHECKED: u64 = 48;
 /// How near a door a body's walk must come, metres: a passage's mouth's reach.
 const DOOR_REACH_M: f64 = 2.5;
 /// The steepest the trail climbs or falls, rise over run, over each metre ridden: a gallop's.
@@ -17,7 +24,7 @@ const TRAIL_STEEPEST: f64 = 0.25;
 const SHORE_M: f64 = 3.0;
 
 fn the_forest() -> &'static Forest {
-    forest(REGION).expect("the Beacon Shore's forest")
+    forest(HUB).expect("Underbough's forest")
 }
 
 /// Every tract of the forest, laid from a few seeds.
@@ -27,11 +34,48 @@ fn laid() -> Vec<Tract> {
 }
 
 #[test]
-fn every_forest_file_reads() {
+fn every_forest_file_reads_and_lies_past_a_hub_town() {
     assert!(!forests().is_empty());
     for forest in forests() {
-        assert!(forest.tracts.len() >= 5, "{}: its tracts", forest.region);
+        assert!(forest.tracts.len() >= 5, "{}: its tracts", forest.hub);
+        assert!(world::regions::of_node(&forest.hub).is_some(), "{}: a node of a region", forest.hub);
     }
+}
+
+/// A change made to a forest's file.
+type Change = fn(&mut serde_json::Value);
+
+/// The cave tract written in a forest's file.
+fn cave(file: &mut serde_json::Value) -> &mut serde_json::Value {
+    let tracts = file["tracts"].as_array_mut().expect("its tracts");
+    tracts.iter_mut().find(|tract| tract["key"] == "cave").expect("its cave")
+}
+
+/// The Beacon Shore's file with one change made to it, read.
+fn read_changed(change: impl FnOnce(&mut serde_json::Value)) -> Result<Forest, String> {
+    let mut file: serde_json::Value =
+        serde_json::from_str(include_str!("../../../content/explore/beacon-shore.json")).expect("its file");
+    change(&mut file);
+    crate::forest::read(&file.to_string())
+}
+
+#[test]
+fn a_forest_that_would_lay_wrong_is_refused() {
+    use serde_json::json;
+    let refused: [(&str, Change); 8] = [
+        ("a kit with no trees", |file| file["kit"] = json!("temperat")),
+        ("ferns no distance apart", |file| file["tracts"][0]["ferns_every"] = json!(0)),
+        ("two tracts", |file| file["tracts"].as_array_mut().unwrap().truncate(2)),
+        ("a key twice", |file| file["tracts"][1]["key"] = file["tracts"][0]["key"].clone()),
+        ("no breadth kept clear", |file| file["tracts"][0]["trail_half"] = json!(0)),
+        ("chambers out of order", |file| cave(file)["caves"][0]["chambers"] = json!([0.6, 0.4])),
+        ("a cave too short for its mouths", |file| cave(file)["caves"] = json!([{"from": 0.5, "to": 0.52}])),
+        ("a chamber against its mouth", |file| cave(file)["caves"][0]["chambers"] = json!([0.33])),
+    ];
+    for (what, change) in refused {
+        assert!(read_changed(change).is_err(), "{what} is read");
+    }
+    assert!(read_changed(|_| ()).is_ok(), "the file as it is");
 }
 
 #[test]
@@ -50,14 +94,16 @@ fn a_body_walks_every_tract_from_where_it_arrives_to_its_way_on_and_back_to_its_
 
 #[test]
 fn nothing_with_a_solid_stands_on_the_trail() {
-    for tract in laid() {
+    let forest = the_forest();
+    let many = forest.tracts.iter().flat_map(|kind| (0..SEEDS_CHECKED).map(|seed| Tract::lay(forest, kind, seed)));
+    for tract in many {
         for block in &tract.blocks {
             let middle = [(block.min_x + block.max_x) / 2.0, (block.min_y + block.max_y) / 2.0];
             let half = (block.max_x - block.min_x).max(block.max_y - block.min_y) / 2.0;
             let from_trail = tract
                 .trail
                 .windows(2)
-                .map(|pair| along_segment(middle, pair[0], pair[1]))
+                .map(|pair| distance_to_segment(middle, pair[0], pair[1]))
                 .fold(f64::INFINITY, f64::min);
             assert!(
                 from_trail - half * core::f64::consts::SQRT_2 >= tract.trail_half,
@@ -88,22 +134,56 @@ fn the_trail_is_gentle_enough_to_gallop_along() {
     }
 }
 
+/// The height a tract's ground holds at a point, if its ground runs there: none past where its banks end.
+fn held(tract: &Tract, at: [f64; 2]) -> Option<f64> {
+    let floats = tract.ground.to_floats();
+    let [west, north, cell, columns, rows] = [floats[0], floats[1], floats[2], floats[3], floats[4]];
+    let (column, row) = (((at[0] - west) / cell).floor(), ((at[1] - north) / cell).floor());
+    if column < 0.0 || row < 0.0 || column >= columns || row >= rows {
+        return None;
+    }
+    Some(floats[5 + (row * columns + column) as usize]).filter(|height| height.is_finite())
+}
+
 #[test]
 fn its_banks_close_it_in_and_great_trees_tower_over_it() {
     let forest = the_forest();
     for tract in laid() {
         let kind = forest.tracts.iter().find(|kind| kind.key == tract.key).expect("its kind");
         let highest = |at: [f64; 2]| tract.ground.height_at(at[0], at[1]);
-        let floor = highest(tract.arrive);
-        // Out from the trail's middle, either side, the ground rises by most of the banks' least rise before it ends.
-        let (west, east) = (tract.bounds[0][0], tract.bounds[1][0]);
-        let (north, south) = (tract.bounds[0][1], tract.bounds[2][1]);
-        let corners = [[west + 3.0, north + 3.0], [east - 3.0, north + 3.0], [west + 3.0, south - 3.0]];
-        assert!(
-            corners.iter().all(|&corner| tract.ground.height_at(corner[0], corner[1]) > floor + kind.wall[0] * 0.5),
-            "{}: its corners stand over its floor",
-            tract.key
-        );
+        // Out from the trail at a share along it, either side, the ground rises by most of the banks' least rise before
+        // it ends.
+        for share in [0.3, 0.5, 0.7] {
+            let runs: Vec<f64> = tract
+                .trail
+                .windows(2)
+                .map(|pair| libm::hypot(pair[1][0] - pair[0][0], pair[1][1] - pair[0][1]))
+                .collect();
+            let mut left = runs.iter().sum::<f64>() * share;
+            let (mut at, mut way) = (tract.trail[0], [1.0, 0.0]);
+            for (pair, run) in tract.trail.windows(2).zip(&runs) {
+                way = [(pair[1][0] - pair[0][0]) / run, (pair[1][1] - pair[0][1]) / run];
+                at = [pair[0][0] + way[0] * left.min(*run), pair[0][1] + way[1] * left.min(*run)];
+                if left <= *run {
+                    break;
+                }
+                left -= run;
+            }
+            let floor = highest(at);
+            for side in [-1.0, 1.0] {
+                let across = [-way[1] * side, way[0] * side];
+                let top = (1..400)
+                    .map(|half_metres| f64::from(half_metres) * 0.5)
+                    .map_while(|out| held(&tract, [at[0] + across[0] * out, at[1] + across[1] * out]))
+                    .fold(f64::NEG_INFINITY, f64::max);
+                assert!(
+                    top > floor + kind.wall[0] * 0.5,
+                    "{}: {share} along, its {side} bank tops out {:.1} m over its floor",
+                    tract.key,
+                    top - floor
+                );
+            }
+        }
         let great = tract.placements.iter().filter(|placement| placement.scale >= 2.4).count();
         assert!(great >= 40, "{}: {great} great trees", tract.key);
     }
@@ -161,20 +241,55 @@ fn every_tract_stands_clear_of_the_shore() {
 }
 
 #[test]
-fn every_set_piece_stands_where_its_kind_writes_it() {
+fn every_set_piece_stands_where_its_kind_writes_it_facing_as_written() {
     let forest = the_forest();
     let book = isle::catalog::catalog();
     for tract in laid() {
         let kind = forest.tracts.iter().find(|kind| kind.key == tract.key).expect("its kind");
+        // The trail's ends are never swayed: where one lies off the middle line, it says whether the tract is mirrored.
+        let Some(flip) = [0, kind.trail.len() - 1].iter().find_map(|&end| {
+            let written = kind.trail[end][1];
+            (written.abs() > 0.5).then(|| (tract.trail[end][1] / written).signum())
+        }) else {
+            assert!(kind.pieces.is_empty(), "{}: its pieces with no way to tell its mirror", tract.key);
+            continue;
+        };
         for piece in &kind.pieces {
             let module = book.number(&piece.module).expect("its module");
-            let near = |placement: &isle::Placement| {
+            let facing =
+                if flip < 0.0 { core::f64::consts::PI - piece.facing.to_radians() } else { piece.facing.to_radians() };
+            let stands = |placement: &isle::Placement| {
+                let turned = libm::remainder(placement.turn - facing, core::f64::consts::TAU).abs();
                 placement.module == module
-                    && libm::hypot(placement.at[0] - piece.at[0], placement.at[1].abs() - piece.at[1].abs()) <= 1.5
+                    && libm::hypot(placement.at[0] - piece.at[0], placement.at[1] - piece.at[1] * flip) <= 1.5
+                    && turned <= 0.1
             };
-            assert!(tract.placements.iter().any(near), "{}: its {} at {:?}", tract.key, piece.module, piece.at);
+            assert!(tract.placements.iter().any(stands), "{}: its {} at {:?}", tract.key, piece.module, piece.at);
         }
     }
+}
+
+/// FNV-1a over a tract's ground and its placements' numbers, little-endian, as the page's test takes it.
+fn fingerprint(tract: &Tract) -> String {
+    let placed = tract.placements.iter().flat_map(|each| {
+        [f64::from(each.module), each.at[0], each.at[1], each.at[2], each.turn, each.scale, each.lift]
+    });
+    let hash = tract
+        .ground
+        .to_floats()
+        .into_iter()
+        .chain(placed)
+        .flat_map(|number| number.to_bits().to_le_bytes())
+        .fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3));
+    format!("{hash:016x}")
+}
+
+/// A tract the page pins too (client/src/rules/forestRules.test.ts): its WebAssembly must lay the room's own bits.
+#[test]
+fn a_tract_is_the_bits_the_page_pins() {
+    let venture = Venture::of(the_forest(), 2_900);
+    let stop = venture.stop(1);
+    assert_eq!(fingerprint(&venture.tract(&stop)), pinned::pinned("wilds.underbough_2900_1"));
 }
 
 #[test]

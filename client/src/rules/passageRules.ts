@@ -3,6 +3,7 @@
 // built by the same rules the zone's room is built by, so the page draws and predicts on the room's own ground. Every
 // point of a zone is in the zone's own frame: metres, x east, y south, z up.
 import { exportsOf } from '../../../server/roomExports.ts';
+import { answerChecks, askRoom, type Raw, u32 } from './roomAnswers.ts';
 
 export type Point2 = readonly [number, number];
 /** A module set in a zone, as an island's placement is: its number in the islands' contract, its base's middle
@@ -141,49 +142,8 @@ export interface PassagePlan {
   readonly solids: readonly IsleBlock[];
 }
 
-type Raw = Record<string, unknown>;
-
-const fail = (what: string): never => {
-  throw new Error(`the passages' ${what}`);
-};
-
-const objectOf = (value: unknown, what: string): Raw =>
-  typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Raw) : fail(`${what} is no object`);
-
-const finite = (value: unknown, what: string): number =>
-  typeof value === 'number' && Number.isFinite(value) ? value : fail(`${what} is no number`);
-
-const whole = (value: unknown, what: string): number =>
-  Number.isInteger(value) && (value as number) >= 0 ? (value as number) : fail(`${what} is no whole number`);
-
-const text = (value: unknown, what: string): string => (typeof value === 'string' ? value : fail(`${what} is no text`));
-
-function numbers(value: unknown, count: number, what: string): number[] {
-  if (!Array.isArray(value) || value.length !== count || !value.every((each) => Number.isFinite(each)))
-    fail(`${what} is not ${count} numbers`);
-  return value as number[];
-}
-
-const point = (value: unknown, what: string): Point2 => numbers(value, 2, what) as unknown as Point2;
-
-function list<T>(value: unknown, what: string, each: (item: unknown) => T): T[] {
-  if (!Array.isArray(value)) fail(`${what} is no list`);
-  return (value as unknown[]).map(each);
-}
-
-function oneOf<T extends string>(value: unknown, known: readonly T[], what: string): T {
-  return known.find((each) => each === value) ?? fail(`${what} ${String(value)} is not one the page knows`);
-}
-
-function parsed(answer: string, what: string): Raw {
-  let raw: unknown;
-  try {
-    raw = JSON.parse(answer);
-  } catch {
-    fail(`${what} is not JSON`);
-  }
-  return objectOf(raw, what);
-}
+const { fail, objectOf, finite, whole, text, numbers, point, list, oneOf, parsed, placement, block, ring } =
+  answerChecks("the passages'");
 
 function zoneOf(value: unknown): PassageZone {
   const raw = objectOf(value, 'zone');
@@ -263,13 +223,9 @@ function groundOf(value: unknown): PassageGround {
   }
   return {
     kind: 'open',
-    placements: list(raw.placements, 'placements', (each) => {
-      const numbered = numbers(each, 7, 'a placement');
-      if (!Number.isInteger(numbered[0]) || (numbered[0] ?? -1) < 0) fail('placement names no whole module');
-      return numbered as unknown as IslePlacement;
-    }),
-    blocks: list(raw.blocks, 'blocks', (each) => numbers(each, 5, 'a block') as unknown as IsleBlock),
-    ring: list(raw.ring, 'ring', (each) => point(each, 'a ring point')),
+    placements: list(raw.placements, 'placements', placement),
+    blocks: list(raw.blocks, 'blocks', (each) => block(each)),
+    ring: ring(raw.ring),
   };
 }
 
@@ -315,7 +271,7 @@ export function readPassagePlan(answer: string): PassagePlan | null {
       spots: list(sites.spots, 'spots', (each) => point(each, 'a spot')),
     },
     pieces,
-    solids: list(raw.solids, 'solids', (each) => numbers(each, 5, 'a solid') as unknown as IsleBlock),
+    solids: list(raw.solids, 'solids', (each) => block(each, 'a solid')),
   };
 }
 
@@ -359,28 +315,27 @@ export interface PassageDoor {
 export function startPassageDoor(module: WebAssembly.Module | WebAssembly.Instance): PassageDoor {
   const exports = exportsOf(module) as unknown as PassageExports;
   if (typeof exports.room_passage_web !== 'function') throw new Error('this room module has no passages');
-  const ask = (island: string, entry: (address: number, length: number) => bigint): Uint8Array => {
-    const bytes = new TextEncoder().encode(island);
-    const address = exports.reserve(bytes.length);
-    new Uint8Array(exports.memory.buffer, address, bytes.length).set(bytes);
-    let packed: bigint;
-    try {
-      packed = entry(address, bytes.length);
-    } finally {
-      exports.release(address, bytes.length);
-    }
-    const [handed, length] = [Number(packed >> 32n), Number(packed & 0xffff_ffffn)];
-    const answer = new Uint8Array(exports.memory.buffer, handed, length).slice();
-    exports.release(handed, length);
-    return answer;
-  };
+  const ask = (island: string, entry: (address: number, length: number) => bigint): Uint8Array =>
+    askRoom(exports, island, entry);
   const words = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
   return {
     web: (island, week) =>
-      readPassageWeb(words(ask(island, (address, length) => exports.room_passage_web(week, address, length)))),
+      readPassageWeb(
+        words(ask(island, (address, length) => exports.room_passage_web(u32(week, 'week'), address, length))),
+      ),
     plan: (island, week, zone) =>
-      readPassagePlan(words(ask(island, (address, length) => exports.room_passage_zone(week, zone, address, length)))),
+      readPassagePlan(
+        words(
+          ask(island, (address, length) =>
+            exports.room_passage_zone(u32(week, 'week'), u32(zone, 'zone'), address, length),
+          ),
+        ),
+      ),
     heights: (island, week, zone) =>
-      readPassageHeights(ask(island, (address, length) => exports.room_passage_heights(week, zone, address, length))),
+      readPassageHeights(
+        ask(island, (address, length) =>
+          exports.room_passage_heights(u32(week, 'week'), u32(zone, 'zone'), address, length),
+        ),
+      ),
   };
 }

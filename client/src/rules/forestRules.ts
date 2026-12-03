@@ -1,9 +1,10 @@
-// Explore's forest's two doors in the room module (crates/room-wasm/src/forest_door.rs): the tract a region's week's
+// Explore's forest's two doors in the room module (crates/room-wasm/src/forest_door.rs): the tract a hub town's week's
 // trip stands at a depth, laid whole, and its ground, each read whole and checked before anything is drawn from it,
 // laid by the same rules the room lays it by, so the page draws and predicts on the room's own ground. Every point of
 // a tract is in its own frame: metres, x east, y south, z up.
 import { exportsOf } from '../../../server/roomExports.ts';
 import { type IsleBlock, type IslePlacement, type Point2, readPassageHeights } from './passageRules.ts';
+import { answerChecks, askRoom, u32 } from './roomAnswers.ts';
 
 /** A way into or out of a tract: its middle on the trail and the way it faces, into the tract. */
 export interface ForestDoor {
@@ -11,15 +12,23 @@ export interface ForestDoor {
   readonly facing: number;
 }
 
-/** A tract laid whole: its stop on the trip (how deep, its kind, the name it is shown by), the region's climate and
- *  kit, every module set in it, the blocks they stand as, the square its ground is laid in, its trail and how far
- *  either side of it is kept clear, and where a body arrives and faces, its way in and its way on. */
+/** Where nothing grows: a middle and how far round it, metres. */
+export interface ForestBare {
+  readonly at: Point2;
+  readonly reach: number;
+}
+
+/** A tract laid whole: its stop on the trip (how deep, its kind, the name it is shown by), the forest's climate, the
+ *  middle of the region round its hub in the world (whose sky lights it), every module set in it, the blocks they
+ *  stand as, where nothing grows (under a cave's roof), the square its ground is laid in, its trail and how far either
+ *  side of it is kept clear, and where a body arrives and faces, its way in and its way on. */
 export interface ForestTract {
   readonly stop: { readonly depth: number; readonly kind: string; readonly name: string };
   readonly climate: string;
-  readonly kit: string;
+  readonly regionAt: Point2;
   readonly placements: readonly IslePlacement[];
   readonly blocks: readonly IsleBlock[];
+  readonly bare: readonly ForestBare[];
   readonly ring: readonly Point2[];
   readonly trail: readonly Point2[];
   readonly trailHalf: number;
@@ -31,48 +40,29 @@ export interface ForestTract {
   };
 }
 
-type Raw = Record<string, unknown>;
+const { fail, objectOf, finite, text, numbers, point, list, parsed, placement, block, ring } =
+  answerChecks("the forest's");
 
-const fail = (what: string): never => {
-  throw new Error(`the forest's ${what}`);
+/** A bearing in radians, clockwise from north: one past a whole turn either way was sent in degrees. */
+const bearing = (value: unknown, what: string): number => {
+  const radians = finite(value, what);
+  return Math.abs(radians) <= 2 * Math.PI ? radians : fail(`${what} ${radians} is no bearing in radians`);
 };
 
-const objectOf = (value: unknown, what: string): Raw =>
-  typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Raw) : fail(`${what} is no object`);
-
-const finite = (value: unknown, what: string): number =>
-  typeof value === 'number' && Number.isFinite(value) ? value : fail(`${what} is no number`);
-
-const text = (value: unknown, what: string): string => (typeof value === 'string' ? value : fail(`${what} is no text`));
-
-function numbers(value: unknown, count: number, what: string): number[] {
-  if (!Array.isArray(value) || value.length !== count || !value.every((each) => Number.isFinite(each)))
-    fail(`${what} is not ${count} numbers`);
-  return value as number[];
-}
-
-const point = (value: unknown, what: string): Point2 => numbers(value, 2, what) as unknown as Point2;
-
-function list<T>(value: unknown, what: string, each: (item: unknown) => T): T[] {
-  if (!Array.isArray(value)) fail(`${what} is no list`);
-  return (value as unknown[]).map(each);
-}
+const bareOf = (value: unknown): ForestBare => {
+  const [x = NaN, y = NaN, reach = NaN] = numbers(value, 3, 'a bare ground');
+  return reach > 0 ? { at: [x, y], reach } : fail(`a bare ground's reach ${reach} bares nothing`);
+};
 
 const doorOf = (value: unknown, what: string): ForestDoor => {
   const raw = objectOf(value, what);
-  return { at: point(raw.at, `${what}'s place`), facing: finite(raw.facing, `${what}'s facing`) };
+  return { at: point(raw.at, `${what}'s place`), facing: bearing(raw.facing, `${what}'s facing`) };
 };
 
-/** A tract as the room module answers it; null where the region has no forest. */
+/** A tract as the room module answers it; null where the hub has no forest. */
 export function readForestTract(answer: string): ForestTract | null {
   if (answer === '') return null;
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(answer);
-  } catch {
-    fail('tract is not JSON');
-  }
-  const raw = objectOf(parsed, 'tract');
+  const raw = parsed(answer, 'tract');
   const stop = objectOf(raw.stop, "tract's stop");
   const ground = objectOf(raw.ground, "tract's ground");
   const sites = objectOf(raw.sites, "tract's sites");
@@ -80,25 +70,37 @@ export function readForestTract(answer: string): ForestTract | null {
   if (!Number.isInteger(depth) || depth < 1) fail(`stop's depth ${depth} is no depth of a trip`);
   const trail = list(raw.trail, 'trail', (each) => point(each, 'a turn of the trail'));
   if (trail.length < 2) fail('trail has no way through');
+  const trailHalf = finite(raw.trailHalf, "trail's half breadth");
+  if (!(trailHalf > 0)) fail(`trail's half breadth ${trailHalf} keeps nothing clear`);
+  const laidRing = ring(ground.ring);
+  const arrive = point(sites.arrive, 'arrival');
+  const [easts, souths] = [laidRing.map(([x]) => x), laidRing.map(([, y]) => y)];
+  if (
+    arrive[0] < Math.min(...easts) ||
+    arrive[0] > Math.max(...easts) ||
+    arrive[1] < Math.min(...souths) ||
+    arrive[1] > Math.max(...souths)
+  )
+    fail(`arrival [${arrive.join(', ')}] lies outside its ground`);
+  const [wayIn, wayOn] = [doorOf(sites.wayIn, 'way in'), doorOf(sites.wayOn, 'way on')];
+  // The doors stand at the trail's ends (crates/wilds `Tract::lay`).
+  for (const [door, end, what] of [
+    [wayIn, trail[0], 'way in'],
+    [wayOn, trail[trail.length - 1], 'way on'],
+  ] as const)
+    if (Math.hypot(door.at[0] - (end?.[0] ?? NaN), door.at[1] - (end?.[1] ?? NaN)) > 1e-6)
+      fail(`${what} stands off the trail's end`);
   return {
     stop: { depth, kind: text(stop.kind, "stop's kind"), name: text(stop.name, "stop's name") },
     climate: text(raw.climate, "tract's climate"),
-    kit: text(raw.kit, "tract's kit"),
-    placements: list(ground.placements, 'placements', (each) => {
-      const numbered = numbers(each, 7, 'a placement');
-      if (!Number.isInteger(numbered[0]) || (numbered[0] ?? -1) < 0) fail('placement names no whole module');
-      return numbered as unknown as IslePlacement;
-    }),
-    blocks: list(ground.blocks, 'blocks', (each) => numbers(each, 5, 'a block') as unknown as IsleBlock),
-    ring: list(ground.ring, 'ring', (each) => point(each, 'a ring point')),
+    regionAt: point(raw.regionAt, "region's middle"),
+    placements: list(ground.placements, 'placements', placement),
+    blocks: list(ground.blocks, 'blocks', (each) => block(each)),
+    bare: list(raw.bare, 'bare grounds', bareOf),
+    ring: laidRing,
     trail,
-    trailHalf: finite(raw.trailHalf, "trail's half breadth"),
-    sites: {
-      arrive: point(sites.arrive, 'arrival'),
-      facing: finite(sites.facing, "arrival's facing"),
-      wayIn: doorOf(sites.wayIn, 'way in'),
-      wayOn: doorOf(sites.wayOn, 'way on'),
-    },
+    trailHalf,
+    sites: { arrive, facing: bearing(sites.facing, "arrival's facing"), wayIn, wayOn },
   };
 }
 
@@ -114,36 +116,33 @@ interface ForestExports {
 /** The forest's doors on an instance of the room module: a tract laid whole and its ground, each read whole. A
  *  module older than the forest has neither, and this throws saying so. */
 export interface ForestDoors {
-  tract(region: string, week: number, depth: number): ForestTract | null;
-  heights(region: string, week: number, depth: number): Float64Array | null;
+  tract(hub: string, week: number, depth: number): ForestTract | null;
+  heights(hub: string, week: number, depth: number): Float64Array | null;
 }
 
 export function startForestDoors(module: WebAssembly.Module | WebAssembly.Instance): ForestDoors {
   const exports = exportsOf(module) as unknown as ForestExports;
-  if (typeof exports.room_forest_tract !== 'function') throw new Error('this room module has no forest');
-  const ask = (region: string, entry: (address: number, length: number) => bigint): Uint8Array => {
-    const bytes = new TextEncoder().encode(region);
-    const address = exports.reserve(bytes.length);
-    new Uint8Array(exports.memory.buffer, address, bytes.length).set(bytes);
-    let packed: bigint;
-    try {
-      packed = entry(address, bytes.length);
-    } finally {
-      exports.release(address, bytes.length);
-    }
-    const [handed, length] = [Number(packed >> 32n), Number(packed & 0xffff_ffffn)];
-    const answer = new Uint8Array(exports.memory.buffer, handed, length).slice();
-    exports.release(handed, length);
-    return answer;
-  };
+  if (typeof exports.room_forest_tract !== 'function' || typeof exports.room_forest_heights !== 'function')
+    throw new Error('this room module has no forest');
+  // A depth of the trip counts from 1.
+  const stop = (week: number, depth: number): [number, number] =>
+    depth >= 1 ? [u32(week, 'week'), u32(depth, 'depth')] : fail(`depth ${depth} is no depth of a trip`);
   return {
-    tract: (region, week, depth) =>
-      readForestTract(
+    tract: (hub, week, depth) => {
+      const [onWeek, atDepth] = stop(week, depth);
+      const tract = readForestTract(
         new TextDecoder().decode(
-          ask(region, (address, length) => exports.room_forest_tract(week, depth, address, length)),
+          askRoom(exports, hub, (address, length) => exports.room_forest_tract(onWeek, atDepth, address, length)),
         ),
-      ),
-    heights: (region, week, depth) =>
-      readPassageHeights(ask(region, (address, length) => exports.room_forest_heights(week, depth, address, length))),
+      );
+      if (tract && tract.stop.depth !== atDepth) fail(`tract asked at depth ${atDepth} stands at ${tract.stop.depth}`);
+      return tract;
+    },
+    heights: (hub, week, depth) => {
+      const [onWeek, atDepth] = stop(week, depth);
+      return readPassageHeights(
+        askRoom(exports, hub, (address, length) => exports.room_forest_heights(onWeek, atDepth, address, length)),
+      );
+    },
   };
 }

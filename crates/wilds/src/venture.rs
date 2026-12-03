@@ -1,5 +1,5 @@
-//! A trip into a region's forest: from its hub's Pathway Gate, one tract after another without end, drawn from the
-//! region and the week alone, so every player riding it that week rides the same forest. In each round of as many
+//! A trip into a hub town's forest: from its Pathway Gate, one tract after another without end, drawn from the hub and
+//! the week alone, so every player riding it that week rides the same forest. In each round of as many
 //! depths as the forest has tracts, every tract stands once, in an order drawn for the round, and none follows itself
 //! across two rounds; a tract's name is one of its own, turning each round it comes round again; and its seed is the
 //! week's and the depth's.
@@ -8,7 +8,7 @@ use crate::forest::Forest;
 use crate::tract::Tract;
 use isle::draws::{Draws, mix};
 
-/// A week's forest of a region.
+/// A week's forest past a hub town.
 #[derive(Clone, Copy, Debug)]
 pub struct Venture {
     pub forest: &'static Forest,
@@ -34,7 +34,7 @@ impl Venture {
     /// The forest of `forest` in `week` (`gear::clock::week_of`).
     #[must_use]
     pub fn of(forest: &'static Forest, week: u64) -> Self {
-        Venture { forest, seed: mix(named(&format!("explore:{}", forest.region)), week) }
+        Venture { forest, seed: mix(named(&format!("explore:{}", forest.hub)), week) }
     }
 
     /// The order the tracts stand in through a round of depths: drawn for the round, its first never the last

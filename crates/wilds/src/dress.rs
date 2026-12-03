@@ -4,9 +4,9 @@
 //! Its set pieces stand where written, and its caves roof the trail where written, after Skyrim's: a mouth at either
 //! end, a tunnel winding along the trail between, a chamber where it opens out. Nothing with a solid stands in a
 //! rider's way along the trail, by its doors or where a body arrives. Each part is drawn from a stream of its own, so a
-//! part drawn more or less leaves the others as they were.
+//! part drawn more or less leaves the others as they were (`Stream`).
 
-use crate::forest::{Forest, TractKind};
+use crate::forest::{Cave, Forest, TractKind};
 use crate::shape::{Shape, VERGE_M};
 use crate::tract::{Door, Ground, bearing};
 use core::f64::consts::TAU;
@@ -32,8 +32,9 @@ const SHAKEN: f64 = 0.8;
 const BANK_KEPT: f64 = 0.9;
 const PAST_KEPT: f64 = 0.85;
 const FERN_KEPT: f64 = 0.75;
-/// How far from a door's middle, and from where a body arrives, nothing with a solid stands, metres.
+/// How far from a door's middle, and from where a body arrives, nothing with a solid stands, and no fern grows, metres.
 const DOOR_CLEAR_M: f64 = 9.0;
+const FERN_DOOR_CLEAR_M: f64 = 2.0;
 /// How far inside the floor's edge an outcrop stands at least, and how far its footprint keeps off the trail's verge,
 /// metres.
 const OUTCROP_IN_M: f64 = 6.0;
@@ -65,6 +66,50 @@ const CROWN_OFF_M: f64 = 4.0;
 /// Where a thing stands, and how far its footprint reaches.
 type Footprint = ([f64; 2], f64);
 
+/// The streams the dressing's parts are drawn from, one a part, salted into the tract's seed.
+#[derive(Clone, Copy)]
+#[repr(u64)]
+enum Stream {
+    Cliffs = 0x7b1,
+    Stacks = 0x7b2,
+    GreatTrees = 0x7b3,
+    Trees = 0x7b4,
+    Ferns = 0x7b5,
+    Grass = 0x7b6,
+    Elders = 0x7b7,
+    Rocks = 0x7b8,
+}
+
+impl Stream {
+    fn of(self, seed: u64) -> Draws {
+        Draws::of(seed, self as u64)
+    }
+}
+
+/// What is wrong with a cave as written on a trail `length` metres long, if anything: it lies inside the trail, holds
+/// its two mouths, and each chamber, in order along it, keeps its doors clear of the mouths and the chamber before, so
+/// a stretch of tunnel can join them.
+pub(crate) fn cave_fault(cave: &Cave, length: f64) -> Option<String> {
+    let book = catalog();
+    let mouth_long = book.number(MOUTH).map_or(0.0, |mouth| book.module(mouth).size[1]);
+    if !(0.0 < cave.from && cave.from < cave.to && cave.to < 1.0) {
+        return Some(format!("a cave from {} to {} inside its trail", cave.from, cave.to));
+    }
+    // Each stretch the tunnel runs along, from a mouth or a chamber's door to the next, may be none, not less.
+    let mut start = cave.from * length + mouth_long - TUNNEL_INTO_M;
+    for &share in &cave.chambers {
+        let middle = share * length;
+        if middle - CHAMBER_DOOR_M < start {
+            return Some(format!(
+                "a chamber at {share} {CHAMBER_DOOR_M} m clear of its cave's mouth or chamber before"
+            ));
+        }
+        start = middle + CHAMBER_DOOR_M;
+    }
+    let end = cave.to * length - mouth_long + TUNNEL_INTO_M;
+    (end < start).then(|| format!("a cave to {} long enough to hold its mouths and chambers", cave.to))
+}
+
 /// A cave's pieces along the trail, each its module, its middle, the bearing its front faces and how far from its
 /// middle a tree stands: its mouths facing out at either end, its chambers, and the tunnel's stretches between,
 /// overlapping.
@@ -92,7 +137,10 @@ fn cave_pieces(shape: &Shape) -> Vec<(u16, [f64; 2], f64, f64)> {
         let mut start = from + mouth_long - TUNNEL_INTO_M;
         for &share in &cave.chambers {
             let middle = share * length;
-            let (point, facing) = at(middle);
+            // Its doors face where the trail comes in and goes on, though it turns inside.
+            let ((point, _), (into, _), (onto, _)) =
+                (at(middle), at(middle - CHAMBER_DOOR_M), at(middle + CHAMBER_DOOR_M));
+            let facing = bearing(into, onto);
             pieces.push((chamber, point, facing, dome));
             runs.push((start, middle - CHAMBER_DOOR_M));
             start = middle + CHAMBER_DOOR_M;
@@ -149,19 +197,20 @@ fn grid(ground: &Ground, every: f64, draws: &mut Draws) -> Vec<[f64; 2]> {
     points
 }
 
-/// The tract's dressing.
+/// The tract's dressing: every module set in it, and where nothing grows (under a cave's roof), each a middle and a
+/// reach.
 pub(crate) fn dress(
     ground: &Ground,
     forest: &Forest,
     kind: &TractKind,
     (way_in, way_on, arrive): (&Door, &Door, [f64; 2]),
     seed: u64,
-) -> Vec<Placement> {
+) -> (Vec<Placement>, Vec<Footprint>) {
     let shape = &ground.shape;
     let kit = forest.kit.as_str();
-    let clear_of_doors = |at: [f64; 2], reach: f64| {
-        [way_in.at, way_on.at, arrive].iter().all(|&door| apart(door, at) - reach >= DOOR_CLEAR_M)
-    };
+    let from_doors =
+        |at: [f64; 2]| [way_in.at, way_on.at, arrive].iter().map(|&door| apart(door, at)).fold(f64::INFINITY, f64::min);
+    let clear_of_doors = |at: [f64; 2], reach: f64| from_doors(at) - reach >= DOOR_CLEAR_M;
     // Off the trail's bare ground and its verge by a solid's reach.
     let off_trail = |at: [f64; 2], reach: f64| shape.trail_distance(at) - reach >= shape.trail_half + VERGE_M;
     let mut placements = Vec::new();
@@ -200,7 +249,7 @@ pub(crate) fn dress(
     let under_roof = |at: [f64; 2]| roofed.iter().any(|&(middle, reach)| apart(middle, at) < reach);
 
     // Cliffs facing in along the stretches of wall its kind names.
-    let mut draws = Draws::of(seed, 0x7b1);
+    let mut draws = Stream::Cliffs.of(seed);
     let cliffs = modules(kit, Role::Cliff);
     let length = shape.length();
     for &[from, to, side] in &shape.cliffs {
@@ -217,7 +266,8 @@ pub(crate) fn dress(
             let Some(edge) = edge else { continue };
             let at = [edge[0] + across[0] * CLIFF_INTO_M, edge[1] + across[1] * CLIFF_INTO_M];
             let module = cliffs[draws.index(cliffs.len())];
-            if !clear_of_doors(at, reach_of(module, 1.0)) {
+            // Where the trail doubles back, a cliff on one leg's bank may stand over the other leg.
+            if !clear_of_doors(at, reach_of(module, 1.0)) || !off_trail(at, reach_of(module, 1.0)) {
                 continue;
             }
             let lift = ground.rise_at(at) / CLIFF_TALL_M;
@@ -233,7 +283,7 @@ pub(crate) fn dress(
     }
 
     // Stacks where written, standing on the floor.
-    let mut draws = Draws::of(seed, 0x7b2);
+    let mut draws = Stream::Stacks.of(seed);
     if let Some(&stack) = modules(kit, Role::Stack).first() {
         for &[x, y, scale] in &shape.stacks {
             let at = [x, y];
@@ -261,6 +311,7 @@ pub(crate) fn dress(
         (east - west) * (south - north) * inside as f64 / (samples * samples) as f64
     };
     let boulder_count = (floor_area / BOULDER_EVERY_M2) as usize;
+    let mut draws = Stream::Rocks.of(seed);
     for (wanted, kinds, inward, scales) in
         [(kind.outcrops, &outcrops, OUTCROP_IN_M, (0.8, 1.5)), (boulder_count, &boulders, 1.0, (0.8, 1.4))]
     {
@@ -307,17 +358,20 @@ pub(crate) fn dress(
         (kept && off_trail(at, trunk) && clear_of_doors(at, trunk) && clear_of_rocks(&rocks, at, trunk))
             .then_some(Placement { module, at: [at[0], at[1], z - 0.2], turn, scale, lift: 1.0 })
     };
-    let mut draws = Draws::of(seed, 0x7b3);
     let tallest = trees
         .iter()
         .copied()
         .max_by(|one, other| catalog().module(*one).size[2].total_cmp(&catalog().module(*other).size[2]));
-    for (&[x, y, scale], module) in shape.elders.iter().zip(core::iter::repeat(tallest).flatten()) {
-        let turn = draws.between(0.0, TAU);
-        placements.push(Placement { module, at: [x, y, shape.floor([x, y]) - 0.2], turn, scale, lift: 1.0 });
-        great.push([x, y]);
+    if let Some(module) = tallest {
+        let mut draws = Stream::Elders.of(seed);
+        for &[x, y, scale] in &shape.elders {
+            let turn = draws.between(0.0, TAU);
+            placements.push(Placement { module, at: [x, y, shape.floor([x, y]) - 0.2], turn, scale, lift: 1.0 });
+            great.push([x, y]);
+        }
     }
     if !trees.is_empty() {
+        let mut draws = Stream::GreatTrees.of(seed);
         for at in grid(ground, kind.great_every, &mut draws) {
             let (module, scale) = (trees[draws.index(trees.len())], draws.between(GREAT_SCALE.0, GREAT_SCALE.1));
             if great.iter().all(|&tree| apart(tree, at) >= GREAT_CROWN_M * 1.6)
@@ -327,7 +381,7 @@ pub(crate) fn dress(
                 great.push(at);
             }
         }
-        let mut draws = Draws::of(seed, 0x7b4);
+        let mut draws = Stream::Trees.of(seed);
         for at in grid(ground, kind.trees_every, &mut draws) {
             let (module, scale) = (trees[draws.index(trees.len())], draws.between(TREE_SCALE.0, TREE_SCALE.1));
             if great.iter().all(|&tree| apart(tree, at) >= GREAT_CROWN_M)
@@ -339,12 +393,12 @@ pub(crate) fn dress(
     }
 
     // Ferns over the floor and the banks, off the trail's bare ground, and grass along its edge.
-    let mut draws = Draws::of(seed, 0x7b5);
+    let mut draws = Stream::Ferns.of(seed);
     let shrubs = modules(kit, Role::Shrub);
     for at in grid(ground, kind.ferns_every, &mut draws) {
         let keep = draws.unit() < FERN_KEPT;
         let Some(height) = on_ground(at).filter(|_| keep && !shrubs.is_empty()) else { continue };
-        if shape.trail_distance(at) < shape.trail_half || !clear_of_doors(at, -DOOR_CLEAR_M + 2.0) || under_roof(at) {
+        if shape.trail_distance(at) < shape.trail_half || from_doors(at) < FERN_DOOR_CLEAR_M || under_roof(at) {
             continue;
         }
         let module = shrubs[draws.index(shrubs.len())];
@@ -352,6 +406,7 @@ pub(crate) fn dress(
         placements.push(Placement { module, at: [at[0], at[1], height], turn, scale, lift: 1.0 });
     }
     if let Some(&grass) = modules(kit, Role::Grass).first() {
+        let mut draws = Stream::Grass.of(seed);
         for at in grid(ground, GRASS_EVERY_M, &mut draws) {
             let off = shape.trail_distance(at) - shape.trail_half;
             if !(0.0..GRASS_BAND_M).contains(&off) || draws.unit() < 0.5 || under_roof(at) {
@@ -362,5 +417,5 @@ pub(crate) fn dress(
             placements.push(Placement { module: grass, at: [at[0], at[1], height], turn, scale, lift: 1.0 });
         }
     }
-    placements
+    (placements, roofed)
 }

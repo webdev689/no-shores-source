@@ -2,10 +2,9 @@
 // dungeon is; above ground its hollow, drawn by the islands' layer as an island's ground and modules are, with no sea
 // and no continent's land round it; and in both the floor a body is predicted on, as the room stands it.
 import { type DungeonLayout, readDungeon } from '../dungeonLayout.ts';
-import { groundHeight } from '../../islands/isleGround.ts';
-import { gridOf, type IsleShown, type Point2 } from '../../islands/islePlan.ts';
+import { groundHeight, type GroundLook } from '../../islands/isleGround.ts';
+import { gridOf, type IsleBlock, type IslePlacement, type IsleShown, type Point2 } from '../../islands/islePlan.ts';
 import { MODULE_NAMES } from '../../islands/isleModules.ts';
-import type { IslePlacement } from '../../islands/islePlan.ts';
 import type { PassagePlan } from '../../rules/passageRules.ts';
 import { hollowGround, meadow } from './hollowLook.ts';
 import { pieceModule, type PieceState } from './passagePieces.ts';
@@ -17,24 +16,35 @@ export const UNDER_FLOOR_M = 0;
 export const zoneLayout = (plan: PassagePlan): DungeonLayout | null =>
   plan.ground.kind === 'under' ? readDungeon(plan.ground.layout) : null;
 
-/** A zone above ground as the islands' layer shows an island, in the zone's own frame at `at` in the world: its
- *  modules on its heights (`room_passage_heights`), drawn from the kit of the climate the room dressed it in. The rest
- *  of an island's plan (its landing, its dungeon door, its wrecks) the zone has none of, and the layer draws none of
- *  it. Null for a zone under ground. */
-export function zoneIsle(plan: PassagePlan, heights: Float64Array, place: Point2 = [0, 0]): IsleShown | null {
-  const ground = plan.ground;
-  if (ground.kind !== 'open') return null;
-  const reach = Math.max(1, ...ground.ring.map(([x, y]) => Math.hypot(x, y)));
-  const { sites } = plan;
+/** Open ground as the islands' layer shows an island: its id (none of the sea's islands', which count from 1), its
+ *  climate, whose kit its modules are drawn from, its floor's look where not its climate's, its ring, modules and
+ *  blocks, and where a body arrives and faces and the way in it came by. */
+export interface OpenGround {
+  readonly id: number;
+  readonly climate: string;
+  readonly ground?: GroundLook;
+  readonly ring: readonly Point2[];
+  readonly placements: readonly IslePlacement[];
+  readonly blocks: readonly IsleBlock[];
+  readonly sites: {
+    readonly arrive: Point2;
+    readonly facing: number;
+    readonly wayIn: { readonly at: Point2; readonly facing: number };
+  };
+}
+
+/** Open ground (`OpenGround`) as the islands' layer shows an island, in its own frame at `place` in the world: its
+ *  modules on its heights, drawn where a cell holds none as `drawnHeights` draws them. The rest of an island's plan
+ *  (its landing, its dungeon door, its wrecks) open ground has none of, and the layer draws none of it. */
+export function openIsle(open: OpenGround, heights: Float64Array, place: Point2 = [0, 0]): IsleShown {
+  const reach = Math.max(1, ...open.ring.map(([x, y]) => Math.hypot(x, y)));
+  const { sites } = open;
   return {
-    // The sea's islands count from 1, so a hollow's id, from 0 down, is none of theirs.
-    id: -plan.zone.number,
+    id: open.id,
     at: place,
-    climate: plan.climate,
+    climate: open.climate,
     heights: drawnHeights(heights),
-    ...(plan.zone.ground.kind === 'open'
-      ? { ground: hollowGround(plan.zone.ground.form, plan.zone.name, plan.climate) }
-      : {}),
+    ...(open.ground ? { ground: open.ground } : {}),
     plan: {
       kind: 'cove',
       dungeon: '',
@@ -50,11 +60,35 @@ export function zoneIsle(plan: PassagePlan, heights: Float64Array, place: Point2
       camp: null,
       wrecks: [],
       nodes: [],
+      ring: open.ring,
+      placements: open.placements,
+      blocks: open.blocks,
+    },
+  };
+}
+
+/** A zone above ground as the islands' layer shows an island (`openIsle`), in the zone's own frame at `at` in the
+ *  world: its modules and its meadow on its heights (`room_passage_heights`), drawn from the kit of the climate the
+ *  room dressed it in. Null for a zone under ground. */
+export function zoneIsle(plan: PassagePlan, heights: Float64Array, place: Point2 = [0, 0]): IsleShown | null {
+  const ground = plan.ground;
+  if (ground.kind !== 'open') return null;
+  return openIsle(
+    {
+      // A hollow's id, from 0 down, is none of the sea's islands'.
+      id: -plan.zone.number,
+      climate: plan.climate,
+      ...(plan.zone.ground.kind === 'open'
+        ? { ground: hollowGround(plan.zone.ground.form, plan.zone.name, plan.climate) }
+        : {}),
       ring: ground.ring,
       placements: [...ground.placements, ...meadow(plan, heights, plan.climate)],
       blocks: ground.blocks,
+      sites: plan.sites,
     },
-  };
+    heights,
+    place,
+  );
 }
 
 /** A hollow's heights as the page draws them: each cell that holds none (past a wall's lip, where its ground ends for

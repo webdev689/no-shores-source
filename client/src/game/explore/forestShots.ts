@@ -1,19 +1,17 @@
 // Pictures of Explore's forest for judging its look, drawn headless through the game's own renderer: a tract of a
-// region's week's trip, laid by the room module as the room lays it, drawn as a passage's hollow is (the islands'
+// hub town's week's trip, laid by the room module as the room lays it, drawn as a passage's hollow is (the islands'
 // ground and modules and the land's own plants, lit by the sky over the region). The game never imports it.
 import { type Gpu, TEXTURE_USAGE } from '../../gpu.ts';
-import { gridOf, type IsleShown } from '../../islands/islePlan.ts';
+import { gridOf } from '../../islands/islePlan.ts';
 import { groundHeight } from '../../islands/isleGround.ts';
 import { type ForestTract, startForestDoors } from '../../rules/forestRules.ts';
 import type { Shot } from '../camera.ts';
-import { hollowGround } from '../passages/hollowLook.ts';
 import { hollowFrames, readBack } from '../passages/passageShots.ts';
-import { drawnHeights } from '../passages/passageZone.ts';
 import { PieceView } from '../passages/pieceView.ts';
+import { tractIsle } from './forestIsle.ts';
 
-const REGION = 'The Beacon Shore';
-/** Where the region lies in the world (content/world/regions.json, its centre), whose sky lights its forest. */
-const REGION_AT: readonly [number, number] = [2_807_193, 1_207_454];
+/** The hub town whose forest is pictured: Underbough's, on the Beacon Shore. */
+const HUB = 'underbough';
 
 /** What a tract's picture asks: the week and depth of the trip, `width` by `height` pixels, the world's hour, and the
  *  eye: over the whole tract (`above`), or on the trail a share of the way along it (`along`, 0 at the arrival)
@@ -53,7 +51,7 @@ function alongTrail(
     }
     left -= run;
   }
-  return { at: tract.sites.arrive, yaw: tract.sites.facing };
+  throw new Error('the trail has no way through');
 }
 
 /** The eye a tract's picture is drawn from, as `asked` stands it. */
@@ -74,51 +72,34 @@ function forestEye(tract: ForestTract, floor: (x: number, y: number) => number |
   return { eye: [x, y, (floor(at[0], at[1]) ?? 0) + up], yaw, pitch, ...lens };
 }
 
-/** A tract as the islands' layer shows an island, in its own frame: its modules on its heights, its floor the
- *  forest's leaf litter. */
-function tractIsle(tract: ForestTract, heights: Float64Array): IsleShown {
-  const reach = Math.max(1, ...tract.ring.map(([x, y]) => Math.hypot(x, y)));
-  const { sites } = tract;
-  return {
-    id: -10_000 - tract.stop.depth,
-    at: [0, 0],
-    climate: tract.climate,
-    heights: drawnHeights(heights),
-    ground: hollowGround('grove', tract.stop.name, tract.climate),
-    plan: {
-      kind: 'cove',
-      dungeon: '',
-      radius: reach,
-      reach,
-      landing: sites.facing,
-      anchorage: sites.arrive,
-      spawns: [sites.arrive],
-      facing: sites.facing,
-      door: { at: sites.wayIn.at, facing: sites.wayIn.facing, style: '' },
-      landmark: null,
-      guards: [],
-      camp: null,
-      wrecks: [],
-      nodes: [],
-      ring: tract.ring,
-      placements: tract.placements,
-      blocks: tract.blocks,
-    },
-  };
-}
-
 /** A tract of the week's trip at `depth`, drawn as the game draws ground, from the eye `asked` stands, as a PNG's data
  *  URL. */
 export async function forestShot(asked: ForestAsked): Promise<string> {
   const view = asked.view ?? { width: 1280, height: 720 };
   const answer = await fetch('/room.wasm');
   const doors = startForestDoors((await WebAssembly.instantiate(await answer.arrayBuffer(), {})).instance);
-  const tract = doors.tract(REGION, asked.week, asked.depth);
-  const heights = doors.heights(REGION, asked.week, asked.depth);
+  const tract = doors.tract(HUB, asked.week, asked.depth);
+  const heights = doors.heights(HUB, asked.week, asked.depth);
   if (!tract || !heights) throw new Error(`no forest at depth ${asked.depth} of week ${asked.week}`);
   const adapter = await navigator.gpu.requestAdapter();
   if (!adapter) throw new Error('no GPU adapter');
   const device = await adapter.requestDevice();
+  // A device let go however the picture ends, so the software GPU keeps room for the next picture's.
+  try {
+    return await drawn(device, tract, heights, asked, view);
+  } finally {
+    device.destroy();
+  }
+}
+
+/** The picture of a tract drawn on `device` from the eye `asked` stands, as a PNG's data URL. */
+async function drawn(
+  device: GPUDevice,
+  tract: ForestTract,
+  heights: Float64Array,
+  asked: ForestAsked,
+  view: { readonly width: number; readonly height: number },
+): Promise<string> {
   const format: GPUTextureFormat = 'rgba8unorm';
   const target = device.createTexture({
     size: [view.width, view.height],
@@ -129,10 +110,7 @@ export async function forestShot(asked: ForestAsked): Promise<string> {
   const grid = gridOf(heights);
   const shot = forestEye(tract, (x, y) => groundHeight(grid, x, y), asked);
   const pieces = new PieceView(gpu);
-  const lit = { at: REGION_AT, hour: asked.hour ?? 11 };
+  const lit = { at: tract.regionAt, hour: asked.hour ?? 11 };
   await hollowFrames(gpu, tractIsle(tract, heights), shot, lit, () => pieces, asked.packs ?? null);
-  const picture = await readBack(device, target);
-  // A device let go, so the software GPU keeps room for the next picture's.
-  device.destroy();
-  return picture;
+  return readBack(device, target);
 }

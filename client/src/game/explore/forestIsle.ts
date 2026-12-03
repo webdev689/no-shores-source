@@ -1,0 +1,57 @@
+// Explore's forest as the page shows it: a tract the room module lays (`forestRules.ts`) shown as the islands' layer
+// shows open ground (`openIsle`), on a grove's leaf litter, with a grove's meadow of the kit's grass and shrubs grown
+// over it, off the trail, out from under a cave's roof and clear of where a body arrives. The meadow stands nothing
+// solid, so the page alone draws it and the room's ground and blocks are as it lays them.
+import type { IsleShown, Point2 } from '../../islands/islePlan.ts';
+import type { ForestTract } from '../../rules/forestRules.ts';
+import { CLEAR_OF_ARRIVAL_M, growMeadow, growthOf, hollowGround } from '../passages/hollowLook.ts';
+import { openIsle } from '../passages/passageZone.ts';
+
+/** The distance from a point to a segment, metres. */
+function toSegment([x, y]: Point2, [fromX, fromY]: Point2, [toX, toY]: Point2): number {
+  const [east, south] = [toX - fromX, toY - fromY];
+  const length = east * east + south * south;
+  const share = length > 0 ? Math.min(1, Math.max(0, ((x - fromX) * east + (y - fromY) * south) / length)) : 0;
+  return Math.hypot(x - (fromX + east * share), y - (fromY + south * share));
+}
+
+/** A tract's meadow: a grove's, over its ground, off the trail's bare ground, out of its bare grounds and clear of
+ *  where a body arrives; drawn from its depth, the same each time. */
+export function forestMeadow(tract: ForestTract, heights: Float64Array) {
+  const { trail, trailHalf, bare, sites } = tract;
+  const offTrail = (spot: Point2) =>
+    trail.slice(1).every((to, turn) => toSegment(spot, trail[turn] ?? to, to) > trailHalf);
+  return growMeadow(
+    {
+      drawnFrom: tract.stop.depth,
+      ring: tract.ring,
+      blocks: tract.blocks,
+      growth: growthOf('grove', tract.stop.name),
+      grows: (spot) =>
+        Math.hypot(spot[0] - sites.arrive[0], spot[1] - sites.arrive[1]) >= CLEAR_OF_ARRIVAL_M &&
+        offTrail(spot) &&
+        bare.every(({ at, reach }) => Math.hypot(spot[0] - at[0], spot[1] - at[1]) >= reach),
+    },
+    heights,
+    tract.climate,
+  );
+}
+
+/** A tract as the islands' layer shows an island, in its own frame at `place` in the world: its modules and its
+ *  meadow on its heights, its floor a grove's leaf litter. */
+export function tractIsle(tract: ForestTract, heights: Float64Array, place: Point2 = [0, 0]): IsleShown {
+  return openIsle(
+    {
+      // A tract's id, from -10 001 down by its depth, is none of the sea's islands' nor a hollow's.
+      id: -10_000 - tract.stop.depth,
+      climate: tract.climate,
+      ground: hollowGround('grove', tract.stop.name, tract.climate),
+      ring: tract.ring,
+      placements: [...tract.placements, ...forestMeadow(tract, heights)],
+      blocks: tract.blocks,
+      sites: tract.sites,
+    },
+    heights,
+    place,
+  );
+}

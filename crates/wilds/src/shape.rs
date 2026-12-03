@@ -134,7 +134,7 @@ impl Shape {
     pub(crate) fn inside(&self, at: [f64; 2]) -> f64 {
         self.floors
             .iter()
-            .map(|&[x1, y1, x2, y2, half]| half - along_segment(at, [x1, y1], [x2, y2]))
+            .map(|&[x1, y1, x2, y2, half]| half - distance_to_segment(at, [x1, y1], [x2, y2]))
             .fold(f64::NEG_INFINITY, f64::max)
     }
 
@@ -142,7 +142,7 @@ impl Shape {
     pub(crate) fn trail_distance(&self, at: [f64; 2]) -> f64 {
         self.trail
             .windows(2)
-            .map(|pair| along_segment(at, [pair[0][0], pair[0][1]], [pair[1][0], pair[1][1]]))
+            .map(|pair| distance_to_segment(at, [pair[0][0], pair[0][1]], [pair[1][0], pair[1][1]]))
             .fold(f64::INFINITY, f64::min)
     }
 
@@ -203,7 +203,7 @@ fn along(trail: &[[f64; 3]], share: f64) -> ([f64; 2], [f64; 2]) {
 }
 
 /// The distance from a point to a segment.
-pub(crate) fn along_segment(point: [f64; 2], from: [f64; 2], to: [f64; 2]) -> f64 {
+pub(crate) fn distance_to_segment(point: [f64; 2], from: [f64; 2], to: [f64; 2]) -> f64 {
     let (east, south) = (to[0] - from[0], to[1] - from[1]);
     let length = east * east + south * south;
     let share = if length < 1e-12 {

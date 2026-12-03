@@ -11,7 +11,8 @@ use isle::shape::smooth;
 use movement::{Block, heights::Heights};
 
 /// How far apart the ground's heights are, and how far past its floors' reach their grid is laid, metres: over the
-/// banks, and past their top, where the page draws the woods on at the top's height.
+/// banks, and past where the ground ends at their top, where its cells hold no height and the page draws the woods'
+/// ground on at the height of the nearest cell that holds one.
 pub const CELL_M: f64 = 2.0;
 pub(crate) const PAST_M: f64 = 44.0;
 /// How far out from the floor's edge a bank rises to its full height, and how far past that its ground runs before it
@@ -45,6 +46,8 @@ pub struct Tract {
     pub placements: Vec<Placement>,
     /// The blocks no body walks through: its placements' solids.
     pub blocks: Vec<Block>,
+    /// Where nothing grows, each a middle and a reach, metres: under a cave's roof.
+    pub bare: Vec<([f64; 2], f64)>,
     /// The square its ground is laid in, which holds every place a body stands.
     pub bounds: Vec<[f64; 2]>,
     /// The trail's line from its way in to its way on, and how far either side of it nothing stands in a rider's way.
@@ -95,9 +98,9 @@ impl Ground {
     }
 }
 
-/// The bearing (clockwise from north) from one point toward another.
+/// The bearing (clockwise from north, from 0 to a whole turn) from one point toward another.
 pub(crate) fn bearing(from: [f64; 2], to: [f64; 2]) -> f64 {
-    libm::atan2(to[0] - from[0], -(to[1] - from[1]))
+    isle::shape::bearing_of([to[0] - from[0], to[1] - from[1]])
 }
 
 impl Tract {
@@ -128,13 +131,14 @@ impl Tract {
         let way_on = Door { at: last, facing: bearing(last, trail[trail.len() - 2]) };
         let (arrive, onward) = ground.shape.along(ARRIVE_IN_M / ground.shape.length());
         let facing = bearing([0.0, 0.0], [onward[0], onward[1]]);
-        let placements = dress(&ground, forest, kind, (&way_in, &way_on, arrive), seed);
+        let (placements, bare) = dress(&ground, forest, kind, (&way_in, &way_on, arrive), seed);
         let blocks = isle::dressing::blocks(&placements);
         Tract {
             key: kind.key.clone(),
             ground: grid,
             placements,
             blocks,
+            bare,
             bounds: vec![[west, north], [east, north], [east, south], [west, south]],
             trail,
             trail_half: kind.trail_half,
